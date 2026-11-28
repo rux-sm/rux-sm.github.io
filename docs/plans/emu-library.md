@@ -31,7 +31,8 @@ The page:
 - **The wall's title is the chosen console's logo,** fitted in one box 48px
   tall and 150px wide in a 64px row, so a stacked logo and a wide one stand
   at the same weight, or its name, with how many games it has and how many
-  are installed.
+  are installed. Its dropdown is one width, 18rem, and opens its list at
+  that width as one raised surface, as the scheduler's month list does.
 - **The strip is in the title row,** saying only what
   is wrong at rest, and what a move is doing or did.
 - **There is no TV and no room to arrange,** because the games are what is

@@ -351,7 +351,10 @@
       line.append(iconBox(system), el('span', 'emu-option__name', R.systemName(system)));
       if (state === 'away') line.append(el('span', 'rux--visually-hidden', ', not set up'));
       const option = el('div', 'rux--list-box__menu-item__option');
-      option.append(line);
+      // Carbon's check, which shows on the chosen console's row.
+      const tick = iconOf('#i-checkmark');
+      tick.setAttribute('class', 'rux--list-box__menu-item__selected-icon');
+      option.append(line, tick);
       li.append(option);
       li.addEventListener('contextmenu', e => {
         if (!helper) return;

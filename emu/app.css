@@ -162,7 +162,10 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-option__icon { flex: none; inline-size: 36px; display: flex; justify-content: center; }
 .emu-option__name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .emu-option--field { color: var(--rux-text-primary); }
-.emu-option--field .emu-mark { block-size: calc(1.25rem * var(--emu-mark-scale, 1)); max-inline-size: 12rem; }
+/* The chosen console's wordmark fits one box, 48px tall and 150px wide at
+   most, so a logo stacked over its name and a wide wordmark stand at the
+   same weight. */
+.emu-option--field .emu-mark { block-size: 3rem; max-inline-size: 9.375rem; }
 .emu-option--field > .emu-option__name { font-size: var(--rux-heading-03-font-size); font-weight: var(--rux-heading-03-font-weight); line-height: var(--rux-heading-03-line-height); letter-spacing: var(--rux-heading-03-letter-spacing); }
 .emu-kit__spot { position: relative; display: block; }
 .emu-kit--away .emu-kit__spot { opacity: .45; }
@@ -172,13 +175,14 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-games { grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; }
 .emu-games__scroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: var(--rux-spacing-05) var(--rux-spacing-05) var(--rux-spacing-07); }
 /* The wall's title row, still over the wall, a bar as the scheduler's
-   toolbar and Carbon's table toolbar are: no padding and no gaps, its
-   controls 40px and edge to edge at the tile's top, the words between them
+   toolbar and Carbon's table toolbar are: no padding and no gaps, 64px
+   tall so a console's logo has room, its controls edge to edge at the
+   tile's top, the words between them
    16px in from either side. The console dropdown, then its count of games,
    the strip right after them, then Sound at the row's end. Under 42rem the
    strip takes a row of its own under them, where beside them it would have
    no room. */
-.emu-games__head { flex: none; display: flex; flex-wrap: wrap; align-items: center; min-block-size: var(--rux-layout-size-height-md); }
+.emu-games__head { flex: none; display: flex; flex-wrap: wrap; align-items: center; min-block-size: var(--rux-layout-size-height-xl); }
 .emu-games__count, .emu-strip { padding-inline: var(--rux-spacing-05); }
 @media (max-width: 41.98rem) {
   .emu-strip { order: 1; flex-basis: 100%; }
@@ -194,10 +198,8 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-games__list .emu-cover-art { background: var(--rux-layer-02); }
 .emu-games__list .emu-cover:hover .emu-cover-art { background: var(--rux-layer-hover-02); }
 .emu-games__list--wide { grid-template-columns: repeat(auto-fill, minmax(min(11.5rem, 40%), 1fr)); }
-/* A console's wordmark: one height for every console, grown by
-   --emu-mark-scale where a mark's letters sit small in its shape, its width
-   its own, in the text colour. */
-.emu-mark { display: block; block-size: calc(1rem * var(--emu-mark-scale, 1)); inline-size: auto; max-inline-size: 100%; fill: currentColor; }
+/* A console's wordmark in the text colour, its shape its own. */
+.emu-mark { display: block; inline-size: auto; max-inline-size: 100%; fill: currentColor; }
 
 /* THE CHOSEN GAME, its own tile over the wall: its name on one line across
    the top, the facts under it, and at its foot Save and Play, all in the
@@ -278,7 +280,6 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
   .emu-chosen__picks { flex-direction: row; align-items: flex-end; }
   .emu-chosen__row > .rux--btn--primary { flex: none; }
   .emu-chosen__name { font-size: var(--rux-heading-03-font-size); font-weight: var(--rux-heading-03-font-weight); line-height: var(--rux-heading-03-line-height); letter-spacing: var(--rux-heading-03-letter-spacing); }
-  .emu-option--field .emu-mark { block-size: calc(1rem * var(--emu-mark-scale, 1)); }
 }
 @media (prefers-reduced-motion: reduce) { .emu-pick__chevron { transition: none; } }
 /* THE CONTROLLER TILE: four players, each a box on Carbon's next layer

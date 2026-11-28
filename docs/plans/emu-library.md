@@ -28,9 +28,10 @@ The page:
   after them, then Sound,** an icon button, and stays put while the wall
   scrolls. Every console with games is in the list, and every game in the
   wall.
-- **The wall's title is the chosen console's wordmark,** or its name, smaller
-  than the chosen game's name, with how many games it has and how many are
-  installed.
+- **The wall's title is the chosen console's logo,** fitted in one box 48px
+  tall and 150px wide in a 64px row, so a stacked logo and a wide one stand
+  at the same weight, or its name, with how many games it has and how many
+  are installed.
 - **The strip is in the title row,** saying only what
   is wrong at rest, and what a move is doing or did.
 - **There is no TV and no room to arrange,** because the games are what is

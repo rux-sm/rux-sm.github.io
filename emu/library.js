@@ -420,16 +420,12 @@
     marks = new Map([...new DOMParser().parseFromString(text, 'image/svg+xml').querySelectorAll('symbol')].map(s => [s.id, s]));
     if (chosen) renderGames();
   }).catch(error => console.error(error));
-  // A console's wordmark, drawn in the text colour at one height, which a
-  // symbol's `data-scale` grows where its letters sit small in its shape,
-  // or null where it has none.
+  // A console's wordmark, drawn in the text colour, or null where it has none.
   function markOf(system) {
     const mark = marks.get(system);
     if (!mark) return null;
     const svg = svgOf('emu-mark', mark.getAttribute('viewBox'));
     svg.append(...[...mark.childNodes].map(n => document.importNode(n, true)));
-    const scale = mark.getAttribute('data-scale');
-    if (scale) svg.style.setProperty('--emu-mark-scale', scale);
     return svg;
   }
   function coverItem(g) {

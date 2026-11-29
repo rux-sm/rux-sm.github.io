@@ -4,7 +4,9 @@ type: how-to
 
 # Setting up the emulators on a Mac
 
-Each system's emulator, why it is the one, what it needs and what is worth
+Each system has one standalone emulator, the most accurate for it, which
+keeps its saves as plain files, with Emu's Library in place of a front end
+such as RetroArch. Each one's reason, what it needs and what is worth
 knowing about it are on the Emulators page, from `emu/emulators.json`. Emu
 sets each emulator's folders, BIOS and settings itself and carries its saves
 through Supabase, so a Mac needs only the steps below. `<share>` is the home
@@ -41,7 +43,10 @@ as a `.p12` file and import it there.
 1. Copy a game into `<share>/roms/<system>/`, a BIOS, key or firmware file
    into `<share>/bios/<system>/`, and an emulator's installer into
    `<share>/emulators/` with its version in its name, as `Dolphin-2609b.dmg`.
-   Download an installer only from the emulator's own site or releases page.
+   Download an installer only from the emulator's own site or releases page,
+   and keep it there, since a download can vanish. Keep one copy of a game,
+   the USA release at its latest revision; Problems lists any other as an
+   extra copy, which no tool removes.
 2. For PlayStation and PlayStation 2 discs, run the organize tool on the
    server, which `emu/README.md` describes, so each disc is one CHD and each
    file has its list name.

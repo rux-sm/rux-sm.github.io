@@ -17,8 +17,14 @@
   };
   const systemName = s => SYSTEMS[s] ?? s;
 
-  // The format each system's emulator reads best; docs/plans/emu-app.md
-  // says why. `m3u` is the playlist beside a game on more than one disc.
+  // The format each system's emulator reads best. A cartridge or handheld
+  // game is the plain file, not zipped, so it matches its list byte for
+  // byte. A PlayStation disc is a CHD, one per disc, with an `m3u` playlist
+  // beside a game on more than one; a GameCube or Wii disc an RVZ, both
+  // compressed with nothing lost. A 3DS game is a decrypted `.3ds`, which
+  // Azahar reads as it is; a Wii U game one `.wua` holding the game, its
+  // update and its add-ons; a Switch game is kept as it came, its update and
+  // add-ons as `.nsp` files named to match it.
   const PREFERRED = {
     nes: ['nes'], snes: ['sfc'], n64: ['z64'], gb: ['gb'], gbc: ['gbc'], gba: ['gba'], nds: ['nds'],
     psx: ['chd', 'm3u'], ps2: ['chd'], gc: ['rvz'], wii: ['rvz'], n3ds: ['3ds'], wiiu: ['wua'],

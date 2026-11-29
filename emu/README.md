@@ -4,8 +4,8 @@ The game collection on rux's home server: every game, which version it
 is, and what needs fixing — one app on [design](../design/), served at
 **rux-sm.github.io/emu/**.
 
-The repository root's `AGENTS.md` is the policy, and
-`docs/plans/emu-app.md` is what is still to build.
+The repository root's `AGENTS.md` is the policy, and the
+`emu-` plans in `docs/plans/` are what is still to build.
 
 ## What it is
 

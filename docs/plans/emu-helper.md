@@ -10,8 +10,8 @@ A small Mac app, Rux Emu Helper, installed with one double-click, that the
 Rux Emu site talks to: Play starts a game at once, Status and Update read
 the Mac and the collection live, and Set up this Mac installs and points
 every emulator, so a new Mac plays in one step, from the T7 or the home
-server. The site's other plans are `docs/plans/emu-app.md`,
-`docs/plans/emu-front-end.md` and `docs/plans/emu-server.md`.
+server. The rest of Emu is `emu/README.md`, and the home server
+`docs/plans/emu-server.md`.
 
 ## Decisions
 

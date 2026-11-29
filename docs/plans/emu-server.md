@@ -9,7 +9,7 @@ type: plan
 The game collection lives on rux's old gaming PC, at home, instead of on the
 T7 carried between Macs, and any Mac, at home or away, is set up in one
 step and downloads the games it plays from it through the Emu app. The rest of
-Emu is `docs/plans/emu-app.md`.
+Emu is `emu/README.md`.
 
 ## Decisions
 

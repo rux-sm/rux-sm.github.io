@@ -12,8 +12,8 @@ the Emulators page shows each emulator as one profile with the same parts in
 the same order. Everything but the games lives in Supabase, so a Mac needs
 the drive only for games. What differs between emulators is written once, in
 `emu/emulators.json`, and Rux Emu Helper handles it. The rest of Emu is
-`docs/plans/emu-app.md`, the helper `docs/plans/emu-helper.md` and the home
-server `docs/plans/emu-server.md`.
+`emu/README.md`, the helper `docs/plans/emu-helper.md` and the home server
+`docs/plans/emu-server.md`.
 
 ## Decisions
 

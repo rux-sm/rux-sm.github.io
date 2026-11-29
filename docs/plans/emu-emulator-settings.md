@@ -61,5 +61,3 @@ None.
 - [ ] Put Rux Emu Helper 56 on the games share, for Supabase and the other
   Mac; this Mac runs it.
 - [ ] Prove it on the other Mac at its first Play.
-- [ ] Play a Switch game once one is on a Mac, to prove Ryujinx writes and
-  keeps its choices, since none was on this Mac to play.

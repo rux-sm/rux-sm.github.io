@@ -40,7 +40,6 @@
 
    ?game=<system>/<title>, from Search, chooses that game; with &details,
    from Problems, its panel opens.
-   docs/plans/emu-library.md is what the Library is still to do.
    ========================================================================== */
 (() => {
   'use strict';
@@ -692,8 +691,6 @@
   // minute, so going from game to game asks once.
   let cards = { system: null, at: 0, read: null, error: false };
   let reading = 0;
-  // The copy set aside where two of the chosen game's saves were found.
-  let aside = null;
   const states = n => (n ? `${n} save ${n === 1 ? 'state' : 'states'}` : '');
   const cardNote = c => [R.date(c.saved), states(c.states)].filter(Boolean).join(' · ');
   const wordOf = system => emulators?.systems?.[system]?.saveWord ?? 'Save';
@@ -730,7 +727,6 @@
     if (cards.error) { savePick.write({ value: 'Saves could not be read', off: true }); return; }
     if (!cards.read) { savePick.write({ value: 'Saves on this Mac', note: 'Not kept in Supabase', off: true }); return; }
     const mine = mineOf(g);
-    const two = aside?.key === keyOf(g) && aside.other.length > 0;
     if (!mine.in && !cards.read.moves) { savePick.write({ value: unsaid(g), off: true }); return; }
     // The field has no label shown, so every value says it is a save: a card
     // with no name of its own is said by when it was saved, and a named one
@@ -738,9 +734,9 @@
     const [value, note] = !mine.in ? ['New save', mine.out.length ? `${mine.out.length} put away` : 'Starts when you play']
       : mine.in.name ? [mine.in.name, [mine.in.saved ? `Saved ${R.date(mine.in.saved)}` : wordOf(g.system), states(mine.in.states)].filter(Boolean).join(' · ')]
       : [mine.in.saved ? `Saved ${R.date(mine.in.saved)}` : wordOf(g.system), states(mine.in.states)];
-    savePick.write({ value, note: two ? 'Two saves found' : note, warn: two,
+    savePick.write({ value, note,
       // A list opens only where there is something to choose or change.
-      off: moving || !(two || (cards.read.moves && mine.in) || mine.out.length) });
+      off: moving || !((cards.read.moves && mine.in) || mine.out.length) });
   }
   async function renderSave(fresh = false) {
     writeSave();
@@ -752,12 +748,6 @@
       try { read = await R.carry?.cardsFor(g.system, games) ?? null; } catch (e) { console.error(e); error = true; }
       if (turn !== reading) return;
       cards = { system: g.system, at: Date.now(), read, error };
-      writeSave();
-    }
-    if (cards.read && mineOf(g).in) {
-      const st = await R.carry.standing(g).catch(e => { console.error(e); return null; });
-      if (turn !== reading) return;
-      aside = { key: keyOf(g), emulator: st?.emulator, other: st?.other ?? [] };
       writeSave();
     }
     savePick.refill();
@@ -817,10 +807,6 @@
     }
     if (!mine.in) rows.unshift(read.moves ? popRow('New save', 'Starts when you play', { on: true }) : popRow(wordOf(g.system), unsaid(g), { on: true }));
     else if (can) rows.push(popRow('Start a new save', 'The one there is put away, not lost', { run: () => moveCard('Putting the save away…', `${nameOf(g)} starts a new save when you play.`, () => R.carry.takeOut(g, games)) }));
-    if (aside?.key === keyOf(g) && aside.other.length && !read.running) {
-      rows.push(popRow('Use the other save', 'Two were found. The one saved last plays.', { run: () => moveCard('Bringing the other save…', 'The other save will play.',
-        async () => { for (const path of aside.other) await R.carry.useOther(aside.emulator, path); }) }));
-    }
     const notes = [];
     if (read.running) notes.push(el('p', 'emu-pop__note', `${read.emulator} is open. Quit it to change saves.`));
     const own = saves.filter(s => s.system === g.system && !s.game);

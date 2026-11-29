@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // carry.test.mjs -- runs carry.js against a stand-in helper and Supabase:
-// one case per way a save can differ between a Mac and Supabase, then what a
-// game's panel is told and the press that plays the copy set aside, then a
+// one case per way a save can differ between a Mac and Supabase, then the
+// copy that does not play made a card and what a game's panel is told, then a
 // save of several files, as Azahar's, carried as one, an emulator kept and
 // then removed, then a game's cards:
 // one pulled out, a new save begun, the first put back, and a Mac that
@@ -20,7 +20,7 @@ let fails = 0;
 const check = (name, ok) => { if (!ok) fails++; console.log(ok ? '   ok   ' : '  FAIL  ', name); };
 
 const GB = { emulator: 'mGBA', systems: { gb: { emulator: 'mGBA', saves: 'name' } }, macSaves: { mGBA: { places: [{ stored: 'saves/gb' }, { stored: 'saves/gb/states' }] } } };
-async function world({ local = {}, ledger = {}, remote = [], running = false, rules = GB, home = '~/.config/mgba', kept = new Map(), keptBytes = {}, oldHelper = false }) {
+async function world({ local = {}, ledger = {}, remote = [], running = false, rules = GB, home = '~/.config/mgba', kept = new Map(), keptBytes = {}, oldHelper = false, games = [] }) {
   const written = [];
   const uninstalled = [];
   // local: path -> {text, saved}; remote rows oldest first: {path, text, saved}
@@ -46,6 +46,7 @@ async function world({ local = {}, ledger = {}, remote = [], running = false, ru
     putSetting: async (name, rel, bytes) => { written.push([name, rel, new TextDecoder().decode(bytes)]); home = '~/.config/mgba'; },
   };
   const data = {
+    games: async () => games,
     files: async folder => now().filter(r => r.sha1 && r.path.startsWith(folder)),
     gone: async folder => now().filter(r => !r.sha1 && r.path.startsWith(folder)).map(r => r.path),
     takeOut: async (path, by) => { rows.push({ path, sha1: null, size: null, saved_at: null, mac: by, carried_at: ++tick }); },
@@ -117,18 +118,26 @@ check('with no settings kept anywhere, nothing is written', took === false && w.
 w = await world({ home: null, kept: keptSets([['preferred', [copyOf('2026-01-01', 'what Supabase lists')]]]), keptBytes: { [sha(enc('what Supabase lists'))]: 'other bytes' } });
 check('settings that do not match their fingerprint are not written', await w.carry.start('mGBA').then(() => false, () => true) && w.written.length === 0);
 const game = { system: 'gb', title: 'Game', files: [{ name: 'gb/Game.gb' }] };
-w = await world({ local: { [P]: { text: 'L', saved: '2026-01-02T00:00:00Z' } }, ledger: { [P]: 'A' }, remote: [{ path: P, text: 'R', saved: '2026-01-03T00:00:00Z' }] });
+// The copy of a save changed on both sides that does not play becomes a
+// card of its game, out, so every Mac's Save list offers it.
+const both = (later, extra = {}) => world({ games: [game], local: { [P]: { text: 'L', saved: later === 'mac' ? '2026-01-03T00:00:00Z' : '2026-01-02T00:00:00Z' } }, ledger: { [P]: 'A' },
+  remote: [{ path: P, text: 'R', saved: later === 'mac' ? '2026-01-02T00:00:00Z' : '2026-01-03T00:00:00Z' }], ...extra });
+const outOf = async () => (await w.carry.cardsFor('gb', [game])).games.get('Game');
+w = await both('supabase');
+let c0 = await outOf();
+check('both changed, Supabase saved last: this Mac\'s becomes a card, out', w.local(P) === 'R' && w.out.both[0].card === 'Card 1' && c0.out.length === 1 && w.remote(`cards/${c0.out[0].id}/${P}`) === 'L');
+await w.carry.putIn(game, [game], c0.out[0].id);
+check('and put in, it plays, the other becoming the card', w.local(P) === 'L' && (await outOf()).out.length === 1 && w.remote(`cards/${(await outOf()).out[0].id}/${P}`) === 'R');
+w = await both('mac');
+c0 = await outOf();
+check('both changed, this Mac saved last: Supabase\'s becomes the card', w.local(P) === 'L' && w.remote(`cards/${c0.out[0].id}/${P}`) === 'R');
 let st = await w.carry.standing(game);
-check('a game\'s panel is told its saves are in step and that another copy is kept', st.inStep === true && st.other.join() === P && st.emulator === 'mGBA');
+check('a game\'s panel is told its saves are in step', st.inStep === true && st.emulator === 'mGBA');
+w = await both('supabase', { games: [] });
+check('a save that names no game makes no card, and stays among Supabase\'s copies', w.out.both[0].card === null && w.cards.length === 0 && w.copies(P).includes('L'));
+w = await both('supabase', { rules: { ...GB, macSaves: { mGBA: { ...GB.macSaves.mGBA, cards: false } } } });
+check('nor does a save of an emulator whose cards do not move', w.out.both[0].card === null && w.cards.length === 0 && w.copies(P).includes('L'));
 check('another game is told nothing', await w.carry.standing({ system: 'gb', title: 'Other', files: [{ name: 'gb/Other.gb' }] }) === null);
-await w.carry.useOther('mGBA', P);
-st = await w.carry.standing(game);
-check('the other copy plays on a press, and the first is kept to go back to', w.local(P) === 'L' && w.remote(P) === 'L' && w.copies(P).includes('R') && st.inStep && st.other.join() === P);
-await w.carry.useOther('mGBA', P);
-check('a second press goes back', w.local(P) === 'R' && w.remote(P) === 'R');
-w = await world({ local: { [P]: { text: 'A', saved: 'x' } }, remote: [{ path: P, text: 'A', saved: 'x' }] });
-st = await w.carry.standing(game);
-check('a save never in doubt offers no other copy', st.inStep === true && st.other.length === 0);
 
 // A game's cards. Its save and its save state are one card.
 const ST = 'saves/gb/states/Game.ss1';

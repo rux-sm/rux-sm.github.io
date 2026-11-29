@@ -6,14 +6,13 @@
    what Rux Emu Helper reads there with what Supabase lists, by fingerprint,
    with the fingerprint the helper noted at each save's last carry: changed on
    one side, a save is copied to the other; changed on both, the one saved
-   last is put on both and the other stays among the copies Supabase keeps.
+   last is put on both and the other stays among the copies Supabase keeps,
+   and becomes a card of its game, out, where its console's cards move.
    A save is one file, or every file under the folder a place's `whole`
    names, carried as one so a game whose save is several files never plays
    files from two copies.
    Nothing is removed from either side, and nothing is written under a
-   running emulator. This browser remembers which copy was set aside, so a
-   game's panel can offer it: `standing` says how a game's saves stand on
-   this Mac, and `useOther` plays the copy set aside in place of the other.
+   running emulator. `standing` says how a game's saves stand on this Mac.
    A card is a game's carried save, every file of it, with a name in
    emu_cards. `cardsFor` is each game of a system with the card that is in
    and those out; `takeOut` pulls a game's card: its files copied under
@@ -63,13 +62,26 @@
     return path;
   };
 
-  // The copy set aside for each save changed on both sides, by its path, as
-  // this browser remembers it: its fingerprint in Supabase.
-  const ASIDE = 'emu-carry-aside';
-  const aside = () => { try { return JSON.parse(localStorage.getItem(ASIDE)) ?? {}; } catch { return {}; } };
-  const setAside = (path, sha1) => {
-    try { localStorage.setItem(ASIDE, JSON.stringify({ ...aside(), [path]: sha1 })); } catch { /* the panel offers no other copy */ }
+  // The system and game a carried path, or a card's copy of one, is part of:
+  // saves/<the folder of its emulator's first system>/<the rest>, matched by
+  // saves-rules.js among `games`; null where it names no game.
+  const gameAt = (emulators, games, path) => {
+    const [, top, ...rest] = path.replace(/^cards\/[^/]+\//, '').split('/');
+    if (!emulators.systems[top]) return null;
+    const m = R.saveRules.match(rest.join('/'), R.saveRules.systemsOf(top, emulators.systems), games, emulators.systems);
+    return m?.game ? m : null;
   };
+
+  // The copy of a save that does not play, kept as a card of its game, out:
+  // its files under cards/<its id>/; null where they name no game.
+  async function otherCard(files) {
+    const emulators = await R.emulators();
+    const m = gameAt(emulators, await R.data.games(), files[0].path);
+    if (!m) return null;
+    const card = await R.data.addCard({ system: m.system, game: m.game.title, name: nextName(await cardsOf({ system: m.system, title: m.game.title })), inserted: false });
+    for (const f of files) await R.data.keepCopy({ ...f, path: `cards/${card.id}/${f.path}` }, never);
+    return card;
+  }
 
   async function carryNow(name) {
     const rule = (await R.emulators()).macSaves[name];
@@ -145,8 +157,14 @@
             await down(k);
           }
         }
-        for (const { path, f, k } of files) if (f && k && f.sha1 !== k.sha1) setAside(path, later ? f.sha1 : k.sha1);
-        out.both.push(save === files[0].path ? nameOf(save) : null);
+        // The copy that does not play becomes a card of its game, out, where
+        // its console's cards move, so every Mac's Save list offers it; else
+        // it stays only among the copies Supabase keeps.
+        const other = files.filter(({ f, k }) => f && k && f.sha1 !== k.sha1).map(({ path, f, k }) => (later
+          ? { path, sha1: f.sha1, size: f.size, saved: f.saved, mac: here.mac }
+          : { path, sha1: k.sha1, size: k.size, saved: k.saved_at, mac: k.mac }));
+        const card = rule.cards !== false && other.length ? await otherCard(other) : null;
+        out.both.push({ name: save === files[0].path ? nameOf(save) : null, card: card?.name ?? null });
       }
     }
     return out;
@@ -253,9 +271,12 @@
   const start = name => queued(name, startNow);
 
   // A whole save's folder names no game, as Azahar's `data` does, so it is said as its saves.
-  const told = c => c.both.length
-    ? `Two copies of ${c.both.every(Boolean) ? c.both.join(', ') : 'its saves'} were found: the one saved last plays, and the other is kept.`
-    : c.up ? 'Its saves are in Supabase.' : 'Its saves are in step.';
+  const told = c => {
+    if (!c.both.length) return c.up ? 'Its saves are in Supabase.' : 'Its saves are in step.';
+    const names = c.both.every(b => b.name) ? c.both.map(b => b.name).join(', ') : 'its saves';
+    const cards = c.both.map(b => b.card).filter(Boolean);
+    return `Two copies of ${names} were found: the one saved last plays, and the other is ${cards.length ? `${cards.join(', ')} in Save's list` : 'kept in Supabase'}.`;
+  };
 
   // This Mac's settings for an emulator kept as a new copy where they differ from the newest kept.
   async function backUp(name, mac) {
@@ -275,7 +296,7 @@
 
   // How a game's carried saves stand on this Mac: null where its emulator
   // carries none or none is this game's; else whether each is the copy
-  // Supabase holds, and each save with another copy set aside.
+  // Supabase holds.
   async function standing(game) {
     const emulators = await R.emulators();
     const name = emulators.systems[game.system]?.emulator;
@@ -294,22 +315,7 @@
     };
     const paths = [...new Set([...mine.keys(), ...kept.keys()])].filter(its);
     if (!paths.length) return null;
-    const set = aside();
-    return { emulator: name, running: here.running, inStep: paths.every(p => mine.get(p) === kept.get(p)),
-      other: paths.filter(p => set[p] && set[p] !== kept.get(p)) };
-  }
-
-  // The copy set aside made the one that plays: it becomes Supabase's newest
-  // and comes down, and the one it replaces is set aside in its place.
-  async function useOther(name, path) {
-    const now = (await R.data.files(path)).find(f => f.path === path);
-    const other = await R.data.copyOf(path, aside()[path]);
-    if (!now || !other) throw new Error('Supabase no longer keeps the other copy.');
-    if ((await H.carry(name))?.running) throw new Error(`Quit ${name} first, so its save can change.`);
-    await run(name);
-    await R.data.keepCopy({ path, sha1: other.sha1, size: other.size, saved: other.saved_at, mac: other.mac }, () => { throw new Error('Supabase no longer keeps the other copy.'); });
-    setAside(path, now.sha1);
-    return run(name);
+    return { emulator: name, running: here.running, inStep: paths.every(p => mine.get(p) === kept.get(p)) };
   }
 
   // CARDS. A system's carried saves by game, read once: its emulator, what
@@ -325,13 +331,7 @@
     for (const folder of folders) for (const f of await R.data.files(`${folder}/`)) if (Number(f.size) > 0) kept.set(f.path, f);
     const mine = new Map(here.files.map(f => [f.path, f]));
     const mineOf = games.filter(g => g.system === system);
-    // A save's path is saves/<the folder of its emulator's first system>/<the rest>.
-    const gameOf = path => {
-      const [, top, ...rest] = path.replace(/^cards\/[^/]+\//, '').split('/');
-      if (!emulators.systems[top]) return null;
-      const m = R.saveRules.match(rest.join('/'), R.saveRules.systemsOf(top, emulators.systems), mineOf, emulators.systems);
-      return m.system === system ? m.game : null;
-    };
+    const gameOf = path => { const m = gameAt(emulators, mineOf, path); return m?.system === system ? m.game : null; };
     return { name, here, kept, mine, gameOf };
   }
   const nextName = rows => { for (let n = 1; ; n += 1) if (!rows.some(c => c.name === `Card ${n}`)) return `Card ${n}`; };
@@ -477,5 +477,5 @@
     }
   })();
 
-  R.carry = { run, give, start, setUp, keep, remove, before, after, standing, useOther, cardsFor, takeOut, putIn, rename };
+  R.carry = { run, give, start, setUp, keep, remove, before, after, standing, cardsFor, takeOut, putIn, rename };
 })();

@@ -211,8 +211,7 @@
       if (emulator) drawSaves(saves);
     }
 
-    // How the game's carried saves stand on this Mac, and the copy set aside
-    // where two were found, with one press to play that one.
+    // How the game's carried saves stand on this Mac.
     async function drawSaves(box) {
       let st;
       try { st = await R.carry?.standing(g); } catch (error) { console.error(error); return; }
@@ -221,16 +220,6 @@
         : st.inStep ? 'Its saves are up to date.' : 'Its saves are brought up to date when you play.');
       line.setAttribute('role', 'status');
       box.replaceChildren(line);
-      if (!st.other.length || st.running) return;
-      const swap = button('Use the other copy', 'rux--btn--tertiary', async () => {
-        swap.disabled = true;
-        line.textContent = 'Bringing the other copy…';
-        try {
-          for (const path of st.other) await R.carry.useOther(st.emulator, path);
-          drawSaves(box);
-        } catch (error) { line.textContent = error.message; swap.disabled = false; }
-      });
-      box.append(el('p', 'rux--type-body-01', 'Two copies of its save were found. The one saved last is here, and the other is kept.'), row(swap));
     }
 
     draw();

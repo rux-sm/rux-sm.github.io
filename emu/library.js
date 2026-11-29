@@ -607,27 +607,35 @@
     if (g === game) renderChosen();
   }
 
-  // A GAME'S MENU, from a right-click on its cover:
-  // Favourite and Finished, ticked while on; About this copy, which opens the
-  // panel on what the scan read of the game; and, where any of it is here,
-  // Remove from this Mac, which takes it off.
-  function openGameMenu(g, trigger) {
+  // A GAME'S MENU, from Game settings in the chosen game's card or a
+  // right-click on its cover, which chooses it: its patches first, each
+  // ticked while on, its note as its tooltip; Favourite and Finished, ticked
+  // while on; About this copy, which opens the panel on what the scan read
+  // of the game; and, where any of it is here, Remove from this Mac, which
+  // takes it off.
+  async function openGameMenu(g, trigger) {
     const menu = $('emu-game-menu');
     if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
+    const r = await patchesOf(g);
     const n = g.notes ?? {};
     const s = stands(g);
+    const divider = () => Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' });
+    const patches = (r?.patches ?? []).map(p => {
+      const item = menuItem(menu, p.words, () => setPatch(g, r, p.name, !r.chosen[p.name]), { checked: Boolean(r.chosen[p.name]) });
+      if (p.note) item.title = p.note;
+      return item;
+    });
     menu.setAttribute('aria-label', nameOf(g));
-    menu.replaceChildren(
+    menu.replaceChildren(...patches, ...(patches.length ? [divider()] : []),
       menuItem(menu, 'Favourite', () => mark(g, 'favourite'), { checked: Boolean(n.favourite) }),
       menuItem(menu, 'Finished', () => mark(g, 'finished'), { checked: Boolean(n.finished) }),
       menuItem(menu, 'About this copy', () => openGame(g, trigger, { about: true })));
     if (keeps && s.state !== 'arriving' && (s.state === 'held' || s.done)) {
-      const line = el('li', 'rux--menu-item-divider');
-      line.setAttribute('role', 'separator');
-      menu.append(line, menuItem(menu, 'Remove from this Mac', () => removeGame(g), { off: moving, danger: true }));
+      menu.append(divider(), menuItem(menu, 'Remove from this Mac', () => removeGame(g), { off: moving, danger: true }));
     }
     window.Rux.menu.open(menu, trigger);
   }
+  $('emu-chosen-settings').addEventListener('click', e => { if (game) openGameMenu(game, e.currentTarget); });
   async function removeGame(g) {
     try { await R.helper.remove(g); } catch (error) { sayNo(error.message); return; }
     say(`${nameOf(g)} is off this Mac. Its saves are kept.`);
@@ -767,42 +775,27 @@
     savePick.refill();
   }
   // PATCHES. The chosen game's widescreen and frame-rate patches, as its
-  // emulator on this Mac lists them, read by patches.js: the field says how
-  // many are on, and its list has a switch for each, kept for the account at
-  // each change. It hides where the game has none here.
+  // emulator on this Mac lists them, read by patches.js when the game is
+  // chosen, for the game's menu: each one there ticked while on, and kept
+  // for the account when changed.
   let patched = { key: null, read: null };
   let patching = 0;
-  const patchPick = pickOf('emu-chosen-patches', fillPatches);
-  function writePatches() {
-    const r = patched.read;
-    if (!r || patched.key !== keyOf(game)) { patchPick.write({ hidden: true }); return; }
-    const on = r.patches.filter(p => r.chosen[p.name]).length;
-    patchPick.write({ value: 'Patches', note: on ? `${on} on` : 'Off', off: moving });
-  }
-  async function renderPatches() {
-    const g = game;
-    if (!helper || !R.patches || !isHere(g)) { patched = { key: null, read: null }; writePatches(); return; }
-    if (patched.key === keyOf(g)) { writePatches(); return; }
+  async function patchesOf(g) {
+    if (!helper || !R.patches || !isHere(g)) return null;
+    if (patched.key === keyOf(g)) return patched.read;
     const turn = ++patching;
-    patched = { key: null, read: null };
-    writePatches();
     const read = await R.patches.read(g).catch(error => { console.error(error); return null; });
-    if (turn !== patching) return;
-    patched = { key: keyOf(g), read };
-    writePatches();
+    if (turn === patching) patched = { key: keyOf(g), read };
+    return read;
   }
-  function fillPatches(pop) {
-    const g = game;
-    const r = patched.read;
-    const rows = r.patches.map((p, i) => popRow(p.words, p.note, { end: R.patches.toggle(`emu-patch-${i}`, p.words, r.chosen[p.name], async on => {
-      const next = { ...r.chosen, [p.name]: on };
-      try {
-        await R.patches.keep(g, next);
-        r.chosen = next;
-        writePatches();
-      } catch (error) { console.error(error); sayNo('That did not save. Try again.'); patchPick.refill(); }
-    }) }));
-    pop.replaceChildren(popList('Patches', ...rows), el('p', 'emu-pop__note', 'Used at the next Play, on every Mac.'));
+  function renderPatches() { patchesOf(game); }
+  async function setPatch(g, r, name, on) {
+    const next = { ...r.chosen, [name]: on };
+    try {
+      await R.patches.keep(g, next);
+      r.chosen = next;
+      say(`${on ? 'On' : 'Off'} at the next Play: ${r.patches.find(p => p.name === name)?.words ?? name}.`);
+    } catch (error) { console.error(error); sayNo('That did not save. Try again.'); }
   }
   // A move on a card: said as it goes, Play held until it is done.
   async function moveCard(doing, done, run) {

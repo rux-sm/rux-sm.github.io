@@ -6,9 +6,9 @@ type: plan
 
 ## Goal
 
-The Library's game card shows the widescreen and 60 fps patches its
-emulator has for it, as switches in plain words, with the recommended ones
-marked; Emu turns the chosen ones on before Play, the same on every Mac.
+A game's menu in the Library, opened by Game settings on its card or a
+right-click on its cover, shows the widescreen and 60 fps patches its
+emulator has for it, ticked while on, the recommended ones saying why; Emu turns the chosen ones on before Play, the same on every Mac.
 Every Mac but this one still needs Rux Emu Helper 57 from the games share.
 
 ## Decisions

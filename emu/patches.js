@@ -7,8 +7,8 @@
    recommended patch starts on and every other one off, until the account
    keeps a choice for the game in `emu_prefs` under `patches_<game>`.
    `read` is the game's patches with each one's state, or null where this
-   Mac's emulator lists none; `keep` keeps a change for the account;
-   `toggle` is one patch's Carbon switch; and `forPlay` is what Play sends
+   Mac's emulator lists none, which the Library's game menu shows; `keep`
+   keeps a change for the account; and `forPlay` is what Play sends
    the helper: each shown patch on or off, the preset for each category a
    recommended Cemu graphic pack is turned on at, and the IDs the scan read
    that find the game in its emulator's list.
@@ -17,7 +17,6 @@
   'use strict';
 
   const R = window.Emu;
-  const { el } = R;
 
   let listRead = null;
   const listed = () => (listRead ??= fetch('patches.json')
@@ -57,28 +56,5 @@
       presets: Object.fromEntries(r.patches.filter(p => p.presets).map(p => [p.name, p.presets])) } : {};
   }
 
-  // Carbon's small toggle for one patch, with its tick and no On or Off
-  // beside it, so it fits a list row's action; its words are said to a
-  // screen reader only, since the row shows them. `onChange` is told each change.
-  function toggle(id, words, on, onChange) {
-    const root = el('div', 'rux--toggle');
-    const button = el('button', 'rux--toggle__button');
-    Object.assign(button, { id, type: 'button' });
-    button.setAttribute('role', 'switch');
-    button.setAttribute('aria-labelledby', `${id}-l`);
-    button.setAttribute('aria-checked', String(on));
-    const label = el('label', 'rux--toggle__label');
-    label.htmlFor = id;
-    label.id = `${id}-l`;
-    const look = el('div', 'rux--toggle__appearance rux--toggle__appearance--sm');
-    const sw = el('div', `rux--toggle__switch${on ? ' rux--toggle__switch--checked' : ''}`);
-    sw.insertAdjacentHTML('beforeend', '<svg class="rux--toggle__check" width="6px" height="5px" viewBox="0 0 6 5" aria-hidden="true"><path d="M2.2 2.7L5 0 6 1 2.2 5 0 2.7 1 1.5z"/></svg>');
-    look.append(sw);
-    label.append(el('span', 'rux--toggle__label-text rux--visually-hidden', words), look);
-    root.append(button, label);
-    root.addEventListener('rux:toggle', e => onChange(e.detail.on));
-    return root;
-  }
-
-  window.Emu = Object.assign(window.Emu || {}, { patches: { read, keep, toggle, forPlay } });
+  window.Emu = Object.assign(window.Emu || {}, { patches: { read, keep, forPlay } });
 })();

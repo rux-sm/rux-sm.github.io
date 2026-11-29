@@ -216,6 +216,7 @@
                  a right-click on its cover. -->
             <div class="emu-chosen" id="emu-chosen" role="group" aria-labelledby="emu-chosen-name">
               <h2 class="emu-chosen__name" id="emu-chosen-name"><span class="rux--skeleton__text emu-skel-name" aria-hidden="true"></span></h2>
+              <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md emu-chosen__settings" id="emu-chosen-settings" aria-label="Game settings" title="Game settings" aria-haspopup="true" aria-expanded="false" aria-controls="emu-game-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-settings"/></svg></button>
               <div class="emu-chosen__frame"><div class="emu-chosen__art" id="emu-chosen-art"></div></div>
               <div class="emu-chosen__main">
                 <div class="emu-chosen__skeleton" aria-hidden="true"><span class="rux--skeleton__text emu-skel-line"></span><span class="rux--skeleton__text emu-skel-line emu-skel-line--short"></span></div>
@@ -232,16 +233,6 @@
                       <svg class="emu-pick__chevron" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--up"/></svg>
                     </button>
                     <div class="emu-pop rux--layer-two" id="emu-chosen-save-list" hidden></div>
-                  </div>
-                </div>
-                <div class="emu-pick" hidden>
-                  <span class="rux--visually-hidden" id="emu-chosen-patches-label">Patches</span>
-                  <div class="emu-pick__field">
-                    <button type="button" class="emu-pick__button" id="emu-chosen-patches" aria-labelledby="emu-chosen-patches-label emu-chosen-patches" aria-expanded="false" aria-controls="emu-chosen-patches-list">
-                      <span class="emu-pick__value"></span><span class="emu-pick__note"></span>
-                      <svg class="emu-pick__chevron" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--up"/></svg>
-                    </button>
-                    <div class="emu-pop rux--layer-two" id="emu-chosen-patches-list" hidden></div>
                   </div>
                 </div>
                 <div class="emu-chosen__row">
@@ -307,8 +298,8 @@
 </main>
 <!-- The chosen console's menu, filled and opened by library.js. -->
 <ul id="emu-console-menu" class="rux--menu rux--menu--with-selectable-items" role="menu" aria-label="Console" tabindex="-1"></ul>
-<!-- A game's menu, from a right-click on its cover,
-     filled and opened by library.js. -->
+<!-- A game's menu, from Game settings in the chosen game's card or a
+     right-click on its cover, filled and opened by library.js. -->
 <ul id="emu-game-menu" class="rux--menu rux--menu--with-selectable-items" role="menu" aria-label="Game" tabindex="-1"></ul>
 <!-- Search, from the header's button: any game by its title, from search.js. -->
 <div class="rux--layer-one rux--modal" id="emu-search-modal" role="presentation">

@@ -9,9 +9,9 @@ type: plan
 Sprites' gallery is a library that belongs to the login, not to a folder on
 one Mac. Any browser on any machine, Safari and an iPhone included, opens
 the same drawings after logging in, saves into them, and needs no folder
-picked. The checkout gets a file from Sprites only when a drawing is shown
-by an app, such as one of Emu's console pictures, and that step happens in
-Chrome on a Mac that has the checkout.
+picked. The checkout gets its files from the library in one step, in Chrome
+on a Mac that has it: a copy of every drawing, and the file of each app
+element a drawing is shown as, such as one of Emu's console pictures.
 
 ## Decisions
 
@@ -33,13 +33,17 @@ Chrome on a Mac that has the checkout.
   keeps it now, and stands as Not saved until Save puts it in the library.
 - **With no login, as on `npm run serve` at :8640, there is no library:**
   the gallery is New drawing and Browse, and Save downloads.
-- **An element's file is written into the checkout from the library.** Which
+- **The checkout gets its files from the library, by one button.** Which
   drawing each element shows is recorded in the library, beside the
-  drawings, in place of `sprites/assigned.json`. Saving a drawing an
-  element shows, on any machine, marks that element as changed. In Chrome
-  with the checkout allowed, the gallery's bar offers Write to checkout,
-  which writes every changed element's 1× PNG and clears the mark; nothing
-  else needs the folder.
+  drawings, in place of `sprites/assigned.json`. Saving, renaming or
+  deleting a drawing on any machine marks it as changed. In Chrome with the
+  checkout allowed, the gallery's bar offers Write to checkout, which
+  makes `sprites/art/` match the library and writes the 1× PNG of every
+  element a changed drawing shows, then clears the marks; nothing else
+  needs the folder.
+- **`sprites/art/` stays, as the library's copy in git,** because Supabase
+  keeps no older versions of a stored file and git keeps every version
+  committed.
 - **A stored folder link that stops answering is asked for again.** If
   Chrome does not say within a few seconds whether the checkout may be
   used, Sprites forgets that link and shows Allow, so a broken link can
@@ -50,11 +54,7 @@ Chrome on a Mac that has the checkout.
 
 ## Questions
 
-- After the move, should `sprites/art/` leave the repository, with the
-  library as the only home of the drawings? Or should Write to checkout also
-  copy every drawing into `sprites/art/`, so git keeps a history of them?
-  Supabase keeps no older versions of a stored file, so a drawing written
-  over or deleted in the library is gone.
+None open.
 
 ## Tasks
 
@@ -68,8 +68,7 @@ Chrome on a Mac that has the checkout.
 - [ ] Move the element record into the library, add the changed mark and
       Write to checkout, and take `sprites/assigned.json` out.
 - [ ] Ask again for a stored folder link that does not answer.
-- [ ] Add the one-time move of `sprites/art/`, run it, and settle
-      `sprites/art/` by the answer to the question.
+- [ ] Add the one-time move of `sprites/art/` into the library, and run it.
 - [ ] Update `sprites/README.md` and `emu/docs/drawing-consoles.md`, and
       check in Chrome on :8641 and in Safari: a drawing saved in one shows
       in the other, and Write to checkout writes an element's file.

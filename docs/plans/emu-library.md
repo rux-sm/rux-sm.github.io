@@ -190,8 +190,5 @@ None.
 
 ## Tasks
 
-- [ ] Move a card where a save is a folder under a title or disc ID, as on the
-      3DS, Wii U, Switch, Xbox, GameCube and Wii, once which files are one
-      game's alone is proven.
 - [ ] Offer a game's other card in Save's list as a card, in place of the copy
       `carry.js` sets aside in this browser.

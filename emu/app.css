@@ -118,7 +118,8 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    question is read whole before it is answered. It gives
    up its width before the buttons do, and in a narrow window the facts give
    way to one, the worst, or Ready. */
-.emu-strip[hidden], .emu-console__options[hidden] { display: none; }
+/* The strip takes no room, and no gap above it, while it has nothing to say. */
+.emu-strip[hidden], .emu-strip:not(.emu-strip--said):not(:has(.emu-strip__facts > li)), .emu-console__options[hidden] { display: none; }
 .emu-strip { min-inline-size: 0; display: flex; align-items: flex-start; overflow: hidden; white-space: nowrap; contain: inline-size; }
 .emu-strip--said { white-space: normal; }
 .emu-strip__facts { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-06); min-inline-size: 0; overflow: hidden; }

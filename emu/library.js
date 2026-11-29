@@ -367,18 +367,19 @@
     }));
     renderPicker();
   }
-  // The field: the chosen console's drawing, its wordmark or name, and its
-  // name for a screen reader, which the wall's heading carries too.
+  // The field: the chosen console's logo, else its name, and its name for a
+  // screen reader, which the wall's heading carries too. Its drawing stands
+  // in the list, where every console's is.
   function renderPicker() {
     if (!chosen) return;
     const field = $('emu-consoles-pick');
     const state = stateOf(chosen);
-    field.className = `rux--list-box__field emu-kit--chosen emu-kit--${state}`;
+    field.className = 'rux--list-box__field';
     field.dataset.console = chosen;
     field.title = BUSY[state]?.(chosen) ?? '';
     const name = R.systemName(chosen);
     const line = el('span', 'emu-option emu-option--field');
-    line.append(iconBox(chosen), markOf(chosen) ?? el('span', 'emu-option__name', name));
+    line.append(markOf(chosen) ?? el('span', 'emu-option__name', name));
     if (markOf(chosen)) line.append(el('span', 'rux--visually-hidden', name));
     if (state === 'away') line.append(el('span', 'rux--visually-hidden', ', not set up'));
     field.querySelector('.rux--list-box__label').replaceChildren(line);
@@ -1457,43 +1458,6 @@
     }
     if (plays(g.system)) await download(g, thenPlay); else render();
   }
-  // The slot a game goes into, as a part of its console's drawing from the
-  // top, and the consoles that take a disc.
-  const SLOT = { nes: 0.67, snes: 0.25, n64: 0.25, gc: 0.21, wii: 0.5, wiiu: 0.83, switch: 0.04, gb: 0.02, gbc: 0.02, gba: 0.5, nds: 0.5, n3ds: 0.5, psx: 0.33, ps2: 0.75, xbox: 0.71 };
-  const DISC = new Set(['gc', 'wii', 'wiiu', 'psx', 'ps2', 'xbox']);
-  // A timer beside each animation, so the game still starts where one is not run.
-  const after = (anim, ms) => Promise.race([anim.finished, new Promise(r => setTimeout(r, ms + 80))]).catch(() => {});
-  // The game goes into its console's drawing over the wall, with its own
-  // picture on it. It is drawn over the page at the console's place, since
-  // the title row clips what falls into it from above.
-  async function insert(g) {
-    const at = kitOf(g.system)?.querySelector('.emu-console')?.getBoundingClientRect();
-    if (!at || calm()) { sfx.insert(); return; }
-    const over = el('div', 'emu-insert');
-    Object.assign(over.style, { left: `${at.left}px`, top: `${at.top}px`, width: `${at.width}px`, height: `${at.height}px` });
-    over.style.setProperty('--emu-slot', SLOT[g.system] ?? 0.4);
-    const disc = DISC.has(g.system);
-    const media = el('div', disc ? 'emu-media emu-media--disc' : 'emu-media emu-media--cart');
-    const art = coverOf(g)?.querySelector('img');
-    if (art) media.append(art.cloneNode());
-    over.append(media);
-    document.body.append(over);
-    const easing = 'cubic-bezier(0.2, 0, 0.38, 0.9)';
-    if (disc) {
-      const tray = el('div', 'emu-tray');
-      over.append(tray);
-      tray.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 160, easing });
-      await after(media.animate([{ transform: 'translate(2.75rem, -.5rem) rotate(0)', opacity: 0 }, { transform: 'translate(0, 0) rotate(240deg)', opacity: 1, offset: 0.6 },
-        { transform: 'translate(0, .375rem) rotate(300deg) scale(.6)', opacity: 0 }], { duration: 520, easing }), 520);
-      media.remove();
-      after(tray.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 160, easing }), 160).then(() => over.remove());
-    } else {
-      await after(media.animate([{ transform: 'translateY(-2.5rem)', opacity: 0 }, { transform: 'translateY(-.5rem)', opacity: 1, offset: 0.5 },
-        { transform: 'translateY(.625rem) scaleY(.2)', opacity: 0 }], { duration: 440, easing }), 440);
-      over.remove();
-    }
-    sfx.insert();
-  }
   // PLAY, the one way a game starts. A connected controller that needs a fix
   // stops it first, and the strip offers Fix it or Play anyway. An emulator
   // that counts controllers by place has every controller after player 1's
@@ -1536,7 +1500,7 @@
         if (told.skipped) late = [];
         say();
       }
-      if (stateOf(g.system) === 'on') await insert(g);
+      if (stateOf(g.system) === 'on') sfx.insert();
       say('Starting…', { ms: 60000 });
       await R.thisMac.play(g, mutter, { anyway: how.anyway });
       sfx.start();

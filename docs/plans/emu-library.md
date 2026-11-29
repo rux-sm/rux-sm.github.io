@@ -7,7 +7,7 @@ type: plan
 ## Goal
 
 The Library, Emu's front page, is three tiles: the chosen console's games
-as a wall of covers under its drawing and wordmark, which open the list of
+as a wall of covers under its logo, which opens the list of
 consoles, and over the wall the chosen game, its screenshot and facts, its
 save and Play, with the controller beside it. The wall's title row holds the strip and Sound.
 It opens on the game last played. Choose a console and its games fill the
@@ -49,9 +49,8 @@ The page:
 
 The consoles:
 
-- **The chosen console's drawing and wordmark are the wall's title, a button
-  opening the list of consoles,** in the collection's order, each its drawing
-  and its name, down over the wall, because the whole list on screen took a
+- **The chosen console's logo is the wall's title, a button opening the list
+  of consoles,** in the collection's order, each its drawing and its name, down over the wall, because the whole list on screen took a
   tile for one choice. Under 53rem the tiles are rows.
 - **There is no taking out and no putting away,** because playing a game
   never needed it.
@@ -106,9 +105,8 @@ The chosen game, its own tile over the wall:
   its first.
 - **Nothing about the page is kept,** since the last game played says what to
   open on.
-- **Play is one thing, wherever it is pressed:** the cartridge drops into its
-  console or the disc slides onto its tray, the jingle plays, the strip names
-  it and the saves are carried. The panel's Play is the same one.
+- **Play is one thing, wherever it is pressed:** the jingle plays, the strip
+  names it and the saves are carried. The panel's Play is the same one.
 - **What is wrong is said beside Play before it is pressed,** such as "Two saves found", and never stops Play.
 - **Save opens a short list down over the wall,** and takes the place of the
   Saves drawer.

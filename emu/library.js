@@ -395,16 +395,18 @@
     window.Rux.menu.open(menu, trigger);
   }
   $('emu-console-settings').addEventListener('click', e => { if (chosen) openMenu(e.currentTarget); });
-  // THE DRAWING FILLS ITS PLACE'S HEIGHT less 16px above and below, the
-  // box's or, on a narrow window, the field's, at the most whole device
-  // pixels a pixel that fit, so no pixel is uneven on this screen: on a
-  // screen of two device pixels a CSS pixel, a 32px drawing in the field's
-  // 48px stands at one and a half. The box takes its height from the row,
-  // so the drawing never sets it.
+  // THE DRAWING STANDS THREE CSS PIXELS A PIXEL, a whole number of device
+  // pixels on every screen, a 32px drawing 96px tall. Where its place, the
+  // box or on a narrow window the field, has less room than that, less 16px
+  // above and below, it takes the most whole device pixels a pixel that
+  // fit: on a screen of two device pixels a CSS pixel, a 32px drawing in
+  // the field's 48px stands at one and a half. The box takes its height
+  // from the row, so the drawing never sets it.
+  const MOST = 3;
   function fitTo(img, room, across = Infinity) {
     if (!img?.naturalHeight) return;
     const d = window.devicePixelRatio || 1;
-    const scale = Math.max(1, Math.min(Math.floor((room * d) / img.naturalHeight), Math.floor((across * d) / img.naturalWidth)));
+    const scale = Math.max(1, Math.min(MOST * d, Math.floor((room * d) / img.naturalHeight), Math.floor((across * d) / img.naturalWidth)));
     img.style.zoom = String(scale / d);
   }
   function fitArt() {

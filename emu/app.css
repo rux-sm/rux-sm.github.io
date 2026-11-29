@@ -176,14 +176,18 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    Sound, a row each; then the strip. Without the helper the box is the
    drawing and the count alone, centred. */
 .emu-console { grid-area: console; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-05); padding: var(--rux-spacing-05); }
-.emu-console .rux--list-box__field .rux--list-box__label { display: flex; inline-size: 100%; block-size: 100%; }
+.emu-console .rux--list-box__field .rux--list-box__label { display: flex; align-items: center; justify-content: center; inline-size: 100%; block-size: 100%; }
 .emu-console__box { flex: 1; min-block-size: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; grid-template-areas: "kit options" "count options"; align-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-06); padding: var(--rux-spacing-05); background: var(--rux-layer-02); border-radius: var(--emu-kit-radius, 0); }
-.emu-console__box:has(> .emu-console__options[hidden]) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "kit" "count"; justify-items: center; }
+.emu-library:not(.emu-library--loading) .emu-console__box:has(> #emu-console-options[hidden]) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "kit" "count"; justify-items: center; }
 .emu-console__kit { grid-area: kit; display: grid; place-items: center; }
 .emu-console__options { grid-area: options; display: grid; gap: var(--rux-spacing-05); }
 .emu-console__art { display: block; inline-size: calc(36px * 3); block-size: calc(24px * 3); image-rendering: pixelated; }
+.emu-console__art:not([src]) { visibility: hidden; }
 .emu-option--field { justify-content: center; inline-size: 100%; block-size: 100%; padding-inline: var(--rux-spacing-08); }
-.emu-console .rux--list-box__field { background: var(--rux-layer-selected); }
+/* Shut, the field stands on the selected layer; open, it takes its list's
+   layer, as Design raises every open inline dropdown, so the two are one
+   surface and the chosen logo is marked in the grid alone. */
+.emu-console .rux--list-box:not(.rux--list-box--expanded) .rux--list-box__field { background: var(--rux-layer-selected); }
 .emu-kit--away > .emu-console__art { opacity: .45; }
 :is(.emu-kit--setting, .emu-kit--keeping) > .emu-console__art { animation: emu-dim 800ms steps(2) infinite; }
 .emu-console__count { grid-area: count; min-inline-size: 0; text-align: center; color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
@@ -217,8 +221,9 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    opens over the wall. */
 .emu-chosen { grid-area: chosen; position: relative; z-index: 2; min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--emu-row) var(--emu-row) minmax(var(--emu-row), 1fr) var(--emu-row); grid-template-areas: "name" "main" "." "picks"; align-items: center; container-type: inline-size; gap: var(--emu-row-gap) var(--rux-spacing-06); padding: var(--rux-spacing-05); }
 /* LOADING: the three tiles stand from the first paint, Carbon's skeletons
-   in the shapes of what fills them: console rows, the game's name, and two
-   lines under it, four player boxes, the wordmark,
+   in the shapes of what fills them: the console's logo, its drawing, its
+   count and its two settings, the game's name, and two lines under it,
+   four player boxes, the wordmark,
    and covers in the box shape of the console the page last opened on.
    Save and Play keep their place unseen until the game is known. */
 .emu-library--loading .emu-chosen__game { display: none; }
@@ -231,7 +236,11 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-skel-pad { display: flex; align-items: center; gap: var(--rux-spacing-04); padding: 0 var(--rux-spacing-05); background: var(--rux-layer-02); border-radius: var(--emu-kit-radius, 0); }
 .emu-skel-pad__icon { flex: none; inline-size: 20px; block-size: 20px; }
 .emu-skel-pad__lines { flex: 1; display: grid; gap: var(--rux-spacing-03); }
-.emu-skel-title { inline-size: 8rem; block-size: 1.5rem; margin: 0; }
+.emu-skel-title { inline-size: 8rem; block-size: 2.5rem; margin: 0; }
+.emu-skel-art { display: block; inline-size: calc(36px * 3); block-size: calc(24px * 3); }
+.emu-skel-count { display: inline-block; inline-size: 8rem; margin: 0; }
+.emu-skel-options .emu-skel-line { block-size: 1.5rem; }
+.emu-library--loading .emu-console__art, .emu-library:not(.emu-library--loading) :is(.emu-skel-art, .emu-skel-options) { display: none; }
 .emu-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--emu-box, 3 / 4); }
 .emu-chosen[hidden], .emu-pad[hidden], .emu-pick[hidden], .emu-pop[hidden] { display: none; }
 .emu-chosen__frame { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }

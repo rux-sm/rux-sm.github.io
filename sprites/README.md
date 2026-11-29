@@ -24,8 +24,8 @@ colours beside it, with Gallery to go back.
   selects the whole drawing, and Delete clears what the box holds. A press
   outside the box or Escape drops it. Crop, in the bar, trims the drawing
   to the box.
-- **Size:** presets for an Emu home console, 36 × 24, an Emu handheld, 24
-  high and up to 36 wide, and icons at 16 and 32, or any size up to 256.
+- **Size:** presets for an Emu console or an icon, 32 × 32, and a small
+  icon, 16 × 16, or any size up to 256.
   Resize keeps the drawing anchored to its bottom left.
 - **Palettes:** Sprites' own 122 colours, in `palette.json`, with any colour
   beside them; Sprites P3, the same 122 made more vivid for a Display P3

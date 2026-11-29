@@ -17,8 +17,8 @@
    colours share their labels with Sprites', which is how a drawing moves
    between the two.
 
-   PRESETS are the sizes the Size window offers. A console is 24 high: a
-   home console 36 wide, a handheld as wide as it needs up to 36.
+   PRESETS are the sizes the Size window offers: 32 by 32, an Emu console's
+   or an icon's, and 16 by 16, a small icon's.
 
    THE DRAFT is the drawing as it stands, kept on every step in two places.
    The tab's own, in sessionStorage, is what a reload brings back, so two
@@ -58,10 +58,8 @@
   ];
 
   const PRESETS = {
-    home: { w: 36, h: 24 },
-    handheld: { w: 16, h: 24 },
+    console: { w: 32, h: 32 },
     icon16: { w: 16, h: 16 },
-    icon32: { w: 32, h: 32 },
   };
 
   const hexOf = n => `#${n.toString(16).padStart(6, '0')}`;

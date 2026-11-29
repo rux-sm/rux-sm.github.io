@@ -605,8 +605,7 @@
   // ---- size ----
   const presetSelect = $('sprites-preset'), widthField = $('sprites-width'), heightField = $('sprites-height');
   const sizeOf = () => ({ w: Math.round(Number(widthField.value)), h: Math.round(Number(heightField.value)) });
-  const presetOf = (w, h) => Object.keys(S.PRESETS).find(k => S.PRESETS[k].w === w && S.PRESETS[k].h === h)
-    ?? (h === 24 && w >= 1 && w <= 36 ? 'handheld' : 'free');
+  const presetOf = (w, h) => Object.keys(S.PRESETS).find(k => S.PRESETS[k].w === w && S.PRESETS[k].h === h) ?? 'free';
   presetSelect.addEventListener('change', () => {
     const p = S.PRESETS[presetSelect.value];
     if (p) { widthField.value = p.w; heightField.value = p.h; syncPreset(); }

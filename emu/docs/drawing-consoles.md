@@ -6,8 +6,9 @@ type: how-to
 
 A console's pixel drawing is a PNG in `brand/consoles/` named for its system
 as `R.SYSTEMS` in `app.js` names it: `snes.png`, `gba.png`, `psx.png`, drawn
-to be shown pixel for pixel in its own colours, the same in every theme. No
-page shows them now: the Library shows each console's logo. You draw it in
+to be shown pixel for pixel in its own colours, the same in every theme.
+The Library's console tile shows the chosen console's, three screen pixels
+a pixel, or two in the field on a narrow window. You draw it in
 Sprites, the site's pixel editor at `/sprites/`,
 in Sprites' palette, `sprites/palette.json`. The drawing itself is kept in
 `sprites/art/`, and Sprites writes the console's PNG from it, as
@@ -30,42 +31,22 @@ outline.
 
 ## The size
 
-A home console is drawn on a canvas 36 by 24, and the console fills its
-whole height, so the consoles read as one set; the file is then cropped
-to the console, and Emu draws each at its own size, so a cube is 24 wide
-and the Wii 8. It stands in the middle. Its front comes
-from the real console's height, and its top takes the rows left:
+A console, home or handheld, is drawn on a canvas 32 by 32, Sprites' Emu
+console preset, and fills it as far as its shape allows, standing in the
+middle on the bottom row, so the consoles read as one set. A home console
+is as wide as the canvas and as tall as its shape needs; a handheld lies
+face up, its whole face, screen and buttons, over rows a tone darker for
+the edge nearest you, and one that folds stands its top screen up behind
+the half lying flat.
 
-- **Front rows** are the real height over 9, rounded to an even number.
-- **Top rows** are 24 less the front.
-- **Wide** is the real width over 7, rounded to an even number, and never
-  over 36.
-
-| Shape | Wide | Top | Front | Consoles |
-| :--- | ---: | ---: | ---: | :--- |
-| Tall slab | 36 | 14 | 10 | NES, Xbox |
-| Mid slab | 36 | 16 | 8 | SNES, N64, PlayStation 2 |
-| Low slab | 36 | 18 | 6 | PlayStation |
-| Narrow low slab | 24 | 18 | 6 | Wii U |
-| Cube | 24 | 12 | 12 | GameCube |
-| Tower | 8 | 6 | 18 | Wii |
-
-Filling the height is why a low console's top is deeper than its real depth
-would make it. The Switch stands in its dock and keeps its own shape, 24
-rows high. A cube's feet are not cut.
-
-A handheld is 24 high and as wide as it needs, up to 36: 16 for a Game Boy.
-It lies face up on the table, drawn larger than the home consoles' scale:
-its whole face, screen and buttons, over three rows a tone darker for the
-edge nearest you. One that folds stands its top screen up behind the half
-lying flat. A Game Boy Advance is drawn at the Game Boy's scale, 28 wide
-and 14 high.
+Emu draws each file at its own size, so a drawing from before the 32 by 32
+canvas, 36 by 24 or narrower, shows at that size until it is drawn again.
 
 ## Steps
 
 1. Open Sprites and pick the console from the gallery under Consoles, or
-   its empty tile for a new drawing at the Home console or Handheld size.
-2. Draw it on its shape from the table, in the Sprites palette.
+   its empty tile for a new drawing at the Emu console size, 32 by 32.
+2. Draw it in the Sprites palette.
 3. Save it. Sprites keeps it in its library, assigned to the console.
 4. Look at it in Sprites' gallery on a dark theme and a light one.
 5. In Chrome on a Mac with the checkout, press Write to checkout in

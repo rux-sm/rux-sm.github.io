@@ -154,6 +154,8 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    still where motion is reduced. */
 .emu-option { display: flex; align-items: center; gap: var(--rux-spacing-04); min-inline-size: 0; }
 .emu-option .emu-mark { --emu-mark-h: 2rem; }
+.emu-option__picture { flex: none; inline-size: 2rem; block-size: 2rem; image-rendering: pixelated; }
+.emu-option--field .emu-option__picture { inline-size: 3rem; block-size: 3rem; }
 .emu-option__name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .emu-option--field { color: var(--rux-text-primary); }
 .emu-option--field .emu-mark { --emu-mark-h: 3rem; }

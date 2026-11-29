@@ -11,8 +11,9 @@
    emu/docs/controller-settings.md lists; here every one is turned into the
    physical controls by position: south, east, west and north for the face
    buttons, then the shoulders, triggers, sticks and D-pad.
-   `R.pads.draw(family, map, model)` draws the controller's front with each
-   control labelled as printed and what it does beside it, and
+   `R.pads.draw(family, map, model, system)` draws the controller's front
+   with each control labelled as printed and what it does beside it, with a
+   picture of the console's own button where brand/buttons/ has one, and
    `R.pads.drawBack(model, copies, map)` the back buttons of a model that has
    them, each with the button it copies, learnt by pressing it.
    `R.pads.drawOriginal(system)` shows a photo of the console's own
@@ -514,27 +515,36 @@
     if (family === 'xbox') return c.k === 'minus' ? line(`M${x - 4} ${y - 1} h5 v5 h-5 z M${x - 1} ${y - 4} h5 v5`) : bars;
     return c.k === 'minus' ? line(`M${x - 3} ${y - 4} v8 M${x} ${y - 4} v8 M${x + 3} ${y - 4} v8`) : bars;
   }
-  // One control's leader line, its printed name in a chip, and what it does.
-  function label(c, said, kind) {
+  // Each console's own buttons drawn as pictures, in brand/buttons/<system>/,
+  // by what a control does there.
+  const BUTTONS = { nes: { A: 'a', B: 'b', Select: 'select', Start: 'start' } };
+  const PICTURE = 20;
+  // One control's leader line, its printed name in a chip, and what it does,
+  // after a picture of the console's button where there is one.
+  function label(c, said, kind, picture = null) {
     const left = c.side === 'L';
     const chipW = c.p.length > 2 ? 18 + c.p.length * 6 : 26;
     const chipX = left ? 112 : 528;
     const from = c.x + (left ? -1 : 1) * SHAPES[c.shape];
-    const textX = left ? chipX - chipW / 2 - 8 : chipX + chipW / 2 + 8;
+    const beside = left ? chipX - chipW / 2 - 8 : chipX + chipW / 2 + 8;
+    const textX = picture ? beside + (left ? -1 : 1) * (PICTURE + 6) : beside;
     return `<path class="emu-padmap__lead" d="M${from} ${c.y} L${left ? 150 : 490} ${c.ly} L${left ? chipX + chipW / 2 : chipX - chipW / 2} ${c.ly}"/>`
       + `<rect class="emu-padmap__chip" x="${chipX - chipW / 2}" y="${c.ly - 10}" width="${chipW}" height="20" rx="4"/>`
       + `<text class="emu-padmap__chip-text" x="${chipX}" y="${c.ly}">${escape(c.p)}</text>`
+      + (picture ? `<image class="emu-padmap__button" href="${picture}" x="${left ? beside - PICTURE : beside}" y="${c.ly - PICTURE / 2}" width="${PICTURE}" height="${PICTURE}"/>` : '')
       + `<text class="emu-padmap__${kind}" x="${textX}" y="${c.ly}" text-anchor="${left ? 'end' : 'start'}">${escape(said)}</text>`;
   }
   // The front of a controller, each control labelled with what it does on
   // the console; `model` draws one as itself.
-  function draw(family, map, modelKey) {
+  function draw(family, map, modelKey, system) {
+    const own = BUTTONS[baseOf(system)] ?? {};
+    const pictureOf = does => (own[does] ? `brand/buttons/${baseOf(system)}/${own[does]}.png` : null);
     const model = MODELS[modelKey] ?? null;
     const printed = { ...PRINTED[family], ...(model?.printed ?? {}), dpad: 'D-pad', ls: 'Left stick', rs: 'Right stick' };
     const controls = front(family, model).map(c => ({ ...c, p: model?.own?.[c.k]?.[0] ?? printed[c.k] ?? c.k }));
     const parts = controls.map(c => part(c, Boolean(map[c.k] || model?.own?.[c.k]), family)).join('');
     const labels = controls.map(c => model?.own?.[c.k] ? label(c, model.own[c.k][1], 'own')
-      : label(c, map[c.k] || 'not used', map[c.k] ? 'does' : 'none')).join('');
+      : label(c, map[c.k] || 'not used', map[c.k] ? 'does' : 'none', pictureOf(map[c.k]))).join('');
     return `<svg class="emu-padmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="Each button on the front and what it does"><g transform="translate(80 0)">${BODY}${parts}${labels}</g></svg>`;
   }
   // The back of a model with back buttons: each one, the button it copies,

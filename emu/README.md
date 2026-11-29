@@ -58,6 +58,7 @@ is how each is set up on a Mac, `docs/home-server.md` how the home server sends 
 and `brand/controllers/` hold each system's logo and controller, named as its console is; no
 page shows them. `brand/saves/` holds each kind of save, named for the word a console calls its save, which Save's field and list show beside each save. Sprites writes all four folders from its library, with Write to checkout. `brand/originals/` holds a photo of each console's own controller from Wikimedia Commons, which `pads.js` credits and marks each button on.
 `brand/marks.svg` holds each console's wordmark in one colour, which the Library shows over its games.
+`brand/icons/` holds a console's 32-pixel picture, which the console list shows before its logo, and `brand/buttons/` a console's own buttons by name, such as `brand/buttons/nes/a.png`, which the controller map shows beside what each control does; only the NES has them so far, from ScreenScraper until they are redrawn.
 
 ## The scan
 

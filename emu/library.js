@@ -307,9 +307,9 @@
       li.dataset.console = system;
       li.dataset.ruxText = R.systemName(system);
       li.title = BUSY[state]?.(system) ?? '';
-      // Its logo alone, or its name where it has none, as the field shows it.
+      // Its picture where it has one, then its logo, or its name where it has none, as the field shows it.
       const line = el('span', 'emu-option');
-      line.append(markOf(system) ?? el('span', 'emu-option__name', R.systemName(system)));
+      line.append(...pictureOf(system), markOf(system) ?? el('span', 'emu-option__name', R.systemName(system)));
       if (markOf(system)) line.append(el('span', 'rux--visually-hidden', R.systemName(system)));
       if (state === 'away') line.append(el('span', 'rux--visually-hidden', ', not set up'));
       const option = el('div', 'rux--list-box__menu-item__option');
@@ -341,7 +341,7 @@
     field.title = BUSY[state]?.(chosen) ?? '';
     const name = R.systemName(chosen);
     const line = el('span', 'emu-option emu-option--field');
-    line.append(markOf(chosen) ?? el('span', 'emu-option__name', name));
+    line.append(...pictureOf(chosen), markOf(chosen) ?? el('span', 'emu-option__name', name));
     if (markOf(chosen)) line.append(el('span', 'rux--visually-hidden', name));
     if (state === 'away') line.append(el('span', 'rux--visually-hidden', ', not set up'));
     field.querySelector('.rux--list-box__label').replaceChildren(line);
@@ -396,6 +396,11 @@
     marks = new Map([...new DOMParser().parseFromString(text, 'image/svg+xml').querySelectorAll('symbol')].map(s => [s.id, s]));
     if (chosen) renderGames();
   }).catch(error => console.error(error));
+  // A console's own 32-pixel picture, in brand/icons/, as a list of one, or
+  // none where it has no picture yet.
+  const PICTURES = new Set(['nes']);
+  const pictureOf = system => (PICTURES.has(system)
+    ? [Object.assign(el('img', 'emu-option__picture'), { src: `brand/icons/${system}.png`, alt: '' })] : []);
   // A console's logo, drawn in the text colour, with its width over its
   // height, --emu-mark-r, which app.css sizes it by; null where it has none.
   function markOf(system) {
@@ -1076,7 +1081,7 @@
     const draw = () => {
       const model = R.pads.MODELS[mine.details.model];
       $('emu-padmap-label').textContent = mine.name;
-      $('emu-padmap-art').innerHTML = R.pads.draw(pad.family, map, mine.details.model);
+      $('emu-padmap-art').innerHTML = R.pads.draw(pad.family, map, mine.details.model, system);
       $('emu-padmap-back').hidden = !model?.back;
       if (!model?.back) return;
       $('emu-padmap-back-art').innerHTML = R.pads.drawBack(mine.details.model, mine.details.copies, map);

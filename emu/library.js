@@ -337,7 +337,9 @@
     if (wordmarkOf(chosen)) line.append(el('span', 'rux--visually-hidden', name));
     if (state === 'away') line.append(el('span', 'rux--visually-hidden', ', not set up'));
     const small = el('span', `emu-console__kit emu-console__kit--field emu-kit--${state}`);
-    small.append(Object.assign(el('img', 'emu-console__art'), { src: `brand/consoles/${chosen}.png`, alt: '' }));
+    const smallArt = Object.assign(el('img', 'emu-console__art'), { src: `brand/consoles/${chosen}.png`, alt: '' });
+    smallArt.addEventListener('load', fitArt);
+    small.append(smallArt);
     field.querySelector('.rux--list-box__label').replaceChildren(small, line);
     $('emu-console-kit').className = `emu-console__kit emu-kit--${state}`;
     $('emu-console-art').src = `brand/consoles/${chosen}.png`;
@@ -393,17 +395,28 @@
     window.Rux.menu.open(menu, trigger);
   }
   $('emu-console-settings').addEventListener('click', e => { if (chosen) openMenu(e.currentTarget); });
-  // THE DRAWING FILLS ITS BOX'S HEIGHT less the box's 16px above and below,
-  // at the most whole screen pixels a pixel that fit, so no pixel is uneven.
-  // The box takes its height from the row, so the drawing never sets it.
+  // THE DRAWING FILLS ITS PLACE'S HEIGHT less 16px above and below, the
+  // box's or, on a narrow window, the field's, at the most whole device
+  // pixels a pixel that fit, so no pixel is uneven on this screen: on a
+  // screen of two device pixels a CSS pixel, a 32px drawing in the field's
+  // 48px stands at one and a half. The box takes its height from the row,
+  // so the drawing never sets it.
+  function fitTo(img, room, across = Infinity) {
+    if (!img?.naturalHeight) return;
+    const d = window.devicePixelRatio || 1;
+    const scale = Math.max(1, Math.min(Math.floor((room * d) / img.naturalHeight), Math.floor((across * d) / img.naturalWidth)));
+    img.style.zoom = String(scale / d);
+  }
   function fitArt() {
     const img = $('emu-console-art'), box = img.closest('.emu-console__box');
-    if (!img.naturalHeight || !box.offsetParent) return;
-    const room = box.clientHeight - 32, across = box.clientWidth - 32;
-    img.style.zoom = String(Math.max(1, Math.min(Math.floor(room / img.naturalHeight), Math.floor(across / img.naturalWidth))));
+    if (box.clientHeight) fitTo(img, box.clientHeight - 32, box.clientWidth - 32);
+    const small = document.querySelector('.emu-console__kit--field img');
+    if (small?.offsetParent) fitTo(small, $('emu-consoles-box').getBoundingClientRect().height - 32);
   }
   $('emu-console-art').addEventListener('load', fitArt);
-  new ResizeObserver(fitArt).observe(document.querySelector('.emu-console__box'));
+  const fitting = new ResizeObserver(fitArt);
+  fitting.observe(document.querySelector('.emu-console__box'));
+  fitting.observe($('emu-consoles-box'));
 
   // THE WALL, the chosen console's games as covers, under the console's
   // wordmark, or its name.

@@ -223,8 +223,9 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 /* LOADING: the three tiles stand from the first paint, Carbon's skeletons
    in the shapes of what fills them: the console's logo, its drawing, its
    count and its two settings, the game's name, and two lines under it,
-   four player boxes, the wordmark,
-   and covers in the box shape of the console the page last opened on.
+   four player boxes, and enough covers to fill the wall, in the box shape
+   of the console the page last opened on, the wall not scrolling past
+   them.
    Save and Play keep their place unseen until the game is known. */
 .emu-library--loading .emu-chosen__game { display: none; }
 .emu-library--loading .emu-chosen__picks { visibility: hidden; }
@@ -241,6 +242,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-skel-count { display: inline-block; inline-size: 8rem; margin: 0; }
 .emu-skel-options .emu-skel-line { block-size: 1.5rem; }
 .emu-library--loading .emu-console__art, .emu-library:not(.emu-library--loading) :is(.emu-skel-art, .emu-skel-options) { display: none; }
+.emu-library--loading .emu-games__scroll { overflow-y: hidden; }
 .emu-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--emu-box, 3 / 4); }
 .emu-chosen[hidden], .emu-pad[hidden], .emu-pick[hidden], .emu-pop[hidden] { display: none; }
 .emu-chosen__frame { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }

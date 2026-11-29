@@ -2,47 +2,67 @@
 type: plan
 ---
 
-# Plan: every game's facts, words and pictures, kept
+# Plan: every game's and console's pictures and facts, from ScreenScraper
 
 ## Goal
 
-Every game's facts, description, cover, screenshot and title screen are
-fetched once by the home server's nightly scan and kept in Supabase, so the
-Library reads them from there and never asks libretro or ScreenScraper
-itself. A game's facts and description stand under its name on the Library.
+Every game has the same full set of pictures from one source, ScreenScraper:
+its box front, back and 3D box, its cartridge or disc, a screenshot, its title
+screen, its logo and its fan art, with its facts and description. Every
+console has its controller, its buttons and its logos from ScreenScraper too.
+All of it is fetched once by the home server's nightly scan, kept in
+Supabase, and copied to the server, so the Library never asks ScreenScraper
+itself and nothing is lost if ScreenScraper goes away.
 
 ## Decisions
 
-- **Facts and words live in `emu_info`,** one row a game by system and title,
-  apart from `emu_games`, because the scan rewrites a game's row each night
-  and these are fetched once. A row stays when its game leaves the server.
-  Only the owner reads or writes it, as `docs/database-access.md` rules.
-- **A row is the game's facts,** year, genre, developer, publisher and
-  players, **its description, and how it was asked,** a number the scan bumps
-  when a new source joins, so every game is asked again once.
-- **libretro's database comes first,** its `metadat` files: the facts for the
-  NES, SNES, N64, Game Boy, Color, Advance and DS, and facts with a
-  description for the PlayStation and PS2. A game is found by the names its
-  cover is found by.
-- **ScreenScraper fills what libretro lacks:** a description for every
-  game, and the facts for the 3DS, GameCube, Wii, Wii U, Xbox and Switch. A game
-  is asked by the fingerprints the scan already holds, in English.
-- **Pictures are kept as covers are,** in the `emu-collection` bucket: the
-  cover under `art/` and the screenshot under `shot/`, a moment in play else
-  the title screen, since the Library shows one; each from libretro's
-  thumbnails, else ScreenScraper's.
-- **The Library shows the kept picture first** and libretro's live address
-  only where none is kept yet.
-
-- **ScreenScraper is asked with a developer login and rux's own,** both kept
-  on the scan's server as the Supabase key is: every call needs the
-  developer's, and rux's raises how many calls a day it answers.
+- **ScreenScraper comes first for every picture,** even where libretro's is
+  as good, so every game looks the same; libretro's thumbnails are asked
+  only where ScreenScraper has none.
+- **The covers and screenshots kept now are replaced once,** by raising the
+  scan's asking number, so every game is fetched again from ScreenScraper.
+- **A picture rux puts in the games folder still wins** over a fetched one,
+  as the scan does now, folder by folder.
+- **Each game keeps eight pictures, one folder each in `emu-collection`:**
+  `art/` the box front, `back/`, `box3d/`, `media/` the cartridge or disc,
+  `shot/` the screenshot, `title/` the title screen, `logo/` and `fanart/`,
+  each `<folder>/<system>/<title>.<ext>` as `art/` and `shot/` are now.
+- **Each picture is the game's own region first,** USA then World then
+  Europe then Japan, so a USA game shows its USA box.
+- **A game is asked once by its fingerprints and name,** one call that lists
+  all its pictures, then one download a picture; the 850 games fit in one
+  night of the 20,000 calls a day rux's account allows.
+- **The logins live only on the server,** in the scan's settings beside the
+  Supabase key, and on this Mac in `~/.config/rux-emu/screenscraper.env`,
+  never in this repository.
+- **Facts and words live in `emu_info`,** one row a game, ScreenScraper's
+  year, genre, developer, publisher, players and English description first,
+  libretro's database where ScreenScraper has none.
+- **Console pictures stay in `emu/brand/`,** named `_screenscraper` as the
+  logos are, fetched by a tool from ScreenScraper's console list instead of by
+  hand; rux's Desktop folders fill what the list lacks, such as single
+  buttons, and his own drawings stay `_custom`.
+- **The server's copy holds the pictures too,** `copy-supabase.mjs` writing
+  each folder under `owner/` as it writes the saves.
+- **Where the Library shows each picture is chosen on a page of options,**
+  screenshotted for rux, once the pictures are in.
 
 ## Questions
 
-None.
+- **Manuals and videos:** ScreenScraper has a PDF manual, about 4 MB, and a
+  short clip of play, about 3 MB, for most games: near 6 GB together, against
+  near 2 GB for the eight pictures. Keep both, so a clip can play behind the
+  game tile and the manual open from its menu? Recommended: keep both.
 
 ## Tasks
 
-- [ ] Ask ScreenScraper for what libretro lacks, once rux's account and the
-      developer login asked for on its forum are on the server.
+- [ ] Ask ScreenScraper first in the scan for all eight folders, with
+      libretro behind it, and raise the asking number.
+- [ ] Fill `emu_info` from ScreenScraper, with libretro behind it.
+- [ ] Put the logins in the scan's settings on the server, and run the scan
+      once by hand to see every folder fill.
+- [ ] Copy every picture folder to the server in `copy-supabase.mjs`.
+- [ ] Write the console tool, and sort rux's Desktop folders into
+      `emu/brand/`.
+- [ ] Build the page of options for the game tile, the controllers tile and
+      the console tile, and screenshot it for rux.

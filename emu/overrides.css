@@ -31,11 +31,14 @@
 
 /* The console's dropdown is shaped as the tile's other controls are. */
 .emu-console .rux--dropdown--inline { border-radius: var(--emu-kit-radius, 0); }
-/* Its dropdown is Carbon's 64px size, past the 48px Carbon's dropdown stops
-   at, so a console's logo has room, and the tile's width, its list opening
-   at that width, not Carbon's least, the two one raised surface as Design
-   joins every open inline dropdown. */
-.emu-console .rux--dropdown { block-size: var(--rux-layout-size-height-xl); max-block-size: var(--rux-layout-size-height-xl); inline-size: 100%; }
+/* Its dropdown fills the tile above its foot, past the 48px Carbon's
+   dropdown stops at, so the drawing and the logo have room, and the tile's
+   width, its list opening at that width, not Carbon's least, the two one
+   raised surface as Design joins every open inline dropdown. Its field
+   holds the drawing and the logo edge to edge, the chevron over the logo's
+   end. */
+.emu-console .rux--dropdown { block-size: 100%; max-block-size: none; inline-size: 100%; }
+.emu-console .rux--list-box__field { block-size: 100%; padding: 0; }
 .emu-console .rux--dropdown--inline .rux--list-box__menu { min-inline-size: 0; }
 /* Its list is a grid of logos, three a row, every console at once where the
    window has room below it, and scrolls only past that, so it always opens

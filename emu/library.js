@@ -291,12 +291,12 @@
       ...(worst ? [indicator(worst[0], worst[1], 'emu-strip__sum', worst[2])] : []));
   }
   // THE CONSOLES, Carbon's inline dropdown, which Design's list-box.js opens
-  // and moves in: its field the chosen console's logo, its options every
-  // console's logo, a grid of them, the chosen one selected. Under the field
-  // stands the chosen console's drawing in pixels, from brand/consoles/,
-  // which shakes its head when the console refuses. One not set up is faded,
-  // and one being set up or removed fades on and off.
-  const kitOf = system => (system === chosen ? $('emu-console-kit') : null);
+  // and moves in: its field the chosen console's drawing in pixels, from
+  // brand/consoles/, which shakes its head when the console refuses, beside
+  // its logo; its options every console's logo, a grid of them under the
+  // field, the chosen one selected. One not set up is faded, and one being
+  // set up or removed fades on and off.
+  const kitOf = system => (system === chosen ? $('emu-consoles-pick').querySelector('.emu-console__kit') : null);
   function renderConsoles() {
     redraw($('emu-consoles'), ...consoles().map(system => {
       const state = stateOf(system);
@@ -343,9 +343,9 @@
     line.append(markOf(chosen) ?? el('span', 'emu-option__name', name));
     if (markOf(chosen)) line.append(el('span', 'rux--visually-hidden', name));
     if (state === 'away') line.append(el('span', 'rux--visually-hidden', ', not set up'));
-    field.querySelector('.rux--list-box__label').replaceChildren(line);
-    $('emu-console-kit').className = `emu-console__kit emu-kit--${state}`;
-    $('emu-console-art').src = `brand/consoles/${chosen}.png`;
+    const kit = el('span', `emu-console__kit emu-kit--${state}`);
+    kit.append(Object.assign(el('img', 'emu-console__art'), { src: `brand/consoles/${chosen}.png`, alt: '' }));
+    field.querySelector('.rux--list-box__label').replaceChildren(kit, line);
     $('emu-games-h').textContent = name;
   }
   // A console chosen from the list, or the chosen one again, which Design's

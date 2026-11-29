@@ -1020,6 +1020,71 @@
         "on": "true",
         "off": "false"
       },
+      "choices": [
+        {
+          "words": "Resolution",
+          "file": "settings.ini",
+          "format": "ini",
+          "key": "GPU/ResolutionScale",
+          "values": [["1", "Native"], ["2", "2×"], ["3", "3× (720p)"], ["4", "4×"], ["6", "6× (1440p)"], ["9", "9× (4K)"]]
+        },
+        {
+          "words": "Wobble fix (PGXP)",
+          "file": "settings.ini",
+          "format": "ini",
+          "key": "GPU/PGXPEnable",
+          "values": [["true", "On"], ["false", "Off"]]
+        },
+        {
+          "words": "Textures",
+          "file": "settings.ini",
+          "format": "ini",
+          "key": "GPU/TextureFilter",
+          "values": [["Nearest", "Sharp"], ["Bilinear", "Smooth"], ["xBR", "Smoothed (xBR)"]]
+        },
+        {
+          "words": "Colours",
+          "file": "settings.ini",
+          "format": "ini",
+          "key": "GPU/DitheringMode",
+          "values": [["TrueColor", "Smooth"], ["Scaled", "Original dither"]]
+        },
+        {
+          "words": "Screen scaling",
+          "file": "settings.ini",
+          "format": "ini",
+          "key": "Display/Scaling",
+          "values": [["BilinearSmooth", "Smooth"], ["Nearest", "Sharp"], ["BilinearSharp", "Sharp but smooth"], ["NearestInteger", "Whole-number sizes"]]
+        },
+        {
+          "words": "Shape",
+          "file": "settings.ini",
+          "format": "ini",
+          "key": "Display/AspectRatio",
+          "values": [["Auto (Game Native)", "The game's own"], ["4:3", "4:3"], ["16:9", "16:9 (stretched)"], ["Stretch To Fill", "Stretch to fill"]]
+        },
+        {
+          "words": "Less input lag",
+          "file": "settings.ini",
+          "format": "ini",
+          "key": "Main/RunaheadFrameCount",
+          "values": [["0", "Off"], ["1", "1 frame"], ["2", "2 frames"]]
+        },
+        {
+          "words": "Rewind",
+          "file": "settings.ini",
+          "format": "ini",
+          "key": "Main/RewindEnable",
+          "values": [["true", "On"], ["false", "Off"]]
+        },
+        {
+          "words": "Show frame rate",
+          "file": "settings.ini",
+          "format": "ini",
+          "key": "Display/ShowFPS",
+          "values": [["true", "On"], ["false", "Off"]]
+        }
+      ],
       "places": [
         {
           "path": "memcards",

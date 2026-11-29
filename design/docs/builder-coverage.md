@@ -225,7 +225,7 @@ _73 shipped fragments · 21 marked, holding 27 of the catalogue's 77 blocks · 3
 | `search` | search | 1 | 3 | 1 | 0 | form-controls, tag-overflow | yes |
 | `select` | form, select | — | 5 | — | — | form-controls | no |
 | `shape-indicator` | shape-indicator | — | 13 | — | — | — | no |
-| `side-panel` | action-set, ai-label, button, popover, side-panel, toggletip, tooltip | — | 1 | — | — | coachmark, copy-button, guidebanner, overlay, popover, tag-overflow | no |
+| `side-panel` | action-set, ai-label, button, popover, side-panel, toggletip, tooltip | — | 1 | — | — | coachmark, copy-button, guidebanner, popover, tag-overflow | no |
 | `skeleton` | breadcrumb, button, link, skeleton-styles | — | 13 | — | — | guidebanner | no |
 | `slider` | form, slider, text-input | — | 6 | — | — | list-box | no |
 | `spacing` | — | — | 0 | — | — | — | no |

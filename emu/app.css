@@ -171,7 +171,10 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-option .emu-mark { --emu-mark-h: 2rem; }
 .emu-option__name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .emu-option--field { color: var(--rux-text-primary); }
-.emu-option--field .emu-mark { --emu-mark-h: 3.5rem; max-inline-size: 100%; }
+/* The field's logo, in its own colours where it has them, fills the field's
+   height less 16px above and below, 48px, and is no wider than the field
+   leaves it, a long one shrinking to fit across. */
+.emu-option--field .emu-mark { block-size: calc(5rem - 2 * var(--rux-spacing-05)); inline-size: auto; max-inline-size: 100%; }
 .emu-option--field > .emu-option__name { font-size: var(--rux-heading-03-font-size); font-weight: var(--rux-heading-03-font-weight); line-height: var(--rux-heading-03-line-height); letter-spacing: var(--rux-heading-03-letter-spacing); }
 .emu-kit--away .emu-option > :not(.rux--visually-hidden) { opacity: .45; }
 :is(.emu-kit--setting, .emu-kit--keeping) .emu-option > :not(.rux--visually-hidden) { animation: emu-dim 800ms steps(2) infinite; }
@@ -241,8 +244,8 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    so a stacked logo and a long one carry the same weight: --emu-mark-h tall
    up to GameCube's shape, four wide for three tall, and wider ones shorter
    by the 0.37th power of how much wider, so the 3DS's, eight times as wide
-   as tall, stands half as tall and four times as wide as GameCube's; the
-   field's widest is 200px, the list's 133px. */
+   as tall, stands half as tall and four times as wide as GameCube's, in
+   the list; the field's logo fills its height instead. */
 .emu-mark {
   display: block;
   block-size: min(var(--emu-mark-h, 1rem), calc(var(--emu-mark-h, 1rem) * pow(calc(1.33 / var(--emu-mark-r, 1.33)), 0.37)));
@@ -278,7 +281,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-skel-pad { display: flex; align-items: center; gap: var(--rux-spacing-04); padding: 0 var(--rux-spacing-05); background: var(--rux-layer-02); border-radius: var(--emu-kit-radius, 0); }
 .emu-skel-pad__icon { flex: none; inline-size: 20px; block-size: 20px; }
 .emu-skel-pad__lines { flex: 1; display: grid; gap: var(--rux-spacing-03); }
-.emu-skel-title { inline-size: 8rem; block-size: 2.5rem; margin: 0; }
+.emu-skel-title { inline-size: 8rem; block-size: 3rem; margin: 0; }
 .emu-skel-art { display: block; inline-size: calc(32px * 3); block-size: calc(32px * 3); }
 .emu-skel-options .emu-skel-line { block-size: 1.5rem; }
 .emu-library--loading .emu-console__art, .emu-library:not(.emu-library--loading) :is(.emu-skel-art, .emu-skel-options) { display: none; }

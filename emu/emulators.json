@@ -1657,6 +1657,43 @@
         "on": "true",
         "off": "false"
       },
+      "choices": [
+        {
+          "words": "Screen filter",
+          "file": "settings.xml",
+          "format": "xml",
+          "key": "UpscaleFilter",
+          "values": [["3", "Sharp"], ["0", "Smooth"], ["1", "Smoother"]]
+        },
+        {
+          "words": "Shape",
+          "file": "settings.xml",
+          "format": "xml",
+          "key": "FullscreenScaling",
+          "values": [["0", "Keep the shape"], ["1", "Stretch to fill"]]
+        },
+        {
+          "words": "Stutter fix",
+          "file": "settings.xml",
+          "format": "xml",
+          "key": "AsyncCompile",
+          "values": [["true", "On"], ["false", "Off"]]
+        },
+        {
+          "words": "V-Sync",
+          "file": "settings.xml",
+          "format": "xml",
+          "key": "VSync",
+          "values": [["1", "On"], ["0", "Off"]]
+        },
+        {
+          "words": "Show frame rate",
+          "file": "settings.xml",
+          "format": "xml",
+          "key": "FPS",
+          "values": [["true", "On"], ["false", "Off"]]
+        }
+      ],
       "places": [
         {
           "path": "mlc01",

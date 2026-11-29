@@ -121,7 +121,8 @@
   // One setting's value in a settings file's text, by the key emulators.json
   // names it by: a dotted path in JSON, a section and key in INI, and in TOML
   // a bare key wherever the file holds it or a dotted one's last name under
-  // the table the rest names, as the helper reads and writes them.
+  // the table the rest names, and in XML a tag the file holds once, as the
+  // helper reads and writes them.
   function valueIn(text, format, key) {
     if (format === 'json') {
       const v = key.split('.').reduce((o, k) => o?.[k], JSON.parse(text));
@@ -154,6 +155,11 @@
           return /^(["']).*\1$/.test(v) ? v.slice(1, -1) : v;
         }
       }
+    }
+    if (format === 'xml') {
+      const tag = key.replace(/[^\w.-]/g, '');
+      const all = [...text.matchAll(new RegExp(`<${tag}>([^<]*)</${tag}>`, 'g'))];
+      return all.length === 1 ? all[0][1].trim() : undefined;
     }
     return undefined;
   }

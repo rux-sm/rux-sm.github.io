@@ -139,7 +139,8 @@
   // emulator opens as it last did. `choices` are settings the emulator's
   // entry in emulators.json names, by key, written before it opens, and
   // `patches` the game's patches by name, each on or off, found by `ids`,
-  // with the preset a Cemu graphic pack is turned on at in `presets`.
+  // with the preset for each category a Cemu graphic pack is turned on at
+  // in `presets`.
   async function play(game, { full, choices, patches, ids, presets } = {}) {
     const r = await fetch(`${BASE}/play`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },

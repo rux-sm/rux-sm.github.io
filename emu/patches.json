@@ -1,21 +1,26 @@
 {
   "show": "widescreen|16:9|60 ?fps|sixty frames",
   "games": {
-    "n64/Super Mario 64 (USA)": [
-      { "name": "16:9 Widescreen", "note": "Shows more at the sides. Menus sit a little off." }
+    "gc/1080 Avalanche (USA)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides in races." }
     ],
-    "n64/Legend of Zelda, The - Ocarina of Time (USA)": [
-      { "name": "Widescreen", "note": "Shows more at the sides." }
+    "gc/Animal Crossing (USA, Canada)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides." }
     ],
-    "n64/Legend of Zelda, The - Majora's Mask (USA)": [
-      { "name": "Widescreen", "note": "Shows more at the sides." }
+    "gc/Billy Hatcher and the Giant Egg (USA)": [
+      { "name": "16:9 Widescreen [gamemasterplc]", "note": "Shows more at the sides." }
     ],
-    "n64/Mario Kart 64 (USA)": [
-      { "name": "16:9 Widescreen", "note": "Shows more at the sides." },
-      { "name": "Sixty Frames (1P Mode)", "note": "Runs at 60 fps in one-player races." }
+    "gc/Chibi-Robo! (USA)": [
+      { "name": "16:9 Widescreen [darkludx]", "note": "Shows more at the sides." }
     ],
-    "n64/Super Smash Bros. (USA)": [
-      { "name": "Widescreen", "note": "Shows more at the sides. Menus sit a little off." }
+    "gc/Custom Robo (USA)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides." }
+    ],
+    "gc/Final Fantasy Crystal Chronicles (USA)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides." }
+    ],
+    "gc/Kirby Air Ride (USA)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides." }
     ],
     "gc/Legend of Zelda, The - The Wind Waker (USA, Canada)": [
       { "name": "16:9 Widescreen", "note": "Shows more at the sides." },
@@ -24,31 +29,261 @@
     "gc/Legend of Zelda, The - Twilight Princess (USA)": [
       { "name": "16:9 Widescreen v2 [Ralf]", "note": "Shows more at the sides." }
     ],
+    "gc/Mario Golf - Toadstool Tour (USA)": [
+      { "name": "16:9 Widescreen [gamemasterplc]", "note": "Shows more at the sides." }
+    ],
     "gc/Mario Kart - Double Dash!! (USA)": [
       { "name": "16:9 Widescreen v2 [Ralf, Kester]", "note": "Shows more at the sides." },
       { "name": "16:9 Menu Backgrounds Add-On [Ralf]", "note": "Fills the menus to the edges, with widescreen on." }
     ],
-    "gc/Animal Crossing (USA, Canada)": [
+    "gc/Mario Party 4 (USA)": [
       { "name": "16:9 Widescreen", "note": "Shows more at the sides." }
+    ],
+    "gc/Mario Party 5 (USA)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides." }
+    ],
+    "gc/Mario Party 6 (USA)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides." }
+    ],
+    "gc/Mario Party 7 (USA) (Rev 1)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides." }
+    ],
+    "gc/Mario Power Tennis (USA)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides." }
+    ],
+    "gc/Paper Mario - The Thousand-Year Door (USA)": [
+      { "name": "16:9 Aspect Ratio Fix - Centered HUD", "note": "Shows more at the sides, the HUD kept centred." }
     ],
     "gc/Pikmin (USA)": [
       { "name": "16:9 Widescreen", "note": "Shows more at the sides." }
+    ],
+    "gc/Pikmin 2 (USA)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides." }
+    ],
+    "gc/Pokemon Colosseum (USA)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides." }
+    ],
+    "gc/Pokemon XD - Gale of Darkness (USA)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides. The map may flick to 4:3." }
+    ],
+    "gc/Sonic Adventure 2 - Battle (USA) (En,Ja,Fr,De,Es)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides." }
+    ],
+    "gc/Sonic Adventure DX - Director's Cut (USA) (En,Ja,Fr,De,Es)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides." }
+    ],
+    "gc/Star Fox - Assault (USA)": [
+      { "name": "16:9 Widescreen [gamemasterplc]", "note": "Shows more at the sides." }
+    ],
+    "gc/Super Mario Sunshine (USA, Canada)": [
+      { "name": "Widescreen [gamemasterplc]", "note": "Shows more at the sides. Heat haze looks a little off." }
+    ],
+    "gc/Super Smash Bros. Melee (USA) (En,Ja)": [
+      { "name": "Proper 16:9 Widescreen Support [Dan Salvato, mirrorbender]", "note": "Shows more at the sides." }
+    ],
+    "gc/Viewtiful Joe 2 (USA)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides." }
+    ],
+    "gc/Wario World (USA)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides." }
+    ],
+    "gc/Wave Race - Blue Storm (USA)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides." }
+    ],
+    "n64/Legend of Zelda, The - Majora's Mask (USA)": [
+      { "name": "Widescreen", "note": "Shows more at the sides." }
+    ],
+    "n64/Legend of Zelda, The - Ocarina of Time (USA)": [
+      { "name": "Widescreen", "note": "Shows more at the sides." }
+    ],
+    "n64/Mario Kart 64 (USA)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides." },
+      { "name": "Sixty Frames (1P Mode)", "note": "Runs at 60 fps in one-player races." }
+    ],
+    "n64/Super Mario 64 (USA)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides. Menus sit a little off." }
+    ],
+    "n64/Super Smash Bros. (USA)": [
+      { "name": "Widescreen", "note": "Shows more at the sides. Menus sit a little off." }
+    ],
+    "ps2/Ape Escape 2 (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Ape Escape 3 (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Grand Theft Auto - Liberty City Stories (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Grand Theft Auto - San Andreas (USA) (v1.03)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
     ],
     "ps2/Grand Theft Auto - Vice City (USA) (v1.40)": [
       { "name": "Widescreen 16:9", "note": "Shows more at the sides." },
       { "name": "Remove Blackbars", "note": "Takes the black bars off the cutscenes." }
     ],
+    "ps2/Grand Theft Auto - Vice City Stories (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Grand Theft Auto III (USA, Canada)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Metal Gear Solid 2 - Substance (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Metal Gear Solid 3 - Subsistence (USA) (En,Es)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Resident Evil - Code - Veronica X (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Resident Evil - Dead Aim (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Resident Evil - Outbreak (USA) (v1.01)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Resident Evil - Outbreak - File 2 (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Resident Evil 4 (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Silent Hill - Shattered Memories (USA) (En,Fr,Es)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Silent Hill 2 (USA) (En,Ja) (v1.20)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Silent Hill 3 (USA) (En,Ja,Fr,De,Es,It,Ko)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Silent Hill 4 - The Room (USA) (En,Ja)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Silent Hill Origins (USA) (En,Fr,De,Es,It)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Siren (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Sly 2 - Band of Thieves (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Sly 3 - Honor Among Thieves (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Sly Cooper and the Thievius Raccoonus (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Soulcalibur III (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Suffering, The (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Suffering, The - Ties That Bind (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Tony Hawk's Pro Skater 3 (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Viewtiful Joe (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Viewtiful Joe 2 (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "ps2/Zone of the Enders - The 2nd Runner (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "psx/CTR - Crash Team Racing (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." },
+      { "name": "60 FPS", "note": "Runs at 60 fps. DuckStation runs faster to keep up." }
+    ],
+    "psx/Legacy of Kain - Soul Reaver (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "psx/Metal Gear Solid (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "psx/Spyro 2 - Ripto's Rage! (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
     "psx/Tony Hawk's Pro Skater 2 (USA)": [
       { "name": "60 FPS", "note": "Runs at 60 fps. DuckStation runs faster to keep up." }
     ],
-    "wiiu/Legend of Zelda, The - Twilight Princess HD (USA) (En,Fr,Es) (Rev 2)": [
-      { "name": "Graphics/Resolution", "preset": "2560x1440", "note": "Draws it at 2560×1440, sharper than its own 1080p." },
-      { "name": "Enhancements/Anisotropic Filtering", "preset": "x16 (Recommended)", "note": "Keeps ground and walls sharp at an angle." }
+    "psx/Vagrant Story (USA)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." }
+    ],
+    "wiiu/Bayonetta 2 (USA) (En,Ja,Fr,De,Es,It)": [
+      { "name": "Graphics", "presets": { "Resolution": "2560x1440", "Shadow Quality": "High", "Anisotropic Filtering Quality": "16x" }, "note": "Draws it at 2560×1440 with sharper shadows and textures." },
+      { "name": "Mods/Force Maximum LOD", "note": "Keeps models at full detail at a distance." }
+    ],
+    "wiiu/Donkey Kong Country - Tropical Freeze (USA) (En,Fr,Es) (Rev 1)": [
+      { "name": "Graphics/Resolution", "presets": { "": "2560x1440" }, "note": "Draws it at 2560×1440, sharper than the Wii U drew it." }
+    ],
+    "wiiu/Kirby and the Rainbow Curse (USA) (En,Fr,Es)": [
+      { "name": "Graphics/Resolution", "presets": { "": "2560x1440" }, "note": "Draws it at 2560×1440, sharper than the Wii U drew it." }
+    ],
+    "wiiu/Legend of Zelda, The - Breath of the Wild (USA) (En,Fr,Es)": [
+      { "name": "Graphics", "presets": { "Resolution": "2560x1440 (2K)", "Shadows": "High (200%)", "Shadow Draw Distance": "Very High (Recommended)" }, "note": "Draws it at 2560×1440 with sharper, farther shadows." },
+      { "name": "Enhancements", "presets": { "Anisotropic Filtering": "Extreme (16x)" }, "note": "Keeps ground and walls sharp at an angle." },
+      { "name": "Mods/FPS++", "presets": { "Mode": "Normal Settings", "FPS Limit": "60FPS Limit (Default)" }, "note": "Runs at 60 fps; needs the game's 1.5.0 update." }
     ],
     "wiiu/Legend of Zelda, The - The Wind Waker HD (USA, Asia) (En,Fr,Es)": [
-      { "name": "Graphics/Resolution", "preset": "2560x1440", "note": "Draws it at 2560×1440, sharper than its own 1080p." },
-      { "name": "Enhancements/Anisotropic Filtering", "preset": "x16 (Recommended)", "note": "Keeps ground and walls sharp at an angle." },
-      { "name": "Graphics/Shadow Resolution", "preset": "High (200%)", "note": "Shadows at twice their own detail." }
+      { "name": "Graphics/Resolution", "presets": { "": "2560x1440 AO fix" }, "note": "Draws it at 2560×1440, with no halos round edges." },
+      { "name": "Enhancements/Anisotropic Filtering", "presets": { "": "x16 (Recommended)" }, "note": "Keeps ground and walls sharp at an angle." },
+      { "name": "Graphics/Shadow Resolution", "presets": { "": "High (200%)" }, "note": "Shadows at twice their own detail." },
+      { "name": "Workarounds/FPS Slowdown", "note": "Stops slowdowns from the old Miiverse service." }
+    ],
+    "wiiu/Legend of Zelda, The - Twilight Princess HD (USA) (En,Fr,Es) (Rev 2)": [
+      { "name": "Graphics/Resolution", "presets": { "": "2560x1440" }, "note": "Draws it at 2560×1440, sharper than its own 1080p." },
+      { "name": "Enhancements/Anisotropic Filtering", "presets": { "": "x16 (Recommended)" }, "note": "Keeps ground and walls sharp at an angle." }
+    ],
+    "wiiu/Mario Kart 8 (USA) (En,Fr,Es) (Rev 5)": [
+      { "name": "Graphics", "presets": { "TV Resolution": "2560x1440 (2K)", "Shadows": "High (200%)", "Anisotropic Filtering": "16x" }, "note": "Draws it at 2560×1440 with sharper shadows and textures." },
+      { "name": "Mods/60FPS Splitscreen", "note": "Keeps 60 fps with three or four players." }
+    ],
+    "wiiu/Mario Party 10 (USA) (En,Fr,Es)": [
+      { "name": "Graphics/Resolution", "presets": { "": "2560x1440" }, "note": "Draws it at 2560×1440, sharper than the Wii U drew it." }
+    ],
+    "wiiu/New Super Mario Bros. U (USA) (En,Fr,Es) (Rev 2)": [
+      { "name": "Graphics", "presets": { "TV Resolution": "2560x1440", "Shadow Quality": "High" }, "note": "Draws it at 2560×1440 with sharper shadows." },
+      { "name": "Workarounds/Title Screen Crash Fix", "note": "Stops a crash at the title screen." }
+    ],
+    "wiiu/Nintendo Land (USA) (En,Fr,Es)": [
+      { "name": "Graphics/Resolution", "presets": { "": "2560x1440" }, "note": "Draws it at 2560×1440, sharper than the Wii U drew it." },
+      { "name": "Graphics/Shadow Resolution", "presets": { "": "High (200%)" }, "note": "Shadows at twice their own detail." }
+    ],
+    "wiiu/Paper Mario - Color Splash (USA) (En,Fr,Es)": [
+      { "name": "Graphics/Resolution", "presets": { "": "2560x1440" }, "note": "Draws it at 2560×1440, sharper than the Wii U drew it." }
+    ],
+    "wiiu/Pikmin 3 (USA) (En,Fr,Es) (Rev 1)": [
+      { "name": "Graphics/Resolution", "presets": { "": "2560x1440" }, "note": "Draws it at 2560×1440, sharper than the Wii U drew it." },
+      { "name": "Graphics/Shadow Resolution", "presets": { "": "High (200%)" }, "note": "Shadows at twice their own detail." }
+    ],
+    "wiiu/Splatoon (USA) (En,Fr,Es) (Rev 2)": [
+      { "name": "Graphics", "presets": { "TV Resolution": "2560x1440 (2K)", "Shadows": "High (200%)", "Anisotropic Filtering": "16x" }, "note": "Draws it at 2560×1440 with sharper shadows and textures." }
+    ],
+    "wiiu/Super Mario 3D World (USA) (En,Fr,Es) (Rev 2)": [
+      { "name": "Graphics/Resolution", "presets": { "": "2560x1440" }, "note": "Draws it at 2560×1440, sharper than the Wii U drew it." },
+      { "name": "Graphics/Shadow Resolution", "presets": { "": "High (200%)" }, "note": "Shadows at twice their own detail." },
+      { "name": "Enhancements/Anisotropic Filtering", "presets": { "": "16x" }, "note": "Keeps ground and walls sharp at an angle." }
+    ],
+    "wiiu/Super Mario Maker (USA) (En,Fr,Es) (Rev 5)": [
+      { "name": "Graphics/Resolution", "presets": { "": "2560x1440" }, "note": "Draws it at 2560×1440, sharper than the Wii U drew it." }
+    ],
+    "wiiu/Super Smash Bros. for Wii U (USA) (En,Fr,Es) (Rev 9)": [
+      { "name": "Graphics", "presets": { "Resolution": "2560x1440 (2K)", "Shadows": "High (200%)", "Anisotropic Filtering": "16x" }, "note": "Draws it at 2560×1440 with sharper shadows and textures." }
+    ],
+    "wiiu/Xenoblade Chronicles X (USA) (En,Fr,Es)": [
+      { "name": "Graphics", "presets": { "Resolution": "2560x1440 (2k)", "Shadow Quality": "High (200%)" }, "note": "Draws it at 2560×1440 with sharper shadows." },
+      { "name": "Enhancements/Anisotropic Filtering", "presets": { "Anisotrophic Filtering Strength": "x16 (Recommended)" }, "note": "Keeps ground and walls sharp at an angle." }
+    ],
+    "wiiu/Yoshi's Woolly World (USA) (En,Fr,Es)": [
+      { "name": "Graphics/Resolution", "presets": { "": "2560x1440" }, "note": "Draws it at 2560×1440, sharper than the Wii U drew it." },
+      { "name": "Graphics/Shadow Resolution", "presets": { "": "High (200%)" }, "note": "Shadows at twice their own detail." }
     ]
   }
 }

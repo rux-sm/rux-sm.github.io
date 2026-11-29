@@ -20,16 +20,11 @@ Every Mac but this one still needs Rux Emu Helper 57 from the games share.
 - **Only widescreen and frame-rate patches are shown,** plus a short list of
   picture fixes Emu names, such as Wind Waker's "Remove Distance Blur";
   cheats that change the game, such as infinite health, are left out.
-- **A small recommended list, checked one game at a time,** is marked in
-  `emu/patches.json`, each with a line on what it does and any side effect:
-  - Super Mario 64, Ocarina of Time, Majora's Mask, Mario Kart 64 and Super
-    Smash Bros.: the widescreen cheat; Mario Kart 64 also "Sixty Frames
-    (1P Mode)".
-  - Wind Waker, Twilight Princess, Double Dash, Animal Crossing and Pikmin:
-    the 16:9 widescreen code; Wind Waker also "Remove Distance Blur".
-  - Vice City: "Widescreen 16:9" and "Remove Blackbars", not "60 FPS",
-    which changes the game's physics.
-  - Tony Hawk's Pro Skater 2: "60 FPS".
+- **The recommended patches are named in `emu/patches.json`,** each with
+  a line on what it does: widescreen wherever nothing is reported broken,
+  60 fps only where reports say the game's speed stays right with no extra
+  setting, and on Wii U only packs Cemu's Metal renderer runs, since it
+  skips the shader-only ones.
 - **The recommended patches start on,** and every other patch starts off,
   until the account keeps a choice for that game.
 - **A patch carries the settings it needs, for that game only:** a
@@ -48,9 +43,7 @@ Every Mac but this one still needs Rux Emu Helper 57 from the games share.
   - Pikmin's 60 fps code, which exists only for the disc revision that
     isn't in the Library, and has side effects.
 - **Wii U games use Cemu's graphic packs,** each switched on at the preset
-  `emu/patches.json` names: Twilight Princess HD and Wind Waker HD at
-  2560×1440 with 16× texture filtering, and Wind Waker HD's shadows at High.
-  Neither game has a 60 fps pack.
+  `emu/patches.json` names for each of its categories.
 - **Rux Emu Helper downloads Cemu's graphic packs** from their GitHub
   releases when a Mac lacks them, so a new Mac needs no clicks in Cemu.
 

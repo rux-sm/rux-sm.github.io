@@ -9,9 +9,9 @@
    `read` is the game's patches with each one's state, or null where this
    Mac's emulator lists none; `keep` keeps a change for the account;
    `toggle` is one patch's Carbon switch; and `forPlay` is what Play sends
-   the helper: each shown patch on or off, the preset a recommended Cemu
-   graphic pack is turned on at, and the IDs the scan read that find the
-   game in its emulator's list.
+   the helper: each shown patch on or off, the preset for each category a
+   recommended Cemu graphic pack is turned on at, and the IDs the scan read
+   that find the game in its emulator's list.
    ========================================================================== */
 (() => {
   'use strict';
@@ -43,7 +43,7 @@
     const patches = here.patches.filter(p => show.test(p.name) || picks.some(r => r.name === p.name)).map(p => {
       const pick = picks.find(r => r.name === p.name);
       return { name: p.name, words: wordsOf(p.words ?? p.name), note: pick ? `Recommended. ${pick.note}` : null, recommended: Boolean(pick),
-        preset: pick?.preset ?? null };
+        presets: pick?.presets ?? null };
     });
     if (!patches.length) return null;
     return { patches, chosen: Object.fromEntries(patches.map(p => [p.name, kept?.[p.name] ?? p.recommended])) };
@@ -54,7 +54,7 @@
   async function forPlay(g) {
     const r = await read(g);
     return r ? { patches: r.chosen, ids: idsOf(g),
-      presets: Object.fromEntries(r.patches.filter(p => p.preset).map(p => [p.name, p.preset])) } : {};
+      presets: Object.fromEntries(r.patches.filter(p => p.presets).map(p => [p.name, p.presets])) } : {};
   }
 
   // Carbon's small toggle for one patch, with its tick and no On or Off

@@ -242,7 +242,7 @@ func withMark(_ rule: [String: Any], _ key: String, _ value: String) -> [(key: S
 // the emulator's entry says an enabled patch needs written last, so they win
 // over its choices for this Play. Each file is read and written once, and
 // never while it runs.
-func setBeforePlay(_ name: String, full: Bool?, choices: [String: String], patches: (game: PatchGame, chosen: [String: Bool], presets: [String: String])? = nil) {
+func setBeforePlay(_ name: String, full: Bool?, choices: [String: String], patches: (game: PatchGame, chosen: [String: Bool], presets: [String: [String: String]])? = nil) {
   guard let e = saver(name) else { return }
   var pairs: [(file: String, format: String, key: String, value: String)] = []
   if let full, let fs = e.rule["fullScreen"] as? [String: String], let file = fs["file"], let format = fs["format"],
@@ -485,7 +485,10 @@ func packDefinition(_ rules: String) -> (name: String, titleIds: [String])? {
     if t.hasPrefix("[") { inDefinition = t.lowercased() == "[definition]"; continue }
     guard inDefinition, let eq = t.firstIndex(of: "=") else { continue }
     let key = t[..<eq].trimmingCharacters(in: .whitespaces).lowercased()
-    let value = t[t.index(after: eq)...].trimmingCharacters(in: .whitespaces).trimmingCharacters(in: CharacterSet(charactersIn: "\""))
+    // A value in quotes ends at its closing quote; one without ends at a `#` comment.
+    let raw = t[t.index(after: eq)...].trimmingCharacters(in: .whitespaces)
+    let value = raw.hasPrefix("\"") ? String(raw.dropFirst().prefix { $0 != "\"" })
+      : String(raw.prefix { $0 != "#" }).trimmingCharacters(in: .whitespaces)
     if key == "path" { name = value.components(separatedBy: "/").dropFirst().joined(separator: "/") }
     if key == "titleids" { ids = value.components(separatedBy: ",").map { $0.trimmingCharacters(in: .whitespaces).uppercased() } }
   }
@@ -493,13 +496,13 @@ func packDefinition(_ rules: String) -> (name: String, titleIds: [String])? {
 }
 
 // Cemu's settings.xml with one graphic pack's entry taken out, and put back
-// where `on`, with its preset where one is named: an entry Cemu finds is a
-// pack turned on, and a preset with no category is its only one.
+// where `on`, with the preset named for each of its categories: an entry
+// Cemu finds is a pack turned on, and a category named "" is a pack's only one.
 func xmlEscaped(_ s: String) -> String {
   s.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
     .replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\"", with: "&quot;")
 }
-func withPack(_ text: String, _ rules: String, on: Bool, preset: String?) -> String {
+func withPack(_ text: String, _ rules: String, on: Bool, presets: [String: String]) -> String {
   var t = text.replacingOccurrences(of: "<GraphicPack/>", with: "<GraphicPack>\n    </GraphicPack>")
   guard let open = t.range(of: "<GraphicPack>"), let close = t.range(of: "</GraphicPack>", range: open.upperBound..<t.endIndex),
         let entry = try? NSRegularExpression(pattern: "\\s*<Entry filename=\"\(NSRegularExpression.escapedPattern(for: xmlEscaped(rules)))\"[^>]*?(/>|>[\\s\\S]*?</Entry>)") else { return text }
@@ -508,7 +511,10 @@ func withPack(_ text: String, _ rules: String, on: Bool, preset: String?) -> Str
   while inner.last?.isWhitespace == true { inner.removeLast() }
   if on {
     inner += "\n        <Entry filename=\"\(xmlEscaped(rules))\">"
-      + (preset.map { "\n            <Preset>\n                <preset>\(xmlEscaped($0))</preset>\n            </Preset>" } ?? "")
+      + presets.sorted { $0.key < $1.key }.map { c in
+        "\n            <Preset>" + (c.key.isEmpty ? "" : "\n                <category>\(xmlEscaped(c.key))</category>")
+          + "\n                <preset>\(xmlEscaped(c.value))</preset>\n            </Preset>"
+      }.joined()
       + "\n        </Entry>"
   }
   t.replaceSubrange(open.upperBound..<close.lowerBound, with: inner + "\n    ")
@@ -554,13 +560,14 @@ func patchList(_ e: Saver, _ kind: String, _ g: PatchGame) -> [GamePatch] {
     }
     return out
   case "cemu":
-    guard let id = g.titleId, let dir = cemuPacks(e),
-          let folders = try? files.contentsOfDirectory(atPath: dir.path) else { return [] }
+    // Every rules.txt at any depth, as Cemu finds them: a game with many
+    // packs keeps them in folders of their own.
+    guard let id = g.titleId, let dir = cemuPacks(e), let all = files.subpaths(atPath: dir.path) else { return [] }
     var out: [GamePatch] = []
-    for folder in folders.sorted() {
-      guard let rules = try? String(contentsOf: dir.appendingPathComponent(folder + "/rules.txt"), encoding: .utf8),
+    for rel in all.filter({ ($0 as NSString).lastPathComponent == "rules.txt" }).sorted() {
+      guard let rules = try? String(contentsOf: dir.appendingPathComponent(rel), encoding: .utf8),
             let def = packDefinition(rules), def.titleIds.contains(id), !out.contains(where: { $0.name == def.name }) else { continue }
-      out.append(GamePatch(name: def.name, section: "\(packsFolder)/\(folder)/rules.txt"))
+      out.append(GamePatch(name: def.name, section: "\(packsFolder)/\(rel)"))
     }
     return out
   default: return []
@@ -599,7 +606,7 @@ func patchesOn(_ e: Saver, _ kind: String, _ g: PatchGame, _ listed: [GamePatch]
 // Each file a game's chosen patches are written to, with how its text
 // changes: every patch the site sends turned on or off, the rest left alone.
 func patchWrites(_ e: Saver, _ kind: String, _ g: PatchGame, _ listed: [GamePatch], _ chosen: [String: Bool],
-                 _ presets: [String: String] = [:]) -> [(rel: String, edit: (String) -> String)] {
+                 _ presets: [String: [String: String]] = [:]) -> [(rel: String, edit: (String) -> String)] {
   guard !chosen.isEmpty else { return [] }
   switch kind {
   case "gopher64":
@@ -641,7 +648,7 @@ func patchWrites(_ e: Saver, _ kind: String, _ g: PatchGame, _ listed: [GamePatc
     return [("settings.xml", { text in
       chosen.reduce(text) { t, c in
         guard let p = listed.first(where: { $0.name == c.key }) else { return t }
-        return withPack(t, p.section, on: c.value, preset: presets[c.key])
+        return withPack(t, p.section, on: c.value, presets: presets[c.key] ?? [:])
       }
     })]
   default: return []
@@ -693,7 +700,7 @@ func play(_ body: Data) -> (Int, [String: Any]) {
   let patches = (req["patches"] as? [String: Bool]).flatMap { chosen in
     patchGame(system: system, file: file, discId: ids["discId"] as? String, revision: (ids["revision"] as? NSNumber)?.stringValue,
               serials: ids["serials"] as? [String] ?? [], version: ids["version"] as? String, titleId: ids["titleId"] as? String)
-      .map { (game: $0, chosen: chosen, presets: req["presets"] as? [String: String] ?? [:]) }
+      .map { (game: $0, chosen: chosen, presets: req["presets"] as? [String: [String: String]] ?? [:]) }
   }
   if let name = emulatorOf(launch.app) { setBeforePlay(name, full: full, choices: req["choices"] as? [String: String] ?? [:], patches: patches) }
   let chosen = full.map { $0 ? launch.full : launch.window } ?? []

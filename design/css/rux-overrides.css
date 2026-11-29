@@ -140,6 +140,44 @@
 .rux--menu-item[hidden],
 .rux--menu-item-divider[hidden] { display: none; }
 
+/* A MENU JOINED TO ITS BUTTON IS ONE SURFACE WITH IT, in Carbon's overflow
+   menu's open treatment, for every pair js/menu.js joins: the button takes
+   the menu's layer and shadow, its shadow stopping at its foot, and a strip
+   the button's width in the menu's layer covers the menu's shadow along the
+   button's foot. The strip is 5px, past the shadow's reach above the menu,
+   its 6px blur less its 2px drop, so the two never darken the corner where
+   they meet. Under the pointer the open button holds its layer, as Carbon's
+   open overflow trigger does, so only the menu's rows answer it. An inline
+   dropdown, transparent at rest, takes its list's layer and shadow the same
+   way while open, js/list-box.js raising it into the list's Layer 02. */
+button[data-attached] {
+  background-color: var(--rux-layer);
+  box-shadow: 0 2px 6px var(--rux-shadow);
+  clip-path: inset(-6px -6px 0 -6px);
+}
+button[data-attached]:hover { background-color: var(--rux-layer); }
+.rux--menu[data-attached]::before {
+  position: absolute;
+  content: "";
+  inset-block-start: -5px;
+  inset-inline-start: var(--attach-x);
+  inline-size: var(--attach-w);
+  block-size: 5px;
+  background-color: var(--rux-layer);
+}
+.rux--dropdown--inline.rux--dropdown--open[data-attached] {
+  background-color: var(--rux-layer);
+  box-shadow: 0 2px 6px var(--rux-shadow);
+}
+/* Rux 100's menus are Geist's menu material, Background 1 in its line, so a
+   joined button takes that sheet, its outline running up its sides and over
+   its top, and the menu's strip covering the menu's outline under it, so one
+   line goes round the two. */
+[data-theme="rux-100"] .rux--btn[data-attached] {
+  --rux-layer: var(--geist-background-100);
+  box-shadow: 0 0 0 1px var(--rux-border-subtle-01), 0 2px 6px var(--rux-shadow);
+}
+
 /* A HIDDEN MODAL FOOTER MUST NOT RENDER, the same rule again: a window that
    has buttons in one use and none in another hides its footer, and Carbon's
    `.rux--modal-footer { display: flex }` is an author declaration the

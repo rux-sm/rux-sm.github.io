@@ -181,6 +181,36 @@
     },
   };
 
+  // A MENU HUNG FLUSH UNDER ITS BUTTON IS ONE SURFACE WITH IT, as Carbon's
+  // overflow menu is with its trigger: both marked `data-attached`, the
+  // button raised into the menu's own layer where the menu carries one, as
+  // Carbon's table toolbar opens its menus and their buttons in Layer 02, and
+  // the menu told where the button stands over it, unrounded, so the strip
+  // css/rux-overrides.css lays along the button's foot lands on the button
+  // wherever the menu's width puts its edge. A menu that opened elsewhere,
+  // or that a theme floats clear by its gap, stays apart. Exported for a
+  // surface this module does not open, such as a page's calendar.
+  const LAYERS = ['rux--layer-two', 'rux--layer-three'];
+  const raised = new WeakMap();
+  function join(surface, button) {
+    const b = button.getBoundingClientRect();
+    const m = surface.getBoundingClientRect();
+    if (Math.abs(m.top - b.bottom) >= 1) return false;
+    surface.style.setProperty('--attach-x', `${b.left - m.left}px`);
+    surface.style.setProperty('--attach-w', `${b.width}px`);
+    surface.dataset.attached = '';
+    button.dataset.attached = '';
+    const layer = LAYERS.find(c => surface.classList.contains(c) && !button.classList.contains(c));
+    if (layer) { button.classList.add(layer); raised.set(button, layer); }
+    return true;
+  }
+  function part(surface, button) {
+    delete surface.dataset.attached;
+    if (!button?.hasAttribute('data-attached')) return;
+    delete button.dataset.attached;
+    if (raised.has(button)) { button.classList.remove(raised.get(button)); raised.delete(button); }
+  }
+
   const kindOf = surface => Object.values(KINDS).find(k => k.match(surface)) || null;
   // A SURFACE'S OWN ITEMS. A submenu's items sit inside the parent item that
   // holds it, so without this the arrows would rove into a closed submenu.
@@ -214,6 +244,7 @@
       if (inner !== surface && surface.contains(inner)) close(inner);
     }
     live.delete(surface);
+    part(surface, state.trigger);
     state.kind.hide(surface, state.trigger);
     state.registration?.release();
     if (options.restoreFocus) state.trigger?.focus();
@@ -242,6 +273,10 @@
     });
 
     kind.show(surface, trigger);
+    // A submenu sits beside its item, never under it, so only a button joins;
+    // an overflow menu and a combo button's are joined to their control by
+    // Carbon's own rules.
+    if (kind === KINDS.menu && trigger && !trigger.matches(ITEMS) && !comboContainer(trigger)) join(surface, trigger);
     live.set(surface, { registration, trigger, kind });
     // Focus lands after the class does: an item inside a `visibility: hidden`
     // surface cannot take focus, and the browser would silently refuse.
@@ -417,5 +452,7 @@
       if (s) close(s, { restoreFocus: true });
     },
     isOpen: surface => live.has(surface),
+    join,
+    part,
   };
 })();

@@ -3776,10 +3776,8 @@
       const row = e.target.closest('[data-pick]');
       if (row) picked = Number(row.dataset.pick);
     });
-    // Hung flush under the cell, the two are one surface, as joined-menu.js says.
-    menu.addEventListener('rux:menu-opened', () => window.SchedulerJoinedMenu.join(menu, cell));
+    // Hung flush under the cell, the two are one surface, as Design's js/menu.js joins them.
     menu.addEventListener('rux:menu-closed', () => {
-      window.SchedulerJoinedMenu.part(menu, cell);
       if (picked == null || picked === chosen) return;
       choose(picked);
       doc.querySelector(`[data-rux-open="${id}"]`)?.focus();

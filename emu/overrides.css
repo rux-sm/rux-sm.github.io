@@ -36,11 +36,8 @@
 /* Its dropdown is Carbon's 64px size, past the 48px Carbon's dropdown stops
    at, so a console's logo has room; its list keeps its own rows. It is one
    width, Carbon's least for an inline dropdown's list, so it stands still
-   from console to console and its list opens at its width. It sits on
-   Layer 02, the list's, so open, the field takes the list's layer and its
-   shadow and the two are one raised surface, as the scheduler's month list
-   is with its button. */
+   from console to console and its list opens at its width, the two one
+   raised surface as Design joins every open inline dropdown. */
 .emu-games__head .rux--dropdown { block-size: var(--rux-layout-size-height-xl); max-block-size: var(--rux-layout-size-height-xl); inline-size: 18rem; }
-.emu-games__head .rux--dropdown--inline.rux--dropdown--open { background-color: var(--rux-layer); box-shadow: 0 2px 6px var(--rux-shadow); }
 .emu-games__head .rux--btn { border-radius: 0; }
 .emu-games__end .rux--btn { border-start-end-radius: max(0px, var(--emu-tile-radius, 0px) - 1px); }

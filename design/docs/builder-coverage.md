@@ -169,7 +169,7 @@ one. **Its three CONTAINED specimens cannot be marked** — lines 151, 219
   of those three."
 
 <!-- COVERAGE:BEGIN -->
-_73 shipped fragments · 21 marked, holding 27 of the catalogue's 77 blocks · 299 candidate regions in the 52 unmarked._
+_73 shipped fragments · 21 marked, holding 27 of the catalogue's 77 blocks · 301 candidate regions in the 52 unmarked._
 
 | fragment | components | blocks | candidates | text | variants | behaviour | in the builder |
 |---|---|---|---|---|---|---|---|
@@ -206,7 +206,7 @@ _73 shipped fragments · 21 marked, holding 27 of the catalogue's 77 blocks · 2
 | `list` | list | 2 | 3 | 5 | 0 | — | yes |
 | `list-box` | list-box | — | 2 | — | — | form-controls, list-box | no |
 | `loading` | loading | — | 2 | — | — | — | no |
-| `menu` | button, menu | — | 6 | — | — | guidebanner, menu | no |
+| `menu` | button, menu | — | 8 | — | — | guidebanner, menu | no |
 | `menu-button` | button, menu-button | — | 2 | — | — | guidebanner | no |
 | `modal` | button, data-table, modal | — | 12 | — | — | data-table, form-controls, guidebanner, menu, modal, overlay | no |
 | `multiselect` | checkbox, combo-box, form, list-box, multiselect, tag, text-input | — | 3 | — | — | dismiss, form-controls, list-box, tag-overflow | no |

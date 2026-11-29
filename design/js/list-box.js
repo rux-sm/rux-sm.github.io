@@ -178,6 +178,10 @@
     if (!state) return;
     live.delete(root);
     root.classList.remove('rux--list-box--expanded', 'rux--dropdown--open');
+    if (root.hasAttribute('data-attached')) {
+      root.classList.remove('rux--layer-two');
+      delete root.dataset.attached;
+    }
     const icon = iconOf(root);
     icon?.classList.remove('rux--list-box__menu-icon--open');
     if (isCombo(root)) {
@@ -227,6 +231,14 @@
       else filter(root);
     } else {
       root.classList.add('rux--dropdown--open');
+      // AN INLINE DROPDOWN OPEN IS ONE SURFACE WITH ITS LIST, as a menu hung
+      // under its button is: the field, transparent at rest, raised into the
+      // list's Layer 02, which css/rux-overrides.css gives its shadow, so the
+      // list is a layer above the surface it opens on.
+      if (root.classList.contains('rux--dropdown--inline') && !root.classList.contains('rux--layer-two')) {
+        root.classList.add('rux--layer-two');
+        root.dataset.attached = '';
+      }
     }
     // FOCUS THE FIELD EXPLICITLY. This pattern keeps DOM focus on the field and
     // moves aria-activedescendant instead, so if the field does not hold focus

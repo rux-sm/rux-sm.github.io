@@ -5541,6 +5541,21 @@
     contrast — its list IS positioned by CSS, so js/menu.js corrects the resting
     offset there rather than pinning it.
   -->
+  <!-- A MENU HUNG FLUSH UNDER ITS BUTTON IS ONE SURFACE WITH IT. This one is
+       Carbon's own position: fixed, so js/menu.js anchors it under the ⋮ and
+       joins the two, the ⋮ taking the menu's layer and shadow and a strip
+       covering the menu's shadow along its foot, as css/rux-overrides.css
+       draws it; a theme that floats menus clear by a gap keeps them apart. -->
+  <div class="ks-row" style="padding-block:1rem;min-height:9rem;align-items:flex-start">
+    <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--btn--md rux--layout--size-md" data-rux-open="ks-menu-joined" aria-haspopup="menu" aria-expanded="false" aria-label="More options">
+      <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg>
+    </button>
+    <ul id="ks-menu-joined" class="rux--menu rux--menu--md" role="menu" aria-label="More options">
+      <li class="rux--menu-item" role="menuitem" tabindex="0"><div class="rux--menu-item__label">Rename</div></li>
+      <li class="rux--menu-item" role="menuitem" tabindex="-1"><div class="rux--menu-item__label">Duplicate</div></li>
+      <li class="rux--menu-item" role="menuitem" tabindex="-1"><div class="rux--menu-item__label">Archive</div></li>
+    </ul>
+  </div>
   <div class="ks-row" style="padding-block:1rem;min-height:12rem;align-items:flex-start;flex-direction:column;gap:.5rem">
     <button type="button" class="rux--btn rux--btn--tertiary rux--btn--sm rux--layout--size-sm" data-rux-open="ks-menu" aria-haspopup="menu" aria-expanded="false">Open menu</button>
     <ul id="ks-menu" class="rux--menu rux--menu--md rux--menu--with-icons"

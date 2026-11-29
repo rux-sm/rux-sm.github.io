@@ -13841,9 +13841,8 @@
     window.Rux?.schedule?.fit?.();
   }
 
-  /* The ⋮ and the month's list each join the menu they open, as
-     joined-menu.js says. */
-  const { join: joinMenu, part: partMenu } = window.SchedulerJoinedMenu;
+  /* The ⋮ and the month's list each join the menu they open, as Design's
+     js/menu.js joins any menu hung flush under its button. */
 
   viewTrigger?.addEventListener('click', () => {
     if (!viewMenu) return;
@@ -13852,7 +13851,6 @@
     const r = viewTrigger.getBoundingClientRect();
     popMenuAt(viewMenu, { clientX: r.left, clientY: r.bottom }, viewTrigger, { end: true });
     viewTrigger.setAttribute('aria-expanded', 'true');
-    joinMenu(viewMenu, viewTrigger);
   });
 
   viewMenu?.addEventListener('click', e => {
@@ -13906,7 +13904,6 @@
     const r = trigger.getBoundingClientRect();
     popMenuAt(railSortMenu, { clientX: r.left, clientY: r.bottom }, trigger);
     trigger.setAttribute('aria-expanded', 'true');
-    joinMenu(railSortMenu, trigger);
   });
   railSortMenu?.addEventListener('click', e => {
     const item = e.target.closest('[data-rail-sort]');
@@ -13921,13 +13918,11 @@
     railSortMenu.hidden = true;
     const trigger = document.getElementById('scheduler-rail-sort');
     trigger?.setAttribute('aria-expanded', 'false');
-    if (trigger) partMenu(railSortMenu, trigger);
   });
 
   viewMenu?.addEventListener('rux:menu-closed', () => {
     viewMenu.hidden = true;
     viewTrigger?.setAttribute('aria-expanded', 'false');
-    if (viewTrigger) partMenu(viewMenu, viewTrigger);
   });
 
   // A window that widens or narrows changes how many days fit: the label says what is on screen, and their trips are drawn.
@@ -14064,7 +14059,6 @@
     const r = panelMore.getBoundingClientRect();
     popMenuAt(panelMenu, { clientX: r.left, clientY: r.bottom }, panelMore, { end: true });
     panelMore.setAttribute('aria-expanded', 'true');
-    joinMenu(panelMenu, panelMore);
   });
   panelMenu?.addEventListener('click', e => {
     const item = e.target.closest('[role="menuitem"]');
@@ -14080,7 +14074,6 @@
   panelMenu?.addEventListener('rux:menu-closed', () => {
     panelMenu.hidden = true;
     panelMore?.setAttribute('aria-expanded', 'false');
-    if (panelMore) partMenu(panelMenu, panelMore);
   });
 
   // Save closes the editor once the week has been read back.
@@ -19897,7 +19890,6 @@
         const r = btn.getBoundingClientRect();
         popMenuAt(menu, { clientX: r.left, clientY: r.bottom }, btn, { matchWidth: true });
         btn.setAttribute('aria-expanded', 'true');
-        joinMenu(menu, btn);
         /* The list opens with the month in view at its top, the months
            before it a scroll up and those after it below, the list alone
            moving: focus goes to it once the menu has put it on its first. */
@@ -19915,7 +19907,6 @@
       menu.addEventListener('rux:menu-closed', () => {
         menu.hidden = true;
         btn.setAttribute('aria-expanded', 'false');
-        partMenu(menu, btn);
       });
     }
 
@@ -19927,7 +19918,7 @@
        state. Hung flush under the row, where its fill starts at the
        button's foot, the calendar is one surface with its button, as a
        toolbar menu is with its own, the button raised into the calendar's
-       Layer 02 as joined-menu.js raises a menu's button; a theme that floats it
+       Layer 02 as Design's js/menu.js raises a menu's button; a theme that floats it
        clear by its transparent band keeps the two apart. The button stands
        over the calendar, so it covers the calendar's shadow itself and needs
        no strip. */

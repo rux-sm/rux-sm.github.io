@@ -291,9 +291,11 @@
   // where brand/wordmarks/ has them; its options every console's logo, a
   // grid of them under the field, the chosen one selected. Under the field
   // stands the chosen console's drawing in pixels, from brand/consoles/,
-  // which shakes its head when the console refuses. One not set up is
-  // faded, and one being set up or removed fades on and off.
-  const kitOf = system => (system === chosen ? $('emu-console-kit') : null);
+  // which shakes its head when the console refuses; in a narrow window it
+  // stands in the field beside the logo instead, app.css showing one of the
+  // two. One not set up is faded, and one being set up or removed fades on
+  // and off.
+  const kitOf = system => (system === chosen ? [...document.querySelectorAll('.emu-console__kit')].find(kit => kit.offsetParent) ?? null : null);
   function renderConsoles() {
     redraw($('emu-consoles'), ...consoles().map(system => {
       const state = stateOf(system);
@@ -340,7 +342,9 @@
     line.append(wordmarkOf(chosen) ?? el('span', 'emu-option__name', name));
     if (wordmarkOf(chosen)) line.append(el('span', 'rux--visually-hidden', name));
     if (state === 'away') line.append(el('span', 'rux--visually-hidden', ', not set up'));
-    field.querySelector('.rux--list-box__label').replaceChildren(line);
+    const small = el('span', `emu-console__kit emu-console__kit--field emu-kit--${state}`);
+    small.append(Object.assign(el('img', 'emu-console__art'), { src: `brand/consoles/${chosen}.png`, alt: '' }));
+    field.querySelector('.rux--list-box__label').replaceChildren(small, line);
     $('emu-console-kit').className = `emu-console__kit emu-kit--${state}`;
     $('emu-console-art').src = `brand/consoles/${chosen}.png`;
     $('emu-games-h').textContent = name;

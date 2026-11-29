@@ -58,7 +58,7 @@ is how each is set up on a Mac, `docs/home-server.md` how the home server sends 
 and `brand/controllers/` hold each system's logo and controller, named as its console is; no
 page shows them. `brand/saves/` holds each kind of save, named for the word a console calls its save, which Save's field and list show beside each save. Sprites writes all four folders from its library, with Write to checkout. `brand/originals/` holds a photo of each console's own controller from Wikimedia Commons, which `pads.js` credits and marks each button on.
 `brand/marks.svg` holds each console's wordmark in one colour, which the Library shows over its games. `brand/wordmarks/` holds a console's wordmark in its own colours, its black or navy lettering drawn in the text colour, which the console's dropdown shows where there is one; the NES and the N64 have one so far, from ScreenScraper.
-`brand/buttons/` holds a console's own buttons by name, such as `brand/buttons/nes/a.png`, which the controller map shows beside what each control does; only the NES has them so far, from ScreenScraper until they are redrawn.
+`brand/buttons/` holds each console's own buttons by name, such as `brand/buttons/nes/a.png`, which the controller map shows beside what each control does, and `brand/screenscraper/` each console's photo and its controller's; `tools/fetch-consoles.mjs` writes both from ScreenScraper, run by hand.
 
 ## The scan
 
@@ -69,9 +69,11 @@ runs it. It runs `scan.js`, which reads every game in the server's roms folder
 and the BIOS in its bios folder, and saves the scan to Supabase: every game and
 save, leaving rux's notes, moving the notes of a game the organize tool renamed,
 removing what is no longer there, and each BIOS, key, firmware and installer
-Supabase lacks. It keeps each game's cover and screenshot, rux's own picture from the games
-folder's `art` or `shot` folder or libretro's fetched once, and puts them in Supabase. Each game `emu_info` lacks it looks up in libretro's database for its year, genre, developer, publisher, players and, for the PlayStation and PS2, its description. It
-keeps its fingerprints, the scan and the fetched covers in its cache folder and
+Supabase lacks. It keeps each game's pictures, covers, screenshots, logo, fan art, manual and clip,
+rux's own from the games folder's folder of that name or fetched once from ScreenScraper, else
+libretro, and puts them in Supabase. Each game `emu_info` lacks it looks up the same way for its
+year, genre, developer, publisher, players and description. It
+keeps its fingerprints, the scan and the fetched pictures in its cache folder and
 never writes beside the games. Each save is matched to its game the way its
 emulator names it, by file name, title ID, disc ID or serial, as
 `emulators.json` says for each system. The first scan fingerprints every file;

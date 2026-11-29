@@ -7,12 +7,13 @@
    `givenChanged` says which BIOS, key, firmware and installer files the
    server holds that Supabase lacks or holds another copy of, and `putGiven`
    puts them there, an installer in place of its emulator's older one;
-   `putFile` and `dropFile` are one file in and out of Supabase. `fetchArt`
-   is one of a game's pictures from libretro's thumbnails, its cover or its
-   screenshot, `artChanged` says which pictures the server keeps that
-   Supabase lacks or no longer needs, and `putArt` puts and removes them. `putInfo` looks up each game `emu_info`
-   lacks in libretro's database, `fetchFacts` and `factsOf`, and keeps its
-   facts and description there.
+   `putFile` and `dropFile` are one file in and out of Supabase.
+   `fetchPicture` is one of a game's pictures, from its ScreenScraper entry,
+   `ssGame`, else libretro's thumbnails, `fetchArt`; `artChanged` says which
+   pictures the server keeps that Supabase lacks or no longer needs, and
+   `putArt` puts and removes them. `putInfo` looks up each game `emu_info`
+   lacks, in ScreenScraper, `ssFacts`, then libretro's database,
+   `fetchFacts` and `factsOf`, and keeps its facts and description there.
 
    `save` writes through a `db` of four calls, which each side makes:
    `clientDb` from the signed-in account's Supabase client in the browser,
@@ -177,13 +178,26 @@
   const ART_AT = 'https://raw.githubusercontent.com/libretro-thumbnails';
   const ART_LIST = 'https://api.github.com/repos/libretro-thumbnails';
   // The pictures kept of each game, by their folder in Supabase, the cache
-  // and the games folder: its cover, and its screenshot, a moment in play
-  // else its title screen; each the libretro folders asked, in order.
-  const PICTURES = { art: ['Named_Boxarts'], shot: ['Named_Snaps', 'Named_Titles'] };
+  // and the games folder, each the places asked in order: a ScreenScraper
+  // kind as `ss`, a libretro thumbnails folder as `libretro`. ScreenScraper
+  // comes first so every game looks the same. The screenshot is a moment in
+  // play, else the title screen; the manual is a PDF and the clip a video.
+  const PICTURES = {
+    art: [['ss', 'box-2D'], ['libretro', 'Named_Boxarts']],
+    back: [['ss', 'box-2D-back']],
+    box3d: [['ss', 'box-3D']],
+    media: [['ss', 'support-2D']],
+    shot: [['ss', 'ss'], ['libretro', 'Named_Snaps'], ['ss', 'sstitle'], ['libretro', 'Named_Titles']],
+    title: [['ss', 'sstitle'], ['libretro', 'Named_Titles']],
+    logo: [['ss', 'wheel-hd'], ['ss', 'wheel']],
+    fanart: [['ss', 'fanart']],
+    manual: [['ss', 'manuel']],
+    clip: [['ss', 'video-normalized'], ['ss', 'video']],
+  };
   // A game's picture in Supabase is `<folder>/<system>/<title>` and its
   // picture's ending; its cover's folder is art.
   const artKey = (g, folder = 'art') => `${folder}/${g.system}/${g.title}`;
-  const PICTURE = /\.(png|jpe?g|webp)$/i;
+  const PICTURE = /\.(png|jpe?g|webp|pdf|mp4)$/i;
   // The names a game's cover may have there: its list names, then its title,
   // then its title less the disc, so a multi-disc game finds one cover. Then
   // the plain USA release, whole or its first disc, and the World one, since a
@@ -196,9 +210,10 @@
     }
     return [...new Set(names)];
   }
-  // Bumped when how a cover is looked for changes, so a game found none before
-  // is asked about again at once.
-  const ART_ASKING = 2;
+  // Bumped when how a picture is looked for changes, so a game found none
+  // before is asked about again at once, and every picture kept from an
+  // older way is fetched again and replaced where one is found.
+  const ART_ASKING = 3;
   // A name with its tags, articles and punctuation gone, so a name written
   // another way is still the same name.
   const plainName = n => n.replace(/\.png$/i, '').replace(/\s*[([][^)\]]*[)\]]/g, '').toLowerCase()
@@ -223,7 +238,7 @@
   // but an answer or a 404 is an error, so a night GitHub is down is not
   // taken for a game with no cover. `lists` keeps each system's names between
   // calls, read once where a game is not found by name.
-  async function fetchArt(game, fetch = globalThis.fetch, lists = new Map(), folders = PICTURES.art) {
+  async function fetchArt(game, fetch = globalThis.fetch, lists = new Map(), folders = ['Named_Boxarts']) {
     const set = ART[game.system];
     if (!set) return null;
     const repo = encodeURIComponent(set.replaceAll(' ', '_'));
@@ -263,14 +278,93 @@
     return null;
   }
 
+  // ScreenScraper's API, asked with a developer login and rux's own, and the
+  // id it gives each system.
+  const SS_AT = 'https://api.screenscraper.fr/api2';
+  const SS_SYSTEMS = {
+    nes: 3, snes: 4, gb: 9, gbc: 10, gba: 12, gc: 13, n64: 14, nds: 15, wii: 16, n3ds: 17, wiiu: 18,
+    xbox: 32, psx: 57, ps2: 58, switch: 225,
+  };
+  // ScreenScraper's region for the first region a game's title names.
+  const SS_REGIONS = { USA: 'us', World: 'wor', Europe: 'eu', Japan: 'jp', Korea: 'kr', Australia: 'au', Canada: 'us' };
+  // A game's ScreenScraper entry, its names, facts and every picture it has,
+  // asked once by its first file's name, size and fingerprints, or null
+  // where ScreenScraper does not know it. Anything but an answer or a 404 is
+  // an error, so a night ScreenScraper is down or the day's calls are spent
+  // is not taken for a game it lacks.
+  async function ssGame(game, login, fetch = globalThis.fetch) {
+    const system = SS_SYSTEMS[game.system];
+    const file = game.files?.[0];
+    if (!system || !file || !login?.devid) return null;
+    const q = new URLSearchParams({
+      devid: login.devid, devpassword: login.devpassword, softname: 'emu', output: 'json', ssid: login.user ?? '',
+      sspassword: login.password ?? '', systemeid: String(system), romtype: 'rom', romnom: file.name.split('/').pop(),
+    });
+    for (const [key, value] of [['romtaille', file.size], ['crc', file.crc32], ['md5', file.md5], ['sha1', file.sha1]]) {
+      if (value) q.set(key, String(value));
+    }
+    const res = await fetch(`${SS_AT}/jeuInfos.php?${q}`);
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(`ScreenScraper answered ${res.status}.`);
+    return (await res.json()).response?.jeu ?? null;
+  }
+  // The order a game's regions are taken in: its own, then the USA, World,
+  // Europe, ScreenScraper's own and Japan; a picture naming no region, as a
+  // clip or fan art, stands with World's.
+  function ssRank(game) {
+    const own = SS_REGIONS[game.title.match(/\(([^)]*)\)/)?.[1].split(', ')[0]] ?? 'us';
+    const order = [...new Set([own, 'us', 'wor', 'eu', 'ss', 'jp'])];
+    return m => (m.region ? (order.indexOf(m.region) + 1 || order.length + 1) : order.indexOf('wor') + 1);
+  }
+  // A picture's ending by its first bytes, or null where they are none of
+  // the kinds kept, as ScreenScraper's text for a picture it lacks is not.
+  function endingOf(b) {
+    const at = (i, ...xs) => xs.every((x, j) => b[i + j] === x);
+    if (b.length < 12) return null;
+    if (isPng(b)) return 'png';
+    if (at(0, 0xff, 0xd8, 0xff)) return 'jpg';
+    if (at(0, 0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x45, 0x42, 0x50)) return 'webp';
+    if (at(0, 0x25, 0x50, 0x44, 0x46)) return 'pdf';
+    if (at(4, 0x66, 0x74, 0x79, 0x70)) return 'mp4';
+    return null;
+  }
+  // One of a game's pictures, the first of its folder's places that has it,
+  // as { bytes, ending }, or null where none does. `entry()` is the game's
+  // ScreenScraper entry, asked once for all its folders by the caller; a
+  // folder with no ScreenScraper place never asks it. Anything but a picture
+  // or a 404 is an error, as fetchArt's are.
+  async function fetchPicture(game, folder, { fetch = globalThis.fetch, lists = new Map(), entry = async () => null } = {}) {
+    const rank = ssRank(game);
+    for (const [from, kind] of PICTURES[folder]) {
+      if (from === 'libretro') {
+        const bytes = await fetchArt(game, fetch, lists, [kind]);
+        if (bytes) return { bytes, ending: 'png' };
+        continue;
+      }
+      const media = ((await entry())?.medias ?? []).filter(m => m.type === kind && m.url).sort((a, b) => rank(a) - rank(b));
+      for (const m of media) {
+        const res = await fetch(m.url);
+        if (res.status === 404) continue;
+        if (!res.ok) throw new Error(`ScreenScraper answered ${res.status}.`);
+        const bytes = new Uint8Array(await res.arrayBuffer());
+        const ending = endingOf(bytes);
+        if (ending) return { bytes, ending };
+      }
+    }
+    return null;
+  }
+
   // A game's facts in libretro's database, its `metadat` files, a folder a
   // fact, each a file a system named as its thumbnails are; the PlayStation's
   // and PS2's are one file a system, with a description too. Each game in a
   // file is `game ( ... )`, named by its `comment` or `name`, a line a fact.
   const FACTS_AT = 'https://raw.githubusercontent.com/libretro/libretro-database/HEAD/metadat';
   const FACT_FILES = ['genre', 'developer', 'publisher', 'releaseyear', 'maxusers', ''];
-  // Bumped when a new source joins, so every game is asked again once.
-  const INFO_ASKING = 1;
+  // Bumped when a new source joins, so every game is asked again once: the
+  // number with ScreenScraper asked, and the one with libretro's alone, so a
+  // night without ScreenScraper's logins does not stand for its answer.
+  const INFO_ASKING = 2;
+  const INFO_ASKING_LIBRETRO = 1;
   function readDat(text, into = new Map()) {
     for (const block of text.split(/^game \(/m).slice(1)) {
       const field = key => block.match(new RegExp(`^\\s*${key} "((?:[^"\\\\]|\\\\.)*)"`, 'm'))?.[1].replace(/\\(.)/g, '$1');
@@ -307,19 +401,41 @@
     for (const name of artNames(game)) if (facts.has(name)) return facts.get(name);
     return null;
   }
+  // A game's facts and English description from its ScreenScraper entry, as
+  // libretro's are named: the year of its own region's release first, its
+  // main genre, developer, publisher and most players.
+  function ssFacts(game, jeu) {
+    if (!jeu) return {};
+    const rank = ssRank(game);
+    const english = list => (list ?? []).find(x => x.langue === 'en')?.text;
+    const date = [...(jeu.dates ?? [])].sort((a, b) => rank(a) - rank(b))[0]?.text;
+    const genre = [...(jeu.genres ?? [])].sort((a, b) => (b.principale === '1') - (a.principale === '1'))[0];
+    const most = Math.max(...String(jeu.joueurs?.text ?? '').match(/\d+/g)?.map(Number) ?? [NaN]);
+    const got = {
+      year: date?.match(/^\d{4}/)?.[0], genre: english(genre?.noms), developer: jeu.developpeur?.text,
+      publisher: jeu.editeur?.text, players: Number.isFinite(most) ? most : undefined, description: english(jeu.synopsis)?.trim(),
+    };
+    return Object.fromEntries(Object.entries(got).filter(([, v]) => v != null && v !== ''));
+  }
   // Each of `games` that emu_info has no row for, or one asked an older way,
   // looked up and written there: its facts, its description and how it was
-  // asked, a game libretro does not know too, so it is not asked each night.
-  // Each system's facts are read once. Says how many it wrote.
-  async function putInfo(db, games, fetch = globalThis.fetch) {
+  // asked, a game neither source knows too, so it is not asked each night.
+  // ScreenScraper's facts come first, from `entryOf(game)()`, the same entry
+  // the pictures asked; libretro's fill what it lacks, each system's read
+  // once. A game whose entry could not be asked waits for tomorrow. Says how
+  // many it wrote.
+  async function putInfo(db, games, fetch = globalThis.fetch, entryOf = null) {
+    const asking = entryOf ? INFO_ASKING : INFO_ASKING_LIBRETRO;
     const asked = new Map((await db.rows('emu_info', 'system,title,asked')).map(r => [`${r.system}/${r.title}`, r.asked]));
-    const want = games.filter(g => (asked.get(`${g.system}/${g.title}`) ?? -1) < INFO_ASKING);
+    const want = games.filter(g => (asked.get(`${g.system}/${g.title}`) ?? -1) < asking);
     const read = new Map();
     const rows = [];
     for (const g of want) {
+      let jeu;
+      try { jeu = entryOf ? await entryOf(g)() : null; } catch { continue; }
       if (!read.has(g.system)) read.set(g.system, await fetchFacts(g.system, fetch));
-      const { description = null, ...facts } = factsOf(g, read.get(g.system)) ?? {};
-      rows.push({ system: g.system, title: g.title, facts: Object.keys(facts).length ? facts : null, description, asked: INFO_ASKING, asked_at: new Date().toISOString() });
+      const { description = null, ...facts } = { ...factsOf(g, read.get(g.system)), ...ssFacts(g, jeu) };
+      rows.push({ system: g.system, title: g.title, facts: Object.keys(facts).length ? facts : null, description, asked: asking, asked_at: new Date().toISOString() });
     }
     for (let i = 0; i < rows.length; i += 100) await db.upsert('emu_info', rows.slice(i, i + 100), 'system,title');
     return rows.length;
@@ -408,6 +524,7 @@
 
   const api = { DRIVE, rowOf, saveRowOf, changes, rowsOf, save, putFile, dropFile, givenChanged, installs, putGiven,
     ART, ART_AT, ART_ASKING, PICTURE, PICTURES, artKey, artNames, fetchArt, artChanged, putArt,
+    SS_AT, SS_SYSTEMS, ssGame, endingOf, fetchPicture, ssFacts,
     FACTS_AT, INFO_ASKING, readDat, fetchFacts, factsOf, putInfo, clientDb, restDb };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.Emu = Object.assign(root.Emu || {}, { scanSave: api });

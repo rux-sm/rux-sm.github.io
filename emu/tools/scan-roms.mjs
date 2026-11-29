@@ -10,19 +10,23 @@
 // the scan for the organize tool, and it takes the organize tool's
 // `renames.json` from there. It says what changed in one line.
 //
-// Each game's cover and screenshot are kept too, in CACHE's `art` and `shot`
-// folders, fetched once from libretro's thumbnails, and put in Supabase for
-// the pages. A picture rux puts in the games folder at
-// `art/<system>/<title>.png` or `shot/<system>/<title>.png`, or .jpg or
-// .webp, is the game's in place of libretro's. A game libretro has no
-// picture for is asked about again after a week, as each folder's
-// `missing.json` keeps, or at once where how a picture is looked for has
-// changed.
+// Each game's pictures are kept too, a folder of CACHE each, as
+// scan-save.js's PICTURES lists them: its covers, screenshots, logo, fan
+// art, manual and clip. Each is fetched once, from ScreenScraper first, else
+// libretro's thumbnails, and put in Supabase for the pages. A picture rux
+// puts in the games folder at `<folder>/<system>/<title>.png`, or .jpg,
+// .webp, .pdf or .mp4, is the game's in place of a fetched one. A game
+// neither has a picture for is asked about again after a week, as each
+// folder's `missing.json` keeps, or at once where how a picture is looked
+// for has changed, which fetches every kept one again too.
 //
-//   CACHE=/cache SUPABASE_KEY=<secret key> node scan-roms.mjs /games --save
+//   CACHE=/cache SUPABASE_KEY=<secret key> SS_DEVID=... SS_DEVPASSWORD=... \
+//     SS_USER=... SS_PASSWORD=... node scan-roms.mjs /games --save
 //
 // CACHE         the folder its fingerprints and scan are kept in
 // SUPABASE_KEY  a secret key of the project, kept only on the server
+// SS_*          ScreenScraper's developer login and rux's own, kept only on
+//               the server; without them, every picture is libretro's
 //
 // A CHD the organize tool did not make is looked inside here with chdman,
 // which extracts it once to a temporary folder, so the lists can match the
@@ -184,49 +188,83 @@ await scanSave.putGiven(db, given, {
 
 const change = scanSave.changes(scan, games, saves);
 await scanSave.save(db, scanSave.rowsOf(scan, change, { newest }));
-// The pictures: each game's cover and screenshot, each folder of
-// scanSave.PICTURES in turn. Each is rux's own picture in the games
-// folder's folder of that name, else the one kept in the cache, fetched now
-// where the cache has none. Three answers in a row that are neither a
-// picture nor a 404 end the asking for the night.
-const WORDS = { art: ['cover', 'covers'], shot: ['screenshot', 'screenshots'] };
+// The pictures: each game's, each folder of scanSave.PICTURES in turn. Each
+// is rux's own picture in the games folder's folder of that name, else the
+// one kept in the cache, fetched now where the cache has none or holds one
+// fetched an older way, which stays where nothing replaces it. A game is
+// asked of ScreenScraper once for all its folders. Three answers in a row
+// that are neither a picture nor a 404 end the asking for the night.
+const WORDS = {
+  art: ['cover', 'covers'], back: ['box back', 'box backs'], box3d: ['3D box', '3D boxes'],
+  media: ['cartridge or disc', 'cartridges and discs'], shot: ['screenshot', 'screenshots'],
+  title: ['title screen', 'title screens'], logo: ['logo', 'logos'], fanart: ['fan art', 'fan art pictures'],
+  manual: ['manual', 'manuals'], clip: ['clip', 'clips'],
+};
 const wordsOf = (folder, n) => `${n} ${WORDS[folder][n === 1 ? 0 : 1]}`;
+const ENDINGS = ['.png', '.jpg', '.jpeg', '.webp', '.pdf', '.mp4'];
+// ScreenScraper's logins, kept on the server beside the Supabase key; with
+// none, every picture is libretro's.
+const login = process.env.SS_DEVID ? {
+  devid: process.env.SS_DEVID, devpassword: process.env.SS_DEVPASSWORD, user: process.env.SS_USER, password: process.env.SS_PASSWORD,
+} : null;
+const fetchFor = (agent, ms) => (to) => fetch(to, { headers: { 'user-agent': agent }, signal: AbortSignal.timeout(ms) });
+const libretroFetch = fetchFor('rux-emu-scan', 30000);
+const ssFetch = fetchFor('emu-scan', 120000);
+const entries = new Map();
+const entryOf = (g) => () => {
+  const at = `${g.system}/${g.title}`;
+  if (!entries.has(at)) entries.set(at, scanSave.ssGame(g, login, ssFetch));
+  return entries.get(at);
+};
+const askable = (g) => Boolean(scanSave.ART[g.system] || (login && scanSave.SS_SYSTEMS[g.system]));
 const artLists = new Map();
 const WEEK = 7 * 864e5;
 let refused = 0;
 let unasked = 0;
 const pictures = [];
-for (const [folder, from] of Object.entries(scanSave.PICTURES)) {
+for (const folder of Object.keys(scanSave.PICTURES)) {
   const dir = path.join(cacheDir, folder);
   const missingPath = path.join(dir, 'missing.json');
   const missingKept = readJson(missingPath, {});
-  const missing = missingKept.asking === scanSave.ART_ASKING ? missingKept.games : {};
+  // The way pictures are looked for is the asking number and whether
+  // ScreenScraper is asked; a change asks again each game found none.
+  const sameWay = missingKept.asking === scanSave.ART_ASKING && Boolean(missingKept.screenScraper) === Boolean(login);
+  const missing = sameWay ? missingKept.games : {};
+  const keptAt = (g) => ENDINGS.map((ext) => path.join(dir, g.system, `${g.title}${ext}`)).filter((f) => fs.existsSync(f));
+  // Each picture kept from an older way, until it is asked again: every one,
+  // where the change is to ask ScreenScraper, so all come from one source.
+  const old = new Set(sameWay ? (missingKept.old ?? [])
+    : login ? scan.games.filter((g) => keptAt(g).length).map((g) => scanSave.artKey(g, folder)) : []);
   const found = [];
   const keptFiles = new Set();
   let fetched = 0;
   for (const g of scan.games) {
     const key = scanSave.artKey(g, folder);
-    let file = ['.png', '.jpg', '.jpeg', '.webp'].map((ext) => abs(`${key}${ext}`)).find((f) => fs.existsSync(f));
+    let file = ENDINGS.map((ext) => abs(`${key}${ext}`)).find((f) => fs.existsSync(f));
     if (!file) {
-      const kept = path.join(dir, g.system, `${g.title}.png`);
       const askedAt = missing[key] ? Date.parse(missing[key]) : -Infinity;
-      if (!fs.existsSync(kept) && scanSave.ART[g.system] && Date.now() - askedAt > WEEK) {
+      const due = keptAt(g).length ? old.has(key) : Date.now() - askedAt > WEEK;
+      if (due && askable(g)) {
         if (refused >= 3) unasked += 1;
         else {
           try {
-            const bytes = await scanSave.fetchArt(g, (to) => fetch(to, { headers: { 'user-agent': 'rux-emu-scan' }, signal: AbortSignal.timeout(30000) }), artLists, from);
+            const got = await scanSave.fetchPicture(g, folder, { fetch: libretroFetch, lists: artLists, entry: login ? entryOf(g) : undefined });
             refused = 0;
-            if (bytes) {
+            old.delete(key);
+            if (got) {
+              const kept = path.join(dir, g.system, `${g.title}.${got.ending}`);
               fs.mkdirSync(path.dirname(kept), { recursive: true });
-              fs.writeFileSync(`${kept}.part`, bytes);
+              fs.writeFileSync(`${kept}.part`, got.bytes);
               fs.renameSync(`${kept}.part`, kept);
+              for (const other of keptAt(g)) if (other !== kept) fs.rmSync(other);
               delete missing[key];
               fetched += 1;
-            } else missing[key] = new Date().toISOString();
+            } else if (!keptAt(g).length) missing[key] = new Date().toISOString();
           } catch { refused += 1; unasked += 1; }
         }
       }
-      if (fs.existsSync(kept)) { file = kept; keptFiles.add(kept); }
+      const kept = keptAt(g)[0];
+      if (kept) { file = kept; keptFiles.add(kept); }
     }
     if (!file) continue;
     const st = fs.statSync(file);
@@ -242,7 +280,7 @@ for (const [folder, from] of Object.entries(scanSave.PICTURES)) {
   const titles = new Set(scan.games.map((g) => scanSave.artKey(g, folder)));
   for (const key of Object.keys(missing)) if (!titles.has(key)) delete missing[key];
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(missingPath, JSON.stringify({ asking: scanSave.ART_ASKING, games: missing }, null, 1));
+  fs.writeFileSync(missingPath, JSON.stringify({ asking: scanSave.ART_ASKING, screenScraper: Boolean(login), games: missing, old: [...old].filter((k) => titles.has(k)) }, null, 1));
 
   const change = scanSave.artChanged(found, held.filter((f) => f.sha1 && f.path.startsWith(`${folder}/`)));
   const fileAt = new Map(found.map((c) => [c.path, c.file]));
@@ -256,19 +294,20 @@ for (const [folder, from] of Object.entries(scanSave.PICTURES)) {
     ...(change.gone.length ? [`${wordsOf(folder, change.gone.length)} removed`] : []));
 }
 
-// The facts: each game emu_info lacks, looked up in libretro's database. A
-// night libretro does not answer, they wait for tomorrow.
+// The facts: each game emu_info lacks, from the ScreenScraper entry the
+// pictures asked, then libretro's database. A night either does not answer,
+// they wait for tomorrow.
 let looked = 0;
 let factsLate = false;
 try {
-  looked = await scanSave.putInfo(db, scan.games, (to) => fetch(to, { headers: { 'user-agent': 'rux-emu-scan' }, signal: AbortSignal.timeout(60000) }));
+  looked = await scanSave.putInfo(db, scan.games, fetchFor('rux-emu-scan', 60000), login ? entryOf : undefined);
 } catch { factsLate = true; }
 
 const counts = [...Object.entries(change).filter(([, list]) => list.length).map(([k, list]) => `${list.length} ${k}`),
   ...(given.length ? [`${given.length} files every Mac is given put in Supabase`] : []),
   ...pictures,
-  ...(looked ? [`${looked} ${looked === 1 ? 'game' : 'games'} looked up in libretro's database`] : [])];
+  ...(looked ? [`${looked} ${looked === 1 ? 'game' : 'games'} looked up`] : [])];
 console.log(`${new Date().toISOString()} ${scan.games.length} games, ${scan.saves.length} saves on the server; ${counts.join(', ') || 'nothing changed'}`
   + (unanswered.length ? `; no newest version from ${unanswered.join(', ')}` : '')
-  + (unasked ? `; libretro's thumbnails did not answer, so ${unasked} ${unasked === 1 ? 'picture waits' : 'pictures wait'} for tomorrow` : '')
-  + (factsLate ? "; libretro's database did not answer, so the facts wait for tomorrow" : ''));
+  + (unasked ? `; ScreenScraper or libretro did not answer, so ${unasked} ${unasked === 1 ? 'picture waits' : 'pictures wait'} for tomorrow` : '')
+  + (factsLate ? '; the facts sources did not answer, so the facts wait for tomorrow' : ''));

@@ -204,10 +204,88 @@ const scan = {
   const big = new Uint8Array([...png, 2, 3]);
   shelf[`${snaps}${encodeURIComponent('Plain Game (World).png')}`] = big;
   shelf[`${titles}${encodeURIComponent('Title Only (USA).png')}`] = big;
-  const shot = title => scanSave.fetchArt({ system: 'gb', title }, fetch, new Map(), scanSave.PICTURES.shot);
+  const shot = title => scanSave.fetchArt({ system: 'gb', title }, fetch, new Map(), ['Named_Snaps', 'Named_Titles']);
   check('a screenshot is a moment in play', (await shot('Plain Game (World)'))?.length === big.length);
   check('a game with no moment in play gives its title screen', (await shot('Title Only (USA)'))?.length === big.length);
   check('a game with neither has no screenshot', (await shot('Nobody Has This')) === null);
+}
+
+// ScreenScraper first: one entry a game, its pictures by kind and region,
+// libretro behind it, and its facts.
+{
+  const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0, 1]);
+  const jpg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0, 2]);
+  const mp4 = new Uint8Array([0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0, 0, 0, 0, 3]);
+  const pdf = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0, 0, 0, 0, 0, 0, 4]);
+  check('a picture\'s ending is read from its bytes', [png, jpg, mp4, pdf].map(scanSave.endingOf).join() === 'png,jpg,mp4,pdf');
+  check('text is no picture', scanSave.endingOf(new TextEncoder().encode('NOMEDIA for this game')) === null);
+  const jeu = {
+    medias: [
+      { type: 'box-2D', region: 'jp', url: 'ss/box-jp' }, { type: 'box-2D', region: 'us', url: 'ss/box-us' },
+      { type: 'box-2D', region: 'eu', url: 'ss/box-eu' }, { type: 'fanart', url: 'ss/fan' },
+      { type: 'video-normalized', url: 'ss/clip' }, { type: 'manuel', region: 'us', url: 'ss/manual' },
+      { type: 'ss', region: 'wor', url: 'ss/gone' },
+    ],
+    dates: [{ region: 'jp', text: '1990-12-16' }, { region: 'us', text: '1991-10-01' }],
+    genres: [{ principale: '0', noms: [{ langue: 'en', text: 'Platform' }] }, { principale: '1', noms: [{ langue: 'fr', text: 'Action' }, { langue: 'en', text: 'Action' }] }],
+    developpeur: { text: 'Some Studio' }, editeur: { text: 'Some Publisher' }, joueurs: { text: '1-4' },
+    synopsis: [{ langue: 'fr', text: 'Un jeu.' }, { langue: 'en', text: ' A game. ' }],
+  };
+  const shelf = { 'ss/box-jp': jpg, 'ss/box-us': png, 'ss/box-eu': jpg, 'ss/fan': jpg, 'ss/clip': mp4, 'ss/manual': pdf };
+  const asked = [];
+  const fetch = async to => {
+    asked.push(to);
+    if (to.includes('jeuInfos.php')) {
+      const q = new URL(to).searchParams;
+      if (q.get('romnom') === 'Down.gb') return { ok: false, status: 430 };
+      return q.get('romnom') === 'Known.gb' ? { ok: true, status: 200, json: async () => ({ response: { jeu } }) } : { ok: false, status: 404 };
+    }
+    const body = shelf[to];
+    return body ? { ok: true, status: 200, arrayBuffer: async () => body.buffer } : { ok: false, status: 404 };
+  };
+  const login = { devid: 'dev', devpassword: 'devpass', user: 'me', password: 'mine' };
+  const game = (title, name) => ({ system: 'gb', title, files: [{ name: `gb/${name}`, size: 32768, crc32: 'abcd1234', md5: 'm', sha1: 's' }] });
+  const usa = game('Known (USA)', 'Known.gb');
+  const entry = await scanSave.ssGame(usa, login, fetch);
+  const q = new URL(asked.at(-1)).searchParams;
+  check('a game is asked by its file\'s name, size and fingerprints, with both logins',
+    q.get('systemeid') === '9' && q.get('romnom') === 'Known.gb' && q.get('romtaille') === '32768' && q.get('crc') === 'abcd1234'
+    && q.get('sha1') === 's' && q.get('devid') === 'dev' && q.get('ssid') === 'me', asked.at(-1));
+  check('a game ScreenScraper knows gives its entry', entry === jeu);
+  check('a game it does not know gives none', (await scanSave.ssGame(game('Unknown (USA)', 'Unknown.gb'), login, fetch)) === null);
+  check('no login asks nothing', (await scanSave.ssGame(usa, null, fetch)) === null);
+  let threw = false;
+  try { await scanSave.ssGame(game('Down (USA)', 'Down.gb'), login, fetch); } catch { threw = true; }
+  check('a day\'s calls spent is an error, not a missing game', threw);
+
+  const pic = (g, folder) => scanSave.fetchPicture(g, folder, { fetch, entry: async () => jeu });
+  check('a USA game takes the USA box', (await pic(usa, 'art'))?.ending === 'png');
+  check('a Europe game takes the Europe box', (await pic(game('Known (Europe)', 'Known.gb'), 'art'))?.ending === 'jpg');
+  check('fan art with no region is taken', (await pic(usa, 'fanart'))?.ending === 'jpg');
+  check('a clip is kept as a video', (await pic(usa, 'clip'))?.ending === 'mp4');
+  check('a manual is kept as a PDF', (await pic(usa, 'manual'))?.ending === 'pdf');
+  check('a kind it lacks with no libretro place gives none', (await pic(usa, 'back')) === null);
+  // A picture ScreenScraper lists but cannot give falls to libretro's.
+  const lr = [];
+  const withLibretro = async to => (to.startsWith('https://raw.githubusercontent.com/libretro-thumbnails') ? (lr.push(to), { ok: true, status: 200, arrayBuffer: async () => png.buffer }) : fetch(to));
+  const fromLibretro = await scanSave.fetchPicture(usa, 'shot', { fetch: withLibretro, entry: async () => jeu });
+  check('a screenshot ScreenScraper cannot give is libretro\'s moment in play', fromLibretro?.ending === 'png' && lr[0]?.includes('Named_Snaps'), lr[0]);
+  const noEntry = await scanSave.fetchPicture(usa, 'art', { fetch: withLibretro });
+  check('with no entry, the cover is libretro\'s', noEntry?.ending === 'png' && lr.at(-1).includes('Named_Boxarts'));
+
+  const facts = scanSave.ssFacts(usa, jeu);
+  check('facts are the own region\'s year, the main genre in English, and the most players',
+    facts.year === '1991' && facts.genre === 'Action' && facts.players === 4 && facts.developer === 'Some Studio'
+    && facts.publisher === 'Some Publisher' && facts.description === 'A game.', JSON.stringify(facts));
+  check('a Japan game takes the Japan year', scanSave.ssFacts(game('Known (Japan)', 'Known.gb'), jeu).year === '1990');
+  // putInfo: ScreenScraper's facts over libretro's, and a game whose entry failed waits.
+  const rows = [];
+  const db = { rows: async () => [], upsert: async (t, r) => rows.push(...r) };
+  const dat = 'game (\n\tcomment "Known (USA)"\n\tgenre "Puzzle"\n\treleaseyear "1989"\n)\n';
+  const libretro = async to => (to.includes('libretro-database') ? (to.includes('/genre/') ? { ok: true, status: 200, text: async () => dat } : { ok: false, status: 404 }) : fetch(to));
+  const failing = game('Failing (USA)', 'Failing.gb');
+  await scanSave.putInfo(db, [usa, failing], libretro, g => async () => { if (g === failing) throw new Error('down'); return jeu; });
+  check('ScreenScraper\'s facts stand over libretro\'s', rows.length === 1 && rows[0].facts.genre === 'Action' && rows[0].description === 'A game.' && rows[0].asked === scanSave.INFO_ASKING, JSON.stringify(rows));
 }
 
 // The covers the server keeps: which differ, and putting them in Supabase.

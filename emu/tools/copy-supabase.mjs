@@ -8,6 +8,7 @@
 //   <BACKUPS>/owner/settings/<Mac>/<emulator>/<file>
 //   <BACKUPS>/owner/bios/<system>/<file>
 //   <BACKUPS>/owner/emulators/<installer>
+//   <BACKUPS>/owner/art/<system>/<game>.png every picture folder the scan keeps, as art
 //   <BACKUPS>/owner/tables/<table>.json     every row of each Emu table
 //
 // A file already there with the fingerprint Supabase lists is left alone, one
@@ -36,7 +37,7 @@ const SUPABASE_URL = 'https://udnmqhayzhrbltxzzhjw.supabase.co';
 const BUCKET = 'emu-collection';
 // Each Emu table and the columns that order its rows, so a page never repeats one.
 const TABLES = { emu_files: 'path,carried_at', emu_games: 'system,title', emu_saves: 'system,name,kind,location',
-  emu_notes: 'system,title', emu_macs: 'name', emu_scan: 'id', emu_cards: 'id' };
+  emu_notes: 'system,title', emu_macs: 'name', emu_scan: 'id', emu_cards: 'id', emu_controllers: 'id', emu_info: 'system,title' };
 const ACCOUNT = 'owner';
 
 // A file's path as Supabase lists it, made a path inside the copy, or null

@@ -115,13 +115,13 @@ starts, with `emu/tools/scan-roms.mjs --save`, the only scan of the
 collection, so a game put on the server is in the Library the next morning. It also puts each BIOS, key, firmware and installer put on the
 server into Supabase, a newer installer in place of its emulator's older
 one, and asks each emulator's project for its newest version out. It keeps
-each game's cover and screenshot: rux's own picture in the share's `art` or
-`shot` folder, as `emu/docs/emulator-setup.md` names it, else one fetched
-once from libretro's thumbnails on GitHub into the `art` or `shot` folder of
-`scan-cache`, the screenshot a moment in play else the title screen, and
-puts them in Supabase for the pages; a game is looked for by its list name,
-then by any name libretro writes another way, and one it has no picture for
-is asked about again after a week. It reads
+each game's pictures, its covers, screenshots, logo, fan art, manual and
+clip, a folder each as `emu/scan-save.js` lists them: rux's own in the
+share's folder of that name, as `emu/docs/emulator-setup.md` names it, else
+one fetched once from ScreenScraper, else libretro's thumbnails on GitHub,
+into that folder of `scan-cache`, and puts them in Supabase for the pages,
+with each game's facts; a game it has no picture for is asked about again
+after a week. It reads
 the games read-only and keeps its fingerprints, its last scan and the
 organize tool's renames in its own `scan-cache` volume, so only a new or
 changed file is read whole.
@@ -131,7 +131,9 @@ changed file is read whole.
    reads and writes every account's rows, so it goes only into TrueNAS,
    never into a file here.
 2. In TrueNAS, open **Apps**, the `games` app, then **Edit**. Add this
-   service beside the others, with the key in place of `KEY`, and add
+   service beside the others, with the key in place of `KEY` and the four
+   ScreenScraper logins in place of theirs, as rux's
+   `~/.config/rux-emu/screenscraper.env` holds them, and add
    `scan-cache: {}` under `volumes:` at the end beside `caddy-data`. Then
    **Save**.
 
@@ -152,6 +154,10 @@ changed file is read whole.
     environment:
       CACHE: /cache
       SUPABASE_KEY: KEY
+      SS_DEVID: DEV_USERNAME
+      SS_DEVPASSWORD: DEV_PASSWORD
+      SS_USER: USERNAME
+      SS_PASSWORD: PASSWORD
       TZ: America/Chicago
     volumes:
       - /mnt/storage/games:/games:ro

@@ -81,12 +81,6 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-cover-title { padding: var(--rux-spacing-03); color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); text-align: center; overflow-wrap: anywhere; }
 .emu-panel-art { max-inline-size: 16rem; }
 
-/* A console's drawing is its PNG in brand/consoles/, cropped to the
-   console and shown pixel for pixel in its own colours, the same in every
-   theme, at its own size: --emu-w by --emu-h art pixels, which library.js
-   reads from the file, at --emu-px CSS pixels each. */
-.emu-console { display: block; inline-size: calc(var(--emu-w, 36) * var(--emu-px, 2px)); block-size: calc(var(--emu-h, 24) * var(--emu-px, 2px)); image-rendering: pixelated; }
-
 /* A game chosen keeps its size and place in the wall, ringed 2px out in
    Carbon's selected-inverse, as Carbon rings a selected tile. One on the
    server is faded; one arriving sits under a veil that lifts from the foot. */
@@ -152,14 +146,15 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 @media (max-width: 52.98rem) {
   .emu-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "chosen" "pad" "games"; }
 }
-/* THE CONSOLES, Carbon's inline dropdown at its 40px size, starting at the
-   row's edge: its field the chosen console's drawing, one CSS pixel to the
-   art pixel, and its wordmark at 1.25rem, or its name in heading-03,
-   smaller than the chosen game's name; its options each console's drawing,
-   centred in one width, and its name. One not set up is faded, as a game
-   on the server is. */
-.emu-option { --emu-px: 1px; display: flex; align-items: center; gap: var(--rux-spacing-04); min-inline-size: 0; }
-.emu-option__icon { flex: none; inline-size: 36px; display: flex; justify-content: center; }
+/* THE CONSOLES, Carbon's inline dropdown starting at the row's edge: its
+   field and each of its options a console's logo alone, or its name where
+   it has none, each logo fitted in one box, so a tall logo and a wide one
+   stand at the same weight. One not set up is faded, as a game on the
+   server is, and one being set up or removed fades on and off, the only
+   sign the helper gives of either; Carbon has no motion for it, and it is
+   still where motion is reduced. */
+.emu-option { display: flex; align-items: center; gap: var(--rux-spacing-04); min-inline-size: 0; }
+.emu-option .emu-mark { block-size: 2rem; max-inline-size: 7.5rem; }
 .emu-option__name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .emu-option--field { color: var(--rux-text-primary); }
 /* The chosen console's wordmark fits one box, 48px tall and 150px wide at
@@ -167,8 +162,10 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    same weight. */
 .emu-option--field .emu-mark { block-size: 3rem; max-inline-size: 9.375rem; }
 .emu-option--field > .emu-option__name { font-size: var(--rux-heading-03-font-size); font-weight: var(--rux-heading-03-font-weight); line-height: var(--rux-heading-03-line-height); letter-spacing: var(--rux-heading-03-letter-spacing); }
-.emu-kit__spot { position: relative; display: block; }
-.emu-kit--away .emu-kit__spot { opacity: .45; }
+.emu-kit--away .emu-option > :not(.rux--visually-hidden) { opacity: .45; }
+:is(.emu-kit--setting, .emu-kit--keeping) .emu-option > :not(.rux--visually-hidden) { animation: emu-dim 800ms steps(2) infinite; }
+@keyframes emu-dim { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { :is(.emu-kit--setting, .emu-kit--keeping) .emu-option > * { animation: none; } }
 
 /* THE WALL, the one part that scrolls. Every
    cover is its column's width, all one shape: eight across, or six where boxes are wider than tall. */
@@ -367,21 +364,6 @@ button.emu-slot__box:hover { --emu-slot-fill: var(--rux-layer-hover-02); }
 .emu-padmap-name { display: flex; align-items: flex-end; gap: var(--rux-spacing-05); }
 .emu-padmap-name .rux--form-item { flex: 1; }
 .emu-padmap-name .rux--form-item + .rux--form-item { flex: 0 1 18rem; }
-
-/* A console's power light is a patch over the drawing's own light, --emu-lx
-   and --emu-ly its place and --emu-lw and --emu-lh its size in art pixels, in
-   the real console's colour: lit while it is set up, and flashing on and off
-   while its emulator is set up or removed, the only sign the helper gives of
-   either. Carbon has no motion for a light; it is still where motion is
-   reduced. */
-.emu-light { position: absolute; inset-inline-start: calc(var(--emu-lx) * var(--emu-px)); inset-block-start: calc(var(--emu-ly) * var(--emu-px)); inline-size: calc(var(--emu-lw) * var(--emu-px)); block-size: calc(var(--emu-lh) * var(--emu-px)); background: var(--emu-light); pointer-events: none; }
-.emu-light--error { --emu-light: var(--rux-support-error); }
-.emu-light--success { --emu-light: var(--rux-support-success); }
-.emu-light--warning { --emu-light: var(--rux-support-warning); }
-.emu-light--info { --emu-light: var(--rux-support-info); }
-:is(.emu-kit--setting, .emu-kit--keeping) .emu-light { animation: emu-blink 800ms steps(2) infinite; }
-@keyframes emu-blink { 50% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { :is(.emu-kit--setting, .emu-kit--keeping) .emu-light { animation: none; } }
 
 /* THE DRAG. A game held is a copy of its cover under the pointer, with a
    word beside it for what letting go will do, red where nothing will. The

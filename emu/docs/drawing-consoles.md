@@ -2,12 +2,13 @@
 type: how-to
 ---
 
-# Drawing a console for the Library
+# Drawing a console
 
-A console in the Library is a pixel drawing, a PNG in `brand/consoles/` named
-for its system as `R.SYSTEMS` in `app.js` names it: `snes.png`, `gba.png`,
-`psx.png`. The Library shows it pixel for pixel in its own colours, the same in
-every theme. You draw it in Sprites, the site's pixel editor at `/sprites/`,
+A console's pixel drawing is a PNG in `brand/consoles/` named for its system
+as `R.SYSTEMS` in `app.js` names it: `snes.png`, `gba.png`, `psx.png`, drawn
+to be shown pixel for pixel in its own colours, the same in every theme. No
+page shows them now: the Library shows each console's logo. You draw it in
+Sprites, the site's pixel editor at `/sprites/`,
 in Sprites' palette, `sprites/palette.json`. The drawing itself is kept in
 `sprites/art/`, and Sprites writes the console's PNG from it, as
 `sprites/README.md` describes under Assigning.
@@ -68,11 +69,5 @@ and 14 high.
 3. Save it, as a 1× PNG. Sprites writes the drawing into `sprites/art/` and
    the console's PNG into `emu/brand/consoles/`, straight into the checkout
    in Chrome.
-4. Where the slot or tray moved, set the console's place in `SLOT` in
-   `library.js`: how far down the drawing a game goes in, from 0 to 1. Where
-   its power light moved, set `LIGHT` there too: the light's left, top,
-   width and height in pixels and its colour. Draw the light unlit or dim;
-   the Library lights it while the console is set up.
-5. Load the Library on :8641 again and look at the console in a dark theme and
-   a light one, then commit the drawing, the PNG and
-   `sprites/assigned.json`. The published site shows it after the push.
+4. Look at it in Sprites' gallery on a dark theme and a light one, then
+   commit the drawing, the PNG and `sprites/assigned.json`.

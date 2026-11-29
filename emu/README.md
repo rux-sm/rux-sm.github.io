@@ -55,7 +55,7 @@ to: the version Supabase holds and each Mac's, with Install where this Mac lacks
 it needs; every kind of file it writes with the setting that moves it; its choices, the settings the account keeps and every
 Mac takes before Play, such as Gopher64's resolution; the settings to have, with backups to put back and a preferred set; and what is worth knowing. `docs/emulator-setup.md`
 is how each is set up on a Mac, `docs/home-server.md` how the home server sends a game, and
-`docs/drawing-consoles.md` how a console is drawn in pixels for the Library. `docs/controller-settings.md` is where each emulator keeps its controller's buttons, which the controller map reads. `brand/logos/`
+`docs/drawing-consoles.md` how a console is drawn in pixels, which no page shows now. `docs/controller-settings.md` is where each emulator keeps its controller's buttons, which the controller map reads. `brand/logos/`
 and `brand/controllers/` hold each system's logo and controller, named as its console is; no
 page shows them. `brand/saves/` holds each kind of save, named for the word a console calls its save, which Save's field and list show beside each save. Sprites writes all four folders from the drawings in `sprites/art/`. `brand/originals/` holds a photo of each console's own controller from Wikimedia Commons, which `pads.js` credits and marks each button on.
 `brand/marks.svg` holds each console's wordmark in one colour, which the Library shows over its games.

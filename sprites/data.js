@@ -35,7 +35,7 @@
    ELEMENTS are the places in an app that show a drawing, each a file the
    app reads. Emu has four sets of them, a folder each: three hold one
    picture for each of Emu's systems, named for the system, its console,
-   which Emu's Library shows as it is drawn, its logo and its controller;
+   its logo and its controller;
    the fourth one for each kind of save, named for the word a system calls
    its save, such as cartridge-save, which Save's list shows beside each
    save. The systems and their words are the ones emu/emulators.json names. A drawing is assigned to an element, which

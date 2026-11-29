@@ -210,22 +210,6 @@
     svg.setAttribute('fill', 'currentColor');
     return svg;
   };
-  // A console's drawing: its PNG in brand/consoles/, cropped to the
-  // console, shown pixel for pixel in its own colours, the same in every
-  // theme. app.css draws it at its own size in art pixels, --emu-w by
-  // --emu-h, read once it has loaded.
-  const drawnSize = new Map();
-  function consoleOf(system) {
-    const img = el('img', 'emu-console');
-    const sized = ([w, h]) => { img.style.setProperty('--emu-w', w); img.style.setProperty('--emu-h', h); };
-    if (drawnSize.has(system)) sized(drawnSize.get(system));
-    img.addEventListener('load', () => { drawnSize.set(system, [img.naturalWidth, img.naturalHeight]); sized(drawnSize.get(system)); });
-    img.src = `brand/consoles/${system}.png`;
-    img.alt = '';
-    img.draggable = false;
-    return img;
-  }
-
   // A REDRAW keeps the pictures already shown, so a list drawn again never
   // blinks them out while they load again: a cover takes the old cover's
   // loaded art, or its name where it has none, by its game; any other picture takes the old one showing its file.
@@ -314,29 +298,7 @@
   // drawing, is lit while it is set up and flashes while it is set up or
   // removed. The field's drawing is where a game goes in, shakes and is
   // dropped.
-  // Where each console's power light is on its drawing, in art pixels from
-  // its top-left, how many pixels it covers, and its colour as the real
-  // console's light: error is red, success green, warning orange, info blue.
-  const LIGHT = {
-    nes: [4, 21, 1, 1, 'error'], snes: [3, 19, 1, 1, 'error'], n64: [17, 21, 2, 1, 'error'], gc: [2, 3, 2, 2, 'warning'],
-    wii: [1, 8, 2, 1, 'success'], wiiu: [28, 16, 1, 1, 'info'], switch: [9, 16, 1, 1, 'success'], gb: [2, 5, 1, 1, 'error'],
-    gbc: [2, 5, 1, 1, 'error'], gba: [21, 2, 1, 1, 'success'], nds: [17, 4, 1, 1, 'success'], n3ds: [2, 13, 2, 2, 'info'],
-    psx: [4, 14, 3, 1, 'success'], ps2: [32, 17, 1, 1, 'success'], xbox: [17, 18, 2, 2, 'success'],
-  };
   const kitOf = system => (system === chosen ? $('emu-consoles-pick') : null);
-  function spotOf(system) {
-    const spot = el('span', 'emu-kit__spot');
-    spot.append(consoleOf(system));
-    const at = LIGHT[system];
-    if (at && ['on', 'setting', 'keeping'].includes(stateOf(system))) {
-      const light = el('i', `emu-light emu-light--${at[4]}`);
-      light.style.cssText = `--emu-lx:${at[0]};--emu-ly:${at[1]};--emu-lw:${at[2]};--emu-lh:${at[3]}`;
-      spot.append(light);
-    }
-    return spot;
-  }
-  // A console's drawing, centred in one width so the names line up.
-  const iconBox = system => { const box = el('span', 'emu-option__icon'); box.append(spotOf(system)); return box; };
   function renderConsoles() {
     redraw($('emu-consoles'), ...consoles().map(system => {
       const state = stateOf(system);
@@ -346,8 +308,10 @@
       li.dataset.console = system;
       li.dataset.ruxText = R.systemName(system);
       li.title = BUSY[state]?.(system) ?? '';
+      // Its logo alone, or its name where it has none, as the field shows it.
       const line = el('span', 'emu-option');
-      line.append(iconBox(system), el('span', 'emu-option__name', R.systemName(system)));
+      line.append(markOf(system) ?? el('span', 'emu-option__name', R.systemName(system)));
+      if (markOf(system)) line.append(el('span', 'rux--visually-hidden', R.systemName(system)));
       if (state === 'away') line.append(el('span', 'rux--visually-hidden', ', not set up'));
       const option = el('div', 'rux--list-box__menu-item__option');
       // Carbon's check, which shows on the chosen console's row.

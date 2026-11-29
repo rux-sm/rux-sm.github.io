@@ -90,21 +90,59 @@
     "gc/Wave Race - Blue Storm (USA)": [
       { "name": "16:9 Widescreen", "note": "Shows more at the sides." }
     ],
+    "n64/1080 Snowboarding (Japan, USA) (En,Ja)": [
+      { "name": "Widescreen", "note": "Shows more at the sides." }
+    ],
+    "n64/Banjo-Kazooie (USA)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides." }
+    ],
+    "n64/Diddy Kong Racing (USA) (En,Fr)": [
+      { "name": "Widescreen", "note": "Shows more at the sides." }
+    ],
+    "n64/F-Zero X (USA)": [
+      { "name": "Widescreen", "note": "Shows more at the sides." }
+    ],
+    "n64/Kirby 64 - The Crystal Shards (USA)": [
+      { "name": "Widescreen", "note": "Shows more at the sides." }
+    ],
     "n64/Legend of Zelda, The - Majora's Mask (USA)": [
       { "name": "Widescreen", "note": "Shows more at the sides." }
     ],
     "n64/Legend of Zelda, The - Ocarina of Time (USA)": [
       { "name": "Widescreen", "note": "Shows more at the sides." }
     ],
+    "n64/Mario Golf (USA)": [
+      { "name": "Widescreen", "note": "Shows more at the sides. The HUD stretches a little." }
+    ],
     "n64/Mario Kart 64 (USA)": [
-      { "name": "16:9 Widescreen", "note": "Shows more at the sides." },
-      { "name": "Sixty Frames (1P Mode)", "note": "Runs at 60 fps in one-player races." }
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides." }
+    ],
+    "n64/Mario Party (USA)": [
+      { "name": "Widescreen", "note": "Shows more at the sides. 2D minigames stretch." }
+    ],
+    "n64/Mario Tennis (USA)": [
+      { "name": "Widescreen", "note": "Shows more at the sides." }
+    ],
+    "n64/Paper Mario (USA)": [
+      { "name": "Widescreen", "note": "Shows more at the sides." }
+    ],
+    "n64/Star Fox 64 (USA)": [
+      { "name": "Widescreen", "note": "Shows more at the sides. The HUD stretches a little." }
+    ],
+    "n64/Star Wars Episode I - Racer (USA)": [
+      { "name": "Widescreen", "note": "Shows more at the sides." }
     ],
     "n64/Super Mario 64 (USA)": [
       { "name": "16:9 Widescreen", "note": "Shows more at the sides. Menus sit a little off." }
     ],
     "n64/Super Smash Bros. (USA)": [
       { "name": "Widescreen", "note": "Shows more at the sides. Menus sit a little off." }
+    ],
+    "n64/Turok - Dinosaur Hunter (USA)": [
+      { "name": "Widescreen", "note": "Shows more at the sides." }
+    ],
+    "n64/Wave Race 64 - Kawasaki Jet Ski (USA)": [
+      { "name": "Widescreen", "note": "Shows more at the sides." }
     ],
     "ps2/Ape Escape 2 (USA)": [
       { "name": "Widescreen 16:9", "note": "Shows more at the sides." }

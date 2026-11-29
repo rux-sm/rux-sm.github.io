@@ -242,7 +242,7 @@ func withMark(_ rule: [String: Any], _ key: String, _ value: String) -> [(key: S
 // the emulator's entry says an enabled patch needs written last, so they win
 // over its choices for this Play. Each file is read and written once, and
 // never while it runs.
-func setBeforePlay(_ name: String, full: Bool?, choices: [String: String], patches: (game: PatchGame, chosen: [String: Bool])? = nil) {
+func setBeforePlay(_ name: String, full: Bool?, choices: [String: String], patches: (game: PatchGame, chosen: [String: Bool], presets: [String: String])? = nil) {
   guard let e = saver(name) else { return }
   var pairs: [(file: String, format: String, key: String, value: String)] = []
   if let full, let fs = e.rule["fullScreen"] as? [String: String], let file = fs["file"], let format = fs["format"],
@@ -258,7 +258,7 @@ func setBeforePlay(_ name: String, full: Bool?, choices: [String: String], patch
   if let patches, let rule = e.rule["patches"] as? [String: Any], let kind = rule["kind"] as? String {
     let listed = patchList(e, kind, patches.game)
     let chosen = patches.chosen.filter { c in listed.contains { $0.name == c.key } }
-    patchFiles = patchWrites(e, kind, patches.game, listed, chosen)
+    patchFiles = patchWrites(e, kind, patches.game, listed, chosen, patches.presets)
     let on = chosen.filter(\.value).map(\.key)
     for need in rule["needs"] as? [[String: String]] ?? [] {
       guard let match = need["match"], let file = need["file"], let format = need["format"], let key = need["key"], let value = need["value"],
@@ -284,28 +284,31 @@ func setBeforePlay(_ name: String, full: Bool?, choices: [String: String], patch
 // MARK: Patches
 
 // A game's patches are the ones its emulator lists for it: Gopher64's cheats
-// built into its program, Dolphin's GameSettings inside its app, and the
-// patches.zip inside PCSX2 and DuckStation. The site chooses which to show
+// built into its program, Dolphin's GameSettings inside its app, the
+// patches.zip inside PCSX2 and DuckStation, and Cemu's community graphic
+// packs, which the helper fetches as Cemu would. The site chooses which to show
 // and which are on; the helper reads the list and writes the choice where
 // the emulator reads it, never adding a patch of its own.
 
 // A game as its patches name it: its system and file, and the IDs the scan
 // read, the disc ID and revision Dolphin names a game by, the serials PCSX2
 // and DuckStation do, and the version the Library names, as "v1.40", which
-// tells apart PCSX2's files for one serial. Gopher64's cart key is read from
-// the file.
-struct PatchGame { let system: String; let file: String; let discId: String?; let revision: Int; let serials: [String]; let version: String? }
+// tells apart PCSX2's files for one serial, and the title ID Cemu's graphic
+// packs name a Wii U game by. Gopher64's cart key is read from the file.
+struct PatchGame { let system: String; let file: String; let discId: String?; let revision: Int; let serials: [String]; let version: String?; let titleId: String? }
 
-func patchGame(system: String?, file: String?, discId: String?, revision: String?, serials: [String], version: String?) -> PatchGame? {
+func patchGame(system: String?, file: String?, discId: String?, revision: String?, serials: [String], version: String?, titleId: String?) -> PatchGame? {
   guard let system, let file, plainSystem(system) else { return nil }
   let disc = discId.flatMap { $0.range(of: "^[A-Z0-9]{6}$", options: .regularExpression) != nil ? $0 : nil }
   return PatchGame(system: system, file: file, discId: disc, revision: revision.flatMap { Int($0) } ?? 0,
                    serials: Array(Set(serials.compactMap { first("^([A-Z]{4}-[0-9]{5})", $0) })).sorted(),
-                   version: version.flatMap { $0.isEmpty ? nil : $0 })
+                   version: version.flatMap { $0.isEmpty ? nil : $0 },
+                   titleId: titleId.flatMap { $0.range(of: "^[0-9A-Fa-f]{16}$", options: .regularExpression) != nil ? $0.uppercased() : nil })
 }
 
 // One patch as its emulator lists it, with the part of the list it sits in:
-// the section Dolphin enables it by, or the cart key Gopher64 keys it by.
+// the section Dolphin enables it by, the cart key Gopher64 keys it by, or the
+// rules file Cemu names a graphic pack by.
 struct GamePatch { let name: String; let section: String }
 
 // The app's Contents folder, where an emulator keeps the patches it ships.
@@ -429,6 +432,89 @@ func pcsx2Files(_ zip: URL, _ g: PatchGame) -> [String] {
   return named.isEmpty ? all : named
 }
 
+// Cemu's community graphic packs, fetched as Cemu's own Download fetches
+// them where a Mac has none: the newest release of cemu_graphic_packs,
+// unpacked into graphicPacks/downloadedGraphicPacks with the release's name
+// in version.txt, which is how Cemu knows them as current.
+let packsLock = NSLock()
+let packsFolder = "graphicPacks/downloadedGraphicPacks"
+func cemuPacks(_ e: Saver) -> URL? {
+  guard let home = e.home else { return nil }
+  let dir = URL(fileURLWithPath: home).appendingPathComponent(packsFolder)
+  packsLock.lock()
+  defer { packsLock.unlock() }
+  if exists(dir.appendingPathComponent("version.txt").path) { return dir }
+  guard let api = URL(string: "https://api.github.com/repos/cemu-project/cemu_graphic_packs/releases/latest"),
+        let data = fetchedData(api), let release = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+        let name = release["name"] as? String,
+        let link = ((release["assets"] as? [[String: Any]])?.first?["browser_download_url"] as? String).flatMap(URL.init(string:)),
+        link.host == "github.com" else { return nil }
+  let part = dir.deletingLastPathComponent().appendingPathComponent(".downloadedGraphicPacks.part")
+  let zip = part.path + ".zip"
+  try? files.removeItem(at: part)
+  try? files.removeItem(atPath: zip)
+  defer { try? files.removeItem(atPath: zip); try? files.removeItem(at: part) }
+  guard (try? files.createDirectory(at: part, withIntermediateDirectories: true)) != nil, fetched(link, to: zip),
+        unzip(["-q", "-o", zip, "-d", part.path]) != nil,
+        (try? Data(name.utf8).write(to: part.appendingPathComponent("version.txt"))) != nil else { return nil }
+  try? files.removeItem(at: dir)
+  return (try? files.moveItem(at: part, to: dir)) != nil ? dir : nil
+}
+
+// A link's bytes, or nil where they do not come within half a minute.
+func fetchedData(_ url: URL) -> Data? {
+  let done = DispatchSemaphore(value: 0)
+  var out: Data? = nil
+  var req = URLRequest(url: url, timeoutInterval: 30)
+  req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+  URLSession.shared.dataTask(with: req) { data, response, _ in
+    if (response as? HTTPURLResponse)?.statusCode == 200 { out = data }
+    done.signal()
+  }.resume()
+  done.wait()
+  return out
+}
+
+// A graphic pack's `[Definition]`: its path in Cemu's list past the game's
+// own name, as "Graphics/Resolution", since two packs for one game may share
+// a name, and the title IDs it is for.
+func packDefinition(_ rules: String) -> (name: String, titleIds: [String])? {
+  var inDefinition = false, name: String? = nil, ids: [String] = []
+  for l in rules.components(separatedBy: .newlines) {
+    let t = l.trimmingCharacters(in: .whitespaces)
+    if t.hasPrefix("[") { inDefinition = t.lowercased() == "[definition]"; continue }
+    guard inDefinition, let eq = t.firstIndex(of: "=") else { continue }
+    let key = t[..<eq].trimmingCharacters(in: .whitespaces).lowercased()
+    let value = t[t.index(after: eq)...].trimmingCharacters(in: .whitespaces).trimmingCharacters(in: CharacterSet(charactersIn: "\""))
+    if key == "path" { name = value.components(separatedBy: "/").dropFirst().joined(separator: "/") }
+    if key == "titleids" { ids = value.components(separatedBy: ",").map { $0.trimmingCharacters(in: .whitespaces).uppercased() } }
+  }
+  return name.flatMap { $0.isEmpty ? nil : ($0, ids) }
+}
+
+// Cemu's settings.xml with one graphic pack's entry taken out, and put back
+// where `on`, with its preset where one is named: an entry Cemu finds is a
+// pack turned on, and a preset with no category is its only one.
+func xmlEscaped(_ s: String) -> String {
+  s.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
+    .replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\"", with: "&quot;")
+}
+func withPack(_ text: String, _ rules: String, on: Bool, preset: String?) -> String {
+  var t = text.replacingOccurrences(of: "<GraphicPack/>", with: "<GraphicPack>\n    </GraphicPack>")
+  guard let open = t.range(of: "<GraphicPack>"), let close = t.range(of: "</GraphicPack>", range: open.upperBound..<t.endIndex),
+        let entry = try? NSRegularExpression(pattern: "\\s*<Entry filename=\"\(NSRegularExpression.escapedPattern(for: xmlEscaped(rules)))\"[^>]*?(/>|>[\\s\\S]*?</Entry>)") else { return text }
+  var inner = String(t[open.upperBound..<close.lowerBound])
+  inner = entry.stringByReplacingMatches(in: inner, range: NSRange(inner.startIndex..., in: inner), withTemplate: "")
+  while inner.last?.isWhitespace == true { inner.removeLast() }
+  if on {
+    inner += "\n        <Entry filename=\"\(xmlEscaped(rules))\">"
+      + (preset.map { "\n            <Preset>\n                <preset>\(xmlEscaped($0))</preset>\n            </Preset>" } ?? "")
+      + "\n        </Entry>"
+  }
+  t.replaceSubrange(open.upperBound..<close.lowerBound, with: inner + "\n    ")
+  return t
+}
+
 // The patches an emulator lists for a game.
 func patchList(_ e: Saver, _ kind: String, _ g: PatchGame) -> [GamePatch] {
   guard let contents = contentsOf(e) else { return [] }
@@ -467,6 +553,16 @@ func patchList(_ e: Saver, _ kind: String, _ g: PatchGame) -> [GamePatch] {
       for name in headings(zipText(zip, "\(serial).cht") ?? "") where !out.contains(where: { $0.name == name }) { out.append(GamePatch(name: name, section: "Patches")) }
     }
     return out
+  case "cemu":
+    guard let id = g.titleId, let dir = cemuPacks(e),
+          let folders = try? files.contentsOfDirectory(atPath: dir.path) else { return [] }
+    var out: [GamePatch] = []
+    for folder in folders.sorted() {
+      guard let rules = try? String(contentsOf: dir.appendingPathComponent(folder + "/rules.txt"), encoding: .utf8),
+            let def = packDefinition(rules), def.titleIds.contains(id), !out.contains(where: { $0.name == def.name }) else { continue }
+      out.append(GamePatch(name: def.name, section: "\(packsFolder)/\(folder)/rules.txt"))
+    }
+    return out
   default: return []
   }
 }
@@ -490,13 +586,20 @@ func patchesOn(_ e: Saver, _ kind: String, _ g: PatchGame, _ listed: [GamePatch]
       : contentsOf(e).map { pcsx2Files($0.appendingPathComponent("Resources/patches.zip"), g) }?.map { "gamesettings/" + $0.replacingOccurrences(of: ".pnach", with: ".ini") } ?? []
     let lines = rels.flatMap { iniSections(text($0))["Patches"] ?? [] }.map(norm)
     return Set(listed.filter { lines.contains(norm("Enable = " + $0.name)) }.map(\.name))
+  case "cemu":
+    let xml = text("settings.xml")
+    return Set(listed.filter { p in
+      xml.range(of: "<Entry filename=\"\(NSRegularExpression.escapedPattern(for: xmlEscaped(p.section)))\"(?![^>]*disabled=\"true\")",
+                options: .regularExpression) != nil
+    }.map(\.name))
   default: return []
   }
 }
 
 // Each file a game's chosen patches are written to, with how its text
 // changes: every patch the site sends turned on or off, the rest left alone.
-func patchWrites(_ e: Saver, _ kind: String, _ g: PatchGame, _ listed: [GamePatch], _ chosen: [String: Bool]) -> [(rel: String, edit: (String) -> String)] {
+func patchWrites(_ e: Saver, _ kind: String, _ g: PatchGame, _ listed: [GamePatch], _ chosen: [String: Bool],
+                 _ presets: [String: String] = [:]) -> [(rel: String, edit: (String) -> String)] {
   guard !chosen.isEmpty else { return [] }
   switch kind {
   case "gopher64":
@@ -534,22 +637,31 @@ func patchWrites(_ e: Saver, _ kind: String, _ g: PatchGame, _ listed: [GamePatc
     return g.serials.map { serial in ("gamesettings/\(serial).ini", { text in
       chosen.reduce(text) { t, c in iniListed(t, "Patches", "Enable = \(c.key)", on: c.value) }
     }) }
+  case "cemu":
+    return [("settings.xml", { text in
+      chosen.reduce(text) { t, c in
+        guard let p = listed.first(where: { $0.name == c.key }) else { return t }
+        return withPack(t, p.section, on: c.value, preset: presets[c.key])
+      }
+    })]
   default: return []
   }
 }
 
-// A game's patches as this Mac's emulator lists them, each with whether it
-// is on here now: the site's Patches on the game's panel.
+// A game's patches as this Mac's emulator lists them, each with its words
+// and whether it is on here now: the Library's Patches.
 func patchesOf(_ q: [String: String]) -> (Int, [String: Any]) {
   guard let g = patchGame(system: q["system"], file: q["file"], discId: q["discId"], revision: q["revision"],
-                          serials: listed(q["serials"]), version: q["version"]) else { return (400, ["error": "Send a system and a file."]) }
+                          serials: listed(q["serials"]), version: q["version"], titleId: q["titleId"]) else { return (400, ["error": "Send a system and a file."]) }
   guard let launch = launches[g.system], let name = emulatorOf(launch.app), let e = saver(name) else {
     return (404, ["error": "No emulator is set for \(g.system)."])
   }
   guard let kind = (e.rule["patches"] as? [String: Any])?["kind"] as? String else { return (200, ["emulator": name, "patches": []]) }
   let list = patchList(e, kind, g)
   let on = patchesOn(e, kind, g, list)
-  return (200, ["emulator": name, "patches": list.map { ["name": $0.name, "on": on.contains($0.name)] }])
+  // A graphic pack is said by the last part of its place in Cemu's list.
+  let words = { (p: GamePatch) in kind == "cemu" ? p.name.components(separatedBy: "/").last ?? p.name : p.name }
+  return (200, ["emulator": name, "patches": list.map { ["name": $0.name, "words": words($0), "on": on.contains($0.name)] }])
 }
 
 // An emulator asked to quit, as the controllers' quit asks it.
@@ -580,7 +692,8 @@ func play(_ body: Data) -> (Int, [String: Any]) {
   let ids = req["ids"] as? [String: Any] ?? [:]
   let patches = (req["patches"] as? [String: Bool]).flatMap { chosen in
     patchGame(system: system, file: file, discId: ids["discId"] as? String, revision: (ids["revision"] as? NSNumber)?.stringValue,
-              serials: ids["serials"] as? [String] ?? [], version: ids["version"] as? String).map { (game: $0, chosen: chosen) }
+              serials: ids["serials"] as? [String] ?? [], version: ids["version"] as? String, titleId: ids["titleId"] as? String)
+      .map { (game: $0, chosen: chosen, presets: req["presets"] as? [String: String] ?? [:]) }
   }
   if let name = emulatorOf(launch.app) { setBeforePlay(name, full: full, choices: req["choices"] as? [String: String] ?? [:], patches: patches) }
   let chosen = full.map { $0 ? launch.full : launch.window } ?? []

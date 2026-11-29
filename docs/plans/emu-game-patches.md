@@ -9,7 +9,7 @@ type: plan
 The Library's game card shows the widescreen and 60 fps patches its
 emulator has for it, as switches in plain words, with the recommended ones
 marked; Emu turns the chosen ones on before Play, the same on every Mac.
-Gopher64, Dolphin, PCSX2 and DuckStation do; Cemu's graphic packs are left.
+Every Mac but this one still needs Rux Emu Helper 57 from the games share.
 
 ## Decisions
 
@@ -47,9 +47,10 @@ Gopher64, Dolphin, PCSX2 and DuckStation do; Cemu's graphic packs are left.
   - Four Swords Adventures' widescreen code, which crashes.
   - Pikmin's 60 fps code, which exists only for the disc revision that
     isn't in the Library, and has side effects.
-- **Wii U games come second,** through Cemu's graphic packs: Twilight
-  Princess HD and Wind Waker HD at 2560×1440 with 16× texture filtering,
-  and Wind Waker HD's shadows at High. Neither game has a 60 fps pack.
+- **Wii U games use Cemu's graphic packs,** each switched on at the preset
+  `emu/patches.json` names: Twilight Princess HD and Wind Waker HD at
+  2560×1440 with 16× texture filtering, and Wind Waker HD's shadows at High.
+  Neither game has a 60 fps pack.
 - **Rux Emu Helper downloads Cemu's graphic packs** from their GitHub
   releases when a Mac lacks them, so a new Mac needs no clicks in Cemu.
 
@@ -59,7 +60,5 @@ None.
 
 ## Tasks
 
-- [ ] Add Cemu's graphic packs for Twilight Princess HD and Wind Waker HD,
-  downloaded by the helper when missing.
 - [ ] Put Rux Emu Helper 57 on the games share, for Supabase and the other
   Mac; this Mac runs it.

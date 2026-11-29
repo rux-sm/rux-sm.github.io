@@ -138,12 +138,13 @@
   // `full` opens it full screen, or in a window where false; left out, the
   // emulator opens as it last did. `choices` are settings the emulator's
   // entry in emulators.json names, by key, written before it opens, and
-  // `patches` the game's patches by name, each on or off, found by `ids`.
-  async function play(game, { full, choices, patches, ids } = {}) {
+  // `patches` the game's patches by name, each on or off, found by `ids`,
+  // with the preset a Cemu graphic pack is turned on at in `presets`.
+  async function play(game, { full, choices, patches, ids, presets } = {}) {
     const r = await fetch(`${BASE}/play`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ system: game.system, file: fileOf(game), ...(full === undefined ? {} : { full }), ...(choices ? { choices } : {}),
-        ...(patches ? { patches, ids } : {}) }),
+        ...(patches ? { patches, ids, presets } : {}) }),
     });
     const out = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(out.error ?? 'The helper did not start the game.');
@@ -159,7 +160,7 @@
   // old to say. Spaces go as %20, since the helper reads a + as itself.
   const patches = async (game, ids = {}) => {
     const q = Object.entries({ system: game.system, file: fileOf(game) ?? '', discId: ids.discId ?? '', revision: ids.revision ?? 0,
-      serials: (ids.serials ?? []).join(','), version: ids.version ?? '' }).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+      serials: (ids.serials ?? []).join(','), version: ids.version ?? '', titleId: ids.titleId ?? '' }).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
     const r = await call(`/patches?${q}`, { signal: AbortSignal.timeout(8000) });
     return r ? r.json() : null;
   };

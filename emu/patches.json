@@ -40,6 +40,15 @@
     ],
     "psx/Tony Hawk's Pro Skater 2 (USA)": [
       { "name": "60 FPS", "note": "Runs at 60 fps. DuckStation runs faster to keep up." }
+    ],
+    "wiiu/Legend of Zelda, The - Twilight Princess HD (USA) (En,Fr,Es) (Rev 2)": [
+      { "name": "Graphics/Resolution", "preset": "2560x1440", "note": "Draws it at 2560×1440, sharper than its own 1080p." },
+      { "name": "Enhancements/Anisotropic Filtering", "preset": "x16 (Recommended)", "note": "Keeps ground and walls sharp at an angle." }
+    ],
+    "wiiu/Legend of Zelda, The - The Wind Waker HD (USA, Asia) (En,Fr,Es)": [
+      { "name": "Graphics/Resolution", "preset": "2560x1440", "note": "Draws it at 2560×1440, sharper than its own 1080p." },
+      { "name": "Enhancements/Anisotropic Filtering", "preset": "x16 (Recommended)", "note": "Keeps ground and walls sharp at an angle." },
+      { "name": "Graphics/Shadow Resolution", "preset": "High (200%)", "note": "Shadows at twice their own detail." }
     ]
   }
 }

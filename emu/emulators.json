@@ -1715,6 +1715,9 @@
           "values": [["true", "On"], ["false", "Off"]]
         }
       ],
+      "patches": {
+        "kind": "cemu"
+      },
       "places": [
         {
           "path": "mlc01",

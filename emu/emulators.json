@@ -1785,6 +1785,50 @@
         "on": "true",
         "off": "false"
       },
+      "choices": [
+        {
+          "words": "Resolution",
+          "file": "Config.json",
+          "format": "json",
+          "key": "res_scale",
+          "values": [["1", "Native"], ["2", "2×"], ["3", "3×"], ["4", "4×"]]
+        },
+        {
+          "words": "Docked",
+          "file": "Config.json",
+          "format": "json",
+          "key": "docked_mode",
+          "values": [["true", "On"], ["false", "Off"]]
+        },
+        {
+          "words": "Shape",
+          "file": "Config.json",
+          "format": "json",
+          "key": "aspect_ratio",
+          "values": [["Fixed16x9", "16:9"], ["Stretched", "Stretch to fill"]]
+        },
+        {
+          "words": "Screen filter",
+          "file": "Config.json",
+          "format": "json",
+          "key": "scaling_filter",
+          "values": [["Bilinear", "Smooth"], ["Nearest", "Sharp"], ["Fsr", "FSR"]]
+        },
+        {
+          "words": "Anti-aliasing",
+          "file": "Config.json",
+          "format": "json",
+          "key": "anti_aliasing",
+          "values": [["None", "Off"], ["Fxaa", "FXAA"], ["SmaaHigh", "SMAA"]]
+        },
+        {
+          "words": "Sharp textures",
+          "file": "Config.json",
+          "format": "json",
+          "key": "max_anisotropy",
+          "values": [["-1", "The game's own"], ["2", "2×"], ["4", "4×"], ["8", "8×"], ["16", "16×"]]
+        }
+      ],
       "places": [
         {
           "path": "bis/user/save",

@@ -363,9 +363,11 @@
       const files = away.filter(f => f.path.startsWith(`cards/${row.id}/`)).map(f => ({ ...f, path: f.path.slice(`cards/${row.id}/`.length) }));
       of(row.game).out.push({ id: row.id, name: row.name, saved: lastOf(files), states: statesOf(files), saves: files.length - statesOf(files) });
     }
-    // A card moves only where a save's own name says whose it is, so a game's
-    // card is that game's alone.
-    const moves = R.saveRules.SAYS_ORPHANS.has((await R.emulators()).systems[system].saves);
+    // A card moves where each game's save is its own, named by the game, as
+    // a file or a folder; not where the emulator keeps every save in one, as
+    // xemu's disk image, or finds them only through its own index, as
+    // Ryujinx, which emulators.json marks `cards: false`.
+    const moves = (await R.emulators()).macSaves[its.name]?.cards !== false;
     return { emulator: its.name, running: its.here.running, moves, games: out };
   }
 

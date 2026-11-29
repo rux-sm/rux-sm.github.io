@@ -116,10 +116,13 @@ Save:
 - **It says which card will play, its date and its save states,** from
   `R.carry.cardsFor`, or "New save" where the game has none.
 - **Its list is the game's cards, each with its name to change, then Start a
-  new save,** where a save's own name says whose it is, as on the NES, SNES,
-  N64, Game Boy, Color, Advance, DS, PlayStation and PS2. On the other six it
-  lists them with no moves, and one it cannot match to the game is what the
-  scan knows of it, or "Kept in Dolphin", never called new.
+  new save,** wherever each game's save is its own, a file or a folder named
+  by the game, as on every console but the Switch and the Xbox: Ryujinx finds
+  a save only through its own index and xemu keeps every save in one disk
+  image, so `emu/emulators.json` marks both `cards: false`. There it lists
+  them with no moves, and one it cannot match to the game is what the scan
+  knows of it, never called new. A 3DS game's card holds its extra data too,
+  and a console's own files, such as the Wii Menu's, never move.
 - **A console's own saves, which name no game, are in the Saves page,** which
   the list links to.
 - **A card is one game's save and its save states, swapped as one,** so a game
@@ -128,8 +131,11 @@ Save:
 - **Starting a new save takes the card in out,** and no card is ever deleted by
   a move. A card taken out is marked so in Supabase, its path's newest copy
   holding no bytes, so it is not carried back up from another Mac.
-- **Where one real card holds many games' saves, as on the PS2 and GameCube,**
-  it belongs to its console, and states stay with the game.
+- **Where one memory card file holds many games' saves,** it belongs to its
+  console, and states stay with the game; Dolphin keeps each GameCube save as
+  its own file, so a GameCube game's card is its own.
+- **Taking a card out leaves no empty folder,** as a console deleting a save
+  leaves none, since Azahar takes an empty save folder for a broken save.
 - **Cards move only while the emulator is closed,** and the list says so while
   it is open.
 - **A save is called what its console calls it,** a word each system has in

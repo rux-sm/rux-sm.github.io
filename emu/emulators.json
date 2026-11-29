@@ -1729,6 +1729,7 @@
       ]
     },
     "Ryujinx": {
+      "cards": false,
       "apps": [
         "Ryujinx.app"
       ],
@@ -1847,6 +1848,7 @@
       }
     },
     "xemu": {
+      "cards": false,
       "apps": [
         "xemu.app"
       ],

@@ -60,10 +60,13 @@
       if (slot) names.push(slot[1]);
       return games.find(g => { const st = stemsOf(g); return names.some(n => st.has(n)); });
     },
-    // The title ID whole, or split into its two halves as folders, as Azahar and Cemu keep it.
+    // The title ID whole, or split into its two halves as folders, as Azahar and Cemu keep it;
+    // and a 3DS game's extra data, under the middle of its title ID, as 0004000000030800's
+    // is extdata/00000000/00000308.
     titleId: (rel, games) => {
       const p = rel.toLowerCase();
-      return games.find(g => idsOf(g).some(id => p.includes(id) || p.includes(`${id.slice(0, 8)}/${id.slice(8)}`)));
+      return games.find(g => idsOf(g).some(id => p.includes(id) || p.includes(`${id.slice(0, 8)}/${id.slice(8)}`)
+        || p.includes(`extdata/00000000/000${id.slice(9, 14)}/`)));
     },
     // Dolphin names a GameCube save `<maker>-<ID>-…`, and keeps a Wii one under the ID in hex.
     discId: (rel, games) => games.find(g => discIdsOf(g).some(id =>

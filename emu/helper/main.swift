@@ -133,7 +133,7 @@ import ServiceManagement
 import SystemConfiguration
 import zlib
 
-let version = "52"
+let version = "53"
 let port: NWEndpoint.Port = 47647
 let site = URL(string: "https://rux-sm.github.io/emu/")!
 let allowedOrigins: Set<String> = ["https://rux-sm.github.io", "http://localhost:8641"]
@@ -1006,7 +1006,7 @@ func carry(_ name: String) -> (Int, [String: Any]) {
 
 // Where a carried save is on this Mac, by its path in Supabase: inside the
 // folder with the longest path that holds it, and its emulator.
-func carriedAt(_ path: String) -> (e: Saver, at: String)? {
+func carriedAt(_ path: String) -> (e: Saver, at: String, dir: String)? {
   var best: (e: Saver, place: Carried)? = nil
   for e in savers() {
     for place in carriedPlaces(e) where path.hasPrefix(place.stored + "/") && place.stored.count > (best?.place.stored.count ?? -1) {
@@ -1016,7 +1016,7 @@ func carriedAt(_ path: String) -> (e: Saver, at: String)? {
   guard let best else { return nil }
   let rel = String(path.dropFirst(best.place.stored.count + 1))
   guard plainName(rel), best.place.holds(rel) else { return nil }
-  return (best.e, best.place.dir + "/" + rel)
+  return (best.e, best.place.dir + "/" + rel, best.place.dir)
 }
 
 // A carried save just written: given the moment it was saved, and noted as carried.
@@ -1045,6 +1045,23 @@ func removeCarried(_ path: String, _ sha1: String) -> (Int, [String: Any]) {
     guard (try? files.trashItem(at: URL(fileURLWithPath: found.at), resultingItemURL: nil)) != nil else {
       return (500, ["error": "The helper could not move that save to the Trash."])
     }
+  }
+  // Each folder the save leaves holding no file goes too, up to its place,
+  // with any empty folders in it, as a console deleting a save leaves no
+  // folder: an emulator such as Azahar takes an empty save folder for a
+  // broken save, not for none, and a game may make folders it never fills.
+  func holdsNoFile(_ dir: String) -> Bool {
+    guard let names = try? files.contentsOfDirectory(atPath: dir) else { return false }
+    return names.filter { $0 != ".DS_Store" }.allSatisfy { name in
+      var isDir: ObjCBool = false
+      let at = dir + "/" + name
+      return files.fileExists(atPath: at, isDirectory: &isDir) && isDir.boolValue && holdsNoFile(at)
+    }
+  }
+  var folder = (found.at as NSString).deletingLastPathComponent
+  while folder.hasPrefix(found.dir + "/"), holdsNoFile(folder) {
+    try? files.removeItem(atPath: folder)
+    folder = (folder as NSString).deletingLastPathComponent
   }
   ledgerLock.lock()
   var all = files.contents(atPath: ledgerFile).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: String] } ?? [:]

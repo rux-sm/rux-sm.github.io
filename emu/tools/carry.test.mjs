@@ -5,7 +5,8 @@
 // save of several files, as Azahar's, carried as one, an emulator kept and
 // then removed, then a game's cards:
 // one pulled out, a new save begun, the first put back, and a Mac that
-// still holds a save taken out elsewhere.
+// still holds a save taken out elsewhere; then the cards of the consoles
+// whose saves are folders.
 
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -184,6 +185,46 @@ w = await world({ rules: N3DS, local: { [S1]: { text: 'a2', saved: 'x' }, [S2]: 
 check('one file of a save changed on this Mac goes up alone', w.remote(S1) === 'a2' && w.out.up === 1 && w.out.down === 0);
 w = await world({ rules: N3DS, remote: [{ path: S1, text: 'a1', saved: 'x' }, { path: S2, text: 'b1', saved: 'x' }] });
 check('a new Mac gets every file of a save', w.local(S1) === 'a1' && w.local(S2) === 'b1' && w.out.down === 2);
+
+// Cards on the consoles whose saves are folders or files named by the game:
+// a card is every file under the game's ID, out and back whole, and the
+// console's own files and another game's stay.
+async function folderCards(name, systems, system, game, mine, theirs) {
+  const rules2 = { emulator: name, systems: Object.fromEntries(systems.map(s => [s, rules.systems[s]])), macSaves: { [name]: rules.macSaves[name] } };
+  const local = Object.fromEntries([...mine, ...theirs].map((p, i) => [p, { text: `t${i}`, saved: '2026-01-01T00:00:00Z' }]));
+  const w2 = await world({ rules: rules2, local });
+  const its = async () => (await w2.carry.cardsFor(system, [game])).games.get(game.title);
+  const read = await w2.carry.cardsFor(system, [game]);
+  const before = read.games.get(game.title);
+  await w2.carry.takeOut(game, [game]);
+  const out = await its();
+  const gone = mine.every(p => w2.local(p) === null && w2.remote(p) === null) && theirs.every(p => w2.local(p) !== null);
+  const kept = mine.every(p => w2.remote(`cards/${out.out[0].id}/${p}`) === local[p].text);
+  await w2.carry.putIn(game, [game], out.out[0].id);
+  const back = mine.every(p => w2.local(p) === local[p].text) && theirs.every(p => w2.local(p) === local[p].text);
+  return read.moves && before.in?.saves + before.in?.states === mine.length && out.in === null && gone && kept && back;
+}
+const SD = 'saves/n3ds/sdmc/Nintendo 3DS/0/0';
+check('a 3DS card is its title\'s save and its extra data, the system\'s extra data left',
+  await folderCards('Azahar', ['n3ds'], 'n3ds', { system: 'n3ds', title: 'Three', titleId: '0004000000030800' },
+    [`${SD}/title/00040000/00030800/data/00000001/save00.bin`, `${SD}/extdata/00000000/00000308/user/a.dat`],
+    ['saves/n3ds/nand/data/0/extdata/00048000/F000000B/user/mii', `${SD}/title/00040000/00055d00/data/00000001/save00.bin`]));
+check('a Wii U card is its title\'s folder, the console\'s account left',
+  await folderCards('Cemu', ['wiiu'], 'wiiu', { system: 'wiiu', title: 'Wind', titleId: '0005000010143500' },
+    ['saves/wiiu/mlc01/usr/save/00050000/10143500/user/80000001/a.sav', 'saves/wiiu/mlc01/usr/save/00050000/10143500/meta/saveinfo.xml'],
+    ['saves/wiiu/mlc01/usr/save/system/act/80000001/account.dat']));
+check('a Wii card is its game\'s folder, the Wii Menu\'s left',
+  await folderCards('Dolphin', ['gc', 'wii'], 'wii', { system: 'wii', title: 'Galaxy', files: [{ name: 'wii/Galaxy.rvz', header: { discId: 'RMGE01' } }] },
+    ['saves/gc/Wii/title/00010000/524d4745/data/GameData.bin', 'saves/gc/Wii/title/00010000/524d4745/data/banner.bin'],
+    ['saves/gc/Wii/title/00000001/00000002/data/setting.txt']));
+check('a GameCube card is its game\'s files on the memory card, another game\'s left',
+  await folderCards('Dolphin', ['gc', 'wii'], 'gc', { system: 'gc', title: 'Zelda', files: [{ name: 'gc/Zelda.rvz', header: { discId: 'GZLE01' } }] },
+    ['saves/gc/GC/USA/Card A/01-GZLE-gczelda.gci'],
+    ['saves/gc/GC/USA/Card A/01-GM4E-MarioKart Double Dash!!.gci']));
+for (const [name, system] of [['Ryujinx', 'switch'], ['xemu', 'xbox']]) {
+  const w2 = await world({ rules: { emulator: name, systems: { [system]: rules.systems[system] }, macSaves: { [name]: rules.macSaves[name] } } });
+  check(`${name}'s saves keep no cards`, (await w2.carry.cardsFor(system, []))?.moves !== true);
+}
 
 // A BIOS, key or firmware file Supabase holds is brought where this Mac
 // lacks it, from each folder a kind names and only the files it takes.

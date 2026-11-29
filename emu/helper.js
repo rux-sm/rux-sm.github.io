@@ -14,7 +14,8 @@
    the Trash, or null from a helper too old to, and `uninstall` that done;
    `removeCarried` a carried save moved to the Trash, as a card pulled out
    of its game is, or null from a helper too old to;
-   and `play` opens one game; `playing` is the emulator playing now and the
+   and `play` opens one game, and `patches` lists a game's patches as its
+   emulator here has them; `playing` is the emulator playing now and the
    game Play opened in it, {} for none, or null from a helper too old to
    say, and `quit` asks an emulator to quit; `server` is whether the home
    server answers at home and from outside. `call` is any of its
@@ -136,11 +137,13 @@
 
   // `full` opens it full screen, or in a window where false; left out, the
   // emulator opens as it last did. `choices` are settings the emulator's
-  // entry in emulators.json names, by key, written before it opens.
-  async function play(game, { full, choices } = {}) {
+  // entry in emulators.json names, by key, written before it opens, and
+  // `patches` the game's patches by name, each on or off, found by `ids`.
+  async function play(game, { full, choices, patches, ids } = {}) {
     const r = await fetch(`${BASE}/play`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ system: game.system, file: fileOf(game), ...(full === undefined ? {} : { full }), ...(choices ? { choices } : {}) }),
+      body: JSON.stringify({ system: game.system, file: fileOf(game), ...(full === undefined ? {} : { full }), ...(choices ? { choices } : {}),
+        ...(patches ? { patches, ids } : {}) }),
     });
     const out = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(out.error ?? 'The helper did not start the game.');
@@ -151,6 +154,15 @@
   // Whether the home server answers at home and from outside, or null from a helper too old to say.
   const server = async () => { const r = await call('/server', { signal: AbortSignal.timeout(8000) }); return r ? r.json() : null; };
   const playing = async () => { const r = await call('/playing', { signal: AbortSignal.timeout(5000) }); return r ? r.json() : null; };
+  // A game's patches as this Mac's emulator lists them, each with whether it
+  // is on here now, found by the IDs the scan read: null from a helper too
+  // old to say. Spaces go as %20, since the helper reads a + as itself.
+  const patches = async (game, ids = {}) => {
+    const q = Object.entries({ system: game.system, file: fileOf(game) ?? '', discId: ids.discId ?? '', revision: ids.revision ?? 0,
+      serials: (ids.serials ?? []).join(','), version: ids.version ?? '' }).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+    const r = await call(`/patches?${q}`, { signal: AbortSignal.timeout(8000) });
+    return r ? r.json() : null;
+  };
   const quit = async emulator => (await call('/quit', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ emulator }) }, true)).json();
 
@@ -219,7 +231,7 @@
   }
 
   window.Emu = Object.assign(window.Emu || {}, { helper: {
-    call, status, mac, install, update, settings, setting, putSetting, manage, controllers, open, carry, carried, putCarried, markCarried, removeCarried, given, putGiven, removal, uninstall, macSaves, macSave, play, playing, quit, server, fileOf, filesOf,
+    call, status, mac, install, update, settings, setting, putSetting, manage, controllers, open, carry, carried, putCarried, markCarried, removeCarried, given, putGiven, removal, uninstall, macSaves, macSave, play, patches, playing, quit, server, fileOf, filesOf,
     download, downloads, library, space, remove, standings, onMac, start, wake,
   } });
 })();

@@ -1,0 +1,45 @@
+{
+  "show": "widescreen|16:9|60 ?fps|sixty frames",
+  "games": {
+    "n64/Super Mario 64 (USA)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides. Menus sit a little off." }
+    ],
+    "n64/Legend of Zelda, The - Ocarina of Time (USA)": [
+      { "name": "Widescreen", "note": "Shows more at the sides." }
+    ],
+    "n64/Legend of Zelda, The - Majora's Mask (USA)": [
+      { "name": "Widescreen", "note": "Shows more at the sides." }
+    ],
+    "n64/Mario Kart 64 (USA)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides." },
+      { "name": "Sixty Frames (1P Mode)", "note": "Runs at 60 fps in one-player races." }
+    ],
+    "n64/Super Smash Bros. (USA)": [
+      { "name": "Widescreen", "note": "Shows more at the sides. Menus sit a little off." }
+    ],
+    "gc/Legend of Zelda, The - The Wind Waker (USA, Canada)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides." },
+      { "name": "Remove Distance Blur", "note": "Keeps far-off things sharp at a high resolution." }
+    ],
+    "gc/Legend of Zelda, The - Twilight Princess (USA)": [
+      { "name": "16:9 Widescreen v2 [Ralf]", "note": "Shows more at the sides." }
+    ],
+    "gc/Mario Kart - Double Dash!! (USA)": [
+      { "name": "16:9 Widescreen v2 [Ralf, Kester]", "note": "Shows more at the sides." },
+      { "name": "16:9 Menu Backgrounds Add-On [Ralf]", "note": "Fills the menus to the edges, with widescreen on." }
+    ],
+    "gc/Animal Crossing (USA, Canada)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides." }
+    ],
+    "gc/Pikmin (USA)": [
+      { "name": "16:9 Widescreen", "note": "Shows more at the sides." }
+    ],
+    "ps2/Grand Theft Auto - Vice City (USA) (v1.40)": [
+      { "name": "Widescreen 16:9", "note": "Shows more at the sides." },
+      { "name": "Remove Blackbars", "note": "Takes the black bars off the cutscenes." }
+    ],
+    "psx/Tony Hawk's Pro Skater 2 (USA)": [
+      { "name": "60 FPS", "note": "Runs at 60 fps. DuckStation runs faster to keep up." }
+    ]
+  }
+}

@@ -532,6 +532,7 @@
     const { facts } = info.get(keyOf(game)) ?? {};
     $('emu-chosen-facts').textContent = [facts?.genre, R.playersOf(facts), lead].filter(Boolean).join(' · ');
     renderSave();
+    renderPatches();
     renderPad();
     renderGo();
   }
@@ -737,6 +738,44 @@
       writeSave();
     }
     savePick.refill();
+  }
+  // PATCHES. The chosen game's widescreen and frame-rate patches, as its
+  // emulator on this Mac lists them, read by patches.js: the field says how
+  // many are on, and its list has a switch for each, kept for the account at
+  // each change. It hides where the game has none here.
+  let patched = { key: null, read: null };
+  let patching = 0;
+  const patchPick = pickOf('emu-chosen-patches', fillPatches);
+  function writePatches() {
+    const r = patched.read;
+    if (!r || patched.key !== keyOf(game)) { patchPick.write({ hidden: true }); return; }
+    const on = r.patches.filter(p => r.chosen[p.name]).length;
+    patchPick.write({ value: 'Patches', note: on ? `${on} on` : 'Off', off: moving });
+  }
+  async function renderPatches() {
+    const g = game;
+    if (!helper || !R.patches || !isHere(g)) { patched = { key: null, read: null }; writePatches(); return; }
+    if (patched.key === keyOf(g)) { writePatches(); return; }
+    const turn = ++patching;
+    patched = { key: null, read: null };
+    writePatches();
+    const read = await R.patches.read(g).catch(error => { console.error(error); return null; });
+    if (turn !== patching) return;
+    patched = { key: keyOf(g), read };
+    writePatches();
+  }
+  function fillPatches(pop) {
+    const g = game;
+    const r = patched.read;
+    const rows = r.patches.map((p, i) => popRow(p.words, p.note, { end: R.patches.toggle(`emu-patch-${i}`, p.words, r.chosen[p.name], async on => {
+      const next = { ...r.chosen, [p.name]: on };
+      try {
+        await R.patches.keep(g, next);
+        r.chosen = next;
+        writePatches();
+      } catch (error) { console.error(error); sayNo('That did not save. Try again.'); patchPick.refill(); }
+    }) }));
+    pop.replaceChildren(popList('Patches', ...rows), el('p', 'emu-pop__note', 'Used at the next Play, on every Mac.'));
   }
   // A move on a card: said as it goes, Play held until it is done.
   async function moveCard(doing, done, run) {

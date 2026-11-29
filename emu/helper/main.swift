@@ -133,7 +133,7 @@ import ServiceManagement
 import SystemConfiguration
 import zlib
 
-let version = "56"
+let version = "57"
 let port: NWEndpoint.Port = 47647
 let site = URL(string: "https://rux-sm.github.io/emu/")!
 let allowedOrigins: Set<String> = ["https://rux-sm.github.io", "http://localhost:8641"]
@@ -237,9 +237,12 @@ func withMark(_ rule: [String: Any], _ key: String, _ value: String) -> [(key: S
 
 // An emulator's own settings set before Play, in the files and keys
 // emulators.json names: its start-full-screen setting where the site says
-// which, and each of its choices the site sends with a value that choice
-// lists. Each file is read and written once, and never while it runs.
-func setBeforePlay(_ name: String, full: Bool?, choices: [String: String]) {
+// which, each of its choices the site sends with a value that choice lists,
+// and the game's patches the site sends, each on or off, with the settings
+// the emulator's entry says an enabled patch needs written last, so they win
+// over its choices for this Play. Each file is read and written once, and
+// never while it runs.
+func setBeforePlay(_ name: String, full: Bool?, choices: [String: String], patches: (game: PatchGame, chosen: [String: Bool])? = nil) {
   guard let e = saver(name) else { return }
   var pairs: [(file: String, format: String, key: String, value: String)] = []
   if let full, let fs = e.rule["fullScreen"] as? [String: String], let file = fs["file"], let format = fs["format"],
@@ -251,12 +254,302 @@ func setBeforePlay(_ name: String, full: Bool?, choices: [String: String]) {
           let value = choices[key], (c["values"] as? [[String]] ?? []).contains(where: { $0.first == value }) else { continue }
     pairs += withMark(e.rule, key, value).map { (file, format, $0.key, $0.value) }
   }
-  guard !pairs.isEmpty, closedIfIdle(e.rule) else { return }
+  var patchFiles: [(rel: String, edit: (String) -> String)] = []
+  if let patches, let rule = e.rule["patches"] as? [String: Any], let kind = rule["kind"] as? String {
+    let listed = patchList(e, kind, patches.game)
+    let chosen = patches.chosen.filter { c in listed.contains { $0.name == c.key } }
+    patchFiles = patchWrites(e, kind, patches.game, listed, chosen)
+    let on = chosen.filter(\.value).map(\.key)
+    for need in rule["needs"] as? [[String: String]] ?? [] {
+      guard let match = need["match"], let file = need["file"], let format = need["format"], let key = need["key"], let value = need["value"],
+            on.contains(where: { $0.range(of: match, options: [.regularExpression, .caseInsensitive]) != nil }) else { continue }
+      pairs += withMark(e.rule, key, value).map { (file, format, $0.key, $0.value) }
+    }
+  }
+  guard !pairs.isEmpty || !patchFiles.isEmpty, closedIfIdle(e.rule) else { return }
   for file in Set(pairs.map(\.file)) {
     guard let data = settingBytes(name, file), let before = String(data: data, encoding: .utf8) else { continue }
     let after = pairs.filter { $0.file == file }.reduce(before) { text, p in withSetting(text, p.format, p.key, p.value) ?? text }
     if after != before { _ = writeSetting(name, file, Data(after.utf8)) }
   }
+  // A game's patch file may not exist yet, as a game's own settings file
+  // does not until something is set for it.
+  for f in patchFiles {
+    let before = settingBytes(name, f.rel).flatMap { String(data: $0, encoding: .utf8) } ?? ""
+    let after = f.edit(before)
+    if after != before { _ = writeSetting(name, f.rel, Data(after.utf8)) }
+  }
+}
+
+// MARK: Patches
+
+// A game's patches are the ones its emulator lists for it: Gopher64's cheats
+// built into its program, Dolphin's GameSettings inside its app, and the
+// patches.zip inside PCSX2 and DuckStation. The site chooses which to show
+// and which are on; the helper reads the list and writes the choice where
+// the emulator reads it, never adding a patch of its own.
+
+// A game as its patches name it: its system and file, and the IDs the scan
+// read, the disc ID and revision Dolphin names a game by, the serials PCSX2
+// and DuckStation do, and the version the Library names, as "v1.40", which
+// tells apart PCSX2's files for one serial. Gopher64's cart key is read from
+// the file.
+struct PatchGame { let system: String; let file: String; let discId: String?; let revision: Int; let serials: [String]; let version: String? }
+
+func patchGame(system: String?, file: String?, discId: String?, revision: String?, serials: [String], version: String?) -> PatchGame? {
+  guard let system, let file, plainSystem(system) else { return nil }
+  let disc = discId.flatMap { $0.range(of: "^[A-Z0-9]{6}$", options: .regularExpression) != nil ? $0 : nil }
+  return PatchGame(system: system, file: file, discId: disc, revision: revision.flatMap { Int($0) } ?? 0,
+                   serials: Array(Set(serials.compactMap { first("^([A-Z]{4}-[0-9]{5})", $0) })).sorted(),
+                   version: version.flatMap { $0.isEmpty ? nil : $0 })
+}
+
+// One patch as its emulator lists it, with the part of the list it sits in:
+// the section Dolphin enables it by, or the cart key Gopher64 keys it by.
+struct GamePatch { let name: String; let section: String }
+
+// The app's Contents folder, where an emulator keeps the patches it ships.
+func contentsOf(_ e: Saver) -> URL? {
+  appsOf(e.rule).compactMap(program).first?.deletingLastPathComponent().deletingLastPathComponent()
+}
+
+// Each `[name]` heading of a patch file, as a PCSX2 pnach and a DuckStation
+// cht name their patches.
+func headings(_ text: String) -> [String] {
+  text.components(separatedBy: .newlines).compactMap { l in
+    let t = l.trimmingCharacters(in: .whitespaces)
+    return t.hasPrefix("[") && t.hasSuffix("]") && t.count > 2 ? String(t.dropFirst().dropLast()) : nil
+  }
+}
+
+// A zip's file names, and one file's text, read with macOS's own unzip.
+func unzip(_ args: [String]) -> Data? {
+  let p = Process()
+  p.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
+  p.arguments = args
+  let out = Pipe()
+  p.standardOutput = out
+  p.standardError = FileHandle.nullDevice
+  guard (try? p.run()) != nil else { return nil }
+  let data = out.fileHandleForReading.readDataToEndOfFile()
+  p.waitUntilExit()
+  return p.terminationStatus == 0 ? data : nil
+}
+func zipNames(_ zip: URL) -> [String] {
+  unzip(["-Z1", zip.path]).map { String(decoding: $0, as: UTF8.self).components(separatedBy: "\n").filter { !$0.isEmpty } } ?? []
+}
+func zipText(_ zip: URL, _ name: String) -> String? { unzip(["-p", zip.path, name]).map { String(decoding: $0, as: UTF8.self) } }
+
+// Gopher64's key for a cart, `CRC1-CRC2-C:country` from its header, read in
+// whichever byte order the file holds it.
+func cartKey(_ path: String) -> String? {
+  guard let raw = bytes(path, at: 0, n: 0x40), raw.count == 0x40 else { return nil }
+  var b = [UInt8](raw)
+  switch (b[0], b[1], b[2], b[3]) {
+  case (0x80, 0x37, 0x12, 0x40): break
+  case (0x37, 0x80, 0x40, 0x12): for i in stride(from: 0, to: b.count, by: 2) { b.swapAt(i, i + 1) }
+  case (0x40, 0x12, 0x37, 0x80): for i in stride(from: 0, to: b.count, by: 4) { b.swapAt(i, i + 3); b.swapAt(i + 1, i + 2) }
+  default: return nil
+  }
+  let word = { (at: Int) in b[at..<at + 4].reduce(UInt32(0)) { $0 << 8 | UInt32($1) } }
+  return String(format: "%08X-%08X-C:%02X", word(0x10), word(0x14), b[0x3E])
+}
+
+// One game's cheats from the list built into Gopher64's program, found by
+// its key and read to its closing brace; a cheat that asks for a value is
+// left out, since the site has no way to pick one.
+func gopherCheats(_ program: URL, _ key: String) -> [String] {
+  guard let data = try? Data(contentsOf: program, options: .alwaysMapped),
+        let at = data.range(of: Data("\"\(key)\":{".utf8)) else { return [] }
+  var depth = 0, inString = false, escaped = false, i = at.upperBound - 1
+  while i < data.count {
+    let c = data[i]
+    if inString { if escaped { escaped = false } else if c == 0x5C { escaped = true } else if c == 0x22 { inString = false } }
+    else if c == 0x22 { inString = true }
+    else if c == 0x7B { depth += 1 }
+    else if c == 0x7D { depth -= 1; if depth == 0 { break } }
+    i += 1
+  }
+  guard depth == 0, let cheats = try? JSONSerialization.jsonObject(with: data[(at.upperBound - 1)...i]) as? [String: Any] else { return [] }
+  return cheats.filter { (($0.value as? [String: Any])?["options"] ?? NSNull()) is NSNull }.keys.sorted()
+}
+
+// An INI line kept in a section's list, as Dolphin lists its enabled codes
+// and PCSX2 and DuckStation repeat `Enable = name`: added where `on`, taken
+// out where not, matched with any spacing around its `=`.
+func iniListed(_ text: String, _ section: String, _ line: String, on: Bool) -> String {
+  func norm(_ l: String) -> String {
+    let t = l.trimmingCharacters(in: .whitespaces)
+    guard let eq = t.firstIndex(of: "=") else { return t }
+    return t[..<eq].trimmingCharacters(in: .whitespaces) + "=" + t[t.index(after: eq)...].trimmingCharacters(in: .whitespaces)
+  }
+  var lines = text.isEmpty ? [] : text.components(separatedBy: "\n")
+  var inSection = false, end: Int? = nil, found: [Int] = []
+  for (i, l) in lines.enumerated() {
+    let t = l.trimmingCharacters(in: .whitespaces)
+    if t.hasPrefix("["), t.hasSuffix("]") { inSection = t == "[\(section)]"; if inSection { end = i }; continue }
+    guard inSection else { continue }
+    if !t.isEmpty { end = i }
+    if norm(l) == norm(line) { found.append(i) }
+  }
+  if on {
+    guard found.isEmpty else { return text }
+    if let end { lines.insert(line, at: end + 1) }
+    else {
+      while lines.last == "" { lines.removeLast() }
+      lines += (lines.isEmpty ? [] : [""]) + ["[\(section)]", line, ""]
+    }
+  } else {
+    for i in found.reversed() { lines.remove(at: i) }
+  }
+  return lines.joined(separator: "\n")
+}
+
+// The INI sections of a text, each with its lines, for reading lists.
+func iniSections(_ text: String) -> [String: [String]] {
+  var out: [String: [String]] = [:], section = ""
+  for l in text.components(separatedBy: .newlines) {
+    let t = l.trimmingCharacters(in: .whitespaces)
+    if t.hasPrefix("["), t.hasSuffix("]"), t.count > 2 { section = String(t.dropFirst().dropLast()); continue }
+    if !t.isEmpty { out[section, default: []].append(t) }
+  }
+  return out
+}
+
+let dolphinSections = ["OnFrame", "Gecko", "ActionReplay"]
+
+// A PCSX2 game's patch files in its patches.zip, by serial: each version of
+// the game PCSX2 tells apart by its CRC has its own, and its first line names
+// the version, so a serial with several is narrowed to the Library's, or
+// kept whole where none names it.
+func pcsx2Files(_ zip: URL, _ g: PatchGame) -> [String] {
+  let all = zipNames(zip).filter { n in g.serials.contains { n.range(of: "^\($0)_[0-9A-F]{8}\\.pnach$", options: .regularExpression) != nil } }
+  guard all.count > 1, let v = g.version else { return all }
+  let named = all.filter { (zipText(zip, $0) ?? "").components(separatedBy: .newlines).first?.contains("(\(v))") == true }
+  return named.isEmpty ? all : named
+}
+
+// The patches an emulator lists for a game.
+func patchList(_ e: Saver, _ kind: String, _ g: PatchGame) -> [GamePatch] {
+  guard let contents = contentsOf(e) else { return [] }
+  switch kind {
+  case "gopher64":
+    guard let exe = appsOf(e.rule).compactMap(program).first, let path = gameFile(URL(fileURLWithPath: library), g.system, g.file)?.path,
+          let key = cartKey(path) else { return [] }
+    return gopherCheats(exe, key).map { GamePatch(name: $0, section: key) }
+  case "dolphin":
+    guard let id = g.discId else { return [] }
+    let sys = contents.appendingPathComponent("Resources/Sys/GameSettings")
+    let texts = ["\(id).ini", "\(id)r\(g.revision).ini"].compactMap { try? String(contentsOf: sys.appendingPathComponent($0), encoding: .utf8) }
+      + [settingBytes(e.name, "GameSettings/\(id).ini").flatMap { String(data: $0, encoding: .utf8) }].compactMap { $0 }
+    var out: [GamePatch] = []
+    for text in texts {
+      let sections = iniSections(text)
+      for s in dolphinSections {
+        for l in sections[s] ?? [] where l.hasPrefix("$") {
+          let name = String(l.dropFirst()).trimmingCharacters(in: .whitespaces)
+          if !out.contains(where: { $0.name == name && $0.section == s }) { out.append(GamePatch(name: name, section: s)) }
+        }
+      }
+    }
+    return out
+  case "pcsx2":
+    let zip = contents.appendingPathComponent("Resources/patches.zip")
+    var out: [GamePatch] = []
+    for f in pcsx2Files(zip, g) {
+      for name in headings(zipText(zip, f) ?? "") where !out.contains(where: { $0.name == name }) { out.append(GamePatch(name: name, section: "Patches")) }
+    }
+    return out
+  case "duckstation":
+    let zip = contents.appendingPathComponent("Resources/patches.zip")
+    var out: [GamePatch] = []
+    for serial in g.serials {
+      for name in headings(zipText(zip, "\(serial).cht") ?? "") where !out.contains(where: { $0.name == name }) { out.append(GamePatch(name: name, section: "Patches")) }
+    }
+    return out
+  default: return []
+  }
+}
+
+// Whether each listed patch is on in this Mac's files now.
+func patchesOn(_ e: Saver, _ kind: String, _ g: PatchGame, _ listed: [GamePatch]) -> Set<String> {
+  let text = { (rel: String) in settingBytes(e.name, rel).flatMap { String(data: $0, encoding: .utf8) } ?? "" }
+  let norm = { (l: String) in l.replacingOccurrences(of: " ", with: "") }
+  switch kind {
+  case "gopher64":
+    guard let key = listed.first?.section,
+          let json = try? JSONSerialization.jsonObject(with: Data(text("cheats.json").utf8)) as? [String: Any],
+          let mine = (json["cheats"] as? [String: Any])?[key] as? [String: Any] else { return [] }
+    return Set(mine.keys)
+  case "dolphin":
+    guard let id = g.discId else { return [] }
+    let sections = iniSections(text("GameSettings/\(id).ini"))
+    return Set(listed.filter { p in (sections["\(p.section)_Enabled"] ?? []).contains("$" + p.name) }.map(\.name))
+  case "pcsx2", "duckstation":
+    let rels = kind == "duckstation" ? g.serials.map { "gamesettings/\($0).ini" }
+      : contentsOf(e).map { pcsx2Files($0.appendingPathComponent("Resources/patches.zip"), g) }?.map { "gamesettings/" + $0.replacingOccurrences(of: ".pnach", with: ".ini") } ?? []
+    let lines = rels.flatMap { iniSections(text($0))["Patches"] ?? [] }.map(norm)
+    return Set(listed.filter { lines.contains(norm("Enable = " + $0.name)) }.map(\.name))
+  default: return []
+  }
+}
+
+// Each file a game's chosen patches are written to, with how its text
+// changes: every patch the site sends turned on or off, the rest left alone.
+func patchWrites(_ e: Saver, _ kind: String, _ g: PatchGame, _ listed: [GamePatch], _ chosen: [String: Bool]) -> [(rel: String, edit: (String) -> String)] {
+  guard !chosen.isEmpty else { return [] }
+  switch kind {
+  case "gopher64":
+    guard let key = listed.first?.section else { return [] }
+    return [("cheats.json", { text in
+      let before = (try? JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any]) ?? [:]
+      var all = before["cheats"] as? [String: Any] ?? [:]
+      var mine = all[key] as? [String: Any] ?? [:]
+      for (name, on) in chosen { mine[name] = on ? NSNull() : nil }
+      all[key] = mine.isEmpty ? nil : mine
+      var json = before
+      json["cheats"] = all
+      guard (json as NSDictionary) != (before as NSDictionary),
+            let out = try? JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) else { return text }
+      return String(decoding: out, as: UTF8.self)
+    })]
+  case "dolphin":
+    guard let id = g.discId else { return [] }
+    return [("GameSettings/\(id).ini", { text in
+      chosen.reduce(text) { t, c in
+        guard let p = listed.first(where: { $0.name == c.key }) else { return t }
+        let off = iniListed(t, "\(p.section)_Disabled", "$" + p.name, on: false)
+        return iniListed(off, "\(p.section)_Enabled", "$" + p.name, on: c.value)
+      }
+    })]
+  case "pcsx2":
+    guard let zip = contentsOf(e)?.appendingPathComponent("Resources/patches.zip") else { return [] }
+    return pcsx2Files(zip, g).map { f in
+      let here = Set(headings(zipText(zip, f) ?? ""))
+      return ("gamesettings/" + f.replacingOccurrences(of: ".pnach", with: ".ini"), { text in
+        chosen.filter { here.contains($0.key) }.reduce(text) { t, c in iniListed(t, "Patches", "Enable = \(c.key)", on: c.value) }
+      })
+    }
+  case "duckstation":
+    return g.serials.map { serial in ("gamesettings/\(serial).ini", { text in
+      chosen.reduce(text) { t, c in iniListed(t, "Patches", "Enable = \(c.key)", on: c.value) }
+    }) }
+  default: return []
+  }
+}
+
+// A game's patches as this Mac's emulator lists them, each with whether it
+// is on here now: the site's Patches on the game's panel.
+func patchesOf(_ q: [String: String]) -> (Int, [String: Any]) {
+  guard let g = patchGame(system: q["system"], file: q["file"], discId: q["discId"], revision: q["revision"],
+                          serials: listed(q["serials"]), version: q["version"]) else { return (400, ["error": "Send a system and a file."]) }
+  guard let launch = launches[g.system], let name = emulatorOf(launch.app), let e = saver(name) else {
+    return (404, ["error": "No emulator is set for \(g.system)."])
+  }
+  guard let kind = (e.rule["patches"] as? [String: Any])?["kind"] as? String else { return (200, ["emulator": name, "patches": []]) }
+  let list = patchList(e, kind, g)
+  let on = patchesOn(e, kind, g, list)
+  return (200, ["emulator": name, "patches": list.map { ["name": $0.name, "on": on.contains($0.name)] }])
 }
 
 // An emulator asked to quit, as the controllers' quit asks it.
@@ -284,7 +577,12 @@ func play(_ body: Data) -> (Int, [String: Any]) {
   // choices: the emulator's own settings written first, where emulators.json
   // names them, and its start arguments for either.
   let full = req["full"] as? Bool
-  if let name = emulatorOf(launch.app) { setBeforePlay(name, full: full, choices: req["choices"] as? [String: String] ?? [:]) }
+  let ids = req["ids"] as? [String: Any] ?? [:]
+  let patches = (req["patches"] as? [String: Bool]).flatMap { chosen in
+    patchGame(system: system, file: file, discId: ids["discId"] as? String, revision: (ids["revision"] as? NSNumber)?.stringValue,
+              serials: ids["serials"] as? [String] ?? [], version: ids["version"] as? String).map { (game: $0, chosen: chosen) }
+  }
+  if let name = emulatorOf(launch.app) { setBeforePlay(name, full: full, choices: req["choices"] as? [String: String] ?? [:], patches: patches) }
   let chosen = full.map { $0 ? launch.full : launch.window } ?? []
   let arguments = chosen + launch.args.map { $0 == "{file}" ? target.path : $0 }
   // An emulator macOS must open as an app, as the Finder does: with its
@@ -1834,6 +2132,7 @@ final class Server {
     // Off the main thread, since Play may wait for an idle window to quit.
     case ("POST", "/play"): off { let (code, out) = play(body); return .json(code, out) }
     case ("GET", "/playing"): send(c, .json(200, nowPlaying()), origin: origin)
+    case ("GET", "/patches"): off { let (code, out) = patchesOf(q); return .json(code, out) }
     case ("POST", "/quit"): let (code, out) = quitPlaying(body); send(c, .json(code, out), origin: origin)
     case ("POST", "/download"): let (code, out) = download(body); send(c, .json(code, out), origin: origin)
     case ("GET", "/downloads"): send(c, .list(200, Downloads.shared.list()), origin: origin)

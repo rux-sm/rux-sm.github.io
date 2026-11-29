@@ -716,6 +716,12 @@
       ],
       "gameProcess": "gopher64-cli",
       "quit": "force",
+      "patches": {
+        "kind": "gopher64",
+        "needs": [
+          { "match": "widescreen", "file": "config.json", "format": "json", "key": "video.widescreen", "value": "true" }
+        ]
+      },
       "places": [
         {
           "path": "saves",
@@ -1151,6 +1157,9 @@
           "values": [["true", "On"], ["false", "Off"]]
         }
       ],
+      "patches": {
+        "kind": "duckstation"
+      },
       "places": [
         {
           "path": "memcards",
@@ -1348,6 +1357,12 @@
           "values": [["true", "On"], ["false", "Off"]]
         }
       ],
+      "patches": {
+        "kind": "pcsx2",
+        "needs": [
+          { "match": "widescreen", "file": "inis/PCSX2.ini", "format": "ini", "key": "EmuCore/GS/AspectRatio", "value": "Auto 4:3/3:2" }
+        ]
+      },
       "places": [
         {
           "path": "memcards",
@@ -1552,6 +1567,12 @@
           "values": [["True", "On"], ["False", "Off"]]
         }
       ],
+      "patches": {
+        "kind": "dolphin",
+        "needs": [
+          { "match": ".", "file": "Config/Dolphin.ini", "format": "ini", "key": "Core/EnableCheats", "value": "True" }
+        ]
+      },
       "places": [
         {
           "path": "GC",

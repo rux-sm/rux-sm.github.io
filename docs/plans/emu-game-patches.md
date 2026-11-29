@@ -6,9 +6,10 @@ type: plan
 
 ## Goal
 
-A game's panel in the Library shows the widescreen and 60 fps patches its
+The Library's game card shows the widescreen and 60 fps patches its
 emulator has for it, as switches in plain words, with the recommended ones
 marked; Emu turns the chosen ones on before Play, the same on every Mac.
+Gopher64, Dolphin, PCSX2 and DuckStation do; Cemu's graphic packs are left.
 
 ## Decisions
 
@@ -58,14 +59,7 @@ None.
 
 ## Tasks
 
-- [ ] Read each emulator's patch list for a game through the helper, by
-  the game's own ID: Gopher64's cart key, Dolphin's disc ID and revision,
-  and the PCSX2 and DuckStation serials.
-- [ ] Show the patches on the game's panel as switches, with the
-  recommended ones marked, kept in the account.
-- [ ] Write the chosen patches before Play: Gopher64's `cheats.json`,
-  Dolphin's user `GameSettings/<ID>.ini`, and the `gamesettings` files of
-  PCSX2 and DuckStation.
-- [ ] Prove each emulator with a Play of one recommended game, saves
-  untouched.
-- [ ] Add Cemu's graphic packs, downloaded by the helper when missing.
+- [ ] Add Cemu's graphic packs for Twilight Princess HD and Wind Waker HD,
+  downloaded by the helper when missing.
+- [ ] Put Rux Emu Helper 57 on the games share, for Supabase and the other
+  Mac; this Mac runs it.

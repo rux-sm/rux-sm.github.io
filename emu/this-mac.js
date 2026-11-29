@@ -41,11 +41,13 @@
     // Each connected controller is made the player it keeps, in the emulator about to run.
     await R.pads?.beforePlay(g.system, H, g).catch(error => console.error(error));
     // Full screen or a window, as the account keeps it, full screen where it
-    // keeps nothing, and the account's choices for the system's emulator.
+    // keeps nothing, the account's choices for the system's emulator, and
+    // the game's patches, each on or off.
     const pref = key => (R.data?.pref?.(key) ?? Promise.resolve(undefined)).catch(() => undefined);
     const emulator = (await R.emulators()).systems?.[g.system]?.emulator;
-    const [full, choices] = await Promise.all([pref('full_screen'), emulator ? pref(R.choicesKey(emulator)) : undefined]);
-    await H.play(g, { full: full ?? true, choices });
+    const [full, choices, patches] = await Promise.all([pref('full_screen'), emulator ? pref(R.choicesKey(emulator)) : undefined,
+      R.patches?.forPlay(g).catch(() => ({})) ?? {}]);
+    await H.play(g, { full: full ?? true, choices, ...patches });
     say('Playing.');
     if (carried) R.carry.after(g.system, say);
     try { g.notes = { ...g.notes, system: g.system, title: g.title, played_at: await R.data.markPlayed(g) }; }

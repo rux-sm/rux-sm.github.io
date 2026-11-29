@@ -256,6 +256,6 @@ None open.
 
 ## Tasks
 
-- [ ] Put the twelve Wii U games, each a `.wua` in `~/Desktop/Wii U/`, in
-      the server's `roms/wiiu/`, and move Wind Waker HD's folder copy there
-      to `emulation/to-delete/`.
+- [ ] Move the decisions that are still true into a reference in
+      `emu/docs/`, point `emu/app.js`, `emu/README.md` and the other Emu
+      plans at it, and delete this plan.

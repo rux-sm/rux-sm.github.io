@@ -19,8 +19,7 @@ writes them on this Mac; what is left is reaching the other Mac.
   them. A setting is left out where it breaks games, is too heavy for a Mac,
   or belongs to one game, as a widescreen hack does where a game's own
   widescreen cheat or patch does better.
-- **Full screen keeps its own switch,** as `docs/plans/emu-full-screen.md`
-  has it, and the buttons and stick deadzone stay in the controller map.
+- **Full screen keeps its own switch,** as `emu/README.md` describes, and the buttons and stick deadzone stay in the controller map.
 - **Each choice is named in `emu/emulators.json` under `choices`:** its
   words on the page, its file, format and key, the emulator's default where
   its file can leave the key out, as Dolphin's does, and each value with its
@@ -54,6 +53,4 @@ None.
 
 ## Tasks
 
-- [ ] Put Gopher64 1.2.4 in the games share's `emulators` folder, from its
-  releases page, for Supabase and both Macs; this needs the home network.
 - [ ] Prove it on the other Mac at its first Play.

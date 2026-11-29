@@ -55,3 +55,5 @@ None.
 
 - [ ] Put Rux Emu Helper 57 on the games share, for Supabase and the other
   Mac; this Mac runs it.
+- [ ] Play Breath of the Wild with FPS++ once its 1.5.0 update (v208) is on
+  the games share beside the game; the copy there is the base game alone.

@@ -182,10 +182,42 @@
              first paint with Carbon's skeletons in them until library.js has
              read the collection and this Mac. -->
         <div class="emu-library emu-library--mac emu-library--loading" id="emu-library" aria-busy="true">
-          <!-- The body: the chosen game and the controller over the chosen
-               console's games, under its wordmark, which opens the list of
-               consoles. -->
+          <!-- The body: the console, the chosen game and the controller,
+               three even tiles over the chosen console's games. -->
           <div class="emu-body">
+            <!-- The console: its logo, which opens the list of consoles, how
+                 many games it has, the strip, the page's one place for
+                 words, and Full screen and Sound at its foot. -->
+            <div class="emu-console" role="group" aria-label="Console">
+              <div class="rux--list-box__wrapper rux--dropdown__wrapper--inline rux--list-box__wrapper--inline">
+                <label class="rux--label rux--visually-hidden" id="emu-consoles-label">Console</label>
+                <div class="rux--dropdown rux--list-box rux--dropdown--inline rux--layout--size-md" id="emu-consoles-box">
+                  <button type="button" class="rux--list-box__field" id="emu-consoles-pick" role="combobox" aria-labelledby="emu-consoles-label emu-consoles-pick" aria-expanded="false" aria-haspopup="listbox" aria-controls="emu-consoles">
+                    <span class="rux--list-box__label"><span class="rux--skeleton__text emu-skel-title" aria-hidden="true"></span></span>
+                    <div class="rux--list-box__menu-icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg></div>
+                  </button>
+                  <ul class="rux--list-box__menu" id="emu-consoles" role="listbox" aria-labelledby="emu-consoles-label" hidden></ul>
+                </div>
+              </div>
+              <p class="emu-console__count" id="emu-games-count"></p>
+              <div class="emu-strip" id="emu-strip" hidden>
+                <ul class="emu-strip__facts" role="list" id="emu-strip-facts" aria-label="This Mac"></ul>
+                <div class="emu-strip__said">
+                  <p class="emu-strip__words" role="status" id="emu-said"></p>
+                  <div class="emu-strip__answers" id="emu-said-answers"></div>
+                </div>
+              </div>
+              <div class="emu-console__end">
+                <span class="rux--tooltip rux--icon-tooltip rux--popover-container rux--popover--bottom-end rux--popover--caret rux--popover--high-contrast">
+                  <span class="rux--tooltip-trigger__wrapper"><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="emu-full" aria-label="Full screen" aria-pressed="true" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-open_in_full"/></svg></button></span>
+                  <span class="rux--popover"><span class="rux--popover-content rux--tooltip-content">Full screen</span><span class="rux--popover-caret"></span></span>
+                </span>
+                <span class="rux--tooltip rux--icon-tooltip rux--popover-container rux--popover--bottom-end rux--popover--caret rux--popover--high-contrast">
+                  <span class="rux--tooltip-trigger__wrapper"><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="emu-sound" aria-label="Sound" aria-pressed="true" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-volume_up"/></svg></button></span>
+                  <span class="rux--popover"><span class="rux--popover-content rux--tooltip-content">Sound</span><span class="rux--popover-caret"></span></span>
+                </span>
+              </div>
+            </div>
             <!-- The chosen game: its name across the top; under it its
                  screenshot and beside that the
                  facts libretro has, then when it was last played, its
@@ -229,41 +261,7 @@
               </ul>
             </section>
             <section class="emu-games" aria-labelledby="emu-games-h">
-              <!-- The wall's title row: the chosen console's drawing and
-                   wordmark, which opens the list of consoles, and how many
-                   games it has; the strip, the page's one place for
-                   words; and Sound. It does not scroll. -->
-              <div class="emu-games__head">
-                <h2 class="rux--visually-hidden" id="emu-games-h">Games</h2>
-                <div class="rux--list-box__wrapper rux--dropdown__wrapper--inline rux--list-box__wrapper--inline">
-                  <label class="rux--label rux--visually-hidden" id="emu-consoles-label">Console</label>
-                  <div class="rux--dropdown rux--list-box rux--dropdown--inline rux--layout--size-md" id="emu-consoles-box">
-                    <button type="button" class="rux--list-box__field" id="emu-consoles-pick" role="combobox" aria-labelledby="emu-consoles-label emu-consoles-pick" aria-expanded="false" aria-haspopup="listbox" aria-controls="emu-consoles">
-                      <span class="rux--list-box__label"><span class="rux--skeleton__text emu-skel-title" aria-hidden="true"></span></span>
-                      <div class="rux--list-box__menu-icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg></div>
-                    </button>
-                    <ul class="rux--list-box__menu" id="emu-consoles" role="listbox" aria-labelledby="emu-consoles-label" hidden></ul>
-                  </div>
-                </div>
-                <p class="emu-games__count" id="emu-games-count"></p>
-                <div class="emu-strip" id="emu-strip" hidden>
-                  <ul class="emu-strip__facts" role="list" id="emu-strip-facts" aria-label="This Mac"></ul>
-                  <div class="emu-strip__said">
-                    <p class="emu-strip__words" role="status" id="emu-said"></p>
-                    <div class="emu-strip__answers" id="emu-said-answers"></div>
-                  </div>
-                </div>
-                <div class="emu-games__end">
-                  <span class="rux--tooltip rux--icon-tooltip rux--popover-container rux--popover--bottom-end rux--popover--caret rux--popover--high-contrast">
-                    <span class="rux--tooltip-trigger__wrapper"><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="emu-full" aria-label="Full screen" aria-pressed="true" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-open_in_full"/></svg></button></span>
-                    <span class="rux--popover"><span class="rux--popover-content rux--tooltip-content">Full screen</span><span class="rux--popover-caret"></span></span>
-                  </span>
-                  <span class="rux--tooltip rux--icon-tooltip rux--popover-container rux--popover--bottom-end rux--popover--caret rux--popover--high-contrast">
-                    <span class="rux--tooltip-trigger__wrapper"><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="emu-sound" aria-label="Sound" aria-pressed="true" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-volume_up"/></svg></button></span>
-                    <span class="rux--popover"><span class="rux--popover-content rux--tooltip-content">Sound</span><span class="rux--popover-caret"></span></span>
-                  </span>
-                </div>
-              </div>
+              <h2 class="rux--visually-hidden" id="emu-games-h">Games</h2>
               <div class="emu-games__scroll">
                 <ul class="emu-games__list" role="list" id="emu-games" aria-labelledby="emu-games-h">
                   <li aria-hidden="true"><span class="rux--skeleton__placeholder emu-skel-cover"></span></li>

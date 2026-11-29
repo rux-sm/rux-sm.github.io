@@ -7,7 +7,7 @@ type: plan
 ## Goal
 
 Every game opens the same way, full screen or in a window, chosen once in
-Emu with one switch beside Sound in the wall's title row. Before Play, Emu
+Emu with one switch beside Sound in the console's tile. Before Play, Emu
 sets the chosen emulator's own setting to match, as it sets controllers, so
 no emulator is set by hand. Today each emulator does its own thing: Dolphin,
 PCSX2, Cemu and mGBA start full screen, DuckStation, Ryujinx and Gopher64 in

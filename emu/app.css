@@ -108,20 +108,20 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    grid, rows of Carbon's large height with a 16px gap, so the name, its
    facts, Save and Play stand level with players 1 to 4 at every width. */
 .emu-library { display: flex; flex-direction: column; --emu-row: var(--rux-layout-size-height-lg); --emu-row-gap: var(--rux-spacing-05); }
-.emu-chosen, .emu-pad, .emu-games { background: var(--rux-layer-01); border: var(--emu-tile-edge, 0 solid transparent); border-radius: var(--emu-tile-radius, 0); }
+.emu-console, .emu-chosen, .emu-pad, .emu-games { background: var(--rux-layer-01); border: var(--emu-tile-edge, 0 solid transparent); border-radius: var(--emu-tile-radius, 0); }
 .emu-library[hidden] { display: none; }
 .emu-library--mac { block-size: max(28rem, 100dvh - var(--emu-header, 3rem) - 4rem - var(--frame-safe-bottom)); }
-/* THE STRIP: the page's one place for words, in the wall's title row.
-   At rest it is this Mac's facts as Carbon's icon indicators, on one line
+/* THE STRIP: the page's one place for words, in the console's tile.
+   At rest it is this Mac's facts as Carbon's icon indicators, wrapping
    from its start; while a move runs or after one it is what that move says, with a
    question's answers beside it, from its start, its words wrapping so a
    question is read whole before it is answered. It gives
    up its width before the buttons do, and in a narrow window the facts give
    way to one, the worst, or Ready. */
 .emu-strip[hidden], #emu-sound[hidden] { display: none; }
-.emu-strip { flex: 1 1 auto; min-inline-size: 0; display: flex; align-items: center; overflow: hidden; white-space: nowrap; contain: inline-size; }
+.emu-strip { min-inline-size: 0; display: flex; align-items: flex-start; overflow: hidden; white-space: nowrap; contain: inline-size; }
 .emu-strip--said { white-space: normal; }
-.emu-strip__facts { list-style: none; display: flex; align-items: center; gap: var(--rux-spacing-06); min-inline-size: 0; overflow: hidden; }
+.emu-strip__facts { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-06); min-inline-size: 0; overflow: hidden; }
 .emu-strip svg { flex: none; }
 .emu-strip__facts .rux--link { white-space: nowrap; }
 .emu-strip__sum { min-inline-size: 0; }
@@ -136,15 +136,14 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
   .emu-strip__facts > .emu-strip__sum { display: flex; }
 }
 @media (min-width: 66rem) { .emu-strip__sum { display: none; } }
-/* THE BODY lays the tiles out: the chosen game, taking what is left, then
-   the controller 24rem wide, room for a controller's name and "Ready · Game
-   Boy Advance" beside Fix it, along the top; the wall under both. Under
-   53rem, where the chosen game would have under 26rem, every tile is a row,
-   the controller under the chosen game. */
-.emu-body { flex: 1; min-block-size: 0; display: grid; gap: var(--rux-spacing-05); grid-template-columns: minmax(0, 1fr) 24rem; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "chosen pad" "games games"; }
-.emu-library:not(.emu-library--mac) .emu-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "games"; }
+/* THE BODY lays the tiles out: the console, the chosen game and the
+   controller, three even tiles along the top, and the wall under them.
+   Under 53rem every tile is a row, the console first; without the helper,
+   as on the phone, it is the console over the wall. */
+.emu-body { flex: 1; min-block-size: 0; display: grid; gap: var(--rux-spacing-05); grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "console chosen pad" "games games games"; }
+.emu-library:not(.emu-library--mac) .emu-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "console" "games"; }
 @media (max-width: 52.98rem) {
-  .emu-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "chosen" "pad" "games"; }
+  .emu-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); grid-template-areas: "console" "chosen" "pad" "games"; }
 }
 /* THE CONSOLES, Carbon's inline dropdown starting at the row's edge: its
    field and each of its options a console's logo alone, or its name where
@@ -168,25 +167,14 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    cover is its column's width, all one shape: eight across, or six where boxes are wider than tall. */
 .emu-games { grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; }
 .emu-games__scroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: var(--rux-spacing-05) var(--rux-spacing-05) var(--rux-spacing-07); }
-/* The wall's title row, still over the wall, a bar as the scheduler's
-   toolbar and Carbon's table toolbar are: no padding and no gaps, 64px
-   tall so a console's logo has room, its controls edge to edge at the
-   tile's top, the words between them
-   16px in from either side. The console dropdown, then its count of games,
-   the strip right after them, then Sound at the row's end. Under 42rem the
-   strip takes a row of its own under them, where beside them it would have
-   no room. */
-.emu-games__head { flex: none; display: flex; flex-wrap: wrap; align-items: center; min-block-size: var(--rux-layout-size-height-xl); }
-.emu-games__count, .emu-strip { padding-inline: var(--rux-spacing-05); }
-@media (max-width: 41.98rem) {
-  .emu-strip { order: 1; flex-basis: 100%; }
-  .emu-strip:is(.emu-strip--said, :has(.emu-strip__facts > li)) { padding-block-start: var(--rux-spacing-03); }
-}
-.emu-games__end { margin-inline-start: auto; }
-.emu-games__count { flex: none; color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
-/* The row stands over the wall, so the list of consoles opens over the
-   covers; a list opened from Save above still covers it. */
-.emu-games__head { position: relative; z-index: 1; }
+/* THE CONSOLE, its own tile: its dropdown edge to edge across the tile's
+   top, 64px tall so its logo has room; under it, 16px in, its count of
+   games, then the strip; Full screen and Sound at its foot, from its end. */
+.emu-console { grid-area: console; min-inline-size: 0; display: flex; flex-direction: column; }
+.emu-console__count, .emu-strip { padding-inline: var(--rux-spacing-05); }
+.emu-console__count { padding-block-start: var(--rux-spacing-05); color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
+.emu-strip:is(.emu-strip--said, :has(.emu-strip__facts > li)) { padding-block-start: var(--rux-spacing-03); }
+.emu-console__end { display: flex; justify-content: flex-end; margin-block-start: auto; }
 .emu-games__list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(8.75rem, 40%), 1fr)); gap: var(--rux-spacing-05); }
 /* A cover's tile stands a layer up from the wall, so one with no art shows. */
 .emu-games__list .emu-cover-art { background: var(--rux-layer-02); }

@@ -1,12 +1,11 @@
 /* ==========================================================================
    library.js — the Library, Emu's front page
    --------------------------------------------------------------------------
-   Three tiles: the chosen game, its screenshot, its name and facts, its
-   save and the one next move beside it; the controller beside that; and
-   under both every game of the chosen console, a wall of covers under its
-   drawing and wordmark, which open the list of every console with games.
-   The wall's title row holds the strip, right after the count of games,
-   then Sound. Without Rux Emu Helper, such as on a phone, there is no
+   Four tiles: the console, its logo opening the list of every console
+   with games, its count of games, the strip, and Full screen and Sound;
+   the chosen game, its screenshot, its name and facts, its save and the
+   one next move; the controller; three even tiles over every game of the
+   chosen console, a wall of covers. Without Rux Emu Helper, such as on a phone, there is no
    strip, chosen game or controller, and pressing a game opens its side
    panel, game-panel.js.
 
@@ -21,11 +20,11 @@
    has Set up or Remove, which the strip asks about first, naming every
    console that goes with its emulator.
 
-   The strip, in the wall's title row, is the page's one place for words. At rest it
+   The strip, in the console's tile, is the page's one place for words. At rest it
    says only what is wrong, each opening Status: a helper to update, little room
    left, no library or a late scan; while a move runs it names it, and after one it
    says what it did. Each move makes a small sound, made here with no sound
-   files, which Sound, at the title row's end, turns off, remembered in this browser.
+   files, which Sound, at the console tile's foot, turns off, remembered in this browser.
 
    Save says which card the game will play, from carry.js; its list is the
    game's cards and Start a new save where the console's cards can move.
@@ -124,7 +123,7 @@
   const useOf = (svg, id) => { const use = document.createElementNS(SVG, 'use'); use.setAttribute('href', `#${id}`); svg.append(use); return svg; };
   // SOUND, made in the browser: a click to pick up, a thud to put down, a
   // thunk and a rising tone to set up, a chime when something is done, a
-  // jingle to play and a buzz for no. Sound, at the title row's end, turns it off.
+  // jingle to play and a buzz for no. Sound, at the console tile's foot, turns it off.
   const KEPT = 'emu-sound';
   let loud = true;
   try { loud = localStorage.getItem(KEPT) !== 'off'; } catch { /* a browser that keeps nothing starts with sound */ }

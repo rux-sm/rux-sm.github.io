@@ -123,7 +123,7 @@
   const useOf = (svg, id) => { const use = document.createElementNS(SVG, 'use'); use.setAttribute('href', `#${id}`); svg.append(use); return svg; };
   // SOUND, made in the browser: a click to pick up, a thud to put down, a
   // thunk and a rising tone to set up, a chime when something is done, a
-  // jingle to play and a buzz for no. Sound, a toggle in the console's box, turns it off.
+  // jingle to play and a buzz for no. Sound, in the console's menu, turns it off.
   const KEPT = 'emu-sound';
   let loud = true;
   try { loud = localStorage.getItem(KEPT) !== 'off'; } catch { /* a browser that keeps nothing starts with sound */ }
@@ -157,30 +157,24 @@
     done: () => [784, 1047].forEach((f, i) => later(i * 80, () => tone(f, 0.12, 'sine', 0.06))),
   };
 
-  // Design's toggle says each change as rux:toggle, its own setting from here
-  // too, so a change to the state already held is not the person's.
-  $('emu-sound').addEventListener('rux:toggle', e => {
-    if (e.detail.on === loud) return;
-    loud = e.detail.on;
+  // Sound, ticked in the console's menu, kept in this browser.
+  function setLoud(on) {
+    loud = on;
     try { localStorage.setItem(KEPT, loud ? 'on' : 'off'); } catch { /* it lasts until the page closes */ }
     sfx.pick();
-  });
-  const renderSound = () => window.Rux.formControls.toggle($('emu-sound'), loud);
+  }
   // FULL SCREEN OR A WINDOW, kept with the account, which Play hands the
-  // helper each time: on is full screen, as every game starts until it is
-  // changed.
+  // helper each time: ticked in the console's menu is full screen, as every
+  // game starts until it is changed.
   let full = true;
   async function readFull() {
     full = (await R.data.pref('full_screen').catch(() => undefined)) ?? true;
-    renderFull();
   }
-  const renderFull = () => window.Rux.formControls.toggle($('emu-full'), full);
-  $('emu-full').addEventListener('rux:toggle', async e => {
-    if (e.detail.on === full) return;
-    full = e.detail.on;
+  async function setFull(on) {
+    full = on;
     sfx.pick();
-    try { await R.data.setPref('full_screen', full); } catch (error) { console.error(error); full = !full; renderFull(); sayNo('That did not save. Try again.'); }
-  });
+    try { await R.data.setPref('full_screen', full); } catch (error) { console.error(error); full = !on; sayNo('That did not save. Try again.'); }
+  }
 
   // A MENU ITEM, Design's: its label, whether it can be pressed, and, where
   // `checked` is given, a box ticked while it is on.
@@ -375,21 +369,41 @@
     game = firstOf(chosen);
   }
 
-  // A CONSOLE'S MENU, Design's, from a right click on a console, which
-  // chooses it: Set up or Remove, which the
-  // strip then asks about, or what it is busy with. So no control is drawn on
-  // a console.
+  // A CONSOLE'S MENU, Design's, from Settings in the console's box or a
+  // right click on a console, which chooses it: Full screen and Sound,
+  // ticked while on; the console's emulator's settings, on the Emulators
+  // page; then Set up or Remove, which the strip then asks about, or what it
+  // is busy with.
   function openMenu(trigger) {
     const menu = $('emu-console-menu');
     if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
     const system = chosen;
     const state = stateOf(system);
+    const emulator = emulatorOf(system);
+    const divider = () => Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' });
     menu.setAttribute('aria-label', R.systemName(system));
-    menu.replaceChildren(BUSY[state] ? menuItem(menu, BUSY[state](system), null, { off: true })
-      : state === 'away' ? menuItem(menu, `Set up the ${R.systemName(system)}`, () => getConsole(system))
-        : menuItem(menu, `Remove ${emulatorOf(system)} from this Mac`, () => askRemove(system), { danger: true }));
+    menu.replaceChildren(
+      menuItem(menu, 'Full screen', () => setFull(!full), { checked: full }),
+      menuItem(menu, 'Sound', () => setLoud(!loud), { checked: loud }),
+      ...(emulator ? [divider(), menuItem(menu, `${emulator} settings`, () => { location.href = `emulators.html#${R.slug(emulator)}`; })] : []),
+      divider(),
+      BUSY[state] ? menuItem(menu, BUSY[state](system), null, { off: true })
+        : state === 'away' ? menuItem(menu, `Set up the ${R.systemName(system)}`, () => getConsole(system))
+          : menuItem(menu, `Remove ${emulator} from this Mac`, () => askRemove(system), { danger: true }));
     window.Rux.menu.open(menu, trigger);
   }
+  $('emu-console-settings').addEventListener('click', e => { if (chosen) openMenu(e.currentTarget); });
+  // THE DRAWING FILLS ITS BOX'S HEIGHT less the box's 16px above and below,
+  // at the most whole screen pixels a pixel that fit, so no pixel is uneven.
+  // The box takes its height from the row, so the drawing never sets it.
+  function fitArt() {
+    const img = $('emu-console-art'), box = img.closest('.emu-console__box');
+    if (!img.naturalHeight || !box.offsetParent) return;
+    const room = box.clientHeight - 32, across = box.clientWidth - 32;
+    img.style.zoom = String(Math.max(1, Math.min(Math.floor(room / img.naturalHeight), Math.floor(across / img.naturalWidth))));
+  }
+  $('emu-console-art').addEventListener('load', fitArt);
+  new ResizeObserver(fitArt).observe(document.querySelector('.emu-console__box'));
 
   // THE WALL, the chosen console's games as covers, under the console's
   // wordmark, or its name.
@@ -1353,7 +1367,7 @@
 
   function render() {
     const mac = Boolean(helper);
-    for (const id of ['emu-strip', 'emu-console-options', 'emu-chosen', 'emu-pad']) $(id).hidden = !mac;
+    for (const id of ['emu-strip', 'emu-console-settings', 'emu-chosen', 'emu-pad']) $(id).hidden = !mac;
     $('emu-library').classList.toggle('emu-library--mac', mac);
     if (mac) renderStrip();
     keepShown();
@@ -1872,7 +1886,6 @@
     game = asked ?? lastPlayed(games.filter(g => stands(g).state === 'held' && plays(g.system))) ?? firstOf(consoles().find(plays) ?? consoles()[0]);
     chosen = game.system;
     try { localStorage.setItem(OPENS, chosen); } catch { /* the skeleton keeps the usual shape */ }
-    renderSound();
     render();
     showChosen();
     if (helper) { watchPlay(); askServer(); readFull(); }

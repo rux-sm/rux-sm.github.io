@@ -184,8 +184,8 @@
             <!-- The console: its logo, in its own colours where it has them,
                  which opens the consoles as a grid of logos under it, one
                  surface with it; under it a box a layer up, its drawing in
-                 pixels and beside it Full screen and Sound; then the strip,
-                 the page's one place for words. -->
+                 pixels and in its corner Settings, which opens the console's
+                 menu; then the strip, the page's one place for words. -->
             <div class="emu-console" role="group" aria-label="Console">
               <div class="rux--list-box__wrapper rux--dropdown__wrapper--inline rux--list-box__wrapper--inline">
                 <label class="rux--label rux--visually-hidden" id="emu-consoles-label">Console</label>
@@ -199,29 +199,7 @@
               </div>
               <div class="emu-console__box">
                 <div class="emu-console__kit" id="emu-console-kit"><span class="rux--skeleton__placeholder emu-skel-art" aria-hidden="true"></span><img class="emu-console__art" id="emu-console-art" alt=""></div>
-                <div class="emu-console__options emu-skel-options" aria-hidden="true"><span class="rux--skeleton__text emu-skel-line"></span><span class="rux--skeleton__text emu-skel-line"></span></div>
-                <div class="emu-console__options" id="emu-console-options" hidden>
-                  <div class="rux--toggle" id="emu-full">
-                    <button id="emu-full-switch" class="rux--toggle__button" role="switch" type="button" aria-checked="true" aria-labelledby="emu-full-l"></button>
-                    <label class="rux--toggle__label" for="emu-full-switch" id="emu-full-l">
-                      <span class="rux--toggle__label-text">Full screen</span>
-                      <div class="rux--toggle__appearance">
-                        <div class="rux--toggle__switch rux--toggle__switch--checked"></div>
-                        <span class="rux--toggle__text" aria-hidden="true">On</span>
-                      </div>
-                    </label>
-                  </div>
-                  <div class="rux--toggle" id="emu-sound">
-                    <button id="emu-sound-switch" class="rux--toggle__button" role="switch" type="button" aria-checked="true" aria-labelledby="emu-sound-l"></button>
-                    <label class="rux--toggle__label" for="emu-sound-switch" id="emu-sound-l">
-                      <span class="rux--toggle__label-text">Sound</span>
-                      <div class="rux--toggle__appearance">
-                        <div class="rux--toggle__switch rux--toggle__switch--checked"></div>
-                        <span class="rux--toggle__text" aria-hidden="true">On</span>
-                      </div>
-                    </label>
-                  </div>
-                </div>
+                <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md emu-console__settings" id="emu-console-settings" aria-label="Settings" title="Settings" aria-haspopup="true" aria-expanded="false" aria-controls="emu-console-menu" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-settings"/></svg></button>
               </div>
               <div class="emu-strip" id="emu-strip" hidden>
                 <ul class="emu-strip__facts" role="list" id="emu-strip-facts" aria-label="This Mac"></ul>
@@ -328,7 +306,7 @@
   </div>
 </main>
 <!-- The chosen console's menu, filled and opened by library.js. -->
-<ul id="emu-console-menu" class="rux--menu" role="menu" aria-label="Console" tabindex="-1"></ul>
+<ul id="emu-console-menu" class="rux--menu rux--menu--with-selectable-items" role="menu" aria-label="Console" tabindex="-1"></ul>
 <!-- A game's menu, from a right-click on its cover,
      filled and opened by library.js. -->
 <ul id="emu-game-menu" class="rux--menu rux--menu--with-selectable-items" role="menu" aria-label="Game" tabindex="-1"></ul>

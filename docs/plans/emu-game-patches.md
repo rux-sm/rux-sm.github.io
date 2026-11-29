@@ -9,7 +9,7 @@ type: plan
 A game's menu in the Library, opened by Game settings on its card or a
 right-click on its cover, shows the widescreen and 60 fps patches its
 emulator has for it, ticked while on, the recommended ones saying why; Emu turns the chosen ones on before Play, the same on every Mac.
-Every Mac but this one still needs Rux Emu Helper 57 from the games share.
+Every Mac but this one still needs Rux Emu Helper 57, as `docs/plans/emu-no-drive.md` has it.
 
 ## Decisions
 
@@ -53,7 +53,5 @@ None.
 
 ## Tasks
 
-- [ ] Put Rux Emu Helper 57 on the games share, for Supabase and the other
-  Mac; this Mac runs it.
 - [ ] Play Breath of the Wild with FPS++ once its 1.5.0 update (v208) is on
   the games share beside the game; the copy there is the base game alone.

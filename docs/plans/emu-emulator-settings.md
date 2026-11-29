@@ -56,6 +56,4 @@ None.
 
 - [ ] Put Gopher64 1.2.4 in the games share's `emulators` folder, from its
   releases page, for Supabase and both Macs; this needs the home network.
-- [ ] Put Rux Emu Helper 57 on the games share, for Supabase and the other
-  Mac; this Mac runs it.
 - [ ] Prove it on the other Mac at its first Play.

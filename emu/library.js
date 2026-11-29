@@ -123,7 +123,7 @@
   const useOf = (svg, id) => { const use = document.createElementNS(SVG, 'use'); use.setAttribute('href', `#${id}`); svg.append(use); return svg; };
   // SOUND, made in the browser: a click to pick up, a thud to put down, a
   // thunk and a rising tone to set up, a chime when something is done, a
-  // jingle to play and a buzz for no. Sound, at the console tile's foot, turns it off.
+  // jingle to play and a buzz for no. Sound, a toggle in the console's box, turns it off.
   const KEPT = 'emu-sound';
   let loud = true;
   try { loud = localStorage.getItem(KEPT) !== 'off'; } catch { /* a browser that keeps nothing starts with sound */ }
@@ -157,31 +157,27 @@
     done: () => [784, 1047].forEach((f, i) => later(i * 80, () => tone(f, 0.12, 'sine', 0.06))),
   };
 
-  $('emu-sound').addEventListener('click', () => {
-    loud = !loud;
+  // Design's toggle says each change as rux:toggle, its own setting from here
+  // too, so a change to the state already held is not the person's.
+  $('emu-sound').addEventListener('rux:toggle', e => {
+    if (e.detail.on === loud) return;
+    loud = e.detail.on;
     try { localStorage.setItem(KEPT, loud ? 'on' : 'off'); } catch { /* it lasts until the page closes */ }
-    renderSound();
     sfx.pick();
   });
-  function renderSound() {
-    $('emu-sound').setAttribute('aria-pressed', String(loud));
-    $('emu-sound').querySelector('use').setAttribute('href', loud ? '#m-volume_up' : '#m-volume_off');
-  }
+  const renderSound = () => window.Rux.formControls.toggle($('emu-sound'), loud);
   // FULL SCREEN OR A WINDOW, kept with the account, which Play hands the
-  // helper each time: pressed is full screen, as every game starts until it
-  // is changed.
+  // helper each time: on is full screen, as every game starts until it is
+  // changed.
   let full = true;
   async function readFull() {
     full = (await R.data.pref('full_screen').catch(() => undefined)) ?? true;
     renderFull();
   }
-  function renderFull() {
-    $('emu-full').setAttribute('aria-pressed', String(full));
-    $('emu-full').querySelector('use').setAttribute('href', full ? '#m-open_in_full' : '#m-close_fullscreen');
-  }
-  $('emu-full').addEventListener('click', async () => {
-    full = !full;
-    renderFull();
+  const renderFull = () => window.Rux.formControls.toggle($('emu-full'), full);
+  $('emu-full').addEventListener('rux:toggle', async e => {
+    if (e.detail.on === full) return;
+    full = e.detail.on;
     sfx.pick();
     try { await R.data.setPref('full_screen', full); } catch (error) { console.error(error); full = !full; renderFull(); sayNo('That did not save. Try again.'); }
   });
@@ -1318,7 +1314,7 @@
 
   function render() {
     const mac = Boolean(helper);
-    for (const id of ['emu-strip', 'emu-sound', 'emu-full', 'emu-chosen', 'emu-pad']) $(id).hidden = !mac;
+    for (const id of ['emu-strip', 'emu-console-options', 'emu-chosen', 'emu-pad']) $(id).hidden = !mac;
     $('emu-library').classList.toggle('emu-library--mac', mac);
     if (mac) renderStrip();
     keepShown();

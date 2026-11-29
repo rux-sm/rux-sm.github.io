@@ -118,7 +118,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    question is read whole before it is answered. It gives
    up its width before the buttons do, and in a narrow window the facts give
    way to one, the worst, or Ready. */
-.emu-strip[hidden], #emu-sound[hidden] { display: none; }
+.emu-strip[hidden], .emu-console__options[hidden] { display: none; }
 .emu-strip { min-inline-size: 0; display: flex; align-items: flex-start; overflow: hidden; white-space: nowrap; contain: inline-size; }
 .emu-strip--said { white-space: normal; }
 .emu-strip__facts { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-06); min-inline-size: 0; overflow: hidden; }
@@ -169,20 +169,24 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-games__scroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: var(--rux-spacing-05) var(--rux-spacing-05) var(--rux-spacing-07); }
 /* THE CONSOLE, its own tile, 16px in as the other tiles are: its dropdown
    across the top, 80px tall as each logo in the grid it opens is, its logo
-   on the selected layer as the chosen logo stands in the grid; under it the
-   console's drawing, 36 by 24 pixels at three screen pixels each, in the
-   middle of the room left; then the strip; at its foot its count of games,
-   with Full screen and Sound at its end. */
+   on the selected layer as the chosen logo stands in the grid; 16px under
+   it a box a layer up filling the room left, as the controller tile's
+   boxes stand: the console's drawing, 36 by 24 pixels at three screen
+   pixels each, over its count of games, and beside them Full screen and
+   Sound, a row each; then the strip. Without the helper the box is the
+   drawing and the count alone, centred. */
 .emu-console { grid-area: console; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-05); padding: var(--rux-spacing-05); }
 .emu-console .rux--list-box__field .rux--list-box__label { display: flex; inline-size: 100%; block-size: 100%; }
-.emu-console__kit { flex: 1; display: grid; place-items: center; min-block-size: calc(24px * 3); }
+.emu-console__box { flex: 1; min-block-size: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; grid-template-areas: "kit options" "count options"; align-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-06); padding: var(--rux-spacing-05); background: var(--rux-layer-02); border-radius: var(--emu-kit-radius, 0); }
+.emu-console__box:has(> .emu-console__options[hidden]) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "kit" "count"; justify-items: center; }
+.emu-console__kit { grid-area: kit; display: grid; place-items: center; }
+.emu-console__options { grid-area: options; display: grid; gap: var(--rux-spacing-05); }
 .emu-console__art { display: block; inline-size: calc(36px * 3); block-size: calc(24px * 3); image-rendering: pixelated; }
 .emu-option--field { justify-content: center; inline-size: 100%; block-size: 100%; padding-inline: var(--rux-spacing-08); }
 .emu-console .rux--list-box__field { background: var(--rux-layer-selected); }
 .emu-kit--away > .emu-console__art { opacity: .45; }
 :is(.emu-kit--setting, .emu-kit--keeping) > .emu-console__art { animation: emu-dim 800ms steps(2) infinite; }
-.emu-console__count { flex: 1; min-inline-size: 0; color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
-.emu-console__end { display: flex; align-items: center; }
+.emu-console__count { grid-area: count; min-inline-size: 0; text-align: center; color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 .emu-games__list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(8.75rem, 40%), 1fr)); gap: var(--rux-spacing-05); }
 /* A cover's tile stands a layer up from the wall, so one with no art shows. */
 .emu-games__list .emu-cover-art { background: var(--rux-layer-02); }

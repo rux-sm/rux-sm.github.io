@@ -104,12 +104,14 @@ originals to the to-delete folder instead of deleting them. chdman comes from
 
 `tools/build-helper.mjs` builds Rux Emu Helper from `helper/main.swift` and zips it into
 the server's emulators folder, where the nightly scan puts it in Supabase for Status to
-offer. The menu bar helper answers only the Rux Emu site, on `127.0.0.1:47647`, with the
+offer. A commit that raises `let version` in `helper/main.swift` runs it by itself, from
+`.githooks/post-commit`, onto the share `git config emu.share` names, and says so when the
+share is not connected. The menu bar helper answers only the Rux Emu site, on `127.0.0.1:47647`, with the
 calls `helper/main.swift` lists: Play, from this Mac's library only; this Mac as it stands
 with the saves it keeps itself; an emulator installed from Supabase with a receipt of its
 version, and its settings read and written; and the library, `~/Emulation/roms/`, a game
 downloaded into it from the home server or removed. The app carries its own
-`emulators.json`, so build it again after a change.
+`emulators.json`, so a change to it reaches the Macs only with a new version.
 
 ## How it works
 

@@ -1,0 +1,37 @@
+#!/bin/sh
+#
+# Puts a new Rux Emu Helper on the games share once its commit exists. After
+# a commit that touches the helper or emulators.json, it compares the version
+# main.swift says with the zip in the share's emulators folder and, where the
+# share is older, builds the committed code there with build-helper.mjs; the
+# nightly scan then takes it to Supabase and Status offers it to every Mac.
+# The share is this clone's `emu.share`, set once on a Mac that builds it:
+#
+#   git config emu.share /Volumes/games
+#
+# A commit is never undone here: a build that cannot run says why, and the
+# command to run once it can.
+set -u
+cd "$(git rev-parse --show-toplevel)"
+unset GIT_DIR
+
+git diff-tree --no-commit-id --name-only -r HEAD -- emu/helper emu/emulators.json | grep -q . || exit 0
+share=$(git config --get emu.share) || exit 0
+
+version=$(git show HEAD:emu/helper/main.swift | sed -n 's/^let version = "\([0-9]*\)"$/\1/p')
+retry="node emu/tools/build-helper.mjs \"$share\""
+if [ ! -d "$share/roms" ]; then
+  echo "post-commit: Rux Emu Helper $version is NOT on the games share, which is not connected at $share. Once it is: $retry" >&2
+  exit 0
+fi
+there=$(ls "$share/emulators" 2>/dev/null | sed -n 's/^Rux-Emu-Helper-\([0-9]*\)-macOS\.zip$/\1/p' | sort -n | tail -1)
+[ -n "$there" ] && [ "$there" -ge "$version" ] && exit 0
+
+# The committed files, so an edit not yet committed never reaches the share.
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+git archive HEAD emu/tools/build-helper.mjs emu/helper/main.swift emu/emulators.json | tar -x -C "$tmp"
+echo "post-commit: building Rux Emu Helper $version onto the games share, in place of ${there:-none}." >&2
+node "$tmp/emu/tools/build-helper.mjs" "$share" >&2 ||
+  echo "post-commit: Rux Emu Helper $version is NOT on the games share; the build failed above. Once fixed: $retry" >&2
+exit 0

@@ -94,7 +94,7 @@ With the helper running, Status shows this Mac live: what is installed,
 where each emulator saves, and each retired app still there or still holding
 files, and saves it each time it opens for every other Mac to see. Where an
 emulator's folder is not found, correct its `macSaves` entry in
-`emu/emulators.json`, then build the helper into the server's emulators
-folder; after the nightly scan, **Update the helper** on Status installs it:
-
-    node emu/tools/build-helper.mjs <share>
+`emu/emulators.json`, raise `let version` in `emu/helper/main.swift` and
+commit, which builds the helper into the server's emulators folder, as
+`emu/README.md` says; after the nightly scan, **Update the helper** on Status
+installs it.

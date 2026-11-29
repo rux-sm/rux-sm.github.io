@@ -133,7 +133,7 @@ import ServiceManagement
 import SystemConfiguration
 import zlib
 
-let version = "50"
+let version = "51"
 let port: NWEndpoint.Port = 47647
 let site = URL(string: "https://rux-sm.github.io/emu/")!
 let allowedOrigins: Set<String> = ["https://rux-sm.github.io", "http://localhost:8641"]
@@ -380,12 +380,12 @@ func setting(_ file: String, _ format: String, _ key: String) -> String? {
   let parts = key.components(separatedBy: "/")
   switch format {
   case "ini":
-    guard parts.count > 1 else { return nil }
+    guard let (section, name) = iniKey(key) else { return nil }
     var inSection = false
     for line in text.components(separatedBy: .newlines) {
       let t = line.trimmingCharacters(in: .whitespaces)
-      if t.hasPrefix("["), t.hasSuffix("]"), t.count > 2 { inSection = String(t.dropFirst().dropLast()) == parts[0]; continue }
-      if inSection, let eq = line.firstIndex(of: "="), line[..<eq].trimmingCharacters(in: .whitespaces) == parts[1] {
+      if t.hasPrefix("["), t.hasSuffix("]"), t.count > 2 { inSection = String(t.dropFirst().dropLast()) == section; continue }
+      if inSection, let eq = line.firstIndex(of: "="), line[..<eq].trimmingCharacters(in: .whitespaces) == name {
         return clean(String(line[line.index(after: eq)...]))
       }
     }
@@ -703,6 +703,13 @@ func writeSetting(_ name: String, _ rel: String, _ body: Data) -> (Int, [String:
   return (200, ["written": rel])
 }
 
+// An INI key as its section and name, split at the last slash, since a
+// section may hold one, as PCSX2's EmuCore/GS does.
+func iniKey(_ key: String) -> (section: String, name: String)? {
+  guard let slash = key.lastIndex(of: "/"), slash != key.startIndex, key.index(after: slash) != key.endIndex else { return nil }
+  return (String(key[..<slash]), String(key[key.index(after: slash)...]))
+}
+
 // A value set in an INI text, in its section, which is made where it is
 // missing, written `key = value` where the file writes its lines so.
 func iniSet(_ text: String, _ section: String, _ key: String, _ value: String) -> String {
@@ -817,8 +824,8 @@ func withSetting(_ text: String, _ format: String, _ key: String, _ value: Strin
   let name = { (k: String) in NSRegularExpression.escapedPattern(for: k) }
   switch format {
   case "ini":
-    let parts = key.components(separatedBy: "/")
-    return parts.count == 2 ? iniSet(text, parts[0], parts[1], value) : nil
+    guard let (section, name) = iniKey(key) else { return nil }
+    return iniSet(text, section, name, value)
   case "json":
     // By the whole path, as Mesen 2 holds VideoFilter both under Video and
     // under each console's overrides.

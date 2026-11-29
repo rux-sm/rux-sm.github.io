@@ -126,7 +126,9 @@
       return v === undefined || v === null ? undefined : String(v);
     }
     if (format === 'ini') {
-      const [section, name] = key.split('/');
+      // Split at the last slash, since a section may hold one, as PCSX2's EmuCore/GS does.
+      const cut = key.lastIndexOf('/');
+      const section = key.slice(0, cut), name = key.slice(cut + 1);
       let inside = false;
       for (const raw of text.split(/\r?\n/)) {
         const line = raw.trim();

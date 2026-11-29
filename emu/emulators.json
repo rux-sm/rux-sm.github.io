@@ -1217,6 +1217,71 @@
         "on": "true",
         "off": "false"
       },
+      "choices": [
+        {
+          "words": "Resolution",
+          "file": "inis/PCSX2.ini",
+          "format": "ini",
+          "key": "EmuCore/GS/upscale_multiplier",
+          "values": [["1", "Native"], ["2", "2× (720p)"], ["3", "3× (1080p)"], ["4", "4× (1440p)"], ["6", "6× (4K)"]]
+        },
+        {
+          "words": "Shape",
+          "file": "inis/PCSX2.ini",
+          "format": "ini",
+          "key": "EmuCore/GS/AspectRatio",
+          "values": [["Auto 4:3/3:2", "The game's own"], ["4:3", "4:3"], ["16:9", "16:9 (stretched)"], ["Stretch", "Stretch to fill"]]
+        },
+        {
+          "words": "Widescreen patches",
+          "file": "inis/PCSX2.ini",
+          "format": "ini",
+          "key": "EmuCore/EnableWideScreenPatches",
+          "values": [["true", "On"], ["false", "Off"]]
+        },
+        {
+          "words": "Sharp textures",
+          "file": "inis/PCSX2.ini",
+          "format": "ini",
+          "key": "EmuCore/GS/MaxAnisotropy",
+          "values": [["0", "Off"], ["2", "2×"], ["4", "4×"], ["8", "8×"], ["16", "16×"]]
+        },
+        {
+          "words": "TV look",
+          "file": "inis/PCSX2.ini",
+          "format": "ini",
+          "key": "EmuCore/GS/TVShader",
+          "values": [["0", "None"], ["1", "Scanlines"], ["5", "CRT"]]
+        },
+        {
+          "words": "Integer scaling",
+          "file": "inis/PCSX2.ini",
+          "format": "ini",
+          "key": "EmuCore/GS/IntegerScaling",
+          "values": [["true", "On"], ["false", "Off"]]
+        },
+        {
+          "words": "V-Sync",
+          "file": "inis/PCSX2.ini",
+          "format": "ini",
+          "key": "EmuCore/GS/VsyncEnable",
+          "values": [["true", "On"], ["false", "Off"]]
+        },
+        {
+          "words": "Show frame rate",
+          "file": "inis/PCSX2.ini",
+          "format": "ini",
+          "key": "EmuCore/GS/OsdShowFPS",
+          "values": [["true", "On"], ["false", "Off"]]
+        },
+        {
+          "words": "Skip the boot logo",
+          "file": "inis/PCSX2.ini",
+          "format": "ini",
+          "key": "EmuCore/EnableFastBoot",
+          "values": [["true", "On"], ["false", "Off"]]
+        }
+      ],
       "places": [
         {
           "path": "memcards",

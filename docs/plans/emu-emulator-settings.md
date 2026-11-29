@@ -40,7 +40,12 @@ first, then the others one at a time.
   resolution, the wobble fix (PGXP), textures, colours (dithering), screen
   scaling, shape, less input lag, rewind and the frame rate; its widescreen
   hack, anti-aliasing, V-Sync, overclock, speed, texture packs,
-  deinterlacing, cropping, sound and renderer are left out.
+  deinterlacing, cropping, sound and renderer are left out. PCSX2's are
+  resolution, shape, widescreen patches, sharp textures, the TV look,
+  integer scaling, V-Sync, the frame rate and skipping the boot logo; its
+  no-interlacing patches, FXAA, sharpening, texture filtering, blending
+  accuracy, speed hacks, deinterlacing, texture packs, sound and renderer
+  are left out.
 - **Full screen keeps its own switch,** as `docs/plans/emu-full-screen.md`
   has it, and the buttons and stick deadzone stay in the controller map.
 - **Each choice is named in `emu/emulators.json` under `choices`:** its
@@ -84,7 +89,7 @@ None.
 
 - [ ] Put Gopher64 1.2.2 in the games share's `emulators` folder, from its
   releases page, for Supabase and both Macs; this needs the home network.
-- [ ] Put Rux Emu Helper 50 on the games share, for Supabase and the other
+- [ ] Put Rux Emu Helper 51 on the games share, for Supabase and the other
   Mac; this Mac runs it.
 - [ ] Prove it on the other Mac at its first Play.
 - [ ] Name each other emulator's choices, shown to rux first, one at a time.

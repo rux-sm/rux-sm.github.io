@@ -291,12 +291,13 @@
       ...(worst ? [indicator(worst[0], worst[1], 'emu-strip__sum', worst[2])] : []));
   }
   // THE CONSOLES, Carbon's inline dropdown, which Design's list-box.js opens
-  // and moves in: its field the chosen console's drawing in pixels, from
-  // brand/consoles/, which shakes its head when the console refuses, beside
-  // its logo; its options every console's logo, a grid of them under the
-  // field, the chosen one selected. One not set up is faded, and one being
-  // set up or removed fades on and off.
-  const kitOf = system => (system === chosen ? $('emu-consoles-pick').querySelector('.emu-console__kit') : null);
+  // and moves in: its field the chosen console's logo, in its own colours
+  // where brand/wordmarks/ has them; its options every console's logo, a
+  // grid of them under the field, the chosen one selected. Under the field
+  // stands the chosen console's drawing in pixels, from brand/consoles/,
+  // which shakes its head when the console refuses. One not set up is
+  // faded, and one being set up or removed fades on and off.
+  const kitOf = system => (system === chosen ? $('emu-console-kit') : null);
   function renderConsoles() {
     redraw($('emu-consoles'), ...consoles().map(system => {
       const state = stateOf(system);
@@ -340,12 +341,12 @@
     field.title = BUSY[state]?.(chosen) ?? '';
     const name = R.systemName(chosen);
     const line = el('span', 'emu-option emu-option--field');
-    line.append(markOf(chosen) ?? el('span', 'emu-option__name', name));
-    if (markOf(chosen)) line.append(el('span', 'rux--visually-hidden', name));
+    line.append(wordmarkOf(chosen) ?? el('span', 'emu-option__name', name));
+    if (wordmarkOf(chosen)) line.append(el('span', 'rux--visually-hidden', name));
     if (state === 'away') line.append(el('span', 'rux--visually-hidden', ', not set up'));
-    const kit = el('span', `emu-console__kit emu-kit--${state}`);
-    kit.append(Object.assign(el('img', 'emu-console__art'), { src: `brand/consoles/${chosen}.png`, alt: '' }));
-    field.querySelector('.rux--list-box__label').replaceChildren(kit, line);
+    field.querySelector('.rux--list-box__label').replaceChildren(line);
+    $('emu-console-kit').className = `emu-console__kit emu-kit--${state}`;
+    $('emu-console-art').src = `brand/consoles/${chosen}.png`;
     $('emu-games-h').textContent = name;
   }
   // A console chosen from the list, or the chosen one again, which Design's
@@ -397,10 +398,21 @@
     marks = new Map([...new DOMParser().parseFromString(text, 'image/svg+xml').querySelectorAll('symbol')].map(s => [s.id, s]));
     if (chosen) renderGames();
   }).catch(error => console.error(error));
+  // The consoles whose logo brand/wordmarks/ holds in its own colours, its
+  // black parts drawn in the text colour so they show on every theme.
+  const WORDMARKS = ['nes'];
+  let wordmarks = new Map();
+  Promise.all(WORDMARKS.map(system => fetch(`brand/wordmarks/${system}.svg`).then(r => (r.ok ? r.text() : ''))
+    .then(text => [system, new DOMParser().parseFromString(text, 'image/svg+xml').documentElement]))).then(all => {
+    wordmarks = new Map(all.filter(([, svg]) => svg.localName === 'svg'));
+    if (chosen) renderPicker();
+  }).catch(error => console.error(error));
   // A console's logo, drawn in the text colour, with its width over its
   // height, --emu-mark-r, which app.css sizes it by; null where it has none.
-  function markOf(system) {
-    const mark = marks.get(system);
+  function markOf(system) { return drawMark(marks.get(system)); }
+  // The chosen console's logo in its own colours, else in the text colour.
+  function wordmarkOf(system) { return drawMark(wordmarks.get(system)) ?? markOf(system); }
+  function drawMark(mark) {
     if (!mark) return null;
     const box = mark.getAttribute('viewBox');
     const svg = svgOf('emu-mark', box);

@@ -213,8 +213,9 @@
       element: root,
       anchor: field,
       close: opts => close(root, opts),
-      // The kernel calls this on resize AND on scroll in the capture phase,
-      // which is what keeps a fixed menu with a field inside a scrolling panel.
+      // A scroll outside the list closes it; the kernel places it again on a
+      // resize, and on a scroll inside it.
+      dismissOn: { scroll: true },
       reposition: () => place(root),
     });
 

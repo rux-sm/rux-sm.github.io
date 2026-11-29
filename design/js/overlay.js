@@ -28,7 +28,11 @@
      record.close(opts)    called to dismiss; receives { restoreFocus }
      record.reposition()   optional; called on resize AND on scroll (capture)
                            while registered
-     record.dismissOn      optional { outside = true, escape = true }
+     record.dismissOn      optional { outside = true, escape = true,
+                           scroll = false }; scroll closes the surface when
+                           anything outside it scrolls, as a dropdown or a
+                           menu closes, so it never stays over a header its
+                           trigger has slid under
      record.dismissOthers  optional; false means "opening me closes nothing".
                            A hover tooltip needs this: it appears because a
                            pointer crossed it, not because anyone chose it, and
@@ -268,14 +272,17 @@
     top.close?.({ restoreFocus: true });
   });
 
-  // RESIZE AND SCROLL BOTH MOVE AN ANCHORED SURFACE, and until 2026-08-31 only
-  // resize was heard. A surface positioned against its trigger's VIEWPORT rect
-  // -- which is what a `position: fixed` menu is -- drifts away from that
-  // trigger the moment the page scrolls, and the combo button's menu did:
-  // reported from looking, it floated off up the page while its button stayed
-  // put. Nothing had noticed because the only surface with a reposition() was
-  // the overflow menu, which is absolutely positioned INSIDE its trigger's
-  // container and therefore scrolls with it.
+  // RESIZE AND SCROLL BOTH MOVE AN ANCHORED SURFACE. A surface positioned
+  // against its trigger's VIEWPORT rect -- which is what a `position: fixed`
+  // menu is -- would drift away from that trigger the moment the page
+  // scrolled, so each is placed again on both.
+  //
+  // A SCROLL OUTSIDE A SURFACE THAT ASKS FOR IT CLOSES IT FIRST, a dropdown's
+  // list or a menu, as a Mac's own menus close: followed instead, a fixed list
+  // stays over the page's header while its trigger slides under it, and reads
+  // as come loose. A scroll inside a surface, its own list scrolling, keeps it
+  // and everything under it; one in a modal's body closes only what stands
+  // over the modal.
   //
   // CAPTURE PHASE, because scroll does not bubble: a surface anchored to
   // something inside a scrolling panel would otherwise never hear it. Passive,
@@ -283,7 +290,14 @@
   // scroll listener costs the browser its fast path.
   const replace = () => stack.forEach(record => record.reposition?.());
   window.addEventListener('resize', replace);
-  window.addEventListener('scroll', replace, { capture: true, passive: true });
+  window.addEventListener('scroll', event => {
+    if (!stack.length) return;
+    dismissAbove(
+      topmostContaining(event.target),
+      { restoreFocus: false },
+      record => record.dismissOn?.scroll === true);
+    replace();
+  }, { capture: true, passive: true });
 
   /* ONE ANCHOR, BESIDE THE KERNEL RATHER THAN INSIDE IT. js/menu.js wrote this
      arithmetic for a `fixed` menu and js/list-box.js needs the same answer, so

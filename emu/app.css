@@ -137,15 +137,26 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
   .emu-strip__facts > .emu-strip__sum { display: flex; }
 }
 @media (min-width: 66rem) { .emu-strip__sum { display: none; } }
-/* THE BODY lays the tiles out: the console, the chosen game and the
-   controller, three even tiles along the top, and the wall under them.
-   Under 53rem every tile is a row, the console first; without the helper,
-   as on the phone, it is the console over the wall. */
+/* THE BODY lays the tiles out at Carbon's breakpoints, where the site's
+   other apps turn. From 82rem, its x-large, the console, the chosen game
+   and the controller are three even tiles along the top over the wall.
+   From 42rem, its medium, the console and the game share the top, the
+   controller runs across under them, and the wall under all three, at
+   least 18rem tall, the page scrolling where the window is shorter. Under
+   42rem each tile is a row: the console, the controller, then the game
+   just over the wall it plays from; the page scrolls whole there, so the
+   wall is never squeezed out. A tile's content never squeezes; the tiles
+   move instead. Without the helper, as on the phone, it is the console
+   over the wall. */
 .emu-body { flex: 1; min-block-size: 0; display: grid; gap: var(--rux-spacing-05); grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "console chosen pad" "games games games"; }
-.emu-library:not(.emu-library--mac) .emu-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "console" "games"; }
-@media (max-width: 52.98rem) {
-  .emu-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); grid-template-areas: "console" "chosen" "pad" "games"; }
+@media (max-width: 81.98rem) {
+  .emu-body { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto minmax(18rem, 1fr); grid-template-areas: "console chosen" "pad pad" "games games"; }
 }
+@media (max-width: 41.98rem) {
+  .emu-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "console" "pad" "chosen" "games"; }
+  .emu-library--mac { block-size: auto; }
+}
+.emu-library:not(.emu-library--mac) .emu-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "console" "games"; }
 /* THE CONSOLES, Carbon's inline dropdown starting at the row's edge: its
    field and each of its options a console's logo alone, or its name where
    it has none, each logo fitted in one box, so a tall logo and a wide one
@@ -175,11 +186,18 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    boxes stand: the console's drawing, 36 by 24 pixels at three screen
    pixels each, over its count of games, and beside them Full screen and
    Sound, a row each; then the strip. Without the helper the box is the
-   drawing and the count alone, centred. */
-.emu-console { grid-area: console; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-05); padding: var(--rux-spacing-05); }
+   drawing and the count alone, side by side. */
+.emu-console { grid-area: console; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-05); padding: var(--rux-spacing-05); container-type: inline-size; }
 .emu-console .rux--list-box__field .rux--list-box__label { display: flex; align-items: center; justify-content: center; inline-size: 100%; block-size: 100%; }
 .emu-console__box { flex: 1; min-block-size: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; grid-template-areas: "kit options" "count options"; align-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-06); padding: var(--rux-spacing-05); background: var(--rux-layer-02); border-radius: var(--emu-kit-radius, 0); }
-.emu-library:not(.emu-library--loading) .emu-console__box:has(> #emu-console-options[hidden]) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "kit" "count"; justify-items: center; }
+/* A tile narrower than 22rem stands the box's parts one over the other,
+   the settings in rows across it, so neither name wraps. Without the
+   helper the box is one row, the drawing and its count, in its middle. */
+@container (max-width: 22rem) {
+  .emu-console__box { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "kit" "count" "options"; }
+}
+.emu-library:not(.emu-library--loading) .emu-console__box:has(> #emu-console-options[hidden]) { grid-template-columns: auto auto; grid-template-rows: auto; grid-template-areas: "kit count"; justify-content: center; }
+.emu-library:not(.emu-library--loading) .emu-console__box:has(> #emu-console-options[hidden]) .emu-console__count { text-align: start; }
 .emu-console__kit { grid-area: kit; display: grid; place-items: center; }
 .emu-console__options { grid-area: options; display: grid; gap: var(--rux-spacing-05); }
 .emu-console__art { display: block; inline-size: calc(36px * 3); block-size: calc(24px * 3); image-rendering: pixelated; }
@@ -197,6 +215,10 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-games__list .emu-cover-art { background: var(--rux-layer-02); }
 .emu-games__list .emu-cover:hover .emu-cover-art { background: var(--rux-layer-hover-02); }
 .emu-games__list--wide { grid-template-columns: repeat(auto-fill, minmax(min(11.5rem, 40%), 1fr)); }
+/* Under 42rem three covers a row, each wide enough to read and to tap. */
+@media (max-width: 41.98rem) {
+  .emu-games__list, .emu-games__list--wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 /* A console's logo in the text colour, its shape its own, sized by one rule
    so a stacked logo and a long one carry the same weight: --emu-mark-h tall
    up to GameCube's shape, four wide for three tall, and wider ones shorter
@@ -301,12 +323,15 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    controller and why, with the drawing faded; a player past the console's
    own is faded whole. A box holding a
    controller is a button opening its map, hovered as a layer-02 control.
-   Where the tile goes under the chosen game and is as wide, the players
-   stand two by two, back to one column under 40rem, where two would wrap
-   a status. */
+   Where the tile runs across under the console and the game, the players
+   stand in one row of four, and under 66rem, Carbon's large, where four
+   would wrap a status, two by two. */
 .emu-pad { grid-area: pad; min-inline-size: 0; display: flex; flex-direction: column; padding: var(--rux-spacing-05); }
 .emu-pad__list { list-style: none; display: grid; grid-template-rows: repeat(4, var(--emu-row)); gap: var(--emu-row-gap); }
-@media (max-width: 52.98rem) and (min-width: 40rem) {
+@media (max-width: 81.98rem) {
+  .emu-pad__list { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: var(--emu-row); }
+}
+@media (max-width: 65.98rem) {
   .emu-pad__list { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, var(--emu-row)); }
 }
 /* A box and, where it needs one, its Fix it button share the box's background. */

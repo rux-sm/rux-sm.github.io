@@ -387,11 +387,15 @@
     marks = new Map([...new DOMParser().parseFromString(text, 'image/svg+xml').querySelectorAll('symbol')].map(s => [s.id, s]));
     if (chosen) renderGames();
   }).catch(error => console.error(error));
-  // A console's wordmark, drawn in the text colour, or null where it has none.
+  // A console's logo, drawn in the text colour, with its width over its
+  // height, --emu-mark-r, which app.css sizes it by; null where it has none.
   function markOf(system) {
     const mark = marks.get(system);
     if (!mark) return null;
-    const svg = svgOf('emu-mark', mark.getAttribute('viewBox'));
+    const box = mark.getAttribute('viewBox');
+    const svg = svgOf('emu-mark', box);
+    const [, , w, h] = box.split(/\s+/).map(Number);
+    svg.style.setProperty('--emu-mark-r', String(Math.round((w / h) * 100) / 100));
     svg.append(...[...mark.childNodes].map(n => document.importNode(n, true)));
     return svg;
   }

@@ -154,13 +154,10 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    sign the helper gives of either; Carbon has no motion for it, and it is
    still where motion is reduced. */
 .emu-option { display: flex; align-items: center; gap: var(--rux-spacing-04); min-inline-size: 0; }
-.emu-option .emu-mark { block-size: 2rem; max-inline-size: 7.5rem; }
+.emu-option .emu-mark { --emu-mark-h: 2rem; }
 .emu-option__name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .emu-option--field { color: var(--rux-text-primary); }
-/* The chosen console's wordmark fits one box, 48px tall and 150px wide at
-   most, so a logo stacked over its name and a wide wordmark stand at the
-   same weight. */
-.emu-option--field .emu-mark { block-size: 3rem; max-inline-size: 9.375rem; }
+.emu-option--field .emu-mark { --emu-mark-h: 3rem; }
 .emu-option--field > .emu-option__name { font-size: var(--rux-heading-03-font-size); font-weight: var(--rux-heading-03-font-weight); line-height: var(--rux-heading-03-line-height); letter-spacing: var(--rux-heading-03-letter-spacing); }
 .emu-kit--away .emu-option > :not(.rux--visually-hidden) { opacity: .45; }
 :is(.emu-kit--setting, .emu-kit--keeping) .emu-option > :not(.rux--visually-hidden) { animation: emu-dim 800ms steps(2) infinite; }
@@ -195,8 +192,19 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-games__list .emu-cover-art { background: var(--rux-layer-02); }
 .emu-games__list .emu-cover:hover .emu-cover-art { background: var(--rux-layer-hover-02); }
 .emu-games__list--wide { grid-template-columns: repeat(auto-fill, minmax(min(11.5rem, 40%), 1fr)); }
-/* A console's wordmark in the text colour, its shape its own. */
-.emu-mark { display: block; inline-size: auto; max-inline-size: 100%; fill: currentColor; }
+/* A console's logo in the text colour, its shape its own, sized by one rule
+   so a stacked logo and a long one carry the same weight: --emu-mark-h tall
+   up to GameCube's shape, four wide for three tall, and wider ones shorter
+   by the 0.37th power of how much wider, so the 3DS's, eight times as wide
+   as tall, stands half as tall and four times as wide as GameCube's; the
+   field's widest is 200px, the list's 133px. */
+.emu-mark {
+  display: block;
+  block-size: min(var(--emu-mark-h, 1rem), calc(var(--emu-mark-h, 1rem) * pow(calc(1.33 / var(--emu-mark-r, 1.33)), 0.37)));
+  inline-size: auto;
+  max-inline-size: none;
+  fill: currentColor;
+}
 
 /* THE CHOSEN GAME, its own tile over the wall: its name on one line across
    the top, the facts under it, and at its foot Save and Play, all in the

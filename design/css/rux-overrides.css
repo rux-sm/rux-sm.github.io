@@ -149,7 +149,9 @@
    they meet. Under the pointer the open button holds its layer, as Carbon's
    open overflow trigger does, so only the menu's rows answer it. An inline
    dropdown, transparent at rest, takes its list's layer and shadow the same
-   way while open, js/list-box.js raising it into the list's Layer 02. */
+   way while open, js/list-box.js raising it into the list's Layer 02, and
+   its list's shadow is cut along their join, where it would fall back
+   over the dropdown as a dark line. */
 button[data-attached] {
   background-color: var(--rux-layer);
   box-shadow: 0 2px 6px var(--rux-shadow);
@@ -169,6 +171,7 @@ button[data-attached]:hover { background-color: var(--rux-layer); }
   background-color: var(--rux-layer);
   box-shadow: 0 2px 6px var(--rux-shadow);
 }
+.rux--dropdown--inline.rux--dropdown--open[data-attached] > .rux--list-box__menu { clip-path: inset(0 -6px -6px -6px); }
 /* Rux 100's menus are Geist's menu material, Background 1 in its line, so a
    joined button takes that sheet, its outline running up its sides and over
    its top, and the menu's strip covering the menu's outline under it, so one

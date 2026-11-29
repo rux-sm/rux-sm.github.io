@@ -400,7 +400,7 @@
   }).catch(error => console.error(error));
   // The consoles whose logo brand/wordmarks/ holds in its own colours, its
   // black parts drawn in the text colour so they show on every theme.
-  const WORDMARKS = ['nes'];
+  const WORDMARKS = ['nes', 'n64'];
   let wordmarks = new Map();
   Promise.all(WORDMARKS.map(system => fetch(`brand/wordmarks/${system}.svg`).then(r => (r.ok ? r.text() : ''))
     .then(text => [system, new DOMParser().parseFromString(text, 'image/svg+xml').documentElement]))).then(all => {
@@ -449,11 +449,7 @@
   let lastShown = null;
   function renderGames() {
     renderPicker();
-    // How many games the console has, and where the helper answers, how many
-    // of them this Mac holds.
-    const count = n => `${n} ${n === 1 ? 'game' : 'games'}`;
     const all = gamesOf(chosen);
-    $('emu-games-count').textContent = helper ? `${count(all.length)} · ${all.filter(isHere).length} installed` : count(all.length);
     const ul = $('emu-games');
     // Boxes much wider than they are tall go fewer across.
     ul.classList.toggle('emu-games__list--wide', R.BOX[chosen] > 1.2);

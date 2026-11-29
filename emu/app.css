@@ -190,32 +190,29 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    on the selected layer as the chosen logo stands in the grid; 16px under
    it a box a layer up filling the room left, as the controller tile's
    boxes stand: the console's drawing at its own size, 32 by 32 for a
-   console drawn now, three screen pixels a pixel, over its count of games, and beside them Full screen and
-   Sound, a row each; then the strip. Without the helper the box is the
-   drawing and the count alone, side by side. */
+   console drawn now, three screen pixels a pixel, and beside it Full
+   screen and Sound, a row each; then the strip. Without the helper the box
+   is the drawing alone, in its middle. */
 .emu-console { grid-area: console; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-05); padding: var(--rux-spacing-05); container-type: inline-size; }
 .emu-console .rux--list-box__field .rux--list-box__label { display: flex; align-items: center; justify-content: center; inline-size: 100%; block-size: 100%; }
-.emu-console__box { flex: 1; min-block-size: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto; grid-template-areas: "kit options" "count options"; align-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-06); padding: var(--rux-spacing-05); background: var(--rux-layer-02); border-radius: var(--emu-kit-radius, 0); }
-/* A tile narrower than 22rem stands the box's parts one over the other,
-   the settings in rows across it, so neither name wraps. Without the
-   helper the box is one row, the drawing and its count, in its middle. */
+.emu-console__box { flex: 1; min-block-size: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "kit options"; align-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-06); padding: var(--rux-spacing-05); background: var(--rux-layer-02); border-radius: var(--emu-kit-radius, 0); }
+/* A tile narrower than 22rem stands the drawing over the settings, the
+   settings in rows across it, so neither name wraps. */
 @container (max-width: 22rem) {
-  .emu-console__box { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "kit" "count" "options"; }
+  .emu-console__box { grid-template-columns: minmax(0, 1fr); grid-template-areas: "kit" "options"; }
 }
-.emu-library:not(.emu-library--loading) .emu-console__box:has(> #emu-console-options[hidden]) { grid-template-columns: auto auto; grid-template-rows: auto; grid-template-areas: "kit count"; justify-content: center; }
-.emu-library:not(.emu-library--loading) .emu-console__box:has(> #emu-console-options[hidden]) .emu-console__count { text-align: start; }
+.emu-library:not(.emu-library--loading) .emu-console__box:has(> #emu-console-options[hidden]) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "kit"; }
 .emu-console__kit { grid-area: kit; display: grid; place-items: center; }
 /* UNDER 42REM the drawing stands in the field beside the logo, two screen
    pixels a pixel so it fits the 80px field, and the box under it is the
-   settings over the count, or the count alone without the helper. */
+   settings, or nothing without the helper. */
 .emu-console__kit--field { display: none; flex: none; padding-inline-start: var(--rux-spacing-05); }
 .emu-console__kit--field .emu-console__art { zoom: 2; }
 @media (max-width: 41.98rem) {
   .emu-console__kit--field { display: grid; }
   .emu-console__box > .emu-console__kit { display: none; }
-  .emu-console__box { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "options" "count"; }
-  .emu-console__box > .emu-console__count { text-align: start; }
-  .emu-library:not(.emu-library--loading) .emu-console__box:has(> #emu-console-options[hidden]) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "count"; justify-content: stretch; }
+  .emu-console__box { grid-template-columns: minmax(0, 1fr); grid-template-areas: "options"; }
+  .emu-library:not(.emu-library--loading) .emu-console__box:has(> #emu-console-options[hidden]) { display: none; }
 }
 .emu-console__options { grid-area: options; display: grid; gap: var(--rux-spacing-05); }
 .emu-console__art { display: block; zoom: 3; image-rendering: pixelated; }
@@ -227,7 +224,6 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-console .rux--list-box:not(.rux--list-box--expanded) .rux--list-box__field { background: var(--rux-layer-selected); }
 .emu-kit--away > .emu-console__art { opacity: .45; }
 :is(.emu-kit--setting, .emu-kit--keeping) > .emu-console__art { animation: emu-dim 800ms steps(2) infinite; }
-.emu-console__count { grid-area: count; min-inline-size: 0; text-align: center; color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 .emu-games__list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(8.75rem, 40%), 1fr)); gap: var(--rux-spacing-05); }
 /* A cover's tile stands a layer up from the wall, so one with no art shows. */
 .emu-games__list .emu-cover-art { background: var(--rux-layer-02); }
@@ -262,8 +258,8 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    opens over the wall. */
 .emu-chosen { grid-area: chosen; position: relative; z-index: 2; min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--emu-row) var(--emu-row) minmax(var(--emu-row), 1fr) var(--emu-row); grid-template-areas: "name" "main" "." "picks"; align-items: center; container-type: inline-size; gap: var(--emu-row-gap) var(--rux-spacing-06); padding: var(--rux-spacing-05); }
 /* LOADING: the three tiles stand from the first paint, Carbon's skeletons
-   in the shapes of what fills them: the console's logo, its drawing, its
-   count and its two settings, the game's name, and two lines under it,
+   in the shapes of what fills them: the console's logo, its drawing and
+   its two settings, the game's name, and two lines under it,
    four player boxes, and enough covers to fill the wall, in the box shape
    of the console the page last opened on, the wall not scrolling past
    them.
@@ -280,7 +276,6 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-skel-pad__lines { flex: 1; display: grid; gap: var(--rux-spacing-03); }
 .emu-skel-title { inline-size: 8rem; block-size: 2.5rem; margin: 0; }
 .emu-skel-art { display: block; inline-size: calc(32px * 3); block-size: calc(32px * 3); }
-.emu-skel-count { display: inline-block; inline-size: 8rem; margin: 0; }
 .emu-skel-options .emu-skel-line { block-size: 1.5rem; }
 .emu-library--loading .emu-console__art, .emu-library:not(.emu-library--loading) :is(.emu-skel-art, .emu-skel-options) { display: none; }
 .emu-library--loading .emu-games__scroll { overflow-y: hidden; }

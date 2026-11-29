@@ -139,8 +139,11 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 @media (min-width: 66rem) { .emu-strip__sum { display: none; } }
 /* THE BODY lays the tiles out at Carbon's breakpoints, where the site's
    other apps turn. From 82rem, its x-large, the console, the chosen game
-   and the controller are three even tiles along the top over the wall.
-   From 42rem, its medium, the console and the game share the top, the
+   and the controller are three tiles along the top over the wall, the
+   console and the controller at most 24rem, room for the widest logo in
+   the console's field and the drawing beside its settings, and the game
+   taking the rest. From 42rem, its medium, the console, at most 24rem,
+   and the game share the top, the
    controller runs across under them, and the wall under all three, at
    least 18rem tall, the page scrolling where the window is shorter. Under
    42rem each tile is a row: the console, the controller, then the game
@@ -148,9 +151,9 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    wall is never squeezed out. A tile's content never squeezes; the tiles
    move instead. Without the helper, as on the phone, it is the console
    over the wall. */
-.emu-body { flex: 1; min-block-size: 0; display: grid; gap: var(--rux-spacing-05); grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "console chosen pad" "games games games"; }
+.emu-body { flex: 1; min-block-size: 0; display: grid; gap: var(--rux-spacing-05); grid-template-columns: minmax(0, 24rem) minmax(0, 1fr) minmax(0, 24rem); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "console chosen pad" "games games games"; }
 @media (max-width: 81.98rem) {
-  .emu-body { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto minmax(18rem, 1fr); grid-template-areas: "console chosen" "pad pad" "games games"; }
+  .emu-body { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); grid-template-rows: auto auto minmax(18rem, 1fr); grid-template-areas: "console chosen" "pad pad" "games games"; }
 }
 @media (max-width: 41.98rem) {
   .emu-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "console" "pad" "chosen" "games"; }
@@ -196,9 +199,10 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-console { grid-area: console; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-05); padding: var(--rux-spacing-05); container-type: inline-size; }
 .emu-console .rux--list-box__field .rux--list-box__label { display: flex; align-items: center; justify-content: center; inline-size: 100%; block-size: 100%; }
 .emu-console__box { flex: 1; min-block-size: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "kit options"; align-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-06); padding: var(--rux-spacing-05); background: var(--rux-layer-02); border-radius: var(--emu-kit-radius, 0); }
-/* A tile narrower than 22rem stands the drawing over the settings, the
-   settings in rows across it, so neither name wraps. */
-@container (max-width: 22rem) {
+/* A tile with less than 20rem inside its padding stands the drawing over
+   the settings, the settings in rows across it, so neither name wraps;
+   side by side they take 19rem with the box's padding. */
+@container (max-width: 20rem) {
   .emu-console__box { grid-template-columns: minmax(0, 1fr); grid-template-areas: "kit" "options"; }
 }
 .emu-library:not(.emu-library--loading) .emu-console__box:has(> #emu-console-options[hidden]) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "kit"; }

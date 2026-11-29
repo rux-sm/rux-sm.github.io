@@ -762,6 +762,72 @@
         "file": "melonDS.toml",
         "format": "toml"
       },
+      "choices": [
+        {
+          "words": "Graphics",
+          "file": "melonDS.toml",
+          "format": "toml",
+          "key": "3D.Renderer",
+          "default": "0",
+          "values": [["0", "Original"], ["1", "Upscaled"]]
+        },
+        {
+          "words": "Resolution (with Upscaled)",
+          "file": "melonDS.toml",
+          "format": "toml",
+          "key": "3D.GL.ScaleFactor",
+          "default": "1",
+          "values": [["1", "Native"], ["2", "2×"], ["4", "4×"], ["6", "6×"], ["8", "8×"]]
+        },
+        {
+          "words": "Screen layout",
+          "file": "melonDS.toml",
+          "format": "toml",
+          "key": "Instance0.Window0.ScreenLayout",
+          "default": "0",
+          "values": [["0", "Top over bottom"], ["2", "Side by side"], ["3", "Hybrid"]]
+        },
+        {
+          "words": "Screen sizes",
+          "file": "melonDS.toml",
+          "format": "toml",
+          "key": "Instance0.Window0.ScreenSizing",
+          "default": "0",
+          "values": [["0", "Even"], ["1", "Bigger top"], ["2", "Bigger bottom"], ["4", "Top only"]]
+        },
+        {
+          "words": "Swap screens",
+          "file": "melonDS.toml",
+          "format": "toml",
+          "key": "Instance0.Window0.ScreenSwap",
+          "default": "false",
+          "values": [["true", "On"], ["false", "Off"]]
+        },
+        {
+          "words": "Smoothing (with Upscaled)",
+          "file": "melonDS.toml",
+          "format": "toml",
+          "key": "Instance0.Window0.ScreenFilter",
+          "default": "true",
+          "values": [["true", "On"], ["false", "Off"]]
+        },
+        {
+          "words": "Integer scaling",
+          "file": "melonDS.toml",
+          "format": "toml",
+          "key": "Instance0.Window0.IntegerScaling",
+          "default": "false",
+          "values": [["true", "On"], ["false", "Off"]]
+        },
+        {
+          "words": "Skip the boot screen",
+          "file": "melonDS.toml",
+          "format": "toml",
+          "key": "Emu.DirectBoot",
+          "default": "true",
+          "values": [["true", "On"], ["false", "Off"]]
+        }
+      ],
       "besideGame": true,
       "places": [
         {

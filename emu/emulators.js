@@ -119,7 +119,9 @@
   }
 
   // One setting's value in a settings file's text, by the key emulators.json
-  // names it by: a dotted path in JSON, a section and key in INI.
+  // names it by: a dotted path in JSON, a section and key in INI, and in TOML
+  // a bare key wherever the file holds it or a dotted one's last name under
+  // the table the rest names, as the helper reads and writes them.
   function valueIn(text, format, key) {
     if (format === 'json') {
       const v = key.split('.').reduce((o, k) => o?.[k], JSON.parse(text));
@@ -136,6 +138,21 @@
         if (head) { inside = head[1] === section; continue; }
         const eq = line.indexOf('=');
         if (inside && eq > 0 && line.slice(0, eq).trim() === name) return line.slice(eq + 1).trim();
+      }
+    }
+    if (format === 'toml') {
+      const cut = key.lastIndexOf('.');
+      const table = cut < 0 ? null : key.slice(0, cut), name = key.slice(cut + 1);
+      let inside = table === null;
+      for (const raw of text.split(/\r?\n/)) {
+        const line = raw.trim();
+        const head = line.match(/^\[(.+)\]$/);
+        if (head) { if (table !== null) inside = head[1] === table; continue; }
+        const eq = line.indexOf('=');
+        if (inside && eq > 0 && line.slice(0, eq).trim() === name) {
+          const v = line.slice(eq + 1).trim();
+          return /^(["']).*\1$/.test(v) ? v.slice(1, -1) : v;
+        }
       }
     }
     return undefined;

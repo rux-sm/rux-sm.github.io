@@ -179,6 +179,12 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    cover is its column's width, all one shape: eight across, or six where boxes are wider than tall. */
 .emu-games { grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; }
 .emu-games__scroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: var(--rux-spacing-05) var(--rux-spacing-05) var(--rux-spacing-07); }
+/* Under 42rem the page scrolls whole, so the wall is no scroll area of its
+   own: one that keeps its scroll to itself catches the wheel over the
+   covers and the page stops there. */
+@media (max-width: 41.98rem) {
+  .emu-games__scroll { overflow-y: visible; overscroll-behavior-y: auto; }
+}
 /* THE CONSOLE, its own tile, 16px in as the other tiles are: its dropdown
    across the top, 80px tall as each logo in the grid it opens is, its logo
    on the selected layer as the chosen logo stands in the grid; 16px under

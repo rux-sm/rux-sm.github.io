@@ -1,5 +1,6 @@
 /* ==========================================================================
-   data.js — what Sprites draws with, and the drawing kept in this browser
+   data.js — what Sprites draws with, the drawing kept in this browser, and
+   the library
    --------------------------------------------------------------------------
    PALETTES. Each palette has one home, a JSON file beside what it is for,
    which this fetches and never copies. Sprites' own is sprites/palette.json,
@@ -24,13 +25,17 @@
    tabs each keep the drawing they hold. The browser's, in localStorage, is
    the one drawn last in any tab, and is what a new tab starts from, so a
    closed tab loses nothing. Both are this browser's only; what is meant to
-   last is saved into the checkout.
+   last is saved into the library.
 
-   WHERE DRAWINGS LIVE. Each palette has a folder a new drawing's save
-   starts in: sprites/art/ for Sprites' own two, the home of a drawing no
-   app has claimed yet. The gallery shows every picture there, and beside
-   them the drawings this browser saved or opened anywhere else in the
-   checkout, whose paths are kept here.
+   THE LIBRARY is the account's: the sprites-library bucket in Supabase,
+   which only the owner reads and writes, so every browser that logs in
+   opens the same drawings. Each drawing is a 1× PNG under drawings/, by a
+   name with no folder, such as nes-logo.png. assigned.json beside them
+   says which drawing each element shows, by the element's path. Supabase's
+   CDN can answer a read with the copy from before the last write, whatever
+   the file's cache headers say, so every read asks at an address never
+   asked before and gets what was last written. With no login, as in a local preview, there is no
+   library and S.library is null.
 
    ELEMENTS are the places in an app that show a drawing, each a file the
    app reads. Emu has four sets of them, a folder each: three hold one
@@ -38,17 +43,18 @@
    its logo and its controller;
    the fourth one for each kind of save, named for the word a system calls
    its save, such as cartridge-save, which Save's list shows beside each
-   save. The systems and their words are the ones emu/emulators.json names. A drawing is assigned to an element, which
-   files.js records and carries out, and the gallery shows each set whole,
-   with an empty tile where an element has no drawing yet. `art` is the
-   name a drawing started from that tile is given.
+   save. The systems and their words are the ones emu/emulators.json names. A drawing is assigned to an element in
+   the library, files.js writes the element's file into the checkout, and
+   the gallery shows each set whole, with an empty tile where an element
+   has no drawing yet. `art` is the name a drawing started from that tile
+   is given.
    ========================================================================== */
 (() => {
   'use strict';
 
   const PALETTES = [
-    { id: 'sprites', name: 'Sprites', url: '/sprites/palette.json', free: true, folder: 'sprites/art/', space: 'srgb' },
-    { id: 'sprites-p3', name: 'Sprites P3', url: '/sprites/palette.json', free: true, folder: 'sprites/art/', space: 'display-p3', vivid: true },
+    { id: 'sprites', name: 'Sprites', url: '/sprites/palette.json', free: true, space: 'srgb' },
+    { id: 'sprites-p3', name: 'Sprites P3', url: '/sprites/palette.json', free: true, space: 'display-p3', vivid: true },
   ];
 
   const PRESETS = {
@@ -150,22 +156,13 @@
     },
   };
 
-  // The folder the last save went to, to start the next one in.
-  const FOLDER = 'sprites-folder';
-  const folder = {
-    get() { try { return localStorage.getItem(FOLDER) ?? ''; } catch { return ''; } },
-    set(f) { try { localStorage.setItem(FOLDER, f); } catch { /* the next save starts in the palette's folder */ } },
-  };
-
-  // The folders the gallery looks in, and the paths of drawings kept outside them,
-  // the newest first.
+  // Emu's sets of elements, each a folder of the checkout.
   const SETS = [
     { name: 'Consoles', folder: 'emu/brand/consoles/', word: 'console' },
     { name: 'Logos', folder: 'emu/brand/logos/', word: 'logo' },
     { name: 'Controllers', folder: 'emu/brand/controllers/', word: 'controller' },
     { name: 'Saves', folder: 'emu/brand/saves/', word: 'icon', of: 'saveWord' },
   ];
-  const FOLDERS = [...new Set(PALETTES.map(p => p.folder)), ...SETS.map(s => s.folder)];
   // Emu's systems as its emulators file names them, fetched once.
   let named = null;
   const systems = () => (named ??= fetch('/emu/emulators.json').then(r => {
@@ -181,17 +178,64 @@
     return SETS.flatMap(set => [...new Set(Object.entries(all).map(([name, s]) => (set.of ? s[set.of] && fileWord(s[set.of]) : name)).filter(Boolean))]
       .map(name => ({ set: set.name, name, path: `${set.folder}${name}.png`, art: `${name}-${set.word}.png` })));
   };
-  const KNOWN = 'sprites-known', MOST = 60;
-  const known = {
-    get() {
-      try {
-        const list = JSON.parse(localStorage.getItem(KNOWN) ?? '[]');
-        return Array.isArray(list) ? list.filter(p => typeof p === 'string') : [];
-      } catch { return []; }
+  // ---- the library ----
+  const client = window.Rux?.account?.client ?? null;
+  const BUCKET = 'sprites-library', DRAWINGS = 'drawings', ASSIGNED = 'assigned.json';
+  const fail = error => { if (error) throw error; };
+  const bucket = () => client.storage.from(BUCKET);
+  const STORED = { upsert: true, cacheControl: '0' };
+  const at = name => `${DRAWINGS}/${name}`;
+  // The drawings' names, the last changed first.
+  async function names() {
+    const { data, error } = await bucket().list(DRAWINGS, { limit: 1000, sortBy: { column: 'updated_at', order: 'desc' } });
+    fail(error);
+    return data.filter(item => item.id && /\.png$/.test(item.name)).map(item => item.name);
+  }
+  // A file of the bucket as it stands, at an address the CDN has never served.
+  async function fresh(path) {
+    const { data: { session } } = await client.auth.getSession();
+    const res = await fetch(`${client.storage.url}/object/${BUCKET}/${path}?fresh=${Date.now()}-${Math.random().toString(36).slice(2)}`, {
+      headers: { Authorization: `Bearer ${session?.access_token}` }, cache: 'no-store',
+    });
+    if (!res.ok) throw new Error(`Could not read ${path} from the library: ${res.status}.`);
+    return res.blob();
+  }
+  // A drawing as a file named for it.
+  const get = async name => new File([await fresh(at(name))], name, { type: 'image/png' });
+  const library = client && {
+    names,
+    get,
+    // Every drawing as { name, file }, the last changed first.
+    async list() {
+      return Promise.all((await names()).map(async name => ({ name, file: await get(name) })));
     },
-    set(list) { try { localStorage.setItem(KNOWN, JSON.stringify(list.slice(0, MOST))); } catch { /* the gallery still shows the folders */ } },
-    add(path) { known.set([path, ...known.get().filter(p => p !== path)]); },
+    async has(name) { return (await names()).includes(name); },
+    // supabase-js sends a Blob as its own type, so the bytes go as a PNG whatever the blob says.
+    async put(name, blob) { fail((await bucket().upload(at(name), new Blob([blob], { type: 'image/png' }), { ...STORED, contentType: 'image/png' })).error); },
+    async remove(name) { fail((await bucket().remove([at(name)])).error); },
+    async copy(from, to) { fail((await bucket().copy(at(from), at(to))).error); },
+    // A drawing under another name, the elements that show it following.
+    async rename(from, to) {
+      fail((await bucket().move(at(from), at(to))).error);
+      const map = await library.assigned();
+      if (Object.values(map).includes(from)) {
+        await library.setAssigned(Object.fromEntries(Object.entries(map).map(([e, art]) => [e, art === from ? to : art])));
+      }
+    },
+    // Each element's drawing's name, by the element's path.
+    async assigned() {
+      const { data, error } = await bucket().list('', { search: ASSIGNED });
+      fail(error);
+      if (!data.some(item => item.name === ASSIGNED)) return {};
+      return JSON.parse(await (await fresh(ASSIGNED)).text());
+    },
+    // The record written whole, the elements in order by path.
+    async setAssigned(map) {
+      const sorted = Object.fromEntries(Object.keys(map).sort().map(k => [k, map[k]]));
+      const blob = new Blob([`${JSON.stringify(sorted, null, 2)}\n`], { type: 'application/json' });
+      fail((await bucket().upload(ASSIGNED, blob, { ...STORED, contentType: 'application/json' })).error);
+    },
   };
 
-  window.Sprites = Object.assign(window.Sprites || {}, { PALETTES, PRESETS, SETS, FOLDERS, elements, palette, draft, folder, known, hexOf, numOf, convert, cssOf });
+  window.Sprites = Object.assign(window.Sprites || {}, { PALETTES, PRESETS, SETS, elements, palette, draft, library, hexOf, numOf, convert, cssOf });
 })();

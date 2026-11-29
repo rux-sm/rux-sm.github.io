@@ -1,16 +1,8 @@
 /* ==========================================================================
-   files.js — opening a PNG or an SVG, and saving a drawing into the checkout
+   files.js — opening a PNG or an SVG, the formats, and writing the checkout
    --------------------------------------------------------------------------
    A drawing is { w, h, px }: px holds one number a pixel, row by row, the
    colour as 0xRRGGBB or -1 where it is clear. No pixel is half clear.
-
-   INTO THE CHECKOUT. In Chrome the File System Access API writes straight
-   into rux's clone: the first save or open asks for the folder with the
-   directory picker, checks AGENTS.md and switcher.json stand at its root,
-   and keeps the handle in IndexedDB, so later visits ask only for
-   permission again. A save names a path in the checkout and writes there,
-   making any folder it lacks. It works on :8640 and :8641, both secure
-   contexts. A browser without the picker downloads the file instead.
 
    THE FORMATS. PNG at 1×, or scaled by a whole number, each art pixel a
    square of that many pixels; and SVG, one rect for each run of a colour on
@@ -18,27 +10,26 @@
    drawn on a P3 canvas, which writes the profile into the file; its SVG
    paints each rect in P3 over an sRGB fill for an app that has no P3. The 1× PNG is 8-bit RGBA, not
    interlaced, with every pixel opaque or clear, which is the picture
-   Emu's Library reads a console from.
+   Emu's Library reads a console from, and the file the library keeps.
+   download() hands any of them to the browser to save.
 
-   FINDING. exists() says whether a path holds a file. gallery() lists the pictures standing directly in the folders it
-   is given, and those at the paths it is given that still exist, the last
-   changed first; the gallery draws them as tiles. allowed() says whether
-   that can be done without asking. browse() is the file picker, for
-   a picture anywhere else.
+   THE CHECKOUT is written from the library, in Chrome, whose File System
+   Access API writes straight into rux's clone. checkout() asks for the
+   folder with the directory picker, checks AGENTS.md and switcher.json
+   stand at its root, and keeps the handle in IndexedDB, so later visits ask
+   only for permission again; allowed() says whether it can be used with
+   nothing asked. Chrome can keep a stored folder that never answers, even
+   across a restart, so one that gives no answer in a few seconds is
+   forgotten and the folder is asked for afresh. differences() compares the
+   checkout with the library: sprites/art/ is the library's copy, so git
+   keeps every version of a drawing, and each element's file is the 1× PNG
+   of the drawing assigned to it, or no file where none is. writeAll() makes
+   those changes.
 
-   ASSIGNED. sprites/assigned.json holds, for each element that has a
-   drawing, the path of the drawing it shows. assigned() reads it, assign()
-   sets or clears one element's drawing there, and remove() takes a file
-   out of the checkout, which is how an element is left with no drawing.
-   The element's own file is a 1× PNG written from the drawing.
-
-   A DRAWING'S FILE. copy() writes a file's bytes at another path, and
-   rename() moves a drawing there, its elements' record moving with it.
-
-   OPENING. A PNG is read pixel by pixel. An SVG is read only as the writer
-   here writes one, rect by rect, so it comes back as the drawing it was
-   saved from; any other SVG is turned away, since a picture of curves has
-   no pixels to read.
+   OPENING. browse() is the file picker. A PNG is read pixel by pixel. An
+   SVG is read only as the writer here writes one, rect by rect, so it comes
+   back as the drawing it was saved from; any other SVG is turned away,
+   since a picture of curves has no pixels to read.
    ========================================================================== */
 (() => {
   'use strict';
@@ -48,26 +39,38 @@
 
   // The checkout's handle, kept in IndexedDB, the one store a handle survives in.
   const store = (mode, act) => new Promise((resolve, reject) => {
-    const open = indexedDB.open('sprites', 1);
-    open.onupgradeneeded = () => open.result.createObjectStore('handles');
-    open.onerror = () => reject(open.error);
-    open.onsuccess = () => {
-      const db = open.result;
+    const req = indexedDB.open('sprites', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('handles');
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const db = req.result;
       const tx = db.transaction('handles', mode);
-      const req = act(tx.objectStore('handles'));
-      tx.oncomplete = () => { db.close(); resolve(req.result); };
+      const asked = act(tx.objectStore('handles'));
+      tx.oncomplete = () => { db.close(); resolve(asked.result); };
       tx.onerror = () => { db.close(); reject(tx.error); };
     };
   });
 
   const NOT_CHECKOUT = 'That folder is not the checkout: pick the rux-sm.github.io folder, where AGENTS.md and switcher.json stand.';
+  const ANSWER = 3000;
+
+  // Whether the stored folder may be written, asking for it where `ask`
+  // allows; one that does not answer is forgotten and counts as not allowed.
+  async function permitted(root, ask) {
+    const mode = { mode: 'readwrite' };
+    const late = new Promise(resolve => { setTimeout(() => resolve('late'), ANSWER); });
+    let state = await Promise.race([root.queryPermission(mode), late]);
+    if (state === 'late') {
+      await store('readwrite', s => s.delete('checkout')).catch(() => {});
+      return false;
+    }
+    if (state !== 'granted' && ask) state = await root.requestPermission(mode);
+    return state === 'granted';
+  }
 
   async function checkout() {
     let root = await store('readonly', s => s.get('checkout')).catch(() => null);
-    if (root) {
-      const mode = { mode: 'readwrite' };
-      if (await root.queryPermission(mode) !== 'granted' && await root.requestPermission(mode) !== 'granted') root = null;
-    }
+    if (root && !await permitted(root, true)) root = null;
     if (!root) {
       root = await window.showDirectoryPicker({ id: 'sprites-checkout', mode: 'readwrite' });
       for (const name of ['AGENTS.md', 'switcher.json']) {
@@ -78,122 +81,96 @@
     return root;
   }
 
-  // Whether the checkout can be read now, with nothing asked of anyone.
+  // Whether the checkout can be used now, with nothing asked of anyone.
   async function allowed() {
+    if (!canWrite) return false;
     const root = await store('readonly', s => s.get('checkout')).catch(() => null);
-    return !!root && await root.queryPermission({ mode: 'readwrite' }) === 'granted';
+    return !!root && permitted(root, false);
   }
 
-  // A path in the checkout: folders and a file name, no step up and no slash at either end.
-  const PATH = /^(?:[A-Za-z0-9_][A-Za-z0-9._-]*\/)*[A-Za-z0-9_][A-Za-z0-9._@-]*\.(png|svg)$/;
-  const checkPath = path => {
-    if (!PATH.test(path) || path.split('/').some(p => p === '.' || p === '..')) return 'Write a path in the checkout, such as icons/star.png, ending in .png or .svg.';
-    return '';
-  };
-
-  async function write(path, blob) {
-    const root = await checkout();
-    const parts = path.split('/');
+  // A folder of the checkout by its path, made where `make` says, or null where there is none.
+  async function folder(root, path, make = false) {
     let dir = root;
-    for (const part of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(part, { create: true });
-    const file = await dir.getFileHandle(parts.at(-1), { create: true });
+    try {
+      for (const part of path.split('/').filter(Boolean)) dir = await dir.getDirectoryHandle(part, { create: make });
+      return dir;
+    } catch (err) {
+      if (err.name === 'NotFoundError') return null;
+      throw err;
+    }
+  }
+  const parts = path => ({ dir: path.replace(/[^/]*$/, ''), name: path.split('/').at(-1) });
+
+  async function write(root, path, blob) {
+    const { dir, name } = parts(path);
+    const file = await (await folder(root, dir, true)).getFileHandle(name, { create: true });
     const out = await file.createWritable();
     await out.write(blob);
     await out.close();
   }
+  // A file taken out of the checkout; one that is not there is already out.
+  async function remove(root, path) {
+    const { dir, name } = parts(path);
+    try { await (await folder(root, dir))?.removeEntry(name); } catch (err) { if (err.name !== 'NotFoundError') throw err; }
+  }
+  // A file of the checkout, or null where there is none.
+  async function read(root, path) {
+    const { dir, name } = parts(path);
+    try { return await (await (await folder(root, dir))?.getFileHandle(name))?.getFile() ?? null; } catch (err) {
+      if (err.name === 'NotFoundError') return null;
+      throw err;
+    }
+  }
 
-  function download(path, blob) {
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: path.split('/').at(-1) });
+  function download(name, blob) {
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
     document.body.append(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
+  const sameBytes = async (a, b) => {
+    if (a.size !== b.size) return false;
+    const [x, y] = await Promise.all([a.arrayBuffer(), b.arrayBuffer()]).then(all => all.map(buf => new Uint8Array(buf)));
+    return x.every((v, i) => v === y[i]);
+  };
+
+  // What writing the library into the checkout would change, as { path, blob },
+  // a null blob taking the file away. `drawings` is the library's { name,
+  // file } list, `map` its assignments, and `elements` every element.
+  const ART = 'sprites/art/';
   const PICTURE = /\.(png|svg)$/i;
-  // A folder or a file of the checkout by its path, or null where there is none.
-  async function reach(root, path, kind) {
-    const parts = path.split('/').filter(Boolean);
-    try {
-      let dir = root;
-      for (const part of parts.slice(0, kind === 'file' ? -1 : undefined)) dir = await dir.getDirectoryHandle(part);
-      return kind === 'file' ? await dir.getFileHandle(parts.at(-1)) : dir;
-    } catch { return null; }
-  }
-
-  const exists = async path => !!await reach(await checkout(), path, 'file');
-
-  // The pictures in these folders and at these paths, as { path, file }, the
-  // last changed first. A folder or a path that is not there gives none.
-  async function gallery(folders, paths) {
+  async function differences(drawings, map, elements) {
     const root = await checkout();
-    const found = new Map();
-    for (const folder of folders) {
-      const dir = await reach(root, folder, 'folder');
-      if (!dir) continue;
-      for await (const [name, handle] of dir.entries()) {
-        if (handle.kind === 'file' && PICTURE.test(name)) found.set(folder + name, handle);
+    const byName = new Map(drawings.map(d => [d.name, d.file]));
+    const want = new Map(drawings.map(d => [`${ART}${d.name}`, d.file]));
+    const art = await folder(root, ART);
+    if (art) {
+      for await (const [name, handle] of art.entries()) {
+        if (handle.kind === 'file' && PICTURE.test(name) && !want.has(`${ART}${name}`)) want.set(`${ART}${name}`, null);
       }
     }
-    for (const path of paths) {
-      if (found.has(path) || !PICTURE.test(path)) continue;
-      const handle = await reach(root, path, 'file');
-      if (handle) found.set(path, handle);
+    for (const e of elements) want.set(e.path, byName.get(map[e.path]) ?? null);
+    const changes = [];
+    for (const [path, blob] of want) {
+      const have = await read(root, path);
+      if (blob ? !have || !await sameBytes(have, blob) : have) changes.push({ path, blob });
     }
-    const all = await Promise.all([...found].map(async ([path, handle]) => ({ path, file: await handle.getFile() })));
-    return all.sort((a, b) => b.file.lastModified - a.file.lastModified);
+    return changes;
   }
-
-  // Each element's drawing, by the element's path. No file yet is no drawing assigned.
-  const ASSIGNED = 'sprites/assigned.json';
-  async function assigned() {
-    const handle = await reach(await checkout(), ASSIGNED, 'file');
-    return handle ? JSON.parse(await (await handle.getFile()).text()) : {};
-  }
-  // Gives an element a drawing, or none, and keeps the file in the elements' order by path.
-  async function assign(element, art) {
-    const map = await assigned();
-    if (art) map[element] = art; else delete map[element];
-    const sorted = Object.fromEntries(Object.keys(map).sort().map(k => [k, map[k]]));
-    await write(ASSIGNED, new Blob([`${JSON.stringify(sorted, null, 2)}\n`], { type: 'application/json' }));
-  }
-  // Takes a file out of the checkout; one that is not there is already out.
-  async function remove(path) {
-    const dir = await reach(await checkout(), path.replace(/[^/]*$/, ''), 'folder');
-    try { await dir?.removeEntry(path.split('/').at(-1)); } catch (err) { if (err.name !== 'NotFoundError') throw err; }
-  }
-
-  // A file's bytes at another path, the first left where it is.
-  async function copy(from, to) {
-    const handle = await reach(await checkout(), from, 'file');
-    if (!handle) throw new Error(`${from} is not there any more.`);
-    await write(to, await handle.getFile());
-  }
-  // A drawing moved to another path: copied, its elements pointed at the
-  // copy, then the first taken away, so a failure part way loses nothing.
-  async function rename(from, to) {
-    await copy(from, to);
-    const map = await assigned();
-    const mine = Object.keys(map).filter(e => map[e] === from);
-    for (const element of mine) await assign(element, to);
-    await remove(from);
-  }
-
-  // A PNG or an SVG picked from the checkout, or from the file picker elsewhere, with
-  // its path in the checkout when the browser can say it.
-  async function browse() {
-    if (canWrite) {
-      const root = await checkout();
-      const [handle] = await window.showOpenFilePicker({
-        id: 'sprites-open', startIn: root,
-        types: [{ description: 'PNG and SVG pictures', accept: { 'image/png': ['.png'], 'image/svg+xml': ['.svg'] } }],
-      });
-      const parts = await root.resolve(handle);
-      return { file: await handle.getFile(), path: parts ? parts.join('/') : null };
+  async function writeAll(changes) {
+    const root = await checkout();
+    for (const { path, blob } of changes) {
+      if (blob) await write(root, path, blob); else await remove(root, path);
     }
+  }
+
+  // A PNG or an SVG from the file picker.
+  function browse() {
     return new Promise(resolve => {
       const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/png,image/svg+xml' });
-      input.addEventListener('change', () => resolve(input.files[0] ? { file: input.files[0], path: null } : null));
+      input.addEventListener('change', () => resolve(input.files[0] ? { file: input.files[0], name: null } : null));
       input.click();
     });
   }
@@ -215,7 +192,7 @@
   // carried into sRGB for an sRGB file or one with no profile, and the same
   // carried into P3 for a P3 one; a file with any other profile is carried
   // into sRGB, and says so.
-  async function read(file) {
+  async function open(file) {
     if (file.type === 'image/svg+xml' || /\.svg$/i.test(file.name)) return readSvg(file);
     const raw = await pixels(file, null);
     const srgb = await pixels(file, 'srgb');
@@ -303,5 +280,5 @@
     return new Blob([text], { type: 'image/svg+xml' });
   }
 
-  S.files = { canWrite, allowed, checkout, checkPath, write, download, exists, gallery, assigned, assign, remove, copy, rename, browse, read, png, svg };
+  S.files = { canWrite, allowed, checkout, differences, writeAll, download, browse, open, png, svg };
 })();

@@ -112,14 +112,14 @@
         <div id="sprites-notes" aria-live="polite"></div>
 
         <!-- THE GALLERY. app.js adds a tile for the drawing not yet saved and
-             one for each picture in the checkout after the first, then each
+             one for each drawing in the library after the first, then each
              of Emu's sets under its name. A right click on a drawing's tile
              opens the menu below the modals. -->
         <div class="sprites-view" id="sprites-gallery-view">
-          <!-- The bar: showing the saved drawings, Browse, and how many
+          <!-- The bar: linking or writing the checkout, Browse, and how many
                screen pixels each drawing pixel takes; 3 is Emu's room. -->
           <div class="sprites-bar">
-            <button type="button" class="rux--btn rux--btn--md rux--btn--tertiary" id="sprites-allow" hidden>Show saved drawings</button>
+            <button type="button" class="rux--btn rux--btn--md rux--btn--tertiary" id="sprites-checkout" hidden>Link the checkout</button>
             <button type="button" class="rux--btn rux--btn--md rux--btn--ghost" id="sprites-browse">Browse</button>
             <div class="rux--content-switcher rux--content-switcher--sm rux--layout--size-sm rux--layout-constraint--size__default-md rux--layout-constraint--size__min-sm rux--layout-constraint--size__max-lg sprites-bar__end sprites-scales" role="tablist" aria-label="Picture size" id="sprites-scale">
               <button type="button" class="rux--content-switcher-btn" role="tab" aria-selected="false" tabindex="-1" data-scale="2" title="Each pixel 2 screen pixels"><span class="rux--content-switcher__label">2×</span></button>
@@ -389,7 +389,7 @@
               <input id="sprites-rename-name" class="rux--text-input" type="text" autocomplete="off" spellcheck="false" aria-describedby="sprites-rename-help">
             </div>
             <div class="rux--form-requirement" id="sprites-rename-name-error"></div>
-            <div class="rux--form__helper-text" id="sprites-rename-help">Stays a <span id="sprites-rename-ext"></span> in the same folder. An app it is assigned to keeps showing it.</div>
+            <div class="rux--form__helper-text" id="sprites-rename-help">An app it is assigned to keeps showing it.</div>
           </div>
         </div>
     </div>
@@ -412,7 +412,7 @@
       </div>
     </div>
     <div class="rux--modal-content">
-      <p>The file leaves the checkout. Undo cannot bring it back.</p>
+      <p>It leaves the library on every machine. Undo cannot bring it back.</p>
       <p id="sprites-delete-open" hidden>It is open in the editor, so it closes there too, with any changes not saved.</p>
     </div>
     <div class="rux--modal-footer">
@@ -425,8 +425,8 @@
 <!-- A drawing's menu, from a right click on its tile. app.js fills it. -->
 <ul id="sprites-tile-menu" class="rux--menu" role="menu" aria-label="Drawing" tabindex="-1"></ul>
 
-<!-- Save, from the bar or Cmd S: a path in the checkout and a format.
-     files.js writes it there in Chrome and downloads it elsewhere. -->
+<!-- Save, from the bar or Cmd S: a name. Save keeps the drawing in the
+     library; Download hands the browser the format picked. -->
 <div class="rux--layer-one rux--modal" id="sprites-save-modal" role="presentation">
   <div role="dialog" aria-modal="true" aria-labelledby="sprites-save-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm">
     <div class="rux--modal-header">
@@ -441,20 +441,20 @@
       <div class="rux--stack-vertical rux--stack-scale-5">
         <div class="rux--form-item rux--text-input-wrapper">
           <div class="rux--text-input__label-wrapper">
-            <label class="rux--label" for="sprites-save-path">Path in the checkout</label>
+            <label class="rux--label" for="sprites-save-name">Name</label>
           </div>
           <div class="rux--text-input__field-outer-wrapper">
-            <div class="rux--text-input__field-wrapper" id="sprites-save-path-wrap">
-              <svg class="rux--text-input__invalid-icon" id="sprites-save-path-icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" hidden><use href="#i-warning--filled"/></svg>
-              <input id="sprites-save-path" class="rux--text-input" type="text" placeholder="sprites/art/star.png" autocomplete="off" spellcheck="false">
+            <div class="rux--text-input__field-wrapper" id="sprites-save-name-wrap">
+              <svg class="rux--text-input__invalid-icon" id="sprites-save-name-icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" hidden><use href="#i-warning--filled"/></svg>
+              <input id="sprites-save-name" class="rux--text-input" type="text" placeholder="star" autocomplete="off" spellcheck="false" aria-describedby="sprites-save-help">
             </div>
-            <div class="rux--form-requirement" id="sprites-save-path-error"></div>
+            <div class="rux--form-requirement" id="sprites-save-name-error"></div>
             <div class="rux--form__helper-text" id="sprites-save-help"></div>
           </div>
         </div>
           <div class="rux--form-item">
             <div class="rux--select rux--layout--size-md">
-              <label class="rux--label" for="sprites-format">Format</label>
+              <label class="rux--label" for="sprites-format">Download as</label>
               <div class="rux--select-input__wrapper">
                 <select id="sprites-format" class="rux--select-input">
                 <option class="rux--select-option" value="png1">PNG</option>
@@ -469,8 +469,9 @@
           </div>
       </div>
     </div>
-    <div class="rux--modal-footer">
-      <button type="button" class="rux--btn rux--btn--secondary" data-rux-close>Cancel</button>
+    <div class="rux--modal-footer rux--modal-footer--three-button">
+      <button type="button" class="rux--btn rux--btn--ghost" data-rux-close>Cancel</button>
+      <button type="button" class="rux--btn rux--btn--secondary" id="sprites-download">Download</button>
       <button type="button" class="rux--btn rux--btn--primary" id="sprites-save-go">Save</button>
     </div>
   </div>

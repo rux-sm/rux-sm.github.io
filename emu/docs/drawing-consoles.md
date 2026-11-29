@@ -66,8 +66,8 @@ and 14 high.
 1. Open Sprites and pick the console from the gallery under Consoles, or
    its empty tile for a new drawing at the Home console or Handheld size.
 2. Draw it on its shape from the table, in the Sprites palette.
-3. Save it, as a 1× PNG. Sprites writes the drawing into `sprites/art/` and
-   the console's PNG into `emu/brand/consoles/`, straight into the checkout
-   in Chrome.
-4. Look at it in Sprites' gallery on a dark theme and a light one, then
-   commit the drawing, the PNG and `sprites/assigned.json`.
+3. Save it. Sprites keeps it in its library, assigned to the console.
+4. Look at it in Sprites' gallery on a dark theme and a light one.
+5. In Chrome on a Mac with the checkout, press Write to checkout in
+   Sprites' gallery, which writes the drawing into `sprites/art/` and the
+   console's PNG into `emu/brand/consoles/`, then commit both.

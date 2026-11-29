@@ -30,7 +30,7 @@
    arrow moves the box and not the tool switcher's choice.
 
    UNDO. Each stroke, fill, resize, new drawing and opened file is one step,
-   a hundred kept. A step holds the whole drawing and its path, which at 256
+   a hundred kept. A step holds the whole drawing and its name, which at 256
    a side at most is small.
 
    COLOUR comes from the palette, which data.js loads. Sprites' own palette
@@ -44,41 +44,42 @@
 
    THE GALLERY is the first view, and the editor the second, at #draw, so
    a reload stays where it was and Back leaves the editor. The gallery's
-   tiles are New drawing, then the drawing with changes no file holds, then
-   in Chrome every picture in the palettes' folders and every drawing this
-   browser saved or opened elsewhere, the last changed first, less the
-   drawings an element shows. Every picture is drawn at one scale, 2× to
-   8× from the bar and 3× at first, so drawings show
-   their true sizes beside each other. Under them stands each of Emu's sets beneath
-   its name, a tile for each element in Emu's order: the drawing assigned
-   to it, or an empty tile that starts a new drawing for it. Chrome reads
-   the checkout only once it is allowed, which takes a click on each visit
-   unless it was allowed for good, so until then a button stands where the
-   saved tiles will. Browse is the file picker, for any other file.
+   tiles are New drawing, then the drawing with changes the library does
+   not hold, then every drawing in the library, the last changed first,
+   less the drawings an element shows. Every picture is drawn at one scale,
+   2× to 8× from the bar and 3× at first, so drawings show their true sizes
+   beside each other. Under them stands each of Emu's sets beneath its name,
+   a tile for each element in Emu's order: the drawing assigned to it, or an
+   empty tile that starts a new drawing for it. Browse is the file picker,
+   for any other file. With no login there is no library, and the gallery
+   is New drawing alone.
 
-   SAVING. The Save window takes a path in the checkout and a format, and
-   files.js writes it in the palette's colour space. A 1× PNG or an SVG
-   holds the drawing as drawn, so its path becomes the drawing's; a larger
-   PNG is a copy, and leaves the drawing's changes not saved. A new drawing
-   is offered a name no file has, and a path that holds another file is
-   written over only on a second Save. The draft, data.js's, is kept on
-   every step.
+   THE CHECKOUT. In Chrome the bar offers to link the checkout, and once it
+   is linked, Write to checkout stands there whenever the checkout differs
+   from the library, and writes what files.js finds.
+
+   SAVING. The Save window takes a name. Save writes the drawing to the
+   library as a 1× PNG in the palette's colour space, and the name becomes
+   the drawing's; a name another drawing holds is written over only on a
+   second Save. Download hands the browser a PNG at 1×, 2×, 4× or 8×, or an
+   SVG, and leaves the drawing's changes not saved. A new drawing is
+   offered a name no drawing has. The draft, data.js's, is kept on every
+   step.
 
    A DRAWING'S MENU, from a right click on its tile: Rename, Duplicate,
-   Assign to and Delete. Rename keeps the drawing's folder and kind and
-   carries its elements with it. Duplicate copies it beside itself under a
-   free name, shown by no element. Delete asks first and takes the file
-   away; it is not offered on a drawing an element shows, which is
-   unassigned first. The drawing in hand follows a rename, and goes with
-   its file on a delete, leaving a blank one its size. The Not saved
-   tile's menu has Discard changes, which asks, then puts the drawing back
-   as its file holds it, or blank where it has none.
+   Assign to and Delete. Rename carries its elements with it. Duplicate
+   copies it under a free name, shown by no element. Delete asks first and
+   takes it out of the library; it is not offered on a drawing an element
+   shows, which is unassigned first. The drawing in hand follows a rename,
+   and goes on a delete, leaving a blank one its size. The Not saved tile's
+   menu has Discard changes, which asks, then puts the drawing back as the
+   library holds it, or blank where it has none.
 
-   ASSIGNING. Assign to, in a drawing's menu, picks an element, whose file is then written from the drawing; a drawing
-   can be several elements'. Unassign, on an element's tile, leaves it with
-   no drawing and takes its file away. Saving a drawing writes each of its
-   elements' files again, and a drawing started from an empty tile is
-   assigned to that element on its first save.
+   ASSIGNING. Assign to, in a drawing's menu, picks an element, which then
+   shows the drawing; a drawing can be several elements'. Unassign, on an
+   element's tile, leaves it with no drawing. A drawing started from an
+   empty tile is assigned to that element on its first save. The element's
+   file follows on the next Write to checkout.
 
    CHANGES NOT SAVED. Leaving the page asks first, and so do a tile, Browse
    and New drawing, which replace the drawing: undo would bring it back
@@ -99,8 +100,8 @@
   // The state. `dirty` is whether the drawing has changed since it was last
   // saved or opened.
   let drawing = { w: 16, h: 16, px: new Int32Array(256).fill(-1) };
-  // The drawing's file, and the element its first save assigns it to.
-  let path = null, assignTo = null, dirty = false;
+  // The drawing's name in the library, and the element its first save assigns it to.
+  let drawingName = null, assignTo = null, dirty = false;
   let pal = null, colour = 0xe81013, recent = [];
   let tool = 'pencil', mirror = false, zoom = 1, fitted = true;
   let past = [], ahead = [];
@@ -226,13 +227,13 @@
     redoKey.disabled = !ahead.length;
     const where = hover ? ` · pixel ${hover.x}, ${hover.y}` : '';
     $('sprites-size-text').textContent = `${drawing.w} × ${drawing.h}${where}`;
-    $('sprites-path').textContent = path ?? 'Not saved yet';
-    $('sprites-where').textContent = dirty ? 'Changes not saved.' : (path ? 'Saved.' : '');
+    $('sprites-path').textContent = drawingName ?? 'Not saved yet';
+    $('sprites-where').textContent = dirty ? 'Changes not saved.' : (drawingName ? 'Saved.' : '');
     canvas.setAttribute('aria-label', `The drawing, ${drawing.w} by ${drawing.h} pixels`);
   }
 
   // ---- steps ----
-  const snapshot = () => ({ w: drawing.w, h: drawing.h, px: drawing.px.slice(), path, assignTo, palette: pal?.id });
+  const snapshot = () => ({ w: drawing.w, h: drawing.h, px: drawing.px.slice(), name: drawingName, assignTo, palette: pal?.id });
   let pending = null;
   // A step begins. Any but a move of the selection ends its hold on its pixels.
   const begin = (moving = false) => { pending = snapshot(); if (!moving) settle(); };
@@ -252,7 +253,7 @@
     to.push(snapshot());
     const s = from.pop();
     drawing = { w: s.w, h: s.h, px: s.px };
-    path = s.path;
+    drawingName = s.name;
     assignTo = s.assignTo ?? null;
     sel = null;
     // A step taken in another palette brings it back, already loaded.
@@ -263,7 +264,7 @@
     show();
   }
 
-  const keep = () => S.draft.save({ ...drawing, path, assignTo, dirty, palette: pal?.id, colour, recent });
+  const keep = () => S.draft.save({ ...drawing, name: drawingName, assignTo, dirty, palette: pal?.id, colour, recent });
 
   // ---- the tools ----
   let changed = false;
@@ -627,7 +628,7 @@
   heightField.addEventListener('input', syncPreset);
   widthField.addEventListener('change', syncPreset);
   heightField.addEventListener('change', syncPreset);
-  // What a new drawing starts with: an empty tile's path and element, or none.
+  // What a new drawing starts with: an empty tile's name and element, or none.
   let start = null;
   function sizeFor(resizing, at = null) {
     start = at;
@@ -680,7 +681,7 @@
           if (ny >= 0 && ny < h) px[ny * w + x] = drawing.px[y * drawing.w + x];
         }
       }
-    } else { path = start?.path ?? null; assignTo = start?.element ?? null; }
+    } else { drawingName = start?.name ?? null; assignTo = start?.element ?? null; }
     drawing = { w, h, px };
     view('draw');
     fit();
@@ -695,7 +696,7 @@
   // A picked file becomes the drawing.
   async function load(got) {
     if (!got) return;
-    const read = await S.files.read(got.file);
+    const read = await S.files.open(got.file);
     // A P3 file opens in Sprites P3. An sRGB file stays in the palette in
     // use when that can draw it, and otherwise opens in Sprites' own.
     const want = read.space === 'display-p3' ? (pal.space === 'display-p3' ? pal.id : 'sprites-p3')
@@ -703,9 +704,8 @@
     begin();
     sel = null;
     drawing = { w: read.w, h: read.h, px: read.px };
-    path = got.path;
+    drawingName = got.name;
     assignTo = null;
-    if (path) S.known.add(path);
     setPal(await S.palette(want));
     view('draw');
     // An SVG is saved as an SVG again, where its palette saves one.
@@ -719,7 +719,7 @@
       read.soft ? `${read.soft} half-clear ${read.soft === 1 ? 'pixel was' : 'pixels were'} made opaque or clear.` : '',
       read.converted ? 'Its colour profile is neither sRGB nor Display P3, so its colours were carried into sRGB.' : '',
     ].filter(Boolean).join(' ');
-    note('success', `Opened ${got.path ?? got.file.name}.`, changes);
+    note('success', `Opened ${got.name ?? got.file.name}.`, changes);
   }
   const opening = act => async (...args) => {
     try { await act(...args); } catch (err) {
@@ -729,7 +729,7 @@
 
   // ---- the gallery ----
   const editor = $('sprites-editor'), galleryView = $('sprites-gallery-view'), gallery = $('sprites-gallery');
-  // A tile: a picture and a name, the whole path in its title, and the menu
+  // A tile: a picture and a name, the whole name in its title, and the menu
   // a right click opens. An empty one, with no picture yet, is drawn as the
   // New drawing tile is.
   function tile(blob, name, title, act, menu = null) {
@@ -783,24 +783,20 @@
   // The drawing in hand, where it has pixels no file holds.
   const unsaved = () => dirty && drawing.px.some(v => v !== -1);
   let drawn = 0;
+  // What Write to checkout would change, from files.js.
+  let changes = [];
   async function showGallery(ask = false) {
     const turn = ++drawn;
     const tiles = new DocumentFragment();
     if (unsaved()) {
-      tiles.append(tile(await S.files.png(drawing, 1, pal.space), 'Not saved', path ?? 'Not saved yet', () => view('draw'),
+      tiles.append(tile(await S.files.png(drawing, 1, pal.space), 'Not saved', drawingName ?? 'Not saved yet', () => view('draw'),
         [{ label: 'Discard changes', danger: true, run: b => sure(opening(discard), b) }]));
     }
-    let allowed = false;
-    if (S.files.canWrite && (ask || await S.files.allowed())) {
-      const kept = S.known.get();
-      const map = await S.files.assigned();
-      const elements = await S.elements();
-      const found = await S.files.gallery(S.FOLDERS, [...kept, ...Object.values(map)]);
-      allowed = true;
-      // A drawing whose file has gone is no longer kept.
-      const there = new Set(found.map(g => g.path));
-      if (kept.some(p => !there.has(p))) S.known.set(kept.filter(p => there.has(p)));
-      const byPath = new Map(found.map(got => [got.path, got]));
+    let linked = false, found = [];
+    if (S.library) {
+      const [all, map, elements] = await Promise.all([S.library.list(), S.library.assigned(), S.elements()]);
+      found = all;
+      const byName = new Map(found.map(got => [got.name, got]));
       const open = got => b => sure(opening(() => load(got)), b);
       // A drawing's menu; one an element shows, from that element's tile,
       // ends with Unassign where another ends with Delete.
@@ -811,31 +807,30 @@
         element ? { label: 'Unassign', danger: true, run: () => unassign(element) }
           : { label: 'Delete…', danger: true, run: b => askDelete(got, b) },
       ];
-      // The drawings no element shows: neither an element's own file nor one assigned.
-      const theirs = new Set(elements.flatMap(e => [e.path, map[e.path]]));
-      tiles.append(...found.filter(got => !theirs.has(got.path)).map(got => tile(got.file, fileOf(got.path), got.path, open(got), menuOf(got))));
-      // Each set under its name: an element's drawing, or its own file where
-      // none is assigned, or an empty tile that starts its drawing.
-      const folder = S.PALETTES[0].folder;
+      const theirs = new Set(Object.values(map));
+      tiles.append(...found.filter(got => !theirs.has(got.name)).map(got => tile(got.file, got.name, got.name, open(got), menuOf(got))));
+      // Each set under its name: an element's drawing, or an empty tile that starts its drawing.
       for (const set of S.SETS) {
         tiles.append(Object.assign(document.createElement('h2'), { className: 'rux--type-heading-compact-01 sprites-gallery__heading', textContent: set.name }));
         for (const e of elements.filter(x => x.set === set.name)) {
-          const art = byPath.get(map[e.path]);
-          const got = art ?? byPath.get(e.path);
+          const got = byName.get(map[e.path]);
           if (got) {
-            tiles.append(tile(got.file, fileOf(e.path), art ? `${e.path}, from ${art.path}` : e.path, open(got),
-              art ? menuOf(art, e) : null));
+            tiles.append(tile(got.file, fileOf(e.path), `${e.path}, from ${got.name}`, open(got), menuOf(got, e)));
             continue;
           }
           // The new drawing's name: the element's, or the next one free.
-          const free = n => `${folder}${e.art.replace(/\.png$/, n ? `-${n + 1}.png` : '.png')}`;
+          const free = n => e.art.replace(/\.png$/, n ? `-${n + 1}.png` : '.png');
           let n = 0;
-          while (byPath.has(free(n))) n++;
+          while (byName.has(free(n))) n++;
           tiles.append(tile(null, fileOf(e.path), e.path, b => {
-            sizeFor(false, { path: free(n), element: e.path });
+            sizeFor(false, { name: free(n), element: e.path });
             window.Rux?.modal?.open('sprites-size-modal', b);
           }));
         }
+      }
+      if (ask ? await S.files.checkout() : await S.files.allowed()) {
+        linked = true;
+        changes = await S.files.differences(found, map, elements);
       }
     }
     // Each picture's own width in pixels, for the shared scale.
@@ -844,7 +839,11 @@
     forget(gallery);
     gallery.replaceChildren($('sprites-new-tile'), tiles);
     scaleGallery();
-    $('sprites-allow').hidden = !S.files.canWrite || allowed;
+    if (!linked) changes = [];
+    const button = $('sprites-checkout');
+    button.hidden = !S.library || !S.files.canWrite || (linked && !changes.length);
+    button.textContent = linked ? 'Write to checkout' : 'Link the checkout';
+    button.title = linked ? changes.map(c => `${c.blob ? 'Write' : 'Remove'} ${c.path}`).join('\n') : 'Pick the rux-sm.github.io folder, to write the drawings into it';
   }
   // ONE SCALE for every picture in the gallery, so drawings sit at their true
   // sizes beside each other: the screen pixels per drawing pixel picked in
@@ -860,7 +859,18 @@
     scaleGallery();
   });
   function scaleGallery() { gallery.style.setProperty('--sprites-scale', scale); }
-  $('sprites-allow').addEventListener('click', opening(() => showGallery(true)));
+  // Links the checkout, or writes the library into it.
+  $('sprites-checkout').addEventListener('click', async () => {
+    try {
+      if (!changes.length) { await showGallery(true); return; }
+      const n = changes.length;
+      await S.files.writeAll(changes);
+      note('success', `Wrote ${n} ${n === 1 ? 'change' : 'changes'} into the checkout.`, 'A commit publishes them.');
+      await showGallery();
+    } catch (err) {
+      if (err.name !== 'AbortError') note('error', 'Could not write the checkout.', err.message);
+    }
+  });
 
   // ---- assign ----
   // The Assign window: every element, set by set, saying which have a drawing.
@@ -872,16 +882,14 @@
       const group = Object.assign(document.createElement('optgroup'), { label: `Emu ${set.name.toLowerCase()}` });
       group.append(...elements.filter(e => e.set === set.name).map(e => Object.assign(document.createElement('option'), {
         className: 'rux--select-option', value: e.path,
-        textContent: map[e.path] ? `${e.name}, now ${fileOf(map[e.path])}` : e.name,
-        selected: map[e.path] === got.path,
+        textContent: map[e.path] ? `${e.name}, now ${map[e.path]}` : e.name,
+        selected: map[e.path] === got.name,
       })));
       return group;
     }));
-    $('sprites-assign-what').textContent = fileOf(got.path);
+    $('sprites-assign-what').textContent = got.name;
     window.Rux?.modal?.open('sprites-assign-modal', trigger);
   }
-  // An element's file, written from a drawing as a 1× PNG.
-  const writeTo = async (element, d, space) => S.files.write(element, await S.files.png(d, 1, space));
   const assigningTo = act => async (...args) => {
     try { await act(...args); } catch (err) {
       if (err.name !== 'AbortError') note('error', 'Could not assign it.', err.message);
@@ -891,24 +899,27 @@
   $('sprites-assign-go').addEventListener('click', assigningTo(async () => {
     const got = assigning, element = assignField.value;
     window.Rux?.modal?.close('sprites-assign-modal');
-    const read = await S.files.read(got.file);
-    await writeTo(element, read, read.space);
-    await S.files.assign(element, got.path);
-    note('success', `Assigned ${fileOf(got.path)}.`, `${element} shows it.`);
+    const map = await S.library.assigned();
+    map[element] = got.name;
+    await S.library.setAssigned(map);
+    note('success', `Assigned ${got.name}.`, `${element} shows it once written to the checkout.`);
   }));
   const unassign = assigningTo(async e => {
-    await S.files.assign(e.path, null);
-    await S.files.remove(e.path);
-    note('success', `Unassigned ${fileOf(e.path)}.`, `${e.path} is gone, and the drawing is kept.`);
+    const map = await S.library.assigned();
+    delete map[e.path];
+    await S.library.setAssigned(map);
+    note('success', `Unassigned ${fileOf(e.path)}.`, 'The drawing is kept. The element\'s file goes on the next Write to checkout.');
   });
-  // ---- a drawing's file ----
-  const folderOf = p => p.replace(/[^/]*$/, '');
-  const extOf = p => p.match(/\.(png|svg)$/i)[0];
-  // A path in a folder no file has: the name, else it with -2, -3 and on.
-  async function freePath(folder, name, ext) {
+  // ---- a drawing in the library ----
+  const NAME = /^[A-Za-z0-9_][A-Za-z0-9._@-]*$/;
+  const BAD_NAME = 'Use letters, numbers, dots, dashes and underscores, starting with a letter or number.';
+  const baseOf = n => n.replace(/\.png$/i, '');
+  // A name no drawing has: the base, else it with -2, -3 and on.
+  async function freeName(base) {
+    const taken = new Set(await S.library.names());
     for (let n = 1; ; n++) {
-      const at = `${folder}${name}${n === 1 ? '' : `-${n}`}${ext}`;
-      if (!await S.files.exists(at)) return at;
+      const name = `${base}${n === 1 ? '' : `-${n}`}.png`;
+      if (!taken.has(name)) return name;
     }
   }
   const filing = (what, act) => async (...args) => {
@@ -918,13 +929,12 @@
     opening(showGallery)();
   };
 
-  // Rename: a new name in the same folder, the kind kept.
+  // Rename: a new name, its elements following.
   const renameField = $('sprites-rename-name');
   let renaming = null;
   function askRename(got, trigger) {
     renaming = got;
-    renameField.value = fileOf(got.path).replace(/\.(png|svg)$/i, '');
-    $('sprites-rename-ext').textContent = extOf(got.path);
+    renameField.value = baseOf(got.name);
     fieldError('sprites-rename-name', '');
     window.Rux?.modal?.open('sprites-rename-modal', trigger);
     renameField.select();
@@ -932,27 +942,24 @@
   renameField.addEventListener('input', () => fieldError('sprites-rename-name', ''));
   renameField.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('sprites-rename-go').click(); } });
   $('sprites-rename-go').addEventListener('click', async () => {
-    const from = renaming.path, name = renameField.value.trim();
-    const to = `${folderOf(from)}${name}${extOf(from)}`;
+    const from = renaming.name, base = renameField.value.trim();
+    const to = `${base}.png`;
     if (to === from) { window.Rux?.modal?.close('sprites-rename-modal'); return; }
-    const bad = /^[A-Za-z0-9_][A-Za-z0-9._@-]*$/.test(name) ? S.files.checkPath(to) : 'Use letters, numbers, dots, dashes and underscores, starting with a letter or number.';
-    if (bad) { fieldError('sprites-rename-name', bad); return; }
-    if (await S.files.exists(to)) { fieldError('sprites-rename-name', `${fileOf(to)} is already a file here.`); return; }
+    if (!NAME.test(base)) { fieldError('sprites-rename-name', BAD_NAME); return; }
+    if (await S.library.has(to)) { fieldError('sprites-rename-name', `${to} is already a drawing.`); return; }
     window.Rux?.modal?.close('sprites-rename-modal');
     await filing('rename', async () => {
-      await S.files.rename(from, to);
-      S.known.set(S.known.get().map(p => (p === from ? to : p)));
-      if (path === from) { path = to; keep(); }
-      note('success', `Renamed ${fileOf(from)} to ${fileOf(to)}.`);
+      await S.library.rename(from, to);
+      if (drawingName === from) { drawingName = to; keep(); }
+      note('success', `Renamed ${from} to ${to}.`);
     })();
   });
 
-  // Duplicate: a copy beside it, under a free name, shown by no element.
+  // Duplicate: a copy under a free name, shown by no element.
   const duplicate = filing('duplicate', async got => {
-    const to = await freePath(folderOf(got.path), `${fileOf(got.path).replace(/\.(png|svg)$/i, '')}-copy`, extOf(got.path));
-    await S.files.copy(got.path, to);
-    S.known.add(to);
-    note('success', `Made ${fileOf(to)}.`);
+    const to = await freeName(`${baseOf(got.name)}-copy`);
+    await S.library.copy(got.name, to);
+    note('success', `Made ${to}.`);
   });
 
   // A blank drawing the size of the one in hand, saved nowhere, as a step.
@@ -960,51 +967,41 @@
     begin();
     sel = null;
     drawing = { w: drawing.w, h: drawing.h, px: new Int32Array(drawing.w * drawing.h).fill(-1) };
-    path = null;
+    drawingName = null;
     assignTo = null;
     commit(true);
     dirty = false;
     keep();
     show();
   }
-  // The drawing in hand as its file holds it, or blank where it has none.
-  // Opening the file shows the editor, so from the gallery it goes back there.
+  // The drawing in hand as the library holds it, or blank where it has none.
+  // Opening it shows the editor, so from the gallery it goes back there.
   async function discard() {
     const fromGallery = editor.hidden;
-    const [got] = path && S.files.canWrite && await S.files.allowed() ? await S.files.gallery([], [path]) : [];
-    if (got) await load(got); else blank();
+    const held = drawingName && S.library && await S.library.has(drawingName);
+    if (held) await load({ name: drawingName, file: await S.library.get(drawingName) }); else blank();
     if (fromGallery) view('gallery'); else opening(showGallery)();
     note('success', 'Changes discarded.');
   }
 
-  // Delete, after asking: the file goes, and the drawing in hand with it.
+  // Delete, after asking: the drawing leaves the library, and the editor if it is open there.
   let deleting = null;
   function askDelete(got, trigger) {
     deleting = got;
-    $('sprites-delete-what').textContent = fileOf(got.path);
-    $('sprites-delete-open').hidden = got.path !== path;
+    $('sprites-delete-what').textContent = got.name;
+    $('sprites-delete-open').hidden = got.name !== drawingName;
     window.Rux?.modal?.open('sprites-delete-modal', trigger);
   }
   $('sprites-delete-go').addEventListener('click', () => {
     window.Rux?.modal?.close('sprites-delete-modal');
     filing('delete', async () => {
-      const gone = deleting.path;
-      await S.files.remove(gone);
-      S.known.set(S.known.get().filter(p => p !== gone));
-      if (path === gone) blank();
-      note('success', `Deleted ${fileOf(gone)}.`);
+      const gone = deleting.name;
+      await S.library.remove(gone);
+      if (drawingName === gone) blank();
+      note('success', `Deleted ${gone}.`);
     })();
   });
 
-  // A saved drawing's elements, each written again; a drawing started for an
-  // element is assigned to it first.
-  async function spread(art) {
-    if (assignTo) { await S.files.assign(assignTo, art); assignTo = null; }
-    const map = await S.files.assigned();
-    const mine = Object.keys(map).filter(e => map[e] === art);
-    for (const element of mine) await writeTo(element, drawing, pal.space);
-    return mine;
-  }
   $('sprites-browse').addEventListener('click', () => sure(opening(async () => load(await S.files.browse())), $('sprites-browse')));
   $('sprites-to-gallery').addEventListener('click', () => view('gallery'));
 
@@ -1023,75 +1020,85 @@
   window.addEventListener('hashchange', () => view(location.hash === '#draw' ? 'draw' : 'gallery'));
   window.addEventListener('popstate', () => view(location.hash === '#draw' ? 'draw' : 'gallery'));
 
-  // ---- save ----
-  const pathField = $('sprites-save-path'), formatField = $('sprites-format');
-  const pathError = msg => fieldError('sprites-save-path', msg);
-  const extFor = f => (f === 'svg' ? 'svg' : 'png');
-  // The path another file holds that the next Save may write over.
+  // ---- save and download ----
+  const nameField = $('sprites-save-name'), formatField = $('sprites-format');
+  const saveKey = $('sprites-save-go'), downloadKey = $('sprites-download');
+  const nameError = msg => fieldError('sprites-save-name', msg);
+  // The name another drawing holds that the next Save may write over.
   let replacing = null;
-  // A new drawing's name in a folder: `drawing`, or the next no file has,
-  // where the checkout can be read without asking.
-  async function freeName(folder) {
-    if (!S.files.canWrite || !await S.files.allowed()) return 'drawing.png';
-    for (let n = 1; ; n++) {
-      const name = n === 1 ? 'drawing' : `drawing-${n}`;
-      if (!await S.files.exists(`${folder}${name}.png`) && !await S.files.exists(`${folder}${name}.svg`)) return `${name}.png`;
-    }
-  }
   async function openSave() {
     const formats = [...formatField.options];
     formats.forEach(o => { o.hidden = o.disabled = !pal.free && o.value !== 'png1'; });
     if (!pal.free) formatField.value = 'png1';
-    const folder = path ? path.replace(/[^/]*$/, '') : (S.folder.get() || pal.folder);
-    const name = path ? path.split('/').at(-1) : await freeName(folder);
+    nameField.value = baseOf(drawingName ?? (S.library ? await freeName('drawing') : 'drawing'));
     replacing = null;
-    pathField.value = (folder + name).replace(/\.(png|svg)$/, `.${extFor(formatField.value)}`);
-    $('sprites-save-help').textContent = S.files.canWrite
-      ? ['Written straight into the checkout.', pal.space === 'display-p3' ? 'A PNG carries a Display P3 profile; an SVG gives each colour an sRGB one too, for an app that cannot show P3.' : ''].filter(Boolean).join(' ')
-      : 'This browser cannot write into the checkout, so it downloads the file; move it to this path.';
-    pathError('');
+    // With no library, Download is the window's one way to keep the drawing.
+    saveKey.hidden = !S.library;
+    downloadKey.classList.toggle('rux--btn--primary', !S.library);
+    downloadKey.classList.toggle('rux--btn--secondary', !!S.library);
+    $('sprites-save-help').textContent = [
+      S.library ? 'Save keeps it in your library, on every machine you log in on.' : 'With no login there is no library, so Download keeps it.',
+      pal.space === 'display-p3' ? 'A PNG carries a Display P3 profile; an SVG gives each colour an sRGB one too, for an app that cannot show P3.' : '',
+    ].filter(Boolean).join(' ');
+    nameError('');
     window.Rux?.modal?.open('sprites-save-modal', $('sprites-save'));
   }
   $('sprites-save').addEventListener('click', openSave);
-  formatField.addEventListener('change', () => {
-    pathField.value = pathField.value.replace(/\.(png|svg)$/, `.${extFor(formatField.value)}`);
-  });
-  pathField.addEventListener('input', () => { replacing = null; pathError(''); });
-  pathField.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); save(); } });
+  nameField.addEventListener('input', () => { replacing = null; nameError(''); });
+  nameField.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); (S.library ? save : download)(); } });
+  const baseIn = () => {
+    const base = nameField.value.trim();
+    if (!NAME.test(base)) { nameError(BAD_NAME); return null; }
+    return base;
+  };
 
   async function save() {
-    const target = pathField.value.trim();
-    const bad = S.files.checkPath(target);
-    if (bad) { pathError(bad); return; }
-    const format = formatField.value;
-    if (!target.endsWith(`.${extFor(format)}`)) { pathError(`An ${extFor(format).toUpperCase()} ends in .${extFor(format)}.`); return; }
+    const base = baseIn();
+    if (!base) return;
+    const target = `${base}.png`;
     try {
-      // Another file at that path is written over only when Save is pressed again.
-      if (S.files.canWrite && target !== path && target !== replacing && await S.files.exists(target)) {
+      // Another drawing of that name is written over only when Save is pressed again.
+      if (target !== drawingName && target !== replacing && await S.library.has(target)) {
         replacing = target;
-        pathError(`${target} is already a file. Save again to replace it.`);
+        nameError(`${target} is already a drawing. Save again to replace it.`);
         return;
       }
-      const blob = format === 'svg' ? S.files.svg(drawing, pal.space) : await S.files.png(drawing, Number(format.slice(3)), pal.space);
-      if (S.files.canWrite) await S.files.write(target, blob);
-      else S.files.download(target, blob);
-      // The path is the drawing's only when the file holds it as drawn.
-      let shown = [];
-      if (format === 'png1' || format === 'svg') {
-        path = target;
-        if (S.files.canWrite) { S.known.add(target); shown = await spread(target); }
-        dirty = false;
+      await S.library.put(target, await S.files.png(drawing, 1, pal.space));
+      drawingName = target;
+      dirty = false;
+      const map = await S.library.assigned();
+      if (assignTo) {
+        map[assignTo] = target;
+        await S.library.setAssigned(map);
+        assignTo = null;
       }
-      S.folder.set(target.replace(/[^/]*$/, ''));
+      const shown = Object.keys(map).filter(e => map[e] === target);
       keep();
       show();
       window.Rux?.modal?.close('sprites-save-modal');
-      note('success', S.files.canWrite ? `Saved ${target}.` : `Downloaded ${target.split('/').at(-1)}.`, shown.length ? `Written to ${shown.join(' and ')} too.` : '');
+      note('success', `Saved ${target}.`, shown.length ? `${shown.join(' and ')} ${shown.length === 1 ? 'shows' : 'show'} it once written to the checkout.` : '');
     } catch (err) {
-      if (err.name !== 'AbortError') pathError(err.message);
+      nameError(err.message);
     }
   }
-  $('sprites-save-go').addEventListener('click', save);
+  saveKey.addEventListener('click', save);
+
+  async function download() {
+    const base = baseIn();
+    if (!base) return;
+    const format = formatField.value;
+    const scale = format === 'svg' ? 0 : Number(format.slice(3));
+    try {
+      const blob = scale ? await S.files.png(drawing, scale, pal.space) : S.files.svg(drawing, pal.space);
+      const file = `${base}${scale > 1 ? `@${scale}x` : ''}.${scale ? 'png' : 'svg'}`;
+      S.files.download(file, blob);
+      window.Rux?.modal?.close('sprites-save-modal');
+      note('success', `Downloaded ${file}.`);
+    } catch (err) {
+      nameError(err.message);
+    }
+  }
+  downloadKey.addEventListener('click', download);
 
   // ---- keys ----
   const typing = t => t instanceof Element && t.closest('input, select, textarea, [contenteditable]');
@@ -1127,7 +1134,8 @@
     const d = S.draft.load();
     if (d) {
       drawing = { w: d.w, h: d.h, px: d.px };
-      path = d.path ?? null;
+      // A draft from before the library holds a path in the checkout; its file name is the drawing's name.
+      drawingName = d.name ?? d.path?.split('/').at(-1) ?? null;
       assignTo = d.assignTo ?? null;
       dirty = !!d.dirty;
       colour = Number.isInteger(d.colour) ? d.colour : colour;

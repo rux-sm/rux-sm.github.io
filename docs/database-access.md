@@ -35,6 +35,10 @@ The Emu tables, `emu_games`, `emu_saves`, `emu_notes`,
 and their backups are the owner's alone. `emu_files_now` is a view that asks
 as its reader.
 
+Sprites has no table: every rule on its `sprites-library` bucket asks
+`is_owner()`, because the drawings are the owner's until another account is
+given Sprites.
+
 The Pixels tables ask `is_owner()` in `owner_all`, and `pixels_puzzles` adds
 `staff_read`: only the owner makes puzzles and sees the players. A player,
 whether an account or a guest with no account, reaches them only through
@@ -83,12 +87,12 @@ migration does.
 
 ## Files
 
-**Eight buckets.** LN Guide's `ln-confirmations` is private and its rules ask
+**Twelve buckets.** Emu's two and Sprites' one are the owner's, as above. LN Guide's `ln-confirmations` is private and its rules ask
 for the owner. Its `ln-screens` is private and its one rule lets any account
 `can_open_app('ln')` allows read it, because every LN reader sees a task's
 screenshot; atlas writes it with the secret key, so no account does. `notes-tile-files` and `notes-walk-shots` are private and carry
 no rule, so no account reaches them.
-`trip-documents`, `driver-photos` and `company-documents` are private: staff
+`trip-documents`, `driver-photos`, `driver-forms` and `company-documents` are private: staff
 read them through links signed for ten minutes, and the link pages reach a
 trip document through the `trip-document-link` Edge Function, which signs one
 for a document's id. Only staff may upload, replace or delete in any of the

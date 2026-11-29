@@ -40,9 +40,10 @@
    raised surface as Design joins every open inline dropdown. */
 .emu-games__head .rux--dropdown { block-size: var(--rux-layout-size-height-xl); max-block-size: var(--rux-layout-size-height-xl); inline-size: 18rem; }
 /* Its list shows every console the window has room for below it, past the
-   five and a half rows Carbon's list stops at, and scrolls only past that;
-   each row holds a logo 32px tall. */
-.emu-games__head .rux--list-box--expanded .rux--list-box__menu { max-block-size: none; }
+   five and a half rows Carbon's list stops at, and scrolls only past that,
+   so it always opens downward over the wall; library.js measures the room
+   as --emu-room. Each row holds a logo 32px tall. */
+.emu-games__head .rux--list-box--expanded .rux--list-box__menu { max-block-size: var(--emu-room, calc(var(--rux-layout-size-height-local) * 5.5)); }
 .emu-games__head .rux--list-box__menu-item { block-size: auto; }
 .emu-games__head .rux--list-box__menu-item__option { block-size: auto; padding-block: var(--rux-spacing-03); }
 .emu-games__head .rux--btn { border-radius: 0; }

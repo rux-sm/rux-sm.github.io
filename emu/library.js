@@ -356,6 +356,16 @@
     renderPicker();
   });
   $('emu-consoles-pick').addEventListener('contextmenu', e => { if (!helper || !chosen) return; e.preventDefault(); openMenu(e.currentTarget); });
+  // The room below the field, which app.css lets the list of consoles fill,
+  // so it shows as many as fit and always opens downward, over the wall:
+  // read as the page lays out, and again just before a press opens it.
+  const roomBelow = () => {
+    const box = $('emu-consoles-box');
+    box.style.setProperty('--emu-room', `${Math.max(0, Math.floor(window.innerHeight - box.getBoundingClientRect().bottom - 16))}px`);
+  };
+  for (const type of ['pointerdown', 'keydown']) $('emu-consoles-box').addEventListener(type, roomBelow, true);
+  window.addEventListener('resize', roomBelow);
+  requestAnimationFrame(roomBelow);
 
   // A console is always chosen, the first where none is yet.
   function keepShown() {

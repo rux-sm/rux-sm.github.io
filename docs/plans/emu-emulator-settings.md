@@ -45,10 +45,8 @@ writes them on this Mac; what is left is reaching the other Mac.
 - **The profile's Settings part shows each choice** as a Carbon dropdown or
   toggle in plain words, with this Mac's value beside it when it differs,
   read through the helper.
-- **Smoothing waits for Gopher64 1.2.2,** because 1.2.1 draws SSAA with
-  integer scaling too small.
-- **Per-game settings and cheats, such as a game's 60 fps cheat, are left
-  out:** they belong to the game's panel and need their own plan.
+- **Per-game patches, such as a game's 60 fps cheat, are left out:** they
+  belong to the game's panel, as `docs/plans/emu-game-patches.md` has it.
 
 ## Questions
 
@@ -56,7 +54,7 @@ None.
 
 ## Tasks
 
-- [ ] Put Gopher64 1.2.2 in the games share's `emulators` folder, from its
+- [ ] Put Gopher64 1.2.4 in the games share's `emulators` folder, from its
   releases page, for Supabase and both Macs; this needs the home network.
 - [ ] Put Rux Emu Helper 56 on the games share, for Supabase and the other
   Mac; this Mac runs it.

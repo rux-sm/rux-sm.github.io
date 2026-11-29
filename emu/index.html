@@ -185,9 +185,10 @@
           <!-- The body: the console, the chosen game and the controller,
                three even tiles over the chosen console's games. -->
           <div class="emu-body">
-            <!-- The console: its logo, which opens the list of consoles, how
-                 many games it has, the strip, the page's one place for
-                 words, and Full screen and Sound at its foot. -->
+            <!-- The console: its logo, which opens the consoles as a grid of
+                 logos, its drawing in pixels, the strip, the page's one
+                 place for words, and at its foot how many games it has, with
+                 Full screen and Sound at its end. -->
             <div class="emu-console" role="group" aria-label="Console">
               <div class="rux--list-box__wrapper rux--dropdown__wrapper--inline rux--list-box__wrapper--inline">
                 <label class="rux--label rux--visually-hidden" id="emu-consoles-label">Console</label>
@@ -199,7 +200,7 @@
                   <ul class="rux--list-box__menu" id="emu-consoles" role="listbox" aria-labelledby="emu-consoles-label" hidden></ul>
                 </div>
               </div>
-              <p class="emu-console__count" id="emu-games-count"></p>
+              <div class="emu-console__kit" id="emu-console-kit"><img class="emu-console__art" id="emu-console-art" alt=""></div>
               <div class="emu-strip" id="emu-strip" hidden>
                 <ul class="emu-strip__facts" role="list" id="emu-strip-facts" aria-label="This Mac"></ul>
                 <div class="emu-strip__said">
@@ -208,6 +209,7 @@
                 </div>
               </div>
               <div class="emu-console__end">
+                <p class="emu-console__count" id="emu-games-count"></p>
                 <span class="rux--tooltip rux--icon-tooltip rux--popover-container rux--popover--bottom-end rux--popover--caret rux--popover--high-contrast">
                   <span class="rux--tooltip-trigger__wrapper"><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="emu-full" aria-label="Full screen" aria-pressed="true" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-open_in_full"/></svg></button></span>
                   <span class="rux--popover"><span class="rux--popover-content rux--tooltip-content">Full screen</span><span class="rux--popover-caret"></span></span>
@@ -218,12 +220,11 @@
                 </span>
               </div>
             </div>
-            <!-- The chosen game: its name across the top; under it its
-                 screenshot and beside that the
-                 facts libretro has, then when it was last played, its
-                 region and size; its description; its save, a list opening
-                 down from it, and beside it the one next move; the game's
-                 menu opens from a right-click on its cover. -->
+            <!-- The chosen game, over its screenshot: its name across the
+                 top; under it the facts libretro has and when it was last
+                 played; at its foot its save, a list opening down from it,
+                 and beside it the one next move; the game's menu opens from
+                 a right-click on its cover. -->
             <div class="emu-chosen" id="emu-chosen" role="group" aria-labelledby="emu-chosen-name">
               <h2 class="emu-chosen__name" id="emu-chosen-name"><span class="rux--skeleton__text emu-skel-name" aria-hidden="true"></span></h2>
               <div class="emu-chosen__frame"><div class="emu-chosen__art" id="emu-chosen-art"></div></div>

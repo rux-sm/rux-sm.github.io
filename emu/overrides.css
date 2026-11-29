@@ -29,22 +29,24 @@
 .emu-pop .rux--contained-list-item__content { display: flex; align-items: center; }
 .emu-pop .rux--contained-list-item--with-action .rux--contained-list-item__content { padding-inline-end: var(--rux-spacing-09); }
 
-/* The console's dropdown and buttons are square, except where they meet the
-   tile's corners, which they follow inside its edge: the dropdown its top
-   two, Sound its foot's end. */
-.emu-console .rux--dropdown--inline { border-radius: 0; border-start-start-radius: max(0px, var(--emu-tile-radius, 0px) - 1px); border-start-end-radius: max(0px, var(--emu-tile-radius, 0px) - 1px); }
+/* The console's dropdown is shaped as the tile's other controls are. */
+.emu-console .rux--dropdown--inline { border-radius: var(--emu-kit-radius, 0); }
 /* Its dropdown is Carbon's 64px size, past the 48px Carbon's dropdown stops
    at, so a console's logo has room, and the tile's width, its list opening
    at that width, not Carbon's least, the two one raised surface as Design
    joins every open inline dropdown. */
 .emu-console .rux--dropdown { block-size: var(--rux-layout-size-height-xl); max-block-size: var(--rux-layout-size-height-xl); inline-size: 100%; }
 .emu-console .rux--dropdown--inline .rux--list-box__menu { min-inline-size: 0; }
-/* Its list shows every console the window has room for below it, past the
-   five and a half rows Carbon's list stops at, and scrolls only past that,
-   so it always opens downward over the wall; library.js measures the room
-   as --emu-room. Each row holds a logo 32px tall. */
-.emu-console .rux--list-box--expanded .rux--list-box__menu { max-block-size: var(--emu-room, calc(var(--rux-layout-size-height-local) * 5.5)); }
-.emu-console .rux--list-box__menu-item { block-size: auto; }
-.emu-console .rux--list-box__menu-item__option { block-size: auto; padding-block: var(--rux-spacing-03); }
-.emu-console .rux--btn { border-radius: 0; }
-.emu-console__end > :last-child .rux--btn { border-end-end-radius: max(0px, var(--emu-tile-radius, 0px) - 1px); }
+/* Its list is a grid of logos, three a row, every console at once where the
+   window has room below it, and scrolls only past that, so it always opens
+   downward over the wall; library.js measures the room as --emu-room. Each
+   logo stands in the middle of its cell, 48px tall at most and no wider
+   than the cell; the chosen one is marked by its cell, so Carbon's tick and
+   the lines between rows go. */
+.emu-console .rux--list-box--expanded .rux--list-box__menu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-block-size: var(--emu-room, calc(var(--rux-layout-size-height-local) * 5.5)); }
+.emu-console .rux--list-box__menu-item { block-size: auto; min-inline-size: 0; }
+.emu-console .rux--list-box__menu-item__option { block-size: auto; min-block-size: 5rem; margin: 0; padding: var(--rux-spacing-05) var(--rux-spacing-03); border-block-start: 0; display: flex; align-items: center; justify-content: center; }
+.emu-console .rux--list-box__menu .emu-option { justify-content: center; inline-size: 100%; }
+.emu-console .rux--list-box__menu .emu-mark { --emu-mark-h: 3rem; max-inline-size: 100%; }
+.emu-console .rux--list-box__menu .rux--list-box__menu-item__selected-icon { display: none; }
+.emu-console .rux--btn { border-radius: var(--emu-kit-radius, 0); }

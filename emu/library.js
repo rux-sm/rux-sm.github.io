@@ -291,13 +291,12 @@
       ...(worst ? [indicator(worst[0], worst[1], 'emu-strip__sum', worst[2])] : []));
   }
   // THE CONSOLES, Carbon's inline dropdown, which Design's list-box.js opens
-  // and moves in: its field the chosen console's drawing and wordmark over
-  // its games, its options every console, each its drawing and its name, the
-  // chosen one selected. One not set up is faded. The power light, on the
-  // drawing, is lit while it is set up and flashes while it is set up or
-  // removed. The field's drawing is where a game goes in, shakes and is
-  // dropped.
-  const kitOf = system => (system === chosen ? $('emu-consoles-pick') : null);
+  // and moves in: its field the chosen console's logo, its options every
+  // console's logo, a grid of them, the chosen one selected. Under the field
+  // stands the chosen console's drawing in pixels, from brand/consoles/,
+  // which shakes its head when the console refuses. One not set up is faded,
+  // and one being set up or removed fades on and off.
+  const kitOf = system => (system === chosen ? $('emu-console-kit') : null);
   function renderConsoles() {
     redraw($('emu-consoles'), ...consoles().map(system => {
       const state = stateOf(system);
@@ -307,9 +306,9 @@
       li.dataset.console = system;
       li.dataset.ruxText = R.systemName(system);
       li.title = BUSY[state]?.(system) ?? '';
-      // Its picture where it has one, then its logo, or its name where it has none, as the field shows it.
+      // Its logo alone, or its name where it has none, as the field shows it.
       const line = el('span', 'emu-option');
-      line.append(...pictureOf(system), markOf(system) ?? el('span', 'emu-option__name', R.systemName(system)));
+      line.append(markOf(system) ?? el('span', 'emu-option__name', R.systemName(system)));
       if (markOf(system)) line.append(el('span', 'rux--visually-hidden', R.systemName(system)));
       if (state === 'away') line.append(el('span', 'rux--visually-hidden', ', not set up'));
       const option = el('div', 'rux--list-box__menu-item__option');
@@ -341,10 +340,12 @@
     field.title = BUSY[state]?.(chosen) ?? '';
     const name = R.systemName(chosen);
     const line = el('span', 'emu-option emu-option--field');
-    line.append(...pictureOf(chosen), markOf(chosen) ?? el('span', 'emu-option__name', name));
+    line.append(markOf(chosen) ?? el('span', 'emu-option__name', name));
     if (markOf(chosen)) line.append(el('span', 'rux--visually-hidden', name));
     if (state === 'away') line.append(el('span', 'rux--visually-hidden', ', not set up'));
     field.querySelector('.rux--list-box__label').replaceChildren(line);
+    $('emu-console-kit').className = `emu-console__kit emu-kit--${state}`;
+    $('emu-console-art').src = `brand/consoles/${chosen}.png`;
     $('emu-games-h').textContent = name;
   }
   // A console chosen from the list, or the chosen one again, which Design's
@@ -396,11 +397,6 @@
     marks = new Map([...new DOMParser().parseFromString(text, 'image/svg+xml').querySelectorAll('symbol')].map(s => [s.id, s]));
     if (chosen) renderGames();
   }).catch(error => console.error(error));
-  // A console's own 32-pixel picture, in brand/icons/, as a list of one, or
-  // none where it has no picture yet.
-  const PICTURES = new Set(['nes']);
-  const pictureOf = system => (PICTURES.has(system)
-    ? [Object.assign(el('img', 'emu-option__picture'), { src: `brand/icons/${system}.png`, alt: '' })] : []);
   // A console's logo, drawn in the text colour, with its width over its
   // height, --emu-mark-r, which app.css sizes it by; null where it has none.
   function markOf(system) {

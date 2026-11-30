@@ -29,14 +29,20 @@ ask `is_owner()` in `owner_read` and `owner_all`, and so does their private
 bucket `ln-confirmations`: a screen's whole text rests on Infor's help, so no
 other account reads it.
 
-The Emu tables, `emu_games`, `emu_saves`, `emu_notes`, `emu_scan`,
-`emu_macs`, `emu_files`, `emu_cards`, `emu_controllers`, `emu_prefs` and
-`emu_info`, ask `is_owner()` in `owner_all`, and so does every rule on the
-`emu-backups` and `emu-collection` buckets: the game collection, its saves
-and their backups are the owner's alone. `emu_files_now` is a view that asks
-as its reader. `emu_is_member()` asks `can_open_app('emu')`, and only the
-home server's download check calls it, so an account given Emu downloads
-games and reads no table.
+Emu's own rows, in `emu_saves`, `emu_macs`, `emu_cards` and `emu_files`,
+carry the account they belong to and ask, in `own_all`, that it is the
+reader's and that `emu_is_member()` lets the reader in, which asks
+`can_open_app('emu')`, so an account the owner ticks Emu for on the Account
+page keeps its own saves; `owner_add` lets the owner add a row for any
+account. The shared rows, `emu_files` with no account, every BIOS, installer
+and picture, and the tables `emu_games`, `emu_info`, `emu_notes`,
+`emu_scan`, `emu_prefs` and `emu_controllers`, are read by every member in
+`member_read` and changed by the owner alone in `owner_all`.
+`emu_files_now` is a view that asks as its reader. On the `emu-collection`
+bucket a member reads bytes only that a row it may read names, adds and
+replaces them, and deletes them only when `emu_sha1_used()`, which sees
+every account's rows, says no row names them. The `emu-backups` bucket's
+rules ask `is_owner()`, since its folders name no account.
 
 Sprites has no table: every rule on its `sprites-library` bucket asks
 `is_owner()`, because the drawings are the owner's until another account is
@@ -90,7 +96,7 @@ migration does.
 
 ## Files
 
-**Twelve buckets.** Emu's two and Sprites' one are the owner's, as above. LN Guide's `ln-confirmations` is private and its rules ask
+**Twelve buckets.** Emu's `emu-backups` and Sprites' one are the owner's, and Emu's `emu-collection` its members', as above. LN Guide's `ln-confirmations` is private and its rules ask
 for the owner. Its `ln-screens` is private and its one rule lets any account
 `can_open_app('ln')` allows read it, because every LN reader sees a task's
 screenshot; atlas writes it with the secret key, so no account does. `notes-tile-files` and `notes-walk-shots` are private and carry

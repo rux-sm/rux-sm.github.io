@@ -60,9 +60,6 @@ console has. The saves this builds on are
   yes.
 - **The server's copy keeps each account's files in a folder of its login,**
   beside the shared ones, which stay under `owner`.
-- **The keys change without stopping a carry:** the column, its rows and
-  the new keys come first while the old keys still hold, the page and the
-  scan then write by the new keys, and the old keys and `owner_all` go last.
 - **The helper keeps no log-in, as now,** and carries for whichever account
   the page is signed in as; it remembers each save's last carry per account,
   so two accounts on one Mac do not take each other's saves.
@@ -82,13 +79,8 @@ None open.
 
 After the saves are carried for the owner, in this order:
 
-- [ ] Once every page and the nightly scan write by the account keys, take
-  off the old keys and `owner_all` from `emu_saves`, `emu_cards`, `emu_macs`
-  and `emu_files`, and set each table's and the `emu-collection` bucket's
-  rule.
 - [ ] Gather a Mac's saves into `<account>/macs/` in `emu-backups`, move the
   owner's there, and set that bucket's rule.
-- [ ] Open the collection's tables and shared files to a member to read.
 - [ ] Have the page read and carry as the signed-in account, and hide what
   is the owner's alone from a member.
 - [ ] Add Copy to on the Saves page, for the owner.

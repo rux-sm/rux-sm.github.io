@@ -815,6 +815,8 @@
   function writeSave() {
     const g = game;
     const show = (name, note = '', { off = false, hidden = false } = {}) => {
+      // A game not on this Mac shows Save only where there is one to choose.
+      hidden ||= off && !isHere(g);
       $('emu-save').hidden = hidden;
       saveBox.classList.toggle('rux--dropdown--disabled', off);
       $('emu-save-pick').disabled = off;

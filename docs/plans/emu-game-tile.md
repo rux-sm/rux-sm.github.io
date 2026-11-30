@@ -9,14 +9,12 @@ type: plan
 The chosen game's tile and the controllers tile in Emu's Library are
 built: the save as Design's dropdown, Manual in the game's menu, the clip
 after four seconds, the version line, and a box for each controller playing
-with its controller's picture, Your pick, and the smaller Buttons window.
-What is left:
+with its controller's picture, Your pick, the smaller Buttons window, and
+the controllers inside the console's tile. What is left:
 
 - **The hard drive** in place of save data, for consoles that save to their
   own memory.
 - **The 3DS's version,** once its updates can be read.
-- **Two tiles, not three:** the controllers join the console's tile, so
-  the game's tile is wider.
 
 The code is `emu/library.js`, `emu/index.html`, `emu/app.css` and the scan
 in `emu/scan.js`.
@@ -34,19 +32,8 @@ in `emu/scan.js`.
   `emu/scan.js` from the published site when it starts and keeps it as
   `match.newest`; until it does, the line says the version alone.
 
-- **The console's tile is the picker across its top, and under it the
-  console's drawing and the controllers side by side, half each,** as rux
-  sketched: one controller fills its half, two stack. The drawing's box
-  keeps the console's Settings in its corner.
-- **There are two layouts, chosen by the window's width:** where there is
-  room, the console's tile with the game's tile beside it; where there is
-  not, the game's tile under it, as on a phone. The games stand under both.
-
 ## Questions
 
-- **What do three or four controllers do in their half?** Four rows of 48px
-  make the tile, and so the row, taller. Suggested: they stay 48px rows and
-  the row grows only then, since a smaller row would cut the names.
 
 - **Should the Problems page stop calling an older printing a problem?** It
   says `Newer: …` today for a disc or cartridge game with a later revision,
@@ -65,8 +52,5 @@ in `emu/scan.js`.
 - [ ] rux draws the hard drive, 32x32, for consoles that save to their own
       memory; the console-art session reviews it and brings it into
       `emu/brand/saves/hard-drive.png`, and Save shows it for those consoles.
-- [ ] Move the controllers into the console's tile beside its drawing, the
-      game's tile beside it or under it by width, and check one, two and
-      four controllers in both layouts.
 - [ ] Show the 3DS's version line as an update console's, once its update
       can be read.

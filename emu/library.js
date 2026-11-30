@@ -1141,7 +1141,8 @@
     list.classList.toggle('emu-pad__list--few', shown.length <= 2);
     list.replaceChildren(...shown.map(([player, h]) => {
       if (!h) return padSlot(player, 'No controller', el('span', 'emu-row__sub', 'Press a button to join'), 'none');
-      const fixer = h.status.fix ? el('button', 'rux--btn rux--btn--tertiary rux--btn--sm emu-slot__fix', 'Fix it') : null;
+      // Two by two a box has no room for Fix it; the box opens the map, where Set up fixes it.
+      const fixer = h.status.fix && shown.length <= 2 ? el('button', 'rux--btn rux--btn--tertiary rux--btn--sm emu-slot__fix', 'Fix it') : null;
       if (fixer) {
         fixer.type = 'button';
         fixer.setAttribute('aria-label', `Fix ${h.name} as player ${player}`);

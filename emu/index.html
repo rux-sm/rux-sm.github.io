@@ -172,18 +172,19 @@
           <p>No scan yet. The server scans every night.</p>
         </div>
 
-        <!-- The Library, from library.js: four tiles, standing from the
+        <!-- The Library, from library.js: three tiles, standing from the
              first paint with Carbon's skeletons in them until library.js has
              read the collection and this Mac. -->
         <div class="emu-library emu-library--mac emu-library--loading" id="emu-library" aria-busy="true">
-          <!-- The body: the console, the chosen game and the controller,
-               three even tiles over the chosen console's games. -->
+          <!-- The body: the console with its controllers, and the chosen
+               game, two tiles over the chosen console's games. -->
           <div class="emu-body">
             <!-- The console: its logo, in its own colours where it has them,
                  which opens the consoles as a grid of logos under it, one
-                 surface with it; under it a box a layer up, its drawing in
-                 pixels and in its corner Settings, which opens the console's
-                 menu; then the strip, the page's one place for words. -->
+                 surface with it; under it, side by side, a box a layer up,
+                 its drawing in pixels and in its corner Settings, which
+                 opens the console's menu, and the controllers; then the
+                 strip, the page's one place for words. -->
             <div class="emu-console" role="group" aria-label="Console">
               <div class="rux--list-box__wrapper rux--dropdown__wrapper--inline rux--list-box__wrapper--inline">
                 <label class="rux--label rux--visually-hidden" id="emu-consoles-label">Console</label>
@@ -195,9 +196,19 @@
                   <ul class="rux--list-box__menu" id="emu-consoles" role="listbox" aria-labelledby="emu-consoles-label" hidden></ul>
                 </div>
               </div>
-              <div class="emu-console__box">
-                <div class="emu-console__kit" id="emu-console-kit"><span class="rux--skeleton__placeholder emu-skel-art" aria-hidden="true"></span><img class="emu-console__art" id="emu-console-art" alt=""></div>
-                <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md emu-console__settings" id="emu-console-settings" aria-label="Settings" title="Settings" aria-haspopup="true" aria-expanded="false" aria-controls="emu-console-menu" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-settings"/></svg></button>
+              <div class="emu-console__pair">
+                <div class="emu-console__box">
+                  <div class="emu-console__kit" id="emu-console-kit"><span class="rux--skeleton__placeholder emu-skel-art" aria-hidden="true"></span><img class="emu-console__art" id="emu-console-art" alt=""></div>
+                  <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md emu-console__settings" id="emu-console-settings" aria-label="Settings" title="Settings" aria-haspopup="true" aria-expanded="false" aria-controls="emu-console-menu" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-settings"/></svg></button>
+                </div>
+                <!-- The controllers: a box for each controller playing the chosen
+                     console, or one saying how to join, and where its buttons are set. -->
+                <section class="emu-pad" id="emu-pad" aria-labelledby="emu-pad-h">
+                  <h2 class="rux--visually-hidden" id="emu-pad-h">Controllers</h2>
+                  <ul class="emu-pad__list" role="list" id="emu-pad-list">
+                    <li class="emu-skel-pad" aria-hidden="true"><span class="rux--skeleton__placeholder emu-skel-pad__icon"></span><span class="emu-skel-pad__lines"><span class="rux--skeleton__text emu-skel-line"></span><span class="rux--skeleton__text emu-skel-line emu-skel-line--short"></span></span></li>
+                  </ul>
+                </section>
               </div>
               <div class="emu-strip" id="emu-strip" hidden>
                 <ul class="emu-strip__facts" role="list" id="emu-strip-facts" aria-label="This Mac"></ul>
@@ -240,14 +251,6 @@
                 </div>
               </div>
             </div>
-            <!-- The controllers: a box for each controller playing the chosen
-                 console, or one saying how to join, and where its buttons are set. -->
-            <section class="emu-pad" id="emu-pad" aria-labelledby="emu-pad-h">
-              <h2 class="rux--visually-hidden" id="emu-pad-h">Controllers</h2>
-              <ul class="emu-pad__list" role="list" id="emu-pad-list">
-                <li class="emu-skel-pad" aria-hidden="true"><span class="rux--skeleton__placeholder emu-skel-pad__icon"></span><span class="emu-skel-pad__lines"><span class="rux--skeleton__text emu-skel-line"></span><span class="rux--skeleton__text emu-skel-line emu-skel-line--short"></span></span></li>
-              </ul>
-            </section>
             <section class="emu-games" aria-labelledby="emu-games-h">
               <h2 class="rux--visually-hidden" id="emu-games-h">Games</h2>
               <div class="emu-games__scroll">

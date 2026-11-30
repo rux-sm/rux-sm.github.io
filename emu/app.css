@@ -104,11 +104,10 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    Without the helper it is the wall alone, as tall as its games. Each tile is a surface a layer up from the page, square or rounded
    and lined as the theme's tiles are (theme.css), as the scheduler's board
    and roster are, 16px apart, Carbon's narrow gutter. */
-/* THE ROW: the chosen game and the controllers side by side share one
-   grid, rows of Carbon's large height with a 16px gap, so the name, its
-   facts, Save and Play stand level with players 1 to 4 at every width. */
+/* Rows of Carbon's large height with a 16px gap, the chosen game's and the
+   controllers'. */
 .emu-library { display: flex; flex-direction: column; --emu-row: var(--rux-layout-size-height-lg); --emu-row-gap: var(--rux-spacing-05); }
-.emu-console, .emu-chosen, .emu-pad, .emu-games { background: var(--rux-layer-01); border: var(--emu-tile-edge, 0 solid transparent); border-radius: var(--emu-tile-radius, 0); }
+.emu-console, .emu-chosen, .emu-games { background: var(--rux-layer-01); border: var(--emu-tile-edge, 0 solid transparent); border-radius: var(--emu-tile-radius, 0); }
 .emu-library[hidden] { display: none; }
 .emu-library--mac { block-size: max(28rem, 100dvh - var(--emu-header, 3rem) - 4rem - var(--frame-safe-bottom)); }
 /* THE STRIP: the page's one place for words, in the console's tile.
@@ -138,25 +137,20 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 }
 @media (min-width: 66rem) { .emu-strip__sum { display: none; } }
 /* THE BODY lays the tiles out at Carbon's breakpoints, where the site's
-   other apps turn. From 82rem, its x-large, the console, the chosen game
-   and the controller are three tiles along the top over the wall, the
-   console and the controller at most 24rem, room for the widest logo in
-   the console's field and the drawing beside its settings, and the game
-   taking the rest. From 42rem, its medium, the console, at most 24rem,
-   and the game share the top, the
-   controller runs across under them, and the wall under all three, at
-   least 18rem tall, the page scrolling where the window is shorter. Under
-   42rem each tile is a row: the console, the controller, then the game
-   just over the wall it plays from; the page scrolls whole there, so the
-   wall is never squeezed out. A tile's content never squeezes; the tiles
-   move instead. Without the helper, as on the phone, it is the console
-   over the wall. */
-.emu-body { flex: 1; min-block-size: 0; display: grid; gap: var(--rux-spacing-05); grid-template-columns: minmax(0, 24rem) minmax(0, 1fr) minmax(0, 24rem); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "console chosen pad" "games games games"; }
+   other apps turn, in one of two ways. From 82rem, its x-large, the
+   console with its controllers and the chosen game share the top, half
+   each, over the wall. Under it the game stands under the console and the
+   wall under both, at least 18rem tall, the page scrolling where the
+   window is shorter; under 42rem the page scrolls whole, so the wall is
+   never squeezed out. A tile's content never squeezes; the tiles move
+   instead. Without the helper, as on the phone, it is the console over
+   the wall. */
+.emu-body { flex: 1; min-block-size: 0; display: grid; gap: var(--rux-spacing-05); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "console chosen" "games games"; }
 @media (max-width: 81.98rem) {
-  .emu-body { grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); grid-template-rows: auto auto minmax(18rem, 1fr); grid-template-areas: "console chosen" "pad pad" "games games"; }
+  .emu-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(18rem, 1fr); grid-template-areas: "console" "chosen" "games"; }
 }
 @media (max-width: 41.98rem) {
-  .emu-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "console" "pad" "chosen" "games"; }
+  .emu-body { grid-template-rows: none; }
   .emu-library--mac { block-size: auto; }
 }
 .emu-library:not(.emu-library--mac) .emu-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "console" "games"; }
@@ -194,15 +188,18 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 /* THE CONSOLE, its own tile, 16px in as the other tiles are: its dropdown
    across the top, 80px tall as each logo in the grid it opens is, its logo
    on the selected layer as the chosen logo stands in the grid; 16px under
-   it a box a layer up filling the room left, as the controller tile's
-   boxes stand, at least room for a 32 by 32 drawing three screen pixels a
-   pixel with 16px above and below, which sets the top row's height: the
-   console's drawing in its middle, three screen pixels a pixel at most,
-   as library.js fits it, and Settings in its corner, which opens the console's menu; then the
-   strip. Without the helper there is no Settings. */
+   it, half each, a box a layer up and the controllers. The box is 144px at
+   least, room for two controllers' boxes 16px in and 8px apart beside it,
+   and for a 32 by 32 drawing three screen pixels a pixel with 16px above
+   and below, which sets the top row's height: the console's drawing in its
+   middle, three screen pixels a pixel at most, as library.js fits it, and
+   Settings in its corner, which opens the console's menu. Then the strip.
+   Without the helper there are no controllers and no Settings, and the
+   box takes the whole width. */
 .emu-console { grid-area: console; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-05); padding: var(--rux-spacing-05); }
 .emu-console .rux--list-box__field .rux--list-box__label { display: flex; align-items: center; justify-content: center; inline-size: 100%; block-size: 100%; }
-.emu-console__box { position: relative; flex: 1; min-block-size: calc(32px * 3 + 2 * var(--rux-spacing-05)); background: var(--rux-layer-02); border-radius: var(--emu-kit-radius, 0); }
+.emu-console__pair { flex: 1; min-block-size: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--rux-spacing-05); }
+.emu-console__box { position: relative; min-block-size: 9rem; background: var(--rux-layer-02); border-radius: var(--emu-kit-radius, 0); }
 .emu-console__box > .emu-console__kit { position: absolute; inset: var(--rux-spacing-05); display: grid; place-items: center; }
 .emu-console__settings { position: absolute; inset-block-start: var(--rux-spacing-03); inset-inline-end: var(--rux-spacing-03); }
 .emu-console__settings[hidden] { display: none; }
@@ -214,7 +211,8 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 @media (max-width: 41.98rem) {
   .emu-console { display: grid; grid-template-columns: minmax(0, 1fr) 5rem; }
   .emu-console:has(#emu-console-settings[hidden]) { grid-template-columns: minmax(0, 1fr); }
-  .emu-console > .emu-strip { grid-column: 1 / -1; }
+  .emu-console__pair { display: contents; }
+  .emu-console > .emu-strip, .emu-console__pair > .emu-pad { grid-column: 1 / -1; }
   .emu-console__kit--field { display: grid; }
   .emu-console__box { display: contents; }
   .emu-console__box > .emu-console__kit { display: none; }
@@ -352,25 +350,17 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
   .emu-chosen { grid-template-rows: none; grid-template-areas: "name name" "main media" "picks picks"; align-items: start; }
   .emu-chosen__name { font-size: var(--rux-heading-03-font-size); font-weight: var(--rux-heading-03-font-weight); line-height: var(--rux-heading-03-line-height); letter-spacing: var(--rux-heading-03-letter-spacing); }
 }
-/* THE CONTROLLER TILE: a box for each controller playing, on Carbon's
-   next layer, at least one and never more than the console has players:
-   the picture of the controller the game is played with, the player's
-   number on its corner, beside the controller playing over its status on
-   Carbon's icon indicator, or the plain gamepad, faded, beside No
-   controller. A box holding a controller is a button opening its map,
-   hovered as a layer-02 control. The boxes stand 8px apart, in a column
-   filling the row the console sets; where the tile runs across under the
-   console and the game, side by side, and under 66rem, Carbon's large,
-   where four would wrap a status, two by two. */
-.emu-pad { grid-area: pad; min-inline-size: 0; display: flex; flex-direction: column; padding: var(--rux-spacing-05); }
+/* THE CONTROLLERS, in the console's tile beside its drawing: a box for
+   each controller playing, on Carbon's next layer, at least one and never
+   more than the console has players: the picture of the controller the
+   game is played with, the player's number on its corner, beside the
+   controller playing over its status on Carbon's icon indicator, or the
+   plain gamepad, faded, beside No controller. A box holding a controller
+   is a button opening its map, hovered as a layer-02 control. One box
+   fills the half, two stack, three or four stand two by two, 8px apart. */
+.emu-pad { min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; }
 .emu-pad__list { flex: 1; list-style: none; display: grid; grid-auto-rows: minmax(var(--emu-row), 1fr); gap: var(--rux-spacing-03); }
-@media (max-width: 81.98rem) {
-  .emu-pad__list { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-auto-rows: var(--emu-row); }
-}
-@media (max-width: 65.98rem) {
-  .emu-pad__list { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .emu-pad__list > :only-child { grid-column: 1 / -1; }
-}
+.emu-pad__list:not(.emu-pad__list--few) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* A box and, where it needs one, its Fix it button share the box's background. */
 .emu-slot { display: flex; align-items: center; min-block-size: 0; background: var(--rux-layer-02); border-radius: var(--emu-kit-radius, 0); }
 .emu-slot__fix { flex: none; margin-inline-end: var(--rux-spacing-03); }
@@ -388,29 +378,35 @@ button.emu-slot__box:focus-visible { outline: 2px solid var(--rux-focus); outlin
 .emu-slot__box { --emu-slot-fill: var(--rux-layer-02); }
 button.emu-slot__box:hover { --emu-slot-fill: var(--rux-layer-hover-02); }
 .emu-slot__mark { position: relative; flex: none; display: flex; justify-content: center; inline-size: 2rem; margin-inline-end: var(--rux-spacing-03); }
-.emu-slot__pic { display: block; block-size: 2rem; inline-size: 100%; object-fit: contain; }
 .emu-slot__number { position: absolute; inset-block-end: -6px; inset-inline-end: -8px; min-inline-size: 14px; padding: 0 2px; background: var(--emu-slot-fill); color: var(--rux-text-primary); font-size: var(--rux-label-01-font-size); font-weight: 600; line-height: 14px; text-align: center; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .emu-slot--none .emu-slot__icon { color: var(--rux-icon-disabled); }
 .emu-slot__player { font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .emu-slot .rux--icon-indicator { min-inline-size: 0; }
-/* One or two boxes in the tile's column: each picture reaches the box's
-   16px padding, top and bottom, at its own shape, its number on its corner.
-   One box stacks its picture over its name and status, the picture filling
-   what the words leave, the plain gamepad standing larger, and its Fix it
-   under the words. */
-@media (min-width: 82rem) {
-  .emu-pad__list--few .emu-slot__box { padding-block: var(--rux-spacing-05); }
-  .emu-pad__list--few .emu-slot__mark--pic { align-self: stretch; inline-size: auto; min-block-size: 0; aspect-ratio: var(--emu-pic-shape, 1); }
-  .emu-pad__list--few .emu-slot__pic { position: absolute; inset: 0; block-size: 100%; }
-  .emu-pad__list--few .emu-slot__number { inset-block-end: -4px; inset-inline-end: -10px; min-inline-size: 18px; font-size: var(--rux-body-compact-01-font-size); line-height: 18px; }
-  .emu-pad__list--few > .emu-slot:only-child { flex-direction: column; }
-  .emu-pad__list--few > :only-child .emu-slot__box { inline-size: 100%; flex-direction: column; justify-content: center; text-align: center; }
-  .emu-pad__list--few > :only-child .emu-slot__mark { inline-size: auto; margin: 0; }
-  .emu-pad__list--few > :only-child .emu-slot__mark--pic { flex: 1 1 0; align-self: center; max-inline-size: 100%; }
-  .emu-pad__list--few > :only-child .emu-slot__icon { inline-size: 3rem; block-size: 3rem; }
-  .emu-pad__list--few > :only-child .emu-row__main { justify-items: center; max-inline-size: 100%; }
-  .emu-pad__list--few > :only-child .emu-slot__fix { margin: 0 0 var(--rux-spacing-05); }
-}
+/* Each picture reaches the box's padding, top and bottom, at its own
+   shape, its number on its corner: 16px with one or two boxes, 8px two by
+   two. One box stacks its picture over its name and status, the picture
+   filling what the words leave, the plain gamepad standing larger, and its
+   Fix it under the words. */
+.emu-pad__list .emu-slot__box { padding-block: var(--rux-spacing-03); }
+.emu-pad__list--few .emu-slot__box { padding-block: var(--rux-spacing-05); }
+.emu-slot__mark--pic { align-self: stretch; inline-size: auto; min-block-size: 0; aspect-ratio: var(--emu-pic-shape, 1); }
+.emu-slot__mark--pic .emu-slot__pic { position: absolute; inset: 0; block-size: 100%; }
+.emu-pad__list--few .emu-slot__number { inset-block-end: -4px; inset-inline-end: -10px; min-inline-size: 18px; font-size: var(--rux-body-compact-01-font-size); line-height: 18px; }
+.emu-pad__list--few > .emu-slot:only-child { flex-direction: column; }
+.emu-pad__list--few > :only-child .emu-slot__box { inline-size: 100%; flex-direction: column; justify-content: center; text-align: center; }
+.emu-pad__list--few > :only-child .emu-slot__mark { inline-size: auto; margin: 0; }
+.emu-pad__list--few > :only-child .emu-slot__mark--pic { flex: 1 1 0; align-self: center; max-inline-size: 100%; }
+.emu-pad__list--few > :only-child .emu-slot__icon { inline-size: 3rem; block-size: 3rem; }
+.emu-pad__list--few > :only-child .emu-row__main { justify-items: center; max-inline-size: 100%; }
+.emu-pad__list--few > :only-child .emu-slot__fix { margin: 0 0 var(--rux-spacing-05); }
+/* Two by two, each box stacks its picture over its name, the status its
+   icon alone beside the name, its words read aloud only, since a quarter
+   of the half has no room for them. */
+.emu-pad__list:not(.emu-pad__list--few) .emu-slot__box { flex-direction: column; justify-content: center; gap: var(--rux-spacing-02); padding-inline: var(--rux-spacing-03); }
+.emu-pad__list:not(.emu-pad__list--few) .emu-slot__mark { margin: 0; }
+.emu-pad__list:not(.emu-pad__list--few) .emu-slot__mark--pic { flex: 1 1 0; align-self: center; max-inline-size: 100%; }
+.emu-pad__list:not(.emu-pad__list--few) .emu-row__main { display: flex; align-items: center; justify-content: center; gap: var(--rux-spacing-02); max-inline-size: 100%; }
+.emu-pad__list:not(.emu-pad__list--few) .emu-row__sub { flex: none; font-size: 0; line-height: 0; }
 /* The map: the controller drawn in lines, each control labelled as printed
    in a chip, and what it does beside it; a control the console leaves
    unused is dashed. */

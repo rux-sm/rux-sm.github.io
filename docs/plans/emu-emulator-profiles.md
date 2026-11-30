@@ -13,7 +13,7 @@ the same order. Everything but the games lives in Supabase, so a Mac needs
 the home server only for games. What differs between emulators is written once, in
 `emu/emulators.json`, and Rux Emu Helper handles it. The rest of Emu is
 `emu/README.md`, the helper `docs/plans/emu-helper.md` and the home server
-`docs/plans/emu-server.md`.
+`emu/docs/home-server.md`.
 
 ## Decisions
 
@@ -25,7 +25,7 @@ One rule for every emulator:
   `emulators/` folders are. It comes to under 2 GB of the plan's 100 GB, and
   follows to any Mac with the internet and no drive. The home server holds
   the games and a dated copy of the rest, and the T7 a copy of its games
-  until a second drive mirrors it, as `docs/plans/emu-server.md` has it; no
+  until a second drive mirrors it, as `emu/docs/home-server.md` has it; no
   Mac finds a game there.
 - **Every kind of file an emulator writes has one of five classes,** named
   in `emulators.json`: shared, which is saves, memory cards and save states,
@@ -107,7 +107,7 @@ One rule for every emulator:
 - **Nothing on a Mac names a drive:** a game opens from this Mac's library
   folder, and everything else comes from Supabase.
 - **The server's nightly copy of Supabase, with its snapshots, is the dated
-  backup,** as `docs/plans/emu-server.md` has it, so there are three copies:
+  backup,** as `emu/docs/home-server.md` has it, so there are three copies:
   Supabase, each Mac that plays and the server.
 
 Versions:
@@ -191,14 +191,10 @@ None open.
 
 ## Tasks
 
-In this order, the iMac near the end, as the test of a Mac that starts
-with nothing:
-
-- [ ] Set a layout on one Mac and play with it on another, the same
-  controller by cable and by Bluetooth, and say in the decision above what
-  each emulator did.
-- [ ] Set the iMac up from nothing but the site: Rux Emu Helper from
-  Supabase with Full Disk Access, which Gopher64's sandboxed folder needs,
-  its Ryujinx folder a real one in place of its link to the T7, and a
-  game played in each emulator, which brings its saves, BIOS and firmware
-  from Supabase into its own folders, Gopher64's made by its first Play.
+- [ ] Set up a brand-new Mac from nothing but the site, as the test of a Mac
+  that starts with nothing: Rux Emu Helper from Supabase with Full Disk
+  Access, which Gopher64's sandboxed folder needs, and a game played in each
+  emulator, which brings its saves, BIOS, firmware and the settings Emu sets
+  into its own folders, Gopher64's made by its first Play. Then a controller
+  layout set on the MacBook Pro plays the same there, by cable and by
+  Bluetooth, and the decision above says what each emulator did.

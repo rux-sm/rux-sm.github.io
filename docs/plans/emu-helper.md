@@ -10,7 +10,7 @@ A small Mac app, Rux Emu Helper, installed with one double-click, that the
 Rux Emu site talks to: Play starts a game at once, Status and Update read
 the Mac and the collection live, and Set up this Mac installs and points
 every emulator, so a new Mac plays in one step, from the home server. The rest of Emu is `emu/README.md`, and the home server
-`docs/plans/emu-server.md`.
+`emu/docs/home-server.md`.
 
 ## Decisions
 
@@ -29,7 +29,7 @@ every emulator, so a new Mac plays in one step, from the home server. The rest o
   in that system's emulator,** with the command
   `emu/emulators.json` gives it, so nothing the site sends can open anything else.
 - **The collection is the home server's,** downloaded into this Mac's
-  library folder, as `docs/plans/emu-no-drive.md` has it.
+  library folder, as `emu/docs/home-server.md` has it.
 - **Set up this Mac follows `emu/docs/emulator-setup.md`:** it installs each
   emulator from the installers Supabase holds, by links the site signs,
   takes the keys and firmware the same way, and writes the settings Emu

@@ -11,7 +11,7 @@ family's, and finds the same collection, set up and downloaded the same way,
 with that account's own saves and settings, as a second profile on a game
 console has. The saves this builds on are
 `docs/plans/emu-emulator-profiles.md`, and the downloads
-`docs/plans/emu-server.md`.
+`emu/docs/home-server.md`.
 
 ## Decisions
 
@@ -50,7 +50,7 @@ console has. The saves this builds on are
   first puts away the saves of the account that played last and lays down
   the signed-in account's.
 - **A download's link is signed for any account on the list,** as
-  `docs/plans/emu-server.md` says, so no machine needs more than the log-in.
+  `emu/docs/home-server.md` says, so no machine needs more than the log-in.
 - **`docs/database-access.md` says the new rule** in the commit that
   applies it.
 

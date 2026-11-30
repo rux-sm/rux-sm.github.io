@@ -27,9 +27,9 @@ stays, since that is the server reading its own disk.
   title stops naming a drive. It ships as the next version, which each Mac
   takes from Status's "Update the helper".
 - **Nothing is written beside the games from a Mac:** the fingerprints, the
-  scan file and the dated backup zip Update wrote to the drive go. The zip's
-  replacement, built from Supabase, stays a task of
-  `docs/plans/emu-emulator-profiles.md`.
+  scan file and the dated backup zip Update wrote to the drive go. The
+  server's nightly copy of Supabase replaces the zip, as
+  `docs/plans/emu-server.md` has it.
 - **The strip's "Needs sync" follows the server's nightly scan,** since no
   Mac can scan any more: it shows when the last scan saved is older than
   two days, one missed night's grace, and says the server's scan is late.
@@ -56,8 +56,7 @@ stays, since that is the server reading its own disk.
   `emulators/` folder over its share,** and the nightly scan puts it in
   Supabase.
 - **The old backups go:** `emu/tools/backup-saves.mjs`, `backups.json` and
-  the drive's zip on Saves, so Saves shows what Supabase keeps until the
-  backup built from Supabase lands.
+  the drive's zip on Saves, so Saves shows what Supabase keeps.
 
 ## Questions
 

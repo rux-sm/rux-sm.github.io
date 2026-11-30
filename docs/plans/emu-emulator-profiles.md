@@ -23,8 +23,8 @@ One rule for every emulator:
   each Mac's settings, BIOS, keys, firmware and installers, in one private
   bucket only the owner reads, laid out as the drive's `saves/`, `bios/` and
   `emulators/` folders are. It comes to under 2 GB of the plan's 100 GB, and
-  follows to any Mac with the internet and no drive. The drive, and the home
-  server after it, hold the games and a dated backup.
+  follows to any Mac with the internet and no drive. The home server holds
+  the games and a dated copy of the rest, and the T7 is its backup.
 - **Every kind of file an emulator writes has one of five classes,** named
   in `emulators.json`: shared, which is saves, memory cards and save states,
   carried both ways; collected, which is screenshots, carried from the Mac to
@@ -104,9 +104,9 @@ One rule for every emulator:
   key names a token, password or secret.
 - **Nothing on a Mac names the drive:** a game opens from wherever the
   collection is found, and everything else comes from Supabase.
-- **The drive keeps a dated zip of the saves, settings, BIOS and keys,**
-  which Update writes from Supabase, so there are three copies: Supabase,
-  each Mac that plays, and the drive.
+- **The server's nightly copy of Supabase, with its snapshots, is the dated
+  backup,** as `docs/plans/emu-server.md` has it, so there are four copies:
+  Supabase, each Mac that plays, the server and the T7.
 
 Versions:
 
@@ -195,8 +195,6 @@ with nothing:
 - [ ] Set a layout on one Mac and play with it on another, the same
   controller by cable and by Bluetooth, and say in the decision above what
   each emulator did.
-- [ ] Write the drive's dated zip from Supabase during Update, in place of
-  the zip uploaded there.
 - [ ] Set the iMac up from nothing but the site: Rux Emu Helper from
   Supabase with Full Disk Access, which Gopher64's sandboxed folder needs,
   its Ryujinx folder a real one in place of its link to the drive, and a

@@ -141,8 +141,8 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 /* THE BODY lays the tiles out in one of two ways. From 70rem the console
    with its controllers and the chosen game share the top, half each, over
    the wall; that is the narrowest a save's name stands whole in its field,
-   between Carbon's large and x-large, and nearer it only the field's note
-   shortens. Under it the game stands under the console and the wall under
+   between Carbon's large and x-large, and nearer it the field's note is
+   left out. Under it the game stands under the console and the wall under
    both, at least 18rem tall, the page scrolling where the window is
    shorter; under 42rem, Carbon's medium, the page scrolls whole, so the
    wall is never squeezed out. Without the helper, as on the phone, it is
@@ -367,8 +367,11 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-save .rux--list-box:not(.rux--list-box--expanded) .rux--list-box__field { background: var(--rux-layer-selected); }
 .emu-save__line { display: flex; align-items: center; gap: var(--rux-spacing-03); min-inline-size: 0; text-align: start; }
 .emu-save__words { display: grid; min-inline-size: 0; }
-.emu-save__line--field .emu-save__words { display: flex; align-items: baseline; gap: var(--rux-spacing-03); }
-/* In the field, where room is short, the note gives way before the name. */
+/* In the field, where the note does not fit whole it is gone: it wraps
+   under the name, and the words are one line tall and cut there. Only then
+   does the name shorten, with its dots. */
+.emu-save__line--field .emu-save__words { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--rux-spacing-03); block-size: 1lh; overflow: hidden; }
+.emu-save__line--field .emu-save__note { flex: none; }
 .emu-save__name { flex: none; max-inline-size: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .emu-save__note { min-inline-size: 0; overflow: hidden; color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); white-space: nowrap; text-overflow: ellipsis; }
 /* Where there is nothing to choose, Design greys the field, its note too. */

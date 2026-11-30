@@ -134,43 +134,13 @@ fs.mkdirSync(cacheDir, { recursive: true });
 fs.writeFileSync(cachePath, JSON.stringify(cache));
 fs.writeFileSync(path.join(cacheDir, 'scan.json'), JSON.stringify(scan, null, 1));
 
-// A feed's answer as JSON, or null when it does not answer in 15 seconds.
-const asked = async (address) => {
-  try {
-    const res = await fetch(address, { headers: { 'user-agent': 'rux-emu-scan', accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
-    return res.ok ? await res.json() : null;
-  } catch { return null; }
-};
-// The newest version a feed names. A `github` project's is its latest
-// release's tag; with `tags`, the greatest tag that pattern matches, for a
-// project that tags without releasing; with `count`, the first tag and the
-// commits from it to the second, as a rolling build numbers itself. Any
-// other feed is a `url` and the `path` to the version in its JSON.
-const newestOf = async (feed) => {
-  if (feed.github) {
-    const api = `https://api.github.com/repos/${feed.github}`;
-    if (feed.count?.length === 2) {
-      const n = (await asked(`${api}/compare/${feed.count[0]}...${feed.count[1]}`))?.ahead_by;
-      return Number.isInteger(n) ? `${feed.count[0]}-${n}` : null;
-    }
-    if (feed.tags) {
-      const names = ((await asked(`${api}/tags?per_page=100`)) ?? []).map((t) => t.name).filter((n) => new RegExp(feed.tags).test(n));
-      return names.sort().at(-1) ?? null;
-    }
-    return (await asked(`${api}/releases/latest`))?.tag_name ?? null;
-  }
-  if (!feed.url || !feed.path) return null;
-  const v = feed.path.split('.').reduce((v, k) => v?.[k], await asked(feed.url));
-  return typeof v === 'string' ? v : null;
-};
-
 const db = scanSave.restDb({ url: SUPABASE_URL, key: process.env.SUPABASE_KEY });
 const [games, saves, [row], held] = await Promise.all([
   db.rows('emu_games', 'system,title,size'), db.rows('emu_saves', 'system,name,kind,location'), db.rows('emu_scan', 'newest'),
   db.rows('emu_files_now', 'path,size,saved_at,sha1')]);
 
 const feeds = Object.entries(rules.macSaves).filter(([, r]) => r.feed);
-const answers = await Promise.all(feeds.map(async ([name, r]) => [name, await newestOf(r.feed)]));
+const answers = await Promise.all(feeds.map(async ([name, r]) => [name, await scanSave.newestOf(r.feed)]));
 // Each emulator still followed, by its answer now, else its last; a retired one drops out.
 const newest = Object.fromEntries(answers.map(([name, v]) => [name, v ?? row?.newest?.[name]]).filter(([, v]) => v));
 const unanswered = answers.filter(([, v]) => !v).map(([name]) => name);

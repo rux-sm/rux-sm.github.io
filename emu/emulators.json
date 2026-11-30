@@ -482,6 +482,9 @@
       ],
       "feed": {
         "github": "SourMesen/Mesen2"
+      },
+      "mac": {
+        "asset": "_macOS_ARM64_AppleSilicon\\.zip$"
       }
     },
     "mGBA": {
@@ -643,6 +646,9 @@
       ],
       "feed": {
         "github": "mgba-emu/mgba"
+      },
+      "mac": {
+        "asset": "-macos\\.dmg$"
       }
     },
     "Gopher64": {
@@ -755,6 +761,9 @@
       ],
       "feed": {
         "github": "gopher64/gopher64"
+      },
+      "mac": {
+        "asset": "-macos-aarch64\\.zip$"
       }
     },
     "melonDS": {
@@ -909,6 +918,9 @@
       ],
       "feed": {
         "github": "melonDS-emu/melonDS"
+      },
+      "mac": {
+        "asset": "-macOS-universal\\.zip$"
       }
     },
     "Azahar": {
@@ -1072,6 +1084,9 @@
       ],
       "feed": {
         "github": "azahar-emu/azahar"
+      },
+      "mac": {
+        "asset": "^azahar-macos-universal-.*\\.zip$"
       }
     },
     "DuckStation": {
@@ -1272,6 +1287,9 @@
           "latest"
         ],
         "rolling": true
+      },
+      "mac": {
+        "asset": "^duckstation-mac-release\\.zip$"
       }
     },
     "PCSX2": {
@@ -1473,6 +1491,10 @@
       "feed": {
         "url": "https://api.pcsx2.net/v1/stableReleases?pageSize=1",
         "path": "data.0.version"
+      },
+      "mac": {
+        "github": "PCSX2/pcsx2",
+        "asset": "-macos-Qt\\.tar\\.xz$"
       }
     },
     "Dolphin": {
@@ -1658,6 +1680,9 @@
       "feed": {
         "github": "dolphin-emu/dolphin",
         "tags": "^[0-9]{4}[a-z]?$"
+      },
+      "mac": {
+        "url": "https://dl.dolphin-emu.org/releases/{version}/dolphin-{version}-universal.dmg"
       }
     },
     "Cemu": {
@@ -1950,6 +1975,9 @@
       "feed": {
         "url": "https://update.ryujinx.app/latest/query?rc=stable&os=mac&arch=arm64",
         "path": "tag"
+      },
+      "mac": {
+        "url": "https://git.ryujinx.app/projects/Ryubing/releases/download/{version}/ryujinx-{version}-macos_universal.app.tar.gz"
       }
     },
     "xemu": {
@@ -2085,6 +2113,9 @@
       ],
       "feed": {
         "github": "xemu-project/xemu"
+      },
+      "mac": {
+        "asset": "-macos-universal\\.zip$"
       }
     }
   },

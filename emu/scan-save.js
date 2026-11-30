@@ -150,6 +150,42 @@
   // Whether an installer's file name is that app's, by its name's letters and digits.
   const slug = name => name.toLowerCase().replace(/[^a-z0-9]/g, '');
   const installs = (file, name) => slug(file).startsWith(slug(name));
+  // A version as an installer names it, `v2.6.3` and `0.1-12640-gbb4e9ac5e`
+  // without the v and the commit; `keptVersion` is the version in an
+  // installer's file name, before its `-macOS`: numbers, or a build's seven letters.
+  const plainVersion = v => String(v).replace(/^v/, '').replace(/-g[0-9a-f]+$/, '');
+  const keptVersion = file => file?.match(/-(\d[\w.]*(?:-\d+)?|[0-9a-f]{7})-mac/i)?.[1] ?? null;
+
+  // A feed's answer as JSON, or null when it does not answer in 15 seconds.
+  async function askJson(address) {
+    try {
+      const res = await fetch(address, { headers: { 'user-agent': 'rux-emu-scan', accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
+      return res.ok ? await res.json() : null;
+    } catch { return null; }
+  }
+  // The newest version an emulator's `feed` in emulators.json names. A
+  // `github` project's is its latest release's tag; with `tags`, the greatest
+  // tag that pattern matches, for a project that tags without releasing; with
+  // `count`, the first tag and the commits from it to the second, as a rolling
+  // build numbers itself. Any other feed is a `url` and the `path` to the
+  // version in its JSON. Null when the feed does not answer.
+  async function newestOf(feed, ask = askJson) {
+    if (feed.github) {
+      const api = `https://api.github.com/repos/${feed.github}`;
+      if (feed.count?.length === 2) {
+        const n = (await ask(`${api}/compare/${feed.count[0]}...${feed.count[1]}`))?.ahead_by;
+        return Number.isInteger(n) ? `${feed.count[0]}-${n}` : null;
+      }
+      if (feed.tags) {
+        const names = ((await ask(`${api}/tags?per_page=100`)) ?? []).map(t => t.name).filter(n => new RegExp(feed.tags).test(n));
+        return names.sort().at(-1) ?? null;
+      }
+      return (await ask(`${api}/releases/latest`))?.tag_name ?? null;
+    }
+    if (!feed.url || !feed.path) return null;
+    const v = feed.path.split('.').reduce((v, k) => v?.[k], await ask(feed.url));
+    return typeof v === 'string' ? v : null;
+  }
 
   // Each of `files` put in Supabase from the server, `sha1Of(path)` and
   // `bytesOf(path)` reading it, as `mac` put it. A newer installer takes the
@@ -522,7 +558,7 @@
     };
   }
 
-  const api = { DRIVE, rowOf, saveRowOf, changes, rowsOf, save, putFile, dropFile, givenChanged, installs, putGiven,
+  const api = { DRIVE, rowOf, saveRowOf, changes, rowsOf, save, putFile, dropFile, givenChanged, installs, plainVersion, keptVersion, askJson, newestOf, putGiven,
     ART, ART_AT, ART_ASKING, PICTURE, PICTURES, artKey, artNames, fetchArt, artChanged, putArt,
     SS_AT, SS_SYSTEMS, ssGame, endingOf, fetchPicture, ssFacts,
     FACTS_AT, INFO_ASKING, readDat, fetchFacts, factsOf, putInfo, clientDb, restDb };

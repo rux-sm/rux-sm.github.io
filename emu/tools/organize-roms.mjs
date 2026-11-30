@@ -116,7 +116,7 @@ for (const game of scan.games) {
 }
 
 const totalIn = plan.filter(p => p.kind === 'chd').flatMap(p => p.originals).reduce((a, f) => a + f.size, 0);
-console.log(`${newest}: ${plan.filter(p => p.kind === 'chd').length} discs to convert (${gb(totalIn)}), `
+console.log(`The scan of ${fs.statSync(path.join(cacheDir, 'scan.json')).mtime.toISOString().slice(0, 16)}: ${plan.filter(p => p.kind === 'chd').length} discs to convert (${gb(totalIn)}), `
   + `${plan.filter(p => p.kind === 'rename').length} files to rename, ${plan.filter(p => p.kind === 'save').length} saves to rename, `
   + `${plan.filter(p => p.kind === 'm3u').length} playlists`);
 for (const p of plan) {

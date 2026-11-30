@@ -126,8 +126,9 @@ The home server, so the drive is not carried between Macs:
 The setup kit, so any Mac is set up in one step:
 
 - **`emu/tools/build-kit.mjs` downloads each emulator's Mac installer,** from
-  the project's own releases on a yes, into Supabase's `emulators/mac/`,
-  with each download's address in `emulators.json`.
+  the project's own releases on a yes, into the server's `emulators/`
+  folder, which the nightly scan puts in Supabase, with each download's
+  address in `emulators.json`.
 - **Rux Emu Helper sets up a Mac from those copies,** as
   `docs/plans/emu-helper.md` says, pointing each emulator at the Mac's
   library folder.
@@ -147,4 +148,3 @@ None open.
   secret key, and put a save and a Mac's settings back from that copy alone.
 - [ ] Remove each Mac's backup folder and `emu/tools/backup-saves.mjs`, and
   have the Saves page and the README name the server's copy in their place.
-- [ ] Write `emu/tools/build-kit.mjs` and the download addresses.

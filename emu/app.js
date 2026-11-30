@@ -211,20 +211,15 @@
   const slug = name => name.toLowerCase().replace(/[^a-z0-9]/g, '');
   // The account's key for an emulator's choices, the settings Emu writes before each Play.
   const choicesKey = name => `choices_${slug(name)}`;
-  // An emulator's versions. `installerOf` is its installer among the files
-  // Supabase holds, by its name, and `keptVersion` the version in that file's name, before its
-  // `-macOS`: numbers, or a build's seven letters. `plainVersion` is a
-  // version as the installer names it, `v2.6.3` and `0.1-12640-gbb4e9ac5e`
-  // without the v and the commit. `newerOut` is each emulator whose project
-  // has out another version than Supabase keeps; a rolling build is left
-  // out, being always a few commits on.
-  const plainVersion = v => String(v).replace(/^v/, '').replace(/-g[0-9a-f]+$/, '');
-  // An installer is its app's when its file name starts with the app's name,
-  // so xemu's is not Rux-Emu-Helper's, whose name holds "xemu" inside it.
-  const { installs } = window.Emu.scanSave;
+  // An emulator's versions, by scan-save.js's rules for an installer's name.
+  // `installerOf` is its installer among the files Supabase holds, by its
+  // name, and `keptVersion` the version in that file's name. `newerOut` is
+  // each emulator whose project has out another version than Supabase keeps;
+  // a rolling build is left out, being always a few commits on.
+  const { installs, plainVersion } = window.Emu.scanSave;
   const installerOf = (files, name) => (files ?? []).filter(f => f.path.startsWith('emulators/'))
     .map(f => ({ name: f.path.slice('emulators/'.length), size: f.size, sha1: f.sha1 })).find(i => installs(i.name, name)) ?? null;
-  const keptVersion = installer => installer?.name.match(/-(\d[\w.]*(?:-\d+)?|[0-9a-f]{7})-mac/i)?.[1] ?? null;
+  const keptVersion = installer => window.Emu.scanSave.keptVersion(installer?.name);
   const newerOut = (emulators, drive, files) => Object.entries(drive?.newest ?? {}).map(([name, v]) => {
     const rule = emulators.macSaves[name];
     const kept = keptVersion(installerOf(files, name));

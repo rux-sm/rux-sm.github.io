@@ -40,21 +40,25 @@ as a `.p12` file and import it there.
 
 ## Adding games, BIOS and installers
 
-1. Copy a game into `<share>/roms/<system>/`, a BIOS, key or firmware file
-   into `<share>/bios/<system>/`, and an emulator's installer into
-   `<share>/emulators/` with its version in its name, as `Dolphin-2609b.dmg`.
-   Download an installer only from the emulator's own site or releases page,
-   and keep it there, since a download can vanish. Keep one copy of a game,
-   the USA release at its latest revision; Problems lists any other as an
-   extra copy, which no tool removes.
-2. For PlayStation and PlayStation 2 discs, run the organize tool on the
+1. Copy a game into `<share>/roms/<system>/`, and a BIOS, key or firmware
+   file into `<share>/bios/<system>/`. Keep one copy of a game, the USA
+   release at its latest revision; Problems lists any other as an extra
+   copy, which no tool removes.
+2. For each emulator's newest installer, run the kit from a Mac with the
+   share connected, `node emu/tools/build-kit.mjs <share>`, read what it
+   would get, then run it again with `--yes`. It downloads from each
+   emulator's own releases, at the address `mac` gives in
+   `emu/emulators.json`, into `<share>/emulators/` in place of the older
+   one. Cemu's build is put there by hand, from its own site, with its
+   version in its name, as `Cemu-b487cb7-macOS.zip`.
+3. For PlayStation and PlayStation 2 discs, run the organize tool on the
    server, which `emu/README.md` describes, so each disc is one CHD and each
    file has its list name.
-3. The server's nightly scan, which `emu/docs/home-server.md` sets up, puts
+4. The server's nightly scan, which `emu/docs/home-server.md` sets up, puts
    them in Supabase by the next morning, with each new game's cover.
-4. The next morning, open Problems for anything the scan found wrong with a
+5. The next morning, open Problems for anything the scan found wrong with a
    new game, and Rux's Server for its cover.
-5. For a game that shows its title in place of a cover, put a picture at
+6. For a game that shows its title in place of a cover, put a picture at
    `<share>/art/<system>/<title>.png`, or `.jpg` or `.webp`, named as the
    Collection names the game; the next scan takes it. A picture put there
    for a game that has a cover takes that cover's place. Every other

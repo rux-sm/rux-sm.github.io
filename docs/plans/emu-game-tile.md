@@ -70,8 +70,10 @@ controller type a game is played with is `docs/plans/emu-controller-types.md`.
   one fills the tile, its picture over its name; two or more stack, each a
   full-width row, its picture beside its name, so a long name fits; three
   or four make four rows, a free one saying Press a button to join.
-- **A box's picture is as big as its box allows,** so the rows of two are
-  taller and their pictures bigger than the rows of four.
+- **With one or two controllers, a box's picture reaches its 16px padding,**
+  top and bottom: one's picture over its name fills the box down to the
+  name, and each of two rows' pictures is the row's height less 32px; the
+  four rows keep a small picture.
 - **A box's picture is the controller type the chosen game is played
   with,** its console's own from `emu/brand/screenscraper/controller/`,
   else the type's own picture, with the player's number on its corner; an

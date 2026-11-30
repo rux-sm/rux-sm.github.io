@@ -7234,9 +7234,9 @@
      `depart_prev` and the spot time. The first `stop` after it holds the
      departure from the pickup in `depart_prev`. Its last
      `return` stop, the yard, holds when the trip ends in `depart_prev`, the
-     yard return in `arrive` and the drive back. A trip that is not a round
-     trip ends somewhere else, the last `stop` before the return, which may be
-     the first. Every other stop is left as it is. */
+     yard return in `arrive` and the drive back. The last `stop` before the
+     return is where the group is let off, which may be the first: on a round
+     trip a row back at the pickup. Every other stop is left as it is. */
   let yardPlace = null;     // `yard-location-v1`: { name, address, lat, lng }
 
   /* The office's `route-times-v1`: how long before the group leaves the bus is
@@ -7453,11 +7453,13 @@
        both, and a leg with one stop has it hold both. */
     const destination = () => document.getElementById('scheduler-f-destination')?.value.trim() || null;
     if (!wanted.drop) {
-      plan(r.first, wanted.first, want => ({ at: 'after-pickup', row: { type: 'stop', name: destination(), ...want } }));
-      // A round trip's row back at the pickup is reached when the trip ends.
-      if (r.dropRow && r.dropRow !== r.first) {
-        plan(r.dropRow, { arrive: dropArrival(r.dropRow, wanted.ret.depart_prev), arrive_date: wanted.ret.depart_prev_date });
-      }
+      // A round trip's row back at the pickup is reached when the trip ends;
+      // on a leg with no stops it is the first row, and holds both.
+      const reached = r.dropRow
+        ? { arrive: dropArrival(r.dropRow, wanted.ret.depart_prev), arrive_date: wanted.ret.depart_prev_date } : {};
+      plan(r.first, { ...wanted.first, ...(r.dropRow === r.first ? reached : {}) },
+        want => ({ at: 'after-pickup', row: { type: 'stop', name: destination(), ...want } }));
+      if (r.dropRow && r.dropRow !== r.first) plan(r.dropRow, reached);
     } else if (!r.first || r.first === r.drop) {
       plan(r.first, { ...wanted.first, ...wanted.drop }, want => ({ at: 'after-pickup', row: { type: 'stop', ...want } }));
     } else {
@@ -7478,9 +7480,10 @@
      sleeper rows keep theirs, and a new stop goes after the last one. A
      stop's leave time is kept as the next row's
      `depart_prev`, so the first stop holds when the group departs the pickup
-     and the drop-off holds when it leaves the last stop. A round trip with
-     stops gets a drop-off row back at the pickup, so the drive home counts
-     whether or not the last stop has a leave time. The leg's `position`s are renumbered from its first, and a leg
+     and the drop-off holds when it leaves the last stop. Every leg ends at a
+     drop-off row, a round trip's back at the pickup, so a leg with no stops
+     keeps its departure there and the drive home counts whether or not the
+     last stop has a leave time. The leg's `position`s are renumbered from its first, and a leg
      that grows moves the other leg's rows down, since a trip's stops are
      ordered by `position` across both legs. */
   function listRoutePlan(wanted) {
@@ -7507,8 +7510,6 @@
       dwell_status: st.dwell || null,
       ...(st.driveChanged || st.found || !st.id ? drives(st.drive, st.miles) : {}),
     });
-    // A leg with stops always ends at its drop-off, on a round trip back at the pickup.
-    const needDrop = !round || list.length > 0;
     const dropWant = () => ({
       ...(!r.dropRow ? placeCols(round ? r.pickupPlace : r.dropPlace)
         : !round && r.dropPlace !== r.dropOpen ? placeCols(r.dropPlace) : {}),
@@ -7529,7 +7530,7 @@
                      lat: yardPlace?.lat ?? null, lng: yardPlace?.lng ?? null };
       const rows = [{ type: 'pickup', ...wanted.pickup },
         ...list.map((st, i) => ({ type: 'stop', ...stopWant(st, i) })),
-        ...(needDrop ? [{ type: 'stop', ...dropWant() }] : []),
+        { type: 'stop', ...dropWant() },
         { type: 'return', ...yard, ...wanted.ret }];
       const before = r.leg === editing.legs[0]?.key && others.length;
       const start = before ? Math.min(...others.map(x => x.position))
@@ -7551,7 +7552,7 @@
     const flush = () => {
       flushed = true;
       while (queue.length) seq.push(queue.shift());
-      if (needDrop && !r.dropRow) seq.push({ drop: true });
+      if (!r.dropRow) seq.push({ drop: true });
     };
     for (const row of legRows) {
       const id = String(row.id);
@@ -9233,12 +9234,11 @@
       /* The stops as a list, in the order the group reaches them. The row
          where the group is let off is not one of them: a one-way trip's is its
          last stop, which the fields above edit, and a round trip's is a row
-         back at the pickup, which Save makes once the last stop has a leave
-         time. A stop leaves when the next row says it departs. */
+         back at the pickup, which Save makes, so a leg with no stops keeps
+         its departure there. A stop leaves when the next row says it departs. */
       const inner = r.inner ?? [];
       r.dropRow = !inner.length ? null
-        : !routeRound() ? inner.at(-1)
-        : inner.length > 1 && samePlace(placeOf(inner.at(-1)), r.pickupPlace) ? inner.at(-1) : null;
+        : !routeRound() || samePlace(placeOf(inner.at(-1)), r.pickupPlace) ? inner.at(-1) : null;
       r.middleOpen = r.dropRow ? inner.slice(0, -1) : inner;
       r.list = r.middleOpen.map((st, i) => ({
         id: String(st.id), open: st, place: placeOf(st), placeChanged: false,
@@ -9482,9 +9482,6 @@
           // by its mark in place of the words, which stay in the tile's title.
           const meta = wait ? `Waits ${hm(wait)}${st.dwell ? `, ${DWELL[st.dwell]}` : ''}` : '';
           const dwellIcon = wait && DWELL_ICON[st.dwell];
-          // A round trip keeps its destination, which holds when the group
-          // leaves the pickup.
-          const lastOfRound = routeRound() && r.list.length === 1;
           const move = by => { r.list.splice(i + by, 0, r.list.splice(i, 1)[0]); touch(); };
           const row = listRow({
             name, much, meta: dwellIcon ? `Waits ${hm(wait)}` : meta, lead: String(n), context: true,
@@ -9495,7 +9492,7 @@
               { label: 'Edit', run: () => openStopDialog(i) },
               { label: 'Move up', disabled: i === 0, run: () => move(-1) },
               { label: 'Move down', disabled: i === r.list.length - 1, run: () => move(1) },
-              { label: 'Remove', danger: true, disabled: lastOfRound, run: () => { r.list.splice(i, 1); touch(); } },
+              { label: 'Remove', danger: true, run: () => { r.list.splice(i, 1); touch(); } },
             ],
           });
           if (dwellIcon) {

@@ -101,6 +101,16 @@ const oneWay = fromStops({ trip_type: 'one_way', start_date: '2026-10-26' }, 'ou
 expect('a one-way leg has no stops between, and counts the drop-off', [oneWay.list.length, oneWay.dropCounts, table(legFigures(oneWay))],
   [0, true, ['100 | 1 h 48 | 2 h 48 | 2 h 48']]);
 
+// A round trip with no stop between is let off back at the pickup, whose row
+// holds the departure, and runs past midnight.
+const noStop = fromStops({ trip_type: 'round_trip', start_date: '2026-12-05' }, 'outbound', rows([
+  ['pickup', 'A', '11:30', '2026-12-05', null, null, 5, '0:15', 'on', '11:45'],
+  ['stop', 'A', '12:00', '2026-12-05', '00:00', '2026-12-05', 0, '0:00', 'on'],
+  ['return', 'Y', '00:00', '2026-12-05', '00:15', '2026-12-05', 5, '0:15', 'on'],
+]), times);
+expect('a round trip with no stop between keeps its departure and hours', [noStop.list.length, noStop.times.leave, table(legFigures(noStop))],
+  [0, '12:00', ['10 | 30 min | 12 h 45 | 12 h 45']]);
+
 // The office's pre-trip and post-trip time go on the ends of the day.
 const withChecks = { ...tight, pre: 15, post: 10 };
 expect('pre-trip and post-trip add to on duty', table(legFigures(withChecks)), ['402 | 7 h 28 | 12 h 32 | 12 h 32']);

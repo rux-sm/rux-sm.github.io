@@ -438,10 +438,8 @@
     const back = backIndex >= 0 ? stops[backIndex] : null;
     const inner = stops.slice(pickup ? stops.indexOf(pickup) + 1 : 0, backIndex >= 0 ? backIndex : stops.length)
       .filter(s => s.type === 'stop');
-    const oneWay = ['one_way', 'split'].includes(trip.trip_type);
-    const round = !oneWay && samePlace(inner.at(-1), pickup);
-    const dropRow = !inner.length ? null : !round ? inner.at(-1)
-      : inner.length > 1 && samePlace(inner.at(-1), pickup) ? inner.at(-1) : null;
+    // Every leg the Route tab saves ends at its drop-off row, the last stop.
+    const dropRow = inner.at(-1) ?? null;
     const middle = dropRow ? inner.slice(0, -1) : inner;
     const list = middle.map((st, i) => {
       const next = middle[i + 1] ?? dropRow;
@@ -468,7 +466,6 @@
       // The rows the Detailed itinerary names: where the bus is picked up,
       // let off and back at the yard.
       rows: { pickup, drop: dropRow, back },
-      round,
     };
   }
 

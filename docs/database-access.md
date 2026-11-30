@@ -41,8 +41,9 @@ and picture, and the tables `emu_games`, `emu_info`, `emu_notes`,
 `emu_files_now` is a view that asks as its reader. On the `emu-collection`
 bucket a member reads bytes only that a row it may read names, adds and
 replaces them, and deletes them only when `emu_sha1_used()`, which sees
-every account's rows, says no row names them. The `emu-backups` bucket's
-rules ask `is_owner()`, since its folders name no account.
+every account's rows, says no row names them. On the `emu-backups` bucket
+a member reads and writes only the folder named for its own id, where its
+Macs' gathered saves are.
 
 Sprites has no table: every rule on its `sprites-library` bucket asks
 `is_owner()`, because the drawings are the owner's until another account is
@@ -96,7 +97,7 @@ migration does.
 
 ## Files
 
-**Twelve buckets.** Emu's `emu-backups` and Sprites' one are the owner's, and Emu's `emu-collection` its members', as above. LN Guide's `ln-confirmations` is private and its rules ask
+**Twelve buckets.** Sprites' one is the owner's, and Emu's two its members', as above. LN Guide's `ln-confirmations` is private and its rules ask
 for the owner. Its `ln-screens` is private and its one rule lets any account
 `can_open_app('ln')` allows read it, because every LN reader sees a task's
 screenshot; atlas writes it with the secret key, so no account does. `notes-tile-files` and `notes-walk-shots` are private and carry

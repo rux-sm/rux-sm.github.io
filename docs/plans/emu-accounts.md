@@ -56,8 +56,7 @@ console has. The saves this builds on are
   own rows do not show another's; any member may then delete them.
 - **A Mac's gathered saves in `emu-backups` are under the account's id,**
   `<account>/macs/<Mac>/<date>/`, so the bucket's rule is one folder an
-  account; the owner's 176 files, 59 MB, under `macs/` move there on rux's
-  yes.
+  account.
 - **The server's copy keeps each account's files in a folder of its login,**
   beside the shared ones, which stay under `owner`.
 - **The helper keeps no log-in, as now,** and carries for whichever account
@@ -79,8 +78,6 @@ None open.
 
 After the saves are carried for the owner, in this order:
 
-- [ ] Gather a Mac's saves into `<account>/macs/` in `emu-backups`, move the
-  owner's there, and set that bucket's rule.
 - [ ] Have the page read and carry as the signed-in account, and hide what
   is the owner's alone from a member.
 - [ ] Add Copy to on the Saves page, for the owner.

@@ -178,6 +178,11 @@ newest version, and how many pictures wait for tomorrow when GitHub did not
 answer.
 A night whose scan fails prints why and tries again the next night.
 
+**Scan now** after any change to the games share, such as a game replaced
+or added, so the Library shows it at once rather than the next morning: in
+TrueNAS, open **Apps**, the `games` app, then **Restart**. The scan runs as
+it starts, and its line in **Logs** says when it is done.
+
 ## The copy of Supabase
 
 `emu/tools/copy-supabase.mjs` keeps the server's own copy of everything

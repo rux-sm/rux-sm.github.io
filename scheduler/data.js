@@ -1182,6 +1182,24 @@
      rows in the office's order, which of its leg's buses each bar is, and
      each row's days out of service in those days. `render` draws it; on
      the strip, the trips near the view. */
+  /* THE FLEET IN THE BOARD'S ORDER: grouped by type in the order of the
+     office's vehicle-types list, each type a section of the board, `render`'s,
+     with fleet order, `sort_order`, kept within it and its buses no longer
+     active at its foot; a type the list lacks follows every listed one. The
+     pickers that offer a bus list it the same way. */
+  const vehicleTypeKey = b => String(b?.type || '').trim().toLowerCase();
+  function boardOrder(buses) {
+    const typeList = window.SchedulerVehicles?.types ?? [];
+    const rank = b => {
+      const i = typeList.findIndex(t => t.name.toLowerCase() === vehicleTypeKey(b));
+      return i < 0 ? typeList.length : i;
+    };
+    const retired = b => (b.status && b.status !== 'active' ? 1 : 0);
+    return buses.map((b, i) => ({ b, i }))
+      .sort((x, y) => rank(x.b) - rank(y.b) || vehicleTypeKey(x.b).localeCompare(vehicleTypeKey(y.b))
+        || retired(x.b) - retired(y.b) || x.i - y.i)
+      .map(x => x.b);
+  }
   function layOutBoard(data, weekStart, weekEnd) {
     const { buses, trips, drivers, oos } = data;
     const driversById = new Map(drivers.map(d => [d.id, d]));
@@ -1208,21 +1226,9 @@
     /* Rows: every bus, so the rows stay the same whatever is read and
        wherever the strip goes, and a trip on a retired bus is visible rather
        than silently dropped: one no longer active stands shut until one of
-       its trips is on screen, `fitLanesInView`, and below every active bus,
-       so its opening moves no active row. */
-    const retired = b => b.status !== 'active';
-    /* Grouped by type in the order of the office's vehicle-types list, fleet
-       order kept within a type, so a van never sits between two coaches; a
-       type the list lacks follows every listed one. */
-    const typeList = window.SchedulerVehicles?.types ?? [];
-    const typeKey = b => String(b.type || '').trim().toLowerCase();
-    const typeRank = b => {
-      const i = typeList.findIndex(t => t.name.toLowerCase() === typeKey(b));
-      return i < 0 ? typeList.length : i;
-    };
-    const rows = buses
-      .map(b => ({ id: b.id, bus: b }))
-      .sort((a, b) => retired(a.bus) - retired(b.bus) || typeRank(a.bus) - typeRank(b.bus) || typeKey(a.bus).localeCompare(typeKey(b.bus)));
+       its trips is on screen, `fitLanesInView`, and at the foot of its type,
+       `boardOrder`, so its opening moves no active row above it. */
+    const rows = boardOrder(buses).map(b => ({ id: b.id, bus: b, type: vehicleTypeKey(b) }));
     // Always present, hidden when empty, and on a strip shut like a bus no
     // longer active while none of its trips is on screen. A drag has to be
     // able to drop the week's first unassigned trip somewhere, and a row that
@@ -1341,6 +1347,21 @@
     return at >= 0 && at < bandDays ? at : -1;
   }
 
+  /* A vehicle type's section head: its drawing and its label, as the
+     office's list writes it, held at the board's left edge while the week
+     scrolls sideways. A type the list lacks is written as the buses hold it. */
+  function typeHead(held) {
+    const type = window.SchedulerVehicles?.typeOf(held);
+    const name = type ? type.label || type.name : String(held || '').trim() || 'No type';
+    const head = el('div', 'scheduler-section__head');
+    const title = el('h3', 'scheduler-section__title');
+    const icon = window.SchedulerVehicles?.iconOf(held);
+    if (icon) title.appendChild(svgUse(icon, '16', '0 0 32 32'));
+    title.appendChild(el('span', null, name));
+    head.appendChild(title);
+    return head;
+  }
+
   /* Draws the strip's rows, from `weekStart` to `weekEnd`, its day band and
      every bus, and leaves the trips to be drawn as they come near the view. */
   function render(data) {
@@ -1382,13 +1403,21 @@
     snaps.setAttribute('aria-hidden', 'true');
     for (let i = 0; i < days; i++) snaps.appendChild(el('i'));
     gridEl.appendChild(snaps);
-    /* THREE SURFACES: the fleet's rows, the partners' and No bus's, each a
-       section of its own that app.css draws apart from the next, so a
-       partner's row or No bus never reads as one more of the office's
-       buses. A section with no row open takes no room. */
+    /* A SURFACE FOR EACH KIND OF ROW: the fleet's, one for each vehicle type
+       in `layOutBoard`'s order, then the partners' and No bus's, each a
+       section of its own that app.css draws apart from the next, so a van,
+       a partner's row or No bus never reads as one more of the office's
+       coaches. The first type's section is the board's own block, as it
+       always stood; every later one is headed with its type's label and
+       drawing. A section with no row open takes no room. */
     gridEl.classList.add('scheduler-grid--sections');
     const sections = {};
-    for (const kind of ['fleet', 'partner', 'unassigned']) sections[kind] = gridEl.appendChild(el('div', `scheduler-section scheduler-section--${kind}`));
+    const sectionOf = (key, bus) => {
+      if (sections[key]) return sections[key];
+      const section = gridEl.appendChild(el('div', 'scheduler-section'));
+      if (bus && Object.keys(sections).length) section.appendChild(typeHead(bus.type));
+      return (sections[key] = section);
+    };
 
     for (const r of rows) {
       const bars = tracks.get(r.id) ?? [];
@@ -1470,7 +1499,7 @@
       stripRows.push({ track, head, bus: r.bus, unassigned: r.id === UNASSIGNED, items, least, windows });
 
       rowEl.append(head, track);
-      sections[r.id === UNASSIGNED ? 'unassigned' : r.partner ? 'partner' : 'fleet'].appendChild(rowEl);
+      sectionOf(r.id === UNASSIGNED ? 'unassigned' : r.partner ? 'partner' : `type:${r.type}`, r.bus).appendChild(rowEl);
     }
 
     // The editor keeps its trip across a render. Its opener becomes the new bar
@@ -3562,9 +3591,11 @@
     return wrap;
   }
 
+  /* The vehicles a picker offers, in the board's order, `boardOrder`, so a
+     van stands after every coach with its type beside its seats. */
   const fleetBusOptions = (leg, currentId) => {
     const out = [];
-    for (const b of panelIndex.buses.values()) {
+    for (const b of boardOrder([...panelIndex.buses.values()])) {
       if (b.status && b.status !== 'active' && String(b.id) !== String(currentId)) continue;
       out.push({
         id: b.id, name: vehicleName(b),
@@ -17591,16 +17622,18 @@
     pickFor?.slot.setAttribute('aria-expanded', 'false');
     pickFor = null;
   });
-  /* The buses a trip can move to, in the board's order: the free ones, then
-     those with a trip or a day out of service on its days, greyed with what
-     they are on, as the driver list greys a busy driver. */
+  /* The buses a trip can move to, in the board's order, so grouped by type:
+     the free ones, each with its type's drawing and its type beside its
+     seats, so a van never reads as one more coach, then those with a trip or
+     a day out of service on its days, greyed with what they are on, as the
+     driver list greys a busy driver. */
   function fillBusItems(bar, list) {
     const start = +bar.dataset.start, span = +bar.dataset.span;
     const rows = stripRows.filter(r => r.bus && r.bus.status === 'active' && String(r.bus.id) !== (bar.dataset.busId || ''));
     const item = (row, busy) => menuItem(vehicleName(row.bus), {
       data: busy ? null : { moveBus: row.bus.id },
-      icon: busy ? '#m-do_not_disturb_on-fill' : '#m-directions_bus',
-      note: busy ?? (row.bus.capacity ? `${row.bus.capacity} pax` : null),
+      icon: busy ? '#m-do_not_disturb_on-fill' : window.SchedulerVehicles?.iconOf(row.bus.type) ?? '#m-directions_bus',
+      note: busy ?? ([row.bus.capacity ? `${row.bus.capacity} pax` : null, row.bus.type].filter(Boolean).join(' · ') || null),
       disabled: !!busy,
     });
     const busyOf = row => {

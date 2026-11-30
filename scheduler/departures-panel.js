@@ -457,8 +457,9 @@
     const block = el('section', 'scheduler-departures__block');
     const top = el('div', 'scheduler-departures__top');
     const name = el('div', 'scheduler-departures__bus');
-    const icon = svgUse('#m-directions_bus-fill', 20);
     const row = bus.bus ? buses.get(bus.bus.id) ?? bus.bus : null;
+    // The vehicle's type's drawing, so a van's block never reads as a coach's.
+    const icon = svgUse((row && window.SchedulerVehicles?.iconOf(row.type)) || '#m-directions_bus-fill', 20);
     name.append(icon, el('strong', null, row ? String(row.number ?? 'Bus') : bus.partner ? bus.partner.name : 'No bus yet'));
     // The first driver's seat, whose envelope a missing fuel card is typed on.
     const lead = bus.crew.find(m => m.seat && (m.seat.role || 'driver') === 'driver');

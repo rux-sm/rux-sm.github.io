@@ -275,13 +275,14 @@
 :is(.scheduler-week--scroll, .scheduler-week--avail) > .scheduler-grid { padding-block-start: var(--scheduler-row-clear); }
 .scheduler-grid > :is(.scheduler-corner, .scheduler-days) { margin-block-end: var(--scheduler-row-clear); }
 .scheduler-row { display: contents; }
-/* THREE SURFACES, 16PX APART: the fleet's rows, the partners' and No bus's
-   each stand on a surface of their own, with the page showing between them,
-   so the fleet's block is the office's own buses and nothing else. A section
+/* A SURFACE FOR EACH KIND OF ROW, 16PX APART: each vehicle type's rows, the
+   partners' and No bus's stand on a surface of their own, with the page
+   showing between them, so the coaches' block is the office's coaches and
+   nothing else. A section
    takes the grid's columns as a subgrid, so its rows share them as before,
    and keeps the 4px above its first row and under its last that the grid
    kept, so a card stands 8px from its surface's edge. One with no row open
-   has no surface and no gap. All three are the week's own surface, with no
+   has no surface and no gap. Every one is the week's own surface, with no
    line round them: the gap alone sets them apart. */
 .scheduler-section {
   grid-column: 1 / -1;
@@ -292,6 +293,33 @@
 }
 .scheduler-section + .scheduler-section { margin-block-start: var(--rux-spacing-05); }
 .scheduler-section:not(:has(> .scheduler-row:not([data-shut], [hidden]))) { margin-block-start: 0; padding-block: 0; }
+/* A LATER VEHICLE TYPE'S HEAD, as a van's: its drawing and label on one 18px
+   line, heading-compact-01 as a bus number is, 8px from the surface's top
+   and side and 8px over its first card, as two cards stand apart. The line
+   spans the days and its words are held at the board's left edge, so they
+   stay in view while the week scrolls sideways. It goes with its section's
+   last open row. */
+.scheduler-section__head {
+  grid-column: 1 / -1;
+  display: flex;
+  padding-block: var(--rux-spacing-02);
+}
+.scheduler-section__title {
+  position: sticky;
+  inset-inline-start: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rux-spacing-02);
+  margin: 0;
+  padding-inline: var(--rux-spacing-03);
+  font-size: var(--rux-heading-compact-01-font-size);
+  font-weight: var(--rux-heading-compact-01-font-weight);
+  line-height: var(--scheduler-row-h);
+  letter-spacing: var(--rux-heading-compact-01-letter-spacing);
+  color: var(--rux-text-primary);
+}
+.scheduler-section__title svg { display: block; flex: none; color: var(--rux-icon-secondary); }
+.scheduler-section:not(:has(> .scheduler-row:not([data-shut], [hidden]))) > .scheduler-section__head { display: none; }
 .scheduler-week--scroll > .scheduler-grid--sections { padding-block: 0; }
 /* `display: contents` beats the UA's own [hidden] rule, so an empty
    Unassigned row would still take a slot in the grid without this. */

@@ -15,8 +15,8 @@
    the page is kept.
 
    Which consoles are set up, and which games this Mac holds, are read from
-   the helper. What this Mac lacks is faded, a console
-   and a game alike. A console's menu, from a right click,
+   the helper. A game this Mac holds is ticked on its cover, and a
+   console not set up is faded in the list of consoles. A console's menu, from a right click,
    has Set up or Remove, which the strip asks about first, naming every
    console that goes with its emulator.
 
@@ -290,8 +290,8 @@
   // stands the chosen console's drawing in pixels, from brand/consoles/,
   // which shakes its head when the console refuses; in a narrow window it
   // stands in the field beside the logo instead, app.css showing one of the
-  // two. One not set up is faded, and one being set up or removed fades on
-  // and off.
+  // two. One not set up is faded in the list, and one being set up or
+  // removed fades on and off.
   const kitOf = system => (system === chosen ? [...document.querySelectorAll('.emu-console__kit')].find(kit => kit.offsetParent) ?? null : null);
   function renderConsoles() {
     redraw($('emu-consoles'), ...consoles().map(system => {
@@ -401,14 +401,15 @@
     window.Rux.menu.open(menu, trigger);
   }
   $('emu-console-settings').addEventListener('click', e => { if (chosen) openMenu(e.currentTarget); });
-  // THE DRAWING STANDS THREE CSS PIXELS A PIXEL, a whole number of device
-  // pixels on every screen, a 32px drawing 96px tall. Where its place, the
-  // box or on a narrow window the field, has less room than that, less 16px
-  // above and below, it takes the most whole device pixels a pixel that
-  // fit: on a screen of two device pixels a CSS pixel, a 32px drawing in
-  // the field's 48px stands at one and a half. The box takes its height
-  // from the row, so the drawing never sets it.
-  const MOST = 3;
+  // THE DRAWING STANDS FOUR CSS PIXELS A PIXEL, a whole number of device
+  // pixels on every screen, a 32px drawing 128px tall, which fills the
+  // box's 144px less 8px above and below. Where its place, the box or on a
+  // narrow window the field less 16px above and below, has less room than
+  // that, it takes the most whole device pixels a pixel that fit: on a
+  // screen of two device pixels a CSS pixel, a 32px drawing in the field's
+  // 48px stands at one and a half. The box takes its height from the row,
+  // so the drawing never sets it.
+  const MOST = 4;
   function fitTo(img, room, across = Infinity) {
     if (!img?.naturalHeight) return;
     const d = window.devicePixelRatio || 1;
@@ -417,7 +418,7 @@
   }
   function fitArt() {
     const img = $('emu-console-art'), box = img.closest('.emu-console__box');
-    if (box.clientHeight) fitTo(img, box.clientHeight - 32, box.clientWidth - 32);
+    if (box.clientHeight) fitTo(img, box.clientHeight - 16, box.clientWidth - 32);
     const small = document.querySelector('.emu-console__kit--field img');
     if (small?.offsetParent) fitTo(small, $('emu-consoles-box').getBoundingClientRect().height - 32);
   }
@@ -466,13 +467,19 @@
     b.dataset.game = key;
     b.dataset.system = g.system;
     b.title = nameOf(g);
-    b.setAttribute('aria-label', `${nameOf(g)}${away ? ', on the server' : ''}`);
+    b.setAttribute('aria-label', `${nameOf(g)}${away ? ', on the server' : helper ? ', on this Mac' : ''}`);
     if (helper) b.setAttribute('aria-pressed', String(g === game));
     const art = cover(g, 'emu-cover-art');
     if (waiting.has(key) || s.state === 'arriving') {
       const veil = el('span', 'emu-cover__veil');
       veil.style.blockSize = waiting.has(key) ? '100%' : veilOf(s);
       art.append(veil);
+    }
+    // A game this Mac holds is ticked in its cover's corner.
+    if (helper && !away) {
+      const here = el('span', 'emu-cover__here');
+      here.append(iconOf('#i-checkmark--filled'));
+      art.append(here);
     }
     b.append(art);
     b.addEventListener('click', () => (helper ? pick(g) : openGame(g, b)));
@@ -539,10 +546,10 @@
   }
 
   // THE CHOSEN GAME, over the wall: its name; its fan art behind it and its
-  // cartridge or disc beside its facts, both faded where this Mac lacks it
-  // and fetched again only when the game changes; one line of what helps
-  // choose it, its genre, players and when it was last played, the rest in
-  // About this game; its save; and the one next move.
+  // cartridge or disc in its corner, the fan art faded where this Mac lacks
+  // it, and both fetched again only when the game changes; one small line over its
+  // foot, when it was last played, its genre, players, year and version,
+  // the rest in About this game; its save; and the one next move.
   const playedOf = g => {
     if (!playedAt(g)) return 'Not played yet';
     const day = d => new Date(d).toDateString();
@@ -562,21 +569,27 @@
       const held = $('emu-chosen-media');
       held.hidden = false;
       held.replaceChildren(R.media(game, () => { held.hidden = true; }));
+      // The game's logo is its name, the name in words where it has none;
+      // either way the whole name rests under the pointer.
+      const name = $('emu-chosen-name'), g = game;
+      name.title = nameOf(g);
+      name.replaceChildren(R.logo(g, () => { if (game === g) name.textContent = nameOf(g); }));
+      // Manual stands in the foot only for a game whose manual the scan kept.
+      $('emu-chosen-manual').hidden = true;
+      R.keeps(g, 'manual').then(has => { if (game === g) $('emu-chosen-manual').hidden = !has; });
     }
     $('emu-chosen').classList.toggle('emu-chosen--away', !isHere(game));
-    // One line, so the whole name rests under the pointer.
-    $('emu-chosen-name').textContent = $('emu-chosen-name').title = nameOf(game);
     const lead = stateOf(game.system) === 'away' && !isHere(game) ? `Download sets up the ${R.systemName(game.system)} too`
       : stands(game).state === 'failed' ? stands(game).error : playedOf(game);
     const { facts } = info.get(keyOf(game)) ?? {};
-    $('emu-chosen-facts').textContent = [facts?.genre, R.playersOf(facts), lead].filter(Boolean).join(' · ');
+    $('emu-chosen-facts').textContent = $('emu-chosen-facts').title = [lead, facts?.genre, R.playersOf(facts), facts?.year].filter(Boolean).join(' · ');
     renderVersion();
     renderSave();
     renderPatches();
     renderPad();
     renderGo();
   }
-  // THE VERSION, under the facts. On a console that downloads updates, the
+  // THE VERSION, at the end of the line over the foot. On a console that downloads updates, the
   // update the server has and whether a newer one is out, the warning
   // colour's icon beside it where one is; each number by the name
   // versions.json gives it, else as the file says it. On a disc or cartridge
@@ -693,13 +706,13 @@
   // ticked while on, its note as its tooltip; Favourite and Finished, ticked
   // while on, and on a disc or cartridge console Your pick, rux's mark that
   // this printing is the one he wants; About this copy, which opens the panel on what the scan read
-  // of the game; Manual, where the scan kept one; Rename this save, where
+  // of the game; Rename this save, where
   // the save in use can be named; and, where any of it is here, Remove from
   // this Mac, which takes it off.
   async function openGameMenu(g, trigger) {
     const menu = $('emu-game-menu');
     if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
-    const [r, manual] = await Promise.all([patchesOf(g), R.keeps(g, 'manual')]);
+    const r = await patchesOf(g);
     const n = g.notes ?? {};
     const mine = mineOf(g);
     const s = stands(g);
@@ -715,7 +728,6 @@
         menuItem(menu, 'Finished', () => mark(g, 'finished'), { checked: Boolean(n.finished) }),
         ...(UPDATES.has(g.system) ? [] : [menuItem(menu, 'Your pick', () => mark(g, 'pick'), { checked: Boolean(n.pick) })])] : []),
       menuItem(menu, 'About this copy', () => openGame(g, trigger, { about: true })),
-      ...(manual ? [menuItem(menu, 'Manual', () => openManual(g))] : []),
       ...(cards.read?.moves && mine.in && g === game ? [menuItem(menu, 'Rename this save', () => renameSave(g), { off: moving })] : []));
     if (keeps && s.state !== 'arriving' && (s.state === 'held' || s.done)) {
       menu.append(divider(), menuItem(menu, 'Remove from this Mac', () => removeGame(g), { off: moving, danger: true }));
@@ -723,8 +735,9 @@
     window.Rux.menu.open(menu, trigger);
   }
   $('emu-chosen-settings').addEventListener('click', e => { if (game) openGameMenu(game, e.currentTarget); });
-  // A game's manual across the window, in Chrome's own PDF viewer, its
-  // address let go when the window closes.
+  // A game's manual across the window, from Manual in the chosen game's
+  // foot, in Chrome's own PDF viewer, its address let go when the window
+  // closes.
   async function openManual(g) {
     say('Opening the manual…', { ms: LONG });
     const url = await R.manual(g).catch(error => { console.error(error); return null; });
@@ -732,8 +745,9 @@
     say('');
     $('emu-manual-label').textContent = nameOf(g);
     $('emu-manual-pdf').src = `${url}#view=Fit`;
-    window.Rux.modal.open('emu-manual-modal', $('emu-chosen-settings'));
+    window.Rux.modal.open('emu-manual-modal', $('emu-chosen-manual'));
   }
+  $('emu-chosen-manual').addEventListener('click', () => { if (game) openManual(game); });
   $('emu-manual-modal').addEventListener('rux:modal-closed', () => {
     const frame = $('emu-manual-pdf');
     if (frame.src.startsWith('blob:')) URL.revokeObjectURL(frame.src.split('#')[0]);

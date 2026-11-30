@@ -229,6 +229,48 @@
     kept(g, 'media').then(own => { if (own) img.src = own; else gone(); });
     return img;
   }
+  // A picture with the empty edges around it cut away, so a logo starts at
+  // its own edge and lines up with the words under it; cut once an address
+  // and kept, the picture as it is where nothing can be cut.
+  const trimmed = new Map();
+  function trim(url) {
+    if (!trimmed.has(url)) trimmed.set(url, (async () => {
+      const bitmap = await createImageBitmap(await (await fetch(url)).blob());
+      const { width: w, height: h } = bitmap;
+      const canvas = Object.assign(el('canvas'), { width: w, height: h });
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(bitmap, 0, 0);
+      const alpha = ctx.getImageData(0, 0, w, h).data;
+      let left = w, right = -1, top = h, foot = -1;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (alpha[(y * w + x) * 4 + 3] <= 16) continue;
+          if (x < left) left = x;
+          if (x > right) right = x;
+          if (y < top) top = y;
+          if (y > foot) foot = y;
+        }
+      }
+      if (right < left || (right - left + 1 === w && foot - top + 1 === h)) return url;
+      const cut = Object.assign(el('canvas'), { width: right - left + 1, height: foot - top + 1 });
+      cut.getContext('2d').drawImage(bitmap, -left, -top);
+      const blob = await new Promise(done => cut.toBlob(done));
+      return blob ? URL.createObjectURL(blob) : url;
+    })().catch(error => { console.error(error); return url; }));
+    return trimmed.get(url);
+  }
+  // A game's logo as the server keeps it, its empty edges cut away, named
+  // for the game so it reads as the heading it stands in, or none, the
+  // picture taken away; `none()` is told when there is none.
+  function logo(g, none) {
+    const img = el('img');
+    img.alt = nameOf(g);
+    img.decoding = 'async';
+    const gone = () => { img.remove(); none(); };
+    img.addEventListener('error', gone);
+    kept(g, 'logo').then(own => (own ? trim(own) : null)).then(own => { if (own) img.src = own; else gone(); });
+    return img;
+  }
   const tag = ([label, cls], small) => { const t = el('span', `rux--tag ${small ? 'rux--tag--sm ' : ''}${cls}`); t.append(el('span', 'rux--tag__label', label)); return t; };
   // A name as lowercase letters and digits: how an installer is matched to its app, and an emulator's profile is addressed.
   const slug = name => name.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -296,7 +338,7 @@
   }, () => {}));
 
   window.Emu = Object.assign(window.Emu || {}, {
-    SYSTEMS, systemName, PREFERRED, BOX, nameOf, cover, backdrop, media, keeps, clip, manual, saveKind, emulators, needsOf, problemsOf, STATUS, statusOf, withNotes,
+    SYSTEMS, systemName, PREFERRED, BOX, nameOf, cover, backdrop, media, logo, keeps, clip, manual, saveKind, emulators, needsOf, problemsOf, STATUS, statusOf, withNotes,
     size, playersOf, date, when, el, tag, option, slug, choicesKey, plainVersion, installs, installerOf, keptVersion, newerOut, fold, folds, notice,
   });
 })();

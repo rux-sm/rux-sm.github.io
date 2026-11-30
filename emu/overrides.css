@@ -27,8 +27,10 @@
    sets a row's content as one block, and a row with a control of its own
    leaves it room. */
 /* Save's dropdown fills its half of the foot, its field and list as wide
-   as it, each save two lines tall in the list; while it is renamed it
-   steps aside for the name's field. */
+   as it and as tall as the large button beside it, 48px, where Carbon's
+   large inline dropdown is 40px, each save two lines tall in the list;
+   while it is renamed it steps aside for the name's field. */
+.emu-save .rux--dropdown--inline, .emu-save .rux--dropdown--inline .rux--list-box__field { block-size: var(--rux-layout-size-height-lg); max-block-size: none; }
 .emu-save.rux--list-box__wrapper--inline { display: block; }
 .emu-save .rux--dropdown, .emu-save .rux--list-box__field { inline-size: 100%; max-inline-size: none; }
 .emu-save .rux--dropdown--inline .rux--list-box__menu { min-inline-size: 0; max-inline-size: none; inline-size: 100%; }

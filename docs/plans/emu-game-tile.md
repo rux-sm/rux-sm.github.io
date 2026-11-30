@@ -7,15 +7,13 @@ type: plan
 ## Goal
 
 The chosen game's tile and the controllers tile in Emu's Library are
-built: the save as Design's dropdown, Manual in the game's menu, the clip
+built: the game's logo in place of its name, the save as Design's dropdown, Game settings and Manual in the tile's foot, the clip
 after four seconds, the version line, and a box for each controller playing
 with its controller's picture, Your pick, the smaller Buttons window, and
 the controllers inside the console's tile. What is left:
 
-- **The game's logo** in place of its name, as Steam, ES-DE and Pegasus
-  lay a game's own logo over its fan art.
-- **One quiet line by Play,** as Steam's game page has beside its Play:
-  when the game was last played and whether its saves are carried.
+- **Whether its saves are carried,** on the line over the foot, beside
+  when the game was last played.
 - **A strip of what a controller's buttons do,** while one is connected,
   in the controller's own labels.
 - **The hard drive** in place of save data, for consoles that save to their
@@ -27,13 +25,9 @@ The code is `emu/library.js`, `emu/index.html`, `emu/app.css`,
 
 ## Decisions
 
-- **The logo is the scan's `logo` folder,** ScreenScraper's wheel art,
-  which the scan keeps for all 839 games and nothing shows yet; the name
-  stays the tile's heading for a screen reader, and shows as text where a
-  game has no logo or it does not load.
-- **The line by Play says last played and the saves,** such as `Played
-  today · Saves carried` or `Saves on this Mac`, and the facts line keeps
-  genre and players only, so nothing is said twice.
+- **The line over the foot says last played, the saves and the version,**
+  such as `Played today · Saves carried · Rev 1` or `Saves on this Mac`,
+  between them the game's genre, players and year.
 - **No play time:** Emu keeps only when a game was last played, and the
   time played could be counted only while the Library stays open, so it
   would be wrong whenever the page is closed during a game.
@@ -55,11 +49,6 @@ The code is `emu/library.js`, `emu/index.html`, `emu/app.css`,
 
 ## Questions
 
-- **How big is the logo?** Option A stands it in the name's row, 48px
-  tall; option B gives it two rows, 96px, and the tile grows by a row.
-- **Where does the line by Play stand?** Option A under Save and Play
-  across the tile, which grows by a line; option B over Play, in the room
-  above it, so the tile keeps its height.
 - **Where does the controller strip stand?** Option A along the window's
   foot in Design's `frame-bar`, the Library a little shorter for it; option
   B at the foot of the console's tile, where the strip of words is.
@@ -77,10 +66,8 @@ The code is `emu/library.js`, `emu/index.html`, `emu/app.css`,
 
 ## Tasks
 
-- [ ] rux picks the logo's size, where the line by Play stands and where
-      the controller strip stands, and says go.
-- [ ] Show the game's logo in place of its name, the name where none loads.
-- [ ] Add the line by Play, and take last played out of the facts.
+- [ ] rux picks where the controller strip stands, and says go.
+- [ ] Say on the line over the foot whether the game's saves are carried.
 - [ ] Add the controller strip, in the connected controller's labels.
 - [ ] rux draws the hard drive, 32x32, for consoles that save to their own
       memory; the console-art session reviews it and brings it into

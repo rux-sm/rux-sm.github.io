@@ -19,9 +19,9 @@ with:
 - **Version** joins the facts: on a console that downloads updates, whether
   the copy is the newest; on a disc or cartridge console, which printing it
   is, never a warning.
-- **A controller's row** shows a small picture of the controller the game
-  is played with, such as the 3DS itself or the Wii Remote, in place of
-  the plain gamepad icon.
+- **The controllers tile** shows only the controllers connected, each with
+  a picture of the controller the game is played with, such as the 3DS
+  itself or the Wii Remote: one fills the tile, two sit side by side.
 - **The Buttons window** a row opens is smaller and fits in one view.
 
 The code is `emu/library.js` (the tile, `pickOf`, `popRow`, `fillSave`,
@@ -66,22 +66,25 @@ controller type a game is played with is `docs/plans/emu-controller-types.md`.
   and never a warning, because a later printing can cut content, as GTA
   Vice City's did.
 
-- **A connected controller's row shows the picture of the type the chosen
-  game is played with,** its console's own from
-  `emu/brand/screenscraper/controller/`, else the type's own picture; the
-  player's number stays on its corner. A row with no controller keeps the
-  plain icon.
-- **Every row's picture or icon takes the same width,** so the names line
-  up, and a row past the console's players shows its picture faded, as its
-  words are.
+- **The controllers tile has one box a connected controller, and at least
+  one:** with none, one box says No controller and Press a button to join;
+  one fills the tile; two stand side by side; three or four make two rows
+  of two, a free place saying Press a button.
+- **Every box stacks its picture, name and status, centred,** the picture
+  as big as the box allows, so one rule draws one, two or four.
+- **A box's picture is the controller type the chosen game is played
+  with,** its console's own from `emu/brand/screenscraper/controller/`,
+  else the type's own picture, with the player's number on its corner; an
+  empty box keeps the plain gamepad icon.
 - **The Buttons window is Carbon's medium modal, not its large one,** with
   the photo scaled down and the back buttons in a fold of their own beside
   Name and model, so the window fits without scrolling.
 
 ## Questions
 
-- **Which size is a controller's picture in its row?** The options page
-  shows A, 32px, and B, 44px, the row's full height.
+- **Is a controller past the console's players shown?** On the 3DS, which
+  has one player, a second controller does nothing. Suggested: it is left
+  out of the tile.
 - **Where do the pictures of the other controller types come from?**
   ScreenScraper has one controller a console. The Game Boy Advance can be
   its console picture, the Wii Remote sideways the Wii's, and the Wii's
@@ -122,7 +125,7 @@ controller type a game is played with is `docs/plans/emu-controller-types.md`.
 ## Tasks
 
 - [ ] rux picks from the options page: the save tile, the manual, the
-      version line, the clip's wait, the controller picture and the Buttons
+      version line, the clip's wait and the Buttons
       window, and answers the questions above.
 - [ ] rux draws the hard drive, 32x32, for consoles that save to their own
       memory; the console-art session reviews it and brings it into
@@ -136,7 +139,8 @@ controller type a game is played with is `docs/plans/emu-controller-types.md`.
 - [ ] Have the scan keep each game's installed version and revision with
       the game, and add the newest-version list.
 - [ ] Show the version line in the facts, and Your pick in the game's menu.
-- [ ] Show each connected controller's picture in its row, by the chosen
-      game's controller type, and check it on the 3DS and a Wii game.
+- [ ] Lay the controllers tile out by how many are connected, each box with
+      its controller type's picture, and check none, one, two and four on
+      the 3DS and a Wii game.
 - [ ] Make the Buttons window the medium modal, its photo smaller and its
       back buttons folded, and check it with the 8BitDo on the 3DS.

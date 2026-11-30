@@ -944,17 +944,19 @@
    it so two sides make one line. A phone's safe areas still hold the board
    clear of the cutout and the home bar. A panel brought in front of the board
    is a card and keeps its whole edge, so the panels' rules stop at a takeover
-   and below md, where they are fixed over the board. */
-[data-theme="rux-dark"] .rux--content:has(.scheduler-board) {
+   and below md, where they are fixed over the board. The board's page names
+   itself on its `<main>`: read from there with `:has()`, the test had Chrome
+   work the whole page's style out again for every bar drawn. */
+[data-theme="rux-dark"] .rux--content.scheduler-board-page {
   padding: 0 var(--scheduler-safe-right) var(--scheduler-safe-bottom) var(--scheduler-safe-left);
 }
 /* In a frame with edges the sheet fills the frame, its outer sides lying on
    the frame's two lines, so the page around it is the frame's margin alone. */
 @media (min-width: 42rem) {
-  [data-theme="rux-dark"]:where(:root[data-frame~="wide"]:not([data-frame~="fill"])) .rux--content:has(.scheduler-board) {
+  [data-theme="rux-dark"]:where(:root[data-frame~="wide"]:not([data-frame~="fill"])) .rux--content.scheduler-board-page {
     padding-inline: max(var(--rux-spacing-05), var(--scheduler-safe-left)) max(var(--rux-spacing-05), var(--scheduler-safe-right));
   }
-  [data-theme="rux-dark"]:where(:root[data-frame~="wide"]:not([data-frame~="fill"])) .rux--content:has(.scheduler-board) > .rux--css-grid--full-width { --rux-grid-margin: 0; }
+  [data-theme="rux-dark"]:where(:root[data-frame~="wide"]:not([data-frame~="fill"])) .rux--content.scheduler-board-page > .rux--css-grid--full-width { --rux-grid-margin: 0; }
   [data-theme="rux-dark"]:where(:root[data-frame~="wide"]:not([data-frame~="fill"])) .scheduler-board { margin-inline: -1px; }
 }
 [data-theme="rux-dark"] .scheduler-board { gap: 0; }

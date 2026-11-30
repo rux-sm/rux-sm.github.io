@@ -9,16 +9,15 @@ type: plan
 The chosen game's tile and the controllers tile in Emu's Library are
 built: the save as Design's dropdown, Manual in the game's menu, the clip
 after four seconds, the version line, and a box for each controller playing
-with its controller's picture, and Your pick. What is left:
+with its controller's picture, Your pick, and the smaller Buttons window.
+What is left:
 
 - **The hard drive** in place of save data, for consoles that save to their
   own memory.
-- **The Buttons window** a controller's box opens, smaller and in one view.
 - **The 3DS's version,** once its updates can be read.
 
-The code is `emu/library.js`, `emu/index.html`, `emu/app.css`,
-`emu/overrides.css`, `emu/pads.js` (`showOriginal`), and the scan in
-`emu/scan.js`.
+The code is `emu/library.js`, `emu/index.html`, `emu/app.css` and the scan
+in `emu/scan.js`.
 
 ## Decisions
 
@@ -32,15 +31,9 @@ The code is `emu/library.js`, `emu/index.html`, `emu/app.css`,
 - **The newest version waits on the home server's scan,** which reads
   `emu/scan.js` from the published site when it starts and keeps it as
   `match.newest`; until it does, the line says the version alone.
-- **The Buttons window is Carbon's medium modal, not its large one,** with
-  the photo scaled down and the back buttons in a fold of their own beside
-  Name and model, so the window fits without scrolling.
 
 ## Questions
 
-- **How is the Buttons window laid out?** Option 1 stacks the photo, Set up
-  and the diagram, and scrolls a little on a short window; option 2 puts
-  the photo beside Set up and fits.
 - **Should the Problems page stop calling an older printing a problem?** It
   says `Newer: …` today for a disc or cartridge game with a later revision,
   which goes against never warning. Suggested: yes, for those consoles only.
@@ -57,6 +50,6 @@ The code is `emu/library.js`, `emu/index.html`, `emu/app.css`,
 
 - [ ] rux draws the hard drive, 32x32, for consoles that save to their own
       memory; the console-art session reviews it and brings it into
-      `emu/brand/saves/hard-drive.png`.
-- [ ] Make the Buttons window the medium modal, its photo smaller and its
-      back buttons folded, and check it with the 8BitDo on the 3DS.
+      `emu/brand/saves/hard-drive.png`, and Save shows it for those consoles.
+- [ ] Show the 3DS's version line as an update console's, once its update
+      can be read.

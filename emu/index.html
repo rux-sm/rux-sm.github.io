@@ -343,7 +343,7 @@
      button and what it does on the chosen console, drawn by pads.js and
      filled by library.js, with the controller's name to change. -->
 <div class="rux--layer-one rux--modal" id="emu-padmap-modal" role="presentation">
-  <div role="dialog" aria-modal="true" aria-labelledby="emu-padmap-h" tabindex="-1" class="rux--modal-container rux--modal-container--lg">
+  <div role="dialog" aria-modal="true" aria-labelledby="emu-padmap-h" tabindex="-1" class="rux--modal-container">
     <div class="rux--modal-header">
       <p class="rux--modal-header__label" id="emu-padmap-label"></p>
       <h2 class="rux--modal-header__heading" id="emu-padmap-h">Buttons</h2>
@@ -402,13 +402,23 @@
         <p class="emu-padmap-note" id="emu-padmap-setup-note" role="status"></p>
       </section>
       <div class="emu-padmap-art" id="emu-padmap-art"></div>
-      <section class="emu-padmap-back" id="emu-padmap-back" aria-labelledby="emu-padmap-back-h" hidden>
-        <h3 class="rux--label" id="emu-padmap-back-h">Back buttons</h3>
-        <div class="emu-padmap-art" id="emu-padmap-back-art"></div>
-        <ul class="emu-padmap-learn" role="list" id="emu-padmap-learn"></ul>
-        <p class="emu-padmap-note" id="emu-padmap-learn-note" role="status"></p>
-      </section>
+      <!-- Folds under the map, so the window fits without scrolling: a
+           controller's back buttons, where its model has them, and its
+           name and model. -->
       <ul class="rux--accordion rux--accordion--end rux--layout--size-md emu-padmap-more">
+        <li class="rux--accordion__item" id="emu-padmap-back" hidden>
+          <button type="button" class="rux--accordion__heading" aria-expanded="false" aria-controls="emu-padmap-back-fold">
+            <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>
+            <div class="rux--accordion__title">Back buttons</div>
+          </button>
+          <div class="rux--accordion__wrapper" id="emu-padmap-back-fold" hidden>
+            <div class="rux--accordion__content emu-padmap-back">
+              <div class="emu-padmap-art" id="emu-padmap-back-art"></div>
+              <ul class="emu-padmap-learn" role="list" id="emu-padmap-learn"></ul>
+              <p class="emu-padmap-note" id="emu-padmap-learn-note" role="status"></p>
+            </div>
+          </div>
+        </li>
         <li class="rux--accordion__item">
           <button type="button" class="rux--accordion__heading" aria-expanded="false" aria-controls="emu-padmap-more">
             <svg class="rux--accordion__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg>

@@ -228,3 +228,13 @@ Mac's settings at `owner/settings/<Mac>/<emulator>/`. Copy the file into the
 emulator's own folder on the Mac, as the Emulators page names it, with the
 emulator closed. The notes on each game are in the `emu_notes` file of the
 copy's `tables` folder.
+
+## The T7's copy of the games
+
+Until a second drive mirrors the pool, the T7 holds a copy of the `games`
+and `cloud` shares. With both shares open in Finder and the T7 plugged into
+a Mac, this copies what is new or changed and deletes nothing:
+
+```sh
+rsync -rlt --exclude='.DS_Store' --exclude='._*' /Volumes/games/ "/Volumes/Sergio's T7 Shield/emulation/" && rsync -rlt --exclude='.DS_Store' --exclude='._*' /Volumes/cloud/ "/Volumes/Sergio's T7 Shield/cloud/"
+```

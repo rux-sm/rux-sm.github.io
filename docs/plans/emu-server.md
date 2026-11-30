@@ -23,9 +23,10 @@ The home server, so the drive is not carried between Macs:
   about 3.6 TB usable for a collection of 800 GB, using the drive rux
   already has; hard drives cost a third of SSDs per terabyte, and the
   network, not the drive, sets the speed.
-- **No drive backs the server up yet,** since the 2 TB T7 is too small to
-  grow with the collection and leaves the project; Supabase keeps the saves'
-  copy.
+- **The T7 holds a copy of the games until a second drive arrives,** copied
+  from the server with nothing deleted, since the one drive has shown read
+  errors; it is too small to grow with the collection, so it then leaves the
+  project. Supabase keeps the saves' copy.
 - **A matching drive added later turns the pool into a mirror,** which
   TrueNAS does without starting over.
 - **Every drive is CMR, never SMR,** since an SMR drive slows to a crawl

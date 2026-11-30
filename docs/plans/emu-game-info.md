@@ -54,8 +54,5 @@ None.
 
 ## Tasks
 
-- [ ] Put the logins in the scan's settings on the server, as
-      `emu/docs/home-server.md` shows, and restart the scan to see every
-      folder fill and its log say what it fetched.
-- [ ] Build the page of options for the game tile, the controllers tile and
-      the console tile, and screenshot it for rux.
+- [ ] See the scan's clips fill, as its other nine folders have, and its log
+      in TrueNAS say what it fetched.

@@ -87,12 +87,11 @@ controller type a game is played with is `docs/plans/emu-controller-types.md`.
 
 ## Questions
 
-- **Where do the pictures of the other controller types come from?**
-  ScreenScraper has one controller a console. The Game Boy Advance can be
-  its console picture, the Wii Remote sideways the Wii's, and the Wii's
-  GameCube controller the GameCube's; the Classic Controller has only the
-  photo in `emu/brand/originals/`, on white. Suggested: rux draws it, or the
-  photo is cut out.
+- **Where does the Classic Controller's picture come from?** The other
+  types reuse ScreenScraper's pictures, named in `emu/emulators.json`; the
+  Classic Controller has only the photo in `emu/brand/originals/`, on white,
+  so its box shows the plain gamepad. Suggested: rux draws it, or the photo
+  is cut out.
 - **How is the Buttons window laid out?** Option 1 stacks the photo, Set up
   and the diagram, and scrolls a little on a short window; option 2 puts
   the photo beside Set up and fits.
@@ -141,8 +140,5 @@ controller type a game is played with is `docs/plans/emu-controller-types.md`.
 - [ ] Have the scan keep each game's installed version and revision with
       the game, and add the newest-version list.
 - [ ] Show the version line in the facts, and Your pick in the game's menu.
-- [ ] Lay the controllers tile out by how many are connected, each box with
-      its controller type's picture, and check none, one, two and four on
-      the 3DS and a Wii game.
 - [ ] Make the Buttons window the medium modal, its photo smaller and its
       back buttons folded, and check it with the 8BitDo on the 3DS.

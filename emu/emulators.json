@@ -197,7 +197,8 @@
         },
         {
           "id": "gc-gba",
-          "name": "Game Boy Advance"
+          "name": "Game Boy Advance",
+          "picture": "brand/screenscraper/console/gba.png"
         }
       ],
       "why": "The only mature GameCube emulator; it reads RVZ.",
@@ -223,7 +224,8 @@
         },
         {
           "id": "wii-remote",
-          "name": "Wii Remote, sideways"
+          "name": "Wii Remote, sideways",
+          "picture": "brand/screenscraper/controller/wii.png"
         },
         {
           "id": "wii-classic",
@@ -231,7 +233,8 @@
         },
         {
           "id": "wii-gc",
-          "name": "GameCube controller"
+          "name": "GameCube controller",
+          "picture": "brand/screenscraper/controller/gc.png"
         }
       ],
       "why": "The only mature Wii emulator; it reads RVZ.",

@@ -54,6 +54,10 @@ console has. The saves this builds on are
 - **Bytes go only when no account's row names them,** asked of
   `emu_sha1_used()`, which sees every account's rows, since an account's
   own rows do not show another's; any member may then delete them.
+- **A Mac's gathered saves in `emu-backups` are under the account's id,**
+  `<account>/macs/<Mac>/<date>/`, so the bucket's rule is one folder an
+  account; the owner's 176 files, 59 MB, under `macs/` move there on rux's
+  yes.
 - **The server's copy keeps each account's files in a folder of its login,**
   beside the shared ones, which stay under `owner`.
 - **The keys change without stopping a carry:** the column, its rows and
@@ -78,9 +82,12 @@ None open.
 
 After the saves are carried for the owner, in this order:
 
-- [ ] Label `emu_saves`, `emu_cards`, `emu_macs` and `emu_files` with their
-  account, the rows there now the owner's, and set each table's and
-  bucket's rule.
+- [ ] Once every page and the nightly scan write by the account keys, take
+  off the old keys and `owner_all` from `emu_saves`, `emu_cards`, `emu_macs`
+  and `emu_files`, and set each table's and the `emu-collection` bucket's
+  rule.
+- [ ] Gather a Mac's saves into `<account>/macs/` in `emu-backups`, move the
+  owner's there, and set that bucket's rule.
 - [ ] Open the collection's tables and shared files to a member to read.
 - [ ] Have the page read and carry as the signed-in account, and hide what
   is the owner's alone from a member.

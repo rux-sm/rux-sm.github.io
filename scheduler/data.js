@@ -1376,8 +1376,8 @@
        section of its own that app.css draws apart from the next, so a van,
        a partner's row or No bus never reads as one more of the office's
        coaches. The first type's section is the board's own block, as it
-       always stood; a vehicle of every later type carries its type's
-       drawing on its tile. A section with no row open takes no room. */
+       always stood; a vehicle of every later type wears its type's drawing
+       in its number's place. A section with no row open takes no room. */
     gridEl.classList.add('scheduler-grid--sections');
     const sections = {};
     const sectionOf = key => sections[key] ?? (sections[key] = gridEl.appendChild(el('div', 'scheduler-section')));
@@ -1409,7 +1409,12 @@
         trigger.type = 'button';
         trigger.setAttribute('aria-expanded', 'false');
         trigger.setAttribute('aria-label', `${vehicleName(r.bus)} details`);
-        trigger.textContent = String(r.bus.number);
+        /* A vehicle of a later type than the first, a van among them, wears
+           its type's drawing in its number's place, so it never reads as one
+           more coach; its number is in the label, the title and the tip. */
+        const typeIcon = r.type !== firstType ? window.SchedulerVehicles?.iconOf(r.bus.type) : null;
+        if (typeIcon) trigger.appendChild(svgUse(typeIcon, '16', '0 0 32 32'));
+        else trigger.textContent = String(r.bus.number);
         const pop = el('span', 'rux--popover');
         const content = el('span', 'rux--popover-content');
         content.appendChild(busTip(r.bus));
@@ -1426,17 +1431,6 @@
         head.dataset.partner = String(r.partner.id);
         const mark = el('span', 'scheduler-row-head__partner');
         mark.appendChild(svgUse('#i-collaborate', '16', '0 0 32 32'));
-        head.appendChild(mark);
-      }
-      /* A vehicle of a later type than the first, a van among them, carries
-         its type's drawing at its tile's foot, where a partner's tile has
-         its mark, so it never reads as one more coach. */
-      const typeIcon = r.bus && r.type !== firstType ? window.SchedulerVehicles?.iconOf(r.bus.type) : null;
-      if (typeIcon) {
-        const mark = el('span', 'scheduler-row-head__type');
-        mark.setAttribute('role', 'img');
-        mark.setAttribute('aria-label', window.SchedulerVehicles.title(r.bus.type));
-        mark.appendChild(svgUse(typeIcon, '16', '0 0 32 32'));
         head.appendChild(mark);
       }
       // The unassigned row's tile carries how many buses still want one, which `markHeads` writes.
@@ -2074,11 +2068,12 @@
   }
 
   /* What the row is called, for a message about a bus that may no longer be on
-     screen. `null` is the unassigned row, which has no number to give. */
+     screen: its number from the bus the strip drew, since a van's tile wears
+     a drawing in its place. `null` is the unassigned row, which has none. */
   function busLabel(busId) {
     if (!busId) return 'Unassigned';
-    const row = gridEl.querySelector(`.scheduler-track[data-bus-id="${CSS.escape(String(busId))}"]`);
-    const num = row?.closest('.scheduler-row')?.querySelector('.scheduler-row-head__num')?.textContent?.trim();
+    const bus = stripRows.find(r => r.bus && String(r.bus.id) === String(busId))?.bus;
+    const num = String(bus?.number ?? '').trim();
     return num ? `bus ${num}` : 'its previous bus';
   }
 

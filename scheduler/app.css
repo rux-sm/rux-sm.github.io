@@ -522,6 +522,8 @@ button.scheduler-row-head__num {
 }
 /* The whole head is the number's click target: this layer covers the head,
    the nearest positioned box once overrides.css makes the container static. */
+/* A van's drawing in its number's place, 16px centred on the number's 18px line. */
+button.scheduler-row-head__num > svg { display: block; margin-block: 1px; }
 button.scheduler-row-head__num::after {
   content: '';
   position: absolute;
@@ -831,7 +833,6 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-row--partner .scheduler-row-head__num { white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 18px; }
 /* Its mark, and No bus's count, are the Mac's tile's alone. */
 .scheduler-row-head__partner,
-.scheduler-row-head__type,
 .scheduler-row-head__open { display: none; }
 
 .scheduler-track {
@@ -971,10 +972,8 @@ button.scheduler-row-head__num:focus { outline: none; }
   letter-spacing: var(--rux-heading-compact-01-letter-spacing);
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll:is([data-bar-rows="6"], [data-bar-rows="5"], [data-bar-rows="4"]) .scheduler-row--partner .scheduler-row-head__num { -webkit-line-clamp: 3; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll :is(.scheduler-row-head__partner, .scheduler-row-head__type) { grid-row: -2; align-self: end; display: block; color: var(--rux-text-secondary); }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll :is(.scheduler-row-head__partner, .scheduler-row-head__type) svg { display: block; }
-/* A vehicle's type mark takes the foot only where its fuel does not. */
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head:has(> .scheduler-row-head__body) > .scheduler-row-head__type { display: none; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__partner { grid-row: -2; align-self: end; display: block; color: var(--rux-text-secondary); }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__partner svg { display: block; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__open:not([hidden]) { grid-row: -2; align-self: end; display: flex; align-items: center; gap: var(--rux-spacing-01); color: var(--scheduler-head-low); }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__open svg { display: block; flex: none; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__open-count {
@@ -984,7 +983,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   letter-spacing: var(--rux-heading-compact-01-letter-spacing);
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="1"] :is(.scheduler-row--partner, .scheduler-row--unassigned) .scheduler-row-head__top { grid-row: 1; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="1"] :is(.scheduler-row-head__partner, .scheduler-row-head__type, .scheduler-row-head__open:not([hidden])) { display: none; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="1"] :is(.scheduler-row-head__partner, .scheduler-row-head__open:not([hidden])) { display: none; }
 /* WHILE THE BUS HAS A MARK, ITS ALERT ENDS THE NUMBER'S LINE, at least 8px
    after the number, as a bar's alert ends its destination's line and a
    driver's icon their tile's: the warning triangle in amber, or the error

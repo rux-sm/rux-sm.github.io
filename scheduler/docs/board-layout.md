@@ -79,14 +79,9 @@ surface.
 
 | Row | Holds | Height |
 | :--- | :--- | :--- |
-| Number | The number, 14px semibold, a longer one cut short; and while the bus has a mark, its alert at the line's end, at least 8px after it | 18px, the bar's line 1 |
+| Number | The number, 14px semibold, a longer one cut short, or on a vehicle of a later type than the first, a van among them, its type's 16px drawing in its place; and while the bus has a mark, its alert at the line's end, at least 8px after it | 18px, the bar's line 1 |
 | State | The speed in heading-compact-02 and Idle and Off in heading-compact-01, each on 18px, with mph or elapsed time under it in label-01. A lost signal has its own label, No signal over how long ago it was seen, and a bus without a tracker shows its inspection in label-01, amber within 45 days | 34px, centred between the number and the fuel, 19px from each |
 | Fuel | Carbon's gas station at 16px, then 4px on a gauge of four 7px blocks, 2px apart, filled from the left, lit to the nearest quarter of the tank and one while any is left. Grey, orange when low and red when critical, the pump with them. No percent; the phone's column and a screen reader keep it | 18px, the bar's line 6 |
-
-A vehicle of a later type than the first, a van among them, carries its
-type's drawing at 16px on the tile's last row, on the card's inset, where a
-partner's tile has its mark, while it has no fuel there to show; a view of
-one row leaves it out.
 
 A bus with a tracker has a box round its state, its sides on the card's
 8px inset in line with the number and 4px from its words all round, so 14px

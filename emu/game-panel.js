@@ -16,6 +16,9 @@
   const R = window.Emu;
   const $ = id => document.getElementById(id);
   const { el, tag } = R;
+  // Whether the owner is signed in, asked once, long before a game opens.
+  let owner = false;
+  R.data?.owner().then(yes => { owner = yes; }, () => {});
 
   // `top` is put first, as the Library puts the game's art there, `mac` is
   // this-mac.js's options, and `info` is the game's looked-up facts and
@@ -64,8 +67,9 @@
       }
       body.append(el('h3', 'rux--type-heading-02', 'Saves'), ul);
     }
-    if (!only) body.append(notesForm(g, onSaved), remover);
-    else if (g.originals?.length) body.append(notesForm(g, onSaved, { plays: true }));
+    // The notes are the owner's, so a member's panel leaves the form out.
+    if (!only) body.append(...(owner ? [notesForm(g, onSaved)] : []), remover);
+    else if (owner && g.originals?.length) body.append(notesForm(g, onSaved, { plays: true }));
     const about = [facts([
       ['Title', g.title], ['Region', g.region], ['Languages', g.languages], ['Revision', g.revision],
       ['Format', g.formats.join(' + ').toUpperCase()], ['Size', R.size(g.size)],

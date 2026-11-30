@@ -1137,7 +1137,8 @@
         const bound = Boolean(x?.bound) && (ordered || bindsTo(x.bound, c, -1));
         const here = bound ? layoutFrom(system, x.map) : undefined;
         const wanted = row?.details?.layouts?.[keptAs(system)];
-        if (!wanted && here && row && R.data?.setController) await keepLayout(row, system, here);
+        // A layout is kept with the controller's row only by the owner, whose row it is.
+        if (!wanted && here && row && R.data?.setController && await R.data.owner()) await keepLayout(row, system, here);
         if (wanted ? !(here && sameLayout(system, here, wanted)) : !bound && !ordered) await fix(system, helper, p, { family, ...c }, wanted);
       }
     }

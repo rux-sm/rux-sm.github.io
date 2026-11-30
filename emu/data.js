@@ -202,6 +202,14 @@
     },
     // How each Mac stood when its saves were last gathered.
     macs: () => all(() => client.from('emu_macs').select('*').order('name')),
+    // Whether the signed-in account is the owner, as its log-in says, so a
+    // page leaves out what only the owner changes: Emu's settings, the
+    // controllers, the notes on a game and the problems. The rules refuse a
+    // member's write to them either way.
+    async owner() {
+      const { data: { session } } = await client.auth.getSession();
+      return session?.user?.app_metadata?.owner === true;
+    },
     // The last scan's row: when the server last scanned, what it found to
     // delete or unsorted, and each emulator's newest version out.
     async lastScan() {

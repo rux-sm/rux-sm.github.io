@@ -24,7 +24,7 @@ const PAD = { vendor: '057e', product: '2009', name: 'Pro Controller', sdl2: CAB
 const mgba = (device, a, b) => `[gba.input.SDLB]\nkeyA=${a}\nkeyB=${b}\nkeyL=9\nkeyR=10\nkeyStart=6\nkeySelect=4\nkeyUp=11\nkeyDown=12\nkeyLeft=13\nkeyRight=14\ndevice0=${device}\n`;
 const EMU = { systems: { gba: { emulator: 'mGBA' }, nes: { emulator: 'Mesen 2' } } };
 
-async function world({ files, layouts, report = [PAD] }) {
+async function world({ files, layouts, report = [PAD], owner = true }) {
   const written = [];
   const disk = new Map(Object.entries(files));
   const rows = [{ id: '057e:2009', name: 'Pro', details: { player: 1, ...(layouts ? { layouts } : {}) } }];
@@ -36,6 +36,7 @@ async function world({ files, layouts, report = [PAD] }) {
   const data = {
     controllers: async () => rows.map(r => ({ ...r, details: JSON.parse(JSON.stringify(r.details)) })),
     setController: async (id, name, details) => { rows.find(r => r.id === id).details = details; },
+    owner: async () => owner,
   };
   const window = { Emu: { data, emulators: async () => EMU } };
   new Function('window', 'console', src)(window, console);
@@ -49,6 +50,10 @@ let w;
 w = await world({ files: { 'config.ini': mgba(CABLE, 1, 0) } });
 await w.pads.beforePlay('gba', w.helper, null);
 check('a layout this Mac has is kept with the account where it keeps none', JSON.stringify(w.row().details.layouts?.gb) === JSON.stringify(SWAPPED) && !w.written.length);
+
+w = await world({ files: { 'config.ini': mgba(CABLE, 1, 0) }, owner: false });
+await w.pads.beforePlay('gba', w.helper, null);
+check('a member\'s play keeps no layout with the owner\'s controller', !w.row().details.layouts && !w.written.length);
 
 w = await world({ files: { 'config.ini': mgba(CABLE, 0, 1) }, layouts: { gb: SWAPPED } });
 await w.pads.beforePlay('gba', w.helper, null);

@@ -179,7 +179,7 @@
       return box;
     }
     if (s.location === SUPABASE) {
-      box.append(el('p', 'rux--type-body-01', `Play its game on a Mac and Emu puts it there. Each file can also be downloaded by hand, and the server's copy keeps it in owner/saves/${s.system}/.`));
+      box.append(el('p', 'rux--type-body-01', `Play its game on a Mac and Emu puts it there. Each file can also be downloaded by hand, and the server's copy keeps it under saves/${s.system}/ in the account's folder.`));
       for (const f of s.files ?? []) {
         const b = el('button', 'rux--btn rux--btn--tertiary', `Download ${f.name.split('/').pop()}`);
         b.type = 'button';

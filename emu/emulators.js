@@ -186,7 +186,8 @@
   // An emulator's choices, in its profile: each as a Carbon toggle or
   // select, showing the account's value, else this Mac's. A change keeps
   // every choice as shown for the account, which each Mac takes before its
-  // next Play, and a line says where this Mac differs until then.
+  // next Play, and a line says where this Mac differs until then. The
+  // choices are the owner's, so a member sees them and cannot change them.
   function choicesPart(name, choices, live) {
     const box = el('div', 'rux--stack-vertical rux--stack-scale-5');
     const said = el('p', 'rux--type-body-01');
@@ -228,8 +229,8 @@
         root.append(button, label);
         root.addEventListener('rux:toggle', e => save(c.key, e.detail.on ? on : offOf(c)));
         // Set without Design's toggle, whose event would keep the value again.
-        return { c, root, set: v => {
-          button.disabled = false;
+        return { c, root, set: (v, may) => {
+          button.disabled = !may;
           button.setAttribute('aria-checked', String(v === on));
           look.firstChild.classList.toggle('rux--toggle__switch--checked', v === on);
           text.textContent = v === on ? 'On' : 'Off';
@@ -248,17 +249,19 @@
       sel.append(label, wrap);
       item.append(sel);
       select.addEventListener('change', () => save(c.key, select.value));
-      return { c, root: item, set: v => { select.disabled = false; select.value = v; } };
+      return { c, root: item, set: (v, may) => { select.disabled = !may; select.value = v; } };
     });
     box.append(...controls.map(x => x.root), said);
     (async () => {
-      [kept, here] = await Promise.all([
+      let may;
+      [kept, here, may] = await Promise.all([
         R.data.pref(R.choicesKey(name)).catch(() => null),
         live ? choicesHere(name, choices) : null,
+        R.data.owner(),
       ]);
       for (const { c, set } of controls) {
         const v = kept?.[c.key] ?? here?.[c.key];
-        if (v !== undefined) set(v);
+        if (v !== undefined) set(v, may);
       }
       sayDiffers();
     })();

@@ -287,6 +287,14 @@
     box.hidden = !text;
   };
 
+  // The Problems page is the owner's, the collection's to fix on the server,
+  // so a member's side nav leaves it out, once data.js, loaded after this
+  // file, can say who is signed in.
+  document.addEventListener('DOMContentLoaded', () => window.Emu.data?.owner().then(yes => {
+    if (yes) return;
+    for (const a of document.querySelectorAll('a[href="problems.html"]')) a.closest('li').hidden = true;
+  }, () => {}));
+
   window.Emu = Object.assign(window.Emu || {}, {
     SYSTEMS, systemName, PREFERRED, BOX, nameOf, cover, backdrop, media, keeps, clip, manual, saveKind, emulators, needsOf, problemsOf, STATUS, statusOf, withNotes,
     size, playersOf, date, when, el, tag, option, slug, choicesKey, plainVersion, installs, installerOf, keptVersion, newerOut, fold, folds, notice,

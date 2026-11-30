@@ -16,6 +16,7 @@
   if (!R?.data) { R?.notice('Emu needs a log-in to read the collection.'); return; }
 
   async function load() {
+    if (!(await R.data.owner().catch(() => false))) { R.notice('The problems are the owner\'s to fix.'); return; }
     let games, notes, bios, saves, drive, emulators;
     try {
       [games, notes, bios, saves, drive, emulators] = await Promise.all([

@@ -150,9 +150,21 @@
   // address, else null.
   async function kept(g, folder) {
     const data = window.Emu.data;
-    const sha1 = (await data?.pictures(folder).catch(() => null))?.get(window.Emu.scanSave.artKey(g, folder));
+    const sha1 = await keptSha1(g, folder);
     return sha1 ? data.pictureUrl(sha1).catch(error => { console.error(error); return null; }) : null;
   }
+  const keptSha1 = async (g, folder) => (await window.Emu.data?.pictures(folder).catch(() => null))?.get(window.Emu.scanSave.artKey(g, folder)) ?? null;
+  // Whether the server keeps a game's file of one folder, asked of the list
+  // alone, so nothing is downloaded.
+  const keeps = async (g, folder) => Boolean(await keptSha1(g, folder));
+  // A game's gameplay clip, and its manual, as addresses of their own type,
+  // so a video plays and Chrome shows the PDF; else null.
+  const typed = async (g, folder, type) => {
+    const url = await kept(g, folder);
+    return url ? URL.createObjectURL(new Blob([await (await fetch(url)).blob()], { type })) : null;
+  };
+  const clip = g => typed(g, 'clip', 'video/mp4');
+  const manual = g => typed(g, 'manual', 'application/pdf');
   // A game's cover, fetched as it comes near the view from those the server
   // keeps in Supabase, else `none()`.
   const near = new IntersectionObserver(seen => {
@@ -276,7 +288,7 @@
   };
 
   window.Emu = Object.assign(window.Emu || {}, {
-    SYSTEMS, systemName, PREFERRED, BOX, nameOf, cover, backdrop, media, saveKind, emulators, needsOf, problemsOf, STATUS, statusOf, withNotes,
+    SYSTEMS, systemName, PREFERRED, BOX, nameOf, cover, backdrop, media, keeps, clip, manual, saveKind, emulators, needsOf, problemsOf, STATUS, statusOf, withNotes,
     size, playersOf, date, when, el, tag, option, slug, choicesKey, plainVersion, installs, installerOf, keptVersion, newerOut, fold, folds, notice,
   });
 })();

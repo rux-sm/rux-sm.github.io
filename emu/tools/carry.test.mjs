@@ -125,7 +125,7 @@ const both = (later, extra = {}) => world({ games: [game], local: { [P]: { text:
 const outOf = async () => (await w.carry.cardsFor('gb', [game])).games.get('Game');
 w = await both('supabase');
 let c0 = await outOf();
-check('both changed, Supabase saved last: this Mac\'s becomes a card, out', w.local(P) === 'R' && w.out.both[0].card === 'Card 1' && c0.out.length === 1 && w.remote(`cards/${c0.out[0].id}/${P}`) === 'L');
+check('both changed, Supabase saved last: this Mac\'s becomes a card, out', w.local(P) === 'R' && w.out.both[0].card === 'Save 1' && c0.out.length === 1 && w.remote(`cards/${c0.out[0].id}/${P}`) === 'L');
 await w.carry.putIn(game, [game], c0.out[0].id);
 check('and put in, it plays, the other becoming the card', w.local(P) === 'L' && (await outOf()).out.length === 1 && w.remote(`cards/${(await outOf()).out[0].id}/${P}`) === 'R');
 w = await both('mac');
@@ -149,7 +149,7 @@ check('a game with a save has one card in, not yet named, its save state riding 
 await w.carry.takeOut(game, games);
 c = await of();
 check('a card pulled out leaves this Mac and Supabase with no save for its game', w.local(P) === null && w.local(ST) === null && w.remote(P) === null && w.remote(ST) === null && c.in === null);
-check('and is kept whole and named, out of its game', c.out.length === 1 && c.out[0].name === 'Card 1' && c.out[0].states === 1 && w.remote(`cards/${c.out[0].id}/${P}`) === 'A' && w.remote(`cards/${c.out[0].id}/${ST}`) === 'S');
+check('and is kept whole and named, out of its game', c.out.length === 1 && c.out[0].name === 'Save 1' && c.out[0].states === 1 && w.remote(`cards/${c.out[0].id}/${P}`) === 'A' && w.remote(`cards/${c.out[0].id}/${ST}`) === 'S');
 check('another game\'s save is left alone', w.local('saves/gb/Other.sav') === 'O' && w.remote('saves/gb/Other.sav') === 'O');
 let again = await w.carry.run('mGBA');
 check('a carry after brings nothing back', again.up === 0 && again.down === 0 && w.local(P) === null);
@@ -160,7 +160,7 @@ check('playing with no card in starts a new one', w.remote(P) === 'N' && c.in?.n
 const first = c.out[0].id;
 await w.carry.putIn(game, games, first);
 c = await of();
-check('putting the first card back swaps them, save state and all', w.local(P) === 'A' && w.local(ST) === 'S' && w.remote(P) === 'A' && c.in?.name === 'Card 1' && c.out.length === 1 && c.out[0].name === 'Card 2');
+check('putting the first card back swaps them, save state and all', w.local(P) === 'A' && w.local(ST) === 'S' && w.remote(P) === 'A' && c.in?.name === 'Save 1' && c.out.length === 1 && c.out[0].name === 'Save 2');
 check('the card swapped out is whole under its own id, and the one put in has left cards/', w.remote(`cards/${c.out[0].id}/${P}`) === 'N' && w.remote(`cards/${first}/${P}`) === null);
 await w.carry.rename(game, c.in.id, 'First run');
 check('a card takes a name', (await of()).in.name === 'First run');

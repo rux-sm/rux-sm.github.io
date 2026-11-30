@@ -574,6 +574,9 @@
       renames: [],
       better: latest > have ? [`Update v${latest}${dated}, the server has ${have ? `v${have}` : 'no update'}`] : [],
       missingDiscs: [],
+      // The newest version the list knows, 0 where it knows of no update,
+      // for the Library's version line.
+      newest: known ? latest : null,
     };
   }
 

@@ -375,7 +375,8 @@
   // right click on a console, which chooses it: Full screen and Sound,
   // ticked while on; the console's emulator's settings, on the Emulators
   // page; then Set up or Remove, which the strip then asks about, or what it
-  // is busy with.
+  // is busy with. Where the console keeps saves of its own, not a game's,
+  // a link to them on Saves.
   function openMenu(trigger) {
     const menu = $('emu-console-menu');
     if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
@@ -383,11 +384,13 @@
     const state = stateOf(system);
     const emulator = emulatorOf(system);
     const divider = () => Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' });
+    const own = saves.find(s => s.system === system && !s.game);
     menu.setAttribute('aria-label', R.systemName(system));
     menu.replaceChildren(
       menuItem(menu, 'Full screen', () => setFull(!full), { checked: full }),
       menuItem(menu, 'Sound', () => setLoud(!loud), { checked: loud }),
       ...(emulator ? [divider(), menuItem(menu, `${emulator} settings`, () => { location.href = `emulators.html#${R.slug(emulator)}`; })] : []),
+      ...(own ? [menuItem(menu, `The ${R.systemName(system)}'s own saves`, () => { location.href = `saves.html?save=${encodeURIComponent(`${own.system}/${own.name}`)}`; })] : []),
       divider(),
       BUSY[state] ? menuItem(menu, BUSY[state](system), null, { off: true })
         : state === 'away' ? menuItem(menu, `Set up the ${R.systemName(system)}`, () => getConsole(system))
@@ -551,6 +554,7 @@
     const art = $('emu-chosen-art');
     if (artFor !== game) {
       artFor = game;
+      waitClip();
       art.replaceChildren(R.backdrop(game));
       const held = $('emu-chosen-media');
       held.hidden = false;
@@ -563,11 +567,77 @@
       : stands(game).state === 'failed' ? stands(game).error : playedOf(game);
     const { facts } = info.get(keyOf(game)) ?? {};
     $('emu-chosen-facts').textContent = [facts?.genre, R.playersOf(facts), lead].filter(Boolean).join(' · ');
+    renderVersion();
     renderSave();
     renderPatches();
     renderPad();
     renderGo();
   }
+  // THE VERSION, under the facts. On a console that downloads updates, the
+  // update the server has and whether a newer one is out, the warning
+  // colour's icon beside it where one is; each number by the name
+  // versions.json gives it, else as the file says it. On a disc or cartridge
+  // console, the printing its name says, such as v1.40 or Rev 1, never a
+  // warning, since a later printing can cut what an earlier one has.
+  const UPDATES = new Set(['wiiu', 'switch']);
+  let versionNames = {};
+  const versionName = (g, v) => versionNames[`${g.system}/${g.title}`]?.[v] ?? (v ? `v${v}` : '1.0');
+  function versionOf(g) {
+    if (UPDATES.has(g.system)) {
+      const have = Math.max(0, ...(g.extras ?? []).filter(x => x.kind === 'update').map(x => x.version));
+      const newest = g.match?.newest ?? null;
+      const text = `Version ${versionName(g, have)}`;
+      if (newest == null) return { text };
+      return newest > have ? { text: `${text} · ${versionName(g, newest)} is out`, warn: true } : { text: `${text} · newest` };
+    }
+    const printing = g.title.match(/\((Rev \w+|v\d[\d.]*)\)/)?.[1];
+    return printing ? { text: printing } : null;
+  }
+  function renderVersion() {
+    const v = versionOf(game);
+    const line = $('emu-chosen-version');
+    line.hidden = !v;
+    if (v) line.replaceChildren(v.warn ? padIndicator('warn', v.text) : v.text);
+  }
+
+  // THE CLIP: after four seconds on a game, its gameplay clip, muted and
+  // looping, fades in over its fan art, fetched only then; another game, or
+  // the window hidden, stops it. Under reduced motion it never plays.
+  const CLIP_WAIT = 4000;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let clipTimer = 0;
+  let clipFor = null;
+  function stopClip() {
+    clearTimeout(clipTimer);
+    clipFor = null;
+    const art = $('emu-chosen-art');
+    art.classList.remove('emu-chosen__art--clip');
+    const video = art.querySelector('video');
+    if (!video) return;
+    video.pause();
+    URL.revokeObjectURL(video.src);
+    video.remove();
+  }
+  function waitClip() {
+    stopClip();
+    if (still.matches || document.hidden || !helper || !game) return;
+    const g = game;
+    clipFor = g;
+    clipTimer = setTimeout(async () => {
+      const url = await R.clip(g).catch(error => { console.error(error); return null; });
+      if (!url) return;
+      if (clipFor !== g) { URL.revokeObjectURL(url); return; }
+      const video = el('video');
+      Object.assign(video, { muted: true, loop: true, playsInline: true, src: url });
+      video.setAttribute('aria-hidden', 'true');
+      video.addEventListener('playing', () => $('emu-chosen-art').classList.add('emu-chosen__art--clip'), { once: true });
+      $('emu-chosen-art').append(video);
+      video.play().catch(() => { /* a clip Chrome will not play leaves the fan art */ });
+    }, CLIP_WAIT);
+  }
+  document.addEventListener('visibilitychange', waitClip);
+  still.addEventListener('change', waitClip);
+
   // The one next move, its words and what it does, or null where it waits.
   function nextOf(g) {
     const s = stands(g);
@@ -616,13 +686,15 @@
   // right-click on its cover, which chooses it: its patches first, each
   // ticked while on, its note as its tooltip; Favourite and Finished, ticked
   // while on; About this copy, which opens the panel on what the scan read
-  // of the game; and, where any of it is here, Remove from this Mac, which
-  // takes it off.
+  // of the game; Manual, where the scan kept one; Rename this save, where
+  // the save in use can be named; and, where any of it is here, Remove from
+  // this Mac, which takes it off.
   async function openGameMenu(g, trigger) {
     const menu = $('emu-game-menu');
     if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
-    const r = await patchesOf(g);
+    const [r, manual] = await Promise.all([patchesOf(g), R.keeps(g, 'manual')]);
     const n = g.notes ?? {};
+    const mine = mineOf(g);
     const s = stands(g);
     const divider = () => Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' });
     const patches = (r?.patches ?? []).map(p => {
@@ -634,13 +706,31 @@
     menu.replaceChildren(...patches, ...(patches.length ? [divider()] : []),
       menuItem(menu, 'Favourite', () => mark(g, 'favourite'), { checked: Boolean(n.favourite) }),
       menuItem(menu, 'Finished', () => mark(g, 'finished'), { checked: Boolean(n.finished) }),
-      menuItem(menu, 'About this copy', () => openGame(g, trigger, { about: true })));
+      menuItem(menu, 'About this copy', () => openGame(g, trigger, { about: true })),
+      ...(manual ? [menuItem(menu, 'Manual', () => openManual(g))] : []),
+      ...(cards.read?.moves && mine.in && g === game ? [menuItem(menu, 'Rename this save', () => renameSave(g), { off: moving })] : []));
     if (keeps && s.state !== 'arriving' && (s.state === 'held' || s.done)) {
       menu.append(divider(), menuItem(menu, 'Remove from this Mac', () => removeGame(g), { off: moving, danger: true }));
     }
     window.Rux.menu.open(menu, trigger);
   }
   $('emu-chosen-settings').addEventListener('click', e => { if (game) openGameMenu(game, e.currentTarget); });
+  // A game's manual across the window, in Chrome's own PDF viewer, its
+  // address let go when the window closes.
+  async function openManual(g) {
+    say('Opening the manual…', { ms: LONG });
+    const url = await R.manual(g).catch(error => { console.error(error); return null; });
+    if (!url) { sayNo('The manual could not be opened. Try again.'); return; }
+    say('');
+    $('emu-manual-label').textContent = nameOf(g);
+    $('emu-manual-pdf').src = `${url}#view=Fit`;
+    window.Rux.modal.open('emu-manual-modal', $('emu-chosen-settings'));
+  }
+  $('emu-manual-modal').addEventListener('rux:modal-closed', () => {
+    const frame = $('emu-manual-pdf');
+    if (frame.src.startsWith('blob:')) URL.revokeObjectURL(frame.src.split('#')[0]);
+    frame.removeAttribute('src');
+  });
   async function removeGame(g) {
     try { await R.helper.remove(g); } catch (error) { sayNo(error.message); return; }
     say(`${nameOf(g)} is off this Mac. Its saves are kept.`);
@@ -648,79 +738,23 @@
     render();
   }
 
-  // SAVE is a button of three lines, what it is, what will be used and a
-  // note, over a list that opens down from it.
-  function pickOf(id, fill) {
-    const button = $(id);
-    const pop = $(`${id}-list`);
-    let held = null;
-    const close = ({ restoreFocus = false } = {}) => {
-      held?.release();
-      held = null;
-      pop.hidden = true;
-      button.setAttribute('aria-expanded', 'false');
-      if (restoreFocus) button.focus({ preventScroll: true });
-    };
-    const open = () => {
-      fill(pop, close);
-      pop.hidden = false;
-      button.setAttribute('aria-expanded', 'true');
-      held = window.Rux.overlay.register({ element: pop, anchor: button, close });
-      window.Rux.overlay.focusables(pop)[0]?.focus({ preventScroll: true });
-    };
-    button.addEventListener('click', () => (held ? close({ restoreFocus: true }) : open()));
-    return {
-      close,
-      refill: () => { if (held) fill(pop, close); },
-      // The value in the field with its note beside it, in the error colour
-      // where it warns, so the field keeps its one row.
-      write: ({ value, note = '', warn = false, off = false, hidden = false }) => {
-        const box = button.closest('.emu-pick');
-        box.hidden = hidden;
-        button.querySelector('.emu-pick__value').textContent = value ?? '';
-        const said = button.querySelector('.emu-pick__note');
-        said.textContent = note;
-        said.classList.toggle('emu-pick__note--warn', warn);
-        button.disabled = off;
-        if (off || hidden) close();
-      },
-    };
-  }
-  // A list in one: Design's contained list under its heading.
-  function popList(title, ...items) {
-    const box = el('div', 'rux--contained-list rux--contained-list--inset-rulers rux--contained-list--on-page rux--layout--size-md');
-    const head = el('div', 'rux--contained-list__header');
-    head.append(el('h3', 'rux--contained-list__label', title));
-    const ul = el('ul');
-    ul.setAttribute('role', 'list');
-    ul.append(...items);
-    box.append(head, ul);
-    return box;
-  }
-  // A row: its name over a note, pressed where `run` is given, the one in use
-  // with a tick, and a control of its own at its end.
-  function popRow(name, note, { run = null, on = false, end = null, pic = null } = {}) {
-    const li = el('li', `rux--contained-list-item${run ? ' rux--contained-list-item--clickable' : ''}${end ? ' rux--contained-list-item--with-action' : ''}`);
-    const content = el(run ? 'button' : 'div', 'rux--contained-list-item__content emu-row');
-    if (run) { content.type = 'button'; content.addEventListener('click', run); }
-    if (pic) content.append(pic);
-    const main = el('span', 'emu-row__main');
-    main.append(typeof name === 'string' ? el('span', '', name) : name);
-    if (note) main.append(el('span', 'emu-row__sub', note));
-    content.append(main);
-    if (on) { const tick = iconOf('#i-checkmark'); tick.setAttribute('class', 'emu-state'); content.append(tick); content.setAttribute('aria-current', 'true'); }
-    li.append(content);
-    if (end) { const slot = el('div', 'rux--contained-list-item__action'); slot.append(end); li.append(slot); }
-    return li;
-  }
-
-  // SAVE. The chosen console's cards are read from carry.js and kept half a
-  // minute, so going from game to game asks once.
+  // SAVE, Design's inline dropdown, as the console picker is: the field the
+  // save to play, its console's kind of save in pixels beside its name and
+  // when it was saved; its list every save of the game, the one in use
+  // ticked, then Start a new save. A save is called by rux's name for it,
+  // else Save and the first number none of the game's other saves has; it
+  // is renamed from the game's menu. The chosen console's cards are read
+  // from carry.js and kept half a minute, so going from game to game asks
+  // once.
   let cards = { system: null, at: 0, read: null, error: false };
   let reading = 0;
   const states = n => (n ? `${n} save ${n === 1 ? 'state' : 'states'}` : '');
-  const cardNote = c => [R.date(c.saved), states(c.states)].filter(Boolean).join(' · ');
+  const savedOf = c => [c.saved ? `Saved ${R.date(c.saved)}` : null, states(c.states)].filter(Boolean).join(' · ');
   const wordOf = system => emulators?.systems?.[system]?.saveWord ?? 'Save';
+  const saveName = (c, all) => {
+    if (c.name) return c.name;
+    for (let n = 1; ; n += 1) if (!all.some(o => o !== c && o.name === `Save ${n}`)) return `Save ${n}`;
+  };
   // A console's kind of save drawn in pixels, as Sprites writes it from the
   // word the console calls its save: brand/saves/cartridge-save.png.
   const cardSrc = system => {
@@ -735,6 +769,7 @@
     return img;
   };
   const mineOf = g => (cards.system === g.system ? cards.read?.games.get(g.title) : null) ?? { in: null, out: [] };
+  const allOf = mine => [mine.in, ...mine.out].filter(Boolean);
   // Where a console's cards cannot move, its files may not say which game
   // each is, so one not found is never called new: it is what the scan knows
   // of the game's save, or kept in its emulator.
@@ -742,31 +777,75 @@
     const last = saves.filter(s => s.system === g.system && s.game === g.title).map(s => s.saved_at ?? '').sort().at(-1);
     return last ? `Saved ${R.date(last)}` : `Save kept in ${emulatorOf(g.system)}`;
   };
-  const savePick = pickOf('emu-chosen-save', fillSave);
+  // A save's name over its note, its kind of save beside them; in the field
+  // the note stands beside the name, so the field keeps its one row.
+  function saveLine(name, note, { pic = true, field = false } = {}) {
+    const line = el('span', `emu-save__line${field ? ' emu-save__line--field' : ''}`);
+    const drawn = pic ? cardPic(game.system) : null;
+    if (drawn) line.append(drawn);
+    const words = el('span', 'emu-save__words');
+    words.append(el('span', 'emu-save__name', name));
+    if (note) words.append(el('span', 'emu-save__note', note));
+    line.append(words);
+    return line;
+  }
+  const saveBox = $('emu-save-box');
   function writeSave() {
     const g = game;
-    const pic = $('emu-chosen-save-pic');
-    const src = cardSrc(g.system);
-    pic.hidden = !src;
-    if (src && pic.getAttribute('src') !== src) pic.src = src;
-    if (stateOf(g.system) === 'away' || stateOf(g.system) === 'setting') { savePick.write({ hidden: true }); return; }
-    if (cards.system !== g.system) { savePick.write({ value: 'Reading saves…', off: true }); return; }
-    if (cards.error) { savePick.write({ value: 'Saves could not be read', off: true }); return; }
-    if (!cards.read) { savePick.write({ value: 'Saves on this Mac', note: 'Not kept in Supabase', off: true }); return; }
+    const show = (name, note = '', { off = false, hidden = false } = {}) => {
+      $('emu-save').hidden = hidden;
+      saveBox.classList.toggle('rux--dropdown--disabled', off);
+      $('emu-save-pick').disabled = off;
+      $('emu-save-pick').querySelector('.rux--list-box__label').replaceChildren(saveLine(name, note, { field: true }));
+      if (off || hidden) window.Rux.listBox.close(saveBox);
+    };
+    if (stateOf(g.system) === 'away' || stateOf(g.system) === 'setting') return show('', '', { hidden: true });
+    if (cards.system !== g.system) return show('Reading saves…', '', { off: true });
+    if (cards.error) return show('Saves could not be read', '', { off: true });
+    if (!cards.read) return show('Saves on this Mac', 'Not kept in Supabase', { off: true });
     const mine = mineOf(g);
-    if (!mine.in && !cards.read.moves) { savePick.write({ value: unsaid(g), off: true }); return; }
-    // The field has no label shown, so every value says it is a save: a card
-    // with no name of its own is said by when it was saved, and a named one
-    // has Saved and its date beside it.
-    const [value, note] = !mine.in ? ['New save', mine.out.length ? `${mine.out.length} put away` : 'Starts when you play']
-      : mine.in.name ? [mine.in.name, [mine.in.saved ? `Saved ${R.date(mine.in.saved)}` : wordOf(g.system), states(mine.in.states)].filter(Boolean).join(' · ')]
-      : [mine.in.saved ? `Saved ${R.date(mine.in.saved)}` : wordOf(g.system), states(mine.in.states)];
-    savePick.write({ value, note,
-      // A list opens only where there is something to choose or change.
-      off: moving || !((cards.read.moves && mine.in) || mine.out.length) });
+    if (!mine.in && !cards.read.moves) return show(unsaid(g), '', { off: true });
+    // The list opens only where there is something to choose.
+    const off = moving || !((cards.read.moves && mine.in) || mine.out.length);
+    if (!mine.in) return show('New save', mine.out.length ? `${mine.out.length} put away` : 'Starts when you play', { off });
+    show(saveName(mine.in, allOf(mine)), savedOf(mine.in), { off });
+  }
+  // The list: the save in use, ticked, then those put away, then Start a
+  // new save, or why none can change while the emulator is open.
+  function fillSaves() {
+    const g = game;
+    const { read } = cards;
+    if (cards.system !== g.system || !read) { $('emu-saves').replaceChildren(); return; }
+    const mine = mineOf(g);
+    const all = allOf(mine);
+    const can = read.moves && !read.running && !moving;
+    const option = (id, name, note, { on = false, off = false, pic = true } = {}) => {
+      const li = el('li', `rux--list-box__menu-item${on ? ' rux--list-box__menu-item--active' : ''}`);
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', String(on));
+      li.dataset.save = id;
+      li.dataset.ruxText = name;
+      if (off) { li.setAttribute('disabled', ''); li.setAttribute('aria-disabled', 'true'); }
+      const box = el('div', 'rux--list-box__menu-item__option');
+      box.append(saveLine(name, note, { pic }));
+      if (on) {
+        const tick = iconOf('#i-checkmark');
+        tick.setAttribute('class', 'rux--list-box__menu-item__selected-icon');
+        box.append(tick);
+      }
+      li.append(box);
+      return li;
+    };
+    const rows = [mine.in ? option('in', saveName(mine.in, all), savedOf(mine.in), { on: true })
+      : option('in', 'New save', 'Starts when you play', { on: true, pic: false })];
+    for (const c of mine.out) rows.push(option(String(c.id), saveName(c, all), savedOf(c), { off: !can }));
+    if (read.running) rows.push(option('', `${read.emulator} is open`, 'Quit it to change saves', { off: true, pic: false }));
+    else if (mine.in && read.moves) rows.push(option('new', 'Start a new save', 'The old one is kept', { off: !can, pic: false }));
+    $('emu-saves').replaceChildren(...rows);
   }
   async function renderSave(fresh = false) {
     writeSave();
+    fillSaves();
     const g = game;
     if (!helper || !plays(g.system)) return;
     const turn = ++reading;
@@ -776,8 +855,48 @@
       if (turn !== reading) return;
       cards = { system: g.system, at: Date.now(), read, error };
       writeSave();
+      fillSaves();
     }
-    savePick.refill();
+  }
+  // A save chosen from the list, or the one in use again, which Design's
+  // list-box.js wrote over the field as text.
+  saveBox.addEventListener('rux:listbox-selected', e => {
+    const id = e.detail.option?.dataset.save;
+    const g = game;
+    writeSave();
+    if (!id || id === 'in') return;
+    if (id === 'new') { moveCard('Putting the save away…', `${nameOf(g)} starts a new save when you play.`, () => R.carry.takeOut(g, games)); return; }
+    const mine = mineOf(g);
+    const c = mine.out.find(x => String(x.id) === id);
+    if (c) moveCard('Putting the save in…', `${nameOf(g)} will play ${saveName(c, allOf(mine))}.`, () => R.carry.putIn(g, games, c.id));
+  });
+  // Rename this save, from the game's menu: a field in the save's place,
+  // Return keeping the name and Escape or leaving it putting the save back.
+  function renameSave(g) {
+    const mine = mineOf(g);
+    const card = mine.in;
+    if (!card) return;
+    const field = el('input', 'rux--text-input rux--layout--size-lg emu-save__rename');
+    field.type = 'text';
+    field.maxLength = 60;
+    field.value = saveName(card, allOf(mine));
+    field.setAttribute('aria-label', 'Name of this save');
+    saveBox.hidden = true;
+    $('emu-save').append(field);
+    let over = false;
+    const end = keep => {
+      if (over) return;
+      over = true;
+      const name = field.value.trim();
+      field.remove();
+      saveBox.hidden = false;
+      if (keep && name && name !== saveName(card, allOf(mine))) moveCard('Naming the save…', `Named ${name}.`, () => R.carry.rename(g, card.id, name));
+      else $('emu-save-pick').focus({ preventScroll: true });
+    };
+    field.addEventListener('keydown', e => { if (e.key === 'Enter') end(true); else if (e.key === 'Escape') { e.stopPropagation(); end(false); } });
+    field.addEventListener('blur', () => end(false));
+    field.focus();
+    field.select();
   }
   // PATCHES. The chosen game's widescreen and frame-rate patches, as its
   // emulator on this Mac lists them, read by patches.js when the game is
@@ -804,7 +923,7 @@
   }
   // A move on a card: said as it goes, Play held until it is done.
   async function moveCard(doing, done, run) {
-    savePick.close({ restoreFocus: true });
+    window.Rux.listBox.close(saveBox);
     moving = true;
     renderChosen();
     say(doing, { ms: LONG });
@@ -812,62 +931,6 @@
     moving = false;
     cards.at = 0;
     renderChosen();
-  }
-  function fillSave(pop, close) {
-    const g = game;
-    const { read } = cards;
-    const mine = mineOf(g);
-    const can = read.moves && !read.running;
-    // A card's name changed in a field in its row's place.
-    const renames = card => {
-      const b = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--btn--sm rux--layout--size-sm');
-      b.type = 'button';
-      b.title = 'Rename';
-      b.setAttribute('aria-label', `Rename ${card.name ?? wordOf(g.system)}`);
-      b.append(iconOf('#i-edit'));
-      b.addEventListener('click', () => {
-        const field = el('input', 'rux--text-input');
-        field.type = 'text';
-        field.maxLength = 60;
-        field.value = card.name ?? '';
-        field.setAttribute('aria-label', 'Name of this save');
-        const li = b.closest('li');
-        const was = [...li.childNodes];
-        let over = false;
-        const end = keep => {
-          if (over) return;
-          over = true;
-          const name = field.value.trim();
-          if (keep && name && name !== card.name) moveCard('Naming the save…', `Named ${name}.`, () => R.carry.rename(g, card.id, name));
-          else li.replaceChildren(...was);
-        };
-        field.addEventListener('keydown', e => { if (e.key === 'Enter') end(true); else if (e.key === 'Escape') { e.stopPropagation(); end(false); } });
-        field.addEventListener('blur', () => end(false));
-        li.replaceChildren(field);
-        field.focus();
-        field.select();
-      });
-      return b;
-    };
-    const rows = [];
-    if (mine.in) rows.push(popRow(mine.in.name ?? wordOf(g.system), cardNote(mine.in), { on: true, end: read.moves ? renames(mine.in) : null, pic: cardPic(g.system) }));
-    for (const c of mine.out) {
-      rows.push(popRow(c.name, cardNote(c), { end: renames(c), pic: cardPic(g.system),
-        run: can ? () => moveCard('Putting the save in…', `${nameOf(g)} will play ${c.name}.`, () => R.carry.putIn(g, games, c.id)) : null }));
-    }
-    if (!mine.in) rows.unshift(read.moves ? popRow('New save', 'Starts when you play', { on: true }) : popRow(wordOf(g.system), unsaid(g), { on: true }));
-    else if (can) rows.push(popRow('Start a new save', 'The one there is put away, not lost', { run: () => moveCard('Putting the save away…', `${nameOf(g)} starts a new save when you play.`, () => R.carry.takeOut(g, games)) }));
-    const notes = [];
-    if (read.running) notes.push(el('p', 'emu-pop__note', `${read.emulator} is open. Quit it to change saves.`));
-    const own = saves.filter(s => s.system === g.system && !s.game);
-    if (own.length) {
-      const p = el('p', 'emu-pop__note');
-      const a = el('a', 'rux--link', `The ${R.systemName(g.system)}'s own saves`);
-      a.href = `saves.html?save=${encodeURIComponent(`${own[0].system}/${own[0].name}`)}`;
-      p.append(a);
-      notes.push(p);
-    }
-    pop.replaceChildren(popList('Save to play', ...rows), ...notes);
   }
 
   // THE CONTROLLER TILE: each controller this Mac sees through Chrome's
@@ -1924,6 +1987,7 @@
     $('emu-empty').hidden = games.length > 0;
     if (!games.length) return;
     R.data.info().then(rows => { info = new Map(rows.map(r => [keyOf(r), r])); renderChosen(); }, error => console.error(error));
+    fetch('versions.json').then(r => (r.ok ? r.json() : {})).then(names => { versionNames = names; if (game) renderVersion(); }, error => console.error(error));
     // The game ?game= names, taken off the address, else the one last played here.
     const url = new URL(location.href);
     const key = url.searchParams.get('game');

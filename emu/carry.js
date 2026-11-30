@@ -334,7 +334,7 @@
     const gameOf = path => { const m = gameAt(emulators, mineOf, path); return m?.system === system ? m.game : null; };
     return { name, here, kept, mine, gameOf };
   }
-  const nextName = rows => { for (let n = 1; ; n += 1) if (!rows.some(c => c.name === `Card ${n}`)) return `Card ${n}`; };
+  const nextName = rows => { for (let n = 1; ; n += 1) if (!rows.some(c => c.name === `Save ${n}`)) return `Save ${n}`; };
   const cardsOf = async game => (await R.data.cards()).filter(c => c.system === game.system && c.game === game.title);
   const lastOf = files => files.map(f => f.saved_at ?? '').sort().at(-1) ?? null;
   const statesOf = files => files.filter(f => R.saveRules.kindOf(f.path.split('/').slice(2).join('/')) === 'state').length;

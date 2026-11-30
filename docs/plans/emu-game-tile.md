@@ -2,12 +2,13 @@
 type: plan
 ---
 
-# Plan: Emu's game tile, its save, manual, clip and version
+# Plan: Emu's game and controller tiles
 
 ## Goal
 
 The chosen game's tile in Emu's Library says more and moves a little, with
-no new buttons on it:
+no new buttons on it, and the controllers tile shows what is being played
+with:
 
 - **Save** becomes a tile like the console picker: the save's name and its
   kind of save in pixels, opening the same raised, connected list.
@@ -18,10 +19,16 @@ no new buttons on it:
 - **Version** joins the facts: on a console that downloads updates, whether
   the copy is the newest; on a disc or cartridge console, which printing it
   is, never a warning.
+- **A controller's row** shows a small picture of the controller the game
+  is played with, such as the 3DS itself or the Wii Remote, in place of
+  the plain gamepad icon.
+- **The Buttons window** a row opens is smaller and fits in one view.
 
-The code is `emu/library.js` (the tile, `pickOf`, `popRow`, `fillSave`),
-`emu/index.html`, `emu/app.css`, `emu/app.js` (`backdrop`, `media`), and the
-scan in `emu/scan.js`, `emu/scan-save.js` and `emu/tools/scan-roms.mjs`.
+The code is `emu/library.js` (the tile, `pickOf`, `popRow`, `fillSave`,
+`padSlot`, `openPadMap`), `emu/index.html`, `emu/app.css`, `emu/app.js`
+(`backdrop`, `media`), `emu/pads.js` (`showOriginal`), and the scan in
+`emu/scan.js`, `emu/scan-save.js` and `emu/tools/scan-roms.mjs`. Which
+controller type a game is played with is `docs/plans/emu-controller-types.md`.
 
 ## Decisions
 
@@ -59,7 +66,31 @@ scan in `emu/scan.js`, `emu/scan-save.js` and `emu/tools/scan-roms.mjs`.
   and never a warning, because a later printing can cut content, as GTA
   Vice City's did.
 
+- **A connected controller's row shows the picture of the type the chosen
+  game is played with,** its console's own from
+  `emu/brand/screenscraper/controller/`, else the type's own picture; the
+  player's number stays on its corner. A row with no controller keeps the
+  plain icon.
+- **Every row's picture or icon takes the same width,** so the names line
+  up, and a row past the console's players shows its picture faded, as its
+  words are.
+- **The Buttons window is Carbon's medium modal, not its large one,** with
+  the photo scaled down and the back buttons in a fold of their own beside
+  Name and model, so the window fits without scrolling.
+
 ## Questions
+
+- **Which size is a controller's picture in its row?** The options page
+  shows A, 32px, and B, 44px, the row's full height.
+- **Where do the pictures of the other controller types come from?**
+  ScreenScraper has one controller a console. The Game Boy Advance can be
+  its console picture, the Wii Remote sideways the Wii's, and the Wii's
+  GameCube controller the GameCube's; the Classic Controller has only the
+  photo in `emu/brand/originals/`, on white. Suggested: rux draws it, or the
+  photo is cut out.
+- **How is the Buttons window laid out?** Option 1 stacks the photo, Set up
+  and the diagram, and scrolls a little on a short window; option 2 puts
+  the photo beside Set up and fits.
 
 - **Where is a save renamed?** A row of Design's dropdown list cannot
   hold its own button, as today's Rename pencil is. Suggested: Rename this
@@ -91,7 +122,8 @@ scan in `emu/scan.js`, `emu/scan-save.js` and `emu/tools/scan-roms.mjs`.
 ## Tasks
 
 - [ ] rux picks from the options page: the save tile, the manual, the
-      version line and the clip's wait, and answers the questions above.
+      version line, the clip's wait, the controller picture and the Buttons
+      window, and answers the questions above.
 - [ ] rux draws the hard drive, 32x32, for consoles that save to their own
       memory; the console-art session reviews it and brings it into
       `emu/brand/saves/hard-drive.png`.
@@ -104,3 +136,7 @@ scan in `emu/scan.js`, `emu/scan-save.js` and `emu/tools/scan-roms.mjs`.
 - [ ] Have the scan keep each game's installed version and revision with
       the game, and add the newest-version list.
 - [ ] Show the version line in the facts, and Your pick in the game's menu.
+- [ ] Show each connected controller's picture in its row, by the chosen
+      game's controller type, and check it on the 3DS and a Wii game.
+- [ ] Make the Buttons window the medium modal, its photo smaller and its
+      back buttons folded, and check it with the 8BitDo on the 3DS.

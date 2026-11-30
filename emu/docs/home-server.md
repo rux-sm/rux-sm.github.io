@@ -232,7 +232,8 @@ about 9,000 files, 8 GB, most of them the scan's pictures.
 ### Putting a save back from the copy
 
 A carried save is at `owner/saves/<system>/` under its game's own name, and a
-Mac's settings at `owner/settings/<Mac>/<emulator>/`. Copy the file into the
+Mac's settings at `owner/settings/<Mac>/<emulator>/`; another account's are
+in a folder of its login, as the Account page shows it, in place of `owner`. Copy the file into the
 emulator's own folder on the Mac, as the Emulators page names it, with the
 emulator closed. A settings file names the Mac's home folder `~`, as the
 helper carried it, so each `~/` in it becomes that Mac's home folder, the

@@ -105,9 +105,7 @@
       const old = rows.slice(5);
       for (const r of old) fail((await client.from('emu_files').delete().eq('path', file.path).eq('carried_at', r.carried_at)).error);
       for (const sha1 of new Set(old.map(r => r.sha1).filter(Boolean))) {
-        const { data: left, error: e } = await client.from('emu_files').select('path').eq('sha1', sha1).limit(1);
-        fail(e);
-        if (!left.length) fail((await client.storage.from(COLLECTION).remove([sha1])).error);
+        if (!(await data.db().used(sha1))) fail((await client.storage.from(COLLECTION).remove([sha1])).error);
       }
     },
     // One copy Supabase keeps of a file, by its fingerprint, or null.
@@ -170,11 +168,7 @@
     // the copies past the newest five dropped, with the bytes nothing else has.
     async keepSettings(owner, emulator, files, bytesOf, mac) {
       const folder = `settings/${owner.replaceAll('/', '_')}/${emulator}`;
-      const held = async sha1 => {
-        const { data: rows, error } = await client.from('emu_files').select('path').eq('sha1', sha1).limit(1);
-        fail(error);
-        return rows.length > 0;
-      };
+      const held = sha1 => data.db().used(sha1);
       for (const f of files) {
         if (await held(f.sha1)) continue;
         fail((await client.storage.from(COLLECTION).upload(f.sha1, new Blob([await bytesOf(f)]), { upsert: true, contentType: 'application/octet-stream' })).error);
@@ -235,7 +229,7 @@
       fail((await client.from('emu_macs').upsert({
         name: mac, gathered_at: made, macos: manifest.macos ?? null, chip: manifest.chip ?? null,
         emulators: manifest.emulators ?? [],
-      }, { onConflict: 'name' })).error);
+      }, { onConflict: 'account,name' })).error);
       const folder = `macs/${mac}/${made.slice(0, 10)}`;
       for (const f of files) {
         fail((await client.storage.from(BUCKET).upload(inBucket(`${folder}/${f.stored}`), f.blob,
@@ -246,7 +240,7 @@
         files: s.files.map(f => ({ ...f, object: inBucket(`${folder}/${f.stored}`) })),
         size: s.size, created_at: s.created, saved_at: s.saved, backed_up_at: made, scanned_at: made,
       }));
-      await inBatches(rows, batch => client.from('emu_saves').upsert(batch, { onConflict: 'system,name,kind,location' }));
+      await inBatches(rows, batch => client.from('emu_saves').upsert(batch, { onConflict: 'account,system,name,kind,location' }));
       const now = new Set(rows.map(r => `${r.system}/${r.name}/${r.kind}`));
       for (const k of (await data.saveKeys()).filter(k => k.location === mac && !now.has(`${k.system}/${k.name}/${k.kind}`))) {
         fail((await client.from('emu_saves').delete()

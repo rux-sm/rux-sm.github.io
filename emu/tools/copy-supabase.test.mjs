@@ -22,8 +22,10 @@ const url = 'https://example.supabase.co';
 const KEY = 'a-secret-key';
 
 // The stand-in: rows by table and bytes by fingerprint, answering as Supabase does.
+const OWNER_ID = 'the-owner-id';
+const users = [{ id: OWNER_ID, email: 'someone@staff.invalid' }, { id: 'a-second-id', email: 'second@staff.invalid' }];
 function world(files, { bytesOf = {}, tables = {} } = {}) {
-  const now = files.map(f => ({ path: f.path, sha1: f.sha1 ?? sha(f.text), size: f.size ?? f.text.length, saved_at: f.saved ?? '2026-01-02T03:04:05+00:00', mac: 'a Mac' }));
+  const now = files.map(f => ({ path: f.path, sha1: f.sha1 ?? sha(f.text), size: f.size ?? f.text.length, saved_at: f.saved ?? '2026-01-02T03:04:05+00:00', mac: 'a Mac', account: f.account ?? null }));
   const blobs = new Map(files.filter(f => f.text != null).map(f => [sha(f.text), f.text]));
   for (const [k, v] of Object.entries(bytesOf)) blobs.set(k, v);
   const asked = [];
@@ -31,6 +33,8 @@ function world(files, { bytesOf = {}, tables = {} } = {}) {
     asked.push(to);
     if (init?.headers?.apikey !== KEY || init?.headers?.authorization !== `Bearer ${KEY}`) return { ok: false, status: 401 };
     const u = new URL(to);
+    if (u.pathname === '/rest/v1/rpc/emu_owner') return { ok: true, status: 200, json: async () => OWNER_ID };
+    if (u.pathname === '/auth/v1/admin/users') return { ok: true, status: 200, json: async () => ({ users: u.searchParams.get('page') === '1' ? users : [] }) };
     if (u.pathname.startsWith('/rest/v1/')) {
       const table = u.pathname.split('/').pop();
       const all = table === 'emu_files_now' ? now : tables[table] ?? [];
@@ -98,6 +102,19 @@ try {
   d = await copy({ root: big, key: KEY, url, fetch: w.fetch });
   check('more files than one page holds are all copied', d.copied === 2300, d);
   await rm(big, { recursive: true, force: true });
+
+  const two = await mkdtemp(join(tmpdir(), 'copy-supabase-two-'));
+  const same = 'saves/gb/A Game (USA).sav';
+  w = world([{ path: same, text: 'the owner\'s', account: OWNER_ID }, { path: same, text: 'the second\'s', account: 'a-second-id' },
+    { path: 'bios/psx/scph5501.bin', text: 'bios' }]);
+  d = await copy({ root: two, key: KEY, url, fetch: w.fetch });
+  check('two accounts\' saves at one path are both kept', d.copied === 3 && await read(two, same) === 'the owner\'s'
+    && await readFile(join(two, 'second', same), 'utf8').catch(() => null) === 'the second\'s', d);
+  check('a shared file is under the owner\'s folder', await read(two, 'bios/psx/scph5501.bin') === 'bios');
+  w = world([{ path: same, text: 'the owner\'s', account: OWNER_ID }]);
+  d = await copy({ root: two, key: KEY, url, fetch: w.fetch });
+  check('an account with no file left loses its copies', d.removed === 2 && await readFile(join(two, 'second', same), 'utf8').catch(() => null) === null, d);
+  await rm(two, { recursive: true, force: true });
 
   w = world(first);
   check('a wrong key copies nothing', await copy({ root, key: 'wrong', url, fetch: w.fetch }).then(() => false, e => /401/.test(e.message)));

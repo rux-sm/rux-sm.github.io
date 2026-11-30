@@ -15,7 +15,7 @@
    lacks, in ScreenScraper, `ssFacts`, then libretro's database,
    `fetchFacts` and `factsOf`, and keeps its facts and description there.
 
-   `save` writes through a `db` of four calls, which each side makes:
+   `save` writes through a `db` of these calls, which each side makes:
    `clientDb` from the signed-in account's Supabase client in the browser,
    `restDb` from a secret key and fetch alone on the server:
      rows(table, columns, match)   every row matching, those columns
@@ -25,6 +25,9 @@
      remove(table, match)          the rows matching deleted
      upload(sha1, bytes)           bytes put in the collection's bucket
      unload(sha1)                  bytes taken out of it
+     used(sha1)                    whether any account's file has those bytes,
+                                   from emu_sha1_used(), since an account's
+                                   own rows do not show another's
    ========================================================================== */
 (root => {
   'use strict';
@@ -107,7 +110,7 @@
     }
     for (let i = 0; i < games.length; i += 100) await db.upsert('emu_games', games.slice(i, i + 100), 'system,title');
     for (const g of gone) await db.remove('emu_games', { system: g.system, title: g.title });
-    for (let i = 0; i < saves.length; i += 100) await db.upsert('emu_saves', saves.slice(i, i + 100), 'system,name,kind,location');
+    for (let i = 0; i < saves.length; i += 100) await db.upsert('emu_saves', saves.slice(i, i + 100), 'account,system,name,kind,location');
     for (const s of savesGone) await db.remove('emu_saves', { system: s.system, name: s.name, kind: s.kind, location: s.location });
     await db.upsert('emu_scan', [{ id: 1, ...drive }], 'id');
   }
@@ -115,7 +118,7 @@
   // A file put in Supabase: its bytes under their fingerprint, read by
   // `bytes` only when no file there has the same, then a row for this copy.
   async function putFile(db, { path, sha1, size, saved, mac }, bytes) {
-    if (!(await db.rows('emu_files', 'path', { sha1 })).length) await db.upload(sha1, await bytes());
+    if (!(await db.used(sha1))) await db.upload(sha1, await bytes());
     await db.insert('emu_files', { path, sha1, size, saved_at: saved, mac });
   }
   // A file taken out of Supabase with every copy kept of it, and its bytes
@@ -124,7 +127,7 @@
     const rows = await db.rows('emu_files', 'sha1', { path });
     await db.remove('emu_files', { path });
     for (const sha1 of new Set(rows.map(r => r.sha1).filter(Boolean))) {
-      if (!(await db.rows('emu_files', 'path', { sha1 })).length) await db.unload(sha1);
+      if (!(await db.used(sha1))) await db.unload(sha1);
     }
   }
 
@@ -521,6 +524,11 @@
       remove: async (table, match) => fail(await matching(client.from(table).delete(), match)),
       upload: async (sha1, bytes) => fail(await bucket().upload(sha1, bytes, { upsert: true, contentType: 'application/octet-stream' })),
       unload: async sha1 => fail(await bucket().remove([sha1])),
+      async used(sha1) {
+        const { data, error } = await client.rpc('emu_sha1_used', { sha1 });
+        if (error) throw error;
+        return data === true;
+      },
     };
   }
 
@@ -555,6 +563,7 @@
       remove: (table, match) => ask(table, filter(match), { method: 'DELETE', headers: { prefer: 'return=minimal' } }),
       upload: (sha1, bytes) => object(sha1, { method: 'POST', body: bytes, headers: { 'content-type': 'application/octet-stream', 'x-upsert': 'true' } }),
       unload: sha1 => object(sha1, { method: 'DELETE', headers: {} }),
+      used: async sha1 => (await (await ask('rpc/emu_sha1_used', '', { method: 'POST', body: JSON.stringify({ sha1 }) })).json()) === true,
     };
   }
 

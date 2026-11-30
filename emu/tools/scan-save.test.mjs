@@ -30,6 +30,11 @@ function world(tables) {
     }
     asked.push({ method: init.method ?? 'GET', table, query: u.search, body: init.body ? JSON.parse(init.body) : null, prefer: init.headers?.prefer });
     if (init.headers?.apikey !== KEY || init.headers?.authorization !== `Bearer ${KEY}`) return { ok: false, status: 401, text: async () => '' };
+    // emu_sha1_used(): whether any row of emu_files names those bytes.
+    if (u.pathname.endsWith('/rpc/emu_sha1_used')) {
+      const { sha1 } = JSON.parse(init.body);
+      return { ok: true, status: 200, json: async () => (tables.emu_files ?? []).some(r => r.sha1 === sha1) };
+    }
     const rows = tables[table] ?? [];
     const match = [...u.searchParams].filter(([k, v]) => v.startsWith('eq.')).map(([k, v]) => [k, v.slice(3)]);
     const hits = r => match.every(([k, v]) => String(r[k]) === v);

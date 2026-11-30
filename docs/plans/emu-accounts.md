@@ -37,14 +37,28 @@ console has. The saves this builds on are
 - **Notes on a game are shared and the owner's to write,** since they are
   about the collection.
 - **`emu_saves`, `emu_cards`, `emu_macs` and `emu_files` carry the account
-  a row belongs to,** and their rule is that account's alone; a row of a
-  shared file, a BIOS or an installer, carries none and any member reads it.
+  a row belongs to,** in an `account` column that defaults to the signed-in
+  account. A row written with no one signed in, as the server's scan
+  writes, is the owner's in `emu_saves`, `emu_cards` and `emu_macs`, from
+  `emu_owner()`, since the server's saves folder is his; in `emu_files` it
+  is a shared file, a BIOS, an installer or a picture, with no account.
+- **Each table's key gains `account`,** so two accounts' saves at the same
+  path are two rows, and a path never names its account; `emu_files_now` is
+  the newest row of each account and path.
+- **A member reads and writes its own rows and reads the shared ones;** the
+  owner does the same and also writes a row for any account, which Copy to
+  needs, so neither account's pages ever list the other's saves.
 - **The bytes stay held once, under their SHA-1,** so the same save in two
   accounts is two rows and one file; a member is sent a file only through a
   row it may read.
-- **Settings are kept per account and per Mac,** in
-  `settings/<account>/<mac>/<emulator>/`, since one Mac may be played on by
-  two accounts.
+- **Bytes go only when no account's row names them,** asked of
+  `emu_sha1_used()`, which sees every account's rows, since an account's
+  own rows do not show another's; any member may then delete them.
+- **The server's copy keeps each account's files in a folder of its login,**
+  beside the shared ones, which stay under `owner`.
+- **The keys change without stopping a carry:** the column, its rows and
+  the new keys come first while the old keys still hold, the page and the
+  scan then write by the new keys, and the old keys and `owner_all` go last.
 - **The helper keeps no log-in, as now,** and carries for whichever account
   the page is signed in as; it remembers each save's last carry per account,
   so two accounts on one Mac do not take each other's saves.

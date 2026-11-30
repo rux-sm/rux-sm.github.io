@@ -67,6 +67,7 @@ step('pixels solver', process.execPath, ['pixels/tools/check-solver.mjs']);
 step('pixels inks', process.execPath, ['pixels/tools/build-inks.mjs', '--check']);
 step('emu downloads', process.execPath, ['emu/tools/serve-games.test.mjs']);
 step('emu saves carry', process.execPath, ['emu/tools/carry.test.mjs']);
+step('emu controller layouts', process.execPath, ['emu/tools/pads.test.mjs']);
 step('emu server copy', process.execPath, ['emu/tools/copy-supabase.test.mjs']);
 step('emu scan save', process.execPath, ['emu/tools/scan-save.test.mjs']);
 

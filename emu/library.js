@@ -1227,7 +1227,9 @@
       renderPad();
     };
     // A layout written for a player: the controller as the helper reports
-    // it, the emulator's files changed, and Undo kept for them.
+    // it, the emulator's files changed, the layout kept with the account
+    // for this controller, so every Mac's Play writes it, and Undo kept for
+    // both.
     const writeLayout = async (player, layout, done) => {
       const report = await R.helper.controllers();
       if (!report) throw new Error('Update Rux Emu Helper to version 37 or later to set up a controller here.');
@@ -1245,7 +1247,12 @@
         await R.helper.putSetting(out.emulator, rel, new TextEncoder().encode(after));
         undo.push([rel, before]);
       }
-      padUndo = { emulator: out.emulator, files: undo };
+      const layouts = mine.details.layouts;
+      if (R.pads.LAYOUTS[system]) {
+        mine.details.layouts = { ...layouts, [R.pads.keptAs(system)]: layout ?? R.pads.LAYOUTS[system] };
+        await save();
+      }
+      padUndo = { emulator: out.emulator, files: undo, layouts };
       await reopen(done(out.emulator));
     };
     goButton.onclick = async () => {
@@ -1299,12 +1306,16 @@
         requestAnimationFrame(watch);
       };
     }
-    // Undo puts back each file as it was; a file Set up made new stays.
+    // Undo puts back each file as it was, and the layout the account kept;
+    // a file Set up made new stays.
     undoButton.onclick = async () => {
       if (!padUndo) return;
       try {
         for (const [rel, before] of padUndo.files) if (before) await R.helper.putSetting(padUndo.emulator, rel, before);
       } catch (error) { setupNote.textContent = error.message; return; }
+      mine.details.layouts = padUndo.layouts;
+      if (!mine.details.layouts) delete mine.details.layouts;
+      await save();
       const { emulator } = padUndo;
       padUndo = null;
       await reopen(`Put back as it was in ${emulator}.`);

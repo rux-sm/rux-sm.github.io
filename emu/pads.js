@@ -988,14 +988,15 @@
   }
 
   // BEFORE A GAME STARTS, each connected controller plays as the player it
-  // keeps with the account, in an emulator that names the controller: a
-  // player bound to another is set up again for the kept one, with the
-  // buttons that controller had where it was. Mesen 2 and PCSX2 count
-  // controllers in an order SDL itself does not keep from one start to the
-  // next, and DuckStation counts one with no serial so, so they are left as
-  // they are. Gopher64 also binds by SDL
-  // path, which changes each time a controller connects, so its paths are
-  // brought up to date last.
+  // keeps with the account, with the layout the account keeps for it on
+  // this console: a player bound to another controller, or with other
+  // buttons, is set up again. Where the account keeps no layout yet, the
+  // one this Mac has for a bound player is kept, so it reaches the next
+  // Mac. Mesen 2 and PCSX2 count controllers in an order SDL itself does
+  // not keep from one start to the next, and DuckStation counts one with no
+  // serial so, so there only the buttons are set and each player stays
+  // bound by place. Gopher64 also binds by SDL path, which changes each
+  // time a controller connects, so its paths are brought up to date last.
   const ORDERED = new Set(['Mesen 2', 'PCSX2']);
   // Whether an emulator counts these connected controllers, helper report
   // entries, by place.
@@ -1010,16 +1011,41 @@
     for (const [control, does] of Object.entries(map ?? {})) for (const d of does.split(' · ')) if (d in L) out[d] = control;
     return out;
   }
+  // A console's buttons travel with the account, kept with each controller
+  // in emu_controllers as `details.layouts`, one layout per console, so a
+  // layout set on one Mac is the one Play writes on the next, whatever ID
+  // the controller has there, by cable or Bluetooth. A layout is kept under
+  // the console whose place in its emulator's files it shares: mGBA keeps
+  // one set for all three Game Boys, and Dolphin one GameCube controller
+  // for GameCube games and Wii games played with it.
+  const SHARES = { gbc: 'gb', gba: 'gb', 'wii-gc': 'gc' };
+  const keptAs = system => SHARES[system] ?? system;
+  // Whether two layouts put every button of a console in the same place.
+  const sameLayout = (system, a, b) => Object.keys(LAYOUTS[system] ?? {}).every(k => a?.[k] === b?.[k]);
+  // The account's row for a connected controller, by its maker and product.
+  const keptRow = async c => (await (R.data?.controllers?.() ?? Promise.resolve([])).catch(() => []))
+    .find(row => row.id === `${c.vendor}:${c.product}`) ?? null;
+  // A layout kept with the account for a controller's row.
+  async function keepLayout(row, system, layout) {
+    const details = { ...row.details, layouts: { ...row.details?.layouts, [keptAs(system)]: layout } };
+    await R.data.setController(row.id, row.name, details);
+    row.details = details;
+  }
   // A player set up now for controller `c`, a helper report entry with its
-  // family, in the chosen console's emulator: with the buttons the controller
-  // has where the emulator names it, or, in one that counts by place, the
+  // family, in the chosen console's emulator: with `layout`, else the one the
+  // account keeps for the controller, else the buttons the controller has
+  // where the emulator names it, or, in one that counts by place, the
   // buttons that player has. Throws what stops it; { open } where only the
   // emulator itself can bind it.
-  async function fix(system, helper, player, c) {
+  async function fix(system, helper, player, c, layout) {
     const emulator = await emulatorFor(system);
-    const now = await read(system, helper, c.family);
-    const was = byPlace(emulator, [c]) ? now.players.find(x => x.player === player) : now.players.find(x => bindsTo(x.bound, c, -1));
-    const out = await setUp(system, helper, player, c, layoutFrom(system, was?.map));
+    let wanted = layout ?? (await keptRow(c))?.details?.layouts?.[keptAs(system)];
+    if (!wanted) {
+      const now = await read(system, helper, c.family);
+      const was = byPlace(emulator, [c]) ? now.players.find(x => x.player === player) : now.players.find(x => bindsTo(x.bound, c, -1));
+      wanted = layoutFrom(system, was?.map);
+    }
+    const out = await setUp(system, helper, player, c, wanted);
     if (out.problem) throw new Error(out.problem);
     for (const [rel, [, after]] of Object.entries(out.files ?? {})) await helper.putSetting(emulator, rel, new TextEncoder().encode(after));
     return out;
@@ -1088,14 +1114,19 @@
       if (!p || p > (reader.players ?? 1) || kept.has(p)) continue;
       const [vendor, product] = String(row.id).split(':');
       const c = list.find(c => !used.has(c) && c.vendor === vendor && c.product === product);
-      if (c) { kept.set(p, c); used.add(c); }
+      if (c) { kept.set(p, { c, row }); used.add(c); }
     }
-    if (kept.size && WRITERS[emulator] && !byPlace(emulator, report)) {
-      for (const [p, c] of kept) {
+    if (kept.size && WRITERS[emulator]) {
+      const ordered = byPlace(emulator, report);
+      for (const [p, { c, row }] of kept) {
         const family = FAMILY[c.vendor] ?? 'xbox';
         const now = await read(system, helper, family);
-        if (now.players.some(x => x.player === p && bindsTo(x.bound, c, -1))) continue;
-        await fix(system, helper, p, { family, ...c });
+        const x = now.players.find(x => x.player === p);
+        const bound = Boolean(x?.bound) && (ordered || bindsTo(x.bound, c, -1));
+        const here = bound ? layoutFrom(system, x.map) : undefined;
+        const wanted = row.details?.layouts?.[keptAs(system)];
+        if (!wanted && here && R.data?.setController) await keepLayout(row, system, here);
+        if (wanted ? !(here && sameLayout(system, here, wanted)) : !bound && !ordered) await fix(system, helper, p, { family, ...c }, wanted);
       }
     }
     if (emulator === 'Gopher64') await pointGopher(helper, report);
@@ -1119,5 +1150,5 @@
     if (changed) await helper.putSetting('Gopher64', 'config.json', new TextEncoder().encode(JSON.stringify(c, null, 2)));
   }
 
-  R.pads = { of, identify, read, playerOf, beforePlay, fix, modeOf, GBA_MODE, byPlace, draw, drawBack, drawOriginal, lit, ORIGINALS, MODELS, CHROME, PRINTED, setUp, LAYOUTS, usable, _readers: READERS, _writers: WRITERS };
+  R.pads = { of, identify, read, playerOf, beforePlay, fix, keptAs, modeOf, GBA_MODE, byPlace, draw, drawBack, drawOriginal, lit, ORIGINALS, MODELS, CHROME, PRINTED, setUp, LAYOUTS, usable, _readers: READERS, _writers: WRITERS };
 })();

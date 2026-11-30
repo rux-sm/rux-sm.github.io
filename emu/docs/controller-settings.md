@@ -97,6 +97,12 @@ mGBA, melonDS and Azahar play one player.
 Cemu's player 1, the GamePad, has Show screen on Capture, switching to the
 GamePad's screen and back at each press, `toggle_display` 1.
 
+The layout set in the map, which button does what on each console, is kept
+with the controller in the account and written for its player before each
+Play, with the ID it has on that Mac. mGBA keeps one set for the three Game
+Boys, and Dolphin one GameCube controller for GameCube and Wii games, so
+each keeps one layout. xemu keeps its own layout, so none is kept for it.
+
 Set up changes only the lines that bind the controller: Cemu's profile
 name, Ryujinx's light and Azahar's own button names stay, and Ryujinx's
 − and + keep the names its file already uses, `Minus` and `Plus` or `Back`

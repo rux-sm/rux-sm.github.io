@@ -12,7 +12,9 @@
 // GAMES       the collection folder, holding roms/ (read-only is enough)
 // PORT        the port it listens on, 8080 by default
 // ORIGINS     the sites it answers, comma-separated
-// MEMBER_RPC  the Supabase function that says an account may download
+//
+// An account may download when `emu_is_member()` says so: the owner, and
+// each account the owner gives Emu on the Account page.
 
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
@@ -95,7 +97,7 @@ export function byteRange(header, size) {
   return { start, end };
 }
 
-export function createHandler({ games, origins, memberRpc = 'is_owner', url = SUPABASE_URL, apikey = SUPABASE_KEY,
+export function createHandler({ games, origins, url = SUPABASE_URL, apikey = SUPABASE_KEY,
   fetch = globalThis.fetch, key = keyRing({ url, fetch }), now = Date.now, log = () => {} }) {
   const allowed = new Set(origins);
   const issuer = `${url}/auth/v1`;
@@ -105,7 +107,7 @@ export function createHandler({ games, origins, memberRpc = 'is_owner', url = SU
     const t = now() / 1000;
     for (const [k, v] of members) if (v.exp <= t) members.delete(k);
     if (members.has(token)) return members.get(token).ok;
-    const res = await fetch(`${url}/rest/v1/rpc/${memberRpc}`, {
+    const res = await fetch(`${url}/rest/v1/rpc/emu_is_member`, {
       method: 'POST',
       headers: { apikey, authorization: `Bearer ${token}`, 'content-type': 'application/json' },
       body: '{}',
@@ -202,7 +204,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const games = process.env.GAMES ?? '/games';
   const port = Number(process.env.PORT ?? 8080);
   const origins = (process.env.ORIGINS ?? ORIGINS).split(',').map(s => s.trim()).filter(Boolean);
-  const handler = createHandler({ games, origins, memberRpc: process.env.MEMBER_RPC ?? 'is_owner',
+  const handler = createHandler({ games, origins,
     log: line => console.log(`${new Date().toISOString()} ${line}`) });
   createServer(handler).listen(port, () => console.log(`serving ${games}/roms on :${port} for ${origins.join(' ')}`));
 }

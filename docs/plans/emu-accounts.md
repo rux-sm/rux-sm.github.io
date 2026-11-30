@@ -15,14 +15,16 @@ console has. The saves this builds on are
 
 ## Decisions
 
-- **Every account is rux's own.** The list of accounts is the owner's to
-  edit and holds only his, since the games, BIOS and keys are his copies for
-  his own use and are handed to nobody else.
-- **An account on the list is a member, and `emu_is_member()` asks it,** as
-  `coins_is_member()` does for Coins; the owner is always one.
+- **Every account is rux's own,** since the games, BIOS and keys are his
+  copies for his own use and are handed to nobody else.
+- **An account with Emu ticked in the Account page's Access table is a
+  member,** and `emu_is_member()` asks `can_open_app('emu')`, so the list
+  is the one every app uses; the owner is always one, and the download
+  server asks it.
 - **The collection is shared and only the owner changes it:** the game
-  list, the drive's report, the BIOS, keys, firmware and installers, and the
-  settings Emu manages for each emulator. A member reads them; Update, the
+  list, the drive's report, the BIOS, keys, firmware and installers, the
+  settings Emu manages for each emulator in `emu_prefs`, and the
+  controllers' layouts in `emu_controllers`. A member reads them; Update, the
   scan and the organize tool stay the owner's.
 - **Saves and settings are each account's own:** saves, save states and
   memory cards, each Mac's settings and their backups, and the Macs
@@ -34,9 +36,9 @@ console has. The saves this builds on are
   owner copies one.
 - **Notes on a game are shared and the owner's to write,** since they are
   about the collection.
-- **`emu_saves`, `emu_macs` and `emu_files` carry the account a row belongs
-  to,** and their rule is that account's alone; a row of a shared file, a
-  BIOS or an installer, carries none and any member reads it.
+- **`emu_saves`, `emu_cards`, `emu_macs` and `emu_files` carry the account
+  a row belongs to,** and their rule is that account's alone; a row of a
+  shared file, a BIOS or an installer, carries none and any member reads it.
 - **The bytes stay held once, under their SHA-1,** so the same save in two
   accounts is two rows and one file; a member is sent a file only through a
   row it may read.
@@ -62,11 +64,9 @@ None open.
 
 After the saves are carried for the owner, in this order:
 
-- [ ] Add the list of accounts and `emu_is_member()`, and a place on the
-  page where the owner adds and removes one, and set the download server's
-  `MEMBER_RPC` to `emu_is_member`.
-- [ ] Label `emu_saves`, `emu_macs` and `emu_files` with their account, the
-  rows there now the owner's, and set each table's and bucket's rule.
+- [ ] Label `emu_saves`, `emu_cards`, `emu_macs` and `emu_files` with their
+  account, the rows there now the owner's, and set each table's and
+  bucket's rule.
 - [ ] Open the collection's tables and shared files to a member to read.
 - [ ] Have the page read and carry as the signed-in account, and hide what
   is the owner's alone from a member.

@@ -7,7 +7,8 @@ type: how-to
 The collection lives on the home server, a TrueNAS machine, in the `games`
 share of its `storage` pool. `emu/tools/serve-games.mjs` sends a game from
 its `roms` folder to a request carrying the signed-in account's Supabase
-access token. It reads the games and never writes them, and it resumes a
+access token, when `emu_is_member()` says that account may use Emu: the
+owner, and each account the owner ticks Emu for on the Account page. It reads the games and never writes them, and it resumes a
 broken download. `emu/tools/serve-games.test.mjs` proves each refusal and
 runs in `npm run check`.
 
@@ -106,7 +107,6 @@ path, the account's id and the time taken. They never print a token.
 | `GAMES` | the collection folder, holding its roms folder |
 | `PORT` | the port inside the container, 8080 by default |
 | `ORIGINS` | the sites it answers, comma-separated; the published site and both local previews by default |
-| `MEMBER_RPC` | the Supabase function that says an account may download, `is_owner` until `emu_is_member()` exists |
 
 ## The nightly scan
 

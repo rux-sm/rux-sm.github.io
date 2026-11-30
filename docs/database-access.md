@@ -29,11 +29,14 @@ ask `is_owner()` in `owner_read` and `owner_all`, and so does their private
 bucket `ln-confirmations`: a screen's whole text rests on Infor's help, so no
 other account reads it.
 
-The Emu tables, `emu_games`, `emu_saves`, `emu_notes`,
-`emu_scan`, `emu_macs`, `emu_files`, `emu_cards`, `emu_controllers` and `emu_info`, ask `is_owner()` in `owner_all`, and so does every rule on the
+The Emu tables, `emu_games`, `emu_saves`, `emu_notes`, `emu_scan`,
+`emu_macs`, `emu_files`, `emu_cards`, `emu_controllers`, `emu_prefs` and
+`emu_info`, ask `is_owner()` in `owner_all`, and so does every rule on the
 `emu-backups` and `emu-collection` buckets: the game collection, its saves
 and their backups are the owner's alone. `emu_files_now` is a view that asks
-as its reader.
+as its reader. `emu_is_member()` asks `can_open_app('emu')`, and only the
+home server's download check calls it, so an account given Emu downloads
+games and reads no table.
 
 Sprites has no table: every rule on its `sprites-library` bucket asks
 `is_owner()`, because the drawings are the owner's until another account is

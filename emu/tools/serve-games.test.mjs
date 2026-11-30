@@ -76,6 +76,7 @@ try {
   r = await get(game, { authorization: `Bearer ${member}` }, 'HEAD');
   check('HEAD says the size', r.status === 200 && r.headers.get('content-length') === '20', r.status);
   check('one token asks Supabase once', rpcCalls.length === 1, rpcCalls.length);
+  check('it asks emu_is_member()', rpcCalls[0]?.endsWith('/rest/v1/rpc/emu_is_member'), rpcCalls[0]);
 
   r = await get(game);
   check('no token is refused', r.status === 401, r.status);

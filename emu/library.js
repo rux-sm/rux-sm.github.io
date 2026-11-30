@@ -577,8 +577,9 @@
   // update the server has and whether a newer one is out, the warning
   // colour's icon beside it where one is; each number by the name
   // versions.json gives it, else as the file says it. On a disc or cartridge
-  // console, the printing its name says, such as v1.40 or Rev 1, never a
-  // warning, since a later printing can cut what an earlier one has.
+  // console, the printing its name says, such as v1.40 or Rev 1, and your
+  // pick where rux marked it his, never a warning, since a later printing
+  // can cut what an earlier one has.
   const UPDATES = new Set(['wiiu', 'switch']);
   let versionNames = {};
   const versionName = (g, v) => versionNames[`${g.system}/${g.title}`]?.[v] ?? (v ? `v${v}` : '1.0');
@@ -591,7 +592,9 @@
       return newest > have ? { text: `${text} · ${versionName(g, newest)} is out`, warn: true } : { text: `${text} · newest` };
     }
     const printing = g.title.match(/\((Rev \w+|v\d[\d.]*)\)/)?.[1];
-    return printing ? { text: printing } : null;
+    const pick = Boolean(g.notes?.pick);
+    if (printing) return { text: pick ? `${printing} · your pick` : printing };
+    return pick ? { text: 'Your pick' } : null;
   }
   function renderVersion() {
     const v = versionOf(game);
@@ -663,7 +666,7 @@
   async function keepNotes(g, change) {
     const n = g.notes ?? {};
     const row = { system: g.system, title: g.title, note: n.note ?? null, played: Boolean(n.played), finished: Boolean(n.finished),
-      favourite: Boolean(n.favourite), plays: Boolean(n.plays), controller: n.controller ?? null, ...change };
+      favourite: Boolean(n.favourite), plays: Boolean(n.plays), pick: Boolean(n.pick), controller: n.controller ?? null, ...change };
     try {
       await R.data.saveNotes(row);
     } catch (error) {
@@ -685,7 +688,8 @@
   // A GAME'S MENU, from Game settings in the chosen game's card or a
   // right-click on its cover, which chooses it: its patches first, each
   // ticked while on, its note as its tooltip; Favourite and Finished, ticked
-  // while on; About this copy, which opens the panel on what the scan read
+  // while on, and on a disc or cartridge console Your pick, rux's mark that
+  // this printing is the one he wants; About this copy, which opens the panel on what the scan read
   // of the game; Manual, where the scan kept one; Rename this save, where
   // the save in use can be named; and, where any of it is here, Remove from
   // this Mac, which takes it off.
@@ -706,6 +710,7 @@
     menu.replaceChildren(...patches, ...(patches.length ? [divider()] : []),
       menuItem(menu, 'Favourite', () => mark(g, 'favourite'), { checked: Boolean(n.favourite) }),
       menuItem(menu, 'Finished', () => mark(g, 'finished'), { checked: Boolean(n.finished) }),
+      ...(UPDATES.has(g.system) ? [] : [menuItem(menu, 'Your pick', () => mark(g, 'pick'), { checked: Boolean(n.pick) })]),
       menuItem(menu, 'About this copy', () => openGame(g, trigger, { about: true })),
       ...(manual ? [menuItem(menu, 'Manual', () => openManual(g))] : []),
       ...(cards.read?.moves && mine.in && g === game ? [menuItem(menu, 'Rename this save', () => renameSave(g), { off: moving })] : []));

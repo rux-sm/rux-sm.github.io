@@ -126,24 +126,39 @@ function dayFrom(day: string, n: number) {
 /** A placeholder is not a trip yet, as billing.js reads one. The board asks no bus of it. */
 const isPlaceholder = (trip: Record<string, unknown>): boolean => Billing.placeholder(trip)
 
-type Leg = { key: string; leg: string | null; number: number; from: string; to: string; ends: string; count: number; backDays: number; back: string | null; departDays: number; depart: string | null }
+type Leg = {
+  key: string; leg: string | null; number: number; from: string; to: string; count: number
+  routes: { routeId: string | null; routeName: string | null; routeNumber: number; from: string; to: string; backDays: number; back: string | null; departDays: number; depart: string | null }[]
+}
 
 /**
  * Each leg with the days it takes, as week.js counts them, so an answer here
- * agrees with the board: `start` the day its bus leaves the yard, `end` its
- * last day counted, and `back` the day and
- * time it is back at the yard when that is past the late-return hour's night,
- * the leg then taking the days up to the one before, and `out` the day and
- * time it leaves the yard when that is the evening before `start`, after the
- * night hour. `needed` is how many buses it takes. The office's late-return
- * and night hours are set first, with week.js's `setLateReturn`.
+ * agrees with the board: `start` the day its first bus leaves the yard, `end`
+ * its last day counted, and `needed` how many buses it takes. Each route is
+ * its own bus's timeline, so each of `routes` has its own `back`, the day and
+ * time it is back at the yard when that is past the late-return hour's night
+ * after the leg's last day, and its own `out`, the day and time it leaves the
+ * yard when that is the evening before the leg's first day, after the night
+ * hour. The leg's `back` is its routes' latest and its `out` their earliest.
+ * The office's late-return and night hours are set first, with week.js's
+ * `setLateReturn`.
  */
 function legsTaken(trip: Record<string, unknown>) {
-  return (Week.legsOf(trip) as Leg[]).map((l) => ({
-    key: l.key, leg: l.leg, number: l.number, start: l.from, end: l.to, needed: l.count,
-    back: l.backDays ? `${dayFrom(l.to, 1)} ${String(l.back).slice(0, 5)}` : null as string | null,
-    out: l.departDays ? `${dayFrom(l.from, -l.departDays)} ${String(l.depart).slice(0, 5)}` : null as string | null,
-  }))
+  return (Week.legsOf(trip) as Leg[]).map((l) => {
+    const after = dayFrom(l.to, 1), before = dayFrom(l.from, -1)
+    // A route back or out within the leg's own days is inside what the leg takes already.
+    const routes = l.routes.map((r) => ({
+      id: r.routeId, name: r.routeName, number: r.routeNumber,
+      back: r.backDays && dayFrom(r.to, r.backDays) === after ? `${after} ${String(r.back).slice(0, 5)}` : null,
+      out: r.departDays && dayFrom(r.from, -r.departDays) === before ? `${before} ${String(r.depart).slice(0, 5)}` : null,
+    }))
+    const backs = routes.flatMap((r) => (r.back ? [r.back] : [])).sort()
+    const outs = routes.flatMap((r) => (r.out ? [r.out] : [])).sort()
+    return {
+      key: l.key, leg: l.leg, number: l.number, start: l.from, end: l.to, needed: l.count, routes,
+      back: backs.at(-1) ?? null as string | null, out: outs[0] ?? null as string | null,
+    }
+  })
 }
 
 /** A leg in words: its old word where it has one, or its place on the trip. */
@@ -405,7 +420,7 @@ Deno.serve(
           {
             title: 'Find free buses and drivers',
             description:
-              'Which buses and drivers are free across a range of days, and every trip with a leg running then, with how many buses it needs and has. A bus is busy on the days its leg takes, or while out of service; a driver is busy on the days of the leg they drive, or on time off; a relief driver drives two hours or less at one end of a leg, so is busy only on the day the bus leaves (relief at start) or is back (relief at end). A bus that leaves the yard the day before its leg, to be at a far pickup by its spot, takes that day too. A bus back at the yard before the office\'s late-return hour (4:00 AM unless the Settings page says otherwise) came back the night before, so its leg does not take the day it is back on, and one back at or after that hour takes that day: a leg\'s takes_to is its last day counted so. back_after_midnight lists the buses and drivers of a leg that took the day before and only reach the yard on the morning of the first day asked, with the time: one that is free that day is not promised a departure before it, and the driver\'s rest is counted from it. A bus that leaves the yard the evening before its leg at or after the office\'s night hour (11:00 PM unless the Settings page says otherwise) left for that leg, so its leg does not take that evening\'s day either: leaves_that_night lists the buses and drivers of a leg that starts the day after the last day asked and leave the yard on its evening, with the time: one that is free that day is not promised a return after it, and the driver\'s rest is counted to it. Between a drop-off and its pickup the trip holds neither. A trip still short of buses will take free ones: buses_still_needed is how many, and spare_buses is, for each vehicle type, the free ones of it left once those are taken, which is the number that can be promised: a trip short of a bus takes one of its own type, or of any type when it names none, so one type\'s spare never stands in for another\'s, as a van is never a coach. A placeholder (not quoted yet) is listed but asks for no bus.',
+              'Which buses and drivers are free across a range of days, and every trip with a leg running then, with how many buses it needs and has. A bus is busy on the days its leg takes, or while out of service; a driver is busy on the days of the leg they drive, or on time off; a relief driver drives two hours or less at one end of a leg, so is busy only on the day the bus leaves (relief at start) or is back (relief at end). A bus that leaves the yard the day before its leg, to be at a far pickup by its spot, takes that day too. A bus back at the yard before the office\'s late-return hour (4:00 AM unless the Settings page says otherwise) came back the night before, so its leg does not take the day it is back on, and one back at or after that hour takes that day: a leg\'s takes_to is its last day counted so. back_after_midnight lists, for each route of a leg that took the day before and only reaches the yard on the morning of the first day asked, its buses and drivers with the time, naming the route when the leg has more than one: one that is free that day is not promised a departure before it, and the driver\'s rest is counted from it. A bus that leaves the yard the evening before its leg at or after the office\'s night hour (11:00 PM unless the Settings page says otherwise) left for that leg, so its leg does not take that evening\'s day either: leaves_that_night lists, for each route of a leg that starts the day after the last day asked and leaves the yard on its evening, its buses and drivers with the time, naming the route likewise: one that is free that day is not promised a return after it, and the driver\'s rest is counted to it. Between a drop-off and its pickup the trip holds neither. A trip still short of buses will take free ones: buses_still_needed is how many, and spare_buses is, for each vehicle type, the free ones of it left once those are taken, which is the number that can be promised: a trip short of a bus takes one of its own type, or of any type when it names none, so one type\'s spare never stands in for another\'s, as a van is never a coach. A placeholder (not quoted yet) is listed but asks for no bus.',
             inputSchema: z.object({
               from: ISO_DATE,
               to: ISO_DATE.optional().describe('Defaults to the same day as from.'),
@@ -506,23 +521,27 @@ Deno.serve(
 
             // Back at the yard on the first day asked, past midnight, from a leg that took the day before.
             const shortOf = new Map(drivers.map((d) => [d.id, d.short_name ?? d.name]))
-            // The buses and drivers on one leg, by number and short name.
-            const crewOn = (t: { id: string }, l: { key: string }) => {
-              const onLeg = assignments.filter((a) => a.trip_id === t.id && keyOf(a) === l.key)
+            // The buses and drivers on one route of a leg, by number and short name: a vehicle whose
+            // route the leg lacks is on its first, as week.js's `rangesOf` reads it.
+            type Taken = ReturnType<typeof legsTaken>[number]
+            const crewOn = (t: { id: string }, l: Taken, r: Taken['routes'][number]) => {
+              const onRoute = assignments.filter((a) => a.trip_id === t.id && keyOf(a) === l.key
+                && (l.routes.some((x) => x.id === a.route_id) ? a.route_id === r.id : r.number === 1))
               return {
-                buses: onLeg.filter((a) => a.bus_id && numberOf.has(a.bus_id)).map((a) => numberOf.get(a.bus_id)),
-                drivers: onLeg.flatMap((a) => (a.trip_drivers ?? []).map((d) => shortOf.get(d.driver_id)).filter(Boolean)),
+                buses: onRoute.filter((a) => a.bus_id && numberOf.has(a.bus_id)).map((a) => numberOf.get(a.bus_id)),
+                drivers: onRoute.flatMap((a) => (a.trip_drivers ?? []).map((d) => shortOf.get(d.driver_id)).filter(Boolean)),
               }
             }
-            const backAfterMidnight = lateTrips.flatMap((t) => takenBy(t).filter(backThatMorning).map((l) => ({
-              trip_ref: t.trip_ref, customer: t.customer, destination: t.destination, leg: l.leg ?? `leg ${l.number}`, back: l.back,
-              ...crewOn(t, l),
-            })))
+            // One line for each route of a leg, naming the route when the leg has more than one.
+            const routeLine = (t: Row, l: Taken, r: Taken['routes'][number]) => ({
+              trip_ref: t.trip_ref, customer: t.customer, destination: t.destination, leg: l.leg ?? `leg ${l.number}`,
+              ...(l.routes.length > 1 ? { route: r.name ?? `route ${r.number}` } : {}), ...crewOn(t, l, r),
+            })
+            const backAfterMidnight = lateTrips.flatMap((t) => takenBy(t).filter(backThatMorning)
+              .flatMap((l) => l.routes.filter((r) => r.back).map((r) => ({ ...routeLine(t, l, r), back: r.back }))))
             // Out of the yard on the last day asked, in the evening, for a leg that takes the day after.
-            const leavesThatNight = nightTrips.flatMap((t) => takenBy(t).filter(outThatNight).map((l) => ({
-              trip_ref: t.trip_ref, customer: t.customer, destination: t.destination, leg: l.leg ?? `leg ${l.number}`, out: l.out,
-              ...crewOn(t, l),
-            })))
+            const leavesThatNight = nightTrips.flatMap((t) => takenBy(t).filter(outThatNight)
+              .flatMap((l) => l.routes.filter((r) => r.out).map((r) => ({ ...routeLine(t, l, r), out: r.out }))))
 
             const missingOn = (line: typeof tripLines[number]) => line.legs.reduce((m, l) => m + l.missing, 0)
             const free = buses.filter((b) => !busyBuses.has(b.id))

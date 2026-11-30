@@ -9,8 +9,7 @@ type: plan
 A small Mac app, Rux Emu Helper, installed with one double-click, that the
 Rux Emu site talks to: Play starts a game at once, Status and Update read
 the Mac and the collection live, and Set up this Mac installs and points
-every emulator, so a new Mac plays in one step, from the T7 or the home
-server. The rest of Emu is `emu/README.md`, and the home server
+every emulator, so a new Mac plays in one step, from the home server. The rest of Emu is `emu/README.md`, and the home server
 `docs/plans/emu-server.md`.
 
 ## Decisions
@@ -26,11 +25,11 @@ server. The rest of Emu is `emu/README.md`, and the home server
 - **The site talks to it on `127.0.0.1` only,** never the network, and it
   answers only requests from the Rux Emu site; Chrome asks once whether the
   site may reach this Mac, and Allow keeps it.
-- **It opens only a game file inside a `roms/` folder, this Mac's library's
-  or a plugged-in drive's, in that system's emulator,** with the command
+- **It opens only a game file inside this Mac's library's `roms/` folder,
+  in that system's emulator,** with the command
   `emu/emulators.json` gives it, so nothing the site sends can open anything else.
-- **The collection is wherever it is found:** the T7 plugged in or the home
-  server's share mounted, and the helper tells the site which.
+- **The collection is the home server's,** downloaded into this Mac's
+  library folder, as `docs/plans/emu-no-drive.md` has it.
 - **Set up this Mac follows `emu/docs/emulator-setup.md`:** it installs each
   emulator from the installers Supabase holds, by links the site signs,
   takes the keys and firmware the same way, and writes the settings Emu
@@ -38,8 +37,8 @@ server. The rest of Emu is `emu/README.md`, and the home server
   `docs/plans/emu-emulator-profiles.md` lists them; the how-to stays the
   record of what it does.
 - **The helper is kept beside the games and built by
-  `emu/tools/build-helper.mjs`,** so the T7 or the server always carries the
-  version that matches the site.
+  `emu/tools/build-helper.mjs`,** so the server always carries the version
+  that matches the site.
 - **It replaces the test shortcut, Rux Emu Open,** since the site starts
   games through it.
 - **Set up this Mac is one press on the Status page,** shown while any
@@ -54,7 +53,7 @@ server. The rest of Emu is `emu/README.md`, and the home server
   each Mac.
 - **It is signed with one lasting identity, a free certificate made in
   Keychain Access,** so macOS keeps each permission it gave across builds
-  instead of asking again for the drive or the share after every one; every
+  instead of asking again for the folders it reads after every one; every
   Mac then behaves alike, allowing the helper once by hand and never again.
   A paid Developer ID is not used.
 - **The certificate lives in the keychain of each Mac that builds the

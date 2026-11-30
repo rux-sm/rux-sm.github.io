@@ -10,7 +10,7 @@ Every console behaves the same to the person playing. Play opens a game
 with its latest saves on any Mac, quitting puts them back in Supabase, and
 the Emulators page shows each emulator as one profile with the same parts in
 the same order. Everything but the games lives in Supabase, so a Mac needs
-the drive only for games. What differs between emulators is written once, in
+the home server only for games. What differs between emulators is written once, in
 `emu/emulators.json`, and Rux Emu Helper handles it. The rest of Emu is
 `emu/README.md`, the helper `docs/plans/emu-helper.md` and the home server
 `docs/plans/emu-server.md`.
@@ -21,10 +21,10 @@ One rule for every emulator:
 
 - **Supabase is the home of everything but the games:** saves, save states,
   each Mac's settings, BIOS, keys, firmware and installers, in one private
-  bucket only the owner reads, laid out as the drive's `saves/`, `bios/` and
+  bucket only the owner reads, laid out as the server's `saves/`, `bios/` and
   `emulators/` folders are. It comes to under 2 GB of the plan's 100 GB, and
   follows to any Mac with the internet and no drive. The home server holds
-  the games and a dated copy of the rest, and the T7 is its backup.
+  the games and a dated copy of the rest.
 - **Every kind of file an emulator writes has one of five classes,** named
   in `emulators.json`: shared, which is saves, memory cards and save states,
   carried both ways; collected, which is screenshots, carried from the Mac to
@@ -102,11 +102,11 @@ One rule for every emulator:
   log-in, as PCSX2's `secrets.ini` and Dolphin's achievements token do, is
   left out: a file `emulators.json` gives another class, and a line whose
   key names a token, password or secret.
-- **Nothing on a Mac names the drive:** a game opens from wherever the
-  collection is found, and everything else comes from Supabase.
+- **Nothing on a Mac names a drive:** a game opens from this Mac's library
+  folder, and everything else comes from Supabase.
 - **The server's nightly copy of Supabase, with its snapshots, is the dated
-  backup,** as `docs/plans/emu-server.md` has it, so there are four copies:
-  Supabase, each Mac that plays, the server and the T7.
+  backup,** as `docs/plans/emu-server.md` has it, so there are three copies:
+  Supabase, each Mac that plays and the server.
 
 Versions:
 
@@ -117,15 +117,15 @@ Versions:
 - **An app with no receipt is read from its own version key where that is
   true,** which is every other one, and is otherwise said to be unknown.
 - **The helper asks each project's own feed for the newest during Update,**
-  and saves it with the drive's row: GitHub's latest release for Mesen 2,
+  and saves it with the scan's row: GitHub's latest release for Mesen 2,
   mGBA, ares, melonDS, Azahar and xemu; the commits from `0.1` to the
   `latest` tag for DuckStation; `api.pcsx2.net` for PCSX2; the greatest tag
   for Dolphin; and `update.ryujinx.app` for Ryujinx.
 - **A newer one out is a to-do to put it in Supabase,** never an update on
-  one Mac alone, so a save state made on one Mac opens on another. The drive
-  is the way in: Update puts into Supabase each BIOS, key, firmware and
-  installer the drive holds that it lacks, and a newer installer takes its
-  emulator's older one's place.
+  one Mac alone, so a save state made on one Mac opens on another. The
+  server is the way in: its nightly scan puts into Supabase each BIOS, key,
+  firmware and installer the server holds that it lacks, and a newer
+  installer takes its emulator's older one's place.
 - **Cemu stays on a development build, named by its build,** since its last
   release is Intel only.
 
@@ -133,7 +133,7 @@ The profile, the same for every emulator, in this order, in plain words:
 the page says in Supabase, backed up or stays on this Mac, and the class
 names stay in `emulators.json`.
 
-- **Version:** this Mac's, the drive's and the newest.
+- **Version:** this Mac's, Supabase's and the newest.
 - **Needs:** each BIOS, key or firmware file, and whether Supabase has it.
 - **Files:** each kind it writes under its class, where it is on the Mac,
   where it is in Supabase, and whether this Mac is in step.
@@ -146,9 +146,9 @@ names stay in `emulators.json`.
 Status keeps one line per emulator, linking to its profile, and a game's
 panel says whether its saves are in step.
 
-What each emulator's source and the installers on the drive say:
+What each emulator's source and the installers Supabase holds say:
 
-| Emulator | Drive | Newest | Build | Settings on a Mac | No setting moves |
+| Emulator | Supabase | Newest | Build | Settings on a Mac | No setting moves |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Mesen 2 | 2.1.1 | 2.1.1 | Apple Silicon | `~/Library/Application Support/Mesen2/settings.json` | firmware, cheats, per-game settings, recent games |
 | mGBA | 0.10.5 | 0.10.5 | universal | `~/.config/mgba/config.ini` | its game library |
@@ -197,9 +197,6 @@ with nothing:
   each emulator did.
 - [ ] Set the iMac up from nothing but the site: Rux Emu Helper from
   Supabase with Full Disk Access, which Gopher64's sandboxed folder needs,
-  its Ryujinx folder a real one in place of its link to the drive, and a
+  its Ryujinx folder a real one in place of its link to the T7, and a
   game played in each emulator, which brings its saves, BIOS and firmware
   from Supabase into its own folders, Gopher64's made by its first Play.
-- [ ] Remove from the drive the save folders Supabase and each Mac now
-  hold, which is every folder under `saves`, and from the server's share
-  the same, once the iMac plays from its own.

@@ -293,33 +293,6 @@
 }
 .scheduler-section + .scheduler-section { margin-block-start: var(--rux-spacing-05); }
 .scheduler-section:not(:has(> .scheduler-row:not([data-shut], [hidden]))) { margin-block-start: 0; padding-block: 0; }
-/* A LATER VEHICLE TYPE'S HEAD, as a van's: its drawing and label on one 18px
-   line, heading-compact-01 as a bus number is, 8px from the surface's top
-   and side and 8px over its first card, as two cards stand apart. The line
-   spans the days and its words are held at the board's left edge, so they
-   stay in view while the week scrolls sideways. It goes with its section's
-   last open row. */
-.scheduler-section__head {
-  grid-column: 1 / -1;
-  display: flex;
-  padding-block: var(--rux-spacing-02);
-}
-.scheduler-section__title {
-  position: sticky;
-  inset-inline-start: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--rux-spacing-02);
-  margin: 0;
-  padding-inline: var(--rux-spacing-03);
-  font-size: var(--rux-heading-compact-01-font-size);
-  font-weight: var(--rux-heading-compact-01-font-weight);
-  line-height: var(--scheduler-row-h);
-  letter-spacing: var(--rux-heading-compact-01-letter-spacing);
-  color: var(--rux-text-primary);
-}
-.scheduler-section__title svg { display: block; flex: none; color: var(--rux-icon-secondary); }
-.scheduler-section:not(:has(> .scheduler-row:not([data-shut], [hidden]))) > .scheduler-section__head { display: none; }
 .scheduler-week--scroll > .scheduler-grid--sections { padding-block: 0; }
 /* `display: contents` beats the UA's own [hidden] rule, so an empty
    Unassigned row would still take a slot in the grid without this. */
@@ -858,6 +831,7 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-row--partner .scheduler-row-head__num { white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 18px; }
 /* Its mark, and No bus's count, are the Mac's tile's alone. */
 .scheduler-row-head__partner,
+.scheduler-row-head__type,
 .scheduler-row-head__open { display: none; }
 
 .scheduler-track {
@@ -997,8 +971,10 @@ button.scheduler-row-head__num:focus { outline: none; }
   letter-spacing: var(--rux-heading-compact-01-letter-spacing);
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll:is([data-bar-rows="6"], [data-bar-rows="5"], [data-bar-rows="4"]) .scheduler-row--partner .scheduler-row-head__num { -webkit-line-clamp: 3; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__partner { grid-row: -2; align-self: end; display: block; color: var(--rux-text-secondary); }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__partner svg { display: block; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll :is(.scheduler-row-head__partner, .scheduler-row-head__type) { grid-row: -2; align-self: end; display: block; color: var(--rux-text-secondary); }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll :is(.scheduler-row-head__partner, .scheduler-row-head__type) svg { display: block; }
+/* A vehicle's type mark takes the foot only where its fuel does not. */
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head:has(> .scheduler-row-head__body) > .scheduler-row-head__type { display: none; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__open:not([hidden]) { grid-row: -2; align-self: end; display: flex; align-items: center; gap: var(--rux-spacing-01); color: var(--scheduler-head-low); }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__open svg { display: block; flex: none; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__open-count {
@@ -1008,7 +984,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   letter-spacing: var(--rux-heading-compact-01-letter-spacing);
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="1"] :is(.scheduler-row--partner, .scheduler-row--unassigned) .scheduler-row-head__top { grid-row: 1; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="1"] :is(.scheduler-row-head__partner, .scheduler-row-head__open:not([hidden])) { display: none; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="1"] :is(.scheduler-row-head__partner, .scheduler-row-head__type, .scheduler-row-head__open:not([hidden])) { display: none; }
 /* WHILE THE BUS HAS A MARK, ITS ALERT ENDS THE NUMBER'S LINE, at least 8px
    after the number, as a bar's alert ends its destination's line and a
    driver's icon their tile's: the warning triangle in amber, or the error

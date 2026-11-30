@@ -1330,19 +1330,6 @@
     return at >= 0 && at < bandDays ? at : -1;
   }
 
-  /* A vehicle type's section head: its drawing and its label, as the
-     office's list writes it, held at the board's left edge while the week
-     scrolls sideways. A type the list lacks is written as the buses hold it. */
-  function typeHead(held) {
-    const head = el('div', 'scheduler-section__head');
-    const title = el('h3', 'scheduler-section__title');
-    const icon = window.SchedulerVehicles?.iconOf(held);
-    if (icon) title.appendChild(svgUse(icon, '16', '0 0 32 32'));
-    title.appendChild(el('span', null, window.SchedulerVehicles.title(held)));
-    head.appendChild(title);
-    return head;
-  }
-
   /* Draws the strip's rows, from `weekStart` to `weekEnd`, its day band and
      every bus, and leaves the trips to be drawn as they come near the view. */
   function render(data) {
@@ -1389,16 +1376,12 @@
        section of its own that app.css draws apart from the next, so a van,
        a partner's row or No bus never reads as one more of the office's
        coaches. The first type's section is the board's own block, as it
-       always stood; every later one is headed with its type's label and
-       drawing. A section with no row open takes no room. */
+       always stood; a vehicle of every later type carries its type's
+       drawing on its tile. A section with no row open takes no room. */
     gridEl.classList.add('scheduler-grid--sections');
     const sections = {};
-    const sectionOf = (key, bus) => {
-      if (sections[key]) return sections[key];
-      const section = gridEl.appendChild(el('div', 'scheduler-section'));
-      if (bus && Object.keys(sections).length) section.appendChild(typeHead(bus.type));
-      return (sections[key] = section);
-    };
+    const sectionOf = key => sections[key] ?? (sections[key] = gridEl.appendChild(el('div', 'scheduler-section')));
+    const firstType = rows.find(r => r.bus)?.type;
 
     for (const r of rows) {
       const bars = tracks.get(r.id) ?? [];
@@ -1445,6 +1428,17 @@
         mark.appendChild(svgUse('#i-collaborate', '16', '0 0 32 32'));
         head.appendChild(mark);
       }
+      /* A vehicle of a later type than the first, a van among them, carries
+         its type's drawing at its tile's foot, where a partner's tile has
+         its mark, so it never reads as one more coach. */
+      const typeIcon = r.bus && r.type !== firstType ? window.SchedulerVehicles?.iconOf(r.bus.type) : null;
+      if (typeIcon) {
+        const mark = el('span', 'scheduler-row-head__type');
+        mark.setAttribute('role', 'img');
+        mark.setAttribute('aria-label', window.SchedulerVehicles.title(r.bus.type));
+        mark.appendChild(svgUse(typeIcon, '16', '0 0 32 32'));
+        head.appendChild(mark);
+      }
       // The unassigned row's tile carries how many buses still want one, which `markHeads` writes.
       if (r.id === UNASSIGNED) {
         head.dataset.unassigned = '';
@@ -1480,7 +1474,7 @@
       stripRows.push({ track, head, bus: r.bus, unassigned: r.id === UNASSIGNED, items, least, windows });
 
       rowEl.append(head, track);
-      sectionOf(r.id === UNASSIGNED ? 'unassigned' : r.partner ? 'partner' : `type:${r.type}`, r.bus).appendChild(rowEl);
+      sectionOf(r.id === UNASSIGNED ? 'unassigned' : r.partner ? 'partner' : `type:${r.type}`).appendChild(rowEl);
     }
 
     // The editor keeps its trip across a render. Its opener becomes the new bar

@@ -22,7 +22,6 @@ and is what `scheduler/app.css` draws; what each part says is in
 | A bar | 8px clear of the next bar on every side, 4px from each edge of its day and its row |
 | A row | no line under it: the bars and tiles are the rows, 8px apart, and 8px from the day band and their surface's edge |
 | A surface | one for each vehicle type with a row open, then the partners' and No bus's, 16px apart with the page between, each the week's own surface with no line round it. One with no row open takes no room |
-| A type's head | on every vehicle type's surface after the first: its 16px drawing, 4px from its label in heading-compact-01, on one 18px line, 8px from the surface's top and side and 8px over its first card, held at the board's left edge as the week scrolls |
 | A bus row | a lane for each stacked trip, the bar and 4px above and below it; on six lines 136px for one, 272px for two |
 | A driver row | 40px, Carbon's md: the 32px tile and 4px above and below it |
 | Insets | 8px inside a card on the board: a bar, a bus tile or a driver tile |
@@ -83,6 +82,11 @@ surface.
 | Number | The number, 14px semibold, a longer one cut short; and while the bus has a mark, its alert at the line's end, at least 8px after it | 18px, the bar's line 1 |
 | State | The speed in heading-compact-02 and Idle and Off in heading-compact-01, each on 18px, with mph or elapsed time under it in label-01. A lost signal has its own label, No signal over how long ago it was seen, and a bus without a tracker shows its inspection in label-01, amber within 45 days | 34px, centred between the number and the fuel, 19px from each |
 | Fuel | Carbon's gas station at 16px, then 4px on a gauge of four 7px blocks, 2px apart, filled from the left, lit to the nearest quarter of the tank and one while any is left. Grey, orange when low and red when critical, the pump with them. No percent; the phone's column and a screen reader keep it | 18px, the bar's line 6 |
+
+A vehicle of a later type than the first, a van among them, carries its
+type's drawing at 16px on the tile's last row, on the card's inset, where a
+partner's tile has its mark, while it has no fuel there to show; a view of
+one row leaves it out.
 
 A bus with a tracker has a box round its state, its sides on the card's
 8px inset in line with the number and 4px from its words all round, so 14px

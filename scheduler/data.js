@@ -6111,6 +6111,7 @@
         type: tripTypeNow(),
         buses: fleet.length,
         pax56: fleet.some(b => b.needs?.pax56),
+        van: legVan(mine),
         pickup,
         destination: val('scheduler-f-destination'),
         from: start,
@@ -6126,7 +6127,7 @@
     const lines = linesLive ? linesToSave() : [];
     if (!lines.length || (lines.length === 1 && lines[0].kind === 'rental' && !split)) return words(null);
     return lines.map(l => {
-      const head = [l.item || lineKind(l.kind).label,
+      const head = [lineItem(l) || lineKind(l.kind).label,
         l.cost === null ? null : `${l.quantity ?? 1} × ${usdCents(l.cost)}`].filter(Boolean).join(' — ');
       const body = l.kind === 'rental' && !l.description ? words(split ? l.leg ?? 'outbound' : null) : l.description || '';
       return [head, body].filter(Boolean).join('\n');
@@ -6546,6 +6547,18 @@
   const fleetOfLeg = leg => editing?.fleet?.[fleetKey(leg)] ?? [];
   // A leg's buses on the Buses tab.
   const legBuses = leg => Math.max(fleetOfLeg(leg).length, 1);
+  /* Whether a leg rents a van, as saved-quote.js reads a saved trip: every
+     vehicle on it is a van, by its bus or else its Type, and `{ seats }` is
+     the largest van's, null while none is assigned. */
+  const legVan = leg => {
+    const fleet = fleetOfLeg(leg);
+    const bus = b => (b.busId != null ? panelIndex.buses.get(b.busId) : null);
+    if (!fleet.length || !fleet.every(b => (bus(b)?.type || b.vehicleType) === 'Van')) return null;
+    const seats = Math.max(0, ...fleet.map(b => Number(bus(b)?.capacity) || 0));
+    return { seats: seats || null };
+  };
+  // A line's Item: a rental names what it rents on its leg, any other line its own.
+  const lineItem = l => (l.kind === 'rental' ? window.SchedulerQuoteText.rentalItem(legVan(l.leg)) : l.item);
   /* A line's route: the one it names while its leg still has it, so a line
      of a route since taken off counts the whole leg again. */
   const lineRoute = l => (l?.route && legRoutes(fleetKey(l.leg)).some(r => r.id === l.route) ? l.route : null);
@@ -6812,7 +6825,7 @@
       // A typed cost was not made by a rate, so it names none.
       l.kind === 'rental' && !l.cost_typed ? rateWords(l) : null,
     ].filter(Boolean).join(' · ');
-    return { name: l.item || lineKind(l.kind).label, meta, much: cost === null ? '' : usdCents(round2(qty * cost)),
+    return { name: lineItem(l) || lineKind(l.kind).label, meta, much: cost === null ? '' : usdCents(round2(qty * cost)),
       amount: cost === null ? 0 : round2(qty * cost), calc: calc !== null && calc !== cost ? calc : null };
   }
 

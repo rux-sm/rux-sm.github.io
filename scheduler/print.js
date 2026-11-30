@@ -2928,11 +2928,12 @@
       blank: true,
       // What the shared list does not already carry: the price, its lines and
       // each leg's buses, the office's own contact for the customer, the needs
-      // the description's seats follow, and the customer the bill-to is drawn from.
+      // and vehicle types the Item and the seats follow, and the customer the
+      // bill-to is drawn from.
       columns: [
         'quoted_price', 'bus_count', 'return_bus_count', 'pickup_address', 'booking_contact_email',
         'trip_quote_lines(position,kind,leg,item,description,quantity,cost,amount)',
-        'trip_assignments(leg,needs)', 'trip_reqs',
+        'vehicle_type', 'trip_assignments(route_id,leg,needs,vehicle_type,buses:bus_id(type,capacity))', 'trip_reqs',
         'customers:customer_id(name,bill_to,usual:usual_location_id(address))',
       ],
       // NO TICK. `envelope_printed` and `itinerary_printed` are dispatch's
@@ -2970,7 +2971,7 @@
       // billing.js reads to say what is owed.
       columns: [
         'quoted_price', 'bus_count', 'return_bus_count', 'pickup_address', 'booking_contact_email',
-        'trip_assignments(leg,needs)', 'trip_reqs',
+        'vehicle_type', 'trip_assignments(route_id,leg,needs,vehicle_type,buses:bus_id(type,capacity))', 'trip_reqs',
         'customers:customer_id(name,bill_to,usual:usual_location_id(address))',
         'confirmed', 'contract_status', 'deposit_amount', 'balance_paid', 'date_paid',
         'po_ref', 'po_received', 'po_amount',

@@ -90,11 +90,16 @@
   };
 
   /* The vehicle, "52 seats", as the coach trade sizes a bus, with no count of
-     buses because the line's Quantity carries it and no "bus" because the
-     line's Item says Bus Rental. A quote names the seats the customer asked
-     for, never the assigned bus's: 52, and 56 only where a vehicle of the
-     line carries the 56 passengers need on the Buses tab. */
-  const vehicle = pax56 => `${pax56 ? 56 : 52} seats`;
+     buses because the line's Quantity carries it and no "bus" or "van"
+     because the line's Item, `rentalItem`, names which. A coach quote names
+     the seats the customer asked for, never the assigned bus's: 52, and 56
+     only where a vehicle of the line carries the 56 passengers need on the
+     Buses tab. A van has one size, so its quote names the van's own seats,
+     `van.seats`, and none while no van is assigned. */
+  const vehicle = (pax56, van = null) => (van ? (van.seats ? `${van.seats} seats` : '') : `${pax56 ? 56 : 52} seats`);
+
+  // A rental line's Item: what it rents, a van or a bus.
+  const rentalItem = van => (van ? 'Van Rental' : 'Bus Rental');
 
   /* The day a trip is back: its own last day, or the next on a one-day trip
      back at an earlier hour than it left, past midnight by past-midnight.js's
@@ -147,11 +152,11 @@
       : !trip.leave && !trip.back ? 'Times TBD'
         : `${clock(trip.leave) || 'TBD'} – ${clock(trip.back) || 'TBD'}`;
     return [
-      `${vehicle(trip.pax56)} · ${kind[0].toUpperCase()}${kind.slice(1)}`,
+      [vehicle(trip.pax56, trip.van), `${kind[0].toUpperCase()}${kind.slice(1)}`].filter(Boolean).join(' · '),
       [days(trip), times].filter(Boolean).join(' · '),
       start && end ? `${start} to ${end}` : start ? `from ${start}` : end ? `to ${end}` : null,
     ].filter(Boolean).join('\n');
   }
 
-  window.SchedulerQuoteText = { place, address, dates, days, clock, vehicle, description };
+  window.SchedulerQuoteText = { place, address, dates, days, clock, vehicle, rentalItem, description };
 })();

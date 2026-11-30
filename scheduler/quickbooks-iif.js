@@ -55,12 +55,12 @@
      come from, its customer's QuickBooks name and bill-to, its booking
      contact and its buses. */
   const COLUMNS = 'id,trip_ref,customer,customer_id,destination,trip_type,start_date,end_date,'
-    + 'return_start_date,return_end_date,bus_count,return_bus_count,pickup_address,trip_reqs,'
+    + 'return_start_date,return_end_date,bus_count,return_bus_count,pickup_address,trip_reqs,vehicle_type,'
     + 'quoted_price,po_ref,booking_contact_name,booking_contact_phone,booking_contact_email,confirmed,cancelled_at,invoiced,invoice_number,'
     + 'customers(name,qb_name,bill_to,usual:usual_location_id(address)),trip_invoices(id,number,position),'
     + 'trip_quote_lines(position,kind,leg,item,description,quantity,cost,amount),'
     + 'trip_legs(*,trip_routes(*)),trip_stops(route_id,leg,position,type,address,depart_prev,arrive),'
-    + 'trip_assignments(route_id,leg,needs,position,buses:bus_id(number))';
+    + 'trip_assignments(route_id,leg,needs,vehicle_type,position,buses:bus_id(number,type,capacity))';
 
   /* The office's list for QuickBooks: the trips sent to it from the board,
      `trip_prep.qb_export`, in the order they were sent, which is the order

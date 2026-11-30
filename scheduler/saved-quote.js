@@ -8,7 +8,8 @@
    same bill-to.
 
    A trip is read with its `trip_quote_lines`, `trip_legs(*, trip_routes(*))`,
-   `trip_stops` and `trip_assignments`. The words are `quote-text.js`'s and
+   `trip_stops`, its `vehicle_type`, and `trip_assignments` with each one's
+   `route_id`, `leg`, `needs`, `vehicle_type` and `buses(type, capacity)`. The words are `quote-text.js`'s and
    the legs `trip-shape.js`'s, both loaded first. Nothing here reads the page
    or the database.
    ========================================================================== */
@@ -42,6 +43,18 @@
   const lastDay = trip => SHAPE.daysOf(trip)?.last
     ?? (trip.return_end_date || trip.return_start_date || trip.end_date || trip.start_date);
 
+  /* WHETHER A LEG RENTS A VAN, and its seats: every vehicle on it is a van,
+     by the bus assigned or else the slot's type, or with no vehicle yet the
+     trip's own type is. `{ seats }` is the largest van assigned, null while
+     none is; a leg of coaches is null. */
+  function vanOf(trip, leg) {
+    const rows = (trip.trip_assignments || []).filter(a => onLegKey(trip, leg, a));
+    const type = a => a.buses?.type || a.vehicle_type || trip.vehicle_type || null;
+    if (rows.length ? !rows.every(a => type(a) === 'Van') : trip.vehicle_type !== 'Van') return null;
+    const seats = Math.max(0, ...rows.map(a => Number(a.buses?.capacity) || 0));
+    return { seats: seats || null };
+  }
+
   /* Whether a leg's line names 56 seats: a vehicle on it carries the 56
      passengers need. A slot with no row yet asks for what the trip does, as
      the Buses tab seeds it. */
@@ -65,6 +78,7 @@
       type: trip.trip_type,
       buses: legOfKey(trip, first) ? busesOfKey(trip, first) : trip.bus_count,
       pax56: asks56(trip, first),
+      van: vanOf(trip, first),
       pickup: pickupOf(trip),
       destination: trip.destination,
       from: trip.start_date,
@@ -95,6 +109,7 @@
       type: trip.trip_type,
       buses: busesOfKey(trip, leg ?? out),
       pax56: asks56(trip, leg ?? out),
+      van: vanOf(trip, leg ?? out),
       pickup: pickupOf(trip),
       destination: trip.destination,
       from: shaped ? shaped.start : out === 'return' ? trip.return_start_date : trip.start_date,
@@ -113,12 +128,14 @@
   function lines(trip) {
     const split = trip.trip_type === 'dropoff_pickup';
     const own = leg => (split ? legDescription(trip, leg) : description(trip));
+    // A rental's Item names what it rents on its leg, a split's own or the trip's first.
+    const rents = leg => TEXT.rentalItem(vanOf(trip, split ? leg ?? 'outbound' : firstLegOf(trip)));
     const saved = (trip.trip_quote_lines || []).slice()
       .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
     if (saved.length) {
       return saved.map(l => ({
         kind: l.kind || 'other',
-        item: l.item || '',
+        item: l.kind === 'rental' ? rents(l.leg) : l.item || '',
         desc: l.description || (l.kind === 'rental' ? own(l.leg) : ''),
         qty: number(l.quantity),
         cost: number(l.cost),
@@ -137,7 +154,7 @@
       const legTotal = !priced ? null : i < legs.length - 1 ? share : round2(total - share * (legs.length - 1));
       return {
         kind: 'rental',
-        item: 'Bus Rental',
+        item: rents(leg),
         desc: own(leg),
         qty: buses ? n : null,
         cost: priced ? round2(legTotal / n) : null,

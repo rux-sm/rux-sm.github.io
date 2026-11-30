@@ -74,6 +74,9 @@
   // of Rux Emu Helper Supabase holds, the one a Mac should run.
   let driveRow = null;
   let newestHelper = null;
+  // Whether the owner is signed in: a member uses Emu's settings, the
+  // controllers and the notes on a game as the owner set them, and changes none.
+  let owner = false;
   // Consoles whose emulator is being set up now.
   const settingUp = new Set();
   // Consoles whose emulator is being taken off this Mac now, its saves and
@@ -387,7 +390,7 @@
     const own = saves.find(s => s.system === system && !s.game);
     menu.setAttribute('aria-label', R.systemName(system));
     menu.replaceChildren(
-      menuItem(menu, 'Full screen', () => setFull(!full), { checked: full }),
+      ...(owner ? [menuItem(menu, 'Full screen', () => setFull(!full), { checked: full })] : []),
       menuItem(menu, 'Sound', () => setLoud(!loud), { checked: loud }),
       ...(emulator ? [divider(), menuItem(menu, `${emulator} settings`, () => { location.href = `emulators.html#${R.slug(emulator)}`; })] : []),
       ...(own ? [menuItem(menu, `The ${R.systemName(system)}'s own saves`, () => { location.href = `saves.html?save=${encodeURIComponent(`${own.system}/${own.name}`)}`; })] : []),
@@ -701,16 +704,16 @@
     const mine = mineOf(g);
     const s = stands(g);
     const divider = () => Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' });
-    const patches = (r?.patches ?? []).map(p => {
+    const patches = (owner ? r?.patches ?? [] : []).map(p => {
       const item = menuItem(menu, p.words, () => setPatch(g, r, p.name, !r.chosen[p.name]), { checked: Boolean(r.chosen[p.name]) });
       if (p.note) item.title = p.note;
       return item;
     });
     menu.setAttribute('aria-label', nameOf(g));
     menu.replaceChildren(...patches, ...(patches.length ? [divider()] : []),
-      menuItem(menu, 'Favourite', () => mark(g, 'favourite'), { checked: Boolean(n.favourite) }),
-      menuItem(menu, 'Finished', () => mark(g, 'finished'), { checked: Boolean(n.finished) }),
-      ...(UPDATES.has(g.system) ? [] : [menuItem(menu, 'Your pick', () => mark(g, 'pick'), { checked: Boolean(n.pick) })]),
+      ...(owner ? [menuItem(menu, 'Favourite', () => mark(g, 'favourite'), { checked: Boolean(n.favourite) }),
+        menuItem(menu, 'Finished', () => mark(g, 'finished'), { checked: Boolean(n.finished) }),
+        ...(UPDATES.has(g.system) ? [] : [menuItem(menu, 'Your pick', () => mark(g, 'pick'), { checked: Boolean(n.pick) })])] : []),
       menuItem(menu, 'About this copy', () => openGame(g, trigger, { about: true })),
       ...(manual ? [menuItem(menu, 'Manual', () => openManual(g))] : []),
       ...(cards.read?.moves && mine.in && g === game ? [menuItem(menu, 'Rename this save', () => renameSave(g), { off: moving })] : []));
@@ -1093,8 +1096,8 @@
   function renderPadType(mode) {
     const base = mode.split('-')[0];
     const types = game ? typesOf(base) : [];
-    $('emu-pad-type').hidden = types.length < 2;
-    if (types.length < 2) return;
+    $('emu-pad-type').hidden = !owner || types.length < 2;
+    if (!owner || types.length < 2) return;
     const chosenType = types.find(t => t.id === mode) ?? types[0];
     $('emu-pad-type-pick').querySelector('.rux--list-box__label').textContent = chosenType.name;
     $('emu-pad-types').replaceChildren(...types.map(t => {
@@ -1221,10 +1224,15 @@
       .filter(([, m]) => m.family === pad.family).map(([key, m]) => Object.assign(el('option', null, m.name), { value: key })));
     select.firstChild.value = '';
     select.value = mine.details.model ?? '';
+    // A controller's name, model, back buttons and place in the order are the
+    // owner's, so a member sees them and changes none.
+    $('emu-padmap-more').closest('li').hidden = !owner;
     const said = () => [state[0] === 'ok' ? `Player ${player}${one.player === player ? `, as set in ${read.emulator}` : `. ${read.emulator} has it as player ${one.player}`}.` : `${state[1].replace(/\.?$/, '.')}${read.problem || one?.problem ? '' : ` Its buttons are set in ${read.emulator}.`}`,
       one?.motion ? 'Tilt is on.' : ''].filter(Boolean).join(' ');
+    // The controller's row kept with the account, the owner's alone: a
+    // member's Set up changes this Mac's emulator and keeps nothing.
     const save = async () => {
-      if (!pad.id || !R.data) return false;
+      if (!pad.id || !R.data || !owner) return false;
       try { await R.data.setController(pad.id, mine.name, mine.details); } catch (error) { say(error.message, { bad: true }); return false; }
       padInfo = null;
       renderPad();
@@ -1237,7 +1245,7 @@
       $('emu-padmap-back').hidden = !model?.back;
       if (!model?.back) return;
       $('emu-padmap-back-art').innerHTML = R.pads.drawBack(mine.details.model, mine.details.copies, map);
-      $('emu-padmap-learn').replaceChildren(...Object.entries(model.back).map(([key, printed]) => {
+      $('emu-padmap-learn').replaceChildren(...Object.entries(owner ? model.back : {}).map(([key, printed]) => {
         const li = el('li', 'emu-padmap-learn__row');
         const learn = el('button', 'rux--btn rux--btn--ghost rux--btn--sm', 'Learn');
         learn.type = 'button';
@@ -1291,6 +1299,7 @@
     const PLACES = ['First', 'Second', 'Third', 'Fourth'];
     orderPick.replaceChildren(...PLACES.map((name, i) => Object.assign(el('option', null, name), { value: String(i + 1) })));
     orderPick.value = String(mine.details.player ?? player);
+    orderPick.disabled = !owner;
     const setupNote = $('emu-padmap-setup-note');
     // A controller that kept the chosen place swaps to this one's old one.
     orderPick.onchange = async () => {
@@ -1963,8 +1972,8 @@
   async function load() {
     let rows, notes, mac, files;
     try {
-      [rows, notes, saves, mac, emulators, driveRow, files] = await Promise.all([R.data.games(), R.data.notes(), R.data.saves(),
-        R.thisMac.read(), R.emulators(), R.data.lastScan(), R.data.files()]);
+      [rows, notes, saves, mac, emulators, driveRow, files, owner] = await Promise.all([R.data.games(), R.data.notes(), R.data.saves(),
+        R.thisMac.read(), R.emulators(), R.data.lastScan(), R.data.files(), R.data.owner()]);
       newestHelper = R.installerOf(files, 'Rux Emu Helper')?.name.match(/-(\d+)-macOS/)?.[1] ?? null;
     } catch (error) {
       console.error(error);

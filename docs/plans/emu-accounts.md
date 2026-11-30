@@ -78,8 +78,6 @@ None open.
 
 After the saves are carried for the owner, in this order:
 
-- [ ] Have the page read and carry as the signed-in account, and hide what
-  is the owner's alone from a member.
 - [ ] Add Copy to on the Saves page, for the owner.
 - [ ] Have the helper keep each account's carries apart, and swap the saves
   on a Mac when the account playing changes.

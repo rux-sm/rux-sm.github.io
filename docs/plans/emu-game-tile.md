@@ -21,7 +21,7 @@ with:
   is, never a warning.
 - **The controllers tile** shows only the controllers connected, each with
   a picture of the controller the game is played with, such as the 3DS
-  itself or the Wii Remote: one fills the tile, two sit side by side.
+  itself or the Wii Remote: one fills the tile, two or more stack.
 - **The Buttons window** a row opens is smaller and fits in one view.
 
 The code is `emu/library.js` (the tile, `pickOf`, `popRow`, `fillSave`,
@@ -65,13 +65,13 @@ controller type a game is played with is `docs/plans/emu-controller-types.md`.
   as `v1.40`, with `· your pick` where rux has marked that printing as his,
   and never a warning, because a later printing can cut content, as GTA
   Vice City's did.
-
 - **The controllers tile has one box a connected controller, and at least
   one:** with none, one box says No controller and Press a button to join;
-  one fills the tile; two stand side by side; three or four make two rows
-  of two, a free place saying Press a button.
-- **Every box stacks its picture, name and status, centred,** the picture
-  as big as the box allows, so one rule draws one, two or four.
+  one fills the tile, its picture over its name; two or more stack, each a
+  full-width row, its picture beside its name, so a long name fits; three
+  or four make four rows, a free one saying Press a button to join.
+- **A box's picture is as big as its box allows,** so the rows of two are
+  taller and their pictures bigger than the rows of four.
 - **A box's picture is the controller type the chosen game is played
   with,** its console's own from `emu/brand/screenscraper/controller/`,
   else the type's own picture, with the player's number on its corner; an

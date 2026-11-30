@@ -3,7 +3,8 @@
    --------------------------------------------------------------------------
    The office's own list of vehicle types, the `vehicle-types-v1` settings
    row, and the one way a vehicle is named anywhere: its type, then its
-   number, as "Coach 218" or "Van 12". Loaded by every page that names one.
+   number, as "Coach 218" or "Van 12", and the order a fleet is listed in.
+   Loaded by every page that names one or lists the fleet.
 
    A type is `{ name, label?, icon }`. `label` is how the list writes it
    where that differs, as "Car / SUV" for Car, and `icon` is one of ICONS
@@ -49,6 +50,32 @@
     return number || type || 'Unit';
   }
 
+  /* A type as a section's head writes it: its label, or its name, or what a
+     bus holds where the list lacks it. */
+  function title(name) {
+    const type = typeOf(name);
+    return type ? type.label || type.name : String(name || '').trim() || 'No type';
+  }
+
+  /* THE FLEET IN THE BOARD'S ORDER, which the board, the pickers that offer
+     a bus and the printed week schedule all list it in: grouped by type in
+     the order of the office's list, each type a section of its own, the
+     order given, `sort_order`, kept within a type, and a vehicle no longer
+     active at its type's foot; a type the list lacks follows every listed
+     one. `key` is the type a section groups by. */
+  const key = vehicle => String(vehicle?.type || '').trim().toLowerCase();
+  function order(vehicles) {
+    const rank = v => {
+      const i = types.findIndex(t => t.name.toLowerCase() === key(v));
+      return i < 0 ? types.length : i;
+    };
+    const retired = v => (v.status && v.status !== 'active' ? 1 : 0);
+    return vehicles.map((v, i) => ({ v, i }))
+      .sort((a, b) => rank(a.v) - rank(b.v) || key(a.v).localeCompare(key(b.v))
+        || retired(a.v) - retired(b.v) || a.i - b.i)
+      .map(x => x.v);
+  }
+
   // The drawing for a type, or null where it has none.
   const iconOf = name => ICONS[typeOf(name)?.icon]?.href ?? null;
   // The type's drawing with its warning on it, or null where there is none.
@@ -88,7 +115,7 @@
   }
 
   window.SchedulerVehicles = {
-    ICONS, label, iconOf, inkOn, typeOf, read, save, rename,
+    ICONS, label, title, key, order, iconOf, inkOn, typeOf, read, save, rename,
     get types() { return types.map(t => ({ ...t })); },
     set: list => { if (Array.isArray(list) && list.length) types = clean(list); },
   };

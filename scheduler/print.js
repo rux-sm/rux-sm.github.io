@@ -2447,14 +2447,21 @@
   function weekSchedule(subject) {
     const first = dayOf(subject.week);
     const byBus = barsOfWeek(subject.trips || [], first);
-    /* Every active bus, and an inactive one only in a week it has a trip,
-       then a row for each partner covering a bus that week, headed with its
-       name, as the board has one below the fleet. */
+    /* Every active bus, and an inactive one only in a week it has a trip, in
+       the board's order, vehicles.js's, grouped by type; then a row for each
+       partner covering a bus that week, headed with its name, as the board
+       has one below the fleet. Each type after the first, a van among them,
+       is a section headed with its type, as on the board, so it never reads
+       as one more coach. */
+    const Vehicles = window.SchedulerVehicles;
     const partners = new Map();
     for (const [key, bars] of byBus) if (String(key).startsWith('partner:')) partners.set(key, bars[0].assignment.partner?.name || 'Partner');
+    const fleet = Vehicles.order((subject.buses || []).filter(b => b.status === 'active' || byBus.has(b.id)));
+    const firstType = fleet.length ? Vehicles.key(fleet[0]) : null;
     const buses = [
-      ...(subject.buses || []).filter(b => b.status === 'active' || byBus.has(b.id)).map(b => ({ key: b.id, head: String(b.number ?? '') })),
-      ...[...partners].sort((a, b) => a[1].localeCompare(b[1])).map(([key, name]) => ({ key, head: name, partner: true })),
+      ...fleet.map(b => ({ key: b.id, head: String(b.number ?? ''), section: Vehicles.key(b),
+        band: Vehicles.key(b) === firstType ? null : Vehicles.title(b.type) })),
+      ...[...partners].sort((a, b) => a[1].localeCompare(b[1])).map(([key, name]) => ({ key, head: name, partner: true, section: 'partner' })),
     ];
     const pages = Math.max(1, Math.ceil(buses.length / BUSES_PER_SHEET));
     const title = weekTitle(first);
@@ -2476,6 +2483,8 @@
 
       const grid = el('div', 'scheduler-week__grid');
       grid.style.setProperty('--scheduler-week-rows', String(BUSES_PER_SHEET));
+      // The grid's rows in order: the days' band, then each bus, a type's band before its first on the sheet.
+      const tracks = ['27px'];
       const days = el('div', 'scheduler-week__days');
       days.appendChild(el('div', 'scheduler-week__corner'));
       for (let d = 0; d < 7; d++) {
@@ -2489,6 +2498,13 @@
       // The last sheet keeps its empty rows, so every sheet is ruled the same.
       for (let r = 0; r < BUSES_PER_SHEET; r++) {
         const bus = buses[p * BUSES_PER_SHEET + r];
+        const before = r ? buses[p * BUSES_PER_SHEET + r - 1] : null;
+        // A section's band heads it, and heads it again where it runs on to a new sheet.
+        if (bus?.band && bus.section !== before?.section) {
+          grid.appendChild(el('div', 'scheduler-week__section', bus.band));
+          tracks.push('27px');
+        }
+        tracks.push('var(--scheduler-week-row)');
         const row = el('div', 'scheduler-week__row');
         row.appendChild(el('div', 'scheduler-week__bus', bus ? bus.head : ''));
         for (let d = 0; d < 7; d++) {
@@ -2513,6 +2529,8 @@
         row.appendChild(lanes);
         grid.appendChild(row);
       }
+      grid.style.gridTemplateRows = tracks.join(' ');
+      grid.style.setProperty('--scheduler-week-bands', String(tracks.length - 1 - BUSES_PER_SHEET));
       card.appendChild(grid);
       sheets.push(card);
     }
@@ -4268,7 +4286,7 @@
     const from = plusDays(first, -7 * WEEKS_BEFORE);
     const to = plusDays(first, 7 * (WEEKS_AFTER + 1) - 1);
     const [buses, trips] = await Promise.all([
-      client.from('buses').select('id,number,status,sort_order').order('sort_order', { ascending: true, nullsFirst: false }),
+      client.from('buses').select('id,number,type,status,sort_order').order('sort_order', { ascending: true, nullsFirst: false }),
       // A trip with a leg that ends, or with no end starts, by the first day, by `ends`, an embed that returns
       // nothing, and one starting after the last day whose bus may leave the yard on it.
       client.from('trips').select(`${WEEK_TRIP_COLUMNS},ends:trip_legs!inner()`).is('cancelled_at', null)
@@ -4277,6 +4295,8 @@
       readRequirementNames(client).catch(() => {}),
       // The late-return hour, which says the days each leg takes.
       readRouteTimes(client).catch(() => {}),
+      // The office's vehicle types, which order the rows and name their sections.
+      window.SchedulerVehicles.read(client).catch(() => {}),
     ]);
     if (buses.error || trips.error) {
       return say('error', "The week can't be read right now.", 'Check your connection, then reload the page.');

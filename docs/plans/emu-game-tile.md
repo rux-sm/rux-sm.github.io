@@ -70,6 +70,9 @@ controller type a game is played with is `docs/plans/emu-controller-types.md`.
   one fills the tile, its picture over its name; two or more stack, each a
   full-width row, its picture beside its name, so a long name fits; three
   or four make four rows, a free one saying Press a button to join.
+- **The tile never shows more boxes than the console has players,** so a
+  3DS shows one and an NES at most two; a controller past them is left out,
+  and the words saying how many players a console has go.
 - **With one or two controllers, a box's picture reaches its 16px padding,**
   top and bottom: one's picture over its name fills the box down to the
   name, and each of two rows' pictures is the row's height less 32px; the
@@ -84,9 +87,6 @@ controller type a game is played with is `docs/plans/emu-controller-types.md`.
 
 ## Questions
 
-- **Is a controller past the console's players shown?** On the 3DS, which
-  has one player, a second controller does nothing. Suggested: it is left
-  out of the tile.
 - **Where do the pictures of the other controller types come from?**
   ScreenScraper has one controller a console. The Game Boy Advance can be
   its console picture, the Wii Remote sideways the Wii's, and the Wii's

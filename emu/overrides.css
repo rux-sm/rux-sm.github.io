@@ -40,11 +40,10 @@
 /* The console's dropdown is shaped as the tile's other controls are. */
 .emu-console .rux--dropdown--inline { border-radius: var(--emu-kit-radius, 0); }
 /* Its dropdown is 80px tall, as each logo in its grid is, past the 48px
-   Carbon's dropdown stops at, so a logo has room, and the tile's width, its
-   list opening at that width, not Carbon's least, the two one raised
-   surface as Design joins every open inline dropdown. Its field fills it,
-   where Carbon's inline field is as wide as what it holds up to 30rem, and holds the
-   logo edge to edge, the chevron over its end. */
+   Carbon's dropdown stops at, so a logo has room, and as wide as the tile
+   leaves beside the drawing, the logo from its left and the chevron after
+   it. Its list opens at that width, as Design fits a list to its field,
+   not at Carbon's least width. */
 .emu-console .rux--dropdown { block-size: 5rem; max-block-size: 5rem; inline-size: 100%; }
 .emu-console .rux--list-box__field { inline-size: 100%; max-inline-size: none; block-size: 100%; padding: 0; }
 .emu-console .rux--dropdown--inline .rux--list-box__menu { min-inline-size: 0; max-inline-size: none; }

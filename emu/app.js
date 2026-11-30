@@ -189,7 +189,8 @@
   }
   // A cover: the game's art, else its name, on a tile of its system's box's
   // shape, so a console's covers are all one shape. Art near that shape fills
-  // the tile, its edge trimmed; art of another shape shows whole on it.
+  // the tile, its edge trimmed; art of another shape shows whole on it. The
+  // art is marked once it has loaded, which app.css fades it in by.
   function cover(g, cls) {
     const box = el('div', cls);
     const shape = BOX[g.system] ?? 0.75;
@@ -201,19 +202,23 @@
       box.prepend(title);
     };
     const img = art(g, name);
-    img.addEventListener('load', () => { img.classList.toggle('emu-cover-whole', Math.abs(img.naturalWidth / img.naturalHeight / shape - 1) > 0.15); });
+    img.addEventListener('load', () => {
+      img.classList.toggle('emu-cover-whole', Math.abs(img.naturalWidth / img.naturalHeight / shape - 1) > 0.15);
+      img.classList.add('emu-cover-in');
+    });
     box.append(img);
     return box;
   }
   // The picture behind a game's tile: its fan art, else a moment in play,
   // else its title screen, else none, the picture taken away; those the
-  // server keeps, else libretro's live where the scan has kept none.
-  function backdrop(g) {
+  // server keeps, else libretro's live where the scan has kept none;
+  // `none()` is told when there is none.
+  function backdrop(g, none) {
     const img = el('img');
     img.alt = '';
     img.decoding = 'async';
     const urls = [...artOf(g, 'Named_Snaps'), ...artOf(g, 'Named_Titles')];
-    const next = () => { const url = urls.shift(); if (url) img.src = url; else img.remove(); };
+    const next = () => { const url = urls.shift(); if (url) img.src = url; else { img.remove(); none?.(); } };
     img.addEventListener('error', next);
     Promise.all(['fanart', 'shot', 'title'].map(folder => kept(g, folder))).then(own => { urls.unshift(...own.filter(Boolean)); next(); });
     return img;

@@ -35,7 +35,9 @@
    slides its disc onto a tray as it starts. A cover dragged onto its console
    plays too, and a word under the pointer says what letting go will do. A
    controller moves over the consoles and the covers, A to choose and then to
-   play, B to close what is open.
+   play, B to close what is open; the arrow keys and Enter do the same over
+   the covers. Show, over the wall, counts the console's games and chooses
+   which of them the wall shows.
 
    ?game=<system>/<title>, from Search, chooses that game; with &details,
    from Problems, its panel opens.
@@ -286,13 +288,11 @@
   // THE CONSOLES, Carbon's inline dropdown, which Design's list-box.js opens
   // and moves in: its field the chosen console's logo, in its own colours
   // where brand/wordmarks/ has them; its options every console's logo, a
-  // grid of them under the field, the chosen one selected. Under the field
-  // stands the chosen console's drawing in pixels, from brand/consoles/,
-  // which shakes its head when the console refuses; in a narrow window it
-  // stands in the field beside the logo instead, app.css showing one of the
-  // two. One not set up is faded in the list, and one being set up or
+  // grid of them under the field, the chosen one selected. At the tile's
+  // right edge stands the chosen console's drawing in pixels, from
+  // brand/consoles/, which shakes its head when the console refuses. One not set up is faded in the list, and one being set up or
   // removed fades on and off.
-  const kitOf = system => (system === chosen ? [...document.querySelectorAll('.emu-console__kit')].find(kit => kit.offsetParent) ?? null : null);
+  const kitOf = system => (system === chosen ? $('emu-console-kit') : null);
   function renderConsoles() {
     redraw($('emu-consoles'), ...consoles().map(system => {
       const state = stateOf(system);
@@ -339,11 +339,7 @@
     line.append(wordmarkOf(chosen) ?? el('span', 'emu-option__name', name));
     if (wordmarkOf(chosen)) line.append(el('span', 'rux--visually-hidden', name));
     if (state === 'away') line.append(el('span', 'rux--visually-hidden', ', not set up'));
-    const small = el('span', `emu-console__kit emu-console__kit--field emu-kit--${state}`);
-    const smallArt = Object.assign(el('img', 'emu-console__art'), { src: `brand/consoles/${chosen}.png`, alt: '' });
-    smallArt.addEventListener('load', fitArt);
-    small.append(smallArt);
-    field.querySelector('.rux--list-box__label').replaceChildren(small, line);
+    field.querySelector('.rux--list-box__label').replaceChildren(line);
     $('emu-console-kit').className = `emu-console__kit emu-kit--${state}`;
     $('emu-console-art').src = `brand/consoles/${chosen}.png`;
     $('emu-games-h').textContent = name;
@@ -402,13 +398,12 @@
   }
   $('emu-console-settings').addEventListener('click', e => { if (chosen) openMenu(e.currentTarget); });
   // THE DRAWING STANDS FOUR CSS PIXELS A PIXEL, a whole number of device
-  // pixels on every screen, a 32px drawing 128px tall, which fills the
-  // box's 144px less 8px above and below. Where its place, the box or on a
-  // narrow window the field less 16px above and below, has less room than
-  // that, it takes the most whole device pixels a pixel that fit: on a
-  // screen of two device pixels a CSS pixel, a 32px drawing in the field's
-  // 48px stands at one and a half. The box takes its height from the row,
-  // so the drawing never sets it.
+  // pixels on every screen, a 32px drawing 128px tall, in its place at the
+  // tile's right edge. Where its place, less 8px above and below, has less
+  // room than that, as under 42rem, it takes the most whole device pixels a
+  // pixel that fit: on a screen of two device pixels a CSS pixel, a 32px
+  // drawing in 72px stands at two. Its place takes its height from the
+  // row, so the drawing never sets it.
   const MOST = 4;
   function fitTo(img, room, across = Infinity) {
     if (!img?.naturalHeight) return;
@@ -417,15 +412,12 @@
     img.style.zoom = String(scale / d);
   }
   function fitArt() {
-    const img = $('emu-console-art'), box = img.closest('.emu-console__box');
-    if (box.clientHeight) fitTo(img, box.clientHeight - 16, box.clientWidth - 32);
-    const small = document.querySelector('.emu-console__kit--field img');
-    if (small?.offsetParent) fitTo(small, $('emu-consoles-box').getBoundingClientRect().height - 32);
+    const img = $('emu-console-art'), place = $('emu-console-kit');
+    if (place.clientHeight) fitTo(img, place.clientHeight - 16, place.clientWidth);
   }
   $('emu-console-art').addEventListener('load', fitArt);
   const fitting = new ResizeObserver(fitArt);
-  fitting.observe(document.querySelector('.emu-console__box'));
-  fitting.observe($('emu-consoles-box'));
+  fitting.observe($('emu-console-kit'));
 
   // THE WALL, the chosen console's games as covers, under the console's
   // wordmark, or its name.
@@ -467,7 +459,8 @@
     b.dataset.game = key;
     b.dataset.system = g.system;
     b.title = nameOf(g);
-    b.setAttribute('aria-label', `${nameOf(g)}${away ? ', on the server' : helper ? ', on this Mac' : ''}`);
+    const marks = [g.notes?.favourite && ['Favourite', '#m-star-fill'], g.notes?.finished && ['Finished', '#m-flag-fill']].filter(Boolean);
+    b.setAttribute('aria-label', [`${nameOf(g)}${away ? ', on the server' : helper ? ', on this Mac' : ''}`, ...marks.map(([word]) => word.toLowerCase())].join(', '));
     if (helper) b.setAttribute('aria-pressed', String(g === game));
     const art = cover(g, 'emu-cover-art');
     if (waiting.has(key) || s.state === 'arriving') {
@@ -481,6 +474,12 @@
       here.append(iconOf('#i-checkmark--filled'));
       art.append(here);
     }
+    // A favourite is starred and a finished game flagged in the other corner.
+    if (marks.length) {
+      const row = el('span', 'emu-cover__marks');
+      row.append(...marks.map(([, icon]) => { const disc = el('span', 'emu-cover__mark'); disc.append(iconOf(icon)); return disc; }));
+      art.append(row);
+    }
     b.append(art);
     b.addEventListener('click', () => (helper ? pick(g) : openGame(g, b)));
     b.addEventListener('contextmenu', e => { if (!helper) return; e.preventDefault(); pick(g); openGameMenu(g, b); });
@@ -488,14 +487,58 @@
     return li;
   }
   const coverOf = g => $('emu-games').querySelector(`.emu-cover[data-game="${CSS.escape(keyOf(g))}"]`);
+  // SHOW, Design's inline dropdown over the wall: its field how many games
+  // the chosen console has, or which of them the wall shows and how many of
+  // how many; its list each way to show them with its count, one that would
+  // show none greyed. Another console shows all of its games again, and so
+  // does a wall its last game has left.
+  const SHOWS = [['all', 'All games', () => true], ['here', 'On this Mac', g => isHere(g)],
+    ['favourite', 'Favourites', g => Boolean(g.notes?.favourite)], ['finished', 'Finished', g => Boolean(g.notes?.finished)],
+    ['unfinished', 'Not finished', g => !g.notes?.finished]];
+  let showing = 'all';
+  function renderShow(all) {
+    const count = n => `${n} ${n === 1 ? 'game' : 'games'}`;
+    const rows = SHOWS.filter(([id]) => helper || id !== 'here').map(([id, words, test]) => {
+      const n = all.filter(test).length;
+      const on = id === showing;
+      const li = el('li', `rux--list-box__menu-item${on ? ' rux--list-box__menu-item--active' : ''}`);
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', String(on));
+      li.dataset.show = id;
+      li.dataset.ruxText = id === 'all' ? count(n) : `${words} · ${n} of ${all.length}`;
+      if (!n) { li.setAttribute('disabled', ''); li.setAttribute('aria-disabled', 'true'); }
+      const box = el('div', 'rux--list-box__menu-item__option');
+      box.append(`${words} · ${n}`);
+      if (on) {
+        const tick = iconOf('#i-checkmark');
+        tick.setAttribute('class', 'rux--list-box__menu-item__selected-icon');
+        box.append(tick);
+      }
+      li.append(box);
+      return li;
+    });
+    $('emu-shows').replaceChildren(...rows);
+    $('emu-show-pick').querySelector('.rux--list-box__label').textContent = rows.find(li => li.dataset.show === showing).dataset.ruxText;
+  }
+  $('emu-show-box').addEventListener('rux:listbox-selected', e => {
+    const id = e.detail.option?.dataset.show;
+    if (!id || id === showing) return;
+    showing = id;
+    renderGames();
+    $('emu-games').parentElement.scrollTop = 0;
+    showChosen();
+  });
   let lastShown = null;
   function renderGames() {
     renderPicker();
-    const all = gamesOf(chosen);
+    const all = inOrder(chosen);
     const ul = $('emu-games');
     // Boxes much wider than they are tall go fewer across.
     ul.classList.toggle('emu-games__list--wide', R.BOX[chosen] > 1.2);
-    redraw(ul, ...inOrder(chosen).map(coverItem));
+    const test = SHOWS.find(([id]) => id === showing)[2];
+    if (lastShown !== chosen || !all.some(test)) showing = 'all';
+    renderShow(all);
+    redraw(ul, ...(showing === 'all' ? all : all.filter(test)).map(coverItem));
     if (lastShown !== chosen) {
       ul.parentElement.scrollTop = 0;
       if (lastShown && !calm()) ul.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 110, easing: 'cubic-bezier(0, 0, 0.38, 0.9)' });
@@ -547,7 +590,8 @@
 
   // THE CHOSEN GAME, over the wall: its name; its fan art behind it and its
   // cartridge or disc in its corner, the fan art faded where this Mac lacks
-  // it, and both fetched again only when the game changes; one small line over its
+  // it, and both fetched again only when the game changes, each staying as
+  // it was until the next game's has loaded; one small line over its
   // foot, when it was last played, its genre, players, year and version,
   // the rest in About this game; its save; and the one next move.
   const playedOf = g => {
@@ -556,6 +600,28 @@
     return day(playedAt(g)) === day(Date.now()) ? 'Played today' : `Played ${R.date(playedAt(g))}`;
   };
   let artFor = null;
+  // A PICTURE OF THE CHOSEN GAME TAKES ITS PLACE ONCE IT HAS LOADED, so the
+  // tile is never empty between two games: `next` stands under what its
+  // place held, and each picture there before it fades out over it on
+  // Carbon's fast-02 productive exit, or goes at once where motion is
+  // reduced; anything else there, a name in words or a skeleton, goes at
+  // once. With no `next` the place is emptied the same way. A clip is the
+  // clip's own to take away.
+  function settle(place, next = null) {
+    const old = [...place.childNodes].filter(n => n !== next && n.localName !== 'video');
+    if (next) place.prepend(next);
+    for (const n of old) {
+      if (n.localName !== 'img' || calm()) { n.remove(); continue; }
+      if (getComputedStyle(n).position !== 'absolute') Object.assign(n.style, { position: 'absolute', inset: '0' });
+      n.animate({ opacity: 0 }, { duration: 110, easing: 'cubic-bezier(0.2, 0, 1, 0.9)' }).finished.then(() => n.remove(), () => n.remove());
+    }
+  }
+  // `next` settles in its place when it loads, and `none` runs where the
+  // game has no such picture, each only while the game is still the chosen one.
+  function showWhenLoaded(g, place, make, none) {
+    const next = make(() => { if (game === g) none(); });
+    next.addEventListener('load', () => { if (game === g && !next.isConnected) settle(place, next); }, { once: true });
+  }
   // Each game's facts and description by its key, as the scan looked them up,
   // read once after the page shows.
   let info = new Map();
@@ -565,15 +631,16 @@
     if (artFor !== game) {
       artFor = game;
       waitClip();
-      art.replaceChildren(R.backdrop(game));
+      const g = game;
+      showWhenLoaded(g, art, none => R.backdrop(g, none), () => settle(art));
       const held = $('emu-chosen-media');
-      held.hidden = false;
-      held.replaceChildren(R.media(game, () => { held.hidden = true; }));
+      showWhenLoaded(g, held, none => { const pic = R.media(g, none); pic.addEventListener('load', () => { if (game === g) held.hidden = false; }); return pic; },
+        () => { held.hidden = true; held.replaceChildren(); });
       // The game's logo is its name, the name in words where it has none;
       // either way the whole name rests under the pointer.
-      const name = $('emu-chosen-name'), g = game;
+      const name = $('emu-chosen-name');
       name.title = nameOf(g);
-      name.replaceChildren(R.logo(g, () => { if (game === g) name.textContent = nameOf(g); }));
+      showWhenLoaded(g, name, none => R.logo(g, none), () => { name.textContent = nameOf(g); });
       // Manual stands in the foot only for a game whose manual the scan kept.
       $('emu-chosen-manual').hidden = true;
       R.keeps(g, 'manual').then(has => { if (game === g) $('emu-chosen-manual').hidden = !has; });
@@ -694,10 +761,11 @@
     g.status = R.statusOf(g);
     return true;
   }
-  // A favourite leads its console's wall, so the wall is drawn again.
+  // A favourite leads its console's wall, and a favourite and a finished game
+  // are marked on their covers and counted by Show, so the wall is drawn again.
   async function mark(g, key) {
     if (!await keepNotes(g, { [key]: !g.notes?.[key] })) return;
-    if (key === 'favourite') renderGames();
+    if (key === 'favourite' || key === 'finished') renderGames();
     if (g === game) renderChosen();
   }
 
@@ -996,10 +1064,11 @@
     line.append(icon, text);
     return line;
   }
-  // A player's box: the picture of the controller the game is played with,
+  // A player's field: the picture of the controller the game is played with,
   // the player's number on its corner, beside the controller playing, or
   // No controller, over its status; one with a controller is a button
-  // opening its map, and `action`, such as Fix it, sits beside it. Where
+  // opening its map, its controller's name under the pointer too, and
+  // `action`, such as Fix it, sits beside it. Where
   // there is no picture, or it does not load, the plain gamepad icon
   // stands in its place.
   const picShapes = new Map();
@@ -1030,7 +1099,7 @@
     const main = el('span', 'emu-row__main');
     main.append(el('span', 'emu-slot__player', first), sub);
     const box = open ? el('button', 'emu-slot__box') : el('span', 'emu-slot__box');
-    if (open) { box.type = 'button'; box.addEventListener('click', open); }
+    if (open) { box.type = 'button'; box.title = first; box.addEventListener('click', open); }
     box.append(mark, main);
     li.append(box);
     if (action) li.append(action);
@@ -1160,8 +1229,8 @@
     list.classList.toggle('emu-pad__list--few', shown.length <= 2);
     list.replaceChildren(...shown.map(([player, h]) => {
       if (!h) return padSlot(player, 'No controller', el('span', 'emu-row__sub', 'Press a button to join'), 'none');
-      // Two by two a box has no room for Fix it; the box opens the map, where Set up fixes it.
-      const fixer = h.status.fix && shown.length <= 2 ? el('button', 'rux--btn rux--btn--tertiary rux--btn--sm emu-slot__fix', 'Fix it') : null;
+      // Two fields or more have no room for Fix it; the field opens the map, where Set up fixes it.
+      const fixer = h.status.fix && shown.length === 1 ? el('button', 'rux--btn rux--btn--tertiary rux--layout--size-sm emu-slot__fix', 'Fix it') : null;
       if (fixer) {
         fixer.type = 'button';
         fixer.setAttribute('aria-label', `Fix ${h.name} as player ${player}`);
@@ -1967,8 +2036,12 @@
       return;
     }
     const places = '#emu-consoles-pick, #emu-games .emu-cover';
-    if (!at?.matches(places)) { coverOf(game)?.focus(); return; }
+    if (!at?.matches(places)) { (coverOf(game) ?? $('emu-games').querySelector('.emu-cover'))?.focus(); return; }
     if (move === 'a') { if (at.dataset.game === keyOf(game)) $('emu-chosen-go').click(); else at.click(); return; }
+    step(at, move, places);
+  });
+  // The focus goes from one place to the nearest that way, among `places`.
+  function step(at, move, places) {
     const middle = n => { const r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
     const [x, y] = middle(at);
     const [dx, dy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[move];
@@ -1983,6 +2056,17 @@
     }
     best?.focus();
     best?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    return best;
+  }
+  // THE KEYBOARD moves over the covers as a controller does: an arrow takes
+  // the focus to the nearest cover that way, Enter chooses it, and Enter on
+  // the chosen game is its next move, Play or Download.
+  $('emu-games').addEventListener('keydown', e => {
+    const at = e.target.closest?.('.emu-cover');
+    if (!at || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const move = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key];
+    if (move) { e.preventDefault(); step(at, move, '#emu-games .emu-cover'); return; }
+    if (e.key === 'Enter' && helper && game && at.dataset.game === keyOf(game) && !$('emu-chosen-go').disabled) { e.preventDefault(); $('emu-chosen-go').click(); }
   });
 
   async function load() {

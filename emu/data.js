@@ -2,8 +2,10 @@
    data.js — Emu's reads and writes
    --------------------------------------------------------------------------
    Every call goes to a emu_ table or the emu-backups or emu-collection
-   bucket, which row security opens to the owner alone; any other account reads and writes
-   nothing. The client is the account's, from /account.js.
+   bucket as the signed-in account, whose rules, in docs/database-access.md,
+   keep each account to its own saves, Macs and folder of gathered saves and
+   let it read the shared collection. The client is the account's, from
+   /account.js.
    ========================================================================== */
 (() => {
   'use strict';
@@ -17,6 +19,13 @@
   // Mac's or a file's name may hold, such as the curly apostrophe macOS puts
   // in a Mac's name.
   const inBucket = p => p.split('/').map(part => part.replace(/[^\w !\-.*'()&$@=;:+,?]/g, '_')).join('/');
+  // The signed-in account's id, the folder of emu-backups that is its own.
+  const accountId = async () => {
+    const { data: { session }, error } = await client.auth.getSession();
+    fail(error);
+    if (!session) throw new Error('Not signed in.');
+    return session.user.id;
+  };
 
   // Supabase answers at most 1000 rows a request, so a long read is paged.
   const all = async make => {
@@ -221,7 +230,7 @@
 
     // A Mac's report and saves, from Rux Emu Helper on that Mac:
     // how the Mac stands written first, then each file uploaded under
-    // `macs/<Mac>/<date>/`, each save written with the Mac as its location
+    // `<account>/macs/<Mac>/<date>/`, each save written with the Mac as its location
     // and leaving its note, the Mac's saves no longer gathered deleted, and
     // the Mac's gatherings past keeping removed.
     async saveMacSaves(manifest, files, saves) {
@@ -230,7 +239,8 @@
         name: mac, gathered_at: made, macos: manifest.macos ?? null, chip: manifest.chip ?? null,
         emulators: manifest.emulators ?? [],
       }, { onConflict: 'account,name' })).error);
-      const folder = `macs/${mac}/${made.slice(0, 10)}`;
+      const macs = `${await accountId()}/macs/${mac}`;
+      const folder = `${macs}/${made.slice(0, 10)}`;
       for (const f of files) {
         fail((await client.storage.from(BUCKET).upload(inBucket(`${folder}/${f.stored}`), f.blob,
           { upsert: true, contentType: 'application/octet-stream' })).error);
@@ -246,11 +256,11 @@
         fail((await client.from('emu_saves').delete()
           .eq('system', k.system).eq('name', k.name).eq('kind', k.kind).eq('location', mac)).error);
       }
-      const { data: dates, error } = await client.storage.from(BUCKET).list(inBucket(`macs/${mac}`), { limit: 1000 });
+      const { data: dates, error } = await client.storage.from(BUCKET).list(inBucket(macs), { limit: 1000 });
       fail(error);
       const kept = keep(dates.map(d => d.name));
       for (const d of dates.filter(x => !kept.has(x.name))) {
-        const objects = await allObjects(inBucket(`macs/${mac}/${d.name}`));
+        const objects = await allObjects(inBucket(`${macs}/${d.name}`));
         for (let i = 0; i < objects.length; i += 100) fail((await client.storage.from(BUCKET).remove(objects.slice(i, i + 100))).error);
       }
     },

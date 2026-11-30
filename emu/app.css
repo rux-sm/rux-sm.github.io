@@ -255,7 +255,8 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 
 /* THE CHOSEN GAME, its own tile over the wall: its name on one line across
    the whole tile, the facts under it, and at its foot Save and Play side by
-   side; behind them, its screenshot covering the tile, held at half its
+   side; beside the facts, its cartridge or disc, standing in the two rows
+   under the name; behind them, its fan art covering the tile, held at half its
    strength at the top, where the name is, and fading to an eighth at the
    foot, so the words over it read,
    as a store page shows a game; none where libretro has none, and faded
@@ -263,7 +264,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    own background and its words, and over the wall's title, so Save's list
    opens over the wall. The room between the facts and Save and Play
    gives way, so the console sets the row's height. */
-.emu-chosen { grid-area: chosen; position: relative; z-index: 2; min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--emu-row) var(--emu-row) minmax(0, 1fr) var(--emu-row); grid-template-areas: "name" "main" "." "picks"; align-items: center; container-type: inline-size; gap: var(--emu-row-gap) var(--rux-spacing-06); padding: var(--rux-spacing-05); }
+.emu-chosen { grid-area: chosen; position: relative; z-index: 2; min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: var(--emu-row) var(--emu-row) minmax(0, 1fr) var(--emu-row); grid-template-areas: "name name" "main media" ". media" "picks picks"; align-items: center; container-type: inline-size; gap: var(--emu-row-gap) var(--rux-spacing-06); padding: var(--rux-spacing-05); }
 /* LOADING: the three tiles stand from the first paint, Carbon's skeletons
    in the shapes of what fills them: the console's logo and its drawing,
    the game's name, and two lines under it,
@@ -291,7 +292,12 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-chosen__art { position: absolute; inset: 0; display: flex; }
 .emu-chosen__art img { display: block; block-size: 100%; inline-size: 100%; object-fit: cover; object-position: top; mask-image: linear-gradient(to bottom, rgb(0 0 0 / .5), rgb(0 0 0 / .36) 25%, rgb(0 0 0 / .22) 55%, rgb(0 0 0 / .12)); }
 .emu-chosen__art img:not([src]) { visibility: hidden; }
-.emu-chosen__art--away img { opacity: .45; }
+.emu-chosen--away :is(.emu-chosen__art, .emu-chosen__media) img { opacity: .45; }
+/* The cartridge or disc, whole, at the tile's right edge beside the facts,
+   six rem tall, the height of the two rows under the name on a wide tile. */
+.emu-chosen__media { grid-area: media; position: relative; inline-size: 8rem; block-size: 6rem; pointer-events: none; }
+.emu-chosen__media[hidden] { display: none; }
+.emu-chosen__media img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: right center; }
 .emu-chosen__main { grid-area: main; min-inline-size: 0; }
 /* Game settings in the card's corner, as the console's box has Settings; the name keeps clear of it below. */
 .emu-chosen__settings { position: absolute; inset-block-start: var(--rux-spacing-03); inset-inline-end: var(--rux-spacing-03); }
@@ -334,7 +340,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-pop { position: absolute; z-index: 3; inset-inline-start: 0; inset-block-start: calc(100% + var(--emu-drawer-inset, 0px)); inline-size: 22rem; max-inline-size: calc(100vw - 2rem); max-block-size: min(24rem, 60dvh); overflow-y: auto; background: var(--rux-layer-02); border: var(--emu-tile-edge, 0 solid transparent); border-radius: var(--emu-pop-radius, 0); box-shadow: 0 2px 6px var(--rux-shadow); }
 .emu-pop__note { padding: var(--rux-spacing-04) var(--rux-spacing-05); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); color: var(--rux-text-secondary); }
 @media (max-width: 41.98rem) {
-  .emu-chosen { grid-template-rows: none; grid-template-areas: "name" "main" "picks"; align-items: start; }
+  .emu-chosen { grid-template-rows: none; grid-template-areas: "name name" "main media" "picks picks"; align-items: start; }
   .emu-chosen__name { font-size: var(--rux-heading-03-font-size); font-weight: var(--rux-heading-03-font-weight); line-height: var(--rux-heading-03-line-height); letter-spacing: var(--rux-heading-03-letter-spacing); }
 }
 @media (prefers-reduced-motion: reduce) { .emu-pick__chevron { transition: none; } }

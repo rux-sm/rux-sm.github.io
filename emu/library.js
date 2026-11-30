@@ -3,8 +3,8 @@
    --------------------------------------------------------------------------
    Four tiles: the console, its logo opening the list of every console
    with games, its count of games, the strip, and Full screen and Sound;
-   the chosen game, its screenshot, its name and facts, its save and the
-   one next move; the controller; three even tiles over every game of the
+   the chosen game, its fan art, its name, facts and cartridge or disc, its
+   save and the one next move; the controller; three even tiles over every game of the
    chosen console, a wall of covers. Without Rux Emu Helper, such as on a phone, there is no
    strip, chosen game or controller, and pressing a game opens its side
    panel, game-panel.js.
@@ -532,11 +532,11 @@
     renderChosen();
   }
 
-  // THE CHOSEN GAME, over the wall: its name; its screenshot behind it,
-  // faded where this Mac lacks it, fetched again only when the game changes;
-  // one line of what helps choose it, its genre,
-  // players and when it was last played, the rest in About this game; its
-  // save; and the one next move.
+  // THE CHOSEN GAME, over the wall: its name; its fan art behind it and its
+  // cartridge or disc beside its facts, both faded where this Mac lacks it
+  // and fetched again only when the game changes; one line of what helps
+  // choose it, its genre, players and when it was last played, the rest in
+  // About this game; its save; and the one next move.
   const playedOf = g => {
     if (!playedAt(g)) return 'Not played yet';
     const day = d => new Date(d).toDateString();
@@ -551,9 +551,12 @@
     const art = $('emu-chosen-art');
     if (artFor !== game) {
       artFor = game;
-      art.replaceChildren(R.shot(game));
+      art.replaceChildren(R.backdrop(game));
+      const held = $('emu-chosen-media');
+      held.hidden = false;
+      held.replaceChildren(R.media(game, () => { held.hidden = true; }));
     }
-    art.classList.toggle('emu-chosen__art--away', !isHere(game));
+    $('emu-chosen').classList.toggle('emu-chosen--away', !isHere(game));
     // One line, so the whole name rests under the pointer.
     $('emu-chosen-name').textContent = $('emu-chosen-name').title = nameOf(game);
     const lead = stateOf(game.system) === 'away' && !isHere(game) ? `Download sets up the ${R.systemName(game.system)} too`

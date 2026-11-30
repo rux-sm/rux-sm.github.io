@@ -193,17 +193,28 @@
     box.append(img);
     return box;
   }
-  // A game's screenshot: a moment in play, else its title screen, else none,
-  // the picture taken away; the one the server keeps, else libretro's live
-  // where the scan has not kept one yet.
-  function shot(g) {
+  // The picture behind a game's tile: its fan art, else a moment in play,
+  // else its title screen, else none, the picture taken away; those the
+  // server keeps, else libretro's live where the scan has kept none.
+  function backdrop(g) {
     const img = el('img');
     img.alt = '';
     img.decoding = 'async';
     const urls = [...artOf(g, 'Named_Snaps'), ...artOf(g, 'Named_Titles')];
     const next = () => { const url = urls.shift(); if (url) img.src = url; else img.remove(); };
     img.addEventListener('error', next);
-    kept(g, 'shot').then(own => { if (own) urls.unshift(own); next(); });
+    Promise.all(['fanart', 'shot', 'title'].map(folder => kept(g, folder))).then(own => { urls.unshift(...own.filter(Boolean)); next(); });
+    return img;
+  }
+  // A game's cartridge or disc as the server keeps it, or none, the picture
+  // taken away; `none()` is told when there is none.
+  function media(g, none) {
+    const img = el('img');
+    img.alt = '';
+    img.decoding = 'async';
+    const gone = () => { img.remove(); none(); };
+    img.addEventListener('error', gone);
+    kept(g, 'media').then(own => { if (own) img.src = own; else gone(); });
     return img;
   }
   const tag = ([label, cls], small) => { const t = el('span', `rux--tag ${small ? 'rux--tag--sm ' : ''}${cls}`); t.append(el('span', 'rux--tag__label', label)); return t; };
@@ -265,7 +276,7 @@
   };
 
   window.Emu = Object.assign(window.Emu || {}, {
-    SYSTEMS, systemName, PREFERRED, BOX, nameOf, cover, shot, saveKind, emulators, needsOf, problemsOf, STATUS, statusOf, withNotes,
+    SYSTEMS, systemName, PREFERRED, BOX, nameOf, cover, backdrop, media, saveKind, emulators, needsOf, problemsOf, STATUS, statusOf, withNotes,
     size, playersOf, date, when, el, tag, option, slug, choicesKey, plainVersion, installs, installerOf, keptVersion, newerOut, fold, folds, notice,
   });
 })();

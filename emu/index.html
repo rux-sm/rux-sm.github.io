@@ -209,15 +209,16 @@
                 </div>
               </div>
             </div>
-            <!-- The chosen game, over its screenshot: its name across the
-                 top; under it the facts libretro has and when it was last
-                 played; at its foot its save, a list opening down from it,
+            <!-- The chosen game, over its fan art: its name across the
+                 top; under it the facts the scan looked up and when it was
+                 last played, its cartridge or disc beside them; at its foot its save, a list opening down from it,
                  and beside it the one next move; the game's menu opens from
                  a right-click on its cover. -->
             <div class="emu-chosen" id="emu-chosen" role="group" aria-labelledby="emu-chosen-name">
               <h2 class="emu-chosen__name" id="emu-chosen-name"><span class="rux--skeleton__text emu-skel-name" aria-hidden="true"></span></h2>
               <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md emu-chosen__settings" id="emu-chosen-settings" aria-label="Game settings" title="Game settings" aria-haspopup="true" aria-expanded="false" aria-controls="emu-game-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-settings"/></svg></button>
               <div class="emu-chosen__frame"><div class="emu-chosen__art" id="emu-chosen-art"></div></div>
+              <div class="emu-chosen__media" id="emu-chosen-media" hidden></div>
               <div class="emu-chosen__main">
                 <div class="emu-chosen__skeleton" aria-hidden="true"><span class="rux--skeleton__text emu-skel-line"></span><span class="rux--skeleton__text emu-skel-line emu-skel-line--short"></span></div>
                 <div class="emu-chosen__game">

@@ -26,7 +26,7 @@
     'trip_assignments(leg,route_id,bus_id,active_roles,buses:bus_id(number),trip_drivers(driver_id,role,pay))',
     // What close-out.js reads: when the trip is back, and what its record lacks.
     'departure_time', 'return_time', 'actual_miles', 'invoice_status',
-    'trip_stops(leg,route_id,type,position,depart_prev,arrive,spot)',
+    'trip_stops(leg,route_id,type,position,depart_prev,depart_prev_date,arrive,arrive_date,spot,spot_date)',
     // What the follow-up rules read: the money, the itinerary and the updates.
     'created_at', 'trip_bar_color', 'quote_sent_price', 'quote_sent_on', 'itinerary_not_needed', 'contract_status', 'po_received', 'po_amount',
     'deposit_amount', 'date_paid', 'trip_payments(amount,date)', 'trip_pos(amount)', 'trip_documents(label)',

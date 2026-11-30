@@ -64,6 +64,21 @@ expect('a one-day leg back at or after the hour takes the next day too',
 expect('a one-day leg back the same day is its own day', taken(day('23:15', '23:40')), [['2026-10-16', '2026-10-16', '2026-10-16', 0]]);
 expect('a leg with no yard return takes its own dates',
   taken({ ...away, trip_stops: [] }), [['2026-10-16', '2026-10-18', '2026-10-18', 0]]);
+// Saved rows carry dates: a group let off at 1:31 after leaving its last stop at 9:00 PM on the
+// last day is let off the next morning, and one let off at 2:00 with nothing else that day that morning.
+const dated = list => list.map(([type, depart_prev, depart_prev_date, arrive, arrive_date], position) =>
+  ({ leg: 'outbound', position, type, depart_prev, depart_prev_date, arrive, arrive_date }));
+const lateEnd = { start_date: '2026-12-06', end_date: '2026-12-08', trip_stops: dated([
+  ['pickup', '06:40', '2026-12-06', null, null], ['stop', '07:15', '2026-12-06', '12:00', '2026-12-06'],
+  ['stop', '08:00', '2026-12-08', '18:00', '2026-12-08'], ['stop', '21:00', '2026-12-08', '01:31', '2026-12-08'],
+  ['return', '01:31', '2026-12-08', '01:50', '2026-12-08']]) };
+expect('a longer leg let off past midnight on its last day takes that day, and its bar says +1',
+  taken(lateEnd), [['2026-12-06', '2026-12-08', '2026-12-08', 1]]);
+const lateMorning = { start_date: '2026-12-06', end_date: '2026-12-08', trip_stops: dated([
+  ['pickup', '06:40', '2026-12-06', null, null], ['stop', '07:15', '2026-12-06', '12:00', '2026-12-06'],
+  ['stop', '21:00', '2026-12-07', '02:00', '2026-12-08'], ['return', '02:00', '2026-12-08', '02:20', '2026-12-08']]) };
+expect('a longer leg let off before the hour with nothing else on its last day still gives that morning back',
+  taken(lateMorning), [['2026-12-06', '2026-12-07', '2026-12-08', 1]]);
 setLateReturn({ hour: 2 });
 expect('the hour is the office\'s: at 2, a bus back at 2:17 takes that day', taken(away), [['2026-10-16', '2026-10-18', '2026-10-18', 0]]);
 setLateReturn({ hour: 0 });

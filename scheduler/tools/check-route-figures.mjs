@@ -144,6 +144,23 @@ const night = legFigures(fromStops({ trip_type: 'round_trip', start_date: '2026-
 expect('a two-day leg back before the hour on its second morning is one row',
   [night.days, table(night), night.legDays, night.backOn], [false, ['268 | 4 h 57 | 12 h 40 | 12 h 40'], 1, '2026-10-17']);
 
+/* LET OFF PAST MIDNIGHT ON THE LAST DAY. Out Sunday, a night at a hotel,
+   the group leaves its last stop at 9:00 PM Monday and is let off at 1:31
+   Tuesday, the bus at the yard at 1:50, before the office's hour. The end
+   and the return are saved with the last day's date and read in order after
+   the evening, so Monday keeps its row and the bus is back Tuesday. */
+const lateEnd = fromStops({ trip_type: 'one_way', start_date: '2026-12-06', end_date: '2026-12-07' }, 'outbound', rows([
+  ['pickup', 'A', '06:40', '2026-12-06', null, null, 10, '0:20', 'on', '07:00'],
+  ['stop', 'B', '07:15', '2026-12-06', '12:00', '2026-12-06', 300, '4:45', 'off'],
+  ['stop', 'C', '08:00', '2026-12-07', '18:00', '2026-12-07', 5, '0:10', 'on'],
+  ['stop', 'D', '21:00', '2026-12-07', '01:31', '2026-12-07', 290, '4:31', 'on'],
+  ['return', 'Y', '01:31', '2026-12-07', '01:50', '2026-12-07', 10, '0:19', 'on'],
+]), times);
+const lateEndFig = legFigures(lateEnd);
+expect('a group let off past midnight on the last day is let off the next morning, and that day keeps its row',
+  [countsTo(lateEnd), dropRoom(lateEnd), [...midnights(lateEnd)], lateEndFig.legDays, lateEndFig.backOn, lateEndFig.status],
+  ['2026-12-07', 271, [['endtrip', 2], ['return', 2]], 2, '2026-12-08', null]);
+
 /* BACK THE MORNING AFTER. Two days, the group let off at 17:15 on the last
    and the bus at the yard at 3:59 the next morning, after the office's hour:
    it is back the day after the trip's last. */

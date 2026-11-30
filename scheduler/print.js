@@ -1340,25 +1340,30 @@
     const dateOf = s => [s.type === 'pickup' ? s.spot_date : s.arrive_date, s.depart_prev_date].find(inLeg) || null;
     const dates = stops.map(s => (s.type === 'return' ? null : dateOf(s)));
     const manyDays = new Set(dates.filter(Boolean)).size > 1;
-    /* A ONE-DAY LEG PAST MIDNIGHT KEEPS NO DATE ON ITS ROWS, so the sheet
+    /* A TIME PAST MIDNIGHT KEEPS ITS DAY'S DATE ON ITS ROW, so the sheet
        counts the day as the Route tab does: down the times in order, one
-       earlier than the one before it is the next day's, and the day the group
-       leaves the pickup is the leg's. A time on another day carries its
-       weekday, so 1:00 AM is never read as the morning the trip starts. */
+       earlier than the one before it is the next day's. On a one-day leg
+       that is every time, counted from the group leaving the pickup, the
+       leg's day; on a longer leg, the times of the stops dated its last day,
+       counted from the first, so a group let off at 1:31 AM after a 9:00 PM
+       departure that day is let off the next morning. A time on another day
+       carries its weekday, so 1:00 AM is never read as the morning before. */
     const lateDays = (() => {
-      if (manyDays || !legFrom) return null;
+      const day = manyDays ? legTo : legFrom;
+      if (!day) return null;
       const PAST = window.SchedulerPastMidnight;
-      const lines = stops.map((stop, i) => itineraryTimes(stop, stops[i + 1] || null, null));
+      const lines = stops.map((stop, i) => (!manyDays || dates[i] === legTo
+        ? itineraryTimes(stop, stops[i + 1] || null, null) : []));
       const days = PAST.daysPast(lines.flat().map(([, time]) => time));
       let k = 0, start = null;
       const seen = lines.map((times, i) => times.map(([label, time]) => {
         const n = days[k++];
         if (PAST.minutesOf(time) == null) return [label, null];
-        if (stops[i].type === 'pickup' && label === 'Dep') start = n;
+        if (manyDays ? start == null : stops[i].type === 'pickup' && label === 'Dep') start = n;
         return [label, n];
       }));
       return seen.map(lines => new Map(lines.filter(([, n]) => n != null && n !== (start ?? 0))
-        .map(([label, n]) => [label, dayShift(legFrom, n - (start ?? 0))])));
+        .map(([label, n]) => [label, dayShift(day, n - (start ?? 0))])));
     })();
 
     /* A TABLE TO A DAY, its name in the table's head, because the printer
@@ -1426,10 +1431,8 @@
     if (!body) table(oneDay);
     if (detailed && model.rows.back) {
       const back = model.rows.back;
-      // A one-day leg back past midnight has the leg's own date on the row, or
-      // none; the figures know the day, and on a longer leg the row's date stands.
-      body.appendChild(yardRow('Arr', model.times.back,
-        fig.days ? back.arrive_date || fig.backOn : fig.backOn || back.arrive_date, shown ?? model.from, back));
+      // A return past midnight keeps its day's date on the row, or none; the figures know the day.
+      body.appendChild(yardRow('Arr', model.times.back, fig.backOn || back.arrive_date, shown ?? model.from, back));
     }
     if (!card.querySelector('.scheduler-driver-itinerary__table tbody > tr')) body.appendChild(blankRow());
 

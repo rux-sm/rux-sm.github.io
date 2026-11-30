@@ -9045,9 +9045,10 @@
           spot && `at the pickup ${clock(spot)}`,
           home && `back at the yard ${clock(home)}${backWords ? ` (${backWords})` : ''}`,
         ].filter(Boolean).join(' · ');
+        // A longer leg's end is on its last day, or the morning after where it is past midnight.
         const { from, to } = routeDates(r.leg);
-        const day = to && from && to !== from
-          ? ` · ${parseISO(to).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}` : '';
+        const endOn = to && from && to !== from ? dayAfter(from, pastMidnight().get('endtrip') ?? daysBetween(parseISO(from), parseISO(to))) : null;
+        const day = endOn ? ` · ${parseISO(endOn).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}` : '';
         const backLabel = document.querySelector('label[for="scheduler-f-endtrip"]');
         if (backLabel) backLabel.textContent = `${letOffAtPickup() ? 'Returns' : 'Arrives'}${day}`;
         drawTotals();
@@ -9414,9 +9415,10 @@
       };
       // A wait runs from the arrival to the leave on the day each falls.
       const waitOf = st => RF.waitOf(routeModel(), st);
-      /* The days past the leg's own each time falls on a one-day leg, keyed
-         'depart', 'spot', 'leave', 'endtrip', 'return' and `${i}:arrive` or
-         `${i}:leave`; empty on a longer leg, whose times carry their dates. */
+      /* The days past the leg's first each time falls, keyed 'depart',
+         'spot', 'leave', 'endtrip', 'return' and `${i}:arrive` or
+         `${i}:leave` on a one-day leg; only 'endtrip' and 'return' on a
+         longer leg, whose stops carry their dates. */
       const pastMidnight = () => RF.midnights(routeModel());
       // A time on a later day than the leg's, with that day's weekday before it.
       const clockOn = (time, days) => (days > 0 && routeDates(r.leg).from
@@ -9534,7 +9536,7 @@
           const end = val('scheduler-f-endtrip');
           const word = letOffAtPickup() ? 'Returns' : 'Arrives';
           return endTile('D', 'Drop-off', letOffAtPickup() ? r.pickupPlace : r.dropPlace, 'Add drop-off',
-            end ? `${word} ${clockOn(end, late.get('endtrip') ?? pastRows(to))}` : 'No time',
+            end ? `${word} ${clockOn(end, from ? pastRows(dayAfter(from, late.get('endtrip') ?? 0)) : 0)}` : 'No time',
             () => openEnd('scheduler-dropoff-modal', 'scheduler-f-endtrip'));
         };
         let num = 0;  // the stops numbered so far

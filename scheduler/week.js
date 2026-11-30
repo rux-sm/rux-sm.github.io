@@ -89,22 +89,30 @@
     };
   };
 
-  /* The midnights a one-day leg's return comes after its departure, by
-     past-midnight.js's rule. The leg's times are read in the order they
+  /* The midnights the yard return comes after the start of the leg's last
+     day, by past-midnight.js's rule: the leg's times read in the order they
      happen, the yard out, the spot, the group's departure, each stop and the
-     yard back. The count starts at the group's departure, which is on the
-     leg's day, so a yard departure the night before is not counted. A longer
-     leg's end is on its last day. */
-  const midnightsOf = (stops, pickup, back, depart) => {
+     yard back, counted from the first at or after the group's departure that
+     is dated the trip's end's day. A one-day leg's last day is its only one,
+     so it counts from the group's departure, and a yard departure the night
+     before is not counted; a longer leg's counts from the first time of its
+     last day, so a group let off at 1:31 AM after a 9:00 PM departure that
+     day is back the next morning. An end with no date, on an older row,
+     counts from the group's departure on a one-day leg and from the end on a
+     longer one, whose last day is known to hold nothing before it. */
+  const midnightsOf = (stops, pickup, back, depart, oneDay) => {
     if (!back?.arrive) return 0;
     const rows = stops.slice(Math.max(stops.indexOf(pickup), 0), stops.indexOf(back) + 1);
-    // The pickup row's yard departure, arrival and spot, then each row after it.
-    const run = [depart, pickup?.arrive, pickup?.spot];
-    for (const s of rows.slice(1)) run.push(s.depart_prev, s.arrive, s.spot);
+    // The pickup row's yard departure, arrival and spot, then each row after it, each with its date.
+    const run = [[depart, pickup?.depart_prev_date], [pickup?.arrive, pickup?.arrive_date], [pickup?.spot, pickup?.spot_date]];
+    for (const s of rows.slice(1)) run.push([s.depart_prev, s.depart_prev_date], [s.arrive, s.arrive_date], [s.spot, s.spot_date]);
     // The group's departure is the row after the pickup's `depart_prev`.
     const group = rows.length > 1 ? 3 : 0;
-    const days = window.SchedulerPastMidnight.daysPast(run);
-    return days.at(-1) - days[group];
+    const endDay = back.depart_prev_date || null;
+    const dated = endDay ? run.findIndex(([time, date], i) => i >= group && time && date === endDay) : -1;
+    const start = dated >= 0 ? dated : endDay || oneDay ? group : run.length - 3;
+    const days = window.SchedulerPastMidnight.daysPast(run.map(([time]) => time));
+    return days.at(-1) - days[start];
   };
 
   /* The days before the group's that the bus leaves the yard: the pickup's
@@ -119,21 +127,25 @@
 
   /* A route's times as saved, by its leg's key or old word and the route's
      id, the leg's first route with none named: the yard departure,
-     the spot, the trip's end and the yard return, `nights`, the midnights a
-     one-day leg's return comes after its departure, and `outDays`, the days
+     the spot, the trip's end and the yard return, `nights`, the midnights the
+     return comes after the start of the leg's last day, and `outDays`, the days
      before the leg's first that the bus leaves the yard. A leg with no pickup
      departure takes the trip's time column for the word it mirrors, and a
      leg that mirrors none has no departure. */
   const timesOf = (trip, leg, routeId = null) => {
     const { stops, pickup, back } = stopsOfLeg(trip, leg, routeId);
-    const word = shaped(trip) ? shapeLeg(trip, leg)?.word ?? null : leg;
+    const shape = shaped(trip) ? shapeLeg(trip, leg) : null;
+    const word = shape ? shape.word ?? null : leg;
+    // The leg's days, as saved, for an older end row with no date.
+    const [first, last] = shape ? [shape.start, shape.end]
+      : word === 'return' ? [trip.return_start_date, trip.return_end_date] : [trip.start_date, trip.end_date];
     const depart = pickup?.depart_prev || (word === 'outbound' ? trip.departure_time : word ? trip.return_time : null) || null;
     return {
       depart,
       back: back?.arrive || null,
       spot: pickup?.spot || null,
       end: back?.depart_prev || null,
-      nights: midnightsOf(stops, pickup, back, depart),
+      nights: midnightsOf(stops, pickup, back, depart, !last || !first || last <= first),
       outDays: outDaysOf(stops, pickup),
     };
   };
@@ -200,9 +212,9 @@
     : officeInstant(dayFrom(leg.to, 1), `${Math.floor(lateBefore / 60)}:${lateBefore % 60}`, true));
 
   /* THE DAYS A LEG TAKES, from its dates and its times as `timesOf` gives
-     them. The bus is back on the leg's last day, or the day after when the
-     yard return is earlier on the clock than the trip's end; on a one-day leg
-     it is back as many days on as its times pass midnight. Back before the
+     them. The bus is back as many days after the leg's last as its times on
+     that day pass midnight, `nights`, so a yard return earlier on the clock
+     than the evening before it is the next morning. Back before the
      late-return hour, the leg takes the days up to the one before and
      `backDays` says how many days after its last the bus is back, the bar's
      +1; back at or after that hour, it takes the day it is back on. A leg
@@ -223,7 +235,7 @@
       : { from, outDays: 0, departDays: 0 };
     const back = PAST.minutesOf(times?.back);
     if (back == null) return { ...out, to, backDays: 0 };
-    const backOn = dayFrom(to, to > from ? (PAST.after(times.end, times.back) ? 1 : 0) : times.nights ?? 0);
+    const backOn = dayFrom(to, times.nights ?? 0);
     return { ...out, ...(back < lateBefore && backOn > from ? { to: dayFrom(backOn, -1), backDays: 1 } : { to: backOn, backDays: 0 }) };
   };
 

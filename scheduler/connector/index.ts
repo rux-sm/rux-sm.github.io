@@ -223,31 +223,39 @@ function prepWords(p: Row) {
 }
 
 /**
- * A one-day leg's rows keep the leg's own date on a time past midnight. This
- * counts the day by past-midnight.js's rule, as the Route tab does, for each
- * of the leg's routes on its own, since each is its own bus's timeline: down
- * the route's times in order, one earlier than the one before it is the next
- * day's, and the day the group leaves the route's pickup is the leg's. A time
- * on another day gains `<time>_on`, its real day; the row's own date is left
- * as saved.
+ * A time past midnight keeps its day's date on its row. This counts the day
+ * by past-midnight.js's rule, as the Route tab does, for each of the leg's
+ * routes on its own, since each is its own bus's timeline: down the route's
+ * times in order, one earlier than the one before it is the next day's. On a
+ * one-day leg that is every time, and the day the group leaves the route's
+ * pickup is the leg's; on a longer leg it is the times from the first dated
+ * its last day, which is that day. A time on another day gains
+ * `<time>_on`, its real day; the row's own date is left as saved.
  */
+const DATE_OF = { depart_prev: 'depart_prev_date', spot: 'spot_date', arrive: 'arrive_date' } as const
 function markPastMidnight<T extends {
   route_id?: string | null; position: number; type?: string | null
   depart_prev?: string | null; arrive?: string | null; spot?: string | null
+  depart_prev_date?: string | null; arrive_date?: string | null; spot_date?: string | null
 }>(trip: Record<string, unknown>, stops: T[]) {
   for (const l of Shape.legsOf(trip)) {
-    if (!l.start || l.start !== l.end) continue
+    if (!l.start) continue
+    const oneDay = l.start === l.end
     for (const route of l.routes as { id: string }[]) {
       const rows = stops.filter((s) => s.route_id === route.id).sort((a, b) => a.position - b.position)
-      const seen = rows.flatMap((row) => (['depart_prev', 'spot', 'arrive'] as const)
+      const all = rows.flatMap((row) => (['depart_prev', 'spot', 'arrive'] as const)
         .filter((key) => Past.minutesOf(row[key]) != null).map((key) => ({ row, key })))
+      // A longer leg's last day starts at its first time dated that day.
+      const first = oneDay ? 0 : all.findIndex((t) => t.row[DATE_OF[t.key]] === l.end)
+      if (first < 0) continue
+      const seen = all.slice(first)
       const days: number[] = Past.daysPast(seen.map((t) => t.row[t.key]))
       // The group leaves the pickup at the route's first stop's departure.
-      const group = seen.findIndex((t) => t.key === 'depart_prev' && t.row.type !== 'pickup')
+      const group = oneDay ? seen.findIndex((t) => t.key === 'depart_prev' && t.row.type !== 'pickup') : 0
       const start = group >= 0 ? days[group] : 0
       seen.forEach((t, i) => {
         const off = days[i] - start
-        if (off !== 0) (t.row as Record<string, unknown>)[`${t.key}_on`] = dayFrom(l.start, off)
+        if (off !== 0) (t.row as Record<string, unknown>)[`${t.key}_on`] = dayFrom(oneDay ? l.start : l.end, off)
       })
     }
   }
@@ -300,7 +308,7 @@ Deno.serve(
           {
             title: 'Get one trip',
             description:
-              'One trip in full, with the buses and drivers on it, its stops, its quote lines, and what it lacks. warnings are each leg\'s gaps as the board\'s Departures panel lists them, such as a bus not assigned, a driver not confirmed or an itinerary missing, each a line, and a stop dated more than a day outside its leg. to_do is what the scheduler\'s to-do rules say of the trip, such as a follow-up due or a driver to tell of a change; neither is a stored row, and each goes once the trip is fixed. A placeholder and a cancelled trip lack nothing. An amber trip_bar_color on a trip not confirmed and with no quote_sent_price or quote_sent_on is a placeholder, not quoted yet, and needs no bus. booking_contact_missive_url, when filled, is the trip\'s email thread in Missive. updates are what has been said about the trip, newest first, as its card lists them. quote_lines are the Billing tab\'s lines, which add up to quoted_price; route_done_at, buses_done_at and billing_done_at say when each tab was marked Done, and quote_sent_price and quote_sent_on what the customer was sent. On a one-day leg a stop\'s time past midnight on its own route also has depart_prev_on, spot_on or arrive_on, the day it falls on. documents are the files on its Files tab, newest first, each with its label, such as Itinerary, PO or Contract, the day it was added, and its leg. The trip\'s start_date and end_date are its first and last day across its legs. trip_legs are the trip\'s legs, each one time a bus leaves the yard and comes back, with its id, its old word (outbound, return, or null for a leg that has none), its kind (round_trip or one_way), its days, its bus_count and its routes; legs run in date order, and a split is a first leg one way with a later one, the pickup. Each stop and bus names its route_id, and is on the leg whose trip_routes hold it. trip_contacts are the day-of contacts in order, each with the leg_id it is for, or null for the whole trip. A bus a partner covers, another company with its own coach and driver, has partner (its name and phone), partner_price (what the office pays it), partner_confirmed, partner_vehicle (their coach as typed) and partner_driver (one of the partner\'s own, with phone) in place of a bus and drivers; it counts as one of the leg\'s buses assigned, and asks only that the partner confirm and its price be entered. A document\'s leg_id is the leg it is for, on a trip of more than one; a null leg_id is the first leg\'s, and a later leg with no itinerary of its own is handed the first leg\'s. On a split trip (trip_type dropoff_pickup) each trip_contact_<n>_leg says which day it is for: return is the pickup\'s, and outbound or null the drop-off\'s, which the pickup is handed too while it has none of its own; on any other trip they mean nothing. read_trip_document reads one. Give either a trip id or a trip reference.',
+              'One trip in full, with the buses and drivers on it, its stops, its quote lines, and what it lacks. warnings are each leg\'s gaps as the board\'s Departures panel lists them, such as a bus not assigned, a driver not confirmed or an itinerary missing, each a line, and a stop dated more than a day outside its leg. to_do is what the scheduler\'s to-do rules say of the trip, such as a follow-up due or a driver to tell of a change; neither is a stored row, and each goes once the trip is fixed. A placeholder and a cancelled trip lack nothing. An amber trip_bar_color on a trip not confirmed and with no quote_sent_price or quote_sent_on is a placeholder, not quoted yet, and needs no bus. booking_contact_missive_url, when filled, is the trip\'s email thread in Missive. updates are what has been said about the trip, newest first, as its card lists them. quote_lines are the Billing tab\'s lines, which add up to quoted_price; route_done_at, buses_done_at and billing_done_at say when each tab was marked Done, and quote_sent_price and quote_sent_on what the customer was sent. A stop\'s time past midnight, on a one-day leg or the last day of a longer one, also has depart_prev_on, spot_on or arrive_on, the day it falls on, counted along its own route. documents are the files on its Files tab, newest first, each with its label, such as Itinerary, PO or Contract, the day it was added, and its leg. The trip\'s start_date and end_date are its first and last day across its legs. trip_legs are the trip\'s legs, each one time a bus leaves the yard and comes back, with its id, its old word (outbound, return, or null for a leg that has none), its kind (round_trip or one_way), its days, its bus_count and its routes; legs run in date order, and a split is a first leg one way with a later one, the pickup. Each stop and bus names its route_id, and is on the leg whose trip_routes hold it. trip_contacts are the day-of contacts in order, each with the leg_id it is for, or null for the whole trip. A bus a partner covers, another company with its own coach and driver, has partner (its name and phone), partner_price (what the office pays it), partner_confirmed, partner_vehicle (their coach as typed) and partner_driver (one of the partner\'s own, with phone) in place of a bus and drivers; it counts as one of the leg\'s buses assigned, and asks only that the partner confirm and its price be entered. A document\'s leg_id is the leg it is for, on a trip of more than one; a null leg_id is the first leg\'s, and a later leg with no itinerary of its own is handed the first leg\'s. On a split trip (trip_type dropoff_pickup) each trip_contact_<n>_leg says which day it is for: return is the pickup\'s, and outbound or null the drop-off\'s, which the pickup is handed too while it has none of its own; on any other trip they mean nothing. read_trip_document reads one. Give either a trip id or a trip reference.',
             inputSchema: z.object({
               trip_id: z.string().uuid().optional(),
               trip_ref: z.string().max(40).optional(),
@@ -445,7 +453,7 @@ Deno.serve(
               supabase.from('drivers').select('id, name, short_name, phone, priority')
                 .eq('status', 'active').order('sort_order').then(orThrow),
               // A trip with a leg that ends, or with no end starts, on or after the day before, by `ends`.
-              supabase.from('trips').select(`id, trip_ref, customer, destination, trip_type, confirmed, trip_bar_color, quote_sent_price, quote_sent_on, start_date, end_date, departure_time, return_time, vehicle_type, trip_reqs, ${TRIP_LEGS}, trip_stops(leg, route_id, position, type, depart_prev, depart_prev_date, arrive, spot, spot_date), ends:trip_legs!inner()`)
+              supabase.from('trips').select(`id, trip_ref, customer, destination, trip_type, confirmed, trip_bar_color, quote_sent_price, quote_sent_on, start_date, end_date, departure_time, return_time, vehicle_type, trip_reqs, ${TRIP_LEGS}, trip_stops(leg, route_id, position, type, depart_prev, depart_prev_date, arrive, arrive_date, spot, spot_date), ends:trip_legs!inner()`)
                 .is('cancelled_at', null).lte('start_date', ahead)
                 .or(`end_date.gte.${since},start_date.gte.${since}`, { referencedTable: 'ends' }).then(orThrow),
               supabase.from('bus_out_of_service').select('bus_id, start_date, end_date, reason').then(orThrow),

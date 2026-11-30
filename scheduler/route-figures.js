@@ -67,23 +67,38 @@
   const isLocated = (m, st) => (m.located ? m.located(st) : !!st.located);
   const dayOf = (m, st) => st.date || m.from;
 
-  /* The last day a longer leg's figures count. Its end is on its last day,
-     and a bus back at the yard that morning before the late-return hour came
-     back the night before: the drive home is the day before's, which is then
-     the last with a row. A yard return earlier on the clock than the trip's
-     end is the day after the last, so the last day keeps its row. A one-day
-     leg is its own day. */
+  /* The midnights a longer leg's end and yard return come after its last
+     day, by past-midnight.js's rule: that day's times read in the order they
+     happen, from the first stop reached or left on it, then the trip's end
+     and the yard return, each earlier on the clock than the one before it
+     past midnight. A group let off at 1:31 AM after leaving its last stop at
+     9:00 PM that day is let off the next morning; one let off at 2:00 AM with
+     nothing else on the day is let off that morning. */
+  function endDays(m) {
+    const run = m.list.flatMap(st => [
+      ...(dayOf(m, st) === m.to ? [st.arrive] : []),
+      ...(st.leave && leaveDayOf(st, m.from) === m.to ? [st.leave] : [])]);
+    // With no stop on the last day, the day starts with the group's departure on it.
+    if (!run.some(t => toMin(t) != null) && m.to === m.from) run.push(m.times.leave);
+    const days = window.SchedulerPastMidnight.daysPast([...run, m.times.endtrip, m.times.back]);
+    return { end: days.at(-2), back: days.at(-1) };
+  }
+
+  /* The last day a longer leg's figures count. A bus back at the yard on its
+     last day's morning before the late-return hour came back the night
+     before: the drive home is the day before's, which is then the last with
+     a row. One back on a later day than the last, past midnight, keeps the
+     last day's row. A one-day leg is its own day. */
   function countsTo(m) {
     if (!manyDays(m)) return m.to ?? m.from;
-    const back = toMin(m.times.back), end = toMin(m.times.endtrip);
-    if (back == null || back >= (m.late ?? 240) || (end != null && back < end)) return m.to;
+    const back = toMin(m.times.back);
+    if (back == null || back >= (m.late ?? 240) || endDays(m).back > 0) return m.to;
     return dayAfter(m.to, -1);
   }
 
-  // A longer leg's yard return: its last day, or the day after where the bus is back earlier on the clock than the trip ends.
+  // A longer leg's yard return: its last day, or as many days after as its times on that day pass midnight.
   function backDayOf(m) {
-    const back = toMin(m.times.back), end = toMin(m.times.endtrip);
-    return back != null && end != null && back < end ? dayAfter(m.to, 1) : m.to;
+    return dayAfter(m.to, toMin(m.times.back) == null ? 0 : endDays(m).back);
   }
 
   // A wait runs from the arrival to the leave on the day each falls, which
@@ -136,20 +151,28 @@
   // The same for the drive on to where the group is let off.
   function dropRoom(m) {
     const into = legInto(m, m.list.length);
-    return timeBetween(m, into.start, minutesAt(m, m.times.endtrip, m.to), into.passed);
+    const end = minutesAt(m, m.times.endtrip, m.to);
+    return timeBetween(m, into.start, end == null || !manyDays(m) ? end : end + 1440 * endDays(m).end, into.passed);
   }
 
-  /* On a one-day leg, the days past the leg's own each time falls, the rule
-     the bar's +1 keeps: the times in the order they happen, the yard out to
-     the yard back, and one earlier on the clock than the one before it past
-     midnight. The group's departure is on the leg's day, so a yard departure
-     the night before counts back from it. Keyed 'depart', 'spot', 'leave',
-     'endtrip' and 'return', and `${i}:arrive` and `${i}:leave` for the i-th
-     stop; empty on a longer leg, whose times carry their dates. */
+  /* The days past the leg's first each undated time falls, the rule the
+     bar's +1 keeps. On a one-day leg every time: the times in the order they
+     happen, the yard out to the yard back, and one earlier on the clock than
+     the one before it past midnight. The group's departure is on the leg's
+     day, so a yard departure the night before counts back from it. Keyed
+     'depart', 'spot', 'leave', 'endtrip' and 'return', and `${i}:arrive` and
+     `${i}:leave` for the i-th stop. On a longer leg, whose stops carry their
+     dates, only 'endtrip' and 'return', on the last day or as `endDays`
+     moves them past it. */
   function midnights(m) {
     const at = new Map();
-    if (manyDays(m)) return at;
     const t = m.times;
+    if (manyDays(m)) {
+      const past = endDays(m), last = daysFrom(m.from, m.to);
+      if (toMin(t.endtrip) != null) at.set('endtrip', last + past.end);
+      if (toMin(t.back) != null) at.set('return', last + past.back);
+      return at;
+    }
     const run = [['depart', t.depart], ['spot', t.spot], ['leave', t.leave],
       ...m.list.flatMap((st, i) => [[`${i}:arrive`, st.arrive], [`${i}:leave`, st.leave]]),
       ['endtrip', t.endtrip], ['return', t.back]];

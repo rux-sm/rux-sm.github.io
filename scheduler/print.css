@@ -2350,29 +2350,11 @@ a.scheduler-print__row:focus-visible { outline: 2px solid var(--rux-focus); outl
    whatever the days leave of the width, none on Legal, and the paper below
    the last row what the rows leave of the height. */
 .scheduler-week__grid {
-  /* A bus row's height: what the header row and any type's bands leave,
-     shared by the five, which print.js lists in the grid's rows. */
-  --scheduler-week-row: round(down, calc((100% - 27px * (1 + var(--scheduler-week-bands, 0))) / var(--scheduler-week-rows, 5) + 0.01px), 1px);
   flex: 1 1 0;
   min-block-size: 0;
   display: grid;
   grid-template-rows: 27px;
-  grid-auto-rows: var(--scheduler-week-row);
-}
-/* A LATER VEHICLE TYPE'S BAND, as a van's: the header row's 27 pixels and
-   grey, its label in the days' type at the start, framed as a row is, so the
-   rows under it read as their own section and not as more coaches. */
-.scheduler-week__section {
-  display: flex;
-  align-items: center;
-  padding: 4pt 6pt;
-  font-size: 9pt;
-  font-weight: 600;
-  background: var(--rux-layer-accent-01);
-  border-inline: 0.75pt solid var(--scheduler-week-line);
-  border-block-end: 0.75pt solid var(--scheduler-week-line);
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
+  grid-auto-rows: round(down, calc((100% - 27px) / var(--scheduler-week-rows, 5) + 0.01px), 1px);
 }
 .scheduler-week__days,
 .scheduler-week__row {
@@ -2412,6 +2394,8 @@ a.scheduler-print__row:focus-visible { outline: 2px solid var(--rux-focus); outl
   font-size: 8pt;
   font-weight: 600;
 }
+/* A van's drawing in its number's place, as on the board. */
+.scheduler-week__bus > svg { display: block; flex: none; }
 .scheduler-week__cell {
   grid-row: 1;
   position: relative;

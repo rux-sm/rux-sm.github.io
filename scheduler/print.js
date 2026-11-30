@@ -2444,24 +2444,40 @@
     return byBus;
   }
 
+  /* A row's head: the bus number or partner's name, or a later type's
+     drawing in the number's place, named for a reader as "Van 001". */
+  function weekHead(bus) {
+    const head = el('div', 'scheduler-week__bus', bus && !bus.icon ? bus.head : '');
+    if (bus?.icon) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      for (const [k, v] of [['width', '16'], ['height', '16'], ['viewBox', '0 0 32 32'], ['fill', 'currentColor'], ['role', 'img'],
+        ['aria-label', `${window.SchedulerVehicles.title(bus.type)} ${bus.head}`]]) svg.setAttribute(k, v);
+      const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+      use.setAttribute('href', bus.icon);
+      svg.appendChild(use);
+      head.appendChild(svg);
+    }
+    return head;
+  }
+
   function weekSchedule(subject) {
     const first = dayOf(subject.week);
     const byBus = barsOfWeek(subject.trips || [], first);
     /* Every active bus, and an inactive one only in a week it has a trip, in
        the board's order, vehicles.js's, grouped by type; then a row for each
        partner covering a bus that week, headed with its name, as the board
-       has one below the fleet. Each type after the first, a van among them,
-       is a section headed with its type, as on the board, so it never reads
-       as one more coach. */
+       has one below the fleet. A vehicle of each type after the first, a
+       van among them, wears its type's drawing in its number's place, as on
+       the board, so it never reads as one more coach. */
     const Vehicles = window.SchedulerVehicles;
     const partners = new Map();
     for (const [key, bars] of byBus) if (String(key).startsWith('partner:')) partners.set(key, bars[0].assignment.partner?.name || 'Partner');
     const fleet = Vehicles.order((subject.buses || []).filter(b => b.status === 'active' || byBus.has(b.id)));
     const firstType = fleet.length ? Vehicles.key(fleet[0]) : null;
     const buses = [
-      ...fleet.map(b => ({ key: b.id, head: String(b.number ?? ''), section: Vehicles.key(b),
-        band: Vehicles.key(b) === firstType ? null : Vehicles.title(b.type) })),
-      ...[...partners].sort((a, b) => a[1].localeCompare(b[1])).map(([key, name]) => ({ key, head: name, partner: true, section: 'partner' })),
+      ...fleet.map(b => ({ key: b.id, head: String(b.number ?? ''), type: b.type,
+        icon: Vehicles.key(b) === firstType ? null : Vehicles.iconOf(b.type) })),
+      ...[...partners].sort((a, b) => a[1].localeCompare(b[1])).map(([key, name]) => ({ key, head: name, partner: true })),
     ];
     const pages = Math.max(1, Math.ceil(buses.length / BUSES_PER_SHEET));
     const title = weekTitle(first);
@@ -2483,8 +2499,6 @@
 
       const grid = el('div', 'scheduler-week__grid');
       grid.style.setProperty('--scheduler-week-rows', String(BUSES_PER_SHEET));
-      // The grid's rows in order: the days' band, then each bus, a type's band before its first on the sheet.
-      const tracks = ['27px'];
       const days = el('div', 'scheduler-week__days');
       days.appendChild(el('div', 'scheduler-week__corner'));
       for (let d = 0; d < 7; d++) {
@@ -2498,15 +2512,8 @@
       // The last sheet keeps its empty rows, so every sheet is ruled the same.
       for (let r = 0; r < BUSES_PER_SHEET; r++) {
         const bus = buses[p * BUSES_PER_SHEET + r];
-        const before = r ? buses[p * BUSES_PER_SHEET + r - 1] : null;
-        // A section's band heads it, and heads it again where it runs on to a new sheet.
-        if (bus?.band && bus.section !== before?.section) {
-          grid.appendChild(el('div', 'scheduler-week__section', bus.band));
-          tracks.push('27px');
-        }
-        tracks.push('var(--scheduler-week-row)');
         const row = el('div', 'scheduler-week__row');
-        row.appendChild(el('div', 'scheduler-week__bus', bus ? bus.head : ''));
+        row.appendChild(weekHead(bus));
         for (let d = 0; d < 7; d++) {
           // Placed by hand: the lanes already hold these columns in the same
           // row, and a cell left to find its own place is pushed past them.
@@ -2529,8 +2536,6 @@
         row.appendChild(lanes);
         grid.appendChild(row);
       }
-      grid.style.gridTemplateRows = tracks.join(' ');
-      grid.style.setProperty('--scheduler-week-bands', String(tracks.length - 1 - BUSES_PER_SHEET));
       card.appendChild(grid);
       sheets.push(card);
     }

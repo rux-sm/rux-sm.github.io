@@ -33,6 +33,11 @@
                            anything outside it scrolls, as a dropdown or a
                            menu closes, so it never stays over a header its
                            trigger has slid under
+     record.holdScroll     optional; true keeps the page still while the
+                           surface is open, as a system menu does: a wheel
+                           outside every open surface scrolls nothing. For a
+                           surface opened at a point, with no trigger to stay
+                           beside
      record.dismissOthers  optional; false means "opening me closes nothing".
                            A hover tooltip needs this: it appears because a
                            pointer crossed it, not because anyone chose it, and
@@ -152,6 +157,21 @@
   function drop(record) {
     const i = stack.indexOf(record);
     if (i !== -1) stack.splice(i, 1);
+    if (!stack.some(entry => entry.holdScroll)) document.removeEventListener('wheel', holdWheel, HOLD);
+  }
+
+  /* A SURFACE THAT HOLDS THE PAGE STILL SWALLOWS THE WHEEL OUTSIDE IT. A menu
+     opened by a right-click stands at the pointer, over the thing it acts on,
+     and the hand that opened it often brushes a scroll on the way to an item:
+     two fingers settling on a trackpad, a finger sliding on a mouse's top. That
+     scroll would move the page and close the menu under the pointer, so it
+     moves nothing, as under a system menu. A wheel inside an open surface
+     still scrolls it, and a pinch, which arrives as a wheel with Control held,
+     still zooms. Bound only while such a surface is open, because a wheel
+     listener that can cancel costs the browser its fast path. */
+  const HOLD = { capture: true, passive: false };
+  function holdWheel(event) {
+    if (!event.ctrlKey && !topmostContaining(event.target)) event.preventDefault();
   }
 
   /* Dismiss everything above `boundary` (null = all), top first. `guard` may
@@ -180,6 +200,7 @@
     if (record.dismissOthers !== false)
       dismissAbove(topmostContaining(record.anchor), { restoreFocus: false });
     stack.push(record);
+    if (record.holdScroll) document.addEventListener('wheel', holdWheel, HOLD);
     return { release: () => drop(record) };
   }
 

@@ -267,6 +267,9 @@
       close: opts => close(surface, opts),
       // A scroll outside the menu closes it, as a dropdown's list closes.
       dismissOn: { scroll: true },
+      // A menu with no trigger was opened at a point, a right-click's, and
+      // holds the page still, so a wheel on the way to an item closes nothing.
+      holdScroll: !trigger,
       // The kernel calls this on resize and on scroll. anchor() is a no-op for
       // anything not `position: fixed`, so the pinned sink specimens and the
       // overflow menu -- which is positioned inside its own container and

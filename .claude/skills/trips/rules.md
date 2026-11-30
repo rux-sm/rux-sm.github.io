@@ -9,6 +9,7 @@ section it belongs to; when one turns out wrong, the line is replaced.
 
 ## Quotes and billing
 
+- A quote request with a free bus is entered, the free bus assigned, and saved without waiting for rux's yes, marked Quote not sent, and its reply drafted in Missive with the quote PDF from Forms attached where the session can attach it, ready for rux to send, because every quote belongs on the board and in a draft before he reads it; a question the rules leave open is answered with the usual choice and named in the report rather than holding the save, and with no free bus the trip is reported, not saved.
 - The price that counts is the latest quote the customer was sent: a revised or price-matched quote replaces the first, since it is what they agreed to.
 - A quote is entered as the lines that make it, such as a Bus rental line and a Discount line for a price match, so the quoted price is their sum and Billing can be marked Done.
 - A trip split between two payers, such as a school's PO and its booster club, is quoted at its whole total on one Bus rental line and marked sent at that total, because Quoted is what the trip costs and Balance shows what is still owed.
@@ -94,6 +95,5 @@ section it belongs to; when one turns out wrong, the line is replaced.
 Questions rux has been asked and has not answered. An answer becomes a rule
 in its section above, and its question is deleted.
 
-- Does every quoted trip get a bus assigned to hold it, or only when rux says so?
 - Is a bus held for a trip The Charter Bus offers before Hector has chosen it?
 - When a save offers to add new contact details to the lists, which are added? Until rux says, the answer is Not now.

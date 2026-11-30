@@ -117,7 +117,8 @@ reads only the ones before it. Nothing is written until step 10.
    the email. No sheet shows them yet, because Forms draws the saved trip.
 9. **Report.** Tell rux what the emails say, the route's figures, the price
    and what made it, the bus, exactly what Save will write, and only the
-   questions `rules.md` leaves open. Wait for his yes.
+   questions `rules.md` leaves open. A new quote with a free bus saves
+   without waiting (`rules.md`); anything else waits for his yes.
 10. **Save.** Add the itinerary on the Files tab, where a new trip's file
     waits and goes up with the save. Press Mark route done and Mark buses
     done, press Save, keep the update box's line, "Quote not sent", and
@@ -125,8 +126,9 @@ reads only the ones before it. Nothing is written until step 10.
 11. **After the save.** Read it back with `get_trip`, then Forms on the
     bar's right-click menu, Route, Detailed: one sheet with the stops, each wait's status,
     the hours, the miles, the rate and the price, as the save wrote them.
-12. **Reply.** Draft the email in Missive by `emails.md`. rux saves the quote
-    from Forms, Quote, which is two sheets, as a PDF and sends it himself, and
+12. **Reply.** Draft the email in Missive by `emails.md`, with the quote from
+    Forms, Quote, which is two sheets, saved as a PDF and attached when the
+    session can; the report says when it could not. rux sends it himself, and
     its Office copy prints the quote's first sheet and the Detailed route for the office.
 13. **Quote sent.** Press the Billing tile's Quote sent row and mark it sent, then Mark billing done and
     Save, only when rux asks for the mark in words. "Done" or "sent" alone is
@@ -192,7 +194,8 @@ reads only the ones before it. Nothing is written until step 10.
 
 ## Saving
 
-- Every Save needs rux's yes in chat for that trip, after you have said what it
+- A new quote with a free bus is saved without asking, by `rules.md`. Every
+  other Save needs rux's yes in chat for that trip, after you have said what it
   will write. "Save", "press Done" or "yes" from him is that yes; approval of
   one trip is not approval of the next.
 - A save, its update, Done marks and History entry are named rux alone, as

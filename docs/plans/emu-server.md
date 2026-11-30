@@ -15,8 +15,6 @@ Emu is `emu/README.md`.
 
 The home server, so the drive is not carried between Macs:
 
-- **Until the server is built, the T7 stays the games' home,** carried
-  between Macs as now.
 - **rux's old gaming PC becomes the games' home,** holding the games and a
   nightly copy of what Supabase holds; everything but the games is in
   Supabase, as `docs/plans/emu-emulator-profiles.md` says. It only stores,
@@ -25,10 +23,9 @@ The home server, so the drive is not carried between Macs:
   about 3.6 TB usable for a collection of 800 GB, using the drive rux
   already has; hard drives cost a third of SSDs per terabyte, and the
   network, not the drive, sets the speed.
-- **The 2 TB T7 becomes the server's backup,** refreshed from it, since one
-  drive alone loses everything when it fails; Supabase keeps the saves'
-  copy. No Mac plays from it, as `docs/plans/emu-no-drive.md` has Emu read
-  no drive.
+- **No drive backs the server up yet,** since the 2 TB T7 is too small to
+  grow with the collection and leaves the project; Supabase keeps the saves'
+  copy.
 - **A matching drive added later turns the pool into a mirror,** which
   TrueNAS does without starting over.
 - **Every drive is CMR, never SMR,** since an SMR drive slows to a crawl
@@ -100,7 +97,7 @@ The home server, so the drive is not carried between Macs:
   one.
 - **No Mac keeps a backup folder.** `~/Documents/Emu backups/` and
   `emu/tools/backup-saves.mjs` go, since the copies are Supabase, each Mac
-  that plays, the server and the T7.
+  that plays and the server.
 - **Download to this Mac, in a game's side panel,** writes the game into the
   Mac's own library folder, `~/Emulation/roms/<system>/` as on the server,
   with a multi-disc game's playlist and a Switch game's update and add-ons;
@@ -141,8 +138,6 @@ None open.
 
 ## Tasks
 
-- [ ] Refresh the T7 from the server, the games, `backups` and `cloud`, as its
-  backup, with one command.
 - [ ] Run `emu/tools/copy-supabase.mjs` on the server, as
   `emu/docs/home-server.md` says, with its `backups` dataset, snapshots and
   secret key, and put a save and a Mac's settings back from that copy alone.

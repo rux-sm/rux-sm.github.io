@@ -62,9 +62,9 @@ jobs:
       # committed tree minus what is not the site.
       - uses: actions/checkout@v7
       - run: rm -rf .git .github .githooks .claude
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: .
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

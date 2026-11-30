@@ -939,9 +939,9 @@
   }
 
   // THE CONTROLLER TILE: each controller this Mac sees through Chrome's
-  // Gamepad API, by the name rux gave it or its maker's name, and whether the
-  // chosen console's emulator has its player 1 set for it, read through
-  // pads.js; or none, with how to make one show, because Chrome shows one to
+  // Gamepad API, by the name rux gave it or its maker's name, the player it
+  // plays as, and whether the chosen console's emulator has that player set
+  // for it, read through pads.js; or none, with how to make one show, because Chrome shows one to
   // a page only once a button on it is pressed. A controller's row opens its
   // map: each physical button and what it does on that console.
   let padInfo = null;
@@ -961,6 +961,11 @@
   let padReading = null;
   const readPads = (system, pads) => (padReading?.system === system ? padReading
     : (padReading = { system, read: Promise.all([...new Set(pads.map(p => p.family))].map(async family => [family, await R.pads.read(system, R.helper, family)])).then(Object.fromEntries) })).read;
+  // The players the connected controllers get, [{ c, row, player }], as
+  // Play hands them out: pads.js's `handOut` over them in the helper's
+  // order and the order the account keeps.
+  const padOrder = (pads, info, most) => R.pads.handOut([...pads].sort((a, b) => a.place - b.place),
+    [...info].map(([id, row]) => ({ id, ...row })), most);
   // A player's status as Carbon's icon indicator, apart from the strip's,
   // which are links to Status.
   function padIndicator(kind, text) {
@@ -1012,26 +1017,27 @@
     if (action) li.append(action);
     return li;
   }
-  // Which player a controller is on the chosen console, at its place among
-  // the connected controllers, and what to say: [kind, words, player]. In an
-  // emulator that counts controllers by place, one that keeps a player is
-  // that player, since Play puts them in that order.
-  function padState(read, pad, consoleName, place, kept) {
+  // What the chosen console's emulator has for a controller handed
+  // `player`, at its place among the connected controllers, and what to
+  // say: [kind, words, the emulator's player]. In an emulator that counts
+  // controllers by place, it is that player, since Play puts them in that
+  // order; in one that names the controller, the player bound to it,
+  // `player` where that one is.
+  function padState(read, pad, consoleName, place, player) {
     if (!read) return null;
-    const one = kept && R.pads.byPlace(read.emulator, [pad.found ?? {}]) ? read.players.find(x => x.player === kept) ?? null
-      : R.pads.playerOf(read, pad, place);
+    if (player > read.most) return ['info', `${consoleName} has ${read.most === 1 ? 'one player' : `${read.most} players`}`, null];
+    const one = R.pads.byPlace(read.emulator, [pad.found ?? {}]) ? read.players.find(x => x.player === player) ?? null
+      : R.pads.playerOf(read, pad, place, player);
     const problem = read.problem ?? one?.problem;
     if (problem) return ['warn', problem, one];
-    if (one && Object.keys(one.map).length) return ['ok', `Player ${one.player} · Set up for ${consoleName}`, one];
-    return [read.most === 1 && read.players[0]?.bound ? 'info' : 'warn', read.most === 1 && read.players[0]?.bound ? `${consoleName} has one player` : `Not set up for ${consoleName}`, null];
+    if (one && Object.keys(one.map).length) return ['ok', `Player ${player} · Set up for ${consoleName}`, one];
+    return ['warn', `Not set up for ${consoleName}`, null];
   }
   // A box's one word: Ready, where the emulator has the controller set up as
   // the box's player, else Needs a fix, and why for the strip at Play. An emulator that counts
   // controllers by place is Ready when that player's buttons are set, since
-  // the order is made at Play. Past the console's own players there is
-  // nothing to fix.
-  function padStatus(h, player, most, read, consoleName) {
-    if (player > most) return { kind: 'info', words: `${consoleName} has ${most === 1 ? 'one player' : `${most} players`}`, fix: false };
+  // the order is made at Play.
+  function padStatus(h, player, read, consoleName) {
     const ready = { kind: 'ok', words: 'Ready', fix: false };
     const needs = why => ({ kind: 'warn', words: 'Needs a fix', why, fix: true });
     const [kind, words, one] = h.state ?? ['warn', `Not set up for ${consoleName}`, null];
@@ -1043,15 +1049,9 @@
     if (kind === 'ok') return needs(`${read.emulator} has it as player ${one.player}`);
     return needs(kind === 'info' ? `not set up for ${consoleName}` : words.replace(/\.$/, '').replace(/^Not/, 'not'));
   }
-  // Four players, as many as any console here has. Each controller keeps
-  // its player with the account, the same on every console and Mac, and
-  // takes that box; one with none takes the player its emulator has it as,
-  // else the first free box, and keeps that player from then on, as the
-  // press that made Chrome show it joins it. A box past the console's own
-  // players says so. Two of one model share a row, so the second takes the
-  // next free box.
+  // Four players, as many as any console here has, and four places in the
+  // order the account keeps.
   const SLOTS = 4;
-  const joined = new Set();
   // A console's controller types, from emulators.json, the first its own.
   const typesOf = system => emulators?.systems?.[system]?.controllers ?? [];
   // A console's name as the boxes and the map say it, or the name of the
@@ -1067,31 +1067,22 @@
     const base = mode.split('-')[0];
     return mode === base ? `brand/screenscraper/controller/${base}.png` : typesOf(base).find(t => t.id === mode)?.picture ?? null;
   };
-  // The four boxes for a console, or a game's mode of it: each null or { pad, state, kept, status }.
+  // The four boxes for a console, or a game's mode of it, each the player
+  // a connected controller is handed, a controller past the console's
+  // players left out: each null or { pad, state, name, read, status }.
   async function padBoxes(system) {
     const pads = await padsKnown();
     const consoleName = padConsoleName(system);
     const [info, reads] = await Promise.all([padInfoNow(), readPads(system, pads.length ? pads : [{ family: 'xbox' }])]);
     const most = Object.values(reads)[0]?.most ?? SLOTS;
     const held = Array(SLOTS).fill(null);
-    const loose = [];
-    for (const pad of pads) {
-      const kept = info.get(pad.id)?.details?.player;
-      const state = padState(reads[pad.family], pad, consoleName, pad.place, kept);
-      const at = (kept ?? (state?.[0] === 'ok' ? state[2].player : 0)) - 1;
-      if (at >= 0 && at < SLOTS && !held[at]) held[at] = { pad, state, kept }; else loose.push({ pad, state, kept });
+    for (const { c: pad, player } of padOrder(pads, info, most)) {
+      const read = reads[pad.family];
+      const h = { pad, read, name: info.get(pad.id)?.name ?? pad.name, state: padState(read, pad, consoleName, pad.place, player) };
+      h.status = padStatus(h, player, read, consoleName);
+      held[player - 1] = h;
     }
-    for (const one of loose) {
-      const at = held.findIndex(h => !h);
-      if (at >= 0) held[at] = one;
-    }
-    held.forEach((h, i) => {
-      if (!h) return;
-      h.name = info.get(h.pad.id)?.name ?? h.pad.name;
-      h.read = reads[h.pad.family];
-      h.status = padStatus(h, i + 1, most, h.read, consoleName);
-    });
-    return { held, most, consoleName, info };
+    return { held, most, consoleName };
   }
   // THE CONTROLLER TYPE, Carbon's inline dropdown in a controller's Buttons
   // window, where the chosen game's console has more than one: its options
@@ -1137,7 +1128,7 @@
     const turn = ++padTurn;
     const system = R.pads.modeOf(game?.system ?? chosen, game);
     if (!system) return;
-    const { held, most, info } = await padBoxes(system);
+    const { held, most } = await padBoxes(system);
     if (turn !== padTurn) return;
     // A box for each connected controller among the console's players, a
     // controller past them left out; with none, player 1's empty box; with
@@ -1160,7 +1151,6 @@
       status.classList.add('emu-row__sub');
       const li = padSlot(player, h.name, status, 'held', () => openPadMap(h.pad, system, h.read, h.pad.place), fixer, pic);
       li.dataset.pad = String(h.pad.index);
-      if (!h.kept) keepPlayer(h.pad, h.name, info.get(h.pad.id)?.details, player);
       return li;
     }));
     watchPresses();
@@ -1179,13 +1169,6 @@
     renderPad();
     say(fixes.length > 1 ? 'Fixed.' : `The ${fixes[0][1].name} is ready as player ${fixes[0][0]}.`);
     return true;
-  }
-  // A controller's player kept with the account, once per controller.
-  async function keepPlayer(pad, name, details, player) {
-    if (!pad.id || !R.data || joined.has(pad.id)) return;
-    joined.add(pad.id);
-    try { await R.data.setController(pad.id, name, { ...(details ?? {}), player }); padInfo = null; }
-    catch (error) { joined.delete(pad.id); console.error(error); }
   }
   // A press on a controller lights its box for a moment, so rux can see
   // which controller is which. Read once a frame while any is connected.
@@ -1226,7 +1209,10 @@
     const consoleName = padConsoleName(system);
     const known = (await padInfoNow()).get(pad.id);
     const mine = { name: known?.name ?? pad.name, details: { ...(known?.details ?? {}) } };
-    const state = padState(read, pad, consoleName, place, known?.details?.player);
+    // The player it is handed now, past the console's own players too.
+    const playerNow = async () => padOrder(await padsKnown(), await padInfoNow()).find(x => x.c.index === pad.index)?.player ?? 1;
+    let player = await playerNow();
+    const state = padState(read, pad, consoleName, place, player);
     const one = state[2];
     const map = state[0] === 'ok' ? one.map : {};
     const select = $('emu-padmap-model');
@@ -1234,7 +1220,7 @@
       .filter(([, m]) => m.family === pad.family).map(([key, m]) => Object.assign(el('option', null, m.name), { value: key })));
     select.firstChild.value = '';
     select.value = mine.details.model ?? '';
-    const said = () => [state[0] === 'ok' ? `Player ${one.player}, as set in ${read.emulator}.` : `${state[1].replace(/\.?$/, '.')}${read.problem || one?.problem ? '' : ` Its buttons are set in ${read.emulator}.`}`,
+    const said = () => [state[0] === 'ok' ? `Player ${player}${one.player === player ? `, as set in ${read.emulator}` : `. ${read.emulator} has it as player ${one.player}`}.` : `${state[1].replace(/\.?$/, '.')}${read.problem || one?.problem ? '' : ` Its buttons are set in ${read.emulator}.`}`,
       one?.motion ? 'Tilt is on.' : ''].filter(Boolean).join(' ');
     const save = async () => {
       if (!pad.id || !R.data) return false;
@@ -1293,29 +1279,31 @@
       };
       requestAnimationFrame(watch);
     };
-    // The controller's player, kept with the account for every console:
-    // choosing one keeps it. Set up then writes Emu's layout into the
-    // emulator's own file for that player, through the helper, with Undo
-    // while the map is open; Gopher64, which only it can bind, is opened at
-    // its settings instead.
-    const playerPick = $('emu-padmap-player');
+    // The controller's place in the order, kept with the account for every
+    // console: choosing one keeps it, and the controllers that are on take
+    // players from 1 in that order. Set up then writes Emu's layout into the
+    // emulator's own file for the player it is handed, through the helper,
+    // with Undo while the map is open; Gopher64, which only it can bind, is
+    // opened at its settings instead.
+    const orderPick = $('emu-padmap-order');
     const most = read.most ?? 1;
-    const taken = new Set(read.players.filter(p => p.bound).map(p => p.player));
-    playerPick.replaceChildren(...Array.from({ length: SLOTS }, (_, i) => Object.assign(el('option', null, `Player ${i + 1}`), { value: String(i + 1) })));
-    playerPick.value = String(mine.details.player ?? one?.player ?? (Array.from({ length: most }, (_, i) => i + 1).find(n => !taken.has(n)) ?? 1));
+    const PLACES = ['First', 'Second', 'Third', 'Fourth'];
+    orderPick.replaceChildren(...PLACES.map((name, i) => Object.assign(el('option', null, name), { value: String(i + 1) })));
+    orderPick.value = String(mine.details.player ?? player);
     const setupNote = $('emu-padmap-setup-note');
-    // A controller that kept the chosen player swaps to this one's old one.
-    playerPick.onchange = async () => {
-      const player = Number(playerPick.value);
-      const before = mine.details.player ?? one?.player;
-      const others = [...(await padInfoNow())].filter(([id, row]) => id !== pad.id && row.details.player === player);
-      mine.details.player = player;
+    // A controller that kept the chosen place swaps to this one's old one.
+    orderPick.onchange = async () => {
+      const at = Number(orderPick.value);
+      const before = mine.details.player;
+      const others = [...(await padInfoNow())].filter(([id, row]) => id !== pad.id && row.details.player === at);
+      mine.details.player = at;
       try {
-        for (const [id, row] of others) await R.data.setController(id, row.name, { ...row.details, player: before ?? undefined });
+        for (const [id, row] of others) await R.data.setController(id, row.name, { ...row.details, player: before });
       } catch (error) { say(error.message, { bad: true }); return; }
       if (!(await save())) return;
-      setupNote.textContent = player > most ? `Player ${player} on every console. ${consoleName} has ${most === 1 ? 'one player' : `${most} players`}.`
-        : one?.player === player ? `Player ${player} on every console.` : `Player ${player} on every console. Set up writes its buttons for player ${player} in ${read.emulator}.`;
+      player = await playerNow();
+      setupNote.textContent = `${PLACES[at - 1]} in the order, so player ${player} now.${player > most ? ` ${consoleName} has ${most === 1 ? 'one player' : `${most} players`}.`
+        : one?.player === player ? '' : ` Set up writes its buttons for player ${player} in ${read.emulator}.`}`;
     };
     const goButton = $('emu-padmap-go'), undoButton = $('emu-padmap-undo');
     undoButton.hidden = !padUndo;
@@ -1356,7 +1344,6 @@
       await reopen(done(out.emulator));
     };
     goButton.onclick = async () => {
-      const player = Number(playerPick.value);
       goButton.disabled = true;
       setupNote.textContent = 'Setting up…';
       try { await writeLayout(player, undefined, emulator => `Set up as player ${player} in ${emulator}.`); }
@@ -1393,7 +1380,7 @@
             const holder = Object.keys(layout).find(k => layout[k] === control);
             if (holder && holder !== key) layout[holder] = layout[key];
             layout[key] = control;
-            await writeLayout(one.player, layout, emulator => `${consoleName} ${key} is now ${named[control] ?? control}${holder && holder !== key ? `, and ${holder} moved to ${named[layout[holder]] ?? layout[holder]}` : ''}, in ${emulator}.`);
+            await writeLayout(player, layout, emulator => `${consoleName} ${key} is now ${named[control] ?? control}${holder && holder !== key ? `, and ${holder} moved to ${named[layout[holder]] ?? layout[holder]}` : ''}, in ${emulator}.`);
           } catch (error) { setupNote.textContent = error.message; }
           finally { changeButton.disabled = false; }
         };
@@ -1723,9 +1710,9 @@
     watching = false;
   }
   // The controllers to turn off before a game opens in an emulator that
-  // counts them by place: with two or more connected, every one after the
-  // first by kept player, up to the console's own players, as
-  // { key, name } in player order. None where the emulator names them.
+  // counts them by place: with two or more connected, every one after
+  // player 1, up to the console's own players, as { key, name } in player
+  // order. None where the emulator names them.
   async function lateControllers(system) {
     const emulator = emulatorOf(system);
     if (!R.helper?.controllers) return [];
@@ -1734,8 +1721,8 @@
     const info = await padInfoNow();
     const most = R.pads._readers[emulator]?.players ?? 1;
     const keyOfPad = c => `${c.vendor}:${c.product}`;
-    const rank = c => info.get(keyOfPad(c))?.details?.player ?? SLOTS + 1;
-    return [...report].sort((a, b) => rank(a) - rank(b)).slice(1, most).map(c => ({ key: keyOfPad(c), name: info.get(keyOfPad(c))?.name ?? c.name }));
+    return padOrder(report.map(c => ({ ...c, place: c.sdl3Index ?? 0 })), info, most).slice(1)
+      .map(({ c }) => ({ key: keyOfPad(c), name: info.get(keyOfPad(c))?.name ?? c.name }));
   }
   const connectedKeys = async () => ((await R.helper.controllers().catch(() => null)) ?? []).map(c => `${c.vendor}:${c.product}`);
   // Waits, asking again every second and a half, until `done` says so or

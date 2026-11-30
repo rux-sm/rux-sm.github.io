@@ -56,9 +56,15 @@ Wii Remotes 2 to 4 are off unless set, Cemu in `controller1.xml` as a
 `Wii U Pro Controller`, Ryujinx in `Player2` and xemu in `port2`. Gopher64
 binds each player to the controller's SDL path, which changes whenever the
 controller connects again, so Emu points it at the path again before an N64
-game starts. Before a game starts, Emu sets each player
-up again in the emulators that name the controller, so each controller plays
-as the player it keeps with the account. DuckStation names a controller
+game starts. Players are handed out by an order the account keeps,
+each controller's place in it as `details.player` in `emu_controllers`: the
+first controller on in the order is player 1, the next player 2, with no
+gaps; one with no place comes after, in the order Rux Emu Helper lists them,
+and one past the console's players is left out. Two of one model share a
+place, since Emu tells controllers apart by maker and product, and take
+neighbouring players. Before a game starts, Emu sets each player up again
+in the emulators that name the controller, with that controller's own
+buttons for the console. DuckStation names a controller
 by its SDL 3 GUID and the serial Rux Emu Helper reads, where the serial is
 plain letters, digits and hyphens, and accepts that name whatever its
 `SDLUsePersistentDeviceIdentifiers` says. Mesen 2, PCSX2, and DuckStation
@@ -98,7 +104,7 @@ Cemu's player 1, the GamePad, has Show screen on Capture, switching to the
 GamePad's screen and back at each press, `toggle_display` 1.
 
 The layout set in the map, which button does what on each console, is kept
-with the controller in the account and written for its player before each
+with the controller in the account and written for the player it is handed before each
 Play, with the ID it has on that Mac. mGBA keeps one set for the three Game
 Boys, and Dolphin one GameCube controller for GameCube and Wii games, so
 each keeps one layout. xemu keeps its own layout, so none is kept for it.

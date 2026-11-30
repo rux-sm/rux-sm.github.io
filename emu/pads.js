@@ -456,8 +456,29 @@
       return { ...p, vendor: c.vendor, product: c.product, id: `${c.vendor}:${c.product}`, family: FAMILY[c.vendor] ?? p.family, found: c, place: list.indexOf(c) };
     });
   }
-  const playerOf = (read, pad, place) => read?.players.find(p => (p.bound?.vendor || p.bound?.sdl) && bindsTo(p.bound, pad, place))
+  // The emulator's player bound to a connected controller: `player`, the
+  // one it is handed, where that one is bound to it, else the first bound to it.
+  const playerOf = (read, pad, place, player) => read?.players.find(p => p.player === player && bindsTo(p.bound, pad, place))
+    ?? read?.players.find(p => (p.bound?.vendor || p.bound?.sdl) && bindsTo(p.bound, pad, place))
     ?? read?.players.find(p => bindsTo(p.bound, pad, place)) ?? null;
+
+  // THE PLAYERS: which player each connected controller is, from the
+  // controllers in the order Rux Emu Helper lists them and the order the
+  // account keeps, each row's place in it as `details.player` in
+  // emu_controllers. The first one on in the order is player 1, the next
+  // player 2, with no gaps; one with no place comes after, in the helper's
+  // order, so a new controller plays at once, and two of one model share a
+  // place and take neighbouring players. Past `most`, the console's
+  // players, a controller is left out. [{ c, row, player }] in player
+  // order, `row` the account's row or null. Play and the controllers tile
+  // both hand players out here, so what the tile says is what Play sets up.
+  function handOut(connected, rows, most = Infinity) {
+    const rowOf = c => rows.find(r => r.id === `${c.vendor}:${c.product}`) ?? null;
+    const placeOf = row => row?.details?.player ?? Infinity;
+    return connected.map((c, i) => ({ c, row: rowOf(c), i }))
+      .sort((a, b) => (placeOf(a.row) - placeOf(b.row)) || a.i - b.i)
+      .slice(0, most).map(({ c, row }, n) => ({ c, row, player: n + 1 }));
+  }
 
   // THE DRAWING. The front: a Pro or Xbox pad has its left stick high and
   // its D-pad low, a PlayStation pad its sticks low and level; each control's
@@ -987,12 +1008,12 @@
     return { emulator, files: Object.fromEntries(Object.entries(out).map(([rel, after]) => [rel, [raw[rel] ?? null, after]])) };
   }
 
-  // BEFORE A GAME STARTS, each connected controller plays as the player it
-  // keeps with the account, with the layout the account keeps for it on
-  // this console: a player bound to another controller, or with other
-  // buttons, is set up again. Where the account keeps no layout yet, the
-  // one this Mac has for a bound player is kept, so it reaches the next
-  // Mac. Mesen 2 and PCSX2 count controllers in an order SDL itself does
+  // BEFORE A GAME STARTS, each connected controller plays as the player
+  // `handOut` gives it, with the layout the account keeps for it on this
+  // console, whichever player that is: a player bound to another
+  // controller, or with other buttons, is set up again. Where the account
+  // keeps no layout yet, the one this Mac has for a bound player is kept,
+  // so it reaches the next Mac. Mesen 2 and PCSX2 count controllers in an order SDL itself does
   // not keep from one start to the next, and DuckStation counts one with no
   // serial so, so there only the buttons are set and each player stays
   // bound by place. Gopher64 also binds by SDL path, which changes each
@@ -1106,26 +1127,17 @@
     const report = await helper.controllers();
     if (!report?.length) return;
     const list = [...report].sort((a, b) => (a.sdl3Index ?? 0) - (b.sdl3Index ?? 0));
-    // Each player's kept controller among those connected.
     const rows = await (R.data?.controllers?.() ?? Promise.resolve([])).catch(() => []);
-    const kept = new Map(), used = new Set();
-    for (const row of rows) {
-      const p = row.details?.player;
-      if (!p || p > (reader.players ?? 1) || kept.has(p)) continue;
-      const [vendor, product] = String(row.id).split(':');
-      const c = list.find(c => !used.has(c) && c.vendor === vendor && c.product === product);
-      if (c) { kept.set(p, { c, row }); used.add(c); }
-    }
-    if (kept.size && WRITERS[emulator]) {
+    if (WRITERS[emulator]) {
       const ordered = byPlace(emulator, report);
-      for (const [p, { c, row }] of kept) {
+      for (const { c, row, player: p } of handOut(list, rows, reader.players ?? 1)) {
         const family = FAMILY[c.vendor] ?? 'xbox';
         const now = await read(system, helper, family);
         const x = now.players.find(x => x.player === p);
         const bound = Boolean(x?.bound) && (ordered || bindsTo(x.bound, c, -1));
         const here = bound ? layoutFrom(system, x.map) : undefined;
-        const wanted = row.details?.layouts?.[keptAs(system)];
-        if (!wanted && here && R.data?.setController) await keepLayout(row, system, here);
+        const wanted = row?.details?.layouts?.[keptAs(system)];
+        if (!wanted && here && row && R.data?.setController) await keepLayout(row, system, here);
         if (wanted ? !(here && sameLayout(system, here, wanted)) : !bound && !ordered) await fix(system, helper, p, { family, ...c }, wanted);
       }
     }
@@ -1150,5 +1162,5 @@
     if (changed) await helper.putSetting('Gopher64', 'config.json', new TextEncoder().encode(JSON.stringify(c, null, 2)));
   }
 
-  R.pads = { of, identify, read, playerOf, beforePlay, fix, keptAs, modeOf, GBA_MODE, byPlace, draw, drawBack, drawOriginal, lit, ORIGINALS, MODELS, CHROME, PRINTED, setUp, LAYOUTS, usable, _readers: READERS, _writers: WRITERS };
+  R.pads = { of, identify, read, playerOf, handOut, beforePlay, fix, keptAs, modeOf, GBA_MODE, byPlace, draw, drawBack, drawOriginal, lit, ORIGINALS, MODELS, CHROME, PRINTED, setUp, LAYOUTS, usable, _readers: READERS, _writers: WRITERS };
 })();

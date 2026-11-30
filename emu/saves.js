@@ -1,8 +1,8 @@
 /* ==========================================================================
    saves.js — the Saves page
    --------------------------------------------------------------------------
-   Where the copies stand: the server's last scan, the backup zips Supabase
-   keeps to download, and each Mac whose own saves were uploaded.
+   Where the copies stand: the server's last scan, the server's daily copy
+   of Supabase, each Mac whose own saves were uploaded, and the carried saves.
    Then every save, the server's, each Mac's and the ones Emu carries, which
    Supabase holds, under one heading per system, each opening in the side
    panel with its files, dates, where it lives and how to restore it. A
@@ -43,7 +43,6 @@
     }));
   }
   let saves = [];
-  let driveZip = null;
 
   function tile(label, value, sub) {
     const col = el('div', 'rux--css-grid-column rux--sm:col-span-2 rux--md:col-span-4 rux--lg:col-span-4');
@@ -54,12 +53,11 @@
     return col;
   }
 
-  function copies(drive, backups) {
+  function copies(drive) {
     const out = $('emu-copies');
     out.replaceChildren();
     out.append(tile('Server', drive?.scanned_at ? R.date(drive.scanned_at) : 'Not scanned', 'Its last nightly scan'));
-    out.append(tile('Supabase', backups[0] ? R.date(backups[0].created_at) : 'None yet',
-      backups[0] ? `${backups.length} backup zips kept` : 'No backup zip yet'));
+    out.append(tile("Server's copy", 'Every day', "Supabase's saves, settings and rows, with 30 days of snapshots"));
     // Each Mac whose own saves were uploaded, and when last.
     const uploaded = new Map();
     for (const s of saves.filter(x => x.location !== DRIVE && x.location !== SUPABASE)) {
@@ -68,25 +66,7 @@
     for (const [mac, at] of uploaded) out.append(tile(`${mac}'s saves`, R.date(at), 'Uploaded from the Mac'));
     const held = saves.filter(x => x.location === SUPABASE);
     if (held.length) out.append(tile('Carried saves', R.date(held.map(x => x.saved_at).sort().at(-1)), `${held.length} in Supabase, on each Mac that plays`));
-
-    const ul = $('emu-backup-list');
-    ul.replaceChildren();
-    for (const b of backups) {
-      const li = el('li', 'rux--contained-list-item rux--contained-list-item--clickable');
-      const button = el('button', 'rux--contained-list-item__content emu-row');
-      button.type = 'button';
-      const main = el('span', 'emu-row__main');
-      main.append(el('span', '', b.name), el('span', 'emu-row__sub', `${R.when(b.created_at)} · ${R.size(b.metadata?.size)} · Download`));
-      button.append(main);
-      button.addEventListener('click', async () => {
-        try { location.href = await R.data.backupLink(b.name); }
-        catch (error) { console.error(error); R.notice('That backup could not be downloaded. Try again.'); }
-      });
-      li.append(button);
-      ul.append(li);
-    }
-    if (!backups.length) ul.append(el('li', 'rux--contained-list-item', 'No backup in Supabase yet.'));
-    $('emu-backups-wrap').hidden = false;
+    $('emu-copies-wrap').hidden = false;
   }
 
   function render() {
@@ -129,7 +109,7 @@
     for (const [k, v] of [['Game', s.game ?? 'None on the server by this name'],
       ['Lives on', kept ? `Supabase, and each Mac that plays it${s.mac ? `; last carried from ${s.mac}` : ''}` : where(s)],
       ...(kept ? [] : [['Created', R.when(s.created_at)]]), ['Last saved', R.when(s.saved_at)],
-      ...(kept ? [] : [['Backed up', s.location === DRIVE ? (driveZip ? `In ${driveZip.name}` : 'Not yet') : R.when(s.backed_up_at)]]),
+      ...(kept || s.location === DRIVE ? [] : [['Backed up', R.when(s.backed_up_at)]]),
       ['Size', R.size(s.size)], ['Files', (s.files ?? []).map(f => f.name).join('\n')]]) {
       const wrap = el('div');
       wrap.append(el('dt', '', k), el('dd', k === 'Files' ? 'emu-files' : '', v));
@@ -185,7 +165,8 @@
     $('emu-panel-close').focus();
   }
   // Restoring a save: a Mac's files one by one, each with the folder it goes
-  // back into; a server's save from the newest backup zip Supabase keeps.
+  // back into; a server's save from its saves folder; a carried one by
+  // playing, by hand, or from the server's copy of Supabase.
   function restoreOf(s) {
     const box = el('div', 'rux--stack-vertical rux--stack-scale-3');
     box.append(el('h3', 'rux--type-heading-02', 'Restore'));
@@ -194,19 +175,11 @@
       catch (error) { console.error(error); R.notice('That file could not be downloaded. Try again.'); }
     };
     if (s.location === DRIVE) {
-      box.append(el('p', 'rux--type-body-01', driveZip
-        ? `Its files are in ${driveZip.name}, under the paths above; put them back under the server's saves folder.`
-        : 'No backup holds it yet.'));
-      if (driveZip) {
-        const b = el('button', 'rux--btn rux--btn--tertiary', 'Download the backup zip');
-        b.type = 'button';
-        b.addEventListener('click', () => download(driveZip.name, driveZip.name));
-        box.append(b);
-      }
+      box.append(el('p', 'rux--type-body-01', "It is in the server's saves folder, under the paths above."));
       return box;
     }
     if (s.location === SUPABASE) {
-      box.append(el('p', 'rux--type-body-01', 'Play its game on a Mac and Emu puts it there. Each file can also be downloaded by hand.'));
+      box.append(el('p', 'rux--type-body-01', `Play its game on a Mac and Emu puts it there. Each file can also be downloaded by hand, and the server's copy keeps it in owner/saves/${s.system}/.`));
       for (const f of s.files ?? []) {
         const b = el('button', 'rux--btn rux--btn--tertiary', `Download ${f.name.split('/').pop()}`);
         b.type = 'button';
@@ -243,17 +216,16 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('emu-panel').hidden) closePanel(); });
 
   async function load() {
-    let drive, backups;
+    let drive;
     try {
       let files, games, emulators;
-      [saves, drive, backups, files, games, emulators] = await Promise.all([R.data.saves(), R.data.lastScan(), R.data.backups(),
+      [saves, drive, files, games, emulators] = await Promise.all([R.data.saves(), R.data.lastScan(),
         R.data.files('saves/'), R.data.games(), R.emulators()]);
       saves = [...saves, ...carried(files, games, emulators.systems)];
     } catch (error) { console.error(error); R.notice('Emu could not read the saves. Try again.'); return; }
     $('emu-empty').hidden = Boolean(drive);
     if (!drive) return;
-    driveZip = backups[0] ?? null;
-    copies(drive, backups);
+    copies(drive);
     const unsorted = drive.unsorted_saves ?? [];
     if (unsorted.length) {
       const folders = [...new Set(unsorted.map(f => f.split('/')[0]))];

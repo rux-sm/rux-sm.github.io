@@ -192,16 +192,19 @@ and every row of each Emu table as JSON, into the `backups` dataset. A fourth
 container runs it once a day; no forwarded port reaches it.
 `emu/tools/copy-supabase.test.mjs` runs each case in `npm run check`.
 
-1. In TrueNAS, open **Datasets**, choose `storage`, then **Add Dataset**, and
-   name it `backups`.
+1. In TrueNAS, open **Datasets**, choose `storage`, then **Add Dataset**,
+   name it `backups` with the **SMB** preset, and leave **Create SMB Share**
+   on. Then in **Shares**, open the `backups` share's **Edit**, then
+   **Advanced Options**, and tick **Export Read Only**, so a Mac reads the
+   copy and never changes it.
 2. Open **Data Protection**, then **Periodic Snapshot Tasks**, then **Add**:
    the dataset `storage/backups`, daily, kept for 30 days. Add a second,
    monthly, kept for a year. The snapshots are the dated copies.
-3. In the Supabase dashboard, open **Project Settings**, then **API Keys**,
-   and make a new secret key named for the home server. It reads every
-   account's rows, so it goes only into TrueNAS, never into a file here.
-4. In TrueNAS, open **Apps**, the `games` app, then **Edit**. Add this
-   service beside the others, with the key in place of `KEY`, and **Save**.
+3. In TrueNAS, open **Apps**, the `games` app, then **Edit**. Add this
+   service beside the others, with the scan's secret key in place of `KEY`,
+   and **Save**. Write `&supabase ` before the key on the scan's
+   `SUPABASE_KEY` line and `*supabase` in place of `KEY`, and the key is
+   never typed twice.
 
 ```yaml
   backup:
@@ -224,15 +227,56 @@ container runs it once a day; no forwarded port reaches it.
 
 The app's **Logs** print one line a run: how many files it copied, how many
 were the same, how many it removed and how many failed. A first run copies
-about 1.5 GB.
+about 9,000 files, 8 GB, most of them the scan's pictures.
 
 ### Putting a save back from the copy
 
 A carried save is at `owner/saves/<system>/` under its game's own name, and a
 Mac's settings at `owner/settings/<Mac>/<emulator>/`. Copy the file into the
 emulator's own folder on the Mac, as the Emulators page names it, with the
-emulator closed. The notes on each game are in the `emu_notes` file of the
-copy's `tables` folder.
+emulator closed. A settings file names the Mac's home folder `~`, as the
+helper carried it, so each `~/` in it becomes that Mac's home folder, the
+one named for its user under `/Users`, before the emulator reads it. The
+notes on each game are in the `emu_notes` file of the copy's `tables`
+folder.
+
+## Organizing the collection
+
+`emu/tools/organize-roms.mjs` writes to the games, so it runs in a
+container of its own, added for one run and removed after, apart from the
+scan, which mounts them read-only; it reads the scan's `scan-cache` and
+takes `chdman` from Debian's `mame-tools`. Run it only between scans, as a
+game renamed while the scan reads would spoil it.
+
+1. In TrueNAS, open **Apps**, the `games` app, then **Edit**. Add this
+   service beside the others, and **Save**. It writes what it would do to
+   `organize-roms.log` in the share, and changes nothing.
+
+```yaml
+  organize:
+    image: node:24-slim
+    restart: "no"
+    command: >-
+      sh -c 'apt-get update -qq && apt-get install -y -qq mame-tools curl > /dev/null
+      && mkdir -p /tmp/emu/tools && cd /tmp/emu
+      && curl -fsSo tools/organize-roms.mjs https://rux-sm.github.io/emu/tools/organize-roms.mjs
+      && curl -fsSo scan.js https://rux-sm.github.io/emu/scan.js
+      && curl -fsSo emulators.json https://rux-sm.github.io/emu/emulators.json
+      && node tools/organize-roms.mjs /games > /games/organize-roms.log 2>&1;
+      echo exit $$? >> /games/organize-roms.log'
+    environment:
+      CACHE: /cache
+    volumes:
+      - /mnt/storage/games:/games
+      - scan-cache:/cache
+```
+
+2. Read `organize-roms.log`. To do what it lists, **Edit** again, write
+   ` --yes` after `/games` in the `node` line, and **Save**; the log then
+   says what it made, renamed and moved to `to-delete`.
+3. **Edit** once more, take the `organize` service out, **Save**, and delete
+   `organize-roms.log`. The save restarts the scan, which describes the
+   collection as it now is.
 
 ## The T7's copy of the games
 

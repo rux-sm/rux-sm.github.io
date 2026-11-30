@@ -33,8 +33,8 @@ original still in the server's to-delete folder, a BIOS file an emulator
 needs, and a save whose game is not on the server. It says when that folder is
 safe to empty: when every game converted from what is in it is marked as playing.
 
-`saves.html` shows where the copies stand, the server's last scan and the
-backup zips Supabase keeps to download; then every save by system, on the
+`saves.html` shows where the copies stand, the server's last scan and its
+daily copy of Supabase; then every save by system, on the
 server, on a Mac or carried through Supabase, each with its kind, dates and
 how to restore it, and rux's note on a server's or a Mac's.
 
@@ -97,8 +97,8 @@ and PlayStation 2 ISOs into CHDs, adds a playlist beside a game on more than one
 disc, and renames every other file and its saves to its list name, keeping each
 rename in the scan's cache for the next scan. It touches only games whose every
 file is on the list, checks each CHD before its original moves, and moves
-originals to the to-delete folder instead of deleting them. chdman comes from
-`rom-tools`.
+originals to the to-delete folder instead of deleting them. It runs in a
+container of its own on the server, as `docs/home-server.md` says.
 
     node emu/tools/build-helper.mjs <the server's games folder, over its share>
 

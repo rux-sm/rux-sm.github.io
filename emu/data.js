@@ -225,13 +225,6 @@
     // The signed-in account's reads and writes, as scan-save.js makes them.
     db: () => window.Emu.scanSave.clientDb(client),
 
-    // The backups in Supabase, newest first.
-    async backups() {
-      const { data: files, error } = await client.storage.from(BUCKET).list('', { limit: 1000, sortBy: { column: 'name', order: 'desc' } });
-      fail(error);
-      return files.filter(f => f.name.endsWith('.zip'));
-    },
-
     // A Mac's report and saves, from Rux Emu Helper on that Mac:
     // how the Mac stands written first, then each file uploaded under
     // `macs/<Mac>/<date>/`, each save written with the Mac as its location
@@ -278,11 +271,6 @@
     },
     async fileLink(object, name) {
       const { data: link, error } = await client.storage.from(BUCKET).createSignedUrl(object, 60, { download: name });
-      fail(error);
-      return link.signedUrl;
-    },
-    async backupLink(name) {
-      const { data: link, error } = await client.storage.from(BUCKET).createSignedUrl(name, 60, { download: true });
       fail(error);
       return link.signedUrl;
     },

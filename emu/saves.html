@@ -21,8 +21,8 @@
 <script src="/design/js/theme.js"></script>
 </head>
 <body>
-<!-- Saves: every save on the server by system, the backups in Supabase and
-     on each Mac, and rux's note on each save, from saves.js. The shell is
+<!-- Saves: where the copies stand, every save by system, and rux's note on
+     each save, from saves.js. The shell is
      templates/app-shell.html. -->
 
 <!-- SPRITE:BEGIN — generated, do not edit. `npm run build` rewrites this
@@ -159,13 +159,9 @@
         <div id="emu-empty" hidden>
           <p>No scan yet. The server scans every night.</p>
         </div>
-        <section class="rux--stack-vertical rux--stack-scale-5" aria-labelledby="emu-backups-title" id="emu-backups-wrap" hidden>
-          <h2 class="rux--type-heading-03" id="emu-backups-title">Backups</h2>
+        <section class="rux--stack-vertical rux--stack-scale-5" aria-labelledby="emu-copies-title" id="emu-copies-wrap" hidden>
+          <h2 class="rux--type-heading-03" id="emu-copies-title">Copies</h2>
           <div class="rux--css-grid rux--css-grid--narrow" id="emu-copies"></div>
-          <div class="rux--contained-list rux--layout--size-lg rux--contained-list--on-page">
-            <div class="rux--contained-list__header"><h3 class="rux--contained-list__label">In Supabase</h3></div>
-            <ul role="list" id="emu-backup-list"></ul>
-          </div>
         </section>
         <p class="rux--type-body-01" id="emu-unsorted" hidden></p>
         <div class="rux--stack-vertical rux--stack-scale-5" id="emu-list" hidden>

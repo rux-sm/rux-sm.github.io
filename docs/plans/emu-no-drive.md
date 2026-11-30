@@ -41,7 +41,8 @@ stays, since that is the server reading its own disk.
   nightly scan; its run from a Mac against a drive goes.
 - **The last scan's row is `emu_scan`,** since it holds the last scan's time
   and the newest emulator versions, not a drive.
-- **The T7 leaves Emu,** neither a travel copy nor the server's backup, as
+- **The T7 is never a travel copy,** and no Mac reads it: it holds the
+  server's copy until a second drive takes over, as
   `docs/plans/emu-server.md` says.
 
 - **`location: 'drive'` in `emu_saves` stays as data,** marking a save in

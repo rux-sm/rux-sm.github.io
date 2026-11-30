@@ -24,7 +24,9 @@ One rule for every emulator:
   bucket only the owner reads, laid out as the server's `saves/`, `bios/` and
   `emulators/` folders are. It comes to under 2 GB of the plan's 100 GB, and
   follows to any Mac with the internet and no drive. The home server holds
-  the games and a dated copy of the rest.
+  the games and a dated copy of the rest, and the T7 a copy of its games
+  until a second drive mirrors it, as `docs/plans/emu-server.md` has it; no
+  Mac finds a game there.
 - **Every kind of file an emulator writes has one of five classes,** named
   in `emulators.json`: shared, which is saves, memory cards and save states,
   carried both ways; collected, which is screenshots, carried from the Mac to

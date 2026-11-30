@@ -38,7 +38,23 @@ middle on the bottom row, so the consoles read as one set. A home console
 is as wide as the canvas and as tall as its shape needs; a handheld lies
 face up, its whole face, screen and buttons, over rows a tone darker for
 the edge nearest you, and one that folds stands its top screen up behind
-the half lying flat.
+the half lying flat. A handheld that folds runs out of height before
+width, so it is drawn 30 rows tall, from row 2 to the bottom row, and as
+wide as its shape allows at that height: 28 for the 3DS and the DS Lite,
+30 for the first DS, which is wider and chunkier.
+
+## The small parts
+
+The small parts are drawn at one size on every console, whatever its
+size, so the set reads as one family:
+
+- **A button is one pixel.** A handheld's or a controller's face buttons
+  and its D-pad each make a plus, 3 by 3, two tones darker than the face
+  around them so they show at the tile's size. A console's power and
+  reset buttons are one pixel too.
+- **A light is one pixel,** such as a power light.
+- **A controller port is 3 wide by 2 tall,** so four fit across a front
+  with the tray or slot above them.
 
 Emu draws each file at its own size, so a drawing from before the 32 by 32
 canvas, 36 by 24 or narrower, shows at that size until it is drawn again.

@@ -44,7 +44,7 @@
    rounds a button and fills or lines a dropdown in the themes that do, so a
    cell's hover is square against the cell beside it. Under the pointer the dropdown takes
    Carbon's hover for a ghost button, as the arrows and Settings do, where
-   Carbon's hover layer is a solid block over the tile's wash. */
+   Carbon's hover layer is a solid block over the tile's tones. */
 .emu-console .rux--list-box.rux--dropdown.rux--dropdown--inline { border-radius: 0; background-color: transparent; box-shadow: none; }
 .emu-console .rux--list-box.rux--dropdown.rux--dropdown--inline:not(.rux--list-box--expanded):hover { background-color: var(--rux-background-hover); }
 .emu-console .rux--btn.emu-turn__step, .emu-console .rux--btn.emu-console__settings { border-radius: 0; }

@@ -4,8 +4,6 @@
 //
 //   brand/screenscraper/controller/<system>.png   its controller
 //   brand/screenscraper/console/<system>.png      the console itself
-//   brand/screenscraper/background/<system>.jpg   its wash of colour, behind
-//                                                 the Library's console tile
 //   brand/buttons/<system>/<button>.png           each of its buttons, by name:
 //                                                 a, start, up, stick-up, c-up ...
 //
@@ -14,15 +12,12 @@
 //
 // Each is the USA picture where there are several, else World's, Europe's,
 // then Japan's. A file is written only where its bytes change, and the tool
-// says what it wrote in one line. A wash comes as a PNG 1920px wide, soft
-// colour with no edge in it, so sips, the Mac's own, writes it as a JPEG half
-// as wide, a twentieth of the bytes. It runs on this Mac, by hand, with Node
-// and sips alone; the logins are read from the environment or from
+// says what it wrote in one line. It runs on this Mac, by hand, with Node
+// alone; the logins are read from the environment or from
 // ~/.config/rux-emu/screenscraper.env, never from this repository.
 //
 //   node emu/tools/fetch-consoles.mjs
 
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -72,21 +67,11 @@ const listed = (await res.json()).response.systemes;
 let written = 0;
 let same = 0;
 const missing = [];
-const asJpeg = (bytes) => {
-  const png = path.join(os.tmpdir(), `emu-wash-${process.pid}.png`);
-  const jpg = png.replace(/png$/, 'jpg');
-  fs.writeFileSync(png, bytes);
-  try {
-    execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '80', '-Z', '960', png, '--out', jpg], { stdio: 'ignore' });
-    return fs.readFileSync(jpg);
-  } finally { fs.rmSync(png, { force: true }); fs.rmSync(jpg, { force: true }); }
-};
 const put = async (media, file) => {
   const got = await fetch(media.url);
   if (!got.ok) throw new Error(`ScreenScraper answered ${got.status} for ${path.relative(brand, file)}.`);
-  const fetched = Buffer.from(await got.arrayBuffer());
-  if (scanSave.endingOf(fetched) !== 'png') { missing.push(path.relative(brand, file)); return; }
-  const bytes = file.endsWith('.jpg') ? asJpeg(fetched) : fetched;
+  const bytes = Buffer.from(await got.arrayBuffer());
+  if (scanSave.endingOf(bytes) !== 'png') { missing.push(path.relative(brand, file)); return; }
   if (fs.existsSync(file) && fs.readFileSync(file).equals(bytes)) { same += 1; return; }
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, bytes);
@@ -94,10 +79,10 @@ const put = async (media, file) => {
 };
 for (const [system, id] of Object.entries(scanSave.SS_SYSTEMS)) {
   const medias = listed.find(s => Number(s.id) === id)?.medias ?? [];
-  for (const [type, folder, ending] of [['controller', 'screenscraper/controller', 'png'], ['photo', 'screenscraper/console', 'png'], ['background', 'screenscraper/background', 'jpg']]) {
+  for (const [type, folder] of [['controller', 'screenscraper/controller'], ['photo', 'screenscraper/console']]) {
     const media = first(medias, type);
-    if (media) await put(media, path.join(brand, folder, `${system}.${ending}`));
-    else missing.push(`${folder}/${system}.${ending}`);
+    if (media) await put(media, path.join(brand, folder, `${system}.png`));
+    else missing.push(`${folder}/${system}.png`);
   }
   for (const media of medias.filter(m => m.type === 'controls' && m.url)) {
     const code = new URL(media.url).searchParams.get('media')?.match(/^controls\((.+)\)$/)?.[1];

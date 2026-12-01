@@ -153,15 +153,14 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 }
 @media (min-width: 66rem) { .emu-strip__sum { display: none; } }
 /* THE BODY lays the tiles out in one of two ways. From 70rem the console
-   with its controllers and the chosen game share the top, two parts to the
-   game's three, over the wall; that is the narrowest a save's name stands whole in its field,
-   between Carbon's large and x-large, and nearer it the field's note is
-   left out. Under it the game stands under the console and the wall under
+   with its controllers and the chosen game share the top, the console
+   440px wide in every window and the game taking the rest, over the
+   wall; 70rem is between Carbon's large and x-large. Under it the game stands under the console and the wall under
    both, at least 18rem tall, the page scrolling where the window is
    shorter; under 42rem, Carbon's medium, the page scrolls whole, so the
    wall is never squeezed out. Without the helper, as on the phone, it is
    the console over the wall. */
-.emu-body { flex: 1; min-block-size: 0; display: grid; gap: var(--rux-spacing-05); grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "console chosen" "games games"; }
+.emu-body { flex: 1; min-block-size: 0; display: grid; gap: var(--rux-spacing-05); grid-template-columns: 27.5rem minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "console chosen" "games games"; }
 @media (max-width: 69.98rem) {
   .emu-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(18rem, 1fr); grid-template-areas: "console" "chosen" "games"; }
 }

@@ -190,6 +190,13 @@ them and nothing is entered twice.
   dates. Two legs on the same first day would hold them, but Add leg puts a
   new leg after the last one ends, and nothing here says the board, the
   quote or Remove leg read overlapping legs right.
+- **Is a route's own file handed to its group on a later leg?** A school's
+  one sheet often covers its drop-off and its pickup, but a later leg's
+  routes are their own rows, so its pickup route is handed the leg's file,
+  not the school's, and the office adds the same PDF again for it. The
+  route at the same position on the first leg could stand in before the
+  leg's, or a file could name every leg of one group, which needs a way to
+  say two routes on different legs are one group.
 
 ## Tasks
 

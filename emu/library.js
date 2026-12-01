@@ -713,11 +713,19 @@
       name.title = nameOf(g);
       showWhenLoaded(g, name, none => R.logo(g, none), () => { name.textContent = nameOf(g); });
       // Manual stands in the foot only for a game whose manual the scan kept.
-      $('emu-chosen-manual').hidden = true;
-      R.keeps(g, 'manual').then(has => { if (game === g) $('emu-chosen-manual').hidden = !has; });
+      // Manual stands in the foot for every game, greyed where the scan
+      // kept none, so the foot's cells keep their places.
+      $('emu-chosen-manual').disabled = true;
+      R.keeps(g, 'manual').then(has => { if (game === g) $('emu-chosen-manual').disabled = !has; });
     }
     $('emu-chosen').classList.toggle('emu-chosen--away', !isHere(game));
     writeFacts();
+    // Favourite, the owner's mark, its star filled while the game is one.
+    const fav = $('emu-chosen-fav');
+    const loved = Boolean(game.notes?.favourite);
+    fav.hidden = !owner;
+    fav.setAttribute('aria-pressed', String(loved));
+    fav.querySelector('use').setAttribute('href', loved ? '#m-star-fill' : '#m-star');
     renderVersion();
     renderSave();
     renderPatches();
@@ -859,11 +867,14 @@
       return item;
     });
     menu.setAttribute('aria-label', nameOf(g));
+    // Favourite and About this copy are buttons of the chosen game's foot,
+    // so the menu opened from the foot leaves them out; a cover's has them.
+    const foot = trigger === $('emu-chosen-settings');
     menu.replaceChildren(...patches, ...(patches.length ? [divider()] : []),
-      ...(owner ? [menuItem(menu, 'Favourite', () => mark(g, 'favourite'), { checked: Boolean(n.favourite) }),
+      ...(owner ? [...(foot ? [] : [menuItem(menu, 'Favourite', () => mark(g, 'favourite'), { checked: Boolean(n.favourite) })]),
         menuItem(menu, 'Finished', () => mark(g, 'finished'), { checked: Boolean(n.finished) }),
         ...(UPDATES.has(g.system) ? [] : [menuItem(menu, 'Your pick', () => mark(g, 'pick'), { checked: Boolean(n.pick) })])] : []),
-      menuItem(menu, 'About this copy', () => openGame(g, trigger, { about: true })),
+      ...(foot ? [] : [menuItem(menu, 'About this copy', () => openGame(g, trigger, { about: true }))]),
       ...(cards.read?.moves && mine.in && g === game ? [menuItem(menu, 'Rename this save', () => renameSave(g), { off: moving })] : []));
     if (keeps && s.state !== 'arriving' && (s.state === 'held' || s.done)) {
       menu.append(divider(), menuItem(menu, 'Remove from this Mac', () => removeGame(g), { off: moving, danger: true }));
@@ -871,6 +882,8 @@
     window.Rux.menu.open(menu, trigger);
   }
   $('emu-chosen-settings').addEventListener('click', e => { if (game) openGameMenu(game, e.currentTarget); });
+  $('emu-chosen-fav').addEventListener('click', () => { if (game) mark(game, 'favourite'); });
+  $('emu-chosen-about').addEventListener('click', e => { if (game) openGame(game, e.currentTarget, { about: true }); });
   // A game's manual across the window, from Manual in the chosen game's
   // foot, in Chrome's own PDF viewer, its address let go when the window
   // closes.
@@ -959,29 +972,27 @@
   const saveBox = $('emu-save-box');
   function writeSave() {
     const g = game;
-    // Save's button stands only where there is a save to choose: `none`
-    // hides it and leaves the line over the foot to say why, so a greyed
-    // button never looks broken. `off` greys it while a save is moving, and
-    // `hidden` hides it and says nothing, as for a console not set up.
+    // Saves stands in the foot for every game, its word beside its icon, so
+    // the foot's cells keep their places: greyed where there is no save to
+    // choose, `none`, while one is moving, `off`, and where there is nothing
+    // to say of one, `hidden`, as for a console not set up. The line over
+    // the foot says why, but for `hidden`.
     const show = (name, note = '', { off = false, none = false, hidden = false } = {}) => {
       // A game not on this Mac says nothing of a save it has none of.
       hidden ||= none && !isHere(g);
-      $('emu-save').hidden = hidden || none;
+      off ||= none || hidden;
       saveBox.classList.toggle('rux--dropdown--disabled', off);
-      // The field is a save's icon alone, a button of the foot as the tools
-      // beside it are; its name and note are under the pointer and read
-      // aloud, and its name ends the line over the foot.
+      // The field is a save's icon and the word Saves, a button of the foot
+      // as the tools beside it are; the save's name and note are under the
+      // pointer and read aloud, and its name ends the line over the foot.
       const field = $('emu-save-pick');
       const words = [name, note].filter(Boolean).join(' · ');
       field.disabled = off;
-      field.title = words;
-      const drawn = iconOf('#m-save');
-      drawn.setAttribute('width', '16');
-      drawn.setAttribute('height', '16');
-      field.querySelector('.rux--list-box__label').replaceChildren(drawn, el('span', 'rux--visually-hidden', words));
+      field.title = words || 'Saves';
+      field.querySelector('.rux--list-box__label').replaceChildren(iconOf('#m-save'), el('span', 'emu-chosen__word', 'Saves'), el('span', 'rux--visually-hidden', words));
       saveSaid = hidden ? '' : name;
       writeFacts();
-      if (off || none || hidden) window.Rux.listBox.close(saveBox);
+      if (off) window.Rux.listBox.close(saveBox);
     };
     if (stateOf(g.system) === 'away' || stateOf(g.system) === 'setting') return show('', '', { hidden: true });
     if (cards.system !== g.system) return show('Reading saves…', '', { none: true });

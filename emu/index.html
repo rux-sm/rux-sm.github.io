@@ -37,6 +37,7 @@
      Both licensed under the Apache License, Version 2.0. r- is drawn here.
      The sprite wrapper and the symbol naming are Design. See NOTICE. -->
 <symbol id="i-chevron--down" viewBox="0 0 16 16"><path d="M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z" style="fill:var(--rux-icon-path-1)"/></symbol>
+<symbol id="i-chevron--left" viewBox="0 0 16 16"><path d="M5 8 10 3 10.7 3.7 6.4 8 10.7 12.3 10 13z" style="fill:var(--rux-icon-path-1)"/></symbol>
 <symbol id="i-chevron--right" viewBox="0 0 16 16"><path d="M11 8 6 13 5.3 12.3 9.6 8 5.3 3.7 6 3z" style="fill:var(--rux-icon-path-1)"/></symbol>
 <symbol id="i-checkmark" viewBox="0 0 20 20"><path d="M8 13.2 3.6 8.8 2.7 9.7 7.1 14.1 8 15 16.5 6.5 15.6 5.6z" style="fill:var(--rux-icon-path-1)"/><path d="M15.6 5.6 8 13.2 3.6 8.8 2.7 9.7 7.1 14.1 8 15 16.5 6.5 15.6 5.6z" style="fill:var(--rux-icon-path-2)"/></symbol>
 <symbol id="i-checkmark--filled" viewBox="0 0 16 16"><path d="M8,1C4.1,1,1,4.1,1,8c0,3.9,3.1,7,7,7s7-3.1,7-7C15,4.1,11.9,1,8,1z M7,11L4.3,8.3l0.9-0.8L7,9.3l4-3.9l0.9,0.8L7,11z" style="fill:var(--rux-icon-path-1)"/><path d="M7,11L4.3,8.3l0.9-0.8L7,9.3l4-3.9l0.9,0.8L7,11z" data-icon-path="inner-path" opacity="0" style="fill:var(--rux-icon-path-2,var(--rux-icon-inner,none));opacity:1"/></symbol>
@@ -191,6 +192,7 @@
                  one playing or one saying how to join; then the strip, the
                  page's one place for words. -->
             <div class="emu-console" role="group" aria-label="Console">
+              <div class="emu-console__frame" aria-hidden="true"><img class="emu-console__wash" id="emu-console-wash" alt=""></div>
               <div class="rux--list-box__wrapper rux--dropdown__wrapper--inline rux--list-box__wrapper--inline emu-console__name">
                 <label class="rux--label rux--visually-hidden" id="emu-consoles-label">Console</label>
                 <div class="rux--dropdown rux--list-box rux--dropdown--inline rux--layout--size-md" id="emu-consoles-box">
@@ -201,7 +203,15 @@
                   <ul class="rux--list-box__menu" id="emu-consoles" role="listbox" aria-labelledby="emu-consoles-label" hidden></ul>
                 </div>
               </div>
-              <div class="emu-console__kit" id="emu-console-kit"><span class="rux--skeleton__placeholder emu-skel-art" aria-hidden="true"></span><img class="emu-console__art" id="emu-console-art" alt=""></div>
+              <div class="emu-shelf" id="emu-shelf">
+                <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm emu-shelf__step" id="emu-shelf-back" aria-label="Previous console" title="Previous console"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--left"/></svg></button>
+                <div class="emu-shelf__row">
+                  <button type="button" class="emu-shelf__near" id="emu-shelf-before"><img class="emu-console__art" alt=""></button>
+                  <div class="emu-console__kit" id="emu-console-kit"><span class="rux--skeleton__placeholder emu-skel-art" aria-hidden="true"></span><img class="emu-console__art" id="emu-console-art" alt=""></div>
+                  <button type="button" class="emu-shelf__near" id="emu-shelf-after"><img class="emu-console__art" alt=""></button>
+                </div>
+                <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm emu-shelf__step" id="emu-shelf-on" aria-label="Next console" title="Next console"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg></button>
+              </div>
               <div class="emu-console__foot">
                 <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg emu-console__settings" id="emu-console-settings" aria-label="Settings" title="Settings" aria-haspopup="true" aria-expanded="false" aria-controls="emu-console-menu" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-settings"/></svg></button>
                 <section class="emu-pad" id="emu-pad" aria-labelledby="emu-pad-h">

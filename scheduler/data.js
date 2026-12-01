@@ -8145,12 +8145,14 @@
   /* ADD LEG AND REMOVE LEG act at once on a saved trip with nothing unsaved,
      after the update box names the day, as a save's does; closing it does
      nothing. Add leg copies the leg on screen to the day after the last leg
-     ends, its vehicles with no drivers, and its route reversed when it is one
-     way: picked up where the group was let off and taken back to where it
-     started, the drives measured and the times left for the office. A
-     split's first pickup takes the old word `return`; any other new leg has
-     none. The database makes the leg's route, moves the trip's days and
-     takes off the Done marks the new day affects. */
+     ends, route by route: each route of the new leg takes its old route's
+     name, stops and vehicles, the vehicles with no drivers, and a one-way
+     route is reversed: picked up where the group was let off and taken back
+     to where it started, the drives measured and the times left for the
+     office. A split's first pickup takes the old word `return`; any other
+     new leg has none. The database makes the leg's first route, moves the
+     trip's days and takes off the Done marks the new day affects; the
+     leg's other routes are made here. */
   const STOP_COPY = ['type', 'label', 'name', 'address', 'lat', 'lng', 'mapbox_id', 'miles', 'drive', 'miles_source', 'drive_source',
     'depart_prev', 'arrive', 'spot', 'route_status', 'dwell_status', 'dwell_reset'];
   const STOP_DAYS = ['depart_prev_date', 'arrive_date', 'spot_date'];
@@ -8183,32 +8185,42 @@
       const word = editing.legs.length === 1 && from.word === 'outbound' && from.kind === 'one_way' ? 'return' : null;
       const made = await withTimeout(client.from('trip_legs').insert({ trip_id: trip.id, leg: word, kind: from.kind,
         start_date: start, end_date: end, bus_count: buses.length || from.busCount || 1 }).select('id').single().then(unwrap));
-      const route = (await withTimeout(client.from('trip_routes').select('id').eq('leg_id', made.id).order('position').limit(1).then(unwrap)))?.[0];
-      if (!route) throw new Error('The new leg has no route.');
+      const first = (await withTimeout(client.from('trip_routes').select('id').eq('leg_id', made.id).order('position').limit(1).then(unwrap)))?.[0];
+      if (!first) throw new Error('The new leg has no route.');
       const top = (await withTimeout(client.from('trip_stops').select('position').eq('trip_id', trip.id)
         .order('position', { ascending: false }).limit(1).then(unwrap)))?.[0]?.position ?? -1;
       const shift = daysBetween(parseISO(from.start), parseISO(start));
-      let rows;
-      if (from.kind === 'one_way' && stops.length) {
-        const pick = placeOf(stops.find(x => x.type === 'pickup'));
-        const drop = placeOf(stops.filter(x => x.type === 'stop').at(-1));
+      // A one-way route reversed: from where its group was let off, back to where it was picked up.
+      const reversed = async own => {
+        const pick = placeOf(own.find(x => x.type === 'pickup'));
+        const drop = placeOf(own.filter(x => x.type === 'stop').at(-1));
         const measure = async (a, b) => { try { return a && b ? await driveBetween(a, b) : null; } catch { return null; } };
         const yard = { name: yardPlace?.name ?? 'Yard', address: yardPlace?.address ?? null, lat: yardPlace?.lat ?? null, lng: yardPlace?.lng ?? null };
         const [out, across, home] = await Promise.all([measure(yardPlace, drop), measure(drop, pick), measure(pick, yardPlace)]);
         const cols = d => ({ drive: d ? driveText(d.min) : null, miles: d ? d.miles : null, drive_source: 'estimated', miles_source: 'estimated' });
         const at = p => ({ name: p?.name ?? null, address: p?.address ?? null, lat: p?.lat ?? null, lng: p?.lng ?? null, mapbox_id: p?.mapbox_id ?? null });
-        rows = [{ type: 'pickup', ...at(drop), ...cols(out) }, { type: 'stop', ...at(pick), ...cols(across) }, { type: 'return', ...yard, ...cols(home) }];
-      } else {
-        rows = stops.map(x => ({ ...Object.fromEntries(STOP_COPY.map(k => [k, x[k] ?? null])),
-          ...Object.fromEntries(STOP_DAYS.map(k => [k, x[k] ? dayAfter(x[k], shift) : null])) }));
-      }
-      if (rows.length) {
-        await withTimeout(client.from('trip_stops').insert(rows.map((r, i) => ({ trip_id: trip.id, route_id: route.id, position: top + 1 + i, ...r }))).then(unwrap));
-      }
-      if (buses.length) {
-        await withTimeout(client.from('trip_assignments').insert(buses.map(a => ({ trip_id: trip.id, route_id: route.id, position: a.position,
-          bus_id: a.bus_id, needs: a.needs, vehicle_type: a.vehicle_type,
-          active_roles: (a.active_roles || []).map(r => String(r).split(':')[0]) }))).then(unwrap));
+        return [{ type: 'pickup', ...at(drop), ...cols(out) }, { type: 'stop', ...at(pick), ...cols(across) }, { type: 'return', ...yard, ...cols(home) }];
+      };
+      const copied = own => own.map(x => ({ ...Object.fromEntries(STOP_COPY.map(k => [k, x[k] ?? null])),
+        ...Object.fromEntries(STOP_DAYS.map(k => [k, x[k] ? dayAfter(x[k], shift) : null])) }));
+      // Each old route and the new leg's route that copies it: the database's first, then one made for each other.
+      const olds = SHAPE.legOf(trip, from.key)?.routes ?? [];
+      let next = top + 1;
+      for (const [i, old] of olds.entries()) {
+        const route = i === 0 ? first : await withTimeout(client.from('trip_routes')
+          .insert({ trip_id: trip.id, leg_id: made.id, position: old.position ?? i + 1 }).select('id').single().then(unwrap));
+        if (old.name) await withTimeout(client.from('trip_routes').update({ name: old.name }).eq('id', route.id).then(unwrap));
+        const own = stops.filter(x => x.route_id === old.id);
+        const rows = from.kind === 'one_way' && own.length ? await reversed(own) : copied(own);
+        if (rows.length) {
+          await withTimeout(client.from('trip_stops').insert(rows.map(r => ({ trip_id: trip.id, route_id: route.id, position: next++, ...r }))).then(unwrap));
+        }
+        const vehicles = buses.filter(a => a.route_id === old.id);
+        if (vehicles.length) {
+          await withTimeout(client.from('trip_assignments').insert(vehicles.map(a => ({ trip_id: trip.id, route_id: route.id, position: a.position,
+            bus_id: a.bus_id, needs: a.needs, vehicle_type: a.vehicle_type,
+            active_roles: (a.active_roles || []).map(r => String(r).split(':')[0]) }))).then(unwrap));
+        }
       }
       if (answer.kind !== 'none') await writeUpdate(trip.id, answer);
       if (before !== undefined) await recordSave(trip.id, before);

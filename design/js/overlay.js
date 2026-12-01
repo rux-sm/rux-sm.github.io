@@ -344,7 +344,10 @@
                       Without it the surface overhangs below, which is what the
                       overflow menu has always done.
      opts.gap         the space left between the anchor and the surface, below
-                      or above it; a menu passes `floatGap` of itself. */
+                      or above it; a menu passes `floatGap` of itself.
+     opts.end         line the surface's end edge up with the anchor's, so it
+                      opens back toward the start: for an anchor at the end of
+                      its panel, whose surface would open past the panel. */
   /* WHERE A `fixed` BOX IS ACTUALLY MEASURED FROM is found by measuring. It
      is the viewport only while nothing above it establishes a containing
      block, and a transform, a filter, a perspective or containment can, as
@@ -384,7 +387,7 @@
     const top = squeezed
       ? (below >= above ? t.bottom + gap : Math.max(0, t.top - gap - box.height))
       : (fitsBelow || !fitsAbove ? t.bottom + gap : t.top - gap - box.height);
-    const left = Math.max(0, Math.min(t.left, window.innerWidth - box.width));
+    const left = Math.max(0, Math.min(opts.end ? t.right - box.width : t.left, window.innerWidth - box.width));
     settle(surface, top, left);
   };
   /* THE SPACE A THEME LEAVES BETWEEN A MENU AND WHAT OPENS IT: its

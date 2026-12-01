@@ -42,15 +42,18 @@
 .emu-save .rux--dropdown--disabled .rux--list-box__menu-icon { display: none; }
 .emu-save .rux--dropdown.rux--dropdown--disabled .rux--list-box__label { color: var(--rux-text-secondary); }
 
-/* The console's arrows are cells of its tile, square in every theme, where
-   Design rounds a button in the themes that do. Its dropdown has no fill or
-   edge of its own in any theme, where Design fills or lines one, and is
-   rounded as the tile's other controls are; under the pointer it takes
+/* The console's arrows and Settings are cells on its tile's edges, square
+   in every theme, where Design rounds a button in the themes that do, but
+   for the tile's own rounding at a corner. Its dropdown, a cell too, has
+   no fill, edge or line under it in any theme, where Carbon keeps a line's
+   room under a dropdown and Design fills or lines one, so its square
+   reaches the tile's edge; under the pointer it takes
    Carbon's hover for a ghost button, as the arrows and Settings do, where
    Carbon's hover layer is a solid block over the tile's tones. */
-.emu-console .rux--list-box.rux--dropdown.rux--dropdown--inline { border-radius: var(--emu-kit-radius, 0); background-color: transparent; box-shadow: none; }
+.emu-console .rux--list-box.rux--dropdown.rux--dropdown--inline { border: 0; border-radius: 0; border-end-start-radius: var(--emu-tile-radius, 0); background-color: transparent; box-shadow: none; }
 .emu-console .rux--list-box.rux--dropdown.rux--dropdown--inline:not(.rux--list-box--expanded):hover { background-color: var(--rux-background-hover); }
-.emu-console .rux--btn.emu-turn__step { border-radius: 0; }
+.emu-console .rux--btn.emu-turn__step, .emu-console .rux--btn.emu-console__settings { border-radius: 0; }
+.emu-console .rux--btn.emu-console__settings { border-end-end-radius: var(--emu-tile-radius, 0); }
 /* Its dropdown is the square at the start of the foot, its field a grid in
    the square's middle, with no chevron. Its list hangs under the tile and is as wide as it, by the
    dropdown's `data-rux-anchor`, not as wide as the small field. */

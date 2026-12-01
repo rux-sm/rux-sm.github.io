@@ -36,8 +36,11 @@
 .emu-save .rux--dropdown--inline .rux--list-box__menu { min-inline-size: 0; max-inline-size: none; inline-size: 100%; }
 .emu-save .rux--list-box__menu-item__option { block-size: auto; min-block-size: 3rem; display: flex; align-items: center; }
 .emu-save .rux--dropdown[hidden] { display: none; }
-/* With one save to choose there is no list to open, so no chevron says so. */
+/* With one save to choose there is no list to open, so no chevron says so,
+   and its words stay to be read, in the secondary text colour, where
+   Carbon fades a disabled field's. */
 .emu-save .rux--dropdown--disabled .rux--list-box__menu-icon { display: none; }
+.emu-save .rux--dropdown.rux--dropdown--disabled .rux--list-box__label { color: var(--rux-text-secondary); }
 
 /* The console's dropdown, its arrows and Settings are cells of its tile:
    square and with no fill or edge of their own in every theme, where Design

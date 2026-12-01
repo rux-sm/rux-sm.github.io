@@ -395,15 +395,16 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-chosen__name img:not([src]) { visibility: hidden; }
 /* THE FOOT, one row of controls on the tile's foot edge, from its one side
    edge to the other, as the console's is beside it: the move, Saves,
-   Manual, Favourite and About, each an icon beside its word and each a
-   fifth of the row, then Game settings, a square. Only the move is filled;
+   Manual, Favourite and About, each an icon beside its word, then Game
+   settings, a square. The move is 208px wide whatever its words, so the
+   row stays still from one game to the next, and the four after it share
+   what is left alike. Only the move is filled;
    the rest have no surface until the pointer is on them. Every game has
    every cell, so none moves from one game to the next: Saves is greyed
    where there is no save to choose and Manual where the game has none,
    and Favourite is the owner's alone. Where the tile has under 41rem
    between its paddings, too little for the five words, the words are
-   read aloud only and the cells share the row alike, the move taking two
-   cells' share. The row runs 16px out past the tile's padding at its
+   read aloud only and the four share the row as icons. The row runs 16px out past the tile's padding at its
    sides, the tile having none at its foot, and stands 8px under the line
    over it, as the line stands 8px under the logo. A control in one of the
    tile's corners is rounded as the tile is (overrides.css). */
@@ -414,10 +415,9 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-chosen__tool--word { flex: 1 1 var(--emu-row); min-inline-size: 0; }
 .emu-chosen__tool[hidden] { display: none; }
 .emu-chosen__word { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-/* The one next move, at the row's start, never narrower than its words,
-   so a download with its size keeps them whole and the cells after it
-   share what is left. */
-.emu-chosen__row { flex: 1 1 var(--emu-row); min-inline-size: min-content; display: flex; align-items: center; }
+/* The one next move, at the row's start, one width for every word it
+   says, a download with its size among them. */
+.emu-chosen__row { flex: none; inline-size: 13rem; display: flex; align-items: center; }
 .emu-chosen__row > .rux--btn--primary { flex: 1 1 auto; max-inline-size: none; inline-size: 100%; }
 /* SAVES, Design's inline dropdown as a button of the foot: its field a
    save's icon beside the word, as the tools beside it are, greyed as
@@ -433,7 +433,6 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-save .rux--list-box__field .rux--list-box__label > svg { flex: none; }
 @container (max-width: 40.98rem) {
   .emu-chosen__word { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .emu-chosen__row { flex: 2 1 calc(2 * var(--emu-row)); }
   .emu-save .rux--list-box__field .rux--list-box__label { justify-content: center; padding-inline: 0; }
 }
 .emu-save__line { display: flex; align-items: center; gap: var(--rux-spacing-03); min-inline-size: 0; text-align: start; }

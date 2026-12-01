@@ -75,6 +75,9 @@
    tile's edge. */
 .emu-chosen .rux--btn.emu-chosen__tool, .emu-chosen .emu-chosen__row > .rux--btn.rux--btn--primary { border-radius: 0; }
 .emu-chosen .emu-chosen__row > .rux--btn.rux--btn--primary { border-end-start-radius: var(--emu-tile-radius, 0); }
+/* The move has no icon, so its words have the room Carbon keeps for one,
+   16px at each side, and end in an ellipsis where they are longer still. */
+.emu-chosen .emu-chosen__row > .rux--btn.rux--btn--primary { display: block; padding-inline: var(--rux-spacing-05); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: start; }
 .emu-chosen .rux--btn#emu-chosen-settings { border-end-end-radius: var(--emu-tile-radius, 0); }
 .emu-chosen .emu-save .rux--list-box.rux--dropdown.rux--dropdown--inline, .emu-chosen .emu-save .rux--list-box.rux--dropdown.rux--dropdown--inline .rux--list-box__field { border: 0; border-radius: 0; }
 /* The console's arrows and Settings are cells on its tile's edges, square

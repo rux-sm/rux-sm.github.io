@@ -75,7 +75,7 @@ section it belongs to; when one turns out wrong, the line is replaced.
 - A customer's request that has not been answered in the thread, such as driver information or documents, goes in the report.
 - A customer whose profile gives the quote no address gets one before the quote is printed: its usual pickup set to its saved location, or a bill-to address typed when the bills go somewhere else, because the quote's Name/address box prints the profile's bill-to address, or else its usual pickup's.
 - TMF is a third party, like The Charter Bus, and a direct customer comes before a third party's unconfirmed trip when they need the same bus, because a direct customer is the office's own business.
-- The Charter Bus is a third party that offers the office trips. Hector chooses which ones to take, and the office covers only those, so a list from them is Hector's to answer and a trip is entered once he has chosen it.
+- A quote request from The Charter Bus is worked like any other quote: each trip with a free bus is entered, saved and answered, and the reply says which dates are fully booked.
 
 ## Checklist and paperwork
 
@@ -99,5 +99,4 @@ section it belongs to; when one turns out wrong, the line is replaced.
 Questions rux has been asked and has not answered. An answer becomes a rule
 in its section above, and its question is deleted.
 
-- Is a bus held for a trip The Charter Bus offers before Hector has chosen it?
 - When a save offers to add new contact details to the lists, which are added? Until rux says, the answer is Not now.

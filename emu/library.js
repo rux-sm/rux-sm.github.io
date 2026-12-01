@@ -1261,29 +1261,28 @@
     const turn = ++padTurn;
     const system = R.pads.modeOf(game?.system ?? chosen, game);
     if (!system) return;
-    const { held, most } = await padBoxes(system);
+    const { held, most, consoleName } = await padBoxes(system);
     if (turn !== padTurn) return;
-    // A box for each connected controller among the console's players, a
-    // controller past them left out; with none, player 1's empty box; with
-    // three or more, every player's, a free one saying how to join.
-    const players = held.slice(0, most).map((h, i) => [i + 1, h]);
-    const playing = players.filter(([, h]) => h);
-    const shown = playing.length >= 3 ? players : playing.length ? playing : players.slice(0, 1);
+    // Four cells, a player each, two either side of Settings: the controller
+    // playing, which opens its map, where Set up fixes it; a free place,
+    // which says how to join; or a place past the console's players, which
+    // says how many it has.
     const pic = padPicture(system);
-    const list = $('emu-pad-list');
-    list.classList.toggle('emu-pad__list--few', shown.length <= 2);
-    list.replaceChildren(...shown.map(([player, h]) => {
-      if (!h) return padSlot(player, 'No controller', el('span', 'emu-row__sub', 'Press a button to join'), 'none');
-      // Two fields or more have no room for Fix it; the field opens the map, where Set up fixes it.
-      const fixer = h.status.fix && shown.length === 1 ? el('button', 'rux--btn rux--btn--tertiary rux--layout--size-sm emu-slot__fix', 'Fix it') : null;
-      if (fixer) {
-        fixer.type = 'button';
-        fixer.setAttribute('aria-label', `Fix ${h.name} as player ${player}`);
-        fixer.addEventListener('click', () => fixPads(system, [[player, h]]));
+    $('emu-pad-list').replaceChildren(...held.map((h, i) => {
+      const player = i + 1;
+      if (player > most) {
+        const li = padSlot(player, 'Not used', el('span', 'emu-row__sub', `${consoleName} has ${most === 1 ? 'one player' : `${most} players`}`), 'off');
+        li.title = `${consoleName} has ${most === 1 ? 'one player' : `${most} players`}`;
+        return li;
+      }
+      if (!h) {
+        const li = padSlot(player, 'No controller', el('span', 'emu-row__sub', 'Press a button to join'), 'none');
+        li.title = 'Press a button to join';
+        return li;
       }
       const status = padIndicator(h.status.kind, h.status.words);
       status.classList.add('emu-row__sub');
-      const li = padSlot(player, h.name, status, 'held', () => openPadMap(h.pad, system, h.read, h.pad.place), fixer, pic);
+      const li = padSlot(player, h.name, status, 'held', () => openPadMap(h.pad, system, h.read, h.pad.place), null, pic);
       li.dataset.pad = String(h.pad.index);
       return li;
     }));

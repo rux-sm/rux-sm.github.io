@@ -181,11 +181,11 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-option .emu-mark { --emu-mark-h: 2rem; }
 .emu-option__name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .emu-option--field { color: var(--rux-text-primary); }
-/* The field's logo, in its own colours where it has them, is sized as the
-   list's are, by its shape, from 80px, and is no wider than the field
-   leaves it, a long one shrinking to fit across; under 42rem from 56px. */
-.emu-option--field .emu-mark { --emu-mark-h: 5rem; max-inline-size: 100%; }
-@media (max-width: 41.98rem) { .emu-option--field .emu-mark { --emu-mark-h: 3.5rem; } }
+/* The field's logo, in its own colours where it has them, is as large as
+   fits the field less its 16px on every side: a long one reaches the two
+   sides and a tall one the top and the foot, but never past 96px tall, so
+   a tall logo does not stand several times a long one's size. */
+.emu-option--field .emu-mark { inline-size: 100%; block-size: 100%; max-block-size: 6rem; }
 .emu-option--field > .emu-option__name { font-size: var(--rux-heading-03-font-size); font-weight: var(--rux-heading-03-font-weight); line-height: var(--rux-heading-03-line-height); letter-spacing: var(--rux-heading-03-letter-spacing); }
 .emu-kit--away .emu-option > :not(.rux--visually-hidden) { opacity: .45; }
 :is(.emu-kit--setting, .emu-kit--keeping) .emu-option > :not(.rux--visually-hidden) { animation: emu-dim 800ms steps(2) infinite; }
@@ -216,53 +216,57 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 @media (min-width: 42rem) {
   .emu-games__scroll { mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0) var(--rux-spacing-03), rgb(0 0 0) calc(100% - var(--rux-spacing-07)), transparent); }
 }
-/* THE CONSOLE, its own tile, 16px in, everything on its middle line: its
-   logo, which is its dropdown, in the middle of the tile's top, 160px tall
-   as the game's logo row is beside it, the dropdown filling it, between two
-   arrows, Carbon's small
-   ghost button on a faint fill, each turning to the console before or
-   after, over a row of marks that says which of them is chosen; and across the foot, one row of Carbon's large height, Settings,
-   Carbon's ghost button as it is, which opens the console's menu, then the
-   controllers. Then the strip, a row only while it has something to say,
-   16px under the foot. Behind them all is the console's wash of colour,
-   from ScreenScraper, strongest towards the top right and fading to the
-   left and to the foot, as the game's fan art does, so the words over it
-   read. The tile stacks over the wall, so its list opens over the covers.
-   The foot is 32px under the logo's row, the room the game's line and the
-   gaps around it take, so the two tiles' logos share one middle line; and
-   Settings stands 16px out to the left, as the game's first tool does, so
-   its icon, in the middle of its button, starts on the tile's content edge.
-   Without the helper there are no controllers and no Settings, so there
-   is no foot. Under 42rem the top is 96px tall. */
-.emu-console { --emu-turn: 10rem; grid-area: console; position: relative; z-index: 3; min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(var(--emu-turn), 1fr); row-gap: var(--rux-spacing-07); padding: var(--rux-spacing-05); }
+/* THE CONSOLE, its own tile, in cells edge to edge with a line between
+   them. Its top is three: an arrow, Carbon's large ghost button as tall as
+   the top, at each side, turning to the console before or after; and
+   between them its logo, which is its dropdown, 16px in on every side,
+   as large as fits that box, over a row of marks that says which console
+   is chosen. Its foot, one row of Carbon's large height, is five cells of
+   one width: two players, Settings, Carbon's ghost button as it is, which
+   opens the console's menu, and two more players. Then the strip, a row
+   only while it has something to say. Behind them all is the console's
+   wash of colour, from ScreenScraper, strongest towards the top right and
+   fading to the left and to the foot, as the game's fan art does, so the
+   words over it read. The tile stacks over the wall, so its list opens
+   over the covers. A cell in one of the tile's corners is rounded as the
+   tile is. Without the helper there are no controllers and no Settings,
+   so there is no foot. Under 42rem the top is 96px tall. */
+.emu-console { --emu-turn: 10rem; --emu-line: 1px solid var(--rux-border-subtle-01); grid-area: console; position: relative; z-index: 3; min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(var(--emu-turn), 1fr); }
 .emu-console__frame { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .emu-console__wash { display: block; block-size: 100%; inline-size: 100%; object-fit: cover; object-position: 70% 50%; opacity: .75; mask-image: linear-gradient(to right, rgb(0 0 0 / .35), rgb(0 0 0) 65%), linear-gradient(to bottom, rgb(0 0 0) 45%, rgb(0 0 0 / .15)); mask-composite: intersect; }
 .emu-console__wash:not([src]) { visibility: hidden; }
-.emu-turn { position: relative; min-inline-size: 0; display: flex; align-items: center; gap: var(--rux-spacing-03); }
-/* THE MARKS, a row of short lines in the middle of the top's foot, 12px
-   up, one a console, 14px long and 2px tall, 4px apart, shorter where the
-   row has less room; the chosen console's in the text colour and the rest
-   at a fifth of it, changing as a fade does in Carbon, over 110ms. They
-   are a sign and take no press. */
-.emu-turn__marks { position: absolute; inset: auto var(--rux-spacing-08) var(--rux-spacing-04); display: flex; justify-content: center; gap: var(--rux-spacing-02); pointer-events: none; }
+.emu-turn { position: relative; min-inline-size: 0; display: flex; }
+.emu-turn__step { flex: none; block-size: auto; }
+.emu-turn__step[hidden] { display: none; }
+#emu-turn-back { border-inline-end: var(--emu-line); border-start-start-radius: var(--emu-tile-radius, 0); }
+#emu-turn-on { border-inline-start: var(--emu-line); border-start-end-radius: var(--emu-tile-radius, 0); }
+.emu-library:not(.emu-library--mac) #emu-turn-back { border-end-start-radius: var(--emu-tile-radius, 0); }
+.emu-library:not(.emu-library--mac) #emu-turn-on { border-end-end-radius: var(--emu-tile-radius, 0); }
+/* THE MARKS, a row of short lines in the middle of the 16px under the
+   logo, one a console, 14px long and 2px tall, 4px apart, shorter where
+   the row has less room; the chosen console's in the text colour and the
+   rest at a fifth of it, changing as a fade does in Carbon, over 110ms.
+   They are a sign and take no press. */
+.emu-turn__marks { position: absolute; inset: auto var(--rux-spacing-10) 7px; display: flex; justify-content: center; gap: var(--rux-spacing-02); pointer-events: none; }
 .emu-turn__marks[hidden] { display: none; }
 .emu-turn__mark { flex: 0 1 0.875rem; block-size: 2px; background: color-mix(in srgb, var(--rux-text-primary) 22%, transparent); transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .emu-turn__mark--on { background: var(--rux-text-primary); }
 @media (prefers-reduced-motion: reduce) { .emu-turn__mark { transition: none; } }
-.emu-turn__step { flex: none; background: color-mix(in srgb, var(--rux-text-primary) 12%, transparent); border-radius: var(--emu-kit-radius, 0); }
-.emu-turn__step[hidden] { display: none; }
 .emu-console__name { flex: 1; align-self: stretch; min-inline-size: 0; }
 /* The field's label holds the logo in its middle, and for the 150ms a
    turn takes, the logo leaving over it, cut at the field's edges. */
 .emu-console .rux--list-box__field .rux--list-box__label { position: relative; display: flex; align-items: center; inline-size: 100%; block-size: 100%; overflow: hidden; }
 .emu-option--leaving { position: absolute; inset: 0; pointer-events: none; }
-.emu-console__foot { min-inline-size: 0; block-size: var(--emu-row); display: flex; gap: var(--rux-spacing-03); }
+/* THE FOOT, five cells of one width under a line, a line between each:
+   the list of controllers lays its cells straight into the foot's grid, the
+   first two before Settings and the last two after it. */
+.emu-console__foot { min-inline-size: 0; block-size: calc(var(--emu-row) + 1px); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-block-start: var(--emu-line); }
 .emu-console__foot:has(> .emu-pad[hidden]) { display: none; }
-.emu-console > .emu-strip { margin-block-start: calc(-1 * var(--rux-spacing-05)); }
-.emu-console__settings { flex: none; margin-inline-start: calc(-1 * var(--rux-spacing-05)); border-radius: var(--emu-kit-radius, 0); }
+.emu-console > .emu-strip { padding: var(--rux-spacing-05); border-block-start: var(--emu-line); }
+.emu-console__settings { grid-area: 1 / 3; inline-size: auto; border-inline-start: var(--emu-line); }
 .emu-console__settings[hidden] { display: none; }
 @media (max-width: 41.98rem) { .emu-console { --emu-turn: 6rem; } }
-.emu-option--field { inline-size: 100%; block-size: 100%; justify-content: center; padding-inline: var(--rux-spacing-03); }
+.emu-option--field { inline-size: 100%; block-size: 100%; justify-content: center; padding: var(--rux-spacing-05); }
 /* Shut, the field has no surface of its own, as Carbon draws an inline
    dropdown, and takes Carbon's hover; open, it takes its list's layer, as
    Design raises every open inline dropdown, so the two are one surface and
@@ -324,7 +328,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-skel-pad__icon { flex: none; inline-size: 20px; block-size: 20px; }
 .emu-skel-pad__lines { flex: 1; display: grid; gap: var(--rux-spacing-03); }
 .emu-skel-title { inline-size: 14rem; block-size: 3rem; margin: 0 auto; }
-.emu-library--loading .emu-turn__step { visibility: hidden; }
+.emu-library--loading .emu-turn__step > * { visibility: hidden; }
 .emu-library--loading .emu-games__scroll { overflow-y: hidden; }
 .emu-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--emu-box, 3 / 4); }
 .emu-chosen[hidden], .emu-pad[hidden] { display: none; }
@@ -432,26 +436,29 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
   .emu-chosen__picks > .emu-chosen__row { flex: 1 1 0; min-inline-size: 0; }
   .emu-chosen__name { font-size: var(--rux-heading-03-font-size); font-weight: var(--rux-heading-03-font-weight); line-height: var(--rux-heading-03-line-height); letter-spacing: var(--rux-heading-03-letter-spacing); }
 }
-/* THE CONTROLLERS, in the console's foot beside Settings, a field for each
-   controller playing, side by side, as tall as the row and as wide as what
-   it holds, 240px at most, at least one and never more than the console
-   has players: the
-   picture of the controller the game is played with, 32px tall, the
-   player's number on its corner, beside the controller playing over its
-   status on Carbon's icon indicator. One holding a controller is a button
-   opening its map, on the selected layer as Save's field is; the only one
-   has Fix it beside it where it needs one, its status then its icon alone
-   beside the name, its words read aloud only, since Fix it says them. With none, the
-   plain gamepad, faded, beside No controller, on the tile itself. With
-   two or more Fix it is in the map, and with three or more a field is its
-   picture and its status's icon alone, the controller's name under the
-   pointer. */
-.emu-pad { flex: 1; min-inline-size: 0; display: flex; }
-.emu-pad__list { flex: 1; min-inline-size: 0; list-style: none; display: flex; gap: var(--rux-spacing-03); }
-.emu-slot { flex: 0 1 auto; display: flex; align-items: center; min-inline-size: 0; border-radius: var(--emu-kit-radius, 0); }
-.emu-slot__fix { flex: none; margin-inline-start: var(--rux-spacing-03); }
-.emu-slot__box { --emu-slot-fill: var(--rux-layer-01); flex: 0 1 auto; align-self: stretch; min-inline-size: 0; max-inline-size: 15rem; display: flex; align-items: center; gap: var(--rux-spacing-04); padding: 0 var(--rux-spacing-05); background: transparent; border: 0; border-radius: var(--emu-kit-radius, 0); box-shadow: inset 0 0 0 2px transparent; color: inherit; font: inherit; text-align: start; }
-span.emu-slot__box { padding-inline-start: var(--rux-spacing-03); }
+/* THE CONTROLLERS, four cells of the console's foot, a player each, two
+   either side of Settings: the picture of the controller the game is
+   played with, 32px tall, the player's number on its corner, beside its
+   status's icon alone on Carbon's icon indicator, in the middle of the
+   cell; the controller's name and its status's words are under the pointer
+   and read aloud. One holding a controller is a button opening its map,
+   where Set up fixes it, on the selected layer as Save's field is. A free
+   place is the plain gamepad, faded, and says how to join under the
+   pointer; a place past the console's players is fainter still and says
+   how many it has. */
+.emu-pad, .emu-pad__list { display: contents; }
+.emu-pad__list { list-style: none; }
+.emu-slot { grid-row: 1; display: flex; min-inline-size: 0; }
+.emu-slot:nth-child(1) { grid-column: 1; }
+.emu-slot:nth-child(2) { grid-column: 2; border-inline-start: var(--emu-line); }
+.emu-slot:nth-child(3) { grid-column: 4; border-inline-start: var(--emu-line); }
+.emu-slot:nth-child(4) { grid-column: 5; border-inline-start: var(--emu-line); }
+.emu-slot:nth-child(1) .emu-slot__box { border-end-start-radius: var(--emu-tile-radius, 0); }
+.emu-slot:nth-child(4) .emu-slot__box { border-end-end-radius: var(--emu-tile-radius, 0); }
+.emu-slot--off { opacity: .4; }
+/* A free place's number stands on the tile's wash, with no picture to be cut out of. */
+:is(.emu-slot--none, .emu-slot--off) .emu-slot__number { background: none; }
+.emu-slot__box { --emu-slot-fill: var(--rux-layer-01); flex: 1; min-inline-size: 0; display: flex; align-items: center; justify-content: center; gap: var(--rux-spacing-03); padding: 0 var(--rux-spacing-03); background: transparent; border: 0; border-radius: 0; box-shadow: inset 0 0 0 2px transparent; color: inherit; font: inherit; text-align: start; }
 button.emu-slot__box { --emu-slot-fill: var(--rux-layer-selected); background: var(--rux-layer-selected); cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 button.emu-slot__box:hover { --emu-slot-fill: var(--rux-layer-selected-hover); background: var(--rux-layer-selected-hover); }
 button.emu-slot__box:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
@@ -468,9 +475,9 @@ button.emu-slot__box:focus-visible { outline: 2px solid var(--rux-focus); outlin
 .emu-slot__box .emu-row__main { gap: var(--rux-spacing-01); min-inline-size: 0; }
 .emu-slot__player { font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .emu-slot .rux--icon-indicator { min-inline-size: 0; }
-:is(.emu-pad__list:not(.emu-pad__list--few), .emu-slot:has(> .emu-slot__fix)) .emu-row__main { display: flex; align-items: center; gap: var(--rux-spacing-02); }
-:is(.emu-pad__list:not(.emu-pad__list--few), .emu-slot:has(> .emu-slot__fix)) .emu-row__sub { flex: none; font-size: 0; line-height: 0; }
-.emu-pad__list:not(.emu-pad__list--few) .emu-slot__player { display: none; }
+.emu-slot .emu-row__main { display: flex; align-items: center; gap: var(--rux-spacing-02); }
+.emu-slot .emu-row__sub { flex: none; font-size: 0; line-height: 0; }
+.emu-slot__player { display: none; }
 /* The map: the controller drawn in lines, each control labelled as printed
    in a chip, and what it does beside it; a control the console leaves
    unused is dashed. */

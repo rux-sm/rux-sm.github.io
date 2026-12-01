@@ -39,11 +39,15 @@
 /* With one save to choose there is no list to open, so no chevron says so. */
 .emu-save .rux--dropdown--disabled .rux--list-box__menu-icon { display: none; }
 
-/* The console's dropdown is shaped as the tile's other controls are, and
-   under the pointer takes the faint fill its arrows have, where Carbon's
-   hover layer is a solid block over the tile's wash. */
-.emu-console .rux--dropdown--inline { border-radius: var(--emu-kit-radius, 0); }
-.emu-console .rux--dropdown--inline:not(.rux--list-box--expanded):hover { background-color: color-mix(in srgb, var(--rux-text-primary) 12%, transparent); }
+/* The console's dropdown, its arrows and Settings are cells of its tile:
+   square and with no fill or edge of their own in every theme, where Design
+   rounds a button and fills or lines a dropdown in the themes that do, so the lines
+   between the cells stay straight. Under the pointer the dropdown takes
+   Carbon's hover for a ghost button, as the arrows and Settings do, where
+   Carbon's hover layer is a solid block over the tile's wash. */
+.emu-console .rux--list-box.rux--dropdown.rux--dropdown--inline { border-radius: 0; background-color: transparent; box-shadow: none; }
+.emu-console .rux--list-box.rux--dropdown.rux--dropdown--inline:not(.rux--list-box--expanded):hover { background-color: var(--rux-background-hover); }
+.emu-console .rux--btn.emu-turn__step, .emu-console .rux--btn.emu-console__settings { border-radius: 0; }
 /* Its dropdown is as tall as the tile's top, past the 48px Carbon's
    dropdown stops at, so a logo taller than it is wide has room above and
    below as a long one has, and as wide as the tile leaves between the two

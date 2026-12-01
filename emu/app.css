@@ -183,9 +183,9 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-option--field { color: var(--rux-text-primary); }
 /* The field's logo, in its own colours where it has them, is as large as
    fits the field less its 16px on every side: a long one reaches the two
-   sides and a tall one the top and the foot, but never past 96px tall, so
-   a tall logo does not stand several times a long one's size. */
-.emu-option--field .emu-mark { inline-size: 100%; block-size: 100%; max-block-size: 6rem; }
+   sides and a tall one the top and the foot. It is placed over the field,
+   not laid out in it, so the field's size is the tile's and no logo's. */
+.emu-option--field .emu-mark { position: absolute; inset: var(--rux-spacing-05); inline-size: calc(100% - 2 * var(--rux-spacing-05)); block-size: calc(100% - 2 * var(--rux-spacing-05)); }
 .emu-option--field > .emu-option__name { font-size: var(--rux-heading-03-font-size); font-weight: var(--rux-heading-03-font-weight); line-height: var(--rux-heading-03-line-height); letter-spacing: var(--rux-heading-03-letter-spacing); }
 .emu-kit--away .emu-option > :not(.rux--visually-hidden) { opacity: .45; }
 :is(.emu-kit--setting, .emu-kit--keeping) .emu-option > :not(.rux--visually-hidden) { animation: emu-dim 800ms steps(2) infinite; }
@@ -216,8 +216,8 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 @media (min-width: 42rem) {
   .emu-games__scroll { mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0) var(--rux-spacing-03), rgb(0 0 0) calc(100% - var(--rux-spacing-07)), transparent); }
 }
-/* THE CONSOLE, its own tile, in cells edge to edge with a line between
-   them. Its top is three: an arrow, Carbon's large ghost button as tall as
+/* THE CONSOLE, its own tile, in cells edge to edge, with no line between
+   them: each shows as a cell under the pointer. Its top is three: an arrow, Carbon's large ghost button as tall as
    the top, at each side, turning to the console before or after; and
    between them its logo, which is its dropdown, 16px in on every side,
    as large as fits that box, over a row of marks that says which console
@@ -231,15 +231,15 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    over the covers. A cell in one of the tile's corners is rounded as the
    tile is. Without the helper there are no controllers and no Settings,
    so there is no foot. Under 42rem the top is 96px tall. */
-.emu-console { --emu-turn: 10rem; --emu-line: 1px solid var(--rux-border-subtle-01); grid-area: console; position: relative; z-index: 3; min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(var(--emu-turn), 1fr); }
+.emu-console { --emu-turn: 10rem; grid-area: console; position: relative; z-index: 3; min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(var(--emu-turn), 1fr); }
 .emu-console__frame { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .emu-console__wash { display: block; block-size: 100%; inline-size: 100%; object-fit: cover; object-position: 70% 50%; opacity: .75; mask-image: linear-gradient(to right, rgb(0 0 0 / .35), rgb(0 0 0) 65%), linear-gradient(to bottom, rgb(0 0 0) 45%, rgb(0 0 0 / .15)); mask-composite: intersect; }
 .emu-console__wash:not([src]) { visibility: hidden; }
 .emu-turn { position: relative; min-inline-size: 0; display: flex; }
 .emu-turn__step { flex: none; block-size: auto; }
 .emu-turn__step[hidden] { display: none; }
-#emu-turn-back { border-inline-end: var(--emu-line); border-start-start-radius: var(--emu-tile-radius, 0); }
-#emu-turn-on { border-inline-start: var(--emu-line); border-start-end-radius: var(--emu-tile-radius, 0); }
+#emu-turn-back { border-start-start-radius: var(--emu-tile-radius, 0); }
+#emu-turn-on { border-start-end-radius: var(--emu-tile-radius, 0); }
 .emu-library:not(.emu-library--mac) #emu-turn-back { border-end-start-radius: var(--emu-tile-radius, 0); }
 .emu-library:not(.emu-library--mac) #emu-turn-on { border-end-end-radius: var(--emu-tile-radius, 0); }
 /* THE MARKS, a row of short lines in the middle of the 16px under the
@@ -257,16 +257,16 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    turn takes, the logo leaving over it, cut at the field's edges. */
 .emu-console .rux--list-box__field .rux--list-box__label { position: relative; display: flex; align-items: center; inline-size: 100%; block-size: 100%; overflow: hidden; }
 .emu-option--leaving { position: absolute; inset: 0; pointer-events: none; }
-/* THE FOOT, five cells of one width under a line, a line between each:
+/* THE FOOT, five cells of one width:
    the list of controllers lays its cells straight into the foot's grid, the
    first two before Settings and the last two after it. */
-.emu-console__foot { min-inline-size: 0; block-size: calc(var(--emu-row) + 1px); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-block-start: var(--emu-line); }
+.emu-console__foot { min-inline-size: 0; block-size: var(--emu-row); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .emu-console__foot:has(> .emu-pad[hidden]) { display: none; }
-.emu-console > .emu-strip { padding: var(--rux-spacing-05); border-block-start: var(--emu-line); }
-.emu-console__settings { grid-area: 1 / 3; inline-size: auto; border-inline-start: var(--emu-line); }
+.emu-console > .emu-strip { padding: var(--rux-spacing-05); }
+.emu-console__settings { grid-area: 1 / 3; inline-size: auto; }
 .emu-console__settings[hidden] { display: none; }
 @media (max-width: 41.98rem) { .emu-console { --emu-turn: 6rem; } }
-.emu-option--field { inline-size: 100%; block-size: 100%; justify-content: center; padding: var(--rux-spacing-05); }
+.emu-option--field { position: relative; inline-size: 100%; block-size: 100%; justify-content: center; padding: var(--rux-spacing-05); }
 /* Shut, the field has no surface of its own, as Carbon draws an inline
    dropdown, and takes Carbon's hover; open, it takes its list's layer, as
    Design raises every open inline dropdown, so the two are one surface and
@@ -450,9 +450,9 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-pad__list { list-style: none; }
 .emu-slot { grid-row: 1; display: flex; min-inline-size: 0; }
 .emu-slot:nth-child(1) { grid-column: 1; }
-.emu-slot:nth-child(2) { grid-column: 2; border-inline-start: var(--emu-line); }
-.emu-slot:nth-child(3) { grid-column: 4; border-inline-start: var(--emu-line); }
-.emu-slot:nth-child(4) { grid-column: 5; border-inline-start: var(--emu-line); }
+.emu-slot:nth-child(2) { grid-column: 2; }
+.emu-slot:nth-child(3) { grid-column: 4; }
+.emu-slot:nth-child(4) { grid-column: 5; }
 .emu-slot:nth-child(1) .emu-slot__box { border-end-start-radius: var(--emu-tile-radius, 0); }
 .emu-slot:nth-child(4) .emu-slot__box { border-end-end-radius: var(--emu-tile-radius, 0); }
 .emu-slot--off { opacity: .4; }

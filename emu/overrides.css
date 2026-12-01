@@ -41,8 +41,8 @@
 
 /* The console's dropdown, its arrows and Settings are cells of its tile:
    square and with no fill or edge of their own in every theme, where Design
-   rounds a button and fills or lines a dropdown in the themes that do, so the lines
-   between the cells stay straight. Under the pointer the dropdown takes
+   rounds a button and fills or lines a dropdown in the themes that do, so a
+   cell's hover is square against the cell beside it. Under the pointer the dropdown takes
    Carbon's hover for a ghost button, as the arrows and Settings do, where
    Carbon's hover layer is a solid block over the tile's wash. */
 .emu-console .rux--list-box.rux--dropdown.rux--dropdown--inline { border-radius: 0; background-color: transparent; box-shadow: none; }

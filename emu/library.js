@@ -457,7 +457,7 @@
   }).catch(error => console.error(error));
   // The consoles whose logo brand/wordmarks/ holds in its own colours, its
   // black parts drawn in the text colour so they show on every theme.
-  const WORDMARKS = ['nes', 'n64', 'gc', 'wii', 'wiiu', 'switch', 'gbc', 'gba', 'nds', 'n3ds', 'psx', 'ps2', 'xbox'];
+  const WORDMARKS = ['nes', 'snes', 'n64', 'gc', 'wii', 'wiiu', 'switch', 'gb', 'gbc', 'gba', 'nds', 'n3ds', 'psx', 'ps2', 'xbox'];
   let wordmarks = new Map();
   Promise.all(WORDMARKS.map(system => fetch(`brand/wordmarks/${system}.svg`).then(r => (r.ok ? r.text() : ''))
     .then(text => [system, new DOMParser().parseFromString(text, 'image/svg+xml').documentElement]))).then(all => {

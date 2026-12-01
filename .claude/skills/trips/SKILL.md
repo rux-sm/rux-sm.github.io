@@ -98,8 +98,8 @@ reads only the ones before it. Nothing is written until step 10.
    Summary. On a second-driver notice follow `rules.md`: press Count as off
    duty when it is offered for hotel nights, or Rest in the sleeper, which
    sets that wait to sleeper berth and the Sleeper need on the leg's
-   vehicles, and bring the
-   second driver to rux only when the notice offers the co-driver alone. Add
+   vehicles; when it offers the co-driver alone, `rules.md` keeps one
+   driver with a reset stop or a relief seat. Add
    the fuel card when the tab offers it.
 6. **Buses.** In the vehicle's window turn on any other need the route gave
    it, and Co-driver when rux chose a second driver. Pick the bus by `rules.md`. An unconfirmed trip gets

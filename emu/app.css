@@ -232,7 +232,9 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    them, and stacks over the wall, so its list opens over the covers. A
    control in one of the tile's corners is rounded as the tile is. Without
    the helper there are no controllers and no Settings, and the foot holds
-   the consoles' button alone. Under 42rem the top is 112px tall. */
+   the consoles' button alone. Stacked over the game the top is 208px
+   tall, the tile as tall as it is beside the game; under 42rem the top is
+   112px tall. */
 .emu-console { --emu-turn: 10rem; grid-area: console; position: relative; z-index: 3; min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(var(--emu-turn), 1fr); }
 /* A CONSOLE STANDS ON ITS OWN TWO TONES, from brand/tones.json: the
    colour of its top down to two fifths of the tile, blending into the
@@ -285,6 +287,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-console > .emu-strip { padding: var(--rux-spacing-05); }
 .emu-console__settings { grid-column: 3; }
 .emu-console__settings[hidden] { display: none; }
+@media (max-width: 69.98rem) { .emu-console { --emu-turn: 13rem; } }
 @media (max-width: 41.98rem) { .emu-console { --emu-turn: 7rem; } }
 .emu-option--logo { position: relative; inline-size: 100%; block-size: 100%; justify-content: center; padding: var(--rux-spacing-05); }
 .emu-games__list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(8.75rem, 40%), 1fr)); gap: var(--rux-spacing-05); }
@@ -340,7 +343,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-skel-line { inline-size: 100%; margin: 0; }
 .emu-skel-line--short { inline-size: min(14rem, 60%); }
 .emu-skel-pad { flex: none; inline-size: var(--emu-row); block-size: var(--emu-row); display: grid; place-items: center; }
-.emu-skel-pad__icon { inline-size: 20px; block-size: 20px; }
+.emu-skel-pad__icon { inline-size: 16px; block-size: 16px; }
 .emu-skel-title { inline-size: 14rem; block-size: 3rem; margin: auto; }
 .emu-library--loading .emu-turn__step > * { visibility: hidden; }
 .emu-library--loading .emu-games__scroll { overflow-y: hidden; }
@@ -384,11 +387,12 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-chosen__version::before { content: "\00a0·\00a0"; margin-inline-end: calc(-1 * var(--rux-spacing-03)); }
 .emu-chosen__name { grid-area: name; min-inline-size: 0; font-size: var(--rux-heading-04-font-size); font-weight: var(--rux-heading-04-font-weight); line-height: var(--rux-heading-04-line-height); letter-spacing: var(--rux-heading-04-letter-spacing); color: var(--rux-text-primary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* The logo, its empty edges cut away by app.js, fills its row's height
-   less 8px above and below, whole, from the tile's left edge, and is laid
+   less 8px at its foot, whole, from the tile's left edge, so it stands
+   16px from the tile's top and 16px over the line under it; it is laid
    over its heading, so the row sets its size and its own never sets the
    row's. */
 .emu-chosen__name:has(img) { align-self: stretch; position: relative; }
-.emu-chosen__name img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: left center; }
+.emu-chosen__name img { position: absolute; inset: 0 0 var(--rux-spacing-03); inline-size: 100%; block-size: calc(100% - var(--rux-spacing-03)); object-fit: contain; object-position: left center; }
 .emu-chosen__name img:not([src]) { visibility: hidden; }
 /* THE FOOT, one row of controls on the tile's foot edge, from its one side
    edge to the other, as the console's is beside it: the move, Saves,
@@ -399,8 +403,8 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    where there is no save to choose and Manual where the game has none,
    and Favourite is the owner's alone. Where the tile has under 41rem
    between its paddings, too little for the five words, the words are
-   read aloud only and each is a square, the move taking the
-   room they leave. The row runs 16px out past the tile's padding at its
+   read aloud only and the cells share the row alike, the move taking two
+   cells' share. The row runs 16px out past the tile's padding at its
    sides, the tile having none at its foot, and stands 8px under the line
    over it, as the line stands 8px under the logo. A control in one of the
    tile's corners is rounded as the tile is (overrides.css). */
@@ -411,8 +415,10 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-chosen__tool--word { flex: 1 1 var(--emu-row); min-inline-size: 0; }
 .emu-chosen__tool[hidden] { display: none; }
 .emu-chosen__word { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-/* The one next move, at the row's start. */
-.emu-chosen__row { flex: 1 1 var(--emu-row); min-inline-size: 0; display: flex; align-items: center; }
+/* The one next move, at the row's start, never narrower than its words,
+   so a download with its size keeps them whole and the cells after it
+   share what is left. */
+.emu-chosen__row { flex: 1 1 var(--emu-row); min-inline-size: min-content; display: flex; align-items: center; }
 .emu-chosen__row > .rux--btn--primary { flex: 1 1 auto; max-inline-size: none; inline-size: 100%; }
 /* SAVES, Design's inline dropdown as a button of the foot: its field a
    save's icon beside the word, as the tools beside it are, greyed as
@@ -424,11 +430,11 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    renamed the name's field stands in the field's place. */
 .emu-save { flex: 1 1 var(--emu-row); min-inline-size: 0; }
 .emu-save[hidden] { display: none; }
-.emu-save .rux--list-box__field .rux--list-box__label { display: flex; align-items: center; gap: var(--rux-spacing-03); inline-size: 100%; block-size: 100%; padding-inline: var(--rux-spacing-05); }
+.emu-save .rux--list-box__field .rux--list-box__label { display: flex; align-items: center; gap: var(--rux-spacing-03); inline-size: 100%; block-size: 100%; padding-inline: var(--rux-spacing-04); }
 .emu-save .rux--list-box__field .rux--list-box__label > svg { flex: none; }
 @container (max-width: 40.98rem) {
   .emu-chosen__word { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .emu-chosen__tool--word, .emu-save { flex: none; inline-size: var(--emu-row); }
+  .emu-chosen__row { flex: 2 1 calc(2 * var(--emu-row)); }
   .emu-save .rux--list-box__field .rux--list-box__label { justify-content: center; padding-inline: 0; }
 }
 .emu-save__line { display: flex; align-items: center; gap: var(--rux-spacing-03); min-inline-size: 0; text-align: start; }

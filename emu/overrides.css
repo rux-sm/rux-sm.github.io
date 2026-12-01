@@ -57,11 +57,14 @@
    words; in the text colour, as the foot's icon buttons are, where
    Carbon's ghost is the link's blue; and Favourite keeps no selected fill,
    its star says it. */
-.emu-chosen .rux--btn.emu-chosen__tool--word { inline-size: auto; max-inline-size: none; justify-content: flex-start; gap: var(--rux-spacing-03); padding-inline: var(--rux-spacing-05); color: var(--rux-text-primary); }
+.emu-chosen .rux--btn.emu-chosen__tool--word { inline-size: auto; max-inline-size: none; justify-content: flex-start; gap: var(--rux-spacing-03); padding-inline: var(--rux-spacing-04); color: var(--rux-text-primary); }
 .emu-chosen .rux--btn.emu-chosen__tool--word .rux--btn__icon { position: static; margin: 0; flex: none; }
-.emu-chosen .rux--btn.emu-chosen__tool--word:disabled { color: var(--rux-text-disabled); }
+/* A greyed cell of the foot, Saves with no save to choose or Manual with
+   none, has its word and icon in the text colour at 55%, where Carbon's
+   disabled colour is a quarter of it: the word is there to be read. */
+.emu-chosen .rux--btn.emu-chosen__tool--word:disabled, .emu-chosen .emu-save .rux--dropdown--disabled .rux--list-box__label { color: color-mix(in srgb, var(--rux-text-primary) 55%, transparent); }
 @container (max-width: 40.98rem) {
-  .emu-chosen .rux--btn.emu-chosen__tool--word { inline-size: var(--emu-row); justify-content: center; padding-inline: 0; }
+  .emu-chosen .rux--btn.emu-chosen__tool--word { justify-content: center; padding-inline: 0; }
 }
 
 /* THE GAME'S FOOT is cells on its tile's foot edge: its tools, Save and

@@ -1184,8 +1184,6 @@
     const number = el('span', 'rux--visually-hidden', `Player ${player}`);
     const plain = () => {
       const icon = iconOf('#i-game--console');
-      icon.setAttribute('width', '20');
-      icon.setAttribute('height', '20');
       icon.setAttribute('class', 'emu-slot__icon');
       return icon;
     };

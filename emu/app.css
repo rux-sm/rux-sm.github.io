@@ -217,8 +217,9 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
   .emu-games__scroll { mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0) var(--rux-spacing-03), rgb(0 0 0) calc(100% - var(--rux-spacing-07)), transparent); }
 }
 /* THE CONSOLE, its own tile, 16px in, everything on its middle line: its
-   logo, which is its dropdown, in the middle of the tile's top, 176px tall
-   as the game's logo row is beside it, between two arrows, Carbon's small
+   logo, which is its dropdown, in the middle of the tile's top, 160px tall
+   as the game's logo row is beside it, the dropdown filling it, between two
+   arrows, Carbon's small
    ghost button on a faint fill, each turning to the console before or
    after; and across the foot, one row of Carbon's large height, Settings,
    Carbon's ghost button as it is, which opens the console's menu, then the
@@ -227,16 +228,20 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    from ScreenScraper, strongest towards the top right and fading to the
    left and to the foot, as the game's fan art does, so the words over it
    read. The tile stacks over the wall, so its list opens over the covers.
+   The foot is 32px under the logo's row, the room the game's line and the
+   gaps around it take, so the two tiles' logos share one middle line; and
+   Settings stands 16px out to the left, as the game's first tool does, so
+   its icon, in the middle of its button, starts on the tile's content edge.
    Without the helper there are no controllers and no Settings, so there
    is no foot. Under 42rem the top is 96px tall. */
-.emu-console { --emu-turn: 11rem; grid-area: console; position: relative; z-index: 3; min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(var(--emu-turn), 1fr); row-gap: var(--rux-spacing-05); padding: var(--rux-spacing-05); }
+.emu-console { --emu-turn: 10rem; grid-area: console; position: relative; z-index: 3; min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(var(--emu-turn), 1fr); row-gap: var(--rux-spacing-07); padding: var(--rux-spacing-05); }
 .emu-console__frame { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .emu-console__wash { display: block; block-size: 100%; inline-size: 100%; object-fit: cover; object-position: 70% 50%; opacity: .75; mask-image: linear-gradient(to right, rgb(0 0 0 / .35), rgb(0 0 0) 65%), linear-gradient(to bottom, rgb(0 0 0) 45%, rgb(0 0 0 / .15)); mask-composite: intersect; }
 .emu-console__wash:not([src]) { visibility: hidden; }
 .emu-turn { min-inline-size: 0; display: flex; align-items: center; gap: var(--rux-spacing-03); }
-.emu-turn__step { flex: none; background: color-mix(in srgb, var(--rux-text-primary) 8%, transparent); border-radius: var(--emu-kit-radius, 0); }
+.emu-turn__step { flex: none; background: color-mix(in srgb, var(--rux-text-primary) 12%, transparent); border-radius: var(--emu-kit-radius, 0); }
 .emu-turn__step[hidden] { display: none; }
-.emu-console__name { flex: 1; min-inline-size: 0; }
+.emu-console__name { flex: 1; align-self: stretch; min-inline-size: 0; }
 /* The field's label holds the logo in its middle, and for the 150ms a
    turn takes, the logo leaving over it, cut at the field's edges. */
 .emu-console .rux--list-box__field .rux--list-box__label { position: relative; display: flex; align-items: center; inline-size: 100%; block-size: 100%; overflow: hidden; }
@@ -244,7 +249,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-console__foot { min-inline-size: 0; block-size: var(--emu-row); display: flex; gap: var(--rux-spacing-03); }
 .emu-console__foot:has(> .emu-pad[hidden]) { display: none; }
 .emu-console > .emu-strip { margin-block-start: calc(-1 * var(--rux-spacing-05)); }
-.emu-console__settings { flex: none; border-radius: var(--emu-kit-radius, 0); }
+.emu-console__settings { flex: none; margin-inline-start: calc(-1 * var(--rux-spacing-05)); border-radius: var(--emu-kit-radius, 0); }
 .emu-console__settings[hidden] { display: none; }
 @media (max-width: 41.98rem) { .emu-console { --emu-turn: 6rem; } }
 .emu-option--field { inline-size: 100%; block-size: 100%; justify-content: center; padding-inline: var(--rux-spacing-03); }
@@ -362,9 +367,12 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    surface until the pointer is on it; Save, which takes the room left, and
    is gone where the game is not on this Mac and has no save to choose; and the
    move at the row's end, with or without Save, under the cartridge and as
-   wide as its column, wider only where its words are. */
+   wide as its column, wider only where its words are. The first tool
+   stands 16px out to the left, so its icon, in the middle of its button,
+   starts on the edge the logo and the line over the foot start on. */
 .emu-chosen__picks { grid-area: picks; align-self: stretch; min-inline-size: 0; display: flex; gap: var(--rux-spacing-03); }
 .emu-chosen__tool { flex: none; border-radius: var(--emu-kit-radius, 0); }
+.emu-chosen__tool:first-of-type { margin-inline-start: calc(-1 * var(--rux-spacing-05)); }
 .emu-chosen__tool[hidden] { display: none; }
 /* The one next move beside Save, at the line's end as the move it leads to. */
 .emu-chosen__row { flex: none; min-inline-size: var(--emu-move); margin-inline-start: auto; display: flex; align-items: center; gap: var(--rux-spacing-03); }

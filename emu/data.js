@@ -27,14 +27,24 @@
     return session.user.id;
   };
 
-  // Supabase answers at most 1000 rows a request, so a long read is paged.
+  // Supabase answers at most 1000 rows a request, so a long read is paged:
+  // the first page alone, since most reads end there, then four pages asked
+  // together at a time, until one comes back short.
   const all = async make => {
-    const out = [];
-    for (let from = 0; ; from += 1000) {
-      const { data, error } = await make().range(from, from + 999);
+    const page = async n => {
+      const { data, error } = await make().range(n * 1000, n * 1000 + 999);
       fail(error);
-      out.push(...data);
-      if (data.length < 1000) return out;
+      return data;
+    };
+    const out = [];
+    for (let n = 0; ; ) {
+      const together = n ? 4 : 1;
+      const pages = await Promise.all(Array.from({ length: together }, (_, i) => page(n + i)));
+      for (const rows of pages) {
+        out.push(...rows);
+        if (rows.length < 1000) return out;
+      }
+      n += together;
     }
   };
   const inBatches = async (rows, write) => {

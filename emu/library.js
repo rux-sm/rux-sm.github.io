@@ -561,6 +561,7 @@
     if (lastShown !== chosen || !all.some(test)) showing = 'all';
     renderShow(all);
     redraw(ul, ...(showing === 'all' ? all : all.filter(test)).map(coverItem));
+    oneStop();
     if (lastShown !== chosen) {
       ul.parentElement.scrollTop = 0;
       if (lastShown && !calm()) ul.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 110, easing: 'cubic-bezier(0, 0, 0.38, 0.9)' });
@@ -600,13 +601,28 @@
     showChosen();
     renderChosen();
   }
-  // Where the wall scrolls alone, the chosen game in its view.
+  // Where the wall scrolls alone, the chosen game in its view: the wall
+  // scrolls and the page does not, so a page taller than its window, as the
+  // tiles one over the other make it, still opens at its top.
   function showChosen() {
-    if (helper) coverOf(game)?.scrollIntoView({ block: 'nearest' });
+    const cover = helper ? coverOf(game) : null;
+    if (!cover) return;
+    const wall = $('emu-games').parentElement;
+    const c = cover.getBoundingClientRect(), w = wall.getBoundingClientRect();
+    if (c.top < w.top) wall.scrollTop -= w.top - c.top + 8;
+    else if (c.bottom > w.bottom) wall.scrollTop += c.bottom - w.bottom + 8;
+  }
+  // THE WALL IS ONE TAB STOP, the chosen game's cover, else the first: the
+  // arrow keys move over the rest, so Tab passes the wall in one press.
+  function oneStop() {
+    const covers = [...$('emu-games').querySelectorAll('.emu-cover')];
+    const stop = covers.find(b => game && b.dataset.game === keyOf(game)) ?? covers[0];
+    for (const b of covers) b.tabIndex = b === stop ? 0 : -1;
   }
   function pick(g) {
     game = g;
     for (const b of $('emu-games').querySelectorAll('.emu-cover')) b.setAttribute('aria-pressed', String(b.dataset.game === keyOf(g)));
+    oneStop();
     renderChosen();
   }
 
@@ -1909,7 +1925,7 @@
     say(`Setting up ${emulator}…`, { ms: LONG });
     let failed = null;
     try {
-      const installer = R.installerOf(await R.data.files(), emulator);
+      const installer = R.installerOf(await R.data.files('emulators/'), emulator);
       if (!installer) throw new Error(`Supabase holds no installer for ${emulator}.`);
       await R.carry.setUp(emulator, installer, R.keptVersion(installer),
         part => say(part === 'install' ? `Installing ${emulator}…` : `Making ${emulator} ready…`, { ms: LONG }));
@@ -2095,7 +2111,7 @@
     let rows, notes, mac, files;
     try {
       [rows, notes, saves, mac, emulators, driveRow, files, owner] = await Promise.all([R.data.games(), R.data.notes(), R.data.saves(),
-        R.thisMac.read(), R.emulators(), R.data.lastScan(), R.data.files(), R.data.owner()]);
+        R.thisMac.read(), R.emulators(), R.data.lastScan(), R.data.files('emulators/'), R.data.owner()]);
       newestHelper = R.installerOf(files, 'Rux Emu Helper')?.name.match(/-(\d+)-macOS/)?.[1] ?? null;
     } catch (error) {
       console.error(error);

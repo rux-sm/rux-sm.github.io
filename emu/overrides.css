@@ -43,7 +43,13 @@
 .emu-save .rux--list-box.rux--dropdown.rux--dropdown--inline:not(.rux--dropdown--open) { background-color: transparent; box-shadow: none; }
 .emu-save .rux--list-box.rux--dropdown.rux--dropdown--inline:not(.rux--list-box--expanded, .rux--dropdown--disabled):hover { background-color: var(--rux-background-hover); }
 .emu-save .rux--dropdown--inline .rux--list-box__menu { min-inline-size: min(20rem, 100vw); max-inline-size: none; }
-.emu-save .rux--list-box__menu-item__option { block-size: auto; min-block-size: 3rem; display: flex; align-items: center; }
+/* A save's row is as tall as its two lines, where Carbon's is one line's
+   fixed height and the two lines ran over the row beneath; and the list is
+   as tall as six of them before it scrolls, where Carbon's large list
+   stops at 264px. */
+.emu-save .rux--list-box__menu-item { block-size: auto; }
+.emu-save .rux--list-box__menu-item__option { block-size: auto; min-block-size: 3rem; padding-block: var(--rux-spacing-03); display: flex; align-items: center; }
+.emu-save .rux--list-box--expanded .rux--list-box__menu { max-block-size: 24rem; }
 .emu-save .rux--dropdown[hidden] { display: none; }
 /* A TOOL OF THE FOOT WITH ITS WORD is Carbon's ghost button, its icon
    before its word and 8px from it, where Carbon stands a button's icon at

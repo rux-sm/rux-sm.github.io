@@ -251,12 +251,12 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-turn__step[hidden] { display: none; }
 #emu-turn-back { border-start-start-radius: var(--emu-tile-radius, 0); }
 #emu-turn-on { border-start-end-radius: var(--emu-tile-radius, 0); }
-/* THE MARKS, a row of short lines in the middle of the 48px between the
-   logo and the foot, one a console, 14px long
+/* THE MARKS, a row of short lines between the logo and the foot, level
+   with the line over the game's foot, one a console, 14px long
    and 2px tall, 4px apart, shorter where the row has less room; the chosen
    console's in the text colour and the rest at under half of it, changing as a fade does in Carbon, over 110ms.
    They are a sign and take no press. */
-.emu-turn__marks { position: absolute; inset: auto var(--rux-spacing-10) 23px; display: flex; justify-content: center; gap: var(--rux-spacing-02); pointer-events: none; }
+.emu-turn__marks { position: absolute; inset: auto var(--rux-spacing-10) 31px; display: flex; justify-content: center; gap: var(--rux-spacing-02); pointer-events: none; }
 .emu-turn__marks[hidden] { display: none; }
 .emu-turn__mark { flex: 0 1 0.875rem; block-size: 2px; background: color-mix(in srgb, var(--rux-text-primary) 45%, transparent); transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .emu-turn__mark--on { background: var(--rux-text-primary); }
@@ -330,7 +330,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-skel-pick { display: block; block-size: var(--emu-row); }
 .emu-skel-pick--tool { flex: none; inline-size: var(--emu-row); }
 .emu-skel-pick--save { flex: 1 1 0; min-inline-size: 0; }
-.emu-skel-pick--go { flex: none; inline-size: var(--emu-move); margin-inline-start: auto; }
+.emu-skel-pick--go { flex: none; inline-size: calc(var(--emu-move) + var(--rux-spacing-05)); margin-inline-start: auto; }
 .emu-library:not(.emu-library--loading) .emu-chosen__skeleton { display: none; }
 .emu-chosen__skeleton { display: grid; }
 .emu-skel-name { display: block; inline-size: min(18rem, 60%); block-size: 6rem; margin: 0; }
@@ -387,20 +387,23 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-chosen__name:has(img) { align-self: stretch; position: relative; }
 .emu-chosen__name img { position: absolute; inset: var(--rux-spacing-03) 0 auto; inline-size: 100%; block-size: calc(100% - 2 * var(--rux-spacing-03)); object-fit: contain; object-position: left center; }
 .emu-chosen__name img:not([src]) { visibility: hidden; }
-/* THE FOOT, one row of controls 8px apart: Game settings and Manual, each
-   a square of the row's height and Carbon's ghost button as it is, with no
-   surface until the pointer is on it; Save, which takes the room left, and
-   is gone where the game is not on this Mac and has no save to choose; and the
-   move at the row's end, with or without Save, under the cartridge and as
-   wide as its column, wider only where its words are. The first tool
-   stands 16px out to the left, so its icon, in the middle of its button,
-   starts on the edge the logo and the line over the foot start on. */
-.emu-chosen__picks { grid-area: picks; align-self: stretch; min-inline-size: 0; display: flex; gap: var(--rux-spacing-03); }
-.emu-chosen__tool { flex: none; border-radius: var(--emu-kit-radius, 0); }
-.emu-chosen__tool:first-of-type { margin-inline-start: calc(-1 * var(--rux-spacing-05)); }
+/* THE FOOT, one row of controls on the tile's foot edge, from its one side
+   edge to the other with nothing between them, as the console's is beside
+   it: Game settings and Manual, each a square of the row's height and
+   Carbon's ghost button as it is, with no surface until the pointer is on
+   it; Save, which takes the room left, and is gone where the game is not on
+   this Mac and has no save to choose; and the move at the row's end, with
+   or without Save, from under the cartridge's left edge to the tile's,
+   wider only where its words are. The row runs 16px out past the tile's
+   padding on three sides, and stands 16px further under the line over it,
+   so the two tiles' feet are level. The first tool's icon, in the middle of
+   its button, starts on the edge the logo and the line start on. A control
+   in one of the tile's corners is rounded as the tile is (overrides.css). */
+.emu-chosen__picks { grid-area: picks; align-self: stretch; min-inline-size: 0; display: flex; margin: var(--rux-spacing-05) calc(-1 * var(--rux-spacing-05)) calc(-1 * var(--rux-spacing-05)); }
+.emu-chosen__tool { flex: none; }
 .emu-chosen__tool[hidden] { display: none; }
 /* The one next move beside Save, at the line's end as the move it leads to. */
-.emu-chosen__row { flex: none; min-inline-size: var(--emu-move); margin-inline-start: auto; display: flex; align-items: center; gap: var(--rux-spacing-03); }
+.emu-chosen__row { flex: none; min-inline-size: calc(var(--emu-move) + var(--rux-spacing-05)); margin-inline-start: auto; display: flex; align-items: center; }
 .emu-chosen__row > .rux--btn--primary { flex: 1 1 auto; max-inline-size: none; inline-size: 100%; }
 /* SAVE, Design's inline dropdown, as tall as the large button beside it
    (overrides.css), its label read aloud only: shut, its field stands on the

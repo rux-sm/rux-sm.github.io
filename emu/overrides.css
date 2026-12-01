@@ -42,6 +42,15 @@
 .emu-save .rux--dropdown--disabled .rux--list-box__menu-icon { display: none; }
 .emu-save .rux--dropdown.rux--dropdown--disabled .rux--list-box__label { color: var(--rux-text-secondary); }
 
+/* THE GAME'S FOOT is cells on its tile's foot edge: its tools, Save and
+   the move square in every theme, where Design rounds a button and a
+   dropdown in the themes that do, but for the tile's own rounding at the
+   two corners; and Save has no line's room under it, which Carbon keeps
+   under a dropdown, so its field reaches the tile's edge. */
+.emu-chosen .rux--btn.emu-chosen__tool, .emu-chosen .emu-chosen__row > .rux--btn.rux--btn--primary { border-radius: 0; }
+.emu-chosen .rux--btn.emu-chosen__tool:first-of-type { border-end-start-radius: var(--emu-tile-radius, 0); }
+.emu-chosen .emu-chosen__row > .rux--btn.rux--btn--primary { border-end-end-radius: var(--emu-tile-radius, 0); }
+.emu-chosen .emu-save .rux--list-box.rux--dropdown.rux--dropdown--inline, .emu-chosen .emu-save .rux--list-box.rux--dropdown.rux--dropdown--inline .rux--list-box__field { border: 0; border-radius: 0; }
 /* The console's arrows and Settings are cells on its tile's edges, square
    in every theme, where Design rounds a button in the themes that do, but
    for the tile's own rounding at a corner. Its dropdown, a cell too, has

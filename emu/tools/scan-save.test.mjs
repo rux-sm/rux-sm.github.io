@@ -266,6 +266,8 @@ const scan = {
   const pic = (g, folder) => scanSave.fetchPicture(g, folder, { fetch, entry: async () => jeu });
   check('a USA game takes the USA box', (await pic(usa, 'art'))?.ending === 'png');
   check('a Europe game takes the Europe box', (await pic(game('Known (Europe)', 'Known.gb'), 'art'))?.ending === 'jpg');
+  check('a game of Japan and the USA takes the USA box', (await pic(game('Known (Japan, USA) (En)', 'Known.gb'), 'art'))?.ending === 'png');
+  check('a Japan game takes the Japan box', (await pic(game('Known (Japan)', 'Known.gb'), 'art'))?.ending === 'jpg');
   check('fan art with no region is taken', (await pic(usa, 'fanart'))?.ending === 'jpg');
   check('a clip is kept as a video', (await pic(usa, 'clip'))?.ending === 'mp4');
   check('a manual is kept as a PDF', (await pic(usa, 'manual'))?.ending === 'pdf');
@@ -283,6 +285,7 @@ const scan = {
     facts.year === '1991' && facts.genre === 'Action' && facts.players === 4 && facts.developer === 'Some Studio'
     && facts.publisher === 'Some Publisher' && facts.description === 'A game.', JSON.stringify(facts));
   check('a Japan game takes the Japan year', scanSave.ssFacts(game('Known (Japan)', 'Known.gb'), jeu).year === '1990');
+  check('a game of Japan and the USA takes the USA year', scanSave.ssFacts(game('Known (Japan, USA) (En)', 'Known.gb'), jeu).year === '1991');
   // putInfo: ScreenScraper's facts over libretro's, and a game whose entry failed waits.
   const rows = [];
   const db = { rows: async () => [], upsert: async (t, r) => rows.push(...r) };

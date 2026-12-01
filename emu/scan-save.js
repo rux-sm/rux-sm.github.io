@@ -252,7 +252,15 @@
   // Bumped when how a picture is looked for changes, so a game found none
   // before is asked about again at once, and every picture kept from an
   // older way is fetched again and replaced where one is found.
-  const ART_ASKING = 3;
+  const ART_ASKING = 4;
+  // The region a game's pictures and facts are taken from: the first of the
+  // USA, World and Europe its title names, else the first region it names,
+  // else the USA. A title lists its regions in the alphabet's order, so a
+  // copy sold in Japan and the USA is the USA's, not Japan's.
+  function ownRegion(game) {
+    const named = game.title.match(/\(([^)]*)\)/)?.[1].split(', ') ?? [];
+    return ['USA', 'World', 'Europe'].find(r => named.includes(r)) ?? named[0] ?? 'USA';
+  }
   // A name with its tags, articles and punctuation gone, so a name written
   // another way is still the same name.
   const plainName = n => n.replace(/\.png$/i, '').replace(/\s*[([][^)\]]*[)\]]/g, '').toLowerCase()
@@ -262,7 +270,7 @@
   // and the shortest name of those; null where none is.
   function artNear(game, files) {
     const plain = plainName(game.title);
-    const own = game.title.match(/\(([^)]*)\)/)?.[1].split(', ')[0] ?? 'USA';
+    const own = ownRegion(game);
     const rank = n => [own, 'USA', 'World', 'Europe'].findIndex(r => new RegExp(`\\([^)]*\\b${r}\\b`).test(n)) + 1 || 9;
     return files.filter(n => plainName(n) === plain && !/\((?:[^)]*\b)?(?:Demo|Beta|Proto|Debug|Kiosk|Pirate|Unl|Aftermarket|Virtual Console)\b/i.test(n))
       .sort((a, b) => rank(a) - rank(b) || a.length - b.length)[0] ?? null;
@@ -324,7 +332,7 @@
     nes: 3, snes: 4, gb: 9, gbc: 10, gba: 12, gc: 13, n64: 14, nds: 15, wii: 16, n3ds: 17, wiiu: 18,
     xbox: 32, psx: 57, ps2: 58, switch: 225,
   };
-  // ScreenScraper's region for the first region a game's title names.
+  // ScreenScraper's name for each region a game's title may name.
   const SS_REGIONS = { USA: 'us', World: 'wor', Europe: 'eu', Japan: 'jp', Korea: 'kr', Australia: 'au', Canada: 'us' };
   // A game's ScreenScraper entry, its names, facts and every picture it has,
   // asked once by its first file's name, size and fingerprints, or null
@@ -351,7 +359,7 @@
   // Europe, ScreenScraper's own and Japan; a picture naming no region, as a
   // clip or fan art, stands with World's.
   function ssRank(game) {
-    const own = SS_REGIONS[game.title.match(/\(([^)]*)\)/)?.[1].split(', ')[0]] ?? 'us';
+    const own = SS_REGIONS[ownRegion(game)] ?? 'us';
     const order = [...new Set([own, 'us', 'wor', 'eu', 'ss', 'jp'])];
     return m => (m.region ? (order.indexOf(m.region) + 1 || order.length + 1) : order.indexOf('wor') + 1);
   }
@@ -399,10 +407,11 @@
   // file is `game ( ... )`, named by its `comment` or `name`, a line a fact.
   const FACTS_AT = 'https://raw.githubusercontent.com/libretro/libretro-database/HEAD/metadat';
   const FACT_FILES = ['genre', 'developer', 'publisher', 'releaseyear', 'maxusers', ''];
-  // Bumped when a new source joins, so every game is asked again once: the
-  // number with ScreenScraper asked, and the one with libretro's alone, so a
-  // night without ScreenScraper's logins does not stand for its answer.
-  const INFO_ASKING = 2;
+  // Bumped when a new source joins or a game's region is read another way, so
+  // every game is asked again once: the number with ScreenScraper asked, and
+  // the one with libretro's alone, so a night without ScreenScraper's logins
+  // does not stand for its answer.
+  const INFO_ASKING = 3;
   const INFO_ASKING_LIBRETRO = 1;
   function readDat(text, into = new Map()) {
     for (const block of text.split(/^game \(/m).slice(1)) {

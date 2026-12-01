@@ -321,7 +321,7 @@ reads only the ones before it. Nothing is written until step 10.
 - The Details tab's date fields keep their text when typed into, so a triple-click and typing doubles the date: set `#scheduler-f-start` or `#scheduler-f-end` from the page's script with `input` and `change` events, and read the field back.
 - Add leg makes the day after the last leg: change that leg's start date to the real day on its Details tab, then set its times and bus, and save.
 - Add leg saves the moment its update box is answered, a copy of every bus on the day after the trip, and the leg list over the tabs asks to save before it switches: ask rux before pressing it, and plan one Save a leg.
-- A Bus rental line counts the first leg's buses, and the calculator opened on a later leg reads the first leg's route: a later leg's own rental goes in as an Add line of kind Bus rental, quantity 1, its cost typed, never Other, because the quote prints a Bus Rental row for each day.
+- A Bus rental line counts the first leg's buses, and the calculator opened on a later leg reads the first leg's route: a later leg's own rental goes in as an Add line of kind Bus rental, quantity 1, its cost typed, because the quote prints a Bus Rental row for each day; only when rux asks for one line per vehicle across the days is it an Other line, as `rules.md` says.
 
 ## When rux teaches something new
 

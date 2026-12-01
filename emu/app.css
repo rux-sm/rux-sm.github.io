@@ -321,16 +321,14 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 /* LOADING: the three tiles stand from the first paint, Carbon's skeletons
    in the shapes of what fills them: the console's logo,
    the game's logo, a block 96px tall in the middle of its row, and the
-   short line under it; across the foot a square for Game settings, Save's
-   field and the move; the four players' places, a small square each, and enough
+   short line under it; across the foot the move and three squares; the four players' places, a small square each, and enough
    covers to fill the wall, in the box shape of the console the page last
    opened on, the wall not scrolling past them. */
 .emu-library--loading .emu-chosen__game { display: none; }
 .emu-library--loading .emu-chosen__picks > :not(.emu-skel-pick), .emu-library:not(.emu-library--loading) .emu-skel-pick { display: none; }
 .emu-skel-pick { display: block; block-size: var(--emu-row); }
 .emu-skel-pick--tool { flex: none; inline-size: var(--emu-row); }
-.emu-skel-pick--save { flex: 1 1 0; min-inline-size: 0; }
-.emu-skel-pick--go { flex: none; inline-size: calc(var(--emu-move) + var(--rux-spacing-05)); margin-inline-start: auto; }
+.emu-skel-pick--go { flex: none; inline-size: var(--emu-move); margin-inline-end: auto; }
 .emu-library:not(.emu-library--loading) .emu-chosen__skeleton { display: none; }
 .emu-chosen__skeleton { display: grid; }
 .emu-skel-name { display: block; inline-size: min(18rem, 60%); block-size: 6rem; margin: 0; }
@@ -388,42 +386,41 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-chosen__name img { position: absolute; inset: var(--rux-spacing-03) 0 auto; inline-size: 100%; block-size: calc(100% - 2 * var(--rux-spacing-03)); object-fit: contain; object-position: left center; }
 .emu-chosen__name img:not([src]) { visibility: hidden; }
 /* THE FOOT, one row of controls on the tile's foot edge, from its one side
-   edge to the other with nothing between them, as the console's is beside
-   it: Game settings and Manual, each a square of the row's height and
-   Carbon's ghost button as it is, with no surface until the pointer is on
-   it; Save, which takes the room left, and is gone where the game is not on
-   this Mac and has no save to choose; and the move at the row's end, with
-   or without Save, from under the cartridge's left edge to the tile's,
-   wider only where its words are. The row runs 16px out past the tile's
-   padding on three sides, and stands 16px further under the line over it,
-   so the two tiles' feet are level. The first tool's icon, in the middle of
-   its button, starts on the edge the logo and the line start on. A control
-   in one of the tile's corners is rounded as the tile is (overrides.css). */
-.emu-chosen__picks { grid-area: picks; align-self: stretch; min-inline-size: 0; display: flex; margin: var(--rux-spacing-05) calc(-1 * var(--rux-spacing-05)) calc(-1 * var(--rux-spacing-05)); }
+   edge to the other, as the console's is beside it: the move first, under
+   the logo and the line, as wide as the cartridge's column and wider only
+   where its words are; and at the row's end, together in the tile's
+   corner, Save, Manual and Game settings, each a square of the row's
+   height with no surface until the pointer is on it, Manual there only
+   where the game has one and Save only where there is one to choose or
+   the game is on this Mac. The row runs 16px out past the tile's padding
+   on three sides, and stands 16px further under the line over it, so the
+   two tiles' feet are level. A control in one of the tile's corners is
+   rounded as the tile is (overrides.css). */
+.emu-chosen__picks { grid-area: picks; position: relative; align-self: stretch; min-inline-size: 0; display: flex; margin: var(--rux-spacing-05) calc(-1 * var(--rux-spacing-05)) calc(-1 * var(--rux-spacing-05)); }
 .emu-chosen__tool { flex: none; }
 .emu-chosen__tool[hidden] { display: none; }
-/* The one next move beside Save, at the line's end as the move it leads to. */
-.emu-chosen__row { flex: none; min-inline-size: calc(var(--emu-move) + var(--rux-spacing-05)); margin-inline-start: auto; display: flex; align-items: center; }
+/* The one next move, at the row's start, the rest of the row pushed to its end. */
+.emu-chosen__row { flex: none; min-inline-size: var(--emu-move); margin-inline-end: auto; display: flex; align-items: center; }
 .emu-chosen__row > .rux--btn--primary { flex: 1 1 auto; max-inline-size: none; inline-size: 100%; }
-/* SAVE, Design's inline dropdown, as tall as the large button beside it
-   (overrides.css), its label read aloud only: shut, its field stands on the
-   selected layer, so it reads over the fan art; open, Design raises it with
-   its list as one surface. Each save is its kind in pixels beside its name
-   and when it was saved, in the field on one row, in the list over two. */
-.emu-save { flex: 1 1 0; min-inline-size: 0; }
+/* SAVE, Design's inline dropdown as a button of the foot: its field the
+   save's kind in pixels alone, its name and note under the pointer and
+   read aloud, and its name at the end of the line over the foot. Its list
+   hangs under the tile's end corner, 320px wide or the tile's width where
+   that is less, by the anchor at the foot's end (overrides.css); each save
+   in it is its kind in pixels beside its name over when it was saved.
+   While a save is renamed the field's place takes the foot's free room,
+   for the name's field. */
+.emu-save { flex: none; inline-size: var(--emu-row); min-inline-size: 0; }
+.emu-save:has(> .emu-save__rename) { flex: 1 1 0; inline-size: auto; }
 .emu-save[hidden] { display: none; }
-.emu-save .rux--list-box:not(.rux--list-box--expanded) .rux--list-box__field { background: var(--rux-layer-selected); }
+.emu-save__anchor { position: absolute; inset: auto 0 0 auto; inline-size: min(20rem, 100%); block-size: 0; pointer-events: none; }
+.emu-save .rux--list-box__field .rux--list-box__label { display: flex; align-items: center; justify-content: center; inline-size: 100%; block-size: 100%; }
 .emu-save__line { display: flex; align-items: center; gap: var(--rux-spacing-03); min-inline-size: 0; text-align: start; }
 .emu-save__words { display: grid; min-inline-size: 0; }
-/* In the field, where the note does not fit whole it is gone: it wraps
-   under the name, and the words are one line tall and cut there. Only then
-   does the name shorten, with its dots. */
-.emu-save__line--field .emu-save__words { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--rux-spacing-03); block-size: 1lh; overflow: hidden; }
-.emu-save__line--field .emu-save__note { flex: none; }
 .emu-save__name { flex: none; max-inline-size: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .emu-save__note { min-inline-size: 0; overflow: hidden; color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); white-space: nowrap; text-overflow: ellipsis; }
-/* Where there is nothing to choose, Design greys the field, its note too. */
-.emu-save .rux--dropdown--disabled .emu-save__note { color: var(--rux-text-disabled); }
+/* Where there is nothing to choose, the field's picture is faded, as Design greys a field. */
+.emu-save .rux--dropdown--disabled .emu-save-pic { opacity: .5; }
 .emu-save__rename { inline-size: 100%; }
 /* A console's kind of save in pixels, two CSS pixels to one as its consoles
    are drawn, beside each save in Save's field and list. */
@@ -438,15 +435,11 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 /* A game's manual across the window: Design's large modal, as tall as the
    window lets it be, the PDF filling its body. */
 .emu-manual__pdf { display: block; inline-size: 100%; block-size: 100%; border: 0; }
-/* Under 42rem the logo and the cartridge are 96px tall, and Save
-   stands over the rest of the foot, the tile's width, the move taking the
-   room beside Game settings and Manual, where a narrow tile has no room
-   for all four in a row. */
+/* Under 42rem the logo and the cartridge are 96px tall, and the move
+   takes the room the three squares leave it. */
 @media (max-width: 41.98rem) {
   .emu-chosen { --emu-logo: 6rem; --emu-media: 6rem; grid-template-rows: var(--emu-logo) auto auto; }
   .emu-chosen__media img { object-position: right center; }
-  .emu-chosen__picks { flex-wrap: wrap; }
-  .emu-chosen__picks > .emu-save { order: -1; flex: 1 1 100%; }
   .emu-chosen__picks > .emu-chosen__row { flex: 1 1 0; min-inline-size: 0; }
   .emu-chosen__name { font-size: var(--rux-heading-03-font-size); font-weight: var(--rux-heading-03-font-weight); line-height: var(--rux-heading-03-line-height); letter-spacing: var(--rux-heading-03-letter-spacing); }
 }

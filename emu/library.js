@@ -717,10 +717,7 @@
       R.keeps(g, 'manual').then(has => { if (game === g) $('emu-chosen-manual').hidden = !has; });
     }
     $('emu-chosen').classList.toggle('emu-chosen--away', !isHere(game));
-    const lead = stateOf(game.system) === 'away' && !isHere(game) ? `Download sets up the ${R.systemName(game.system)} too`
-      : stands(game).state === 'failed' ? stands(game).error : playedOf(game);
-    const { facts } = info.get(keyOf(game)) ?? {};
-    $('emu-chosen-facts').textContent = $('emu-chosen-facts').title = [lead, facts?.genre, R.playersOf(facts), facts?.year].filter(Boolean).join(' · ');
+    writeFacts();
     renderVersion();
     renderSave();
     renderPatches();
@@ -938,10 +935,19 @@
     const last = saves.filter(s => s.system === g.system && s.game === g.title).map(s => s.saved_at ?? '').sort().at(-1);
     return last ? `Saved ${R.date(last)}` : `Save kept in ${emulatorOf(g.system)}`;
   };
-  // A save's name over its note, its kind of save beside them; in the field
-  // the note stands beside the name, so the field keeps its one row.
-  function saveLine(name, note, { pic = true, field = false } = {}) {
-    const line = el('span', `emu-save__line${field ? ' emu-save__line--field' : ''}`);
+  // THE LINE OVER THE FOOT: when the game was last played, or what stands in
+  // its way; its genre, players and year; and its save, as Save says it.
+  let saveSaid = '';
+  function writeFacts() {
+    if (!game) return;
+    const lead = stateOf(game.system) === 'away' && !isHere(game) ? `Download sets up the ${R.systemName(game.system)} too`
+      : stands(game).state === 'failed' ? stands(game).error : playedOf(game);
+    const { facts } = info.get(keyOf(game)) ?? {};
+    $('emu-chosen-facts').textContent = $('emu-chosen-facts').title = [lead, facts?.genre, R.playersOf(facts), facts?.year, saveSaid].filter(Boolean).join(' · ');
+  }
+  // A save's name over its note, its kind of save beside them, in the list.
+  function saveLine(name, note, { pic = true } = {}) {
+    const line = el('span', 'emu-save__line');
     const drawn = pic ? cardPic(game.system) : null;
     if (drawn) line.append(drawn);
     const words = el('span', 'emu-save__words');
@@ -958,8 +964,17 @@
       hidden ||= off && !isHere(g);
       $('emu-save').hidden = hidden;
       saveBox.classList.toggle('rux--dropdown--disabled', off);
-      $('emu-save-pick').disabled = off;
-      $('emu-save-pick').querySelector('.rux--list-box__label').replaceChildren(saveLine(name, note, { field: true }));
+      // The field is the save's kind in pixels alone, a button of the foot;
+      // its name and note are under the pointer and read aloud, and its
+      // name ends the line over the foot.
+      const field = $('emu-save-pick');
+      const words = [name, note].filter(Boolean).join(' · ');
+      field.disabled = off;
+      field.title = words;
+      const drawn = cardPic(g.system) ?? Object.assign(el('img', 'emu-save-pic'), { src: 'brand/saves/save-data.png', alt: '', decoding: 'async' });
+      field.querySelector('.rux--list-box__label').replaceChildren(drawn, el('span', 'rux--visually-hidden', words));
+      saveSaid = hidden ? '' : name;
+      writeFacts();
       if (off || hidden) window.Rux.listBox.close(saveBox);
     };
     if (stateOf(g.system) === 'away' || stateOf(g.system) === 'setting') return show('', '', { hidden: true });
@@ -1034,7 +1049,8 @@
     if (c) moveCard('Putting the save in…', `${nameOf(g)} will play ${saveName(c, allOf(mine))}.`, () => R.carry.putIn(g, games, c.id));
   });
   // Rename this save, from the game's menu: a field in the save's place,
-  // Return keeping the name and Escape or leaving it putting the save back.
+  // which takes the foot's free room while it stands, Return keeping the
+  // name and Escape or leaving it putting the save back.
   function renameSave(g) {
     const mine = mineOf(g);
     const card = mine.in;

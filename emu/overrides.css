@@ -26,30 +26,33 @@
 /* A row of a list in the bar stands its name and its tick apart, where Carbon
    sets a row's content as one block, and a row with a control of its own
    leaves it room. */
-/* Save's dropdown fills its half of the foot, its field and list as wide
-   as it and as tall as the large button beside it, 48px, where Carbon's
-   large inline dropdown is 40px, each save two lines tall in the list;
-   while it is renamed it steps aside for the name's field. */
+/* Save's dropdown is a square of the foot, as tall as the large buttons
+   beside it, 48px, where Carbon's large inline dropdown is 40px: its field
+   a picture in the square's middle, with no chevron, no fill of its own
+   and Carbon's hover for a ghost button under the pointer, as the tools
+   beside it have. Its list is as wide as its anchor, each save two lines
+   tall; while a save is renamed the dropdown steps aside for the name's
+   field. */
 .emu-save .rux--dropdown--inline, .emu-save .rux--dropdown--inline .rux--list-box__field { block-size: var(--rux-layout-size-height-lg); max-block-size: none; }
 .emu-save.rux--list-box__wrapper--inline { display: block; }
 .emu-save .rux--dropdown, .emu-save .rux--list-box__field { inline-size: 100%; max-inline-size: none; }
-.emu-save .rux--dropdown--inline .rux--list-box__menu { min-inline-size: 0; max-inline-size: none; inline-size: 100%; }
+.emu-save .rux--list-box__field { padding: 0; }
+.emu-save .rux--list-box__menu-icon { display: none; }
+.emu-save .rux--list-box.rux--dropdown.rux--dropdown--inline { background-color: transparent; box-shadow: none; }
+.emu-save .rux--list-box.rux--dropdown.rux--dropdown--inline:not(.rux--list-box--expanded, .rux--dropdown--disabled):hover { background-color: var(--rux-background-hover); }
+.emu-save .rux--dropdown--inline .rux--list-box__menu { min-inline-size: 0; max-inline-size: none; }
 .emu-save .rux--list-box__menu-item__option { block-size: auto; min-block-size: 3rem; display: flex; align-items: center; }
 .emu-save .rux--dropdown[hidden] { display: none; }
-/* With one save to choose there is no list to open, so no chevron says so,
-   and its words stay to be read, in the secondary text colour, where
-   Carbon fades a disabled field's. */
-.emu-save .rux--dropdown--disabled .rux--list-box__menu-icon { display: none; }
-.emu-save .rux--dropdown.rux--dropdown--disabled .rux--list-box__label { color: var(--rux-text-secondary); }
 
 /* THE GAME'S FOOT is cells on its tile's foot edge: its tools, Save and
    the move square in every theme, where Design rounds a button and a
    dropdown in the themes that do, but for the tile's own rounding at the
-   two corners; and Save has no line's room under it, which Carbon keeps
-   under a dropdown, so its field reaches the tile's edge. */
+   two corners, the move's and Game settings'; and Save has no line's room
+   under it, which Carbon keeps under a dropdown, so its square reaches the
+   tile's edge. */
 .emu-chosen .rux--btn.emu-chosen__tool, .emu-chosen .emu-chosen__row > .rux--btn.rux--btn--primary { border-radius: 0; }
-.emu-chosen .rux--btn.emu-chosen__tool:first-of-type { border-end-start-radius: var(--emu-tile-radius, 0); }
-.emu-chosen .emu-chosen__row > .rux--btn.rux--btn--primary { border-end-end-radius: var(--emu-tile-radius, 0); }
+.emu-chosen .emu-chosen__row > .rux--btn.rux--btn--primary { border-end-start-radius: var(--emu-tile-radius, 0); }
+.emu-chosen .rux--btn#emu-chosen-settings { border-end-end-radius: var(--emu-tile-radius, 0); }
 .emu-chosen .emu-save .rux--list-box.rux--dropdown.rux--dropdown--inline, .emu-chosen .emu-save .rux--list-box.rux--dropdown.rux--dropdown--inline .rux--list-box__field { border: 0; border-radius: 0; }
 /* The console's arrows and Settings are cells on its tile's edges, square
    in every theme, where Design rounds a button in the themes that do, but

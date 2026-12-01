@@ -246,14 +246,17 @@
                 </div>
               </div>
               <div class="emu-chosen__picks">
-                <span class="rux--skeleton__placeholder emu-skel-pick emu-skel-pick--tool" aria-hidden="true"></span>
-                <span class="rux--skeleton__placeholder emu-skel-pick emu-skel-pick--save" aria-hidden="true"></span>
                 <span class="rux--skeleton__placeholder emu-skel-pick emu-skel-pick--go" aria-hidden="true"></span>
-                <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg emu-chosen__tool" id="emu-chosen-settings" aria-label="Game settings" title="Game settings" aria-haspopup="true" aria-expanded="false" aria-controls="emu-game-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
-                <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg emu-chosen__tool" id="emu-chosen-manual" aria-label="Manual" title="Manual" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-description"/></svg></button>
+                <span class="rux--skeleton__placeholder emu-skel-pick emu-skel-pick--tool" aria-hidden="true"></span>
+                <span class="rux--skeleton__placeholder emu-skel-pick emu-skel-pick--tool" aria-hidden="true"></span>
+                <span class="rux--skeleton__placeholder emu-skel-pick emu-skel-pick--tool" aria-hidden="true"></span>
+                <div class="emu-chosen__row">
+                  <button type="button" class="rux--btn rux--btn--primary rux--layout--size-lg" id="emu-chosen-go">Play</button>
+                </div>
+                <span class="emu-save__anchor" id="emu-save-anchor" aria-hidden="true"></span>
                 <div class="rux--list-box__wrapper rux--dropdown__wrapper--inline rux--list-box__wrapper--inline emu-save" id="emu-save">
                   <label class="rux--label rux--visually-hidden" id="emu-save-label">Save</label>
-                  <div class="rux--dropdown rux--list-box rux--dropdown--inline rux--layout--size-lg" id="emu-save-box">
+                  <div class="rux--dropdown rux--list-box rux--dropdown--inline rux--layout--size-lg" id="emu-save-box" data-rux-anchor="emu-save-anchor">
                     <button type="button" class="rux--list-box__field" id="emu-save-pick" role="combobox" aria-labelledby="emu-save-label emu-save-pick" aria-expanded="false" aria-haspopup="listbox" aria-controls="emu-saves">
                       <span class="rux--list-box__label"></span>
                       <div class="rux--list-box__menu-icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg></div>
@@ -261,9 +264,8 @@
                     <ul class="rux--list-box__menu" id="emu-saves" role="listbox" aria-labelledby="emu-save-label" hidden></ul>
                   </div>
                 </div>
-                <div class="emu-chosen__row">
-                  <button type="button" class="rux--btn rux--btn--primary rux--layout--size-lg" id="emu-chosen-go">Play</button>
-                </div>
+                <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg emu-chosen__tool" id="emu-chosen-manual" aria-label="Manual" title="Manual" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-description"/></svg></button>
+                <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg emu-chosen__tool" id="emu-chosen-settings" aria-label="Game settings" title="Game settings" aria-haspopup="true" aria-expanded="false" aria-controls="emu-game-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
               </div>
             </div>
             <section class="emu-games" aria-labelledby="emu-games-h">

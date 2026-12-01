@@ -263,9 +263,12 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 @media (prefers-reduced-motion: reduce) { .emu-turn__mark { transition: none; } }
 .emu-console__name { flex: 1; align-self: stretch; min-inline-size: 0; }
 /* The field's label holds the logo in its middle, and for the 150ms a
-   turn takes, the logo leaving over it, cut at the field's edges. */
+   turn takes, the logo leaving over it, cut at the field's edges: the
+   leaving one is placed over the field, by a rule that names both its
+   classes, so it is not laid out beside the one arriving and neither is
+   squeezed to half the field. */
 .emu-console .rux--list-box__field .rux--list-box__label { position: relative; display: flex; align-items: center; inline-size: 100%; block-size: 100%; overflow: hidden; }
-.emu-option--leaving { position: absolute; inset: 0; pointer-events: none; }
+.emu-option--field.emu-option--leaving { position: absolute; inset: 0; pointer-events: none; }
 /* THE FOOT, five cells of one width:
    the list of controllers lays its cells straight into the foot's grid, the
    first two before Settings and the last two after it. */

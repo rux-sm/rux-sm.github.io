@@ -28,18 +28,21 @@
    leaves it room. */
 /* Saves' dropdown is a cell of the foot, as tall as the large buttons
    beside it, 48px, where Carbon's large inline dropdown is 40px: its field
-   an icon beside its word, with no chevron, no fill of its own and
-   Carbon's hover for a ghost button under the pointer, as the tools beside
-   it have. Its list is as wide as its anchor, each save two lines tall;
-   while a save is renamed the dropdown steps aside for the name's field. */
+   an icon beside its word, with no chevron, and shut, no fill of its own
+   and Carbon's hover for a ghost button under the pointer, as the tools
+   beside it have. Open, it is one surface with its list, as Design joins
+   every open inline dropdown and as Game settings is with its menu. Its
+   list hangs from its start edge and is 320px wide at least, each save two
+   lines tall; while a save is renamed the dropdown steps aside for the
+   name's field. */
 .emu-save .rux--dropdown--inline, .emu-save .rux--dropdown--inline .rux--list-box__field { block-size: var(--rux-layout-size-height-lg); max-block-size: none; }
 .emu-save.rux--list-box__wrapper--inline { display: block; }
 .emu-save .rux--dropdown, .emu-save .rux--list-box__field { inline-size: 100%; max-inline-size: none; }
 .emu-save .rux--list-box__field { padding: 0; }
 .emu-save .rux--list-box__menu-icon { display: none; }
-.emu-save .rux--list-box.rux--dropdown.rux--dropdown--inline { background-color: transparent; box-shadow: none; }
+.emu-save .rux--list-box.rux--dropdown.rux--dropdown--inline:not(.rux--dropdown--open) { background-color: transparent; box-shadow: none; }
 .emu-save .rux--list-box.rux--dropdown.rux--dropdown--inline:not(.rux--list-box--expanded, .rux--dropdown--disabled):hover { background-color: var(--rux-background-hover); }
-.emu-save .rux--dropdown--inline .rux--list-box__menu { min-inline-size: 0; max-inline-size: none; }
+.emu-save .rux--dropdown--inline .rux--list-box__menu { min-inline-size: min(20rem, 100vw); max-inline-size: none; }
 .emu-save .rux--list-box__menu-item__option { block-size: auto; min-block-size: 3rem; display: flex; align-items: center; }
 .emu-save .rux--dropdown[hidden] { display: none; }
 /* A TOOL OF THE FOOT WITH ITS WORD is Carbon's ghost button, its icon
@@ -68,12 +71,15 @@
 /* The console's arrows and Settings are cells on its tile's edges, square
    in every theme, where Design rounds a button in the themes that do, but
    for the tile's own rounding at a corner. Its dropdown, a cell too, has
-   no fill, edge or line under it in any theme, where Carbon keeps a line's
-   room under a dropdown and Design fills or lines one, so its square
-   reaches the tile's edge; under the pointer it takes
+   no edge or line under it in any theme, and shut no fill, where Carbon
+   keeps a line's room under a dropdown and Design fills or lines one, so
+   its square reaches the tile's edge; open, it is one surface with its
+   list, as Design joins every open inline dropdown and as Settings is
+   with its menu; under the pointer it takes
    Carbon's hover for a ghost button, as the arrows and Settings do, where
    Carbon's hover layer is a solid block over the tile's tones. */
-.emu-console .rux--list-box.rux--dropdown.rux--dropdown--inline { border: 0; border-radius: 0; border-end-start-radius: var(--emu-tile-radius, 0); background-color: transparent; box-shadow: none; }
+.emu-console .rux--list-box.rux--dropdown.rux--dropdown--inline { border: 0; border-radius: 0; border-end-start-radius: var(--emu-tile-radius, 0); }
+.emu-console .rux--list-box.rux--dropdown.rux--dropdown--inline:not(.rux--dropdown--open) { background-color: transparent; box-shadow: none; }
 .emu-console .rux--list-box.rux--dropdown.rux--dropdown--inline:not(.rux--list-box--expanded):hover { background-color: var(--rux-background-hover); }
 .emu-console .rux--btn.emu-turn__step, .emu-console .rux--btn.emu-console__settings { border-radius: 0; }
 .emu-console .rux--btn.emu-console__settings { border-end-end-radius: var(--emu-tile-radius, 0); }

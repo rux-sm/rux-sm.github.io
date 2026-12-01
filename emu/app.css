@@ -243,11 +243,11 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    text colour too, as library.js finds for the top and the foot each: the
    logo and the arrows; and the marks, the foot's two buttons and the free
    places, the marks standing where the foot's tone has begun. Settings
-   takes the theme's own while its menu is open, when it stands on the
-   menu's layer. */
+   and the consoles' button take the theme's own while their menu or list
+   is open, when they stand on its layer. */
 .emu-console--toned { background: linear-gradient(in oklab to bottom, var(--emu-tone-top) 40%, var(--emu-tone-foot) 80%); }
 .emu-console--top-inverse :is(.emu-turn__step, .emu-console__logo),
-.emu-console--foot-inverse :is(.emu-turn__marks, .emu-console__settings:not([data-attached]), .rux--list-box__field, .emu-slot--none) { --rux-text-primary: var(--rux-text-inverse); --rux-icon-primary: var(--rux-icon-inverse); --rux-focus: var(--rux-text-inverse); color: var(--rux-text-inverse); }
+.emu-console--foot-inverse :is(.emu-turn__marks, .emu-console__settings:not([data-attached]), .rux--list-box:not(.rux--dropdown--open) .rux--list-box__field, .emu-slot--none) { --rux-text-primary: var(--rux-text-inverse); --rux-icon-primary: var(--rux-icon-inverse); --rux-focus: var(--rux-text-inverse); color: var(--rux-text-inverse); }
 .emu-console--foot-inverse .emu-slot { --rux-focus: var(--rux-text-inverse); }
 .emu-turn { position: relative; min-inline-size: 0; display: flex; }
 .emu-turn__step { flex: none; block-size: auto; padding-block: var(--rux-spacing-05) var(--rux-spacing-07); }
@@ -418,14 +418,12 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    save's icon beside the word, as the tools beside it are, greyed as
    Design greys a field where there is nothing to choose; the save's name
    and note are under the pointer and read aloud, and its name is at the
-   end of the line over the foot. Its list hangs under the tile's end
-   corner, 320px wide or the tile's width where that is less, by the
-   anchor at the foot's end (overrides.css); each save in it is its kind
+   end of the line over the foot. Its list hangs from it and is one
+   surface with it while open (overrides.css); each save in it is its kind
    in pixels beside its name over when it was saved. While a save is
    renamed the name's field stands in the field's place. */
 .emu-save { flex: 1 1 var(--emu-row); min-inline-size: 0; }
 .emu-save[hidden] { display: none; }
-.emu-save__anchor { position: absolute; inset: auto 0 0 auto; inline-size: min(20rem, 100%); block-size: 0; pointer-events: none; }
 .emu-save .rux--list-box__field .rux--list-box__label { display: flex; align-items: center; gap: var(--rux-spacing-03); inline-size: 100%; block-size: 100%; padding-inline: var(--rux-spacing-05); }
 .emu-save .rux--list-box__field .rux--list-box__label > svg { flex: none; }
 @container (max-width: 40.98rem) {

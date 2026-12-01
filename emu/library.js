@@ -10,8 +10,8 @@
    panel, game-panel.js.
 
    One console and one game are chosen, always, and everything follows them.
-   The page opens on the game last played that this Mac holds, and choosing
-   a console chooses its last played game, else its first. Nothing about
+   The page opens on the console last played on, and a console chosen
+   chooses its first game, the wall's top left. Nothing about
    the page is kept.
 
    Which consoles are set up, and which games this Mac holds, are read from
@@ -113,7 +113,8 @@
   const inOrder = system => gamesOf(system).sort((a, b) => Number(isHere(b)) - Number(isHere(a))
     || Number(Boolean(b.notes?.favourite)) - Number(Boolean(a.notes?.favourite)));
   const lastPlayed = list => list.filter(playedAt).sort((a, b) => playedAt(b).localeCompare(playedAt(a)))[0] ?? null;
-  const firstOf = system => lastPlayed(inOrder(system)) ?? inOrder(system)[0];
+  // A console's first game, the one at the wall's top left.
+  const firstOf = system => inOrder(system)[0];
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const list = words => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`);
 
@@ -619,7 +620,7 @@
     renderGo();
   }
 
-  // CHOOSING. A console chosen chooses its last played game, else its first,
+  // CHOOSING. A console chosen chooses its first game, the wall's top left,
   // or the one it is chosen with.
   function choose(system, g = null) {
     if (system === chosen && !g) return;
@@ -2189,7 +2190,9 @@
     if (!games.length) return;
     R.data.info().then(rows => { info = new Map(rows.map(r => [keyOf(r), r])); renderChosen(); }, error => console.error(error));
     fetch('versions.json').then(r => (r.ok ? r.json() : {})).then(names => { versionNames = names; if (game) renderVersion(); }, error => console.error(error));
-    // The game ?game= names, taken off the address, else the one last played here.
+    // The game ?game= names, taken off the address; else the first game of
+    // the console last played on here, so the page opens where it was left,
+    // at its wall's top left; else of the first console set up.
     const url = new URL(location.href);
     const key = url.searchParams.get('game');
     const asked = key ? games.find(g => keyOf(g) === key) : null;
@@ -2199,7 +2202,8 @@
       url.hash = '';
       history.replaceState(null, '', url);
     }
-    game = asked ?? lastPlayed(games.filter(g => stands(g).state === 'held' && plays(g.system))) ?? firstOf(consoles().find(plays) ?? consoles()[0]);
+    const last = lastPlayed(games.filter(g => stands(g).state === 'held' && plays(g.system)));
+    game = asked ?? firstOf(last?.system ?? consoles().find(plays) ?? consoles()[0]);
     chosen = game.system;
     try { localStorage.setItem(OPENS, chosen); } catch { /* the skeleton keeps the usual shape */ }
     render();

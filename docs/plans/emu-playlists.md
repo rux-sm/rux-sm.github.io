@@ -9,9 +9,9 @@ type: plan
 The Library is three panes: at the left what to play from, the consoles
 and then playlists; in the middle the chosen game over the covers; at the
 right the chosen game's console, its controllers and its settings. The
-consoles' pane, the console's pane, the covers and the row over them,
-Show and Sort, stand. What is left is the playlists, so opening Emu is
-pleasant before a game is chosen. Play, download, saves and the helper work as they
+consoles' pane with the four playlists Emu makes, the console's pane, the
+covers and the row over them, Show and Sort, stand. What is left is rux's
+own playlists. Play, download, saves and the helper work as they
 do.
 
 The code is `emu/index.html`, `emu/library.js`, `emu/app.css`,
@@ -24,11 +24,8 @@ The left pane:
 - **The left pane answers "which games?"** A console and a playlist are
   each a set of games, so both are chosen there and the middle shows the
   set.
-- **Playlists are a list under the consoles,** each a small picture, its
-  name and its count, with New at the list's head.
-- **Emu makes four and they stand first:** Recently played, Favourites,
-  On this Mac and Not played lately, from what it already keeps, each
-  with an icon in place of a picture. They cannot be edited.
+- **rux's playlists stand under the four Emu makes,** each a small
+  picture, its name and its count, with New beside the list's label.
 
 Playlists:
 
@@ -38,13 +35,9 @@ Playlists:
   another.
 - **Chosen, its name, count and moves stand over the covers:** Play next,
   the first game not finished, Surprise me, one at random, and Edit.
-- **Its covers each stand on an equal square,** so boxes of every
-  console's shape line up.
 - **A game joins from its own menu, Add to playlist,** beside Favourite
   and Finished, and leaves from the same menu inside the playlist; games
   are put in order by dragging on the wall.
-- **The right pane follows the chosen game,** so a PlayStation game
-  chosen in a playlist shows the PlayStation and its controllers.
 
 The covers:
 
@@ -66,7 +59,6 @@ The covers:
 ## Tasks
 
 - [ ] A cover under the pointer.
-- [ ] The four playlists Emu makes, in the left pane and the middle.
 - [ ] The two playlist tables and their access, as SQL for rux's yes.
 - [ ] New playlist, Edit, and Add to playlist in a game's menu.
 - [ ] Order by dragging, Play next and Surprise me.

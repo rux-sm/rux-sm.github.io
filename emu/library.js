@@ -1167,7 +1167,9 @@
       mark.classList.add('emu-slot__mark--pic');
       mark.append(img, number);
     } else mark.append(plain(), number);
-    const main = el('span', 'emu-row__main');
+    // A place holding no controller has only its gamepad to show, in the
+    // middle of its square; its words are read aloud.
+    const main = el('span', kind === 'held' ? 'emu-row__main' : 'emu-row__main rux--visually-hidden');
     main.append(el('span', 'emu-slot__player', first), sub);
     const box = open ? el('button', 'emu-slot__box') : el('span', 'emu-slot__box');
     if (open) { box.type = 'button'; box.title = first; box.addEventListener('click', open); }

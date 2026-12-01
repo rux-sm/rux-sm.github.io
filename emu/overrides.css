@@ -80,41 +80,13 @@
 .emu-chosen .emu-chosen__row > .rux--btn.rux--btn--primary { display: block; padding-inline: var(--rux-spacing-05); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: start; }
 .emu-chosen .rux--btn#emu-chosen-settings { border-end-end-radius: var(--emu-tile-radius, 0); }
 .emu-chosen .emu-save .rux--list-box.rux--dropdown.rux--dropdown--inline, .emu-chosen .emu-save .rux--list-box.rux--dropdown.rux--dropdown--inline .rux--list-box__field { border: 0; border-radius: 0; }
-/* The console's arrows and Settings are cells on its tile's edges, square
-   in every theme, where Design rounds a button in the themes that do, but
-   for the tile's own rounding at a corner. Its dropdown, a cell too, has
-   no edge or line under it in any theme, and shut no fill, where Carbon
-   keeps a line's room under a dropdown and Design fills or lines one, so
-   its square reaches the tile's edge; open, it is one surface with its
-   list, as Design joins every open inline dropdown and as Settings is
-   with its menu; under the pointer it takes
-   Carbon's hover for a ghost button, as the arrows and Settings do, where
-   Carbon's hover layer is a solid block over the tile's tones. */
-.emu-console .rux--list-box.rux--dropdown.rux--dropdown--inline { border: 0; border-radius: 0; border-end-start-radius: var(--emu-tile-radius, 0); }
-.emu-console .rux--list-box.rux--dropdown.rux--dropdown--inline:not(.rux--dropdown--open) { background-color: transparent; box-shadow: none; }
-.emu-console .rux--list-box.rux--dropdown.rux--dropdown--inline:not(.rux--list-box--expanded):hover { background-color: var(--rux-background-hover); }
-.emu-console .rux--btn.emu-turn__step, .emu-console .rux--btn.emu-console__settings { border-radius: 0; }
-.emu-console .rux--btn.emu-console__settings { border-end-end-radius: var(--emu-tile-radius, 0); }
-/* Its dropdown is the square at the start of the foot, its field a grid in
-   the square's middle, with no chevron. Its list hangs under the tile and is as wide as it, by the
-   dropdown's `data-rux-anchor`, not as wide as the small field. */
-.emu-console .rux--list-box__wrapper--inline { display: block; block-size: 100%; }
-.emu-console .rux--dropdown { block-size: 100%; max-block-size: none; inline-size: 100%; }
-.emu-console .rux--list-box__menu-icon { display: none; }
-.emu-console .rux--list-box__field { inline-size: 100%; max-inline-size: none; block-size: 100%; padding: 0; }
-.emu-console .rux--dropdown--inline .rux--list-box__menu { min-inline-size: 0; max-inline-size: none; }
-/* Its list is a grid of logos, three a row, every console at once where the
-   window has room below it, and scrolls only past that, so it always opens
-   downward over the wall; library.js measures the room as --emu-room. Each
-   logo stands in the middle of its cell, 48px tall at most and no wider
-   than the cell; the chosen one is marked by its cell, so Carbon's tick and
-   the lines between rows go. */
-.emu-console .rux--list-box--expanded .rux--list-box__menu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-block-size: var(--emu-room, calc(var(--rux-layout-size-height-local) * 5.5)); }
-.emu-console .rux--list-box__menu-item { block-size: auto; min-inline-size: 0; }
-.emu-console .rux--list-box__menu-item__option { block-size: auto; min-block-size: 5rem; margin: 0; padding: var(--rux-spacing-05) var(--rux-spacing-03); border-block-start: 0; display: flex; align-items: center; justify-content: center; }
-.emu-console .rux--list-box__menu .emu-option { justify-content: center; inline-size: 100%; }
-.emu-console .rux--list-box__menu .emu-mark { --emu-mark-h: 3rem; max-inline-size: 100%; }
-.emu-console .rux--list-box__menu .rux--list-box__menu-item__selected-icon { display: none; }
+/* A console's setting that is on or off is Design's toggle across its
+   row: its label at the row's start, in the body's type and the text
+   colour, and its switch with On or Off at the row's end, where Carbon
+   stands a toggle's label over its switch. */
+.emu-settings .rux--toggle { flex: 1; min-inline-size: 0; display: flex; }
+.emu-settings .rux--toggle__label { flex: 1; min-inline-size: 0; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--rux-spacing-05); padding: var(--rux-spacing-03) var(--rux-spacing-05); cursor: pointer; }
+.emu-settings .rux--toggle__label-text { margin: 0; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-primary); }
 /* The manual's window as tall as Carbon lets its large modal be, so the
    PDF has the room; its body holds the PDF and nothing else. */
 .emu-manual.rux--modal-container { block-size: 84%; }

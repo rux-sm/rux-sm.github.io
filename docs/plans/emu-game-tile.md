@@ -10,7 +10,7 @@ The chosen game's tile and the controllers tile in Emu's Library are
 built: the game's logo in place of its name, the save as Design's dropdown, Game settings and Manual in the tile's foot, the clip
 after four seconds, the version line, and a box for each controller playing
 with its controller's picture, Your pick, the smaller Buttons window, and
-the controllers inside the console's tile. What is left:
+the controllers in the console's pane. What is left:
 
 - **Whether its saves are carried,** on the line over the foot, beside
   when the game was last played.

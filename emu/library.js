@@ -1,13 +1,12 @@
 /* ==========================================================================
    library.js — the Library, Emu's front page
    --------------------------------------------------------------------------
-   Four tiles: the console, its logo opening the list of every console
-   with games, its count of games, the strip, and Full screen and Sound;
-   the chosen game, its fan art, its name, facts and cartridge or disc, its
-   save and the one next move; the controller; three even tiles over every game of the
-   chosen console, a wall of covers. Without Rux Emu Helper, such as on a phone, there is no
-   strip, chosen game or controller, and pressing a game opens its side
-   panel, game-panel.js.
+   Three panes: the consoles, a button each; the chosen game, its fan art,
+   its name, facts and cartridge or disc, its save and the one next move,
+   over every game of the chosen console, a wall of covers; and the chosen
+   console, its logo, its controllers, its settings and the strip. Without
+   Rux Emu Helper, such as on a phone, there is no console's pane and no
+   chosen game, and pressing a game opens its side panel, game-panel.js.
 
    One console and one game are chosen, always, and everything follows them.
    The page opens on the console last played on, and a console chosen
@@ -16,15 +15,15 @@
 
    Which consoles are set up, and which games this Mac holds, are read from
    the helper. A game this Mac holds is ticked on its cover, and a
-   console not set up is faded in the list of consoles. A console's menu, from a right click,
-   has Set up or Remove, which the strip asks about first, naming every
+   console not set up is faded among the consoles. A console's settings
+   have Set up or Remove, which the strip asks about first, naming every
    console that goes with its emulator.
 
-   The strip, in the console's tile, is the page's one place for words. At rest it
+   The strip, at the foot of the console's pane, is the page's one place for words. At rest it
    says only what is wrong, each opening Status: a helper to update, little room
    left, no library or a late scan; while a move runs it names it, and after one it
    says what it did. Each move makes a small sound, made here with no sound
-   files, which Sound, at the console tile's foot, turns off, remembered in this browser.
+   files, which Sound, in the console's settings, turns off, remembered in this browser.
 
    Save says which card the game will play, from carry.js; its list is the
    game's cards and Start a new save where the console's cards can move.
@@ -129,7 +128,7 @@
   const useOf = (svg, id) => { const use = document.createElementNS(SVG, 'use'); use.setAttribute('href', `#${id}`); svg.append(use); return svg; };
   // SOUND, made in the browser: a click to pick up, a thud to put down, a
   // thunk and a rising tone to set up, a chime when something is done, a
-  // jingle to play and a buzz for no. Sound, in the console's menu, turns it off.
+  // jingle to play and a buzz for no. Sound, in the console's settings, turns it off.
   const KEPT = 'emu-sound';
   let loud = true;
   try { loud = localStorage.getItem(KEPT) !== 'off'; } catch { /* a browser that keeps nothing starts with sound */ }
@@ -163,18 +162,19 @@
     done: () => [784, 1047].forEach((f, i) => later(i * 80, () => tone(f, 0.12, 'sine', 0.06))),
   };
 
-  // Sound, ticked in the console's menu, kept in this browser.
+  // Sound, a toggle in the console's settings, kept in this browser.
   function setLoud(on) {
     loud = on;
     try { localStorage.setItem(KEPT, loud ? 'on' : 'off'); } catch { /* it lasts until the page closes */ }
     sfx.pick();
   }
   // FULL SCREEN OR A WINDOW, kept with the account, which Play hands the
-  // helper each time: ticked in the console's menu is full screen, as every
+  // helper each time: on in the console's settings is full screen, as every
   // game starts until it is changed.
   let full = true;
   async function readFull() {
     full = (await R.data.pref('full_screen').catch(() => undefined)) ?? true;
+    renderSettings();
   }
   async function setFull(on) {
     full = on;
@@ -241,7 +241,7 @@
   // STALE days old, one missed night's grace, and "Home server not
   // answering" where it answers at neither its home address nor its public
   // name, asked as the page opens, comes back into view, and every two
-  // minutes. Each opens Status. In a narrow window only the worst shows.
+  // minutes. Each opens Status.
   const LOW = 10e9;
   const STALE = 2;
   const INDICATOR = { warn: ['rux--icon-indicator--caution-minor', '#i-warning--alt--filled'], bad: ['rux--icon-indicator--caution-major', '#i-warning--alt-inverted--filled'] };
@@ -282,59 +282,39 @@
     const said = JSON.stringify(facts);
     if (said === stripSaid) return;
     stripSaid = said;
-    const worst = facts.find(f => f[0] === 'bad') ?? facts[0];
-    $('emu-strip-facts').replaceChildren(...facts.map(([kind, text, title]) => indicator(kind, text, '', title)),
-      ...(worst ? [indicator(worst[0], worst[1], 'emu-strip__sum', worst[2])] : []));
+    $('emu-strip-facts').replaceChildren(...facts.map(([kind, text, title]) => indicator(kind, text, '', title)));
   }
-  // THE CONSOLES, Carbon's inline dropdown, which Design's list-box.js opens
-  // and moves in: its field a small button at the start of the console's
-  // foot, a grid for every console; its options every console's logo, a
-  // grid of them under the tile, the chosen one selected. Over it the
-  // chosen console's logo, in its own colours where brand/wordmarks/ has
-  // them, shakes its head when the console refuses, and an arrow each side
-  // of it turns to the console before or after. One not set up is faded in
-  // the list, and one being set up or removed fades on and off, in the list
-  // and in the logo.
+  // THE CONSOLES, the page's first pane: a button a console with games, its
+  // drawing in pixels from brand/consoles/, or its name where that does not
+  // load, the chosen one pressed. One not set up is faded, and one being set
+  // up or removed fades on and off, here and in the chosen console's logo,
+  // which shakes its head when the console refuses.
   const kitOf = system => (system === chosen ? $('emu-console-logo') : null);
   function renderConsoles() {
     redraw($('emu-consoles'), ...consoles().map(system => {
       const state = stateOf(system);
-      const li = el('li', `rux--list-box__menu-item emu-kit--${state}${system === chosen ? ' rux--list-box__menu-item--active' : ''}`);
-      li.setAttribute('role', 'option');
-      li.setAttribute('aria-selected', String(system === chosen));
-      li.dataset.console = system;
-      li.dataset.ruxText = R.systemName(system);
-      li.title = BUSY[state]?.(system) ?? '';
-      // Its logo alone, or its name where it has none, as the field shows it.
-      const line = el('span', 'emu-option');
-      line.append(markOf(system) ?? el('span', 'emu-option__name', R.systemName(system)));
-      if (markOf(system)) line.append(el('span', 'rux--visually-hidden', R.systemName(system)));
-      if (state === 'away') line.append(el('span', 'rux--visually-hidden', ', not set up'));
-      const option = el('div', 'rux--list-box__menu-item__option');
-      // Carbon's check, which shows on the chosen console's row.
-      const tick = iconOf('#i-checkmark');
-      tick.setAttribute('class', 'rux--list-box__menu-item__selected-icon');
-      option.append(line, tick);
-      li.append(option);
-      li.addEventListener('contextmenu', e => {
-        if (!helper) return;
-        e.preventDefault();
-        window.Rux.listBox.close($('emu-consoles-box'));
-        choose(system);
-        openMenu($('emu-console-logo'));
-      });
+      const name = R.systemName(system);
+      const button = el('button', `emu-picker__console emu-kit--${state}`);
+      button.type = 'button';
+      button.dataset.console = system;
+      button.title = BUSY[state]?.(system) ?? name;
+      const art = el('img', 'emu-picker__art');
+      Object.assign(art, { src: `brand/consoles/${system}.png`, alt: '', decoding: 'async' });
+      const word = el('span', 'rux--visually-hidden', state === 'away' ? `${name}, not set up` : name);
+      art.addEventListener('error', () => { art.remove(); word.className = 'emu-picker__word'; });
+      button.append(art, word);
+      button.addEventListener('click', () => choose(system));
+      const li = el('li');
+      li.append(button);
       return li;
     }));
-    renderPicker();
+    renderConsole();
   }
-  // The console `by` places from the chosen one, round the list's two ends.
-  const beside = by => { const all = consoles(); return all[(all.indexOf(chosen) + by + all.length) % all.length]; };
   // A CONSOLE'S TONES, from brand/tones.json: the colour of its top and the
-  // darker one of its foot, which its tile blends from one to the other; a
-  // console with none stands on the tile's own layer. What stands on a tone
-  // is drawn in whichever of the theme's two text colours, its own or its
-  // inverse, shows better on it, for the top and for the foot each, and
-  // again when the theme changes.
+  // darker one of its foot, which its logo's place blends from one to the
+  // other; a console with none stands on the tile's own layer. The logo is
+  // drawn in whichever of the theme's two text colours, its own or its
+  // inverse, shows better on the top tone, and again when the theme changes.
   let tones = {};
   fetch('brand/tones.json').then(r => (r.ok ? r.json() : {})).then(read => { tones = read; toneTile(); })
     .catch(error => console.error(error));
@@ -342,7 +322,7 @@
     .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
   const shows = (a, b) => (Math.max(lightOf(a), lightOf(b)) + 0.05) / (Math.min(lightOf(a), lightOf(b)) + 0.05);
   function toneTile() {
-    const tile = $('emu-turn-marks').closest('.emu-console');
+    const tile = $('emu-console');
     const pair = tones[chosen];
     tile.classList.toggle('emu-console--toned', Boolean(pair));
     tile.style.setProperty('--emu-tone-top', pair?.[0] ?? '');
@@ -351,30 +331,20 @@
     tile.append(probe);
     const colourOf = value => { probe.style.color = value; return (getComputedStyle(probe).color.match(/[\d.]+/g) ?? [0, 0, 0]).slice(0, 3).map(Number); };
     const own = colourOf('var(--rux-text-primary)'), inverse = colourOf('var(--rux-text-inverse)');
-    for (const [part, tone] of [['top', pair?.[0]], ['foot', pair?.[1]]]) {
-      tile.classList.toggle(`emu-console--${part}-inverse`, Boolean(tone) && shows(inverse, colourOf(tone)) > shows(own, colourOf(tone)));
-    }
+    tile.classList.toggle('emu-console--inverse', Boolean(pair) && shows(inverse, colourOf(pair[0])) > shows(own, colourOf(pair[0])));
     probe.remove();
   }
   new MutationObserver(toneTile).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  // Which way the arrows last turned, -1 or 1, until the field has drawn it,
-  // and the console the field last drew.
-  let turn = 0, drawn = null;
-  // The chosen console's logo, else its name, and its name for a screen
-  // reader, which the wall's heading carries too; the field, a grid and the
-  // chosen console's name read aloud; then the arrows, the marks and the
-  // tile's tones.
-  function renderPicker() {
+  // The chosen console: its button pressed among the consoles and its name
+  // beside their heading, which the wall's heading carries too; its logo, in
+  // its own colours where brand/wordmarks/ has them, else its name; then its
+  // tones and its settings.
+  function renderConsole() {
     if (!chosen) return;
-    const field = $('emu-consoles-pick');
     const state = stateOf(chosen);
     const name = R.systemName(chosen);
-    field.className = 'rux--list-box__field';
-    field.dataset.console = chosen;
-    const grid = iconOf('#i-grid');
-    grid.setAttribute('width', '16');
-    grid.setAttribute('height', '16');
-    field.querySelector('.rux--list-box__label').replaceChildren(grid, el('span', 'rux--visually-hidden', name));
+    for (const b of $('emu-consoles').querySelectorAll('[data-console]')) b.setAttribute('aria-pressed', String(b.dataset.console === chosen));
+    $('emu-picker-name').textContent = name;
     const label = $('emu-console-logo');
     label.className = `emu-console__logo${BUSY[state] ? ` emu-kit--${state}` : ''}`;
     label.title = BUSY[state]?.(chosen) ?? '';
@@ -382,64 +352,11 @@
     line.append(wordmarkOf(chosen) ?? el('span', 'emu-option__name', name));
     if (wordmarkOf(chosen)) line.append(el('span', 'rux--visually-hidden', name));
     if (state === 'away') line.append(el('span', 'rux--visually-hidden', ', not set up'));
-    const last = label.querySelector('.emu-option--logo:not(.emu-option--leaving)');
     label.replaceChildren(line);
-    if (turn && drawn && drawn !== chosen && last && !calm()) {
-      last.classList.add('emu-option--leaving');
-      label.append(last);
-      last.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-turn * 48}px)`, opacity: 0 }], { duration: 150, easing: 'cubic-bezier(0.2, 0, 1, 0.9)', fill: 'forwards' })
-        .finished.then(() => last.remove(), () => last.remove());
-      line.animate([{ transform: `translateX(${turn * 48}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(0, 0, 0.38, 0.9)' });
-    }
-    turn = 0;
-    drawn = chosen;
     $('emu-games-h').textContent = name;
-    // With one console there is nothing to turn to, and no place to mark.
-    const all = consoles();
-    $('emu-turn-back').hidden = $('emu-turn-on').hidden = $('emu-turn-marks').hidden = all.length < 2;
-    // THE MARKS, one short line a console in the list's order, the chosen
-    // one's lit, say where the arrows have turned to.
-    const row = $('emu-turn-marks');
-    while (row.childElementCount < all.length) row.append(el('span', 'emu-turn__mark'));
-    while (row.childElementCount > all.length) row.lastElementChild.remove();
-    [...row.children].forEach((m, i) => m.classList.toggle('emu-turn__mark--on', all[i] === chosen));
     toneTile();
+    renderSettings();
   }
-  // THE ARROWS turn to the console before or after, as the Left and Right
-  // keys do on the consoles' button while its list is shut. The logo leaving slides
-  // 48px that way and fades, on Carbon's exit curve over 150ms, as the one
-  // arriving slides in from the other side on the entrance curve over 240ms.
-  function turnBy(by) {
-    if (consoles().length < 2) return;
-    turn = by;
-    choose(beside(by));
-  }
-  $('emu-turn-back').addEventListener('click', () => turnBy(-1));
-  $('emu-turn-on').addEventListener('click', () => turnBy(1));
-  $('emu-consoles-pick').addEventListener('keydown', e => {
-    const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-    if (!by || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || window.Rux.listBox.isOpen($('emu-consoles-box'))) return;
-    e.preventDefault();
-    turnBy(by);
-  });
-  // A console chosen from the list, or the chosen one again, which Design's
-  // list-box.js wrote over the field as text.
-  $('emu-consoles-box').addEventListener('rux:listbox-selected', e => {
-    const system = e.detail.option?.dataset.console;
-    if (system) choose(system);
-    renderPicker();
-  });
-  $('emu-console-logo').addEventListener('contextmenu', e => { if (!helper || !chosen) return; e.preventDefault(); openMenu(e.currentTarget); });
-  // The room below the tile, which app.css lets the list of consoles fill,
-  // so it shows as many as fit and always opens downward, over the wall:
-  // read as the page lays out, and again just before a press opens it.
-  const roomBelow = () => {
-    const box = $('emu-consoles-box');
-    box.style.setProperty('--emu-room', `${Math.max(0, Math.floor(window.innerHeight - box.closest('.emu-console').getBoundingClientRect().bottom - 16))}px`);
-  };
-  for (const type of ['pointerdown', 'keydown']) $('emu-consoles-box').addEventListener(type, roomBelow, true);
-  window.addEventListener('resize', roomBelow);
-  requestAnimationFrame(roomBelow);
 
   // A console is always chosen, the first where none is yet.
   function keepShown() {
@@ -448,33 +365,69 @@
     game = firstOf(chosen);
   }
 
-  // A CONSOLE'S MENU, Design's, from Settings in the console's box or a
-  // right click on a console, which chooses it: Full screen and Sound,
-  // ticked while on; the console's emulator's settings, on the Emulators
-  // page; then Set up or Remove, which the strip then asks about, or what it
-  // is busy with. Where the console keeps saves of its own, not a game's,
-  // a link to them on Saves.
-  function openMenu(trigger) {
-    const menu = $('emu-console-menu');
-    if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
-    const system = chosen;
-    const state = stateOf(system);
-    const emulator = emulatorOf(system);
-    const divider = () => Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' });
-    const own = saves.find(s => s.system === system && !s.game);
-    menu.setAttribute('aria-label', R.systemName(system));
-    menu.replaceChildren(
-      ...(owner ? [menuItem(menu, 'Full screen', () => setFull(!full), { checked: full })] : []),
-      menuItem(menu, 'Sound', () => setLoud(!loud), { checked: loud }),
-      ...(emulator ? [divider(), menuItem(menu, `${emulator} settings`, () => { location.href = `emulators.html#${R.slug(emulator)}`; })] : []),
-      ...(own ? [menuItem(menu, `The ${R.systemName(system)}'s own saves`, () => { location.href = `saves.html?save=${encodeURIComponent(`${own.system}/${own.name}`)}`; })] : []),
-      divider(),
-      BUSY[state] ? menuItem(menu, BUSY[state](system), null, { off: true })
-        : state === 'away' ? menuItem(menu, `Set up the ${R.systemName(system)}`, () => getConsole(system))
-          : menuItem(menu, `Remove ${emulator} from this Mac`, () => askRemove(system), { danger: true }));
-    window.Rux.menu.open(menu, trigger);
+  // THE CONSOLE'S SETTINGS, rows under its controllers: Full screen and
+  // Sound, each Design's toggle; the console's emulator's settings, on the
+  // Emulators page; the console's own saves, on Saves, where it keeps saves
+  // that are no game's; then Set up or Remove, which the strip then asks
+  // about, or what it is busy with. They are drawn again only when what they
+  // say has changed, so a toggle pressed keeps the focus.
+  let settingsSaid = '';
+  const settingsNow = () => JSON.stringify([chosen, stateOf(chosen), emulatorOf(chosen), Boolean(owner), full, loud,
+    saves.find(s => s.system === chosen && !s.game)?.name]);
+  // Design's toggle: `now` reads what it stands for and `set` changes it.
+  function toggle(id, label, now, set) {
+    const box = el('div', 'rux--toggle');
+    const button = el('button', 'rux--toggle__button');
+    Object.assign(button, { id, type: 'button' });
+    button.setAttribute('role', 'switch');
+    button.setAttribute('aria-labelledby', `${id}-label`);
+    const words = el('label', 'rux--toggle__label');
+    Object.assign(words, { htmlFor: id, id: `${id}-label` });
+    const look = el('div', 'rux--toggle__appearance');
+    const part = el('div', 'rux--toggle__switch');
+    const text = el('span', 'rux--toggle__text');
+    text.setAttribute('aria-hidden', 'true');
+    const show = () => {
+      button.setAttribute('aria-checked', String(now()));
+      part.classList.toggle('rux--toggle__switch--checked', now());
+      text.textContent = now() ? 'On' : 'Off';
+    };
+    show();
+    // It shows the change at once, and again once it has saved or not.
+    button.addEventListener('click', async () => {
+      const saved = set(!now());
+      show();
+      await saved;
+      show();
+      settingsSaid = settingsNow();
+    });
+    look.append(part, text);
+    words.append(el('span', 'rux--toggle__label-text', label), look);
+    box.append(button, words);
+    return box;
   }
-  $('emu-console-settings').addEventListener('click', e => { if (chosen) openMenu(e.currentTarget); });
+  function renderSettings() {
+    if (!chosen || settingsNow() === settingsSaid) return;
+    settingsSaid = settingsNow();
+    const system = chosen, state = stateOf(system), emulator = emulatorOf(system), name = R.systemName(system);
+    const own = saves.find(s => s.system === system && !s.game);
+    const row = part => { const li = el('li', 'emu-settings__row'); li.append(part); return li; };
+    const link = (label, href) => Object.assign(el('a', 'emu-settings__move', label), { href });
+    const move = (label, run, cls = '') => {
+      const button = el('button', `emu-settings__move${cls}`, label);
+      button.type = 'button';
+      if (run) button.addEventListener('click', run); else button.disabled = true;
+      return button;
+    };
+    $('emu-settings').replaceChildren(
+      ...(owner ? [row(toggle('emu-full', 'Full screen', () => full, setFull))] : []),
+      row(toggle('emu-sound', 'Sound', () => loud, setLoud)),
+      ...(emulator ? [row(link(`${emulator} settings`, `emulators.html#${R.slug(emulator)}`))] : []),
+      ...(own ? [row(link(`The ${name}'s own saves`, `saves.html?save=${encodeURIComponent(`${own.system}/${own.name}`)}`))] : []),
+      row(BUSY[state] ? move(BUSY[state](system), null)
+        : state === 'away' ? move(`Set up the ${name}`, () => getConsole(system))
+          : move(`Remove ${emulator} from this Mac`, () => askRemove(system), ' emu-settings__move--danger')));
+  }
   // THE WALL, the chosen console's games as covers, under the console's
   // wordmark, or its name.
   let marks = new Map();
@@ -489,7 +442,7 @@
   Promise.all(WORDMARKS.map(system => fetch(`brand/wordmarks/${system}.svg`).then(r => (r.ok ? r.text() : ''))
     .then(text => [system, new DOMParser().parseFromString(text, 'image/svg+xml').documentElement]))).then(all => {
     wordmarks = new Map(all.filter(([, svg]) => svg.localName === 'svg'));
-    if (chosen) renderPicker();
+    if (chosen) renderConsole();
   }).catch(error => console.error(error));
   // A console's logo, drawn in the text colour, with its width over its
   // height, --emu-mark-r, which app.css sizes it by; null where it has none.
@@ -586,7 +539,7 @@
   });
   let lastShown = null;
   function renderGames() {
-    renderPicker();
+    renderConsole();
     const all = inOrder(chosen);
     const ul = $('emu-games');
     // Boxes much wider than they are tall go fewer across.
@@ -624,13 +577,8 @@
   // or the one it is chosen with.
   function choose(system, g = null) {
     if (system === chosen && !g) return;
-    const other = system !== chosen;
     chosen = system;
     game = g ?? firstOf(system);
-    if (other) for (const o of $('emu-consoles').querySelectorAll('[data-console]')) {
-      o.classList.toggle('rux--list-box__menu-item--active', o.dataset.console === system);
-      o.setAttribute('aria-selected', String(o.dataset.console === system));
-    }
     renderGames();
     showChosen();
     renderChosen();
@@ -1169,14 +1117,12 @@
     line.append(icon, text);
     return line;
   }
-  // A player's field: the picture of the controller the game is played with,
-  // the player's number on its corner, beside the controller playing, or
-  // No controller, over its status; one with a controller is a button
-  // opening its map, its controller's name under the pointer too, and
-  // `action`, such as Fix it, sits beside it. Where
-  // there is no picture, or it does not load, the plain gamepad icon
-  // stands in its place.
-  const picShapes = new Map();
+  // A player's row: the picture of the controller the game is played with,
+  // beside the controller playing over its status, or the player's number
+  // over how to join; one with a controller is a button opening its map,
+  // and `action`, such as Fix it, sits beside it. Where there is no
+  // picture, or it does not load, the plain gamepad icon stands in its
+  // place.
   function padSlot(player, first, sub, kind, open, action, pic = null) {
     const li = el('li', `emu-slot emu-slot--${kind}`);
     const mark = el('span', 'emu-slot__mark');
@@ -1190,18 +1136,10 @@
     if (pic) {
       const img = el('img', 'emu-slot__pic');
       Object.assign(img, { src: pic, alt: '', decoding: 'async' });
-      // The mark takes the picture's shape, kept by its address, so a box
-      // drawn again has it before it loads.
-      const shape = () => mark.style.setProperty('--emu-pic-shape', picShapes.get(pic));
-      if (picShapes.has(pic)) shape();
-      img.addEventListener('load', () => { picShapes.set(pic, `${img.naturalWidth} / ${img.naturalHeight}`); shape(); });
-      img.addEventListener('error', () => { mark.classList.remove('emu-slot__mark--pic'); img.replaceWith(plain()); });
-      mark.classList.add('emu-slot__mark--pic');
+      img.addEventListener('error', () => img.replaceWith(plain()));
       mark.append(img, number);
     } else mark.append(plain(), number);
-    // A place holding no controller has only its gamepad to show, in the
-    // middle of its square; its words are read aloud.
-    const main = el('span', kind === 'held' ? 'emu-row__main' : 'emu-row__main rux--visually-hidden');
+    const main = el('span', 'emu-row__main');
     main.append(el('span', 'emu-slot__player', first), sub);
     const box = open ? el('button', 'emu-slot__box') : el('span', 'emu-slot__box');
     if (open) { box.type = 'button'; box.title = first; box.addEventListener('click', open); }
@@ -1330,7 +1268,7 @@
     $('emu-pad-list').replaceChildren(...held.slice(0, most).map((h, i) => {
       const player = i + 1;
       if (!h) {
-        const li = padSlot(player, 'No controller', el('span', 'emu-row__sub', 'Press a button to join'), 'none');
+        const li = padSlot(player, `Player ${player}`, el('span', 'emu-row__sub', 'Press a button to join'), 'none');
         li.title = 'Press a button to join';
         return li;
       }
@@ -1702,9 +1640,9 @@
     // neither arriving nor here now is read once more.
     if (arriving.some(g => stands(g).state === 'away')) await readMac();
     if (arriving.some(g => stands(g).state === 'held')) sfx.done();
-    // Nothing is drawn again under a held game, an open panel or a console's
-    // open menu; a download's progress alone changes only what shows it.
-    if (told() !== before) { if (!panelOpen() && !drag?.on && !window.Rux.menu.isOpen($('emu-console-menu'))) render(); }
+    // Nothing is drawn again under a held game or an open panel; a
+    // download's progress alone changes only what shows it.
+    if (told() !== before) { if (!panelOpen() && !drag?.on) render(); }
     else if (coming() !== came && helper) showComing();
     // A game wanted for play starts once it is here, and is let go if it stopped.
     for (const key of [...wanted]) {
@@ -2126,14 +2064,7 @@
     const at = document.activeElement;
     if (move === 'b') { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return; }
     if (panelOpen() || document.querySelector('.rux--modal.is-visible')) { if (move === 'a' && at?.matches('button')) at.click(); return; }
-    // While the list of consoles is open, the moves are its keys: the field
-    // keeps the focus and Design's list-box.js moves the cursor.
-    if (window.Rux.listBox.isOpen($('emu-consoles-box'))) {
-      const key = { up: 'ArrowUp', down: 'ArrowDown', a: 'Enter' }[move];
-      if (key) $('emu-consoles-pick').dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
-      return;
-    }
-    const places = '#emu-consoles-pick, #emu-games .emu-cover';
+    const places = '#emu-consoles .emu-picker__console, #emu-games .emu-cover';
     if (!at?.matches(places)) { (coverOf(game) ?? $('emu-games').querySelector('.emu-cover'))?.focus(); return; }
     if (move === 'a') { if (at.dataset.game === keyOf(game)) $('emu-chosen-go').click(); else at.click(); return; }
     step(at, move, places);

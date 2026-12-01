@@ -235,6 +235,17 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-console__frame { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .emu-console__wash { display: block; block-size: 100%; inline-size: 100%; object-fit: cover; object-position: 70% 50%; opacity: .75; mask-image: linear-gradient(to right, rgb(0 0 0 / .35), rgb(0 0 0) 65%), linear-gradient(to bottom, rgb(0 0 0) 45%, rgb(0 0 0 / .15)); mask-composite: intersect; }
 .emu-console__wash:not([src]) { visibility: hidden; }
+/* A CONSOLE WITH TONES OF ITS OWN stands on them in place of the wash: the
+   colour of its top down to two fifths of the tile, blending into the
+   darker one of its foot by four fifths, as two blocks of colour blurred
+   into each other. They are the console's own, the same in every theme.
+   What stands on a tone the theme's text would not show on takes the
+   theme's inverse text and icon colours, as library.js finds for the top
+   and the foot each: the logo, the arrows, and the marks, Settings and the
+   free places, the marks standing where the foot's tone has begun. */
+.emu-console--toned { background: linear-gradient(in oklab to bottom, var(--emu-tone-top) 40%, var(--emu-tone-foot) 80%); }
+.emu-console--top-inverse :is(.emu-turn__step, .emu-option--field),
+.emu-console--foot-inverse :is(.emu-turn__marks, .emu-console__settings, .emu-slot--none, .emu-slot--off) { --rux-text-primary: var(--rux-text-inverse); --rux-icon-primary: var(--rux-icon-inverse); --rux-icon-disabled: var(--rux-icon-inverse); color: var(--rux-text-inverse); }
 .emu-turn { position: relative; min-inline-size: 0; display: flex; }
 .emu-turn__step { flex: none; block-size: auto; }
 .emu-turn__step[hidden] { display: none; }
@@ -267,10 +278,8 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-console__settings[hidden] { display: none; }
 @media (max-width: 41.98rem) { .emu-console { --emu-turn: 6rem; } }
 .emu-option--field { position: relative; inline-size: 100%; block-size: 100%; justify-content: center; padding: var(--rux-spacing-05); }
-/* Shut, the field has no surface of its own, as Carbon draws an inline
-   dropdown, and takes Carbon's hover; open, it takes its list's layer, as
-   Design raises every open inline dropdown, so the two are one surface and
-   the chosen logo is marked in the grid alone. */
+/* The field has no surface of its own, shut or open, so the logo stands
+   on the tile whichever; the chosen logo is marked in the grid. */
 .emu-games__list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(8.75rem, 40%), 1fr)); gap: var(--rux-spacing-05); }
 .emu-games__list--wide { grid-template-columns: repeat(auto-fill, minmax(min(11.5rem, 40%), 1fr)); }
 /* Under 42rem three covers a row, each wide enough to read and to tap. */

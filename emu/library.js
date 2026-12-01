@@ -328,6 +328,30 @@
   // The console `by` places from the chosen one, round the list's two ends.
   const beside = by => { const all = consoles(); return all[(all.indexOf(chosen) + by + all.length) % all.length]; };
   let washFor = null;
+  // A CONSOLE'S TONES, from brand/tones.json: the colour of its top and the
+  // darker one of its foot, which its tile blends from one to the other in
+  // place of the wash. What stands on a tone is drawn in whichever of the
+  // theme's two text colours, its own or its inverse, shows better on it,
+  // for the top and for the foot each, and again when the theme changes.
+  let tones = {};
+  fetch('brand/tones.json').then(r => (r.ok ? r.json() : {})).then(read => { tones = read; washFor = null; if (chosen) renderPicker(); })
+    .catch(error => console.error(error));
+  const lightOf = ([r, g, b]) => [r, g, b].map(v => v / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const shows = (a, b) => (Math.max(lightOf(a), lightOf(b)) + 0.05) / (Math.min(lightOf(a), lightOf(b)) + 0.05);
+  function inkTile() {
+    const tile = $('emu-console-wash').closest('.emu-console');
+    const pair = tones[chosen];
+    const probe = el('span');
+    tile.append(probe);
+    const colourOf = value => { probe.style.color = value; return (getComputedStyle(probe).color.match(/[\d.]+/g) ?? [0, 0, 0]).slice(0, 3).map(Number); };
+    const own = colourOf('var(--rux-text-primary)'), inverse = colourOf('var(--rux-text-inverse)');
+    for (const [part, tone] of [['top', pair?.[0]], ['foot', pair?.[1]]]) {
+      tile.classList.toggle(`emu-console--${part}-inverse`, Boolean(tone) && shows(inverse, colourOf(tone)) > shows(own, colourOf(tone)));
+    }
+    probe.remove();
+  }
+  new MutationObserver(inkTile).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   // Which way the arrows last turned, -1 or 1, until the field has drawn it,
   // and the console the field last drew.
   let turn = 0, drawn = null;
@@ -372,10 +396,20 @@
     // keeps the last one until then, and keeps none for a console without one.
     if (washFor !== chosen) {
       const system = washFor = chosen;
-      const next = new Image();
-      next.addEventListener('load', () => { if (washFor === system) $('emu-console-wash').src = next.src; });
-      next.addEventListener('error', () => { if (washFor === system) $('emu-console-wash').removeAttribute('src'); });
-      next.src = `brand/screenscraper/background/${system}.jpg`;
+      // A console with tones of its own stands on them and has no wash.
+      const pair = tones[system];
+      const tile = $('emu-console-wash').closest('.emu-console');
+      tile.classList.toggle('emu-console--toned', Boolean(pair));
+      tile.style.setProperty('--emu-tone-top', pair?.[0] ?? '');
+      tile.style.setProperty('--emu-tone-foot', pair?.[1] ?? '');
+      inkTile();
+      if (pair) $('emu-console-wash').removeAttribute('src');
+      else {
+        const next = new Image();
+        next.addEventListener('load', () => { if (washFor === system) $('emu-console-wash').src = next.src; });
+        next.addEventListener('error', () => { if (washFor === system) $('emu-console-wash').removeAttribute('src'); });
+        next.src = `brand/screenscraper/background/${system}.jpg`;
+      }
     }
   }
   // THE ARROWS turn to the console before or after, as the Left and Right

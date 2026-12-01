@@ -230,13 +230,14 @@ const scan = {
       { type: 'box-2D', region: 'eu', url: 'ss/box-eu' }, { type: 'fanart', url: 'ss/fan' },
       { type: 'video-normalized', url: 'ss/clip' }, { type: 'manuel', region: 'us', url: 'ss/manual' },
       { type: 'ss', region: 'wor', url: 'ss/gone' },
+      { type: 'wheel-hd', region: 'jp', url: 'ss/logo-hd-jp' }, { type: 'wheel', region: 'wor', url: 'ss/logo-wor' },
     ],
     dates: [{ region: 'jp', text: '1990-12-16' }, { region: 'us', text: '1991-10-01' }],
     genres: [{ principale: '0', noms: [{ langue: 'en', text: 'Platform' }] }, { principale: '1', noms: [{ langue: 'fr', text: 'Action' }, { langue: 'en', text: 'Action' }] }],
     developpeur: { text: 'Some Studio' }, editeur: { text: 'Some Publisher' }, joueurs: { text: '1-4' },
     synopsis: [{ langue: 'fr', text: 'Un jeu.' }, { langue: 'en', text: ' A game. ' }],
   };
-  const shelf = { 'ss/box-jp': jpg, 'ss/box-us': png, 'ss/box-eu': jpg, 'ss/fan': jpg, 'ss/clip': mp4, 'ss/manual': pdf };
+  const shelf = { 'ss/box-jp': jpg, 'ss/box-us': png, 'ss/box-eu': jpg, 'ss/fan': jpg, 'ss/clip': mp4, 'ss/manual': pdf, 'ss/logo-hd-jp': jpg, 'ss/logo-wor': png };
   const asked = [];
   const fetch = async to => {
     asked.push(to);
@@ -268,6 +269,8 @@ const scan = {
   check('a Europe game takes the Europe box', (await pic(game('Known (Europe)', 'Known.gb'), 'art'))?.ending === 'jpg');
   check('a game of Japan and the USA takes the USA box', (await pic(game('Known (Japan, USA) (En)', 'Known.gb'), 'art'))?.ending === 'png');
   check('a Japan game takes the Japan box', (await pic(game('Known (Japan)', 'Known.gb'), 'art'))?.ending === 'jpg');
+  check('a USA game takes the World logo over Japan\'s sharper one', (await pic(usa, 'logo'))?.ending === 'png');
+  check('a Japan game takes its own sharp logo', (await pic(game('Known (Japan)', 'Known.gb'), 'logo'))?.ending === 'jpg');
   check('fan art with no region is taken', (await pic(usa, 'fanart'))?.ending === 'jpg');
   check('a clip is kept as a video', (await pic(usa, 'clip'))?.ending === 'mp4');
   check('a manual is kept as a PDF', (await pic(usa, 'manual'))?.ending === 'pdf');

@@ -219,8 +219,11 @@
   // The pictures kept of each game, by their folder in Supabase, the cache
   // and the games folder, each the places asked in order: a ScreenScraper
   // kind as `ss`, a libretro thumbnails folder as `libretro`. ScreenScraper
-  // comes first so every game looks the same. The screenshot is a moment in
-  // play, else the title screen; the manual is a PDF and the clip a video.
+  // comes first so every game looks the same. A list of kinds is one picture
+  // at more than one quality, its region chosen before its quality, so a
+  // USA game's plain logo stands before Japan's sharp one. The screenshot is
+  // a moment in play, else the title screen; the manual is a PDF and the clip
+  // a video.
   const PICTURES = {
     art: [['ss', 'box-2D'], ['libretro', 'Named_Boxarts']],
     back: [['ss', 'box-2D-back']],
@@ -228,10 +231,10 @@
     media: [['ss', 'support-2D']],
     shot: [['ss', 'ss'], ['libretro', 'Named_Snaps'], ['ss', 'sstitle'], ['libretro', 'Named_Titles']],
     title: [['ss', 'sstitle'], ['libretro', 'Named_Titles']],
-    logo: [['ss', 'wheel-hd'], ['ss', 'wheel']],
+    logo: [['ss', ['wheel-hd', 'wheel']]],
     fanart: [['ss', 'fanart']],
     manual: [['ss', 'manuel']],
-    clip: [['ss', 'video-normalized'], ['ss', 'video']],
+    clip: [['ss', ['video-normalized', 'video']]],
   };
   // A game's picture in Supabase is `<folder>/<system>/<title>` and its
   // picture's ending; its cover's folder is art.
@@ -252,7 +255,7 @@
   // Bumped when how a picture is looked for changes, so a game found none
   // before is asked about again at once, and every picture kept from an
   // older way is fetched again and replaced where one is found.
-  const ART_ASKING = 4;
+  const ART_ASKING = 5;
   // The region a game's pictures and facts are taken from: the first of the
   // USA, World and Europe its title names, else the first region it names,
   // else the USA. A title lists its regions in the alphabet's order, so a
@@ -388,7 +391,9 @@
         if (bytes) return { bytes, ending: 'png' };
         continue;
       }
-      const media = ((await entry())?.medias ?? []).filter(m => m.type === kind && m.url).sort((a, b) => rank(a) - rank(b));
+      const kinds = [kind].flat();
+      const media = ((await entry())?.medias ?? []).filter(m => kinds.includes(m.type) && m.url)
+        .sort((a, b) => rank(a) - rank(b) || kinds.indexOf(a.type) - kinds.indexOf(b.type));
       for (const m of media) {
         const res = await fetch(m.url);
         if (res.status === 404) continue;

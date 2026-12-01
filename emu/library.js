@@ -286,14 +286,15 @@
       ...(worst ? [indicator(worst[0], worst[1], 'emu-strip__sum', worst[2])] : []));
   }
   // THE CONSOLES, Carbon's inline dropdown, which Design's list-box.js opens
-  // and moves in: its field the chosen console's logo, in its own colours
-  // where brand/wordmarks/ has them; its options every console's logo, a
-  // grid of them under the field, the chosen one selected. The field's logo
-  // shakes its head when the console refuses, and an arrow each side of the
-  // field turns to the console before or after. One not set up is faded in
+  // and moves in: its field a small button at the start of the console's
+  // foot, a grid for every console; its options every console's logo, a
+  // grid of them under the tile, the chosen one selected. Over it the
+  // chosen console's logo, in its own colours where brand/wordmarks/ has
+  // them, shakes its head when the console refuses, and an arrow each side
+  // of it turns to the console before or after. One not set up is faded in
   // the list, and one being set up or removed fades on and off, in the list
-  // and in the field.
-  const kitOf = system => (system === chosen ? $('emu-consoles-pick') : null);
+  // and in the logo.
+  const kitOf = system => (system === chosen ? $('emu-console-logo') : null);
   function renderConsoles() {
     redraw($('emu-consoles'), ...consoles().map(system => {
       const state = stateOf(system);
@@ -319,7 +320,7 @@
         e.preventDefault();
         window.Rux.listBox.close($('emu-consoles-box'));
         choose(system);
-        openMenu($('emu-consoles-pick'));
+        openMenu($('emu-console-logo'));
       });
       return li;
     }));
@@ -358,23 +359,29 @@
   // Which way the arrows last turned, -1 or 1, until the field has drawn it,
   // and the console the field last drew.
   let turn = 0, drawn = null;
-  // The field: the chosen console's logo, else its name, and its name for a
-  // screen reader, which the wall's heading carries too; then the arrows,
-  // the marks and the tile's tones.
+  // The chosen console's logo, else its name, and its name for a screen
+  // reader, which the wall's heading carries too; the field, a grid and the
+  // chosen console's name read aloud; then the arrows, the marks and the
+  // tile's tones.
   function renderPicker() {
     if (!chosen) return;
     const field = $('emu-consoles-pick');
     const state = stateOf(chosen);
-    field.className = `rux--list-box__field${BUSY[state] ? ` emu-kit--${state}` : ''}`;
-    field.dataset.console = chosen;
-    field.title = BUSY[state]?.(chosen) ?? '';
     const name = R.systemName(chosen);
-    const line = el('span', 'emu-option emu-option--field');
+    field.className = 'rux--list-box__field';
+    field.dataset.console = chosen;
+    const grid = iconOf('#i-grid');
+    grid.setAttribute('width', '16');
+    grid.setAttribute('height', '16');
+    field.querySelector('.rux--list-box__label').replaceChildren(grid, el('span', 'rux--visually-hidden', name));
+    const label = $('emu-console-logo');
+    label.className = `emu-console__logo${BUSY[state] ? ` emu-kit--${state}` : ''}`;
+    label.title = BUSY[state]?.(chosen) ?? '';
+    const line = el('span', 'emu-option emu-option--logo');
     line.append(wordmarkOf(chosen) ?? el('span', 'emu-option__name', name));
     if (wordmarkOf(chosen)) line.append(el('span', 'rux--visually-hidden', name));
     if (state === 'away') line.append(el('span', 'rux--visually-hidden', ', not set up'));
-    const label = field.querySelector('.rux--list-box__label');
-    const last = label.querySelector('.emu-option--field:not(.emu-option--leaving)');
+    const last = label.querySelector('.emu-option--logo:not(.emu-option--leaving)');
     label.replaceChildren(line);
     if (turn && drawn && drawn !== chosen && last && !calm()) {
       last.classList.add('emu-option--leaving');
@@ -398,7 +405,7 @@
     toneTile();
   }
   // THE ARROWS turn to the console before or after, as the Left and Right
-  // keys do on the field while its list is shut. The logo leaving slides
+  // keys do on the consoles' button while its list is shut. The logo leaving slides
   // 48px that way and fades, on Carbon's exit curve over 150ms, as the one
   // arriving slides in from the other side on the entrance curve over 240ms.
   function turnBy(by) {
@@ -421,13 +428,13 @@
     if (system) choose(system);
     renderPicker();
   });
-  $('emu-consoles-pick').addEventListener('contextmenu', e => { if (!helper || !chosen) return; e.preventDefault(); openMenu(e.currentTarget); });
-  // The room below the field, which app.css lets the list of consoles fill,
+  $('emu-console-logo').addEventListener('contextmenu', e => { if (!helper || !chosen) return; e.preventDefault(); openMenu(e.currentTarget); });
+  // The room below the tile, which app.css lets the list of consoles fill,
   // so it shows as many as fit and always opens downward, over the wall:
   // read as the page lays out, and again just before a press opens it.
   const roomBelow = () => {
     const box = $('emu-consoles-box');
-    box.style.setProperty('--emu-room', `${Math.max(0, Math.floor(window.innerHeight - box.getBoundingClientRect().bottom - 16))}px`);
+    box.style.setProperty('--emu-room', `${Math.max(0, Math.floor(window.innerHeight - box.closest('.emu-console').getBoundingClientRect().bottom - 16))}px`);
   };
   for (const type of ['pointerdown', 'keydown']) $('emu-consoles-box').addEventListener(type, roomBelow, true);
   window.addEventListener('resize', roomBelow);
@@ -1139,8 +1146,8 @@
   function padSlot(player, first, sub, kind, open, action, pic = null) {
     const li = el('li', `emu-slot emu-slot--${kind}`);
     const mark = el('span', 'emu-slot__mark');
-    const number = el('span', 'emu-slot__number');
-    number.append(el('span', 'rux--visually-hidden', 'Player '), String(player));
+    // Its place in the row says which player it is; the number is read aloud.
+    const number = el('span', 'rux--visually-hidden', `Player ${player}`);
     const plain = () => {
       const icon = iconOf('#i-game--console');
       icon.setAttribute('width', '20');
@@ -1151,8 +1158,8 @@
     if (pic) {
       const img = el('img', 'emu-slot__pic');
       Object.assign(img, { src: pic, alt: '', decoding: 'async' });
-      // The mark takes the picture's shape, so the number sits on its corner;
-      // kept by its address, so a box drawn again has it before it loads.
+      // The mark takes the picture's shape, kept by its address, so a box
+      // drawn again has it before it loads.
       const shape = () => mark.style.setProperty('--emu-pic-shape', picShapes.get(pic));
       if (picShapes.has(pic)) shape();
       img.addEventListener('load', () => { picShapes.set(pic, `${img.naturalWidth} / ${img.naturalHeight}`); shape(); });

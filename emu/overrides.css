@@ -45,22 +45,21 @@
 /* The console's dropdown, its arrows and Settings are cells of its tile:
    square and with no fill or edge of their own in every theme, where Design
    rounds a button and fills or lines a dropdown in the themes that do, so a
-   cell's hover is square against the cell beside it. Under the pointer the dropdown takes
-   Carbon's hover for a ghost button, as the arrows and Settings do, where
-   Carbon's hover layer is a solid block over the tile's tones. */
-.emu-console .rux--list-box.rux--dropdown.rux--dropdown--inline { border-radius: 0; background-color: transparent; box-shadow: none; }
+   cell's hover is square against the cell beside it. Under the pointer the
+   dropdown takes Carbon's hover for a ghost button, as the arrows and
+   Settings do, where Carbon's hover layer is a solid block over the tile's
+   tones. */
+.emu-console .rux--list-box.rux--dropdown.rux--dropdown--inline { border-radius: 0; border-end-start-radius: var(--emu-tile-radius, 0); background-color: transparent; box-shadow: none; }
 .emu-console .rux--list-box.rux--dropdown.rux--dropdown--inline:not(.rux--list-box--expanded):hover { background-color: var(--rux-background-hover); }
 .emu-console .rux--btn.emu-turn__step, .emu-console .rux--btn.emu-console__settings { border-radius: 0; }
-/* Its dropdown is as tall as the tile's top, past the 48px Carbon's
-   dropdown stops at, so a logo taller than it is wide has room above and
-   below as a long one has, and as wide as the tile leaves between the two
-   arrows, the logo in its middle. It has no chevron: the arrows either side say
-   there are more. Its list opens at that width, as Design fits a list to
-   its field, not at Carbon's least width. */
-.emu-console .rux--list-box__wrapper--inline { display: block; }
+/* Its dropdown is the cell at the start of the foot, its field a grid in
+   the cell's middle, level with the foot's other controls, with no
+   chevron. Its list hangs under the tile and is as wide as it, by the
+   dropdown's `data-rux-anchor`, not as wide as the small field. */
+.emu-console .rux--list-box__wrapper--inline { display: block; block-size: 100%; }
 .emu-console .rux--dropdown { block-size: 100%; max-block-size: none; inline-size: 100%; }
 .emu-console .rux--list-box__menu-icon { display: none; }
-.emu-console .rux--list-box__field { inline-size: 100%; max-inline-size: none; block-size: 100%; padding: 0; }
+.emu-console .rux--list-box__field { inline-size: 100%; max-inline-size: none; block-size: 100%; padding: 0 0 var(--rux-spacing-05); }
 .emu-console .rux--dropdown--inline .rux--list-box__menu { min-inline-size: 0; max-inline-size: none; }
 /* Its list is a grid of logos, three a row, every console at once where the
    window has room below it, and scrolls only past that, so it always opens

@@ -39,12 +39,12 @@
 
 /* The console's dropdown is shaped as the tile's other controls are. */
 .emu-console .rux--dropdown--inline { border-radius: var(--emu-kit-radius, 0); }
-/* Its dropdown is Carbon's large height, 48px, and as wide as the tile,
-   the logo in its middle. It has no chevron: the shelf under it, with its
-   arrows and the consoles either side, says there are more. Its list opens
-   at that width, as Design fits a list to its field, not at Carbon's least
-   width. */
-.emu-console .rux--dropdown { block-size: var(--rux-layout-size-height-lg); max-block-size: var(--rux-layout-size-height-lg); inline-size: 100%; }
+/* Its dropdown is 96px tall, past the 48px Carbon's dropdown stops at, so
+   a logo has room, and as wide as the tile leaves between the two arrows,
+   the logo in its middle. It has no chevron: the arrows either side say
+   there are more. Its list opens at that width, as Design fits a list to
+   its field, not at Carbon's least width. */
+.emu-console .rux--dropdown { block-size: 6rem; max-block-size: 6rem; inline-size: 100%; }
 .emu-console .rux--list-box__menu-icon { display: none; }
 .emu-console .rux--list-box__field { inline-size: 100%; max-inline-size: none; block-size: 100%; padding: 0; }
 .emu-console .rux--dropdown--inline .rux--list-box__menu { min-inline-size: 0; max-inline-size: none; }

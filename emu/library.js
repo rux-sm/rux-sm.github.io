@@ -288,13 +288,12 @@
   // THE CONSOLES, Carbon's inline dropdown, which Design's list-box.js opens
   // and moves in: its field the chosen console's logo, in its own colours
   // where brand/wordmarks/ has them; its options every console's logo, a
-  // grid of them under the field, the chosen one selected. Under the field
-  // is the shelf: the chosen console's drawing in pixels, from
-  // brand/consoles/, which shakes its head when the console refuses, between
-  // the console before it and the one after, each a button that chooses it,
-  // and an arrow at each end that does the same. One not set up is faded in
-  // the list, and one being set up or removed fades on and off.
-  const kitOf = system => (system === chosen ? $('emu-console-kit') : null);
+  // grid of them under the field, the chosen one selected. The field's logo
+  // shakes its head when the console refuses, and an arrow each side of the
+  // field turns to the console before or after. One not set up is faded in
+  // the list, and one being set up or removed fades on and off, in the list
+  // and in the field.
+  const kitOf = system => (system === chosen ? $('emu-consoles-pick') : null);
   function renderConsoles() {
     redraw($('emu-consoles'), ...consoles().map(system => {
       const state = stateOf(system);
@@ -329,14 +328,17 @@
   // The console `by` places from the chosen one, round the list's two ends.
   const beside = by => { const all = consoles(); return all[(all.indexOf(chosen) + by + all.length) % all.length]; };
   let washFor = null;
+  // Which way the arrows last turned, -1 or 1, until the field has drawn it,
+  // and the console the field last drew.
+  let turn = 0, drawn = null;
   // The field: the chosen console's logo, else its name, and its name for a
-  // screen reader, which the wall's heading carries too; then the shelf and
+  // screen reader, which the wall's heading carries too; then the arrows and
   // the wash of colour behind the tile.
   function renderPicker() {
     if (!chosen) return;
     const field = $('emu-consoles-pick');
     const state = stateOf(chosen);
-    field.className = 'rux--list-box__field';
+    field.className = `rux--list-box__field${BUSY[state] ? ` emu-kit--${state}` : ''}`;
     field.dataset.console = chosen;
     field.title = BUSY[state]?.(chosen) ?? '';
     const name = R.systemName(chosen);
@@ -344,21 +346,21 @@
     line.append(wordmarkOf(chosen) ?? el('span', 'emu-option__name', name));
     if (wordmarkOf(chosen)) line.append(el('span', 'rux--visually-hidden', name));
     if (state === 'away') line.append(el('span', 'rux--visually-hidden', ', not set up'));
-    field.querySelector('.rux--list-box__label').replaceChildren(line);
-    $('emu-console-kit').className = `emu-console__kit emu-kit--${state}`;
-    $('emu-console-art').src = `brand/consoles/${chosen}.png`;
-    $('emu-games-h').textContent = name;
-    // With one console there is nothing to step to, so the shelf holds it alone.
-    const alone = consoles().length < 2;
-    for (const [id, by] of [['emu-shelf-before', -1], ['emu-shelf-after', 1]]) {
-      const near = $(id), system = beside(by);
-      near.hidden = alone;
-      near.dataset.console = system;
-      near.title = R.systemName(system);
-      near.setAttribute('aria-label', R.systemName(system));
-      near.firstElementChild.src = `brand/consoles/${system}.png`;
+    const label = field.querySelector('.rux--list-box__label');
+    const last = label.querySelector('.emu-option--field:not(.emu-option--leaving)');
+    label.replaceChildren(line);
+    if (turn && drawn && drawn !== chosen && last && !calm()) {
+      last.classList.add('emu-option--leaving');
+      label.append(last);
+      last.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-turn * 48}px)`, opacity: 0 }], { duration: 150, easing: 'cubic-bezier(0.2, 0, 1, 0.9)', fill: 'forwards' })
+        .finished.then(() => last.remove(), () => last.remove());
+      line.animate([{ transform: `translateX(${turn * 48}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(0, 0, 0.38, 0.9)' });
     }
-    $('emu-shelf-back').hidden = $('emu-shelf-on').hidden = alone;
+    turn = 0;
+    drawn = chosen;
+    $('emu-games-h').textContent = name;
+    // With one console there is nothing to turn to.
+    $('emu-turn-back').hidden = $('emu-turn-on').hidden = consoles().length < 2;
     // The wash changes once the chosen console's has loaded, so the tile
     // keeps the last one until then, and keeps none for a console without one.
     if (washFor !== chosen) {
@@ -369,11 +371,23 @@
       next.src = `brand/screenscraper/background/${system}.jpg`;
     }
   }
-  for (const id of ['emu-shelf-before', 'emu-shelf-after']) $(id).addEventListener('click', e => choose(e.currentTarget.dataset.console));
-  $('emu-shelf-back').addEventListener('click', () => choose(beside(-1)));
-  $('emu-shelf-on').addEventListener('click', () => choose(beside(1)));
-  // A press on the chosen console's drawing opens the list, as its logo does.
-  $('emu-console-kit').addEventListener('click', () => $('emu-consoles-pick').click());
+  // THE ARROWS turn to the console before or after, as the Left and Right
+  // keys do on the field while its list is shut. The logo leaving slides
+  // 48px that way and fades, on Carbon's exit curve over 150ms, as the one
+  // arriving slides in from the other side on the entrance curve over 240ms.
+  function turnBy(by) {
+    if (consoles().length < 2) return;
+    turn = by;
+    choose(beside(by));
+  }
+  $('emu-turn-back').addEventListener('click', () => turnBy(-1));
+  $('emu-turn-on').addEventListener('click', () => turnBy(1));
+  $('emu-consoles-pick').addEventListener('keydown', e => {
+    const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!by || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || window.Rux.listBox.isOpen($('emu-consoles-box'))) return;
+    e.preventDefault();
+    turnBy(by);
+  });
   // A console chosen from the list, or the chosen one again, which Design's
   // list-box.js wrote over the field as text.
   $('emu-consoles-box').addEventListener('rux:listbox-selected', e => {
@@ -427,30 +441,6 @@
     window.Rux.menu.open(menu, trigger);
   }
   $('emu-console-settings').addEventListener('click', e => { if (chosen) openMenu(e.currentTarget); });
-  // THE CHOSEN DRAWING STANDS FOUR CSS PIXELS A PIXEL, a whole number of
-  // device pixels on every screen, a 32px drawing 128px tall, on the shelf.
-  // Where the shelf is lower than that, as under 42rem, it takes the most
-  // whole device pixels a pixel that fit: on a screen of two device pixels a
-  // CSS pixel, a 32px drawing on a 64px shelf stands at two. The consoles
-  // beside it stand at half the room, so half its size. The shelf's height
-  // is its own, so a drawing never sets it.
-  const MOST = 4;
-  function fitTo(img, room, most = MOST) {
-    if (!img?.naturalHeight) return;
-    const d = window.devicePixelRatio || 1;
-    const scale = Math.max(1, Math.min(most * d, Math.floor((room * d) / img.naturalHeight)));
-    img.style.zoom = String(scale / d);
-  }
-  function fitArt() {
-    const room = $('emu-shelf').clientHeight - 8;
-    if (room <= 0) return;
-    fitTo($('emu-console-art'), room);
-    for (const id of ['emu-shelf-before', 'emu-shelf-after']) fitTo($(id).firstElementChild, room / 2, MOST / 2);
-  }
-  for (const img of $('emu-shelf').querySelectorAll('.emu-console__art')) img.addEventListener('load', fitArt);
-  const fitting = new ResizeObserver(fitArt);
-  fitting.observe($('emu-shelf'));
-
   // THE WALL, the chosen console's games as covers, under the console's
   // wordmark, or its name.
   let marks = new Map();

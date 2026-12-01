@@ -7,9 +7,7 @@ type: how-to
 A console's pixel drawing is a PNG in `brand/consoles/` named for its system
 as `R.SYSTEMS` in `app.js` names it: `snes.png`, `gba.png`, `psx.png`, drawn
 to be shown pixel for pixel in its own colours, the same in every theme.
-The Library's console tile stands the chosen console's on its shelf, four
-screen pixels a pixel, between the console before it and the one after at
-half that, or all three smaller where the shelf is lower, as on a phone. You draw it in
+No page of Emu shows it for now. You draw it in
 Sprites, the site's pixel editor at `/sprites/`,
 in Sprites' palette, `sprites/palette.json`. The drawing itself is kept in
 `sprites/art/`, and Sprites writes the console's PNG from it, as
@@ -47,8 +45,8 @@ height before width, so it is drawn 30 rows tall, from row 2 to the
 bottom row, and as wide as its shape allows at that height: 28 for the
 3DS and the DS Lite, 30 for the first DS, which is wider and chunkier.
 
-Emu draws each file at its own size, so a drawing from before the 32 by 32
-canvas, 36 by 24 or narrower, shows at that size until it is drawn again.
+A drawing from before the 32 by 32 canvas, 36 by 24 or narrower, stands
+uneven beside the others until it is drawn again.
 
 ## The small parts
 
@@ -58,7 +56,7 @@ slots, and the N64's 3 by 3, round.
 
 A handheld's or a controller's buttons have no room for that, so each is
 one pixel. Its face buttons and its D-pad each make a plus, 3 by 3, two
-tones darker than the face around them so they show at the tile's size.
+tones darker than the face around them so they show at a small size.
 
 ## Steps
 

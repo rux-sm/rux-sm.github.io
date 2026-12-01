@@ -193,24 +193,19 @@
                  page's one place for words. -->
             <div class="emu-console" role="group" aria-label="Console">
               <div class="emu-console__frame" aria-hidden="true"><img class="emu-console__wash" id="emu-console-wash" alt=""></div>
-              <div class="rux--list-box__wrapper rux--dropdown__wrapper--inline rux--list-box__wrapper--inline emu-console__name">
-                <label class="rux--label rux--visually-hidden" id="emu-consoles-label">Console</label>
-                <div class="rux--dropdown rux--list-box rux--dropdown--inline rux--layout--size-md" id="emu-consoles-box">
-                  <button type="button" class="rux--list-box__field" id="emu-consoles-pick" role="combobox" aria-labelledby="emu-consoles-label emu-consoles-pick" aria-expanded="false" aria-haspopup="listbox" aria-controls="emu-consoles">
-                    <span class="rux--list-box__label"><span class="rux--skeleton__text emu-skel-title" aria-hidden="true"></span></span>
-                    <div class="rux--list-box__menu-icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg></div>
-                  </button>
-                  <ul class="rux--list-box__menu" id="emu-consoles" role="listbox" aria-labelledby="emu-consoles-label" hidden></ul>
+              <div class="emu-turn">
+                <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm emu-turn__step" id="emu-turn-back" aria-label="Previous console" title="Previous console"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--left"/></svg></button>
+                <div class="rux--list-box__wrapper rux--dropdown__wrapper--inline rux--list-box__wrapper--inline emu-console__name">
+                  <label class="rux--label rux--visually-hidden" id="emu-consoles-label">Console</label>
+                  <div class="rux--dropdown rux--list-box rux--dropdown--inline rux--layout--size-md" id="emu-consoles-box">
+                    <button type="button" class="rux--list-box__field" id="emu-consoles-pick" role="combobox" aria-labelledby="emu-consoles-label emu-consoles-pick" aria-expanded="false" aria-haspopup="listbox" aria-controls="emu-consoles">
+                      <span class="rux--list-box__label"><span class="rux--skeleton__text emu-skel-title" aria-hidden="true"></span></span>
+                      <div class="rux--list-box__menu-icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg></div>
+                    </button>
+                    <ul class="rux--list-box__menu" id="emu-consoles" role="listbox" aria-labelledby="emu-consoles-label" hidden></ul>
+                  </div>
                 </div>
-              </div>
-              <div class="emu-shelf" id="emu-shelf">
-                <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm emu-shelf__step" id="emu-shelf-back" aria-label="Previous console" title="Previous console"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--left"/></svg></button>
-                <div class="emu-shelf__row">
-                  <button type="button" class="emu-shelf__near" id="emu-shelf-before"><img class="emu-console__art" alt=""></button>
-                  <div class="emu-console__kit" id="emu-console-kit"><span class="rux--skeleton__placeholder emu-skel-art" aria-hidden="true"></span><img class="emu-console__art" id="emu-console-art" alt=""></div>
-                  <button type="button" class="emu-shelf__near" id="emu-shelf-after"><img class="emu-console__art" alt=""></button>
-                </div>
-                <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm emu-shelf__step" id="emu-shelf-on" aria-label="Next console" title="Next console"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg></button>
+                <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm emu-turn__step" id="emu-turn-on" aria-label="Next console" title="Next console"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg></button>
               </div>
               <div class="emu-console__foot">
                 <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg emu-console__settings" id="emu-console-settings" aria-label="Settings" title="Settings" aria-haspopup="true" aria-expanded="false" aria-controls="emu-console-menu" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-settings"/></svg></button>

@@ -68,7 +68,7 @@
     + 'trips(id,destination,confirmed,trip_type,start_date,end_date,return_start_date,return_end_date,spot_time,cancelled_at,'
     + 'trip_legs(id,leg,kind,start_date,end_date,bus_count,created_at,trip_routes(id,position,name)),'
     + 'trip_contacts(id,position,leg_id,contact_id,name,phone),'
-    + 'trip_stops(leg,route_id,type,name,address,spot,depart_prev,position),trip_documents(id,label,created_at,leg,leg_id)))';
+    + 'trip_stops(leg,route_id,type,name,address,spot,depart_prev,position),trip_documents(id,label,created_at,leg,leg_id,route_id)))';
   const Shape = window.SchedulerTripShape;
 
   let driver = null;
@@ -100,7 +100,8 @@
       const stops = Shape.stopsOfRoute(trip, a.route_id);
       const pickup = stops.find(s => s.type === 'pickup') || {};
       const back = [...stops].reverse().find(s => s.type === 'return') || {};
-      const itinerary = Shape.itineraryFor(trip, shaped.id);
+      // The itinerary the driver's own route is handed.
+      const itinerary = Shape.itineraryFor(trip, a.route_id || shaped.id);
       const partner = activeSeats(a).find(d => (d.role || 'driver') === 'driver' && String(d.driver_id) !== String(driver.id));
       return {
         key: `${trip.id}:${shaped.id}`, assignmentId: a.id, trip, legId: shaped.id, leg, inbound, role: row.role || 'driver',

@@ -39,8 +39,8 @@
   const Week = () => window.SchedulerWeek;
   // A trip's legs by their keys, in date order.
   const legsOf = trip => Week().legsOf(trip).map(l => l.key);
-  // The first leg's itinerary, which a later leg is handed too until it has its own.
-  const hasItinerary = trip => !!window.SchedulerTripShape.itineraryFor(trip, legsOf(trip)[0]);
+  // The first leg's itinerary, handed to each of its routes, which a later leg is handed too until it has its own.
+  const hasItinerary = trip => window.SchedulerTripShape.hasItinerary(trip, legsOf(trip)[0]);
   // A requirement the trip carries, from its tags, or the old column before it had them.
   const wants = (trip, id) => trip.trip_reqs?.[id] === true;
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;

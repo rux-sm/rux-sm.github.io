@@ -165,9 +165,9 @@
     busesOfKey: legBuses, onLegKey: onLeg, onRouteKey: onRoute, stopsOfKey: stopsOf,
   } = SHAPE;
   /* A ROUTE'S PAPERS. On a leg of more than one route, a copy is named by
-     its route's id, which `legRow` finds the leg of, so the leg's days, files
-     and contacts are the route's too; its stops and vehicles are the route's
-     own. */
+     its route's id, which `legRow` finds the leg of, so the leg's days and
+     contacts are the route's too; its stops, vehicles and itinerary are the
+     route's own, the leg's itinerary standing in where it has none. */
   // A route's name on a leg of more than one, `Route 2` where it has none; null otherwise.
   const routeName = (trip, key) => {
     const l = legRow(trip, key);
@@ -190,9 +190,10 @@
     const leg = legOfVehicle(trip, a);
     return (legRow(trip, leg)?.routes.length ?? 0) > 1 && namesRoute(trip, a?.route_id) ? a.route_id : leg;
   };
-  // The leg's papers, its day-of contacts and its itinerary, as trip-shape.js hands them.
+  /* The leg's papers, as trip-shape.js hands them: its day-of contacts, and
+     the itinerary of the route a key names, or of the leg's first route. */
   const legContacts = (trip, leg) => SHAPE.contactsFor(trip, legRow(trip, leg)?.id);
-  const legItinerary = (trip, leg) => SHAPE.itineraryFor(trip, legRow(trip, leg)?.id);
+  const legItinerary = (trip, leg) => SHAPE.itineraryFor(trip, leg);
 
   /* The contacts the envelope carries are the leg's day-of contacts: the
      first as Contact and the second as Backup, the room a 6 by 9 envelope
@@ -2821,7 +2822,7 @@
       columns: [
         'quoted_price', 'est_miles', 'booking_contact_email',
         'trip_quote_lines(position,kind,leg,item,description,quantity,cost,amount,cost_typed,miles,dead_miles,rate)',
-        'trip_documents(label,leg,leg_id,created_at)',
+        'trip_documents(label,leg,leg_id,route_id,created_at)',
         'customers:customer_id(name,bill_to,usual:usual_location_id(address))',
       ],
       /* LETTER, AND NOT `exact`. The envelope must come out on one envelope;

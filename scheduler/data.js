@@ -435,7 +435,7 @@
     'trip_prep(driver_info_sent,driver_info_sent_at,qb_estimate,qb_export)',
     // The trip's documents: the itinerary shortcut, the bar's mark, the Files tab
     // and the itinerary panel, which frames the file at its path.
-    'trip_documents(id,label,created_at,file_name,file_path,file_size,leg,leg_id)',
+    'trip_documents(id,label,created_at,file_name,file_path,file_size,leg,leg_id,route_id)',
     // Set from the Checklist or the Files tab; a trip that does not need an
     // itinerary is not marked.
     'itinerary_not_needed',
@@ -4334,6 +4334,9 @@
     : legDay(SHAPE.legOf(trip, legId)?.start) || 'A leg with no day');
   // The same in a sentence: the pickup, or Mon, Nov 2.
   const fileLegPhrase = (trip, legId) => (twoWaySplit(trip) ? `the ${fileLegName(trip, legId).toLowerCase()}` : fileLegName(trip, legId));
+  // A route's own itinerary, named by its route.
+  const routeTag = (trip, place) => ({ code: filePlaceName(trip, place), tone: 'rux--tag--teal',
+    title: `${routeNameOf(trip, place.routeId)}'s own itinerary, handed to that route's drivers alone` });
   function legTag(trip, legId) {
     const first = legId === SHAPE.firstLeg(trip)?.id;
     if (twoWaySplit(trip)) return first ? SPLIT_TAGS.first : SPLIT_TAGS.later;
@@ -4342,10 +4345,40 @@
       title: first ? `${day}'s itinerary, which a day without its own is handed too` : `${day}'s itinerary` };
   }
   /* A split's itineraries always say their leg. Any other trip's say it once
-     a later leg has one of its own, since until then the one itinerary is
-     every day's. */
-  const legsTagged = trip => SHAPE.legsOf(trip).length > 1 && (SHAPE.isSplit(trip)
-    || SHAPE.allItineraries(trip).some(d => docLegOf(trip, d) !== SHAPE.firstLeg(trip)?.id));
+     a later leg or a route has one of its own, since until then the one
+     itinerary is every day's and every route's. */
+  const legsTagged = trip => (SHAPE.legsOf(trip).length > 1 && (SHAPE.isSplit(trip)
+    || SHAPE.allItineraries(trip).some(d => docLegOf(trip, d) !== SHAPE.firstLeg(trip)?.id)))
+    || SHAPE.allItineraries(trip).some(d => docRouteOf(trip, d));
+
+  /* AN ITINERARY MAY BE ONE ROUTE'S, on a leg of more than one: a group's
+     own sheet, handed to that route's drivers alone, where the leg's is
+     every other route's. A place is a leg, every route on it, or one route
+     of a leg of more than one, `{ legId, routeId }`. */
+  const docRouteOf = (trip, doc) => {
+    const leg = doc.route_id ? SHAPE.legOfRoute(trip, doc.route_id) : null;
+    return leg && leg.routes.length > 1 ? doc.route_id : null;
+  };
+  const docPlaceOf = (trip, doc) => ({ legId: docLegOf(trip, doc), routeId: docRouteOf(trip, doc) });
+  const routeNameOf = (trip, routeId) => {
+    const leg = SHAPE.legOfRoute(trip, routeId);
+    const at = leg ? leg.routes.findIndex(r => r.id === routeId) : -1;
+    return at < 0 ? 'A route' : routeLabel(leg.routes[at], at);
+  };
+  // Every place an itinerary can go: each leg, then each route of a leg of more than one.
+  const filePlaces = trip => SHAPE.legsOf(trip).flatMap(l => [{ legId: l.id, routeId: null },
+    ...(l.routes.length > 1 ? l.routes.map(r => ({ legId: l.id, routeId: r.id })) : [])]);
+  // A place's name: its leg's, `Every route` or `Every route on Mon, Nov 2` on a leg of more than one route, or its route's, with its leg's on a trip of more.
+  function filePlaceName(trip, { legId, routeId }) {
+    const legs = SHAPE.legsOf(trip).length > 1;
+    if (routeId) return `${routeNameOf(trip, routeId)}${legs ? `, ${fileLegName(trip, legId)}` : ''}`;
+    if ((SHAPE.legOf(trip, legId)?.routes.length ?? 0) > 1) return `Every route${legs ? ` on ${fileLegPhrase(trip, legId)}` : ''}`;
+    return fileLegName(trip, legId);
+  }
+  const filePlacePhrase = (trip, place) => (place.routeId ? filePlaceName(trip, place)
+    : (SHAPE.legOf(trip, place.legId)?.routes.length ?? 0) > 1 ? filePlaceName(trip, place).replace(/^Every/, 'every')
+      : fileLegPhrase(trip, place.legId));
+  const sameFilePlace = (a, b) => a.legId === b.legId && (a.routeId ?? null) === (b.routeId ?? null);
 
   const fileSize = n => {
     const bytes = Number(n);
@@ -4353,22 +4386,24 @@
     return bytes < 1048576 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1048576).toFixed(1)} MB`;
   };
 
-  /* On a trip of more than one leg an itinerary's menu moves it to any other
-     leg, an earlier version's too, and its tag names its leg while
-     `tagged`. */
+  /* On a trip of more than one leg, or with a leg of more than one route, an
+     itinerary's menu moves it to any other place, an earlier version's too,
+     and its tag names its place while `tagged`. */
   const fileRow = (trip, doc, previous, tagged) => {
     const name = doc.file_name || doc.label || 'File';
     const when = uploadedOn(doc.created_at);
-    const legged = SHAPE.legsOf(trip).length > 1 && SHAPE.isItinerary(doc);
-    const on = legged ? docLegOf(trip, doc) : null;
-    const moves = legged ? SHAPE.legsOf(trip).filter(l => l.id !== on).map(l => ({
-      label: `Move to ${twoWaySplit(trip) ? fileLegName(trip, l.id).toLowerCase() : fileLegName(trip, l.id)}`,
-      run: () => moveFrom(trip, doc, l.id),
+    const legged = filePlaces(trip).length > 1 && SHAPE.isItinerary(doc);
+    const on = legged ? docPlaceOf(trip, doc) : null;
+    const moves = legged ? filePlaces(trip).filter(place => !sameFilePlace(place, on)).map(place => ({
+      label: `Move to ${place.routeId ? filePlaceName(trip, place)
+        : (SHAPE.legOf(trip, place.legId)?.routes.length ?? 0) > 1 ? filePlacePhrase(trip, place)
+          : twoWaySplit(trip) ? fileLegName(trip, place.legId).toLowerCase() : fileLegName(trip, place.legId)}`,
+      run: () => moveFrom(trip, doc, place),
     })) : [];
     const li = listRow({
       name: docTypeName(doc),
-      tag: previous ? (legged ? { ...PREVIOUS_TAG, title: `An earlier itinerary for ${fileLegPhrase(trip, on)}` } : PREVIOUS_TAG)
-        : legged && tagged ? legTag(trip, on) : null,
+      tag: previous ? (legged ? { ...PREVIOUS_TAG, title: `An earlier itinerary for ${filePlacePhrase(trip, on)}` } : PREVIOUS_TAG)
+        : legged && tagged ? (on.routeId ? routeTag(trip, on) : legTag(trip, on.legId)) : null,
       meta: [when, fileSize(doc.file_size)].filter(Boolean).join(' · '),
       title: name,
       openLabel: `Open ${name}${when ? `, uploaded ${when}` : ''}`,
@@ -4490,22 +4525,40 @@
   /* What is this file? Asked once a PDF is dropped or picked: the types as
      radio buttons with none picked, so a file is never labelled by accident,
      and Add file stays disabled until one is. Something else opens a Name
-     field whose words become the file's label. Add file hands the label on;
-     Cancel or the close adds nothing. */
+     field whose words become the file's label. Add file hands the label on,
+     with an itinerary's route; Cancel or the close adds nothing. */
   const fileTypeModal = document.getElementById('scheduler-file-type-modal');
   const fileTypeGroup = document.getElementById('scheduler-file-type-group');
   const fileTypeOther = document.getElementById('scheduler-file-type-other');
   const fileTypeInput = document.getElementById('scheduler-file-type-label');
   const fileTypeAdd = document.getElementById('scheduler-file-type-add');
   const fileTypeLeg = document.getElementById('scheduler-file-type-leg');
-  // An itinerary added on a split trip is the leg on screen's, and the dialog says which.
+  const fileTypeRoute = document.getElementById('scheduler-file-type-route');
+  /* An itinerary added on a split trip is the leg on screen's, and the dialog
+     says which. On a leg of more than one route it asks For: Every route, or
+     one route alone, the route on screen first picked, since one group's
+     own sheet is the one most often sent. */
   const drawFileTypeLeg = () => {
     if (!fileTypeLeg) return;
-    const leg = pickedFileType() === 'Itinerary' ? viewWord() : null;
+    const itinerary = pickedFileType() === 'Itinerary';
+    const trip = itinerary && editing && !editing.creating ? shapedTrip(editing.id) : null;
+    const routes = trip ? SHAPE.legOf(trip, screenKey())?.routes ?? [] : [];
+    if (fileTypeRoute && routes.length > 1) {
+      const was = fileTypeRoute.querySelector('select')?.value;
+      const onScreen = routes.some(r => r.id === editing.route?.routeId) ? editing.route.routeId : '';
+      fileTypeRoute.replaceChildren(selectField('scheduler-file-type-for', 'For', was ?? onScreen,
+        [['', 'Every route'], ...routes.map((r, i) => [r.id, routeLabel(r, i)])]));
+    } else fileTypeRoute?.replaceChildren();
+    if (fileTypeRoute) fileTypeRoute.hidden = routes.length < 2;
+    // A route's own itinerary is that route's alone, so the pickup is not handed it.
+    const leg = itinerary ? viewWord() : null;
     fileTypeLeg.hidden = !leg;
     fileTypeLeg.textContent = leg === 'return' ? 'This itinerary goes to the pickup, the leg on screen.'
-      : 'This itinerary goes to the drop-off, the leg on screen. The pickup is handed it too until it has its own.';
+      : pickedFileRoute() ? 'This itinerary goes to the drop-off, the leg on screen.'
+        : 'This itinerary goes to the drop-off, the leg on screen. The pickup is handed it too until it has its own.';
   };
+  // The route picked for an itinerary alone, or null for every route on the leg.
+  const pickedFileRoute = () => (fileTypeRoute && !fileTypeRoute.hidden ? fileTypeRoute.querySelector('select')?.value || null : null);
   let fileTypeDone = null;
   for (const [value, name] of [...DOC_TYPES, [DOC_OTHER, 'Something else']]) {
     const id = `scheduler-file-type-${value.toLowerCase().replace(/\W+/g, '-')}`;
@@ -4523,6 +4576,7 @@
   }
   if (fileTypeInput) fileTypeInput.maxLength = DOC_LABEL_MAX;
   const pickedFileType = () => fileTypeGroup?.querySelector('input:checked')?.value ?? '';
+  fileTypeRoute?.addEventListener('change', drawFileTypeLeg);
   fileTypeGroup?.addEventListener('change', () => {
     drawFileTypeLeg();
     fileTypeAdd.disabled = !pickedFileType();
@@ -4537,6 +4591,7 @@
     for (const input of fileTypeGroup.querySelectorAll('input')) input.checked = false;
     fileTypeAdd.disabled = true;
     fileTypeOther.hidden = true;
+    fileTypeRoute?.replaceChildren();
     drawFileTypeLeg();
     fileTypeInput.value = '';
     nameError(fileTypeInput, '');
@@ -4553,9 +4608,10 @@
       return;
     }
     const done = fileTypeDone;
+    const route = picked === 'Itinerary' ? pickedFileRoute() : null;
     fileTypeDone = null;
     window.Rux?.modal?.close?.(fileTypeModal);
-    done?.(label);
+    done?.(label, route);
   };
   fileTypeAdd?.addEventListener('click', finishFileType);
   fileTypeInput?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); finishFileType(); } });
@@ -4575,9 +4631,9 @@
         fileItem(progress, file.name).fail('Only PDF files can be added', 'Export the file as a PDF, then add it again.');
         return;
       }
-      askFileType(file.name, async label => {
+      askFileType(file.name, async (label, route) => {
         add.btn.disabled = true;
-        try { await uploadFrom(tripId, label, file, fileItem(progress, file.name), legOnScreen()); }
+        try { await uploadFrom(tripId, label, file, fileItem(progress, file.name), legOnScreen(), route); }
         finally { add.btn.disabled = false; }
       });
     };
@@ -7985,7 +8041,8 @@
      document panel, which is where its Printed tick is made. */
   function goToTripPart(action, leg = null) {
     if (action === 'forms') { openForms(selectedBar()); return; }
-    if (action === 'itinerary') { openLegItinerary({ trip: editing?.id, leg }, selectedBar()); return; }
+    // The selected bar's route, where it is on that leg.
+    if (action === 'itinerary') { openLegItinerary({ trip: editing?.id, leg, route: selectedBar()?.dataset.routeId || null }, selectedBar()); return; }
     // The Contact list, where a driver is called and marked as told.
     if (action === 'contacts') { const bar = selectedBar(); if (bar) openContactsFrom(bar, bar); return; }
     const tab = document.getElementById(`scheduler-tab-${action}`);
@@ -14634,7 +14691,7 @@
 
     if (item.id === 'scheduler-bar-menu-itinerary') {
       if (bar.dataset.itineraryId) openItinerary(bar);
-      else pickFile(file => uploadFrom(bar.dataset.tripId, 'Itinerary', file, null, barLeg(bar)));
+      else pickFile(file => uploadFrom(bar.dataset.tripId, 'Itinerary', file, null, barLeg(bar), barRoute(bar)));
       return;
     }
 
@@ -16025,12 +16082,14 @@
   /* WHAT A STORED ITINERARY MARKS. Opened from a Departures line or the
      checklist it is the sheet a leg's drivers are handed, so after a print
      the board asks, as the itinerary this app draws asks, and Yes writes
-     `itinerary_printed` on every seat of the leg, which the trip's checklist
+     `itinerary_printed` on every seat of the leg's routes handed that file, which the trip's checklist
      and Departures read. The toolbar carries no box for it, because the
      question is the one place it is marked. A file opened any other way
      marks nothing. */
-  function itineraryMarkOf(trip, leg) {
-    const rows = (trip?.trip_assignments || []).filter(a => legKeyOfVehicle(trip, a) === leg)
+  function itineraryMarkOf(trip, leg, doc) {
+    // The seats of the leg's routes handed this file, each route its own or its leg's.
+    const rows = (trip?.trip_assignments || []).filter(a => legKeyOfVehicle(trip, a) === leg
+      && SHAPE.itineraryFor(trip, a.route_id || leg)?.id === doc.id)
       .flatMap(a => a.trip_drivers || []).filter(seat => seat.driver_id);
     if (!rows.length) return null;
     const names = rows.map(seat => {
@@ -16915,17 +16974,22 @@
     openGenerated({ url: `print.html?${asks}`, kind: 'Form', note: '', opener, trip: trip ?? null });
   }
 
-  /* The itinerary a leg's drivers are handed, as a Departures line asks for
-     it: the file the customer sent, which is the sheet the office prints, with
-     the leg's seats to mark. A trip that has lost its file since the line was
-     drawn gets the itinerary this app draws. The leg is named by its key, or
-     by the old word an older link names it by, and none is the first leg. */
-  function openLegItinerary({ trip: id, leg, assignment, driver } = {}, opener = null) {
+  /* The itinerary a driver is handed, as a Departures line asks for it: the
+     file the customer sent for their bus's route, or with none for its leg,
+     which is the sheet the office prints, with the seats handed it to mark.
+     A trip that has lost its file since the line was drawn gets the
+     itinerary this app draws. The leg is named by its key, or by the old
+     word an older link names it by, and none is the first leg; the route by
+     the bus, `assignment`, or by `route`, a route on that leg, and with
+     neither the leg's first route is read. */
+  function openLegItinerary({ trip: id, leg, route = null, assignment, driver } = {}, opener = null) {
     // The trip in the editor may be off the week showing.
     const trip = panelIndex.trips.get(id) ?? (id && String(editing?.id) === String(id) ? editing.trip : null);
     const key = trip ? legByKey(trip, leg || 'outbound')?.key ?? leg : leg;
-    const doc = trip ? legItinerary(trip, key) : null;
-    if (doc) openDocument(doc, opener, trip, itineraryMarkOf(trip, key));
+    const bus = trip && assignment ? (trip.trip_assignments || []).find(a => String(a.id) === String(assignment)) : null;
+    const routeId = [bus?.route_id, route].find(r => r && trip && legKeyOfVehicle(trip, { route_id: r }) === key) ?? null;
+    const doc = trip ? legItinerary(trip, routeId || key) : null;
+    if (doc) openDocument(doc, opener, trip, itineraryMarkOf(trip, key, doc));
     else openTripForm({ form: 'driver-itinerary', layout: 'simple', trip: id, assignment, driver }, opener);
   }
 
@@ -17321,11 +17385,17 @@
     if (!trip || SHAPE.legsOf(trip).length < 2) return null;
     return (SHAPE.legOf(trip, key) ?? (['outbound', 'return'].includes(key) ? SHAPE.legOfWord(trip, key) : null))?.id ?? null;
   }
+  // The route an itinerary is filed on alone: one of the trip's saved routes, on a leg of more than one.
+  function docRouteId(tripId, routeId) {
+    const trip = routeId ? shapedTrip(tripId) : null;
+    return trip && (SHAPE.legOfRoute(trip, routeId)?.routes.length ?? 0) > 1 ? routeId : null;
+  }
 
   // Stores the file and adds its row. A row that fails takes the stored file
   // back out, so nothing is left behind. `legId` is the leg an itinerary is
-  // for, or null for the trip's.
-  async function storeDocument(tripId, label, file, legId = null) {
+  // for, or null for the trip's, and `routeId` the route it is for alone,
+  // whose leg the database files it on.
+  async function storeDocument(tripId, label, file, legId = null, routeId = null) {
     const fileName = await documentName(tripId, label);
     const path = `${tripId}/${Date.now()}/${fileName}`;
     const bucket = client.storage.from(DOC_BUCKET);
@@ -17334,8 +17404,8 @@
     try {
       const { data, error } = await withTimeout(client.from('trip_documents')
         .insert({ trip_id: tripId, label, file_name: fileName, file_path: path, file_size: file.size,
-          ...(legId ? { leg_id: legId } : { leg: null }) })
-        .select('id,label,created_at,file_name,file_path,file_size,leg,leg_id').single().then(r => r));
+          ...(legId ? { leg_id: legId } : { leg: null }), ...(routeId ? { route_id: routeId } : {}) })
+        .select('id,label,created_at,file_name,file_path,file_size,leg,leg_id,route_id').single().then(r => r));
       if (error) throw new Error(error.message);
       return data;
     } catch (err) {
@@ -17358,8 +17428,8 @@
     }
   }
 
-  async function uploadDocument(tripId, label, file, legId = null) {
-    const doc = await storeDocument(tripId, label, file, legId);
+  async function uploadDocument(tripId, label, file, legId = null, routeId = null) {
+    const doc = await storeDocument(tripId, label, file, legId, routeId);
     await recordFileHistory(tripId, 'document_uploaded', null, `${label} uploaded`,
       { documentId: doc.id, fileName: doc.file_name });
     return doc;
@@ -17379,7 +17449,7 @@
     try {
       const { data, error } = await withTimeout(client.from('trip_documents')
         .update({ file_name: fileName, file_path: path, file_size: file.size }).eq('id', old.id)
-        .select('id,label,created_at,file_name,file_path,file_size,leg,leg_id').single().then(r => r));
+        .select('id,label,created_at,file_name,file_path,file_size,leg,leg_id,route_id').single().then(r => r));
       if (error) throw new Error(error.message);
       doc = data;
     } catch (err) {
@@ -17401,25 +17471,28 @@
 
   // The leg a bar's upload goes to: its own, which docLegId keeps only on a trip of more than one.
   const barLeg = bar => bar.dataset.legKey || bar.dataset.leg || null;
+  // The route a bar's upload goes to alone: its own, which docRouteId keeps only on a leg of more than one.
+  const barRoute = bar => bar.dataset.routeId || null;
 
-  // An itinerary moved to another of its trip's legs, at once, as a replace is.
-  async function moveDocument(trip, doc, legId) {
-    const { error } = await withTimeout(client.from('trip_documents').update({ leg_id: legId }).eq('id', doc.id).then(r => r));
+  // An itinerary moved to another of its trip's places, a leg or a route, at once, as a replace is.
+  async function moveDocument(trip, doc, place) {
+    const { error } = await withTimeout(client.from('trip_documents').update({ leg_id: place.legId, route_id: place.routeId ?? null })
+      .eq('id', doc.id).then(r => r));
     if (error) throw new Error(error.message);
     await recordHistory(trip.id, 'updated',
-      [{ field: 'document_leg', label: 'Itinerary day', before: fileLegName(trip, docLegOf(trip, doc)), after: fileLegName(trip, legId) }],
+      [{ field: 'document_leg', label: 'Itinerary for', before: filePlaceName(trip, docPlaceOf(trip, doc)), after: filePlaceName(trip, place) }],
       null, { documentId: doc.id, fileName: doc.file_name });
   }
-  async function moveFrom(trip, doc, legId) {
+  async function moveFrom(trip, doc, place) {
     toast('working', 'Moving the itinerary…');
     try {
-      await moveDocument(trip, doc, legId);
+      await moveDocument(trip, doc, place);
     } catch (err) {
       toast('error', `The itinerary was not moved. ${err.message}`);
       return;
     }
     await refreshDocuments(trip.id);
-    toast('success', `The itinerary is for ${fileLegPhrase(trip, legId)} now.`);
+    toast('success', `The itinerary is for ${filePlacePhrase(trip, place)} now.`);
   }
 
   async function deleteDocument(tripId, doc) {
@@ -17454,7 +17527,7 @@
   async function refreshDocuments(tripId) {
     try {
       const { data, error } = await withTimeout(client.from('trip_documents')
-        .select('id,label,created_at,file_name,file_path,file_size,leg,leg_id').eq('trip_id', tripId).then(r => r));
+        .select('id,label,created_at,file_name,file_path,file_size,leg,leg_id,route_id').eq('trip_id', tripId).then(r => r));
       if (error) throw new Error(error.message);
       for (const trip of [panelArgs?.trip, panelIndex.trips.get(tripId)]) {
         if (trip?.id === tripId) trip.trip_documents = data || [];
@@ -17484,10 +17557,12 @@
   /* An upload from any entry point. `item` is the Files tab's Carbon file item
      when the upload started there; elsewhere the toasts say how it went. A PO
      or a contract fills its Billing row in the open editor. An itinerary goes
-     to `leg`, the leg on screen or the bar's, on a trip of more than one; the
-     toast says which. */
-  async function uploadFrom(tripId, label, file, item, leg = null) {
-    const legId = label === 'Itinerary' ? docLegId(tripId, leg) : null;
+     to `leg`, the leg on screen or the bar's, on a trip of more than one, and
+     to `route` alone, the one picked or the bar's, on a leg of more than one
+     route; the toast says which. */
+  async function uploadFrom(tripId, label, file, item, leg = null, route = null) {
+    const routeId = label === 'Itinerary' ? docRouteId(tripId, route) : null;
+    const legId = label === 'Itinerary' ? (routeId ? SHAPE.legOfRoute(shapedTrip(tripId), routeId).id : docLegId(tripId, leg)) : null;
     if (!(await isPdf(file))) {
       if (item) item.fail('Only PDF files can be added', 'Export the file as a PDF, then add it again.');
       else toast('error', 'Only PDF files can be added. Export it as a PDF first.');
@@ -17495,7 +17570,7 @@
     }
     if (!item) toast('working', `Uploading the ${docTypeName({ label }).toLowerCase()}…`);
     try {
-      await uploadDocument(tripId, label, file, legId);
+      await uploadDocument(tripId, label, file, legId, routeId);
     } catch (err) {
       if (item) item.fail('The file was not added', `${err.message} Try again.`);
       else toast('error', `The file was not added. ${err.message}`);
@@ -17505,7 +17580,7 @@
     if (editing?.id === tripId) fileFillsBilling(label);
     await refreshDocuments(tripId);
     const trip = legId ? shapedTrip(tripId) : null;
-    toast('success', `${file.name} was added ${trip ? `for ${fileLegPhrase(trip, legId)}` : 'to the trip'}.`);
+    toast('success', `${file.name} was added ${trip ? `for ${filePlacePhrase(trip, { legId, routeId })}` : 'to the trip'}.`);
     return true;
   }
 
@@ -17585,7 +17660,7 @@
       icon_for: bar => (bar.dataset.itineraryId ? '#m-attachment' : '#m-upload'),
       blocked: bar => (bar.dataset.itineraryId || client ? null : 'No itinerary yet'),
       run: bar => (bar.dataset.itineraryId ? openItinerary(bar)
-        : pickFile(file => uploadFrom(bar.dataset.tripId, 'Itinerary', file, null, barLeg(bar)))) },
+        : pickFile(file => uploadFrom(bar.dataset.tripId, 'Itinerary', file, null, barLeg(bar), barRoute(bar)))) },
   ];
   /* THE SHEET'S LISTS, Move to bus and Change driver: a menu dropped from the
      rest's Bus or Driver row, holding what the drag and the bar menu's Assign
@@ -18132,7 +18207,7 @@
         partner: partner ? (partner.short_name || partner.name) : '',
         from: legPickup.address || legPickup.name,
         to: inbound ? (legBack.address || legBack.name || '') : trip.destination, toYard: inbound,
-        itinerary: legItinerary(trip, leg)?.id || '',
+        itinerary: legItinerary(trip, a.route_id || leg)?.id || '',
       };
     };
     const changesOf = (c, lang) => window.SchedulerDriverJob?.changesSince(trip, leg, c.driverId, c.row,

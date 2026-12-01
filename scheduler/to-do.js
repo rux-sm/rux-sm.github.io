@@ -205,11 +205,11 @@
     'quote_sent_price', 'quote_sent_on',
     // What the follow-up rules read: the money, the itinerary and the updates.
     'quoted_price', 'itinerary_not_needed', 'contract_status', 'po_received', 'po_ref', 'po_amount', 'deposit_amount',
-    'date_paid', 'balance_paid', 'trip_payments(amount,date)', 'trip_pos(amount)', 'trip_documents(label)',
+    'date_paid', 'balance_paid', 'trip_payments(amount,date)', 'trip_pos(amount)', 'trip_documents(label,leg_id,route_id)',
     'trip_updates(created_at,kind)'].join(',');
   // What the other three rules read, of the trips leaving soon enough to be asked.
   const HEAVY = ['id', 'contact_not_needed', 'trip_reqs', 'vehicle_type',
-    'departure_time', 'return_time', 'spot_time', 'trip_documents(id,label,created_at,file_path,leg,leg_id)',
+    'departure_time', 'return_time', 'spot_time', 'trip_documents(id,label,created_at,file_path,leg,leg_id,route_id)',
     // The legs, their routes and the day-of contacts, as trip-shape.js reads them.
     TRIP_LEGS, 'trip_contacts(id,position,leg_id,contact_id,name,phone)',
     'trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,leg,route_id,active_roles,needs,vehicle_type,trip_drivers(id,driver_id,role,also_on,envelope_printed,report_time,instructions))',

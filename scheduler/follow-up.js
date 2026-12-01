@@ -64,10 +64,11 @@
   // Whole days until the trip leaves, 0 on the day, or null with no date.
   const daysToGo = trip => (trip.start_date
     ? Math.round((parseISO(trip.start_date) - parseISO(today())) / 864e5) : null);
-  // The first leg's itinerary, by trip-shape.js, which every later leg is handed too until it has its own.
+  /* The first leg's itinerary, by trip-shape.js, which every later leg is
+     handed too until it has its own: one handed to each of its routes. */
   const hasItinerary = trip => {
     const SHAPE = window.SchedulerTripShape;
-    return !!SHAPE.itineraryFor(trip, SHAPE.firstLeg(trip)?.id);
+    return SHAPE.hasItinerary(trip, SHAPE.firstLeg(trip)?.id);
   };
 
   function waitsOf(trip) {

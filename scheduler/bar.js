@@ -487,9 +487,9 @@
       if (!asks && !money) continue;
       list.push({ row: 'scheduler-card__asks', go: w === 'itinerary' ? 'itinerary' : 'billing', spot: w, words: WAIT_WORDS[w], unpaid: money });
     }
-    // The itinerary is a need until it is on the trip, whether or not a follow-up asks for it.
+    // The itinerary is a need until each route is handed one, whether or not a follow-up asks for it.
     const firstLeg = window.SchedulerWeek.legsOf(trip)[0]?.key;
-    if (!list.some(a => a.spot === 'itinerary') && !trip.itinerary_not_needed && !window.SchedulerTripShape.itineraryFor(trip, firstLeg))
+    if (!list.some(a => a.spot === 'itinerary') && !trip.itinerary_not_needed && !window.SchedulerTripShape.hasItinerary(trip, firstLeg))
       list.push({ row: 'scheduler-card__asks', go: 'itinerary', spot: 'itinerary', words: WAIT_WORDS.itinerary });
     if (!dayOfContact(trip, facts?.leg) && !trip.contact_not_needed) {
       list.push({ row: 'scheduler-card__warn', go: 'details', spot: 'contact', words: 'Trip contact missing' });
@@ -616,8 +616,9 @@
     bar.dataset.tripColor = tripColorOf(trip) ?? '';
     bar.dataset.standardHue = standardHueOf(trip);
     /* The leg is read by its key, week.js's, which is its id on a trip read
-       with its legs. The itinerary shortcut and menu item open this document. */
-    const itinerary = board.itineraryOf?.(trip, leg.key) ?? null;
+       with its legs, and the bar's own route by its id. The itinerary
+       shortcut and menu item open the document that route is handed. */
+    const itinerary = board.itineraryOf?.(trip, leg.routeId || leg.key) ?? null;
     bar.dataset.itineraryId = itinerary?.id ?? '';
     // The bar menu's hotel item reads both: whether the trip needs a hotel, and
     // whether this leg's is booked.

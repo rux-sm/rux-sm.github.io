@@ -1,7 +1,8 @@
 // Runs trip-shape.js, a trip's legs, routes, papers and contacts, against
 // invented trips: a day trip of one leg, a split trip whose pickup has its
 // own paper and contacts or none, a booking of three legs read in date order
-// with two routes on one leg, and a leg added before the first.
+// with two routes on one leg, three schools' routes on one day, each with or
+// without a paper of its own, and a leg added before the first.
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
@@ -18,7 +19,7 @@ function expect(name, got, want) {
 const ids = rows => rows.map(r => r.id ?? r.name);
 const leg = (id, start, more = {}) => ({ id, start_date: start, end_date: start, bus_count: 1, kind: 'round_trip',
   trip_routes: [{ id: `${id}-r1`, position: 1, name: null }], created_at: '2027-01-01T00:00:00Z', ...more });
-const doc = (id, created_at, leg_id = null, label = 'Itinerary') => ({ id, label, created_at, leg_id });
+const doc = (id, created_at, leg_id = null, label = 'Itinerary', route_id = null) => ({ id, label, created_at, leg_id, route_id });
 const contact = (name, position, leg_id = null, phone = null) => ({ id: `row-${name}`, name, phone, position, leg_id, contact_id: null });
 
 // A day trip: one leg, so every file and contact is its own, whatever leg it names.
@@ -64,6 +65,25 @@ expect('a leg\'s routes run by position, each with its name, and a route finds i
 expect('a route\'s stops and vehicles are its own, in order', [ids(S.stopsOfRoute(booking, 'band')), ids(S.vehiclesOfRoute(booking, 'team'))], [['s1', 's2'], ['v1']]);
 expect('a contact with only a phone counts, and a leg with none of its own takes the first leg\'s',
   [S.contactsFor(booking, 'b').map(c => c.phone), S.contactsFor(booking, 'c').map(c => c.name)], [['555-010-0002'], ['Pat']]);
+
+// Three schools on one day, each its own route: one sent its own paper after the leg's.
+const schools = (docs) => ({ trip_legs: [leg('d', '2027-12-02', { leg: 'outbound',
+  trip_routes: [{ id: 'east', position: 1, name: 'East' }, { id: 'west', position: 2, name: 'West' }, { id: 'north', position: 3, name: 'North' }] }),
+  leg('e', '2027-12-06', { leg: 'return', trip_routes: [{ id: 'e-east', position: 1, name: 'East' }] })], trip_documents: docs });
+const three = schools([doc('all', '2027-11-20', 'd'), doc('westOwn', '2027-11-25', 'd', 'Itinerary', 'west')]);
+expect('a route\'s own paper is its alone, and the other routes keep the leg\'s, which is no earlier version',
+  [S.itineraryFor(three, 'west').id, S.itineraryFor(three, 'east').id, S.itineraryFor(three, 'north').id, ids(S.earlierItineraries(three))],
+  ['westOwn', 'all', 'all', []]);
+expect('a leg\'s key reads its first route, and a later leg with none is handed the first leg\'s, never a route\'s',
+  [S.itineraryFor(three, 'd').id, S.itineraryFor(three, 'e').id, S.itineraryFor(three, 'e-east').id], ['all', 'all', 'all']);
+const ownEach = schools([doc('eastOwn', '2027-11-21', 'd', 'Itinerary', 'east'), doc('westOwn', '2027-11-25', 'd', 'Itinerary', 'west')]);
+expect('with every paper a route\'s, a route without one is handed none, and the leg is not every driver\'s',
+  [S.itineraryFor(ownEach, 'north'), S.hasItinerary(ownEach, 'd'), S.hasItinerary(ownEach, 'east'), S.handedItineraries(ownEach, 'd').map(d => d?.id ?? null)],
+  [null, false, true, ['eastOwn', 'westOwn', null]]);
+const twice = schools([doc('w1', '2027-11-21', 'd', 'Itinerary', 'west'), doc('w2', '2027-11-25', 'd', 'Itinerary', 'west'), doc('all', '2027-11-26', 'd')]);
+expect('a route\'s newer paper replaces only its own, and the leg\'s newer one replaces none of the route\'s',
+  [S.itineraryFor(twice, 'west').id, S.itineraryFor(twice, 'east').id, ids(S.earlierItineraries(twice)), S.hasItinerary(twice, 'd')],
+  ['w2', 'all', ['w1'], true]);
 
 // A leg added before the first runs first, and the first leg is whichever runs first.
 const earlier = { ...booking, trip_legs: [...booking.trip_legs, leg('z', '2027-02-28')] };

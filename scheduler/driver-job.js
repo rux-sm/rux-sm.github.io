@@ -111,10 +111,12 @@
   };
   const contactOf = (trip, leg) => contactsOf(trip, leg)[0] || null;
 
-  /* The leg's itinerary, read as its contacts are: the newest is the one
-     shown, marked Updated when it replaced another of the leg's. */
-  const itinerariesOf = (trip, leg) => {
-    const same = SHAPE.itinerariesFor(trip, papersLeg(trip, leg));
+  /* The itinerary of the driver's route, its own or with none the leg's,
+     read as the contacts are: the newest is the one shown, marked Updated
+     when it replaced another of the route's. `route` is the route's id, and
+     with none the leg's first route is read. */
+  const itinerariesOf = (trip, leg, route = null) => {
+    const same = SHAPE.itinerariesFor(trip, route || papersLeg(trip, leg));
     if (!same.length) return [];
     const newest = same[0];
     return [{ id: newest.id, label: newest.label, path: newest.file_path, updated: same.length > 1 }];
@@ -184,7 +186,7 @@
       contacts: contactsOf(trip, leg),
       contact: contactOf(trip, leg),
       crew,
-      itineraries: itinerariesOf(trip, leg),
+      itineraries: itinerariesOf(trip, leg, route),
       activeRoles: mine.active_roles || [],
     };
   }

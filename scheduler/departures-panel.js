@@ -290,18 +290,19 @@
   // The link names the page's leg, so the board opens that leg's bar and no other.
   const tripHref = (page, extra = '') => `./?trip=${encodeURIComponent(page.trip.id)}&date=${encodeURIComponent(page.day || '')}&leg=${encodeURIComponent(page.leg)}${extra}`;
   const FORMS = { itinerary: { form: 'driver-itinerary', layout: 'simple' }, envelope: { form: 'envelope' }, hos: { form: 'hours-of-service' } };
-  const hasItinerary = trip => (trip.trip_documents || []).some(d => String(d.label || '').toLowerCase() === 'itinerary');
+  // Whether the bus's route is handed a file the customer sent, its own or its leg's.
+  const hasItinerary = (page, bus) => !!window.SchedulerTripShape.itineraryFor(page.trip, bus.assign.route_id || page.leg);
   /* Where a line still to do is done, and the word for doing it: the board's
      address, asking for the trip and what to open on it. A form is asked for
      with its bus and its seat, and is printed from the board's document
-     panel. The itinerary is the file the customer sent where the trip has
-     one, since that is the sheet the driver is handed, and the one this app
-     draws where it has none. No link has a handler here: to-do-list.js
+     panel. The itinerary is the file the customer sent where the bus's route
+     is handed one, since that is the sheet the driver is handed, and the one
+     this app draws where it is handed none. No link has a handler here: to-do-list.js
      offers a pressed one to the board, which opens it in place. */
   function actionOf(line, page, bus, member) {
     const [where, form] = String(line.action || '').split(':');
     if (where === 'forms' && bus && member?.seat) {
-      const what = form === 'itinerary' && hasItinerary(page.trip) ? { file: 'itinerary' } : FORMS[form];
+      const what = form === 'itinerary' && hasItinerary(page, bus) ? { file: 'itinerary' } : FORMS[form];
       const asks = new URLSearchParams({ ...what, assignment: bus.assign.id, driver: member.seat.id });
       return { words: 'Print', href: tripHref(page, `&${asks}`) };
     }

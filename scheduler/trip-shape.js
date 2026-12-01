@@ -14,6 +14,11 @@
    customer's one paper and one set of contacts for the whole trip are
    entered once. On a trip of one leg every row is that leg's.
 
+   THE LEG STANDS IN FOR A ROUTE WITH NONE OF ITS OWN. An itinerary naming
+   a route is that route's alone, so one group's sheet is never another's
+   newer version; a route without one is handed its leg's, by the rule
+   above, and a leg's are the files naming no route.
+
    Nothing here reads the page or the database, and it needs nothing loaded
    first.
    ========================================================================== */
@@ -87,18 +92,45 @@
     return own.length ? own : firsts;
   }
 
+  /* A route's rows of a kind that may name a route: its own, or its leg's
+     while it has none. A row naming one of the trip's routes is that
+     route's and no leg's. */
+  function forRoute(trip, routeId, rows) {
+    const legs = legsOf(trip);
+    const routes = new Set(legs.flatMap(l => l.routes.map(r => r.id)));
+    const own = rows.filter(r => r.route_id && r.route_id === routeId);
+    if (own.length) return own;
+    const leg = legs.find(l => l.routes.some(r => r.id === routeId)) ?? legs[0];
+    return forLeg(trip, leg?.id, rows.filter(r => !routes.has(r.route_id)));
+  }
+
   /* THE ITINERARY, by the office's rule: a file whose type is Itinerary and
-     no other, so a file named after one is not one. A leg's are newest
-     first, and the first is the one its drivers are handed. */
+     no other, so a file named after one is not one. A key is a route's id, a
+     leg's or its old word, as `legOfKey` reads it, and a leg's key reads its
+     first route. A route's are newest first, and the first is the one its
+     drivers are handed. */
   const isItinerary = d => clean(d?.label).toLowerCase() === 'itinerary';
   const newestFirst = (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0);
   const allItineraries = trip => (trip?.trip_documents || []).filter(isItinerary).sort(newestFirst);
-  const itinerariesFor = (trip, legId) => forLeg(trip, legId, allItineraries(trip));
-  const itineraryFor = (trip, legId) => itinerariesFor(trip, legId)[0] ?? null;
-  // The itineraries no leg is handed any more, newest first: the earlier versions.
+  function itinerariesFor(trip, key) {
+    const route = routeOfKey(trip, key);
+    return route ? forRoute(trip, route.id, allItineraries(trip)) : forLeg(trip, key, allItineraries(trip));
+  }
+  const itineraryFor = (trip, key) => itinerariesFor(trip, key)[0] ?? null;
+  /* The itinerary each of a key's routes is handed, null for a route handed
+     none: every route on a leg's key, or the one route a route's key names. */
+  function handedItineraries(trip, key) {
+    const leg = legOfKey(trip, key);
+    const keys = !leg?.routes.length ? [key] : namesRoute(trip, key) ? [key] : leg.routes.map(r => r.id);
+    return keys.map(k => itineraryFor(trip, k));
+  }
+  // Whether every driver a key's routes take is handed an itinerary.
+  const hasItinerary = (trip, key) => handedItineraries(trip, key).every(Boolean);
+  // The itineraries no route is handed any more, newest first: the earlier versions.
   function earlierItineraries(trip) {
-    const current = new Set(legsOf(trip).map(l => itineraryFor(trip, l.id)).filter(Boolean));
-    if (!legsOf(trip).length && allItineraries(trip)[0]) current.add(allItineraries(trip)[0]);
+    const legs = legsOf(trip);
+    const current = new Set(legs.flatMap(l => handedItineraries(trip, l.id)).filter(Boolean));
+    if (!legs.length && allItineraries(trip)[0]) current.add(allItineraries(trip)[0]);
     return allItineraries(trip).filter(d => !current.has(d));
   }
 
@@ -158,7 +190,7 @@
 
   window.SchedulerTripShape = {
     legsOf, legOf, firstLeg, legOfWord, legLabel, legOfRoute, forLeg, daysOf, isSplit, isPickup,
-    isItinerary, allItineraries, itinerariesFor, itineraryFor, earlierItineraries,
+    forRoute, isItinerary, allItineraries, itinerariesFor, itineraryFor, handedItineraries, hasItinerary, earlierItineraries,
     allContacts, contactsFor, stopsOfRoute, vehiclesOfRoute,
     legOfKey, namesRoute, routeOfKey, wordOfKey, isReturnKey, busesOfKey, onLegKey, onRouteKey, stopsOfKey, keysWithStops,
   };

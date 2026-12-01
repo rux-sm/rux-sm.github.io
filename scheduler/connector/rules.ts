@@ -756,10 +756,11 @@ const window = {};
   // Whole days until the trip leaves, 0 on the day, or null with no date.
   const daysToGo = trip => (trip.start_date
     ? Math.round((parseISO(trip.start_date) - parseISO(today())) / 864e5) : null);
-  // The first leg's itinerary, by trip-shape.js, which every later leg is handed too until it has its own.
+  /* The first leg's itinerary, by trip-shape.js, which every later leg is
+     handed too until it has its own: one handed to each of its routes. */
   const hasItinerary = trip => {
     const SHAPE = window.SchedulerTripShape;
-    return !!SHAPE.itineraryFor(trip, SHAPE.firstLeg(trip)?.id);
+    return SHAPE.hasItinerary(trip, SHAPE.firstLeg(trip)?.id);
   };
 
   function waitsOf(trip) {
@@ -867,8 +868,8 @@ const window = {};
   const Week = () => window.SchedulerWeek;
   // A trip's legs by their keys, in date order.
   const legsOf = trip => Week().legsOf(trip).map(l => l.key);
-  // The first leg's itinerary, which a later leg is handed too until it has its own.
-  const hasItinerary = trip => !!window.SchedulerTripShape.itineraryFor(trip, legsOf(trip)[0]);
+  // The first leg's itinerary, handed to each of its routes, which a later leg is handed too until it has its own.
+  const hasItinerary = trip => window.SchedulerTripShape.hasItinerary(trip, legsOf(trip)[0]);
   // A requirement the trip carries, from its tags, or the old column before it had them.
   const wants = (trip, id) => trip.trip_reqs?.[id] === true;
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -999,6 +1000,11 @@ const window = {};
    customer's one paper and one set of contacts for the whole trip are
    entered once. On a trip of one leg every row is that leg's.
 
+   THE LEG STANDS IN FOR A ROUTE WITH NONE OF ITS OWN. An itinerary naming
+   a route is that route's alone, so one group's sheet is never another's
+   newer version; a route without one is handed its leg's, by the rule
+   above, and a leg's are the files naming no route.
+
    Nothing here reads the page or the database, and it needs nothing loaded
    first.
    ========================================================================== */
@@ -1072,18 +1078,45 @@ const window = {};
     return own.length ? own : firsts;
   }
 
+  /* A route's rows of a kind that may name a route: its own, or its leg's
+     while it has none. A row naming one of the trip's routes is that
+     route's and no leg's. */
+  function forRoute(trip, routeId, rows) {
+    const legs = legsOf(trip);
+    const routes = new Set(legs.flatMap(l => l.routes.map(r => r.id)));
+    const own = rows.filter(r => r.route_id && r.route_id === routeId);
+    if (own.length) return own;
+    const leg = legs.find(l => l.routes.some(r => r.id === routeId)) ?? legs[0];
+    return forLeg(trip, leg?.id, rows.filter(r => !routes.has(r.route_id)));
+  }
+
   /* THE ITINERARY, by the office's rule: a file whose type is Itinerary and
-     no other, so a file named after one is not one. A leg's are newest
-     first, and the first is the one its drivers are handed. */
+     no other, so a file named after one is not one. A key is a route's id, a
+     leg's or its old word, as `legOfKey` reads it, and a leg's key reads its
+     first route. A route's are newest first, and the first is the one its
+     drivers are handed. */
   const isItinerary = d => clean(d?.label).toLowerCase() === 'itinerary';
   const newestFirst = (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0);
   const allItineraries = trip => (trip?.trip_documents || []).filter(isItinerary).sort(newestFirst);
-  const itinerariesFor = (trip, legId) => forLeg(trip, legId, allItineraries(trip));
-  const itineraryFor = (trip, legId) => itinerariesFor(trip, legId)[0] ?? null;
-  // The itineraries no leg is handed any more, newest first: the earlier versions.
+  function itinerariesFor(trip, key) {
+    const route = routeOfKey(trip, key);
+    return route ? forRoute(trip, route.id, allItineraries(trip)) : forLeg(trip, key, allItineraries(trip));
+  }
+  const itineraryFor = (trip, key) => itinerariesFor(trip, key)[0] ?? null;
+  /* The itinerary each of a key's routes is handed, null for a route handed
+     none: every route on a leg's key, or the one route a route's key names. */
+  function handedItineraries(trip, key) {
+    const leg = legOfKey(trip, key);
+    const keys = !leg?.routes.length ? [key] : namesRoute(trip, key) ? [key] : leg.routes.map(r => r.id);
+    return keys.map(k => itineraryFor(trip, k));
+  }
+  // Whether every driver a key's routes take is handed an itinerary.
+  const hasItinerary = (trip, key) => handedItineraries(trip, key).every(Boolean);
+  // The itineraries no route is handed any more, newest first: the earlier versions.
   function earlierItineraries(trip) {
-    const current = new Set(legsOf(trip).map(l => itineraryFor(trip, l.id)).filter(Boolean));
-    if (!legsOf(trip).length && allItineraries(trip)[0]) current.add(allItineraries(trip)[0]);
+    const legs = legsOf(trip);
+    const current = new Set(legs.flatMap(l => handedItineraries(trip, l.id)).filter(Boolean));
+    if (!legs.length && allItineraries(trip)[0]) current.add(allItineraries(trip)[0]);
     return allItineraries(trip).filter(d => !current.has(d));
   }
 
@@ -1143,7 +1176,7 @@ const window = {};
 
   window.SchedulerTripShape = {
     legsOf, legOf, firstLeg, legOfWord, legLabel, legOfRoute, forLeg, daysOf, isSplit, isPickup,
-    isItinerary, allItineraries, itinerariesFor, itineraryFor, earlierItineraries,
+    forRoute, isItinerary, allItineraries, itinerariesFor, itineraryFor, handedItineraries, hasItinerary, earlierItineraries,
     allContacts, contactsFor, stopsOfRoute, vehiclesOfRoute,
     legOfKey, namesRoute, routeOfKey, wordOfKey, isReturnKey, busesOfKey, onLegKey, onRouteKey, stopsOfKey, keysWithStops,
   };
@@ -1959,10 +1992,12 @@ const window = {};
   };
   const contactOf = (trip, leg) => contactsOf(trip, leg)[0] || null;
 
-  /* The leg's itinerary, read as its contacts are: the newest is the one
-     shown, marked Updated when it replaced another of the leg's. */
-  const itinerariesOf = (trip, leg) => {
-    const same = SHAPE.itinerariesFor(trip, papersLeg(trip, leg));
+  /* The itinerary of the driver's route, its own or with none the leg's,
+     read as the contacts are: the newest is the one shown, marked Updated
+     when it replaced another of the route's. `route` is the route's id, and
+     with none the leg's first route is read. */
+  const itinerariesOf = (trip, leg, route = null) => {
+    const same = SHAPE.itinerariesFor(trip, route || papersLeg(trip, leg));
     if (!same.length) return [];
     const newest = same[0];
     return [{ id: newest.id, label: newest.label, path: newest.file_path, updated: same.length > 1 }];
@@ -2032,7 +2067,7 @@ const window = {};
       contacts: contactsOf(trip, leg),
       contact: contactOf(trip, leg),
       crew,
-      itineraries: itinerariesOf(trip, leg),
+      itineraries: itinerariesOf(trip, leg, route),
       activeRoles: mine.active_roles || [],
     };
   }
@@ -2815,11 +2850,11 @@ const window = {};
     'quote_sent_price', 'quote_sent_on',
     // What the follow-up rules read: the money, the itinerary and the updates.
     'quoted_price', 'itinerary_not_needed', 'contract_status', 'po_received', 'po_ref', 'po_amount', 'deposit_amount',
-    'date_paid', 'balance_paid', 'trip_payments(amount,date)', 'trip_pos(amount)', 'trip_documents(label)',
+    'date_paid', 'balance_paid', 'trip_payments(amount,date)', 'trip_pos(amount)', 'trip_documents(label,leg_id,route_id)',
     'trip_updates(created_at,kind)'].join(',');
   // What the other three rules read, of the trips leaving soon enough to be asked.
   const HEAVY = ['id', 'contact_not_needed', 'trip_reqs', 'vehicle_type',
-    'departure_time', 'return_time', 'spot_time', 'trip_documents(id,label,created_at,file_path,leg,leg_id)',
+    'departure_time', 'return_time', 'spot_time', 'trip_documents(id,label,created_at,file_path,leg,leg_id,route_id)',
     // The legs, their routes and the day-of contacts, as trip-shape.js reads them.
     TRIP_LEGS, 'trip_contacts(id,position,leg_id,contact_id,name,phone)',
     'trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,leg,route_id,active_roles,needs,vehicle_type,trip_drivers(id,driver_id,role,also_on,envelope_printed,report_time,instructions))',
@@ -3028,8 +3063,10 @@ const window = {};
       ? line('confirmed', 'done', 'Confirmation', { value: confirmedBy(trip) })
       : line('confirmed', 'warn', 'Confirmation', { value: 'Not yet' }));
 
-    // The leg's own, or the first leg's where it has none.
-    const itinerary = Shape.itineraryFor(trip, leg);
+    /* The leg's own, or the first leg's where it has none, handed to each of
+       its routes: Received once every route is, at the newest of them. */
+    const handed = Shape.handedItineraries(trip, leg);
+    const itinerary = handed.every(Boolean) ? [...handed].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))[0] : null;
     if (itinerary) lines.push(line('itinerary', 'done', 'Itinerary', { value: 'Received', at: itinerary.created_at ?? null }));
     else if (trip.itinerary_not_needed) lines.push(line('itinerary', 'done', 'Itinerary', { value: 'Not needed' }));
     else lines.push(line('itinerary', 'warn', 'Itinerary', { value: 'Missing' }));
@@ -3210,7 +3247,7 @@ const window = {};
     'trip_prep(driver_info_sent,driver_info_sent_at,driver_info_sent_by)',
     `trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,partner_confirmed_at,partner_vehicle,partner_driver_id,position,leg,route_id,active_roles,needs,vehicle_type,fuel_card_number,trip_drivers(id,driver_id,role,also_on,report_time,instructions,${STEPS.flatMap(s => [s, `${s}_at`, `${s}_by`]).join(',')}))`,
     // What a driver's job reads as, for a change they have not been told of.
-    'spot_time', 'trip_documents(id,label,created_at,file_path,leg,leg_id)',
+    'spot_time', 'trip_documents(id,label,created_at,file_path,leg,leg_id,route_id)',
     // The group's two times, which the to-do rules read for a trip read here.
     'departure_time', 'return_time',
     'trip_stops(position,leg,route_id,type,label,name,address,arrive,spot,depart_prev,arrive_date,spot_date,depart_prev_date)'].join(',');

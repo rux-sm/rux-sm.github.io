@@ -195,11 +195,11 @@ them and nothing is entered twice.
 
 - [ ] Write the SQL that adds `passengers` to `trip_routes`, filled from
       `trips.passengers` and summed back into it by trigger, and `route_id`
-      to `trip_documents` and `trip_contacts`, null on every row; show it to
-      rux and apply it on a yes. Then hand a route its own itinerary and
-      contacts through `scheduler/trip-shape.js`, the leg's standing in, and
-      move the driver card, envelope, itinerary sheet, driver's link and
-      connector to them.
+      to `trip_contacts`, null on every row; show it to rux and apply it on a
+      yes. Then hand a route its own contacts through
+      `scheduler/trip-shape.js`, the leg's standing in, as its itinerary is
+      handed, and move the driver card, envelope, itinerary sheet, driver's
+      link and connector to them.
 - [ ] Move the editor's quote lines' Leg, its hotel and its contacts, the
       bar menu's hotel mark, itinerary upload and Mark as told, and
       `scheduler/print.js`'s marks and quote lines to the legs; let Add leg
@@ -207,8 +207,8 @@ them and nothing is entered twice.
       contacts and quote lines with it, where now it waits for them to be
       taken off; and let a draft carry legs and contacts through
       `scheduler/draft-fields.js`, which carries a split's pickup days now.
-- [ ] Give the Route tab the route's Passengers, and let a file or contact
-      choose its leg or route, once their columns are in.
+- [ ] Give the Route tab the route's Passengers, and let a contact choose
+      its leg or route, as a file does, once their columns are in.
 - [ ] Give the editor and the driver card the contact list.
 - [ ] Find how a driver taken off a trip is told now, and tell the drivers
       of a removed leg the same way, where now Remove leg waits for them to
@@ -227,6 +227,5 @@ them and nothing is entered twice.
       not sent: one of three legs, a two-day overnight leg and a one-day leg
       home, a different driver each, three contacts on one leg; and one of
       five buses on two routes, split two and three, each with its own
-      passengers, uploaded itinerary and contact, and see each route's
-      driver handed its own. Then open a saved round trip and a saved split trip and
+      passengers and contact, and see each route's driver handed its own. Then open a saved round trip and a saved split trip and
       see them read as before.

@@ -240,11 +240,14 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    into each other. They are the console's own, the same in every theme.
    What stands on a tone the theme's text would not show on takes the
    theme's inverse text and icon colours, and its focus ring the inverse
-   text colour too, as library.js finds for the top and the foot each: the logo, the arrows, and the marks, the foot's two
-   buttons and the free places, the marks standing where the foot's tone has begun. */
+   text colour too, as library.js finds for the top and the foot each: the
+   logo and the arrows; and the marks, the foot's two buttons and the free
+   places, the marks standing where the foot's tone has begun. Settings
+   takes the theme's own while its menu is open, when it stands on the
+   menu's layer. */
 .emu-console--toned { background: linear-gradient(in oklab to bottom, var(--emu-tone-top) 40%, var(--emu-tone-foot) 80%); }
 .emu-console--top-inverse :is(.emu-turn__step, .emu-console__logo),
-.emu-console--foot-inverse :is(.emu-turn__marks, .emu-console__settings, .rux--list-box__field, .emu-slot--none) { --rux-text-primary: var(--rux-text-inverse); --rux-icon-primary: var(--rux-icon-inverse); --rux-focus: var(--rux-text-inverse); color: var(--rux-text-inverse); }
+.emu-console--foot-inverse :is(.emu-turn__marks, .emu-console__settings:not([data-attached]), .rux--list-box__field, .emu-slot--none) { --rux-text-primary: var(--rux-text-inverse); --rux-icon-primary: var(--rux-icon-inverse); --rux-focus: var(--rux-text-inverse); color: var(--rux-text-inverse); }
 .emu-console--foot-inverse .emu-slot { --rux-focus: var(--rux-text-inverse); }
 .emu-turn { position: relative; min-inline-size: 0; display: flex; }
 .emu-turn__step { flex: none; block-size: auto; padding-block: var(--rux-spacing-05) var(--rux-spacing-09); }

@@ -95,6 +95,9 @@
    field that still shows its pick lists every option rather than only the pick, so a pick
    can be changed without clearing the field first. The clear
    button returns focus to the field; where Carbon's focus lands after it was not read.
+   A list box may carry `data-rux-anchor`, the id of the element its list is hung under and
+   made as wide as, in place of its field: for a field that is a small button of a wider
+   panel, whose list would be as narrow as the button.
    Home and End stay the input's and move the caret.
    ========================================================================== */
 (() => {
@@ -161,7 +164,8 @@
 
      `fixed` loses the field's width, so the anchor restores it, and `fit` caps
      the menu to the roomier side when neither holds it rather than letting it
-     overhang the field being typed into.
+     overhang the field being typed into. The anchor is the field, or the
+     element `data-rux-anchor` names.
 
      THE STATIC SPECIMENS ARE SAFE WITHOUT A GUARD HERE: this module claims a
      list box by its FIELD, list-box.html's specimen has a plain <div>, so it is
@@ -170,7 +174,8 @@
     const field = fieldOf(root), menu = menuOf(root);
     if (!field || !menu || menu.hidden) return;
     menu.style.position = 'fixed';
-    window.Rux?.anchorTo?.(menu, field, { matchWidth: true, fit: true });
+    const anchor = (root.dataset.ruxAnchor && document.getElementById(root.dataset.ruxAnchor)) || field;
+    window.Rux?.anchorTo?.(menu, anchor, { matchWidth: true, fit: true });
   }
 
   function close(root, options = {}) {

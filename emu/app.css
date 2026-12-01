@@ -221,7 +221,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    as the game's logo row is beside it, the dropdown filling it, between two
    arrows, Carbon's small
    ghost button on a faint fill, each turning to the console before or
-   after; and across the foot, one row of Carbon's large height, Settings,
+   after, over a row of marks that says which of them is chosen; and across the foot, one row of Carbon's large height, Settings,
    Carbon's ghost button as it is, which opens the console's menu, then the
    controllers. Then the strip, a row only while it has something to say,
    16px under the foot. Behind them all is the console's wash of colour,
@@ -238,7 +238,17 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-console__frame { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .emu-console__wash { display: block; block-size: 100%; inline-size: 100%; object-fit: cover; object-position: 70% 50%; opacity: .75; mask-image: linear-gradient(to right, rgb(0 0 0 / .35), rgb(0 0 0) 65%), linear-gradient(to bottom, rgb(0 0 0) 45%, rgb(0 0 0 / .15)); mask-composite: intersect; }
 .emu-console__wash:not([src]) { visibility: hidden; }
-.emu-turn { min-inline-size: 0; display: flex; align-items: center; gap: var(--rux-spacing-03); }
+.emu-turn { position: relative; min-inline-size: 0; display: flex; align-items: center; gap: var(--rux-spacing-03); }
+/* THE MARKS, a row of short lines in the middle of the top's foot, 12px
+   up, one a console, 14px long and 2px tall, 4px apart, shorter where the
+   row has less room; the chosen console's in the text colour and the rest
+   at a fifth of it, changing as a fade does in Carbon, over 110ms. They
+   are a sign and take no press. */
+.emu-turn__marks { position: absolute; inset: auto var(--rux-spacing-08) var(--rux-spacing-04); display: flex; justify-content: center; gap: var(--rux-spacing-02); pointer-events: none; }
+.emu-turn__marks[hidden] { display: none; }
+.emu-turn__mark { flex: 0 1 0.875rem; block-size: 2px; background: color-mix(in srgb, var(--rux-text-primary) 22%, transparent); transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.emu-turn__mark--on { background: var(--rux-text-primary); }
+@media (prefers-reduced-motion: reduce) { .emu-turn__mark { transition: none; } }
 .emu-turn__step { flex: none; background: color-mix(in srgb, var(--rux-text-primary) 12%, transparent); border-radius: var(--emu-kit-radius, 0); }
 .emu-turn__step[hidden] { display: none; }
 .emu-console__name { flex: 1; align-self: stretch; min-inline-size: 0; }

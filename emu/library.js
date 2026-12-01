@@ -359,8 +359,15 @@
     turn = 0;
     drawn = chosen;
     $('emu-games-h').textContent = name;
-    // With one console there is nothing to turn to.
-    $('emu-turn-back').hidden = $('emu-turn-on').hidden = consoles().length < 2;
+    // With one console there is nothing to turn to, and no place to mark.
+    const all = consoles();
+    $('emu-turn-back').hidden = $('emu-turn-on').hidden = $('emu-turn-marks').hidden = all.length < 2;
+    // THE MARKS, one short line a console in the list's order, the chosen
+    // one's lit, say where the arrows have turned to.
+    const row = $('emu-turn-marks');
+    while (row.childElementCount < all.length) row.append(el('span', 'emu-turn__mark'));
+    while (row.childElementCount > all.length) row.lastElementChild.remove();
+    [...row.children].forEach((m, i) => m.classList.toggle('emu-turn__mark--on', all[i] === chosen));
     // The wash changes once the chosen console's has loaded, so the tile
     // keeps the last one until then, and keeps none for a console without one.
     if (washFor !== chosen) {
@@ -450,7 +457,7 @@
   }).catch(error => console.error(error));
   // The consoles whose logo brand/wordmarks/ holds in its own colours, its
   // black parts drawn in the text colour so they show on every theme.
-  const WORDMARKS = ['nes', 'n64'];
+  const WORDMARKS = ['nes', 'n64', 'gc', 'wii', 'wiiu', 'switch', 'gbc', 'gba', 'nds', 'n3ds', 'psx', 'ps2', 'xbox'];
   let wordmarks = new Map();
   Promise.all(WORDMARKS.map(system => fetch(`brand/wordmarks/${system}.svg`).then(r => (r.ok ? r.text() : ''))
     .then(text => [system, new DOMParser().parseFromString(text, 'image/svg+xml').documentElement]))).then(all => {

@@ -35,8 +35,8 @@
    plays too, and a word under the pointer says what letting go will do. A
    controller moves over the consoles and the covers, A to choose and then to
    play, B to close what is open; the arrow keys and Enter do the same over
-   the covers. Show, over the wall, counts the console's games and chooses
-   which of them the wall shows.
+   the covers. Show, over the wall, chooses which of the console's games
+   the wall shows, beside their count, and Sort the order they stand in.
 
    ?game=<system>/<title>, from Search, chooses that game; with &details,
    from Problems, its panel opens.
@@ -107,10 +107,21 @@
   // Whether a game is on this Mac or on its way.
   const isHere = g => waiting.has(keyOf(g)) || ['held', 'arriving'].includes(stands(g).state);
   const playedAt = g => g.notes?.played_at ?? '';
-  // A console's games as the wall lists them: those here first, then the
-  // server's, favourites leading each, then A to Z, as `games` is sorted.
-  const inOrder = system => gamesOf(system).sort((a, b) => Number(isHere(b)) - Number(isHere(a))
-    || Number(Boolean(b.notes?.favourite)) - Number(Boolean(a.notes?.favourite)));
+  // A console's games as the wall lists them, in the order Sort has: those
+  // here first, then the server's, favourites leading each; A to Z; the one
+  // played last first; or by the year the scan looked up, the oldest first
+  // and those with none last. Games level in an order stand A to Z, as
+  // `games` is sorted.
+  const SORTS = [['here', 'On this Mac first'], ['name', 'A to Z'], ['played', 'Last played'], ['year', 'Year']];
+  const yearOf = g => Number(info.get(keyOf(g))?.facts?.year) || Infinity;
+  const ORDERS = {
+    here: (a, b) => Number(isHere(b)) - Number(isHere(a)) || Number(Boolean(b.notes?.favourite)) - Number(Boolean(a.notes?.favourite)),
+    name: () => 0,
+    played: (a, b) => playedAt(b).localeCompare(playedAt(a)),
+    year: (a, b) => yearOf(a) - yearOf(b),
+  };
+  let sorting = 'here';
+  const inOrder = system => gamesOf(system).sort(ORDERS[sorting]);
   const lastPlayed = list => list.filter(playedAt).sort((a, b) => playedAt(b).localeCompare(playedAt(a)))[0] ?? null;
   // A console's first game, the one at the wall's top left.
   const firstOf = system => inOrder(system)[0];
@@ -496,28 +507,60 @@
     return li;
   }
   const coverOf = g => $('emu-games').querySelector(`.emu-cover[data-game="${CSS.escape(keyOf(g))}"]`);
-  // SHOW, Design's inline dropdown over the wall: its field how many games
-  // the chosen console has, or which of them the wall shows and how many of
-  // how many; its list each way to show them with its count, one that would
-  // show none greyed. Another console shows all of its games again, and so
-  // does a wall its last game has left.
-  const SHOWS = [['all', 'All games', () => true], ['here', 'On this Mac', g => isHere(g)],
+  // SHOW, a row of Design's selectable tags over the wall, one each way to
+  // show the chosen console's games, the one in use pressed and one that
+  // would show none greyed; beside them how many games the wall shows, of
+  // how many where it shows fewer. Another console shows all of its games
+  // again, and so does a wall its last game has left.
+  const SHOWS = [['all', 'All', () => true], ['here', 'On this Mac', g => isHere(g)],
     ['favourite', 'Favourites', g => Boolean(g.notes?.favourite)], ['finished', 'Finished', g => Boolean(g.notes?.finished)],
     ['unfinished', 'Not finished', g => !g.notes?.finished]];
   let showing = 'all';
+  // The wall drawn again from its top, the chosen game in view.
+  function showAgain() {
+    renderGames();
+    $('emu-games').parentElement.scrollTop = 0;
+    showChosen();
+  }
   function renderShow(all) {
+    const row = $('emu-shows');
+    // The tags stand once and are changed where they stand, so the one
+    // pressed keeps the focus.
+    if (!row.childElementCount) row.append(...SHOWS.filter(([id]) => helper || id !== 'here').map(([id, words]) => {
+      const tag = el('button', 'rux--tag rux--tag--selectable');
+      tag.type = 'button';
+      tag.dataset.show = id;
+      const label = el('span');
+      label.append(el('span', 'rux--tag__label', words));
+      tag.append(label);
+      tag.addEventListener('click', () => { if (id !== showing) { showing = id; showAgain(); } });
+      return tag;
+    }));
+    for (const tag of row.children) {
+      const n = all.filter(SHOWS.find(([id]) => id === tag.dataset.show)[2]).length;
+      const on = tag.dataset.show === showing;
+      tag.classList.toggle('rux--tag--selectable-selected', on);
+      tag.classList.toggle('rux--tag--disabled', !n);
+      tag.setAttribute('aria-pressed', String(on));
+      tag.disabled = !n;
+    }
     const count = n => `${n} ${n === 1 ? 'game' : 'games'}`;
-    const rows = SHOWS.filter(([id]) => helper || id !== 'here').map(([id, words, test]) => {
-      const n = all.filter(test).length;
-      const on = id === showing;
+    const n = all.filter(SHOWS.find(([id]) => id === showing)[2]).length;
+    $('emu-games-count').textContent = showing === 'all' ? count(n) : `${n} of ${count(all.length)}`;
+    renderSort();
+  }
+  // SORT, Design's inline dropdown at the row's end: the order the wall
+  // stands in, the same for every console until it is changed.
+  function renderSort() {
+    const rows = SORTS.map(([id, words]) => {
+      const on = id === sorting;
       const li = el('li', `rux--list-box__menu-item${on ? ' rux--list-box__menu-item--active' : ''}`);
       li.setAttribute('role', 'option');
       li.setAttribute('aria-selected', String(on));
-      li.dataset.show = id;
-      li.dataset.ruxText = id === 'all' ? count(n) : `${words} · ${n} of ${all.length}`;
-      if (!n) { li.setAttribute('disabled', ''); li.setAttribute('aria-disabled', 'true'); }
+      li.dataset.sort = id;
+      li.dataset.ruxText = id === 'here' && !helper ? 'Favourites first' : words;
       const box = el('div', 'rux--list-box__menu-item__option');
-      box.append(`${words} · ${n}`);
+      box.append(li.dataset.ruxText);
       if (on) {
         const tick = iconOf('#i-checkmark');
         tick.setAttribute('class', 'rux--list-box__menu-item__selected-icon');
@@ -526,16 +569,14 @@
       li.append(box);
       return li;
     });
-    $('emu-shows').replaceChildren(...rows);
-    $('emu-show-pick').querySelector('.rux--list-box__label').textContent = rows.find(li => li.dataset.show === showing).dataset.ruxText;
+    $('emu-sorts').replaceChildren(...rows);
+    $('emu-sort-pick').querySelector('.rux--list-box__label').textContent = rows.find(li => li.dataset.sort === sorting).dataset.ruxText;
   }
-  $('emu-show-box').addEventListener('rux:listbox-selected', e => {
-    const id = e.detail.option?.dataset.show;
-    if (!id || id === showing) return;
-    showing = id;
-    renderGames();
-    $('emu-games').parentElement.scrollTop = 0;
-    showChosen();
+  $('emu-sort-box').addEventListener('rux:listbox-selected', e => {
+    const id = e.detail.option?.dataset.sort;
+    if (!id || id === sorting) return;
+    sorting = id;
+    showAgain();
   });
   let lastShown = null;
   function renderGames() {
@@ -2117,7 +2158,7 @@
     loaded(games.length > 0);
     $('emu-empty').hidden = games.length > 0;
     if (!games.length) return;
-    R.data.info().then(rows => { info = new Map(rows.map(r => [keyOf(r), r])); renderChosen(); }, error => console.error(error));
+    R.data.info().then(rows => { info = new Map(rows.map(r => [keyOf(r), r])); if (sorting === 'year') renderGames(); renderChosen(); }, error => console.error(error));
     fetch('versions.json').then(r => (r.ok ? r.json() : {})).then(names => { versionNames = names; if (game) renderVersion(); }, error => console.error(error));
     // The game ?game= names, taken off the address; else the first game of
     // the console last played on here, so the page opens where it was left,

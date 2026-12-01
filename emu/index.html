@@ -238,7 +238,7 @@
               </div>
             </div>
             <!-- The chosen game, over its fan art: its logo at the top,
-                 its name in words where it has none; under it one small line, the scan looked up and when it was
+                 its name in words where it has none; under it one line, the scan looked up and when it was
                  last played and its version; in its top right corner its cartridge or disc; across its foot
                  Game settings, which opens the game's menu, as a right-click on its cover does, Manual where
                  the game has one, its save, Design's inline dropdown, and the one next move. -->
@@ -281,17 +281,20 @@
             </div>
             <section class="emu-games" aria-labelledby="emu-games-h">
               <h2 class="rux--visually-hidden" id="emu-games-h">Games</h2>
-              <!-- Show: how many games the console has, and which of them the
-                   wall shows, which library.js fills. -->
+              <!-- Over the covers: Show, which of the console's games the wall
+                   shows; how many; and Sort, the order they stand in. library.js
+                   fills all three. -->
               <div class="emu-games__head">
-                <div class="rux--list-box__wrapper rux--dropdown__wrapper--inline rux--list-box__wrapper--inline" id="emu-show">
-                  <label class="rux--label rux--visually-hidden" id="emu-show-label">Show</label>
-                  <div class="rux--dropdown rux--list-box rux--dropdown--inline rux--layout--size-sm" id="emu-show-box">
-                    <button type="button" class="rux--list-box__field" id="emu-show-pick" role="combobox" aria-labelledby="emu-show-label emu-show-pick" aria-expanded="false" aria-haspopup="listbox" aria-controls="emu-shows">
+                <div class="emu-show" role="group" aria-label="Show" id="emu-shows"></div>
+                <span class="emu-games__count" id="emu-games-count"></span>
+                <div class="rux--list-box__wrapper rux--dropdown__wrapper--inline rux--list-box__wrapper--inline" id="emu-sort">
+                  <label class="rux--label rux--visually-hidden" id="emu-sort-label">Sort</label>
+                  <div class="rux--dropdown rux--list-box rux--dropdown--inline rux--layout--size-sm" id="emu-sort-box">
+                    <button type="button" class="rux--list-box__field" id="emu-sort-pick" role="combobox" aria-labelledby="emu-sort-label emu-sort-pick" aria-expanded="false" aria-haspopup="listbox" aria-controls="emu-sorts">
                       <span class="rux--list-box__label"></span>
                       <div class="rux--list-box__menu-icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg></div>
                     </button>
-                    <ul class="rux--list-box__menu" id="emu-shows" role="listbox" aria-labelledby="emu-show-label" hidden></ul>
+                    <ul class="rux--list-box__menu" id="emu-sorts" role="listbox" aria-labelledby="emu-sort-label" hidden></ul>
                   </div>
                 </div>
               </div>

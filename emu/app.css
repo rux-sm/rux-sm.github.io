@@ -212,11 +212,15 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    scroll area reaches 4px past the covers on each side, the room a cover's
    focus, hover and chosen outlines stand in. */
 .emu-games { grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-03); }
-/* Over the covers stands Show, Design's small inline dropdown, from the
-   wall's left edge, its list opening over the covers; while the page loads
-   it keeps its room and shows nothing. The scroll area reaches up to it,
-   over the 8px between them. */
-.emu-games__head { flex: none; position: relative; z-index: 1; display: flex; }
+/* Over the covers stands one row: Show, Design's selectable tags, from
+   the wall's left edge, wrapping where they do not fit; then how many
+   games the wall shows, in the secondary text colour, and Sort, Design's
+   small inline dropdown, at the row's end, its list opening over the
+   covers. While the page loads the row keeps its room and shows nothing.
+   The scroll area reaches up to it, over the 8px between them. */
+.emu-games__head { flex: none; position: relative; z-index: 1; display: flex; align-items: center; gap: var(--rux-spacing-05); min-block-size: var(--rux-layout-size-height-sm); }
+.emu-show { flex: 1; min-inline-size: 0; display: flex; flex-wrap: wrap; gap: var(--rux-spacing-03); }
+.emu-games__count { flex: none; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); white-space: nowrap; }
 .emu-library--loading .emu-games__head > * { visibility: hidden; }
 .emu-games__scroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: var(--rux-spacing-03) var(--rux-spacing-02) var(--rux-spacing-07); margin: calc(-1 * var(--rux-spacing-03)) calc(-1 * var(--rux-spacing-02)) 0; }
 /* Under 42rem the page scrolls whole, so the wall is no scroll area of its
@@ -290,7 +294,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 /* THE CHOSEN GAME, its own tile over the wall: its logo, as large as fits
    its row, 160px tall, from the tile's left edge, its name in words where
    it has none; at the tile's right edge its cartridge or disc, as tall;
-   under them one small line, when it was last played, its save and its
+   under them one line, when it was last played, its save and its
    version, in the middle of the 32px between the logo and the foot; and
    across its foot the move, Saves, Manual, Favourite, About and Game settings; behind them, its fan
    art covering the tile up to the cartridge, strongest towards the top right, at half its
@@ -301,7 +305,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    way. The tile stacks its picture between its
    own background and its words, and over the wall's title, so Save's list
    opens over the wall. */
-.emu-chosen { --emu-logo: 10rem; --emu-move: 12.5rem; --emu-media: var(--emu-move); --emu-art-across: linear-gradient(to right, rgb(0 0 0 / .3), rgb(0 0 0) 65%); grid-area: chosen; position: relative; z-index: 2; min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(var(--emu-logo), 1fr) auto var(--emu-row); grid-template-areas: "name media" "main main" "picks picks"; align-items: center; container-type: inline-size; gap: var(--rux-spacing-03) var(--rux-spacing-06); padding: var(--rux-spacing-05) var(--rux-spacing-05) 0; }
+.emu-chosen { --emu-logo: 10rem; --emu-move: 12.5rem; --emu-media: var(--emu-move); --emu-art-across: linear-gradient(to right, rgb(0 0 0 / .08), rgb(0 0 0 / .35) 45%, rgb(0 0 0) 75%); grid-area: chosen; position: relative; z-index: 2; min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(var(--emu-logo), 1fr) auto var(--emu-row); grid-template-areas: "name media" "main main" "picks picks"; align-items: center; container-type: inline-size; gap: var(--rux-spacing-03) var(--rux-spacing-06); padding: var(--rux-spacing-05) var(--rux-spacing-05) 0; }
 /* LOADING: the panes stand from the first paint, Carbon's skeletons
    in the shapes of what fills them: a block a console, the console's logo,
    the game's logo, a block 96px tall in the middle of its row, and the
@@ -347,7 +351,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 /* Beside a cartridge the backdrop is gone before the cartridge's column
    begins, fading out over the 96px before it, so the cartridge stands on
    the tile itself and nothing in the backdrop's picture runs under it. */
-.emu-chosen:has(.emu-chosen__media:not([hidden])) { --emu-art-across: linear-gradient(to right, rgb(0 0 0 / .3), rgb(0 0 0) calc(100% - var(--emu-media) - 7rem), transparent calc(100% - var(--emu-media) - 1rem)); }
+.emu-chosen:has(.emu-chosen__media:not([hidden])) { --emu-art-across: linear-gradient(to right, rgb(0 0 0 / .08), rgb(0 0 0 / .35) 45%, rgb(0 0 0) calc(100% - var(--emu-media) - 7rem), transparent calc(100% - var(--emu-media) - 1rem)); }
 /* A cartridge not fetched yet draws no outline of its own. */
 .emu-chosen__media img:not([src]) { visibility: hidden; }
 .emu-chosen__media img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: center; }
@@ -359,7 +363,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    a dot, in label-01 on one row; the first part gives way where the tile
    is narrow. */
 .emu-chosen__game { display: flex; align-items: center; min-inline-size: 0; }
-.emu-chosen__game > .emu-row__sub { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.emu-chosen__game > .emu-row__sub { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-primary); }
 .emu-chosen__version { flex: none; display: flex; align-items: center; gap: var(--rux-spacing-03); }
 /* The dot before the version is spaced as the dots in the words are. */
 .emu-chosen__version::before { content: "\00a0·\00a0"; margin-inline-end: calc(-1 * var(--rux-spacing-03)); }

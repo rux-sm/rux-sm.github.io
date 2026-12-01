@@ -9,9 +9,9 @@ type: plan
 The Library is three panes: at the left what to play from, the consoles
 and then playlists; in the middle the chosen game over the covers; at the
 right the chosen game's console, its controllers and its settings. The
-consoles' pane, the console's pane and the covers stand. What is left is
-the row over the covers and the playlists, so opening Emu is pleasant
-before a game is chosen. Play, download, saves and the helper work as they
+consoles' pane, the console's pane, the covers and the row over them,
+Show and Sort, stand. What is left is the playlists, so opening Emu is
+pleasant before a game is chosen. Play, download, saves and the helper work as they
 do.
 
 The code is `emu/index.html`, `emu/library.js`, `emu/app.css`,
@@ -46,20 +46,14 @@ Playlists:
 - **The right pane follows the chosen game,** so a PlayStation game
   chosen in a playlist shows the PlayStation and its controllers.
 
-The row over the covers:
+The covers:
 
-- **Show is buttons where there is room and its dropdown where there is
-  not:** All, On this Mac, Favourites, Not finished; then the count, and
-  Sort by name, last played or year.
 - **A cover under the pointer lifts and shows its name;** the chosen one
   keeps its frame.
-
-The chosen game:
-
-- **Its line of facts is 14px in the text colour,** and its fan art is
-  fainter behind the logo.
 - **Play grows the chosen cover into the game's tile once,** by Carbon's
   motion, and nothing else moves on its own.
+- **Sort is kept for the visit,** and starts again as those on this Mac
+  first when the page opens.
 
 ## Questions
 
@@ -71,8 +65,6 @@ The chosen game:
 
 ## Tasks
 
-- [ ] The chosen game's line of facts and fainter art.
-- [ ] Show as buttons, the count and Sort over the covers.
 - [ ] A cover under the pointer.
 - [ ] The four playlists Emu makes, in the left pane and the middle.
 - [ ] The two playlist tables and their access, as SQL for rux's yes.

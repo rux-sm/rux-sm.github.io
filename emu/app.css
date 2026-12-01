@@ -182,11 +182,11 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-option__name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .emu-option--logo { color: var(--rux-text-primary); }
 /* The field's logo, in its own colours where it has them, is as large as
-   fits its place less 16px at its top and sides and 48px at its foot, the
+   fits its place less 16px at its top and sides and 32px at its foot, the
    marks' row: a long one reaches the two sides and a tall one the top and
    the marks' row. It is placed over the field, not laid out in it, so the
    field's size is the tile's and no logo's. */
-.emu-option--logo .emu-mark { position: absolute; inset: var(--rux-spacing-05) var(--rux-spacing-05) var(--rux-spacing-09); inline-size: calc(100% - 2 * var(--rux-spacing-05)); block-size: calc(100% - var(--rux-spacing-05) - var(--rux-spacing-09)); }
+.emu-option--logo .emu-mark { position: absolute; inset: var(--rux-spacing-05) var(--rux-spacing-05) var(--rux-spacing-07); inline-size: calc(100% - 2 * var(--rux-spacing-05)); block-size: calc(100% - var(--rux-spacing-05) - var(--rux-spacing-07)); }
 .emu-option--logo > .emu-option__name { font-size: var(--rux-heading-03-font-size); font-weight: var(--rux-heading-03-font-weight); line-height: var(--rux-heading-03-line-height); letter-spacing: var(--rux-heading-03-letter-spacing); }
 .emu-kit--away .emu-option > :not(.rux--visually-hidden) { opacity: .45; }
 :is(.emu-kit--setting, .emu-kit--keeping) .emu-option > :not(.rux--visually-hidden) { animation: emu-dim 800ms steps(2) infinite; }
@@ -250,16 +250,17 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-console--foot-inverse :is(.emu-turn__marks, .emu-console__settings:not([data-attached]), .rux--list-box__field, .emu-slot--none) { --rux-text-primary: var(--rux-text-inverse); --rux-icon-primary: var(--rux-icon-inverse); --rux-focus: var(--rux-text-inverse); color: var(--rux-text-inverse); }
 .emu-console--foot-inverse .emu-slot { --rux-focus: var(--rux-text-inverse); }
 .emu-turn { position: relative; min-inline-size: 0; display: flex; }
-.emu-turn__step { flex: none; block-size: auto; padding-block: var(--rux-spacing-05) var(--rux-spacing-09); }
+.emu-turn__step { flex: none; block-size: auto; padding-block: var(--rux-spacing-05) var(--rux-spacing-07); }
 .emu-turn__step[hidden] { display: none; }
 #emu-turn-back { border-start-start-radius: var(--emu-tile-radius, 0); }
 #emu-turn-on { border-start-end-radius: var(--emu-tile-radius, 0); }
-/* THE MARKS, a row of short lines between the logo and the foot, level
-   with the line over the game's foot, one a console, 14px long
+/* THE MARKS, a row of short lines in the middle of the 32px between the
+   logo and the foot, level with the line over the game's foot, one a
+   console, 14px long
    and 2px tall, 4px apart, shorter where the row has less room; the chosen
    console's in the text colour and the rest at under half of it, changing as a fade does in Carbon, over 110ms.
    They are a sign and take no press. */
-.emu-turn__marks { position: absolute; inset: auto var(--rux-spacing-10) 31px; display: flex; justify-content: center; gap: var(--rux-spacing-02); pointer-events: none; }
+.emu-turn__marks { position: absolute; inset: auto var(--rux-spacing-10) 15px; display: flex; justify-content: center; gap: var(--rux-spacing-02); pointer-events: none; }
 .emu-turn__marks[hidden] { display: none; }
 .emu-turn__mark { flex: 0 1 0.875rem; block-size: 2px; background: color-mix(in srgb, var(--rux-text-primary) 45%, transparent); transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .emu-turn__mark--on { background: var(--rux-text-primary); }
@@ -306,11 +307,12 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
   fill: currentColor;
 }
 
-/* THE CHOSEN GAME, its own tile over the wall: its logo, 160px tall, its
-   name in words where it has none; at the tile's right edge its
-   cartridge or disc, as tall, both in the middle of the row's height; under them one small line, when it was last
-   played and its version, 8px over the foot as the foot's own note; and
-   across its foot Game settings, Manual, Save and the move; behind them, its fan
+/* THE CHOSEN GAME, its own tile over the wall: its logo, as large as fits
+   its row, 160px tall, from the tile's left edge, its name in words where
+   it has none; at the tile's right edge its cartridge or disc, as tall;
+   under them one small line, when it was last played, its save and its
+   version, in the middle of the 32px between the logo and the foot; and
+   across its foot the move, Save, Manual and Game settings; behind them, its fan
    art covering the tile up to the cartridge, strongest towards the top right, at half its
    strength, and fading to the left, where the logo and the facts are, and
    to the foot, so the words over it read,
@@ -320,7 +322,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    own background and its words, and over the wall's title, so Save's list
    opens over the wall. The logo's row makes the tile as tall as the
    console's, and grows where the console's is taller. */
-.emu-chosen { --emu-logo: 10rem; --emu-move: 12.5rem; --emu-media: var(--emu-move); --emu-art-across: linear-gradient(to right, rgb(0 0 0 / .3), rgb(0 0 0) 65%); grid-area: chosen; position: relative; z-index: 2; min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(var(--emu-logo), 1fr) auto var(--emu-row); grid-template-areas: "name media" "main main" "picks picks"; align-items: center; container-type: inline-size; gap: var(--rux-spacing-03) var(--rux-spacing-06); padding: var(--rux-spacing-05); }
+.emu-chosen { --emu-logo: 10rem; --emu-move: 12.5rem; --emu-media: var(--emu-move); --emu-art-across: linear-gradient(to right, rgb(0 0 0 / .3), rgb(0 0 0) 65%); grid-area: chosen; position: relative; z-index: 2; min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(var(--emu-logo), 1fr) auto var(--emu-row); grid-template-areas: "name media" "main main" "picks picks"; align-items: center; container-type: inline-size; gap: var(--rux-spacing-03) var(--rux-spacing-06); padding: var(--rux-spacing-05) var(--rux-spacing-05) 0; }
 /* LOADING: the three tiles stand from the first paint, Carbon's skeletons
    in the shapes of what fills them: the console's logo,
    the game's logo, a block 96px tall in the middle of its row, and the
@@ -386,7 +388,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    over its heading, so the row sets its size and its own never sets the
    row's. */
 .emu-chosen__name:has(img) { align-self: stretch; position: relative; }
-.emu-chosen__name img { position: absolute; inset: var(--rux-spacing-03) 0 auto; inline-size: 100%; block-size: calc(100% - 2 * var(--rux-spacing-03)); object-fit: contain; object-position: left center; }
+.emu-chosen__name img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: left center; }
 .emu-chosen__name img:not([src]) { visibility: hidden; }
 /* THE FOOT, one row of controls on the tile's foot edge, from its one side
    edge to the other, as the console's is beside it: the move first, under
@@ -394,12 +396,12 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    where its words are; and at the row's end, together in the tile's
    corner, Save, Manual and Game settings, each a square of the row's
    height with no surface until the pointer is on it, Manual there only
-   where the game has one and Save only where there is one to choose or
-   the game is on this Mac. The row runs 16px out past the tile's padding
-   on three sides, and stands 16px further under the line over it, so the
-   two tiles' feet are level. A control in one of the tile's corners is
+   where the game has one and Save only where
+   there is one to choose. The row runs 16px out past the tile's padding at
+   its sides, the tile having none at its foot, and stands 8px under the
+   line over it, as the line stands 8px under the logo. A control in one of the tile's corners is
    rounded as the tile is (overrides.css). */
-.emu-chosen__picks { grid-area: picks; position: relative; align-self: stretch; min-inline-size: 0; display: flex; margin: var(--rux-spacing-05) calc(-1 * var(--rux-spacing-05)) calc(-1 * var(--rux-spacing-05)); }
+.emu-chosen__picks { grid-area: picks; position: relative; align-self: stretch; min-inline-size: 0; display: flex; margin-inline: calc(-1 * var(--rux-spacing-05)); }
 .emu-chosen__tool { flex: none; }
 .emu-chosen__tool[hidden] { display: none; }
 /* The one next move, at the row's start, the rest of the row pushed to its end. */

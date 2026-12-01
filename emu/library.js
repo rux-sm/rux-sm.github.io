@@ -959,10 +959,14 @@
   const saveBox = $('emu-save-box');
   function writeSave() {
     const g = game;
-    const show = (name, note = '', { off = false, hidden = false } = {}) => {
-      // A game not on this Mac shows Save only where there is one to choose.
-      hidden ||= off && !isHere(g);
-      $('emu-save').hidden = hidden;
+    // Save's button stands only where there is a save to choose: `none`
+    // hides it and leaves the line over the foot to say why, so a greyed
+    // button never looks broken. `off` greys it while a save is moving, and
+    // `hidden` hides it and says nothing, as for a console not set up.
+    const show = (name, note = '', { off = false, none = false, hidden = false } = {}) => {
+      // A game not on this Mac says nothing of a save it has none of.
+      hidden ||= none && !isHere(g);
+      $('emu-save').hidden = hidden || none;
       saveBox.classList.toggle('rux--dropdown--disabled', off);
       // The field is a save's icon alone, a button of the foot as the tools
       // beside it are; its name and note are under the pointer and read
@@ -977,18 +981,18 @@
       field.querySelector('.rux--list-box__label').replaceChildren(drawn, el('span', 'rux--visually-hidden', words));
       saveSaid = hidden ? '' : name;
       writeFacts();
-      if (off || hidden) window.Rux.listBox.close(saveBox);
+      if (off || none || hidden) window.Rux.listBox.close(saveBox);
     };
     if (stateOf(g.system) === 'away' || stateOf(g.system) === 'setting') return show('', '', { hidden: true });
-    if (cards.system !== g.system) return show('Reading saves…', '', { off: true });
-    if (cards.error) return show('Saves could not be read', '', { off: true });
-    if (!cards.read) return show('Saves on this Mac', 'Not kept in Supabase', { off: true });
+    if (cards.system !== g.system) return show('Reading saves…', '', { none: true });
+    if (cards.error) return show('Saves could not be read', '', { none: true });
+    if (!cards.read) return show('Saves on this Mac', 'Not kept in Supabase', { none: true });
     const mine = mineOf(g);
-    if (!mine.in && !cards.read.moves) return show(unsaid(g), '', { off: true });
+    if (!mine.in && !cards.read.moves) return show(unsaid(g), '', { none: true });
     // The list opens only where there is something to choose.
-    const off = moving || !((cards.read.moves && mine.in) || mine.out.length);
-    if (!mine.in) return show('New save', mine.out.length ? `${mine.out.length} put away` : 'Starts when you play', { off });
-    show(saveName(mine.in, allOf(mine)), savedOf(mine.in), { off });
+    const none = !((cards.read.moves && mine.in) || mine.out.length);
+    if (!mine.in) return show('New save', mine.out.length ? `${mine.out.length} put away` : 'Starts when you play', { off: moving, none });
+    show(saveName(mine.in, allOf(mine)), savedOf(mine.in), { off: moving, none });
   }
   // The list: the save in use, ticked, then those put away, then Start a
   // new save, or why none can change while the emulator is open.

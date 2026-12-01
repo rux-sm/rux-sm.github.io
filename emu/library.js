@@ -964,14 +964,16 @@
       hidden ||= off && !isHere(g);
       $('emu-save').hidden = hidden;
       saveBox.classList.toggle('rux--dropdown--disabled', off);
-      // The field is the save's kind in pixels alone, a button of the foot;
-      // its name and note are under the pointer and read aloud, and its
-      // name ends the line over the foot.
+      // The field is a save's icon alone, a button of the foot as the tools
+      // beside it are; its name and note are under the pointer and read
+      // aloud, and its name ends the line over the foot.
       const field = $('emu-save-pick');
       const words = [name, note].filter(Boolean).join(' · ');
       field.disabled = off;
       field.title = words;
-      const drawn = cardPic(g.system) ?? Object.assign(el('img', 'emu-save-pic'), { src: 'brand/saves/save-data.png', alt: '', decoding: 'async' });
+      const drawn = iconOf('#m-save');
+      drawn.setAttribute('width', '16');
+      drawn.setAttribute('height', '16');
       field.querySelector('.rux--list-box__label').replaceChildren(drawn, el('span', 'rux--visually-hidden', words));
       saveSaid = hidden ? '' : name;
       writeFacts();
@@ -1305,20 +1307,14 @@
     const turn = ++padTurn;
     const system = R.pads.modeOf(game?.system ?? chosen, game);
     if (!system) return;
-    const { held, most, consoleName } = await padBoxes(system);
+    const { held, most } = await padBoxes(system);
     if (turn !== padTurn) return;
-    // Four cells, a player each, two either side of Settings: the controller
-    // playing, which opens its map, where Set up fixes it; a free place,
-    // which says how to join; or a place past the console's players, which
-    // says how many it has.
+    // A place for each of the console's players and no more, in their
+    // order: the controller playing, which opens its map, where Set up
+    // fixes it; or a free place, which says how to join.
     const pic = padPicture(system);
-    $('emu-pad-list').replaceChildren(...held.map((h, i) => {
+    $('emu-pad-list').replaceChildren(...held.slice(0, most).map((h, i) => {
       const player = i + 1;
-      if (player > most) {
-        const li = padSlot(player, 'Not used', el('span', 'emu-row__sub', `${consoleName} has ${most === 1 ? 'one player' : `${most} players`}`), 'off');
-        li.title = `${consoleName} has ${most === 1 ? 'one player' : `${most} players`}`;
-        return li;
-      }
       if (!h) {
         const li = padSlot(player, 'No controller', el('span', 'emu-row__sub', 'Press a button to join'), 'none');
         li.title = 'Press a button to join';

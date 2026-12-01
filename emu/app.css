@@ -244,7 +244,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    buttons and the free places, the marks standing where the foot's tone has begun. */
 .emu-console--toned { background: linear-gradient(in oklab to bottom, var(--emu-tone-top) 40%, var(--emu-tone-foot) 80%); }
 .emu-console--top-inverse :is(.emu-turn__step, .emu-console__logo),
-.emu-console--foot-inverse :is(.emu-turn__marks, .emu-console__settings, .rux--list-box__field, .emu-slot--none, .emu-slot--off) { --rux-text-primary: var(--rux-text-inverse); --rux-icon-primary: var(--rux-icon-inverse); --rux-focus: var(--rux-text-inverse); color: var(--rux-text-inverse); }
+.emu-console--foot-inverse :is(.emu-turn__marks, .emu-console__settings, .rux--list-box__field, .emu-slot--none) { --rux-text-primary: var(--rux-text-inverse); --rux-icon-primary: var(--rux-icon-inverse); --rux-focus: var(--rux-text-inverse); color: var(--rux-text-inverse); }
 .emu-console--foot-inverse .emu-slot { --rux-focus: var(--rux-text-inverse); }
 .emu-turn { position: relative; min-inline-size: 0; display: flex; }
 .emu-turn__step { flex: none; block-size: auto; padding-block: var(--rux-spacing-05) var(--rux-spacing-09); }
@@ -334,7 +334,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-skel-name { display: block; inline-size: min(18rem, 60%); block-size: 6rem; margin: 0; }
 .emu-skel-line { inline-size: 100%; margin: 0; }
 .emu-skel-line--short { inline-size: min(14rem, 60%); }
-.emu-skel-pad { flex: 1 1 0; display: grid; place-items: center; }
+.emu-skel-pad { flex: none; inline-size: var(--emu-row); block-size: var(--emu-row); display: grid; place-items: center; }
 .emu-skel-pad__icon { inline-size: 20px; block-size: 20px; }
 .emu-skel-title { inline-size: 14rem; block-size: 3rem; margin: auto; }
 .emu-library--loading .emu-turn__step > * { visibility: hidden; }
@@ -402,8 +402,9 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 /* The one next move, at the row's start, the rest of the row pushed to its end. */
 .emu-chosen__row { flex: none; min-inline-size: var(--emu-move); margin-inline-end: auto; display: flex; align-items: center; }
 .emu-chosen__row > .rux--btn--primary { flex: 1 1 auto; max-inline-size: none; inline-size: 100%; }
-/* SAVE, Design's inline dropdown as a button of the foot: its field the
-   save's kind in pixels alone, its name and note under the pointer and
+/* SAVE, Design's inline dropdown as a button of the foot: its field a
+   save's icon alone, as the tools beside it are, greyed as Design greys a
+   field where there is nothing to choose, its name and note under the pointer and
    read aloud, and its name at the end of the line over the foot. Its list
    hangs under the tile's end corner, 320px wide or the tile's width where
    that is less, by the anchor at the foot's end (overrides.css); each save
@@ -419,8 +420,6 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-save__words { display: grid; min-inline-size: 0; }
 .emu-save__name { flex: none; max-inline-size: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .emu-save__note { min-inline-size: 0; overflow: hidden; color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); white-space: nowrap; text-overflow: ellipsis; }
-/* Where there is nothing to choose, the field's picture is faded, as Design greys a field. */
-.emu-save .rux--dropdown--disabled .emu-save-pic { opacity: .5; }
 .emu-save__rename { inline-size: 100%; }
 /* A console's kind of save in pixels, two CSS pixels to one as its consoles
    are drawn, beside each save in Save's field and list. */
@@ -443,22 +442,20 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
   .emu-chosen__picks > .emu-chosen__row { flex: 1 1 0; min-inline-size: 0; }
   .emu-chosen__name { font-size: var(--rux-heading-03-font-size); font-weight: var(--rux-heading-03-font-weight); line-height: var(--rux-heading-03-line-height); letter-spacing: var(--rux-heading-03-letter-spacing); }
 }
-/* THE CONTROLLERS, four places in the middle of the console's foot, a
-   player each in their order, each a square of the row's height and 8px
-   apart, as the game's tools are: the picture of
+/* THE CONTROLLERS, a place for each of the console's players in the
+   middle of the console's foot, in their order, each a square of the
+   row's height and 8px apart: the picture of
    the controller the game is played with, 32px tall, beside its status's
    icon alone on Carbon's icon indicator; the player's number, the
    controller's name and its status's words are read aloud, the name and
    the words under the pointer too. One holding a controller is a button
    opening its map, where Set up fixes it, on the selected layer as Save's
    field is. A free place is the plain gamepad, faded, and says how to join
-   under the pointer; a place past the console's players is fainter still
-   and says how many it has. */
+   under the pointer. */
 .emu-pad { grid-column: 2; min-inline-size: 0; display: flex; justify-content: center; }
 .emu-pad[hidden] { display: none; }
-.emu-pad__list { list-style: none; inline-size: calc(4 * var(--emu-row) + 3 * var(--rux-spacing-03)); max-inline-size: 100%; display: flex; gap: var(--rux-spacing-03); }
-.emu-slot { flex: 1 1 0; display: flex; min-inline-size: 0; }
-.emu-slot--off { opacity: .5; }
+.emu-pad__list { list-style: none; max-inline-size: 100%; display: flex; gap: var(--rux-spacing-03); }
+.emu-slot { flex: none; inline-size: var(--emu-row); display: flex; }
 .emu-slot__box { flex: 1; min-inline-size: 0; display: flex; align-items: center; justify-content: center; gap: var(--rux-spacing-03); padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: inset 0 0 0 2px transparent; color: inherit; font: inherit; text-align: start; }
 button.emu-slot__box { background: var(--rux-layer-selected); cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 button.emu-slot__box:hover { background: var(--rux-layer-selected-hover); }

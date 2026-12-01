@@ -20,8 +20,8 @@
     hotel: { label: 'Hotel', icon: '#m-apartment-fill' },
     // Carbon's `purchase` is a credit card, which is what a fuel card is.
     fuelCard: { label: 'Fuel card', icon: '#m-credit_card-fill' },
-    // A leg that does not come back. No drawing, and nothing to write in.
-    oneWay: { label: 'One-way' },
+    // A leg that does not come back: the arrow its bar wears.
+    oneWay: { label: 'One-way', icon: '#m-arrow_forward' },
   };
   /* The drawings for what the office adds, keyed by the Material name its list
      stores in `icon`. Written out in full, because a page carries only the

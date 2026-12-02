@@ -2572,20 +2572,17 @@
   }
 
   /* ── THE BINDER COVERS AND SPINES ─────────────────────────────────────────
-     The office keeps its paper quotes and its confirmed trips in ring
-     binders, a pair for each year, and more than a pair where a year's trips
-     overfill one: then each binder holds a run of months, typed under its
-     year. This draws the sheet that slides into a binder's front pocket and
-     the strip that slides into its spine. The year heads both, because the
-     year is what tells one pair from the next on a shelf, and a block of
-     colour says the kind: grey for quotes, the logo's blue for confirmed.
+     The office keeps its paper quotes in ring binders, one for each year,
+     and more than one where a year's quotes overfill it: then each binder
+     holds a run of months, typed under its year. This draws the sheet that
+     slides into a binder's front pocket and the strip that slides into its
+     spine. The year heads both, because the year is what tells one binder
+     from the next on a shelf.
 
      IT READS NOTHING. The years are this one and the next, from today's date,
      and every word on it can be typed over before it is printed. */
-  const BINDER_KINDS = [
-    { id: 'quotes', spine: 'Quotes', cover: 'Quotes' },
-    { id: 'confirmed', spine: 'Confirmed', cover: 'Confirmed trips' },
-  ];
+  // What a binder holds, on its cover and down its spine.
+  const BINDER_WORD = 'Quotes';
   // True of a binder whichever months it holds.
   const BINDER_FILED = 'Filed by trip date, earliest at the front';
   /* The ring sizes a spine is cut for, in inches. The strip is as wide as the
@@ -2595,16 +2592,16 @@
   // The sheet's width in inches, which says how many strips fit side by side.
   const SPINE_SHEET = 8.5;
 
-  /* THE BINDERS ON THE PAGE. They start as a pair for this year and a pair
-     for the next, and a cover's own buttons add one like it or take it away,
-     which is how a year comes to be split between two. Each keeps a number of
-     its own, so what is typed on it stays its own when the set changes. */
+  /* THE BINDERS ON THE PAGE. They start as one for this year and one for the
+     next, and a cover's own buttons add one like it or take it away, which is
+     how a year comes to be split between two. Each keeps a number of its own,
+     so what is typed on it stays its own when the set changes. */
   let binders = null;
   let binderCount = 0;
-  const newBinder = (kind, year) => ({ kind, year, id: (binderCount += 1) });
+  const newBinder = year => ({ year, id: (binderCount += 1) });
   const binderSet = () => {
     const year = new Date().getFullYear();
-    return [year, year + 1].flatMap(y => BINDER_KINDS.map(kind => newBinder(kind, y)));
+    return [newBinder(year), newBinder(year + 1)];
   };
 
   /* WHAT IS TYPED ON ONE SHEET IS TYPED ON THE REST. A binder's year is on its
@@ -2645,12 +2642,12 @@
     card.dispatchEvent(new CustomEvent('scheduler:form-redraw', { bubbles: true }));
   }
 
-  /* ONE MORE LIKE THIS ONE, beside it: the same kind, with what is typed on
+  /* ONE MORE LIKE THIS ONE, beside it: the same year, with what is typed on
      this one already on it and the months left to type, because the months
      are what tell the two apart. */
   function addBinder(from, card) {
     const sheetEl = card.parentElement;
-    const next = newBinder(from.kind, from.year);
+    const next = newBinder(from.year);
     for (const part of ['year', 'cover', 'spine', 'filed']) {
       const typed = binderWords.get(`${part}:${from.id}`);
       if (typed != null) binderWords.set(`${part}:${next.id}`, typed);
@@ -2679,12 +2676,11 @@
     return logo;
   }
 
-  // A block in the kind's colour: the year's on a spine, the word's on a cover.
-  const binderFill = (binder, cls) =>
-    el('div', `${cls} scheduler-binder__fill scheduler-binder__fill--${binder.kind.id}`);
+  // A block of the binder's colour: the year's on a spine, the word's on a cover.
+  const binderFill = cls => el('div', `${cls} scheduler-binder__fill`);
 
   function binderCover(binder) {
-    const { kind, year, id } = binder;
+    const { year, id } = binder;
     const card = el('article', 'scheduler-form scheduler-binder scheduler-binder--cover');
     // The year and the months of it this binder holds, read as one thing.
     const when = el('div', 'scheduler-binder__when');
@@ -2692,8 +2688,8 @@
       binderField('p', 'scheduler-binder__year', `year:${id}`, String(year), 'Year'),
       binderField('p', 'scheduler-binder__months', `months:${id}`, '', 'Months'),
     );
-    const block = binderFill(binder, 'scheduler-binder__block');
-    block.appendChild(binderField('span', 'scheduler-binder__word', `cover:${id}`, kind.cover, 'Label'));
+    const block = binderFill('scheduler-binder__block');
+    block.appendChild(binderField('span', 'scheduler-binder__word', `cover:${id}`, BINDER_WORD, 'Label'));
     /* Screen only, as an itinerary's Add a row is, and print.css takes them
        off the paper. The last binder stays, because a page with no cover has
        no button to add one back. */
@@ -2727,16 +2723,16 @@
     }
     const strips = el('div', 'scheduler-binder__strips');
     for (const binder of onSheet) {
-      const { kind, year, id } = binder;
+      const { year, id } = binder;
       const strip = el('section', 'scheduler-binder__strip');
-      const block = binderFill(binder, 'scheduler-binder__block');
+      const block = binderFill('scheduler-binder__block');
       block.append(
         binderField('span', 'scheduler-binder__word', `year:${id}`, String(year), 'Year'),
         binderField('span', 'scheduler-binder__months', `months:${id}`, '', 'Months'),
       );
       const down = el('div', 'scheduler-binder__down');
-      down.appendChild(binderField('span', 'scheduler-binder__word', `spine:${id}`, kind.spine, 'Label'));
-      strip.append(block, down, binderLogo(), binderFill(binder, 'scheduler-binder__bar'));
+      down.appendChild(binderField('span', 'scheduler-binder__word', `spine:${id}`, BINDER_WORD, 'Label'));
+      strip.append(block, down, binderLogo(), binderFill('scheduler-binder__bar'));
       strips.appendChild(strip);
     }
     card.appendChild(strips);

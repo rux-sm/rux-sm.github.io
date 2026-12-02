@@ -2677,12 +2677,9 @@ a.scheduler-print__row:focus-visible { outline: 2px solid var(--rux-focus); outl
    its year with another says its months under the year. Its sizes are in
    inches, measured off the paper and the pocket.
 
-   IT FILLS, AS THE QUOTE DOES. The block of colour is what tells a quotes
-   binder from a confirmed one before a word is read, so it is the content
-   and prints past Chrome's Background graphics box. The two fills differ in
-   weight as well as hue -- a pale grey under dark ink, a full blue under
-   white -- so a printer with no colour still tells them apart. Both are the
-   binder's own, named in theme.css: the blue is the logo's. */
+   IT FILLS, AS THE QUOTE DOES. The grey block under dark ink is what the eye
+   finds on a shelf, so it is the content and prints past Chrome's Background
+   graphics box. The grey is the binder's own, named in theme.css. */
 .scheduler-binder {
   align-items: center;
   /* For what is typed past one line, which is centred as one line is. */
@@ -2693,14 +2690,8 @@ a.scheduler-print__row:focus-visible { outline: 2px solid var(--rux-focus); outl
 .scheduler-binder__fill {
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
-}
-.scheduler-binder__fill--quotes {
-  background: var(--scheduler-binder-quotes);
+  background: var(--scheduler-binder-fill);
   color: var(--rux-text-primary);
-}
-.scheduler-binder__fill--confirmed {
-  background: var(--scheduler-binder-confirmed);
-  color: var(--rux-text-on-color);
 }
 
 .scheduler-binder__block {

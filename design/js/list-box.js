@@ -98,6 +98,9 @@
    A list box may carry `data-rux-anchor`, the id of the element its list is hung under and
    made as wide as, in place of its field: for a field that is a small button of a wider
    panel, whose list would be as narrow as the button.
+   A list box may carry `data-rux-end`, which lines its list's end edge up with its field's
+   so the list opens back toward the start: for a field at the end of its panel, whose list
+   is wider than it is and would otherwise open out past the panel.
    Home and End stay the input's and move the caret.
    ========================================================================== */
 (() => {
@@ -165,7 +168,8 @@
      `fixed` loses the field's width, so the anchor restores it, and `fit` caps
      the menu to the roomier side when neither holds it rather than letting it
      overhang the field being typed into. The anchor is the field, or the
-     element `data-rux-anchor` names.
+     element `data-rux-anchor` names, and a list box carrying `data-rux-end`
+     opens back toward the start from the anchor's end edge.
 
      THE STATIC SPECIMENS ARE SAFE WITHOUT A GUARD HERE: this module claims a
      list box by its FIELD, list-box.html's specimen has a plain <div>, so it is
@@ -175,7 +179,7 @@
     if (!field || !menu || menu.hidden) return;
     menu.style.position = 'fixed';
     const anchor = (root.dataset.ruxAnchor && document.getElementById(root.dataset.ruxAnchor)) || field;
-    window.Rux?.anchorTo?.(menu, anchor, { matchWidth: true, fit: true });
+    window.Rux?.anchorTo?.(menu, anchor, { matchWidth: true, fit: true, end: 'ruxEnd' in root.dataset });
   }
 
   function close(root, options = {}) {

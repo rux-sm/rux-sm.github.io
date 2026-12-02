@@ -17,6 +17,11 @@ answer, and keeps one board of where every thread stands.
   `https://mail.missiveapp.com/#<box>/conversations/<id>`, with a note only
   when he wants one, such as "insurance" or "check the price". The session
   reads the email and decides the kind of work, so the manager does not ask.
+- **An attachment rux drops in beside the link is the email's file.** Its
+  path goes in the brief, to be read with the Read tool, because the Missive
+  connector gives an attachment's name and not the file, and opening the
+  thread in Chrome to read it clears rux's unread mark. With no file
+  dropped in, the session follows the `trips` skill for attachments.
 - **The thread's id is the last part of the link.** A link may sit under
   `#unassigned/`, `#inbox/` or `#archive/`; the id is what matches.
 - **One session per thread.** A link whose id is already on the board goes

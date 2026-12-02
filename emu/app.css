@@ -356,15 +356,14 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-games__list--wide { --emu-cover: 9.5rem; }
 @container wall (min-width: 52rem) { .emu-games__list { --emu-cover-by: 1.25; } }
 @container wall (min-width: 60rem) { .emu-games__list { --emu-cover-by: 1.5; } }
-/* A playlist's games are of every console, so each cover stands whole in
-   the middle of an equal square, 12px in from its edges. */
+/* A playlist's games are of every console, so each cover keeps its own
+   console's box shape: the covers of a row are one width and the row is as
+   tall as the tallest of them, which they stand on the foot of, as boxes of
+   every size stand on one shelf. */
 /* A COVER CASTS A SHADOW on the wall's surface, as a box standing on a
-   shelf: Carbon's shadow colour, 4px down and 8px soft. A playlist's cover
-   stands whole in a square with no surface of its own, so the shadow is
-   its picture's, whatever its shape. */
+   shelf: Carbon's shadow colour, 4px down and 8px soft. */
 .emu-games .emu-cover-art { box-shadow: 0 .25rem .5rem var(--rux-shadow); }
-.emu-games__list--mixed .emu-cover-art { aspect-ratio: 1; padding: var(--rux-spacing-04); background: transparent; box-shadow: none; }
-.emu-games__list--mixed .emu-cover-art img { object-fit: contain; filter: drop-shadow(0 .25rem .25rem var(--rux-shadow)); }
+.emu-games__list--mixed { align-items: end; }
 /* Under 42rem three covers a row, each wide enough to read and to tap. */
 @media (max-width: 41.98rem) {
   .emu-games__list, .emu-games__list--wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }

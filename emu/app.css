@@ -10,6 +10,9 @@
    gutter, keeping only the 16px Design's shell holds inside a ruled frame's
    lines. A phone keeps Carbon's grid. */
 :root { --frame-wide: 82rem; }
+/* The Library's frame is wider, 120rem, so its three panes have a wide
+   window to share, as far as 1920px. */
+:root:has(#emu-library) { --frame-wide: 120rem; }
 @media (min-width: 42rem) {
   .emu-main > .rux--css-grid { padding-inline: var(--frame-inset, 0px); }
   .emu-main > .rux--css-grid > .rux--css-grid-column { margin-inline: 0; }
@@ -155,7 +158,9 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-strip--said .emu-strip__said { display: flex; }
 /* THE BODY lays the panes out in one of three ways. From 82rem the
    consoles, the chosen game over the wall, and the console stand side by
-   side, each side pane 272px wide and as tall as the body.
+   side, each side pane as tall as the body and as wide as the window
+   leaves once the middle has 47rem: 272px at least, growing with the
+   window to 420px, where the middle takes what more there is.
    From 56rem the console stands under the consoles, beside the wall. Under
    56rem they are one column, the consoles, the game, the console and the
    wall, the wall at least 18rem tall, the page scrolling where the window
@@ -163,7 +168,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    wall is never squeezed out. Without the helper, as on the phone, there
    is no console's pane: the consoles stand beside the wall from 56rem,
    at its top, and over it under that. */
-.emu-body { flex: 1; min-block-size: 0; display: grid; gap: var(--rux-spacing-05); grid-template-columns: 17rem minmax(0, 1fr) 17rem; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "picker chosen console" "picker games console"; }
+.emu-body { --emu-side: clamp(17rem, calc((100vw - 51rem) / 2), 26.25rem); flex: 1; min-block-size: 0; display: grid; gap: var(--rux-spacing-05); grid-template-columns: var(--emu-side) minmax(0, 1fr) var(--emu-side); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "picker chosen console" "picker games console"; }
 @media (max-width: 81.98rem) {
   .emu-body { grid-template-columns: 17rem minmax(0, 1fr); grid-template-areas: "picker chosen" "console games"; }
 }

@@ -219,7 +219,10 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-picker__console:hover { background: var(--rux-background-hover); }
 .emu-picker__console:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
 .emu-picker__console[aria-pressed="true"] { background: var(--rux-layer-selected); }
-.emu-picker__art { display: block; image-rendering: pixelated; zoom: 2; }
+/* A drawing casts the covers' shadow on its pane, Carbon's shadow colour
+   under its own shape: 2px down and 2px soft at its own size, so 4px at
+   twice its size, as a cover's is. */
+.emu-picker__art { display: block; image-rendering: pixelated; zoom: 2; filter: drop-shadow(0 .125rem .125rem var(--rux-shadow)); }
 .emu-picker__word { font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); text-align: center; overflow: hidden; }
 @media (max-width: 55.98rem) {
   .emu-picker__list { grid-template-columns: repeat(auto-fill, 3rem); }

@@ -251,8 +251,12 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-option { display: flex; align-items: center; gap: var(--rux-spacing-04); min-inline-size: 0; }
 .emu-option__name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* THE WALL, the one part that scrolls. Every cover is its column's width,
-   all one shape: 112px wide at least, or 152px where boxes are wider than tall. Its
+/* THE WALL, the one part that scrolls. Every cover is one width in every
+   window, 112px, or 152px where boxes are wider than tall, all one shape,
+   as many a row as fit 16px apart from the wall's left edge, the room
+   left over standing at its right, so a window being resized moves no
+   cover and resizes none: a column is added or lost, as Spotify's rows
+   of cards do. Its
    scroll area reaches 4px past the covers on each side, the room a cover's
    focus, hover and chosen outlines stand in. */
 .emu-games { grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-03); }
@@ -328,8 +332,8 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-settings__move--danger { color: var(--rux-text-error); }
 .emu-settings__move:disabled { background: transparent; color: var(--rux-text-disabled); cursor: default; }
 @media (prefers-reduced-motion: reduce) { .emu-settings__move { transition: none; } }
-.emu-games__list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(7rem, 40%), 1fr)); gap: var(--rux-spacing-05); }
-.emu-games__list--wide { grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 40%), 1fr)); }
+.emu-games__list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, 7rem); justify-content: start; gap: var(--rux-spacing-05); }
+.emu-games__list--wide { grid-template-columns: repeat(auto-fill, 9.5rem); }
 /* A playlist's games are of every console, so each cover stands whole in
    the middle of an equal square, 12px in from its edges. */
 .emu-games__list--mixed .emu-cover-art { aspect-ratio: 1; padding: var(--rux-spacing-04); }

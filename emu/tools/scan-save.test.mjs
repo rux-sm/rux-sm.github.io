@@ -362,5 +362,33 @@ const scan = {
   check('a game libretro lacks has no facts', scanSave.factsOf({ system: 'gb', title: 'Nobody Has This' }, facts) === null);
 }
 
+// A file put: its row before its bytes, and no row left where the bytes are refused.
+{
+  const file = { path: 'saves/gb/A.sav', sha1: 'a'.repeat(40), size: 1, saved: '2026-01-01T00:00:00.000Z', mac: 'a Mac' };
+  const world = (held, refuse) => {
+    const calls = [], rows = [];
+    return { calls, rows, db: {
+      used: async () => held,
+      insert: async (table, row) => { calls.push('row'); rows.push(row); },
+      upload: async () => { calls.push('bytes'); if (refuse) throw new Error('refused'); },
+      remove: async (table, match) => { calls.push('row out'); rows.splice(rows.findIndex(r => r.path === match.path && r.sha1 === match.sha1), 1); },
+    } };
+  };
+  let w = world(false, false);
+  await scanSave.putFile(w.db, file, async () => new Uint8Array(1));
+  check('a file\'s row is written before its bytes', w.calls.join() === 'row,bytes' && w.rows.length === 1, w.calls);
+  w = world(true, false);
+  await scanSave.putFile(w.db, file, async () => { throw new Error('never read'); });
+  check('bytes Supabase holds are not sent again', w.calls.join() === 'row' && w.rows.length === 1, w.calls);
+  w = world(false, true);
+  let threw = false;
+  try { await scanSave.putFile(w.db, file, async () => new Uint8Array(1)); } catch { threw = true; }
+  check('bytes refused leave no row', threw && w.calls.join() === 'row,bytes,row out' && w.rows.length === 0, w.calls);
+  w = world(false, false);
+  threw = false;
+  try { await scanSave.putFile(w.db, file, async () => { throw new Error('changed as it was read'); }); } catch { threw = true; }
+  check('bytes that cannot be read leave no row', threw && w.rows.length === 0, w.calls);
+}
+
 console.log(`  ${failed ? 'fail' : 'ok  '}  ${cases - failed} of ${cases} cases`);
 process.exit(failed ? 1 : 0);

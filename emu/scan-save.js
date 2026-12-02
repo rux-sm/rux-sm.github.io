@@ -127,11 +127,17 @@
     await db.upsert('emu_scan', [{ id: 1, ...drive }], 'id');
   }
 
-  // A file put in Supabase: its bytes under their fingerprint, read by
-  // `bytes` only when no file there has the same, then a row for this copy.
+  // A file put in Supabase: a row for this copy, then its bytes under their
+  // fingerprint, read by `bytes` only when no file there has the same.
   async function putFile(db, { path, sha1, size, saved, mac }, bytes) {
-    if (!(await db.used(sha1))) await db.upload(sha1, await bytes());
+    // The row goes first: the bucket lets a signed-in account write bytes
+    // only that a row it may read already names. Bytes that cannot be read
+    // or do not arrive take the row back out, so no row names bytes
+    // Supabase lacks.
+    const held = await db.used(sha1);
     await db.insert('emu_files', { path, sha1, size, saved_at: saved, mac });
+    if (held) return;
+    try { await db.upload(sha1, await bytes()); } catch (error) { await db.remove('emu_files', { path, sha1 }); throw error; }
   }
   // A file taken out of Supabase with every copy kept of it, and its bytes
   // where no other file has the same.

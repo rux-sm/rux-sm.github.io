@@ -180,15 +180,7 @@
       const path = `playlists/${id}`;
       await data.dropFile(path);
       const sha1 = [...new Uint8Array(await crypto.subtle.digest('SHA-1', bytes))].map(b => b.toString(16).padStart(2, '0')).join('');
-      // The row goes first: the bucket lets an account write bytes only
-      // that a row it may read already names. Bytes that do not arrive
-      // take the row back out.
-      const db = data.db();
-      const held = await db.used(sha1);
-      await db.insert('emu_files', { path, sha1, size: bytes.byteLength, saved_at: new Date().toISOString(), mac: null });
-      if (!held) {
-        try { await db.upload(sha1, bytes); } catch (error) { await db.remove('emu_files', { path }); throw error; }
-      }
+      await data.putFile({ path, sha1, size: bytes.byteLength, saved: new Date().toISOString(), mac: null }, async () => bytes);
       return sha1;
     },
     dropPlaylistArt: id => data.dropFile(`playlists/${id}`),

@@ -103,6 +103,11 @@ with no session.
   that asked, with what to do next and what to report.
 - **rux may answer inside a session.** Its next note shows it, and the
   board follows.
+- **A rule rux gives inside a session is added to the `trips` skill's
+  `rules.md` by the manager,** because a thread's session cannot edit the
+  `.claude` folder. The manager first reads rux's own words in that
+  session's transcript, then writes the line and commits it, and removes
+  any memory note the session left in its place.
 
 ## Reading a report
 

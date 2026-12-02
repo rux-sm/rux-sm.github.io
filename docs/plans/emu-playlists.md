@@ -15,7 +15,8 @@ own playlists. Play, download, saves and the helper work as they
 do.
 
 The code is `emu/index.html`, `emu/library.js`, `emu/app.css`,
-`emu/overrides.css` and `emu/data.js`; playlists add two tables.
+`emu/overrides.css` and `emu/data.js`; playlists are kept in
+`emu_playlists` and `emu_playlist_games`.
 
 ## Decisions
 
@@ -59,7 +60,8 @@ The covers:
 ## Tasks
 
 - [ ] A cover under the pointer.
-- [ ] The two playlist tables and their access, as SQL for rux's yes.
 - [ ] New playlist, Edit, and Add to playlist in a game's menu.
+- [ ] The scan moves a renamed game's place in a playlist, as it moves
+  its notes.
 - [ ] Order by dragging, Play next and Surprise me.
 - [ ] Play's cover growing into the tile.

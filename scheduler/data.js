@@ -20520,7 +20520,23 @@
      let go. The rows fit their trips ROWS_FIT_MS later, in a frame of their
      own, if no scroll has begun since. */
   let rowsFit = 0;
+  let fitOwed = false;
   const ROWS_FIT_MS = 500;
+  /* THE BOARD'S OWN MOVES WAIT FOR AN OPEN MENU. A menu or a list stands
+     where it opened, over what it acts on, and Design's overlay closes it on
+     any scroll outside it, so the fit and the settle, which move the rows and
+     scroll the panes with no hand on them, wait while one is open and go
+     once the last has shut. */
+  const menuOpen = () => !!window.Rux?.overlay?.closesOnScroll?.();
+  function fitRows() {
+    if (weekMotion) return;
+    if (menuOpen()) { fitOwed = true; return; }
+    fitLanesInView();
+    settleBoard();
+  }
+  document.addEventListener('rux:overlay-changed', () => {
+    if (fitOwed && !menuOpen()) { fitOwed = false; fitRows(); }
+  });
   function scrollStopped() {
     if (!weekMotion || !stripStart) return;
     followScroll();
@@ -20539,7 +20555,7 @@
       markHeads();
       markUnread(days);
       // A fit can move the rows, so the board is settled again after it.
-      rowsFit = setTimeout(() => { if (!weekMotion) { fitLanesInView(); settleBoard(); } }, ROWS_FIT_MS);
+      rowsFit = setTimeout(fitRows, ROWS_FIT_MS);
     }
     readAround();
     if (liveHeld) liveRefresh();
@@ -20559,6 +20575,7 @@
     if (!weekMotion && Math.abs(schEl.scrollLeft - placedLeft) < 1) return;
     if (!weekMotion) weekMotion = new Promise(resolve => { releaseWeekMotion = resolve; });
     clearTimeout(rowsFit);
+    fitOwed = false;
     followScroll();
   }, { passive: true });
   schEl?.addEventListener('scrollend', scrollStopped);
@@ -20571,16 +20588,19 @@
      is, and the board to the nearest day at the bus column's edge as well.
      A row's place is its top less its scroll margin, and the pane's foot is
      one too, where the last rows stand. A press, a key or the wheel
-     meanwhile starts the wait again, and nothing settles under a bar in
-     hand. The rows have fitted their trips by then, ROWS_FIT_MS after the
+     meanwhile starts the wait again, nothing settles under a bar in hand,
+     and an open menu holds the settle until it shuts, which starts the wait
+     again. The rows have fitted their trips by then, ROWS_FIT_MS after the
      stop. A compact board pages by app.css's snap and the swipe instead. It
      answers the function that starts the wait where none is running. */
   const SETTLE_REST_MS = 1000;
   function settleAfterRest(pane, placesOf, across) {
     let timer = 0;
+    let owed = false;
     const settle = () => {
       timer = 0;
       if (barsInHand || pageEl?.getAttribute('data-board') === 'compact') return;
+      if (menuOpen()) { owed = true; return; }
       const rows = placesOf();
       const edge = pane.getBoundingClientRect().top + pane.clientTop
         + (parseFloat(getComputedStyle(pane).scrollPaddingTop) || 0)
@@ -20601,7 +20621,10 @@
       pane.scrollTo({ left, top, behavior: boardStill() ? 'instant' : 'smooth' });
     };
     const wait = () => { clearTimeout(timer); timer = setTimeout(settle, SETTLE_REST_MS); };
-    pane.addEventListener('scroll', () => { clearTimeout(timer); timer = 0; }, { passive: true });
+    pane.addEventListener('scroll', () => { clearTimeout(timer); timer = 0; owed = false; }, { passive: true });
+    document.addEventListener('rux:overlay-changed', () => {
+      if (owed && !menuOpen()) { owed = false; wait(); }
+    });
     pane.addEventListener('scrollend', wait);
     for (const type of ['wheel', 'pointerdown', 'touchstart', 'keydown']) {
       pane.addEventListener(type, () => { if (timer) wait(); }, { passive: true });

@@ -40,7 +40,9 @@ board has stood still for a second it glides to the nearest of each: the
 bus, or driver in the list, under the band as the first stands, its card 8px
 from it, and the day at the bus column's edge. At a list's foot the last
 card stands 8px from the foot instead. A press, a key or the wheel in that
-second starts it again. A phone's swipe moves the strip one day, and its
+second starts it again. While a menu or a list is open the rows neither fit
+nor glide, since any scroll closes it; once it shuts they fit, and the glide
+waits its second again. A phone's swipe moves the strip one day, and its
 rows stop by the browser's own snap.
 
 ## The trip bar, on six lines

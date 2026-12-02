@@ -9,11 +9,13 @@
 (() => {
   'use strict';
 
-  // Each system folder on the server by its name, in the order the filter lists them.
+  // Each system folder on the server by its name, in the order every page
+  // lists them: the home consoles, Nintendo's as they came out, then
+  // Sony's, then Microsoft's; then the handhelds as they came out.
   const SYSTEMS = {
     nes: 'NES', snes: 'SNES', n64: 'N64', gc: 'GameCube', wii: 'Wii', wiiu: 'Wii U', switch: 'Switch',
-    gb: 'Game Boy', gbc: 'Game Boy Color', gba: 'Game Boy Advance', nds: 'DS', n3ds: '3DS',
     psx: 'PlayStation', ps2: 'PlayStation 2', xbox: 'Xbox',
+    gb: 'Game Boy', gbc: 'Game Boy Color', gba: 'Game Boy Advance', nds: 'DS', n3ds: '3DS',
   };
   const systemName = s => SYSTEMS[s] ?? s;
 

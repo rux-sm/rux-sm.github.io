@@ -118,6 +118,11 @@ trip, is read back with `get_trip`.
   the sessions on the board as Done. Archiving one session archives its
   finished siblings that share this checkout, so archiving them one by one
   takes a waiting session with them.
+- **rux never has to say a draft went out.** At clean up, each Needs rux
+  row waiting on a send has its thread read again: an outbound message after
+  the draft was made means it went, by his draft or his own reply. Its
+  session is told, so it finishes any step it held for the send, and the
+  row becomes Waiting on customer or Done.
 - **A send that fails because a session is archived** means unarchive it
   with `unarchive_session` and send again.
 - **A Waiting on customer session stays** until the customer answers or rux

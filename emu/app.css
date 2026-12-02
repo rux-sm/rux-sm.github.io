@@ -251,15 +251,17 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-option { display: flex; align-items: center; gap: var(--rux-spacing-04); min-inline-size: 0; }
 .emu-option__name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* THE WALL, the one part that scrolls. Every cover is one width in every
-   window, 112px, or 152px where boxes are wider than tall, all one shape,
-   as many a row as fit 16px apart, the room left over shared between
-   them, so the first and last stand at the wall's two edges, under the
-   game's tile's, and a window being resized moves covers apart and never
-   resizes one. Its
+/* THE WALL, the one part that scrolls, laid out as Steam lays out its
+   games. Every cover is one width, 112px, or 152px where boxes are wider
+   than tall, all one shape, as many a row as fit 16px apart, the room left
+   over shared between them, so the first and last stand at the wall's two
+   edges, under the game's tile's; rows stay 16px apart. A wider wall has
+   larger covers, in two steps: a quarter larger from 52rem and half as
+   large again from 60rem. So a window being resized moves covers apart,
+   and resizes them only at those two widths. Its
    scroll area reaches 4px past the covers on each side, the room a cover's
    focus, hover and chosen outlines stand in. */
-.emu-games { grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-03); }
+.emu-games { grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-03); container: wall / inline-size; }
 /* Over the covers stands one row: Show, Design's selectable tags, from
    the wall's left edge, wrapping where they do not fit; then how many
    games the wall shows, in the secondary text colour, and Sort, Design's
@@ -332,8 +334,10 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-settings__move--danger { color: var(--rux-text-error); }
 .emu-settings__move:disabled { background: transparent; color: var(--rux-text-disabled); cursor: default; }
 @media (prefers-reduced-motion: reduce) { .emu-settings__move { transition: none; } }
-.emu-games__list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, 7rem); justify-content: space-between; gap: var(--rux-spacing-05); }
-.emu-games__list--wide { grid-template-columns: repeat(auto-fill, 9.5rem); }
+.emu-games__list { --emu-cover: 7rem; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, calc(var(--emu-cover) * var(--emu-cover-by, 1))); justify-content: space-between; gap: var(--rux-spacing-05); }
+.emu-games__list--wide { --emu-cover: 9.5rem; }
+@container wall (min-width: 52rem) { .emu-games__list { --emu-cover-by: 1.25; } }
+@container wall (min-width: 60rem) { .emu-games__list { --emu-cover-by: 1.5; } }
 /* A playlist's games are of every console, so each cover stands whole in
    the middle of an equal square, 12px in from its edges. */
 .emu-games__list--mixed .emu-cover-art { aspect-ratio: 1; padding: var(--rux-spacing-04); }

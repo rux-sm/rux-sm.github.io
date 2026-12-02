@@ -2571,44 +2571,89 @@
     sheetEl.prepend(box);
   }
 
-  /* ── THE BINDER COVERS AND SPINES ─────────────────────────────────────────
-     The office keeps its paper quotes in ring binders, one for each year,
-     and more than one where a year's quotes overfill it: then each binder
-     holds a run of months, typed under its year. This draws the sheet that
-     slides into a binder's front pocket and the strip that slides into its
-     spine. The year heads both, because the year is what tells one binder
-     from the next on a shelf.
+  /* ── THE BINDER: ITS COVER, ITS SPINE AND ITS MONTH DIVIDERS ──────────────
+     The office files its confirmed trips in one ring binder a year. This
+     draws the sheet that slides into the binder's front pocket, the strip
+     that slides into its spine, and a divider for each month with that
+     month's confirmed trips listed on it. The year heads all three, because
+     the year is what tells one binder from the next on a shelf.
 
-     IT READS NOTHING. The years are this one and the next, from today's date,
-     and every word on it can be typed over before it is printed. */
-  // What a binder holds, on its cover and down its spine.
-  const BINDER_WORD = 'Quotes';
-  // True of a binder whichever months it holds.
-  const BINDER_FILED = 'Filed by trip date, earliest at the front';
+     THE YEAR IS PICKED, as the week schedule's week is: this one, the one
+     the office is filing into today, and the next. The dividers read the
+     year's trips; the cover and the spine read nothing, and their words can
+     be typed over before they are printed. */
+  // What the binder holds, on its cover and down its spine.
+  const BINDER_WORD = 'Confirmed trips';
+  // How a trip is filed in it, which a second person filing into it needs.
+  const BINDER_FILED = 'Filed by month behind its divider, earliest trip at the front';
+  /* THE MONTH A BINDER'S YEAR STARTS IN, 0 for January. A binder kept by the
+     school year, August to July, is 7, and every year drawn then names both
+     of its years, as 2026–27. */
+  const BINDER_START = 0;
   /* The ring sizes a spine is cut for, in inches. The strip is as wide as the
      ring, which is narrower than the pocket on every binder, so it always
      slides in. */
   const SPINE_SIZES = ['1', '1.5', '2', '3', '4'];
-  // The sheet's width in inches, which says how many strips fit side by side.
-  const SPINE_SHEET = 8.5;
+  /* WHAT A DIVIDER'S TABLE HOLDS, in inches, measured off print.css: the
+     height its rows share under the month's band and the table's head, the
+     width the customer and the destination each wrap in, and a row's height
+     as its padding, its rule and its lines. A trip whose names wrap takes the
+     room of its lines, so a month goes on to another sheet where its rows
+     stop fitting rather than at a count. */
+  const DIVIDER = { rows: 7.2, customer: 2.5, destination: 2.55, pad: 0.16, row: 0.09, line: 1 / 6 };
+  /* The lines a name takes in its column, measured on one line in the
+     table's type by a ruler off the page, and counted a little short of the
+     column's width so a word that wraps is counted. */
+  let dividerRuler = null;
+  function dividerLines(words, inches) {
+    if (!dividerRuler) {
+      dividerRuler = el('span', 'scheduler-binder__ruler');
+      dividerRuler.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(dividerRuler);
+    }
+    dividerRuler.textContent = words || '';
+    return Math.max(1, Math.ceil(dividerRuler.getBoundingClientRect().width / ((inches - DIVIDER.pad) * 96 * 0.92)));
+  }
+  const dividerRow = trip => DIVIDER.row + DIVIDER.line
+    * Math.max(dividerLines(trip.customer, DIVIDER.customer), dividerLines(trip.destination, DIVIDER.destination));
 
-  /* THE BINDERS ON THE PAGE. They start as one for this year and one for the
-     next, and a cover's own buttons add one like it or take it away, which is
-     how a year comes to be split between two. Each keeps a number of its own,
-     so what is typed on it stays its own when the set changes. */
-  let binders = null;
-  let binderCount = 0;
-  const newBinder = year => ({ year, id: (binderCount += 1) });
-  const binderSet = () => {
-    const year = new Date().getFullYear();
-    return [newBinder(year), newBinder(year + 1)];
-  };
+  // A binder's year, which spans two where the year does not start in January.
+  const binderYearName = year => (BINDER_START ? `${year}–${String(year + 1).slice(-2)}` : String(year));
+  // The twelve months a binder's year holds, in filing order, each with its own year.
+  const binderMonths = year => Array.from({ length: 12 }, (_, i) => ({
+    month: (BINDER_START + i) % 12,
+    year: year + Math.floor((BINDER_START + i) / 12),
+  }));
+  const isoMonth = ({ year, month }) => `${year}-${String(month + 1).padStart(2, '0')}-01`;
 
-  /* WHAT IS TYPED ON ONE SHEET IS TYPED ON THE REST. A binder's year is on its
-     cover and on its spine in every size, and its spine's word is on five
-     sheets of strips, so a field is known by what it says rather than by
-     where it is drawn: typing into one writes the others, and a size drawn
-     afterwards starts from what was typed. */
+  // The binder the office is filing into today, and the next one.
+  function binderYears() {
+    const today = new Date();
+    const year = today.getFullYear() - (today.getMonth() < BINDER_START ? 1 : 0);
+    return [{ year }, { year: year + 1 }];
+  }
+
+  /* THE YEAR'S CONFIRMED TRIPS, a cancelled one left off, by the day each
+     leaves. One request a year, so neither runs into the server's row limit. A
+     year that will not answer says so on its dividers. */
+  async function readBinderTrips(client, copies) {
+    await Promise.all(copies.map(async copy => {
+      const months = binderMonths(copy.year);
+      const end = binderMonths(copy.year + 1)[0];
+      const { data, error } = await client.from('trips')
+        .select('id,trip_ref,start_date,customer,destination')
+        .eq('confirmed', true).is('cancelled_at', null)
+        .gte('start_date', isoMonth(months[0])).lt('start_date', isoMonth(end))
+        .order('start_date').order('trip_ref');
+      copy.trips = error ? null : data || [];
+    }));
+  }
+
+  /* WHAT IS TYPED ON ONE SHEET IS TYPED ON THE REST. The word is on the cover
+     and down the spine in every size, so a field is known by what it says
+     and for which year rather than by where it is drawn: typing into one
+     writes the others, and a size drawn afterwards starts from what was
+     typed. */
   const binderWords = new Map();
   const binderFields = new Map();
 
@@ -2634,39 +2679,11 @@
     }
   }
 
-  /* THE SET CHANGED, so every layout is drawn again, which the page does when
-     it hears this on the sheet. What was typed is kept by its key and is on
-     the new sheets; the fields of the old ones are let go. */
-  function redrawBinders(card) {
-    binderFields.clear();
-    card.dispatchEvent(new CustomEvent('scheduler:form-redraw', { bubbles: true }));
-  }
-
-  /* ONE MORE LIKE THIS ONE, beside it: the same year, with what is typed on
-     this one already on it and the months left to type, because the months
-     are what tell the two apart. */
-  function addBinder(from, card) {
-    const sheetEl = card.parentElement;
-    const next = newBinder(from.year);
-    for (const part of ['year', 'cover', 'spine', 'filed']) {
-      const typed = binderWords.get(`${part}:${from.id}`);
-      if (typed != null) binderWords.set(`${part}:${next.id}`, typed);
-    }
-    binders.splice(binders.indexOf(from) + 1, 0, next);
-    redrawBinders(card);
-    sheetEl?.querySelector(`[data-binder-key="months:${next.id}"]`)?.focus();
-  }
-
-  function removeBinder(binder, card) {
-    binders.splice(binders.indexOf(binder), 1);
-    redrawBinders(card);
-  }
-
-  function binderButton(words, press) {
-    const button = el('button', 'rux--btn rux--btn--ghost rux--layout--size-sm', words);
-    button.type = 'button';
-    button.addEventListener('click', press);
-    return button;
+  // A sheet of the binder, which says when its year names two.
+  function binderSheet(kind) {
+    const card = el('article', `scheduler-form scheduler-binder scheduler-binder--${kind}`);
+    if (BINDER_START) card.classList.add('scheduler-binder--span');
+    return card;
   }
 
   function binderLogo() {
@@ -2676,82 +2693,110 @@
     return logo;
   }
 
-  // A block of the binder's colour: the year's on a spine, the word's on a cover.
+  // A block of the binder's colour: the year's on a spine, the word's on a cover, the month's on a divider.
   const binderFill = cls => el('div', `${cls} scheduler-binder__fill`);
 
-  function binderCover(binder) {
-    const { year, id } = binder;
-    const card = el('article', 'scheduler-form scheduler-binder scheduler-binder--cover');
-    // The year and the months of it this binder holds, read as one thing.
-    const when = el('div', 'scheduler-binder__when');
-    when.append(
-      binderField('p', 'scheduler-binder__year', `year:${id}`, String(year), 'Year'),
-      binderField('p', 'scheduler-binder__months', `months:${id}`, '', 'Months'),
-    );
+  // THE COVER, a whole sheet: the logo, the year, the word in its block, and how the binder is filed.
+  function binderCover({ year }) {
+    const card = binderSheet('cover');
     const block = binderFill('scheduler-binder__block');
-    block.appendChild(binderField('span', 'scheduler-binder__word', `cover:${id}`, BINDER_WORD, 'Label'));
-    /* Screen only, as an itinerary's Add a row is, and print.css takes them
-       off the paper. The last binder stays, because a page with no cover has
-       no button to add one back. */
-    const tools = el('div', 'scheduler-binder__tools');
-    tools.appendChild(binderButton('Add another like this', () => addBinder(binder, card)));
-    if (binders.length > 1) tools.appendChild(binderButton('Remove this one', () => removeBinder(binder, card)));
+    block.appendChild(binderField('span', 'scheduler-binder__word', `word:${year}`, BINDER_WORD, 'Label'));
     card.append(
-      tools,
       binderLogo(),
-      when,
+      el('p', 'scheduler-binder__year', binderYearName(year)),
       block,
       el('div', 'scheduler-binder__rule'),
-      binderField('p', 'scheduler-binder__filed', `filed:${id}`, BINDER_FILED, 'How it is filed'),
+      binderField('p', 'scheduler-binder__filed', `filed:${year}`, BINDER_FILED, 'How it is filed'),
     );
     card.addEventListener('input', onBinderTyped);
     return card;
   }
 
-  /* A SHEET OF STRIPS, each the full height of the paper, so only the long
-     sides are cut. The year is upright at the top, where it lines up along a
-     shelf, with its months under it in the same block; the word runs down the
-     spine, so it reads the right way up when the binder lies flat on its back
-     cover. */
-  function binderSpines(onSheet, size) {
-    const card = el('article', 'scheduler-form scheduler-binder scheduler-binder--spines');
+  /* THE SPINE, a strip the full height of the sheet, centred on it, so only
+     its long sides are cut. The year is upright at the top, where it lines up
+     along a shelf; the word runs down the spine, so it reads the right way up
+     when the binder lies flat on its back cover. */
+  function binderSpine({ year }, size) {
+    const card = binderSheet('spine');
     card.style.setProperty('--scheduler-binder-spine', `${size}in`);
-    // Said in the margin beside the strips, where they leave one.
-    if ((SPINE_SHEET - onSheet.length * Number(size)) / 2 >= 0.6) {
-      card.appendChild(el('p', 'scheduler-binder__cut',
-        `Spines for a ${size} in binder. Print at 100% and cut along the dashed lines.`));
-    }
-    const strips = el('div', 'scheduler-binder__strips');
-    for (const binder of onSheet) {
-      const { year, id } = binder;
-      const strip = el('section', 'scheduler-binder__strip');
-      const block = binderFill('scheduler-binder__block');
-      block.append(
-        binderField('span', 'scheduler-binder__word', `year:${id}`, String(year), 'Year'),
-        binderField('span', 'scheduler-binder__months', `months:${id}`, '', 'Months'),
-      );
-      const down = el('div', 'scheduler-binder__down');
-      down.appendChild(binderField('span', 'scheduler-binder__word', `spine:${id}`, BINDER_WORD, 'Label'));
-      strip.append(block, down, binderLogo(), binderFill('scheduler-binder__bar'));
-      strips.appendChild(strip);
-    }
-    card.appendChild(strips);
+    card.appendChild(el('p', 'scheduler-binder__cut',
+      `Spine for a ${size} in binder. Print at 100% and cut along the dashed lines.`));
+    const strip = el('section', 'scheduler-binder__strip');
+    const block = binderFill('scheduler-binder__block');
+    block.appendChild(el('span', 'scheduler-binder__year', binderYearName(year)));
+    const down = el('div', 'scheduler-binder__down');
+    down.appendChild(binderField('span', 'scheduler-binder__word', `word:${year}`, BINDER_WORD, 'Label'));
+    strip.append(block, down, binderLogo(), binderFill('scheduler-binder__bar'));
+    card.appendChild(strip);
     card.addEventListener('input', onBinderTyped);
     return card;
   }
 
-  /* The covers are a sheet each. The strips go four to a sheet up to the
-     1.5 in ring and two to a sheet above it, which is what Letter holds. */
-  function binder(subject, layout) {
-    binders ??= binderSet();
-    const size = SPINE_SIZES.find(s => layout === `spines-${s}`);
-    if (!size) return binders.map(binderCover);
-    const perSheet = Number(size) <= 1.5 ? 4 : 2;
-    const sheets = [];
-    for (let i = 0; i < binders.length; i += perSheet) {
-      sheets.push(binderSpines(binders.slice(i, i + perSheet), size));
+  /* A MONTH'S DIVIDER: the month in the binder's band, large, then its
+     confirmed trips in the order they leave, one line each. A month with no
+     trips still has its sheet, so every month has its place in the binder,
+     and a month of more than one sheet's trips goes on to another, its band
+     saying it continues. */
+  function binderDivider({ month, year }, trips, part, parts) {
+    const card = binderSheet('divider');
+    const band = binderFill('scheduler-binder__band');
+    band.append(
+      el('span', 'scheduler-binder__month', MONTHS[month]),
+      el('span', 'scheduler-binder__of', part ? `${year}, continued` : String(year)),
+    );
+    card.appendChild(band);
+    if (trips == null) {
+      card.appendChild(el('p', 'scheduler-binder__none', "The trips can't be read right now. Reload the page."));
+      return card;
     }
-    return sheets;
+    if (!trips.length) {
+      card.appendChild(el('p', 'scheduler-binder__none', 'No confirmed trips'));
+      return card;
+    }
+    const count = parts.reduce((n, p) => n + p.length, 0);
+    card.appendChild(el('p', 'scheduler-binder__count',
+      `${count} confirmed ${count === 1 ? 'trip' : 'trips'}${parts.length > 1 ? `, sheet ${part + 1} of ${parts.length}` : ''}`));
+    const table = el('table', 'scheduler-binder__trips');
+    const head = el('tr');
+    for (const name of ['Trip', 'Date', 'Customer', 'Destination']) head.appendChild(el('th', null, name));
+    table.appendChild(el('thead')).appendChild(head);
+    const body = table.appendChild(el('tbody'));
+    for (const trip of trips) {
+      const p = partsOf(trip.start_date);
+      const row = el('tr');
+      row.append(
+        el('td', null, trip.trip_ref || ''),
+        el('td', null, p ? `${p.weekday}, ${p.month} ${p.day}` : ''),
+        el('td', null, trip.customer || ''),
+        el('td', null, trip.destination || ''),
+      );
+      body.appendChild(row);
+    }
+    card.appendChild(table);
+    return card;
+  }
+
+  function binderDividers({ year, trips }) {
+    return binderMonths(year).flatMap(m => {
+      const own = trips?.filter(t => String(t.start_date).startsWith(isoMonth(m).slice(0, 7)));
+      if (!own?.length) return [binderDivider(m, own ?? null, 0, [])];
+      const parts = [[]];
+      let room = DIVIDER.rows;
+      for (const trip of own) {
+        const height = dividerRow(trip);
+        if (height > room && parts.at(-1).length) { parts.push([]); room = DIVIDER.rows; }
+        parts.at(-1).push(trip);
+        room -= height;
+      }
+      return parts.map((rows, i) => binderDivider(m, rows, i, parts));
+    });
+  }
+
+  // The cover is one sheet, the dividers twelve or more, the spine one strip on its sheet.
+  function binder(subject, layout) {
+    if (layout === 'dividers') return binderDividers(subject);
+    const size = SPINE_SIZES.find(s => layout === `spine-${s}`);
+    return size ? binderSpine(subject, size) : binderCover(subject);
   }
 
   /* THE NAME SAVE AS PDF OFFERS, from file-names.js, so a printed form is
@@ -3007,25 +3052,30 @@
     },
     {
       id: 'binder',
-      name: 'Binder covers and spines',
+      name: 'Binder cover, spine and dividers',
       group: 'Office',
-      short: 'Binder covers and spines',
+      short: 'Binder',
       icon: '#m-folder',
-      /* IT BINDS NOTHING. Every other form is drawn from a trip, a bus or a
-         week; this one is drawn from today's date, so it opens from the Forms
-         page alone and a trip's list leaves it off. */
+      /* IT BINDS NO TRIP. Every other form is drawn from a trip, a bus or a
+         week; this one is drawn from a year, so it opens from the Forms page
+         alone and a trip's list leaves it off. */
       binds: null,
-      /* LETTER, ONE SHEET TO A CARD: a cover is the sheet, and a sheet of
-         strips is cut from one. */
+      /* LETTER, ONE SHEET TO A CARD: a cover is the sheet, a strip is cut from
+         one, and a divider is one, punched, keeping its own margin. */
       page: { name: 'Letter', size: 'Letter', width: '8.5in', height: '11in', margin: '0.375in', exact: true },
-      /* THE COVERS, OR THE SPINES IN ONE RING SIZE. A binder that fills up is
-         swapped for a wider one, and only its spine is printed again. */
+      /* THE COVER, THE DIVIDERS, OR THE SPINE IN ONE RING SIZE. A binder that
+         fills up is swapped for a wider one, and only its spine is printed
+         again. */
       layouts: [
-        { id: 'covers', name: 'Covers' },
-        ...SPINE_SIZES.map(size => ({ id: `spines-${size}`, name: `Spines, ${size} in` })),
+        { id: 'cover', name: 'Cover' },
+        { id: 'dividers', name: 'Month dividers' },
+        ...SPINE_SIZES.map(size => ({ id: `spine-${size}`, name: `Spine, ${size} in` })),
       ],
-      copies: subject => [subject],
-      // The year, the label and how it is filed, on every sheet.
+      // A copy is a year, this binder's and the next.
+      copies: binderYears,
+      copyName: subject => binderYearName(subject.year),
+      reads: readBinderTrips,
+      // The word and how it is filed, on the cover and the spine.
       typed: { always: true, fields: ['.scheduler-binder__typed'] },
       render: binder,
     },
@@ -3448,7 +3498,7 @@
     // By what the copy is rather than where it sits, because the list grows
     // when the trip's other buses answer.
     const copy = current.every[current.chosen];
-    const key = [copy?.assignment?.id, copy?.seat?.id, copy?.leg, copy?.week, current.layout].join('|');
+    const key = [copy?.assignment?.id, copy?.seat?.id, copy?.leg, copy?.week, copy?.year, current.layout].join('|');
     const kept = drawnSheets.get(key);
     if (kept) {
       sheet.replaceChildren(...kept);
@@ -3484,14 +3534,6 @@
        after the room is already its final size. */
     fitPaper();
   };
-
-  /* A FORM WHOSE SHEETS CHANGE IN NUMBER SAYS SO ON THE SHEET, and every
-     layout of it is drawn again, because the sheets kept for a layout are of
-     the form as it was. */
-  sheet.addEventListener('scheduler:form-redraw', () => {
-    drawnSheets.clear();
-    draw();
-  });
 
   /* WHAT CAN BE TYPED INTO. The form's own entry says which of its fields
      take a pen and whether a filled copy takes one too, because the two forms
@@ -4468,10 +4510,14 @@
       return show(form, subject, [subject], 0, true);
     }
 
-    // A form that binds nothing has nothing to read and is drawn as it stands.
+    /* A form that binds no trip is drawn from its own copies, with what they
+       print read first where the form reads anything and the page is
+       connected; the first copy is the one on the sheet. */
     if (form.binds === null) {
-      const subject = {};
-      return show(form, subject, [subject], 0);
+      const copies = form.copies({});
+      const client = window.Rux?.account?.client;
+      if (client) await form.reads?.(client, copies);
+      return show(form, copies[0], copies, 0);
     }
     if (form.binds === 'week') return showWeekForm(form);
     if (form.binds === 'trip' || form.binds === 'trip+leg') return showTripForm(form);

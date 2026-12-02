@@ -66,7 +66,7 @@ page shows them. `brand/saves/` holds each kind of save, named for the word a co
 `tools/scan-roms.mjs` is the home server's nightly scan, as `docs/home-server.md`
 runs it. It runs `scan.js`, which reads every game in the server's roms folder
 and the BIOS in its bios folder, and saves the scan to Supabase: every game and
-save, leaving rux's notes, moving the notes of a game the organize tool renamed,
+save, leaving rux's notes, moving the notes of a game the organize tool renamed and its place in every playlist,
 removing what is no longer there, and each BIOS, key, firmware and installer
 Supabase lacks. It keeps each game's pictures, covers, screenshots, logo, fan art, manual and clip,
 rux's own from the games folder's folder of that name or fetched once from ScreenScraper, else
@@ -115,7 +115,7 @@ downloaded into it from the home server or removed. The app carries its own
 ## How it works
 
 `emu_games`, `emu_saves` and `emu_scan` hold the last scan saved, `emu_macs` how each Mac
-stood, `emu_notes` rux's marks and notes, `emu_cards` each save's name as a card, `emu_controllers` the names rux gives controllers, `emu_info` each game's facts and description as the scan looked them up, and the `emu-backups` bucket each account's gathered Mac saves, under its id, `<account>/macs/<Mac>/<date>/`, beside the owner's old backup zips.
+stood, `emu_notes` rux's marks and notes, `emu_cards` each save's name as a card, `emu_playlists` and `emu_playlist_games` each account's playlists and their games, `emu_controllers` the names rux gives controllers, `emu_info` each game's facts and description as the scan looked them up, and the `emu-backups` bucket each account's gathered Mac saves, under its id, `<account>/macs/<Mac>/<date>/`, beside the owner's old backup zips.
 `emu_files` lists each copy of each file the `emu-collection` bucket holds, its bytes there
 under its SHA-1 and its newest copy in the view `emu_files_now`: the BIOS, keys, firmware
 and installers every Mac is given, each game's cover, and the last five copies of each Mac's settings for an

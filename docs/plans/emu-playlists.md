@@ -8,11 +8,10 @@ type: plan
 
 The Library's three panes, its playlists, Emu's and the account's own,
 and the row over the covers stand. What is left is how a cover answers
-the pointer and Play, and the scan keeping a renamed game in its
-playlists. Play, download, saves and the helper work as they do.
+the pointer and Play. Play, download, saves and the helper work as they
+do.
 
-The code is `emu/library.js`, `emu/app.css` and `emu/scan-save.js`;
-playlists are kept in `emu_playlists` and `emu_playlist_games`.
+The code is `emu/library.js` and `emu/app.css`.
 
 ## Decisions
 
@@ -22,8 +21,6 @@ playlists are kept in `emu_playlists` and `emu_playlist_games`.
   motion, and nothing else moves on its own.
 - **Sort is kept for the visit,** and starts again as those on this Mac
   first when the page opens.
-- **The scan moves a renamed game's rows in `emu_playlist_games`,** as it
-  moves the game's notes, with the server's secret key.
 
 ## Questions
 
@@ -36,6 +33,4 @@ playlists are kept in `emu_playlists` and `emu_playlist_games`.
 ## Tasks
 
 - [ ] A cover under the pointer.
-- [ ] The scan moves a renamed game's place in a playlist, as it moves
-  its notes.
 - [ ] Play's cover growing into the tile.

@@ -85,6 +85,9 @@ const scan = {
   const w = world({
     emu_games: [game('Kept', 100), game('Grown', 200), game('Gone', 10)],
     emu_notes: [{ system: 'gb', title: 'Renamed', note: 'rux wrote this' }],
+    emu_playlists: [{ id: 'one', art_system: 'gb', art_title: 'Renamed' }, { id: 'two', art_system: 'gb', art_title: 'Kept' }],
+    emu_playlist_games: [{ playlist: 'one', system: 'gb', title: 'Renamed', position: 3 }, { playlist: 'one', system: 'gb', title: 'Kept', position: 4 },
+      { playlist: 'two', system: 'gb', title: 'Renamed', position: 0 }, { playlist: 'two', system: 'gb', title: 'Renamed (Rev 1)', position: 1 }],
     emu_saves: [{ system: 'gb', name: 'Renamed', kind: 'save', location: 'a Mac', game: 'Renamed' },
       { system: 'gb', name: 'Old', kind: 'save', location: 'drive' }],
     emu_scan: [{ id: 1, newest: { mGBA: '0.10.5' } }],
@@ -100,6 +103,10 @@ const scan = {
   check('every request carries the key', w.asked.length > 0);
   check('a read names its columns and pages', w.asked[0].query === '?select=system,title,size&limit=1000&offset=0', w.asked[0].query);
   check('a renamed game keeps its note', t.emu_notes[0].title === 'Renamed (Rev 1)' && t.emu_notes[0].note === 'rux wrote this', t.emu_notes);
+  const inOne = t.emu_playlist_games.filter(l => l.playlist === 'one'), inTwo = t.emu_playlist_games.filter(l => l.playlist === 'two');
+  check('a renamed game keeps its place in a playlist', inOne.some(l => l.title === 'Renamed (Rev 1)' && l.position === 3) && inOne.length === 2, inOne);
+  check('a playlist holding both names keeps the new one alone', inTwo.length === 1 && inTwo[0].title === 'Renamed (Rev 1)' && inTwo[0].position === 1, inTwo);
+  check('a playlist\'s picture follows a renamed game', t.emu_playlists[0].art_title === 'Renamed (Rev 1)' && t.emu_playlists[1].art_title === 'Kept', t.emu_playlists);
   check('a renamed game\'s save moves with it', t.emu_saves.some(s => s.name === 'Renamed (Rev 1)' && s.location === 'a Mac'), t.emu_saves);
   check('every scanned game is written', ['Kept', 'Grown', 'New', 'Renamed (Rev 1)'].every(n => t.emu_games.some(g => g.title === n)), t.emu_games.map(g => g.title));
   check('a game of another size takes its new size', t.emu_games.find(g => g.title === 'Grown').size === 300);

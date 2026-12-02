@@ -83,8 +83,10 @@
     renames: scan.renames ?? [],
   });
 
-  // A scan saved. A rename the organize tool made moves the game's notes
-  // and its saves' notes first, so the scan's rows land on them. Then every
+  // A scan saved. A rename the organize tool made moves the game's notes,
+  // its place in every account's playlists, a playlist's picture that is
+  // the game's, and its saves' notes first, so the scan's rows land on them;
+  // a playlist holding the game under both names keeps the new one. Then every
   // game and save in the scan is written, leaving each note as it is, the
   // ones no longer on the server are deleted, and the scan's row is
   // replaced. Rows go 100 at a time.
@@ -95,6 +97,16 @@
       if (!has.has(`${r.system}/${r.from}`) || has.has(`${r.system}/${r.to}`)) continue;
       await db.update('emu_notes', { title: r.to }, { system: r.system, title: r.from });
       has.add(`${r.system}/${r.to}`);
+    }
+    const listed = await db.rows('emu_playlist_games', 'playlist,system,title');
+    const inList = new Set(listed.map(l => `${l.playlist}/${l.system}/${l.title}`));
+    for (const r of renames) {
+      for (const l of listed.filter(x => x.system === r.system && x.title === r.from)) {
+        const match = { playlist: l.playlist, system: r.system, title: r.from };
+        if (inList.has(`${l.playlist}/${r.system}/${r.to}`)) await db.remove('emu_playlist_games', match);
+        else { await db.update('emu_playlist_games', { title: r.to }, match); inList.add(`${l.playlist}/${r.system}/${r.to}`); }
+      }
+      await db.update('emu_playlists', { art_title: r.to }, { art_system: r.system, art_title: r.from });
     }
     const keys = await db.rows('emu_saves', 'system,name,kind,location');
     const saveKeys = new Set(keys.map(k => `${k.system}/${k.name}/${k.kind}/${k.location}`));

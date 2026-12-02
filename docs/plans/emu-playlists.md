@@ -9,9 +9,11 @@ type: plan
 The Library is three panes: at the left what to play from, the consoles
 and then playlists; in the middle the chosen game over the covers; at the
 right the chosen game's console, its controllers and its settings. The
-consoles' pane with the four playlists Emu makes, the console's pane, the
-covers and the row over them, Show and Sort, stand. What is left is rux's
-own playlists. Play, download, saves and the helper work as they
+consoles' pane with the four playlists Emu makes and the account's own,
+the console's pane, the covers and the row over them, Show and Sort,
+stand. An own playlist is made, renamed and deleted, and a game is put in
+one from its menu. What is left is a playlist's words, picture, order and
+moves. Play, download, saves and the helper work as they
 do.
 
 The code is `emu/index.html`, `emu/library.js`, `emu/app.css`,
@@ -25,20 +27,16 @@ The left pane:
 - **The left pane answers "which games?"** A console and a playlist are
   each a set of games, so both are chosen there and the middle shows the
   set.
-- **rux's playlists stand under the four Emu makes,** each a small
-  picture, its name and its count, with New beside the list's label.
 
 Playlists:
 
-- **A playlist is a name, a line of words, a picture and games in rux's
-  order,** from any console, kept with the account.
-- **Its picture is one game's fan art,** the first game's until rux picks
-  another.
-- **Chosen, its name, count and moves stand over the covers:** Play next,
-  the first game not finished, Surprise me, one at random, and Edit.
-- **A game joins from its own menu, Add to playlist,** beside Favourite
-  and Finished, and leaves from the same menu inside the playlist; games
-  are put in order by dragging on the wall.
+- **A playlist has a line of words,** set from its menu and shown over
+  its covers.
+- **Its picture is one game's,** the first game's until rux picks
+  another from that game's menu.
+- **Chosen, its moves stand over the covers:** Play next, the first game
+  not finished, and Surprise me, one at random.
+- **Games are put in order by dragging on the wall.**
 
 The covers:
 
@@ -60,7 +58,7 @@ The covers:
 ## Tasks
 
 - [ ] A cover under the pointer.
-- [ ] New playlist, Edit, and Add to playlist in a game's menu.
+- [ ] A playlist's line of words and its chosen picture.
 - [ ] The scan moves a renamed game's place in a playlist, as it moves
   its notes.
 - [ ] Order by dragging, Play next and Surprise me.

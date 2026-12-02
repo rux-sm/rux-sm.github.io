@@ -210,6 +210,19 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    stands on the selected layer beside a line of the text colour, and one
    holding no games is greyed. */
 .emu-lists { list-style: none; }
+/* A row of the account's own has its menu's button at its end, a square of
+   the row's height; its picture fills its square. A name's field stands in
+   a row's place, 8px in from the pane's edges, and Delete asks across the
+   row, its words taking what room its two buttons leave. New stands at the
+   end of the playlists' label, level with it. */
+.emu-lists__row { display: flex; align-items: stretch; }
+.emu-lists__row > .emu-list { flex: 1; inline-size: auto; min-inline-size: 0; }
+.emu-lists__more { flex: none; }
+.emu-list__icon img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.emu-lists__field { min-block-size: var(--emu-row); display: grid; align-items: center; padding-inline: var(--rux-spacing-03); }
+.emu-lists__row--ask { align-items: center; gap: var(--rux-spacing-02); min-block-size: var(--emu-row); padding-inline: var(--rux-spacing-05) var(--rux-spacing-03); }
+.emu-lists__ask { flex: 1; min-inline-size: 0; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.emu-pane__move { flex: none; margin-inline-end: var(--rux-spacing-03); align-self: flex-end; }
 .emu-list { inline-size: 100%; min-block-size: var(--emu-row); display: flex; align-items: center; gap: var(--rux-spacing-04); padding: var(--rux-spacing-03) var(--rux-spacing-05); background: transparent; border: 0; border-radius: 0; box-shadow: inset 2px 0 0 transparent; color: var(--rux-text-primary); font: inherit; text-align: start; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .emu-list:hover { background: var(--rux-background-hover); }
 .emu-list:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }

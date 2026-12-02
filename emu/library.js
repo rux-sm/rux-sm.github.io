@@ -140,11 +140,20 @@
     ['rested', 'Not played lately', '#m-bedtime', () => games.filter(g => (g.notes?.favourite || isHere(g)) && (!playedAt(g) || Date.now() - new Date(playedAt(g)) > RESTED))
       .sort((a, b) => playedAt(a).localeCompare(playedAt(b)))],
   ];
-  const listOf = id => LISTS.find(([key]) => key === id)[3]();
+  // THE ACCOUNT'S OWN PLAYLISTS, read once after the page shows: each a
+  // name and its games in the order they were put in, which the wall keeps
+  // until Sort has another.
+  let own = [];
+  const ownOf = id => own.find(p => p.id === id);
+  const gamesIn = p => p.games.map(r => games.find(g => g.system === r.system && g.title === r.title)).filter(Boolean);
+  const lists = () => [...LISTS, ...own.map(p => [p.id, p.name, '#m-list', () => gamesIn(p)])];
+  const listOf = id => lists().find(([key]) => key === id)?.[3]() ?? [];
   // The playlist chosen, by its id, or null while a console is; and the
   // games the wall stands on, the playlist's or the chosen console's.
   let playlist = null;
-  const walled = () => (playlist ? listOf(playlist).sort(sorting === 'here' ? hereFirst : ORDERS[sorting]) : inOrder(chosen));
+  const walled = () => (!playlist ? inOrder(chosen)
+    : sorting !== 'here' ? listOf(playlist).sort(ORDERS[sorting])
+      : ownOf(playlist) ? listOf(playlist) : listOf(playlist).sort(hereFirst));
   const lastPlayed = list => list.filter(playedAt).sort((a, b) => playedAt(b).localeCompare(playedAt(a)))[0] ?? null;
   // A console's first game, the one at the wall's top left.
   const firstOf = system => inOrder(system)[0];
@@ -603,25 +612,115 @@
   });
   // THE PLAYLISTS, under the consoles: a row each, its icon, its name and
   // how many games it holds, the chosen one pressed and one holding none
-  // greyed. The rows stand once, and again where the helper comes or goes,
-  // and are changed where they stand.
+  // greyed; Emu's four, then the account's own, each with its first game's
+  // picture where it has one and a button for its menu, Rename and Delete.
+  // New, beside their label, and Rename put a field in the row's place,
+  // which Return or leaving it keeps and Escape drops; Delete asks in the
+  // row first. The rows stand again only when what they are has changed,
+  // and are changed where they stand otherwise.
+  let naming = null, dropping = null;
+  const warn = text => (helper ? sayNo(text) : R.notice(text));
+  const saved = async (run, after) => {
+    try { await run(); } catch (error) { console.error(error); warn('That did not save. Try again.'); return; }
+    after();
+  };
+  // A name's field: `keep` is handed a new name, trimmed, no other playlist's.
+  function nameField(value, keep) {
+    const li = el('li', 'emu-lists__field');
+    const item = el('div', 'rux--form-item rux--text-input-wrapper');
+    const outer = el('div', 'rux--text-input__field-outer-wrapper');
+    const inner = el('div', 'rux--text-input__field-wrapper');
+    const input = el('input', 'rux--text-input rux--layout--size-md');
+    Object.assign(input, { type: 'text', autocomplete: 'off', maxLength: 60, value });
+    input.setAttribute('aria-label', 'Playlist name');
+    let over = false;
+    const end = kept => {
+      if (over) return;
+      over = true;
+      naming = null;
+      const name = input.value.trim();
+      if (!kept || !name || name === value) { renderLists(); return; }
+      if (own.some(p => p.name === name)) { warn('A playlist has that name already.'); renderLists(); return; }
+      keep(name);
+    };
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') end(true);
+      else if (e.key === 'Escape') { e.stopPropagation(); end(false); }
+    });
+    input.addEventListener('blur', () => end(true));
+    inner.append(input);
+    outer.append(inner);
+    item.append(outer);
+    li.append(item);
+    queueMicrotask(() => { input.focus(); input.select(); });
+    return li;
+  }
+  const newList = name => saved(async () => { own.push(await R.data.addPlaylist(name, own.length)); }, renderLists);
+  const renameList = (p, name) => saved(() => R.data.setPlaylist(p.id, { name }), () => { p.name = name; renderGames(); });
+  const dropList = p => saved(() => R.data.dropPlaylist(p.id), () => { own = own.filter(o => o !== p); dropping = null; renderGames(); });
+  $('emu-list-new').addEventListener('click', () => { naming = 'new'; dropping = null; renderLists(); });
+  function openListMenu(p, trigger) {
+    const menu = $('emu-list-menu');
+    if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
+    menu.setAttribute('aria-label', p.name);
+    menu.replaceChildren(menuItem(menu, 'Rename', () => { naming = p.id; dropping = null; renderLists(); }),
+      menuItem(menu, 'Delete', () => { dropping = p.id; naming = null; renderLists(); }, { danger: true }));
+    window.Rux.menu.open(menu, trigger);
+  }
+  // A game put in a playlist, at its end, or taken out of it.
+  function inList(p, g) {
+    const at = p.games.findIndex(r => r.system === g.system && r.title === g.title);
+    const position = Math.max(-1, ...p.games.map(r => r.position)) + 1;
+    return saved(() => (at >= 0 ? R.data.dropFromPlaylist(p.id, g) : R.data.addToPlaylist(p.id, g, position)), () => {
+      if (at >= 0) p.games.splice(at, 1); else p.games.push({ playlist: p.id, system: g.system, title: g.title, position });
+      renderGames();
+    });
+  }
+  let listsSaid = '';
   function renderLists() {
     const rows = $('emu-lists');
-    if (rows.dataset.mac !== String(Boolean(helper))) rows.replaceChildren(...LISTS.filter(([id]) => helper || id !== 'here').map(([id, words, icon]) => {
-      const b = el('button', 'emu-list');
-      b.type = 'button';
-      b.dataset.list = id;
-      const mark = el('span', 'emu-list__icon');
-      mark.append(iconOf(icon));
-      const main = el('span', 'emu-row__main');
-      main.append(el('span', 'emu-list__name', words), el('span', 'emu-row__sub'));
-      b.append(mark, main);
-      b.addEventListener('click', () => chooseList(id));
-      const li = el('li');
-      li.append(b);
-      return li;
-    }));
-    rows.dataset.mac = String(Boolean(helper));
+    const said = JSON.stringify([Boolean(helper), own.map(p => [p.id, p.name, gamesIn(p)[0]?.title]), naming, dropping]);
+    if (said !== listsSaid) {
+      listsSaid = said;
+      rows.replaceChildren(...lists().filter(([id]) => helper || id !== 'here').map(([id, words, icon]) => {
+        const p = ownOf(id);
+        if (p && naming === id) return nameField(p.name, name => renameList(p, name));
+        const li = el('li', 'emu-lists__row');
+        if (p && dropping === id) {
+          li.classList.add('emu-lists__row--ask');
+          const yes = el('button', 'rux--btn rux--btn--danger--ghost rux--layout--size-sm', 'Delete');
+          const no = el('button', 'rux--btn rux--btn--ghost rux--layout--size-sm', 'Keep');
+          yes.type = no.type = 'button';
+          yes.addEventListener('click', () => dropList(p));
+          no.addEventListener('click', () => { dropping = null; renderLists(); });
+          li.append(el('span', 'emu-lists__ask', `Delete ${p.name}?`), yes, no);
+          return li;
+        }
+        const b = el('button', 'emu-list');
+        b.type = 'button';
+        b.dataset.list = id;
+        const mark = el('span', 'emu-list__icon');
+        const first = p ? gamesIn(p)[0] : null;
+        if (first) mark.append(R.backdrop(first, () => mark.append(iconOf(icon)))); else mark.append(iconOf(icon));
+        const main = el('span', 'emu-row__main');
+        main.append(el('span', 'emu-list__name', words), el('span', 'emu-row__sub'));
+        b.append(mark, main);
+        b.addEventListener('click', () => chooseList(id));
+        li.append(b);
+        if (p) {
+          const more = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg emu-lists__more');
+          more.type = 'button';
+          more.setAttribute('aria-label', `${p.name}, options`);
+          more.setAttribute('aria-haspopup', 'true');
+          const dots = iconOf('#i-overflow-menu--vertical');
+          dots.setAttribute('class', 'rux--btn__icon');
+          more.append(dots);
+          more.addEventListener('click', () => openListMenu(p, more));
+          li.append(more);
+        }
+        return li;
+      }), ...(naming === 'new' ? [nameField('', newList)] : []));
+    }
     for (const b of rows.querySelectorAll('[data-list]')) {
       const n = listOf(b.dataset.list).length;
       b.querySelector('.emu-row__sub').textContent = `${n} ${n === 1 ? 'game' : 'games'}`;
@@ -635,7 +734,7 @@
     if (playlist && !listOf(playlist).length) playlist = null;
     renderConsole();
     renderLists();
-    $('emu-games-h').textContent = playlist ? LISTS.find(([id]) => id === playlist)[1] : R.systemName(chosen);
+    $('emu-games-h').textContent = playlist ? lists().find(([id]) => id === playlist)[1] : R.systemName(chosen);
     const all = walled();
     const at = playlist ? `list ${playlist}` : chosen;
     const ul = $('emu-games');
@@ -937,6 +1036,8 @@
         menuItem(menu, 'Finished', () => mark(g, 'finished'), { checked: Boolean(n.finished) }),
         ...(UPDATES.has(g.system) ? [] : [menuItem(menu, 'Your pick', () => mark(g, 'pick'), { checked: Boolean(n.pick) })])] : []),
       ...(foot ? [] : [menuItem(menu, 'About this copy', () => openGame(g, trigger, { about: true }))]),
+      ...(own.length ? [divider(), ...own.map(p => menuItem(menu, `In ${p.name}`, () => inList(p, g),
+        { checked: p.games.some(r => r.system === g.system && r.title === g.title) }))] : []),
       ...(cards.read?.moves && mine.in && g === game ? [menuItem(menu, 'Rename this save', () => renameSave(g), { off: moving })] : []));
     if (keeps && s.state !== 'arriving' && (s.state === 'held' || s.done)) {
       menu.append(divider(), menuItem(menu, 'Remove from this Mac', () => removeGame(g), { off: moving, danger: true }));
@@ -2230,6 +2331,7 @@
     loaded(games.length > 0);
     $('emu-empty').hidden = games.length > 0;
     if (!games.length) return;
+    R.data.playlists().then(read => { own = read; renderLists(); }, error => console.error(error));
     R.data.info().then(rows => { info = new Map(rows.map(r => [keyOf(r), r])); if (sorting === 'year') renderGames(); renderChosen(); }, error => console.error(error));
     fetch('versions.json').then(r => (r.ok ? r.json() : {})).then(names => { versionNames = names; if (game) renderVersion(); }, error => console.error(error));
     // The game ?game= names, taken off the address; else the first game of

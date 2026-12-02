@@ -150,6 +150,31 @@
     async setCard(id, values) {
       fail((await client.from('emu_cards').update(values).eq('id', id)).error);
     },
+    // The account's own playlists, in their order, each with its games in
+    // theirs; one made, changed or deleted; and a game put in one or taken out.
+    async playlists() {
+      const [lists, rows] = await Promise.all([
+        all(() => client.from('emu_playlists').select('*').order('position').order('created_at')),
+        all(() => client.from('emu_playlist_games').select('*').order('position').order('added_at'))]);
+      return lists.map(p => ({ ...p, games: rows.filter(r => r.playlist === p.id) }));
+    },
+    async addPlaylist(name, position) {
+      const { data: made, error } = await client.from('emu_playlists').insert({ name, position }).select().single();
+      fail(error);
+      return { ...made, games: [] };
+    },
+    async setPlaylist(id, values) {
+      fail((await client.from('emu_playlists').update({ ...values, updated_at: new Date().toISOString() }).eq('id', id)).error);
+    },
+    async dropPlaylist(id) {
+      fail((await client.from('emu_playlists').delete().eq('id', id)).error);
+    },
+    async addToPlaylist(id, game, position) {
+      fail((await client.from('emu_playlist_games').insert({ playlist: id, system: game.system, title: game.title, position })).error);
+    },
+    async dropFromPlaylist(id, game) {
+      fail((await client.from('emu_playlist_games').delete().eq('playlist', id).eq('system', game.system).eq('title', game.title)).error);
+    },
     // Each controller rux has named, by its maker's and product's numbers,
     // `057e:2009`, since Chrome names an 8BitDo in Switch mode as Nintendo's
     // own: its name, and its details, the model it is drawn as and the button

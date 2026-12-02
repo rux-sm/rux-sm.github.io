@@ -48,6 +48,16 @@
                            your own close(), or the kernel would call close()
                            again on a surface already closing.
 
+   Rux.overlay.closesOnScroll()  → true while an open surface would close on
+                                   a scroll outside it, a menu or a list the
+                                   user is working in. A page's own scroll,
+                                   one no hand started, waits while it is
+                                   true, or it would close that surface
+                                   under the pointer as a hand's scroll does.
+   `rux:overlay-changed`   dispatched on the document whenever a surface
+                           joins or leaves the stack, so a page waiting on
+                           closesOnScroll() hears when to read it again.
+
    Rux.overlay.autoId(el, prefix)   → id, assigning one if absent
    Rux.overlay.focusables(root)     → the tabbable elements inside root
    Rux.overlay.trapFocus(el, opts)  → release(opts); Tab cycling, initial
@@ -156,9 +166,15 @@
 
   function drop(record) {
     const i = stack.indexOf(record);
-    if (i !== -1) stack.splice(i, 1);
+    if (i === -1) return;
+    stack.splice(i, 1);
     if (!stack.some(entry => entry.holdScroll)) document.removeEventListener('wheel', holdWheel, HOLD);
+    changed();
   }
+
+  // The stack moved: a page waiting on closesOnScroll() reads it again.
+  const changed = () => document.dispatchEvent(new CustomEvent('rux:overlay-changed'));
+  const closesOnScroll = () => stack.some(record => record.dismissOn?.scroll === true);
 
   /* A SURFACE THAT HOLDS THE PAGE STILL SWALLOWS THE WHEEL OUTSIDE IT. A menu
      opened by a right-click stands at the pointer, over the thing it acts on,
@@ -201,6 +217,7 @@
       dismissAbove(topmostContaining(record.anchor), { restoreFocus: false });
     stack.push(record);
     if (record.holdScroll) document.addEventListener('wheel', holdWheel, HOLD);
+    changed();
     return { release: () => drop(record) };
   }
 
@@ -403,7 +420,7 @@
   };
 
   window.Rux = window.Rux || {};
-  window.Rux.overlay = { register, autoId, focusables, trapFocus };
+  window.Rux.overlay = { register, closesOnScroll, autoId, focusables, trapFocus };
   window.Rux.anchorTo = anchorTo;
   window.Rux.floatGap = floatGap;
   window.Rux.unanchor = unanchor;

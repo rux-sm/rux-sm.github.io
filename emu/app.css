@@ -89,10 +89,11 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-cover-title { padding: var(--rux-spacing-03); color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); text-align: center; overflow-wrap: anywhere; }
 .emu-panel-art { max-inline-size: 16rem; }
 
-/* A game chosen keeps its size and place in the wall, ringed 2px out in
-   Carbon's selected-inverse, as Carbon rings a selected tile; one under the
-   pointer is ringed the same way in the strong border's colour, since its
-   art hides the layer's hover, the ring fading in on Carbon's fast-02.
+/* A game chosen keeps its size and place in the wall and has no mark of
+   its own there: the game's tile over the wall says which it is. One
+   under the pointer is ringed 2px out in the strong border's colour, since
+   its art hides the layer's hover, the ring fading in on Carbon's fast-02,
+   and one with the keyboard's focus in the focus colour.
    Every cover stands whole; one this Mac holds is ticked in its top right
    corner, Carbon's filled checkmark in the success colour on a disc of the
    tile's layer, so it reads over any art; a favourite is starred and a
@@ -100,7 +101,6 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    layer; one arriving sits under a veil that lifts from the foot. */
 .emu-cover { scroll-margin: var(--rux-spacing-06); outline: 2px solid transparent; outline-offset: 2px; transition: outline-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .emu-cover:hover { outline-color: var(--rux-border-strong-01); }
-.emu-cover[aria-pressed="true"] { outline-color: var(--rux-layer-selected-inverse); }
 .emu-cover:focus-visible { outline-color: var(--rux-focus); }
 @media (prefers-reduced-motion: reduce) { .emu-cover { transition: none; } }
 /* A cover under the pointer, or with the focus, shows its name across its

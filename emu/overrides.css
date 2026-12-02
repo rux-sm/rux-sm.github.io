@@ -91,3 +91,11 @@
    PDF has the room; its body holds the PDF and nothing else. */
 .emu-manual.rux--modal-container { block-size: 84%; }
 .emu-manual .rux--modal-content { overflow: hidden; }
+
+/* Show's tags are Carbon's large selectable tag, filled: one not chosen
+   stands on the layer over the wall's with no line round it, where
+   Carbon's is the wall's own layer inside a line; the chosen one is
+   Carbon's, the inverse fill. */
+.emu-show .rux--tag--selectable:not(.rux--tag--selectable-selected, .rux--tag--disabled) { border-color: transparent; background-color: var(--rux-layer-02); }
+.emu-show .rux--tag--selectable:not(.rux--tag--selectable-selected, .rux--tag--disabled):hover { background-color: var(--rux-layer-hover-02); }
+.emu-show .rux--tag--selectable.rux--tag--disabled { border-color: transparent; }

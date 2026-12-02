@@ -1,8 +1,8 @@
 /* ==========================================================================
    library.js — the Library, Emu's front page
    --------------------------------------------------------------------------
-   Three panes: the consoles, a button each, over Emu's playlists, a row
-   each; the chosen game, its fan art,
+   Three panes: the consoles and the handhelds, a tile each, over the
+   account's playlists, a row each; the chosen game, its fan art,
    its name, facts and cartridge or disc, its save and the one next move,
    over every game of the chosen console or playlist, a wall of covers; and the chosen
    console, its logo, its controllers, its settings and the strip. Without
@@ -133,39 +133,20 @@
   };
   let sorting = 'here';
   const inOrder = system => gamesOf(system).sort(ORDERS[sorting]);
-  // EMU'S PLAYLISTS, each a set of games from every console, made from what
-  // Emu already keeps: the 24 played last; the 24 played longest, from a
-  // minute; the favourites; the games this
-  // Mac holds; and the favourites and the games here not played for 90
-  // days, or never, the longest left first. Sort orders each as it does a
-  // console's games, but that favourites do not lead those here, and games
-  // level in an order keep the playlist's own.
   const hereFirst = (a, b) => Number(isHere(b)) - Number(isHere(a));
-  const RESTED = 90 * 864e5;
-  const LISTS = [
-    ['recent', 'Recently played', '#m-history', () => games.filter(playedAt).sort((a, b) => playedAt(b).localeCompare(playedAt(a))).slice(0, 24)],
-    ['most', 'Most played', '#m-schedule', () => games.filter(g => secondsOf(g) >= 60).sort((a, b) => secondsOf(b) - secondsOf(a)).slice(0, 24)],
-    ['favourite', 'Favourites', '#m-star', () => games.filter(g => g.notes?.favourite)],
-    ['here', 'On this Mac', '#m-download', () => games.filter(isHere)],
-    ['rested', 'Not played lately', '#m-bedtime', () => games.filter(g => (g.notes?.favourite || isHere(g)) && (!playedAt(g) || Date.now() - new Date(playedAt(g)) > RESTED))
-      .sort((a, b) => playedAt(a).localeCompare(playedAt(b)))],
-  ];
-  // THE ACCOUNT'S OWN PLAYLISTS, read once after the page shows: each a
-  // name and its games in the order they were put in, which the wall keeps
-  // until Sort has another.
+  // THE PLAYLISTS are the account's own, read once after the page shows:
+  // each a name and its games, of any console, in the order they were put
+  // in, which the wall keeps until Sort has another.
   let own = [];
   // Each playlist's own picture, uploaded, by the playlist's id: its bytes' SHA-1.
   let ownArt = new Map();
   const ownOf = id => own.find(p => p.id === id);
   const gamesIn = p => p.games.map(r => games.find(g => g.system === r.system && g.title === r.title)).filter(Boolean);
-  const lists = () => [...LISTS, ...own.map(p => [p.id, p.name, '#m-list', () => gamesIn(p)])];
-  const listOf = id => lists().find(([key]) => key === id)?.[3]() ?? [];
+  const listOf = id => { const p = ownOf(id); return p ? gamesIn(p) : []; };
   // The playlist chosen, by its id, or null while a console is; and the
   // games the wall stands on, the playlist's or the chosen console's.
   let playlist = null;
-  const walled = () => (!playlist ? inOrder(chosen)
-    : sorting !== 'here' ? listOf(playlist).sort(ORDERS[sorting])
-      : ownOf(playlist) ? listOf(playlist) : listOf(playlist).sort(hereFirst));
+  const walled = () => (!playlist ? inOrder(chosen) : sorting === 'here' ? listOf(playlist) : listOf(playlist).sort(ORDERS[sorting]));
   const lastPlayed = list => list.filter(playedAt).sort((a, b) => playedAt(b).localeCompare(playedAt(a)))[0] ?? null;
   // A console's first game, the one at the wall's top left.
   const firstOf = system => inOrder(system)[0];
@@ -339,14 +320,15 @@
     stripSaid = said;
     $('emu-strip-facts').replaceChildren(...facts.map(([kind, text, title]) => indicator(kind, text, '', title)));
   }
-  // THE CONSOLES, the page's first pane: a button a console with games, its
+  // THE CONSOLES AND THE HANDHELDS, the page's first pane, each under its
+  // own label: a button a console with games, its
   // drawing in pixels from brand/consoles/, or its name where that does not
   // load, the chosen one pressed. One not set up is faded, and one being set
   // up or removed fades on and off, here and in the chosen console's logo,
   // which shakes its head when the console refuses.
   const kitOf = system => (system === chosen ? $('emu-console-logo') : null);
   function renderConsoles() {
-    redraw($('emu-consoles'), ...consoles().map(system => {
+    const tile = system => {
       const state = stateOf(system);
       const name = R.systemName(system);
       const button = el('button', `emu-picker__console emu-kit--${state}`);
@@ -362,7 +344,11 @@
       const li = el('li');
       li.append(button);
       return li;
-    }));
+    };
+    const hand = consoles().filter(system => R.HANDHELDS.has(system));
+    redraw($('emu-consoles'), ...consoles().filter(system => !R.HANDHELDS.has(system)).map(tile));
+    redraw($('emu-handhelds'), ...hand.map(tile));
+    $('emu-handhelds-head').hidden = $('emu-handhelds').hidden = !hand.length;
     renderConsole();
   }
   // A CONSOLE'S TONES, from brand/tones.json: the colour of its top and the
@@ -398,8 +384,7 @@
     if (!chosen) return;
     const state = stateOf(chosen);
     const name = R.systemName(chosen);
-    for (const b of $('emu-consoles').querySelectorAll('[data-console]')) b.setAttribute('aria-pressed', String(!playlist && b.dataset.console === chosen));
-    $('emu-picker-name').textContent = playlist ? '' : name;
+    for (const b of $('emu-picker').querySelectorAll('[data-console]')) b.setAttribute('aria-pressed', String(!playlist && b.dataset.console === chosen));
     const label = $('emu-console-logo');
     label.dataset.console = chosen;
     label.className = `emu-console__logo${BUSY[state] ? ` emu-kit--${state}` : ''}`;
@@ -580,7 +565,7 @@
     return li;
   }
   const coverOf = g => $('emu-games').querySelector(`.emu-cover[data-game="${CSS.escape(keyOf(g))}"]`);
-  // SHOW, a row of Design's selectable tags over the wall, one each way to
+  // SHOW, a row of Design's large selectable tags over the wall, one each way to
   // show the chosen console's games, the one in use pressed and one that
   // would show none greyed; beside them how many games the wall shows, of
   // how many where it shows fewer. Another console shows all of its games
@@ -600,7 +585,7 @@
     // The tags stand once, and again where the helper comes or goes, and
     // are changed where they stand, so the one pressed keeps the focus.
     if (row.dataset.mac !== String(Boolean(helper))) row.replaceChildren(...SHOWS.filter(([id]) => helper || id !== 'here').map(([id, words]) => {
-      const tag = el('button', 'rux--tag rux--tag--selectable');
+      const tag = el('button', 'rux--tag rux--tag--selectable rux--layout--size-lg');
       tag.type = 'button';
       tag.dataset.show = id;
       const label = el('span');
@@ -622,7 +607,7 @@
     const n = all.filter(SHOWS.find(([id]) => id === showing)[2]).length;
     $('emu-games-count').textContent = showing === 'all' ? count(n) : `${n} of ${count(all.length)}`;
     $('emu-moves').hidden = !helper;
-    $('emu-next').hidden = !ownOf(playlist);
+    $('emu-next').hidden = !playlist;
     renderSort();
   }
   // THE WALL'S MOVES, beside the count where the helper answers: Surprise
@@ -654,7 +639,7 @@
       li.setAttribute('role', 'option');
       li.setAttribute('aria-selected', String(on));
       li.dataset.sort = id;
-      li.dataset.ruxText = id !== 'here' ? words : ownOf(playlist) ? 'Playlist order' : helper ? words : 'Favourites first';
+      li.dataset.ruxText = id !== 'here' ? words : playlist ? 'Playlist order' : helper ? words : 'Favourites first';
       const box = el('div', 'rux--list-box__menu-item__option');
       box.append(li.dataset.ruxText);
       if (on) {
@@ -676,7 +661,7 @@
   });
   // THE PLAYLISTS, under the consoles: a row each, its icon, its name and
   // how many games it holds, the chosen one pressed and one holding none
-  // greyed; Emu's four, then the account's own, each with its first game's
+  // greyed, each with its first game's
   // picture, its own where one was uploaded, and a button for its menu:
   // Rename, its line of words, its picture, and Delete. New, beside their label, Rename and the words put a field in the row's place,
   // which Return or leaving it keeps and Escape drops; Delete asks in the
@@ -798,12 +783,12 @@
     const said = JSON.stringify([Boolean(helper), own.map(p => [p.id, p.name, ownArt.get(p.id) ?? (pictureOf(p) && keyOf(pictureOf(p)))]), naming, wording, dropping]);
     if (said !== listsSaid) {
       listsSaid = said;
-      rows.replaceChildren(...lists().filter(([id]) => helper || id !== 'here').map(([id, words, icon]) => {
-        const p = ownOf(id);
-        if (p && naming === id) return field(p.name, name => renameList(p, name));
-        if (p && wording === id) return field(p.words ?? '', words => wordList(p, words), { label: 'Playlist words', max: 200, words: true });
+      rows.replaceChildren(...own.map(p => {
+        const id = p.id, words = p.name, icon = '#m-list';
+        if (naming === id) return field(p.name, name => renameList(p, name));
+        if (wording === id) return field(p.words ?? '', words => wordList(p, words), { label: 'Playlist words', max: 200, words: true });
         const li = el('li', 'emu-lists__row');
-        if (p && dropping === id) {
+        if (dropping === id) {
           li.classList.add('emu-lists__row--ask');
           const yes = el('button', 'rux--btn rux--btn--danger--ghost rux--layout--size-sm', 'Delete');
           const no = el('button', 'rux--btn rux--btn--ghost rux--layout--size-sm', 'Keep');
@@ -817,8 +802,8 @@
         b.type = 'button';
         b.dataset.list = id;
         const mark = el('span', 'emu-list__icon');
-        const first = p ? pictureOf(p) : null;
-        if (p && ownArt.has(id)) {
+        const first = pictureOf(p);
+        if (ownArt.has(id)) {
           const img = Object.assign(el('img'), { alt: '', decoding: 'async' });
           R.data.pictureUrl(ownArt.get(id)).then(url => { img.src = url; }, () => img.replaceWith(iconOf(icon)));
           mark.append(img);
@@ -827,18 +812,15 @@
         main.append(el('span', 'emu-list__name', words), el('span', 'emu-row__sub'));
         b.append(mark, main);
         b.addEventListener('click', () => chooseList(id));
-        li.append(b);
-        if (p) {
-          const more = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg emu-lists__more');
-          more.type = 'button';
-          more.setAttribute('aria-label', `${p.name}, options`);
-          more.setAttribute('aria-haspopup', 'true');
-          const dots = iconOf('#i-overflow-menu--vertical');
-          dots.setAttribute('class', 'rux--btn__icon');
-          more.append(dots);
-          more.addEventListener('click', () => openListMenu(p, more));
-          li.append(more);
-        }
+        const more = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg emu-lists__more');
+        more.type = 'button';
+        more.setAttribute('aria-label', `${p.name}, options`);
+        more.setAttribute('aria-haspopup', 'true');
+        const dots = iconOf('#i-overflow-menu--vertical');
+        dots.setAttribute('class', 'rux--btn__icon');
+        more.append(dots);
+        more.addEventListener('click', () => openListMenu(p, more));
+        li.append(b, more);
         return li;
       }), ...(naming === 'new' ? [field('', newList)] : []));
     }
@@ -855,7 +837,7 @@
     if (playlist && !listOf(playlist).length) playlist = null;
     renderConsole();
     renderLists();
-    $('emu-games-h').textContent = playlist ? lists().find(([id]) => id === playlist)[1] : R.systemName(chosen);
+    $('emu-games-h').textContent = playlist ? ownOf(playlist).name : R.systemName(chosen);
     // A playlist's line of words stands over its covers.
     const line = $('emu-games-words');
     line.textContent = ownOf(playlist)?.words ?? '';
@@ -1164,7 +1146,7 @@
       ...(foot ? [] : [menuItem(menu, 'About this copy', () => openGame(g, trigger, { about: true }))]),
       ...(own.length ? [divider(), ...own.map(p => menuItem(menu, `In ${p.name}`, () => inList(p, g),
         { checked: p.games.some(r => r.system === g.system && r.title === g.title) })),
-      ...(ownOf(playlist) && gamesIn(ownOf(playlist)).includes(g)
+      ...(playlist && listOf(playlist).includes(g)
         ? [menuItem(menu, `Picture of ${ownOf(playlist).name}`, () => pictureList(ownOf(playlist), g), { checked: pictureOf(ownOf(playlist)) === g })] : [])] : []),
       ...(cards.read?.moves && mine.in && g === game ? [menuItem(menu, 'Rename this save', () => renameSave(g), { off: moving })] : []));
     if (keeps && s.state !== 'arriving' && (s.state === 'held' || s.done)) {
@@ -2464,7 +2446,7 @@
     const at = document.activeElement;
     if (move === 'b') { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return; }
     if (panelOpen() || document.querySelector('.rux--modal.is-visible')) { if (move === 'a' && at?.matches('button')) at.click(); return; }
-    const places = '#emu-consoles .emu-picker__console, #emu-lists .emu-list, #emu-games .emu-cover';
+    const places = '#emu-picker .emu-picker__console, #emu-lists .emu-list, #emu-games .emu-cover';
     if (!at?.matches(places)) { (coverOf(game) ?? $('emu-games').querySelector('.emu-cover'))?.focus(); return; }
     if (move === 'a') { if (at.dataset.game === keyOf(game)) $('emu-chosen-go').click(); else at.click(); return; }
     step(at, move, places);

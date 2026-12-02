@@ -128,13 +128,14 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    lined as the theme's tiles are (theme.css), as the scheduler's board and
    roster are, 16px apart, Carbon's narrow gutter; the wall is one too,
    its covers standing 16px in from its edges. Each part of a side pane
-   stands under a label, Carbon's label type in the secondary text colour. */
+   stands under a label, Carbon's compact heading, 16px and semibold, in the
+   text colour. */
 /* Rows of Carbon's large height with a 16px gap, the chosen game's and the
    controllers'. */
 .emu-library { display: flex; flex-direction: column; --emu-row: var(--rux-layout-size-height-lg); --emu-row-gap: var(--rux-spacing-05); }
 .emu-picker, .emu-console, .emu-chosen, .emu-games { background: var(--rux-layer-01); border: var(--emu-tile-edge, 0 solid transparent); border-radius: var(--emu-tile-radius, 0); }
 .emu-pane__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--rux-spacing-05); }
-.emu-pane__label { flex: none; padding: var(--rux-spacing-05) var(--rux-spacing-05) var(--rux-spacing-03); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); font-weight: 400; color: var(--rux-text-secondary); }
+.emu-pane__label { flex: none; padding: var(--rux-spacing-05) var(--rux-spacing-05) var(--rux-spacing-03); font-size: var(--rux-heading-compact-02-font-size); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); font-weight: var(--rux-heading-compact-02-font-weight); color: var(--rux-text-primary); }
 .emu-library[hidden] { display: none; }
 .emu-library--mac { block-size: max(28rem, 100dvh - var(--emu-header, 3rem) - 2rem - var(--frame-safe-bottom)); }
 /* THE STRIP: the page's one place for words, at the foot of the console's
@@ -199,8 +200,8 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 @media (max-width: 55.98rem) {
   .emu-library:not(.emu-library--mac) .emu-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "picker" "games"; }
 }
-/* THE CONSOLES, the first pane: under its label, beside which the chosen
-   console is named, a button a console: a square tile 80px a side, its
+/* THE CONSOLES AND THE HANDHELDS, the first pane, each kind under its own
+   label, a button a console: a square tile 80px a side, its
    drawing in pixels, on a 32px canvas, at twice its size, whole pixels,
    with 8px round it, so the drawings stand in line with the label over
    them. The tiles are laid out as the covers are: as many a row as fit
@@ -213,7 +214,6 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    logo, the only sign the helper gives of either; Carbon has no motion for
    it, and it is still where motion is reduced. */
 .emu-picker { grid-area: picker; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; overflow-y: auto; }
-.emu-picker__name { min-inline-size: 0; padding-inline-end: var(--rux-spacing-05); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); color: var(--rux-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .emu-picker__list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, 5rem); justify-content: space-between; gap: var(--rux-spacing-04); padding: 0 var(--rux-spacing-03) var(--rux-spacing-03); }
 .emu-picker__console { inline-size: 5rem; block-size: 5rem; display: grid; place-items: center; padding: 0; background: transparent; border: 0; border-radius: 0; color: var(--rux-text-primary); font: inherit; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .emu-picker__console:hover { background: var(--rux-background-hover); }
@@ -234,9 +234,9 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 :is(.emu-kit--setting, .emu-kit--keeping) > :is(.emu-picker__art, .emu-picker__word), :is(.emu-kit--setting, .emu-kit--keeping) .emu-option > :not(.rux--visually-hidden) { animation: emu-dim 800ms steps(2) infinite; }
 @keyframes emu-dim { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { :is(.emu-kit--setting, .emu-kit--keeping) > :is(.emu-picker__art, .emu-picker__word), :is(.emu-kit--setting, .emu-kit--keeping) .emu-option > * { animation: none; } }
-/* THE PLAYLISTS, under the consoles and their own label: a row each of
-   Carbon's large height from edge to edge, its icon on a 32px square a
-   layer up, beside its name over how many games it holds. A row takes
+/* THE PLAYLISTS, under the consoles and their own label: a row each, 64px
+   tall, from edge to edge, its picture a 48px square, beside its name, in
+   the body's 16px, over how many games it holds. A row takes
    Carbon's hover for a ghost button under the pointer; the chosen one
    stands on the selected layer beside a line of the text colour, and one
    holding no games is greyed. */
@@ -259,10 +259,11 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-list:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
 .emu-list[aria-pressed="true"] { background: var(--rux-layer-selected); box-shadow: inset 2px 0 0 var(--rux-text-primary); }
 .emu-list:disabled { background: transparent; color: var(--rux-text-disabled); cursor: default; }
-.emu-list__icon { flex: none; inline-size: 2rem; block-size: 2rem; display: grid; place-items: center; background: var(--rux-layer-02); color: var(--rux-icon-secondary); }
+.emu-list__icon { flex: none; inline-size: 3rem; block-size: 3rem; display: grid; place-items: center; background: var(--rux-layer-02); color: var(--rux-icon-secondary); }
 .emu-list:disabled .emu-list__icon { color: var(--rux-icon-disabled); }
 .emu-list:disabled .emu-row__sub { color: inherit; }
-.emu-list__name { font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.emu-list__name { font-size: var(--rux-body-compact-02-font-size); line-height: var(--rux-body-compact-02-line-height); letter-spacing: var(--rux-body-compact-02-letter-spacing); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.emu-list .emu-row__sub { font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 @media (prefers-reduced-motion: reduce) { .emu-list { transition: none; } }
 /* The chosen console's logo, or its name where it has none. */
 .emu-option { display: flex; align-items: center; gap: var(--rux-spacing-04); min-inline-size: 0; }

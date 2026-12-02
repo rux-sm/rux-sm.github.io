@@ -17,6 +17,8 @@
     psx: 'PlayStation', ps2: 'PlayStation 2', xbox: 'Xbox',
     gb: 'Game Boy', gbc: 'Game Boy Color', gba: 'Game Boy Advance', nds: 'DS', n3ds: '3DS',
   };
+  // The handhelds among them, which the Library lists under their own label.
+  const HANDHELDS = new Set(['gb', 'gbc', 'gba', 'nds', 'n3ds']);
   const systemName = s => SYSTEMS[s] ?? s;
 
   // The format each system's emulator reads best. A cartridge or handheld
@@ -345,7 +347,7 @@
   }, () => {}));
 
   window.Emu = Object.assign(window.Emu || {}, {
-    SYSTEMS, systemName, PREFERRED, BOX, nameOf, cover, backdrop, media, logo, keeps, clip, manual, saveKind, emulators, needsOf, problemsOf, STATUS, statusOf, withNotes,
+    SYSTEMS, HANDHELDS, systemName, PREFERRED, BOX, nameOf, cover, backdrop, media, logo, keeps, clip, manual, saveKind, emulators, needsOf, problemsOf, STATUS, statusOf, withNotes,
     size, playersOf, date, when, el, tag, option, slug, choicesKey, plainVersion, installs, installerOf, keptVersion, newerOut, fold, folds, notice,
   });
 })();

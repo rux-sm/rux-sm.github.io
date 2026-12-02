@@ -154,6 +154,8 @@
   // name and its games in the order they were put in, which the wall keeps
   // until Sort has another.
   let own = [];
+  // Each playlist's own picture, uploaded, by the playlist's id: its bytes' SHA-1.
+  let ownArt = new Map();
   const ownOf = id => own.find(p => p.id === id);
   const gamesIn = p => p.games.map(r => games.find(g => g.system === r.system && g.title === r.title)).filter(Boolean);
   const lists = () => [...LISTS, ...own.map(p => [p.id, p.name, '#m-list', () => gamesIn(p)])];
@@ -651,8 +653,8 @@
   // THE PLAYLISTS, under the consoles: a row each, its icon, its name and
   // how many games it holds, the chosen one pressed and one holding none
   // greyed; Emu's four, then the account's own, each with its first game's
-  // picture where it has one and a button for its menu: Rename, its line
-  // of words, and Delete. New, beside their label, Rename and the words put a field in the row's place,
+  // picture, its own where one was uploaded, and a button for its menu:
+  // Rename, its line of words, its picture, and Delete. New, beside their label, Rename and the words put a field in the row's place,
   // which Return or leaving it keeps and Escape drops; Delete asks in the
   // row first. The rows stand again only when what they are has changed,
   // and are changed where they stand otherwise.
@@ -703,7 +705,31 @@
   const pictureOf = p => gamesIn(p).find(g => g.system === p.art_system && g.title === p.art_title) ?? gamesIn(p)[0];
   const pictureList = (p, g) => saved(() => R.data.setPlaylist(p.id, { art_system: g.system, art_title: g.title }),
     () => { Object.assign(p, { art_system: g.system, art_title: g.title }); renderLists(); });
-  const dropList = p => saved(() => R.data.dropPlaylist(p.id), () => { own = own.filter(o => o !== p); dropping = null; renderGames(); });
+  const dropList = p => saved(async () => { if (ownArt.has(p.id)) await R.data.dropPlaylistArt(p.id); await R.data.dropPlaylist(p.id); },
+    () => { own = own.filter(o => o !== p); ownArt.delete(p.id); dropping = null; renderGames(); });
+  // A PICTURE OF ONE'S OWN for a playlist, chosen from this Mac's files: it
+  // is drawn no larger than 512px on its longer side and sent as a JPEG, in
+  // place of any the playlist had, and stands for the playlist until it is
+  // removed, when a game's picture stands again.
+  function uploadArt(p) {
+    const pick = Object.assign(el('input'), { type: 'file', accept: 'image/*' });
+    pick.addEventListener('change', async () => {
+      const file = pick.files[0];
+      if (!file) return;
+      let bytes;
+      try {
+        const picture = await createImageBitmap(file);
+        const by = Math.min(1, 512 / Math.max(picture.width, picture.height));
+        const canvas = Object.assign(el('canvas'), { width: Math.round(picture.width * by), height: Math.round(picture.height * by) });
+        canvas.getContext('2d').drawImage(picture, 0, 0, canvas.width, canvas.height);
+        bytes = await (await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.85))).arrayBuffer();
+      } catch (error) { console.error(error); warn('That picture could not be read. Try another.'); return; }
+      let sha1;
+      saved(async () => { sha1 = await R.data.putPlaylistArt(p.id, bytes); }, () => { ownArt.set(p.id, sha1); renderLists(); });
+    });
+    pick.click();
+  }
+  const dropArt = p => saved(() => R.data.dropPlaylistArt(p.id), () => { ownArt.delete(p.id); renderLists(); });
   $('emu-list-new').addEventListener('click', () => { naming = 'new'; wording = dropping = null; renderLists(); });
   function openListMenu(p, trigger) {
     const menu = $('emu-list-menu');
@@ -711,6 +737,8 @@
     menu.setAttribute('aria-label', p.name);
     menu.replaceChildren(menuItem(menu, 'Rename', () => { naming = p.id; wording = dropping = null; renderLists(); }),
       menuItem(menu, p.words ? 'Change its words' : 'Add a line of words', () => { wording = p.id; naming = dropping = null; renderLists(); }),
+      menuItem(menu, ownArt.has(p.id) ? 'Change the picture' : 'Upload a picture', () => uploadArt(p)),
+      ...(ownArt.has(p.id) ? [menuItem(menu, 'Remove the picture', () => dropArt(p))] : []),
       menuItem(menu, 'Delete', () => { dropping = p.id; naming = wording = null; renderLists(); }, { danger: true }));
     window.Rux.menu.open(menu, trigger);
   }
@@ -743,7 +771,7 @@
   let listsSaid = '';
   function renderLists() {
     const rows = $('emu-lists');
-    const said = JSON.stringify([Boolean(helper), own.map(p => [p.id, p.name, pictureOf(p) && keyOf(pictureOf(p))]), naming, wording, dropping]);
+    const said = JSON.stringify([Boolean(helper), own.map(p => [p.id, p.name, ownArt.get(p.id) ?? (pictureOf(p) && keyOf(pictureOf(p)))]), naming, wording, dropping]);
     if (said !== listsSaid) {
       listsSaid = said;
       rows.replaceChildren(...lists().filter(([id]) => helper || id !== 'here').map(([id, words, icon]) => {
@@ -766,7 +794,11 @@
         b.dataset.list = id;
         const mark = el('span', 'emu-list__icon');
         const first = p ? pictureOf(p) : null;
-        if (first) mark.append(R.backdrop(first, () => mark.append(iconOf(icon)))); else mark.append(iconOf(icon));
+        if (p && ownArt.has(id)) {
+          const img = Object.assign(el('img'), { alt: '', decoding: 'async' });
+          R.data.pictureUrl(ownArt.get(id)).then(url => { img.src = url; }, () => img.replaceWith(iconOf(icon)));
+          mark.append(img);
+        } else if (first) mark.append(R.backdrop(first, () => mark.append(iconOf(icon)))); else mark.append(iconOf(icon));
         const main = el('span', 'emu-row__main');
         main.append(el('span', 'emu-list__name', words), el('span', 'emu-row__sub'));
         b.append(mark, main);
@@ -2461,7 +2493,7 @@
     loaded(games.length > 0);
     $('emu-empty').hidden = games.length > 0;
     if (!games.length) return;
-    R.data.playlists().then(read => { own = read; renderLists(); }, error => console.error(error));
+    Promise.all([R.data.playlists(), R.data.playlistArt()]).then(([read, art]) => { own = read; ownArt = art; renderLists(); }, error => console.error(error));
     R.data.info().then(rows => { info = new Map(rows.map(r => [keyOf(r), r])); if (sorting === 'year') renderGames(); renderChosen(); }, error => console.error(error));
     fetch('versions.json').then(r => (r.ok ? r.json() : {})).then(names => { versionNames = names; if (game) renderVersion(); }, error => console.error(error));
     // The game ?game= names, taken off the address; else the first game of

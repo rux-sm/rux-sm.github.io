@@ -172,6 +172,26 @@
     async addToPlaylist(id, game, position) {
       fail((await client.from('emu_playlist_games').insert({ playlist: id, system: game.system, title: game.title, position })).error);
     },
+    // A PLAYLIST'S OWN PICTURE is a file of the account's under
+    // playlists/<its id>, its bytes in the collection as any file's are:
+    // each playlist's by its id; one put in place of any held; one taken out.
+    playlistArt: async () => new Map((await data.files('playlists/')).map(f => [f.path.slice('playlists/'.length), f.sha1])),
+    async putPlaylistArt(id, bytes) {
+      const path = `playlists/${id}`;
+      await data.dropFile(path);
+      const sha1 = [...new Uint8Array(await crypto.subtle.digest('SHA-1', bytes))].map(b => b.toString(16).padStart(2, '0')).join('');
+      // The row goes first: the bucket lets an account write bytes only
+      // that a row it may read already names. Bytes that do not arrive
+      // take the row back out.
+      const db = data.db();
+      const held = await db.used(sha1);
+      await db.insert('emu_files', { path, sha1, size: bytes.byteLength, saved_at: new Date().toISOString(), mac: null });
+      if (!held) {
+        try { await db.upload(sha1, bytes); } catch (error) { await db.remove('emu_files', { path }); throw error; }
+      }
+      return sha1;
+    },
+    dropPlaylistArt: id => data.dropFile(`playlists/${id}`),
     // A playlist's games in a new order, each row's place written.
     async orderPlaylist(rows) {
       fail((await client.from('emu_playlist_games').upsert(rows.map(({ playlist, system, title, position }) => ({ playlist, system, title, position })),

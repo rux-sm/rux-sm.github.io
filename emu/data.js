@@ -259,11 +259,15 @@
     },
 
     // rux's notes on a game: played, finished, favourite, plays and a note.
-    // When Play last opened a game; the marks and note stay as they are.
+    // When Play last opened a game, and once more that it has; the marks
+    // and note stay as they are. Then how long it has been played in all.
     async markPlayed(game) {
-      const played_at = new Date().toISOString();
-      fail((await client.from('emu_notes').upsert({ system: game.system, title: game.title, played_at }, { onConflict: 'system,title' })).error);
-      return played_at;
+      const played = { played_at: new Date().toISOString(), times_played: (game.notes?.times_played ?? 0) + 1 };
+      fail((await client.from('emu_notes').upsert({ system: game.system, title: game.title, ...played }, { onConflict: 'system,title' })).error);
+      return played;
+    },
+    async setPlayedFor(game, seconds_played) {
+      fail((await client.from('emu_notes').upsert({ system: game.system, title: game.title, seconds_played }, { onConflict: 'system,title' })).error);
     },
     async saveNotes(row) {
       fail((await client.from('emu_notes').upsert({ ...row, updated_at: new Date().toISOString() }, { onConflict: 'system,title' })).error);

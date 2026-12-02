@@ -50,9 +50,9 @@
     await H.play(g, { full: full ?? true, choices, ...patches });
     say('Playing.');
     if (carried) R.carry.after(g.system, say);
-    // The date played is a note on the game, which only the owner keeps.
+    // The date played, and how often, is a note on the game, which only the owner keeps.
     if (!(await R.data.owner())) return;
-    try { g.notes = { ...g.notes, system: g.system, title: g.title, played_at: await R.data.markPlayed(g) }; }
+    try { g.notes = { ...g.notes, system: g.system, title: g.title, ...await R.data.markPlayed(g) }; }
     catch (error) { console.error(error); say('Playing, but it could not be marked as played.'); }
   }
 

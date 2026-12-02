@@ -110,23 +110,32 @@
   // Whether a game is on this Mac or on its way.
   const isHere = g => waiting.has(keyOf(g)) || ['held', 'arriving'].includes(stands(g).state);
   const playedAt = g => g.notes?.played_at ?? '';
+  // How long a game has been played in all, in seconds, and as words, from
+  // its first whole minute: 45 min, or 3 h 20 min.
+  const secondsOf = g => g.notes?.seconds_played ?? 0;
+  const forOf = g => {
+    const min = Math.floor(secondsOf(g) / 60);
+    return !min ? '' : min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`;
+  };
   // A console's games as the wall lists them, in the order Sort has: those
   // here first, then the server's, favourites leading each; A to Z; the one
-  // played last first; or by the year the scan looked up, the oldest first
+  // played last first; the one played longest first; or by the year the scan looked up, the oldest first
   // and those with none last. Games level in an order stand A to Z, as
   // `games` is sorted.
-  const SORTS = [['here', 'On this Mac first'], ['name', 'A to Z'], ['played', 'Last played'], ['year', 'Year']];
+  const SORTS = [['here', 'On this Mac first'], ['name', 'A to Z'], ['played', 'Last played'], ['most', 'Most played'], ['year', 'Year']];
   const yearOf = g => Number(info.get(keyOf(g))?.facts?.year) || Infinity;
   const ORDERS = {
     here: (a, b) => hereFirst(a, b) || Number(Boolean(b.notes?.favourite)) - Number(Boolean(a.notes?.favourite)),
     name: (a, b) => a.title.localeCompare(b.title),
     played: (a, b) => playedAt(b).localeCompare(playedAt(a)),
+    most: (a, b) => secondsOf(b) - secondsOf(a),
     year: (a, b) => yearOf(a) - yearOf(b),
   };
   let sorting = 'here';
   const inOrder = system => gamesOf(system).sort(ORDERS[sorting]);
   // EMU'S PLAYLISTS, each a set of games from every console, made from what
-  // Emu already keeps: the 24 played last; the favourites; the games this
+  // Emu already keeps: the 24 played last; the 24 played longest, from a
+  // minute; the favourites; the games this
   // Mac holds; and the favourites and the games here not played for 90
   // days, or never, the longest left first. Sort orders each as it does a
   // console's games, but that favourites do not lead those here, and games
@@ -135,6 +144,7 @@
   const RESTED = 90 * 864e5;
   const LISTS = [
     ['recent', 'Recently played', '#m-history', () => games.filter(playedAt).sort((a, b) => playedAt(b).localeCompare(playedAt(a))).slice(0, 24)],
+    ['most', 'Most played', '#m-schedule', () => games.filter(g => secondsOf(g) >= 60).sort((a, b) => secondsOf(b) - secondsOf(a)).slice(0, 24)],
     ['favourite', 'Favourites', '#m-star', () => games.filter(g => g.notes?.favourite)],
     ['here', 'On this Mac', '#m-download', () => games.filter(isHere)],
     ['rested', 'Not played lately', '#m-bedtime', () => games.filter(g => (g.notes?.favourite || isHere(g)) && (!playedAt(g) || Date.now() - new Date(playedAt(g)) > RESTED))
@@ -888,7 +898,8 @@
   const playedOf = g => {
     if (!playedAt(g)) return 'Not played yet';
     const day = d => new Date(d).toDateString();
-    return day(playedAt(g)) === day(Date.now()) ? 'Played today' : `Played ${R.date(playedAt(g))}`;
+    const when = day(playedAt(g)) === day(Date.now()) ? 'Played today' : `Played ${R.date(playedAt(g))}`;
+    return [when, forOf(g)].filter(Boolean).join(' · ');
   };
   let artFor = null;
   // A PICTURE OF THE CHOSEN GAME TAKES ITS PLACE ONCE IT HAS LOADED, so the
@@ -2103,6 +2114,32 @@
   let played = null;
   let held = false;
   const hold = on => { if (on !== held) { R.pauseMoves(on, 'game'); held = on; } };
+  // TIME PLAYED, counted here while the helper says a game is playing: the
+  // time between one answer and the next is added, but for a gap of over
+  // two minutes, which is the Mac asleep or the page stopped. It is
+  // written to the game's notes every five minutes and when the game
+  // stops, by the owner alone, as when it was last played is.
+  let clock = null;
+  function keepCount() {
+    if (!clock || !owner || clock.added < 1) return;
+    const seconds = Math.round(clock.base + clock.added);
+    clock.g.notes = { ...clock.g.notes, system: clock.g.system, title: clock.g.title, seconds_played: seconds };
+    clock.written = Date.now();
+    R.data.setPlayedFor(clock.g, seconds).catch(error => console.error(error));
+    if (clock.g === game) renderChosen();
+  }
+  function tally(now) {
+    const g = now?.system ? games.find(x => x.system === now.system && R.helper.fileOf(x) === now.file) ?? null : null;
+    const at = Date.now();
+    if (clock && clock.g === g) {
+      if (at - clock.last < 120000) clock.added += (at - clock.last) / 1000;
+      clock.last = at;
+      if (at - clock.written > 300000) keepCount();
+      return;
+    }
+    keepCount();
+    clock = g ? { g, base: secondsOf(g), added: 0, last: at, written: at } : null;
+  }
   async function watchPlay(g = null) {
     if (g) { played = { g, at: Date.now() }; hold(true); }
     if (watching || !R.helper) return;
@@ -2122,12 +2159,14 @@
           ? { emulator, system: last.system, file: last.file ?? R.helper.fileOf(last) } : {};
       }
       if (now?.emulator) {
+        tally(now);
         playingNow = now;
         played = null;
         hold(true);
         if (!$('emu-strip').classList.contains('emu-strip--said')) sayPlaying(now);
       } else if (!played || Date.now() - played.at > 20000) break;
     }
+    tally(null);
     hold(false);
     if (playSaid && $('emu-said').textContent === playSaid) say();
     playSaid = '';

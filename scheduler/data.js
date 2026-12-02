@@ -18968,8 +18968,8 @@
 
   /* ── Searching trips ──────────────────────────────────────────────────────
      The header's search button opens a window that finds trips by
-     destination, organization or booking contact across every trip, not only
-     the week on screen, and a result closes the window and opens its trip on
+     destination, organization, booking contact, estimate, invoice or PO
+     number, or price, across every trip, not only the week on screen, and a result closes the window and opens its trip on
      its own week. Design ships no search module, so the results list and its
      keys are wired here; Design's modal opens, traps and closes the window. */
   const searchModal = document.getElementById('scheduler-search-modal');
@@ -19018,7 +19018,27 @@
   const SEARCH_MIN = 2;
   const SEARCH_POOL = 200;
   const SEARCH_COLUMNS = ['destination', 'customer', 'booking_contact_name'];
+  const SEARCH_TRIP = 'id,destination,customer,booking_contact_name,start_date,cancelled_at,cancellation_reason';
   const searchSafe = q => q.replace(/[,()\\%*]/g, ' ').replace(/\s+/g, ' ').trim();
+
+  /* THE NUMBERS A TRIP IS LOOKED UP BY. A query of one word with a digit in
+     it, a leading `#` dropped, is also a reference: the estimate number
+     (`trip_ref`), an invoice's number or a purchase order's, matched equal or
+     as the start, without case. Only letters, digits, `-`, `/` and `.` make
+     one, so nothing typed widens the match or re-parses the filter list. A
+     query that reads as dollars, with or without `$`, commas and cents, is
+     also a price, matched equal to the quoted price, the price the quote was
+     sent at, the trip's PO total, or one PO's or invoice's amount. Plain digits
+     are both, so `1705` finds a trip quoted $1,705 and an invoice 17050. */
+  const searchRef = q => {
+    const ref = q.trim().replace(/^#/, '');
+    return /^[\p{L}\p{N}][\p{L}\p{N}./-]*$/u.test(ref) && /\p{N}/u.test(ref) && ref.length >= SEARCH_MIN
+      && !/[$,]/.test(q) ? ref : null;
+  };
+  const searchPrice = q => {
+    const m = /^\$?\s*(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?$/.exec(q.trim());
+    return m ? Number(m[1].replace(/,/g, '') + (m[2] || '')) : null;
+  };
 
   // 0 equal, 1 starts with, 2 a word starts with, 3 anywhere, 4 not at all.
   const columnRank = (text, needle) => {
@@ -19030,12 +19050,16 @@
     for (; i !== -1; i = hay.indexOf(needle, i + 1)) if (!/[\p{L}\p{N}]/u.test(hay[i - 1])) return 2;
     return 3;
   };
+  /* A reference equal to the query or a price ranks with a column equal to it,
+     a reference starting with it with a column that does. */
   const searchRank = (rows, q) => {
     const needle = q.toLowerCase();
     const today = Date.now();
     const away = trip => trip.start_date ? Math.abs(parseISO(trip.start_date) - today) : Infinity;
     return rows
-      .map(trip => ({ trip, rank: Math.min(...SEARCH_COLUMNS.map(c => columnRank(trip[c], needle))), away: away(trip) }))
+      .map(trip => ({ trip, away: away(trip), rank: Math.min(
+        ...SEARCH_COLUMNS.map(c => columnRank(trip[c], needle)),
+        ...trip.why.map(w => w.rank)) }))
       .sort((a, b) => a.rank - b.rank || a.away - b.away)
       .map(r => r.trip);
   };
@@ -19043,16 +19067,73 @@
   async function searchTrips(q) {
     const safe = searchSafe(q);
     if (safe.length < SEARCH_MIN) return { rows: [] };
+    const ref = searchRef(q);
+    const price = searchPrice(q);
     const readLike = (like, limit) => client.from('trips')
-      .select('id,destination,customer,booking_contact_name,start_date,cancelled_at,cancellation_reason')
+      .select(SEARCH_TRIP)
       .or(SEARCH_COLUMNS.map(c => `${c}.ilike.${like}`).join(','))
       .order('start_date', { ascending: false })
       .limit(limit);
-    const [anywhere, starts] = await Promise.all([readLike(`*${safe}*`, SEARCH_POOL), readLike(`${safe}*`, SEARCH_CAP)]);
-    const error = anywhere.error || starts.error;
+    /* One read a table for the numbers: the trip's own columns, then its
+       invoices and purchase orders, each with its trip. */
+    const either = (refCol, priceCols) => [
+      ...(ref ? [`${refCol}.ilike.${ref}*`] : []),
+      ...(price !== null ? priceCols.map(c => `${c}.eq.${price}`) : []),
+    ].join(',');
+    const reads = [readLike(`*${safe}*`, SEARCH_POOL), readLike(`${safe}*`, SEARCH_CAP)];
+    if (ref || price !== null) reads.push(
+      client.from('trips').select(`${SEARCH_TRIP},trip_ref,quoted_price,quote_sent_price,po_amount`)
+        .or(either('trip_ref', ['quoted_price', 'quote_sent_price', 'po_amount']))
+        .order('start_date', { ascending: false }).limit(SEARCH_POOL),
+      client.from('trip_invoices').select(`number,amount,trip:trips(${SEARCH_TRIP})`)
+        .or(either('number', ['amount'])).limit(SEARCH_POOL),
+      client.from('trip_pos').select(`ref,amount,trip:trips(${SEARCH_TRIP})`)
+        .or(either('ref', ['amount'])).limit(SEARCH_POOL),
+    );
+    const [anywhere, starts, own, invoices, pos] = await Promise.all(reads);
+    const error = [anywhere, starts, own, invoices, pos].find(r => r?.error)?.error;
     if (error) throw new Error(error.message);
-    const byId = new Map([...(anywhere.data || []), ...(starts.data || [])].map(t => [t.id, t]));
-    return { rows: searchRank([...byId.values()], safe) };
+
+    /* Each trip gathers why it matched, once a reason: `Invoice 15736`, or
+       `Quoted $1,705`. A text match needs none, since the row bolds it. */
+    const byId = new Map();
+    const take = trip => {
+      if (!byId.has(trip.id)) byId.set(trip.id, { ...trip, why: [] });
+      return byId.get(trip.id);
+    };
+    const lower = ref?.toLowerCase();
+    const because = (trip, label, value, isRef) => {
+      if (value == null || value === '') return;
+      let rank;
+      if (isRef) {
+        const v = String(value).toLowerCase();
+        if (!ref || !v.startsWith(lower)) return;
+        rank = v === lower ? 0 : 1;
+      } else {
+        if (price === null || Number(value) !== price) return;
+        rank = 0;
+      }
+      // A price as typed is whole dollars, so its cents show only when it has some.
+      const shown = isRef ? String(value) : Number.isInteger(Number(value)) ? usd(Number(value)) : usdCents(Number(value));
+      const t = take(trip);
+      if (!t.why.some(w => w.label === label && w.shown === shown)) t.why.push({ label, shown, isRef, rank });
+    };
+    for (const t of [...(anywhere.data || []), ...(starts.data || [])]) take(t);
+    for (const t of own?.data || []) {
+      because(t, 'Estimate', t.trip_ref, true);
+      because(t, 'Quoted', t.quoted_price, false);
+      because(t, 'Quote sent', t.quote_sent_price, false);
+      because(t, 'PO', t.po_amount, false);
+    }
+    for (const i of invoices?.data || []) if (i.trip) {
+      because(i.trip, 'Invoice', i.number, true);
+      because(i.trip, 'Invoice', i.amount, false);
+    }
+    for (const p of pos?.data || []) if (p.trip) {
+      because(p.trip, 'PO', p.ref, true);
+      because(p.trip, 'PO', p.amount, false);
+    }
+    return { rows: searchRank([...byId.values()], safe), ref };
   }
 
   /* Replies can land out of order, so a slow reply for "dal" could replace one
@@ -19163,10 +19244,11 @@
     if (mine !== searchSeq) return;          // a later keystroke already owns the list
     const rows = found.rows;
     const safe = searchSafe(q);
-    // Not a dead end: the note names the three fields searched, since a bus
-    // number or a driver's name finds nothing here.
+    // Not a dead end: the note names what is searched, since a bus number or
+    // a driver's name finds nothing here.
     if (!rows.length) {
-      searchNote(`No trip matches "${q}". This looks in the destination, the organization and the booking contact.`);
+      searchNote(`No trip matches "${q}". This looks in the destination, the organization, the booking contact, `
+        + 'the estimate, invoice and PO numbers, and the prices.');
       return;
     }
 
@@ -19217,6 +19299,18 @@
         mark([trip.customer, trip.booking_contact_name].filter(Boolean).join(' · ') || 'No organization',
           'scheduler-search__meta', safe),
       );
+      /* A third line says which number matched, since the row shows none of
+         them: the reference with the typed part bolded, a price whole. */
+      if (trip.why.length) {
+        const why = el('span', 'scheduler-search__why');
+        trip.why.forEach((w, n) => {
+          if (n) why.append(' · ');
+          why.append(`${w.label} `);
+          if (w.isRef) why.append(mark(w.shown, null, found.ref));
+          else why.append(el('strong', 'scheduler-search__hit', w.shown));
+        });
+        btn.append(why);
+      }
       btn.addEventListener('click', () => {
         clearSearch();
         window.Rux?.modal?.close(searchModal);

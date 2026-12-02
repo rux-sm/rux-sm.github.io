@@ -5483,8 +5483,8 @@ html[data-scheduler-takeover] {
   line-height: var(--rux-helper-text-01-line-height);
   padding: var(--rux-spacing-03) var(--rux-spacing-05);
 }
-/* Two lines per result: the destination and date, then who the trip is for.
-   Block spans on this app's classes, because Carbon's clickable content is
+/* Two lines per result, the destination and date, then who the trip is for,
+   and a third when a number found it. Block spans on this app's classes, because Carbon's clickable content is
    `inline-block` and ignores a flex direction. */
 .scheduler-search__head,
 .scheduler-search__meta { display: block; }
@@ -5522,6 +5522,17 @@ html[data-scheduler-takeover] {
 /* Organization, then the booking contact when there is one, truncated so every
    row is two lines and the date column stays straight. */
 .scheduler-search__meta {
+  color: var(--rux-text-secondary);
+  font-size: var(--rux-helper-text-01-font-size);
+  line-height: var(--rux-helper-text-01-line-height);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Which number matched, `Invoice 15736`, on a third line under the meta,
+   only on a row that a number or a price found. */
+.scheduler-search__why {
+  display: block;
   color: var(--rux-text-secondary);
   font-size: var(--rux-helper-text-01-font-size);
   line-height: var(--rux-helper-text-01-line-height);

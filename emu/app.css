@@ -253,10 +253,10 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 
 /* THE WALL, the one part that scrolls. Every cover is one width in every
    window, 112px, or 152px where boxes are wider than tall, all one shape,
-   as many a row as fit 16px apart from the wall's left edge, the room
-   left over standing at its right, so a window being resized moves no
-   cover and resizes none: a column is added or lost, as Spotify's rows
-   of cards do. Its
+   as many a row as fit 16px apart, the room left over shared between
+   them, so the first and last stand at the wall's two edges, under the
+   game's tile's, and a window being resized moves covers apart and never
+   resizes one. Its
    scroll area reaches 4px past the covers on each side, the room a cover's
    focus, hover and chosen outlines stand in. */
 .emu-games { grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-03); }
@@ -332,7 +332,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-settings__move--danger { color: var(--rux-text-error); }
 .emu-settings__move:disabled { background: transparent; color: var(--rux-text-disabled); cursor: default; }
 @media (prefers-reduced-motion: reduce) { .emu-settings__move { transition: none; } }
-.emu-games__list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, 7rem); justify-content: start; gap: var(--rux-spacing-05); }
+.emu-games__list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, 7rem); justify-content: space-between; gap: var(--rux-spacing-05); }
 .emu-games__list--wide { grid-template-columns: repeat(auto-fill, 9.5rem); }
 /* A playlist's games are of every console, so each cover stands whole in
    the middle of an equal square, 12px in from its edges. */

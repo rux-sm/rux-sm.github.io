@@ -130,6 +130,11 @@ again too: one whose work is done is closed, and one whose words are behind,
 such as whether a bus is free, is changed. How it does that is the
 `inbox-review` skill in `.claude/skills/inbox-review/`.
 
+Paste a Missive link into a Claude Code session made a task manager and it
+starts one session for that thread, keeps a board of where every thread
+stands, and passes your answers to the session that asked. How it does that
+is the `inbox-manager` skill in `.claude/skills/inbox-manager/`.
+
 It reads Missive through Missive's own connector, which each person connects
 once: in the Claude app, **Settings → Connectors**, find Missive and press
 **Connect**, then approve it in Missive with only the read permissions

@@ -18028,10 +18028,10 @@
      is to be confirmed; then each route's spot time at its pickup. Legs with
      the same crew list the buses once and the spot times one line a day;
      legs that differ each go under their own day with their own spot time.
-     It says the drivers are confirmed only while no bus is waiting on one,
-     and speaks of the driver, singular, when it names one person. It is
-     addressed to the booking contact, and only its subject names the
-     destination, which is sometimes a group's name, not a place. After the
+     It opens on the days it covers, the same words whether or not a bus is
+     still waiting on its driver. It is addressed to the booking contact,
+     and only its subject names the destination, which is sometimes a
+     group's name, not a place. After the
      buses it carries the trip's tracking link where it is given one; `own`
      says whether the trip has a bus of the company's to follow, since a
      partner's coach is not in Samsara. */
@@ -18039,7 +18039,6 @@
   const longDay = s => parseISO(s).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   function driverLetter(trip, track = '') {
     const named = new Set();
-    let waiting = false;
     let own = false;
     // Each route of each leg, with its own buses and spot time.
     const legs = rangesOf(trip).map(l => {
@@ -18051,7 +18050,7 @@
           if (isCovered(a)) {
             const partner = boardPartners.get(a.partner_id);
             const driver = a.partner_confirmed ? partnerDriverOf(a, partner) : null;
-            if (driver) named.add(`partner:${driver.id}`); else waiting = true;
+            if (driver) named.add(`partner:${driver.id}`);
             const head = [`${partner?.name || 'Partner'} bus`, a.partner_vehicle].filter(Boolean).join(', ');
             return [head, driver ? `${driver.name}${driver.phone ? `, ${showPhone(driver.phone)}` : ''}` : 'Driver to be confirmed'].join('\r\n');
           }
@@ -18060,7 +18059,6 @@
           const crew = crewOf(trip, a, panelIndex.driversById, panelIndex.statuses)
             .filter(c => c.who && c.status.value === 'confirmed');
           crew.forEach(c => named.add(c.driverId));
-          if (!crew.length) waiting = true;
           const lines = crew.length ? crew.map(c => `${c.who.name}${c.role === 'driver' ? '' : c.role === 'co-driver' ? ' (co-driver)' : ' (relief driver)'}`
             + (c.who.phone ? `, ${showPhone(c.who.phone)}` : '')) : ['Driver to be confirmed'];
           return [number ? `Bus ${number}` : 'Bus to be confirmed', ...lines].join('\r\n');
@@ -18076,7 +18074,6 @@
     const first = legs[0].from;
     const last = legs.reduce((end, l) => (l.to > end ? l.to : end), legs[0].to);
     const when = first === last ? longDay(first) : `${longDay(first)}, through ${longDay(last)}`;
-    const one = named.size === 1;
     const same = legs.every(l => l.buses.join() === legs[0].buses.join());
     const split = SHAPE.isSplit(trip);
     // A leg's day, and a route's name where its leg has more than one, so each group reads its own buses and time.
@@ -18093,7 +18090,7 @@
       : [...legs[0].buses, spots].filter(Boolean);
     const body = [
       to?.name ? `Hi ${to.name.trim().split(/\s+/)[0]},` : 'Hello,',
-      waiting ? `Here are the driver details for ${when}:` : `Your ${one ? 'driver' : 'drivers'} for ${when}, ${one ? 'is' : 'are'} confirmed:`,
+      `Below is the driver contact information for ${when}:`,
       ...parts,
       track && own ? `Follow your bus on the day of the trip:\r\n${track}` : null,
       'If anything changes with your plans, please reply to this email or give us a call.',

@@ -115,7 +115,7 @@
     const fieldset = el('fieldset', 'rux--fieldset');
     const legend = el('legend', 'rux--label', 'Marks');
     fieldset.append(legend);
-    const marks = plays ? [] : [['played', 'Played'], ['finished', 'Finished'], ['favourite', 'Favourite']];
+    const marks = plays ? [] : [['played', 'Played'], ['finished', 'Finished'], ['favourite', 'Favorite']];
     if (g.originals?.length) marks.push(['plays', 'The new file plays, so its originals can go']);
     for (const [k, label] of marks) {
       const wrap = el('div', 'rux--form-item rux--checkbox-wrapper');

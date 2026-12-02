@@ -383,7 +383,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    it has none; at the tile's right edge its cartridge or disc, as tall;
    under them one line, when it was last played, its save and its
    version, in the middle of the 32px between the logo and the foot; and
-   across its foot the move, Saves, Manual, Favourite, About and Game settings; behind them, its fan
+   across its foot the move, Saves, Manual, Favorite, About and Game settings; behind them, its fan
    art covering the tile up to the cartridge, strongest towards the top right, at half its
    strength, and fading to the left, where the logo and the facts are, and
    to the foot, so the words over it read,
@@ -465,14 +465,14 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-chosen__name img:not([src]) { visibility: hidden; }
 /* THE FOOT, one row of controls on the tile's foot edge, from its one side
    edge to the other, as the console's is beside it: the move, Saves,
-   Manual, Favourite and About, each an icon beside its word, then Game
+   Manual, Favorite and About, each an icon beside its word, then Game
    settings, a square. The move is 208px wide whatever its words, so the
    row stays still from one game to the next, and the four after it share
    what is left alike. Only the move is filled;
    the rest have no surface until the pointer is on them. Every game has
    every cell, so none moves from one game to the next: Saves is greyed
    where there is no save to choose and Manual where the game has none,
-   and Favourite is the owner's alone. Where the tile has under 41rem
+   and Favorite is the owner's alone. Where the tile has under 41rem
    between its paddings, too little for the five words, the words are
    read aloud only and the four share the row as icons. The row runs 16px out past the tile's padding at its
    sides, the tile having none at its foot, and stands 8px under the line

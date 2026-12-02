@@ -122,7 +122,7 @@
   // played last first; the one played longest first; or by the year the scan looked up, the oldest first
   // and those with none last. Games level in an order stand A to Z, as
   // `games` is sorted.
-  const SORTS = [['here', 'On this Mac first'], ['name', 'A to Z'], ['played', 'Last played'], ['most', 'Most played'], ['year', 'Year']];
+  const SORTS = [['here', 'Installed first'], ['name', 'A to Z'], ['played', 'Last played'], ['most', 'Most played'], ['year', 'Year']];
   const yearOf = g => Number(info.get(keyOf(g))?.facts?.year) || Infinity;
   const ORDERS = {
     here: (a, b) => hereFirst(a, b) || Number(Boolean(b.notes?.favourite)) - Number(Boolean(a.notes?.favourite)),
@@ -544,7 +544,7 @@
     b.title = nameOf(g);
     // Where it is, and whether it is a favourite or finished, are read
     // aloud; the cover shows its art alone.
-    const marks = [g.notes?.favourite && 'favourite', g.notes?.finished && 'finished'].filter(Boolean);
+    const marks = [g.notes?.favourite && 'favorite', g.notes?.finished && 'finished'].filter(Boolean);
     b.setAttribute('aria-label', [`${nameOf(g)}${away ? ', on the server' : helper ? ', on this Mac' : ''}`, ...marks].join(', '));
     if (helper) b.setAttribute('aria-pressed', String(g === game));
     const art = cover(g, 'emu-cover-art');
@@ -570,9 +570,8 @@
   // would show none greyed; beside them how many games the wall shows, of
   // how many where it shows fewer. Another console shows all of its games
   // again, and so does a wall its last game has left.
-  const SHOWS = [['all', 'All', () => true], ['here', 'On this Mac', g => isHere(g)],
-    ['favourite', 'Favourites', g => Boolean(g.notes?.favourite)], ['finished', 'Finished', g => Boolean(g.notes?.finished)],
-    ['unfinished', 'Not finished', g => !g.notes?.finished]];
+  const SHOWS = [['all', 'All', () => true], ['here', 'Installed', g => isHere(g)],
+    ['favourite', 'Favorites', g => Boolean(g.notes?.favourite)]];
   let showing = 'all';
   // The wall drawn again from its top, the chosen game in view.
   function showAgain() {
@@ -639,7 +638,7 @@
       li.setAttribute('role', 'option');
       li.setAttribute('aria-selected', String(on));
       li.dataset.sort = id;
-      li.dataset.ruxText = id !== 'here' ? words : playlist ? 'Playlist order' : helper ? words : 'Favourites first';
+      li.dataset.ruxText = id !== 'here' ? words : playlist ? 'Playlist order' : helper ? words : 'Favorites first';
       const box = el('div', 'rux--list-box__menu-item__option');
       box.append(li.dataset.ruxText);
       if (on) {
@@ -989,7 +988,7 @@
     }
     $('emu-chosen').classList.toggle('emu-chosen--away', !isHere(game));
     writeFacts();
-    // Favourite, the owner's mark, its star filled while the game is one.
+    // Favorite, the owner's mark, its star filled while the game is one.
     const fav = $('emu-chosen-fav');
     const loved = Boolean(game.notes?.favourite);
     fav.hidden = !owner;
@@ -1106,17 +1105,17 @@
     g.status = R.statusOf(g);
     return true;
   }
-  // A favourite leads its console's wall, and a favourite and a finished game
-  // are counted by Show, so the wall is drawn again.
+  // A favourite leads its console's wall and is counted by Show, so the
+  // wall is drawn again.
   async function mark(g, key) {
     if (!await keepNotes(g, { [key]: !g.notes?.[key] })) return;
-    if (key === 'favourite' || key === 'finished') renderGames();
+    if (key === 'favourite') renderGames();
     if (g === game) renderChosen();
   }
 
   // A GAME'S MENU, from Game settings in the chosen game's card or a
   // right-click on its cover, which chooses it: its patches first, each
-  // ticked while on, its note as its tooltip; Favourite and Finished, ticked
+  // ticked while on, its note as its tooltip; Favorite and Finished, ticked
   // while on, and on a disc or cartridge console Your pick, rux's mark that
   // this printing is the one he wants; About this copy, which opens the panel on what the scan read
   // of the game; Rename this save, where
@@ -1136,11 +1135,11 @@
       return item;
     });
     menu.setAttribute('aria-label', nameOf(g));
-    // Favourite and About this copy are buttons of the chosen game's foot,
+    // Favorite and About this copy are buttons of the chosen game's foot,
     // so the menu opened from the foot leaves them out; a cover's has them.
     const foot = trigger === $('emu-chosen-settings');
     menu.replaceChildren(...patches, ...(patches.length ? [divider()] : []),
-      ...(owner ? [...(foot ? [] : [menuItem(menu, 'Favourite', () => mark(g, 'favourite'), { checked: Boolean(n.favourite) })]),
+      ...(owner ? [...(foot ? [] : [menuItem(menu, 'Favorite', () => mark(g, 'favourite'), { checked: Boolean(n.favourite) })]),
         menuItem(menu, 'Finished', () => mark(g, 'finished'), { checked: Boolean(n.finished) }),
         ...(UPDATES.has(g.system) ? [] : [menuItem(menu, 'Your pick', () => mark(g, 'pick'), { checked: Boolean(n.pick) })])] : []),
       ...(foot ? [] : [menuItem(menu, 'About this copy', () => openGame(g, trigger, { about: true }))]),

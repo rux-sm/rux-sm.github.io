@@ -10,9 +10,11 @@
    gutter, keeping only the 16px Design's shell holds inside a ruled frame's
    lines. A phone keeps Carbon's grid. */
 :root { --frame-wide: 82rem; }
-/* The Library's frame is wider, 120rem, so its three panes have a wide
-   window to share, as far as 1920px. */
-:root:has(#emu-library) { --frame-wide: 120rem; }
+/* The Library's frame is the window: its panes stand 16px in from the
+   window's two sides at every width, and 16px under the header and over
+   the window's foot, where Carbon's content keeps 32px. */
+:root:has(#emu-library) { --frame-wide: 100vw; }
+.emu-main:has(#emu-library) { padding-block: var(--rux-spacing-05); }
 @media (min-width: 42rem) {
   .emu-main > .rux--css-grid { padding-inline: var(--frame-inset, 0px); }
   .emu-main > .rux--css-grid > .rux--css-grid-column { margin-inline: 0; }
@@ -125,7 +127,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 /* THE LIBRARY, three panes: the consoles, the chosen game over the wall
    of games, and the chosen console with its controllers. Where the helper
    answers, library.js marks it --mac: as wide as the page's frame and as tall
-   as the window leaves under the header and the page's 2rem above and below,
+   as the window leaves under the header and the page's 1rem above and below,
    never under 28rem, so the page does not scroll and only the wall does.
    Without the helper it is the consoles and the wall, as tall as its games.
    Each pane is a surface a layer up from the page, square or rounded and
@@ -140,7 +142,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-pane__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--rux-spacing-05); }
 .emu-pane__label { flex: none; padding: var(--rux-spacing-05) var(--rux-spacing-05) var(--rux-spacing-03); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); font-weight: 400; color: var(--rux-text-secondary); }
 .emu-library[hidden] { display: none; }
-.emu-library--mac { block-size: max(28rem, 100dvh - var(--emu-header, 3rem) - 4rem - var(--frame-safe-bottom)); }
+.emu-library--mac { block-size: max(28rem, 100dvh - var(--emu-header, 3rem) - 2rem - var(--frame-safe-bottom)); }
 /* THE STRIP: the page's one place for words, at the foot of the console's
    pane. At rest it is this Mac's facts as Carbon's icon indicators, one
    under the other; while a move runs or after one it is what that move

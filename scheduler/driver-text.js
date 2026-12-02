@@ -9,6 +9,11 @@
    of a driver's link, so the link it copies is the one sent, and for the
    text its Forms tab sends a driver their forms with.
 
+   IT SAYS WHICH CONVERSATION A TEXT GOES TO. A driver's texting link is the
+   office's conversation with them, in Google Messages or in WhatsApp, and
+   `chat` reads which, so every page that sends a driver a text opens it the
+   same way.
+
    IT TAKES A LEG, NOT A PAGE. Each page reads its own rows and hands in the
    same shape: { trip, inbound, role, start, end, bus, spot, dropoff, swap,
    instructions, partner, from, to, toYard, itinerary }, dates as Date and
@@ -220,8 +225,27 @@
     return w.forms(name, list, `${DRIVER_LINK}${token}`);
   };
 
+  /* The conversation a driver's texting link opens, or null for no link or
+     one of neither kind. Google Messages is on the office's computer and
+     takes no text in its address, so a text is copied to paste there, and a
+     phone texts the number in its own app instead. WhatsApp's wa.me link,
+     the number with its country code, takes the text in its address and
+     opens on a phone as on a computer. `link(text)` is the address to open,
+     with the text filled in where the app takes it. */
+  const MESSAGES = /^https:\/\/messages\.google\.com(\/|$)/i;
+  const WHATSAPP = /^https:\/\/wa\.me\/\d+\/?$/i;
+  function chat(url) {
+    const address = clean(url);
+    if (WHATSAPP.test(address)) {
+      const base = address.replace(/\/$/, '');
+      return { app: 'WhatsApp', takesText: true, onPhone: true, link: text => (text ? `${base}?text=${encodeURIComponent(text)}` : base) };
+    }
+    if (MESSAGES.test(address)) return { app: 'Messages', takesText: false, onPhone: false, link: () => address };
+    return null;
+  }
+
   window.SchedulerDriverText = {
-    SITE, DRIVER_LINK, DOCUMENT_LINK, TRACK_LINK, WORDS, wordsFor, forms,
+    SITE, DRIVER_LINK, DOCUMENT_LINK, TRACK_LINK, WORDS, wordsFor, forms, chat,
     messageDate, messageRange, timeText, town, roleLabel, isRelief, legLines, reminder, change,
   };
 })();

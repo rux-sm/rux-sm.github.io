@@ -27,8 +27,8 @@
    what the link holds. Send opens one row a driver with the text in their
    language; Copy the text records the send through send_driver_forms, which
    asks for the form, keeps their link live and copies the text with that
-   link in it, then opens the driver's Google Messages conversation, when
-   they have one, to paste it into. A flagged signing heads the Forms tab
+   link in it, then opens the driver's conversation, when they have one:
+   Google Messages to paste it into, or WhatsApp with it typed in. A flagged signing heads the Forms tab
    until Mark as read, so the office reads it before a school gets it.
    ========================================================================== */
 (() => {
@@ -287,8 +287,8 @@
   // -- sending --------------------------------------------------------------------
   /* One row a driver: who, the forms, and Copy the text, which records the
      send, asks for the forms, keeps their link live, copies the text with
-     it and opens the driver's Google Messages conversation, which takes no
-     text, to paste it in. `only` names the forms; without it each driver gets every form
+     it and opens the driver's conversation, Google Messages to paste it in
+     or WhatsApp with it typed in. `only` names the forms; without it each driver gets every form
      they owe. */
   function openSend(list, only) {
     const body = $('scheduler-forms-send-body');
@@ -301,7 +301,8 @@
         el('p', 'rux--type-body-compact-01 scheduler-form-cell__when', `${these.map(f => f.title).join(', ')} · in ${d.language === 'es' ? 'Spanish' : 'English'}`));
       const message = el('p', 'scheduler-forms-message rux--type-body-compact-01');
       message.hidden = true;
-      const copy = el('button', 'rux--btn rux--btn--primary rux--btn--sm rux--layout--size-sm', d.texting_url ? 'Copy and open Messages' : 'Copy the text');
+      const to = Text.chat(d.texting_url);
+      const copy = el('button', 'rux--btn rux--btn--primary rux--btn--sm rux--layout--size-sm', to ? `Copy and open ${to.app}` : 'Copy the text');
       copy.type = 'button';
       copy.addEventListener('click', async () => {
         copy.disabled = true;
@@ -315,7 +316,7 @@
         message.textContent = Text.forms(first(d), titles, data.token, data.language);
         message.hidden = false;
         try { await navigator.clipboard.writeText(message.textContent); copy.textContent = 'Copied'; } catch { copy.textContent = 'Copy it from here'; }
-        if (d.texting_url) window.open(d.texting_url, '_blank', 'noopener');
+        if (to) window.open(to.link(message.textContent), '_blank', 'noopener');
         load().catch(() => {});
       });
       row.append(words, copy, message);

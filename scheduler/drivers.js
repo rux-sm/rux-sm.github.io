@@ -475,8 +475,8 @@
     let first = null;
     if (!text('first')) { showError('first', 'Enter a first name.'); first ??= field('first'); }
     const link = text('texting');
-    if (link && !/^https:\/\/messages\.google\.com(\/|$)/i.test(link)) {
-      showError('texting', 'Use a link that starts with https://messages.google.com.');
+    if (link && !window.SchedulerDriverText.chat(link)) {
+      showError('texting', 'Use a Google Messages link, or https://wa.me/ and the number for WhatsApp.');
       first ??= field('texting');
     }
     first?.focus();

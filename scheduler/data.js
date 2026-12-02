@@ -11265,9 +11265,15 @@
     if (away) { a.target = '_blank'; a.rel = 'noopener'; }
     a.click();
   };
-  // Google Messages takes the text on a computer; a phone's own app does on
-  // the compact board, as the trip's Contacts read it.
-  const textsInMessages = driver => !!driver.texting_url && pageEl?.getAttribute('data-board') !== 'compact';
+  /* The conversation the board opens to text a driver, as driver-text.js
+     reads their texting link: WhatsApp on any board, Google Messages only on
+     a computer's, since a phone texts the number in its own app; null when
+     the number's own app is the way. `phone` says the board is a phone's,
+     the compact board unless the caller knows better. */
+  const chatOf = (driver, phone = pageEl?.getAttribute('data-board') === 'compact') => {
+    const to = window.SchedulerDriverText?.chat(driver?.texting_url);
+    return to && (to.onPhone || !phone) ? to : null;
+  };
 
   function openDriverMenu(name, e) {
     const id = name.dataset.driverId;
@@ -11277,7 +11283,7 @@
     const call = document.getElementById('scheduler-driver-menu-call');
     const text = document.getElementById('scheduler-driver-menu-text');
     call.hidden = !driver.phone;
-    text.hidden = !driver.phone && !textsInMessages(driver);
+    text.hidden = !driver.phone && !chatOf(driver);
     document.getElementById('scheduler-driver-menu-reach').hidden = call.hidden && text.hidden;
     document.getElementById('scheduler-driver-menu-phone').textContent = driver.phone ? showPhone(driver.phone) : '';
     document.querySelector('#scheduler-driver-menu-pick .rux--menu-item__label').textContent =
@@ -11847,7 +11853,8 @@
     else if (item.id === 'scheduler-driver-menu-open') follow(`drivers.html?id=${ref}`);
     else if (item.id === 'scheduler-driver-menu-call') follow(`tel:${dial(driver.phone)}`);
     else if (item.id === 'scheduler-driver-menu-text') {
-      if (textsInMessages(driver)) follow(driver.texting_url, true);
+      const to = chatOf(driver);
+      if (to) follow(to.link(), true);
       else follow(`sms:${dial(driver.phone)}`);
     } else if (item.id === 'scheduler-driver-menu-pick') pickDriver(id);
     else if (item.id === 'scheduler-driver-menu-away') addAway('driver', id, driver.short_name || driver.name || 'this driver');
@@ -15899,11 +15906,11 @@
     seatMenu.setAttribute('aria-label', crewName(c));
     const byId = id => document.getElementById(`scheduler-seat-menu-${id}`);
     byId('call').hidden = !driver.phone;
-    byId('text').hidden = !driver.phone && !textsInMessages(driver);
+    byId('text').hidden = !driver.phone && !chatOf(driver);
     byId('phone').textContent = driver.phone ? showPhone(driver.phone) : '';
     const changed = window.SchedulerDriverJob?.changesSince(found.trip, c.legKey, c.driverId, c.row,
       { busesById: panelIndex.buses, driversById: panelIndex.driversById, nameOf: requirementLabel }) ?? [];
-    const reached = !!client && (!!driver.phone || textsInMessages(driver));
+    const reached = !!client && (!!driver.phone || !!chatOf(driver));
     byId('remind').hidden = !reached || changed.length > 0;
     byId('tell').hidden = !reached || !changed.length;
 
@@ -15955,7 +15962,8 @@
     if (item.id === 'scheduler-seat-menu-open') follow(`drivers.html?id=${encodeURIComponent(driverId)}`);
     else if (item.id === 'scheduler-seat-menu-call') follow(`tel:${dial(driver.phone)}`);
     else if (item.id === 'scheduler-seat-menu-text') {
-      if (textsInMessages(driver)) follow(driver.texting_url, true);
+      const to = chatOf(driver);
+      if (to) follow(to.link(), true);
       else follow(`sms:${dial(driver.phone)}`);
     } else if (!bar) toast('info', 'That trip is no longer on the board.');
     else if (item.id === 'scheduler-seat-menu-remind' || item.id === 'scheduler-seat-menu-tell') {
@@ -18180,7 +18188,7 @@
         const first = String(c.who.short_name || c.who.name || 'there').trim().split(/\s+/)[0];
         const tell = changesOf(c);
         return {
-          name: c.who.name, role: c.label, driverId: c.driverId, phone: c.who.phone || null, texting: c.who.texting_url || null,
+          name: c.who.name, role: c.label, driverId: c.driverId, phone: c.who.phone || null, chat: chatOf(c.who, docked),
           bus: a.bus_id != null ? panelIndex.buses.get(a.bus_id)?.number ?? null : null,
           reminder: job && driverText.reminder(first, job, officeToday, c.who.language),
           // The driver's own row on this bus, which keeps whether they were reminded.
@@ -18349,9 +18357,8 @@
         call.classList.add('scheduler-contact__call');
         acts.appendChild(call);
       }
-      const messages = p.texting && !docked;
-      if (messages || p.phone) {
-        const text = button('Text', '#m-chat', messages ? p.texting : `sms:${dial(p.phone)}`, messages, p.customer ? offer('Texted', p.name) : null);
+      if (p.chat || p.phone) {
+        const text = button('Text', '#m-chat', p.chat ? p.chat.link() : `sms:${dial(p.phone)}`, !!p.chat, p.customer ? offer('Texted', p.name) : null);
         text.classList.add('scheduler-contact__text');
         acts.appendChild(text);
       }
@@ -18440,9 +18447,10 @@
         && (s.assignmentRefs || []).some(r => String(r.tripId) === String(trip.id)
           && (r.legId ? String(r.legId) === String(leg) : (r.leg || 'outbound') === word))
         ? driverText.DRIVER_LINK + encodeURIComponent(s.token) : ''), () => '');
-    /* Remind opens a text to the driver with their reminder typed in; to the
-       office's Google Messages conversation, which takes no text, it copies
-       the reminder first to paste. */
+    /* Remind opens a text to the driver with their reminder typed in, in
+       their WhatsApp conversation or the number's own app; to the office's
+       Google Messages conversation, which takes no text, it copies the
+       reminder first to paste. Tell does the same with the changes. */
     const send = (p, it) => { if (p.seat?.id) sends.set(String(p.seat.id), it); hand(p, toRemind, it); };
     for (const p of drivers) {
       // Departures' Dismiss, which clears the changes with the list shut.
@@ -18450,11 +18458,12 @@
       if (p.news) {
         const text = linkOf(p).then(p.news);
         const asTell = { label: `Tell ${p.name}`, words: 'Tell', icon: '#m-notification_important' };
-        if (p.texting && !docked) {
+        if (p.chat) {
           send(p, { ...asTell, run: async () => {
-            if (await copyText(await text)) toast('success', 'Changes copied', `Paste them in ${p.name}'s conversation.`);
+            const words = await text;
+            if (!p.chat.takesText && await copyText(words)) toast('success', 'Changes copied', `Paste them in ${p.name}'s conversation.`);
             closeContacts();
-            window.open(p.texting, '_blank', 'noopener');
+            window.open(p.chat.link(words), '_blank', 'noopener');
             void askTold(p, show);
           } });
         } else if (p.phone) {
@@ -18464,11 +18473,11 @@
         continue;
       }
       if (!p.reminder) continue;
-      if (p.texting && !docked) {
+      if (p.chat) {
         send(p, { label: `Remind ${p.name}`, words: 'Remind', icon: '#m-notifications', run: async () => {
-          if (await copyText(p.reminder)) toast('success', 'Reminder copied', `Paste it in ${p.name}'s conversation.`);
+          if (!p.chat.takesText && await copyText(p.reminder)) toast('success', 'Reminder copied', `Paste it in ${p.name}'s conversation.`);
           closeContacts();
-          window.open(p.texting, '_blank', 'noopener');
+          window.open(p.chat.link(p.reminder), '_blank', 'noopener');
           void askReminded(p);
         } });
       } else if (p.phone) {
@@ -18479,7 +18488,7 @@
     const asked = press && sends.get(String(press));
     if (asked) { asked.run(); return; }
     for (const p of everyone) {
-      if (p.phone || (p.texting && !docked)) continue;
+      if (p.phone || p.chat) continue;
       toAdd.push({ label: `Add number for ${p.name}`, run: p.customer
         ? () => { closeContacts(); openSelected(); }
         : goTo(`drivers.html?id=${encodeURIComponent(p.driverId)}`) });

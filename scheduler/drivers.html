@@ -501,14 +501,15 @@
                   </div>
                 </div>
               </div>
-              <!-- How the office reaches the driver: a link to their Google
-                   Messages conversation, and
+              <!-- How the office reaches the driver: a link to their
+                   conversation, in Google Messages or in WhatsApp, and
                    the language their schedule link and texts are written in. -->
               <div class="scheduler-pair-grid">
                 <div class="rux--form-item rux--text-input-wrapper scheduler-pair-grid__wide">
-                  <div class="rux--text-input__label-wrapper"><label class="rux--label" for="scheduler-d-texting">Google Messages link</label></div>
+                  <div class="rux--text-input__label-wrapper"><label class="rux--label" for="scheduler-d-texting">Texting link</label></div>
                   <div class="rux--text-input__field-outer-wrapper">
-                    <div class="rux--text-input__field-wrapper"><input id="scheduler-d-texting" class="rux--text-input" type="url" autocomplete="off" placeholder="https://messages.google.com/…"></div>
+                    <div class="rux--text-input__field-wrapper"><input id="scheduler-d-texting" class="rux--text-input" type="url" autocomplete="off" placeholder="https://messages.google.com/…" aria-describedby="scheduler-d-texting-help"></div>
+                    <div class="rux--form__helper-text" id="scheduler-d-texting-help">Their Google Messages conversation, or for WhatsApp https://wa.me/ and their number with its country code.</div>
                     <div class="rux--form-requirement" id="scheduler-d-texting-error"></div>
                   </div>
                 </div>

@@ -372,16 +372,18 @@
     }
 
     /* A text field's error, as Carbon's invalid state draws it: the red
-       outline, the icon and the message under the field. An empty message
-       clears it. */
+       outline, the icon and the message under the field, in place of the
+       field's helper text while it shows. An empty message clears it. */
     function textError(input, errorId, message) {
       const wrap = input.closest('.rux--text-input__field-wrapper');
+      const help = wrap.parentElement.querySelector(':scope > .rux--form__helper-text');
       const on = !!message;
       input.classList.toggle('rux--text-input--invalid', on);
       input.toggleAttribute('data-invalid', on);
       wrap.toggleAttribute('data-invalid', on);
       if (on) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
-      input.setAttribute('aria-describedby', errorId);
+      if (help) help.hidden = on;
+      input.setAttribute('aria-describedby', on || !help ? errorId : help.id);
       let icon = wrap.querySelector('.rux--text-input__invalid-icon');
       if (on && !icon) {
         icon = svgUse('#m-report-fill', '16', '0 0 32 32', 'rux--text-input__invalid-icon');

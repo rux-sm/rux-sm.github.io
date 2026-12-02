@@ -56,6 +56,14 @@ wide it stands are the app's.
 from the font size it sits in, so a printed header keeps the screen
 header's balance at whatever size it sets the name.
 
+**The handle that drags a pane wider is `frame-resize`,** from the same file,
+with `js/frame-resize.js` for its drag, its keys and its values. It stands
+in the gap beside the pane it sizes, past its end edge or, as
+`frame-resize--start`, its start edge, and shows a line only under the
+pointer, the focus or a drag. The page keeps the width: the script asks it
+how wide the pane is and how far it may go, and hands back the width asked
+for. The scheduler's document panel and Emu's two side panes use it.
+
 **Do not start from `sink/ui-shell.html`.** It is the same shell in a 22rem
 sandbox, so its header and nav are positioned for a specimen rather than a page.
 

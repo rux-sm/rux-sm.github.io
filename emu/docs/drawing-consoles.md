@@ -7,7 +7,8 @@ type: how-to
 A console's pixel drawing is a PNG in `brand/consoles/` named for its system
 as `R.SYSTEMS` in `app.js` names it: `snes.png`, `gba.png`, `psx.png`, drawn
 to be shown pixel for pixel in its own colours, the same in every theme.
-No page of Emu shows it for now. You draw it in
+The Library shows it among its consoles, at twice its size in a tile
+80px a side. You draw it in
 Sprites, the site's pixel editor at `/sprites/`,
 in Sprites' palette, `sprites/palette.json`. The drawing itself is kept in
 `sprites/art/`, and Sprites writes the console's PNG from it, as

@@ -167,7 +167,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    wall is never squeezed out. Without the helper, as on the phone, there
    is no console's pane: the consoles stand beside the wall from 56rem,
    at its top, and over it under that. */
-.emu-body { --emu-side: clamp(17.5rem, calc((100vw - 53rem) / 2), 26.25rem); flex: 1; min-block-size: 0; display: grid; gap: var(--rux-spacing-05); grid-template-columns: var(--emu-side) minmax(0, 1fr) var(--emu-side); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "picker chosen console" "picker games console"; }
+.emu-body { --emu-side: clamp(17.5rem, calc((100vw - 53rem) / 2), 26.25rem); flex: 1; min-block-size: 0; display: grid; gap: var(--rux-spacing-05); grid-template-columns: var(--emu-left, var(--emu-side)) minmax(0, 1fr) var(--emu-right, var(--emu-side)); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "picker chosen console" "picker games console"; }
 @media (max-width: 65.23rem) {
   .emu-body { grid-template-columns: 17.5rem minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "picker chosen" "picker games" "console games"; }
 }
@@ -177,6 +177,21 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 @media (max-width: 41.98rem) {
   .emu-body { grid-template-rows: none; }
   .emu-library--mac { block-size: auto; }
+}
+/* A SIDE PANE IS DRAGGED WIDER OR NARROWER at its inner edge, by Design's
+   handle, `frame-resize`, while the three panes stand side by side: one in
+   the 16px between the consoles and the game, one between the game and the
+   console, each as tall as the body. library.js keeps a dragged width as
+   --emu-left or --emu-right, which the body's columns take in place of the
+   width the window gives, between 280px and 420px and never so wide that
+   the middle is under 420px. The handles are the body's own cells, placed
+   past a pane's edge, where a pane that scrolls would cut a handle of its
+   own off. */
+.emu-resize { display: none; }
+@media (min-width: 65.25rem) {
+  .emu-library--mac .emu-resize { display: block; position: relative; inset: auto; grid-row: 1 / -1; inline-size: var(--rux-spacing-05); z-index: 4; }
+  .emu-library--mac .emu-resize--picker { grid-column: 1; justify-self: end; margin-inline-end: calc(-1 * var(--rux-spacing-05)); }
+  .emu-library--mac .emu-resize--console { grid-column: 3; justify-self: start; margin-inline-start: calc(-1 * var(--rux-spacing-05)); }
 }
 .emu-library:not(.emu-library--mac) .emu-console { display: none; }
 .emu-library:not(.emu-library--mac) .emu-picker { align-self: start; }

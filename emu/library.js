@@ -413,6 +413,40 @@
     renderSettings();
   }
 
+  // THE SIDE PANES ARE DRAGGED WIDER OR NARROWER, each by Design's handle at
+  // its inner edge: between 280px and 420px, and never so wide that the
+  // middle is under 420px. A dragged width is kept in this browser and
+  // stands in place of the width the window gives; a double-click on the
+  // handle forgets it. A window made narrower holds a kept width to what
+  // it has room for, and gives it back as it widens.
+  const PANES = 'emu-panes';
+  const body = $('emu-picker').closest('.emu-body');
+  let paneWidths = {};
+  try { paneWidths = JSON.parse(localStorage.getItem(PANES) || '{}') || {}; } catch { /* a browser that keeps nothing starts with the window's widths */ }
+  const keepPanes = () => { try { localStorage.setItem(PANES, JSON.stringify(paneWidths)); } catch { /* they last until the page closes */ } };
+  const paneOf = side => $(side === 'left' ? 'emu-picker' : 'emu-console');
+  const paneWidth = side => paneOf(side).getBoundingClientRect().width;
+  function paneLimits(side) {
+    const gap = parseFloat(getComputedStyle(body).columnGap) || 0;
+    const room = body.getBoundingClientRect().width - paneWidth(side === 'left' ? 'right' : 'left') - 2 * gap - 420;
+    return { min: 280, max: Math.max(280, Math.min(420, room)) };
+  }
+  const setPane = (side, px) => body.style.setProperty(`--emu-${side}`, `${Math.round(px)}px`);
+  const holdPanes = () => {
+    for (const side of ['left', 'right']) if (paneWidths[side]) setPane(side, Math.min(paneWidths[side], paneLimits(side).max));
+  };
+  const handles = ['left', 'right'].map(side => window.Rux.frameResize.attach($(side === 'left' ? 'emu-resize-picker' : 'emu-resize-console'), {
+    label: side === 'left' ? 'Resize the consoles and playlists' : 'Resize the console',
+    grows: side === 'left' ? 1 : -1,
+    width: () => paneWidth(side),
+    limits: () => paneLimits(side),
+    set: px => setPane(side, px),
+    end: () => { paneWidths[side] = Math.round(paneWidth(side)); keepPanes(); },
+    reset: () => { delete paneWidths[side]; body.style.removeProperty(`--emu-${side}`); keepPanes(); },
+  }));
+  holdPanes();
+  window.addEventListener('resize', () => { holdPanes(); for (const h of handles) h.sync(); });
+
   // A console is always chosen, the first where none is yet.
   function keepShown() {
     if (consoles().includes(chosen)) return;

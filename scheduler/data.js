@@ -16397,15 +16397,12 @@
   const RESIZE_MIN = 20;
   const RESIZE_MAX = 64;
   const RESIZE_STEP = 1;
+  // The handle is Design's, `frame-resize`, with its drag, keys and values.
   const resizer = document.createElement('div');
-  resizer.className = 'scheduler-viewer__resize';
-  resizer.setAttribute('role', 'separator');
-  resizer.setAttribute('aria-orientation', 'vertical');
-  resizer.setAttribute('aria-label', `Resize ${VIEWER_NAMES[key].toLowerCase()}`);
-  resizer.title = 'Drag to resize, double-click to reset';
-  resizer.tabIndex = 0;
+  resizer.className = 'frame-resize scheduler-viewer__resize';
   resizer.hidden = true;
   viewerEl?.append(resizer);
+  let resizeHandle = null;
 
   const viewerWidth = () => ownWidth(viewerEl, '--scheduler-viewer-w');
   function resizeLimits() {
@@ -16417,13 +16414,7 @@
     const max = Math.max(RESIZE_MIN * rem, Math.min(RESIZE_MAX * rem, viewerWidth() + board - used));
     return { min: RESIZE_MIN * rem, max };
   }
-  function syncResizer() {
-    const { min, max } = resizeLimits();
-    const now = viewerWidth();
-    resizer.setAttribute('aria-valuemin', String(Math.round(min)));
-    resizer.setAttribute('aria-valuemax', String(Math.round(max)));
-    resizer.setAttribute('aria-valuenow', String(Math.round(now)));
-  }
+  const syncResizer = () => resizeHandle?.sync();
   let resizeFrame = 0;
   function setViewerWidth(px) {
     const { min, max } = resizeLimits();
@@ -16483,63 +16474,33 @@
     viewerForm = form?.id ? { id: String(form.id), inches: parseFloat(form.width) || 0 } : null;
     fitFormWidth();
   }
-  /* The pointer is captured by the handle, so the file's frame under it does not
-     take the drag, and the width follows how far the pointer has moved from
-     where it went down: the column is left of the week, so right is wider.
-     The week gives way as the column grows, frame by frame, showing fewer
-     of its days or more, whose width never changes. The limits are read
-     once, and the width is set once a frame. */
-  resizer.addEventListener('pointerdown', e => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    const startX = e.clientX;
-    const startW = viewerWidth();
-    const rem = remPx();
-    const sign = getComputedStyle(viewerEl).direction === 'rtl' ? -1 : 1;
-    const { min, max } = resizeLimits();
-    resizer.setPointerCapture(e.pointerId);
-    resizer.setAttribute('data-dragging', '');
-    let x = startX;
-    let pending = 0;
-    const apply = () => {
-      pending = 0;
-      const w = Math.min(max, Math.max(min, startW + (x - startX) * sign));
-      viewerEl.style.setProperty('--scheduler-viewer-w', `${w / rem}rem`);
-      resizer.setAttribute('aria-valuenow', String(Math.round(w)));
-    };
-    const move = ev => {
-      x = ev.clientX;
-      if (!pending) pending = requestAnimationFrame(apply);
-    };
-    const stop = () => {
-      cancelAnimationFrame(pending);
-      if (pending) apply();
-      resizer.removeAttribute('data-dragging');
-      resizer.removeEventListener('pointermove', move);
-      resizer.removeEventListener('pointerup', stop);
-      resizer.removeEventListener('pointercancel', stop);
-      syncResizer();
+  /* The width follows the pointer from where it went down: the column is
+     left of the week, so right is wider. The week gives way as the column
+     grows, frame by frame, showing fewer of its days or more, whose width
+     never changes; while the pointer moves only the column's width is set,
+     and the board is placed once it lets go. An arrow key moves it 1rem, and
+     4rem with Shift. A double-click forgets the form's kept width and opens
+     it as a form never dragged. */
+  resizeHandle = window.Rux.frameResize.attach(resizer, {
+    label: `Resize ${VIEWER_NAMES[key].toLowerCase()}`,
+    step: RESIZE_STEP * remPx(),
+    width: viewerWidth,
+    limits: resizeLimits,
+    set: (px, dragging) => {
+      if (dragging) viewerEl.style.setProperty('--scheduler-viewer-w', `${px / remPx()}rem`);
+      else setViewerWidth(px);
+    },
+    end: () => {
       keepFormWidth();
       placeRoom();
       window.Rux?.schedule?.fit?.();
-    };
-    resizer.addEventListener('pointermove', move);
-    resizer.addEventListener('pointerup', stop);
-    resizer.addEventListener('pointercancel', stop);
-  });
-  resizer.addEventListener('keydown', e => {
-    const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-    if (!dir) return;
-    e.preventDefault();
-    setViewerWidth(viewerWidth() + dir * (e.shiftKey ? 4 : RESIZE_STEP) * remPx());
-    keepFormWidth();
-  });
-  // A double-click forgets the form's kept width and opens it as a form never dragged.
-  resizer.addEventListener('dblclick', () => {
-    forgetFormWidth();
-    setResizable(false);
-    setResizable(true);
-    fitFormWidth();
+    },
+    reset: () => {
+      forgetFormWidth();
+      setResizable(false);
+      setResizable(true);
+      fitFormWidth();
+    },
   });
 
   /* THE WAY BACK TO THE LIST a form was chosen from. The form says how to go

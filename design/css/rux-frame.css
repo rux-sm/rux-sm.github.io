@@ -40,3 +40,35 @@
   margin-inline-end: calc(.17em * 16 / 14);
   flex: none;
 }
+
+/* THE HANDLE THAT DRAGS A PANE WIDER, `frame-resize`: a strip in the gap
+   beside the pane it sizes, as tall as the pane and as wide as the gap,
+   `--frame-resize-gap`, 16px unless the page says another. It stands past
+   the pane's end edge, or past its start edge as `frame-resize--start`,
+   and is placed against the pane, which the page makes its containing
+   block. It shows nothing at rest; a 2px line down its middle shows under
+   the pointer, in the interactive colour, and under the keyboard's focus
+   and while it is held, in the focus colour. js/frame-resize.js gives it
+   its drag, its keys and its values. */
+.frame-resize {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(-1 * var(--frame-resize-gap, 1rem));
+  inline-size: var(--frame-resize-gap, 1rem);
+  z-index: 1;
+  cursor: col-resize;
+  touch-action: none;
+  outline: 0;
+}
+.frame-resize--start { inset-inline: calc(-1 * var(--frame-resize-gap, 1rem)) auto; }
+.frame-resize[hidden] { display: none; }
+.frame-resize::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(50% - 1px);
+  inline-size: 2px;
+}
+.frame-resize:hover::after { background: var(--rux-border-interactive); }
+.frame-resize:focus-visible::after,
+.frame-resize[data-dragging]::after { background: var(--rux-focus); }

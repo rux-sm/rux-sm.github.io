@@ -94,11 +94,9 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    under the pointer is ringed 2px out in the strong border's colour, since
    its art hides the layer's hover, the ring fading in on Carbon's fast-02,
    and one with the keyboard's focus in the focus colour.
-   Every cover stands whole; one this Mac holds is ticked in its top right
-   corner, Carbon's filled checkmark in the success colour on a disc of the
-   tile's layer, so it reads over any art; a favourite is starred and a
-   finished game flagged in its top left corner, on discs of the same
-   layer; one arriving sits under a veil that lifts from the foot. */
+   Every cover stands whole, with nothing laid over its art but the veil
+   one arriving sits under, which lifts from the foot; Show, over the
+   wall, says which games are here, favourites or finished. */
 .emu-cover { scroll-margin: var(--rux-spacing-06); outline: 2px solid transparent; outline-offset: 2px; transition: outline-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .emu-cover:hover { outline-color: var(--rux-border-strong-01); }
 .emu-cover:focus-visible { outline-color: var(--rux-focus); }
@@ -113,10 +111,6 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-cover-art:has(.emu-cover-title) .emu-cover__name { display: none; }
 @media (prefers-reduced-motion: reduce) { .emu-cover__name { transition: none; } }
 .emu-rise { position: fixed; z-index: 9000; margin: 0; pointer-events: none; }
-.emu-cover__here { position: absolute; inset-block-start: var(--rux-spacing-02); inset-inline-end: var(--rux-spacing-02); display: grid; place-items: center; inline-size: 20px; block-size: 20px; border-radius: 50%; background: var(--rux-layer-01); color: var(--rux-support-success); pointer-events: none; }
-.emu-cover__marks { position: absolute; inset-block-start: var(--rux-spacing-02); inset-inline-start: var(--rux-spacing-02); display: flex; gap: var(--rux-spacing-02); pointer-events: none; }
-.emu-cover__mark { display: grid; place-items: center; inline-size: 20px; block-size: 20px; border-radius: 50%; background: var(--rux-layer-01); color: var(--rux-icon-primary); }
-.emu-cover__mark svg { inline-size: 12px; block-size: 12px; }
 /* The veil over a cover still arriving lifts as it comes. Its height is
    read once a second, so it glides from one reading to the next in that
    second, at an even pace; Carbon's curves are for moves that start and

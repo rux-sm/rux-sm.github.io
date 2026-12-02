@@ -17,7 +17,7 @@
    the page is kept.
 
    Which consoles are set up, and which games this Mac holds, are read from
-   the helper. A game this Mac holds is ticked on its cover, and a
+   the helper. A
    console not set up is faded among the consoles. A console's settings
    have Set up or Remove, which the strip asks about first, naming every
    console that goes with its emulator.
@@ -523,8 +523,10 @@
     b.dataset.game = key;
     b.dataset.system = g.system;
     b.title = nameOf(g);
-    const marks = [g.notes?.favourite && ['Favourite', '#m-star-fill'], g.notes?.finished && ['Finished', '#m-flag-fill']].filter(Boolean);
-    b.setAttribute('aria-label', [`${nameOf(g)}${away ? ', on the server' : helper ? ', on this Mac' : ''}`, ...marks.map(([word]) => word.toLowerCase())].join(', '));
+    // Where it is, and whether it is a favourite or finished, are read
+    // aloud; the cover shows its art alone.
+    const marks = [g.notes?.favourite && 'favourite', g.notes?.finished && 'finished'].filter(Boolean);
+    b.setAttribute('aria-label', [`${nameOf(g)}${away ? ', on the server' : helper ? ', on this Mac' : ''}`, ...marks].join(', '));
     if (helper) b.setAttribute('aria-pressed', String(g === game));
     const art = cover(g, 'emu-cover-art');
     // Its name, across its foot while it is under the pointer or has the
@@ -536,18 +538,6 @@
       const veil = el('span', 'emu-cover__veil');
       veil.style.blockSize = waiting.has(key) ? '100%' : veilOf(s);
       art.append(veil);
-    }
-    // A game this Mac holds is ticked in its cover's corner.
-    if (helper && !away) {
-      const here = el('span', 'emu-cover__here');
-      here.append(iconOf('#i-checkmark--filled'));
-      art.append(here);
-    }
-    // A favourite is starred and a finished game flagged in the other corner.
-    if (marks.length) {
-      const row = el('span', 'emu-cover__marks');
-      row.append(...marks.map(([, icon]) => { const disc = el('span', 'emu-cover__mark'); disc.append(iconOf(icon)); return disc; }));
-      art.append(row);
     }
     b.append(art);
     b.addEventListener('click', () => (helper ? pick(g) : openGame(g, b)));
@@ -1101,7 +1091,7 @@
     return true;
   }
   // A favourite leads its console's wall, and a favourite and a finished game
-  // are marked on their covers and counted by Show, so the wall is drawn again.
+  // are counted by Show, so the wall is drawn again.
   async function mark(g, key) {
     if (!await keepNotes(g, { [key]: !g.notes?.[key] })) return;
     if (key === 'favourite' || key === 'finished') renderGames();

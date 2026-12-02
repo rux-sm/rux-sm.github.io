@@ -156,7 +156,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-strip__words { min-inline-size: 0; }
 .emu-strip--said .emu-strip__facts { display: none; }
 .emu-strip--said .emu-strip__said { display: flex; }
-/* THE BODY lays the panes out in one of three ways. From 74rem the
+/* THE BODY lays the panes out in one of three ways. From 65.25rem the
    consoles, the chosen game over the wall, and the console stand side by
    side, each side pane as tall as the body and as wide as the window
    leaves once the middle has 47rem: 280px at least, growing with the
@@ -169,7 +169,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    is no console's pane: the consoles stand beside the wall from 56rem,
    at its top, and over it under that. */
 .emu-body { --emu-side: clamp(17.5rem, calc((100vw - 51rem) / 2), 26.25rem); flex: 1; min-block-size: 0; display: grid; gap: var(--rux-spacing-05); grid-template-columns: var(--emu-side) minmax(0, 1fr) var(--emu-side); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "picker chosen console" "picker games console"; }
-@media (max-width: 73.98rem) {
+@media (max-width: 65.23rem) {
   .emu-body { grid-template-columns: 17.5rem minmax(0, 1fr); grid-template-areas: "picker chosen" "console games"; }
 }
 @media (max-width: 55.98rem) {
@@ -186,10 +186,10 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
   .emu-library:not(.emu-library--mac) .emu-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "picker" "games"; }
 }
 /* THE CONSOLES, the first pane: under its label, beside which the chosen
-   console is named, a button a console, three a row from 74rem, each its
+   console is named, a button a console, three a row from 65.25rem, each its
    drawing in pixels at twice its size, whole pixels, in the middle of a
    cell 64px tall; five a row at its own size in a cell 48px tall between
-   56rem and 74rem, where the pane is no taller than the game beside it,
+   56rem and 65.25rem, where the pane is no taller than the game beside it,
    and as many as fit a row under 56rem. A button takes Carbon's hover for
    a ghost button under the pointer; the chosen one stands on the selected
    layer over a line of the text colour. One not set up is faded, and one
@@ -205,7 +205,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-picker__console[aria-pressed="true"] { background: var(--rux-layer-selected); box-shadow: inset 0 -2px 0 var(--rux-text-primary); }
 .emu-picker__art { display: block; image-rendering: pixelated; zoom: 2; }
 .emu-picker__word { font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); text-align: center; overflow: hidden; }
-@media (max-width: 73.98rem) {
+@media (max-width: 65.23rem) {
   .emu-picker__list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .emu-picker__console { block-size: 3rem; }
   .emu-picker__art { zoom: 1; }
@@ -264,8 +264,9 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    covers. While the page loads the row keeps its room and shows nothing.
    The scroll area reaches up to it, over the 8px between them. */
 .emu-games__head { flex: none; position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-05); min-block-size: var(--rux-layout-size-height-sm); }
-.emu-show { flex: 1; min-inline-size: 0; display: flex; flex-wrap: wrap; gap: var(--rux-spacing-03); }
-/* The row's end, kept together and wrapping under Show where both do not
+.emu-show { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-wrap: wrap; gap: var(--rux-spacing-03); }
+/* Show is as wide as its tags in one line where the row has the room, so
+   the row's end goes under it before a tag is squeezed. The row's end, kept together and wrapping under Show where both do not
    fit: the wall's moves, Design's small ghost buttons, the count and Sort. */
 .emu-games__end { flex: none; display: flex; align-items: center; gap: var(--rux-spacing-05); margin-inline-start: auto; }
 .emu-games__moves { display: flex; }
@@ -383,7 +384,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-skel-pad__icon { inline-size: 2rem; block-size: 2rem; }
 .emu-skel-title { inline-size: 10rem; block-size: 3rem; margin: auto; }
 .emu-skel-console { display: block; inline-size: 2.5rem; block-size: 2rem; margin: var(--rux-spacing-05) auto; }
-@media (max-width: 73.98rem) { .emu-skel-console { margin-block: var(--rux-spacing-03); } }
+@media (max-width: 65.23rem) { .emu-skel-console { margin-block: var(--rux-spacing-03); } }
 .emu-library--loading .emu-games__scroll { overflow-y: hidden; }
 .emu-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--emu-box, 3 / 4); }
 .emu-chosen[hidden], .emu-pad[hidden] { display: none; }

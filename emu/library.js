@@ -33,8 +33,8 @@
    The controller tile says each controller connected, as Chrome's Gamepad
    API has it, and where its buttons are set.
 
-   Play, the one way a game starts, drops its cartridge into its console or
-   slides its disc onto a tray as it starts. A cover dragged onto its console
+   Play, the one way a game starts, lifts its cover into its tile as it
+   starts. A cover dragged onto its console
    plays too, and a word under the pointer says what letting go will do. A
    controller moves over the consoles and the covers, A to choose and then to
    play, B to close what is open; the arrow keys and Enter do the same over
@@ -515,6 +515,11 @@
     b.setAttribute('aria-label', [`${nameOf(g)}${away ? ', on the server' : helper ? ', on this Mac' : ''}`, ...marks.map(([word]) => word.toLowerCase())].join(', '));
     if (helper) b.setAttribute('aria-pressed', String(g === game));
     const art = cover(g, 'emu-cover-art');
+    // Its name, across its foot while it is under the pointer or has the
+    // focus; the button's label already says it aloud.
+    const name = el('span', 'emu-cover__name', nameOf(g));
+    name.setAttribute('aria-hidden', 'true');
+    art.append(name);
     if (waiting.has(key) || s.state === 'arriving') {
       const veil = el('span', 'emu-cover__veil');
       veil.style.blockSize = waiting.has(key) ? '100%' : veilOf(s);
@@ -1995,11 +2000,31 @@
   // that counts controllers by place has every controller after player 1's
   // turned off before the game opens and on again once it has, so they
   // connect in player order. Saves that cannot be brought stop it, and the
+  // PLAY LIFTS THE GAME'S COVER INTO ITS TILE, once, as Play is first
+  // pressed: a copy of the cover grows from its place in the wall to the
+  // middle of the chosen game's tile and fades as it arrives, a large move
+  // on Carbon's expressive standard curve over slow-01, 400ms. Nothing
+  // moves where motion is reduced or the cover is not in the wall.
+  function rise(g) {
+    const from = coverOf(g)?.querySelector('.emu-cover-art');
+    if (!from || calm()) return;
+    const a = from.getBoundingClientRect(), b = $('emu-chosen').getBoundingClientRect();
+    const copy = from.cloneNode(true);
+    copy.classList.add('emu-rise');
+    Object.assign(copy.style, { left: `${a.left}px`, top: `${a.top}px`, inlineSize: `${a.width}px`, blockSize: `${a.height}px` });
+    document.body.append(copy);
+    const by = Math.min(b.width / a.width, b.height / a.height);
+    copy.animate([{ transform: 'none', opacity: 1 },
+      { transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px, ${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${by})`, opacity: 0 }],
+    { duration: 400, easing: 'cubic-bezier(0.4, 0.14, 0.3, 1)' }).finished.then(() => copy.remove(), () => copy.remove());
+  }
   // strip asks: Try again, or Play anyway on this Mac's own saves. `how`
   // holds what rux already chose: { anyway, padsAnyway, orderAnyway }.
   async function play(g, how = {}) {
     if (starting) return;
-    if (g !== game) choose(g.system, g);
+    // A game played from the chosen playlist stays in it.
+    if (g !== game) { if (playlist && listOf(playlist).includes(g)) pick(g); else choose(g.system, g); }
+    if (!Object.keys(how).length) rise(g);
     starting = keyOf(g);
     renderGo();
     try {

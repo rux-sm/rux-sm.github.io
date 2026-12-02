@@ -126,13 +126,13 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    Without the helper it is the consoles and the wall, as tall as its games.
    Each pane is a surface a layer up from the page, square or rounded and
    lined as the theme's tiles are (theme.css), as the scheduler's board and
-   roster are, 16px apart, Carbon's narrow gutter; the wall has no surface
-   of its own, its covers standing on the page. Each part of a side pane
+   roster are, 16px apart, Carbon's narrow gutter; the wall is one too,
+   its covers standing 16px in from its edges. Each part of a side pane
    stands under a label, Carbon's label type in the secondary text colour. */
 /* Rows of Carbon's large height with a 16px gap, the chosen game's and the
    controllers'. */
 .emu-library { display: flex; flex-direction: column; --emu-row: var(--rux-layout-size-height-lg); --emu-row-gap: var(--rux-spacing-05); }
-.emu-picker, .emu-console, .emu-chosen { background: var(--rux-layer-01); border: var(--emu-tile-edge, 0 solid transparent); border-radius: var(--emu-tile-radius, 0); }
+.emu-picker, .emu-console, .emu-chosen, .emu-games { background: var(--rux-layer-01); border: var(--emu-tile-edge, 0 solid transparent); border-radius: var(--emu-tile-radius, 0); }
 .emu-pane__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--rux-spacing-05); }
 .emu-pane__label { flex: none; padding: var(--rux-spacing-05) var(--rux-spacing-05) var(--rux-spacing-03); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); font-weight: 400; color: var(--rux-text-secondary); }
 .emu-library[hidden] { display: none; }
@@ -273,9 +273,9 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    larger covers, in two steps: a quarter larger from 52rem and half as
    large again from 60rem. So a window being resized moves covers apart,
    and resizes them only at those two widths. Its
-   scroll area reaches 4px past the covers on each side, the room a cover's
+   scroll area reaches 8px past the covers on each side, the room a cover's
    focus, hover and chosen outlines stand in. */
-.emu-games { grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-03); container: wall / inline-size; }
+.emu-games { grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-03); padding: var(--rux-spacing-05) var(--rux-spacing-05) 0; container: wall / inline-size; }
 /* Over the covers stands one row: Show, Design's selectable tags, from
    the wall's left edge, wrapping where they do not fit; then how many
    games the wall shows, in the secondary text colour, and Sort, Design's
@@ -294,7 +294,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-games__moves[hidden], .emu-games__moves > [hidden] { display: none; }
 .emu-games__count { flex: none; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); white-space: nowrap; }
 .emu-library--loading .emu-games__head > * { visibility: hidden; }
-.emu-games__scroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: var(--rux-spacing-03) var(--rux-spacing-02) var(--rux-spacing-07); margin: calc(-1 * var(--rux-spacing-03)) calc(-1 * var(--rux-spacing-02)) 0; }
+.emu-games__scroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: var(--rux-spacing-03) var(--rux-spacing-03) var(--rux-spacing-07); margin: calc(-1 * var(--rux-spacing-03)) calc(-1 * var(--rux-spacing-03)) 0; }
 /* Under 42rem the page scrolls whole, so the wall is no scroll area of its
    own: one that keeps its scroll to itself catches the wheel over the
    covers and the page stops there. */
@@ -354,8 +354,13 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 @container wall (min-width: 60rem) { .emu-games__list { --emu-cover-by: 1.5; } }
 /* A playlist's games are of every console, so each cover stands whole in
    the middle of an equal square, 12px in from its edges. */
-.emu-games__list--mixed .emu-cover-art { aspect-ratio: 1; padding: var(--rux-spacing-04); }
-.emu-games__list--mixed .emu-cover-art img { object-fit: contain; }
+/* A COVER CASTS A SHADOW on the wall's surface, as a box standing on a
+   shelf: Carbon's shadow colour, 4px down and 8px soft. A playlist's cover
+   stands whole in a square with no surface of its own, so the shadow is
+   its picture's, whatever its shape. */
+.emu-games .emu-cover-art { box-shadow: 0 .25rem .5rem var(--rux-shadow); }
+.emu-games__list--mixed .emu-cover-art { aspect-ratio: 1; padding: var(--rux-spacing-04); background: transparent; box-shadow: none; }
+.emu-games__list--mixed .emu-cover-art img { object-fit: contain; filter: drop-shadow(0 .25rem .25rem var(--rux-shadow)); }
 /* Under 42rem three covers a row, each wide enough to read and to tap. */
 @media (max-width: 41.98rem) {
   .emu-games__list, .emu-games__list--wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }

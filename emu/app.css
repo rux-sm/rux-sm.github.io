@@ -254,6 +254,8 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    fit: the wall's moves, Design's small ghost buttons, the count and Sort. */
 .emu-games__end { flex: none; display: flex; align-items: center; gap: var(--rux-spacing-05); margin-inline-start: auto; }
 .emu-games__moves { display: flex; }
+/* A playlist's line of words, under the row, in the secondary text colour. */
+.emu-games__words { flex: none; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
 .emu-games__moves[hidden], .emu-games__moves > [hidden] { display: none; }
 .emu-games__count { flex: none; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); white-space: nowrap; }
 .emu-library--loading .emu-games__head > * { visibility: hidden; }

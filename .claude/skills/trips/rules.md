@@ -76,6 +76,7 @@ section it belongs to; when one turns out wrong, the line is replaced.
 - A customer whose profile gives the quote no address gets one before the quote is printed: its usual pickup set to its saved location, or a bill-to address typed when the bills go somewhere else, because the quote's Name/address box prints the profile's bill-to address, or else its usual pickup's.
 - TMF is a third party, like The Charter Bus, and a direct customer comes before a third party's unconfirmed trip when they need the same bus, because a direct customer is the office's own business.
 - A quote request from The Charter Bus is worked like any other quote: each trip with a free bus is entered, saved and answered, and the reply says which dates are fully booked.
+- A third party asking for the same trip a direct customer already asked us for, the same group and itinerary, is quoted 10% above the direct quote, rounded up to the next $5, as its Bus rental line's typed Cost, because the third party is reselling our own customer's trip.
 
 ## Checklist and paperwork
 

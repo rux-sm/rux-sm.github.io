@@ -289,12 +289,17 @@
             </div>
             <section class="emu-games" aria-labelledby="emu-games-h">
               <h2 class="rux--visually-hidden" id="emu-games-h">Games</h2>
-              <!-- Over the covers: Show, which of the console's games the wall
-                   shows; how many; and Sort, the order they stand in. library.js
-                   fills all three. -->
+              <!-- Over the covers: Show, which of the games the wall shows; then
+                   the wall's moves, Play next and Surprise me, how many games,
+                   and Sort, the order they stand in. library.js fills them. -->
               <div class="emu-games__head">
                 <div class="emu-show" role="group" aria-label="Show" id="emu-shows"></div>
-                <span class="emu-games__count" id="emu-games-count"></span>
+                <div class="emu-games__end">
+                  <div class="emu-games__moves" id="emu-moves" hidden>
+                    <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm" id="emu-next" hidden>Play next</button>
+                    <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm" id="emu-surprise">Surprise me</button>
+                  </div>
+                  <span class="emu-games__count" id="emu-games-count"></span>
                 <div class="rux--list-box__wrapper rux--dropdown__wrapper--inline rux--list-box__wrapper--inline" id="emu-sort">
                   <label class="rux--label rux--visually-hidden" id="emu-sort-label">Sort</label>
                   <div class="rux--dropdown rux--list-box rux--dropdown--inline rux--layout--size-sm" id="emu-sort-box">
@@ -304,6 +309,7 @@
                     </button>
                     <ul class="rux--list-box__menu" id="emu-sorts" role="listbox" aria-labelledby="emu-sort-label" hidden></ul>
                   </div>
+                </div>
                 </div>
               </div>
               <div class="emu-games__scroll">

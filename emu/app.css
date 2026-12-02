@@ -248,8 +248,13 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    small inline dropdown, at the row's end, its list opening over the
    covers. While the page loads the row keeps its room and shows nothing.
    The scroll area reaches up to it, over the 8px between them. */
-.emu-games__head { flex: none; position: relative; z-index: 1; display: flex; align-items: center; gap: var(--rux-spacing-05); min-block-size: var(--rux-layout-size-height-sm); }
+.emu-games__head { flex: none; position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-05); min-block-size: var(--rux-layout-size-height-sm); }
 .emu-show { flex: 1; min-inline-size: 0; display: flex; flex-wrap: wrap; gap: var(--rux-spacing-03); }
+/* The row's end, kept together and wrapping under Show where both do not
+   fit: the wall's moves, Design's small ghost buttons, the count and Sort. */
+.emu-games__end { flex: none; display: flex; align-items: center; gap: var(--rux-spacing-05); margin-inline-start: auto; }
+.emu-games__moves { display: flex; }
+.emu-games__moves[hidden], .emu-games__moves > [hidden] { display: none; }
 .emu-games__count { flex: none; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); white-space: nowrap; }
 .emu-library--loading .emu-games__head > * { visibility: hidden; }
 .emu-games__scroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: var(--rux-spacing-03) var(--rux-spacing-02) var(--rux-spacing-07); margin: calc(-1 * var(--rux-spacing-03)) calc(-1 * var(--rux-spacing-02)) 0; }

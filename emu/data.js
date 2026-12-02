@@ -172,6 +172,11 @@
     async addToPlaylist(id, game, position) {
       fail((await client.from('emu_playlist_games').insert({ playlist: id, system: game.system, title: game.title, position })).error);
     },
+    // A playlist's games in a new order, each row's place written.
+    async orderPlaylist(rows) {
+      fail((await client.from('emu_playlist_games').upsert(rows.map(({ playlist, system, title, position }) => ({ playlist, system, title, position })),
+        { onConflict: 'playlist,system,title' })).error);
+    },
     async dropFromPlaylist(id, game) {
       fail((await client.from('emu_playlist_games').delete().eq('playlist', id).eq('system', game.system).eq('title', game.title)).error);
     },

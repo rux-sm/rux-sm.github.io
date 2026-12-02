@@ -12,8 +12,8 @@ right the chosen game's console, its controllers and its settings. The
 consoles' pane with the four playlists Emu makes and the account's own,
 the console's pane, the covers and the row over them, Show and Sort,
 stand. An own playlist is made, renamed and deleted, and a game is put in
-one from its menu. What is left is a playlist's words, picture, order and
-moves. Play, download, saves and the helper work as they
+one from its menu and moved by dragging, and Play next and Surprise me
+stand over the covers. What is left is a playlist's words and picture. Play, download, saves and the helper work as they
 do.
 
 The code is `emu/index.html`, `emu/library.js`, `emu/app.css`,
@@ -34,9 +34,6 @@ Playlists:
   its covers.
 - **Its picture is one game's,** the first game's until rux picks
   another from that game's menu.
-- **Chosen, its moves stand over the covers:** Play next, the first game
-  not finished, and Surprise me, one at random.
-- **Games are put in order by dragging on the wall.**
 
 The covers:
 
@@ -61,5 +58,4 @@ The covers:
 - [ ] A playlist's line of words and its chosen picture.
 - [ ] The scan moves a renamed game's place in a playlist, as it moves
   its notes.
-- [ ] Order by dragging, Play next and Surprise me.
 - [ ] Play's cover growing into the tile.

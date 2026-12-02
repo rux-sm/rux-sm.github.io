@@ -389,6 +389,7 @@
     for (const b of $('emu-consoles').querySelectorAll('[data-console]')) b.setAttribute('aria-pressed', String(!playlist && b.dataset.console === chosen));
     $('emu-picker-name').textContent = playlist ? '' : name;
     const label = $('emu-console-logo');
+    label.dataset.console = chosen;
     label.className = `emu-console__logo${BUSY[state] ? ` emu-kit--${state}` : ''}`;
     label.title = BUSY[state]?.(chosen) ?? '';
     const line = el('span', 'emu-option emu-option--logo');
@@ -579,8 +580,30 @@
     const count = n => `${n} ${n === 1 ? 'game' : 'games'}`;
     const n = all.filter(SHOWS.find(([id]) => id === showing)[2]).length;
     $('emu-games-count').textContent = showing === 'all' ? count(n) : `${n} of ${count(all.length)}`;
+    $('emu-moves').hidden = !helper;
+    $('emu-next').hidden = !ownOf(playlist);
     renderSort();
   }
+  // THE WALL'S MOVES, beside the count where the helper answers: Surprise
+  // me chooses one of the games the wall shows at random, another than the
+  // chosen one; Play next, in a playlist of the account's own, the first in
+  // its order not finished, or its first. Each plays the game where its
+  // move is Play, and leaves it chosen where it is not.
+  function goTo(g) {
+    if (!g) return;
+    pick(g);
+    showChosen();
+    if (nextOf(g)[0] === 'Play') $('emu-chosen-go').click();
+  }
+  $('emu-surprise').addEventListener('click', () => {
+    const shown = [...$('emu-games').querySelectorAll('.emu-cover')].map(b => games.find(g => keyOf(g) === b.dataset.game)).filter(Boolean);
+    const others = shown.length > 1 ? shown.filter(g => g !== game) : shown;
+    goTo(others[Math.floor(Math.random() * others.length)]);
+  });
+  $('emu-next').addEventListener('click', () => {
+    const all = listOf(playlist);
+    goTo(all.find(g => !g.notes?.finished) ?? all[0]);
+  });
   // SORT, Design's inline dropdown at the row's end: the order the wall
   // stands in, the same for every console until it is changed.
   function renderSort() {
@@ -590,7 +613,7 @@
       li.setAttribute('role', 'option');
       li.setAttribute('aria-selected', String(on));
       li.dataset.sort = id;
-      li.dataset.ruxText = id === 'here' && !helper ? 'Favourites first' : words;
+      li.dataset.ruxText = id !== 'here' ? words : ownOf(playlist) ? 'Playlist order' : helper ? words : 'Favourites first';
       const box = el('div', 'rux--list-box__menu-item__option');
       box.append(li.dataset.ruxText);
       if (on) {
@@ -674,6 +697,23 @@
     return saved(() => (at >= 0 ? R.data.dropFromPlaylist(p.id, g) : R.data.addToPlaylist(p.id, g, position)), () => {
       if (at >= 0) p.games.splice(at, 1); else p.games.push({ playlist: p.id, system: g.system, title: g.title, position });
       renderGames();
+    });
+  }
+  // A game moved to another's place in its playlist, the rest closing up,
+  // shown at once and put back if it does not save.
+  function moveIn(p, g, to) {
+    const at = r => p.games.findIndex(x => x.system === r.system && x.title === r.title);
+    const before = [...p.games];
+    const [row] = p.games.splice(at(g), 1);
+    p.games.splice(before.findIndex(x => x.system === to.system && x.title === to.title), 0, row);
+    p.games.forEach((r, i) => { r.position = i; });
+    renderGames();
+    R.data.orderPlaylist(p.games).catch(error => {
+      console.error(error);
+      p.games = before;
+      before.forEach((r, i) => { r.position = i; });
+      renderGames();
+      warn('That did not save. Try again.');
     });
   }
   let listsSaid = '';
@@ -2151,11 +2191,21 @@
   }
 
   // THE DRAG, with the mouse, where the helper answers. A cover let go on its
-  // own console plays; a press that does not move is the cover's own click.
+  // own console, among the consoles or on the chosen one's logo, plays, and
+  // one let go on another cover of its playlist takes its place; a press
+  // that does not move is the cover's own click.
   // `intent` is the one answer to what letting go here will do: the word
   // shown, the console that lights, and the move, or why not, or null where
   // nothing would happen. So the word never disagrees with the drop.
   function intent(g, under) {
+    // Over another cover of a playlist of the account's own, in its own
+    // order and showing all of it, the game takes that cover's place.
+    const place = under?.closest('#emu-games .emu-cover');
+    const p = ownOf(playlist);
+    if (place && p && sorting === 'here' && showing === 'all' && place.dataset.game !== keyOf(g)) {
+      const to = games.find(x => keyOf(x) === place.dataset.game);
+      return to ? { word: 'Move here', kit: place, run: () => moveIn(p, g, to) } : null;
+    }
     const kit = under?.closest('[data-console]');
     if (!kit) return null;
     const system = kit.dataset.console;

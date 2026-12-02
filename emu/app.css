@@ -285,20 +285,20 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    games the wall shows, in the secondary text colour, and Sort, Design's
    small inline dropdown, at the row's end, its list opening over the
    covers. While the page loads the row keeps its room and shows nothing.
-   The scroll area reaches up to it, over the 8px between them. */
+   The covers stand 16px under the row, the last 8px of it the scroll
+   area's own padding, which a cover fades out over as it scrolls under. */
 .emu-games__head { flex: none; position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-05); min-block-size: var(--rux-layout-size-height-sm); }
 .emu-show { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-wrap: wrap; gap: var(--rux-spacing-03); }
 /* Show is as wide as its tags in one line where the row has the room, so
    the row's end goes under it before a tag is squeezed. The row's end, kept together and wrapping under Show where both do not
-   fit: the wall's moves, Design's small ghost buttons, the count and Sort. */
+   fit: Play next, Design's small ghost button, the count and Sort. */
 .emu-games__end { flex: none; display: flex; align-items: center; gap: var(--rux-spacing-05); margin-inline-start: auto; }
-.emu-games__moves { display: flex; }
 /* A playlist's line of words, under the row, in the secondary text colour. */
 .emu-games__words { flex: none; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
-.emu-games__moves[hidden], .emu-games__moves > [hidden] { display: none; }
+.emu-games__end > [hidden] { display: none; }
 .emu-games__count { flex: none; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); white-space: nowrap; }
 .emu-library--loading .emu-games__head > * { visibility: hidden; }
-.emu-games__scroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: var(--rux-spacing-03) var(--rux-spacing-03) var(--rux-spacing-07); margin: calc(-1 * var(--rux-spacing-03)) calc(-1 * var(--rux-spacing-03)) 0; }
+.emu-games__scroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: var(--rux-spacing-03) var(--rux-spacing-03) var(--rux-spacing-07); margin: 0 calc(-1 * var(--rux-spacing-03)) 0; }
 /* Under 42rem the page scrolls whole, so the wall is no scroll area of its
    own: one that keeps its scroll to itself catches the wheel over the
    covers and the page stops there. */

@@ -117,23 +117,33 @@
     const min = Math.floor(secondsOf(g) / 60);
     return !min ? '' : min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`;
   };
-  // A console's games as the wall lists them, in the order Sort has: those
-  // here first, then the server's, favourites leading each; A to Z; the one
-  // played last first; the one played longest first; or by the year the scan looked up, the oldest first
-  // and those with none last. Games level in an order stand A to Z, as
-  // `games` is sorted.
-  const SORTS = [['here', 'Installed first'], ['name', 'A to Z'], ['played', 'Last played'], ['most', 'Most played'], ['year', 'Year']];
+  // A console's games as the wall lists them, in the order Sort has: the
+  // playlist's own; those here first, then the server's, favourites leading
+  // each; favourites first; A to Z; the one played last first; the one
+  // played longest first; or by the year the scan looked up, the oldest
+  // first and those with none last. Games level in an order stand A to Z,
+  // as `games` is sorted.
+  const SORTS = [['order', 'Playlist order'], ['here', 'Installed first'], ['favourite', 'Favorites first'],
+    ['name', 'A to Z'], ['played', 'Last played'], ['most', 'Most played'], ['year', 'Year']];
   const yearOf = g => Number(info.get(keyOf(g))?.facts?.year) || Infinity;
   const ORDERS = {
-    here: (a, b) => hereFirst(a, b) || Number(Boolean(b.notes?.favourite)) - Number(Boolean(a.notes?.favourite)),
+    here: (a, b) => hereFirst(a, b) || favouriteFirst(a, b),
+    favourite: (a, b) => favouriteFirst(a, b),
     name: (a, b) => a.title.localeCompare(b.title),
     played: (a, b) => playedAt(b).localeCompare(playedAt(a)),
     most: (a, b) => secondsOf(b) - secondsOf(a),
     year: (a, b) => yearOf(a) - yearOf(b),
   };
-  let sorting = 'here';
-  const inOrder = system => gamesOf(system).sort(ORDERS[sorting]);
+  // Sort offers Playlist order in a playlist and Installed first where the
+  // helper says what is here. Until one is chosen the wall stands in the
+  // first of those, and a chosen order the wall no longer offers gives way
+  // to it, so the name at the row's end is always the order shown.
+  let sorting = null;
+  const sortsNow = () => SORTS.filter(([id]) => (id === 'order' ? Boolean(playlist) : id === 'here' ? Boolean(helper) : true));
+  const sortNow = () => (sorting && sortsNow().some(([id]) => id === sorting) ? sorting : sortsNow()[0][0]);
+  const inOrder = system => gamesOf(system).sort(ORDERS[sortNow()] ?? ORDERS.here);
   const hereFirst = (a, b) => Number(isHere(b)) - Number(isHere(a));
+  const favouriteFirst = (a, b) => Number(Boolean(b.notes?.favourite)) - Number(Boolean(a.notes?.favourite));
   // THE PLAYLISTS are the account's own, read once after the page shows:
   // each a name and its games, of any console, in the order they were put
   // in, which the wall keeps until Sort has another.
@@ -146,7 +156,7 @@
   // The playlist chosen, by its id, or null while a console is; and the
   // games the wall stands on, the playlist's or the chosen console's.
   let playlist = null;
-  const walled = () => (!playlist ? inOrder(chosen) : sorting === 'here' ? listOf(playlist) : listOf(playlist).sort(ORDERS[sorting]));
+  const walled = () => (!playlist ? inOrder(chosen) : sortNow() === 'order' ? listOf(playlist) : listOf(playlist).sort(ORDERS[sortNow()]));
   const lastPlayed = list => list.filter(playedAt).sort((a, b) => playedAt(b).localeCompare(playedAt(a)))[0] ?? null;
   // A console's first game, the one at the wall's top left.
   const firstOf = system => inOrder(system)[0];
@@ -605,26 +615,19 @@
     const count = n => `${n} ${n === 1 ? 'game' : 'games'}`;
     const n = all.filter(SHOWS.find(([id]) => id === showing)[2]).length;
     $('emu-games-count').textContent = showing === 'all' ? count(n) : `${n} of ${count(all.length)}`;
-    $('emu-moves').hidden = !helper;
-    $('emu-next').hidden = !playlist;
+    $('emu-next').hidden = !playlist || !helper;
     renderSort();
   }
-  // THE WALL'S MOVES, beside the count where the helper answers: Surprise
-  // me chooses one of the games the wall shows at random, another than the
-  // chosen one; Play next, in a playlist of the account's own, the first in
-  // its order not finished, or its first. Each plays the game where its
-  // move is Play, and leaves it chosen where it is not.
+  // PLAY NEXT, beside the count in a playlist of the account's own where the
+  // helper answers: the first game in its order not finished, or its first.
+  // It plays the game where its move is Play, and leaves it chosen where it
+  // is not.
   function goTo(g) {
     if (!g) return;
     pick(g);
     showChosen();
     if (nextOf(g)[0] === 'Play') $('emu-chosen-go').click();
   }
-  $('emu-surprise').addEventListener('click', () => {
-    const shown = [...$('emu-games').querySelectorAll('.emu-cover')].map(b => games.find(g => keyOf(g) === b.dataset.game)).filter(Boolean);
-    const others = shown.length > 1 ? shown.filter(g => g !== game) : shown;
-    goTo(others[Math.floor(Math.random() * others.length)]);
-  });
   $('emu-next').addEventListener('click', () => {
     const all = listOf(playlist);
     goTo(all.find(g => !g.notes?.finished) ?? all[0]);
@@ -632,15 +635,16 @@
   // SORT, Design's inline dropdown at the row's end: the order the wall
   // stands in, the same for every console until it is changed.
   function renderSort() {
-    const rows = SORTS.map(([id, words]) => {
-      const on = id === sorting;
+    const now = sortNow();
+    const rows = sortsNow().map(([id, words]) => {
+      const on = id === now;
       const li = el('li', `rux--list-box__menu-item${on ? ' rux--list-box__menu-item--active' : ''}`);
       li.setAttribute('role', 'option');
       li.setAttribute('aria-selected', String(on));
       li.dataset.sort = id;
-      li.dataset.ruxText = id !== 'here' ? words : playlist ? 'Playlist order' : helper ? words : 'Favorites first';
+      li.dataset.ruxText = words;
       const box = el('div', 'rux--list-box__menu-item__option');
-      box.append(li.dataset.ruxText);
+      box.append(words);
       if (on) {
         const tick = iconOf('#i-checkmark');
         tick.setAttribute('class', 'rux--list-box__menu-item__selected-icon');
@@ -650,11 +654,11 @@
       return li;
     });
     $('emu-sorts').replaceChildren(...rows);
-    $('emu-sort-pick').querySelector('.rux--list-box__label').textContent = rows.find(li => li.dataset.sort === sorting).dataset.ruxText;
+    $('emu-sort-pick').querySelector('.rux--list-box__label').textContent = rows.find(li => li.dataset.sort === now).dataset.ruxText;
   }
   $('emu-sort-box').addEventListener('rux:listbox-selected', e => {
     const id = e.detail.option?.dataset.sort;
-    if (!id || id === sorting) return;
+    if (!id || id === sortNow()) return;
     sorting = id;
     showAgain();
   });
@@ -2319,7 +2323,7 @@
     // order and showing all of it, the game takes that cover's place.
     const place = under?.closest('#emu-games .emu-cover');
     const p = ownOf(playlist);
-    if (place && p && sorting === 'here' && showing === 'all' && place.dataset.game !== keyOf(g)) {
+    if (place && p && sortNow() === 'order' && showing === 'all' && place.dataset.game !== keyOf(g)) {
       const to = games.find(x => keyOf(x) === place.dataset.game);
       return to ? { word: 'Move here', kit: place, run: () => moveIn(p, g, to) } : null;
     }
@@ -2499,7 +2503,7 @@
     $('emu-empty').hidden = games.length > 0;
     if (!games.length) return;
     Promise.all([R.data.playlists(), R.data.playlistArt()]).then(([read, art]) => { own = read; ownArt = art; renderLists(); }, error => console.error(error));
-    R.data.info().then(rows => { info = new Map(rows.map(r => [keyOf(r), r])); if (sorting === 'year') renderGames(); renderChosen(); }, error => console.error(error));
+    R.data.info().then(rows => { info = new Map(rows.map(r => [keyOf(r), r])); if (sortNow() === 'year') renderGames(); renderChosen(); }, error => console.error(error));
     fetch('versions.json').then(r => (r.ok ? r.json() : {})).then(names => { versionNames = names; if (game) renderVersion(); }, error => console.error(error));
     // The game ?game= names, taken off the address; else the first game of
     // the console last played on here, so the page opens where it was left,

@@ -60,8 +60,6 @@ own parts is `docs/plans/emu-game-tile.md`.
   wall, as Spotify's does, so the covers keep the room.
 - **About holds six lines:** Last played, Time played, Saves, Version,
   Genre and Players; the year and the rest are behind More.
-- **Design gains three icons,** sound on, sound off and the pane, by its
-  icon map, before the bar uses them.
 
 ## Questions
 
@@ -69,11 +67,9 @@ None open.
 
 ## Tasks
 
-- [ ] Put the console's moves in a menu at the row's end, and Set up in the
-      header of a console not set up; the pane's Settings part goes.
 - [ ] Add About to the game's pane with More, move Favorite beside the
       game's name, and take About out of the bar.
-- [ ] Add the three icons to Design; then Sound and the pane's button in
-      the bar, and Manual and Full screen in Game settings.
+- [ ] Put the pane's button in the bar, drawn with `m-dock_to_right`,
+      filled while the pane is open.
 - [ ] Keep the hidden pane in this browser, open it for a question, and
       say plain status on the bar's line.

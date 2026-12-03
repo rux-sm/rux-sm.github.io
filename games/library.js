@@ -174,7 +174,7 @@
   const useOf = (svg, id) => { const use = document.createElementNS(SVG, 'use'); use.setAttribute('href', `#${id}`); svg.append(use); return svg; };
   // SOUND, made in the browser: a click to pick up, a thud to put down, a
   // thunk and a rising tone to set up, a chime when something is done, a
-  // jingle to play and a buzz for no. Sound, in the console's settings, turns it off.
+  // jingle to play and a buzz for no. Sound, in the bar, turns it off.
   const KEPT = 'emu-sound';
   let loud = true;
   try { loud = localStorage.getItem(KEPT) !== 'off'; } catch { /* a browser that keeps nothing starts with sound */ }
@@ -208,19 +208,28 @@
     done: () => [784, 1047].forEach((f, i) => later(i * 80, () => tone(f, 0.12, 'sine', 0.06))),
   };
 
-  // Sound, a toggle in the console's settings, kept in this browser.
+  // Sound, a button in the bar pressed while it is on, kept in this
+  // browser: a speaker, crossed out while it is off.
+  function showLoud() {
+    const b = $('games-sound');
+    b.setAttribute('aria-pressed', String(loud));
+    b.title = loud ? 'Sound is on' : 'Sound is off';
+    b.querySelector('use').setAttribute('href', loud ? '#m-volume_up' : '#m-volume_off');
+  }
   function setLoud(on) {
     loud = on;
     try { localStorage.setItem(KEPT, loud ? 'on' : 'off'); } catch { /* it lasts until the page closes */ }
+    showLoud();
     sfx.pick();
   }
+  showLoud();
+  $('games-sound').addEventListener('click', () => setLoud(!loud));
   // FULL SCREEN OR A WINDOW, kept with the account, which Play hands the
-  // helper each time: on in the console's settings is full screen, as every
-  // game starts until it is changed.
+  // helper each time: Full screen, ticked in a game's menu, is full screen,
+  // as every game starts until it is changed.
   let full = true;
   async function readFull() {
     full = (await R.data.pref('full_screen').catch(() => undefined)) ?? true;
-    renderSettings();
   }
   async function setFull(on) {
     full = on;
@@ -425,9 +434,46 @@
       label.replaceChildren(line);
       badge.replaceChildren(drawLogo() ?? el('span', 'games-option__name', name));
     }
+    // The row's menu is the playlist's own, or the console's where the
+    // helper answers; a console not set up says so beside its logo, with
+    // Set up, and one being set up or removed says that.
+    const more = $('games-wall-more');
+    more.hidden = !list && !helper;
+    more.title = `${list ? list.name : name}, options`;
+    more.setAttribute('aria-label', more.title);
+    more.setAttribute('aria-controls', list ? 'games-list-menu' : 'games-console-menu');
+    if (!list && helper && state !== 'on') {
+      const ask = el('span', 'games-console__ask');
+      ask.append(el('span', 'games-console__state', BUSY[state]?.(chosen) ?? 'Not set up'));
+      if (state === 'away') {
+        const go = el('button', 'rux--btn rux--btn--secondary rux--layout--size-sm', 'Set up');
+        go.type = 'button';
+        go.addEventListener('click', () => getConsole(chosen));
+        ask.append(go);
+      }
+      label.append(ask);
+    }
     toneTile();
-    renderSettings();
   }
+  // THE CONSOLE'S MENU, at the end of the row over its games: its emulator's
+  // settings on the Emulators page, the console's own saves where it keeps
+  // any, and Remove, which takes its emulator off this Mac. In a playlist
+  // the same button opens the playlist's own menu.
+  function openConsoleMenu(trigger) {
+    if (playlist) { openListMenu(ownOf(playlist), trigger); return; }
+    const menu = $('games-console-menu');
+    if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
+    const system = chosen, state = stateOf(system), emulator = emulatorOf(system), name = R.systemName(system);
+    const kept = saves.find(s => s.system === system && !s.game);
+    menu.setAttribute('aria-label', name);
+    menu.replaceChildren(
+      ...(emulator ? [menuItem(menu, `${emulator} settings`, () => { location.href = `emulators.html#${R.slug(emulator)}`; })] : []),
+      ...(kept ? [menuItem(menu, `The ${name}'s own saves`, () => { location.href = `saves.html?save=${encodeURIComponent(`${kept.system}/${kept.name}`)}`; })] : []),
+      ...(state === 'on' ? [Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' }),
+        menuItem(menu, `Remove ${emulator} from this Mac`, () => askRemove(system), { danger: true })] : []));
+    window.Rux.menu.open(menu, trigger);
+  }
+  $('games-wall-more').addEventListener('click', e => openConsoleMenu(e.currentTarget));
 
   // THE SIDE PANES ARE DRAGGED WIDER OR NARROWER, each by Design's handle at
   // its inner edge: between 280px and 420px, and never so wide that the
@@ -470,69 +516,6 @@
     game = firstOf(chosen);
   }
 
-  // THE CONSOLE'S SETTINGS, rows under its controllers: Full screen and
-  // Sound, each Design's toggle; the console's emulator's settings, on the
-  // Emulators page; the console's own saves, on Saves, where it keeps saves
-  // that are no game's; then Set up or Remove, which the strip then asks
-  // about, or what it is busy with. They are drawn again only when what they
-  // say has changed, so a toggle pressed keeps the focus.
-  let settingsSaid = '';
-  const settingsNow = () => JSON.stringify([chosen, stateOf(chosen), emulatorOf(chosen), Boolean(owner), full, loud,
-    saves.find(s => s.system === chosen && !s.game)?.name]);
-  // Design's toggle: `now` reads what it stands for and `set` changes it.
-  function toggle(id, label, now, set) {
-    const box = el('div', 'rux--toggle');
-    const button = el('button', 'rux--toggle__button');
-    Object.assign(button, { id, type: 'button' });
-    button.setAttribute('role', 'switch');
-    button.setAttribute('aria-labelledby', `${id}-label`);
-    const words = el('label', 'rux--toggle__label');
-    Object.assign(words, { htmlFor: id, id: `${id}-label` });
-    const look = el('div', 'rux--toggle__appearance');
-    const part = el('div', 'rux--toggle__switch');
-    const text = el('span', 'rux--toggle__text');
-    text.setAttribute('aria-hidden', 'true');
-    const show = () => {
-      button.setAttribute('aria-checked', String(now()));
-      part.classList.toggle('rux--toggle__switch--checked', now());
-      text.textContent = now() ? 'On' : 'Off';
-    };
-    show();
-    // It shows the change at once, and again once it has saved or not.
-    button.addEventListener('click', async () => {
-      const saved = set(!now());
-      show();
-      await saved;
-      show();
-      settingsSaid = settingsNow();
-    });
-    look.append(part, text);
-    words.append(el('span', 'rux--toggle__label-text', label), look);
-    box.append(button, words);
-    return box;
-  }
-  function renderSettings() {
-    if (!chosen || settingsNow() === settingsSaid) return;
-    settingsSaid = settingsNow();
-    const system = chosen, state = stateOf(system), emulator = emulatorOf(system), name = R.systemName(system);
-    const own = saves.find(s => s.system === system && !s.game);
-    const row = part => { const li = el('li', 'games-settings__row'); li.append(part); return li; };
-    const link = (label, href) => Object.assign(el('a', 'games-settings__move', label), { href });
-    const move = (label, run, cls = '') => {
-      const button = el('button', `games-settings__move${cls}`, label);
-      button.type = 'button';
-      if (run) button.addEventListener('click', run); else button.disabled = true;
-      return button;
-    };
-    $('games-settings').replaceChildren(
-      ...(owner ? [row(toggle('games-full', 'Full screen', () => full, setFull))] : []),
-      row(toggle('emu-sound', 'Sound', () => loud, setLoud)),
-      ...(emulator ? [row(link(`${emulator} settings`, `emulators.html#${R.slug(emulator)}`))] : []),
-      ...(own ? [row(link(`The ${name}'s own saves`, `saves.html?save=${encodeURIComponent(`${own.system}/${own.name}`)}`))] : []),
-      row(BUSY[state] ? move(BUSY[state](system), null)
-        : state === 'away' ? move(`Set up the ${name}`, () => getConsole(system))
-          : move(`Remove ${emulator} from this Mac`, () => askRemove(system), ' games-settings__move--danger')));
-  }
   // THE WALL, the chosen console's games as covers, under the console's
   // wordmark, or its name.
   let marks = new Map();
@@ -1028,10 +1011,6 @@
       const square = $('games-foot-logo');
       showWhenLoaded(g, square, none => Object.assign(R.logo(g, none), { alt: '' }), () => settle(square));
       $('games-foot-name').textContent = $('games-foot-name').title = nameOf(g);
-      // Manual stands in the bar for every game, greyed where the scan
-      // kept none, so the bar's buttons keep their places.
-      $('games-chosen-manual').disabled = true;
-      R.keeps(g, 'manual').then(has => { if (game === g) $('games-chosen-manual').disabled = !has; });
     }
     $('games-chosen').classList.toggle('games-chosen--away', !isHere(game));
     writeFacts();
@@ -1158,13 +1137,14 @@
   // ticked while on, its note as its tooltip; Favorite and Finished, ticked
   // while on, and on a disc or cartridge console Your pick, rux's mark that
   // this printing is the one he wants; About this copy, which opens the panel on what the scan read
-  // of the game; Rename this save, where
-  // the save in use can be named; and, where any of it is here, Remove from
+  // of the game; Manual, greyed where the scan kept none; Rename this save, where
+  // the save in use can be named; Full screen, the owner's, ticked while
+  // games open full screen; and, where any of it is here, Remove from
   // this Mac, which takes it off.
   async function openGameMenu(g, trigger) {
     const menu = $('games-game-menu');
     if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
-    const r = await patchesOf(g);
+    const [r, manual] = await Promise.all([patchesOf(g), R.keeps(g, 'manual').catch(() => false)]);
     const n = g.notes ?? {};
     const mine = mineOf(g);
     const s = stands(g);
@@ -1183,11 +1163,14 @@
         menuItem(menu, 'Finished', () => mark(g, 'finished'), { checked: Boolean(n.finished) }),
         ...(UPDATES.has(g.system) ? [] : [menuItem(menu, 'Your pick', () => mark(g, 'pick'), { checked: Boolean(n.pick) })])] : []),
       ...(foot ? [] : [menuItem(menu, 'About this copy', () => openGame(g, trigger, { about: true }))]),
+      menuItem(menu, 'Manual', () => openManual(g), { off: !manual }),
       ...(own.length ? [divider(), ...own.map(p => menuItem(menu, `In ${p.name}`, () => inList(p, g),
         { checked: p.games.some(r => r.system === g.system && r.title === g.title) })),
       ...(playlist && listOf(playlist).includes(g)
         ? [menuItem(menu, `Picture of ${ownOf(playlist).name}`, () => pictureList(ownOf(playlist), g), { checked: pictureOf(ownOf(playlist)) === g })] : [])] : []),
       ...(cards.read?.moves && mine.in && g === game ? [menuItem(menu, 'Rename this save', () => renameSave(g), { off: moving })] : []));
+    // Full screen is the account's, for every game, so it stands apart.
+    if (owner) menu.append(divider(), menuItem(menu, 'Full screen', () => setFull(!full), { checked: full }));
     if (keeps && s.state !== 'arriving' && (s.state === 'held' || s.done)) {
       menu.append(divider(), menuItem(menu, 'Remove from this Mac', () => removeGame(g), { off: moving, danger: true }));
     }
@@ -1196,8 +1179,8 @@
   $('games-chosen-settings').addEventListener('click', e => { if (game) openGameMenu(game, e.currentTarget); });
   $('games-chosen-fav').addEventListener('click', () => { if (game) mark(game, 'favourite'); });
   $('games-chosen-about').addEventListener('click', e => { if (game) openGame(game, e.currentTarget, { about: true }); });
-  // A game's manual across the window, from Manual in the chosen game's
-  // foot, in Chrome's own PDF viewer, its address let go when the window
+  // A game's manual across the window, from Manual in the game's menu,
+  // in Chrome's own PDF viewer, its address let go when the window
   // closes.
   async function openManual(g) {
     say('Opening the manual…', { ms: LONG });
@@ -1206,9 +1189,8 @@
     say('');
     $('games-manual-label').textContent = nameOf(g);
     $('games-manual-pdf').src = `${url}#view=Fit`;
-    window.Rux.modal.open('games-manual-modal', $('games-chosen-manual'));
+    window.Rux.modal.open('games-manual-modal', $('games-chosen-settings'));
   }
-  $('games-chosen-manual').addEventListener('click', () => { if (game) openManual(game); });
   $('games-manual-modal').addEventListener('rux:modal-closed', () => {
     const frame = $('games-manual-pdf');
     if (frame.src.startsWith('blob:')) URL.revokeObjectURL(frame.src.split('#')[0]);
@@ -1969,7 +1951,7 @@
 
   function render() {
     const mac = Boolean(helper);
-    for (const id of ['games-strip', 'games-console-settings', 'games-foot', 'games-pad']) $(id).hidden = !mac;
+    for (const id of ['games-strip', 'games-foot', 'games-pad']) $(id).hidden = !mac;
     $('games-library').classList.toggle('games-library--mac', mac);
     // A Mac at a desk with no helper answering is told so, over the library, with the move that brings it.
     const absent = $('games-absent');

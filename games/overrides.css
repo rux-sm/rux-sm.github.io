@@ -63,13 +63,6 @@
 /* Save has no line under it, which Carbon keeps under a dropdown, so it
    reads as a button of the bar. */
 .games-foot .games-save .rux--list-box.rux--dropdown.rux--dropdown--inline, .games-foot .games-save .rux--list-box.rux--dropdown.rux--dropdown--inline .rux--list-box__field { border: 0; }
-/* A console's setting that is on or off is Design's toggle across its
-   row: its label at the row's start, in the body's type and the text
-   colour, and its switch with On or Off at the row's end, where Carbon
-   stands a toggle's label over its switch. */
-.games-settings .rux--toggle { flex: 1; min-inline-size: 0; display: flex; }
-.games-settings .rux--toggle__label { flex: 1; min-inline-size: 0; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--rux-spacing-05); padding: var(--rux-spacing-03) var(--rux-spacing-05); cursor: pointer; }
-.games-settings .rux--toggle__label-text { margin: 0; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-primary); }
 /* The manual's window as tall as Carbon lets its large modal be, so the
    PDF has the room; its body holds the PDF and nothing else. */
 .games-manual.rux--modal-container { block-size: 84%; }

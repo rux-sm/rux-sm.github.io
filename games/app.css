@@ -327,11 +327,13 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-show { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-wrap: wrap; gap: var(--rux-spacing-03); }
 /* Show is as wide as its tags in one line where the row has the room, so
    the row's end goes under it before a tag is squeezed. The row's end, kept together and wrapping under Show where both do not
-   fit: Play next, Design's small ghost button, the count and Sort. */
+   fit: Play next, Design's small ghost button, the count, Sort, and the
+   console's or the playlist's menu, Design's small ghost icon button. */
 .games-games__end { flex: none; display: flex; align-items: center; gap: var(--rux-spacing-05); margin-inline-start: auto; }
 /* A playlist's line of words, under the row, in the secondary text colour. */
 .games-games__words { margin-block-end: var(--rux-spacing-05); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
 .games-games__end > [hidden] { display: none; }
+.games-games__more { flex: none; margin-inline-start: calc(-1 * var(--rux-spacing-03)); }
 .games-games__count { flex: none; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); white-space: nowrap; }
 .games-library--loading .games-games__head > * { visibility: hidden; }
 .games-games__scroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior-y: contain; scroll-padding-block-start: calc(var(--rux-layout-size-height-sm) + 2 * var(--rux-spacing-05) + var(--rux-spacing-03)); padding: 0 var(--rux-spacing-05) var(--rux-spacing-07); border-radius: inherit; }
@@ -349,19 +351,23 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    from brand/tones.json: the colour of its top blending into the darker
    one of its foot, the same in every theme. A logo the theme's text would
    not show on them takes the theme's inverse text colour, as library.js
-   finds. A playlist's picture stands there instead, a square 80px a side,
+   finds, set as the place's colour so a button there keeps its own. A playlist's picture stands there instead, a square 80px a side,
    beside its name, Carbon's fourth heading, on the pane's own fill over a
    line in the subtle border's colour. */
-.games-console__logo { position: relative; flex: none; block-size: 8rem; min-inline-size: 0; display: flex; overflow: hidden; margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--games-tile-radius, 0) var(--games-tile-radius, 0) 0 0; }
+.games-console__logo { position: relative; flex: none; block-size: 8rem; min-inline-size: 0; display: flex; overflow: hidden; color: var(--rux-text-primary); margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--games-tile-radius, 0) var(--games-tile-radius, 0) 0 0; }
 .games-console--toned :is(.games-console__logo, .games-console__badge) { background: linear-gradient(in oklab to bottom, var(--games-tone-top), var(--games-tone-foot)); }
-.games-console--inverse :is(.games-console__logo, .games-console__badge) { --rux-text-primary: var(--rux-text-inverse); }
-.games-option--logo { position: relative; inline-size: 100%; block-size: 100%; padding: var(--rux-spacing-06); color: var(--rux-text-primary); }
+.games-console--inverse :is(.games-console__logo, .games-console__badge) { color: var(--rux-text-inverse); }
+.games-option--logo { position: relative; inline-size: 100%; block-size: 100%; padding: var(--rux-spacing-06); }
 /* The logo is placed over its place, not laid out in it, so the place's
    size is the pane's and no logo's. */
 .games-option--logo .games-mark { position: absolute; inset: var(--rux-spacing-06); inline-size: calc(100% - 2 * var(--rux-spacing-06)); block-size: calc(100% - 2 * var(--rux-spacing-06)); }
 .games-option--logo > .games-option__name { font-size: var(--rux-heading-04-font-size); font-weight: var(--rux-heading-04-font-weight); line-height: var(--rux-heading-04-line-height); letter-spacing: var(--rux-heading-04-letter-spacing); }
+/* A console not set up says so at the right of its logo's place, in the
+   logo's own text colour, beside Set up, Design's small secondary button;
+   one being set up or removed says that there and has no button. */
+.games-console__ask { position: absolute; inset: 0 var(--rux-spacing-06) 0 auto; display: flex; align-items: center; gap: var(--rux-spacing-05); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 .games-console__logo--list { border-block-end: 1px solid var(--rux-border-subtle-01); }
-.games-option--list { inline-size: 100%; gap: var(--rux-spacing-05); padding: var(--rux-spacing-06) var(--rux-spacing-05); color: var(--rux-text-primary); }
+.games-option--list { inline-size: 100%; gap: var(--rux-spacing-05); padding: var(--rux-spacing-06) var(--rux-spacing-05); }
 .games-option--list > .games-list__icon { inline-size: 5rem; block-size: 5rem; }
 .games-option--list > .games-option__name { font-size: var(--rux-heading-04-font-size); font-weight: var(--rux-heading-04-font-weight); line-height: var(--rux-heading-04-line-height); letter-spacing: var(--rux-heading-04-letter-spacing); }
 /* THE SMALL LOGO, at the start of the row over the covers once the one
@@ -379,8 +385,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 @keyframes games-badge-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .games-games__scroll--past .games-console__badge { animation: none; } }
 /* THE GAME'S PANE, the third: the chosen game's picture at its top; its
-   name over who made it; under them its console's controllers and
-   settings, each under a label, in rows of Carbon's large height from edge
+   name over who made it; under them its console's controllers, under a
+   label, in rows of Carbon's large height from edge
    to edge; then the strip at its foot, under a line, only while it has
    something to say. The pane scrolls where the window is shorter than
    it. */
@@ -400,19 +406,6 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   .games-console__logo { block-size: 5rem; }
   .games-picker, .games-game { min-block-size: auto; overflow: clip; }
 }
-/* THE CONSOLE'S SETTINGS, a row each: Design's toggle, its label at the
-   row's start and its switch at the end (overrides.css), or a move, a link
-   or a button across the row in the text colour, Remove in the error
-   colour, with Carbon's hover for a ghost button under the pointer. */
-.games-settings[hidden] { display: none; }
-.games-settings__list { list-style: none; }
-.games-settings__row { display: flex; min-block-size: var(--games-row); }
-.games-settings__move { flex: 1; min-inline-size: 0; display: flex; align-items: center; padding: var(--rux-spacing-03) var(--rux-spacing-05); background: transparent; border: 0; border-radius: 0; color: var(--rux-text-primary); font: inherit; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); text-align: start; text-decoration: none; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
-.games-settings__move:hover { background: var(--rux-background-hover); }
-.games-settings__move:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
-.games-settings__move--danger { color: var(--rux-text-error); }
-.games-settings__move:disabled { background: transparent; color: var(--rux-text-disabled); cursor: default; }
-@media (prefers-reduced-motion: reduce) { .games-settings__move { transition: none; } }
 .games-games__list { --games-cover: 7rem; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--games-cover) * var(--games-cover-by, 1)), 1fr)); gap: var(--rux-spacing-05); }
 .games-games__list--wide { --games-cover: 9.5rem; }
 @container wall (min-width: 52rem) { .games-games__list { --games-cover-by: 1.25; } }

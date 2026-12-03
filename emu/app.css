@@ -202,8 +202,8 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 }
 /* A SIDE PANE IS DRAGGED WIDER OR NARROWER at its inner edge, by Design's
    handle, `frame-resize`, while the three panes stand side by side: one in
-   the 16px between the consoles and the game, one between the game and the
-   console, each as tall as the body. library.js keeps a dragged width as
+   the gap between the consoles and the game, one between the game and the
+   console, each as wide as the gap and as tall as the body. library.js keeps a dragged width as
    --emu-left or --emu-right, which the body's columns take in place of the
    width the window gives, between 280px and 420px and never so wide that
    the middle is under 420px. The handles are the body's own cells, placed
@@ -211,9 +211,9 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    own off. */
 .emu-resize { display: none; }
 @media (min-width: 65.25rem) {
-  .emu-library--mac .emu-resize { display: block; position: relative; inset: auto; grid-row: 1 / -1; inline-size: var(--rux-spacing-05); z-index: 4; }
-  .emu-library--mac .emu-resize--picker { grid-column: 1; justify-self: end; margin-inline-end: calc(-1 * var(--rux-spacing-05)); }
-  .emu-library--mac .emu-resize--console { grid-column: 3; justify-self: start; margin-inline-start: calc(-1 * var(--rux-spacing-05)); }
+  .emu-library--mac .emu-resize { display: block; position: relative; inset: auto; grid-row: 1 / -1; inline-size: var(--emu-gap, var(--rux-spacing-05)); z-index: 4; }
+  .emu-library--mac .emu-resize--picker { grid-column: 1; justify-self: end; margin-inline-end: calc(-1 * var(--emu-gap, var(--rux-spacing-05))); }
+  .emu-library--mac .emu-resize--console { grid-column: 3; justify-self: start; margin-inline-start: calc(-1 * var(--emu-gap, var(--rux-spacing-05))); }
 }
 /* A PART THAT SCROLLS IS THE BOX ITS HIDDEN WORDS ARE PLACED IN: a label
    read aloud only, or Carbon's toggle's own button, is placed out of the

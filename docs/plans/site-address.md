@@ -2,24 +2,25 @@
 type: plan
 ---
 
-# Plan: the site at ruxui.app
+# Plan: the site at ruxio.app
 
 ## Goal
 
-Every app in this repository opens at https://ruxui.app/, at the path it has
-today: `/scheduler/`, `/pixels/`, `/design/` and the rest. An address under
+Every app in this repository opens at https://ruxio.app/, at the path it has
+today: `/scheduler/`, `/pixels/`, `/design/` and the rest, after
+[app-addresses.md](app-addresses.md) has renamed four of them. An address under
 rux-sm.github.io, saved, texted or printed, lands on the same page at the new
 one. Log-in, the map, the driver and customer links, quote requests, Pixels
-and Emu all work there, and nothing but old chat links still names the old
+and Games all work there, and nothing but old chat links still names the old
 address.
 
-ruxui.app is registered at Cloudflare, with Cloudflare's name servers, and
-points nowhere yet. GitHub Pages serves this repository with no custom
+ruxio.app and ruxui.app both use Cloudflare's name servers and point
+nowhere yet. GitHub Pages serves this repository with no custom
 domain.
 
 ## Decisions
 
-- **The bare name is the address, and `www.ruxui.app` forwards to it,**
+- **The bare name is the address, and `www.ruxio.app` forwards to it,**
   because the name is short enough to type whole.
 - **The repository keeps its name, `rux-sm.github.io`,** because GitHub
   serves an account's own site only from the repository of that name. A
@@ -46,7 +47,7 @@ domain.
   two files beside them each write the list out; this move changes every
   one and does not merge them, because each is deployed on its own from its
   own folder.
-- **Team chat goes on reading links to rux-sm.github.io,** beside ruxui.app,
+- **Team chat goes on reading links to rux-sm.github.io,** beside ruxio.app,
   because messages already sent carry them.
 - **Nothing kept in a browser moves.** A browser's storage belongs to the
   address, and GitHub forwards before any page can run to carry it. So
@@ -55,12 +56,15 @@ domain.
   puzzle start fresh. A Pixels guest gets back in with their name and PIN.
   A home screen icon is added again from the new address.
 - **The company website's preview moves with it,** to
-  ruxui.app/escamillatourbuses/, because a project site with no domain of
+  ruxio.app/escamillatourbuses/, because a project site with no domain of
   its own follows the account's. Its share pictures name the address, so
   its pages change in the same sitting. Its own domain is still
   [company-website.md](company-website.md)'s to switch.
 
 ## Questions
+
+- Should ruxui.app forward to ruxio.app, or be left to lapse? Nothing
+  has ever used it.
 
 - Which day and hour is quiet for the office and the drivers? The switch
   needs about an hour when nobody is on the Scheduler.
@@ -70,16 +74,16 @@ domain.
 
 ## Tasks
 
-- [ ] Verify ruxui.app for the rux-sm account in GitHub's Pages settings,
+- [ ] Verify ruxio.app for the rux-sm account in GitHub's Pages settings,
       adding the TXT record it gives at Cloudflare.
 - [ ] Add the records at Cloudflare, all DNS only: four `A` and four `AAAA`
       for the bare name to GitHub Pages' addresses, and a `CNAME` for `www`
       to `rux-sm.github.io`. Check with `dig` that they answer.
-- [ ] Add ruxui.app, keeping the old address, to the log-in's Turnstile
+- [ ] Add ruxio.app, keeping the old address, to the log-in's Turnstile
       widget, to the website's quote widget if it exists, to the Google Maps
       key's allowed pages, and to the database's list of addresses a log-in
       may return to.
-- [ ] Add `https://ruxui.app` to every function's list and to the address
+- [ ] Add `https://ruxio.app` to every function's list and to the address
       each answers a stranger with: `driver-form`, `maintenance-status` and
       its `samsara.ts`, `quote-request`, `samsara-miles`, `samsara-now`,
       `samsara-share` and its `miles.ts`, and `trip-document-link`. Move
@@ -88,11 +92,11 @@ domain.
       `main.swift`, restart the home server and rebuild the helper.
 - [ ] In the quiet hour, give GitHub Pages the name for this repository,
       wait for the certificate, and turn on Enforce HTTPS. Then check that
-      http and https, with and without `www`, land on https://ruxui.app/,
+      http and https, with and without `www`, land on https://ruxio.app/,
       and that a driver's page, a document, a tracking page and a
       maintenance page under the old address each open at the new one with
       the same link.
-- [ ] Set the database's site address to https://ruxui.app, which the
+- [ ] Set the database's site address to https://ruxio.app, which the
       consent page and any log-in email are built from, and the connector's
       `SCHEDULER_URL` if it is set as a secret.
 - [ ] Change the site's code and push: the published address in
@@ -106,7 +110,7 @@ domain.
       [company-website.md](company-website.md) with it.
 - [ ] Check on the new address, in Chrome: log-in passes the captcha; the
       board draws and the map shows a route; a driver text carries a
-      ruxui.app link that opens; the consent page opens and the Scheduler
+      ruxio.app link that opens; the consent page opens and the Scheduler
       connector still answers; a Pixels guest gets in by name and PIN, and a
       browser that already ran Pixels' offline worker is forwarded and not
       held on its old copy; Emu's helper connects. On rux's yes, send one

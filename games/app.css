@@ -387,7 +387,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* THE GAME'S PANE, the third: the chosen game's picture at its top; its
    name over who made it; under them its console's controllers, under a
    label, in rows of Carbon's large height from edge
-   to edge; then the strip at its foot, under a line, only while it has
+   to edge, and About; then the strip at its foot, under a line, only while it has
    something to say. The pane scrolls where the window is shorter than
    it. */
 .games-game { grid-area: game; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; overflow-y: auto; }
@@ -395,8 +395,22 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-game > .games-strip { margin-block-start: auto; padding: var(--rux-spacing-05); border-block-start: 1px solid var(--rux-border-subtle-01); }
 /* The game's name in words, Carbon's compact heading, wrapping whole, over
    who made it, in the secondary text colour, 16px in from the pane's
-   edges. */
-.games-game__title { padding: var(--rux-spacing-05) var(--rux-spacing-05) 0; min-inline-size: 0; }
+   edges; at the row's end Favorite, Design's small ghost icon button, its
+   star filled while the game is one. */
+.games-game__title { display: flex; align-items: flex-start; gap: var(--rux-spacing-03); padding: var(--rux-spacing-05) var(--rux-spacing-03) 0 var(--rux-spacing-05); min-inline-size: 0; }
+.games-game__words { flex: 1; min-inline-size: 0; }
+.games-game__fav { flex: none; }
+.games-game__fav[hidden] { display: none; }
+/* ABOUT, under the controllers: a line a fact, its name in the secondary
+   text colour in a column 112px wide and what it is beside it, 8px
+   between the lines; under them More, Design's small ghost button, from
+   the pane's edge. */
+.games-about[hidden] { display: none; }
+.games-about__list { display: grid; gap: var(--rux-spacing-03); padding-inline: var(--rux-spacing-05); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
+.games-about__row { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: var(--rux-spacing-05); }
+.games-about__row dt { color: var(--rux-text-secondary); }
+.games-about__row dd { color: var(--rux-text-primary); overflow-wrap: anywhere; }
+.games-about__more { margin-block: var(--rux-spacing-03) var(--rux-spacing-05); }
 .games-game__name { font-size: var(--rux-heading-compact-02-font-size); font-weight: var(--rux-heading-compact-02-font-weight); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); color: var(--rux-text-primary); overflow-wrap: anywhere; }
 .games-game__by { font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
 .games-game__by:empty { display: none; }
@@ -502,11 +516,10 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    made it, each on one line. In its middle the
    one next move, 208px wide whatever its words, a download with its size
    among them, so the bar stays still from one game to the next. At its end
-   Saves, then Manual, Favorite and About, an icon each, and Game settings,
+   Saves, then Sound, an icon, pressed while it is on, and Game settings,
    8px apart; only the move is filled. Every game has every one, so none
    moves from one game to the next: Saves is greyed where there is no save
-   to choose and Manual where the game has none, and Favorite is the
-   owner's alone. Under 56rem the game's words and the word Saves are read
+   to choose. Under 56rem the game's words and the word Saves are read
    aloud only, and the move takes what the square and the tools leave. */
 .games-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--rux-spacing-05); padding-inline: var(--rux-spacing-05); }
 .games-foot[hidden] { display: none; }

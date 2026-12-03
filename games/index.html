@@ -218,8 +218,8 @@
             </nav>
             <!-- The chosen game: over its fan art its logo and, in the
                  corner, its cartridge or disc; its name in words over who
-                 made it; its console's controllers, a row for each one
-                 playing and one saying how to join;
+                 made it; beside Favorite; its console's controllers, a row for each one
+                 playing and one saying how to join; About;
                  then the strip, the page's one place for words. Its moves
                  are in the bar at the window's foot. -->
             <div class="games-game" id="games-game" role="group" aria-labelledby="games-chosen-name">
@@ -229,14 +229,24 @@
                 <div class="games-chosen__media" id="games-chosen-media" hidden></div>
               </div>
               <div class="games-game__title">
-                <h2 class="games-game__name" id="games-chosen-name"></h2>
-                <p class="games-game__by" id="games-chosen-by"></p>
+                <div class="games-game__words">
+                  <h2 class="games-game__name" id="games-chosen-name"></h2>
+                  <p class="games-game__by" id="games-chosen-by"></p>
+                </div>
+                <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm games-game__fav" id="games-chosen-fav" aria-label="Favorite" title="Favorite" aria-pressed="false" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-star"/></svg></button>
               </div>
               <section class="games-pad" id="games-pad" aria-labelledby="games-pad-h">
                 <h2 class="games-pane__label" id="games-pad-h">Controllers</h2>
                 <ul class="games-pad__list" role="list" id="games-pad-list">
                   <li class="games-skel-pad" aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-pad__icon"></span></li>
                 </ul>
+              </section>
+              <!-- About: a few of the game's facts, a line each, and More,
+                   which opens the rest in the side panel. -->
+              <section class="games-about" id="games-about" aria-labelledby="games-about-h">
+                <h2 class="games-pane__label" id="games-about-h">About</h2>
+                <dl class="games-about__list" id="games-about-list"></dl>
+                <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm games-about__more" id="games-about-more">More</button>
               </section>
               <div class="games-strip" id="games-strip" hidden>
                 <ul class="games-strip__facts" role="list" id="games-strip-facts" aria-label="This Mac"></ul>
@@ -342,8 +352,6 @@
               <span class="rux--skeleton__placeholder games-skel-pick games-skel-pick--word" aria-hidden="true"></span>
               <span class="rux--skeleton__placeholder games-skel-pick games-skel-pick--tool" aria-hidden="true"></span>
               <span class="rux--skeleton__placeholder games-skel-pick games-skel-pick--tool" aria-hidden="true"></span>
-              <span class="rux--skeleton__placeholder games-skel-pick games-skel-pick--tool" aria-hidden="true"></span>
-              <span class="rux--skeleton__placeholder games-skel-pick games-skel-pick--tool" aria-hidden="true"></span>
               <div class="rux--list-box__wrapper rux--dropdown__wrapper--inline rux--list-box__wrapper--inline games-save" id="games-save">
                 <label class="rux--label rux--visually-hidden" id="games-save-label">Save</label>
                 <div class="rux--dropdown rux--list-box rux--dropdown--inline rux--layout--size-lg" id="games-save-box">
@@ -354,8 +362,6 @@
                   <ul class="rux--list-box__menu" id="games-saves" role="listbox" aria-labelledby="games-save-label" hidden></ul>
                 </div>
               </div>
-              <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-foot__tool" id="games-chosen-fav" aria-label="Favorite" title="Favorite" aria-pressed="false" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-star"/></svg></button>
-              <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-foot__tool" id="games-chosen-about" aria-label="About" title="About"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-info"/></svg></button>
               <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-foot__tool" id="games-sound" aria-label="Sound" title="Sound" aria-pressed="true"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-volume_up"/></svg></button>
               <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-foot__tool" id="games-chosen-settings" data-rux-end aria-label="Game settings" title="Game settings" aria-haspopup="true" aria-expanded="false" aria-controls="games-game-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
             </div>

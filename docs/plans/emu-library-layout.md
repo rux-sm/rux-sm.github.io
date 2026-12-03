@@ -67,8 +67,6 @@ None open.
 
 ## Tasks
 
-- [ ] Add About to the game's pane with More, move Favorite beside the
-      game's name, and take About out of the bar.
 - [ ] Put the pane's button in the bar, drawn with `m-dock_to_right`,
       filled while the pane is open.
 - [ ] Keep the hidden pane in this browser, open it for a question, and

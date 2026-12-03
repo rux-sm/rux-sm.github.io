@@ -1014,7 +1014,8 @@
     }
     $('games-chosen').classList.toggle('games-chosen--away', !isHere(game));
     writeFacts();
-    // Favorite, the owner's mark, its star filled while the game is one.
+    // Favorite, the owner's mark beside the game's name, its star filled
+    // while the game is one.
     const fav = $('games-chosen-fav');
     const loved = Boolean(game.notes?.favourite);
     fav.hidden = !owner;
@@ -1155,14 +1156,11 @@
       return item;
     });
     menu.setAttribute('aria-label', nameOf(g));
-    // Favorite and About this copy are buttons of the chosen game's bar,
-    // so the menu opened from the bar leaves them out; a cover's has them.
-    const foot = trigger === $('games-chosen-settings');
     menu.replaceChildren(...patches, ...(patches.length ? [divider()] : []),
-      ...(owner ? [...(foot ? [] : [menuItem(menu, 'Favorite', () => mark(g, 'favourite'), { checked: Boolean(n.favourite) })]),
+      ...(owner ? [menuItem(menu, 'Favorite', () => mark(g, 'favourite'), { checked: Boolean(n.favourite) }),
         menuItem(menu, 'Finished', () => mark(g, 'finished'), { checked: Boolean(n.finished) }),
         ...(UPDATES.has(g.system) ? [] : [menuItem(menu, 'Your pick', () => mark(g, 'pick'), { checked: Boolean(n.pick) })])] : []),
-      ...(foot ? [] : [menuItem(menu, 'About this copy', () => openGame(g, trigger, { about: true }))]),
+      menuItem(menu, 'About this copy', () => openGame(g, trigger, { about: true })),
       menuItem(menu, 'Manual', () => openManual(g), { off: !manual }),
       ...(own.length ? [divider(), ...own.map(p => menuItem(menu, `In ${p.name}`, () => inList(p, g),
         { checked: p.games.some(r => r.system === g.system && r.title === g.title) })),
@@ -1178,7 +1176,6 @@
   }
   $('games-chosen-settings').addEventListener('click', e => { if (game) openGameMenu(game, e.currentTarget); });
   $('games-chosen-fav').addEventListener('click', () => { if (game) mark(game, 'favourite'); });
-  $('games-chosen-about').addEventListener('click', e => { if (game) openGame(game, e.currentTarget, { about: true }); });
   // A game's manual across the window, from Manual in the game's menu,
   // in Chrome's own PDF viewer, its address let go when the window
   // closes.
@@ -1252,7 +1249,27 @@
     const { facts } = info.get(keyOf(game)) ?? {};
     $('games-chosen-by').textContent = facts?.developer ?? '';
     $('games-foot-by').textContent = $('games-foot-by').title = inWay || (facts?.developer ?? '');
+    // ABOUT, in the game's pane: when it was last played and for how long
+    // in all, how many saves it has, its version, genre and players, a line
+    // each and only those there is something to say of; the rest is behind
+    // More, in the side panel.
+    const day = d => new Date(d).toDateString();
+    const kept = Math.max(allOf(mineOf(game)).length, saves.filter(s => s.system === game.system && s.game === game.title).length);
+    const lines = [
+      ['Last played', !playedAt(game) ? 'Not yet' : day(playedAt(game)) === day(Date.now()) ? 'Today' : R.date(playedAt(game))],
+      ['Time played', forOf(game)],
+      ['Saves', kept ? String(kept) : 'None yet'],
+      ['Version', versionOf(game)?.text.replace(/^Version /, '')],
+      ['Genre', facts?.genre],
+      ['Players', facts?.players],
+    ].filter(([, value]) => value != null && value !== '');
+    $('games-about-list').replaceChildren(...lines.map(([label, value]) => {
+      const row = el('div', 'games-about__row');
+      row.append(el('dt', '', label), el('dd', '', String(value)));
+      return row;
+    }));
   }
+  $('games-about-more').addEventListener('click', e => { if (game) openGame(game, e.currentTarget, { about: true }); });
   // A save's name over its note, its kind of save beside them, in the list.
   function saveLine(name, note, { pic = true } = {}) {
     const line = el('span', 'games-save__line');
@@ -1951,7 +1968,7 @@
 
   function render() {
     const mac = Boolean(helper);
-    for (const id of ['games-strip', 'games-foot', 'games-pad']) $(id).hidden = !mac;
+    for (const id of ['games-strip', 'games-foot', 'games-pad', 'games-about']) $(id).hidden = !mac;
     $('games-library').classList.toggle('games-library--mac', mac);
     // A Mac at a desk with no helper answering is told so, over the library, with the move that brings it.
     const absent = $('games-absent');

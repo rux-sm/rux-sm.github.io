@@ -96,23 +96,19 @@ is up.
 
 ## Tasks
 
-- [ ] Finish copying Emu's collection and backups to `ruxio-apps`, compare
-      each bucket's count and size with the old one's, and prove that an LN
-      reader reads the 37 screenshots there.
-- [ ] Remove `pixels-prune` from `ruxio-scheduler`; `ruxio-apps` runs it.
 - [ ] Turn on the log-in captcha for `ruxio-apps` with the same Turnstile
       secret, and give it the email templates `ruxio-scheduler` has, if
       those were changed from Supabase's.
 - [ ] Give Emu's home server a secret key of `ruxio-apps` in TrueNAS and
       restart its `games` app, and store one in this Mac's Keychain for
       atlas's `tools/sync.py`.
-- [ ] Install helper 58 on each Mac by hand, because helper 57 takes
-      installers only from `ruxio-scheduler`.
-- [ ] Check in Chrome: Pixels opens for a signed-in player and for a guest
-      by name and PIN; a Sevens table deals; Coins shows its budget; Emu
-      lists games and loads a save; Sprites opens a drawing; LN Guide shows
-      a screenshot; a Scheduler staff account opens the board, its Account
-      page and no other app.
+- [ ] Install helper 58 by hand on each Mac but the MacBook Pro, which
+      has it, because helper 57 takes installers only from
+      `ruxio-scheduler`, and put its build on the games share.
+- [ ] Check in Chrome what a save or another account proves: a Pixels
+      guest by name and PIN, a Sevens deal, an Emu save loaded on a Mac,
+      and a Scheduler staff account opening the board, its Account page
+      and no other app.
 - [ ] After a week, remove the moved tables, functions and buckets, and the
       five copied accounts' access to moved apps, from `ruxio-scheduler`,
       and delete the two empty notes buckets.

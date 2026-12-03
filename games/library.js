@@ -478,13 +478,13 @@
   // THE SIDE PANES ARE DRAGGED WIDER OR NARROWER, each by Design's handle at
   // its inner edge: between 280px and 420px, and never so wide that the
   // middle is under 420px. A dragged width is kept in this browser and
-  // stands in place of the width the window gives; a double-click on the
+  // stands in place of the panes' own 280px; a double-click on the
   // handle forgets it. A window made narrower holds a kept width to what
   // it has room for, and gives it back as it widens.
   const PANES = 'emu-panes';
   const body = $('games-picker').closest('.games-body');
   let paneWidths = {};
-  try { paneWidths = JSON.parse(localStorage.getItem(PANES) || '{}') || {}; } catch { /* a browser that keeps nothing starts with the window's widths */ }
+  try { paneWidths = JSON.parse(localStorage.getItem(PANES) || '{}') || {}; } catch { /* a browser that keeps nothing starts at the panes' own 280px */ }
   const keepPanes = () => { try { localStorage.setItem(PANES, JSON.stringify(paneWidths)); } catch { /* they last until the page closes */ } };
   const paneOf = side => $(side === 'left' ? 'games-picker' : 'games-game');
   const paneWidth = side => paneOf(side).getBoundingClientRect().width;

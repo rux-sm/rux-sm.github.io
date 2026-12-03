@@ -170,10 +170,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-strip--said .games-strip__said { display: flex; }
 /* THE BODY lays the panes out in one of three ways. From 65.25rem the
    consoles, the wall under what it holds, and the chosen game stand side by
-   side, each side pane as tall as the body and as wide as the window
-   leaves once the middle has 49rem, the room the row over the covers
-   needs to stand in one line: 280px at least, growing with the window to
-   420px, where the middle takes what more there is; with the game's pane
+   side, each side pane as tall as the body and 280px wide, the middle
+   taking the rest, until a pane is dragged wider; with the game's pane
    hidden, by its button in the bar, the wall takes its room. From 56rem
    the consoles stand beside the wall. Under 56rem they are one column,
    the consoles over the wall, the wall at least 30rem tall, the page
@@ -186,7 +184,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    left, so the covers keep the room. Without the helper,
    as on the phone, there is no game's pane: the consoles stand beside the
    wall from 56rem, at its top, and over it under that. */
-.games-body { --games-side: clamp(17.5rem, calc((100vw - 53rem) / 2), 26.25rem); flex: 1; min-block-size: 0; display: grid; gap: var(--games-gap, var(--rux-spacing-05)); grid-template-columns: var(--games-left, var(--games-side)) minmax(0, 1fr) var(--games-right, var(--games-side)); grid-template-rows: minmax(0, 1fr); grid-template-areas: "picker games game"; }
+.games-body { --games-side: 17.5rem; flex: 1; min-block-size: 0; display: grid; gap: var(--games-gap, var(--rux-spacing-05)); grid-template-columns: var(--games-left, var(--games-side)) minmax(0, 1fr) var(--games-right, var(--games-side)); grid-template-rows: minmax(0, 1fr); grid-template-areas: "picker games game"; }
 .games-library--no-game .games-game { display: none; }
 .games-library--no-game .games-body { grid-template-columns: var(--games-left, var(--games-side)) minmax(0, 1fr); grid-template-areas: "picker games"; }
 @media (max-width: 65.23rem) {
@@ -210,8 +208,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    handle, `frame-resize`, while the three panes stand side by side: one in
    the gap between the consoles and the wall, one between the wall and the
    game, each as wide as the gap and as tall as the body. library.js keeps a dragged width as
-   --games-left or --games-right, which the body's columns take in place of the
-   width the window gives, between 280px and 420px and never so wide that
+   --games-left or --games-right, which the body's columns take in place of their
+   own 280px, between 280px and 420px and never so wide that
    the middle is under 420px. The handles are the body's own cells, placed
    past a pane's edge, where a pane that scrolls would cut a handle of its
    own off. */

@@ -13,13 +13,13 @@
 
   const C = window.Coins;
   const $ = id => document.getElementById(id);
-  if (!C?.data) { C?.notice('Coins needs a log-in to read the household.'); return; }
+  if (!C?.data) { C?.notice('Money needs a log-in to read the household.'); return; }
 
   const KIND = { trade: 'Bought or earned', fee: 'Fee', 'own-transfer': 'Own transfer', 'card-payment': 'Card payment', household: 'Between us' };
 
   let rules = [], counts = new Map(), household = null, open = null, release = null, opener = null;
 
-  const fail = error => { console.error(error); C.notice(error?.message ? `That did not save: ${error.message}` : 'Coins could not reach the household. Try again.'); };
+  const fail = error => { console.error(error); C.notice(error?.message ? `That did not save: ${error.message}` : 'Money could not reach the household. Try again.'); };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const nice = s => String(s || '').toLowerCase().replace(/(^|[\s/(-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
   const gives = r => [r.merchant && `named ${nice(r.merchant)}`, r.kind && KIND[r.kind], r.category].filter(Boolean).join(' · ') || 'Nothing yet';

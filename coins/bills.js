@@ -14,7 +14,7 @@
 
   const C = window.Coins;
   const $ = id => document.getElementById(id);
-  if (!C?.data) { C?.notice('Coins needs a log-in to read the household.'); return; }
+  if (!C?.data) { C?.notice('Money needs a log-in to read the household.'); return; }
 
   const STATE = { late: ['Late', 'rux--tag--red'], due: ['Due', 'rux--tag--blue'], paid: ['Paid', 'rux--tag--green'] };
   const DECISION = { keep: ['Keep', 'rux--tag--green'], cancel: ['Cancel', 'rux--tag--red'], cancelled: ['Cancelled', 'rux--tag--cool-gray'], undecided: ['Decide', 'rux--tag--gray'] };
@@ -26,7 +26,7 @@
   // household's main address. A bill paid to a person has no login to move.
   const toCheck = b => b.decision !== 'cancelled' && (!b.checked_on || Boolean(mainLogin && b.login.trim() && b.login.trim().toLowerCase() !== mainLogin));
 
-  const fail = error => { console.error(error); C.notice(error?.message ? `That did not save: ${error.message}` : 'Coins could not reach the household. Try again.'); };
+  const fail = error => { console.error(error); C.notice(error?.message ? `That did not save: ${error.message}` : 'Money could not reach the household. Try again.'); };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const tag = ([label, cls]) => { const t = el('span', `rux--tag rux--tag--sm ${cls}`); t.append(el('span', 'rux--tag__label', label)); return t; };
   const when = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });

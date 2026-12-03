@@ -108,7 +108,7 @@ const templates = new Map();     // name → source text
 const blocks = new Map();        // id → manifest block
 
 const answers = () => {
-  const prefix = state.prefix.trim() || 'Rux';
+  const prefix = state.prefix.trim() || 'Ruxio';
   const name = state.name.trim() || 'Design';
   return { theme: state.theme, grid: state.grid, prefix, name, title: state.title.trim() || `${prefix} ${name}` };
 };

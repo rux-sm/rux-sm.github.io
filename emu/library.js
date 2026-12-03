@@ -59,7 +59,7 @@
     const last = localStorage.getItem(OPENS);
     if (R.BOX[last]) { $('emu-games').style.setProperty('--emu-box', R.BOX[last]); $('emu-games').classList.toggle('emu-games__list--wide', R.BOX[last] > 1.2); }
   } catch { /* a browser that keeps nothing shows the covers' usual shape */ }
-  if (!R?.data) { loaded(false); R?.notice('Emu needs a log-in to read the collection.'); return; }
+  if (!R?.data) { loaded(false); R?.notice('Games needs a log-in to read the collection.'); return; }
 
   let games = [];
   let saves = [];
@@ -2502,7 +2502,7 @@
     } catch (error) {
       console.error(error);
       loaded(false);
-      R.notice('Emu could not read the collection. Try again.');
+      R.notice('Games could not read the collection. Try again.');
       return;
     }
     // A game's status is what its panel shows of it.

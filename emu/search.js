@@ -30,7 +30,7 @@
     catch (error) {
       console.error(error);
       reading = false;
-      $('emu-search-note').textContent = 'Emu could not read the collection. Try again.';
+      $('emu-search-note').textContent = 'Games could not read the collection. Try again.';
       $('emu-search-note').hidden = false;
       return;
     }

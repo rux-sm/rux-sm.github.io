@@ -286,7 +286,7 @@ ${GRIDS.map(([v, l]) => `                      <div class="rux--radio-button-wra
                       </div>`).join('\n')}
                     </fieldset>
                     <div class="rux--form__helper-text">Capped is Carbon's reading width, centred, and right for prose and forms. Full width is Carbon's own modifier for a page that is scanned rather than read &mdash; a board, a wide table &mdash; and only shows above 99rem.</div>
-                  </div>${textInput('bld-prefix', 'Product prefix', 'Rux', 'The lighter-weight half of the header name.')}${textInput('bld-name', 'Product name', 'Design', 'The header name and its aria-label.')}${textInput('bld-title', 'Browser tab title', 'Prefix and name', 'Defaults to the prefix and the name.')}
+                  </div>${textInput('bld-prefix', 'Product prefix', 'Ruxio', 'The lighter-weight half of the header name.')}${textInput('bld-name', 'Product name', 'Design', 'The header name and its aria-label.')}${textInput('bld-title', 'Browser tab title', 'Prefix and name', 'Defaults to the prefix and the name.')}
                 </div>
               </section>
 

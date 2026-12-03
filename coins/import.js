@@ -13,7 +13,7 @@
 
   const C = window.Coins, B = C.bankFile;
   const $ = id => document.getElementById(id);
-  if (!C?.data) { C?.notice('Coins needs a log-in to read the household.'); return; }
+  if (!C?.data) { C?.notice('Money needs a log-in to read the household.'); return; }
 
   const STEPS = ['Account', 'Bank file', 'Check', 'Done'];
   const PANELS = ['coins-step-account', 'coins-step-file', 'coins-step-check', 'coins-step-done'];
@@ -25,7 +25,7 @@
   let people = [], accounts = [], rules = [], bills = [];
   let account = null, file = null, fresh = [], step = 0;
 
-  const fail = error => { console.error(error); C.notice(error?.message ? `That did not save: ${error.message}` : 'Coins could not reach the household. Try again.'); };
+  const fail = error => { console.error(error); C.notice(error?.message ? `That did not save: ${error.message}` : 'Money could not reach the household. Try again.'); };
   const when = iso => new Date(`${iso}T00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   const whoseName = a => a.person_id ? people.find(p => p.id === a.person_id)?.name ?? '' : 'Both';
   const accountName = a => [a.name, a.last4 ? `··${a.last4}` : ''].filter(Boolean).join(' ');
@@ -126,7 +126,7 @@
   async function read(f) {
     try {
       const { layout, lines, balance } = B.parse(await f.text());
-      if (!layout) return C.notice('Coins does not know this file\'s columns. Export a .csv of transactions from the bank\'s website.');
+      if (!layout) return C.notice('Money does not know this file\'s columns. Export a .csv of transactions from the bank\'s website.');
       if (!lines.length) return C.notice('The file has no transactions in it.');
       const days = lines.map(l => l.day).sort();
       const held = await C.data.saved(account.id, days[0], days[days.length - 1]);

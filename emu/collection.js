@@ -18,7 +18,7 @@
   const R = window.Emu;
   const $ = id => document.getElementById(id);
   const { el, tag, option } = R;
-  if (!R?.data) { R?.notice('Emu needs a log-in to read the collection.'); return; }
+  if (!R?.data) { R?.notice('Games needs a log-in to read the collection.'); return; }
 
   let games = [];
   let saves = [];
@@ -141,7 +141,7 @@
       games = R.withNotes(rows, notes).map(g => ({ ...g, status: R.statusOf(g) }));
     } catch (error) {
       console.error(error);
-      R.notice('Emu could not read the collection. Try again.');
+      R.notice('Games could not read the collection. Try again.');
       return;
     }
     await readMac();

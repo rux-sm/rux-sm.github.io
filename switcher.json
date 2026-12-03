@@ -7,7 +7,7 @@
       "icon": "/brand/icon.svg"
     },
     {
-      "name": "LN Guide",
+      "name": "Notes",
       "path": "/ln/",
       "description": "Follow a task, step by step",
       "icon": "/ln/brand/icon.svg"
@@ -31,19 +31,19 @@
       "icon": "/sevens/brand/icon.svg"
     },
     {
-      "name": "Coins",
+      "name": "Money",
       "path": "/coins/",
       "description": "The household's money",
       "icon": "/coins/brand/icon.svg"
     },
     {
-      "name": "Emu",
+      "name": "Games",
       "path": "/emu/",
       "description": "The game collection",
       "icon": "/emu/brand/icon.svg"
     },
     {
-      "name": "Sprites",
+      "name": "Paint",
       "path": "/sprites/",
       "description": "Draw icons and sprites",
       "icon": "/sprites/brand/icon.svg"

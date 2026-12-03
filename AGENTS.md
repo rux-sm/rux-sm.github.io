@@ -163,24 +163,26 @@ report says what only a real save could prove.
 
 ## Names
 
-Every app has one word, and its names derive from it.
+Every app has one name people read, shown under the Ruxio brand, and one
+word the computer reads. Four apps' computer words are older than their
+names and keep them, because addresses, saved links and the database use them.
 
 | App | Folder and address | Header | Class prefix | Commit scope |
 | :--- | :--- | :--- | :--- | :--- |
-| Home | `/` | Rux Home | none | `home` |
-| Design | `design/` | Rux Design | `rux--` | `design` |
-| LN Guide | `ln/` | LN Notes | `ln-` | `ln` |
+| Home | `/` | Ruxio | none | `home` |
+| Design | `design/` | Ruxio Design | `rux--` | `design` |
+| Notes | `ln/` | Ruxio Notes | `ln-` | `ln` |
 | Scheduler | `scheduler/` | the company logo, alone | `scheduler-` | `scheduler` |
 | Website | the `escamillatourbuses` repository | the company logo, with its page links | `website-` | `website` |
-| Pixels | `pixels/` | Rux Pixels on a wide screen, a bar of places below it | `pixels-` | `pixels` |
-| Sevens | `sevens/` | Rux Sevens | `sevens-` | `sevens` |
-| Coins | `coins/` | Rux Coins | `coins-` | `coins` |
-| Emu | `emu/` | Rux Emu | `emu-` | `emu` |
-| Sprites | `sprites/` | Rux Sprites | `sprites-` | `sprites` |
+| Pixels | `pixels/` | Ruxio Pixels on a wide screen, a bar of places below it | `pixels-` | `pixels` |
+| Sevens | `sevens/` | Ruxio Sevens | `sevens-` | `sevens` |
+| Money | `coins/` | Ruxio Money | `coins-` | `coins` |
+| Games | `emu/` | Ruxio Games | `emu-` | `emu` |
+| Paint | `sprites/` | Ruxio Paint | `sprites-` | `sprites` |
 
 - **`game-` and `frame-` are no app's prefix.** They are Design's shared
   sheets, the games' and the page frame's, which an app links beside its own
-  classes, as Pixels links the games' and LN Guide the frame's.
+  classes, as Pixels links the games' and Notes the frame's.
 - **Names people read are sentence case.** A page title is `Page — App`, and
   an app's front page is titled with the app name alone. The website's pages
   are the company's, so the company's name stands where the app's would.

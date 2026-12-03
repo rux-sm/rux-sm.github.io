@@ -878,7 +878,7 @@
   function askAssign(got, elements, map, trigger) {
     assigning = got;
     assignField.replaceChildren(...S.SETS.map(set => {
-      const group = Object.assign(document.createElement('optgroup'), { label: `Emu ${set.name.toLowerCase()}` });
+      const group = Object.assign(document.createElement('optgroup'), { label: `Games ${set.name.toLowerCase()}` });
       group.append(...elements.filter(e => e.set === set.name).map(e => Object.assign(document.createElement('option'), {
         className: 'rux--select-option', value: e.path,
         textContent: map[e.path] ? `${e.name}, now ${map[e.path]}` : e.name,

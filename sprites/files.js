@@ -179,7 +179,7 @@
   async function pixels(file, space) {
     const bitmap = await createImageBitmap(file, { premultiplyAlpha: 'none', colorSpaceConversion: space ? 'default' : 'none' });
     const { width: w, height: h } = bitmap;
-    if (w > 256 || h > 256) throw new Error(`${file.name} is ${w} × ${h}; Sprites draws up to 256 a side.`);
+    if (w > 256 || h > 256) throw new Error(`${file.name} is ${w} × ${h}; Paint draws up to 256 a side.`);
     const ctx = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true, colorSpace: space || 'srgb' });
     ctx.drawImage(bitmap, 0, 0);
     return { w, h, data: ctx.getImageData(0, 0, w, h, { colorSpace: space || 'srgb' }).data };
@@ -217,13 +217,13 @@
   const WHOLE = /^\d+$/, HEX = /^#[0-9a-f]{6}$/i;
   const P3 = /^fill:\s*color\(display-p3 ([\d.]+) ([\d.]+) ([\d.]+)\)$/;
   async function readSvg(file) {
-    const not = () => new Error(`${file.name} is not an SVG that Sprites saved.`);
+    const not = () => new Error(`${file.name} is not an SVG that Paint saved.`);
     const root = new DOMParser().parseFromString(await file.text(), 'image/svg+xml').documentElement;
     const box = (root.getAttribute('viewBox') ?? '').split(' ');
     if (root.localName !== 'svg' || box.length !== 4 || box[0] !== '0' || box[1] !== '0' || !WHOLE.test(box[2]) || !WHOLE.test(box[3])) throw not();
     const w = Number(box[2]), h = Number(box[3]);
     if (!w || !h) throw not();
-    if (w > 256 || h > 256) throw new Error(`${file.name} is ${w} × ${h}; Sprites draws up to 256 a side.`);
+    if (w > 256 || h > 256) throw new Error(`${file.name} is ${w} × ${h}; Paint draws up to 256 a side.`);
     const px = new Int32Array(w * h).fill(-1);
     let vivid = 0;
     for (const rect of root.children) {

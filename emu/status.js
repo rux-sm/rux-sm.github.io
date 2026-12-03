@@ -30,7 +30,7 @@
   const R = window.Emu;
   const $ = id => document.getElementById(id);
   const { el, tag } = R;
-  if (!R?.data) { R?.notice('Emu needs a log-in to read the collection.'); return; }
+  if (!R?.data) { R?.notice('Games needs a log-in to read the collection.'); return; }
 
   const DONE = ['Done', 'rux--tag--green'];
   const TODO = ['To do', 'rux--tag--red'];
@@ -216,7 +216,7 @@
       // The BIOS, keys and firmware among the files, each by its name under bios/.
       const bios = held.filter(f => f.path.startsWith('bios/')).map(f => ({ name: f.path.slice('bios/'.length), sha1: f.sha1 }));
       read = { emulators, held, bios, drive, games, saves, macs };
-    } catch (error) { console.error(error); R.notice('Emu could not read the status. Try again.'); return; }
+    } catch (error) { console.error(error); R.notice('Games could not read the status. Try again.'); return; }
     draw();
     readThisMac();
   }

@@ -13,7 +13,7 @@
   const R = window.Emu;
   const $ = id => document.getElementById(id);
   const { el } = R;
-  if (!R?.data) { R?.notice('Emu needs a log-in to read the collection.'); return; }
+  if (!R?.data) { R?.notice('Games needs a log-in to read the collection.'); return; }
 
   async function load() {
     if (!(await R.data.owner().catch(() => false))) { R.notice('The problems are the owner\'s to fix.'); return; }
@@ -21,7 +21,7 @@
     try {
       [games, notes, bios, saves, drive, emulators] = await Promise.all([
         R.data.games(), R.data.notes(), R.data.bios(), R.data.saves(), R.data.lastScan(), R.emulators()]);
-    } catch (error) { console.error(error); R.notice('Emu could not read the collection. Try again.'); return; }
+    } catch (error) { console.error(error); R.notice('Games could not read the collection. Try again.'); return; }
     $('emu-empty').hidden = games.length > 0;
     if (!games.length) return;
     games = R.withNotes(games, notes);

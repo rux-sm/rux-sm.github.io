@@ -11,7 +11,7 @@
 
   const C = window.Coins;
   const $ = id => document.getElementById(id);
-  if (!C?.data) { C?.notice('Coins needs a log-in to read the household.'); return; }
+  if (!C?.data) { C?.notice('Money needs a log-in to read the household.'); return; }
 
   let people = [], accounts = [], bills = [], billLines = [];
 
@@ -105,7 +105,7 @@
   }
 
   const go = by => { C.setParam('month', C.shiftMonth(C.month(), by)); draw().catch(fail); };
-  const fail = error => { console.error(error); C.notice('Coins could not read the household. Try again.'); };
+  const fail = error => { console.error(error); C.notice('Money could not read the household. Try again.'); };
   $('coins-prev').addEventListener('click', () => go(-1));
   $('coins-next').addEventListener('click', () => go(1));
 

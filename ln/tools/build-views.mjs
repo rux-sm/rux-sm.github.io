@@ -538,11 +538,11 @@ function confirmPage() {
 <ul class="ln-list">${waitingSide.map((w) => `
   <li data-wait="${esc(w.scenario)}" data-steps="${esc(w.steps.join(' '))}"><b><a class="rux--link" href="${hrefTask(w.n.id)}?walk=1"><span>${esc(w.n.session)}</span></a></b><p class="ln-quiet">${count(w.steps.length, 'step')} <span data-answered></span></p></li>`).join('')}
 </ul>` : ''}`;
-  return page('Still to confirm \u2014 LN Guide', 'confirm', column(body, 'full'));
+  return page('Still to confirm \u2014 Notes', 'confirm', column(body, 'full'));
 }
 
 // ---- Home --------------------------------------------------------------------
-const home = () => page('LN Guide', 'home', column(`<h1 class="ln-ask">What are you doing?</h1>
+const home = () => page('Notes', 'home', column(`<h1 class="ln-ask">What are you doing?</h1>
 ${searchBox('ask')}
 <div class="ln-resume" data-resume hidden><a class="rux--tile rux--tile--clickable" href="${hrefHome()}"><span class="ln-quiet">Carry on</span><b></b></a><button type="button" class="rux--btn rux--layout--size-md rux--btn--ghost rux--btn--icon-only ln-resume__forget" aria-label="Forget where I stopped" data-forget><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg></button></div>
 <section class="ln-start">
@@ -737,7 +737,7 @@ ${checkSection(ts.map((t) => [K.get(t.id), t.achieves ? unstop(docText(t.achieve
 ${signOff()}`;
     return html;
   });
-  return page(`${s.title} — LN Guide`, s.id, column(body, 'full'), updated ? paper(s.title, updated) : '');
+  return page(`${s.title} — Notes`, s.id, column(body, 'full'), updated ? paper(s.title, updated) : '');
 }
 
 // ---- a task, as a document and as Guided ------------------------------------------
@@ -864,12 +864,12 @@ const docFacts = (facts) => `<dl class="ln-proc__facts">${facts.map(([k, v, cls]
 // The team's process code and who does a task, where the library names them:
 // a process carries its tasks' codes, and only a task a role.
 const codeFacts = (codes = [], roles = []) => [...(codes.length ? [['Code', esc(codes.join(', '))]] : []), ...(roles.length ? [['Role', esc(roles.join(', '))]] : [])];
-// Paper opens with the Rux mark and LN Notes, the module, the code and role,
+// Paper opens with the Ruxio mark and Ruxio Notes, the module, the code and role,
 // and lines for the client and Prepared by; the footer carries the date. They are empty here,
 // because no person's or client's name goes on a public page; app.js fills
 // them on the owner's own copy.
 const brandBlock = (modules, codes, roles) => `<div class="ln-paper-only ln-brand">
-<div class="ln-brand__top"><img class="frame-mark" src="/design/brand/logo-dark.svg" alt=""><span class="ln-brand__name">LN Notes</span></div>
+<div class="ln-brand__top"><img class="frame-mark" src="/design/brand/logo-dark.svg" alt=""><span class="ln-brand__name">Ruxio Notes</span></div>
 <dl class="ln-brand__facts"><div><dt>Module</dt><dd>${esc(modules.join(', '))}</dd></div>${codeFacts(codes, roles).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
 <dl class="ln-brand__facts"><div class="ln-brand__by"><dt>Client</dt><dd data-paper="client"></dd></div><div class="ln-brand__by"><dt>Prepared by</dt><dd data-paper="by"></dd></div></dl>
 </div>`;
@@ -892,7 +892,7 @@ const unwalked = (html) => `<div class="ln-unwalked">${html}</div>`;
 // The footer each printed page carries: what it is and when its content last
 // changed.
 const paper = (title, updated) =>
-  `\n<style>@page { @bottom-left { content: "${`${title} · LN Notes · Updated ${day(updated)}`.replace(/[\\"]/g, '\\$&')}"; } }</style>`;
+  `\n<style>@page { @bottom-left { content: "${`${title} · Ruxio Notes · Updated ${day(updated)}`.replace(/[\\"]/g, '\\$&')}"; } }</style>`;
 const lastChanged = (list) => list.map((x) => x.updated).filter(Boolean).sort().at(-1);
 
 // One task's steps, every task in the same three columns: the example values the
@@ -1062,7 +1062,7 @@ ${accordion([['your-values', 'Your values', `<p class="ln-quiet">Kept in this br
   <a class="rux--btn rux--btn--secondary" href="${hrefUp(s)}" data-prev>Back</a>
   <a class="rux--btn rux--btn--primary" href="?walk=2" data-next>Next</a>
 </div>`;
-  return page(`${t.title} — LN Guide`, s.id, column(full, 'full', '', 'data-view="full"')
+  return page(`${t.title} — Notes`, s.id, column(full, 'full', '', 'data-view="full"')
     + '\n' + column(guided, 'full', '', 'data-view="guided" hidden'), updated ? paper(t.title, updated) : '');
 }
 
@@ -1097,7 +1097,7 @@ function taskIndex() {
 </div>
 <ul class="ln-list">${other.join('')}
 </ul>` : ''}`;
-  return page('Tasks — LN Guide', 'tasks', column(body, 'full'));
+  return page('Tasks — Notes', 'tasks', column(body, 'full'));
 }
 
 // ---- screens and ideas ---------------------------------------------------------------
@@ -1115,7 +1115,7 @@ function screenPage(c) {
 </div>
 <dl class="ln-card__facts">${fact('Code', codeChip(c.code))}${c.route ? fact(isRoute(c.route) ? 'Route' : 'Reached', isRoute(c.route) ? route(c.route) : esc(c.route)) : ''}${fact('Used in', taskLinks(usedIn.get(c.code) ?? []))}${fact('Ideas', ideas.map((x) => `<a class="rux--link" href="${hrefIdea(x.id)}">${esc(x.name)}</a>`).join('<br>'))}</dl>
 <div class="ln-full" data-full="${esc(c.code)}" hidden></div>`;
-  return page(`${c.name} — LN Guide`, 'screens', column(body, 'full'));
+  return page(`${c.name} — Notes`, 'screens', column(body, 'full'));
 }
 function ideaPage(c) {
   // A task reached through two of the idea's screens is listed once.
@@ -1128,7 +1128,7 @@ function ideaPage(c) {
 <p>${esc(c.explanation)}</p>` : ''}
 <dl class="ln-card__facts">${fact('Also called', esc(c.terms.filter((x) => x !== c.name.toLowerCase()).join(', ')))}${fact('Sessions', c.sources.map((code) => screenLink(code, esc(cards.get(code)?.name ?? code))).join('<br>'))}${fact('Where it matters', taskLinks(uses))}</dl>
 <div class="ln-full" data-full="${esc(c.id)}" hidden></div>`;
-  return page(`${c.name} — LN Guide`, 'ideas', column(body, 'full'));
+  return page(`${c.name} — Notes`, 'ideas', column(body, 'full'));
 }
 // ---- the idea about how an order moves through LN -------------------------------
 // Atlas's overview map is the one account of the whole chain, so it is the
@@ -1178,10 +1178,10 @@ ${grid()}
 </div>
 <div class="ln-full">${first.blocks.map(rblock).join('')}</div>
 ${accordion(rest.map((t) => [`topic-${t.n}`, esc(t.title), `<div class="ln-full">${t.blocks.map(rblock).join('')}</div>`]))}`;
-  return page(`${overviewTitle} \u2014 LN Guide`, 'ideas', column(body, 'full'));
+  return page(`${overviewTitle} \u2014 Notes`, 'ideas', column(body, 'full'));
 }
 
-const indexPage = (title, intro, active, rows) => page(`${title} — LN Guide`, active, column(`<div>
+const indexPage = (title, intro, active, rows) => page(`${title} — Notes`, active, column(`<div>
 <h1 class="rux--type-productive-heading-05">${title}</h1>
 <p class="rux--type-body-long-01">${intro}</p>
 </div>
@@ -1215,7 +1215,7 @@ const searchIndex = () => [
   ...concepts.map((c) => hit('Idea', `${c.name} ${c.terms.join(' ')}`, `${c.name} ${c.terms.join(' ')} ${c.purpose}`, hrefIdea(c.id), esc(c.name), esc(c.purpose))),
   hit('Idea', overviewTitle, `${overviewTitle} ${overview.intro.map((b) => b.text).join(' ')} ${diagram.nodes.map((n) => n.session).join(' ')}`, hrefIdea(MAP), esc(overviewTitle), esc(overviewPurpose) + '.'),
 ];
-const searchPage = () => page('Search — LN Guide', 'search', column(`<h1 class="rux--type-productive-heading-05">Search</h1>
+const searchPage = () => page('Search — Notes', 'search', column(`<h1 class="rux--type-productive-heading-05">Search</h1>
 ${searchBox('find')}
 <h2 class="rux--type-productive-heading-03" data-count hidden></h2>
 <div class="ln-results" id="results"></div>`, 'full'));

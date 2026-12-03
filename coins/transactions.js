@@ -13,7 +13,7 @@
 
   const C = window.Coins;
   const $ = id => document.getElementById(id);
-  if (!C?.data) { C?.notice('Coins needs a log-in to read the household.'); return; }
+  if (!C?.data) { C?.notice('Money needs a log-in to read the household.'); return; }
 
   const KIND = { trade: 'Bought or earned', fee: 'Fee', 'own-transfer': 'Own transfer', 'card-payment': 'Card payment', household: 'Between us' };
   const KIND_TAG = { fee: 'rux--tag--red', 'own-transfer': 'rux--tag--cool-gray', 'card-payment': 'rux--tag--cool-gray', household: 'rux--tag--teal' };
@@ -23,7 +23,7 @@
 
   let people = [], accounts = [], rules = [], lines = [], open = null;
 
-  const fail = error => { console.error(error); C.notice(error?.message ? `That did not save: ${error.message}` : 'Coins could not reach the household. Try again.'); };
+  const fail = error => { console.error(error); C.notice(error?.message ? `That did not save: ${error.message}` : 'Money could not reach the household. Try again.'); };
   const when = (iso, long) => new Date(`${iso}T00:00`).toLocaleDateString('en-US', long ? { weekday: 'long', month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric' });
   // A merchant in capitals as a name: "GROCERY STORE" reads "Grocery Store".
   const nice = s => String(s || '').toLowerCase().replace(/(^|[\s/(-])([a-z])/g, (m, a, b) => a + b.toUpperCase());

@@ -1,4 +1,4 @@
-# Rux Apps
+# Ruxio apps
 
 Every app rux builds, one repository, served as-is by GitHub Pages at
 https://rux-sm.github.io/. The folders are the site:
@@ -8,12 +8,12 @@ https://rux-sm.github.io/. The folders are the site:
 | `index.html`, `404.html`, `account/`, `login/`, `switcher.json`, `switcher.js`, `account.js`, `funnel.js`, `robots.txt` | `/` | the hub: the front door, the not-found page, the account panel, the log-in page and the page lock |
 | `design/` | `/design/` | the design system: Carbon v11 compiled under the `rux` prefix, its kitchen sink, templates, page builder and theme creator |
 | `scheduler/` | `/scheduler/` | fleet scheduling and dispatch |
-| `ln/` | `/ln/` | LN Guide: Infor LN tasks to follow step by step, generated from the private `atlas` |
+| `ln/` | `/ln/` | Notes: Infor LN tasks to follow step by step, generated from the private `atlas` |
 | `pixels/` | `/pixels/` | picture logic puzzles and a maker to draw them |
 | `sevens/` | `/sevens/` | an online card game by the rules of Flip 7 |
-| `coins/` | `/coins/` | the household's money: income, spending, accounts, debts and bills |
-| `emu/` | `/emu/` | the game collection on the drive, its emulators, saves and backups |
-| `sprites/` | `/sprites/` | a pixel-art editor that saves icons and sprites straight into this checkout |
+| `coins/` | `/coins/` | Money, the household's money: income, spending, accounts, debts and bills |
+| `emu/` | `/emu/` | Games, the game collection on the drive, its emulators, saves and backups |
+| `sprites/` | `/sprites/` | Paint, a pixel-art editor that saves icons and sprites straight into this checkout |
 | `tools/` | — | the commands below |
 | `docs/` | — | `docs/status.md`, what is unfinished, `docs/database-access.md`, who may read the database, `docs/app-icons.md`, how an app icon is drawn, and `docs/plans/`, changes being decided or built |
 

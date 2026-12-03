@@ -15,7 +15,7 @@
 
   const C = window.Coins;
   const $ = id => document.getElementById(id);
-  if (!C?.data) { C?.notice('Coins needs a log-in to read the household.'); return; }
+  if (!C?.data) { C?.notice('Money needs a log-in to read the household.'); return; }
 
   const FIXED = { rent: 'Rent', utility: 'Utilities', insurance: 'Insurance', loan: 'Loans', card: 'Cards', subscription: 'Subscriptions', person: 'People', other: 'Other bills' };
   const MONTHS = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString('en-US', { month: 'long' }));
@@ -23,7 +23,7 @@
   let accounts = [], bills = [], budget = [], billLines = [], lines = [], household = null;
   let open = null, part = 'flexible', release = null, opener = null;
 
-  const fail = error => { console.error(error); C.notice(error?.message ? `That did not save: ${error.message}` : 'Coins could not reach the household. Try again.'); };
+  const fail = error => { console.error(error); C.notice(error?.message ? `That did not save: ${error.message}` : 'Money could not reach the household. Try again.'); };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const round = n => Math.round(n * 100) / 100;
   const key = s => String(s || '').trim().toLowerCase();

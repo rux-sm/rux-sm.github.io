@@ -14,14 +14,14 @@
 
   const C = window.Coins;
   const $ = id => document.getElementById(id);
-  if (!C?.data) { C?.notice('Coins needs a log-in to read the household.'); return; }
+  if (!C?.data) { C?.notice('Money needs a log-in to read the household.'); return; }
 
   const KINDS = { checking: 'Checking', savings: 'Savings', card: 'Card', loan: 'Loan', other: 'Other' };
   const OWED = new Set(['card', 'loan']);
 
   let people = [], accounts = [], imports = [], open = null, release = null, opener = null;
 
-  const fail = error => { console.error(error); C.notice(error?.message ? `That did not save: ${error.message}` : 'Coins could not reach the household. Try again.'); };
+  const fail = error => { console.error(error); C.notice(error?.message ? `That did not save: ${error.message}` : 'Money could not reach the household. Try again.'); };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const day = iso => iso ? new Date(`${iso}T00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
   const monthYear = d => d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });

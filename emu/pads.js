@@ -413,7 +413,7 @@
       return { emulator, problem: null, players, most: reader.players ?? 1 };
     } catch (error) {
       console.error(error);
-      return { emulator, players: [], problem: `Emu could not read ${emulator}'s controller settings.` };
+      return { emulator, players: [], problem: `Games could not read ${emulator}'s controller settings.` };
     }
   }
 
@@ -995,7 +995,7 @@
   async function setUp(system, helper, player, pad, layout = LAYOUTS[system]) {
     const emulator = await emulatorFor(system);
     const writer = WRITERS[emulator], reader = READERS[emulator];
-    if (!writer) return { problem: `Emu cannot set up ${emulator ?? 'this console'} yet.` };
+    if (!writer) return { problem: `Games cannot set up ${emulator ?? 'this console'} yet.` };
     if (player > (reader.players ?? 1)) return { problem: `${emulator} plays ${reader.players ?? 1} player${(reader.players ?? 1) > 1 ? 's' : ''}.` };
     if (NEEDS[emulator] && !pad[NEEDS[emulator]]) return { problem: `Rux Emu Helper could not read this controller's ID, which ${emulator} needs.` };
     const f = {}, raw = {};

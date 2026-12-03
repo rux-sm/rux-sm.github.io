@@ -26,7 +26,7 @@
   const R = window.Emu;
   const $ = id => document.getElementById(id);
   const { el, tag } = R;
-  if (!R?.data) { R?.notice('Emu needs a log-in to read the collection.'); return; }
+  if (!R?.data) { R?.notice('Games needs a log-in to read the collection.'); return; }
 
   const SAVES = {
     name: 'a save named after the game\'s file', titleId: 'a save under the game\'s title ID',
@@ -207,7 +207,7 @@
         kept = next;
         sayDiffers();
         if (!said.textContent) said.textContent = 'Kept. Every Mac takes it at its next Play.';
-      } catch (error) { console.error(error); said.textContent = 'Emu could not keep that. Try again.'; }
+      } catch (error) { console.error(error); said.textContent = 'Games could not keep that. Try again.'; }
     }
     const controls = choices.map((c, i) => {
       const cid = `${id}-choice-${i}`;
@@ -501,7 +501,7 @@
     try {
       [emulators, files, drive, games, saved, live, kept] = await Promise.all([R.emulators(), R.data.files(), R.data.lastScan(),
         R.data.gameKeys(), R.data.macs(), R.helper.onMac ? R.helper.mac() : null, R.data.settings()]);
-    } catch (error) { console.error(error); R.notice('Emu could not read the emulators. Try again.'); return; }
+    } catch (error) { console.error(error); R.notice('Games could not read the emulators. Try again.'); return; }
     $('emu-empty').hidden = Boolean(drive);
     // This Mac, read now, stands in for its last report.
     const here = live && { name: live.mac, emulators: live.emulators, live: true };

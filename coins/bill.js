@@ -14,7 +14,7 @@
 
   const C = window.Coins;
   const $ = id => document.getElementById(id);
-  if (!C?.data) { C?.notice('Coins needs a log-in to read the household.'); return; }
+  if (!C?.data) { C?.notice('Money needs a log-in to read the household.'); return; }
 
   const q = new URLSearchParams(location.search);
   const STATE = { late: ['Late', 'rux--tag--red'], due: ['Due', 'rux--tag--blue'], paid: ['Paid', 'rux--tag--green'] };
@@ -25,7 +25,7 @@
 
   let people = [], accounts = [], bill = null, lines = [], through = new Map(), mainLogin = '';
 
-  const fail = error => { console.error(error); C.notice(error?.message ? `That did not save: ${error.message}` : 'Coins could not reach the household. Try again.'); };
+  const fail = error => { console.error(error); C.notice(error?.message ? `That did not save: ${error.message}` : 'Money could not reach the household. Try again.'); };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const tag = ([label, cls]) => { const t = el('span', `rux--tag ${cls}`); t.append(el('span', 'rux--tag__label', label)); return t; };
   const day = iso => new Date(`${iso}T00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -39,7 +39,7 @@
     const facts = C.billFacts(bill, lines);
     const halted = C.stopped(bill, facts, C.coveredTo(bill, facts, through));
     const state = C.billState(bill, facts, new Date(now.getFullYear(), now.getMonth(), 1), through);
-    document.title = `${bill.name} — Coins`;
+    document.title = `${bill.name} — Money`;
     $('coins-name').textContent = bill.name;
     $('coins-tags').replaceChildren(...[tag(DECISION[bill.decision]), state && tag(STATE[state.state]),
       halted && bill.decision !== 'cancelled' && tag(['Stopped', 'rux--tag--warm-gray']),

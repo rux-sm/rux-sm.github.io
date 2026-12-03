@@ -53,8 +53,8 @@
   'use strict';
 
   const PALETTES = [
-    { id: 'sprites', name: 'Sprites', url: '/sprites/palette.json', free: true, space: 'srgb' },
-    { id: 'sprites-p3', name: 'Sprites P3', url: '/sprites/palette.json', free: true, space: 'display-p3', vivid: true },
+    { id: 'sprites', name: 'Paint', url: '/sprites/palette.json', free: true, space: 'srgb' },
+    { id: 'sprites-p3', name: 'Paint P3', url: '/sprites/palette.json', free: true, space: 'display-p3', vivid: true },
   ];
 
   const PRESETS = {

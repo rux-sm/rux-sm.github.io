@@ -454,7 +454,7 @@
         {
           "key": "Preferences.OverrideSaveDataFolder",
           "value": "false",
-          "why": "Saves sit in its own folder on the Mac, where Emu carries them to and from Supabase."
+          "why": "Saves sit in its own folder on the Mac, where Games carries them to and from Supabase."
         },
         {
           "key": "Preferences.SaveDataFolder",
@@ -625,7 +625,7 @@
         {
           "key": "ports.qt/savegamePath",
           "value": "{home}/saves",
-          "why": "Saves sit in mGBA's own folder on the Mac, where Emu carries them to and from Supabase."
+          "why": "Saves sit in mGBA's own folder on the Mac, where Games carries them to and from Supabase."
         },
         {
           "key": "ports.qt/savestatePath",
@@ -758,7 +758,7 @@
       "manages": [],
       "notes": [
         "It runs in Apple's sandbox, so a game is opened with it as the Finder does, and its folder is inside its container.",
-        "Its window writes its own values back when it starts a game or quits, so Emu quits a window left open with no game before writing its choices.",
+        "Its window writes its own values back when it starts a game or quits, so Games quits a window left open with no game before writing its choices.",
         "It runs each game in a second process, gopher64-cli, which ignores a quit request; it writes a save a second after the game does.",
         "It names a save by the game's header title and the SHA-256 of its file."
       ],
@@ -891,7 +891,7 @@
         {
           "key": "SaveFilePath",
           "value": "{home}/saves",
-          "why": "Saves sit in its own folder on the Mac, where Emu carries them to and from Supabase."
+          "why": "Saves sit in its own folder on the Mac, where Games carries them to and from Supabase."
         },
         {
           "key": "SavestatePath",
@@ -1066,7 +1066,7 @@
         {
           "key": "Data%20Storage/sdmc_directory",
           "value": "{home}/sdmc/",
-          "why": "Its SD card sits in its own folder on the Mac, where Emu carries each game's saves to and from Supabase."
+          "why": "Its SD card sits in its own folder on the Mac, where Games carries each game's saves to and from Supabase."
         },
         {
           "key": "Data%20Storage/nand_directory",
@@ -1080,7 +1080,7 @@
         }
       ],
       "notes": [
-        "It reads a setting only when the default mark beside it is off, so Emu turns that mark off beside each setting it writes.",
+        "It reads a setting only when the default mark beside it is off, so Games turns that mark off beside each setting it writes.",
         "Opened with a storage folder missing, it puts its own back into its settings and saves there from then on.",
         "Its SD card and console storage folders count only with use_custom_storage on.",
         "It writes a save as the game does."
@@ -1261,7 +1261,7 @@
         {
           "key": "MemoryCards/Directory",
           "value": "{home}/memcards",
-          "why": "Memory cards sit in its own folder on the Mac, where Emu carries them to and from Supabase."
+          "why": "Memory cards sit in its own folder on the Mac, where Games carries them to and from Supabase."
         },
         {
           "key": "Folders/SaveStates",
@@ -1474,7 +1474,7 @@
         {
           "key": "Folders/MemoryCards",
           "value": "{home}/memcards",
-          "why": "Memory cards sit in its own folder on the Mac, where Emu carries them to and from Supabase."
+          "why": "Memory cards sit in its own folder on the Mac, where Games carries them to and from Supabase."
         },
         {
           "key": "Folders/SaveStates",
@@ -1662,7 +1662,7 @@
         {
           "key": "Core/GCIFolderAPath",
           "value": "",
-          "why": "With no folder named, GameCube saves sit in Dolphin's own, where Emu carries them to and from Supabase."
+          "why": "With no folder named, GameCube saves sit in Dolphin's own, where Games carries them to and from Supabase."
         },
         {
           "key": "General/NANDRootPath",
@@ -1803,7 +1803,7 @@
         {
           "key": "mlc_path",
           "value": "{home}/mlc01",
-          "why": "Its console storage sits in its own folder on the Mac, where Emu carries each game's saves to and from Supabase."
+          "why": "Its console storage sits in its own folder on the Mac, where Games carries each game's saves to and from Supabase."
         },
         {
           "key": "check_update",
@@ -2091,7 +2091,7 @@
         {
           "key": "sys.files.hdd_path",
           "value": "{home}/disk/xbox_hdd.qcow2",
-          "why": "Its hard disk image sits in its own folder on the Mac, where Emu carries it to and from Supabase."
+          "why": "Its hard disk image sits in its own folder on the Mac, where Games carries it to and from Supabase."
         },
         {
           "key": "sys.files.eeprom_path",

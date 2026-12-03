@@ -21,7 +21,10 @@ payment is typed twice.
   Online is the office's QuickBooks.
 - **The Online company is past Intuit's window for bringing a Desktop file
   in,** which is 90 days from sign-up, or 180 when an accountant does it, so
-  the move needs one of the routes in Questions before anything else.
+  the move needs one of the routes in Questions.
+- **The scheduler's side is built and proven before the move,** against the
+  practice company Intuit gives every developer account, so only the first
+  real invoice waits for Online to be the office's QuickBooks.
 - **What the office types twice today is four things:** the estimate, pasted
   from the Billing tab's Copy for QuickBooks and marked on the bar menu; the
   invoice, typed into QuickBooks and then its number, amount and day on the
@@ -55,6 +58,13 @@ payment is typed twice.
   `quickbooks_connection`, with no rule and no grant, so only the function's
   service role reaches it. The app's own id and secret are function secrets
   set in the dashboard.
+- **The function builds the invoice with the pages' own rules,**
+  `scheduler/quickbooks/rules.ts`, joined from `trip-shape.js`,
+  `quote-text.js`, `saved-quote.js` and `billing.js` by a build tool, as the
+  connector's `rules.ts` is, so the quote's words have one copy.
+- **A practice connection never writes a trip.** The connection says whether
+  it is the practice company or the real one, and against the practice one
+  Create shows what QuickBooks made and saves nothing.
 - **The scheduler does this itself, not through Intuit's connector for
   Claude,** because the office presses Invoice on the board with no Claude
   session open.
@@ -116,11 +126,11 @@ payment is typed twice.
 - **A payment read from QuickBooks is a `trip_payments` row with `qb_id`,**
   its amount, day, method and check number. The editor shows it and does not
   edit it. A payment that pays several invoices is a row on each trip, for
-  that invoice's share.
+  that invoice's share. Paid, Balance, the trip's billing status and Balance
+  due at close-out all follow from the rows, as they do from typed ones.
 - **The function works out what a payment changes,** `confirmed`,
   `balance_paid` and `date_paid`, by the rules in `scheduler/billing.js`,
-  built into it as the connector's `rules.ts` is, because no editor Save
-  happens when QuickBooks sends a payment.
+  because no editor Save happens when QuickBooks sends a payment.
 - **Changes arrive three ways.** QuickBooks tells the function the moment an
   invoice or a payment changes; a nightly run asks for everything changed
   since the last, as `samsara-night` does, so a missed message is caught; and
@@ -157,9 +167,6 @@ payment is typed twice.
   item lists from spreadsheets and start invoices on a chosen day, which
   leaves every old invoice in Desktop. The office's accountant should weigh
   in, because the first two carry the whole history and the third does not.
-- Where should a payment be typed, QuickBooks or the trip? Recommended:
-  QuickBooks, and the trip shows it. The other way round, the Billing tab
-  sends it to QuickBooks and someone still chooses the deposit account there.
 - Should QuickBooks still get an estimate for each quote? Recommended: no,
   because the customer signs the scheduler's printed quote and an estimate
   changes nothing in the books. If yes, the scheduler makes it from the same
@@ -175,31 +182,33 @@ payment is typed twice.
 
 ## Tasks
 
-- [ ] The office moves its books to Online by the route chosen: a backup,
-      then Desktop's Export to QuickBooks Online or the two lists brought in,
-      then the invoice form set up again with its three custom fields, PO
-      number first.
-- [ ] Read the moved company through a practice call: whether invoice numbers
-      carried on, the five items' names, the custom fields' names, and that
-      each `qb_name` finds one customer.
-- [ ] Make the Intuit developer account and the private app, answer its
-      questionnaire, and write the privacy and terms pages it asks for on the
-      company website.
+- [ ] Make the Intuit developer account and the private app, with its
+      practice company and practice keys set as the function's secrets.
 - [ ] Show rux the SQL for `quickbooks_connection`, `customers.qb_id`,
       `trip_invoices.qb_id` and its sending mark, and `trip_payments.qb_id`,
       and apply it on a yes.
 - [ ] Build the `quickbooks` function's connect, callback, disconnect and key
       renewal, with `scheduler/tools/check-quickbooks.mjs` running it against
       a stand-in, and Connect QuickBooks on the Settings page.
-- [ ] Fill `qb_id` from `qb_name`, add the Customers page's link and Add to
-      QuickBooks, and drop `qb_name`.
 - [ ] Build the invoice from `saved-quote.js` in the function, and settle in
       the practice company how a no-tax line, a discount, a line break in a
       description and a repeated create each come out.
 - [ ] Put the invoice's preview and Create on the bar menu's Invoice and the
       Billing tab's Invoices row, with the PDF filed on the trip.
 - [ ] Read invoices and payments back: the Billing tab's ask, the nightly
-      run, and QuickBooks' own messages, with payments shown and not edited.
+      run, and QuickBooks' own messages, with payments shown and not edited,
+      proven by a payment received in the practice company.
+- [ ] The office moves its books to Online by the route chosen: a backup,
+      then Desktop's Export to QuickBooks Online or the two lists brought in,
+      then the invoice form set up again with its three custom fields, PO
+      number first.
+- [ ] Write the privacy and terms pages on the company website and answer
+      Intuit's questionnaire for the real keys.
+- [ ] Read the moved company: whether invoice numbers carried on, the five
+      items' names, the custom fields' names, and that each `qb_name` finds
+      one customer.
+- [ ] Fill `qb_id` from `qb_name`, add the Customers page's link and Add to
+      QuickBooks, and drop `qb_name`.
 - [ ] Turn the QuickBooks page's Match to read QuickBooks, and save `qb_id`
       on a match.
 - [ ] Make the first real invoice on rux's yes, then take out the file route

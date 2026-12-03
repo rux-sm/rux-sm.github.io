@@ -411,14 +411,13 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    it has none; at the tile's right edge its cartridge or disc, as tall;
    under them one line, when it was last played, its save and its
    version, 8px under the logo and 16px over the tile's foot; behind them, its fan
-   art covering the tile up to the cartridge, strongest towards the top right, at half its
-   strength, and fading to the left, where the logo and the facts are, and
-   to nothing at the foot, so the picture runs down into the wall's own
+   art from edge to edge, whole over its top half and fading to nothing
+   at the foot, so the picture runs down into the wall's own
    fill with no edge; none where libretro has none, and faded
    where this Mac lacks the game, the logo and the cartridge whole either
    way. The tile stacks its picture between its
    own background and its words. */
-.emu-chosen { --emu-logo: 10rem; --emu-media: 12.5rem; --emu-art-down: linear-gradient(to bottom, rgb(0 0 0 / .7), rgb(0 0 0 / .5) 25%, rgb(0 0 0 / .26) 55%, rgb(0 0 0 / .08) 85%, transparent); --emu-art-across: linear-gradient(to right, rgb(0 0 0 / .08), rgb(0 0 0 / .35) 45%, rgb(0 0 0) 75%); position: relative; z-index: 0; min-inline-size: 0; margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--emu-tile-radius, 0) var(--emu-tile-radius, 0) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(var(--emu-logo), 1fr) auto; grid-template-areas: "name media" "main main"; align-items: center; container-type: inline-size; gap: var(--rux-spacing-03) var(--rux-spacing-06); padding: var(--rux-spacing-05); }
+.emu-chosen { --emu-logo: 10rem; --emu-media: 12.5rem; --emu-art-down: linear-gradient(to bottom, rgb(0 0 0), rgb(0 0 0) 45%, rgb(0 0 0 / .5) 72%, transparent); position: relative; z-index: 0; min-inline-size: 0; margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--emu-tile-radius, 0) var(--emu-tile-radius, 0) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(var(--emu-logo), 1fr) auto; grid-template-areas: "name media" "main main"; align-items: center; container-type: inline-size; gap: var(--rux-spacing-03) var(--rux-spacing-06); padding: var(--rux-spacing-05); }
 /* LOADING: the panes stand from the first paint, Carbon's skeletons
    in the shapes of what fills them: a block a console, the console's logo,
    the game's logo, a block 96px tall in the middle of its row, and the
@@ -446,12 +445,12 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-chosen[hidden], .emu-pad[hidden] { display: none; }
 .emu-chosen__frame { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .emu-chosen__art { position: absolute; inset: 0; display: flex; }
-.emu-chosen__art img { display: block; block-size: 100%; inline-size: 100%; object-fit: cover; object-position: top; mask-image: var(--emu-art-down), var(--emu-art-across); mask-composite: intersect; }
+.emu-chosen__art img { display: block; block-size: 100%; inline-size: 100%; object-fit: cover; object-position: top; mask-image: var(--emu-art-down); }
 .emu-chosen__art img:not([src]) { visibility: hidden; }
 /* The clip, laid over the fan art and held as the fan art is, fades in on
    Carbon's productive entrance as the fan art fades out on its exit, each
    over fast-02, the time Carbon gives a fade. */
-.emu-chosen__art video { position: absolute; inset: 0; display: block; block-size: 100%; inline-size: 100%; object-fit: cover; mask-image: var(--emu-art-down), var(--emu-art-across); mask-composite: intersect; opacity: 0; transition: opacity 110ms cubic-bezier(0, 0, 0.38, 0.9); }
+.emu-chosen__art video { position: absolute; inset: 0; display: block; block-size: 100%; inline-size: 100%; object-fit: cover; mask-image: var(--emu-art-down); opacity: 0; transition: opacity 110ms cubic-bezier(0, 0, 0.38, 0.9); }
 .emu-chosen__art img { transition: opacity 110ms cubic-bezier(0.2, 0, 1, 0.9); }
 .emu-chosen__art--clip video { opacity: 1; }
 .emu-chosen .emu-chosen__art.emu-chosen__art--clip img { opacity: 0; }
@@ -460,12 +459,6 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    logo's row and in the middle of a column 200px wide. */
 .emu-chosen__media { grid-area: media; align-self: stretch; position: relative; inline-size: var(--emu-media); pointer-events: none; }
 .emu-chosen__media[hidden] { display: none; }
-/* Beside a cartridge the backdrop is gone before the cartridge's column
-   begins, fading out over the last two fifths of its room, so the cartridge stands on
-   the tile itself and nothing in the backdrop's picture runs under it.
-   Its stops are shares of the room the backdrop has, so they keep their
-   order in a narrow tile and no step shows. */
-.emu-chosen:has(.emu-chosen__media:not([hidden])) { --emu-art-room: calc(100% - var(--emu-media) - 1rem); --emu-art-across: linear-gradient(to right, rgb(0 0 0 / .08), rgb(0 0 0 / .35) calc(var(--emu-art-room) * .4), rgb(0 0 0) calc(var(--emu-art-room) * .6), rgb(0 0 0 / .65) calc(var(--emu-art-room) * .76), rgb(0 0 0 / .22) calc(var(--emu-art-room) * .9), transparent var(--emu-art-room)); }
 /* A cartridge not fetched yet draws no outline of its own. */
 .emu-chosen__media img:not([src]) { visibility: hidden; }
 .emu-chosen__media img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: center; }

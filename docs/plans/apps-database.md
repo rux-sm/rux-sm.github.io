@@ -96,8 +96,7 @@ is up.
 
 ## Tasks
 
-- [ ] Turn on the log-in captcha for `ruxio-apps` with the same Turnstile
-      secret, and give it the email templates `ruxio-scheduler` has, if
+- [ ] Give `ruxio-apps` the email templates `ruxio-scheduler` has, if
       those were changed from Supabase's.
 - [ ] Give the Games home server a secret key of `ruxio-apps` in TrueNAS and
       restart its `games` app, and store one in this Mac's Keychain for

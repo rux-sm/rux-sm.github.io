@@ -2484,6 +2484,11 @@
   // THE KEYBOARD moves over the covers as a controller does: an arrow takes
   // the focus to the nearest cover that way, Enter chooses it, and Enter on
   // the chosen game is its next move, Play or Download.
+  // THE ROW OVER THE COVERS IS FILLED ONCE THE CHOSEN GAME HAS SCROLLED AWAY:
+  // until then the game's picture shows behind it, and from then covers
+  // pass under it.
+  const wallBox = $('emu-games').parentElement;
+  wallBox.addEventListener('scroll', () => wallBox.classList.toggle('emu-games__scroll--past', wallBox.scrollTop > $('emu-chosen').offsetHeight), { passive: true });
   $('emu-games').addEventListener('keydown', e => {
     const at = e.target.closest?.('.emu-cover');
     if (!at || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;

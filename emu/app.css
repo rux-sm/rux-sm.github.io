@@ -311,11 +311,15 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    games the wall shows, in the secondary text colour, and Sort, Design's
    small inline dropdown, at the row's end, its list opening over the
    covers. While the page loads the row keeps its room and shows nothing.
-   The row stays at the wall's top as the wall scrolls, on the pane's own
-   fill from edge to edge, so the chosen game's picture fades into it and
-   a cover passing under it is cut at its foot. The covers stand 16px
-   under it. */
-.emu-games__head { position: sticky; inset-block-start: 0; z-index: 1; margin-inline: calc(-1 * var(--rux-spacing-05)); padding: var(--rux-spacing-05); background: var(--rux-layer-01); border-radius: var(--emu-tile-radius, 0) var(--emu-tile-radius, 0) 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-05); min-block-size: var(--rux-layout-size-height-sm); }
+   The row stays at the wall's top as the wall scrolls. Until the chosen
+   game has scrolled away it has no fill, and the game's picture runs on
+   behind it; from then, which library.js marks --past, it is on the
+   pane's own fill from edge to edge, so a cover passing under it is cut
+   at its foot. The fill comes and goes on Carbon's productive curve over
+   fast-02. The covers stand 16px under it. */
+.emu-games__head { position: sticky; inset-block-start: 0; z-index: 1; margin-inline: calc(-1 * var(--rux-spacing-05)); padding: var(--rux-spacing-05); background-color: transparent; border-radius: var(--emu-tile-radius, 0) var(--emu-tile-radius, 0) 0 0; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-05); min-block-size: var(--rux-layout-size-height-sm); }
+.emu-games__scroll--past .emu-games__head { background-color: var(--rux-layer-01); }
+@media (prefers-reduced-motion: reduce) { .emu-games__head { transition: none; } }
 .emu-show { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-wrap: wrap; gap: var(--rux-spacing-03); }
 /* Show is as wide as its tags in one line where the row has the room, so
    the row's end goes under it before a tag is squeezed. The row's end, kept together and wrapping under Show where both do not
@@ -411,13 +415,15 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    it has none; at the tile's right edge its cartridge or disc, as tall;
    under them one line, when it was last played, its save and its
    version, 8px under the logo and 16px over the tile's foot; behind them, its fan
-   art from edge to edge, whole over its top half and fading to nothing
-   at the foot, so the picture runs down into the wall's own
-   fill with no edge; none where libretro has none, and faded
+   art from edge to edge, whole over its top third and fading to nothing
+   behind the row under the tile, so the picture runs down into the wall's
+   own fill with no edge; the logo and the cartridge each cast a soft
+   shadow on it, in the theme's shadow colour, so they stand off the
+   picture; none where libretro has none, and faded
    where this Mac lacks the game, the logo and the cartridge whole either
    way. The tile stacks its picture between its
    own background and its words. */
-.emu-chosen { --emu-logo: 10rem; --emu-media: 12.5rem; --emu-art-down: linear-gradient(to bottom, rgb(0 0 0), rgb(0 0 0) 45%, rgb(0 0 0 / .5) 72%, transparent); position: relative; z-index: 0; min-inline-size: 0; margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--emu-tile-radius, 0) var(--emu-tile-radius, 0) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(var(--emu-logo), 1fr) auto; grid-template-areas: "name media" "main main"; align-items: center; container-type: inline-size; gap: var(--rux-spacing-03) var(--rux-spacing-06); padding: var(--rux-spacing-05); }
+.emu-chosen { --emu-logo: 10rem; --emu-media: 12.5rem; --emu-art-down: linear-gradient(to bottom, rgb(0 0 0), rgb(0 0 0) 35%, rgb(0 0 0 / .42) 77%, transparent); position: relative; z-index: 0; min-inline-size: 0; margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--emu-tile-radius, 0) var(--emu-tile-radius, 0) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(var(--emu-logo), 1fr) auto; grid-template-areas: "name media" "main main"; align-items: center; container-type: inline-size; gap: var(--rux-spacing-03) var(--rux-spacing-06); padding: var(--rux-spacing-05); }
 /* LOADING: the panes stand from the first paint, Carbon's skeletons
    in the shapes of what fills them: a block a console, the console's logo,
    the game's logo, a block 96px tall in the middle of its row, and the
@@ -443,7 +449,9 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-library--loading .emu-games__scroll { overflow-y: hidden; }
 .emu-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--emu-box, 3 / 4); }
 .emu-chosen[hidden], .emu-pad[hidden] { display: none; }
-.emu-chosen__frame { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+/* The picture's frame reaches 64px under the tile, the height of the row
+   that stands there, so the picture ends behind that row. */
+.emu-chosen__frame { position: absolute; inset: 0 0 -4rem; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .emu-chosen__art { position: absolute; inset: 0; display: flex; }
 .emu-chosen__art img { display: block; block-size: 100%; inline-size: 100%; object-fit: cover; object-position: top; mask-image: var(--emu-art-down); }
 .emu-chosen__art img:not([src]) { visibility: hidden; }
@@ -461,6 +469,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-chosen__media[hidden] { display: none; }
 /* A cartridge not fetched yet draws no outline of its own. */
 .emu-chosen__media img:not([src]) { visibility: hidden; }
+.emu-chosen__name img, .emu-chosen__media img { filter: drop-shadow(0 .375rem .875rem var(--rux-shadow)) drop-shadow(0 1px 3px var(--rux-shadow)); }
 .emu-chosen__media img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: center; }
 /* The line's row is one line of label-01 tall, 16px, whatever stands in
    it, so no game's tile is taller than another's. */

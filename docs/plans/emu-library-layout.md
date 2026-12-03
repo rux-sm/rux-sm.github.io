@@ -69,9 +69,6 @@ None open.
 
 ## Tasks
 
-- [ ] Move the chosen game into the right pane and the console's wordmark
-      into the wall's header and row, at every width and without the
-      helper; the blurred strip behind the row goes.
 - [ ] Put the console's moves in a menu at the row's end, and Set up in the
       header of a console not set up; the pane's Settings part goes.
 - [ ] Add About to the game's pane with More, move Favorite beside the

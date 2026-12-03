@@ -215,12 +215,22 @@
               <div class="games-pane__head"><h2 class="games-pane__label" id="games-lists-h">Playlists</h2><button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm games-pane__move" id="games-list-new">New</button></div>
               <ul class="games-lists" role="list" id="games-lists" aria-labelledby="games-lists-h"></ul>
             </nav>
-            <!-- The chosen console: its logo, in its own colours where it has
-                 them, on its two tones; its controllers, a row for each one
-                 playing or one saying how to join; its settings; then the
-                 strip, the page's one place for words. -->
-            <div class="emu-console" id="emu-console" role="group" aria-label="Console">
-              <div class="games-console__logo" id="games-console-logo"><span class="rux--skeleton__text games-skel-title" aria-hidden="true"></span></div>
+            <!-- The chosen game: over its fan art its logo and, in the
+                 corner, its cartridge or disc; its name in words over who
+                 made it; its console's controllers, a row for each one
+                 playing and one saying how to join; its console's settings;
+                 then the strip, the page's one place for words. Its moves
+                 are in the bar at the window's foot. -->
+            <div class="games-game" id="games-game" role="group" aria-labelledby="games-chosen-name">
+              <div class="games-chosen" id="games-chosen">
+                <div class="games-chosen__frame"><div class="games-chosen__art" id="games-chosen-art"></div></div>
+                <div class="games-chosen__logo" id="games-chosen-logo"><span class="rux--skeleton__text games-skel-name" aria-hidden="true"></span></div>
+                <div class="games-chosen__media" id="games-chosen-media" hidden></div>
+              </div>
+              <div class="games-game__title">
+                <h2 class="games-game__name" id="games-chosen-name"></h2>
+                <p class="games-game__by" id="games-chosen-by"></p>
+              </div>
               <section class="games-pad" id="games-pad" aria-labelledby="games-pad-h">
                 <h2 class="games-pane__label" id="games-pad-h">Controllers</h2>
                 <ul class="games-pad__list" role="list" id="games-pad-list">
@@ -242,26 +252,22 @@
             <!-- The handles that drag a side pane wider or narrower, Design's,
                  one in the gap at each pane's inner edge. -->
             <div class="frame-resize games-resize games-resize--picker" id="games-resize-picker"></div>
-            <div class="frame-resize games-resize games-resize--console" id="games-resize-console"></div>
-            <section class="games-games" aria-labelledby="games-games-h">
+            <div class="frame-resize games-resize games-resize--game" id="games-resize-game"></div>
+            <section class="games-games" id="games-wall" aria-labelledby="games-games-h">
               <h2 class="rux--visually-hidden" id="games-games-h">Games</h2>
               <div class="games-games__scroll">
-                <!-- The chosen game, at the top of the wall and scrolling away with
-                     the covers, over its fan art: its logo at the top,
-                     its name in words where it has none; in its top right corner its cartridge or disc. Its moves are
-                     in the bar at the window's foot, and what the scan looked up in About. -->
-                <div class="games-chosen" id="games-chosen" role="group" aria-labelledby="games-chosen-name">
-                  <h2 class="games-chosen__name" id="games-chosen-name"><span class="rux--skeleton__text games-skel-name" aria-hidden="true"></span></h2>
-                  <div class="games-chosen__frame"><div class="games-chosen__art" id="games-chosen-art"></div></div>
-                  <div class="games-chosen__media" id="games-chosen-media" hidden></div>
-                </div>
-                <!-- Over the covers: Show, which of the games the wall shows; then
-                     Play next, how many games, and Sort, the order they stand
-                     in. library.js fills them, and behind them the chosen
-                     game's fan art, blurred to its colours, shown once the
-                     game has scrolled away. -->
+                <!-- What the wall holds, at its top and scrolling away with
+                     the covers: the chosen console's logo, in its own colours
+                     where it has them, on its two tones; or the chosen
+                     playlist's picture beside its name. -->
+                <div class="games-console__logo" id="games-console-logo"><span class="rux--skeleton__text games-skel-title" aria-hidden="true"></span></div>
+                <!-- Over the covers: the console's logo again, small, once
+                     the one over it has scrolled away; Show, which of the
+                     games the wall shows; then Play next, how many games,
+                     and Sort, the order they stand in. library.js fills
+                     them. -->
                 <div class="games-games__head">
-                  <div class="games-games__strip" id="games-games-strip" aria-hidden="true"></div>
+                  <div class="games-console__badge" id="games-console-badge" aria-hidden="true"></div>
                   <div class="games-show" role="group" aria-label="Show" id="games-shows"></div>
                   <div class="games-games__end">
                     <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm" id="games-next" hidden>Play next</button>

@@ -334,9 +334,9 @@
   // own label: a button a console with games, its
   // drawing in pixels from brand/consoles/, or its name where that does not
   // load, the chosen one pressed. One not set up is faded, and one being set
-  // up or removed fades on and off, here and in the chosen console's logo,
-  // which shakes its head when the console refuses.
-  const kitOf = system => (system === chosen ? $('games-console-logo') : null);
+  // up or removed fades on and off, here and in the chosen console's logo
+  // over its games, which shakes its head when the console refuses.
+  const kitOf = system => (system === chosen && !playlist ? $('games-console-logo') : null);
   function renderConsoles() {
     const tile = system => {
       const state = stateOf(system);
@@ -362,8 +362,9 @@
     renderConsole();
   }
   // A CONSOLE'S TONES, from brand/tones.json: the colour of its top and the
-  // darker one of its foot, which its logo's place blends from one to the
-  // other; a console with none stands on the tile's own layer. The logo is
+  // darker one of its foot, which its logo's place over its games, and the
+  // small one in the row under it, blend from one to the other; a console
+  // with none, and a playlist, stand on the wall's own layer. The logo is
   // drawn in whichever of the theme's two text colours, its own or its
   // inverse, shows better on the top tone, and again when the theme changes.
   let tones = {};
@@ -373,8 +374,8 @@
     .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
   const shows = (a, b) => (Math.max(lightOf(a), lightOf(b)) + 0.05) / (Math.min(lightOf(a), lightOf(b)) + 0.05);
   function toneTile() {
-    const tile = $('emu-console');
-    const pair = tones[chosen];
+    const tile = $('games-wall');
+    const pair = playlist ? null : tones[chosen];
     tile.classList.toggle('games-console--toned', Boolean(pair));
     tile.style.setProperty('--games-tone-top', pair?.[0] ?? '');
     tile.style.setProperty('--games-tone-foot', pair?.[1] ?? '');
@@ -386,24 +387,44 @@
     probe.remove();
   }
   new MutationObserver(toneTile).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  // The chosen console: its button pressed among the consoles and its name
-  // beside their heading, but while a playlist is chosen; its logo, in its
-  // own colours where brand/wordmarks/ has them, else its name; then its
-  // tones and its settings.
+  // The chosen console: its button pressed among the consoles, but while a
+  // playlist is chosen; over its games its logo, in its own colours where
+  // brand/wordmarks/ has them, else its name, from the wall's left edge, and
+  // the same logo small in the row under it; then its tones and its
+  // settings. A chosen playlist stands there in the console's place: its
+  // picture beside its name, and its picture small in the row.
   function renderConsole() {
     if (!chosen) return;
     const state = stateOf(chosen);
     const name = R.systemName(chosen);
     for (const b of $('games-picker').querySelectorAll('[data-console]')) b.setAttribute('aria-pressed', String(!playlist && b.dataset.console === chosen));
     const label = $('games-console-logo');
-    label.dataset.console = chosen;
-    label.className = `games-console__logo${BUSY[state] ? ` games-kit--${state}` : ''}`;
-    label.title = BUSY[state]?.(chosen) ?? '';
-    const line = el('span', 'games-option games-option--logo');
-    line.append(wordmarkOf(chosen) ?? el('span', 'games-option__name', name));
-    if (wordmarkOf(chosen)) line.append(el('span', 'rux--visually-hidden', name));
-    if (state === 'away') line.append(el('span', 'rux--visually-hidden', ', not set up'));
-    label.replaceChildren(line);
+    const badge = $('games-console-badge');
+    const list = ownOf(playlist);
+    if (list) {
+      delete label.dataset.console;
+      label.className = 'games-console__logo games-console__logo--list';
+      label.title = '';
+      const line = el('span', 'games-option games-option--list');
+      line.append(listPicture(list), el('span', 'games-option__name', list.name));
+      redraw(label, line);
+      redraw(badge, listPicture(list));
+    } else {
+      label.dataset.console = chosen;
+      label.className = `games-console__logo${BUSY[state] ? ` games-kit--${state}` : ''}`;
+      label.title = BUSY[state]?.(chosen) ?? '';
+      const drawLogo = () => {
+        const drawn = wordmarkOf(chosen);
+        drawn?.setAttribute('preserveAspectRatio', 'xMinYMid meet');
+        return drawn;
+      };
+      const line = el('span', 'games-option games-option--logo');
+      line.append(drawLogo() ?? el('span', 'games-option__name', name));
+      if (wordmarkOf(chosen)) line.append(el('span', 'rux--visually-hidden', name));
+      if (state === 'away') line.append(el('span', 'rux--visually-hidden', ', not set up'));
+      label.replaceChildren(line);
+      badge.replaceChildren(drawLogo() ?? el('span', 'games-option__name', name));
+    }
     toneTile();
     renderSettings();
   }
@@ -419,7 +440,7 @@
   let paneWidths = {};
   try { paneWidths = JSON.parse(localStorage.getItem(PANES) || '{}') || {}; } catch { /* a browser that keeps nothing starts with the window's widths */ }
   const keepPanes = () => { try { localStorage.setItem(PANES, JSON.stringify(paneWidths)); } catch { /* they last until the page closes */ } };
-  const paneOf = side => $(side === 'left' ? 'games-picker' : 'emu-console');
+  const paneOf = side => $(side === 'left' ? 'games-picker' : 'games-game');
   const paneWidth = side => paneOf(side).getBoundingClientRect().width;
   function paneLimits(side) {
     const gap = parseFloat(getComputedStyle(body).columnGap) || 0;
@@ -430,7 +451,7 @@
   const holdPanes = () => {
     for (const side of ['left', 'right']) if (paneWidths[side]) setPane(side, Math.min(paneWidths[side], paneLimits(side).max));
   };
-  const handles = ['left', 'right'].map(side => window.Rux.frameResize.attach($(side === 'left' ? 'games-resize-picker' : 'games-resize-console'), {
+  const handles = ['left', 'right'].map(side => window.Rux.frameResize.attach($(side === 'left' ? 'games-resize-picker' : 'games-resize-game'), {
     label: side === 'left' ? 'Resize the consoles and playlists' : 'Resize the console',
     grows: side === 'left' ? 1 : -1,
     width: () => paneWidth(side),
@@ -716,7 +737,7 @@
   // it, else its first game's.
   const pictureOf = p => gamesIn(p).find(g => g.system === p.art_system && g.title === p.art_title) ?? gamesIn(p)[0];
   const pictureList = (p, g) => saved(() => R.data.setPlaylist(p.id, { art_system: g.system, art_title: g.title }),
-    () => { Object.assign(p, { art_system: g.system, art_title: g.title }); renderLists(); });
+    () => { Object.assign(p, { art_system: g.system, art_title: g.title }); renderLists(); renderConsole(); });
   const dropList = p => saved(async () => { if (ownArt.has(p.id)) await R.data.dropPlaylistArt(p.id); await R.data.dropPlaylist(p.id); },
     () => { own = own.filter(o => o !== p); ownArt.delete(p.id); dropping = null; renderGames(); });
   // A PICTURE OF ONE'S OWN for a playlist, chosen from this Mac's files: it
@@ -737,11 +758,11 @@
         bytes = await (await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.85))).arrayBuffer();
       } catch (error) { console.error(error); warn('That picture could not be read. Try another.'); return; }
       let sha1;
-      saved(async () => { sha1 = await R.data.putPlaylistArt(p.id, bytes); }, () => { ownArt.set(p.id, sha1); renderLists(); });
+      saved(async () => { sha1 = await R.data.putPlaylistArt(p.id, bytes); }, () => { ownArt.set(p.id, sha1); renderLists(); renderConsole(); });
     });
     pick.click();
   }
-  const dropArt = p => saved(() => R.data.dropPlaylistArt(p.id), () => { ownArt.delete(p.id); renderLists(); });
+  const dropArt = p => saved(() => R.data.dropPlaylistArt(p.id), () => { ownArt.delete(p.id); renderLists(); renderConsole(); });
   $('games-list-new').addEventListener('click', () => { naming = 'new'; wording = dropping = null; renderLists(); });
   function openListMenu(p, trigger) {
     const menu = $('games-list-menu');
@@ -781,13 +802,25 @@
     });
   }
   let listsSaid = '';
+  // A playlist's picture: its own where it has one, else its chosen game's
+  // fan art or its first game's, else the list's icon.
+  function listPicture(p) {
+    const mark = el('span', 'games-list__icon');
+    const first = pictureOf(p);
+    if (ownArt.has(p.id)) {
+      const img = Object.assign(el('img'), { alt: '', decoding: 'async' });
+      R.data.pictureUrl(ownArt.get(p.id)).then(url => { img.src = url; }, () => img.replaceWith(iconOf('#m-list')));
+      mark.append(img);
+    } else if (first) mark.append(R.backdrop(first, () => mark.append(iconOf('#m-list')))); else mark.append(iconOf('#m-list'));
+    return mark;
+  }
   function renderLists() {
     const rows = $('games-lists');
     const said = JSON.stringify([Boolean(helper), own.map(p => [p.id, p.name, ownArt.get(p.id) ?? (pictureOf(p) && keyOf(pictureOf(p)))]), naming, wording, dropping]);
     if (said !== listsSaid) {
       listsSaid = said;
       rows.replaceChildren(...own.map(p => {
-        const id = p.id, words = p.name, icon = '#m-list';
+        const id = p.id, words = p.name;
         if (naming === id) return field(p.name, name => renameList(p, name));
         if (wording === id) return field(p.words ?? '', words => wordList(p, words), { label: 'Playlist words', max: 200, words: true });
         const li = el('li', 'games-lists__row');
@@ -804,13 +837,7 @@
         const b = el('button', 'games-list');
         b.type = 'button';
         b.dataset.list = id;
-        const mark = el('span', 'games-list__icon');
-        const first = pictureOf(p);
-        if (ownArt.has(id)) {
-          const img = Object.assign(el('img'), { alt: '', decoding: 'async' });
-          R.data.pictureUrl(ownArt.get(id)).then(url => { img.src = url; }, () => img.replaceWith(iconOf(icon)));
-          mark.append(img);
-        } else if (first) mark.append(R.backdrop(first, () => mark.append(iconOf(icon)))); else mark.append(iconOf(icon));
+        const mark = listPicture(p);
         const main = el('span', 'games-row__main');
         main.append(el('span', 'games-list__name', words), el('span', 'games-row__sub'));
         b.append(mark, main);
@@ -942,10 +969,11 @@
     renderChosen();
   }
 
-  // THE CHOSEN GAME, over the wall: its name; its fan art behind it and its
+  // THE CHOSEN GAME, in its pane: its fan art behind its logo and its
   // cartridge or disc in its corner, the fan art faded where this Mac lacks
-  // it, and both fetched again only when the game changes, each staying as
-  // it was until the next game's has loaded. When it was last played, its
+  // it, and each fetched again only when the game changes, staying as
+  // it was until the next game's has loaded; under them its name in words
+  // over who made it. When it was last played, its
   // genre, players, year and version are in About this game. Its bar at the window's foot has its logo again in a
   // square, its name over who made it, the one next move and its save.
   const playedOf = g => {
@@ -987,20 +1015,16 @@
       artFor = game;
       waitClip();
       const g = game;
-      // The row over the covers shows the same picture, blurred to its colours.
-      const strip = $('games-games-strip');
-      showWhenLoaded(g, art, none => { const pic = R.backdrop(g, none); pic.addEventListener('load', () => { if (game === g) settle(strip, pic.cloneNode()); }, { once: true }); return pic; },
-        () => { settle(art); settle(strip); });
+      showWhenLoaded(g, art, none => R.backdrop(g, none), () => settle(art));
       const held = $('games-chosen-media');
       showWhenLoaded(g, held, none => { const pic = R.media(g, none); pic.addEventListener('load', () => { if (game === g) held.hidden = false; }); return pic; },
         () => { held.hidden = true; held.replaceChildren(); });
-      // The game's logo is its name, the name in words where it has none;
-      // either way the whole name rests under the pointer.
-      const name = $('games-chosen-name');
-      name.title = nameOf(g);
-      showWhenLoaded(g, name, none => R.logo(g, none), () => { name.textContent = nameOf(g); });
-      // The bar's square is the logo again, beside the name in words, so it
-      // is named for nothing; a game with no logo has no square.
+      // The game's logo stands over its name in words, so it is named for
+      // nothing; a game with no logo has its fan art alone there.
+      const logo = $('games-chosen-logo');
+      showWhenLoaded(g, logo, none => Object.assign(R.logo(g, none), { alt: '' }), () => settle(logo));
+      $('games-chosen-name').textContent = nameOf(g);
+      // The bar's square is the logo again; a game with no logo has no square.
       const square = $('games-foot-logo');
       showWhenLoaded(g, square, none => Object.assign(R.logo(g, none), { alt: '' }), () => settle(square));
       $('games-foot-name').textContent = $('games-foot-name').title = nameOf(g);
@@ -1236,14 +1260,15 @@
     const last = saves.filter(s => s.system === g.system && s.game === g.title).map(s => s.saved_at ?? '').sort().at(-1);
     return last ? `Saved ${R.date(last)}` : `Save kept in ${emulatorOf(g.system)}`;
   };
-  // UNDER THE CHOSEN GAME'S NAME IN THE BAR: what stands in the way of its
-  // move, that Download sets its console up too or why a download failed;
-  // else who made it.
+  // UNDER THE CHOSEN GAME'S NAME: in its pane who made it; in the bar what
+  // stands in the way of its move, that Download sets its console up too or
+  // why a download failed, else who made it.
   function writeFacts() {
     if (!game) return;
     const inWay = stateOf(game.system) === 'away' && !isHere(game) ? `Download sets up the ${R.systemName(game.system)} too`
       : stands(game).state === 'failed' ? stands(game).error : '';
     const { facts } = info.get(keyOf(game)) ?? {};
+    $('games-chosen-by').textContent = facts?.developer ?? '';
     $('games-foot-by').textContent = $('games-foot-by').title = inWay || (facts?.developer ?? '');
   }
   // A save's name over its note, its kind of save beside them, in the list.
@@ -1944,7 +1969,7 @@
 
   function render() {
     const mac = Boolean(helper);
-    for (const id of ['games-strip', 'games-console-settings', 'games-chosen', 'games-foot', 'games-pad']) $(id).hidden = !mac;
+    for (const id of ['games-strip', 'games-console-settings', 'games-foot', 'games-pad']) $(id).hidden = !mac;
     $('games-library').classList.toggle('games-library--mac', mac);
     // A Mac at a desk with no helper answering is told so, over the library, with the move that brings it.
     const absent = $('games-absent');
@@ -2070,9 +2095,9 @@
   // that counts controllers by place has every controller after player 1's
   // turned off before the game opens and on again once it has, so they
   // connect in player order. Saves that cannot be brought stop it, and the
-  // PLAY LIFTS THE GAME'S COVER INTO ITS TILE, once, as Play is first
-  // pressed: a copy of the cover grows from its place in the wall to the
-  // middle of the chosen game's tile and fades as it arrives, a large move
+  // PLAY LIFTS THE GAME'S COVER INTO ITS PANE, once, as Play is first
+  // pressed: a copy of the cover goes from its place in the wall to the
+  // middle of the chosen game's picture and fades as it arrives, a large move
   // on Carbon's expressive standard curve over slow-01, 400ms. Nothing
   // moves where motion is reduced or the cover is not in the wall.
   function rise(g) {
@@ -2493,11 +2518,11 @@
   // THE KEYBOARD moves over the covers as a controller does: an arrow takes
   // the focus to the nearest cover that way, Enter chooses it, and Enter on
   // the chosen game is its next move, Play or Download.
-  // THE ROW OVER THE COVERS IS FILLED ONCE THE CHOSEN GAME HAS SCROLLED AWAY:
-  // until then the game's picture shows behind it, and from then that
-  // picture's colours, and covers pass under it.
+  // THE ROW OVER THE COVERS NAMES THE CONSOLE ONCE ITS LOGO HAS SCROLLED
+  // AWAY: from then the row holds the logo small at its start, and covers
+  // pass under it.
   const wallBox = $('games-games').parentElement;
-  wallBox.addEventListener('scroll', () => wallBox.classList.toggle('games-games__scroll--past', wallBox.scrollTop > $('games-chosen').offsetHeight), { passive: true });
+  wallBox.addEventListener('scroll', () => wallBox.classList.toggle('games-games__scroll--past', wallBox.scrollTop > $('games-console-logo').offsetHeight), { passive: true });
   $('games-games').addEventListener('keydown', e => {
     const at = e.target.closest?.('.games-cover');
     if (!at || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;

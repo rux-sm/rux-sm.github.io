@@ -22,9 +22,9 @@ import { realpath, stat } from 'node:fs/promises';
 import { join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-// The project's address and publishable key, as /account.js has them; the key is not a secret.
-const SUPABASE_URL = 'https://udnmqhayzhrbltxzzhjw.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_w3h8Mtwam0ULemVKGKyBfw_DTbTaJIS';
+// ruxio-apps' address and publishable key, as /funnel.js has them; the key is not a secret.
+const SUPABASE_URL = 'https://ulhnzeebufqkeldmdxty.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_mCo2hHQVjCfkFcgzvZsfSA_cT_RRB55';
 const ORIGINS = 'https://rux-sm.github.io,http://localhost:8640,http://localhost:8641';
 
 const b64url = s => Buffer.from(s.replace(/-/g, '+').replace(/_/g, '/'), 'base64');

@@ -1,7 +1,8 @@
 /* ==========================================================================
-   login/app.js — the site's log-in page
+   login/app.js — the log-in pages, /login/ and /scheduler/login/
    --------------------------------------------------------------------------
-   An address opened without a log-in comes here as /login/?next=<address>.
+   An address opened without a log-in comes to its project's log-in page,
+   with ?next=<address>; account.js logs in to that project.
    After logging in, the account goes to that address when its access opens
    it, and otherwise to its landing: Home, or its one app when it has only one.
    window.Rux.access, from /funnel.js, decides both. Only a path on this site
@@ -20,13 +21,14 @@
   const access = window.Rux?.access;
   const account = window.Rux?.account;
 
-  // The remembered address: a path on this site, and never the log-in page.
+  // The remembered address: a path on this site, and never a page that opens
+  // without a log-in, such as a log-in page.
   const next = (() => {
     const raw = new URLSearchParams(location.search).get('next');
     if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.includes('\\')) return null;
     try {
       const url = new URL(raw, location.origin);
-      if (url.origin !== location.origin || url.pathname.startsWith('/login')) return null;
+      if (url.origin !== location.origin || access?.openPage(url.pathname)) return null;
       return url.pathname + url.search + url.hash;
     } catch { return null; }
   })();

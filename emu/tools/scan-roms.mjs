@@ -43,8 +43,8 @@ import saveRules from '../saves-rules.js';
 import scanSave from '../scan-save.js';
 
 const root = process.argv[2];
-// The project's address, as /account.js has it.
-const SUPABASE_URL = 'https://udnmqhayzhrbltxzzhjw.supabase.co';
+// ruxio-apps' address, as /funnel.js has it.
+const SUPABASE_URL = 'https://ulhnzeebufqkeldmdxty.supabase.co';
 if (!root || !fs.existsSync(path.join(root, 'roms')) || !process.argv.includes('--save') || !process.env.SUPABASE_KEY || !process.env.CACHE) {
   console.error('usage: CACHE=<folder> SUPABASE_KEY=<secret key> scan-roms.mjs <games folder holding roms/> --save');
   process.exit(1);

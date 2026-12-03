@@ -34,8 +34,8 @@ import { mkdir, readdir, readFile, rename, rm, stat, utimes, writeFile } from 'n
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-// The project's address, as /account.js has it.
-const SUPABASE_URL = 'https://udnmqhayzhrbltxzzhjw.supabase.co';
+// ruxio-apps' address, as /funnel.js has it.
+const SUPABASE_URL = 'https://ulhnzeebufqkeldmdxty.supabase.co';
 const BUCKET = 'emu-collection';
 // Each Emu table and the columns that order its rows, so a page never repeats one.
 const TABLES = { emu_files: 'path,carried_at', emu_games: 'system,title', emu_saves: 'system,name,kind,location',

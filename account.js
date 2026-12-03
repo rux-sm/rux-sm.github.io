@@ -2,9 +2,11 @@
    Rux Apps — ACCOUNT
    --------------------------------------------------------------------------
    Loads after Design's js/profile.js, and syncs window.Rux.profile on pages
-   that have the account panel. Holds the site's one Supabase client
-   and the log-in /login/ uses. A staff account is a Supabase user linked to a row
-   in public.profiles, which my_staff_profile() returns. There is no
+   that have the account panel. Holds the page's one Supabase client, for the
+   project /funnel.js names in window.Rux.project, and the log-in that
+   project's log-in page uses. On ruxio-scheduler a staff account is a
+   Supabase user linked to a row in public.profiles, which my_staff_profile()
+   returns; ruxio-apps has no staff. There is no
    anonymous session and no GitHub or Google log-in. Without a login, as in a
    local preview, these pages use the profile this browser keeps.
 
@@ -41,18 +43,16 @@
     return;
   }
 
-  const SUPABASE_URL = 'https://udnmqhayzhrbltxzzhjw.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_w3h8Mtwam0ULemVKGKyBfw_DTbTaJIS';
+  const project = window.Rux?.project;
+  if (!project) return;
+  const scheduler = project.name === 'scheduler';
   const TURNSTILE_SITE_KEY = '0x4AAAAAAEmfPE09UcbC-aRI';
   // The same rule as rux-ui's js/core/staff-username.js: a username is that
   // name on the reserved staff domain, which nobody can own; a full email
   // address is used as typed.
   const STAFF_EMAIL_DOMAIN = 'staff.invalid';
-  // STORAGE_KEY is supabase-js's own default for this project, which
-  // /funnel.js reads by name, so the two files cannot drift.
-  const STORAGE_KEY = 'sb-udnmqhayzhrbltxzzhjw-auth-token';
-
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storageKey: STORAGE_KEY } });
+  // The storage key is the one /funnel.js reads, so the two files cannot drift.
+  const sb = window.supabase.createClient(project.url, project.key, { auth: { storageKey: project.storageKey } });
   const profiles = () => sb.schema('platform').from('profiles');
 
   const usernameToEmail = input => {
@@ -90,9 +90,10 @@
     attempt();
   });
 
-  // The signed-in staff profile, or null for no session, an anonymous one, or
-  // an account with no linked profile.
+  // The signed-in staff profile, or null for no session, an anonymous one, an
+  // account with no linked profile, or a page on ruxio-apps.
   const staffProfile = async () => {
+    if (!scheduler) return null;
     const { data: { session } } = await sb.auth.getSession();
     if (!session || session.user.is_anonymous) return null;
     const { data, error } = await sb.rpc('my_staff_profile');
@@ -126,8 +127,9 @@
 
   /* THE PERSON'S AVATAR is Carbon's user-avatar: their photo when the profile
      has one, otherwise their initials on a colour. A staff account's name,
-     photo and colour are its public.profiles row, as rux-ui draws them; any
-     other account's name is the one the account panel keeps. */
+     photo and colour are its public.profiles row; any other account's name is
+     the one the account panel keeps. On ruxio-apps every account has a photo,
+     its path in platform.profiles.avatar. */
   const PHOTO_BUCKET = 'profile-photos';
   const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
   const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
@@ -163,7 +165,8 @@
   };
   const photoUrl = path => (path ? sb.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl : null);
 
-  // Who is logged in: { id, name, photoPath, colour, staff }, or null. Read once.
+  // Who is logged in: { id, name, photoPath, colour, staff, photos }, or null,
+  // where `photos` says whether this account can set a photo. Read once.
   let personPromise = null;
   const person = () => (personPromise ??= (async () => {
     const { data: { session } } = await sb.auth.getSession();
@@ -171,9 +174,16 @@
     let staff = null;
     try { staff = await staffProfile(); } catch { /* drawn from the account instead */ }
     if (staff) {
-      return { id: staff.id, name: staff.display_name, photoPath: staff.photo_path, colour: staff.avatar_color, staff: true };
+      return { id: staff.id, name: staff.display_name, photoPath: staff.photo_path, colour: staff.avatar_color, staff: true, photos: true };
     }
-    return { id: session.user.id, name: profile?.get().name ?? null, photoPath: null, colour: null, staff: false };
+    let photoPath = null;
+    if (!scheduler) {
+      try {
+        const { data: row } = await profiles().select('avatar').eq('id', session.user.id).maybeSingle();
+        photoPath = row?.avatar ?? null;
+      } catch { /* drawn with initials instead */ }
+    }
+    return { id: session.user.id, name: profile?.get().name ?? null, photoPath, colour: null, staff: false, photos: !scheduler };
   })());
 
   // Every avatar on the page, redrawn when the person changes.
@@ -213,12 +223,12 @@
     return true;
   };
 
-  // A staff member's own photo, stored and removed as rux-ui does:
-  // `<profile id>/photo-<milliseconds>.<extension>`, the old file first. Resolves
-  // null, or a sentence to show.
+  // The person's own photo: `<profile id>/photo-<milliseconds>.<extension>`,
+  // a staff member's in public.profiles and anyone's on ruxio-apps in
+  // platform.profiles.avatar. Resolves null, or a sentence to show.
   const setPhoto = async file => {
     const who = await person();
-    if (!who?.staff) return 'Only a staff account has a photo.';
+    if (!who?.photos) return 'Only a staff account has a photo.';
     if (file && !PHOTO_TYPES.includes(file.type)) return 'Choose a JPEG, PNG, WebP or GIF picture.';
     if (file && file.size > PHOTO_MAX_BYTES) return 'Choose a picture under 5 MB.';
     const bucket = sb.storage.from(PHOTO_BUCKET);
@@ -229,7 +239,9 @@
       const { error } = await bucket.upload(path, file, { contentType: file.type, upsert: false });
       if (error) return "The picture didn't upload. Try again.";
     }
-    const { error } = await sb.from('profiles').update({ photo_path: path }).eq('id', who.id);
+    const { error } = who.staff
+      ? await sb.from('profiles').update({ photo_path: path }).eq('id', who.id)
+      : await profiles().update({ avatar: path }).eq('id', who.id);
     if (error) {
       if (path) bucket.remove([path]).catch(() => {});
       return "The picture wasn't saved. Try again.";
@@ -286,8 +298,13 @@
       line.append(face, name);
       head.append(line);
       if (await showAvatar(face, 'md')) panel.prepend(head);
+      // The panel is the same markup on every page; Profile opens this
+      // project's Account page.
       const row = menu.querySelector('#rux-account-profile');
-      if (row) row.hidden = false;
+      if (row) {
+        row.querySelector('a')?.setAttribute('href', project.account);
+        row.hidden = false;
+      }
       // A name this browser keeps can change under the panel while it is open.
       if (who && !who.staff) profile.onChange(p => { name.textContent = p.name ?? ''; });
     } else {
@@ -296,7 +313,7 @@
         // with access opens.
         const link = document.createElement('a');
         link.className = 'rux--link rux--link--inline';
-        link.href = '/account/';
+        link.href = project.account;
         link.textContent = 'Account settings';
         panelButton.insertAdjacentElement('afterend', link);
       }
@@ -337,7 +354,10 @@
       await sb.auth.signOut().catch(() => {});
       location.reload();
     });
-    if (panelButton) panelButton.textContent = 'Log out';
+    if (panelButton) {
+      panelButton.textContent = 'Log out';
+      if (panelButton.tagName === 'A') panelButton.setAttribute('href', project.login);
+    }
 
     const uid = session.user.id;
     try {
@@ -395,13 +415,13 @@
      access is taken into the stored login and applied to this page. A request
      with no answer, as when offline, changes nothing. A login that ends while
      the page is open, as by Log out in another tab, goes to the log-in page
-     too. /login/ and /scheduler/share/ need no login, so they are not
-     checked, and nor is a page /funnel.js opened for a guest. */
+     too. The log-in pages and /scheduler/share/ need no login, so they are
+     not checked, and nor is a page /funnel.js opened for a guest. */
   const access = window.Rux?.access;
   const path = location.pathname;
   const guest = document.documentElement.hasAttribute('data-rux-guest');
-  if (access && !guest && !path.startsWith('/login/') && !path.startsWith('/scheduler/share/')) {
-    const loginAddress = () => `/login/?next=${encodeURIComponent(path + location.search + location.hash)}`;
+  if (access && !guest && !access.openPage(path)) {
+    const loginAddress = () => access.loginAddress(path + location.search + location.hash);
     const toLogin = async () => {
       await sb.auth.signOut({ scope: 'local' }).catch(() => {});
       location.replace(loginAddress());

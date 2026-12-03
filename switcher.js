@@ -9,13 +9,14 @@
   catch { return; }
   if (!Array.isArray(apps) || !apps.length) return;
   // THE LIST FOLLOWS THE ACCOUNT'S ACCESS: Home and the apps the login in this
-  // browser can open, by window.Rux.access from /funnel.js. With no login, as
-  // in a local preview without the lock, every app is listed.
+  // browser can open, by window.Rux.access from /funnel.js, which lists an app
+  // of the other database project, Home included, only for the owner. With no
+  // login, as in a local preview without the lock, every app is listed.
   const access = window.Rux?.access;
   const user = access?.storedUser();
   if (user) {
     const granted = access.accessOf(user);
-    apps = apps.filter(a => a.path === '/' || access.allows(granted, a.path));
+    apps = apps.filter(a => access.allows(granted, a.path));
   }
   // A PLAYER WITH NO ACCOUNT HAS NO OTHER APP TO OPEN. /funnel.js marks a page
   // it opened to a guest, and with no login there the account panel lists

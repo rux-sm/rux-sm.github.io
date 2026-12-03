@@ -126,8 +126,9 @@ the games read-only and keeps its fingerprints, its last scan and the
 organize tool's renames in its own `scan-cache` volume, so only a new or
 changed file is read whole.
 
-1. In the Supabase dashboard, open **Project Settings**, then **API Keys**,
-   and make a new secret key named for the home server, if it has none. It
+1. In the Supabase dashboard, open the `ruxio-apps` project, then
+   **Project Settings**, then **API Keys**, and make a new secret key named
+   for the home server, if it has none. It
    reads and writes every account's rows, so it goes only into TrueNAS,
    never into a file here.
 2. In TrueNAS, open **Apps**, the `games` app, then **Edit**. Add this

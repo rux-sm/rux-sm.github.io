@@ -1,9 +1,11 @@
 /* ==========================================================================
    account/data.js — the owner's Access table
    --------------------------------------------------------------------------
-   Lists every account with a checkbox per app, for the owner only. Home is
-   every account's, so it has no column; the other apps come from
-   /switcher.json, so a new app gets its column with no code here.
+   Lists every account of the page's project with a checkbox per app, for
+   the owner only. Home is every account's, so it has no column; the other
+   apps come from /switcher.json, the ones the project holds, so a new app
+   gets its column with no code here: /account/ shows ruxio-apps' apps and
+   /scheduler/account/ the Scheduler.
 
    Ticks wait for Save. A save that takes access away first lists every change
    in a dialog to confirm, because removing Scheduler logs that person out of
@@ -15,12 +17,14 @@
 (async () => {
   'use strict';
   const account = window.Rux?.account;
+  const access = window.Rux?.access;
+  const project = window.Rux?.project;
   const section = document.getElementById('acct-access');
-  if (!account?.staffProfile || !section) return;
+  if (!account || !access || !project || !section) return;
 
-  let staff = null;
-  try { staff = await account.staffProfile(); } catch { return; }
-  if (!staff?.owner) return;
+  let session = null;
+  try { session = await account.getSession(); } catch { return; }
+  if (!session || !access.accessOf(session.user).owner) return;
 
   const $ = id => document.getElementById(id);
   const head = $('acct-access-head');
@@ -46,7 +50,8 @@
   let apps;
   try {
     const list = (await (await fetch('/switcher.json', { cache: 'no-store' })).json()).apps;
-    apps = list.filter(a => a.path !== '/').map(a => ({ key: a.path.replace(/^\/|\/$/g, ''), name: a.name }));
+    apps = list.filter(a => a.path !== '/').map(a => ({ key: a.path.replace(/^\/|\/$/g, ''), name: a.name }))
+      .filter(a => project.holds(a.key));
   } catch {
     sayError("The app list didn't load. Reload the page to try again.");
     return;
@@ -101,7 +106,8 @@
   };
 
   // Each account whose ticks differ from what is saved, with what it adds and
-  // removes. Apps no longer in switcher.json have no box, so they are kept.
+  // removes. Apps with no box, the other project's and any no longer in
+  // switcher.json, are kept.
   const changes = () => people.map(person => {
     const ticked = new Set(person.boxes.filter(b => b.checked).map(b => b.dataset.app));
     return {

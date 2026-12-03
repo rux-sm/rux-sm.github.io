@@ -133,12 +133,12 @@ import ServiceManagement
 import SystemConfiguration
 import zlib
 
-let version = "57"
+let version = "58"
 let port: NWEndpoint.Port = 47647
 let site = URL(string: "https://rux-sm.github.io/emu/")!
 let allowedOrigins: Set<String> = ["https://rux-sm.github.io", "http://localhost:8641"]
 // Where a signed link to a file of the collection starts; the project's address is not a secret.
-let collectionLinks = "https://udnmqhayzhrbltxzzhjw.supabase.co/storage/v1/object/sign/emu-collection/"
+let collectionLinks = "https://ulhnzeebufqkeldmdxty.supabase.co/storage/v1/object/sign/emu-collection/"
 
 // MARK: Emulators
 

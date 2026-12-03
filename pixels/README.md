@@ -112,7 +112,7 @@ selection. Create is wider on desktop. `manage.html` redirects to Game.
 
 ## Data
 
-Ten tables in the site's database, which only the owner's account reads directly: `pixels_puzzles`, every
+Ten tables in `ruxio-apps`, which only the owner's account reads directly: `pixels_puzzles`, every
 puzzle, which a staff account may read too; `pixels_players`, each player's name and picture with the
 account or the hash of the guest's key, and how many fairies they have used; `pixels_player_results` and
 `pixels_player_days`, each player's best time on a puzzle and on a puzzle of the day; `pixels_settings`,

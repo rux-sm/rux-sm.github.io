@@ -13,11 +13,9 @@ it does now, every row and file is carried over, and every account that
 had an app still has it. Afterwards nobody sees a company's data and rux's
 own data in one place.
 
-Today one project, `udnmqhayzhrbltxzzhjw`, holds both. `account.js` names
-it once for every page, and three tools outside the browser name it too:
-Emu's `tools/serve-games.mjs` and helper `main.swift`, and atlas's
-`tools/sync.py`. All seven Edge Functions and two of the three timed jobs
-are the Scheduler's; `pixels-prune` is the other one.
+Every page and tool now uses `ruxio-apps` except the Scheduler's, and every
+row is copied. `ruxio-scheduler` still holds the old copies until the week
+is up.
 
 ## Decisions
 
@@ -59,14 +57,14 @@ are the Scheduler's; `pixels-prune` is the other one.
 - **Pixels guests keep their way in.** A guest has no account; their
   browser keeps a key, and `pixels_player_keys` holds its hash. That
   table moves whole, so the same key opens the same player.
-- **`account.js` picks the project from the app,** the page's first path
-  segment, as `funnel.js` already reads it: `scheduler/` and its link
+- **`funnel.js` picks the project from the app,** the page's first path
+  segment, and `account.js` uses it: `scheduler/` and its link
   pages use `ruxio-scheduler`, and every other page uses `ruxio-apps`.
   Each project has its own stored log-in, so a person signed in to one is
   not signed in to the other.
 - **Home, Account and the log-in page belong to `ruxio-apps`.** The
-  Scheduler gets its own log-in page under `scheduler/`, so its staff
-  never sign in to rux's own apps. The owner signs in to each once.
+  Scheduler gets its own log-in and Account pages under `scheduler/`, so
+  its staff never sign in to rux's own apps. The owner signs in to each once.
 - **The app list in the account menu names the apps that account can
   open in its own project.** A Scheduler page shows the owner every app,
   and opening one asks for the other log-in the first time.
@@ -98,29 +96,23 @@ are the Scheduler's; `pixels-prune` is the other one.
 
 ## Tasks
 
-- [ ] Back up every moving table and bucket to this Mac.
-- [ ] Copy the five accounts with their ids, then every moving table's rows,
-      and compare each table's count with the old project's. Prove with
-      `set local role authenticated` as the owner, an LN reader and the
-      Pixels player that each reads what it reads today and nothing else.
-- [ ] Make the five buckets in the dashboard, copy their files, and
-      compare each bucket's count and size.
-- [ ] Move `pixels-prune` to `ruxio-apps` and remove it from the old
-      project.
-- [ ] Set `ruxio-apps`' log-in like `ruxio-scheduler`'s in the dashboard:
-      the captcha, the site address, the addresses a log-in may return to,
-      the email templates, and `platform` among the Data API's schemas.
-- [ ] Teach `account.js` the two projects and add the Scheduler's log-in
-      page. On `ruxio-apps` the owner's Access table and a person's name
-      and photo come from `platform.profiles`, not a staff profile. Change the address in Emu's two tools and in atlas's
-      `tools/sync.py`, restart Emu's home server and rebuild the helper.
-- [ ] Check in Chrome: the owner signs in to each project; Pixels opens
-      for a signed-in player and for a guest by name and PIN; a Sevens
-      table deals; Coins shows its budget; Emu lists games and loads a
-      save; Sprites opens a drawing; LN Guide shows a screenshot; a
-      Scheduler staff account opens the board and no other app.
-- [ ] Update `docs/database-access.md`, `AGENTS.md` and each moved app's
-      `README.md` to name the project each app uses.
+- [ ] Finish copying Emu's collection and backups to `ruxio-apps`, compare
+      each bucket's count and size with the old one's, and prove that an LN
+      reader reads the 37 screenshots there.
+- [ ] Remove `pixels-prune` from `ruxio-scheduler`; `ruxio-apps` runs it.
+- [ ] Turn on the log-in captcha for `ruxio-apps` with the same Turnstile
+      secret, and give it the email templates `ruxio-scheduler` has, if
+      those were changed from Supabase's.
+- [ ] Give Emu's home server a secret key of `ruxio-apps` in TrueNAS and
+      restart its `games` app, and store one in this Mac's Keychain for
+      atlas's `tools/sync.py`.
+- [ ] Install helper 58 on each Mac by hand, because helper 57 takes
+      installers only from `ruxio-scheduler`.
+- [ ] Check in Chrome: Pixels opens for a signed-in player and for a guest
+      by name and PIN; a Sevens table deals; Coins shows its budget; Emu
+      lists games and loads a save; Sprites opens a drawing; LN Guide shows
+      a screenshot; a Scheduler staff account opens the board, its Account
+      page and no other app.
 - [ ] After a week, remove the moved tables, functions and buckets, and the
       five copied accounts' access to moved apps, from `ruxio-scheduler`,
       and delete the two empty notes buckets.

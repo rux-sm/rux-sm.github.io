@@ -4,9 +4,19 @@ type: reference
 
 # Who may read the database
 
-The database has no repository, so this is the contract it is held to. The
-project is `udnmqhayzhrbltxzzhjw`, and a change to it is SQL shown to rux and
-applied on a yes as a named migration.
+The database has no repository, so this is the contract it is held to. It is
+two Supabase projects, and a change to either is SQL shown to rux and applied
+on a yes as a named migration:
+
+- **`ruxio-scheduler`**, `udnmqhayzhrbltxzzhjw`, holds the Scheduler, its
+  staff and its link pages.
+- **`ruxio-apps`**, `ulhnzeebufqkeldmdxty`, holds Home, Account, Pixels,
+  Sevens, Coins, Emu, Sprites and LN Guide, and has no staff.
+
+Each project keeps its own `is_owner()`, `can_open_app()`,
+`platform.profiles` and `profile-photos`, because two projects share nothing.
+`ruxio-scheduler` still holds the moved apps' old tables and buckets, which
+no page reads, until [apps-database.md](plans/apps-database.md) removes them.
 
 ## The rule
 
@@ -50,16 +60,16 @@ Sprites has no table: every rule on its `sprites-library` bucket asks
 `is_owner()`, because the drawings are the owner's until another account is
 given Sprites.
 
-The Pixels tables ask `is_owner()` in `owner_all`, and `pixels_puzzles` adds
-`staff_read`: only the owner makes puzzles and sees the players. A player,
+The Pixels tables ask `is_owner()` in `owner_all`: only the owner makes
+puzzles and sees the players. A player,
 whether an account or a guest with no account, reaches them only through
 the functions `pixels/README.md` lists, which find the player first, from the log-in or
 from the hash of a key the guest's browser keeps. `pixels_door` is the one
 that gives a browser such a key: to a new name, or for a username and its PIN. Which rifts a player is
 sent is `pixels_sees`, which no role may run by itself.
 
-**No rule may name `anon` or `public`.** The publishable key in `account.js`
-and `data.js` is not a secret and belongs to the `anon` role, so a rule naming
+**No rule may name `anon` or `public`.** Each project's publishable key, in
+`funnel.js`, is not a secret and belongs to the `anon` role, so a rule naming
 it is a rule open to the internet. `anon` holds no table grants either.
 
 **A page that works without a log-in calls a function, not a table.** The
@@ -98,7 +108,9 @@ migration does.
 
 ## Files
 
-**Twelve buckets.** Sprites' one is the owner's, and Emu's two its members', as above. LN Guide's `ln-confirmations` is private and its rules ask
+**`ruxio-apps` has six buckets,** Sprites', Emu's two, LN Guide's two and
+`profile-photos`; **`ruxio-scheduler` has the Scheduler's four and its own
+`profile-photos`.** Sprites' one is the owner's, and Emu's two its members', as above. LN Guide's `ln-confirmations` is private and its rules ask
 for the owner. Its `ln-screens` is private and its one rule lets any account
 `can_open_app('ln')` allows read it, because every LN reader sees a task's
 screenshot; atlas writes it with the secret key, so no account does. `notes-tile-files` and `notes-walk-shots` are private and carry
@@ -110,12 +122,13 @@ for a document's id. Only staff may upload, replace or delete in any of the
 four scheduler buckets.
 
 **`profile-photos` is the one exception to the rule above.** It is public, so
-it serves a staff member's face to anyone holding the address, and keeps a rule
-that names strangers for reading.
+it serves a person's face to anyone holding the address, and keeps a rule
+that names strangers for reading. On `ruxio-apps` an account changes only the
+folder named for its own id.
 
 ## The check
 
-Run this against the project after any database change. **Every number is
+Run this against the project after any change to it. **Every number is
 meant to be zero.** A number above zero names something to look at, not
 necessarily something broken — read the rule above it and decide.
 

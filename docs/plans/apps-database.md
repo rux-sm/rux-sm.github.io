@@ -68,8 +68,10 @@ are the Scheduler's; `pixels-prune` is the other one.
   atlas's `tools/sync.py`, whose secret key is replaced too.
 - **The schema is copied as named migrations,** read from the live
   project's definitions, because the CLI's dump needs Docker and this Mac
-  has none. Rows are copied by a script in the scratchpad, using each
-  project's secret key, and each table's count is compared after.
+  has none. Rows and files are copied by a script in the scratchpad, using
+  each project's secret key, and each table's count and each bucket's
+  count and size are compared after. Emu's 7.9 GB is copied between the
+  projects too, so the move needs nothing from a Mac.
 - **Nothing is removed from `ruxio-scheduler` until the apps have run on
   `ruxio-apps` for a week,** and a backup of the moved tables and buckets
   is on this Mac.
@@ -79,8 +81,6 @@ are the Scheduler's; `pixels-prune` is the other one.
 
 ## Questions
 
-- Emu's collection is 7.9 GB in `emu-collection`. Copy it between the
-  projects, or upload it again from the Mac that has the games?
 - Should Emu's big files live on rux's NAS later, after this move? That
   would be the manuals and clips (3.9 GB) and the emulator installers and
   BIOS files (1.3 GB), served to the Macs by Emu's home server, keeping

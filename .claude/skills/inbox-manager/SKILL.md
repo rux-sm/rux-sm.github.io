@@ -91,7 +91,7 @@ holds only the first 400 characters:
     Drafts: each one, its recipient, and that it is not sent.
     Questions:
     1. ...
-    Skill: a line added to the `trips` skill or its `rules.md`, and its commit.
+    Skill: a line added to the `trips` skill or its `rules.md` and its commit, or the line proposed.
 
 `STATE` is one of the board's four. A turn with no questions says
 `Questions: none`; the `Skill:` line is there only when there is one.
@@ -140,6 +140,9 @@ the manager reads the file before anything else.
   the manager is sent to the session it concerns to write. The manager
   reads the `Skill:` line's commit and sends back a line that restates the
   skill or misses the reason.
+- **A session not allowed to edit `.claude/` proposes its line instead,**
+  with its section and rux's own words, and the manager writes and commits
+  it, because a session cannot be given what its permissions refuse.
 
 ## Reading a report
 

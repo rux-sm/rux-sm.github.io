@@ -489,7 +489,9 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    16px from the tile's top and 16px over the line under it; it is laid
    over its heading, so the row sets its size and its own never sets the
    row's. */
-.emu-chosen__name:has(img) { align-self: stretch; position: relative; }
+/* A name in words is cut at the tile's edge; a logo fits its box whole, so
+   the box cuts nothing and the logo's shadow falls past it. */
+.emu-chosen__name:has(img) { align-self: stretch; position: relative; overflow: visible; }
 .emu-chosen__name img { position: absolute; inset: 0 0 var(--rux-spacing-03); inline-size: 100%; block-size: calc(100% - var(--rux-spacing-03)); object-fit: contain; object-position: left center; }
 .emu-chosen__name img:not([src]) { visibility: hidden; }
 /* THE CHOSEN GAME'S BAR, Design's bar at the window's foot, on the page:

@@ -338,11 +338,6 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
   .emu-games__scroll { overflow-y: visible; overscroll-behavior-y: auto; }
   .emu-games__head { position: relative; }
 }
-/* Where the wall scrolls, a cover fades out over the wall's padding at its
-   foot, so the last row in view is not cut at a line. */
-@media (min-width: 42rem) {
-  .emu-games__scroll { mask-image: linear-gradient(to bottom, rgb(0 0 0) calc(100% - var(--rux-spacing-07)), transparent); }
-}
 /* THE CONSOLE, the third pane: its logo, in its own colours where it has
    them, as large as fits a place 128px tall less 24px on every side; under
    it its controllers and its settings, each under a label, in rows of

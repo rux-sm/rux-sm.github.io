@@ -64,6 +64,21 @@ is the order their invoices are numbered in; Remove on the page takes one off.
    invoice with its number and leaves the list, so no export takes it again.
 9. Switch QuickBooks back to multi-user mode.
 
+## Typing an invoice in by hand
+
+Until a file is imported, an invoice is typed into QuickBooks from the trip.
+
+1. Save the trip, then on its Billing tab open the Quote heading's menu and
+   choose Copy for invoice. The window lists the invoice's fields in the
+   template's order, from the same fields the file writes.
+2. In QuickBooks, Customers, Create Invoices, on Standard Service Invoice 1,
+   copy each field and paste it in its place: Customer:Job, Prepared for,
+   P.O. #, Contact, Bus #, then each line's Item, Description, Qty and Rate,
+   and the Memo. QuickBooks fills the date, the number, the Amount and the
+   customer's own Contact, Phone and Email.
+3. Check QuickBooks' total against the window's Total, save the invoice, and
+   type its number, amount and day into the Billing tab's Invoices.
+
 ## The report
 
 In QuickBooks, Reports, Custom Reports, Transaction Detail, every estimate and

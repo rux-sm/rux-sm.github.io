@@ -28,6 +28,10 @@
    file is imported once: `markImported` saves each trip's invoice with its
    number and takes it off the list, which keeps every export after it from
    taking the trip again.
+
+   `fields` IS ONE INVOICE'S FIELDS, which the file writes and the trip
+   editor's Copy for invoice lists for typing an invoice in by hand, so both
+   fill QuickBooks the same way.
    ========================================================================== */
 (() => {
   'use strict';
@@ -74,6 +78,13 @@
     if (e2) throw new Error(e2.message);
     const at = new Map(sent.map((r, i) => [r.trip_id, i]));
     return data.sort((a, b) => at.get(a.id) - at.get(b.id));
+  }
+
+  // One trip, as `read` reads each, by its id.
+  async function readOne(db, id) {
+    const { data, error } = await db.from('trips').select(COLUMNS).eq('id', id).single();
+    if (error) throw new Error(error.message);
+    return data;
   }
 
   // Takes a trip off the list, as Remove does and as its import does.
@@ -123,12 +134,14 @@
      apostrophes. */
   const cell = v => (String(v).includes('\n') ? `"${String(v).replace(/"/g, "'")}"` : v);
 
-  /* Bill To: the QuickBooks name over the customer's address as the printed
-     quote has it, five lines at most. */
-  function billTo(qbName, customer) {
+  // An address block as the file's five lines, blank ones after it.
+  const five = lines => [...lines, '', '', '', '', ''].slice(0, 5);
+
+  // Bill To: the customer's name over its address as the printed quote has it.
+  function billTo(name, customer) {
     const lines = window.SchedulerSavedQuote.billTo(customer).map(field).filter(Boolean);
-    if (lines[0]?.toLowerCase() === qbName.toLowerCase()) lines.shift();
-    return [qbName, ...lines, '', '', '', ''].slice(0, 5);
+    if (name && lines[0]?.toLowerCase() === name.toLowerCase()) lines.shift();
+    return [name, ...lines].filter(Boolean);
   }
 
   /* The trip's booking contact, its name, phone and email a line each, in
@@ -136,7 +149,7 @@
      template's own Contact, Phone and Email are the customer's and take no
      import, and a Ship To is the invoice's. */
   const contact = t => [t.booking_contact_name, t.booking_contact_phone, t.booking_contact_email]
-    .map(field).filter(Boolean).concat('', '', '', '', '').slice(0, 5);
+    .map(field).filter(Boolean);
 
   /* The trip's buses by number, in QuickBooks' FOB field, which the office's
      template titles Bus #: 13 characters, so a long list drops its spaces. */
@@ -153,26 +166,40 @@
      and amount are negative on an invoice's SPL, as QuickBooks writes its
      own; a description's later lines are SPL lines of their own with no
      item and no amount. */
-  function invoice(t, on, number) {
+  /* One trip's invoice fields, read as `read` reads a trip: `qbName`, its
+     customer's QuickBooks name or '', `customer`, the name its customer
+     goes by here, `billTo` and `contact`, a line each, `po`, `buses`,
+     `memo`, and `lines`, the printed quote's, each `{ item, words, desc,
+     qty, rate, total }` with `item` QuickBooks' item for its kind or null
+     and `words` the item as the quote prints it. */
+  function fields(t) {
     const qbName = field(t.customers?.qb_name);
-    if (!qbName) return { held: `${t.customers?.name || t.customer || 'Its customer'} has no QuickBooks name` };
-    const lines = window.SchedulerSavedQuote.lines(t);
-    const other = lines.find(l => !ITEMS[l.kind]);
-    if (other) return { held: `its line "${other.item || 'Other'}" has no QuickBooks item` };
-    if (lines.some(l => l.total == null)) return { held: 'it has no price' };
-    const total = lines.reduce((s, l) => s + l.total, 0);
+    const customer = field(t.customers?.name || t.customer);
+    const lines = window.SchedulerSavedQuote.lines(t).map(l => {
+      const qty = l.qty ?? 1;
+      return { item: ITEMS[l.kind]?.item ?? null, account: ITEMS[l.kind]?.account ?? null, words: l.item,
+        desc: l.desc, qty, rate: l.cost ?? (l.total == null ? null : l.total / qty), total: l.total };
+    });
+    return { qbName, customer, billTo: billTo(qbName || customer, t.customers), contact: contact(t),
+      po: field(t.po_ref), buses: busNumbers(t), memo: `Trip ${t.trip_ref}`, lines };
+  }
+
+  function invoice(t, on, number) {
+    const f = fields(t);
+    if (!f.qbName) return { held: `${f.customer || 'Its customer'} has no QuickBooks name` };
+    const other = f.lines.find(l => !l.item);
+    if (other) return { held: `its line "${other.words || 'Other'}" has no QuickBooks item` };
+    if (f.lines.some(l => l.total == null)) return { held: 'it has no price' };
+    const total = f.lines.reduce((s, l) => s + l.total, 0);
     if (!total) return { held: 'it has no price' };
     const date = iifDay(on);
-    const rows = [['TRNS', '', 'INVOICE', date, 'Accounts Receivable', qbName, amount(total), String(number ?? ''),
-      `Trip ${t.trip_ref}`, 'N', 'N', field(t.po_ref), ...billTo(qbName, t.customers), TEMPLATE, busNumbers(t), ...contact(t)]];
-    for (const l of lines) {
-      const { item, account } = ITEMS[l.kind];
-      const qty = l.qty ?? 1;
-      const price = l.cost ?? l.total / qty;
+    const rows = [['TRNS', '', 'INVOICE', date, 'Accounts Receivable', f.qbName, amount(total), String(number ?? ''),
+      f.memo, 'N', 'N', f.po, ...five(f.billTo), TEMPLATE, f.buses, ...five(f.contact)]];
+    for (const l of f.lines) {
       const [first, ...more] = memoLines(l.desc);
-      rows.push(['SPL', '', 'INVOICE', date, account, '', amount(-l.total), '', first, 'N',
-        String(-qty), amount(price), item, 'N', '']);
-      for (const m of more) rows.push(['SPL', '', 'INVOICE', date, account, '', '0.00', '', m, 'N', '', '', '', 'N', '']);
+      rows.push(['SPL', '', 'INVOICE', date, l.account, '', amount(-l.total), '', first, 'N',
+        String(-l.qty), amount(l.rate), l.item, 'N', '']);
+      for (const m of more) rows.push(['SPL', '', 'INVOICE', date, l.account, '', '0.00', '', m, 'N', '', '', '', 'N', '']);
     }
     rows.push(['SPL', '', 'INVOICE', date, TAX.account, '', '0.00', '', '', 'N', '', '0.00', TAX.item, 'N', 'AUTOSTAX']);
     rows.push(['ENDTRNS']);
@@ -264,5 +291,5 @@
     }
   }
 
-  window.SchedulerQuickBooksIif = { read, unlist, write, download, markImported, notDue };
+  window.SchedulerQuickBooksIif = { read, readOne, unlist, fields, write, download, markImported, notDue };
 })();

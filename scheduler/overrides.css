@@ -1786,3 +1786,9 @@ use:is([href="#i-warning--alt--filled"], [href="#i-warning--filled"], [href="#i-
 .scheduler-send__list .rux--data-table :is(th, td) { white-space: nowrap; padding-inline: var(--rux-spacing-03); }
 .scheduler-send__list .rux--data-table :is(th, td):first-child { padding-inline-start: var(--rux-spacing-05); }
 .scheduler-send__list .rux--data-table :is(th, td):last-child { padding-inline-end: var(--rux-spacing-05); }
+
+/* Copy for invoice: each group is a structured list of its own, so the field
+   names and the copy buttons take one width each, and the values the rest,
+   so they line up from group to group. */
+.scheduler-invoice-copy .rux--structured-list :is(.rux--structured-list-th, .rux--structured-list-td):first-child { inline-size: 9rem; }
+.scheduler-invoice-copy .rux--structured-list :is(.rux--structured-list-th, .rux--structured-list-td):last-child { inline-size: 3rem; }

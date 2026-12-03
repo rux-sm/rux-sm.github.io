@@ -10510,8 +10510,15 @@
          office pastes into its QuickBooks estimate, the block alone for the
          reason `qbDescription` gives; a browser that refuses the clipboard
          says so, because a copy that goes quiet is worse than one that
-         reports a failure. */
+         reports a failure. Copy for invoice opens `invoice-copy.js`'s window
+         on the saved trip, so a trip with changes not saved asks for Save
+         first: the invoice bills what the customer was quoted. */
       const quoteMenu = menuTrigger('scheduler-f-quotemenu', 'Quote options');
+      const copyForInvoice = () => {
+        if (!client) { toast('info', 'Log in to copy an invoice'); return; }
+        if (editing?.creating || changed()) { toast('info', 'Save the trip first', 'The invoice is copied from the saved trip.'); return; }
+        window.SchedulerInvoiceCopy.open(client, editing.id);
+      };
       const copyForQuickBooks = async () => {
         try {
           await navigator.clipboard.writeText(qbDescription());
@@ -10523,6 +10530,7 @@
       quoteMenu.addEventListener('click', () => openItemsMenu(quoteMenu, [
         { label: 'Calculator', run: () => openCalculator(null) },
         { label: 'Copy for QuickBooks', run: copyForQuickBooks },
+        { label: 'Copy for invoice', run: copyForInvoice },
       ], 'Quote options'));
       const linesBody = el('div', 'rux--stack-vertical rux--stack-scale-3');
       linesBody.append(deadBox, lineLayer, lineList.list, linesParted, quotedRow);

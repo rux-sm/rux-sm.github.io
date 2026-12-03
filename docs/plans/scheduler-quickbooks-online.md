@@ -44,19 +44,27 @@ payment is typed twice.
   QuickBooks,** source in `scheduler/quickbooks/`, because Intuit's keys must
   never reach the public site. It reads the trip on the caller's own log-in,
   as `samsara-miles` does, so only staff can use it.
-- **It is the office's own private Intuit app, on Intuit's free tier.** A
-  private app still answers Intuit's questionnaire before it gets production
-  keys, and gives a privacy page, a terms page, and a connect and a
-  disconnect address. The free tier allows 500,000 reads a month and does not
-  count a create or an update; the office needs a few thousand.
-- **The office connects once, on the Settings page.** Connect QuickBooks
-  sends the owner to Intuit to allow it and comes back to the function.
+- **One Intuit app, the Scheduler's own, serves every company,** as
+  [scheduler-companies.md](scheduler-companies.md) has each company connect
+  its own QuickBooks. The app and its developer account belong to whoever
+  owns the Scheduler, never to a company that uses it, so the first company
+  is only the first to connect.
+- **The app is unlisted and on Intuit's free tier.** An unlisted app still
+  answers Intuit's questionnaire before it gets production keys, and gives a
+  privacy page, a terms page, and a connect and a disconnect address. The
+  free tier allows 500,000 reads a month across every company connected and
+  does not count a create or an update; one office needs a few thousand.
+- **A company connects once, on the Settings page.** Connect QuickBooks
+  sends its QuickBooks admin to Intuit to allow it and comes back to the
+  function.
   Intuit's key to keep the connection changes about once a day and ends five
   years on at the latest, so the function stores the newest one each time,
   and the Settings page says when the connection needs allowing again.
-- **The connection's keys live in a table no account can read,**
-  `quickbooks_connection`, with no rule and no grant, so only the function's
-  service role reaches it. The app's own id and secret are function secrets
+- **A connection's keys live in a table no account can read,**
+  `quickbooks_connections`, a row for each QuickBooks company connected,
+  with no rule and no grant, so only the function's service role reaches it.
+  It takes `company_id` when every Scheduler table does. The app's own id
+  and secret are the same for every company, so they are function secrets
   set in the dashboard.
 - **The function builds the invoice with the pages' own rules,**
   `scheduler/quickbooks/rules.ts`, joined from `trip-shape.js`,
@@ -81,10 +89,12 @@ payment is typed twice.
   first.
 - **Bill To is QuickBooks' own,** the address on its customer, so the
   scheduler sends none and `customers.bill_to` stays the printed quote's.
-- **The five items are found by name once,** Bus Rental, Addt'l Driver,
-  Deductions, Hotel and no tax, and their ids kept in a `settings` row. A
-  trip with an Other line is held back, as it is now, because it names no
-  item.
+- **Which QuickBooks item each kind of quote line uses is a setting,**
+  chosen on the Settings page from the company's own QuickBooks items and
+  kept in a `settings` row, because another company's items have other
+  names. The first company's are found by name: Bus Rental, Addt'l Driver,
+  Deductions, Hotel and no tax. A trip with an Other line is held back, as
+  it is now, because it names no item.
 
 ### The invoice
 
@@ -97,7 +107,8 @@ payment is typed twice.
 - **QuickBooks numbers the invoice.** The function sends no number and saves
   the one QuickBooks gives, so the Next invoice number setting and the list
   that orders the numbers both go.
-- **The PO number is QuickBooks' first custom field,** where Intuit's move
+- **The PO number is a QuickBooks custom field the company picks,** the
+  first for this office, where Intuit's move
   from Desktop puts it, since an Online invoice has no PO field of its own.
   The buses and the booking contact take the other two, an Online invoice
   having three.
@@ -132,7 +143,8 @@ payment is typed twice.
   `balance_paid` and `date_paid`, by the rules in `scheduler/billing.js`,
   because no editor Save happens when QuickBooks sends a payment.
 - **Changes arrive three ways.** QuickBooks tells the function the moment an
-  invoice or a payment changes; a nightly run asks for everything changed
+  invoice or a payment changes, at one address for every company, each
+  message naming the QuickBooks company it is about; a nightly run asks for everything changed
   since the last, as `samsara-night` does, so a missed message is caught; and
   the Billing tab asks when it opens.
 - **The QuickBooks page's Match reads QuickBooks itself,** not a saved
@@ -182,9 +194,10 @@ payment is typed twice.
 
 ## Tasks
 
-- [ ] Make the Intuit developer account and the private app, with its
-      practice company and practice keys set as the function's secrets.
-- [ ] Show rux the SQL for `quickbooks_connection`, `customers.qb_id`,
+- [ ] Make the Intuit developer account, on an address the Scheduler's
+      owner keeps, and the app, with its practice company and practice keys
+      set as the function's secrets.
+- [ ] Show rux the SQL for `quickbooks_connections`, `customers.qb_id`,
       `trip_invoices.qb_id` and its sending mark, and `trip_payments.qb_id`,
       and apply it on a yes.
 - [ ] Build the `quickbooks` function's connect, callback, disconnect and key
@@ -202,7 +215,8 @@ payment is typed twice.
       then Desktop's Export to QuickBooks Online or the two lists brought in,
       then the invoice form set up again with its three custom fields, PO
       number first.
-- [ ] Write the privacy and terms pages on the company website and answer
+- [ ] Write the Scheduler's own privacy and terms pages, at the address
+      [scheduler-companies.md](scheduler-companies.md) settles, and answer
       Intuit's questionnaire for the real keys.
 - [ ] Read the moved company: whether invoice numbers carried on, the five
       items' names, the custom fields' names, and that each `qb_name` finds

@@ -294,14 +294,14 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-option { display: flex; align-items: center; gap: var(--rux-spacing-04); min-inline-size: 0; }
 .games-option__name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* THE WALL, the one part that scrolls, laid out as Steam lays out its
-   games. Every cover is one width, 112px, or 152px where boxes are wider
-   than tall, all one shape, as many a row as fit 16px apart, the room left
-   over shared between them, so the first and last stand at the wall's two
-   edges; rows stay 16px apart. A wider wall has
-   larger covers, in two steps: a quarter larger from 52rem and half as
-   large again from 60rem. So a window being resized moves covers apart,
-   and resizes them only at those two widths. Its
+/* THE WALL, the one part that scrolls. Its covers stand 16px apart both
+   ways at every width. As many stand in a row as fit at their least
+   width, 112px, or 152px where boxes are wider than tall, and each is
+   then as wide as its share of the row, so the first and last stand at
+   the wall's two edges with no room left over. A wider wall has a larger
+   least width, in two steps: a quarter larger from 52rem and half as
+   large again from 60rem. So a window being resized makes covers a
+   little wider or narrower and never moves them apart. Its
    scroll area is the whole pane, the covers 16px in from its sides: the
    chosen game stands at its top and scrolls away with the covers, and the
    row under it stays. */
@@ -391,7 +391,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-settings__move--danger { color: var(--rux-text-error); }
 .games-settings__move:disabled { background: transparent; color: var(--rux-text-disabled); cursor: default; }
 @media (prefers-reduced-motion: reduce) { .games-settings__move { transition: none; } }
-.games-games__list { --games-cover: 7rem; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, calc(var(--games-cover) * var(--games-cover-by, 1))); justify-content: space-between; gap: var(--rux-spacing-05); }
+.games-games__list { --games-cover: 7rem; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--games-cover) * var(--games-cover-by, 1)), 1fr)); gap: var(--rux-spacing-05); }
 .games-games__list--wide { --games-cover: 9.5rem; }
 @container wall (min-width: 52rem) { .games-games__list { --games-cover-by: 1.25; } }
 @container wall (min-width: 60rem) { .games-games__list { --games-cover-by: 1.5; } }

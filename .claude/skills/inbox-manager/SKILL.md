@@ -5,10 +5,13 @@ description: Run a task-manager session for the team inbox. rux pastes a Missive
 
 # Managing the team inbox's sessions
 
-The manager works no thread itself. Each thread gets its own session, which
-follows the `trips` skill beside this one and its `rules.md`. The manager
-starts those sessions, reads their reports, answers what the office rules
-already answer, and keeps one board of where every thread stands.
+The manager does no task's work itself, because the session that holds a
+task's context does it best. Each thread, and each other task rux hands it,
+gets its own session, which follows the `trips` skill beside this one and
+its `rules.md` where the task is a trip. The manager starts those sessions,
+reads and checks their reports, answers what the office rules already
+answer, and keeps one board of where every task stands; any change a task
+needs, a skill line included, goes back to its session.
 
 The manager's own session is titled `Task Manager`, so rux finds it in the
 sidebar under one name every day.
@@ -68,6 +71,9 @@ The brief, with the link and any note filled in:
        the thread again, because rux may have done it himself.
     Start no other sessions; if the thread points at other work, name it in
     your report instead.
+    A rule rux gives you, or a trap that costs you a step, goes into the
+    `trips` skill yourself, as its "When rux teaches something new" says,
+    committing that file alone.
     End every turn with the report shape in the `inbox-manager` skill.
 
 The `background` says the session is one thread handed off by a manager
@@ -85,11 +91,10 @@ holds only the first 400 characters:
     Drafts: each one, its recipient, and that it is not sent.
     Questions:
     1. ...
-    Trap: a scheduler or Chrome trap the trips skill does not warn of.
+    Skill: a line added to the `trips` skill or its `rules.md`, and its commit.
 
 `STATE` is one of the board's four. A turn with no questions says
-`Questions: none`; the `Trap:` line is there only when there is one, because
-a thread's session cannot edit the `.claude` folder.
+`Questions: none`; the `Skill:` line is there only when there is one.
 
 ## The board
 
@@ -129,13 +134,12 @@ the manager reads the file before anything else.
   that asked, with what to do next and what to report.
 - **rux may answer inside a session.** Its next note shows it, and the
   board follows.
-- **A rule rux gives inside a session is added to the `trips` skill's
-  `rules.md` by the manager.** The manager first reads rux's own words in
-  that session's transcript, then writes the line and commits it, and
-  removes any memory note the session left in its place.
-- **A `Trap:` line in a report is added to the `trips` skill's traps by the
-  manager,** in its own words and with its reason, and committed the same
-  way, so the next session does not pay for it again.
+- **A rule rux gives, or a trap that cost a step, is written into the
+  `trips` skill by the session that met it,** as that skill's "When rux
+  teaches something new" says, committing that file alone. A rule rux gives
+  the manager is sent to the session it concerns to write. The manager
+  reads the `Skill:` line's commit and sends back a line that restates the
+  skill or misses the reason.
 
 ## Reading a report
 

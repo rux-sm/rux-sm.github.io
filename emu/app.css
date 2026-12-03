@@ -10,9 +10,9 @@
    gutter, keeping only the 16px Design's shell holds inside a ruled frame's
    lines. A phone keeps Carbon's grid. */
 :root { --frame-wide: 82rem; }
-/* The chosen game's bar is its row, Carbon's large height, inside Design's
+/* The chosen game's bar is as tall as its square, 56px, inside Design's
    bar's 12px above and 16px below. */
-:root { --emu-foot: calc(var(--rux-layout-size-height-lg) + 1.75rem); }
+:root { --emu-foot-art: 3.5rem; --emu-foot: calc(var(--emu-foot-art) + 1.75rem); }
 /* The Library's frame is the window, Design's filled frame, which its page
    declares on `<html>`, so no line rules its sides and its grid keeps no
    inset inside one: its panes stand as far
@@ -486,8 +486,9 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 /* THE CHOSEN GAME'S BAR, Design's bar at the window's foot, on the page:
    three parts across the window, 16px in from its sides, the outer two of
    one width so the move stands in the window's middle. At its start the
-   game's logo, whole in a square as tall as the row on the tile's layer,
-   beside its name over who made it, each on one line. In its middle the
+   game's logo, whole in a 56px square on the tile's layer, the bar's
+   tallest part, as a music player's cover is, beside its name over who
+   made it, each on one line. In its middle the
    one next move, 208px wide whatever its words, a download with its size
    among them, so the bar stays still from one game to the next. At its end
    Saves, then Manual, Favorite and About, an icon each, and Game settings,
@@ -499,7 +500,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--rux-spacing-05); padding-inline: var(--rux-spacing-05); }
 .emu-foot[hidden] { display: none; }
 .emu-foot__game { display: flex; align-items: center; gap: var(--rux-spacing-04); min-inline-size: 0; }
-.emu-foot__logo { flex: none; position: relative; box-sizing: border-box; inline-size: var(--emu-row); block-size: var(--emu-row); padding: var(--rux-spacing-02); background: var(--rux-layer-01); border-radius: calc(var(--emu-tile-radius, 0px) / 2); overflow: hidden; }
+.emu-foot__logo { flex: none; position: relative; box-sizing: border-box; inline-size: var(--emu-foot-art); block-size: var(--emu-foot-art); padding: var(--rux-spacing-02); background: var(--rux-layer-01); border-radius: calc(var(--emu-tile-radius, 0px) / 2); overflow: hidden; }
 /* A game with no logo has no square. */
 .emu-foot__logo:empty { display: none; }
 .emu-foot__logo img { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }

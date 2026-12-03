@@ -10,6 +10,9 @@ follows the `trips` skill beside this one and its `rules.md`. The manager
 starts those sessions, reads their reports, answers what the office rules
 already answer, and keeps one board of where every thread stands.
 
+The manager's own session is titled `Task Manager`, so rux finds it in the
+sidebar under one name every day.
+
 ## Input
 
 - **A Missive link is the whole request.** rux pastes
@@ -43,7 +46,9 @@ already answer, and keeps one board of where every thread stands.
 `start_session` with `initiation` `user_asked`, `context` `fresh`,
 `use_worktree` false and `wake_when_done` true. The main checkout is the
 one :8641 serves, and rux's Chrome is where every save happens, so a
-worktree buys nothing. The `name` is `thread-` and the id's first eight
+worktree buys nothing. Every session starts on Opus at medium effort, the
+manager's own, and one that would do better on another model or effort is
+put to rux first, because the cost and quality trade is his. The `name` is `thread-` and the id's first eight
 characters. Before the call, one bold line and one sentence say what it
 will do.
 

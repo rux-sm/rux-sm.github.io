@@ -429,7 +429,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    where this Mac lacks the game, the logo and the cartridge whole either
    way. The tile stacks its picture between its
    own background and its words. */
-.emu-chosen { --emu-logo: 11.5rem; --emu-media: 12.5rem; --emu-art-down: linear-gradient(to bottom, rgb(0 0 0), rgb(0 0 0) 35%, rgb(0 0 0 / .42) 77%, transparent); position: relative; z-index: 0; min-inline-size: 0; margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--emu-tile-radius, 0) var(--emu-tile-radius, 0) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(var(--emu-logo), 1fr); grid-template-areas: "name media"; align-items: center; container-type: inline-size; gap: var(--rux-spacing-03) var(--rux-spacing-06); padding: var(--rux-spacing-05); }
+.emu-chosen { --emu-logo: 11.5rem; --emu-media: 12.5rem; --emu-art-down: linear-gradient(to bottom, rgb(0 0 0), rgb(0 0 0) 35%, rgb(0 0 0 / .42) 77%, transparent); position: relative; z-index: 0; min-inline-size: 0; margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--emu-tile-radius, 0) var(--emu-tile-radius, 0) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(var(--emu-logo), 1fr); grid-template-areas: "name media"; align-items: center; container-type: inline-size; gap: var(--rux-spacing-03) var(--rux-spacing-06); padding: var(--rux-spacing-05) var(--rux-spacing-05) 0; }
 /* LOADING: the panes stand from the first paint, Carbon's skeletons
    in the shapes of what fills them: a block a console, the console's logo,
    the game's logo, a block 96px tall in the middle of its row; in the bar a square, the move and the tools' cells; the four players' rows, a square each, and enough
@@ -473,8 +473,9 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-chosen__media img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: center; }
 .emu-chosen__name { grid-area: name; min-inline-size: 0; font-size: var(--rux-heading-04-font-size); font-weight: var(--rux-heading-04-font-weight); line-height: var(--rux-heading-04-line-height); letter-spacing: var(--rux-heading-04-letter-spacing); color: var(--rux-text-primary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* The logo, its empty edges cut away by app.js, fills its row's height,
-   whole, from the tile's left edge, so it stands 16px from the tile's top
-   and foot; it is laid
+   whole, from the tile's left edge, so it stands 16px from the tile's
+   top; the tile has no padding at its foot, since the row under it brings
+   its own 16px; it is laid
    over its heading, so the row sets its size and its own never sets the
    row's. */
 /* A name in words is cut at the tile's edge; a logo fits its box whole, so

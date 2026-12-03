@@ -1,0 +1,198 @@
+---
+type: plan
+---
+
+# Plan: QuickBooks Online from the scheduler
+
+## Goal
+
+A trip's invoice is made in QuickBooks Online by one press on the trip, from
+the quote lines the customer already signed, and a payment the office records
+once shows on the trip and in QuickBooks. Nothing about an invoice or a
+payment is typed twice.
+
+## Decisions
+
+### Where things stand
+
+- **The books move to QuickBooks Online first.** The office has an Online
+  company that holds nothing yet and types every invoice into QuickBooks
+  Desktop for Mac, which has no way in but a file, so nothing here runs until
+  Online is the office's QuickBooks.
+- **What the office types twice today is four things:** the estimate, pasted
+  from the Billing tab's Copy for QuickBooks and marked on the bar menu; the
+  invoice, typed into QuickBooks and then its number, amount and day on the
+  Billing tab; the payment, on the Billing tab and in QuickBooks; and a new
+  customer's name in both.
+- **An invoice is made when the office says, never by itself,** because the
+  office bills some trips weeks ahead and others once the bus is back: of the
+  dated invoices on trips, about four in ten are dated before the trip.
+- **Close-out, the bar's marks and what confirms a trip stay as they are.**
+  They read `trip_invoices`, `trip_pos` and `trip_payments` through
+  `scheduler/billing.js` and `scheduler/close-out.js`, and this plan only
+  changes who fills those rows.
+
+### How the scheduler reaches QuickBooks
+
+- **One Edge Function, `quickbooks`, is the only thing that talks to
+  QuickBooks,** source in `scheduler/quickbooks/`, because Intuit's keys must
+  never reach the public site. It reads the trip on the caller's own log-in,
+  as `samsara-miles` does, so only staff can use it.
+- **It is the office's own private Intuit app, on Intuit's free tier.** A
+  private app still answers Intuit's questionnaire before it gets production
+  keys, and gives a privacy page, a terms page, and a connect and a
+  disconnect address. The free tier allows 500,000 reads a month and does not
+  count a create or an update; the office needs a few thousand.
+- **The office connects once, on the Settings page.** Connect QuickBooks
+  sends the owner to Intuit to allow it and comes back to the function.
+  Intuit's key to keep the connection changes about once a day and ends five
+  years on at the latest, so the function stores the newest one each time,
+  and the Settings page says when the connection needs allowing again.
+- **The connection's keys live in a table no account can read,**
+  `quickbooks_connection`, with no rule and no grant, so only the function's
+  service role reaches it. The app's own id and secret are function secrets
+  set in the dashboard.
+- **The scheduler does this itself, not through Intuit's connector for
+  Claude,** because the office presses Invoice on the board with no Claude
+  session open.
+
+### Customers and items
+
+- **A customer is linked by QuickBooks' own id, `customers.qb_id`,** which
+  takes the place of `qb_name`, because a name can be retyped in QuickBooks
+  and an id cannot. The first fill finds each `qb_name` in QuickBooks.
+- **A trip whose customer has no link is held back and says so,** as the file
+  export holds it back now. The Customers page links one by picking from
+  QuickBooks' list, or adds it to QuickBooks on a press. QuickBooks refuses
+  two customers with one name, so a new one is checked against the list
+  first.
+- **Bill To is QuickBooks' own,** the address on its customer, so the
+  scheduler sends none and `customers.bill_to` stays the printed quote's.
+- **The five items are found by name once,** Bus Rental, Addt'l Driver,
+  Deductions, Hotel and no tax, and their ids kept in a `settings` row. A
+  trip with an Other line is held back, as it is now, because it names no
+  item.
+
+### The invoice
+
+- **The invoice is the printed quote's lines,** from `scheduler/saved-quote.js`,
+  the one copy the quote and the file export already share: an item, its
+  words, a quantity, a price. A trip with no lines gets a Bus Rental line
+  from its quoted price, one per leg on a split trip, as the quote prints.
+- **A description goes in whole.** QuickBooks Online keeps 4,000 characters
+  of a line, so the cutting the file export does for Desktop goes away.
+- **QuickBooks numbers the invoice.** The function sends no number and saves
+  the one QuickBooks gives, so the Next invoice number setting and the list
+  that orders the numbers both go.
+- **The PO number is QuickBooks' first custom field,** where Intuit's move
+  from Desktop puts it, since an Online invoice has no PO field of its own.
+  The buses and the booking contact take the other two, an Online invoice
+  having three.
+- **The press shows the invoice before it is made:** customer, lines, total,
+  and anything that holds it back. Create makes it, saves a `trip_invoices`
+  row with `qb_id`, the number, the amount and the day, files QuickBooks' PDF
+  on the trip as its Invoice document, and writes the trip's history.
+- **An invoice is never made twice.** The row is saved as being sent before
+  QuickBooks is asked, and a row left that way is settled by looking in
+  QuickBooks for it before anything is sent again.
+- **An invoice is changed in QuickBooks, not from the scheduler.** The trip
+  says when its invoice's total and its quoted price differ, and the next
+  read brings the invoice's new total back. Ten invoices on record differ
+  from their trip's price, so editing from the scheduler is not worth its
+  risk yet.
+- **One invoice for one trip.** An invoice the office makes in QuickBooks for
+  several trips of one customer is matched to each on the QuickBooks page,
+  so `qb_id` may repeat across trips.
+
+### Payments and what comes back
+
+- **A payment is entered once, in QuickBooks, against its invoice, and the
+  scheduler reads it,** because QuickBooks also needs the account it was
+  deposited to, which the scheduler does not know. All but a handful of the
+  payments on record came after their trip's invoice.
+- **A payment read from QuickBooks is a `trip_payments` row with `qb_id`,**
+  its amount, day, method and check number. The editor shows it and does not
+  edit it. A payment that pays several invoices is a row on each trip, for
+  that invoice's share.
+- **The function works out what a payment changes,** `confirmed`,
+  `balance_paid` and `date_paid`, by the rules in `scheduler/billing.js`,
+  built into it as the connector's `rules.ts` is, because no editor Save
+  happens when QuickBooks sends a payment.
+- **Changes arrive three ways.** QuickBooks tells the function the moment an
+  invoice or a payment changes; a nightly run asks for everything changed
+  since the last, as `samsara-night` does, so a missed message is caught; and
+  the Billing tab asks when it opens.
+- **The QuickBooks page's Match reads QuickBooks itself,** not a saved
+  report. The scoring in `scheduler/quickbooks-match.js` stays, and a saved
+  match stores `qb_id`, so the trips that ran with no invoice recorded are
+  settled against what QuickBooks holds.
+
+### What goes, and what is not done
+
+- **The file route goes once the first invoice is made through Online:**
+  `scheduler/quickbooks-iif.js`, the report upload, the export list and its
+  `trip_prep.qb_export` columns, and `quickbooks-next-invoice-v1`.
+  `scheduler/docs/quickbooks.md` is rewritten for Online in the same commit.
+- **Customers paying online through QuickBooks is not planned,** because the
+  card fee and the card authorization form are the office's own and nobody
+  has asked for a pay link.
+- **Partner charges, driver pay and bills the office owes are not planned.**
+  This is money coming in only.
+- **Testing never touches the real books.** Intuit gives a free practice
+  company; the function's rules run in a Node check against a stand-in
+  QuickBooks, as `check-samsara-miles.mjs` does, and then against the
+  practice company with invented trips from outside the repository.
+
+## Questions
+
+- When did the office sign up for Online? Intuit lets a Desktop file be
+  brought in for 90 days from sign-up, and the move replaces whatever the
+  Online company holds. Recommended: bring the whole Desktop file in, so
+  customers, items, open invoices and payments come over.
+- Where should a payment be typed, QuickBooks or the trip? Recommended:
+  QuickBooks, and the trip shows it. The other way round, the Billing tab
+  sends it to QuickBooks and someone still chooses the deposit account there.
+- Should QuickBooks still get an estimate for each quote? Recommended: no,
+  because the customer signs the scheduler's printed quote and an estimate
+  changes nothing in the books. If yes, the scheduler makes it from the same
+  lines and the bar menu's mark goes.
+- Does the invoice go to the customer from QuickBooks' own email, or from
+  Missive as now? Recommended: Missive, with the PDF the scheduler filed, so
+  the customer's thread stays in one place.
+- How does the 4% card fee go into QuickBooks today: a line on the invoice,
+  or inside the payment's amount?
+- Is the Desktop file import in `scheduler-quickbooks-invoices.md` still
+  worth proving, or does the office wait for Online? Recommended: wait, and
+  delete that plan, since its matching carries on here.
+
+## Tasks
+
+- [ ] The office moves its books to Online: a backup, then Desktop's Export
+      to QuickBooks Online, then the invoice form set up again with its three
+      custom fields, PO number first.
+- [ ] Read the moved company through a practice call: whether invoice numbers
+      carried on, the five items' names, the custom fields' names, and that
+      each `qb_name` finds one customer.
+- [ ] Make the Intuit developer account and the private app, answer its
+      questionnaire, and write the privacy and terms pages it asks for on the
+      company website.
+- [ ] Show rux the SQL for `quickbooks_connection`, `customers.qb_id`,
+      `trip_invoices.qb_id` and its sending mark, and `trip_payments.qb_id`,
+      and apply it on a yes.
+- [ ] Build the `quickbooks` function's connect, callback, disconnect and key
+      renewal, with `scheduler/tools/check-quickbooks.mjs` running it against
+      a stand-in, and Connect QuickBooks on the Settings page.
+- [ ] Fill `qb_id` from `qb_name`, add the Customers page's link and Add to
+      QuickBooks, and drop `qb_name`.
+- [ ] Build the invoice from `saved-quote.js` in the function, and settle in
+      the practice company how a no-tax line, a discount, a line break in a
+      description and a repeated create each come out.
+- [ ] Put the invoice's preview and Create on the bar menu's Invoice and the
+      Billing tab's Invoices row, with the PDF filed on the trip.
+- [ ] Read invoices and payments back: the Billing tab's ask, the nightly
+      run, and QuickBooks' own messages, with payments shown and not edited.
+- [ ] Turn the QuickBooks page's Match to read QuickBooks, and save `qb_id`
+      on a match.
+- [ ] Make the first real invoice on rux's yes, then take out the file route
+      and rewrite `scheduler/docs/quickbooks.md` and
+      `scheduler/docs/database-inventory.md`.

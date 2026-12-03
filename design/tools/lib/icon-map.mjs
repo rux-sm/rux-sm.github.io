@@ -97,6 +97,8 @@ export const ICONS = {
   'chevron--right': { material: 'keyboard_arrow_right', rux: null },
   'chevron--up': { material: 'keyboard_arrow_up', rux: null },
   'circle-dash': { material: 'motion_photos_on', rux: null },  // A broken ring, which is what not-started means here.
+  'open-panel--filled--right': { material: 'dock_to_right-fill', rux: null },  // The same box with its right column inked, for a panel that is open.
+  'open-panel--right': { material: 'dock_to_right', rux: null },  // A box with a column marked off at its right, the side the panel opens on.
   'send': { material: 'send', rux: null },
   'circle-fill': { material: 'circle-fill', rux: null },
   'circle-stroke': { material: 'trip_origin', rux: null },  // A plain ring; `radio_button_unchecked` is taken by radio-button.

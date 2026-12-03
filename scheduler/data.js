@@ -6131,7 +6131,9 @@
      quote can be copied while it is still being written. The customer quote
      on the Forms page hands the same fields in from the saved row, and the
      wording is spelled once for both. */
-  function qbDescription() {
+  /* THE TRIP'S WORDING OF ONE LEG, or of the whole trip with `leg` null, as
+     the controls stand: the fields `quote-text.js` spells a block from. */
+  function quoteFieldsNow(leg) {
     const val = id => document.getElementById(id)?.value.trim() || '';
     const split = splitNow();
     /* EACH LEG READS ITS OWN STOPS, as the printed quote does. The Route tab
@@ -6152,41 +6154,54 @@
     // city as the printed quote does.
     const pickup = (openLeg === 'outbound' ? editing?.route?.pickupPlace?.address || val('scheduler-f-pickup') : '')
       || savedStops('outbound').find(st => st.type === 'pickup')?.address || editing?.trip?.pickup_address || '';
-    // One leg's block, or the whole trip's with `leg` null. A leg of a split
-    // trip says when the group leaves on it; the whole trip leaves on its
-    // first leg and is back on its last.
-    const words = leg => {
-      const mine = leg === 'return' ? 'return' : 'outbound';
-      const fleet = fleetOfLeg(mine);
-      // A leg's own days, or the whole trip's: its first leg's start to its last leg's end.
-      const days = leg ? legDaysNow(legKeyOf(mine)) : null;
-      const legs = fleetLegs().map(legDaysNow).filter(Boolean);
-      const start = leg ? days?.from ?? null : legs[0]?.from ?? null;
-      const end = (leg ? days?.to : legs.reduce((d, l) => (l.to > d ? l.to : d), legs[0]?.to ?? '')) || start;
-      return window.SchedulerQuoteText.description({
-        type: tripTypeNow(),
-        buses: fleet.length,
-        pax56: fleet.some(b => b.needs?.pax56),
-        van: legVan(mine),
-        pickup,
-        destination: val('scheduler-f-destination'),
-        from: start,
-        to: end,
-        leave: timesOf(mine).leave,
-        back: leg ? '' : timesOf(split ? 'return' : 'outbound').back,
-        leg: leg || null,
-      });
+    // A leg of a split trip says when the group leaves on it; the whole trip
+    // leaves on its first leg and is back on its last.
+    const mine = leg === 'return' ? 'return' : 'outbound';
+    const fleet = fleetOfLeg(mine);
+    // A leg's own days, or the whole trip's: its first leg's start to its last leg's end.
+    const days = leg ? legDaysNow(legKeyOf(mine)) : null;
+    const legs = fleetLegs().map(legDaysNow).filter(Boolean);
+    const start = leg ? days?.from ?? null : legs[0]?.from ?? null;
+    const end = (leg ? days?.to : legs.reduce((d, l) => (l.to > d ? l.to : d), legs[0]?.to ?? '')) || start;
+    return {
+      type: tripTypeNow(),
+      buses: fleet.length,
+      pax56: fleet.some(b => b.needs?.pax56),
+      van: legVan(mine),
+      pickup,
+      destination: val('scheduler-f-destination'),
+      from: start,
+      to: end,
+      leave: timesOf(mine).leave,
+      back: leg ? '' : timesOf(split ? 'return' : 'outbound').back,
+      leg: leg || null,
     };
+  }
+  const tripWords = leg => window.SchedulerQuoteText.description(quoteFieldsNow(leg));
+  // The leg a rental line's wording is of: its own on a split trip, the whole trip's otherwise.
+  const rentalLeg = l => (splitNow() ? l.leg ?? 'outbound' : null);
+  /* AN EDITED RENTAL WORDING THAT HAS FALLEN BEHIND THE TRIP: one that no
+     longer names the days the trip's own wording names, so a trip moved to
+     other dates is not quoted on the old ones. */
+  const wordsBehind = l => {
+    if (l.kind !== 'rental' || !l.description) return false;
+    const days = window.SchedulerQuoteText.days(quoteFieldsNow(rentalLeg(l)));
+    return !!days && !l.description.includes(days);
+  };
+
+  function qbDescription() {
     /* WITH LINES, EVERY LINE, as the estimate's line items: its item, its
-       quantity at its cost, and its words, a bus rental's written from its
-       leg. A trip priced as one number is the one block it always was. */
+       quantity at its cost, and its words, a bus rental's its own or its
+       leg's from the trip. A trip priced as one number, or as one rental,
+       is the one block it always was. */
     const lines = linesLive ? linesToSave() : [];
-    if (!lines.length || (lines.length === 1 && lines[0].kind === 'rental' && !split)) return words(null);
+    const words = l => (l.kind === 'rental' ? l.description || tripWords(rentalLeg(l)) : l.description || '');
+    if (!lines.length) return tripWords(null);
+    if (lines.length === 1 && lines[0].kind === 'rental' && !splitNow()) return words(lines[0]);
     return lines.map(l => {
       const head = [lineItem(l) || lineKind(l.kind).label,
         l.cost === null ? null : `${l.quantity ?? 1} × ${usdCents(l.cost)}`].filter(Boolean).join(' — ');
-      const body = l.kind === 'rental' && !l.description ? words(split ? l.leg ?? 'outbound' : null) : l.description || '';
-      return [head, body].filter(Boolean).join('\n');
+      return [head, words(l)].filter(Boolean).join('\n');
     }).join('\n\n');
   }
 
@@ -6865,7 +6880,8 @@
 
   /* A line in words, as its tile on the Billing tab shows it:
      its name, its quantity at its cost with what the calculator makes it
-     where the two differ, a rental's rate, and its amount. A line that
+     where the two differ, a rental's rate, a rental's own wording that no
+     longer names the trip's days, and its amount. A line that
      follows the calculator and has no cost yet reads at the calculator's. */
   function lineSummary(l, held = window.SchedulerQuoteLines.settled(billingNow())) {
     const QL = window.SchedulerQuoteLines;
@@ -6880,6 +6896,7 @@
       calc !== null && calc !== cost ? `calculator ${usdCents(calc)}` : null,
       // A typed cost was not made by a rate, so it names none.
       l.kind === 'rental' && !l.cost_typed ? rateWords(l) : null,
+      wordsBehind(l) ? 'Wording names other days' : null,
     ].filter(Boolean).join(' · ');
     return { name: lineItem(l) || lineKind(l.kind).label, meta, much: cost === null ? '' : usdCents(round2(qty * cost)),
       amount: cost === null ? 0 : round2(qty * cost), calc: calc !== null && calc !== cost ? calc : null };
@@ -6930,10 +6947,10 @@
      only those its kind uses. A bus rental's quantity is the leg's buses and
      its item is Bus Rental, so it shows neither; on a leg of more than one
      route a rental names the route it is for, or the whole leg, and counts
-     that route's buses. Its description left blank
-     is written from the trip when the quote is printed, so it follows the
-     trip's dates and times. A blank description waits behind Add
-     description. The fields stand two to a row in a fixed order, Kind
+     that route's buses. Its description opens on the trip's wording, and
+     kept as it is it is saved blank, so it goes on following the trip's
+     dates and times; changed, it is saved as typed. Any other kind's blank
+     description waits behind Add description. The fields stand two to a row in a fixed order, Kind
      and Item, the leg, the route, Quantity and Cost, then a rental's rate, so a field a kind does not use
      leaves the next to close up in pairs. */
   function lineFields(l) {
@@ -6959,16 +6976,34 @@
     const desc = el('textarea', 'rux--text-area');
     desc.id = id('desc');
     desc.rows = 3;
-    desc.value = l.description ?? (l.was ? '' : lineKind(l.kind).description);
+    // The trip's wording of the leg chosen now, which a rental's box opens on.
+    const ownWords = () => tripWords(splitNow() ? legSelect?.value ?? 'outbound' : null);
+    desc.value = l.description ?? (l.kind === 'rental' ? '' : l.was ? '' : lineKind(l.kind).description);
     descWrap.appendChild(desc);
-    const descHelp = el('div', 'rux--form__helper-text', 'Left blank, a bus rental is described from the trip.');
-    descItem.append(descLabel, descWrap, descHelp);
+    const descHelp = el('div', 'rux--form__helper-text');
+    const descReset = el('button', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm', 'Use trip wording');
+    descReset.type = 'button';
+    descItem.append(descLabel, descWrap, descHelp, descReset);
     const descAdd = el('div', 'scheduler-dialog-grid__wide');
     const descBtn = el('button', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm', 'Add description');
     descBtn.type = 'button';
     descAdd.appendChild(descBtn);
     let descOpen = !!desc.value.trim();
     descBtn.addEventListener('click', () => { descOpen = true; sync(); desc.focus(); });
+    descReset.addEventListener('click', () => { desc.value = ownWords(); drawWords(); desc.focus(); });
+    /* A rental's words say whether they follow the trip, and Use trip wording
+       puts the trip's back once they are changed. */
+    const drawWords = () => {
+      const rental = kindSelect.value === 'rental';
+      const own = rental && desc.value.trim() === ownWords().trim();
+      descHelp.hidden = !rental;
+      descReset.hidden = !rental || own;
+      descHelp.textContent = own ? 'The trip\'s wording, which follows its dates and times.'
+        : wordsBehind({ kind: 'rental', leg: legSelect?.value ?? null, description: desc.value.trim() })
+          ? 'Changed here, and it no longer names the trip\'s days.'
+          : 'Changed here, so it stays as typed when the trip changes.';
+    };
+    desc.addEventListener('input', drawWords);
 
     const cost = money(String(l.cost ?? ''));
     const qty = moneyField(id('qty'), 'Quantity', l.kind === 'rental' ? lineBuses(l) : (l.quantity ?? 1));
@@ -7035,7 +7070,7 @@
       item.hidden = k === 'rental';
       descItem.hidden = !descOpen;
       descAdd.hidden = descOpen;
-      descHelp.hidden = k !== 'rental';
+      drawWords();
       rateField.hidden = k !== 'rental' || !quoteRates;
       deadField.hidden = k !== 'rental';
       if (!deadField.hidden) drawDeadHint(splitNow() ? legNow : l.leg, routeNow);
@@ -7050,7 +7085,12 @@
       }
       refInput.dataset.leg = legNow ?? 'outbound';
     };
+    // A kind's usual words: a rental's are the trip's.
+    const usualWords = k => (k === 'rental' ? ownWords() : lineKind(k).description);
+    if (l.kind === 'rental' && !desc.value) desc.value = ownWords();
+    descOpen = !!desc.value.trim();
     let kindBefore = l.kind;
+    let legBefore = legSelect?.value ?? null;
     kindSelect.addEventListener('change', () => {
       const itemInput = item.querySelector('input');
       // A name or description still the old kind's usual one follows the new
@@ -7058,15 +7098,20 @@
       if (!itemInput.value.trim() || itemInput.value === lineKind(kindBefore).item) {
         itemInput.value = lineKind(kindSelect.value).item;
       }
-      if (!desc.value.trim() || desc.value === lineKind(kindBefore).description) {
-        desc.value = lineKind(kindSelect.value).description;
+      if (!desc.value.trim() || desc.value === usualWords(kindBefore)) {
+        desc.value = usualWords(kindSelect.value);
       }
       // A kind with words opens them; a blank description folds back behind Add description.
       descOpen = !!desc.value.trim();
       kindBefore = kindSelect.value;
       sync();
     });
-    legSelect?.addEventListener('change', sync);
+    // A rental's wording still the old leg's follows the leg chosen now.
+    legSelect?.addEventListener('change', () => {
+      if (kindSelect.value === 'rental' && desc.value.trim() === tripWords(legBefore).trim()) desc.value = ownWords();
+      legBefore = legSelect.value;
+      sync();
+    });
     routeSelect.addEventListener('change', sync);
     sync();
     return grid;
@@ -7089,7 +7134,9 @@
       route: kind === 'rental' ? val('route') || null : null,
       // A rental's item is Bus Rental, as its field is not shown.
       item: kind === 'rental' ? (l.item || lineKind('rental').item || null) : (val('item') || null),
-      description: val('desc') || null,
+      // A rental's wording kept as the trip's is saved blank, so it goes on following the trip.
+      description: (kind === 'rental' && val('desc') === tripWords(splitNow() ? val('leg') || 'outbound' : null).trim())
+        ? null : val('desc') || null,
       quantity: kind === 'rental' ? null : money(val('qty')),
       ...QL.costKept(kind, typed, held),
       hotelRef: val('hotelref') || null,

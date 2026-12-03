@@ -124,7 +124,14 @@
      figures as numbers or null. A rental line left without words takes the
      trip's own, a leg's on a drop-off and pickup trip. A trip with no lines
      is its quoted price as the rental, and a drop-off and pickup is two
-     rentals, one per leg, the price shared between them to the cent. */
+     rentals, one per leg, the price shared between them to the cent.
+
+     EACH ALSO SAYS WHERE ITS WORDS ARE KEPT, for a sheet that saves what is
+     typed in its Description: `id`, the saved line's, `saved`, its own
+     words or null, and `own`, the trip's wording a rental's blank words
+     stand for. A line drawn from the quoted price has no id but a `row`,
+     the line as it would be written, and a sheet writes every such row at
+     once, so the price stays shared as it was printed. */
   function lines(trip) {
     const split = trip.trip_type === 'dropoff_pickup';
     const own = leg => (split ? legDescription(trip, leg) : description(trip));
@@ -140,6 +147,9 @@
         qty: number(l.quantity),
         cost: number(l.cost),
         total: number(l.amount),
+        id: l.id ?? null,
+        saved: l.description || null,
+        own: l.kind === 'rental' ? own(l.leg) : '',
       }));
     }
     const total = number(trip.quoted_price);
@@ -152,13 +162,22 @@
       const buses = busesOfKey(trip, leg ?? firstLegOf(trip));
       const n = Math.max(Number(buses) || 0, 1);
       const legTotal = !priced ? null : i < legs.length - 1 ? share : round2(total - share * (legs.length - 1));
+      const qty = buses ? n : null;
+      const cost = priced ? round2(legTotal / n) : null;
+      // A shaped leg is written by its id and its word, as the Billing tab writes it.
+      const shaped = leg && shapedLegs.includes(leg);
       return {
         kind: 'rental',
         item: rents(leg),
         desc: own(leg),
-        qty: buses ? n : null,
-        cost: priced ? round2(legTotal / n) : null,
+        qty,
+        cost,
         total: legTotal,
+        id: null,
+        saved: null,
+        own: own(leg),
+        row: { position: i, kind: 'rental', leg: shaped ? SHAPE.wordOfKey(trip, leg) : leg, leg_id: shaped ? leg : null,
+          item: rents(leg), description: null, quantity: qty, cost, amount: legTotal, cost_typed: cost !== null },
       };
     });
   }

@@ -1647,6 +1647,7 @@
   const quoteLines = trip => SAVED().lines(trip).map(l => ({
     item: l.item, desc: l.desc, qty: l.qty == null ? '' : String(l.qty),
     cost: l.cost == null ? '' : money(l.cost), total: l.total == null ? '' : money(l.total),
+    line: l,
   }));
 
   /* A BOX, WHICH IS A LABEL OVER WHAT IT HOLDS: a grey band over its lines,
@@ -1768,6 +1769,69 @@
     addUp(row.closest('.scheduler-customer-quote'));
   }
 
+  /* A CELL'S WORDS AS TYPED, a line to each break, read from its nodes
+     because the cell is not set to keep line ends. */
+  function cellWords(cell) {
+    let text = '';
+    const walk = node => {
+      for (const child of node.childNodes) {
+        if (child.nodeType === Node.TEXT_NODE) text += child.textContent;
+        else if (child.nodeName === 'BR') text += '\n';
+        else { if (child.nodeName === 'DIV' && text && !text.endsWith('\n')) text += '\n'; walk(child); }
+      }
+    };
+    walk(cell);
+    return text.split('\n').map(line => line.trim()).join('\n').trim();
+  }
+
+  /* THE DESCRIPTION TYPED ON A QUOTE DRAWN FROM A TRIP IS THE TRIP'S, saved
+     to its line as the fuel card is to its bus: a pause saves it, and so
+     does leaving the cell, so the Billing tab, Copy for QuickBooks, the
+     invoice and the next print say what this sheet said. A rental's words
+     kept as the trip's wording are saved blank, so they go on following the
+     trip. A trip priced as one number has its rentals written as lines
+     first, all at once, at the shares the sheet printed. */
+  const placing = new WeakMap();   // trip → the write that gives its drawn lines ids
+  async function placeLines(trip, lines) {
+    if (!placing.has(trip)) {
+      placing.set(trip, (async () => {
+        const client = window.Rux?.account?.client;
+        if (!client) return false;
+        const rows = lines.map(l => ({ trip_id: trip.id, ...l.row }));
+        const { data, error } = await client.from('trip_quote_lines').insert(rows).select('*');
+        if (error) { flash(`The quote lines did not save. ${error.message}`, true); return false; }
+        for (const l of lines) l.id = data.find(d => d.position === l.row.position)?.id ?? null;
+        // The sheet drawn again reads the lines it wrote.
+        trip.trip_quote_lines = data;
+        return lines.every(l => l.id);
+      })());
+    }
+    const placed = await placing.get(trip);
+    if (!placed) placing.delete(trip);
+    return placed;
+  }
+  async function saveWords(trip, lines, line, text) {
+    const words = !text || text === (line.own || '').trim() ? null : text;
+    if (words === line.saved) return true;
+    const client = window.Rux?.account?.client;
+    if (!client) { flash('Not connected, so the description was not saved.', true); return false; }
+    if (!line.id && !(await placeLines(trip, lines))) return false;
+    const { error } = await client.from('trip_quote_lines').update({ description: words }).eq('id', line.id);
+    if (error) { flash(`The description did not save. ${error.message}`, true); return false; }
+    line.saved = words;
+    const row = (trip.trip_quote_lines || []).find(r => r.id === line.id);
+    if (row) row.description = words;
+    flash(words ? 'Description saved to the trip.' : 'Description follows the trip again.');
+    return true;
+  }
+  function keepWords(trip, lines, line, cell) {
+    if (!trip.id || !line) return;
+    let pause = null;
+    const keep = () => { clearTimeout(pause); return saveWords(trip, lines, line, cellWords(cell)); };
+    cell.addEventListener('input', () => { clearTimeout(pause); pause = setTimeout(keep, 700); });
+    cell.addEventListener('blur', () => void keep());
+  }
+
   function quoteTable(trip, blank) {
     const table = el('table', 'scheduler-customer-quote__table');
     const head = el('thead');
@@ -1780,7 +1844,11 @@
     const held = !blank;
     const lines = blank ? [] : quoteLines(trip);
     if (blank) body.appendChild(lineRow('', '', '', '', ''));
-    else for (const l of lines) body.appendChild(lineRow(l.item, l.desc, l.qty, l.cost, l.total, held));
+    for (const l of lines) {
+      const row = lineRow(l.item, l.desc, l.qty, l.cost, l.total, held);
+      keepWords(trip, lines.map(x => x.line), l.line, row.cells[1]);
+      body.appendChild(row);
+    }
     /* THE HAND'S DEPTH UNDER THE LINES, which is paper and not a line: the
        items box keeps room under its items, so a line added on the sheet
        takes the room's space rather than pushing the terms down. It is the
@@ -2979,7 +3047,7 @@
       // bill-to is drawn from.
       columns: [
         'quoted_price', 'bus_count', 'return_bus_count', 'pickup_address', 'booking_contact_email',
-        'trip_quote_lines(position,kind,leg,item,description,quantity,cost,amount)',
+        'trip_quote_lines(id,position,kind,leg,item,description,quantity,cost,amount)',
         'vehicle_type', 'trip_assignments(route_id,leg,needs,vehicle_type,buses:bus_id(type,capacity))', 'trip_reqs',
         'customers:customer_id(name,bill_to,usual:usual_location_id(address))',
       ],

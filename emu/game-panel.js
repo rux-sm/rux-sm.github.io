@@ -21,9 +21,10 @@
   R.data?.owner().then(yes => { owner = yes; }, () => {});
 
   // `top` is put first, as the Library puts the game's art there, `mac` is
-  // this-mac.js's options, and `info` is the game's looked-up facts and
-  // description.
-  function open(g, { saves = [], onSaved = () => {}, top = [], mac = {}, info = null, about: only = false } = {}) {
+  // this-mac.js's options, `info` is the game's looked-up facts and
+  // description, and `played` and `version` are the Library's words for
+  // when and how long the game was played and which version it is.
+  function open(g, { saves = [], onSaved = () => {}, top = [], mac = {}, info = null, played = null, version = null, about: only = false } = {}) {
     $('emu-panel-label').textContent = R.systemName(g.system);
     $('emu-panel-title').textContent = R.nameOf(g);
     const body = $('emu-panel-body');
@@ -39,11 +40,11 @@
       }
       return dl;
     };
-    // ABOUT THIS GAME: what was looked up about it and when rux last played
-    // it, first, as the whole of what the Library's game tile shortens to a line.
+    // ABOUT THIS GAME: what was looked up about it, when rux last played it
+    // and its version, first.
     const f = info?.facts ?? {};
     const game = facts([['Genre', f.genre], ['Players', f.players], ['Year', f.year], ['Developer', f.developer],
-      ['Publisher', f.publisher], ['Last played', g.notes?.played_at ? R.date(g.notes.played_at) : 'Not yet']]);
+      ['Publisher', f.publisher], ['Last played', played ?? (g.notes?.played_at ? R.date(g.notes.played_at) : 'Not yet')], ['Version', version]]);
     body.append(el('h3', 'rux--type-heading-02', 'About this game'), game);
     if (info?.description) body.append(el('p', '', info.description));
     const problems = R.problemsOf(g);

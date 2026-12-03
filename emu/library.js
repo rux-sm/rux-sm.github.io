@@ -935,9 +935,8 @@
   // THE CHOSEN GAME, over the wall: its name; its fan art behind it and its
   // cartridge or disc in its corner, the fan art faded where this Mac lacks
   // it, and both fetched again only when the game changes, each staying as
-  // it was until the next game's has loaded; and one small line, when it
-  // was last played, its genre, players, year and version, the rest in
-  // About this game. Its bar at the window's foot has its logo again in a
+  // it was until the next game's has loaded. When it was last played, its
+  // genre, players, year and version are in About this game. Its bar at the window's foot has its logo again in a
   // square, its name over who made it, the one next move and its save.
   const playedOf = g => {
     if (!playedAt(g)) return 'Not played yet';
@@ -1005,13 +1004,12 @@
     fav.hidden = !owner;
     fav.setAttribute('aria-pressed', String(loved));
     fav.querySelector('use').setAttribute('href', loved ? '#m-star-fill' : '#m-star');
-    renderVersion();
     renderSave();
     renderPatches();
     renderPad();
     renderGo();
   }
-  // THE VERSION, at the end of the chosen game's line. On a console that downloads updates, the
+  // THE VERSION, as About this game says it. On a console that downloads updates, the
   // update the server has and whether a newer one is out, the warning
   // colour's icon beside it where one is; each number by the name
   // versions.json gives it, else as the file says it. On a disc or cartridge
@@ -1033,12 +1031,6 @@
     const pick = Boolean(g.notes?.pick);
     if (printing) return { text: pick ? `${printing} · your pick` : printing };
     return pick ? { text: 'Your pick' } : null;
-  }
-  function renderVersion() {
-    const v = versionOf(game);
-    const line = $('emu-chosen-version');
-    line.hidden = !v;
-    if (v) line.replaceChildren(v.warn ? padIndicator('warn', v.text) : v.text);
   }
 
   // THE CLIP: after four seconds on a game, its gameplay clip, muted and
@@ -1231,17 +1223,15 @@
     const last = saves.filter(s => s.system === g.system && s.game === g.title).map(s => s.saved_at ?? '').sort().at(-1);
     return last ? `Saved ${R.date(last)}` : `Save kept in ${emulatorOf(g.system)}`;
   };
-  // THE CHOSEN GAME'S LINE: when the game was last played, or what stands in
-  // its way; its genre, players and year; and its save, as Save says it.
-  // Who made the game is under its name in the bar.
-  let saveSaid = '';
+  // UNDER THE CHOSEN GAME'S NAME IN THE BAR: what stands in the way of its
+  // move, that Download sets its console up too or why a download failed;
+  // else who made it.
   function writeFacts() {
     if (!game) return;
-    const lead = stateOf(game.system) === 'away' && !isHere(game) ? `Download sets up the ${R.systemName(game.system)} too`
-      : stands(game).state === 'failed' ? stands(game).error : playedOf(game);
+    const inWay = stateOf(game.system) === 'away' && !isHere(game) ? `Download sets up the ${R.systemName(game.system)} too`
+      : stands(game).state === 'failed' ? stands(game).error : '';
     const { facts } = info.get(keyOf(game)) ?? {};
-    $('emu-chosen-facts').textContent = $('emu-chosen-facts').title = [lead, facts?.genre, R.playersOf(facts), facts?.year, saveSaid].filter(Boolean).join(' · ');
-    $('emu-foot-by').textContent = facts?.developer ?? '';
+    $('emu-foot-by').textContent = $('emu-foot-by').title = inWay || (facts?.developer ?? '');
   }
   // A save's name over its note, its kind of save beside them, in the list.
   function saveLine(name, note, { pic = true } = {}) {
@@ -1260,8 +1250,8 @@
     // Saves stands in the bar for every game, its word beside its icon, so
     // the bar's buttons keep their places: greyed where there is no save to
     // choose, `none`, while one is moving, `off`, and where there is nothing
-    // to say of one, `hidden`, as for a console not set up. The line over
-    // the game says why, but for `hidden`.
+    // to say of one, `hidden`, as for a console not set up. Its words under
+    // the pointer say why, but for `hidden`.
     const show = (name, note = '', { off = false, none = false, hidden = false } = {}) => {
       // A game not on this Mac says nothing of a save it has none of.
       hidden ||= none && !isHere(g);
@@ -1269,14 +1259,12 @@
       saveBox.classList.toggle('rux--dropdown--disabled', off);
       // The field is a save's icon and the word Saves, a button of the bar
       // as the tools beside it are; the save's name and note are under the
-      // pointer and read aloud, and its name ends the chosen game's line.
+      // pointer and read aloud.
       const field = $('emu-save-pick');
       const words = [name, note].filter(Boolean).join(' · ');
       field.disabled = off;
       field.title = words || 'Saves';
       field.querySelector('.rux--list-box__label').replaceChildren(iconOf('#m-save'), el('span', 'emu-foot__word', 'Saves'), el('span', 'rux--visually-hidden', words));
-      saveSaid = hidden ? '' : name;
-      writeFacts();
       if (off) window.Rux.listBox.close(saveBox);
     };
     if (stateOf(g.system) === 'away' || stateOf(g.system) === 'setting') return show('', '', { hidden: true });
@@ -2434,7 +2422,7 @@
   let opener = null;
   const openGame = (g, from, { about = false } = {}) => {
     opener = from;
-    R.gamePanel.open(g, { saves, onSaved: render, about, info: info.get(keyOf(g)), top: about ? [] : [cover(g, 'emu-panel-art')],
+    R.gamePanel.open(g, { saves, onSaved: render, about, info: info.get(keyOf(g)), played: playedOf(g).replace(/^Played (.)/, (_, c) => c.toUpperCase()), version: versionOf(g)?.text, top: about ? [] : [cover(g, 'emu-panel-art')],
       mac: { focus: true, onChanged: readMac, play: helper ? () => { closeGame(); play(g); } : null } });
   };
   // The panel's own close and Escape, heard first, so the page shows what the
@@ -2518,7 +2506,7 @@
     if (!games.length) return;
     Promise.all([R.data.playlists(), R.data.playlistArt()]).then(([read, art]) => { own = read; ownArt = art; renderLists(); }, error => console.error(error));
     R.data.info().then(rows => { info = new Map(rows.map(r => [keyOf(r), r])); if (sortNow() === 'year') renderGames(); renderChosen(); }, error => console.error(error));
-    fetch('versions.json').then(r => (r.ok ? r.json() : {})).then(names => { versionNames = names; if (game) renderVersion(); }, error => console.error(error));
+    fetch('versions.json').then(r => (r.ok ? r.json() : {})).then(names => { versionNames = names; }, error => console.error(error));
     // The game ?game= names, taken off the address; else the first game of
     // the console last played on here, so the page opens where it was left,
     // at its wall's top left; else of the first console set up.

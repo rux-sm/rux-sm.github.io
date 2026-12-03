@@ -406,10 +406,9 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 
 /* THE CHOSEN GAME, at the top of the wall, from edge to edge of its pane
    and scrolling away with the covers: its logo, as large as fits
-   its row, 160px tall, from the tile's left edge, its name in words where
+   the tile, 184px tall, from the tile's left edge, its name in words where
    it has none; at the tile's right edge its cartridge or disc, as tall;
-   under them one line, when it was last played, its save and its
-   version, 8px under the logo and 16px over the tile's foot; behind them, its fan
+   behind them, its fan
    art from edge to edge, whole over its top third and fading to nothing
    behind the row under the tile, so the picture runs down into the wall's
    own fill with no edge; the logo and the cartridge each cast a soft
@@ -418,23 +417,17 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    where this Mac lacks the game, the logo and the cartridge whole either
    way. The tile stacks its picture between its
    own background and its words. */
-.emu-chosen { --emu-logo: 10rem; --emu-media: 12.5rem; --emu-art-down: linear-gradient(to bottom, rgb(0 0 0), rgb(0 0 0) 35%, rgb(0 0 0 / .42) 77%, transparent); position: relative; z-index: 0; min-inline-size: 0; margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--emu-tile-radius, 0) var(--emu-tile-radius, 0) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(var(--emu-logo), 1fr) auto; grid-template-areas: "name media" "main main"; align-items: center; container-type: inline-size; gap: var(--rux-spacing-03) var(--rux-spacing-06); padding: var(--rux-spacing-05); }
+.emu-chosen { --emu-logo: 11.5rem; --emu-media: 12.5rem; --emu-art-down: linear-gradient(to bottom, rgb(0 0 0), rgb(0 0 0) 35%, rgb(0 0 0 / .42) 77%, transparent); position: relative; z-index: 0; min-inline-size: 0; margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--emu-tile-radius, 0) var(--emu-tile-radius, 0) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(var(--emu-logo), 1fr); grid-template-areas: "name media"; align-items: center; container-type: inline-size; gap: var(--rux-spacing-03) var(--rux-spacing-06); padding: var(--rux-spacing-05); }
 /* LOADING: the panes stand from the first paint, Carbon's skeletons
    in the shapes of what fills them: a block a console, the console's logo,
-   the game's logo, a block 96px tall in the middle of its row, and the
-   short line under it; in the bar a square, the move and the tools' cells; the four players' rows, a square each, and enough
+   the game's logo, a block 96px tall in the middle of its row; in the bar a square, the move and the tools' cells; the four players' rows, a square each, and enough
    covers to fill the wall, in the box shape of the console the page last
    opened on, the wall not scrolling past them. */
-.emu-library--loading .emu-chosen__game { display: none; }
 .emu-library.emu-library--loading .emu-foot :is(.emu-foot__go, .emu-foot__tools) > :not(.emu-skel-pick), .emu-library--loading .emu-foot__words, .emu-library:not(.emu-library--loading) .emu-skel-pick { display: none; }
 .emu-skel-pick { display: block; block-size: var(--emu-row); }
 .emu-skel-pick--tool { flex: none; inline-size: var(--emu-row); }
 .emu-skel-pick--word { flex: 1 1 var(--emu-row); min-inline-size: 0; }
-.emu-library:not(.emu-library--loading) .emu-chosen__skeleton { display: none; }
-.emu-chosen__skeleton { display: grid; }
 .emu-skel-name { display: block; inline-size: min(18rem, 60%); block-size: 6rem; margin: 0; }
-.emu-skel-line { inline-size: 100%; margin: 0; }
-.emu-skel-line--short { inline-size: min(14rem, 60%); }
 /* A player's row while it loads, and a console's cell, a block in its middle. */
 .emu-skel-pad { block-size: var(--emu-row); display: flex; align-items: center; padding-inline: var(--rux-spacing-05); }
 .emu-skel-pad__icon { inline-size: 2rem; block-size: 2rem; }
@@ -466,28 +459,16 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-chosen__media img:not([src]) { visibility: hidden; }
 .emu-chosen__name img, .emu-chosen__media img { filter: drop-shadow(0 .375rem .875rem var(--rux-shadow)) drop-shadow(0 1px 3px var(--rux-shadow)); }
 .emu-chosen__media img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: center; }
-/* The line's row is one line of label-01 tall, 16px, whatever stands in
-   it, so no game's tile is taller than another's. */
-.emu-chosen__main { grid-area: main; min-inline-size: 0; block-size: 1rem; }
-/* The line: when the game was last played, or what its move will do or
-   why it failed, then its genre, players and year, then its version after
-   a dot, in label-01 on one row; the first part gives way where the tile
-   is narrow. */
-.emu-chosen__game { display: flex; align-items: center; min-inline-size: 0; }
-.emu-chosen__game > .emu-row__sub { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-primary); }
-.emu-chosen__version { flex: none; display: flex; align-items: center; gap: var(--rux-spacing-03); }
-/* The dot before the version is spaced as the dots in the words are. */
-.emu-chosen__version::before { content: "\00a0·\00a0"; margin-inline-end: calc(-1 * var(--rux-spacing-03)); }
 .emu-chosen__name { grid-area: name; min-inline-size: 0; font-size: var(--rux-heading-04-font-size); font-weight: var(--rux-heading-04-font-weight); line-height: var(--rux-heading-04-line-height); letter-spacing: var(--rux-heading-04-letter-spacing); color: var(--rux-text-primary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-/* The logo, its empty edges cut away by app.js, fills its row's height
-   less 8px at its foot, whole, from the tile's left edge, so it stands
-   16px from the tile's top and 16px over the line under it; it is laid
+/* The logo, its empty edges cut away by app.js, fills its row's height,
+   whole, from the tile's left edge, so it stands 16px from the tile's top
+   and foot; it is laid
    over its heading, so the row sets its size and its own never sets the
    row's. */
 /* A name in words is cut at the tile's edge; a logo fits its box whole, so
    the box cuts nothing and the logo's shadow falls past it. */
 .emu-chosen__name:has(img) { align-self: stretch; position: relative; overflow: visible; }
-.emu-chosen__name img { position: absolute; inset: 0 0 var(--rux-spacing-03); inline-size: 100%; block-size: calc(100% - var(--rux-spacing-03)); object-fit: contain; object-position: left center; }
+.emu-chosen__name img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: left center; }
 .emu-chosen__name img:not([src]) { visibility: hidden; }
 /* THE CHOSEN GAME'S BAR, Design's bar at the window's foot, on the page:
    three parts across the window, 16px in from its sides, the outer two of
@@ -550,19 +531,12 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 /* A console's kind of save in pixels, two CSS pixels to one as its consoles
    are drawn, beside each save in Save's field and list. */
 .emu-save-pic { flex: none; align-self: center; block-size: 28px; inline-size: auto; image-rendering: pixelated; }
-/* The version at the line's end, in the secondary colour, or beside the
-   warning colour's icon where a newer one is out. */
-.emu-chosen__version { color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
-.emu-chosen__version[hidden] { display: none; }
-/* The warning beside a newer version is set in the line's own size, not
-   the indicator's larger one, so it stands in the line's height. */
-.emu-chosen__version .rux--icon-indicator { color: var(--rux-text-primary); font-size: inherit; line-height: inherit; letter-spacing: inherit; }
 /* A game's manual across the window: Design's large modal, as tall as the
    window lets it be, the PDF filling its body. */
 .emu-manual__pdf { display: block; inline-size: 100%; block-size: 100%; border: 0; }
 /* Under 42rem the logo and the cartridge are 96px tall. */
 @media (max-width: 41.98rem) {
-  .emu-chosen { --emu-logo: 6rem; --emu-media: 6rem; grid-template-rows: var(--emu-logo) auto; }
+  .emu-chosen { --emu-logo: 6rem; --emu-media: 6rem; grid-template-rows: var(--emu-logo); }
   .emu-chosen__media img { object-position: right center; }
   .emu-chosen__name { font-size: var(--rux-heading-03-font-size); font-weight: var(--rux-heading-03-font-weight); line-height: var(--rux-heading-03-line-height); letter-spacing: var(--rux-heading-03-letter-spacing); }
 }

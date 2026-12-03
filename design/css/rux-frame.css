@@ -50,20 +50,23 @@
    a hairline shows down its middle, in the strong border's colour, ending
    8px short of the pane's top and foot, so it stands clear of a rounded
    pane's corners; under the keyboard's focus the line is 2px in the focus
-   colour, which a hairline would not show. js/frame-resize.js gives it its
-   drag, its keys and its values. */
+   colour, which a hairline would not show. The pointer over it is an open
+   hand and a closed one while it is held, as a music player's is, the
+   handle holding the pointer for the whole drag. js/frame-resize.js gives
+   it its drag, its keys and its values. */
 .frame-resize {
   position: absolute;
   inset-block: 0;
   inset-inline-end: calc(-1 * var(--frame-resize-gap, 1rem));
   inline-size: var(--frame-resize-gap, 1rem);
   z-index: 1;
-  cursor: col-resize;
+  cursor: grab;
   touch-action: none;
   outline: 0;
 }
 .frame-resize--start { inset-inline: calc(-1 * var(--frame-resize-gap, 1rem)) auto; }
 .frame-resize[hidden] { display: none; }
+.frame-resize[data-dragging] { cursor: grabbing; }
 .frame-resize::after {
   content: "";
   position: absolute;

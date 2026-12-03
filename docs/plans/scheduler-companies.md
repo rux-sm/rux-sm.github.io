@@ -56,9 +56,12 @@ whether the account has a staff profile, not which company it belongs to.
 - **Live channels are named for the company.** A page joins only its own
   company's presence and chat channel.
 - **Each company connects its own Samsara, QuickBooks and inbox.** Their
-  keys move from function secrets to a per-company store that only the
-  functions can read. A company with nothing connected still has a working
-  board.
+  keys are kept per company in a store that only the functions can read.
+  Samsara's and the inbox's move there from function secrets. QuickBooks'
+  start there, in the `quickbooks_connections` table
+  [scheduler-quickbooks-online.md](scheduler-quickbooks-online.md) plans,
+  under one Intuit app the Scheduler's owner holds. A company with nothing
+  connected still has a working board.
 - **The link pages need nothing new for this.** A driver, document,
   tracking or maintenance link already carries a token that finds one row,
   and that row names its company.
@@ -113,9 +116,8 @@ whether the account has a staff profile, not which company it belongs to.
 - [ ] Add the company settings to the Settings page: name, logo, address,
       phone, quote and text wording, and form headers. Replace each place
       in the 28 files that names the company with a read of those settings.
-- [ ] Move the Samsara, QuickBooks and quote-request keys to the
-      per-company store, and change each function to read its company's
-      key.
+- [ ] Move the Samsara and quote-request keys to the per-company store,
+      and change each function to read its company's key.
 - [ ] Scope the Claude connector to the signed-in account's company.
 - [ ] Limit the Account page's access list to the admin's company, and let
       the operator switch companies.

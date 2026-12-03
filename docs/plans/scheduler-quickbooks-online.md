@@ -182,7 +182,8 @@ payment is typed twice.
 - Should QuickBooks still get an estimate for each quote? Recommended: no,
   because the customer signs the scheduler's printed quote and an estimate
   changes nothing in the books. If yes, the scheduler makes it from the same
-  lines and the bar menu's mark goes.
+  lines, numbered with the trip's own number as the office types it now, and
+  the bar menu's mark goes.
 - Does the invoice go to the customer from QuickBooks' own email, or from
   Missive as now? Recommended: Missive, with the PDF the scheduler filed, so
   the customer's thread stays in one place.

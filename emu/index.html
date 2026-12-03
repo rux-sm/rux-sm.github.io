@@ -245,46 +245,47 @@
                  one in the gap at each pane's inner edge. -->
             <div class="frame-resize emu-resize emu-resize--picker" id="emu-resize-picker"></div>
             <div class="frame-resize emu-resize emu-resize--console" id="emu-resize-console"></div>
-            <!-- The chosen game, over its fan art: its logo at the top,
-                 its name in words where it has none; under it one line, the scan looked up and when it was
-                 last played and its version; in its top right corner its cartridge or disc. Its moves are
-                 in the bar at the window's foot. -->
-            <div class="emu-chosen" id="emu-chosen" role="group" aria-labelledby="emu-chosen-name">
-              <h2 class="emu-chosen__name" id="emu-chosen-name"><span class="rux--skeleton__text emu-skel-name" aria-hidden="true"></span></h2>
-              <div class="emu-chosen__frame"><div class="emu-chosen__art" id="emu-chosen-art"></div></div>
-              <div class="emu-chosen__media" id="emu-chosen-media" hidden></div>
-              <div class="emu-chosen__main">
-                <div class="emu-chosen__skeleton" aria-hidden="true"><span class="rux--skeleton__text emu-skel-line emu-skel-line--short"></span></div>
-                <div class="emu-chosen__game">
-                  <p class="emu-row__sub" id="emu-chosen-facts"></p>
-                  <p class="emu-chosen__version" id="emu-chosen-version" hidden></p>
-                </div>
-              </div>
-            </div>
             <section class="emu-games" aria-labelledby="emu-games-h">
               <h2 class="rux--visually-hidden" id="emu-games-h">Games</h2>
-              <!-- Over the covers: Show, which of the games the wall shows; then
-                   Play next, how many games, and Sort, the order they stand
-                   in. library.js fills them. -->
-              <div class="emu-games__head">
-                <div class="emu-show" role="group" aria-label="Show" id="emu-shows"></div>
-                <div class="emu-games__end">
-                  <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm" id="emu-next" hidden>Play next</button>
-                  <span class="emu-games__count" id="emu-games-count"></span>
-                <div class="rux--list-box__wrapper rux--dropdown__wrapper--inline rux--list-box__wrapper--inline" id="emu-sort">
-                  <label class="rux--label rux--visually-hidden" id="emu-sort-label">Sort</label>
-                  <div class="rux--dropdown rux--list-box rux--dropdown--inline rux--layout--size-sm" id="emu-sort-box" data-rux-end>
-                    <button type="button" class="rux--list-box__field" id="emu-sort-pick" role="combobox" aria-labelledby="emu-sort-label emu-sort-pick" aria-expanded="false" aria-haspopup="listbox" aria-controls="emu-sorts">
-                      <span class="rux--list-box__label"></span>
-                      <div class="rux--list-box__menu-icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg></div>
-                    </button>
-                    <ul class="rux--list-box__menu" id="emu-sorts" role="listbox" aria-labelledby="emu-sort-label" hidden></ul>
+              <div class="emu-games__scroll">
+                <!-- The chosen game, at the top of the wall and scrolling away with
+                     the covers, over its fan art: its logo at the top,
+                     its name in words where it has none; under it one line, the scan looked up and when it was
+                     last played and its version; in its top right corner its cartridge or disc. Its moves are
+                     in the bar at the window's foot. -->
+                <div class="emu-chosen" id="emu-chosen" role="group" aria-labelledby="emu-chosen-name">
+                  <h2 class="emu-chosen__name" id="emu-chosen-name"><span class="rux--skeleton__text emu-skel-name" aria-hidden="true"></span></h2>
+                  <div class="emu-chosen__frame"><div class="emu-chosen__art" id="emu-chosen-art"></div></div>
+                  <div class="emu-chosen__media" id="emu-chosen-media" hidden></div>
+                  <div class="emu-chosen__main">
+                    <div class="emu-chosen__skeleton" aria-hidden="true"><span class="rux--skeleton__text emu-skel-line emu-skel-line--short"></span></div>
+                    <div class="emu-chosen__game">
+                      <p class="emu-row__sub" id="emu-chosen-facts"></p>
+                      <p class="emu-chosen__version" id="emu-chosen-version" hidden></p>
+                    </div>
                   </div>
                 </div>
+                <!-- Over the covers: Show, which of the games the wall shows; then
+                     Play next, how many games, and Sort, the order they stand
+                     in. library.js fills them. -->
+                <div class="emu-games__head">
+                  <div class="emu-show" role="group" aria-label="Show" id="emu-shows"></div>
+                  <div class="emu-games__end">
+                    <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm" id="emu-next" hidden>Play next</button>
+                    <span class="emu-games__count" id="emu-games-count"></span>
+                  <div class="rux--list-box__wrapper rux--dropdown__wrapper--inline rux--list-box__wrapper--inline" id="emu-sort">
+                    <label class="rux--label rux--visually-hidden" id="emu-sort-label">Sort</label>
+                    <div class="rux--dropdown rux--list-box rux--dropdown--inline rux--layout--size-sm" id="emu-sort-box" data-rux-end>
+                      <button type="button" class="rux--list-box__field" id="emu-sort-pick" role="combobox" aria-labelledby="emu-sort-label emu-sort-pick" aria-expanded="false" aria-haspopup="listbox" aria-controls="emu-sorts">
+                        <span class="rux--list-box__label"></span>
+                        <div class="rux--list-box__menu-icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg></div>
+                      </button>
+                      <ul class="rux--list-box__menu" id="emu-sorts" role="listbox" aria-labelledby="emu-sort-label" hidden></ul>
+                    </div>
+                  </div>
+                  </div>
                 </div>
-              </div>
-              <p class="emu-games__words" id="emu-games-words" hidden></p>
-              <div class="emu-games__scroll">
+                <p class="emu-games__words" id="emu-games-words" hidden></p>
                 <ul class="emu-games__list" role="list" id="emu-games" aria-labelledby="emu-games-h">
                   <li aria-hidden="true"><span class="rux--skeleton__placeholder emu-skel-cover"></span></li>
                   <li aria-hidden="true"><span class="rux--skeleton__placeholder emu-skel-cover"></span></li>

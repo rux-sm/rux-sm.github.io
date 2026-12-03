@@ -910,8 +910,10 @@
     const cover = helper ? coverOf(game) : null;
     if (!cover) return;
     const wall = $('emu-games').parentElement;
+    // The wall's top is the foot of the row that stays there.
     const c = cover.getBoundingClientRect(), w = wall.getBoundingClientRect();
-    if (c.top < w.top) wall.scrollTop -= w.top - c.top + 8;
+    const top = Math.max(w.top, wall.querySelector('.emu-games__head').getBoundingClientRect().bottom);
+    if (c.top < top) wall.scrollTop -= top - c.top + 8;
     else if (c.bottom > w.bottom) wall.scrollTop += c.bottom - w.bottom + 8;
   }
   // THE WALL IS ONE TAB STOP, the chosen game's cover, else the first: the

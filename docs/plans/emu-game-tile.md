@@ -10,9 +10,9 @@ The chosen game's tile and the controllers tile in Emu's Library are
 built: the game's logo in place of its name, the save as Design's dropdown, Game settings and Manual in the tile's foot, the clip
 after four seconds, the version line, and a box for each controller playing
 with its controller's picture, Your pick, the smaller Buttons window, and
-the controllers in the console's pane. What is left:
+the controllers in the right pane. What is left:
 
-- **Whether its saves are carried,** on the line over the foot, beside
+- **Whether its saves are carried,** in About in the game's pane, beside
   when the game was last played.
 - **A strip of what a controller's buttons do,** while one is connected,
   in the controller's own labels.
@@ -25,12 +25,9 @@ The code is `games/library.js`, `games/index.html`, `games/app.css`,
 
 ## Decisions
 
-- **The line over the foot says last played, the saves and the version,**
-  such as `Played today · Saves carried · Rev 1` or `Saves on this Mac`,
-  between them the game's genre, players and year.
-- **No play time:** Emu keeps only when a game was last played, and the
-  time played could be counted only while the Library stays open, so it
-  would be wrong whenever the page is closed during a game.
+- **About says last played, the saves and the version,** a line each,
+  such as `Saves carried` or `Saves on this Mac`; where About stands and
+  what else it holds is `docs/plans/emu-library-layout.md`.
 - **The strip lists only what a controller does in the Library:** move, A
   to choose or play, B to go back, as `games/gamepad.js` and the Library's
   `onPad` have it; each button by the label printed on the controller in
@@ -51,7 +48,7 @@ The code is `games/library.js`, `games/index.html`, `games/app.css`,
 
 - **Where does the controller strip stand?** Option A along the window's
   foot in Design's `frame-bar`, the Library a little shorter for it; option
-  B at the foot of the console's tile, where the strip of words is.
+  B at the foot of the game's pane, where the strip of words is.
 - **Should the Problems page stop calling an older printing a problem?** It
   says `Newer: …` today for a disc or cartridge game with a later revision,
   which goes against never warning. Suggested: yes, for those consoles only.
@@ -67,7 +64,7 @@ The code is `games/library.js`, `games/index.html`, `games/app.css`,
 ## Tasks
 
 - [ ] rux picks where the controller strip stands, and says go.
-- [ ] Say on the line over the foot whether the game's saves are carried.
+- [ ] Say in About whether the game's saves are carried.
 - [ ] Add the controller strip, in the connected controller's labels.
 - [ ] rux draws the hard drive, 32x32, for consoles that save to their own
       memory; the console-art session reviews it and brings it into

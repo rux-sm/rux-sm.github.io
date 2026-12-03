@@ -6,10 +6,9 @@ description: Run a task-manager session for the team inbox. rux pastes a Missive
 # Managing the team inbox's sessions
 
 The manager works no thread itself. Each thread gets its own session, which
-follows the `trips` skill beside this one and its `rules.md`; the team
-inbox's Tasks rows are the `inbox-review` skill's. The manager starts those
-sessions, reads their reports, answers what the office rules already
-answer, and keeps one board of where every thread stands.
+follows the `trips` skill beside this one and its `rules.md`. The manager
+starts those sessions, reads their reports, answers what the office rules
+already answer, and keeps one board of where every thread stands.
 
 ## Input
 
@@ -22,14 +21,22 @@ answer, and keeps one board of where every thread stands.
   connector gives an attachment's name and not the file, and opening the
   thread in Chrome to read it clears rux's unread mark. With no file
   dropped in, the session follows the `trips` skill for attachments.
+- **An attachment dropped in with no link belongs to a thread on the
+  board.** The manager matches it by the threads' subjects, read with
+  `get_conversations` and `include_content` false, and sends the path to
+  that thread's session; when no subject matches, it asks rux which thread.
 - **The thread's id is the last part of the link.** A link may sit under
   `#unassigned/`, `#inbox/` or `#archive/`; the id is what matches.
 - **One session per thread.** A link whose id is already on the board goes
   to that thread's session with `SendMessage`, since it already has the
   context; only a new id starts a session.
-- **"Check inbox"** runs the `inbox-review` skill here, then lists the
-  threads that ask the office for work, and a session starts for each one
-  rux picks.
+- **"Check inbox" or "review inbox" is read-only here.** The manager reads
+  what changed, as "Reading threads" says, routes new mail on a board thread
+  to its session, and lists the other threads that ask the office for work;
+  a session starts for each one rux picks. It adds no row to the scheduler's
+  Tasks list, because rux keeps the pending list in this session; the
+  `inbox-review` skill, which writes Tasks rows, runs only when he asks for
+  the Tasks list.
 
 ## Starting a session
 
@@ -54,6 +61,8 @@ The brief, with the link and any note filled in:
        rules make; draft every email in Missive and never send one.
     2. Before acting on any answer later in this session, read the trip and
        the thread again, because rux may have done it himself.
+    Start no other sessions; if the thread points at other work, name it in
+    your report instead.
     End every turn with the report shape in the `inbox-manager` skill.
 
 The `background` says the session is one thread handed off by a manager
@@ -71,9 +80,11 @@ holds only the first 400 characters:
     Drafts: each one, its recipient, and that it is not sent.
     Questions:
     1. ...
+    Trap: a scheduler or Chrome trap the trips skill does not warn of.
 
 `STATE` is one of the board's four. A turn with no questions says
-`Questions: none`.
+`Questions: none`; the `Trap:` line is there only when there is one, because
+a thread's session cannot edit the `.claude` folder.
 
 ## The board
 
@@ -83,7 +94,9 @@ The manager reprints the board whenever a state changes, newest thread last:
 | :--- | :--- | :--- | :--- |
 
 - **Working** — the session is on it.
-- **Needs rux** — a question only he can answer, or an email to send.
+- **Needs rux** — a question only he can answer, or an unsent draft. A
+  session with any draft not yet sent is Needs rux, whatever it reports,
+  because sending is his.
 - **Waiting on customer** — the office has replied and waits on their
   answer, which comes in as a new link on the same thread.
 - **Done** — nothing is left for the office.
@@ -95,6 +108,14 @@ such as "1 keep, 2 relief seat". A trip a session found that needs work
 but belongs to no thread, such as one left without a bus, is its own row
 with no session.
 
+**The board is kept in a file as well,** a Markdown file named board in the
+manager's notes folder, which the app keeps under Application Support,
+Claude, side-session-notes, in a folder named for the manager's session id;
+it is rewritten whenever the board is reprinted. Each row there also holds
+the thread's full conversation id and the session's full id, because a long
+conversation is summarized and the summary keeps neither; after a summary,
+the manager reads the file before anything else.
+
 ## Answers
 
 - **The manager answers what the rules answer** and sends it with the rule
@@ -104,10 +125,12 @@ with no session.
 - **rux may answer inside a session.** Its next note shows it, and the
   board follows.
 - **A rule rux gives inside a session is added to the `trips` skill's
-  `rules.md` by the manager,** because a thread's session cannot edit the
-  `.claude` folder. The manager first reads rux's own words in that
-  session's transcript, then writes the line and commits it, and removes
-  any memory note the session left in its place.
+  `rules.md` by the manager.** The manager first reads rux's own words in
+  that session's transcript, then writes the line and commits it, and
+  removes any memory note the session left in its place.
+- **A `Trap:` line in a report is added to the `trips` skill's traps by the
+  manager,** in its own words and with its reason, and committed the same
+  way, so the next session does not pay for it again.
 
 ## Reading a report
 
@@ -117,18 +140,30 @@ past its `[result]` line, gives the whole final message. A report is that
 session's word, not proof: a claim the board depends on, such as a saved
 trip, is read back with `get_trip`.
 
+## Reading threads
+
+A thread's full content carries every signature and legal footer, so
+reading more than three threads at once goes to a subagent. Its brief names
+each full conversation id, asks for only the entries since the last check,
+oldest first, each with its time, direction, sender and recipients, a line
+or two of what it says, and whether a draft is still a draft, and caps the
+report at 1,500 words. The manager acts on that summary and opens a thread
+itself only when the summary leaves the board's next step unclear.
+
 ## Archiving
 
 - **Archive in a batch,** when rux says clean up or the day ends, and only
   the sessions on the board as Done. Archiving one session archives its
-  finished siblings that share this checkout, so archiving them one by one
-  takes a waiting session with them.
+  finished siblings that share this checkout, so a Waiting on customer
+  session is archived with them more often than not.
+- **An archived session is not a closed thread.** When new mail comes in on
+  a thread whose session is archived, or a send to it fails, the manager
+  unarchives it with `unarchive_session` and sends again; its row stays on
+  the board in its own state meanwhile.
 - **rux never has to say a draft went out.** At clean up, each Needs rux
-  row waiting on a send has its thread read again: an outbound message after
-  the draft was made means it went, by his draft or his own reply. Its
-  session is told, so it finishes any step it held for the send, and the
-  row becomes Waiting on customer or Done.
-- **A send that fails because a session is archived** means unarchive it
-  with `unarchive_session` and send again.
-- **A Waiting on customer session stays** until the customer answers or rux
-  drops the thread, because its context is what the answer needs.
+  row waiting on a send has its thread read again, as "Reading threads"
+  says: an outbound message after the draft was made means it went, by his
+  draft or his own reply. Its session is told, so it finishes any step it
+  held for the send, and the row becomes Waiting on customer or Done.
+- **The archive call is retried once with the `session` label** the hook
+  adds, which the first call's refusal quotes.

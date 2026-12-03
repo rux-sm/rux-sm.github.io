@@ -19,6 +19,9 @@ payment is typed twice.
   company that holds nothing yet and types every invoice into QuickBooks
   Desktop for Mac, which has no way in but a file, so nothing here runs until
   Online is the office's QuickBooks.
+- **The Online company is past Intuit's window for bringing a Desktop file
+  in,** which is 90 days from sign-up, or 180 when an accountant does it, so
+  the move needs one of the routes in Questions before anything else.
 - **What the office types twice today is four things:** the estimate, pasted
   from the Billing tab's Copy for QuickBooks and marked on the bar menu; the
   invoice, typed into QuickBooks and then its number, amount and day on the
@@ -125,7 +128,8 @@ payment is typed twice.
 - **The QuickBooks page's Match reads QuickBooks itself,** not a saved
   report. The scoring in `scheduler/quickbooks-match.js` stays, and a saved
   match stores `qb_id`, so the trips that ran with no invoice recorded are
-  settled against what QuickBooks holds.
+  settled against what QuickBooks holds. Where the old invoices stay in
+  Desktop, Match keeps reading Desktop's report for them.
 
 ### What goes, and what is not done
 
@@ -145,10 +149,14 @@ payment is typed twice.
 
 ## Questions
 
-- When did the office sign up for Online? Intuit lets a Desktop file be
-  brought in for 90 days from sign-up, and the move replaces whatever the
-  Online company holds. Recommended: bring the whole Desktop file in, so
-  customers, items, open invoices and payments come over.
+- How do the books get into Online, now the 90 days are past? Three routes.
+  Recommended first: ask Intuit's support to reopen the import, since the
+  Online company holds nothing to lose. Second: cancel it and start a new
+  Online company, whose 90 days begin again, which Intuit's community answers
+  say and no help article confirms. Third: bring in only the customer and
+  item lists from spreadsheets and start invoices on a chosen day, which
+  leaves every old invoice in Desktop. The office's accountant should weigh
+  in, because the first two carry the whole history and the third does not.
 - Where should a payment be typed, QuickBooks or the trip? Recommended:
   QuickBooks, and the trip shows it. The other way round, the Billing tab
   sends it to QuickBooks and someone still chooses the deposit account there.
@@ -167,9 +175,10 @@ payment is typed twice.
 
 ## Tasks
 
-- [ ] The office moves its books to Online: a backup, then Desktop's Export
-      to QuickBooks Online, then the invoice form set up again with its three
-      custom fields, PO number first.
+- [ ] The office moves its books to Online by the route chosen: a backup,
+      then Desktop's Export to QuickBooks Online or the two lists brought in,
+      then the invoice form set up again with its three custom fields, PO
+      number first.
 - [ ] Read the moved company through a practice call: whether invoice numbers
       carried on, the five items' names, the custom fields' names, and that
       each `qb_name` finds one customer.

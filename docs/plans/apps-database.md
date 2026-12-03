@@ -80,6 +80,13 @@ are the Scheduler's; `pixels-prune` is the other one.
   all right, or should `ruxio-apps` start on the smallest size?
 - Emu's collection is 7.9 GB in `emu-collection`. Copy it between the
   projects, or upload it again from the Mac that has the games?
+- Should Emu's big files live on rux's NAS later, after this move? That
+  would be the manuals and clips (3.9 GB) and the emulator installers and
+  BIOS files (1.3 GB), served to the Macs by Emu's home server, keeping
+  the firmware off a cloud service. Pictures, saves and settings stay in
+  `ruxio-apps`, because the Emu page and the Macs need them away from
+  home. This changes how Emu finds a file, so it would be a plan of its
+  own, and this move copies everything as it is.
 
 ## Tasks
 

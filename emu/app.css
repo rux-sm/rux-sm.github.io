@@ -21,8 +21,10 @@
    Carbon's content keeps 32px above and below. */
 .emu-main:has(#emu-library) { padding-block: var(--emu-gap, var(--rux-spacing-05)); }
 /* With the helper the chosen game's bar stands along the window's foot,
-   and the page keeps its room clear under the panes. */
-.emu-main:has(#emu-library.emu-library--mac) { padding-block-end: calc(var(--emu-gap, var(--rux-spacing-05)) + var(--emu-foot) + var(--frame-safe-bottom)); }
+   and the page keeps its room clear under the panes, and 4px more, so the
+   bar's square stands 16px under the panes as it stands 16px over the
+   window's foot, whatever the theme's gap. */
+.emu-main:has(#emu-library.emu-library--mac) { padding-block-end: calc(var(--rux-spacing-02) + var(--emu-foot) + var(--frame-safe-bottom)); }
 @media (min-width: 42rem) {
   .emu-main:has(#emu-library) { padding-inline: var(--emu-gap, var(--rux-spacing-05)); }
   .emu-main > .rux--css-grid { padding-inline: var(--frame-inset, 0px); }
@@ -132,7 +134,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    of games, and the chosen console with its controllers. Where the helper
    answers, library.js marks it --mac: as wide as the page's frame and as tall
    as the window leaves under the header, over the chosen game's bar and
-   inside the page's gap above and below,
+   inside the page's gap above and 4px below,
    never under 28rem, so the page does not scroll and only the wall does.
    Without the helper it is the consoles and the wall, as tall as its games.
    Each pane is a surface a layer up from the page, square or rounded and
@@ -149,7 +151,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-pane__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--rux-spacing-05); }
 .emu-pane__label { flex: none; padding: var(--rux-spacing-05) var(--rux-spacing-05) var(--rux-spacing-03); font-size: var(--rux-heading-compact-02-font-size); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); font-weight: var(--rux-heading-compact-02-font-weight); color: var(--rux-text-primary); }
 .emu-library[hidden] { display: none; }
-.emu-library--mac { block-size: max(28rem, 100dvh - var(--emu-header, 3rem) - 2 * var(--emu-gap, 1rem) - var(--emu-foot) - var(--frame-safe-bottom)); }
+.emu-library--mac { block-size: max(28rem, 100dvh - var(--emu-header, 3rem) - var(--emu-gap, 1rem) - var(--rux-spacing-02) - var(--emu-foot) - var(--frame-safe-bottom)); }
 /* THE STRIP: the page's one place for words, at the foot of the console's
    pane. At rest it is this Mac's facts as Carbon's icon indicators, one
    under the other; while a move runs or after one it is what that move
@@ -190,7 +192,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
      than the window, so the page's room for the bar stays under the wall;
      the wall's height is its row's, what the window leaves or 18rem, never
      its covers'. */
-  .emu-library--mac { block-size: auto; min-block-size: max(28rem, 100dvh - var(--emu-header, 3rem) - 2 * var(--emu-gap, 1rem) - var(--emu-foot) - var(--frame-safe-bottom)); }
+  .emu-library--mac { block-size: auto; min-block-size: max(28rem, 100dvh - var(--emu-header, 3rem) - var(--emu-gap, 1rem) - var(--rux-spacing-02) - var(--emu-foot) - var(--frame-safe-bottom)); }
   .emu-library--mac .emu-games { contain: size; }
 }
 @media (max-width: 41.98rem) {
@@ -487,7 +489,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    three parts across the window, 16px in from its sides, the outer two of
    one width so the move stands in the window's middle. At its start the
    game's logo, whole in a 56px square on the tile's layer, the bar's
-   tallest part, as a music player's cover is, beside its name over who
+   tallest part, as a music player's cover is, 16px from its name over who
    made it, each on one line. In its middle the
    one next move, 208px wide whatever its words, a download with its size
    among them, so the bar stays still from one game to the next. At its end
@@ -499,7 +501,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    aloud only, and the move takes what the square and the tools leave. */
 .emu-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--rux-spacing-05); padding-inline: var(--rux-spacing-05); }
 .emu-foot[hidden] { display: none; }
-.emu-foot__game { display: flex; align-items: center; gap: var(--rux-spacing-04); min-inline-size: 0; }
+.emu-foot__game { display: flex; align-items: center; gap: var(--rux-spacing-05); min-inline-size: 0; }
 .emu-foot__logo { flex: none; position: relative; box-sizing: border-box; inline-size: var(--emu-foot-art); block-size: var(--emu-foot-art); padding: var(--rux-spacing-02); background: var(--rux-layer-01); border-radius: calc(var(--emu-tile-radius, 0px) / 2); overflow: hidden; }
 /* A game with no logo has no square. */
 .emu-foot__logo:empty { display: none; }

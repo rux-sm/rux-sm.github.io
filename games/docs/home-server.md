@@ -143,7 +143,7 @@ changed file is read whole.
     image: node:24-alpine
     restart: unless-stopped
     command: >-
-      sh -c 'mkdir -p /tmp/games/tools && cd /tmp/emu && while true; do
+      sh -c 'mkdir -p /tmp/games/tools && cd /tmp/games && while true; do
       wget -qO tools/scan-roms.mjs https://rux-sm.github.io/games/tools/scan-roms.mjs
       && wget -qO scan.js https://rux-sm.github.io/games/scan.js
       && wget -qO saves-rules.js https://rux-sm.github.io/games/saves-rules.js

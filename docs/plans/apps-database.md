@@ -24,6 +24,9 @@ are the Scheduler's; `pixels-prune` is the other one.
 - **The apps move and the Scheduler stays,** because the Scheduler holds
   the company's live data, functions and driver links, as
   [scheduler-companies.md](scheduler-companies.md) says.
+- **`ruxio-apps` is a Micro project in the current paid organization,**
+  because the apps need 15 MB of data and about 8.1 GB of files, and a
+  free project would hold only 1 GB of files and pause after a quiet week.
 - **What moves:** every `pixels_*`, `sevens_*`, `coins_*` and `emu_*`
   table and function, `emu_files_now`, `platform.ln_private` and
   `platform.ln_confirmations`, and the buckets `emu-collection`,
@@ -76,8 +79,6 @@ are the Scheduler's; `pixels-prune` is the other one.
 
 ## Questions
 
-- A second project on the paid plan adds its own compute charge. Is that
-  all right, or should `ruxio-apps` start on the smallest size?
 - Emu's collection is 7.9 GB in `emu-collection`. Copy it between the
   projects, or upload it again from the Mac that has the games?
 - Should Emu's big files live on rux's NAS later, after this move? That
@@ -90,7 +91,7 @@ are the Scheduler's; `pixels-prune` is the other one.
 
 ## Tasks
 
-- [ ] Make `ruxio-apps` in the same organization and region, `us-west-2`.
+- [ ] Make `ruxio-apps` on Micro, in the same organization and region, `us-west-2`.
       Set its log-in like the current project's: the captcha, the site
       address, the addresses a log-in may return to, and the email
       templates.

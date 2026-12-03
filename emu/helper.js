@@ -24,7 +24,9 @@
    its emulator opens: a multi-disc game's playlist, a disc's cue sheet, a
    Wii U game's own file, else its only file. `start` opens the helper
    through the rux-emu:// link it registers, and `wake` waits for it to
-   answer. `download` asks the helper to
+   answer. `absent` is the notice a Mac without the helper is shown: Start,
+   then a line for Terminal that installs it, or what to change where
+   Chrome keeps the page from it. `download` asks the helper to
    fetch a game's files from the home server into this Mac's library with
    the signed-in account's token, `downloads` is how far each has come,
    `library` each game file this Mac holds and `space` how much it has free;
@@ -232,8 +234,84 @@
     return null;
   }
 
+  // Whether Chrome keeps this site from this Mac's own address, where the
+  // helper answers, asked by each name Chrome has given that permission.
+  async function barred() {
+    for (const name of ['loopback-network', 'local-network-access']) {
+      try { if ((await navigator.permissions.query({ name })).state === 'denied') return true; } catch { /* a name this Chrome does not know */ }
+    }
+    return false;
+  }
+
+  // One line for Terminal that puts the newest helper Supabase holds in
+  // Applications, in place of any there, and opens it. macOS holds back an
+  // app a browser downloaded until it is allowed by hand in System Settings,
+  // and not one Terminal fetched, so this one opens with nothing to allow.
+  // Its link is good for ten minutes.
+  const APP = '/Applications/Rux Emu Helper.app';
+  async function installLine() {
+    const R = window.Emu;
+    const file = R.installerOf(await R.data.files('emulators/'), 'Rux Emu Helper');
+    const url = file ? await R.data.givenLink(`emulators/${file.name}`, 600) : null;
+    if (!url) throw new Error('Supabase holds no helper yet.');
+    return `cd "$(mktemp -d)" && curl -fsSL -o helper.zip '${url}' && echo '${file.sha1}  helper.zip' | shasum -c - `
+      + `&& (pkill -f '${APP}/Contents/MacOS/helper' || true) && rm -rf '${APP}' && ditto -x -k helper.zip /Applications && open '${APP}'`;
+  }
+
+  // The notice a Mac without the helper is shown, one move at a time: Start,
+  // which opens a helper that is installed; where none answers, Copy install
+  // line, for Terminal; and where Chrome keeps the page from this Mac, the
+  // setting to change, with no move. `back` is called once the helper answers.
+  function absent(back) {
+    const { el } = window.Emu;
+    const box = el('div', 'rux--actionable-notification rux--actionable-notification--info rux--actionable-notification--hide-close-button');
+    box.setAttribute('role', 'status');
+    const details = el('div', 'rux--actionable-notification__details');
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    for (const [k, v] of Object.entries({ class: 'rux--inline-notification__icon', width: 20, height: 20, viewBox: '0 0 32 32', fill: 'currentColor', 'aria-hidden': 'true' })) icon.setAttribute(k, v);
+    icon.innerHTML = '<use href="#m-info"/>';
+    const words = el('div', 'rux--actionable-notification__text-wrapper');
+    const content = el('div', 'rux--actionable-notification__content');
+    const title = el('div', 'rux--actionable-notification__title', 'Rux Emu Helper is not running on this Mac');
+    const sub = el('div', 'rux--actionable-notification__subtitle', 'Games play here only while it runs.');
+    content.append(title, sub);
+    words.append(content);
+    details.append(icon, words);
+    const b = el('button', 'rux--actionable-notification__action-button rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm', 'Start');
+    b.type = 'button';
+    const side = el('div', 'rux--actionable-notification__button-wrapper');
+    side.append(b);
+    const wrap = el('div', 'rux--actionable-notification__focus-wrapper');
+    wrap.append(details, side);
+    box.append(wrap);
+
+    let move = async () => {
+      sub.textContent = 'Starting…';
+      if (await wake()) { back(); return; }
+      title.textContent = 'Rux Emu Helper did not start';
+      sub.textContent = 'Copy the install line, paste it in Terminal and press Return.';
+      b.textContent = 'Copy install line';
+      move = async () => {
+        await navigator.clipboard.writeText(await installLine());
+        sub.textContent = 'Copied. Paste it in Terminal and press Return, within ten minutes.';
+      };
+    };
+    b.addEventListener('click', async () => {
+      b.disabled = true;
+      try { await move(); } catch (error) { console.error(error); sub.textContent = `${error.message} Try again.`; }
+      b.disabled = false;
+    });
+    barred().then(yes => {
+      if (!yes) return;
+      title.textContent = 'Chrome keeps this page from Rux Emu Helper';
+      sub.textContent = 'Press the icon left of the address, open Site settings, set Local network access to Allow, and reload.';
+      side.remove();
+    });
+    return box;
+  }
+
   window.Emu = Object.assign(window.Emu || {}, { helper: {
     call, status, mac, install, update, settings, setting, putSetting, manage, controllers, open, carry, carried, putCarried, markCarried, removeCarried, given, putGiven, removal, uninstall, macSaves, macSave, play, patches, playing, quit, server, fileOf, filesOf,
-    download, downloads, library, space, remove, standings, onMac, start, wake,
+    download, downloads, library, space, remove, standings, onMac, start, wake, absent,
   } });
 })();

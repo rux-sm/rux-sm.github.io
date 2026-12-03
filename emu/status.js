@@ -119,7 +119,7 @@
         ? { what: 'Rux Emu Helper', state: TODO, button: { label: 'Update', run: update },
           detail: `This Mac runs version ${here}: Update puts version ${keptHelper} in its place` }
         : { what: 'Rux Emu Helper', state: DONE, button: { label: 'Download', run: download },
-          detail: `Version ${keptHelper} in Supabase. On a new Mac: download, unzip, drag into Applications, open it, and allow it once in System Settings, Privacy & Security` });
+          detail: `Version ${keptHelper} in Supabase. A Mac without it is given a line for Terminal that installs it; one downloaded here is allowed once by hand in System Settings, Privacy & Security` });
 
     // Each installer against the newest its project has out, once the nightly scan has asked.
     if (drive.newest) {
@@ -293,7 +293,7 @@
       if (todo.length) out.append(setUp(todo));
       out.append(macSection(here, rowsOf(here)));
     }
-    if (R.helper.onMac && !live) out.append(startHelper());
+    if (R.helper.onMac && !live) out.append(R.helper.absent(readThisMac));
     const others = macs.filter(m => m.name !== here?.name).sort((a, b) => a.name.localeCompare(b.name))
       .map(mac => ({ mac, rows: rowsOf(mac) }));
     if (others.length) {
@@ -363,25 +363,6 @@
       b.disabled = false;
     });
     box.append(R.el('h2', 'rux--type-heading-03', 'Set up this Mac'), said, b);
-    return box;
-  }
-
-  // On a Mac whose helper is not answering, a way to start it and see this Mac live.
-  function startHelper() {
-    const box = el('div', 'rux--stack-vertical rux--stack-scale-3');
-    const said = el('p', 'rux--type-body-01', 'Rux Emu Helper is not running on this Mac, so this Mac is not shown live.');
-    said.setAttribute('role', 'status');
-    const b = el('button', 'rux--btn rux--btn--secondary', 'Start Rux Emu Helper');
-    b.type = 'button';
-    b.addEventListener('click', async () => {
-      b.disabled = true;
-      R.helper.start();
-      said.textContent = 'Starting…';
-      for (let i = 0; i < 10 && !live; i += 1) { await new Promise(r => setTimeout(r, 1000)); live = await R.helper.mac(); }
-      if (live) draw();
-      else { said.textContent = 'It did not start. Download it under The collection, unzip it and drag it into Applications.'; b.disabled = false; }
-    });
-    box.append(said, b);
     return box;
   }
 

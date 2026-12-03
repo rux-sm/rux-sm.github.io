@@ -1933,6 +1933,11 @@
     const mac = Boolean(helper);
     for (const id of ['emu-strip', 'emu-console-settings', 'emu-chosen', 'emu-foot', 'emu-pad']) $(id).hidden = !mac;
     $('emu-library').classList.toggle('emu-library--mac', mac);
+    // A Mac at a desk with no helper answering is told so, over the library, with the move that brings it.
+    const absent = $('emu-absent');
+    absent.hidden = mac || !R.helper.onMac;
+    if (absent.hidden) absent.replaceChildren();
+    else if (!absent.firstChild) absent.append(R.helper.absent(look));
     if (mac) renderStrip();
     keepShown();
     renderConsoles();

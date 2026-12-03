@@ -159,6 +159,8 @@ payment is typed twice.
   `scheduler/quickbooks-iif.js`, the report upload, the export list and its
   `trip_prep.qb_export` columns, and `quickbooks-next-invoice-v1`.
   `scheduler/docs/quickbooks.md` is rewritten for Online in the same commit.
+  Its import into Desktop stays unproven, because the office waits for
+  Online rather than import a file.
 - **Customers paying online through QuickBooks is not planned,** because the
   card fee and the card authorization form are the office's own and nobody
   has asked for a pay link.
@@ -189,9 +191,6 @@ payment is typed twice.
   the customer's thread stays in one place.
 - How does the 4% card fee go into QuickBooks today: a line on the invoice,
   or inside the payment's amount?
-- Is the Desktop file import in `scheduler-quickbooks-invoices.md` still
-  worth proving, or does the office wait for Online? Recommended: wait, and
-  delete that plan, since its matching carries on here.
 
 ## Tasks
 
@@ -224,8 +223,8 @@ payment is typed twice.
       one customer.
 - [ ] Fill `qb_id` from `qb_name`, add the Customers page's link and Add to
       QuickBooks, and drop `qb_name`.
-- [ ] Turn the QuickBooks page's Match to read QuickBooks, and save `qb_id`
-      on a match.
+- [ ] Turn the QuickBooks page's Match to read QuickBooks, save `qb_id` on
+      a match, and pick the matches the scores leave open.
 - [ ] Make the first real invoice on rux's yes, then take out the file route
       and rewrite `scheduler/docs/quickbooks.md` and
       `scheduler/docs/database-inventory.md`.

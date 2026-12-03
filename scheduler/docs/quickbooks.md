@@ -10,6 +10,11 @@ only as an IIF file, and an import only adds: it never finds or changes an
 invoice it already has, and it cannot be undone. So a file is imported once,
 after a backup, and marked as soon as it is in.
 
+No file has been imported into QuickBooks, so the number, the Bill To, a
+description's later lines, an ñ, the template and the Bus # field are as the
+file writes them, not as QuickBooks was seen to take them. The first import
+goes into a copy of the company file restored under another name.
+
 ## Before the first import
 
 1. On the QuickBooks page, choose the Transaction Detail report (below, under

@@ -26,8 +26,8 @@ The code is `games/library.js`, `games/index.html`, `games/app.css`,
 ## Decisions
 
 - **About says last played, the saves and the version,** a line each,
-  such as `Saves carried` or `Saves on this Mac`; where About stands and
-  what else it holds is `docs/plans/emu-library-layout.md`.
+  such as `Saves carried` or `Saves on this Mac`, in About in the game's
+  pane, which `games/README.md` describes.
 - **The strip lists only what a controller does in the Library:** move, A
   to choose or play, B to go back, as `games/gamepad.js` and the Library's
   `onPad` have it; each button by the label printed on the controller in

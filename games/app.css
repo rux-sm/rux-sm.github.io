@@ -173,21 +173,27 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    side, each side pane as tall as the body and as wide as the window
    leaves once the middle has 49rem, the room the row over the covers
    needs to stand in one line: 280px at least, growing with the window to
-   420px, where the middle takes what more there is. From 56rem the two
-   side panes are one column beside the wall, the consoles half its
-   height and the game the other half. Under
-   56rem they are one column, the consoles, the game and the
-   wall, the wall at least 30rem tall, the page scrolling where the window
-   is shorter; under 42rem, Carbon's medium, the page scrolls whole, so the
-   wall is never squeezed out. Without the helper, as on the phone, there
-   is no game's pane: the consoles stand beside the wall from 56rem,
-   at its top, and over it under that. */
+   420px, where the middle takes what more there is; with the game's pane
+   hidden, by its button in the bar, the wall takes its room. From 56rem
+   the consoles stand beside the wall. Under 56rem they are one column,
+   the consoles over the wall, the wall at least 30rem tall, the page
+   scrolling where the window is shorter; under 42rem, Carbon's medium,
+   the page scrolls whole, so the wall is never squeezed out. Under
+   65.25rem the game's pane is no part of the layout: it is hidden until
+   its button is pressed, and then stands over the wall's right side, 360px
+   wide or what the window has, from under the header to over the bar,
+   under Carbon's shadow with a line in the subtle border's colour at its
+   left, so the covers keep the room. Without the helper,
+   as on the phone, there is no game's pane: the consoles stand beside the
+   wall from 56rem, at its top, and over it under that. */
 .games-body { --games-side: clamp(17.5rem, calc((100vw - 53rem) / 2), 26.25rem); flex: 1; min-block-size: 0; display: grid; gap: var(--games-gap, var(--rux-spacing-05)); grid-template-columns: var(--games-left, var(--games-side)) minmax(0, 1fr) var(--games-right, var(--games-side)); grid-template-rows: minmax(0, 1fr); grid-template-areas: "picker games game"; }
+.games-library--no-game .games-game { display: none; }
+.games-library--no-game .games-body { grid-template-columns: var(--games-left, var(--games-side)) minmax(0, 1fr); grid-template-areas: "picker games"; }
 @media (max-width: 65.23rem) {
-  .games-body { grid-template-columns: 17.5rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "picker games" "game games"; }
+  .games-body, .games-library--no-game .games-body { grid-template-columns: 17.5rem minmax(0, 1fr); grid-template-areas: "picker games"; }
 }
 @media (max-width: 55.98rem) {
-  .games-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(30rem, 1fr); grid-template-areas: "picker" "game" "games"; }
+  .games-body, .games-library--no-game .games-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(30rem, 1fr); grid-template-areas: "picker" "games"; }
   /* In one column the Library is as tall as its panes where they need more
      than the window, so the page's room for the bar stays under the wall;
      the wall's height is its row's, what the window leaves or 30rem, never
@@ -196,7 +202,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   .games-library--mac .games-games { contain: size; }
 }
 @media (max-width: 41.98rem) {
-  .games-body { grid-template-rows: none; }
+  .games-body, .games-library--no-game .games-body { grid-template-rows: none; }
   .games-library--mac { min-block-size: 0; }
   .games-library--mac .games-games { contain: none; }
 }
@@ -214,12 +220,13 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   .games-library--mac .games-resize { display: block; position: relative; inset: auto; grid-row: 1 / -1; inline-size: var(--games-gap, var(--rux-spacing-05)); z-index: 4; }
   .games-library--mac .games-resize--picker { grid-column: 1; justify-self: end; margin-inline-end: calc(-1 * var(--games-gap, var(--rux-spacing-05))); }
   .games-library--mac .games-resize--game { grid-column: 3; justify-self: start; margin-inline-start: calc(-1 * var(--games-gap, var(--rux-spacing-05))); }
+  .games-library--no-game .games-resize--game { display: none; }
 }
 /* A PART THAT SCROLLS IS THE BOX ITS HIDDEN WORDS ARE PLACED IN: a label
    read aloud only, or Carbon's toggle's own button, is placed out of the
    flow, and placed in the page it would stand past the window's foot
    wherever its row is under the part's fold, and the page would scroll. */
-.games-picker, .games-game, .games-games__scroll { position: relative; }
+.games-picker, .games-games__scroll { position: relative; }
 .games-library:not(.games-library--mac) .games-game { display: none; }
 .games-library:not(.games-library--mac) .games-picker { align-self: start; }
 .games-library:not(.games-library--mac) .games-body { grid-template-columns: 17.5rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "picker games"; }
@@ -390,7 +397,11 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    to edge, and About; then the strip at its foot, under a line, only while it has
    something to say. The pane scrolls where the window is shorter than
    it. */
-.games-game { grid-area: game; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; overflow-y: auto; }
+.games-game { grid-area: game; position: relative; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; overflow-y: auto; }
+/* Under 65.25rem the pane stands over the wall's right side. */
+@media (max-width: 65.23rem) {
+  .games-game { position: fixed; inset-block: calc(var(--games-header, 3rem) + var(--games-gap, var(--rux-spacing-05))) calc(var(--rux-spacing-02) + var(--games-foot) + var(--frame-safe-bottom)); inset-inline-end: var(--games-gap, var(--rux-spacing-05)); inline-size: min(22.5rem, 100vw - 2 * var(--games-gap, var(--rux-spacing-05))); z-index: 5; box-shadow: 0 2px 6px var(--rux-shadow), -1px 0 0 var(--rux-border-subtle-01); }
+}
 .games-game > * { flex: none; }
 .games-game > .games-strip { margin-block-start: auto; padding: var(--rux-spacing-05); border-block-start: 1px solid var(--rux-border-subtle-01); }
 /* The game's name in words, Carbon's compact heading, wrapping whole, over
@@ -414,11 +425,11 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-game__name { font-size: var(--rux-heading-compact-02-font-size); font-weight: var(--rux-heading-compact-02-font-weight); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); color: var(--rux-text-primary); overflow-wrap: anywhere; }
 .games-game__by { font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
 .games-game__by:empty { display: none; }
-/* In one column, under 56rem, a side pane is as tall as what it holds and
-   scrolls nothing, so its row is never squeezed. */
+/* In one column, under 56rem, the consoles' pane is as tall as what it
+   holds and scrolls nothing, so its row is never squeezed. */
 @media (max-width: 55.98rem) {
   .games-console__logo { block-size: 5rem; }
-  .games-picker, .games-game { min-block-size: auto; overflow: clip; }
+  .games-picker { min-block-size: auto; overflow: clip; }
 }
 .games-games__list { --games-cover: 7rem; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--games-cover) * var(--games-cover-by, 1)), 1fr)); gap: var(--rux-spacing-05); }
 .games-games__list--wide { --games-cover: 9.5rem; }
@@ -516,8 +527,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    made it, each on one line. In its middle the
    one next move, 208px wide whatever its words, a download with its size
    among them, so the bar stays still from one game to the next. At its end
-   Saves, then Sound, an icon, pressed while it is on, and Game settings,
-   8px apart; only the move is filled. Every game has every one, so none
+   Saves, then Sound and the game's pane's button, an icon each, pressed
+   while on or shown, and Game settings, 8px apart; only the move is filled. Every game has every one, so none
    moves from one game to the next: Saves is greyed where there is no save
    to choose. Under 56rem the game's words and the word Saves are read
    aloud only, and the move takes what the square and the tools leave. */

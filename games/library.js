@@ -1052,7 +1052,7 @@
 
   // THE CLIP: after four seconds on a game, its gameplay clip, muted and
   // looping, fades in over its fan art, fetched only then; another game, or
-  // the window hidden, stops it. Under reduced motion it never plays.
+  // the window or the game's pane hidden, stops it. Under reduced motion it never plays.
   const CLIP_WAIT = 4000;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   let clipTimer = 0;
@@ -1070,7 +1070,7 @@
   }
   function waitClip() {
     stopClip();
-    if (still.matches || document.hidden || !helper || !game) return;
+    if (still.matches || document.hidden || !helper || !game || !paneShown()) return;
     const g = game;
     clipFor = g;
     clipTimer = setTimeout(async () => {
@@ -1087,6 +1087,45 @@
   }
   document.addEventListener('visibilitychange', waitClip);
   still.addEventListener('change', waitClip);
+
+  // THE GAME'S PANE IS HIDDEN AND SHOWN by its button in the bar, pressed
+  // and its icon filled while the pane shows. Where the three panes stand
+  // side by side, from 65.25rem, the pane shows until it is hidden, which
+  // this browser keeps, and the wall takes its room. In a narrower window
+  // it is hidden until the button is pressed, and then stands over the
+  // wall's right side until pressed again. A question in the strip shows
+  // the pane until it is answered, since its answers are there; while the
+  // pane is hidden, what a move says stands under the game's name in the
+  // bar.
+  const PANE = 'emu-game-pane';
+  const roomy = window.matchMedia('(min-width: 65.25rem)');
+  let paneShut = false;
+  try { paneShut = localStorage.getItem(PANE) === 'shut'; } catch { /* a browser that keeps nothing starts with the pane shown */ }
+  let paneOver = false;
+  let asking = false;
+  let barSaid = '';
+  const paneShown = () => asking || (roomy.matches ? !paneShut : paneOver);
+  function showPane() {
+    const shown = paneShown();
+    $('games-library').classList.toggle('games-library--no-game', !shown);
+    const b = $('games-pane');
+    b.setAttribute('aria-pressed', String(shown));
+    b.title = shown ? "Hide the game's pane" : "Show the game's pane";
+    b.querySelector('use').setAttribute('href', shown ? '#m-dock_to_right-fill' : '#m-dock_to_right');
+    holdPanes();
+    for (const h of handles) h.sync();
+    waitClip();
+    writeFacts();
+  }
+  $('games-pane').addEventListener('click', () => {
+    if (roomy.matches) {
+      paneShut = paneShown();
+      try { localStorage.setItem(PANE, paneShut ? 'shut' : 'open'); } catch { /* it lasts until the page closes */ }
+    } else paneOver = !paneShown();
+    showPane();
+  });
+  roomy.addEventListener('change', () => { paneOver = false; showPane(); });
+  showPane();
 
   // The one next move, its words and what it does, or null where it waits.
   function nextOf(g) {
@@ -1240,15 +1279,16 @@
     return last ? `Saved ${R.date(last)}` : `Save kept in ${emulatorOf(g.system)}`;
   };
   // UNDER THE CHOSEN GAME'S NAME: in its pane who made it; in the bar what
-  // stands in the way of its move, that Download sets its console up too or
-  // why a download failed, else who made it.
+  // a move is saying while the pane is hidden, else what stands in the way
+  // of its move, that Download sets its console up too or why a download
+  // failed, else who made it.
   function writeFacts() {
     if (!game) return;
     const inWay = stateOf(game.system) === 'away' && !isHere(game) ? `Download sets up the ${R.systemName(game.system)} too`
       : stands(game).state === 'failed' ? stands(game).error : '';
     const { facts } = info.get(keyOf(game)) ?? {};
     $('games-chosen-by').textContent = facts?.developer ?? '';
-    $('games-foot-by').textContent = $('games-foot-by').title = inWay || (facts?.developer ?? '');
+    $('games-foot-by').textContent = $('games-foot-by').title = (paneShown() ? '' : barSaid) || inWay || (facts?.developer ?? '');
     // ABOUT, in the game's pane: when it was last played and for how long
     // in all, how many saves it has, its version, genre and players, a line
     // each and only those there is something to say of; the rest is behind
@@ -2052,6 +2092,12 @@
       b.addEventListener('click', () => { say(); run?.(); });
       return b;
     }));
+    // A question shows the game's pane, where its answers are; what a move
+    // says with no question also stands in the bar while the pane is hidden.
+    const was = paneShown();
+    asking = Boolean(text) && answers.length > 0;
+    barSaid = asking ? '' : text;
+    if (paneShown() !== was) showPane(); else writeFacts();
     holding = answers.length > 0 || ms === LONG;
     if (text && ms != null) saidFor = setTimeout(say, ms);
     else if (untold) { const told = untold; untold = null; say(told); }
@@ -2098,11 +2144,13 @@
   // pressed: a copy of the cover goes from its place in the wall to the
   // middle of the chosen game's picture and fades as it arrives, a large move
   // on Carbon's expressive standard curve over slow-01, 400ms. Nothing
-  // moves where motion is reduced or the cover is not in the wall.
+  // moves where motion is reduced, the cover is not in the wall or the
+  // game's pane is hidden.
   function rise(g) {
     const from = coverOf(g)?.querySelector('.games-cover-art');
     if (!from || calm()) return;
     const a = from.getBoundingClientRect(), b = $('games-chosen').getBoundingClientRect();
+    if (!b.width) return;
     const copy = from.cloneNode(true);
     copy.classList.add('games-rise');
     Object.assign(copy.style, { left: `${a.left}px`, top: `${a.top}px`, inlineSize: `${a.width}px`, blockSize: `${a.height}px` });

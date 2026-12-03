@@ -98,9 +98,9 @@ is up.
 
 - [ ] Give `ruxio-apps` the email templates `ruxio-scheduler` has, if
       those were changed from Supabase's.
-- [ ] Give the Games home server a secret key of `ruxio-apps` in TrueNAS and
-      restart its `games` app, and store one in this Mac's Keychain for
-      atlas's `tools/sync.py`.
+- [ ] Give the Games home server its `home-server` secret key of
+      `ruxio-apps` in TrueNAS, change its `rux-sm.github.io/emu/` addresses
+      to `/games/`, and restart its `games` app.
 - [ ] Install helper 59 by hand on each Mac but the MacBook Pro, which
       has it, because helper 57 takes installers only from
       `ruxio-scheduler`, and put its build on the games share.

@@ -37,6 +37,13 @@ are the Scheduler's; `pixels-prune` is the other one.
   `profile-photos` bucket, the rule that `anon` holds no grants, and the
   log-in captcha. Each project keeps its own copy, because two projects
   cannot share a function or a table.
+- **`ruxio-apps` is project `ulhnzeebufqkeldmdxty`, in US East (Ohio).**
+  The region was Supabase's pick and is kept, because the two projects
+  never talk to each other.
+- **`ruxio-apps` has no staff.** Its `list_accounts()` and `sevens_name()`
+  read names from `platform.profiles`, a person changes only their own
+  folder in `profile-photos`, and Scheduler staff's read of
+  `pixels_puzzles` stays behind.
 - **`platform.profiles.scheduler_shortcuts` stays in the Scheduler's
   copy only.**
 - **`notes-tile-files` and `notes-walk-shots` are deleted, not moved.**
@@ -91,24 +98,21 @@ are the Scheduler's; `pixels-prune` is the other one.
 
 ## Tasks
 
-- [ ] Make `ruxio-apps` on Micro, in the same organization and region, `us-west-2`.
-      Set its log-in like the current project's: the captcha, the site
-      address, the addresses a log-in may return to, and the email
-      templates.
-- [ ] Copy the schema that moves, and the shared functions and rules, into
-      `ruxio-apps` as named migrations. Prove with `set local role
-      authenticated` as the owner, an LN reader and the Pixels player that
-      each reads what it reads today and nothing else, and that `anon`
-      reaches only the Pixels guest functions.
 - [ ] Back up every moving table and bucket to this Mac.
 - [ ] Copy the five accounts with their ids, then every moving table's rows,
-      and compare each table's count with the old project's.
+      and compare each table's count with the old project's. Prove with
+      `set local role authenticated` as the owner, an LN reader and the
+      Pixels player that each reads what it reads today and nothing else.
 - [ ] Make the five buckets in the dashboard, copy their files, and
       compare each bucket's count and size.
 - [ ] Move `pixels-prune` to `ruxio-apps` and remove it from the old
       project.
+- [ ] Set `ruxio-apps`' log-in like `ruxio-scheduler`'s in the dashboard:
+      the captcha, the site address, the addresses a log-in may return to,
+      the email templates, and `platform` among the Data API's schemas.
 - [ ] Teach `account.js` the two projects and add the Scheduler's log-in
-      page. Change the address in Emu's two tools and in atlas's
+      page. On `ruxio-apps` the owner's Access table and a person's name
+      and photo come from `platform.profiles`, not a staff profile. Change the address in Emu's two tools and in atlas's
       `tools/sync.py`, restart Emu's home server and rebuild the helper.
 - [ ] Check in Chrome: the owner signs in to each project; Pixels opens
       for a signed-in player and for a guest by name and PIN; a Sevens

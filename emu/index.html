@@ -247,9 +247,8 @@
             <div class="frame-resize emu-resize emu-resize--console" id="emu-resize-console"></div>
             <!-- The chosen game, over its fan art: its logo at the top,
                  its name in words where it has none; under it one line, the scan looked up and when it was
-                 last played and its version; in its top right corner its cartridge or disc; across its foot
-                 Game settings, which opens the game's menu, as a right-click on its cover does, Manual where
-                 the game has one, its save, Design's inline dropdown, and the one next move. -->
+                 last played and its version; in its top right corner its cartridge or disc. Its moves are
+                 in the bar at the window's foot. -->
             <div class="emu-chosen" id="emu-chosen" role="group" aria-labelledby="emu-chosen-name">
               <h2 class="emu-chosen__name" id="emu-chosen-name"><span class="rux--skeleton__text emu-skel-name" aria-hidden="true"></span></h2>
               <div class="emu-chosen__frame"><div class="emu-chosen__art" id="emu-chosen-art"></div></div>
@@ -260,31 +259,6 @@
                   <p class="emu-row__sub" id="emu-chosen-facts"></p>
                   <p class="emu-chosen__version" id="emu-chosen-version" hidden></p>
                 </div>
-              </div>
-              <div class="emu-chosen__picks">
-                <span class="rux--skeleton__placeholder emu-skel-pick emu-skel-pick--word" aria-hidden="true"></span>
-                <span class="rux--skeleton__placeholder emu-skel-pick emu-skel-pick--word" aria-hidden="true"></span>
-                <span class="rux--skeleton__placeholder emu-skel-pick emu-skel-pick--word" aria-hidden="true"></span>
-                <span class="rux--skeleton__placeholder emu-skel-pick emu-skel-pick--word" aria-hidden="true"></span>
-                <span class="rux--skeleton__placeholder emu-skel-pick emu-skel-pick--word" aria-hidden="true"></span>
-                <span class="rux--skeleton__placeholder emu-skel-pick emu-skel-pick--tool" aria-hidden="true"></span>
-                <div class="emu-chosen__row">
-                  <button type="button" class="rux--btn rux--btn--primary rux--layout--size-lg" id="emu-chosen-go">Play</button>
-                </div>
-                <div class="rux--list-box__wrapper rux--dropdown__wrapper--inline rux--list-box__wrapper--inline emu-save" id="emu-save">
-                  <label class="rux--label rux--visually-hidden" id="emu-save-label">Save</label>
-                  <div class="rux--dropdown rux--list-box rux--dropdown--inline rux--layout--size-lg" id="emu-save-box">
-                    <button type="button" class="rux--list-box__field" id="emu-save-pick" role="combobox" aria-labelledby="emu-save-label emu-save-pick" aria-expanded="false" aria-haspopup="listbox" aria-controls="emu-saves">
-                      <span class="rux--list-box__label"></span>
-                      <div class="rux--list-box__menu-icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg></div>
-                    </button>
-                    <ul class="rux--list-box__menu" id="emu-saves" role="listbox" aria-labelledby="emu-save-label" hidden></ul>
-                  </div>
-                </div>
-                <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-lg emu-chosen__tool emu-chosen__tool--word" id="emu-chosen-manual" title="Manual" disabled><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-description"/></svg><span class="emu-chosen__word">Manual</span></button>
-                <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-lg emu-chosen__tool emu-chosen__tool--word" id="emu-chosen-fav" title="Favorite" aria-pressed="false" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-star"/></svg><span class="emu-chosen__word">Favorite</span></button>
-                <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-lg emu-chosen__tool emu-chosen__tool--word" id="emu-chosen-about" title="About"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-info"/></svg><span class="emu-chosen__word">About</span></button>
-                <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg emu-chosen__tool" id="emu-chosen-settings" data-rux-end aria-label="Game settings" title="Game settings" aria-haspopup="true" aria-expanded="false" aria-controls="emu-game-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
               </div>
             </div>
             <section class="emu-games" aria-labelledby="emu-games-h">
@@ -347,6 +321,46 @@
                 </ul>
               </div>
             </section>
+          </div>
+          <!-- The chosen game's bar, Design's bar at the window's foot: at its
+               start the game's logo in a square beside its name over who made
+               it; in its middle the one next move; at its end its save,
+               Design's inline dropdown, then Manual, Favorite
+               and About, an icon each, and Game settings, which opens the
+               game's menu, as a right-click on its cover does. -->
+          <div class="frame-bar emu-foot" id="emu-foot" role="group" aria-labelledby="emu-foot-name">
+            <div class="emu-foot__game">
+              <div class="emu-foot__logo" id="emu-foot-logo"><span class="rux--skeleton__placeholder emu-skel-pick" aria-hidden="true"></span></div>
+              <div class="emu-foot__words">
+                <p class="emu-foot__name" id="emu-foot-name"></p>
+                <p class="emu-foot__by" id="emu-foot-by"></p>
+              </div>
+            </div>
+            <div class="emu-foot__go">
+              <span class="rux--skeleton__placeholder emu-skel-pick emu-skel-pick--word" aria-hidden="true"></span>
+              <button type="button" class="rux--btn rux--btn--primary rux--layout--size-lg" id="emu-chosen-go">Play</button>
+            </div>
+            <div class="emu-foot__tools">
+              <span class="rux--skeleton__placeholder emu-skel-pick emu-skel-pick--word" aria-hidden="true"></span>
+              <span class="rux--skeleton__placeholder emu-skel-pick emu-skel-pick--tool" aria-hidden="true"></span>
+              <span class="rux--skeleton__placeholder emu-skel-pick emu-skel-pick--tool" aria-hidden="true"></span>
+              <span class="rux--skeleton__placeholder emu-skel-pick emu-skel-pick--tool" aria-hidden="true"></span>
+              <span class="rux--skeleton__placeholder emu-skel-pick emu-skel-pick--tool" aria-hidden="true"></span>
+              <div class="rux--list-box__wrapper rux--dropdown__wrapper--inline rux--list-box__wrapper--inline emu-save" id="emu-save">
+                <label class="rux--label rux--visually-hidden" id="emu-save-label">Save</label>
+                <div class="rux--dropdown rux--list-box rux--dropdown--inline rux--layout--size-lg" id="emu-save-box">
+                  <button type="button" class="rux--list-box__field" id="emu-save-pick" role="combobox" aria-labelledby="emu-save-label emu-save-pick" aria-expanded="false" aria-haspopup="listbox" aria-controls="emu-saves">
+                    <span class="rux--list-box__label"></span>
+                    <div class="rux--list-box__menu-icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg></div>
+                  </button>
+                  <ul class="rux--list-box__menu" id="emu-saves" role="listbox" aria-labelledby="emu-save-label" hidden></ul>
+                </div>
+              </div>
+              <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg emu-foot__tool" id="emu-chosen-manual" aria-label="Manual" title="Manual" disabled><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-description"/></svg></button>
+              <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg emu-foot__tool" id="emu-chosen-fav" aria-label="Favorite" title="Favorite" aria-pressed="false" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-star"/></svg></button>
+              <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg emu-foot__tool" id="emu-chosen-about" aria-label="About" title="About"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-info"/></svg></button>
+              <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg emu-foot__tool" id="emu-chosen-settings" data-rux-end aria-label="Game settings" title="Game settings" aria-haspopup="true" aria-expanded="false" aria-controls="emu-game-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
+            </div>
           </div>
         </div>
       </div>

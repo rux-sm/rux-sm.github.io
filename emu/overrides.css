@@ -32,7 +32,8 @@
    and Carbon's hover for a ghost button under the pointer, as the tools
    beside it have. Open, it is one surface with its list, as Design joins
    every open inline dropdown and as Game settings is with its menu. Its
-   list hangs from its start edge and is 320px wide at least, each save two
+   list opens over it from its start edge, Design placing it where there is
+   room, and is 320px wide at least, each save two
    lines tall; while a save is renamed the dropdown steps aside for the
    name's field. */
 .emu-save .rux--dropdown--inline, .emu-save .rux--dropdown--inline .rux--list-box__field { block-size: var(--rux-layout-size-height-lg); max-block-size: none; }
@@ -51,35 +52,17 @@
 .emu-save .rux--list-box__menu-item__option { block-size: auto; min-block-size: 3rem; padding-block: var(--rux-spacing-03); display: flex; align-items: center; }
 .emu-save .rux--list-box--expanded .rux--list-box__menu { max-block-size: 24rem; }
 .emu-save .rux--dropdown[hidden] { display: none; }
-/* A TOOL OF THE FOOT WITH ITS WORD is Carbon's ghost button, its icon
-   before its word and 8px from it, where Carbon stands a button's icon at
-   its far end; as wide as its cell, where Carbon's is as wide as its
-   words; in the text colour, as the foot's icon buttons are, where
-   Carbon's ghost is the link's blue; and Favorite keeps no selected fill,
-   its star says it. */
-.emu-chosen .rux--btn.emu-chosen__tool--word { inline-size: auto; max-inline-size: none; justify-content: flex-start; gap: var(--rux-spacing-03); padding-inline: var(--rux-spacing-04); color: var(--rux-text-primary); }
-.emu-chosen .rux--btn.emu-chosen__tool--word .rux--btn__icon { position: static; margin: 0; flex: none; }
-/* A greyed cell of the foot, Saves with no save to choose or Manual with
-   none, has its word and icon in the text colour at 55%, where Carbon's
-   disabled colour is a quarter of it: the word is there to be read. */
-.emu-chosen .rux--btn.emu-chosen__tool--word:disabled, .emu-chosen .emu-save .rux--dropdown--disabled .rux--list-box__label { color: color-mix(in srgb, var(--rux-text-primary) 55%, transparent); }
-@container (max-width: 40.98rem) {
-  .emu-chosen .rux--btn.emu-chosen__tool--word { justify-content: center; padding-inline: 0; }
-}
-
-/* THE GAME'S FOOT is cells on its tile's foot edge: its tools, Save and
-   the move square in every theme, where Design rounds a button and a
-   dropdown in the themes that do, but for the tile's own rounding at the
-   two corners, the move's and Game settings'; and Save has no line's room
-   under it, which Carbon keeps under a dropdown, so its square reaches the
-   tile's edge. */
-.emu-chosen .rux--btn.emu-chosen__tool, .emu-chosen .emu-chosen__row > .rux--btn.rux--btn--primary { border-radius: 0; }
-.emu-chosen .emu-chosen__row > .rux--btn.rux--btn--primary { border-end-start-radius: var(--emu-tile-radius, 0); }
-/* The move has no icon, so its words have the room Carbon keeps for one,
-   16px at each side, and end in an ellipsis where they are longer still. */
-.emu-chosen .emu-chosen__row > .rux--btn.rux--btn--primary { display: block; padding-inline: var(--rux-spacing-05); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: start; }
-.emu-chosen .rux--btn#emu-chosen-settings { border-end-end-radius: var(--emu-tile-radius, 0); }
-.emu-chosen .emu-save .rux--list-box.rux--dropdown.rux--dropdown--inline, .emu-chosen .emu-save .rux--list-box.rux--dropdown.rux--dropdown--inline .rux--list-box__field { border: 0; border-radius: 0; }
+/* A greyed Saves, with no save to choose, has its word and icon in the
+   text colour at 55%, where Carbon's disabled colour is a quarter of it:
+   the word is there to be read. */
+.emu-foot .emu-save .rux--dropdown--disabled .rux--list-box__label { color: color-mix(in srgb, var(--rux-text-primary) 55%, transparent); }
+/* The move has no icon, so its words stand in its middle, where Carbon
+   keeps a button's words at its start with an icon's room at its end, and
+   end in an ellipsis where they are longer than it. */
+.emu-foot .emu-foot__go > .rux--btn.rux--btn--primary { display: block; padding-inline: var(--rux-spacing-05); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; }
+/* Save has no line under it, which Carbon keeps under a dropdown, so it
+   reads as a button of the bar. */
+.emu-foot .emu-save .rux--list-box.rux--dropdown.rux--dropdown--inline, .emu-foot .emu-save .rux--list-box.rux--dropdown.rux--dropdown--inline .rux--list-box__field { border: 0; }
 /* A console's setting that is on or off is Design's toggle across its
    row: its label at the row's start, in the body's type and the text
    colour, and its switch with On or Off at the row's end, where Carbon

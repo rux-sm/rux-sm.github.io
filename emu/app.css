@@ -10,6 +10,9 @@
    gutter, keeping only the 16px Design's shell holds inside a ruled frame's
    lines. A phone keeps Carbon's grid. */
 :root { --frame-wide: 82rem; }
+/* The chosen game's bar is its row, Carbon's large height, inside Design's
+   bar's 12px above and 16px below. */
+:root { --emu-foot: calc(var(--rux-layout-size-height-lg) + 1.75rem); }
 /* The Library's frame is the window, Design's filled frame, which its page
    declares on `<html>`, so no line rules its sides and its grid keeps no
    inset inside one: its panes stand as far
@@ -17,6 +20,9 @@
    foot as they stand apart, 16px, or the theme's own gap (theme.css), where
    Carbon's content keeps 32px above and below. */
 .emu-main:has(#emu-library) { padding-block: var(--emu-gap, var(--rux-spacing-05)); }
+/* With the helper the chosen game's bar stands along the window's foot,
+   and the page keeps its room clear under the panes. */
+.emu-main:has(#emu-library.emu-library--mac) { padding-block-end: calc(var(--emu-gap, var(--rux-spacing-05)) + var(--emu-foot) + var(--frame-safe-bottom)); }
 @media (min-width: 42rem) {
   .emu-main:has(#emu-library) { padding-inline: var(--emu-gap, var(--rux-spacing-05)); }
   .emu-main > .rux--css-grid { padding-inline: var(--frame-inset, 0px); }
@@ -125,7 +131,8 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 /* THE LIBRARY, three panes: the consoles, the chosen game over the wall
    of games, and the chosen console with its controllers. Where the helper
    answers, library.js marks it --mac: as wide as the page's frame and as tall
-   as the window leaves under the header and the page's gap above and below,
+   as the window leaves under the header, over the chosen game's bar and
+   inside the page's gap above and below,
    never under 28rem, so the page does not scroll and only the wall does.
    Without the helper it is the consoles and the wall, as tall as its games.
    Each pane is a surface a layer up from the page, square or rounded and
@@ -142,7 +149,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-pane__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--rux-spacing-05); }
 .emu-pane__label { flex: none; padding: var(--rux-spacing-05) var(--rux-spacing-05) var(--rux-spacing-03); font-size: var(--rux-heading-compact-02-font-size); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); font-weight: var(--rux-heading-compact-02-font-weight); color: var(--rux-text-primary); }
 .emu-library[hidden] { display: none; }
-.emu-library--mac { block-size: max(28rem, 100dvh - var(--emu-header, 3rem) - 2 * var(--emu-gap, 1rem) - var(--frame-safe-bottom)); }
+.emu-library--mac { block-size: max(28rem, 100dvh - var(--emu-header, 3rem) - 2 * var(--emu-gap, 1rem) - var(--emu-foot) - var(--frame-safe-bottom)); }
 /* THE STRIP: the page's one place for words, at the foot of the console's
    pane. At rest it is this Mac's facts as Carbon's icon indicators, one
    under the other; while a move runs or after one it is what that move
@@ -179,10 +186,17 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 }
 @media (max-width: 55.98rem) {
   .emu-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(18rem, 1fr); grid-template-areas: "picker" "chosen" "console" "games"; }
+  /* In one column the Library is as tall as its panes where they need more
+     than the window, so the page's room for the bar stays under the wall;
+     the wall's height is its row's, what the window leaves or 18rem, never
+     its covers'. */
+  .emu-library--mac { block-size: auto; min-block-size: max(28rem, 100dvh - var(--emu-header, 3rem) - 2 * var(--emu-gap, 1rem) - var(--emu-foot) - var(--frame-safe-bottom)); }
+  .emu-library--mac .emu-games { contain: size; }
 }
 @media (max-width: 41.98rem) {
   .emu-body { grid-template-rows: none; }
-  .emu-library--mac { block-size: auto; }
+  .emu-library--mac { min-block-size: 0; }
+  .emu-library--mac .emu-games { contain: none; }
 }
 /* A SIDE PANE IS DRAGGED WIDER OR NARROWER at its inner edge, by Design's
    handle, `frame-resize`, while the three panes stand side by side: one in
@@ -391,25 +405,23 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    its row, 160px tall, from the tile's left edge, its name in words where
    it has none; at the tile's right edge its cartridge or disc, as tall;
    under them one line, when it was last played, its save and its
-   version, in the middle of the 32px between the logo and the foot; and
-   across its foot the move, Saves, Manual, Favorite, About and Game settings; behind them, its fan
+   version, 8px under the logo and 16px over the tile's foot; behind them, its fan
    art covering the tile up to the cartridge, strongest towards the top right, at half its
    strength, and fading to the left, where the logo and the facts are, and
    to the foot, so the words over it read,
    as a store page shows a game; none where libretro has none, and faded
    where this Mac lacks the game, the logo and the cartridge whole either
    way. The tile stacks its picture between its
-   own background and its words, and over the wall's title, so Save's list
-   opens over the wall. */
-.emu-chosen { --emu-logo: 10rem; --emu-move: 12.5rem; --emu-media: var(--emu-move); --emu-art-across: linear-gradient(to right, rgb(0 0 0 / .08), rgb(0 0 0 / .35) 45%, rgb(0 0 0) 75%); grid-area: chosen; position: relative; z-index: 2; min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(var(--emu-logo), 1fr) auto var(--emu-row); grid-template-areas: "name media" "main main" "picks picks"; align-items: center; container-type: inline-size; gap: var(--rux-spacing-03) var(--rux-spacing-06); padding: var(--rux-spacing-05) var(--rux-spacing-05) 0; }
+   own background and its words. */
+.emu-chosen { --emu-logo: 10rem; --emu-media: 12.5rem; --emu-art-across: linear-gradient(to right, rgb(0 0 0 / .08), rgb(0 0 0 / .35) 45%, rgb(0 0 0) 75%); grid-area: chosen; position: relative; z-index: 2; min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(var(--emu-logo), 1fr) auto; grid-template-areas: "name media" "main main"; align-items: center; container-type: inline-size; gap: var(--rux-spacing-03) var(--rux-spacing-06); padding: var(--rux-spacing-05); }
 /* LOADING: the panes stand from the first paint, Carbon's skeletons
    in the shapes of what fills them: a block a console, the console's logo,
    the game's logo, a block 96px tall in the middle of its row, and the
-   short line under it; across the foot five cells of one width and a square; the four players' rows, a square each, and enough
+   short line under it; in the bar a square, the move and the tools' cells; the four players' rows, a square each, and enough
    covers to fill the wall, in the box shape of the console the page last
    opened on, the wall not scrolling past them. */
 .emu-library--loading .emu-chosen__game { display: none; }
-.emu-library--loading .emu-chosen__picks > :not(.emu-skel-pick), .emu-library:not(.emu-library--loading) .emu-skel-pick { display: none; }
+.emu-library.emu-library--loading .emu-foot :is(.emu-foot__go, .emu-foot__tools) > :not(.emu-skel-pick), .emu-library--loading .emu-foot__words, .emu-library:not(.emu-library--loading) .emu-skel-pick { display: none; }
 .emu-skel-pick { display: block; block-size: var(--emu-row); }
 .emu-skel-pick--tool { flex: none; inline-size: var(--emu-row); }
 .emu-skel-pick--word { flex: 1 1 var(--emu-row); min-inline-size: 0; }
@@ -440,8 +452,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-chosen .emu-chosen__art.emu-chosen__art--clip img { opacity: 0; }
 .emu-chosen--away .emu-chosen__art img, .emu-chosen--away .emu-chosen__art--clip video { opacity: .45; }
 /* The cartridge or disc, whole, at the tile's right edge, as tall as the
-   logo's row and in the middle of a column as wide as the move, 200px, so
-   it stands over the move's middle. */
+   logo's row and in the middle of a column 200px wide. */
 .emu-chosen__media { grid-area: media; align-self: stretch; position: relative; inline-size: var(--emu-media); pointer-events: none; }
 .emu-chosen__media[hidden] { display: none; }
 /* Beside a cartridge the backdrop is gone before the cartridge's column
@@ -472,46 +483,56 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-chosen__name:has(img) { align-self: stretch; position: relative; }
 .emu-chosen__name img { position: absolute; inset: 0 0 var(--rux-spacing-03); inline-size: 100%; block-size: calc(100% - var(--rux-spacing-03)); object-fit: contain; object-position: left center; }
 .emu-chosen__name img:not([src]) { visibility: hidden; }
-/* THE FOOT, one row of controls on the tile's foot edge, from its one side
-   edge to the other, as the console's is beside it: the move, Saves,
-   Manual, Favorite and About, each an icon beside its word, then Game
-   settings, a square. The move is 208px wide whatever its words, so the
-   row stays still from one game to the next, and the four after it share
-   what is left alike. Only the move is filled;
-   the rest have no surface until the pointer is on them. Every game has
-   every cell, so none moves from one game to the next: Saves is greyed
-   where there is no save to choose and Manual where the game has none,
-   and Favorite is the owner's alone. Where the tile has under 41rem
-   between its paddings, too little for the five words, the words are
-   read aloud only and the four share the row as icons. The row runs 16px out past the tile's padding at its
-   sides, the tile having none at its foot, and stands 8px under the line
-   over it, as the line stands 8px under the logo. A control in one of the
-   tile's corners is rounded as the tile is (overrides.css). */
-.emu-chosen__picks { grid-area: picks; position: relative; align-self: stretch; min-inline-size: 0; display: flex; margin-inline: calc(-1 * var(--rux-spacing-05)); }
-.emu-chosen__tool { flex: none; }
-/* Each cell starts from the row's height, more than a button's own
-   padding, so the five share what is left alike. */
-.emu-chosen__tool--word { flex: 1 1 var(--emu-row); min-inline-size: 0; }
-.emu-chosen__tool[hidden] { display: none; }
-.emu-chosen__word { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-/* The one next move, at the row's start, one width for every word it
-   says, a download with its size among them. */
-.emu-chosen__row { flex: none; inline-size: 13rem; display: flex; align-items: center; }
-.emu-chosen__row > .rux--btn--primary { flex: 1 1 auto; max-inline-size: none; inline-size: 100%; }
-/* SAVES, Design's inline dropdown as a button of the foot: its field a
-   save's icon beside the word, as the tools beside it are, greyed as
-   Design greys a field where there is nothing to choose; the save's name
-   and note are under the pointer and read aloud, and its name is at the
-   end of the line over the foot. Its list hangs from it and is one
-   surface with it while open (overrides.css); each save in it is its kind
-   in pixels beside its name over when it was saved. While a save is
-   renamed the name's field stands in the field's place. */
-.emu-save { flex: 1 1 var(--emu-row); min-inline-size: 0; }
+/* THE CHOSEN GAME'S BAR, Design's bar at the window's foot, on the page:
+   three parts across the window, 16px in from its sides, the outer two of
+   one width so the move stands in the window's middle. At its start the
+   game's logo, whole in a square as tall as the row on the tile's layer,
+   beside its name over who made it, each on one line. In its middle the
+   one next move, 208px wide whatever its words, a download with its size
+   among them, so the bar stays still from one game to the next. At its end
+   Saves, then Manual, Favorite and About, an icon each, and Game settings,
+   8px apart; only the move is filled. Every game has every one, so none
+   moves from one game to the next: Saves is greyed where there is no save
+   to choose and Manual where the game has none, and Favorite is the
+   owner's alone. Under 56rem the game's words and the word Saves are read
+   aloud only, and the move takes what the square and the tools leave. */
+.emu-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--rux-spacing-05); padding-inline: var(--rux-spacing-05); }
+.emu-foot[hidden] { display: none; }
+.emu-foot__game { display: flex; align-items: center; gap: var(--rux-spacing-04); min-inline-size: 0; }
+.emu-foot__logo { flex: none; position: relative; box-sizing: border-box; inline-size: var(--emu-row); block-size: var(--emu-row); padding: var(--rux-spacing-02); background: var(--rux-layer-01); border-radius: calc(var(--emu-tile-radius, 0px) / 2); overflow: hidden; }
+/* A game with no logo has no square. */
+.emu-foot__logo:empty { display: none; }
+.emu-foot__logo img { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
+.emu-foot__logo img:not([src]) { visibility: hidden; }
+.emu-foot__words { display: grid; min-inline-size: 0; }
+.emu-foot__name, .emu-foot__by { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.emu-foot__name { color: var(--rux-text-primary); font-size: var(--rux-body-compact-02-font-size); line-height: var(--rux-body-compact-02-line-height); letter-spacing: var(--rux-body-compact-02-letter-spacing); }
+.emu-foot__by { color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
+.emu-foot__by:empty { display: none; }
+.emu-foot__go { inline-size: 13rem; display: flex; }
+.emu-foot__go > .rux--btn--primary { flex: 1 1 auto; max-inline-size: none; inline-size: 100%; }
+.emu-foot__tools { display: flex; align-items: center; justify-content: flex-end; gap: var(--rux-spacing-03); min-inline-size: 0; }
+.emu-foot__tool { flex: none; }
+.emu-foot__tool[hidden] { display: none; }
+.emu-foot__word { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* SAVES, Design's inline dropdown as a button of the bar, 192px wide: its
+   field a save's icon beside the word, greyed as Design greys a field
+   where there is nothing to choose; the save's name and note are under
+   the pointer and read aloud, and its name is at the end of the chosen
+   game's line. Its list opens over it, where Design finds the room, and is
+   one surface with it while open
+   (overrides.css); each save in it is its kind in pixels beside its name
+   over when it was saved. While a save is renamed the name's field stands
+   in the field's place. */
+.emu-save { flex: 0 1 12rem; min-inline-size: var(--emu-row); }
 .emu-save[hidden] { display: none; }
 .emu-save .rux--list-box__field .rux--list-box__label { display: flex; align-items: center; gap: var(--rux-spacing-03); inline-size: 100%; block-size: 100%; padding-inline: var(--rux-spacing-04); }
 .emu-save .rux--list-box__field .rux--list-box__label > svg { flex: none; }
-@container (max-width: 40.98rem) {
-  .emu-chosen__word { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 55.98rem) {
+  .emu-foot { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .emu-foot__go { inline-size: auto; }
+  .emu-foot__words, .emu-foot__word { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .emu-save { flex-basis: var(--emu-row); }
   .emu-save .rux--list-box__field .rux--list-box__label { justify-content: center; padding-inline: 0; }
 }
 .emu-save__line { display: flex; align-items: center; gap: var(--rux-spacing-03); min-inline-size: 0; text-align: start; }
@@ -534,7 +555,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-manual__pdf { display: block; inline-size: 100%; block-size: 100%; border: 0; }
 /* Under 42rem the logo and the cartridge are 96px tall. */
 @media (max-width: 41.98rem) {
-  .emu-chosen { --emu-logo: 6rem; --emu-media: 6rem; grid-template-rows: var(--emu-logo) auto auto; }
+  .emu-chosen { --emu-logo: 6rem; --emu-media: 6rem; grid-template-rows: var(--emu-logo) auto; }
   .emu-chosen__media img { object-position: right center; }
   .emu-chosen__name { font-size: var(--rux-heading-03-font-size); font-weight: var(--rux-heading-03-font-weight); line-height: var(--rux-heading-03-line-height); letter-spacing: var(--rux-heading-03-letter-spacing); }
 }

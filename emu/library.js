@@ -933,9 +933,10 @@
   // THE CHOSEN GAME, over the wall: its name; its fan art behind it and its
   // cartridge or disc in its corner, the fan art faded where this Mac lacks
   // it, and both fetched again only when the game changes, each staying as
-  // it was until the next game's has loaded; one small line over its
-  // foot, when it was last played, its genre, players, year and version,
-  // the rest in About this game; its save; and the one next move.
+  // it was until the next game's has loaded; and one small line, when it
+  // was last played, its genre, players, year and version, the rest in
+  // About this game. Its bar at the window's foot has its logo again in a
+  // square, its name over who made it, the one next move and its save.
   const playedOf = g => {
     if (!playedAt(g)) return 'Not played yet';
     const day = d => new Date(d).toDateString();
@@ -984,9 +985,13 @@
       const name = $('emu-chosen-name');
       name.title = nameOf(g);
       showWhenLoaded(g, name, none => R.logo(g, none), () => { name.textContent = nameOf(g); });
-      // Manual stands in the foot only for a game whose manual the scan kept.
-      // Manual stands in the foot for every game, greyed where the scan
-      // kept none, so the foot's cells keep their places.
+      // The bar's square is the logo again, beside the name in words, so it
+      // is named for nothing; a game with no logo has no square.
+      const square = $('emu-foot-logo');
+      showWhenLoaded(g, square, none => Object.assign(R.logo(g, none), { alt: '' }), () => settle(square));
+      $('emu-foot-name').textContent = $('emu-foot-name').title = nameOf(g);
+      // Manual stands in the bar for every game, greyed where the scan
+      // kept none, so the bar's buttons keep their places.
       $('emu-chosen-manual').disabled = true;
       R.keeps(g, 'manual').then(has => { if (game === g) $('emu-chosen-manual').disabled = !has; });
     }
@@ -1004,7 +1009,7 @@
     renderPad();
     renderGo();
   }
-  // THE VERSION, at the end of the line over the foot. On a console that downloads updates, the
+  // THE VERSION, at the end of the chosen game's line. On a console that downloads updates, the
   // update the server has and whether a newer one is out, the warning
   // colour's icon beside it where one is; each number by the name
   // versions.json gives it, else as the file says it. On a disc or cartridge
@@ -1139,8 +1144,8 @@
       return item;
     });
     menu.setAttribute('aria-label', nameOf(g));
-    // Favorite and About this copy are buttons of the chosen game's foot,
-    // so the menu opened from the foot leaves them out; a cover's has them.
+    // Favorite and About this copy are buttons of the chosen game's bar,
+    // so the menu opened from the bar leaves them out; a cover's has them.
     const foot = trigger === $('emu-chosen-settings');
     menu.replaceChildren(...patches, ...(patches.length ? [divider()] : []),
       ...(owner ? [...(foot ? [] : [menuItem(menu, 'Favorite', () => mark(g, 'favourite'), { checked: Boolean(n.favourite) })]),
@@ -1224,8 +1229,9 @@
     const last = saves.filter(s => s.system === g.system && s.game === g.title).map(s => s.saved_at ?? '').sort().at(-1);
     return last ? `Saved ${R.date(last)}` : `Save kept in ${emulatorOf(g.system)}`;
   };
-  // THE LINE OVER THE FOOT: when the game was last played, or what stands in
+  // THE CHOSEN GAME'S LINE: when the game was last played, or what stands in
   // its way; its genre, players and year; and its save, as Save says it.
+  // Who made the game is under its name in the bar.
   let saveSaid = '';
   function writeFacts() {
     if (!game) return;
@@ -1233,6 +1239,7 @@
       : stands(game).state === 'failed' ? stands(game).error : playedOf(game);
     const { facts } = info.get(keyOf(game)) ?? {};
     $('emu-chosen-facts').textContent = $('emu-chosen-facts').title = [lead, facts?.genre, R.playersOf(facts), facts?.year, saveSaid].filter(Boolean).join(' · ');
+    $('emu-foot-by').textContent = facts?.developer ?? '';
   }
   // A save's name over its note, its kind of save beside them, in the list.
   function saveLine(name, note, { pic = true } = {}) {
@@ -1248,24 +1255,24 @@
   const saveBox = $('emu-save-box');
   function writeSave() {
     const g = game;
-    // Saves stands in the foot for every game, its word beside its icon, so
-    // the foot's cells keep their places: greyed where there is no save to
+    // Saves stands in the bar for every game, its word beside its icon, so
+    // the bar's buttons keep their places: greyed where there is no save to
     // choose, `none`, while one is moving, `off`, and where there is nothing
     // to say of one, `hidden`, as for a console not set up. The line over
-    // the foot says why, but for `hidden`.
+    // the game says why, but for `hidden`.
     const show = (name, note = '', { off = false, none = false, hidden = false } = {}) => {
       // A game not on this Mac says nothing of a save it has none of.
       hidden ||= none && !isHere(g);
       off ||= none || hidden;
       saveBox.classList.toggle('rux--dropdown--disabled', off);
-      // The field is a save's icon and the word Saves, a button of the foot
+      // The field is a save's icon and the word Saves, a button of the bar
       // as the tools beside it are; the save's name and note are under the
-      // pointer and read aloud, and its name ends the line over the foot.
+      // pointer and read aloud, and its name ends the chosen game's line.
       const field = $('emu-save-pick');
       const words = [name, note].filter(Boolean).join(' · ');
       field.disabled = off;
       field.title = words || 'Saves';
-      field.querySelector('.rux--list-box__label').replaceChildren(iconOf('#m-save'), el('span', 'emu-chosen__word', 'Saves'), el('span', 'rux--visually-hidden', words));
+      field.querySelector('.rux--list-box__label').replaceChildren(iconOf('#m-save'), el('span', 'emu-foot__word', 'Saves'), el('span', 'rux--visually-hidden', words));
       saveSaid = hidden ? '' : name;
       writeFacts();
       if (off) window.Rux.listBox.close(saveBox);
@@ -1342,7 +1349,7 @@
     if (c) moveCard('Putting the save in…', `${nameOf(g)} will play ${saveName(c, allOf(mine))}.`, () => R.carry.putIn(g, games, c.id));
   });
   // Rename this save, from the game's menu: a field in the save's place,
-  // which takes the foot's free room while it stands, Return keeping the
+  // which takes the save's room in the bar while it stands, Return keeping the
   // name and Escape or leaving it putting the save back.
   function renameSave(g) {
     const mine = mineOf(g);
@@ -1931,7 +1938,7 @@
 
   function render() {
     const mac = Boolean(helper);
-    for (const id of ['emu-strip', 'emu-console-settings', 'emu-chosen', 'emu-pad']) $(id).hidden = !mac;
+    for (const id of ['emu-strip', 'emu-console-settings', 'emu-chosen', 'emu-foot', 'emu-pad']) $(id).hidden = !mac;
     $('emu-library').classList.toggle('emu-library--mac', mac);
     if (mac) renderStrip();
     keepShown();

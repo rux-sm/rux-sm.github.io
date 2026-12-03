@@ -239,12 +239,12 @@ tutorial, reference and explanation.
 
 - **Design's button set runs off a phone**, because each button keeps a fixed
   width, so the two rules that size Back, Next and a choice live in
-  `ln/overrides.css` until a second app needs a set that fits.
+  `notes/overrides.css` until a second app needs a set that fits.
 
 ### Every guide to one standard
 
 Every guide reads in plain voice, atlas's `standards/prose.md` section 3, and
-its printed Document meets [the standard](../../ln/docs/document-standard.md),
+its printed Document meets [the standard](../../notes/docs/document-standard.md),
 with Ship from stock as the finished example of both.
 
 - **Guide by guide: each written to the standard, then walked in LN before

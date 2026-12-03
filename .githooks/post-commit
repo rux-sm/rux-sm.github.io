@@ -15,11 +15,11 @@ set -u
 cd "$(git rev-parse --show-toplevel)"
 unset GIT_DIR
 
-git diff-tree --no-commit-id --name-only -r HEAD -- emu/helper emu/emulators.json | grep -q . || exit 0
+git diff-tree --no-commit-id --name-only -r HEAD -- games/helper games/emulators.json | grep -q . || exit 0
 share=$(git config --get emu.share) || exit 0
 
-version=$(git show HEAD:emu/helper/main.swift | sed -n 's/^let version = "\([0-9]*\)"$/\1/p')
-retry="node emu/tools/build-helper.mjs \"$share\""
+version=$(git show HEAD:games/helper/main.swift | sed -n 's/^let version = "\([0-9]*\)"$/\1/p')
+retry="node games/tools/build-helper.mjs \"$share\""
 if [ ! -d "$share/roms" ]; then
   echo "post-commit: Rux Emu Helper $version is NOT on the games share, which is not connected at $share. Once it is: $retry" >&2
   exit 0
@@ -30,8 +30,8 @@ there=$(ls "$share/emulators" 2>/dev/null | sed -n 's/^Rux-Emu-Helper-\([0-9]*\)
 # The committed files, so an edit not yet committed never reaches the share.
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-git archive HEAD emu/tools/build-helper.mjs emu/helper/main.swift emu/emulators.json | tar -x -C "$tmp"
+git archive HEAD games/tools/build-helper.mjs games/helper/main.swift games/emulators.json | tar -x -C "$tmp"
 echo "post-commit: building Rux Emu Helper $version onto the games share, in place of ${there:-none}." >&2
-node "$tmp/emu/tools/build-helper.mjs" "$share" >&2 ||
+node "$tmp/games/tools/build-helper.mjs" "$share" >&2 ||
   echo "post-commit: Rux Emu Helper $version is NOT on the games share; the build failed above. Once fixed: $retry" >&2
 exit 0

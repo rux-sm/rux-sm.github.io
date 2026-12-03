@@ -99,10 +99,10 @@ is up.
 - [ ] Turn on the log-in captcha for `ruxio-apps` with the same Turnstile
       secret, and give it the email templates `ruxio-scheduler` has, if
       those were changed from Supabase's.
-- [ ] Give Emu's home server a secret key of `ruxio-apps` in TrueNAS and
+- [ ] Give the Games home server a secret key of `ruxio-apps` in TrueNAS and
       restart its `games` app, and store one in this Mac's Keychain for
       atlas's `tools/sync.py`.
-- [ ] Install helper 58 by hand on each Mac but the MacBook Pro, which
+- [ ] Install helper 59 by hand on each Mac but the MacBook Pro, which
       has it, because helper 57 takes installers only from
       `ruxio-scheduler`, and put its build on the games share.
 - [ ] Check in Chrome what a save or another account proves: a Pixels

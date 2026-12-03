@@ -6,8 +6,8 @@ type: plan
 
 ## Goal
 
-Sprites, at `/sprites/`, is where rux draws icons and sprites a pixel at a
-time and saves them straight into this checkout; `sprites/README.md` says
+Sprites, at `/paint/`, is where rux draws icons and sprites a pixel at a
+time and saves them straight into this checkout; `paint/README.md` says
 what it does. What is left is proving its palette on real drawings and
 deciding whether Pixels' inks join it.
 
@@ -23,11 +23,11 @@ deciding whether Pixels' inks join it.
   evenly from 0.25 to 0.90, so the darkest still reads as its colour and the
   lightest still holds some, and no two colours are closer than 0.02 in
   OKLab. A ramp that falls short on a real
-  drawing is changed in `sprites/palette.json`, its one home.
+  drawing is changed in `paint/palette.json`, its one home.
 - **Sprites' 122 colours are the standard, and Sprites P3 is their vivid
   twin.** sRGB is what most screens, apps and the Emu converter show, so
-  `sprites/palette.json` stays the one home and Sprites P3 is worked out
-  from it in `sprites/data.js`; it is judged on a P3 screen alongside the
+  `paint/palette.json` stays the one home and Sprites P3 is worked out
+  from it in `paint/data.js`; it is judged on a P3 screen alongside the
   122.
 - **Sprites keeps its own drawing code.** Whether the Pixelator's board
   moves onto it is decided once both can be compared.

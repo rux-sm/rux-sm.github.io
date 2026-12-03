@@ -1,0 +1,235 @@
+/* LN Guide's own rules for the pages tools/build-views.mjs writes. Every
+   control on them is Design's; what is here is what Carbon has no component
+   for: the Document, the step, Guided's bar, the grid and a page's facts. Every
+   colour is a Design token, so each theme carries the pages with it. */
+
+/* ---- the shell: Design's document-page --------------------------------------
+   The side nav is beside the content from 66rem, where Carbon pairs them, and
+   Design pads the content past it. One reading column, no wider than a
+   comfortable line. */
+.notes-pages .rux--css-grid-column { max-inline-size: 64rem; }
+.notes-pages p, .notes-pages h1 { max-inline-size: 36rem; }
+.notes-ask { font-size: 2rem; line-height: 1.2; font-weight: 400; margin: 0; }
+.notes-quiet { font-size: .875rem; line-height: 1.45; color: var(--rux-text-secondary); margin: 0; }
+.notes-strip { color: var(--rux-text-secondary); }
+.notes-back { display: inline-flex; align-items: center; gap: .25rem; }
+/* The page's two actions side by side, 8px apart as every button bar is:
+   walk it, or print it. The facts row above says how long it is. */
+.notes-go { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.notes-task__code { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+
+/* ---- text registers ------------------------------------------------------
+   Shape and family carry the meaning: a control you press is boxed, a name on
+   the screen is weighted, a string to type or match is mono, and a route keeps
+   its own arrow with the last stop weighted. */
+.notes-t-press { font-weight: 600; border: 1px solid var(--rux-border-strong-01); border-radius: 2px; padding: .05em .4em; white-space: nowrap; }
+.notes-t-named { font-weight: 600; color: var(--rux-text-primary); }
+.notes-t-glue { white-space: nowrap; }
+.notes-t-exact { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: .875em; color: var(--rux-text-primary); overflow-wrap: anywhere; }
+.notes-t-route .sep { color: var(--rux-text-placeholder); padding: 0 .3em; }
+/* On screen a route breaks after an arrow rather than inside a menu's name;
+   paper keeps the breaks its pages were measured with. */
+@media screen { .notes-t-whole { white-space: nowrap; } .notes-t-route .sep::after { content: "\200b"; } }
+/* The brand block, Check the result and the sign-off are for paper, which
+   print.css lays out; the screen has the facts row and the Summary. */
+@media screen { .notes-paper-only { display: none; } }
+@media screen { .notes-proc__table.notes-proc__sect .rux--data-table .notes-proc__table-title { display: none; } }
+/* A task's screenshot at its own size, never wider than its column, with a
+   rule round it so a white screen stands off the page. */
+.notes-shot { margin: .5rem 0 0; }
+.notes-shot img { display: block; max-inline-size: 100%; block-size: auto; border: 1px solid var(--rux-border-subtle-01); }
+.notes-shot figcaption { margin-block-start: .375rem; }
+.notes-t-route .dest { font-weight: 600; color: var(--rux-text-primary); }
+.rux--link .notes-t-route .dest, .rux--link .notes-t-exact, .rux--link .notes-t-named { color: inherit; }
+.notes-pencil { vertical-align: -.15em; color: var(--rux-text-secondary); }
+.notes-t-said { color: var(--rux-text-secondary); }
+.notes-t-gap { font-weight: 600; color: var(--rux-text-primary); }
+/* What the library has not documented, on a line of its own under the answer. */
+.notes-gap { display: block; margin-block-start: .25rem; font-size: .875rem; color: var(--rux-text-secondary); }
+
+/* ---- Home: what to carry on with, then the processes ------------------------
+   The processes two abreast once there is room, a single card alone. Still to
+   confirm is the owner's list, so it shows only once data.js finds the owner. */
+.notes-cards { display: grid; gap: .75rem; }
+.notes-start h2 { margin-block-end: .75rem; }
+@media (min-width: 42rem) { .notes-cards { grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); } .notes-cards--one { grid-template-columns: 1fr; } }
+.notes-cards[hidden] { display: none; }
+.notes-cards .rux--tile, .notes-resume .rux--tile { display: grid; gap: .25rem; }
+/* A status in words beside Carbon's progress icon, quiet wherever it stands. */
+.notes-status { display: inline-flex; align-items: center; gap: .375rem; vertical-align: top; color: var(--rux-text-secondary); }
+.notes-cards b, .notes-resume b { font-weight: 600; font-size: 1.0625rem; line-height: 1.3; }
+/* Carry on is a tile with an X in its corner that forgets the place. */
+.notes-resume { position: relative; }
+.notes-resume .rux--tile { border-inline-start: 3px solid var(--rux-interactive); padding-inline-end: 3.5rem; }
+.notes-resume__forget { position: absolute; inset-block-start: .5rem; inset-inline-end: .5rem; }
+
+/* ---- the Document: a process or a task as a procedure -----------------------------
+   A title block of five facts, then sections opened by a heavy rule. Each task
+   is numbered, its steps sit in Carbon's data table numbered 2.3, Why comes
+   before them at full strength, and a figure worth noting gets a line to
+   write it on. docs/plans/ln-guide-document.md decides each part. */
+.notes-proc__head > * + * { margin-block-start: .5rem; }
+/* Each fact is as wide as its words, so a status tag wider than an even
+   share of the row cannot run into the next fact. */
+.notes-proc__facts { display: flex; flex-wrap: wrap; column-gap: 2.5rem; margin: 0; border-block: 1px solid var(--rux-border-subtle-01); }
+.notes-proc__facts > div { padding-block: .75rem; }
+.notes-proc__facts dt { margin-block-end: .25rem; font-size: .75rem; color: var(--rux-text-secondary); }
+.notes-proc__facts dd { margin: 0; font-size: .875rem; }
+.notes-proc__h2 { margin: 0 0 1rem; padding-block-start: .75rem; border-block-start: 2px solid var(--rux-text-primary); }
+/* A table's own title row reads as the heading above a table, not as a header cell. */
+.notes-proc__table .notes-proc__table-title th { block-size: auto; padding: 1.25rem 0 .5rem; background: none; border: 0; font-size: .875rem; font-weight: 600; color: var(--rux-text-primary); }
+.notes-proc__task + .notes-proc__task { margin-block-start: 2.5rem; }
+.notes-proc__task-title { display: flex; align-items: center; gap: .75rem; margin: 0 0 .75rem; font-size: 1.25rem; line-height: 1.3; font-weight: 600; }
+.notes-proc__n { display: inline-grid; place-items: center; flex: none; inline-size: 1.75rem; block-size: 1.75rem; border: 1px solid var(--rux-border-strong-01); border-radius: 50%; font-size: .875rem; font-weight: 400; }
+.notes-proc__meta { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .375rem 1.25rem; margin: 0 0 1rem; font-size: .875rem; }
+.notes-proc__meta > div { display: contents; }
+.notes-proc__meta dt { color: var(--rux-text-secondary); }
+.notes-proc__meta dd { margin: 0; }
+/* On a phone each fact's name stands over it, so the answer has the whole width. */
+@media screen and (max-width: 41.98rem) {
+  .notes-proc__meta { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  .notes-proc__meta dd { margin-block-end: .625rem; line-height: 1.45; }
+}
+.notes-pages .notes-proc__lead { max-inline-size: 48rem; margin: 0 0 1rem; line-height: 1.5; }
+.notes-proc__table { margin-block-end: 1rem; overflow-x: auto; }
+.notes-proc__table td { line-height: 1.45; }
+.notes-proc__quiet td { font-size: .8125rem; color: var(--rux-text-secondary); }
+.notes-proc__steps tr:target td { background: var(--rux-highlight); }
+.notes-proc__value { display: block; margin-block-start: .375rem; }
+.notes-proc__value-row { display: block; }
+.notes-proc__value-k { display: block; font-size: .875rem; color: var(--rux-text-secondary); }
+.notes-proc__see { display: block; margin-block-end: .375rem; }
+/* The figures to write down share one label column, so every line starts in the same place. */
+.notes-proc__writes { display: grid; grid-template-columns: max-content 1fr; column-gap: .5rem; row-gap: .375rem; align-items: end; }
+.notes-proc__writes-k, .notes-proc__write-note { grid-column: 1 / -1; }
+.notes-proc__writes-k { display: block; margin-block-end: .125rem; font-size: .875rem; color: var(--rux-text-secondary); }
+.notes-proc__write { display: contents; }
+.notes-proc__write-line { min-inline-size: 3rem; block-size: 1.1em; border-block-end: 1px solid var(--rux-border-strong-01); }
+.notes-proc__write-note { display: block; margin-block-end: .375rem; font-size: .8125rem; color: var(--rux-text-secondary); }
+.notes-proc__list { margin: 0; padding-inline-start: 1.25rem; list-style: disc; }
+/* A list item reads at a paragraph's line height, which Carbon's reset takes away. */
+.notes-proc__list li { margin-block-end: .5rem; line-height: 1.5; }
+
+/* ---- Guided: one step, what to do, what you should see, then on -----------------
+   One readable column on every screen, and Back and Next fixed at the foot
+   with nothing beneath them, so the thumb finds Next in one place on every
+   step. Beside the side nav, Guided stands in the middle of the space between
+   the nav and the frame's far edge, as Design's centred frame keeps it, and
+   its bar stands under it: that space's centre is half the frame's width
+   past the frame's left, plus half the nav's 16rem and the page's 2rem
+   either side, so the 36rem bar starts 10rem short of the frame's middle. */
+.notes-guided { max-inline-size: 36rem; display: grid; gap: 1.5rem; padding-block-end: calc(7rem + var(--frame-safe-bottom, 0px)); }
+.notes-steps { margin: 0; padding: 0; list-style: none; }
+.notes-steps li { display: grid; gap: 1.5rem; }
+.notes-step__do { font-size: 1.5rem; line-height: 1.35; font-weight: 400; margin: 0; }
+@media (max-width: 30rem) { .notes-step__do { font-size: 1.25rem; } }
+.notes-step__main { display: grid; gap: .625rem; }
+.notes-step__note { margin: 0; font-size: 1.0625rem; line-height: 1.5; }
+.notes-step__route { margin: 0; font-size: .875rem; line-height: 1.45; color: var(--rux-text-secondary); }
+.notes-step__example { font-size: 1.0625rem; line-height: 1.5; }
+/* A value and the button that copies it sit together, the button beside its text. */
+.notes-copy { display: inline-flex; align-items: center; gap: .75rem; vertical-align: middle; }
+/* Each figure to write down has a box of its own. */
+.notes-step__writes { display: grid; gap: 1rem; margin-block-start: .5rem; }
+/* Your values: one row a value, its name and step on the left. */
+.ln-values, .notes-step__uses { display: grid; }
+.notes-values__row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .5rem; border-block-end: 1px solid var(--rux-border-subtle-01); }
+.notes-step__see { padding: 1rem 1.25rem; background: var(--rux-layer-01); }
+.notes-step__see p { margin: .25rem 0 0; font-size: 1.0625rem; line-height: 1.5; }
+/* Write down follows what you should see with a space of its own. */
+.notes-step__see p + .notes-step__write { display: block; margin-block-start: .75rem; }
+/* What atlas wrote before a task's steps, or after them, reads as the step's own text. */
+.notes-step__prose { display: grid; gap: .75rem; }
+.notes-step__prose p { margin: 0; font-size: 1.0625rem; line-height: 1.5; }
+.notes-step__more { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+/* Back and Next stand in Design's bar at the foot (frame-bar), which keeps them clear of a phone's home bar; this places them under the column. */
+.notes-nav { display: grid; grid-template-columns: 1fr 2fr; gap: .5rem; inline-size: min(36rem, calc(100vw - 4rem)); margin-inline: auto; }
+/* On a phone the bar lines up with the page's text, 16px from each edge. */
+@media (max-width: 41.98rem) { .notes-nav { inline-size: calc(100vw - 2rem); } }
+@media (min-width: 66rem) {
+  .notes-pages [data-view="guided"].rux--css-grid-column { grid-column: 1 / -1; max-inline-size: none; }
+  .notes-guided { margin-inline: auto; inline-size: 100%; }
+  .notes-nav { inset-inline: calc(max(0px, (100% - 76.25rem) / 2) + min(100%, 76.25rem) / 2 - 10rem) auto; margin-inline: 0; inline-size: 36rem; }
+}
+
+/* ---- Lists, folds and what is looked up ---------------------------------------
+   A reference table is drawn as a list, and one whose rows are text to type
+   as that text in a box that keeps a line a line however it wraps. */
+.notes-list { margin: 0; padding: 0; list-style: none; display: grid; gap: .75rem; }
+.notes-list > li { padding-block-end: .75rem; border-block-end: 1px solid var(--rux-border-subtle-01); line-height: 1.5; }
+.notes-list > li > b { display: block; font-weight: 600; }
+.notes-list p { margin: .25rem 0 0; }
+.notes-list small { display: block; margin-block-end: .125rem; font-size: .8125rem; }
+.notes-list .rux--tag { margin-block-start: .25rem; }
+.notes-results { display: grid; gap: 1.5rem; }
+.notes-fold { display: grid; gap: .75rem; padding-inline-end: 1rem; }
+.notes-fold p { margin: 0; line-height: 1.5; }
+/* A section a link opens stops below the page's header, not under it. */
+.notes-proc__ref .rux--accordion__item { scroll-margin-block-start: 4rem; }
+.notes-ref__title { font-size: 1.125rem; line-height: 1.3; font-weight: 600; margin: 1rem 0 -.5rem; }
+.notes-type { display: grid; gap: .5rem; }
+.notes-type__name { display: flex; align-items: center; justify-content: space-between; margin: 0; }
+.notes-type__text { display: grid; gap: .625rem; padding: 1rem; background: var(--rux-layer-01); border: 1px solid var(--rux-border-subtle-01); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: .8125rem; line-height: 1.5; overflow-wrap: anywhere; }
+.notes-type__text p { margin: 0; }
+/* A step's text to type, under the step, with the label every example carries. */
+.notes-typed { display: grid; gap: .25rem; }
+.notes-typed__k { font-size: .875rem; color: var(--rux-text-secondary); }
+.notes-step__main .notes-typed { margin-block-start: .25rem; }
+/* The text to type matches the step's own size, and its lines run the block's width. */
+.notes-pages .notes-typed .notes-type__text { font-size: .875rem; }
+.notes-pages .notes-typed .notes-type__text p { font-size: inherit; max-inline-size: none; }
+.notes-side { margin: .5rem 0 0; padding-inline-start: 1.5rem; display: grid; gap: .375rem; line-height: 1.45; list-style: decimal; }
+.notes-side__note { list-style: none; margin-inline-start: -1.5rem; color: var(--rux-text-secondary); }
+
+/* ---- A screen's or an idea's facts -------------------------------------------- */
+.notes-card__facts { display: grid; grid-template-columns: auto 1fr; gap: .75rem 1rem; margin: 0; padding-block-start: 1rem; border-block-start: 1px solid var(--rux-border-subtle-01); line-height: 1.45; }
+.notes-card__facts dt { color: var(--rux-text-secondary); font-size: .875rem; padding-block-start: .1rem; }
+.notes-card__facts dd { margin: 0; min-inline-size: 0; overflow-wrap: anywhere; }
+
+/* ---- What nobody has confirmed: a quiet line, and the owner's two answers ---- */
+.notes-confirm { display: grid; gap: .5rem; padding-block-start: 1rem; border-block-start: 1px solid var(--rux-border-subtle-01); }
+.notes-confirm__ask { display: flex; flex-wrap: wrap; gap: .5rem; }
+.notes-confirm__form { display: grid; gap: .75rem; justify-items: start; }
+.notes-confirm__form .rux--form-item { inline-size: 100%; }
+
+/* ---- A screen's or an idea's whole text, for the owner, and a reference's blocks */
+.notes-full { display: grid; gap: 1rem; line-height: 1.5; max-inline-size: 36rem; }
+.notes-full p { margin: 0; }
+.notes-full h4 { margin: .5rem 0 0; }
+.notes-full .rux--accordion__content { display: grid; gap: .875rem; padding-inline-end: 1rem; }
+.notes-full__list { margin: 0; padding-inline-start: 1.25rem; display: grid; gap: .5rem; }
+ul.notes-full__list { list-style: disc; }
+ol.notes-full__list { list-style: decimal; }
+.notes-full__note { display: grid; gap: .5rem; padding: .75rem 1rem; background: var(--rux-layer-01); border-inline-start: 3px solid var(--rux-border-strong-01); }
+.notes-full__code { margin: 0; padding: .75rem 1rem; background: var(--rux-layer-01); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: .8125rem; overflow-x: auto; }
+.notes-full__rows { display: grid; }
+.notes-full__rows > div { display: grid; gap: .25rem; padding-block: .625rem; border-block-end: 1px solid var(--rux-border-subtle-01); }
+.notes-full__rows b { font-weight: 600; }
+
+/* ---- The grid on the idea page about the chain ---------------------------------
+   Six lanes by six stages; a tile is a link or a plain box, a decision is
+   dashed like a fork on a path, the transfer boundary is a rule, and app.js
+   draws the map's lines between the tiles, a branch dashed. */
+.notes-map__scroll { overflow-x: auto; border: 1px solid var(--rux-border-subtle-01); }
+.notes-map { position: relative; display: grid; grid-template-columns: 6.5rem repeat(6, minmax(9rem, 1fr)); min-inline-size: 62rem; }
+.notes-map__head, .notes-map__lane { padding: .5rem .75rem; font-size: .75rem; color: var(--rux-text-secondary); }
+.notes-map__lane, .notes-map__cell { border-block-start: 1px solid var(--rux-border-subtle-01); }
+.notes-map__cell { display: flex; flex-direction: column; gap: .75rem; padding: .75rem; min-block-size: 3.5rem; }
+.notes-map__cell[data-boundary] { border-inline-start: 1px solid var(--rux-border-strong-01); }
+.notes-map__tile { position: relative; z-index: 1; display: flex; align-items: center; gap: .375rem; padding: .375rem .5rem; border: 1px solid var(--rux-border-strong-01); background: var(--rux-background); color: var(--rux-text-primary); font: inherit; font-size: .75rem; line-height: 1.3; text-align: start; text-decoration: none; }
+.notes-map__tile[data-kind="decision"] { border-style: dashed; }
+a.notes-map__tile:hover { background: var(--rux-layer-hover-01); }
+.notes-map__tile:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: 1px; }
+.notes-map__n { flex: none; font-size: .6875rem; color: var(--rux-text-secondary); }
+.notes-map__lines { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
+.notes-map__lines path { fill: none; stroke: var(--rux-border-interactive); stroke-width: 2; }
+.notes-map__lines path[data-branch] { stroke-dasharray: 5 5; }
+.notes-map__lines marker path { fill: var(--rux-border-interactive); stroke: none; }
+
+/* The copy of the page Print prints, laid out a sheet wide off the screen. */
+.notes-print-copy { position: fixed; inset-block-start: 0; inset-inline-start: -10000px; inline-size: 8.5in; block-size: 11in; border: 0; }
+
+/* Carbon's reset, and the rules above, give several elements a display of their
+   own, which beats the browser's rule for the hidden attribute. This puts it
+   back, and is last so that it wins. */
+.notes-pages [hidden], .notes-pages .notes-steps li[hidden] { display: none; }

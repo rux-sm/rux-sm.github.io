@@ -101,7 +101,7 @@ And a team, after log-in, sees what the public page cannot carry.
   Infor's help, which the permission given covers only for captures of LN.
 
 - **The team's screenshots and real test records follow
-  [the standard](../../ln/docs/document-standard.md).**
+  [the standard](../../notes/docs/document-standard.md).**
 
 ## Questions
 

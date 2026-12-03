@@ -77,5 +77,5 @@ alerts. The Import page stays for any account neither feed reaches.
       import to prove the two agree to the cent.
 - [ ] Replace provisional lines with bank lines, and show alert lines, quiet
       accounts and unconfirmed alerts on the Overview and Transactions pages.
-- [ ] Update `coins/README.md` and `docs/database-access.md` for the new
+- [ ] Update `money/README.md` and `docs/database-access.md` for the new
       tables and functions.

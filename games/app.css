@@ -1,0 +1,660 @@
+/* app.css -- Emu's own layout, under the emu- prefix. Every colour is a
+   --rux-* token. Design's components are used as they are and never restyled. */
+
+/* EVERY EMU PAGE STANDS IN ONE FRAME, the scheduler's: Design's wide frame
+   at 82rem, Carbon's extra-large breakpoint, 1312px centred, or the window
+   less 16px either side where it is narrower, with the pages' menu behind
+   the header's button. Each page declares the wide frame on `<html>`. What
+   a page holds fills the frame from edge to edge, under the menu button and
+   the account, so its outer grid gives up its margin and its one column's
+   gutter, keeping only the 16px Design's shell holds inside a ruled frame's
+   lines. A phone keeps Carbon's grid. */
+:root { --frame-wide: 82rem; }
+/* The chosen game's bar is as tall as its square, 56px, inside Design's
+   bar's 12px above and 16px below. */
+:root { --games-foot-art: 3.5rem; --games-foot: calc(var(--games-foot-art) + 1.75rem); }
+/* The Library's frame is the window, Design's filled frame, which its page
+   declares on `<html>`, so no line rules its sides and its grid keeps no
+   inset inside one: its panes stand as far
+   in from the window's two sides, under the header and over the window's
+   foot as they stand apart, 16px, or the theme's own gap (theme.css), where
+   Carbon's content keeps 32px above and below. */
+.games-main:has(#games-library) { padding-block: var(--games-gap, var(--rux-spacing-05)); }
+/* With the helper the chosen game's bar stands along the window's foot,
+   and the page keeps its room clear under the panes, and 4px more, so the
+   bar's square stands 16px under the panes as it stands 16px over the
+   window's foot, whatever the theme's gap. */
+.games-main:has(#games-library.games-library--mac) { padding-block-end: calc(var(--rux-spacing-02) + var(--games-foot) + var(--frame-safe-bottom)); }
+@media (min-width: 42rem) {
+  .games-main:has(#games-library) { padding-inline: var(--games-gap, var(--rux-spacing-05)); }
+  .games-main > .rux--css-grid { padding-inline: var(--frame-inset, 0px); }
+  .games-main > .rux--css-grid > .rux--css-grid-column { margin-inline: 0; }
+  :root[data-frame~="fill"] .games-main > .rux--css-grid { padding-inline: 0; }
+}
+/* A list or a table fills the frame; a paragraph keeps a reading width
+   inside it, 42rem, Carbon's medium breakpoint, as the scheduler's records
+   and forms keep theirs. */
+.games-main p { max-inline-size: 42rem; }
+
+/* The filters, side by side in one row that wraps. */
+.games-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-05); }
+.games-filters > * { flex: none; min-inline-size: 0; }
+
+/* A table on a wide screen, the same games as a list on a phone. */
+.games-narrow { display: none; }
+@media (max-width: 41.98rem) {
+  .games-wide { display: none; }
+  .games-narrow { display: block; }
+}
+
+/* A game in the table opens in the side panel. */
+.games-game { cursor: pointer; }
+.games-size { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+th.games-size .rux--table-header-label { justify-content: flex-end; }
+
+/* A phone row: the title over its system and size, the status tag beside. */
+.games-row { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--rux-spacing-05); inline-size: 100%; text-align: start; }
+.games-row__main { display: grid; min-inline-size: 0; }
+.games-row__sub { color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
+
+/* The side panel's facts: a label over each value. */
+.games-facts { display: grid; gap: var(--rux-spacing-05); }
+.games-facts dt { color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
+.games-facts dd { overflow-wrap: anywhere; }
+.games-hash { font-family: var(--rux-code-01-font-family, monospace); font-size: var(--rux-label-01-font-size); }
+
+/* A step's buttons side by side, wrapping on a phone. */
+.games-actions { display: flex; flex-wrap: wrap; gap: var(--rux-spacing-05); }
+
+/* What this Mac can do with a game, in its panel: where it leads the panel,
+   it stands clear of the header's rule; where nothing is said, it takes no room. */
+.games-mac:first-child { padding-block-start: var(--rux-spacing-05); }
+.games-mac:empty { display: none; }
+
+/* Tags that wrap, and an emulator's facts side by side. A profile brought into view clears the header. */
+.games-profile { scroll-margin-block-start: 3rem; }
+.games-tags { display: flex; flex-wrap: wrap; gap: var(--rux-spacing-03); }
+.games-facts--row { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+
+/* A Status row's state keeps its width, so its words are never cut. */
+.games-state { flex: none; }
+
+/* A save's files, one to a line. */
+.games-files { white-space: pre-line; font-size: var(--rux-label-01-font-size); }
+
+/* BOX ART, which Carbon has no component for: a game is its cover, as wide
+   as its place in the Library's wall, in its system's box shape, --games-box,
+   which app.js's cover sets. Art near that shape fills it and art of another
+   shows whole; with no art a cover shows its name. Art fades in as it
+   arrives, on Carbon's fast-02 productive entrance, design/docs/motion.md,
+   and stands at once where motion is reduced. */
+.games-cover { position: relative; display: block; inline-size: 100%; appearance: none; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; padding: 0; text-align: start; }
+.games-cover-art, .games-panel-art { position: relative; display: grid; place-items: center; aspect-ratio: var(--games-box, 3 / 4); overflow: hidden; background: var(--rux-layer); transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-cover:hover .games-cover-art { background: var(--rux-layer-hover); }
+.games-cover-art img, .games-panel-art img { opacity: 0; transition: opacity 110ms cubic-bezier(0, 0, 0.38, 0.9); }
+.games-cover-art img.games-cover-in, .games-panel-art img.games-cover-in { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .games-cover-art img, .games-panel-art img { transition: none; } }
+.games-cover-art img, .games-panel-art img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.games-cover-art img.games-cover-whole, .games-panel-art img.games-cover-whole { object-fit: contain; }
+/* A picture not fetched yet draws no outline of its own. */
+.games-cover-art img:not([src]), .games-panel-art img:not([src]) { visibility: hidden; }
+.games-cover-title { padding: var(--rux-spacing-03); color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); text-align: center; overflow-wrap: anywhere; }
+.games-panel-art { max-inline-size: 16rem; }
+
+/* A game chosen keeps its size and place in the wall and has no mark of
+   its own there: the game at the wall's top says which it is. One
+   under the pointer is ringed 2px out in the strong border's colour, since
+   its art hides the layer's hover, the ring fading in on Carbon's fast-02,
+   and one with the keyboard's focus in the focus colour.
+   Every cover stands whole, with nothing laid over its art but the veil
+   one arriving sits under, which lifts from the foot; Show, over the
+   wall, says which games are here, favourites or finished. */
+.games-cover { scroll-margin: var(--rux-spacing-06); outline: 2px solid transparent; outline-offset: 2px; transition: outline-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-cover:hover { outline-color: var(--rux-border-strong-01); }
+.games-cover:focus-visible { outline-color: var(--rux-focus); }
+@media (prefers-reduced-motion: reduce) { .games-cover { transition: none; } }
+/* A cover under the pointer, or with the focus, shows its name across its
+   foot, one line on the tile's layer in Carbon's label type, fading in on
+   fast-02 as the ring does; a cover with no art already shows its name.
+   The copy Play lifts into the game's tile stands over the page and takes
+   no press. */
+.games-cover__name { position: absolute; inset: auto 0 0; padding: var(--rux-spacing-02) var(--rux-spacing-03); background: var(--rux-layer-01); color: var(--rux-text-primary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-cover:hover .games-cover__name, .games-cover:focus-visible .games-cover__name { opacity: 1; }
+.games-cover-art:has(.games-cover-title) .games-cover__name { display: none; }
+@media (prefers-reduced-motion: reduce) { .games-cover__name { transition: none; } }
+.games-rise { position: fixed; z-index: 9000; margin: 0; pointer-events: none; }
+/* The veil over a cover still arriving lifts as it comes. Its height is
+   read once a second, so it glides from one reading to the next in that
+   second, at an even pace; Carbon's curves are for moves that start and
+   stop, and this one is continuous. */
+.games-cover__veil { position: absolute; inset-block-start: 0; inset-inline: 0; background: var(--rux-layer); opacity: .8; border-block-end: 2px solid var(--rux-border-interactive); pointer-events: none; transition: block-size 1000ms linear; }
+@media (prefers-reduced-motion: reduce) { .games-cover__veil { transition: none; } }
+
+/* THE LIBRARY, three panes: the consoles, the wall of games with the chosen
+   game at its top, and the chosen console with its controllers. Where the helper
+   answers, library.js marks it --mac: as wide as the page's frame and as tall
+   as the window leaves under the header, over the chosen game's bar and
+   inside the page's gap above and 4px below,
+   never under 28rem, so the page does not scroll and only the wall does.
+   Without the helper it is the consoles and the wall, as tall as its games.
+   Each pane is a surface a layer up from the page, square or rounded and
+   lined as the theme's tiles are (theme.css), as the scheduler's board and
+   roster are, 16px apart, Carbon's narrow gutter, or the theme's own gap;
+   the wall is one too,
+   its covers standing 16px in from its edges. Each part of a side pane
+   stands under a label, Carbon's compact heading, 16px and semibold, in the
+   text colour. */
+/* Rows of Carbon's large height with a 16px gap, the chosen game's and the
+   controllers'. */
+.games-library { display: flex; flex-direction: column; --games-row: var(--rux-layout-size-height-lg); --games-row-gap: var(--rux-spacing-05); }
+.games-picker, .emu-console, .games-games { background: var(--rux-layer-01); border: var(--games-tile-edge, 0 solid transparent); border-radius: var(--games-tile-radius, 0); }
+.games-pane__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--rux-spacing-05); }
+.games-pane__label { flex: none; padding: var(--rux-spacing-05) var(--rux-spacing-05) var(--rux-spacing-03); font-size: var(--rux-heading-compact-02-font-size); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); font-weight: var(--rux-heading-compact-02-font-weight); color: var(--rux-text-primary); }
+.games-library[hidden] { display: none; }
+.games-library--mac { block-size: max(28rem, 100dvh - var(--games-header, 3rem) - var(--games-gap, 1rem) - var(--rux-spacing-02) - var(--games-foot) - var(--frame-safe-bottom)); }
+/* THE STRIP: the page's one place for words, at the foot of the console's
+   pane. At rest it is this Mac's facts as Carbon's icon indicators, one
+   under the other; while a move runs or after one it is what that move
+   says, over a question's answers, its words wrapping so a question is
+   read whole before it is answered. */
+/* The strip takes no room while it has nothing to say. */
+.games-strip[hidden], .games-strip:not(.games-strip--said):not(:has(.games-strip__facts > li)) { display: none; }
+.games-strip { min-inline-size: 0; }
+.games-strip__facts { list-style: none; display: flex; flex-direction: column; gap: var(--rux-spacing-03); min-inline-size: 0; }
+.games-strip svg { flex: none; }
+.games-strip__said { display: none; flex-direction: column; align-items: flex-start; gap: var(--rux-spacing-03); min-inline-size: 0; }
+.games-strip__answers { display: flex; }
+.games-strip__words { min-inline-size: 0; }
+.games-strip--said .games-strip__facts { display: none; }
+.games-strip--said .games-strip__said { display: flex; }
+/* THE BODY lays the panes out in one of three ways. From 65.25rem the
+   consoles, the wall with the chosen game at its top, and the console stand side by
+   side, each side pane as tall as the body and as wide as the window
+   leaves once the middle has 49rem, the room the row over the covers
+   needs to stand in one line: 280px at least, growing with the window to
+   420px, where the middle takes what more there is. From 56rem the two
+   side panes are one column beside the wall, the consoles half its
+   height and the console the other half. Under
+   56rem they are one column, the consoles, the console and the
+   wall, the wall at least 30rem tall, the page scrolling where the window
+   is shorter; under 42rem, Carbon's medium, the page scrolls whole, so the
+   wall is never squeezed out. Without the helper, as on the phone, there
+   is no console's pane: the consoles stand beside the wall from 56rem,
+   at its top, and over it under that. */
+.games-body { --games-side: clamp(17.5rem, calc((100vw - 53rem) / 2), 26.25rem); flex: 1; min-block-size: 0; display: grid; gap: var(--games-gap, var(--rux-spacing-05)); grid-template-columns: var(--games-left, var(--games-side)) minmax(0, 1fr) var(--games-right, var(--games-side)); grid-template-rows: minmax(0, 1fr); grid-template-areas: "picker games console"; }
+@media (max-width: 65.23rem) {
+  .games-body { grid-template-columns: 17.5rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "picker games" "console games"; }
+}
+@media (max-width: 55.98rem) {
+  .games-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(30rem, 1fr); grid-template-areas: "picker" "console" "games"; }
+  /* In one column the Library is as tall as its panes where they need more
+     than the window, so the page's room for the bar stays under the wall;
+     the wall's height is its row's, what the window leaves or 30rem, never
+     its covers'. */
+  .games-library--mac { block-size: auto; min-block-size: max(28rem, 100dvh - var(--games-header, 3rem) - var(--games-gap, 1rem) - var(--rux-spacing-02) - var(--games-foot) - var(--frame-safe-bottom)); }
+  .games-library--mac .games-games { contain: size; }
+}
+@media (max-width: 41.98rem) {
+  .games-body { grid-template-rows: none; }
+  .games-library--mac { min-block-size: 0; }
+  .games-library--mac .games-games { contain: none; }
+}
+/* A SIDE PANE IS DRAGGED WIDER OR NARROWER at its inner edge, by Design's
+   handle, `frame-resize`, while the three panes stand side by side: one in
+   the gap between the consoles and the game, one between the game and the
+   console, each as wide as the gap and as tall as the body. library.js keeps a dragged width as
+   --games-left or --games-right, which the body's columns take in place of the
+   width the window gives, between 280px and 420px and never so wide that
+   the middle is under 420px. The handles are the body's own cells, placed
+   past a pane's edge, where a pane that scrolls would cut a handle of its
+   own off. */
+.games-resize { display: none; }
+@media (min-width: 65.25rem) {
+  .games-library--mac .games-resize { display: block; position: relative; inset: auto; grid-row: 1 / -1; inline-size: var(--games-gap, var(--rux-spacing-05)); z-index: 4; }
+  .games-library--mac .games-resize--picker { grid-column: 1; justify-self: end; margin-inline-end: calc(-1 * var(--games-gap, var(--rux-spacing-05))); }
+  .games-library--mac .games-resize--console { grid-column: 3; justify-self: start; margin-inline-start: calc(-1 * var(--games-gap, var(--rux-spacing-05))); }
+}
+/* A PART THAT SCROLLS IS THE BOX ITS HIDDEN WORDS ARE PLACED IN: a label
+   read aloud only, or Carbon's toggle's own button, is placed out of the
+   flow, and placed in the page it would stand past the window's foot
+   wherever its row is under the part's fold, and the page would scroll. */
+.games-picker, .emu-console, .games-games__scroll { position: relative; }
+.games-library:not(.games-library--mac) .emu-console { display: none; }
+.games-library:not(.games-library--mac) .games-picker { align-self: start; }
+.games-library:not(.games-library--mac) .games-body { grid-template-columns: 17.5rem minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "picker games"; }
+@media (max-width: 55.98rem) {
+  .games-library:not(.games-library--mac) .games-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "picker" "games"; }
+}
+/* THE CONSOLES AND THE HANDHELDS, the first pane, each kind under its own
+   label, a button a console: a square tile 80px a side, its
+   drawing in pixels, on a 32px canvas, at twice its size, whole pixels,
+   with 8px round it, so the drawings stand in line with the label over
+   them. The tiles are laid out as the covers are: as many a row as fit
+   12px apart, three in the pane at its narrowest, the room left over
+   shared between them, and rows 12px apart. Under 56rem a tile is 48px a
+   side and its drawing its own size. A tile takes Carbon's hover for a
+   ghost button under the pointer, and the chosen one stands on the
+   selected layer, the whole square. One not set up is faded, and one
+   being set up or removed fades on and off, here and in the console's
+   logo, the only sign the helper gives of either; Carbon has no motion for
+   it, and it is still where motion is reduced. */
+.games-picker { grid-area: picker; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; overflow-y: auto; }
+.games-picker__list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, 5rem); justify-content: space-between; gap: var(--rux-spacing-04); padding: 0 var(--rux-spacing-03) var(--rux-spacing-03); }
+.games-picker__console { inline-size: 5rem; block-size: 5rem; display: grid; place-items: center; padding: 0; background: transparent; border: 0; border-radius: 0; color: var(--rux-text-primary); font: inherit; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-picker__console:hover { background: var(--rux-background-hover); }
+.games-picker__console:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
+.games-picker__console[aria-pressed="true"] { background: var(--rux-layer-selected); }
+/* A drawing casts the covers' shadow on its pane, Carbon's shadow colour
+   under its own shape: 2px down and 2px soft at its own size, so 4px at
+   twice its size, as a cover's is. */
+.games-picker__art { display: block; image-rendering: pixelated; zoom: 2; filter: drop-shadow(0 .125rem .125rem var(--rux-shadow)); }
+.games-picker__word { font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); text-align: center; overflow: hidden; }
+@media (max-width: 55.98rem) {
+  .games-picker__list { grid-template-columns: repeat(auto-fill, 3rem); }
+  .games-picker__console { inline-size: 3rem; block-size: 3rem; }
+  .games-picker__art { zoom: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .games-picker__console { transition: none; } }
+.games-kit--away > :is(.games-picker__art, .games-picker__word) { opacity: .45; }
+:is(.games-kit--setting, .games-kit--keeping) > :is(.games-picker__art, .games-picker__word), :is(.games-kit--setting, .games-kit--keeping) .games-option > :not(.rux--visually-hidden) { animation: games-dim 800ms steps(2) infinite; }
+@keyframes games-dim { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { :is(.games-kit--setting, .games-kit--keeping) > :is(.games-picker__art, .games-picker__word), :is(.games-kit--setting, .games-kit--keeping) .games-option > * { animation: none; } }
+/* THE PLAYLISTS, under the consoles and their own label: a row each, 64px
+   tall, from edge to edge, its picture a 48px square, beside its name, in
+   the body's 16px, over how many games it holds. A row takes
+   Carbon's hover for a ghost button under the pointer; the chosen one
+   stands on the selected layer beside a line of the text colour, and one
+   holding no games is greyed. */
+.games-lists { list-style: none; }
+/* A row of the account's own has its menu's button at its end, a square of
+   the row's height; its picture fills its square. A name's field stands in
+   a row's place, 8px in from the pane's edges, and Delete asks across the
+   row, its words taking what room its two buttons leave. New stands at the
+   end of the playlists' label, level with it. */
+.games-lists__row { display: flex; align-items: stretch; }
+.games-lists__row > .games-list { flex: 1; inline-size: auto; min-inline-size: 0; }
+.games-lists__more { flex: none; }
+.games-list__icon img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.games-lists__field { min-block-size: var(--games-row); display: grid; align-items: center; padding-inline: var(--rux-spacing-03); }
+.games-lists__row--ask { align-items: center; gap: var(--rux-spacing-02); min-block-size: var(--games-row); padding-inline: var(--rux-spacing-05) var(--rux-spacing-03); }
+.games-lists__ask { flex: 1; min-inline-size: 0; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.games-pane__move { flex: none; margin-inline-end: var(--rux-spacing-03); align-self: flex-end; }
+.games-list { inline-size: 100%; min-block-size: var(--games-row); display: flex; align-items: center; gap: var(--rux-spacing-04); padding: var(--rux-spacing-03) var(--rux-spacing-05); background: transparent; border: 0; border-radius: 0; box-shadow: inset 2px 0 0 transparent; color: var(--rux-text-primary); font: inherit; text-align: start; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-list:hover { background: var(--rux-background-hover); }
+.games-list:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
+.games-list[aria-pressed="true"] { background: var(--rux-layer-selected); box-shadow: inset 2px 0 0 var(--rux-text-primary); }
+.games-list:disabled { background: transparent; color: var(--rux-text-disabled); cursor: default; }
+.games-list__icon { flex: none; inline-size: 3rem; block-size: 3rem; display: grid; place-items: center; background: var(--rux-layer-02); color: var(--rux-icon-secondary); }
+.games-list:disabled .games-list__icon { color: var(--rux-icon-disabled); }
+.games-list:disabled .games-row__sub { color: inherit; }
+.games-list__name { font-size: var(--rux-body-compact-02-font-size); line-height: var(--rux-body-compact-02-line-height); letter-spacing: var(--rux-body-compact-02-letter-spacing); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.games-list .games-row__sub { font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
+@media (prefers-reduced-motion: reduce) { .games-list { transition: none; } }
+/* The chosen console's logo, or its name where it has none. */
+.games-option { display: flex; align-items: center; gap: var(--rux-spacing-04); min-inline-size: 0; }
+.games-option__name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* THE WALL, the one part that scrolls, laid out as Steam lays out its
+   games. Every cover is one width, 112px, or 152px where boxes are wider
+   than tall, all one shape, as many a row as fit 16px apart, the room left
+   over shared between them, so the first and last stand at the wall's two
+   edges; rows stay 16px apart. A wider wall has
+   larger covers, in two steps: a quarter larger from 52rem and half as
+   large again from 60rem. So a window being resized moves covers apart,
+   and resizes them only at those two widths. Its
+   scroll area is the whole pane, the covers 16px in from its sides: the
+   chosen game stands at its top and scrolls away with the covers, and the
+   row under it stays. */
+.games-games { grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; container: wall / inline-size; }
+/* Over the covers stands one row: Show, Design's selectable tags, from
+   the wall's left edge, wrapping where they do not fit; then how many
+   games the wall shows, in the secondary text colour, and Sort, Design's
+   small inline dropdown, at the row's end, its list opening over the
+   covers. While the page loads the row keeps its room and shows nothing.
+   The row stays at the wall's top as the wall scrolls. Until the chosen
+   game has scrolled away it has no fill, and the game's picture runs on
+   behind it; from then, which library.js marks --past, it is on the
+   pane's own fill from edge to edge, under the game's fan art blurred
+   until only its colours are left, at three quarters of its strength,
+   with a line in the subtle border's colour along its foot, so the game
+   is still there in colour, with no shape of its picture, and a cover
+   passing under the row is cut at that line. The fill, the strip
+   and the line come and go on Carbon's productive curve over fast-02.
+   The covers stand 16px under it. */
+.games-games__head { position: sticky; inset-block-start: 0; z-index: 1; margin-inline: calc(-1 * var(--rux-spacing-05)); padding: var(--rux-spacing-05); background-color: transparent; border-radius: var(--games-tile-radius, 0) var(--games-tile-radius, 0) 0 0; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-05); min-block-size: var(--rux-layout-size-height-sm); }
+.games-games__scroll--past .games-games__head { background-color: var(--rux-layer-01); }
+.games-games__strip { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-library--loading .games-games__head > .games-games__strip { display: none; }
+/* The picture is half as large again as the row, so its blurred edges
+   fall outside it. */
+.games-games__strip img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 28%; filter: blur(1.75rem) saturate(1.3); transform: scale(1.5); }
+.games-games__head::after { content: ""; position: absolute; inset: auto 0 0; block-size: 1px; background: var(--rux-border-subtle-01); opacity: 0; transition: opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-games__scroll--past .games-games__strip { opacity: .75; }
+.games-games__scroll--past .games-games__head::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .games-games__head, .games-games__strip, .games-games__head::after { transition: none; } }
+.games-show { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-wrap: wrap; gap: var(--rux-spacing-03); }
+/* Show is as wide as its tags in one line where the row has the room, so
+   the row's end goes under it before a tag is squeezed. The row's end, kept together and wrapping under Show where both do not
+   fit: Play next, Design's small ghost button, the count and Sort. */
+.games-games__end { flex: none; display: flex; align-items: center; gap: var(--rux-spacing-05); margin-inline-start: auto; }
+/* A playlist's line of words, under the row, in the secondary text colour. */
+.games-games__words { margin-block-end: var(--rux-spacing-05); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
+.games-games__end > [hidden] { display: none; }
+.games-games__count { flex: none; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); white-space: nowrap; }
+.games-library--loading .games-games__head > * { visibility: hidden; }
+.games-games__scroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior-y: contain; scroll-padding-block-start: calc(var(--rux-layout-size-height-sm) + 2 * var(--rux-spacing-05) + var(--rux-spacing-03)); padding: 0 var(--rux-spacing-05) var(--rux-spacing-07); border-radius: inherit; }
+/* Under 42rem the page scrolls whole, so the wall is no scroll area of its
+   own: one that keeps its scroll to itself catches the wheel over the
+   covers and the page stops there. */
+@media (max-width: 41.98rem) {
+  .games-games__scroll { overflow-y: visible; overscroll-behavior-y: auto; }
+  .games-games__head { position: relative; }
+}
+/* THE CONSOLE, the third pane: its logo, in its own colours where it has
+   them, as large as fits a place 128px tall less 24px on every side; under
+   it its controllers and its settings, each under a label, in rows of
+   Carbon's large height from edge to edge; then the strip at its foot,
+   under a line, only while it has something to say. The pane scrolls where
+   the window is shorter than it. Under 56rem the logo's place is 80px
+   tall. */
+.emu-console { grid-area: console; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; overflow-y: auto; }
+/* A CONSOLE'S LOGO STANDS ON ITS OWN TWO TONES, from brand/tones.json: the
+   colour of its top blending into the darker one of its foot. They are
+   the console's own, the same in every theme. A logo the theme's text
+   would not show on them takes the theme's inverse text colour, as
+   library.js finds. */
+.games-console__logo { position: relative; flex: none; block-size: 8rem; min-inline-size: 0; display: flex; overflow: hidden; }
+.games-console--toned .games-console__logo { background: linear-gradient(in oklab to bottom, var(--games-tone-top), var(--games-tone-foot)); }
+.games-console--inverse .games-console__logo { --rux-text-primary: var(--rux-text-inverse); }
+.games-option--logo { position: relative; inline-size: 100%; block-size: 100%; justify-content: center; padding: var(--rux-spacing-06); color: var(--rux-text-primary); }
+/* The logo is placed over its place, not laid out in it, so the place's
+   size is the pane's and no logo's. */
+.games-option--logo .games-mark { position: absolute; inset: var(--rux-spacing-06); inline-size: calc(100% - 2 * var(--rux-spacing-06)); block-size: calc(100% - 2 * var(--rux-spacing-06)); }
+.games-option--logo > .games-option__name { font-size: var(--rux-heading-03-font-size); font-weight: var(--rux-heading-03-font-weight); line-height: var(--rux-heading-03-line-height); letter-spacing: var(--rux-heading-03-letter-spacing); }
+.emu-console > .games-strip { margin-block-start: auto; padding: var(--rux-spacing-05); border-block-start: 1px solid var(--rux-border-subtle-01); }
+/* In one column, under 56rem, a side pane is as tall as what it holds and
+   scrolls nothing, so its row is never squeezed. */
+@media (max-width: 55.98rem) {
+  .games-console__logo { block-size: 5rem; }
+  .games-picker, .emu-console { min-block-size: auto; overflow: clip; }
+}
+/* THE CONSOLE'S SETTINGS, a row each: Design's toggle, its label at the
+   row's start and its switch at the end (overrides.css), or a move, a link
+   or a button across the row in the text colour, Remove in the error
+   colour, with Carbon's hover for a ghost button under the pointer. */
+.games-settings[hidden] { display: none; }
+.games-settings__list { list-style: none; }
+.games-settings__row { display: flex; min-block-size: var(--games-row); }
+.games-settings__move { flex: 1; min-inline-size: 0; display: flex; align-items: center; padding: var(--rux-spacing-03) var(--rux-spacing-05); background: transparent; border: 0; border-radius: 0; color: var(--rux-text-primary); font: inherit; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); text-align: start; text-decoration: none; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-settings__move:hover { background: var(--rux-background-hover); }
+.games-settings__move:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
+.games-settings__move--danger { color: var(--rux-text-error); }
+.games-settings__move:disabled { background: transparent; color: var(--rux-text-disabled); cursor: default; }
+@media (prefers-reduced-motion: reduce) { .games-settings__move { transition: none; } }
+.games-games__list { --games-cover: 7rem; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, calc(var(--games-cover) * var(--games-cover-by, 1))); justify-content: space-between; gap: var(--rux-spacing-05); }
+.games-games__list--wide { --games-cover: 9.5rem; }
+@container wall (min-width: 52rem) { .games-games__list { --games-cover-by: 1.25; } }
+@container wall (min-width: 60rem) { .games-games__list { --games-cover-by: 1.5; } }
+/* A playlist's games are of every console, so each cover keeps its own
+   console's box shape: the covers of a row are one width and the row is as
+   tall as the tallest of them, which they stand on the foot of, as boxes of
+   every size stand on one shelf. */
+/* A COVER CASTS A SHADOW on the wall's surface, as a box standing on a
+   shelf: Carbon's shadow colour, 4px down and 8px soft. */
+.games-games .games-cover-art { box-shadow: 0 .25rem .5rem var(--rux-shadow); }
+.games-games__list--mixed { align-items: end; }
+/* Under 42rem three covers a row, each wide enough to read and to tap. */
+@media (max-width: 41.98rem) {
+  .games-games__list, .games-games__list--wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* A console's logo, its shape its own, as large as fits its place. */
+.games-mark {
+  display: block;
+  block-size: min(var(--games-mark-h, 1rem), calc(var(--games-mark-h, 1rem) * pow(calc(1.33 / var(--games-mark-r, 1.33)), 0.37)));
+  inline-size: auto;
+  max-inline-size: none;
+  fill: currentColor;
+}
+
+/* THE CHOSEN GAME, at the top of the wall, from edge to edge of its pane
+   and scrolling away with the covers: its logo, as large as fits
+   the tile, 184px tall, from the tile's left edge, its name in words where
+   it has none; at the tile's right edge its cartridge or disc, as tall;
+   behind them, its fan
+   art from edge to edge, whole over its top third and fading to nothing
+   behind the row under the tile, so the picture runs down into the wall's
+   own fill with no edge; the logo and the cartridge each cast a soft
+   shadow on it, in the theme's shadow colour, so they stand off the
+   picture; none where libretro has none, and faded
+   where this Mac lacks the game, the logo and the cartridge whole either
+   way. The tile stacks its picture between its
+   own background and its words. */
+.games-chosen { --games-logo: 11.5rem; --games-media: 12.5rem; --games-art-down: linear-gradient(to bottom, rgb(0 0 0), rgb(0 0 0) 35%, rgb(0 0 0 / .42) 77%, transparent); position: relative; z-index: 0; min-inline-size: 0; margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--games-tile-radius, 0) var(--games-tile-radius, 0) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(var(--games-logo), 1fr); grid-template-areas: "name media"; align-items: center; container-type: inline-size; gap: var(--rux-spacing-03) var(--rux-spacing-06); padding: var(--rux-spacing-05) var(--rux-spacing-05) 0; }
+/* LOADING: the panes stand from the first paint, Carbon's skeletons
+   in the shapes of what fills them: a block a console, the console's logo,
+   the game's logo, a block 96px tall in the middle of its row; in the bar a square, the move and the tools' cells; the four players' rows, a square each, and enough
+   covers to fill the wall, in the box shape of the console the page last
+   opened on, the wall not scrolling past them. */
+.games-library.games-library--loading .games-foot :is(.games-foot__go, .games-foot__tools) > :not(.games-skel-pick), .games-library--loading .games-foot__words, .games-library:not(.games-library--loading) .games-skel-pick { display: none; }
+.games-skel-pick { display: block; block-size: var(--games-row); }
+.games-skel-pick--tool { flex: none; inline-size: var(--games-row); }
+.games-skel-pick--word { flex: 1 1 var(--games-row); min-inline-size: 0; }
+.games-skel-name { display: block; inline-size: min(18rem, 60%); block-size: 6rem; margin: 0; }
+/* A player's row while it loads, and a console's cell, a block in its middle. */
+.games-skel-pad { block-size: var(--games-row); display: flex; align-items: center; padding-inline: var(--rux-spacing-05); }
+.games-skel-pad__icon { inline-size: 2rem; block-size: 2rem; }
+.games-skel-title { inline-size: 10rem; block-size: 3rem; margin: auto; }
+.games-skel-console { display: block; inline-size: 4rem; block-size: 4rem; margin: var(--rux-spacing-03); }
+@media (max-width: 55.98rem) { .games-skel-console { inline-size: 2rem; block-size: 2rem; } }
+.games-library--loading .games-games__scroll { overflow-y: hidden; }
+.games-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--games-box, 3 / 4); }
+.games-chosen[hidden], .games-pad[hidden] { display: none; }
+/* The picture's frame reaches 64px under the tile, the height of the row
+   that stands there, so the picture ends behind that row. */
+.games-chosen__frame { position: absolute; inset: 0 0 -4rem; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.games-chosen__art { position: absolute; inset: 0; display: flex; }
+.games-chosen__art img { display: block; block-size: 100%; inline-size: 100%; object-fit: cover; object-position: top; mask-image: var(--games-art-down); }
+.games-chosen__art img:not([src]) { visibility: hidden; }
+/* The clip, laid over the fan art and held as the fan art is, fades in on
+   Carbon's productive entrance as the fan art fades out on its exit, each
+   over fast-02, the time Carbon gives a fade. */
+.games-chosen__art video { position: absolute; inset: 0; display: block; block-size: 100%; inline-size: 100%; object-fit: cover; mask-image: var(--games-art-down); opacity: 0; transition: opacity 110ms cubic-bezier(0, 0, 0.38, 0.9); }
+.games-chosen__art img { transition: opacity 110ms cubic-bezier(0.2, 0, 1, 0.9); }
+.games-chosen__art--clip video { opacity: 1; }
+.games-chosen .games-chosen__art.games-chosen__art--clip img { opacity: 0; }
+.games-chosen--away .games-chosen__art img, .games-chosen--away .games-chosen__art--clip video { opacity: .45; }
+/* The cartridge or disc, whole, at the tile's right edge, as tall as the
+   logo's row and in the middle of a column 200px wide. */
+.games-chosen__media { grid-area: media; align-self: stretch; position: relative; inline-size: var(--games-media); pointer-events: none; }
+.games-chosen__media[hidden] { display: none; }
+/* A cartridge not fetched yet draws no outline of its own. */
+.games-chosen__media img:not([src]) { visibility: hidden; }
+.games-chosen__name img, .games-chosen__media img { filter: drop-shadow(0 .375rem .875rem var(--rux-shadow)) drop-shadow(0 1px 3px var(--rux-shadow)); }
+.games-chosen__media img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: center; }
+.games-chosen__name { grid-area: name; min-inline-size: 0; font-size: var(--rux-heading-04-font-size); font-weight: var(--rux-heading-04-font-weight); line-height: var(--rux-heading-04-line-height); letter-spacing: var(--rux-heading-04-letter-spacing); color: var(--rux-text-primary); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* The logo, its empty edges cut away by app.js, fills its row's height,
+   whole, from the tile's left edge, so it stands 16px from the tile's
+   top; the tile has no padding at its foot, since the row under it brings
+   its own 16px; it is laid
+   over its heading, so the row sets its size and its own never sets the
+   row's. */
+/* A name in words is cut at the tile's edge; a logo fits its box whole, so
+   the box cuts nothing and the logo's shadow falls past it. */
+.games-chosen__name:has(img) { align-self: stretch; position: relative; overflow: visible; }
+.games-chosen__name img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: left center; }
+.games-chosen__name img:not([src]) { visibility: hidden; }
+/* THE CHOSEN GAME'S BAR, Design's bar at the window's foot, on the page:
+   three parts across the window, 16px in from its sides, the outer two of
+   one width so the move stands in the window's middle. At its start the
+   game's logo, whole in a 56px square on the tile's layer, the bar's
+   tallest part, as a music player's cover is, 16px from its name over who
+   made it, each on one line. In its middle the
+   one next move, 208px wide whatever its words, a download with its size
+   among them, so the bar stays still from one game to the next. At its end
+   Saves, then Manual, Favorite and About, an icon each, and Game settings,
+   8px apart; only the move is filled. Every game has every one, so none
+   moves from one game to the next: Saves is greyed where there is no save
+   to choose and Manual where the game has none, and Favorite is the
+   owner's alone. Under 56rem the game's words and the word Saves are read
+   aloud only, and the move takes what the square and the tools leave. */
+.games-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--rux-spacing-05); padding-inline: var(--rux-spacing-05); }
+.games-foot[hidden] { display: none; }
+.games-foot__game { display: flex; align-items: center; gap: var(--rux-spacing-05); min-inline-size: 0; }
+.games-foot__logo { flex: none; position: relative; box-sizing: border-box; inline-size: var(--games-foot-art); block-size: var(--games-foot-art); padding: var(--rux-spacing-02); background: var(--rux-layer-01); border-radius: calc(var(--games-tile-radius, 0px) / 2); overflow: hidden; }
+/* A game with no logo has no square. */
+.games-foot__logo:empty { display: none; }
+.games-foot__logo img { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
+.games-foot__logo img:not([src]) { visibility: hidden; }
+.games-foot__words { display: grid; min-inline-size: 0; }
+.games-foot__name, .games-foot__by { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.games-foot__name { color: var(--rux-text-primary); font-size: var(--rux-body-compact-02-font-size); line-height: var(--rux-body-compact-02-line-height); letter-spacing: var(--rux-body-compact-02-letter-spacing); }
+.games-foot__by { color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
+.games-foot__by:empty { display: none; }
+.games-foot__go { inline-size: 13rem; display: flex; }
+.games-foot__go > .rux--btn--primary { flex: 1 1 auto; max-inline-size: none; inline-size: 100%; }
+.games-foot__tools { display: flex; align-items: center; justify-content: flex-end; gap: var(--rux-spacing-03); min-inline-size: 0; }
+.games-foot__tool { flex: none; }
+.games-foot__tool[hidden] { display: none; }
+.games-foot__word { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* SAVES, Design's inline dropdown as a button of the bar, 192px wide: its
+   field a save's icon beside the word, greyed as Design greys a field
+   where there is nothing to choose; the save's name and note are under
+   the pointer and read aloud, and its name is at the end of the chosen
+   game's line. Its list opens over it, where Design finds the room, and is
+   one surface with it while open
+   (overrides.css); each save in it is its kind in pixels beside its name
+   over when it was saved. While a save is renamed the name's field stands
+   in the field's place. */
+.games-save { flex: 0 1 12rem; min-inline-size: var(--games-row); }
+.games-save[hidden] { display: none; }
+.games-save .rux--list-box__field .rux--list-box__label { display: flex; align-items: center; gap: var(--rux-spacing-03); inline-size: 100%; block-size: 100%; padding-inline: var(--rux-spacing-04); }
+.games-save .rux--list-box__field .rux--list-box__label > svg { flex: none; }
+@media (max-width: 55.98rem) {
+  .games-foot { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .games-foot__go { inline-size: auto; }
+  .games-foot__words, .games-foot__word { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .games-save { flex-basis: var(--games-row); }
+  .games-save .rux--list-box__field .rux--list-box__label { justify-content: center; padding-inline: 0; }
+}
+.games-save__line { display: flex; align-items: center; gap: var(--rux-spacing-03); min-inline-size: 0; text-align: start; }
+.games-save__words { display: grid; min-inline-size: 0; }
+.games-save__name { flex: none; max-inline-size: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.games-save__note { min-inline-size: 0; overflow: hidden; color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); white-space: nowrap; text-overflow: ellipsis; }
+.games-save__rename { inline-size: 100%; }
+/* A console's kind of save in pixels, two CSS pixels to one as its consoles
+   are drawn, beside each save in Save's field and list. */
+.games-save-pic { flex: none; align-self: center; block-size: 28px; inline-size: auto; image-rendering: pixelated; }
+/* A game's manual across the window: Design's large modal, as tall as the
+   window lets it be, the PDF filling its body. */
+.games-manual__pdf { display: block; inline-size: 100%; block-size: 100%; border: 0; }
+/* Under 42rem the logo and the cartridge are 96px tall. */
+@media (max-width: 41.98rem) {
+  .games-chosen { --games-logo: 6rem; --games-media: 6rem; grid-template-rows: var(--games-logo); }
+  .games-chosen__media img { object-position: right center; }
+  .games-chosen__name { font-size: var(--rux-heading-03-font-size); font-weight: var(--rux-heading-03-font-weight); line-height: var(--rux-heading-03-line-height); letter-spacing: var(--rux-heading-03-letter-spacing); }
+}
+/* THE CONTROLLERS, a row for each of the console's players, in their
+   order: the picture of the controller the game is played with, in a 32px
+   square, beside the controller's name over its status, Carbon's icon
+   indicator; the player's number is read aloud. One holding a controller
+   is a button opening its map, where Set up fixes it, with Carbon's hover
+   for a ghost button under the pointer. A free place is the plain gamepad,
+   faded, beside the player's number over how to join. */
+.games-pad { min-inline-size: 0; }
+.games-pad[hidden] { display: none; }
+.games-pad__list { list-style: none; }
+.games-slot { display: flex; min-block-size: var(--games-row); }
+.games-slot__box { flex: 1; min-inline-size: 0; display: flex; align-items: center; gap: var(--rux-spacing-04); padding: var(--rux-spacing-03) var(--rux-spacing-05); background: transparent; border: 0; border-radius: 0; box-shadow: inset 0 0 0 2px transparent; color: inherit; font: inherit; text-align: start; }
+button.games-slot__box { cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+button.games-slot__box:hover { background: var(--rux-background-hover); }
+button.games-slot__box:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
+/* A press on its controller lights the row for a moment. */
+.games-slot--lit .games-slot__box { box-shadow: inset 0 0 0 2px var(--rux-border-interactive); }
+.games-slot__mark { flex: none; inline-size: 2rem; block-size: 2rem; display: grid; place-items: center; }
+.games-slot__pic { inline-size: 100%; block-size: 100%; object-fit: contain; }
+.games-slot__icon { display: block; color: var(--rux-icon-primary); }
+.games-slot--none .games-slot__icon { opacity: .7; }
+.games-slot__box .games-row__main { gap: var(--rux-spacing-01); min-inline-size: 0; }
+.games-slot__player { font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.games-slot .rux--icon-indicator { min-inline-size: 0; }
+/* The map: the controller drawn in lines, each control labelled as printed
+   in a chip, and what it does beside it; a control the console leaves
+   unused is dashed. */
+/* Design's medium modal, sized to fit without scrolling: the photo of the
+   console's own controller beside Set up, the map under both, a small
+   picture of each, and the folds at the foot; one column on a phone. */
+.games-padmap-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--rux-spacing-05) var(--rux-spacing-06); align-items: start; }
+.games-padmap-body > * { grid-column: 1 / -1; }
+.games-padmap-body > .games-original { grid-column: 1; }
+.games-padmap-body > .games-padmap-setup { grid-column: 2; }
+.games-padmap-art .games-padmap { max-block-size: 15rem; }
+@media (max-width: 41.98rem) {
+  .games-padmap-body > :is(.games-original, .games-padmap-setup) { grid-column: 1 / -1; }
+}
+/* The controller type stands at its own width, its label beside its value. */
+.games-padmap-type { align-self: flex-start; }
+.games-padmap-type[hidden] { display: none; }
+.games-padmap-note { color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); }
+.games-padmap-art { background: var(--rux-layer-02); }
+/* The console's own controller: a photo taken on white, so its box is white in every theme. */
+.games-original { display: flex; flex-direction: column; gap: var(--rux-spacing-03); }
+.games-original[hidden] { display: none; }
+/* The photo, then what a press is, then the tags and the credit. */
+.games-original__art { display: contents; }
+.games-original__said { order: 1; }
+.games-original__foot { order: 2; }
+.games-original__photo { display: block; inline-size: 100%; block-size: auto; max-block-size: 9rem; background: var(--rux-white); }
+.games-original__spot { opacity: 0; fill: var(--rux-interactive); fill-opacity: .5; stroke: var(--rux-interactive); stroke-width: 8; transition: opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-original__spot.is-lit { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .games-original__spot { transition: none; } }
+.games-original__foot { display: flex; flex-direction: column; align-items: flex-start; gap: var(--rux-spacing-03); }
+.games-original__tags { display: flex; flex-wrap: wrap; gap: var(--rux-spacing-02); }
+.games-original__credit { color: var(--rux-text-helper); font-size: var(--rux-helper-text-01-font-size); line-height: var(--rux-helper-text-01-line-height); }
+.games-original__said { min-block-size: var(--rux-body-01-line-height); color: var(--rux-text-primary); font-size: var(--rux-body-01-font-size); line-height: var(--rux-body-01-line-height); }
+.games-padmap { display: block; inline-size: 100%; block-size: auto; }
+.games-padmap__body { fill: var(--rux-layer-01); stroke: var(--rux-icon-secondary); stroke-width: 2; }
+.games-padmap__part { fill: var(--rux-layer-02); stroke: var(--rux-icon-primary); stroke-width: 1.5; }
+.games-padmap__part--unused { stroke: var(--rux-border-strong-01); stroke-dasharray: 3 3; }
+.games-padmap__glyph, .games-padmap__chip-text { fill: var(--rux-text-secondary); font-size: 10px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+.games-padmap__symbol { fill: none; stroke: var(--rux-text-secondary); stroke-width: 1.5; stroke-linecap: round; }
+.games-padmap__lead { fill: none; stroke: var(--rux-border-strong-01); stroke-width: 1; }
+.games-padmap__chip { fill: var(--rux-layer-01); stroke: var(--rux-border-strong-01); }
+.games-padmap__does { fill: var(--rux-text-primary); font-size: 13px; dominant-baseline: central; }
+.games-padmap__none { fill: var(--rux-text-helper); font-size: 13px; dominant-baseline: central; }
+.games-padmap__own { fill: var(--rux-text-helper); font-size: 13px; font-style: italic; dominant-baseline: central; }
+.games-padmap-back { display: flex; flex-direction: column; gap: var(--rux-spacing-04); }
+.games-padmap-learn { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); max-inline-size: 40rem; gap: var(--rux-spacing-03) var(--rux-spacing-07); }
+.games-padmap-learn__row { display: flex; align-items: center; gap: var(--rux-spacing-02); }
+.games-padmap-learn__name { min-inline-size: 2.5rem; font-size: var(--rux-body-compact-01-font-size); color: var(--rux-text-primary); }
+.games-padmap-more { margin-block-start: var(--rux-spacing-03); }
+.games-padmap-setup { display: flex; flex-direction: column; gap: var(--rux-spacing-03); }
+.games-padmap-setup__row { display: flex; align-items: flex-end; gap: var(--rux-spacing-05); }
+.games-padmap-setup__row .rux--form-item { flex: 1 1 9rem; }
+/* Beside the photo, a row whose list would be cut short puts its button
+   under it. */
+.games-padmap-body .games-padmap-setup__row { flex-wrap: wrap; }
+.games-padmap-setup__row[hidden] { display: none; }
+.games-padmap-name { display: flex; align-items: flex-end; gap: var(--rux-spacing-05); }
+.games-padmap-name .rux--form-item { flex: 1; }
+.games-padmap-name .rux--form-item + .rux--form-item { flex: 0 1 18rem; }
+
+/* THE DRAG. A game held is a copy of its cover under the pointer, with a
+   word beside it for what letting go will do, red where nothing will. The
+   console it is held over is ringed.
+   Carbon has no drag: the fades are its fast-02, the flight back its
+   moderate-02, both on the productive standard curve. */
+.games-ghost { position: fixed; inset-block-start: 0; inset-inline-start: 0; z-index: 9000; pointer-events: none; filter: drop-shadow(0 .75rem 1.5rem var(--rux-shadow)); }
+.games-ghost--gone { opacity: 0; transition: opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-ghost--back { transition: transform 240ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-held { opacity: .25; }
+.games-word { position: fixed; inset-block-start: 0; inset-inline-start: 0; z-index: 9001; pointer-events: none; padding: var(--rux-spacing-02) var(--rux-spacing-03); background: var(--rux-background-inverse); color: var(--rux-text-inverse); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); font-weight: 600; white-space: nowrap; }
+.games-word--no { background: var(--rux-support-error); color: var(--rux-text-on-color); }
+.games-lit, .games-no { outline: 2px dashed var(--rux-border-interactive); outline-offset: -2px; }
+.games-no { outline-color: var(--rux-support-error); }
+
+/* THE REFUSAL. The chosen console's logo shakes its head. Carbon has no
+   motion for it: three short swings on the productive standard curve, none
+   where motion is reduced. */
+.games-kit--shakes .games-option--logo { animation: games-shake 400ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+@keyframes games-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-8px) rotate(-4deg); } 45% { transform: translateX(7px) rotate(3deg); } 70% { transform: translateX(-4px) rotate(-1deg); } }
+@media (prefers-reduced-motion: reduce) { .games-kit--shakes .games-option--logo { animation: none; } }

@@ -9,12 +9,12 @@ type: plan
 A small Mac app, Rux Emu Helper, installed with one double-click, that the
 Rux Emu site talks to: Play starts a game at once, Status and Update read
 the Mac and the collection live, and Set up this Mac installs and points
-every emulator, so a new Mac plays in one step, from the home server. The rest of Emu is `emu/README.md`, and the home server
-`emu/docs/home-server.md`.
+every emulator, so a new Mac plays in one step, from the home server. The rest of Emu is `games/README.md`, and the home server
+`games/docs/home-server.md`.
 
 ## Decisions
 
-- **It is a Swift app, `Rux Emu Helper.app`, built from `emu/helper/`,**
+- **It is a Swift app, `Rux Emu Helper.app`, built from `games/helper/`,**
   because a new Mac has no Node, and Swift needs nothing beside the app.
 - **It starts at log-in, with no window and an icon in the menu bar** that
   says whether it has the collection and has Quit; macOS asks once to open
@@ -27,17 +27,17 @@ every emulator, so a new Mac plays in one step, from the home server. The rest o
   site may reach this Mac, and Allow keeps it.
 - **It opens only a game file inside this Mac's library's `roms/` folder,
   in that system's emulator,** with the command
-  `emu/emulators.json` gives it, so nothing the site sends can open anything else.
+  `games/emulators.json` gives it, so nothing the site sends can open anything else.
 - **The collection is the home server's,** downloaded into this Mac's
-  library folder, as `emu/docs/home-server.md` has it.
-- **Set up this Mac follows `emu/docs/emulator-setup.md`:** it installs each
+  library folder, as `games/docs/home-server.md` has it.
+- **Set up this Mac follows `games/docs/emulator-setup.md`:** it installs each
   emulator from the installers Supabase holds, by links the site signs,
   takes the keys and firmware the same way, and writes the settings Emu
   manages, as
   `docs/plans/emu-emulator-profiles.md` lists them; the how-to stays the
   record of what it does.
 - **The helper is kept beside the games and built by
-  `emu/tools/build-helper.mjs`,** so the server always carries the version
+  `games/tools/build-helper.mjs`,** so the server always carries the version
   that matches the site.
 - **It replaces the test shortcut, Rux Emu Open,** since the site starts
   games through it.

@@ -13,7 +13,7 @@
      a 16 grid there puts every other edge between pixels on a 1x screen.
      Smaller marks use favicon.svg, the same shape on the 16 grid.
      logo.svg and logo-dark.svg carry the same path, and brand/, design/brand/
-     and ln/brand/ carry the same three files, kept identical by hand.
+     and notes/brand/ carry the same three files, kept identical by hand.
      Gray 100, for a light header; logo.svg is gray 10. -->
 <path d="M1 1L7 1L7 11L1 11ZM7 5L11 5L11 11L7 11ZM8 1L11 1L11 4L8 4Z"/>
 </svg>

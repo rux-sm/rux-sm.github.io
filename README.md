@@ -8,12 +8,12 @@ https://rux-sm.github.io/. The folders are the site:
 | `index.html`, `404.html`, `account/`, `login/`, `switcher.json`, `switcher.js`, `account.js`, `funnel.js`, `robots.txt` | `/` | the hub: the front door, the not-found page, the account panel, the log-in page and the page lock |
 | `design/` | `/design/` | the design system: Carbon v11 compiled under the `rux` prefix, its kitchen sink, templates, page builder and theme creator |
 | `scheduler/` | `/scheduler/` | fleet scheduling and dispatch |
-| `ln/` | `/ln/` | Notes: Infor LN tasks to follow step by step, generated from the private `atlas` |
+| `notes/` | `/notes/` | Notes: Infor LN tasks to follow step by step, generated from the private `atlas` |
 | `pixels/` | `/pixels/` | picture logic puzzles and a maker to draw them |
 | `sevens/` | `/sevens/` | an online card game by the rules of Flip 7 |
-| `coins/` | `/coins/` | Money, the household's money: income, spending, accounts, debts and bills |
-| `emu/` | `/emu/` | Games, the game collection on the drive, its emulators, saves and backups |
-| `sprites/` | `/sprites/` | Paint, a pixel-art editor that saves icons and sprites straight into this checkout |
+| `money/` | `/money/` | Money, the household's money: income, spending, accounts, debts and bills |
+| `games/` | `/games/` | Games, the game collection on the drive, its emulators, saves and backups |
+| `paint/` | `/paint/` | Paint, a pixel-art editor that saves icons and sprites straight into this checkout |
 | `tools/` | — | the commands below |
 | `docs/` | — | `docs/status.md`, what is unfinished, `docs/database-access.md`, who may read the database, `docs/app-icons.md`, how an app icon is drawn, and `docs/plans/`, changes being decided or built |
 
@@ -37,7 +37,7 @@ git clone --depth 1 https://github.com/carbon-design-system/carbon-website.git d
 `design/carbon-website/` is gitignored and named by a document, so the docs
 check fails without it.
 
-LN Guide work also needs the private library cloned beside this repository, under
+Notes also needs the private library cloned beside this repository, under
 the name every tool looks for:
 
 ```sh
@@ -52,9 +52,9 @@ Database work needs no checkout; `AGENTS.md` says how.
 npm run serve                  # http://localhost:8640/ — the whole site, loopback only, offline
 npm run serve -- --cloud       # http://localhost:8641/ — the same, with log-in and live data
 npm run build                  # regenerate what is committed but derived
-npm run check                  # every app, LN Guide's gates, the names sweep, the print and selector rules; --full adds Design verify and the paper check
+npm run check                  # every app, Notes' gates, the names sweep, the print and selector rules; --full adds Design verify and the paper check
 npm test                       # the same check, under the name every tool expects
-npm run export                 # pull atlas's export tier into LN Guide, rebuild, check
+npm run export                 # pull atlas's export tier into Notes, rebuild, check
 git push                       # publishes, after CI runs the full check
 ```
 

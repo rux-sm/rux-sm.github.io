@@ -8,9 +8,9 @@
     },
     {
       "name": "Notes",
-      "path": "/ln/",
+      "path": "/notes/",
       "description": "Follow a task, step by step",
-      "icon": "/ln/brand/icon.svg"
+      "icon": "/notes/brand/icon.svg"
     },
     {
       "name": "Scheduler",
@@ -32,21 +32,21 @@
     },
     {
       "name": "Money",
-      "path": "/coins/",
+      "path": "/money/",
       "description": "The household's money",
-      "icon": "/coins/brand/icon.svg"
+      "icon": "/money/brand/icon.svg"
     },
     {
       "name": "Games",
-      "path": "/emu/",
+      "path": "/games/",
       "description": "The game collection",
-      "icon": "/emu/brand/icon.svg"
+      "icon": "/games/brand/icon.svg"
     },
     {
       "name": "Paint",
-      "path": "/sprites/",
+      "path": "/paint/",
       "description": "Draw icons and sprites",
-      "icon": "/sprites/brand/icon.svg"
+      "icon": "/paint/brand/icon.svg"
     },
     {
       "name": "Design",

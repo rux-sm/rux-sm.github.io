@@ -102,7 +102,7 @@ domain.
 - [ ] Change the site's code and push: the published address in
       `scheduler/driver-text.js` and `pixels/friends.js`, the connector's
       default, the second host `scheduler/team-chat.js` reads, the helper's
-      site in `emu/helper/main.swift`, the account page's helper line, and
+      site in `games/helper/main.swift`, the account page's helper line, and
       every comment and document that names the address, `AGENTS.md` and
       the READMEs among them.
 - [ ] In the `escamillatourbuses` repository, move each page's share

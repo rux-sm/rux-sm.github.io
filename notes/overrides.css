@@ -1,0 +1,113 @@
+/* overrides.css -- this project's own, linked after /design/css/rux-overrides.css, served from
+   Design's own repository and never copied here. Only what THIS project
+   changes goes here: token values inside a [data-theme] block
+   (theme.css), or
+   component rules at Carbon's own specificity with no !important
+   (overrides.css). Empty is the normal state. Design AGENTS.md, "Where a
+   change goes". */
+
+/* A stack's children may be narrower than their content. A stack is a grid
+   whose one column otherwise grows to its widest child, so a step table in its
+   own scrolling box widened a whole page past a phone's screen. */
+.rux--stack-vertical > * { min-inline-size: 0; }
+
+/* Back and Next share a row. Carbon sizes a button to its label and caps its
+   width, and its button set holds each button at a fixed width that runs off
+   a phone. */
+.notes-nav .rux--btn { inline-size: 100%; max-inline-size: none; justify-content: center; padding-inline: 1rem; }
+
+/* A link inside a step is part of the sentence, so it takes the sentence's
+   size and breaks across lines with it. Carbon's link carries its own size and
+   is a box that moves to the next line whole. */
+.notes-step__do .rux--link,
+.notes-step__note .rux--link,
+.notes-step__see .rux--link,
+.notes-pages p .rux--link,
+.notes-pages .notes-list .rux--link,
+.notes-pages .notes-proc__table .rux--link,
+.notes-pages .notes-proc__list .rux--link,
+.notes-pages .notes-proc__meta .rux--link,
+.notes-pages .notes-proc__task-title .rux--link { display: inline; font-size: inherit; line-height: inherit; letter-spacing: inherit; }
+
+/* The way back is the least important thing on a screen, so it is quiet until
+   it is pointed at. Carbon's link is the page's one colour. */
+.notes-back.rux--link,
+.notes-back.rux--link:visited { color: var(--rux-text-secondary); }
+.notes-back.rux--link:hover { color: var(--rux-text-primary); }
+
+/* A Document's table fills the reading column, so its rules line up with the
+   headings'. Carbon's static table is only as wide as its content. */
+.notes-proc__table .rux--data-table--static { inline-size: 100%; }
+
+/* On a screen wider than a phone, every cell of a Document's table, its title
+   row too, holds its words 16px in on all four sides, as a tile does, since a
+   step is read a line at a time; Carbon's small size, kept for its print
+   layout, stands them 7px from the rule. The second selector meets Design's
+   first- and last-cell inset and the title row's own rule at their weight. */
+@media screen and (min-width: 42rem) {
+  .notes-proc__table .rux--data-table :is(th, td),
+  .notes-proc__table .rux--data-table :is(th, td):is(:first-child, :last-child) { padding: 1rem; }
+}
+
+/* A step's text to type is the step's own row continued, so the rule between
+   them goes and the block starts under the step's action. */
+.notes-proc__steps .rux--data-table tbody tr:has(+ .notes-proc__typed) td { border-block-end-color: transparent; }
+.notes-proc__steps .rux--data-table tbody tr.notes-proc__typed td { padding-block-start: 0; }
+/* A step's screenshot is the step's own row continued, and hidden until a
+   reader's picture arrives; a phone's grid row would otherwise show it. */
+.notes-proc__steps .rux--data-table tbody tr.notes-proc__shot[hidden] { display: none; }
+.notes-proc__steps .rux--data-table tbody tr:has(+ .notes-proc__shot:not([hidden])) td { border-block-end-color: transparent; }
+.notes-proc__steps .rux--data-table tbody tr.notes-proc__shot td { padding-block-start: 0; }
+
+/* On a phone a Document's table is a list. Each row is a block and each cell
+   stands under the one before with its column's name over it; a numbered
+   row keeps its number beside it. Three columns across a phone left a word
+   or two to a line. Print lays the page out a sheet wide, so paper keeps the
+   table. */
+@media screen and (max-width: 41.98rem) {
+  .notes-proc__table .rux--data-table,
+  .notes-proc__table .rux--data-table thead,
+  .notes-proc__table .rux--data-table tbody,
+  .notes-proc__table .rux--data-table .notes-proc__table-title,
+  .notes-proc__table .rux--data-table .notes-proc__table-title th { display: block; }
+  /* A title that wraps to two lines keeps its height; Carbon fixes a header row at one. */
+  .notes-proc__table .rux--data-table .notes-proc__table-title { block-size: auto; }
+  /* The title stands 12px in on every side, in line with the rows under it, so
+     a theme that fills the header holds it in the middle of its band. */
+  .notes-proc__table .rux--data-table .notes-proc__table-title th { padding: .75rem; }
+  .notes-proc__table .rux--data-table thead tr:not(.notes-proc__table-title) { display: none; }
+  .notes-proc__table .rux--data-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr); gap: .625rem; block-size: auto; padding: 1rem .75rem; border-block-end: 1px solid var(--rux-border-subtle-01); }
+  /* nth-child(n) matches every cell; it lifts the rule over a theme's own first-cell padding. */
+  .notes-proc__table .rux--data-table tbody tr td:nth-child(n) { display: block; padding: 0; border: 0; }
+  .notes-proc__table .rux--data-table tbody tr td:first-child { font-weight: 600; color: var(--rux-text-primary); }
+  /* A cell with nothing in it, such as a step with nothing to see, takes no line and no label. */
+  .notes-proc__table .rux--data-table tbody tr td:nth-child(n):empty { display: none; }
+  .notes-proc__table .rux--data-table tbody tr td + td::before { content: attr(data-k); display: block; margin-block-end: .125rem; font-size: .875rem; color: var(--rux-text-secondary); }
+  /* A short value, a step's number, a count or a screen's code, stands on its name's line. */
+  .notes-proc__table .rux--data-table tbody tr td:is([data-k="Step"], [data-k="Steps"], [data-k="Code"])::before { display: inline; margin-inline-end: .5rem; }
+  .notes-proc__steps .rux--data-table tbody tr,
+  .notes-proc__summary .rux--data-table tbody tr { grid-template-columns: 2rem minmax(0, 1fr); column-gap: .75rem; }
+  .notes-proc__steps .rux--data-table tbody tr td + td,
+  .notes-proc__summary .rux--data-table tbody tr td + td { grid-column: 2; }
+  .notes-proc__steps .rux--data-table tbody tr td:nth-child(2),
+  .notes-proc__summary .rux--data-table tbody tr td:nth-child(2) { color: var(--rux-text-primary); font-size: 1rem; }
+  .notes-proc__steps .rux--data-table tbody tr td:nth-child(2)::before,
+  .notes-proc__summary .rux--data-table tbody tr td:nth-child(2)::before,
+  .notes-proc__steps .rux--data-table tbody tr td:has(> .notes-proc__writes:first-child)::before { content: none; }
+  .notes-proc__steps .rux--data-table tbody tr:has(+ .notes-proc__typed) { border-block-end: 0; padding-block-end: 0; }
+  .notes-proc__steps .rux--data-table tbody tr.notes-proc__typed td::before { content: none; }
+  .notes-proc__steps .rux--data-table tbody tr.notes-proc__shot td::before { content: none; }
+  .notes-proc__steps .rux--data-table tbody tr:has(+ .notes-proc__shot:not([hidden])) { border-block-end: 0; padding-block-end: 0; }
+  .notes-proc__steps .rux--data-table tbody tr.notes-proc__typed td:nth-child(2) { font-size: inherit; }
+  /* A task in the list is a place to tap, so its link is a finger tall. */
+  .notes-pages .notes-proc__summary .rux--link { display: inline-block; min-block-size: 2.75rem; padding-block: .625rem; }
+  .notes-proc__summary .rux--data-table tbody tr { padding-block: .375rem; }
+  /* The task's number stands as low as its link's words, which the finger-tall link sets 10px down. */
+  .notes-proc__table.notes-proc__summary .rux--data-table tbody tr td:first-child { padding-block-start: .625rem; }
+}
+
+/* A card's facts keep their values in one column. A list of links, a task's uses or its ideas, stands one link to a line, 6px
+   apart, so a link that wraps does not read as two. */
+.notes-card__facts dd > .rux--link { display: block; inline-size: fit-content; }
+.notes-card__facts dd > .rux--link + br { display: none; }
+.notes-card__facts dd > .rux--link + br + .rux--link { margin-block-start: .375rem; }

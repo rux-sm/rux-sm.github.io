@@ -65,11 +65,11 @@ step('sprite', process.execPath, ['tools/inline-sprite.mjs', '--check']);
 step('app icons', process.execPath, ['tools/build-app-icons.mjs', '--check']);
 step('pixels solver', process.execPath, ['pixels/tools/check-solver.mjs']);
 step('pixels inks', process.execPath, ['pixels/tools/build-inks.mjs', '--check']);
-step('emu downloads', process.execPath, ['emu/tools/serve-games.test.mjs']);
-step('emu saves carry', process.execPath, ['emu/tools/carry.test.mjs']);
-step('emu controller layouts', process.execPath, ['emu/tools/pads.test.mjs']);
-step('emu server copy', process.execPath, ['emu/tools/copy-supabase.test.mjs']);
-step('emu scan save', process.execPath, ['emu/tools/scan-save.test.mjs']);
+step('emu downloads', process.execPath, ['games/tools/serve-games.test.mjs']);
+step('emu saves carry', process.execPath, ['games/tools/carry.test.mjs']);
+step('emu controller layouts', process.execPath, ['games/tools/pads.test.mjs']);
+step('emu server copy', process.execPath, ['games/tools/copy-supabase.test.mjs']);
+step('emu scan save', process.execPath, ['games/tools/scan-save.test.mjs']);
 
 // THE PARSE RULE. Every tracked script, and every script written into a page,
 // parses the way it is loaded; the flag lets Node parse a module unrun.
@@ -98,7 +98,7 @@ const tracked = spawnSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf
 // say so when one of those is missing.
 const text = tracked.split('\0')
   .filter(p => p && EXT.has(extname(p)) && existsSync(join(ROOT, p)));
-step(`names (${text.length} text files)`, process.execPath, ['ln/tools/check-publishable.mjs', ...text]);
+step(`names (${text.length} text files)`, process.execPath, ['notes/tools/check-publishable.mjs', ...text]);
 
 // THE SWITCHER RULE. Three things can go wrong and all are quiet: a list that
 // does not parse, a path no site can have, and an app with no icon file, whose
@@ -146,7 +146,7 @@ if (open.length) failed.push('funnel');
 // print.css; the pages round them hold only the screen's header and menus.
 // What sits in an `@media screen` block never prints, so it is left out.
 console.log('\n── print');
-const FORMS = ['scheduler/print.css', 'scheduler/print.js', 'ln/print.css'];
+const FORMS = ['scheduler/print.css', 'scheduler/print.js', 'notes/print.css'];
 const PAINTED = [
   [/gradient\(/, 'a gradient'], [/(?:^|[\s;{])(?:-webkit-)?(?:backdrop-)?filter\s*:/m, 'a filter'],
   [/(?:^|[\s;{])(?:-webkit-)?mask(?:-[a-z]+)?\s*:/m, 'a mask'], [/(?:box|text)-shadow\s*:/, 'a shadow'],
@@ -213,7 +213,7 @@ console.log(`  ${literals ? 'FAIL' : ' ok '}  rules   ${rux100} rules name Rux 1
 if (literals) failed.push('rux 100');
 
 if (FULL) step('design verify', 'npm', ['run', 'verify', '--silent'], { cwd: DS });
-if (FULL) step('paper', process.execPath, ['ln/tools/check-paper.mjs']);
+if (FULL) step('paper', process.execPath, ['notes/tools/check-paper.mjs']);
 
 console.log('');
 if (failed.length) { console.log(`  FAILED: ${failed.join(', ')}`); process.exit(1); }

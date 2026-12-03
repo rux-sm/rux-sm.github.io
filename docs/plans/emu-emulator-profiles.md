@@ -11,9 +11,9 @@ with its latest saves on any Mac, quitting puts them back in Supabase, and
 the Emulators page shows each emulator as one profile with the same parts in
 the same order. Everything but the games lives in Supabase, so a Mac needs
 the home server only for games. What differs between emulators is written once, in
-`emu/emulators.json`, and Rux Emu Helper handles it. The rest of Emu is
-`emu/README.md`, the helper `docs/plans/emu-helper.md` and the home server
-`emu/docs/home-server.md`.
+`games/emulators.json`, and Rux Emu Helper handles it. The rest of Emu is
+`games/README.md`, the helper `docs/plans/emu-helper.md` and the home server
+`games/docs/home-server.md`.
 
 ## Decisions
 
@@ -25,7 +25,7 @@ One rule for every emulator:
   `emulators/` folders are. It comes to under 2 GB of the plan's 100 GB, and
   follows to any Mac with the internet and no drive. The home server holds
   the games and a dated copy of the rest, and the T7 a copy of its games
-  until a second drive mirrors it, as `emu/docs/home-server.md` has it; no
+  until a second drive mirrors it, as `games/docs/home-server.md` has it; no
   Mac finds a game there.
 - **Every kind of file an emulator writes has one of five classes,** named
   in `emulators.json`: shared, which is saves, memory cards and save states,
@@ -97,8 +97,8 @@ One rule for every emulator:
   plays by cable and by Bluetooth; where the account keeps none yet, Play
   keeps this Mac's. A layout changed in the emulator's own window is put
   back at the next Play, so the map is the one place to set it.
-  `emu/pads.js` reads and writes each emulator's files, which
-  `emu/docs/controller-settings.md` lists.
+  `games/pads.js` reads and writes each emulator's files, which
+  `games/docs/controller-settings.md` lists.
 - **A settings file is stored with the Mac's home folder written as `~`,**
   so a set kept on one Mac opens on another, and a file or line that holds a
   log-in, as PCSX2's `secrets.ini` and Dolphin's achievements token do, is
@@ -107,7 +107,7 @@ One rule for every emulator:
 - **Nothing on a Mac names a drive:** a game opens from this Mac's library
   folder, and everything else comes from Supabase.
 - **The server's nightly copy of Supabase, with its snapshots, is the dated
-  backup,** as `emu/docs/home-server.md` has it, so there are three copies:
+  backup,** as `games/docs/home-server.md` has it, so there are three copies:
   Supabase, each Mac that plays and the server.
 
 Versions:

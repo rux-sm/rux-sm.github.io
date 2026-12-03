@@ -20,8 +20,8 @@ the controllers in the console's pane. What is left:
   own memory.
 - **The 3DS's version,** once its updates can be read.
 
-The code is `emu/library.js`, `emu/index.html`, `emu/app.css`,
-`emu/gamepad.js` and the scan in `emu/scan.js`.
+The code is `games/library.js`, `games/index.html`, `games/app.css`,
+`games/gamepad.js` and the scan in `games/scan.js`.
 
 ## Decisions
 
@@ -32,19 +32,19 @@ The code is `emu/library.js`, `emu/index.html`, `emu/app.css`,
   time played could be counted only while the Library stays open, so it
   would be wrong whenever the page is closed during a game.
 - **The strip lists only what a controller does in the Library:** move, A
-  to choose or play, B to go back, as `emu/gamepad.js` and the Library's
+  to choose or play, B to go back, as `games/gamepad.js` and the Library's
   `onPad` have it; each button by the label printed on the controller in
   hand, A and B on a Nintendo or Xbox pad and ✕ and ○ on a PlayStation
-  one, from `emu/pads.js`'s printed names.
+  one, from `games/pads.js`'s printed names.
 - **A console that saves to its own memory shows a hard drive instead of
   save data:** Wii U and Switch now, PS3 if Emu gains it. rux draws the hard
   drive at 32x32, and the console-art session brings it in, as with his
   console drawings.
-- **The version line's names are in `emu/versions.json`,** one line a game,
+- **The version line's names are in `games/versions.json`,** one line a game,
   each version number the scan reads by the name the game gives it; a
   number the list lacks shows as the file says it, such as `v786432`.
 - **The newest version waits on the home server's scan,** which reads
-  `emu/scan.js` from the published site when it starts and keeps it as
+  `games/scan.js` from the published site when it starts and keeps it as
   `match.newest`; until it does, the line says the version alone.
 
 ## Questions
@@ -59,8 +59,8 @@ The code is `emu/library.js`, `emu/index.html`, `emu/app.css`,
   Azahar installs updates into its own memory; until then a 3DS game shows
   its printing, as a cartridge does.
 - **Where does the Classic Controller's picture come from?** The other
-  types reuse ScreenScraper's pictures, named in `emu/emulators.json`; the
-  Classic Controller has only the photo in `emu/brand/originals/`, on white,
+  types reuse ScreenScraper's pictures, named in `games/emulators.json`; the
+  Classic Controller has only the photo in `games/brand/originals/`, on white,
   so its box shows the plain gamepad. Suggested: rux draws it, or the photo
   is cut out.
 
@@ -71,6 +71,6 @@ The code is `emu/library.js`, `emu/index.html`, `emu/app.css`,
 - [ ] Add the controller strip, in the connected controller's labels.
 - [ ] rux draws the hard drive, 32x32, for consoles that save to their own
       memory; the console-art session reviews it and brings it into
-      `emu/brand/saves/hard-drive.png`, and Save shows it for those consoles.
+      `games/brand/saves/hard-drive.png`, and Save shows it for those consoles.
 - [ ] Show the 3DS's version line as an update console's, once its update
       can be read.

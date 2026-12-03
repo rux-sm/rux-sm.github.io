@@ -14,7 +14,7 @@ Controller on the Wii. The choice is kept with the game, Emu sets the
 emulator up for it before Play, and the Buttons window shows that
 controller's photo and buttons. It starts with the GameCube and the Wii,
 both Dolphin; Play with Game Boy Advances, in a GameCube game's menu, is
-`emu/library.js` and `emu/pads.js` today, and becomes one of the types.
+`games/library.js` and `games/pads.js` today, and becomes one of the types.
 
 ## Decisions
 
@@ -28,7 +28,7 @@ both Dolphin; Play with Game Boy Advances, in a GameCube game's menu, is
 - **The first type in a console's list is its default,** GameCube controller
   and Wii Remote with Nunchuk, the setup Dolphin has now, so no game changes
   until a type is chosen for it.
-- **Each console's types are in `emu/emulators.json`,** beside its emulator,
+- **Each console's types are in `games/emulators.json`,** beside its emulator,
   each with its name, its photo and how the emulator is told, so the
   dropdown, the Buttons window and Play read one list.
 - **The choice is kept in `emu_notes` as one text column, `controller`,**
@@ -53,7 +53,7 @@ both Dolphin; Play with Game Boy Advances, in a GameCube game's menu, is
 - **The Wii U and the Switch, the other consoles where the type changes how
   a game plays, get plans of their own** once this is built.
 - **Each type has its buttons and its photo,** as the Game Boy Advance has:
-  a layout in `emu/pads.js`, Emu's by label on Nintendo pads as the others
+  a layout in `games/pads.js`, Emu's by label on Nintendo pads as the others
   are, and a public-domain or freely licensed photo credited under the map.
 
 ## Questions

@@ -10,7 +10,7 @@
      CSS pixels, where the gap is one pixel.
      The header's 24 pixels use logo.svg, the same shape on the 12 grid,
      because 24 is not a multiple of 16; the spacing rule beside a name is in
-     that file. brand/, design/brand/ and ln/brand/ carry the same three files,
+     that file. brand/, design/brand/ and notes/brand/ carry the same three files,
      kept identical by hand.
      Self themed because a favicon gets no CSS from the page: gray 100 on a
      light tab strip, gray 10 on a dark one. -->

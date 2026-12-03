@@ -1,0 +1,97 @@
+/* app.css -- Sprites' own components, under the sprites- prefix. Interface
+   colours are --rux-* tokens; a swatch's own colour is the drawing's, set
+   from its palette as --paint-swatch. Design's components are used as they
+   are and never restyled. */
+
+.paint-page { display: grid; gap: 1rem; padding-block: 1rem; }
+
+/* THE BAR: the tool switcher, then groups of 36px buttons 8px apart, with
+   Crop, Size and Save at its end. It wraps on a phone. */
+.paint-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.paint-bar__group { display: flex; align-items: center; gap: .5rem; }
+.paint-bar__end { margin-inline-start: auto; }
+.paint-zoom { min-inline-size: 2.5rem; text-align: center; font-variant-numeric: tabular-nums; color: var(--rux-text-secondary); }
+
+/* THE WORK: the stage and the colours beside it on a wide screen, under it
+   on a narrow one. */
+.paint-work { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 66rem) { .paint-work { grid-template-columns: minmax(0, 1fr) 19rem; } }
+
+/* THE STAGE holds the canvas at a whole zoom, centred, and scrolls when the
+   zoom is larger than it; app.js fits the zoom to its size. */
+.paint-stage {
+  display: grid; place-items: center; overflow: auto; padding: 1rem;
+  block-size: min(70vh, 48rem); min-block-size: 16rem;
+  background: var(--rux-layer-01);
+}
+/* The canvas's own colours, which app.js reads to draw: the checks of a
+   clear pixel, the grid, the mirror's axis and the pixel under the pointer. */
+.paint-canvas {
+  --paint-check-a: var(--rux-layer-02);
+  --paint-check-b: var(--rux-layer-03);
+  --paint-grid: var(--rux-border-strong-01);
+  --paint-axis: var(--rux-focus);
+  --paint-hover: var(--rux-border-inverse);
+  display: block; touch-action: none; cursor: crosshair; image-rendering: pixelated;
+}
+/* It takes the keys on a press, and shows the ring only when a key brought them. */
+.paint-canvas:focus { outline: none; }
+.paint-canvas:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: 2px; }
+
+/* THE COLOURS. */
+.paint-side { display: grid; gap: 1.5rem; align-content: start; }
+.paint-current { display: flex; align-items: center; gap: .75rem; }
+.paint-ramps { display: grid; gap: 2px; }
+/* A ramp starts --paint-indent swatches in, which app.js sets. */
+.paint-ramp { display: flex; flex-wrap: wrap; gap: 2px; padding-inline-start: calc(var(--paint-indent, 0) * (1.75rem + 2px)); }
+.paint-swatch {
+  position: relative; inline-size: 1.75rem; block-size: 1.75rem; flex: none;
+  padding: 0; border: 0; cursor: pointer;
+  background: var(--paint-swatch, transparent);
+}
+.paint-swatch:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: 1px; z-index: 1; }
+/* The chosen colour, ringed in the focus colour with the page's own colour
+   between, so the ring shows on a swatch of any colour. */
+.paint-swatch[aria-pressed="true"] { outline: 2px solid var(--rux-focus); outline-offset: 1px; z-index: 1; }
+.paint-swatch--current { inline-size: 2.5rem; block-size: 2.5rem; cursor: default; border: 1px solid var(--rux-border-strong-01); }
+.paint-free { display: grid; gap: .5rem; }
+.paint-free[hidden] { display: none; }
+.paint-free__row { display: flex; align-items: center; gap: .75rem; }
+.paint-free__field {
+  inline-size: 2.5rem; block-size: 2.5rem; flex: none; padding: 2px; cursor: pointer;
+  border: 1px solid var(--rux-border-strong-01); background: var(--rux-field-01);
+}
+.paint-path { overflow-wrap: anywhere; }
+
+/* SIZE: width and height side by side. */
+.paint-size-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+/* THE TWO VIEWS, the gallery and the editor, one shown at a time. */
+.paint-view { display: grid; gap: 1rem; }
+.paint-view[hidden] { display: none; }
+
+/* THE GALLERY: a tile for a new drawing, then the saved ones, each a
+   picture above its file name. Every picture is drawn at the one scale
+   picked in the bar, which app.js sets as --paint-scale, and each tile
+   fits its own picture, so drawings stand at their true sizes side by side
+   on a row's shared floor, as in Emu's room. A tile is never narrower than
+   7rem or wider than the page; one with no picture yet holds a 4rem plus.
+   Each of Emu's sets starts a row of its own under its name, and a tile
+   whose picture is yet to be drawn is quieter than one that has it. */
+.paint-gallery { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; }
+.paint-scales { inline-size: auto; }
+.paint-tile {
+  display: grid; gap: .5rem; align-content: end; text-align: start; flex: none;
+  inline-size: auto; block-size: auto; min-inline-size: 7rem; max-inline-size: 100%; border: 0; cursor: pointer;
+}
+.paint-tile__picture { display: grid; place-items: end center; min-block-size: 4rem; overflow: hidden; }
+.paint-tile__art {
+  inline-size: calc(var(--paint-w) * var(--paint-scale, 1) * 1px);
+  max-inline-size: 100%; block-size: auto;
+  image-rendering: pixelated;
+}
+.paint-tile__picture--new { color: var(--rux-icon-primary); }
+.paint-tile__name { overflow-wrap: anywhere; color: var(--rux-text-primary); }
+.paint-tile--empty .paint-tile__picture--new { color: var(--rux-icon-secondary); }
+.paint-tile--empty .paint-tile__name { color: var(--rux-text-secondary); }
+.paint-gallery__heading { flex-basis: 100%;margin-block-start: 1rem; color: var(--rux-text-primary); }

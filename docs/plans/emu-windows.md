@@ -10,8 +10,8 @@ A Windows PC plays the collection as a Mac does. Play, Download, Install,
 Remove and carrying saves through Supabase all work from the same site, through
 a Windows Rux Emu Helper. The site already shows the collection on any
 browser; only the helper and what it reads are Mac-only today:
-`emu/helper/main.swift`, the `~/Library` folders and `.app` names in
-`emu/emulators.json`, and the Mac test in `emu/helper.js`.
+`games/helper/main.swift`, the `~/Library` folders and `.app` names in
+`games/emulators.json`, and the Mac test in `games/helper.js`.
 
 ## Decisions
 
@@ -20,9 +20,9 @@ browser; only the helper and what it reads are Mac-only today:
 - **The Windows helper answers the same calls as the Mac's, on the same
   `127.0.0.1:47647`,** so the site talks to both the same way and barely
   changes.
-- **Those calls are written down once, in `emu/docs/helper-calls.md`,** moved
-  from the top of `emu/helper/main.swift`, since two helpers now keep to them.
-- **It is written in C# on .NET, in `emu/helper-windows/`,** because .NET
+- **Those calls are written down once, in `games/docs/helper-calls.md`,** moved
+  from the top of `games/helper/main.swift`, since two helpers now keep to them.
+- **It is written in C# on .NET, in `games/helper-windows/`,** because .NET
   builds on this Mac for Windows as one file that needs nothing installed, and
   reaches the tray, the Recycle Bin, the registry and controllers.
 - **It sits in the tray, starts at sign-in, and registers `rux-emu://`,** as
@@ -56,19 +56,19 @@ browser; only the helper and what it reads are Mac-only today:
 
 ## Tasks
 
-- [ ] Move the helper's calls to `emu/docs/helper-calls.md` and link
-  `emu/helper/main.swift` and `emu/helper.js` to it.
+- [ ] Move the helper's calls to `games/docs/helper-calls.md` and link
+  `games/helper/main.swift` and `games/helper.js` to it.
 - [ ] Add each emulator's Windows program, portable folder, save places and
-  launch to `emu/emulators.json`, each checked against its project's own docs.
+  launch to `games/emulators.json`, each checked against its project's own docs.
 - [ ] Put each emulator's Windows build in the server's emulators folder, and
   have Status and Emulators offer the one for this computer.
-- [ ] Write the Windows helper in `emu/helper-windows/`: Status, Play,
+- [ ] Write the Windows helper in `games/helper-windows/`: Status, Play,
   Download, Library, Install, Remove, settings, carried and given files,
   saves, self-update and the quit combo.
-- [ ] Teach `emu/tools/build-helper.mjs` to build the Windows zip.
+- [ ] Teach `games/tools/build-helper.mjs` to build the Windows zip.
 - [ ] Record which system each computer runs in `emu_macs`, as a database
   change shown first, if its columns cannot already say Windows.
 - [ ] Change the site's Mac test and its "this Mac" words where a PC counts.
-- [ ] Write the PC's setup in `emu/docs/emulator-setup.md`.
+- [ ] Write the PC's setup in `games/docs/emulator-setup.md`.
 - [ ] On the PC: install the helper, then Play, Download, carry a save to the
   Mac and back, Install, Remove, the quit combo and an update.

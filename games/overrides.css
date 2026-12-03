@@ -1,0 +1,98 @@
+/* overrides.css -- this project's own, linked after /design/css/rux-overrides.css,
+   served from Design's own repository and never copied here. Only what THIS
+   project changes goes here: token values inside a [data-theme] block
+   (theme.css), or component rules at Carbon's own specificity with no
+   !important (overrides.css). Design AGENTS.md, "Where a change goes". */
+
+/* A closed side panel is gone, not merely faded: Carbon's own display rule
+   beats [hidden], and a transparent panel would still catch presses. */
+.rux--side-panel[hidden] { display: none; }
+
+/* A stack is a grid, so what stands in one may shrink below its content: a
+   wide table then scrolls inside its own box, where a grid item's
+   `min-width: auto` held the stack at the table's width and the window
+   scrolled sideways. */
+.games-main .rux--stack-vertical > * { min-inline-size: 0; }
+
+/* On a phone the panel is the whole screen. Carbon caps it at 75vw, which
+   leaves a strip of page too narrow to use beside it. */
+@media (max-width: 41.98rem) {
+  .rux--side-panel { max-inline-size: 100vw; }
+}
+
+/* A row of Search's results is a link, where Carbon's clickable row is a
+   button, so it takes the row's text colour and no underline. */
+.rux--contained-list-item--clickable a.rux--contained-list-item__content { color: var(--rux-text-primary); text-decoration: none; }
+/* A row of a list in the bar stands its name and its tick apart, where Carbon
+   sets a row's content as one block, and a row with a control of its own
+   leaves it room. */
+/* Saves' dropdown is a cell of the foot, as tall as the large buttons
+   beside it, 48px, where Carbon's large inline dropdown is 40px: its field
+   an icon beside its word, with no chevron, and shut, no fill of its own
+   and Carbon's hover for a ghost button under the pointer, as the tools
+   beside it have. Open, it is one surface with its list, as Design joins
+   every open inline dropdown and as Game settings is with its menu. Its
+   list opens over it from its start edge, Design placing it where there is
+   room, and is 320px wide at least, each save two
+   lines tall; while a save is renamed the dropdown steps aside for the
+   name's field. */
+.games-save .rux--dropdown--inline, .games-save .rux--dropdown--inline .rux--list-box__field { block-size: var(--rux-layout-size-height-lg); max-block-size: none; }
+.games-save.rux--list-box__wrapper--inline { display: block; }
+.games-save .rux--dropdown, .games-save .rux--list-box__field { inline-size: 100%; max-inline-size: none; }
+.games-save .rux--list-box__field { padding: 0; }
+.games-save .rux--list-box__menu-icon { display: none; }
+.games-save .rux--list-box.rux--dropdown.rux--dropdown--inline:not(.rux--dropdown--open) { background-color: transparent; box-shadow: none; }
+.games-save .rux--list-box.rux--dropdown.rux--dropdown--inline:not(.rux--list-box--expanded, .rux--dropdown--disabled):hover { background-color: var(--rux-background-hover); }
+.games-save .rux--dropdown--inline .rux--list-box__menu { min-inline-size: min(20rem, 100vw); max-inline-size: none; }
+/* A save's row is as tall as its two lines, where Carbon's is one line's
+   fixed height and the two lines ran over the row beneath; and the list is
+   as tall as six of them before it scrolls, where Carbon's large list
+   stops at 264px. */
+.games-save .rux--list-box__menu-item { block-size: auto; }
+.games-save .rux--list-box__menu-item__option { block-size: auto; min-block-size: 3rem; padding-block: var(--rux-spacing-03); display: flex; align-items: center; }
+.games-save .rux--list-box--expanded .rux--list-box__menu { max-block-size: 24rem; }
+.games-save .rux--dropdown[hidden] { display: none; }
+/* A greyed Saves, with no save to choose, has its word and icon in the
+   text colour at 55%, where Carbon's disabled colour is a quarter of it:
+   the word is there to be read. */
+.games-foot .games-save .rux--dropdown--disabled .rux--list-box__label { color: color-mix(in srgb, var(--rux-text-primary) 55%, transparent); }
+/* The move has no icon, so its words stand in its middle, where Carbon
+   keeps a button's words at its start with an icon's room at its end, and
+   end in an ellipsis where they are longer than it. */
+.games-foot .games-foot__go > .rux--btn.rux--btn--primary { display: block; padding-inline: var(--rux-spacing-05); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; }
+/* Save has no line under it, which Carbon keeps under a dropdown, so it
+   reads as a button of the bar. */
+.games-foot .games-save .rux--list-box.rux--dropdown.rux--dropdown--inline, .games-foot .games-save .rux--list-box.rux--dropdown.rux--dropdown--inline .rux--list-box__field { border: 0; }
+/* A console's setting that is on or off is Design's toggle across its
+   row: its label at the row's start, in the body's type and the text
+   colour, and its switch with On or Off at the row's end, where Carbon
+   stands a toggle's label over its switch. */
+.games-settings .rux--toggle { flex: 1; min-inline-size: 0; display: flex; }
+.games-settings .rux--toggle__label { flex: 1; min-inline-size: 0; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--rux-spacing-05); padding: var(--rux-spacing-03) var(--rux-spacing-05); cursor: pointer; }
+.games-settings .rux--toggle__label-text { margin: 0; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-primary); }
+/* The manual's window as tall as Carbon lets its large modal be, so the
+   PDF has the room; its body holds the PDF and nothing else. */
+.games-manual.rux--modal-container { block-size: 84%; }
+.games-manual .rux--modal-content { overflow: hidden; }
+
+/* Show's tags are Carbon's large selectable tag, filled: one not chosen
+   stands on the layer over the wall's with no line round it, where
+   Carbon's is the wall's own layer inside a line; the chosen one is
+   Carbon's, the inverse fill. */
+.games-show .rux--tag--selectable:not(.rux--tag--selectable-selected, .rux--tag--disabled) { border-color: transparent; background-color: var(--rux-layer-02); }
+.games-show .rux--tag--selectable:not(.rux--tag--selectable-selected, .rux--tag--disabled):hover { background-color: var(--rux-layer-hover-02); }
+.games-show .rux--tag--selectable.rux--tag--disabled { border-color: transparent; }
+
+/* Sort's list is as wide as its longest order and no wider, where Carbon's
+   inline dropdown holds its list to 18rem whatever stands in it, and tall
+   enough for every order it offers, where Carbon shows five and a half to
+   say there is more below; seven is all there ever are. It opens back from
+   Sort's end edge, in `data-rux-end`, because Sort stands at the wall's
+   right edge and a list opening the other way would cover the console. */
+#games-sort .rux--dropdown--inline .rux--list-box__menu { min-inline-size: max-content; }
+#games-sort .rux--list-box--expanded .rux--list-box__menu { max-block-size: calc(var(--rux-layout-size-height-local) * 7); }
+
+/* IN RUX 100 THE LIBRARY'S HEADER HAS NO LINE UNDER IT. Its frame is the
+   window and its panes are told from the black page by their fill, so the
+   header stands on the page as they do, and a line would rule off nothing. */
+:root[data-frame~="fill"][data-theme="rux-100"] .rux--header { border-block-end-color: transparent; }

@@ -6,7 +6,7 @@ type: plan
 
 ## Goal
 
-A new app, Coins, at `/coins/`, where the household sees all of its money in
+A new app, Coins, at `/money/`, where the household sees all of its money in
 one place: every member's income, spending, accounts, debts, bills and
 subscriptions, with the due date of each bill and the login email each
 service is under. It replaces the private money folder on rux's Mac, whose
@@ -99,7 +99,7 @@ tools and review page it grows out of.
 - **On a phone** the side nav sits behind the menu button, tables become
   lists of two-line rows with the amount on the right, number tiles sit two
   to a row, transactions are grouped by day and a bill opens full screen.
-- **The app is called Coins:** folder and address `coins/`, header Rux
+- **The app is called Coins:** folder and address `money/`, header Rux
   Coins, class prefix `coins-`, commit scope `coins`.
 - **Every member sees everything.** No account is private to its owner,
   so every total reads the same for both.

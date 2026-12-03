@@ -1,0 +1,151 @@
+/* print.css -- the Document on paper, linked with media="print" so nothing
+   here touches the screen. app.js puts the lightest theme on the page while it
+   prints, so every --rux-* token resolves to ink on paper whatever theme the
+   screen keeps, and shows the Document where Guided was open. The PDF takes
+   the page's title as its name, which the browser's dialog does by itself.
+
+   NO BACKGROUND FILLS. Chrome's print dialog leaves Background graphics off
+   and nobody ticks it, so a tinted box prints as nothing. Every division on
+   paper is a rule, a border or weight. */
+
+/* The paper's measures are fixed, so a page is the same size on paper
+   whatever text size the theme or the browser keeps. Each page's footer says
+   what it is and which page of how many; a Document's page writes its title
+   and its Updated date into the left of it. */
+html { font-size: 10pt; }
+@page {
+  size: letter;
+  margin: 13mm 14mm 15mm;
+  @bottom-left { font: 8pt 'IBM Plex Sans', sans-serif; color: var(--rux-text-secondary); }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt 'IBM Plex Sans', sans-serif; color: var(--rux-text-secondary); }
+}
+
+/* The chrome goes: the header with its menu and account, the side nav,
+   Guided and its bar, the buttons, the search, the owner's box and a task's
+   Related links. So do What comes next, Reference and Known gaps, which
+   serve the screen: a printed copy is the tasks and stands on its own and
+   says only what is known. Sessions used prints, as the list a reviewer of
+   the procedure looks for. A step that names a section of the Reference says where it
+   is, and its link opens it on the guide's page. */
+.rux--header, [data-view="guided"], .notes-nav, .notes-go, .notes-find,
+.notes-confirm, .notes-copy .rux--tooltip, .notes-type__name .rux--tooltip, .notes-proc__related,
+.notes-proc__next, .notes-proc__ref, .notes-proc__gaps { display: none; }
+
+/* A printed copy is handed on as the procedure, so a guide nobody has walked
+   says so on screen and not on paper. The facts row stays on screen too: the
+   footer carries the Updated date and the Summary the length. */
+.notes-unwalked, .notes-proc__facts { display: none; }
+
+/* The Document prints whichever view was open. */
+.notes-pages [data-view="full"][hidden] { display: block; }
+
+/* One column on the paper, with no inset for a nav that is not there. */
+.notes-pages.rux--content { margin: 0; padding: 0; }
+.notes-pages .rux--css-grid { display: block; margin: 0; padding: 0; }
+.notes-pages .rux--css-grid-column { max-inline-size: none; }
+.notes-pages p, .notes-pages h1 { max-inline-size: none; }
+/* No fill, and no screen-high minimum, which on paper is a blank last page. */
+html, body, .notes-pages.rux--content { background: none; min-block-size: 0; }
+.notes-pages .rux--stack-vertical { gap: .75rem; }
+/* The last thing on the paper ends it, with no margin to spill onto a page of its own. */
+.notes-pages .rux--stack-vertical > :last-child, .notes-pages .rux--stack-vertical > :last-child > :last-child { margin-block-end: 0; }
+
+/* A fold is open on paper, its arrow gone, its heading a heading. */
+.rux--accordion .rux--accordion__item .rux--accordion__wrapper { display: block; block-size: auto; max-block-size: none; visibility: visible; opacity: 1; overflow: visible; }
+.rux--accordion .rux--accordion__item .rux--accordion__content { display: block; padding-block: .5rem 1rem; }
+.rux--accordion__arrow { display: none; }
+.rux--accordion__heading { padding-inline-start: 0; }
+
+/* Tables are rules, not fills, with each page repeating the header row. */
+.notes-proc__table { overflow: visible; }
+.notes-pages .notes-proc__table .rux--data-table thead,
+.notes-pages .notes-proc__table .rux--data-table th, .notes-pages .notes-proc__table .rux--data-table td { background: none; }
+.notes-proc__table td { padding-block: .25rem; }
+.notes-proc__table th { block-size: auto; padding-block: .25rem; border-block-end: 1px solid var(--rux-text-primary); }
+.notes-proc__table .notes-proc__table-title th { padding-block: .75rem .25rem; border: 0; }
+.notes-proc__table thead { display: table-header-group; }
+.notes-proc__steps tr:target td { background: none; }
+.notes-proc__h2 { font-size: 15pt; padding-block-start: .5rem; margin-block-end: .5rem; }
+.notes-proc__task-title { font-size: 12pt; }
+.notes-proc__task + .notes-proc__task { margin-block-start: 1.25rem; }
+.notes-proc__meta { margin-block-end: .5rem; }
+.notes-pages .notes-proc__lead { margin-block-end: .625rem; line-height: 1.4; }
+/* A line to write a figure on is a pen's height. */
+.notes-proc__writes { row-gap: .125rem; }
+.notes-proc__write-line { block-size: 1.35em; }
+
+/* What you should see keeps its place under the step as a rule, not a fill. */
+.notes-step__see, .notes-type__text, .notes-full__note, .notes-full__code { background: none; border-inline-start: 2px solid var(--rux-border-strong-01); padding-inline-start: .75rem; }
+
+/* Table text is ink, because the screen's grey is faint on paper, and the
+   size of the text around it, so a step is never smaller than its Why. */
+.notes-pages .notes-proc__table .rux--data-table td { color: var(--rux-text-primary); font-size: 1rem; line-height: 1.35; }
+
+/* A link to another guide says so, because paper cannot follow it. */
+.notes-pages a.rux--link[href^="../follow/"]::after { content: " (a separate guide)"; }
+.notes-pages a.rux--link[href*="#ref-"]::after { content: " (online, in the guide's Reference)"; }
+
+/* A link is text in ink, and a tag an outlined word. The border names
+   Carbon's own selector, which takes every tag's border away and outranks a
+   bare .rux--tag. */
+.rux--link, .rux--link:visited { color: inherit; text-decoration: none; }
+.rux--tag { background: none; color: var(--rux-text-primary); }
+.rux--tag:not(.rux--tag--selectable) { border: 1px solid var(--rux-border-strong-01); }
+
+/* A warning or a note keeps its border and its icon. */
+.notes-pages .rux--inline-notification.rux--inline-notification--low-contrast { background: none; break-inside: avoid; }
+
+/* A row, a task's heading with its number, its Result and Session, or its Why does not break
+   across pages, and a heading stays with what follows. */
+.notes-proc__table tr, .notes-proc__list li, .notes-list > li, .notes-full__rows > div, .notes-proc__lead,
+.notes-proc__task-title, .notes-proc__n, .notes-proc__meta { break-inside: avoid; }
+/* A short list of symptoms stays on one page, a longer one never carries a
+   last row alone onto the next, and a paragraph leaves no line or two alone
+   at the top or foot of one. */
+.notes-proc__wrong:not(:has(tbody tr:nth-child(4))) { break-inside: avoid; }
+.notes-proc__wrong tbody tr:last-child { break-before: avoid; }
+.notes-pages p, .notes-pages li { orphans: 3; widows: 3; }
+h1, h2, h3, h4, .rux--accordion__heading, .notes-proc__meta, .notes-proc__lead { break-after: avoid; }
+
+/* A step's Example and Write down labels keep paper's smaller size, which the
+   printed pages are measured with; the screen sets them at the text's own. */
+.notes-proc__value-k, .notes-proc__writes-k { font-size: .75rem; }
+
+/* The first page opens with the Rux mark, LN Notes and the kind of document
+   over a rule, then the version and a line to write Prepared by on. */
+.notes-brand { margin-block-end: 1.25rem; }
+/* The mark is Design's frame-mark, sized from the 14pt the name takes here. */
+.notes-brand__top { display: flex; align-items: center; padding-block-end: 3mm; font-size: 14pt; border-block-end: 1.5px solid var(--rux-text-primary); }
+.notes-brand__name { flex: 1; font-weight: 600; }
+.notes-brand__facts { display: flex; gap: 10mm; margin: 2.5mm 0 0; font-size: 9pt; }
+.notes-brand__facts + .notes-brand__facts { margin-block-start: 3.5mm; }
+.notes-brand__facts > div { display: flex; gap: 2mm; align-items: baseline; }
+.notes-brand__facts dt { color: var(--rux-text-secondary); }
+.notes-brand__facts dd { margin: 0; }
+.notes-brand__by dd { inline-size: 55mm; border-block-end: 1px solid var(--rux-text-primary); }
+
+/* A result is ticked in one of two boxes, and a sign-off row is a pen's height. */
+.notes-tick { display: inline-block; inline-size: 3mm; block-size: 3mm; margin-inline-end: 1.5mm; vertical-align: -.3mm; border: 1px solid var(--rux-text-primary); }
+.notes-tick ~ .notes-tick { margin-inline-start: 3mm; }
+.notes-proc__signoff td { block-size: 11mm; }
+.notes-proc__check td:last-child { white-space: nowrap; }
+/* A checklist stays on one page whole, and so does the sign-off. */
+.notes-proc__check, .notes-proc__signoff, .notes-proc__check tr { break-inside: avoid; }
+
+/* A screenshot prints at its column's width at most, whole on one page, its
+   rule in ink. */
+.notes-shot { break-inside: avoid; }
+.notes-shot img { border-color: var(--rux-text-secondary); }
+.notes-shot figcaption { font-size: 8pt; }
+.notes-proc__shot { break-inside: avoid; }
+/* A step and its screenshot stay on one page, so a picture never opens a page
+   under a header row with no step beside it. */
+.notes-proc__steps tr:has(+ .notes-proc__shot:not([hidden])) { break-after: avoid; }
+
+/* Variations and Sessions used head their table's title row instead of a
+   heading, so a page they continue on repeats their name, set as a heading. */
+.notes-proc__h2--sect { display: none; }
+.notes-proc__sect .notes-proc__table-title th { padding: .5rem 0 .5rem; border-block-start: 2px solid var(--rux-text-primary); font-size: 15pt; font-weight: 400; }
+
+/* An item code or other one-word value is never broken at its hyphen on paper. */
+.notes-t-word { white-space: nowrap; }

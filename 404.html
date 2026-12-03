@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Not found — Rux Home</title>
+<title>Not found — Ruxio</title>
 <meta name="robots" content="noindex">
 <!-- THE PAGE GITHUB PAGES SHOWS FOR ANY ADDRESS WITH NO FILE. It holds
      nothing, so it opens with no log-in: tools/check.mjs leaves it out of the
-     lock rule. The company's website moved to its own repository, so an old
-     address under /website/ goes on to the same page there. -->
+     lock rule. An address an app or the website had before it moved goes on
+     to the same page at its new address. -->
 <script>
-  if (/^\/website(\/|$)/.test(location.pathname)) {
-    location.replace('/escamillatourbuses/' + location.pathname.replace(/^\/website\/?/, '') + location.search + location.hash);
-  }
+  (() => {
+    const MOVED = { website: 'escamillatourbuses', ln: 'notes', coins: 'money', emu: 'games', sprites: 'paint' };
+    const [, first, rest = ''] = /^\/([^/]+)(?:\/(.*))?$/.exec(location.pathname) ?? [];
+    if (MOVED[first]) location.replace(`/${MOVED[first]}/${rest}${location.search}${location.hash}`);
+  })();
 </script>
 <link rel="stylesheet" href="/design/assets/fonts/plex.css">
 <link rel="stylesheet" href="/design/css/rux.css">

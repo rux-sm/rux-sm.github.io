@@ -426,7 +426,7 @@
     const room = body.getBoundingClientRect().width - paneWidth(side === 'left' ? 'right' : 'left') - 2 * gap - 420;
     return { min: 280, max: Math.max(280, Math.min(420, room)) };
   }
-  const setPane = (side, px) => body.style.setProperty(`--emu-${side}`, `${Math.round(px)}px`);
+  const setPane = (side, px) => body.style.setProperty(`--games-${side}`, `${Math.round(px)}px`);
   const holdPanes = () => {
     for (const side of ['left', 'right']) if (paneWidths[side]) setPane(side, Math.min(paneWidths[side], paneLimits(side).max));
   };
@@ -437,7 +437,7 @@
     limits: () => paneLimits(side),
     set: px => setPane(side, px),
     end: () => { paneWidths[side] = Math.round(paneWidth(side)); keepPanes(); },
-    reset: () => { delete paneWidths[side]; body.style.removeProperty(`--emu-${side}`); keepPanes(); },
+    reset: () => { delete paneWidths[side]; body.style.removeProperty(`--games-${side}`); keepPanes(); },
   }));
   holdPanes();
   window.addEventListener('resize', () => { holdPanes(); for (const h of handles) h.sync(); });
@@ -855,7 +855,17 @@
     const test = SHOWS.find(([id]) => id === showing)[2];
     if (lastShown !== at || !all.some(test)) showing = 'all';
     renderShow(all);
-    redraw(ul, ...(showing === 'all' ? all : all.filter(test)).map(coverItem));
+    const shown = showing === 'all' ? all : all.filter(test);
+    const items = shown.map(coverItem);
+    // Under Installed first, one line parts the games on this Mac from the
+    // rest, where the wall holds both.
+    const from = helper && sortNow() === 'here' ? shown.findIndex(g => !isHere(g)) : -1;
+    if (from > 0) {
+      const line = el('li', 'games-games__break');
+      line.append(el('span', '', 'Not on this Mac'), el('span', 'games-games__break-count', String(shown.length - from)));
+      items.splice(from, 0, line);
+    }
+    redraw(ul, ...items);
     oneStop();
     if (lastShown !== at) {
       ul.parentElement.scrollTop = 0;
@@ -1588,12 +1598,15 @@
     if (!system) return;
     const { held, most } = await padBoxes(system);
     if (turn !== padTurn) return;
-    // A place for each of the console's players and no more, in their
-    // order: the controller playing, which opens its map, where Set up
-    // fixes it; or a free place, which says how to join.
+    // A place for each controller playing, in their order, which opens its
+    // map, where Set up fixes it; then one free place, which says how to
+    // join, where the console has room for another player.
     const pic = padPicture(system);
-    $('games-pad-list').replaceChildren(...held.slice(0, most).map((h, i) => {
+    const places = held.slice(0, most);
+    const free = places.findIndex(h => !h);
+    $('games-pad-list').replaceChildren(...places.map((h, i) => {
       const player = i + 1;
+      if (!h && i !== free) return null;
       if (!h) {
         const li = padSlot(player, `Player ${player}`, el('span', 'games-row__sub', 'Press a button to join'), 'none');
         li.title = 'Press a button to join';
@@ -1604,7 +1617,7 @@
       const li = padSlot(player, h.name, status, 'held', () => openPadMap(h.pad, system, h.read, h.pad.place), null, pic);
       li.dataset.pad = String(h.pad.index);
       return li;
-    }));
+    }).filter(Boolean));
     watchPresses();
   }
   // Fix it: each [player, box] set up now in the console's emulator, and the

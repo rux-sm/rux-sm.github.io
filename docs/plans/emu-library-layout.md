@@ -55,26 +55,20 @@ own parts is `docs/plans/emu-game-tile.md`.
 - **Without the helper the wall gains the console's header and nothing
   else changes:** there is no game's pane, and a game opens in its side
   panel.
+- **In a window too narrow for three panes, under 65.25rem, the game's
+  pane is hidden until its button is pressed,** and then stands over the
+  wall, as Spotify's does, so the covers keep the room.
+- **About holds six lines:** Last played, Time played, Saves, Version,
+  Genre and Players; the year and the rest are behind More.
 - **Design gains three icons,** sound on, sound off and the pane, by its
   icon map, before the bar uses them.
 
 ## Questions
 
-- **Where does the game's pane stand in a window too narrow for three
-  panes, under 65.25rem?** Option A: hidden until its button is pressed,
-  then over the wall, as Spotify does. Option B: under the consoles, where
-  the console's pane stands today. Suggested: A, so the covers keep the
-  room.
-- **Which lines does About hold?** Suggested: Last played, Time played,
-  Saves, Version, Genre and Players, six lines, with the year and the rest
-  behind More.
+None open.
 
 ## Tasks
 
-- [ ] rux answers the two questions and says go.
-- [ ] Ring the chosen cover, and give the chosen console's tile its line.
-- [ ] Show the controllers playing and one free place.
-- [ ] Part the wall with the `Not on this Mac` line under Installed first.
 - [ ] Move the chosen game into the right pane and the console's wordmark
       into the wall's header and row, at every width and without the
       helper; the blurred strip behind the row goes.

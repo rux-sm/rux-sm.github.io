@@ -101,9 +101,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-cover-title { padding: var(--rux-spacing-03); color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); text-align: center; overflow-wrap: anywhere; }
 .games-panel-art { max-inline-size: 16rem; }
 
-/* A game chosen keeps its size and place in the wall and has no mark of
-   its own there: the game at the wall's top says which it is. One
-   under the pointer is ringed 2px out in the strong border's colour, since
+/* A game chosen keeps its size and place in the wall and is ringed 2px
+   out in the text colour. One
+   under the pointer is ringed in the strong border's colour, since
    its art hides the layer's hover, the ring fading in on Carbon's fast-02,
    and one with the keyboard's focus in the focus colour.
    Every cover stands whole, with nothing laid over its art but the veil
@@ -111,6 +111,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    wall, says which games are here, favourites or finished. */
 .games-cover { scroll-margin: var(--rux-spacing-06); outline: 2px solid transparent; outline-offset: 2px; transition: outline-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-cover:hover { outline-color: var(--rux-border-strong-01); }
+.games-cover[aria-pressed="true"] { outline-color: var(--rux-text-primary); }
 .games-cover:focus-visible { outline-color: var(--rux-focus); }
 @media (prefers-reduced-motion: reduce) { .games-cover { transition: none; } }
 /* A cover under the pointer, or with the focus, shows its name across its
@@ -234,16 +235,17 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    shared between them, and rows 12px apart. Under 56rem a tile is 48px a
    side and its drawing its own size. A tile takes Carbon's hover for a
    ghost button under the pointer, and the chosen one stands on the
-   selected layer, the whole square. One not set up is faded, and one
+   selected layer, the whole square, beside a line of the text colour at
+   its left, as a chosen playlist does. One not set up is faded, and one
    being set up or removed fades on and off, here and in the console's
    logo, the only sign the helper gives of either; Carbon has no motion for
    it, and it is still where motion is reduced. */
 .games-picker { grid-area: picker; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; overflow-y: auto; }
 .games-picker__list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, 5rem); justify-content: space-between; gap: var(--rux-spacing-04); padding: 0 var(--rux-spacing-03) var(--rux-spacing-03); }
-.games-picker__console { inline-size: 5rem; block-size: 5rem; display: grid; place-items: center; padding: 0; background: transparent; border: 0; border-radius: 0; color: var(--rux-text-primary); font: inherit; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-picker__console { inline-size: 5rem; block-size: 5rem; display: grid; place-items: center; padding: 0; background: transparent; border: 0; border-radius: 0; color: var(--rux-text-primary); font: inherit; cursor: pointer; box-shadow: inset 2px 0 0 transparent; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-picker__console:hover { background: var(--rux-background-hover); }
 .games-picker__console:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
-.games-picker__console[aria-pressed="true"] { background: var(--rux-layer-selected); }
+.games-picker__console[aria-pressed="true"] { background: var(--rux-layer-selected); box-shadow: inset 2px 0 0 var(--rux-text-primary); }
 /* A drawing casts the covers' shadow on its pane, Carbon's shadow colour
    under its own shape: 2px down and 2px soft at its own size, so 4px at
    twice its size, as a cover's is. */
@@ -395,6 +397,11 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-games__list--wide { --games-cover: 9.5rem; }
 @container wall (min-width: 52rem) { .games-games__list { --games-cover-by: 1.25; } }
 @container wall (min-width: 60rem) { .games-games__list { --games-cover-by: 1.5; } }
+/* Under Installed first one line parts the games on this Mac from the
+   rest: across the whole wall, under a rule in the subtle border's colour,
+   `Not on this Mac` in the secondary text colour beside how many. */
+.games-games__break { grid-column: 1 / -1; display: flex; align-items: baseline; gap: var(--rux-spacing-03); padding-block-start: var(--rux-spacing-03); border-block-start: 1px solid var(--rux-border-subtle-01); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
+.games-games__break-count { color: var(--rux-text-helper); }
 /* A playlist's games are of every console, so each cover keeps its own
    console's box shape: the covers of a row are one width and the row is as
    tall as the tallest of them, which they stand on the foot of, as boxes of
@@ -432,7 +439,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-chosen { --games-logo: 11.5rem; --games-media: 12.5rem; --games-art-down: linear-gradient(to bottom, rgb(0 0 0), rgb(0 0 0) 35%, rgb(0 0 0 / .42) 77%, transparent); position: relative; z-index: 0; min-inline-size: 0; margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--games-tile-radius, 0) var(--games-tile-radius, 0) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(var(--games-logo), 1fr); grid-template-areas: "name media"; align-items: center; container-type: inline-size; gap: var(--rux-spacing-03) var(--rux-spacing-06); padding: var(--rux-spacing-05) var(--rux-spacing-05) 0; }
 /* LOADING: the panes stand from the first paint, Carbon's skeletons
    in the shapes of what fills them: a block a console, the console's logo,
-   the game's logo, a block 96px tall in the middle of its row; in the bar a square, the move and the tools' cells; the four players' rows, a square each, and enough
+   the game's logo, a block 96px tall in the middle of its row; in the bar a square, the move and the tools' cells; a player's row, a square, and enough
    covers to fill the wall, in the box shape of the console the page last
    opened on, the wall not scrolling past them. */
 .games-library.games-library--loading .games-foot :is(.games-foot__go, .games-foot__tools) > :not(.games-skel-pick), .games-library--loading .games-foot__words, .games-library:not(.games-library--loading) .games-skel-pick { display: none; }
@@ -553,8 +560,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   .games-chosen__media img { object-position: right center; }
   .games-chosen__name { font-size: var(--rux-heading-03-font-size); font-weight: var(--rux-heading-03-font-weight); line-height: var(--rux-heading-03-line-height); letter-spacing: var(--rux-heading-03-letter-spacing); }
 }
-/* THE CONTROLLERS, a row for each of the console's players, in their
-   order: the picture of the controller the game is played with, in a 32px
+/* THE CONTROLLERS, a row for each controller playing, in their
+   order, then one free place where the console has room for another: the picture of the controller the game is played with, in a 32px
    square, beside the controller's name over its status, Carbon's icon
    indicator; the player's number is read aloud. One holding a controller
    is a button opening its map, where Set up fixes it, with Carbon's hover

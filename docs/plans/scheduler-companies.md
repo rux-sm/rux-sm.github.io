@@ -36,10 +36,13 @@ whether the account has a staff profile, not which company it belongs to.
 - **One database for every company,** because one change then reaches every
   company at once. A company that demands its own database is a later
   question.
-- **The Scheduler moves to its own database project, apart from the games
-  and LN Guide.** Then a company's data never sits beside rux's own apps,
-  its log-in is a separate log-in, and the project can be billed or handed
-  over on its own.
+- **The Scheduler keeps the current database project, and rux's own apps
+  move out of it** to a project of their own. The Scheduler holds the live
+  business data, the functions and the drivers' links, so it stays put. A
+  project's name is only a label, and renaming it changes no address. Once
+  the games and LN Guide have moved, a company's data never sits beside
+  rux's own apps, and the project can be billed or handed over on its own.
+  That move has a plan of its own.
 - **Numbers each company counts are counted per company.** `trip_ref` is
   the quote number and the estimate number the company's QuickBooks uses,
   so each company's count starts at its own first number. One shared
@@ -94,9 +97,9 @@ whether the account has a staff profile, not which company it belongs to.
       that name it, the `settings` keys, the function secrets, the
       buckets, the channels and the sequences. Write the list into
       `scheduler/docs/database-inventory.md` as the reference to work from.
-- [ ] Make a second database project for the Scheduler, copy the schema,
-      rules and functions of its tables into it, and test on it with
-      invented data before any company's data moves.
+- [ ] Copy the Scheduler's schema, rules and functions into an offline
+      PGlite database with two invented companies, to build and prove each
+      database change before it is applied.
 - [ ] Add `companies`, `profiles.company_id`, `my_company_id()` and the
       `operator` role. Add `company_id` to every Scheduler table with its
       default, and rewrite each `staff_*` rule to ask for the company. Prove
@@ -117,11 +120,10 @@ whether the account has a staff profile, not which company it belongs to.
 - [ ] Limit the Account page's access list to the admin's company, and let
       the operator switch companies.
 - [ ] Add the export button.
-- [ ] Move the current company: copy its rows and files into the new
-      project with its `company_id`, point the Scheduler at the new
-      project in a quiet hour, check the board, a driver link, a document,
-      a quote request and QuickBooks against the old project, then remove
-      the Scheduler's tables from the old one.
+- [ ] Give the current company its `companies` row and fill its
+      `company_id` on every existing row and file in a quiet hour, then
+      check the board, a driver link, a document, a quote request and
+      QuickBooks.
 - [ ] Add sign-up for a new company: its admin account, its settings, and
       a trial plan.
 - [ ] Add plans and Stripe billing: the trial's end, the card form, and

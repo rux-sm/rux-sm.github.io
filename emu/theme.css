@@ -6,9 +6,10 @@
    AGENTS.md, "Where a change goes". */
 
 /* THE LIBRARY'S TILE is rounded, as the scheduler's board is: 12px in the themes that round Design's largest box,
-   Ant Design Pro's, Geist's and Apple's, and square in the rest, as Carbon
-   draws them. Geist and Rux dark tell a tile from the page by a line
-   rather than a fill, so it has one there. */
+   Ant Design Pro's, Geist's and Apple's, 8px in Rux 100, whose panes are
+   cards on a black page, and square in the rest, as Carbon draws them. Geist
+   and Rux dark tell a tile from the page by a line rather than a fill, so it
+   has one there. */
 [data-theme="ant-dark"],
 [data-theme="geist-dark"],
 [data-theme^="apple-"] {
@@ -22,3 +23,43 @@
    and the Library's tile is as tall as the window less the header. */
 [data-theme="geist-dark"] { --emu-header: calc(4rem + 1px); }
 
+/* IN RUX 100 A PANE IS GRAY 100 ON THE BLACK PAGE, one Geist step over the
+   Background 1 Design gives a surface, so a pane is told from the page by
+   its fill alone, with no line. What stands on a pane moves up the same
+   step: a fill gray 200 and 300, hover and selected one over their layer, a
+   field its pane's own gray. A block still loading and a button that cannot
+   be pressed are gray 200, which gray 100 would hide on a pane. Menus keep
+   Geist's menu material, which Design sets on the menu itself. The panes
+   stand 8px apart and 8px in from the window. */
+[data-theme="rux-100"] {
+  --emu-tile-radius: 8px;
+  --emu-gap: var(--rux-spacing-03);
+  --rux-layer-01: var(--geist-gray-100);
+  --rux-layer-02: var(--geist-gray-200);
+  --rux-layer-03: var(--geist-gray-300);
+  --rux-layer-hover-01: var(--geist-gray-200);
+  --rux-layer-hover-02: var(--geist-gray-300);
+  --rux-layer-hover-03: var(--geist-gray-400);
+  --rux-layer-selected-01: var(--geist-gray-300);
+  --rux-layer-selected-02: var(--geist-gray-400);
+  --rux-layer-selected-03: var(--geist-gray-500);
+  --rux-layer-selected-hover-01: var(--geist-gray-400);
+  --rux-layer-selected-hover-02: var(--geist-gray-500);
+  --rux-layer-active-01: var(--geist-gray-400);
+  --rux-layer-active-02: var(--geist-gray-500);
+  --rux-layer-accent-01: var(--geist-gray-200);
+  --rux-layer-accent-02: var(--geist-gray-300);
+  --rux-layer-accent-03: var(--geist-gray-400);
+  --rux-layer-accent-hover-01: var(--geist-gray-300);
+  --rux-layer-accent-hover-02: var(--geist-gray-400);
+  --rux-layer-background-02: var(--geist-gray-100);
+  --rux-layer-background-03: var(--geist-gray-200);
+  --rux-field-01: var(--geist-gray-100);
+  --rux-field-02: var(--geist-gray-100);
+  --rux-field-03: var(--geist-gray-200);
+  --rux-field-hover-01: var(--geist-gray-200);
+  --rux-field-hover-02: var(--geist-gray-200);
+  --rux-field-hover-03: var(--geist-gray-300);
+  --rux-skeleton-background: var(--geist-gray-200);
+  --rux-button-disabled: var(--geist-gray-200);
+}

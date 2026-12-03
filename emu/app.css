@@ -10,14 +10,18 @@
    gutter, keeping only the 16px Design's shell holds inside a ruled frame's
    lines. A phone keeps Carbon's grid. */
 :root { --frame-wide: 82rem; }
-/* The Library's frame is the window: its panes stand 16px in from the
-   window's two sides at every width, and 16px under the header and over
-   the window's foot, where Carbon's content keeps 32px. */
-:root:has(#emu-library) { --frame-wide: 100vw; }
-.emu-main:has(#emu-library) { padding-block: var(--rux-spacing-05); }
+/* The Library's frame is the window, Design's filled frame, which its page
+   declares on `<html>`, so no line rules its sides and its grid keeps no
+   inset inside one: its panes stand as far
+   in from the window's two sides, under the header and over the window's
+   foot as they stand apart, 16px, or the theme's own gap (theme.css), where
+   Carbon's content keeps 32px above and below. */
+.emu-main:has(#emu-library) { padding-block: var(--emu-gap, var(--rux-spacing-05)); }
 @media (min-width: 42rem) {
+  .emu-main:has(#emu-library) { padding-inline: var(--emu-gap, var(--rux-spacing-05)); }
   .emu-main > .rux--css-grid { padding-inline: var(--frame-inset, 0px); }
   .emu-main > .rux--css-grid > .rux--css-grid-column { margin-inline: 0; }
+  :root[data-frame~="fill"] .emu-main > .rux--css-grid { padding-inline: 0; }
 }
 /* A list or a table fills the frame; a paragraph keeps a reading width
    inside it, 42rem, Carbon's medium breakpoint, as the scheduler's records
@@ -121,12 +125,13 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 /* THE LIBRARY, three panes: the consoles, the chosen game over the wall
    of games, and the chosen console with its controllers. Where the helper
    answers, library.js marks it --mac: as wide as the page's frame and as tall
-   as the window leaves under the header and the page's 1rem above and below,
+   as the window leaves under the header and the page's gap above and below,
    never under 28rem, so the page does not scroll and only the wall does.
    Without the helper it is the consoles and the wall, as tall as its games.
    Each pane is a surface a layer up from the page, square or rounded and
    lined as the theme's tiles are (theme.css), as the scheduler's board and
-   roster are, 16px apart, Carbon's narrow gutter; the wall is one too,
+   roster are, 16px apart, Carbon's narrow gutter, or the theme's own gap;
+   the wall is one too,
    its covers standing 16px in from its edges. Each part of a side pane
    stands under a label, Carbon's compact heading, 16px and semibold, in the
    text colour. */
@@ -137,7 +142,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
 .emu-pane__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--rux-spacing-05); }
 .emu-pane__label { flex: none; padding: var(--rux-spacing-05) var(--rux-spacing-05) var(--rux-spacing-03); font-size: var(--rux-heading-compact-02-font-size); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); font-weight: var(--rux-heading-compact-02-font-weight); color: var(--rux-text-primary); }
 .emu-library[hidden] { display: none; }
-.emu-library--mac { block-size: max(28rem, 100dvh - var(--emu-header, 3rem) - 2rem - var(--frame-safe-bottom)); }
+.emu-library--mac { block-size: max(28rem, 100dvh - var(--emu-header, 3rem) - 2 * var(--emu-gap, 1rem) - var(--frame-safe-bottom)); }
 /* THE STRIP: the page's one place for words, at the foot of the console's
    pane. At rest it is this Mac's facts as Carbon's icon indicators, one
    under the other; while a move runs or after one it is what that move
@@ -168,7 +173,7 @@ th.emu-size .rux--table-header-label { justify-content: flex-end; }
    wall is never squeezed out. Without the helper, as on the phone, there
    is no console's pane: the consoles stand beside the wall from 56rem,
    at its top, and over it under that. */
-.emu-body { --emu-side: clamp(17.5rem, calc((100vw - 53rem) / 2), 26.25rem); flex: 1; min-block-size: 0; display: grid; gap: var(--rux-spacing-05); grid-template-columns: var(--emu-left, var(--emu-side)) minmax(0, 1fr) var(--emu-right, var(--emu-side)); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "picker chosen console" "picker games console"; }
+.emu-body { --emu-side: clamp(17.5rem, calc((100vw - 53rem) / 2), 26.25rem); flex: 1; min-block-size: 0; display: grid; gap: var(--emu-gap, var(--rux-spacing-05)); grid-template-columns: var(--emu-left, var(--emu-side)) minmax(0, 1fr) var(--emu-right, var(--emu-side)); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "picker chosen console" "picker games console"; }
 @media (max-width: 65.23rem) {
   .emu-body { grid-template-columns: 17.5rem minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "picker chosen" "picker games" "console games"; }
 }

@@ -260,7 +260,7 @@ game renamed while the scan reads would spoil it.
     restart: "no"
     command: >-
       sh -c 'apt-get update -qq && apt-get install -y -qq mame-tools curl > /dev/null
-      && mkdir -p /tmp/games/tools && cd /tmp/emu
+      && mkdir -p /tmp/games/tools && cd /tmp/games
       && curl -fsSo tools/organize-roms.mjs https://rux-sm.github.io/games/tools/organize-roms.mjs
       && curl -fsSo scan.js https://rux-sm.github.io/games/scan.js
       && curl -fsSo emulators.json https://rux-sm.github.io/games/emulators.json

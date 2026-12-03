@@ -977,7 +977,7 @@
       artFor = game;
       waitClip();
       const g = game;
-      // The row over the covers shows a strip of the same picture.
+      // The row over the covers shows the same picture, blurred to its colours.
       const strip = $('emu-games-strip');
       showWhenLoaded(g, art, none => { const pic = R.backdrop(g, none); pic.addEventListener('load', () => { if (game === g) settle(strip, pic.cloneNode()); }, { once: true }); return pic; },
         () => { settle(art); settle(strip); });
@@ -2476,8 +2476,8 @@
   // the focus to the nearest cover that way, Enter chooses it, and Enter on
   // the chosen game is its next move, Play or Download.
   // THE ROW OVER THE COVERS IS FILLED ONCE THE CHOSEN GAME HAS SCROLLED AWAY:
-  // until then the game's picture shows behind it, and from then a strip
-  // of that picture, and covers pass under it.
+  // until then the game's picture shows behind it, and from then that
+  // picture's colours, and covers pass under it.
   const wallBox = $('emu-games').parentElement;
   wallBox.addEventListener('scroll', () => wallBox.classList.toggle('emu-games__scroll--past', wallBox.scrollTop > $('emu-chosen').offsetHeight), { passive: true });
   $('emu-games').addEventListener('keydown', e => {

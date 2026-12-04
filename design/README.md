@@ -72,7 +72,7 @@ The table is generated on every `npm run verify`. Do not edit it by hand.
 | Markup provenance | **84 `rendered-dom` · 6 `source` · 0 `inferred`** across 90 files |
 | Icons | 332 symbols in a 107.2 KB sprite — 65 referenced, 267 nothing points at |
 | Size | 1118.7 KB raw · 1006.9 KB min · **104 KB gzipped** |
-| Behaviour JS | **24** modules · **88 KB gzipped** · 291.9 KB raw, 58% of it comment · 122.4 KB of code |
+| Behaviour JS | **24** modules · **89 KB gzipped** · 292.0 KB raw, 58% of it comment · 122.5 KB of code |
 
 **Every figure above is generated** by `tools/build-readme.mjs` from
 `tools/lib/stats.mjs`, rewritten on every `npm run verify`, and CI fails if the

@@ -19,7 +19,8 @@ them by the same rule in every theme, and no app re-sets one.
 - **Gray 100 is the base of every dark theme,** and White of Apple light,
   so a token a dark theme leaves unsaid is Carbon's dark value.
 - **Anything about a theme is the theme's,** its corners, control heights
-  and type with its colours, said in `design/css/rux-theme.css`.
+  and type with its colours, said in `design/css/rux-theme.css`. Its
+  corners are six values there; a part round by its shape keeps its own.
 - **An app sets no Design token.** What an app needs that a theme lacks is
   asked of the theme here, for every app.
 - **A theme's tokens are in `design/css/rux-theme.css`,** and
@@ -45,10 +46,8 @@ them by the same rule in every theme, and no app re-sets one.
 - [ ] Drop the values each dark theme copies from Gray 100, its base, so
       a theme says only what it changes: the tags, notifications, statuses
       and AI colours its comments call Carbon's dark set.
-- [ ] Say each theme's corners once, as tokens in the theme file, for every
-      theme, where 105 lines write a size each and `--frame-radius-surface`
-      and `--frame-radius-item` sit in the component file; and its control
-      height, which three rules set on the theme and two parts together.
+- [ ] Say each theme's control height once in the theme file, where three
+      rules set it on the theme and two parts together.
 - [ ] Read the Scheduler's 284 rules that name a theme: 12 Design tokens
       re-set at a theme's root, 42 on its own parts and 39 with no theme
       named.

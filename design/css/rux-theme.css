@@ -104,6 +104,18 @@
   theme here takes its own. rux-dark sets the family in its own blue, Rux 100
   in Geist's steps, and apple-light keeps white's.
 
+  THE CORNERS. A theme that rounds says its corners here, once, as six
+  values that the rules in css/rux-overrides.css and an app's own parts
+  read: `--frame-radius-control` for a button, a field and a menu's row,
+  `--frame-radius-item` for a row in the side nav and an app's tile, cover
+  or picture, `--frame-radius-card` for a tile, a card and a table,
+  `--frame-radius-float` for a menu, a popover and a panel that opens over
+  the page, `--frame-radius-surface` for a window, a side panel and an
+  app's pane, and `--frame-radius-small` for a checkbox, a tag and a
+  calendar's day. A theme that says none is square, so every reader has
+  0px to fall back on. A part round by its shape, such as a radio, a toggle
+  or Apple's pill buttons, keeps its own value where it is drawn.
+
   A THEME'S TYPE TOKENS ARE HERE TOO: geist-dark's, pixel-dark's and the one
   set the Apple pair share. The faces that go with them are rules on `body`
   and a handful of controls, so those are in css/rux-overrides.css, where
@@ -203,7 +215,7 @@
       already given); hover steps to support-error-inverse (#c93646,
       already given); active is computed at the same ~0.49 darkening
       ratio used throughout this file — #762e35.
-    - button-separator: background (#121212) — the darkest surface,
+    - button-separator: background (#000000) — the darkest surface,
       the same move as every other theme here.
     - button-disabled: the same rgba(255, 255, 255, 0.25) already used
       for text-disabled/icon-disabled.
@@ -242,6 +254,14 @@
 }
 
 [data-theme="geist-dark"] {
+  /* corners (see THE CORNERS above) */
+  --frame-radius-control: 6px;
+  --frame-radius-item: 6px;
+  --frame-radius-card: 8px;
+  --frame-radius-float: 12px;
+  --frame-radius-surface: 12px;
+  --frame-radius-small: 4px;
+
   /* color-scheme / brand */
   --rux-color-scheme: dark;
 
@@ -674,6 +694,14 @@
    of its own and would otherwise keep them inside a rux-dark page. */
 [data-theme="rux-dark"],
 [data-theme="rux-dark"] .rux--guidebanner {
+  /* corners: every one square (see THE CORNERS above) */
+  --frame-radius-control: 0px;
+  --frame-radius-item: 0px;
+  --frame-radius-card: 0px;
+  --frame-radius-float: 0px;
+  --frame-radius-surface: 0px;
+  --frame-radius-small: 0px;
+
   /* color-scheme / brand */
   --rux-color-scheme: dark;
 
@@ -937,6 +965,14 @@
 
 
 [data-theme="ant-dark"] {
+  /* corners (see THE CORNERS above) */
+  --frame-radius-control: 6px;
+  --frame-radius-item: 6px;
+  --frame-radius-card: 8px;
+  --frame-radius-float: 8px;
+  --frame-radius-surface: 12px;
+  --frame-radius-small: 4px;
+
   /* color-scheme / brand */
   --rux-color-scheme: dark;
 
@@ -1212,7 +1248,7 @@
   --rux-color-scheme: dark;
 
   /* background */
-  --rux-background: #121212;
+  --rux-background: #000000;
   --rux-background-active: rgba(255, 255, 255, 0.2);
   --rux-background-brand: #1ed760;
   --rux-background-hover: rgba(255, 255, 255, 0.08);
@@ -1237,7 +1273,7 @@
   --rux-layer-active-01: #333333;
   --rux-layer-active-02: #404040;
   --rux-layer-active-03: #535353;
-  --rux-layer-background-01: #121212;
+  --rux-layer-background-01: #000000;
   --rux-layer-background-02: #181818;
   --rux-layer-background-03: #242424;
   --rux-layer-hover-01: #242424;
@@ -1327,15 +1363,15 @@
 
   /* focus. WHITE, NOT THE BRAND'S OWN, the same as Carbon's g90 and g100.
      Three reasons it is not #1ed760 here: white
-     is the higher contrast on every dark theme (measured 2026-09-17: 18.73
-     against this background, against 9.76 for the brand colour); one
+     is the higher contrast on every dark theme (21 to 1 on this black
+     page, against 10.9 for the brand colour); one
      ring colour is one thing to learn, and the shell wears this theme now, so
      the header's ring is this one; and `focus-inverse` below keeps the
      brand's tone for the light surfaces where white would vanish. The two
      light themes keep their blue, because a white ring on a white page is
      1.00 -- no ring at all. */
   --rux-focus: #ffffff;
-  --rux-focus-inset: #121212;
+  --rux-focus-inset: #000000;
   --rux-focus-inverse: #169c46;
 
   /* chat */
@@ -1384,7 +1420,7 @@
   --rux-button-danger-secondary: #f15e6c;
   --rux-button-danger-hover: #c93646;
   --rux-button-danger-active: #762e35;
-  --rux-button-separator: #121212;
+  --rux-button-separator: #000000;
   --rux-button-disabled: rgba(255, 255, 255, 0.25);
 
   /* tag (component tokens — Carbon's own dark set, see header), except each
@@ -1488,6 +1524,14 @@
    regular where it is light, no tracking, and the system's code face.
    css/rux-overrides.css says why, beside the faces it sets. */
 [data-theme^="apple-"] {
+  /* corners (see THE CORNERS above) */
+  --frame-radius-control: 6px;
+  --frame-radius-item: 8px;
+  --frame-radius-card: 8px;
+  --frame-radius-float: 12px;
+  --frame-radius-surface: 12px;
+  --frame-radius-small: 4px;
+
   --rux-display-02-font-weight: 700;
   --rux-expressive-heading-01-font-weight: 700;
   --rux-expressive-heading-02-font-weight: 700;

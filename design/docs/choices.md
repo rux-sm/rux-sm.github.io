@@ -110,13 +110,13 @@ Wide is one attribute on `<html>`, beside the grid's own modifier.
 
 ## Corners — the theme's
 
-A part Carbon lacks is an app's own, and its corners are the theme's. An app
-reads `--frame-radius-surface` for a box that stands on the page, such as a
-pane or a board, and `--frame-radius-item` for one that stands on a surface,
-such as a tile, a row, a cover or a picture, each with a fallback of `0px`.
-`css/rux-overrides.css` says both for the themes that round Design's own
-boxes; a theme that says neither is square. An app sets no corner of its own
-for a theme.
+A theme's corners are six values it says once in `css/rux-theme.css`, which
+Design's rules and an app's own parts read, each with a fallback of `0px`, so
+a theme that says none is square. An app's own parts read two of them:
+`--frame-radius-surface` for a box that stands on the page, such as a pane or
+a board, and `--frame-radius-item` for one that stands on a surface, such as
+a tile, a row, a cover or a picture. An app sets no corner of its own for a
+theme.
 
 ## Fields — regular or fluid
 

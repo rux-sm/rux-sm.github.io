@@ -17,11 +17,8 @@ everything about the chosen game: its saves, its notes and its facts.
 - **Corners come from the theme,** through the two tokens
   `design/docs/choices.md` gives under Corners. A button keeps the corner
   its theme already gives it.
-- **A gray 100 pane on a black page, 8px from the next, is Rux 100's look
-  in every app,** so those surfaces move into Design's Rux 100 and the block
-  in Games that re-maps Design's layer and field tokens goes.
-- **Scheduler's own Rux 100 lines are not part of this plan.** They are
-  read one by one in a plan of their own.
+- **No theme is changed by this plan.** What Games sets for a theme, its
+  Rux 100 block among it, is `theme-consistency.md`'s to move.
 - **Scheduler keeps `--scheduler-surface-radius`.** Moving it to the tokens
   is not part of this plan.
 - **Type sizes are Carbon's tokens and their order is Spotify's:** one
@@ -43,18 +40,10 @@ everything about the chosen game: its saves, its notes and its facts.
 
 ## Questions
 
-- **Is Rux 100 square or rounded?** Design draws it as Geist's colours on
-  Carbon's square shape and says so beside its menus; only Games rounds
-  there, its panes 8px, in its own Rux 100 block. Square: that line goes
-  from Games and nothing else moves. Rounded: Design gives Rux 100 a 6px
-  and an 8px corner across some 25 kinds of control, and every Rux 100 page
-  changes, the Scheduler's too. Suggested: square, which keeps the theme's
-  own rule; rounding it is a theme's worth of work for a plan of its own.
+None open.
 
 ## Tasks
 
-- [ ] Take the 8px corner out of Games' Rux 100 block, as the question is
-      answered.
 - [ ] Picture the row that stays once the banner has scrolled away, on the
       pane's fill and on the console's tone, and build the one rux picks.
 - [ ] Picture two orders of Carbon's type for the game's pane, and build
@@ -65,5 +54,4 @@ everything about the chosen game: its saves, its notes and its facts.
 - [ ] Put the saves in the game's pane and make Saves in the bar an icon
       button.
 - [ ] Show the game's notes in the pane under its saves.
-- [ ] Move Rux 100's surfaces from Games into Design's Rux 100.
 - [ ] Move the controllers from the game's pane to the bar.

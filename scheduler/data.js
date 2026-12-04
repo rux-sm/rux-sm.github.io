@@ -442,6 +442,9 @@
     // Its twin for the day-of contact: a trip nobody needs to be called on is
     // not marked as missing one.
     'contact_not_needed',
+    // And for the money: a trip the office does not chase for a PO, deposit
+    // or payment before it leaves.
+    'po_not_needed',
     'booking_contact_id',
     'contacts:booking_contact_id(id,name,phone,email,client)',
     // The trip's own copy of the booking contact.
@@ -15101,6 +15104,27 @@
     }
   }
 
+  /* A NEED THE TRIP GOES WITHOUT, as Departures asks: its itinerary, its
+     trip contact, or a PO, deposit or payment before it leaves, set on the
+     trip's own column or taken off it, with the trip's history of it. A
+     trip already so is left. */
+  const WAIVERS = { itinerary_not_needed: 'The itinerary', contact_not_needed: 'The trip contact', po_not_needed: 'The PO, deposit or payment' };
+  async function waiveNeed(tripId, column, waived) {
+    const what = WAIVERS[column];
+    const trip = panelIndex.trips.get(tripId);
+    if (!what || !trip || !!trip[column] === waived) return;
+    toast('working', waived ? `Marking ${what.toLowerCase()} not needed…` : `Marking ${what.toLowerCase()} needed…`);
+    try {
+      const { error } = await withTimeout(client.from('trips').update({ [column]: waived }).eq('id', tripId).then(r => r));
+      if (error) throw new Error(error.message);
+      recordFieldChange(tripId, column, !waived, waived);
+      await show();
+      toast('success', `${what} is ${waived ? 'not needed' : 'needed'}.`);
+    } catch (err) {
+      toast('error', `${what} was not marked. ${err.message}`);
+    }
+  }
+
   /* ── In QuickBooks ──
      QuickBooks for Mac has no way for the scheduler to look, so the office
      says what is there: a trip is invoiced once the Billing tab records an
@@ -20595,6 +20619,9 @@
       const booked = asked.get('hotel') === 'booked';
       goToTrip(asked.get('trip'), asked.get('date'), { open: false, leg })
         .then(() => { const bar = selectedBar(); if (bar && !!bar.dataset.hotelBooked !== booked) markHotel(bar); });
+    } else if (asked.has('waive')) {
+      goToTrip(asked.get('trip'), asked.get('date'), { open: false, leg })
+        .then(() => waiveNeed(asked.get('trip'), asked.get('waive'), asked.get('needed') === 'no'));
     } else if (asked.get('file') === 'itinerary') {
       goToTrip(asked.get('trip'), asked.get('date'), { open: false, leg })
         .then(() => openLegItinerary({ trip: asked.get('trip'), leg,

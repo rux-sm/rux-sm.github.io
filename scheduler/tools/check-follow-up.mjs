@@ -46,6 +46,11 @@ expect('before it leaves, a balance waits for the two weeks before, and only onc
   [waitsOf({ ...ran, start_date: day(10), po_ref: 'PO-7', trip_pos: [{ amount: 100 }], trip_documents: [{ label: 'Itinerary' }] }),
     waitsOf({ ...ran, start_date: day(20), trip_payments: [{ amount: 400 }], trip_documents: [{ label: 'Itinerary' }] })],
   [['balance'], []]);
+expect('before it leaves, nothing in hand waits on a PO, deposit or payment, unless the office goes without one; after, the balance still waits',
+  [waitsOf({ ...ran, start_date: day(30), trip_documents: [{ label: 'Itinerary' }] }),
+    waitsOf({ ...ran, start_date: day(30), trip_documents: [{ label: 'Itinerary' }], po_not_needed: true }),
+    waitsOf({ ...ran, po_not_needed: true })],
+  [['po'], [], ['balance']]);
 
 // A placeholder, and an amber trip past one.
 expect('a placeholder waits on nothing; the same amber with a quote marked sent is chased',

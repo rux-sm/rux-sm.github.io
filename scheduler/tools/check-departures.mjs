@@ -96,9 +96,18 @@ expect('a confirmed trip that still owes says so, with the figure',
   said(page({ ...trip, date_paid: null, deposit_amount: 200 }, 'outbound', read).lines).filter(l => /Balance|PO, deposit or payment/.test(l)),
   ['warn Balance [$800 due]']);
 
-expect('not needed leaves the contact out and keeps the itinerary, done',
-  said(page({ ...trip, trip_documents: [], itinerary_not_needed: true, contact_not_needed: true, trip_contact_1_name: null }, 'outbound', read).lines),
-  ['done Confirmation [Paid]', 'done Itinerary [Not needed]', 'done Driver info [Sent]']);
+expect('not needed keeps the itinerary and the contact, done, with the column that puts each back',
+  page({ ...trip, trip_documents: [], itinerary_not_needed: true, contact_not_needed: true, trip_contact_1_name: null }, 'outbound', read).lines
+    .map(l => `${said([l])[0]}${l.waive ? ` ~${l.waive}` : ''}`),
+  ['done Confirmation [Paid]', 'done Itinerary [Not needed] ~itinerary_not_needed', 'done Contact [Not needed] ~contact_not_needed', 'done Driver info [Sent]']);
+
+// A trip confirmed by a signed contract, with nothing in hand.
+const unpaid = { ...trip, date_paid: null, po_ref: null, po_received: false, contract_status: 'Signed' };
+expect('nothing paid before it leaves can be waived, and waived is done; the balance after cannot',
+  [page(unpaid, 'outbound', read).lines.filter(l => l.key === 'po').map(l => `${said([l])[0]} ~${l.waive}`),
+    page({ ...unpaid, po_not_needed: true }, 'outbound', read).lines.filter(l => l.key === 'po').map(l => `${said([l])[0]} ~${l.waive}`),
+    page({ ...trip, date_paid: null, deposit_amount: 200 }, 'outbound', read).lines.filter(l => l.key === 'balance').map(l => l.waive)],
+  [['warn PO, deposit or payment [$1,000 due] ~po_not_needed'], ['done PO, deposit or payment [Not needed] ~po_not_needed'], [null]]);
 
 expect('a leg whose stops have no times says so, and is not ready',
   [said(page({ ...trip, trip_stops: [{ leg: 'outbound', arrive: null }] }, 'outbound', read).lines).filter(l => /Times/.test(l)),

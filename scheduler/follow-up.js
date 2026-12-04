@@ -83,7 +83,8 @@
       const days = daysToGo(trip);
       if (trip.confirmed === false && days != null && days > setting.chaseDays) return [];
       if (trip.confirmed === false) waits.push('confirmation');
-      else if (price > 0 && (rung === 'pending' || rung === 'contract_signed')) waits.push('po');
+      // A trip the office does not chase for one before it leaves waits on none.
+      else if (price > 0 && (rung === 'pending' || rung === 'contract_signed') && !trip.po_not_needed) waits.push('po');
       if (!hasItinerary(trip) && !trip.itinerary_not_needed) waits.push('itinerary');
     }
     const soon = !!trip.start_date && (parseISO(trip.start_date) - parseISO(now)) / 864e5 <= BALANCE_DAYS;

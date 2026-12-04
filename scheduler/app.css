@@ -7107,6 +7107,8 @@ html[data-scheduler-takeover] {
 .scheduler-departures__line > .rux--link { flex: none; }
 /* A change to tell has Tell and Dismiss, side by side at the line's end. */
 .scheduler-departures__line > .rux--link + .rux--link { margin-inline-start: 0; }
+/* A need the trip can go without has Not needed after its word, where no pointer hovers. */
+.scheduler-departures__when + .scheduler-departures__say { margin-inline-start: 0; }
 .scheduler-departures__mark { flex: none; }
 :is(.scheduler-departures__line--done, .scheduler-departures__who--done) .scheduler-departures__mark { color: var(--rux-support-success); }
 .scheduler-departures__line--todo .scheduler-departures__mark { color: var(--rux-icon-secondary); }

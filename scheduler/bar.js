@@ -288,10 +288,10 @@
   const PROBLEM_SPOTS = new Set(['seats', 'driver']);
   const isProblem = a => a.row === 'scheduler-card__error' || PROBLEM_SPOTS.has(a.spot);
   /* A confirmed trip with a price and nothing in hand: no PO, no deposit and
-     no payment, as billing.js reads it. A placeholder and a cancelled trip
-     are owed nothing. */
+     no payment, as billing.js reads it. A placeholder, a cancelled trip and
+     one the office does not chase for any before it leaves are owed nothing. */
   const nothingPaid = trip => {
-    if (trip.confirmed === false || trip.cancelled_at || window.SchedulerBilling.placeholder(trip)) return false;
+    if (trip.confirmed === false || trip.cancelled_at || trip.po_not_needed || window.SchedulerBilling.placeholder(trip)) return false;
     const { price, rung } = window.SchedulerBilling.of(trip);
     return price > 0 && (rung === 'pending' || rung === 'contract_signed');
   };

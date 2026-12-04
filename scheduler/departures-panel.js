@@ -33,7 +33,12 @@
    or a hotel booked by phone is, is marked by hand here: a step's mark is a
    button, which asks in the line and writes on a yes, and the mark of a step
    done asks the other way, so one marked by mistake is put back. A screen
-   with no pointer to hover has the words Mark done beside the mark.
+   with no pointer to hover has the words Mark done beside the mark. A need
+   the trip can go without, the itinerary, the trip contact or the PO,
+   deposit or payment before it leaves, has its warning for a button, which
+   asks Not needed? the same way, with the words Not needed where no pointer
+   hovers; the board writes it on the trip, so the bar, the Tasks list and
+   the follow-ups stop asking too, and its tick puts it back.
 
    The list opens on the days' trips as the button's count last read them
    and reads them again behind, and reads them again when the day changes
@@ -334,8 +339,9 @@
        tick on a step still to do, the empty circle on one done. Pressed, the
        line asks under its words. */
     const done = line.state === 'done';
-    const id = line.state !== 'warn' && line.mark && (!member || member.seat?.id) ? `${keyOf(page)}|${member?.key ?? ''}|${line.key}` : null;
-    const turn = done ? 'Mark as not done' : 'Mark as done';
+    const waived = done && !!line.waive;
+    const id = line.waive || (line.state !== 'warn' && line.mark && (!member || member.seat?.id)) ? `${keyOf(page)}|${member?.key ?? ''}|${line.key}` : null;
+    const turn = line.waive ? (done ? 'Mark as needed' : 'Mark as not needed') : done ? 'Mark as not done' : 'Mark as done';
     if (id) {
       steps.set(id, { line, page, member });
       const tick = el('button', 'scheduler-departures__tick');
@@ -344,7 +350,7 @@
       tick.dataset.hold = `tick:${id}`;
       tick.title = turn;
       tick.setAttribute('aria-label', `${turn}: ${of}`);
-      const hint = svgUse(done ? MARKS.todo : '#m-check_circle', 16);
+      const hint = svgUse(waived ? MARKS.warn : line.state === 'todo' || line.state === 'warn' ? '#m-check_circle' : MARKS.todo, 16);
       hint.classList.add('scheduler-departures__hint');
       tick.append(mark, hint);
       row.append(tick, label);
@@ -381,6 +387,15 @@
         end.title = [line.value, when].filter(Boolean).join(DOT);
         row.appendChild(end);
       }
+      // The warning's press in words, where no pointer can hover over it.
+      if (id && line.state === 'warn') {
+        const say = el('button', 'rux--link scheduler-departures__say', 'Not needed');
+        say.type = 'button';
+        say.dataset.step = id;
+        say.setAttribute('aria-hidden', 'true');
+        say.tabIndex = -1;
+        row.appendChild(say);
+      }
       const who = line.state === 'done' ? staff.get(line.by) : null;
       if (who) {
         /* A face drawn shows initials until its photo loads, so one already
@@ -406,7 +421,7 @@
       yes.type = 'button';
       yes.dataset.answer = 'yes';
       yes.dataset.hold = `yes:${id}`;
-      ask.append(el('span', null, `${turn}?`), no, yes);
+      ask.append(el('span', null, line.waive ? (done ? 'Needed after all?' : 'Not needed?') : `${turn}?`), no, yes);
       row.appendChild(ask);
     }
     return row;
@@ -733,7 +748,8 @@
      down or up by one, as a read would draw them; the trip is then read
      again for the rest, and a refused write takes the line back. A leg's
      hotel is the board's to mark, which keeps the trip's history of it, so
-     the board is asked and the change comes back on the channel. */
+     the board is asked and the change comes back on the channel, and so is
+     a need the trip goes without, which is a column of the trip's. */
   // A line marked done in hand, as a read would draw it, and what is left one less.
   const markLine = (page, line, bus, me) => {
     Object.assign(line, { state: 'done', at: new Date().toISOString(), by: me?.id ?? null });
@@ -757,6 +773,14 @@
       drawLeg(key);
       focusHeld(`leg:${key}`);
       document.dispatchEvent(new CustomEvent('scheduler:open-trip', { detail: { href: new URL(tripHref(page, `&hotel=${done ? 'booked' : 'open'}`), location.href).href }, cancelable: true }));
+      return;
+    }
+    if (line.waive) {
+      asking = null;
+      drawLeg(key);
+      focusHeld(`leg:${key}`);
+      const asks = new URLSearchParams({ waive: line.waive, needed: done ? 'no' : 'yes' });
+      document.dispatchEvent(new CustomEvent('scheduler:open-trip', { detail: { href: new URL(tripHref(page, `&${asks}`), location.href).href }, cancelable: true }));
       return;
     }
     const me = await account.person().catch(() => null);

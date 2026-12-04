@@ -775,7 +775,8 @@ const window = {};
       const days = daysToGo(trip);
       if (trip.confirmed === false && days != null && days > setting.chaseDays) return [];
       if (trip.confirmed === false) waits.push('confirmation');
-      else if (price > 0 && (rung === 'pending' || rung === 'contract_signed')) waits.push('po');
+      // A trip the office does not chase for one before it leaves waits on none.
+      else if (price > 0 && (rung === 'pending' || rung === 'contract_signed') && !trip.po_not_needed) waits.push('po');
       if (!hasItinerary(trip) && !trip.itinerary_not_needed) waits.push('itinerary');
     }
     const soon = !!trip.start_date && (parseISO(trip.start_date) - parseISO(now)) / 864e5 <= BALANCE_DAYS;
@@ -2849,7 +2850,7 @@ const window = {};
     // A quote marked sent, which ends a placeholder and is the day the customer was last told.
     'quote_sent_price', 'quote_sent_on',
     // What the follow-up rules read: the money, the itinerary and the updates.
-    'quoted_price', 'itinerary_not_needed', 'contract_status', 'po_received', 'po_ref', 'po_amount', 'deposit_amount',
+    'quoted_price', 'itinerary_not_needed', 'po_not_needed', 'contract_status', 'po_received', 'po_ref', 'po_amount', 'deposit_amount',
     'date_paid', 'balance_paid', 'trip_payments(amount,date)', 'trip_pos(amount)', 'trip_documents(label,leg_id,route_id)',
     'trip_updates(created_at,kind)'].join(',');
   // What the other three rules read, of the trips leaving soon enough to be asked.
@@ -3235,7 +3236,7 @@ const window = {};
    which legs leave on a day, and for one leg its page, a block for the trip
    and a block for each bus, every status one line. A line is
 
-     { key, state, label, value, at, by, action, mark }
+     { key, state, label, value, at, by, action, mark, waive }
 
    `state` is `done`, `todo` or `warn`: done, the office's to do, or a
    problem sorted out somewhere else. `label` is a short name and `value` the
@@ -3247,7 +3248,10 @@ const window = {};
    is kept in, done or to do, for the panel to turn on where the step was
    done some other way and off where it was marked by mistake: on the seat
    for a crew member's line, on the trip's `trip_prep` row for the trip's,
-   and on the leg's own row for its hotel, which the board marks.
+   and on the leg's own row for its hotel, which the board marks. `waive` is
+   the trip's column that says a need is not needed, the itinerary, the
+   trip contact or the PO, deposit or payment before it leaves: a line
+   waived is done with Not needed, and one wanted has the column to set.
 
    The trip's lines are the whole trip's: confirmed, the itinerary received,
    No times where the leg's stops have none, the trip contact, what the
@@ -3282,7 +3286,7 @@ const window = {};
   const Week = window.SchedulerWeek;
   const Shape = window.SchedulerTripShape;
 
-  const line = (key, state, label, more = {}) => ({ key, state, label, value: null, at: null, by: null, action: null, mark: null, ...more });
+  const line = (key, state, label, more = {}) => ({ key, state, label, value: null, at: null, by: null, action: null, mark: null, waive: null, ...more });
   const one = v => (Array.isArray(v) ? v[0] ?? null : v ?? null);
   const usd = n => Number(n).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
   // A step a seat or the trip's prep row keeps: done with its stamp, or to do at `action` and kept in `column`.
@@ -3339,22 +3343,27 @@ const window = {};
     const handed = Shape.handedItineraries(trip, leg);
     const itinerary = handed.every(Boolean) ? [...handed].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0))[0] : null;
     if (itinerary) lines.push(line('itinerary', 'done', 'Itinerary', { value: 'Received', at: itinerary.created_at ?? null }));
-    else if (trip.itinerary_not_needed) lines.push(line('itinerary', 'done', 'Itinerary', { value: 'Not needed' }));
-    else lines.push(line('itinerary', 'warn', 'Itinerary', { value: 'Missing' }));
+    else if (trip.itinerary_not_needed) lines.push(line('itinerary', 'done', 'Itinerary', { value: 'Not needed', waive: 'itinerary_not_needed' }));
+    else lines.push(line('itinerary', 'warn', 'Itinerary', { value: 'Missing', waive: 'itinerary_not_needed' }));
     // Said only while it is true, as what the customer owes is: a leg with times has no line for them.
     if (!ToDo.hasTimes(trip, leg)) lines.push(line('times', 'warn', 'Times', { value: 'Missing' }));
 
-    if (!trip.contact_not_needed) {
-      const contact = Shape.contactsFor(trip, leg)[0] ?? null;
-      lines.push(contact ? line('contact', 'done', 'Contact', { value: contact.name || null })
-        : line('contact', 'warn', 'Contact', { value: 'Missing' }));
-    }
+    const contact = Shape.contactsFor(trip, leg)[0] ?? null;
+    if (contact) lines.push(line('contact', 'done', 'Contact', { value: contact.name || null }));
+    else if (trip.contact_not_needed) lines.push(line('contact', 'done', 'Contact', { value: 'Not needed', waive: 'contact_not_needed' }));
+    else lines.push(line('contact', 'warn', 'Contact', { value: 'Missing', waive: 'contact_not_needed' }));
 
-    // What the customer still owes, as follow-up.js counts it, with the figure.
-    const waits = FollowUp.waitsOf(trip);
+    /* What the customer still owes, as follow-up.js counts it, with the
+       figure. The PO, deposit or payment before the trip leaves can be
+       waived, and a waived one stays as a line done, so it can be wanted
+       again; the balance after it cannot. */
+    const waits = FollowUp.waitsOf({ ...trip, po_not_needed: false });
     const { remaining } = Billing.of(trip);
     for (const w of ['po', 'balance']) {
-      if (waits.includes(w)) lines.push(line(w, 'warn', OWED[w], { value: remaining > 0 ? `${usd(remaining)} due` : 'Due' }));
+      if (!waits.includes(w)) continue;
+      const waive = w === 'po' ? 'po_not_needed' : null;
+      lines.push(waive && trip.po_not_needed ? line(w, 'done', OWED[w], { value: 'Not needed', waive })
+        : line(w, 'warn', OWED[w], { value: remaining > 0 ? `${usd(remaining)} due` : 'Due', waive }));
     }
 
     // The office books the room only where the trip says so, by its tag or the older column.
@@ -3510,7 +3519,7 @@ const window = {};
     // The money, as follow-up.js reads it, for what the customer still owes.
     'quoted_price', 'contract_status', 'po_received', 'po_amount', 'deposit_amount', 'date_paid', 'balance_paid',
     'trip_payments(amount,date)', 'trip_pos(amount)', 'trip_updates(created_at,kind)',
-    'itinerary_not_needed', 'contact_not_needed',
+    'itinerary_not_needed', 'contact_not_needed', 'po_not_needed',
     'trip_reqs', 'vehicle_type',
     'booking_contact_name', 'contacts:booking_contact_id(id,name,phone,email)',
     // The legs, their routes and the day-of contacts, as trip-shape.js reads them.

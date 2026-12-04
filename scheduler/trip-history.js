@@ -83,6 +83,7 @@
     ['confirmed', 'Confirmed', 'boolean'],
     ['contact_not_needed', 'Contact required', 'inverseBoolean'],
     ['itinerary_not_needed', 'Itinerary required', 'inverseBoolean'],
+    ['po_not_needed', 'PO, deposit or payment required', 'inverseBoolean'],
     ['po_received', 'PO received', 'boolean'],
     ['invoiced', 'Invoiced', 'boolean'],
     ['qb_estimate', 'Estimate in QuickBooks', 'boolean'],

@@ -354,28 +354,29 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* WHAT THE WALL HOLDS, at its top from edge to edge and scrolling away
    with the covers, a place 128px tall, 80px under 56rem. A console's logo,
    in its own colours where it has them, stands there from the left, as
-   large as fits less 24px on every side, on the console's own two tones,
-   from brand/tones.json: the colour of its top blending into the darker
-   one of its foot, the same in every theme. A logo the theme's text would
-   not show on them takes the theme's inverse text colour, as library.js
-   finds, set as the place's colour so a button there keeps its own. A playlist's picture stands there instead, a square 80px a side,
+   large as fits less 24px on every side, on the console's two tones, from
+   brand/tones.json: its colour light at the top blending into it at
+   Spotify's darkness at the foot, the same in every theme. A logo's parts
+   the theme's text would not show on them take the theme's inverse text
+   colour, as library.js finds, set as the place's colour so a button
+   there keeps its own. A playlist's picture stands there instead, a square 80px a side,
    beside its name, Carbon's fourth heading, on the pane's own fill over a
    line in the subtle border's colour. */
 .games-console__logo { position: relative; flex: none; block-size: var(--games-place); min-inline-size: 0; display: flex; overflow: hidden; color: var(--rux-text-primary); margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; }
-.games-console--toned :is(.games-console__logo, .games-console__badge) { background: linear-gradient(in oklab to bottom, var(--games-tone-top), var(--games-tone-foot)); }
+.games-console--toned :is(.games-console__logo, .games-console__badge) { background: linear-gradient(in oklch to bottom, var(--games-tone-top), var(--games-tone-foot)); }
 .games-console--inverse :is(.games-console__logo, .games-console__badge) { color: var(--rux-text-inverse); }
 /* The tones run on under the logo, behind the row and the first covers,
-   and scroll away with them, as Spotify runs a playlist's colour: the
-   place blends in Oklch from the top's tone to the foot's deep one, which
-   library.js finds, keeping its colour where a shade toward the pane's
-   fill would grey it, and ends in an edge; from the edge a wash of the
-   deep tone fades to the pane's fill over 176px, starting a step fainter
-   than the place's foot. The wash is as strong as the row's secondary
-   words can stand on at 4.5 to 1, and at most 70%, as library.js finds for
-   each console and theme, so a light tone in a dark theme or a dark one in
-   a light theme runs on fainter. */
-.games-console--toned .games-console__logo { background: linear-gradient(in oklch to bottom, var(--games-tone-top), var(--games-tone-deep)); }
-.games-console--toned .games-games__scroll { background: linear-gradient(to bottom, color-mix(in srgb, var(--games-tone-deep) var(--games-tone-reach, 0%), transparent), transparent) 0 var(--games-place) / 100% 11rem no-repeat local; }
+   and scroll away with them, as Spotify runs an album's colour: the place
+   blends in Oklch, as Spotify blends, and ends in an edge; from the edge a wash of the foot's tone fades to the
+   pane's fill over 176px, starting a step fainter than the place's foot.
+   The wash is as strong as the row's secondary words can stand on at 4.5
+   to 1, and at most 70%, as library.js finds for each console and theme,
+   so a light tone in a dark theme or a dark one in a light theme runs on
+   fainter. The logo stands off the place as Spotify's cover stands off
+   its hero, by the shadow Spotify gives it, 8px down and 24px soft, in the
+   theme's shadow colour. */
+.games-console--toned .games-games__scroll { background: linear-gradient(to bottom, color-mix(in srgb, var(--games-tone-foot) var(--games-tone-reach, 0%), transparent), transparent) 0 var(--games-place) / 100% 11rem no-repeat local; }
+.games-console--toned .games-option--logo .games-mark { filter: drop-shadow(0 .5rem 1.5rem var(--rux-shadow)); }
 .games-option--logo { position: relative; inline-size: 100%; block-size: 100%; padding: var(--rux-spacing-06); }
 /* The logo is placed over its place, not laid out in it, so the place's
    size is the pane's and no logo's. */

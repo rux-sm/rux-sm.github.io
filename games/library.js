@@ -376,35 +376,23 @@
     $('games-handhelds-head').hidden = $('games-handhelds').hidden = !hand.length;
     renderConsole();
   }
-  // A CONSOLE'S TONES, from brand/tones.json: the colour of its top and the
-  // darker one of its foot, which its logo's place over its games, and the
-  // small one in the row under it, blend from one to the other; a console
-  // with none, and a playlist, stand on the wall's own layer. The logo is
-  // drawn in whichever of the theme's two text colours, its own or its
-  // inverse, shows better on the top tone. Over the games the place blends
-  // down to the foot's deep tone: the foot moved 35% of the way to the
-  // wall's lightness, in Oklab, keeping its colour, as Spotify's own hero
-  // ends; and the deep tone runs on under the place as a wash on the wall's
-  // layer, as strong as the row's secondary words can stand on at 4.5 to 1,
-  // at most 70%; all again when the theme changes.
+  // A CONSOLE'S TONES, from brand/tones.json: its colour light at the top
+  // and at Spotify's darkness at the foot, which its logo's place over its
+  // games, and the small one in the row under it, blend from one to the
+  // other; a console with none, and a playlist, stand on the wall's own
+  // layer. The logo's parts in the text colour take whichever of the
+  // theme's two text colours, its own or its inverse, shows better on the
+  // foot's tone, so white on every console, as Spotify's titles are, and
+  // the logo's shadow lifts them off a light top. The foot's tone runs on under
+  // the place as a wash on the wall's layer, as strong as the row's
+  // secondary words can stand on at 4.5 to 1, at most 70%; both again when
+  // the theme changes.
   let tones = {};
   fetch('brand/tones.json').then(r => (r.ok ? r.json() : {})).then(read => { tones = read; toneTile(); })
     .catch(error => console.error(error));
   const lightOf = ([r, g, b]) => [r, g, b].map(v => v / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
     .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
   const shows = (a, b) => (Math.max(lightOf(a), lightOf(b)) + 0.05) / (Math.min(lightOf(a), lightOf(b)) + 0.05);
-  // sRGB to Oklab and back, by Björn Ottosson's published matrices.
-  const labOf = rgb => {
-    const [r, g, b] = rgb.map(v => v / 255).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-    const [l, m, s] = [[0.4122214708, 0.5363325363, 0.0514459929], [0.2119034982, 0.6806995451, 0.1073969566], [0.0883024619, 0.2817188376, 0.6299787005]]
-      .map(([x, y, z]) => Math.cbrt(x * r + y * g + z * b));
-    return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
-  };
-  const rgbOf = ([L, a, b]) => {
-    const [l, m, s] = [L + 0.3963377774 * a + 0.2158037573 * b, L - 0.1055613458 * a - 0.0638541728 * b, L - 0.0894841775 * a - 1.291485548 * b].map(v => v ** 3);
-    return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s]
-      .map(v => Math.min(1, Math.max(0, v))).map(v => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)));
-  };
   function toneTile() {
     const tile = $('games-wall');
     const pair = playlist ? null : tones[chosen];
@@ -415,13 +403,10 @@
     tile.append(probe);
     const colourOf = value => { probe.style.color = value; return (getComputedStyle(probe).color.match(/[\d.]+/g) ?? [0, 0, 0]).slice(0, 3).map(Number); };
     const own = colourOf('var(--rux-text-primary)'), inverse = colourOf('var(--rux-text-inverse)');
-    tile.classList.toggle('games-console--inverse', Boolean(pair) && shows(inverse, colourOf(pair[0])) > shows(own, colourOf(pair[0])));
     const fill = colourOf('var(--rux-layer-01)'), words = colourOf('var(--rux-text-secondary)'), foot = pair ? colourOf(pair[1]) : fill;
-    const [L, a, b] = labOf(foot);
-    const deep = rgbOf([L + (labOf(fill)[0] - L) * 0.35, a, b]);
-    tile.style.setProperty('--games-tone-deep', pair ? `rgb(${deep.join(' ')})` : '');
+    tile.classList.toggle('games-console--inverse', Boolean(pair) && shows(inverse, foot) > shows(own, foot));
     // The wash lies over the wall's layer in sRGB, as the stylesheet lays it.
-    const washOf = share => fill.map((v, i) => Math.round(v + (deep[i] - v) * share / 100));
+    const washOf = share => fill.map((v, i) => Math.round(v + (foot[i] - v) * share / 100));
     let reach = 70;
     while (reach > 0 && shows(words, washOf(reach)) < 4.5) reach -= 5;
     tile.style.setProperty('--games-tone-reach', pair ? `${reach}%` : '');

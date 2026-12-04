@@ -13,9 +13,9 @@
    its buses; then who, the customer and the person. Open, it holds the
    person's email and phone, the route, the passengers, its notes as a list
    and who added it, then Email, Start trip, which opens the trip editor
-   filled in from the row as a draft, and Close, a menu of why: Booked,
-   Contacted or Not needed. Close says so in a toast whose Undo opens it
-   again. One row is open at a time.
+   filled in from the row as a draft, Edit, which opens its form in the
+   row, and Close, a menu of why: Booked, Contacted or Not needed. Close
+   says so in a toast whose Undo opens it again. One row is open at a time.
 
    The count on Waiting is its rows with a bus free, a dot on the button. A
    change to a row arrives on the `scheduler-waiting` channel, and a change to
@@ -83,6 +83,7 @@
   let rows = [];
   let staff = new Map();
   let openId = null;
+  let editingId = null;     // the row whose form is open
   let shown = false;
   let failure = '';
   let known = false;
@@ -218,6 +219,13 @@
     const start = button(row.thread_url ? 'rux--btn--ghost' : 'rux--btn--primary', 'Start trip');
     start.addEventListener('click', () => startTrip(row, start));
     bar.appendChild(start);
+    const edit = button('rux--btn--ghost', 'Edit');
+    edit.addEventListener('click', () => {
+      editingId = row.id;
+      draw();
+      list.querySelector('.scheduler-to-do__form input')?.focus();
+    });
+    bar.appendChild(edit);
     const closeButton = el('button', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm rux--menu-button__trigger scheduler-to-do__end', 'Close');
     closeButton.type = 'button';
     closeButton.setAttribute('aria-haspopup', 'menu');
@@ -232,6 +240,105 @@
     const outer = el('li', 'scheduler-to-do__row');
     outer.appendChild(items);
     return outer;
+  }
+
+  /* A row's form, in the row, as a task's is: Design's fields on its third
+     layer. An empty field is stored as none; the days and the person are
+     needed. */
+  let fieldSeq = 0;
+  function field(labelText, control) {
+    const id = `scheduler-waiting-f-${++fieldSeq}`;
+    control.id = id;
+    const label = el('label', 'rux--label', labelText);
+    label.htmlFor = id;
+    if (control.tagName === 'TEXTAREA') {
+      const labelWrap = el('div', 'rux--text-area__label-wrapper');
+      labelWrap.appendChild(label);
+      const wrap = el('div', 'rux--text-area__wrapper');
+      wrap.appendChild(control);
+      const item = el('div', 'rux--form-item');
+      item.append(labelWrap, wrap);
+      return item;
+    }
+    if (control.type === 'checkbox') {
+      control.className = 'rux--checkbox';
+      const item = el('div', 'rux--form-item rux--checkbox-wrapper');
+      label.className = 'rux--checkbox-label';
+      label.replaceChildren(el('div', 'rux--checkbox-label-text', labelText));
+      item.append(control, label);
+      return item;
+    }
+    const item = el('div', 'rux--form-item rux--text-input-wrapper');
+    const labelWrap = el('div', 'rux--text-input__label-wrapper');
+    labelWrap.appendChild(label);
+    const outer = el('div', 'rux--text-input__field-outer-wrapper');
+    const inner = el('div', 'rux--text-input__field-wrapper');
+    inner.appendChild(control);
+    outer.appendChild(inner);
+    item.append(labelWrap, outer);
+    return item;
+  }
+  const input = (type, value, max) => {
+    const i = el('input', type === 'checkbox' ? '' : 'rux--text-input rux--layout--size-sm');
+    i.type = type;
+    if (type === 'checkbox') i.checked = !!value;
+    else i.value = value ?? '';
+    if (max) { if (type === 'number') i.max = String(max); else i.maxLength = max; }
+    if (type === 'number') i.min = '1';
+    return i;
+  };
+
+  function editForm(row) {
+    const li = el('li', 'scheduler-to-do__row scheduler-to-do__row--editing');
+    const form = el('form', 'scheduler-to-do__form rux--layer-three rux--stack-vertical rux--stack-scale-4');
+    const f = {
+      customer: input('text', row.customer, 120), contact_name: input('text', row.contact_name, 120),
+      contact_email: input('email', row.contact_email, 200), contact_phone: input('tel', row.contact_phone, 40),
+      first_day: input('date', row.first_day), last_day: input('date', row.last_day),
+      bus_count: input('number', row.bus_count, 20), passengers: input('number', row.passengers, 1000),
+      pickup: input('text', row.pickup, 200), destination: input('text', row.destination, 200),
+      third_party: input('checkbox', row.third_party),
+    };
+    f.contact_name.required = f.first_day.required = f.last_day.required = f.bus_count.required = true;
+    const notes = el('textarea', 'rux--text-area');
+    notes.rows = 4;
+    notes.maxLength = 1000;
+    notes.value = row.notes || '';
+    const bar = el('div', 'scheduler-to-do__buttons');
+    const cancel = button('rux--btn--ghost', 'Cancel');
+    cancel.classList.add('scheduler-to-do__end');
+    const save = button('rux--btn--primary', 'Save');
+    save.type = 'submit';
+    bar.append(cancel, save);
+    form.append(field('Customer', f.customer), field('Person', f.contact_name), field('Email', f.contact_email),
+      field('Phone', f.contact_phone), field('First day', f.first_day), field('Last day', f.last_day),
+      field('Buses', f.bus_count), field('Passengers', f.passengers), field('From', f.pickup), field('To', f.destination),
+      field('Third party, after direct customers', f.third_party), field('Notes', notes), bar);
+
+    const shut = () => { editingId = null; draw(); };
+    cancel.addEventListener('click', shut);
+    form.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); shut(); } });
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (f.last_day.value < f.first_day.value) { f.last_day.setCustomValidity('The last day is before the first.'); f.last_day.reportValidity(); return; }
+      const text = i => i.value.trim() || null;
+      const fields = {
+        customer: text(f.customer), contact_name: f.contact_name.value.trim(), contact_email: text(f.contact_email),
+        contact_phone: text(f.contact_phone), first_day: f.first_day.value, last_day: f.last_day.value,
+        bus_count: Number(f.bus_count.value), passengers: f.passengers.value ? Number(f.passengers.value) : null,
+        pickup: text(f.pickup), destination: text(f.destination), third_party: f.third_party.checked,
+        notes: notes.value.split('\n').map(x => x.trim()).filter(Boolean).join('\n') || null,
+      };
+      save.disabled = true;
+      const { error } = await client.from('waiting_requests').update(fields).eq('id', row.id);
+      if (error) { failure = `That was not saved. ${error.message}`; save.disabled = false; draw(); return; }
+      editingId = null;
+      failure = '';
+      await load();
+    });
+    f.last_day.addEventListener('input', () => f.last_day.setCustomValidity(''));
+    li.appendChild(form);
+    return li;
   }
 
   const body = el('div', 'rux--stack-vertical rux--stack-scale-5 scheduler-to-do__body');
@@ -260,11 +367,16 @@
   function draw() {
     error.textContent = failure;
     error.hidden = !failure;
+    // A redraw somebody else's change caused would empty a form being typed in, so it waits for the form to shut.
+    if (editingId && document.activeElement?.closest?.('.scheduler-to-do__form') && list.contains(document.activeElement)) {
+      document.dispatchEvent(new CustomEvent('scheduler:waiting-summary'));
+      return;
+    }
     if (!rows.length) list.replaceChildren(el('p', 'scheduler-to-do__none', known ? 'Nobody is waiting.' : 'Loading…'));
     else {
       const ul = el('ul', 'scheduler-to-do__rows');
       ul.setAttribute('role', 'list');
-      for (const row of rows) ul.appendChild(rowOf(row));
+      for (const row of rows) ul.appendChild(row.id === editingId ? editForm(row) : rowOf(row));
       list.replaceChildren(ul);
     }
     document.dispatchEvent(new CustomEvent('scheduler:waiting-summary'));
@@ -283,6 +395,7 @@
   function open({ resume = false } = {}) {
     shown = true;
     if (!resume) openId = null;
+    editingId = null;
     load();
   }
   function close() { shown = false; }

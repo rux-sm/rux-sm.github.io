@@ -231,7 +231,7 @@ Deno.serve(
     [withOAuthProtectedResource(), withSupabase({ auth: 'user' })],
     async (req, { supabase }) => {
       const handler = createMcpHandler(() => {
-        const server = new McpServer({ name: 'scheduler', version: '0.9.0' })
+        const server = new McpServer({ name: 'scheduler', version: '0.10.0' })
 
         server.registerTool(
           'find_trips',
@@ -744,7 +744,7 @@ Deno.serve(
           },
         )
 
-        // The waiting list. These two touch `waiting_requests` and nothing else. A row a tool adds is an
+        // The waiting list. These three touch `waiting_requests` and nothing else. A row a tool adds is an
         // agent's, which the database stamps as Ruxbot's with the signed-in person beside it.
         const WAITING_SHOWS = 'It shows in Waiting on the scheduler\'s board, and leads it with Bus free once a bus frees up on its days.'
 
@@ -753,7 +753,7 @@ Deno.serve(
           {
             title: 'Add a customer to the waiting list',
             description:
-              'Keep a customer the office told was fully booked, by their days, so when a bus frees up on them the office sees who to reach. Add one only once the fully booked reply has gone out. With a thread_key, a second call for the same thread changes the open row rather than adding a copy, and changes only the parts it gives. find_availability lists the rows whose days it is asked about, and needs_attention the ones whose buses are free now.',
+              'Keep a customer the office told was fully booked, by their days, so when a bus frees up on them the office sees who to reach. Add one only once the fully booked reply has gone out. With a thread_key, a second call for the same thread changes the open row rather than adding a copy, and changes only the parts it gives. A group already waiting, asked for again through someone else such as a reseller, is not added again: change its row with change_waiting. find_availability lists the rows whose days it is asked about, and needs_attention the ones whose buses are free now.',
             inputSchema: z.object({
               contact_name: z.string().min(1).max(120).describe('The person who asked.'),
               customer: z.string().min(1).max(120).optional().describe('The school, company or group, as the scheduler names customers, such as "School Name (ECISD)".'),
@@ -794,6 +794,44 @@ Deno.serve(
             const added = orThrow(await supabase.from('waiting_requests')
               .insert({ ...given, thread_key: input.thread_key ?? null, source: 'agent' }).select('*').single())
             return answer({ added: true, row: waitingWords(added), next: WAITING_SHOWS })
+          },
+        )
+
+        server.registerTool(
+          'change_waiting',
+          {
+            title: 'Change a waiting-list row',
+            description:
+              'Change an open waiting-list row by its id, from find_availability or needs_attention: its customer, person, email, phone, days, buses, vehicle type, passengers, route, whether it is a third party, its notes or its thread. Only what you give is changed; notes replace the row\'s notes, so give them whole. A request for a group already waiting, coming through someone else such as a reseller, changes that group\'s row rather than adding another.',
+            inputSchema: z.object({
+              id: z.string().uuid(),
+              customer: z.string().min(1).max(120).nullable().optional(),
+              contact_name: z.string().min(1).max(120).optional(),
+              contact_email: z.string().max(200).nullable().optional(),
+              contact_phone: z.string().max(40).nullable().optional(),
+              first_day: ISO_DATE.optional(),
+              last_day: ISO_DATE.optional(),
+              bus_count: z.number().int().min(1).max(20).optional(),
+              vehicle_type: z.string().max(40).nullable().optional().describe('A type from list_buses, or null for a coach.'),
+              passengers: z.number().int().min(1).max(1000).nullable().optional(),
+              pickup: z.string().max(200).nullable().optional(),
+              destination: z.string().max(200).nullable().optional(),
+              third_party: z.boolean().optional(),
+              notes: z.string().min(1).max(1000).nullable().optional().describe('The row\'s notes in full, short lines, or null for none.'),
+              thread_url: z.string().url().max(500).nullable().optional(),
+            }),
+          },
+          async ({ id, notes, ...rest }) => {
+            const row = orThrow(await supabase.from('waiting_requests').select('id, closed_at, first_day, last_day').eq('id', id).maybeSingle())
+            if (!row) throw new Error('No such waiting-list row, or it is not one you can see.')
+            if (row.closed_at) throw new Error('That row is closed. Add the customer again if they are waiting once more.')
+            const patch: Record<string, unknown> = Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined))
+            if (typeof patch.contact_name === 'string') patch.contact_name = patch.contact_name.trim()
+            if (notes !== undefined) patch.notes = notes === null ? null : detailLines(notes)
+            if (!Object.keys(patch).length) throw new Error('Nothing to change.')
+            if (String(patch.last_day ?? row.last_day) < String(patch.first_day ?? row.first_day)) throw new Error('last_day would be before first_day.')
+            const changed = orThrow(await supabase.from('waiting_requests').update(patch).eq('id', id).select('*').single())
+            return answer({ changed: true, row: waitingWords(changed), next: WAITING_SHOWS })
           },
         )
 

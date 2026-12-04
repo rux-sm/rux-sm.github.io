@@ -23,8 +23,11 @@ Each person does this on their own Claude plan, with their own staff account.
 3. Press **Connect**. It sends you to the site's own Allow screen, which names
    what is being asked for. Approve it.
 
-When the connector gains a tool, a new chat lists it. A chat already open
-keeps the tools it started with.
+The Claude app keeps its own copy of the connector's tools and hands it to
+every new chat and Claude Code session, so a tool the connector gains shows
+only once that copy is renewed: in the Claude app, **Settings → Connectors**,
+open **rux scheduler**, press **Disconnect**, then **Connect** and approve it
+again. A chat already open keeps the tools it started with.
 
 An account that cannot open the scheduler is refused, because the connector
 queries as whoever signed in.
@@ -152,9 +155,12 @@ however the bus came free. Ask in plain words:
 
 - who is waiting in March
 - is a bus free for anyone waiting
+- add 44 passengers to the Orlando group on the waiting list
 - take Harlingen off the waiting list, they booked
 
-Asked about free buses on a day, Claude names anyone waiting on it, and a
+The same group asked for again through someone else, such as a reseller,
+changes its row rather than adding a second. Asked about free buses on a
+day, Claude names anyone waiting on it, and a
 customer waiting gets first call on a bus that frees up, a direct customer
 before a third party. A row past its first day leaves the list by itself.
 

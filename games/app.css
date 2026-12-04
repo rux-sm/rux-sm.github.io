@@ -417,19 +417,28 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    label, in rows of Carbon's large height, and About, a card each; then the strip at its foot, under a line, only while it has
    something to say. The pane scrolls where the window is shorter than
    it. */
-.games-game { grid-area: game; position: relative; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; overflow-y: auto; }
+.games-game { --games-title: 3rem; grid-area: game; position: relative; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; overflow-y: auto; }
 /* Under 65.25rem the pane stands over the wall's right side. */
 @media (max-width: 65.23rem) {
   .games-game { position: fixed; inset-block: calc(var(--games-header, 3rem) + var(--rux-spacing-05)) calc(var(--rux-spacing-02) + var(--games-foot) + var(--frame-safe-bottom)); inset-inline-end: var(--rux-spacing-05); inline-size: min(22.5rem, 100vw - 2 * var(--rux-spacing-05)); z-index: 5; box-shadow: 0 2px 6px var(--rux-shadow), -1px 0 0 var(--rux-border-subtle-01); }
 }
 .games-game > * { flex: none; }
 .games-game > .games-strip { margin-block-start: auto; padding: var(--rux-spacing-05); border-block-start: 1px solid var(--rux-border-subtle-01); }
-/* The game's name in words, Carbon's third heading, wrapping whole, over
-   who made it, in the secondary text colour, 16px in from the pane's
-   edges; at the row's end, level with the name, Favorite, Design's small
-   ghost icon button, its star filled while the game is one. */
-.games-game__title { display: flex; align-items: center; gap: var(--rux-spacing-03); padding: var(--rux-spacing-05) var(--rux-spacing-03) 0 var(--rux-spacing-05); min-inline-size: 0; }
-.games-game__words { flex: 1; min-inline-size: 0; }
+/* THE GAME'S ROW, at the pane's top and staying there as the pane
+   scrolls, 48px tall, as Spotify's pane's row: the game's name in words,
+   Carbon's compact heading on one line, cut short with an ellipsis, 16px
+   in from the pane's edge, and at its end Favorite, Design's small ghost
+   icon button, its star filled while the game is one. At the pane's top it
+   stands over the picture, which runs up under it, on a wash of the pane's
+   fill fading down so the name reads over any picture; once the pane
+   scrolls it takes the pane's fill and a line in the subtle border's
+   colour along its foot, on Carbon's productive curve over fast-02. */
+.games-game__title { position: sticky; inset-block-start: 0; z-index: 1; display: flex; align-items: center; gap: var(--rux-spacing-03); block-size: var(--games-title); padding-inline: var(--rux-spacing-05) var(--rux-spacing-03); min-inline-size: 0; background: linear-gradient(to bottom, color-mix(in srgb, var(--rux-layer-01) 70%, transparent), transparent); }
+.games-game__title::before, .games-game__title::after { content: ""; position: absolute; opacity: 0; transition: opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-game__title::before { inset: 0; z-index: -1; background: var(--rux-layer-01); border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; }
+.games-game__title::after { inset: auto 0 0; block-size: 1px; background: var(--rux-border-subtle-01); }
+.games-game--past .games-game__title::before, .games-game--past .games-game__title::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .games-game__title::before, .games-game__title::after { transition: none; } }
 .games-game__fav { flex: none; }
 .games-game__fav[hidden] { display: none; }
 /* ABOUT, under the controllers: a line a fact, its name in the secondary
@@ -442,9 +451,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-about__row dt { color: var(--rux-text-secondary); }
 .games-about__row dd { color: var(--rux-text-primary); overflow-wrap: anywhere; }
 .games-about__more { margin-block: var(--rux-spacing-03) var(--rux-spacing-05); }
-.games-game__name { font-size: var(--rux-heading-03-font-size); font-weight: var(--rux-heading-03-font-weight); line-height: var(--rux-heading-03-line-height); letter-spacing: var(--rux-heading-03-letter-spacing); color: var(--rux-text-primary); overflow-wrap: anywhere; }
-.games-game__by { font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
-.games-game__by:empty { display: none; }
+.games-game__name { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-heading-compact-02-font-size); font-weight: var(--rux-heading-compact-02-font-weight); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); color: var(--rux-text-primary); }
 /* In one column, under 56rem, the consoles' pane is as tall as what it
    holds and scrolls nothing, so its row is never squeezed. */
 @media (max-width: 55.98rem) {
@@ -484,16 +491,14 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   fill: currentColor;
 }
 
-/* THE CHOSEN GAME'S PICTURE, at the top of its pane from edge to edge,
-   tall, as Spotify's pane stands its art: 4 wide by 5 tall, the fan art or
-   the clip filling it and cut at its sides, fading over its lower half
-   into the pane's own fill, and over that foot the game's name and who
-   made it, beside Favorite; none where libretro has none, the name then
-   at the pane's top, and the art faded where this Mac lacks the game. The
-   picture and the name share one cell, the name standing on its foot. */
-.games-chosen { --games-art-down: linear-gradient(to bottom, rgb(0 0 0) 45%, transparent); position: relative; z-index: 0; min-inline-size: 0; border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; display: grid; grid-template-areas: "hero"; }
-.games-chosen > * { grid-area: hero; }
-.games-chosen > .games-game__title { align-self: end; }
+/* THE CHOSEN GAME'S PICTURE, under the game's row from the pane's edge to
+   edge, tall, as Spotify's pane stands its art: 4 wide by 5 tall, the fan
+   art or the clip filling it and cut at its sides, fading over its last
+   two fifths into the pane's own fill; it runs up under the row, so the pane's
+   top is the picture's; none where libretro has none, and the art faded
+   where this Mac lacks the game. */
+.games-chosen { --games-art-down: linear-gradient(to bottom, rgb(0 0 0) 60%, transparent); position: relative; z-index: 0; min-inline-size: 0; border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; }
+.games-game:has(.games-chosen__art img[src]) > .games-chosen { margin-block-start: calc(-1 * var(--games-title)); }
 /* A CARD each, Controllers and About, as Spotify's pane holds its parts:
    a layer up from the pane, the theme's corner for an item, 16px in from
    the pane's sides and 16px apart, its rows from edge to edge of it. */

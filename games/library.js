@@ -1016,7 +1016,7 @@
       waitClip();
       const g = game;
       showWhenLoaded(g, art, none => R.backdrop(g, none), () => settle(art));
-      $('games-chosen-name').textContent = nameOf(g);
+      $('games-chosen-name').textContent = $('games-chosen-name').title = nameOf(g);
       // The bar's square is the logo again; a game with no logo has no square.
       const square = $('games-foot-logo');
       showWhenLoaded(g, square, none => Object.assign(R.logo(g, none), { alt: '' }), () => settle(square));
@@ -1297,7 +1297,6 @@
     const inWay = stateOf(game.system) === 'away' && !isHere(game) ? `Download sets up the ${R.systemName(game.system)} too`
       : stands(game).state === 'failed' ? stands(game).error : '';
     const { facts } = info.get(keyOf(game)) ?? {};
-    $('games-chosen-by').textContent = facts?.developer ?? '';
     $('games-foot-by').textContent = $('games-foot-by').title = (paneShown() ? '' : barSaid) || inWay || (facts?.developer ?? '');
     // ABOUT, in the game's pane: when it was last played and for how long
     // in all, how many saves it has, its version, genre and players, a line
@@ -2580,6 +2579,9 @@
   // pass under it.
   const wallBox = $('games-games').parentElement;
   wallBox.addEventListener('scroll', () => wallBox.classList.toggle('games-games__scroll--past', wallBox.scrollTop > $('games-console-logo').offsetHeight), { passive: true });
+  // The game's pane's top row takes the pane's fill once the pane scrolls.
+  const gameBox = $('games-game');
+  gameBox.addEventListener('scroll', () => gameBox.classList.toggle('games-game--past', gameBox.scrollTop > 0), { passive: true });
   $('games-games').addEventListener('keydown', e => {
     const at = e.target.closest?.('.games-cover');
     if (!at || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;

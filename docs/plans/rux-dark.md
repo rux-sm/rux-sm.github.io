@@ -56,7 +56,7 @@ What it is made of:
 ## Questions
 
 - **Who gets it by default?** Today a page with no saved theme opens in
-  Carbon White. Rux Dark for everyone, including the scheduler's office and
+  Carbon's Gray 100. Rux Dark for everyone, including the scheduler's office and
   LN Guide's readers, or only for you?
 - **Does Rux Dark stand on its own, or keep borrowing from Geist Dark?**
   About two thirds of its component rules are shared with Geist Dark, so a

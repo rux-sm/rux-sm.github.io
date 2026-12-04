@@ -16,6 +16,23 @@ needs, a skill line included, goes back to its session.
 The manager's own session is titled `Task Manager`, so rux finds it in the
 sidebar under one name every day.
 
+## Starting the day
+
+**One `Task Manager` session serves every day, cleared each morning rather
+than replaced,** because its session id names the notes folder that holds
+the board, and the thread sessions it started report to that id. rux types
+`/clear` in it, since a pinned session cannot be cleared by a tool, and then
+"start the day". The manager then:
+
+1. Loads this skill and reads the board file before anything else.
+2. Reads each Needs rux row waiting on a send, as clean up does in
+   "Archiving", and moves the rows whose draft went out.
+3. Archives the Done rows, as "Archiving" says.
+4. Checks the inbox, read-only, as "check inbox" does in "Input": new mail
+   on a board thread goes to its session, and other threads asking the
+   office for work get New rows for rux to pick.
+5. Prints the board and the one numbered list of open questions.
+
 ## Input
 
 - **A Missive link is the whole request.** rux pastes
@@ -36,13 +53,25 @@ sidebar under one name every day.
 - **One session per thread.** A link whose id is already on the board goes
   to that thread's session with `SendMessage`, since it already has the
   context; only a new id starts a session.
-- **"Check inbox" or "review inbox" is read-only here.** The manager reads
-  what changed, as "Reading threads" says, routes new mail on a board thread
-  to its session, and lists the other threads that ask the office for work;
-  a session starts for each one rux picks. It adds no row to the scheduler's
-  Tasks list, because rux keeps the pending list in this session; the
-  `inbox-review` skill, which writes Tasks rows, runs only when he asks for
-  the Tasks list.
+- **"Check inbox" or "review inbox" refreshes the board, read-only.** The
+  manager lists the team inbox, `get_conversations` with `mailbox_id`
+  `unassigned` and `include_content` false, following `next_cursor` until
+  `has_more` is false, and matches each thread to the board by its
+  conversation id. A thread not on the board is read, alone or through a
+  subagent as "Reading threads" says, and gets a New row; mail that is not
+  the office's work, such as a receipt, a newsletter or a vendor's notice,
+  gets no row. New mail on a board thread goes to its session. It adds no
+  row to the scheduler's Tasks list, because rux keeps the pending list in
+  this session; the `inbox-review` skill, which writes Tasks rows, runs only
+  when he asks for the Tasks list.
+- **An hourly check refreshes the list without rux.** A scheduled task,
+  `inbox-check`, runs on the hour from 8 to 5 on weekdays and writes the
+  inbox's threads not on the board to a Markdown file named inbox-new in
+  the manager's notes folder. The manager reads that file at the start of every turn, gives each
+  thread there a New row as above, and empties the file.
+- **A New row starts a session only on rux's word,** such as "start 2, 4",
+  because a session costs a model's work and rux may be handling the thread
+  himself.
 
 ## Starting a session
 
@@ -93,7 +122,7 @@ holds only the first 400 characters:
     1. ...
     Skill: a line added to the `trips` skill or its `rules.md` and its commit, or the line proposed.
 
-`STATE` is one of the board's four. A turn with no questions says
+`STATE` is one of the board's states after New. A turn with no questions says
 `Questions: none`; the `Skill:` line is there only when there is one.
 
 ## The board
@@ -103,6 +132,9 @@ The manager reprints the board whenever a state changes, newest thread last:
 | Session | Trip | State | Next |
 | :--- | :--- | :--- | :--- |
 
+- **New** — in the team inbox, with no session yet. Its Session cell is the
+  thread's subject and its Next cell one line of what it asks, such as
+  "quote, May 14–17, 40 pax".
 - **Working** — the session is on it.
 - **Needs rux** — a question only he can answer, or an unsent draft. A
   session with any draft not yet sent is Needs rux, whatever it reports,
@@ -124,7 +156,8 @@ Claude, side-session-notes, in a folder named for the manager's session id;
 it is rewritten whenever the board is reprinted. Each row there also holds
 the thread's full conversation id and the session's full id, because a long
 conversation is summarized and the summary keeps neither; after a summary,
-the manager reads the file before anything else.
+or after the morning's clear, the manager reads the file before anything
+else.
 
 ## Answers
 

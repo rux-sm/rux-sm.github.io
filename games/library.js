@@ -1016,6 +1016,10 @@
       waitClip();
       const g = game;
       showWhenLoaded(g, art, none => R.backdrop(g, none), () => settle(art));
+      // The game's logo stands under its name in words, so it is named for
+      // nothing; a game with no logo has its picture alone.
+      const logo = $('games-chosen-logo');
+      showWhenLoaded(g, logo, none => Object.assign(R.logo(g, none), { alt: '' }), () => settle(logo));
       $('games-chosen-name').textContent = $('games-chosen-name').title = nameOf(g);
       // The bar's square is the logo again; a game with no logo has no square.
       const square = $('games-foot-logo');

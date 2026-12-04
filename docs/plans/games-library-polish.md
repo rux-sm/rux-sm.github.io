@@ -17,8 +17,8 @@ everything about the chosen game: its saves, its notes and its facts.
 - **Corners come from the theme,** through the two tokens
   `design/docs/choices.md` gives under Corners. A button keeps the corner
   its theme already gives it.
-- **No theme is changed by this plan.** What Games sets for a theme, its
-  Rux 100 block among it, is `theme-consistency.md`'s to move.
+- **No theme is changed by this plan.** Games follows each theme as Design
+  draws it, Rux 100 included.
 - **Scheduler keeps `--scheduler-surface-radius`.** Moving it to the tokens
   is not part of this plan.
 - **Type sizes are Carbon's tokens and their order is Spotify's:** one

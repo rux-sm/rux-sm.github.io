@@ -14,6 +14,8 @@ them by the same rule in every theme, and no app re-sets one.
 - **Updating a theme is a Design task of its own.** Work on an app's page
   does not change a theme's tokens; where the page and the theme disagree,
   the page follows the theme.
+- **Carbon's four themes are the base, and every other theme changes the
+  same tokens.** A theme gains no token of its own and no app re-sets one.
 - **An app sets no Design token.** What an app needs that a theme lacks is
   asked of the theme here, for every app.
 - **A theme's tokens are in `design/css/rux-theme.css`,** and
@@ -40,15 +42,9 @@ them by the same rule in every theme, and no app re-sets one.
   `--frame-radius-item` are said for Ant dark, Geist dark and Apple in the
   component file, and only Games reads them. Suggested: keep them, move
   them to the theme file with the tokens, and say them for every theme.
-- **Is Rux 100's pane a gray 100 card on a black page in every app?**
-  Games says so for itself. Suggested: decide it here with Rux 100's
-  corners, since both are the theme's.
 
 ## Tasks
 
-- [ ] Take Games' Rux 100 block out of `games/theme.css`: 28 Design tokens
-      re-set at the theme's root, its 8px gap and its 8px pane corner, each
-      moved into the theme or dropped as the third question is answered.
 - [ ] Say each theme's corners once, as tokens, where 105 lines write a
       size each, and its control height, which three rules set on the theme
       and two parts together.

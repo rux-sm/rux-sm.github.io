@@ -85,7 +85,3 @@
 #games-sort .rux--dropdown--inline .rux--list-box__menu { min-inline-size: max-content; }
 #games-sort .rux--list-box--expanded .rux--list-box__menu { max-block-size: calc(var(--rux-layout-size-height-local) * 7); }
 
-/* IN RUX 100 THE LIBRARY'S HEADER HAS NO LINE UNDER IT. Its frame is the
-   window and its panes are told from the black page by their fill, so the
-   header stands on the page as they do, and a line would rule off nothing. */
-:root[data-frame~="fill"][data-theme="rux-100"] .rux--header { border-block-end-color: transparent; }

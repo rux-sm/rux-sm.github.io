@@ -14,14 +14,9 @@ everything about the chosen game: its saves, its notes and its facts.
 
 - **Spotify guides where things stand, not how each one looks.** The three
   panes and the bar at the window's foot stay.
-- **Corners come from the theme.** Design gives every theme two corner
-  sizes as tokens: a surface's, for a pane or a window, and an item's, for
-  a tile, a row, a cover or a picture standing on a surface. Games reads
-  them and its own `--games-tile-radius` goes. A button keeps the corner
+- **Corners come from the theme,** through the two tokens
+  `design/docs/choices.md` gives under Corners. A button keeps the corner
   its theme already gives it.
-- **Rux 100 gets its corners in Design,** where it has none and so shows
-  Carbon's square controls inside rounded panes: Geist's 6px for an item, a
-  button and a field, and 8px for a surface.
 - **A gray 100 pane on a black page, 8px from the next, is Rux 100's look
   in every app,** so those surfaces move into Design's Rux 100 and the block
   in Games that re-maps Design's layer and field tokens goes.
@@ -29,8 +24,6 @@ everything about the chosen game: its saves, its notes and its facts.
   read one by one in a plan of their own.
 - **Scheduler keeps `--scheduler-surface-radius`.** Moving it to the tokens
   is not part of this plan.
-- **The chosen console and the chosen playlist are a fill with the theme's
-  item corner, in every theme,** with no line at the left.
 - **Type sizes are Carbon's tokens and their order is Spotify's:** one
   largest name in a pane, its labels under that, its facts smallest. The
   game's name stands a step over `Controllers` and `About`, where the
@@ -50,14 +43,18 @@ everything about the chosen game: its saves, its notes and its facts.
 
 ## Questions
 
-None open.
+- **Is Rux 100 square or rounded?** Design draws it as Geist's colours on
+  Carbon's square shape and says so beside its menus; only Games rounds
+  there, its panes 8px, in its own Rux 100 block. Square: that line goes
+  from Games and nothing else moves. Rounded: Design gives Rux 100 a 6px
+  and an 8px corner across some 25 kinds of control, and every Rux 100 page
+  changes, the Scheduler's too. Suggested: square, which keeps the theme's
+  own rule; rounding it is a theme's worth of work for a plan of its own.
 
 ## Tasks
 
-- [ ] Add the surface and item corner tokens to Design for every theme, and
-      Rux 100's button and field corners.
-- [ ] Have Games' panes, tiles, rows, covers and pictures read the tokens.
-- [ ] Draw the chosen console and playlist as a fill with no line.
+- [ ] Take the 8px corner out of Games' Rux 100 block, as the question is
+      answered.
 - [ ] Picture the row that stays once the banner has scrolled away, on the
       pane's fill and on the console's tone, and build the one rux picks.
 - [ ] Picture two orders of Carbon's type for the game's pane, and build

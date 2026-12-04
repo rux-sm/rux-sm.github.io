@@ -947,6 +947,16 @@ a.rux--header__name,
 }
 :root[data-frame~="fill"] { --frame-wide: 100vw; }
 :root:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="rux-100"]) { --frame-inset: var(--rux-spacing-05); }
+/* THE TWO CORNERS A THEME GIVES AN APP'S OWN PARTS. A part Carbon lacks is
+   an app's own, and its corners are the theme's, said once here:
+   `--frame-radius-surface` for a box that stands on the page, a pane or a
+   board, and `--frame-radius-item` for one that stands on a surface, a
+   tile, a row, a cover or a picture. The themes that round Design's own
+   boxes say both: 12px, as their windows are, and 6px, as their buttons
+   and menu rows are, or 8px in Apple, as its nav's rows are. A theme that
+   says neither is square, so an app reads each with a fallback of 0px. */
+:root:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) { --frame-radius-surface: 12px; --frame-radius-item: 6px; }
+:root[data-theme^="apple-"] { --frame-radius-item: 8px; }
 @media (min-width: 42rem) {
   :where(:root[data-frame~="wide"]) .rux--content { padding-inline: var(--rux-spacing-05); }
   :where(:root[data-frame~="wide"]) .rux--content > .rux--css-grid--full-width { box-sizing: border-box; max-inline-size: var(--frame-wide, 99rem); margin-inline: auto; }

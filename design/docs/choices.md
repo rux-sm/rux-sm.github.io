@@ -108,6 +108,16 @@ two hairlines, as Geist's pages do. Attested by `elements-grid--full-width` and 
 Suggestion: narrow unless the page's main thing is wider than a paragraph.
 Wide is one attribute on `<html>`, beside the grid's own modifier.
 
+## Corners — the theme's
+
+A part Carbon lacks is an app's own, and its corners are the theme's. An app
+reads `--frame-radius-surface` for a box that stands on the page, such as a
+pane or a board, and `--frame-radius-item` for one that stands on a surface,
+such as a tile, a row, a cover or a picture, each with a fallback of `0px`.
+`css/rux-overrides.css` says both for the themes that round Design's own
+boxes; a theme that says neither is square. An app sets no corner of its own
+for a theme.
+
 ## Fields — regular or fluid
 
 Ten controls exist in both styles: text input, text area, select, number

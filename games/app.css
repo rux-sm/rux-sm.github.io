@@ -89,7 +89,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    arrives, on Carbon's fast-02 productive entrance, design/docs/motion.md,
    and stands at once where motion is reduced. */
 .games-cover { position: relative; display: block; inline-size: 100%; appearance: none; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; padding: 0; text-align: start; }
-.games-cover-art, .games-panel-art { position: relative; display: grid; place-items: center; aspect-ratio: var(--games-box, 3 / 4); overflow: hidden; background: var(--rux-layer); transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-cover-art, .games-panel-art { position: relative; display: grid; place-items: center; aspect-ratio: var(--games-box, 3 / 4); overflow: hidden; border-radius: var(--frame-radius-item, 0px); background: var(--rux-layer); transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-cover:hover .games-cover-art { background: var(--rux-layer-hover); }
 .games-cover-art img, .games-panel-art img { opacity: 0; transition: opacity 110ms cubic-bezier(0, 0, 0.38, 0.9); }
 .games-cover-art img.games-cover-in, .games-panel-art img.games-cover-in { opacity: 1; }
@@ -101,7 +101,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-cover-title { padding: var(--rux-spacing-03); color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); text-align: center; overflow-wrap: anywhere; }
 .games-panel-art { max-inline-size: 16rem; }
 
-/* A game chosen keeps its size and place in the wall and is ringed 2px
+/* A cover's corners are the theme's for an item, and its ring's with
+   them. A game chosen keeps its size and place in the wall and is ringed 2px
    out in the text colour. One
    under the pointer is ringed in the strong border's colour, since
    its art hides the layer's hover, the ring fading in on Carbon's fast-02,
@@ -109,7 +110,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    Every cover stands whole, with nothing laid over its art but the veil
    one arriving sits under, which lifts from the foot; Show, over the
    wall, says which games are here, favourites or finished. */
-.games-cover { scroll-margin: var(--rux-spacing-06); outline: 2px solid transparent; outline-offset: 2px; transition: outline-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-cover { scroll-margin: var(--rux-spacing-06); outline: 2px solid transparent; outline-offset: 2px; border-radius: var(--frame-radius-item, 0px); transition: outline-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-cover:hover { outline-color: var(--rux-border-strong-01); }
 .games-cover[aria-pressed="true"] { outline-color: var(--rux-text-primary); }
 .games-cover:focus-visible { outline-color: var(--rux-focus); }
@@ -148,7 +149,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* Rows of Carbon's large height with a 16px gap, the chosen game's and the
    controllers'. */
 .games-library { display: flex; flex-direction: column; --games-row: var(--rux-layout-size-height-lg); --games-row-gap: var(--rux-spacing-05); }
-.games-picker, .games-game, .games-games { background: var(--rux-layer-01); border: var(--games-tile-edge, 0 solid transparent); border-radius: var(--games-tile-radius, 0); }
+.games-picker, .games-game, .games-games { background: var(--rux-layer-01); border: var(--games-tile-edge, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
 .games-pane__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--rux-spacing-05); }
 .games-pane__label { flex: none; padding: var(--rux-spacing-05) var(--rux-spacing-05) var(--rux-spacing-03); font-size: var(--rux-heading-compact-02-font-size); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); font-weight: var(--rux-heading-compact-02-font-weight); color: var(--rux-text-primary); }
 .games-library[hidden] { display: none; }
@@ -240,17 +241,17 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    shared between them, and rows 12px apart. Under 56rem a tile is 48px a
    side and its drawing its own size. A tile takes Carbon's hover for a
    ghost button under the pointer, and the chosen one stands on the
-   selected layer, the whole square, beside a line of the text colour at
-   its left, as a chosen playlist does. One not set up is faded, and one
+   selected layer, the whole square, its corners the theme's for an item,
+   as a chosen playlist's are. One not set up is faded, and one
    being set up or removed fades on and off, here and in the console's
    logo, the only sign the helper gives of either; Carbon has no motion for
    it, and it is still where motion is reduced. */
 .games-picker { grid-area: picker; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; overflow-y: auto; }
 .games-picker__list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, 5rem); justify-content: space-between; gap: var(--rux-spacing-04); padding: 0 var(--rux-spacing-03) var(--rux-spacing-03); }
-.games-picker__console { inline-size: 5rem; block-size: 5rem; display: grid; place-items: center; padding: 0; background: transparent; border: 0; border-radius: 0; color: var(--rux-text-primary); font: inherit; cursor: pointer; box-shadow: inset 2px 0 0 transparent; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-picker__console { inline-size: 5rem; block-size: 5rem; display: grid; place-items: center; padding: 0; background: transparent; border: 0; border-radius: var(--frame-radius-item, 0px); color: var(--rux-text-primary); font: inherit; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-picker__console:hover { background: var(--rux-background-hover); }
 .games-picker__console:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
-.games-picker__console[aria-pressed="true"] { background: var(--rux-layer-selected); box-shadow: inset 2px 0 0 var(--rux-text-primary); }
+.games-picker__console[aria-pressed="true"] { background: var(--rux-layer-selected); }
 /* A drawing casts the covers' shadow on its pane, Carbon's shadow colour
    under its own shape: 2px down and 2px soft at its own size, so 4px at
    twice its size, as a cover's is. */
@@ -267,31 +268,33 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 @keyframes games-dim { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { :is(.games-kit--setting, .games-kit--keeping) > :is(.games-picker__art, .games-picker__word), :is(.games-kit--setting, .games-kit--keeping) .games-option > * { animation: none; } }
 /* THE PLAYLISTS, under the consoles and their own label: a row each, 64px
-   tall, from edge to edge, its picture a 48px square, beside its name, in
-   the body's 16px, over how many games it holds. A row takes
-   Carbon's hover for a ghost button under the pointer; the chosen one
-   stands on the selected layer beside a line of the text colour, and one
-   holding no games is greyed. */
-.games-lists { list-style: none; }
+   tall, 8px in from the pane's edges as the consoles' tiles are, its
+   corners the theme's for an item, its picture a 48px square with those
+   corners, beside its name, in the body's 16px, over how many games it
+   holds. A row takes Carbon's hover for a ghost button under the pointer;
+   the chosen one stands whole on the selected layer, its menu's button
+   with it, and one holding no games is greyed. */
+.games-lists { list-style: none; padding-inline: var(--rux-spacing-03); }
 /* A row of the account's own has its menu's button at its end, a square of
-   the row's height; its picture fills its square. A name's field stands in
-   a row's place, 8px in from the pane's edges, and Delete asks across the
-   row, its words taking what room its two buttons leave. New stands at the
-   end of the playlists' label, level with it. */
-.games-lists__row { display: flex; align-items: stretch; }
+   the row's height, and cuts both at its corners; its picture fills its
+   square. A name's field stands in a row's place, and Delete asks across
+   the row, its words taking what room its two buttons leave. New stands at
+   the end of the playlists' label, level with it. */
+.games-lists__row { display: flex; align-items: stretch; border-radius: var(--frame-radius-item, 0px); overflow: hidden; }
+.games-lists__row:has(> .games-list[aria-pressed="true"]) { background: var(--rux-layer-selected); }
 .games-lists__row > .games-list { flex: 1; inline-size: auto; min-inline-size: 0; }
 .games-lists__more { flex: none; }
 .games-list__icon img { inline-size: 100%; block-size: 100%; object-fit: cover; }
-.games-lists__field { min-block-size: var(--games-row); display: grid; align-items: center; padding-inline: var(--rux-spacing-03); }
-.games-lists__row--ask { align-items: center; gap: var(--rux-spacing-02); min-block-size: var(--games-row); padding-inline: var(--rux-spacing-05) var(--rux-spacing-03); }
+.games-lists__field { min-block-size: var(--games-row); display: grid; align-items: center; }
+.games-lists__row--ask { align-items: center; gap: var(--rux-spacing-02); min-block-size: var(--games-row); padding-inline-start: var(--rux-spacing-03); }
 .games-lists__ask { flex: 1; min-inline-size: 0; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .games-pane__move { flex: none; margin-inline-end: var(--rux-spacing-03); align-self: flex-end; }
-.games-list { inline-size: 100%; min-block-size: var(--games-row); display: flex; align-items: center; gap: var(--rux-spacing-04); padding: var(--rux-spacing-03) var(--rux-spacing-05); background: transparent; border: 0; border-radius: 0; box-shadow: inset 2px 0 0 transparent; color: var(--rux-text-primary); font: inherit; text-align: start; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-list { inline-size: 100%; min-block-size: var(--games-row); display: flex; align-items: center; gap: var(--rux-spacing-04); padding: var(--rux-spacing-03); background: transparent; border: 0; border-radius: 0; color: var(--rux-text-primary); font: inherit; text-align: start; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-list:hover { background: var(--rux-background-hover); }
 .games-list:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
-.games-list[aria-pressed="true"] { background: var(--rux-layer-selected); box-shadow: inset 2px 0 0 var(--rux-text-primary); }
+.games-list[aria-pressed="true"] { background: var(--rux-layer-selected); }
 .games-list:disabled { background: transparent; color: var(--rux-text-disabled); cursor: default; }
-.games-list__icon { flex: none; inline-size: 3rem; block-size: 3rem; display: grid; place-items: center; background: var(--rux-layer-02); color: var(--rux-icon-secondary); }
+.games-list__icon { flex: none; inline-size: 3rem; block-size: 3rem; display: grid; border-radius: var(--frame-radius-item, 0px); overflow: hidden; place-items: center; background: var(--rux-layer-02); color: var(--rux-icon-secondary); }
 .games-list:disabled .games-list__icon { color: var(--rux-icon-disabled); }
 .games-list:disabled .games-row__sub { color: inherit; }
 .games-list__name { font-size: var(--rux-body-compact-02-font-size); line-height: var(--rux-body-compact-02-line-height); letter-spacing: var(--rux-body-compact-02-letter-spacing); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -359,7 +362,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    finds, set as the place's colour so a button there keeps its own. A playlist's picture stands there instead, a square 80px a side,
    beside its name, Carbon's fourth heading, on the pane's own fill over a
    line in the subtle border's colour. */
-.games-console__logo { position: relative; flex: none; block-size: 8rem; min-inline-size: 0; display: flex; overflow: hidden; color: var(--rux-text-primary); margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--games-tile-radius, 0) var(--games-tile-radius, 0) 0 0; }
+.games-console__logo { position: relative; flex: none; block-size: 8rem; min-inline-size: 0; display: flex; overflow: hidden; color: var(--rux-text-primary); margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; }
 .games-console--toned :is(.games-console__logo, .games-console__badge) { background: linear-gradient(in oklab to bottom, var(--games-tone-top), var(--games-tone-foot)); }
 .games-console--inverse :is(.games-console__logo, .games-console__badge) { color: var(--rux-text-inverse); }
 /* The tones fade into the pane's own fill under the logo, over the place's
@@ -473,7 +476,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    none, and the art faded where this Mac lacks the game, the logo and the
    cartridge whole either way. The tile stacks its picture between its own
    background and what stands on it. */
-.games-chosen { --games-logo: 7rem; --games-media: 6rem; --games-art-down: linear-gradient(to bottom, rgb(0 0 0), rgb(0 0 0) 35%, rgb(0 0 0 / .42) 77%, transparent); position: relative; z-index: 0; min-inline-size: 0; block-size: 12.5rem; border-radius: var(--games-tile-radius, 0) var(--games-tile-radius, 0) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: var(--games-logo); grid-template-areas: "logo media"; align-content: end; gap: var(--rux-spacing-05); padding: var(--rux-spacing-05) var(--rux-spacing-05) 0; }
+.games-chosen { --games-logo: 7rem; --games-media: 6rem; --games-art-down: linear-gradient(to bottom, rgb(0 0 0), rgb(0 0 0) 35%, rgb(0 0 0 / .42) 77%, transparent); position: relative; z-index: 0; min-inline-size: 0; block-size: 12.5rem; border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: var(--games-logo); grid-template-areas: "logo media"; align-content: end; gap: var(--rux-spacing-05); padding: var(--rux-spacing-05) var(--rux-spacing-05) 0; }
 /* LOADING: the panes stand from the first paint, Carbon's skeletons
    in the shapes of what fills them: a block a console, the console's logo,
    the game's logo, a block 96px tall in its place; in the bar a square, the move and the tools' cells; a player's row, a square, and enough
@@ -491,7 +494,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-skel-console { display: block; inline-size: 4rem; block-size: 4rem; margin: var(--rux-spacing-03); }
 @media (max-width: 55.98rem) { .games-skel-console { inline-size: 2rem; block-size: 2rem; } }
 .games-library--loading .games-games__scroll { overflow-y: hidden; }
-.games-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--games-box, 3 / 4); }
+.games-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--games-box, 3 / 4); border-radius: var(--frame-radius-item, 0px); }
 .games-pad[hidden] { display: none; }
 /* The picture's frame is the tile, which cuts the art at its edges. */
 .games-chosen__frame { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
@@ -538,7 +541,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--rux-spacing-05); padding-inline: var(--games-gap, var(--rux-spacing-05)); }
 .games-foot[hidden] { display: none; }
 .games-foot__game { display: flex; align-items: center; gap: var(--rux-spacing-05); min-inline-size: 0; }
-.games-foot__logo { flex: none; position: relative; box-sizing: border-box; inline-size: var(--games-foot-art); block-size: var(--games-foot-art); padding: var(--rux-spacing-02); background: var(--rux-layer-01); border-radius: calc(var(--games-tile-radius, 0px) / 2); overflow: hidden; }
+.games-foot__logo { flex: none; position: relative; box-sizing: border-box; inline-size: var(--games-foot-art); block-size: var(--games-foot-art); padding: var(--rux-spacing-02); background: var(--rux-layer-01); border-radius: var(--frame-radius-item, 0px); overflow: hidden; }
 /* A game with no logo has no square. */
 .games-foot__logo:empty { display: none; }
 .games-foot__logo img { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }

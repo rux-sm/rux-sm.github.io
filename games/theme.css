@@ -5,16 +5,10 @@
    !important (overrides.css). Empty is the normal state. Design
    AGENTS.md, "Where a change goes". */
 
-/* THE LIBRARY'S TILE is rounded, as the scheduler's board is: 12px in the themes that round Design's largest box,
-   Ant Design Pro's, Geist's and Apple's, 8px in Rux 100, whose panes are
-   cards on a black page, and square in the rest, as Carbon draws them. Geist
-   and Rux dark tell a tile from the page by a line rather than a fill, so it
-   has one there. */
-[data-theme="ant-dark"],
-[data-theme="geist-dark"],
-[data-theme^="apple-"] {
-  --games-tile-radius: 12px;
-}
+/* THE LIBRARY'S TILE takes the theme's corner for a surface, Design's
+   `--frame-radius-surface`, and what stands on it the theme's corner for an
+   item. Geist and Rux dark tell a tile from the page by a line rather than
+   a fill, so it has one there. */
 [data-theme="geist-dark"],
 [data-theme="rux-dark"] {
   --games-tile-edge: 1px solid var(--rux-border-subtle-01);
@@ -30,9 +24,10 @@
    field its pane's own gray. A block still loading and a button that cannot
    be pressed are gray 200, which gray 100 would hide on a pane. Menus keep
    Geist's menu material, which Design sets on the menu itself. The panes
-   stand 8px apart and 8px in from the window. */
+   stand 8px apart and 8px in from the window, their corners 8px, where
+   Design's Rux 100 says no corner. */
 [data-theme="rux-100"] {
-  --games-tile-radius: 8px;
+  --frame-radius-surface: 8px;
   --games-gap: var(--rux-spacing-03);
   --rux-layer-01: var(--geist-gray-100);
   --rux-layer-02: var(--geist-gray-200);

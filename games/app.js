@@ -257,11 +257,14 @@
     })().catch(error => { console.error(error); return url; }));
     return trimmed.get(url);
   }
-  // A picture with its black and near-black greys drawn white, for a dark
-  // theme, where black lettering is lost on the pane: a grey goes as far
-  // toward white as it is dark, so pure black is white and a grey past 80
-  // of 255 keeps its own colour, and every colour keeps its own; drawn
-  // once an address and kept.
+  // A picture with its black lettering drawn white, for a dark theme, where
+  // it is lost on the pane. A black shape is the pixels of black and
+  // near-black grey that touch, and only one standing alone is drawn white:
+  // one whose edge meets colour for under a quarter of its length, such as
+  // Zelda's "The legend of"; one that meets colour more is an outline or a
+  // plate, such as Batman's, and keeps its black. A grey goes as far toward
+  // white as it is dark, so pure black is white and a grey past 80 of 255
+  // keeps its own colour; drawn once an address and kept.
   const whitened = new Map();
   function whiten(url) {
     if (!whitened.has(url)) whitened.set(url, (async () => {
@@ -272,10 +275,41 @@
       ctx.drawImage(bitmap, 0, 0);
       const image = ctx.getImageData(0, 0, w, h);
       const px = image.data;
-      for (let i = 0; i < px.length; i += 4) {
+      // Each pixel is empty, black or colour.
+      const EMPTY = 0, BLACK = 1, COLOUR = 2;
+      const kind = new Uint8Array(w * h);
+      for (let p = 0, i = 0; p < kind.length; p++, i += 4) {
         const top = Math.max(px[i], px[i + 1], px[i + 2]);
-        if (px[i + 3] === 0 || top >= 80 || top - Math.min(px[i], px[i + 1], px[i + 2]) > 24) continue;
-        const toWhite = 1 - top / 80;
+        kind[p] = px[i + 3] <= 16 ? EMPTY : top < 80 && top - Math.min(px[i], px[i + 1], px[i + 2]) <= 24 ? BLACK : COLOUR;
+      }
+      // Each black shape, found by filling from each black pixel not yet in one.
+      const shape = new Int32Array(w * h).fill(-1);
+      const alone = [];
+      const stack = [];
+      for (let start = 0; start < kind.length; start++) {
+        if (kind[start] !== BLACK || shape[start] !== -1) continue;
+        const id = alone.length;
+        let empty = 0, colour = 0;
+        shape[start] = id;
+        stack.push(start);
+        while (stack.length) {
+          const p = stack.pop();
+          const x = p % w, y = (p - x) / w;
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nx = x + dx, ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= w || ny >= h) { empty++; continue; }
+            const n = ny * w + nx;
+            if (kind[n] === EMPTY) empty++;
+            else if (kind[n] === COLOUR) colour++;
+            else if (shape[n] === -1) { shape[n] = id; stack.push(n); }
+          }
+        }
+        alone.push(colour < (empty + colour) / 4);
+      }
+      if (!alone.includes(true)) return url;
+      for (let p = 0, i = 0; p < kind.length; p++, i += 4) {
+        if (shape[p] === -1 || !alone[shape[p]]) continue;
+        const toWhite = 1 - Math.max(px[i], px[i + 1], px[i + 2]) / 80;
         for (let c = 0; c < 3; c++) px[i + c] += (255 - px[i + c]) * toWhite;
       }
       ctx.putImageData(image, 0, 0);

@@ -6882,9 +6882,9 @@ html[data-scheduler-takeover] {
 .scheduler-suggest__error { color: var(--rux-text-error); }
 
 /* ══ Tasks and Departures ══════════════════════════════════════════════
-   The pane of the board's two lists, beside the week, `--scheduler-list-w`
-   wide. to-do-list.js shows it and fills Tasks, and
-   departures-panel.js fills Departures. Every row of either list runs edge
+   The pane of each of the board's three lists, beside the week,
+   `--scheduler-list-w` wide. to-do-list.js shows it and fills Tasks,
+   departures-panel.js fills Departures and waiting-list.js Waiting. Every row of any list runs edge
    to edge under a rule, and what opens in place, a task as a leg on
    Departures is, is an item of Design's accordion, holding Design's tag,
    buttons and menu; a task's form stands in its row. */
@@ -6903,7 +6903,7 @@ html[data-scheduler-takeover] {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-/* Each list's pane, Tasks' and Departures': a region of the board like the
+/* Each list's pane, Tasks', Departures' and Waiting's: a region of the board like the
    roster, left of the week where data.js orders it among the open panels, on
    the surface the schedule is on, under the roster's own head, a title and
    the close control. It never shrinks, the schedule giving way instead, and

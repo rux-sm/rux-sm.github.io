@@ -1,9 +1,10 @@
 /* ==========================================================================
-   to-do-list.js — TASKS, AND THE PANES OF THE BOARD'S TWO LISTS
+   to-do-list.js — TASKS, AND THE PANES OF THE BOARD'S THREE LISTS
    --------------------------------------------------------------------------
-   The board's toolbar has two buttons, Tasks and Departures, each opening its own
-   pane left of the week. This shows and hides both panes, says on each
-   button how many are due, and fills Tasks. Departures is departures-panel.js's.
+   The board's toolbar has three buttons, Tasks, Departures and Waiting, each
+   opening its own pane left of the week. This shows and hides the panes, says
+   on each button how many are due, and fills Tasks. Departures is
+   departures-panel.js's and Waiting is waiting-list.js's.
    A pane stays until its button or its close shuts it, or the board closes
    it for room as the oldest panel open, and brings it back as it was once
    the panel it made room for shuts.
@@ -31,12 +32,13 @@
    Only open rows are listed: Done closes a row and Delete closes it with
    the reason Deleted, removing nothing, and either says so in a toast whose
    Undo opens it again. Everyone on the staff sees every row. The count on
-   Tasks is its overdue and today rows; the count on Departures is the one
-   departures-panel.js gives.
+   Tasks is its overdue and today rows; the counts on Departures and Waiting
+   are the ones departures-panel.js and waiting-list.js give.
 
    A change to a row arrives on the `scheduler-to-do` channel and redraws.
 
    Needs to-do-rows.js for a row's trip, departures-panel.js for Departures,
+   waiting-list.js for Waiting,
    /account.js for the client, and Design's accordion.js and menu.js, which
    open a row and its menu.
    ========================================================================== */
@@ -47,13 +49,17 @@
   const client = account?.client;
   const Rows = window.SchedulerToDoRows;
   const panel = document.getElementById('scheduler-to-do-panel');
-  /* The two lists, each in a pane of its own: the pane, its name to the
-     board's room, its button, the button's glyph, filled while the pane is
-     open, and its name on the button. */
+  /* The three lists, each in a pane of its own: the pane, its name to the
+     board's room, its button, the button's glyph and the filled one it shows
+     while the pane is open, each written whole so the page's sprite carries
+     it, and its name on the button. */
   const LISTS = {
-    tasks: { pane: panel, room: 'to-do', button: document.getElementById('scheduler-tasks-toggle'), glyph: '#m-check_circle', name: 'Tasks', due: 'due' },
-    prep: { pane: document.getElementById('scheduler-prep-panel'), room: 'prep', button: document.getElementById('scheduler-prep-toggle'), glyph: '#m-directions_bus', name: 'Departures', due: 'not ready' },
+    tasks: { pane: panel, room: 'to-do', button: document.getElementById('scheduler-tasks-toggle'), glyph: '#m-check_circle', filled: '#m-check_circle-fill', name: 'Tasks', due: 'due' },
+    prep: { pane: document.getElementById('scheduler-prep-panel'), room: 'prep', button: document.getElementById('scheduler-prep-toggle'), glyph: '#m-directions_bus', filled: '#m-directions_bus-fill', name: 'Departures', due: 'not ready' },
+    waiting: { pane: document.getElementById('scheduler-waiting-panel'), room: 'waiting', button: document.getElementById('scheduler-waiting-toggle'), glyph: '#m-event_busy', filled: '#m-event_busy-fill', name: 'Waiting', due: 'with a bus free' },
   };
+  // The lists another file draws, which this only shows and hides.
+  const drawer = name => (name === 'prep' ? window.SchedulerDeparturesPanel : name === 'waiting' ? window.SchedulerWaitingList : null);
   if (!client || !panel || !LISTS.tasks.button) return;
 
   const GROUPS = ['Overdue', 'Today', 'This week', 'Later', 'No date'];
@@ -133,7 +139,7 @@
   let stored = [];          // `to_dos`: every open row
   let editingId = null;     // the row whose form is open
   let openId = null;        // the row that is open, one at a time
-  const shown = { tasks: false, prep: false };   // which panes are open
+  const shown = { tasks: false, prep: false, waiting: false };   // which panes are open
   let failure = '';
   // A row's trip, and the trips its Trip choice offers, as to-do-rows.js read them.
   const tripOf = id => Rows?.trips().get(id) ?? null;
@@ -574,6 +580,7 @@
     button.title = said;
   }
   const drawPrepCount = () => drawCount('prep', window.SchedulerDeparturesPanel?.summary().due ?? 0);
+  const drawWaitingCount = () => drawCount('waiting', window.SchedulerWaitingList?.summary().due ?? 0);
 
   // The list: one list, the groups in their order with no heading between, since each row says its day.
   function listParts() {
@@ -616,6 +623,7 @@
   });
 
   document.addEventListener('scheduler:departures-summary', drawPrepCount);
+  document.addEventListener('scheduler:waiting-summary', drawWaitingCount);
   // A task's trip is read by to-do-rows.js, so its words come with that reading.
   document.addEventListener('scheduler:to-do-rows', () => draw());
 
@@ -641,7 +649,7 @@
     list.pane.hidden = !on;
     list.button?.setAttribute('aria-pressed', String(on));
     list.button?.classList.toggle('rux--btn--selected', on);
-    list.button?.querySelector('use')?.setAttribute('href', on ? `${list.glyph}-fill` : list.glyph);
+    list.button?.querySelector('use')?.setAttribute('href', on ? list.filled : list.glyph);
     if (name === 'tasks') {
       editingId = null;
       if (on && !returning) openId = null;
@@ -649,8 +657,8 @@
       draw();
       if (on && returning) body.scrollTop = tasksTop;
     } else {
-      const prep = window.SchedulerDeparturesPanel;
-      if (on) prep?.open({ resume: returning }); else prep?.close();
+      const list = drawer(name);
+      if (on) list?.open({ resume: returning }); else list?.close();
     }
     document.dispatchEvent(new CustomEvent('scheduler:to-do-pane'));
   }
@@ -661,12 +669,13 @@
     LISTS[name].button?.focus();
   }
   for (const [name, { button }] of Object.entries(LISTS)) {
-    // Departures is a list only where departures-panel.js loaded to draw it.
-    if (name === 'prep' && !window.SchedulerDeparturesPanel) continue;
+    // Departures and Waiting are lists only where their files loaded to draw them.
+    if (name !== 'tasks' && !drawer(name)) continue;
     button?.addEventListener('click', () => setPane(name, !shown[name]));
   }
   document.getElementById('scheduler-to-do-close')?.addEventListener('click', () => shut('tasks'));
   document.getElementById('scheduler-prep-close')?.addEventListener('click', () => shut('prep'));
+  document.getElementById('scheduler-waiting-close')?.addEventListener('click', () => shut('waiting'));
 
   let channel = null;
   function listen() {
@@ -688,11 +697,14 @@
     await readStaff().catch(() => {});
     await loadStored();
     drawPrepCount();
+    drawWaitingCount();
     listen();
   })();
 
-  /* The way the board shuts a pane, `tasks` or `prep`: with the focus handed
-     back, or without, where it closes one for room; and how it brings one it
-     closed for room back. */
-  window.SchedulerToDoList = { shut, close: name => setPane(name, false), reopen: name => setPane(name, true, { returning: true }) };
+  /* The way the board shuts a pane, `tasks`, `prep` or `waiting`: with the
+     focus handed back, or without, where it closes one for room; how it
+     brings one it closed for room back; and how a toast's Show opens one. */
+  window.SchedulerToDoList = {
+    shut, close: name => setPane(name, false), reopen: name => setPane(name, true, { returning: true }), open: name => setPane(name, true),
+  };
 })();

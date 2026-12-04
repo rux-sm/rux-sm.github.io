@@ -19,7 +19,7 @@ const OUT = join(SCHEDULER, 'connector', 'rules.ts');
 // In the order index.html loads them, each after the files it reads.
 export const FILES = [
   'requirements.js', 'leg-facts.js', 'billing.js', 'follow-up.js', 'checklist.js', 'trip-shape.js', 'past-midnight.js', 'week.js',
-  'share/driver-words.js', 'driver-job.js', 'clashes.js', 'to-do.js', 'departures.js', 'draft-fields.js',
+  'share/driver-words.js', 'driver-job.js', 'clashes.js', 'to-do.js', 'availability.js', 'waiting.js', 'departures.js', 'draft-fields.js',
 ];
 
 export function build() {

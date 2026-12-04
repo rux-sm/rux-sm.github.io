@@ -118,6 +118,7 @@
 <symbol id="m-error-fill" viewBox="0 -960 960 960"><path d="M503.5-289.48q9.5-9.48 9.5-23.5t-9.48-23.52q-9.48-9.5-23.5-9.5t-23.52 9.48q-9.5 9.48-9.5 23.5t9.48 23.52q9.48 9.5 23.5 9.5t23.52-9.48ZM453-433h60v-253h-60v253Zm27.27 353q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Z"/></symbol>
 <symbol id="m-block" viewBox="0 -960 960 960"><path d="M324-111.5Q251-143 197-197t-85.5-127Q80-397 80-480t31.5-156Q143-709 197-763t127-85.5Q397-880 480-880t156 31.5Q709-817 763-763t85.5 127Q880-563 880-480t-31.5 156Q817-251 763-197t-127 85.5Q563-80 480-80t-156-31.5ZM480-140q61.01 0 117.51-20.5Q654-181 699-220L220-699q-38 46-59 102.17T140-480q0 142.37 98.81 241.19Q337.63-140 480-140Zm259-121q37-45 59-101.49 22-56.5 22-117.51 0-142.38-98.81-241.19T480-820q-60.66 0-116.83 21T261-739l478 478ZM480-480Z"/></symbol>
 <symbol id="m-event_busy" viewBox="0 -960 960 960"><path d="m381-218-43-43 100-99-100-99 43-43 99 100 99-100 43 43-100 99 100 99-43 43-99-100-99 100ZM120-80v-740h125v-60h65v60h340v-60h65v60h125v740H120Zm60-60h600v-430H180v430Zm0-490h600v-130H180v130Zm0 0v-130 130Z"/></symbol>
+<symbol id="m-event_busy-fill" viewBox="0 -960 960 960"><path d="m381-218-43-43 100-99-100-99 43-43 99 100 99-100 43 43-100 99 100 99-43 43-99-100-99 100ZM120-80v-740h125v-60h65v60h340v-60h65v60h125v740H120Zm60-60h600v-430H180v430Z"/></symbol>
 <symbol id="m-airline_seat_flat-fill" viewBox="0 -960 960 960"><path d="M360-400v-280h519v280H360ZM80-280v-60h800v60H80Zm35-155q-35-35-35-85t35-85q35-35 85-35t85 35q35 35 35 85t-35 85q-35 35-85 35t-85-35Z"/></symbol>
 <symbol id="m-info-fill" viewBox="0 -960 960 960"><path d="M453-280h60v-240h-60v240Zm50.5-323.2q9.5-9.2 9.5-22.8 0-14.45-9.48-24.22-9.48-9.78-23.5-9.78t-23.52 9.78Q447-640.45 447-626q0 13.6 9.48 22.8 9.48 9.2 23.5 9.2t23.52-9.2ZM480.27-80q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Z"/></symbol>
 <symbol id="m-open_in_new" viewBox="0 -960 960 960"><path d="M120-120v-720h339v60H180v600h600v-279h60v339H120Zm262-219-42-43 398-398H519v-60h321v321h-60v-218L382-339Z"/></symbol>
@@ -422,13 +423,14 @@
                  width, so a wider week does not move the buttons, and DOM
                  order is reading order. -->
             <div class="scheduler-toolbar__spacer"></div>
-            <!-- Tasks and Departures, the board's two lists: each shows and hides
-                 its own pane left of the week, so each is a pressed toggle,
-                 its glyph filled while its pane is open, and
+            <!-- Tasks, Departures and Waiting, the board's three lists: each
+                 shows and hides its own pane left of the week, so each is a
+                 pressed toggle, its glyph filled while its pane is open, and
                  each carries how many are due. Tasks is hidden, since the
                  office is not using its pane. to-do-list.js works them. -->
             <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="scheduler-tasks-toggle" hidden aria-pressed="false" aria-controls="scheduler-to-do-panel" aria-label="Tasks" title="Tasks"><svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-check_circle"/></svg></button>
             <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="scheduler-prep-toggle" aria-pressed="false" aria-controls="scheduler-prep-panel" aria-label="Departures" title="Departures"><svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-directions_bus"/></svg></button>
+            <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="scheduler-waiting-toggle" aria-pressed="false" aria-controls="scheduler-waiting-panel" aria-label="Waiting" title="Waiting"><svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-event_busy"/></svg></button>
           <!-- Forms and the quote calculator each open their own panel left
                of the week, on the selected trip, the editor's, or none; each
                is pressed while its panel is open, and a press then shuts it.
@@ -625,11 +627,12 @@
               </div>
             </div>
           </div>
-          <!-- The panes of the board's two lists, Tasks and Departures, each left of
-               the week where data.js orders it among the open panels. The
-               toolbar's two buttons show and hide them, each head holds its
-               list's name and its close control, as the roster's does, and
-               to-do-list.js and departures-panel.js fill them. -->
+          <!-- The panes of the board's three lists, Tasks, Departures and
+               Waiting, each left of the week where data.js orders it among the
+               open panels. The toolbar's three buttons show and hide them,
+               each head holds its list's name and its close control, as the
+               roster's does, and to-do-list.js, departures-panel.js and
+               waiting-list.js fill them. -->
           <div class="scheduler-to-do scheduler-to-do--pane" id="scheduler-to-do-panel" role="region" aria-label="Tasks" hidden>
             <div class="scheduler-aside__head">
               <span class="scheduler-aside__title">Tasks</span>
@@ -642,6 +645,14 @@
             <div class="scheduler-aside__head">
               <span class="scheduler-aside__title">Departures</span>
               <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="scheduler-prep-close" aria-label="Hide Departures">
+                <svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="scheduler-to-do scheduler-to-do--pane" id="scheduler-waiting-panel" role="region" aria-label="Waiting" hidden>
+            <div class="scheduler-aside__head">
+              <span class="scheduler-aside__title">Waiting</span>
+              <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="scheduler-waiting-close" aria-label="Hide Waiting">
                 <svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
               </button>
             </div>
@@ -2154,9 +2165,12 @@
 <script src="/design/js/frame-resize.js"></script>
 <script src="data.js"></script>
 <script src="to-do.js"></script>
+<script src="availability.js"></script>
+<script src="waiting.js"></script>
 <script src="departures.js"></script>
 <script src="to-do-rows.js"></script>
 <script src="departures-panel.js"></script>
+<script src="waiting-list.js"></script>
 <script src="to-do-list.js"></script>
 </body>
 </html>

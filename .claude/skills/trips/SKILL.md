@@ -80,9 +80,11 @@ reads only the ones before it. Nothing is written until step 10.
    day, every timed stop, the headcount, and what they asked for.
 2. **Look up.** `find_trips` for a placeholder on the same customer and day
    (`rules.md`) and for the customer's other trips; `find_contacts` for the
-   saved booking contact; `find_availability` for the day's free buses.
+   saved booking contact; `find_availability` for the day's free buses
+   and its `waiting`, the customers already told that day was full.
    With none free, stop here and report it: rux decides whether to make room
-   or reply that the office is fully booked (`rules.md`).
+   or reply that the office is fully booked, and once that reply goes out
+   the customer goes on the waiting list (`rules.md`).
 3. **Draft.** `draft_trip` with the fields you are sure of: `passengers`,
    the conversation's `link` as `booking_contact_missive_url`, and `stops`, the
    places between the pickup and the drop-off in order, each with its name,

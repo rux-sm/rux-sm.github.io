@@ -11200,7 +11200,7 @@
   let railWeek = false;
   // A phone's board has no rail: below md, or a board too narrow for three days.
   const railShown = () => !matchMedia('(max-width: 41.98rem)').matches && pageEl?.getAttribute('data-board') !== 'compact';
-  // The pane of the board's two lists, which to-do-list.js shows and hides.
+  // The Tasks pane, which to-do-list.js shows and hides.
   const toDoPane = document.getElementById('scheduler-to-do-panel');
   /* The roster's rows for the board's whole range, a week, two or the strip,
      with the strip's payload they were read from, and which of its days the
@@ -13419,6 +13419,7 @@
   // The three document panels, which their block further down makes.
   let viewers = {};
   const prepPane = document.getElementById('scheduler-prep-panel');
+  const waitingPane = document.getElementById('scheduler-waiting-panel');
 
   const remPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const toPx = raw => {
@@ -13438,7 +13439,7 @@
      would be lost. A document panel has no way back, since what it showed was
      an errand of its own. The trip editor is the exception: it stands right
      of the week and the board never closes it. */
-  const PANEL_NAMES = { roster: 'Drivers', 'to-do': 'Tasks', prep: 'Departures', forms: 'Forms', calc: 'Quote calculator', doc: 'the document', editor: 'the trip editor' };
+  const PANEL_NAMES = { roster: 'Drivers', 'to-do': 'Tasks', prep: 'Departures', waiting: 'Waiting', forms: 'Forms', calc: 'Quote calculator', doc: 'the document', editor: 'the trip editor' };
   const panels = () => [
     /* The rail is never closed for room and is not one of the two panels
        beside the week; where room runs short its week folds first. */
@@ -13448,6 +13449,8 @@
       close: () => window.SchedulerToDoList?.close('tasks'), reopen: () => window.SchedulerToDoList?.reopen('tasks') },
     { name: 'prep', el: prepPane, open: !!prepPane && !prepPane.hidden, width: () => panelWidth('--scheduler-list-w'),
       close: () => window.SchedulerToDoList?.close('prep'), reopen: () => window.SchedulerToDoList?.reopen('prep') },
+    { name: 'waiting', el: waitingPane, open: !!waitingPane && !waitingPane.hidden, width: () => panelWidth('--scheduler-list-w'),
+      close: () => window.SchedulerToDoList?.close('waiting'), reopen: () => window.SchedulerToDoList?.reopen('waiting') },
     ...Object.values(viewers).map(v => ({ name: v.key, el: v.el, open: !!v.el && !v.el.hidden,
       width: () => ownWidth(v.el, '--scheduler-viewer-w'), close: () => v.close(false), dirty: () => v.dirty, from: () => v.from })),
     { name: 'editor', el: tripEl, open: !!tripEl && !tripEl.hidden, width: () => panelWidth('--scheduler-editor-w'), editor: true },
@@ -13612,7 +13615,7 @@
     const cover = !overlay && others.length === 1 && open.some(p => p.editor) && overRoom() ? others[0].name : null;
     const front = overlay && openOrder.length ? openOrder.at(-1) : cover;
     frontPanel = front;
-    const shown = front && viewers[front] ? 'viewer' : front === 'prep' ? 'to-do' : front;
+    const shown = front && viewers[front] ? 'viewer' : front === 'prep' || front === 'waiting' ? 'to-do' : front;
     if (shown) pageEl.setAttribute('data-takeover', shown);
     else pageEl.removeAttribute('data-takeover');
     // Said on the root too, for app.css's rules on the page's frame: read
@@ -18783,6 +18786,8 @@
     if (!reason) return;
     window.Rux?.modal?.close?.('scheduler-cancel-modal');
     cancelling = null;
+    // The trip's days, for the customers waiting on them, read before it leaves the board.
+    const days = panelIndex.trips.get(id) ?? (panelArgs?.trip?.id === id ? panelArgs.trip : null);
     toast('working', 'Cancelling the trip…');
     try {
       const patch = { cancelled_at: new Date().toISOString(), cancellation_reason: reason };
@@ -18820,7 +18825,16 @@
       // A cancelled trip leaves the board, and the editor with it.
       if (editing?.id === id && !panelEl.hidden) closePanel(false);
       if (kept) toast('warning', 'Cancelled with its buses and drivers', 'Restore it, free them, cancel again.');
-      else toast('success', 'Trip cancelled. It is off the schedule, and search still finds it.', told.length ? `Tell ${listed(told)}.` : undefined);
+      else {
+        /* A cancelled trip may free a bus for a customer told those days were
+           full, so the toast says how many wait on them, with Show to open
+           Waiting, which reads its rows again and marks them Bus free. */
+        const waiting = days?.start_date ? window.SchedulerWaitingList?.on(days.start_date, days.end_date || days.start_date) ?? [] : [];
+        const said = [told.length ? `Tell ${listed(told)}.` : '',
+          waiting.length ? `${waiting.length} ${waiting.length === 1 ? 'customer is' : 'customers are'} waiting on these days.` : ''].filter(Boolean).join(' ');
+        toast('success', 'Trip cancelled. It is off the schedule, and search still finds it.', said || undefined,
+          waiting.length ? { label: 'Show', onClick: () => { toast(null); window.SchedulerToDoList?.open('waiting'); } } : undefined);
+      }
     } catch (e) {
       toast('error', `The trip was not cancelled. ${e.message}`);
     }
@@ -18978,6 +18992,7 @@
     if (frontPanel === 'editor') whenSafe(() => closePanel());
     else if (frontPanel === 'to-do') window.SchedulerToDoList?.shut('tasks');
     else if (frontPanel === 'prep') window.SchedulerToDoList?.shut('prep');
+    else if (frontPanel === 'waiting') window.SchedulerToDoList?.shut('waiting');
     else viewers[frontPanel]?.close();
     return true;
   }

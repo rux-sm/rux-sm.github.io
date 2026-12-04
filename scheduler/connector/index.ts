@@ -5,7 +5,8 @@
 // link to the scheduler's editor, where the person checks it and presses Save.
 // The to-do tools write rows of the office's Tasks list, in `to_dos`, and
 // nothing else: the database makes each one Ruxbot's, with the signed-in
-// person beside it, and lets a tool close only a row a tool made.
+// person beside it, and lets a tool close only a row a tool made. The
+// waiting-list tools write `waiting_requests` alone, stamped the same way.
 
 // Each import names one exact version, so a deploy bundles what was tried
 // and not whatever a range has come to mean since; check-connector.mjs
@@ -30,7 +31,8 @@ const FollowUp = rules.SchedulerFollowUp
 const Week = rules.SchedulerWeek
 const Shape = rules.SchedulerTripShape
 const Past = rules.SchedulerPastMidnight
-const Clashes = rules.SchedulerClashes
+const Availability = rules.SchedulerAvailability
+const Waiting = rules.SchedulerWaiting
 
 // Where a draft link points. The scheduler's trip editor reads `?draft=<id>`.
 const SCHEDULER_URL = Deno.env.get('SCHEDULER_URL') ?? 'https://rux-sm.github.io/scheduler/'
@@ -110,12 +112,6 @@ function safeSearch(text: string) {
   return text.replace(/[,()*\\]/g, ' ').trim()
 }
 
-/** Whether a row with its own days, a bus's days out or a driver's time off, overlaps a range. */
-function overlaps(row: { start_date?: string | null; end_date?: string | null }, from: string, to: string) {
-  const start = row.start_date ?? ''
-  return start <= to && (row.end_date ?? start) >= from
-}
-
 /** The day `n` days from a day, as YYYY-MM-DD. */
 function dayFrom(day: string, n: number) {
   const d = new Date(`${day}T00:00:00Z`)
@@ -126,51 +122,8 @@ function dayFrom(day: string, n: number) {
 /** A placeholder is not a trip yet, as billing.js reads one. The board asks no bus of it. */
 const isPlaceholder = (trip: Record<string, unknown>): boolean => Billing.placeholder(trip)
 
-type Leg = {
-  key: string; leg: string | null; number: number; from: string; to: string; count: number
-  routes: { routeId: string | null; routeName: string | null; routeNumber: number; from: string; to: string; backDays: number; back: string | null; departDays: number; depart: string | null }[]
-}
-
-/**
- * Each leg with the days it takes, as week.js counts them, so an answer here
- * agrees with the board: `start` the day its first bus leaves the yard, `end`
- * its last day counted, and `needed` how many buses it takes. Each route is
- * its own bus's timeline, so each of `routes` has its own `back`, the day and
- * time it is back at the yard when that is past the late-return hour's night
- * after the leg's last day, and its own `out`, the day and time it leaves the
- * yard when that is the evening before the leg's first day, after the night
- * hour. The leg's `back` is its routes' latest and its `out` their earliest.
- * The office's late-return and night hours are set first, with week.js's
- * `setLateReturn`.
- */
-function legsTaken(trip: Record<string, unknown>) {
-  return (Week.legsOf(trip) as Leg[]).map((l) => {
-    const after = dayFrom(l.to, 1), before = dayFrom(l.from, -1)
-    // A route back or out within the leg's own days is inside what the leg takes already.
-    const routes = l.routes.map((r) => ({
-      id: r.routeId, name: r.routeName, number: r.routeNumber,
-      back: r.backDays && dayFrom(r.to, r.backDays) === after ? `${after} ${String(r.back).slice(0, 5)}` : null,
-      out: r.departDays && dayFrom(r.from, -r.departDays) === before ? `${before} ${String(r.depart).slice(0, 5)}` : null,
-    }))
-    const backs = routes.flatMap((r) => (r.back ? [r.back] : [])).sort()
-    const outs = routes.flatMap((r) => (r.out ? [r.out] : [])).sort()
-    return {
-      key: l.key, leg: l.leg, number: l.number, start: l.from, end: l.to, needed: l.count, routes,
-      back: backs.at(-1) ?? null as string | null, out: outs[0] ?? null as string | null,
-    }
-  })
-}
-
 /** A leg in words: its old word where it has one, or its place on the trip. */
 const legWords = (l: { leg: string | null; number: number }) => (l.leg ? `the ${l.leg} leg` : `leg ${l.number}`)
-
-/** What the trip needs from a bus, in words, as the editor's Buses tab asks. */
-function busNeeds(trip: { trip_reqs?: Record<string, boolean> | null; vehicle_type?: string | null }) {
-  const reqs = trip.trip_reqs ?? {}
-  return [
-    trip.vehicle_type, reqs.pax56 && '56 seats', reqs.adaLift && 'lift', reqs.sleeper && 'sleeper',
-  ].filter(Boolean) as string[]
-}
 
 /**
  * A stop dated more than a day outside its leg's days, which is a date typed
@@ -210,6 +163,17 @@ function toDoWords(r: Row) {
     destination: r.trip.destination ?? null, customer: r.trip.customer ?? null,
     ...(r.legName ? { leg: r.legName } : {}), day: r.day, what: r.what,
     ...(r.detail ? { detail: r.detail } : {}), ...(r.due ? { due: true } : {}),
+  }
+}
+
+/** A waiting-list row in words: who, their days and buses, the thread, and whether a bus is free for it now. */
+function waitingWords(w: Row) {
+  return {
+    id: w.id, customer: w.customer ?? null, contact: w.contact_name, email: w.contact_email ?? null, phone: w.contact_phone ?? null,
+    first_day: w.first_day, last_day: w.last_day, buses: w.bus_count, vehicle_type: w.vehicle_type ?? null,
+    passengers: w.passengers ?? null, pickup: w.pickup ?? null, destination: w.destination ?? null,
+    third_party: w.third_party, notes: w.notes ?? null, thread_url: w.thread_url ?? null, thread_key: w.thread_key ?? null,
+    added: w.created_at, ...(w.spare != null ? { spare: w.spare, bus_free: w.bus_free } : {}),
   }
 }
 
@@ -267,7 +231,7 @@ Deno.serve(
     [withOAuthProtectedResource(), withSupabase({ auth: 'user' })],
     async (req, { supabase }) => {
       const handler = createMcpHandler(() => {
-        const server = new McpServer({ name: 'scheduler', version: '0.8.0' })
+        const server = new McpServer({ name: 'scheduler', version: '0.9.0' })
 
         server.registerTool(
           'find_trips',
@@ -401,7 +365,7 @@ Deno.serve(
           {
             title: 'What needs attention',
             description:
-              'What the scheduler itself says needs doing, by the board\'s own rules. to_do is every row its to-do rules work out from the trips: a follow-up due, a trip short of buses, no times, a clash, a driver who declined or has a change to be told, a leg leaving soon with something open. A bus a partner covers counts as assigned and is named by its partner, asking only that the partner confirm and its price be entered. departures is each day the office preps for, tomorrow and on to the next working day, or the day asked, with every leg leaving that day, whether it is ready, and its gaps as the Departures panel lists them. None of this is a stored row: each goes once its trip is fixed, so never add a task for it. today is the office\'s day.',
+              'What the scheduler itself says needs doing, by the board\'s own rules. to_do is every row its to-do rules work out from the trips: a follow-up due, a trip short of buses, no times, a clash, a driver who declined or has a change to be told, a leg leaving soon with something open. A bus a partner covers counts as assigned and is named by its partner, asking only that the partner confirm and its price be entered. departures is each day the office preps for, tomorrow and on to the next working day, or the day asked, with every leg leaving that day, whether it is ready, and its gaps as the Departures panel lists them. None of this is a stored row: each goes once its trip is fixed, so never add a task for it. waiting_bus_free is every customer on the waiting list whose days now have their buses free, in first-call order: rux decides whether to offer them the bus. today is the office\'s day.',
             inputSchema: z.object({
               day: ISO_DATE.optional().describe('List the legs leaving on this day. Left out, the days the office preps for today.'),
             }),
@@ -411,13 +375,15 @@ Deno.serve(
             const today = FollowUp.today()
             const days: string[] = day ? [day] : Departures.prepDays(today)
             const basics = await LegFacts.readBasics(supabase, { forms: true })
-            const [rows, ...pages] = await Promise.all([
+            const [rows, waiting, ...pages] = await Promise.all([
               ToDo.read(supabase).then((r: Row) => r.rows),
+              Waiting.read(supabase, today),
               ...days.map((d) => Departures.readDay(supabase, d, basics)),
             ])
             return answer({
               today,
               to_do: rows.map(toDoWords),
+              waiting_bus_free: waiting.filter((w: Row) => w.bus_free).map(waitingWords),
               departures: days.map((d, i) => ({ day: d, legs: pages[i].map(prepWords) })),
             })
           },
@@ -428,7 +394,7 @@ Deno.serve(
           {
             title: 'Find free buses and drivers',
             description:
-              'Which buses and drivers are free across a range of days, and every trip with a leg running then, with how many buses it needs and has. A bus is busy on the days its leg takes, or while out of service; a driver is busy on the days of the leg they drive, or on time off; a relief driver drives two hours or less at one end of a leg, so is busy only on the day the bus leaves (relief at start) or is back (relief at end). A bus that leaves the yard the day before its leg, to be at a far pickup by its spot, takes that day too. A bus back at the yard before the office\'s late-return hour (4:00 AM unless the Settings page says otherwise) came back the night before, so its leg does not take the day it is back on, and one back at or after that hour takes that day: a leg\'s takes_to is its last day counted so. back_after_midnight lists, for each route of a leg that took the day before and only reaches the yard on the morning of the first day asked, its buses and drivers with the time, naming the route when the leg has more than one: one that is free that day is not promised a departure before it, and the driver\'s rest is counted from it. A bus that leaves the yard the evening before its leg at or after the office\'s night hour (11:00 PM unless the Settings page says otherwise) left for that leg, so its leg does not take that evening\'s day either: leaves_that_night lists, for each route of a leg that starts the day after the last day asked and leaves the yard on its evening, its buses and drivers with the time, naming the route likewise: one that is free that day is not promised a return after it, and the driver\'s rest is counted to it. Between a drop-off and its pickup the trip holds neither. A trip still short of buses will take free ones: buses_still_needed is how many, and spare_buses is, for each vehicle type, the free ones of it left once those are taken, which is the number that can be promised: a trip short of a bus takes one of its own type, or of any type when it names none, so one type\'s spare never stands in for another\'s, as a van is never a coach. A placeholder (not quoted yet) is listed but asks for no bus.',
+              'Which buses and drivers are free across a range of days, and every trip with a leg running then, with how many buses it needs and has. A bus is busy on the days its leg takes, or while out of service; a driver is busy on the days of the leg they drive, or on time off; a relief driver drives two hours or less at one end of a leg, so is busy only on the day the bus leaves (relief at start) or is back (relief at end). A bus that leaves the yard the day before its leg, to be at a far pickup by its spot, takes that day too. A bus back at the yard before the office\'s late-return hour (4:00 AM unless the Settings page says otherwise) came back the night before, so its leg does not take the day it is back on, and one back at or after that hour takes that day: a leg\'s takes_to is its last day counted so. back_after_midnight lists, for each route of a leg that took the day before and only reaches the yard on the morning of the first day asked, its buses and drivers with the time, naming the route when the leg has more than one: one that is free that day is not promised a departure before it, and the driver\'s rest is counted from it. A bus that leaves the yard the evening before its leg at or after the office\'s night hour (11:00 PM unless the Settings page says otherwise) left for that leg, so its leg does not take that evening\'s day either: leaves_that_night lists, for each route of a leg that starts the day after the last day asked and leaves the yard on its evening, its buses and drivers with the time, naming the route likewise: one that is free that day is not promised a return after it, and the driver\'s rest is counted to it. Between a drop-off and its pickup the trip holds neither. A trip still short of buses will take free ones: buses_still_needed is how many, and spare_buses is, for each vehicle type, the free ones of it left once those are taken, which is the number that can be promised: a trip short of a bus takes one of its own type, or of any type when it names none, so one type\'s spare never stands in for another\'s, as a van is never a coach. A placeholder (not quoted yet) is listed but asks for no bus. waiting is the customers on the waiting list whose days overlap the range, told those days were fully booked, in first-call order, each with spare and bus_free for its own days: one with bus_free gets first call on that bus, so put it to rux before quoting the day to a new request.',
             inputSchema: z.object({
               from: ISO_DATE,
               to: ISO_DATE.optional().describe('Defaults to the same day as from.'),
@@ -437,140 +403,10 @@ Deno.serve(
             annotations: { readOnlyHint: true },
           },
           async ({ from, to, vehicle_type }) => {
-            const until = to ?? from
-            if (until < from) throw new Error('to is before from.')
-
-            let busQuery = supabase.from('buses')
-              .select('id, number, type, capacity, ada_lift, sleeper')
-              .eq('status', 'active').order('sort_order')
-            if (vehicle_type) busQuery = busQuery.eq('type', vehicle_type)
-
-            // A leg that ended the day before may take the first day asked, or be back on it past midnight,
-            // and one that starts after the last day asked may leave the yard on it.
-            const since = dayFrom(from, -1), ahead = dayFrom(until, Week.AHEAD_DAYS)
-            const [buses, drivers, trips, offRoad, timeOff, late] = await Promise.all([
-              busQuery.then(orThrow),
-              supabase.from('drivers').select('id, name, short_name, phone, priority')
-                .eq('status', 'active').order('sort_order').then(orThrow),
-              // A trip with a leg that ends, or with no end starts, on or after the day before, by `ends`.
-              supabase.from('trips').select(`id, trip_ref, customer, destination, trip_type, confirmed, trip_bar_color, quote_sent_price, quote_sent_on, start_date, end_date, departure_time, return_time, vehicle_type, trip_reqs, ${TRIP_LEGS}, trip_stops(leg, route_id, position, type, depart_prev, depart_prev_date, arrive, arrive_date, spot, spot_date), ends:trip_legs!inner()`)
-                .is('cancelled_at', null).lte('start_date', ahead)
-                .or(`end_date.gte.${since},start_date.gte.${since}`, { referencedTable: 'ends' }).then(orThrow),
-              supabase.from('bus_out_of_service').select('bus_id, start_date, end_date, reason').then(orThrow),
-              supabase.from('driver_time_off').select('driver_id, start_date, end_date, reason').then(orThrow),
-              supabase.from('settings').select('value').eq('key', 'late-return-v1').maybeSingle().then(orThrow),
-            ])
-
-            // Each leg with the days it takes: `end` its last day counted, `back` when it is back after that.
-            Week.setLateReturn(late?.value)
-            const takenOf = new Map(trips.map((t) => [t.id, legsTaken(t)]))
-            const takenBy = (t: { id: string }) => takenOf.get(t.id) ?? []
-
-            // A trip runs on the days its legs take: the days between a drop-off and its pickup are nobody's.
-            const legRuns = (l: { start: string; end: string }) => l.start <= until && l.end >= from
-            // A leg that took the day before and is back on the first day asked, past midnight.
-            const backThatMorning = (l: { start: string; end: string; back: string | null }) =>
-              !legRuns(l) && !!l.back && l.back.slice(0, 10) === from
-            // A leg that takes the day after and leaves the yard on the last day asked, after the night hour.
-            const outThatNight = (l: { start: string; end: string; out: string | null }) =>
-              !legRuns(l) && !!l.out && l.out.slice(0, 10) === until
-            const runningTrips = trips.filter((t) => takenBy(t).some(legRuns))
-            const running = runningTrips.map((t) => t.id)
-            const lateTrips = trips.filter((t) => takenBy(t).some(backThatMorning))
-            const nightTrips = trips.filter((t) => takenBy(t).some(outThatNight))
-            const wanted = [...new Set([...running, ...lateTrips.map((t) => t.id), ...nightTrips.map((t) => t.id)])]
-            const assignments = wanted.length
-              ? orThrow(await supabase.from('trip_assignments')
-                  .select('id, bus_id, trip_id, leg, route_id, trip_drivers(driver_id, role, report_time)').in('trip_id', wanted))
-              : []
-
-            // A bus and its crew are busy only on their own leg's days, and a relief driver only on
-            // the day of their part of it, as clashes.js's `seatRange` gives it. A row whose leg the
-            // trip does not have is counted busy.
-            const tripOf = new Map(trips.map((t) => [t.id, t]))
-            // The key of the leg a vehicle is on, by its route, as week.js reads it.
-            const keyOf = (a: Row) => Week.legKeyOfVehicle(tripOf.get(a.trip_id), a)
-            const legOf = new Map(runningTrips.map((t) => [t.id, new Map(takenBy(t).map((l) => [l.key, l]))]))
-            const busyBuses = new Set<string>()
-            const busyDrivers = new Set<string>()
-            for (const a of assignments) {
-              if (!legOf.has(a.trip_id)) continue
-              const leg = legOf.get(a.trip_id)?.get(keyOf(a))
-              if (leg && !legRuns(leg)) continue
-              if (a.bus_id) busyBuses.add(a.bus_id)
-              const week = leg ? Week.legByKey(tripOf.get(a.trip_id), leg.key, a.route_id ?? null) : null
-              for (const d of a.trip_drivers ?? []) {
-                if (!d.driver_id) continue
-                const part = week ? Clashes.seatRange(week, d.role ?? 'driver', d.report_time) : null
-                if (!part || (part.from <= until && part.to >= from)) busyDrivers.add(d.driver_id)
-              }
-            }
-            for (const o of offRoad) if (overlaps(o, from, until)) busyBuses.add(o.bus_id)
-            for (const o of timeOff) if (overlaps(o, from, until)) busyDrivers.add(o.driver_id)
-
-            const numberOf = new Map(buses.map((b) => [b.id, b.number]))
-            const tripLines = runningTrips.map((t) => {
-              const mine = assignments.filter((a) => a.trip_id === t.id)
-              const legs = takenBy(t).filter(legRuns).map((l) => {
-                const onLeg = mine.filter((a) => keyOf(a) === l.key && a.bus_id)
-                return {
-                  leg: l.leg ?? `leg ${l.number}`, takes_to: l.end, ...(l.back ? { back: l.back } : {}), needed: l.needed,
-                  buses: onLeg.map((a) => numberOf.get(a.bus_id) ?? 'another type'),
-                  missing: isPlaceholder(t) ? 0 : Math.max(0, l.needed - onLeg.length),
-                  drivers: mine.filter((a) => keyOf(a) === l.key).reduce((n, a) => n + (a.trip_drivers ?? []).length, 0),
-                }
-              })
-              return {
-                trip_ref: t.trip_ref, customer: t.customer, destination: t.destination,
-                start_date: t.start_date, end_date: t.end_date, confirmed: t.confirmed,
-                placeholder: isPlaceholder(t), needs: busNeeds(t), legs,
-              }
-            })
-
-            // Back at the yard on the first day asked, past midnight, from a leg that took the day before.
-            const shortOf = new Map(drivers.map((d) => [d.id, d.short_name ?? d.name]))
-            // The buses and drivers on one route of a leg, by number and short name: a vehicle whose
-            // route the leg lacks is on its first, as week.js's `rangesOf` reads it.
-            type Taken = ReturnType<typeof legsTaken>[number]
-            const crewOn = (t: { id: string }, l: Taken, r: Taken['routes'][number]) => {
-              const onRoute = assignments.filter((a) => a.trip_id === t.id && keyOf(a) === l.key
-                && (l.routes.some((x) => x.id === a.route_id) ? a.route_id === r.id : r.number === 1))
-              return {
-                buses: onRoute.filter((a) => a.bus_id && numberOf.has(a.bus_id)).map((a) => numberOf.get(a.bus_id)),
-                drivers: onRoute.flatMap((a) => (a.trip_drivers ?? []).map((d) => shortOf.get(d.driver_id)).filter(Boolean)),
-              }
-            }
-            // One line for each route of a leg, naming the route when the leg has more than one.
-            const routeLine = (t: Row, l: Taken, r: Taken['routes'][number]) => ({
-              trip_ref: t.trip_ref, customer: t.customer, destination: t.destination, leg: l.leg ?? `leg ${l.number}`,
-              ...(l.routes.length > 1 ? { route: r.name ?? `route ${r.number}` } : {}), ...crewOn(t, l, r),
-            })
-            const backAfterMidnight = lateTrips.flatMap((t) => takenBy(t).filter(backThatMorning)
-              .flatMap((l) => l.routes.filter((r) => r.back).map((r) => ({ ...routeLine(t, l, r), back: r.back }))))
-            // Out of the yard on the last day asked, in the evening, for a leg that takes the day after.
-            const leavesThatNight = nightTrips.flatMap((t) => takenBy(t).filter(outThatNight)
-              .flatMap((l) => l.routes.filter((r) => r.out).map((r) => ({ ...routeLine(t, l, r), out: r.out }))))
-
-            const missingOn = (line: typeof tripLines[number]) => line.legs.reduce((m, l) => m + l.missing, 0)
-            const free = buses.filter((b) => !busyBuses.has(b.id))
-            // Each type's spare is its free buses less what the trips that could take that type still need:
-            // a trip of that type, or one naming none. One type's spare is never counted toward another's.
-            const spare = Object.fromEntries([...new Set(buses.map((b) => b.type))].map((type) => {
-              const claimed = runningTrips.reduce((n, t, i) =>
-                n + (!t.vehicle_type || t.vehicle_type === type ? missingOn(tripLines[i]) : 0), 0)
-              return [type, Math.max(0, free.filter((b) => b.type === type).length - claimed)]
-            }))
-            return answer({
-              from, to: until,
-              free_buses: free,
-              free_drivers: drivers.filter((d) => !busyDrivers.has(d.id)),
-              buses_still_needed: tripLines.reduce((n, t) => n + missingOn(t), 0),
-              spare_buses: spare,
-              busy: { buses: busyBuses.size, drivers: busyDrivers.size, trips: running.length },
-              back_after_midnight: backAfterMidnight,
-              leaves_that_night: leavesThatNight,
-              trips: tripLines,
-            })
+            const count = await Availability.read(supabase, { from, to, vehicleType: vehicle_type })
+            // The customers told those days were fully booked, in first-call order, each saying whether its buses are free now.
+            const waiting = await Waiting.withSpare(supabase, Waiting.on(await Waiting.readOpen(supabase, FollowUp.today()), count.from, count.to))
+            return answer({ ...count, waiting: Waiting.order(waiting).map(waitingWords) })
           },
         )
 
@@ -905,6 +741,82 @@ Deno.serve(
               .update({ closed_at: new Date().toISOString(), closed_by: ruxbot, closed_reason: reason })
               .eq('id', id).select(TO_DO_ROW).single())
             return answer({ closed: true, row })
+          },
+        )
+
+        // The waiting list. These two touch `waiting_requests` and nothing else. A row a tool adds is an
+        // agent's, which the database stamps as Ruxbot's with the signed-in person beside it.
+        const WAITING_SHOWS = 'It shows in Waiting on the scheduler\'s board, and leads it with Bus free once a bus frees up on its days.'
+
+        server.registerTool(
+          'add_to_waiting_list',
+          {
+            title: 'Add a customer to the waiting list',
+            description:
+              'Keep a customer the office told was fully booked, by their days, so when a bus frees up on them the office sees who to reach. Add one only once the fully booked reply has gone out. With a thread_key, a second call for the same thread changes the open row rather than adding a copy, and changes only the parts it gives. find_availability lists the rows whose days it is asked about, and needs_attention the ones whose buses are free now.',
+            inputSchema: z.object({
+              contact_name: z.string().min(1).max(120).describe('The person who asked.'),
+              customer: z.string().min(1).max(120).optional().describe('The school, company or group, as the scheduler names customers, such as "School Name (ECISD)".'),
+              contact_email: z.string().max(200).optional(),
+              contact_phone: z.string().max(40).optional(),
+              first_day: ISO_DATE.describe('The trip\'s first day.'),
+              last_day: ISO_DATE.optional().describe('Its last day. Defaults to the first.'),
+              bus_count: z.number().int().min(1).max(20).default(1),
+              vehicle_type: z.string().max(40).optional().describe('A type from list_buses, such as Van. Left out, a coach.'),
+              passengers: z.number().int().min(1).max(1000).optional(),
+              pickup: z.string().max(200).optional().describe('Where they leave from, as a city or a place.'),
+              destination: z.string().max(200).optional(),
+              third_party: z.boolean().default(false).describe('A reseller such as The Charter Bus or TMF, whom a direct customer comes before.'),
+              notes: z.string().min(1).max(1000).optional().describe('Short lines: times, what they were told, anything the office needs before it opens the email.'),
+              thread_url: z.string().url().max(500).optional().describe('The email thread, as a link.'),
+              thread_key: z.string().max(200).optional().describe('The email thread\'s own id. One open row is kept per thread.'),
+            }),
+          },
+          async (input) => {
+            const last = input.last_day ?? input.first_day
+            if (last < input.first_day) throw new Error('last_day is before first_day.')
+            const given: Record<string, unknown> = {
+              contact_name: input.contact_name.trim(), first_day: input.first_day, last_day: last,
+              bus_count: input.bus_count, third_party: input.third_party,
+            }
+            for (const key of ['customer', 'contact_email', 'contact_phone', 'vehicle_type', 'passengers', 'pickup', 'destination', 'thread_url'] as const) {
+              if (input[key] !== undefined) given[key] = input[key]
+            }
+            if (input.notes !== undefined) given.notes = detailLines(input.notes)
+            if (input.thread_key) {
+              const open = orThrow(await supabase.from('waiting_requests').select('id')
+                .eq('thread_key', input.thread_key).is('closed_at', null).maybeSingle())
+              if (open) {
+                const changed = orThrow(await supabase.from('waiting_requests').update(given).eq('id', open.id).select('*').single())
+                return answer({ changed: true, added: false, row: waitingWords(changed), next: WAITING_SHOWS })
+              }
+            }
+            const added = orThrow(await supabase.from('waiting_requests')
+              .insert({ ...given, thread_key: input.thread_key ?? null, source: 'agent' }).select('*').single())
+            return answer({ added: true, row: waitingWords(added), next: WAITING_SHOWS })
+          },
+        )
+
+        server.registerTool(
+          'close_waiting',
+          {
+            title: 'Take a customer off the waiting list',
+            description:
+              'Close a waiting-list row by its id, from find_availability or needs_attention, with why: booked, once their trip is entered; contacted, once they were offered the bus and it is up to them; not-needed, once they went elsewhere or no longer need it. A row past its first day leaves the list by itself.',
+            inputSchema: z.object({
+              id: z.string().uuid(),
+              reason: z.enum(['booked', 'contacted', 'not-needed']),
+            }),
+          },
+          async ({ id, reason }) => {
+            const row = orThrow(await supabase.from('waiting_requests').select('id, closed_at').eq('id', id).maybeSingle())
+            if (!row) throw new Error('No such waiting-list row, or it is not one you can see.')
+            if (row.closed_at) throw new Error('That row is already closed.')
+            const ruxbot = orThrow(await supabase.rpc('ruxbot_profile_id'))
+            const closed = orThrow(await supabase.from('waiting_requests')
+              .update({ closed_at: new Date().toISOString(), closed_by: ruxbot, closed_reason: reason })
+              .eq('id', id).select('*').single())
+            return answer({ closed: true, row: waitingWords(closed) })
           },
         )
 

@@ -142,10 +142,26 @@ ticked. Before that a Missive owner or admin turns the connector on for the
 organization, in Missive under **Settings → Organizations → Overview → MCP
 server**.
 
+## Keep the waiting list
+
+When the office tells a customer it is fully booked, Claude keeps them on the
+waiting list, by their days, once that reply has gone out. The board's
+Waiting button opens the list; each row says the customer's days and buses,
+and a row whose days now have its buses free leads the list with Bus free,
+however the bus came free. Ask in plain words:
+
+- who is waiting in March
+- is a bus free for anyone waiting
+- take Harlingen off the waiting list, they booked
+
+Asked about free buses on a day, Claude names anyone waiting on it, and a
+customer waiting gets first call on a bus that frees up, a direct customer
+before a third party. A row past its first day leaves the list by itself.
+
 ## What it will not do
 
 - It never writes or changes a trip. Only Save in the editor does. The Tasks
-  list's rows are the one thing it writes itself.
+  list's rows and the waiting list's are the only things it writes itself.
 - A draft can fill only the trip fields the connector lists. Anything else is
   refused, with the list, rather than written. A new trip's draft can carry
   its stops, which the editor lays out on the Route tab marked to check: a

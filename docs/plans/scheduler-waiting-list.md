@@ -32,8 +32,8 @@ once who asked and reaches them through their own email thread.
 - **The board shows it as a third pane, Waiting, beside Tasks and
   Departures,** with the same row and accordion as Tasks, ordered by first
   day, each row's dates, customer, buses and route, and Email, Start trip,
-  which opens the trip editor filled from the row as a draft, Close and
-  Edit, because the office works from the board and the panel rule in §7 of
+  which opens the trip editor filled from the row as a draft, and Close; a
+  row is changed through the connector, because the office works from the board and the panel rule in §7 of
   `scheduler/docs/screen-inventory.md` already places a list there.
 - **A bus freeing up surfaces the row by itself:** the pane works out, by the
   same count `find_availability` makes, whether each open row's days now
@@ -68,19 +68,7 @@ once who asked and reaches them through their own email thread.
 
 ## Tasks
 
-- [ ] Show rux the SQL for `waiting_requests`, its policies, realtime and
-  history, and apply it on his yes as a named migration.
-- [ ] Add `waiting_requests` to `scheduler/docs/database-inventory.md`.
-- [ ] Add the connector's `add_to_waiting_list` and `close_waiting`, the
-  waiting rows in `find_availability` and `needs_attention`, and their
-  paragraph in `scheduler/docs/database-inventory.md`, then deploy it.
-- [ ] Move the availability count the pane needs out of the connector into a
-  module the board loads too, so both count a spare bus the same way.
-- [ ] Build the Waiting pane and its toolbar button beside Tasks, and its row
-  in `scheduler/docs/screen-inventory.md`.
-- [ ] Add the waiting count to the cancel dialog's toast.
-- [ ] Add the waiting-list line to `.claude/skills/trips/rules.md` and the
-  step to `.claude/skills/trips/SKILL.md`'s Look up.
-- [ ] Move the interim Tasks rows into the table and close them.
-- [ ] Check it on :8641 in Chrome: cancel a test trip on a waited-for day and
-  see the row lead the pane with Bus free, then bring the trip back.
+- [ ] Deploy the connector with its waiting-list tools.
+- [ ] Check Waiting on :8641 in Chrome: the three rows, the count against
+  `find_availability`, Close and its Undo, and Start trip's draft.
+- [ ] Close the interim Tasks rows #258 to #260 once Waiting is published.

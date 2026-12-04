@@ -1016,13 +1016,6 @@
       waitClip();
       const g = game;
       showWhenLoaded(g, art, none => R.backdrop(g, none), () => settle(art));
-      const held = $('games-chosen-media');
-      showWhenLoaded(g, held, none => { const pic = R.media(g, none); pic.addEventListener('load', () => { if (game === g) held.hidden = false; }); return pic; },
-        () => { held.hidden = true; held.replaceChildren(); });
-      // The game's logo stands over its name in words, so it is named for
-      // nothing; a game with no logo has its fan art alone there.
-      const logo = $('games-chosen-logo');
-      showWhenLoaded(g, logo, none => Object.assign(R.logo(g, none), { alt: '' }), () => settle(logo));
       $('games-chosen-name').textContent = nameOf(g);
       // The bar's square is the logo again; a game with no logo has no square.
       const square = $('games-foot-logo');

@@ -219,24 +219,22 @@
               <div class="games-pane__head"><h2 class="games-pane__label" id="games-lists-h">Playlists</h2><button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm games-pane__move" id="games-list-new">New</button></div>
               <ul class="games-lists" role="list" id="games-lists" aria-labelledby="games-lists-h"></ul>
             </nav>
-            <!-- The chosen game: over its fan art its logo and, in the
-                 corner, its cartridge or disc; its name in words over who
-                 made it; beside Favorite; its console's controllers, a row for each one
-                 playing and one saying how to join; About;
-                 then the strip, the page's one place for words. Its moves
-                 are in the bar at the window's foot. -->
+            <!-- The chosen game: its fan art, tall, and over its foot its
+                 name in words over who made it, beside Favorite; its
+                 console's controllers, a row for each one playing and one
+                 saying how to join; About; then the strip, the page's one
+                 place for words. Its moves are in the bar at the window's
+                 foot. -->
             <div class="games-game" id="games-game" role="group" aria-labelledby="games-chosen-name">
               <div class="games-chosen" id="games-chosen">
                 <div class="games-chosen__frame"><div class="games-chosen__art" id="games-chosen-art"></div></div>
-                <div class="games-chosen__logo" id="games-chosen-logo"><span class="rux--skeleton__text games-skel-name" aria-hidden="true"></span></div>
-                <div class="games-chosen__media" id="games-chosen-media" hidden></div>
-              </div>
-              <div class="games-game__title">
-                <div class="games-game__words">
-                  <h2 class="games-game__name" id="games-chosen-name"></h2>
-                  <p class="games-game__by" id="games-chosen-by"></p>
+                <div class="games-game__title">
+                  <div class="games-game__words">
+                    <h2 class="games-game__name" id="games-chosen-name"><span class="rux--skeleton__text games-skel-name" aria-hidden="true"></span></h2>
+                    <p class="games-game__by" id="games-chosen-by"></p>
+                  </div>
+                  <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm games-game__fav" id="games-chosen-fav" aria-label="Favorite" title="Favorite" aria-pressed="false" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-star"/></svg></button>
                 </div>
-                <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm games-game__fav" id="games-chosen-fav" aria-label="Favorite" title="Favorite" aria-pressed="false" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-star"/></svg></button>
               </div>
               <section class="games-pad" id="games-pad" aria-labelledby="games-pad-h">
                 <h2 class="games-pane__label" id="games-pad-h">Controllers</h2>

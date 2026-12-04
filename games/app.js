@@ -227,17 +227,6 @@
     Promise.all(['fanart', 'shot', 'title'].map(folder => kept(g, folder))).then(own => { urls.unshift(...own.filter(Boolean)); next(); });
     return img;
   }
-  // A game's cartridge or disc as the server keeps it, or none, the picture
-  // taken away; `none()` is told when there is none.
-  function media(g, none) {
-    const img = el('img');
-    img.alt = '';
-    img.decoding = 'async';
-    const gone = () => { img.remove(); none(); };
-    img.addEventListener('error', gone);
-    kept(g, 'media').then(own => { if (own) img.src = own; else gone(); });
-    return img;
-  }
   // A picture with the empty edges around it cut away, so a logo starts at
   // its own edge and lines up with the words under it; cut once an address
   // and kept, the picture as it is where nothing can be cut.
@@ -347,7 +336,7 @@
   }, () => {}));
 
   window.Emu = Object.assign(window.Emu || {}, {
-    SYSTEMS, HANDHELDS, systemName, PREFERRED, BOX, nameOf, cover, backdrop, media, logo, keeps, clip, manual, saveKind, emulators, needsOf, problemsOf, STATUS, statusOf, withNotes,
+    SYSTEMS, HANDHELDS, systemName, PREFERRED, BOX, nameOf, cover, backdrop, logo, keeps, clip, manual, saveKind, emulators, needsOf, problemsOf, STATUS, statusOf, withNotes,
     size, playersOf, date, when, el, tag, option, slug, choicesKey, plainVersion, installs, installerOf, keptVersion, newerOut, fold, folds, notice,
   });
 })();

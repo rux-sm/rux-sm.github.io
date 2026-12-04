@@ -315,23 +315,25 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    scroll area is the whole pane, the covers 16px in from its sides: what
    the wall holds, the console's logo or the playlist, stands at its top
    and scrolls away with the covers, and the row under it stays. */
-.games-games { grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; container: wall / inline-size; }
+.games-games { --games-place: 8rem; grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; container: wall / inline-size; }
 /* Over the covers stands one row: Show, Design's selectable tags, from
    the wall's left edge, wrapping where they do not fit; then how many
    games the wall shows, in the secondary text colour, and Sort, Design's
    small inline dropdown, at the row's end, its list opening over the
    covers. While the page loads the row keeps its room and shows nothing.
-   The row stays at the wall's top as the wall scrolls, on the pane's own
-   fill from edge to edge and 40px tall, the small logo's height, whether
+   The row stays at the wall's top as the wall scrolls, from edge to edge
+   and 40px tall, the small logo's height, whether
    or not that logo is there. Once the logo over it has scrolled away,
    which library.js marks --past, a line in the subtle border's colour
-   stands along its foot, where a cover passing under the row is cut. The
-   line comes and goes on Carbon's productive curve over fast-02. The
-   covers stand 16px under it. */
-.games-games__head { position: sticky; inset-block-start: 0; z-index: 1; margin-inline: calc(-1 * var(--rux-spacing-05)); padding: var(--rux-spacing-05); background-color: var(--rux-layer-01); display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-05); min-block-size: calc(2.5rem + 2 * var(--rux-spacing-05)); }
+   stands along its foot, where a cover passing under the row is cut, and
+   the row takes the pane's fill, which until then it lets the console's
+   tones show through. The line and the fill come and go on Carbon's
+   productive curve over fast-02. The covers stand 16px under it. */
+.games-games__head { position: sticky; inset-block-start: 0; z-index: 1; margin-inline: calc(-1 * var(--rux-spacing-05)); padding: var(--rux-spacing-05); background-color: transparent; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-05); min-block-size: calc(2.5rem + 2 * var(--rux-spacing-05)); }
 .games-games__head::after { content: ""; position: absolute; inset: auto 0 0; block-size: 1px; background: var(--rux-border-subtle-01); opacity: 0; transition: opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-games__scroll--past .games-games__head { background-color: var(--rux-layer-01); }
 .games-games__scroll--past .games-games__head::after { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .games-games__head::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .games-games__head, .games-games__head::after { transition: none; } }
 .games-show { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-wrap: wrap; gap: var(--rux-spacing-03); }
 /* Show is as wide as its tags in one line where the row has the room, so
    the row's end goes under it before a tag is squeezed. The row's end, kept together and wrapping under Show where both do not
@@ -362,13 +364,19 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    finds, set as the place's colour so a button there keeps its own. A playlist's picture stands there instead, a square 80px a side,
    beside its name, Carbon's fourth heading, on the pane's own fill over a
    line in the subtle border's colour. */
-.games-console__logo { position: relative; flex: none; block-size: 8rem; min-inline-size: 0; display: flex; overflow: hidden; color: var(--rux-text-primary); margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; }
+.games-console__logo { position: relative; flex: none; block-size: var(--games-place); min-inline-size: 0; display: flex; overflow: hidden; color: var(--rux-text-primary); margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; }
 .games-console--toned :is(.games-console__logo, .games-console__badge) { background: linear-gradient(in oklab to bottom, var(--games-tone-top), var(--games-tone-foot)); }
 .games-console--inverse :is(.games-console__logo, .games-console__badge) { color: var(--rux-text-inverse); }
-/* The tones fade into the pane's own fill under the logo, over the place's
-   last 24px, the room the logo keeps under it, so the place has no hard
-   foot, as the chosen game's picture has none. */
-.games-console--toned .games-console__logo::after { content: ""; position: absolute; inset: auto 0 0; block-size: var(--rux-spacing-06); background: linear-gradient(to bottom, transparent, var(--rux-layer-01)); pointer-events: none; }
+/* The tones run on under the logo, behind the row and the first covers,
+   and scroll away with them: over the place's last 24px, the room the logo
+   keeps under it, the foot's tone fades to a wash of it on the pane's
+   fill, and the wash fades to the fill over the next 176px. The wash is
+   as strong as the row's secondary words can stand on at 4.5 to 1, and at
+   most 70%, as library.js finds for each console and theme, so a light
+   tone in a dark theme or a dark one in a light theme runs on fainter. */
+.games-console--toned { --games-tone-run: color-mix(in srgb, var(--games-tone-foot) var(--games-tone-reach, 0%), var(--rux-layer-01)); }
+.games-console--toned .games-console__logo::after { content: ""; position: absolute; inset: auto 0 0; block-size: var(--rux-spacing-06); background: linear-gradient(in oklab to bottom, transparent, var(--games-tone-run)); pointer-events: none; }
+.games-console--toned .games-games__scroll { background: linear-gradient(in oklab to bottom, var(--games-tone-run), var(--rux-layer-01)) 0 var(--games-place) / 100% 11rem no-repeat local; }
 .games-option--logo { position: relative; inline-size: 100%; block-size: 100%; padding: var(--rux-spacing-06); }
 /* The logo is placed over its place, not laid out in it, so the place's
    size is the pane's and no logo's. */
@@ -433,7 +441,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* In one column, under 56rem, the consoles' pane is as tall as what it
    holds and scrolls nothing, so its row is never squeezed. */
 @media (max-width: 55.98rem) {
-  .games-console__logo { block-size: 5rem; }
+  .games-games { --games-place: 5rem; }
   .games-picker { min-block-size: auto; overflow: clip; }
 }
 .games-games__list { --games-cover: 7rem; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--games-cover) * var(--games-cover-by, 1)), 1fr)); gap: var(--rux-spacing-05); }

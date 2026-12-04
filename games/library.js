@@ -375,7 +375,10 @@
   // small one in the row under it, blend from one to the other; a console
   // with none, and a playlist, stand on the wall's own layer. The logo is
   // drawn in whichever of the theme's two text colours, its own or its
-  // inverse, shows better on the top tone, and again when the theme changes.
+  // inverse, shows better on the top tone; and the foot's tone runs on
+  // under the place as a wash on the wall's layer, as strong as the row's
+  // secondary words can stand on at 4.5 to 1, at most 70%; both again when
+  // the theme changes.
   let tones = {};
   fetch('brand/tones.json').then(r => (r.ok ? r.json() : {})).then(read => { tones = read; toneTile(); })
     .catch(error => console.error(error));
@@ -393,6 +396,12 @@
     const colourOf = value => { probe.style.color = value; return (getComputedStyle(probe).color.match(/[\d.]+/g) ?? [0, 0, 0]).slice(0, 3).map(Number); };
     const own = colourOf('var(--rux-text-primary)'), inverse = colourOf('var(--rux-text-inverse)');
     tile.classList.toggle('games-console--inverse', Boolean(pair) && shows(inverse, colourOf(pair[0])) > shows(own, colourOf(pair[0])));
+    // The wash is mixed in sRGB, as the stylesheet's color-mix() mixes it.
+    const fill = colourOf('var(--rux-layer-01)'), words = colourOf('var(--rux-text-secondary)'), foot = pair ? colourOf(pair[1]) : fill;
+    const washOf = share => fill.map((v, i) => Math.round(v + (foot[i] - v) * share / 100));
+    let reach = 70;
+    while (reach > 0 && shows(words, washOf(reach)) < 4.5) reach -= 5;
+    tile.style.setProperty('--games-tone-reach', pair ? `${reach}%` : '');
     probe.remove();
   }
   new MutationObserver(toneTile).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

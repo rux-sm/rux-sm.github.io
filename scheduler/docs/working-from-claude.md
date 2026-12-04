@@ -24,10 +24,10 @@ Each person does this on their own Claude plan, with their own staff account.
    what is being asked for. Approve it.
 
 The Claude app keeps its own copy of the connector's tools and hands it to
-every new chat and Claude Code session, so a tool the connector gains shows
-only once that copy is renewed: in the Claude app, **Settings → Connectors**,
-open **rux scheduler**, press **Disconnect**, then **Connect** and approve it
-again. A chat already open keeps the tools it started with.
+every chat and Claude Code session, so a tool the connector gains shows only
+once that copy is renewed: in the Claude app, **Settings → Connectors**, open
+**rux scheduler**, press **Disconnect**, then **Connect** and approve it
+again. Chats and sessions already open get the new tools too.
 
 An account that cannot open the scheduler is refused, because the connector
 queries as whoever signed in.

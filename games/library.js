@@ -542,8 +542,9 @@
     .then(text => [system, new DOMParser().parseFromString(text, 'image/svg+xml').documentElement]))).then(all => {
     wordmarks = new Map(all.filter(([, svg]) => svg.localName === 'svg'));
     // The longest logo's width over its height, which every logo over the
-    // games is drawn as tall as that one fits its width at.
-    $('games-console-logo').style.setProperty('--games-mark-r-max', String(Math.max(...[...wordmarks.values()].map(ratioOf))));
+    // games, and small in the row under it, is drawn as tall as that one
+    // fits its width at.
+    $('games-console-logo').closest('.games-games').style.setProperty('--games-mark-r-max', String(Math.max(...[...wordmarks.values()].map(ratioOf))));
     if (chosen) renderConsole();
   }).catch(error => console.error(error));
   // A console's logo, drawn in the text colour, with its width over its

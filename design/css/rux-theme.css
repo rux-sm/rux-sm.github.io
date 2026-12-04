@@ -70,7 +70,7 @@
   `notification-background-error`, `-success`, `-info` and `-warning` are
   the four of 62 where g90 and g100 differ, and in each theme the value
   is that theme's OWN `layer-01` — g90's #393939 and g100's #262626 are
-  exactly their own layer-01 — so spotify-dark #181818 takes its own. An inline notification sits on the page's own raised surface,
+  exactly their own layer-01 — so spotify-dark #121212 takes its own. An inline notification sits on the page's own raised surface,
   which is what those themes redefine.
   ANT-DARK AND GEIST-DARK ARE THE EXCEPTION: both draw a notification as an alert,
   a tint of the kind's own hue inside a border of it, so their four are tints
@@ -116,8 +116,8 @@
   0px to fall back on. A part round by its shape, such as a radio, a toggle
   or Apple's pill buttons, keeps its own value where it is drawn.
 
-  A THEME'S TYPE TOKENS ARE HERE TOO: geist-dark's, pixel-dark's and the one
-  set the Apple pair share. The faces that go with them are rules on `body`
+  A THEME'S TYPE TOKENS ARE HERE TOO: geist-dark's, spotify-dark's,
+  pixel-dark's and the one set the Apple pair share. The faces that go with them are rules on `body`
   and a handful of controls, so those are in css/rux-overrides.css, where
   each theme's comment gives the measurements.
 
@@ -1244,6 +1244,36 @@
 }
 
 [data-theme="spotify-dark"] {
+  /* corners (see THE CORNERS above). A button, the search field and a
+     filter are round, as Spotify's are, so its control is a pill; a field
+     that holds typing takes the small corner instead, in
+     css/rux-overrides.css. Panes and menus are 8px, rows and covers 6px. */
+  --frame-radius-control: 9999px;
+  --frame-radius-item: 6px;
+  --frame-radius-card: 8px;
+  --frame-radius-float: 8px;
+  --frame-radius-surface: 8px;
+  --frame-radius-small: 4px;
+
+  /* type: every heading in Plex's semibold, the heaviest face Design
+     ships, where Spotify sets its titles bold. */
+  --rux-expressive-heading-03-font-weight: 600;
+  --rux-expressive-heading-04-font-weight: 600;
+  --rux-expressive-heading-05-font-weight: 600;
+  --rux-fluid-heading-03-font-weight: 600;
+  --rux-fluid-heading-04-font-weight: 600;
+  --rux-fluid-heading-05-font-weight: 600;
+  --rux-heading-03-font-weight: 600;
+  --rux-heading-04-font-weight: 600;
+  --rux-heading-05-font-weight: 600;
+  --rux-heading-06-font-weight: 600;
+  --rux-heading-07-font-weight: 600;
+  --rux-productive-heading-03-font-weight: 600;
+  --rux-productive-heading-04-font-weight: 600;
+  --rux-productive-heading-05-font-weight: 600;
+  --rux-productive-heading-06-font-weight: 600;
+  --rux-productive-heading-07-font-weight: 600;
+
   /* color-scheme / brand */
   --rux-color-scheme: dark;
 
@@ -1254,14 +1284,14 @@
   --rux-background-hover: rgba(255, 255, 255, 0.08);
   --rux-background-inverse: #ffffff;
   --rux-background-inverse-hover: #e6e6e6;
-  --rux-background-selected: rgba(30, 215, 96, 0.14);
-  --rux-background-selected-hover: rgba(30, 215, 96, 0.2);
+  --rux-background-selected: rgba(255, 255, 255, 0.1);
+  --rux-background-selected-hover: rgba(255, 255, 255, 0.14);
 
   /* layer */
-  --rux-layer-01: #181818;
-  --rux-layer-02: #242424;
+  --rux-layer-01: #121212;
+  --rux-layer-02: #1f1f1f;
   --rux-layer-03: #2a2a2a;
-  --rux-layer-accent-01: #242424;
+  --rux-layer-accent-01: #1f1f1f;
   --rux-layer-accent-02: #333333;
   --rux-layer-accent-03: #404040;
   --rux-layer-accent-active-01: #404040;
@@ -1274,22 +1304,22 @@
   --rux-layer-active-02: #404040;
   --rux-layer-active-03: #535353;
   --rux-layer-background-01: #000000;
-  --rux-layer-background-02: #181818;
-  --rux-layer-background-03: #242424;
-  --rux-layer-hover-01: #242424;
+  --rux-layer-background-02: #121212;
+  --rux-layer-background-03: #1f1f1f;
+  --rux-layer-hover-01: #1f1f1f;
   --rux-layer-hover-02: #2a2a2a;
   --rux-layer-hover-03: #333333;
-  --rux-layer-selected-01: #193824;
-  --rux-layer-selected-02: #1d472b;
-  --rux-layer-selected-03: #225834;
+  --rux-layer-selected-01: #2a2a2a;
+  --rux-layer-selected-02: #333333;
+  --rux-layer-selected-03: #3e3e3e;
   --rux-layer-selected-disabled: #535353;
-  --rux-layer-selected-hover-01: #1d472b;
-  --rux-layer-selected-hover-02: #225834;
-  --rux-layer-selected-hover-03: #276b3e;
+  --rux-layer-selected-hover-01: #333333;
+  --rux-layer-selected-hover-02: #3e3e3e;
+  --rux-layer-selected-hover-03: #4a4a4a;
   --rux-layer-selected-inverse: #ffffff;
 
   /* field */
-  --rux-field-01: #242424;
+  --rux-field-01: #1f1f1f;
   --rux-field-02: #2a2a2a;
   --rux-field-03: #333333;
   --rux-field-hover-01: #2a2a2a;
@@ -1298,7 +1328,7 @@
 
   /* border */
   --rux-border-disabled: rgba(255, 255, 255, 0.22);
-  --rux-border-interactive: #1ed760;
+  --rux-border-interactive: #ffffff;
   --rux-border-inverse: #ffffff;
   --rux-border-strong-01: #646464;
   --rux-border-strong-02: #727272;
@@ -1316,7 +1346,7 @@
 
   /* text */
   --rux-text-disabled: rgba(255, 255, 255, 0.25);
-  --rux-text-error: #ff7b88;
+  --rux-text-error: #f3727f;
   --rux-text-helper: #8f8f8f;
   --rux-text-inverse: #121212;
   --rux-text-on-color: #000000;
@@ -1334,14 +1364,14 @@
   --rux-link-inverse-active: #121212;
   --rux-link-inverse-hover: #0a4a21;
   --rux-link-inverse-visited: #7b4bb7;
-  --rux-link-primary: #1ed760;
-  --rux-link-primary-hover: #3be477;
-  --rux-link-secondary: #69e99a;
+  --rux-link-primary: #ffffff;
+  --rux-link-primary-hover: #ffffff;
+  --rux-link-secondary: #b3b3b3;
   --rux-link-visited: #c49cff;
 
   /* icon */
   --rux-icon-disabled: rgba(255, 255, 255, 0.25);
-  --rux-icon-interactive: #1ed760;
+  --rux-icon-interactive: #ffffff;
   --rux-icon-inverse: #121212;
   --rux-icon-on-color: #000000;
   --rux-icon-on-color-disabled: rgba(0, 0, 0, 0.4);
@@ -1352,7 +1382,7 @@
   --rux-support-caution-major: #ff8c42;
   --rux-support-caution-minor: #f5c344;
   --rux-support-caution-undefined: #a970ff;
-  --rux-support-error: #f15e6c;
+  --rux-support-error: #ed2c3f;
   --rux-support-error-inverse: #c93646;
   --rux-support-info: #4cb3ff;
   --rux-support-info-inverse: #0d72ea;
@@ -1378,7 +1408,7 @@
   --rux-chat-avatar-agent: #e6e6e6;
   --rux-chat-avatar-bot: #8f8f8f;
   --rux-chat-avatar-user: #1ed760;
-  --rux-chat-bubble-agent: #242424;
+  --rux-chat-bubble-agent: #1f1f1f;
   --rux-chat-bubble-agent-text: #f5f5f5;
   --rux-chat-bubble-border: #333333;
   --rux-chat-bubble-user: #2a2a2a;
@@ -1389,20 +1419,20 @@
   --rux-chat-button-selected: rgba(30, 215, 96, 0.2);
   --rux-chat-button-text-hover: #3be477;
   --rux-chat-button-text-selected: #b3b3b3;
-  --rux-chat-header-background: #181818;
+  --rux-chat-header-background: #121212;
   --rux-chat-header-text: #f5f5f5;
-  --rux-chat-prompt-background: #181818;
-  --rux-chat-prompt-border-end: rgba(36, 36, 36, 0);
-  --rux-chat-prompt-border-start: #242424;
+  --rux-chat-prompt-background: #121212;
+  --rux-chat-prompt-border-end: rgba(31, 31, 31, 0);
+  --rux-chat-prompt-border-start: #1f1f1f;
   --rux-chat-prompt-text: #f5f5f5;
-  --rux-chat-shell-background: #181818;
+  --rux-chat-shell-background: #121212;
 
   /* misc */
   --rux-interactive: #1ed760;
-  --rux-highlight: #124f2a;
+  --rux-highlight: #2a2a2a;
   --rux-overlay: rgba(0, 0, 0, 0.72);
   --rux-shadow: rgba(0, 0, 0, 0.85);
-  --rux-skeleton-background: #242424;
+  --rux-skeleton-background: #1f1f1f;
   --rux-skeleton-element: #333333;
   --rux-toggle-off: #535353;
 
@@ -1410,12 +1440,12 @@
   --rux-button-primary: #1ed760;
   --rux-button-primary-hover: #3be477;
   --rux-button-primary-active: #169c46;
-  --rux-button-tertiary: #1ed760;
-  --rux-button-tertiary-hover: #3be477;
-  --rux-button-tertiary-active: #169c46;
-  --rux-button-secondary: #333333;
-  --rux-button-secondary-hover: #404040;
-  --rux-button-secondary-active: #535353;
+  --rux-button-tertiary: #ffffff;
+  --rux-button-tertiary-hover: #ffffff;
+  --rux-button-tertiary-active: #b3b3b3;
+  --rux-button-secondary: #1f1f1f;
+  --rux-button-secondary-hover: #2a2a2a;
+  --rux-button-secondary-active: #333333;
   --rux-button-danger-primary: #f15e6c;
   --rux-button-danger-secondary: #f15e6c;
   --rux-button-danger-hover: #c93646;
@@ -1447,9 +1477,9 @@
   --rux-tag-background-green: #0e6027;
   --rux-tag-color-green: #a7f0ba;
   --rux-tag-hover-green: #10702d;
-  --rux-tag-background-gray: #525252;
-  --rux-tag-color-gray: #f4f4f4;
-  --rux-tag-hover-gray: #606060;
+  --rux-tag-background-gray: rgba(255, 255, 255, 0.1);
+  --rux-tag-color-gray: #ffffff;
+  --rux-tag-hover-gray: rgba(255, 255, 255, 0.14);
   --rux-tag-border-red: #fa4d56;
   --rux-tag-border-blue: #4589ff;
   --rux-tag-border-cyan: #1192e8;
@@ -1469,10 +1499,10 @@
 
   /* notification (component tokens — Carbon's own dark set;
      the four surface backgrounds take THIS theme's layer-01) */
-  --rux-notification-background-error: #181818;
-  --rux-notification-background-success: #181818;
-  --rux-notification-background-info: #181818;
-  --rux-notification-background-warning: #181818;
+  --rux-notification-background-error: #121212;
+  --rux-notification-background-success: #121212;
+  --rux-notification-background-info: #121212;
+  --rux-notification-background-warning: #121212;
   --rux-notification-action-hover: var(--rux-layer-hover);
   --rux-notification-action-tertiary-inverse: #0f62fe;
   --rux-notification-action-tertiary-inverse-active: #002d9c;
@@ -1492,13 +1522,13 @@
   --rux-status-gray: #8d8d8d;
 
   /* content switcher (component tokens — Carbon's own dark set) */
-  --rux-content-switcher-background: rgba(0, 0, 0, 0);
-  --rux-content-switcher-background-hover: rgba(141, 141, 141, 0.12);
-  --rux-content-switcher-selected: rgba(141, 141, 141, 0.24);
+  --rux-content-switcher-background: rgba(255, 255, 255, 0.1);
+  --rux-content-switcher-background-hover: rgba(255, 255, 255, 0.14);
+  --rux-content-switcher-selected: #ffffff;
 
   /* ai (Carbon's own dark set; the hovered fill is this theme's layer-hover-01) */
   --rux-ai-aura-end: rgba(0, 0, 0, 0);
-  --rux-ai-aura-hover-background: #242424;
+  --rux-ai-aura-hover-background: #1f1f1f;
   --rux-ai-aura-hover-end: rgba(0, 0, 0, 0);
   --rux-ai-aura-hover-start: rgba(69, 137, 255, 0.4);
   --rux-ai-aura-start: rgba(69, 137, 255, 0.1);

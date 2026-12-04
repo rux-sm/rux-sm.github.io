@@ -429,16 +429,16 @@ a.rux--header__name,
    this. Every other theme keeps Carbon's square, underlined controls. Focus
    and invalid states are outlines in Carbon, so they still show without the
    underline. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--btn,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--text-input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--text-area,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--select-input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--date-picker__input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--number input[type=number],
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--number input[type=text],
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--search-input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--list-box,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--dropdown {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--btn,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--text-input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--text-area,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--select-input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--date-picker__input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--number input[type=number],
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--number input[type=text],
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--search-input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--list-box,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--dropdown {
   border-radius: var(--frame-radius-control);
 }
 /* RUX-DARK'S CORNERS ARE SQUARE, as the mark is: a control, a tag, a
@@ -461,26 +461,26 @@ a.rux--header__name,
 [data-theme="rux-dark"] .rux--dropdown {
   border-radius: 0;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--text-input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--text-area,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--select-input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--date-picker__input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--number input[type=number],
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--number input[type=text],
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--search-input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--list-box,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--dropdown {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--text-input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--text-area,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--select-input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--date-picker__input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--number input[type=number],
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--number input[type=text],
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--search-input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--list-box,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--dropdown {
   border-block-end-color: transparent;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--tile,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--file__drop-container,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--list-box__menu,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--menu,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--date-picker__calendar,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--popover-content,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--inline-notification,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--toast-notification,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--actionable-notification {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--tile,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--file__drop-container,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--list-box__menu,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--menu,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--date-picker__calendar,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--popover-content,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--inline-notification,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--toast-notification,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--actionable-notification {
   border-radius: var(--frame-radius-card);
 }
 [data-theme="rux-dark"] .rux--tile,
@@ -501,7 +501,7 @@ a.rux--header__name,
    square ::before laid over the box; a theme that rings and rounds the box
    itself already has that edge, so the square one doubled it and stood out of
    every rounded corner. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--inline-notification--low-contrast, .rux--actionable-notification--low-contrast)::before {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--inline-notification--low-contrast, .rux--actionable-notification--low-contrast)::before {
   content: none;
 }
 /* Ant's tag is a 4px rectangle. Geist has no square badge at all -- its Badge
@@ -521,8 +521,8 @@ a.rux--header__name,
    boxes on the page -- the panel is the full height of the window -- so 8px
    reads tighter on them than on a tile. 12px is the next step up. The
    scheduler's week takes it too, through its own `--scheduler-surface-radius`. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--side-panel,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-container {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--side-panel,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--modal-container {
   border-radius: var(--frame-radius-surface);
 }
 [data-theme="rux-dark"] .rux--side-panel,
@@ -681,32 +681,32 @@ a.rux--header__name,
    with a 1px top, so the ring joins the menu to the field above it. Ant-dark's
    menu is a detached rounded box, so that option wears the outline every other
    option wears, which follows the corner it sits in. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--combo-box .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted::before,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--multi-select--filterable.rux--multi-select--selected .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted::before,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--multi-select.rux--multi-select--selected .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted::before {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--combo-box .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted::before,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--multi-select--filterable.rux--multi-select--selected .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted::before,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--multi-select.rux--multi-select--selected .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted::before {
   content: none;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--combo-box .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--multi-select--filterable.rux--multi-select--selected .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--multi-select.rux--multi-select--selected .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--combo-box .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--multi-select--filterable.rux--multi-select--selected .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--multi-select.rux--multi-select--selected .rux--list-box__menu-item:first-child.rux--list-box__menu-item--highlighted {
   outline-color: var(--rux-focus, #0f62fe);
 }
 /* The field keeps its 2px focus ring while an option is active. Carbon thins
    it to 1px so the field and the menu read as one box; ant-dark's are two
    rounded boxes, and a thin ring only reads as the field losing focus. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--combo-box.rux--list-box--expanded:has(input[aria-activedescendant]:not([aria-activedescendant=""])) .rux--combo-box--input--focus.rux--text-input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--multi-select.rux--list-box--expanded .rux--list-box__field--wrapper:has(button[aria-activedescendant]:not([aria-activedescendant=""])),
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--multi-select--filterable.rux--list-box--expanded:has(input[aria-activedescendant]:not([aria-activedescendant=""])) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--combo-box.rux--list-box--expanded:has(input[aria-activedescendant]:not([aria-activedescendant=""])) .rux--combo-box--input--focus.rux--text-input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--multi-select.rux--list-box--expanded .rux--list-box__field--wrapper:has(button[aria-activedescendant]:not([aria-activedescendant=""])),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--multi-select--filterable.rux--list-box--expanded:has(input[aria-activedescendant]:not([aria-activedescendant=""])) {
   outline-offset: -2px;
   outline-width: 2px;
 }
 /* A date range reads as one box, the way Ant's range picker does: its two
    inputs keep Carbon's 1px seam and square the corners that meet there. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--date-picker--range .rux--date-picker-container--from .rux--date-picker__input {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--date-picker--range .rux--date-picker-container--from .rux--date-picker__input {
   border-start-end-radius: 0;
   border-end-end-radius: 0;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--date-picker--range .rux--date-picker-container--to .rux--date-picker__input {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--date-picker--range .rux--date-picker-container--to .rux--date-picker__input {
   border-start-start-radius: 0;
   border-end-start-radius: 0;
 }
@@ -949,6 +949,67 @@ a.rux--header__name,
 /* SPOTIFY'S BAR IS ITS BLACK PAGE, as its own player's is, so no line parts
    the two; js/theme.js leaves the bar on the page's background. */
 [data-theme="spotify-dark"] .rux--header { border-block-end-color: transparent; }
+/* SPOTIFY'S SHAPE BESIDE THE ROUNDED THEMES'. Its control corner is a pill,
+   which rounds a button and the search field whole, as its player does; a
+   field that holds typing is a small-cornered box there, and a menu's row
+   takes the 6px its rows and covers have. */
+[data-theme="spotify-dark"] :is(.rux--text-input, .rux--text-area, .rux--select-input, .rux--date-picker__input, .rux--number input[type=number], .rux--number input[type=text], .rux--list-box, .rux--dropdown) {
+  border-radius: var(--frame-radius-small);
+}
+[data-theme="spotify-dark"] :is(.rux--menu-item, .rux--overflow-menu-options__option, .rux--overflow-menu-options__btn, .rux--list-box__menu-item) {
+  border-radius: var(--frame-radius-item);
+}
+/* A menu, a list and a calendar float one layer up, on the #1f1f1f Spotify's
+   menus are, by Carbon's own layer-two values, so its rows' hover and
+   selected fills climb with it. */
+[data-theme="spotify-dark"] :is(.rux--menu, .rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
+  --rux-layer: var(--rux-layer-02);
+  --rux-layer-active: var(--rux-layer-active-02);
+  --rux-layer-hover: var(--rux-layer-hover-02);
+  --rux-layer-selected: var(--rux-layer-selected-02);
+  --rux-layer-selected-hover: var(--rux-layer-selected-hover-02);
+}
+/* A quiet button rests in the secondary ink, label and icon, and turns to
+   the page's text under the pointer or focus, as Spotify's do; its icon
+   reads the secondary icon colour by the same token Carbon fills it with. */
+[data-theme="spotify-dark"] .rux--btn--ghost:not(:disabled, .rux--btn--disabled, :hover, :focus-visible) {
+  --rux-icon-primary: var(--rux-icon-secondary);
+  color: var(--rux-text-secondary);
+}
+/* SPOTIFY'S FILTERS ARE CHIPS: a set of filters is separate round chips 8px
+   apart, each at the chip's 10% white, and the chosen one is the white
+   Carbon already fills it with, under the inverse text. */
+[data-theme="spotify-dark"] .rux--content-switcher {
+  justify-content: flex-start;
+  gap: var(--rux-spacing-03);
+  outline: 0;
+}
+[data-theme="spotify-dark"] .rux--content-switcher-btn,
+[data-theme="spotify-dark"] .rux--content-switcher:not(.rux--content-switcher--icon-only) .rux--content-switcher-btn:first-child,
+[data-theme="spotify-dark"] .rux--content-switcher:not(.rux--content-switcher--icon-only) .rux--content-switcher-btn:last-child,
+[data-theme="spotify-dark"] .rux--content-switcher--icon-only .rux--content-switcher-popover__wrapper .rux--content-switcher-btn {
+  border: 0;
+  border-radius: var(--frame-radius-control);
+  box-shadow: none;
+}
+/* A chip is as wide as its word, where Carbon shares the row out. */
+[data-theme="spotify-dark"] .rux--content-switcher:not(.rux--content-switcher--icon-only) .rux--content-switcher-btn {
+  flex: none;
+  inline-size: auto;
+  padding-inline: var(--rux-spacing-04);
+}
+[data-theme="spotify-dark"] .rux--content-switcher-btn:not(:disabled) {
+  background-color: var(--rux-content-switcher-background);
+}
+[data-theme="spotify-dark"] .rux--content-switcher-btn:hover:not(.rux--content-switcher--selected, :disabled) {
+  background-color: var(--rux-content-switcher-background-hover);
+}
+[data-theme="spotify-dark"] .rux--content-switcher-btn::before {
+  display: none;
+}
+[data-theme="spotify-dark"] .rux--content-switcher-btn::after {
+  border-radius: var(--frame-radius-control);
+}
 :root:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="rux-100"]) { --frame-inset: var(--rux-spacing-05); }
 @media (min-width: 42rem) {
   :where(:root[data-frame~="wide"]) .rux--content { padding-inline: var(--rux-spacing-05); }
@@ -1207,7 +1268,7 @@ a.rux--header__name,
    shares, where this theme's menus are 12px. A tooltip is the smaller
    material and keeps 8px, and a tab tip keeps the square corners that join it
    to its tab. */
-:is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--popover-container:not(.rux--popover--tab-tip) .rux--popover-content:not(.rux--tooltip-content) {
+:is([data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--popover-container:not(.rux--popover--tab-tip) .rux--popover-content:not(.rux--tooltip-content) {
   border-radius: var(--frame-radius-float);
 }
 [data-theme="rux-dark"] .rux--popover-container:not(.rux--popover--tab-tip) .rux--popover-content:not(.rux--tooltip-content) {
@@ -1250,11 +1311,11 @@ a.rux--header__name,
    height. The six sizes are named rather than matched by a fragment of the
    class, which would have the browser restyle everything under any element
    whose classes change. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--btn:not(.rux--layout--size-xs, .rux--layout--size-sm, .rux--layout--size-md, .rux--layout--size-lg, .rux--layout--size-xl, .rux--layout--size-2xl):not(:is(.rux--layout--size-xs, .rux--layout--size-sm, .rux--layout--size-md, .rux--layout--size-lg, .rux--layout--size-xl, .rux--layout--size-2xl) *) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--btn:not(.rux--layout--size-xs, .rux--layout--size-sm, .rux--layout--size-md, .rux--layout--size-lg, .rux--layout--size-xl, .rux--layout--size-2xl):not(:is(.rux--layout--size-xs, .rux--layout--size-sm, .rux--layout--size-md, .rux--layout--size-lg, .rux--layout--size-xl, .rux--layout--size-2xl) *) {
   --rux-layout-size-height: var(--rux-layout-size-height-md);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--date-picker__input:not(.rux--date-picker__input--lg, .rux--date-picker__input--sm),
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--number:not(.rux--number--lg, .rux--number--sm) :is(input[type=number], input[type=text]) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--date-picker__input:not(.rux--date-picker__input--lg, .rux--date-picker__input--sm),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--number:not(.rux--number--lg, .rux--number--sm) :is(input[type=number], input[type=text]) {
   block-size: var(--rux-layout-size-height-md);
 }
 /* GEIST'S TYPE, measured on its Typography page in dark mode. The face is
@@ -1339,11 +1400,11 @@ a.rux--header__name,
      it keeps Carbon's 0; `:where` keeps the rule at the specificity it had.
      Ant's Input page gives the same 12px, 11px inside a 1px border, so
      ant-dark shares the rule. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--text-input, .rux--text-area, .rux--select-input, .rux--date-picker__input, .rux--list-box__field:not(:where(.rux--combo-box) *)),
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--number :is(input[type=number], input[type=text]) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--text-input, .rux--text-area, .rux--select-input, .rux--date-picker__input, .rux--list-box__field:not(:where(.rux--combo-box) *)),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--number :is(input[type=number], input[type=text]) {
   padding-inline-start: 12px;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--select__arrow, .rux--date-picker__icon) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--select__arrow, .rux--date-picker__icon) {
   inset-inline-end: 12px;
 }
 /* - Tabs sit 24px apart, each only as wide as its label, so the line under
@@ -1719,39 +1780,39 @@ a.rux--header__name,
    halves and not the bar, which is the container Carbon's width queries
    measure: padding there hides the page select 24px sooner. The count then
    starts under the first column's words. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination {
   gap: var(--rux-spacing-03);
   border-block-start: 0;
   inline-size: 100%;
   min-block-size: calc(var(--rux-layout-size-height-local) + 2 * var(--rux-spacing-04));
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination :is(.rux--pagination__left, .rux--pagination__right) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination :is(.rux--pagination__left, .rux--pagination__right) {
   gap: var(--rux-spacing-03);
   padding: 0;
   border: 0;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination .rux--pagination__left {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination .rux--pagination__left {
   padding-inline-start: var(--rux-spacing-04);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination .rux--pagination__right {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination .rux--pagination__right {
   padding-inline-end: var(--rux-spacing-04);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination :is(.rux--pagination__left, .rux--pagination__right) .rux--pagination__text {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination :is(.rux--pagination__left, .rux--pagination__right) .rux--pagination__text {
   margin-inline: 0;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination .rux--pagination__control-buttons {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination .rux--pagination__control-buttons {
   gap: var(--rux-spacing-03);
   margin-inline-start: var(--rux-spacing-03);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination .rux--select--inline .rux--select-input {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination .rux--select--inline .rux--select-input {
   block-size: var(--rux-layout-size-height-local);
   padding-inline: 12px 2.25rem;
   border-inline-end: 0;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination .rux--select__arrow {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination .rux--select__arrow {
   transform: translate(0, -50%);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination .rux--pagination__button {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--pagination .rux--pagination__button {
   border: 0;
   border-radius: var(--frame-radius-control);
 }
@@ -1992,7 +2053,7 @@ a.rux--header__name,
    item's fill over the ring on both sides and squared the focus outline against
    the rounded box. The outline follows the item's corner. The overflow menu is
    the same surface and takes the same answer. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--menu, .rux--overflow-menu-options) {
+:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) :is(.rux--menu, .rux--overflow-menu-options) {
   padding: 6px;
   border-radius: var(--frame-radius-float);
 }
@@ -2027,7 +2088,7 @@ a.rux--header__name,
    answer. Its options also carry Carbon's rule between them, which Geist's
    lists do not draw; the pill a hovered or chosen option takes is what parts
    them. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--list-box__menu {
+:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--list-box__menu {
   padding: 6px;
   border-radius: var(--frame-radius-float);
 }
@@ -2074,7 +2135,7 @@ a.rux--header__name,
   align-items: center;
   padding-block: 0;
 }
-[data-theme="geist-dark"] :is(a.rux--side-nav__link, .rux--side-nav a.rux--header__menu-item, .rux--side-nav__submenu, .rux--switcher__item-link) {
+:is([data-theme="geist-dark"], [data-theme="spotify-dark"]) :is(a.rux--side-nav__link, .rux--side-nav a.rux--header__menu-item, .rux--side-nav__submenu, .rux--switcher__item-link) {
   border-radius: var(--frame-radius-item);
 }
 /* rux-dark squares the pill, and its chosen row is the selected grey with
@@ -2167,10 +2228,10 @@ a.rux--header__name,
    in on every side, so it falls from the fill and not from the band;
    ant-dark's falls on its black page, where it shows nowhere. Carbon's tab
    joining an overflow menu to its trigger would fill the band, so it goes. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) {
   --float-gap: 8px;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
   border-block: 8px solid transparent;
   background-clip: padding-box;
 }
@@ -2178,13 +2239,14 @@ a.rux--header__name,
   border-radius: 12px / 20px;
 }
 :is([data-theme="geist-dark"], [data-theme^="apple-"]) .rux--date-picker__calendar,
-[data-theme="ant-dark"] :is(.rux--list-box__menu, .rux--date-picker__calendar) {
+[data-theme="ant-dark"] :is(.rux--list-box__menu, .rux--date-picker__calendar),
+[data-theme="spotify-dark"] :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
   border-radius: 8px / 16px;
 }
 [data-theme^="apple-"] :is(.rux--overflow-menu-options, .rux--list-box__menu, .rux--date-picker__calendar) {
   box-shadow: inset 0 0 0 1px var(--rux-border-subtle-02), 0 8px 24px -8px var(--rux-shadow);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--overflow-menu-options:not(.rux--breadcrumb-menu-options)::after {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--overflow-menu-options:not(.rux--breadcrumb-menu-options)::after {
   display: none;
 }
 /* RUX-DARK'S MENU KEEPS ONE COLUMN BEFORE ITS LABELS, for a check or an
@@ -2236,9 +2298,9 @@ a.rux--header__name,
    bar down one side, which on a dark page is the brightest thing on screen. The four tints are the
    notification-background tokens, set per theme in rux-theme.css; the borders
    and the glyphs are the support colours each theme already carries. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification {
   border: 1px solid transparent;
   color: var(--rux-text-primary);
 }
@@ -2246,75 +2308,75 @@ a.rux--header__name,
    caption and a close button of its own -- and each names Carbon's inverse ink
    rather than inheriting the card's, so on a tinted card they draw in black.
    The container's colour above is what the title reads by. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification__subtitle,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification__caption,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification__subtitle,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification__caption {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification__subtitle,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification__caption,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification__subtitle,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification__caption {
   color: var(--rux-text-primary);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification a {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification a {
   color: var(--rux-link-primary);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification .rux--inline-notification__close-icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification .rux--inline-notification__close-icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification .rux--toast-notification__close-icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification .rux--actionable-notification__close-icon {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification .rux--inline-notification__close-icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification .rux--inline-notification__close-icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification .rux--toast-notification__close-icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification .rux--actionable-notification__close-icon {
   fill: var(--rux-icon-primary);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--error,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--error,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--error {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--error,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--error,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--error {
   background: var(--rux-notification-background-error);
   border-color: var(--rux-support-error);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--error .rux--inline-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--error .rux--toast-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--error :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--error .rux--inline-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--error .rux--toast-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--error :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon) {
   fill: var(--rux-support-error);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--success,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--success,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--success {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--success,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--success,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--success {
   background: var(--rux-notification-background-success);
   border-color: var(--rux-support-success);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--success .rux--inline-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--success .rux--toast-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--success :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--success .rux--inline-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--success .rux--toast-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--success :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon) {
   fill: var(--rux-support-success);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--info,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--info-square,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--info,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--info-square,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--info,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--info-square {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--info,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--info-square,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--info,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--info-square,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--info,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--info-square {
   background: var(--rux-notification-background-info);
   border-color: var(--rux-support-info);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--info .rux--inline-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--info-square .rux--inline-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--info .rux--toast-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--info-square .rux--toast-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--info :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon),
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--info-square :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--info .rux--inline-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--info-square .rux--inline-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--info .rux--toast-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--info-square .rux--toast-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--info :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--info-square :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon) {
   fill: var(--rux-support-info);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--warning,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--warning-alt,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--warning,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--warning-alt,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--warning,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--warning-alt {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--warning,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--warning-alt,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--warning,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--warning-alt,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--warning,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--warning-alt {
   background: var(--rux-notification-background-warning);
   border-color: var(--rux-support-warning);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--warning .rux--inline-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--warning-alt .rux--inline-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--warning .rux--toast-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--warning-alt .rux--toast-notification__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--warning :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon),
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--warning-alt :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--warning .rux--inline-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--inline-notification--warning-alt .rux--inline-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--warning .rux--toast-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--toast-notification--warning-alt .rux--toast-notification__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--warning :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification--warning-alt :is(.rux--inline-notification__icon, .rux--toast-notification__icon, .rux--actionable-notification__icon) {
   fill: var(--rux-support-warning);
 }
 /* GEIST'S NOTE IS QUIETER THAN ANT'S ALERT, measured on its Note page: 6px
@@ -2363,7 +2425,8 @@ a.rux--header__name,
    link-coloured text. Geist's Note page puts a small solid button in the
    note, its primary fill under dark text; Rux Dark outlines it in the note's
    own hue, in the rules after these; Ant's Alert page puts a small text
-   button in the alert's own ink, with the hover and pressed fills of
+   button in the alert's own ink, which Spotify dark shares so its action is
+   never its green, with the hover and pressed fills of
    `colorBgTextHover` and `colorBgTextActive`, which are this theme's
    background-hover and background-active. On a tint, the ring is the page's
    focus colour rather than Carbon's inverse one. */
@@ -2406,28 +2469,28 @@ a.rux--header__name,
   border-color: var(--rux-focus);
   box-shadow: inset 0 0 0 1px var(--rux-focus);
 }
-[data-theme="ant-dark"] .rux--actionable-notification .rux--actionable-notification__action-button.rux--btn--ghost:not(:disabled):not(.rux--btn--disabled) {
+:is([data-theme="ant-dark"], [data-theme="spotify-dark"]) .rux--actionable-notification .rux--actionable-notification__action-button.rux--btn--ghost:not(:disabled):not(.rux--btn--disabled) {
   color: var(--rux-text-primary);
 }
-[data-theme="ant-dark"] .rux--actionable-notification .rux--actionable-notification__action-button.rux--btn--ghost:not(:disabled):not(.rux--btn--disabled):hover {
+:is([data-theme="ant-dark"], [data-theme="spotify-dark"]) .rux--actionable-notification .rux--actionable-notification__action-button.rux--btn--ghost:not(:disabled):not(.rux--btn--disabled):hover {
   background-color: var(--rux-background-hover);
 }
-[data-theme="ant-dark"] .rux--actionable-notification .rux--actionable-notification__action-button.rux--btn--ghost:not(:disabled):not(.rux--btn--disabled):active {
+:is([data-theme="ant-dark"], [data-theme="spotify-dark"]) .rux--actionable-notification .rux--actionable-notification__action-button.rux--btn--ghost:not(:disabled):not(.rux--btn--disabled):active {
   background-color: var(--rux-background-active);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification .rux--actionable-notification__action-button.rux--btn--ghost:focus-visible {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--actionable-notification .rux--actionable-notification__action-button.rux--btn--ghost:focus-visible {
   outline-color: var(--rux-focus);
 }
 /* A button that fills its bar edge to edge is that bar's edge, so it stays
    square, and where it sits in a rounded corner it takes that corner's
    curve: the header's actions, the side panel's back and close buttons and
    action row, and a modal's close and footer. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--header__action,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--side-panel__navigation-back-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--side-panel__close-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set__action-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-close-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--header__action,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--side-panel__navigation-back-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--side-panel__close-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set__action-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--modal-close-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn {
   border-radius: 0;
 }
 /* A close button in a rounded corner takes that corner's curve, so neither its
@@ -2435,18 +2498,18 @@ a.rux--header__name,
    side panel's back button, in the corner opposite, takes that one. A
    notification's sits in the top corner only; it is 48px tall in a taller
    surface, so its lower corners stay square. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--side-panel__close-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-close-button {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--side-panel__close-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--modal-close-button {
   border-start-end-radius: var(--frame-radius-surface);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--side-panel__navigation-back-button {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--side-panel__navigation-back-button {
   border-start-start-radius: var(--frame-radius-surface);
 }
 [data-theme="rux-dark"] .rux--side-panel__navigation-back-button {
   border-start-start-radius: 0;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--inline-notification__close-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--toast-notification__close-button {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--inline-notification__close-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--toast-notification__close-button {
   border-start-end-radius: 8px;
 }
 /* RUX-DARK'S MODAL AND DIALOG KEEP THEIR CLOSE BUTTON CLEAR OF THE CORNER
@@ -2604,7 +2667,7 @@ a.rux--header__name,
 }
 /* The side panel's header and action row paint their own fill over the
    panel's corners, so they take its curve too. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--side-panel__header {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--side-panel__header {
   border-start-start-radius: var(--frame-radius-surface);
   border-start-end-radius: var(--frame-radius-surface);
 }
@@ -2612,7 +2675,7 @@ a.rux--header__name,
   border-start-start-radius: 0;
   border-start-end-radius: 0;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--side-panel__actions-container {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--side-panel__actions-container {
   border-end-start-radius: var(--frame-radius-surface);
   border-end-end-radius: var(--frame-radius-surface);
 }
@@ -2620,16 +2683,16 @@ a.rux--header__name,
   border-end-start-radius: 0;
   border-end-end-radius: 0;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set__action-button:first-child,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn:first-child {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--action-set__action-button:first-child,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn:first-child {
   border-end-start-radius: var(--frame-radius-surface);
 }
 [data-theme="rux-dark"] .rux--action-set__action-button:first-child,
 [data-theme="rux-dark"] .rux--modal-footer .rux--btn:first-child {
   border-end-start-radius: 0;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set__action-button:last-child,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn:last-child {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--action-set__action-button:last-child,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn:last-child {
   border-end-end-radius: var(--frame-radius-surface);
 }
 [data-theme="rux-dark"] .rux--action-set__action-button:last-child,
@@ -2659,9 +2722,9 @@ a.rux--header__name,
    the footer out as a grid instead leaves every one of them inert, because
    `flex` means nothing to a grid item, and a column track takes its button's
    own width. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-footer,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--dialog-footer {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-footer,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--dialog-footer {
   display: grid;
   grid-auto-flow: column;
   align-items: center;
@@ -2682,10 +2745,10 @@ a.rux--header__name,
    footer button's block to push its label to the top of a 64px block. A side
    panel names its own button twice to set that height, so this names the panel
    to meet it rather than doubling a class. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--side-panel .rux--side-panel__actions-container .rux--action-set__action-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--dialog-footer .rux--btn {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--side-panel .rux--side-panel__actions-container .rux--action-set__action-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--dialog-footer .rux--btn {
   align-items: center;
   /* `btn-set` hands a button the whole bar, which is the band's idea of a
      button; in a column that takes the free space it would fill that too. */
@@ -2696,12 +2759,12 @@ a.rux--header__name,
 }
 /* The corner comes back on the two buttons the rules above lend the surface's
    own, which name a child and so outrank a plain radius here. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button:first-child,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button:last-child,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn:first-child,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn:last-child {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button:first-child,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button:last-child,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn:first-child,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn:last-child {
   border-radius: var(--frame-radius-control);
 }
 [data-theme="rux-dark"] .rux--action-set .rux--action-set__action-button,
@@ -2714,18 +2777,18 @@ a.rux--header__name,
 }
 /* Carbon pads a footer button's trailing edge for an icon and its leading edge
    for a ghost; at its own width either reads as a label pushed off centre. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button--ghost,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn:not(.rux--skeleton),
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--dialog-footer .rux--btn:not(.rux--skeleton) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button--ghost,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn:not(.rux--skeleton),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--dialog-footer .rux--btn:not(.rux--skeleton) {
   padding-inline: var(--rux-spacing-05);
 }
 /* An icon in a footer button follows its label rather than covering it.
    Carbon places the icon absolutely in the trailing padding the rule above
    takes back, so at the button's own width it would sit on the words. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button .rux--btn__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn .rux--btn__icon,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--dialog-footer .rux--btn .rux--btn__icon {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set .rux--action-set__action-button .rux--btn__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-footer .rux--btn .rux--btn__icon,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--dialog-footer .rux--btn .rux--btn__icon {
   position: static;
   margin-block-start: 0;
   margin-inline-start: var(--rux-spacing-03);
@@ -2735,25 +2798,25 @@ a.rux--header__name,
    Save never crosses it. Two sit together at the end. The first
    column takes the free space and its button sits at the column's start,
    because a grid packed to the end leaves no space for an auto margin. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set:has(> :nth-child(3)),
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-footer:has(> :nth-child(3)),
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--dialog-footer:has(> :nth-child(3)) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set:has(> :nth-child(3)),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-footer:has(> :nth-child(3)),
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--dialog-footer:has(> :nth-child(3)) {
   grid-template-columns: 1fr;
   grid-auto-columns: max-content;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set:has(> :nth-child(3)) > :first-child,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-footer:has(> :nth-child(3)) > :first-child,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--dialog-footer:has(> :nth-child(3)) > :first-child {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--action-set:has(> :nth-child(3)) > :first-child,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--modal-footer:has(> :nth-child(3)) > :first-child,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--dialog-footer:has(> :nth-child(3)) > :first-child {
   justify-self: start;
 }
 /* A button set on a page is the same buttons, the same 8px apart. Carbon
    joins a set edge to edge and rules a 1px line between two square buttons;
    rounded ones touching read as one broken shape, and the line has nothing
    left to divide. Stacked on a phone the gap runs down instead. */
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--btn-set {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--btn-set {
   gap: var(--rux-spacing-03);
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--btn-set .rux--btn:not(:focus-visible) {
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--btn-set .rux--btn:not(:focus-visible) {
   box-shadow: none;
 }
 
@@ -3525,7 +3588,7 @@ a.rux--header__name,
   .rux--side-nav.rux--side-nav--hidden { padding-block: var(--rux-spacing-03); }
   .rux--side-nav.rux--side-nav--hidden .rux--side-nav__items { padding-block-start: 0; }
   .rux--side-nav__overlay:has(~ .rux--side-nav--hidden) { display: none; }
-  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel) {
+  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel) {
     max-block-size: calc(100dvh - 4rem);
     border: 0;
     border-radius: var(--frame-radius-float);
@@ -3539,24 +3602,24 @@ a.rux--header__name,
   [data-theme="ant-dark"] :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel) {
     box-shadow: 0 2px 6px var(--rux-shadow);
   }
-  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--side-nav.rux--side-nav--hidden { inset-inline-start: 0.5rem; }
-  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--header-panel { inset-inline-end: 0.5rem; }
+  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--side-nav.rux--side-nav--hidden { inset-inline-start: 0.5rem; }
+  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--header-panel { inset-inline-end: 0.5rem; }
   /* A panel that floats clear of its button keeps no line or shadow on the
      button. */
-  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--header__action.rux--header__action--active {
+  :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--header__action.rux--header__action--active {
     background-image: none;
     box-shadow: none;
     clip-path: none;
   }
 }
 @media (min-width: 76.25rem) {
-  :where(:root:not([data-frame~="wide"])):is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--side-nav.rux--side-nav--hidden { inset-inline-start: calc((100% - 76.25rem) / 2 + var(--rux-spacing-03)); }
+  :where(:root:not([data-frame~="wide"])):is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--side-nav.rux--side-nav--hidden { inset-inline-start: calc((100% - 76.25rem) / 2 + var(--rux-spacing-03)); }
   :where(:root:not([data-frame~="wide"])):is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--header-panel { inset-inline-end: calc((100% - 76.25rem) / 2 + var(--rux-spacing-03)); }
   :where(:root:not([data-frame~="wide"]):not([data-nav="open"], [data-nav="rail"])):is([data-theme="ant-dark"], [data-theme^="apple-"]) .rux--header-panel { inset-inline-end: calc((100% - 76.25rem) / 2 + var(--rux-spacing-03)); }
 }
 @media (min-width: 42rem) {
-  :where(:root[data-frame~="wide"]):is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--side-nav.rux--side-nav--hidden { inset-inline-start: calc(max(var(--frame-inset, 0px), calc((100% - var(--frame-wide, 99rem)) / 2)) + var(--rux-spacing-03)); }
-  :where(:root[data-frame~="wide"]):is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--header-panel { inset-inline-end: calc(max(var(--frame-inset, 0px), calc((100% - var(--frame-wide, 99rem)) / 2)) + var(--rux-spacing-03)); }
+  :where(:root[data-frame~="wide"]):is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--side-nav.rux--side-nav--hidden { inset-inline-start: calc(max(var(--frame-inset, 0px), calc((100% - var(--frame-wide, 99rem)) / 2)) + var(--rux-spacing-03)); }
+  :where(:root[data-frame~="wide"]):is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--header-panel { inset-inline-end: calc(max(var(--frame-inset, 0px), calc((100% - var(--frame-wide, 99rem)) / 2)) + var(--rux-spacing-03)); }
 }
 /* ON A PHONE IT IS THE WHOLE SCREEN UNDER THE BAR in every theme, as Vercel's
    phone menu is: under Carbon's md breakpoint a 256px drawer left a strip of

@@ -356,10 +356,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    stands there from the left, as large as fits less 24px on every side, on
    the console's two tones, the grey theme.css gives every console, light
    at the top blending into Spotify's darkness at the foot. On the tones
-   the logo is solid white, every part of it,
-   as Spotify's titles are white on its tones, and a plate a logo stands
-   on, marked data-plate in its file, is left out so its letters stand
-   alone. Words over the place take whichever of the theme's text colours
+   the logo is solid white, every part of it, as Spotify's titles are
+   white on its tones, and its file's box fits its drawing, so every logo
+   fills its place alike. Words over the place take whichever of the theme's text colours
    shows on the foot, as library.js finds, set as the place's colour so a
    button there keeps its own. A playlist's picture stands there instead, a square 80px a side,
    beside its name, Carbon's fourth heading, on the pane's own fill over a
@@ -378,7 +377,6 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    place's blend stays clean. */
 .games-console--toned .games-games__scroll { background: linear-gradient(to bottom, color-mix(in srgb, var(--games-tone-shade) var(--games-tone-reach, 0%), transparent), transparent) 0 var(--games-place) / 100% 11rem no-repeat local; }
 .games-console--toned :is(.games-console__logo, .games-console__badge) .games-mark { filter: brightness(0) invert(1); }
-.games-console--toned :is(.games-console__logo, .games-console__badge) .games-mark [data-plate] { display: none; }
 .games-option--logo { position: relative; inline-size: 100%; block-size: 100%; padding: var(--rux-spacing-06); }
 /* The logo is placed over its place, not laid out in it, so the place's
    size is the pane's and no logo's. */

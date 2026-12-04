@@ -497,8 +497,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    two fifths into the pane's own fill; it runs up under the row, so the pane's
    top is the picture's; none where libretro has none, and the art faded
    where this Mac lacks the game. Over its foot the game's logo, 80px
-   tall at most and as wide as the pane less 16px at each side, from the
-   left, 24px up from the picture's foot, casting a soft shadow in the
+   tall at most and as wide as the pane less 16px at each side, centred
+   across it, 24px up from the picture's foot, casting a soft shadow in the
    theme's shadow colour so it stands off the picture; where there is no
    picture it stands 16px under the row. The picture and the logo share
    one cell. */
@@ -507,7 +507,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-chosen__logo { align-self: end; position: relative; block-size: 5rem; margin: var(--rux-spacing-05) var(--rux-spacing-05) 0; pointer-events: none; }
 .games-chosen:has(.games-chosen__art img[src]) .games-chosen__logo { margin-block-end: var(--rux-spacing-06); }
 .games-chosen__logo:empty { display: none; }
-.games-chosen__logo img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: left bottom; filter: drop-shadow(0 .375rem .875rem var(--rux-shadow)) drop-shadow(0 1px 3px var(--rux-shadow)); }
+.games-chosen__logo img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 .375rem .875rem var(--rux-shadow)) drop-shadow(0 1px 3px var(--rux-shadow)); }
 .games-chosen__logo img:not([src]) { visibility: hidden; }
 .games-game:has(.games-chosen__art img[src]) > .games-chosen { margin-block-start: calc(-1 * var(--games-title)); }
 /* A CARD each, Controllers and About, as Spotify's pane holds its parts:

@@ -31,6 +31,10 @@ and bold headings, all said once in Design so no app changes it.
 - **A menu floats on `#1f1f1f`** with 8px corners, and its rows have 6px
   corners. Words in red are `#f3727f`, and a red mark is `#ed2c3f`.
 - **A notification's action is white text,** never the green.
+- **A field is a 4px box at 10% white** over whatever it stands on, 40px
+  tall; a dialog stands on `#282828`, here the `#2a2a2a` layer, with 8px
+  corners; a tooltip is white words on that layer with 4px corners, 4px and
+  8px in, and a soft shadow.
 - **Shape is the theme's, as its colours are:** Spotify dark says its six
   corners in `design/css/rux-theme.css`, as the rounded themes do, and the
   rules in `design/css/rux-overrides.css` that read them name it beside
@@ -42,8 +46,8 @@ None open.
 
 ## Tasks
 
-- [ ] Measure a text field, a tooltip and a toast in Spotify's web player,
-      add each here as a decision, and correct Spotify dark where it
-      differs; a field's 4px corner today is a guess.
+- [ ] Measure a toast in Spotify's web player, add it here as a decision,
+      and correct Spotify dark where it differs; the player shows one only
+      after an action, such as copying a link.
 - [ ] Let Games read the theme's gap between panes and its inset from the
       window, where today it stands them 16px apart in every theme.

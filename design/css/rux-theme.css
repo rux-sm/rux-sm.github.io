@@ -1318,13 +1318,14 @@
   --rux-layer-selected-hover-03: #4a4a4a;
   --rux-layer-selected-inverse: #ffffff;
 
-  /* field */
-  --rux-field-01: #1f1f1f;
-  --rux-field-02: #2a2a2a;
-  --rux-field-03: #333333;
-  --rux-field-hover-01: #2a2a2a;
-  --rux-field-hover-02: #333333;
-  --rux-field-hover-03: #404040;
+  /* field: 10% white over whatever it stands on, as Spotify's fields are,
+     and 14% under the pointer */
+  --rux-field-01: rgba(255, 255, 255, 0.1);
+  --rux-field-02: rgba(255, 255, 255, 0.1);
+  --rux-field-03: rgba(255, 255, 255, 0.1);
+  --rux-field-hover-01: rgba(255, 255, 255, 0.14);
+  --rux-field-hover-02: rgba(255, 255, 255, 0.14);
+  --rux-field-hover-03: rgba(255, 255, 255, 0.14);
 
   /* border */
   --rux-border-disabled: rgba(255, 255, 255, 0.22);

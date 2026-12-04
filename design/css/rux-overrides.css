@@ -976,6 +976,27 @@ a.rux--header__name,
   --rux-icon-primary: var(--rux-icon-secondary);
   color: var(--rux-text-secondary);
 }
+/* SPOTIFY'S TOOLTIP IS A DARK LABEL, measured in its player: white 14px
+   words on #282828, here its #2a2a2a layer, 4px above and below and 8px at
+   the sides, 4px corners and a soft shadow, where Carbon's is the inverse
+   white. A dialog stands on the same layer, by Carbon's own layer values,
+   so what it holds climbs from there. */
+[data-theme="spotify-dark"] .rux--popover--high-contrast .rux--popover {
+  --rux-popover-background-color: var(--rux-layer-03);
+  --rux-popover-text-color: var(--rux-text-primary);
+}
+[data-theme="spotify-dark"] .rux--tooltip-content {
+  border-radius: var(--frame-radius-small);
+  padding: var(--rux-spacing-02) var(--rux-spacing-03);
+  box-shadow: 0 16px 24px rgb(0 0 0 / 0.3), 0 6px 8px rgb(0 0 0 / 0.2);
+}
+[data-theme="spotify-dark"] .rux--modal-container {
+  --rux-layer: var(--rux-layer-03);
+  --rux-layer-active: var(--rux-layer-active-03);
+  --rux-layer-hover: var(--rux-layer-hover-03);
+  --rux-layer-selected: var(--rux-layer-selected-03);
+  --rux-layer-selected-hover: var(--rux-layer-selected-hover-03);
+}
 /* SPOTIFY'S FILTERS ARE CHIPS: a set of filters is separate round chips 8px
    apart, each at the chip's 10% white, and the chosen one is the white
    Carbon already fills it with, under the inverse text. */

@@ -368,14 +368,15 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-console--toned :is(.games-console__logo, .games-console__badge) { background: linear-gradient(in oklab to bottom, var(--games-tone-top), var(--games-tone-foot)); }
 .games-console--inverse :is(.games-console__logo, .games-console__badge) { color: var(--rux-text-inverse); }
 /* The tones run on under the logo, behind the row and the first covers,
-   and scroll away with them: over the place's last 24px, the room the logo
-   keeps under it, the foot's tone fades to a wash of it on the pane's
-   fill, and the wash fades to the fill over the next 176px. The wash is
-   as strong as the row's secondary words can stand on at 4.5 to 1, and at
-   most 70%, as library.js finds for each console and theme, so a light
-   tone in a dark theme or a dark one in a light theme runs on fainter. */
+   and scroll away with them, as Spotify runs a playlist's colour: the
+   place is shaded down its height toward the pane's fill, 60% at its
+   foot, where it ends in an edge; from the edge a wash of the foot's tone
+   on the pane's fill fades to the fill over 176px. The wash is as strong
+   as the row's secondary words can stand on at 4.5 to 1, and at most 70%,
+   as library.js finds for each console and theme, so a light tone in a
+   dark theme or a dark one in a light theme runs on fainter. */
 .games-console--toned { --games-tone-run: color-mix(in srgb, var(--games-tone-foot) var(--games-tone-reach, 0%), var(--rux-layer-01)); }
-.games-console--toned .games-console__logo::after { content: ""; position: absolute; inset: auto 0 0; block-size: var(--rux-spacing-06); background: linear-gradient(in oklab to bottom, transparent, var(--games-tone-run)); pointer-events: none; }
+.games-console--toned .games-console__logo { background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--rux-layer-01) 60%, transparent)), linear-gradient(in oklab to bottom, var(--games-tone-top), var(--games-tone-foot)); }
 .games-console--toned .games-games__scroll { background: linear-gradient(in oklab to bottom, var(--games-tone-run), var(--rux-layer-01)) 0 var(--games-place) / 100% 11rem no-repeat local; }
 .games-option--logo { position: relative; inline-size: 100%; block-size: 100%; padding: var(--rux-spacing-06); }
 /* The logo is placed over its place, not laid out in it, so the place's

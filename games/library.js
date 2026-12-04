@@ -380,10 +380,9 @@
   // and at Spotify's darkness at the foot, which its logo's place over its
   // games, and the small one in the row under it, blend from one to the
   // other; a console with none, and a playlist, stand on the wall's own
-  // layer. The logo's parts in the text colour take whichever of the
-  // theme's two text colours, its own or its inverse, shows better on the
-  // foot's tone, so white on every console, as Spotify's titles are, and
-  // the logo's shadow lifts them off a light top. The foot's tone runs on under
+  // layer. Words over the place take whichever of the theme's two text
+  // colours, its own or its inverse, shows better on the foot's tone, as
+  // the logo there is white. The foot's tone runs on under
   // the place as a wash on the wall's layer, as strong as the row's
   // secondary words can stand on at 4.5 to 1, at most 70%; both again when
   // the theme changes.

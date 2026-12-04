@@ -373,13 +373,11 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    pane's fill over 176px, starting a step fainter than the place's foot.
    The wash is as strong as the row's secondary words can stand on at 4.5
    to 1, and at most 70%, as library.js finds for each theme, so the grey
-   runs on fainter in a light theme. The logo stands off the place as Spotify's cover stands off
-   its hero, by the shadow Spotify gives it, 8px down and 24px soft, in the
-   theme's shadow colour. */
+   runs on fainter in a light theme. The logo casts no shadow, so the
+   place's blend stays clean. */
 .games-console--toned .games-games__scroll { background: linear-gradient(to bottom, color-mix(in srgb, var(--games-tone-foot) var(--games-tone-reach, 0%), transparent), transparent) 0 var(--games-place) / 100% 11rem no-repeat local; }
 .games-console--toned :is(.games-console__logo, .games-console__badge) .games-mark { filter: brightness(0) invert(1); }
 .games-console--toned :is(.games-console__logo, .games-console__badge) .games-mark [data-plate] { display: none; }
-.games-console--toned .games-option--logo .games-mark { filter: brightness(0) invert(1) drop-shadow(0 .5rem 1.5rem var(--rux-shadow)); }
 .games-option--logo { position: relative; inline-size: 100%; block-size: 100%; padding: var(--rux-spacing-06); }
 /* The logo is placed over its place, not laid out in it, so the place's
    size is the pane's and no logo's. */

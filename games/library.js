@@ -1005,6 +1005,24 @@
     const next = make(() => { if (game === g) none(); });
     next.addEventListener('load', () => { if (game === g && !next.isConnected) settle(place, next); }, { once: true });
   }
+  // The chosen game's logo under its name in words, so it is named for
+  // nothing, and again in the bar's square; a game with no logo has its
+  // picture alone and no square. On a dark theme, one whose words are
+  // lighter than its fill, the logo's black is drawn white, and both are
+  // drawn again when the theme changes.
+  function drawLogos() {
+    const g = game;
+    if (!g) return;
+    const probe = el('span');
+    $('games-game').append(probe);
+    const colourOf = value => { probe.style.color = value; return (getComputedStyle(probe).color.match(/[\d.]+/g) ?? [0, 0, 0]).slice(0, 3).map(Number); };
+    const dark = lightOf(colourOf('var(--rux-text-primary)')) > lightOf(colourOf('var(--rux-layer-01)'));
+    probe.remove();
+    for (const place of [$('games-chosen-logo'), $('games-foot-logo')]) {
+      showWhenLoaded(g, place, none => Object.assign(R.logo(g, none, dark), { alt: '' }), () => settle(place));
+    }
+  }
+  new MutationObserver(drawLogos).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   // Each game's facts and description by its key, as the scan looked them up,
   // read once after the page shows.
   let info = new Map();
@@ -1016,14 +1034,8 @@
       waitClip();
       const g = game;
       showWhenLoaded(g, art, none => R.backdrop(g, none), () => settle(art));
-      // The game's logo stands under its name in words, so it is named for
-      // nothing; a game with no logo has its picture alone.
-      const logo = $('games-chosen-logo');
-      showWhenLoaded(g, logo, none => Object.assign(R.logo(g, none), { alt: '' }), () => settle(logo));
+      drawLogos();
       $('games-chosen-name').textContent = $('games-chosen-name').title = nameOf(g);
-      // The bar's square is the logo again; a game with no logo has no square.
-      const square = $('games-foot-logo');
-      showWhenLoaded(g, square, none => Object.assign(R.logo(g, none), { alt: '' }), () => settle(square));
       $('games-foot-name').textContent = $('games-foot-name').title = nameOf(g);
     }
     $('games-chosen').classList.toggle('games-chosen--away', !isHere(game));

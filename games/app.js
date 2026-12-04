@@ -257,16 +257,44 @@
     })().catch(error => { console.error(error); return url; }));
     return trimmed.get(url);
   }
-  // A game's logo as the server keeps it, its empty edges cut away, named
-  // for the game so it reads as the heading it stands in, or none, the
-  // picture taken away; `none()` is told when there is none.
-  function logo(g, none) {
+  // A picture with its black and near-black greys drawn white, for a dark
+  // theme, where black lettering is lost on the pane: a grey goes as far
+  // toward white as it is dark, so pure black is white and a grey past 80
+  // of 255 keeps its own colour, and every colour keeps its own; drawn
+  // once an address and kept.
+  const whitened = new Map();
+  function whiten(url) {
+    if (!whitened.has(url)) whitened.set(url, (async () => {
+      const bitmap = await createImageBitmap(await (await fetch(url)).blob());
+      const { width: w, height: h } = bitmap;
+      const canvas = Object.assign(el('canvas'), { width: w, height: h });
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(bitmap, 0, 0);
+      const image = ctx.getImageData(0, 0, w, h);
+      const px = image.data;
+      for (let i = 0; i < px.length; i += 4) {
+        const top = Math.max(px[i], px[i + 1], px[i + 2]);
+        if (px[i + 3] === 0 || top >= 80 || top - Math.min(px[i], px[i + 1], px[i + 2]) > 24) continue;
+        const toWhite = 1 - top / 80;
+        for (let c = 0; c < 3; c++) px[i + c] += (255 - px[i + c]) * toWhite;
+      }
+      ctx.putImageData(image, 0, 0);
+      const blob = await new Promise(done => canvas.toBlob(done));
+      return blob ? URL.createObjectURL(blob) : url;
+    })().catch(error => { console.error(error); return url; }));
+    return whitened.get(url);
+  }
+  // A game's logo as the server keeps it, its empty edges cut away and,
+  // where `dark`, its black drawn white, named for the game so it reads as
+  // the heading it stands in, or none, the picture taken away; `none()` is
+  // told when there is none.
+  function logo(g, none, dark = false) {
     const img = el('img');
     img.alt = nameOf(g);
     img.decoding = 'async';
     const gone = () => { img.remove(); none(); };
     img.addEventListener('error', gone);
-    kept(g, 'logo').then(own => (own ? trim(own) : null)).then(own => { if (own) img.src = own; else gone(); });
+    kept(g, 'logo').then(own => (own ? trim(own) : null)).then(own => (own && dark ? whiten(own) : own)).then(own => { if (own) img.src = own; else gone(); });
     return img;
   }
   const tag = ([label, cls], small) => { const t = el('span', `rux--tag ${small ? 'rux--tag--sm ' : ''}${cls}`); t.append(el('span', 'rux--tag__label', label)); return t; };

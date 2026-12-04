@@ -51,9 +51,11 @@ const BASE_SELECTORS = { white: ':root', g10: '[data-theme=g10]', g90: '[data-th
 
 // A theme block is identified by declaring layer-01, not by its selector
 // alone: :root carries several other rule sets in the compiled output.
+// g100's block also names the dark themes built on it, so the base is found
+// as one selector of the list.
 function themeBlock(selector) {
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    if (m[1].trim() === selector && m[2].includes('--rux-layer-01:')) return m[2];
+    if (m[1].split(',').some(s => s.trim() === selector) && m[2].includes('--rux-layer-01:')) return m[2];
   }
   return null;
 }

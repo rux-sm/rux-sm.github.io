@@ -193,15 +193,20 @@
 // sweeps seven themes, not two.
 //
 // Order is Carbon's, light to dark. `:root` is white so a page with no
-// attribute renders; the other three answer `data-theme`. The custom theme is
-// NOT here. It is a plain CSS override block in css/rux-theme.css on top of
-// white, because that is the mechanism a consumer with no Sass can copy, and
-// keeping it out of the build is what keeps `git diff css/rux.css` empty when
-// it changes.
+// attribute renders; the other three answer `data-theme`. rux's own themes
+// are plain CSS override blocks in css/rux-theme.css, each on the Carbon theme
+// it varies: Apple light on white, and every dark one on g100, so a token a
+// dark theme leaves unsaid is Carbon's dark value and never white's light
+// one. Only their names are here; their values stay out of the build, so
+// `git diff css/rux.css` stays empty when one changes.
+$dark-themes: "geist-dark", "rux-dark", "rux-100", "ant-dark", "spotify-dark", "apple-dark", "pixel-dark";
 :root                  { @include theme.theme(themes.$white); }
 [data-theme="g10"]     { @include theme.theme(themes.$g10);   }
 [data-theme="g90"]     { @include theme.theme(themes.$g90);   }
 [data-theme="g100"]    { @include theme.theme(themes.$g100);  }
+@each $name in $dark-themes {
+  [data-theme="#{$name}"] { @extend [data-theme="g100"]; }
+}
 
 // CARBON'S PALETTE AS TOKENS. A theme's tokens name roles; a step no role
 // names, a trip at grade 80 or a status a step brighter, is read here by its

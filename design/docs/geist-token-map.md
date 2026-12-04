@@ -19,7 +19,7 @@ black. Geist has no token for a hover, an active or a disabled state: its scale
 is ten steps of each hue, and a component picks the step it wants.
 
 **110 colours are not here.** This theme never sets 88 `syntax-*` and one
-`notification-*`, which keep white's compiled values; nothing in these apps
+`notification-*`, which keep Gray 100's, its base; nothing in these apps
 draws them. Its 21 `ai-*` are Carbon's dark set and not Geist's.
 
 ## Surfaces

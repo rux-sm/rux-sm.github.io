@@ -10,12 +10,11 @@
   core token its palette redefines, plus derived values for Carbon's
   button component tokens and transcribed values for its tag,
   notification, status and content-switcher ones (both below), which are
-  separate maps none of the three supplied palettes name. Custom properties inherit, so anything a
-  block does NOT name keeps white's compiled value from :root — in
-  practice that is almost nothing for any of the three, since each
-  redefines the surface end to end, but it is why the syntax-* family
-  still reads white's values under all three — see "WHAT NONE OF THEM
-  TOUCH" below.
+  separate maps none of the three supplied palettes name. Each block is
+  layered on the Carbon theme it varies: Apple light on white, and every
+  dark one on g100, whose compiled values css/rux.css gives the dark
+  themes' names too (src/app.scss). So anything a dark block does NOT
+  name is Carbon's dark value, never white's light one.
 
   THE MECHANISM IS UNCHANGED FROM BEFORE, AND FROM ONE THEME TO THREE: a
   plain CSS custom-property override block, never a compiled Sass theme.
@@ -94,11 +93,8 @@
   `status-*` was 7; it is 9. Nothing else in the report was off.
 
   WHAT NONE OF THEM TOUCH. `syntax-*` (code-block colours) is not part of
-  any supplied palette, so every theme here leaves it alone and keeps
-  reading white's values — a page in any of them with a syntax-highlighted
-  code block will look inconsistent there until someone decides those
-  values on purpose. Not an oversight: recorded here so it reads as a
-  decision deferred, not a page nobody checked.
+  any supplied palette, so every theme here leaves it alone: a dark theme
+  reads g100's values and Apple light white's.
 
   `ai-*`, CARBON'S AI-FEATURE IDENTITY, IS CARBON'S DARK SET in geist-dark,
   ant-dark, spotify-dark, apple-dark and pixel-dark, copied from
@@ -223,18 +219,11 @@
    holds var() is resolved where it is declared and inherits as a value, so
    Carbon's compiled themes re-declare the surface aliases — layer, field and
    border — on each `[data-theme]` block, reading that block's -01 values. The
-   seven themes here name the -01 values and not the aliases, so a zone of one
-   inside a page of another kept the page's surfaces: an apple-dark header on
-   an apple-light page drew its menu and its fields white under light text.
-   This block re-declares them as Carbon's do. It comes first, so a theme block
-   below that sets one of them outright still wins. */
-[data-theme="geist-dark"],
-[data-theme="rux-dark"],
-[data-theme="ant-dark"],
-[data-theme="spotify-dark"],
-[data-theme="apple-light"],
-[data-theme="apple-dark"],
-[data-theme="pixel-dark"] {
+   dark themes take g100's block in css/rux.css; Apple light, on white, which
+   declares them on :root alone, takes them here, so an apple-light zone on a
+   dark page draws its own surfaces. It comes first, so its theme block below
+   still wins where it sets one outright. */
+[data-theme="apple-light"] {
   --rux-layer: var(--rux-layer-01);
   --rux-layer-active: var(--rux-layer-active-01);
   --rux-layer-background: var(--rux-layer-background-01);

@@ -393,13 +393,14 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* THE SMALL LOGO, at the start of the row over the covers once the one
    over it has scrolled away, so the wall still says whose games these
    are: 40px tall on the same two tones, the logo 24px tall with 8px over
-   and under it and 12px at its sides; a console with no logo is named in
+   and under it and 12px at its sides, every logo alike, or shorter where
+   at 24px it would be wider than the badge's 160px; a console with no logo is named in
    words, and a playlist is its picture, a 40px square. It fades in on
    Carbon's productive entrance over fast-02. */
 .games-console__badge { display: none; flex: none; align-items: center; block-size: 2.5rem; max-inline-size: 10rem; padding-inline: var(--rux-spacing-04); color: var(--rux-text-primary); --games-mark-h: 1.5rem; }
 .games-console__badge:has(> .games-list__icon) { padding: 0; }
 .games-console__badge > .games-list__icon { inline-size: 2.5rem; block-size: 2.5rem; }
-.games-console__badge > .games-mark { max-inline-size: 100%; }
+.games-console__badge > .games-mark { inline-size: min(calc(10rem - 2 * var(--rux-spacing-04)), calc(var(--games-mark-h) * var(--games-mark-r, 1))); block-size: auto; aspect-ratio: var(--games-mark-r, 1); }
 .games-console__badge > .games-option__name { font-size: var(--rux-heading-compact-01-font-size); font-weight: var(--rux-heading-compact-01-font-weight); line-height: var(--rux-heading-compact-01-line-height); letter-spacing: var(--rux-heading-compact-01-letter-spacing); }
 .games-games__scroll--past .games-console__badge { display: flex; animation: games-badge-in 110ms cubic-bezier(0, 0, 0.38, 0.9); }
 @keyframes games-badge-in { from { opacity: 0; } }

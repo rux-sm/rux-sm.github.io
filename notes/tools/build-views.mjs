@@ -443,7 +443,7 @@ const nav = (active) => `<ul class="rux--side-nav__items">
     </ul>`;
 
 const page = (title, active, body, head = '') => `<!doctype html>
-<html lang="en" data-theme="white">
+<html lang="en" data-theme="g100">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

@@ -142,7 +142,7 @@ const textInput = (id, label, placeholder, helper) => `
           </div>`;
 
 const page = `<!doctype html>
-<html lang="en" data-theme="white">
+<html lang="en" data-theme="g100">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -265,7 +265,7 @@ ${PURPOSES}
                     <fieldset class="rux--radio-button-group rux--radio-button-group--label-right rux--radio-button-group--vertical" id="bld-theme">
                       <legend class="rux--label">Default theme</legend>
 ${THEMES.map(([v, l]) => `                      <div class="rux--radio-button-wrapper">
-                        <input id="bld-theme-${v}" class="rux--radio-button" type="radio" name="bld-theme" value="${v}"${v === 'white' ? ' checked' : ''}>
+                        <input id="bld-theme-${v}" class="rux--radio-button" type="radio" name="bld-theme" value="${v}"${v === 'g100' ? ' checked' : ''}>
                         <label for="bld-theme-${v}" class="rux--radio-button__label">
                           <span class="rux--radio-button__appearance"></span>
                           <span class="rux--radio-button__label-text">${l}</span>

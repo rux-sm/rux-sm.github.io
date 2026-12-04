@@ -86,8 +86,9 @@ export const PAGES = [
 // from /switcher.json and leaves it out where there is only the app the page
 // is, so its one entry here is what stays when that fetch fails.
 //
-// THE THEMES ARE GENERATED rather than pasted. White is selected because a
-// page ships `data-theme="white"`; js/profile.js selects whichever one
+// THE THEMES ARE GENERATED rather than pasted. Gray 100 is selected because
+// a page ships `data-theme="g100"`, the theme a page opens in when nothing is
+// saved; js/profile.js selects whichever one
 // storage holds on load, and adds an option for each saved custom theme.
 const THEME_NAMES = [
   ['white', 'White'], ['g10', 'Gray 10'], ['g90', 'Gray 90'], ['g100', 'Gray 100'],
@@ -97,7 +98,7 @@ const THEME_NAMES = [
 ];
 
 const themeOptions = () => THEME_NAMES.map(([value, label]) =>
-`                  <option class="rux--select-option" value="${value}"${value === 'white' ? ' selected' : ''}>${label}</option>`).join('\n');
+`                  <option class="rux--select-option" value="${value}"${value === 'g100' ? ' selected' : ''}>${label}</option>`).join('\n');
 
 export const accountAction = () =>
 `    <button type="button" class="rux--header__action rux--btn rux--layout--size-lg rux--btn--ghost rux--btn--icon-only" aria-label="Account" aria-expanded="false" aria-controls="rux-account-panel"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-user--avatar"/></svg></button>`;

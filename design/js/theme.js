@@ -266,10 +266,10 @@
     // hand-edited garbage. Correct storage rather than leave the account
     // panel with every radio unchecked.
     const p = read();
-    if (p) { try { localStorage.setItem(KEY, JSON.stringify({ ...p, theme: 'white' })); } catch { /* best effort */ } }
-    wear(html, 'white');
+    if (p) { try { localStorage.setItem(KEY, JSON.stringify({ ...p, theme: 'g100' })); } catch { /* best effort */ } }
+    wear(html, 'g100');
     for (const el of shells) dressShell(el, 'g100');
-    return 'white';
+    return 'g100';
   };
   const apply = () => {
     const name = resolve();

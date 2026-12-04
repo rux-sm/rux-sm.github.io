@@ -52,10 +52,10 @@ const everywhere = (lines, from, to) => lines.map(l => l.split(from).join(to));
 // element text and in an attribute value. builder.html warns,
 // and the decision is rux's.
 function content(lines, a) {
-  const P = a.prefix ?? 'Ruxio', N = a.name ?? 'Design', T = a.title ?? `${P} ${N}`, theme = a.theme ?? 'white';
+  const P = a.prefix ?? 'Ruxio', N = a.name ?? 'Design', T = a.title ?? `${P} ${N}`, theme = a.theme ?? 'g100';
   const gc = a.grid === 'full' ? ' rux--css-grid--full-width' : '';
   return lines.map(l => {
-    if (l.startsWith('<html lang="en" data-theme="white">')) l = l.replace('<html lang="en" data-theme="white">', () => `<html lang="en" data-theme="${theme}">`);
+    l = l.replace(/^<html lang="en" data-theme="[a-z0-9-]+">/, () => `<html lang="en" data-theme="${theme}">`);
     l = l.replace(/<title>[^<]*<\/title>/, () => `<title>${T}</title>`);
     l = l.replace('name--prefix">Ruxio</span>&nbsp;Design', () => `name--prefix">${P}</span>&nbsp;${N}`);
     l = l.split('aria-label="Ruxio Design"').join(`aria-label="${P} ${N}"`);

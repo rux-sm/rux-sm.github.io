@@ -14,8 +14,9 @@
    person's email and phone, the route, the passengers, its notes as a list
    and who added it, then Email, Start trip, which opens the trip editor
    filled in from the row as a draft, Edit, which opens its form in the
-   row, and Close, a menu of why: Booked, Contacted or Not needed. Close
-   says so in a toast whose Undo opens it again. One row is open at a time.
+   row, and Close, a menu of why: Booked, Contacted, Not needed or, for a
+   row added by mistake, Deleted in red, which removes nothing. Close says
+   so in a toast whose Undo opens it again. One row is open at a time.
 
    The count on Waiting is its rows with a bus free, a dot on the button. A
    change to a row arrives on the `scheduler-waiting` channel, and a change to
@@ -355,10 +356,10 @@
   menu.setAttribute('aria-label', 'Close as');
   menu.tabIndex = -1;
   for (const [reason, words] of Object.entries(Waiting.REASONS)) {
-    const li = el('li', 'rux--menu-item');
+    const li = el('li', reason === 'deleted' ? 'rux--menu-item rux--menu-item--danger' : 'rux--menu-item');
     li.setAttribute('role', 'menuitem');
     li.tabIndex = -1;
-    li.appendChild(el('div', 'rux--menu-item__label', words));
+    li.appendChild(el('div', 'rux--menu-item__label', reason === 'deleted' ? 'Delete' : words));
     li.addEventListener('click', () => { const row = rows.find(r => r.id === openId); if (row) closeRow(row, reason); });
     menu.appendChild(li);
   }

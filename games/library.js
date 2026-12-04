@@ -445,15 +445,17 @@
       badge.replaceChildren(drawLogo() ?? el('span', 'games-option__name', name));
     }
     // The row's menu is the playlist's own, or the console's where the
-    // helper answers; a console not set up says so beside its logo, with
+    // helper answers; a console not set up says so at the row's end, with
     // Set up, and one being set up or removed says that.
     const more = $('games-wall-more');
     more.hidden = !list && !helper;
     more.title = `${list ? list.name : name}, options`;
     more.setAttribute('aria-label', more.title);
     more.setAttribute('aria-controls', list ? 'games-list-menu' : 'games-console-menu');
-    if (!list && helper && state !== 'on') {
-      const ask = el('span', 'games-console__ask');
+    const ask = $('games-console-ask');
+    ask.hidden = Boolean(list) || !helper || state === 'on';
+    ask.replaceChildren();
+    if (!ask.hidden) {
       ask.append(el('span', 'games-console__state', BUSY[state]?.(chosen) ?? 'Not set up'));
       if (state === 'away') {
         const go = el('button', 'rux--btn rux--btn--secondary rux--layout--size-sm', 'Set up');
@@ -461,7 +463,6 @@
         go.addEventListener('click', () => getConsole(chosen));
         ask.append(go);
       }
-      label.append(ask);
     }
     toneTile();
   }
@@ -540,6 +541,9 @@
   Promise.all(WORDMARKS.map(system => fetch(`brand/wordmarks/${system}.svg`).then(r => (r.ok ? r.text() : ''))
     .then(text => [system, new DOMParser().parseFromString(text, 'image/svg+xml').documentElement]))).then(all => {
     wordmarks = new Map(all.filter(([, svg]) => svg.localName === 'svg'));
+    // The longest logo's width over its height, which every logo over the
+    // games is drawn as tall as that one fits its width at.
+    $('games-console-logo').style.setProperty('--games-mark-r-max', String(Math.max(...[...wordmarks.values()].map(ratioOf))));
     if (chosen) renderConsole();
   }).catch(error => console.error(error));
   // A console's logo, drawn in the text colour, with its width over its
@@ -547,12 +551,14 @@
   function markOf(system) { return drawMark(marks.get(system)); }
   // The chosen console's logo in its own colours, else in the text colour.
   function wordmarkOf(system) { return drawMark(wordmarks.get(system)) ?? markOf(system); }
+  function ratioOf(mark) {
+    const [, , w, h] = mark.getAttribute('viewBox').split(/\s+/).map(Number);
+    return Math.round((w / h) * 100) / 100;
+  }
   function drawMark(mark) {
     if (!mark) return null;
-    const box = mark.getAttribute('viewBox');
-    const svg = svgOf('games-mark', box);
-    const [, , w, h] = box.split(/\s+/).map(Number);
-    svg.style.setProperty('--games-mark-r', String(Math.round((w / h) * 100) / 100));
+    const svg = svgOf('games-mark', mark.getAttribute('viewBox'));
+    svg.style.setProperty('--games-mark-r', String(ratioOf(mark)));
     svg.append(...[...mark.childNodes].map(n => document.importNode(n, true)));
     return svg;
   }

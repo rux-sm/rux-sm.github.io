@@ -273,13 +273,15 @@
                 <div class="games-console__logo" id="games-console-logo"><span class="rux--skeleton__text games-skel-title" aria-hidden="true"></span></div>
                 <!-- Over the covers: the console's logo again, small, once
                      the one over it has scrolled away; Show, which of the
-                     games the wall shows; then Play next, how many games,
+                     games the wall shows; then, for a console not set up,
+                     that it is not, with Set up; Play next, how many games,
                      Sort, the order they stand in, and the console's or the
                      playlist's own menu. library.js fills them. -->
                 <div class="games-games__head">
                   <div class="games-console__badge" id="games-console-badge" aria-hidden="true"></div>
                   <div class="games-show" role="group" aria-label="Show" id="games-shows"></div>
                   <div class="games-games__end">
+                    <span class="games-console__ask" id="games-console-ask" hidden></span>
                     <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm" id="games-next" hidden>Play next</button>
                     <span class="games-games__count" id="games-games-count"></span>
                   <div class="rux--list-box__wrapper rux--dropdown__wrapper--inline rux--list-box__wrapper--inline" id="games-sort">

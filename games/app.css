@@ -334,9 +334,11 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-show { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-wrap: wrap; gap: var(--rux-spacing-03); }
 /* Show is as wide as its tags in one line where the row has the room, so
    the row's end goes under it before a tag is squeezed. The row's end, kept together and wrapping under Show where both do not
-   fit: Play next, Design's small ghost button, the count, Sort, and the
-   console's or the playlist's menu, Design's small ghost icon button. */
-.games-games__end { flex: none; display: flex; align-items: center; gap: var(--rux-spacing-05); margin-inline-start: auto; }
+   fit: a console not set up saying so with Set up, Play next, Design's
+   small ghost button, the count, Sort, and the console's or the
+   playlist's menu, Design's small ghost icon button; on a wall too
+   narrow for all of it in one line, it wraps from the end. */
+.games-games__end { flex: none; max-inline-size: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-05); margin-inline-start: auto; }
 /* A playlist's line of words, under the row, in the secondary text colour. */
 .games-games__words { margin-block-end: var(--rux-spacing-05); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
 .games-games__end > [hidden] { display: none; }
@@ -353,12 +355,12 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 }
 /* WHAT THE WALL HOLDS, at its top from edge to edge and scrolling away
    with the covers, a place 128px tall, 80px under 56rem. A console's logo
-   stands there from the left, as large as fits less 24px on every side, on
+   stands there from the left, every logo one height, as the logo's rule says, on
    the console's two tones, the grey theme.css gives every console, light
    at the top blending into Spotify's darkness at the foot. On the tones
    the logo is solid white, every part of it, as Spotify's titles are
    white on its tones, and its file's box fits its drawing, so every logo
-   fills its place alike. Words over the place take whichever of the theme's text colours
+   stands as tall as the rest. Words over the place take whichever of the theme's text colours
    shows on the foot, as library.js finds, set as the place's colour so a
    button there keeps its own. A playlist's picture stands there instead, a square 80px a side,
    beside its name, Carbon's fourth heading, on the pane's own fill over a
@@ -379,13 +381,18 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-console--toned :is(.games-console__logo, .games-console__badge) .games-mark { filter: brightness(0) invert(1); }
 .games-option--logo { position: relative; inline-size: 100%; block-size: 100%; padding: var(--rux-spacing-06); }
 /* The logo is placed over its place, not laid out in it, so the place's
-   size is the pane's and no logo's. */
-.games-option--logo .games-mark { position: absolute; inset: var(--rux-spacing-06); inline-size: calc(100% - 2 * var(--rux-spacing-06)); block-size: calc(100% - 2 * var(--rux-spacing-06)); }
+   size is the pane's and no logo's. Every logo is one height, so none
+   stands shorter for being long: the height at which the longest logo,
+   --games-mark-r-max, which library.js measures from the files, is 40rem
+   wide, or the wall's width less 24px at each side where that is less;
+   no taller than the place less 24px over and under it; and centred in it. */
+.games-option--logo .games-mark { position: absolute; inset: 0 var(--rux-spacing-06); margin-block: auto; inline-size: calc(100% - 2 * var(--rux-spacing-06)); block-size: min(calc(100% - 2 * var(--rux-spacing-06)), calc(min(40rem, 100cqi - 2 * var(--rux-spacing-06)) / var(--games-mark-r-max, 1))); }
 .games-option--logo > .games-option__name { font-size: var(--rux-heading-04-font-size); font-weight: var(--rux-heading-04-font-weight); line-height: var(--rux-heading-04-line-height); letter-spacing: var(--rux-heading-04-letter-spacing); }
-/* A console not set up says so at the right of its logo's place, in the
-   logo's own text colour, beside Set up, Design's small secondary button;
-   one being set up or removed says that there and has no button. */
-.games-console__ask { position: absolute; inset: 0 var(--rux-spacing-06) 0 auto; display: flex; align-items: center; gap: var(--rux-spacing-05); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
+/* A console not set up says so at the start of the row's end, in the
+   secondary text colour, beside Set up, Design's small secondary button,
+   so nothing stands over its logo; one being set up or removed says that
+   there and has no button. */
+.games-console__ask { flex: none; display: flex; align-items: center; gap: var(--rux-spacing-05); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); white-space: nowrap; }
 .games-console__logo--list { border-block-end: 1px solid var(--rux-border-subtle-01); }
 .games-option--list { inline-size: 100%; gap: var(--rux-spacing-05); padding: var(--rux-spacing-06) var(--rux-spacing-05); }
 .games-option--list > .games-list__icon { inline-size: 5rem; block-size: 5rem; }

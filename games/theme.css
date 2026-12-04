@@ -23,6 +23,9 @@
    shade, the foot at 70% over Spotify's page, #121212, a step darker by
    Oklch 0.044, as Spotify's row starts a step under its hero. */
 [data-theme] {
+  /* White, Spotify's ink for a title, which the game's name takes on a
+     dark theme. */
+  --games-white: #ffffff;
   --games-tone-top: #807f85;
   --games-tone-foot: #36353a;
   --games-tone-shade: #2b2a2e;

@@ -1023,6 +1023,23 @@
     }
   }
   new MutationObserver(drawLogos).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  // A picture or clip for the game's picture, marked to be drawn with
+  // square pixels, as a console's own screen is: always on a console whose
+  // games are drawn in pixels, where a picture is often its screen made
+  // larger, and on any other where its place, the pane's width by 5 to 4
+  // of it, is larger than it; a larger picture of another console's is an
+  // illustration, which square pixels would roughen as it is made smaller.
+  const PIXEL_ART = new Set(['nes', 'snes', 'n64', 'gb', 'gbc', 'gba', 'nds']);
+  function pixelsWhenSmall(media, system) {
+    const check = () => {
+      if (PIXEL_ART.has(system)) { media.classList.add('games-chosen__pixels'); return; }
+      const w = $('games-chosen').clientWidth;
+      const [nw, nh] = media.localName === 'video' ? [media.videoWidth, media.videoHeight] : [media.naturalWidth, media.naturalHeight];
+      media.classList.toggle('games-chosen__pixels', nw > 0 && Math.max(w / nw, (w * 5) / 4 / nh) > 1);
+    };
+    media.addEventListener(media.localName === 'video' ? 'loadedmetadata' : 'load', check);
+    return media;
+  }
   // Each game's facts and description by its key, as the scan looked them up,
   // read once after the page shows.
   let info = new Map();
@@ -1033,7 +1050,7 @@
       artFor = game;
       waitClip();
       const g = game;
-      showWhenLoaded(g, art, none => R.backdrop(g, none), () => settle(art));
+      showWhenLoaded(g, art, none => pixelsWhenSmall(R.backdrop(g, none), g.system), () => settle(art));
       drawLogos();
       $('games-chosen-name').textContent = $('games-chosen-name').title = nameOf(g);
       $('games-foot-name').textContent = $('games-foot-name').title = nameOf(g);
@@ -1106,6 +1123,7 @@
       const video = el('video');
       Object.assign(video, { muted: true, loop: true, playsInline: true, src: url });
       video.setAttribute('aria-hidden', 'true');
+      pixelsWhenSmall(video, g.system);
       video.addEventListener('playing', () => $('games-chosen-art').classList.add('games-chosen__art--clip'), { once: true });
       $('games-chosen-art').append(video);
       video.play().catch(() => { /* a clip Chrome will not play leaves the fan art */ });
@@ -1316,14 +1334,15 @@
     $('games-foot-by').textContent = $('games-foot-by').title = (paneShown() ? '' : barSaid) || inWay || (facts?.developer ?? '');
     // ABOUT, in the game's pane: when it was last played and for how long
     // in all, how many saves it has, its version, genre and players, a line
-    // each and only those there is something to say of; the rest is behind
-    // More, in the side panel.
+    // each and only those there is something to say of, so a game never
+    // played and with no save says neither; the rest is behind More, in
+    // the side panel.
     const day = d => new Date(d).toDateString();
     const kept = Math.max(allOf(mineOf(game)).length, saves.filter(s => s.system === game.system && s.game === game.title).length);
     const lines = [
-      ['Last played', !playedAt(game) ? 'Not yet' : day(playedAt(game)) === day(Date.now()) ? 'Today' : R.date(playedAt(game))],
+      ['Last played', !playedAt(game) ? null : day(playedAt(game)) === day(Date.now()) ? 'Today' : R.date(playedAt(game))],
       ['Time played', forOf(game)],
-      ['Saves', kept ? String(kept) : 'None yet'],
+      ['Saves', kept ? String(kept) : null],
       ['Version', versionOf(game)?.text.replace(/^Version /, '')],
       ['Genre', facts?.genre],
       ['Players', facts?.players],

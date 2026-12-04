@@ -426,7 +426,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-game > .games-strip { margin-block-start: auto; padding: var(--rux-spacing-05); border-block-start: 1px solid var(--rux-border-subtle-01); }
 /* THE GAME'S ROW, at the pane's top and staying there as the pane
    scrolls, 48px tall, as Spotify's pane's row: the game's name in words,
-   Carbon's compact heading on one line, cut short with an ellipsis, 16px
+   20px, Carbon's third heading set semibold as Spotify's title is bold,
+   on a dark theme in white, Spotify's ink, on one line, cut short with an ellipsis, 16px
    in from the pane's edge, and at its end Favorite, Design's small ghost
    icon button, its star filled while the game is one. At the pane's top it
    stands over the picture, which runs up under it, on a wash of the pane's
@@ -442,16 +443,17 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-game__fav { flex: none; }
 .games-game__fav[hidden] { display: none; }
 /* ABOUT, under the controllers: a line a fact, its name in the secondary
-   text colour in a column 112px wide and what it is beside it, 8px
-   between the lines; under them More, Design's small ghost button, from
+   text colour in a column as wide as the longest name and what it is
+   beside it, 24px from it, 8px between the lines; under them More, Design's small ghost button, from
    the pane's edge. */
 .games-about[hidden] { display: none; }
-.games-about__list { display: grid; gap: var(--rux-spacing-03); padding-inline: var(--rux-spacing-05); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
-.games-about__row { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: var(--rux-spacing-05); }
+.games-about__list { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--rux-spacing-03) var(--rux-spacing-06); padding-inline: var(--rux-spacing-05); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
+.games-about__row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
 .games-about__row dt { color: var(--rux-text-secondary); }
 .games-about__row dd { color: var(--rux-text-primary); overflow-wrap: anywhere; }
 .games-about__more { margin-block: var(--rux-spacing-03) var(--rux-spacing-05); }
-.games-game__name { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-heading-compact-02-font-size); font-weight: var(--rux-heading-compact-02-font-weight); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); color: var(--rux-text-primary); }
+.games-game__name { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-heading-03-font-size); font-weight: var(--rux-heading-compact-02-font-weight); line-height: var(--rux-heading-03-line-height); letter-spacing: var(--rux-heading-03-letter-spacing); color: var(--rux-text-primary); }
+@container style(--rux-color-scheme: dark) { .games-game__name { color: var(--games-white); } }
 /* In one column, under 56rem, the consoles' pane is as tall as what it
    holds and scrolls nothing, so its row is never squeezed. */
 @media (max-width: 55.98rem) {
@@ -552,6 +554,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-chosen__art { position: absolute; inset: 0; }
 .games-chosen__art :is(img, video) { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; object-fit: cover; mask-image: var(--games-art-down); }
 .games-chosen__art img:not([src]) { visibility: hidden; }
+/* A picture or clip of a console's own screen is drawn with square pixels,
+   as the consoles' drawings are, not smoothed; library.js marks which. */
+.games-chosen__art .games-chosen__pixels { image-rendering: pixelated; }
 /* The clip, laid over the fan art, fades in on Carbon's productive
    entrance as the fan art fades out on its exit, each over fast-02, the
    time Carbon gives a fade. */

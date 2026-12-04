@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 //
-// Every var(--rux-*) must resolve to a declared token, or carry a fallback.
+// Every var(--rux-*) must resolve to a declared token, or carry a fallback, and
+// a theme's token values are set in css/rux-theme.css alone.
 //
 // The sibling gate check-classes.mjs proves a CLASS has a rule behind it. Nothing
 // proved the same for a TOKEN, and the failure is quieter: an unresolved var() with
@@ -59,6 +60,21 @@ for (const f of CUSTOM_CSS) {
   for (const m of src.matchAll(/(--rux-[a-zA-Z0-9_-]+)\s*:/g)) {
     if (defined.has(m[1])) continue;
     console.log(`  INVENTED    ${m[1].padEnd(46)} ${f}`);
+    bad++;
+  }
+}
+// A theme's token values have one home, css/rux-theme.css. A rule in the other
+// three whose selector is a theme and nothing else, and that sets a --rux-*
+// token, is a second home for them. A token placed on a part, as Carbon places
+// its layer and size tokens, is a component rule and passes.
+const THEME_ALONE = /\[data-theme[^\]]*\]|:root|html|:is\(|:where\(|[),\s]/g;
+for (const f of CUSTOM_CSS.filter(f => f !== 'css/rux-theme.css')) {
+  const src = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const [, sel, body] of src.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!sel.includes('data-theme') || sel.replace(THEME_ALONE, '')) continue;
+    const token = body.match(/(--rux-[a-zA-Z0-9_-]+)\s*:/);
+    if (!token) continue;
+    console.log(`  THEME TOKEN ${token[1].padEnd(46)} ${f}, on ${sel.trim().replace(/\s+/g, ' ').slice(0, 60)}`);
     bad++;
   }
 }

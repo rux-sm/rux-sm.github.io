@@ -80,7 +80,7 @@ export const GATES = [
     tool: 'tools/check-tokens.mjs',
     kind: 'node',
     inVerify: true,
-    catches: 'a `var(--rux-*)` that resolves to nothing',
+    catches: 'a `var(--rux-*)` that resolves to nothing, and a theme\'s `--rux-*` token set on the theme alone outside css/rux-theme.css',
     blindTo: 'a token whose *value* moved. check-token-values covers the values DECLARED in css/rux.css and only those: not a value that moves through the cascade, not one declared in css/rux-theme.css or css/rux-overrides.css, and not what a browser finally computes',
     reads: 'assembled',
     fileTargets: ['css/rux.css', 'sink/harness.css', 'css/rux-theme.css', 'css/rux-overrides.css', 'css/rux-game.css', 'css/rux-frame.css', ...pageFiles()],

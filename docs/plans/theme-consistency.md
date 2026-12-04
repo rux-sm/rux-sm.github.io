@@ -7,8 +7,7 @@ type: plan
 ## Goal
 
 A theme is its tokens in Design and nothing else: every component reads
-them by the same rule in every theme, no app re-sets one, and no theme
-re-sets one for a single part.
+them by the same rule in every theme, and no app re-sets one.
 
 ## Decisions
 
@@ -18,7 +17,14 @@ re-sets one for a single part.
 - **An app sets no Design token.** What an app needs that a theme lacks is
   asked of the theme here, for every app.
 - **A theme's tokens are in `design/css/rux-theme.css`,** and
-  `design/css/rux-overrides.css` holds component rules alone.
+  `design/css/rux-overrides.css` holds component rules alone; Design's
+  token check fails a token set on a theme alone anywhere else.
+- **A token placed on one part stays,** such as a menu's layer, a control's
+  height or a tile's padding, because Carbon places its own tokens on a
+  part the same way and the theme's values do not move.
+- **A fixed colour stays where no token names what it is:** Pixel dark's
+  black outline and lips, a shadow's black, and the account picture's
+  twelve colours.
 - **The Scheduler's own theme rules are read last,** part by part, because
   the board is its own component and most of them colour it.
 
@@ -43,21 +49,9 @@ re-sets one for a single part.
 - [ ] Take Games' Rux 100 block out of `games/theme.css`: 28 Design tokens
       re-set at the theme's root, its 8px gap and its 8px pane corner, each
       moved into the theme or dropped as the third question is answered.
-- [ ] Take the one Design token Pixels re-sets out of `pixels/app.css`.
-- [ ] Move the tokens set at a theme's root in the component file into the
-      theme file: 48 for Geist dark, 42 for Apple, 189 for Pixel dark.
-- [ ] Replace each token a theme re-sets on one part with a token of the
-      theme's: 10 in Rux 100, on its menus, lists, calendar and joined
-      buttons, 10 in Rux dark, 3 each in Geist dark, Apple and Ant dark, 1
-      in Pixel dark.
-- [ ] Replace the fixed colours in theme rules with tokens: 18 in Pixel
-      dark, 4 in Rux dark, and the account picture's 12, one set that six
-      dark themes share.
-- [ ] Set the 20 AI colour tokens that Geist dark, Ant dark, Spotify dark,
-      Apple dark and Pixel dark leave to the white theme's values, and
-      Apple light's 6 chat button tokens.
 - [ ] Say each theme's corners once, as tokens, where 105 lines write a
-      size each.
+      size each, and its control height, which three rules set on the theme
+      and two parts together.
 - [ ] Read the Scheduler's 284 rules that name a theme: 12 Design tokens
       re-set at a theme's root, 42 on its own parts and 39 with no theme
       named.

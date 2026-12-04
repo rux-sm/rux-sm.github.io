@@ -1272,7 +1272,8 @@ a.rux--header__name,
    stack for the moment before it arrives and for a page that runs no script.
    Carbon names Plex on `body` and on a handful of controls and lets
    everything else inherit, so those are the selectors named here. Its code
-   face becomes Geist Mono through Carbon's own two tokens.
+   face becomes Geist Mono through Carbon's own two tokens. Every type token
+   this describes is set in css/rux-theme.css.
    - Body, label and button text has no tracking in Geist; Carbon's 0.16px and
      0.32px are optical corrections for Plex, so they go.
    - A heading is 600 at every size with tracking that tightens as it grows:
@@ -1287,54 +1288,6 @@ a.rux--header__name,
      Geist's own date field is, where Carbon sets them in the code face. */
 [data-theme="geist-dark"] {
   font-family: 'Geist', 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, '.SFNSText-Regular', sans-serif;
-  --rux-body-01-letter-spacing: 0;
-  --rux-body-compact-01-letter-spacing: 0;
-  --rux-body-long-01-letter-spacing: 0;
-  --rux-body-short-01-letter-spacing: 0;
-  --rux-caption-01-letter-spacing: 0;
-  --rux-caption-02-letter-spacing: 0;
-  --rux-code-01-letter-spacing: 0;
-  --rux-code-02-letter-spacing: 0;
-  --rux-helper-text-01-letter-spacing: 0;
-  --rux-helper-text-02-letter-spacing: 0;
-  --rux-label-01-letter-spacing: 0;
-  --rux-label-02-letter-spacing: 0;
-  --rux-legal-01-letter-spacing: 0;
-  --rux-legal-02-letter-spacing: 0;
-  --rux-heading-01-letter-spacing: -0.28px;
-  --rux-heading-compact-01-letter-spacing: -0.28px;
-  --rux-productive-heading-01-letter-spacing: -0.28px;
-  --rux-expressive-heading-01-letter-spacing: -0.28px;
-  --rux-heading-02-letter-spacing: -0.32px;
-  --rux-heading-compact-02-letter-spacing: -0.32px;
-  --rux-productive-heading-02-letter-spacing: -0.32px;
-  --rux-expressive-heading-02-letter-spacing: -0.32px;
-  --rux-heading-03-font-weight: 600;
-  --rux-heading-03-letter-spacing: -0.4px;
-  --rux-productive-heading-03-font-weight: 600;
-  --rux-productive-heading-03-letter-spacing: -0.4px;
-  --rux-heading-04-font-size: 1.5rem;
-  --rux-heading-04-line-height: 1.33333;
-  --rux-heading-04-font-weight: 600;
-  --rux-heading-04-letter-spacing: -0.96px;
-  --rux-productive-heading-04-font-size: 1.5rem;
-  --rux-productive-heading-04-line-height: 1.33333;
-  --rux-productive-heading-04-font-weight: 600;
-  --rux-productive-heading-04-letter-spacing: -0.96px;
-  --rux-heading-05-font-weight: 600;
-  --rux-heading-05-letter-spacing: -1.28px;
-  --rux-productive-heading-05-font-weight: 600;
-  --rux-productive-heading-05-letter-spacing: -1.28px;
-  --rux-heading-06-font-weight: 600;
-  --rux-heading-06-letter-spacing: -0.06em;
-  --rux-productive-heading-06-font-weight: 600;
-  --rux-productive-heading-06-letter-spacing: -0.06em;
-  --rux-heading-07-font-weight: 600;
-  --rux-heading-07-letter-spacing: -0.06em;
-  --rux-productive-heading-07-font-weight: 600;
-  --rux-productive-heading-07-letter-spacing: -0.06em;
-  --rux-code-01-font-family: 'Geist Mono', 'IBM Plex Mono', system-ui, -apple-system, BlinkMacSystemFont, '.SFNSText-Regular', monospace;
-  --rux-code-02-font-family: 'Geist Mono', 'IBM Plex Mono', system-ui, -apple-system, BlinkMacSystemFont, '.SFNSText-Regular', monospace;
 }
 [data-theme="geist-dark"] body,
 [data-theme="geist-dark"] :is(input[type=number], input[type=text].rux--number, .rux--number input, .rux--content-switcher-btn, .rux--snippet .rux--popover-container, .rux--snippet-btn--expand, .rux--type-sans) {
@@ -2913,6 +2866,7 @@ a.rux--header__name,
    - Apple's emphasis is bold and nothing of Apple's is light: its Headline
      style is the body size in bold, and every title is regular. So each
      style Carbon sets at 600 is 700 here, and each it sets at 300 is 400.
+     Those weights and the tracking are tokens, set in css/rux-theme.css.
    - A control 28px tall or more is a capsule on a Mac, and every button here
      is 32px or more, so a button's corner is half its height.
    - A field is its own fill inside a 1px line, which is border-subtle-02
@@ -2922,48 +2876,6 @@ a.rux--header__name,
      where Carbon writes a filled button's in text-on-color. */
 [data-theme^="apple-"] {
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
-  --rux-display-02-font-weight: 700;
-  --rux-expressive-heading-01-font-weight: 700;
-  --rux-expressive-heading-02-font-weight: 700;
-  --rux-expressive-heading-06-font-weight: 700;
-  --rux-fluid-display-02-font-weight: 700;
-  --rux-fluid-heading-06-font-weight: 700;
-  --rux-heading-01-font-weight: 700;
-  --rux-heading-02-font-weight: 700;
-  --rux-heading-compact-01-font-weight: 700;
-  --rux-heading-compact-02-font-weight: 700;
-  --rux-productive-heading-01-font-weight: 700;
-  --rux-productive-heading-02-font-weight: 700;
-  --rux-display-01-font-weight: 400;
-  --rux-display-03-font-weight: 400;
-  --rux-display-04-font-weight: 400;
-  --rux-expressive-paragraph-01-font-weight: 400;
-  --rux-fluid-display-01-font-weight: 400;
-  --rux-fluid-display-03-font-weight: 400;
-  --rux-fluid-display-04-font-weight: 400;
-  --rux-fluid-paragraph-01-font-weight: 400;
-  --rux-fluid-quotation-02-font-weight: 400;
-  --rux-heading-06-font-weight: 400;
-  --rux-heading-07-font-weight: 400;
-  --rux-productive-heading-06-font-weight: 400;
-  --rux-productive-heading-07-font-weight: 400;
-  --rux-quotation-02-font-weight: 400;
-  --rux-body-01-letter-spacing: 0;
-  --rux-body-compact-01-letter-spacing: 0;
-  --rux-body-long-01-letter-spacing: 0;
-  --rux-body-short-01-letter-spacing: 0;
-  --rux-caption-01-letter-spacing: 0;
-  --rux-caption-02-letter-spacing: 0;
-  --rux-code-01-letter-spacing: 0;
-  --rux-code-02-letter-spacing: 0;
-  --rux-helper-text-01-letter-spacing: 0;
-  --rux-helper-text-02-letter-spacing: 0;
-  --rux-label-01-letter-spacing: 0;
-  --rux-label-02-letter-spacing: 0;
-  --rux-legal-01-letter-spacing: 0;
-  --rux-legal-02-letter-spacing: 0;
-  --rux-code-01-font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-  --rux-code-02-font-family: ui-monospace, 'SF Mono', Menlo, monospace;
 }
 [data-theme^="apple-"] body,
 [data-theme^="apple-"] :is(input[type=number], input[type=text].rux--number, .rux--number input, .rux--content-switcher-btn, .rux--snippet .rux--popover-container, .rux--snippet-btn--expand, .rux--type-sans, .rux--date-picker__input, .rux--time-picker__input-field) {
@@ -3369,7 +3281,8 @@ a.rux--header__name,
 
 
 /* PIXEL-DARK, THE GAMES' THEME: its words in Silkscreen and every edge
-   drawn a pixel at a time. css/rux-theme.css holds its colours.
+   drawn a pixel at a time. css/rux-theme.css holds its colours and its
+   type tokens.
    - The face is Silkscreen, which js/theme.js loads for this theme alone,
      for headings, keys, names and numbers, the code face too; a sentence,
      a paragraph or a notification's words, is in IBM Plex Sans, as the
@@ -3397,195 +3310,6 @@ a.rux--header__name,
   font-synthesis: none;
   -webkit-font-smoothing: none;
   text-rendering: optimizeSpeed;
-  --rux-body-01-font-size: 16px;
-  --rux-body-01-line-height: 1.5;
-  --rux-body-02-font-size: 16px;
-  --rux-body-02-line-height: 1.5;
-  --rux-body-compact-01-font-size: 16px;
-  --rux-body-compact-01-line-height: 1.5;
-  --rux-body-compact-02-font-size: 16px;
-  --rux-body-compact-02-line-height: 1.5;
-  --rux-body-long-01-font-size: 16px;
-  --rux-body-long-01-line-height: 1.5;
-  --rux-body-long-02-font-size: 16px;
-  --rux-body-long-02-line-height: 1.5;
-  --rux-body-short-01-font-size: 16px;
-  --rux-body-short-01-line-height: 1.5;
-  --rux-body-short-02-font-size: 16px;
-  --rux-body-short-02-line-height: 1.5;
-  --rux-caption-01-font-size: 16px;
-  --rux-caption-01-line-height: 1.5;
-  --rux-caption-02-font-size: 16px;
-  --rux-caption-02-line-height: 1.5;
-  --rux-code-01-font-size: 16px;
-  --rux-code-01-line-height: 1.5;
-  --rux-code-02-font-size: 16px;
-  --rux-code-02-line-height: 1.5;
-  --rux-expressive-heading-01-font-size: 16px;
-  --rux-expressive-heading-01-line-height: 1.5;
-  --rux-expressive-heading-02-font-size: 16px;
-  --rux-expressive-heading-02-line-height: 1.5;
-  --rux-heading-01-font-size: 16px;
-  --rux-heading-01-line-height: 1.5;
-  --rux-heading-02-font-size: 16px;
-  --rux-heading-02-line-height: 1.5;
-  --rux-heading-03-font-size: 32px;
-  --rux-heading-03-line-height: 1.25;
-  --rux-heading-04-font-size: 32px;
-  --rux-heading-04-line-height: 1.25;
-  --rux-heading-05-font-size: 32px;
-  --rux-heading-05-line-height: 1.25;
-  --rux-heading-06-font-size: 32px;
-  --rux-heading-06-line-height: 1.25;
-  --rux-heading-07-font-size: 32px;
-  --rux-heading-07-line-height: 1.25;
-  --rux-heading-compact-01-font-size: 16px;
-  --rux-heading-compact-01-line-height: 1.5;
-  --rux-heading-compact-02-font-size: 16px;
-  --rux-heading-compact-02-line-height: 1.5;
-  --rux-helper-text-01-font-size: 16px;
-  --rux-helper-text-01-line-height: 1.5;
-  --rux-helper-text-02-font-size: 16px;
-  --rux-helper-text-02-line-height: 1.5;
-  --rux-label-01-font-size: 16px;
-  --rux-label-01-line-height: 1.5;
-  --rux-label-02-font-size: 16px;
-  --rux-label-02-line-height: 1.5;
-  --rux-legal-01-font-size: 16px;
-  --rux-legal-01-line-height: 1.5;
-  --rux-legal-02-font-size: 16px;
-  --rux-legal-02-line-height: 1.5;
-  --rux-productive-heading-01-font-size: 16px;
-  --rux-productive-heading-01-line-height: 1.5;
-  --rux-productive-heading-02-font-size: 16px;
-  --rux-productive-heading-02-line-height: 1.5;
-  --rux-productive-heading-03-font-size: 32px;
-  --rux-productive-heading-03-line-height: 1.25;
-  --rux-productive-heading-04-font-size: 32px;
-  --rux-productive-heading-04-line-height: 1.25;
-  --rux-productive-heading-05-font-size: 32px;
-  --rux-productive-heading-05-line-height: 1.25;
-  --rux-productive-heading-06-font-size: 32px;
-  --rux-productive-heading-06-line-height: 1.25;
-  --rux-productive-heading-07-font-size: 32px;
-  --rux-productive-heading-07-line-height: 1.25;
-  --rux-body-01-font-weight: 400;
-  --rux-body-02-font-weight: 400;
-  --rux-body-compact-01-font-weight: 400;
-  --rux-body-compact-02-font-weight: 400;
-  --rux-body-long-01-font-weight: 400;
-  --rux-body-long-02-font-weight: 400;
-  --rux-body-short-01-font-weight: 400;
-  --rux-body-short-02-font-weight: 400;
-  --rux-caption-01-font-weight: 400;
-  --rux-caption-02-font-weight: 400;
-  --rux-code-01-font-weight: 400;
-  --rux-code-02-font-weight: 400;
-  --rux-display-01-font-weight: 400;
-  --rux-display-02-font-weight: 400;
-  --rux-display-03-font-weight: 400;
-  --rux-display-04-font-weight: 400;
-  --rux-expressive-heading-01-font-weight: 400;
-  --rux-expressive-heading-02-font-weight: 400;
-  --rux-expressive-heading-03-font-weight: 400;
-  --rux-expressive-heading-04-font-weight: 400;
-  --rux-expressive-heading-05-font-weight: 400;
-  --rux-expressive-heading-06-font-weight: 400;
-  --rux-expressive-paragraph-01-font-weight: 400;
-  --rux-fluid-display-01-font-weight: 400;
-  --rux-fluid-display-02-font-weight: 400;
-  --rux-fluid-display-03-font-weight: 400;
-  --rux-fluid-display-04-font-weight: 400;
-  --rux-fluid-heading-03-font-weight: 400;
-  --rux-fluid-heading-04-font-weight: 400;
-  --rux-fluid-heading-05-font-weight: 400;
-  --rux-fluid-heading-06-font-weight: 400;
-  --rux-fluid-paragraph-01-font-weight: 400;
-  --rux-fluid-quotation-01-font-weight: 400;
-  --rux-fluid-quotation-02-font-weight: 400;
-  --rux-heading-01-font-weight: 400;
-  --rux-heading-02-font-weight: 400;
-  --rux-heading-03-font-weight: 400;
-  --rux-heading-04-font-weight: 400;
-  --rux-heading-05-font-weight: 400;
-  --rux-heading-06-font-weight: 400;
-  --rux-heading-07-font-weight: 400;
-  --rux-heading-compact-01-font-weight: 400;
-  --rux-heading-compact-02-font-weight: 400;
-  --rux-helper-text-02-font-weight: 400;
-  --rux-label-01-font-weight: 400;
-  --rux-label-02-font-weight: 400;
-  --rux-legal-01-font-weight: 400;
-  --rux-legal-02-font-weight: 400;
-  --rux-productive-heading-01-font-weight: 400;
-  --rux-productive-heading-02-font-weight: 400;
-  --rux-productive-heading-03-font-weight: 400;
-  --rux-productive-heading-04-font-weight: 400;
-  --rux-productive-heading-05-font-weight: 400;
-  --rux-productive-heading-06-font-weight: 400;
-  --rux-productive-heading-07-font-weight: 400;
-  --rux-quotation-01-font-weight: 400;
-  --rux-quotation-02-font-weight: 400;
-  --rux-body-01-letter-spacing: 0;
-  --rux-body-02-letter-spacing: 0;
-  --rux-body-compact-01-letter-spacing: 0;
-  --rux-body-compact-02-letter-spacing: 0;
-  --rux-body-long-01-letter-spacing: 0;
-  --rux-body-long-02-letter-spacing: 0;
-  --rux-body-short-01-letter-spacing: 0;
-  --rux-body-short-02-letter-spacing: 0;
-  --rux-caption-01-letter-spacing: 0;
-  --rux-caption-02-letter-spacing: 0;
-  --rux-code-01-letter-spacing: 0;
-  --rux-code-02-letter-spacing: 0;
-  --rux-display-01-letter-spacing: 0;
-  --rux-display-02-letter-spacing: 0;
-  --rux-display-03-letter-spacing: 0;
-  --rux-display-04-letter-spacing: 0;
-  --rux-expressive-heading-01-letter-spacing: 0;
-  --rux-expressive-heading-02-letter-spacing: 0;
-  --rux-expressive-heading-03-letter-spacing: 0;
-  --rux-expressive-heading-04-letter-spacing: 0;
-  --rux-expressive-heading-05-letter-spacing: 0;
-  --rux-expressive-heading-06-letter-spacing: 0;
-  --rux-expressive-paragraph-01-letter-spacing: 0;
-  --rux-fluid-display-01-letter-spacing: 0;
-  --rux-fluid-display-02-letter-spacing: 0;
-  --rux-fluid-display-03-letter-spacing: 0;
-  --rux-fluid-display-04-letter-spacing: 0;
-  --rux-fluid-heading-03-letter-spacing: 0;
-  --rux-fluid-heading-04-letter-spacing: 0;
-  --rux-fluid-heading-05-letter-spacing: 0;
-  --rux-fluid-heading-06-letter-spacing: 0;
-  --rux-fluid-paragraph-01-letter-spacing: 0;
-  --rux-fluid-quotation-01-letter-spacing: 0;
-  --rux-fluid-quotation-02-letter-spacing: 0;
-  --rux-heading-01-letter-spacing: 0;
-  --rux-heading-02-letter-spacing: 0;
-  --rux-heading-03-letter-spacing: 0;
-  --rux-heading-04-letter-spacing: 0;
-  --rux-heading-05-letter-spacing: 0;
-  --rux-heading-06-letter-spacing: 0;
-  --rux-heading-07-letter-spacing: 0;
-  --rux-heading-compact-01-letter-spacing: 0;
-  --rux-heading-compact-02-letter-spacing: 0;
-  --rux-helper-text-01-letter-spacing: 0;
-  --rux-helper-text-02-letter-spacing: 0;
-  --rux-label-01-letter-spacing: 0;
-  --rux-label-02-letter-spacing: 0;
-  --rux-legal-01-letter-spacing: 0;
-  --rux-legal-02-letter-spacing: 0;
-  --rux-productive-heading-01-letter-spacing: 0;
-  --rux-productive-heading-02-letter-spacing: 0;
-  --rux-productive-heading-03-letter-spacing: 0;
-  --rux-productive-heading-04-letter-spacing: 0;
-  --rux-productive-heading-05-letter-spacing: 0;
-  --rux-productive-heading-06-letter-spacing: 0;
-  --rux-productive-heading-07-letter-spacing: 0;
-  --rux-quotation-01-letter-spacing: 0;
-  --rux-quotation-02-letter-spacing: 0;
-  --rux-code-01-font-family: 'Silkscreen', ui-monospace, 'SF Mono', Menlo, monospace;
-  --rux-code-02-font-family: 'Silkscreen', ui-monospace, 'SF Mono', Menlo, monospace;
 }
 [data-theme="pixel-dark"] body,
 [data-theme="pixel-dark"] :is(input[type=number], input[type=text].rux--number, .rux--number input, .rux--content-switcher-btn, .rux--snippet .rux--popover-container, .rux--snippet-btn--expand, .rux--type-sans, .rux--date-picker__input, .rux--time-picker__input-field, code, .rux--type-mono) {

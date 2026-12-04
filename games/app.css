@@ -406,11 +406,10 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 @media (prefers-reduced-motion: reduce) { .games-games__scroll--past .games-console__badge { animation: none; } }
 /* THE GAME'S PANE, the third: the chosen game's picture at its top; its
    name over who made it; under them its console's controllers, under a
-   label, in rows of Carbon's large height from edge
-   to edge, and About; then the strip at its foot, under a line, only while it has
+   label, in rows of Carbon's large height, and About, a card each; then the strip at its foot, under a line, only while it has
    something to say. The pane scrolls where the window is shorter than
    it. */
-.games-game { grid-area: game; position: relative; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; overflow-y: auto; }
+.games-game { --games-over: 6rem; grid-area: game; position: relative; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; overflow-y: auto; }
 /* Under 65.25rem the pane stands over the wall's right side. */
 @media (max-width: 65.23rem) {
   .games-game { position: fixed; inset-block: calc(var(--games-header, 3rem) + var(--rux-spacing-05)) calc(var(--rux-spacing-02) + var(--games-foot) + var(--frame-safe-bottom)); inset-inline-end: var(--rux-spacing-05); inline-size: min(22.5rem, 100vw - 2 * var(--rux-spacing-05)); z-index: 5; box-shadow: 0 2px 6px var(--rux-shadow), -1px 0 0 var(--rux-border-subtle-01); }
@@ -474,17 +473,40 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   fill: currentColor;
 }
 
-/* THE CHOSEN GAME'S PICTURE, at the top of its pane from edge to edge,
-   200px tall: behind, its fan art, whole over its top third and fading to
-   nothing at its foot, so the picture runs down into the pane's own fill
-   with no edge; in its lower part the game's logo, 112px tall, from the
-   left edge, and at the right its cartridge or disc, 96px wide; the logo
-   and the cartridge each cast a soft shadow on the art, in the theme's
-   shadow colour, so they stand off the picture; none where libretro has
-   none, and the art faded where this Mac lacks the game, the logo and the
-   cartridge whole either way. The tile stacks its picture between its own
-   background and what stands on it. */
-.games-chosen { --games-logo: 7rem; --games-media: 6rem; --games-art-down: linear-gradient(to bottom, rgb(0 0 0), rgb(0 0 0) 35%, rgb(0 0 0 / .42) 77%, transparent); position: relative; z-index: 0; min-inline-size: 0; block-size: 12.5rem; border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: var(--games-logo); grid-template-areas: "logo media"; align-content: end; gap: var(--rux-spacing-05); padding: var(--rux-spacing-05) var(--rux-spacing-05) 0; }
+/* THE CHOSEN GAME'S PICTURE, as Spotify's right pane stands what is
+   playing: at the top of its pane from edge to edge, four fifths as tall
+   again as it is wide, so it grows as the pane is dragged wider. Behind,
+   its fan art, cut to fill it, whole over its top 55% and fading to
+   nothing by 90%, so the picture runs down into the pane's own fill with
+   no edge; in its lower part the game's logo, 112px tall, from the left
+   edge, and at the right its cartridge or disc, 96px wide; the logo and
+   the cartridge each cast a soft shadow on the art, in the theme's shadow
+   colour, so they stand off the picture; none where libretro has none,
+   and the art faded where this Mac lacks the game, the logo and the
+   cartridge whole either way. Under the logo the picture keeps 96px, over
+   which the game's name and the first card stand on its fading foot. The
+   tile stacks its picture between its own background and what stands on
+   it. */
+.games-chosen { --games-logo: 7rem; --games-media: 6rem; --games-art-down: linear-gradient(to bottom, rgb(0 0 0), rgb(0 0 0) 55%, rgb(0 0 0 / .2) 72%, transparent 90%); position: relative; z-index: 0; min-inline-size: 0; aspect-ratio: 4 / 5; border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: var(--games-logo); grid-template-areas: "logo media"; align-content: end; gap: var(--rux-spacing-05); padding: var(--rux-spacing-05) var(--rux-spacing-05) var(--games-over); }
+/* WHAT STANDS UNDER THE PICTURE, the name and the cards, stands over its
+   foot: the name 96px up into it, and each card after. */
+.games-game > .games-game__title { position: relative; z-index: 1; margin-block-start: calc(-1 * var(--games-over)); }
+/* A CARD each, Controllers and About, as Spotify's pane holds its parts:
+   a layer up from the pane, the theme's corner for an item, 16px in from
+   the pane's sides and 16px apart, its rows from edge to edge of it. */
+.games-game > :is(.games-pad, .games-about) { position: relative; z-index: 1; margin: 0 var(--rux-spacing-05) var(--rux-spacing-05); background: var(--rux-layer-02); border-radius: var(--frame-radius-item, 0px); overflow: hidden; }
+.games-game > .games-pad { margin-block-start: var(--rux-spacing-05); }
+/* THE PICTURE IS DIMMED until the pointer is over the pane or the focus in
+   it, as Spotify dims its pane's video: the pane's own fill over it, 63%
+   at its top, 53% through its middle and whole at its foot; it lifts and
+   comes back over slow-02, the time Carbon gives dimming, on the
+   expressive entrance curve. Where nothing hovers, on a phone or tablet,
+   the picture is never dimmed. */
+@media (hover: hover) {
+  .games-chosen__frame::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, color-mix(in srgb, var(--rux-layer-01) 63%, transparent), color-mix(in srgb, var(--rux-layer-01) 53%, transparent) 30%, color-mix(in srgb, var(--rux-layer-01) 53%, transparent) 70%, var(--rux-layer-01) 95%); transition: opacity 700ms cubic-bezier(0, 0, 0.3, 1); }
+  .games-game:is(:hover, :focus-within) .games-chosen__frame::after { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .games-chosen__frame::after { transition: none; } }
 /* LOADING: the panes stand from the first paint, Carbon's skeletons
    in the shapes of what fills them: a block a console, the console's logo,
    the game's logo, a block 96px tall in its place; in the bar a square, the move and the tools' cells; a player's row, a square, and enough
@@ -507,7 +529,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* The picture's frame is the tile, which cuts the art at its edges. */
 .games-chosen__frame { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .games-chosen__art { position: absolute; inset: 0; display: flex; }
-.games-chosen__art img { display: block; block-size: 100%; inline-size: 100%; object-fit: cover; object-position: top; mask-image: var(--games-art-down); }
+.games-chosen__art img { display: block; block-size: 100%; inline-size: 100%; object-fit: cover; object-position: center top; mask-image: var(--games-art-down); }
 .games-chosen__art img:not([src]) { visibility: hidden; }
 /* The clip, laid over the fan art and held as the fan art is, fades in on
    Carbon's productive entrance as the fan art fades out on its exit, each

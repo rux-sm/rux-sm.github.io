@@ -20,16 +20,17 @@ everything about the chosen game: its saves, its notes and its facts.
   them and its own `--games-tile-radius` goes. A button keeps the corner
   its theme already gives it.
 - **Rux 100 gets its corners in Design,** where it has none and so shows
-  Carbon's square controls inside rounded panes.
+  Carbon's square controls inside rounded panes: Geist's 6px for an item, a
+  button and a field, and 8px for a surface.
+- **A gray 100 pane on a black page, 8px from the next, is Rux 100's look
+  in every app,** so those surfaces move into Design's Rux 100 and the block
+  in Games that re-maps Design's layer and field tokens goes.
+- **Scheduler's own Rux 100 lines are not part of this plan.** They are
+  read one by one in a plan of their own.
 - **Scheduler keeps `--scheduler-surface-radius`.** Moving it to the tokens
   is not part of this plan.
 - **The chosen console and the chosen playlist are a fill with the theme's
   item corner, in every theme,** with no line at the left.
-- **The bar's inset is the Library's gap,** as a rule for every theme, so
-  what stands in the bar lines up with the panes' edges whatever the gap.
-- **The console's tone runs down behind the row of Show and Sort and fades
-  into the pane,** as the chosen game's picture does and as Spotify's
-  header colour does, so the banner has no hard foot.
 - **Type sizes are Carbon's tokens and their order is Spotify's:** one
   largest name in a pane, its labels under that, its facts smallest. The
   game's name stands a step over `Controllers` and `About`, where the
@@ -40,25 +41,16 @@ everything about the chosen game: its saves, its notes and its facts.
 - **The game's notes stand in the pane under its saves.** Who writes them
   is `emu-accounts.md`'s to say.
 - **The pane's order is the picture, the name, Saves, Notes, About.**
+- **The controllers stand in the bar,** an icon with how many are on, their
+  rows opening over it, as Spotify's devices button does, because they
+  belong to the Mac and the console more than to the game. This is the
+  controller strip's place that `emu-game-tile.md` asks about.
+- **Comments from other profiles are not part of this plan.** The pane
+  shows the notes there are.
 
 ## Questions
 
-- **Is a gray 100 pane on a black page, 8px from the next, Rux 100's look
-  in every app?** Games sets it for itself, re-mapping 28 of Design's layer
-  and field tokens under Rux 100, and Scheduler keeps some 70 Rux 100 lines
-  of its own. Suggested: yes, so the surfaces move into Design's Rux 100
-  and Games' block goes; Scheduler's lines are read one by one in a plan of
-  their own.
-- **Which corners does Rux 100 take?** Suggested: Geist's 6px for an item
-  and a button, and 8px for a pane, as its panes are in Games.
-- **Do the controllers leave the game's pane for the bar?** They belong to
-  the Mac and the console more than to the game. Suggested: an icon in the
-  bar with how many are on, opening their rows over it, as Spotify's
-  devices button does; this also answers the controller strip's place in
-  `emu-game-tile.md`.
-- **May any profile write a comment on a game?** Suggested: not in this
-  plan; the pane shows the notes there are, and comments get a plan of
-  their own with their table.
+None open.
 
 ## Tasks
 
@@ -66,8 +58,6 @@ everything about the chosen game: its saves, its notes and its facts.
       Rux 100's button and field corners.
 - [ ] Have Games' panes, tiles, rows, covers and pictures read the tokens.
 - [ ] Draw the chosen console and playlist as a fill with no line.
-- [ ] Make the bar's inset the Library's gap.
-- [ ] Fade the console's tone into the pane behind the row over the covers.
 - [ ] Picture the row that stays once the banner has scrolled away, on the
       pane's fill and on the console's tone, and build the one rux picks.
 - [ ] Picture two orders of Carbon's type for the game's pane, and build
@@ -78,5 +68,5 @@ everything about the chosen game: its saves, its notes and its facts.
 - [ ] Put the saves in the game's pane and make Saves in the bar an icon
       button.
 - [ ] Show the game's notes in the pane under its saves.
-- [ ] Move Rux 100's surfaces as the first question is answered.
-- [ ] Place the controllers as the third question is answered.
+- [ ] Move Rux 100's surfaces from Games into Design's Rux 100.
+- [ ] Move the controllers from the game's pane to the bar.

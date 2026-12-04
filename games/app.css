@@ -362,6 +362,10 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-console__logo { position: relative; flex: none; block-size: 8rem; min-inline-size: 0; display: flex; overflow: hidden; color: var(--rux-text-primary); margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--games-tile-radius, 0) var(--games-tile-radius, 0) 0 0; }
 .games-console--toned :is(.games-console__logo, .games-console__badge) { background: linear-gradient(in oklab to bottom, var(--games-tone-top), var(--games-tone-foot)); }
 .games-console--inverse :is(.games-console__logo, .games-console__badge) { color: var(--rux-text-inverse); }
+/* The tones fade into the pane's own fill under the logo, over the place's
+   last 24px, the room the logo keeps under it, so the place has no hard
+   foot, as the chosen game's picture has none. */
+.games-console--toned .games-console__logo::after { content: ""; position: absolute; inset: auto 0 0; block-size: var(--rux-spacing-06); background: linear-gradient(to bottom, transparent, var(--rux-layer-01)); pointer-events: none; }
 .games-option--logo { position: relative; inline-size: 100%; block-size: 100%; padding: var(--rux-spacing-06); }
 /* The logo is placed over its place, not laid out in it, so the place's
    size is the pane's and no logo's. */
@@ -518,7 +522,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-chosen__logo img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: left center; }
 .games-chosen__logo img:not([src]) { visibility: hidden; }
 /* THE CHOSEN GAME'S BAR, Design's bar at the window's foot, on the page:
-   three parts across the window, 16px in from its sides, the outer two of
+   three parts across the window, as far in from its sides as the panes
+   are, the Library's gap, so its ends line up with theirs, the outer two of
    one width so the move stands in the window's middle. At its start the
    game's logo, whole in a 56px square on the tile's layer, the bar's
    tallest part, as a music player's cover is, 16px from its name over who
@@ -530,7 +535,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    moves from one game to the next: Saves is greyed where there is no save
    to choose. Under 56rem the game's words and the word Saves are read
    aloud only, and the move takes what the square and the tools leave. */
-.games-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--rux-spacing-05); padding-inline: var(--rux-spacing-05); }
+.games-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--rux-spacing-05); padding-inline: var(--games-gap, var(--rux-spacing-05)); }
 .games-foot[hidden] { display: none; }
 .games-foot__game { display: flex; align-items: center; gap: var(--rux-spacing-05); min-inline-size: 0; }
 .games-foot__logo { flex: none; position: relative; box-sizing: border-box; inline-size: var(--games-foot-art); block-size: var(--games-foot-art); padding: var(--rux-spacing-02); background: var(--rux-layer-01); border-radius: calc(var(--games-tile-radius, 0px) / 2); overflow: hidden; }

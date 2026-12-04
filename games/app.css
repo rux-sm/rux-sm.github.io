@@ -365,7 +365,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    beside its name, Carbon's fourth heading, on the pane's own fill over a
    line in the subtle border's colour. */
 .games-console__logo { position: relative; flex: none; block-size: var(--games-place); min-inline-size: 0; display: flex; overflow: hidden; color: var(--rux-text-primary); margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; }
-.games-console--toned :is(.games-console__logo, .games-console__badge) { background: linear-gradient(in oklch to bottom, var(--games-tone-top), var(--games-tone-foot)); }
+.games-console--toned :is(.games-console__logo, .games-console__badge) { background: linear-gradient(to bottom, var(--games-tone-top), var(--games-tone-foot)); }
 .games-console--inverse :is(.games-console__logo, .games-console__badge) { color: var(--rux-text-inverse); }
 /* The tones run on under the logo, behind the row and the first covers,
    and scroll away with them, as Spotify runs an album's colour: the place

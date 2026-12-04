@@ -529,13 +529,14 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-chosen__art { position: relative; }
 .games-chosen__art img { display: block; inline-size: 100%; block-size: auto; mask-image: var(--games-art-down); }
 .games-chosen__art img:not([src]) { visibility: hidden; }
-/* The clip, laid over the fan art and shown whole inside its shape, fades in on
-   Carbon's productive entrance as the fan art fades out on its exit, each
-   over fast-02, the time Carbon gives a fade. */
+/* The clip, laid over the fan art, fades in on Carbon's productive
+   entrance as the fan art fades out on its exit, each over fast-02, the
+   time Carbon gives a fade. Once it plays, the picture takes the clip's
+   own shape, whole, and the fan art is laid under it instead. */
 .games-chosen__art video { position: absolute; inset: 0; display: block; block-size: 100%; inline-size: 100%; object-fit: contain; mask-image: var(--games-art-down); opacity: 0; transition: opacity 110ms cubic-bezier(0, 0, 0.38, 0.9); }
 .games-chosen__art img { transition: opacity 110ms cubic-bezier(0.2, 0, 1, 0.9); }
-.games-chosen__art--clip video { opacity: 1; }
-.games-chosen .games-chosen__art.games-chosen__art--clip img { opacity: 0; }
+.games-chosen__art--clip video { position: relative; block-size: auto; opacity: 1; }
+.games-chosen .games-chosen__art.games-chosen__art--clip img { position: absolute; inset: 0; block-size: 100%; object-fit: cover; opacity: 0; }
 .games-chosen--away .games-chosen__art img, .games-chosen--away .games-chosen__art--clip video { opacity: .45; }
 /* The cartridge or disc, whole, at the tile's right edge, as tall as the
    logo's row and 16px from it. */

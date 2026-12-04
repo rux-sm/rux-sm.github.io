@@ -369,13 +369,14 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-console--inverse :is(.games-console__logo, .games-console__badge) { color: var(--rux-text-inverse); }
 /* The tones run on under the logo, behind the row and the first covers,
    and scroll away with them, as Spotify runs an album's colour: the place
-   blends in sRGB, as Spotify blends, and ends in an edge; from the edge a wash of the foot's tone fades to the
-   pane's fill over 176px, starting a step fainter than the place's foot.
-   The wash is as strong as the row's secondary words can stand on at 4.5
-   to 1, and at most 70%, as library.js finds for each theme, so the grey
-   runs on fainter in a light theme. The logo casts no shadow, so the
+   blends in sRGB, as Spotify blends, and ends in an edge; from the edge a
+   wash of the shade theme.css gives, a step darker than the place's foot
+   as Spotify's is, fades to the pane's fill over 176px. The wash is as
+   strong as the row's secondary words can stand on at 4.5 to 1, whole in
+   a dark theme, as library.js finds for each theme, so it runs on fainter
+   in a light one. The logo casts no shadow, so the
    place's blend stays clean. */
-.games-console--toned .games-games__scroll { background: linear-gradient(to bottom, color-mix(in srgb, var(--games-tone-foot) var(--games-tone-reach, 0%), transparent), transparent) 0 var(--games-place) / 100% 11rem no-repeat local; }
+.games-console--toned .games-games__scroll { background: linear-gradient(to bottom, color-mix(in srgb, var(--games-tone-shade) var(--games-tone-reach, 0%), transparent), transparent) 0 var(--games-place) / 100% 11rem no-repeat local; }
 .games-console--toned :is(.games-console__logo, .games-console__badge) .games-mark { filter: brightness(0) invert(1); }
 .games-console--toned :is(.games-console__logo, .games-console__badge) .games-mark [data-plate] { display: none; }
 .games-option--logo { position: relative; inline-size: 100%; block-size: 100%; padding: var(--rux-spacing-06); }

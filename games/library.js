@@ -382,9 +382,9 @@
   // to the other; a playlist stands on the wall's own layer. Words over the
   // place take whichever of the theme's two text colours, its own or its
   // inverse, shows better on the foot's tone, as the logo there is white.
-  // The foot's tone runs on under the place as a wash on the wall's layer,
-  // as strong as the row's secondary words can stand on at 4.5 to 1, at
-  // most 70%; both again when the theme changes.
+  // A shade a step darker than the foot runs on under the place as a wash
+  // on the wall's layer, as strong as the row's secondary words can stand
+  // on at 4.5 to 1; both again when the theme changes.
   const lightOf = ([r, g, b]) => [r, g, b].map(v => v / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
     .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
   const shows = (a, b) => (Math.max(lightOf(a), lightOf(b)) + 0.05) / (Math.min(lightOf(a), lightOf(b)) + 0.05);
@@ -396,11 +396,11 @@
     tile.append(probe);
     const colourOf = value => { probe.style.color = value; return (getComputedStyle(probe).color.match(/[\d.]+/g) ?? [0, 0, 0]).slice(0, 3).map(Number); };
     const own = colourOf('var(--rux-text-primary)'), inverse = colourOf('var(--rux-text-inverse)');
-    const fill = colourOf('var(--rux-layer-01)'), words = colourOf('var(--rux-text-secondary)'), foot = toned ? colourOf('var(--games-tone-foot)') : fill;
+    const fill = colourOf('var(--rux-layer-01)'), words = colourOf('var(--rux-text-secondary)'), foot = toned ? colourOf('var(--games-tone-foot)') : fill, shade = toned ? colourOf('var(--games-tone-shade)') : fill;
     tile.classList.toggle('games-console--inverse', toned && shows(inverse, foot) > shows(own, foot));
     // The wash lies over the wall's layer in sRGB, as the stylesheet lays it.
-    const washOf = share => fill.map((v, i) => Math.round(v + (foot[i] - v) * share / 100));
-    let reach = 70;
+    const washOf = share => fill.map((v, i) => Math.round(v + (shade[i] - v) * share / 100));
+    let reach = 100;
     while (reach > 0 && shows(words, washOf(reach)) < 4.5) reach -= 5;
     tile.style.setProperty('--games-tone-reach', toned ? `${reach}%` : '');
     probe.remove();

@@ -19,8 +19,11 @@
 /* THE CONSOLE'S TONES, one grey for every console in every theme,
    Spotify's for an album with no colour of its own: Oklch 0.60 at the top,
    where a white logo stands at 4 to 1, and 0.33 at the foot, Spotify's
-   darkness, both chroma 0.009 at hue 295. */
+   darkness, both chroma 0.009 at hue 295. The row under it starts on the
+   shade, the foot at 70% over Spotify's page, #121212, a step darker by
+   Oklch 0.044, as Spotify's row starts a step under its hero. */
 [data-theme] {
   --games-tone-top: #807f85;
   --games-tone-foot: #36353a;
+  --games-tone-shade: #2b2a2e;
 }

@@ -354,10 +354,10 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* WHAT THE WALL HOLDS, at its top from edge to edge and scrolling away
    with the covers, a place 128px tall, 80px under 56rem. A console's logo
    stands there from the left, as large as fits less 24px on every side, on
-   the console's two tones, from brand/tones.json: its colour light at the
-   top blending into it at Spotify's darkness at the foot, the same in
-   every theme. On the tones the logo is solid white, every part of it,
-   as Spotify's titles are white on its colours, and a plate a logo stands
+   the console's two tones, the grey theme.css gives every console, light
+   at the top blending into Spotify's darkness at the foot. On the tones
+   the logo is solid white, every part of it,
+   as Spotify's titles are white on its tones, and a plate a logo stands
    on, marked data-plate in its file, is left out so its letters stand
    alone. Words over the place take whichever of the theme's text colours
    shows on the foot, as library.js finds, set as the place's colour so a
@@ -369,12 +369,11 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-console--inverse :is(.games-console__logo, .games-console__badge) { color: var(--rux-text-inverse); }
 /* The tones run on under the logo, behind the row and the first covers,
    and scroll away with them, as Spotify runs an album's colour: the place
-   blends in Oklch, as Spotify blends, and ends in an edge; from the edge a wash of the foot's tone fades to the
+   blends in sRGB, as Spotify blends, and ends in an edge; from the edge a wash of the foot's tone fades to the
    pane's fill over 176px, starting a step fainter than the place's foot.
    The wash is as strong as the row's secondary words can stand on at 4.5
-   to 1, and at most 70%, as library.js finds for each console and theme,
-   so a light tone in a dark theme or a dark one in a light theme runs on
-   fainter. The logo stands off the place as Spotify's cover stands off
+   to 1, and at most 70%, as library.js finds for each theme, so the grey
+   runs on fainter in a light theme. The logo stands off the place as Spotify's cover stands off
    its hero, by the shadow Spotify gives it, 8px down and 24px soft, in the
    theme's shadow colour. */
 .games-console--toned .games-games__scroll { background: linear-gradient(to bottom, color-mix(in srgb, var(--games-tone-foot) var(--games-tone-reach, 0%), transparent), transparent) 0 var(--games-place) / 100% 11rem no-repeat local; }

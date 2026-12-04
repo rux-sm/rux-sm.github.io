@@ -376,45 +376,39 @@
     $('games-handhelds-head').hidden = $('games-handhelds').hidden = !hand.length;
     renderConsole();
   }
-  // A CONSOLE'S TONES, from brand/tones.json: its colour light at the top
-  // and at Spotify's darkness at the foot, which its logo's place over its
-  // games, and the small one in the row under it, blend from one to the
-  // other; a console with none, and a playlist, stand on the wall's own
-  // layer. Words over the place take whichever of the theme's two text
-  // colours, its own or its inverse, shows better on the foot's tone, as
-  // the logo there is white. The foot's tone runs on under
-  // the place as a wash on the wall's layer, as strong as the row's
-  // secondary words can stand on at 4.5 to 1, at most 70%; both again when
-  // the theme changes.
-  let tones = {};
-  fetch('brand/tones.json').then(r => (r.ok ? r.json() : {})).then(read => { tones = read; toneTile(); })
-    .catch(error => console.error(error));
+  // A CONSOLE'S TONES, the grey theme.css gives every console: light at
+  // the top and at Spotify's darkness at the foot, which its logo's place
+  // over its games, and the small one in the row under it, blend from one
+  // to the other; a playlist stands on the wall's own layer. Words over the
+  // place take whichever of the theme's two text colours, its own or its
+  // inverse, shows better on the foot's tone, as the logo there is white.
+  // The foot's tone runs on under the place as a wash on the wall's layer,
+  // as strong as the row's secondary words can stand on at 4.5 to 1, at
+  // most 70%; both again when the theme changes.
   const lightOf = ([r, g, b]) => [r, g, b].map(v => v / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
     .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
   const shows = (a, b) => (Math.max(lightOf(a), lightOf(b)) + 0.05) / (Math.min(lightOf(a), lightOf(b)) + 0.05);
   function toneTile() {
     const tile = $('games-wall');
-    const pair = playlist ? null : tones[chosen];
-    tile.classList.toggle('games-console--toned', Boolean(pair));
-    tile.style.setProperty('--games-tone-top', pair?.[0] ?? '');
-    tile.style.setProperty('--games-tone-foot', pair?.[1] ?? '');
+    const toned = Boolean(chosen) && !playlist;
+    tile.classList.toggle('games-console--toned', toned);
     const probe = el('span');
     tile.append(probe);
     const colourOf = value => { probe.style.color = value; return (getComputedStyle(probe).color.match(/[\d.]+/g) ?? [0, 0, 0]).slice(0, 3).map(Number); };
     const own = colourOf('var(--rux-text-primary)'), inverse = colourOf('var(--rux-text-inverse)');
-    const fill = colourOf('var(--rux-layer-01)'), words = colourOf('var(--rux-text-secondary)'), foot = pair ? colourOf(pair[1]) : fill;
-    tile.classList.toggle('games-console--inverse', Boolean(pair) && shows(inverse, foot) > shows(own, foot));
+    const fill = colourOf('var(--rux-layer-01)'), words = colourOf('var(--rux-text-secondary)'), foot = toned ? colourOf('var(--games-tone-foot)') : fill;
+    tile.classList.toggle('games-console--inverse', toned && shows(inverse, foot) > shows(own, foot));
     // The wash lies over the wall's layer in sRGB, as the stylesheet lays it.
     const washOf = share => fill.map((v, i) => Math.round(v + (foot[i] - v) * share / 100));
     let reach = 70;
     while (reach > 0 && shows(words, washOf(reach)) < 4.5) reach -= 5;
-    tile.style.setProperty('--games-tone-reach', pair ? `${reach}%` : '');
+    tile.style.setProperty('--games-tone-reach', toned ? `${reach}%` : '');
     probe.remove();
   }
   new MutationObserver(toneTile).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   // The chosen console: its button pressed among the consoles, but while a
-  // playlist is chosen; over its games its logo, in its own colours where
-  // brand/wordmarks/ has them, else its name, from the wall's left edge, and
+  // playlist is chosen; over its games its logo, from brand/wordmarks/
+  // where it has one, else its name, from the wall's left edge, and
   // the same logo small in the row under it; then its tones and its
   // settings. A chosen playlist stands there in the console's place: its
   // picture beside its name, and its picture small in the row.

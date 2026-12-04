@@ -233,40 +233,37 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   .games-library:not(.games-library--mac) .games-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "picker" "games"; }
 }
 /* THE CONSOLES AND THE HANDHELDS, the first pane, each kind under its own
-   label, a button a console: a square tile 80px a side, its
-   drawing in pixels, on a 32px canvas, at twice its size, whole pixels,
-   with 8px round it, so the drawings stand in line with the label over
-   them. The tiles are laid out as the covers are: as many a row as fit
-   12px apart, three in the pane at its narrowest, the room left over
-   shared between them, and rows 12px apart. Under 56rem a tile is 48px a
-   side and its drawing its own size. A tile takes Carbon's hover for a
-   ghost button under the pointer, and the chosen one stands on the
-   selected layer, the whole square, its corners the theme's for an item,
-   as a chosen playlist's are. One not set up is faded, and one
-   being set up or removed fades on and off, here and in the console's
-   logo, the only sign the helper gives of either; Carbon has no motion for
-   it, and it is still where motion is reduced. */
+   label, a button a console: a row as a playlist's, below, with its
+   corners the theme's for an item, its drawing in pixels, on a 32px
+   canvas, at its own size in the row's 48px picture, whole pixels, beside
+   its name over how many games it has. Under 56rem, where the pane stands
+   over the games and a row each would push them out of sight, a console
+   is its picture alone, a 48px tile, as many a row as fit 12px apart, the
+   room left over shared between them, its name read aloud only. The
+   chosen one stands on the selected layer, as a chosen playlist does. One
+   not set up is faded, and one being set up or removed fades on and off,
+   here and in the console's logo, the only sign the helper gives of
+   either; Carbon has no motion for it, and it is still where motion is
+   reduced. */
 .games-picker { grid-area: picker; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; overflow-y: auto; }
-.games-picker__list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, 5rem); justify-content: space-between; gap: var(--rux-spacing-04); padding: 0 var(--rux-spacing-03) var(--rux-spacing-03); }
-.games-picker__console { inline-size: 5rem; block-size: 5rem; display: grid; place-items: center; padding: 0; background: transparent; border: 0; border-radius: var(--frame-radius-item, 0px); color: var(--rux-text-primary); font: inherit; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
-.games-picker__console:hover { background: var(--rux-background-hover); }
-.games-picker__console:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
-.games-picker__console[aria-pressed="true"] { background: var(--rux-layer-selected); }
-/* A drawing casts the covers' shadow on its pane, Carbon's shadow colour
-   under its own shape: 2px down and 2px soft at its own size, so 4px at
-   twice its size, as a cover's is. */
-.games-picker__art { display: block; image-rendering: pixelated; zoom: 2; filter: drop-shadow(0 .125rem .125rem var(--rux-shadow)); }
+.games-picker__list { list-style: none; padding: 0 var(--rux-spacing-03) var(--rux-spacing-03); }
+.games-picker .games-picker__console { border-radius: var(--frame-radius-item, 0px); }
+/* A drawing stands at its own size, never stretched to fill the square
+   as a playlist's picture is, and casts the covers' shadow on its pane,
+   Carbon's shadow colour under its own shape: 2px down and 2px soft. */
+.games-list__icon .games-picker__art { inline-size: auto; block-size: auto; }
+.games-picker__art { display: block; image-rendering: pixelated; filter: drop-shadow(0 .125rem .125rem var(--rux-shadow)); }
 .games-picker__word { font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); text-align: center; overflow: hidden; }
 @media (max-width: 55.98rem) {
-  .games-picker__list { grid-template-columns: repeat(auto-fill, 3rem); }
-  .games-picker__console { inline-size: 3rem; block-size: 3rem; }
-  .games-picker__art { zoom: 1; }
+  .games-picker__list { display: grid; grid-template-columns: repeat(auto-fill, 3rem); justify-content: space-between; gap: var(--rux-spacing-04); }
+  .games-picker .games-picker__console { inline-size: 3rem; min-block-size: 3rem; padding: 0; }
+  .games-picker__console .games-list__icon { background: transparent; }
+  .games-picker__console .games-row__main { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-@media (prefers-reduced-motion: reduce) { .games-picker__console { transition: none; } }
-.games-kit--away > :is(.games-picker__art, .games-picker__word) { opacity: .45; }
-:is(.games-kit--setting, .games-kit--keeping) > :is(.games-picker__art, .games-picker__word), :is(.games-kit--setting, .games-kit--keeping) .games-option > :not(.rux--visually-hidden) { animation: games-dim 800ms steps(2) infinite; }
+.games-picker__console.games-kit--away > * { opacity: .45; }
+.games-picker__console:is(.games-kit--setting, .games-kit--keeping) > *, :is(.games-kit--setting, .games-kit--keeping) .games-option > :not(.rux--visually-hidden) { animation: games-dim 800ms steps(2) infinite; }
 @keyframes games-dim { 50% { opacity: .45; } }
-@media (prefers-reduced-motion: reduce) { :is(.games-kit--setting, .games-kit--keeping) > :is(.games-picker__art, .games-picker__word), :is(.games-kit--setting, .games-kit--keeping) .games-option > * { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .games-picker__console:is(.games-kit--setting, .games-kit--keeping) > *, :is(.games-kit--setting, .games-kit--keeping) .games-option > * { animation: none; } }
 /* THE PLAYLISTS, under the consoles and their own label: a row each, 64px
    tall, 8px in from the pane's edges as the consoles' tiles are, its
    corners the theme's for an item, its picture a 48px square with those
@@ -519,7 +516,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-skel-pad { block-size: var(--games-row); display: flex; align-items: center; padding-inline: var(--rux-spacing-05); }
 .games-skel-pad__icon { inline-size: 2rem; block-size: 2rem; }
 .games-skel-title { inline-size: 10rem; block-size: 3rem; margin: auto auto auto var(--rux-spacing-06); }
-.games-skel-console { display: block; inline-size: 4rem; block-size: 4rem; margin: var(--rux-spacing-03); }
+.games-skel-console { display: block; inline-size: 3rem; block-size: 3rem; margin: var(--rux-spacing-03); }
 @media (max-width: 55.98rem) { .games-skel-console { inline-size: 2rem; block-size: 2rem; } }
 .games-library--loading .games-games__scroll { overflow-y: hidden; }
 .games-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--games-box, 3 / 4); border-radius: var(--frame-radius-item, 0px); }

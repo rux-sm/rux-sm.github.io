@@ -340,25 +340,31 @@
     $('games-strip-facts').replaceChildren(...facts.map(([kind, text, title]) => indicator(kind, text, '', title)));
   }
   // THE CONSOLES AND THE HANDHELDS, the page's first pane, each under its
-  // own label: a button a console with games, its
-  // drawing in pixels from brand/consoles/, or its name where that does not
-  // load, the chosen one pressed. One not set up is faded, and one being set
-  // up or removed fades on and off, here and in the chosen console's logo
-  // over its games, which shakes its head when the console refuses.
+  // own label: a row a console with games, as a playlist's, its drawing in
+  // pixels from brand/consoles/ in the picture's square, or its name there
+  // where that does not load, beside its name over how many games it has,
+  // the chosen one pressed. One not set up is faded, and one being set up
+  // or removed fades on and off, here and in the chosen console's logo over
+  // its games, which shakes its head when the console refuses.
   const kitOf = system => (system === chosen && !playlist ? $('games-console-logo') : null);
   function renderConsoles() {
     const tile = system => {
       const state = stateOf(system);
       const name = R.systemName(system);
-      const button = el('button', `games-picker__console games-kit--${state}`);
+      const n = gamesOf(system).length;
+      const button = el('button', `games-list games-picker__console games-kit--${state}`);
       button.type = 'button';
       button.dataset.console = system;
       button.title = BUSY[state]?.(system) ?? name;
+      const mark = el('span', 'games-list__icon');
       const art = el('img', 'games-picker__art');
       Object.assign(art, { src: `brand/consoles/${system}.png`, alt: '', decoding: 'async' });
-      const word = el('span', 'rux--visually-hidden', state === 'away' ? `${name}, not set up` : name);
-      art.addEventListener('error', () => { art.remove(); word.className = 'games-picker__word'; });
-      button.append(art, word);
+      art.addEventListener('error', () => art.replaceWith(el('span', 'games-picker__word', name)));
+      mark.append(art);
+      const main = el('span', 'games-row__main');
+      main.append(el('span', 'games-list__name', name), el('span', 'games-row__sub', `${n} ${n === 1 ? 'game' : 'games'}`));
+      if (state === 'away') main.append(el('span', 'rux--visually-hidden', ', not set up'));
+      button.append(mark, main);
       button.addEventListener('click', () => choose(system));
       const li = el('li');
       li.append(button);

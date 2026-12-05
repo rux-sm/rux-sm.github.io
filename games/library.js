@@ -1026,10 +1026,10 @@
   // picture of another console's is an illustration, which square pixels
   // would roughen as it is made smaller.
   const sizeOf = media => media.localName === 'video' ? [media.videoWidth, media.videoHeight] : [media.naturalWidth, media.naturalHeight];
-  // The picture's place takes the shape of what shows in it, the fan art,
-  // or the clip while it plays, so the whole of it shows across the pane.
+  // The picture's place takes the fan art's shape, so the whole of it
+  // shows across the pane; the clip plays in that same place.
   const shapeArt = media => {
-    const [w, h] = media ? sizeOf(media) : [0, 0];
+    const [w, h] = sizeOf(media);
     if (w && h) $('games-chosen').style.setProperty('--games-art-r', `${w} / ${h}`);
   };
   const PIXEL_ART = new Set(['nes', 'snes', 'n64', 'gb', 'gbc', 'gba', 'nds']);
@@ -1054,7 +1054,7 @@
       const g = game;
       showWhenLoaded(g, art, none => {
         const picture = pixelsWhenSmall(R.backdrop(g, none), g.system);
-        picture.addEventListener('load', () => { if (game === g && !art.classList.contains('games-chosen__art--clip')) shapeArt(picture); }, { once: true });
+        picture.addEventListener('load', () => { if (game === g) shapeArt(picture); }, { once: true });
         return picture;
       }, () => settle(art));
       drawLogos();
@@ -1110,7 +1110,6 @@
     clearTimeout(clipTimer);
     clipFor = null;
     const art = $('games-chosen-art');
-    if (art.classList.contains('games-chosen__art--clip')) shapeArt(art.querySelector('img[src]'));
     art.classList.remove('games-chosen__art--clip');
     const video = art.querySelector('video');
     if (!video) return;
@@ -1131,7 +1130,7 @@
       Object.assign(video, { muted: true, loop: true, playsInline: true, src: url });
       video.setAttribute('aria-hidden', 'true');
       pixelsWhenSmall(video, g.system);
-      video.addEventListener('playing', () => { $('games-chosen-art').classList.add('games-chosen__art--clip'); shapeArt(video); }, { once: true });
+      video.addEventListener('playing', () => $('games-chosen-art').classList.add('games-chosen__art--clip'), { once: true });
       $('games-chosen-art').append(video);
       video.play().catch(() => { /* a clip Chrome will not play leaves the fan art */ });
     }, CLIP_WAIT);

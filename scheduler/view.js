@@ -2,11 +2,9 @@
    `scheduler.view`, which data.js reads once the page has loaded. What
    changes the board's shape is set here, in the head, so the first paint is
    the board the page will draw:
-   - Fill the window, which widens the frame to the window, on the root, so
-     the first measure of the board counts its days as the drawn one will;
-   - the bar's rows, on the week the moment the parser makes it, so its
-     loading skeleton stands at the saved height rather than six lines.
-   data.js keeps both in step after. The rows' names, the classes that hide
+   the bar's rows, on the week the moment the parser makes it, so its
+   loading skeleton stands at the saved height rather than six lines.
+   data.js keeps them in step after. The rows' names, the classes that hide
    them and the compact board's set are here, their one home, and data.js
    reads them from `window.SchedulerView`. */
 (() => {
@@ -26,7 +24,6 @@
   let saved = {};
   try {
     saved = JSON.parse(localStorage.getItem('scheduler.view') || '{}') || {};
-    if (saved.fill) document.documentElement.dataset.frame = 'wide fill';
   } catch { /* A view that cannot be read draws the default week. */ }
 
   /* Dresses the week in the bar's rows: each row the view turns off hidden,

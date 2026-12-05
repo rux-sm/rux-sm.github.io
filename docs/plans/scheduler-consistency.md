@@ -42,9 +42,8 @@ and the side nav is grouped. Nothing a page can do today is removed.
 - **A form's Cancel and Save are in a foot that stays in view,** as the trip
   editor's are, on every record page and on Settings, so Save is never
   scrolled away. The words are Cancel and Save everywhere.
-- **Every page keeps its header and its content to the set width, pulled
-  in,** and the board alone runs to the window's edges, header and all,
-  while its View menu's Fill the window is on.
+- **Every page fills the window, header and all,** as Carbon's shell does,
+  so no edge moves from page to page; there is no width option.
 - **Delete is in an overflow menu in a record's header, shown only when the
   record can be deleted.** A record that cannot be says to set it Inactive
   where its Status is.
@@ -61,9 +60,6 @@ and the side nav is grouped. Nothing a page can do today is removed.
    Maintenance schedule; then Fleet, Drivers, Partners, Contacts, Customers,
    Locations, Documents; then Quote calculator, QuickBooks; then Forms,
    History, Settings. Is that the office's order?
-2. **The Live map and the Maintenance schedule.** Both fill the window
-   today. Do they keep to the set width like every other page, or are they
-   wide like the board in Fill the window?
 
 ## Tasks
 
@@ -83,9 +79,6 @@ and the side nav is grouped. Nothing a page can do today is removed.
   the first time.
 - [ ] Give the record pages and Settings the foot that stays in view, with
   Cancel and Save.
-- [ ] Hold the board's header and content to the set width while Fill the
-  window is off, and the Live map and the Maintenance schedule as question
-  2 is answered.
 - [ ] Move Delete to an overflow menu in each record's header.
 - [ ] Make Decline an outline on the driver's page.
 - [ ] Bring `scheduler/README.md` and `scheduler/docs/screen-inventory.md`

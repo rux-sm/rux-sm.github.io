@@ -142,7 +142,7 @@
      screen, and follows the scroll. */
   const WEEK = 7;
   /* A day on the strip never changes width, so a wider board shows more of
-     them, which only Fill the window gives it room for: app.js counts the
+     them, which a wider window gives it room for: app.js counts the
      whole days in view and writes the count as `data-days-in-view`, which
      labels the board from a week up to two. The week the strip moves by and
      reads around stays seven days; only the days on screen grow. */
@@ -13920,7 +13920,7 @@
      `sunday` is the key it replaced, still written beside it so a tab running
      the older script reads a Sunday start. */
   const view = { client: true, contact: true, time: true, update: true, drivers: true, weekStart: 'monday', sunday: false,
-    yard: false, fill: false, grayConfirmed: false, activity: false, motion: reducedMotion.matches ? 'calm' : 'full', railSort: 'priority' };
+    yard: false, grayConfirmed: false, activity: false, motion: reducedMotion.matches ? 'calm' : 'full', railSort: 'priority' };
   const { VIEW_KEY } = window.SchedulerWeek;
   /* Compact is the rows' own switches set to view.js's compact set, the
      destination, the times and the drivers, about half a bar's height; it is
@@ -13934,7 +13934,7 @@
 
   try {
     const saved = JSON.parse(localStorage.getItem(VIEW_KEY) || '{}');
-    for (const k of [...VIEW_ROWS, 'yard', 'fill', 'grayConfirmed', 'activity']) if (typeof saved[k] === 'boolean') view[k] = saved[k];
+    for (const k of [...VIEW_ROWS, 'yard', 'grayConfirmed', 'activity']) if (typeof saved[k] === 'boolean') view[k] = saved[k];
     if (MOTIONS.includes(saved.motion)) view.motion = saved.motion;
     if (['priority', 'name', 'left'].includes(saved.railSort)) view.railSort = saved.railSort;
     view.weekStart = window.SchedulerWeek.weekStartOf(saved);
@@ -13961,9 +13961,6 @@
     dressWeekPicker();
     // Time at the yard: the cards between trips, and the bar ends that part for them.
     schEl.classList.toggle('scheduler-week--yard', view.yard);
-    // Fill the window, set on the root as view.js sets it before the first
-    // paint: Design's fill frame is the window, and app.js counts the days that fit.
-    document.documentElement.dataset.frame = view.fill ? 'wide fill' : 'wide';
     // One for the destination, which never goes, plus whatever is left on;
     // the bus heads lay out their parts by the count, from app.css.
     dressRows(schEl, rowShown);

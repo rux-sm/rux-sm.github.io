@@ -218,13 +218,10 @@
 
 
 
-/* EVERY SCHEDULER PAGE STANDS IN ONE FRAME, 82rem, Carbon's extra-large
-   breakpoint: its header, its content and the panels it opens are 1312px
-   wide and centred, or the window less 16px either side where it is
-   narrower, so no edge moves from page to page. Each page declares Design's
-   wide frame on `<html>` and sets this width; a list fills the frame, and a
-   record or a form keeps its reading columns inside it. */
-:root { --frame-wide: 82rem; }
+/* EVERY SCHEDULER PAGE FILLS THE WINDOW, as Carbon's shell does: each
+   declares Design's wide fill frame on `<html>`, so its header, its content
+   and the panels it opens stand on the same edges from page to page. A list
+   fills the frame, and a record or a form keeps its reading columns inside it. */
 
 /* The page grids add no gutter, and each grid on this page holds one column.
    The gap between the board's regions is `.scheduler-board`'s own. In

@@ -176,10 +176,9 @@ Three homes, and one rule for choosing.
 - **History is a page.** It is the detail of nothing, and last in the nav: it is consulted, not
   worked in.
 - **View options go in the toolbar's overflow menu.** The week's first day, Monday, Sunday or
-  Today, each week then starting on today's weekday, Compact, which in one press leaves a bar its destination, times and drivers, about half its height, ticked while the rows stand so and turning them all back on when pressed again, and the bar-row toggles are there; time-aligned joins when the grid can draw it, then Fill the window, off
-  until turned on and kept by the browser, for a board that takes the whole window rather than the Scheduler's 1312px frame, which
-  seven days fill exactly. A day on the strip that is the board from md up is always 200px, a one-day bar 192px with two drivers side by side, a bar running past the pane's right edge cut 8px short of it, as one is at the bus column, so the open panels and a narrower window leave fewer days in view, the rest scrolled to, and Fill the window shows more, the label naming them up to two weeks; its arrows move a week and the Left and Right keys a day. Opening a panel
-  moves no edge of the page and no trip, and Fill the window is read from the browser before the first paint by `view.js`, then Confirmed trips in
+  Today, each week then starting on today's weekday, Compact, which in one press leaves a bar its destination, times and drivers, about half its height, ticked while the rows stand so and turning them all back on when pressed again, and the bar-row toggles are there; time-aligned joins when the grid can draw it, then Time at the yard. The board fills the window, as
+  every Scheduler page does. A day on the strip that is the board from md up is always 200px, a one-day bar 192px with two drivers side by side, a bar running past the pane's right edge cut 8px short of it, as one is at the bus column, so the open panels and a narrower window leave fewer days in view, the rest scrolled to, and a wider window shows more, the label naming them up to two weeks; its arrows move a week and the Left and Right keys a day. Opening a panel
+  moves no edge of the page and no trip. Then Confirmed trips in
   gray, off until turned on and kept by the browser, which draws a confirmed trip of the standard colour in the theme's gray trip colour rather than
   blue, so an unconfirmed trip's red and a chosen colour stand out, then Motion, full, calm or
   off, for whether a live bar shakes as it starts and blinks, starting calm on a computer set to

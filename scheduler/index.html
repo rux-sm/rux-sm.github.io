@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="g110" data-frame="wide">
+<html lang="en" data-theme="g110" data-frame="wide fill">
 <head>
 <meta charset="utf-8">
 <!-- viewport-fit=cover makes a phone report its safe areas, the home bar and the
@@ -29,7 +29,7 @@
      window.Rux.customThemes as it loads. -->
 <script src="/design/js/custom-themes.js"></script>
 <script src="/design/js/theme.js"></script>
-<!-- The saved view's shape, Fill the window, before the first paint. -->
+<!-- The saved view's bar rows, before the first paint. -->
 <script src="view.js"></script>
 <style>
 /* No rule offsets the content for the nav. The nav carries
@@ -458,7 +458,7 @@
                  day cells, above the week, which scrolls under it, and ten rows of
                  grey placeholders in the real grid's classes, so the first
                  paint is already the board. The strip shows as many of the days as
-                 its pane holds, as Fill the window does. Each bus head is this week's head in grey,
+                 its pane holds, as the board does. Each bus head is this week's head in grey,
                  its number, display, fuel and kit in the head's own classes, the
                  arc's and the dial's both, so each theme and each count of bar
                  rows sizes and shows it as it does a bus's; the week starts on
@@ -931,13 +931,6 @@
       <div class="rux--menu-item__label">Drivers on the bar</div>
     </li>
     <li class="rux--menu-item-divider scheduler-menu-item--rows" role="separator"></li>
-    <!-- The board takes the whole window, and shows as many of its days as
-         fit. -->
-    <li class="rux--menu-item" role="menuitemcheckbox" aria-checked="false" tabindex="0" data-view="fill">
-      <div class="rux--menu-item__selection-icon"></div>
-      <div class="rux--menu-item__icon"></div>
-      <div class="rux--menu-item__label">Fill the window</div>
-    </li>
     <!-- A card between a bus's trips with its hours at the yard; see data.js. -->
     <li class="rux--menu-item" role="menuitemcheckbox" aria-checked="false" tabindex="0" data-view="yard">
       <div class="rux--menu-item__selection-icon"></div>

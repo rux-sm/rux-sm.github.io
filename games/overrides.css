@@ -28,8 +28,15 @@
    end in an ellipsis where they are longer than it. */
 .games-foot .games-foot__go > .rux--btn.rux--btn--primary { display: block; padding-inline: var(--rux-spacing-05); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; }
 /* The manual's window as tall as Carbon lets its large modal be, so the
-   PDF has the room; its body holds the PDF and nothing else. */
+   PDF has the room, and as wide as a page that tall, about 3 wide by 4
+   tall under the window's 9rem of heads and toolbar, with room for the
+   scroll bar; never so narrow that Chrome's PDF toolbar drops its
+   buttons, under 48rem, nor wider than the window leaves. Its body holds
+   the PDF and nothing else. */
 .games-manual.rux--modal-container { block-size: 84%; }
+@media (min-width: 42rem) {
+  .games-manual.rux--modal-container { inline-size: min(96%, max(48rem, calc((84dvh - 9rem) * 0.75 + 2.5rem))); }
+}
 .games-manual .rux--modal-content { overflow: hidden; }
 
 /* Show's tags are Carbon's large selectable tag, filled: one not chosen

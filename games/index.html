@@ -250,6 +250,22 @@
                 <dl class="games-about__list" id="games-about-list"></dl>
                 <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm games-about__more" id="games-about-more">More</button>
               </section>
+              <!-- The pane's other views, each opened by its button in the
+                   bar in the game's place and closed by its ✕ or that button
+                   again: Controllers, a row for each controller playing in
+                   their order and one free place where the console has room
+                   for another player; and Saves, the save in use, those put
+                   away and Start a new save. -->
+              <section class="games-view" id="games-pad" aria-labelledby="games-pad-h" hidden>
+                <div class="games-pane__head frame-sticky"><h2 class="games-pane__label" id="games-pad-h">Controllers</h2><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-view__close" aria-label="Close Controllers" title="Close"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+                <ul class="games-pad__list" role="list" id="games-pad-list">
+                  <li class="games-skel-pad" aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-pad__icon"></span></li>
+                </ul>
+              </section>
+              <section class="games-view" id="games-saves" aria-labelledby="games-saves-h" hidden>
+                <div class="games-pane__head frame-sticky"><h2 class="games-pane__label" id="games-saves-h">Saves</h2><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-view__close" aria-label="Close Saves" title="Close"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+                <ul class="games-pad__list" role="list" id="games-saves-list"></ul>
+              </section>
               <div class="games-strip" id="games-strip" hidden>
                 <ul class="games-strip__facts" role="list" id="games-strip-facts" aria-label="This Mac"></ul>
                 <div class="games-strip__said">
@@ -328,8 +344,8 @@
                start the game's logo in a square beside its name over who made
                it; in its middle the one next move; at its end the game's
                tools, an icon each, ending where the game's pane ends:
-               Controllers, Saves, Design's inline dropdown, Manual and Game
-               settings, which opens the game's menu, as a right-click on its
+               Controllers and Saves, which show their views in the game's
+               pane, Manual and Game settings, which opens the game's menu, as a right-click on its
                cover does; then, apart, the pane's button. -->
           <div class="frame-bar games-foot" id="games-foot" role="group" aria-labelledby="games-foot-name">
             <div class="games-foot__game">
@@ -349,33 +365,10 @@
               <span class="rux--skeleton__placeholder games-skel-pick games-skel-pick--tool" aria-hidden="true"></span>
               <span class="rux--skeleton__placeholder games-skel-pick games-skel-pick--tool" aria-hidden="true"></span>
               <span class="rux--skeleton__placeholder games-skel-pick games-skel-pick--tool games-foot__apart" aria-hidden="true"></span>
-              <!-- Controllers: a controller and how many are connected, which
-                   opens over the bar a row for each controller playing in
-                   their order and one free place, where the console has room
-                   for another player. -->
-              <span class="rux--popover-container rux--popover--top-start rux--popover--drop-shadow games-pads" id="games-pads">
-                <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-foot__tool games-pads__go" id="games-pads-go" aria-label="Controllers" title="Controllers" aria-expanded="false"><span class="games-pads__count" id="games-pads-count"></span><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-sports_esports"/></svg></button>
-                <span class="rux--popover" aria-hidden="true">
-                  <span class="rux--popover-content">
-                    <section class="games-pad" id="games-pad" aria-labelledby="games-pad-h">
-                      <div class="games-pane__head"><h2 class="games-pane__label" id="games-pad-h">Controllers</h2></div>
-                      <ul class="games-pad__list" role="list" id="games-pad-list">
-                        <li class="games-skel-pad" aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-pad__icon"></span></li>
-                      </ul>
-                    </section>
-                  </span>
-                </span>
-              </span>
-              <div class="rux--list-box__wrapper rux--dropdown__wrapper--inline rux--list-box__wrapper--inline games-save" id="games-save">
-                <label class="rux--label rux--visually-hidden" id="games-save-label">Save</label>
-                <div class="rux--dropdown rux--list-box rux--dropdown--inline rux--layout--size-lg" id="games-save-box">
-                  <button type="button" class="rux--list-box__field" id="games-save-pick" role="combobox" aria-labelledby="games-save-label games-save-pick" aria-expanded="false" aria-haspopup="listbox" aria-controls="games-saves">
-                    <span class="rux--list-box__label"></span>
-                    <div class="rux--list-box__menu-icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg></div>
-                  </button>
-                  <ul class="rux--list-box__menu" id="games-saves" role="listbox" aria-labelledby="games-save-label" hidden></ul>
-                </div>
-              </div>
+              <!-- Controllers, a controller and how many are connected, and
+                   Saves, each showing its view in the game's pane. -->
+              <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-foot__tool games-pads__go" id="games-pads-go" data-view="games-pad" aria-label="Controllers" title="Controllers" aria-pressed="false" aria-controls="games-pad"><span class="games-pads__count" id="games-pads-count"></span><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-sports_esports"/></svg></button>
+              <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-foot__tool" id="games-save-go" data-view="games-saves" aria-label="Saves" title="Saves" aria-pressed="false" aria-controls="games-saves"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-save"/></svg></button>
               <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-foot__tool" id="games-manual" aria-label="Manual" title="Manual"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-menu_book"/></svg></button>
               <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-foot__tool" id="games-chosen-settings" data-rux-end aria-label="Game settings" title="Game settings" aria-haspopup="true" aria-expanded="false" aria-controls="games-game-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
               <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-foot__tool games-foot__apart" id="games-pane" aria-label="Game's pane" title="Hide the game's pane" aria-pressed="true" aria-controls="games-game"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-dock_to_right-fill"/></svg></button>

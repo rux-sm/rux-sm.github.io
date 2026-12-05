@@ -607,39 +607,20 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-foot__apart { margin-inline-start: var(--rux-spacing-03); }
 /* CONTROLLERS, an icon button as the tools beside it are: the count of
    controllers connected small before the controller, both in the icon's
-   colour, or the controller alone while there are none. It opens Design's
-   popover over the bar from its start, as wide as the game's pane, holding
-   the rows below. */
-.games-pads { flex: none; }
+   colour, or the controller alone while there are none. It and Saves are
+   Carbon's selected ghost button while their view shows in the pane. */
 .games-pads__go { gap: var(--rux-spacing-02); }
 .games-pads__count { color: var(--rux-icon-primary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
 .games-pads__count:empty { display: none; }
-.games-pads .games-pad { inline-size: var(--games-right, var(--games-side)); padding-block-end: var(--rux-spacing-03); }
-/* SAVES, Design's inline dropdown as a button of the bar, as wide as the
-   tools beside it: its field a save's icon, greyed as Design greys a field
-   where there is nothing to choose; the save's name and note are under
-   the pointer and read aloud, and its name is at the end of the chosen
-   game's line. Its list opens over it, where Design finds the room, and is
-   one surface with it while open
-   (overrides.css); each save in it is its kind in pixels beside its name
-   over when it was saved. While a save is renamed the name's field stands
-   in the field's place. */
-.games-save { flex: none; inline-size: var(--games-row); }
-.games-save[hidden] { display: none; }
-.games-save .rux--list-box__field .rux--list-box__label { display: flex; align-items: center; justify-content: center; inline-size: 100%; block-size: 100%; }
-.games-save .rux--list-box__field .rux--list-box__label > svg { flex: none; }
 @media (max-width: 55.98rem) {
   .games-foot { grid-template-columns: auto minmax(0, 1fr) auto; }
   .games-foot__go { inline-size: auto; }
   .games-foot__words { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-.games-save__line { display: flex; align-items: center; gap: var(--rux-spacing-03); min-inline-size: 0; text-align: start; }
-.games-save__words { display: grid; min-inline-size: 0; }
-.games-save__name { flex: none; max-inline-size: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .games-save__note { min-inline-size: 0; overflow: hidden; color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); white-space: nowrap; text-overflow: ellipsis; }
-.games-save__rename { inline-size: 100%; }
+.games-save__rename { align-self: center; margin-inline: var(--rux-spacing-05); }
 /* A console's kind of save in pixels, two CSS pixels to one as its consoles
-   are drawn, beside each save in Save's field and list. */
+   are drawn, beside each save in Saves. */
 .games-save-pic { flex: none; align-self: center; block-size: 28px; inline-size: auto; image-rendering: pixelated; }
 /* A game's manual across the window: Design's large modal, as tall as the
    window lets it be, the PDF filling its body. */
@@ -651,8 +632,12 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    is a button opening its map, where Set up fixes it, with Carbon's hover
    for a ghost button under the pointer. A free place is the plain gamepad,
    faded, beside the player's number over how to join. */
-.games-pad { min-inline-size: 0; }
-.games-pad[hidden] { display: none; }
+/* THE PANE'S VIEWS stand in the game's place, its row, picture and About,
+   each under its own 48px head with its ✕ flush at the end; the strip stays
+   at the pane's foot. */
+.games-game--view > :is(.games-game__title, .games-chosen, .games-about) { display: none; }
+.games-view { min-inline-size: 0; }
+.games-view[hidden] { display: none; }
 .games-pad__list { list-style: none; }
 .games-slot { display: flex; min-block-size: var(--games-row); }
 .games-slot__box { flex: 1; min-inline-size: 0; display: flex; align-items: center; gap: var(--rux-spacing-04); padding: var(--rux-spacing-03) var(--rux-spacing-05); background: transparent; border: 0; border-radius: 0; box-shadow: inset 0 0 0 2px transparent; color: inherit; font: inherit; text-align: start; }
@@ -668,6 +653,14 @@ button.games-slot__box:focus-visible { outline: 2px solid var(--rux-focus); outl
 .games-slot__box .games-row__main { gap: var(--rux-spacing-01); min-inline-size: 0; }
 .games-slot__player { font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .games-slot .rux--icon-indicator { min-inline-size: 0; }
+/* A save in Saves is its kind in pixels beside its name over when it was
+   saved; the one in use is ticked at the row's end, and a move that cannot
+   be made now is in the disabled text colour. */
+.games-slot__tick { flex: none; margin-inline-start: auto; color: var(--rux-icon-primary); }
+button.games-slot__box:disabled { cursor: not-allowed; }
+button.games-slot__box:disabled :is(.games-slot__player, .games-save__note, .games-slot__icon) { color: var(--rux-text-disabled); }
+button.games-slot__box:disabled:hover { background: transparent; }
+.games-slot__box[hidden] { display: none; }
 /* The map: the controller drawn in lines, each control labelled as printed
    in a chip, and what it does beside it; a control the console leaves
    unused is dashed. */

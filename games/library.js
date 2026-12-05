@@ -1205,7 +1205,26 @@
   let paneOver = false;
   let asking = false;
   let barSaid = '';
-  const paneShown = () => asking || (roomy.matches ? !paneShut : paneOver);
+  // THE PANE'S VIEWS, as Spotify's Queue and Connect take its pane:
+  // Controllers and Saves each stand in the game's place, shown by its
+  // button in the bar, which stays pressed while it shows, and closed by
+  // its ✕ or that button again. A view open shows the pane wherever it was
+  // hidden, and the pane hidden again closes it.
+  let view = null;
+  function showView(id) {
+    view = id;
+    $('games-game').classList.toggle('games-game--view', Boolean(view));
+    for (const v of ['games-pad', 'games-saves']) $(v).hidden = v !== view;
+    for (const b of document.querySelectorAll('[data-view]')) {
+      const on = b.dataset.view === view;
+      b.setAttribute('aria-pressed', String(on));
+      b.classList.toggle('rux--btn--selected', on);
+    }
+    showPane();
+  }
+  for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => showView(view === b.dataset.view ? null : b.dataset.view));
+  for (const b of document.querySelectorAll('.games-view__close')) b.addEventListener('click', () => showView(null));
+  const paneShown = () => asking || Boolean(view) || (roomy.matches ? !paneShut : paneOver);
   function showPane() {
     const shown = paneShown();
     $('games-library').classList.toggle('games-library--no-game', !shown);
@@ -1219,11 +1238,13 @@
     writeFacts();
   }
   $('games-pane').addEventListener('click', () => {
+    const was = paneShown();
+    view = null;
     if (roomy.matches) {
-      paneShut = paneShown();
+      paneShut = was;
       try { localStorage.setItem(PANE, paneShut ? 'shut' : 'open'); } catch { /* it lasts until the page closes */ }
-    } else paneOver = !paneShown();
-    showPane();
+    } else paneOver = !was;
+    showView(null);
   });
   roomy.addEventListener('change', () => { paneOver = false; showPane(); });
   showPane();
@@ -1427,18 +1448,20 @@
     }));
   }
   $('games-about-more').addEventListener('click', e => { if (game) openGame(game, e.currentTarget, { about: true }); });
-  // A save's name over its note, its kind of save beside them, in the list.
-  function saveLine(name, note, { pic = true } = {}) {
-    const line = el('span', 'games-save__line');
-    const drawn = pic ? cardPic(game.system) : null;
-    if (drawn) line.append(drawn);
-    const words = el('span', 'games-save__words');
-    words.append(el('span', 'games-save__name', name));
+  // A save's row in Saves, as a controller's is in Controllers: its kind of
+  // save in pixels, or `icon` where the row is no save, in the row's 32px
+  // square, beside its name over its note.
+  function saveLine(name, note, { icon = null } = {}) {
+    const mark = el('span', 'games-slot__mark');
+    const drawn = icon ? null : cardPic(game.system);
+    const plain = iconOf(icon ?? '#m-save');
+    plain.setAttribute('class', 'games-slot__icon');
+    mark.append(drawn ?? plain);
+    const words = el('span', 'games-row__main games-save__words');
+    words.append(el('span', 'games-slot__player', name));
     if (note) words.append(el('span', 'games-save__note', note));
-    line.append(words);
-    return line;
+    return [mark, words];
   }
-  const saveBox = $('games-save-box');
   function writeSave() {
     const g = game;
     // Saves stands in the bar for every game, so the bar's buttons keep
@@ -1450,16 +1473,15 @@
       // A game not on this Mac says nothing of a save it has none of.
       hidden ||= none && !isHere(g);
       off ||= none || hidden;
-      saveBox.classList.toggle('rux--dropdown--disabled', off);
-      // The field is a save's icon, a button of the bar as the tools beside
-      // it are; the save's name and note are under the pointer and read
-      // aloud.
-      const field = $('games-save-pick');
+      // The save's name and note are under the pointer and read aloud. Saves
+      // closes where there is nothing in it to choose, and stays open while
+      // a save it moved is moving.
+      const go = $('games-save-go');
       const words = [name, note].filter(Boolean).join(' · ');
-      field.disabled = off;
-      field.title = words || 'Saves';
-      field.querySelector('.rux--list-box__label').replaceChildren(iconOf('#m-save'), el('span', 'rux--visually-hidden', words || 'Saves'));
-      if (off) window.Rux.listBox.close(saveBox);
+      go.disabled = off;
+      go.title = words || 'Saves';
+      go.setAttribute('aria-label', words ? `Saves, ${words}` : 'Saves');
+      if (off && !moving && view === 'games-saves') showView(null);
     };
     if (stateOf(g.system) === 'away' || stateOf(g.system) === 'setting') return show('', '', { hidden: true });
     if (cards.system !== g.system) return show('Reading saves…', '', { none: true });
@@ -1472,38 +1494,48 @@
     if (!mine.in) return show('New save', mine.out.length ? `${mine.out.length} put away` : 'Starts when you play', { off: moving, none });
     show(saveName(mine.in, allOf(mine)), savedOf(mine.in), { off: moving, none });
   }
-  // The list: the save in use, ticked, then those put away, then Start a
-  // new save, or why none can change while the emulator is open.
+  // Saves' rows: the save in use, ticked, then those put away, each putting
+  // itself in, then Start a new save, or why none can change while the
+  // emulator is open.
   function fillSaves() {
     const g = game;
     const { read } = cards;
-    if (cards.system !== g.system || !read) { $('games-saves').replaceChildren(); return; }
+    const list = $('games-saves-list');
+    if (cards.system !== g.system || !read) { list.replaceChildren(); return; }
     const mine = mineOf(g);
     const all = allOf(mine);
     const can = read.moves && !read.running && !moving;
-    const option = (id, name, note, { on = false, off = false, pic = true } = {}) => {
-      const li = el('li', `rux--list-box__menu-item${on ? ' rux--list-box__menu-item--active' : ''}`);
-      li.setAttribute('role', 'option');
-      li.setAttribute('aria-selected', String(on));
+    const row = (id, name, note, { on = false, off = false, icon = null, run = null } = {}) => {
+      const li = el('li', 'games-slot');
       li.dataset.save = id;
-      li.dataset.ruxText = name;
-      if (off) { li.setAttribute('disabled', ''); li.setAttribute('aria-disabled', 'true'); }
-      const box = el('div', 'rux--list-box__menu-item__option');
-      box.append(saveLine(name, note, { pic }));
+      const box = el(run ? 'button' : 'span', 'games-slot__box');
+      if (run) {
+        box.type = 'button';
+        box.disabled = off;
+        box.addEventListener('click', run);
+      }
+      box.append(...saveLine(name, note, { icon }));
       if (on) {
         const tick = iconOf('#i-checkmark');
-        tick.setAttribute('class', 'rux--list-box__menu-item__selected-icon');
+        tick.setAttribute('class', 'games-slot__tick');
+        tick.setAttribute('aria-label', 'In use');
         box.append(tick);
       }
       li.append(box);
       return li;
     };
-    const rows = [mine.in ? option('in', saveName(mine.in, all), savedOf(mine.in), { on: true })
-      : option('in', 'New save', 'Starts when you play', { on: true, pic: false })];
-    for (const c of mine.out) rows.push(option(String(c.id), saveName(c, all), savedOf(c), { off: !can }));
-    if (read.running) rows.push(option('', `${read.emulator} is open`, 'Quit it to change saves', { off: true, pic: false }));
-    else if (mine.in && read.moves) rows.push(option('new', 'Start a new save', 'The old one is kept', { off: !can, pic: false }));
-    $('games-saves').replaceChildren(...rows);
+    const rows = [mine.in ? row('in', saveName(mine.in, all), savedOf(mine.in), { on: true })
+      : row('in', 'New save', 'Starts when you play', { on: true, icon: '#m-save' })];
+    for (const c of mine.out) {
+      rows.push(row(String(c.id), saveName(c, all), savedOf(c), { off: !can,
+        run: () => moveCard('Putting the save in…', `${nameOf(g)} will play ${saveName(c, all)}.`, () => R.carry.putIn(g, games, c.id)) }));
+    }
+    if (read.running) rows.push(row('', `${read.emulator} is open`, 'Quit it to change saves', { icon: '#m-save' }));
+    else if (mine.in && read.moves) {
+      rows.push(row('new', 'Start a new save', 'The old one is kept', { off: !can, icon: '#i-add',
+        run: () => moveCard('Putting the save away…', `${nameOf(g)} starts a new save when you play.`, () => R.carry.takeOut(g, games)) }));
+    }
+    list.replaceChildren(...rows);
   }
   async function renderSave(fresh = false) {
     writeSave();
@@ -1520,21 +1552,9 @@
       fillSaves();
     }
   }
-  // A save chosen from the list, or the one in use again, which Design's
-  // list-box.js wrote over the field as text.
-  saveBox.addEventListener('rux:listbox-selected', e => {
-    const id = e.detail.option?.dataset.save;
-    const g = game;
-    writeSave();
-    if (!id || id === 'in') return;
-    if (id === 'new') { moveCard('Putting the save away…', `${nameOf(g)} starts a new save when you play.`, () => R.carry.takeOut(g, games)); return; }
-    const mine = mineOf(g);
-    const c = mine.out.find(x => String(x.id) === id);
-    if (c) moveCard('Putting the save in…', `${nameOf(g)} will play ${saveName(c, allOf(mine))}.`, () => R.carry.putIn(g, games, c.id));
-  });
-  // Rename this save, from the game's menu: a field in the save's place,
-  // which takes the save's room in the bar while it stands, Return keeping the
-  // name and Escape or leaving it putting the save back.
+  // Rename this save, from the game's menu: Saves opens with a field in the
+  // place of the save in use, Return keeping the name and Escape or leaving
+  // it putting the save back.
   function renameSave(g) {
     const mine = mineOf(g);
     const card = mine.in;
@@ -1544,17 +1564,21 @@
     field.maxLength = 60;
     field.value = saveName(card, allOf(mine));
     field.setAttribute('aria-label', 'Name of this save');
-    saveBox.hidden = true;
-    $('games-save').append(field);
+    showView('games-saves');
+    const place = $('games-saves-list').querySelector('[data-save="in"]');
+    if (!place) return;
+    const box = place.firstElementChild;
+    box.hidden = true;
+    place.append(field);
     let over = false;
     const end = keep => {
       if (over) return;
       over = true;
       const name = field.value.trim();
       field.remove();
-      saveBox.hidden = false;
+      box.hidden = false;
       if (keep && name && name !== saveName(card, allOf(mine))) moveCard('Naming the save…', `Named ${name}.`, () => R.carry.rename(g, card.id, name));
-      else $('games-save-pick').focus({ preventScroll: true });
+      else $('games-save-go').focus({ preventScroll: true });
     };
     field.addEventListener('keydown', e => { if (e.key === 'Enter') end(true); else if (e.key === 'Escape') { e.stopPropagation(); end(false); } });
     field.addEventListener('blur', () => end(false));
@@ -1586,7 +1610,6 @@
   }
   // A move on a card: said as it goes, Play held until it is done.
   async function moveCard(doing, done, run) {
-    window.Rux.listBox.close(saveBox);
     moving = true;
     renderChosen();
     say(doing, { ms: LONG });
@@ -2132,7 +2155,7 @@
 
   function render() {
     const mac = Boolean(helper);
-    for (const id of ['games-strip', 'games-foot', 'games-pad', 'games-about']) $(id).hidden = !mac;
+    for (const id of ['games-strip', 'games-foot', 'games-about']) $(id).hidden = !mac;
     $('games-library').classList.toggle('games-library--mac', mac);
     // A Mac at a desk with no helper answering is told so, over the library, with the move that brings it.
     const absent = $('games-absent');

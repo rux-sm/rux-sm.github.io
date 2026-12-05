@@ -39,8 +39,10 @@
 .games-manual .rux--modal-content { overflow: hidden; }
 /* Its head is a game's name in the type of the page's own pane heads, as
    its window is a pane's size, kept clear of Open in a new tab beside
-   Carbon's close, as the head keeps itself clear of the close. */
+   Carbon's close, as the head keeps itself clear of the close, and in
+   the middle of their 48px row, as a pane's head is. */
 .games-manual .rux--modal-header__heading { font-size: var(--rux-heading-compact-02-font-size); font-weight: var(--rux-heading-compact-02-font-weight); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); padding-inline-end: 3rem; }
+.games-manual .rux--modal-header { display: flex; align-items: center; min-block-size: 3rem; padding-block-start: 0; }
 .games-manual .rux--modal-close-button { display: flex; }
 
 /* Show's tags are Carbon's large selectable tag, filled: one not chosen

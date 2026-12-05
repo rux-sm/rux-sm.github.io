@@ -75,6 +75,7 @@ export const ICONS = {
   'arrows--vertical': { material: 'swap_vert', rux: null },
   'asleep': { material: 'bedtime', rux: null },  // A driver in the sleeper berth; the bed is hotel's.
   'attachment': { material: 'attachment', rux: null },
+  'book': { material: 'menu_book', rux: null },  // A game's manual, an open book.
   'building': { material: 'apartment', rux: null },
   'bus': { material: 'directions_bus', rux: null },
   'bus--alert': { material: 'bus_alert', rux: null },  // A bus with something wrong, its warning on the bus itself; Carbon has no drawing of it.
@@ -130,6 +131,7 @@ export const ICONS = {
   'flag': { material: 'flag', rux: null },
   'flag--filled': { material: 'flag-fill', rux: null },
   'folder': { material: 'folder', rux: null },
+  'game--console': { material: 'sports_esports', rux: null },  // A game controller, held in two hands.
   'gas-station': { material: 'local_gas_station', rux: null },  // A bus's fuel in the bus column, at 16px.
   'gas-station--filled': { material: 'local_gas_station-fill', rux: null },  // A bus's tank on its live card.
   'grid': { material: 'grid_view', rux: null },

@@ -70,7 +70,7 @@ The table is generated on every `npm run verify`. Do not edit it by hand.
 | Class coverage | **1,066 / 1,520 (70%)** — ratcheted in `data/coverage.json` |
 | Spacing scale | 13 `--rux-spacing-*` tokens, demoed in the `spacing` section |
 | Markup provenance | **84 `rendered-dom` · 6 `source` · 0 `inferred`** across 90 files |
-| Icons | 332 symbols in a 107.2 KB sprite — 65 referenced, 267 nothing points at |
+| Icons | 336 symbols in a 109.5 KB sprite — 65 referenced, 271 nothing points at |
 | Size | 1118.7 KB raw · 1006.9 KB min · **104 KB gzipped** |
 | Behaviour JS | **24** modules · **89 KB gzipped** · 292.0 KB raw, 58% of it comment · 122.5 KB of code |
 

@@ -75,6 +75,3 @@ Documents and Customers pages show which record it is.
       question names.
 - [ ] Set Part of on the five schools, and put right either of the two links
       the answer says is wrong.
-- [ ] Keep a row's end date and Edit in view on a phone where its holder's
-      name is long, since the list scrolls sideways there, and check the
-      upload form at 402 by 812 with several files chosen.

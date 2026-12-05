@@ -2914,6 +2914,37 @@ a.scheduler-tip__go { text-decoration: none; }
 /* A LIVE BAR, road-bar.js's: the rows of any bar, with the times in the
    time row's place and the drivers row as seats. */
 .scheduler-bar--road > .scheduler-bar__time { display: none; }
+/* THE BAND, road-bar.js's: a trip out on the road wears a green strip
+   across its whole top, Late in amber, in the update row's place, so the bar
+   keeps its height; with the update row off there is no place for it. It
+   runs to the bar's edges and corners, its top a row high and the bar's top
+   padding with it, and its words, at 12px in the destination's weight, stand
+   in today's column, a day wide, as the other rows' do. */
+.scheduler-bar--road > .scheduler-bar__update,
+.scheduler-week--no-update .scheduler-road__band { display: none; }
+.scheduler-road__band {
+  display: flex;
+  align-items: center;
+  block-size: calc(var(--scheduler-row-h) + var(--scheduler-bar-pad-block));
+  margin: calc(-1 * var(--scheduler-bar-pad-block)) calc(-1 * var(--scheduler-pad-end)) 0 calc(-1 * var(--scheduler-pad-start));
+  padding-inline: var(--scheduler-pad-start) var(--scheduler-pad-end);
+  border-radius: var(--scheduler-bar-radius, 0) var(--scheduler-bar-radius, 0) 0 0;
+  background: var(--scheduler-band);
+  color: var(--scheduler-band-fg);
+  font-size: var(--rux-label-01-font-size);
+  font-weight: var(--rux-heading-compact-01-font-weight);
+  letter-spacing: var(--rux-label-01-letter-spacing);
+  white-space: nowrap;
+}
+.scheduler-road__band[data-late] { background: var(--scheduler-band-late); color: var(--scheduler-band-late-fg); }
+.scheduler-road__band-words {
+  min-inline-size: 0;
+  max-inline-size: calc(var(--scheduler-live-day) - var(--scheduler-gap) - var(--scheduler-gap-clear) - 2 * var(--scheduler-bar-pad-inline));
+  margin-inline-start: max(0px, calc(var(--scheduler-today, 0) * var(--scheduler-live-day) - var(--scheduler-cut-start, 0px)));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
 /* ON A BAR LONGER THAN A DAY the rows keep to the width a one-day bar gives
    them: one day of this bar, worked out as the bar's own width is, less the
    gap and the two default paddings, with the marks at the destination row's
@@ -7204,6 +7235,13 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 /* A row's state tag beside its note. */
 .scheduler-documents-state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-03); }
 .scheduler-documents-state .rux--tag { margin: 0; max-inline-size: 100%; }
+/* On a phone the line stays one line, as every list's second line does: the
+   tag first, then the words, cut. */
+@media (max-width: 41.98rem) {
+  .scheduler-documents-state { flex-wrap: nowrap; }
+  .scheduler-documents-state .rux--tag { flex: none; max-inline-size: 70%; }
+  .scheduler-documents-state__words { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+}
 /* Edit ends the row, in a column as narrow as the word. */
 .scheduler-documents-act { inline-size: 1%; text-align: end; white-space: nowrap; }
 /* What is wrong with a file or a kind, said under it. */

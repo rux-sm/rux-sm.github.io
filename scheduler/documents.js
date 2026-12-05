@@ -467,7 +467,6 @@
     || String(b.created_at).localeCompare(String(a.created_at));
   // A document for nobody in particular sorts after every one with a holder.
   const SORTS = {
-    kind: byKind,
     who: (a, b) => {
       const x = whoOf(a).join(' '), y = whoOf(b).join(' ');
       return !x && !y ? 0 : !x ? 1 : !y ? -1 : folded(x).localeCompare(folded(y));
@@ -496,10 +495,9 @@
     lastQuery = query;
     const showOld = $('scheduler-documents-old').checked;
     const all = documents.filter(d => showOld || !isOld(d));
-    /* The rows under each kind follow the sort; sorting by Document turns
-       the kinds round and keeps their rows in name order. */
+    // The rows under each kind follow the sort, and the kinds keep name order.
     const rowOrder = (a, b) => {
-      if (sortDir === 'none' || sortKey === 'kind') return byKind(a, b);
+      if (sortDir === 'none') return byKind(a, b);
       const r = SORTS[sortKey](a, b);
       return r ? (sortDir === 'descending' ? -r : r) : byKind(a, b);
     };
@@ -531,7 +529,7 @@
     if (!shown.length) {
       const tr = el('tr');
       const td = el('td', null, query ? `No documents match “${query}”.` : 'No documents yet.');
-      td.colSpan = 4;
+      td.colSpan = 3;
       tr.appendChild(td);
       body.appendChild(tr);
       return;
@@ -545,14 +543,13 @@
     }
     const keys = [...groups.keys()].sort((x, y) =>
       folded(kindOf(groups.get(x)[0])?.name).localeCompare(folded(kindOf(groups.get(y)[0])?.name)));
-    if (sortKey === 'kind' && sortDir === 'descending') keys.reverse();
 
     for (const key of keys) {
       const docs = groups.get(key);
       const open = query ? !shutInSearch.has(key) : opened.has(key);
       const head = el('tr', 'scheduler-documents-group');
       const th = el('th');
-      th.colSpan = 4;
+      th.colSpan = 3;
       const button = el('button', 'scheduler-documents-group__button');
       button.type = 'button';
       button.dataset.group = key;
@@ -572,9 +569,10 @@
     }
   }
 
-  /* A document's row: its kind, then under it its state as a tag, with the
-     status icon when it is to renew, and its note. An old copy says only
-     that it is old. */
+  /* A document's row, under its kind's band: who it is for, or its kind
+     when it is for nobody, then under it its state as a tag, with the status
+     icon when it is to renew, the rest of who it is for, and its note. An old
+     copy says it is old. Three columns, so a phone shows the whole row. */
   function rowOf(doc) {
     const tr = el('tr', 'scheduler-pair-row');
     tr.dataset.open = doc.id;
@@ -582,33 +580,24 @@
     const what = el('td');
     const cell = el('div', 'scheduler-pair-cell');
     const lines = el('div', 'scheduler-pair-cell__lines');
-    const link = el('a', 'scheduler-pair-cell__name', kindOf(doc)?.name || 'Document');
+    const [first, ...rest] = whoOf(doc);
+    const link = el('a', 'scheduler-pair-cell__name', first || kindOf(doc)?.name || 'Document');
     link.href = `documents.html?open=${encodeURIComponent(doc.id)}`;
     link.target = '_blank';
     link.rel = 'noopener';
     const status = isOld(doc) ? null : statusOf(doc);
     const tagged = status && (status.state === 'ended' || status.state === 'soon');
-    const words = [isOld(doc) ? 'Old copy' : null, status?.state === 'ok' ? status.text : null, doc.note].filter(Boolean).join(' · ');
+    const words = [isOld(doc) ? 'Old copy' : null, status?.state === 'ok' ? status.text : null, ...rest, doc.note]
+      .filter(Boolean).join(' · ');
     lines.appendChild(link);
     if (tagged || words) {
       const detail = el('span', 'scheduler-pair-cell__detail scheduler-documents-state');
       if (tagged) detail.appendChild(stateTag(status.text, toRenew(doc) ? status.state : null));
-      if (words) detail.append(words);
+      if (words) detail.appendChild(el('span', 'scheduler-documents-state__words', words));
       lines.appendChild(detail);
     }
     cell.appendChild(lines);
     what.appendChild(cell);
-
-    const who = el('td');
-    const [first, ...rest] = whoOf(doc);
-    if (first) {
-      const wl = el('div', 'scheduler-pair-cell__lines');
-      wl.appendChild(el('span', null, first));
-      if (rest.length) wl.appendChild(el('span', 'scheduler-pair-cell__detail', rest.join(' · ')));
-      who.appendChild(wl);
-    } else {
-      who.appendChild(el('span', 'scheduler-pair-note', '—'));
-    }
 
     const ends = el('td', 'scheduler-documents-ends');
     ends.appendChild(el('span', isOld(doc) ? 'scheduler-pair-note' : null, doc.ends_on ? longDay(doc.ends_on) : '—'));
@@ -618,12 +607,12 @@
     edit.href = `documents.html?id=${encodeURIComponent(doc.id)}`;
     act.appendChild(edit);
 
-    tr.append(what, who, ends, act);
+    tr.append(what, ends, act);
     return tr;
   }
 
   // Search and sort. A row's click opens its file in a new tab, as its name does.
-  const view = pair.table({ sortKey: 'kind', draw: drawList });
+  const view = pair.table({ sortKey: 'who', draw: drawList });
   // A kind's band folds it open or shut.
   $('scheduler-documents-rows')?.addEventListener('click', e => {
     const group = e.target.closest('button[data-group]');

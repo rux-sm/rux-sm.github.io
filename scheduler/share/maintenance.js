@@ -210,13 +210,13 @@
 
     const scroll = { left: weekEl.scrollLeft, top: weekEl.scrollTop };
     gridEl.replaceChildren();
-    const corner = el('div', 'scheduler-corner', '#');
+    const corner = el('div', 'scheduler-corner frame-sticky', '#');
     corner.title = 'Bus number';
     gridEl.append(corner);
 
     const today = iso(new Date());
     let todayCell = null;
-    const band = el('div', 'scheduler-days');
+    const band = el('div', 'scheduler-days frame-sticky');
     for (let i = 0; i < DAYS; i++) {
       const d = addDays(start, i);
       const cell = el('div', 'scheduler-day');

@@ -233,7 +233,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   .games-library:not(.games-library--mac) .games-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "picker" "games"; }
 }
 /* THE CONSOLES AND THE HANDHELDS, the first pane, each kind under its own
-   label, a button a console: a row as a playlist's, below, with its
+   label, Design's `frame-sticky`, which stays at the pane's top while its
+   kind scrolls under it until the next label takes its place, the
+   playlists' label last; a button a console: a row as a playlist's, below, with its
    corners the theme's for an item, its drawing in pixels, on a 32px
    canvas, at its own size in the row's 48px picture, whole pixels, beside
    its name over how many games it has. Under 56rem, where the pane stands

@@ -442,7 +442,8 @@
 .rux--date-picker--range .rux--date-picker-container { justify-content: flex-start; }
 
 /* The tab strip sticks under the panel's sticky header while the form
-   scrolls. It has an opaque surface and a z-index so fields pass under it,
+   scrolls, as Design's `frame-sticky`, with its shadow once fields pass
+   under it. It has an opaque surface and a z-index so fields pass under it,
    while the date picker's calendar still opens over it. Negative margins and
    `inline-size: auto` run it edge to edge across `__inner-content`'s padding.
    The 16px gap under the tabs is half the strip's own bottom padding, so
@@ -451,8 +452,6 @@
    painted over; the height is the 40px tabs plus the strip's part, because
    the tabs stretch to the strip's content box. */
 #scheduler-panel-body .rux--tabs {
-  position: sticky;
-  inset-block-start: 0;
   z-index: 3;
   background: var(--rux-layer-01);
   margin-inline: calc(-1 * var(--rux-spacing-05));

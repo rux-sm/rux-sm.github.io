@@ -702,18 +702,16 @@
 /* The heading's box takes the room of the box alone. */
 .pixels-level-head > .rux--checkbox-wrapper { margin: 0; }
 /* WHAT IS DONE TO THE TICKED PUZZLES: how many, then Move, Delete and
-   Clear. Selection mode keeps the bar at the top while the page scrolls. */
+   Clear, on the first layer. Selection mode keeps the bar at the top while
+   the page scrolls, as Design's `frame-sticky`, with its shadow once
+   puzzles pass under it. */
 .pixels-ticked {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: .5rem;
   padding: .5rem .75rem;
   background: var(--rux-layer-01);
-  border-block-end: 1px solid var(--rux-border-strong-01);
 }
 .pixels-ticked[hidden] { display: none; }
 .pixels-ticked-count { margin-inline-end: auto; font-variant-numeric: tabular-nums; }

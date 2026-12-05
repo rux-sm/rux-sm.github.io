@@ -282,6 +282,7 @@ const page = `<!doctype html>
 <link rel="stylesheet" href="css/rux.css">
 <link rel="stylesheet" href="css/rux-theme.css">
 <link rel="stylesheet" href="css/rux-overrides.css">
+<link rel="stylesheet" href="css/rux-frame.css">
 ${shellHead()}
 <style>
 /* The theme creator's own layout, thc- so check-classes ignores it the way
@@ -306,9 +307,10 @@ ${shellHead()}
 .thc-hex { font-family: var(--rux-code-01-font-family, monospace); }
 /* THE GROUP HEADING STICKS TO THE TOP OF THE LIST, not the viewport: at Full
    the list is 311 rows and the group a row belongs to is the one thing that
-   scrolls out of reach first. It sits below the shell header at the same
-   offset the preview uses. */
-.thc-group-heading { position: sticky; top: 3rem; background: var(--rux-background); padding-block: var(--rux-spacing-03); z-index: 1; }
+   scrolls out of reach first. It is Design's \`frame-sticky\`, on the page's
+   own background, below the shell header at the same offset the preview
+   uses. */
+.thc-group-heading { inset-block-start: 3rem; background: var(--rux-background); --frame-sticky-fill: var(--rux-background); padding-block: var(--rux-spacing-03); }
 /* A row the filter has ruled out, and the group heading of a group with
    nothing left showing. [hidden] alone is not enough on either: Carbon's
    reset gives several elements a display, which beats the attribute on
@@ -625,7 +627,7 @@ ${WIDTHS.map(([v, l]) => `                <button type="button" class="rux--btn 
 
 <template id="thc-group-template">
   <div class="thc-group">
-    <h3 class="rux--type-heading-compact-01 thc-group-heading" data-thc="heading"></h3>
+    <h3 class="rux--type-heading-compact-01 thc-group-heading frame-sticky" data-thc="heading"></h3>
     <div data-thc="rows"></div>
   </div>
 </template>
@@ -645,6 +647,7 @@ ${WIDTHS.map(([v, l]) => `                <button type="button" class="rux--btn 
 </template>
 
 <script src="js/overlay.js"></script>
+<script src="js/frame-sticky.js"></script>
 <script src="js/popover.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/list-box.js"></script>

@@ -306,12 +306,12 @@
    of its own on the board's day columns, so a change in the rows below never
    lays the cells out again, whatever the strip's length. On Maintenance,
    whose board scrolls with the page, it is in the grid and stuck to its
-   top. */
+   top as Design's `frame-sticky`, filled with the band's own surface and
+   with its shadow once bars pass under it. */
 .scheduler-corner,
 .scheduler-days {
-  position: sticky;
-  inset-block-start: 0;
   z-index: 4;
+  --frame-sticky-fill: var(--scheduler-band-surface);
 }
 /* ON THE BOARD THE BAND STANDS ABOVE THE WEEK, OUTSIDE WHAT SCROLLS, because
    a browser's bounce at a scroll's end moves everything the scrolling box

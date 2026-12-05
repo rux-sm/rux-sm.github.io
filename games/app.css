@@ -314,7 +314,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    scroll area is the whole pane, the covers 16px in from its sides: what
    the wall holds, the console's logo or the playlist, stands at its top
    and scrolls away with the covers, and the row under it stays. */
-.games-games { --games-place: 8rem; grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; container: wall / inline-size; }
+.games-games { --games-place: 7rem; grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; container: wall / inline-size; }
 /* Over the covers stands one row: Show, Design's selectable tags, from
    the wall's left edge, wrapping where they do not fit; then how many
    games the wall shows, in the secondary text colour, and Sort, Design's
@@ -348,7 +348,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   .games-games__head { position: relative; }
 }
 /* WHAT THE WALL HOLDS, at its top from edge to edge and scrolling away
-   with the covers, a place 128px tall, 80px under 56rem. A console's logo
+   with the covers, a place 112px tall, 80px under 56rem. A console's logo
    stands there from the left, every logo one height, as the logo's rule says, on
    the console's two tones, the grey theme.css gives every console, light
    at the top blending into Spotify's darkness at the foot. On the tones
@@ -384,8 +384,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    stands shorter for being long: the height at which the longest logo,
    --games-mark-r-max, which library.js measures from the files, is 40rem
    wide, or the wall's width less 24px at each side where that is less;
-   no taller than the place less 24px over and under it; and centred in it. */
-.games-option--logo .games-mark { position: absolute; inset: 0 var(--rux-spacing-06); margin-block: auto; inline-size: calc(100% - 2 * var(--rux-spacing-06)); block-size: min(calc(100% - 2 * var(--rux-spacing-06)), calc(min(40rem, 100cqi - 2 * var(--rux-spacing-06)) / var(--games-mark-r-max, 1))); }
+   no taller than the place less 16px over and under it; and centred in it. */
+.games-option--logo .games-mark { position: absolute; inset: 0 var(--rux-spacing-06); margin-block: auto; inline-size: calc(100% - 2 * var(--rux-spacing-06)); block-size: min(calc(100% - 2 * var(--rux-spacing-05)), calc(min(40rem, 100cqi - 2 * var(--rux-spacing-06)) / var(--games-mark-r-max, 1))); }
 .games-option--logo > .games-option__name { font-size: var(--rux-heading-04-font-size); font-weight: var(--rux-heading-04-font-weight); line-height: var(--rux-heading-04-line-height); letter-spacing: var(--rux-heading-04-letter-spacing); }
 /* A console not set up says so at the start of the row's end, in the
    secondary text colour, beside Set up, Design's small secondary button,

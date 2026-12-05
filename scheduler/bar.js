@@ -1,7 +1,7 @@
 /* ==========================================================================
    Rux Scheduler — BAR, a trip's bar as the board draws it
    --------------------------------------------------------------------------
-   One assignment's bar: the trip's colour, its rows, its crew, the badge that
+   One assignment's bar: the trip's colour, its rows, its crew, the tag that
    counts its problems at the end of the destination row and the plain age
    beside its newest update. data.js draws the board's bars with it and
    components.html draws its samples with it, so the two cannot differ.
@@ -205,28 +205,33 @@
     return box;
   };
 
-  /* THE ALERT BADGE, at the end of the destination row: the red circle
-     with an exclamation mark for a bus that does not fit and Carbon's Warning triangle for the rest,
-     alone, the problems' words in its accessible name and the Alerts tip it opens, with no hover label to
-     repeat them. It stands in the same place on every bar, and a bar with no problem has none. A press on
-     it opens the trip's Alerts tip, so it is one of the bar's card openers. It keeps the tone and words
-     it was drawn with on `data-tone` and `data-words`, which a live warning, road-bar.js's, adds to
-     with `alertTo` and leaves again once it has gone. */
+  /* THE ALERT TAG, at the end of the destination row: a Carbon small tag
+     with the status icon and how many problems the trip has, the red
+     circle with an exclamation mark for an error, as a bus that does not
+     fit is, and Carbon's Warning triangle for the rest, the problems'
+     words in its accessible name and the Alerts tip it opens, with no hover
+     label to repeat them. It stands in the same place on every bar, and a
+     bar with no problem has none. A press on it opens the trip's Alerts tip,
+     so it is one of the bar's card openers. It keeps the tone, words and
+     count it was drawn with on `data-tone`, `data-words` and `data-count`,
+     which a live warning, road-bar.js's, adds to with `alertTo` and leaves
+     again once it has gone. */
   const ALERT_ICON = { error: '#i-warning--filled', warning: '#i-warning--alt--filled' };
-  const alertTo = (m, tone, words) => {
+  const alertTo = (m, tone, words, count) => {
     m.classList.remove('scheduler-bar__alert--error', 'scheduler-bar__alert--warning');
     m.classList.add(`scheduler-bar__alert--${tone}`);
     m.querySelector('use')?.setAttribute('href', ALERT_ICON[tone]);
+    m.querySelector('.scheduler-bar__alert-count').textContent = String(count);
     m.setAttribute('aria-label', `Alerts: ${words}`);
   };
-  const alertMark = (tone, words) => {
-    const m = el('button', 'scheduler-bar__alert');
+  const alertMark = (tone, words, count) => {
+    const m = el('button', 'rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__alert');
     m.type = 'button';
     m.setAttribute('aria-expanded', 'false');
-    m.append(svgUse(ALERT_ICON[tone ?? 'warning'], '16', '0 0 32 32'));
+    m.append(svgUse(ALERT_ICON[tone ?? 'warning'], '16', '0 0 32 32'), el('span', 'scheduler-bar__alert-count'));
     m.dataset.cardOpener = '';
-    if (tone) { m.dataset.tone = tone; m.dataset.words = words; }
-    alertTo(m, tone ?? 'warning', words);
+    if (tone) { m.dataset.tone = tone; m.dataset.words = words; m.dataset.count = String(count); }
+    alertTo(m, tone ?? 'warning', words, count ?? 0);
     return m;
   };
   /* A TRIP THAT IS BACK SAYS HOW IT CLOSED where a trip still to come wears
@@ -377,9 +382,9 @@
      A trip that is done has no answer left to wait for, so its drivers carry
      no status icon, only their names, unless one declined. An empty seat
      inside fourteen days of departure is a person in the error colour, a
-     declined driver's red, and turns the alert badge red, so a bus with
+     declined driver's red, and turns the alert tag red, so a bus with
      nobody to drive it is found at a glance. A seated driver's icon is
-     the button that opens their tip, as the alert badge opens Alerts, with
+     the button that opens their tip, as the alert tag opens Alerts, with
      no hover label, since the tip says it; a
      done trip's drivers have none to press, but one who declined. */
   const RELIEF_ROLES = new Set(['relief-start', 'relief-end']);
@@ -514,7 +519,7 @@
   const NOBODY_NEAR = { trips: [], off: [], oos: [] };
 
   /* WHAT ONE BAR KNOWS OF ITS TRIP AND ITS BUS: `facts`, which the trip's
-     card reads, the problems the bar's alert badge counts, and the badge's
+     card reads, the problems the bar's alert tag counts, and the tag's
      tone, an error where the bus does not fit or a due seat is empty and a
      warning otherwise, or none. */
   function factsOf(b, board) {
@@ -599,7 +604,7 @@
     // `tells` names the drivers to be told, for the bell on the bar menu's Call or text.
     const facts = { leg: leg.key, needs, misfits, apart, overSeated, emptySeats, partnerUnconfirmed, driverAlerts, tells };
 
-    // One structured list feeds the badge and the card's Alerts group.
+    // One structured list feeds the alert tag and the card's Alerts group.
     facts.problems = placeholder ? [] : problemsOf(trip, facts);
     /* A later bus wears only its own problems, a bus that does not fit, a
        driver to tell or a partner to confirm; the trip's are on its first
@@ -673,7 +678,7 @@
     const count = leg.count || 1;
 
     const { facts, problems, tone } = factsOf(b, board);
-    const alert = tone ? alertMark(tone, problems.map(a => a.words).join(' · ')) : null;
+    const alert = tone ? alertMark(tone, problems.map(a => a.words).join(' · '), problems.length) : null;
     // A trip that is back raises no alert, and says how it closed in the alert's place.
     const isDone = window.SchedulerCloseOut.isBack(trip) && !window.SchedulerBilling.placeholder(trip);
     const closed = alert ? null : closeMarks(window.SchedulerCloseOut.report(trip));
@@ -772,7 +777,7 @@
     const age = ageMark(latest?.created_at);
     const updateRow = el('div', 'scheduler-bar__row scheduler-bar__update');
     /* A chat mark leads the row, in the column the crew's marks stand in
-       below it, and is the button that opens Updates, as the alert badge
+       below it, and is the button that opens Updates, as the alert tag
        opens Alerts. The rest of the row is the trip's, so a press there
        selects it. */
     const chat = el('button', 'scheduler-bar__lead scheduler-bar__chat');

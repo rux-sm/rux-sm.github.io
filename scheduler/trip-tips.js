@@ -782,7 +782,7 @@
       const facts = bar ? board.facts(bar) : null;
       const problems = facts?.problems ?? [];
       const other = alertsOf(trip, facts).filter(a => !problems.some(p => p.words === a.words && p.go === a.go));
-      // A bus out's warnings lead, live-trip.js's, as the badge counts them, each in its sentence.
+      // A bus out's warnings lead, live-trip.js's, as the alert tag counts them, each in its sentence.
       const live = bar?.dataset.road ? board.road(bar)?.said?.warnings ?? [] : [];
       const raised = live.length + problems.length;
       tip.appendChild(head(raised || !other.length ? 'Alerts' : 'Other needs', raised || other.length));

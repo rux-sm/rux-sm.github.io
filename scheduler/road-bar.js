@@ -13,7 +13,7 @@
    - The times, in the time row's place: out and back either end of a
      track filled to now, or No signal and how long. Its tooltip says what
      Samsara says of the bus and its drivers, each warning in a sentence.
-   - live-trip.js's warnings, Late to spot among them, on the alert badge
+   - live-trip.js's warnings, Late to spot among them, on the alert tag
      at the destination row's end, in its colour, as the trip's other
      problems are, and in the Alerts tip it opens.
    - The contact and update rows stay, as on any bar. What belongs to the bus, its
@@ -250,7 +250,7 @@
     const worst = said?.warnings[0] ?? null;
     /* THE BUS'S STATE, `data-light`: run while it moves, idle with the
        engine running and the bus still, off with the engine off, scan with no signal.
-       Driver rest is shown on each driver. A red warning's badge blinks for
+       Driver rest is shown on each driver. A red warning's tag blinks for
        the first minute this page has seen it, `data-alarm`. */
     if (bus && !bar.dataset.light) start(bar, bus, live.motion ?? 'full');
     if (!bus) {
@@ -301,22 +301,22 @@
   // What the times row says in their place: No signal and how long, while Samsara hears nothing.
   const sayOf = bus => (bus.engine == null ? (bus.seen ? `No signal ${ago(bus.seen)}` : 'No signal') : null);
 
-  /* A LIVE WARNING IS THE ALERT BADGE'S, as the trip's other problems are,
-     so the times row always says the times: the badge at the destination
+  /* A LIVE WARNING IS THE ALERT TAG'S, as the trip's other problems are,
+     so the times row always says the times: the tag at the destination
      row's end takes the worse of the tone bar.js drew it in and the
-     warnings', the warnings' names leading its words, and goes back to how
-     bar.js drew it once they have gone. A bar with no badge of its own has
-     one only while warned. The sentences are on the times row's tooltip and
-     in the Alerts tip the badge opens. */
+     warnings', the warnings' names leading its words and counted with its
+     problems, and goes back to how bar.js drew it once they have gone. A
+     bar with no tag of its own has one only while warned. The sentences are on the times row's tooltip and
+     in the Alerts tip the tag opens. */
   function badgeOn(bar, warnings) {
     const row = bar.querySelector(':scope > .scheduler-bar__dest');
     let m = row?.querySelector(':scope > .scheduler-bar__alert') ?? null;
     if (!row || (!m && !warnings.length)) return;
-    if (!m) { m = alertMark(null, ''); row.appendChild(m); }
-    const own = m.dataset.tone ? { tone: m.dataset.tone, words: m.dataset.words } : null;
-    if (!warnings.length) { if (own) alertTo(m, own.tone, own.words); else m.remove(); return; }
+    if (!m) { m = alertMark(null, '', 0); row.appendChild(m); }
+    const own = m.dataset.tone ? { tone: m.dataset.tone, words: m.dataset.words, count: Number(m.dataset.count) } : null;
+    if (!warnings.length) { if (own) alertTo(m, own.tone, own.words, own.count); else m.remove(); return; }
     const tone = own?.tone === 'error' || warnings.some(w => w.tone === 'error') ? 'error' : 'warning';
-    alertTo(m, tone, [...warnings.map(w => `${w.title}: ${w.detail}`), own?.words].filter(Boolean).join(' · '));
+    alertTo(m, tone, [...warnings.map(w => `${w.title}: ${w.detail}`), own?.words].filter(Boolean).join(' · '), warnings.length + (own?.count ?? 0));
   }
 
   const VEHICLE_STATES = {
@@ -332,7 +332,7 @@
 
   /* A trip in progress opens each driver's tip from their duty mark, and
      from the mark of a driver at the wheel the bar does not name, as the
-     alert badge opens Alerts: the driving duty's arrow flashes, app.css's,
+     alert tag opens Alerts: the driving duty's arrow flashes, app.css's,
      and what the bus is doing is the bus column's. The rest of the row is
      the trip's, and a press on a name lifts that driver. A bus no longer out
      takes the marks away with it. */

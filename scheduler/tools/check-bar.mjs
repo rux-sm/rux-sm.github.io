@@ -331,13 +331,13 @@ expect('same section toggles closed, another switches, and closed cards open',
   [false, true, true]);
 expect('trip groups do not swallow their child button semantics',
   [holder.getAttribute('role'), holder.getAttribute('aria-current')], ['group', 'false']);
-expect('the badge is the icon alone, named for the exact problem list, with no hover label',
+expect('the alert tag is its icon and the count of problems, named for the exact problem list, with no hover label',
   alerts.map(n => {
     const badge = drawn('alerts', n)[0].querySelector('.scheduler-bar__alert');
     return badge ? [badge.textContent, badge.getAttribute('aria-label'), badge.title] : ['', '', ''];
   }), alerts.map(n => {
     const problems = factsByBar.get(drawn('alerts', n)[0]).problems;
-    return problems.length ? ['', `Alerts: ${problems.map(a=>a.words).join(' · ')}`, ''] : ['', '', ''];
+    return problems.length ? [String(problems.length), `Alerts: ${problems.map(a=>a.words).join(' · ')}`, ''] : ['', '', ''];
   }));
 
 expect('a bar being saved says so', drawn('handled', 'Saving').map(b => b.classList.contains('scheduler-bar--saving')), [true]);

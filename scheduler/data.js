@@ -12410,7 +12410,7 @@
   /* THE FLOATING CARD OPENS WHEN ASKED. A click on a bar only selects it,
      since a click is also how a trip is double-clicked open or dragged, and
      Space carries it. The card opens from an icon on the bar marked
-     `data-card-opener`, its alert badge, its update line's chat mark or a
+     `data-card-opener`, its alert tag, its update line's chat mark or a
      driver's mark, and the same press or Escape puts it away, as selecting
      another trip does. It never stands beside the
      trip's own editor, and opening the editor forgets it was asked for. */

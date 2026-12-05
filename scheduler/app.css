@@ -2683,23 +2683,33 @@ a.scheduler-tip__go { text-decoration: none; }
   .scheduler-bar-shortcuts[data-pop] { animation: scheduler-card-fade 110ms cubic-bezier(0.2, 0, 0.38, 0.9) both; }
 }
 
-/* THE ATTENTION MARK, at the destination row's end, so it is read with the
-   trip's name and stays put whatever rows the view menu turns off: a status
-   icon alone, a glyph high and wide, the error's in the driver status red
-   and the warning's in the footer's yellow, above. It stops at the end of
-   the trip's first day, however many days the bar runs, so down a week the
-   marks line up; the row itself is not narrowed, so the name still gives way
-   across the whole bar. */
+/* THE ALERT TAG, at the destination row's end, so it is read with the
+   trip's name and stays put whatever rows the view menu turns off: a leg's
+   tag, its icon and its count, that opens the Alerts tip, on the leg's
+   tags' fill, since a red tag would vanish on a red trip; the icon says the
+   tone, the error's in the driver status red and the warning's in the
+   footer's yellow, above. It stops at the
+   end of the trip's first day, however many days the bar runs, so down a
+   week the tags line up; the row itself is not narrowed, so the name still
+   gives way across the whole bar. Its fill deepens under the pointer, open
+   or focused, as a pressed mark's does. */
 .scheduler-bar .scheduler-bar__alert {
+  --scheduler-mark-fill: color-mix(in srgb, var(--scheduler-ink-strong) 32%, transparent);
   flex: none;
   align-self: center;
   box-sizing: border-box;
-  min-inline-size: var(--scheduler-mark-glyph);
-  block-size: var(--scheduler-mark-glyph);
-  padding: 0;
-  border-radius: 0;
-  background: none;
-  color: var(--scheduler-fg);
+  block-size: var(--rux-layout-size-height-sm);
+  padding-inline: var(--rux-spacing-02) var(--rux-spacing-03);
+  border-radius: 1rem;
+  background-color: color-mix(in srgb, var(--scheduler-ink-strong) 20%, transparent);
+  color: var(--scheduler-ink-strong);
+  font: inherit;
+  font-size: var(--rux-label-01-font-size);
+  line-height: var(--rux-label-01-line-height);
+  letter-spacing: var(--rux-label-01-letter-spacing);
+}
+@supports (inline-size: calc-size(max-content, round(up, size, 1px))) {
+  .scheduler-bar .scheduler-bar__alert { inline-size: calc-size(max-content, round(up, size, 1px)); }
 }
 /* The name, and the trip's pill after it, take the row's spare room, so
    the faces and the alert sit at the end. */
@@ -2838,22 +2848,22 @@ a.scheduler-tip__go { text-decoration: none; }
    the colours the update's age is written in, which every theme sets to read
    on its bars. How much moves is the view menu's Motion, `data-motion` on
    the page: at full, a bar coming on the road shudders as a bus starts and
-   a red warning's badge blinks for its first minute; calm and off hold all
+   a red warning's tag blinks for its first minute; calm and off hold all
    of it still. */
-/* A red warning's badge blinks for the first minute the page has seen it,
-   road-bar.js's `data-alarm`. */
+/* A red warning's tag blinks its icon for the first minute the page has
+   seen it, road-bar.js's `data-alarm`, its count staying readable. */
 @keyframes scheduler-road-alarm { 0%, 45%, 100% { opacity: 1; } 55%, 90% { opacity: .25; } }
 /* A light that loops while something waits or runs is a motion Carbon has
    no answer for: it has no duration or curve for a move that never ends,
    so this keeps its own slow, even beat; design/docs/motion.md lists it. */
-.scheduler-bar--road[data-alarm] > .scheduler-bar__dest > .scheduler-bar__alert { animation: scheduler-road-alarm 1.4s linear infinite; }
+.scheduler-bar--road[data-alarm] > .scheduler-bar__dest > .scheduler-bar__alert > svg { animation: scheduler-road-alarm 1.4s linear infinite; }
 /* The steering wheel and the alarm hold still, fully visible, when Motion
    is calm or off or the computer asks for less motion. */
-:is([data-motion="calm"], [data-motion="off"]) .scheduler-bar--road > .scheduler-bar__dest > .scheduler-bar__alert,
+:is([data-motion="calm"], [data-motion="off"]) .scheduler-bar--road > .scheduler-bar__dest > .scheduler-bar__alert > svg,
 :is([data-motion="calm"], [data-motion="off"]) .scheduler-bar--road .scheduler-crew--wheel > .scheduler-crew__duty { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .scheduler-bar--road .scheduler-crew--wheel > .scheduler-crew__duty,
-  .scheduler-bar--road > .scheduler-bar__dest > .scheduler-bar__alert { animation: none; }
+  .scheduler-bar--road > .scheduler-bar__dest > .scheduler-bar__alert > svg { animation: none; }
 }
 
 /* THE LEGEND, the view menu's What the colours mean: a bus head's level bar

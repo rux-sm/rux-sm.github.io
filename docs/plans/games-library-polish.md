@@ -6,9 +6,7 @@ type: plan
 
 ## Goal
 
-Three pieces of the Library are left to settle: how the row over the covers
-looks once the console's logo has scrolled away, how the consoles' drawings
-stand in the narrow pane, and the game's notes in the game's pane.
+One piece of the Library is left: the game's notes in the game's pane.
 
 ## Decisions
 
@@ -27,10 +25,4 @@ None open.
 
 ## Tasks
 
-- [ ] Picture the row that stays once the console's logo has scrolled away,
-      on the pane's fill as now and on the console's grey tone, and build
-      the one rux picks.
-- [ ] Picture the narrow pane's console drawings, as now with no tile
-      behind them and on a tile as the wide pane has, and build the one rux
-      picks.
 - [ ] Show the game's notes in the game's pane, between its name and About.

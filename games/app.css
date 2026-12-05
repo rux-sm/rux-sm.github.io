@@ -242,9 +242,11 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    canvas, at its own size in the row's 48px picture, whole pixels, beside
    its name over how many games it has. Under 56rem, where the pane stands
    over the games and a row each would push them out of sight, a console
-   is its picture alone, a 48px tile, as many a row as fit 12px apart, the
-   room left over shared between them, its name read aloud only. The
-   chosen one stands on the selected layer, as a chosen playlist does. One
+   is its picture alone on a 48px tile, as the wide pane's picture stands,
+   as many a row as fit 12px apart, the room left over shared between
+   them, its name read aloud only. The chosen one stands on the selected
+   layer, as a chosen playlist does, and in the narrow pane its tile also
+   takes Carbon's selected tile's 1px line, since the tile hides the row. One
    not set up is faded, and one being set up or removed fades on and off,
    here and in the console's logo, the only sign the helper gives of
    either; Carbon has no motion for it, and it is still where motion is
@@ -263,7 +265,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 @media (max-width: 55.98rem) {
   .games-picker__list { display: grid; grid-template-columns: repeat(auto-fill, 3rem); justify-content: space-between; gap: var(--rux-spacing-04); }
   .games-picker .games-picker__console { inline-size: 3rem; min-block-size: 3rem; padding: 0; }
-  .games-picker__console .games-list__icon { background: transparent; }
+  .games-picker__console:hover .games-list__icon { background: var(--rux-layer-hover-02); }
+  .games-picker__console[aria-pressed="true"] .games-list__icon { box-shadow: inset 0 0 0 1px var(--rux-layer-selected-inverse); background: var(--rux-layer-selected); }
   .games-picker__console .games-row__main { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 .games-picker__console.games-kit--away > * { opacity: .45; }

@@ -29,20 +29,21 @@
 .games-foot .games-foot__go > .rux--btn.rux--btn--primary { display: block; padding-inline: var(--rux-spacing-05); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; }
 /* The manual's window as tall as Carbon lets its large modal be, so the
    PDF has the room, and as wide as a page that tall, about 7 wide by 10
-   tall under the window's 3.5rem head, with room for the scroll bar;
+   tall under the window's 3rem head, with room for the scroll bar;
    never under 22rem, where a game's name would wrap on most lines, nor
    wider than the window leaves. Its body holds the PDF and nothing else. */
 .games-manual.rux--modal-container { block-size: 84%; }
 @media (min-width: 42rem) {
-  .games-manual.rux--modal-container { inline-size: min(96%, max(22rem, calc((84dvh - 3.5rem) * 0.7 + 1.5rem))); }
+  .games-manual.rux--modal-container { inline-size: min(96%, max(22rem, calc((84dvh - 3rem) * 0.7 + 1.5rem))); }
 }
 .games-manual .rux--modal-content { overflow: hidden; }
 /* Its head is a game's name in the type of the page's own pane heads, as
    its window is a pane's size, kept clear of Open in a new tab beside
    Carbon's close, as the head keeps itself clear of the close, and in
-   the middle of their 48px row, as a pane's head is. */
+   the middle of their 48px row, the page right under it, as a pane's
+   head is. */
 .games-manual .rux--modal-header__heading { font-size: var(--rux-heading-compact-02-font-size); font-weight: var(--rux-heading-compact-02-font-weight); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); padding-inline-end: 3rem; }
-.games-manual .rux--modal-header { display: flex; align-items: center; min-block-size: 3rem; padding-block-start: 0; }
+.games-manual .rux--modal-header { display: flex; align-items: center; min-block-size: 3rem; padding-block-start: 0; margin-block-end: 0; }
 .games-manual .rux--modal-close-button { display: flex; }
 
 /* Show's tags are Carbon's large selectable tag, filled: one not chosen

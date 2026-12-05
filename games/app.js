@@ -44,7 +44,7 @@
     return set ? artNames(game).map(n => `${ART_AT}/${encodeURIComponent(set.replaceAll(' ', '_'))}/HEAD/${kind}/${encodeURIComponent(n.replace(/[&*/:`<>?\\|]/g, '_'))}.png`) : [];
   };
   // Each system's box, its width over its height, as its covers measure.
-  const BOX = { nes: 0.7, snes: 1.4, n64: 1.37, gb: 1, gbc: 1, gba: 1, nds: 1.115, n3ds: 1.12, gc: 0.705, wii: 0.714, wiiu: 0.714, switch: 0.62, psx: 1, ps2: 0.705, xbox: 0.714 };
+  const BOX = { nes: 0.731, snes: 1.368, n64: 1.37, gb: 1, gbc: 1, gba: 1, nds: 1.115, n3ds: 1.12, gc: 0.715, wii: 0.715, wiiu: 0.715, switch: 0.62, psx: 1.165, ps2: 0.715, xbox: 0.715 };
 
   // Each system's emulator, why, how it names a save and what it needs, from
   // emulators.json, which the scan reads too.

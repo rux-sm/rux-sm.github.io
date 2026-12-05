@@ -254,9 +254,48 @@
     const own = id && document.getElementById(id);
     return own ?? trigger.closest('.rux--header')?.querySelector('.rux--header-panel') ?? null;
   };
+  // THE PANEL'S BUTTON SHOWS AN X WHILE ITS PANEL IS OPEN, as the hamburger
+  // does: UI-shell-right-panel/accessibility.mdx gives the switcher button
+  // "an X icon on activation". Its own contents, a glyph or the picture the
+  // Account action carries, are set aside rather than rewritten, so whatever
+  // an app drew there comes back unchanged when the panel shuts. The X is the
+  // family the button already draws from, Material's for a `#m-` glyph and
+  // Carbon's for anything else, at the size of the glyph it covers.
+  function setPanelGlyph(trigger, open) {
+    const x = trigger.querySelector(':scope > [data-rux-close]');
+    if (!open) {
+      x?.remove();
+      for (const el of trigger.querySelectorAll(':scope > [data-rux-held]')) {
+        el.style.removeProperty('display');
+        el.removeAttribute('data-rux-held');
+      }
+      return;
+    }
+    if (x) return;
+    const glyph = trigger.querySelector(':scope > svg');
+    const ref = glyph?.querySelector('use')?.getAttribute('href') ?? '';
+    for (const el of trigger.children) {
+      el.dataset.ruxHeld = '';
+      el.style.display = 'none';
+    }
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const size = glyph?.getAttribute('width') ?? '20';
+    svg.setAttribute('width', size);
+    svg.setAttribute('height', glyph?.getAttribute('height') ?? size);
+    svg.setAttribute('viewBox', glyph?.getAttribute('viewBox') ?? '0 0 32 32');
+    svg.setAttribute('fill', 'currentColor');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.dataset.ruxClose = '';
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', ref.startsWith('#m-') ? '#m-close' : '#i-close');
+    svg.append(use);
+    trigger.append(svg);
+  }
+
   function setPanel(panel, open, trigger) {
     panel.classList.toggle(EXPANDED_PANEL, open);
     trigger.classList.toggle('rux--header__action--active', open);
+    setPanelGlyph(trigger, open);
     trigger.setAttribute('aria-expanded', String(open));
     // A shut panel is out of sight, so focus left in it, by Escape say, would
     // be lost with it: it goes back to the action that opened the panel.

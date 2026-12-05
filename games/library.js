@@ -726,9 +726,10 @@
   const pictureList = (p, g) => saved(() => R.data.setPlaylist(p.id, { art_system: g.system, art_title: g.title }),
     () => { Object.assign(p, { art_system: g.system, art_title: g.title }); renderLists(); renderConsole(); });
   const dropList = p => saved(async () => { if (ownArt.has(p.id)) await R.data.dropPlaylistArt(p.id); await R.data.dropPlaylist(p.id); },
-    () => { own = own.filter(o => o !== p); ownArt.delete(p.id); renderGames(); });
+    () => { own = own.filter(o => o !== p); ownArt.delete(p.id); if (playlist === p.id) choose(chosen); else renderGames(); });
   // Delete asks in its window, Cancel first under the keys, as Carbon's
   // danger modal does; its Delete button holds the playlist it asked about.
+  // The playlist shown, once deleted, gives way to its game's console.
   let asked = null;
   function askDrop(p) {
     asked = p;

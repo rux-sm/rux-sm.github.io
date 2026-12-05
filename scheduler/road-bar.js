@@ -5,11 +5,8 @@
    customer, and the rows under them say what Samsara says, laid out for the
    narrowest bar, a one-day trip on the board's 10rem day, and kept to one
    day's width on a longer bar, in today's column, every row moving there
-   but the times, whose track runs the bar's whole length.
-   - The bus icon at the destination row's end marks the trip as out and
-     opens the live card, with a warning sign after it; it gently pulses
-     while the trip is out. What the bus is doing is the bus column's, so
-     the icon says it only on its tooltip.
+   but the times, whose band and track run the bar's whole length on the
+   Mac's board, so the bus on it stands on the day it has got to.
    - The times, in the time row's place, as a band across the bar's top,
      green, amber when the bus is late back, the bar's darker step with No
      signal and how long: out and back either end of a track filled to now, with a bus on
@@ -429,9 +426,12 @@
         dot.classList.toggle('scheduler-bar__stop--ahead', !drawn.dataset.stops.split(' ').every(k => reached.has(k)));
         track.append(dot);
       }
-      const ride = el('span', 'scheduler-road__bus');
-      ride.append(svgUse('#m-directions_bus', '16', '0 0 16 16'));
-      track.append(ride);
+      // The bus only where the track can say how far it has got, with both times.
+      if (back > out) {
+        const ride = el('span', 'scheduler-road__bus');
+        ride.append(svgUse('#m-directions_bus', '16', '0 0 16 16'));
+        track.append(ride);
+      }
       parts.push(track);
     }
     const over = overBy(bar, Date.now());

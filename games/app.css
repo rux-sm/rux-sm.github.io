@@ -274,8 +274,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    corners the theme's for an item, its picture a 48px square with those
    corners, beside its name, in the body's 16px, over how many games it
    holds. A row takes Carbon's hover for a ghost button under the pointer;
-   the chosen one stands on the selected layer, and one holding no games
-   is greyed. A playlist's menu is the wall's, at the end of the row over
+   the chosen one stands on the selected layer. One holding no games is
+   chosen as any other, and says over the wall how a game is put in. A playlist's menu is the wall's, at the end of the row over
    its covers while it is chosen, where there is the room. */
 .games-lists { list-style: none; padding-inline: var(--rux-spacing-03); }
 /* A row cuts its fill at its corners; its picture fills its square. A name's field stands in a row's place, and Delete asks across
@@ -293,10 +293,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-list:hover { background: var(--rux-background-hover); }
 .games-list:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
 .games-list[aria-pressed="true"] { background: var(--rux-layer-selected); }
-.games-list:disabled { background: transparent; color: var(--rux-text-disabled); cursor: default; }
 .games-list__icon { flex: none; inline-size: 3rem; block-size: 3rem; display: grid; border-radius: var(--frame-radius-item, 0px); overflow: hidden; place-items: center; background: var(--rux-layer-02); color: var(--rux-icon-secondary); }
-.games-list:disabled .games-list__icon { color: var(--rux-icon-disabled); }
-.games-list:disabled .games-row__sub { color: inherit; }
 .games-list__name { font-size: var(--rux-body-compact-02-font-size); line-height: var(--rux-body-compact-02-line-height); letter-spacing: var(--rux-body-compact-02-letter-spacing); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .games-list .games-row__sub { font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 @media (prefers-reduced-motion: reduce) { .games-list { transition: none; } }

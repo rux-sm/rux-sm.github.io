@@ -587,8 +587,7 @@
   const coverOf = g => $('games-games').querySelector(`.games-cover[data-game="${CSS.escape(keyOf(g))}"]`);
   // SHOW, a row of Design's large selectable tags over the wall, one each way to
   // show the chosen console's games, the one in use pressed and one that
-  // would show none greyed; beside them how many games the wall shows, of
-  // how many where it shows fewer. Another console shows all of its games
+  // would show none greyed. Another console shows all of its games
   // again, and so does a wall its last game has left.
   const SHOWS = [['all', 'All', () => true], ['here', 'Installed', g => isHere(g)],
     ['favourite', 'Favorites', g => Boolean(g.notes?.favourite)]];
@@ -622,7 +621,7 @@
       tag.setAttribute('aria-pressed', String(on));
       tag.disabled = !n;
     }
-    $('games-next').hidden = !playlist || !helper;
+    $('games-next').hidden = !playlist || !helper || !all.length;
     renderSort();
   }
   // PLAY NEXT, beside Sort in a playlist of the account's own where the
@@ -668,10 +667,10 @@
   }
   $('games-sort-pick').addEventListener('click', e => openSortMenu(e.currentTarget));
   // THE PLAYLISTS, under the consoles: a row each, its icon, its name and
-  // how many games it holds, the chosen one pressed and one holding none
-  // greyed, each with its first game's
-  // picture, its own where one was uploaded, and a button for its menu:
-  // Rename, its line of words, its picture, and Delete. New, beside their label, Rename and the words put a field in the row's place,
+  // how many games it holds, the chosen one pressed, each with its first
+  // game's picture, its own where one was uploaded; its menu, Rename, its
+  // line of words, its picture, and Delete, is the wall's while it is
+  // chosen. New, beside their label, Rename and the words put a field in the row's place,
   // which Return or leaving it keeps and Escape drops; Delete asks in the
   // row first. The rows stand again only when what they are has changed,
   // and are changed where they stand otherwise.
@@ -834,13 +833,10 @@
       const n = listOf(b.dataset.list).length;
       b.querySelector('.games-row__sub').textContent = `${n} ${n === 1 ? 'game' : 'games'}`;
       b.setAttribute('aria-pressed', String(b.dataset.list === playlist));
-      b.disabled = !n;
     }
   }
   let lastShown = null;
   function renderGames() {
-    // A playlist its last game has left gives way to the chosen console.
-    if (playlist && !listOf(playlist).length) playlist = null;
     renderConsole();
     renderLists();
     $('games-games-h').textContent = playlist ? ownOf(playlist).name : R.systemName(chosen);
@@ -848,6 +844,10 @@
     const line = $('games-games-words');
     line.textContent = ownOf(playlist)?.words ?? '';
     line.hidden = !line.textContent;
+    // A playlist holding no games says how one is put in, where its covers would be.
+    const none = $('games-games-none');
+    none.textContent = playlist ? `No games yet. Put one in from a game's menu, under In ${ownOf(playlist).name}.` : '';
+    none.hidden = !playlist || listOf(playlist).length > 0;
     const all = walled();
     const at = playlist ? `list ${playlist}` : chosen;
     const ul = $('games-games');

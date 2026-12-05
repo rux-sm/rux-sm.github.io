@@ -46,9 +46,9 @@
         which is why this needs no compiled CSS anywhere.
      2. It is one of the known literal names — the attribute alone.
      3. It matches the name shape but resolves to nothing — a theme deleted
-        elsewhere, or garbage. The stored preference is corrected to white
-        (so the account panel stops pointing at a ghost id) and white is
-        applied.
+        elsewhere, or garbage. The stored preference is corrected to the default,
+        Gray 110 (so the account panel stops pointing at a ghost id), and
+        that is applied.
 
    THE HEADER IS PARSED AFTER THIS FILE RUNS, so the first apply() cannot
    reach it. watchShell() starts a MutationObserver instead of waiting for
@@ -77,6 +77,9 @@
   const NAME = /^[a-z][a-z0-9-]*$/;
   // Carbon's four compiled themes, then the nine css/rux-theme.css adds.
   const CARBON = new Set(['white', 'g10', 'g90', 'g100']);
+  // The theme a page ships in its markup, and the one a preference that
+  // names nothing falls back to.
+  const DEFAULT = 'g110';
   const KNOWN = new Set([...CARBON, 'geist-dark', 'rux-dark', 'rux-100', 'g110', 'ant-dark', 'spotify-dark', 'apple-light', 'apple-dark', 'pixel-dark']);
   // The shell's zone, and the side nav sits inside it, so one element themes
   // both. The attribute is part of the selector on purpose — see the head.
@@ -243,10 +246,11 @@
     }
     const t = read()?.theme;
     if (typeof t !== 'string' || !NAME.test(t)) {
-      // No preference: clear anything inline and leave both elements on the
-      // themes their markup names.
-      for (const el of zones()) clearOverrides(el);
-      for (const el of shells) dressMark(el);
+      // No preference: both elements stay on the themes their markup names,
+      // Gray 110 on every page, and the bar is dressed for its theme as a
+      // saved one would be.
+      clearOverrides(html);
+      for (const el of shells) dressShell(el, el.dataset.theme);
       return null;
     }
 
@@ -267,10 +271,10 @@
     // hand-edited garbage. Correct storage rather than leave the account
     // panel with every radio unchecked.
     const p = read();
-    if (p) { try { localStorage.setItem(KEY, JSON.stringify({ ...p, theme: 'g100' })); } catch { /* best effort */ } }
-    wear(html, 'g100');
-    for (const el of shells) dressShell(el, 'g100');
-    return 'g100';
+    if (p) { try { localStorage.setItem(KEY, JSON.stringify({ ...p, theme: DEFAULT })); } catch { /* best effort */ } }
+    wear(html, DEFAULT);
+    for (const el of shells) dressShell(el, DEFAULT);
+    return DEFAULT;
   };
   const apply = () => {
     const name = resolve();

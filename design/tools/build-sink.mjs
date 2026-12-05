@@ -65,7 +65,7 @@ const nav = sections
   .map(s => `    <a href="#${idOf(s)}">${titleOf(s)}</a>`).join('\n');
 
 const page = `<!doctype html>
-<html lang="en" data-theme="g100">
+<html lang="en" data-theme="g110">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

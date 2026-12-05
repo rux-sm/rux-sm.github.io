@@ -10,15 +10,15 @@
      opens the live card, with a warning sign after it; it gently pulses
      while the trip is out. What the bus is doing is the bus column's, so
      the icon says it only on its tooltip.
-   - The times, in the time row's place: out and back either end of a
-     track filled to now, or No signal and how long. Its tooltip says what
+   - The times, in the time row's place, as a band across the bar's top,
+     green, amber when the bus is late back, the bar's darker step with No
+     signal and how long: out and back either end of a track filled to now, with a bus on
+     it where the trip has got to. Its tooltip says what
      Samsara says of the bus and its drivers, each warning in a sentence.
    - live-trip.js's warnings, Late to spot among them, on the alert tag
      at the destination row's end, in its colour, as the trip's other
      problems are, and in the Alerts tip it opens.
-   - The band across the bar's top, in the update row's place: On the road,
-     in green, or Late and by how long, in amber; when it is due back is the
-     times row's. The contact row stays, as on any bar. What belongs to the bus,
+   - The contact and update rows stay, as on any bar. What belongs to the bus,
      its speed, fuel and DEF, is the bus column's, bus-head.js's.
    - The drivers, as a planned bar draws them, each name with its answer:
      what a driver is doing, their hours and their rest, is their tile's in
@@ -277,7 +277,6 @@
     wheelOn(bar, bus, named);
     liveOpener(bar, bus);
     times(bar, bus, next, said, live.at);
-    band(bar, bus, next);
     badgeOn(bar, said?.warnings ?? []);
   }
 
@@ -380,43 +379,28 @@
     return mark;
   }
 
-  // Minutes as the band says them, "25 min" or "1h 05m".
-  const lateWords = min => (min < 60 ? `${min} min` : `${Math.floor(min / 60)}h ${String(min % 60).padStart(2, '0')}m`);
-  /* THE BAND, across the bar's top in the update row's place, which app.css
-     hides on a bar that is out: On the road, the return being the times
-     row's, or Late and by how long, `data-late`, once it is
-     now expected back more than LATE_MIN past the plan or the planned return
-     has passed, as the times row's amber return says. Its words stand in
-     today's column with the bar's other rows. */
-  function band(bar, bus, next) {
-    let strip = bar.querySelector(':scope > .scheduler-road__band');
-    if (!bus) { strip?.remove(); return; }
-    if (!strip) { strip = el('div', 'scheduler-road__band'); bar.prepend(strip); }
-    const expected = bar.dataset.roadTo ? expectedBack(bar, next) : null;
-    const late = expected != null ? Math.round((expected - plannedBack(bar)) / 60e3) : overBy(bar, Date.now());
-    strip.toggleAttribute('data-late', late > 0);
-    strip.replaceChildren(el('span', 'scheduler-road__band-words', late > 0 ? `Late \u00b7 ${lateWords(late)}` : 'On the road'));
-  }
-
-  /* THE TIMES ROW, in the contact row's place: when the leg left the yard
+  /* THE TIMES ROW, in the time row's place as the band across the bar's
+     top, app.css's, `data-late` amber and `data-quiet` dark: when the leg left the yard
      and when it is due back, with its next-day mark, at either end of a
      track filled as far as the time between them has gone, carrying the
      stops' ticks. A bus running late back
      says so in amber: when it is now expected, in place of the planned
      return, while it is heading for the yard, or else, once the planned
      return has passed, the planned return itself, with how long past it on
-     its tooltip, so lateness takes no room on the row. A problem takes the
-     row instead, its words in its colour. */
+     its tooltip, so lateness takes no room on the row. A bus stands on the
+     track where its fill ends. A problem takes the row instead, its words
+     in its colour. */
   function times(bar, bus, next, said, at) {
     let row = bar.querySelector(':scope > .scheduler-road__times');
     if (!bus) { row?.remove(); return; }
     if (!row) {
       row = el('div', 'scheduler-bar__row scheduler-road__times');
-      bar.insertBefore(row, bar.querySelector(':scope > .scheduler-bar__update') ?? bar.querySelector(':scope > .scheduler-bar__drivers'));
+      bar.prepend(row);
     }
     row.title = tipOf(bar, bus, next, said, at);
     const say = sayOf(bus);
-    if (say) { row.replaceChildren(el('span', 'scheduler-road__say scheduler-road__say--quiet', say)); return; }
+    row.toggleAttribute('data-quiet', !!say);
+    if (say) { row.removeAttribute('data-late'); row.replaceChildren(el('span', 'scheduler-road__say scheduler-road__say--quiet', say)); return; }
     /* The times and the track between them are the trip's, as a planned
        bar's are; the route mark bar.js leads the row with opens the route tip. */
     const clock = (at, cls = 'scheduler-road__when') => { const w = el('span', cls); w.append(clockEl(at)); return w; };
@@ -446,6 +430,9 @@
         dot.classList.toggle('scheduler-bar__stop--ahead', !drawn.dataset.stops.split(' ').every(k => reached.has(k)));
         track.append(dot);
       }
+      const ride = el('span', 'scheduler-road__bus');
+      ride.append(svgUse('#m-directions_bus', '16', '0 0 16 16'));
+      track.append(ride);
       parts.push(track);
     }
     const over = overBy(bar, Date.now());
@@ -460,6 +447,7 @@
       when.append(...[nextDay(bar, null)].filter(Boolean));
       parts.push(when);
     } else parts.push(blank());
+    row.toggleAttribute('data-late', expected != null || over > 0);
     row.replaceChildren(...parts);
   }
 

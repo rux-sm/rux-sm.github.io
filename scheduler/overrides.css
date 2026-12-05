@@ -574,6 +574,13 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    later in the cascade. */
 .scheduler-copy-on .rux--text-input { padding-inline-end: 2.5rem; }
 
+/* A field that cannot be read keeps its copy button at the end, so Carbon's
+   invalid icon stands just before the button, as it stands before the
+   password field's eye, and the value's room grows by the icon and a gap.
+   Two classes, later than Carbon's one-class icon and the rule above. */
+.scheduler-copy-host > .rux--text-input__invalid-icon { inset-inline-end: 2.5rem; }
+.scheduler-copy-on .rux--text-input--invalid { padding-inline-end: 4rem; }
+
 /* The copy button takes the field's surface. `.rux--copy-btn` paints
    `--rux-layer`, a darker square inside a `field-02` field in the side panel;
    inside a field it is transparent, like Carbon's own buttons in a field, and

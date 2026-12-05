@@ -367,14 +367,15 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-mark [data-mark="plain"] { display: none; }
 .games-console--toned .games-console__logo .games-mark [data-mark="plain"] { display: inline; }
 .games-console--toned .games-console__logo .games-mark [data-mark="colour"] { display: none; }
-.games-option--logo { position: relative; inline-size: 100%; block-size: 100%; padding: var(--rux-spacing-06); }
+.games-option--logo { position: relative; inline-size: 100%; block-size: 100%; padding: var(--rux-spacing-05); }
 /* The logo is placed over its place, not laid out in it, so the place's
    size is the pane's and no logo's. Every logo is one height, so none
    stands shorter for being long: the height at which the longest logo,
    --games-mark-r-max, which library.js measures from the files, is 40rem
-   wide, or the wall's width less 24px at each side where that is less;
-   no taller than the place less 16px over and under it; and centred in it. */
-.games-option--logo .games-mark { position: absolute; inset: 0 var(--rux-spacing-06); margin-block: auto; inline-size: calc(100% - 2 * var(--rux-spacing-06)); block-size: min(calc(100% - 2 * var(--rux-spacing-05)), calc(min(40rem, 100cqi - 2 * var(--rux-spacing-06)) / var(--games-mark-r-max, 1))); }
+   wide, or the wall's width less 16px at each side where that is less;
+   no taller than the place less 16px over and under it; and centred in
+   it. It starts 16px in, in line with the row and the covers under it. */
+.games-option--logo .games-mark { position: absolute; inset: 0 var(--rux-spacing-05); margin-block: auto; inline-size: calc(100% - 2 * var(--rux-spacing-05)); block-size: min(calc(100% - 2 * var(--rux-spacing-05)), calc(min(40rem, 100cqi - 2 * var(--rux-spacing-05)) / var(--games-mark-r-max, 1))); }
 .games-option--logo > .games-option__name { font-size: var(--rux-heading-04-font-size); font-weight: var(--rux-heading-04-font-weight); line-height: var(--rux-heading-04-line-height); letter-spacing: var(--rux-heading-04-letter-spacing); }
 /* A console not set up says so at the start of the row's end, in the
    secondary text colour, beside Set up, Design's small secondary button,
@@ -519,7 +520,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* A player's row while it loads, and a console's cell, a block in its middle. */
 .games-skel-pad { block-size: var(--games-row); display: flex; align-items: center; padding-inline: var(--rux-spacing-05); }
 .games-skel-pad__icon { inline-size: 2rem; block-size: 2rem; }
-.games-skel-title { inline-size: 10rem; block-size: 3rem; margin: auto auto auto var(--rux-spacing-06); }
+.games-skel-title { inline-size: 10rem; block-size: 3rem; margin: auto auto auto var(--rux-spacing-05); }
 .games-skel-console { display: block; inline-size: 3rem; block-size: 3rem; margin: var(--rux-spacing-03); }
 @media (max-width: 55.98rem) { .games-skel-console { inline-size: 2rem; block-size: 2rem; } }
 .games-library--loading .games-games__scroll { overflow-y: hidden; }

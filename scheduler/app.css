@@ -2919,7 +2919,9 @@ a.scheduler-tip__go { text-decoration: none; }
    keeps its height; with the update row off there is no place for it. It
    runs to the bar's edges and corners, its top a row high and the bar's top
    padding with it, and its words, at 12px in the destination's weight, stand
-   in today's column, a day wide, as the other rows' do. */
+   in today's column, a day wide, as the other rows' do. Across a longer bar
+   its colour's darker step paints the days either side of today, as the
+   bar's own tail does. */
 .scheduler-bar--road > .scheduler-bar__update,
 .scheduler-week--no-update .scheduler-road__band { display: none; }
 .scheduler-road__band {
@@ -2929,14 +2931,16 @@ a.scheduler-tip__go { text-decoration: none; }
   margin: calc(-1 * var(--scheduler-bar-pad-block)) calc(-1 * var(--scheduler-pad-end)) 0 calc(-1 * var(--scheduler-pad-start));
   padding-inline: var(--scheduler-pad-start) var(--scheduler-pad-end);
   border-radius: var(--scheduler-bar-radius, 0) var(--scheduler-bar-radius, 0) 0 0;
-  background: var(--scheduler-band);
+  --scheduler-band-now: var(--scheduler-band);
+  background: linear-gradient(to right, color-mix(in srgb, var(--scheduler-band-now) 75%, #000) var(--scheduler-head-start),
+    transparent 0 var(--scheduler-head-end), color-mix(in srgb, var(--scheduler-band-now) 75%, #000) 0) var(--scheduler-band-now);
   color: var(--scheduler-band-fg);
   font-size: var(--rux-label-01-font-size);
   font-weight: var(--rux-heading-compact-01-font-weight);
   letter-spacing: var(--rux-label-01-letter-spacing);
   white-space: nowrap;
 }
-.scheduler-road__band[data-late] { background: var(--scheduler-band-late); color: var(--scheduler-band-late-fg); }
+.scheduler-road__band[data-late] { --scheduler-band-now: var(--scheduler-band-late); color: var(--scheduler-band-late-fg); }
 .scheduler-road__band-words {
   min-inline-size: 0;
   max-inline-size: calc(var(--scheduler-live-day) - var(--scheduler-gap) - var(--scheduler-gap-clear) - 2 * var(--scheduler-bar-pad-inline));
@@ -2987,7 +2991,8 @@ a.scheduler-tip__go { text-decoration: none; }
 .scheduler-bar > .scheduler-bar__row.scheduler-road__times > .scheduler-road__track { margin-inline: var(--rux-spacing-02); }
 /* Never cut short, even first in the row, where a row's first part gives way. */
 .scheduler-bar__row.scheduler-road__times > .scheduler-road__when { flex: none; }
-.scheduler-road__when { flex: none; font-variant-numeric: tabular-nums; }
+/* Unclipped, as a planned bar's times are, so the next-day mark above the figures shows whole. */
+.scheduler-road__when { flex: none; overflow: visible; font-variant-numeric: tabular-nums; }
 .scheduler-road__when ~ .scheduler-road__when { margin-inline-start: auto; text-align: end; }
 /* Running late back: the expected return, or the time past the plan, amber,
    its a or p at full strength, since amber on a trip's colour has no room
@@ -3022,23 +3027,6 @@ a.scheduler-tip__go { text-decoration: none; }
 
 /* With the time row off, the times go with it. */
 .scheduler-week--no-time .scheduler-road__times { display: none; }
-/* ON THE MAC'S BOARD THE TRACK IS THE BAR'S FOOT: a trip under way is the
-   one bar with a 4px line along its bottom edge, the trip's progress filled
-   from the start in the success green, the green a running bus and a
-   driver at the wheel wear, over a fifth of the bar's ink, its stops' ticks
-   on it, and clipped to the bar's corners. Its times stand at the row's
-   ends with nothing between them. */
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-bar--road > .scheduler-bar__row.scheduler-road__times:has(> .scheduler-road__track) { position: static; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-bar--road > .scheduler-bar__row.scheduler-road__times > .scheduler-road__track {
-  --scheduler-track: var(--rux-spacing-02);
-  position: absolute;
-  inset: auto 0 0;
-  margin: 0;
-  border-radius: 0 0 var(--scheduler-bar-radius, 0) var(--scheduler-bar-radius, 0);
-  background:
-    linear-gradient(var(--scheduler-mark-success), var(--scheduler-mark-success)) 0 0 / var(--scheduler-done, 0%) 100% no-repeat,
-    color-mix(in srgb, currentColor var(--scheduler-track-ink), transparent);
-}
 /* The driver at the wheel stands first in their row. */
 .scheduler-crew--wheel { order: -1; }
 /* A driver's name is its words' width rounded up to a whole pixel, still

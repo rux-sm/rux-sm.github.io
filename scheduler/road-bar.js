@@ -16,9 +16,9 @@
    - live-trip.js's warnings, Late to spot among them, on the alert tag
      at the destination row's end, in its colour, as the trip's other
      problems are, and in the Alerts tip it opens.
-   - The band across the bar's top, in the update row's place: On the road
-     and when the bus is due back, in green, or Late and by how long, in
-     amber. The contact row stays, as on any bar. What belongs to the bus,
+   - The band across the bar's top, in the update row's place: On the road,
+     in green, or Late and by how long, in amber; when it is due back is the
+     times row's. The contact row stays, as on any bar. What belongs to the bus,
      its speed, fuel and DEF, is the bus column's, bus-head.js's.
    - The drivers, as a planned bar draws them, each name with its answer:
      what a driver is doing, their hours and their rest, is their tile's in
@@ -383,8 +383,8 @@
   // Minutes as the band says them, "25 min" or "1h 05m".
   const lateWords = min => (min < 60 ? `${min} min` : `${Math.floor(min / 60)}h ${String(min % 60).padStart(2, '0')}m`);
   /* THE BAND, across the bar's top in the update row's place, which app.css
-     hides on a bar that is out: On the road and when the bus is due back,
-     with its next-day mark, or Late and by how long, `data-late`, once it is
+     hides on a bar that is out: On the road, the return being the times
+     row's, or Late and by how long, `data-late`, once it is
      now expected back more than LATE_MIN past the plan or the planned return
      has passed, as the times row's amber return says. Its words stand in
      today's column with the bar's other rows. */
@@ -395,11 +395,7 @@
     const expected = bar.dataset.roadTo ? expectedBack(bar, next) : null;
     const late = expected != null ? Math.round((expected - plannedBack(bar)) / 60e3) : overBy(bar, Date.now());
     strip.toggleAttribute('data-late', late > 0);
-    const words = el('span', 'scheduler-road__band-words');
-    if (late > 0) words.textContent = `Late \u00b7 ${lateWords(late)}`;
-    else if (bar.dataset.back) words.append(`On the road \u00b7 back ${bar.dataset.back}`, ...[nextDay(bar, null)].filter(Boolean));
-    else words.textContent = 'On the road';
-    strip.replaceChildren(words);
+    strip.replaceChildren(el('span', 'scheduler-road__band-words', late > 0 ? `Late \u00b7 ${lateWords(late)}` : 'On the road'));
   }
 
   /* THE TIMES ROW, in the contact row's place: when the leg left the yard

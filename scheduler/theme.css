@@ -74,6 +74,12 @@
   --scheduler-mark-rest: var(--rux-status-purple);
   /* A rest meter's fill, the rest colour unless a theme softens it. */
   --scheduler-rest-fill: var(--scheduler-mark-rest);
+  /* A live bar's band, the success green, Late the warning amber, each
+     with its own hue near black for words, so they read on either. */
+  --scheduler-band: var(--scheduler-mark-success);
+  --scheduler-band-fg: color-mix(in srgb, var(--scheduler-mark-success) 20%, #000);
+  --scheduler-band-late: var(--scheduler-mark-warning);
+  --scheduler-band-late-fg: color-mix(in srgb, var(--scheduler-mark-warning) 20%, #000);
 }
 /* Carbon's light themes fill a rest meter in Purple 50, #a56eff, the fill
    the dark ones take, where their status purple, Purple 60, held the

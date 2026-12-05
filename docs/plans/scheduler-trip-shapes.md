@@ -125,8 +125,7 @@ them and nothing is entered twice.
 ### The board and the papers
 
 - **A bar shows its own route's times,** its route's name where its leg has
-  more than one, and which leg it is, such as 2 of 3, where the split pill
-  sits.
+  more than one, and which leg it is, such as 2 of 3, in its tags.
 - **Each route prints its own itinerary sheet,** and a driver's envelope,
   link and reminder carry the leg and route of the bus they are on.
 

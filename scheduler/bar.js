@@ -28,8 +28,7 @@
    them, `partnerEl(assign, partner, done)` the partner covering a bus in
    their place, `crewGlyph(c, due, back)` the glyph it marks their seat with, which
    the phone's half sheet marks its seats with too, and `glyphEl(glyph)` that
-   glyph drawn, and `crewText(c)` and `crewName(c)` the same in words. `fitKind(bar)` drops
-   nothing, since leg kinds always use an unboxed arrow. `hhmm(t, short)`,
+   glyph drawn, and `crewText(c)` and `crewName(c)` the same in words. `hhmm(t, short)`,
    `clockEl(short)`, `setAt(at)`, `dayWords(day)` and `updateStamp(u)` are
    times as the bar and its card say them, `tripDone(leg, now)` how much of a leg's time has
    gone, which its times' track is filled to, and `fillTracks(root)` fills
@@ -173,31 +172,38 @@
     }
   };
 
-  /* The arrow a one-way trip and each leg of a split wear after the
-     destination: the way the bus goes, a plain glyph that opens nothing.
-     The word is its tooltip, so the arrow is the same width on every bar and
-     never competes with the destination for room. */
+  /* THE TAGS AFTER THE DESTINATION, Carbon's small tags, say how the leg
+     runs: its arrow, the way the bus goes, on a one-way trip and each leg
+     of a split; which leg it is, as `2 of 3`, on a trip of more than one
+     leg that is not a split, whose arrow already says it; and the bus icon
+     with the leg's bus count on a leg of more than one bus. Each names
+     itself in its tooltip and its label, and none opens anything. */
   const KINDS = {
     'one way': { icon: '#m-arrow_forward', word: 'One way' },
     'drop-off': { icon: '#m-download', word: 'Drop-off' },
     pickup: { icon: '#m-upload', word: 'Pickup' },
   };
-  /* On a trip of more than one leg, the pill says which leg the bar is, as
-     `2 of 3`, after the arrow of a leg that has one; its tooltip names both. */
-  const kindEl = (kind, number = null, legs = 1) => {
-    const { icon, word } = kind ? KINDS[kind] : { icon: null, word: null };
-    const which = legs > 1 ? `${number} of ${legs}` : null;
-    const said = [which && `Leg ${which}`, word].filter(Boolean).join(' · ');
-    const pill = el('span', `scheduler-bar__kind${which ? ' scheduler-bar__kind--leg' : ''}`);
-    pill.title = said;
-    pill.setAttribute('role', 'img');
-    pill.setAttribute('aria-label', said);
-    if (icon) pill.append(svgUse(icon, '12', '0 0 12 12'));
-    pill.append(el('span', 'scheduler-bar__kind-word', which ?? word));
-    return pill;
+  const tagEl = (cls, icon, words, said) => {
+    const tag = el('span', `rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag ${cls}`);
+    tag.title = said;
+    tag.setAttribute('role', 'img');
+    tag.setAttribute('aria-label', said);
+    if (icon) tag.append(svgUse(icon, '12', '0 0 12 12'));
+    if (words) tag.append(el('span', 'scheduler-bar__tag-word', words));
+    return tag;
   };
-  // The chip is always the icon alone, so there is nothing to fit; data.js still calls this on a card's head.
-  const fitKind = () => {};
+  const tagsEl = ({ kind, number, legs, split, count }) => {
+    const { icon, word } = kind ? KINDS[kind] : { icon: null, word: null };
+    const which = legs > 1 && !split ? `${number} of ${legs}` : null;
+    const tags = [
+      icon || which ? tagEl('scheduler-bar__kind', icon, which, [which && `Leg ${which}`, word].filter(Boolean).join(' · ')) : null,
+      count > 1 ? tagEl('scheduler-bar__count', '#m-directions_bus', String(count), `${count} buses`) : null,
+    ].filter(Boolean);
+    if (!tags.length) return null;
+    const box = el('span', 'scheduler-bar__tags');
+    box.append(...tags);
+    return box;
+  };
 
   /* THE ALERT BADGE, at the end of the destination row: the red circle
      with an exclamation mark for a bus that does not fit and Carbon's Warning triangle for the rest,
@@ -446,10 +452,6 @@
     return item;
   }
 
-  const kindObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(entries => {
-    for (const { target } of entries) fitKind(target);
-  }) : null;
-
   /* The warning a need still to be done shows. EVERY ALERT NAMES ITS THING
      FIRST AND ITS STATE AFTER, in one of a few words: needed, what the bus
      lacks; missing, what the trip has not got; pending, what is still to be
@@ -658,16 +660,16 @@
        no missing bus; a driver someone has named still shows. */
     const placeholder = window.SchedulerBilling.placeholder(trip);
 
-    /* A leg that leaves the group or fetches it says so after the destination, its arrow pointing the way the bus does: across for a
-       one-way trip, down for a split's drop-off, where the group is set down,
-       up for its pickup, every leg after the first. On a trip of more than
-       one leg the pill also says which leg the bar is, as `2 of 3`. */
+    /* A leg that leaves the group or fetches it says so in its tags, its
+       arrow pointing the way the bus does: across for a one-way trip, down
+       for a split's drop-off, where the group is set down, up for its pickup. */
     const SHAPE = window.SchedulerTripShape;
-    const kind = SHAPE.isSplit(trip) ? (SHAPE.isPickup(trip, leg.key) ? 'pickup' : 'drop-off')
+    const split = SHAPE.isSplit(trip);
+    const kind = split ? (SHAPE.isPickup(trip, leg.key) ? 'pickup' : 'drop-off')
       : SHAPE.legOf(trip, leg.key)?.kind === 'one_way' ? 'one way' : null;
-    /* How many buses the leg takes, written after the destination on a leg of
-       more than one, as the figure alone: `3`. Every bus shows the trip's
-       newest update, since the bus column already says which bus a bar is. */
+    /* How many buses the leg takes, in its tags on a leg of more than one.
+       Every bus shows the trip's newest update, since the bus column
+       already says which bus a bar is. */
     const count = leg.count || 1;
 
     const { facts, problems, tone } = factsOf(b, board);
@@ -676,22 +678,22 @@
     const isDone = window.SchedulerCloseOut.isBack(trip) && !window.SchedulerBilling.placeholder(trip);
     const closed = alert ? null : closeMarks(window.SchedulerCloseOut.report(trip));
     const destName = el('span', null, placeName(trip.destination) || 'No destination');
-    // The route's name, on a leg of more than one route, so its groups' bars are told apart.
-    const routeName = (leg.routeCount ?? 1) > 1 ? el('span', 'scheduler-bar__route', leg.routeName || `Route ${leg.routeNumber}`) : null;
-    const dest = count > 1 || routeName ? el('span', 'scheduler-bar__multi') : destName;
-    if (dest !== destName) dest.append(...[destName, routeName, count > 1 ? el('span', 'scheduler-bar__count', String(count)) : null].filter(Boolean));
-    /* The destination row holds what the trip is on the left, and only what
-       is happening now on the right: the faces of whoever else has it, which
-       data.js adds, and Live while the bus is out, road-bar.js's. */
+    /* The destination row holds the destination and the leg's tags on the
+       left, and only what is happening now on the right: the alert, the
+       faces of whoever else has it, which data.js adds, and Live while the
+       bus is out, road-bar.js's. */
     const legs = window.SchedulerWeek.legsOf(trip).length;
-    addRow(bar, 'scheduler-bar__dest', dest, kind || legs > 1 ? kindEl(kind, leg.number ?? 1, legs) : null, alert ?? closed);
+    addRow(bar, 'scheduler-bar__dest', destName, tagsEl({ kind, number: leg.number ?? 1, legs, split, count }), alert ?? closed);
     // The words in a run, which spans the trip's length; see app.css's row widths.
     const runOf = (...parts) => {
       const run = el('span', 'scheduler-bar__run');
       run.append(...parts.filter(Boolean));
       return run;
     };
-    addRow(bar, 'scheduler-bar__client', runOf(el('span', null, trip.customer || '')));
+    /* The route's name leads the customer's, on a leg of more than one
+       route, so its groups' bars are told apart; the customer gives way. */
+    const group = (leg.routeCount ?? 1) > 1 ? el('span', 'scheduler-bar__group', leg.routeName || `Route ${leg.routeNumber}`) : null;
+    addRow(bar, 'scheduler-bar__client', runOf(group, el('span', null, trip.customer || '')));
 
     // The booking contact as the trip records it. The board shows the name
     // alone; the phone is kept for the docked sheet, where it dials.
@@ -802,7 +804,6 @@
     bar.dataset.drivers = crew.filter(c => c.driverId != null).map(c => c.driverId).join(' ');
     // An empty seat, which app.css outlines while a driver is carried.
     if (crew.some(c => c.needed)) bar.dataset.wantsCrew = 'true';
-    kindObserver?.observe(bar);
     addRow(bar, 'scheduler-bar__drivers', crewBox);
 
     bar.setAttribute('aria-label', [
@@ -838,6 +839,6 @@
   const opensSection = (showing, current, requested) => !showing || current !== requested;
 
   window.SchedulerBar = {
-    draw, crewGlyph, glyphEl, glyphTo, alertMark, alertTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, routeMark, crewEl, crewText, crewName, fitKind, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone, fillTracks,
+    draw, crewGlyph, glyphEl, glyphTo, alertMark, alertTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, routeMark, crewEl, crewText, crewName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone, fillTracks,
   };
 })();

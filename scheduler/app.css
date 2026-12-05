@@ -1449,7 +1449,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   --scheduler-tail: initial;
 }
 .scheduler-bar.scheduler-bar--back:not(.scheduler-bar--road) .scheduler-bar__dest { color: var(--rux-text-primary); }
-.scheduler-bar.scheduler-bar--back:not(.scheduler-bar--road) :is(.scheduler-bar__client, .scheduler-bar__contact, .scheduler-bar__count, .scheduler-bar__route,
+.scheduler-bar.scheduler-bar--back:not(.scheduler-bar--road) :is(.scheduler-bar__client, .scheduler-bar__contact,
   .scheduler-bar__age, .scheduler-bar__ref, .scheduler-bar__ampm, .scheduler-bar__none) {
   color: var(--rux-text-secondary);
   opacity: 1;
@@ -1566,26 +1566,26 @@ button.scheduler-row-head__num:focus { outline: none; }
 }
 .scheduler-bar--from-prev.scheduler-bar--to-next { inline-size: auto; }
 
-/* A LEG THAT LEAVES THE GROUP, OR FETCHES IT, wears its arrow after its
-   destination, in the trip's strong ink: a plain glyph with no ring, so it
-   is never taken for a button, since it opens nothing; its words are its
-   tooltip and its label. */
-.scheduler-bar__row > .scheduler-bar__kind {
-  flex: none;
-  align-self: center;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: var(--scheduler-mark-glyph);
-  block-size: var(--scheduler-mark-glyph);
+/* THE LEG'S TAGS, after its destination: Carbon's small tags in the trip's
+   strong ink on a fill of it, the recipe a mark's pressed fill uses, so
+   they read on every trip colour and in every theme. They never give way;
+   the destination before them does. */
+.scheduler-bar__tags { flex: none; display: inline-flex; align-items: center; gap: var(--rux-spacing-02); }
+.scheduler-bar__tag {
+  gap: var(--rux-spacing-01);
+  min-inline-size: 0;
+  background-color: color-mix(in srgb, var(--scheduler-ink-strong) 20%, transparent);
   color: var(--scheduler-ink-strong);
+  font-variant-numeric: tabular-nums;
 }
-.scheduler-bar__kind > svg { flex: none; inline-size: 12px; block-size: 12px; }
-.scheduler-bar__kind > .scheduler-bar__kind-word { display: none; }
-/* On a trip of more than one leg the pill says which leg the bar is, `2 of
-   3`, in figures after any arrow, so it is as wide as its words. */
-.scheduler-bar__row > .scheduler-bar__kind--leg { inline-size: auto; gap: var(--rux-spacing-01); }
-.scheduler-bar__kind--leg > .scheduler-bar__kind-word { display: inline; font-weight: var(--rux-body-compact-01-font-weight); font-variant-numeric: tabular-nums; }
+.scheduler-bar__tag > svg { flex: none; inline-size: 12px; block-size: 12px; }
+/* A tag is its words' width rounded up to a whole pixel, its contents from
+   its start, so it and its icon stand on whole pixels as the bar's other
+   boxes do. */
+.scheduler-bar__tag { justify-content: flex-start; }
+@supports (inline-size: calc-size(max-content, round(up, size, 1px))) {
+  .scheduler-bar__tag { inline-size: calc-size(max-content, round(up, size, 1px)); }
+}
 
 /* The rows the view menu can turn off. `display: none` rather than
    `visibility: hidden`, so the height comes back: `--scheduler-bar-rows` drops
@@ -1602,14 +1602,9 @@ button.scheduler-row-head__num:focus { outline: none; }
 /* The first part of a row gives way; whatever sits right of it keeps its width. */
 .scheduler-bar__row > :first-child { flex: 0 1 auto; min-inline-size: 0; }
 .scheduler-bar__dest { font-weight: var(--rux-heading-compact-01-font-weight); letter-spacing: var(--rux-heading-compact-01-letter-spacing); }
-/* How many buses a trip takes, after its destination: plain weight and dim,
-   as the client is. The name gives way and the count is never cut short. */
-.scheduler-bar__multi { display: flex; align-items: baseline; gap: var(--rux-spacing-02); }
-.scheduler-bar__multi > :first-child { overflow: hidden; text-overflow: ellipsis; min-inline-size: 0; }
-.scheduler-bar__count { flex: none; font-weight: var(--rux-body-compact-01-font-weight); opacity: var(--scheduler-quiet, .85); }
-/* The route's name, on a leg of more than one route, as dim as the count;
-   it gives way after the destination does. */
-.scheduler-bar__route { flex: 0 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; font-weight: var(--rux-body-compact-01-font-weight); opacity: var(--scheduler-quiet, .85); }
+/* The route's name, leading the customer's on a leg of more than one
+   route, in the destination's weight, and it never gives way. */
+.scheduler-bar__group { flex: none; font-weight: var(--rux-heading-compact-01-font-weight); }
 .scheduler-bar__phone { font-variant-numeric: tabular-nums; }
 /* Times in figures of one width, so down the board they line up, their
    mark 4px before them as every row's mark is; the a or
@@ -2709,8 +2704,8 @@ a.scheduler-tip__go { text-decoration: none; }
 /* The name, and the trip's pill after it, take the row's spare room, so
    the faces and the alert sit at the end. */
 .scheduler-bar__dest { justify-content: flex-start; }
-.scheduler-bar__dest > :first-child:not(:has(+ .scheduler-bar__kind)),
-.scheduler-bar__dest > .scheduler-bar__kind { margin-inline-end: auto; }
+.scheduler-bar__dest > :first-child:not(:has(+ .scheduler-bar__tags)),
+.scheduler-bar__dest > .scheduler-bar__tags { margin-inline-end: auto; }
 .scheduler-bar__dest > :not(:first-child):last-child { margin-inline-end: var(--scheduler-day-one-end); }
 /* The name is its words' width rounded up to a whole pixel, shrinking under
    it when the row is short, so the chip after it starts on a whole pixel. */

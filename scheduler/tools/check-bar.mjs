@@ -143,10 +143,11 @@ function drawn(sectionId, name, later = false) {
   const sample = data.sections.find(s => s.id === sectionId)?.samples.find(s => s.name === name);
   if (!sample) throw new Error(`no sample ${sectionId} / ${name}`);
   return sample.rows.flatMap(r => r.bars).map(spec => {
-    const found = Week.legsOf(spec.trip).find(l => l.leg === spec.leg);
-    const leg = later ? { ...found, count: 2 } : found;
     const assigns = spec.trip.trip_assignments.filter(a => (a.leg || 'outbound') === spec.leg);
-    const b = { trip: spec.trip, leg, slot: spec.slot, nth: later ? 2 : (spec.slot ?? 0) + 1, lane: 0, assign: 'assign' in spec ? spec.assign : assigns[spec.slot] ?? null,
+    const assign = 'assign' in spec ? spec.assign : assigns[spec.slot] ?? null;
+    const found = Week.legByKey(spec.trip, Week.legsOf(spec.trip).find(l => l.leg === spec.leg)?.key, assign?.route_id ?? null);
+    const leg = later ? { ...found, count: 2 } : found;
+    const b = { trip: spec.trip, leg, slot: spec.slot, nth: later ? 2 : (spec.slot ?? 0) + 1, lane: 0, assign,
       place: { start: spec.start, span: spec.span, fromPrev: !!spec.fromPrev, toNext: !!spec.toNext } };
     const { bar, facts } = Bar.draw(b, { ...data, saving: () => !!spec.state?.saving });
     factsByBar.set(bar, facts);
@@ -188,14 +189,17 @@ expect('a bar\'s track is empty before the trip leaves, filled as its time goes,
     // Out the evening before its day, the bar's −1, and back past midnight after it.
     .concat(Bar.tripDone({ from: '2026-10-30', to: '2026-10-30', depart: '23:00:00', departDays: 1, back: '01:00:00', backDays: 1 }, Date.parse('2026-10-30T12:00'))),
   [0, 50, 100, 100, 50, 50]);
-const kindOf = b => { const k = b.querySelector('.scheduler-bar__dest > .scheduler-bar__kind'); return k ? [k.querySelector('use')?.getAttribute('href') ?? null, text(k, '.scheduler-bar__kind-word')] : null; };
-expect('one way wears its arrow after the destination', drawn('trip-bar', 'One way').map(kindOf), [['#m-arrow_forward', 'One way']]);
-expect('a split\'s drop-off points down and its pickup up, each saying which leg it is; a round trip of one leg wears none',
-  [...drawn('trip-bar', 'Drop-off and pickup'), ...drawn('trip-bar', 'Colours').slice(0, 1)].map(kindOf),
-  [['#m-download', '1 of 2'], ['#m-upload', '2 of 2'], null]);
-expect('three buses: counted, and the third needs a bus',
-  drawn('trip-bar', 'More than one bus').map(b => [text(b, '.scheduler-bar__count'), text(b, '.scheduler-bar__crew')]),
+const kindOf = b => { const k = b.querySelector('.scheduler-bar__dest > .scheduler-bar__tags > .scheduler-bar__kind'); return k ? [k.querySelector('use')?.getAttribute('href') ?? null, k.getAttribute('aria-label')] : null; };
+expect('one way wears its arrow in a tag after the destination', drawn('trip-bar', 'One way').map(kindOf), [['#m-arrow_forward', 'One way']]);
+expect('a split\'s drop-off points down and its pickup up, its arrows saying which leg without a number; a round trip of one leg wears none',
+  [...drawn('trip-bar', 'Drop-off and pickup'), ...drawn('trip-bar', 'Colours').slice(0, 1)].map(b => [kindOf(b), text(b, '.scheduler-bar__tag-word')]),
+  [[['#m-download', 'Drop-off'], null], [['#m-upload', 'Pickup'], null], [null, null]]);
+expect('three buses: counted in a tag, and the third needs a bus',
+  drawn('trip-bar', 'More than one bus').map(b => [text(b, '.scheduler-bar__tags > .scheduler-bar__count'), text(b, '.scheduler-bar__crew')]),
   [['3', 'Marco'], ['3', 'Lena'], ['3', 'Needs a bus']]);
+expect('three routes: each bar\'s route name leads the customer\'s, the destination stands alone',
+  drawn('trip-bar', 'More than one route').map(b => [text(b, '.scheduler-bar__dest > :first-child'), text(b, '.scheduler-bar__client .scheduler-bar__group'), [...b.querySelector('.scheduler-bar__client .scheduler-bar__run').childNodes].at(-1)?.textContent]),
+  [['San Antonio', 'Riverbend HS', 'Riverbend School District'], ['San Antonio', 'Oakmont HS', 'Riverbend School District'], ['San Antonio', 'Westlake HS', 'Riverbend School District']]);
 expect('every one of them carries the trip\'s update and its age',
   drawn('trip-bar', 'More than one bus').map(b => [has(b, '.scheduler-bar__age'), /^Bus \d+ of/.test(text(b, '.scheduler-bar__update'))]),
   [[true, false], [true, false], [true, false]]);

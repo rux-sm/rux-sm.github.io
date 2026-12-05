@@ -83,10 +83,11 @@
        `crew` a list of `[driver, role, status, more]`, a status row written
        for each status but Not sent, and `partner` a partner covering it in
        place of a bus and crew, `{ id, confirmed, price, vehicle, driver }`,
-       `driver` the id of one of the partner's own. */
+       `driver` the id of one of the partner's own; `route`, on a trip with
+       `o.routes`, the index of the drop-off's route the bus runs. */
     function trip(o = {}) {
       const id = `sample-${++ids}`;
-      const { buses = [], depart = '07:30', back = '18:00', returnDepart, returnBack, ...rest } = o;
+      const { buses = [], routes = [null], depart = '07:30', back = '18:00', returnDepart, returnBack, ...rest } = o;
       const t = {
         id, destination: 'San Antonio, TX', customer: 'Lakeview High School', confirmed: true, trip_type: 'round_trip',
         start_date: day(0), end_date: day(1), bus_count: 1, passengers: 24,
@@ -96,22 +97,24 @@
         trip_updates: [], trip_documents: [],
         ...rest,
       };
-      /* Its legs and their one route each, as the board reads a trip: the
-         drop-off and, on a split, the pickup, named by the old words too. */
+      /* Its legs and their routes, as the board reads a trip: the drop-off,
+         with a route for each name in `routes`, and on a split the pickup,
+         with one, each leg named by its old word too. */
       const legId = word => `${id}-${word}`;
-      const routeId = word => `${legId(word)}-r`;
+      const routeId = (word, k = 0) => `${legId(word)}-r${k || ''}`;
+      const routesOf = word => (word === 'outbound' ? routes : [null]);
       t.trip_legs = [['outbound', t.start_date, t.end_date, t.bus_count],
         ...(t.return_start_date ? [['return', t.return_start_date, t.return_end_date, t.return_bus_count ?? t.bus_count]] : [])]
         .map(([word, start, end, count]) => ({
           id: legId(word), leg: word, kind: t.trip_type === 'round_trip' ? 'round_trip' : 'one_way',
           start_date: start, end_date: end ?? start, bus_count: count ?? 1,
           hotel_booked: !!t[`hotel_booked_${word}`], hotel_itinerary_number: t[`hotel_itinerary_number_${word}`] ?? null,
-          created_at: t.created_at, trip_routes: [{ id: routeId(word), position: 1, name: null }],
+          created_at: t.created_at, trip_routes: routesOf(word).map((name, k) => ({ id: routeId(word, k), position: k + 1, name })),
         }));
-      t.trip_stops = [...stopsFor('outbound', depart, back),
-        ...(t.return_start_date ? stopsFor('return', returnDepart, returnBack) : [])].map(st => ({ ...st, route_id: routeId(st.leg) }));
+      t.trip_stops = [...routes.flatMap((_, k) => stopsFor('outbound', depart, back).map(st => ({ ...st, route_id: routeId('outbound', k) }))),
+        ...(t.return_start_date ? stopsFor('return', returnDepart, returnBack).map(st => ({ ...st, route_id: routeId('return') })) : [])];
       t.trip_assignments = buses.map((b, i) => ({
-        id: `a${++ids}`, leg: b.leg ?? 'outbound', route_id: routeId(b.leg ?? 'outbound'), position: b.position ?? i, bus_id: b.bus ?? null,
+        id: `a${++ids}`, leg: b.leg ?? 'outbound', route_id: routeId(b.leg ?? 'outbound', b.route ?? 0), position: b.position ?? i, bus_id: b.bus ?? null,
         vehicle_type: b.type ?? null, needs: b.needs ?? {}, active_roles: b.roles,
         actual_yard_return_at: b.backAt ? new Date(window.SchedulerWeek.officeInstant(...b.backAt)).toISOString() : null,
         pickup_at: b.spotAt ? new Date(window.SchedulerWeek.officeInstant(...b.spotAt)).toISOString() : null,
@@ -168,6 +171,12 @@
       destination: 'Austin, TX', customer: 'Northside Band', bus_count: 3,
       buses: [crewed('b101'), { bus: 'b102', crew: [['d2', 'driver', 'pending-response']] }],
     });
+    // Three buses on a one-way leg, each with a school's route of its own.
+    const schools = trip({
+      customer: 'Riverbend School District', trip_type: 'one_way', bus_count: 3, start_date: day(0), end_date: day(0),
+      routes: ['Riverbend HS', 'Oakmont HS', 'Westlake HS'],
+      buses: [{ ...crewed('b101'), route: 0 }, { bus: 'b102', route: 1, crew: [['d2', 'driver', 'confirmed']] }, { bus: 'b103', route: 2, crew: [['d3', 'driver', 'confirmed']] }],
+    });
     const times = [
       ['Out and back', { depart: '07:30', back: '18:00' }],
       ['Back after midnight', { depart: '14:10', back: '00:30', start_date: day(0), end_date: day(0) }],
@@ -193,12 +202,14 @@
         { name: 'A placeholder', note: 'Amber, not a trip yet: no times, no empty seats and no alerts, with a driver someone named still shown.', days: 3,
           rows: [row('104', bar(trip({ trip_bar_color: 'amber', confirmed: false, customer: 'Mesa Robotics Club', destination: 'Houston, TX', depart: null, back: null,
             start_date: day(40), end_date: day(41), buses: [{ bus: 'b104', crew: [['d4', 'driver']], roles: ['driver', 'co-driver'] }] })))] },
-        { name: 'One way', note: 'An unboxed one-way arrow after the destination.', days: 3,
+        { name: 'One way', note: 'A one-way arrow in a tag after the destination.', days: 3,
           rows: [row('103', bar(trip({ trip_type: 'one_way', customer: 'Harbor Tours', destination: 'Galveston, TX', buses: [crewed('b103')] })))] },
-        { name: 'Drop-off and pickup', note: 'A split trip: an unboxed drop-off arrow on the first leg, a pickup arrow on the second.', days: 3,
+        { name: 'Drop-off and pickup', note: 'A split trip: a drop-off arrow in a tag on the first leg, a pickup arrow on the second, whose arrows already say which leg each is.', days: 3,
           rows: [row('102', bar(split, { span: 1 }), bar(split, { leg: 'return', start: 2, span: 1 }))] },
-        { name: 'More than one bus', note: 'Each bus is a bar, counted after the destination. The first bus down the board carries the trip\'s update and alerts, every other says which bus it is in their place, with only its own alerts; one still without a bus waits in the No bus row.', days: 3,
+        { name: 'More than one bus', note: 'Each bus is a bar, its tag after the destination counting the leg\'s buses. The first bus down the board carries the trip\'s update and alerts, every other says which bus it is in their place, with only its own alerts; one still without a bus waits in the No bus row.', days: 3,
           rows: [row('101', bar(three)), row('102', bar(three, { slot: 1 })), row('No bus', bar(three, { slot: 2, assign: null }))] },
+        { name: 'More than one route', note: 'A leg whose buses run separate routes: each bar\'s route name leads the customer\'s, and the customer gives way.', days: 3,
+          rows: [row('101', bar(schools, { span: 1 })), row('102', bar(schools, { slot: 1, span: 1 })), row('103', bar(schools, { slot: 2, span: 1 }))] },
         { name: 'Either side of the week', note: 'A trip from last week runs off the start and says the day it left, one into next week runs off the end and says the day it is back.', days: 3,
           rows: [row('105', bar(trip({ customer: 'Riverbend Seniors', destination: 'Laredo, TX', buses: [crewed('b105')] }), { fromPrev: true })),
             row('106', bar(trip({ customer: 'Coastal Youth Choir', destination: 'Dallas, TX', buses: [crewed('b106')] }), { start: 1, toNext: true }))] },
@@ -475,7 +486,7 @@
       intro: 'The bus icon, driver duty icons, assignment statuses and alerts, each on a real sample bar; duties, statuses and alerts share Design’s semantic status colours. Hover a mark for its meaning. Equipment needs belong to the trip card; the bar counts problems in its alert badge.',
       samples: [
         sample(tripBar, 'One way'), sample(tripBar, 'Drop-off and pickup'),
-        sample(tripBar, 'More than one bus'), sample(tripBar, 'A bus a partner covers'), sample(tripBar, 'Back at the yard'),
+        sample(tripBar, 'More than one bus'), sample(tripBar, 'More than one route'), sample(tripBar, 'A bus a partner covers'), sample(tripBar, 'Back at the yard'),
         ...window.SchedulerLegFacts.DRIVER_STATUSES.map(({ label }) => ({
           name: `${label} icon`, note: `The driver's ${label.toLowerCase()} status mark.`, days: 3,
           rows: [statusRows.find(r => r.bars[0].trip.customer === label)],

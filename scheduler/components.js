@@ -78,13 +78,15 @@
      bus's assignment on that leg, or none for a bar in the No bus row, and
      where it sits in the sample's days. */
   function placed(spec) {
-    const leg = legsOf(spec.trip).find(l => l.leg === spec.leg);
     const assigns = (spec.trip.trip_assignments || []).filter(a => (a.leg || 'outbound') === spec.leg)
       .sort((x, y) => (x.position ?? 0) - (y.position ?? 0));
+    const assign = 'assign' in spec ? spec.assign : assigns[spec.slot] ?? null;
+    // The leg as its bus's route runs it, or its first route for a bar with no bus.
+    const leg = legByKey(spec.trip, legsOf(spec.trip).find(l => l.leg === spec.leg)?.key, assign?.route_id ?? null);
     return {
       // A sample's rows run in slot order, so its slot counts its buses down the board.
       spec, trip: spec.trip, leg, slot: spec.slot, nth: (spec.slot ?? 0) + 1,
-      assign: 'assign' in spec ? spec.assign : assigns[spec.slot] ?? null,
+      assign,
       place: { start: spec.start, span: spec.span, fromPrev: !!spec.fromPrev, toNext: !!spec.toNext },
     };
   }

@@ -881,9 +881,6 @@
    down the bars. A driver in another bus keeps the red. */
 [data-theme="rux-100"] .scheduler-bar .scheduler-crew:not(.scheduler-crew--away) > .scheduler-crew__name { color: var(--geist-gray-1000); }
 [data-theme="rux-100"] .scheduler-bar__ampm { opacity: .9; }
-/* The count of a leg's buses is Geist's gray 900 on every trip, a figure
-   beside the destination rather than part of its name. */
-[data-theme="rux-100"] :is(.scheduler-bar__count, .scheduler-bar__route) { opacity: 1; color: var(--geist-gray-900); }
 /* RUX 100'S ROSTER IS DRAWN AS ITS BOARD IS: the names and the days on the
    pane's sheet, every row parted by the board's one line. A mark is small
    and carries no words but a rest's hours, so it is Geist's solid badge,
@@ -1124,9 +1121,9 @@
   /* The roster's priority tiles take the 8px Design gives these themes' tiles. */
   --scheduler-tile-radius: 8px;
 }
-/* rux-dark squares this app's pills too: a bar's kind label, a carried name, a Departures need and the
+/* rux-dark squares this app's pills too: a bar's tags, a carried name, a Departures need and the
    live meters. A dot, a ring and a numbered or counting badge stay round. */
-[data-theme="rux-dark"] :is(.scheduler-bar__row > .scheduler-bar__kind, .scheduler-carried__name, .scheduler-departures__need, .scheduler-card__live-meter, .scheduler-road__track, .scheduler-bar__track) {
+[data-theme="rux-dark"] :is(.scheduler-bar__tag, .scheduler-carried__name, .scheduler-departures__need, .scheduler-card__live-meter, .scheduler-road__track, .scheduler-bar__track) {
   border-radius: 0;
 }
 

@@ -425,17 +425,13 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 }
 .games-game > * { flex: none; }
 .games-game > .games-strip { margin-block-start: auto; padding: var(--rux-spacing-05); border-block-start: 1px solid var(--rux-border-subtle-01); }
-/* THE GAME'S ROW, at the pane's top and staying there as the pane
-   scrolls, 48px tall, as Spotify's pane's row: the game's name in words,
+/* THE GAME'S ROW, at the picture's foot over About, scrolling with the
+   pane, 48px tall, as Spotify's pane's row: the game's name in words,
    Carbon's compact heading, 16px and semibold, as every pane's head is,
    on a dark theme in white, Spotify's ink, on one line, cut short with an ellipsis, 16px
    in from the pane's edge, and flush at its end Favorite, Design's large ghost
-   icon button, its star filled while the game is one. At the pane's top it
-   stands over the picture, which runs up under it, its top faded so the
-   name reads over any picture. It is Design's `frame-sticky`: once the
-   pane scrolls it takes the pane's fill and Design's shadow, its top
-   corners rounded with the pane's. */
-.games-game__title { border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; display: flex; align-items: center; gap: var(--rux-spacing-03); block-size: var(--games-title); padding-inline-start: var(--rux-spacing-05); min-inline-size: 0; }
+   icon button, its star filled while the game is one. */
+.games-game__title { display: flex; align-items: center; gap: var(--rux-spacing-03); block-size: var(--games-title); padding-inline-start: var(--rux-spacing-05); min-inline-size: 0; }
 .games-game__fav { flex: none; }
 .games-game__fav[hidden] { display: none; }
 /* While the picture is being framed, Done stands where Favorite does. */
@@ -496,21 +492,19 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    top 85% faded, clear by 30% down, and clear again until 55% down, 80%
    faded at 72% and whole by 90%, the picture made see-through rather than
    covered, so it fades into any theme's fill; none where libretro has none, and the art faded
-   where this Mac lacks the game. On its foot the game's logo, 120px
+   where this Mac lacks the game. At its top, 16px in, the game's logo, 120px
    tall at most and as wide as the pane less 16px at each side, so a wide
    logo meets the sides and a square one stands as tall as a wide one is
-   wide, centred across it, its lower 40px past the picture's foot so it
-   hides less of the picture, casting a soft shadow in the theme's shadow
-   colour so it stands off it; where there is no picture it stands 16px
-   under the row. The picture and the logo share one cell. */
-.games-chosen { --games-art-down: linear-gradient(to bottom, rgb(0 0 0 / .15), rgb(0 0 0) 30% 55%, rgb(0 0 0 / .2) 72%, transparent 90%); position: relative; z-index: 0; min-inline-size: 0; border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; display: grid; grid-template-areas: "hero"; }
-.games-chosen > * { grid-area: hero; min-inline-size: 0; }
-.games-chosen__logo { align-self: end; position: relative; block-size: 7.5rem; margin: var(--rux-spacing-05) var(--rux-spacing-05) 0; pointer-events: none; }
-.games-chosen:has(.games-chosen__art img[src]) { padding-block-end: 2.5rem; }
-.games-game:has(.games-chosen__art img[src]) > .games-chosen { margin-block-start: calc(-1 * var(--games-title)); }
-.games-chosen:has(.games-chosen__art img[src]) .games-chosen__logo { margin-block-end: -2.5rem; }
+   wide, centred across it, casting a soft shadow in the theme's shadow
+   colour so it stands off it; at its foot the game's row. The picture
+   spans both rows, the logo's and the game's row's, so where there is no
+   picture the logo stands over the row. */
+.games-chosen { --games-art-down: linear-gradient(to bottom, rgb(0 0 0 / .15), rgb(0 0 0) 30% 55%, rgb(0 0 0 / .2) 72%, transparent 90%); position: relative; z-index: 0; min-inline-size: 0; border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; display: grid; grid-template-rows: auto minmax(var(--games-title), 1fr); }
+.games-chosen > * { grid-column: 1; min-inline-size: 0; }
+.games-chosen__logo { grid-row: 1; align-self: start; position: relative; block-size: 7.5rem; margin: var(--rux-spacing-05) var(--rux-spacing-05) 0; pointer-events: none; }
+.games-chosen > .games-game__title { grid-row: 2; align-self: end; }
 .games-chosen__logo:empty { display: none; }
-.games-chosen__logo img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 .375rem .875rem var(--rux-shadow)) drop-shadow(0 1px 3px var(--rux-shadow)); }
+.games-chosen__logo img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: center top; filter: drop-shadow(0 .375rem .875rem var(--rux-shadow)) drop-shadow(0 1px 3px var(--rux-shadow)); }
 .games-chosen__logo img:not([src]) { visibility: hidden; }
 /* ABOUT, a card, as Spotify's pane holds its parts: a layer up from the
    pane, the theme's corner for an item, 16px in from the pane's sides and
@@ -547,7 +541,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--games-box, 3 / 4); border-radius: var(--frame-radius-item, 0px); }
 /* The picture's frame rounds its top corners with the tile's; it holds
    no height of its own where there is no picture. */
-.games-chosen__frame { position: relative; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.games-chosen__frame { grid-row: 1 / -1; position: relative; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .games-chosen:has(.games-chosen__art img[src]) .games-chosen__frame { aspect-ratio: 7 / 8; }
 .games-chosen__art { position: absolute; inset: 0; }
 .games-chosen__art :is(img, video) { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; object-fit: cover; mask-image: var(--games-art-down); }
@@ -635,7 +629,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* THE PANE'S VIEWS stand in the game's place, its row, picture and About,
    each under its own 48px head with its ✕ flush at the end; the strip stays
    at the pane's foot. */
-.games-game--view > :is(.games-game__title, .games-chosen, .games-about) { display: none; }
+.games-game--view > :is(.games-chosen, .games-about) { display: none; }
 .games-view { min-inline-size: 0; }
 .games-view[hidden] { display: none; }
 .games-pad__list { list-style: none; }

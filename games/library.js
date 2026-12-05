@@ -488,15 +488,12 @@
 
   // THE SIDE PANES ARE DRAGGED WIDER OR NARROWER, each by Design's handle at
   // its inner edge: between 280px and 420px, and never so wide that the
-  // middle is under 420px. A dragged width is kept in this browser and
-  // stands in place of the panes' own 280px; a double-click on the
-  // handle forgets it. A window made narrower holds a kept width to what
-  // it has room for, and gives it back as it widens.
-  const PANES = 'emu-panes';
+  // middle is under 420px. A dragged width lasts until the page reloads,
+  // which starts both panes at their own 280px; a double-click on the
+  // handle gives that back at once. A window made narrower holds a dragged
+  // width to what it has room for, and gives it back as it widens.
   const body = $('games-picker').closest('.games-body');
-  let paneWidths = {};
-  try { paneWidths = JSON.parse(localStorage.getItem(PANES) || '{}') || {}; } catch { /* a browser that keeps nothing starts at the panes' own 280px */ }
-  const keepPanes = () => { try { localStorage.setItem(PANES, JSON.stringify(paneWidths)); } catch { /* they last until the page closes */ } };
+  const paneWidths = {};
   const paneOf = side => $(side === 'left' ? 'games-picker' : 'games-game');
   const paneWidth = side => paneOf(side).getBoundingClientRect().width;
   function paneLimits(side) {
@@ -514,10 +511,9 @@
     width: () => paneWidth(side),
     limits: () => paneLimits(side),
     set: px => setPane(side, px),
-    end: () => { paneWidths[side] = Math.round(paneWidth(side)); keepPanes(); },
-    reset: () => { delete paneWidths[side]; body.style.removeProperty(`--games-${side}`); keepPanes(); },
+    end: () => { paneWidths[side] = Math.round(paneWidth(side)); },
+    reset: () => { delete paneWidths[side]; body.style.removeProperty(`--games-${side}`); },
   }));
-  holdPanes();
   window.addEventListener('resize', () => { holdPanes(); for (const h of handles) h.sync(); });
 
   // A console is always chosen, the first where none is yet.
@@ -1026,16 +1022,22 @@
   // A picture or clip for the game's picture, marked to be drawn with
   // square pixels, as a console's own screen is: always on a console whose
   // games are drawn in pixels, where a picture is often its screen made
-  // larger, and on any other where its place, the pane's width by 5 to 4
-  // of it, is larger than it; a larger picture of another console's is an
-  // illustration, which square pixels would roughen as it is made smaller.
+  // larger, and on any other where the pane is wider than it; a larger
+  // picture of another console's is an illustration, which square pixels
+  // would roughen as it is made smaller.
+  const sizeOf = media => media.localName === 'video' ? [media.videoWidth, media.videoHeight] : [media.naturalWidth, media.naturalHeight];
+  // The picture's place takes the shape of what shows in it, the fan art,
+  // or the clip while it plays, so the whole of it shows across the pane.
+  const shapeArt = media => {
+    const [w, h] = media ? sizeOf(media) : [0, 0];
+    if (w && h) $('games-chosen').style.setProperty('--games-art-r', `${w} / ${h}`);
+  };
   const PIXEL_ART = new Set(['nes', 'snes', 'n64', 'gb', 'gbc', 'gba', 'nds']);
   function pixelsWhenSmall(media, system) {
     const check = () => {
       if (PIXEL_ART.has(system)) { media.classList.add('games-chosen__pixels'); return; }
-      const w = $('games-chosen').clientWidth;
-      const [nw, nh] = media.localName === 'video' ? [media.videoWidth, media.videoHeight] : [media.naturalWidth, media.naturalHeight];
-      media.classList.toggle('games-chosen__pixels', nw > 0 && Math.max(w / nw, (w * 5) / 4 / nh) > 1);
+      const [nw] = sizeOf(media);
+      media.classList.toggle('games-chosen__pixels', nw > 0 && $('games-chosen').clientWidth > nw);
     };
     media.addEventListener(media.localName === 'video' ? 'loadedmetadata' : 'load', check);
     return media;
@@ -1050,7 +1052,11 @@
       artFor = game;
       waitClip();
       const g = game;
-      showWhenLoaded(g, art, none => pixelsWhenSmall(R.backdrop(g, none), g.system), () => settle(art));
+      showWhenLoaded(g, art, none => {
+        const picture = pixelsWhenSmall(R.backdrop(g, none), g.system);
+        picture.addEventListener('load', () => { if (game === g && !art.classList.contains('games-chosen__art--clip')) shapeArt(picture); }, { once: true });
+        return picture;
+      }, () => settle(art));
       drawLogos();
       $('games-chosen-name').textContent = $('games-chosen-name').title = nameOf(g);
       $('games-foot-name').textContent = $('games-foot-name').title = nameOf(g);
@@ -1104,6 +1110,7 @@
     clearTimeout(clipTimer);
     clipFor = null;
     const art = $('games-chosen-art');
+    if (art.classList.contains('games-chosen__art--clip')) shapeArt(art.querySelector('img[src]'));
     art.classList.remove('games-chosen__art--clip');
     const video = art.querySelector('video');
     if (!video) return;
@@ -1124,7 +1131,7 @@
       Object.assign(video, { muted: true, loop: true, playsInline: true, src: url });
       video.setAttribute('aria-hidden', 'true');
       pixelsWhenSmall(video, g.system);
-      video.addEventListener('playing', () => $('games-chosen-art').classList.add('games-chosen__art--clip'), { once: true });
+      video.addEventListener('playing', () => { $('games-chosen-art').classList.add('games-chosen__art--clip'); shapeArt(video); }, { once: true });
       $('games-chosen-art').append(video);
       video.play().catch(() => { /* a clip Chrome will not play leaves the fan art */ });
     }, CLIP_WAIT);

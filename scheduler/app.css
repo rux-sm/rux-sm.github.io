@@ -162,7 +162,10 @@
      the day band stands above it. The 15rem is a no-script estimate of the
      chrome above; app.js measures the pane's top and replaces the cap. */
   max-block-size: max(24rem, calc(100dvh - 15rem));
-  overscroll-behavior: contain;
+  /* The wheel stops at the pane's edges, and so does the Mac's bounce: the
+     day band and the toolbar stand outside the pane, so a bounce would pull
+     the rows away from them and show the pane's fill in the gap. */
+  overscroll-behavior: none;
   background: var(--rux-layer);
   /* Square unless the theme rounds its surfaces, as ant-dark does in
      theme.css. The head above it takes the top corners, so the pair rounds

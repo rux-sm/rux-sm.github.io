@@ -494,11 +494,11 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 }
 
 /* THE CHOSEN GAME'S PICTURE, from the pane's edge to edge, running up
-   under the game's row so the pane's top is the picture's, whole: its place takes the fan art's
-   shape, so it shows across the pane's width uncut; the clip fills the
-   same place across its width from its top, any more of it than fits cut
-   at its foot, under the fade and the logo, so nothing moves as it plays;
-   fading over its last two fifths into the pane's own fill; none where libretro has none, and the art faded
+   under the game's row so the pane's top is the picture's, tall, as
+   Spotify's pane stands its art: 3 wide by 4 tall, the fan art, and the
+   clip once it plays, each filling it and cut at its sides, around the
+   middle unless the game's framing point says where across it; fading
+   over its last two fifths into the pane's own fill; none where libretro has none, and the art faded
    where this Mac lacks the game. On its foot the game's logo, 120px
    tall at most and as wide as the pane less 16px at each side, so a wide
    logo meets the sides and a square one stands as tall as a wide one is
@@ -551,12 +551,18 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--games-box, 3 / 4); border-radius: var(--frame-radius-item, 0px); }
 .games-pad[hidden] { display: none; }
 /* The picture's frame rounds its top corners with the tile's; it holds
-   no height of its own where there is no picture; as it takes the next game's picture's shape it eases there on Carbon's productive curve over moderate-02. */
-.games-chosen__frame { position: relative; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; transition: aspect-ratio 240ms cubic-bezier(0.2, 0, 0.38, 0.9); }
-.games-chosen:has(.games-chosen__art img[src]) .games-chosen__frame { aspect-ratio: var(--games-art-r, 16 / 9); }
-@media (prefers-reduced-motion: reduce) { .games-chosen__frame { transition: none; } }
+   no height of its own where there is no picture. */
+.games-chosen__frame { position: relative; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.games-chosen:has(.games-chosen__art img[src]) .games-chosen__frame { aspect-ratio: 3 / 4; }
 .games-chosen__art { position: absolute; inset: 0; }
-.games-chosen__art :is(img, video) { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: center top; mask-image: var(--games-art-down); }
+.games-chosen__art :is(img, video) { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; object-fit: cover; mask-image: var(--games-art-down); }
+.games-chosen__art img { object-position: var(--games-img-x, 50%) center; }
+.games-chosen__art video { object-position: var(--games-video-x, 50%) center; }
+/* The owner frames the picture by dragging it sideways: it shows it can be
+   grabbed, is held while dragged, and leaves the pane to scroll up and
+   down under a finger. */
+.games-chosen--frames:has(.games-chosen__art img[src]) { cursor: grab; touch-action: pan-y; }
+.games-chosen--framing { cursor: grabbing; user-select: none; }
 .games-chosen__art img:not([src]) { visibility: hidden; }
 /* A picture or clip of a console's own screen is drawn with square pixels,
    as the consoles' drawings are, not smoothed; library.js marks which. */

@@ -1022,22 +1022,24 @@
   // A picture or clip for the game's picture, marked to be drawn with
   // square pixels, as a console's own screen is: always on a console whose
   // games are drawn in pixels, where a picture is often its screen made
-  // larger, and on any other where the pane is wider than it; a larger
-  // picture of another console's is an illustration, which square pixels
-  // would roughen as it is made smaller.
+  // larger, and on any other where it is made larger to fill its place; a
+  // larger picture of another console's is an illustration, which square
+  // pixels would roughen as it is made smaller.
   const sizeOf = media => media.localName === 'video' ? [media.videoWidth, media.videoHeight] : [media.naturalWidth, media.naturalHeight];
-  // The picture's place takes the fan art's shape, so the whole of it
-  // shows across the pane; the clip plays in that same place.
-  const shapeArt = media => {
-    const [w, h] = sizeOf(media);
-    if (w && h) $('games-chosen').style.setProperty('--games-art-r', `${w} / ${h}`);
-  };
+  // How much larger a picture or clip is drawn to fill its place, 3 wide by
+  // 4 tall, and how many pixels of it are cut off across.
+  function fillOf(media) {
+    const frame = $('games-chosen').querySelector('.games-chosen__frame').getBoundingClientRect();
+    const [nw, nh] = sizeOf(media);
+    if (!nw || !nh || !frame.width) return { scale: 0, spare: 0 };
+    const scale = Math.max(frame.width / nw, frame.height / nh);
+    return { scale, spare: nw * scale - frame.width };
+  }
   const PIXEL_ART = new Set(['nes', 'snes', 'n64', 'gb', 'gbc', 'gba', 'nds']);
   function pixelsWhenSmall(media, system) {
     const check = () => {
       if (PIXEL_ART.has(system)) { media.classList.add('games-chosen__pixels'); return; }
-      const [nw] = sizeOf(media);
-      media.classList.toggle('games-chosen__pixels', nw > 0 && $('games-chosen').clientWidth > nw);
+      media.classList.toggle('games-chosen__pixels', fillOf(media).scale > 1);
     };
     media.addEventListener(media.localName === 'video' ? 'loadedmetadata' : 'load', check);
     return media;
@@ -1052,16 +1054,13 @@
       artFor = game;
       waitClip();
       const g = game;
-      showWhenLoaded(g, art, none => {
-        const picture = pixelsWhenSmall(R.backdrop(g, none), g.system);
-        picture.addEventListener('load', () => { if (game === g) shapeArt(picture); }, { once: true });
-        return picture;
-      }, () => settle(art));
+      showWhenLoaded(g, art, none => pixelsWhenSmall(R.backdrop(g, none), g.system), () => settle(art));
       drawLogos();
       $('games-chosen-name').textContent = $('games-chosen-name').title = nameOf(g);
       $('games-foot-name').textContent = $('games-foot-name').title = nameOf(g);
     }
     $('games-chosen').classList.toggle('games-chosen--away', !isHere(game));
+    frameChosen();
     writeFacts();
     // Favorite, the owner's mark beside the game's name, its star filled
     // while the game is one.
@@ -1097,6 +1096,58 @@
     const pick = Boolean(g.notes?.pick);
     if (printing) return { text: pick ? `${printing} · your pick` : printing };
     return pick ? { text: 'Your pick' } : null;
+  }
+
+  // THE FRAMING POINT: the fan art and the clip are each cut to fill their
+  // tall place, around the middle unless the game's notes say where across
+  // them, 0 their left edge and 100 their right. The owner drags the
+  // picture sideways to frame the one showing, kept as the drag ends; a
+  // double-click puts it back in the middle.
+  const FRAMES = { img: 'art_x', video: 'clip_x' };
+  function frameChosen() {
+    const box = $('games-chosen');
+    for (const [kind, key] of Object.entries(FRAMES)) box.style.setProperty(`--games-${kind}-x`, `${game?.notes?.[key] ?? 50}%`);
+    box.classList.toggle('games-chosen--frames', owner);
+  }
+  // The picture or clip showing, and which of the game's notes frames it.
+  function shownArt() {
+    const art = $('games-chosen-art');
+    const media = art.classList.contains('games-chosen__art--clip') ? art.querySelector('video') : art.querySelector('img[src]');
+    return media ? { media, key: FRAMES[media.localName], kind: media.localName } : null;
+  }
+  {
+    const box = $('games-chosen');
+    let drag = null;
+    box.addEventListener('pointerdown', e => {
+      const shown = owner && game && e.button === 0 ? shownArt() : null;
+      const { spare } = shown ? fillOf(shown.media) : { spare: 0 };
+      if (spare < 1) return;
+      drag = { ...shown, g: game, spare, x: e.clientX, from: game.notes?.[shown.key] ?? 50, at: null };
+      box.setPointerCapture(e.pointerId);
+    });
+    box.addEventListener('pointermove', e => {
+      if (!drag || drag.g !== game) return;
+      const moved = e.clientX - drag.x;
+      if (drag.at == null && Math.abs(moved) < 4) return;
+      drag.at = Math.round(Math.min(100, Math.max(0, drag.from - (moved / drag.spare) * 100)));
+      box.classList.add('games-chosen--framing');
+      box.style.setProperty(`--games-${drag.kind}-x`, `${drag.at}%`);
+    });
+    const end = async () => {
+      const d = drag;
+      drag = null;
+      box.classList.remove('games-chosen--framing');
+      if (!d || d.at == null || d.g !== game) return;
+      if (!await keepNotes(d.g, { [d.key]: d.at })) frameChosen();
+    };
+    box.addEventListener('pointerup', end);
+    box.addEventListener('pointercancel', end);
+    box.addEventListener('dblclick', async () => {
+      const shown = owner && game ? shownArt() : null;
+      if (!shown || game.notes?.[shown.key] == null) return;
+      const g = game;
+      if (await keepNotes(g, { [shown.key]: null }) && g === game) frameChosen();
+    });
   }
 
   // THE CLIP: after four seconds on a game, its gameplay clip, muted and
@@ -1202,7 +1253,7 @@
   async function keepNotes(g, change) {
     const n = g.notes ?? {};
     const row = { system: g.system, title: g.title, note: n.note ?? null, played: Boolean(n.played), finished: Boolean(n.finished),
-      favourite: Boolean(n.favourite), plays: Boolean(n.plays), pick: Boolean(n.pick), controller: n.controller ?? null, ...change };
+      favourite: Boolean(n.favourite), plays: Boolean(n.plays), pick: Boolean(n.pick), controller: n.controller ?? null, art_x: n.art_x ?? null, clip_x: n.clip_x ?? null, ...change };
     try {
       await R.data.saveNotes(row);
     } catch (error) {

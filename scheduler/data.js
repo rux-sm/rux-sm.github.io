@@ -12462,8 +12462,7 @@
       : cardTrigger?.matches('.scheduler-bar__close') ? '.scheduler-bar__close'
       : cardTrigger?.closest('.scheduler-bar__drivers')
         ? `${driver ? `.scheduler-crew[data-driver-id="${CSS.escape(driver)}"] > ` : ''}${kind}[data-card-opener]`
-      : cardTrigger?.matches('.scheduler-bar__chat') ? '.scheduler-bar__chat'
-      : cardTrigger?.matches('.scheduler-bar__route') ? ':scope > :is(.scheduler-bar__time, .scheduler-road__times)' : null;
+      : cardTrigger?.matches('.scheduler-bar__chat') ? '.scheduler-bar__chat' : null;
     return (selector && (bar.querySelector(`:scope > .scheduler-bar__drivers ${selector}`) ?? bar.querySelector(selector))) || bar;
   }
   // Every way in names its part; putting the card away names none.

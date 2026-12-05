@@ -51,7 +51,7 @@
   'use strict';
 
   const Road = window.SchedulerRoad;
-  const { clockEl, hhmm, routeMark, alertMark, alertTo } = window.SchedulerBar;
+  const { clockEl, hhmm, alertMark, alertTo } = window.SchedulerBar;
 
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -402,14 +402,13 @@
     row.toggleAttribute('data-quiet', !!say);
     if (say) { row.removeAttribute('data-late'); row.replaceChildren(el('span', 'scheduler-road__say scheduler-road__say--quiet', say)); return; }
     /* The times and the track between them are the trip's, as a planned
-       bar's are; the route mark bar.js leads the row with opens the route tip. */
+       bar's are. */
     const clock = (at, cls = 'scheduler-road__when') => { const w = el('span', cls); w.append(clockEl(at)); return w; };
     const parts = [];
     const expected = bar.dataset.roadTo ? expectedBack(bar, next) : null;
     /* Every row has the planned bar's shape: a time missing is a dimmed
        dash, and the track stays empty without both. */
     const blank = () => el('span', 'scheduler-road__when scheduler-bar__none', '\u2014');
-    parts.push(routeMark());
     parts.push(bar.dataset.depart ? clock(bar.dataset.depart) : blank());
     {
       const timed = bar.dataset.depart && bar.dataset.back;

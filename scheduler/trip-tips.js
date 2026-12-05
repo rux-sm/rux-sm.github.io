@@ -150,7 +150,7 @@
     return title;
   }
 
-  /* THE ROUTE TIP: a press on the route mark leading a bar's time row shows the
+  /* THE ROUTE TIP: the selected trip's Route shortcut shows the
      leg's route in a tip beside the trip, as the trip's other tips stand,
      its caret on the time row. It reads down a column of times, each point
      a short block: the planned time and its word, Yard out, Spot or

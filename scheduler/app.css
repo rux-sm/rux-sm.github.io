@@ -1644,7 +1644,7 @@ button.scheduler-row-head__num:focus { outline: none; }
    each stand out from the words beside it, as the crew's marks stand out
    from their names. */
 .scheduler-bar { --scheduler-ink-strong: var(--scheduler-strong, oklch(from var(--scheduler-bg) calc((0.59 - l) * 100) 0 0)); }
-.scheduler-bar :is(.scheduler-bar__chat, .scheduler-bar__route)[data-card-opener] { color: var(--scheduler-ink-strong); }
+.scheduler-bar .scheduler-bar__chat[data-card-opener] { color: var(--scheduler-ink-strong); }
 /* A TRIP THAT IS BACK'S MARKS, bar.js's `closeMarks`, stand where an alert
    would, 4px apart: Paid in the green Carbon gives a green tag's words,
    4.5 to 1 or more on Layer 02 in every theme, and in a tip the
@@ -1868,7 +1868,7 @@ button.scheduler-row-head__num:focus { outline: none; }
    trip's strongest ink once the leg has reached it, where its theme gives
    one, so it stands out of the filled line, and the line's ink dimmed
    toward the bar while it is ahead. It names the stop and its time on
-   hover; the route mark leading the row is what opens the route. */
+   hover; the selected trip's Route shortcut is what opens the route. */
 .scheduler-bar__stop {
   position: absolute;
   inset-block-start: 50%;
@@ -2934,15 +2934,14 @@ a.scheduler-tip__go { text-decoration: none; }
 }
 /* A planned bar's times run its whole length, out at its start and back at
    its end, so the track between them crosses every day the trip takes. A
-   live bar's stand in today's column with its other rows, the route mark
-   leading them as it leads every bar's, the track the whole trip drawn in a
-   day's width. */
+   live bar's stand in today's column with its other rows, the track the
+   whole trip drawn in a day's width. */
 .scheduler-bar > .scheduler-bar__time { max-inline-size: none; }
 .scheduler-bar > .scheduler-bar__dest > :not(:first-child):last-child { margin-inline-end: 0; }
 
 /* THE TIMES: out at the start, the track, and back at the end, amber when
-   the bus is late back, in one line, as a planned bar's are, the route mark
-   4px before them and the track 8px from the figures either side; after
+   the bus is late back, in one line, as a planned bar's are, the track 8px
+   from the figures either side; after
    the track, on a leg whose route is done, a dimmed arrow and when the bus
    gets to its next stop. Or a problem's words, at the row's size. */
 .scheduler-bar__row.scheduler-road__times { justify-content: flex-start; gap: var(--rux-spacing-02); }
@@ -4800,7 +4799,7 @@ a.scheduler-tip__go { text-decoration: none; }
 /* Its times are words, out and back with a dash between, a planned trip's
    and a live one's alike: no clock, no line and no stops, which its sheet
    has room for. */
-.scheduler-page[data-board="compact"] .scheduler-bar :is(.scheduler-bar__route, .scheduler-bar__stop, .scheduler-road__bus) { display: none; }
+.scheduler-page[data-board="compact"] .scheduler-bar :is(.scheduler-bar__stop, .scheduler-road__bus) { display: none; }
 .scheduler-page[data-board="compact"] .scheduler-bar :is(.scheduler-bar__track, .scheduler-road__track) {
   flex: none;
   min-inline-size: 0;

@@ -535,19 +535,18 @@ expect('a bus stands on the track, and the band is amber only when late and dark
 expect('the times: out and back either end of a track filled as far as the trip has gone',
   [row(lit('At highway speed')).querySelectorAll('.scheduler-road__when').length, /^\d+(\.\d)?%$/.test(row(lit('At highway speed')).querySelector('.scheduler-road__track')?.style.getPropertyValue('--scheduler-done') ?? '')],
   [2, true]);
-const markOf = c => [c.tagName, c.type, c.getAttribute('aria-label'), c.dataset.cardOpener];
-expect('each time on a planned and a live bar, and the line between them, is the trip\'s, and a route mark leading the row is the button that opens the leg\'s route tip',
+expect('each time on a planned and a live bar, and the line between them, is the trip\'s, with no route mark leading the row',
   [[...drawn('trip-bar', 'Either side of the week')[0].querySelectorAll('.scheduler-bar__time .scheduler-bar__when')].map(w => w.tagName),
     [...drawn('trip-bar', 'Either side of the week')[0].querySelectorAll('.scheduler-bar__time .scheduler-bar__track')].map(t => t.tagName),
-    [...drawn('trip-bar', 'Either side of the week')[0].querySelectorAll('.scheduler-bar__time > .scheduler-bar__route')].map(markOf),
+    drawn('trip-bar', 'Either side of the week')[0].querySelectorAll('.scheduler-bar__time [data-card-opener]').length,
     [...row(lit('At highway speed')).querySelectorAll('.scheduler-road__when')].map(w => w.tagName),
     [...row(lit('At highway speed')).querySelectorAll('.scheduler-road__track')].map(t => t.tagName),
-    [...row(lit('At highway speed')).querySelectorAll(':scope > .scheduler-bar__route')].map(markOf)],
-  [['SPAN'], ['SPAN'], [['BUTTON', 'button', 'Route', '']], ['SPAN', 'SPAN'], ['SPAN'], [['BUTTON', 'button', 'Route', '']]]);
+    row(lit('At highway speed')).querySelectorAll('[data-card-opener]').length],
+  [['SPAN'], ['SPAN'], 0, ['SPAN', 'SPAN'], ['SPAN'], 0]);
 const lateWhens = b => [...row(lit(b)).querySelectorAll('.scheduler-road__when')].map(w => w.classList.contains('scheduler-road__when--late'));
 expect('late back: the expected return in amber in place of the plan, or the plan in amber once passed, and nothing added to the clock, out, the track and back',
   [lateWhens('Late back to the yard'), lateWhens('Past its return'), lateWhens('At highway speed'), row(lit('Past its return')).children.length],
-  [[false, true], [false, true], [false, false], 4]);
+  [[false, true], [false, true], [false, false], 3]);
 expect('the hour the clocks go back: a leg leaves at the first 1:30 and is back at the second',
   [Week.officeInstant('2026-11-01', '01:30'), Week.officeInstant('2026-11-01', '01:30', true),
     Week.backAt({ from: '2026-10-31', to: '2026-10-31', back: '01:30', backDays: 1 }), Week.officeInstant('2026-11-01', '02:30', true)]

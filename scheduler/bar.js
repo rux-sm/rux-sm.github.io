@@ -66,18 +66,6 @@
     glyphTo(svg, href);
     return svg;
   };
-  /* The route mark that leads a time row and opens the leg's route tip, data.js's,
-     a mark as the chat and crew marks are; road-bar.js leads a live bar's
-     times with one too. */
-  const routeMark = () => {
-    const b = el('button', 'scheduler-bar__lead scheduler-bar__route');
-    b.type = 'button';
-    b.dataset.cardOpener = '';
-    b.setAttribute('aria-expanded', 'false');
-    b.setAttribute('aria-label', 'Route');
-    b.append(svgUse('#m-route', '16', '0 0 32 32'));
-    return b;
-  };
   // A phone number as it is shown, from phone.js.
   const showPhone = n => window.SchedulerPhone.format(n);
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -729,10 +717,8 @@
        reads and copies whole. */
     const when = el('span', 'scheduler-bar__span');
     /* The times and the track between them are the trip's, so a press there
-       selects it; the route mark leading the row, in the column the chat and crew
-       marks stand in below, is the button that opens the leg's route tip. */
+       selects it; the selected trip's Route shortcut opens the leg's route tip. */
     const timeWords = () => el('span', 'scheduler-bar__when');
-    const route = routeMark();
     const backAt = timeWords();
     backAt.append(...ret);
     /* A departure the evening before the leg's first day, after the night
@@ -768,7 +754,7 @@
       mark.title = daysBack(leg) > 1 ? `Returns ${daysBack(leg)} days later` : 'Returns the next day';
       backAt.appendChild(mark);
     }
-    addRow(bar, 'scheduler-bar__time', route, when);
+    addRow(bar, 'scheduler-bar__time', when);
 
     // The update and crew share a footer.
     const latest = updatesOf(trip)[0] ?? null;
@@ -831,7 +817,6 @@
      `wheel` for a driver at the wheel the bar does not name, or Updates. A
      live bar's mark with no driver Samsara knows opens its live card. */
   const cardSectionOf = opener => {
-    if (opener.matches('.scheduler-bar__route')) return 'route:';
     if (opener.matches('.scheduler-bar__alert')) return 'needs';
     if (opener.matches('.scheduler-bar__close')) return 'close';
     if (!opener.closest('.scheduler-bar__drivers')) return 'updates';
@@ -844,6 +829,6 @@
   const opensSection = (showing, current, requested) => !showing || current !== requested;
 
   window.SchedulerBar = {
-    draw, crewGlyph, glyphEl, glyphTo, alertMark, alertTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, routeMark, crewEl, crewText, crewName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone, fillTracks,
+    draw, crewGlyph, glyphEl, glyphTo, alertMark, alertTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone, fillTracks,
   };
 })();

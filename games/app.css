@@ -349,32 +349,21 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 }
 /* WHAT THE WALL HOLDS, at its top from edge to edge and scrolling away
    with the covers, a place 112px tall, 80px under 56rem. A console's logo
-   stands there from the left, every logo one height, as the logo's rule says, on
-   the console's two tones, the grey theme.css gives every console, light
-   at the top blending into Spotify's darkness at the foot. On the tones
-   the logo is solid white, every part of it, as Spotify's titles are
-   white on its tones, and its file's box fits its drawing, so every logo
-   stands as tall as the rest. Words over the place take whichever of the theme's text colours
-   shows on the foot, as library.js finds, set as the place's colour so a
-   button there keeps its own. A playlist's picture stands there instead, a square 80px a side,
-   beside its name, Carbon's fourth heading, on the pane's own fill over a
-   line in the subtle border's colour. */
+   stands there from the left, every logo one height, as the logo's rule
+   says, on About's surface, the second layer, blending into the pane's
+   first layer at its foot, so it follows every theme. The logo is drawn in
+   the theme's text colour, every part of it, by the ink filter index.html
+   holds, as the words beside it are. A playlist's picture stands there
+   instead, a square 80px a side, beside its name, Carbon's fourth heading,
+   on the pane's own fill over a line in the subtle border's colour. */
 .games-console__logo { position: relative; flex: none; block-size: var(--games-place); min-inline-size: 0; display: flex; overflow: hidden; color: var(--rux-text-primary); margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; }
-.games-console--toned .games-console__logo { background: linear-gradient(to bottom, var(--games-tone-top), var(--games-tone-foot)); }
-.games-console--inverse .games-console__logo { color: var(--rux-text-inverse); }
-/* The tones run on under the logo, behind the row and the first covers,
-   and scroll away with them, as Spotify runs an album's colour: the place
-   blends in sRGB, as Spotify blends, and ends in an edge; from the edge a
-   wash of the shade theme.css gives, a step darker than the place's foot
-   as Spotify's is, fades to the pane's fill over 176px. The wash is as
-   strong as the row's secondary words can stand on at 4.5 to 1, whole in
-   a dark theme, as library.js finds for each theme, so it runs on fainter
-   in a light one. The logo casts no shadow, so the
-   place's blend stays clean. */
-.games-console--toned .games-games__scroll { background: linear-gradient(to bottom, color-mix(in srgb, var(--games-tone-shade) var(--games-tone-reach, 0%), transparent), transparent) 0 var(--games-place) / 100% 11rem no-repeat local; }
-.games-console--toned .games-console__logo .games-mark { filter: brightness(0) invert(1); }
+.games-console--toned .games-console__logo { background: linear-gradient(to bottom, var(--rux-layer-02), var(--rux-layer-01)); }
+.games-console--toned .games-console__logo .games-mark { filter: url(#games-ink); }
+.games-defs { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
+.games-ink { flood-color: var(--rux-text-primary); }
 /* A logo drawn two ways keeps its colours for the small one and its cut
-   lines for the white one: brand/wordmarks/ marks each with data-mark. */
+   lines for the one in the text colour: brand/wordmarks/ marks each with
+   data-mark. */
 .games-mark [data-mark="plain"] { display: none; }
 .games-console--toned .games-console__logo .games-mark [data-mark="plain"] { display: inline; }
 .games-console--toned .games-console__logo .games-mark [data-mark="colour"] { display: none; }

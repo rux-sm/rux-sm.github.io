@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "generated": "2026-12-04",
+    "generated": "2026-12-05",
     "source": "css/rux.css",
     "contexts": 259,
     "declarations": 3613,
@@ -2354,7 +2354,7 @@
       "--rux-link-secondary": "LinkText",
       "--rux-link-visited": "VisitedText"
     },
-    "@media screen and (-ms-high-contrast: active), (forced-colors: active) › [data-theme=g100], [data-theme=pixel-dark], [data-theme=apple-dark], [data-theme=spotify-dark], [data-theme=ant-dark], [data-theme=rux-100], [data-theme=rux-dark], [data-theme=geist-dark]": {
+    "@media screen and (-ms-high-contrast: active), (forced-colors: active) › [data-theme=g100], [data-theme=pixel-dark], [data-theme=apple-dark], [data-theme=spotify-dark], [data-theme=ant-dark], [data-theme=g110], [data-theme=rux-100], [data-theme=rux-dark], [data-theme=geist-dark]": {
       "--rux-background-inverse": "SelectedItem",
       "--rux-background-selected": "SelectedItem",
       "--rux-background-selected-hover": "SelectedItem",
@@ -2420,7 +2420,7 @@
       "--rux-link-secondary": "LinkText",
       "--rux-link-visited": "VisitedText"
     },
-    "[data-theme=g100], [data-theme=pixel-dark], [data-theme=apple-dark], [data-theme=spotify-dark], [data-theme=ant-dark], [data-theme=rux-100], [data-theme=rux-dark], [data-theme=geist-dark]": {
+    "[data-theme=g100], [data-theme=pixel-dark], [data-theme=apple-dark], [data-theme=spotify-dark], [data-theme=ant-dark], [data-theme=g110], [data-theme=rux-100], [data-theme=rux-dark], [data-theme=geist-dark]": {
       "--rux-ai-aura-end": "rgba(0, 0, 0, 0)",
       "--rux-ai-aura-hover-background": "#333333",
       "--rux-ai-aura-hover-end": "rgba(0, 0, 0, 0)",

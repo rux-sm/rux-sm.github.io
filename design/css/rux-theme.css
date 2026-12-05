@@ -2600,6 +2600,76 @@
 }
 
 /* ==========================================================================
+   GRAY 110: CARBON'S GRAY 100 ONE STEP DARKER, on a black page. Every
+   surface, field, line and hover takes the next gray down Carbon's scale,
+   the same step Gray 90 takes to reach Gray 100: the page is black, a layer
+   gray 100, the next gray 90. Words, icons, accents and statuses are Gray
+   100's unchanged, and so are the strong lines, which keep their contrast
+   against the darker fields. Anything not named here is Gray 100's.
+   ========================================================================== */
+[data-theme="g110"] {
+  --rux-ai-aura-hover-background: #292929;
+  --rux-ai-popover-background: #000000;
+  --rux-background: #000000;
+  --rux-border-subtle-00: #262626;
+  --rux-border-subtle-01: #393939;
+  --rux-border-subtle-02: #525252;
+  --rux-border-subtle-03: #525252;
+  --rux-border-subtle-selected-01: #525252;
+  --rux-border-subtle-selected-02: #6f6f6f;
+  --rux-border-subtle-selected-03: #6f6f6f;
+  --rux-border-tile-01: #393939;
+  --rux-border-tile-02: #525252;
+  --rux-border-tile-03: #6f6f6f;
+  --rux-chat-bubble-agent: #161616;
+  --rux-chat-bubble-border: #393939;
+  --rux-chat-bubble-user: #262626;
+  --rux-chat-header-background: #161616;
+  --rux-chat-prompt-background: #000000;
+  --rux-chat-prompt-border-start: #161616;
+  --rux-chat-shell-background: #161616;
+  --rux-field-01: #161616;
+  --rux-field-02: #262626;
+  --rux-field-03: #393939;
+  --rux-field-hover-01: #292929;
+  --rux-field-hover-02: #333333;
+  --rux-field-hover-03: #474747;
+  --rux-focus-inset: #000000;
+  --rux-layer-01: #161616;
+  --rux-layer-02: #262626;
+  --rux-layer-03: #393939;
+  --rux-layer-accent-01: #262626;
+  --rux-layer-accent-02: #393939;
+  --rux-layer-accent-03: #525252;
+  --rux-layer-accent-active-01: #525252;
+  --rux-layer-accent-active-02: #6f6f6f;
+  --rux-layer-accent-active-03: #262626;
+  --rux-layer-accent-hover-01: #333333;
+  --rux-layer-accent-hover-02: #474747;
+  --rux-layer-accent-hover-03: #474747;
+  --rux-layer-active-01: #393939;
+  --rux-layer-active-02: #525252;
+  --rux-layer-active-03: #6f6f6f;
+  --rux-layer-background-01: #000000;
+  --rux-layer-background-02: #161616;
+  --rux-layer-background-03: #262626;
+  --rux-layer-hover-01: #292929;
+  --rux-layer-hover-02: #333333;
+  --rux-layer-hover-03: #474747;
+  --rux-layer-selected-01: #262626;
+  --rux-layer-selected-02: #393939;
+  --rux-layer-selected-03: #525252;
+  --rux-layer-selected-hover-01: #333333;
+  --rux-layer-selected-hover-02: #474747;
+  --rux-layer-selected-hover-03: #474747;
+  --rux-skeleton-element: #262626;
+  --rux-notification-background-error: #161616;
+  --rux-notification-background-success: #161616;
+  --rux-notification-background-info: #161616;
+  --rux-notification-background-warning: #161616;
+}
+
+/* ==========================================================================
    RUX 100, rux's own theme: CARBON'S GEOMETRY IN GEIST'S COLOURS. Its type,
    sizes, spacing and square corners are Carbon's Gray 100; EVERY COLOUR IS
    ONE OF GEIST'S DARK TOKENS, from vercel.com/geist/colors. The block below

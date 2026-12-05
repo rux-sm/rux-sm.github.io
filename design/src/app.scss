@@ -199,7 +199,7 @@
 // dark theme leaves unsaid is Carbon's dark value and never white's light
 // one. Only their names are here; their values stay out of the build, so
 // `git diff css/rux.css` stays empty when one changes.
-$dark-themes: "geist-dark", "rux-dark", "rux-100", "ant-dark", "spotify-dark", "apple-dark", "pixel-dark";
+$dark-themes: "geist-dark", "rux-dark", "rux-100", "g110", "ant-dark", "spotify-dark", "apple-dark", "pixel-dark";
 :root                  { @include theme.theme(themes.$white); }
 [data-theme="g10"]     { @include theme.theme(themes.$g10);   }
 [data-theme="g90"]     { @include theme.theme(themes.$g90);   }

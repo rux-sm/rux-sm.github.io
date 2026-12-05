@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 import { CHROMES, SETTLE, openHeadless, waitFor, within } from './lib/headless.mjs';
 
 const ROOT = resolve(fileURLToPath(import.meta.url), '..', '..', '..');
-const ALL = ['white', 'g10', 'g90', 'g100', 'rux-100', 'rux-dark', 'geist-dark', 'ant-dark', 'spotify-dark', 'apple-light', 'apple-dark'];
+const ALL = ['white', 'g10', 'g90', 'g100', 'g110', 'rux-100', 'rux-dark', 'geist-dark', 'ant-dark', 'spotify-dark', 'apple-light', 'apple-dark'];
 const asked = process.argv.find(a => a.startsWith('--themes='))?.slice(9);
 const THEMES = asked === 'all' ? ALL : asked ? asked.split(',') : ['g100'];
 

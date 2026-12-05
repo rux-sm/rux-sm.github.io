@@ -1,8 +1,9 @@
 // Runs quote-request's handler, the company website's quote form's door to
 // the scheduler, against sample requests: what it refuses and why, what it
 // stores, and the New quote task it gives Tasks; then a task's Start trip, on
-// requests as the database returns them. The handler is TypeScript with no
-// imports; its types are taken off and the rest is run as a module.
+// requests as the database returns them. The handler is TypeScript whose one
+// import is its rules.ts; the types of both are taken off and they are run as
+// modules.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -14,9 +15,11 @@ import { runInNewContext } from 'node:vm';
 process.removeAllListeners('warning');
 
 const source = readFileSync(new URL('../quote-request/handler.ts', import.meta.url), 'utf8');
+const rulesSource = readFileSync(new URL('../quote-request/rules.ts', import.meta.url), 'utf8');
 const scratch = mkdtempSync(join(tmpdir(), 'check-quote-request-'));
 const file = join(scratch, 'handler.mjs');
-writeFileSync(file, stripTypeScriptTypes(source));
+writeFileSync(join(scratch, 'rules.mjs'), stripTypeScriptTypes(rulesSource));
+writeFileSync(file, stripTypeScriptTypes(source).replace("from './rules.ts'", "from './rules.mjs'"));
 const { handle, taskFor, requestFrom, LIMIT_PER_HOUR } = await import(pathToFileURL(file).href);
 rmSync(scratch, { recursive: true, force: true });
 
@@ -96,6 +99,8 @@ for (const people of ['0', '1001', '12a', '']) {
 }
 r = await post({ ...good, phone: '555-0100' });
 expect('a phone number of fewer than ten digits is refused', r.body.fields, ['phone']);
+r = await post({ ...good, phone: '956.555.0100 x 12' });
+expect('a phone number is stored as the pages save it', r.stored[0].request.phone, '(956) 555-0100 ext. 12');
 r = await post({ ...good, leave_time: '25:00' });
 expect('a time that does not exist is refused', r.body.fields, ['leave_time']);
 

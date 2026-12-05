@@ -1,6 +1,6 @@
-// What `quote-request` answers, with no imports, so it runs the same in the
-// Edge runtime and under Node, where scheduler/tools/check-quote-request.mjs
-// sends it sample requests. The company website's quote form posts here; a
+// What `quote-request` answers. Its one import is phone.js, joined into
+// rules.ts, so it runs the same in the Edge runtime and under Node, where
+// scheduler/tools/check-quote-request.mjs sends it sample requests. The company website's quote form posts here; a
 // request that passes is stored with a number of its own and a New quote row
 // on the board's Tasks, both or neither, and the number goes back to the page.
 //
@@ -10,6 +10,10 @@
 //
 // THE OFFICE READS ENGLISH, so the Tasks row is in English whatever language
 // the request came in, and says which, so the office answers in it.
+
+// A phone number as the Scheduler's pages save it, from phone.js.
+import rules from './rules.ts'
+const Phone = rules.SchedulerPhone
 
 export const LIMIT_PER_HOUR = 3
 
@@ -123,7 +127,7 @@ export function requestFrom(body: Record<string, unknown>, today: string): { fie
       lang: body.lang === 'es' ? 'es' : 'en',
       first_name: first,
       last_name: last,
-      phone,
+      phone: Phone.format(phone),
       email,
       organization: org || null,
       purchase_order: po as QuoteRequest['purchase_order'],

@@ -234,8 +234,7 @@
 
 <main id="main-content" class="rux--content scheduler-pair-page">
   <!-- ── The list ─────────────────────────────────────────────────────────
-       Across the frame, as every list is. No filter strip: a contact has no status, and a filter would
-       hide people from the search too. contacts.js draws the rows and owns the
+       Across the frame, as every list is. contacts.js draws the rows and owns the
        sort, because Next trip sorts by the date it describes. -->
   <div class="rux--css-grid rux--css-grid--full-width" id="scheduler-contacts-list">
     <div class="rux--css-grid-column rux--col-span-100">
@@ -272,6 +271,23 @@
               <!-- What a search came to, beside the thing that changes it.
                    Empty it takes no room, so the button does not move. -->
               <span class="scheduler-table-note" id="scheduler-contacts-count" role="status"></span>
+              <!-- Which contacts the table holds, as Drivers' Show choice is:
+                   everyone, or those whose phone phone.js cannot read, for
+                   the office to fix by hand. Each option carries its count. -->
+              <div class="rux--form-item scheduler-table-show">
+                <div class="rux--select rux--select--inline rux--layout--size-md">
+                  <label class="rux--label rux--visually-hidden" for="scheduler-contacts-filter">Show</label>
+                  <div class="rux--select-input--inline__wrapper">
+                    <div class="rux--select-input__wrapper">
+                      <select id="scheduler-contacts-filter" class="rux--select-input" autocomplete="off">
+                        <option value="all" data-label="All">All</option>
+                        <option value="phone" data-label="Phone to fix">Phone to fix</option>
+                      </select>
+                      <svg class="rux--select__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-keyboard_arrow_down"/></svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
               <a class="rux--btn rux--btn--primary rux--layout--size-md" href="contacts.html?new">New contact
                 <svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-add"/></svg>
               </a>

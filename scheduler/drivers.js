@@ -474,6 +474,9 @@
     clearErrors();
     let first = null;
     if (!text('first')) { showError('first', 'Enter a first name.'); first ??= field('first'); }
+    // The phones are tidied, or marked if they cannot be read, by phone.js.
+    const phone = window.SchedulerPhone.refuse(form);
+    first ??= phone;
     const link = text('texting');
     if (link && !window.SchedulerDriverText.chat(link)) {
       showError('texting', 'Use a Google Messages link, or https://wa.me/ and the number for WhatsApp.');

@@ -3959,12 +3959,14 @@
     if (!p.newDriver) return full(pick);
     const box = el('div', 'rux--stack-vertical rux--stack-scale-5');
     box.append(full(pick), pair(field(textField('scheduler-fleet-pnewname', 'Driver name', p.newDriver.name), 'newName'),
-      field(textField('scheduler-fleet-pnewphone', "Driver's phone", p.newDriver.phone), 'newPhone')));
+      field(phoneField('scheduler-fleet-pnewphone', "Driver's phone", p.newDriver.phone), 'newPhone')));
     return box;
   }
 
   document.getElementById('scheduler-vehicle-done')?.addEventListener('click', () => {
     if (!vehicleEdit) return;
+    // A new driver's phone is tidied, or marked if it cannot be read, by phone.js.
+    if (window.SchedulerPhone.refuse(document.getElementById('scheduler-vehicle-fields'))) return;
     const { leg, bus, index } = vehicleEdit;
     // A new driver needs a name; one the partner already has is that driver.
     const typed = bus.partner?.newDriver;
@@ -4753,6 +4755,17 @@
     input.placeholder = placeholder;
     input.setAttribute('aria-label', label);
     return BARE(outer, 'rux--form-item rux--text-input-wrapper');
+  }
+
+  /* A phone field: a text input of `type="tel"`, which phone.js tidies as
+     it is left and marks when it cannot be read, and which a phone opens
+     with its number pad. */
+  function phoneField(id, label, value) {
+    const item = textField(id, label, value);
+    const input = item.querySelector('input');
+    input.type = 'tel';
+    input.inputMode = 'tel';
+    return item;
   }
 
   /* `rux--text-input` with `type="time"`, not `rux--time-picker`: Carbon's
@@ -5757,7 +5770,7 @@
         if (o.kind === 'contact') {
           row.appendChild(checkField(id, `Add ${o.person.name} to Contacts`, true));
           row.appendChild(textField(`${id}-name`, 'Name', o.person.name));
-          row.appendChild(textField(`${id}-phone`, 'Phone', o.person.phone));
+          row.appendChild(phoneField(`${id}-phone`, 'Phone', o.person.phone));
           if (o.slots.some(s => 'email' in s.copy)) row.appendChild(textField(`${id}-email`, 'Email', o.person.email));
         } else if (o.kind === 'missing' || o.kind === 'different') {
           /* A contact matched by the name alone may be someone else of that
@@ -5815,6 +5828,10 @@
     const job = listOffers;
     if (!job) return;
     const ticked = job.rows.filter(o => document.getElementById(o.check)?.checked);
+    // A ticked contact's phone is tidied, or marked if it cannot be read, by phone.js.
+    const wrongPhone = ticked.map(o => document.getElementById(`${o.check}-phone`)?.closest('.rux--form-item'))
+      .filter(Boolean).map(item => window.SchedulerPhone.refuse(item)).find(Boolean);
+    if (wrongPhone) return;
     const val = id => document.getElementById(id)?.value.trim() || null;
     /* Every place about to be saved has a real name first, or nothing is
        written and the first field wanting one takes the focus. */
@@ -8849,7 +8866,7 @@
       bookingStack.append(
         full(withSaved(withCopy(contactSearch('scheduler-f-cfind', 'Name', allContacts, contact),
           'scheduler-f-cfind', 'Booking contact name'), 'scheduler-f-cfind', 'contact')),
-        full(withCopy(textField('scheduler-f-cphone', 'Phone', contact?.phone),
+        full(withCopy(phoneField('scheduler-f-cphone', 'Phone', contact?.phone),
           'scheduler-f-cphone', 'Booking contact phone')),
         emailItem,
         customerBox,
@@ -8974,7 +8991,7 @@
           row.append(
             full(withSaved(withCopy(contactSearch(`scheduler-f-d${n}`, 'Name', allContacts, c?.name ? c : null),
               `scheduler-f-d${n}`, `Contact ${i + 1} name`), `scheduler-f-d${n}`, 'contact')),
-            full(withCopy(textField(`scheduler-f-dphone${n}`, 'Phone', c?.phone),
+            full(withCopy(phoneField(`scheduler-f-dphone${n}`, 'Phone', c?.phone),
               `scheduler-f-dphone${n}`, `Contact ${i + 1} phone`)),
           );
           row.setAttribute('role', 'group');
@@ -14257,6 +14274,15 @@
     if (heldBy) { toast('error', 'The trip was not saved.', heldBy); return false; }
     if (fleetDuplicates().size) {
       toast('error', 'The trip was not saved.', 'One driver is in two seats. Fix it on Buses.');
+      return false;
+    }
+    // The contacts' phones are tidied before they are read, and one phone.js cannot read holds the save.
+    const wrongPhone = window.SchedulerPhone.refuse(document.getElementById('scheduler-panel-details'));
+    if (wrongPhone) {
+      const details = document.getElementById('scheduler-tab-details');
+      if (details && details.getAttribute('aria-selected') !== 'true') window.Rux?.tabs?.select?.(details.closest('[role="tablist"]'), details);
+      wrongPhone.focus();
+      toast('error', 'The trip was not saved.', 'A phone number needs fixing on Details.');
       return false;
     }
     const patch = patchOf() || {};

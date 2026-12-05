@@ -172,9 +172,20 @@
     return el('span', 'scheduler-pair-note', '—');
   }
 
+  // A contact whose phone phone.js cannot read, which Phone to fix shows.
+  const phoneToFix = c => !!window.SchedulerPhone.problem(c.phone);
+  // Read from the Show choice, so the list agrees with the menu it sits under.
+  let filter = $('scheduler-contacts-filter')?.value || 'all';
+
   function drawList() {
     const { query, sortKey, sortDir } = view;
-    const shown = contacts
+    const counts = { all: contacts.length, phone: contacts.filter(phoneToFix).length };
+    for (const option of $('scheduler-contacts-filter')?.options ?? []) {
+      option.textContent = `${option.dataset.label} (${counts[option.value]})`;
+    }
+    // The view's own rows, which is what a search narrows and what the band counts against.
+    const pool = filter === 'phone' ? contacts.filter(phoneToFix) : contacts;
+    const shown = pool
       .filter(c => matches(c, query))
       .sort((a, b) => {
         if (sortDir === 'none') return byName(a, b);
@@ -183,13 +194,14 @@
         return byName(a, b);
       });
 
-    view.count(shown.length, contacts.length);
+    view.count(shown.length, pool.length);
 
     const body = $('scheduler-contacts-rows');
     body.replaceChildren();
     if (!shown.length) {
       const tr = el('tr');
-      const td = el('td', null, query ? `No contacts match “${query}”.` : 'No contacts yet.');
+      const td = el('td', null, query ? `No contacts match “${query}”.`
+        : filter === 'phone' ? 'No phone to fix.' : 'No contacts yet.');
       td.colSpan = 5;
       tr.appendChild(td);
       body.appendChild(tr);
@@ -225,6 +237,12 @@
 
   // Search, sort and a row's click, which opens its contact.
   const view = pair.table({ sortKey: 'name', draw: drawList });
+
+  // The Show choice picks which contacts the table holds.
+  $('scheduler-contacts-filter')?.addEventListener('change', e => {
+    filter = e.target.value;
+    drawList();
+  });
 
   async function loadList() {
     const [rows, trips, who, firms] = await Promise.all([
@@ -367,6 +385,9 @@
     clearErrors();
     let first = null;
     if (!text('name')) { showError('name', 'Enter a name.'); first ??= field('name'); }
+    // The phone is tidied, or marked if it cannot be read, by phone.js.
+    const phone = window.SchedulerPhone.refuse(form);
+    first ??= phone;
     const email = text('email');
     if (email && !EMAIL.test(email)) {
       showError('email', 'Use an email address, such as name@example.com.');

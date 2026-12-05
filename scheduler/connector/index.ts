@@ -33,6 +33,7 @@ const Shape = rules.SchedulerTripShape
 const Past = rules.SchedulerPastMidnight
 const Availability = rules.SchedulerAvailability
 const Waiting = rules.SchedulerWaiting
+const Phone = rules.SchedulerPhone
 
 // Where a draft link points. The scheduler's trip editor reads `?draft=<id>`.
 const SCHEDULER_URL = Deno.env.get('SCHEDULER_URL') ?? 'https://rux-sm.github.io/scheduler/'
@@ -783,6 +784,8 @@ Deno.serve(
               if (input[key] !== undefined) given[key] = input[key]
             }
             if (input.notes !== undefined) given.notes = detailLines(input.notes)
+            // A phone is saved as the pages save it; one phone.js cannot read is kept as given.
+            if (typeof given.contact_phone === 'string') given.contact_phone = Phone.format(given.contact_phone) || null
             if (input.thread_key) {
               const open = orThrow(await supabase.from('waiting_requests').select('id')
                 .eq('thread_key', input.thread_key).is('closed_at', null).maybeSingle())
@@ -827,6 +830,7 @@ Deno.serve(
             if (row.closed_at) throw new Error('That row is closed. Add the customer again if they are waiting once more.')
             const patch: Record<string, unknown> = Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined))
             if (typeof patch.contact_name === 'string') patch.contact_name = patch.contact_name.trim()
+            if (typeof patch.contact_phone === 'string') patch.contact_phone = Phone.format(patch.contact_phone) || null
             if (notes !== undefined) patch.notes = notes === null ? null : detailLines(notes)
             if (!Object.keys(patch).length) throw new Error('Nothing to change.')
             if (String(patch.last_day ?? row.last_day) < String(patch.first_day ?? row.first_day)) throw new Error('last_day would be before first_day.')

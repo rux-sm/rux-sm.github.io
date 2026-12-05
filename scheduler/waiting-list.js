@@ -321,6 +321,8 @@
     form.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); shut(); } });
     form.addEventListener('submit', async e => {
       e.preventDefault();
+      // The phone is tidied, or marked if it cannot be read, by phone.js.
+      if (window.SchedulerPhone.refuse(form)) return;
       if (f.last_day.value < f.first_day.value) { f.last_day.setCustomValidity('The last day is before the first.'); f.last_day.reportValidity(); return; }
       const text = i => i.value.trim() || null;
       const fields = {

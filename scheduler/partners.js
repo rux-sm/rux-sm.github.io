@@ -224,8 +224,10 @@
     const message = !name ? 'Enter a name.'
       : partners.some(p => p.id !== loaded?.id && folded(p.name) === folded(name)) ? 'Another partner already has this name.' : '';
     showNameError(message);
+    // The phone is tidied, or marked if it cannot be read, by phone.js.
+    const phone = window.SchedulerPhone.refuse(form);
     if (message) field('name').focus();
-    return !message;
+    return !message && !phone;
   }
 
   /* ── papers ──
@@ -408,6 +410,8 @@
   }
   $('scheduler-partner-drivers-add')?.addEventListener('click', () => openDriver());
   $('scheduler-partner-driver-save')?.addEventListener('click', async () => {
+    // The phone is tidied, or marked if it cannot be read, by phone.js.
+    if (window.SchedulerPhone.refuse($('scheduler-partner-driver-modal'))) return;
     const row = {
       name: driverField('name').value.trim(),
       phone: driverField('phone').value.trim() || null,

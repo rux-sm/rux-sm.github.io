@@ -71,7 +71,10 @@ const rulesPath = join(SCHEDULER, 'connector', 'rules.ts');
 let rulesNow = '';
 try { rulesNow = readFileSync(rulesPath, 'utf8'); } catch { /* said below */ }
 if (rulesNow !== build()) fail('scheduler/connector/rules.ts is not the rule files as they are; run npm run build');
-const wanted = { SchedulerDraftFields: ['FIELDS', 'problems'], SchedulerBilling: ['placeholder'], SchedulerFollowUp: ['today'],
+let quoteRulesNow = '';
+try { quoteRulesNow = readFileSync(join(SCHEDULER, 'quote-request', 'rules.ts'), 'utf8'); } catch { /* said below */ }
+if (quoteRulesNow !== build(['phone.js'])) fail('scheduler/quote-request/rules.ts is not phone.js as it is; run npm run build');
+const wanted = { SchedulerPhone: ['format', 'problem'], SchedulerDraftFields: ['FIELDS', 'problems'], SchedulerBilling: ['placeholder'], SchedulerFollowUp: ['today'],
   SchedulerLegFacts: ['readBasics'], SchedulerToDo: ['read', 'rows', 'handed', 'KINDS'], SchedulerDepartures: ['readDay', 'readTrip', 'gapWords', 'prepDays'] };
 const rulesDir = mkdtempSync(join(tmpdir(), 'check-connector-rules-'));
 try {

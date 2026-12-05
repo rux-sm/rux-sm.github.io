@@ -22,8 +22,7 @@
    the bar still stands off the page instead of running into it. Geist is the
    exception: its header is the page's own black, parted by a hairline, so
    geist-dark keeps the page's background, and rux-dark with it. rux-100,
-   begun as g100's copy, keeps it too, so its bar is g100's, and g110's
-   bar is its own black page. A header
+   begun as g100's copy, keeps it too, so its bar is g100's. A header
    with no `data-theme` of its own — the kitchen sink's specimens, inside a
    themed sandbox — is left to its sandbox.
 
@@ -166,11 +165,11 @@
   // leave the bar and the page one 1px border apart. Geist draws its header on
   // the page's own surface and parts it with a line, so a geist-dark bar, a
   // rux-dark one, or a saved theme built on either, is left on the page's
-  // background, and so is rux-100's, which begins as g100's bar, g110's black one, and
+  // background, and so is rux-100's, which begins as g100's bar, and
   // spotify-dark's, whose bar is its black page with no line under it. Set
   // inline because a saved theme writes its own `background` inline too, and this has
   // to beat it; clearOverrides() takes it off again on the next apply().
-  const FLAT = new Set(['geist-dark', 'rux-dark', 'rux-100', 'g110', 'spotify-dark']);
+  const FLAT = new Set(['geist-dark', 'rux-dark', 'rux-100', 'spotify-dark']);
   const dressShell = (el, name, custom) => {
     wear(el, name, custom);
     if ((custom || !CARBON.has(name)) && !FLAT.has(el.dataset.theme)) el.style.setProperty('--rux-background', 'var(--rux-layer-01)');

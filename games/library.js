@@ -826,15 +826,7 @@
         main.append(el('span', 'games-list__name', words), el('span', 'games-row__sub'));
         b.append(mark, main);
         b.addEventListener('click', () => chooseList(id));
-        const more = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-lists__more');
-        more.type = 'button';
-        more.setAttribute('aria-label', `${p.name}, options`);
-        more.setAttribute('aria-haspopup', 'true');
-        const dots = iconOf('#i-overflow-menu--vertical');
-        dots.setAttribute('class', 'rux--btn__icon');
-        more.append(dots);
-        more.addEventListener('click', () => openListMenu(p, more));
-        li.append(b, more);
+        li.append(b);
         return li;
       }), ...(naming === 'new' ? [field('', newList)] : []));
     }

@@ -274,18 +274,16 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    corners the theme's for an item, its picture a 48px square with those
    corners, beside its name, in the body's 16px, over how many games it
    holds. A row takes Carbon's hover for a ghost button under the pointer;
-   the chosen one stands whole on the selected layer, its menu's button
-   with it, and one holding no games is greyed. */
+   the chosen one stands on the selected layer, and one holding no games
+   is greyed. A playlist's menu is the wall's, at the end of the row over
+   its covers while it is chosen, where there is the room. */
 .games-lists { list-style: none; padding-inline: var(--rux-spacing-03); }
-/* A row of the account's own has its menu's button at its end, a square of
-   the row's height, and cuts both at its corners; its picture fills its
-   square. A name's field stands in a row's place, and Delete asks across
+/* A row cuts its fill at its corners; its picture fills its square. A name's field stands in a row's place, and Delete asks across
    the row, its words taking what room its two buttons leave. New, a plus,
    stands flush at the end of the playlists' label. */
 .games-lists__row { display: flex; align-items: stretch; border-radius: var(--frame-radius-item, 0px); overflow: hidden; }
 .games-lists__row:has(> .games-list[aria-pressed="true"]) { background: var(--rux-layer-selected); }
 .games-lists__row > .games-list { flex: 1; inline-size: auto; min-inline-size: 0; }
-.games-lists__more { flex: none; }
 .games-list__icon img { inline-size: 100%; block-size: 100%; object-fit: cover; }
 .games-lists__field { min-block-size: var(--games-row); display: grid; align-items: center; }
 .games-lists__row--ask { align-items: center; gap: var(--rux-spacing-02); min-block-size: var(--games-row); padding-inline-start: var(--rux-spacing-03); }

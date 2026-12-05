@@ -1062,9 +1062,8 @@
   // update the server has and whether a newer one is out, the warning
   // colour's icon beside it where one is; each number by the name
   // versions.json gives it, else as the file says it. On a disc or cartridge
-  // console, the printing its name says, such as v1.40 or Rev 1, and your
-  // pick where rux marked it his, never a warning, since a later printing
-  // can cut what an earlier one has.
+  // console, the printing its name says, such as v1.40 or Rev 1, never a
+  // warning, since a later printing can cut what an earlier one has.
   const UPDATES = new Set(['wiiu', 'switch']);
   let versionNames = {};
   const versionName = (g, v) => versionNames[`${g.system}/${g.title}`]?.[v] ?? (v ? `v${v}` : '1.0');
@@ -1077,9 +1076,7 @@
       return newest > have ? { text: `${text} · ${versionName(g, newest)} is out`, warn: true } : { text: `${text} · newest` };
     }
     const printing = g.title.match(/\((Rev \w+|v\d[\d.]*)\)/)?.[1];
-    const pick = Boolean(g.notes?.pick);
-    if (printing) return { text: pick ? `${printing} · your pick` : printing };
-    return pick ? { text: 'Your pick' } : null;
+    return printing ? { text: printing } : null;
   }
 
   // THE FRAMING POINT: the fan art and the clip are each cut to fill their
@@ -1268,7 +1265,7 @@
   async function keepNotes(g, change) {
     const n = g.notes ?? {};
     const row = { system: g.system, title: g.title, note: n.note ?? null, played: Boolean(n.played), finished: Boolean(n.finished),
-      favourite: Boolean(n.favourite), plays: Boolean(n.plays), pick: Boolean(n.pick), controller: n.controller ?? null, art_x: n.art_x ?? null, clip_x: n.clip_x ?? null, ...change };
+      favourite: Boolean(n.favourite), plays: Boolean(n.plays), controller: n.controller ?? null, art_x: n.art_x ?? null, clip_x: n.clip_x ?? null, ...change };
     try {
       await R.data.saveNotes(row);
     } catch (error) {
@@ -1291,14 +1288,14 @@
   // A GAME'S MENU, from Game settings in the chosen game's card or a
   // right-click on its cover, which chooses it: its patches first, each
   // ticked while on, its note as its tooltip; Favorite and Finished, ticked
-  // while on, and on a disc or cartridge console Your pick, rux's mark that
-  // this printing is the one he wants; Frame picture, or Frame clip, for
+  // while on; Frame picture, or Frame clip, for
   // the chosen game's where some of it is cut off; About this copy, which opens the panel on what the scan read
   // of the game; Rename this save, where the save in use can be named;
-  // Sound, ticked while the page's own sounds are on; Full screen, the
-  // owner's, ticked while games open full screen; and, where any of it is here, Remove from
-  // this Mac, which takes it off.
-  async function openGameMenu(g, trigger) {
+  // from Game settings alone, as they are for every game, Sound, ticked
+  // while the page's own sounds are on, and Full screen, the owner's,
+  // ticked while games open full screen; and, where any of it is here,
+  // Remove from this Mac, which takes it off.
+  async function openGameMenu(g, trigger, { settings = false } = {}) {
     const menu = $('games-game-menu');
     if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
     const r = await patchesOf(g);
@@ -1317,8 +1314,7 @@
     menu.setAttribute('aria-label', nameOf(g));
     menu.replaceChildren(...patches, ...(patches.length ? [divider()] : []),
       ...(owner ? [menuItem(menu, 'Favorite', () => mark(g, 'favourite'), { checked: Boolean(n.favourite) }),
-        menuItem(menu, 'Finished', () => mark(g, 'finished'), { checked: Boolean(n.finished) }),
-        ...(UPDATES.has(g.system) ? [] : [menuItem(menu, 'Your pick', () => mark(g, 'pick'), { checked: Boolean(n.pick) })])] : []),
+        menuItem(menu, 'Finished', () => mark(g, 'finished'), { checked: Boolean(n.finished) })] : []),
       ...(framable ? [menuItem(menu, framable.kind === 'video' ? 'Frame clip' : 'Frame picture', () => frame(true))] : []),
       menuItem(menu, 'About this copy', () => openGame(g, trigger, { about: true })),
       ...(own.length ? [divider(), ...own.map(p => menuItem(menu, `In ${p.name}`, () => inList(p, g),
@@ -1328,14 +1324,16 @@
       ...(cards.read?.moves && mine.in && g === game ? [menuItem(menu, 'Rename this save', () => renameSave(g), { off: moving })] : []));
     // Sound and Full screen are for every game, so they stand apart: Sound
     // this browser's, Full screen the owner's account's.
-    menu.append(divider(), menuItem(menu, 'Sound', () => setLoud(!loud), { checked: loud }),
-      ...(owner ? [menuItem(menu, 'Full screen', () => setFull(!full), { checked: full })] : []));
+    if (settings) {
+      menu.append(divider(), menuItem(menu, 'Sound', () => setLoud(!loud), { checked: loud }),
+        ...(owner ? [menuItem(menu, 'Full screen', () => setFull(!full), { checked: full })] : []));
+    }
     if (keeps && s.state !== 'arriving' && (s.state === 'held' || s.done)) {
       menu.append(divider(), menuItem(menu, 'Remove from this Mac', () => removeGame(g), { off: moving, danger: true }));
     }
     window.Rux.menu.open(menu, trigger);
   }
-  $('games-chosen-settings').addEventListener('click', e => { if (game) openGameMenu(game, e.currentTarget); });
+  $('games-chosen-settings').addEventListener('click', e => { if (game) openGameMenu(game, e.currentTarget, { settings: true }); });
   $('games-chosen-fav').addEventListener('click', () => { if (game) mark(game, 'favourite'); });
   // MANUAL, in the bar: the chosen game's manual in a window headed by the
   // game's name, a page at a time, in Chrome's own PDF viewer without its

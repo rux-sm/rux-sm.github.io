@@ -318,19 +318,12 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    games the wall shows, in the secondary text colour, and Sort, Design's
    small inline dropdown, at the row's end, its list opening over the
    covers. While the page loads the row keeps its room and shows nothing.
-   The row stays at the wall's top as the wall scrolls, from edge to edge
-   and 40px tall, the small logo's height, whether
-   or not that logo is there. Once the logo over it has scrolled away,
-   which library.js marks --past, a line in the subtle border's colour
-   stands along its foot, where a cover passing under the row is cut, and
-   the row takes the pane's fill, which until then it lets the console's
-   tones show through. The line and the fill come and go on Carbon's
-   productive curve over fast-02. The covers stand 16px under it. */
-.games-games__head { position: sticky; inset-block-start: 0; z-index: 1; margin-inline: calc(-1 * var(--rux-spacing-05)); padding: var(--rux-spacing-05); background-color: transparent; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-05); min-block-size: calc(2.5rem + 2 * var(--rux-spacing-05)); }
-.games-games__head::after { content: ""; position: absolute; inset: auto 0 0; block-size: 1px; background: var(--rux-border-subtle-01); opacity: 0; transition: opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
-.games-games__scroll--past .games-games__head { background-color: var(--rux-layer-01); }
-.games-games__scroll--past .games-games__head::after { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .games-games__head, .games-games__head::after { transition: none; } }
+   The row is Design's `frame-sticky`, staying at the wall's top as the
+   wall scrolls, from edge to edge and 40px tall, the small logo's height,
+   whether or not that logo is there; it lets the console's tones show
+   through until the logo over it has scrolled away, and then takes the
+   pane's fill and Design's shadow. The covers stand 16px under it. */
+.games-games__head { margin-inline: calc(-1 * var(--rux-spacing-05)); padding: var(--rux-spacing-05); display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-05); min-block-size: calc(2.5rem + 2 * var(--rux-spacing-05)); }
 .games-show { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-wrap: wrap; gap: var(--rux-spacing-03); }
 /* Show is as wide as its tags in one line where the row has the room, so
    the row's end goes under it before a tag is squeezed. The row's end, kept together and wrapping under Show where both do not
@@ -409,12 +402,12 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-console__badge > .games-list__icon { inline-size: 2.5rem; block-size: 2.5rem; }
 .games-console__badge > .games-mark { block-size: min(1.5rem, calc((100cqi - 2 * var(--rux-spacing-05) - 2 * var(--rux-spacing-04)) / var(--games-mark-r-max, 1))); inline-size: auto; aspect-ratio: var(--games-mark-r, 1); }
 .games-console__badge > .games-option__name { font-size: var(--rux-heading-compact-01-font-size); font-weight: var(--rux-heading-compact-01-font-weight); line-height: var(--rux-heading-compact-01-line-height); letter-spacing: var(--rux-heading-compact-01-letter-spacing); }
-.games-games__scroll--past .games-console__badge { display: flex; animation: games-badge-in 110ms cubic-bezier(0, 0, 0.38, 0.9); }
+.games-games__head[data-stuck] .games-console__badge { display: flex; animation: games-badge-in 110ms cubic-bezier(0, 0, 0.38, 0.9); }
 @keyframes games-badge-in { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .games-games__scroll--past .games-console__badge { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .games-games__head[data-stuck] .games-console__badge { animation: none; } }
 /* THE GAME'S PANE, the third: the chosen game's picture at its top; its
-   name over who made it; under them its console's controllers, under a
-   label, in rows of Carbon's large height, and About, a card each; then the strip at its foot, under a line, only while it has
+   logo on the picture's foot; under them About, a card; then the strip
+   at its foot, under a line, only while it has
    something to say. The pane scrolls where the window is shorter than
    it. */
 .games-game { --games-title: 3rem; grid-area: game; position: relative; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; overflow-y: auto; }
@@ -431,15 +424,10 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    in from the pane's edge, and at its end Favorite, Design's small ghost
    icon button, its star filled while the game is one. At the pane's top it
    stands over the picture, which runs up under it, its top faded so the
-   name reads over any picture; once the pane scrolls it takes the pane's
-   fill and a line in the subtle border's colour along its foot, on
-   Carbon's productive curve over fast-02. */
-.games-game__title { position: sticky; inset-block-start: 0; z-index: 1; display: flex; align-items: center; gap: var(--rux-spacing-03); block-size: var(--games-title); padding-inline: var(--rux-spacing-05) var(--rux-spacing-03); min-inline-size: 0; }
-.games-game__title::before, .games-game__title::after { content: ""; position: absolute; opacity: 0; transition: opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
-.games-game__title::before { inset: 0; z-index: -1; background: var(--rux-layer-01); border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; }
-.games-game__title::after { inset: auto 0 0; block-size: 1px; background: var(--rux-border-subtle-01); }
-.games-game--past .games-game__title::before, .games-game--past .games-game__title::after { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .games-game__title::before, .games-game__title::after { transition: none; } }
+   name reads over any picture. It is Design's `frame-sticky`: once the
+   pane scrolls it takes the pane's fill and Design's shadow, its top
+   corners rounded with the pane's. */
+.games-game__title { border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; display: flex; align-items: center; gap: var(--rux-spacing-03); block-size: var(--games-title); padding-inline: var(--rux-spacing-05) var(--rux-spacing-03); min-inline-size: 0; }
 .games-game__fav { flex: none; }
 .games-game__fav[hidden] { display: none; }
 /* While the picture is being framed, Done stands where Favorite does. */

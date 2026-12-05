@@ -2694,14 +2694,6 @@
   // THE KEYBOARD moves over the covers as a controller does: an arrow takes
   // the focus to the nearest cover that way, Enter chooses it, and Enter on
   // the chosen game is its next move, Play or Download.
-  // THE ROW OVER THE COVERS NAMES THE CONSOLE ONCE ITS LOGO HAS SCROLLED
-  // AWAY: from then the row holds the logo small at its start, and covers
-  // pass under it.
-  const wallBox = $('games-games').parentElement;
-  wallBox.addEventListener('scroll', () => wallBox.classList.toggle('games-games__scroll--past', wallBox.scrollTop > $('games-console-logo').offsetHeight), { passive: true });
-  // The game's pane's top row takes the pane's fill once the pane scrolls.
-  const gameBox = $('games-game');
-  gameBox.addEventListener('scroll', () => gameBox.classList.toggle('games-game--past', gameBox.scrollTop > 0), { passive: true });
   $('games-games').addEventListener('keydown', e => {
     const at = e.target.closest?.('.games-cover');
     if (!at || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;

@@ -72,7 +72,7 @@ The table is generated on every `npm run verify`. Do not edit it by hand.
 | Markup provenance | **84 `rendered-dom` · 6 `source` · 0 `inferred`** across 90 files |
 | Icons | 336 symbols in a 109.5 KB sprite — 65 referenced, 271 nothing points at |
 | Size | 1118.7 KB raw · 1006.9 KB min · **104 KB gzipped** |
-| Behaviour JS | **24** modules · **89 KB gzipped** · 292.0 KB raw, 58% of it comment · 122.5 KB of code |
+| Behaviour JS | **25** modules · **89 KB gzipped** · 295.0 KB raw, 58% of it comment · 124.0 KB of code |
 
 **Every figure above is generated** by `tools/build-readme.mjs` from
 `tools/lib/stats.mjs`, rewritten on every `npm run verify`, and CI fails if the
@@ -92,7 +92,7 @@ than measurements and live with their reasoning in `tools/build.mjs`.
 |---|---|
 | `AGENTS.md` | the policy, binding every agent; `CLAUDE.md` imports it |
 | `src/app.scss` | the build manifest — which components and themes compile, under which prefix. |
-| `css/` | build output, generated and committed: `rux.css`, `rux.min.css`, and the two files every page links after them — `rux-theme.css` (token values) and `rux-overrides.css` (component rules). `rux-game.css` is hand-written and only a game links it: the parts a game has that Carbon lacks, under `game-`. `rux-frame.css` is hand-written too, the parts of a page's frame Carbon lacks, under `frame-`: the bar at the foot, clear of a phone's home bar |
+| `css/` | build output, generated and committed: `rux.css`, `rux.min.css`, and the two files every page links after them — `rux-theme.css` (token values) and `rux-overrides.css` (component rules). `rux-game.css` is hand-written and only a game links it: the parts a game has that Carbon lacks, under `game-`. `rux-frame.css` is hand-written too, the parts of a page's frame Carbon lacks, under `frame-`: the bar at the foot, clear of a phone's home bar, and the row that stays at a scroller's top with a shadow once something is under it |
 | `js/` | the behaviour layer; `overlay.js` is the kernel and loads first. |
 | `templates/` | complete pages, shell included; copy the nearest one. |
 | `sink/` | one markup fragment per component, plus `ORDER`, `harness.css`, `harness.js` |

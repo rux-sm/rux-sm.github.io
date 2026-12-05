@@ -1008,8 +1008,8 @@
   // larger picture of another console's is an illustration, which square
   // pixels would roughen as it is made smaller.
   const sizeOf = media => media.localName === 'video' ? [media.videoWidth, media.videoHeight] : [media.naturalWidth, media.naturalHeight];
-  // How much larger a picture or clip is drawn to fill its place, 9 wide by
-  // 14.5 tall, and how many pixels of it are cut off across.
+  // How much larger a picture or clip is drawn to fill its place, 7 wide by
+  // 8 tall, and how many pixels of it are cut off across.
   function fillOf(media) {
     const frame = $('games-chosen').querySelector('.games-chosen__frame').getBoundingClientRect();
     const [nw, nh] = sizeOf(media);

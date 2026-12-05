@@ -364,7 +364,7 @@
     const hand = consoles().filter(system => R.HANDHELDS.has(system));
     redraw($('games-consoles'), ...consoles().filter(system => !R.HANDHELDS.has(system)).map(tile));
     redraw($('games-handhelds'), ...hand.map(tile));
-    $('games-handhelds-head').hidden = $('games-handhelds').hidden = !hand.length;
+    $('games-handhelds-group').hidden = !hand.length;
     renderConsole();
   }
   // A CONSOLE'S TONES, the grey theme.css gives every console: light at

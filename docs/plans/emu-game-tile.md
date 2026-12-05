@@ -6,11 +6,7 @@ type: plan
 
 ## Goal
 
-The chosen game's tile and the controllers tile in Emu's Library are
-built: the game's logo in place of its name, the save as Design's dropdown, Game settings and Manual in the tile's foot, the clip
-after four seconds, the version line, and a box for each controller playing
-with its controller's picture, Your pick, the smaller Buttons window, and
-the controllers in the right pane. What is left:
+Four pieces of the chosen game's pane in Games are left:
 
 - **Whether its saves are carried,** in About in the game's pane, beside
   when the game was last played.
@@ -46,9 +42,9 @@ The code is `games/library.js`, `games/index.html`, `games/app.css`,
 
 ## Questions
 
-- **Where does the controller strip stand?** Option A along the window's
-  foot in Design's `frame-bar`, the Library a little shorter for it; option
-  B at the foot of the game's pane, where the strip of words is.
+- **Where does the controller strip stand?** Option A in the Controllers
+  view of the game's pane, under the controllers; option B at the foot of
+  the game's pane, where the strip of words is.
 - **Should the Problems page stop calling an older printing a problem?** It
   says `Newer: …` today for a disc or cartridge game with a later revision,
   which goes against never warning. Suggested: yes, for those consoles only.

@@ -338,7 +338,6 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-games__words { margin-block-end: var(--rux-spacing-05); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
 .games-games__end > [hidden] { display: none; }
 .games-games__more { flex: none; margin-inline-start: calc(-1 * var(--rux-spacing-03)); }
-.games-games__count { flex: none; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); white-space: nowrap; }
 .games-library--loading .games-games__head > * { visibility: hidden; }
 .games-games__scroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior-y: contain; scroll-padding-block-start: calc(var(--rux-layout-size-height-sm) + 2 * var(--rux-spacing-05) + var(--rux-spacing-03)); padding: 0 var(--rux-spacing-05) var(--rux-spacing-07); border-radius: inherit; }
 /* Under 42rem the page scrolls whole, so the wall is no scroll area of its

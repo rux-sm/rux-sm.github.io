@@ -622,13 +622,10 @@
       tag.setAttribute('aria-pressed', String(on));
       tag.disabled = !n;
     }
-    const count = n => `${n} ${n === 1 ? 'game' : 'games'}`;
-    const n = all.filter(SHOWS.find(([id]) => id === showing)[2]).length;
-    $('games-games-count').textContent = showing === 'all' ? count(n) : `${n} of ${count(all.length)}`;
     $('games-next').hidden = !playlist || !helper;
     renderSort();
   }
-  // PLAY NEXT, beside the count in a playlist of the account's own where the
+  // PLAY NEXT, beside Sort in a playlist of the account's own where the
   // helper answers: the first game in its order not finished, or its first.
   // It plays the game where its move is Play, and leaves it chosen where it
   // is not.
@@ -642,36 +639,34 @@
     const all = listOf(playlist);
     goTo(all.find(g => !g.notes?.finished) ?? all[0]);
   });
-  // SORT, Design's inline dropdown at the row's end: the order the wall
-  // stands in, the same for every console until it is changed.
+  // SORT, an icon at the row's end whose menu picks the order the wall
+  // stands in, the same for every console until it is changed; its name
+  // under the pointer says the order shown.
   function renderSort() {
-    const now = sortNow();
-    const rows = sortsNow().map(([id, words]) => {
-      const on = id === now;
-      const li = el('li', `rux--list-box__menu-item${on ? ' rux--list-box__menu-item--active' : ''}`);
-      li.setAttribute('role', 'option');
-      li.setAttribute('aria-selected', String(on));
-      li.dataset.sort = id;
-      li.dataset.ruxText = words;
-      const box = el('div', 'rux--list-box__menu-item__option');
-      box.append(words);
-      if (on) {
-        const tick = iconOf('#i-checkmark');
-        tick.setAttribute('class', 'rux--list-box__menu-item__selected-icon');
-        box.append(tick);
-      }
-      li.append(box);
-      return li;
-    });
-    $('games-sorts').replaceChildren(...rows);
-    $('games-sort-pick').querySelector('.rux--list-box__label').textContent = rows.find(li => li.dataset.sort === now).dataset.ruxText;
+    const words = sortsNow().find(([id]) => id === sortNow())[1];
+    const pick = $('games-sort-pick');
+    pick.title = `Sort: ${words}`;
+    pick.setAttribute('aria-label', pick.title);
   }
-  $('games-sort-box').addEventListener('rux:listbox-selected', e => {
-    const id = e.detail.option?.dataset.sort;
-    if (!id || id === sortNow()) return;
-    sorting = id;
-    showAgain();
-  });
+  function openSortMenu(trigger) {
+    const menu = $('games-sort-menu');
+    if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
+    const now = sortNow();
+    const group = el('ul');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', 'Sort');
+    group.append(...sortsNow().map(([id, words]) => {
+      const li = menuItem(menu, words, () => { if (id !== sortNow()) { sorting = id; showAgain(); } }, { checked: id === now });
+      li.setAttribute('role', 'menuitemradio');
+      return li;
+    }));
+    const radios = el('li', 'rux--menu-item-radio-group');
+    radios.setAttribute('role', 'none');
+    radios.append(group);
+    menu.replaceChildren(radios);
+    window.Rux.menu.open(menu, trigger);
+  }
+  $('games-sort-pick').addEventListener('click', e => openSortMenu(e.currentTarget));
   // THE PLAYLISTS, under the consoles: a row each, its icon, its name and
   // how many games it holds, the chosen one pressed and one holding none
   // greyed, each with its first game's

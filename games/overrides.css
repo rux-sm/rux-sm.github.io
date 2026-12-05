@@ -76,12 +76,3 @@
 .games-show .rux--tag--selectable:not(.rux--tag--selectable-selected, .rux--tag--disabled):hover { background-color: var(--rux-layer-hover-02); }
 .games-show .rux--tag--selectable.rux--tag--disabled { border-color: transparent; }
 
-/* Sort's list is as wide as its longest order and no wider, where Carbon's
-   inline dropdown holds its list to 18rem whatever stands in it, and tall
-   enough for every order it offers, where Carbon shows five and a half to
-   say there is more below; seven is all there ever are. It opens back from
-   Sort's end edge, in `data-rux-end`, because Sort stands at the wall's
-   right edge and a list opening the other way would cover the console. */
-#games-sort .rux--dropdown--inline .rux--list-box__menu { min-inline-size: max-content; }
-#games-sort .rux--list-box--expanded .rux--list-box__menu { max-block-size: calc(var(--rux-layout-size-height-local) * 7); }
-

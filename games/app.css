@@ -148,7 +148,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    text colour. */
 /* Rows of Carbon's large height with a 16px gap, the chosen game's and the
    controllers'. */
-.games-library { display: flex; flex-direction: column; --games-row: var(--rux-layout-size-height-lg); --games-row-gap: var(--rux-spacing-05); }
+.games-library { --games-side: 17.5rem; display: flex; flex-direction: column; --games-row: var(--rux-layout-size-height-lg); --games-row-gap: var(--rux-spacing-05); }
 .games-picker, .games-game, .games-games { background: var(--rux-layer-01); border: var(--games-tile-edge, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
 .games-pane__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--rux-spacing-05); }
 .games-pane__label { flex: none; padding: var(--rux-spacing-05) var(--rux-spacing-05) var(--rux-spacing-03); font-size: var(--rux-heading-compact-02-font-size); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); font-weight: var(--rux-heading-compact-02-font-weight); color: var(--rux-text-primary); }
@@ -185,7 +185,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    left, so the covers keep the room. Without the helper,
    as on the phone, there is no game's pane: the consoles stand beside the
    wall from 56rem, at its top, and over it under that. */
-.games-body { --games-side: 17.5rem; flex: 1; min-block-size: 0; display: grid; gap: var(--rux-spacing-05); grid-template-columns: var(--games-left, var(--games-side)) minmax(0, 1fr) var(--games-right, var(--games-side)); grid-template-rows: minmax(0, 1fr); grid-template-areas: "picker games game"; }
+.games-body { flex: 1; min-block-size: 0; display: grid; gap: var(--rux-spacing-05); grid-template-columns: var(--games-left, var(--games-side)) minmax(0, 1fr) var(--games-right, var(--games-side)); grid-template-rows: minmax(0, 1fr); grid-template-areas: "picker games game"; }
 .games-library--no-game .games-game { display: none; }
 .games-library--no-game .games-body { grid-template-columns: var(--games-left, var(--games-side)) minmax(0, 1fr); grid-template-areas: "picker games"; }
 @media (max-width: 65.23rem) {
@@ -521,11 +521,10 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-chosen__logo:empty { display: none; }
 .games-chosen__logo img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 .375rem .875rem var(--rux-shadow)) drop-shadow(0 1px 3px var(--rux-shadow)); }
 .games-chosen__logo img:not([src]) { visibility: hidden; }
-/* A CARD each, Controllers and About, as Spotify's pane holds its parts:
-   a layer up from the pane, the theme's corner for an item, 16px in from
-   the pane's sides and 16px apart, its rows from edge to edge of it. */
-.games-game > :is(.games-pad, .games-about) { margin: 0 var(--rux-spacing-05) var(--rux-spacing-05); background: var(--rux-layer-02); border-radius: var(--frame-radius-item, 0px); overflow: hidden; }
-.games-game > .games-pad { margin-block-start: var(--rux-spacing-05); }
+/* ABOUT, a card, as Spotify's pane holds its parts: a layer up from the
+   pane, the theme's corner for an item, 16px in from the pane's sides and
+   from what is above and below it, its rows from edge to edge of it. */
+.games-game > .games-about { margin: var(--rux-spacing-05); background: var(--rux-layer-02); border-radius: var(--frame-radius-item, 0px); overflow: hidden; }
 /* THE PICTURE IS DIMMED until the pointer is over the pane or the focus in
    it, as Spotify dims its pane's video: the pane's own fill over it, 63%
    at its top, 53% through its middle and whole at its foot; it lifts and
@@ -555,7 +554,6 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 @media (max-width: 55.98rem) { .games-skel-console { inline-size: 2rem; block-size: 2rem; } }
 .games-library--loading .games-games__scroll { overflow-y: hidden; }
 .games-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--games-box, 3 / 4); border-radius: var(--frame-radius-item, 0px); }
-.games-pad[hidden] { display: none; }
 /* The picture's frame rounds its top corners with the tile's; it holds
    no height of its own where there is no picture. */
 .games-chosen__frame { position: relative; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
@@ -590,11 +588,13 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    made it, each on one line. In its middle the
    one next move, 208px wide whatever its words, a download with its size
    among them, so the bar stays still from one game to the next. At its end
-   Saves, then Sound and the game's pane's button, an icon each, pressed
-   while on or shown, and Game settings, 8px apart; only the move is filled. Every game has every one, so none
-   moves from one game to the next: Saves is greyed where there is no save
-   to choose. Under 56rem the game's words and the word Saves are read
-   aloud only, and the move takes what the square and the tools leave. */
+   the game's tools, Controllers, Saves, Manual and Game settings, an icon
+   each, 8px apart, and 16px apart from them the game's pane's button,
+   pressed while it is shown, the five as wide as the game's pane above;
+   only the move is filled. Every game has every one, so none moves from
+   one game to the next: Saves and Manual are greyed where there is
+   nothing to open. Under 56rem the game's words are read aloud only, and
+   the move takes what the square and the tools leave. */
 .games-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--rux-spacing-05); padding-inline: var(--rux-spacing-05); }
 .games-foot[hidden] { display: none; }
 .games-foot__game { display: flex; align-items: center; gap: var(--rux-spacing-05); min-inline-size: 0; }
@@ -613,9 +613,19 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-foot__tools { display: flex; align-items: center; justify-content: flex-end; gap: var(--rux-spacing-03); min-inline-size: 0; }
 .games-foot__tool { flex: none; }
 .games-foot__tool[hidden] { display: none; }
-.games-foot__word { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-/* SAVES, Design's inline dropdown as a button of the bar, 192px wide: its
-   field a save's icon beside the word, greyed as Design greys a field
+.games-foot__apart { margin-inline-start: var(--rux-spacing-03); }
+/* CONTROLLERS, an icon button as the tools beside it are: the count of
+   controllers connected small before the controller, both in the icon's
+   colour, or the controller alone while there are none. It opens Design's
+   popover over the bar from its start, as wide as the game's pane, holding
+   the rows below. */
+.games-pads { flex: none; }
+.games-pads__go { gap: var(--rux-spacing-02); }
+.games-pads__count { color: var(--rux-icon-primary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
+.games-pads__count:empty { display: none; }
+.games-pads .games-pad { inline-size: var(--games-right, var(--games-side)); padding-block-end: var(--rux-spacing-03); }
+/* SAVES, Design's inline dropdown as a button of the bar, as wide as the
+   tools beside it: its field a save's icon, greyed as Design greys a field
    where there is nothing to choose; the save's name and note are under
    the pointer and read aloud, and its name is at the end of the chosen
    game's line. Its list opens over it, where Design finds the room, and is
@@ -623,16 +633,14 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    (overrides.css); each save in it is its kind in pixels beside its name
    over when it was saved. While a save is renamed the name's field stands
    in the field's place. */
-.games-save { flex: 0 1 12rem; min-inline-size: var(--games-row); }
+.games-save { flex: none; inline-size: var(--games-row); }
 .games-save[hidden] { display: none; }
-.games-save .rux--list-box__field .rux--list-box__label { display: flex; align-items: center; gap: var(--rux-spacing-03); inline-size: 100%; block-size: 100%; padding-inline: var(--rux-spacing-04); }
+.games-save .rux--list-box__field .rux--list-box__label { display: flex; align-items: center; justify-content: center; inline-size: 100%; block-size: 100%; }
 .games-save .rux--list-box__field .rux--list-box__label > svg { flex: none; }
 @media (max-width: 55.98rem) {
   .games-foot { grid-template-columns: auto minmax(0, 1fr) auto; }
   .games-foot__go { inline-size: auto; }
-  .games-foot__words, .games-foot__word { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .games-save { flex-basis: var(--games-row); }
-  .games-save .rux--list-box__field .rux--list-box__label { justify-content: center; padding-inline: 0; }
+  .games-foot__words { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 .games-save__line { display: flex; align-items: center; gap: var(--rux-spacing-03); min-inline-size: 0; text-align: start; }
 .games-save__words { display: grid; min-inline-size: 0; }

@@ -208,22 +208,13 @@
     done: () => [784, 1047].forEach((f, i) => later(i * 80, () => tone(f, 0.12, 'sine', 0.06))),
   };
 
-  // Sound, a button in the bar pressed while it is on, kept in this
-  // browser: a speaker, crossed out while it is off.
-  function showLoud() {
-    const b = $('games-sound');
-    b.setAttribute('aria-pressed', String(loud));
-    b.title = loud ? 'Sound is on' : 'Sound is off';
-    b.querySelector('use').setAttribute('href', loud ? '#m-volume_up' : '#m-volume_off');
-  }
+  // Sound, ticked in the game's menu while the page's own sounds are on,
+  // kept in this browser.
   function setLoud(on) {
     loud = on;
     try { localStorage.setItem(KEPT, loud ? 'on' : 'off'); } catch { /* it lasts until the page closes */ }
-    showLoud();
     sfx.pick();
   }
-  showLoud();
-  $('games-sound').addEventListener('click', () => setLoud(!loud));
   // FULL SCREEN OR A WINDOW, kept with the account, which Play hands the
   // helper each time: Full screen, ticked in a game's menu, is full screen,
   // as every game starts until it is changed.
@@ -491,7 +482,9 @@
   // middle is under 420px. A dragged width lasts until the page reloads,
   // which starts both panes at their own 280px; a double-click on the
   // handle gives that back at once. A window made narrower holds a dragged
-  // width to what it has room for, and gives it back as it widens.
+  // width to what it has room for, and gives it back as it widens. The
+  // widths are set on the whole Library, so the bar's Controllers opens as
+  // wide as the game's pane.
   const body = $('games-picker').closest('.games-body');
   const paneWidths = {};
   const paneOf = side => $(side === 'left' ? 'games-picker' : 'games-game');
@@ -501,7 +494,7 @@
     const room = body.getBoundingClientRect().width - paneWidth(side === 'left' ? 'right' : 'left') - 2 * gap - 420;
     return { min: 280, max: Math.max(280, Math.min(420, room)) };
   }
-  const setPane = (side, px) => body.style.setProperty(`--games-${side}`, `${Math.round(px)}px`);
+  const setPane = (side, px) => $('games-library').style.setProperty(`--games-${side}`, `${Math.round(px)}px`);
   const holdPanes = () => {
     for (const side of ['left', 'right']) if (paneWidths[side]) setPane(side, Math.min(paneWidths[side], paneLimits(side).max));
   };
@@ -512,7 +505,7 @@
     limits: () => paneLimits(side),
     set: px => setPane(side, px),
     end: () => { paneWidths[side] = Math.round(paneWidth(side)); },
-    reset: () => { delete paneWidths[side]; body.style.removeProperty(`--games-${side}`); },
+    reset: () => { delete paneWidths[side]; $('games-library').style.removeProperty(`--games-${side}`); },
   }));
   window.addEventListener('resize', () => { holdPanes(); for (const h of handles) h.sync(); });
 
@@ -1057,6 +1050,7 @@
       const g = game;
       showWhenLoaded(g, art, none => pixelsWhenSmall(R.backdrop(g, none), g.system), () => settle(art));
       drawLogos();
+      renderManual(g);
       $('games-chosen-name').textContent = $('games-chosen-name').title = nameOf(g);
       $('games-foot-name').textContent = $('games-foot-name').title = nameOf(g);
     }
@@ -1290,14 +1284,14 @@
   // while on, and on a disc or cartridge console Your pick, rux's mark that
   // this printing is the one he wants; Frame picture, or Frame clip, for
   // the chosen game's where some of it is cut off; About this copy, which opens the panel on what the scan read
-  // of the game; Manual, greyed where the scan kept none; Rename this save, where
-  // the save in use can be named; Full screen, the owner's, ticked while
-  // games open full screen; and, where any of it is here, Remove from
+  // of the game; Rename this save, where the save in use can be named;
+  // Sound, ticked while the page's own sounds are on; Full screen, the
+  // owner's, ticked while games open full screen; and, where any of it is here, Remove from
   // this Mac, which takes it off.
   async function openGameMenu(g, trigger) {
     const menu = $('games-game-menu');
     if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
-    const [r, manual] = await Promise.all([patchesOf(g), R.keeps(g, 'manual').catch(() => false)]);
+    const r = await patchesOf(g);
     const n = g.notes ?? {};
     const mine = mineOf(g);
     const s = stands(g);
@@ -1317,14 +1311,15 @@
         ...(UPDATES.has(g.system) ? [] : [menuItem(menu, 'Your pick', () => mark(g, 'pick'), { checked: Boolean(n.pick) })])] : []),
       ...(framable ? [menuItem(menu, framable.kind === 'video' ? 'Frame clip' : 'Frame picture', () => frame(true))] : []),
       menuItem(menu, 'About this copy', () => openGame(g, trigger, { about: true })),
-      menuItem(menu, 'Manual', () => openManual(g), { off: !manual }),
       ...(own.length ? [divider(), ...own.map(p => menuItem(menu, `In ${p.name}`, () => inList(p, g),
         { checked: p.games.some(r => r.system === g.system && r.title === g.title) })),
       ...(playlist && listOf(playlist).includes(g)
         ? [menuItem(menu, `Picture of ${ownOf(playlist).name}`, () => pictureList(ownOf(playlist), g), { checked: pictureOf(ownOf(playlist)) === g })] : [])] : []),
       ...(cards.read?.moves && mine.in && g === game ? [menuItem(menu, 'Rename this save', () => renameSave(g), { off: moving })] : []));
-    // Full screen is the account's, for every game, so it stands apart.
-    if (owner) menu.append(divider(), menuItem(menu, 'Full screen', () => setFull(!full), { checked: full }));
+    // Sound and Full screen are for every game, so they stand apart: Sound
+    // this browser's, Full screen the owner's account's.
+    menu.append(divider(), menuItem(menu, 'Sound', () => setLoud(!loud), { checked: loud }),
+      ...(owner ? [menuItem(menu, 'Full screen', () => setFull(!full), { checked: full })] : []));
     if (keeps && s.state !== 'arriving' && (s.state === 'held' || s.done)) {
       menu.append(divider(), menuItem(menu, 'Remove from this Mac', () => removeGame(g), { off: moving, danger: true }));
     }
@@ -1332,9 +1327,18 @@
   }
   $('games-chosen-settings').addEventListener('click', e => { if (game) openGameMenu(game, e.currentTarget); });
   $('games-chosen-fav').addEventListener('click', () => { if (game) mark(game, 'favourite'); });
-  // A game's manual across the window, from Manual in the game's menu,
-  // in Chrome's own PDF viewer, its address let go when the window
-  // closes.
+  // MANUAL, in the bar: the chosen game's manual across the window, in
+  // Chrome's own PDF viewer, its address let go when the window closes;
+  // greyed where the scan kept none, and while that is being asked.
+  async function renderManual(g) {
+    const b = $('games-manual');
+    b.disabled = true;
+    b.title = 'Manual';
+    const has = await R.keeps(g, 'manual').catch(() => false);
+    if (g !== game) return;
+    b.disabled = !has;
+    b.title = has ? 'Manual' : 'No manual for this game';
+  }
   async function openManual(g) {
     say('Opening the manual…', { ms: LONG });
     const url = await R.manual(g).catch(error => { console.error(error); return null; });
@@ -1342,8 +1346,9 @@
     say('');
     $('games-manual-label').textContent = nameOf(g);
     $('games-manual-pdf').src = `${url}#view=Fit`;
-    window.Rux.modal.open('games-manual-modal', $('games-chosen-settings'));
+    window.Rux.modal.open('games-manual-modal', $('games-manual'));
   }
+  $('games-manual').addEventListener('click', () => { if (game) openManual(game); });
   $('games-manual-modal').addEventListener('rux:modal-closed', () => {
     const frame = $('games-manual-pdf');
     if (frame.src.startsWith('blob:')) URL.revokeObjectURL(frame.src.split('#')[0]);
@@ -1441,8 +1446,8 @@
   const saveBox = $('games-save-box');
   function writeSave() {
     const g = game;
-    // Saves stands in the bar for every game, its word beside its icon, so
-    // the bar's buttons keep their places: greyed where there is no save to
+    // Saves stands in the bar for every game, so the bar's buttons keep
+    // their places: greyed where there is no save to
     // choose, `none`, while one is moving, `off`, and where there is nothing
     // to say of one, `hidden`, as for a console not set up. Its words under
     // the pointer say why, but for `hidden`.
@@ -1451,14 +1456,14 @@
       hidden ||= none && !isHere(g);
       off ||= none || hidden;
       saveBox.classList.toggle('rux--dropdown--disabled', off);
-      // The field is a save's icon and the word Saves, a button of the bar
-      // as the tools beside it are; the save's name and note are under the
-      // pointer and read aloud.
+      // The field is a save's icon, a button of the bar as the tools beside
+      // it are; the save's name and note are under the pointer and read
+      // aloud.
       const field = $('games-save-pick');
       const words = [name, note].filter(Boolean).join(' · ');
       field.disabled = off;
       field.title = words || 'Saves';
-      field.querySelector('.rux--list-box__label').replaceChildren(iconOf('#m-save'), el('span', 'games-foot__word', 'Saves'), el('span', 'rux--visually-hidden', words));
+      field.querySelector('.rux--list-box__label').replaceChildren(iconOf('#m-save'), el('span', 'rux--visually-hidden', words || 'Saves'));
       if (off) window.Rux.listBox.close(saveBox);
     };
     if (stateOf(g.system) === 'away' || stateOf(g.system) === 'setting') return show('', '', { hidden: true });
@@ -1779,6 +1784,13 @@
     if (!system) return;
     const { held, most } = await padBoxes(system);
     if (turn !== padTurn) return;
+    // Controllers in the bar: its count the controllers Chrome shows the
+    // page, the icon alone while there are none.
+    const count = padsNow().length;
+    const go = $('games-pads-go');
+    $('games-pads-count').textContent = count ? String(count) : '';
+    go.setAttribute('aria-label', count ? `Controllers, ${count} connected` : 'Controllers');
+    go.title = count ? `${count} controller${count === 1 ? '' : 's'} connected` : 'Controllers';
     // A place for each controller playing, in their order, which opens its
     // map, where Set up fixes it; then one free place, which says how to
     // join, where the console has room for another player.

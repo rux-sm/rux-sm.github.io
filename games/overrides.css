@@ -28,7 +28,7 @@
    leaves it room. */
 /* Saves' dropdown is a cell of the foot, as tall as the large buttons
    beside it, 48px, where Carbon's large inline dropdown is 40px: its field
-   an icon beside its word, with no chevron, and shut, no fill of its own
+   an icon, with no chevron, and shut, no fill of its own
    and Carbon's hover for a ghost button under the pointer, as the tools
    beside it have. Open, it is one surface with its list, as Design joins
    every open inline dropdown and as Game settings is with its menu. Its
@@ -52,10 +52,10 @@
 .games-save .rux--list-box__menu-item__option { block-size: auto; min-block-size: 3rem; padding-block: var(--rux-spacing-03); display: flex; align-items: center; }
 .games-save .rux--list-box--expanded .rux--list-box__menu { max-block-size: 24rem; }
 .games-save .rux--dropdown[hidden] { display: none; }
-/* A greyed Saves, with no save to choose, has its word and icon in the
-   text colour at 55%, where Carbon's disabled colour is a quarter of it:
-   the word is there to be read. */
-.games-foot .games-save .rux--dropdown--disabled .rux--list-box__label { color: color-mix(in srgb, var(--rux-text-primary) 55%, transparent); }
+/* Controllers' popover opens from the button's own start edge, so it
+   stands over the game's pane edge to edge, where Carbon starts a popover
+   at the start 16px short of its trigger's middle. */
+.games-pads.rux--popover--top-start:not(.rux--popover--caret):not(.rux--popover--auto-align):not(.rux--popover--tab-tip) > .rux--popover > .rux--popover-content { inset-inline-start: 0; }
 /* The move has no icon, so its words stand in its middle, where Carbon
    keeps a button's words at its start with an icon's room at its end, and
    end in an ellipsis where they are longer than it. */

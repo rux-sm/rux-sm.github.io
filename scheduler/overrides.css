@@ -1190,7 +1190,7 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
 .scheduler-team__scroll {
   flex: 1 1 auto;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
   padding-block: var(--rux-spacing-03);
 }
 .scheduler-team__earlier { display: flex; margin-inline: auto; }

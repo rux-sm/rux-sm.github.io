@@ -2189,7 +2189,7 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-tip.rux--toggletip-content :is(.scheduler-tip__head, .scheduler-tip__row) { padding: 0; border: 0; }
 /* A tall tip's body scrolls with no scrollbar over its rows, as the board's
    long lists do; the row cut at its edge shows there is more. */
-.scheduler-trip-tip :is(.scheduler-tip__list, .scheduler-route) { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.scheduler-trip-tip :is(.scheduler-tip__list, .scheduler-route) { overflow-y: auto; overscroll-behavior: none; scrollbar-width: none; }
 /* A tip's count stands beside its name in the heading's own type. A row
    that is a press takes the inverse hover under the pointer and the
    inverse focus ring, and leads with its 16px icon. */
@@ -3543,7 +3543,7 @@ a.scheduler-tip__go { text-decoration: none; }
   margin: calc(-1 * var(--rux-spacing-03)) calc(-1 * var(--rux-spacing-02));
   padding: var(--rux-spacing-03) var(--rux-spacing-02);
   overflow-x: auto;
-  overscroll-behavior-inline: contain;
+  overscroll-behavior-inline: none;
   scrollbar-width: none;
 }
 .scheduler-toolbar__strip > .rux--btn { flex-shrink: 0; }
@@ -4819,7 +4819,7 @@ a.scheduler-tip__go { text-decoration: none; }
   z-index: 997;
   max-block-size: 60dvh;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
   padding-block-end: var(--scheduler-safe-bottom, 0px);
   background: var(--rux-layer-01);
   color: var(--rux-text-primary);
@@ -5131,7 +5131,7 @@ a.scheduler-tip__go { text-decoration: none; }
   flex: 1 1 auto;
   min-block-size: 0;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
   padding: var(--rux-spacing-05) 0;
 }
 .scheduler-bar-shortcuts[data-sheet="half"]:not([data-pulling]) > .scheduler-sheet__rest { visibility: hidden; }
@@ -5289,7 +5289,7 @@ a.scheduler-tip__go { text-decoration: none; }
   z-index: 1001;
   display: block;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
   background: var(--rux-layer);
   box-shadow: 0 2px 6px var(--rux-shadow);
 }
@@ -6915,7 +6915,7 @@ html[data-scheduler-takeover] {
   align-content: start;
   min-block-size: 0;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
 }
 /* Each list's pane, Tasks', Departures' and Waiting's: a region of the board like the
    roster, left of the week where data.js orders it among the open panels, on
@@ -7262,7 +7262,7 @@ html[data-scheduler-takeover] {
 .scheduler-live__panel {
   min-block-size: 0;
   overflow: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior: none;
   padding: var(--rux-spacing-05);
   background: var(--rux-background);
   border-inline-start: 1px solid var(--rux-border-subtle-01);

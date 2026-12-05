@@ -3818,3 +3818,18 @@ a.rux--header__name,
 @media (any-hover: hover) {
   [data-theme="rux-100"] .rux--link:not(.rux--link--disabled):hover { text-decoration-color: currentColor; }
 }
+
+/* NO PAGE OR PANEL STRETCHES PAST ITS END. A Mac's trackpad and a phone pull
+   a scroll past its last line and let it spring back, and the page's header,
+   a side panel's head and a modal's head and foot stand still while the
+   content moves, so the stretch tears the content away from them and shows
+   the surface behind. The page and each box Carbon scrolls inside a panel
+   stop at their edges instead. Only real scroll boxes are named: a box that
+   merely clips, as a trip bar does its words, is a scroll box to the browser
+   too, and one that refused to hand the wheel on would stop its page. */
+:root,
+.rux--side-panel--scrolls,
+.rux--modal-content,
+.rux--header-panel {
+  overscroll-behavior: none;
+}

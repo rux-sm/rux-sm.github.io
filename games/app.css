@@ -442,6 +442,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 @media (prefers-reduced-motion: reduce) { .games-game__title::before, .games-game__title::after { transition: none; } }
 .games-game__fav { flex: none; }
 .games-game__fav[hidden] { display: none; }
+/* While the picture is being framed, Done stands where Favorite does. */
+.games-game__done { flex: none; }
+.games-game__done[hidden] { display: none; }
 /* ABOUT, under the controllers: a line a fact, its name in the secondary
    text colour in a column as wide as the longest name and what it is
    beside it, 24px from it, 8px between the lines; under them More, Design's small ghost button, from
@@ -558,9 +561,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-chosen__art :is(img, video) { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; object-fit: cover; mask-image: var(--games-art-down); }
 .games-chosen__art img { object-position: var(--games-img-x, 50%) center; }
 .games-chosen__art video { object-position: var(--games-video-x, 50%) center; }
-/* The owner frames the picture by dragging it sideways: it shows it can be
-   grabbed, is held while dragged, and leaves the pane to scroll up and
-   down under a finger. */
+/* While the owner frames the picture it is dragged sideways: it shows it
+   can be grabbed, is held while dragged, and leaves the pane to scroll up
+   and down under a finger. */
 .games-chosen--frames:has(.games-chosen__art img[src]) { cursor: grab; touch-action: pan-y; }
 .games-chosen--framing { cursor: grabbing; user-select: none; }
 .games-chosen__art img:not([src]) { visibility: hidden; }

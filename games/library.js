@@ -1052,6 +1052,7 @@
     const art = $('games-chosen-art');
     if (artFor !== game) {
       artFor = game;
+      frame(false);
       waitClip();
       const g = game;
       showWhenLoaded(g, art, none => pixelsWhenSmall(R.backdrop(g, none), g.system), () => settle(art));
@@ -1066,7 +1067,7 @@
     // while the game is one.
     const fav = $('games-chosen-fav');
     const loved = Boolean(game.notes?.favourite);
-    fav.hidden = !owner;
+    fav.hidden = !owner || framing;
     fav.setAttribute('aria-pressed', String(loved));
     fav.querySelector('use').setAttribute('href', loved ? '#m-star-fill' : '#m-star');
     renderSave();
@@ -1100,15 +1101,25 @@
 
   // THE FRAMING POINT: the fan art and the clip are each cut to fill their
   // tall place, around the middle unless the game's notes say where across
-  // them, 0 their left edge and 100 their right. The owner drags the
-  // picture sideways to frame the one showing, kept as the drag ends; a
-  // double-click puts it back in the middle.
+  // them, 0 their left edge and 100 their right. Frame picture, or Frame
+  // clip while it plays, in the game's menu lets the owner drag the one
+  // showing sideways, kept as each drag ends, a double-click putting it
+  // back in the middle, until Done, Escape or another game.
   const FRAMES = { img: 'art_x', video: 'clip_x' };
+  let framing = false;
   function frameChosen() {
     const box = $('games-chosen');
     for (const [kind, key] of Object.entries(FRAMES)) box.style.setProperty(`--games-${kind}-x`, `${game?.notes?.[key] ?? 50}%`);
-    box.classList.toggle('games-chosen--frames', owner);
   }
+  function frame(on) {
+    framing = on;
+    $('games-chosen').classList.toggle('games-chosen--frames', on);
+    $('games-frame-done').hidden = !on;
+    $('games-chosen-fav').hidden = on || !owner;
+    if (on) $('games-frame-done').focus();
+  }
+  $('games-frame-done').addEventListener('click', () => frame(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && framing) frame(false); });
   // The picture or clip showing, and which of the game's notes frames it.
   function shownArt() {
     const art = $('games-chosen-art');
@@ -1119,7 +1130,7 @@
     const box = $('games-chosen');
     let drag = null;
     box.addEventListener('pointerdown', e => {
-      const shown = owner && game && e.button === 0 ? shownArt() : null;
+      const shown = framing && game && e.button === 0 ? shownArt() : null;
       const { spare } = shown ? fillOf(shown.media) : { spare: 0 };
       if (spare < 1) return;
       drag = { ...shown, g: game, spare, x: e.clientX, from: game.notes?.[shown.key] ?? 50, at: null };
@@ -1143,7 +1154,7 @@
     box.addEventListener('pointerup', end);
     box.addEventListener('pointercancel', end);
     box.addEventListener('dblclick', async () => {
-      const shown = owner && game ? shownArt() : null;
+      const shown = framing && game ? shownArt() : null;
       if (!shown || game.notes?.[shown.key] == null) return;
       const g = game;
       if (await keepNotes(g, { [shown.key]: null }) && g === game) frameChosen();
@@ -1277,7 +1288,8 @@
   // right-click on its cover, which chooses it: its patches first, each
   // ticked while on, its note as its tooltip; Favorite and Finished, ticked
   // while on, and on a disc or cartridge console Your pick, rux's mark that
-  // this printing is the one he wants; About this copy, which opens the panel on what the scan read
+  // this printing is the one he wants; Frame picture, or Frame clip, for
+  // the chosen game's where some of it is cut off; About this copy, which opens the panel on what the scan read
   // of the game; Manual, greyed where the scan kept none; Rename this save, where
   // the save in use can be named; Full screen, the owner's, ticked while
   // games open full screen; and, where any of it is here, Remove from
@@ -1290,6 +1302,9 @@
     const mine = mineOf(g);
     const s = stands(g);
     const divider = () => Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' });
+    // Framing is offered for the picture showing where any of it is cut off.
+    const shown = owner && g === game ? shownArt() : null;
+    const framable = shown && fillOf(shown.media).spare >= 1 ? shown : null;
     const patches = (owner ? r?.patches ?? [] : []).map(p => {
       const item = menuItem(menu, p.words, () => setPatch(g, r, p.name, !r.chosen[p.name]), { checked: Boolean(r.chosen[p.name]) });
       if (p.note) item.title = p.note;
@@ -1300,6 +1315,7 @@
       ...(owner ? [menuItem(menu, 'Favorite', () => mark(g, 'favourite'), { checked: Boolean(n.favourite) }),
         menuItem(menu, 'Finished', () => mark(g, 'finished'), { checked: Boolean(n.finished) }),
         ...(UPDATES.has(g.system) ? [] : [menuItem(menu, 'Your pick', () => mark(g, 'pick'), { checked: Boolean(n.pick) })])] : []),
+      ...(framable ? [menuItem(menu, framable.kind === 'video' ? 'Frame clip' : 'Frame picture', () => frame(true))] : []),
       menuItem(menu, 'About this copy', () => openGame(g, trigger, { about: true })),
       menuItem(menu, 'Manual', () => openManual(g), { off: !manual }),
       ...(own.length ? [divider(), ...own.map(p => menuItem(menu, `In ${p.name}`, () => inList(p, g),

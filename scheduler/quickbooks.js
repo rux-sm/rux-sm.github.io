@@ -324,7 +324,7 @@
     const rows = namesToSave();
     $('scheduler-quickbooks-names-rows').replaceChildren(...rows.map(r => {
       const tr = el('tr');
-      tr.append(el('td', null, r.customer.name), el('td', null, r.customer.qb_name || 'None'),
+      tr.append(el('td', null, r.customer.name), el('td', null, r.customer.qb_name || '—'),
         el('td', null, `${r.name} · ${r.count} invoice${r.count === 1 ? '' : 's'}`));
       return tr;
     }));

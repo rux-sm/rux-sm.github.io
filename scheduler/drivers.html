@@ -250,7 +250,7 @@
 
 <main id="main-content" class="rux--content scheduler-pair-page">
   <!-- ── The list ─────────────────────────────────────────────────────────
-       Centred in twelve of the sixteen columns at lg, as the quote pages are.
+       Across the frame, as every list is.
        The table has no header block: the page's h1 names it, and a second
        heading would repeat the word. drivers.js draws the rows and owns the
        sort, because the Compliance column sorts by date, not by its text. -->
@@ -284,7 +284,7 @@
               <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Drivers</span></div>
             </button>
             <button id="scheduler-drivers-tab-forms" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="scheduler-drivers-panel-forms" tabindex="-1">
-              <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Forms</span></div>
+              <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Forms to sign</span></div>
             </button>
           </div>
         </div>
@@ -401,11 +401,11 @@
 
   <!-- ── One driver ───────────────────────────────────────────────────────
        drivers.html?id=<driver id> edits a driver and drivers.html?new makes
-       one. Centred in eight of the sixteen columns at lg: one long form in
+       one. Eight of the sixteen columns at lg, from the frame's start: one long form in
        sections on its Details tab, so every unsaved change is on one tab;
        the Trips and Documents tabs save each switch as it is flipped. -->
   <div class="rux--css-grid rux--css-grid--full-width" id="scheduler-driver" hidden>
-    <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-start-5 rux--lg:col-span-8">
+    <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-8">
       <div class="rux--stack-vertical rux--stack-scale-7">
         <div class="rux--stack-vertical rux--stack-scale-3">
           <nav aria-label="Breadcrumb">
@@ -925,13 +925,13 @@
        for the form, which puts it on their link, and where each stands. A
        switch saves as it is flipped, so the view has no Save. -->
   <div class="rux--css-grid rux--css-grid--full-width" id="scheduler-form" hidden>
-    <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-start-5 rux--lg:col-span-8">
+    <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-8">
       <div class="rux--stack-vertical rux--stack-scale-7">
         <div class="rux--stack-vertical rux--stack-scale-3">
           <nav aria-label="Breadcrumb">
             <ol class="rux--breadcrumb">
               <li class="rux--breadcrumb-item"><a class="rux--link" href="drivers.html">Drivers</a></li>
-              <li class="rux--breadcrumb-item"><a class="rux--link" href="drivers.html#forms">Forms</a></li>
+              <li class="rux--breadcrumb-item"><a class="rux--link" href="drivers.html#forms">Forms to sign</a></li>
             </ol>
           </nav>
           <h1 class="rux--type-productive-heading-04" id="scheduler-form-h"></h1>

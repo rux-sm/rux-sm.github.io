@@ -871,12 +871,13 @@
   const documentsOf = trip => [...(trip.trip_documents || [])]
     .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
 
-  // A document's upload day as mm/dd/yyyy on this computer's calendar. The
-  // column is a timestamp, so `mdy` would print its UTC day.
+  // Every day a person reads, as Nov 13, 2026; numbers stay in date inputs.
+  const READ_DAY = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  // A document's upload day on this computer's calendar. The column is a
+  // timestamp, so `readDay` would print its UTC day.
   const uploadedOn = at => {
     const d = new Date(at || '');
-    return Number.isNaN(d.getTime()) ? ''
-      : d.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
+    return Number.isNaN(d.getTime()) ? '' : READ_DAY.format(d);
   };
 
   /* ── On the road, from Samsara ─────────────────────────────────────────────
@@ -4564,7 +4565,8 @@
   const pickedFileRoute = () => (fileTypeRoute && !fileTypeRoute.hidden ? fileTypeRoute.querySelector('select')?.value || null : null);
   let fileTypeDone = null;
   for (const [value, name] of [...DOC_TYPES, [DOC_OTHER, 'Something else']]) {
-    const id = `scheduler-file-type-${value.toLowerCase().replace(/\W+/g, '-')}`;
+    // Its own prefix, so a type's id never meets the dialog's other ids.
+    const id = `scheduler-file-type-pick-${value.toLowerCase().replace(/\W+/g, '-')}`;
     const wrap = el('div', 'rux--radio-button-wrapper');
     const input = el('input', 'rux--radio-button');
     input.type = 'radio';
@@ -6114,13 +6116,15 @@
      inputs show too. The string is split rather than passed to `new Date()`,
      which reads a bare date as UTC midnight and prints the day before
      anywhere west of Greenwich. */
-  const mdy = d => {
+  // A stored day, 2026-11-13, as a person reads it: Nov 13, 2026.
+  const readDay = d => {
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || '').trim());
-    return m ? `${m[2]}/${m[3]}/${m[1]}` : (d || '');
+    return m ? READ_DAY.format(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))) : (d || '');
   };
 
-  // Whole dollars: trip amounts are round, so cents would be noise on every row.
-  const usd = n => `$${Math.round(n).toLocaleString('en-US')}`;
+  /* Whole dollars when an amount is round, as trip amounts nearly always are,
+     and to the cent when it is not, so a summary never rounds money away. */
+  const usd = n => (round2(n) % 1 ? usdCents(n) : `$${Math.round(n).toLocaleString('en-US')}`);
 
   /* ── THE QUICKBOOKS DESCRIPTION ──
      The office's estimate carries one line item, and its description is the
@@ -6245,7 +6249,7 @@
       list: () => poPending, set: rows => { poPending = rows; }, redraw: () => redrawPos(),
       blank: () => ({ ref: null, amount: null, date: iso(new Date()) }),
       said: e => ({ name: e.ref ? `PO ${e.ref}` : 'PO, no reference', much: e.amount == null ? '' : usd(Number(e.amount) || 0),
-        meta: e.date ? mdy(e.date) : 'No date' }),
+        meta: e.date ? readDay(e.date) : 'No date' }),
       /* THE AMOUNT IS TYPED FROM THE PO, NEVER FILLED IN: a PO short of the
          balance is what puts the trip on PO partial, and a filled-in quote
          left standing would hide it. What the PO should cover is shown under
@@ -6273,7 +6277,7 @@
       list: () => invPending, set: rows => { invPending = rows; }, redraw: () => redrawInvoices(),
       blank: () => ({ number: null, amount: null, date: iso(new Date()) }),
       said: e => ({ name: e.number ? `Invoice ${e.number}` : 'Invoice, no number', much: e.amount == null ? '' : usd(Number(e.amount) || 0),
-        meta: e.date ? mdy(e.date) : 'No date' }),
+        meta: e.date ? readDay(e.date) : 'No date' }),
       /* The amount is typed from the invoice, never filled in, because what
          was billed can differ from the quote, and the quote is shown under
          the field to check it against. */
@@ -6297,7 +6301,7 @@
       /* The reference is in the tooltip and the fields, not the heading: it is
          looked up rather than scanned, and it would wrap the line. */
       said: e => ({ name: e.method ? `${e.method} payment` : 'Payment', much: usd(Number(e.amount) || 0),
-        meta: e.date ? mdy(e.date) : 'No date' }),
+        meta: e.date ? readDay(e.date) : 'No date' }),
       fields: (e, id) => [
         dateOne(id('date'), 'Date', e.date),
         moneyField(id('amount'), 'Amount', e.amount),
@@ -10595,8 +10599,6 @@
         editing.quoteSent = price == null ? null : { price: round2(price), on: iso(new Date()) };
         refreshDirty();
       };
-      // Whole dollars unless there are cents, as the summary's figures read.
-      const sentPrice = n => (round2(n) % 1 ? usdCents(n) : usd(n));
       const sentWarn = el('div');
       linesBody.insertBefore(sentWarn, quotedRow);
       let drawBillingList = () => {};
@@ -10611,8 +10613,8 @@
         const diff = sent && now != null ? round2(now - sent.price) : 0;
         sentWarn.hidden = !diff;
         sentWarn.replaceChildren(...(diff ? [notice('warning', 'The quote changed',
-          `Now ${sentPrice(now)}, ${sentPrice(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than the customer ${signed ? 'signed at' : 'was sent'}.`,
-          { label: `Mark ${sentPrice(now)} sent`, onClick: () => markSent(now) })] : []));
+          `Now ${usd(now)}, ${usd(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than the customer ${signed ? 'signed at' : 'was sent'}.`,
+          { label: `Mark ${usd(now)} sent`, onClick: () => markSent(now) })] : []));
         drawBillingList();
       };
       redrawQuoteSent();
@@ -10924,17 +10926,17 @@
         const sent = editing.quoteSent;
         const sentItems = sent ? [
           ...(now != null && round2(now) !== round2(sent.price)
-            ? [{ label: `Mark ${sentPrice(now)} sent`, run: () => markSent(now) }] : []),
+            ? [{ label: `Mark ${usd(now)} sent`, run: () => markSent(now) }] : []),
           { label: 'Mark not sent', danger: true, run: () => markSent(null) },
-        ] : [{ label: now == null ? 'Mark sent, once the quote has a price' : `Mark ${sentPrice(now)} sent today`,
+        ] : [{ label: now == null ? 'Mark sent, once the quote has a price' : `Mark ${usd(now)} sent today`,
           disabled: now == null, run: () => markSent(now) }];
         rows.push(step({ id: 'scheduler-f-bill-quotesent', name: 'Quote sent', done: !!sent,
-          much: sent ? sentPrice(sent.price) : '', meta: sent ? (sent.on ? mdy(sent.on) : 'No date') : 'Not sent',
+          much: sent ? usd(sent.price) : '', meta: sent ? (sent.on ? readDay(sent.on) : 'No date') : 'Not sent',
           press: row => openItemsMenu(row, sentItems, 'Quote sent') }));
         if (stepOn('contractSigned')) {
           const contract = contractNow();
           rows.push(step({ id: 'scheduler-f-bill-contract', name: 'Contract signed', done: !!contract,
-            meta: contract ? [contract.on ? mdy(contract.on) : 'No date', contract.note].filter(Boolean).join(' · ') : 'Not signed',
+            meta: contract ? [contract.on ? readDay(contract.on) : 'No date', contract.note].filter(Boolean).join(' · ') : 'Not signed',
             // A contract a draft set is marked to check until its window is Done.
             drafted: contract?.drafted, press: () => openContractDialog() }));
         }
@@ -10943,7 +10945,7 @@
           rows.push(step({ id: 'scheduler-f-bill-pos', name: 'Purchase orders', done: n > 0,
             much: poPending.some(p => p.amount != null) ? usd(sumOf(poPending)) : '',
             meta: !n ? 'None' : n > 1 ? plural(n, 'PO', 'POs')
-              : [one.ref ? `PO ${one.ref}` : 'No reference', one.date ? mdy(one.date) : 'No date'].join(' · '),
+              : [one.ref ? `PO ${one.ref}` : 'No reference', one.date ? readDay(one.date) : 'No date'].join(' · '),
             drafted: poPending.some(p => p.drafted), press: () => openEntriesDialog('po') }));
         }
         if (stepOn('invoiced')) {
@@ -10951,14 +10953,14 @@
           rows.push(step({ id: 'scheduler-f-bill-invoices', name: 'Invoices', done: n > 0,
             much: invPending.some(v => v.amount != null) ? usd(sumOf(invPending)) : '',
             meta: !n ? 'None' : n > 1 ? plural(n, 'invoice', 'invoices')
-              : [one.number ? `Invoice ${one.number}` : 'No number', one.date ? mdy(one.date) : 'No date'].join(' · '),
+              : [one.number ? `Invoice ${one.number}` : 'No number', one.date ? readDay(one.date) : 'No date'].join(' · '),
             press: () => openEntriesDialog('invoice') }));
         }
         const n = payPending.length, one = payPending[0];
         rows.push(step({ id: 'scheduler-f-bill-payments', name: 'Payments', done: n > 0,
           much: n ? usd(sumOf(payPending)) : '',
           meta: !n ? 'None' : n > 1 ? plural(n, 'payment', 'payments')
-            : [one.method || 'Payment', one.date ? mdy(one.date) : 'No date'].join(' · '),
+            : [one.method || 'Payment', one.date ? readDay(one.date) : 'No date'].join(' · '),
           press: () => openEntriesDialog('payment') }));
         billTile.replaceChildren(...rows);
         drawSummary();
@@ -17264,7 +17266,7 @@
       : null;
     const sent = editing?.quoteSent;
     body.replaceChildren(
-      ...(sent ? [el('p', 'rux--type-body-compact-01', `The customer was sent ${usdCents(sent.price)}${sent.on ? ` on ${mdy(sent.on)}` : ''}.`)] : []),
+      ...(sent ? [el('p', 'rux--type-body-compact-01', `The customer was sent ${usdCents(sent.price)}${sent.on ? ` on ${readDay(sent.on)}` : ''}.`)] : []),
       side('Now', before, add(before)),
       side('From the calculator', after, add(after)),
       ...(seats ? [el('p', 'rux--type-body-compact-01', seats)] : []),

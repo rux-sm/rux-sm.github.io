@@ -66,7 +66,7 @@
     return r.json();
   }
 
-  const US = /,\s*United States of America$/;
+  const US = /,\s*United States( of America)?$/;
   const folded = v => String(v ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
   // Metres between two points, near enough at the distances compared here.
   const apart = (a, b) => Math.hypot((a.lat - b.lat) * 111320,

@@ -481,6 +481,28 @@
       });
     view.count(shown.length, all.length);
 
+    /* A state most current documents share is said once over the table, with
+       its count, and the rows keep their mark without the words. */
+    const current = all.filter(d => !isOld(d));
+    const shared = ['ended', 'soon'].find(state =>
+      current.filter(d => statusOf(d).state === state).length * 2 > current.length);
+    const sharedCount = shared ? current.filter(d => statusOf(d).state === shared).length : 0;
+    const warning = $('scheduler-documents-warning');
+    warning.hidden = !shared;
+    warning.replaceChildren();
+    if (shared) {
+      const box = el('div', 'rux--inline-notification rux--inline-notification--warning rux--inline-notification--low-contrast');
+      box.setAttribute('role', 'status');
+      const details = el('div', 'rux--inline-notification__details');
+      const text = el('div', 'rux--inline-notification__text-wrapper');
+      text.append(el('div', 'rux--inline-notification__title',
+        `${sharedCount} of ${current.length} documents ${shared === 'ended' ? 'have expired' : 'end within 30 days'}`),
+        el('div', 'rux--inline-notification__subtitle', 'Each is marked in its row.'));
+      details.append(svgUse('#m-warning-fill', '20', '0 0 32 32', 'rux--inline-notification__icon'), text);
+      box.appendChild(details);
+      warning.appendChild(box);
+    }
+
     const body = $('scheduler-documents-rows');
     body.replaceChildren();
     if (!shown.length) {
@@ -509,7 +531,10 @@
       const mark = INDICATOR[status?.state];
       const detail = el('span', mark ? 'scheduler-pair-cell__detail rux--icon-indicator' : 'scheduler-pair-cell__detail');
       if (mark) detail.appendChild(svgUse(mark.icon, '16', '0 0 32 32', mark.cls));
-      detail.append([isOld(doc) ? 'Old copy' : null, status?.text, doc.note].filter(Boolean).join(' · '));
+      // The words of the state said over the table are left to a screen reader.
+      const quiet = status && status.state === shared;
+      if (quiet) detail.appendChild(el('span', 'rux--visually-hidden', status.text));
+      detail.append([isOld(doc) ? 'Old copy' : null, quiet ? null : status?.text, doc.note].filter(Boolean).join(' · '));
       lines.append(link, detail);
       cell.appendChild(lines);
       what.appendChild(cell);

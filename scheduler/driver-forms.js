@@ -6,7 +6,7 @@
    three places the office sets that and reads where each form stands, all
    from get_driver_forms_overview, the rule the link itself keeps:
 
-     drivers.html, the Forms tab   one row a form: how many drivers are
+     drivers.html, the Forms to sign tab   one row a form: how many drivers are
                                    asked, how many of those signed, and how
                                    many still have it to sign
      drivers.html?form=<id>        one form: Ask every driver, Download all
@@ -28,7 +28,7 @@
    language; Copy the text records the send through send_driver_forms, which
    asks for the form, keeps their link live and copies the text with that
    link in it, then opens the driver's conversation, when they have one:
-   Google Messages to paste it into, or WhatsApp with it typed in. A flagged signing heads the Forms tab
+   Google Messages to paste it into, or WhatsApp with it typed in. A flagged signing heads the Forms to sign tab
    until Mark as read, so the office reads it before a school gets it.
    ========================================================================== */
 (() => {
@@ -153,7 +153,7 @@
     return box;
   };
 
-  // -- the Forms tab: one row a form --------------------------------------------------
+  // -- the Forms to sign tab: one row a form --------------------------------------------------
   /* How many drivers a form asks, how many of those signed, and how many
      still owe it. */
   function tally(f) {
@@ -368,7 +368,7 @@
         window.Rux?.tabs?.select?.(tab.closest('[role="tablist"]'), tab);
       }
     } catch {
-      // The Forms tab stays hidden, and the list says what failed; a form's own view says so itself.
+      // The Forms to sign tab stays hidden, and the list says what failed; a form's own view says so itself.
       if (formId) report("The form didn't load. Reload the page to try again.");
     }
   })();

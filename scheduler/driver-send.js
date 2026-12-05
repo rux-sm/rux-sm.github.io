@@ -193,7 +193,7 @@
       const trip = el('a', 'rux--link', where);
       trip.href = `./?trip=${encodeURIComponent(l.trip.id)}&date=${iso(l.start)}`;
       cell(trip);
-      cell(l.bus || 'Not set');
+      cell(l.bus || '—');
       cell(roleLabel(l.role));
       const tags = el('div', 'scheduler-send__tags');
       tags.appendChild(tag(...(STATUS_TAGS[statusOf(l)] || STATUS_TAGS.off)));

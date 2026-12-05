@@ -7,7 +7,7 @@
    leg on its own, as its Tell does a leg that changed. One wording, so a
    reminder and the week's message never describe the same leg two ways. The Drivers page loads it for the address
    of a driver's link, so the link it copies is the one sent, and for the
-   text its Forms tab sends a driver their forms with.
+   text its Forms to sign tab sends a driver their forms with.
 
    IT SAYS WHICH CONVERSATION A TEXT GOES TO. A driver's texting link is the
    office's conversation with them, in Google Messages or in WhatsApp, and

@@ -169,7 +169,7 @@
     const t = tripsOf(c);
     if (t.next) return el('span', null, t.next === todayISO() ? 'Today' : longDate(t.next));
     if (t.last) return el('span', 'scheduler-pair-note', `Last ${longDate(t.last)}`);
-    return el('span', 'scheduler-pair-note', 'None');
+    return el('span', 'scheduler-pair-note', '—');
   }
 
   function drawList() {

@@ -5828,15 +5828,15 @@ html[data-scheduler-takeover] {
 .scheduler-sign-pad--signed .scheduler-sign-pad__hint { display: none; }
 .scheduler-sign-pad-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--rux-spacing-04); }
 .scheduler-sign-submit { inline-size: 100%; max-inline-size: none; }
-/* The Drivers page's Forms tab: a cell's tag, its day and its actions on one
+/* The Drivers page's Forms to sign tab: a cell's tag, its day and its actions on one
    wrapping row, and the Send window's row for each driver. */
-/* The Forms tab's line over its list, and a form's own over its drivers:
+/* The Forms to sign tab's line over its list, and a form's own over its drivers:
    what it says at the start, its Send at the end, stacked where both do not
    fit. */
 .scheduler-forms-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--rux-spacing-04) var(--rux-spacing-05); }
 .scheduler-forms-bar[hidden] { display: none; }
 .scheduler-forms-bar > p { margin: 0; }
-/* A form's row in the Forms tab: its words, how many still owe it, how
+/* A form's row in the Forms to sign tab: its words, how many still owe it, how
    many signed over a bar, and the chevron of a row that opens. On a phone
    the count and the tag stand under the words. */
 .scheduler-forms-row {
@@ -6438,7 +6438,7 @@ html[data-scheduler-takeover] {
 
 /* ── Drivers only ── */
 /* A phone keeps the medical card, the paper that runs out most often. The
-   rule names the drivers' own table, since the Forms tab's stands in the
+   rule names the drivers' own table, since the Forms to sign tab's stands in the
    same column and keeps every heading. */
 @media (max-width: 41.98rem) {
   #scheduler-drivers-table th:nth-child(2),

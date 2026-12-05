@@ -65,12 +65,8 @@ and the side nav is grouped. Nothing a page can do today is removed.
 
 - [ ] Write the shared trip row in `scheduler/pair.js` and use it on the
   driver, unit, customer, partner and contact records' Trips tabs.
-- [ ] Give every read date the one format, through one function, on the
-  Billing tab's steps, the Files tab and the driver record's trips.
-- [ ] Replace `None` and the like with the dash wherever the gap asks for
-  nothing, on the pages after the Customers list, which has it.
-- [ ] Say a warning most rows share once over the table, on Documents and
-  on the Drivers list's medical card column.
+- [ ] Say a warning most rows share once over the table on the Drivers
+  list's medical card column, as Documents does.
 - [ ] Group the side nav, in the block every page carries, once question 1
   is answered.
 - [ ] Rename the Billing tab's second section and set Miles and Driver pay

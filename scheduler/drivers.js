@@ -273,8 +273,8 @@
       who.appendChild(cell);
 
       const phone = el('td', null, showPhone(d.phone) || '—');
-      const job = el('td', null, [EMPLOYMENT[d.employment_type] || 'Not set', d.priority ? `Priority ${d.priority}` : null]
-        .filter(Boolean).join(' · '));
+      const job = el('td', null, [EMPLOYMENT[d.employment_type], d.priority ? `Priority ${d.priority}` : null]
+        .filter(Boolean).join(' · ') || '—');
       tr.append(who, phone, job, ...PAPERS.map(column => paperCell(d, column)));
       body.appendChild(tr);
     }

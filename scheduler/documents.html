@@ -252,8 +252,7 @@
 
 <main id="main-content" class="rux--content scheduler-pair-page">
   <!-- ── The list ─────────────────────────────────────────────────────────
-       Centred in twelve of the sixteen columns at lg, as the other page pairs
-       are. documents.js draws the rows and owns the search and the sort. A
+       Across the frame, as every list is. documents.js draws the rows and owns the search and the sort. A
        row opens its file in a new tab; Edit opens its facts. -->
   <div class="rux--css-grid rux--css-grid--full-width" id="scheduler-documents-list">
     <div class="rux--css-grid-column rux--col-span-100">
@@ -272,6 +271,10 @@
             </div>
           </div>
         </div>
+
+        <!-- A warning most rows share, said once with its count; documents.js
+             fills it and the rows keep their mark without the words. -->
+        <div id="scheduler-documents-warning" hidden></div>
 
         <section class="rux--data-table-container" id="scheduler-documents-table" aria-labelledby="scheduler-documents-h" hidden>
           <section class="rux--table-toolbar" role="group" aria-label="Table actions">
@@ -342,10 +345,9 @@
 
   <!-- ── One document ─────────────────────────────────────────────────────
        documents.html?id=<document id> edits a document's facts or replaces
-       its file, and documents.html?new uploads one. Centred in eight of the
-       sixteen columns at lg, as the other page pairs are. -->
+       its file, and documents.html?new uploads one. Eight of the sixteen columns at lg, from the frame's start, as the other page pairs are. -->
   <div class="rux--css-grid rux--css-grid--full-width" id="scheduler-document" hidden>
-    <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-start-5 rux--lg:col-span-8">
+    <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-8">
       <div class="rux--stack-vertical rux--stack-scale-7">
         <div class="rux--stack-vertical rux--stack-scale-3">
           <nav aria-label="Breadcrumb">
@@ -499,7 +501,7 @@
        section 1; Open writes the lines onto the ticked drivers'
        signed copies in one PDF. Centred as the record is. -->
   <div class="rux--css-grid rux--css-grid--full-width" id="scheduler-documents-fill" hidden>
-    <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-start-5 rux--lg:col-span-8">
+    <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-8">
       <form class="rux--stack-vertical rux--stack-scale-7" id="scheduler-documents-fill-form" novalidate autocomplete="off">
         <div class="rux--stack-vertical rux--stack-scale-3">
           <h1 class="rux--type-productive-heading-04" id="scheduler-documents-fill-h">Driver forms</h1>

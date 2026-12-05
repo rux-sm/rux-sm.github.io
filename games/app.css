@@ -369,6 +369,11 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    place's blend stays clean. */
 .games-console--toned .games-games__scroll { background: linear-gradient(to bottom, color-mix(in srgb, var(--games-tone-shade) var(--games-tone-reach, 0%), transparent), transparent) 0 var(--games-place) / 100% 11rem no-repeat local; }
 .games-console--toned .games-console__logo .games-mark { filter: brightness(0) invert(1); }
+/* A logo drawn two ways keeps its colours for the small one and its cut
+   lines for the white one: brand/wordmarks/ marks each with data-mark. */
+.games-mark [data-mark="plain"] { display: none; }
+.games-console--toned .games-console__logo .games-mark [data-mark="plain"] { display: inline; }
+.games-console--toned .games-console__logo .games-mark [data-mark="colour"] { display: none; }
 .games-option--logo { position: relative; inline-size: 100%; block-size: 100%; padding: var(--rux-spacing-06); }
 /* The logo is placed over its place, not laid out in it, so the place's
    size is the pane's and no logo's. Every logo is one height, so none

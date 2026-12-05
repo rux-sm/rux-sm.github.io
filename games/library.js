@@ -2264,8 +2264,9 @@
     }
     if (plays(g.system)) await download(g, thenPlay); else render();
   }
-  // PLAY, the one way a game starts. A connected controller that needs a fix
-  // stops it first, and the strip offers Fix it or Play anyway. An emulator
+  // PLAY, the one way a game starts. With no controller on, or a connected
+  // one that needs a fix, it stops first, and the strip offers Try again or
+  // Fix it, and Play anyway. An emulator
   // that counts controllers by place has every controller after player 1's
   // turned off before the game opens and on again once it has, so they
   // connect in player order. Saves that cannot be brought stop it, and the
@@ -2299,6 +2300,15 @@
     starting = keyOf(g);
     renderGo();
     try {
+      // An emulator finds its controllers only as the game opens, so one
+      // turned on after Play is never seen: with none on, Play waits for one.
+      if (!how.padsAnyway && (await R.helper?.controllers?.().catch(() => null))?.length === 0) {
+        sfx.no();
+        say('No controller is on. Turn one on, then press Try again.', { ms: LONG, answers: [
+          ['Try again', () => play(g, how)],
+          ['Play anyway', () => play(g, { ...how, padsAnyway: true })]] });
+        return;
+      }
       if (!how.padsAnyway) {
         const mode = R.pads.modeOf(g.system, g);
         const needs = (await padBoxes(mode)).held.map((h, i) => [i + 1, h]).filter(([, h]) => h?.status.fix);

@@ -48,7 +48,7 @@
 }
 
 /* A game in the table opens in the side panel. */
-.games-game { cursor: pointer; }
+.games-table-row { cursor: pointer; }
 .games-size { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
 th.games-size .rux--table-header-label { justify-content: flex-end; }
 

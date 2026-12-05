@@ -98,7 +98,7 @@
     for (const g of list) {
       const s = stands(g);
       const mark = MARK[s.state];
-      const tr = el('tr', 'games-game');
+      const tr = el('tr', 'games-table-row');
       tr.tabIndex = 0;
       tr.append(el('td', '', g.title), el('td', '', R.systemName(g.system)), el('td', '', g.region ?? ''),
         el('td', '', g.formats.join(' + ').toUpperCase()), el('td', 'games-size', R.size(mac ? s.done : g.size)));

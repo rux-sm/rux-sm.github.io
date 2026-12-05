@@ -286,8 +286,6 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-lists__row > .games-list { flex: 1; inline-size: auto; min-inline-size: 0; }
 .games-list__icon img { inline-size: 100%; block-size: 100%; object-fit: cover; }
 .games-lists__field { min-block-size: var(--games-row); display: grid; align-items: center; }
-.games-lists__row--ask { align-items: center; gap: var(--rux-spacing-02); min-block-size: var(--games-row); padding-inline-start: var(--rux-spacing-03); }
-.games-lists__ask { flex: 1; min-inline-size: 0; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .games-pane__move { flex: none; }
 .games-list { inline-size: 100%; min-block-size: var(--games-row); display: flex; align-items: center; gap: var(--rux-spacing-04); padding: var(--rux-spacing-03); background: transparent; border: 0; border-radius: 0; color: var(--rux-text-primary); font: inherit; text-align: start; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-list:hover { background: var(--rux-background-hover); }
@@ -388,6 +386,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-console__logo--list { border-block-end: 1px solid var(--rux-border-subtle-01); }
 .games-option--list { inline-size: 100%; gap: var(--rux-spacing-05); padding: var(--rux-spacing-06) var(--rux-spacing-05); }
 .games-option--list > .games-list__icon { inline-size: 5rem; block-size: 5rem; }
+/* Rename's field stands in the name's place, as wide as a long name. */
+.games-option__field { flex: 1; min-inline-size: 0; max-inline-size: 30rem; }
+.games-games__field { margin-block-end: var(--rux-spacing-05); max-inline-size: 30rem; }
 .games-option--list > .games-option__name { font-size: var(--rux-heading-04-font-size); font-weight: var(--rux-heading-04-font-weight); line-height: var(--rux-heading-04-line-height); letter-spacing: var(--rux-heading-04-letter-spacing); }
 /* THE SMALL LOGO, at the start of the row over the covers once the one
    over it has scrolled away, so the wall still says whose games these

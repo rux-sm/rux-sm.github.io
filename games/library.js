@@ -415,9 +415,14 @@
       delete label.dataset.console;
       label.className = 'games-console__logo games-console__logo--list';
       label.title = '';
-      const line = el('span', 'games-option games-option--list');
-      line.append(listPicture(list), el('span', 'games-option__name', list.name));
-      redraw(label, line);
+      // Rename puts a field in the name's place, left standing while it is typed in.
+      if (naming !== list.id || !label.querySelector('.games-option__field')) {
+        const line = el('span', 'games-option games-option--list');
+        const name = naming === list.id ? el('span', 'games-option__field') : el('span', 'games-option__name', list.name);
+        if (naming === list.id) name.append(field(list.name, typed => renameList(list, typed), { large: true }));
+        line.append(listPicture(list), name);
+        redraw(label, line);
+      }
       redraw(badge, listPicture(list));
     } else {
       label.dataset.console = chosen;
@@ -670,25 +675,25 @@
   // how many games it holds, the chosen one pressed, each with its first
   // game's picture, its own where one was uploaded; its menu, Rename, its
   // line of words, its picture, and Delete, is the wall's while it is
-  // chosen. New, beside their label, Rename and the words put a field in the row's place,
-  // which Return or leaving it keeps and Escape drops; Delete asks in the
-  // row first. The rows stand again only when what they are has changed,
-  // and are changed where they stand otherwise.
-  let naming = null, wording = null, dropping = null;
+  // chosen. New, beside their label, puts a field at the rows' end; Rename
+  // puts one in the playlist's name over its covers, and its words one where
+  // they stand; Return or leaving a field keeps it and Escape drops it.
+  // Delete asks in a window first. The rows stand again only when what they
+  // are has changed, and are changed where they stand otherwise.
+  let naming = null, wording = null;
   const warn = text => (helper ? sayNo(text) : R.notice(text));
   const saved = async (run, after) => {
     try { await run(); } catch (error) { console.error(error); warn('That did not save. Try again.'); return; }
     after();
   };
-  // A field in a row's place, for a playlist's name or its line of words:
-  // `keep` is handed what was typed, trimmed, where it has changed; a name
-  // is never empty nor another playlist's, and words may be emptied.
-  function field(value, keep, { label = 'Playlist name', max = 60, words = false } = {}) {
-    const li = el('li', 'games-lists__field');
+  // A field for a playlist's name or its line of words: `keep` is handed
+  // what was typed, trimmed, where it has changed; a name is never empty
+  // nor another playlist's, and words may be emptied.
+  function field(value, keep, { label = 'Playlist name', max = 60, words = false, large = false } = {}) {
     const item = el('div', 'rux--form-item rux--text-input-wrapper');
     const outer = el('div', 'rux--text-input__field-outer-wrapper');
     const inner = el('div', 'rux--text-input__field-wrapper');
-    const input = el('input', 'rux--text-input rux--layout--size-md');
+    const input = el('input', `rux--text-input ${large ? 'rux--layout--size-lg' : 'rux--layout--size-md'}`);
     Object.assign(input, { type: 'text', autocomplete: 'off', maxLength: max, value });
     input.setAttribute('aria-label', label);
     let over = false;
@@ -697,8 +702,8 @@
       over = true;
       naming = wording = null;
       const typed = input.value.trim();
-      if (!kept || typed === value || (!typed && !words)) { renderLists(); return; }
-      if (!words && own.some(p => p.name === typed)) { warn('A playlist has that name already.'); renderLists(); return; }
+      if (!kept || typed === value || (!typed && !words)) { renderGames(); return; }
+      if (!words && own.some(p => p.name === typed)) { warn('A playlist has that name already.'); renderGames(); return; }
       keep(typed);
     };
     input.addEventListener('keydown', e => {
@@ -709,9 +714,8 @@
     inner.append(input);
     outer.append(inner);
     item.append(outer);
-    li.append(item);
     queueMicrotask(() => { input.focus(); input.select(); });
-    return li;
+    return item;
   }
   const newList = name => saved(async () => { own.push(await R.data.addPlaylist(name, own.length)); }, renderLists);
   const renameList = (p, name) => saved(() => R.data.setPlaylist(p.id, { name }), () => { p.name = name; renderGames(); });
@@ -722,7 +726,17 @@
   const pictureList = (p, g) => saved(() => R.data.setPlaylist(p.id, { art_system: g.system, art_title: g.title }),
     () => { Object.assign(p, { art_system: g.system, art_title: g.title }); renderLists(); renderConsole(); });
   const dropList = p => saved(async () => { if (ownArt.has(p.id)) await R.data.dropPlaylistArt(p.id); await R.data.dropPlaylist(p.id); },
-    () => { own = own.filter(o => o !== p); ownArt.delete(p.id); dropping = null; renderGames(); });
+    () => { own = own.filter(o => o !== p); ownArt.delete(p.id); renderGames(); });
+  // Delete asks in its window, Cancel first under the keys, as Carbon's
+  // danger modal does; its Delete button holds the playlist it asked about.
+  let asked = null;
+  function askDrop(p) {
+    asked = p;
+    $('games-drop-h').textContent = `Delete ${p.name}?`;
+    window.Rux.modal.open('games-drop-modal');
+  }
+  $('games-drop-go').addEventListener('click', () => { const p = asked; asked = null; window.Rux.modal.close('games-drop-modal'); if (p) dropList(p); });
+  $('games-drop-modal').addEventListener('rux:modal-closed', () => { asked = null; });
   // A PICTURE OF ONE'S OWN for a playlist, chosen from this Mac's files: it
   // is drawn no larger than 512px on its longer side and sent as a JPEG, in
   // place of any the playlist had, and stands for the playlist until it is
@@ -746,16 +760,16 @@
     pick.click();
   }
   const dropArt = p => saved(() => R.data.dropPlaylistArt(p.id), () => { ownArt.delete(p.id); renderLists(); renderConsole(); });
-  $('games-list-new').addEventListener('click', () => { naming = 'new'; wording = dropping = null; renderLists(); });
+  $('games-list-new').addEventListener('click', () => { naming = 'new'; wording = null; renderLists(); });
   function openListMenu(p, trigger) {
     const menu = $('games-list-menu');
     if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
     menu.setAttribute('aria-label', p.name);
-    menu.replaceChildren(menuItem(menu, 'Rename', () => { naming = p.id; wording = dropping = null; renderLists(); }),
-      menuItem(menu, p.words ? 'Change its words' : 'Add a line of words', () => { wording = p.id; naming = dropping = null; renderLists(); }),
+    menu.replaceChildren(menuItem(menu, 'Rename', () => { naming = p.id; wording = null; renderGames(); }),
+      menuItem(menu, p.words ? 'Change its words' : 'Add a line of words', () => { wording = p.id; naming = null; renderGames(); }),
       menuItem(menu, ownArt.has(p.id) ? 'Change the picture' : 'Upload a picture', () => uploadArt(p)),
       ...(ownArt.has(p.id) ? [menuItem(menu, 'Remove the picture', () => dropArt(p))] : []),
-      menuItem(menu, 'Delete', () => { dropping = p.id; naming = wording = null; renderLists(); }, { danger: true }));
+      menuItem(menu, 'Delete', () => askDrop(p), { danger: true }));
     window.Rux.menu.open(menu, trigger);
   }
   // A game put in a playlist, at its end, or taken out of it.
@@ -797,26 +811,19 @@
     } else if (first) mark.append(R.backdrop(first, () => mark.append(iconOf('#m-list')))); else mark.append(iconOf('#m-list'));
     return mark;
   }
+  function newField() {
+    const li = el('li', 'games-lists__field');
+    li.append(field('', newList));
+    return li;
+  }
   function renderLists() {
     const rows = $('games-lists');
-    const said = JSON.stringify([Boolean(helper), own.map(p => [p.id, p.name, ownArt.get(p.id) ?? (pictureOf(p) && keyOf(pictureOf(p)))]), naming, wording, dropping]);
+    const said = JSON.stringify([Boolean(helper), own.map(p => [p.id, p.name, ownArt.get(p.id) ?? (pictureOf(p) && keyOf(pictureOf(p)))]), naming === 'new']);
     if (said !== listsSaid) {
       listsSaid = said;
       rows.replaceChildren(...own.map(p => {
         const id = p.id, words = p.name;
-        if (naming === id) return field(p.name, name => renameList(p, name));
-        if (wording === id) return field(p.words ?? '', words => wordList(p, words), { label: 'Playlist words', max: 200, words: true });
         const li = el('li', 'games-lists__row');
-        if (dropping === id) {
-          li.classList.add('games-lists__row--ask');
-          const yes = el('button', 'rux--btn rux--btn--danger--ghost rux--layout--size-sm', 'Delete');
-          const no = el('button', 'rux--btn rux--btn--ghost rux--layout--size-sm', 'Keep');
-          yes.type = no.type = 'button';
-          yes.addEventListener('click', () => dropList(p));
-          no.addEventListener('click', () => { dropping = null; renderLists(); });
-          li.append(el('span', 'games-lists__ask', `Delete ${p.name}?`), yes, no);
-          return li;
-        }
         const b = el('button', 'games-list');
         b.type = 'button';
         b.dataset.list = id;
@@ -827,7 +834,7 @@
         b.addEventListener('click', () => chooseList(id));
         li.append(b);
         return li;
-      }), ...(naming === 'new' ? [field('', newList)] : []));
+      }), ...(naming === 'new' ? [newField()] : []));
     }
     for (const b of rows.querySelectorAll('[data-list]')) {
       const n = listOf(b.dataset.list).length;
@@ -840,10 +847,19 @@
     renderConsole();
     renderLists();
     $('games-games-h').textContent = playlist ? ownOf(playlist).name : R.systemName(chosen);
-    // A playlist's line of words stands over its covers.
+    // A playlist's line of words stands over its covers, and the field for
+    // them in its place, left standing while it is typed in.
     const line = $('games-games-words');
-    line.textContent = ownOf(playlist)?.words ?? '';
-    line.hidden = !line.textContent;
+    const list = ownOf(playlist);
+    const typing = line.previousElementSibling?.matches('.games-games__field') ? line.previousElementSibling : null;
+    if (typing && wording !== list?.id) typing.remove();
+    if (!typing && wording && wording === list?.id) {
+      const box = el('div', 'games-games__field');
+      box.append(field(list.words ?? '', words => wordList(list, words), { label: 'Playlist words', max: 200, words: true }));
+      line.before(box);
+    }
+    line.textContent = list?.words ?? '';
+    line.hidden = !line.textContent || wording === list?.id;
     // A playlist holding no games says how one is put in, where its covers would be.
     const none = $('games-games-none');
     none.textContent = playlist ? `No games yet. Put one in from a game's menu, under In ${ownOf(playlist).name}.` : '';

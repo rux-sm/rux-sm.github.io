@@ -388,6 +388,25 @@
      right-click on its cover, filled and opened by library.js. -->
 <ul id="games-game-menu" class="rux--menu rux--menu--with-selectable-items rux--layer-two" role="menu" aria-label="Game" tabindex="-1"></ul>
 <ul id="games-list-menu" class="rux--menu rux--layer-two" role="menu" aria-label="Playlist" tabindex="-1"></ul>
+<!-- Delete, from a playlist's menu: Carbon's danger modal, which asks before
+     the playlist goes. library.js names it in the heading. -->
+<div class="rux--layer-one rux--modal" id="games-drop-modal" role="presentation">
+  <div role="dialog" aria-modal="true" aria-labelledby="games-drop-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm">
+    <div class="rux--modal-header">
+      <h2 class="rux--modal-header__heading" id="games-drop-h">Delete playlist?</h2>
+      <div class="rux--modal-close-button">
+        <button type="button" class="rux--modal-close" aria-label="Close" data-rux-close>
+          <svg class="rux--modal-close__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="rux--modal-content"><p>Its games stay in the library.</p></div>
+    <div class="rux--modal-footer">
+      <button type="button" class="rux--btn rux--btn--secondary" data-rux-close autofocus>Cancel</button>
+      <button type="button" class="rux--btn rux--btn--danger" id="games-drop-go">Delete</button>
+    </div>
+  </div>
+</div>
 <!-- Search, from the header's button: any game by its title, from search.js. -->
 <div class="rux--layer-one rux--modal" id="games-search-modal" role="presentation">
   <div role="dialog" aria-modal="true" aria-labelledby="games-search-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm">

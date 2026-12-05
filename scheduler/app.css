@@ -2995,7 +2995,8 @@ a.scheduler-tip__go { text-decoration: none; }
 /* THE BAND: a trip out on the road wears its times as a strip across its
    whole top, in the time row's place, so the bar keeps its height. It runs
    to the bar's edges and corners, a row high and the bar's top padding with
-   it, in the success green, amber when the bus is late back, and with No
+   it less 4px, which stand between it and the destination so the tags there
+   have air above them as on any bar, in the success green, amber when the bus is late back, and with No
    signal its own colour's darker step, in its own ink; its words, in
    dark ink of the band's hue, stand in today's column, a day wide, as the
    other rows' do, its padding taking up the rest of the bar either side.
@@ -3006,8 +3007,8 @@ a.scheduler-tip__go { text-decoration: none; }
   --scheduler-band-at: max(0px, calc(var(--scheduler-today, 0) * var(--scheduler-live-day) - var(--scheduler-cut-start, 0px)));
   --scheduler-band-day: calc(var(--scheduler-live-day) - var(--scheduler-gap) - var(--scheduler-gap-clear) - 2 * var(--scheduler-bar-pad-inline));
   max-inline-size: none;
-  block-size: calc(var(--scheduler-row-h) + var(--scheduler-bar-pad-block));
-  margin: calc(-1 * var(--scheduler-bar-pad-block)) calc(-1 * var(--scheduler-pad-end)) 0 calc(-1 * var(--scheduler-pad-start));
+  block-size: calc(var(--scheduler-row-h) + var(--scheduler-bar-pad-block) - var(--rux-spacing-02));
+  margin: calc(-1 * var(--scheduler-bar-pad-block)) calc(-1 * var(--scheduler-pad-end)) var(--rux-spacing-02) calc(-1 * var(--scheduler-pad-start));
   padding-inline: calc(var(--scheduler-pad-start) + var(--scheduler-band-at)) calc(var(--scheduler-pad-end) + max(0px, 100% - var(--scheduler-band-at) - var(--scheduler-band-day)));
   border-radius: var(--scheduler-bar-radius, 0) var(--scheduler-bar-radius, 0) 0 0;
   background: linear-gradient(to right, color-mix(in srgb, var(--scheduler-band-now) 75%, #000) var(--scheduler-head-start),

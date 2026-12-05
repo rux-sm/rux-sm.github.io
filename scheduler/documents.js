@@ -96,10 +96,26 @@
      list by it: the longest ended first, then the soonest to end, then those
      with no end date. */
   const statusOf = doc => window.SchedulerDocumentStatus.of(doc);
+  /* A copy made out to someone else, as a certificate naming a customer as
+     its holder is, is handed out and ends without asking anything of the
+     office, so only the rest are to renew: the office's own papers, a
+     driver's and a partner's. */
+  const madeOut = doc => !!(doc.holder || doc.customer_id) && !doc.driver_id && !doc.partner_id;
+  const toRenew = doc => !isOld(doc) && !madeOut(doc) && ['ended', 'soon'].includes(statusOf(doc).state);
   // Each status icon written out whole, so the class sweep can read it.
   const INDICATOR = {
     ended: { cls: 'rux--icon-indicator--failed', icon: '#m-error-fill' },
     soon: { cls: 'rux--icon-indicator--caution-minor', icon: '#m-warning-fill' },
+  };
+  /* A small gray tag with its words, and the status icon of its state when
+     there is one: a row's state, or a kind's count to renew. */
+  const stateTag = (words, state) => {
+    const tag = el('span', 'rux--tag rux--tag--gray rux--tag--sm rux--layout--size-sm');
+    const mark = INDICATOR[state];
+    if (mark) tag.appendChild(svgUse(mark.icon, '16', '0 0 32 32', `rux--tag__custom-icon ${mark.cls}`));
+    tag.appendChild(el('span', 'rux--tag__label', words));
+    tag.title = words;
+    return tag;
   };
 
   // A file's ten-minute link, or '' when the bucket will not sign one.
@@ -467,37 +483,44 @@
     return folded(q).split(' ').filter(Boolean).every(word => hay.includes(word));
   };
 
+  /* The kinds folded open, by kind id. Every kind starts shut, and a search
+     opens every kind it finds, but those folded shut while it is typed. */
+  const opened = new Set();
+  const shutInSearch = new Set();
+  let lastQuery = '';
+  const keyOf = doc => String(doc.kind_id ?? '');
+
   function drawList() {
     const { query, sortKey, sortDir } = view;
+    if (query !== lastQuery) shutInSearch.clear();
+    lastQuery = query;
     const showOld = $('scheduler-documents-old').checked;
     const all = documents.filter(d => showOld || !isOld(d));
-    const shown = all
-      .filter(d => matches(d, query))
-      .sort((a, b) => {
-        if (sortDir === 'none') return byKind(a, b);
-        const r = SORTS[sortKey](a, b);
-        if (r) return sortDir === 'descending' ? -r : r;
-        return byKind(a, b);
-      });
+    /* The rows under each kind follow the sort; sorting by Document turns
+       the kinds round and keeps their rows in name order. */
+    const rowOrder = (a, b) => {
+      if (sortDir === 'none' || sortKey === 'kind') return byKind(a, b);
+      const r = SORTS[sortKey](a, b);
+      return r ? (sortDir === 'descending' ? -r : r) : byKind(a, b);
+    };
+    const shown = all.filter(d => matches(d, query)).sort(rowOrder);
     view.count(shown.length, all.length);
 
-    /* A state most current documents share is said once over the table, with
-       its count, and the rows keep their mark without the words. */
-    const current = all.filter(d => !isOld(d));
-    const shared = ['ended', 'soon'].find(state =>
-      current.filter(d => statusOf(d).state === state).length * 2 > current.length);
-    const sharedCount = shared ? current.filter(d => statusOf(d).state === shared).length : 0;
+    // Over the table, how many documents are to renew, when any are.
+    const renew = all.filter(toRenew);
+    const ended = renew.filter(d => statusOf(d).state === 'ended').length;
     const warning = $('scheduler-documents-warning');
-    warning.hidden = !shared;
+    warning.hidden = !renew.length;
     warning.replaceChildren();
-    if (shared) {
+    if (renew.length) {
       const box = el('div', 'rux--inline-notification rux--inline-notification--warning rux--inline-notification--low-contrast');
       box.setAttribute('role', 'status');
       const details = el('div', 'rux--inline-notification__details');
       const text = el('div', 'rux--inline-notification__text-wrapper');
       text.append(el('div', 'rux--inline-notification__title',
-        `${sharedCount} of ${current.length} documents ${shared === 'ended' ? 'have expired' : 'end within 30 days'}`),
-        el('div', 'rux--inline-notification__subtitle', 'Each is marked in its row.'));
+        `${renew.length} ${renew.length === 1 ? 'document' : 'documents'} to renew`),
+        el('div', 'rux--inline-notification__subtitle',
+          [ended && `${ended} expired`, renew.length - ended && `${renew.length - ended} ending within 30 days`].filter(Boolean).join(', ')));
       details.append(svgUse('#m-warning-fill', '20', '0 0 32 32', 'rux--inline-notification__icon'), text);
       box.appendChild(details);
       warning.appendChild(box);
@@ -513,59 +536,107 @@
       body.appendChild(tr);
       return;
     }
+
+    // One band for each kind, in name order, its documents under it when open.
+    const groups = new Map();
     for (const doc of shown) {
-      const tr = el('tr', 'scheduler-pair-row');
-      tr.dataset.open = doc.id;
-
-      const what = el('td');
-      const cell = el('div', 'scheduler-pair-cell');
-      const lines = el('div', 'scheduler-pair-cell__lines');
-      const link = el('a', 'scheduler-pair-cell__name', kindOf(doc)?.name || 'Document');
-      link.href = `documents.html?open=${encodeURIComponent(doc.id)}`;
-      link.target = '_blank';
-      link.rel = 'noopener';
-      /* Under the kind, whether it is in force, with the status icon where a
-         part is ending or has ended, then the note. An old copy says only that
-         it is old. */
-      const status = isOld(doc) ? null : statusOf(doc);
-      const mark = INDICATOR[status?.state];
-      const detail = el('span', mark ? 'scheduler-pair-cell__detail rux--icon-indicator' : 'scheduler-pair-cell__detail');
-      if (mark) detail.appendChild(svgUse(mark.icon, '16', '0 0 32 32', mark.cls));
-      // The words of the state said over the table are left to a screen reader.
-      const quiet = status && status.state === shared;
-      if (quiet) detail.appendChild(el('span', 'rux--visually-hidden', status.text));
-      detail.append([isOld(doc) ? 'Old copy' : null, quiet ? null : status?.text, doc.note].filter(Boolean).join(' · '));
-      lines.append(link, detail);
-      cell.appendChild(lines);
-      what.appendChild(cell);
-
-      const who = el('td');
-      const [first, ...rest] = whoOf(doc);
-      if (first) {
-        const wl = el('div', 'scheduler-pair-cell__lines');
-        wl.appendChild(el('span', null, first));
-        if (rest.length) wl.appendChild(el('span', 'scheduler-pair-cell__detail', rest.join(' · ')));
-        who.appendChild(wl);
-      } else {
-        who.appendChild(el('span', 'scheduler-pair-note', '—'));
-      }
-
-      const ends = el('td', 'scheduler-documents-ends');
-      ends.appendChild(el('span', isOld(doc) ? 'scheduler-pair-note' : null, doc.ends_on ? longDay(doc.ends_on) : '—'));
-
-      const act = el('td', 'scheduler-documents-act');
-      const edit = el('a', 'rux--link', 'Edit');
-      edit.href = `documents.html?id=${encodeURIComponent(doc.id)}`;
-      act.appendChild(edit);
-
-      tr.append(what, who, ends, act);
-      body.appendChild(tr);
+      if (!groups.has(keyOf(doc))) groups.set(keyOf(doc), []);
+      groups.get(keyOf(doc)).push(doc);
     }
+    const keys = [...groups.keys()].sort((x, y) =>
+      folded(kindOf(groups.get(x)[0])?.name).localeCompare(folded(kindOf(groups.get(y)[0])?.name)));
+    if (sortKey === 'kind' && sortDir === 'descending') keys.reverse();
+
+    for (const key of keys) {
+      const docs = groups.get(key);
+      const open = query ? !shutInSearch.has(key) : opened.has(key);
+      const head = el('tr', 'scheduler-documents-group');
+      const th = el('th');
+      th.colSpan = 4;
+      const button = el('button', 'scheduler-documents-group__button');
+      button.type = 'button';
+      button.dataset.group = key;
+      button.setAttribute('aria-expanded', String(open));
+      button.append(svgUse('#m-keyboard_arrow_right', '16', '0 0 16 16', 'scheduler-documents-group__chevron'),
+        el('span', 'scheduler-documents-group__name', kindOf(docs[0])?.name || 'Document'),
+        el('span', 'scheduler-documents-group__count', String(docs.length)));
+      const due = docs.filter(toRenew);
+      if (due.length) {
+        button.appendChild(stateTag(`${due.length} to renew`,
+          due.some(d => statusOf(d).state === 'ended') ? 'ended' : 'soon'));
+      }
+      th.appendChild(button);
+      head.appendChild(th);
+      body.appendChild(head);
+      if (open) for (const doc of docs) body.appendChild(rowOf(doc));
+    }
+  }
+
+  /* A document's row: its kind, then under it its state as a tag, with the
+     status icon when it is to renew, and its note. An old copy says only
+     that it is old. */
+  function rowOf(doc) {
+    const tr = el('tr', 'scheduler-pair-row');
+    tr.dataset.open = doc.id;
+
+    const what = el('td');
+    const cell = el('div', 'scheduler-pair-cell');
+    const lines = el('div', 'scheduler-pair-cell__lines');
+    const link = el('a', 'scheduler-pair-cell__name', kindOf(doc)?.name || 'Document');
+    link.href = `documents.html?open=${encodeURIComponent(doc.id)}`;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    const status = isOld(doc) ? null : statusOf(doc);
+    const tagged = status && (status.state === 'ended' || status.state === 'soon');
+    const words = [isOld(doc) ? 'Old copy' : null, status?.state === 'ok' ? status.text : null, doc.note].filter(Boolean).join(' · ');
+    lines.appendChild(link);
+    if (tagged || words) {
+      const detail = el('span', 'scheduler-pair-cell__detail scheduler-documents-state');
+      if (tagged) detail.appendChild(stateTag(status.text, toRenew(doc) ? status.state : null));
+      if (words) detail.append(words);
+      lines.appendChild(detail);
+    }
+    cell.appendChild(lines);
+    what.appendChild(cell);
+
+    const who = el('td');
+    const [first, ...rest] = whoOf(doc);
+    if (first) {
+      const wl = el('div', 'scheduler-pair-cell__lines');
+      wl.appendChild(el('span', null, first));
+      if (rest.length) wl.appendChild(el('span', 'scheduler-pair-cell__detail', rest.join(' · ')));
+      who.appendChild(wl);
+    } else {
+      who.appendChild(el('span', 'scheduler-pair-note', '—'));
+    }
+
+    const ends = el('td', 'scheduler-documents-ends');
+    ends.appendChild(el('span', isOld(doc) ? 'scheduler-pair-note' : null, doc.ends_on ? longDay(doc.ends_on) : '—'));
+
+    const act = el('td', 'scheduler-documents-act');
+    const edit = el('a', 'rux--link', 'Edit');
+    edit.href = `documents.html?id=${encodeURIComponent(doc.id)}`;
+    act.appendChild(edit);
+
+    tr.append(what, who, ends, act);
+    return tr;
   }
 
   // Search and sort. A row's click opens its file in a new tab, as its name does.
   const view = pair.table({ sortKey: 'kind', draw: drawList });
+  // A kind's band folds it open or shut.
   $('scheduler-documents-rows')?.addEventListener('click', e => {
+    const group = e.target.closest('button[data-group]');
+    if (group) {
+      const key = group.dataset.group;
+      const set = view.query ? shutInSearch : opened;
+      if (!set.delete(key)) set.add(key);
+      drawList();
+      // The band is drawn again, so focus goes back to it, its ring only for a key.
+      $('scheduler-documents-rows').querySelector(`button[data-group="${CSS.escape(key)}"]`)
+        ?.focus(e.detail ? { focusVisible: false } : undefined);
+      return;
+    }
     const tr = e.target.closest('tr[data-open]');
     if (!tr || e.target.closest('a')) return;
     window.open(`documents.html?open=${encodeURIComponent(tr.dataset.open)}`, '_blank', 'noopener');

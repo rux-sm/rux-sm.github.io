@@ -10,7 +10,7 @@
 
    SchedulerDocumentStatus.of(doc, today) answers { state, text, rank }:
    state is 'ok', 'soon', 'ended', or 'none' for a document with no end date;
-   text is what the row says; rank sorts by how soon it ends.
+   text is what the row says, with the day each named part ends or ended; rank sorts by how soon it ends.
    ========================================================================== */
 (() => {
   'use strict';
@@ -36,6 +36,19 @@
     return doc.ends_on ? [{ name: '', ends_on: String(doc.ends_on).slice(0, 10) }] : [];
   }
 
+  /* One phrase for each day, soonest first, its parts named together:
+     "Auto ends Nov 2, umbrella ends Nov 9", or "Workers' comp expired Sep 20". */
+  function phrases(parts, today, verb, verbs) {
+    const days = [...new Set(parts.map(p => p.ends_on))].sort();
+    return days.map((day, i) => {
+      const names = parts.filter(p => p.ends_on === day).map(p => p.name).filter(Boolean);
+      const when = day === today ? 'today' : shortDay(day);
+      const phrase = names.length ? `${together(names)} ${names.length > 1 ? verbs : verb} ${when}`
+        : `${verb.charAt(0).toUpperCase()}${verb.slice(1)} ${when}`;
+      return i ? phrase.charAt(0).toLowerCase() + phrase.slice(1) : phrase;
+    }).join(', ');
+  }
+
   function of(doc, today = iso(new Date())) {
     const parts = partsOf(doc);
     if (!parts.length) return { state: 'none', text: '', rank: Infinity };
@@ -44,23 +57,10 @@
     const rank = Math.min(...parts.map(left));
 
     const ended = parts.filter(p => left(p) < 0);
-    if (ended.length) {
-      const names = ended.map(p => p.name).filter(Boolean);
-      return { state: 'ended', text: names.length ? `${together(names)} expired` : 'Expired', rank };
-    }
+    if (ended.length) return { state: 'ended', text: phrases(ended, today, 'expired', 'expired'), rank };
 
     const soon = parts.filter(p => left(p) <= WARN_DAYS);
-    if (soon.length) {
-      // One phrase for each day, soonest first: "Auto ends Nov 2, umbrella ends Nov 9".
-      const days = [...new Set(soon.map(p => p.ends_on))].sort();
-      const text = days.map((day, i) => {
-        const names = soon.filter(p => p.ends_on === day).map(p => p.name).filter(Boolean);
-        const when = day === today ? 'today' : shortDay(day);
-        const phrase = names.length ? `${together(names)} end${names.length > 1 ? '' : 's'} ${when}` : `Ends ${when}`;
-        return i ? phrase.charAt(0).toLowerCase() + phrase.slice(1) : phrase;
-      }).join(', ');
-      return { state: 'soon', text, rank };
-    }
+    if (soon.length) return { state: 'soon', text: phrases(soon, today, 'ends', 'end'), rank };
 
     return { state: 'ok', text: 'Up to date', rank };
   }

@@ -1354,7 +1354,8 @@
   $('games-chosen-fav').addEventListener('click', () => { if (game) mark(game, 'favourite'); });
   // MANUAL, in the bar: the chosen game's manual in a window headed by the
   // game's name, a page at a time, in Chrome's own PDF viewer without its
-  // toolbar, its address let go when the window closes;
+  // toolbar, which a button beside the close opens in a tab of its own
+  // with it; its address let go when the window closes;
   // greyed where the scan kept none, and while that is being asked.
   async function renderManual(g) {
     const b = $('games-manual');
@@ -1375,6 +1376,10 @@
     window.Rux.modal.open('games-manual-modal', $('games-manual'));
   }
   $('games-manual').addEventListener('click', () => { if (game) openManual(game); });
+  $('games-manual-tab').addEventListener('click', () => {
+    const url = $('games-manual-pdf').src.split('#')[0];
+    if (url) window.open(url, '_blank', 'noopener');
+  });
   $('games-manual-modal').addEventListener('rux:modal-closed', () => {
     const frame = $('games-manual-pdf');
     if (frame.src.startsWith('blob:')) URL.revokeObjectURL(frame.src.split('#')[0]);

@@ -1076,7 +1076,7 @@
       const newest = g.match?.newest ?? null;
       const text = `Version ${versionName(g, have)}`;
       if (newest == null) return { text };
-      return newest > have ? { text: `${text} · ${versionName(g, newest)} is out`, warn: true } : { text: `${text} · newest` };
+      return newest > have ? { text: `${text} · update available`, warn: true } : { text: `${text} · up to date` };
     }
     const printing = g.title.match(/\((Rev \w+|v\d[\d.]*)\)/)?.[1];
     return printing ? { text: printing } : null;
@@ -1425,13 +1425,14 @@
     if (!game) return;
     const inWay = stateOf(game.system) === 'away' && !isHere(game) ? `Download sets up the ${R.systemName(game.system)} too`
       : stands(game).state === 'failed' ? stands(game).error : '';
-    const { facts } = info.get(keyOf(game)) ?? {};
+    const { facts, description } = info.get(keyOf(game)) ?? {};
     $('games-foot-by').textContent = $('games-foot-by').title = (paneShown() ? '' : barSaid) || inWay || (facts?.developer ?? '');
     // ABOUT, in the game's pane: when it was last played and for how long
-    // in all, how many saves it has, its version, genre and players, a line
-    // each and only those there is something to say of, so a game never
-    // played and with no save says neither; the rest is behind More, in
-    // the side panel.
+    // in all, how many saves it has, its version, genre, year and players, a
+    // line each and only those there is something to say of, so a game never
+    // played and with no save says neither; under them the start of its
+    // description, where it has one; the rest is behind More, in the side
+    // panel.
     const day = d => new Date(d).toDateString();
     const kept = Math.max(allOf(mineOf(game)).length, saves.filter(s => s.system === game.system && s.game === game.title).length);
     const lines = [
@@ -1440,6 +1441,7 @@
       ['Saves', kept ? String(kept) : null],
       ['Version', versionOf(game)?.text.replace(/^Version /, '')],
       ['Genre', facts?.genre],
+      ['Year', facts?.year],
       ['Players', facts?.players],
     ].filter(([, value]) => value != null && value !== '');
     $('games-about-list').replaceChildren(...lines.map(([label, value]) => {
@@ -1447,6 +1449,8 @@
       row.append(el('dt', '', label), el('dd', '', String(value)));
       return row;
     }));
+    $('games-about-words').textContent = description ?? '';
+    $('games-about-words').hidden = !description;
   }
   $('games-about-more').addEventListener('click', e => { if (game) openGame(game, e.currentTarget, { about: true }); });
   // A save's row in Saves, as a controller's is in Controllers: its kind of

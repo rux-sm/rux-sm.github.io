@@ -449,6 +449,11 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-about__row dt { color: var(--rux-text-secondary); }
 .games-about__row dd { color: var(--rux-text-primary); overflow-wrap: anywhere; }
 .games-about__more { margin-block: var(--rux-spacing-03) var(--rux-spacing-05); }
+/* Under the facts, the start of the game's description, three lines at
+   most and cut with an ellipsis, 16px under them; the rest is in the side
+   panel behind More. */
+.games-about__words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: var(--rux-spacing-05) var(--rux-spacing-05) 0; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
+.games-about__words[hidden] { display: none; }
 .games-game__name { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-heading-compact-02-font-size); font-weight: var(--rux-heading-compact-02-font-weight); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); color: var(--rux-text-primary); }
 @container style(--rux-color-scheme: dark) { .games-game__name { color: var(--games-white); } }
 /* In one column, under 56rem, the consoles' pane is as tall as what it
@@ -513,7 +518,15 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-skel-pick { display: block; block-size: var(--games-row); }
 .games-skel-pick--tool { flex: none; inline-size: var(--games-row); }
 .games-skel-pick--word { flex: 1 1 var(--games-row); min-inline-size: 0; }
-.games-skel-name { display: block; inline-size: min(12rem, 100%); block-size: 1.75rem; margin: 0; }
+.games-skel-name { display: block; inline-size: min(12rem, 100%); block-size: 1rem; margin: 0; }
+/* The game's pane while it loads: its screen, its logo and two lines in
+   About in their places, so nothing moves when the game comes, and no More
+   to press before there is anything behind it. */
+.games-skel-screen { display: block; inline-size: auto; block-size: auto; aspect-ratio: 4 / 3; margin: var(--rux-spacing-05) var(--rux-spacing-05) 0; border-radius: var(--frame-radius-item, 0px); }
+.games-skel-logo { display: block; inline-size: 60%; block-size: 5rem; margin: var(--rux-spacing-05) auto 0; }
+.games-skel-line { display: block; inline-size: 70%; margin: 0 var(--rux-spacing-05) var(--rux-spacing-03); }
+.games-skel-line + .games-skel-line { inline-size: 45%; margin-block-end: var(--rux-spacing-05); }
+.games-library:not(.games-library--loading) :is(.games-skel-screen, .games-skel-logo, .games-skel-line), .games-library--loading .games-about__more { display: none; }
 /* A player's row while it loads, and a console's cell, a block in its middle. */
 .games-skel-pad { block-size: var(--games-row); display: flex; align-items: center; padding-inline: var(--rux-spacing-05); }
 .games-skel-pad__icon { inline-size: 2rem; block-size: 2rem; }

@@ -304,9 +304,8 @@
 
 /* THE DAY BAND holds the days' header cells in one row, laid out as a grid
    of its own on the board's day columns, so a change in the rows below never
-   lays the cells out again, whatever the strip's length. On Maintenance,
-   whose board scrolls with the page, it is in the grid and stuck to its
-   top as Design's `frame-sticky`, filled with the band's own surface and
+   lays the cells out again, whatever the strip's length. On Maintenance
+   it is in the grid and stuck to the week's top as Design's `frame-sticky`, filled with the band's own surface and
    with its shadow once bars pass under it. */
 .scheduler-corner,
 .scheduler-days {
@@ -5569,10 +5568,12 @@ html[data-scheduler-takeover] {
 .scheduler-week--static .scheduler-bar { cursor: pointer; }
 .scheduler-week--static .scheduler-oos { pointer-events: auto; cursor: pointer; }
 .scheduler-week--static .scheduler-oos:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
-/* It sits in a page that scrolls, above the recent changes, so it takes its
-   full height and hands the wheel on to the page. The schedule's own pane caps
-   its height and keeps the wheel, because there the board fills the window. */
-.scheduler-week--static { max-block-size: none; overscroll-behavior-y: auto; }
+/* It sits in a page that scrolls, above the recent changes, and is as tall
+   as the window under the shell header at most, so its day band stays at its
+   top while the buses scroll under it: a box that scrolls sideways scrolls
+   up and down too, so the band can stick only inside it, never to the page.
+   It hands the wheel on to the page at its top and foot. */
+.scheduler-week--static { max-block-size: max(24rem, calc(100dvh - 3rem - 2 * var(--rux-spacing-05))); overscroll-behavior-y: auto; }
 /* No toolbar stands over this week to carry its top corners, so it rounds all
    four itself where the theme rounds its surfaces. */
 .scheduler-week--static { border-radius: var(--scheduler-surface-radius, 0); }

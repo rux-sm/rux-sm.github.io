@@ -498,7 +498,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 
 /* THE CHOSEN GAME'S PICTURE, from the pane's edge to edge, running up
    under the game's row so the pane's top is the picture's, tall, as
-   Spotify's pane stands its art: 3 wide by 4 tall, the fan art, and the
+   Spotify's pane stands a Canvas: 9 wide by 14.5 tall, the fan art, and the
    clip once it plays, each filling it and cut at its sides, around the
    middle unless the game's framing point says where across it; faded
    into the pane's own fill as Spotify lays its fill over a Canvas: at its
@@ -559,7 +559,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* The picture's frame rounds its top corners with the tile's; it holds
    no height of its own where there is no picture. */
 .games-chosen__frame { position: relative; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
-.games-chosen:has(.games-chosen__art img[src]) .games-chosen__frame { aspect-ratio: 3 / 4; }
+.games-chosen:has(.games-chosen__art img[src]) .games-chosen__frame { aspect-ratio: 9 / 14.5; }
 .games-chosen__art { position: absolute; inset: 0; }
 .games-chosen__art :is(img, video) { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; object-fit: cover; mask-image: var(--games-art-down); }
 .games-chosen__art img { object-position: var(--games-img-x, 50%) center; }

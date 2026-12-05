@@ -1352,8 +1352,9 @@
   }
   $('games-chosen-settings').addEventListener('click', e => { if (game) openGameMenu(game, e.currentTarget); });
   $('games-chosen-fav').addEventListener('click', () => { if (game) mark(game, 'favourite'); });
-  // MANUAL, in the bar: the chosen game's manual across the window, in
-  // Chrome's own PDF viewer, its address let go when the window closes;
+  // MANUAL, in the bar: the chosen game's manual in a window headed by the
+  // game's name, a page at a time, in Chrome's own PDF viewer without its
+  // toolbar, its address let go when the window closes;
   // greyed where the scan kept none, and while that is being asked.
   async function renderManual(g) {
     const b = $('games-manual');
@@ -1369,8 +1370,8 @@
     const url = await R.manual(g).catch(error => { console.error(error); return null; });
     if (!url) { sayNo('The manual could not be opened. Try again.'); return; }
     say('');
-    $('games-manual-label').textContent = nameOf(g);
-    $('games-manual-pdf').src = `${url}#view=Fit`;
+    $('games-manual-h').textContent = nameOf(g);
+    $('games-manual-pdf').src = `${url}#toolbar=0&view=Fit`;
     window.Rux.modal.open('games-manual-modal', $('games-manual'));
   }
   $('games-manual').addEventListener('click', () => { if (game) openManual(game); });

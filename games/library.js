@@ -118,32 +118,26 @@
     return !min ? '' : min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`;
   };
   // A console's games as the wall lists them, in the order Sort has: the
-  // playlist's own; those here first, then the server's, favourites leading
-  // each; favourites first; A to Z; the one played last first; the one
-  // played longest first; or by the year the scan looked up, the oldest
-  // first and those with none last. Games level in an order stand A to Z,
-  // as `games` is sorted.
-  const SORTS = [['order', 'Playlist order'], ['here', 'Installed first'], ['favourite', 'Favorites first'],
-    ['name', 'A to Z'], ['played', 'Last played'], ['most', 'Most played'], ['year', 'Year']];
+  // playlist's own; A to Z; the one played last first; the one played
+  // longest first; or by the year the scan looked up, the oldest first and
+  // those with none last. Games level in an order stand A to Z, as `games`
+  // is sorted. Installed and favourites are Show's, which picks them out.
+  const SORTS = [['order', 'Playlist order'], ['name', 'A to Z'], ['played', 'Last played'], ['most', 'Most played'], ['year', 'Year']];
   const yearOf = g => Number(info.get(keyOf(g))?.facts?.year) || Infinity;
   const ORDERS = {
-    here: (a, b) => hereFirst(a, b) || favouriteFirst(a, b),
-    favourite: (a, b) => favouriteFirst(a, b),
     name: (a, b) => a.title.localeCompare(b.title),
     played: (a, b) => playedAt(b).localeCompare(playedAt(a)),
     most: (a, b) => secondsOf(b) - secondsOf(a),
     year: (a, b) => yearOf(a) - yearOf(b),
   };
-  // Sort offers Playlist order in a playlist and Installed first where the
-  // helper says what is here. Until one is chosen the wall stands in the
-  // first of those, and a chosen order the wall no longer offers gives way
-  // to it, so the name at the row's end is always the order shown.
+  // Sort offers Playlist order in a playlist. Until one is chosen the wall
+  // stands in the first it offers, and a chosen order the wall no longer
+  // offers gives way to it, so the name under the pointer is always the
+  // order shown.
   let sorting = null;
-  const sortsNow = () => SORTS.filter(([id]) => (id === 'order' ? Boolean(playlist) : id === 'here' ? Boolean(helper) : true));
+  const sortsNow = () => SORTS.filter(([id]) => id !== 'order' || Boolean(playlist));
   const sortNow = () => (sorting && sortsNow().some(([id]) => id === sorting) ? sorting : sortsNow()[0][0]);
-  const inOrder = system => gamesOf(system).sort(ORDERS[sortNow()] ?? ORDERS.here);
-  const hereFirst = (a, b) => Number(isHere(b)) - Number(isHere(a));
-  const favouriteFirst = (a, b) => Number(Boolean(b.notes?.favourite)) - Number(Boolean(a.notes?.favourite));
+  const inOrder = system => gamesOf(system).sort(ORDERS[sortNow()]);
   // THE PLAYLISTS are the account's own, read once after the page shows:
   // each a name and its games, of any console, in the order they were put
   // in, which the wall keeps until Sort has another.
@@ -876,16 +870,7 @@
     if (lastShown !== at || !all.some(test)) showing = 'all';
     renderShow(all);
     const shown = showing === 'all' ? all : all.filter(test);
-    const items = shown.map(coverItem);
-    // Under Installed first, one line parts the games on this Mac from the
-    // rest, where the wall holds both.
-    const from = helper && sortNow() === 'here' ? shown.findIndex(g => !isHere(g)) : -1;
-    if (from > 0) {
-      const line = el('li', 'games-games__break');
-      line.append(el('span', '', 'Not on this Mac'), el('span', 'games-games__break-count', String(shown.length - from)));
-      items.splice(from, 0, line);
-    }
-    redraw(ul, ...items);
+    redraw(ul, ...shown.map(coverItem));
     oneStop();
     if (lastShown !== at) {
       ul.parentElement.scrollTop = 0;

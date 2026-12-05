@@ -460,11 +460,6 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-games__list--wide { --games-cover: 9.5rem; }
 @container wall (min-width: 52rem) { .games-games__list { --games-cover-by: 1.25; } }
 @container wall (min-width: 60rem) { .games-games__list { --games-cover-by: 1.5; } }
-/* Under Installed first one line parts the games on this Mac from the
-   rest: across the whole wall, under a rule in the subtle border's colour,
-   `Not on this Mac` in the secondary text colour beside how many. */
-.games-games__break { grid-column: 1 / -1; display: flex; align-items: baseline; gap: var(--rux-spacing-03); padding-block-start: var(--rux-spacing-03); border-block-start: 1px solid var(--rux-border-subtle-01); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
-.games-games__break-count { color: var(--rux-text-helper); }
 /* A playlist's games are of every console, so each cover keeps its own
    console's box shape: the covers of a row are one width and the row is as
    tall as the tallest of them, which they stand on the foot of, as boxes of

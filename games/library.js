@@ -1029,6 +1029,9 @@
   // Each game's facts and description by its key, as the scan looked them up,
   // read once after the page shows.
   let info = new Map();
+  // The consoles made for widescreen TVs, whose screen in the game's pane
+  // is 16 wide by 9 tall rather than 4 by 3.
+  const WIDESCREEN = new Set(['wiiu', 'switch']);
   function renderChosen() {
     if (!helper || !game) return;
     const art = $('games-chosen-art');
@@ -1038,12 +1041,12 @@
       waitClip();
       const g = game;
       showWhenLoaded(g, art, none => pixelsWhenSmall(R.backdrop(g, none), g.system), () => settle(art));
+      $('games-chosen').classList.toggle('games-chosen--wide', WIDESCREEN.has(g.system));
       drawLogos();
       renderManual(g);
       $('games-chosen-name').textContent = $('games-chosen-name').title = nameOf(g);
       $('games-foot-name').textContent = $('games-foot-name').title = nameOf(g);
     }
-    $('games-chosen').classList.toggle('games-chosen--away', !isHere(game));
     frameChosen();
     writeFacts();
     // Favorite, the owner's mark beside the game's name, its star filled

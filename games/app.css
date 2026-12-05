@@ -486,11 +486,12 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 }
 
 /* THE CHOSEN GAME'S PICTURE, a screen under the game's row: 4 wide by 3
-   tall, the shape the older consoles' games were made for, 16px in from
+   tall, the shape the older consoles' games were made for, and 16 by 9 for
+   the Wii U and Switch, made for widescreen TVs, 16px in from
    the pane's sides, the theme's corner for an item, the fan art and the
    clip once it plays each filling it whole and cut at its sides, around
    the middle unless the game's framing point says where across it; none
-   where libretro has none, and faded where this Mac lacks the game. Under
+   where libretro has none. Under
    it the game's logo, 80px tall at most and as wide as the pane less 16px
    at each side, centred, casting a soft shadow in the theme's shadow
    colour so it stands off the pane. */
@@ -523,7 +524,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--games-box, 3 / 4); border-radius: var(--frame-radius-item, 0px); }
 /* The screen holds no height of its own where there is no picture. */
 .games-chosen__frame { position: relative; overflow: hidden; border-radius: var(--frame-radius-item, 0px); pointer-events: none; }
-.games-chosen:has(.games-chosen__art img[src]) .games-chosen__frame { aspect-ratio: 4 / 3; margin: var(--rux-spacing-05) var(--rux-spacing-05) 0; background: var(--rux-layer-02); }
+.games-chosen--wide .games-chosen__frame { --games-screen: 16 / 9; }
+.games-chosen:has(.games-chosen__art img[src]) .games-chosen__frame { aspect-ratio: var(--games-screen, 4 / 3); margin: var(--rux-spacing-05) var(--rux-spacing-05) 0; background: var(--rux-layer-02); }
 .games-chosen__art { position: absolute; inset: 0; }
 .games-chosen__art :is(img, video) { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
 .games-chosen__art img { object-position: var(--games-img-x, 50%) center; }
@@ -544,7 +546,6 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-chosen__art img { transition: opacity 110ms cubic-bezier(0.2, 0, 1, 0.9); }
 .games-chosen__art--clip video { opacity: 1; }
 .games-chosen__art--clip img { opacity: 0; }
-.games-chosen--away .games-chosen__art:not(.games-chosen__art--clip) img, .games-chosen--away .games-chosen__art--clip video { opacity: .45; }
 /* THE CHOSEN GAME'S BAR, Design's bar at the window's foot, on the page:
    three parts across the window, as far in from its sides as the panes
    are, the Library's gap, so its ends line up with theirs, the outer two of

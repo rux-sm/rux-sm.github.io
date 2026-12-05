@@ -86,13 +86,16 @@
    a soft shadow in the theme's shadow colour falls 4px under it, as a music
    player's header does, so the rows passing under read as under it. Both
    come and go on Carbon's productive curve over fast-02. How tall it is and
-   what it holds are the app's. */
+   what it holds are the app's. A row that stands above its scroller rather
+   than in it, `data-frame-sticky-for`, does not stick, and stands over the
+   box below so its shadow falls on it. */
 .frame-sticky {
   position: sticky;
   inset-block-start: 0;
   z-index: 1;
   transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 110ms cubic-bezier(0.2, 0, 0.38, 0.9);
 }
+.frame-sticky[data-frame-sticky-for] { position: relative; }
 .frame-sticky[data-stuck] {
   background-color: var(--frame-sticky-fill, var(--rux-layer-01));
   box-shadow: 0 .25rem .75rem -.25rem var(--rux-shadow);

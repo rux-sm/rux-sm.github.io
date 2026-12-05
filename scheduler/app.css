@@ -338,6 +338,7 @@
   block-size: 2rem;
   overflow: clip;
   background: var(--scheduler-band-surface);
+  --frame-sticky-fill: var(--scheduler-band-surface);
   border-block: var(--scheduler-band-rule-w) solid var(--rux-border-subtle-01);
 }
 .scheduler-band > :is(.scheduler-corner, .scheduler-days) { position: relative; flex: none; z-index: auto; }
@@ -4083,6 +4084,10 @@ a.scheduler-tip__go { text-decoration: none; }
    board's does, so a pull at the list's top bounces the drivers under it. It
    is a grid on the pane's own columns. */
 .scheduler-avail__days { flex: none; display: grid; }
+/* Both bands are `frame-sticky` rows for the box below them, and their shadow
+   falls over that box's sticky bus heads and driver tiles, 3 and 2, and
+   under a trip's shortcuts card, 6, which stands over the day header. */
+:is(.scheduler-band, .scheduler-avail__days)[data-frame-sticky-for] { z-index: 4; }
 
 .scheduler-avail__name,
 .scheduler-avail__cell,

@@ -66,7 +66,8 @@ for. The scheduler's document panel and Emu's two side panes use it.
 
 **Every sticky header is `frame-sticky`,** from the same file, with
 `js/frame-sticky.js`: see-through until something scrolls under it, then
-filled with a soft shadow, never an app's own line or shadow.
+filled with a soft shadow, never an app's own line or shadow. A band above
+its scroller names it, `data-frame-sticky-for="<id>"`, as the scheduler's do.
 
 **Do not start from `sink/ui-shell.html`.** It is the same shell in a 22rem
 sandbox, so its header and nav are positioned for a specimen rather than a page.

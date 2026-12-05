@@ -11,13 +11,22 @@
    lower, under a picture, is marked only once it reaches the top, and a row
    that starts at the top is marked once anything moves under it.
 
-   EVERY ROW ON THE PAGE, WHENEVER IT COMES. Each `frame-sticky` is found as
-   it is added, and every row is read again when anything on the page
-   scrolls and when the window resizes, so a scroller that only starts to
-   scroll once the page has loaded is never missed. A row's scroller is the
-   nearest ancestor that clips up and down, as the browser's sticky takes
-   it, else the page. A page that moves a scroller itself without a scroll
-   event, or changes what stands above a row, calls `Rux.frameSticky.sync()`.
+   A ROW ABOVE ITS SCROLLER names it: `data-frame-sticky-for="<id>"` marks a
+   row that stands outside what scrolls, over the box with that id, stuck
+   whenever that box has scrolled at all.
+
+   WHAT A SCROLL COSTS. A row's scroller is found once, as the row is added,
+   as the nearest ancestor that clips up and down, the way the browser's
+   sticky takes it, else the page. A scroll then reads only the rows of the
+   box that scrolled, once a frame, and writes a row only when it changes;
+   a scroll of any box no row belongs to reads nothing. Rows are found
+   again when the window resizes, and a page that moves a scroller without
+   a scroll event, or moves a row to another scroller, calls
+   `Rux.frameSticky.sync()`.
+
+   WHY A SCRIPT. Chrome's `scroll-state(stuck)` query styles only what is
+   inside the stuck row, cannot see a box beside it, and Safari and Firefox
+   lack it, so one script serves every row and every browser alike.
    ========================================================================== */
 
 /* BEHAVIOUR: derived · rux's own, after the header of a music player's
@@ -25,35 +34,89 @@
 (() => {
   'use strict';
   const ROW = '.frame-sticky';
-  const rows = new Set();
+  const PAGE = document;
+  /* Each row's box and how it reads; each box's rows. */
+  const rows = new Map();
+  const byBox = new Map();
+  const seen = new WeakSet();
+  const due = new Set();
+  let frame = 0;
 
   const scrollerOf = row => {
     for (let el = row.parentElement; el && el !== document.body; el = el.parentElement) {
       const { overflowY } = getComputedStyle(el);
       if (overflowY === 'auto' || overflowY === 'scroll' || overflowY === 'hidden') return el;
     }
-    return null;
+    return PAGE;
   };
 
+  function place(row) {
+    const old = rows.get(row);
+    if (old) byBox.get(old.box)?.delete(row);
+    const id = row.dataset.frameStickyFor;
+    const box = id ? document.getElementById(id) || PAGE : scrollerOf(row);
+    const inset = id ? 0 : parseFloat(getComputedStyle(row).insetBlockStart) || 0;
+    rows.set(row, { box, above: !!id, inset });
+    if (!byBox.has(box)) byBox.set(box, new Set());
+    byBox.get(box).add(row);
+  }
+
   function read(row) {
-    const box = scrollerOf(row);
-    const scrolled = box ? box.scrollTop > 0 : window.scrollY > 0;
-    const top = box ? box.getBoundingClientRect().top + box.clientTop : 0;
-    const at = top + (parseFloat(getComputedStyle(row).insetBlockStart) || 0);
-    row.toggleAttribute('data-stuck', scrolled && row.getBoundingClientRect().top <= at + 0.5);
+    const { box, above, inset } = rows.get(row);
+    const page = box === PAGE;
+    const scrolled = page ? window.scrollY > 0 : box.scrollTop > 0;
+    let stuck = scrolled;
+    if (stuck && !above) {
+      const top = page ? 0 : box.getBoundingClientRect().top + box.clientTop;
+      stuck = row.getBoundingClientRect().top <= top + inset + 0.5;
+    }
+    if (stuck !== row.hasAttribute('data-stuck')) row.toggleAttribute('data-stuck', stuck);
+  }
+
+  function drop(row) {
+    byBox.get(rows.get(row).box)?.delete(row);
+    rows.delete(row);
+  }
+
+  function readBox(box) {
+    for (const row of byBox.get(box) || []) row.isConnected ? read(row) : drop(row);
   }
 
   function sync() {
-    for (const row of rows) {
-      if (!row.isConnected) { rows.delete(row); continue; }
+    for (const row of [...rows.keys()]) {
+      if (!row.isConnected) { drop(row); continue; }
+      place(row);
       read(row);
     }
   }
 
   function add(row) {
     if (rows.has(row)) return;
-    rows.add(row);
+    place(row);
     read(row);
+  }
+
+  /* A box no row was placed in, scrolling for the first time, may be one a
+     row's scroller became after the row came, or one a row names that was
+     replaced: those rows are placed again, once. */
+  function adopt(box) {
+    seen.add(box);
+    for (const row of [...rows.keys()]) {
+      const named = row.dataset.frameStickyFor;
+      if (named ? named === box.id : box.contains(row)) place(row);
+    }
+    return !!byBox.get(box)?.size;
+  }
+
+  function onScroll(e) {
+    const box = e.target === document || e.target === document.documentElement ? PAGE : e.target;
+    if (!byBox.get(box)?.size && (seen.has(box) || !adopt(box))) return;
+    due.add(box);
+    frame ||= requestAnimationFrame(() => {
+      frame = 0;
+      for (const b of due) readBox(b);
+      due.clear();
+    });
   }
 
   const scan = root => {
@@ -64,7 +127,7 @@
   new MutationObserver(list => {
     for (const m of list) for (const n of m.addedNodes) if (n.nodeType === 1) scan(n);
   }).observe(document.documentElement, { childList: true, subtree: true });
-  document.addEventListener('scroll', sync, { capture: true, passive: true });
+  document.addEventListener('scroll', onScroll, { capture: true, passive: true });
   window.addEventListener('resize', sync, { passive: true });
 
   window.Rux = window.Rux || {};

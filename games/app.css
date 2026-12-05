@@ -430,11 +430,11 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    on a dark theme in white, Spotify's ink, on one line, cut short with an ellipsis, 16px
    in from the pane's edge, and at its end Favorite, Design's small ghost
    icon button, its star filled while the game is one. At the pane's top it
-   stands over the picture, which runs up under it, on a wash of the pane's
-   fill fading down so the name reads over any picture; once the pane
-   scrolls it takes the pane's fill and a line in the subtle border's
-   colour along its foot, on Carbon's productive curve over fast-02. */
-.games-game__title { position: sticky; inset-block-start: 0; z-index: 1; display: flex; align-items: center; gap: var(--rux-spacing-03); block-size: var(--games-title); padding-inline: var(--rux-spacing-05) var(--rux-spacing-03); min-inline-size: 0; background: linear-gradient(to bottom, color-mix(in srgb, var(--rux-layer-01) 70%, transparent), transparent); }
+   stands over the picture, which runs up under it, its top faded so the
+   name reads over any picture; once the pane scrolls it takes the pane's
+   fill and a line in the subtle border's colour along its foot, on
+   Carbon's productive curve over fast-02. */
+.games-game__title { position: sticky; inset-block-start: 0; z-index: 1; display: flex; align-items: center; gap: var(--rux-spacing-03); block-size: var(--games-title); padding-inline: var(--rux-spacing-05) var(--rux-spacing-03); min-inline-size: 0; }
 .games-game__title::before, .games-game__title::after { content: ""; position: absolute; opacity: 0; transition: opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-game__title::before { inset: 0; z-index: -1; background: var(--rux-layer-01); border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; }
 .games-game__title::after { inset: auto 0 0; block-size: 1px; background: var(--rux-border-subtle-01); }
@@ -500,8 +500,11 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    under the game's row so the pane's top is the picture's, tall, as
    Spotify's pane stands its art: 3 wide by 4 tall, the fan art, and the
    clip once it plays, each filling it and cut at its sides, around the
-   middle unless the game's framing point says where across it; fading
-   over its last two fifths into the pane's own fill; none where libretro has none, and the art faded
+   middle unless the game's framing point says where across it; faded
+   into the pane's own fill as Spotify lays its fill over a Canvas: at its
+   top 85% faded, clear by 30% down, and clear again until 55% down, 80%
+   faded at 72% and whole by 90%, the picture made see-through rather than
+   covered, so it fades into any theme's fill; none where libretro has none, and the art faded
    where this Mac lacks the game. On its foot the game's logo, 120px
    tall at most and as wide as the pane less 16px at each side, so a wide
    logo meets the sides and a square one stands as tall as a wide one is
@@ -509,7 +512,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    hides less of the picture, casting a soft shadow in the theme's shadow
    colour so it stands off it; where there is no picture it stands 16px
    under the row. The picture and the logo share one cell. */
-.games-chosen { --games-art-down: linear-gradient(to bottom, rgb(0 0 0) 60%, transparent); position: relative; z-index: 0; min-inline-size: 0; border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; display: grid; grid-template-areas: "hero"; }
+.games-chosen { --games-art-down: linear-gradient(to bottom, rgb(0 0 0 / .15), rgb(0 0 0) 30% 55%, rgb(0 0 0 / .2) 72%, transparent 90%); position: relative; z-index: 0; min-inline-size: 0; border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; display: grid; grid-template-areas: "hero"; }
 .games-chosen > * { grid-area: hero; min-inline-size: 0; }
 .games-chosen__logo { align-self: end; position: relative; block-size: 7.5rem; margin: var(--rux-spacing-05) var(--rux-spacing-05) 0; pointer-events: none; }
 .games-chosen:has(.games-chosen__art img[src]) { padding-block-end: 2.5rem; }

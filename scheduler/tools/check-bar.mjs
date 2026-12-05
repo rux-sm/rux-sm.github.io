@@ -197,9 +197,9 @@ expect('a split\'s drop-off points down and its pickup up, its arrows saying whi
 expect('three buses: counted in a tag, and the third needs a bus',
   drawn('trip-bar', 'More than one bus').map(b => [text(b, '.scheduler-bar__tags > .scheduler-bar__count'), text(b, '.scheduler-bar__crew')]),
   [['3', 'Marco'], ['3', 'Lena'], ['3', 'Needs a bus']]);
-expect('three routes: each bar\'s route name leads the customer\'s, the destination stands alone',
-  drawn('trip-bar', 'More than one route').map(b => [text(b, '.scheduler-bar__dest > :first-child'), text(b, '.scheduler-bar__client .scheduler-bar__group'), [...b.querySelector('.scheduler-bar__client .scheduler-bar__run').childNodes].at(-1)?.textContent]),
-  [['San Antonio', 'Riverbend HS', 'Riverbend School District'], ['San Antonio', 'Oakmont HS', 'Riverbend School District'], ['San Antonio', 'Westlake HS', 'Riverbend School District']]);
+expect('three routes: each bar\'s route name follows the customer\'s, the destination stands alone',
+  drawn('trip-bar', 'More than one route').map(b => [text(b, '.scheduler-bar__dest > :first-child'), [...b.querySelector('.scheduler-bar__client .scheduler-bar__run').childNodes].map(n => n.textContent)]),
+  [['San Antonio', ['Riverbend School District', 'Riverbend HS']], ['San Antonio', ['Riverbend School District', 'Oakmont HS']], ['San Antonio', ['Riverbend School District', 'Westlake HS']]]);
 expect('every one of them carries the trip\'s update and its age',
   drawn('trip-bar', 'More than one bus').map(b => [has(b, '.scheduler-bar__age'), /^Bus \d+ of/.test(text(b, '.scheduler-bar__update'))]),
   [[true, false], [true, false], [true, false]]);

@@ -695,10 +695,10 @@
       run.append(...parts.filter(Boolean));
       return run;
     };
-    /* The route's name leads the customer's, on a leg of more than one
+    /* The route's name follows the customer's, on a leg of more than one
        route, so its groups' bars are told apart; the customer gives way. */
     const group = (leg.routeCount ?? 1) > 1 ? el('span', 'scheduler-bar__group', leg.routeName || `Route ${leg.routeNumber}`) : null;
-    addRow(bar, 'scheduler-bar__client', runOf(group, el('span', null, trip.customer || '')));
+    addRow(bar, 'scheduler-bar__client', runOf(el('span', null, trip.customer || ''), group));
 
     // The booking contact as the trip records it. The board shows the name
     // alone; the phone is kept for the docked sheet, where it dials.

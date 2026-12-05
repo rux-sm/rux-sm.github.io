@@ -1602,9 +1602,6 @@ button.scheduler-row-head__num:focus { outline: none; }
 /* The first part of a row gives way; whatever sits right of it keeps its width. */
 .scheduler-bar__row > :first-child { flex: 0 1 auto; min-inline-size: 0; }
 .scheduler-bar__dest { font-weight: var(--rux-heading-compact-01-font-weight); letter-spacing: var(--rux-heading-compact-01-letter-spacing); }
-/* The route's name, leading the customer's on a leg of more than one
-   route, in the destination's weight, and it never gives way. */
-.scheduler-bar__group { flex: none; font-weight: var(--rux-heading-compact-01-font-weight); }
 .scheduler-bar__phone { font-variant-numeric: tabular-nums; }
 /* Times in figures of one width, so down the board they line up, their
    mark 4px before them as every row's mark is; the a or
@@ -1782,6 +1779,9 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-bar__run { display: flex; gap: inherit; min-inline-size: 0; }
 .scheduler-bar__run > * { overflow: hidden; text-overflow: ellipsis; }
 .scheduler-bar__run > :last-child { flex: 0 1 auto; min-inline-size: 0; }
+/* The route's name, after the customer's on a leg of more than one route,
+   in the destination's weight; it never gives way, so the customer does. */
+.scheduler-bar__run > .scheduler-bar__group { flex: none; font-weight: var(--rux-heading-compact-01-font-weight); }
 /* MARKS OPEN, WORDS DO NOT. Only a bar's marks are pressed for something
    of their own -- its icons -- and each says so under the pointer with
    its fill; a press on its words, the times and the line between them

@@ -233,12 +233,21 @@
   const submenuOf = item => (item?.getAttribute('aria-haspopup') === 'true'
     ? item.querySelector(':scope > .rux--menu') : null);
 
+  /* HOW THE PAGE WAS LAST USED. A menu moves focus to its first item as it
+     opens, and a browser draws the keyboard's focus ring on focus a script
+     moves from nothing, which a right-click on something that takes no focus
+     leaves, so a menu a pointer opened takes its focus without the ring and
+     only a key brings it back. */
+  let byPointer = false;
+  document.addEventListener('pointerdown', () => { byPointer = true; }, true);
+  document.addEventListener('keydown', () => { byPointer = false; }, true);
+
   function rove(surface, to) {
     const list = items(surface);
     if (!list.length) return;
     for (const el of list) el.tabIndex = -1;
     to.tabIndex = 0;
-    to.focus();
+    to.focus(byPointer ? { focusVisible: false } : undefined);
   }
 
   function close(surface, options = {}) {

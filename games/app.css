@@ -438,16 +438,25 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    It takes its room at the row's start, so Show moves along; the two
    fade in together at their places on Carbon's productive entrance over
    slow-01, the nearest of Carbon's durations to the half second a music
-   player's bar takes, so neither is seen to jump. */
-.games-console__badge { display: none; flex: none; align-items: center; block-size: var(--games-head); max-inline-size: 100%; color: var(--rux-text-primary); }
+   player's bar takes, so neither is seen to jump. As the row leaves the
+   wall's top the small logo gives its room back at once and fades out
+   where it stood, on Carbon's productive exit over fast-02, and Show
+   then fades in at the row's start as it did before, so the two are
+   never seen over each other. Show's fade also plays once
+   as the page opens, because a rule cannot tell a row that has left the
+   top from one that has not been there. */
+.games-console__badge { display: none; opacity: 0; transition: opacity 110ms cubic-bezier(0.2, 0, 1, 0.9), display 110ms allow-discrete; flex: none; align-items: center; block-size: var(--games-head); max-inline-size: 100%; color: var(--rux-text-primary); }
 .games-console__badge:has(> .games-list__icon) { padding: 0; }
 .games-console__badge > .games-list__icon { inline-size: 2.5rem; block-size: 2.5rem; }
 .games-console__badge > .games-mark { block-size: min(1.5rem, calc((100cqi - 2 * var(--rux-spacing-05)) / var(--games-mark-r-max, 1))); inline-size: auto; aspect-ratio: var(--games-mark-r, 1); }
 .games-console__badge > .games-option__name { font-size: var(--rux-heading-compact-01-font-size); font-weight: var(--rux-heading-compact-01-font-weight); line-height: var(--rux-heading-compact-01-line-height); letter-spacing: var(--rux-heading-compact-01-letter-spacing); }
-.games-games__head[data-stuck] .games-console__badge { display: flex; }
+.games-games__head:not([data-stuck]) .games-console__badge { position: absolute; }
+.games-games__head[data-stuck] .games-console__badge { display: flex; opacity: 1; }
 .games-games__head[data-stuck] :is(.games-console__badge, .games-show) { animation: games-badge-in 400ms cubic-bezier(0, 0, 0.38, 0.9); }
+.games-games__head:not([data-stuck]) .games-show { animation: games-show-back 400ms cubic-bezier(0, 0, 0.38, 0.9) 110ms backwards; }
 @keyframes games-badge-in { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .games-games__head[data-stuck] :is(.games-console__badge, .games-show) { animation: none; } }
+@keyframes games-show-back { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .games-games__head :is(.games-console__badge, .games-show) { animation: none; transition: none; } }
 /* THE GAME'S PANE, the third: the chosen game's picture at its top; its
    logo on the picture's foot; under them About, a card; then the strip
    at its foot, under a line, only while it has

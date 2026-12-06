@@ -15,8 +15,8 @@ elements of an app that show one. A tile opens the
 editor: the drawing on a stage at a whole zoom, the tools above it and the
 palette beside it, with Gallery to go back, and under the palette the
 settings: any colour, which palette, and the drawing's size, name and Size.
-On a phone the bar is two rows, the palette is under the drawing in
-columns, and the three fill one screen, with the settings a scroll below;
+On a phone the bar is two rows, the palette is under the drawing, its
+greys in a row and every other ramp a column below, and the three fill one screen, with the settings a scroll below;
 there the drawing always fits, and zoom steps aside.
 A note, such as a save or an error, stands over the page at the bottom
 right, or across the bottom on a phone, so it never moves the drawing; a

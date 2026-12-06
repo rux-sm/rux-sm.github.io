@@ -505,9 +505,13 @@
     // A ramp shorter than the widest stands in its middle, so Sprites' eight
     // tones sit under the eight greys between black and white.
     const widest = Math.max(...pal.ramps.map(r => r.colours.length));
+    // On a phone a ramp longer than the rest, Sprites' greys, is a row across
+    // the top and the others are columns under it, as many as --paint-columns.
+    const long = r => r.colours.length === widest && pal.ramps.some(o => o.colours.length < widest);
+    box.style.setProperty('--paint-columns', String(pal.ramps.filter(r => !long(r)).length));
     box.replaceChildren(...pal.ramps.map(r => {
       const row = document.createElement('div');
-      row.className = 'paint-ramp';
+      row.className = long(r) ? 'paint-ramp paint-ramp--long' : 'paint-ramp';
       row.style.setProperty('--paint-indent', String(Math.floor((widest - r.colours.length) / 2)));
       row.setAttribute('role', 'group');
       row.setAttribute('aria-label', r.name);
@@ -1010,6 +1014,13 @@
   $('paint-to-gallery').addEventListener('click', () => view('gallery'));
 
   // One view at a time; the address says which, so a reload keeps it.
+  // On a narrow screen the desk is one screen high from where it starts,
+  // which the header's height and the content's padding decide in each
+  // theme. Hidden, the editor has no place, so it is measured once shown.
+  function placeDesk() {
+    const desk = document.querySelector('.paint-desk');
+    if (!editor.hidden) desk.style.setProperty('--paint-desk-top', `${desk.getBoundingClientRect().top + window.scrollY}px`);
+  }
   function view(name) {
     const draw = name === 'draw';
     if ((location.hash === '#draw') !== draw) {
@@ -1019,7 +1030,7 @@
     if (!editor.hidden === draw && galleryView.hidden === draw) return;
     editor.hidden = !draw;
     galleryView.hidden = draw;
-    if (draw) { fit(); show(); } else { note('', ''); opening(showGallery)(); }
+    if (draw) { placeDesk(); fit(); show(); } else { note('', ''); opening(showGallery)(); }
   }
   window.addEventListener('hashchange', () => view(location.hash === '#draw' ? 'draw' : 'gallery'));
   window.addEventListener('popstate', () => view(location.hash === '#draw' ? 'draw' : 'gallery'));
@@ -1132,6 +1143,10 @@
   new MutationObserver(() => { readLook(); render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readLook(); render(); });
   new ResizeObserver(() => { if (fitted) fit(); show(); }).observe(stage);
+  new ResizeObserver(placeDesk).observe(document.querySelector('.rux--header'));
+  new MutationObserver(placeDesk).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  window.addEventListener('resize', placeDesk);
+  placeDesk();
 
   // ---- start: the draft, or a blank icon, in the view the address names ----
   (async () => {

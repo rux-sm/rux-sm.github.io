@@ -4,3 +4,9 @@
    (theme.css), or component rules at Carbon's own specificity with no
    !important (overrides.css). Empty is the normal state. Design
    AGENTS.md, "Where a change goes". */
+
+/* On a phone the editor starts 8px under the header, not Carbon's 32px,
+   so the drawing and the palette keep that height. */
+@media (max-width: 41.98rem) {
+  .rux--content { padding-block-start: var(--rux-spacing-03); }
+}

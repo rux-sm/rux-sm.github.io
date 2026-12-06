@@ -42,14 +42,13 @@
 .paint-zoom { min-inline-size: 2.5rem; text-align: center; font-variant-numeric: tabular-nums; color: var(--rux-text-secondary); }
 
 /* THE EDITOR. Under 66rem the desk, the bar over the drawing over the
-   palette, is one screen high less what stands above it, the header, the
-   content's and the page's padding, and the home bar, and the drawing takes what the other two leave; the
+   palette, is one screen high less where it starts, which app.js measures
+   as --paint-desk-top, 8px and the home bar, and the drawing takes what the other two leave; the
    settings follow it. From 66rem the desk and the work step aside and their
    parts take one grid: the bar across, the drawing on the left, and the
    palette over the settings on the right. */
 .paint-desk, .paint-work { display: flex; flex-direction: column; gap: .5rem; min-block-size: 0; }
-.paint-desk { block-size: calc(100dvh - 6rem - env(safe-area-inset-bottom, 0px)); }
-@media (max-width: 41.98rem) { .paint-desk { block-size: calc(100dvh - 5rem - env(safe-area-inset-bottom, 0px)); } }
+.paint-desk { block-size: calc(100dvh - var(--paint-desk-top, 6rem) - var(--rux-spacing-03) - env(safe-area-inset-bottom, 0px)); }
 .paint-work { flex: 1 1 0; }
 .paint-settings { display: grid; gap: 1.5rem; align-content: start; }
 @media (min-width: 66rem) {
@@ -90,20 +89,25 @@
 .paint-canvas:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: 2px; }
 
 /* THE COLOURS. From 66rem each ramp is a row of 28px swatches, and a ramp
-   starts --paint-indent swatches in, which app.js sets. Under 66rem each
-   ramp is a column, the columns share the width up to 32px a swatch, a
-   little wider than tall so the drawing keeps more of the height, and a
-   ramp starts --paint-indent swatches down: a padding's percentage is of
-   the column's width, a swatch's, so five sixths of it is one swatch high. There the swatch shows which
-   colour is chosen, so the heading and the chosen colour step aside. */
+   starts --paint-indent swatches in, which app.js sets. Under 66rem the
+   long ramp, the greys, is a row across the top and every other ramp a
+   column under it; the columns share the width up to 32px, and every
+   swatch is square. There the swatch shows which colour is chosen, so the
+   heading and the chosen colour step aside. */
 .paint-current { display: flex; align-items: center; gap: .75rem; }
 .paint-ramps { display: grid; gap: 2px; }
 .paint-ramp { display: flex; flex-wrap: wrap; gap: 2px; padding-inline-start: calc(var(--paint-indent, 0) * (1.75rem + 2px)); }
 @media (max-width: 65.98rem) {
   .paint-colours__head { display: none; }
-  .paint-ramps { grid-auto-flow: column; grid-auto-columns: minmax(0, 2rem); }
-  .paint-ramps .paint-ramp { flex-direction: column; flex-wrap: nowrap; padding-inline-start: 0; padding-block-start: calc(var(--paint-indent, 0) * (100% * 5 / 6 + 2px)); }
-  .paint-ramps .paint-swatch { inline-size: 100%; block-size: auto; aspect-ratio: 6 / 5; }
+  .paint-ramps { grid-template-columns: repeat(var(--paint-columns, 1), minmax(0, 2rem)); container-type: inline-size; }
+  .paint-ramps .paint-ramp { flex-direction: column; flex-wrap: nowrap; padding-inline-start: 0; }
+  .paint-ramps .paint-swatch { inline-size: 100%; block-size: auto; aspect-ratio: 1; }
+  /* The long ramp is a row across the top, its swatches as high as a column's are wide. */
+  .paint-ramps .paint-ramp--long { grid-column: 1 / -1; flex-direction: row; }
+  .paint-ramps .paint-ramp--long .paint-swatch {
+    flex: 1 1 0; aspect-ratio: auto;
+    block-size: min(2rem, calc((100cqi - (var(--paint-columns, 1) - 1) * 2px) / var(--paint-columns, 1)));
+  }
 }
 .paint-swatch {
   position: relative; inline-size: 1.75rem; block-size: 1.75rem; flex: none;

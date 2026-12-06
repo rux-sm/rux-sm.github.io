@@ -315,28 +315,27 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    the wall holds, the console's logo or the playlist, stands at its top
    and scrolls away with the covers, and the row under it stays. */
 .games-games { --games-place: 7rem; grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; container: wall / inline-size; }
-/* Over the covers stands one row: Show, Design's selectable tags, from
-   the wall's left edge, wrapping where they do not fit; then how many
-   games the wall shows, in the secondary text colour, and Sort, Design's
-   small inline dropdown, at the row's end, its list opening over the
-   covers. While the page loads the row keeps its room and shows nothing.
-   The row is Design's `frame-sticky`, staying at the wall's top as the
-   wall scrolls, from edge to edge and 48px tall, as every pane's head is,
-   its icon buttons flush at its end, whether or not the small logo is there.
-   Under a console's logo it is see-through at first and takes the
-   logo's tone from its top down as it rises to the wall's top, filled
-   whole once the logo is gone, with no shadow, as a music player's head
-   does; in a playlist it
-   takes the pane's fill and Design's shadow. The covers stand 16px under
-   it. */
+/* Over the covers stands one row: Show, Design's selectable tags, from the
+   wall's left edge, wrapping where they do not fit; then how many games the
+   wall shows, in the secondary text colour, and Sort, Design's small inline
+   dropdown, at the row's end, its list opening over the covers. While the
+   page loads the row keeps its room and shows nothing. The row is Design's
+   `frame-sticky`, staying at the wall's top as the wall scrolls, from edge to
+   edge and 48px tall, as every pane's head is, its icon buttons flush at its
+   end, whether or not the small logo is there. Under a console's logo it is
+   see-through at first and takes the logo's tone from its top down as it
+   rises to the wall's top, filled whole once the logo is gone, with no
+   shadow, as a music player's head does; in a playlist it takes the pane's
+   fill and Design's shadow. The covers stand 16px under it. */
 .games-games__head { margin: 0 calc(-1 * var(--rux-spacing-05)) var(--rux-spacing-05); padding-inline-start: var(--rux-spacing-05); display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--rux-spacing-05); min-block-size: var(--games-head); }
 .games-show { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-wrap: wrap; gap: var(--rux-spacing-03); }
-/* Show is as wide as its tags in one line where the row has the room, so
-   the row's end goes under it before a tag is squeezed. The row's end, kept together and wrapping under Show where both do not
-   fit: a console not set up saying so with Set up, Play next, Design's
-   small ghost button, the count, Sort, and the console's or the
-   playlist's menu, Design's small ghost icon button; on a wall too
-   narrow for all of it in one line, it wraps from the end. */
+/* Show is as wide as its tags in one line where the row has the room, so the
+   row's end goes under it before a tag is squeezed. The row's end, kept
+   together and wrapping under Show where both do not fit: a console not set
+   up saying so with Set up, Play next, Design's small ghost button, the
+   count, Sort, and the console's or the playlist's menu, Design's small ghost
+   icon button; on a wall too narrow for all of it in one line, it wraps from
+   the end. */
 .games-games__end { flex: none; max-inline-size: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; margin-inline-start: auto; }
 .games-games__end > :not(.rux--btn--icon-only) { margin-inline-end: var(--rux-spacing-05); }
 /* A playlist's line of words, under the row, in the secondary text colour. */
@@ -354,23 +353,23 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* The fade follows the scroll, not a clock, so Carbon's motion has no
    duration or curve for it: it is drawn in step with the wall's scroll,
    --games-wall, as a music player's head is. The way is the scroll that
-   brings the place's foot to the row's height from the wall's top. The
-   logo fades as one, whole until 22% of the way and gone at 55%, the
-   player's figures for its bar, so no part of it is left showing after
-   the rest. The place stays its flat tone, so its foot meets the band at
-   the same straight edge all the way, as the player's does. Then the row
-   rises to the wall's top: its fill is drawn from its top down, as much
-   of it as stands within its own height of the top, a bar in the tone
-   whose foot is one still line until the row is stuck. The same fill is
-   drawn again over what the row holds, a cover, so Show and the buttons
-   pass under the bar as the player's own buttons do. Once the row is stuck the cover fades away on
-   Carbon's productive entrance over slow-01, the nearest of Carbon's
-   durations to the half second the player's bar takes, so the small logo,
-   Show and the buttons fade in together at their places; as the row
-   leaves the top the cover comes back on the productive exit over
-   moderate-02. A row holding the keyboard's focus is not covered. Where
-   the browser has no scroll timeline, or motion is reduced, the row takes
-   the fill at once as it sticks, with nothing over it. */
+   brings the place's foot to the row's height from the wall's top. The logo
+   fades as one, whole until 22% of the way and gone at 55%, the player's
+   figures for its bar, so no part of it is left showing after the rest. The
+   place stays its flat tone, so its foot meets the band at the same straight
+   edge all the way, as the player's does. Then the row rises to the wall's
+   top: its fill is drawn from its top down, as much of it as stands within
+   its own height of the top, a bar in the tone whose foot is one still line
+   until the row is stuck. The same fill is drawn again over what the row
+   holds, a cover, so Show and the buttons pass under the bar as the player's
+   own buttons do. Once the row is stuck the cover fades away on Carbon's
+   productive entrance over slow-01, the nearest of Carbon's durations to the
+   half second the player's bar takes, so the small logo, Show and the buttons
+   fade in together at their places; as the row leaves the top the cover comes
+   back on the productive exit over moderate-02. A row holding the keyboard's
+   focus is not covered. Where the browser has no scroll timeline, or motion
+   is reduced, the row takes the fill at once as it sticks, with nothing over
+   it. */
 .games-console--toned .games-games__head { --frame-sticky-fill: var(--games-tone); }
 .games-console--toned .games-games__head[data-stuck] { box-shadow: none; }
 @media (min-width: 42rem) and (prefers-reduced-motion: no-preference) {
@@ -439,33 +438,35 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-option__field { flex: 1; min-inline-size: 0; max-inline-size: 30rem; }
 .games-games__field { margin-block-end: var(--rux-spacing-05); max-inline-size: 30rem; }
 .games-option--list > .games-option__name { font-size: var(--rux-heading-04-font-size); font-weight: var(--rux-heading-04-font-weight); line-height: var(--rux-heading-04-line-height); letter-spacing: var(--rux-heading-04-letter-spacing); }
-/* THE SMALL LOGO, at the start of the row over the covers once the one
-   over it has scrolled away, so the wall still says whose games these
-   are: straight on the row, in the text colour, and every logo one height, as over the games: 24px, or less where the
-   longest logo at 24px would be wider than the row; a console with no
-   logo is named in words, and a playlist is its picture, a 40px square.
-   It takes its room at the row's start, so Show moves along. Under a
-   console's logo the row's cover hides that and fades away, as the row's
-   rule says. In a playlist, and where there is no cover, the two fade in
-   together at their places on Carbon's productive entrance over slow-01,
-   so neither is seen to jump. As the row leaves the wall's top the small
-   logo gives its room back at once and fades out where it stood, on
-   Carbon's productive exit over moderate-02, and Show then fades in at
-   the row's start over slow-01, so the two are never seen over each
-   other. Show's fade also plays once as the page opens, because a rule
-   cannot tell a row that has left the top from one that has not been
-   there. */
+/* THE SMALL LOGO, at the start of the row over the covers once the one over
+   it has scrolled away, so the wall still says whose games these are:
+   straight on the row, in its own colours where it has them, and every logo
+   one height, as over the games: 24px, or less where the longest logo at 24px
+   would be wider than the row; a console with no logo is named in words, and
+   a playlist is its picture, a 40px square. It takes its room at the row's
+   start, so Show moves along. Under a console's logo the row's cover hides
+   that and fades away, as the row's rule says. In a playlist, and where there
+   is no cover, the two fade in together at their places on Carbon's
+   productive entrance over slow-01, so neither is seen to jump. As the row
+   leaves the wall's top the two fade out where they stand, on Carbon's
+   productive exit over moderate-02; the small logo then gives its room back,
+   and Show fades in at the row's start over slow-01, so Show is never seen to
+   move. Show's two fades are two numbers, --games-show-out and
+   --games-show-in, each running from 0 to 1, the second after the first, and
+   Show is as clear as the greater of what the first has left and the second
+   has brought. They run only as the row leaves the top, so nothing fades as
+   the page opens. */
 .games-console__badge { display: none; opacity: 0; transition: opacity 240ms cubic-bezier(0.2, 0, 1, 0.9), display 240ms allow-discrete; flex: none; align-items: center; block-size: var(--games-head); max-inline-size: 100%; color: var(--rux-text-primary); }
-.games-console__badge:has(> .games-list__icon) { padding: 0; }
 .games-console__badge > .games-list__icon { inline-size: 2.5rem; block-size: 2.5rem; }
 .games-console__badge > .games-mark { block-size: min(1.5rem, calc((100cqi - 2 * var(--rux-spacing-05)) / var(--games-mark-r-max, 1))); inline-size: auto; aspect-ratio: var(--games-mark-r, 1); }
 .games-console__badge > .games-option__name { font-size: var(--rux-heading-compact-01-font-size); font-weight: var(--rux-heading-compact-01-font-weight); line-height: var(--rux-heading-compact-01-line-height); letter-spacing: var(--rux-heading-compact-01-letter-spacing); }
-.games-games__head:not([data-stuck]) .games-console__badge { position: absolute; }
 .games-games__head[data-stuck] .games-console__badge { display: flex; opacity: 1; }
 .games-games__head[data-stuck] :is(.games-console__badge, .games-show) { animation: games-badge-in 400ms cubic-bezier(0, 0, 0.38, 0.9); }
-.games-games__head:not([data-stuck]) .games-show { animation: games-show-back 400ms cubic-bezier(0, 0, 0.38, 0.9) 240ms backwards; }
+.games-show { opacity: max(1 - var(--games-show-out), var(--games-show-in)); transition: --games-show-out 240ms cubic-bezier(0.2, 0, 1, 0.9), --games-show-in 400ms cubic-bezier(0, 0, 0.38, 0.9) 240ms; }
+.games-games__head[data-stuck] .games-show { --games-show-out: 0; --games-show-in: 0; transition: none; }
 @keyframes games-badge-in { from { opacity: 0; } }
-@keyframes games-show-back { from { opacity: 0; } }
+@property --games-show-out { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --games-show-in { syntax: "<number>"; inherits: false; initial-value: 1; }
 @media (prefers-reduced-motion: reduce) { .games-games__head :is(.games-console__badge, .games-show) { animation: none; transition: none; } }
 /* THE GAME'S PANE, the third: the chosen game's picture at its top; its
    logo on the picture's foot; under them About, a card; then the strip

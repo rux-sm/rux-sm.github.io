@@ -51,6 +51,9 @@ lines, or to 1 to use every square.
 1. Delete the `board`, `guides` and `shapes` layers, so only the drawing is
    left.
 2. Tap Export, choose SVG and the artboard, and save the file to iCloud Drive.
+3. Open `design/logo-preview.html` on the site, Logo preview in Design's menu,
+   and choose the file. It shows the drawing in a browser tab, in the header
+   and as a phone icon, light and dark, and says when an edge draws soft.
 
 The site's logo is `logo.svg`, `logo-dark.svg` and `favicon.svg` in `brand/`,
 `design/brand/` and `notes/brand/`, and those drawings carry one square of

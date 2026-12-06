@@ -5,10 +5,10 @@
 // of anything drift, and a design system's own pages disagreeing about the
 // design system's own shell is the specific embarrassment this removes.
 //
-// THREE PAGES CALL shell() DIRECTLY FROM THEIR GENERATORS. index.html is
-// hand-written -- prose and a tile grid nobody wants inside a template literal
-// -- so tools/inline-shell.mjs splices the same output between two markers in
-// it, the way tools/build-icons.mjs splices the sprite into templates/. Same bytes,
+// THREE PAGES CALL shell() DIRECTLY FROM THEIR GENERATORS. index.html and
+// logo-preview.html are hand-written -- prose and a tile grid nobody wants
+// inside a template literal -- so tools/inline-shell.mjs splices the same
+// output between two markers in each, the way tools/build-icons.mjs splices the sprite into templates/. Same bytes,
 // two delivery routes, no fifth copy.
 //
 // THE SHAPE, and why each part is the way it is:
@@ -53,8 +53,8 @@ export const shellHead = () => `<script src="js/custom-themes.js"></script>
 export const shellScripts = () => `<script src="js/profile.js"></script>
 <script src="/switcher.js"></script>`;
 
-// The four pages, in nav order. Order is deliberate and not alphabetical:
-// home is the front door, the sink the reference, and the two tools follow.
+// The pages, in nav order. Order is deliberate and not alphabetical: home is
+// the front door, the sink the reference, and the three tools follow.
 // `file` is what every page links to — these all sit at the root together, so
 // no prefix is needed and none is offered.
 export const PAGES = [
@@ -68,6 +68,7 @@ export const PAGES = [
   { id: 'kitchen-sink', file: 'kitchen-sink.html', label: 'Kitchen sink' },
   { id: 'builder', file: 'builder.html', label: 'Page builder' },
   { id: 'theme-creator', file: 'theme-creator.html', label: 'Theme creator' },
+  { id: 'logo-preview', file: 'logo-preview.html', label: 'Logo preview' },
 ];
 
 // THE ACCOUNT PANEL, the one panel the header's one action opens, and the

@@ -3,11 +3,11 @@
 // SPLICES THE SHARED SHELL INTO A HAND-WRITTEN PAGE.
 //
 // tools/lib/shell.mjs emits one shell and the three generated pages call it
-// directly. index.html is not generated — it is hand-written, it carries prose
-// and a tile grid nobody wants to express in a template literal, and it was
-// therefore the one page left with a shell of its own. Pasting the shared one
-// into it would have recreated the fifth copy the shared file exists to
-// remove, so it is spliced instead, between two markers, the same way
+// directly. index.html and logo-preview.html are not generated — they are
+// hand-written, index.html carries prose and a tile grid nobody wants to
+// express in a template literal, and each would otherwise keep a shell of its
+// own. Pasting the shared one into them would have recreated the copies the
+// shared file exists to remove, so it is spliced instead, between two markers, the same way
 // tools/build-icons.mjs splices the sprite into templates/.
 //
 // A FILE OPTS IN BY CARRYING THE MARKERS. Nothing is scanned for, nothing is
@@ -27,7 +27,7 @@ import { shell, PAGES } from './lib/shell.mjs';
 const BEGIN = /<!-- SHELL:BEGIN ([a-z-]+)[^>]*-->/;
 const END = '<!-- SHELL:END -->';
 
-const TARGETS = ['index.html'];
+const TARGETS = ['index.html', 'logo-preview.html'];
 let wrote = 0;
 
 for (const file of TARGETS) {

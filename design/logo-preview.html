@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en" data-theme="g110">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo preview — Design</title>
+<script src="/funnel.js"></script>
+<style>html:not([data-rux-unlocked]){visibility:hidden}</style>
+<link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/IBMPlexSans-Regular-Latin1.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/IBMPlexSans-SemiBold-Latin1.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/IBMPlexMono-Regular-Latin1.woff2">
+<link rel="stylesheet" href="assets/fonts/plex.css">
+<link rel="stylesheet" href="css/rux.css">
+<link rel="stylesheet" href="css/rux-theme.css">
+<link rel="stylesheet" href="css/rux-overrides.css">
+<script src="js/custom-themes.js"></script>
+<script src="js/theme.js"></script>
+<style>
+/* The preview's own layout, lgp- so check-classes ignores it the way it
+   ignores the sink's ks-. Tokens only. A panel is a theme zone of Carbon's
+   own, gray 10 or gray 100, whatever theme the page is in, because the logo is
+   painted in two fixed colours: gray 100 on a light ground and gray 10 on a
+   dark one, which are those zones' --rux-text-primary. */
+.lgp-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--rux-spacing-05); }
+.lgp-panel { background: var(--rux-layer-01); color: var(--rux-text-primary); padding: var(--rux-spacing-05); min-inline-size: 0; }
+.lgp-cap { color: var(--rux-text-secondary); margin-block-start: var(--rux-spacing-02); }
+.lgp-warn[hidden] { display: none; }
+/* The drawing, read as a shape alone and painted in the colour of what it
+   sits in, so the file's own colours do not matter. */
+.lgp-mark { display: block; flex: none; background: currentColor; -webkit-mask: var(--lgp-logo) center / 100% 100% no-repeat; mask: var(--lgp-logo) center / 100% 100% no-repeat; }
+.lgp-mark[data-place="tab"] { --lgp-logo: var(--lgp-logo-tab); }
+.lgp-mark[data-place="header"] { --lgp-logo: var(--lgp-logo-header); }
+/* A browser tab: a strip, the open tab on it, and the logo at the 16 pixels a
+   tab gives it. */
+.lgp-tabs { background: var(--rux-layer-accent-01); padding: var(--rux-spacing-03) var(--rux-spacing-03) 0; max-inline-size: 16rem; }
+.lgp-tab { display: flex; align-items: center; gap: var(--rux-spacing-03); block-size: var(--rux-spacing-07); padding-inline: var(--rux-spacing-04); background: var(--rux-background); border-start-start-radius: var(--rux-spacing-03); border-start-end-radius: var(--rux-spacing-03); }
+.lgp-tab .lgp-mark { inline-size: 1rem; block-size: 1rem; }
+/* A stand-in for the header: its height, its ground, its line, and a name in
+   its weight, with the logo at the header's 24 pixels. Not .rux--header,
+   because js/theme.js takes every header on a page for the shell and moves
+   its theme with the page's. The gap is what leaves 6 pixels between the
+   logo's edge and the ink of the first letter, the space brand/logo.svg
+   sets out. */
+.lgp-bar { display: flex; align-items: center; gap: .29rem; block-size: var(--rux-spacing-09); padding-inline: var(--rux-spacing-05); background: var(--rux-background); border-block-end: 1px solid var(--rux-border-subtle-01); }
+.lgp-bar .lgp-mark { inline-size: 1.5rem; block-size: 1.5rem; }
+/* Pixel by pixel: the logo drawn on as many pixels as a plain screen gives
+   it, then enlarged with hard edges, so a soft edge shows as grey. The script
+   paints it in this colour. */
+.lgp-px { display: block; inline-size: 9rem; block-size: 9rem; image-rendering: pixelated; background: var(--rux-background); color: var(--rux-text-primary); }
+/* A home screen icon as the repository's tools/build-app-icons.mjs makes it:
+   gray 10 on gray 100, the logo two thirds of the icon wide, at the 60 points
+   an iPhone shows it and at twice that. 22.37% is the corner an iPhone cuts. */
+.lgp-apps { display: flex; align-items: flex-end; gap: var(--rux-spacing-06); }
+.lgp-app { display: grid; place-items: center; flex: none; inline-size: 3.75rem; block-size: 3.75rem; background: var(--rux-background); color: var(--rux-text-primary); border-radius: 22.37%; }
+.lgp-app--large { inline-size: 7.5rem; block-size: 7.5rem; }
+.lgp-app .lgp-mark { inline-size: 66%; block-size: 66%; }
+</style>
+</head>
+<body>
+<!--
+  THE LOGO PREVIEW: a drawing made on the repository's
+  docs/brand-logo-template.svg, shown where the logo shows: a browser tab at
+  16 pixels, the header at 24 and a phone's home screen. The file is read in
+  the page and never sent anywhere. Until one is chosen the page shows the
+  site's own: brand/favicon.svg in a tab and on a phone, brand/logo.svg in the
+  header, as the pages use them.
+
+  HAND-WRITTEN, as index.html is, so it carries the same two marker blocks:
+  the sprite, which `npm run icons` rewrites, and the shell, which
+  tools/inline-shell.mjs splices from tools/lib/shell.mjs.
+
+  THE FILE PICKER is sink/file-uploader.html's drop zone. Carbon's is a
+  button with a hidden input beside it, and logo-preview/logo-preview.js is
+  what opens the input from the button and takes a dropped file.
+-->
+
+<!-- SPRITE:BEGIN — generated, do not edit. `npm run icons` rewrites this
+     block in every template from assets/icons.svg. -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<!-- Generated by tools/build-icons.mjs. Do not edit by hand.
+     i- path data: Carbon Design System, Copyright IBM Corp. 2015, 2026.
+     m- path data: Material Symbols, Copyright Google LLC.
+     Both licensed under the Apache License, Version 2.0. r- is drawn here.
+     The sprite wrapper and the symbol naming are Design. See NOTICE. -->
+<symbol id="i-chevron--down" viewBox="0 0 16 16"><path d="M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z" style="fill:var(--rux-icon-path-1)"/></symbol>
+<symbol id="i-close" viewBox="0 0 32 32"><path d="M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z" style="fill:var(--rux-icon-path-1)"/></symbol>
+<symbol id="i-menu" viewBox="0 0 16 16"><path d="M2 12H14V13H2z" style="fill:var(--rux-icon-path-1)"/><path d="M2 9H14V10H2z" style="fill:var(--rux-icon-path-2)"/><path d="M2 6H14V7H2z"/><path d="M2 3H14V4H2z"/></symbol>
+<symbol id="i-user--avatar" viewBox="0 0 16 16"><path d="M8,1C4.1,1,1,4.1,1,8s3.1,7,7,7s7-3.1,7-7S11.9,1,8,1z M5,13.2v-1.5c0-0.9,0.6-1.6,1.5-1.7h3c0.9,0.1,1.5,0.8,1.5,1.7v1.5	C9.1,14.3,6.9,14.3,5,13.2L5,13.2z M12,12l0-0.8c0-0.9-1.1-2.1-2.5-2.2h-3C5.1,9.1,4,10.3,4,11.7l0,0.5v0.3c-2.5-2.2-2.7-6-0.5-8.5	s6-2.7,8.5-0.5s2.7,6,0.5,8.5c-0.1,0.2-0.3,0.3-0.5,0.5V12z" style="fill:var(--rux-icon-path-1)"/><path d="M8,3C6.6,3,5.5,4.1,5.5,5.5S6.6,8,8,8s2.5-1.1,2.5-2.5S9.4,3,8,3z M8,7C7.2,7,6.5,6.3,6.5,5.5S7.2,4,8,4s1.5,0.7,1.5,1.5	S8.8,7,8,7z" style="fill:var(--rux-icon-path-2)"/></symbol>
+<symbol id="m-close" viewBox="0 -960 960 960"><path d="m249-207-42-42 231-231-231-231 42-42 231 231 231-231 42 42-231 231 231 231-42 42-231-231-231 231Z"/></symbol>
+<symbol id="m-menu" viewBox="0 -960 960 960"><path d="M120-240v-60h720v60H120Zm0-210v-60h720v60H120Zm0-210v-60h720v60H120Z"/></symbol>
+</svg>
+<!-- SPRITE:END -->
+
+<!-- SHELL:BEGIN logo-preview — generated by tools/inline-shell.mjs, do not edit.
+     Edit tools/lib/shell.mjs, then npm run generate. -->
+<header class="rux--header" data-theme="g110" aria-label="Ruxio Design">
+  <a class="rux--skip-to-content" href="#main-content">Skip to main content</a>
+  <button type="button" class="rux--header__action rux--header__menu-trigger rux--header__menu-toggle rux--header__menu-toggle__hidden" aria-label="Open menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-menu"/></svg></button>
+  <a class="rux--header__name" href="./"><img src="brand/logo.svg" alt="" style="height:1.5rem;width:auto;margin-right:.17rem;flex:none"><span class="rux--header__name--prefix">Ruxio</span>&nbsp;Design</a>
+  <div class="rux--header__global">
+    <button type="button" class="rux--header__action rux--btn rux--layout--size-lg rux--btn--ghost rux--btn--icon-only" aria-label="Account" aria-expanded="false" aria-controls="rux-account-panel"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-user--avatar"/></svg></button>
+  </div>
+  <div class="rux--header-panel" id="rux-account-panel">
+    <ul class="rux--switcher" aria-label="Account">
+      <li class="rux--switcher__item" id="rux-account-profile" hidden><a class="rux--switcher__item-link" href="/account/">Profile</a></li>
+      <li>
+        <div class="rux--form-item">
+          <div class="rux--select rux--select--inline rux--layout--size-md">
+            <label class="rux--label" for="rux-profile-theme">Theme</label>
+            <div class="rux--select-input--inline__wrapper">
+              <div class="rux--select-input__wrapper">
+                <select id="rux-profile-theme" class="rux--select-input">
+                  <option class="rux--select-option" value="white">White</option>
+                  <option class="rux--select-option" value="g10">Gray 10</option>
+                  <option class="rux--select-option" value="g90">Gray 90</option>
+                  <option class="rux--select-option" value="g100">Gray 100</option>
+                  <option class="rux--select-option" value="g110" selected>Gray 110</option>
+                  <option class="rux--select-option" value="geist-dark">Geist dark</option>
+                  <option class="rux--select-option" value="ant-dark">Ant dark</option>
+                  <option class="rux--select-option" value="spotify-dark">Spotify dark</option>
+                  <option class="rux--select-option" value="apple-light">Apple light</option>
+                  <option class="rux--select-option" value="apple-dark">Apple dark</option>
+                  <option class="rux--select-option" value="rux-dark">Rux dark</option>
+                  <option class="rux--select-option" value="rux-100">Rux 100</option>
+                  <option class="rux--select-option" value="pixel-dark">Pixel dark</option>
+                </select>
+                <svg class="rux--select__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </li>
+      <li class="rux--switcher__item" hidden><a class="rux--switcher__item-link" href="/login/" id="rux-profile-sign-in">Log out</a></li>
+    </ul>
+    <ul class="rux--switcher" aria-label="Applications">
+      <li class="rux--switcher__item"><a class="rux--switcher__item-link" href="/">Home</a></li>
+    </ul>
+  </div>
+
+  <div class="rux--side-nav__overlay"></div>
+  <nav class="rux--side-nav__navigation rux--side-nav rux--side-nav--ux" aria-label="Pages">
+    <ul class="rux--side-nav__items">
+      <li class="rux--side-nav__item"><a class="rux--side-nav__link" href="index.html"><span class="rux--side-nav__link-text">Home</span></a></li>
+      <li class="rux--side-nav__item"><a class="rux--side-nav__link" href="kitchen-sink.html"><span class="rux--side-nav__link-text">Kitchen sink</span></a></li>
+      <li class="rux--side-nav__item"><a class="rux--side-nav__link" href="builder.html"><span class="rux--side-nav__link-text">Page builder</span></a></li>
+      <li class="rux--side-nav__item"><a class="rux--side-nav__link" href="theme-creator.html"><span class="rux--side-nav__link-text">Theme creator</span></a></li>
+      <li class="rux--side-nav__item rux--side-nav__item--active"><a class="rux--side-nav__link" href="logo-preview.html" aria-current="page"><span class="rux--side-nav__link-text">Logo preview</span></a></li>
+    </ul>
+  </nav>
+</header>
+<!-- SHELL:END -->
+
+<main id="main-content" class="rux--content">
+  <div class="rux--css-grid">
+    <div class="rux--css-grid-column rux--col-span-100">
+      <!-- KEEP THIS WRAPPER: nothing spaces a column's children but a stack. -->
+      <div class="rux--stack-vertical rux--stack-scale-7">
+        <h1>Logo preview</h1>
+
+        <div class="rux--form-item">
+          <p class="rux--file--label">Drawing</p>
+          <p class="rux--label-description" id="lgp-name">The logo the site has now</p>
+          <div class="rux--file">
+            <button type="button" class="rux--file__drop-container rux--file-browse-btn" id="lgp-pick">Drop a drawing here or click to choose one</button>
+            <label class="rux--visually-hidden" for="lgp-file">Drawing</label>
+            <input id="lgp-file" type="file" class="rux--file-input rux--visually-hidden" tabindex="-1" accept=".svg,image/svg+xml">
+          </div>
+        </div>
+        <p class="rux--type-body-compact-01 lgp-warn" id="lgp-warn" role="status" hidden></p>
+
+        <div class="lgp-panels">
+          <section class="lgp-panel" data-theme="g10" aria-labelledby="lgp-light">
+            <div class="rux--stack-vertical rux--stack-scale-5">
+              <h2 id="lgp-light" class="rux--type-heading-compact-01">Light</h2>
+              <div>
+                <div class="lgp-tabs"><div class="lgp-tab"><span class="lgp-mark" data-place="tab"></span><span class="rux--type-label-01">Ruxio</span></div></div>
+                <p class="rux--type-label-01 lgp-cap">Browser tab</p>
+              </div>
+              <div>
+                <canvas class="lgp-px" width="16" height="16" data-place="tab" role="img" aria-label="The logo on 16 pixels, enlarged"></canvas>
+                <p class="rux--type-label-01 lgp-cap">Browser tab, 16 pixels, enlarged</p>
+              </div>
+              <div>
+                <div class="lgp-bar"><span class="lgp-mark" data-place="header"></span><span class="rux--type-heading-compact-01">Ruxio</span></div>
+                <p class="rux--type-label-01 lgp-cap">Header</p>
+              </div>
+              <div>
+                <canvas class="lgp-px" width="24" height="24" data-place="header" role="img" aria-label="The logo on 24 pixels, enlarged"></canvas>
+                <p class="rux--type-label-01 lgp-cap">Header, 24 pixels, enlarged</p>
+              </div>
+            </div>
+          </section>
+          <section class="lgp-panel" data-theme="g100" aria-labelledby="lgp-dark">
+            <div class="rux--stack-vertical rux--stack-scale-5">
+              <h2 id="lgp-dark" class="rux--type-heading-compact-01">Dark</h2>
+              <div>
+                <div class="lgp-tabs"><div class="lgp-tab"><span class="lgp-mark" data-place="tab"></span><span class="rux--type-label-01">Ruxio</span></div></div>
+                <p class="rux--type-label-01 lgp-cap">Browser tab</p>
+              </div>
+              <div>
+                <canvas class="lgp-px" width="16" height="16" data-place="tab" role="img" aria-label="The logo on 16 pixels, enlarged"></canvas>
+                <p class="rux--type-label-01 lgp-cap">Browser tab, 16 pixels, enlarged</p>
+              </div>
+              <div>
+                <div class="lgp-bar"><span class="lgp-mark" data-place="header"></span><span class="rux--type-heading-compact-01">Ruxio</span></div>
+                <p class="rux--type-label-01 lgp-cap">Header</p>
+              </div>
+              <div>
+                <canvas class="lgp-px" width="24" height="24" data-place="header" role="img" aria-label="The logo on 24 pixels, enlarged"></canvas>
+                <p class="rux--type-label-01 lgp-cap">Header, 24 pixels, enlarged</p>
+              </div>
+            </div>
+          </section>
+          <section class="lgp-panel" data-theme="g10" aria-labelledby="lgp-phone">
+            <div class="rux--stack-vertical rux--stack-scale-5">
+              <h2 id="lgp-phone" class="rux--type-heading-compact-01">Phone</h2>
+              <div>
+                <div class="lgp-apps">
+                  <div class="lgp-app" data-theme="g100"><span class="lgp-mark" data-place="tab"></span></div>
+                  <div class="lgp-app lgp-app--large" data-theme="g100"><span class="lgp-mark" data-place="tab"></span></div>
+                </div>
+                <p class="rux--type-label-01 lgp-cap">Home screen icon, at its size and at twice that</p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- The behaviour layer. The kernel loads FIRST; the others delegate to it.
+     The full set, not only what this page uses, so the page stays copyable. -->
+<script src="js/overlay.js"></script>
+<script src="js/popover.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/list-box.js"></script>
+<script src="js/tabs.js"></script>
+<script src="js/accordion.js"></script>
+<script src="js/data-table.js"></script>
+<script src="js/form-controls.js"></script>
+<script src="js/ui-shell.js"></script>
+<script src="js/dismiss.js"></script>
+<script src="js/tile.js"></script>
+<script src="js/modal.js"></script>
+<script src="js/profile.js"></script>
+
+<!-- ABSOLUTE, and belonging to the account root rather than to this repository.
+     Served at /design/ they resolve; served anywhere else they 404 and the page
+     keeps the switcher entries it shipped and a local-only profile. -->
+<script src="/switcher.js"></script>
+<script src="logo-preview/logo-preview.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js" integrity="sha384-iLddHTLokph6Omwoyid4XKxHaWa6w41BnoEj0q5oOrzmYPpHIKt1wyjReA7s//pP" crossorigin="anonymous"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script src="/account.js"></script>
+</body>
+</html>

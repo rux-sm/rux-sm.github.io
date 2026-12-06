@@ -120,8 +120,8 @@
           <!-- The bar: linking or writing the checkout, Browse, and how many
                screen pixels each drawing pixel takes; 3 is Emu's room. -->
           <div class="paint-bar">
-            <button type="button" class="rux--btn rux--btn--md rux--btn--tertiary" id="paint-checkout" hidden>Link the checkout</button>
-            <button type="button" class="rux--btn rux--btn--md rux--btn--ghost" id="paint-browse">Browse</button>
+            <button type="button" class="rux--btn rux--layout--size-md rux--btn--tertiary" id="paint-checkout" hidden>Link the checkout</button>
+            <button type="button" class="rux--btn rux--layout--size-md rux--btn--ghost" id="paint-browse">Browse</button>
             <div class="rux--content-switcher rux--content-switcher--sm rux--layout--size-sm rux--layout-constraint--size__default-md rux--layout-constraint--size__min-sm rux--layout-constraint--size__max-lg paint-bar__end paint-scales" role="tablist" aria-label="Picture size" id="paint-scale">
               <button type="button" class="rux--content-switcher-btn" role="tab" aria-selected="false" tabindex="-1" data-scale="2" title="Each pixel 2 screen pixels"><span class="rux--content-switcher__label">2×</span></button>
               <button type="button" class="rux--content-switcher-btn rux--content-switcher--selected" role="tab" aria-selected="true" tabindex="0" data-scale="3" title="Each pixel 3 screen pixels, as in Emu's room"><span class="rux--content-switcher__label">3×</span></button>
@@ -147,52 +147,52 @@
         <div class="paint-desk">
         <div class="paint-bar paint-bar--editor" role="toolbar" aria-label="Tools">
           <div class="paint-bar__group paint-bar__back">
-            <button type="button" class="rux--btn rux--btn--md rux--btn--ghost" id="paint-to-gallery">Gallery</button>
+            <button type="button" class="rux--btn rux--layout--size-md rux--btn--ghost" id="paint-to-gallery">Gallery</button>
           </div>
           <div class="rux--content-switcher rux--layout--size-md rux--content-switcher--icon-only rux--layout-constraint--size__default-md rux--layout-constraint--size__min-sm rux--layout-constraint--size__max-lg paint-bar__tools" role="tablist" aria-label="Tool" id="paint-tools">
       <span class="rux--content-switcher-popover__wrapper rux--content-switcher-popover--selected">
-        <button type="button" class="rux--content-switcher-btn rux--content-switcher--selected rux--btn rux--btn--md rux--layout--size-md rux--btn--primary rux--btn--icon-only" role="tab" aria-selected="true" aria-label="Pencil (B)" title="Pencil (B)" tabindex="0" data-tool="pencil">
+        <button type="button" class="rux--content-switcher-btn rux--content-switcher--selected rux--btn rux--layout--size-md rux--btn--primary rux--btn--icon-only" role="tab" aria-selected="true" aria-label="Pencil (B)" title="Pencil (B)" tabindex="0" data-tool="pencil">
           <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-edit"/></svg>
         </button>
       </span>
       <span class="rux--content-switcher-popover__wrapper">
-        <button type="button" class="rux--content-switcher-btn rux--btn rux--btn--md rux--layout--size-md rux--btn--primary rux--btn--icon-only" role="tab" aria-selected="false" aria-label="Eraser (E)" title="Eraser (E)" tabindex="-1" data-tool="eraser">
+        <button type="button" class="rux--content-switcher-btn rux--btn rux--layout--size-md rux--btn--primary rux--btn--icon-only" role="tab" aria-selected="false" aria-label="Eraser (E)" title="Eraser (E)" tabindex="-1" data-tool="eraser">
           <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-ink_eraser"/></svg>
         </button>
       </span>
       <span class="rux--content-switcher-popover__wrapper">
-        <button type="button" class="rux--content-switcher-btn rux--btn rux--btn--md rux--layout--size-md rux--btn--primary rux--btn--icon-only" role="tab" aria-selected="false" aria-label="Fill (G)" title="Fill (G)" tabindex="-1" data-tool="fill">
+        <button type="button" class="rux--content-switcher-btn rux--btn rux--layout--size-md rux--btn--primary rux--btn--icon-only" role="tab" aria-selected="false" aria-label="Fill (G)" title="Fill (G)" tabindex="-1" data-tool="fill">
           <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-format_color_fill"/></svg>
         </button>
       </span>
       <span class="rux--content-switcher-popover__wrapper">
-        <button type="button" class="rux--content-switcher-btn rux--btn rux--btn--md rux--layout--size-md rux--btn--primary rux--btn--icon-only" role="tab" aria-selected="false" aria-label="Picker (I, or hold Alt)" title="Picker (I, or hold Alt)" tabindex="-1" data-tool="picker">
+        <button type="button" class="rux--content-switcher-btn rux--btn rux--layout--size-md rux--btn--primary rux--btn--icon-only" role="tab" aria-selected="false" aria-label="Picker (I, or hold Alt)" title="Picker (I, or hold Alt)" tabindex="-1" data-tool="picker">
           <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-colorize"/></svg>
         </button>
       </span>
       <span class="rux--content-switcher-popover__wrapper">
-        <button type="button" class="rux--content-switcher-btn rux--btn rux--btn--md rux--layout--size-md rux--btn--primary rux--btn--icon-only" role="tab" aria-selected="false" aria-label="Select and move (S)" title="Select and move (S)" tabindex="-1" data-tool="select">
+        <button type="button" class="rux--content-switcher-btn rux--btn rux--layout--size-md rux--btn--primary rux--btn--icon-only" role="tab" aria-selected="false" aria-label="Select and move (S)" title="Select and move (S)" tabindex="-1" data-tool="select">
           <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-select"/></svg>
         </button>
       </span>
           </div>
           <div class="paint-bar__group paint-bar__mirror">
-            <button type="button" class="rux--btn rux--btn--md rux--btn--ghost rux--btn--icon-only" id="paint-mirror" aria-label="Mirror left to right (M)" title="Mirror left to right (M)" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-flip"/></svg></button>
+            <button type="button" class="rux--btn rux--layout--size-md rux--btn--ghost rux--btn--icon-only" id="paint-mirror" aria-label="Mirror left to right (M)" title="Mirror left to right (M)" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-flip"/></svg></button>
           </div>
           <div class="paint-bar__group paint-bar__history">
-            <button type="button" class="rux--btn rux--btn--md rux--btn--ghost rux--btn--icon-only" id="paint-undo" aria-label="Undo (Cmd Z)" title="Undo (Cmd Z)" disabled><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-undo"/></svg></button>
-            <button type="button" class="rux--btn rux--btn--md rux--btn--ghost rux--btn--icon-only" id="paint-redo" aria-label="Redo (Shift Cmd Z)" title="Redo (Shift Cmd Z)" disabled><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-redo"/></svg></button>
+            <button type="button" class="rux--btn rux--layout--size-md rux--btn--ghost rux--btn--icon-only" id="paint-undo" aria-label="Undo (Cmd Z)" title="Undo (Cmd Z)" disabled><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-undo"/></svg></button>
+            <button type="button" class="rux--btn rux--layout--size-md rux--btn--ghost rux--btn--icon-only" id="paint-redo" aria-label="Redo (Shift Cmd Z)" title="Redo (Shift Cmd Z)" disabled><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-redo"/></svg></button>
           </div>
           <div class="paint-bar__group paint-bar__zoom">
-            <button type="button" class="rux--btn rux--btn--md rux--btn--ghost rux--btn--icon-only" id="paint-zoom-out" aria-label="Zoom out (−)" title="Zoom out (−)"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-zoom_out"/></svg></button>
+            <button type="button" class="rux--btn rux--layout--size-md rux--btn--ghost rux--btn--icon-only" id="paint-zoom-out" aria-label="Zoom out (−)" title="Zoom out (−)"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-zoom_out"/></svg></button>
             <span class="rux--type-body-compact-01 paint-zoom" id="paint-zoom" aria-live="polite">1×</span>
-            <button type="button" class="rux--btn rux--btn--md rux--btn--ghost rux--btn--icon-only" id="paint-zoom-in" aria-label="Zoom in (+)" title="Zoom in (+)"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-zoom_in"/></svg></button>
+            <button type="button" class="rux--btn rux--layout--size-md rux--btn--ghost rux--btn--icon-only" id="paint-zoom-in" aria-label="Zoom in (+)" title="Zoom in (+)"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-zoom_in"/></svg></button>
           </div>
           <div class="paint-bar__group paint-bar__end paint-bar__crop">
-            <button type="button" class="rux--btn rux--btn--md rux--btn--ghost" id="paint-crop" title="Crop the drawing to the selection" disabled>Crop</button>
+            <button type="button" class="rux--btn rux--layout--size-md rux--btn--ghost" id="paint-crop" title="Crop the drawing to the selection" disabled>Crop</button>
           </div>
           <div class="paint-bar__group paint-bar__save">
-            <button type="button" class="rux--btn rux--btn--md rux--btn--primary" id="paint-save">Save</button>
+            <button type="button" class="rux--btn rux--layout--size-md rux--btn--primary" id="paint-save">Save</button>
           </div>
         </div>
 
@@ -239,7 +239,7 @@
             <p class="rux--type-body-compact-01" id="paint-size-text"></p>
             <p class="rux--type-code-01 paint-path" id="paint-path"></p>
             <p class="rux--type-helper-text-01" id="paint-where"></p>
-            <div><button type="button" class="rux--btn rux--btn--md rux--btn--tertiary" data-rux-open="paint-size-modal" id="paint-size">Size</button></div>
+            <div><button type="button" class="rux--btn rux--layout--size-md rux--btn--tertiary" data-rux-open="paint-size-modal" id="paint-size">Size</button></div>
           </section>
         </aside>
         </div>

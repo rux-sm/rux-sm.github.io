@@ -536,7 +536,7 @@
     markColour();
     keep();
   }
-  document.querySelector('.paint-side').addEventListener('click', e => {
+  $('paint-editor').addEventListener('click', e => {
     const b = e.target.closest('.paint-swatch[data-colour]');
     if (b) setColour(Number(b.dataset.colour));
   });

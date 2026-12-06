@@ -13,7 +13,11 @@ lists what is unfinished here.
 New drawing tile, then a tile for every drawing in the library, then the
 elements of an app that show one. A tile opens the
 editor: the drawing on a stage at a whole zoom, the tools above it and the
-colours beside it, with Gallery to go back.
+palette beside it, with Gallery to go back, and under the palette the
+settings: any colour, which palette, and the drawing's size, name and Size.
+On a phone the bar is two rows, the palette is under the drawing in
+columns, and the three fill one screen, with the settings a scroll below;
+there the drawing always fits, and zoom steps aside.
 
 - **Tools:** pencil, eraser, fill, picker and select, with mirror, undo and
   redo, and zoom. The keys are B, E, G, I, S, M, + and −, 0 to fit, Cmd Z
@@ -24,7 +28,7 @@ colours beside it, with Gallery to go back.
   selects the whole drawing, and Delete clears what the box holds. A press
   outside the box or Escape drops it. Crop, in the bar, trims the drawing
   to the box.
-- **Size:** presets for an Emu console or an icon, 32 × 32, and a small
+- **Size,** under the drawing's name: presets for an Emu console or an icon, 32 × 32, and a small
   icon, 16 × 16, or any size up to 256.
   Resize keeps the drawing anchored to its bottom left.
 - **Palettes:** Sprites' own 122 colours, in `palette.json`, with any colour

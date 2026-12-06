@@ -4,26 +4,66 @@
    are and never restyled. */
 
 .paint-page { display: grid; gap: 1rem; padding-block: 1rem; }
+/* On a phone the content's own padding is the page's top, so the drawing keeps the height. */
+@media (max-width: 41.98rem) { .paint-page { padding-block-start: 0; } }
 
 /* THE BAR: the tool switcher, then groups of 36px buttons 8px apart, with
-   Crop, Size and Save at its end. It wraps on a phone. */
+   Crop and Save at its end. */
 .paint-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
 .paint-bar__group { display: flex; align-items: center; gap: .5rem; }
 .paint-bar__end { margin-inline-start: auto; }
+/* On a phone the editor's bar is two rows, each one screen wide: Gallery,
+   undo and redo, and Save; then the tools, mirror and Crop. The ::before
+   is the break between them. Zoom steps aside there: the canvas takes
+   every touch, so a drawing larger than the stage could not be moved, and
+   the drawing always fits. */
+@media (max-width: 41.98rem) {
+  .paint-bar--editor { gap: .5rem; }
+  .paint-bar--editor::before { content: ""; order: 4; flex-basis: 100%; }
+  .paint-bar__back { order: 1; }
+  .paint-bar__history { order: 2; }
+  .paint-bar__save { order: 3; margin-inline-start: auto; }
+  .paint-bar__tools { order: 5; }
+  .paint-bar__mirror { order: 6; }
+  .paint-bar__crop { order: 7; }
+  .paint-bar__zoom { display: none; }
+}
 .paint-zoom { min-inline-size: 2.5rem; text-align: center; font-variant-numeric: tabular-nums; color: var(--rux-text-secondary); }
 
-/* THE WORK: the stage and the colours beside it on a wide screen, under it
-   on a narrow one. */
-.paint-work { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 66rem) { .paint-work { grid-template-columns: minmax(0, 1fr) 19rem; } }
+/* THE EDITOR. Under 66rem the desk, the bar over the drawing over the
+   palette, is one screen high less what stands above it, the header, the
+   content's and the page's padding and the notes' row, and the home bar, and the drawing takes what the other two leave; the
+   settings follow it. From 66rem the desk and the work step aside and their
+   parts take one grid: the bar across, the drawing on the left, and the
+   palette over the settings on the right. */
+.paint-desk, .paint-work { display: flex; flex-direction: column; gap: .5rem; min-block-size: 0; }
+.paint-desk { block-size: calc(100dvh - 7rem - env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 41.98rem) { .paint-desk { block-size: calc(100dvh - 6rem - env(safe-area-inset-bottom, 0px)); } }
+.paint-work { flex: 1 1 0; }
+.paint-settings { display: grid; gap: 1.5rem; align-content: start; }
+@media (min-width: 66rem) {
+  .paint-desk, .paint-work { display: contents; }
+  .paint-editor {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "bar bar" "stage colours" "stage settings";
+    column-gap: 1rem; row-gap: 1.5rem;
+  }
+  .paint-bar--editor { grid-area: bar; }
+  .paint-stage { grid-area: stage; }
+  .paint-colours { grid-area: colours; }
+  .paint-settings { grid-area: settings; }
+}
 
 /* THE STAGE holds the canvas at a whole zoom, centred, and scrolls when the
-   zoom is larger than it; app.js fits the zoom to its size. */
+   zoom is larger than it; app.js fits the zoom to its size. Under 66rem it
+   takes the desk's height that is left; from 66rem it has its own. */
 .paint-stage {
-  display: grid; place-items: center; overflow: auto; padding: 1rem;
-  block-size: min(70vh, 48rem); min-block-size: 16rem;
+  display: grid; place-items: center; overflow: auto; padding: .25rem;
+  flex: 1 1 0; min-block-size: 0;
   background: var(--rux-layer-01);
 }
+@media (min-width: 66rem) { .paint-stage { padding: 1rem; block-size: min(70vh, 48rem); min-block-size: 16rem; } }
 /* The canvas's own colours, which app.js reads to draw: the checks of a
    clear pixel, the grid, the mirror's axis and the pixel under the pointer. */
 .paint-canvas {
@@ -38,16 +78,29 @@
 .paint-canvas:focus { outline: none; }
 .paint-canvas:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: 2px; }
 
-/* THE COLOURS. */
-.paint-side { display: grid; gap: 1.5rem; align-content: start; }
+/* THE COLOURS. From 66rem each ramp is a row of 28px swatches, and a ramp
+   starts --paint-indent swatches in, which app.js sets. Under 66rem each
+   ramp is a column, the columns share the width up to 32px a swatch, a
+   little wider than tall so the drawing keeps more of the height, and a
+   ramp starts --paint-indent swatches down: a padding's percentage is of
+   the column's width, a swatch's, so five sixths of it is one swatch high. There the swatch shows which
+   colour is chosen, so the heading and the chosen colour step aside. */
 .paint-current { display: flex; align-items: center; gap: .75rem; }
 .paint-ramps { display: grid; gap: 2px; }
-/* A ramp starts --paint-indent swatches in, which app.js sets. */
 .paint-ramp { display: flex; flex-wrap: wrap; gap: 2px; padding-inline-start: calc(var(--paint-indent, 0) * (1.75rem + 2px)); }
+@media (max-width: 65.98rem) {
+  .paint-colours__head { display: none; }
+  .paint-ramps { grid-auto-flow: column; grid-auto-columns: minmax(0, 2rem); }
+  .paint-ramps .paint-ramp { flex-direction: column; flex-wrap: nowrap; padding-inline-start: 0; padding-block-start: calc(var(--paint-indent, 0) * (100% * 5 / 6 + 2px)); }
+  .paint-ramps .paint-swatch { inline-size: 100%; block-size: auto; aspect-ratio: 6 / 5; }
+}
 .paint-swatch {
   position: relative; inline-size: 1.75rem; block-size: 1.75rem; flex: none;
   padding: 0; border: 0; cursor: pointer;
   background: var(--paint-swatch, transparent);
+  /* A hairline inside, so a swatch the colour of the page, black on a dark
+     theme or white on a light one, still shows. */
+  box-shadow: inset 0 0 0 1px var(--rux-border-subtle-01);
 }
 .paint-swatch:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: 1px; z-index: 1; }
 /* The chosen colour, ringed in the focus colour with the page's own colour

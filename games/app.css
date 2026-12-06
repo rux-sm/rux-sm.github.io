@@ -562,9 +562,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    logo, never cut, the fan art soft behind it. A game libretro has no
    picture for has no backdrop, and its logo stands 16px under the row. */
 .games-chosen { --games-logo-over: 3.5rem; position: relative; min-inline-size: 0; }
-.games-chosen:has(.games-chosen__art img[src]) { margin-block-start: calc(-1 * var(--games-title)); }
+.games-chosen:has(.games-chosen__art > :is(img[src], .games-skel-screen)) { margin-block-start: calc(-1 * var(--games-title)); }
 .games-chosen__logo { position: relative; block-size: 5rem; margin: var(--rux-spacing-05) var(--rux-spacing-05) 0; pointer-events: none; }
-.games-chosen:has(.games-chosen__art img[src]) .games-chosen__logo { margin-block-start: calc(-1 * var(--games-logo-over)); }
+.games-chosen:has(.games-chosen__art > :is(img[src], .games-skel-screen)) .games-chosen__logo { margin-block-start: calc(-1 * var(--games-logo-over)); }
 .games-chosen__logo:empty { display: none; }
 .games-chosen__logo img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: center; filter: drop-shadow(0 .375rem .875rem var(--rux-shadow)) drop-shadow(0 1px 3px var(--rux-shadow)); }
 .games-chosen__logo img:not([src]) { visibility: hidden; }
@@ -576,34 +576,48 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    in the shapes of what fills them: a block a console, the console's logo,
    the game's name, a line in its place; in the bar a square, the move and the tools' cells; a player's row, a square, and enough
    covers to fill the wall, in the box shape of the console the page last
-   opened on, the wall not scrolling past them. */
-.games-library.games-library--loading .games-foot :is(.games-foot__go, .games-foot__tools) > :not(.games-skel-pick), .games-library--loading .games-foot__words, .games-library:not(.games-library--loading) .games-skel-pick { display: none; }
+   opened on, the wall not scrolling past them. A shape standing in a
+   picture's own place, the bar's square and the game's backdrop and logo,
+   stays until library.js puts the picture there or finds there is none. */
+.games-library.games-library--loading .games-foot :is(.games-foot__go, .games-foot__tools) > :not(.games-skel-pick), .games-library--loading .games-foot__words, .games-library:not(.games-library--loading) .games-foot :is(.games-foot__go, .games-foot__tools) > .games-skel-pick { display: none; }
 .games-skel-pick { display: block; block-size: var(--games-row); }
+.games-foot__logo > .games-skel-pick { inline-size: 100%; block-size: 100%; }
+/* While the games' facts are still being read the bar keeps the line under
+   the game's name, so the name stands where it will once who made it is known. */
+.games-library--reading .games-foot__by:empty { display: block; block-size: 1lh; }
 .games-skel-pick--tool { flex: none; inline-size: var(--games-row); }
 .games-skel-pick--word { flex: 1 1 var(--games-row); min-inline-size: 0; }
 .games-skel-name { display: block; inline-size: min(12rem, 100%); block-size: 1rem; margin: 0; }
-/* The game's pane while it loads: the backdrop from under the row to 16px
-   over the logo, the logo and two lines in About in their places, so nothing
-   moves when the game comes, and no More to press before there is anything
-   behind it. */
-.games-skel-screen { display: block; inline-size: auto; block-size: auto; aspect-ratio: 4 / 5; margin-block-start: calc(-1 * var(--games-title)); clip-path: inset(var(--games-title) 0 calc(var(--games-logo-over) + var(--rux-spacing-05))); }
-.games-skel-logo { display: block; inline-size: 60%; block-size: 5rem; margin: calc(-1 * var(--games-logo-over)) auto 0; }
-.games-skel-line { display: block; inline-size: 70%; margin: 0 var(--rux-spacing-05) var(--rux-spacing-03); }
-.games-skel-line + .games-skel-line { inline-size: 45%; margin-block-end: var(--rux-spacing-05); }
-.games-library:not(.games-library--loading) :is(.games-skel-screen, .games-skel-logo, .games-skel-line), .games-library--loading .games-about__more { display: none; }
-/* A player's row while it loads, and a console's cell, a block in its middle. */
+/* The game's pane while it loads: in the backdrop's place a block from
+   under the row to 16px over the logo, over the backdrop's own fill, and in
+   the logo's place a block, each until its picture is there, so the backdrop
+   holds its room and nothing under it moves; in About, until the games'
+   facts are read, a line for each of three facts and three lines of words,
+   each in a line's own place, and More's room without More, so About is as
+   tall as it most often is and there is no More to press before there is
+   anything behind it. */
+.games-chosen__art > .games-skel-screen { position: absolute; inset: var(--games-title) 0 calc(var(--games-logo-over) + var(--rux-spacing-05)); z-index: 2; inline-size: auto; block-size: auto; }
+.games-skel-logo { display: block; inline-size: 60%; block-size: 100%; margin-inline: auto; }
+.games-skel-line { display: block; inline-size: 55%; block-size: 1lh; margin: 0 var(--rux-spacing-05) var(--rux-spacing-03); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); clip-path: inset(var(--rux-spacing-01) 0); }
+.games-skel-line--words { inline-size: auto; margin-block-end: 0; }
+.games-skel-line:not(.games-skel-line--words) + .games-skel-line--words { margin-block-start: var(--rux-spacing-05); }
+.games-skel-line--words:last-of-type { inline-size: 60%; }
+.games-library:not(.games-library--reading) .games-skel-line, .games-library--reading :is(.games-about__list, .games-about__words) { display: none; }
+.games-library--reading .games-about__more { visibility: hidden; }
+/* A player's row while it loads, and a console's row, a block where its drawing stands. */
 .games-skel-pad { block-size: var(--games-row); display: flex; align-items: center; padding-inline: var(--rux-spacing-05); }
 .games-skel-pad__icon { inline-size: 2rem; block-size: 2rem; }
 .games-skel-title { inline-size: 10rem; block-size: 3rem; margin: auto auto auto var(--rux-spacing-05); }
-.games-skel-console { display: block; inline-size: 3rem; block-size: 3rem; margin: var(--rux-spacing-03); }
-@media (max-width: 55.98rem) { .games-skel-console { inline-size: 2rem; block-size: 2rem; } }
+.games-skel-console { display: block; inline-size: 2rem; block-size: 2rem; margin: var(--rux-spacing-05); }
+.games-picker__list > li { display: flow-root; }
+@media (max-width: 55.98rem) { .games-skel-console { margin: var(--rux-spacing-03); } }
 .games-library--loading .games-games__scroll { overflow-y: hidden; }
 .games-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--games-box, 3 / 4); border-radius: var(--frame-radius-item, 0px); }
 /* The backdrop holds no height of its own where there is no picture. It
    stacks its own parts, the fan art, the fill over its top, then the clip,
    so none of them stands over the game's row. */
 .games-chosen__frame { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; pointer-events: none; }
-.games-chosen:has(.games-chosen__art img[src]) .games-chosen__frame { aspect-ratio: 4 / 5; }
+.games-chosen:has(.games-chosen__art > :is(img[src], .games-skel-screen)) .games-chosen__frame { aspect-ratio: 4 / 5; }
 .games-chosen__frame::before { content: ""; position: absolute; inset: 0 0 auto; z-index: 1; block-size: calc(2 * var(--games-title)); background: linear-gradient(color-mix(in srgb, var(--rux-layer-01) 75%, transparent), transparent); }
 .games-chosen__art { position: absolute; inset: 0; }
 .games-chosen__art :is(img, video) { position: absolute; inset-inline: 0; display: block; inline-size: 100%; }

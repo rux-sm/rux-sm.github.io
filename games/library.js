@@ -52,13 +52,9 @@
   const { el, nameOf, cover } = R;
   // The tiles leave their skeletons, or go where there is nothing to show.
   const loaded = shown => { const lib = $('games-library'); lib.classList.remove('games-library--loading'); lib.removeAttribute('aria-busy'); lib.hidden = !shown; };
-  // The console the page last opened on, kept in this browser, so the
-  // skeleton covers take its box's shape before the collection is read.
-  const OPENS = 'emu-console';
-  try {
-    const last = localStorage.getItem(OPENS);
-    if (R.BOX[last]) { $('games-games').style.setProperty('--games-box', R.BOX[last]); $('games-games').classList.toggle('games-games__list--wide', R.BOX[last] > 1.2); }
-  } catch { /* a browser that keeps nothing shows the covers' usual shape */ }
+  // The box shape of the console the page last opened on, kept in this
+  // browser, which skeleton.js gives the skeleton covers at the first paint.
+  const OPENS = 'emu-box';
   if (!R?.data) { loaded(false); R?.notice('Games needs a log-in to read the collection.'); return; }
 
   let games = [];
@@ -1006,7 +1002,8 @@
     return media;
   }
   // Each game's facts and description by its key, as the scan looked them up,
-  // read once after the page shows.
+  // read once after the page shows; until they are, the Library is marked
+  // as reading, and About and the bar keep their loading shapes.
   let info = new Map();
   function renderChosen() {
     if (!helper || !game) return;
@@ -2662,7 +2659,8 @@
     $('games-empty').hidden = games.length > 0;
     if (!games.length) return;
     Promise.all([R.data.playlists(), R.data.playlistArt()]).then(([read, art]) => { own = read; ownArt = art; renderLists(); }, error => console.error(error));
-    R.data.info().then(rows => { info = new Map(rows.map(r => [keyOf(r), r])); if (sortNow() === 'year') renderGames(); renderChosen(); }, error => console.error(error));
+    R.data.info().then(rows => { info = new Map(rows.map(r => [keyOf(r), r])); if (sortNow() === 'year') renderGames(); renderChosen(); }, error => console.error(error))
+      .then(() => $('games-library').classList.remove('games-library--reading'));
     fetch('versions.json').then(r => (r.ok ? r.json() : {})).then(names => { versionNames = names; }, error => console.error(error));
     // The game ?game= names, taken off the address; else the first game of
     // the console last played on here, so the page opens where it was left,
@@ -2679,7 +2677,7 @@
     const last = lastPlayed(games.filter(g => stands(g).state === 'held' && plays(g.system)));
     game = asked ?? firstOf(last?.system ?? consoles().find(plays) ?? consoles()[0]);
     chosen = game.system;
-    try { localStorage.setItem(OPENS, chosen); } catch { /* the skeleton keeps the usual shape */ }
+    try { localStorage.setItem(OPENS, R.BOX[chosen]); } catch { /* the skeleton keeps the usual shape */ }
     render();
     showChosen();
     if (helper) { watchPlay(); askServer(); readFull(); }

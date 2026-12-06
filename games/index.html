@@ -192,7 +192,7 @@
         <!-- The Library, from library.js: three tiles, standing from the
              first paint with Carbon's skeletons in them until library.js has
              read the collection and this Mac. -->
-        <div class="games-library games-library--mac games-library--loading" id="games-library" aria-busy="true">
+        <div class="games-library games-library--mac games-library--loading games-library--reading" id="games-library" aria-busy="true">
           <!-- The body: three panes. The consoles; the chosen game over the
                chosen console's games; and the chosen console. -->
           <div class="games-body">
@@ -244,10 +244,8 @@
                 <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-game__fav" id="games-chosen-fav" aria-label="Favorite" title="Favorite" aria-pressed="false" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-star"/></svg></button>
               </div>
               <div class="games-chosen" id="games-chosen">
-                <div class="games-chosen__frame"><div class="games-chosen__art" id="games-chosen-art"></div></div>
-                <div class="games-chosen__logo" id="games-chosen-logo"></div>
-                <span class="rux--skeleton__placeholder games-skel-screen" aria-hidden="true"></span>
-                <span class="rux--skeleton__placeholder games-skel-logo" aria-hidden="true"></span>
+                <div class="games-chosen__frame"><div class="games-chosen__art" id="games-chosen-art"><span class="rux--skeleton__placeholder games-skel-screen" aria-hidden="true"></span></div></div>
+                <div class="games-chosen__logo" id="games-chosen-logo"><span class="rux--skeleton__placeholder games-skel-logo" aria-hidden="true"></span></div>
               </div>
               <!-- About: a few of the game's facts, a line each, and More,
                    which opens the rest in the side panel. -->
@@ -257,6 +255,10 @@
                 <p class="games-about__words" id="games-about-words" hidden></p>
                 <span class="rux--skeleton__text games-skel-line" aria-hidden="true"></span>
                 <span class="rux--skeleton__text games-skel-line" aria-hidden="true"></span>
+                <span class="rux--skeleton__text games-skel-line" aria-hidden="true"></span>
+                <span class="rux--skeleton__text games-skel-line games-skel-line--words" aria-hidden="true"></span>
+                <span class="rux--skeleton__text games-skel-line games-skel-line--words" aria-hidden="true"></span>
+                <span class="rux--skeleton__text games-skel-line games-skel-line--words" aria-hidden="true"></span>
                 <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm games-about__more" id="games-about-more">More</button>
               </section>
               <!-- The pane's other views, each opened by its button in the
@@ -347,6 +349,7 @@
                   <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
                   <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-cover"></span></li>
                 </ul>
+                <script src="skeleton.js"></script>
               </div>
             </section>
           </div>

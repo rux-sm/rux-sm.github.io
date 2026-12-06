@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+<!-- The board the logo is drawn on; docs/brand-logo.md holds the rules. One
+     unit is one square, and the size is written out so a drawing app opens it
+     as a 24 by 24 artboard. The board is the logo's whole footprint, so the
+     shape may touch its edges. Four layers, bottom to top: a white board, so
+     the page reads the same on any canvas; the empty group the drawing goes
+     in; the squares; and the shapes to line a drawing up with. The squares are
+     24 across because the header shows the logo at 24 pixels, one square a
+     pixel. A thick line falls every 3 squares, which cuts the board in 8, and
+     8 is the largest count that divides both the header's 24 pixels and a
+     browser tab's 16, so an edge on a thick line is sharp at both. Every
+     layer but the drawing is deleted before it is saved. -->
+<g id="board">
+  <rect x="0" y="0" width="24" height="24" fill="#ffffff"/>
+</g>
+<g id="logo"></g>
+<g id="guides" fill="none" stroke="#da1e28">
+  <!-- every square: sharp in the header, soft in a browser tab -->
+  <path stroke-width="0.03" stroke-opacity="0.5" d="M1 0V24M2 0V24M4 0V24M5 0V24M7 0V24M8 0V24M10 0V24M11 0V24M13 0V24M14 0V24M16 0V24M17 0V24M19 0V24M20 0V24M22 0V24M23 0V24M0 1H24M0 2H24M0 4H24M0 5H24M0 7H24M0 8H24M0 10H24M0 11H24M0 13H24M0 14H24M0 16H24M0 17H24M0 19H24M0 20H24M0 22H24M0 23H24"/>
+  <!-- every third square: sharp at every size -->
+  <path stroke-width="0.08" d="M3 0V24M6 0V24M9 0V24M12 0V24M15 0V24M18 0V24M21 0V24M0 3H24M0 6H24M0 9H24M0 12H24M0 15H24M0 18H24M0 21H24"/>
+  <!-- the board's edge -->
+  <rect x="0" y="0" width="24" height="24" stroke-width="0.12"/>
+</g>
+<g id="shapes" fill="none" stroke="#0f62fe" stroke-width="0.08">
+  <!-- the centre -->
+  <path d="M12 0V24M0 12H24"/>
+  <!-- corner to corner -->
+  <path stroke-dasharray="0.3 0.3" d="M0 0L24 24M24 0L0 24"/>
+  <!-- the largest circle the board holds, and one half as wide -->
+  <circle cx="12" cy="12" r="12"/>
+  <circle cx="12" cy="12" r="6"/>
+</g>
+</svg>

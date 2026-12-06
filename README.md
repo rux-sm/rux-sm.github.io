@@ -15,7 +15,7 @@ https://rux-sm.github.io/. The folders are the site:
 | `games/` | `/games/` | Games, the game collection on the drive, its emulators, saves and backups |
 | `paint/` | `/paint/` | Paint, a pixel-art editor that saves icons and sprites straight into this checkout |
 | `tools/` | — | the commands below |
-| `docs/` | — | `docs/status.md`, what is unfinished, `docs/database-access.md`, who may read the database, `docs/app-icons.md`, how an app icon is drawn, and `docs/plans/`, changes being decided or built |
+| `docs/` | — | `docs/status.md`, what is unfinished, `docs/database-access.md`, who may read the database, `docs/app-icons.md`, how an app icon is drawn, `docs/brand-logo.md`, how the logo is drawn, and `docs/plans/`, changes being decided or built |
 
 The company's public website, in English and Spanish, is a repository of its
 own, `escamillatourbuses`, served at rux-sm.github.io/escamillatourbuses/ and

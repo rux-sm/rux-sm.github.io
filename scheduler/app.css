@@ -1449,6 +1449,9 @@ button.scheduler-row-head__num:focus { outline: none; }
   --scheduler-tail: initial;
 }
 .scheduler-bar.scheduler-bar--back:not(.scheduler-bar--road) .scheduler-bar__dest { color: var(--rux-text-primary); }
+/* Its tags stand after the destination in the destination's ink, since the
+   secondary on its own 20% fill over Layer 02 falls under 4.5 to 1. */
+.scheduler-bar.scheduler-bar--back:not(.scheduler-bar--road) .scheduler-bar__tag { --scheduler-ink-strong: var(--rux-text-primary); }
 .scheduler-bar.scheduler-bar--back:not(.scheduler-bar--road) :is(.scheduler-bar__client, .scheduler-bar__contact,
   .scheduler-bar__age, .scheduler-bar__ref, .scheduler-bar__ampm, .scheduler-bar__none) {
   color: var(--rux-text-secondary);

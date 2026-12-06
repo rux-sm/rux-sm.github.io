@@ -216,15 +216,21 @@
   // The picture behind a game's tile: its fan art, else a moment in play,
   // else its title screen, else none, the picture taken away; those the
   // server keeps, else libretro's live where the scan has kept none;
-  // `none()` is told when there is none.
+  // `none()` is told when there is none. The picture says, as `data-drawn`,
+  // while it is the fan art, an illustration and not the console's screen.
   function backdrop(g, none) {
     const img = el('img');
     img.alt = '';
     img.decoding = 'async';
     const urls = [...artOf(g, 'Named_Snaps'), ...artOf(g, 'Named_Titles')];
-    const next = () => { const url = urls.shift(); if (url) img.src = url; else { img.remove(); none?.(); } };
+    let fanart = null;
+    const next = () => {
+      const url = urls.shift();
+      img.toggleAttribute('data-drawn', Boolean(url) && url === fanart);
+      if (url) img.src = url; else { img.remove(); none?.(); }
+    };
     img.addEventListener('error', next);
-    Promise.all(['fanart', 'shot', 'title'].map(folder => kept(g, folder))).then(own => { urls.unshift(...own.filter(Boolean)); next(); });
+    Promise.all(['fanart', 'shot', 'title'].map(folder => kept(g, folder))).then(own => { [fanart] = own; urls.unshift(...own.filter(Boolean)); next(); });
     return img;
   }
   // A picture with the empty edges around it cut away, so a logo starts at

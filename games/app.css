@@ -559,7 +559,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    tall at most and as wide as the pane less 16px at each side, centred,
    casting a soft shadow in the theme's shadow colour so it stands off the
    picture. The clip, once it plays, stands whole between the row and the
-   logo, never cut, the fan art dim and soft behind it. A game libretro has no
+   logo, never cut, the fan art soft behind it. A game libretro has no
    picture for has no backdrop, and its logo stands 16px under the row. */
 .games-chosen { --games-logo-over: 3.5rem; position: relative; min-inline-size: 0; }
 .games-chosen:has(.games-chosen__art img[src]) { margin-block-start: calc(-1 * var(--games-title)); }
@@ -614,12 +614,13 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    as the consoles' drawings are, not smoothed; library.js marks which. */
 .games-chosen__art .games-chosen__pixels { image-rendering: pixelated; }
 /* The clip, laid over the fan art, fades in on Carbon's productive
-   entrance as the fan art dims and softens on its exit, each over
-   fast-02, the time Carbon gives a fade. */
+   entrance as the fan art softens on its exit, as bright as it was, so
+   its colours stand around the clip; each over fast-02, the time Carbon
+   gives a fade. */
 .games-chosen__art video { opacity: 0; transition: opacity 110ms cubic-bezier(0, 0, 0.38, 0.9); }
-.games-chosen__art img { transition: opacity 110ms cubic-bezier(0.2, 0, 1, 0.9), filter 110ms cubic-bezier(0.2, 0, 1, 0.9); }
+.games-chosen__art img { transition: filter 110ms cubic-bezier(0.2, 0, 1, 0.9); }
 .games-chosen__art--clip video { opacity: 1; }
-.games-chosen__art--clip img { opacity: .35; filter: blur(.875rem); }
+.games-chosen__art--clip img { filter: blur(.875rem); }
 /* THE CHOSEN GAME'S BAR, Design's bar at the window's foot, on the page:
    three parts across the window, as far in from its sides as the panes
    are, the Library's gap, so its ends line up with theirs, the outer two of

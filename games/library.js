@@ -983,9 +983,9 @@
   // A picture or clip for the game's picture, marked to be drawn with
   // square pixels, as a console's own screen is: always on a console whose
   // games are drawn in pixels, where a picture is often its screen made
-  // larger, and on any other where it is made larger to fill its place; a
-  // larger picture of another console's is an illustration, which square
-  // pixels would roughen as it is made smaller.
+  // larger, and on any other where it is made larger to fill its place.
+  // Fan art, and a larger picture of another console's, is an illustration,
+  // which square pixels would roughen as it is made smaller.
   const sizeOf = media => media.localName === 'video' ? [media.videoWidth, media.videoHeight] : [media.naturalWidth, media.naturalHeight];
   // How much larger a picture or clip is drawn in its place: a picture
   // fills it and a clip stands whole in it, as app.css sets each.
@@ -999,7 +999,7 @@
   const PIXEL_ART = new Set(['nes', 'snes', 'n64', 'gb', 'gbc', 'gba', 'nds']);
   function pixelsWhenSmall(media, system) {
     const check = () => {
-      if (PIXEL_ART.has(system)) { media.classList.add('games-chosen__pixels'); return; }
+      if (PIXEL_ART.has(system) && !media.hasAttribute('data-drawn')) { media.classList.add('games-chosen__pixels'); return; }
       media.classList.toggle('games-chosen__pixels', scaleOf(media) > 1);
     };
     media.addEventListener(media.localName === 'video' ? 'loadedmetadata' : 'load', check);

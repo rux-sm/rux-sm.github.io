@@ -363,8 +363,16 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    place's foot meets the band with no edge until it nears the bar. Then
    the row rises into the bar: its fill is drawn from its top down, as much
    of it as stands within the bar, so the bar's foot is one still line
-   until the row is stuck. Where the browser has no scroll timeline, or
-   motion is reduced, the row takes the fill at once as it sticks. */
+   until the row is stuck. The same fill is drawn again over what the row
+   holds, a cover, so Show and the buttons pass under the bar as the
+   player's own buttons do. Once the row is stuck the cover fades away on
+   Carbon's productive entrance over slow-01, the nearest of Carbon's
+   durations to the half second the player's bar takes, so the small logo,
+   Show and the buttons fade in together at their places; as the row
+   leaves the top the cover comes back on the productive exit over
+   moderate-02. A row holding the keyboard's focus is not covered. Where
+   the browser has no scroll timeline, or motion is reduced, the row takes
+   the fill at once as it sticks, with nothing over it. */
 .games-console--toned .games-games__head { --frame-sticky-fill: var(--games-tone); }
 .games-console--toned .games-games__head[data-stuck] { box-shadow: none; }
 @media (min-width: 42rem) and (prefers-reduced-motion: no-preference) {
@@ -372,7 +380,11 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
     .games-console--toned .games-games__scroll { scroll-timeline: --games-wall block; }
     .games-console--toned .games-console__logo { --games-way: calc(var(--games-place) - var(--games-head)); }
     .games-console--toned .games-console__logo::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(in oklch, var(--games-tone) var(--games-head), transparent var(--games-head), color-mix(in srgb, var(--rux-layer-01) 30%, transparent) calc(var(--games-head) + var(--games-place) * .24)); animation: games-bar-stay linear both, games-bar-fill linear both; animation-timeline: --games-wall, --games-wall; animation-range: 0px var(--games-place), calc(var(--games-way) * .22) calc(var(--games-way) * .55); }
-    .games-console--toned .games-games__head { background-image: linear-gradient(var(--games-tone), var(--games-tone)); background-repeat: no-repeat; background-size: 100% 0; animation: games-head-dock linear both; animation-timeline: --games-wall; animation-range: calc(var(--games-place) - var(--games-head)) var(--games-place); }
+    .games-console--toned .games-games__head, .games-console--toned .games-games__head::after { background-image: linear-gradient(var(--games-tone), var(--games-tone)); background-repeat: no-repeat; background-size: 100% 0; animation: games-head-dock linear both; animation-timeline: --games-wall; animation-range: calc(var(--games-place) - var(--games-head)) var(--games-place); }
+    .games-console--toned .games-games__head::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity 240ms cubic-bezier(0.2, 0, 1, 0.9); }
+    .games-console--toned .games-games__head[data-stuck]::after { opacity: 0; transition: opacity 400ms cubic-bezier(0, 0, 0.38, 0.9); }
+    .games-console--toned .games-games__head:has(:focus-visible)::after { opacity: 0; }
+    .games-console--toned .games-games__head[data-stuck] :is(.games-console__badge, .games-show) { animation: none; }
   }
 }
 @keyframes games-bar-stay { 100% { translate: 0 var(--games-place); } }
@@ -435,17 +447,18 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    are: straight on the row, in the text colour, and every logo one height, as over the games: 24px, or less where the
    longest logo at 24px would be wider than the row; a console with no
    logo is named in words, and a playlist is its picture, a 40px square.
-   It takes its room at the row's start, so Show moves along; the two
-   fade in together at their places on Carbon's productive entrance over
-   slow-01, the nearest of Carbon's durations to the half second a music
-   player's bar takes, so neither is seen to jump. As the row leaves the
-   wall's top the small logo gives its room back at once and fades out
-   where it stood, on Carbon's productive exit over fast-02, and Show
-   then fades in at the row's start as it did before, so the two are
-   never seen over each other. Show's fade also plays once
-   as the page opens, because a rule cannot tell a row that has left the
-   top from one that has not been there. */
-.games-console__badge { display: none; opacity: 0; transition: opacity 110ms cubic-bezier(0.2, 0, 1, 0.9), display 110ms allow-discrete; flex: none; align-items: center; block-size: var(--games-head); max-inline-size: 100%; color: var(--rux-text-primary); }
+   It takes its room at the row's start, so Show moves along. Under a
+   console's logo the row's cover hides that and fades away, as the row's
+   rule says. In a playlist, and where there is no cover, the two fade in
+   together at their places on Carbon's productive entrance over slow-01,
+   so neither is seen to jump. As the row leaves the wall's top the small
+   logo gives its room back at once and fades out where it stood, on
+   Carbon's productive exit over moderate-02, and Show then fades in at
+   the row's start over slow-01, so the two are never seen over each
+   other. Show's fade also plays once as the page opens, because a rule
+   cannot tell a row that has left the top from one that has not been
+   there. */
+.games-console__badge { display: none; opacity: 0; transition: opacity 240ms cubic-bezier(0.2, 0, 1, 0.9), display 240ms allow-discrete; flex: none; align-items: center; block-size: var(--games-head); max-inline-size: 100%; color: var(--rux-text-primary); }
 .games-console__badge:has(> .games-list__icon) { padding: 0; }
 .games-console__badge > .games-list__icon { inline-size: 2.5rem; block-size: 2.5rem; }
 .games-console__badge > .games-mark { block-size: min(1.5rem, calc((100cqi - 2 * var(--rux-spacing-05)) / var(--games-mark-r-max, 1))); inline-size: auto; aspect-ratio: var(--games-mark-r, 1); }
@@ -453,7 +466,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-games__head:not([data-stuck]) .games-console__badge { position: absolute; }
 .games-games__head[data-stuck] .games-console__badge { display: flex; opacity: 1; }
 .games-games__head[data-stuck] :is(.games-console__badge, .games-show) { animation: games-badge-in 400ms cubic-bezier(0, 0, 0.38, 0.9); }
-.games-games__head:not([data-stuck]) .games-show { animation: games-show-back 400ms cubic-bezier(0, 0, 0.38, 0.9) 110ms backwards; }
+.games-games__head:not([data-stuck]) .games-show { animation: games-show-back 400ms cubic-bezier(0, 0, 0.38, 0.9) 240ms backwards; }
 @keyframes games-badge-in { from { opacity: 0; } }
 @keyframes games-show-back { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .games-games__head :is(.games-console__badge, .games-show) { animation: none; transition: none; } }

@@ -18,6 +18,9 @@ settings: any colour, which palette, and the drawing's size, name and Size.
 On a phone the bar is two rows, the palette is under the drawing in
 columns, and the three fill one screen, with the settings a scroll below;
 there the drawing always fits, and zoom steps aside.
+A note, such as a save or an error, stands over the page at the bottom
+right, or across the bottom on a phone, so it never moves the drawing; a
+success clears itself after five seconds.
 
 - **Tools:** pencil, eraser, fill, picker and select, with mirror, undo and
   redo, and zoom. The keys are B, E, G, I, S, M, + and −, 0 to fit, Cmd Z

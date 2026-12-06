@@ -110,7 +110,7 @@
   // `piece`, and the drawing without them, `base`.
   let sel = null;
 
-  // ---- notes: one inline notification at a time, above the bar ----
+  // ---- notes: one inline notification at a time, over the page ----
   const KINDS = {
     success: { box: 'rux--inline-notification rux--inline-notification--success', icon: 'm-check_circle-fill' },
     error: { box: 'rux--inline-notification rux--inline-notification--error', icon: 'm-error-fill' },
@@ -131,6 +131,9 @@
     n.querySelector('.rux--inline-notification__title').textContent = title;
     n.querySelector('.rux--inline-notification__subtitle').textContent = subtitle;
     box.append(n);
+    // A success clears itself after five seconds, as Carbon's toast can, so
+    // it does not keep covering the palette; any other note waits for its close.
+    if (kind === 'success') setTimeout(() => n.remove(), 5000);
   }
 
   // ---- drawing on the canvas ----
@@ -718,7 +721,9 @@
       read.soft ? `${read.soft} half-clear ${read.soft === 1 ? 'pixel was' : 'pixels were'} made opaque or clear.` : '',
       read.converted ? 'Its colour profile is neither sRGB nor Display P3, so its colours were carried into sRGB.' : '',
     ].filter(Boolean).join(' ');
-    note('success', `Opened ${got.name ?? got.file.name}.`, changes);
+    // The drawing on the stage says it opened; a note says only what opening changed.
+    if (changes) note('info', `Opened ${got.name ?? got.file.name}.`, changes);
+    else note('', '');
   }
   const opening = act => async (...args) => {
     try { await act(...args); } catch (err) {

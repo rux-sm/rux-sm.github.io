@@ -323,9 +323,10 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    The row is Design's `frame-sticky`, staying at the wall's top as the
    wall scrolls, from edge to edge and 48px tall, as every pane's head is,
    its icon buttons flush at its end, whether or not the small logo is there.
-   Under a console's logo it is see-through at first and fills with the
-   logo's tone as the logo scrolls away, filled whole once the logo is
-   gone, with no shadow, as a music player's head does; in a playlist it
+   Under a console's logo it is see-through at first and takes the
+   logo's tone from its top down as it rises to the wall's top, filled
+   whole once the logo is gone, with no shadow, as a music player's head
+   does; in a playlist it
    takes the pane's fill and Design's shadow. The covers stand 16px under
    it. */
 .games-games__head { margin: 0 calc(-1 * var(--rux-spacing-05)) var(--rux-spacing-05); padding-inline-start: var(--rux-spacing-05); display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--rux-spacing-05); min-block-size: var(--games-head); }
@@ -350,25 +351,36 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   .games-games__scroll { overflow-y: visible; overscroll-behavior-y: auto; }
   .games-games__head { position: relative; }
 }
-/* The fill follows the scroll, not a clock, so Carbon's motion has no
+/* The bar follows the scroll, not a clock, so Carbon's motion has no
    duration or curve for it: it is drawn in step with the wall's scroll,
-   --games-wall, as a music player's head is. The row stays see-through for
-   the first 38% of the logo's way out and is filled whole at 93% of it,
-   and the shade at the logo's foot lifts evenly from the start to 87% of
-   it, so the logo's place is its plain tone before the row is, and the two
-   read as one piece, the row the part of it that stays. Where the browser has no scroll timeline, or motion is reduced, the
-   row takes the same fill at once as it sticks. */
+   --games-wall, as a music player's head is. The way is the scroll that
+   brings the logo's foot to the row's height from the wall's top. Over the
+   logo's place lies a bar the row's height, in the tone, held at the wall's
+   top as the place scrolls under it, see-through until 22% of the way and
+   whole at 55%; it lies on its own tone, so it shows only where the logo
+   passes under it. Under the bar the tone falls to the band's own colour,
+   the pane's fill over it at 30%, within 24% of the place's height, so the
+   place's foot meets the band with no edge until it nears the bar. The
+   shade lifts from the start to 51% of the way. Then the row rises into
+   the bar: its fill is drawn from its top down, as much of it as stands
+   within the bar, so the bar's foot is one still line until the row is
+   stuck. Where the browser has no scroll timeline, or motion is reduced,
+   the shade stays and the row takes the fill at once as it sticks. */
 .games-console--toned .games-games__head { --frame-sticky-fill: var(--games-tone); }
 .games-console--toned .games-games__head[data-stuck] { box-shadow: none; }
 @media (min-width: 42rem) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
     .games-console--toned .games-games__scroll { scroll-timeline: --games-wall block; }
-    .games-console--toned .games-games__head { animation: games-head-fill linear both; animation-timeline: --games-wall; animation-range: calc(var(--games-place) * .38) calc(var(--games-place) * .93); }
-    .games-console--toned .games-console__logo::before { animation: games-shade-lift linear both; animation-timeline: --games-wall; animation-range: 0px calc(var(--games-place) * .87); }
+    .games-console--toned .games-console__logo { --games-way: calc(var(--games-place) - var(--games-head)); }
+    .games-console--toned .games-console__logo::before { animation: games-shade-lift linear both; animation-timeline: --games-wall; animation-range: 0px calc(var(--games-way) * .51); }
+    .games-console--toned .games-console__logo::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(in oklch, var(--games-tone) var(--games-head), transparent var(--games-head), color-mix(in srgb, var(--rux-layer-01) 30%, transparent) calc(var(--games-head) + var(--games-place) * .24)); animation: games-bar-stay linear both, games-bar-fill linear both; animation-timeline: --games-wall, --games-wall; animation-range: 0px var(--games-place), calc(var(--games-way) * .22) calc(var(--games-way) * .55); }
+    .games-console--toned .games-games__head { background-image: linear-gradient(var(--games-tone), var(--games-tone)); background-repeat: no-repeat; background-size: 100% 0; animation: games-head-dock linear both; animation-timeline: --games-wall; animation-range: calc(var(--games-place) - var(--games-head)) var(--games-place); }
   }
 }
-@keyframes games-head-fill { 0% { background-color: transparent; } 100% { background-color: var(--games-tone); } }
 @keyframes games-shade-lift { 100% { opacity: 0; } }
+@keyframes games-bar-stay { 100% { translate: 0 var(--games-place); } }
+@keyframes games-bar-fill { 100% { opacity: 1; } }
+@keyframes games-head-dock { 100% { background-size: 100% var(--games-head); } }
 /* WHAT THE WALL HOLDS, at its top from edge to edge and scrolling away
    with the covers, a place 112px tall, 80px under 56rem. A console's logo
    stands there from the left, every logo one height, as the logo's rule
@@ -377,7 +389,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    another tone changes all three. A music player's hero is drawn so: a
    shade over the place goes from nothing at its top to the page's
    background at 60% at its foot, where the place ends at a straight edge;
-   the shade lifts as the wall scrolls, as the row's rule says. Under the edge a band begins in
+   the shade lifts and a bar in the tone covers the logo as the wall scrolls, as the row's rule says. Under the edge a band begins in
    the tone at 70%, lighter than the shade above it, and fades to nothing
    176px down, behind the row and the first covers, scrolling with them.
    Both blend in oklch, so a tone keeps its hue as it fades. Each colour is

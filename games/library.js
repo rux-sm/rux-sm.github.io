@@ -987,20 +987,17 @@
   // larger picture of another console's is an illustration, which square
   // pixels would roughen as it is made smaller.
   const sizeOf = media => media.localName === 'video' ? [media.videoWidth, media.videoHeight] : [media.naturalWidth, media.naturalHeight];
-  // How much larger a picture or clip is drawn to fill its place, 7 wide by
-  // 8 tall, and how many pixels of it are cut off across.
-  function fillOf(media) {
+  // How much larger a picture or clip is drawn to stand whole in its place.
+  function scaleOf(media) {
     const frame = $('games-chosen').querySelector('.games-chosen__frame').getBoundingClientRect();
     const [nw, nh] = sizeOf(media);
-    if (!nw || !nh || !frame.width) return { scale: 0, spare: 0 };
-    const scale = Math.max(frame.width / nw, frame.height / nh);
-    return { scale, spare: nw * scale - frame.width };
+    return nw && nh && frame.width ? Math.min(frame.width / nw, frame.height / nh) : 0;
   }
   const PIXEL_ART = new Set(['nes', 'snes', 'n64', 'gb', 'gbc', 'gba', 'nds']);
   function pixelsWhenSmall(media, system) {
     const check = () => {
       if (PIXEL_ART.has(system)) { media.classList.add('games-chosen__pixels'); return; }
-      media.classList.toggle('games-chosen__pixels', fillOf(media).scale > 1);
+      media.classList.toggle('games-chosen__pixels', scaleOf(media) > 1);
     };
     media.addEventListener(media.localName === 'video' ? 'loadedmetadata' : 'load', check);
     return media;
@@ -1008,31 +1005,25 @@
   // Each game's facts and description by its key, as the scan looked them up,
   // read once after the page shows.
   let info = new Map();
-  // The consoles made for widescreen TVs, whose screen in the game's pane
-  // is 16 wide by 9 tall rather than 4 by 3.
-  const WIDESCREEN = new Set(['wiiu', 'switch']);
   function renderChosen() {
     if (!helper || !game) return;
     const art = $('games-chosen-art');
     if (artFor !== game) {
       artFor = game;
-      frame(false);
       waitClip();
       const g = game;
       showWhenLoaded(g, art, none => pixelsWhenSmall(R.backdrop(g, none), g.system), () => settle(art));
-      $('games-chosen').classList.toggle('games-chosen--wide', WIDESCREEN.has(g.system));
       drawLogos();
       renderManual(g);
       $('games-chosen-name').textContent = $('games-chosen-name').title = nameOf(g);
       $('games-foot-name').textContent = $('games-foot-name').title = nameOf(g);
     }
-    frameChosen();
     writeFacts();
     // Favorite, the owner's mark beside the game's name, its star filled
     // while the game is one.
     const fav = $('games-chosen-fav');
     const loved = Boolean(game.notes?.favourite);
-    fav.hidden = !owner || framing;
+    fav.hidden = !owner;
     fav.setAttribute('aria-pressed', String(loved));
     fav.querySelector('use').setAttribute('href', loved ? '#m-star-fill' : '#m-star');
     renderSave();
@@ -1059,68 +1050,6 @@
     }
     const printing = g.title.match(/\((Rev \w+|v\d[\d.]*)\)/)?.[1];
     return printing ? { text: printing } : null;
-  }
-
-  // THE FRAMING POINT: the fan art and the clip are each cut to fill their
-  // tall place, around the middle unless the game's notes say where across
-  // them, 0 their left edge and 100 their right. Frame picture, or Frame
-  // clip while it plays, in the game's menu lets the owner drag the one
-  // showing sideways, kept as each drag ends, a double-click putting it
-  // back in the middle, until Done, Escape or another game.
-  const FRAMES = { img: 'art_x', video: 'clip_x' };
-  let framing = false;
-  function frameChosen() {
-    const box = $('games-chosen');
-    for (const [kind, key] of Object.entries(FRAMES)) box.style.setProperty(`--games-${kind}-x`, `${game?.notes?.[key] ?? 50}%`);
-  }
-  function frame(on) {
-    framing = on;
-    $('games-chosen').classList.toggle('games-chosen--frames', on);
-    $('games-frame-done').hidden = !on;
-    $('games-chosen-fav').hidden = on || !owner;
-    if (on) $('games-frame-done').focus();
-  }
-  $('games-frame-done').addEventListener('click', () => frame(false));
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && framing) frame(false); });
-  // The picture or clip showing, and which of the game's notes frames it.
-  function shownArt() {
-    const art = $('games-chosen-art');
-    const media = art.classList.contains('games-chosen__art--clip') ? art.querySelector('video') : art.querySelector('img[src]');
-    return media ? { media, key: FRAMES[media.localName], kind: media.localName } : null;
-  }
-  {
-    const box = $('games-chosen');
-    let drag = null;
-    box.addEventListener('pointerdown', e => {
-      const shown = framing && game && e.button === 0 ? shownArt() : null;
-      const { spare } = shown ? fillOf(shown.media) : { spare: 0 };
-      if (spare < 1) return;
-      drag = { ...shown, g: game, spare, x: e.clientX, from: game.notes?.[shown.key] ?? 50, at: null };
-      box.setPointerCapture(e.pointerId);
-    });
-    box.addEventListener('pointermove', e => {
-      if (!drag || drag.g !== game) return;
-      const moved = e.clientX - drag.x;
-      if (drag.at == null && Math.abs(moved) < 4) return;
-      drag.at = Math.round(Math.min(100, Math.max(0, drag.from - (moved / drag.spare) * 100)));
-      box.classList.add('games-chosen--framing');
-      box.style.setProperty(`--games-${drag.kind}-x`, `${drag.at}%`);
-    });
-    const end = async () => {
-      const d = drag;
-      drag = null;
-      box.classList.remove('games-chosen--framing');
-      if (!d || d.at == null || d.g !== game) return;
-      if (!await keepNotes(d.g, { [d.key]: d.at })) frameChosen();
-    };
-    box.addEventListener('pointerup', end);
-    box.addEventListener('pointercancel', end);
-    box.addEventListener('dblclick', async () => {
-      const shown = framing && game ? shownArt() : null;
-      if (!shown || game.notes?.[shown.key] == null) return;
-      const g = game;
-      if (await keepNotes(g, { [shown.key]: null }) && g === game) frameChosen();
-    });
   }
 
   // THE CLIP: after four seconds on a game, its gameplay clip, muted and
@@ -1247,7 +1176,7 @@
   async function keepNotes(g, change) {
     const n = g.notes ?? {};
     const row = { system: g.system, title: g.title, note: n.note ?? null, played: Boolean(n.played), finished: Boolean(n.finished),
-      favourite: Boolean(n.favourite), plays: Boolean(n.plays), controller: n.controller ?? null, art_x: n.art_x ?? null, clip_x: n.clip_x ?? null, ...change };
+      favourite: Boolean(n.favourite), plays: Boolean(n.plays), controller: n.controller ?? null, ...change };
     try {
       await R.data.saveNotes(row);
     } catch (error) {
@@ -1285,9 +1214,6 @@
     const mine = mineOf(g);
     const s = stands(g);
     const divider = () => Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' });
-    // Framing is offered for the picture showing where any of it is cut off.
-    const shown = owner && g === game ? shownArt() : null;
-    const framable = shown && fillOf(shown.media).spare >= 1 ? shown : null;
     const patches = (owner ? r?.patches ?? [] : []).map(p => {
       const item = menuItem(menu, p.words, () => setPatch(g, r, p.name, !r.chosen[p.name]), { checked: Boolean(r.chosen[p.name]) });
       if (p.note) item.title = p.note;
@@ -1297,7 +1223,6 @@
     menu.replaceChildren(...patches, ...(patches.length ? [divider()] : []),
       ...(owner ? [menuItem(menu, 'Favorite', () => mark(g, 'favourite'), { checked: Boolean(n.favourite) }),
         menuItem(menu, 'Finished', () => mark(g, 'finished'), { checked: Boolean(n.finished) })] : []),
-      ...(framable ? [menuItem(menu, framable.kind === 'video' ? 'Frame clip' : 'Frame picture', () => frame(true))] : []),
       menuItem(menu, 'About this copy', () => openGame(g, trigger, { about: true })),
       ...(own.length ? [divider(), ...own.map(p => menuItem(menu, `In ${p.name}`, () => inList(p, g),
         { checked: p.games.some(r => r.system === g.system && r.title === g.title) })),

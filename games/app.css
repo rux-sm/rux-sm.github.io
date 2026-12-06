@@ -426,9 +426,6 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-game__title { border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; display: flex; align-items: center; gap: var(--rux-spacing-03); block-size: var(--games-title); padding-inline-start: var(--rux-spacing-05); min-inline-size: 0; }
 .games-game__fav { flex: none; }
 .games-game__fav[hidden] { display: none; }
-/* While the picture is being framed, Done stands where Favorite does. */
-.games-game__done { flex: none; }
-.games-game__done[hidden] { display: none; }
 /* ABOUT, under the controllers: a line a fact, its name in the secondary
    text colour in a column as wide as the longest name and what it is
    beside it, 24px from it, 8px between the lines; under them More, Design's small ghost button, from
@@ -480,13 +477,12 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   fill: currentColor;
 }
 
-/* THE CHOSEN GAME'S PICTURE, a screen under the game's row: 4 wide by 3
-   tall, the shape the older consoles' games were made for, and 16 by 9 for
-   the Wii U and Switch, made for widescreen TVs, 16px in from
-   the pane's sides, the theme's corner for an item, the fan art and the
-   clip once it plays each filling it whole and cut at its sides, around
-   the middle unless the game's framing point says where across it; none
-   where libretro has none. Under
+/* THE CHOSEN GAME'S PICTURE, a screen under the game's row: 16 wide by 9
+   tall on every console, the shape of the fan art, 16px in from the pane's
+   sides, the theme's corner for an item, the fan art and the clip once it
+   plays each standing whole in it, centred, on the layer above the pane
+   where it is narrower or taller than the screen; none where libretro has
+   none. Under
    it the game's logo, 80px tall at most and as wide as the pane less 16px
    at each side, centred, casting a soft shadow in the theme's shadow
    colour so it stands off the pane. */
@@ -512,7 +508,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* The game's pane while it loads: its screen, its logo and two lines in
    About in their places, so nothing moves when the game comes, and no More
    to press before there is anything behind it. */
-.games-skel-screen { display: block; inline-size: auto; block-size: auto; aspect-ratio: 4 / 3; margin: var(--rux-spacing-05) var(--rux-spacing-05) 0; border-radius: var(--frame-radius-item, 0px); }
+.games-skel-screen { display: block; inline-size: auto; block-size: auto; aspect-ratio: 16 / 9; margin: var(--rux-spacing-05) var(--rux-spacing-05) 0; border-radius: var(--frame-radius-item, 0px); }
 .games-skel-logo { display: block; inline-size: 60%; block-size: 5rem; margin: var(--rux-spacing-05) auto 0; }
 .games-skel-line { display: block; inline-size: 70%; margin: 0 var(--rux-spacing-05) var(--rux-spacing-03); }
 .games-skel-line + .games-skel-line { inline-size: 45%; margin-block-end: var(--rux-spacing-05); }
@@ -527,17 +523,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--games-box, 3 / 4); border-radius: var(--frame-radius-item, 0px); }
 /* The screen holds no height of its own where there is no picture. */
 .games-chosen__frame { position: relative; overflow: hidden; border-radius: var(--frame-radius-item, 0px); pointer-events: none; }
-.games-chosen--wide .games-chosen__frame { --games-screen: 16 / 9; }
-.games-chosen:has(.games-chosen__art img[src]) .games-chosen__frame { aspect-ratio: var(--games-screen, 4 / 3); margin: var(--rux-spacing-05) var(--rux-spacing-05) 0; background: var(--rux-layer-02); }
+.games-chosen:has(.games-chosen__art img[src]) .games-chosen__frame { aspect-ratio: 16 / 9; margin: var(--rux-spacing-05) var(--rux-spacing-05) 0; background: var(--rux-layer-02); }
 .games-chosen__art { position: absolute; inset: 0; }
-.games-chosen__art :is(img, video) { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
-.games-chosen__art img { object-position: var(--games-img-x, 50%) center; }
-.games-chosen__art video { object-position: var(--games-video-x, 50%) center; }
-/* While the owner frames the picture it is dragged sideways: it shows it
-   can be grabbed, is held while dragged, and leaves the pane to scroll up
-   and down under a finger. */
-.games-chosen--frames:has(.games-chosen__art img[src]) { cursor: grab; touch-action: pan-y; }
-.games-chosen--framing { cursor: grabbing; user-select: none; }
+.games-chosen__art :is(img, video) { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
 .games-chosen__art img:not([src]) { visibility: hidden; }
 /* A picture or clip of a console's own screen is drawn with square pixels,
    as the consoles' drawings are, not smoothed; library.js marks which. */

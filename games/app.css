@@ -476,11 +476,10 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 @property --games-show-out { syntax: "<number>"; inherits: false; initial-value: 1; }
 @property --games-show-in { syntax: "<number>"; inherits: false; initial-value: 1; }
 @media (prefers-reduced-motion: reduce) { .games-games__head :is(.games-console__badge, .games-show) { animation: none; transition: none; } }
-/* THE GAME'S PANE, the third: the chosen game's picture at its top; its
-   logo on the picture's foot; under them About, a card; then the strip
-   at its foot, under a line, only while it has
-   something to say. The pane scrolls where the window is shorter than
-   it. */
+/* THE GAME'S PANE, the third: the chosen game's picture at its top, behind
+   the game's row; its logo on the picture's foot; under them About, a card;
+   then the strip at its foot, under a line, only while it has something to
+   say. The pane scrolls where the window is shorter than it. */
 .games-game { --games-title: var(--games-head); grid-area: game; position: relative; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior-y: contain; }
 /* Under 65.25rem the pane stands over the wall's right side. */
 @media (max-width: 65.23rem) {
@@ -550,17 +549,22 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   fill: currentColor;
 }
 
-/* THE CHOSEN GAME'S PICTURE, a screen under the game's row: 16 wide by 9
-   tall on every console, the shape of the fan art, 16px in from the pane's
-   sides, the theme's corner for an item, the fan art and the clip once it
-   plays each standing whole in it, centred, on the layer above the pane
-   where it is narrower or taller than the screen; none where libretro has
-   none. Under
-   it the game's logo, 80px tall at most and as wide as the pane less 16px
-   at each side, centred, casting a soft shadow in the theme's shadow
-   colour so it stands off the pane. */
-.games-chosen { position: relative; min-inline-size: 0; }
+/* THE CHOSEN GAME'S PICTURE, a backdrop at the pane's top, as a music
+   player's pane holds its picture: from edge to edge of the pane and behind
+   the game's row, 4 wide by 5 tall, the player's own shape, its top corners
+   the pane's. The fan art fills it, cut at its sides, and fades into the pane
+   over its lower half; over its top lies the pane's fill, thinning to nothing
+   in twice the row's height, so the game's name reads on any picture. The
+   game's logo stands on the fade, 56px of it over the backdrop's foot, 80px
+   tall at most and as wide as the pane less 16px at each side, centred,
+   casting a soft shadow in the theme's shadow colour so it stands off the
+   picture. The clip, once it plays, stands whole between the row and the
+   logo, never cut, the fan art dim and soft behind it. A game libretro has no
+   picture for has no backdrop, and its logo stands 16px under the row. */
+.games-chosen { --games-logo-over: 3.5rem; position: relative; min-inline-size: 0; }
+.games-chosen:has(.games-chosen__art img[src]) { margin-block-start: calc(-1 * var(--games-title)); }
 .games-chosen__logo { position: relative; block-size: 5rem; margin: var(--rux-spacing-05) var(--rux-spacing-05) 0; pointer-events: none; }
+.games-chosen:has(.games-chosen__art img[src]) .games-chosen__logo { margin-block-start: calc(-1 * var(--games-logo-over)); }
 .games-chosen__logo:empty { display: none; }
 .games-chosen__logo img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; object-position: center; filter: drop-shadow(0 .375rem .875rem var(--rux-shadow)) drop-shadow(0 1px 3px var(--rux-shadow)); }
 .games-chosen__logo img:not([src]) { visibility: hidden; }
@@ -578,11 +582,12 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-skel-pick--tool { flex: none; inline-size: var(--games-row); }
 .games-skel-pick--word { flex: 1 1 var(--games-row); min-inline-size: 0; }
 .games-skel-name { display: block; inline-size: min(12rem, 100%); block-size: 1rem; margin: 0; }
-/* The game's pane while it loads: its screen, its logo and two lines in
-   About in their places, so nothing moves when the game comes, and no More
-   to press before there is anything behind it. */
-.games-skel-screen { display: block; inline-size: auto; block-size: auto; aspect-ratio: 16 / 9; margin: var(--rux-spacing-05) var(--rux-spacing-05) 0; border-radius: var(--frame-radius-item, 0px); }
-.games-skel-logo { display: block; inline-size: 60%; block-size: 5rem; margin: var(--rux-spacing-05) auto 0; }
+/* The game's pane while it loads: the backdrop from under the row to 16px
+   over the logo, the logo and two lines in About in their places, so nothing
+   moves when the game comes, and no More to press before there is anything
+   behind it. */
+.games-skel-screen { display: block; inline-size: auto; block-size: auto; aspect-ratio: 4 / 5; margin-block-start: calc(-1 * var(--games-title)); clip-path: inset(var(--games-title) 0 calc(var(--games-logo-over) + var(--rux-spacing-05))); }
+.games-skel-logo { display: block; inline-size: 60%; block-size: 5rem; margin: calc(-1 * var(--games-logo-over)) auto 0; }
 .games-skel-line { display: block; inline-size: 70%; margin: 0 var(--rux-spacing-05) var(--rux-spacing-03); }
 .games-skel-line + .games-skel-line { inline-size: 45%; margin-block-end: var(--rux-spacing-05); }
 .games-library:not(.games-library--loading) :is(.games-skel-screen, .games-skel-logo, .games-skel-line), .games-library--loading .games-about__more { display: none; }
@@ -594,22 +599,27 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 @media (max-width: 55.98rem) { .games-skel-console { inline-size: 2rem; block-size: 2rem; } }
 .games-library--loading .games-games__scroll { overflow-y: hidden; }
 .games-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--games-box, 3 / 4); border-radius: var(--frame-radius-item, 0px); }
-/* The screen holds no height of its own where there is no picture. */
-.games-chosen__frame { position: relative; overflow: hidden; border-radius: var(--frame-radius-item, 0px); pointer-events: none; }
-.games-chosen:has(.games-chosen__art img[src]) .games-chosen__frame { aspect-ratio: 16 / 9; margin: var(--rux-spacing-05) var(--rux-spacing-05) 0; background: var(--rux-layer-02); }
+/* The backdrop holds no height of its own where there is no picture. It
+   stacks its own parts, the fan art, the fill over its top, then the clip,
+   so none of them stands over the game's row. */
+.games-chosen__frame { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; pointer-events: none; }
+.games-chosen:has(.games-chosen__art img[src]) .games-chosen__frame { aspect-ratio: 4 / 5; }
+.games-chosen__frame::before { content: ""; position: absolute; inset: 0 0 auto; z-index: 1; block-size: calc(2 * var(--games-title)); background: linear-gradient(color-mix(in srgb, var(--rux-layer-01) 75%, transparent), transparent); }
 .games-chosen__art { position: absolute; inset: 0; }
-.games-chosen__art :is(img, video) { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
+.games-chosen__art :is(img, video) { position: absolute; inset-inline: 0; display: block; inline-size: 100%; }
+.games-chosen__art img { inset-block: 0; block-size: 100%; object-fit: cover; mask-image: linear-gradient(#000 50%, transparent); }
+.games-chosen__art video { inset-block-start: var(--games-title); z-index: 2; block-size: calc(100% - var(--games-title) - var(--games-logo-over)); object-fit: contain; }
 .games-chosen__art img:not([src]) { visibility: hidden; }
 /* A picture or clip of a console's own screen is drawn with square pixels,
    as the consoles' drawings are, not smoothed; library.js marks which. */
 .games-chosen__art .games-chosen__pixels { image-rendering: pixelated; }
 /* The clip, laid over the fan art, fades in on Carbon's productive
-   entrance as the fan art fades out on its exit, each over fast-02, the
-   time Carbon gives a fade. */
+   entrance as the fan art dims and softens on its exit, each over
+   fast-02, the time Carbon gives a fade. */
 .games-chosen__art video { opacity: 0; transition: opacity 110ms cubic-bezier(0, 0, 0.38, 0.9); }
-.games-chosen__art img { transition: opacity 110ms cubic-bezier(0.2, 0, 1, 0.9); }
+.games-chosen__art img { transition: opacity 110ms cubic-bezier(0.2, 0, 1, 0.9), filter 110ms cubic-bezier(0.2, 0, 1, 0.9); }
 .games-chosen__art--clip video { opacity: 1; }
-.games-chosen__art--clip img { opacity: 0; }
+.games-chosen__art--clip img { opacity: .35; filter: blur(.875rem); }
 /* THE CHOSEN GAME'S BAR, Design's bar at the window's foot, on the page:
    three parts across the window, as far in from its sides as the panes
    are, the Library's gap, so its ends line up with theirs, the outer two of

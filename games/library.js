@@ -987,11 +987,14 @@
   // larger picture of another console's is an illustration, which square
   // pixels would roughen as it is made smaller.
   const sizeOf = media => media.localName === 'video' ? [media.videoWidth, media.videoHeight] : [media.naturalWidth, media.naturalHeight];
-  // How much larger a picture or clip is drawn to stand whole in its place.
+  // How much larger a picture or clip is drawn in its place: a picture
+  // fills it and a clip stands whole in it, as app.css sets each.
   function scaleOf(media) {
-    const frame = $('games-chosen').querySelector('.games-chosen__frame').getBoundingClientRect();
+    const place = media.getBoundingClientRect();
     const [nw, nh] = sizeOf(media);
-    return nw && nh && frame.width ? Math.min(frame.width / nw, frame.height / nh) : 0;
+    if (!nw || !nh || !place.width) return 0;
+    const fit = getComputedStyle(media).objectFit === 'cover' ? Math.max : Math.min;
+    return fit(place.width / nw, place.height / nh);
   }
   const PIXEL_ART = new Set(['nes', 'snes', 'n64', 'gb', 'gbc', 'gba', 'nds']);
   function pixelsWhenSmall(media, system) {

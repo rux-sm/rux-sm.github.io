@@ -326,9 +326,13 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    see-through at first and takes the logo's tone from its top down as it
    rises to the wall's top, filled whole once the logo is gone, with no
    shadow, as a music player's head does; in a playlist it takes the pane's
-   fill and Design's shadow. The covers stand 16px under it. */
-.games-games__head { margin: 0 calc(-1 * var(--rux-spacing-05)) var(--rux-spacing-05); padding-inline-start: var(--rux-spacing-05); display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--rux-spacing-05); min-block-size: var(--games-head); }
-.games-show { flex: 1 1 auto; min-inline-size: 0; display: flex; flex-wrap: wrap; gap: var(--rux-spacing-03); }
+   fill and Design's shadow. The row is laid from its end backwards and its
+   lines from the bottom up, so each part keeps its place, the small logo,
+   then Show, then the row's end, and what has no room leaves in that order:
+   the small logo first, then Show, onto a line over the row's end. The covers
+   stand 16px under it. */
+.games-games__head { margin: 0 calc(-1 * var(--rux-spacing-05)) var(--rux-spacing-05); padding-inline-start: var(--rux-spacing-05); display: flex; flex-flow: row-reverse wrap-reverse; align-items: center; gap: 0 var(--rux-spacing-05); min-block-size: var(--games-head); }
+.games-show { order: 2; flex: 1 1 auto; min-inline-size: 0; display: flex; flex-wrap: wrap; gap: var(--rux-spacing-03); }
 /* Show is as wide as its tags in one line where the row has the room, so the
    row's end goes under it before a tag is squeezed. The row's end, kept
    together and wrapping under Show where both do not fit: a console not set
@@ -336,7 +340,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    count, Sort, and the console's or the playlist's menu, Design's small ghost
    icon button; on a wall too narrow for all of it in one line, it wraps from
    the end. */
-.games-games__end { flex: none; max-inline-size: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; margin-inline-start: auto; }
+.games-games__end { order: 1; flex: none; max-inline-size: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; margin-inline-start: auto; }
 .games-games__end > :not(.rux--btn--icon-only) { margin-inline-end: var(--rux-spacing-05); }
 /* A playlist's line of words, under the row, in the secondary text colour. */
 .games-games__words { margin-block-end: var(--rux-spacing-05); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
@@ -444,19 +448,23 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    one height, as over the games: 24px, or less where the longest logo at 24px
    would be wider than the row; a console with no logo is named in words, and
    a playlist is its picture, a 40px square. It takes its room at the row's
-   start, so Show moves along. Under a console's logo the row's cover hides
-   that and fades away, as the row's rule says. In a playlist, and where there
-   is no cover, the two fade in together at their places on Carbon's
-   productive entrance over slow-01, so neither is seen to jump. As the row
-   leaves the wall's top the two fade out where they stand, on Carbon's
-   productive exit over moderate-02; the small logo then gives its room back,
-   and Show fades in at the row's start over slow-01, so Show is never seen to
-   move. Show's two fades are two numbers, --games-show-out and
-   --games-show-in, each running from 0 to 1, the second after the first, and
-   Show is as clear as the greater of what the first has left and the second
-   has brought. They run only as the row leaves the top, so nothing fades as
-   the page opens. */
-.games-console__badge { display: none; opacity: 0; transition: opacity 240ms cubic-bezier(0.2, 0, 1, 0.9), display 240ms allow-discrete; flex: none; align-items: center; block-size: var(--games-head); max-inline-size: 100%; color: var(--rux-text-primary); }
+   start, so Show moves along. Where the row has no room for it beside Show
+   and the row's end it goes to a line of its own, and what it holds adds
+   nothing to a line's height, so that line has none and nothing of it shows:
+   the row is as tall stuck as it was, and the covers do not move. Under a
+   console's logo the row's cover hides that and fades away, as the row's rule
+   says. In a playlist, and where there is no cover, the two fade in together
+   at their places on Carbon's productive entrance over slow-01, so neither is
+   seen to jump. As the row leaves the wall's top the two fade out where they
+   stand, on Carbon's productive exit over moderate-02; the small logo then
+   gives its room back, and Show fades in at the row's start over slow-01, so
+   Show is never seen to move. Show's two fades are two numbers,
+   --games-show-out and --games-show-in, each running from 0 to 1, the second
+   after the first, and Show is as clear as the greater of what the first has
+   left and the second has brought. They run only as the row leaves the top,
+   so nothing fades as the page opens. */
+.games-console__badge { display: none; opacity: 0; transition: opacity 240ms cubic-bezier(0.2, 0, 1, 0.9), display 240ms allow-discrete; order: 3; flex: none; align-self: stretch; align-items: center; min-block-size: 0; max-inline-size: 100%; overflow: clip; color: var(--rux-text-primary); }
+.games-console__badge > * { margin-block: calc(var(--games-head) / -2); }
 .games-console__badge > .games-list__icon { inline-size: 2.5rem; block-size: 2.5rem; }
 .games-console__badge > .games-mark { block-size: min(1.5rem, calc((100cqi - 2 * var(--rux-spacing-05)) / var(--games-mark-r-max, 1))); inline-size: auto; aspect-ratio: var(--games-mark-r, 1); }
 .games-console__badge > .games-option__name { font-size: var(--rux-heading-compact-01-font-size); font-weight: var(--rux-heading-compact-01-font-weight); line-height: var(--rux-heading-compact-01-line-height); letter-spacing: var(--rux-heading-compact-01-letter-spacing); }

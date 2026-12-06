@@ -324,7 +324,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    wall scrolls, from edge to edge and 48px tall, as every pane's head is,
    its icon buttons flush at its end, whether or not the small logo is there.
    Under a console's logo it is see-through at first and fills with the
-   logo's own layer as the logo scrolls away, filled whole once the logo is
+   logo's tone as the logo scrolls away, filled whole once the logo is
    gone, with no shadow, as a music player's head does; in a playlist it
    takes the pane's fill and Design's shadow. The covers stand 16px under
    it. */
@@ -351,34 +351,38 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   .games-games__head { position: relative; }
 }
 /* The fill follows the scroll, not a clock, so Carbon's motion has no
-   duration or curve for it: it is drawn in step with the wall's scroll, from
-   when the logo starts to leave to when it has gone, the last 40% of that
-   way. Where the browser has no scroll timeline, or motion is reduced, the
+   duration or curve for it: it is drawn in step with the wall's scroll, evenly
+   from when the logo starts to leave to when it has gone, as a music
+   player's head fills over about as long a scroll. Where the browser has no scroll timeline, or motion is reduced, the
    row takes the same fill at once as it sticks. */
-.games-console--toned .games-games__head { --frame-sticky-fill: var(--rux-layer-02); }
+.games-console--toned .games-games__head { --frame-sticky-fill: var(--games-tone); }
 .games-console--toned .games-games__head[data-stuck] { box-shadow: none; }
 @media (min-width: 42rem) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
     .games-console--toned .games-games__head { animation: games-head-fill linear both; animation-timeline: scroll(nearest block); animation-range: 0px var(--games-place); }
   }
 }
-@keyframes games-head-fill { 0%, 60% { background-color: transparent; } 100% { background-color: var(--rux-layer-02); } }
+@keyframes games-head-fill { 0% { background-color: transparent; } 100% { background-color: var(--games-tone); } }
 /* WHAT THE WALL HOLDS, at its top from edge to edge and scrolling away
    with the covers, a place 112px tall, 80px under 56rem. A console's logo
    stands there from the left, every logo one height, as the logo's rule
-   says, on About's surface, the second layer, which ends at a straight edge
-   along its foot, as a music player's hero does. Under the edge a band
-   begins in the first layer's hover colour, a step between the two layers,
-   and fades into the pane's first layer 224px down, behind the row and the
-   first covers, scrolling with them. Each is a layer token, so it follows
-   every theme. The logo is drawn in
+   says, on the place's tone, --games-tone, About's surface, the second
+   layer, the one value the place, its band and the row's fill take, so
+   another tone changes all three. A music player's hero is drawn so: the
+   place shades from its tone toward the page's background, 60% of the way
+   at its foot, and ends at a straight edge. Under the edge a band begins in
+   the tone at 70%, lighter than the shade above it, and fades to nothing
+   176px down, behind the row and the first covers, scrolling with them.
+   Both blend in oklch, so a tone keeps its hue as it fades. Each colour is
+   a theme token, so it follows every theme. The logo is drawn in
    the theme's text colour, every part of it, by the ink filter index.html
    holds, as the words beside it are. A playlist's picture stands there
    instead, a square 80px a side, beside its name, Carbon's fourth heading,
    on the pane's own fill over a line in the subtle border's colour. */
 .games-console__logo { position: relative; flex: none; block-size: var(--games-place); min-inline-size: 0; display: flex; overflow: hidden; color: var(--rux-text-primary); margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; }
-.games-console--toned .games-console__logo { background: var(--rux-layer-02); }
-.games-console--toned .games-games__scroll { background: linear-gradient(to bottom, transparent var(--games-place), var(--rux-layer-hover-01) var(--games-place), var(--rux-layer-01) calc(var(--games-place) + 14rem)) local; }
+.games-console--toned { --games-tone: var(--rux-layer-02); }
+.games-console--toned .games-console__logo { background: linear-gradient(in oklch, transparent, color-mix(in oklch, var(--rux-background) 60%, transparent)), var(--games-tone); }
+.games-console--toned .games-games__scroll { background: linear-gradient(in oklch to bottom, transparent var(--games-place), color-mix(in oklch, var(--games-tone) 70%, transparent) var(--games-place), transparent calc(var(--games-place) + 11rem)) local; }
 .games-console--toned .games-console__logo .games-mark { filter: url(#games-ink); }
 .games-defs { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
 .games-ink { flood-color: var(--rux-text-primary); }

@@ -242,6 +242,7 @@
               <div class="games-game__title frame-sticky">
                 <h2 class="games-game__name" id="games-chosen-name"><span class="rux--skeleton__text games-skel-name" aria-hidden="true"></span></h2>
                 <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-game__fav" id="games-chosen-fav" aria-label="Favorite" title="Favorite" aria-pressed="false" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-star"/></svg></button>
+                <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
               </div>
               <div class="games-chosen" id="games-chosen">
                 <div class="games-chosen__frame"><div class="games-chosen__art" id="games-chosen-art"><span class="rux--skeleton__placeholder games-skel-screen" aria-hidden="true"></span></div></div>
@@ -305,8 +306,10 @@
                      menu. library.js fills them. -->
                 <div class="games-games__head frame-sticky">
                   <div class="games-console__badge" id="games-console-badge" aria-hidden="true"></div>
-                  <div class="games-show" role="group" aria-label="Show" id="games-shows"></div>
+                  <div class="games-show" role="group" aria-label="Show" id="games-shows"><span class="rux--tag rux--skeleton rux--layout--size-lg games-skel-tag" aria-hidden="true"></span><span class="rux--tag rux--skeleton rux--layout--size-lg games-skel-tag" aria-hidden="true"></span><span class="rux--tag rux--skeleton rux--layout--size-lg games-skel-tag" aria-hidden="true"></span></div>
                   <div class="games-games__end">
+                    <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
+                    <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
                     <span class="games-console__ask" id="games-console-ask" hidden></span>
                     <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm" id="games-next" hidden>Play next</button>
                     <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-sort-pick" data-rux-end aria-label="Sort" title="Sort" aria-haspopup="true" aria-expanded="false" aria-controls="games-sort-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-arrows--vertical"/></svg></button>
@@ -373,11 +376,11 @@
               <button type="button" class="rux--btn rux--btn--primary rux--layout--size-lg" id="games-chosen-go">Play</button>
             </div>
             <div class="games-foot__tools">
-              <span class="rux--skeleton__placeholder games-skel-pick games-skel-pick--tool" aria-hidden="true"></span>
-              <span class="rux--skeleton__placeholder games-skel-pick games-skel-pick--tool" aria-hidden="true"></span>
-              <span class="rux--skeleton__placeholder games-skel-pick games-skel-pick--tool" aria-hidden="true"></span>
-              <span class="rux--skeleton__placeholder games-skel-pick games-skel-pick--tool" aria-hidden="true"></span>
-              <span class="rux--skeleton__placeholder games-skel-pick games-skel-pick--tool games-foot__apart" aria-hidden="true"></span>
+              <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
+              <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
+              <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
+              <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
+              <span class="games-skel-pick games-skel-pick--tool games-foot__apart" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
               <!-- Controllers, a controller and how many are connected, and
                    Saves, each showing its view in the game's pane. -->
               <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-foot__tool games-pads__go" id="games-pads-go" data-view="games-pad" aria-label="Controllers" title="Controllers" aria-pressed="false" aria-controls="games-pad"><span class="games-pads__count" id="games-pads-count"></span><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-sports_esports"/></svg></button>

@@ -345,7 +345,6 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* A playlist's line of words, under the row, in the secondary text colour. */
 .games-games__words { margin-block-end: var(--rux-spacing-05); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
 .games-games__end > [hidden] { display: none; }
-.games-library--loading .games-games__head > * { visibility: hidden; }
 .games-games__scroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior-y: contain; scroll-padding-block-start: calc(var(--games-head) + var(--rux-spacing-05)); padding: 0 var(--rux-spacing-05) var(--rux-spacing-07); border-radius: inherit; }
 /* Under 42rem the page scrolls whole, so the wall is no scroll area of its
    own: one that keeps its scroll to itself catches the wheel over the
@@ -574,42 +573,56 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-game > .games-about { margin: var(--rux-spacing-05); background: var(--rux-layer-02); border-radius: var(--frame-radius-item, 0px); overflow: hidden; }
 /* LOADING: the panes stand from the first paint, Carbon's skeletons
    in the shapes of what fills them: a block a console, the console's logo,
-   the game's name, a line in its place; in the bar a square, the move and the tools' cells; a player's row, a square, and enough
+   the game's name, a line in its place; in the bar a square, the move and the tools' icons; a player's row, a square, and enough
    covers to fill the wall, in the box shape of the console the page last
    opened on, the wall not scrolling past them. A shape standing in a
    picture's own place, the bar's square and the game's backdrop and logo,
    stays until library.js puts the picture there or finds there is none. */
-.games-library.games-library--loading .games-foot :is(.games-foot__go, .games-foot__tools) > :not(.games-skel-pick), .games-library--loading .games-foot__words, .games-library:not(.games-library--loading) .games-foot :is(.games-foot__go, .games-foot__tools) > .games-skel-pick { display: none; }
+.games-library.games-library--loading :is(.games-foot__go, .games-foot__tools, .games-games__end) > :not(.games-skel-pick), .games-library--loading .games-foot__words, .games-library:not(.games-library--loading) :is(.games-foot__go, .games-foot__tools, .games-games__end, .games-game__title) > .games-skel-pick { display: none; }
 .games-skel-pick { display: block; block-size: var(--games-row); }
 .games-foot__logo > .games-skel-pick { inline-size: 100%; block-size: 100%; }
 /* While the games' facts are still being read the bar keeps the line under
    the game's name, so the name stands where it will once who made it is known. */
 .games-library--reading .games-foot__by:empty { display: block; block-size: 1lh; }
-.games-skel-pick--tool { flex: none; inline-size: var(--games-row); }
+/* A button that is an icon alone loads as its icon, Carbon's block for
+   one, in the middle of the button's cell: the bar's tools, Sort and the
+   wall's menu, and Favorite. Show's choices load as Carbon's tags, as wide
+   as All, Installed and Favorites. */
+.games-skel-pick--tool { flex: none; inline-size: var(--games-row); display: grid; place-items: center; }
+.games-games__end > .games-skel-pick { margin-inline-end: 0; }
+.games-show .games-skel-tag { inline-size: 4.375rem; margin: 0; }
+.games-show .games-skel-tag:nth-child(1) { inline-size: 2.0625rem; }
+.games-show .games-skel-tag:nth-child(2) { inline-size: 4.3125rem; }
 .games-skel-pick--word { flex: 1 1 var(--games-row); min-inline-size: 0; }
 .games-skel-name { display: block; inline-size: min(12rem, 100%); block-size: 1rem; margin: 0; }
 /* The game's pane while it loads: in the backdrop's place a block from
    under the row to 16px over the logo, over the backdrop's own fill, and in
    the logo's place a block, each until its picture is there, so the backdrop
    holds its room and nothing under it moves; in About, until the games'
-   facts are read, a line for each of three facts and three lines of words,
-   each in a line's own place, and More's room without More, so About is as
-   tall as it most often is and there is no More to press before there is
-   anything behind it. */
+   facts are read, a line for each fact and three lines of words, each in a
+   line's own place, and More's room without More, so there is no More to
+   press before there is anything behind it. The page holds three facts'
+   lines, and skeleton.js makes them as many as the game the page last
+   opened on had, with the words' lines only where it had words, so About
+   is as tall as that game's. */
 .games-chosen__art > .games-skel-screen { position: absolute; inset: var(--games-title) 0 calc(var(--games-logo-over) + var(--rux-spacing-05)); z-index: 2; inline-size: auto; block-size: auto; }
 .games-skel-logo { display: block; inline-size: 60%; block-size: 100%; margin-inline: auto; }
 .games-skel-line { display: block; inline-size: 55%; block-size: 1lh; margin: 0 var(--rux-spacing-05) var(--rux-spacing-03); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); clip-path: inset(var(--rux-spacing-01) 0); }
 .games-skel-line--words { inline-size: auto; margin-block-end: 0; }
-.games-skel-line:not(.games-skel-line--words) + .games-skel-line--words { margin-block-start: var(--rux-spacing-05); }
+:not(.games-skel-line--words) + .games-skel-line--words { margin-block-start: var(--rux-spacing-05); }
 .games-skel-line--words:last-of-type { inline-size: 60%; }
 .games-library:not(.games-library--reading) .games-skel-line, .games-library--reading :is(.games-about__list, .games-about__words) { display: none; }
 .games-library--reading .games-about__more { visibility: hidden; }
-/* A player's row while it loads, and a console's row, a block where its drawing stands. */
+/* A player's row while it loads, and a console's row, a block where its
+   drawing stands; a playlist's row the same, a block where its picture
+   stands, as many rows as the account had playlists when the page last
+   read them, which skeleton.js puts there. */
 .games-skel-pad { block-size: var(--games-row); display: flex; align-items: center; padding-inline: var(--rux-spacing-05); }
 .games-skel-pad__icon { inline-size: 2rem; block-size: 2rem; }
 .games-skel-title { inline-size: 10rem; block-size: 3rem; margin: auto auto auto var(--rux-spacing-05); }
 .games-skel-console { display: block; inline-size: 2rem; block-size: 2rem; margin: var(--rux-spacing-05); }
-.games-picker__list > li { display: flow-root; }
+.games-skel-list { display: block; inline-size: 3rem; block-size: 3rem; margin: var(--rux-spacing-03); }
+:is(.games-picker__list, .games-lists) > li[aria-hidden] { display: flow-root; }
 @media (max-width: 55.98rem) { .games-skel-console { margin: var(--rux-spacing-03); } }
 .games-library--loading .games-games__scroll { overflow-y: hidden; }
 .games-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--games-box, 3 / 4); border-radius: var(--frame-radius-item, 0px); }

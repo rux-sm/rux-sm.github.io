@@ -53,8 +53,13 @@
   // The tiles leave their skeletons, or go where there is nothing to show.
   const loaded = shown => { const lib = $('games-library'); lib.classList.remove('games-library--loading'); lib.removeAttribute('aria-busy'); lib.hidden = !shown; };
   // The box shape of the console the page last opened on, kept in this
-  // browser, which skeleton.js gives the skeleton covers at the first paint.
+  // browser, which skeleton.js gives the skeleton covers at the first paint,
+  // and how many playlists the account has, a skeleton row each there.
+  // and how many facts About held for the game the page opened on and
+  // whether it had words, the skeleton lines About stands in.
   const OPENS = 'emu-box';
+  const LISTS = 'emu-lists';
+  const ABOUT = 'emu-about';
   if (!R?.data) { loaded(false); R?.notice('Games needs a log-in to read the collection.'); return; }
 
   let games = [];
@@ -138,6 +143,8 @@
   // each a name and its games, of any console, in the order they were put
   // in, which the wall keeps until Sort has another.
   let own = [];
+  // Whether they have been read; until then their skeleton rows stand.
+  let listsRead = false;
   // Each playlist's own picture, uploaded, by the playlist's id: its bytes' SHA-1.
   let ownArt = new Map();
   const ownOf = id => own.find(p => p.id === id);
@@ -787,10 +794,12 @@
     return li;
   }
   function renderLists() {
+    if (!listsRead) return;
     const rows = $('games-lists');
     const said = JSON.stringify([Boolean(helper), own.map(p => [p.id, p.name, ownArt.get(p.id) ?? (pictureOf(p) && keyOf(pictureOf(p)))]), naming === 'new']);
     if (said !== listsSaid) {
       listsSaid = said;
+      try { localStorage.setItem(LISTS, own.length); } catch { /* the next load shows no playlist's skeleton */ }
       rows.replaceChildren(...own.map(p => {
         const id = p.id, words = p.name;
         const li = el('li', 'games-lists__row');
@@ -1005,6 +1014,9 @@
   // read once after the page shows; until they are, the Library is marked
   // as reading, and About and the bar keep their loading shapes.
   let info = new Map();
+  let infoRead = false;
+  // The game the page opened on, whose About skeleton.js shapes the next load's by.
+  let opened = null;
   function renderChosen() {
     if (!helper || !game) return;
     const art = $('games-chosen-art');
@@ -1355,6 +1367,7 @@
     }));
     $('games-about-words').textContent = description ?? '';
     $('games-about-words').hidden = !description;
+    if (infoRead && game === opened) try { localStorage.setItem(ABOUT, JSON.stringify([lines.length, Boolean(description)])); } catch { /* the next load shows About's usual shape */ }
   }
   $('games-about-more').addEventListener('click', e => { if (game) openGame(game, e.currentTarget, { about: true }); });
   // A save's row in Saves, as a controller's is in Controllers: its kind of
@@ -2658,8 +2671,9 @@
     loaded(games.length > 0);
     $('games-empty').hidden = games.length > 0;
     if (!games.length) return;
-    Promise.all([R.data.playlists(), R.data.playlistArt()]).then(([read, art]) => { own = read; ownArt = art; renderLists(); }, error => console.error(error));
-    R.data.info().then(rows => { info = new Map(rows.map(r => [keyOf(r), r])); if (sortNow() === 'year') renderGames(); renderChosen(); }, error => console.error(error))
+    Promise.all([R.data.playlists(), R.data.playlistArt()]).then(([read, art]) => { own = read; ownArt = art; }, error => console.error(error))
+      .then(() => { listsRead = true; renderLists(); });
+    R.data.info().then(rows => { info = new Map(rows.map(r => [keyOf(r), r])); infoRead = true; if (sortNow() === 'year') renderGames(); renderChosen(); }, error => console.error(error))
       .then(() => $('games-library').classList.remove('games-library--reading'));
     fetch('versions.json').then(r => (r.ok ? r.json() : {})).then(names => { versionNames = names; }, error => console.error(error));
     // The game ?game= names, taken off the address; else the first game of
@@ -2677,6 +2691,7 @@
     const last = lastPlayed(games.filter(g => stands(g).state === 'held' && plays(g.system)));
     game = asked ?? firstOf(last?.system ?? consoles().find(plays) ?? consoles()[0]);
     chosen = game.system;
+    opened = game;
     try { localStorage.setItem(OPENS, R.BOX[chosen]); } catch { /* the skeleton keeps the usual shape */ }
     render();
     showChosen();

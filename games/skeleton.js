@@ -1,17 +1,43 @@
 /* ==========================================================================
-   Games: the loading covers' shape, read before the first paint.
+   Games: the loading shapes that depend on what this browser last saw, put
+   in place before the first paint.
 
    library.js keeps, in this browser, the box shape of the console the page
-   last opened on. The page's script tag for this file stands right under
-   the covers' list, so the skeleton covers stand in that shape from the
-   first paint and never change shape as the rest of the scripts arrive.
+   last opened on, how many playlists the account had, and how many facts
+   About held for the game the page opened on and whether it had words. The
+   page's script tag for this file stands right under the covers' list, so
+   from the first paint the skeleton covers stand in that shape, a skeleton
+   row stands for each playlist, and About holds a line for each of those
+   facts and the words' lines only where there were words, and nothing
+   changes shape or place as the rest of the scripts arrive.
    ========================================================================== */
 (() => {
   'use strict';
-  let box = 0;
-  try { box = Number(localStorage.getItem('emu-box')); } catch { /* a browser that keeps nothing shows the covers' usual shape */ }
-  if (!(box > 0)) return;
-  const list = document.getElementById('games-games');
-  list.style.setProperty('--games-box', box);
-  list.classList.toggle('games-games__list--wide', box > 1.2);
+  // A browser that keeps nothing shows the covers' usual shape and no playlist.
+  const kept = key => { try { return Number(localStorage.getItem(key)) || 0; } catch { return 0; } };
+  const box = kept('emu-box');
+  if (box > 0) {
+    const list = document.getElementById('games-games');
+    list.style.setProperty('--games-box', box);
+    list.classList.toggle('games-games__list--wide', box > 1.2);
+  }
+  const rows = document.getElementById('games-lists');
+  for (let n = Math.min(kept('emu-lists'), 50); n > 0; n -= 1) {
+    const row = document.createElement('li');
+    row.setAttribute('aria-hidden', 'true');
+    const block = document.createElement('span');
+    block.className = 'rux--skeleton__placeholder games-skel-list';
+    row.append(block);
+    rows.append(row);
+  }
+  let about = null;
+  try { about = JSON.parse(localStorage.getItem('emu-about')); } catch { /* About keeps the shape the page gives it */ }
+  if (Array.isArray(about)) {
+    const [facts, words] = about;
+    const lines = [...document.querySelectorAll('#games-about > .games-skel-line')];
+    const fact = lines.filter(line => !line.classList.contains('games-skel-line--words'));
+    for (const line of fact.slice(facts)) line.remove();
+    for (let n = fact.length; n < Math.min(facts, 7); n += 1) fact[0].after(fact[0].cloneNode());
+    if (!words) for (const line of lines) if (line.classList.contains('games-skel-line--words')) line.remove();
+  }
 })();

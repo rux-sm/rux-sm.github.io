@@ -435,15 +435,19 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    are: straight on the row, in the text colour, and every logo one height, as over the games: 24px, or less where the
    longest logo at 24px would be wider than the row; a console with no
    logo is named in words, and a playlist is its picture, a 40px square.
-   It fades in on Carbon's productive entrance over fast-02. */
+   It takes its room at the row's start, so Show moves along; the two
+   fade in together at their places on Carbon's productive entrance over
+   slow-01, the nearest of Carbon's durations to the half second a music
+   player's bar takes, so neither is seen to jump. */
 .games-console__badge { display: none; flex: none; align-items: center; block-size: var(--games-head); max-inline-size: 100%; color: var(--rux-text-primary); }
 .games-console__badge:has(> .games-list__icon) { padding: 0; }
 .games-console__badge > .games-list__icon { inline-size: 2.5rem; block-size: 2.5rem; }
 .games-console__badge > .games-mark { block-size: min(1.5rem, calc((100cqi - 2 * var(--rux-spacing-05)) / var(--games-mark-r-max, 1))); inline-size: auto; aspect-ratio: var(--games-mark-r, 1); }
 .games-console__badge > .games-option__name { font-size: var(--rux-heading-compact-01-font-size); font-weight: var(--rux-heading-compact-01-font-weight); line-height: var(--rux-heading-compact-01-line-height); letter-spacing: var(--rux-heading-compact-01-letter-spacing); }
-.games-games__head[data-stuck] .games-console__badge { display: flex; animation: games-badge-in 110ms cubic-bezier(0, 0, 0.38, 0.9); }
+.games-games__head[data-stuck] .games-console__badge { display: flex; }
+.games-games__head[data-stuck] :is(.games-console__badge, .games-show) { animation: games-badge-in 400ms cubic-bezier(0, 0, 0.38, 0.9); }
 @keyframes games-badge-in { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .games-games__head[data-stuck] .games-console__badge { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .games-games__head[data-stuck] :is(.games-console__badge, .games-show) { animation: none; } }
 /* THE GAME'S PANE, the third: the chosen game's picture at its top; its
    logo on the picture's foot; under them About, a card; then the strip
    at its foot, under a line, only while it has

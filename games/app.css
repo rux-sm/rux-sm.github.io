@@ -358,10 +358,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    logo's place lies a bar the row's height, in the tone, held at the wall's
    top as the place scrolls under it, see-through until 22% of the way and
    whole at 55%; it lies on its own tone, so it shows only where the logo
-   passes under it. Under the bar the tone falls to the band's own colour,
-   the pane's fill over it at 30%, within 24% of the place's height, so the
-   place's foot meets the band with no edge until it nears the bar. Then
-   the row rises into the bar: its fill is drawn from its top down, as much
+   passes under it. Nothing else lies over the place, so its foot meets
+   the band at the same straight edge all the way, as the player's does.
+   Then the row rises into the bar: its fill is drawn from its top down, as much
    of it as stands within the bar, so the bar's foot is one still line
    until the row is stuck. The same fill is drawn again over what the row
    holds, a cover, so Show and the buttons pass under the bar as the
@@ -379,7 +378,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   @supports (animation-timeline: scroll()) {
     .games-console--toned .games-games__scroll { scroll-timeline: --games-wall block; }
     .games-console--toned .games-console__logo { --games-way: calc(var(--games-place) - var(--games-head)); }
-    .games-console--toned .games-console__logo::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(in oklch, var(--games-tone) var(--games-head), transparent var(--games-head), color-mix(in srgb, var(--rux-layer-01) 30%, transparent) calc(var(--games-head) + var(--games-place) * .24)); animation: games-bar-stay linear both, games-bar-fill linear both; animation-timeline: --games-wall, --games-wall; animation-range: 0px var(--games-place), calc(var(--games-way) * .22) calc(var(--games-way) * .55); }
+    .games-console--toned .games-console__logo::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; background: linear-gradient(var(--games-tone), var(--games-tone)) top / 100% var(--games-head) no-repeat; animation: games-bar-stay linear both, games-bar-fill linear both; animation-timeline: --games-wall, --games-wall; animation-range: 0px var(--games-place), calc(var(--games-way) * .22) calc(var(--games-way) * .55); }
     .games-console--toned .games-games__head, .games-console--toned .games-games__head::after { background-image: linear-gradient(var(--games-tone), var(--games-tone)); background-repeat: no-repeat; background-size: 100% 0; animation: games-head-dock linear both; animation-timeline: --games-wall; animation-range: calc(var(--games-place) - var(--games-head)) var(--games-place); }
     .games-console--toned .games-games__head::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity 240ms cubic-bezier(0.2, 0, 1, 0.9); }
     .games-console--toned .games-games__head[data-stuck]::after { opacity: 0; transition: opacity 400ms cubic-bezier(0, 0, 0.38, 0.9); }

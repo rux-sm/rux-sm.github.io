@@ -396,9 +396,10 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* WHAT THE WALL HOLDS, at its top from edge to edge and scrolling away
    with the covers, a place 112px tall, 80px under 56rem. A console's logo
    stands there from the left, every logo one height, as the logo's rule
-   says, on the place's tone, --games-tone, About's surface, the second
-   layer, the one value the place, its band and the row's fill take, so
-   another tone changes all three. A music player's hero with no picture
+   says, on the place's tone, --games-tone, the third layer's accent, a
+   grey surface strong enough that the place stands clear of the pane;
+   it is the one value the place, its band and the row's fill take,
+   so another tone changes all three. A music player's hero with no picture
    is drawn so: the place is the tone, flat, and ends at a straight edge;
    the logo fades away whole as the wall scrolls, as the row's rule
    says. Under the edge a band begins in the tone at 70%, so the row
@@ -411,7 +412,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    instead, a square 80px a side, beside its name, Carbon's fourth heading,
    on the pane's own fill over a line in the subtle border's colour. */
 .games-console__logo { position: relative; flex: none; block-size: var(--games-place); min-inline-size: 0; display: flex; overflow: hidden; color: var(--rux-text-primary); margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; }
-.games-console--toned { --games-tone: var(--rux-layer-02); }
+.games-console--toned { --games-tone: var(--rux-layer-accent-03); }
 .games-console--toned .games-console__logo { background: var(--games-tone); }
 .games-console--toned .games-games__scroll { background: linear-gradient(in oklch to bottom, transparent var(--games-place), color-mix(in oklch, var(--games-tone) 70%, transparent) var(--games-place), transparent calc(var(--games-place) + 11rem)) local; }
 .games-console--toned .games-console__logo .games-mark { filter: url(#games-ink); }

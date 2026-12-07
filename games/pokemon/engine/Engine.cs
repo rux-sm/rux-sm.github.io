@@ -33,19 +33,59 @@ public static partial class Engine
     // The games' own words in English, for a Pokémon's facts.
     private static readonly GameStrings Words = GameInfo.GetStrings("en");
 
-    // A slot of a box, or of the party where the box is under zero.
+    // THE PARTY is a box under zero to every call: six places, a list with
+    // no gaps, as every game keeps it.
+    private const int PartySize = 6;
+
+    // A slot of a box, or of the party.
     private static PKM At(SaveFile sav, int box, int slot) =>
         box < 0 ? sav.GetPartySlotAtIndex(slot) : sav.GetBoxSlotAtIndex(box, slot);
 
-    // A Game Boy box is a list with no gaps.
-    private static bool IsList(SaveFile sav) => sav is SAV1 or SAV2;
+    // A Game Boy box is a list with no gaps, and so is every party.
+    private static bool IsList(SaveFile sav, int box) => box < 0 || sav is SAV1 or SAV2;
 
+    private static int Room(SaveFile sav, int box) => box < 0 ? PartySize : sav.BoxSlotCount;
+
+    // How many a list holds, from its first slot.
     private static int Held(SaveFile sav, int box)
     {
+        if (box < 0) return sav.PartyCount;
         var n = 0;
         while (n < sav.BoxSlotCount && sav.GetBoxSlotAtIndex(box, n).Species != 0) n++;
         return n;
     }
+
+    // The party has no locked slots.
+    private static bool Locked(SaveFile sav, int box, int slot) => box >= 0 && sav.IsBoxSlotOverwriteProtected(box, slot);
+
+    // Puts a Pokémon in a slot. One crossing between the party and a box is
+    // readied for its new place as the games do, its battle stats worked
+    // out on the way in, and one staying in its kind of slot is written as
+    // it is.
+    private static void Set(SaveFile sav, PKM pk, int box, int slot, bool crossing)
+    {
+        var how = crossing ? EntityImportSettings.SlotTransition : EntityImportSettings.Verbatim;
+        if (box < 0) sav.SetPartySlotAtIndex(pk, slot, how);
+        else sav.SetBoxSlotAtIndex(pk, box, slot, how);
+    }
+
+    // Empties a slot. In a list the Pokémon after it move up, verbatim.
+    private static void Take(SaveFile sav, int box, int slot)
+    {
+        if (box < 0) { sav.DeletePartySlot(slot); return; }
+        if (IsList(sav, box))
+        {
+            var held = Held(sav, box);
+            for (; slot < held - 1; slot++)
+                sav.SetBoxSlotAtIndex(sav.GetBoxSlotAtIndex(box, slot + 1), box, slot, EntityImportSettings.Verbatim);
+        }
+        sav.SetBoxSlotAtIndex(sav.BlankPKM, box, slot, EntityImportSettings.Verbatim);
+    }
+
+    // True where a party slot would be left, or given one in its place,
+    // so the party had no Pokémon that is not an egg, which no game allows.
+    private static bool Strands(SaveFile sav, int box, int slot, PKM? coming) =>
+        box < 0 && sav.IsPartyAllEggs(slot) && (coming is null || coming.Species == 0 || coming.IsEgg);
 
     public static void Main() { }
 
@@ -91,7 +131,7 @@ public static partial class Engine
         w.WriteNumber("hours", sav.PlayedHours);
         w.WriteNumber("minutes", sav.PlayedMinutes);
         w.WriteNumber("box", sav.CurrentBox);
-        w.WriteBoolean("list", IsList(sav));
+        w.WriteBoolean("list", IsList(sav, 0));
         w.WriteStartArray("boxes");
         for (var b = 0; b < sav.BoxCount; b++)
             w.WriteStringValue(sav is IBoxDetailNameRead names ? names.GetBoxName(b) : $"Box {b + 1}");
@@ -159,19 +199,18 @@ public static partial class Engine
         return bytes;
     }
 
-    /// <summary>Empties a box slot. In a list the Pokémon after it move up.</summary>
+    /// <summary>
+    /// Empties a slot. In a list the Pokémon after it move up. The party's
+    /// last Pokémon that is not an egg stays.
+    /// </summary>
     [JSExport]
     public static string Clear(int save, int box, int slot) => Json(w =>
     {
         var sav = Saves[save];
-        if (sav.IsBoxSlotOverwriteProtected(box, slot)) { w.WriteString("error", "locked"); return; }
-        if (IsList(sav))
-        {
-            var held = Held(sav, box);
-            for (; slot < held - 1; slot++)
-                sav.SetBoxSlotAtIndex(sav.GetBoxSlotAtIndex(box, slot + 1), box, slot, EntityImportSettings.Verbatim);
-        }
-        sav.SetBoxSlotAtIndex(sav.BlankPKM, box, slot, EntityImportSettings.Verbatim);
+        if (Locked(sav, box, slot)) { w.WriteString("error", "locked"); return; }
+        if (At(sav, box, slot).Species == 0) { w.WriteString("error", "empty"); return; }
+        if (Strands(sav, box, slot, null)) { w.WriteString("error", "last"); return; }
+        Take(sav, box, slot);
         w.WriteBoolean("ok", true);
     });
 
@@ -180,7 +219,7 @@ public static partial class Engine
     public static string Preview(int save, byte[] data, int context) => Json(w => Arrive(w, Saves[save], data, context, out _));
 
     /// <summary>
-    /// Puts a Pokémon in a box slot, converted to the save's game by the
+    /// Puts a Pokémon in a slot, converted to the save's game by the
     /// games' own route, and says the slot it is in. The slot has to be
     /// empty. A list takes it at its end, whatever slot is asked.
     /// </summary>
@@ -188,58 +227,86 @@ public static partial class Engine
     public static string Put(int save, int box, int slot, byte[] data, int context) => Json(w =>
     {
         var sav = Saves[save];
-        if (sav.IsBoxSlotOverwriteProtected(box, slot)) { w.WriteString("error", "locked"); return; }
-        if (IsList(sav)) slot = Held(sav, box);
-        if (slot >= sav.BoxSlotCount) { w.WriteString("error", "full"); return; }
-        if (sav.GetBoxSlotAtIndex(box, slot).Species != 0) { w.WriteString("error", "occupied"); return; }
+        if (Locked(sav, box, slot)) { w.WriteString("error", "locked"); return; }
+        if (IsList(sav, box)) slot = Held(sav, box);
+        if (slot >= Room(sav, box)) { w.WriteString("error", "full"); return; }
+        if (At(sav, box, slot).Species != 0) { w.WriteString("error", "occupied"); return; }
         if (!Arrive(w, sav, data, context, out var pk)) return;
-        sav.SetBoxSlotAtIndex(pk!, box, slot, Arriving);
+        if (box < 0) sav.SetPartySlotAtIndex(pk!, slot, Arriving);
+        else sav.SetBoxSlotAtIndex(pk!, box, slot, Arriving);
         w.WriteNumber("slot", slot);
         w.WriteBoolean("ok", true);
     });
 
     /// <summary>
-    /// Moves a Pokémon to an empty box slot of the same save, its bytes as
-    /// they are, and says the slot it is in. A list takes it at its end and
-    /// closes the gap it leaves.
+    /// Puts a Pokémon in a slot in place of the one there, converted as Put
+    /// converts it. The bytes of the one it replaces are read first, with Read.
+    /// </summary>
+    [JSExport]
+    public static string Replace(int save, int box, int slot, byte[] data, int context) => Json(w =>
+    {
+        var sav = Saves[save];
+        if (Locked(sav, box, slot)) { w.WriteString("error", "locked"); return; }
+        if (At(sav, box, slot).Species == 0) { w.WriteString("error", "empty"); return; }
+        if (Convert(sav, data, context, out var pk) is { } why) { w.WriteString("error", why); return; }
+        if (Strands(sav, box, slot, pk)) { w.WriteString("error", "last"); return; }
+        if (box < 0) sav.SetPartySlotAtIndex(pk!, slot, Arriving);
+        else sav.SetBoxSlotAtIndex(pk!, box, slot, Arriving);
+        w.WriteNumber("slot", slot);
+        w.WriteBoolean("ok", true);
+    });
+
+    /// <summary>
+    /// Moves a Pokémon to an empty slot of the same save and says the slot
+    /// it is in: as its bytes are inside the boxes or inside the party, and
+    /// readied as the games ready one between them. A list takes it at its
+    /// end and closes the gap it leaves.
     /// </summary>
     [JSExport]
     public static string Move(int save, int box, int slot, int toBox, int toSlot) => Json(w =>
     {
         var sav = Saves[save];
-        if (sav.IsBoxSlotOverwriteProtected(box, slot) || sav.IsBoxSlotOverwriteProtected(toBox, toSlot)) { w.WriteString("error", "locked"); return; }
-        var pk = sav.GetBoxSlotAtIndex(box, slot);
+        if (Locked(sav, box, slot) || Locked(sav, toBox, toSlot)) { w.WriteString("error", "locked"); return; }
+        var pk = At(sav, box, slot);
         if (pk.Species == 0) { w.WriteString("error", "empty"); return; }
-        if (IsList(sav))
+        if (box < 0 && toBox < 0)
         {
-            if (box != toBox && Held(sav, toBox) >= sav.BoxSlotCount) { w.WriteString("error", "full"); return; }
-            var held = Held(sav, box);
-            for (var n = slot; n < held - 1; n++)
-                sav.SetBoxSlotAtIndex(sav.GetBoxSlotAtIndex(box, n + 1), box, n, EntityImportSettings.Verbatim);
-            sav.SetBoxSlotAtIndex(sav.BlankPKM, box, held - 1, EntityImportSettings.Verbatim);
-            toSlot = Held(sav, toBox);
+            var end = Math.Min(toSlot, sav.PartyCount - 1);
+            sav.MovePartySlot(slot, end);
+            w.WriteNumber("slot", end);
+            w.WriteBoolean("ok", true);
+            return;
         }
-        else
+        if (Strands(sav, box, slot, null)) { w.WriteString("error", "last"); return; }
+        if (IsList(sav, toBox))
         {
-            if (sav.GetBoxSlotAtIndex(toBox, toSlot).Species != 0) { w.WriteString("error", "occupied"); return; }
-            sav.SetBoxSlotAtIndex(sav.BlankPKM, box, slot, EntityImportSettings.Verbatim);
+            if (box != toBox && Held(sav, toBox) >= Room(sav, toBox)) { w.WriteString("error", "full"); return; }
         }
-        sav.SetBoxSlotAtIndex(pk, toBox, toSlot, EntityImportSettings.Verbatim);
+        else if (At(sav, toBox, toSlot).Species != 0) { w.WriteString("error", "occupied"); return; }
+        Take(sav, box, slot);
+        if (IsList(sav, toBox)) toSlot = Held(sav, toBox);
+        Set(sav, pk, toBox, toSlot, (box < 0) != (toBox < 0));
         w.WriteNumber("slot", toSlot);
         w.WriteBoolean("ok", true);
     });
 
-    /// <summary>Two Pokémon of one save's boxes change places, their bytes as they are.</summary>
+    /// <summary>
+    /// Two Pokémon of one save change places, as Move moves each, and the
+    /// party keeps a Pokémon that is not an egg.
+    /// </summary>
     [JSExport]
     public static string Swap(int save, int box, int slot, int toBox, int toSlot) => Json(w =>
     {
         var sav = Saves[save];
-        if (sav.IsBoxSlotOverwriteProtected(box, slot) || sav.IsBoxSlotOverwriteProtected(toBox, toSlot)) { w.WriteString("error", "locked"); return; }
-        var a = sav.GetBoxSlotAtIndex(box, slot);
-        var b = sav.GetBoxSlotAtIndex(toBox, toSlot);
+        if (Locked(sav, box, slot) || Locked(sav, toBox, toSlot)) { w.WriteString("error", "locked"); return; }
+        var a = At(sav, box, slot);
+        var b = At(sav, toBox, toSlot);
         if (a.Species == 0 || b.Species == 0) { w.WriteString("error", "empty"); return; }
-        sav.SetBoxSlotAtIndex(b, box, slot, EntityImportSettings.Verbatim);
-        sav.SetBoxSlotAtIndex(a, toBox, toSlot, EntityImportSettings.Verbatim);
+        if (box < 0 && toBox < 0) { sav.SwapPartySlots(slot, toSlot); w.WriteBoolean("ok", true); return; }
+        if (Strands(sav, box, slot, b) || Strands(sav, toBox, toSlot, a)) { w.WriteString("error", "last"); return; }
+        var crossing = (box < 0) != (toBox < 0);
+        Set(sav, b, box, slot, crossing);
+        Set(sav, a, toBox, toSlot, crossing);
         w.WriteBoolean("ok", true);
     });
 
@@ -260,25 +327,28 @@ public static partial class Engine
     public static byte[] Write(int save) => Saves[save].Write().ToArray();
 
     // Reads the bytes as a Pokémon of the game they came from and converts
-    // it to the save's. False, with the reason written, when it cannot go.
-    private static bool Arrive(Utf8JsonWriter w, SaveFile sav, byte[] data, int context, out PKM? pk)
+    // it to the save's. The reason it cannot go, or null.
+    private static string? Convert(SaveFile sav, byte[] data, int context, out PKM? pk)
     {
         pk = EntityFormat.GetFromBytes(data.AsMemory(), (EntityContext)context);
-        if (pk is null || pk.Species == 0) { w.WriteString("error", "unreadable"); return false; }
-        var from = pk.Format;
+        if (pk is null || pk.Species == 0) return "unreadable";
         if (pk.GetType() != sav.PKMType)
         {
             pk = EntityConverter.ConvertToType(pk, sav.PKMType, out var result);
-            if (pk is null || result != EntityConverterResult.Success)
-            {
-                w.WriteString("error", result.ToString());
-                return false;
-            }
+            if (pk is null || result != EntityConverterResult.Success) return result.ToString();
         }
-        if (pk.Species > sav.MaxSpeciesID) { w.WriteString("error", "IncompatibleSpecies"); return false; }
+        return pk.Species > sav.MaxSpeciesID ? "IncompatibleSpecies" : null;
+    }
+
+    // Convert, with the generation it came from and what it arrives as
+    // written. False, with the reason written, when it cannot go.
+    private static bool Arrive(Utf8JsonWriter w, SaveFile sav, byte[] data, int context, out PKM? pk)
+    {
+        var from = EntityFormat.GetFromBytes(data.AsMemory(), (EntityContext)context)?.Format ?? 0;
+        if (Convert(sav, data, context, out pk) is { } why) { w.WriteString("error", why); return false; }
         w.WriteNumber("from", from);
         w.WritePropertyName("pokemon");
-        Summary(w, pk, false);
+        Summary(w, pk!, false);
         return true;
     }
 

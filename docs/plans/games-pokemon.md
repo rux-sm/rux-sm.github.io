@@ -125,8 +125,11 @@ the save as it stood being kept first.
   boxes back as Supabase holds them.
 - **A Save writes one save,** so another save is chosen only once what
   waits is saved or undone.
-- **A party is shown and copied from, not changed,** because the engine's
-  wrapper empties and fills box slots only.
+- **A party is a list of six with no gaps,** as every game keeps it, so
+  one put in goes to its end, and it keeps a Pokémon that is not an egg,
+  because no game lets a party go without one. One moved between a box
+  and the party is readied as the games ready it, by PKHeX's own setting
+  for that, which works out its battle stats on the way in.
 - **An account with no bank is shown one, named Bank,** which its first
   Save writes, and a bank always has an empty box after its last one in
   use.
@@ -182,8 +185,6 @@ None open.
 
 ## Tasks
 
-- [ ] Take a Pokémon out of a party and put one in, with the wrapper
-      closing the party's gap as the games do.
 - [ ] Add the engine's round trip and the bank's move to `npm run check`,
       on empty saves the engine makes.
 - [ ] Build 1 for generations 6 to 9, then Colosseum and XD, each proved

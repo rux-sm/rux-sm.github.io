@@ -38,7 +38,7 @@
   const TZ = 'America/Chicago';
   const MAX_LEGS = 50;
   // The wording a driver is sent, shared with the board's reminder.
-  const { DRIVER_LINK: PUBLIC, messageDate, messageRange, roleLabel, legLines, wordsFor, chat } = window.SchedulerDriverText;
+  const { DRIVER_LINK: PUBLIC, messageDate, messageRange, roleLabel, legLines, wordsFor, init, chat } = window.SchedulerDriverText;
   const $ = id => document.getElementById(id);
   const client = window.Rux?.account?.client;
   const page = window.SchedulerDriverPage;
@@ -420,6 +420,8 @@
     page?.say('info', 'This preview has no connection', 'Open http://localhost:8641/, the cloud preview, to send a driver their trips.');
     return;
   }
+  // The Google account a Messages link opens in, read before the record's driver is.
+  init(client);
   const tab = $('scheduler-driver-tab-send');
   let stale = true;   // the record's driver has not been read since it was last said
   const show = () => {

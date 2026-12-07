@@ -358,6 +358,7 @@
     if (!account?.staffProfile) return;
     try { if (!(await account.staffProfile())) return; } catch { return; }
     client = account.client;
+    Text.init(client);
     // A driver's page waits for its driver; the list and a form read now.
     if (onProfile && !profile) return;
     try {

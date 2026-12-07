@@ -97,13 +97,15 @@
       if (!wanted.has(l.kind)) wanted.set(l.kind, new Set());
       wanted.get(l.kind).add(l.id);
     }
-    await Promise.all([...wanted].map(async ([kind, ids]) => {
+    // A driver's Text link opens in the office's Google account, which driver-text.js reads.
+    const texting = wanted.has('driver') ? window.SchedulerDriverText.init(client) : null;
+    await Promise.all([texting, ...[...wanted].map(async ([kind, ids]) => {
       const spec = READS[kind];
       const { data, error } = await client.from(spec.table).select(spec.cols).in('id', [...ids]);
       if (error) return;
       for (const id of ids) records.set(`${kind}:${id}`, null);
       for (const row of data ?? []) records.set(`${kind}:${row.id}`, row);
-    }));
+    })]);
   }
 
   /* THE STATE. `messages` by id; `reads`, each person's newest read, and
@@ -343,9 +345,10 @@
         call.appendChild(svgUse('#m-call'));
         wrap.appendChild(call);
       }
-      if (record.texting_url) {
+      const to = window.SchedulerDriverText.chat(record.texting_url);
+      if (to) {
         const text = el('a', 'scheduler-team-link__extra');
-        text.href = record.texting_url;
+        text.href = to.link();
         text.target = '_blank';
         text.rel = 'noopener';
         text.setAttribute('aria-label', `Text ${label}`);

@@ -12,7 +12,10 @@
    IT SAYS WHICH CONVERSATION A TEXT GOES TO. A driver's texting link is the
    office's conversation with them, in Google Messages or in WhatsApp, and
    `chat` reads which, so every page that sends a driver a text opens it the
-   same way.
+   same way. Google Messages opens in the Google account the office's phone
+   is paired with, the Settings page's `texting-v1`, which a page hands to
+   `use` or has `init` read; a saved link's own account number counts for
+   nothing, since it follows the order the accounts were signed in to Chrome.
 
    IT TAKES A LEG, NOT A PAGE. Each page reads its own rows and hands in the
    same shape: { trip, inbound, role, start, end, bus, spot, dropoff, swap,
@@ -234,18 +237,45 @@
      with the text filled in where the app takes it. */
   const MESSAGES = /^https:\/\/messages\.google\.com(\/|$)/i;
   const WHATSAPP = /^https:\/\/wa\.me\/\d+\/?$/i;
+  let account = null;
+  let reading = null;
+  // The office's Google Messages account, from `texting-v1` as a page read it,
+  // or read here once however many callers ask; a refused read leaves links
+  // as saved and lets the next call try again.
+  function use(value) {
+    account = clean(value?.messages_account) || null;
+  }
+  function init(client) {
+    reading ??= client.from('settings').select('value').eq('key', 'texting-v1').maybeSingle()
+      .then(({ data, error }) => {
+        if (error) throw error;
+        use(data?.value);
+      })
+      .catch(() => { reading = null; });
+    return reading;
+  }
+  /* A Messages link in the office's account: the account number Chrome gave
+     it is dropped and `authuser` names the account, which Google keeps to
+     whatever the sign-in order. With no account set, the link as saved. */
+  const inAccount = address => {
+    if (!account) return address;
+    const url = new URL(address);
+    url.pathname = url.pathname.replace(/^\/web\/u\/\d+(?=\/|$)/, '/web');
+    url.searchParams.set('authuser', account);
+    return url.href;
+  };
   function chat(url) {
     const address = clean(url);
     if (WHATSAPP.test(address)) {
       const base = address.replace(/\/$/, '');
       return { app: 'WhatsApp', takesText: true, onPhone: true, link: text => (text ? `${base}?text=${encodeURIComponent(text)}` : base) };
     }
-    if (MESSAGES.test(address)) return { app: 'Messages', takesText: false, onPhone: false, link: () => address };
+    if (MESSAGES.test(address)) return { app: 'Messages', takesText: false, onPhone: false, link: () => inAccount(address) };
     return null;
   }
 
   window.SchedulerDriverText = {
-    SITE, DRIVER_LINK, DOCUMENT_LINK, TRACK_LINK, WORDS, wordsFor, forms, chat,
+    SITE, DRIVER_LINK, DOCUMENT_LINK, TRACK_LINK, WORDS, wordsFor, forms, use, init, chat,
     messageDate, messageRange, timeText, town, roleLabel, isRelief, legLines, reminder, change,
   };
 })();

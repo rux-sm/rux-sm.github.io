@@ -171,6 +171,7 @@
     'dead-miles-v1': { miles: null },
     'late-return-v1': { hour: 4, night_hour: 11 },
     'yard-location-v1': { name: '', address: '', lat: null, lng: null },
+    'texting-v1': { messages_account: '' },
     'requirements-v1': [],
     'billing-workflow-v1': {
       workflow: { contractSigned: { label: 'Contract', active: true }, poReceived: { label: 'Purchase order', active: true },
@@ -806,7 +807,8 @@
     };
 
     /* THE OFFICE TAB: the yard every route starts and ends at, the needs a
-       trip or its vehicles can ask for, and the billing steps. A need has a
+       trip or its vehicles can ask for, the billing steps, and the Google
+       account driver texts open in. A need has a
        name, whether it is a bus's or the trip's, and whether it is in
        use; one turned off stays in the list, since saved trips name it by
        its id. A step not in use counts as off everywhere, and a trip is
@@ -874,6 +876,13 @@
       const confirms = Array.isArray(flow.confirmWhen) ? flow.confirmWhen : [];
       $('scheduler-settings-billing-confirms').replaceChildren(...CONFIRMS.map(([key, label]) =>
         checkField(`scheduler-settings-confirm-${key}`, label, confirms.includes(key))));
+      // The Google account a driver's Messages link opens in, as driver-text.js uses it.
+      const texting = textField({ id: 'scheduler-settings-messages-account', label: 'Google Messages account',
+        value: office['texting-v1'].messages_account ?? '', placeholder: 'Chrome\'s first account' });
+      Object.assign(texting.querySelector('input'), { type: 'email', inputMode: 'email' });
+      texting.append(Object.assign(document.createElement('p'), { className: 'rux--form__helper-text',
+        textContent: "The Google account the office's phone is paired with. Every driver's Messages link opens in it." }));
+      $('scheduler-settings-texting').replaceChildren(texting);
     };
     $('scheduler-settings-add-need').addEventListener('click', () => addNeedRow().querySelector('input').focus());
     // Every other open Scheduler tab reloads, people.js's; the toast says how many it went to.
@@ -924,10 +933,15 @@
         active: $(`scheduler-settings-step-${key}`).checked }]));
       const confirmWhen = CONFIRMS.map(([key]) => key).filter(key => $(`scheduler-settings-confirm-${key}`).checked);
       if (!confirmWhen.length) return { problem: 'Tick at least one thing that confirms a trip.' };
+      const messagesAccount = val('messages-account');
+      if (messagesAccount && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(messagesAccount)) {
+        return { problem: 'The Google Messages account needs to be an email address, or blank.' };
+      }
       return { rows: [
         { key: 'yard-location-v1', value: { ...office['yard-location-v1'], name, address, lat, lng } },
         { key: 'requirements-v1', value: needs },
         { key: 'billing-workflow-v1', value: { ...flow, workflow, confirmWhen } },
+        { key: 'texting-v1', value: { ...office['texting-v1'], messages_account: messagesAccount } },
       ] };
     };
 

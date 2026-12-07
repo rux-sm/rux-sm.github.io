@@ -657,12 +657,13 @@
     // it makes into an empty pickup, and the Route tab's address search.
     customers: () => client.from('customers').select('id,name,usual_location_id,notes,usual_reqs,usual_vehicle_type').order('name').then(rowsOf),
     locations: () => client.from('locations').select('id,name,address,lat,lng,mapbox_id').order('name').then(rowsOf),
-    /* The office's settings this app follows: the billing workflow, the yard and
-       the Geoapify key the Route tab finds places and drives with. A
+    /* The office's settings this app follows: the billing workflow, the yard,
+       the Geoapify key the Route tab finds places and drives with, and the
+       Google account driver texts open in. A
        refused read keeps what was there. */
     settings: () => client.from('settings').select('key,value')
       .in('key', ['billing-workflow-v1', 'yard-location-v1', 'geoapify-key-v1', 'route-times-v1', 'requirements-v1', 'vehicle-types-v1',
-        'follow-up-v1', 'fuel-card-v1', 'rate-calendar-v1', 'dead-miles-v1', 'late-return-v1'])
+        'follow-up-v1', 'fuel-card-v1', 'rate-calendar-v1', 'dead-miles-v1', 'late-return-v1', 'texting-v1'])
       .then(r => {
         if (r.error) return;
         const byKey = new Map((r.data || []).map(row => [row.key, row.value]));
@@ -678,6 +679,7 @@
         setRequirementList(byKey.get('requirements-v1'));
         window.SchedulerVehicles?.set(byKey.get('vehicle-types-v1'));
         setFollowUp(byKey.get('follow-up-v1'));
+        window.SchedulerDriverText?.use(byKey.get('texting-v1'));
       }),
     // The driver forms customers ask for, which the checklist reads. A
     // refused read keeps what was there.

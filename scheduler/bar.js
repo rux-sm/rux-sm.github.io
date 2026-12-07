@@ -204,7 +204,8 @@
      count it was drawn with on `data-tone`, `data-words` and `data-count`,
      which a live warning, road-bar.js's, adds to with `alertTo` and leaves
      again once it has gone. */
-  const ALERT_ICON = { error: '#i-warning--filled', warning: '#i-warning--alt--filled' };
+  // Round marks, which sit in the pill as the triangle does not: Carbon's error circle, slashed, for red; its warning circle for amber.
+  const ALERT_ICON = { error: '#i-error--filled', warning: '#i-warning--filled' };
   const alertTo = (m, tone, words, count) => {
     m.classList.remove('scheduler-bar__alert--error', 'scheduler-bar__alert--warning');
     m.classList.add(`scheduler-bar__alert--${tone}`);

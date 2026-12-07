@@ -569,8 +569,8 @@ expect('where the bus is goes on the times row\'s tooltip', row(lit('At highway 
 const badge = b => { const m = b.querySelector(':scope > .scheduler-bar__dest > .scheduler-bar__alert'); return m ? [m.classes().find(c => c.startsWith('scheduler-bar__alert--'))?.slice(22), m.getAttribute('aria-label').split(':')[1]?.trim(), m.querySelector('use')?.getAttribute('href')] : null; };
 expect('each warning is the alert badge in its colour, its name leading the badge\'s words, and the times stay',
   ['Stop lamp', 'Not rolling', 'Wrong bus', 'Late to spot', 'Short on hours'].map(n => [badge(lit(n)), say(lit(n)), has(row(lit(n)), '.scheduler-road__track')]), [
-    [['error', 'Stop lamp', '#i-warning--filled'], null, true], [['error', 'Not rolling', '#i-warning--filled'], null, true], [['error', 'Wrong bus', '#i-warning--filled'], null, true],
-    [['warning', 'Late to spot', '#i-warning--alt--filled'], null, true], [['warning', 'Short on hours', '#i-warning--alt--filled'], null, true]]);
+    [['error', 'Stop lamp', '#i-error--filled'], null, true], [['error', 'Not rolling', '#i-error--filled'], null, true], [['error', 'Wrong bus', '#i-error--filled'], null, true],
+    [['warning', 'Late to spot', '#i-warning--filled'], null, true], [['warning', 'Short on hours', '#i-warning--filled'], null, true]]);
 expect('a bar with no warning and no problem of its own has no badge', badge(lit('At highway speed')), null);
 expect('an engine warning lamp is said on the tooltip only',
   [say(lit('Engine warning lamp')), row(lit('Engine warning lamp')).title.includes('Engine warning lamp on')], [null, true]);

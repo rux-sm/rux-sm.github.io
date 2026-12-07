@@ -284,8 +284,6 @@ None open.
 - [ ] Build 1 for Omega Ruby and Alpha Sapphire, generations 7 to 9,
       Colosseum and XD, each once a save of it is carried and proved on a
       copy of it first.
-- [ ] The engine's trade call: the evolution, held item and Everstone by
-      PKHeX's rules, the trade counts, and its tests on empty saves.
 - [ ] Trade in the page, one way, and both ways in one Save.
 - [ ] Prove a trade on copies of real saves: Red with Crystal, HeartGold
       with Platinum, Black with Black 2; each other pair once a save of it

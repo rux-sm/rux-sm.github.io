@@ -330,6 +330,7 @@ public static partial class Engine
         w.WriteNumber("hours", sav.PlayedHours);
         w.WriteNumber("minutes", sav.PlayedMinutes);
         w.WriteNumber("box", sav.CurrentBox);
+        if (TradeCount(sav) is { } trades) w.WriteNumber("trades", trades);
         w.WriteBoolean("list", IsList(sav, 0));
         w.WriteBoolean("named", sav is IBoxDetailName);
         w.WriteStartArray("boxes");
@@ -544,6 +545,270 @@ public static partial class Engine
         names.SetBoxName(box, name);
         w.WriteString("name", names.GetBoxName(box));
     });
+
+    // THE TRADE: a Pokémon goes from one open save to another as the games
+    // trade it, our own call on PKHeX's evolution rules, because PKHeX has
+    // the rules but no call that trades.
+
+    /// <summary>
+    /// Trades the Pokémon in a slot of one save to a slot of another. Where
+    /// that slot holds a Pokémon the two change over, a trade both ways;
+    /// where it is empty, or past a list's end, the Pokémon goes alone, to a
+    /// list's end. Each arrives converted to its new game, keeps its
+    /// original trainer, is fitted to its new one as every arrival is, which
+    /// from generation 6 records its new holder, evolves as the new game
+    /// evolves one traded to it, and is added to its Pokédex; each save's
+    /// count of trades goes up where its game keeps one. Says what arrived
+    /// in `to`, and in a trade both ways what came back in `back`: the
+    /// `slot`, its summary, and where it evolved, the species it was in
+    /// `evolved`, the item it used up in `used`, and the moves its new form
+    /// learns at its level in `learns`, `{ id, name }`, which are offered
+    /// and not learned. Only games that trade with each other trade; others
+    /// are `{ error: 'notrade' }`, and a refused trade changes nothing.
+    /// </summary>
+    [JSExport]
+    public static string Trade(int save, int box, int slot, int other, int toBox, int toSlot) => Json(w =>
+    {
+        if (save == other) { w.WriteString("error", "same"); return; }
+        var a = Saves[save];
+        var b = Saves[other];
+        if (TradeGroup(a) is 0 || TradeGroup(a) != TradeGroup(b)) { w.WriteString("error", "notrade"); return; }
+        if (Locked(a, box, slot) || Locked(b, toBox, toSlot)) { w.WriteString("error", "locked"); return; }
+        var given = At(a, box, slot);
+        if (given.Species == 0) { w.WriteString("error", "empty"); return; }
+        var both = toSlot < Room(b, toBox) && At(b, toBox, toSlot).Species != 0;
+        if (!both)
+        {
+            if (IsList(b, toBox)) toSlot = Held(b, toBox);
+            if (toSlot >= Room(b, toBox)) { w.WriteString("error", "full"); return; }
+        }
+        var taken = both ? At(b, toBox, toSlot) : null;
+
+        // Both are converted and checked before either save changes.
+        if (Traded(given, b, out var arriving) is { } why) { w.WriteString("error", why); return; }
+        PKM? returning = null;
+        if (taken is not null && Traded(taken, a, out returning) is { } whyBack) { w.WriteString("error", whyBack); return; }
+        if (Strands(a, box, slot, returning) || (both && Strands(b, toBox, toSlot, arriving))) { w.WriteString("error", "last"); return; }
+
+        // Each count is read first, so one that cannot be read refuses the
+        // trade before either save changes.
+        TradeCount(a);
+        TradeCount(b);
+        var evolved = TradeEvolve(arriving!, b, taken?.Species ?? 0);
+        var evolvedBack = returning is null ? null : TradeEvolve(returning, a, given.Species);
+        if (both)
+        {
+            Place(a, box, slot, returning!);
+            Place(b, toBox, toSlot, arriving!);
+        }
+        else
+        {
+            Take(a, box, slot);
+            Place(b, toBox, toSlot, arriving!);
+        }
+        TradeCount(a, 1);
+        TradeCount(b, 1);
+
+        w.WriteStartObject("to");
+        Arrived(w, b, toBox, toSlot, evolved);
+        w.WriteEndObject();
+        if (both)
+        {
+            w.WriteStartObject("back");
+            Arrived(w, a, box, slot, evolvedBack);
+            w.WriteEndObject();
+        }
+        w.WriteBoolean("ok", true);
+    });
+
+    // Which games trade with each other, a number for each group of them,
+    // as the plan's table has it; zero for a game that trades with none of
+    // the games the page reads.
+    private static int TradeGroup(SaveFile sav) => sav switch
+    {
+        SAV1 or SAV2 => 1, // the Time Capsule
+        SAV3RS or SAV3E or SAV3FRLG => 3,
+        SAV4 => 4,
+        SAV5 => 5,
+        SAV6XY or SAV6AO => 6,
+        _ => 0,
+    };
+
+    // A copy of a Pokémon converted to another save's game for a trade, its
+    // original left as it is. The reason it cannot go, or null. One knowing
+    // a move the older game has not is refused, as the Time Capsule refuses
+    // one, before PKHeX's conversion would drop the move.
+    private static string? Traded(PKM pk, SaveFile to, out PKM? arriving)
+    {
+        arriving = null;
+        Span<ushort> moves = stackalloc ushort[4];
+        pk.GetMoves(moves);
+        foreach (var m in moves) if (m > to.MaxMoveID) return "IncompatibleMoves";
+        arriving = pk.Clone();
+        if (arriving.GetType() != to.PKMType)
+        {
+            arriving = EntityConverter.ConvertToType(arriving, to.PKMType, out var result);
+            if (arriving is null || result != EntityConverterResult.Success) return result.ToString();
+        }
+        return arriving.Species > to.MaxSpeciesID ? "IncompatibleSpecies" : null;
+    }
+
+    private static void Place(SaveFile sav, int box, int slot, PKM pk)
+    {
+        if (box < 0) sav.SetPartySlotAtIndex(pk, slot, Arriving);
+        else sav.SetBoxSlotAtIndex(pk, box, slot, Arriving);
+    }
+
+    private const ushort Everstone = 229;
+
+    private readonly record struct Evolution(ushort From, int Used, ushort[] Learns);
+
+    // Evolves a Pokémon traded to a save's game as that game does, by
+    // PKHeX's evolution rules for it: one that evolves by trade evolves, one
+    // that needs a held item uses it up, Karrablast and Shelmet evolve only
+    // for each other, and an Everstone stops it from generation 2, since
+    // the first games have no held items. An egg does not evolve. Null where
+    // it does not evolve.
+    private static Evolution? TradeEvolve(PKM pk, SaveFile sav, ushort partner)
+    {
+        if (pk.IsEgg) return null;
+        var held = pk.Format >= 2 ? Modern(pk.HeldItem, pk.Format) : 0;
+        var tree = EvolutionTree.GetEvolutionTree(sav.Context).Forward;
+        foreach (var e in tree.GetForward(pk.Species, pk.Form).Span)
+        {
+            if (!e.Method.IsTrade || e.Species > sav.MaxSpeciesID) continue;
+            var needs = e.Method == EvolutionType.TradeHeldItem ? Modern(e.Argument, pk.Format)
+                : sav.Context == EntityContext.Gen2 ? Gen2TradeItem(pk.Species, e.Species) : 0;
+            if (needs != 0 && held != needs) continue;
+            if (e.Method == EvolutionType.TradeShelmetKarrablast && partner != (pk.Species == (ushort)Species.Karrablast ? (ushort)Species.Shelmet : (ushort)Species.Karrablast)) continue;
+            if (held == Everstone) return null;
+
+            var from = pk.Species;
+            var used = needs != 0 ? pk.HeldItem : 0;
+            var named = pk.IsNicknamed;
+            pk.Species = e.Species;
+            pk.Form = e.GetDestinationForm(pk.Form);
+            if (used != 0) pk.HeldItem = 0;
+            // The ability keeps its place among the new species' own.
+            if (pk.Format >= 3) pk.RefreshAbility(pk.AbilityNumber >> 1);
+            if (!named) pk.ClearNickname();
+            if (pk.PartyStatsPresent) pk.ResetPartyStats();
+            pk.RefreshChecksum();
+            return new(from, used, EvolutionMoves(pk, sav));
+        }
+        return null;
+    }
+
+    // An item as the games from generation 4 number it; generations 2 and
+    // 3 number their items their own way.
+    private static int Modern(int item, int format) => format switch
+    {
+        2 => ItemConverter.GetItemFuture2((byte)item),
+        3 => ItemConverter.GetItemFuture3((ushort)item),
+        _ => item,
+    };
+
+    // The item a Gold, Silver or Crystal trade evolution needs, or zero.
+    // PKHeX's generation 2 list marks those evolutions as trades without
+    // their item, so the item is taken from its generation 3 list, where
+    // each of them needs the same one.
+    private static int Gen2TradeItem(ushort species, ushort into)
+    {
+        foreach (var e in EvolutionTree.Evolves3.Forward.GetForward(species, 0).Span)
+            if (e.Species == into && e.Method == EvolutionType.TradeHeldItem) return Modern(e.Argument, 3);
+        return 0;
+    }
+
+    // The moves a Pokémon's new form learns as it evolves, in the save's
+    // game: those its level-up list gives at its level and on evolving,
+    // less the moves it knows.
+    private static ushort[] EvolutionMoves(PKM pk, SaveFile sav)
+    {
+        var learnset = GameData.GetLearnSource(sav.Version).GetLearnset(pk.Species, pk.Form);
+        var level = pk.CurrentLevel;
+        Span<ushort> known = stackalloc ushort[4];
+        pk.GetMoves(known);
+        var moves = new List<ushort>();
+        foreach (var m in learnset.GetMoveRange(0, 0).ToArray().Concat(learnset.GetMoveRange(level, level).ToArray()))
+            if (m != 0 && !known.Contains(m) && !moves.Contains(m)) moves.Add(m);
+        return [.. moves];
+    }
+
+    private static void Arrived(Utf8JsonWriter w, SaveFile sav, int box, int slot, Evolution? evolution)
+    {
+        w.WriteNumber("slot", slot);
+        w.WritePropertyName("pokemon");
+        Summary(w, At(sav, box, slot), false);
+        if (evolution is not { } e) return;
+        w.WriteString("evolved", SpeciesName.GetSpeciesName(e.From, (int)LanguageID.English));
+        if (e.Used != 0)
+        {
+            var names = Words.GetItemStrings(sav.Context, sav.Version);
+            w.WriteString("used", e.Used < names.Length ? names[e.Used] : $"Item {e.Used}");
+        }
+        w.WriteStartArray("learns");
+        foreach (var m in e.Learns)
+        {
+            w.WriteStartObject();
+            w.WriteNumber("id", m);
+            w.WriteString("name", Words.Move[m]);
+            w.WriteEndObject();
+        }
+        w.WriteEndArray();
+    }
+
+    // Each game's own count of trades, where PKHeX or the game's
+    // disassembly names it, with `add` added: generation 3's
+    // POKEMON_TRADES, Platinum's RECORD_LOCAL_LINK_TRADES from the
+    // pokeplatinum disassembly, HeartGold's LocalLinkTrades, and record 12,
+    // Link Trades, of generations 5 and 6. Null where none is known: the
+    // Game Boy games keep none, and Diamond and Pearl's is not named.
+    private static long? TradeCount(SaveFile sav, int add = 0)
+    {
+        switch (sav)
+        {
+            case SAV3 s3:
+            {
+                var i = s3 switch
+                {
+                    SAV3E => (int)RecID3Emerald.POKEMON_TRADES,
+                    SAV3FRLG => (int)RecID3FRLG.POKEMON_TRADES,
+                    _ => (int)RecID3RuSa.POKEMON_TRADES,
+                };
+                var n = s3.GetRecord(i);
+                if (add != 0) s3.SetRecord(i, n += (uint)add);
+                return n;
+            }
+            case SAV4Pt or SAV4HGSS:
+            {
+                var r = ((SAV4)sav).Records;
+                var i = sav is SAV4Pt ? PlatinumLocalLinkTrades : (int)Record4.Record4HGSSIndex.LocalLinkTrades;
+                var n = r.GetRecord32(i);
+                if (add != 0) r.SetRecord32(i, n += (uint)add);
+                r.EndAccess();
+                return n;
+            }
+            case SAV5 s5:
+            {
+                var r = s5.Records;
+                var n = r.GetRecord32(LinkTrades);
+                if (add != 0) r.SetRecord32(LinkTrades, n += (uint)add);
+                r.EndAccess();
+                return n;
+            }
+            case SAV6 s6:
+            {
+                var n = s6.GetRecord(LinkTrades);
+                if (add != 0) s6.SetRecord(LinkTrades, n += add);
+                return n;
+            }
+            default:
+                return null;
+        }
+    }
+
+    private const int PlatinumLocalLinkTrades = 19;
+    private const int LinkTrades = 12;
 
     // THE EDITOR. Lists gives the choices a save's game has, once; Editable
     // a Pokémon's values with the abilities its species has and the moves
@@ -1120,7 +1385,9 @@ public static partial class Engine
         w.WriteNumber("gender", pk.Gender);
         w.WriteString("trainer", pk.OriginalTrainerName);
         w.WriteNumber("id", pk.DisplayTID);
-        var met = Words.GetLocationName(false, pk.MetLocation, pk.Format, pk.Generation, pk.Version);
+        // From generation 6 a Pokémon records the trainer holding it now, where that is not its own.
+        if (pk.Format >= 6 && pk.CurrentHandler == 1) w.WriteString("holder", pk.HandlingTrainerName);
+        var met =Words.GetLocationName(false, pk.MetLocation, pk.Format, pk.Generation, pk.Version);
         if (met.Length > 0) w.WriteString("met", met);
         if (pk.MetLevel > 0) w.WriteNumber("metLevel", pk.MetLevel);
         if (pk.Format >= 3) w.WriteString("from", GameInfo.GetVersionName(pk.Version));

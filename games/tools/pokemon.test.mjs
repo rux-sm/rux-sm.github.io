@@ -9,7 +9,8 @@
 // Pokémon edited, a bag changed, an event gift received, a Pokémon made
 // from a Showdown set and carried as a file, the trainer and the Pokédex
 // changed, where a game gives a species, a living dex's slots and the slot
-// a Pokémon takes, a move it cannot learn named in
+// a Pokémon takes, a trade between two saves as the games trade, a move
+// it cannot learn named in
 // its reasons, whether a game's
 // boxes take names, a save written and read back the same,
 // and generation 7 signed and Brilliant Diamond hashed with the wrapper's
@@ -231,6 +232,100 @@ for (const [game, { h, info, bytes }] of Object.entries(made)) {
     check('RD: not in a final dex where it evolves', J(E.LivingSlot(1, false, false, true, bytes, info.context)).error === 'none');
     check('RD: not in another generation’s dex', J(E.LivingSlot(2, false, false, false, bytes, info.context)).error === 'generation');
   }
+}
+
+// A TRADE between two empty saves, each with its own trainer, of Pokémon
+// made from Showdown sets: one that evolves by trade evolves in the game
+// it arrives in, one that needs an item uses it up, an Everstone stops
+// it, Karrablast and Shelmet evolve only for each other, the original
+// trainer is kept, generation 6 records the new holder, the evolved form
+// is added to the Pokédex, and games that do not trade with each other
+// are refused with nothing changed. Generation 6's empty saves keep a
+// count of trades from zero; the others' empty saves hold none a game
+// wrote, so their counts are not proved here.
+{
+  const saveOf = (game, name) => { const h = E.Blank(game); J(E.SetTrainer(h, JSON.stringify({ name }))); return h; };
+  const give = (h, box, set) => J(E.Put(h, box, 0, E.FromShowdown(h, set), J(E.Info(h)).context ?? 3)).slot;
+  const caught = (h, species) => J(E.Dex(h)).caught[species - 1] === '1';
+  const trade = (from, set, to, back, games) => {
+    const a = saveOf(games[0], 'Ann');
+    const b = saveOf(games[1], 'Ben');
+    give(a, 0, set);
+    if (back) give(b, 0, back);
+    return { a, b, r: J(E.Trade(a, 0, 0, b, 0, 0)) };
+  };
+  const learnsRight = (h, side) => {
+    const can = J(E.Editable(h, 0, side.slot));
+    return side.learns.every(m => can.learns.includes(m.id) && !can.moves.includes(m.id));
+  };
+
+  let { a, b, r } = trade('RD', 'Kadabra\nLevel: 30\n- Confusion', 'C', 'Haunter\nLevel: 30\n- Lick', ['RD', 'C']);
+  check('RD and C: a trade both ways, by the Time Capsule', r.ok && r.to?.pokemon.name === 'Alakazam' && r.back?.pokemon.name === 'Gengar', r);
+  check('RD and C: each says what it was', r.to?.evolved === 'Kadabra' && r.back?.evolved === 'Haunter', r);
+  check('RD and C: a name it was not given follows the species', r.to?.pokemon.nickname === 'ALAKAZAM', r.to?.pokemon);
+  check('RD and C: its original trainer kept', J(E.Detail(b, 0, 0)).trainer === 'Ann' && J(E.Detail(a, 0, 0)).trainer === 'Ben');
+  check('C: the evolved form caught in its Pokédex', caught(b, 65));
+  check('RD and C: the moves offered are ones it can learn', learnsRight(b, r.to) && learnsRight(a, r.back));
+
+  ({ a, b, r } = trade('C', 'Onix @ Metal Coat\nLevel: 30\n- Tackle', null, null, ['C', 'C']));
+  check('C: an item evolution uses the item up', r.to?.pokemon.name === 'Steelix' && r.to.used === 'Metal Coat' && !J(E.Detail(b, 0, 0)).item, r);
+  check('C: a trade one way empties the slot it left', J(E.Box(a, 0)).slots.every(x => !x));
+  for (const set of ['Onix\nLevel: 30\n- Tackle', 'Poliwhirl\nLevel: 30\n- Bubble']) {
+    ({ a, b, r } = trade('C', set, null, null, ['C', 'C']));
+    check(`C: ${set.split('\n')[0]} without its item stays as it is`, r.ok && !r.to.evolved, r);
+  }
+  ({ a, b, r } = trade('HG', 'Onix\nLevel: 30\n- Tackle', null, null, ['HG', 'HG']));
+  check('HG: so does Onix in generation 4', r.ok && !r.to.evolved, r);
+  ({ a, b, r } = trade('C', 'Haunter @ Everstone\nLevel: 30\n- Lick', null, null, ['C', 'C']));
+  check('C: an Everstone stops it', r.ok && r.to.pokemon.name === 'Haunter' && !r.to.evolved && J(E.Detail(b, 0, 0)).item === 'Everstone', r);
+  ({ a, b, r } = trade('C', 'Onix @ Metal Coat\nLevel: 30\n- Tackle', null, null, ['C', 'RD']));
+  check('C to RD: Onix does not evolve where its evolution is not', r.ok && r.to.pokemon.name === 'Onix', r);
+  ({ a, b, r } = trade('C', 'Chikorita\nLevel: 10\n- Tackle', null, null, ['C', 'RD']));
+  check('C to RD: a species the older game has not is refused', r.error === 'IncompatibleSpecies' && J(E.Box(a, 0)).slots[0]?.name === 'Chikorita', r);
+  ({ a, b, r } = trade('C', 'Pikachu\nLevel: 30\n- Thunder Shock\n- Dynamic Punch', null, null, ['C', 'RD']));
+  check('C to RD: so is one knowing a move it has not', r.error === 'IncompatibleMoves' && J(E.Box(b, 0)).slots.every(s => !s), r);
+  ({ a, b, r } = trade('C', 'Haunter\nLevel: 8\n- Lick', null, null, ['C', 'C']));
+  check('C: Gengar offers Spite at level 8, not learned', JSON.stringify(r.to?.learns) === '[{"id":180,"name":"Spite"}]' && J(E.Detail(b, 0, 0)).moves.join() === 'Lick', r);
+  // Each item a Gold, Silver or Crystal trade evolution needs, set by its
+  // number, since Showdown text names some of them otherwise.
+  for (const [set, item, into] of [['Poliwhirl', "King's Rock", 'Politoed'], ['Slowpoke', "King's Rock", 'Slowking'], ['Seadra', 'Dragon Scale', 'Kingdra'], ['Porygon', 'Up-Grade', 'Porygon2'], ['Scyther', 'Metal Coat', 'Scizor']]) {
+    const c = saveOf('C', 'Ann');
+    const d = saveOf('C', 'Ben');
+    give(c, 0, `${set}\nLevel: 30\n- Tackle`);
+    J(E.Edit(c, 0, 0, JSON.stringify({ item: J(E.Lists(c)).items.find(i => i.name === item).id })));
+    r = J(E.Trade(c, 0, 0, d, 0, 0));
+    check(`C: ${set} with ${item} becomes ${into}`, r.to?.pokemon.name === into && r.to.used === item, r);
+  }
+
+  ({ a, b, r } = trade('HG', 'Scyther @ Metal Coat\nLevel: 30\n- Quick Attack', 'Pt', 'Kadabra @ Everstone\nLevel: 30\n- Confusion', ['HG', 'Pt']));
+  check('HG and Pt: Scizor for Kadabra, kept by its Everstone', r.to?.pokemon.name === 'Scizor' && r.to.used === 'Metal Coat' && r.back?.pokemon.name === 'Kadabra' && !r.back.evolved, r);
+  check('Pt: Scizor caught in its Pokédex', caught(b, 212));
+
+  ({ a, b, r } = trade('B2', 'Karrablast\nLevel: 30\n- Peck', 'B', 'Shelmet\nLevel: 30\n- Absorb', ['B2', 'B']));
+  check('B2 and B: Karrablast and Shelmet evolve for each other', r.to?.pokemon.name === 'Escavalier' && r.back?.pokemon.name === 'Accelgor', r);
+  check('B2 and B: the moves offered are ones it can learn', learnsRight(b, r.to) && learnsRight(a, r.back));
+  ({ a, b, r } = trade('B2', 'Karrablast\nLevel: 30\n- Peck', 'B', 'Pikachu\nLevel: 30\n- Thunder Shock', ['B2', 'B']));
+  check('B2 and B: but not for another', r.ok && r.to.pokemon.name === 'Karrablast' && r.back.pokemon.name === 'Pikachu', r);
+
+  ({ a, b, r } = trade('X', 'Haunter\nLevel: 30\n- Lick', null, null, ['X', 'OR']));
+  const held = J(E.Detail(b, 0, 0));
+  check('X to OR: Haunter evolves', r.to?.pokemon.name === 'Gengar', r);
+  check('X to OR: Ann stays its trainer, Ben its holder', held.trainer === 'Ann' && held.holder === 'Ben', held);
+  check('X and OR: each save counts the trade', J(E.Info(a)).trades === 1 && J(E.Info(b)).trades === 1, [J(E.Info(a)).trades, J(E.Info(b)).trades]);
+
+  ({ a, b, r } = trade('FR', 'Machoke\nLevel: 30\n- Low Kick', null, null, ['FR', 'E']));
+  check('FR to E: Machoke evolves', r.to?.pokemon.name === 'Machamp', r);
+
+  for (const [x, y] of [['RD', 'FR'], ['HG', 'B2'], ['X', 'SN'], ['E', 'HG']]) {
+    ({ a, b, r } = trade(x, 'Pikachu\nLevel: 10\n- Thunder Shock', null, null, [x, y]));
+    check(`${x} and ${y} do not trade`, r.error === 'notrade' && J(E.Box(a, 0)).slots[0]?.name === 'Pikachu' && J(E.Box(b, 0)).slots.every(s => !s), r);
+  }
+  const x = saveOf('X', 'Ann');
+  const y = saveOf('OR', 'Ben');
+  J(E.Put(x, PARTY, 0, E.FromShowdown(x, 'Pikachu\nLevel: 10\n- Thunder Shock'), 6));
+  check('the party’s last is not traded away', J(E.Trade(x, PARTY, 0, y, 0, 0)).error === 'last' && J(E.Info(x)).trades === 0 && J(E.Info(y)).trades === 0);
+  check('an empty slot is not traded', J(E.Trade(x, 0, 0, y, 0, 0)).error === 'empty');
+  check('a save does not trade with itself', J(E.Trade(x, PARTY, 0, x, 0, 0)).error === 'same');
 }
 
 // A SAVE WRITTEN AND READ BACK. Of the empty saves generation 5's and

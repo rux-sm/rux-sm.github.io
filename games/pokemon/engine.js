@@ -54,7 +54,15 @@
    and `setTrainer` sets any of them; `dex` is each species' name and
    whether it is seen and caught, a `1` or `0` a species in `seen` and
    `caught`, or `{ error: 'none' }`, and `setDex(seen, caught)` sets them;
-   `write` is the whole save file;
+   `trade(box, slot, other, toBox, toSlot)` trades the Pokémon in a slot to
+   a slot of `other`, another open save, as the games trade: both ways
+   where that slot holds one, else one way; it answers what arrived in `to`
+   and what came back in `back`, each with its `slot` and summary and,
+   where it evolved, the species it was in `evolved`, the item it used up
+   in `used` and the moves it may learn in `learns`, which it has not
+   learned; games that do not trade with each other answer `{ error:
+   'notrade' }`, and `info` says a save's count of `trades` where the
+   engine knows its place; `write` is the whole save file;
    `close` lets it go. A call the engine refuses answers `{ error }` with
    its reason, such as `occupied`, `locked`, `last`, where the party would
    keep no Pokémon that is not an egg, or `NoTransferRoute`, and changes
@@ -77,6 +85,7 @@
   })();
 
   const save = (E, id) => id ? {
+    id,
     info: () => JSON.parse(E.Info(id)),
     box: n => JSON.parse(E.Box(id, n)).slots,
     party: () => JSON.parse(E.Party(id)).slots,
@@ -102,6 +111,7 @@
     setTrainer: trainer => JSON.parse(E.SetTrainer(id, JSON.stringify(trainer))),
     dex: () => JSON.parse(E.Dex(id)),
     setDex: (seen, caught) => JSON.parse(E.SetDex(id, seen, caught)),
+    trade: (box, slot, other, toBox, toSlot) => JSON.parse(E.Trade(id, box, slot, other.id, toBox, toSlot)),
     write: () => E.Write(id),
     close: () => E.Close(id),
   } : null;

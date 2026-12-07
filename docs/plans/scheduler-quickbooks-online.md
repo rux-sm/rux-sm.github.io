@@ -194,15 +194,8 @@ payment is typed twice.
 
 ## Tasks
 
-- [ ] Make the Intuit developer account, on an address the Scheduler's
-      owner keeps, and the app, with its practice company and practice keys
-      set as the function's secrets.
-- [ ] Show rux the SQL for `quickbooks_connections`, `customers.qb_id`,
-      `trip_invoices.qb_id` and its sending mark, and `trip_payments.qb_id`,
-      and apply it on a yes.
-- [ ] Build the `quickbooks` function's connect, callback, disconnect and key
-      renewal, with `scheduler/tools/check-quickbooks.mjs` running it against
-      a stand-in, and Connect QuickBooks on the Settings page.
+- [ ] Show rux the SQL for `customers.qb_id`, `trip_invoices.qb_id` and its
+      sending mark, and `trip_payments.qb_id`, and apply it on a yes.
 - [ ] Build the invoice from `saved-quote.js` in the function, and settle in
       the practice company how a no-tax line, a discount, a line break in a
       description and a repeated create each come out.

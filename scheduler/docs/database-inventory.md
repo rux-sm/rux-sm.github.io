@@ -116,6 +116,7 @@ names on the bar. `bus_out_of_service` (`bus_id`, `start_date`, `end_date`,
 | `maintenance_schedule_shares` | this app's maintenance pages | one row, `scope = 'main'`, `token`, `revoked_at`. RPC only. |
 | `trip_tracking_links` | the Contact list's Driver info, the bar menu's Copy tracking link, `share/track.html` | a trip's link for its customer, one row a trip: `trip_id` to `trips`, cascade, and `token`, 32 characters. No rule and no grant: `trip_tracking_link`, staff only, makes the row on the first ask and answers its token after, and `samsara-share` (§11) finds the trip by it. |
 | `trip_tracking_shares` | `samsara-share` (§11) | the Samsara live link made for one bus on one leg: `trip_id` to `trips`, `leg_id` to `trip_legs` and `bus_id` to `buses`, each cascade, unique by leg and bus, with `samsara_id`, `url` and `expires_at`. No rule and no grant; only the function reads and writes it. |
+| `quickbooks_connections` | the `quickbooks` Edge Function (§12) | one row a QuickBooks Online company connected, keyed by `realm_id`, QuickBooks' company id: `practice`, made with the Intuit app's development keys, which reach only Intuit's practice companies, `refresh_token` and `refresh_expires_at`, `access_token` and `access_expires_at`, `connected_by` to `auth.users` and `connected_at`. No rule and no grant, so only the function's service role reaches it |
 | `settings` | Settings view | key-value, `value` jsonb. `yard-location-v1` (`{ name, address, lat, lng }`), `requirements-v1` (a list of `{ id, label, type, active, sortOrder, icon }`, `type` vehicle for a bus's need or driver for the trip's), `billing-workflow-v1` (`{ workflow, confirmWhen }`: each of `contractSigned`, `poReceived` and `invoiced` with its `label` and `active`, and the billing statuses that confirm a trip), `texting-v1` (`{ messages_account }`, the Google account the office's phone is paired with, which every driver's Google Messages link opens in), which the Settings page's Office tab edits, locations, and `vehicle-types-v1`, the office's vehicle types as `{ name, label?, icon }`, live here, with the Settings page's `rate-calendar-v1` (`{ months }`, a month's number to the id of the mileage rate it starts from), `route-times-v1`, `fuel-card-v1` (`{ miles, days }`), `dead-miles-v1` (`{ miles }`, null for no offer), the QuickBooks page's `quickbooks-next-invoice-v1` (`{ number }`, the office's next invoice number) and `late-return-v1` (`{ hour, night_hour }`: `hour`, 0 to 12, the hour of the morning before which a bus back at the yard came back the night before, and `night_hour`, 1 to 12, the hour of the evening at or after which a bus that leaves the yard the evening before a leg left for the leg's first day, 12 counting none so; 4 and 11 with no row). |
 | `profiles` | both apps' staff log-in, the old app's profile | `display_name`, `photo_path`, `settings` jsonb, `avatar_color`; `user_id`, the Auth user this staff member logs in as; which apps an account opens is in its `app_metadata`. Ruxbot is the one row with no `user_id`, the profile an agent's to-do rows are made by, whose id `ruxbot_profile_id()` returns. Not `platform.profiles`. |
 | `chat_messages` | the team chat, `team-chat.js` | one row a message: `body` up to 2,000 characters, `urgent`, `mentions` the staff it names as profile ids, `links` a list of `{ kind, id, label, date }` (trip, customer, contact, driver, bus, location or missive), `edited_at`. A trigger sets `author_id` to the person logged in and the times; only the sender edits, and the sender or an owner deletes the row. Staff read. |
@@ -386,3 +387,26 @@ read-only `SAMSARA_API_TOKEN` and makes and ends links with `SAMSARA_SHARE_TOKEN
 Samsara's Write Live Sharing Links permission alone; without both it answers `no-key`, and a refused
 link `no-permission`. It is deployed with Verify JWT off, as §5 is, and answers the site and its two
 previews. `scheduler/tools/check-samsara-share.mjs` runs it against an invented trip.
+
+## 12. QuickBooks
+
+`quickbooks`, source in `scheduler/quickbooks/`, is the Scheduler's one door
+to QuickBooks Online, and keeps a company's connection, for the Settings
+page's QuickBooks tile. A staff caller, checked on their own log-in with
+`is_staff()`, posts an action: `status` answers each connected company's name,
+asked of QuickBooks, whether it is the practice company, and the day it must
+be allowed again by; `connect` answers Intuit's address to send the browser
+to, for the accounting scope, with a state naming the caller and the page,
+signed with the app's secret and good for ten minutes; `disconnect` tells
+Intuit to take the key back and removes the row. Intuit sends the browser to
+`/functions/v1/quickbooks/callback`, the redirect address the Intuit app
+lists, which trades the code for keys, saves the `quickbooks_connections` row
+on the service role and sends the browser back to Settings with
+`?quickbooks=` and what came of it. Every other call asks `accessFor` for a
+key, which renews one ending within five minutes and saves Intuit's new
+refresh key each time. `QUICKBOOKS_CLIENT_ID` and `QUICKBOOKS_CLIENT_SECRET`
+are the app's, and `QUICKBOOKS_ENVIRONMENT` is `production` for its real keys
+and anything else for its development keys; without the first two it answers
+`no-key`. It is deployed with Verify JWT off, as §5 is, because Intuit's
+callback carries no log-in, and answers the site and its log-in preview.
+`scheduler/tools/check-quickbooks.mjs` runs it against a stand-in Intuit.

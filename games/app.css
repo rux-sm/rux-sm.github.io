@@ -152,12 +152,15 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-library { --games-side: 17.5rem; display: flex; flex-direction: column; --games-row: var(--rux-layout-size-height-lg); --games-row-gap: var(--rux-spacing-05); --games-head: var(--rux-layout-size-height-lg); }
 .games-picker, .games-game, .games-games { background: var(--rux-layer-01); border: var(--games-tile-edge, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
 /* EVERY HEAD THAT STAYS AT ITS PANE'S TOP, Design's `frame-sticky`: once
-   stuck its fill, the pane's unless the head says another, is 85% solid
-   over a 12px blur of what passes under it, the most see-through at which
-   the small logo over the covers keeps 3 to 1 over a white cover in every
-   theme, and one figure for every head. */
-.games-library .frame-sticky { --games-head-fill: var(--rux-layer-01); }
-.games-library .frame-sticky[data-stuck] { --frame-sticky-fill: color-mix(in srgb, var(--games-head-fill) 85%, transparent); -webkit-backdrop-filter: blur(.75rem); backdrop-filter: blur(.75rem); }
+   stuck its fill, the pane's unless the head says another, is see-through
+   over a 12px blur of what passes under it. How solid it stays is
+   --games-head-solid, the least at which what the head holds can still be
+   read over a white picture in every theme: 75% for a side pane's head,
+   whose label keeps 4.5 to 1, and 85% for the row over the covers, whose
+   small logo keeps 3 to 1 on the console's tone. */
+.games-library .frame-sticky { --games-head-fill: var(--rux-layer-01); --games-head-solid: 75%; }
+.games-library .games-games__head { --games-head-solid: 85%; }
+.games-library .frame-sticky[data-stuck] { --frame-sticky-fill: color-mix(in srgb, var(--games-head-fill) var(--games-head-solid), transparent); -webkit-backdrop-filter: blur(.75rem); backdrop-filter: blur(.75rem); }
 .games-pane__head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--rux-spacing-05); block-size: var(--games-head); padding-inline-start: var(--rux-spacing-05); }
 .games-pane__label { flex: none; font-size: var(--rux-heading-compact-02-font-size); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); font-weight: var(--rux-heading-compact-02-font-weight); color: var(--rux-text-primary); }
 .games-library[hidden] { display: none; }

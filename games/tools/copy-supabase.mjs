@@ -40,7 +40,7 @@ const BUCKET = 'emu-collection';
 // Each Emu table and the columns that order its rows, so a page never repeats one.
 const TABLES = { emu_files: 'path,carried_at', emu_games: 'system,title', emu_saves: 'system,name,kind,location',
   emu_notes: 'system,title', emu_macs: 'name', emu_scan: 'id', emu_cards: 'id', emu_controllers: 'id', emu_info: 'system,title',
-  emu_playlists: 'id', emu_playlist_games: 'playlist,system,title' };
+  emu_playlists: 'id', emu_playlist_games: 'playlist,system,title', emu_pokemon_banks: 'id', emu_pokemon: 'id' };
 const OWNER = 'owner';
 
 // A file's path as Supabase lists it, made a path inside the copy, or null

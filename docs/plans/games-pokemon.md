@@ -71,9 +71,14 @@ the save as it stood being kept first.
 - **PKHeX's window is not followed,** because every tool for a save sits
   behind one tab of buttons and a beginner cannot find them.
 - **The bank is in Supabase, the account's own,** so it is the same on
-  every Mac. Each Pokémon is kept as the exact bytes it had, with the game
-  it came from, and is converted only when it is put in a save, which is
-  how OpenHome loses nothing.
+  every Mac: its banks and their boxes' names in `emu_pokemon_banks`, its
+  Pokémon in `emu_pokemon`, which the server's daily copy keeps. Each
+  Pokémon is kept as the exact bytes it had, with the game it came from,
+  and is converted only when it is put in a save, which is how OpenHome
+  loses nothing. The page finds a Pokémon by reading those bytes with the
+  engine, so the table keeps no second copy of its species or moves.
+- **A slot holds one Pokémon, by the table's own rule,** which is checked
+  as a statement ends, so one statement swaps two slots or two boxes.
 - **A Pokémon moves within its generation and forward,** by the routes the
   games themselves allow, which is what PKHeX converts without guessing.
   Moving back to an older game is not part of this plan.
@@ -86,6 +91,8 @@ the save as it stood being kept first.
 - **Every write is guarded.** No save is written while its emulator runs.
   The save as it stood is kept as a card of its game first. The written
   save is read back by the engine before it takes the old one's place.
+  The bank is changed only after that, so a Save that stops halfway leaves
+  a Pokémon in both places and never in neither.
 - **Each Pokémon shows whether the games would accept it,** from PKHeX's
   legality check, as a mark on its slot and the reasons in its pane.
 - **What is built, in this order:**
@@ -138,8 +145,6 @@ None open.
 
 ## Tasks
 
-- [ ] Add the bank's table to `ruxio-apps`, read and written by its
-      account alone, as a named migration rux has said yes to.
 - [ ] Build 1 for generations 1 to 5: saves at the left, boxes and party,
       the summary, the bank, Save with its list of changes and its card.
 - [ ] Add the engine's round trip and the bank's move to `npm run check`,

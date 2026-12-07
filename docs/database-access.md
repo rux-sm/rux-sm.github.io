@@ -39,13 +39,14 @@ ask `is_owner()` in `owner_read` and `owner_all`, and so does their private
 bucket `ln-confirmations`: a screen's whole text rests on Infor's help, so no
 other account reads it.
 
-Emu's own rows, in `emu_saves`, `emu_macs`, `emu_cards`, `emu_playlists`
-and `emu_files`, carry the account they belong to and ask, in `own_all`, that it is the
+Emu's own rows, in `emu_saves`, `emu_macs`, `emu_cards`, `emu_playlists`,
+`emu_pokemon_banks` and `emu_files`, carry the account they belong to and ask, in `own_all`, that it is the
 reader's and that `emu_is_member()` lets the reader in, which asks
 `can_open_app('emu')`, so an account the owner ticks Emu for on the Account
 page keeps its own saves; `owner_add` lets the owner add a row for any
 account. A playlist's games, in `emu_playlist_games`, ask in `own_all` that
-their playlist is the reader's. The shared rows, `emu_files` with no account, every BIOS, installer
+their playlist is the reader's, and a bank's Pokémon, in `emu_pokemon`, that
+their bank is. The shared rows, `emu_files` with no account, every BIOS, installer
 and picture, and the tables `emu_games`, `emu_info`, `emu_notes`,
 `emu_scan`, `emu_prefs` and `emu_controllers`, are read by every member in
 `member_read` and changed by the owner alone in `owner_all`.

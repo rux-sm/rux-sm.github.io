@@ -162,6 +162,7 @@ export const ICONS = {
   'partnership': { material: 'handshake', rux: null },
   'pause--filled': { material: 'pause-fill', rux: null },  // The bare bars.
   'pause--outline--filled': { material: 'pause_circle-fill', rux: null },  // A solid disc with the bars cut out.
+  'paw': { material: 'pets', rux: null },  // Carbon draws no animal's mark; Material's paw print is a menu's row for the creatures a game keeps.
   'pending--filled': { material: 'pending-fill', rux: null },
   'phone': { material: 'call', rux: null },
   'pin': { material: 'keep', rux: null },

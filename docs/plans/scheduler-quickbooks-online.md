@@ -116,9 +116,11 @@ payment is typed twice.
   and anything that holds it back. Create makes it, saves a `trip_invoices`
   row with `qb_id`, the number, the amount and the day, files QuickBooks' PDF
   on the trip as its Invoice document, and writes the trip's history.
-- **An invoice is never made twice.** The row is saved as being sent before
-  QuickBooks is asked, and a row left that way is settled by looking in
-  QuickBooks for it before anything is sent again.
+- **An invoice is never made twice.** The row is saved with `sending_at`
+  before QuickBooks is asked, and the create carries the row's id as Intuit's
+  `requestid`, so a repeated create answers the invoice already made; a row
+  left sending is settled by looking in QuickBooks for it before anything is
+  sent again.
 - **An invoice is changed in QuickBooks, not from the scheduler.** The trip
   says when its invoice's total and its quoted price differ, and the next
   read brings the invoice's new total back. Ten invoices on record differ
@@ -194,8 +196,6 @@ payment is typed twice.
 
 ## Tasks
 
-- [ ] Show rux the SQL for `customers.qb_id`, `trip_invoices.qb_id` and its
-      sending mark, and `trip_payments.qb_id`, and apply it on a yes.
 - [ ] Build the invoice from `saved-quote.js` in the function, and settle in
       the practice company how a no-tax line, a discount, a line break in a
       description and a repeated create each come out.

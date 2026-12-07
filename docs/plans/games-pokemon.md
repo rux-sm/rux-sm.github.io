@@ -48,10 +48,20 @@ the save as it stood being kept first.
 - **Nothing is reverse engineered.** PKSM, PKHeX and OpenHome are open
   source under GPL 3, and PKSM's own engine is a C++ copy of PKHeX's.
 - **The page has the Library's three panes.** At the left the saves, a row
-  for each game with its trainer's name, then the banks; in the middle two
-  boxes, the bank's over the save's, as PKSM stands them; at the right the
-  chosen Pokémon, as the Library shows the chosen game: its picture at
-  three times its size, whether the games accept it, About and its moves.
+  for each game with its trainer's name and the time played, then the
+  banks; in the middle two boxes, the bank's over the save's, as PKSM
+  stands them; at the right the chosen Pokémon, as the Library shows the
+  chosen game: its picture at three times its size, whether the games
+  accept it, About and its moves.
+- **The page is `games/pokemon/index.html`, drawn by `app.js` and styled by
+  `app.css` beside it,** with the Library's own sheet for the panes, and
+  its own parts under `games-pk-`. It is a row in every Games page's menu.
+- **A main game is told by its file's name,** `Pokemon - <name> Version`,
+  which no side game's is, in the save folders of mGBA and melonDS. The
+  row is named from it, since a Game Boy save does not say which of its
+  pair it is.
+- **A Pokémon whose picture Supabase does not hold is shown as its name,**
+  so the page reads before the nightly scan has kept the pictures.
 - **A box is six slots by five, each the picture's own size,** 68 by 56,
   so no picture is scaled, and both boxes fit a 900px window with no
   scrolling. A slot is a well in the page's colour, which every theme
@@ -145,8 +155,13 @@ None open.
 
 ## Tasks
 
-- [ ] Build 1 for generations 1 to 5: saves at the left, boxes and party,
-      the summary, the bank, Save with its list of changes and its card.
+- [ ] The bank for generations 1 to 5: the banks at the left, the bank's
+      box over the save's, a Pokémon moved by dragging or duplicated, and
+      Save with its list of changes and its card.
+- [ ] The box tools: swap a whole box, move a group, name a box, find by
+      species or move.
+- [ ] On a phone, stand the saves as one short row over the boxes, where
+      their list now pushes the boxes below the screen.
 - [ ] Add the engine's round trip and the bank's move to `npm run check`,
       on empty saves the engine makes.
 - [ ] Build 1 for generations 6 to 9, then Colosseum and XD, each proved
@@ -154,5 +169,4 @@ None open.
       checked against the ones .NET has on the Mac.
 - [ ] Build 2: the Pokémon editor and the bag.
 - [ ] Build 3: event gifts, trainer and Pokédex, files and Showdown text.
-- [ ] Describe the section in `games/README.md` and add its licence and
-      credit files to `games/pokemon/`.
+- [ ] Describe the bank and Save in `games/README.md` once they are built.

@@ -30,6 +30,13 @@ public static partial class Engine
     private static readonly EntityImportSettings Arriving =
         EntityImportSettings.FromFlags(EntityImportFlags.All & ~EntityImportFlags.Records);
 
+    // The games' own words in English, for a Pokémon's facts.
+    private static readonly GameStrings Words = GameInfo.GetStrings("en");
+
+    // A slot of a box, or of the party where the box is under zero.
+    private static PKM At(SaveFile sav, int box, int slot) =>
+        box < 0 ? sav.GetPartySlotAtIndex(slot) : sav.GetBoxSlotAtIndex(box, slot);
+
     // A Game Boy box is a list with no gaps.
     private static bool IsList(SaveFile sav) => sav is SAV1 or SAV2;
 
@@ -81,6 +88,10 @@ public static partial class Engine
         w.WriteBoolean("checksums", sav.ChecksumsValid);
         w.WriteNumber("slots", sav.BoxSlotCount);
         w.WriteNumber("party", sav.PartyCount);
+        w.WriteNumber("hours", sav.PlayedHours);
+        w.WriteNumber("minutes", sav.PlayedMinutes);
+        w.WriteNumber("box", sav.CurrentBox);
+        w.WriteBoolean("list", IsList(sav));
         w.WriteStartArray("boxes");
         for (var b = 0; b < sav.BoxCount; b++)
             w.WriteStringValue(sav is IBoxDetailNameRead names ? names.GetBoxName(b) : $"Box {b + 1}");
@@ -108,11 +119,40 @@ public static partial class Engine
         w.WriteEndArray();
     });
 
-    /// <summary>A boxed Pokémon's bytes. Empty for an empty slot.</summary>
+    /// <summary>
+    /// The facts of the Pokémon in a slot beyond its summary: its nature,
+    /// ability, item, trainer, where it was met and its moves. The party's
+    /// slots are those of a box under zero.
+    /// </summary>
+    [JSExport]
+    public static string Detail(int save, int box, int slot) => Json(w =>
+    {
+        var pk = At(Saves[save], box, slot);
+        if (pk.Species == 0) { w.WriteString("error", "empty"); return; }
+        Facts(w, pk);
+    });
+
+    /// <summary>A Pokémon read from its bytes alone, as a bank keeps it: its summary and its facts.</summary>
+    [JSExport]
+    public static string Describe(byte[] data, int context) => Json(w =>
+    {
+        var pk = EntityFormat.GetFromBytes(data.AsMemory(), (EntityContext)context);
+        if (pk is null || pk.Species == 0) { w.WriteString("error", "unreadable"); return; }
+        w.WritePropertyName("pokemon");
+        Summary(w, pk, false);
+        w.WriteStartObject("facts");
+        Facts(w, pk);
+        w.WriteEndObject();
+    });
+
+    /// <summary>
+    /// The bytes of the Pokémon in a slot, the party's slots those of a box
+    /// under zero. Empty for an empty slot.
+    /// </summary>
     [JSExport]
     public static byte[] Read(int save, int box, int slot)
     {
-        var pk = Saves[save].GetBoxSlotAtIndex(box, slot);
+        var pk = At(Saves[save], box, slot);
         if (pk.Species == 0) return [];
         var bytes = new byte[pk.SIZE_PARTY];
         pk.WriteDecryptedDataParty(bytes);
@@ -202,6 +242,33 @@ public static partial class Engine
         if (!la.Valid) w.WriteString("why", la.Report());
         if (locked) w.WriteBoolean("locked", true);
         w.WriteEndObject();
+    }
+
+    // A fact is written only where the Pokémon's game has it: no nature or
+    // ability before generation 3, no item before generation 2, and no game
+    // it is from before generation 3, since a Game Boy Pokémon records none.
+    private static void Facts(Utf8JsonWriter w, PKM pk)
+    {
+        static string? In(IReadOnlyList<string> list, int at) => at > 0 && at < list.Count && list[at].Length > 0 ? list[at] : null;
+        if (pk.Format >= 3)
+        {
+            w.WriteString("nature", Words.Natures[(int)pk.Nature % Words.Natures.Count]);
+            if (In(Words.Ability, pk.Ability) is { } ability) w.WriteString("ability", ability);
+        }
+        if (pk.Format >= 2 && In(Words.GetItemStrings(pk.Context, pk.Version), pk.HeldItem) is { } item) w.WriteString("item", item);
+        w.WriteNumber("gender", pk.Gender);
+        w.WriteString("trainer", pk.OriginalTrainerName);
+        w.WriteNumber("id", pk.DisplayTID);
+        var met = Words.GetLocationName(false, pk.MetLocation, pk.Format, pk.Generation, pk.Version);
+        if (met.Length > 0) w.WriteString("met", met);
+        if (pk.MetLevel > 0) w.WriteNumber("metLevel", pk.MetLevel);
+        if (pk.Format >= 3) w.WriteString("from", GameInfo.GetVersionName(pk.Version));
+        Span<ushort> moves = stackalloc ushort[4];
+        pk.GetMoves(moves);
+        w.WriteStartArray("moves");
+        foreach (var move in moves)
+            if (In(Words.Move, move) is { } name) w.WriteStringValue(name);
+        w.WriteEndArray();
     }
 
     private static string Json(Action<Utf8JsonWriter> write)

@@ -31,10 +31,10 @@ original still in the server's to-delete folder, a BIOS file an emulator
 needs, and a save whose game is not on the server. It says when that folder is
 safe to empty: when every game converted from what is in it is marked as playing.
 
-`saves.html` shows where the copies stand, the server's last scan and its
-daily copy of Supabase; then every save by system, on the
-server, on a Mac or carried through Supabase, each with its kind, dates and
-how to restore it, and rux's note on a server's or a Mac's.
+`saves.html` shows where the copies stand, the server's last scan and its daily copy of Supabase; then every save by system, on the
+server, on a Mac or carried through Supabase, each with its kind, dates and how to restore it, and rux's note on a server's or a Mac's.
+
+`pokemon/` is the Pokémon page, a section in its own folder under GPL 3: the carried saves of the main Pokémon games, each one's party and boxes, and the chosen Pokémon with whether the games accept it. PKHeX's engine in `pokemon/engine/` reads them, built by `tools/build-pokemon.mjs`; the page writes nothing.
 
 `status.html` says what is done and what is left, and saves this Mac each time it
 opens: its report and any save it keeps itself. For the collection: each BIOS a

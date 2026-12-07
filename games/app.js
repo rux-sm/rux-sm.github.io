@@ -400,7 +400,7 @@
   // file, can say who is signed in.
   document.addEventListener('DOMContentLoaded', () => window.Emu.data?.owner().then(yes => {
     if (yes) return;
-    for (const a of document.querySelectorAll('a[href="problems.html"]')) a.closest('li').hidden = true;
+    for (const a of document.querySelectorAll('a[href$="problems.html"]')) a.closest('li').hidden = true;
   }, () => {}));
 
   window.Emu = Object.assign(window.Emu || {}, {

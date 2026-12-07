@@ -1,0 +1,69 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* ==========================================================================
+   app.css — the Pokémon page's own parts
+   --------------------------------------------------------------------------
+   The panes, their heads, the rows at the left, About and the bar at the
+   foot are the Library's, from ../app.css. These are what the Library has
+   none of: a box of slots, and the chosen Pokémon's picture, verdict and
+   moves. Every colour is a token.
+   ========================================================================== */
+
+/* THE BOXES stand in the middle of their pane, each as wide as its six
+   slots, or as the pane where that is narrower. */
+.games-pk-boxes { display: grid; grid-template-columns: minmax(0, max-content); justify-content: center; gap: var(--rux-spacing-06); padding-block-start: var(--rux-spacing-03); }
+.games-pk-boxes[hidden] { display: none; }
+.games-pk-box { min-inline-size: 0; }
+/* A box's head: whose it is, its name between two arrows, how many it holds. */
+.games-pk-box__head { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; block-size: var(--games-head); }
+.games-pk-box__owner { font-size: var(--rux-heading-compact-01-font-size); line-height: var(--rux-heading-compact-01-line-height); letter-spacing: var(--rux-heading-compact-01-letter-spacing); font-weight: var(--rux-heading-compact-01-font-weight); color: var(--rux-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.games-pk-box__nav { display: flex; align-items: center; gap: var(--rux-spacing-03); }
+.games-pk-box__name { min-inline-size: 5rem; text-align: center; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
+.games-pk-box__count { justify-self: end; color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
+/* Six slots a row, and room for five rows whatever the box holds, so what
+   stands under a box keeps its place from one box to the next. */
+.games-pk-box__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 4.75rem)); grid-auto-rows: 3.5rem; gap: var(--rux-spacing-02); min-block-size: calc(5 * 3.5rem + 4 * var(--rux-spacing-02)); align-content: start; }
+/* A SLOT is the picture's own size, 68 by 56, with room for its ring: a
+   well in the page's own colour, which every theme stands its panes off.
+   The chosen one is ringed in the text's colour, as a chosen cover is. The
+   fade is Carbon's fast-02 on its standard productive curve. */
+.games-pk-slot { position: relative; display: grid; place-items: center; inline-size: 100%; block-size: 100%; min-inline-size: 0; padding: 0; border: 0; border-radius: var(--frame-radius-item, 0px); background: var(--rux-background); color: var(--rux-text-primary); font: inherit; overflow: hidden; outline: 2px solid transparent; outline-offset: -2px; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9), outline-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+button.games-pk-slot { cursor: pointer; }
+button.games-pk-slot:hover { background: var(--rux-background-hover); }
+.games-pk-slot[aria-pressed="true"] { outline-color: var(--rux-text-primary); background: var(--rux-background-selected); }
+button.games-pk-slot:focus-visible { outline-color: var(--rux-focus); }
+.games-pk-slot--empty { background: color-mix(in srgb, var(--rux-background) 45%, transparent); }
+/* A picture is never scaled up, and down only where the pane is narrower
+   than six of them. */
+.games-pk-slot img { display: block; max-inline-size: 100%; block-size: auto; image-rendering: pixelated; }
+/* A Pokémon whose picture Supabase does not hold is its name. */
+.games-pk-slot__name { max-inline-size: 100%; padding-inline: var(--rux-spacing-02); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
+/* Not accepted by the games: the warning mark at the slot's corner. */
+.games-pk-slot__mark { position: absolute; inset-block-start: var(--rux-spacing-02); inset-inline-end: var(--rux-spacing-02); inline-size: 1rem; block-size: 1rem; fill: var(--rux-support-warning); }
+@media (prefers-reduced-motion: reduce) { .games-pk-slot { transition: none; } }
+
+/* What the page says in place of the boxes: how far the engine's download
+   is, or that no save is carried. */
+.games-pk-words { margin-block-start: var(--rux-spacing-05); }
+.games-pk-words:empty { display: none; }
+
+/* A SAVE'S ROW shows its party's first Pokémon in its picture's place, at
+   the picture's own size, on the pane with no fill behind; a save with no
+   party, or no picture, shows a mark there the same way. The bar's square
+   holds the same, in its middle. */
+.games-pk-lead { background: none; overflow: visible; }
+.games-pk-lead img { inline-size: auto; block-size: auto; image-rendering: pixelated; }
+.games-pk-foot { display: grid; place-items: center; color: var(--rux-icon-secondary); }
+.games-pk-foot img { image-rendering: pixelated; }
+
+/* THE CHOSEN POKÉMON, three times its size on the pane, then whether the
+   games accept it, with each reason they would not under it. */
+.games-pk-mon__art { display: grid; place-items: center; padding-block: var(--rux-spacing-05); }
+.games-pk-mon__art:empty { padding-block: 0 var(--rux-spacing-03); }
+.games-pk-mon__art img { inline-size: 12.75rem; block-size: 10.5rem; image-rendering: pixelated; }
+.games-pk-mon__legal { display: flex; align-items: flex-start; gap: var(--rux-spacing-03); margin: 0 var(--rux-spacing-05) var(--rux-spacing-05); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
+.games-pk-mon__legal[hidden] { display: none; }
+.games-pk-mon__legal svg { flex: none; margin-block-start: .125rem; fill: var(--rux-support-success); }
+.games-pk-mon__legal--no svg { fill: var(--rux-support-warning); }
+.games-pk-mon__why { margin: var(--rux-spacing-02) 0 0; padding: 0; list-style: none; color: var(--rux-text-secondary); }
+.games-pk-mon__facts { padding-block-end: var(--rux-spacing-05); }
+.games-pk-mon__moves { list-style: none; margin: 0; padding: 0 var(--rux-spacing-05) var(--rux-spacing-05); display: grid; gap: var(--rux-spacing-03); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }

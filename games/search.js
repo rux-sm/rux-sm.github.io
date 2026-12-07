@@ -3,7 +3,7 @@
    --------------------------------------------------------------------------
    The one search finds any game in the collection by its title, from
    every page's header, in Design's modal that each page carries as #games-search-modal. A game picked is chosen in the Library,
-   ./?game=<system>/<title>, which library.js reads. The games are
+   /games/?game=<system>/<title>, which library.js reads. The games are
    read the first time the window opens. ⌘K or Ctrl+K opens it too.
    ========================================================================== */
 (() => {
@@ -20,7 +20,9 @@
   let games = null;
   let reading = false;
 
-  const hrefOf = g => `./?game=${encodeURIComponent(`${g.system}/${g.title}`)}`;
+  // The Library is the folder this script is in, which a page in a folder under it is not.
+  const library = new URL('.', document.currentScript.src).pathname;
+  const hrefOf = g => `${library}?game=${encodeURIComponent(`${g.system}/${g.title}`)}`;
 
   // Nothing is drawn until the games are read, so a search typed meanwhile is not said to find none.
   async function read() {

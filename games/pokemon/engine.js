@@ -7,13 +7,17 @@
    these are. `start` downloads and starts it, once, and says how far the
    download is to `progress(loaded, total)`; every other call starts it
    first. `open` reads a save file's bytes and `blank` makes an empty save
-   of a game, each a save or null where PKHeX reads none.
+   of a game, each a save or null where PKHeX reads none. `describe` reads
+   a Pokémon from its bytes alone, as a bank keeps it: `{ pokemon, facts }`.
 
-   A save: `info` is its game, trainer and box names, with the `context`
-   that says which game a Pokémon's bytes are from; `box` and `party` list
+   A save: `info` is its game, trainer, play time and box names, with the
+   `context` that says which game a Pokémon's bytes are from, the `box` the
+   game stands at and whether its boxes are `list`s; `box` and `party` list
    their slots, an empty one null, each Pokémon with `legal` and, where it
-   is not, `why`; `read` is a boxed Pokémon's bytes, empty for an empty
-   slot; `clear` empties a slot; `preview` says how bytes from another game
+   is not, `why`; `detail` is the rest of a Pokémon's facts, its nature,
+   ability, item, trainer, where it was met and its moves; `read` is a
+   Pokémon's bytes, empty for an empty slot; a box under zero is the party
+   to both; `clear` empties a slot; `preview` says how bytes from another game
    would arrive and `put` puts them in an empty slot, converted by the
    games' own route, and says the `slot`; `write` is the whole save file;
    `close` lets it go. A call the engine refuses answers `{ error }` with
@@ -40,6 +44,7 @@
     info: () => JSON.parse(E.Info(id)),
     box: n => JSON.parse(E.Box(id, n)).slots,
     party: () => JSON.parse(E.Party(id)).slots,
+    detail: (box, slot) => JSON.parse(E.Detail(id, box, slot)),
     read: (box, slot) => E.Read(id, box, slot),
     clear: (box, slot) => JSON.parse(E.Clear(id, box, slot)),
     preview: (bytes, context) => JSON.parse(E.Preview(id, bytes, context)),
@@ -52,5 +57,6 @@
     start: progress => start(progress).then(() => {}),
     open: async (bytes, name = 'save') => { const E = await start(); return save(E, E.Open(bytes, name)); },
     blank: async game => { const E = await start(); return save(E, E.Blank(game)); },
+    describe: async (bytes, context) => JSON.parse((await start()).Describe(bytes, context)),
   };
 })();

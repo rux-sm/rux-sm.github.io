@@ -552,10 +552,28 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    console's box shape: the covers of a row are one width and the row is as
    tall as the tallest of them, which they stand on the foot of, as boxes of
    every size stand on one shelf. */
-/* A COVER STANDS OFF THE WALL as a box does on a shelf, in Carbon's shadow
-   colour twice: a hard edge 3px to the right and below it, the box's
-   side, and under that a shadow 8px down and 8px soft. */
-.games-games .games-cover-art { box-shadow: .1875rem .1875rem 0 var(--rux-shadow), 0 .5rem .5rem var(--rux-shadow); }
+/* A COVER STANDS OFF THE WALL as a box does on a shelf. Its shadow is
+   Carbon's shadow colour in five layers, each twice as far down and as
+   soft as the last, 1px to 16px, each at 38% so that together they are no
+   darker than one. Over its art lies a line of light along its top and
+   left edges and of dark along its foot and right, 1px, Carbon's white
+   and black, as light from above falls on a box's edges. One under a
+   pointer, or with the keyboard's focus, rises 6px and grows a
+   twenty-fifth, over its neighbours and under the row that stays at the
+   wall's top, its shadow twice as deep: a short move, on Carbon's
+   moderate-01 and productive standard curve. It stays in place where
+   motion is reduced. */
+.games-games { --games-shade: color-mix(in srgb, var(--rux-shadow) 38%, transparent); --games-drop: 0 1px 1px var(--games-shade), 0 2px 2px var(--games-shade), 0 4px 4px var(--games-shade), 0 8px 8px var(--games-shade), 0 16px 16px var(--games-shade); --games-drop-up: 0 2px 2px var(--games-shade), 0 4px 4px var(--games-shade), 0 8px 8px var(--games-shade), 0 16px 16px var(--games-shade), 0 32px 32px var(--games-shade); }
+.games-games__list { isolation: isolate; }
+.games-games .games-cover { transition: outline-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9), transform 150ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-games .games-cover-art { box-shadow: var(--games-drop); transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 150ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-games .games-cover-art::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--rux-white) 40%, transparent), inset 1px 0 0 color-mix(in srgb, var(--rux-white) 18%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--rux-black) 55%, transparent), inset -1px 0 0 color-mix(in srgb, var(--rux-black) 35%, transparent); }
+.games-games .games-cover:focus-visible { --games-drop: var(--games-drop-up); transform: translateY(-.375rem) scale(1.04); z-index: 1; }
+@media (hover: hover) { .games-games .games-cover:hover { --games-drop: var(--games-drop-up); transform: translateY(-.375rem) scale(1.04); z-index: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .games-games .games-cover, .games-games .games-cover-art { transition: none; }
+  .games-games .games-cover:is(:hover, :focus-visible) { transform: none; }
+}
 .games-games__list--mixed { align-items: end; }
 /* Under 42rem three covers a row, each wide enough to read and to tap. */
 @media (max-width: 41.98rem) {

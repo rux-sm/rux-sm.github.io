@@ -15,9 +15,10 @@
 
    A save: `info` is its game, trainer, play time and box names, with the
    `context` that says which game a Pokémon's bytes are from, the `box` the
-   game stands at and whether its boxes are `list`s; `box` and `party` list
-   their slots, an empty one null, each Pokémon with `legal` and, where it
-   is not, `why`; `detail` is the rest of a Pokémon's facts, its nature,
+   game stands at, whether its boxes are `list`s and whether they are
+   `named`; `box` and `party` list their slots, an empty one null, each
+   Pokémon with `legal` and, where it is not, `why`, a reason a line, each
+   move named; `detail` is the rest of a Pokémon's facts, its nature,
    ability, item, trainer, where it was met and its moves; `read` is a
    Pokémon's bytes, empty for an empty slot, and `make` the bytes of a
    Pokémon of a species as the save's game could give it, empty where it

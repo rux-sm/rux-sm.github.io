@@ -90,7 +90,8 @@ the save as it stood being kept first.
 - **Release lets go of a bank's Pokémon only,** so a save's Pokémon is
   never lost without passing through the bank first.
 - **A box is named as long as its game allows,** and the page says the
-  name the game kept; Red's and Crystal's boxes have no names to change.
+  name the game kept; a game whose boxes have no names, such as Red,
+  offers no Rename.
 - **It follows PKSM's shape and mends what its users report.** Few
   sections and two boxes side by side stay. A Pokémon moves by dragging,
   the pointer needs no modes, Save says what it will change before it

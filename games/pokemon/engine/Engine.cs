@@ -142,6 +142,7 @@ public static partial class Engine
         w.WriteNumber("minutes", sav.PlayedMinutes);
         w.WriteNumber("box", sav.CurrentBox);
         w.WriteBoolean("list", IsList(sav, 0));
+        w.WriteBoolean("named", sav is IBoxDetailName);
         w.WriteStartArray("boxes");
         for (var b = 0; b < sav.BoxCount; b++)
             w.WriteStringValue(sav is IBoxDetailNameRead names ? names.GetBoxName(b) : $"Box {b + 1}");
@@ -874,9 +875,45 @@ public static partial class Engine
         w.WriteBoolean("shiny", pk.IsShiny);
         w.WriteNumber("format", pk.Format);
         w.WriteBoolean("legal", la.Valid);
-        if (!la.Valid) w.WriteString("why", la.Report());
+        if (!la.Valid) w.WriteString("why", Why(la, pk));
         if (locked) w.WriteBoolean("locked", true);
         w.WriteEndObject();
+    }
+
+    // Why the games would not accept a Pokémon, a line a reason. PKHeX says a
+    // move it rejects only by its slot, "Invalid Move 1", so a move is named
+    // here; every other reason is PKHeX's own, without the severity before it,
+    // which the pane's verdict already says.
+    private static string Why(LegalityAnalysis la, PKM pk)
+    {
+        var ctx = LegalityLocalizationContext.Create(la, "en");
+        var species = SpeciesName.GetSpeciesName(pk.Species, (int)LanguageID.English);
+        var lines = new List<string>();
+        var moves = la.Info.Moves;
+        for (var i = 0; i < moves.Length; i++)
+        {
+            var m = moves[i];
+            if (m.Judgement != Severity.Invalid) continue;
+            var move = ctx.GetMoveName(pk.GetMove(i));
+            lines.Add(m.Info.Method switch
+            {
+                LearnMethod.Duplicate => $"{move} is known twice.",
+                LearnMethod.EmptyInvalid => $"Move {i + 1} is empty where the games would give one.",
+                LearnMethod.None or LearnMethod.Unobtainable => $"{species} cannot learn {move} by any route the games allow.",
+                _ => $"{move}: {m.Summary(in ctx)}",
+            });
+        }
+        var relearn = la.Info.Relearn;
+        for (var i = 0; i < relearn.Length; i++)
+            if (relearn[i].Judgement == Severity.Invalid) lines.Add($"Relearn move {i + 1}: {relearn[i].Summary(in ctx)}");
+        var prefix = $"{ctx.Settings.Description(Severity.Invalid)}: ";
+        foreach (var r in la.Results)
+        {
+            if (r.Judgement != Severity.Invalid) continue;
+            var line = ctx.Humanize(in r, false);
+            lines.Add(line.StartsWith(prefix, StringComparison.Ordinal) ? line[prefix.Length..] : line);
+        }
+        return string.Join('\n', lines);
     }
 
     // A fact is written only where the Pokémon's game has it: no nature or

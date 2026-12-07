@@ -696,7 +696,7 @@
       menuItem(menu, 'Delete this bank', deleteBank, { danger: true, off: banks.length < 2 || mons.some(m => m.bank === bank.id) }),
     ] : [
       menuItem(menu, 'Choose all in this box', () => chooseAll('save'), { off: empty }),
-      menuItem(menu, 'Rename this box', () => askName({ title: 'Rename box', label: 'Box name', value: chosen.info.boxes[stop], max: 16, done: name => renameSaveBox(name) }), { off: party }),
+      menuItem(menu, 'Rename this box', () => askName({ title: 'Rename box', label: 'Box name', value: chosen.info.boxes[stop], max: 16, done: name => renameSaveBox(name) }), { off: party || !chosen.info.named }),
       menuItem(menu, `Swap with ${bank.name}’s box`, swapBoxes, { off: party }),
       menuItem(menu, 'Open the bag', openBag),
       menuItem(menu, 'Edit the trainer', openTrainer),
@@ -778,7 +778,6 @@
   // the name it keeps, and says.
   function renameSaveBox(name) {
     const r = chosen.open.name(stop, name);
-    if (r.error) return `${chosen.game}’s boxes have no names of their own.`;
     const kept = r.name.trim();
     if (kept !== r.name) chosen.open.name(stop, kept);
     chosen.info = chosen.open.info();

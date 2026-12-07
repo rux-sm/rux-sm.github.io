@@ -8,7 +8,8 @@
 // as the bank carries it, one refused where the games have no way, a
 // Pokémon edited, a bag changed, an event gift received, a Pokémon made
 // from a Showdown set and carried as a file, the trainer and the Pokédex
-// changed, a save written and read back the same,
+// changed, a move it cannot learn named in its reasons, whether a game's
+// boxes take names, a save written and read back the same,
 // and generation 7 signed and Brilliant Diamond hashed with the wrapper's
 // own AES and MD5.
 
@@ -46,6 +47,7 @@ for (const [game, gen, context] of GAMES) {
   if (!h) continue;
   const info = { context, list: gen <= 2 };
   check(`${game}: with no party`, J(E.Party(h)).slots.length === 0);
+  if (gen !== 3) check(`${game}: ${gen === 1 ? 'no box names' : 'box names'}`, J(E.Info(h)).named === (gen !== 1));
   let species = 0;
   let bytes = new Uint8Array();
   for (const s of SPECIES) { bytes = E.Make(h, s); if (bytes.length) { species = s; break; } }
@@ -123,6 +125,10 @@ for (const [game, { h, info, bytes }] of Object.entries(made)) {
   if (gen >= 3) check(`${game}: its nature and ability`, now.nature === want.nature && now.ability === (now.abilities.length > 2 || was.abilities[0].name !== was.abilities.at(-1).name ? want.ability : now.ability), now);
   J(E.Edit(h, 9, at, JSON.stringify({ nickname: '' })));
   check(`${game}: a nickname cleared`, J(E.Editable(h, 9, at)).nickname === '');
+  const never = lists.moves.find(m => m.id && !was.learns.includes(m.id));
+  const wrongMove = J(E.Edit(h, 9, at, JSON.stringify({ moves: [never.id] }))).pokemon;
+  check(`${game}: a move it cannot learn is named`, wrongMove?.legal === false && wrongMove.why.includes(never.name) && !/Invalid/.test(wrongMove.why), wrongMove?.why);
+  J(E.Edit(h, 9, at, JSON.stringify({ moves: want.moves })));
   check(`${game}: a locked or empty slot is not edited`, J(E.Edit(h, 9, 29, '{"level":5}')).error === 'empty');
 
   const bag = J(E.Bag(h));

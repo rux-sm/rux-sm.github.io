@@ -27,6 +27,14 @@ the save as it stood being kept first.
 - **The engine is about 7 MB to download, once,** 25 MB unpacked, and the
   browser keeps it. Most of it is PKHeX's own lists of every game's
   Pokémon.
+- **The page reaches the engine through `games/pokemon/engine.js`,** which
+  starts it once and says how far its download is. The engine's files,
+  `games/pokemon/engine/_framework/`, are committed, and rebuilt by hand
+  when `Engine.cs` or the PKHeX.Core it names changes, because the site's
+  check has no .NET SDK.
+- **The wrapper brings AES and MD5 of its own,** because .NET in a browser
+  has neither, PKHeX needs them to write generation 7 and Brilliant
+  Diamond saves, and it takes them from whoever supplies them.
 - **A Pokémon is put only in an empty slot,** so nothing is ever written
   over, and a swap is two moves the page makes.
 - **A Game Boy box is a list with no gaps,** as the games keep it: a
@@ -96,9 +104,10 @@ the save as it stood being kept first.
 - **The helper needs no new call for the first build,** because it already
   hands the page a carried save's bytes and takes them back.
 - **Tests use empty saves the engine makes,** never a real one, because the
-  repository is public: a save written twice is the same bytes both
-  times, since PKHeX tidies a Game Boy or DS save the first time it writes
-  one, and a Pokémon moved to the bank and back is the same Pokémon.
+  repository is public: a Pokémon moved to the bank and back is the same
+  Pokémon, in memory. PKHeX writes a whole file only from generation 5's
+  empty save, so a save written twice being the same bytes is tested
+  there, and by hand on copies of real saves for the rest.
 
 ## Questions
 
@@ -106,7 +115,6 @@ None open.
 
 ## Tasks
 
-- [ ] Load the engine in a page with no bundler and time its start.
 - [ ] Open a Game Boy save and a DS save the engine has written in their
       emulators, to see the games take what PKHeX tidied.
 - [ ] Read how a save that only the home server holds reaches the page,
@@ -122,7 +130,8 @@ None open.
 - [ ] Add the engine's round trip and the bank's move to `npm run check`,
       on empty saves the engine makes.
 - [ ] Build 1 for generations 6 to 9, then Colosseum and XD, each proved
-      on a copy of a real save first.
+      on a copy of a real save first, with AES and MD5 in the wrapper,
+      checked against the ones .NET has on the Mac.
 - [ ] Build 2: the Pokémon editor and the bag.
 - [ ] Build 3: event gifts, trainer and Pokédex, files and Showdown text.
 - [ ] Describe the section in `games/README.md` and add its licence and

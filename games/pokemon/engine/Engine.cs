@@ -52,6 +52,20 @@ public static partial class Engine
         return next++;
     }
 
+    /// <summary>
+    /// Opens a new, empty save of a game, named as PKHeX names it, such as
+    /// `B2` or `X`. Zero for a name it has not. PKHeX makes these to hold
+    /// Pokémon in memory, and writes a whole file only for generation 5.
+    /// </summary>
+    [JSExport]
+    public static int Blank(string game)
+    {
+        if (!Enum.TryParse<GameVersion>(game, out var version) || !version.IsValidSavedVersion())
+            return 0;
+        Saves[next] = BlankSaveFile.Get(version);
+        return next++;
+    }
+
     [JSExport]
     public static void Close(int save) => Saves.Remove(save);
 

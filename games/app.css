@@ -249,8 +249,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    next label pushes it away, the
    playlists' label last; a button a console: a row as a playlist's, below, with its
    corners the theme's for an item, its drawing in pixels, on a 32px
-   canvas, at twice its size in the row's picture, each of its pixels two
-   by two, beside its name over how many games it has. Under 56rem, where the pane stands
+   canvas, at one and a half times its size in the row's picture, 48px
+   for one that fills the canvas, beside its name over how many games it has. Under 56rem, where the pane stands
    over the games and a row each would push them out of sight, a console
    is its drawing alone, at its own size on a 48px tile,
    as many a row as fit 12px apart, the room left over shared between
@@ -266,13 +266,14 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-picker__group[hidden] { display: none; }
 .games-picker__list { list-style: none; padding: 0 var(--rux-spacing-03) var(--rux-spacing-03); }
 .games-picker .games-picker__console { border-radius: var(--frame-radius-item, 0px); }
-/* A drawing stands at twice its own size, so one drawn on the 32px canvas
-   fills the row's height, never stretched to fill the picture as a
+/* A drawing stands at one and a half times its own size, so one drawn on
+   the 32px canvas fills the picture's height and each of its pixels is
+   three of a 2x screen's, never stretched to fill the picture as a
    playlist's is, and casts the covers' shadow on its pane, Carbon's shadow
    colour under its own shape: 2px down and 2px soft, lengths `zoom` scales
    with the drawing, so each is divided by it. */
 .games-list__icon .games-picker__art { inline-size: auto; block-size: auto; }
-.games-picker__art { --games-art-zoom: 2; display: block; zoom: var(--games-art-zoom); image-rendering: pixelated; filter: drop-shadow(0 calc(.125rem / var(--games-art-zoom)) calc(.125rem / var(--games-art-zoom)) var(--rux-shadow)); }
+.games-picker__art { --games-art-zoom: 1.5; display: block; zoom: var(--games-art-zoom); image-rendering: pixelated; filter: drop-shadow(0 calc(.125rem / var(--games-art-zoom)) calc(.125rem / var(--games-art-zoom)) var(--rux-shadow)); }
 .games-picker__word { font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); text-align: center; overflow: hidden; }
 @media (max-width: 55.98rem) {
   .games-picker__list { display: grid; grid-template-columns: repeat(auto-fill, 3rem); justify-content: space-between; gap: var(--rux-spacing-04); }
@@ -289,9 +290,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 @media (prefers-reduced-motion: reduce) { .games-picker__console:is(.games-kit--setting, .games-kit--keeping) > *, :is(.games-kit--setting, .games-kit--keeping) .games-option > * { animation: none; } }
 /* THE PLAYLISTS, under the consoles and their own label: a row each, 64px
    tall, 8px in from the pane's edges as the consoles' tiles are, its
-   corners the theme's for an item, its picture at the row's start and as
-   tall as the row, the 32px canvas doubled, 72px wide, the widest
-   console's drawing doubled, with those corners, beside its name, in the body's 16px, over how many games it
+   corners the theme's for an item, its picture 48px tall, the consoles'
+   32px canvas at their one and a half times, and 56px wide, room for the
+   widest console's drawing, with those corners, beside its name, in the body's 16px, over how many games it
    holds. A row takes Carbon's hover for a ghost button under the pointer;
    the chosen one stands on the selected layer. One holding no games is
    chosen as any other, and says over the wall how a game is put in. A playlist's menu is the wall's, at the end of the row over
@@ -306,11 +307,11 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-list__icon img { inline-size: 100%; block-size: 100%; object-fit: cover; }
 .games-lists__field { min-block-size: var(--games-row); display: grid; align-items: center; }
 .games-pane__move { flex: none; }
-.games-list { inline-size: 100%; min-block-size: var(--games-row); display: flex; align-items: center; gap: var(--rux-spacing-04); padding-block: 0; padding-inline: 0 var(--rux-spacing-03); background: transparent; border: 0; border-radius: 0; color: var(--rux-text-primary); font: inherit; text-align: start; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-list { inline-size: 100%; min-block-size: var(--games-row); display: flex; align-items: center; gap: var(--rux-spacing-04); padding: var(--rux-spacing-03); background: transparent; border: 0; border-radius: 0; color: var(--rux-text-primary); font: inherit; text-align: start; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-list:hover { background: var(--rux-background-hover); }
 .games-list:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
 .games-list[aria-pressed="true"] { background: var(--rux-layer-selected); }
-.games-list__icon { flex: none; inline-size: 4.5rem; block-size: 4rem; display: grid; border-radius: var(--frame-radius-item, 0px); overflow: hidden; place-items: center; background: var(--rux-layer-02); color: var(--rux-icon-secondary); }
+.games-list__icon { flex: none; inline-size: 3.5rem; block-size: 3rem; display: grid; border-radius: var(--frame-radius-item, 0px); overflow: hidden; place-items: center; background: var(--rux-layer-02); color: var(--rux-icon-secondary); }
 .games-list__name { font-size: var(--rux-body-compact-02-font-size); line-height: var(--rux-body-compact-02-line-height); letter-spacing: var(--rux-body-compact-02-letter-spacing); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .games-list .games-row__sub { font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 @media (prefers-reduced-motion: reduce) { .games-list { transition: none; } }

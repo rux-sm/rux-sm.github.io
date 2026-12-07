@@ -60,6 +60,8 @@ const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
+  // A browser compiles WebAssembly as it arrives only when it is sent as this.
+  '.wasm': 'application/wasm',
 };
 
 // ── workspace routes: the hub's switcher.json, one folder per path ─────────

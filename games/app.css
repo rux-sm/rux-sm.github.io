@@ -330,8 +330,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    lines from the bottom up, so each part keeps its place, the small logo,
    then Show, then the row's end, and what has no room leaves in that order:
    the small logo first, then Show, onto a line over the row's end. The covers
-   stand 16px under it. */
-.games-games__head { margin: 0 calc(-1 * var(--rux-spacing-05)) var(--rux-spacing-05); padding-inline-start: var(--rux-spacing-05); display: flex; flex-flow: row-reverse wrap-reverse; align-items: center; gap: 0 var(--rux-spacing-05); min-block-size: var(--games-head); }
+   stand 8px under it, so 16px under Show's tags, as far as they stand from
+   each other. */
+.games-games__head { margin: 0 calc(-1 * var(--rux-spacing-05)) var(--rux-spacing-03); padding-inline-start: var(--rux-spacing-05); display: flex; flex-flow: row-reverse wrap-reverse; align-items: center; gap: 0 var(--rux-spacing-05); min-block-size: var(--games-head); }
 .games-show { order: 2; flex: 1 1 auto; min-inline-size: 0; display: flex; flex-wrap: wrap; gap: var(--rux-spacing-03); }
 /* Show is as wide as its tags in one line where the row has the room, so the
    row's end goes under it before a tag is squeezed. The row's end, kept
@@ -345,7 +346,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* A playlist's line of words, under the row, in the secondary text colour. */
 .games-games__words { margin-block-end: var(--rux-spacing-05); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
 .games-games__end > [hidden] { display: none; }
-.games-games__scroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior-y: contain; scroll-padding-block-start: calc(var(--games-head) + var(--rux-spacing-05)); padding: 0 var(--rux-spacing-05) var(--rux-spacing-07); border-radius: inherit; }
+.games-games__scroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior-y: contain; scroll-padding-block-start: calc(var(--games-head) + var(--rux-spacing-03)); padding: 0 var(--rux-spacing-05) var(--rux-spacing-07); border-radius: inherit; }
 /* Under 42rem the page scrolls whole, so the wall is no scroll area of its
    own: one that keeps its scroll to itself catches the wheel over the
    covers and the page stops there. */

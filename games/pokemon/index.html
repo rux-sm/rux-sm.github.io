@@ -203,11 +203,21 @@
               </section>
             </nav>
             <!-- The chosen Pokémon: its picture at three times its size,
-                 whether the games accept it, its facts and its moves. -->
+                 whether the games accept it, its facts and its moves. Edit,
+                 for a save's Pokémon, turns its facts into fields, which
+                 Done sets on the save and Save writes with the rest. -->
             <div class="games-game" id="games-pk-mon" role="group" aria-labelledby="games-pk-name">
-              <div class="games-game__title frame-sticky"><h2 class="games-game__name" id="games-pk-name"></h2></div>
+              <div class="games-game__title frame-sticky"><h2 class="games-game__name" id="games-pk-name"></h2><button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm games-pk-mon__edit" id="games-pk-edit-go" hidden>Edit</button></div>
               <div class="games-pk-mon__art" id="games-pk-art"></div>
               <div class="games-pk-mon__legal" id="games-pk-legal" hidden></div>
+              <form class="games-pk-edit" id="games-pk-edit" aria-label="Edit the Pokémon" hidden novalidate>
+                <div class="games-pk-edit__fields" id="games-pk-edit-fields"></div>
+                <p class="rux--form__helper-text games-pk-edit__note" id="games-pk-edit-note" role="status"></p>
+                <div class="games-pk-edit__go">
+                  <button type="button" class="rux--btn rux--btn--secondary rux--layout--size-md" id="games-pk-edit-cancel">Cancel</button>
+                  <button type="submit" class="rux--btn rux--btn--primary rux--layout--size-md">Done</button>
+                </div>
+              </form>
               <section class="games-about" id="games-pk-about" aria-labelledby="games-pk-about-h" hidden>
                 <div class="games-pane__head"><h2 class="games-pane__label" id="games-pk-about-h">About</h2></div>
                 <dl class="games-about__list games-pk-mon__facts" id="games-pk-facts"></dl>
@@ -330,6 +340,58 @@
       <div class="rux--contained-list rux--contained-list--inset-rulers"><ul role="list" aria-label="Pokémon found" id="games-pk-find-list" hidden></ul></div>
     </div>
   </div>
+</div>
+<!-- The bag of the save shown, from its box's options: its money, and a
+     pocket at a time, each item it holds with how many, and an item it can
+     hold to add. Done sets it on the save, and Save writes it. -->
+<div class="rux--layer-one rux--modal" id="games-pk-bag-modal" role="presentation">
+  <form role="dialog" aria-modal="true" aria-labelledby="games-pk-bag-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm" id="games-pk-bag-form" novalidate>
+    <div class="rux--modal-header">
+      <h2 class="rux--modal-header__heading" id="games-pk-bag-h">Bag</h2>
+      <div class="rux--modal-close-button">
+        <button type="button" class="rux--modal-close" aria-label="Close" data-rux-close>
+          <svg class="rux--modal-close__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="rux--modal-content rux--stack-vertical rux--stack-scale-5">
+      <div class="games-pk-bag__head">
+        <div class="rux--form-item">
+          <div class="rux--number rux--number--md rux--number--nosteppers">
+            <label class="rux--label" for="games-pk-bag-money">Money</label>
+            <div class="rux--number__input-wrapper"><input id="games-pk-bag-money" type="number" min="0" step="1"></div>
+          </div>
+        </div>
+        <div class="rux--form-item">
+          <div class="rux--select rux--layout--size-md">
+            <label class="rux--label" for="games-pk-bag-pocket">Pocket</label>
+            <div class="rux--select-input__wrapper">
+              <select id="games-pk-bag-pocket" class="rux--select-input"></select>
+              <svg class="rux--select__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+      <ul class="games-pk-bag__items" role="list" id="games-pk-bag-items" aria-labelledby="games-pk-bag-h"></ul>
+      <div class="games-pk-bag__add">
+        <div class="rux--form-item">
+          <div class="rux--select rux--layout--size-md">
+            <label class="rux--label" for="games-pk-bag-new">Add an item</label>
+            <div class="rux--select-input__wrapper">
+              <select id="games-pk-bag-new" class="rux--select-input"></select>
+              <svg class="rux--select__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="rux--btn rux--btn--tertiary rux--layout--size-md" id="games-pk-bag-add">Add</button>
+      </div>
+      <p class="rux--form__helper-text" id="games-pk-bag-note" role="status"></p>
+    </div>
+    <div class="rux--modal-footer">
+      <button type="button" class="rux--btn rux--btn--secondary" data-rux-close>Cancel</button>
+      <button type="submit" class="rux--btn rux--btn--primary">Done</button>
+    </div>
+  </form>
 </div>
 <!-- Save, from the bar's button, or from another save's or bank's row while
      changes wait: what Save will change, said before anything is written. -->

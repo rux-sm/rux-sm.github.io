@@ -5,9 +5,10 @@
 // for them, so no save or Pokémon of anyone's is read. It proves the calls
 // the page makes: a Pokémon put in a box, moved to the party and back, the
 // party's last kept, two swapped, one carried by its bytes to a later game
-// as the bank carries it, one refused where the games have no way, a save
-// written and read back the same, and generation 7 signed and Brilliant
-// Diamond hashed with the wrapper's own AES and MD5.
+// as the bank carries it, one refused where the games have no way, a
+// Pokémon edited, a bag changed, a save written and read back the same,
+// and generation 7 signed and Brilliant Diamond hashed with the wrapper's
+// own AES and MD5.
 
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -97,6 +98,44 @@ if (made.B2 && made.FR) {
   check('B2 to FR: nothing put', J(E.Box(made.FR.h, 6)).slots.every(x => !x));
 }
 
+// THE EDITOR: a Pokémon's level, nickname, moves, stats and, where its
+// game has them, nature, ability, item and shininess, set and read back;
+// an empty nickname gives back its species' name. THE BAG: money and an
+// item each pocket can hold, set and read back.
+for (const [game, { h, info, bytes }] of Object.entries(made)) {
+  const put = J(E.Put(h, 9, 0, bytes, info.context));
+  const at = put.slot;
+  const lists = J(E.Lists(h));
+  const was = J(E.Editable(h, 9, at));
+  check(`${game}: offers the moves it learns`, was.learns?.length > 0 && was.learns.every(m => lists.moves.some(x => x.id === m)), was.error);
+  const gen = J(E.Info(h)).generation;
+  const want = { level: 42, nickname: 'Testy', moves: was.learns.slice(-2), stats: [{ index: 1, iv: was.stats[1].maxIv, ev: 60 }] };
+  if (gen >= 2) Object.assign(want, { item: lists.items.at(-1).id, shiny: true });
+  if (gen >= 3) Object.assign(want, { nature: (was.nature + 1) % 25, ability: was.abilities.at(-1).id });
+  const r = J(E.Edit(h, 9, at, JSON.stringify(want)));
+  check(`${game}: edited`, r.pokemon?.level === 42 && r.pokemon.nickname === 'Testy', r);
+  const now = J(E.Editable(h, 9, at));
+  check(`${game}: its moves`, same(now.moves.filter(Boolean), [...want.moves].sort((x, y) => x - y)) || same(now.moves.filter(Boolean), want.moves), now.moves);
+  check(`${game}: its stats`, now.stats[1].iv === want.stats[0].iv && now.stats[1].ev === 60, now.stats[1]);
+  if (gen >= 2) check(`${game}: its item and shininess`, now.item === want.item && now.shiny === true, now);
+  if (gen >= 3) check(`${game}: its nature and ability`, now.nature === want.nature && now.ability === (now.abilities.length > 2 || was.abilities[0].name !== was.abilities.at(-1).name ? want.ability : now.ability), now);
+  J(E.Edit(h, 9, at, JSON.stringify({ nickname: '' })));
+  check(`${game}: a nickname cleared`, J(E.Editable(h, 9, at)).nickname === '');
+  check(`${game}: a locked or empty slot is not edited`, J(E.Edit(h, 9, 29, '{"level":5}')).error === 'empty');
+
+  const bag = J(E.Bag(h));
+  const pocket = bag.pockets[0];
+  const set = J(E.SetBag(h, JSON.stringify({ money: 4321, pockets: [{ type: pocket.type, items: [{ id: pocket.can[0].id, count: 1 }] }] })));
+  const back = J(E.Bag(h));
+  check(`${game}: the bag set`, set.ok && back.money === 4321 && back.pockets[0].items.length === 1 && back.pockets[0].items[0].count === 1, back.pockets?.[0]);
+  const can = x => x.can.map(i => i.id);
+  const wrong = bag.pockets.find(x => bag.pockets.some(y => y !== x && can(y).some(id => !can(x).includes(id))));
+  if (wrong) {
+    const id = bag.pockets.flatMap(can).find(i => !can(wrong).includes(i));
+    check(`${game}: an item its pocket cannot hold is refused`, J(E.SetBag(h, JSON.stringify({ pockets: [{ type: wrong.type, items: [{ id, count: 1 }] }] }))).error === 'pocket');
+  }
+}
+
 // A SAVE WRITTEN AND READ BACK. Of the empty saves generation 5's and
 // Brilliant Diamond's are whole files the engine writes, Brilliant
 // Diamond's checked by an MD5 of the whole.
@@ -117,6 +156,7 @@ for (const [game, gen] of [['B2', 5], ['BD', 8]]) {
     for (let slot = 0; slot < (box === PARTY ? 6 : x.slots); slot++) all &&= same(E.Read(h, box, slot), E.Read(again, box, slot));
   }
   check(`${game}: every slot the same bytes`, all);
+  check(`${game}: the same bag`, E.Bag(h) === E.Bag(again));
   check(`${game}: written the same twice`, same(file, E.Write(again)));
 }
 // Generation 7's empty save is not a whole file, but writing it signs it

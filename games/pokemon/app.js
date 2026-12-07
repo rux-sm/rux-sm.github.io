@@ -19,6 +19,8 @@
    rename or delete it, and the Banks head adds one. Find looks through
    every save and bank by name or move. A party is a list of six, so one
    put in goes to its end, and it keeps a Pokémon that is not an egg.
+   Edit, in the right pane, turns a save's Pokémon's facts into fields,
+   and a save box's options open its bag; each is set on the save at Done.
    Nothing is written until Save, which lists what it will change. What waits is not kept as a list
    of steps: it is the difference between the boxes as they stand on the
    page and as Supabase holds them, so a Pokémon put back where it was is
@@ -80,6 +82,8 @@
     return svg;
   };
   const hex = bytes => [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
+  // A save's bag as text, to tell whether it changed.
+  const bagOf = open => JSON.stringify(open.bag());
   const sha1Of = async bytes => hex(new Uint8Array(await crypto.subtle.digest('SHA-1', bytes)));
 
   // A POKÉMON'S PICTURE, PKHeX's, by the names its set gives them: `b_` and
@@ -149,6 +153,10 @@
   // game's own format may have changed: taken back before Save, it is the
   // bank's own Pokémon again, bytes and all.
   const arrived = new Map();
+  // An edited Pokémon's bytes, by the bytes it had before its first edit,
+  // so Save pairs it with itself and says it was edited.
+  const editedFrom = new Map();
+  let editing = null;     // the Pokémon whose fields the pane shows, `{ box, slot }`
   let owed = null;        // a save written whose bank is not yet: its game, card and emulator
   let busy = false;       // a Save is running
   let said = null;        // what the bar says in place of its by-line
@@ -175,14 +183,14 @@
     const now = [];
     for (const [box, slots] of before) {
       slots.forEach((s, slot) => s && was.push({ ...s, box, slot }));
-      snap(box).forEach((s, slot) => s && now.push({ ...s, box, slot }));
+      snap(box).forEach((s, slot) => s && now.push({ ...s, box, slot, from: editedFrom.get(s.key) ?? s.key }));
     }
     // Each Pokémon now is paired with itself before: where it was, else in
     // its box, else anywhere.
     const pair = same => {
       for (const n of now) {
         if (n.was) continue;
-        const w = was.find(x => !x.now && x.key === n.key && same(x, n));
+        const w = was.find(x => !x.now && x.key === n.from && same(x, n));
         if (w) { w.now = n; n.was = w; }
       }
     };
@@ -193,12 +201,16 @@
     // before it leaves, which is no move of its own.
     const list = box => box === PARTY || chosen.info.list;
     const renamed = chosen.info.boxes.flatMap((name, box) => (name !== chosen.names[box] ? [[chosen.names[box], name]] : []));
+    const edits = now.filter(n => n.was && n.key !== n.was.key);
+    const bag = bagOf(chosen.open) !== chosen.bagAt;
     saveMemo = {
       renamed,
+      edits,
+      bag,
       added: now.filter(n => !n.was),
       out: was.filter(w => !w.now),
       moved: now.filter(n => n.was && (n.was.box !== n.box || (!list(n.box) && n.was.slot !== n.slot))),
-      changed: renamed.length > 0 || was.some(w => !w.now) || now.some(n => !n.was || n.was.box !== n.box || n.was.slot !== n.slot),
+      changed: renamed.length > 0 || edits.length > 0 || bag || was.some(w => !w.now) || now.some(n => !n.was || n.was.box !== n.box || n.was.slot !== n.slot),
     };
     return saveMemo;
   }
@@ -216,7 +228,7 @@
   // Each change as a name and what happens to it. A Pokémon that leaves one
   // side and arrives at the other is one change.
   function changes() {
-    const s = chosen ? saveChanges() : { added: [], out: [], moved: [], renamed: [], changed: false };
+    const s = chosen ? saveChanges() : { added: [], out: [], moved: [], renamed: [], edits: [], bag: false, changed: false };
     const b = bankChanges();
     const game = chosen?.game;
     const added = [...b.added];
@@ -235,7 +247,9 @@
     lines.push(...added.map(m => [nameOf(m.p), `New in ${bankOf(m).name}`]),
       ...out.map(m => [nameOf(m.p), 'Released from the bank']),
       ...b.moved.map(m => [nameOf(m.p), `Moved in ${bankOf(m).name}`]),
-      ...s.moved.map(x => [x.name, `Moved in ${game}`]));
+      ...s.moved.map(x => [x.name, `Moved in ${game}`]),
+      ...s.edits.map(x => [x.name, `Edited in ${game}`]));
+    if (s.bag) lines.push(['Bag', `Changed in ${game}`]);
     lines.push(...s.renamed.map(([was, now]) => [`${was} to ${now}`, `Box renamed in ${game}`]));
     for (const k of banks) {
       const w = inSupabase.has(k.id) ? kept.banks.find(x => x.id === k.id) : null;
@@ -244,7 +258,7 @@
       w.boxes.forEach((name, i) => { if (k.boxes[i] !== name) lines.push([`${name} to ${k.boxes[i]}`, `Box renamed in ${k.name}`]); });
     }
     for (const w of kept.banks) if (inSupabase.has(w.id) && !banks.some(k => k.id === w.id)) lines.push([w.name, 'Bank deleted']);
-    if (s.changed && !s.added.length && !s.out.length && !s.moved.length && !s.renamed.length) lines.push(['A box', `In a new order in ${game}`]);
+    if (s.changed && !s.added.length && !s.out.length && !s.moved.length && !s.renamed.length && !s.edits.length && !s.bag) lines.push(['A box', `In a new order in ${game}`]);
     return { lines, saveChanged: s.changed, bank: b, dirty: lines.length > 0 };
   }
 
@@ -337,7 +351,7 @@
     $('games-pk-save-grid').closest('section').hidden = !chosen;
     if (chosen) {
       const s = saveChanges();
-      const newInSave = new Set([...s.added, ...s.moved].map(x => `${x.box}/${x.slot}`));
+      const newInSave = new Set([...s.added, ...s.moved, ...s.edits].map(x => `${x.box}/${x.slot}`));
       drawBox('save', stop === PARTY ? 'Party' : chosen.info.boxes[stop], chosen.game, (p, n) => newInSave.has(`${stop}/${n}`));
     }
     $('games-pk-banks').replaceChildren(...banks.map(bankRow));
@@ -676,6 +690,7 @@
       menuItem(menu, 'Choose all in this box', () => chooseAll('save'), { off: empty }),
       menuItem(menu, 'Rename this box', () => askName({ title: 'Rename box', label: 'Box name', value: chosen.info.boxes[stop], max: 16, done: name => renameSaveBox(name) }), { off: party }),
       menuItem(menu, `Swap with ${bank.name}’s box`, swapBoxes, { off: party }),
+      menuItem(menu, 'Open the bag', openBag),
     ];
     menu.setAttribute('aria-label', side === 'bank' ? bank.name : chosen.game);
     menu.replaceChildren(...items);
@@ -875,7 +890,17 @@
   function drawMon() {
     const p = picked && pokemonAt(picked);
     const [name, art, legal, about, moves] = ['games-pk-name', 'games-pk-art', 'games-pk-legal', 'games-pk-about', 'games-pk-moves'].map($);
+    // The fields stay as they are typed while the Pokémon they edit is the chosen one.
+    if (editing && !(p && picked.side === 'save' && editing.box === stop && editing.slot === picked.slot)) editing = null;
+    const form = $('games-pk-edit');
+    form.hidden = !editing;
+    const go = $('games-pk-edit-go');
+    go.hidden = Boolean(editing) || !p || picked.side !== 'save' || Boolean(p.locked);
+    const banked = !go.hidden && arrived.has(hex(chosen.open.read(stop, picked.slot)));
+    go.disabled = banked;
+    if (p) go.title = banked ? 'It is the bank’s until Save. Save, then edit it.' : `Edit ${nameOf(p)}`;
     legal.hidden = about.hidden = moves.hidden = !p;
+    if (editing) about.hidden = moves.hidden = true;
     if (!p) {
       name.textContent = 'No Pokémon';
       art.replaceChildren(el('p', 'games-row__sub', 'These boxes are empty.'));
@@ -908,9 +933,265 @@
     if (row) rows.push(['Kept from', row.game]);
     $('games-pk-facts').replaceChildren(...rows.filter(Boolean).map(([k, v]) => fact(k, v)));
     const known = f?.moves ?? [];
-    moves.hidden = !known.length;
+    moves.hidden = Boolean(editing) || !known.length;
     $('games-pk-moves-list').replaceChildren(...known.map(m => el('li', '', m)));
   }
+
+  // THE EDITOR, in the pane in place of the facts: a field for each value
+  // the Pokémon's game keeps, the moves it can learn first among the moves.
+  // Done sets on the save only what was changed; what the games would not
+  // accept is set all the same, and the mark says so.
+  let fields = null;      // the values the fields started from, and the fields
+  const idOf = label => `games-pk-f-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+  const labelFor = (label, input) => {
+    input.id = idOf(label);
+    const tag = el('label', 'rux--label', label);
+    tag.htmlFor = input.id;
+    return tag;
+  };
+  const textBox = (label, value, max, placeholder) => {
+    const input = el('input', 'rux--text-input rux--layout--size-md');
+    Object.assign(input, { type: 'text', value, maxLength: max, placeholder, autocomplete: 'off' });
+    const outer = el('div', 'rux--text-input__field-outer-wrapper');
+    const inner = el('div', 'rux--text-input__field-wrapper');
+    inner.append(input);
+    outer.append(inner);
+    const item = el('div', 'rux--form-item rux--text-input-wrapper');
+    item.append(labelFor(label, input), outer);
+    return [item, input];
+  };
+  const numberBox = (label, value, min, max) => {
+    const input = el('input');
+    Object.assign(input, { type: 'number', value: String(value), min: String(min), max: String(max), step: '1', inputMode: 'numeric' });
+    const wrap = el('div', 'rux--number__input-wrapper');
+    wrap.append(input);
+    const item = el('div', 'rux--form-item');
+    const box = el('div', 'rux--number rux--number--md rux--number--nosteppers');
+    box.append(labelFor(label, input), wrap);
+    item.append(box);
+    return [item, input];
+  };
+  // A count in a narrow column, named by its row: Carbon's number input
+  // keeps room for its steppers, so a small text input takes digits.
+  const countBox = (label, value) => {
+    const input = el('input', 'rux--text-input rux--layout--size-sm');
+    Object.assign(input, { type: 'text', value: String(value), inputMode: 'numeric', autocomplete: 'off' });
+    input.setAttribute('aria-label', label);
+    const outer = el('div', 'rux--text-input__field-outer-wrapper');
+    const inner = el('div', 'rux--text-input__field-wrapper');
+    inner.append(input);
+    outer.append(inner);
+    const item = el('div', 'rux--form-item rux--text-input-wrapper');
+    item.append(outer);
+    return [item, input];
+  };
+  const option = (value, text) => {
+    const o = el('option', 'rux--select-option', text);
+    o.value = String(value);
+    return o;
+  };
+  const selectBox = (label, groups, value) => {
+    const select = el('select', 'rux--select-input');
+    for (const [name, list] of groups) {
+      const into = name ? el('optgroup') : select;
+      if (name) { into.label = name; select.append(into); }
+      into.append(...list.map(([v, t]) => option(v, t)));
+    }
+    select.value = String(value);
+    const wrap = el('div', 'rux--select-input__wrapper');
+    const arrow = icon('#i-chevron--down');
+    arrow.setAttribute('class', 'rux--select__arrow');
+    wrap.append(select, arrow);
+    const item = el('div', 'rux--form-item');
+    const box = el('div', 'rux--select rux--layout--size-md');
+    box.append(labelFor(label, select), wrap);
+    item.append(box);
+    return [item, select];
+  };
+  function startEdit() {
+    const p = picked && pokemonAt(picked);
+    if (!p || picked.side !== 'save') return;
+    const was = chosen.open.editable(stop, picked.slot);
+    if (was.error) { say(whyNot(was.error, nameOf(p))); return; }
+    chosen.lists ??= chosen.open.lists();
+    const L = chosen.lists;
+    const named = new Map(L.moves.map(m => [m.id, m.name]));
+    const parts = [];
+    const f = { was };
+    [parts[0], f.nickname] = textBox('Nickname', was.nickname, chosen.info.generation >= 6 ? 12 : 10, was.species);
+    [parts[1], f.level] = numberBox('Level', was.level, 1, 100);
+    if (was.nature !== undefined) [parts[2], f.nature] = selectBox('Nature', [[null, L.natures.map(n => [n.id, n.name])]], was.nature);
+    if (was.abilities) {
+      // A species with one ability lists it in both places; it is offered once.
+      const once = was.abilities.filter((a, i) => was.abilities.findIndex(b => b.name === a.name) === i);
+      const now = once.find(a => a.name === was.abilities[was.ability]?.name) ?? once[0];
+      [parts[3], f.ability] = selectBox('Ability', [[null, once.map(a => [a.id, a.name])]], now.id);
+      f.abilityWas = now.id;
+    }
+    if (was.item !== undefined) [parts[4], f.item] = selectBox('Held item', [[null, [[0, 'None'], ...L.items.filter(i => i.id).map(i => [i.id, i.name])]]], was.item);
+    const learns = new Set(was.learns);
+    const byName = ids => ids.map(id => [id, named.get(id) ?? `Move ${id}`]).sort((a, b) => a[1].localeCompare(b[1]));
+    const others = byName(L.moves.map(m => m.id).filter(id => id && !learns.has(id)));
+    f.moves = was.moves.map((m, n) => {
+      const [item, select] = selectBox(`Move ${n + 1}`, [[null, [[0, 'None']]], ['It can learn', byName(was.learns)], ['Others', others]], m);
+      parts.push(item);
+      return select;
+    });
+    if (was.shiny !== undefined) {
+      const wrap = el('div', 'rux--form-item rux--checkbox-wrapper');
+      const box = el('input', 'rux--checkbox');
+      Object.assign(box, { type: 'checkbox', id: 'games-pk-f-shiny', checked: was.shiny });
+      const tag = el('label', 'rux--checkbox-label');
+      tag.htmlFor = box.id;
+      tag.append(el('span', 'rux--checkbox-label-text', 'Shiny'));
+      wrap.append(box, tag);
+      parts.push(wrap);
+      f.shiny = box;
+    }
+    // The stats, each its name over its value at this level, its IV and its EV.
+    const table = el('div', 'games-pk-edit__stats');
+    table.setAttribute('role', 'group');
+    table.setAttribute('aria-label', 'Stats');
+    table.append(el('span', 'games-pk-edit__stat-head', 'Stat'), el('span', 'games-pk-edit__stat-head', 'IV'), el('span', 'games-pk-edit__stat-head', 'EV'));
+    f.stats = was.stats.map((st, index) => {
+      const [ivItem, iv] = countBox(`${st.name} IV, 0 to ${st.maxIv}`, st.iv);
+      const [evItem, ev] = countBox(`${st.name} EV, 0 to ${st.maxEv}`, st.ev);
+      if (st.ivFixed) { iv.readOnly = true; iv.title = 'It follows from the other IVs.'; }
+      const name = el('span', 'games-pk-edit__stat');
+      name.append(el('span', '', st.name), el('span', 'games-row__sub', String(st.value)));
+      table.append(name, ivItem, evItem);
+      return { index, st, iv, ev };
+    });
+    parts.push(table);
+    $('games-pk-edit-fields').replaceChildren(...parts.filter(Boolean));
+    $('games-pk-edit-note').textContent = was.evTotal ? `The games allow ${was.evTotal} EVs in all.` : '';
+    fields = f;
+    editing = { box: stop, slot: picked.slot };
+    drawMon();
+    f.nickname.focus();
+  }
+  $('games-pk-edit-go').addEventListener('click', startEdit);
+  $('games-pk-edit-cancel').addEventListener('click', () => { editing = null; drawMon(); });
+  // A whole number from a field, or null where it is not one in its range.
+  const whole = (input, min, max) => {
+    const n = Number(input.value);
+    return input.value.trim() !== '' && Number.isInteger(n) && n >= min && n <= max ? n : null;
+  };
+  $('games-pk-edit').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!editing || !fields) return;
+    const { was } = fields;
+    const note = $('games-pk-edit-note');
+    const want = {};
+    const nickname = fields.nickname.value.trim();
+    if (nickname !== was.nickname && !(nickname === was.species && !was.nickname)) want.nickname = nickname;
+    const level = whole(fields.level, 1, 100);
+    if (level == null) { note.textContent = 'A level is 1 to 100.'; fields.level.focus(); return; }
+    if (level !== was.level) want.level = level;
+    if (fields.nature && Number(fields.nature.value) !== was.nature) want.nature = Number(fields.nature.value);
+    if (fields.ability && Number(fields.ability.value) !== fields.abilityWas) want.ability = Number(fields.ability.value);
+    if (fields.item && Number(fields.item.value) !== was.item) want.item = Number(fields.item.value);
+    const moves = fields.moves.map(m => Number(m.value));
+    if (moves.join() !== was.moves.join()) want.moves = moves;
+    if (fields.shiny && fields.shiny.checked !== was.shiny) want.shiny = fields.shiny.checked;
+    const stats = [];
+    for (const { index, st, iv, ev } of fields.stats) {
+      const [i, v] = [whole(iv, 0, st.maxIv), whole(ev, 0, st.maxEv)];
+      if (i == null) { note.textContent = `An IV is 0 to ${st.maxIv}.`; iv.focus(); return; }
+      if (v == null) { note.textContent = `An EV is 0 to ${st.maxEv}.`; ev.focus(); return; }
+      const change = { index };
+      if (i !== st.iv && !st.ivFixed) change.iv = i;
+      if (v !== st.ev) change.ev = v;
+      if (Object.keys(change).length > 1) stats.push(change);
+    }
+    if (stats.length) want.stats = stats;
+    if (Object.keys(want).length) {
+      const { box, slot } = editing;
+      touch(box);
+      const old = hex(chosen.open.read(box, slot));
+      const r = chosen.open.edit(box, slot, want);
+      if (r.error) { note.textContent = whyNot(r.error, nameOf(pokemonAt(picked))); return; }
+      const now = hex(chosen.open.read(box, slot));
+      const from = editedFrom.get(old) ?? old;
+      editedFrom.delete(old);
+      if (now !== from) editedFrom.set(now, from);
+      edited();
+    }
+    editing = null;
+    said = null;
+    draw();
+  });
+
+  // THE BAG of the save shown: a copy is changed in the dialog, and Done
+  // sets it on the save.
+  const bagModal = $('games-pk-bag-modal');
+  let bag = null;         // the bag in the dialog, as the engine gives it
+  let bagStart = '';
+  const POCKETS = { Items: 'Items', KeyItems: 'Key items', TMHMs: 'TMs and HMs', Medicine: 'Medicine', Berries: 'Berries', Balls: 'Poké Balls',
+    BattleItems: 'Battle items', MailItems: 'Mail', PCItems: 'PC', ZCrystals: 'Z-Crystals', Treasure: 'Treasures', Candy: 'Candy', Ingredients: 'Ingredients', FreeSpace: 'Free space' };
+  const pocketName = type => POCKETS[type] ?? type.replace(/([a-z])([A-Z])/g, '$1 $2');
+  function openBag() {
+    bag = chosen.open.bag();
+    if (bag.error) { say(`${chosen.game}’s bag cannot be read.`); return; }
+    bagStart = JSON.stringify(bag);
+    $('games-pk-bag-h').textContent = `${chosen.game}’s bag`;
+    $('games-pk-bag-money').value = String(bag.money);
+    $('games-pk-bag-money').max = String(bag.maxMoney);
+    $('games-pk-bag-pocket').replaceChildren(...bag.pockets.map((p, i) => option(i, pocketName(p.type))));
+    $('games-pk-bag-note').textContent = '';
+    drawPocket();
+    window.Rux.modal.open(bagModal);
+  }
+  const pocketShown = () => bag.pockets[Number($('games-pk-bag-pocket').value) || 0];
+  function drawPocket() {
+    const pocket = pocketShown();
+    const rows = pocket.items.map(it => {
+      const li = el('li', 'games-pk-bag__item');
+      const [count, input] = countBox(`${it.name}, how many, 1 to ${pocket.max}`, it.count);
+      input.addEventListener('input', () => { it.count = Number(input.value); });
+      const drop = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm');
+      drop.type = 'button';
+      drop.title = `Take out ${it.name}`;
+      drop.setAttribute('aria-label', drop.title);
+      drop.append(icon('#i-trash-can'));
+      drop.addEventListener('click', () => { pocket.items.splice(pocket.items.indexOf(it), 1); drawPocket(); });
+      li.append(el('span', 'games-pk-bag__name', it.name), count, drop);
+      return li;
+    });
+    $('games-pk-bag-items').replaceChildren(...(rows.length ? rows : [el('li', 'games-row__sub', 'Nothing in this pocket.')]));
+    const held = new Set(pocket.items.map(it => it.id));
+    const can = pocket.can.filter(it => !held.has(it.id));
+    $('games-pk-bag-new').replaceChildren(...can.map(it => option(it.id, it.name)));
+    $('games-pk-bag-new').disabled = $('games-pk-bag-add').disabled = !can.length || pocket.items.length >= pocket.room;
+  }
+  $('games-pk-bag-pocket').addEventListener('change', () => { $('games-pk-bag-note').textContent = ''; drawPocket(); });
+  $('games-pk-bag-add').addEventListener('click', () => {
+    const pocket = pocketShown();
+    const id = Number($('games-pk-bag-new').value);
+    const it = pocket.can.find(x => x.id === id);
+    if (!it || pocket.items.length >= pocket.room) return;
+    pocket.items.push({ id, name: it.name, count: 1 });
+    drawPocket();
+    $('games-pk-bag-items').querySelector('li:last-child input')?.focus();
+  });
+  $('games-pk-bag-money').addEventListener('input', e => { bag.money = Number(e.target.value); });
+  $('games-pk-bag-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const note = $('games-pk-bag-note');
+    if (!Number.isInteger(bag.money) || bag.money < 0 || bag.money > bag.maxMoney) { note.textContent = `Money is 0 to ${bag.maxMoney}.`; return; }
+    for (const p of bag.pockets) {
+      const bad = p.items.find(it => !Number.isInteger(it.count) || it.count < 1 || it.count > p.max);
+      if (bad) { note.textContent = `${pocketName(p.type)} holds 1 to ${p.max} of ${bad.name}.`; return; }
+    }
+    if (JSON.stringify(bag) !== bagStart) {
+      const r = chosen.open.setBag({ money: bag.money, pockets: bag.pockets.map(p => ({ type: p.type, items: p.items.map(({ id, count }) => ({ id, count })) })) });
+      if (r.error) { note.textContent = r.error === 'room' ? `${pocketName(r.pocket)} has no room for so many items.` : 'That pocket cannot hold one of its items.'; return; }
+      edited();
+    }
+    window.Rux.modal.close(bagModal);
+    said = null;
+    draw();
+  });
 
   // A SAVE CHOSEN: its row, the bar at the foot, and its party, or the box
   // the game stands at where the party holds none. Another save is chosen
@@ -919,6 +1200,7 @@
     if (s !== chosen && chosen && changes().dirty) { openSave(() => choose(s, box, slot)); return; }
     chosen = s;
     said = null;
+    editing = null;
     drawSaves();
     $('games-foot-logo').replaceChildren(...(s.lead ? [face(s.lead, () => icon('#m-pets', 20))] : []));
     stop = box ?? (s.info.party ? PARTY : s.info.box);
@@ -956,11 +1238,13 @@
   function take(s, open) {
     s.open?.close();
     const info = open.info();
-    Object.assign(s, { open, info, names: [...info.boxes], lead: info.party ? open.party()[0] : null });
+    Object.assign(s, { open, info, names: [...info.boxes], bagAt: bagOf(open), lead: info.party ? open.party()[0] : null });
   }
   async function undo() {
     if (chosen && saveChanges().changed) take(chosen, await reopen(chosen));
     before.clear();
+    editedFrom.clear();
+    editing = null;
     edited();
     resetBank();
     said = null;
@@ -971,11 +1255,11 @@
   const emulatorOf = (all, path) => Object.keys(all.macSaves).find(name => (all.macSaves[name].places ?? []).some(p => p.stored && path.startsWith(`${p.stored}/`)));
   const carries = async () => Boolean(R.carry && R.helper?.onMac && await R.helper.status().catch(() => null));
   const rowOf = async path => (await R.data.files(path)).find(f => f.path === path) ?? null;
-  // Whether two saves hold the same box names, and the same Pokémon in every
-  // box slot and the party.
+  // Whether two saves hold the same box names, the same bag, and the same
+  // Pokémon in every box slot and the party.
   const sameAs = (a, b) => {
     const [ia, ib] = [a.info(), b.info()];
-    if (ia.boxes.join('\n') !== ib.boxes.join('\n') || ia.party !== ib.party) return false;
+    if (ia.boxes.join('\n') !== ib.boxes.join('\n') || ia.party !== ib.party || bagOf(a) !== bagOf(b)) return false;
     for (let box = PARTY; box < ia.boxes.length; box += 1) {
       const slots = box === PARTY ? ia.party : ia.slots;
       for (let n = 0; n < slots; n += 1) if (hex(a.read(box, n)) !== hex(b.read(box, n))) return false;
@@ -1007,6 +1291,7 @@
     Object.assign(s, { file: row, bytes });
     take(s, again);
     before.clear();
+    editedFrom.clear();
     edited();
     return { card, emulator: onMac ? emulator : null };
   }
@@ -1154,7 +1439,7 @@
       const open = await R.pokemon.open(bytes, fileOf(s));
       if (!open) return { ...s, open: null };
       const info = open.info();
-      return { ...s, bytes, open, info, names: [...info.boxes], lead: info.party ? open.party()[0] : null };
+      return { ...s, bytes, open, info, names: [...info.boxes], bagAt: bagOf(open), lead: info.party ? open.party()[0] : null };
     }));
     saves.sort((a, b) => (a.info?.generation ?? 99) - (b.info?.generation ?? 99) || a.game.localeCompare(b.game));
     await banked;

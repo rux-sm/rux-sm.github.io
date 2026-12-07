@@ -10,6 +10,7 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices.JavaScript;
 using System.Text;
 using System.Text.Json;
@@ -40,6 +41,7 @@ public static partial class Engine
 
     // The games' own words in English, for a Pokémon's facts.
     private static readonly GameStrings Words = GameInfo.GetStrings("en");
+    private static readonly GameDataSource Source = new(Words);
 
     // THE PARTY is a box under zero to every call: six places, a list with
     // no gaps, as every game keeps it.
@@ -351,6 +353,241 @@ public static partial class Engine
         if (Saves[save] is not IBoxDetailName names) { w.WriteString("error", "unnamed"); return; }
         names.SetBoxName(box, name);
         w.WriteString("name", names.GetBoxName(box));
+    });
+
+    // THE EDITOR. Lists gives the choices a save's game has, once; Editable
+    // a Pokémon's values with the abilities its species has and the moves
+    // it can learn; Edit sets any of them. An edit the games would not
+    // accept is made all the same, and the Pokémon's legality says so.
+
+    /// <summary>The natures, items a Pokémon holds and moves the save's game has, each `{ id, name }`.</summary>
+    [JSExport]
+    public static string Lists(int save) => Json(w =>
+    {
+        var sav = Saves[save];
+        var lists = new FilteredGameDataSource(sav, Source);
+        void List(string name, IEnumerable<ComboItem> items)
+        {
+            w.WriteStartArray(name);
+            foreach (var c in items)
+            {
+                w.WriteStartObject();
+                w.WriteNumber("id", c.Value);
+                w.WriteString("name", c.Text);
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+        }
+        if (sav.Generation >= 3) List("natures", lists.Natures);
+        if (sav.Generation >= 2) List("items", lists.Items);
+        List("moves", lists.Moves);
+    });
+
+    /// <summary>
+    /// The values of the Pokémon in a slot that the editor changes: its
+    /// nickname, level, nature, ability, item, moves, shininess, and each
+    /// stat's value, IV and EV, with the most each holds; the abilities its
+    /// species has, and the moves it can learn.
+    /// </summary>
+    [JSExport]
+    public static string Editable(int save, int box, int slot) => Json(w =>
+    {
+        var sav = Saves[save];
+        var pk = At(sav, box, slot);
+        if (pk.Species == 0) { w.WriteString("error", "empty"); return; }
+        w.WriteString("nickname", pk.IsNicknamed ? pk.Nickname : "");
+        w.WriteString("species", SpeciesName.GetSpeciesName(pk.Species, (int)LanguageID.English));
+        w.WriteNumber("level", pk.CurrentLevel);
+        w.WriteBoolean("egg", pk.IsEgg);
+        if (pk.Format >= 2) w.WriteBoolean("shiny", pk.IsShiny);
+        if (pk.Format >= 2) w.WriteNumber("item", pk.HeldItem);
+        if (pk.Format >= 3)
+        {
+            // From generation 8 a mint sets the nature its stats follow, apart from the one it was born with.
+            w.WriteNumber("nature", (int)(pk.Format >= 8 ? pk.StatAlignment : pk.Nature));
+            // An ability is chosen by its place among the species' own: first, second or hidden.
+            w.WriteNumber("ability", pk.AbilityNumber >> 1);
+            w.WriteStartArray("abilities");
+            var personal = pk.PersonalInfo;
+            for (var i = 0; i < personal.AbilityCount; i++)
+            {
+                w.WriteStartObject();
+                w.WriteNumber("id", i);
+                w.WriteString("name", Words.Ability[personal.GetAbilityAtIndex(i)] + (i == 2 ? " (hidden)" : ""));
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+        }
+        Span<ushort> moves = stackalloc ushort[4];
+        pk.GetMoves(moves);
+        w.WriteStartArray("moves");
+        foreach (var m in moves) w.WriteNumberValue(m);
+        w.WriteEndArray();
+        var la = new LegalityAnalysis(pk);
+        var learn = LearnPossible.Get(pk, la.EncounterOriginal, la.Info.EvoChainsAllGens, MoveSourceType.All);
+        w.WriteStartArray("learns");
+        for (var m = 1; m < learn.Length; m++) if (learn[m]) w.WriteNumberValue(m);
+        w.WriteEndArray();
+
+        // The stats in PKHeX's order; a Game Boy Pokémon has one Special, and its HP's IV follows from the others.
+        var gb = pk.Format <= 2;
+        string[] names = gb ? ["HP", "Attack", "Defense", "Speed", "Special"] : ["HP", "Attack", "Defense", "Speed", "Sp. Atk", "Sp. Def"];
+        Span<int> ivs = stackalloc int[6];
+        Span<int> evs = stackalloc int[6];
+        pk.GetIVs(ivs);
+        pk.GetEVs(evs);
+        var values = pk.GetStats(pk.PersonalInfo);
+        w.WriteStartArray("stats");
+        for (var i = 0; i < names.Length; i++)
+        {
+            w.WriteStartObject();
+            w.WriteString("name", names[i]);
+            w.WriteNumber("value", values[i]);
+            w.WriteNumber("iv", ivs[i]);
+            w.WriteNumber("ev", evs[i]);
+            w.WriteNumber("maxIv", pk.MaxIV);
+            w.WriteNumber("maxEv", pk.MaxEV);
+            if (gb && i == 0) w.WriteBoolean("ivFixed", true);
+            w.WriteEndObject();
+        }
+        w.WriteEndArray();
+        if (!gb) w.WriteNumber("evTotal", 510);
+    });
+
+    /// <summary>
+    /// Sets the values given, as Editable names them, on the Pokémon in a
+    /// slot, and says its summary. An empty nickname gives back the
+    /// species' name; a stat is `{ index, iv, ev }`, either left out to keep it.
+    /// </summary>
+    [JSExport]
+    public static string Edit(int save, int box, int slot, string changes) => Json(w =>
+    {
+        var sav = Saves[save];
+        if (Locked(sav, box, slot)) { w.WriteString("error", "locked"); return; }
+        var pk = At(sav, box, slot);
+        if (pk.Species == 0) { w.WriteString("error", "empty"); return; }
+        using var doc = JsonDocument.Parse(changes);
+        var c = doc.RootElement;
+        if (c.TryGetProperty("level", out var level)) pk.CurrentLevel = (byte)Math.Clamp(level.GetInt32(), 1, 100);
+        if (c.TryGetProperty("nature", out var nature) && pk.Format >= 3) pk.SetNature((Nature)nature.GetInt32());
+        if (c.TryGetProperty("ability", out var ability) && pk.Format >= 3) pk.SetAbilityIndex(ability.GetInt32());
+        if (c.TryGetProperty("item", out var item) && pk.Format >= 2) pk.ApplyHeldItem(item.GetInt32(), pk.Context);
+        if (c.TryGetProperty("moves", out var list))
+        {
+            Span<ushort> moves = stackalloc ushort[4];
+            var n = 0;
+            foreach (var m in list.EnumerateArray()) if (n < 4 && m.GetInt32() is > 0 and var id && id <= pk.MaxMoveID) moves[n++] = (ushort)id;
+            pk.SetMoves(moves, true);
+            pk.HealPP();
+        }
+        if (c.TryGetProperty("stats", out var stats))
+        {
+            foreach (var s in stats.EnumerateArray())
+            {
+                var i = s.GetProperty("index").GetInt32();
+                if (s.TryGetProperty("iv", out var iv)) pk.SetIV(i, iv.GetInt32());
+                if (s.TryGetProperty("ev", out var ev)) pk.SetEV(i, ev.GetInt32());
+            }
+        }
+        // Shininess last: in the older games it comes from the same number as the nature.
+        if (c.TryGetProperty("shiny", out var shiny) && pk.Format >= 2) pk.SetIsShiny(shiny.GetBoolean());
+        if (c.TryGetProperty("nickname", out var nick))
+        {
+            var name = nick.GetString() ?? "";
+            if (name.Length == 0) pk.ClearNickname();
+            else pk.SetNickname(name);
+        }
+        if (box < 0 || pk.PartyStatsPresent) pk.ResetPartyStats();
+        pk.RefreshChecksum();
+        if (box < 0) sav.SetPartySlotAtIndex(pk, slot, EntityImportSettings.Verbatim);
+        else sav.SetBoxSlotAtIndex(pk, box, slot, EntityImportSettings.Verbatim);
+        w.WritePropertyName("pokemon");
+        Summary(w, At(sav, box, slot), false);
+    });
+
+    // THE BAG: its pockets as the game keeps them, each with the items it
+    // holds and the items it can, and the trainer's money.
+
+    /// <summary>
+    /// The save's bag: `money` and its most, and each pocket's `type`, the
+    /// most of one item it holds, its items `{ id, name, count }`, and the
+    /// items it can hold, `{ id, name }`, by name.
+    /// </summary>
+    [JSExport]
+    public static string Bag(int save) => Json(w =>
+    {
+        var sav = Saves[save];
+        w.WriteNumber("money", sav.Money);
+        w.WriteNumber("maxMoney", sav.MaxMoney);
+        var bag = sav.Inventory;
+        var names = Words.GetItemStrings(sav.Context, sav.Version);
+        string NameOf(int id) => id < names.Length && names[id].Length > 0 ? names[id] : $"Item {id}";
+        w.WriteStartArray("pockets");
+        foreach (var pouch in bag.Pouches)
+        {
+            w.WriteStartObject();
+            w.WriteString("type", pouch.Type.ToString());
+            w.WriteNumber("max", pouch.MaxCount);
+            w.WriteNumber("room", pouch.Items.Length);
+            w.WriteStartArray("items");
+            foreach (var it in pouch.Items)
+            {
+                if (it.Index == 0 || it.Count == 0) continue;
+                w.WriteStartObject();
+                w.WriteNumber("id", it.Index);
+                w.WriteString("name", NameOf(it.Index));
+                w.WriteNumber("count", it.Count);
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+            w.WriteStartArray("can");
+            foreach (var id in pouch.GetAllItems().ToArray().Where(id => id != 0).OrderBy(id => NameOf(id), StringComparer.Ordinal))
+            {
+                w.WriteStartObject();
+                w.WriteNumber("id", id);
+                w.WriteString("name", NameOf(id));
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+            w.WriteEndObject();
+        }
+        w.WriteEndArray();
+    });
+
+    /// <summary>
+    /// Sets the bag as Bag gives it: `money`, and `pockets`, each a `type`
+    /// with its `items` in order. A pocket left out stays as it is. A count
+    /// is kept to what its pocket holds; an item a pocket cannot hold, or
+    /// more items than it has room for, changes nothing and says which.
+    /// </summary>
+    [JSExport]
+    public static string SetBag(int save, string json) => Json(w =>
+    {
+        var sav = Saves[save];
+        using var doc = JsonDocument.Parse(json);
+        var c = doc.RootElement;
+        var bag = sav.Inventory;
+        if (c.TryGetProperty("pockets", out var pockets))
+        {
+            foreach (var p in pockets.EnumerateArray())
+            {
+                var type = p.GetProperty("type").GetString();
+                var pouch = bag.Pouches.FirstOrDefault(x => x.Type.ToString() == type);
+                if (pouch is null) { w.WriteString("error", $"pocket {type}"); return; }
+                var items = p.GetProperty("items").EnumerateArray().Select(x => (id: x.GetProperty("id").GetInt32(), count: x.GetProperty("count").GetInt32())).Where(x => x.id > 0 && x.count > 0).ToList();
+                if (items.Count > pouch.Items.Length) { w.WriteString("error", "room"); w.WriteString("pocket", type); return; }
+                if (items.FirstOrDefault(x => !pouch.CanContain((ushort)x.id)) is { id: > 0 } no) { w.WriteString("error", "pocket"); w.WriteNumber("item", no.id); return; }
+                pouch.RemoveAll();
+                for (var i = 0; i < items.Count; i++)
+                {
+                    pouch.Items[i].Index = items[i].id;
+                    pouch.Items[i].Count = bag.Clamp(pouch.Type, items[i].id, items[i].count);
+                }
+            }
+        }
+        bag.CopyTo(sav);
+        if (c.TryGetProperty("money", out var money)) sav.Money = (uint)Math.Clamp(money.GetInt64(), 0, sav.MaxMoney);
+        w.WriteBoolean("ok", true);
     });
 
     /// <summary>The whole save as its file.</summary>

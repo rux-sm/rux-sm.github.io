@@ -27,6 +27,11 @@
    changes two over, each with its bytes as they are, or readied as the
    games ready one between a box and the party; `name` names a box, and
    says the name the game keeps;
+   `lists` is the natures, items and moves the game has, each `{ id, name }`;
+   `editable` a Pokémon's values the editor changes, with its species'
+   `abilities` and the moves it `learns`, and `edit` sets any of them and
+   answers its summary; `bag` is the money and each pocket's items and
+   the items it can hold, named, and `setBag` sets them;
    `write` is the whole save file;
    `close` lets it go. A call the engine refuses answers `{ error }` with
    its reason, such as `occupied`, `locked`, `last`, where the party would
@@ -63,6 +68,11 @@
     move: (box, slot, toBox, toSlot) => JSON.parse(E.Move(id, box, slot, toBox, toSlot)),
     swap: (box, slot, toBox, toSlot) => JSON.parse(E.Swap(id, box, slot, toBox, toSlot)),
     name: (box, name) => JSON.parse(E.Name(id, box, name)),
+    lists: () => JSON.parse(E.Lists(id)),
+    editable: (box, slot) => JSON.parse(E.Editable(id, box, slot)),
+    edit: (box, slot, changes) => JSON.parse(E.Edit(id, box, slot, JSON.stringify(changes))),
+    bag: () => JSON.parse(E.Bag(id)),
+    setBag: bag => JSON.parse(E.SetBag(id, JSON.stringify(bag))),
     write: () => E.Write(id),
     close: () => E.Close(id),
   } : null;

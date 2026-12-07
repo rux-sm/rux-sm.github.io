@@ -98,3 +98,25 @@ button.games-pk-slot:focus-visible { outline-color: var(--rux-focus); }
 .games-pk-changes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--rux-spacing-03); max-block-size: 40vh; overflow-y: auto; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 .games-pk-changes li { display: flex; justify-content: space-between; gap: var(--rux-spacing-05); }
 
+
+/* THE EDITOR, in the pane in place of the facts: Edit at the end of the
+   pane's title, then a field a row, the stats a small table of each
+   stat's name over its value, its IV and its EV, and Cancel and Done at its foot. */
+.games-pk-mon__edit { flex: none; margin-inline-end: var(--rux-spacing-03); }
+.games-pk-edit { display: grid; gap: var(--rux-spacing-05); padding: 0 var(--rux-spacing-05) var(--rux-spacing-05); }
+.games-pk-edit[hidden] { display: none; }
+.games-pk-edit__fields { display: grid; gap: var(--rux-spacing-05); }
+.games-pk-edit__stats { display: grid; grid-template-columns: minmax(0, 1fr) 3.5rem 4rem; align-items: center; gap: var(--rux-spacing-03); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
+.games-pk-edit__stat { display: grid; min-inline-size: 0; }
+.games-pk-edit__stat-head { color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
+.games-pk-edit__note:empty { display: none; }
+.games-pk-edit__go { display: flex; justify-content: flex-end; gap: var(--rux-spacing-03); }
+
+/* THE BAG: money beside the pocket shown, the pocket's items a row each,
+   its name, how many and a button to take it out, and under them an item
+   to add with its button. */
+.games-pk-bag__head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--rux-spacing-05); }
+.games-pk-bag__items { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--rux-spacing-03); max-block-size: 40vh; overflow-y: auto; }
+.games-pk-bag__item { display: grid; grid-template-columns: minmax(0, 1fr) 5rem auto; align-items: center; gap: var(--rux-spacing-03); }
+.games-pk-bag__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
+.games-pk-bag__add { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--rux-spacing-03); }

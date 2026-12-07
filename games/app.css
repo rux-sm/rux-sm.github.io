@@ -250,7 +250,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    playlists' label last; a button a console: a row as a playlist's, below, with its
    corners the theme's for an item, its drawing in pixels, on a 32px
    canvas, at one and a half times its size in the row's picture, 48px
-   for one that fills the canvas, beside its name over how many games it has. Under 56rem, where the pane stands
+   for one that fills the canvas, beside its name. Under 56rem, where the pane stands
    over the games and a row each would push them out of sight, a console
    is its drawing alone, at its own size in a 48px square,
    as many a row as fit 12px apart, the room left over shared between
@@ -294,8 +294,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    tall, 8px in from the pane's edges as the consoles' tiles are, its
    corners the theme's for an item, its picture 48px tall, the consoles'
    32px canvas at their one and a half times, and 56px wide, room for the
-   widest console's drawing, with those corners, beside its name, in the body's 16px, over how many games it
-   holds. A row takes Carbon's hover for a ghost button under the pointer;
+   widest console's drawing, with those corners, beside its name, in the body's 16px.
+   A row takes Carbon's hover for a ghost button under the pointer;
    the chosen one stands on the selected layer. One holding no games is
    chosen as any other, and says over the wall how a game is put in. A playlist's menu is the wall's, at the end of the row over
    its covers while it is chosen, where there is the room. */
@@ -315,7 +315,6 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-list[aria-pressed="true"] { background: var(--rux-layer-selected); }
 .games-list__icon { flex: none; inline-size: 3.5rem; block-size: 3rem; display: grid; border-radius: var(--frame-radius-item, 0px); overflow: hidden; place-items: center; background: var(--rux-layer-02); color: var(--rux-icon-secondary); }
 .games-list__name { font-size: var(--rux-body-compact-02-font-size); line-height: var(--rux-body-compact-02-line-height); letter-spacing: var(--rux-body-compact-02-letter-spacing); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.games-list .games-row__sub { font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 @media (prefers-reduced-motion: reduce) { .games-list { transition: none; } }
 /* The chosen console's logo, or its name where it has none. */
 .games-option { display: flex; align-items: center; gap: var(--rux-spacing-04); min-inline-size: 0; }
@@ -645,10 +644,10 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-skel-pad { block-size: var(--games-row); display: flex; align-items: center; padding-inline: var(--rux-spacing-05); }
 .games-skel-pad__icon { inline-size: 2rem; block-size: 2rem; }
 .games-skel-title { inline-size: 10rem; block-size: 3rem; margin: auto auto auto var(--rux-spacing-05); }
-.games-skel-console { display: block; inline-size: 2rem; block-size: 2rem; margin: var(--rux-spacing-05); }
-.games-skel-list { display: block; inline-size: 3rem; block-size: 3rem; margin: var(--rux-spacing-03); }
+.games-skel-console { display: block; inline-size: 3rem; block-size: 3rem; margin: var(--rux-spacing-03) var(--rux-spacing-04); }
+.games-skel-list { display: block; inline-size: 3.5rem; block-size: 3rem; margin: var(--rux-spacing-03); }
 :is(.games-picker__list, .games-lists) > li[aria-hidden] { display: flow-root; }
-@media (max-width: 55.98rem) { .games-skel-console { margin: var(--rux-spacing-03); } }
+@media (max-width: 55.98rem) { .games-skel-console { inline-size: 2rem; block-size: 2rem; margin: var(--rux-spacing-03); } }
 .games-library--loading .games-games__scroll { overflow-y: hidden; }
 .games-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--games-box, 3 / 4); border-radius: var(--frame-radius-item, 0px); }
 /* The backdrop holds no height of its own where there is no picture. It

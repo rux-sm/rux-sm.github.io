@@ -330,8 +330,7 @@
   // THE CONSOLES AND THE HANDHELDS, the page's first pane, each under its
   // own label: a row a console with games, as a playlist's, its drawing in
   // pixels from brand/consoles/ in the picture's square, or its name there
-  // where that does not load, beside its name over how many games it has,
-  // the chosen one pressed. One not set up is faded, and one being set up
+  // where that does not load, beside its name, the chosen one pressed. One not set up is faded, and one being set up
   // or removed fades on and off, here and in the chosen console's logo over
   // its games, which shakes its head when the console refuses.
   const kitOf = system => (system === chosen && !playlist ? $('games-console-logo') : null);
@@ -339,7 +338,6 @@
     const tile = system => {
       const state = stateOf(system);
       const name = R.systemName(system);
-      const n = gamesOf(system).length;
       const button = el('button', `games-list games-picker__console games-kit--${state}`);
       button.type = 'button';
       button.dataset.console = system;
@@ -350,7 +348,7 @@
       art.addEventListener('error', () => art.replaceWith(el('span', 'games-picker__word', name)));
       mark.append(art);
       const main = el('span', 'games-row__main');
-      main.append(el('span', 'games-list__name', name), el('span', 'games-row__sub', `${n} ${n === 1 ? 'game' : 'games'}`));
+      main.append(el('span', 'games-list__name', name));
       if (state === 'away') main.append(el('span', 'rux--visually-hidden', ', not set up'));
       button.append(mark, main);
       button.addEventListener('click', () => choose(system));
@@ -647,8 +645,8 @@
     window.Rux.menu.open(menu, trigger);
   }
   $('games-sort-pick').addEventListener('click', e => openSortMenu(e.currentTarget));
-  // THE PLAYLISTS, under the consoles: a row each, its icon, its name and
-  // how many games it holds, the chosen one pressed, each with its first
+  // THE PLAYLISTS, under the consoles: a row each, its icon and its name,
+  // the chosen one pressed, each with its first
   // game's picture, its own where one was uploaded; its menu, Rename, its
   // line of words, its picture, and Delete, is the wall's while it is
   // chosen. New, beside their label, puts a field at the rows' end; Rename
@@ -808,18 +806,14 @@
         b.dataset.list = id;
         const mark = listPicture(p);
         const main = el('span', 'games-row__main');
-        main.append(el('span', 'games-list__name', words), el('span', 'games-row__sub'));
+        main.append(el('span', 'games-list__name', words));
         b.append(mark, main);
         b.addEventListener('click', () => chooseList(id));
         li.append(b);
         return li;
       }), ...(naming === 'new' ? [newField()] : []));
     }
-    for (const b of rows.querySelectorAll('[data-list]')) {
-      const n = listOf(b.dataset.list).length;
-      b.querySelector('.games-row__sub').textContent = `${n} ${n === 1 ? 'game' : 'games'}`;
-      b.setAttribute('aria-pressed', String(b.dataset.list === playlist));
-    }
+    for (const b of rows.querySelectorAll('[data-list]')) b.setAttribute('aria-pressed', String(b.dataset.list === playlist));
   }
   let lastShown = null;
   function renderGames() {

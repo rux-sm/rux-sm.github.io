@@ -1,0 +1,4 @@
+# Outside code: a folder a tool builds from another project's code. GitHub
+# leaves it out of the repository's languages, and the parse and shadow
+# rules, which are for the site's own scripts, leave it out too.
+games/pokemon/engine/_framework/** linguist-vendored

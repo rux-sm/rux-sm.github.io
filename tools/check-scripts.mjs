@@ -5,7 +5,9 @@
 // page dead, and no other rule reads one as a script: the shared check reads
 // classes and files, and the scheduler's own checks load only the rule files.
 // Nothing is run. A file a page loads with type="module", and every .mjs, is
-// parsed as a module; every other .js as a plain script.
+// parsed as a module; every other .js as a plain script. Outside code, a
+// folder .gitattributes marks linguist-vendored, is another project's build
+// and is not read.
 //
 //   node --experimental-vm-modules tools/check-scripts.mjs
 //
@@ -47,7 +49,7 @@ for (const asModule of [false, true]) {
 
 // The list comes from git, as the names sweep's does, so only what is
 // published is read; a file deleted and not yet staged has no bytes to parse.
-const tracked = (spawnSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' }).stdout ?? '')
+const tracked = (spawnSync('git', ['ls-files', '-z', '--', ':(attr:!linguist-vendored)'], { cwd: ROOT, encoding: 'utf8' }).stdout ?? '')
   .split('\0').filter(p => p && existsSync(join(ROOT, p)));
 const read = p => readFileSync(join(ROOT, p), 'utf8');
 const pages = tracked.filter(p => p.endsWith('.html')).map(p => [p, read(p)]);

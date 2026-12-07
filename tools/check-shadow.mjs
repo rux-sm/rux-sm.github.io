@@ -13,6 +13,8 @@
 // local that has the name of a function declared at the file's own level;
 // and a function declaration must not take a name already declared in its
 // scope. A finding is fixed by renaming. There is no list of excused names.
+// Outside code, a folder .gitattributes marks linguist-vendored, is another
+// project's build, written by a tool that reuses names, and is not read.
 //
 // It reads the scripts itself, with no parser to install: a tokenizer, the
 // brackets matched, and the scopes a brace, a parameter list, a loop's head
@@ -465,7 +467,7 @@ function selfTest() {
 
 // ── the run ─────────────────────────────────────────────────────────────────
 // Every script git tracks that a page loads, each app's and the shared ones.
-const tracked = () => (spawnSync('git', ['ls-files', '*.js'], { cwd: ROOT, encoding: 'utf8' }).stdout ?? '')
+const tracked = () => (spawnSync('git', ['ls-files', '--', ':(attr:!linguist-vendored)*.js'], { cwd: ROOT, encoding: 'utf8' }).stdout ?? '')
   .split('\n').filter(Boolean).map(f => resolve(ROOT, f));
 const files = process.argv.length > 2 ? process.argv.slice(2).map(f => resolve(f)) : tracked();
 

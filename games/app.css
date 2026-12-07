@@ -415,15 +415,12 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-console--toned { --games-tone: var(--rux-layer-accent-03); }
 .games-console--toned .games-console__logo { background: var(--games-tone); }
 .games-console--toned .games-games__scroll { background: linear-gradient(in oklch to bottom, transparent var(--games-place), color-mix(in oklch, var(--games-tone) 70%, transparent) var(--games-place), transparent calc(var(--games-place) + 11rem)) local; }
-.games-console--toned .games-console__logo .games-mark { filter: url(#games-ink); }
+.games-mark { filter: url(#games-ink); }
 .games-defs { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }
 .games-ink { flood-color: var(--rux-text-primary); }
-/* A logo drawn two ways keeps its colours for the small one and its cut
-   lines for the one in the text colour: brand/wordmarks/ marks each with
-   data-mark. */
-.games-mark [data-mark="plain"] { display: none; }
-.games-console--toned .games-console__logo .games-mark [data-mark="plain"] { display: inline; }
-.games-console--toned .games-console__logo .games-mark [data-mark="colour"] { display: none; }
+/* A logo drawn two ways is shown by the drawing made for one colour, with
+   its cut lines: brand/wordmarks/ marks each with data-mark. */
+.games-mark [data-mark="colour"] { display: none; }
 .games-option--logo { --games-logo-h: min(calc(var(--games-place) - 2 * var(--rux-spacing-05)), calc(min(40rem, 100cqi - 2 * var(--rux-spacing-05)) / var(--games-mark-r-max, 1))); position: relative; inline-size: 100%; block-size: 100%; padding: var(--rux-spacing-05); }
 /* The logo is placed over its place, not laid out in it, so the place's
    size is the pane's and no logo's. Every logo is one height, so none
@@ -449,7 +446,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-option--list > .games-option__name { font-size: var(--rux-heading-04-font-size); font-weight: var(--rux-heading-04-font-weight); line-height: var(--rux-heading-04-line-height); letter-spacing: var(--rux-heading-04-letter-spacing); }
 /* THE SMALL LOGO, at the start of the row over the covers once the one over
    it has scrolled away, so the wall still says whose games these are:
-   straight on the row, in its own colours where it has them, and every logo
+   straight on the row, in the text colour as the one over it is, and every logo
    one height, as over the games: 24px, or less where the longest logo at 24px
    would be wider than the row; a console with no logo is named in words, and
    a playlist is its picture, a 40px square. It takes its room at the row's

@@ -520,7 +520,7 @@
   // A console's logo, drawn in the text colour, with its width over its
   // height, --games-mark-r, which app.css sizes it by; null where it has none.
   function markOf(system) { return drawMark(marks.get(system)); }
-  // The chosen console's logo in its own colours, else in the text colour.
+  // The chosen console's logo from brand/wordmarks/, else from brand/marks.svg.
   function wordmarkOf(system) { return drawMark(wordmarks.get(system)) ?? markOf(system); }
   function ratioOf(mark) {
     const [, , w, h] = mark.getAttribute('viewBox').split(/\s+/).map(Number);

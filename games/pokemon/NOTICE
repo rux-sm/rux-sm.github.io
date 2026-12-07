@@ -1,0 +1,16 @@
+Ruxio Games, Pokémon
+
+Everything in this folder is free software: you can redistribute it and
+modify it under the terms of the GNU General Public License as published
+by the Free Software Foundation, either version 3 of the License, or (at
+your option) any later version. LICENSE beside this file is that licence.
+The rest of the repository is under the Apache License 2.0, as the
+LICENSE at its root says.
+
+It is built on PKHeX.Core, the Pokémon save library of PKHeX, by Kaphotics
+and contributors, under the GNU General Public License version 3 or later:
+
+    https://github.com/kwsch/PKHeX
+
+engine/ holds the source of the calls made into it, and
+games/tools/build-pokemon.mjs builds them.

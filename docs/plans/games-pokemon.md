@@ -19,12 +19,21 @@ the save as it stood being kept first.
   and is still kept up, and a reader of our own would be years behind it.
   It opens the emulators' saves of generations 1 to 6 as they are kept,
   and moves a Pokémon forward with its legality checked.
-- **The engine is PKHeX.Core behind a small wrapper of our own,** built
-  with the .NET SDK, because PKHeX.Everywhere's package has no call to
-  empty a slot or fill a chosen one, which a bank needs.
-- **The engine is about 9 MB to download, once,** 29 MB unpacked, and the
+- **The engine is PKHeX.Core behind a small wrapper of our own,**
+  `games/pokemon/engine/Engine.cs`, built by
+  `games/tools/build-pokemon.mjs` with the .NET SDK, because
+  PKHeX.Everywhere's package has no call to empty a slot or fill a chosen
+  one, which a bank needs.
+- **The engine is about 7 MB to download, once,** 25 MB unpacked, and the
   browser keeps it. Most of it is PKHeX's own lists of every game's
-  Pokémon, so a wrapper of our own is no smaller.
+  Pokémon.
+- **A Pokémon is put only in an empty slot,** so nothing is ever written
+  over, and a swap is two moves the page makes.
+- **A Game Boy box is a list with no gaps,** as the games keep it: a
+  Pokémon put in one goes to its end, and one taken out closes the gap,
+  so the page shows those boxes as lists.
+- **A move from the bank leaves a save's counts of trades and catches
+  alone,** so a Pokémon taken out and put back leaves the save as it was.
 - **A save the engine cannot read is listed as not readable,** and nothing
   is written to it.
 - **Nothing is reverse engineered.** PKSM, PKHeX and OpenHome are open
@@ -97,9 +106,6 @@ None open.
 
 ## Tasks
 
-- [ ] Build the wrapper around PKHeX.Core with the .NET SDK and prove it
-      on a copy of one save of each generation: read the boxes, empty a
-      slot, fill a slot, move forward, check legality, write.
 - [ ] Load the engine in a page with no bundler and time its start.
 - [ ] Open a Game Boy save and a DS save the engine has written in their
       emulators, to see the games take what PKHeX tidied.

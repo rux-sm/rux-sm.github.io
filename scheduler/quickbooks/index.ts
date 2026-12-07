@@ -19,6 +19,7 @@ import 'jsr:@supabase/functions-js@2.116.0/edge-runtime.d.ts'
 
 import { createClient } from 'npm:@supabase/supabase-js@2.116.0'
 import { handle, type Config, type Connection, type Deps } from './handler.ts'
+import { CHOICES, choiceOf } from './invoice.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const COLUMNS = 'realm_id,practice,refresh_token,refresh_expires_at,access_token,access_expires_at,connected_by,connected_at,updated_at'
@@ -70,6 +71,13 @@ Deno.serve(req => {
       const { error } = await service.from('quickbooks_connections').delete().eq('realm_id', realm)
       if (error) throw error
     },
+    async saved() {
+      const { data, error } = await caller.from('settings').select('value').eq('key', 'quickbooks-invoice-v1').maybeSingle()
+      if (error) throw error
+      return data?.value ?? null
+    },
+    choices: CHOICES,
+    choiceOf,
     fetch: (url, init) => fetch(url, init),
   }
   return handle(req, deps)

@@ -18,6 +18,11 @@
 // PRACTICE OR REAL is the app's keys': development keys reach only Intuit's
 // practice companies, and a connection made with them is marked practice, so
 // nothing later writes a trip from it.
+//
+// THE COMPANY'S LISTS, its active items and the custom fields its invoices
+// have turned on, are `options`, with the choice the Settings page shows:
+// the `quickbooks-invoice-v1` row filled in by `invoice.ts`'s `choiceOf`,
+// which deps hands in so this file keeps no imports.
 
 export const SCOPE = 'com.intuit.quickbooks.accounting'
 export const AUTHORIZE = 'https://appcenter.intuit.com/connect/oauth2'
@@ -70,11 +75,21 @@ export type Deps = {
   connection(realm: string): Promise<Connection | null>
   save(row: Connection): Promise<void>
   remove(realm: string): Promise<void>
+  // The `quickbooks-invoice-v1` settings row, on the caller's session, or null.
+  saved(): Promise<Saved | null>
+  // invoice.ts's.
+  choices: { key: string; label: string }[]
+  choiceOf(saved: Saved | null, realm: string, items: Item[], fields: Field[]): Choice
   // Intuit's, and only Intuit's.
   fetch(url: string, init: RequestInit): Promise<Response>
 }
 
 type State = { u: string; o: string; e: number; n: string }
+
+type Item = { id: string; name: string }
+type Field = { id: string; name: string }
+type Saved = { realm?: string | null; items?: Record<string, string | null>; po_field?: string | null }
+type Choice = { items: Record<string, Item | null>; poField: Field | null }
 
 type Tokens = {
   access_token: string
@@ -219,6 +234,47 @@ async function companyName(deps: Deps, a: { token: string; realm: string; base: 
   return r.ok && typeof name === 'string' ? { name } : { problem: 'unavailable' }
 }
 
+// ── the company's lists ─────────────────────────────────────────────────────
+
+// The kinds of item an invoice line can name: not a category or a bundle.
+const SOLD = new Set(['Service', 'NonInventory', 'Inventory'])
+
+async function ask(deps: Deps, a: { token: string; realm: string; base: string }, path: string, query = ''): Promise<any> {
+  const r = await deps.fetch(`${a.base}/v3/company/${a.realm}/${path}?minorversion=${MINOR_VERSION}${query}`, {
+    headers: { Authorization: `Bearer ${a.token}`, Accept: 'application/json' },
+  })
+  if (!r.ok) {
+    console.warn(`quickbooks ${path} ${r.status} tid ${r.headers.get('intuit_tid') ?? ''}`)
+    throw new Error(`quickbooks ${path} ${r.status}`)
+  }
+  return r.json()
+}
+
+// The company's active items an invoice line can name, by name.
+export async function itemsOf(deps: Deps, a: { token: string; realm: string; base: string }): Promise<Item[]> {
+  const q = encodeURIComponent('select * from Item where Active = true maxresults 1000')
+  const body = await ask(deps, a, 'query', `&query=${q}`)
+  return ((body?.QueryResponse?.Item ?? []) as any[])
+    .filter(i => SOLD.has(i?.Type))
+    .map(i => ({ id: String(i.Id), name: String(i.FullyQualifiedName || i.Name) }))
+    .sort((x, y) => x.name.localeCompare(y.name))
+}
+
+/* The custom fields the company's invoices have turned on, by their number:
+   QuickBooks keeps three, each a Use switch and a name in its sales forms
+   preferences. */
+export async function fieldsOf(deps: Deps, a: { token: string; realm: string; base: string }): Promise<Field[]> {
+  const body = await ask(deps, a, 'preferences')
+  const prefs = ((body?.Preferences?.SalesFormsPrefs?.CustomField ?? []) as any[]).flatMap(g => g?.CustomField ?? [])
+  const value = (name: string) => prefs.find(p => p?.Name === `SalesFormsPrefs.${name}`)
+  const out: Field[] = []
+  for (const n of [1, 2, 3]) {
+    if (value(`UseSalesCustom${n}`)?.BooleanValue !== true) continue
+    out.push({ id: String(n), name: String(value(`SalesCustomName${n}`)?.StringValue || `Custom field ${n}`) })
+  }
+  return out
+}
+
 // ── the requests ────────────────────────────────────────────────────────────
 
 function headers(origin: string | null): Record<string, string> {
@@ -319,6 +375,30 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       })
     }
     return reply(200, { practice_keys: config.practice, connections })
+  }
+
+  if (body.action === 'options') {
+    const realm = typeof body.realm === 'string' ? body.realm : ''
+    if (!REALM.test(realm)) return reply(400, { error: 'no-realm' })
+    let access: Access
+    try { access = await accessFor(deps, realm) } catch { return reply(502, { error: 'unavailable' }) }
+    if (!('token' in access)) return reply(409, { error: access.problem })
+    try {
+      const [items, fields, saved] = await Promise.all([itemsOf(deps, access), fieldsOf(deps, access), deps.saved()])
+      const choice = deps.choiceOf(saved, realm, items, fields)
+      return reply(200, {
+        realm,
+        choices: deps.choices.map(c => ({ key: c.key, label: c.label })),
+        items,
+        fields,
+        chosen: {
+          items: Object.fromEntries(Object.entries(choice.items).map(([k, v]) => [k, v?.id ?? null])),
+          po_field: choice.poField?.id ?? null,
+        },
+      })
+    } catch {
+      return reply(502, { error: 'unavailable' })
+    }
   }
 
   if (body.action === 'disconnect') {

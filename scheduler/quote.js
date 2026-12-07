@@ -161,9 +161,11 @@
      `settings`: the mileage rate a month starts from, the times the Route tab
      adds, the distances past which a fuel card and a dead-mile discount are
      offered, the hour of the morning before which a bus back at the yard
-     came back the night before, the yard, the needs a trip can ask for, and
-     the billing steps. The defaults are what data.js, week.js, leg-facts.js
-     and billing.js use with no row saved. */
+     came back the night before, the yard, the needs a trip can ask for, the
+     billing steps, and the QuickBooks items and PO field invoices use, which
+     quickbooks-connection.js draws and reads. The defaults are what data.js,
+     week.js, leg-facts.js, billing.js and the quickbooks function use with no
+     row saved. */
   const OFFICE_DEFAULTS = {
     'rate-calendar-v1': { months: {} },
     'route-times-v1': { spot_minutes: 15, pre_trip_minutes: 0, post_trip_minutes: 0, drive_slowdown_percent: 0 },
@@ -172,6 +174,7 @@
     'late-return-v1': { hour: 4, night_hour: 11 },
     'yard-location-v1': { name: '', address: '', lat: null, lng: null },
     'texting-v1': { messages_account: '' },
+    'quickbooks-invoice-v1': { realm: null, items: {}, po_field: null },
     'requirements-v1': [],
     'billing-workflow-v1': {
       workflow: { contractSigned: { label: 'Contract', active: true }, poReceived: { label: 'Purchase order', active: true },
@@ -883,6 +886,7 @@
       texting.append(Object.assign(document.createElement('p'), { className: 'rux--form__helper-text',
         textContent: "The Google account the office's phone is paired with. Every driver's Messages link opens in it." }));
       $('scheduler-settings-texting').replaceChildren(texting);
+      window.SchedulerQuickBooksSettings?.draw(office['quickbooks-invoice-v1']);
     };
     $('scheduler-settings-add-need').addEventListener('click', () => addNeedRow().querySelector('input').focus());
     // Every other open Scheduler tab reloads, people.js's; the toast says how many it went to.
@@ -937,11 +941,14 @@
       if (messagesAccount && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(messagesAccount)) {
         return { problem: 'The Google Messages account needs to be an email address, or blank.' };
       }
+      const quickbooks = window.SchedulerQuickBooksSettings?.read() ?? null;
       return { rows: [
         { key: 'yard-location-v1', value: { ...office['yard-location-v1'], name, address, lat, lng } },
         { key: 'requirements-v1', value: needs },
         { key: 'billing-workflow-v1', value: { ...flow, workflow, confirmWhen } },
         { key: 'texting-v1', value: { ...office['texting-v1'], messages_account: messagesAccount } },
+        // Only once its choices are drawn, so a page that could not reach QuickBooks keeps the row.
+        ...(quickbooks ? [{ key: 'quickbooks-invoice-v1', value: quickbooks }] : []),
       ] };
     };
 

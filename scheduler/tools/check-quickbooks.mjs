@@ -25,7 +25,7 @@ async function load(name) {
   return import(pathToFileURL(file).href);
 }
 const { accessFor, API, AUTHORIZE, handle, readState, REVOKE, SCOPE, signState, TOKENS } = await load('handler');
-const { invoiceOf, ITEM_NAMES } = await load('invoice');
+const { CHOICES, choiceOf, invoiceOf } = await load('invoice');
 const { SchedulerSavedQuote: quote } = (await load('rules')).default;
 rmSync(scratch, { recursive: true, force: true });
 
@@ -48,7 +48,25 @@ const row = (more = {}) => ({
 });
 
 // A stand-in for everything the handler reaches: the table, the caller, Intuit.
-function parts({ staff = 'staff-1', rows = [], keyed = true, token = null, company = 'Practice Co', companyStatus = 200 } = {}) {
+// The practice company's lists, as Intuit answers them.
+const QB_ITEMS = [
+  { Id: '19', Name: 'Bus Rental', Type: 'Service' }, { Id: '20', Name: "Addt'l Driver", Type: 'Service' },
+  { Id: '21', Name: 'Deductions', Type: 'Service' }, { Id: '22', Name: 'Hotel', Type: 'Service' },
+  { Id: '23', Name: 'Landscaping', Type: 'Category' }, { Id: '24', Name: 'Mileage', Type: 'NonInventory' },
+];
+const PREFS = { Preferences: { SalesFormsPrefs: { CustomField: [
+  { CustomField: [
+    { Name: 'SalesFormsPrefs.UseSalesCustom1', Type: 'BooleanType', BooleanValue: true },
+    { Name: 'SalesFormsPrefs.UseSalesCustom2', Type: 'BooleanType', BooleanValue: false },
+    { Name: 'SalesFormsPrefs.UseSalesCustom3', Type: 'BooleanType', BooleanValue: true },
+  ] },
+  { CustomField: [
+    { Name: 'SalesFormsPrefs.SalesCustomName1', Type: 'StringType', StringValue: 'P.O. Number' },
+    { Name: 'SalesFormsPrefs.SalesCustomName2', Type: 'StringType', StringValue: 'Unused' },
+  ] },
+] } } };
+
+function parts({ staff = 'staff-1', rows = [], keyed = true, token = null, company = 'Practice Co', companyStatus = 200, saved = null, listStatus = 200 } = {}) {
   const table = new Map(rows.map(r => [r.realm_id, { ...r }]));
   const calls = [];
   const deps = {
@@ -59,6 +77,9 @@ function parts({ staff = 'staff-1', rows = [], keyed = true, token = null, compa
     connection: async realm => (table.has(realm) ? { ...table.get(realm) } : null),
     save: async r => { table.set(r.realm_id, { ...r }); },
     remove: async realm => { table.delete(realm); },
+    saved: async () => saved,
+    choices: CHOICES,
+    choiceOf,
     async fetch(url, init = {}) {
       calls.push({ url, method: init.method ?? 'GET', auth: init.headers?.Authorization ?? '', body: init.body ?? '' });
       if (url === TOKENS) {
@@ -69,6 +90,8 @@ function parts({ staff = 'staff-1', rows = [], keyed = true, token = null, compa
           : new Response(JSON.stringify(t ?? { access_token: 'access-2', refresh_token: 'refresh-2', expires_in: 3600, x_refresh_token_expires_in: 8726400 }), { status: 200 });
       }
       if (url === REVOKE) return new Response('', { status: 200 });
+      if (url.includes('/query?')) return new Response(JSON.stringify({ QueryResponse: { Item: QB_ITEMS } }), { status: listStatus });
+      if (url.includes('/preferences?')) return new Response(JSON.stringify(PREFS), { status: listStatus });
       if (url.includes('/companyinfo/')) {
         return new Response(JSON.stringify({ CompanyInfo: { CompanyName: company } }), { status: companyStatus });
       }
@@ -208,7 +231,9 @@ r = await post({ action: 'disconnect', realm: 'x' });
 expect('a company id that is not one is refused', [r.status, r.body], [400, { error: 'no-realm' }]);
 
 // ── the invoice ─────────────────────────────────────────────────────────────
-const ITEMS = { 'Bus Rental': '19', "Addt'l Driver": '20', Deductions: '21', Hotel: '22' };
+const LISTED = QB_ITEMS.filter(i => i.Type !== 'Category').map(i => ({ id: i.Id, name: i.Name }));
+const FIELDS = [{ id: '1', name: 'P.O. Number' }, { id: '3', name: 'Custom field 3' }];
+const ITEMS = choiceOf(null, '9341', LISTED, FIELDS);
 const quoteTrip = (more = {}) => ({
   trip_ref: 900001, trip_type: 'round_trip', destination: 'Exampleville, TX', start_date: '2026-12-12', end_date: '2026-12-14',
   customers: { name: 'Invented Unified School District', qb_id: '58' }, vehicle_type: null, quoted_price: 5000,
@@ -226,7 +251,7 @@ const qline = (kind, quantity, cost, amount, more = {}) => ({ position: 0, kind,
 let built = invoiceOf(quoteTrip({ trip_quote_lines: [
   qline('rental', 2, 1500, 3000),
   qline('discount', 1, -200, -200, { position: 1, item: 'Deductions', description: 'Returning customer' }),
-] }), quote, ITEMS, '2026-12-07');
+], po_ref: '0482' }), quote, ITEMS, '2026-12-07');
 expect('a trip is its customer, its day, its trip number, and the quote\'s lines',
   [built.invoice?.CustomerRef, built.invoice?.TxnDate, built.invoice?.PrivateNote, built.total],
   [{ value: '58' }, '2026-12-07', 'Trip 900001', 2800]);
@@ -238,6 +263,14 @@ expect('a discount is a negative line on Deductions',
   [built.invoice?.Line?.[1]?.Amount, built.invoice?.Line?.[1]?.SalesItemLineDetail?.ItemRef, built.invoice?.Line?.[1]?.Description],
   [-200, { value: '21' }, 'Returning customer']);
 expect('no line names tax', built.invoice?.Line?.some(l => 'TaxCodeRef' in l.SalesItemLineDetail), false);
+expect('the PO goes in the chosen custom field', built.invoice?.CustomField, [{ DefinitionId: '1', Type: 'StringType', StringValue: '0482' }]);
+expect('a PO longer than the field keeps is held back',
+  invoiceOf(quoteTrip({ po_ref: 'P'.repeat(32) }), quote, ITEMS, '2026-12-07'),
+  { held: 'its PO number is longer than the 31 characters QuickBooks keeps' });
+expect('a long PO with no field chosen is no reason to hold the trip',
+  'invoice' in invoiceOf(quoteTrip({ po_ref: 'P'.repeat(32) }), quote, { ...ITEMS, poField: null }, '2026-12-07'), true);
+expect('with no PO field chosen the PO is left off',
+  'CustomField' in invoiceOf(quoteTrip({ po_ref: '0482' }), quote, { ...ITEMS, poField: null }, '2026-12-07').invoice, false);
 
 built = invoiceOf(quoteTrip(), quote, ITEMS, '2026-12-07');
 expect('a price that three buses do not share evenly goes as its amount alone',
@@ -251,7 +284,9 @@ expect('a drop-off and pickup is two rentals sharing the price to the cent', [bu
 expect('a long description is cut to what QuickBooks keeps',
   invoiceOf(quoteTrip({ trip_quote_lines: [qline('rental', 1, 5000, 5000, { description: 'x'.repeat(5000) })] }), quote, ITEMS, '2026-12-07')
     .lines?.[0]?.desc.length, 4000);
-expect('relief and second drivers both post to Addt\'l Driver', [ITEM_NAMES.relief, ITEM_NAMES.second_driver], ["Addt'l Driver", "Addt'l Driver"]);
+expect('relief and second drivers both post to the additional driver\'s item',
+  invoiceOf(quoteTrip({ trip_quote_lines: [qline('relief', 1, 100, 100), qline('second_driver', 1, 100, 100, { position: 1 })] }), quote, ITEMS, '2026-12-07')
+    .lines?.map(l => l.itemId), ['20', '20']);
 
 expect('a customer not linked to QuickBooks is held back',
   invoiceOf(quoteTrip({ customers: { name: 'Invented Unified School District', qb_id: null } }), quote, ITEMS, '2026-12-07'),
@@ -259,11 +294,37 @@ expect('a customer not linked to QuickBooks is held back',
 expect('an Other line is held back',
   invoiceOf(quoteTrip({ trip_quote_lines: [qline('rental', 1, 100, 100), qline('other', 1, 50, 50, { position: 1, item: 'Parking' })] }), quote, ITEMS, '2026-12-07'),
   { held: 'its line "Parking" has no QuickBooks item' });
-expect('an item QuickBooks does not have is held back',
-  invoiceOf(quoteTrip({ trip_quote_lines: [qline('hotel', 1, 100, 100)] }), quote, { 'Bus Rental': '19' }, '2026-12-07'),
-  { held: 'QuickBooks has no item named Hotel' });
+expect('a kind with no item chosen is held back',
+  invoiceOf(quoteTrip({ trip_quote_lines: [qline('hotel', 1, 100, 100)] }), quote, { ...ITEMS, items: { ...ITEMS.items, hotel: null } }, '2026-12-07'),
+  { held: 'no QuickBooks item is chosen for hotel lines' });
 expect('a trip with no price is held back',
   invoiceOf(quoteTrip({ quoted_price: null }), quote, ITEMS, '2026-12-07'), { held: 'it has no price' });
+
+// ── the company's choice ────────────────────────────────────────────────────
+const ids = c => [Object.fromEntries(Object.entries(c.items).map(([k, v]) => [k, v?.id ?? null])), c.poField?.id ?? null];
+expect('with nothing saved each item is found by the office\'s name, and the PO is the first field turned on',
+  ids(choiceOf(null, '9341', LISTED, FIELDS)), [{ rental: '19', driver: '20', hotel: '22', discount: '21', card_fee: null }, '1']);
+expect('a saved choice is kept',
+  ids(choiceOf({ realm: '9341', items: { rental: '24' }, po_field: '3' }, '9341', LISTED, FIELDS))[0].rental, '24');
+expect('a choice saved for another company is not used',
+  ids(choiceOf({ realm: '77', items: { rental: '24' }, po_field: '3' }, '9341', LISTED, FIELDS)), ids(choiceOf(null, '9341', LISTED, FIELDS)));
+expect('a saved item the company no longer has is none',
+  ids(choiceOf({ realm: '9341', items: { rental: '99' } }, '9341', LISTED, FIELDS))[0].rental, null);
+expect('a PO field saved as none stays none', ids(choiceOf({ realm: '9341', po_field: '' }, '9341', LISTED, FIELDS))[1], null);
+expect('names are matched whatever their case',
+  ids(choiceOf(null, '9341', [{ id: '5', name: 'bus rental' }], []))[0].rental, '5');
+
+r = await post({ action: 'options', realm: '9341' }, { rows: [row()], saved: { realm: '9341', items: { hotel: '24' }, po_field: '3' } });
+expect('options lists the items a line can name, not a category, by name',
+  r.body.items?.map(i => i.name), ["Addt'l Driver", 'Bus Rental', 'Deductions', 'Hotel', 'Mileage']);
+expect('options lists the custom fields turned on, by their number and name', r.body.fields, FIELDS);
+expect('options answers the choice the page shows, saved or found by name',
+  r.body.chosen, { items: { rental: '19', driver: '20', hotel: '24', discount: '21', card_fee: null }, po_field: '3' });
+expect('options names each choice for the page', r.body.choices?.map(c => c.key), ['rental', 'driver', 'hotel', 'discount', 'card_fee']);
+r = await post({ action: 'options', realm: '9341' });
+expect('options for a company not connected says so', [r.status, r.body], [409, { error: 'not-connected' }]);
+r = await post({ action: 'options', realm: '9341' }, { rows: [row()], listStatus: 500 });
+expect('a list QuickBooks does not answer is unavailable', [r.status, r.body], [502, { error: 'unavailable' }]);
 
 console.log(failed ? `\n  ${failed} fault(s) in quickbooks` : '');
 process.exit(failed ? 1 : 0);

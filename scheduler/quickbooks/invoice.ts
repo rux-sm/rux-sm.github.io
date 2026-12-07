@@ -5,9 +5,16 @@
 // customer signed and the invoice they are billed name the same lines in the
 // same words.
 //
+// THE COMPANY'S CHOICE is which of its QuickBooks items each kind of line
+// posts to, and which of its custom fields holds the PO number, kept in the
+// `quickbooks-invoice-v1` settings row for the QuickBooks company it was made
+// in. `choiceOf` fills what the row leaves open from the company's own lists:
+// an item by the office's name for it, and the first custom field turned on.
+//
 // A TRIP IS HELD BACK, NEVER GUESSED: a customer not linked to a QuickBooks
-// customer, a line whose kind has no QuickBooks item, as an Other line has
-// none, or no price. `invoiceOf` says which.
+// customer, a line whose kind has no item chosen, as an Other line never
+// has, no price, or a PO number longer than the custom field keeps.
+// `invoiceOf` says which.
 //
 // WHAT QUICKBOOKS DOES WITH A LINE, as its practice company showed:
 //
@@ -21,21 +28,24 @@
 //   Deductions item posts it.
 //   A line names no tax: QuickBooks gives each the tax code of its item, and
 //   the office's items carry none.
+//   A custom field keeps 31 characters and refuses a longer value, and takes
+//   one by its number whether or not the company has turned it on.
 //
 // QuickBooks numbers the invoice, and the trip's number is its private note.
 
-// Each kind of quote line and the QuickBooks item the office's invoices post
-// it to, by name, until the Settings page lets a company pick its own.
-export const ITEM_NAMES: Record<string, string> = {
-  rental: 'Bus Rental',
-  second_driver: "Addt'l Driver",
-  relief: "Addt'l Driver",
-  hotel: 'Hotel',
-  discount: 'Deductions',
-}
+// The choices a company makes, each the kinds of quote line it covers and
+// the office's own item for it, found by name until a company picks another.
+export const CHOICES: { key: string; label: string; kinds: string[]; name: string }[] = [
+  { key: 'rental', label: 'Bus rental', kinds: ['rental'], name: 'Bus Rental' },
+  { key: 'driver', label: 'Additional driver', kinds: ['second_driver', 'relief'], name: "Addt'l Driver" },
+  { key: 'hotel', label: 'Hotel', kinds: ['hotel'], name: 'Hotel' },
+  { key: 'discount', label: 'Discount', kinds: ['discount'], name: 'Deductions' },
+  { key: 'card_fee', label: 'Card fee', kinds: ['card_fee'], name: 'Credit Card Fee' },
+]
 
-// The most of a line's description QuickBooks keeps.
+// The most of a line's description, and of a custom field, QuickBooks keeps.
 export const DESCRIPTION_MAX = 4000
+export const FIELD_MAX = 31
 
 export type QuoteLine = {
   kind: string
@@ -51,7 +61,35 @@ export type SavedQuote = { lines(trip: unknown): QuoteLine[] }
 export type Trip = {
   trip_ref?: string | number | null
   customer?: string | null
+  po_ref?: string | null
   customers?: { name?: string | null; qb_id?: string | null } | null
+}
+
+// A QuickBooks item and a custom field, as the company lists them.
+export type Item = { id: string; name: string }
+export type Field = { id: string; name: string }
+
+// What the `quickbooks-invoice-v1` row keeps: the company it was made in, an
+// item id for each choice, and the PO's custom field, '' for none.
+export type Saved = { realm?: string | null; items?: Record<string, string | null>; po_field?: string | null }
+
+// The company's choice: an item for each choice key, or null, and the PO's field.
+export type Choice = { items: Record<string, Item | null>; poField: Field | null }
+
+// The row's choices for this company, each one it leaves open, or that
+// names an item or field the company no longer has, filled by name.
+export function choiceOf(saved: Saved | null, realm: string, items: Item[], fields: Field[]): Choice {
+  const mine = saved?.realm === realm ? saved : null
+  const byId = new Map(items.map(i => [i.id, i]))
+  const byName = new Map(items.map(i => [i.name.toLowerCase(), i]))
+  const chosen: Record<string, Item | null> = {}
+  for (const c of CHOICES) {
+    const id = mine?.items?.[c.key]
+    chosen[c.key] = id ? byId.get(id) ?? null : id === '' ? null : byName.get(c.name.toLowerCase()) ?? null
+  }
+  const field = mine && 'po_field' in mine ? mine.po_field : undefined
+  const poField = field === '' ? null : fields.find(f => f.id === field) ?? (field ? null : fields[0] ?? null)
+  return { items: chosen, poField }
 }
 
 export type Line = {
@@ -70,24 +108,28 @@ export type Built =
 
 const cents = (n: number) => Math.round(n * 100)
 
-// `items` is each QuickBooks item's id by its name; `on` the invoice's day.
-export function invoiceOf(trip: Trip, quote: SavedQuote, items: Record<string, string>, on: string): Built {
+// `on` is the invoice's day.
+export function invoiceOf(trip: Trip, quote: SavedQuote, choice: Choice, on: string): Built {
   const name = String(trip.customers?.name || trip.customer || '').trim()
   const customer = String(trip.customers?.qb_id || '')
   if (!customer) return { held: `${name || 'Its customer'} isn't linked to a QuickBooks customer` }
+  const po = String(trip.po_ref ?? '').trim()
+  if (po && choice.poField && po.length > FIELD_MAX) {
+    return { held: `its PO number is longer than the ${FIELD_MAX} characters QuickBooks keeps` }
+  }
 
   const lines: Line[] = []
   for (const l of quote.lines(trip)) {
-    const itemName = ITEM_NAMES[l.kind]
-    if (!itemName) return { held: `its line "${l.item || 'Other'}" has no QuickBooks item` }
-    const itemId = items[itemName]
-    if (!itemId) return { held: `QuickBooks has no item named ${itemName}` }
+    const c = CHOICES.find(x => x.kinds.includes(l.kind))
+    if (!c) return { held: `its line "${l.item || 'Other'}" has no QuickBooks item` }
+    const item = choice.items[c.key]
+    if (!item) return { held: `no QuickBooks item is chosen for ${c.label.toLowerCase()} lines` }
     if (l.total == null) return { held: 'it has no price' }
     const even = l.qty != null && l.cost != null && cents(l.qty * l.cost) === cents(l.total)
     lines.push({
       kind: l.kind,
-      item: itemName,
-      itemId,
+      item: item.name,
+      itemId: item.id,
       desc: String(l.desc ?? '').trim().slice(0, DESCRIPTION_MAX),
       qty: even ? l.qty : null,
       rate: even ? l.cost : null,
@@ -104,6 +146,9 @@ export function invoiceOf(trip: Trip, quote: SavedQuote, items: Record<string, s
       CustomerRef: { value: customer },
       TxnDate: on,
       PrivateNote: `Trip ${trip.trip_ref ?? ''}`.trim(),
+      ...(po && choice.poField
+        ? { CustomField: [{ DefinitionId: choice.poField.id, Type: 'StringType', StringValue: po }] }
+        : {}),
       Line: lines.map(l => ({
         DetailType: 'SalesItemLineDetail',
         Amount: l.amount,

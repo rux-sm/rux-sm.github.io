@@ -93,9 +93,9 @@ payment is typed twice.
 - **Which QuickBooks item each kind of quote line uses is a setting,**
   chosen on the Settings page from the company's own QuickBooks items and
   kept in a `settings` row, because another company's items have other
-  names. The first company's are found by name: Bus Rental, Addt'l Driver,
-  Deductions, Hotel and no tax. A trip with an Other line is held back, as
-  it is now, because it names no item.
+  names. An item not chosen is found by the office's name for it: Bus
+  Rental, Addt'l Driver, Deductions, Hotel and Credit Card Fee. A trip with
+  an Other line is held back, as it is now, because it names no item.
 
 ### The invoice
 
@@ -206,10 +206,8 @@ payment is typed twice.
 
 ## Tasks
 
-- [ ] Add the Settings page's choice of QuickBooks item for each kind of
-      line and of the PO custom field, kept in a `settings` row, in place of
-      `invoice.ts`'s item names, and try the custom field in the practice
-      company.
+- [ ] Turn on a P.O. Number custom field in the practice company, which
+      Intuit's API cannot, and see Settings offer it and an invoice print it.
 - [ ] Add a Card fee kind of quote line to the Billing tab, at `billing.js`'s
       fee on the lines above it, printed on the quote and posted to its own
       item by `invoice.ts`.

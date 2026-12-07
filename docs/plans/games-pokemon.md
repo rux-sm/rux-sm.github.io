@@ -284,9 +284,6 @@ None open.
 - [ ] Build 1 for Omega Ruby and Alpha Sapphire, generations 7 to 9,
       Colosseum and XD, each once a save of it is carried and proved on a
       copy of it first.
-- [ ] Living dex banks: made by generation and kind, each Pokémon to its
-      slot, the count of accepted ones, the greyed empty slots and where
-      each is found, and switches changed later.
 - [ ] The engine's trade call: the evolution, held item and Everstone by
       PKHeX's rules, the trade counts, and its tests on empty saves.
 - [ ] Trade in the page, one way, and both ways in one Save.

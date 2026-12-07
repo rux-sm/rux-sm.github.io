@@ -206,7 +206,10 @@
                  whether the games accept it, its Showdown set to copy and
                  its file to keep, its facts and its moves. Edit,
                  for a save's Pokémon, turns its facts into fields, which
-                 Done sets on the save and Save writes with the rest. -->
+                 Done sets on the save and Save writes with the rest. In a
+                 living dex, the forms of its species held and missing, and
+                 for an empty slot, where the account's games give the
+                 Pokémon it waits for. -->
             <div class="games-game" id="games-pk-mon" role="group" aria-labelledby="games-pk-name">
               <div class="games-game__title frame-sticky"><h2 class="games-game__name" id="games-pk-name"></h2><button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm games-pk-mon__edit" id="games-pk-edit-go" hidden>Edit</button></div>
               <div class="games-pk-mon__art" id="games-pk-art"></div>
@@ -230,6 +233,14 @@
               <section class="games-about" id="games-pk-moves" aria-labelledby="games-pk-moves-h" hidden>
                 <div class="games-pane__head"><h2 class="games-pane__label" id="games-pk-moves-h">Moves</h2></div>
                 <ul class="games-pk-mon__moves" role="list" id="games-pk-moves-list"></ul>
+              </section>
+              <section class="games-about" id="games-pk-forms" aria-labelledby="games-pk-forms-h" hidden>
+                <div class="games-pane__head"><h2 class="games-pane__label" id="games-pk-forms-h">Forms</h2></div>
+                <dl class="games-about__list games-pk-mon__facts" id="games-pk-forms-list"></dl>
+              </section>
+              <section class="games-about" id="games-pk-where" aria-labelledby="games-pk-where-h" hidden>
+                <div class="games-pane__head"><h2 class="games-pane__label" id="games-pk-where-h">Where to find it</h2></div>
+                <dl class="games-about__list games-pk-mon__facts" id="games-pk-where-list" aria-live="polite"></dl>
               </section>
             </div>
             <!-- The chosen bank's box over the chosen save's, one of each at
@@ -319,6 +330,70 @@
     <div class="rux--modal-footer">
       <button type="button" class="rux--btn rux--btn--secondary" data-rux-close>Cancel</button>
       <button type="submit" class="rux--btn rux--btn--primary" id="games-pk-name-go">Done</button>
+    </div>
+  </form>
+</div>
+<!-- A new bank, from the Banks head's add, or a living dex's kind changed,
+     from its box's options: its name, what it keeps, and a living dex's
+     four switches. app.js says which in the heading. -->
+<div class="rux--layer-one rux--modal" id="games-pk-new-modal" role="presentation">
+  <form role="dialog" aria-modal="true" aria-labelledby="games-pk-new-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm" id="games-pk-new-form" novalidate>
+    <div class="rux--modal-header">
+      <h2 class="rux--modal-header__heading" id="games-pk-new-h">New bank</h2>
+      <div class="rux--modal-close-button">
+        <button type="button" class="rux--modal-close" aria-label="Close" data-rux-close>
+          <svg class="rux--modal-close__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="rux--modal-content rux--stack-vertical rux--stack-scale-5">
+      <div class="rux--form-item rux--text-input-wrapper">
+        <label class="rux--label" for="games-pk-new-name">Bank name</label>
+        <div class="rux--text-input__field-outer-wrapper"><div class="rux--text-input__field-wrapper">
+          <input id="games-pk-new-name" class="rux--text-input rux--layout--size-md" type="text" maxlength="60" autocomplete="off" autofocus>
+        </div></div>
+      </div>
+      <div class="rux--form-item">
+        <div class="rux--select rux--layout--size-md">
+          <label class="rux--label" for="games-pk-new-kind">It keeps</label>
+          <div class="rux--select-input__wrapper">
+            <select id="games-pk-new-kind" class="rux--select-input">
+              <option class="rux--select-option" value="0">Any Pokémon</option>
+              <option class="rux--select-option" value="1">A living dex of generation 1</option>
+              <option class="rux--select-option" value="2">A living dex of generation 2</option>
+              <option class="rux--select-option" value="3">A living dex of generation 3</option>
+              <option class="rux--select-option" value="4">A living dex of generation 4</option>
+              <option class="rux--select-option" value="5">A living dex of generation 5</option>
+              <option class="rux--select-option" value="6">A living dex of generation 6</option>
+            </select>
+            <svg class="rux--select__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg>
+          </div>
+        </div>
+      </div>
+      <fieldset class="rux--checkbox-group" id="games-pk-new-switches" aria-disabled="false">
+        <legend class="rux--label">A slot for each</legend>
+        <div class="rux--form-item rux--checkbox-wrapper">
+          <input id="games-pk-new-forms" class="rux--checkbox" type="checkbox">
+          <label for="games-pk-new-forms" class="rux--checkbox-label"><div class="rux--checkbox-label-text">Form a Pokémon keeps, such as each Unown letter</div></label>
+        </div>
+        <div class="rux--form-item rux--checkbox-wrapper">
+          <input id="games-pk-new-genders" class="rux--checkbox" type="checkbox">
+          <label for="games-pk-new-genders" class="rux--checkbox-label"><div class="rux--checkbox-label-text">Gender, where a species has both</div></label>
+        </div>
+        <div class="rux--form-item rux--checkbox-wrapper">
+          <input id="games-pk-new-shiny" class="rux--checkbox" type="checkbox">
+          <label for="games-pk-new-shiny" class="rux--checkbox-label"><div class="rux--checkbox-label-text">Species, and only a shiny fills it</div></label>
+        </div>
+        <div class="rux--form-item rux--checkbox-wrapper">
+          <input id="games-pk-new-final" class="rux--checkbox" type="checkbox">
+          <label for="games-pk-new-final" class="rux--checkbox-label"><div class="rux--checkbox-label-text">Species that evolves no further, and no other</div></label>
+        </div>
+      </fieldset>
+      <p class="rux--form__helper-text" id="games-pk-new-note" role="status"></p>
+    </div>
+    <div class="rux--modal-footer">
+      <button type="button" class="rux--btn rux--btn--secondary" data-rux-close>Cancel</button>
+      <button type="submit" class="rux--btn rux--btn--primary" id="games-pk-new-go">Done</button>
     </div>
   </form>
 </div>

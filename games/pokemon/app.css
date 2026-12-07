@@ -52,6 +52,11 @@ button.games-pk-slot:hover { background: var(--rux-background-hover); }
 .games-pk-slot[aria-pressed="true"] { outline-color: var(--rux-text-primary); background: var(--rux-background-selected); }
 button.games-pk-slot:focus-visible { outline-color: var(--rux-focus); }
 .games-pk-slot--empty { background: color-mix(in srgb, var(--rux-background) 45%, transparent); }
+/* An empty slot of a living dex shows the Pokémon it waits for, greyed
+   and faint, and is chosen as a Pokémon is. */
+button.games-pk-slot--awaited { cursor: pointer; }
+.games-pk-slot--awaited img { filter: grayscale(1); opacity: .35; }
+.games-pk-slot--awaited .games-pk-slot__name { color: var(--rux-text-disabled); }
 /* A picture is never scaled up, and down only where the pane is narrower
    than six of them. */
 .games-pk-slot img { display: block; max-inline-size: 100%; block-size: auto; image-rendering: pixelated; }

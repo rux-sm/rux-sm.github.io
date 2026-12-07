@@ -24,6 +24,13 @@
    each is set on the save at Done. The box's options also put in an
    event gift, a Showdown set or a Pokémon file, and the pane copies a
    Pokémon's set or keeps it as a file.
+   A living dex is a bank with a slot for each Pokémon its generation and
+   four switches ask for, made from the Banks head's add. A Pokémon let go
+   anywhere in it goes to its own slot, and is refused where that slot is
+   taken; an empty slot shows the Pokémon it waits for, greyed, and the
+   pane says where the account's games give it. Its switches are changed
+   from its box's options, each Pokémon moving to its new slot once none
+   is left without one.
    Nothing is written until Save, which lists what it will change. What waits is not kept as a list
    of steps: it is the difference between the boxes as they stand on the
    page and as Supabase holds them, so a Pokémon put back where it was is
@@ -71,6 +78,11 @@
   // emu_pokemon allows.
   const BANK_SLOTS = 30;
   const BANK_BOXES = 200;
+  // Each game by the name PKHeX gives it, which says where it gives a
+  // Pokémon; Blue is Green's, as PKHeX keeps the Blue sold outside Japan.
+  const CODES = { Red: 'RD', Blue: 'GN', Yellow: 'YW', Gold: 'GD', Silver: 'SI', Crystal: 'C', Ruby: 'R', Sapphire: 'S', Emerald: 'E',
+    FireRed: 'FR', LeafGreen: 'LG', Diamond: 'D', Pearl: 'P', Platinum: 'Pt', HeartGold: 'HG', SoulSilver: 'SS',
+    Black: 'B', White: 'W', 'Black 2': 'B2', 'White 2': 'W2', X: 'X', Y: 'Y' };
 
   const icon = (name, size = 16) => {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -170,11 +182,45 @@
 
   const pokemonAt = at => (at.side === 'bank' ? shown.bank[at.slot]?.p : shown.save[at.slot]) ?? null;
   const bankOf = m => banks.find(k => k.id === m.bank);
-  // A bank always has an empty box after its last one that holds any.
+  // A bank always has an empty box after its last one that holds any; a
+  // living dex has the boxes its slots fill.
   const grow = k => {
+    if (k.dex) return;
     const last = k.boxes.length - 1;
     if (last + 1 < BANK_BOXES && mons.some(m => m.bank === k.id && m.box === last)) k.boxes.push(`Box ${last + 2}`);
   };
+
+  // A LIVING DEX: a bank whose `dex` is its generation and its switches.
+  // Its slots, `{ species, name, form, label, gender }` in National Pokédex
+  // order, are the engine's, asked for once for each kind; slot `i` is box
+  // `i / 30`, place `i % 30`.
+  const dexSlots = new Map();
+  const kindOf = d => `${d.generation}${+d.forms}${+d.genders}${+d.final}`;
+  const loadDex = async d => {
+    if (!dexSlots.has(kindOf(d))) dexSlots.set(kindOf(d), (await R.pokemon.livingDex(d.generation, d)).slots ?? []);
+    return dexSlots.get(kindOf(d));
+  };
+  const slotsOfDex = k => dexSlots.get(kindOf(k.dex)) ?? [];
+  const boxesFor = n => Math.max(1, Math.ceil(n / BANK_SLOTS));
+  const indexOf = m => m.box * BANK_SLOTS + m.slot;
+  const GENDER = ['♂', '♀'];
+  const slotName = x => [x.name, x.label, x.gender != null && !GENDER.includes(x.label) ? GENDER[x.gender] : ''].filter(Boolean).join(' ');
+  // A living dex counts only the Pokémon the games accept.
+  const counted = k => mons.filter(m => m.bank === k.id && m.p.legal).length;
+  const sameKind = (a, b) => (a && b ? kindOf(a) === kindOf(b) && Boolean(a.shiny) === Boolean(b.shiny) : a === b);
+  // Where a Pokémon's bytes go in a living dex: its slot, or why it cannot.
+  async function dexPlace(k, bytes, context, p) {
+    const name = nameOf(p);
+    const g = k.dex.generation;
+    if (p.egg) return { why: 'An egg does not go in a living dex. Hatch it first.' };
+    if (k.dex.shiny && !p.shiny) return { why: `${k.name} keeps only shiny Pokémon.` };
+    const r = await R.pokemon.livingSlot(g, k.dex, bytes, context);
+    if (r.error === 'generation') return { why: `${name} is not from a generation ${g} game. Put it in a generation ${g} save first.` };
+    if (r.error) return { why: `${k.name} has no slot for ${name}.` };
+    return { at: r.slot };
+  }
+  const holderOf = (k, at) => mons.find(m => m.bank === k.id && indexOf(m) === at);
+  let awaited = null;     // the empty living dex slot chosen, `{ bank, at }`, whose Pokémon the pane shows
 
   // WHAT WAITS FOR SAVE, read from the difference. The save's side reads
   // the boxes touched, and is kept until the next change to the save.
@@ -226,7 +272,7 @@
     const now = new Set(mons.map(m => m.id));
     return {
       banks: banks.some(k => made.has(k.id)) || kept.banks.some(w => inSupabase.has(w.id) && !banks.some(k => k.id === w.id))
-        || banks.some(k => { const w = kept.banks.find(x => x.id === k.id); return inSupabase.has(k.id) && (w.name !== k.name || w.boxes.some((n, i) => k.boxes[i] !== n)); }),
+        || banks.some(k => { const w = kept.banks.find(x => x.id === k.id); return inSupabase.has(k.id) && (w.name !== k.name || !sameKind(w.dex, k.dex) || w.boxes.some((n, i) => k.boxes[i] !== n)); }),
       added: mons.filter(m => !was.has(m.id)),
       out: kept.mons.filter(m => !now.has(m.id)),
       moved: mons.filter(m => { const w = was.get(m.id); return w && (w.bank !== m.bank || w.box !== m.box || w.slot !== m.slot); }),
@@ -261,9 +307,10 @@
     lines.push(...s.renamed.map(([was, now]) => [`${was} to ${now}`, `Box renamed in ${game}`]));
     for (const k of banks) {
       const w = inSupabase.has(k.id) ? kept.banks.find(x => x.id === k.id) : null;
-      if (!w) { if (made.has(k.id)) lines.push([k.name, 'New bank']); continue; }
+      if (!w) { if (made.has(k.id)) lines.push([k.name, k.dex ? 'New living dex' : 'New bank']); continue; }
       if (w.name !== k.name) lines.push([`${w.name} to ${k.name}`, 'Bank renamed']);
-      w.boxes.forEach((name, i) => { if (k.boxes[i] !== name) lines.push([`${name} to ${k.boxes[i]}`, `Box renamed in ${k.name}`]); });
+      if (!sameKind(w.dex, k.dex)) lines.push([k.name, 'Living dex switches changed']);
+      w.boxes.forEach((name, i) => { if (k.boxes[i] !== undefined && k.boxes[i] !== name) lines.push([`${name} to ${k.boxes[i]}`, `Box renamed in ${k.name}`]); });
     }
     for (const w of kept.banks) if (inSupabase.has(w.id) && !banks.some(k => k.id === w.id)) lines.push([w.name, 'Bank deleted']);
     if (s.changed && !s.added.length && !s.out.length && !s.moved.length && !s.renamed.length && !s.edits.length && !s.options.length) lines.push(['A box', `In a new order in ${game}`]);
@@ -296,9 +343,10 @@
     const pic = el('span', 'games-list__icon games-pk-lead');
     pic.append(icon('#m-pets', 20));
     const main = el('span', 'games-row__main');
-    main.append(el('span', 'games-list__name', k.name), el('span', 'games-row__sub', `${mons.filter(m => m.bank === k.id).length} Pokémon`));
+    main.append(el('span', 'games-list__name', k.name),
+      el('span', 'games-row__sub', k.dex ? `${counted(k)} of ${slotsOfDex(k).length}` : `${mons.filter(m => m.bank === k.id).length} Pokémon`));
     b.append(pic, main);
-    b.addEventListener('click', () => { bank = k; bankBox = 0; repick('bank'); draw(); });
+    b.addEventListener('click', () => { bank = k; bankBox = 0; awaited = null; repick('bank'); draw(); });
     li.append(b);
     return li;
   }
@@ -315,6 +363,23 @@
   function slotOf(side, item, n, fresh) {
     const p = side === 'bank' ? item?.p : item;
     const li = el('li');
+    const waits = !p && side === 'bank' && bank.dex ? slotsOfDex(bank)[bankBox * BANK_SLOTS + n] : null;
+    if (waits) {
+      // An empty living dex slot shows the Pokémon it waits for, greyed.
+      const gap = el('button', 'games-pk-slot games-pk-slot--empty games-pk-slot--awaited');
+      gap.type = 'button';
+      gap.dataset.side = side;
+      gap.dataset.slot = n;
+      const at = bankBox * BANK_SLOTS + n;
+      gap.setAttribute('aria-pressed', String(awaited?.bank === bank.id && awaited.at === at));
+      const words = `${slotName(waits)}, not held yet`;
+      gap.setAttribute('aria-label', words);
+      gap.title = words;
+      gap.append(face({ ...waits, form: waits.form ?? 0, shiny: bank.dex.shiny }, () => el('span', 'games-pk-slot__name', slotName(waits))));
+      gap.addEventListener('click', () => wait(at));
+      li.append(gap);
+      return li;
+    }
     if (!p) {
       const gap = el('span', 'games-pk-slot games-pk-slot--empty');
       gap.dataset.side = side;
@@ -341,7 +406,11 @@
     const list = shown[side];
     $(`games-pk-${side}-owner`).textContent = owner;
     $(`games-pk-${side}-name`).textContent = name;
-    $(`games-pk-${side}-count`).textContent = `${list.filter(Boolean).length} of ${list.length}`;
+    // A living dex's head counts the whole dex, and only what the games accept.
+    const dex = side === 'bank' && bank.dex;
+    const count = $(`games-pk-${side}-count`);
+    count.textContent = dex ? `${counted(bank)} of ${slotsOfDex(bank).length}` : `${list.filter(Boolean).length} of ${list.length}`;
+    count.title = dex ? 'Pokémon the games accept, of the whole living dex' : '';
     $(`games-pk-${side}-grid`).replaceChildren(...list.map((item, n) => slotOf(side, item, n, fresh(item, n))));
   }
 
@@ -350,8 +419,10 @@
     for (const m of mons) if (m.bank === bank.id && m.box === bankBox) shown.bank[m.slot] = m;
     // The party is six places, however many it holds.
     shown.save = chosen ? slotsOf(stop) : [];
+    // An awaited slot stays chosen while it is shown and still empty.
+    if (awaited && (awaited.bank !== bank.id || Math.floor(awaited.at / BANK_SLOTS) !== bankBox || holderOf(bank, awaited.at))) awaited = null;
     // A chosen Pokémon that is no longer there gives way to the first that is.
-    if (!picked || !pokemonAt(picked)) repick(chosen ? 'save' : 'bank');
+    if (!awaited && (!picked || !pokemonAt(picked))) repick(chosen ? 'save' : 'bank');
     if (picked) group = new Set([picked.slot, ...[...group].filter(n => shown[picked.side][n])]);
     const c = changes();
     const newInBank = new Set([...c.bank.added, ...c.bank.moved].map(m => m.id));
@@ -375,6 +446,7 @@
     const other = side === 'bank' ? 'save' : 'bank';
     picked = first(side) >= 0 ? { side, slot: first(side) } : first(other) >= 0 ? { side: other, slot: first(other) } : null;
     group = new Set(picked ? [picked.slot] : []);
+    awaited = null;
   }
   function show(to) { stop = to; repick('save'); draw(); }
   const stepSave = by => {
@@ -383,6 +455,7 @@
   };
   const stepBank = by => {
     bankBox = (bankBox + by + bank.boxes.length) % bank.boxes.length;
+    awaited = null;
     repick('bank');
     draw();
   };
@@ -400,10 +473,22 @@
       }
     } else group = new Set([n]);
     picked = { side, slot: n };
+    awaited = null;
     for (const b of $('games-pk-boxes').querySelectorAll('button.games-pk-slot')) {
       b.setAttribute('aria-pressed', String(isChosen(b.dataset.side, Number(b.dataset.slot))));
     }
     drawFoot(changes());
+    drawMon();
+  }
+  // An empty living dex slot chosen: the pane shows the Pokémon it waits for.
+  function wait(at) {
+    awaited = { bank: bank.id, at };
+    picked = null;
+    group = new Set();
+    drawFoot(changes());
+    for (const b of $('games-pk-boxes').querySelectorAll('button.games-pk-slot')) {
+      b.setAttribute('aria-pressed', String(b.dataset.side === 'bank' && bankBox * BANK_SLOTS + Number(b.dataset.slot) === at && !shown.bank[b.dataset.slot]));
+    }
     drawMon();
   }
   // The arrow keys go from one Pokémon to the next in its box, across a row
@@ -434,8 +519,8 @@
     IncompatibleSpecies: `${chosen.game} has no ${name}.`,
   }[error] ?? `${name} cannot go to ${chosen.game}: the games have no way there.`);
   const say = text => { said = text; draw(); };
-  // Out of the save's box shown, or a copy of it, into the bank's at `at`.
-  function saveToBank(slot, p, at, copy) {
+  // Out of the save's box shown, or a copy of it, into the bank's box `box` at `at`.
+  function saveToBank(slot, p, box, at, copy) {
     const open = chosen.open;
     const bytes = open.read(stop, slot);
     const facts = open.detail(stop, slot);
@@ -445,18 +530,18 @@
       edited();
       if (cleared.error) return cleared;
     }
-    return intoBank(bytes, facts, p, at, copy);
+    return intoBank(bytes, facts, p, box, at, copy);
   }
-  // A save's Pokémon, by its bytes, into the bank's box shown at `at`. One
+  // A save's Pokémon, by its bytes, into the bank's box `box` at `at`. One
   // that came from the bank before Save is the bank's own again.
-  function intoBank(bytes, facts, p, at, copy) {
+  function intoBank(bytes, facts, p, box, at, copy) {
     const key = hex(bytes);
     const back = copy ? null : arrived.get(key);
     if (back) {
       arrived.delete(key);
-      mons.push(Object.assign(back, { bank: bank.id, box: bankBox, slot: at }));
+      mons.push(Object.assign(back, { bank: bank.id, box, slot: at }));
     } else {
-      mons.push({ id: crypto.randomUUID(), bank: bank.id, box: bankBox, slot: at, data: bytes, context: chosen.info.context,
+      mons.push({ id: crypto.randomUUID(), bank: bank.id, box, slot: at, data: bytes, context: chosen.info.context,
         game: chosen.game.slice(0, 20), p: { ...p, locked: false }, facts: facts.error ? null : facts });
     }
     return { slot: at };
@@ -484,7 +569,7 @@
       else Object.assign(item.row, { box: bankBox, slot: to.slot });
       return { slot: to.slot };
     }
-    if (to.side === 'bank') return saveToBank(item.slot, item.p, to.slot, copy);
+    if (to.side === 'bank') return saveToBank(item.slot, item.p, to.box ?? bankBox, to.slot, copy);
     touch(stop);
     const moved = chosen.open.move(stop, item.slot, stop, to.slot);
     edited();
@@ -502,6 +587,7 @@
     if (!copy && from === 'save' && to === 'bank' && stop === PARTY
       && !shown.save.some((p, n) => p && !p.egg && !slots.includes(n))) { say(whyNot('last')); return; }
     const items = slots.map(slot => ({ slot, p: pokemonAt({ side: from, slot }), row: from === 'bank' ? shown.bank[slot] : null }));
+    if (to === 'bank' && bank.dex) { toDex(from, items, copy); return; }
     const size = shown[to].length;
     const gaps = [];
     for (let i = 0; i < size; i += 1) if (!shown[to][(at + i) % size]) gaps.push((at + i) % size);
@@ -524,12 +610,52 @@
     draw();
   }
 
+  // INTO A LIVING DEX, each Pokémon to its own slot, in whichever box that
+  // is. Each is asked first, so where one has no slot, or its slot is
+  // taken, the bar says why and none moves.
+  async function toDex(from, items, copy) {
+    if (from === 'bank') { say('In a living dex each Pokémon keeps its own slot.'); return; }
+    const k = bank;
+    const places = [];
+    for (const it of items) {
+      if (!copy && it.p.locked) { say(whyNot('locked', nameOf(it.p))); return; }
+      const place = await dexPlace(k, chosen.open.read(stop, it.slot), chosen.info.context, it.p);
+      if (place.why) { say(place.why); return; }
+      const holder = holderOf(k, place.at);
+      if (holder) { say(`${nameOf(it.p)}’s slot in ${k.name} holds ${nameOf(holder.p)}.`); return; }
+      if (places.includes(place.at)) { say(`Two of those chosen take the same slot in ${k.name}.`); return; }
+      places.push(place.at);
+    }
+    if (bank !== k) return;
+    // The last first, so a Game Boy list closing its gaps moves none still to go.
+    for (let i = items.length - 1; i >= 0; i -= 1) {
+      const at = places[i];
+      const r = cross(from, items[i], { side: 'bank', box: Math.floor(at / BANK_SLOTS), slot: at % BANK_SLOTS }, copy);
+      if (r.error) { say(whyNot(r.error, nameOf(items[i].p))); return; }
+    }
+    // The box of the first to land is shown, with those that landed in it chosen.
+    const first = Math.min(...places);
+    bankBox = Math.floor(first / BANK_SLOTS);
+    picked = { side: 'bank', slot: first % BANK_SLOTS };
+    group = new Set(places.filter(at => Math.floor(at / BANK_SLOTS) === bankBox).map(at => at % BANK_SLOTS));
+    draw();
+  }
+
   // A SWAP: one Pokémon dropped on another, each going to the other's place.
-  function swap(a, b) {
+  // In a living dex a swap is only between a Pokémon and one that takes
+  // the same slot, such as a better one of the same species.
+  async function swap(a, b) {
     said = null;
     if (!canTake(a.side) || !canTake(b.side)) return;
     const [pa, pb] = [pokemonAt(a), pokemonAt(b)];
     if (pa.locked || pb.locked) { say(whyNot('locked')); return; }
+    if (bank.dex && (a.side === 'bank' || b.side === 'bank')) {
+      if (a.side === b.side) { say('In a living dex each Pokémon keeps its own slot.'); return; }
+      const [inBank, inSave] = a.side === 'bank' ? [a, b] : [b, a];
+      const place = await dexPlace(bank, chosen.open.read(stop, inSave.slot), chosen.info.context, pokemonAt(inSave));
+      if (place.why) { say(place.why); return; }
+      if (place.at !== bankBox * BANK_SLOTS + inBank.slot) { say(`${nameOf(pokemonAt(inSave))} does not take ${nameOf(pokemonAt(inBank))}’s slot.`); return; }
+    }
     if (a.side === 'bank' && b.side === 'bank') {
       [shown.bank[a.slot].slot, shown.bank[b.slot].slot] = [b.slot, a.slot];
     } else if (a.side === 'save' && b.side === 'save') {
@@ -551,7 +677,7 @@
       edited();
       if (put.error) { say(whyNot(put.error, nameOf(row.p))); return; }
       leftBank(row, inSave.slot);
-      intoBank(bytes, facts, p, inBank.slot, false);
+      intoBank(bytes, facts, p, bankBox, inBank.slot, false);
     }
     picked = b;
     group = new Set([b.slot]);
@@ -568,6 +694,8 @@
     const t = dragging ? e.target.closest?.('.games-pk-slot') : null;
     if (!t || !canTake(t.dataset.side)) return null;
     const to = { side: t.dataset.side, slot: Number(t.dataset.slot), empty: t.classList.contains('games-pk-slot--empty'), t };
+    // A save's Pokémon let go anywhere in a living dex goes to its own slot.
+    if (to.side === 'bank' && bank.dex && picked?.side === 'save') to.empty = true;
     return to.empty || (chosenSlots().length === 1 && !isChosen(to.side, to.slot)) ? to : null;
   };
   boxes.addEventListener('dragstart', e => {
@@ -691,13 +819,14 @@
     const items = side === 'bank' ? [
       menuItem(menu, 'Choose all in this box', () => chooseAll('bank'), { off: empty }),
       menuItem(menu, 'Rename this box', () => askName({ title: 'Rename box', label: 'Box name', value: bank.boxes[bankBox], max: 20, done: name => renameBankBox(name) })),
-      menuItem(menu, chosen ? `Swap with ${chosen.game}’s box` : 'Swap with a save’s box', swapBoxes, { off: !chosen || party }),
+      menuItem(menu, chosen ? `Swap with ${chosen.game}’s box` : 'Swap with a save’s box', swapBoxes, { off: !chosen || party || Boolean(bank.dex) }),
+      ...(bank.dex ? [menuItem(menu, 'Change the living dex switches', () => openKind(bank))] : []),
       menuItem(menu, 'Rename this bank', () => askName({ title: 'Rename bank', label: 'Bank name', value: bank.name, max: 60, done: name => renameBank(name) })),
       menuItem(menu, 'Delete this bank', deleteBank, { danger: true, off: banks.length < 2 || mons.some(m => m.bank === bank.id) }),
     ] : [
       menuItem(menu, 'Choose all in this box', () => chooseAll('save'), { off: empty }),
       menuItem(menu, 'Rename this box', () => askName({ title: 'Rename box', label: 'Box name', value: chosen.info.boxes[stop], max: 16, done: name => renameSaveBox(name) }), { off: party || !chosen.info.named }),
-      menuItem(menu, `Swap with ${bank.name}’s box`, swapBoxes, { off: party }),
+      menuItem(menu, `Swap with ${bank.name}’s box`, swapBoxes, { off: party || Boolean(bank.dex) }),
       menuItem(menu, 'Open the bag', openBag),
       menuItem(menu, 'Edit the trainer', openTrainer),
       menuItem(menu, 'Open the Pokédex', openDex, { off: Boolean(chosen.open.dex().error) }),
@@ -716,7 +845,7 @@
   // save's, and every one of the save's to the bank's, each at its slot.
   function swapBoxes() {
     said = null;
-    if (!chosen || stop === PARTY) return;
+    if (!chosen || stop === PARTY || bank.dex) return;
     const inSave = shown.save.flatMap((p, slot) => (p ? [{ p, slot }] : []));
     const inBank = shown.bank.filter(Boolean);
     if (inSave.some(x => x.p.locked)) { say(whyNot('locked')); return; }
@@ -729,7 +858,7 @@
       if (no) { say(whyNot(no, nameOf(r.p))); return; }
     }
     mons = mons.filter(m => !inBank.includes(m));
-    for (const x of [...inSave].reverse()) saveToBank(x.slot, x.p, x.slot, false);
+    for (const x of [...inSave].reverse()) saveToBank(x.slot, x.p, bankBox, x.slot, false);
     for (const r of inBank) bankToSave(r, r.slot);
     grow(bank);
     repick('bank');
@@ -785,20 +914,101 @@
     said = kept === name ? null : `${chosen.game} keeps a box name to ${r.name.length} letters: ${kept}.`;
     return null;
   }
-  $('games-pk-bank-new').addEventListener('click', () => {
-    let n = banks.length + 1;
-    while (taken(`Bank ${n}`)) n += 1;
-    askName({ title: 'New bank', label: 'Bank name', value: `Bank ${n}`, max: 60, done: name => {
-      if (taken(name)) return 'Another bank has that name.';
-      const k = { id: crypto.randomUUID(), name, boxes: ['Box 1'], position: Math.max(-1, ...banks.map(x => x.position)) + 1 };
-      banks.push(k);
-      made.add(k.id);
-      bank = k;
+  // A NEW BANK, or a living dex's switches changed: its name, what it keeps
+  // and the four switches, which only a living dex has.
+  const kindModal = $('games-pk-new-modal');
+  const SWITCHES = ['forms', 'genders', 'shiny', 'final'];
+  const switchOf = w => $(`games-pk-new-${w}`);
+  let changing = null;    // the living dex whose switches the dialog changes, or null for a new bank
+  let namedByHand = false;
+  const dexName = d => {
+    const on = [d.forms && 'forms', d.genders && 'genders', d.shiny && 'shiny', d.final && 'final evolutions'].filter(Boolean);
+    return `Generation ${d.generation} living dex${on.length ? `, ${on.join(', ')}` : ''}`;
+  };
+  const kindAsked = () => {
+    const generation = Number($('games-pk-new-kind').value);
+    return generation ? { generation, ...Object.fromEntries(SWITCHES.map(w => [w, switchOf(w).checked])) } : null;
+  };
+  const freeName = () => { let n = banks.length + 1; while (taken(`Bank ${n}`)) n += 1; return `Bank ${n}`; };
+  function drawKind() {
+    const d = kindAsked();
+    const box = $('games-pk-new-switches');
+    box.hidden = !d;
+    if (!changing && !namedByHand) $('games-pk-new-name').value = d ? dexName(d) : freeName();
+    $('games-pk-new-note').textContent = '';
+  }
+  function openKind(k = null) {
+    changing = k;
+    namedByHand = false;
+    $('games-pk-new-h').textContent = k ? 'Living dex switches' : 'New bank';
+    const kind = $('games-pk-new-kind');
+    kind.value = String(k?.dex.generation ?? 0);
+    kind.disabled = Boolean(k);
+    for (const w of SWITCHES) switchOf(w).checked = Boolean(k?.dex[w]);
+    $('games-pk-new-name').closest('.rux--form-item').hidden = Boolean(k);
+    drawKind();
+    window.Rux.modal.open(kindModal);
+    if (!k) $('games-pk-new-name').select();
+  }
+  $('games-pk-bank-new').addEventListener('click', () => openKind());
+  $('games-pk-new-kind').addEventListener('change', drawKind);
+  for (const w of SWITCHES) switchOf(w).addEventListener('change', drawKind);
+  $('games-pk-new-name').addEventListener('input', () => { namedByHand = true; });
+  // A generation keeps one living dex of each kind, the one on the page or
+  // one deleted on the page that Supabase still holds until Save.
+  const kindTaken = (d, k) => banks.find(x => x !== k && x.dex && sameKind(x.dex, d))
+    ?? kept.banks.find(w => inSupabase.has(w.id) && w.id !== k?.id && w.dex && sameKind(w.dex, d));
+  $('games-pk-new-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const note = $('games-pk-new-note');
+    const d = kindAsked();
+    const k = changing;
+    const other = d && kindTaken(d, k);
+    if (other) { note.textContent = banks.includes(other) ? `${other.name} is already that kind of living dex.` : 'A living dex of that kind is deleted but not saved yet. Save first.'; return; }
+    const slots = d ? await loadDex(d) : [];
+    if (k) {
+      if (sameKind(k.dex, d)) { window.Rux.modal.close(kindModal); return; }
+      if (!await changeKind(k, d, note)) return;
+    } else {
+      const name = $('games-pk-new-name').value.trim().replace(/\s+/g, ' ');
+      if (!name) { note.textContent = 'Type a name.'; return; }
+      if (taken(name)) { note.textContent = 'Another bank has that name.'; return; }
+      const made1 = { id: crypto.randomUUID(), name, position: Math.max(-1, ...banks.map(x => x.position)) + 1, dex: d,
+        boxes: Array.from({ length: d ? boxesFor(slots.length) : 1 }, (_, i) => `Box ${i + 1}`) };
+      banks.push(made1);
+      made.add(made1.id);
+      bank = made1;
       bankBox = 0;
       repick('bank');
-      return null;
-    } });
+    }
+    window.Rux.modal.close(kindModal);
+    said = null;
+    draw();
   });
+  // A living dex's switches changed: each of its Pokémon to its slot of the
+  // new kind, once none is left with no slot of its own, which are named
+  // to be moved out first.
+  async function changeKind(k, d, note) {
+    const moves = [];
+    const left = [];
+    for (const m of mons.filter(x => x.bank === k.id).sort((a, b) => indexOf(a) - indexOf(b))) {
+      const place = await dexPlace({ ...k, dex: d }, m.data, m.context, m.p);
+      if (place.why || moves.some(x => x.at === place.at)) left.push(`${nameOf(m.p)} in ${k.boxes[m.box]}`);
+      else moves.push({ m, at: place.at });
+    }
+    if (left.length) {
+      note.textContent = `Move ${left.length === 1 ? 'this' : 'these'} out of ${k.name} first, as the new kind has no slot ${left.length === 1 ? 'it fills' : 'they fill'}: ${left.join(', ')}.`;
+      return false;
+    }
+    const length = boxesFor((await loadDex(d)).length);
+    k.dex = d;
+    k.boxes = Array.from({ length }, (_, i) => k.boxes[i] ?? `Box ${i + 1}`);
+    for (const { m, at } of moves) Object.assign(m, { box: Math.floor(at / BANK_SLOTS), slot: at % BANK_SLOTS });
+    toWrite(k);
+    bankBox = Math.min(bankBox, length - 1);
+    repick('bank');
+    return true;
+  }
   function deleteBank() {
     if (banks.length < 2 || mons.some(m => m.bank === bank.id)) return;
     banks.splice(banks.indexOf(bank), 1);
@@ -914,6 +1124,9 @@
     legal.hidden = about.hidden = moves.hidden = !p;
     $('games-pk-out').hidden = !p || Boolean(editing) || !p.species;
     if (editing) about.hidden = moves.hidden = true;
+    $('games-pk-forms').hidden = $('games-pk-where').hidden = true;
+    paneDrawn += 1;
+    if (awaited) { drawAwaited(); return; }
     if (!p) {
       name.textContent = 'No Pokémon';
       art.replaceChildren(el('p', 'games-row__sub', 'These boxes are empty.'));
@@ -948,6 +1161,72 @@
     const known = f?.moves ?? [];
     moves.hidden = Boolean(editing) || !known.length;
     $('games-pk-moves-list').replaceChildren(...known.map(m => el('li', '', m)));
+    if (row && bank.dex && !bank.dex.forms && !p.egg) drawForms(p.species);
+  }
+
+  // A LIVING DEX IN THE PANE. Each part the engine is asked for is drawn
+  // only while the pane still shows what asked for it.
+  let paneDrawn = 0;
+  const lines = (name, list) => {
+    const row = el('div', 'games-about__row');
+    const dd = el('dd');
+    dd.append(...list.map(line => el('div', '', line)));
+    row.append(el('dt', '', name), dd);
+    return row;
+  };
+  // An empty slot: the Pokémon it waits for, where its box is, and where
+  // the account's games of the generation give it.
+  function drawAwaited() {
+    const x = slotsOfDex(bank)[awaited.at];
+    $('games-pk-name').textContent = slotName(x);
+    $('games-pk-art').replaceChildren(face({ ...x, form: x.form ?? 0, shiny: bank.dex.shiny }, () => document.createDocumentFragment()));
+    $('games-pk-about').hidden = false;
+    $('games-pk-facts').replaceChildren(fact('Pokédex', `No. ${String(x.species).padStart(3, '0')}`),
+      fact('Its slot', `${bank.boxes[Math.floor(awaited.at / BANK_SLOTS)]}, place ${awaited.at % BANK_SLOTS + 1}`),
+      fact('Held', bank.dex.shiny ? 'Not yet. Only a shiny one fills it.' : 'Not yet'));
+    if (!bank.dex.forms) drawForms(x.species);
+    drawWhere(x);
+  }
+  // With Forms off, the forms of a species held in the generation's saves
+  // and banks, and those missing.
+  async function drawForms(species) {
+    const ask = paneDrawn;
+    const g = bank.dex.generation;
+    const all = (await loadDex({ generation: g, forms: true, genders: false, final: false })).filter(x => x.species === species);
+    if (ask !== paneDrawn || all.length < 2) return;
+    const held = new Set(mons.filter(m => m.context === g && m.p.species === species && !m.p.egg).map(m => m.p.form));
+    for (const s of saves) {
+      if (!s.open || s.info.generation !== g) continue;
+      for (const box of [PARTY, ...s.info.boxes.keys()]) {
+        for (const q of box === PARTY ? s.open.party() : s.open.box(box)) if (q?.species === species && !q.egg) held.add(q.form);
+      }
+    }
+    const label = x => x.label || `Form ${x.form + 1}`;
+    const has = all.filter(x => held.has(x.form)).map(label);
+    const lacks = all.filter(x => !held.has(x.form)).map(label);
+    $('games-pk-forms-list').replaceChildren(fact('Held', has.join(', ') || 'None'), fact('Missing', lacks.join(', ') || 'None'));
+    $('games-pk-forms').hidden = false;
+  }
+  // Where each of the account's games of the generation gives a Pokémon.
+  const KIND = { wild: 'Wild', met: 'Met', trade: 'Traded in the game', egg: 'Hatched from an egg', event: 'An event gift' };
+  const foundOf = new Map();
+  async function drawWhere(x) {
+    const ask = paneDrawn;
+    const g = bank.dex.generation;
+    const list = $('games-pk-where-list');
+    const games = [...new Set(saves.filter(s => s.open && s.info.generation === g && CODES[s.game]).map(s => s.game))];
+    $('games-pk-where').hidden = false;
+    if (!games.length) { list.replaceChildren(fact('Games', `No game of generation ${g} is carried yet.`)); return; }
+    list.replaceChildren(fact('Games', 'Looking…'));
+    const found = await Promise.all(games.map(async game => {
+      const key = `${CODES[game]}/${x.species}`;
+      if (!foundOf.has(key)) foundOf.set(key, R.pokemon.found(CODES[game], x.species));
+      return [game, await foundOf.get(key)];
+    }));
+    if (ask !== paneDrawn) return;
+    const way = w => [KIND[w.kind] ?? w.kind, w.place, w.species !== x.species && `as ${w.name}`,
+      w.kind !== 'egg' && (w.min === w.max ? `level ${w.min}` : `levels ${w.min} to ${w.max}`)].filter(Boolean).join(' · ');
+    list.replaceChildren(...found.map(([game, ways]) => lines(game, ways.length ? ways.map(way) : ['Not in this game'])));
   }
 
   // THE EDITOR, in the pane in place of the facts: a field for each value
@@ -1432,7 +1711,8 @@
   async function loadBank() {
     const [rows, pokemon] = await Promise.all([B.banks(), B.pokemon()]);
     inSupabase = new Set(rows.map(k => k.id));
-    kept.banks = rows.length ? rows : [{ id: crypto.randomUUID(), name: 'Bank', boxes: ['Box 1'], position: 0 }];
+    kept.banks = rows.length ? rows : [{ id: crypto.randomUUID(), name: 'Bank', boxes: ['Box 1'], position: 0, dex: null }];
+    await Promise.all(rows.filter(k => k.dex).map(k => loadDex(k.dex)));
     kept.mons = await Promise.all(pokemon.map(async m => {
       const d = await R.pokemon.describe(m.data, m.context);
       return { ...m, p: d.pokemon ?? UNREADABLE, facts: d.facts ?? null };
@@ -1515,7 +1795,7 @@
     return { card, emulator: onMac ? emulator : null };
   }
   async function writeBank(b) {
-    const same = k => { const w = kept.banks.find(x => x.id === k.id); return inSupabase.has(k.id) && w.name === k.name && w.boxes.join('\n') === k.boxes.join('\n'); };
+    const same = k => { const w = kept.banks.find(x => x.id === k.id); return inSupabase.has(k.id) && w.name === k.name && sameKind(w.dex, k.dex) && w.boxes.join('\n') === k.boxes.join('\n'); };
     for (const k of banks) if (!same(k)) await B.keepBank(k);
     await B.drop(b.out.map(m => m.id));
     await B.keep([...b.added, ...b.moved]);

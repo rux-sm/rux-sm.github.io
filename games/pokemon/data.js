@@ -8,9 +8,11 @@
    docs/database-access.md, keep each account to its own banks. The client
    is the account's, from /account.js.
 
-   `banks` is each bank with its boxes' names, in their order, and
-   `pokemon` every Pokémon of every bank, its bytes as bytes. `keepBank`
-   adds a bank or changes its name and boxes, and `dropBank` deletes one,
+   `banks` is each bank with its boxes' names, in their order, and its
+   `dex`, `{ generation, forms, genders, shiny, final }` for a living dex
+   and null for a free bank; `pokemon` every Pokémon of every bank, its
+   bytes as bytes. `keepBank` adds a bank or changes its name, boxes and
+   living dex, and `dropBank` deletes one,
    with any Pokémon it keeps. `keep` adds Pokémon and
    places ones already kept, all in one statement, so two may change
    places; `drop` takes Pokémon out by their ids.
@@ -37,14 +39,17 @@
 
   (window.Emu ??= {}).pokemonBank = {
     async banks() {
-      const { data, error } = await client.from('emu_pokemon_banks').select('id, name, boxes, position').order('position').order('created_at');
+      const { data, error } = await client.from('emu_pokemon_banks')
+        .select('id, name, boxes, position, dex_generation, dex_forms, dex_genders, dex_shiny, dex_final').order('position').order('created_at');
       fail(error);
-      return data;
+      return data.map(({ dex_generation: generation, dex_forms: forms, dex_genders: genders, dex_shiny: shiny, dex_final: final, ...k }) =>
+        ({ ...k, dex: generation ? { generation, forms, genders, shiny, final } : null }));
     },
     pokemon: async () => (await all(() => client.from('emu_pokemon').select('id, bank, box, slot, data, context, game').order('id')))
       .map(r => ({ ...r, data: bytesOf(r.data) })),
-    async keepBank({ id, name, boxes, position }) {
-      fail((await client.from('emu_pokemon_banks').upsert({ id, name, boxes, position }, { onConflict: 'id' })).error);
+    async keepBank({ id, name, boxes, position, dex }) {
+      fail((await client.from('emu_pokemon_banks').upsert({ id, name, boxes, position, dex_generation: dex?.generation ?? null,
+        dex_forms: Boolean(dex?.forms), dex_genders: Boolean(dex?.genders), dex_shiny: Boolean(dex?.shiny), dex_final: Boolean(dex?.final) }, { onConflict: 'id' })).error);
     },
     async keep(rows) {
       if (!rows.length) return;

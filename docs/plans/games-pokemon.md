@@ -50,7 +50,20 @@ the save as it stood being kept first.
 - **The page has the Library's three panes.** At the left the saves, a row
   for each game with its trainer's name, then the banks; in the middle two
   boxes, the bank's over the save's, as PKSM stands them; at the right the
-  chosen Pokémon, as the Library shows the chosen game.
+  chosen Pokémon, as the Library shows the chosen game: its picture at
+  three times its size, whether the games accept it, About and its moves.
+- **A box is six slots by five, each the picture's own size,** 68 by 56,
+  so no picture is scaled, and both boxes fit a 900px window with no
+  scrolling. A slot is a well in the page's colour, which every theme
+  stands its panes off. The chosen slot is ringed, a Pokémon the games
+  would not accept has the warning mark at its corner, and one moved since
+  the last Save a dot. A box's head names whose it is, its name between
+  two arrows, and how many it holds.
+- **The party is the first stop of the save's boxes,** before Box 1, so
+  each side is one grid and nothing else.
+- **The bar at the foot is the save's:** its name over what is not saved
+  yet, Save in the middle, and at its end Find, Duplicate, the options and
+  the pane's button.
 - **It follows PKSM's shape and mends what its users report.** Few
   sections and two boxes side by side stay. A Pokémon moves by dragging,
   the pointer needs no modes, Save says what it will change before it
@@ -125,8 +138,6 @@ None open.
 
 ## Tasks
 
-- [ ] Draw the page with invented Pokémon in Design: the three panes, a
-      box, a slot with its legality mark, the chosen Pokémon's pane.
 - [ ] Add the bank's table to `ruxio-apps`, read and written by its
       account alone, as a named migration rux has said yes to.
 - [ ] Build 1 for generations 1 to 5: saves at the left, boxes and party,

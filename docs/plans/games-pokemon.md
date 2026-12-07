@@ -17,6 +17,16 @@ the save as it stood being kept first.
 - **PKHeX's engine reads and writes every save,** run in the page as
   WebAssembly, because it already knows every game from Red to Legends Z-A
   and is still kept up, and a reader of our own would be years behind it.
+  It opens the emulators' saves of generations 1 to 6 as they are kept,
+  and moves a Pokémon forward with its legality checked.
+- **The engine is PKHeX.Core behind a small wrapper of our own,** built
+  with the .NET SDK, because PKHeX.Everywhere's package has no call to
+  empty a slot or fill a chosen one, which a bank needs.
+- **The engine is about 9 MB to download, once,** 29 MB unpacked, and the
+  browser keeps it. Most of it is PKHeX's own lists of every game's
+  Pokémon, so a wrapper of our own is no smaller.
+- **A save the engine cannot read is listed as not readable,** and nothing
+  is written to it.
 - **Nothing is reverse engineered.** PKSM, PKHeX and OpenHome are open
   source under GPL 3, and PKSM's own engine is a C++ copy of PKHeX's.
 - **The page has the Library's three panes.** At the left the saves, a row
@@ -77,8 +87,9 @@ the save as it stood being kept first.
 - **The helper needs no new call for the first build,** because it already
   hands the page a carried save's bytes and takes them back.
 - **Tests use empty saves the engine makes,** never a real one, because the
-  repository is public: a save written unchanged is the same bytes, and a
-  Pokémon moved to the bank and back is the same Pokémon.
+  repository is public: a save written twice is the same bytes both
+  times, since PKHeX tidies a Game Boy or DS save the first time it writes
+  one, and a Pokémon moved to the bank and back is the same Pokémon.
 
 ## Questions
 
@@ -86,11 +97,12 @@ None open.
 
 ## Tasks
 
-- [ ] Prove the engine in a page: open one save of each generation the
-      collection has, written back unchanged as the same bytes. Try
-      PKHeX.Everywhere's package first and a small wrapper of our own
-      around PKHeX.Core second, and keep the one that is smaller and
-      opens them all. Say how large the download is.
+- [ ] Build the wrapper around PKHeX.Core with the .NET SDK and prove it
+      on a copy of one save of each generation: read the boxes, empty a
+      slot, fill a slot, move forward, check legality, write.
+- [ ] Load the engine in a page with no bundler and time its start.
+- [ ] Open a Game Boy save and a DS save the engine has written in their
+      emulators, to see the games take what PKHeX tidied.
 - [ ] Read how a save that only the home server holds reaches the page,
       and write the decision here.
 - [ ] Have Sprites keep Pokémon in its library and write them to a
@@ -103,7 +115,8 @@ None open.
       the summary, the bank, Save with its list of changes and its card.
 - [ ] Add the engine's round trip and the bank's move to `npm run check`,
       on empty saves the engine makes.
-- [ ] Build 1 for generations 6 to 9, then Colosseum and XD.
+- [ ] Build 1 for generations 6 to 9, then Colosseum and XD, each proved
+      on a copy of a real save first.
 - [ ] Build 2: the Pokémon editor and the bag.
 - [ ] Build 3: event gifts, trainer and Pokédex, files and Showdown text.
 - [ ] Describe the section in `games/README.md` and add its licence and

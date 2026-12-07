@@ -104,6 +104,12 @@ the save as it stood being kept first.
   stays Apache 2.
 - **The helper needs no new call for the first build,** because it already
   hands the page a carried save's bytes and takes them back.
+- **The page opens only the saves Games carries,** because the carry
+  already keeps one copy of each in step between every Mac and Supabase,
+  and Supabase holds its bytes. A save only the home server holds is not
+  opened: the server sends games and never saves, and the scan only lists
+  its saves folder. Put in its emulator's folder on a Mac, such a save is
+  taken up by the next carry.
 - **Tests use empty saves the engine makes,** never a real one, because the
   repository is public: a Pokémon moved to the bank and back is the same
   Pokémon, in memory. PKHeX writes a whole file only from generation 5's
@@ -116,8 +122,6 @@ None open.
 
 ## Tasks
 
-- [ ] Read how a save that only the home server holds reaches the page,
-      and write the decision here.
 - [ ] Have Sprites keep Pokémon in its library and write them to a
       folder of `games/brand/`, named by number.
 - [ ] Draw the page with invented Pokémon in Design: the three panes, a

@@ -109,7 +109,9 @@ payment is typed twice.
 - **The card fee is a line of its own on the invoice, when the office adds
   it,** priced by `billing.js`'s fee, because that is how the office bills
   it; today it is typed as an Other line, which holds the trip back, so it
-  becomes a kind of quote line with its own item.
+  becomes a kind of quote line. It posts to an item of its own, Credit Card
+  Fee, a service on an income account, so the fees collected show beside
+  what the card processor charges.
 - **A line's quantity and rate go only when they make its amount to the
   cent,** because QuickBooks refuses any other and prints a rate to seven
   places; a quoted price three buses do not share evenly goes as its amount
@@ -201,8 +203,6 @@ payment is typed twice.
 - Does the invoice go to the customer from QuickBooks' own email, or from
   Missive as now? Recommended: Missive, with the PDF the scheduler filed, so
   the customer's thread stays in one place.
-- Which QuickBooks item does the card fee post to today? It is found by
-  that name for the first company, as the other four items are.
 
 ## Tasks
 
@@ -226,8 +226,8 @@ payment is typed twice.
       [scheduler-companies.md](scheduler-companies.md) settles, and answer
       Intuit's questionnaire for the real keys.
 - [ ] Read the moved company: whether invoice numbers carried on, the five
-      items' names, the custom fields' names, and that each `qb_name` finds
-      one customer.
+      items' names and a Credit Card Fee item, added if Desktop had none, the
+      custom fields' names, and that each `qb_name` finds one customer.
 - [ ] Fill `qb_id` from `qb_name`, add the Customers page's link and Add to
       QuickBooks, and drop `qb_name`.
 - [ ] Turn the QuickBooks page's Match to read QuickBooks, save `qb_id` on

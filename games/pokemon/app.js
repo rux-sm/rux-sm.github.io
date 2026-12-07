@@ -536,6 +536,8 @@
   boxes.addEventListener('dragstart', e => {
     const b = e.target.closest?.('button.games-pk-slot');
     if (!b?.draggable) return;
+    // A finger's hold is the page's own drag, below, and not the browser's.
+    if (held) { e.preventDefault(); return; }
     if (!isChosen(b.dataset.side, Number(b.dataset.slot))) pick(b.dataset.side, Number(b.dataset.slot));
     dragging = true;
     e.dataTransfer.effectAllowed = 'move';
@@ -561,6 +563,56 @@
     dragging = false;
     for (const t of boxes.querySelectorAll('.games-pk-slot--over')) t.classList.remove('games-pk-slot--over');
   });
+
+  // BY TOUCH, which a browser's own dragging does not reach on every phone:
+  // a finger held still on a Pokémon picks it up, with those chosen beside
+  // it, and is let go as a mouse is. A finger that moves first scrolls the
+  // page. The hold is a press's length, not a motion, so Carbon's durations
+  // do not set it.
+  const HOLD = 350;
+  let held = null;        // the finger on a Pokémon: where it went down, and whether it lifted
+  let swallow = false;    // the click a finger's drop sends after it
+  const letGo = () => {
+    clearTimeout(held?.timer);
+    held = null;
+    dragging = false;
+    for (const t of boxes.querySelectorAll('.games-pk-slot--over')) t.classList.remove('games-pk-slot--over');
+  };
+  boxes.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') return;
+    const b = e.target.closest?.('button.games-pk-slot');
+    if (!b?.draggable) return;
+    held = { x: e.clientX, y: e.clientY, lifted: false };
+    held.timer = setTimeout(() => {
+      if (!held) return;
+      held.lifted = true;
+      if (!isChosen(b.dataset.side, Number(b.dataset.slot))) pick(b.dataset.side, Number(b.dataset.slot));
+      dragging = true;
+      navigator.vibrate?.(10);
+    }, HOLD);
+  });
+  boxes.addEventListener('pointermove', e => {
+    if (!held) return;
+    if (!held.lifted) { if (Math.hypot(e.clientX - held.x, e.clientY - held.y) > 8) letGo(); return; }
+    for (const t of boxes.querySelectorAll('.games-pk-slot--over')) t.classList.remove('games-pk-slot--over');
+    targetOf({ target: document.elementFromPoint(e.clientX, e.clientY) ?? boxes })?.t.classList.add('games-pk-slot--over');
+  });
+  boxes.addEventListener('pointerup', e => {
+    if (!held?.lifted) { letGo(); return; }
+    const to = targetOf({ target: document.elementFromPoint(e.clientX, e.clientY) ?? boxes });
+    letGo();
+    swallow = true;
+    setTimeout(() => { swallow = false; });
+    if (!to) return;
+    if (to.empty) move(to.side, to.slot);
+    else swap(picked, to);
+  });
+  boxes.addEventListener('pointercancel', letGo);
+  // Once a Pokémon is picked up the finger moves it, not the page, and no
+  // menu of the browser's own opens under it.
+  boxes.addEventListener('touchmove', e => { if (held?.lifted) e.preventDefault(); }, { passive: false });
+  boxes.addEventListener('contextmenu', e => { if (held) e.preventDefault(); });
+  boxes.addEventListener('click', e => { if (swallow) { e.stopPropagation(); e.preventDefault(); } }, true);
 
   // Move sends the chosen Pokémon to the other box shown, Duplicate leaves
   // copies in the bank's, and Release lets the bank's go.

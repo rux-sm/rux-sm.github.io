@@ -53,6 +53,11 @@ the save as it stood being kept first.
   stands them; at the right the chosen Pokémon, as the Library shows the
   chosen game: its picture at three times its size, whether the games
   accept it, About and its moves.
+- **On a phone the saves and banks are one row across, over the boxes,**
+  each a picture and a name, so the boxes start near the top.
+- **A finger held still on a Pokémon for 350ms picks it up,** and a finger
+  that moves first scrolls, because a browser's own drag does not reach
+  a page on every phone.
 - **The page is `games/pokemon/index.html`, drawn by `app.js` and styled by
   `app.css` beside it,** with the Library's own sheet for the panes, and
   its own parts under `games-pk-`. It is a row in every Games page's menu.
@@ -179,9 +184,6 @@ None open.
 
 - [ ] Take a Pokémon out of a party and put one in, with the wrapper
       closing the party's gap as the games do.
-- [ ] On a phone, stand the saves and banks as one short row over the
-      boxes, where their list now pushes the boxes below the screen, and
-      move a Pokémon by a touch's drag as a mouse's does.
 - [ ] Add the engine's round trip and the bank's move to `npm run check`,
       on empty saves the engine makes.
 - [ ] Build 1 for generations 6 to 9, then Colosseum and XD, each proved

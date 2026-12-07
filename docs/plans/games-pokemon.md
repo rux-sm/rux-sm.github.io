@@ -18,7 +18,8 @@ the save as it stood being kept first.
   WebAssembly, because it already knows every game from Red to Legends Z-A
   and is still kept up, and a reader of our own would be years behind it.
   It opens the emulators' saves of generations 1 to 6 as they are kept,
-  and moves a Pokémon forward with its legality checked.
+  and moves a Pokémon forward with its legality checked. Red and Crystal
+  in mGBA and HeartGold in melonDS each continue from a save it wrote.
 - **The engine is PKHeX.Core behind a small wrapper of our own,**
   `games/pokemon/engine/Engine.cs`, built by
   `games/tools/build-pokemon.mjs` with the .NET SDK, because
@@ -115,8 +116,6 @@ None open.
 
 ## Tasks
 
-- [ ] Open a Game Boy save and a DS save the engine has written in their
-      emulators, to see the games take what PKHeX tidied.
 - [ ] Read how a save that only the home server holds reaches the page,
       and write the decision here.
 - [ ] Have Sprites keep Pokémon in its library and write them to a

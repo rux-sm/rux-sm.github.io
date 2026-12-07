@@ -5,7 +5,8 @@
 // as draft-fields.js checks them, a trip's gaps as Departures and the to-do
 // list read them, and a phone number as phone.js writes it. It joins phone.js
 // alone into scheduler/quote-request/rules.ts the same way, for the website's
-// quote form. Each file runs as the page runs it, against a `window` of its
+// quote form, and the quote's lines into scheduler/quickbooks/rules.ts, so an
+// invoice names the lines the customer's printed quote does. Each file runs as the page runs it, against a `window` of its
 // own, which the function imports. `npm run build` writes both; `--check`
 // says whether the committed copies are the files as they are now.
 //
@@ -20,7 +21,11 @@ const SCHEDULER = resolve(fileURLToPath(import.meta.url), '..', '..');
 const OUTPUTS = [
   { out: join('connector', 'rules.ts'), files: () => FILES },
   { out: join('quote-request', 'rules.ts'), files: () => ['phone.js'] },
+  { out: join('quickbooks', 'rules.ts'), files: () => QUOTE_FILES },
 ];
+
+// The printed quote's lines, in the order index.html loads them.
+export const QUOTE_FILES = ['past-midnight.js', 'quote-text.js', 'trip-shape.js', 'saved-quote.js'];
 
 // In the order index.html loads them, each after the files it reads.
 export const FILES = [

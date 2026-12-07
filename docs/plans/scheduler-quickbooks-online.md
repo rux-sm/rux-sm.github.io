@@ -67,9 +67,10 @@ payment is typed twice.
   and secret are the same for every company, so they are function secrets
   set in the dashboard.
 - **The function builds the invoice with the pages' own rules,**
-  `scheduler/quickbooks/rules.ts`, joined from `trip-shape.js`,
-  `quote-text.js`, `saved-quote.js` and `billing.js` by a build tool, as the
-  connector's `rules.ts` is, so the quote's words have one copy.
+  `scheduler/quickbooks/rules.ts`, joined from `past-midnight.js`,
+  `quote-text.js`, `trip-shape.js` and `saved-quote.js` by a build tool, as
+  the connector's `rules.ts` is, so the quote's words have one copy;
+  `billing.js` joins them when payments are read back.
 - **A practice connection never writes a trip.** The connection says whether
   it is the practice company or the real one, and against the practice one
   Create shows what QuickBooks made and saves nothing.
@@ -103,7 +104,12 @@ payment is typed twice.
   words, a quantity, a price. A trip with no lines gets a Bus Rental line
   from its quoted price, one per leg on a split trip, as the quote prints.
 - **A description goes in whole.** QuickBooks Online keeps 4,000 characters
-  of a line, so the cutting the file export does for Desktop goes away.
+  of a line, and its line breaks, so the cutting the file export does for
+  Desktop goes away.
+- **A line's quantity and rate go only when they make its amount to the
+  cent,** because QuickBooks refuses any other and prints a rate to seven
+  places; a quoted price three buses do not share evenly goes as its amount
+  alone, which prints no quantity or rate.
 - **QuickBooks numbers the invoice.** The function sends no number and saves
   the one QuickBooks gives, so the Next invoice number setting and the list
   that orders the numbers both go.
@@ -196,9 +202,10 @@ payment is typed twice.
 
 ## Tasks
 
-- [ ] Build the invoice from `saved-quote.js` in the function, and settle in
-      the practice company how a no-tax line, a discount, a line break in a
-      description and a repeated create each come out.
+- [ ] Add the Settings page's choice of QuickBooks item for each kind of
+      line and of the PO custom field, kept in a `settings` row, in place of
+      `invoice.ts`'s item names, and try the custom field in the practice
+      company.
 - [ ] Put the invoice's preview and Create on the bar menu's Invoice and the
       Billing tab's Invoices row, with the PDF filed on the trip.
 - [ ] Read invoices and payments back: the Billing tab's ask, the nightly

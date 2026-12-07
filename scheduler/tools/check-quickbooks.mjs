@@ -3,8 +3,10 @@
 // ask, the address Connect sends the browser to, the signed state the
 // callback takes back and the ones it refuses, the row a connection saves,
 // a key renewed when it is old and the new refresh key kept, a company that
-// must be allowed again, and Disconnect. The handler is TypeScript with no
-// imports; its types are taken off and the rest is run as a module.
+// must be allowed again, and Disconnect; and a trip as the invoice QuickBooks
+// is sent, from the printed quote's lines in rules.ts, and the trips held back.
+// The handler and the invoice are TypeScript with no imports; their types are
+// taken off and the rest is run as a module.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -16,11 +18,15 @@ process.removeAllListeners('warning');
 // The handler logs Intuit's refusals, which the cases below make on purpose.
 console.warn = () => {};
 
-const source = readFileSync(new URL('../quickbooks/handler.ts', import.meta.url), 'utf8');
 const scratch = mkdtempSync(join(tmpdir(), 'check-quickbooks-'));
-const file = join(scratch, 'handler.mjs');
-writeFileSync(file, stripTypeScriptTypes(source));
-const { accessFor, API, AUTHORIZE, handle, readState, REVOKE, SCOPE, signState, TOKENS } = await import(pathToFileURL(file).href);
+async function load(name) {
+  const file = join(scratch, `${name}.mjs`);
+  writeFileSync(file, stripTypeScriptTypes(readFileSync(new URL(`../quickbooks/${name}.ts`, import.meta.url), 'utf8')));
+  return import(pathToFileURL(file).href);
+}
+const { accessFor, API, AUTHORIZE, handle, readState, REVOKE, SCOPE, signState, TOKENS } = await load('handler');
+const { invoiceOf, ITEM_NAMES } = await load('invoice');
+const { SchedulerSavedQuote: quote } = (await load('rules')).default;
 rmSync(scratch, { recursive: true, force: true });
 
 let failed = 0;
@@ -200,6 +206,64 @@ r = await post({ action: 'disconnect', realm: '1' }, { rows: [row()] });
 expect('a company not connected is not found', [r.status, r.table.size, r.calls.length], [404, 1, 0]);
 r = await post({ action: 'disconnect', realm: 'x' });
 expect('a company id that is not one is refused', [r.status, r.body], [400, { error: 'no-realm' }]);
+
+// ── the invoice ─────────────────────────────────────────────────────────────
+const ITEMS = { 'Bus Rental': '19', "Addt'l Driver": '20', Deductions: '21', Hotel: '22' };
+const quoteTrip = (more = {}) => ({
+  trip_ref: 900001, trip_type: 'round_trip', destination: 'Exampleville, TX', start_date: '2026-12-12', end_date: '2026-12-14',
+  customers: { name: 'Invented Unified School District', qb_id: '58' }, vehicle_type: null, quoted_price: 5000,
+  trip_legs: [{ id: 'leg', leg: 'outbound', kind: 'round_trip', start_date: '2026-12-12', end_date: '2026-12-14', bus_count: 3,
+    trip_routes: [{ id: 'route', position: 1 }] }],
+  trip_stops: [
+    { route_id: 'route', type: 'pickup', position: 0, address: '100 Invented Way, Sampletown, TX 78500' },
+    { route_id: 'route', type: 'stop', position: 1, depart_prev: '06:00' },
+    { route_id: 'route', type: 'return', position: 2, depart_prev: '18:00' },
+  ],
+  trip_assignments: [], trip_quote_lines: [], ...more,
+});
+const qline = (kind, quantity, cost, amount, more = {}) => ({ position: 0, kind, item: '', description: null, quantity, cost, amount, ...more });
+
+let built = invoiceOf(quoteTrip({ trip_quote_lines: [
+  qline('rental', 2, 1500, 3000),
+  qline('discount', 1, -200, -200, { position: 1, item: 'Deductions', description: 'Returning customer' }),
+] }), quote, ITEMS, '2026-12-07');
+expect('a trip is its customer, its day, its trip number, and the quote\'s lines',
+  [built.invoice?.CustomerRef, built.invoice?.TxnDate, built.invoice?.PrivateNote, built.total],
+  [{ value: '58' }, '2026-12-07', 'Trip 900001', 2800]);
+expect('a line goes with its item, quantity and rate when they make its amount',
+  built.invoice?.Line?.[0]?.SalesItemLineDetail, { ItemRef: { value: '19' }, Qty: 2, UnitPrice: 1500 });
+expect('a rental\'s words are the printed quote\'s, line breaks and all',
+  built.invoice?.Line?.[0]?.Description, quote.lines(quoteTrip({ trip_quote_lines: [qline('rental', 2, 1500, 3000)] }))[0].desc);
+expect('a discount is a negative line on Deductions',
+  [built.invoice?.Line?.[1]?.Amount, built.invoice?.Line?.[1]?.SalesItemLineDetail?.ItemRef, built.invoice?.Line?.[1]?.Description],
+  [-200, { value: '21' }, 'Returning customer']);
+expect('no line names tax', built.invoice?.Line?.some(l => 'TaxCodeRef' in l.SalesItemLineDetail), false);
+
+built = invoiceOf(quoteTrip(), quote, ITEMS, '2026-12-07');
+expect('a price that three buses do not share evenly goes as its amount alone',
+  [built.invoice?.Line?.length, built.invoice?.Line?.[0]?.Amount, built.invoice?.Line?.[0]?.SalesItemLineDetail],
+  [1, 5000, { ItemRef: { value: '19' } }]);
+built = invoiceOf(quoteTrip({ trip_type: 'dropoff_pickup', quoted_price: 1000.01, trip_legs: [
+  { id: 'drop', leg: 'outbound', kind: 'one_way', start_date: '2026-12-12', end_date: '2026-12-12', bus_count: 1, trip_routes: [{ id: 'r1', position: 1 }] },
+  { id: 'pick', leg: 'return', kind: 'one_way', start_date: '2026-12-14', end_date: '2026-12-14', bus_count: 1, trip_routes: [{ id: 'r2', position: 1 }] },
+] }), quote, ITEMS, '2026-12-07');
+expect('a drop-off and pickup is two rentals sharing the price to the cent', [built.lines?.map(l => l.amount), built.total], [[500.01, 500], 1000.01]);
+expect('a long description is cut to what QuickBooks keeps',
+  invoiceOf(quoteTrip({ trip_quote_lines: [qline('rental', 1, 5000, 5000, { description: 'x'.repeat(5000) })] }), quote, ITEMS, '2026-12-07')
+    .lines?.[0]?.desc.length, 4000);
+expect('relief and second drivers both post to Addt\'l Driver', [ITEM_NAMES.relief, ITEM_NAMES.second_driver], ["Addt'l Driver", "Addt'l Driver"]);
+
+expect('a customer not linked to QuickBooks is held back',
+  invoiceOf(quoteTrip({ customers: { name: 'Invented Unified School District', qb_id: null } }), quote, ITEMS, '2026-12-07'),
+  { held: "Invented Unified School District isn't linked to a QuickBooks customer" });
+expect('an Other line is held back',
+  invoiceOf(quoteTrip({ trip_quote_lines: [qline('rental', 1, 100, 100), qline('other', 1, 50, 50, { position: 1, item: 'Parking' })] }), quote, ITEMS, '2026-12-07'),
+  { held: 'its line "Parking" has no QuickBooks item' });
+expect('an item QuickBooks does not have is held back',
+  invoiceOf(quoteTrip({ trip_quote_lines: [qline('hotel', 1, 100, 100)] }), quote, { 'Bus Rental': '19' }, '2026-12-07'),
+  { held: 'QuickBooks has no item named Hotel' });
+expect('a trip with no price is held back',
+  invoiceOf(quoteTrip({ quoted_price: null }), quote, ITEMS, '2026-12-07'), { held: 'it has no price' });
 
 console.log(failed ? `\n  ${failed} fault(s) in quickbooks` : '');
 process.exit(failed ? 1 : 0);

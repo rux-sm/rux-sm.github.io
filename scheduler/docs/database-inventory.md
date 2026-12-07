@@ -409,4 +409,8 @@ are the app's, and `QUICKBOOKS_ENVIRONMENT` is `production` for its real keys
 and anything else for its development keys; without the first two it answers
 `no-key`. It is deployed with Verify JWT off, as §5 is, because Intuit's
 callback carries no log-in, and answers the site and its log-in preview.
+`invoice.ts` makes a trip's invoice from the printed quote's lines, which
+`rules.ts` joins from the pages' rule files, and holds back a trip whose
+customer has no `qb_id`, whose line has no QuickBooks item, or with no price;
+no action sends one yet.
 `scheduler/tools/check-quickbooks.mjs` runs it against a stand-in Intuit.

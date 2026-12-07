@@ -8,7 +8,8 @@
 //   is parsed as the module it is.
 //   Every import names one exact version. A range bundles whatever it has
 //   come to mean on the day of a deploy, which nobody tried.
-//   The connector's rules are the pages' rule files as they are now.
+//   The connector's rules, and the quote form's and QuickBooks' own, are the
+//   pages' rule files as they are now.
 //   connector/rules.ts is built from them, and a stale copy answers Claude
 //   by rules the pages no longer keep. It is run, too: each rule it hands
 //   the connector is there.
@@ -66,7 +67,7 @@ try {
 } finally { rmSync(scratch, { recursive: true, force: true }); }
 
 // ── the connector's rules are the pages' ────────────────────────────────────
-const { build, FILES } = await import('./build-connector-rules.mjs');
+const { build, FILES, QUOTE_FILES } = await import('./build-connector-rules.mjs');
 const rulesPath = join(SCHEDULER, 'connector', 'rules.ts');
 let rulesNow = '';
 try { rulesNow = readFileSync(rulesPath, 'utf8'); } catch { /* said below */ }
@@ -74,6 +75,9 @@ if (rulesNow !== build()) fail('scheduler/connector/rules.ts is not the rule fil
 let quoteRulesNow = '';
 try { quoteRulesNow = readFileSync(join(SCHEDULER, 'quote-request', 'rules.ts'), 'utf8'); } catch { /* said below */ }
 if (quoteRulesNow !== build(['phone.js'])) fail('scheduler/quote-request/rules.ts is not phone.js as it is; run npm run build');
+let invoiceRulesNow = '';
+try { invoiceRulesNow = readFileSync(join(SCHEDULER, 'quickbooks', 'rules.ts'), 'utf8'); } catch { /* said below */ }
+if (invoiceRulesNow !== build(QUOTE_FILES)) fail('scheduler/quickbooks/rules.ts is not the quote\'s rule files as they are; run npm run build');
 const wanted = { SchedulerPhone: ['format', 'problem'], SchedulerDraftFields: ['FIELDS', 'problems'], SchedulerBilling: ['placeholder'], SchedulerFollowUp: ['today'],
   SchedulerLegFacts: ['readBasics'], SchedulerToDo: ['read', 'rows', 'handed', 'KINDS'], SchedulerDepartures: ['readDay', 'readTrip', 'gapWords', 'prepDays'] };
 const rulesDir = mkdtempSync(join(tmpdir(), 'check-connector-rules-'));

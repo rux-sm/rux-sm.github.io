@@ -185,7 +185,16 @@ the save as it stood being kept first.
 
 ## Questions
 
-None open.
+- **Where is a Pokémon edited?** Proposed: in the right pane, where its
+  facts are now; an Edit button turns them into fields, and Save writes
+  them with the rest.
+- **May an edit make a Pokémon the games would not accept?** Proposed:
+  the fields offer only what the games allow where PKHeX can tell, such
+  as the moves it can learn and its species' abilities, and anything
+  else is allowed with the warning mark, as PKHeX does.
+- **Are the bank's Pokémon edited?** Proposed: no; the bank keeps each
+  Pokémon's bytes as its game made them, so one is put in a save to be
+  edited.
 
 ## Tasks
 

@@ -252,11 +252,11 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    canvas, at one and a half times its size in the row's picture, 48px
    for one that fills the canvas, beside its name over how many games it has. Under 56rem, where the pane stands
    over the games and a row each would push them out of sight, a console
-   is its drawing alone, at its own size on a 48px tile,
+   is its drawing alone, at its own size in a 48px square,
    as many a row as fit 12px apart, the room left over shared between
    them, its name read aloud only. The chosen one stands on the selected
-   layer, as a chosen playlist does, and in the narrow pane its tile also
-   takes Carbon's selected tile's 1px line, since the tile hides the row. One
+   layer, as a chosen playlist does, and in the narrow pane its square also
+   takes Carbon's selected tile's 1px line, so it shows among the others. One
    not set up is faded, and one being set up or removed fades on and off,
    here and in the console's logo, the only sign the helper gives of
    either; Carbon has no motion for it, and it is still where motion is
@@ -271,7 +271,10 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    three of a 2x screen's, never stretched to fill the picture as a
    playlist's is, and casts the covers' shadow on its pane, Carbon's shadow
    colour under its own shape: 2px down and 2px soft, lengths `zoom` scales
-   with the drawing, so each is divided by it. */
+   with the drawing, so each is divided by it. It stands on the pane
+   itself, with no fill behind it as a playlist's picture has, and its
+   shadow is not cut at the picture's edge. */
+.games-picker__console .games-list__icon { background: none; overflow: visible; }
 .games-list__icon .games-picker__art { inline-size: auto; block-size: auto; }
 .games-picker__art { --games-art-zoom: 1.5; display: block; zoom: var(--games-art-zoom); image-rendering: pixelated; filter: drop-shadow(0 calc(.125rem / var(--games-art-zoom)) calc(.125rem / var(--games-art-zoom)) var(--rux-shadow)); }
 .games-picker__word { font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); text-align: center; overflow: hidden; }
@@ -280,8 +283,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   .games-picker .games-picker__console { inline-size: 3rem; min-block-size: 3rem; padding: 0; }
   .games-picker__console .games-list__icon { inline-size: 3rem; block-size: 3rem; }
   .games-picker__console .games-picker__art { --games-art-zoom: 1; }
-  .games-picker__console:hover .games-list__icon { background: var(--rux-layer-hover-02); }
-  .games-picker__console[aria-pressed="true"] .games-list__icon { box-shadow: inset 0 0 0 1px var(--rux-layer-selected-inverse); background: var(--rux-layer-selected); }
+  .games-picker__console[aria-pressed="true"] .games-list__icon { box-shadow: inset 0 0 0 1px var(--rux-layer-selected-inverse); }
   .games-picker__console .games-row__main { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 .games-picker__console.games-kit--away > * { opacity: .45; }

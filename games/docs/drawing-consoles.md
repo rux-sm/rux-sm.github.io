@@ -8,8 +8,8 @@ A console's pixel drawing is a PNG in `brand/consoles/` named for its system
 as `R.SYSTEMS` in `app.js` names it: `snes.png`, `gba.png`, `psx.png`, drawn
 to be shown pixel for pixel in its own colours, the same in every theme.
 The Library shows it among its consoles, at one and a half times its size
-in a tile 56px wide and 48px tall, which a 32 by 32 drawing fills from top
-to bottom. You draw it in
+in a space 56px wide and 48px tall, which a 32 by 32 drawing fills from
+top to bottom, on the pane's own colour. You draw it in
 Sprites, the site's pixel editor at `/paint/`,
 in Sprites' palette, `paint/palette.json`. The drawing itself is kept in
 `paint/art/`, and Sprites writes the console's PNG from it, as

@@ -358,8 +358,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    --games-wall, as a music player's head is. The way is the scroll that
    brings the place's foot to the row's height from the wall's top. The logo
    fades as one, whole until 22% of the way, the player's figure for its
-   bar, and gone as the last of its room leaves the wall's top, 16px before
-   the row sticks, so the small logo follows it with no empty stretch. The
+   bar, and gone as the row sticks. Over the same scroll it moves down by
+   the room under it, so its foot leaves the wall's top as the row sticks
+   and the small logo follows it with no empty stretch. The
    place stays its flat tone, so its foot meets the band at the same straight
    edge all the way, as the player's does. Then the row rises to the wall's
    top: its fill is drawn from its top down, as much of it as stands within
@@ -380,7 +381,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   @supports (animation-timeline: scroll()) {
     .games-console--toned .games-games__scroll { scroll-timeline: --games-wall block; }
     .games-console--toned .games-console__logo { --games-way: calc(var(--games-place) - var(--games-head)); }
-    .games-console--toned .games-console__logo > * { animation: games-logo-out linear both; animation-timeline: --games-wall; animation-range: calc(var(--games-way) * .22) calc(var(--games-place) - var(--rux-spacing-05)); }
+    .games-console--toned .games-console__logo > * { animation: games-logo-out linear both, games-logo-slow linear both; animation-timeline: --games-wall; animation-range: calc(var(--games-way) * .22) var(--games-place), 0px var(--games-place); }
     .games-console--toned .games-games__head, .games-console--toned .games-games__head::after { background-image: linear-gradient(var(--games-tone), var(--games-tone)); background-repeat: no-repeat; background-size: 100% 0; animation: games-head-dock linear both; animation-timeline: --games-wall; animation-range: calc(var(--games-place) - var(--games-head)) var(--games-place); }
     .games-console--toned .games-games__head::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity 240ms cubic-bezier(0.2, 0, 1, 0.9); }
     .games-console--toned .games-games__head[data-stuck]::after { opacity: 0; transition: opacity 400ms cubic-bezier(0, 0, 0.38, 0.9); }
@@ -389,6 +390,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   }
 }
 @keyframes games-logo-out { 100% { opacity: 0; } }
+@keyframes games-logo-slow { 100% { translate: 0 calc((var(--games-place) - var(--games-logo-h)) / 2); } }
 @keyframes games-head-dock { 100% { background-size: 100% var(--games-head); } }
 /* WHAT THE WALL HOLDS, at its top from edge to edge and scrolling away
    with the covers, a place 112px tall, 80px under 56rem. A console's logo
@@ -420,15 +422,16 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-mark [data-mark="plain"] { display: none; }
 .games-console--toned .games-console__logo .games-mark [data-mark="plain"] { display: inline; }
 .games-console--toned .games-console__logo .games-mark [data-mark="colour"] { display: none; }
-.games-option--logo { position: relative; inline-size: 100%; block-size: 100%; padding: var(--rux-spacing-05); }
+.games-option--logo { --games-logo-h: min(calc(var(--games-place) - 2 * var(--rux-spacing-05)), calc(min(40rem, 100cqi - 2 * var(--rux-spacing-05)) / var(--games-mark-r-max, 1))); position: relative; inline-size: 100%; block-size: 100%; padding: var(--rux-spacing-05); }
 /* The logo is placed over its place, not laid out in it, so the place's
    size is the pane's and no logo's. Every logo is one height, so none
    stands shorter for being long: the height at which the longest logo,
    --games-mark-r-max, which library.js measures from the files, is 40rem
    wide, or the wall's width less 16px at each side where that is less;
    no taller than the place less 16px over and under it; and centred in
-   it. It starts 16px in, in line with the row and the covers under it. */
-.games-option--logo .games-mark { position: absolute; inset: 0 var(--rux-spacing-05); margin-block: auto; inline-size: calc(100% - 2 * var(--rux-spacing-05)); block-size: min(calc(100% - 2 * var(--rux-spacing-05)), calc(min(40rem, 100cqi - 2 * var(--rux-spacing-05)) / var(--games-mark-r-max, 1))); }
+   it. That height is --games-logo-h, which the logo's move as the wall
+   scrolls reads too. It starts 16px in, in line with the row and the covers under it. */
+.games-option--logo .games-mark { position: absolute; inset: 0 var(--rux-spacing-05); margin-block: auto; inline-size: calc(100% - 2 * var(--rux-spacing-05)); block-size: var(--games-logo-h); }
 .games-option--logo > .games-option__name { font-size: var(--rux-heading-04-font-size); font-weight: var(--rux-heading-04-font-weight); line-height: var(--rux-heading-04-line-height); letter-spacing: var(--rux-heading-04-letter-spacing); }
 /* A console not set up says so at the start of the row's end, in the
    secondary text colour, beside Set up, Design's small secondary button,

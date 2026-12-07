@@ -35,6 +35,10 @@ the save as it stood being kept first.
   how OpenHome loses nothing.
 - **A Pokémon moves within its generation and forward,** by the routes the
   games themselves allow, which is what PKHeX converts without guessing.
+  Moving back to an older game is not part of this plan.
+- **A Pokémon's picture is drawn in Sprites, as the consoles are,** because
+  the games' own art is Nintendo's and the repository is public. A slot
+  shows the Pokémon's name until its picture is drawn.
 - **Every write is guarded.** No save is written while its emulator runs.
   The save as it stood is kept as a card of its game first. The written
   save is read back by the engine before it takes the old one's place.
@@ -45,7 +49,7 @@ the save as it stood being kept first.
   | Build | What it holds | PKSM | PKHeX |
   | :--- | :--- | :--- | :--- |
   | 1 | Open a save; boxes and party; a Pokémon's summary; the legality mark | Storage, top screen | Box and Party tabs |
-  | 1 | The bank: move, swap a whole box, move a group, name a box, find by species or move | Storage | none; boxes are dumped to files |
+  | 1 | The bank: move, duplicate, swap a whole box, move a group, name a box, find by species or move | Storage | none; boxes are dumped to files |
   | 2 | Edit a Pokémon: level, nature, ability, item, moves, stats, shiny, nickname | Editor | the six editor tabs |
   | 2 | The bag | Bag | Items |
   | 3 | Event gifts from PKHeX's own list | Events | Mystery Gift Database |
@@ -80,15 +84,6 @@ the save as it stood being kept first.
   engine is, and a page built on it has to be. The rest of the site stays
   Apache 2. The other way is a reader of our own, for the Game Boy and
   Game Boy Advance games alone.
-- **Where do the Pokémon's pictures come from?** They are Nintendo's art.
-  They could be kept in the collection's bucket, as the covers are, where
-  only the account reads them, or drawn in Sprites, or the slots could show
-  names alone.
-- **Should a Pokémon be able to move back to an older game?** PKSM allows
-  it and PKHeX can, by copying what fits and dropping the rest. The first
-  build leaves it out.
-- **Is the first build the bank alone, with editing second?** That is the
-  order above.
 
 ## Tasks
 
@@ -99,6 +94,8 @@ the save as it stood being kept first.
       opens them all. Say how large the download is.
 - [ ] Read how a save that only the home server holds reaches the page,
       and write the decision here.
+- [ ] Have Sprites keep Pokémon in its library and write them to a
+      folder of `games/brand/`, named by number.
 - [ ] Draw the page with invented Pokémon in Design: the three panes, a
       box, a slot with its legality mark, the chosen Pokémon's pane.
 - [ ] Add the bank's table to `ruxio-apps`, read and written by its

@@ -82,8 +82,6 @@ domain.
       to `rux-sm.github.io`. Check with `dig` that they answer.
 - [ ] Forward ruxio.app: a proxied record for the bare name and `www`, and a
       redirect rule to `https://ruxio.net` keeping the path and query.
-- [ ] Add ruxio.net, keeping the old address, to the Geoapify key's allowed
-      addresses, which refuses it today.
 - [ ] Make `https://ruxio.net` the address each function answers a
       stranger with, and `quickbooks`' `HOME`, move their checks to it, and
       deploy each, `quote-request` only once the website plan deploys it.

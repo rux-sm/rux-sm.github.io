@@ -167,6 +167,7 @@ export type Answer = {
 
 // The pages that ask: the site, and its log-in preview.
 const ORIGINS = new Set([
+  'https://ruxio.net',
   'https://rux-sm.github.io',
   'http://localhost:8641',
 ])

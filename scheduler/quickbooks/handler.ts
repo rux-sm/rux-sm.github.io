@@ -41,6 +41,7 @@ const EARLY_MS = 5 * 60_000
 
 // The pages that ask: the site, and its log-in preview.
 export const ORIGINS = new Set([
+  'https://ruxio.net',
   'https://rux-sm.github.io',
   'http://localhost:8641',
 ])

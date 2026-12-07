@@ -41,6 +41,7 @@ export function ended(found: Found, today: string): boolean {
 
 // The pages that ask: the site, and rux-ui under it, and the two local servers.
 const ORIGINS = new Set([
+  'https://ruxio.net',
   'https://rux-sm.github.io',
   'http://localhost:8641',
   'http://localhost:8642',

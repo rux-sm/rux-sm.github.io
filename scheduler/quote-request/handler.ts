@@ -55,9 +55,10 @@ export type Deps = {
   today(): string
 }
 
-// The pages that post: the site at its GitHub address, at the company's
-// address with and without www, and its local server.
+// The pages that post: the site at ruxio.net and at its GitHub address, at the
+// company's address with and without www, and its local server.
 const ORIGINS = new Set([
+  'https://ruxio.net',
   'https://rux-sm.github.io',
   'https://escamillatourbuses.com',
   'https://www.escamillatourbuses.com',

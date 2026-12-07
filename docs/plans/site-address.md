@@ -45,6 +45,10 @@ domain.
 - **The switch is made in a quiet hour,** because from the moment GitHub is
   given the name until its certificate arrives, usually under an hour, an
   https link to the new address opens with a warning or not at all.
+- **The session makes the dashboard changes in rux's Chrome,** at
+  Cloudflare, GitHub, Supabase and Google, showing each before it is saved.
+- **The switch is made after hours,** when the office is closed and no driver
+  is on a trip.
 - **The site's own code changes after the switch, not before,** because a
   driver's link texted with the new address must find a site already there.
   In the gap the old links are sent, and they forward.
@@ -71,12 +75,6 @@ domain.
 - Should ruxui.app forward to ruxio.net, or be left to lapse? Nothing
   has ever used it.
 
-- Which day and hour is quiet for the office and the drivers? The switch
-  needs about an hour when nobody is on the Scheduler.
-- The changes at Cloudflare, GitHub, Supabase and Google are made in
-  dashboards. Does rux make them from a list, or does the session make them
-  in rux's Chrome, showing each before it is saved?
-
 ## Tasks
 
 - [ ] Verify ruxio.net for the rux-sm account in GitHub's Pages settings,
@@ -90,11 +88,9 @@ domain.
       widget, to the website's quote widget if it exists, to the Google Maps
       key's allowed pages, and to the database's list of addresses a log-in
       may return to.
-- [ ] Add `https://ruxio.net` to every function's list and to the address
-      each answers a stranger with: `driver-form`, `maintenance-status` and
-      its `samsara.ts`, `quote-request`, `samsara-miles`, `samsara-now`,
-      `samsara-share` and its `miles.ts`, and `trip-document-link`. Move
-      their checks to the new address and deploy each.
+- [ ] Make `https://ruxio.net` the address each function answers a
+      stranger with, and `quickbooks`' `HOME`, move their checks to it, and
+      deploy each, `quote-request` only once the website plan deploys it.
 - [ ] Add the address to Emu's `tools/serve-games.mjs` and the helper's
       `main.swift`, restart the home server and rebuild the helper.
 - [ ] In the quiet hour, give GitHub Pages the name for this repository,

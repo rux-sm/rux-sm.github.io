@@ -187,7 +187,7 @@ export function png(dataUrl: unknown): Uint8Array | null {
 }
 
 // The pages that ask: the site and the two local servers.
-const ORIGINS = new Set(['https://rux-sm.github.io', 'http://localhost:8641', 'http://localhost:8642'])
+const ORIGINS = new Set(['https://ruxio.net', 'https://rux-sm.github.io', 'http://localhost:8641', 'http://localhost:8642'])
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const TOKEN = /^[0-9a-f]{16,64}$/i
 

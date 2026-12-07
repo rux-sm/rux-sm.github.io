@@ -71,6 +71,7 @@ export type Deps = {
 
 // The pages that ask: the site, and its two local previews.
 const ORIGINS = new Set([
+  'https://ruxio.net',
   'https://rux-sm.github.io',
   'http://localhost:8640',
   'http://localhost:8641',

@@ -119,11 +119,11 @@ payment is typed twice.
 - **QuickBooks numbers the invoice.** The function sends no number and saves
   the one QuickBooks gives, so the Next invoice number setting and the list
   that orders the numbers both go.
-- **The PO number is a QuickBooks custom field the company picks,** the
-  first for this office, where Intuit's move
-  from Desktop puts it, since an Online invoice has no PO field of its own.
-  The buses and the booking contact take the other two, an Online invoice
-  having three.
+- **The PO number is a QuickBooks custom field the company picks** on
+  Settings, since an Online invoice has no PO field of its own: one of the
+  three older fields, or one from the newer Custom fields list, which Intuit
+  lists only to apps it approves, so Settings finds it on the company's latest
+  invoices that carry a value in it.
 - **The press shows the invoice before it is made:** customer, lines, total,
   and anything that holds it back. Create makes it, saves a `trip_invoices`
   row with `qb_id`, the number, the amount and the day, files QuickBooks' PDF
@@ -206,8 +206,6 @@ payment is typed twice.
 
 ## Tasks
 
-- [ ] Turn on a P.O. Number custom field in the practice company, which
-      Intuit's API cannot, and see Settings offer it and an invoice print it.
 - [ ] Add a Card fee kind of quote line to the Billing tab, at `billing.js`'s
       fee on the lines above it, printed on the quote and posted to its own
       item by `invoice.ts`.
@@ -218,14 +216,15 @@ payment is typed twice.
       proven by a payment received in the practice company.
 - [ ] The office moves its books to Online by the route chosen: a backup,
       then Desktop's Export to QuickBooks Online or the two lists brought in,
-      then the invoice form set up again with its three custom fields, PO
-      number first.
+      then the invoice form set up again with its custom fields, the PO
+      number's among them.
 - [ ] Write the Scheduler's own privacy and terms pages, at the address
       [scheduler-companies.md](scheduler-companies.md) settles, and answer
       Intuit's questionnaire for the real keys.
 - [ ] Read the moved company: whether invoice numbers carried on, the five
       items' names and a Credit Card Fee item, added if Desktop had none, the
-      custom fields' names, and that each `qb_name` finds one customer.
+      custom fields' names and that Settings offers the PO's, and that each
+      `qb_name` finds one customer.
 - [ ] Fill `qb_id` from `qb_name`, add the Customers page's link and Add to
       QuickBooks, and drop `qb_name`.
 - [ ] Turn the QuickBooks page's Match to read QuickBooks, save `qb_id` on

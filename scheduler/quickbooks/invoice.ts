@@ -9,7 +9,7 @@
 // posts to, and which of its custom fields holds the PO number, kept in the
 // `quickbooks-invoice-v1` settings row for the QuickBooks company it was made
 // in. `choiceOf` fills what the row leaves open from the company's own lists:
-// an item by the office's name for it, and the first custom field turned on.
+// an item by the office's name for it, and the first custom field it has.
 //
 // A TRIP IS HELD BACK, NEVER GUESSED: a customer not linked to a QuickBooks
 // customer, a line whose kind has no item chosen, as an Other line never
@@ -28,8 +28,10 @@
 //   Deductions item posts it.
 //   A line names no tax: QuickBooks gives each the tax code of its item, and
 //   the office's items carry none.
-//   A custom field keeps 31 characters and refuses a longer value, and takes
-//   one by its number whether or not the company has turned it on.
+//   A custom field refuses a value longer than it keeps: 31 characters in
+//   one of the three older fields, which takes a value by its number whether
+//   or not the company has turned it on, and 1,000 in one from the newer
+//   Custom fields list, which takes one by the id an invoice shows it by.
 //
 // QuickBooks numbers the invoice, and the trip's number is its private note.
 
@@ -43,9 +45,8 @@ export const CHOICES: { key: string; label: string; kinds: string[]; name: strin
   { key: 'card_fee', label: 'Card fee', kinds: ['card_fee'], name: 'Credit Card Fee' },
 ]
 
-// The most of a line's description, and of a custom field, QuickBooks keeps.
+// The most of a line's description QuickBooks keeps.
 export const DESCRIPTION_MAX = 4000
-export const FIELD_MAX = 31
 
 export type QuoteLine = {
   kind: string
@@ -65,9 +66,10 @@ export type Trip = {
   customers?: { name?: string | null; qb_id?: string | null } | null
 }
 
-// A QuickBooks item and a custom field, as the company lists them.
+// A QuickBooks item and a custom field, as the company lists them; `max` is
+// the most characters the field keeps.
 export type Item = { id: string; name: string }
-export type Field = { id: string; name: string }
+export type Field = { id: string; name: string; max: number }
 
 // What the `quickbooks-invoice-v1` row keeps: the company it was made in, an
 // item id for each choice, and the PO's custom field, '' for none.
@@ -114,8 +116,8 @@ export function invoiceOf(trip: Trip, quote: SavedQuote, choice: Choice, on: str
   const customer = String(trip.customers?.qb_id || '')
   if (!customer) return { held: `${name || 'Its customer'} isn't linked to a QuickBooks customer` }
   const po = String(trip.po_ref ?? '').trim()
-  if (po && choice.poField && po.length > FIELD_MAX) {
-    return { held: `its PO number is longer than the ${FIELD_MAX} characters QuickBooks keeps` }
+  if (po && choice.poField && po.length > choice.poField.max) {
+    return { held: `its PO number is longer than the ${choice.poField.max} characters QuickBooks keeps` }
   }
 
   const lines: Line[] = []

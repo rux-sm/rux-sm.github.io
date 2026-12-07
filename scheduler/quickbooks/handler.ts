@@ -20,7 +20,7 @@
 // nothing later writes a trip from it.
 //
 // THE COMPANY'S LISTS, its active items and the custom fields its invoices
-// have turned on, are `options`, with the choice the Settings page shows:
+// use, are `options`, with the choice the Settings page shows:
 // the `quickbooks-invoice-v1` row filled in by `invoice.ts`'s `choiceOf`,
 // which deps hands in so this file keeps no imports.
 
@@ -87,7 +87,7 @@ export type Deps = {
 type State = { u: string; o: string; e: number; n: string }
 
 type Item = { id: string; name: string }
-type Field = { id: string; name: string }
+type Field = { id: string; name: string; max: number }
 type Saved = { realm?: string | null; items?: Record<string, string | null>; po_field?: string | null }
 type Choice = { items: Record<string, Item | null>; poField: Field | null }
 
@@ -260,19 +260,37 @@ export async function itemsOf(deps: Deps, a: { token: string; realm: string; bas
     .sort((x, y) => x.name.localeCompare(y.name))
 }
 
-/* The custom fields the company's invoices have turned on, by their number:
-   QuickBooks keeps three, each a Use switch and a name in its sales forms
-   preferences. */
+/* The text custom fields the company's invoices use. The three older ones
+   are each a Use switch and a name in its sales forms preferences, by their
+   number. A field from the newer Custom fields list is listed only to apps
+   Intuit approves, so it is found where an invoice carries a value in it,
+   among the company's latest invoices, by the id the invoice shows. */
+export const OLDER_MAX = 31
+export const NEWER_MAX = 1000
+const LATEST = 200
+
 export async function fieldsOf(deps: Deps, a: { token: string; realm: string; base: string }): Promise<Field[]> {
-  const body = await ask(deps, a, 'preferences')
+  const q = encodeURIComponent(`select * from Invoice orderby MetaData.CreateTime desc maxresults ${LATEST}`)
+  const [body, latest] = await Promise.all([
+    ask(deps, a, 'preferences'),
+    ask(deps, a, 'query', `&query=${q}&include=enhancedAllCustomFields`),
+  ])
   const prefs = ((body?.Preferences?.SalesFormsPrefs?.CustomField ?? []) as any[]).flatMap(g => g?.CustomField ?? [])
   const value = (name: string) => prefs.find(p => p?.Name === `SalesFormsPrefs.${name}`)
-  const out: Field[] = []
+  const older: Field[] = []
   for (const n of [1, 2, 3]) {
     if (value(`UseSalesCustom${n}`)?.BooleanValue !== true) continue
-    out.push({ id: String(n), name: String(value(`SalesCustomName${n}`)?.StringValue || `Custom field ${n}`) })
+    older.push({ id: String(n), name: String(value(`SalesCustomName${n}`)?.StringValue || `Custom field ${n}`), max: OLDER_MAX })
   }
-  return out
+  const newer = new Map<string, Field>()
+  for (const inv of (latest?.QueryResponse?.Invoice ?? []) as any[]) {
+    for (const f of (inv?.CustomField ?? []) as any[]) {
+      const id = String(f?.DefinitionId ?? '')
+      if (f?.Type !== 'StringType' || !f?.StringValue || !id || ['1', '2', '3'].includes(id) || newer.has(id)) continue
+      newer.set(id, { id, name: String(f.Name || `Custom field ${id}`), max: NEWER_MAX })
+    }
+  }
+  return [...older, ...[...newer.values()].sort((x, y) => x.name.localeCompare(y.name))]
 }
 
 // ── the requests ────────────────────────────────────────────────────────────

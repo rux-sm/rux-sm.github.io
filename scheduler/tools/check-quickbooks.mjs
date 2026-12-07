@@ -65,6 +65,17 @@ const PREFS = { Preferences: { SalesFormsPrefs: { CustomField: [
     { Name: 'SalesFormsPrefs.SalesCustomName2', Type: 'StringType', StringValue: 'Unused' },
   ] },
 ] } } };
+// The latest invoices: a newer field by its id, the same again, an older field
+// by its number, an empty field, a number field, and a field named by none.
+const QB_INVOICES = [
+  { Id: '151', CustomField: [{ DefinitionId: '1000000001', Name: 'P.O. Number', Type: 'StringType', StringValue: '44568937' }] },
+  { Id: '150', CustomField: [{ DefinitionId: '1000000001', Name: 'P.O. Number', Type: 'StringType', StringValue: '0482' },
+    { DefinitionId: '1', Name: 'P.O. Number', Type: 'StringType', StringValue: '0482' }] },
+  { Id: '149', CustomField: [{ DefinitionId: '1000000002', Name: 'Dock', Type: 'StringType', StringValue: '' },
+    { DefinitionId: '1000000003', Name: 'Miles', Type: 'NumberType', NumberValue: 12 },
+    { DefinitionId: '1000000004', Name: 'Department', Type: 'StringType', StringValue: 'Band' }] },
+  { Id: '148' },
+];
 
 function parts({ staff = 'staff-1', rows = [], keyed = true, token = null, company = 'Practice Co', companyStatus = 200, saved = null, listStatus = 200 } = {}) {
   const table = new Map(rows.map(r => [r.realm_id, { ...r }]));
@@ -90,7 +101,11 @@ function parts({ staff = 'staff-1', rows = [], keyed = true, token = null, compa
           : new Response(JSON.stringify(t ?? { access_token: 'access-2', refresh_token: 'refresh-2', expires_in: 3600, x_refresh_token_expires_in: 8726400 }), { status: 200 });
       }
       if (url === REVOKE) return new Response('', { status: 200 });
-      if (url.includes('/query?')) return new Response(JSON.stringify({ QueryResponse: { Item: QB_ITEMS } }), { status: listStatus });
+      if (url.includes('/query?')) {
+        const invoices = decodeURIComponent(url).includes('from Invoice');
+        const answer = invoices ? { Invoice: QB_INVOICES } : { Item: QB_ITEMS };
+        return new Response(JSON.stringify({ QueryResponse: answer }), { status: listStatus });
+      }
       if (url.includes('/preferences?')) return new Response(JSON.stringify(PREFS), { status: listStatus });
       if (url.includes('/companyinfo/')) {
         return new Response(JSON.stringify({ CompanyInfo: { CompanyName: company } }), { status: companyStatus });
@@ -232,7 +247,8 @@ expect('a company id that is not one is refused', [r.status, r.body], [400, { er
 
 // ── the invoice ─────────────────────────────────────────────────────────────
 const LISTED = QB_ITEMS.filter(i => i.Type !== 'Category').map(i => ({ id: i.Id, name: i.Name }));
-const FIELDS = [{ id: '1', name: 'P.O. Number' }, { id: '3', name: 'Custom field 3' }];
+const FIELDS = [{ id: '1', name: 'P.O. Number', max: 31 }, { id: '3', name: 'Custom field 3', max: 31 },
+  { id: '1000000004', name: 'Department', max: 1000 }, { id: '1000000001', name: 'P.O. Number', max: 1000 }];
 const ITEMS = choiceOf(null, '9341', LISTED, FIELDS);
 const quoteTrip = (more = {}) => ({
   trip_ref: 900001, trip_type: 'round_trip', destination: 'Exampleville, TX', start_date: '2026-12-12', end_date: '2026-12-14',
@@ -269,6 +285,12 @@ expect('a PO longer than the field keeps is held back',
   { held: 'its PO number is longer than the 31 characters QuickBooks keeps' });
 expect('a long PO with no field chosen is no reason to hold the trip',
   'invoice' in invoiceOf(quoteTrip({ po_ref: 'P'.repeat(32) }), quote, { ...ITEMS, poField: null }, '2026-12-07'), true);
+expect('a newer field takes a PO by its id, up to the 1,000 characters it keeps',
+  invoiceOf(quoteTrip({ po_ref: 'P'.repeat(1000) }), quote, { ...ITEMS, poField: FIELDS[3] }, '2026-12-07').invoice?.CustomField?.[0]?.DefinitionId,
+  '1000000001');
+expect('a PO longer than a newer field keeps is held back',
+  invoiceOf(quoteTrip({ po_ref: 'P'.repeat(1001) }), quote, { ...ITEMS, poField: FIELDS[3] }, '2026-12-07'),
+  { held: 'its PO number is longer than the 1000 characters QuickBooks keeps' });
 expect('with no PO field chosen the PO is left off',
   'CustomField' in invoiceOf(quoteTrip({ po_ref: '0482' }), quote, { ...ITEMS, poField: null }, '2026-12-07').invoice, false);
 
@@ -302,7 +324,7 @@ expect('a trip with no price is held back',
 
 // ── the company's choice ────────────────────────────────────────────────────
 const ids = c => [Object.fromEntries(Object.entries(c.items).map(([k, v]) => [k, v?.id ?? null])), c.poField?.id ?? null];
-expect('with nothing saved each item is found by the office\'s name, and the PO is the first field turned on',
+expect('with nothing saved each item is found by the office\'s name, and the PO is the first field it has',
   ids(choiceOf(null, '9341', LISTED, FIELDS)), [{ rental: '19', driver: '20', hotel: '22', discount: '21', card_fee: null }, '1']);
 expect('a saved choice is kept',
   ids(choiceOf({ realm: '9341', items: { rental: '24' }, po_field: '3' }, '9341', LISTED, FIELDS))[0].rental, '24');
@@ -317,7 +339,10 @@ expect('names are matched whatever their case',
 r = await post({ action: 'options', realm: '9341' }, { rows: [row()], saved: { realm: '9341', items: { hotel: '24' }, po_field: '3' } });
 expect('options lists the items a line can name, not a category, by name',
   r.body.items?.map(i => i.name), ["Addt'l Driver", 'Bus Rental', 'Deductions', 'Hotel', 'Mileage']);
-expect('options lists the custom fields turned on, by their number and name', r.body.fields, FIELDS);
+expect('options lists the older fields turned on, then the newer text fields its latest invoices carry a value in, by name',
+  r.body.fields, FIELDS);
+expect('options asks for the latest invoices with their newer fields',
+  r.calls?.some(c => decodeURIComponent(c.url).includes('from Invoice orderby MetaData.CreateTime desc') && c.url.includes('include=enhancedAllCustomFields')), true);
 expect('options answers the choice the page shows, saved or found by name',
   r.body.chosen, { items: { rental: '19', driver: '20', hotel: '24', discount: '21', card_fee: null }, po_field: '3' });
 expect('options names each choice for the page', r.body.choices?.map(c => c.key), ['rental', 'driver', 'hotel', 'discount', 'card_fee']);

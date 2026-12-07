@@ -96,7 +96,7 @@
       [['', 'None'], ...fields.map(f => [f.id, f.name])], chosen.po_field ?? '');
     drawn = { realm: got.data.realm, selects, po: po.select };
     const note = fields.length ? null
-      : para('This company has no custom fields turned on for invoices, so the PO number is left off.', 'rux--form__helper-text');
+      : para('No custom field for the PO was found, so the PO number is left off. A field from QuickBooks\u2019 Custom fields list shows here once one of the company\u2019s latest invoices has a value in it.', 'rux--form__helper-text');
     choicesBox.replaceChildren(...rows, po.item, ...(note ? [note] : []),
       para('An item left as None chosen holds back the invoice of a trip with that kind of line.', 'rux--form__helper-text'));
   }

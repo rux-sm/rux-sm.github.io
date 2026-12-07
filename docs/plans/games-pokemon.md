@@ -283,8 +283,6 @@ None open.
 - [ ] Build 1 for Omega Ruby and Alpha Sapphire, generations 7 to 9,
       Colosseum and XD, each once a save of it is carried and proved on a
       copy of it first.
-- [ ] The engine's encounter call: where each of a game's species is
-      caught, given or traded for, from PKHeX's lists, with its tests.
 - [ ] The migration marking a bank a living dex, with its generation and
       switches.
 - [ ] The engine's living dex slots: a generation's species, forms,

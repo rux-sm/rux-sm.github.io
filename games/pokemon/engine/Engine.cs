@@ -126,6 +126,77 @@ public static partial class Engine
     [JSExport]
     public static void Close(int save) => Saves.Remove(save);
 
+    /// <summary>
+    /// Where a game gives a species, from PKHeX's own encounter lists: each
+    /// way once, with its `kind` (`wild`, `met` for one the game sets in
+    /// place or hands over, `trade` for one traded for in the game, `egg`,
+    /// or `event` for a gift from outside the game), the `species` it is
+    /// found as, which is an earlier one where it evolves into this, its
+    /// `place` where the game names one, and its levels. The game is named
+    /// as PKHeX names it, such as `RD` or `X`, because a Game Boy save does
+    /// not say which of its pair it is; one it has not is `{ error }`.
+    /// </summary>
+    [JSExport]
+    public static string Found(string game, int species) => Json(w =>
+    {
+        if (!Enum.TryParse<GameVersion>(game, out var version) || !version.IsValidSavedVersion())
+        { w.WriteString("error", "game"); return; }
+        if (!Templates.TryGetValue(version, out var sav)) Templates[version] = sav = BlankSaveFile.Get(version);
+        var pk = sav.BlankPKM;
+        pk.Species = (ushort)species;
+        var ways = new Dictionary<(string Kind, ushort Species, string Place), (byte Min, byte Max)>();
+        try
+        {
+            // PKHeX's search is limited to one of its own kinds at a time,
+            // which is how each way found knows its kind.
+            foreach (var (group, kind) in Kinds)
+            {
+                EncounterMovesetGenerator.PriorityList = [group];
+                foreach (var e in EncounterMovesetGenerator.GenerateEncounters(pk, new ushort[4], version))
+                {
+                    // PKHeX lists every game a Pokémon could have come from;
+                    // only this game's own, or those of its group, are its ways.
+                    if (e.Version != version && !e.Version.Contains(version)) continue;
+                    var place = kind == "egg" ? "" : Words.GetLocationName(false, e.Location, sav.Generation, e.Generation, e.Version);
+                    if (e.Location == 0 || place.StartsWith('(')) place = "";
+                    var key = (kind, e.Species, place);
+                    ways[key] = ways.TryGetValue(key, out var was)
+                        ? ((byte)Math.Min(was.Min, e.LevelMin), (byte)Math.Max(was.Max, e.LevelMax))
+                        : (e.LevelMin, e.LevelMax);
+                }
+            }
+        }
+        finally { EncounterMovesetGenerator.ResetFilters(); }
+        w.WriteStartArray("found");
+        foreach (var ((kind, from, place), (min, max)) in ways)
+        {
+            w.WriteStartObject();
+            w.WriteString("kind", kind);
+            w.WriteNumber("species", from);
+            w.WriteString("name", SpeciesName.GetSpeciesName(from, (int)LanguageID.English));
+            if (place.Length > 0) w.WriteString("place", place);
+            w.WriteNumber("min", min);
+            w.WriteNumber("max", max);
+            w.WriteEndObject();
+        }
+        w.WriteEndArray();
+    });
+
+    // An empty save of each game asked about, kept for the Pokémon blank in
+    // its game's format that PKHeX's encounter search starts from.
+    private static readonly Dictionary<GameVersion, SaveFile> Templates = [];
+
+    // PKHeX's kinds of encounter, in the order a way is listed, each with
+    // the word the page reads.
+    private static readonly (EncounterTypeGroup Group, string Kind)[] Kinds =
+    [
+        (EncounterTypeGroup.Slot, "wild"),
+        (EncounterTypeGroup.Static, "met"),
+        (EncounterTypeGroup.Trade, "trade"),
+        (EncounterTypeGroup.Egg, "egg"),
+        (EncounterTypeGroup.Mystery, "event"),
+    ];
+
     /// <summary>The game, its trainer and its boxes.</summary>
     [JSExport]
     public static string Info(int save) => Json(w =>

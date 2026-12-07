@@ -8,7 +8,8 @@
 // as the bank carries it, one refused where the games have no way, a
 // Pokémon edited, a bag changed, an event gift received, a Pokémon made
 // from a Showdown set and carried as a file, the trainer and the Pokédex
-// changed, a move it cannot learn named in its reasons, whether a game's
+// changed, where a game gives a species, a move it cannot learn named in
+// its reasons, whether a game's
 // boxes take names, a save written and read back the same,
 // and generation 7 signed and Brilliant Diamond hashed with the wrapper's
 // own AES and MD5.
@@ -188,6 +189,22 @@ for (const [game, { h, info, bytes }] of Object.entries(made)) {
   check(`${game}: forgotten`, mark('0', '0') === '00');
   J(E.SetDex(h, dex.seen, flag(dex.caught, 3, '1')));
   check(`${game}: caught is seen`, J(E.Dex(h)).seen[3] === '1');
+}
+
+// WHERE A GAME GIVES A SPECIES, from PKHeX's encounter lists: a wild one
+// at its place, one a game hands over, one found as an earlier species,
+// an egg, a version's own, and a game PKHeX has no name for.
+{
+  const found = (game, species) => J(E.Found(game, species)).found ?? [];
+  const has = (list, f) => list.some(x => Object.entries(f).every(([k, v]) => x[k] === v));
+  check('RD: Pikachu wild in Viridian Forest', has(found('RD', 25), { kind: 'wild', species: 25, place: 'Viridian Forest' }), found('RD', 25));
+  check('RD: Venusaur found as Bulbasaur', has(found('RD', 3), { species: 1, name: 'Bulbasaur' }), found('RD', 3));
+  check('RD: no wild Vulpix, which is Blue’s', !has(found('RD', 37), { kind: 'wild' }), found('RD', 37));
+  check('C: Chikorita handed over in New Bark Town', has(found('C', 152), { kind: 'met', place: 'New Bark Town' }), found('C', 152));
+  check('C: and hatched from an egg', has(found('C', 152), { kind: 'egg' }), found('C', 152));
+  check('HG: Lugia met at Whirl Islands', has(found('HG', 249), { kind: 'met', place: 'Whirl Islands', min: 70 }), found('HG', 249));
+  check('X: nothing of Omega Ruby’s', found('X', 6).every(x => x.place !== 'Battle Resort'), found('X', 6));
+  check('a game PKHeX has no name for', J(E.Found('Nope', 25)).error === 'game');
 }
 
 // A SAVE WRITTEN AND READ BACK. Of the empty saves generation 5's and

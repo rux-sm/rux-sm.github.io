@@ -11,7 +11,11 @@
    a Pokémon from its bytes alone, as a bank keeps it: `{ pokemon, facts }`.
    `showdown` is a Pokémon's bytes as a Showdown set, `toFile` as the file
    PKHeX and PKSM keep, `{ name, bytes }`, and `fromFile` reads such a file
-   to `{ context, bytes }` or `{ error }`.
+   to `{ context, bytes }` or `{ error }`. `found(game, species)` lists where
+   a game, named as PKHeX names it such as `RD`, gives a species: each way's
+   `kind`, `wild`, `met`, `trade`, `egg` or `event`, the `species` and `name`
+   it is found as, its `place` where the game names one, and its `min` and
+   `max` levels.
 
    A save: `info` is its game, trainer, play time and box names, with the
    `context` that says which game a Pokémon's bytes are from, the `box` the
@@ -107,5 +111,6 @@
     showdown: async (bytes, context) => (await start()).ToShowdown(bytes, context),
     toFile: async (bytes, context) => file(JSON.parse((await start()).ToFile(bytes, context))),
     fromFile: async (bytes, name) => file(JSON.parse((await start()).FromFile(bytes, name))),
+    found: async (game, species) => JSON.parse((await start()).Found(game, species)).found ?? [],
   };
 })();

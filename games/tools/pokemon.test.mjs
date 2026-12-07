@@ -9,7 +9,7 @@
 // Pokémon edited, a bag changed, an event gift received, a Pokémon made
 // from a Showdown set and carried as a file, the trainer and the Pokédex
 // changed, where a game gives a species, a living dex's slots and the slot
-// a Pokémon takes, a trade between two saves as the games trade, a move
+// a Pokémon takes, a trainer card, a trade between two saves as the games trade, a move
 // it cannot learn named in
 // its reasons, whether a game's
 // boxes take names, a save written and read back the same,
@@ -232,6 +232,30 @@ for (const [game, { h, info, bytes }] of Object.entries(made)) {
     check('RD: not in a final dex where it evolves', J(E.LivingSlot(1, false, false, true, bytes, info.context)).error === 'none');
     check('RD: not in another generation’s dex', J(E.LivingSlot(2, false, false, false, bytes, info.context)).error === 'generation');
   }
+}
+
+// THE TRAINER CARD of an empty save of each generation: the money and
+// the Pokédex's counts set and read back, every badge unearned, Johto's
+// and Kanto's in the games that have both, generation 3's by name, and no
+// start date while the adventure has none.
+{
+  const BADGES = { RD: 8, C: 16, R: 8, E: 8, FR: 8, D: 8, Pt: 8, HG: 16, B: 8, B2: 8, X: 8, OR: 8 };
+  for (const [game, count] of Object.entries(BADGES)) {
+    const h = E.Blank(game);
+    J(E.SetBag(h, JSON.stringify({ money: 1234 })));
+    const dex = J(E.Dex(h));
+    const mark = (text, n) => '1'.repeat(n) + text.slice(n);
+    J(E.SetDex(h, mark(dex.seen, 5), mark(dex.caught, 3)));
+    const card = J(E.Card(h));
+    check(`${game}: the card's money`, card.money === 1234, card);
+    check(`${game}: the card's Pokédex counts`, card.seen === 5 && card.caught === 3, card);
+    check(`${game}: ${count} badges, none earned`, card.badges === 0 && card.earned?.length === count && card.earned.every(b => !b.earned), card.earned);
+    check(`${game}: no start date while unset`, !('started' in card), card.started);
+  }
+  const names = game => J(E.Card(E.Blank(game))).earned.map(b => b.name).join();
+  check('R: its badges named', names('R') === 'Stone Badge,Knuckle Badge,Dynamo Badge,Heat Badge,Balance Badge,Feather Badge,Mind Badge,Rain Badge', names('R'));
+  check('FR: its badges named', names('FR').startsWith('Boulder Badge,Cascade Badge') && names('FR').endsWith('Earth Badge'), names('FR'));
+  check('C: no names PKHeX does not have', J(E.Card(E.Blank('C'))).earned.every(b => !('name' in b)));
 }
 
 // A TRADE between two empty saves, each with its own trainer, of Pokémon

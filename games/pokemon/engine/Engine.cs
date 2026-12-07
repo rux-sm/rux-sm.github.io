@@ -1187,6 +1187,76 @@ public static partial class Engine
         w.WriteNumber("seconds", sav.PlayedSeconds);
     });
 
+    /// <summary>
+    /// The trainer card's facts beyond Info and Trainer, each only where the
+    /// game keeps it: `money`; the badges as `badges`, the count earned,
+    /// and `earned`, one `{ earned, name }` for each badge in the game's
+    /// order, Johto's then Kanto's in Gold, Silver, Crystal, HeartGold and
+    /// SoulSilver, the name only where PKHeX has it, which is generation 3;
+    /// the Pokédex's `seen` and `caught` counts; and `started`, the date
+    /// the adventure began, from generation 4, left out while it is unset.
+    /// </summary>
+    [JSExport]
+    public static string Card(int save) => Json(w =>
+    {
+        var sav = Saves[save];
+        w.WriteNumber("money", sav.Money);
+        var (bits, count) = Badges(sav);
+        if (count > 0)
+        {
+            var names = BadgeNames(sav);
+            w.WriteNumber("badges", System.Numerics.BitOperations.PopCount((uint)bits));
+            w.WriteStartArray("earned");
+            for (var i = 0; i < count; i++)
+            {
+                w.WriteStartObject();
+                w.WriteBoolean("earned", (bits >> i & 1) != 0);
+                if (names?[i] is { } name) w.WriteString("name", name);
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+        }
+        if (sav.HasPokeDex)
+        {
+            w.WriteNumber("seen", sav.SeenCount);
+            w.WriteNumber("caught", sav.CaughtCount);
+        }
+        if (sav.Generation >= 4 && sav.SecondsToStart != 0)
+        {
+            DateUtil.GetDateTime2000(sav.SecondsToStart, out var date, out _);
+            w.WriteString("started", date.ToString("yyyy-MM-dd"));
+        }
+    });
+
+    // A save's badges, a bit for each in the game's order, and how many the
+    // game has; none for a game whose badges PKHeX does not read.
+    private static (int Bits, int Count) Badges(SaveFile sav) => sav switch
+    {
+        SAV1 s => (s.Badges, 8),
+        SAV2 s => (s.Badges, 16),
+        SAV3RS or SAV3E or SAV3FRLG => (((SAV3)sav).Badges, 8),
+        SAV4HGSS s => (s.Badges | s.Badges16 << 8, 16),
+        SAV4 s => (s.Badges, 8),
+        SAV5 s => (s.Misc.Badges, 8),
+        SAV6 s => (s.Badges, 8),
+        _ => (0, 0),
+    };
+
+    // The badges' names from PKHeX's labels of generation 3's event flags,
+    // "Received Stone Badge" for the flag of each, without a note in
+    // brackets after the name, or null.
+    private static string?[]? BadgeNames(SaveFile sav)
+    {
+        if (sav is not SAV3 s3 || sav is not (SAV3RS or SAV3E or SAV3FRLG)) return null;
+        var game = sav switch { SAV3E => "e", SAV3FRLG => "frlg", _ => "rs" };
+        var flags = new EventLabelCollection(game).Flag;
+        var start = s3.LargeBlock.BadgeFlagStart;
+        var names = new string?[8];
+        for (var i = 0; i < 8; i++)
+            names[i] = flags.FirstOrDefault(f => f.Index == start + i)?.Name.Replace("Received ", "").Split(" (")[0];
+        return names;
+    }
+
     /// <summary>Sets any of what Trainer gives.</summary>
     [JSExport]
     public static string SetTrainer(int save, string json) => Json(w =>

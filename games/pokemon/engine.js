@@ -51,7 +51,11 @@
    trainer receives it; `fromShowdown` is the bytes of a Pokémon made from
    a Showdown set, empty where the text is none; `trainer` is the trainer's
    name, gender, ID, secret ID and time played with the most each takes,
-   and `setTrainer` sets any of them; `dex` is each species' name and
+   and `setTrainer` sets any of them; `card` is the rest of a trainer
+   card, each only where the game keeps it: `money`, the count of
+   `badges` and `earned`, each badge `{ earned, name }` in the game's
+   order with its name where the engine has one, the Pokédex's `seen` and
+   `caught` counts, and the date the adventure `started`; `dex` is each species' name and
    whether it is seen and caught, a `1` or `0` a species in `seen` and
    `caught`, or `{ error: 'none' }`, and `setDex(seen, caught)` sets them;
    `trade(box, slot, other, toBox, toSlot)` trades the Pokémon in a slot to
@@ -109,6 +113,7 @@
     fromShowdown: text => E.FromShowdown(id, text),
     trainer: () => JSON.parse(E.Trainer(id)),
     setTrainer: trainer => JSON.parse(E.SetTrainer(id, JSON.stringify(trainer))),
+    card: () => JSON.parse(E.Card(id)),
     dex: () => JSON.parse(E.Dex(id)),
     setDex: (seen, caught) => JSON.parse(E.SetDex(id, seen, caught)),
     trade: (box, slot, other, toBox, toSlot) => JSON.parse(E.Trade(id, box, slot, other.id, toBox, toSlot)),

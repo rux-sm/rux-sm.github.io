@@ -207,27 +207,39 @@ stood being kept first.
   Brilliant Diamond's empty saves, so a save written twice being the same
   bytes is tested there, and by hand on copies of real saves for the rest.
 
-- **A living dex is a bank of its own for each generation,** one slot for
-  each species in the National Pokédex's order, 30 to a box as every
-  bank's are: 151 for generation 1, then 251, 386, 493, 649 and 721, and
-  later generations' as their games are read. It is a bank like any
-  other, kept in Supabase, filled by dragging, written by Save, and in
-  Find; it is made from the Banks head's add, which asks its generation,
-  and one generation has one.
-- **A living dex holds Pokémon from its generation's games,** so each is a
-  dex those games could show; one from an older game that the games carry
-  forward is put in a save of that generation first.
-- **A Pokémon let go anywhere in a living dex goes to its species' slot,**
-  any form of it, because a species is owned once any of its forms is;
-  where that slot is taken it is refused, and the page says what holds it.
-  The pane lists the forms held and missing.
-- **An empty slot shows its species, greyed,** and the pane says which of
-  the account's games of that generation give it, and where, from PKHeX's
-  own encounter lists, so the page invents no list of its own. The head
-  says how many it holds, such as 142 of 151.
-- **A bank row says whether it is a living dex, and of which generation,**
-  a new column of `emu_pokemon_banks` added by a named migration shown to
-  rux first, since every bank so far is a free one.
+- **A living dex is a bank of its own for a generation,** a slot for each
+  Pokémon its kind asks for in National Pokédex order, 30 to a box: the
+  standard kind's 151 for generation 1, then 251, 386, 493, 649 and 721.
+  It is a bank like any other, filled by dragging, written by Save and in
+  Find, made from the Banks head's add with its generation and kind, and
+  a generation has one of each kind.
+- **A living dex's kind is four switches, all off by default,** the
+  standard living dex most players keep; each one on makes a harder one:
+
+  | Switch | On, a slot for each | Whose facts |
+  | :--- | :--- | :--- |
+  | Forms | form a Pokémon keeps in a box, such as each Unown letter; not one that lasts only a battle | PKHeX's forms of the generation's games |
+  | Genders | gender, for a species that comes in both | PKHeX's gender ratios |
+  | Shiny | species, and only a shiny one fills it | the Pokémon's own bytes |
+  | Final evolutions | species that evolves no further, and no other | PKHeX's evolution rules |
+
+- **A living dex's switches can be changed later,** its Pokémon moving to
+  their new slots; one left with none, such as a Bulbasaur under Final
+  evolutions, is named and moved out first.
+- **A living dex holds Pokémon from its generation's games,** so one from
+  an older game is put in a save of that generation first.
+- **A living dex counts only Pokémon the games accept,** so its count is
+  earned by playing; one with the warning mark takes its slot uncounted.
+- **A Pokémon let go anywhere in a living dex goes to its own slot,** the
+  first its kind gives it, any form or gender where those switches are
+  off; where that slot is taken it is refused, and the page says what
+  holds it. With Forms off, the pane lists the forms held and missing.
+- **An empty slot shows the Pokémon it waits for, greyed,** and the pane
+  says which of the account's games give it, and where, from PKHeX's
+  encounter lists. The head says how many count, such as 142 of 151.
+- **A bank row says whether it is a living dex, its generation and its
+  switches,** new columns of `emu_pokemon_banks` added by a named
+  migration shown to rux first, since every bank so far is a free one.
 - **A trade is offered only between games that trade with each other,**
   because a move to a later generation is Pal Park or Poké Transporter in
   the games, not a trade, and stays an ordinary move here:
@@ -273,9 +285,13 @@ None open.
       copy of it first.
 - [ ] The engine's encounter call: where each of a game's species is
       caught, given or traded for, from PKHeX's lists, with its tests.
-- [ ] The migration marking a bank a living dex of a generation.
-- [ ] Living dex banks: made by generation, each species to its slot, the
-      greyed empty slots and where each is found.
+- [ ] The migration marking a bank a living dex, with its generation and
+      switches.
+- [ ] The engine's living dex slots: a generation's species, forms,
+      genders and final evolutions from PKHeX, with their tests.
+- [ ] Living dex banks: made by generation and kind, each Pokémon to its
+      slot, the count of accepted ones, the greyed empty slots and where
+      each is found, and switches changed later.
 - [ ] The engine's trade call: the evolution, held item and Everstone by
       PKHeX's rules, the trade counts, and its tests on empty saves.
 - [ ] Trade in the page, one way, and both ways in one Save.

@@ -326,7 +326,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    see-through at first and takes the logo's tone from its top down as it
    rises to the wall's top, filled whole once the logo is gone, with no
    shadow, as a music player's head does; in a playlist it takes the pane's
-   fill and Design's shadow. The row is laid from its end backwards and its
+   fill and Design's shadow. Stuck, either fill is 85% solid over a 12px
+   blur of the covers passing under it, the most see-through at which the
+   small logo keeps 3 to 1 over a white cover in every theme. The row is laid from its end backwards and its
    lines from the bottom up, so each part keeps its place, the small logo,
    then Show, then the row's end, and what has no room leaves in that order:
    the small logo first, then Show, onto a line over the row's end. The covers
@@ -376,7 +378,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    focus is not covered. Where the browser has no scroll timeline, or motion
    is reduced, the row takes the fill at once as it sticks, with nothing over
    it. */
-.games-console--toned .games-games__head { --frame-sticky-fill: var(--games-tone); }
+.games-games__head { --games-head-fill: var(--rux-layer-01); }
+.games-console--toned .games-games__head { --games-head-fill: var(--games-tone); }
+.games-games__head[data-stuck] { --frame-sticky-fill: color-mix(in srgb, var(--games-head-fill) 85%, transparent); -webkit-backdrop-filter: blur(.75rem); backdrop-filter: blur(.75rem); }
 .games-console--toned .games-games__head[data-stuck] { box-shadow: none; }
 @media (min-width: 42rem) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
@@ -385,6 +389,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
     .games-console--toned .games-console__logo > * { animation: games-logo-out linear both, games-logo-slow linear both; animation-timeline: --games-wall; animation-range: calc(var(--games-way) * .22) var(--games-place), 0px var(--games-place); }
     .games-console--toned .games-games__head, .games-console--toned .games-games__head::after { background-image: linear-gradient(var(--games-tone), var(--games-tone)); background-repeat: no-repeat; background-size: 100% 0; animation: games-head-dock linear both; animation-timeline: --games-wall; animation-range: calc(var(--games-place) - var(--games-head)) var(--games-place); }
     .games-console--toned .games-games__head::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity 240ms cubic-bezier(0.2, 0, 1, 0.9); }
+    .games-console--toned .games-games__head[data-stuck] { background-color: transparent; background-image: linear-gradient(var(--frame-sticky-fill), var(--frame-sticky-fill)); }
     .games-console--toned .games-games__head[data-stuck]::after { opacity: 0; transition: opacity 400ms cubic-bezier(0, 0, 0.38, 0.9); }
     .games-console--toned .games-games__head:has(:focus-visible)::after { opacity: 0; }
     .games-console--toned .games-games__head[data-stuck] :is(.games-console__badge, .games-show) { animation: none; }

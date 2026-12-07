@@ -6,7 +6,9 @@
 // the page makes: a Pokémon put in a box, moved to the party and back, the
 // party's last kept, two swapped, one carried by its bytes to a later game
 // as the bank carries it, one refused where the games have no way, a
-// Pokémon edited, a bag changed, a save written and read back the same,
+// Pokémon edited, a bag changed, an event gift received, a Pokémon made
+// from a Showdown set and carried as a file, the trainer and the Pokédex
+// changed, a save written and read back the same,
 // and generation 7 signed and Brilliant Diamond hashed with the wrapper's
 // own AES and MD5.
 
@@ -136,6 +138,52 @@ for (const [game, { h, info, bytes }] of Object.entries(made)) {
   }
 }
 
+// EVENT GIFTS, where PKHeX knows the game's, each received as the save's
+// trainer would. SHOWDOWN TEXT: a set made into a Pokémon of the game and
+// back. FILES: a Pokémon as PKHeX keeps one, read back. THE TRAINER and
+// THE POKÉDEX set and read back, a species seen, caught, then forgotten.
+const SET = 'Pikachu @ Light Ball\nLevel: 30\n- Thunder Shock\n- Growl';
+for (const [game, { h, info, bytes }] of Object.entries(made)) {
+  const gen = J(E.Info(h)).generation;
+  const gifts = J(E.Gifts(h)).gifts;
+  if (gen >= 4) {
+    check(`${game}: lists its event gifts`, gifts.length > 0 && gifts.every((g, i) => g.index === i && g.species > 0), gifts.length);
+    const gift = E.Gift(h, gifts.findIndex(g => !g.egg));
+    const r = J(E.Put(h, 10, 0, gift, info.context));
+    check(`${game}: a gift received`, r.ok && r.pokemon.species === gifts.find(g => !g.egg).species, r);
+  }
+  check(`${game}: no gift past its list`, E.Gift(h, gifts.length).length === 0);
+
+  const set = E.FromShowdown(h, SET);
+  const r = J(E.Put(h, 10, 2, set, info.context));
+  check(`${game}: a Showdown set made`, r.ok && r.pokemon.species === 25 && r.pokemon.level === 30, r);
+  check(`${game}: and given back as one`, E.ToShowdown(set, info.context).startsWith('Pikachu'), E.ToShowdown(set, info.context));
+  check(`${game}: text that is no set makes none`, E.FromShowdown(h, 'hello').length === 0);
+
+  const file = J(E.ToFile(bytes, info.context));
+  const read = J(E.FromFile(Uint8Array.from(Buffer.from(file.data, 'base64')), file.name));
+  check(`${game}: carried as a file`, read.context === info.context && J(E.Describe(Uint8Array.from(Buffer.from(read.data, 'base64')), read.context)).pokemon?.species === J(E.Describe(bytes, info.context)).pokemon.species, read);
+  check(`${game}: a file of nothing is refused`, J(E.FromFile(new Uint8Array(10), 'x.pk3')).error === 'unreadable');
+
+  const trainer = J(E.Trainer(h));
+  const want = { name: 'Ash', id: 4321, hours: 7, minutes: 8 };
+  if (gen >= 2) want.gender = 1;
+  if (gen >= 3) want.sid = 1234;
+  J(E.SetTrainer(h, JSON.stringify(want)));
+  const now = J(E.Trainer(h));
+  check(`${game}: the trainer set`, Object.entries(want).every(([k, v]) => now[k] === v) && now.maxName === trainer.maxName, now);
+
+  const dex = J(E.Dex(h));
+  check(`${game}: its Pokédex`, dex.names?.length === dex.seen?.length && dex.caught?.length === dex.seen.length, dex.error);
+  const flag = (text, i, c) => text.slice(0, i) + c + text.slice(i + 1);
+  const mark = (seen, caught) => { J(E.SetDex(h, flag(dex.seen, 0, seen), flag(dex.caught, 0, caught))); const d = J(E.Dex(h)); return d.seen[0] + d.caught[0]; };
+  check(`${game}: a species caught`, mark('1', '1') === '11');
+  check(`${game}: only seen`, mark('1', '0') === '10');
+  check(`${game}: forgotten`, mark('0', '0') === '00');
+  J(E.SetDex(h, dex.seen, flag(dex.caught, 3, '1')));
+  check(`${game}: caught is seen`, J(E.Dex(h)).seen[3] === '1');
+}
+
 // A SAVE WRITTEN AND READ BACK. Of the empty saves generation 5's and
 // Brilliant Diamond's are whole files the engine writes, Brilliant
 // Diamond's checked by an MD5 of the whole.
@@ -157,6 +205,8 @@ for (const [game, gen] of [['B2', 5], ['BD', 8]]) {
   }
   check(`${game}: every slot the same bytes`, all);
   check(`${game}: the same bag`, E.Bag(h) === E.Bag(again));
+  check(`${game}: the same trainer`, E.Trainer(h) === E.Trainer(again));
+  check(`${game}: the same Pokédex`, E.Dex(h) === E.Dex(again));
   check(`${game}: written the same twice`, same(file, E.Write(again)));
 }
 // Generation 7's empty save is not a whole file, but writing it signs it

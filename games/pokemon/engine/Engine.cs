@@ -590,6 +590,246 @@ public static partial class Engine
         w.WriteBoolean("ok", true);
     });
 
+    // EVENT GIFTS, from the gifts PKHeX keeps of every event since
+    // generation 4: those of a Pokémon the save's own game received.
+    private static readonly Dictionary<int, MysteryGift[]> GiftsOf = [];
+
+    private static MysteryGift[] GiftsFor(int save)
+    {
+        if (GiftsOf.TryGetValue(save, out var list)) return list;
+        var sav = Saves[save];
+        list = EncounterEvent.GetAllEvents(false)
+            .Where(g => g.IsEntity && !g.IsEmpty && g.Context == sav.Context && (g.Version is GameVersion.Any || g.Version.Contains(sav.Version)))
+            .OrderBy(g => g.CardTitle, StringComparer.Ordinal).ThenBy(g => g.Species)
+            .ToArray();
+        return GiftsOf[save] = list;
+    }
+
+    /// <summary>The save's game's Pokémon gifts, each `{ index, title, species, name, level, shiny, egg }`.</summary>
+    [JSExport]
+    public static string Gifts(int save) => Json(w =>
+    {
+        var list = GiftsFor(save);
+        w.WriteStartArray("gifts");
+        for (var i = 0; i < list.Length; i++)
+        {
+            var g = list[i];
+            w.WriteStartObject();
+            w.WriteNumber("index", i);
+            w.WriteString("title", g.CardTitle);
+            w.WriteNumber("species", g.Species);
+            w.WriteString("name", SpeciesName.GetSpeciesName(g.Species, (int)LanguageID.English));
+            w.WriteNumber("level", g.Level);
+            w.WriteBoolean("shiny", g.IsShiny);
+            w.WriteBoolean("egg", g.IsEgg);
+            w.WriteEndObject();
+        }
+        w.WriteEndArray();
+    });
+
+    /// <summary>The Pokémon a gift gives the save's trainer, as Read gives one, or empty.</summary>
+    [JSExport]
+    public static byte[] Gift(int save, int index)
+    {
+        var list = GiftsFor(save);
+        if (index < 0 || index >= list.Length) return [];
+        return PartyBytes(list[index].ConvertToPKM(Saves[save]), Saves[save]);
+    }
+
+    // SHOWDOWN TEXT and FILES, a Pokémon in and out.
+
+    /// <summary>A Pokémon of the save's game made from a Showdown set, as Read gives one, or empty where the text is no set.</summary>
+    [JSExport]
+    public static byte[] FromShowdown(int save, string text)
+    {
+        var sav = Saves[save];
+        if (!ShowdownParsing.TryParseAnyLanguage(text.AsSpan(), out var set) || set is null || set.Species == 0 || set.Species > sav.MaxSpeciesID) return [];
+        var pk = EntityBlank.GetBlank(sav);
+        pk.Species = set.Species;
+        pk.Form = set.Form;
+        pk.CurrentLevel = set.Level;
+        // The save's trainer is its trainer, as if caught in its game.
+        pk.OriginalTrainerName = sav.OT;
+        pk.ID32 = sav.ID32;
+        if (pk.Format >= 3) { pk.Version = sav.Version; pk.Language = sav.Language; }
+        pk.ApplySetDetails(set);
+        pk.HealPP();
+        pk.ResetPartyStats();
+        return PartyBytes(pk, sav);
+    }
+
+    /// <summary>A Pokémon from its bytes and its game's context as a Showdown set.</summary>
+    [JSExport]
+    public static string ToShowdown(byte[] data, int context)
+    {
+        var pk = EntityFormat.GetFromBytes(data.AsMemory(), (EntityContext)context);
+        return pk is null || pk.Species == 0 ? "" : ShowdownParsing.GetShowdownText(pk);
+    }
+
+    /// <summary>A Pokémon as the file PKHeX and PKSM keep one in: `{ name, data }`, its bytes in base 64.</summary>
+    [JSExport]
+    public static string ToFile(byte[] data, int context) => Json(w =>
+    {
+        var pk = EntityFormat.GetFromBytes(data.AsMemory(), (EntityContext)context);
+        if (pk is null || pk.Species == 0) { w.WriteString("error", "unreadable"); return; }
+        var bytes = new byte[pk.SIZE_STORED];
+        pk.WriteDecryptedDataStored(bytes);
+        w.WriteString("name", pk.FileName);
+        w.WriteString("data", System.Convert.ToBase64String(bytes));
+    });
+
+    /// <summary>
+    /// A Pokémon file read: `{ context, data }`, its bytes as Read gives them
+    /// in base 64 and the context of its game, which its name's extension
+    /// settles where two games share a size; or `{ error }`.
+    /// </summary>
+    [JSExport]
+    public static string FromFile(byte[] data, string name) => Json(w =>
+    {
+        var ext = System.IO.Path.GetExtension(name).TrimStart('.');
+        var prefer = EntityFileExtension.GetContextFromExtension(ext.AsSpan(), EntityContext.None);
+        var pk = EntityFormat.GetFromBytes(data.AsMemory(), prefer);
+        if (pk is null || pk.Species == 0 || !pk.ChecksumValid) { w.WriteString("error", "unreadable"); return; }
+        var bytes = new byte[pk.SIZE_PARTY];
+        pk.WriteDecryptedDataParty(bytes);
+        w.WriteNumber("context", (int)pk.Context);
+        w.WriteString("data", System.Convert.ToBase64String(bytes));
+    });
+
+    private static byte[] PartyBytes(PKM pk, SaveFile sav)
+    {
+        if (pk.GetType() != sav.PKMType && EntityConverter.ConvertToType(pk, sav.PKMType, out _) is { } fit) pk = fit;
+        if (pk.Species == 0) return [];
+        var bytes = new byte[pk.SIZE_PARTY];
+        pk.WriteDecryptedDataParty(bytes);
+        return bytes;
+    }
+
+    // THE TRAINER and THE POKÉDEX.
+
+    /// <summary>
+    /// The trainer: `name` and the most letters it takes, `gender` from
+    /// generation 2, `id` and from generation 3 `sid` as the game shows them
+    /// with the most each takes, and the time played.
+    /// </summary>
+    [JSExport]
+    public static string Trainer(int save) => Json(w =>
+    {
+        var sav = Saves[save];
+        w.WriteString("name", sav.OT);
+        w.WriteNumber("maxName", sav.MaxStringLengthTrainer);
+        if (sav.Generation >= 2) w.WriteNumber("gender", sav.Gender);
+        var six = sav.TrainerIDDisplayFormat == TrainerIDFormat.SixDigit;
+        w.WriteNumber("id", sav.DisplayTID);
+        w.WriteNumber("maxId", six ? 999_999 : 65_535);
+        if (sav.Generation >= 3)
+        {
+            w.WriteNumber("sid", sav.DisplaySID);
+            w.WriteNumber("maxSid", six ? 4_294 : 65_535);
+        }
+        w.WriteNumber("hours", sav.PlayedHours);
+        w.WriteNumber("minutes", sav.PlayedMinutes);
+        w.WriteNumber("seconds", sav.PlayedSeconds);
+    });
+
+    /// <summary>Sets any of what Trainer gives.</summary>
+    [JSExport]
+    public static string SetTrainer(int save, string json) => Json(w =>
+    {
+        var sav = Saves[save];
+        using var doc = JsonDocument.Parse(json);
+        var c = doc.RootElement;
+        if (c.TryGetProperty("name", out var name) && name.GetString() is { Length: > 0 } ot) sav.OT = ot.Length > sav.MaxStringLengthTrainer ? ot[..sav.MaxStringLengthTrainer] : ot;
+        if (c.TryGetProperty("gender", out var gender) && sav.Generation >= 2) sav.Gender = (byte)Math.Clamp(gender.GetInt32(), 0, 1);
+        if (c.TryGetProperty("id", out var id)) sav.DisplayTID = id.GetUInt32();
+        if (c.TryGetProperty("sid", out var sid) && sav.Generation >= 3) sav.DisplaySID = sid.GetUInt32();
+        if (c.TryGetProperty("hours", out var h)) sav.PlayedHours = Math.Clamp(h.GetInt32(), 0, 999);
+        if (c.TryGetProperty("minutes", out var m)) sav.PlayedMinutes = Math.Clamp(m.GetInt32(), 0, 59);
+        if (c.TryGetProperty("seconds", out var s)) sav.PlayedSeconds = Math.Clamp(s.GetInt32(), 0, 59);
+        w.WriteBoolean("ok", true);
+    });
+
+    /// <summary>
+    /// The Pokédex, where the game keeps one: each species' name to the
+    /// game's last, and which are seen and caught, a `1` or `0` for each.
+    /// </summary>
+    [JSExport]
+    public static string Dex(int save) => Json(w =>
+    {
+        var sav = Saves[save];
+        if (!sav.HasPokeDex) { w.WriteString("error", "none"); return; }
+        var seen = new StringBuilder();
+        var caught = new StringBuilder();
+        w.WriteStartArray("names");
+        for (ushort s = 1; s <= sav.MaxSpeciesID; s++)
+        {
+            w.WriteStringValue(SpeciesName.GetSpeciesName(s, (int)LanguageID.English));
+            seen.Append(sav.GetSeen(s) ? '1' : '0');
+            caught.Append(sav.GetCaught(s) ? '1' : '0');
+        }
+        w.WriteEndArray();
+        w.WriteString("seen", seen.ToString());
+        w.WriteString("caught", caught.ToString());
+    });
+
+    /// <summary>Sets the Pokédex as Dex gives it; a species caught is seen.</summary>
+    [JSExport]
+    public static string SetDex(int save, string seen, string caught) => Json(w =>
+    {
+        var sav = Saves[save];
+        if (!sav.HasPokeDex) { w.WriteString("error", "none"); return; }
+        for (ushort s = 1; s <= sav.MaxSpeciesID && s <= seen.Length && s <= caught.Length; s++)
+        {
+            bool c = caught[s - 1] == '1', n = c || seen[s - 1] == '1';
+            if (sav.GetSeen(s) != n || sav.GetCaught(s) != c) SetEntry(sav, s, n, c);
+        }
+        w.WriteBoolean("ok", true);
+    });
+
+    // One species' Pokédex entry. Diamond, Black, Sun and Brilliant Diamond
+    // keep it in a Pokédex of their own, where the save's SetSeen and
+    // SetCaught do nothing, so the entry is cleared and filled again there;
+    // the other games keep the save's own two flags.
+    private static void SetEntry(SaveFile sav, ushort s, bool seen, bool caught)
+    {
+        switch (sav)
+        {
+            case SAV4 { Dex: var d }:
+                d.ClearDexEntryAll(s);
+                if (seen) d.SetDexEntryAll(s, false);
+                if (seen && !caught) d.SetCaught(s, false);
+                break;
+            case SAV5 { Zukan: var d }:
+                d.ClearSeen(s);
+                d.ClearDisplayed(s);
+                d.SetAllLanguage(s, false);
+                if (seen)
+                {
+                    var pi = sav.Personal[s];
+                    byte g = pi.Genderless ? (byte)2 : pi.OnlyFemale ? (byte)1 : (byte)0;
+                    d.SetSeen(s, g, false, true);
+                    d.SetDisplayed(s, g, false, true);
+                }
+                d.SetCaught(s, caught);
+                if (caught) d.SetLanguageFlag(s, (LanguageID)sav.Language, true);
+                break;
+            case SAV7 { Zukan: var d }:
+                d.ClearDexEntryAll(s);
+                if (seen) d.SetDexEntryAll(s, false);
+                if (seen && !caught) d.SetCaught(s, false);
+                break;
+            case SAV8BS { Zukan: var d }:
+                d.ClearDexEntryAll(s);
+                if (caught) d.SetDexEntryAll(s, false);
+                else if (seen) d.SetState(s, ZukanState8b.Seen);
+                break;
+            default:
+                sav.SetSeen(s, seen);
+                sav.SetCaught(s, caught);
+                break;
+        }
+    }
+
     /// <summary>The whole save as its file.</summary>
     [JSExport]
     public static byte[] Write(int save) => Saves[save].Write().ToArray();

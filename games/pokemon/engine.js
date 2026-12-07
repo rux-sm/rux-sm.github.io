@@ -9,6 +9,9 @@
    first. `open` reads a save file's bytes and `blank` makes an empty save
    of a game, each a save or null where PKHeX reads none. `describe` reads
    a Pokémon from its bytes alone, as a bank keeps it: `{ pokemon, facts }`.
+   `showdown` is a Pokémon's bytes as a Showdown set, `toFile` as the file
+   PKHeX and PKSM keep, `{ name, bytes }`, and `fromFile` reads such a file
+   to `{ context, bytes }` or `{ error }`.
 
    A save: `info` is its game, trainer, play time and box names, with the
    `context` that says which game a Pokémon's bytes are from, the `box` the
@@ -31,7 +34,15 @@
    `editable` a Pokémon's values the editor changes, with its species'
    `abilities` and the moves it `learns`, and `edit` sets any of them and
    answers its summary; `bag` is the money and each pocket's items and
-   the items it can hold, named, and `setBag` sets them;
+   the items it can hold, named, and `setBag` sets them; `gifts` lists the
+   event gifts PKHeX knows for the game, `{ index, title, species, name,
+   level, shiny, egg }`, and `gift` is the bytes of one as the save's
+   trainer receives it; `fromShowdown` is the bytes of a Pokémon made from
+   a Showdown set, empty where the text is none; `trainer` is the trainer's
+   name, gender, ID, secret ID and time played with the most each takes,
+   and `setTrainer` sets any of them; `dex` is each species' name and
+   whether it is seen and caught, a `1` or `0` a species in `seen` and
+   `caught`, or `{ error: 'none' }`, and `setDex(seen, caught)` sets them;
    `write` is the whole save file;
    `close` lets it go. A call the engine refuses answers `{ error }` with
    its reason, such as `occupied`, `locked`, `last`, where the party would
@@ -73,14 +84,27 @@
     edit: (box, slot, changes) => JSON.parse(E.Edit(id, box, slot, JSON.stringify(changes))),
     bag: () => JSON.parse(E.Bag(id)),
     setBag: bag => JSON.parse(E.SetBag(id, JSON.stringify(bag))),
+    gifts: () => JSON.parse(E.Gifts(id)).gifts,
+    gift: index => E.Gift(id, index),
+    fromShowdown: text => E.FromShowdown(id, text),
+    trainer: () => JSON.parse(E.Trainer(id)),
+    setTrainer: trainer => JSON.parse(E.SetTrainer(id, JSON.stringify(trainer))),
+    dex: () => JSON.parse(E.Dex(id)),
+    setDex: (seen, caught) => JSON.parse(E.SetDex(id, seen, caught)),
     write: () => E.Write(id),
     close: () => E.Close(id),
   } : null;
+
+  const bytesOf = base64 => Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+  const file = ({ data, ...rest }) => data ? { ...rest, bytes: bytesOf(data) } : rest;
 
   R.pokemon = {
     start: progress => start(progress).then(() => {}),
     open: async (bytes, name = 'save') => { const E = await start(); return save(E, E.Open(bytes, name)); },
     blank: async game => { const E = await start(); return save(E, E.Blank(game)); },
     describe: async (bytes, context) => JSON.parse((await start()).Describe(bytes, context)),
+    showdown: async (bytes, context) => (await start()).ToShowdown(bytes, context),
+    toFile: async (bytes, context) => file(JSON.parse((await start()).ToFile(bytes, context))),
+    fromFile: async (bytes, name) => file(JSON.parse((await start()).FromFile(bytes, name))),
   };
 })();

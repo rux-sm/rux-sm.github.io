@@ -20,7 +20,10 @@
    every save and bank by name or move. A party is a list of six, so one
    put in goes to its end, and it keeps a Pokémon that is not an egg.
    Edit, in the right pane, turns a save's Pokémon's facts into fields,
-   and a save box's options open its bag; each is set on the save at Done.
+   and a save box's options open its bag, its trainer and its Pokédex;
+   each is set on the save at Done. The box's options also put in an
+   event gift, a Showdown set or a Pokémon file, and the pane copies a
+   Pokémon's set or keeps it as a file.
    Nothing is written until Save, which lists what it will change. What waits is not kept as a list
    of steps: it is the difference between the boxes as they stand on the
    page and as Supabase holds them, so a Pokémon put back where it was is
@@ -82,8 +85,11 @@
     return svg;
   };
   const hex = bytes => [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
-  // A save's bag as text, to tell whether it changed.
-  const bagOf = open => JSON.stringify(open.bag());
+  // A save's bag, trainer and Pokédex, each as text, to tell whether it changed.
+  const optionsOf = open => {
+    const dex = open.dex();
+    return { bag: JSON.stringify(open.bag()), trainer: JSON.stringify(open.trainer()), dex: dex.error ? '' : dex.seen + dex.caught };
+  };
   const sha1Of = async bytes => hex(new Uint8Array(await crypto.subtle.digest('SHA-1', bytes)));
 
   // A POKÉMON'S PICTURE, PKHeX's, by the names its set gives them: `b_` and
@@ -202,15 +208,16 @@
     const list = box => box === PARTY || chosen.info.list;
     const renamed = chosen.info.boxes.flatMap((name, box) => (name !== chosen.names[box] ? [[chosen.names[box], name]] : []));
     const edits = now.filter(n => n.was && n.key !== n.was.key);
-    const bag = bagOf(chosen.open) !== chosen.bagAt;
+    const o = optionsOf(chosen.open);
+    const options = ['bag', 'trainer', 'dex'].filter(k => o[k] !== chosen.at[k]);
     saveMemo = {
       renamed,
       edits,
-      bag,
+      options,
       added: now.filter(n => !n.was),
       out: was.filter(w => !w.now),
       moved: now.filter(n => n.was && (n.was.box !== n.box || (!list(n.box) && n.was.slot !== n.slot))),
-      changed: renamed.length > 0 || edits.length > 0 || bag || was.some(w => !w.now) || now.some(n => !n.was || n.was.box !== n.box || n.was.slot !== n.slot),
+      changed: renamed.length > 0 || edits.length > 0 || options.length > 0 || was.some(w => !w.now) || now.some(n => !n.was || n.was.box !== n.box || n.was.slot !== n.slot),
     };
     return saveMemo;
   }
@@ -228,7 +235,7 @@
   // Each change as a name and what happens to it. A Pokémon that leaves one
   // side and arrives at the other is one change.
   function changes() {
-    const s = chosen ? saveChanges() : { added: [], out: [], moved: [], renamed: [], edits: [], bag: false, changed: false };
+    const s = chosen ? saveChanges() : { added: [], out: [], moved: [], renamed: [], edits: [], options: [], changed: false };
     const b = bankChanges();
     const game = chosen?.game;
     const added = [...b.added];
@@ -249,7 +256,8 @@
       ...b.moved.map(m => [nameOf(m.p), `Moved in ${bankOf(m).name}`]),
       ...s.moved.map(x => [x.name, `Moved in ${game}`]),
       ...s.edits.map(x => [x.name, `Edited in ${game}`]));
-    if (s.bag) lines.push(['Bag', `Changed in ${game}`]);
+    const OPTION = { bag: 'Bag', trainer: 'Trainer', dex: 'Pokédex' };
+    lines.push(...s.options.map(k => [OPTION[k], `Changed in ${game}`]));
     lines.push(...s.renamed.map(([was, now]) => [`${was} to ${now}`, `Box renamed in ${game}`]));
     for (const k of banks) {
       const w = inSupabase.has(k.id) ? kept.banks.find(x => x.id === k.id) : null;
@@ -258,7 +266,7 @@
       w.boxes.forEach((name, i) => { if (k.boxes[i] !== name) lines.push([`${name} to ${k.boxes[i]}`, `Box renamed in ${k.name}`]); });
     }
     for (const w of kept.banks) if (inSupabase.has(w.id) && !banks.some(k => k.id === w.id)) lines.push([w.name, 'Bank deleted']);
-    if (s.changed && !s.added.length && !s.out.length && !s.moved.length && !s.renamed.length && !s.edits.length && !s.bag) lines.push(['A box', `In a new order in ${game}`]);
+    if (s.changed && !s.added.length && !s.out.length && !s.moved.length && !s.renamed.length && !s.edits.length && !s.options.length) lines.push(['A box', `In a new order in ${game}`]);
     return { lines, saveChanged: s.changed, bank: b, dirty: lines.length > 0 };
   }
 
@@ -691,6 +699,11 @@
       menuItem(menu, 'Rename this box', () => askName({ title: 'Rename box', label: 'Box name', value: chosen.info.boxes[stop], max: 16, done: name => renameSaveBox(name) }), { off: party }),
       menuItem(menu, `Swap with ${bank.name}’s box`, swapBoxes, { off: party }),
       menuItem(menu, 'Open the bag', openBag),
+      menuItem(menu, 'Edit the trainer', openTrainer),
+      menuItem(menu, 'Open the Pokédex', openDex, { off: Boolean(chosen.open.dex().error) }),
+      menuItem(menu, 'Receive an event gift', () => window.Rux.modal.open(giftModal), { off: !chosen.open.gifts().length }),
+      menuItem(menu, 'Put in a Showdown set', openSet),
+      menuItem(menu, 'Put in a Pokémon file', () => $('games-pk-file').click()),
     ];
     menu.setAttribute('aria-label', side === 'bank' ? bank.name : chosen.game);
     menu.replaceChildren(...items);
@@ -900,6 +913,7 @@
     go.disabled = banked;
     if (p) go.title = banked ? 'It is the bank’s until Save. Save, then edit it.' : `Edit ${nameOf(p)}`;
     legal.hidden = about.hidden = moves.hidden = !p;
+    $('games-pk-out').hidden = !p || Boolean(editing) || !p.species;
     if (editing) about.hidden = moves.hidden = true;
     if (!p) {
       name.textContent = 'No Pokémon';
@@ -1193,6 +1207,212 @@
     draw();
   });
 
+  // A POKÉMON FROM OUTSIDE, an event gift, a Showdown set or a file, into
+  // the first empty slot of the save's box shown by the games' own route.
+  // The reason it cannot go, or null.
+  function arrive(bytes, context, name) {
+    if (!bytes?.length) return whyNot('unreadable', name);
+    const at = shown.save.findIndex(x => !x);
+    if (at < 0) return stop === PARTY ? 'The party is full. Show a box with room.' : 'This box is full. Show one with room.';
+    touch(stop);
+    const r = chosen.open.put(stop, at, bytes, context);
+    edited();
+    if (r.error) return whyNot(r.error, name);
+    picked = { side: 'save', slot: r.slot };
+    group = new Set([r.slot]);
+    said = null;
+    draw();
+    return null;
+  }
+
+  // THE TRAINER of the save shown: Done sets what was changed on the save.
+  const trainerModal = $('games-pk-trainer-modal');
+  let trainer = null;     // the trainer as the engine gives it, and its fields
+  function openTrainer() {
+    const was = chosen.open.trainer();
+    const f = {};
+    const parts = [];
+    let item;
+    [item, f.name] = textBox('Name', was.name, was.maxName, '');
+    parts.push(item);
+    if (was.gender != null) {
+      [item, f.gender] = selectBox('Gender', [['', [[0, 'Boy'], [1, 'Girl']]]], was.gender);
+      parts.push(item);
+    }
+    const digits = (label, value) => { const [i, input] = textBox(label, String(value), 10, ''); input.inputMode = 'numeric'; parts.push(i); return input; };
+    f.id = digits('ID', was.id);
+    if (was.sid != null) f.sid = digits('Secret ID', was.sid);
+    f.hours = digits('Hours played', was.hours);
+    f.minutes = digits('Minutes', was.minutes);
+    f.seconds = digits('Seconds', was.seconds);
+    $('games-pk-trainer-fields').replaceChildren(...parts);
+    $('games-pk-trainer-h').textContent = `${chosen.game}’s trainer`;
+    $('games-pk-trainer-note').textContent = '';
+    trainer = { was, f };
+    window.Rux.modal.open(trainerModal);
+  }
+  $('games-pk-trainer-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const { was, f } = trainer;
+    const note = $('games-pk-trainer-note');
+    const want = {};
+    const name = f.name.value.trim();
+    if (!name) { note.textContent = 'A trainer has a name.'; f.name.focus(); return; }
+    if (name !== was.name) want.name = name;
+    if (f.gender && Number(f.gender.value) !== was.gender) want.gender = Number(f.gender.value);
+    const LIMITS = [['id', 'An ID', was.maxId], ['sid', 'A secret ID', was.maxSid], ['hours', 'Hours played', 999], ['minutes', 'Minutes', 59], ['seconds', 'Seconds', 59]];
+    for (const [key, words, max] of LIMITS) {
+      if (!f[key]) continue;
+      const n = whole(f[key], 0, max);
+      if (n == null) { note.textContent = `${words} is 0 to ${max}.`; f[key].focus(); return; }
+      if (n !== was[key]) want[key] = n;
+    }
+    if (Object.keys(want).length) {
+      chosen.open.setTrainer(want);
+      const now = chosen.open.trainer();
+      Object.assign(chosen.info, { trainer: now.name, hours: now.hours, minutes: now.minutes });
+      edited();
+      drawSaves();
+    }
+    window.Rux.modal.close(trainerModal);
+    said = null;
+    draw();
+  });
+
+  // THE POKÉDEX of the save shown: each species' state is changed in the
+  // dialog, and Done sets the whole on the save. A species caught is seen.
+  const dexModal = $('games-pk-dex-modal');
+  let dex = null;         // `{ names, state }`, each species 0 not seen, 1 seen, 2 caught
+  const DEX_STATES = [[0, 'Not seen'], [1, 'Seen'], [2, 'Caught']];
+  const dexText = which => dex.state.map(n => (n >= which ? '1' : '0')).join('');
+  function openDex() {
+    const d = chosen.open.dex();
+    if (d.error) return;
+    dex = { names: d.names, state: d.names.map((_, i) => (d.caught[i] === '1' ? 2 : d.seen[i] === '1' ? 1 : 0)) };
+    dex.start = dexText(1) + dexText(2);
+    $('games-pk-dex-h').textContent = `${chosen.game}’s Pokédex`;
+    $('games-pk-dex-input').value = '';
+    drawDex();
+    window.Rux.modal.open(dexModal);
+  }
+  const dexShown = () => {
+    const q = $('games-pk-dex-input').value.trim().toLowerCase();
+    return dex.names.flatMap((name, i) => (!q || name.toLowerCase().includes(q) || String(i + 1) === q ? [i] : []));
+  };
+  const drawDexCount = () => {
+    const count = n => dex.state.filter(x => x >= n).length;
+    $('games-pk-dex-count').textContent = `${count(1)} seen, ${count(2)} caught of ${dex.names.length}`;
+  };
+  function drawDex() {
+    drawDexCount();
+    $('games-pk-dex-list').replaceChildren(...dexShown().map(i => {
+      const li = el('li', 'games-pk-dex__row');
+      const select = el('select', 'rux--select-input');
+      select.append(...DEX_STATES.map(([v, t]) => option(v, t)));
+      select.value = String(dex.state[i]);
+      select.setAttribute('aria-label', dex.names[i]);
+      select.addEventListener('change', () => { dex.state[i] = Number(select.value); drawDexCount(); });
+      const wrap = el('div', 'rux--select-input__wrapper');
+      const arrow = icon('#i-chevron--down');
+      arrow.setAttribute('class', 'rux--select__arrow');
+      wrap.append(select, arrow);
+      const box = el('div', 'rux--select rux--layout--size-sm');
+      box.append(wrap);
+      li.append(el('span', 'games-pk-dex__name', `${String(i + 1).padStart(3, '0')} ${dex.names[i]}`), box);
+      return li;
+    }));
+  }
+  $('games-pk-dex-input').addEventListener('input', drawDex);
+  $('games-pk-dex-all').addEventListener('click', () => { for (const i of dexShown()) dex.state[i] = 2; drawDex(); });
+  $('games-pk-dex-none').addEventListener('click', () => { for (const i of dexShown()) dex.state[i] = 0; drawDex(); });
+  $('games-pk-dex-form').addEventListener('submit', e => {
+    e.preventDefault();
+    if (dexText(1) + dexText(2) !== dex.start) {
+      chosen.open.setDex(dexText(1), dexText(2));
+      edited();
+    }
+    window.Rux.modal.close(dexModal);
+    said = null;
+    draw();
+  });
+
+  // EVENT GIFTS for the game shown, found by title or species; a gift's
+  // title is in the language of its event, and where it has none its
+  // species stands for it.
+  const giftModal = $('games-pk-gift-modal');
+  function drawGifts() {
+    const q = $('games-pk-gift-input').value.trim().toLowerCase();
+    const all = chosen.open.gifts();
+    const found = all.filter(g => !q || g.title.toLowerCase().includes(q) || g.name.toLowerCase().includes(q));
+    $('games-pk-gift-list').replaceChildren(...found.slice(0, MOST).map(g => {
+      const li = el('li', 'rux--contained-list-item rux--contained-list-item--clickable');
+      const b = el('button', 'rux--contained-list-item__content games-row');
+      b.type = 'button';
+      const main = el('span', 'games-row__main');
+      const about = [g.egg ? `${g.name} egg` : `${g.name}, level ${g.level}`, g.shiny && 'shiny'].filter(Boolean).join(' · ');
+      main.append(el('span', '', g.title.trim() || g.name), el('span', 'games-row__sub', about));
+      b.append(main);
+      b.addEventListener('click', () => {
+        const why = arrive(chosen.open.gift(g.index), chosen.info.context, g.name);
+        $('games-pk-gift-note').textContent = why ?? '';
+        if (!why) window.Rux.modal.close(giftModal);
+      });
+      li.append(b);
+      return li;
+    }));
+    $('games-pk-gift-note').textContent = !found.length ? 'No gift matches.'
+      : found.length > MOST ? `The first ${MOST} of ${found.length}. Type more to narrow them.` : `${found.length} gift${found.length === 1 ? '' : 's'}`;
+  }
+  giftModal.addEventListener('rux:modal-opened', () => { $('games-pk-gift-h').textContent = `${chosen.game}’s event gifts`; drawGifts(); $('games-pk-gift-input').select(); });
+  $('games-pk-gift-input').addEventListener('input', drawGifts);
+
+  // A SHOWDOWN SET made into a Pokémon of the game shown, the save's
+  // trainer its trainer.
+  const setModal = $('games-pk-set-modal');
+  function openSet() {
+    $('games-pk-set-note').textContent = '';
+    window.Rux.modal.open(setModal);
+  }
+  $('games-pk-set-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const text = $('games-pk-set-text').value;
+    const bytes = chosen.open.fromShowdown(text);
+    const why = bytes.length ? arrive(bytes, chosen.info.context, text.split('\n')[0].split('@')[0].trim()) : `That is no set ${chosen.game} can make.`;
+    $('games-pk-set-note').textContent = why ?? '';
+    if (!why) { $('games-pk-set-text').value = ''; window.Rux.modal.close(setModal); }
+  });
+
+  // A POKÉMON FILE, as PKHeX and PKSM keep one, of any game: it arrives by
+  // the games' own route, as one from the bank does.
+  $('games-pk-file').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const read = await R.pokemon.fromFile(new Uint8Array(await file.arrayBuffer()), file.name);
+    const why = read.error ? `${file.name} is no Pokémon file the engine reads.` : arrive(read.bytes, read.context, file.name);
+    if (why) say(why);
+  });
+
+  // THE CHOSEN POKÉMON OUT: its Showdown set copied, or its file kept.
+  const chosenBytes = () => {
+    const row = picked.side === 'bank' ? shown.bank[picked.slot] : null;
+    return row ? [row.data, row.context] : [chosen.open.read(stop, picked.slot), chosen.info.context];
+  };
+  $('games-pk-to-set').addEventListener('click', async () => {
+    const text = await R.pokemon.showdown(...chosenBytes());
+    try { await navigator.clipboard.writeText(text); say(`${nameOf(pokemonAt(picked))}’s Showdown set is copied.`); }
+    catch { say('The set could not be copied.'); }
+  });
+  $('games-pk-to-file').addEventListener('click', async () => {
+    const out = await R.pokemon.toFile(...chosenBytes());
+    if (out.error) { say('That Pokémon cannot be kept as a file.'); return; }
+    const a = el('a');
+    a.href = URL.createObjectURL(new Blob([out.bytes]));
+    a.download = out.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 0);
+  });
+
   // A SAVE CHOSEN: its row, the bar at the foot, and its party, or the box
   // the game stands at where the party holds none. Another save is chosen
   // only once what waits is saved or undone, since a Save writes one save.
@@ -1238,7 +1458,7 @@
   function take(s, open) {
     s.open?.close();
     const info = open.info();
-    Object.assign(s, { open, info, names: [...info.boxes], bagAt: bagOf(open), lead: info.party ? open.party()[0] : null });
+    Object.assign(s, { open, info, names: [...info.boxes], at: optionsOf(open), lead: info.party ? open.party()[0] : null });
   }
   async function undo() {
     if (chosen && saveChanges().changed) take(chosen, await reopen(chosen));
@@ -1255,11 +1475,11 @@
   const emulatorOf = (all, path) => Object.keys(all.macSaves).find(name => (all.macSaves[name].places ?? []).some(p => p.stored && path.startsWith(`${p.stored}/`)));
   const carries = async () => Boolean(R.carry && R.helper?.onMac && await R.helper.status().catch(() => null));
   const rowOf = async path => (await R.data.files(path)).find(f => f.path === path) ?? null;
-  // Whether two saves hold the same box names, the same bag, and the same
-  // Pokémon in every box slot and the party.
+  // Whether two saves hold the same box names, the same bag, trainer and
+  // Pokédex, and the same Pokémon in every box slot and the party.
   const sameAs = (a, b) => {
     const [ia, ib] = [a.info(), b.info()];
-    if (ia.boxes.join('\n') !== ib.boxes.join('\n') || ia.party !== ib.party || bagOf(a) !== bagOf(b)) return false;
+    if (ia.boxes.join('\n') !== ib.boxes.join('\n') || ia.party !== ib.party || JSON.stringify(optionsOf(a)) !== JSON.stringify(optionsOf(b))) return false;
     for (let box = PARTY; box < ia.boxes.length; box += 1) {
       const slots = box === PARTY ? ia.party : ia.slots;
       for (let n = 0; n < slots; n += 1) if (hex(a.read(box, n)) !== hex(b.read(box, n))) return false;
@@ -1439,7 +1659,7 @@
       const open = await R.pokemon.open(bytes, fileOf(s));
       if (!open) return { ...s, open: null };
       const info = open.info();
-      return { ...s, bytes, open, info, names: [...info.boxes], bagAt: bagOf(open), lead: info.party ? open.party()[0] : null };
+      return { ...s, bytes, open, info, names: [...info.boxes], at: optionsOf(open), lead: info.party ? open.party()[0] : null };
     }));
     saves.sort((a, b) => (a.info?.generation ?? 99) - (b.info?.generation ?? 99) || a.game.localeCompare(b.game));
     await banked;

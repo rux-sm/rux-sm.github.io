@@ -160,6 +160,12 @@ the save as it stood being kept first.
   Pokémon put in from the bank is the bank's until Save.
 - **The bag is a save box's option,** a dialog of its money and one pocket
   at a time, set on the save at Done and written by Save.
+- **The trainer, the Pokédex and event gifts are a save box's options
+  too,** each a dialog set on the save at Done; a gift, a Showdown set or
+  a Pokémon file goes to the first empty slot of the box shown, by the
+  games' own route, and the pane copies a Pokémon's set or keeps its file.
+- **Gifts are PKHeX's own list for the game,** so generations 1 to 3,
+  for which it keeps none, offer none.
 - **A game the engine writes is listed only once a copy of a real save of
   it is proved,** however well its empty saves test.
 - **Left out:** PKSM's scripts, hex editor, QR codes, wireless sending and
@@ -205,4 +211,3 @@ None open.
 - [ ] Build 1 for Omega Ruby and Alpha Sapphire, generations 7 to 9,
       Colosseum and XD, each once a save of it is carried and proved on a
       copy of it first.
-- [ ] Build 3: event gifts, trainer and Pokédex, files and Showdown text.

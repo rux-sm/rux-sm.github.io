@@ -120,3 +120,11 @@ button.games-pk-slot:focus-visible { outline-color: var(--rux-focus); }
 .games-pk-bag__item { display: grid; grid-template-columns: minmax(0, 1fr) 5rem auto; align-items: center; gap: var(--rux-spacing-03); }
 .games-pk-bag__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 .games-pk-bag__add { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--rux-spacing-03); }
+.games-pk-mon__out { display: flex; flex-wrap: wrap; gap: var(--rux-spacing-03); margin: 0 var(--rux-spacing-05) var(--rux-spacing-05); }
+.games-pk-mon__out[hidden] { display: none; }
+.games-pk-trainer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--rux-spacing-05); }
+.games-pk-dex__head { display: flex; align-items: center; gap: var(--rux-spacing-03); }
+.games-pk-dex__head p { flex: 1; margin: 0; }
+.games-pk-dex__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--rux-spacing-03); max-block-size: 45vh; overflow-y: auto; }
+.games-pk-dex__row { display: grid; grid-template-columns: minmax(0, 1fr) 9rem; align-items: center; gap: var(--rux-spacing-03); }
+.games-pk-dex__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }

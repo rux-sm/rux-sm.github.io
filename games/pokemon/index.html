@@ -203,13 +203,18 @@
               </section>
             </nav>
             <!-- The chosen Pokémon: its picture at three times its size,
-                 whether the games accept it, its facts and its moves. Edit,
+                 whether the games accept it, its Showdown set to copy and
+                 its file to keep, its facts and its moves. Edit,
                  for a save's Pokémon, turns its facts into fields, which
                  Done sets on the save and Save writes with the rest. -->
             <div class="games-game" id="games-pk-mon" role="group" aria-labelledby="games-pk-name">
               <div class="games-game__title frame-sticky"><h2 class="games-game__name" id="games-pk-name"></h2><button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm games-pk-mon__edit" id="games-pk-edit-go" hidden>Edit</button></div>
               <div class="games-pk-mon__art" id="games-pk-art"></div>
               <div class="games-pk-mon__legal" id="games-pk-legal" hidden></div>
+              <div class="games-pk-mon__out" id="games-pk-out" hidden>
+                <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm" id="games-pk-to-set">Copy Showdown set</button>
+                <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm" id="games-pk-to-file">Save as a file</button>
+              </div>
               <form class="games-pk-edit" id="games-pk-edit" aria-label="Edit the Pokémon" hidden novalidate>
                 <div class="games-pk-edit__fields" id="games-pk-edit-fields"></div>
                 <p class="rux--form__helper-text games-pk-edit__note" id="games-pk-edit-note" role="status"></p>
@@ -393,6 +398,112 @@
     </div>
   </form>
 </div>
+<!-- The trainer of the save shown, from its box's options: the name, the
+     gender, the IDs and the time played, as far as the game keeps each.
+     Done sets them on the save, and Save writes them. -->
+<div class="rux--layer-one rux--modal" id="games-pk-trainer-modal" role="presentation">
+  <form role="dialog" aria-modal="true" aria-labelledby="games-pk-trainer-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm" id="games-pk-trainer-form" novalidate>
+    <div class="rux--modal-header">
+      <h2 class="rux--modal-header__heading" id="games-pk-trainer-h">Trainer</h2>
+      <div class="rux--modal-close-button">
+        <button type="button" class="rux--modal-close" aria-label="Close" data-rux-close>
+          <svg class="rux--modal-close__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="rux--modal-content rux--stack-vertical rux--stack-scale-5">
+      <div class="games-pk-trainer" id="games-pk-trainer-fields"></div>
+      <p class="rux--form__helper-text" id="games-pk-trainer-note" role="status"></p>
+    </div>
+    <div class="rux--modal-footer">
+      <button type="button" class="rux--btn rux--btn--secondary" data-rux-close>Cancel</button>
+      <button type="submit" class="rux--btn rux--btn--primary">Done</button>
+    </div>
+  </form>
+</div>
+<!-- The Pokédex of the save shown, from its box's options: each species
+     not seen, seen or caught, found by name. Done sets it on the save. -->
+<div class="rux--layer-one rux--modal" id="games-pk-dex-modal" role="presentation">
+  <form role="dialog" aria-modal="true" aria-labelledby="games-pk-dex-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm" id="games-pk-dex-form" novalidate>
+    <div class="rux--modal-header">
+      <h2 class="rux--modal-header__heading" id="games-pk-dex-h">Pokédex</h2>
+      <div class="rux--modal-close-button">
+        <button type="button" class="rux--modal-close" aria-label="Close" data-rux-close>
+          <svg class="rux--modal-close__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="rux--modal-content rux--stack-vertical rux--stack-scale-5">
+      <div class="rux--search rux--layout--size-lg" role="search" aria-label="Find a species">
+        <div class="rux--search-magnifier"><svg class="rux--search-magnifier-icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-search"/></svg></div>
+        <label class="rux--label rux--visually-hidden" for="games-pk-dex-input">Find a species</label>
+        <input id="games-pk-dex-input" class="rux--search-input" type="text" role="searchbox" placeholder="Species" autocomplete="off" autofocus>
+        <button type="button" class="rux--search-close rux--search-close--hidden" aria-label="Clear search input"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg></button>
+      </div>
+      <div class="games-pk-dex__head">
+        <p class="rux--type-helper-text-01 games-row__sub" id="games-pk-dex-count" role="status"></p>
+        <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm" id="games-pk-dex-all">Catch all shown</button>
+        <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm" id="games-pk-dex-none">Clear all shown</button>
+      </div>
+      <ul class="games-pk-dex__list" role="list" id="games-pk-dex-list" aria-labelledby="games-pk-dex-h"></ul>
+    </div>
+    <div class="rux--modal-footer">
+      <button type="button" class="rux--btn rux--btn--secondary" data-rux-close>Cancel</button>
+      <button type="submit" class="rux--btn rux--btn--primary">Done</button>
+    </div>
+  </form>
+</div>
+<!-- The event gifts PKHeX knows for the game shown, from its box's options,
+     found by title or species. One chosen goes to the box shown's first
+     empty slot as the save's trainer would receive it. -->
+<div class="rux--layer-one rux--modal" id="games-pk-gift-modal" role="presentation">
+  <div role="dialog" aria-modal="true" aria-labelledby="games-pk-gift-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm">
+    <div class="rux--modal-header">
+      <h2 class="rux--modal-header__heading" id="games-pk-gift-h">Event gifts</h2>
+      <div class="rux--modal-close-button">
+        <button type="button" class="rux--modal-close" aria-label="Close" data-rux-close>
+          <svg class="rux--modal-close__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="rux--modal-content games-search">
+      <div class="rux--search rux--layout--size-lg" role="search" aria-label="Find an event gift">
+        <div class="rux--search-magnifier"><svg class="rux--search-magnifier-icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-search"/></svg></div>
+        <label class="rux--label rux--visually-hidden" for="games-pk-gift-input">Find an event gift</label>
+        <input id="games-pk-gift-input" class="rux--search-input" type="text" role="searchbox" placeholder="Title or species" autocomplete="off" autofocus>
+        <button type="button" class="rux--search-close rux--search-close--hidden" aria-label="Clear search input"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg></button>
+      </div>
+      <p class="rux--type-helper-text-01 games-row__sub" id="games-pk-gift-note" role="status"></p>
+      <div class="rux--contained-list rux--contained-list--inset-rulers"><ul role="list" aria-label="Event gifts" id="games-pk-gift-list"></ul></div>
+    </div>
+  </div>
+</div>
+<!-- A Showdown set, from the save box's options, made into a Pokémon of the
+     game shown, its trainer the save's, in the box shown's first empty slot. -->
+<div class="rux--layer-one rux--modal" id="games-pk-set-modal" role="presentation">
+  <form role="dialog" aria-modal="true" aria-labelledby="games-pk-set-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm" id="games-pk-set-form" novalidate>
+    <div class="rux--modal-header">
+      <h2 class="rux--modal-header__heading" id="games-pk-set-h">Put in a Showdown set</h2>
+      <div class="rux--modal-close-button">
+        <button type="button" class="rux--modal-close" aria-label="Close" data-rux-close>
+          <svg class="rux--modal-close__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="rux--modal-content">
+      <div class="rux--form-item">
+        <div class="rux--text-area__label-wrapper"><label class="rux--label" for="games-pk-set-text">Showdown set</label></div>
+        <div class="rux--text-area__wrapper"><textarea class="rux--text-area" id="games-pk-set-text" rows="9" spellcheck="false" autofocus></textarea></div>
+        <div class="rux--form__helper-text" id="games-pk-set-note" role="status"></div>
+      </div>
+    </div>
+    <div class="rux--modal-footer">
+      <button type="button" class="rux--btn rux--btn--secondary" data-rux-close>Cancel</button>
+      <button type="submit" class="rux--btn rux--btn--primary">Put in</button>
+    </div>
+  </form>
+</div>
+<input type="file" id="games-pk-file" accept=".pk1,.pk2,.pk3,.ck3,.xk3,.pk4,.bk4,.pk5,.pk6,.pk7,.pb7,.pk8,.pb8,.pa8,.pk9,.pa9" hidden>
 <!-- Save, from the bar's button, or from another save's or bank's row while
      changes wait: what Save will change, said before anything is written. -->
 <div class="rux--layer-one rux--modal" id="games-pk-save-modal" role="presentation">

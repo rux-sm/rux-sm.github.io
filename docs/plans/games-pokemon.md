@@ -19,7 +19,9 @@ the save as it stood being kept first.
   and is still kept up, and a reader of our own would be years behind it.
   It opens the emulators' saves of generations 1 to 6 as they are kept,
   and moves a Pokémon forward with its legality checked. Red and Crystal
-  in mGBA and HeartGold in melonDS each continue from a save it wrote.
+  in mGBA and HeartGold in melonDS each continue from a save it wrote; X,
+  written, reads back the same, untouched writes the file's own bytes,
+  and has not been played from a written save.
 - **The engine is PKHeX.Core behind a small wrapper of our own,**
   `games/pokemon/engine/Engine.cs`, built by
   `games/tools/build-pokemon.mjs` with the .NET SDK, because
@@ -36,8 +38,8 @@ the save as it stood being kept first.
 - **The wrapper brings AES and MD5 of its own,** because .NET in a browser
   has neither, PKHeX needs them to write generation 7 and Brilliant
   Diamond saves, and it takes them from whoever supplies them.
-- **A Pokémon is put only in an empty slot,** so nothing is ever written
-  over, and a swap is two moves the page makes.
+- **A Pokémon is put in an empty slot, or in place of one going to the
+  bank in the same swap,** so none is ever written over and lost.
 - **A Game Boy box is a list with no gaps,** as the games keep it: a
   Pokémon put in one goes to its end, and one taken out closes the gap,
   so the page shows those boxes as lists.
@@ -61,10 +63,11 @@ the save as it stood being kept first.
 - **The page is `games/pokemon/index.html`, drawn by `app.js` and styled by
   `app.css` beside it,** with the Library's own sheet for the panes, and
   its own parts under `games-pk-`. It is a row in every Games page's menu.
-- **A main game is told by its file's name,** `Pokemon - <name> Version`,
-  which no side game's is, in the save folders of mGBA and melonDS. The
-  row is named from it, since a Game Boy save does not say which of its
-  pair it is.
+- **A save's game is the one the site's save rules find for it,** by its
+  file's name in mGBA and melonDS and its title ID in Azahar, and the row
+  is named from that game's title, since a Game Boy save does not say
+  which of its pair it is. The page lists only the main games the engine
+  is proved to write, by name, so no side game's save is opened.
 - **A Pokémon whose picture Supabase does not hold is shown as its name,**
   so the page reads before the nightly scan has kept the pictures.
 - **A box is six slots by five, each the picture's own size,** 68 by 56,
@@ -186,8 +189,9 @@ None open.
 
 ## Tasks
 
-- [ ] Build 1 for generations 6 to 9, then Colosseum and XD, each proved
-      on a copy of a real save first, with AES and MD5 in the wrapper,
+- [ ] Build 1 for Omega Ruby and Alpha Sapphire, generations 7 to 9,
+      Colosseum and XD, each once a save of it is carried and proved on a
+      copy of it first; generation 7 with AES and MD5 in the wrapper,
       checked against the ones .NET has on the Mac.
 - [ ] Build 2: the Pokémon editor and the bag.
 - [ ] Build 3: event gifts, trainer and Pokédex, files and Showdown text.

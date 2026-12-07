@@ -116,7 +116,16 @@
   const systemsOf = (system, emulators) => [system, ...Object.keys(emulators)
     .filter(s => s !== system && emulators[s].emulator === emulators[system].emulator)];
 
-  const api = { SAVE_FILE, kindOf, saveName, RULES, SAYS_ORPHANS, match, group, systemsOf };
+  // The system and game a carried path is part of: saves/<the folder of its
+  // emulator's first system>/<the rest>, or null where it names no game.
+  const at = (path, games, emulators) => {
+    const [, top, ...rest] = path.split('/');
+    if (!emulators[top]) return null;
+    const m = match(rest.join('/'), systemsOf(top, emulators), games, emulators);
+    return m.game ? m : null;
+  };
+
+  const api = { SAVE_FILE, kindOf, saveName, RULES, SAYS_ORPHANS, match, group, systemsOf, at };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.Emu = Object.assign(root.Emu || {}, { saveRules: api });
 })(typeof window === 'object' ? window : globalThis);

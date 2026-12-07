@@ -41,17 +41,24 @@
   const B = R.pokemonBank;
   if (!R?.data || !B) { R?.notice('Games needs a log-in to read the saves.'); return; }
 
-  // The emulators' save folders whose Pokémon games the engine is proved on:
-  // mGBA's, generations 1 to 3, and melonDS's, generations 4 and 5.
-  const FOLDERS = ['saves/gb/', 'saves/nds/'];
-  // A main game's file is named `Pokemon - <name> Version`, which no side
-  // game's is.
-  const MAIN = /^Pok[eé]mon - (.+?) Version\b([^(]*)/;
-  // The game's name as the row says it, from its file's: `Black Version 2`
-  // is Black 2, and `Yellow Version - Special Pikachu Edition` is Yellow.
-  const gameOf = file => {
-    const m = file.match(MAIN);
-    return m ? `${m[1]}${m[2].split(' - ')[0]}`.trim() : null;
+  // The emulators' save folders whose Pokémon games the engine is proved on,
+  // each with the name of its games' save file: mGBA's, generations 1 to 3,
+  // and melonDS's, 4 and 5, a `.sav` named as the game, and Azahar's SD
+  // card, 6, `main` in the game's folder.
+  const FOLDERS = [['saves/gb/', /\.sav$/], ['saves/nds/', /\.sav$/], ['saves/n3ds/sdmc/', /\/main$/]];
+  // The main games the engine is proved to write a save of, by the name the
+  // row gives them; a side game is none of them.
+  const WRITTEN = new Set(['Red', 'Blue', 'Yellow', 'Gold', 'Silver', 'Crystal', 'Ruby', 'Sapphire', 'Emerald', 'FireRed', 'LeafGreen',
+    'Diamond', 'Pearl', 'Platinum', 'HeartGold', 'SoulSilver', 'Black', 'White', 'Black 2', 'White 2', 'X', 'Y']);
+  // A save's game is the one the site's save rules find for its path, and
+  // its name the row's, from the game's title: `Pokemon - Black Version 2`
+  // is Black 2, `Pokemon - Yellow Version - Special Pikachu Edition` is
+  // Yellow, and `Pokemon X (USA)` is X.
+  const gameOf = (path, games, systems) => {
+    const title = R.saveRules.at(path, games, systems)?.game.title ?? '';
+    const m = title.match(/^Pok[eé]mon - (.+?) Version\b([^(]*)/) ?? title.match(/^Pok[eé]mon ([^([]+?)\s*(?:[([]|$)/);
+    const name = m ? `${m[1]}${(m[2] ?? '').split(' - ')[0]}`.trim() : null;
+    return WRITTEN.has(name) ? name : null;
   };
   const fileOf = s => s.file.path.split('/').pop();
   const PARTY = -1;
@@ -1128,14 +1135,15 @@
       if (total && loaded < total) words(`Getting the Pokémon engine, ${Math.floor(100 * loaded / total)}%.`);
     });
     const pictured = R.data.pictures('pokemon').catch(error => { console.error(error); return new Map(); });
+    const all = await R.emulators();
     if (await carries()) {
-      const all = await R.emulators();
-      const names = new Set(FOLDERS.map(folder => emulatorOf(all, folder)).filter(Boolean));
+      const names = new Set(FOLDERS.map(([folder]) => emulatorOf(all, folder)).filter(Boolean));
       await Promise.all([...names].map(name => R.carry.run(name).catch(error => console.error(error))));
     }
+    const games = await R.data.games();
     const files = (await R.data.files('saves/'))
-      .filter(f => FOLDERS.some(folder => f.path.startsWith(folder)))
-      .map(f => ({ file: f, game: gameOf(f.path.split('/').pop()) }))
+      .filter(f => FOLDERS.some(([folder, file]) => f.path.startsWith(folder) && file.test(f.path)) && R.saveRules.kindOf(f.path) === 'save')
+      .map(f => ({ file: f, game: gameOf(f.path, games, all.systems) }))
       .filter(s => s.game);
     pictures = await pictured;
     await engine;

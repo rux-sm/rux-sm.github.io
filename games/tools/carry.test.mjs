@@ -224,6 +224,19 @@ check('a 3DS card is its title\'s save and its extra data, the system\'s extra d
   await folderCards('Azahar', ['n3ds'], 'n3ds', { system: 'n3ds', title: 'Three', titleId: '0004000000030800' },
     [`${SD}/title/00040000/00030800/data/00000001/save00.bin`, `${SD}/extdata/00000000/00000308/user/a.dat`],
     ['saves/n3ds/nand/data/0/extdata/00048000/F000000B/user/mii', `${SD}/title/00040000/00055d00/data/00000001/save00.bin`]));
+{
+  // A save kept as a card from the one file about to change is still every
+  // file of its game, so it plays when put in.
+  const three = { system: 'n3ds', title: 'Three', titleId: '0004000000030800' };
+  const rules3 = { emulator: 'Azahar', systems: { n3ds: rules.systems.n3ds }, macSaves: { Azahar: rules.macSaves.Azahar } };
+  const [main, meta, extra, other] = [`${SD}/title/00040000/00030800/data/00000001/main`, `${SD}/title/00040000/00030800/data/00000001.metadata`,
+    `${SD}/extdata/00000000/00000308/user/a.dat`, `${SD}/title/00040000/00055d00/data/00000001/main`];
+  const w3 = await world({ rules: rules3, games: [three], remote: [main, meta, extra, other].map((path, i) => ({ path, text: `r${i}`, saved: 'x' })) });
+  const card = await w3.carry.keepCard([{ path: main, sha1: w3.sha('r0'), size: 2, saved: 'x', mac: 'this Mac' }], 'Before the bank');
+  const at = p => w3.remote(`cards/${card.id}/${p}`);
+  check('a 3DS save kept as a card from one file holds its game\'s every file, another game\'s left',
+    at(main) === 'r0' && at(meta) === 'r1' && at(extra) === 'r2' && at(other) === null && w3.remote(main) === 'r0');
+}
 check('a Wii U card is its title\'s folder, the console\'s account left',
   await folderCards('Cemu', ['wiiu'], 'wiiu', { system: 'wiiu', title: 'Wind', titleId: '0005000010143500' },
     ['saves/wiiu/mlc01/usr/save/00050000/10143500/user/80000001/a.sav', 'saves/wiiu/mlc01/usr/save/00050000/10143500/meta/saveinfo.xml'],

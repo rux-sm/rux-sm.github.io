@@ -64,25 +64,27 @@
     return path;
   };
 
-  // The system and game a carried path, or a card's copy of one, is part of:
-  // saves/<the folder of its emulator's first system>/<the rest>, matched by
-  // saves-rules.js among `games`; null where it names no game.
-  const gameAt = (emulators, games, path) => {
-    const [, top, ...rest] = path.replace(/^cards\/[^/]+\//, '').split('/');
-    if (!emulators.systems[top]) return null;
-    const m = R.saveRules.match(rest.join('/'), R.saveRules.systemsOf(top, emulators.systems), games, emulators.systems);
-    return m?.game ? m : null;
-  };
+  // The system and game a carried path, or a card's copy of one, is part of,
+  // by saves-rules.js among `games`; null where it names no game.
+  const gameAt = (emulators, games, path) => R.saveRules.at(path.replace(/^cards\/[^/]+\//, ''), games, emulators.systems);
 
   // The copy of a save that does not play, kept as a card of its game, out:
-  // its files under cards/<its id>/, named `name` or as its game's next;
-  // null where they name no game.
+  // under cards/<its id>/, named `name` or as its game's next; null where
+  // they name no game. A card is every file of its game, as one taken out
+  // is, so it plays when put in: the files given, and the rest of its
+  // game's files as Supabase holds them.
   async function otherCard(files, name = null) {
     const emulators = await R.emulators();
-    const m = gameAt(emulators, await R.data.games(), files[0].path);
+    const games = await R.data.games();
+    const m = gameAt(emulators, games, files[0].path);
     if (!m) return null;
+    const given = new Set(files.map(f => f.path));
+    const top = files[0].path.split('/').slice(0, 2).join('/');
+    const rest = (await R.data.files(`${top}/`))
+      .filter(f => !given.has(f.path) && Number(f.size) > 0 && gameAt(emulators, games, f.path)?.game === m.game)
+      .map(f => ({ path: f.path, sha1: f.sha1, size: f.size, saved: f.saved_at, mac: f.mac }));
     const card = await R.data.addCard({ system: m.system, game: m.game.title, name: name ?? nextName(await cardsOf({ system: m.system, title: m.game.title })), inserted: false });
-    for (const f of files) await R.data.keepCopy({ ...f, path: `cards/${card.id}/${f.path}` }, never);
+    for (const f of [...files, ...rest]) await R.data.keepCopy({ ...f, path: `cards/${card.id}/${f.path}` }, never);
     return card;
   }
 

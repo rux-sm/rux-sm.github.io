@@ -357,8 +357,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    duration or curve for it: it is drawn in step with the wall's scroll,
    --games-wall, as a music player's head is. The way is the scroll that
    brings the place's foot to the row's height from the wall's top. The logo
-   fades as one, whole until 22% of the way and gone at 55%, the player's
-   figures for its bar, so no part of it is left showing after the rest. The
+   fades as one, whole until 22% of the way, the player's figure for its
+   bar, and gone as the last of its room leaves the wall's top, 16px before
+   the row sticks, so the small logo follows it with no empty stretch. The
    place stays its flat tone, so its foot meets the band at the same straight
    edge all the way, as the player's does. Then the row rises to the wall's
    top: its fill is drawn from its top down, as much of it as stands within
@@ -379,7 +380,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   @supports (animation-timeline: scroll()) {
     .games-console--toned .games-games__scroll { scroll-timeline: --games-wall block; }
     .games-console--toned .games-console__logo { --games-way: calc(var(--games-place) - var(--games-head)); }
-    .games-console--toned .games-console__logo > * { animation: games-logo-out linear both; animation-timeline: --games-wall; animation-range: calc(var(--games-way) * .22) calc(var(--games-way) * .55); }
+    .games-console--toned .games-console__logo > * { animation: games-logo-out linear both; animation-timeline: --games-wall; animation-range: calc(var(--games-way) * .22) calc(var(--games-place) - var(--rux-spacing-05)); }
     .games-console--toned .games-games__head, .games-console--toned .games-games__head::after { background-image: linear-gradient(var(--games-tone), var(--games-tone)); background-repeat: no-repeat; background-size: 100% 0; animation: games-head-dock linear both; animation-timeline: --games-wall; animation-range: calc(var(--games-place) - var(--games-head)) var(--games-place); }
     .games-console--toned .games-games__head::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity 240ms cubic-bezier(0.2, 0, 1, 0.9); }
     .games-console--toned .games-games__head[data-stuck]::after { opacity: 0; transition: opacity 400ms cubic-bezier(0, 0, 0.38, 0.9); }

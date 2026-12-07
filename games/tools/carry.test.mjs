@@ -6,7 +6,7 @@
 // then removed, then a game's cards:
 // one pulled out, a new save begun, the first put back, and a Mac that
 // still holds a save taken out elsewhere; then the cards of the consoles
-// whose saves are folders.
+// whose saves are folders, and a Switch save known by its ExtraData0.
 
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -59,6 +59,8 @@ async function world({ local = {}, ledger = {}, remote = [], running = false, ru
     settings: async () => kept, keepSettings: async () => {},
     copyOf: async (path, sha1) => rows.find(r => r.path === path && r.sha1 === sha1) ?? null,
   };
+  data.titleIds = async list => new Map(await Promise.all(list.filter(f => saveRules.isExtraData(f.path))
+    .map(async f => [saveRules.saveDataOf(f.path), saveRules.titleIdOf(await data.fileBytes(f.sha1))])));
   const store = new Map();
   const localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
   const window = { Emu: { data, helper: H, saveRules, emulators: async () => rules } };
@@ -249,6 +251,22 @@ check('a GameCube card is its game\'s files on the memory card, another game\'s 
   await folderCards('Dolphin', ['gc', 'wii'], 'gc', { system: 'gc', title: 'Zelda', files: [{ name: 'gc/Zelda.rvz', header: { discId: 'GZLE01' } }] },
     ['saves/gc/GC/USA/Card A/01-GZLE-gczelda.gci'],
     ['saves/gc/GC/USA/Card A/01-GM4E-MarioKart Double Dash!!.gci']));
+// Ryujinx numbers a save's folder and keeps its game's title ID, little-endian,
+// in the ExtraData0 beside it, so a carried save is its game's by that.
+{
+  const sword = { system: 'switch', title: 'Sword', titleId: '0100000000000041' };
+  const at = 'saves/switch/Ryujinx/bis/user/save/0000000000000001';
+  const rel = `${at.slice('saves/switch/'.length)}/0/main`;
+  const ids = new Map([['0000000000000001', saveRules.titleIdOf(new Uint8Array([0x41, 0, 0, 0, 0, 0, 0, 1]))]]);
+  check('a Ryujinx save\'s title ID is read from its ExtraData0', ids.get('0000000000000001') === sword.titleId);
+  check('and names its game, which its numbered folder alone does not',
+    saveRules.match(rel, ['switch'], [sword], rules.systems, ids).game === sword && !saveRules.match(rel, ['switch'], [sword], rules.systems).game);
+  const rules4 = { emulator: 'Ryujinx', systems: { switch: rules.systems.switch }, macSaves: { Ryujinx: rules.macSaves.Ryujinx } };
+  const w4 = await world({ rules: rules4, games: [sword], local: {
+    [`${at}/0/main`]: { text: 'save', saved: '2026-01-01T00:00:00Z' },
+    [`${at}/ExtraData0`]: { text: '\x41\x00\x00\x00\x00\x00\x00\x01', saved: '2026-01-01T00:00:00Z' } } });
+  check('a carried Switch save stands with its game', (await w4.carry.standing(sword))?.inStep === true);
+}
 for (const [name, system] of [['Ryujinx', 'switch'], ['xemu', 'xbox']]) {
   const w2 = await world({ rules: { emulator: name, systems: { [system]: rules.systems[system] }, macSaves: { [name]: rules.macSaves[name] } } });
   check(`${name}'s saves keep no cards`, (await w2.carry.cardsFor(system, []))?.moves !== true);

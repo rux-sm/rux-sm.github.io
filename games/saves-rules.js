@@ -38,6 +38,16 @@
   const serialsOf = g => [...new Set([...(g.match?.serials ?? []), ...(g.files ?? []).map(f => f.header?.serial)]
     .filter(Boolean).map(x => norm(x).match(/^[A-Z]{4}\d{5}/)?.[0] ?? norm(x)))];
 
+  // Ryujinx names a save folder by number under `bis/user/save`, and keeps
+  // its game's title ID as the first eight bytes, little-endian, of the
+  // `ExtraData0` beside it. `saveDataOf` is a path's folder number,
+  // `titleIdOf` reads those bytes, and `titleIds`, each folder number's
+  // title ID, has a path matched as if under its title ID.
+  const saveDataOf = path => path.match(/bis\/user\/save\/([0-9a-f]{16})\//i)?.[1].toLowerCase() ?? null;
+  const isExtraData = path => /bis\/user\/save\/[0-9a-f]{16}\/ExtraData0$/i.test(path);
+  const titleIdOf = bytes => (bytes?.length >= 8 ? [...bytes.slice(0, 8)].reverse().map(b => b.toString(16).padStart(2, '0')).join('') : null);
+  const named = (rel, titleIds) => { const id = titleIds?.get(saveDataOf(rel)); return id ? `${id}/${rel}` : rel; };
+
   // Each rule answers which of a system's games a save's path belongs to.
   const RULES = {
     // Gopher64 names a save by the game's header title and the SHA-256 of
@@ -80,7 +90,8 @@
 
   // A save's file, found under a folder that serves `systems`, as its game
   // on the first of them whose rule names one, or none.
-  const match = (rel, systems, games, emulators) => {
+  const match = (rel, systems, games, emulators, titleIds = null) => {
+    rel = named(rel, titleIds);
     for (const s of systems) {
       const game = RULES[emulators[s].saves](rel, games.filter(g => g.system === s));
       if (game) return { system: s, game };
@@ -90,12 +101,12 @@
 
   // Save files as saves: one per game, kind and place, with their files.
   // `files` are { rel, systems, file }, where `file` is what is kept of it.
-  const group = (files, games, emulators) => {
+  const group = (files, games, emulators, titleIds = null) => {
     const out = new Map();
     for (const { rel, systems, file } of files) {
       // A file of no bytes, as mGBA makes for a game that keeps no save, is none.
       if (!Number(file.size)) continue;
-      const { system, game } = match(rel, systems, games, emulators);
+      const { system, game } = match(rel, systems, games, emulators, titleIds);
       if (!game && !SAYS_ORPHANS.has(emulators[system].saves)) continue;
       const kind = kindOf(rel);
       const name = game ? game.title : saveName(rel);
@@ -118,14 +129,14 @@
 
   // The system and game a carried path is part of: saves/<the folder of its
   // emulator's first system>/<the rest>, or null where it names no game.
-  const at = (path, games, emulators) => {
+  const at = (path, games, emulators, titleIds = null) => {
     const [, top, ...rest] = path.split('/');
     if (!emulators[top]) return null;
-    const m = match(rest.join('/'), systemsOf(top, emulators), games, emulators);
+    const m = match(rest.join('/'), systemsOf(top, emulators), games, emulators, titleIds);
     return m.game ? m : null;
   };
 
-  const api = { SAVE_FILE, kindOf, saveName, RULES, SAYS_ORPHANS, match, group, systemsOf, at };
+  const api = { SAVE_FILE, kindOf, saveName, saveDataOf, isExtraData, titleIdOf, RULES, SAYS_ORPHANS, match, group, systemsOf, at };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.Emu = Object.assign(root.Emu || {}, { saveRules: api });
 })(typeof window === 'object' ? window : globalThis);

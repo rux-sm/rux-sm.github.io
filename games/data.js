@@ -79,6 +79,7 @@
 
   const pictures = {};
   const pictureUrls = new Map();
+  const titleIdBytes = new Map();   // a Ryujinx `ExtraData0`'s title ID, by its SHA-1
   const data = client && {
     games: () => all(() => client.from('emu_games').select('*').order('system').order('title')),
     // What Update compares a scan with: each game's key and its files' fingerprints.
@@ -91,6 +92,12 @@
     // Everything but the games, which Supabase holds: each file as it stands,
     // by its path, or those under one folder.
     files: (folder = '') => all(() => client.from('emu_files_now').select('*').not('sha1', 'is', null).like('path', `${folder}%`).order('path')),
+    // Each Ryujinx save folder's title ID among `rows`, files as `files`
+    // lists them, by the folder's number, its `ExtraData0` read once.
+    titleIds: async rows => new Map(await Promise.all(rows.filter(f => window.Emu.saveRules.isExtraData(f.path)).map(async f => {
+      if (!titleIdBytes.has(f.sha1)) titleIdBytes.set(f.sha1, data.fileBytes(f.sha1).then(window.Emu.saveRules.titleIdOf, () => null));
+      return [window.Emu.saveRules.saveDataOf(f.path), await titleIdBytes.get(f.sha1)];
+    }))),
     // Each game's picture of one folder the server keeps, its cover in art/
     // or its screenshot in shot/: its bytes' SHA-1 by the picture's key,
     // read once.

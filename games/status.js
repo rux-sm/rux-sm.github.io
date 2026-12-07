@@ -255,11 +255,14 @@
       const [games, emulators] = await Promise.all([R.data.games(), R.emulators()]);
       const uploads = [];
       const files = [];
+      const titleIds = new Map();
       for (const f of macFiles) {
-        uploads.push({ stored: f.stored, blob: new Blob([await R.helper.macSave(f.stored)]) });
+        const bytes = await R.helper.macSave(f.stored);
+        if (R.saveRules.isExtraData(f.rel)) titleIds.set(R.saveRules.saveDataOf(f.rel), R.saveRules.titleIdOf(bytes));
+        uploads.push({ stored: f.stored, blob: new Blob([bytes]) });
         files.push({ rel: f.rel, systems: f.systems, file: { name: f.rel, stored: f.stored, from: f.from, size: f.size, created: f.created, saved: f.saved } });
       }
-      await R.data.saveMacSaves(report, uploads, R.saveRules.group(files, games, emulators.systems));
+      await R.data.saveMacSaves(report, uploads, R.saveRules.group(files, games, emulators.systems, titleIds));
       [read.macs, read.saves] = await Promise.all([R.data.macs(), R.data.saves()]);
       draw();
     } catch (error) { console.error(error); R.notice('This Mac could not be saved. Open Status again to try.'); }

@@ -26,7 +26,7 @@
   // The saves Emu carries, from the files Supabase lists under saves/: each
   // system's folder read as the scan reads the server's, less what a system
   // says is not a save.
-  function carried(files, games, emulators) {
+  function carried(files, games, emulators, titleIds) {
     const found = [];
     for (const f of files) {
       const [, top, ...rest] = f.path.split('/');
@@ -37,7 +37,7 @@
       found.push({ rel, systems: R.saveRules.systemsOf(top, emulators),
         file: { name: f.path, size: Number(f.size), created: f.saved_at, saved: f.saved_at, mac: f.mac } });
     }
-    return R.saveRules.group(found, games, emulators).map(s => ({
+    return R.saveRules.group(found, games, emulators, titleIds).map(s => ({
       ...s, location: SUPABASE, created_at: s.created, saved_at: s.saved, note: null,
       mac: s.files.map(f => f.mac).filter(Boolean).at(-1) ?? null,
     }));
@@ -221,7 +221,7 @@
       let files, games, emulators;
       [saves, drive, files, games, emulators] = await Promise.all([R.data.saves(), R.data.lastScan(),
         R.data.files('saves/'), R.data.games(), R.emulators()]);
-      saves = [...saves, ...carried(files, games, emulators.systems)];
+      saves = [...saves, ...carried(files, games, emulators.systems, await R.data.titleIds(files))];
     } catch (error) { console.error(error); R.notice('Games could not read the saves. Try again.'); return; }
     $('games-empty').hidden = Boolean(drive);
     if (!drive) return;

@@ -808,29 +808,23 @@
       const only = emulators[sys]?.savesIn;
       return Boolean(only && !new RegExp(only).test(rest.join('/')));
     };
-    // Ryujinx names a save folder by number under `bis/user/save`, and keeps
-    // the game's title ID as the first eight bytes, little-endian, of the
-    // `ExtraData0` beside it, so the save is matched as if under that ID.
+    // A Ryujinx save folder's title ID, read from its `ExtraData0` as
+    // saves-rules.js says, by the folder's number.
     const titleIds = new Map();
-    const withTitleId = async (dir, rel) => {
-      const folder = rel.match(/^(.*?bis\/user\/save\/[0-9a-f]{16})\//i)?.[1];
-      if (!folder) return rel;
-      if (!titleIds.has(folder)) {
-        const b = await drive.read(join(dir, folder, 'ExtraData0'), 0, 8).catch(() => null);
-        titleIds.set(folder, b?.length === 8 ? u64le(b, 0).toString(16).padStart(16, '0') : null);
-      }
-      return titleIds.get(folder) ? `${titleIds.get(folder)}/${rel}` : rel;
-    };
     const saveTops = await listOf('saves');
     for (const top of saveTops) {
       if (!top.dir) continue;
       const dir = join('saves', top.name);
-      for (const f of await walk(dir)) {
+      const files = await walk(dir);
+      for (const f of files.filter(saveRules.isExtraData)) {
+        titleIds.set(saveRules.saveDataOf(f), saveRules.titleIdOf(await drive.read(f, 0, 8).catch(() => null)));
+      }
+      for (const f of files) {
         if (notSave(f)) continue;
-        const rel = await withTitleId(dir, f.slice(dir.length + 1));
+        const rel = f.slice(dir.length + 1);
         const file = record(f, f.slice('saves/'.length));
         if (emulators[top.name]) { saveFiles.push({ rel, systems: saveRules.systemsOf(top.name, emulators), file }); continue; }
-        const hit = saveRules.match(rel, Object.keys(emulators), out, emulators);
+        const hit = saveRules.match(rel, Object.keys(emulators), out, emulators, titleIds);
         if (hit.game) saveFiles.push({ rel, systems: [hit.system], file });
         else unsorted.push(file.name);
       }
@@ -838,7 +832,7 @@
     for (const b of besideGames) {
       saveFiles.push({ rel: base(b.path), systems: [b.system], file: record(b.path, join('..', b.path)) });
     }
-    const saves = saveRules.group(saveFiles, out, emulators);
+    const saves = saveRules.group(saveFiles, out, emulators, titleIds);
     for (const g of out) g.hasSave = saves.some(s => s.system === g.system && s.game === g.title);
 
     // ---- originals waiting in to-delete

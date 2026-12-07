@@ -65,8 +65,9 @@
   };
 
   // The system and game a carried path, or a card's copy of one, is part of,
-  // by saves-rules.js among `games`; null where it names no game.
-  const gameAt = (emulators, games, path) => R.saveRules.at(path.replace(/^cards\/[^/]+\//, ''), games, emulators.systems);
+  // by saves-rules.js among `games`, with Ryujinx's `titleIds` where known;
+  // null where it names no game.
+  const gameAt = (emulators, games, path, titleIds = null) => R.saveRules.at(path.replace(/^cards\/[^/]+\//, ''), games, emulators.systems, titleIds);
 
   // The copy of a save that does not play, kept as a card of its game, out:
   // under cards/<its id>/, named `name` or as its game's next; null where
@@ -309,14 +310,15 @@
     if (!folders.length) return null;
     const here = await H.carry(name);
     if (!here?.carries) return null;
-    const kept = new Map();
-    for (const folder of folders) for (const f of await R.data.files(`${folder}/`)) kept.set(f.path, f.sha1);
+    const rows = (await Promise.all(folders.map(folder => R.data.files(`${folder}/`)))).flat();
+    const kept = new Map(rows.map(f => [f.path, f.sha1]));
     const mine = new Map(here.files.map(f => [f.path, f.sha1]));
+    const titleIds = await R.data.titleIds(rows);
     // A save's path is saves/<the folder of its emulator's first system>/<the rest>.
     const its = path => {
       const [, top, ...rest] = path.split('/');
       return emulators.systems[top]
-        && R.saveRules.match(rest.join('/'), R.saveRules.systemsOf(top, emulators.systems), [game], emulators.systems).game === game;
+        && R.saveRules.match(rest.join('/'), R.saveRules.systemsOf(top, emulators.systems), [game], emulators.systems, titleIds).game === game;
     };
     const paths = [...new Set([...mine.keys(), ...kept.keys()])].filter(its);
     if (!paths.length) return null;
@@ -332,11 +334,12 @@
     if (!folders.length) return null;
     const here = await H.carry(name);
     if (!here?.carries) return null;
-    const kept = new Map();
-    for (const folder of folders) for (const f of await R.data.files(`${folder}/`)) if (Number(f.size) > 0) kept.set(f.path, f);
+    const rows = (await Promise.all(folders.map(folder => R.data.files(`${folder}/`)))).flat();
+    const kept = new Map(rows.filter(f => Number(f.size) > 0).map(f => [f.path, f]));
     const mine = new Map(here.files.map(f => [f.path, f]));
     const mineOf = games.filter(g => g.system === system);
-    const gameOf = path => { const m = gameAt(emulators, mineOf, path); return m?.system === system ? m.game : null; };
+    const titleIds = await R.data.titleIds(rows);
+    const gameOf = path => { const m = gameAt(emulators, mineOf, path, titleIds); return m?.system === system ? m.game : null; };
     return { name, here, kept, mine, gameOf };
   }
   const nextName = rows => { for (let n = 1; ; n += 1) if (!rows.some(c => c.name === `Save ${n}`)) return `Save ${n}`; };

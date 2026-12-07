@@ -59,8 +59,8 @@
   // its name the row's, from the game's title: `Pokemon - Black Version 2`
   // is Black 2, `Pokemon - Yellow Version - Special Pikachu Edition` is
   // Yellow, and `Pokemon X (USA)` is X.
-  const gameOf = (path, games, systems) => {
-    const title = R.saveRules.at(path, games, systems)?.game.title ?? '';
+  const gameOf = (path, games, systems, titleIds) => {
+    const title = R.saveRules.at(path, games, systems, titleIds)?.game.title ?? '';
     const m = title.match(/^Pok[eé]mon - (.+?) Version\b([^(]*)/) ?? title.match(/^Pok[eé]mon ([^([]+?)\s*(?:[([]|$)/);
     const name = m ? `${m[1]}${(m[2] ?? '').split(' - ')[0]}`.trim() : null;
     return WRITTEN.has(name) ? name : null;
@@ -1646,9 +1646,11 @@
       await Promise.all([...names].map(name => R.carry.run(name).catch(error => console.error(error))));
     }
     const games = await R.data.games();
-    const files = (await R.data.files('saves/'))
+    const rows = await R.data.files('saves/');
+    const titleIds = await R.data.titleIds(rows);
+    const files = rows
       .filter(f => FOLDERS.some(([folder, file]) => f.path.startsWith(folder) && file.test(f.path)) && R.saveRules.kindOf(f.path) === 'save')
-      .map(f => ({ file: f, game: gameOf(f.path, games, all.systems) }))
+      .map(f => ({ file: f, game: gameOf(f.path, games, all.systems, titleIds) }))
       .filter(s => s.game);
     pictures = await pictured;
     await engine;

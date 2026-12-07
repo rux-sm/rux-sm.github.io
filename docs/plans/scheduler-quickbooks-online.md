@@ -218,9 +218,12 @@ payment is typed twice.
       then Desktop's Export to QuickBooks Online or the two lists brought in,
       then the invoice form set up again with its custom fields, the PO
       number's among them.
-- [ ] Write the Scheduler's own privacy and terms pages, at the address
-      [scheduler-companies.md](scheduler-companies.md) settles, and answer
-      Intuit's questionnaire for the real keys.
+- [ ] Write the Scheduler's own privacy and terms pages, as rux's, the
+      app's maker, and publish them at ruxio.net once
+      [site-address.md](site-address.md) has moved the site there.
+- [ ] Fill in the Intuit app's profile as rux's and its production details
+      at ruxio.net, and draft the answers to Intuit's questionnaire for the
+      real keys, which rux sends.
 - [ ] Read the moved company: whether invoice numbers carried on, the five
       items' names and a Credit Card Fee item, added if Desktop had none, the
       custom fields' names and that Settings offers the PO's, and that each

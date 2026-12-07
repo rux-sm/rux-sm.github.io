@@ -10,7 +10,9 @@ A trip drafted from an email opens in the editor with everything the email
 and the office's rules settle already in place: each stop on the right saved
 place with its wait, the Spot, the bus, the bus rental at its price, the
 update, and Quote sent once rux has sent it. A session in Chrome then reads
-the blue bars and presses Save, and drives no field by hand.
+the blue bars and presses Save, and drives no field by hand. A session that
+only has words to add to a trip, such as "Followed up by email" after a batch
+of sent follow-ups, adds them through the connector and opens no board.
 
 The quote PDF in the reply draft is `scheduler-quote-attachment.md`'s, not
 this plan's.
@@ -47,14 +49,22 @@ this plan's.
   as the Billing tab's No quote lines yet row does. It takes either a typed
   `cost` for one bus or a `rate` named as the Settings page names it, and a
   `dead_miles` switch for the discount the tab offers. `quoted_price` stays
-  only for a trip saved with no lines.
+  only for a trip saved with no lines, and `problems()` refuses it on a trip
+  that has lines, naming `rental`, because the Billing lines set the price
+  and the editor drops a drafted one without a word.
 - **The draft carries the update's words.** `update` fills Save's update
   box under its own first line, such as "Quote not sent", so a rest plan
   needs no second pass from the bar's menu.
 - **Quote sent is drafted with its day.** `quote_sent` is `{ price, on }`
   and is drafted only after rux has sent the quote and asked for the mark,
-  as the trips skill's step 13 says. The Billing tile's Quote sent row takes
-  a day for the same reason: today it can only mark the day it is pressed.
+  as the trips skill's step 13 says, and is laid onto the Billing tile's
+  Quote sent window, which takes the price and the day it went out.
+- **An update is written by its own tool, with no save.** `add_update`
+  takes a trip and the words and inserts a `trip_updates` row of kind
+  `update`, as the card's quick update does through `writeUpdate`, so many
+  trips can be noted at once and no draft or Save is opened for words alone.
+  It refuses empty words and a cancelled trip, and answers the trip's newest
+  updates so a double is seen at once.
 - **A change reaches every leg and both ends.** A change draft may name the
   leg and route its `stops` replace, by the ids `get_trip` answers.
   `stop_changes` may set the pickup's Departs and the drop-off's Returns,
@@ -69,8 +79,8 @@ this plan's.
   stop a batch, a round trip's stops listing the return, a change's stops
   reaching only the first leg, stops carrying no wait, a change's
   `bus_count`, `stop_changes` and the trip's ends, a `pickup_location` that
-  keeps the old address, a `departure_time` that leaves the Spot, Quote sent
-  recording today, and the new trip's update box. `scheduler-editor-traps.md`
+  keeps the old address, a `departure_time` that leaves the Spot, and the
+  new trip's update box. `scheduler-editor-traps.md`
   has the rest.
 
 ## Questions
@@ -82,8 +92,11 @@ this plan's.
    save's box, or should it stay a second update?
 2. **Drafting Quote sent.** Today rux marks Quote sent himself, and only his
    words in chat let a session do it. Is a drafted `quote_sent` for a session
-   that has just been told "I sent it", or should the mark stay rux's alone,
-   with only the day picker built?
+   that has just been told "I sent it", or should the mark stay rux's alone?
+3. **Whose name an added update carries.** The connector writes as Ruxbot,
+   but the follow-ups it notes were sent by a person from the office's
+   account. Should `add_update` credit Ruxbot, or the person the session
+   names, as the board's quick update does?
 
 ## Tasks
 
@@ -104,8 +117,13 @@ this plan's.
 - [ ] Add `rental` and lay it as the Billing tab's Bus rental line, at its
       cost or rate, with the dead-mile discount when asked.
 - [ ] Add `update` and fill Save's update box with it under its first line.
-- [ ] Give the Quote sent row a day, and add `quote_sent` laid onto it,
-      once question 2 is answered.
+- [ ] Add `quote_sent` to the draft fields, laid onto the Quote sent window, once
+      question 2 is answered.
+- [ ] Refuse a drafted `quoted_price` on a trip with quote lines, in
+      `problems()`, naming `rental`.
+- [ ] Add `add_update` to `scheduler/connector/index.ts`, once question 3 is
+      answered. If the connector's role cannot insert into `trip_updates`,
+      the grant is SQL shown to rux and applied on his yes.
 - [ ] Let a change draft name its leg and route for `stops`, and let
       `stop_changes` set the pickup's Departs and the drop-off's Returns.
 - [ ] Refuse a round trip's drafted stops that end at the pickup, in

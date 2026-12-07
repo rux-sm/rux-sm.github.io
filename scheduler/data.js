@@ -6487,6 +6487,52 @@
     window.Rux?.modal?.open?.('scheduler-contract-modal');
   }
 
+  /* The quote-sent dialog: the price the customer was sent and the day,
+     today on a new mark, because follow-ups are counted from that day and a
+     quote is often marked after it went out. A price given opens it at that
+     price, as the warning's offer to mark a changed quote does. Done keeps
+     the mark for Save, and Mark not sent takes it off. */
+  function openQuoteSentDialog(price) {
+    const host = document.getElementById('scheduler-quotesent-fields');
+    if (!host || !editing) return;
+    const sent = editing.quoteSent;
+    const quoted = money(document.getElementById('scheduler-f-quoted')?.value ?? '');
+    const grid = el('div', 'scheduler-dialog-grid');
+    grid.append(
+      moneyField('scheduler-f-sentprice', 'Price', price ?? sent?.price ?? quoted),
+      dateOne('scheduler-f-senton', 'Sent', price == null && sent?.on ? sent.on : iso(new Date())),
+    );
+    host.replaceChildren(grid);
+    if (sent) {
+      const actions = el('div', 'scheduler-quote-actions');
+      const remove = el('button', 'rux--btn rux--btn--danger--ghost rux--btn--sm rux--layout--size-sm', 'Mark not sent');
+      remove.type = 'button';
+      remove.addEventListener('click', () => {
+        editing.quoteSent = null;
+        window.Rux?.modal?.close?.('scheduler-quotesent-modal');
+        redrawQuoteSent();
+        refreshDirty();
+      });
+      actions.appendChild(remove);
+      host.appendChild(actions);
+    }
+    window.Rux?.datePicker?.init?.(host);
+    window.Rux?.modal?.open?.('scheduler-quotesent-modal');
+  }
+
+  document.getElementById('scheduler-quotesent-done')?.addEventListener('click', () => {
+    const val = id => document.getElementById(id)?.value.trim() ?? '';
+    const price = money(val('scheduler-f-sentprice'));
+    if (price == null) {
+      toast('error', 'Give the price', 'The quote sent needs the price the customer was sent.');
+      return;
+    }
+    window.Rux?.modal?.close?.('scheduler-quotesent-modal');
+    editing.quoteSent = { price: round2(price), on: isoOrNull(val('scheduler-f-senton')) ?? iso(new Date()) };
+    redrawQuoteSent();
+    refreshDirty();
+  });
+
   document.getElementById('scheduler-contract-done')?.addEventListener('click', () => {
     const val = id => document.getElementById(id)?.value.trim() ?? '';
     window.Rux?.modal?.close?.('scheduler-contract-modal');
@@ -10610,14 +10656,10 @@
       panelBilling.appendChild(section('Quote', linesBody, quoteMenu));
 
       /* QUOTE SENT: the price the customer was sent, and the day, kept for
-         Save by one press, and the Billing tile's first row. The quote lines
-         can move after it, and a warning under them then says by how much,
-         with the offer to mark the new price sent. Once the contract is
+         Save from its dialog, and the Billing tile's first row. The quote
+         lines can move after it, and a warning under them then says by how
+         much, with the offer to mark the new price sent. Once the contract is
          signed, it is the price they signed. */
-      const markSent = price => {
-        editing.quoteSent = price == null ? null : { price: round2(price), on: iso(new Date()) };
-        refreshDirty();
-      };
       const sentWarn = el('div');
       linesBody.insertBefore(sentWarn, quotedRow);
       let drawBillingList = () => {};
@@ -10633,7 +10675,7 @@
         sentWarn.hidden = !diff;
         sentWarn.replaceChildren(...(diff ? [notice('warning', 'The quote changed',
           `Now ${usd(now)}, ${usd(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than the customer ${signed ? 'signed at' : 'was sent'}.`,
-          { label: `Mark ${usd(now)} sent`, onClick: () => markSent(now) })] : []));
+          { label: `Mark ${usd(now)} sent`, onClick: () => openQuoteSentDialog(now) })] : []));
         drawBillingList();
       };
       redrawQuoteSent();
@@ -10941,17 +10983,10 @@
       const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
       const drawBilling = () => {
         const rows = [];
-        const now = money(quotedInput.value);
         const sent = editing.quoteSent;
-        const sentItems = sent ? [
-          ...(now != null && round2(now) !== round2(sent.price)
-            ? [{ label: `Mark ${usd(now)} sent`, run: () => markSent(now) }] : []),
-          { label: 'Mark not sent', danger: true, run: () => markSent(null) },
-        ] : [{ label: now == null ? 'Mark sent, once the quote has a price' : `Mark ${usd(now)} sent today`,
-          disabled: now == null, run: () => markSent(now) }];
         rows.push(step({ id: 'scheduler-f-bill-quotesent', name: 'Quote sent', done: !!sent,
           much: sent ? usd(sent.price) : '', meta: sent ? (sent.on ? readDay(sent.on) : 'No date') : 'Not sent',
-          press: row => openItemsMenu(row, sentItems, 'Quote sent') }));
+          press: () => openQuoteSentDialog() }));
         if (stepOn('contractSigned')) {
           const contract = contractNow();
           rows.push(step({ id: 'scheduler-f-bill-contract', name: 'Contract signed', done: !!contract,
@@ -12959,9 +12994,13 @@
     const now = k => (k in patch ? patch[k] : editing.before[k]);
     const day = d => parseISO(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
     const sayChange = (key, text) => { keys.push(key); said.push(text); };
-    // A quote marked sent comes first, so it is the line the box is filled with.
+    // A quote marked sent comes first, so it is the line the box is filled
+    // with; a sent quote whose day alone changed says the day.
     if (has('quote_sent_price', 'quote_sent_on') && now('quote_sent_price') != null) {
-      sayChange('quote_sent', `Quote sent, ${usdCents(Number(now('quote_sent_price')))}`);
+      const samePrice = !has('quote_sent_price') && editing.before.quote_sent_price != null;
+      sayChange('quote_sent', samePrice && now('quote_sent_on')
+        ? `Changed the day the quote was sent to ${day(now('quote_sent_on'))}`
+        : `Quote sent, ${usdCents(Number(now('quote_sent_price')))}`);
     }
     if (has('start_date', 'end_date', 'other_legs')) {
       const from = now('start_date');

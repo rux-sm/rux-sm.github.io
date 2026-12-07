@@ -141,7 +141,7 @@ public static partial class Engine
     {
         if (!Enum.TryParse<GameVersion>(game, out var version) || !version.IsValidSavedVersion())
         { w.WriteString("error", "game"); return; }
-        if (!Templates.TryGetValue(version, out var sav)) Templates[version] = sav = BlankSaveFile.Get(version);
+        var sav = Template(version);
         var pk = sav.BlankPKM;
         pk.Species = (ushort)species;
         var ways = new Dictionary<(string Kind, ushort Species, string Place), (byte Min, byte Max)>();
@@ -182,9 +182,127 @@ public static partial class Engine
         w.WriteEndArray();
     });
 
-    // An empty save of each game asked about, kept for the Pokémon blank in
-    // its game's format that PKHeX's encounter search starts from.
+    /// <summary>
+    /// A living dex's slots, in National Pokédex order: a slot for each
+    /// species of the generation, and with `forms` one for each form its
+    /// Pokémon can hold, but not one that lasts only a battle; with
+    /// `genders` one for each gender of a species that comes in both; with
+    /// `final` only for one that evolves no further in that generation. Each
+    /// slot has its `species` and `name`, and its `form` and `gender` (0 male,
+    /// 1 female) where it asks for one, with the form's `label`. A generation
+    /// the engine does not read is `{ error }`.
+    /// </summary>
+    [JSExport]
+    public static string LivingDex(int generation, bool forms, bool genders, bool final) => Json(w =>
+    {
+        if (Living(generation, forms, genders, final) is not { } slots) { w.WriteString("error", "generation"); return; }
+        w.WriteStartArray("slots");
+        foreach (var x in slots)
+        {
+            w.WriteStartObject();
+            w.WriteNumber("species", x.Species);
+            w.WriteString("name", SpeciesName.GetSpeciesName(x.Species, (int)LanguageID.English));
+            if (x.Form is { } form) { w.WriteNumber("form", form); w.WriteString("label", x.Label); }
+            if (x.Gender is { } gender) w.WriteNumber("gender", gender);
+            w.WriteEndObject();
+        }
+        w.WriteEndArray();
+    });
+
+    /// <summary>
+    /// The slot of a living dex a Pokémon's bytes take, the first that asks
+    /// for its species and, where they are asked, its form and gender; or
+    /// `{ error }`: `generation` where it is not in one of that generation's
+    /// games, `none` where the dex has no slot for it.
+    /// </summary>
+    [JSExport]
+    public static string LivingSlot(int generation, bool forms, bool genders, bool final, byte[] data, int context) => Json(w =>
+    {
+        if (Living(generation, forms, genders, final) is not { } slots) { w.WriteString("error", "generation"); return; }
+        var pk = EntityFormat.GetFromBytes(data.AsMemory(), (EntityContext)context);
+        if (pk is null || pk.Species == 0) { w.WriteString("error", "unreadable"); return; }
+        if (pk.Context != Template(DexGames[generation - 1]).Context) { w.WriteString("error", "generation"); return; }
+        for (var i = 0; i < slots.Count; i++)
+        {
+            var x = slots[i];
+            if (x.Species != pk.Species || (x.Form is { } f && f != pk.Form) || (x.Gender is { } g && g != pk.Gender)) continue;
+            w.WriteNumber("slot", i);
+            return;
+        }
+        w.WriteString("error", "none");
+    });
+
+    // The game whose Pokémon stand for each generation's, the newest the page
+    // reads of it, since a generation's later games add species and forms.
+    private static readonly GameVersion[] DexGames =
+        [GameVersion.RD, GameVersion.C, GameVersion.E, GameVersion.HG, GameVersion.B2, GameVersion.OR];
+
+    private readonly record struct DexSlot(ushort Species, byte? Form, byte? Gender, string Label);
+    private static readonly Dictionary<(int, bool, bool, bool), List<DexSlot>> Dexes = [];
+
+    private static List<DexSlot>? Living(int generation, bool forms, bool genders, bool final)
+    {
+        if (generation < 1 || generation > DexGames.Length) return null;
+        var key = (generation, forms, genders, final);
+        if (Dexes.TryGetValue(key, out var made)) return made;
+        var sav = Template(DexGames[generation - 1]);
+        var max = sav.MaxSpeciesID;
+        var personal = sav.Personal;
+        var evolves = EvolutionTree.GetEvolutionTree(sav.Context).Forward;
+        // A blank Pokémon of the generation, which keeps a form only where
+        // its own bytes can hold it: Gen 3 keeps Unown's letter but not
+        // Deoxys's form, which is the game's it is in.
+        var blank = sav.BlankPKM;
+        // No Pokémon has a gender before generation 2.
+        var gendered = generation >= 2;
+        var slots = new List<DexSlot>();
+        for (ushort s = 1; s <= max; s++)
+        {
+            var labels = FormConverter.GetFormList(s, Words.Types, Words.forms, GameInfo.GenderSymbolASCII, sav.Context);
+            // A species whose forms are its genders, which PKHeX names by the
+            // gender signs, such as Meowstic: either switch gives each its slot.
+            if (labels.Length == 2 && labels[0] == GameInfo.GenderSymbolASCII[0] && labels[1] == GameInfo.GenderSymbolASCII[1])
+            {
+                if (final && Evolves(s, 0)) continue;
+                if (forms || genders) { slots.Add(new(s, 0, 0, labels[0])); slots.Add(new(s, 1, 1, labels[1])); }
+                else slots.Add(new(s, null, null, ""));
+                continue;
+            }
+            var held = new List<byte>();
+            if (forms)
+            {
+                blank.Species = s;
+                for (byte f = 0; f < Math.Max(1, labels.Length); f++)
+                {
+                    blank.Form = f;
+                    if (blank.Form == f && !FormInfo.IsBattleOnlyForm(s, f, (byte)generation)) held.Add(f);
+                }
+            }
+            else held.Add(0);
+            foreach (var f in held)
+            {
+                if (final && Evolves(s, f)) continue;
+                byte? form = forms ? f : null;
+                var label = forms && f < labels.Length ? labels[f] : "";
+                if (genders && gendered && personal.GetFormEntry(s, f).IsDualGender)
+                {
+                    slots.Add(new(s, form, 0, label));
+                    slots.Add(new(s, form, 1, label));
+                }
+                else slots.Add(new(s, form, null, label));
+            }
+        }
+        return Dexes[key] = slots;
+
+        // Whether a species evolves into one the generation has.
+        bool Evolves(ushort s, byte f) => evolves.GetEvolutions(s, f).Any(e => e.Species <= max);
+    }
+
+    // An empty save of each game asked about, kept for its Pokémon blank,
+    // personal table and species, and made only when first asked for.
     private static readonly Dictionary<GameVersion, SaveFile> Templates = [];
+    private static SaveFile Template(GameVersion version) =>
+        Templates.TryGetValue(version, out var sav) ? sav : Templates[version] = BlankSaveFile.Get(version);
 
     // PKHeX's kinds of encounter, in the order a way is listed, each with
     // the word the page reads.

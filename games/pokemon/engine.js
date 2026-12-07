@@ -15,7 +15,13 @@
    a game, named as PKHeX names it such as `RD`, gives a species: each way's
    `kind`, `wild`, `met`, `trade`, `egg` or `event`, the `species` and `name`
    it is found as, its `place` where the game names one, and its `min` and
-   `max` levels.
+   `max` levels. `livingDex(generation, kind)`, a kind being `{ forms,
+   genders, final }`, lists a living dex's slots in National Pokédex order,
+   each `{ species, name, form, label, gender }` with the form and gender
+   only where the slot asks for them; `livingSlot(generation, kind, bytes,
+   context)` is the slot a Pokémon takes, or `{ error }`: `generation`
+   where it is not in that generation's games, `none` where the dex has no
+   slot for it.
 
    A save: `info` is its game, trainer, play time and box names, with the
    `context` that says which game a Pokémon's bytes are from, the `box` the
@@ -111,6 +117,10 @@
     showdown: async (bytes, context) => (await start()).ToShowdown(bytes, context),
     toFile: async (bytes, context) => file(JSON.parse((await start()).ToFile(bytes, context))),
     fromFile: async (bytes, name) => file(JSON.parse((await start()).FromFile(bytes, name))),
+    livingDex: async (generation, { forms = false, genders = false, final = false } = {}) =>
+      JSON.parse((await start()).LivingDex(generation, forms, genders, final)),
+    livingSlot: async (generation, { forms = false, genders = false, final = false } = {}, bytes, context) =>
+      JSON.parse((await start()).LivingSlot(generation, forms, genders, final, bytes, context)),
     found: async (game, species) => JSON.parse((await start()).Found(game, species)).found ?? [],
   };
 })();

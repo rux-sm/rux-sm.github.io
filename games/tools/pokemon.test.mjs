@@ -8,7 +8,8 @@
 // as the bank carries it, one refused where the games have no way, a
 // Pokémon edited, a bag changed, an event gift received, a Pokémon made
 // from a Showdown set and carried as a file, the trainer and the Pokédex
-// changed, where a game gives a species, a move it cannot learn named in
+// changed, where a game gives a species, a living dex's slots and the slot
+// a Pokémon takes, a move it cannot learn named in
 // its reasons, whether a game's
 // boxes take names, a save written and read back the same,
 // and generation 7 signed and Brilliant Diamond hashed with the wrapper's
@@ -205,6 +206,31 @@ for (const [game, { h, info, bytes }] of Object.entries(made)) {
   check('HG: Lugia met at Whirl Islands', has(found('HG', 249), { kind: 'met', place: 'Whirl Islands', min: 70 }), found('HG', 249));
   check('X: nothing of Omega Ruby’s', found('X', 6).every(x => x.place !== 'Battle Resort'), found('X', 6));
   check('a game PKHeX has no name for', J(E.Found('Nope', 25)).error === 'game');
+}
+
+// A LIVING DEX: its slots for each switch, from PKHeX's own species,
+// forms, genders and evolutions, and the slot a Pokémon takes.
+{
+  const dex = (gen, forms = false, genders = false, final = false) => J(E.LivingDex(gen, forms, genders, final)).slots ?? [];
+  const of = (slots, species) => slots.filter(x => x.species === species);
+  check('a standard dex of each generation', [1, 2, 3, 4, 5, 6].map(g => dex(g).length).join() === '151,251,386,493,649,721');
+  check('in National Pokédex order', dex(1)[0].name === 'Bulbasaur' && dex(6).at(-1).species === 721);
+  check('final: Venusaur, not Bulbasaur', of(dex(1, false, false, true), 3).length === 1 && of(dex(1, false, false, true), 1).length === 0);
+  check('final: Golbat in generation 1, not once Crobat is', of(dex(1, false, false, true), 42).length === 1 && of(dex(2, false, false, true), 42).length === 0);
+  check('forms: 28 Unown in generation 3', of(dex(3, true), 201).length === 28, of(dex(3, true), 201).length);
+  check('forms: one Deoxys in generation 3, four in 4', of(dex(3, true), 386).length === 1 && of(dex(4, true), 386).length === 4);
+  check('forms: no battle-only Castform', of(dex(4, true), 351).length === 1);
+  check('genders: none in generation 1', dex(1, false, true).length === 151);
+  check('genders: two Bulbasaur, one Magnemite, one Nidoran♀', of(dex(2, false, true), 1).length === 2 && of(dex(2, false, true), 81).length === 1 && of(dex(2, false, true), 29).length === 1);
+  check('Meowstic’s forms are its genders', JSON.stringify(of(dex(6, true, true), 678).map(x => [x.form, x.gender])) === '[[0,0],[1,1]]', of(dex(6, true, true), 678));
+  check('a generation the engine does not read', J(E.LivingDex(7, false, false, false)).error === 'generation');
+  if (made.RD) {
+    const { bytes, info, species } = made.RD;
+    const at = J(E.LivingSlot(1, false, false, false, bytes, info.context));
+    check('RD: a Pokémon to its species’ slot', at.slot === species - 1, at);
+    check('RD: not in a final dex where it evolves', J(E.LivingSlot(1, false, false, true, bytes, info.context)).error === 'none');
+    check('RD: not in another generation’s dex', J(E.LivingSlot(2, false, false, false, bytes, info.context)).error === 'generation');
+  }
 }
 
 // A SAVE WRITTEN AND READ BACK. Of the empty saves generation 5's and

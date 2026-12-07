@@ -284,8 +284,6 @@ None open.
 - [ ] Build 1 for Omega Ruby and Alpha Sapphire, generations 7 to 9,
       Colosseum and XD, each once a save of it is carried and proved on a
       copy of it first.
-- [ ] The engine's living dex slots: a generation's species, forms,
-      genders and final evolutions from PKHeX, with their tests.
 - [ ] Living dex banks: made by generation and kind, each Pokémon to its
       slot, the count of accepted ones, the greyed empty slots and where
       each is found, and switches changed later.

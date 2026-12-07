@@ -10,7 +10,8 @@
 
    `banks` is each bank with its boxes' names, in their order, and
    `pokemon` every Pokémon of every bank, its bytes as bytes. `keepBank`
-   adds a bank or changes its name and boxes. `keep` adds Pokémon and
+   adds a bank or changes its name and boxes, and `dropBank` deletes one,
+   with any Pokémon it keeps. `keep` adds Pokémon and
    places ones already kept, all in one statement, so two may change
    places; `drop` takes Pokémon out by their ids.
    ========================================================================== */
@@ -48,6 +49,9 @@
     async keep(rows) {
       if (!rows.length) return;
       fail((await client.from('emu_pokemon').upsert(rows.map(r => ({ id: r.id, bank: r.bank, box: r.box, slot: r.slot, data: hex(r.data), context: r.context, game: r.game })), { onConflict: 'id' })).error);
+    },
+    async dropBank(id) {
+      fail((await client.from('emu_pokemon_banks').delete().eq('id', id)).error);
     },
     async drop(ids) {
       if (!ids.length) return;

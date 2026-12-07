@@ -72,8 +72,17 @@ the save as it stood being kept first.
 - **The party is the first stop of the save's boxes,** before Box 1, so
   each side is one grid and nothing else.
 - **The bar at the foot is the save's:** its name over what is not saved
-  yet, Save in the middle, and at its end Find, Duplicate, the options and
-  the pane's button.
+  yet, Save in the middle, and at its end Move, Duplicate, Release, Find
+  and the pane's button. A box's own options are at the end of its head.
+- **Several Pokémon are chosen with ⌘, Ctrl or Shift held,** and move
+  together into the empty slots from where they are let go; one let go
+  on another swaps with it.
+- **Inside a save a Pokémon moves as its bytes are,** and only one from
+  another game is fitted to the save by the games' route.
+- **Release lets go of a bank's Pokémon only,** so a save's Pokémon is
+  never lost without passing through the bank first.
+- **A box is named as long as its game allows,** and the page says the
+  name the game kept; Red's and Crystal's boxes have no names to change.
 - **It follows PKSM's shape and mends what its users report.** Few
   sections and two boxes side by side stay. A Pokémon moves by dragging,
   the pointer needs no modes, Save says what it will change before it
@@ -168,9 +177,6 @@ None open.
 
 ## Tasks
 
-- [ ] The box tools: swap two Pokémon by dropping one on the other, swap a
-      whole box, move a group, name a box, add and name a bank, find by
-      species or move.
 - [ ] Take a Pokémon out of a party and put one in, with the wrapper
       closing the party's gap as the games do.
 - [ ] On a phone, stand the saves and banks as one short row over the

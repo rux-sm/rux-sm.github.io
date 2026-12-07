@@ -19,7 +19,10 @@
    Pokémon's bytes, empty for an empty slot; a box under zero is the party
    to both; `clear` empties a slot; `preview` says how bytes from another game
    would arrive and `put` puts them in an empty slot, converted by the
-   games' own route, and says the `slot`; `write` is the whole save file;
+   games' own route, and says the `slot`; `move` takes one to an empty slot
+   of the same save and `swap` changes two over, each with its bytes as they
+   are; `name` names a box, and says the name the game keeps;
+   `write` is the whole save file;
    `close` lets it go. A call the engine refuses answers `{ error }` with
    its reason, such as `occupied`, `locked` or `NoTransferRoute`, and
    changes nothing.
@@ -49,6 +52,9 @@
     clear: (box, slot) => JSON.parse(E.Clear(id, box, slot)),
     preview: (bytes, context) => JSON.parse(E.Preview(id, bytes, context)),
     put: (box, slot, bytes, context) => JSON.parse(E.Put(id, box, slot, bytes, context)),
+    move: (box, slot, toBox, toSlot) => JSON.parse(E.Move(id, box, slot, toBox, toSlot)),
+    swap: (box, slot, toBox, toSlot) => JSON.parse(E.Swap(id, box, slot, toBox, toSlot)),
+    name: (box, name) => JSON.parse(E.Name(id, box, name)),
     write: () => E.Write(id),
     close: () => E.Close(id),
   } : null;

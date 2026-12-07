@@ -198,6 +198,63 @@ public static partial class Engine
         w.WriteBoolean("ok", true);
     });
 
+    /// <summary>
+    /// Moves a Pokémon to an empty box slot of the same save, its bytes as
+    /// they are, and says the slot it is in. A list takes it at its end and
+    /// closes the gap it leaves.
+    /// </summary>
+    [JSExport]
+    public static string Move(int save, int box, int slot, int toBox, int toSlot) => Json(w =>
+    {
+        var sav = Saves[save];
+        if (sav.IsBoxSlotOverwriteProtected(box, slot) || sav.IsBoxSlotOverwriteProtected(toBox, toSlot)) { w.WriteString("error", "locked"); return; }
+        var pk = sav.GetBoxSlotAtIndex(box, slot);
+        if (pk.Species == 0) { w.WriteString("error", "empty"); return; }
+        if (IsList(sav))
+        {
+            if (box != toBox && Held(sav, toBox) >= sav.BoxSlotCount) { w.WriteString("error", "full"); return; }
+            var held = Held(sav, box);
+            for (var n = slot; n < held - 1; n++)
+                sav.SetBoxSlotAtIndex(sav.GetBoxSlotAtIndex(box, n + 1), box, n, EntityImportSettings.Verbatim);
+            sav.SetBoxSlotAtIndex(sav.BlankPKM, box, held - 1, EntityImportSettings.Verbatim);
+            toSlot = Held(sav, toBox);
+        }
+        else
+        {
+            if (sav.GetBoxSlotAtIndex(toBox, toSlot).Species != 0) { w.WriteString("error", "occupied"); return; }
+            sav.SetBoxSlotAtIndex(sav.BlankPKM, box, slot, EntityImportSettings.Verbatim);
+        }
+        sav.SetBoxSlotAtIndex(pk, toBox, toSlot, EntityImportSettings.Verbatim);
+        w.WriteNumber("slot", toSlot);
+        w.WriteBoolean("ok", true);
+    });
+
+    /// <summary>Two Pokémon of one save's boxes change places, their bytes as they are.</summary>
+    [JSExport]
+    public static string Swap(int save, int box, int slot, int toBox, int toSlot) => Json(w =>
+    {
+        var sav = Saves[save];
+        if (sav.IsBoxSlotOverwriteProtected(box, slot) || sav.IsBoxSlotOverwriteProtected(toBox, toSlot)) { w.WriteString("error", "locked"); return; }
+        var a = sav.GetBoxSlotAtIndex(box, slot);
+        var b = sav.GetBoxSlotAtIndex(toBox, toSlot);
+        if (a.Species == 0 || b.Species == 0) { w.WriteString("error", "empty"); return; }
+        sav.SetBoxSlotAtIndex(b, box, slot, EntityImportSettings.Verbatim);
+        sav.SetBoxSlotAtIndex(a, toBox, toSlot, EntityImportSettings.Verbatim);
+        w.WriteBoolean("ok", true);
+    });
+
+    /// <summary>
+    /// Names a box, as far as the game's own length allows, and says the
+    /// name it keeps. A game whose boxes have no names of their own says so.
+    /// </summary>
+    [JSExport]
+    public static string Name(int save, int box, string name) => Json(w =>
+    {
+        if (Saves[save] is not IBoxDetailName names) { w.WriteString("error", "unnamed"); return; }
+        names.SetBoxName(box, name);
+        w.WriteString("name", names.GetBoxName(box));
+    });
+
     /// <summary>The whole save as its file.</summary>
     [JSExport]
     public static byte[] Write(int save) => Saves[save].Write().ToArray();

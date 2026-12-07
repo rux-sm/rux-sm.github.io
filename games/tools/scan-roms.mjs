@@ -20,6 +20,12 @@
 // folder's `missing.json` keeps, or at once where how a picture is looked
 // for has changed, which fetches every kept one again too.
 //
+// PKHeX's pictures of every Pokémon are kept too, in CACHE's `pokemon`
+// folder, those of the release the Pokémon engine is built from, and put in
+// Supabase under `pokemon/` for its page. Its `kept.json` names the release
+// they are of, so GitHub is asked again only when the engine's changes or a
+// night left some unfetched.
+//
 //   CACHE=/cache SUPABASE_KEY=<secret key> SS_DEVID=... SS_DEVPASSWORD=... \
 //     SS_USER=... SS_PASSWORD=... node scan-roms.mjs /games --save
 //
@@ -264,6 +270,55 @@ for (const folder of Object.keys(scanSave.PICTURES)) {
     ...(change.gone.length ? [`${wordsOf(folder, change.gone.length)} removed`] : []));
 }
 
+// The Pokémon pictures: PKHeX's, of the release the engine is built from,
+// brought into the cache where it keeps another release's or not all of
+// this one's, then put in Supabase as the games' are. A night the release
+// or its list cannot be read changes nothing, and one that leaves pictures
+// unfetched takes none out of Supabase.
+const pokemonDir = path.join(cacheDir, 'pokemon');
+const pokemonKept = path.join(pokemonDir, 'kept.json');
+const gitBlob = (bytes) => crypto.createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
+const pokemonWords = (n) => `${n} Pokémon ${n === 1 ? 'picture' : 'pictures'}`;
+let pokemonWaiting = 0;
+let pokemonLate = false;
+try {
+  const release = await scanSave.pokemonRelease(libretroFetch);
+  let fetched = 0;
+  if (readJson(pokemonKept, {}).release !== release) {
+    fs.mkdirSync(pokemonDir, { recursive: true });
+    ({ fetched, waiting: pokemonWaiting } = await scanSave.keepPokemon(await scanSave.pokemonList(release, libretroFetch), {
+      names: () => fs.readdirSync(pokemonDir).filter((n) => n.endsWith('.png')),
+      blob: (name) => gitBlob(fs.readFileSync(path.join(pokemonDir, name))),
+      blobOf: gitBlob,
+      write: (name, bytes) => {
+        fs.writeFileSync(path.join(pokemonDir, `${name}.part`), bytes);
+        fs.renameSync(path.join(pokemonDir, `${name}.part`), path.join(pokemonDir, name));
+      },
+      remove: (name) => fs.rmSync(path.join(pokemonDir, name)),
+    }, libretroFetch));
+    if (!pokemonWaiting) fs.writeFileSync(pokemonKept, JSON.stringify({ release }));
+  }
+  const found = fs.readdirSync(pokemonDir).filter((n) => n.endsWith('.png')).map((name) => {
+    const file = path.join(pokemonDir, name);
+    const st = fs.statSync(file);
+    return { path: `pokemon/${name}`, size: st.size, mtimeMs: st.mtimeMs, file };
+  });
+  const change = scanSave.artChanged(found, held.filter((f) => f.sha1 && f.path.startsWith('pokemon/')));
+  if (pokemonWaiting) change.gone = [];
+  const fileAt = new Map(found.map((c) => [c.path, c.file]));
+  await scanSave.putArt(db, change, {
+    sha1Of: (p) => sha1Of(fileAt.get(p)),
+    bytesOf: async (p) => fs.readFileSync(fileAt.get(p)),
+    mac: 'home server',
+  });
+  pictures.push(...(fetched ? [`${pokemonWords(fetched)} fetched`] : []),
+    ...(change.put.length ? [`${pokemonWords(change.put.length)} put in Supabase`] : []),
+    ...(change.gone.length ? [`${pokemonWords(change.gone.length)} removed`] : []));
+} catch (error) {
+  console.error(`  the Pokémon pictures: ${error.message}`);
+  pokemonLate = true;
+}
+
 // The facts: each game emu_info lacks, from the ScreenScraper entry the
 // pictures asked, then libretro's database. A night either does not answer,
 // they wait for tomorrow.
@@ -280,4 +335,6 @@ const counts = [...Object.entries(change).filter(([, list]) => list.length).map(
 console.log(`${new Date().toISOString()} ${scan.games.length} games, ${scan.saves.length} saves on the server; ${counts.join(', ') || 'nothing changed'}`
   + (unanswered.length ? `; no newest version from ${unanswered.join(', ')}` : '')
   + (unasked ? `; ScreenScraper or libretro did not answer, so ${unasked} ${unasked === 1 ? 'picture waits' : 'pictures wait'} for tomorrow` : '')
+  + (pokemonWaiting ? `; GitHub did not answer, so ${pokemonWaiting === 1 ? '1 Pokémon picture waits' : `${pokemonWaiting} Pokémon pictures wait`} for tomorrow` : '')
+  + (pokemonLate ? '; the Pokémon pictures could not be brought, so they wait for tomorrow' : '')
   + (factsLate ? '; the facts sources did not answer, so the facts wait for tomorrow' : ''));

@@ -14,6 +14,9 @@
    `putArt` puts and removes them. `putInfo` looks up each game `emu_info`
    lacks, in ScreenScraper, `ssFacts`, then libretro's database,
    `fetchFacts` and `factsOf`, and keeps its facts and description there.
+   `pokemonRelease` is the PKHeX release the Pokémon engine is built from,
+   `pokemonList` that release's pictures of every Pokémon, and `keepPokemon`
+   brings the server's kept ones to them.
 
    `save` writes through a `db` of these calls, which each side makes:
    `clientDb` from the signed-in account's Supabase client in the browser,
@@ -535,6 +538,74 @@
     }
   }
 
+  // PKHeX's pictures of every Pokémon and form, plain and shiny, each 68 by
+  // 56: b_<species>.png, b_<species>-<form>.png and the same ending in s,
+  // the numbers the Pokémon engine gives for a slot. They are the ones of
+  // the release the engine is built from, which its project file names, so
+  // a picture and the engine's numbers are of one release.
+  const POKEMON = {
+    engine: 'https://rux-sm.github.io/games/pokemon/engine/Engine.csproj',
+    list: 'https://api.github.com/repos/kwsch/PKHeX/git/trees',
+    at: 'https://raw.githubusercontent.com/kwsch/PKHeX',
+    under: 'PKHeX.Drawing.PokeSprite/Resources/img',
+    folders: ['Big Pokemon Sprites', 'Big Shiny Sprites'],
+  };
+  // The release the engine is built from, as PKHeX tags it: the version its
+  // project file names, each part two digits, so 26.12.2 is 26.12.02.
+  async function pokemonRelease(fetch = globalThis.fetch) {
+    const res = await fetch(POKEMON.engine);
+    if (!res.ok) throw new Error(`The engine's project file: ${res.status}`);
+    const m = (await res.text()).match(/Include="PKHeX\.Core"\s+Version="(\d+)\.(\d+)\.(\d+)"/);
+    if (!m) throw new Error("The engine's project file names no PKHeX.Core version.");
+    return m.slice(1).map(n => n.padStart(2, '0')).join('.');
+  }
+  // Every picture of a release: its name, the fingerprint git keeps of its
+  // bytes, and its address.
+  async function pokemonList(release, fetch = globalThis.fetch) {
+    const out = [];
+    for (const folder of POKEMON.folders) {
+      const at = `${POKEMON.under}/${folder}`.split('/').map(encodeURIComponent).join('/');
+      const res = await fetch(`${POKEMON.list}/${release}:${at}`);
+      if (!res.ok) throw new Error(`GitHub answered ${res.status}.`);
+      const { tree, truncated } = await res.json();
+      if (truncated) throw new Error("GitHub cut the list of PKHeX's pictures short.");
+      for (const f of tree) {
+        if (f.type === 'blob' && /^b_[\w-]+\.png$/.test(f.path)) out.push({ name: f.path, blob: f.sha, address: `${POKEMON.at}/${release}/${at}/${encodeURIComponent(f.path)}` });
+      }
+    }
+    return out;
+  }
+  // The pictures a cache keeps brought to a release's `list`: one the
+  // release lacks leaves, and one the cache lacks or holds other bytes of is
+  // fetched and kept where its bytes have the fingerprint the list names.
+  // Three in a row that do not arrive end the fetching, and the rest wait
+  // for the next run. `io` is the cache: names() the pictures it keeps,
+  // blob(name) the git fingerprint of one, blobOf(bytes) of bytes,
+  // write(name, bytes) and remove(name). It answers how many were fetched
+  // and how many wait.
+  async function keepPokemon(list, io, fetch = globalThis.fetch) {
+    const wanted = new Set(list.map(p => p.name));
+    const have = new Set(await io.names());
+    for (const name of have) if (!wanted.has(name)) await io.remove(name);
+    let fetched = 0;
+    let waiting = 0;
+    let refused = 0;
+    for (const p of list) {
+      if (have.has(p.name) && await io.blob(p.name) === p.blob) continue;
+      if (refused >= 3) { waiting += 1; continue; }
+      try {
+        const res = await fetch(p.address);
+        if (!res.ok) throw new Error(`GitHub answered ${res.status}.`);
+        const bytes = new Uint8Array(await res.arrayBuffer());
+        if (await io.blobOf(bytes) !== p.blob) throw new Error('Not the bytes the list names.');
+        await io.write(p.name, bytes);
+        fetched += 1;
+        refused = 0;
+      } catch { refused += 1; waiting += 1; }
+    }
+    return { fetched, waiting };
+  }
+
   // The calls over the signed-in account's Supabase client.
   function clientDb(client) {
     const fail = ({ error }) => { if (error) throw error; };
@@ -601,6 +672,7 @@
 
   const api = { DRIVE, rowOf, saveRowOf, changes, rowsOf, save, putFile, dropFile, givenChanged, installs, plainVersion, keptVersion, askJson, newestOf, putGiven,
     ART, ART_AT, ART_ASKING, PICTURE, PICTURES, artKey, artNames, fetchArt, artChanged, putArt,
+    POKEMON, pokemonRelease, pokemonList, keepPokemon,
     SS_AT, SS_SYSTEMS, ssGame, endingOf, fetchPicture, ssFacts,
     FACTS_AT, INFO_ASKING, readDat, fetchFacts, factsOf, putInfo, clientDb, restDb };
   if (typeof module === 'object' && module.exports) module.exports = api;

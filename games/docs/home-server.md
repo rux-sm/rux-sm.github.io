@@ -121,7 +121,9 @@ share's folder of that name, as `games/docs/emulator-setup.md` names it, else
 one fetched once from ScreenScraper, else libretro's thumbnails on GitHub,
 into that folder of `scan-cache`, and puts them in Supabase for the pages,
 with each game's facts; a game it has no picture for is asked about again
-after a week. It reads
+after a week. It keeps PKHeX's pictures of every Pokémon the same way, those
+of the release the Pokémon engine is built from, in `scan-cache`'s `pokemon`
+folder and in Supabase under `pokemon/`. It reads
 the games read-only and keeps its fingerprints, its last scan and the
 organize tool's renames in its own `scan-cache` volume, so only a new or
 changed file is read whole.

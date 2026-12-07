@@ -341,6 +341,61 @@ const scan = {
   check('each cover put names the server', w.tables.emu_files.filter(f => sha[f.path]).every(f => f.mac === 'home server'), w.tables.emu_files);
 }
 
+// PKHeX's pictures of every Pokémon: the release the engine's project file
+// names, that release's list, and a cache brought to it.
+{
+  const project = version => ({ ok: true, status: 200, text: async () => `<PackageReference Include="PKHeX.Core" Version="${version}" />` });
+  check('the release is the engine\'s PKHeX version, each part two digits', await scanSave.pokemonRelease(async () => project('26.12.2')) === '26.12.02');
+  check('a project file naming no version is an error', await scanSave.pokemonRelease(async () => ({ ok: true, status: 200, text: async () => '<Project />' })).then(() => false, () => true));
+  check('a project file that does not arrive is an error', await scanSave.pokemonRelease(async () => ({ ok: false, status: 503 })).then(() => false, () => true));
+
+  const trees = {
+    'Big%20Pokemon%20Sprites': [{ path: 'b_1.png', type: 'blob', sha: 'one' }, { path: 'b_3-1.png', type: 'blob', sha: 'three' }, { path: 'notes.txt', type: 'blob', sha: 'x' }, { path: 'old', type: 'tree', sha: 'y' }],
+    'Big%20Shiny%20Sprites': [{ path: 'b_1s.png', type: 'blob', sha: 'ones' }],
+  };
+  const asked = [];
+  const lister = async to => {
+    asked.push(to);
+    const folder = to.split('/').pop();
+    return to.includes('/26.01.01:') ? { ok: false, status: 404 } : { ok: true, status: 200, json: async () => ({ tree: trees[folder], truncated: folder === 'cut' }) };
+  };
+  const list = await scanSave.pokemonList('26.12.02', lister);
+  check('a release lists its plain and shiny pictures, and nothing else', list.map(p => p.name).join() === 'b_1.png,b_3-1.png,b_1s.png', list);
+  check('the list is asked of the release\'s own tag', asked[0] === 'https://api.github.com/repos/kwsch/PKHeX/git/trees/26.12.02:PKHeX.Drawing.PokeSprite/Resources/img/Big%20Pokemon%20Sprites', asked);
+  check('each names its fingerprint and its address at that tag', list[1].blob === 'three'
+    && list[1].address === 'https://raw.githubusercontent.com/kwsch/PKHeX/26.12.02/PKHeX.Drawing.PokeSprite/Resources/img/Big%20Pokemon%20Sprites/b_3-1.png', list[1]);
+  check('a release GitHub does not have is an error', await scanSave.pokemonList('26.01.01', lister).then(() => false, () => true));
+
+  // The cache: each picture's text stands for its bytes, and its fingerprint is that text.
+  const cache = kept => {
+    const files = new Map(Object.entries(kept));
+    return { files, names: () => [...files.keys()], blob: name => files.get(name), blobOf: bytes => new TextDecoder().decode(bytes),
+      write: (name, bytes) => files.set(name, new TextDecoder().decode(bytes)), remove: name => files.delete(name) };
+  };
+  const shelf = { 'b_1.png': 'one', 'b_3-1.png': 'three', 'b_1s.png': 'ones' };
+  const fetched = [];
+  const shop = async to => {
+    const name = to.split('/').pop();
+    fetched.push(name);
+    return shelf[name] ? { ok: true, status: 200, arrayBuffer: async () => new TextEncoder().encode(shelf[name]).buffer } : { ok: false, status: 503 };
+  };
+  let c = cache({ 'b_1.png': 'one', 'b_3-1.png': 'an older drawing', 'b_9.png': 'left the release' });
+  let out = await scanSave.keepPokemon(list, c, shop);
+  check('a picture kept with the same bytes is not fetched', !fetched.includes('b_1.png'), fetched);
+  check('one redrawn and one new are fetched', out.fetched === 2 && c.files.get('b_3-1.png') === 'three' && c.files.get('b_1s.png') === 'ones', [...c.files]);
+  check('one the release lacks leaves the cache', !c.files.has('b_9.png'), [...c.files.keys()]);
+  check('and nothing waits', out.waiting === 0, out);
+
+  c = cache({});
+  out = await scanSave.keepPokemon([{ name: 'b_1.png', blob: 'another', address: 'https://example.com/b_1.png' }], c, shop);
+  check('bytes that are not the ones the list names are not kept', out.fetched === 0 && out.waiting === 1 && c.files.size === 0, out);
+
+  fetched.length = 0;
+  const many = ['a', 'b', 'c', 'd', 'e'].map(n => ({ name: `b_${n}.png`, blob: n, address: `https://example.com/b_${n}.png` }));
+  out = await scanSave.keepPokemon(many, cache({}), shop);
+  check('three in a row that do not arrive end the fetching, and all wait', fetched.length === 3 && out.waiting === 5 && out.fetched === 0, { fetched, out });
+}
+
 // A refusal is an error, never a quiet success.
 {
   const db = scanSave.restDb({ url, key: 'the-wrong-key', fetch: world({}).fetch });

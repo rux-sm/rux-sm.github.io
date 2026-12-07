@@ -362,7 +362,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    bar, and gone as the row sticks. Over the same scroll it moves down by
    the room under it, so its foot leaves the wall's top as the row sticks
    and the small logo follows it with no empty stretch. The
-   place stays its flat tone, so its foot meets the band at the same straight
+   place keeps its fill as it scrolls, so its foot meets the band at the same straight
    edge all the way, as the player's does. Then the row rises to the wall's
    top: its fill is drawn from its top down, as much of it as stands within
    its own height of the top, a bar in the tone whose foot is one still line
@@ -396,12 +396,14 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* WHAT THE WALL HOLDS, at its top from edge to edge and scrolling away
    with the covers, a place 112px tall, 80px under 56rem. A console's logo
    stands there from the left, every logo one height, as the logo's rule
-   says, on the place's tone, --games-tone, the third layer's accent, a
-   grey surface strong enough that the place stands clear of the pane;
-   it is the one value the place, its band and the row's fill take,
-   so another tone changes all three. A music player's hero with no picture
-   is drawn so: the place is the tone, flat, and ends at a straight edge;
-   the logo fades away whole as the wall scrolls, as the row's rule
+   says, on the place's two tones. At its top is --games-tone-top, the
+   third layer's accent, a grey surface strong enough that the place
+   stands clear of the pane. At its foot is --games-tone, a quarter of
+   the way from that to the pane's fill, the one value the place's foot,
+   its band and the row's fill take, so the three meet with no line and
+   another tone changes all of them. A music player's hero with no picture
+   is drawn so: the place runs from the lighter tone down to the darker
+   and ends at a straight edge; the logo fades away whole as the wall scrolls, as the row's rule
    says. Under the edge a band begins in the tone at 70%, so the row
    on it is darker than the place over it, and fades to nothing 176px
    down, behind the row and the first covers, scrolling with them. It
@@ -412,8 +414,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    instead, a square 80px a side, beside its name, Carbon's fourth heading,
    on the pane's own fill over a line in the subtle border's colour. */
 .games-console__logo { position: relative; flex: none; block-size: var(--games-place); min-inline-size: 0; display: flex; overflow: hidden; color: var(--rux-text-primary); margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; }
-.games-console--toned { --games-tone: var(--rux-layer-accent-03); }
-.games-console--toned .games-console__logo { background: var(--games-tone); }
+.games-console--toned { --games-tone-top: var(--rux-layer-accent-03); --games-tone: color-mix(in oklch, var(--games-tone-top) 75%, var(--rux-layer-01)); }
+.games-console--toned .games-console__logo { background: linear-gradient(in oklch to bottom, var(--games-tone-top), var(--games-tone)); }
 .games-console--toned .games-games__scroll { background: linear-gradient(in oklch to bottom, transparent var(--games-place), color-mix(in oklch, var(--games-tone) 70%, transparent) var(--games-place), transparent calc(var(--games-place) + 11rem)) local; }
 .games-mark { filter: url(#games-ink); }
 .games-defs { position: absolute; inline-size: 0; block-size: 0; overflow: hidden; }

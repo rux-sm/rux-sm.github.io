@@ -207,7 +207,7 @@
     field?.setAttribute('aria-expanded', 'false');
     setCursor(root, null);
     state.registration?.release();
-    if (options.restoreFocus !== false) field?.focus();
+    if (options.restoreFocus !== false) field?.focus({ preventScroll: true });
     root.dispatchEvent(new CustomEvent('rux:listbox-closed', { bubbles: true }));
   }
 

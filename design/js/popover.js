@@ -105,7 +105,7 @@
     const trigger = triggerOf(container);
     if (trigger && !isTooltip(container)) {
       trigger.setAttribute('aria-expanded', 'false');
-      if (options.restoreFocus) trigger.focus();
+      if (options.restoreFocus) trigger.focus({ preventScroll: true });
     }
     container.dispatchEvent(new CustomEvent('rux:popover-closed', { bubbles: true }));
   }

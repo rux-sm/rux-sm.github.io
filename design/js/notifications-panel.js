@@ -110,7 +110,7 @@
     const done = () => { if (panel.classList.contains(EXIT)) panel.hidden = true; };
     panel.addEventListener('animationend', done, { once: true });
     setTimeout(done, EXIT_MS + 60);
-    if (options.restoreFocus) triggerOf(panel)?.focus();
+    if (options.restoreFocus) triggerOf(panel)?.focus({ preventScroll: true });
     panel.dispatchEvent(new CustomEvent('rux:notifications-closed', { bubbles: true }));
   }
 

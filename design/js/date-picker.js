@@ -382,7 +382,7 @@
       // element is a silent no-op rather than an error, so getting this wrong
       // loses focus to the body without saying anything.
       if (!opts || opts.restoreFocus !== false)
-        (openedBy || inputs[active] || inputs[0]).focus();
+        (openedBy || inputs[active] || inputs[0]).focus({ preventScroll: true });
       openedBy = null;
     }
 

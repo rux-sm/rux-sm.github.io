@@ -261,7 +261,9 @@
     part(surface, state.trigger);
     state.kind.hide(surface, state.trigger);
     state.registration?.release();
-    if (options.restoreFocus) state.trigger?.focus();
+    // Focus goes back without a scroll: a trigger in a sticky row is scrolled
+    // to where it stands unstuck otherwise.
+    if (options.restoreFocus) state.trigger?.focus({ preventScroll: true });
     surface.dispatchEvent(new CustomEvent('rux:menu-closed', { bubbles: true }));
   }
 

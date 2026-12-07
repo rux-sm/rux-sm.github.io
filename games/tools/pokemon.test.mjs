@@ -1,0 +1,122 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: GPL-3.0-or-later
+// pokemon.test.mjs -- runs the Pokémon page's engine, games/pokemon/engine/
+// _framework, in Node, on empty saves the engine makes and Pokémon it makes
+// for them, so no save or Pokémon of anyone's is read. It proves the calls
+// the page makes: a Pokémon put in a box, moved to the party and back, the
+// party's last kept, two swapped, one carried by its bytes to a later game
+// as the bank carries it, one refused where the games have no way, and a
+// save written and read back the same.
+
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const FRAMEWORK = join(dirname(fileURLToPath(import.meta.url)), '..', 'pokemon', 'engine', '_framework');
+const { dotnet } = await import(pathToFileURL(join(FRAMEWORK, 'dotnet.js')).href);
+const runtime = await dotnet.create();
+const E = (await runtime.getAssemblyExports(runtime.getConfig().mainAssemblyName)).RuxPokemon.Engine;
+
+let failed = 0;
+let cases = 0;
+const check = (name, ok, got) => {
+  cases++;
+  if (ok) return;
+  failed++;
+  console.error(`  fail  ${name}${got === undefined ? '' : `: got ${JSON.stringify(got)}`}`);
+};
+const J = text => JSON.parse(text);
+const PARTY = -1;
+const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+
+// A game of each generation the page reads, and species each can give.
+// An empty save is not a whole game's file: generation 3's has no trainer
+// to read, so each game's context, which PKHeX numbers by generation, and
+// whether its boxes are lists, are said here, and Info is read of the save
+// written at the end.
+const GAMES = [['RD', 1], ['C', 2], ['FR', 3], ['HG', 4], ['B2', 5]];
+const SPECIES = [16, 19, 25, 10, 504, 506, 519];
+const made = {};
+for (const [game, gen] of GAMES) {
+  const h = E.Blank(game);
+  check(`${game}: an empty save is made`, h > 0, h);
+  if (!h) continue;
+  const info = { context: gen, list: gen <= 2 };
+  check(`${game}: with no party`, J(E.Party(h)).slots.length === 0);
+  let species = 0;
+  let bytes = new Uint8Array();
+  for (const s of SPECIES) { bytes = E.Make(h, s); if (bytes.length) { species = s; break; } }
+  check(`${game}: makes a Pokémon its game gives`, bytes.length > 0);
+  if (!bytes.length) continue;
+  const told = J(E.Describe(bytes, info.context));
+  check(`${game}: which the games accept`, told.pokemon?.legal === true, told.pokemon?.why ?? told.error);
+  made[game] = { h, info, species, bytes };
+
+  // Put in a box, then a second; a list takes it at its end.
+  let r = J(E.Put(h, 0, 4, bytes, info.context));
+  check(`${game}: put in a box`, r.ok && r.slot === (info.list ? 0 : 4), r);
+  const first = r.slot;
+  r = J(E.Put(h, 0, first, bytes, info.context));
+  check(`${game}: not on a taken slot`, info.list ? r.ok && r.slot === 1 : r.error === 'occupied', r);
+  if (!info.list) r = J(E.Put(h, 0, 5, bytes, info.context));
+  const second = r.slot;
+
+  // To the party, its battle stats worked out; the party's last stays.
+  r = J(E.Move(h, 0, first, PARTY, 3));
+  check(`${game}: box to party, at its start`, r.ok && r.slot === 0 && J(E.Party(h)).slots.length === 1, r);
+  const stored = { 1: 33, 2: 32, 3: 80, 4: 136, 5: 136 }[gen];
+  check(`${game}: with its battle stats`, E.Read(h, PARTY, 0).slice(stored).some(x => x !== 0));
+  check(`${game}: the party's last is not cleared`, J(E.Clear(h, PARTY, 0)).error === 'last');
+  check(`${game}: nor moved out`, J(E.Move(h, PARTY, 0, 1, 0)).error === 'last');
+  const back = info.list ? 0 : second;
+  r = J(E.Move(h, 0, back, PARTY, 5));
+  check(`${game}: a second to the party's end`, r.ok && r.slot === 1, r);
+  r = J(E.Move(h, PARTY, 0, 2, 7));
+  check(`${game}: party to box, the party closing up`, r.ok && J(E.Party(h)).slots.length === 1 && J(E.Box(h, 2)).slots[info.list ? 0 : 7]?.species === species, r);
+  r = J(E.Swap(h, PARTY, 0, 2, info.list ? 0 : 7));
+  check(`${game}: party and box swap`, r.ok, r);
+  check(`${game}: an empty slot is not cleared`, J(E.Clear(h, 3, 0)).error === 'empty');
+}
+
+// THE BANK'S MOVE: a Pokémon's bytes and the context of its game, as the
+// bank keeps them, put in a later game by the games' own route.
+for (const [from, to] of [['RD', 'C'], ['C', 'RD'], ['FR', 'HG'], ['HG', 'B2']]) {
+  const a = made[from];
+  const b = made[to];
+  if (!a || !b) continue;
+  const bytes = E.Read(a.h, 2, 0).length ? E.Read(a.h, 2, 0) : E.Read(a.h, PARTY, 0);
+  const preview = J(E.Preview(b.h, bytes, a.info.context));
+  check(`${from} to ${to}: Preview says it can go`, !preview.error && preview.pokemon?.species === a.species, preview);
+  const r = J(E.Put(b.h, 5, 0, bytes, a.info.context));
+  check(`${from} to ${to}: put`, r.ok && J(E.Box(b.h, 5)).slots[0]?.species === a.species, r);
+}
+// One the games have no way for changes nothing.
+if (made.B2 && made.FR) {
+  const r = J(E.Put(made.FR.h, 6, 0, made.B2.bytes, made.B2.info.context));
+  check('B2 to FR: refused', Boolean(r.error), r);
+  check('B2 to FR: nothing put', J(E.Box(made.FR.h, 6)).slots.every(x => !x));
+}
+
+// A SAVE WRITTEN AND READ BACK. Of the empty saves only generation 5's is
+// a whole file the engine writes.
+if (made.B2) {
+  const { h } = made.B2;
+  check('B2: a box renamed', J(E.Name(h, 0, 'Keepers')).name === 'Keepers');
+  const file = E.Write(h);
+  const again = E.Open(file, 'test.sav');
+  check('B2: written and opened again', again > 0);
+  if (again) {
+    const [x, y] = [J(E.Info(h)), J(E.Info(again))];
+    check('B2: of generation 5', x.generation === 5 && y.game === 'B2', y);
+    check('B2: checksums hold', y.checksums === true);
+    check('B2: same boxes and party', x.boxes.join() === y.boxes.join() && x.party === y.party, y);
+    let all = true;
+    for (let box = PARTY; box < x.boxes.length; box++) {
+      for (let slot = 0; slot < (box === PARTY ? 6 : x.slots); slot++) all &&= same(E.Read(h, box, slot), E.Read(again, box, slot));
+    }
+    check('B2: every slot the same bytes', all);
+    check('B2: written the same twice', same(file, E.Write(again)));
+  }
+}
+
+console.log(`  ${cases - failed} of ${cases} passed`);
+process.exit(failed ? 1 : 0);

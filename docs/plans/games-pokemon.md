@@ -173,9 +173,10 @@ the save as it stood being kept first.
   opened: the server sends games and never saves, and the scan only lists
   its saves folder. Put in its emulator's folder on a Mac, such a save is
   taken up by the next carry.
-- **Tests use empty saves the engine makes,** never a real one, because the
-  repository is public: a Pokémon moved to the bank and back is the same
-  Pokémon, in memory. PKHeX writes a whole file only from generation 5's
+- **Tests use empty saves the engine makes,** and Pokémon it makes for
+  them from the games' own encounters, never a real one, because the
+  repository is public; `games/tools/pokemon.test.mjs` runs them in
+  `npm run check`. PKHeX writes a whole file only from generation 5's
   empty save, so a save written twice being the same bytes is tested
   there, and by hand on copies of real saves for the rest.
 
@@ -185,8 +186,6 @@ None open.
 
 ## Tasks
 
-- [ ] Add the engine's round trip and the bank's move to `npm run check`,
-      on empty saves the engine makes.
 - [ ] Build 1 for generations 6 to 9, then Colosseum and XD, each proved
       on a copy of a real save first, with AES and MD5 in the wrapper,
       checked against the ones .NET has on the Mac.

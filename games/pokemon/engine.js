@@ -16,7 +16,9 @@
    their slots, an empty one null, each Pokémon with `legal` and, where it
    is not, `why`; `detail` is the rest of a Pokémon's facts, its nature,
    ability, item, trainer, where it was met and its moves; `read` is a
-   Pokémon's bytes, empty for an empty slot; a box under zero is the party
+   Pokémon's bytes, empty for an empty slot, and `make` the bytes of a
+   Pokémon of a species as the save's game could give it, empty where it
+   gives none; a box under zero is the party
    to every call that takes a box, a list of six with no gaps; `clear`
    empties a slot; `preview` says how bytes from another game would arrive,
    `put` puts them in an empty slot, converted by the games' own route, and
@@ -53,6 +55,7 @@
     party: () => JSON.parse(E.Party(id)).slots,
     detail: (box, slot) => JSON.parse(E.Detail(id, box, slot)),
     read: (box, slot) => E.Read(id, box, slot),
+    make: species => E.Make(id, species),
     clear: (box, slot) => JSON.parse(E.Clear(id, box, slot)),
     preview: (bytes, context) => JSON.parse(E.Preview(id, bytes, context)),
     put: (box, slot, bytes, context) => JSON.parse(E.Put(id, box, slot, bytes, context)),

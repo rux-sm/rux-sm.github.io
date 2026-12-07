@@ -70,6 +70,9 @@ step('emu saves carry', process.execPath, ['games/tools/carry.test.mjs']);
 step('emu controller layouts', process.execPath, ['games/tools/pads.test.mjs']);
 step('emu server copy', process.execPath, ['games/tools/copy-supabase.test.mjs']);
 step('emu scan save', process.execPath, ['games/tools/scan-save.test.mjs']);
+// The Pokémon engine is an ES module in a folder Node reads as CommonJS,
+// which Node says each time it loads it.
+step('emu pokemon engine', process.execPath, ['--no-warnings', 'games/tools/pokemon.test.mjs']);
 
 // THE PARSE RULE. Every tracked script, and every script written into a page,
 // parses the way it is loaded; the flag lets Node parse a module unrun.

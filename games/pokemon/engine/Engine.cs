@@ -200,6 +200,29 @@ public static partial class Engine
     }
 
     /// <summary>
+    /// A Pokémon of a species as the save's game could give it, with the
+    /// save's trainer, from PKHeX's list of the games' encounters: its bytes,
+    /// as Read gives them, or empty where the game gives none.
+    /// </summary>
+    [JSExport]
+    public static byte[] Make(int save, int species)
+    {
+        var sav = Saves[save];
+        var blank = EntityBlank.GetBlank(sav);
+        blank.Species = (ushort)species;
+        foreach (var enc in EncounterMovesetGenerator.GenerateEncounters(blank, sav, ReadOnlyMemory<ushort>.Empty, sav.Version))
+        {
+            var pk = enc.ConvertToPKM(sav);
+            if (pk.GetType() != sav.PKMType) pk = EntityConverter.ConvertToType(pk, sav.PKMType, out _);
+            if (pk is null) continue;
+            var bytes = new byte[pk.SIZE_PARTY];
+            pk.WriteDecryptedDataParty(bytes);
+            return bytes;
+        }
+        return [];
+    }
+
+    /// <summary>
     /// Empties a slot. In a list the Pokémon after it move up. The party's
     /// last Pokémon that is not an egg stays.
     /// </summary>

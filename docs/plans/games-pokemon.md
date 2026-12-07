@@ -237,9 +237,10 @@ stood being kept first.
 - **An empty slot shows the Pokémon it waits for, greyed,** and the pane
   says which of the account's games give it, and where, from PKHeX's
   encounter lists. The head says how many count, such as 142 of 151.
-- **A bank row says whether it is a living dex, its generation and its
-  switches,** new columns of `emu_pokemon_banks` added by a named
-  migration shown to rux first, since every bank so far is a free one.
+- **A bank row says whether it is a living dex,** by its
+  `dex_generation`, none for a free bank, and its switches in `dex_forms`,
+  `dex_genders`, `dex_shiny` and `dex_final`; the database allows an
+  account one living dex of each kind for a generation.
 - **A trade is offered only between games that trade with each other,**
   because a move to a later generation is Pal Park or Poké Transporter in
   the games, not a trade, and stays an ordinary move here:
@@ -283,8 +284,6 @@ None open.
 - [ ] Build 1 for Omega Ruby and Alpha Sapphire, generations 7 to 9,
       Colosseum and XD, each once a save of it is carried and proved on a
       copy of it first.
-- [ ] The migration marking a bank a living dex, with its generation and
-      switches.
 - [ ] The engine's living dex slots: a generation's species, forms,
       genders and final evolutions from PKHeX, with their tests.
 - [ ] Living dex banks: made by generation and kind, each Pokémon to its

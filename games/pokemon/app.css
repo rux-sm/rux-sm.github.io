@@ -4,8 +4,8 @@
    --------------------------------------------------------------------------
    The panes, their heads, the rows at the left, About and the bar at the
    foot are the Library's, from ../app.css. These are what the Library has
-   none of: a box of slots, and the chosen Pokémon's picture, verdict and
-   moves. Every colour is a token.
+   none of: a box of slots, the chosen Pokémon's picture, verdict and
+   moves, and the list of what Save will change. Every colour is a token.
    ========================================================================== */
 
 /* THE BOXES stand in the middle of their pane, each as wide as its six
@@ -39,6 +39,11 @@ button.games-pk-slot:focus-visible { outline-color: var(--rux-focus); }
 .games-pk-slot__name { max-inline-size: 100%; padding-inline: var(--rux-spacing-02); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
 /* Not accepted by the games: the warning mark at the slot's corner. */
 .games-pk-slot__mark { position: absolute; inset-block-start: var(--rux-spacing-02); inset-inline-end: var(--rux-spacing-02); inline-size: 1rem; block-size: 1rem; fill: var(--rux-support-warning); }
+/* A Pokémon is dragged from its slot, and the empty slot it is over is
+   ringed. One changed since the last Save has a dot at its foot. */
+.games-pk-slot[draggable="true"] { cursor: grab; }
+.games-pk-slot--over { outline-color: var(--rux-focus); background: var(--rux-background-hover); }
+.games-pk-slot--new::after { content: ""; position: absolute; inset-block-end: var(--rux-spacing-02); inset-inline-end: var(--rux-spacing-02); inline-size: .375rem; block-size: .375rem; border-radius: 50%; background: var(--rux-border-interactive); }
 @media (prefers-reduced-motion: reduce) { .games-pk-slot { transition: none; } }
 
 /* What the page says in place of the boxes: how far the engine's download
@@ -67,3 +72,9 @@ button.games-pk-slot:focus-visible { outline-color: var(--rux-focus); }
 .games-pk-mon__why { margin: var(--rux-spacing-02) 0 0; padding: 0; list-style: none; color: var(--rux-text-secondary); }
 .games-pk-mon__facts { padding-block-end: var(--rux-spacing-05); }
 .games-pk-mon__moves { list-style: none; margin: 0; padding: 0 var(--rux-spacing-05) var(--rux-spacing-05); display: grid; gap: var(--rux-spacing-03); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
+
+/* WHAT SAVE WILL CHANGE: a row for each change, the Pokémon's name and
+   where it goes, and no more rows than fit the dialog. */
+.games-pk-changes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--rux-spacing-03); max-block-size: 40vh; overflow-y: auto; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
+.games-pk-changes li { display: flex; justify-content: space-between; gap: var(--rux-spacing-05); }
+

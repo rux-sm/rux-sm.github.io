@@ -21,7 +21,9 @@
    that is in and brings another back; `rename` names one. A carry takes a
    save off a Mac where Supabase says it was taken out and the Mac's is a
    copy Supabase keeps, so a card pulled out on one Mac is not carried back
-   up from another.
+   up from another. `keepCard` keeps a save as it stands as a card, out,
+   under a name, before another writer changes it, as the Pokémon page does
+   before it writes one.
    `tools/carry.test.mjs` runs each case against a stand-in helper and
    Supabase, in `npm run check`.
 
@@ -73,12 +75,13 @@
   };
 
   // The copy of a save that does not play, kept as a card of its game, out:
-  // its files under cards/<its id>/; null where they name no game.
-  async function otherCard(files) {
+  // its files under cards/<its id>/, named `name` or as its game's next;
+  // null where they name no game.
+  async function otherCard(files, name = null) {
     const emulators = await R.emulators();
     const m = gameAt(emulators, await R.data.games(), files[0].path);
     if (!m) return null;
-    const card = await R.data.addCard({ system: m.system, game: m.game.title, name: nextName(await cardsOf({ system: m.system, title: m.game.title })), inserted: false });
+    const card = await R.data.addCard({ system: m.system, game: m.game.title, name: name ?? nextName(await cardsOf({ system: m.system, title: m.game.title })), inserted: false });
     for (const f of files) await R.data.keepCopy({ ...f, path: `cards/${card.id}/${f.path}` }, never);
     return card;
   }
@@ -477,5 +480,5 @@
     }
   })();
 
-  R.carry = { run, give, start, setUp, keep, remove, before, after, standing, cardsFor, takeOut, putIn, rename };
+  R.carry = { run, give, start, setUp, keep, remove, before, after, standing, cardsFor, takeOut, putIn, rename, keepCard: otherCard };
 })();

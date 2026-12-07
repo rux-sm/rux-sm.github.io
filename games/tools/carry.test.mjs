@@ -131,6 +131,12 @@ check('and put in, it plays, the other becoming the card', w.local(P) === 'L' &&
 w = await both('mac');
 c0 = await outOf();
 check('both changed, this Mac saved last: Supabase\'s becomes the card', w.local(P) === 'L' && w.remote(`cards/${c0.out[0].id}/${P}`) === 'R');
+// A save kept as a card before another writer changes it, as the Pokémon page does.
+const asItStands = { path: P, sha1: w.sha('L'), size: 1, saved: '2026-01-03T00:00:00Z', mac: 'this Mac' };
+const keptCard = await w.carry.keepCard([asItStands], 'Before the bank');
+c0 = await outOf();
+check('a save kept as a card is out, under its name, and the save still plays', keptCard.name === 'Before the bank' && c0.out.some(c => c.id === keptCard.id) && w.remote(`cards/${keptCard.id}/${P}`) === 'L' && w.remote(P) === 'L');
+check('a save that names no game is kept as no card', await w.carry.keepCard([{ ...asItStands, path: 'saves/gb/Nothing.sav' }], 'x') === null);
 let st = await w.carry.standing(game);
 check('a game\'s panel is told its saves are in step', st.inStep === true && st.emulator === 'mGBA');
 w = await both('supabase', { games: [] });

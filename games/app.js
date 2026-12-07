@@ -49,7 +49,9 @@
   // Each system's emulator, why, how it names a save and what it needs, from
   // emulators.json, which the scan reads too.
   let emulatorsRead = null;
-  const emulators = () => (emulatorsRead ??= fetch('emulators.json')
+  // Beside this script, wherever the page that loads it stands.
+  const emulatorsAt = new URL('emulators.json', document.currentScript.src);
+  const emulators = () => (emulatorsRead ??= fetch(emulatorsAt)
     .then(r => { if (!r.ok) throw new Error(`emulators.json: ${r.status}`); return r.json(); }));
 
   // Each file a system's emulator needs, and the BIOS file on the server that

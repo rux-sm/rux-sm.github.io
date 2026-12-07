@@ -98,11 +98,24 @@ the save as it stood being kept first.
   them in Supabase under `pokemon/`, beside the covers, those of the
   release the engine is built from, and they are never in the repository,
   because the art is Nintendo's and the repository is public.
-- **Every write is guarded.** No save is written while its emulator runs.
-  The save as it stood is kept as a card of its game first. The written
-  save is read back by the engine before it takes the old one's place.
-  The bank is changed only after that, so a Save that stops halfway leaves
-  a Pokémon in both places and never in neither.
+- **Every write is guarded.** No save is written while its emulator runs,
+  or over a copy newer than the page opened. The written save is read back
+  by the engine and has to hold what the page shows; the save as it stood
+  is kept as a card of its game; then the new one takes its place. The
+  bank is changed only after that, so a Save that stops halfway leaves a
+  Pokémon in the bank or in that card, never in neither, and Save again
+  finishes it.
+- **What waits for Save is the difference,** between the boxes on the page
+  and what Supabase holds, not a list of steps, so a Pokémon put back
+  where it was is no change. Save lists each change, and Undo puts the
+  boxes back as Supabase holds them.
+- **A Save writes one save,** so another save is chosen only once what
+  waits is saved or undone.
+- **A party is shown and copied from, not changed,** because the engine's
+  wrapper empties and fills box slots only.
+- **An account with no bank is shown one, named Bank,** which its first
+  Save writes, and a bank always has an empty box after its last one in
+  use.
 - **Each Pokémon shows whether the games would accept it,** from PKHeX's
   legality check, as a mark on its slot and the reasons in its pane.
 - **What is built, in this order:**
@@ -155,13 +168,14 @@ None open.
 
 ## Tasks
 
-- [ ] The bank for generations 1 to 5: the banks at the left, the bank's
-      box over the save's, a Pokémon moved by dragging or duplicated, and
-      Save with its list of changes and its card.
-- [ ] The box tools: swap a whole box, move a group, name a box, find by
+- [ ] The box tools: swap two Pokémon by dropping one on the other, swap a
+      whole box, move a group, name a box, add and name a bank, find by
       species or move.
-- [ ] On a phone, stand the saves as one short row over the boxes, where
-      their list now pushes the boxes below the screen.
+- [ ] Take a Pokémon out of a party and put one in, with the wrapper
+      closing the party's gap as the games do.
+- [ ] On a phone, stand the saves and banks as one short row over the
+      boxes, where their list now pushes the boxes below the screen, and
+      move a Pokémon by a touch's drag as a mouse's does.
 - [ ] Add the engine's round trip and the bank's move to `npm run check`,
       on empty saves the engine makes.
 - [ ] Build 1 for generations 6 to 9, then Colosseum and XD, each proved
@@ -169,4 +183,3 @@ None open.
       checked against the ones .NET has on the Mac.
 - [ ] Build 2: the Pokémon editor and the bag.
 - [ ] Build 3: event gifts, trainer and Pokédex, files and Showdown text.
-- [ ] Describe the bank and Save in `games/README.md` once they are built.

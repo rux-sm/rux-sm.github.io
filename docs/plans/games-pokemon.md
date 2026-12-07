@@ -64,9 +64,11 @@ the save as it stood being kept first.
 - **A Pokémon moves within its generation and forward,** by the routes the
   games themselves allow, which is what PKHeX converts without guessing.
   Moving back to an older game is not part of this plan.
-- **A Pokémon's picture is drawn in Sprites, as the consoles are,** because
-  the games' own art is Nintendo's and the repository is public. A slot
-  shows the Pokémon's name until its picture is drawn.
+- **A Pokémon's picture is the games' own, from PKHeX's set,** one small
+  picture for each Pokémon and form, plain and shiny, named by the numbers
+  the engine gives: about 2,700 pictures, 1.6 MB. They are kept in
+  Supabase beside the covers and never in the repository, because the art
+  is Nintendo's and the repository is public.
 - **Every write is guarded.** No save is written while its emulator runs.
   The save as it stood is kept as a card of its game first. The written
   save is read back by the engine before it takes the old one's place.
@@ -122,8 +124,8 @@ None open.
 
 ## Tasks
 
-- [ ] Have Sprites keep Pokémon in its library and write them to a
-      folder of `games/brand/`, named by number.
+- [ ] Have the nightly scan bring PKHeX's Pokémon pictures, of the
+      version the engine is built from, into Supabase under `pokemon/`.
 - [ ] Draw the page with invented Pokémon in Design: the three panes, a
       box, a slot with its legality mark, the chosen Pokémon's pane.
 - [ ] Add the bank's table to `ruxio-apps`, read and written by its

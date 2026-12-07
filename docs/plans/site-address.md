@@ -39,14 +39,14 @@ domain.
   record, so no other account can claim it if the site is ever taken down.
 - **Everything outside the site is taught the new address first, beside the
   old one,** so the switch itself breaks nothing: the functions' lists of
-  pages they answer, the log-in captcha, the map key and the database's
-  list of addresses a log-in may return to. The old address comes off each
+  pages they answer, the log-in captcha, the Geoapify key and both
+  databases' lists of addresses a log-in may return to. The old address comes off each
   only after the switch is checked.
 - **The switch is made in a quiet hour,** because from the moment GitHub is
   given the name until its certificate arrives, usually under an hour, an
   https link to the new address opens with a warning or not at all.
 - **The session makes the dashboard changes in rux's Chrome,** at
-  Cloudflare, GitHub, Supabase and Google, showing each before it is saved.
+  Cloudflare, GitHub, Supabase and Geoapify, showing each before it is saved.
 - **The switch is made after hours,** when the office is closed and no driver
   is on a trip.
 - **The site's own code changes after the switch, not before,** because a
@@ -77,17 +77,13 @@ domain.
 
 ## Tasks
 
-- [ ] Verify ruxio.net for the rux-sm account in GitHub's Pages settings,
-      adding the TXT record it gives at Cloudflare.
 - [ ] Add the records at Cloudflare, all DNS only: four `A` and four `AAAA`
       for the bare name to GitHub Pages' addresses, and a `CNAME` for `www`
       to `rux-sm.github.io`. Check with `dig` that they answer.
 - [ ] Forward ruxio.app: a proxied record for the bare name and `www`, and a
       redirect rule to `https://ruxio.net` keeping the path and query.
-- [ ] Add ruxio.net, keeping the old address, to the log-in's Turnstile
-      widget, to the website's quote widget if it exists, to the Google Maps
-      key's allowed pages, and to the database's list of addresses a log-in
-      may return to.
+- [ ] Add ruxio.net, keeping the old address, to the Geoapify key's allowed
+      addresses, which refuses it today.
 - [ ] Make `https://ruxio.net` the address each function answers a
       stranger with, and `quickbooks`' `HOME`, move their checks to it, and
       deploy each, `quote-request` only once the website plan deploys it.
@@ -120,5 +116,5 @@ domain.
       held on its old copy; Emu's helper connects. On rux's yes, send one
       quote request from the website's preview and close it.
 - [ ] Take `https://rux-sm.github.io` off every function's list, the
-      Turnstile widgets, the map key and the database's return list, and
+      Turnstile widget, the Geoapify key and both databases' return lists, and
       deploy the functions again.

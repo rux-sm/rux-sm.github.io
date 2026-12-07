@@ -24,6 +24,14 @@ public static partial class Engine
     private static readonly Dictionary<int, SaveFile> Saves = [];
     private static int next = 1;
 
+    // PKHeX is given AES and MD5 of the wrapper's own before any call, since
+    // .NET in a browser has neither.
+    static Engine()
+    {
+        RuntimeCryptographyProvider.Aes = new ManagedAes();
+        RuntimeCryptographyProvider.Md5 = new ManagedMd5();
+    }
+
     // A Pokémon arriving in a save is fitted to its trainer and added to
     // its Pokédex. The save's counters of trades and catches stay, because
     // a move from the bank is neither.

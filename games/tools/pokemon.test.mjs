@@ -5,8 +5,9 @@
 // for them, so no save or Pokémon of anyone's is read. It proves the calls
 // the page makes: a Pokémon put in a box, moved to the party and back, the
 // party's last kept, two swapped, one carried by its bytes to a later game
-// as the bank carries it, one refused where the games have no way, and a
-// save written and read back the same.
+// as the bank carries it, one refused where the games have no way, a save
+// written and read back the same, and generation 7 signed and Brilliant
+// Diamond hashed with the wrapper's own AES and MD5.
 
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -28,19 +29,19 @@ const J = text => JSON.parse(text);
 const PARTY = -1;
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
-// A game of each generation the page reads, and species each can give.
-// An empty save is not a whole game's file: generation 3's has no trainer
-// to read, so each game's context, which PKHeX numbers by generation, and
+// A game of each generation the page reads, the context PKHeX gives its
+// Pokémon, and species each can give. An empty save is not a whole game's
+// file: generation 3's has no trainer to read, so each game's context, and
 // whether its boxes are lists, are said here, and Info is read of the save
 // written at the end.
-const GAMES = [['RD', 1], ['C', 2], ['FR', 3], ['HG', 4], ['B2', 5]];
+const GAMES = [['RD', 1, 1], ['C', 2, 2], ['FR', 3, 3], ['HG', 4, 4], ['B2', 5, 5], ['SN', 7, 7], ['BD', 8, 13]];
 const SPECIES = [16, 19, 25, 10, 504, 506, 519];
 const made = {};
-for (const [game, gen] of GAMES) {
+for (const [game, gen, context] of GAMES) {
   const h = E.Blank(game);
   check(`${game}: an empty save is made`, h > 0, h);
   if (!h) continue;
-  const info = { context: gen, list: gen <= 2 };
+  const info = { context, list: gen <= 2 };
   check(`${game}: with no party`, J(E.Party(h)).slots.length === 0);
   let species = 0;
   let bytes = new Uint8Array();
@@ -63,7 +64,7 @@ for (const [game, gen] of GAMES) {
   // To the party, its battle stats worked out; the party's last stays.
   r = J(E.Move(h, 0, first, PARTY, 3));
   check(`${game}: box to party, at its start`, r.ok && r.slot === 0 && J(E.Party(h)).slots.length === 1, r);
-  const stored = { 1: 33, 2: 32, 3: 80, 4: 136, 5: 136 }[gen];
+  const stored = { 1: 33, 2: 32, 3: 80, 4: 136, 5: 136, 7: 232, 8: 328 }[gen];
   check(`${game}: with its battle stats`, E.Read(h, PARTY, 0).slice(stored).some(x => x !== 0));
   check(`${game}: the party's last is not cleared`, J(E.Clear(h, PARTY, 0)).error === 'last');
   check(`${game}: nor moved out`, J(E.Move(h, PARTY, 0, 1, 0)).error === 'last');
@@ -79,7 +80,7 @@ for (const [game, gen] of GAMES) {
 
 // THE BANK'S MOVE: a Pokémon's bytes and the context of its game, as the
 // bank keeps them, put in a later game by the games' own route.
-for (const [from, to] of [['RD', 'C'], ['C', 'RD'], ['FR', 'HG'], ['HG', 'B2']]) {
+for (const [from, to] of [['RD', 'C'], ['C', 'RD'], ['FR', 'HG'], ['HG', 'B2'], ['B2', 'SN']]) {
   const a = made[from];
   const b = made[to];
   if (!a || !b) continue;
@@ -96,26 +97,34 @@ if (made.B2 && made.FR) {
   check('B2 to FR: nothing put', J(E.Box(made.FR.h, 6)).slots.every(x => !x));
 }
 
-// A SAVE WRITTEN AND READ BACK. Of the empty saves only generation 5's is
-// a whole file the engine writes.
-if (made.B2) {
-  const { h } = made.B2;
-  check('B2: a box renamed', J(E.Name(h, 0, 'Keepers')).name === 'Keepers');
+// A SAVE WRITTEN AND READ BACK. Of the empty saves generation 5's and
+// Brilliant Diamond's are whole files the engine writes, Brilliant
+// Diamond's checked by an MD5 of the whole.
+for (const [game, gen] of [['B2', 5], ['BD', 8]]) {
+  if (!made[game]) continue;
+  const { h } = made[game];
+  check(`${game}: a box renamed`, J(E.Name(h, 0, 'Keepers')).name === 'Keepers');
   const file = E.Write(h);
   const again = E.Open(file, 'test.sav');
-  check('B2: written and opened again', again > 0);
-  if (again) {
-    const [x, y] = [J(E.Info(h)), J(E.Info(again))];
-    check('B2: of generation 5', x.generation === 5 && y.game === 'B2', y);
-    check('B2: checksums hold', y.checksums === true);
-    check('B2: same boxes and party', x.boxes.join() === y.boxes.join() && x.party === y.party, y);
-    let all = true;
-    for (let box = PARTY; box < x.boxes.length; box++) {
-      for (let slot = 0; slot < (box === PARTY ? 6 : x.slots); slot++) all &&= same(E.Read(h, box, slot), E.Read(again, box, slot));
-    }
-    check('B2: every slot the same bytes', all);
-    check('B2: written the same twice', same(file, E.Write(again)));
+  check(`${game}: written and opened again`, again > 0);
+  if (!again) continue;
+  const [x, y] = [J(E.Info(h)), J(E.Info(again))];
+  check(`${game}: of generation ${gen}`, x.generation === gen && y.game === game, y);
+  check(`${game}: checksums hold`, y.checksums === true);
+  check(`${game}: same boxes and party`, x.boxes.join() === y.boxes.join() && x.party === y.party, y);
+  let all = true;
+  for (let box = PARTY; box < x.boxes.length; box++) {
+    for (let slot = 0; slot < (box === PARTY ? 6 : x.slots); slot++) all &&= same(E.Read(h, box, slot), E.Read(again, box, slot));
   }
+  check(`${game}: every slot the same bytes`, all);
+  check(`${game}: written the same twice`, same(file, E.Write(again)));
+}
+// Generation 7's empty save is not a whole file, but writing it signs it
+// with AES, which .NET in a browser lacks.
+if (made.SN) {
+  let got;
+  try { got = E.Write(made.SN.h).length; } catch (e) { got = String(e.message ?? e); }
+  check('SN: written and signed', got > 0, got);
 }
 
 console.log(`  ${cases - failed} of ${cases} passed`);

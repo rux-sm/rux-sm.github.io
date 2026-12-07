@@ -35,9 +35,9 @@ the save as it stood being kept first.
   `games/pokemon/engine/_framework/`, are committed, and rebuilt by hand
   when `Engine.cs` or the PKHeX.Core it names changes, because the site's
   check has no .NET SDK.
-- **The wrapper brings AES and MD5 of its own,** because .NET in a browser
-  has neither, PKHeX needs them to write generation 7 and Brilliant
-  Diamond saves, and it takes them from whoever supplies them.
+- **The wrapper brings AES and MD5 of its own,** `Crypto.cs`, because .NET
+  in a browser has neither, PKHeX needs them to write generation 7 and
+  Brilliant Diamond saves, and it takes them from whoever supplies them.
 - **A Pokémon is put in an empty slot, or in place of one going to the
   bank in the same swap,** so none is ever written over and lost.
 - **A Game Boy box is a list with no gaps,** as the games keep it: a
@@ -149,6 +149,16 @@ the save as it stood being kept first.
   | 3 | Event gifts from PKHeX's own list | Events | Mystery Gift Database |
   | 3 | Trainer and Pokédex; a Pokémon in or out as a file or Showdown text | Dump only | Trainer Info, Pokédex, Showdown |
 
+- **A Pokémon is edited in the right pane, where its facts are:** Edit
+  turns them into fields, and Save writes them with the rest.
+- **An edit may make a Pokémon the games would not accept.** The fields
+  offer what the games allow where PKHeX can tell, such as the moves it can
+  learn and its species' abilities; anything else is allowed and carries
+  the warning mark, as PKHeX does.
+- **Only a save's Pokémon is edited,** because the bank keeps each one's
+  bytes as its game made them; one is put in a save to be edited.
+- **A game the engine writes is listed only once a copy of a real save of
+  it is proved,** however well its empty saves test.
 - **Left out:** PKSM's scripts, hex editor, QR codes, wireless sending and
   its online sharing, which has closed; PKHeX's batch editor and its
   editors for one game's side features, each added only when asked for.
@@ -179,28 +189,18 @@ the save as it stood being kept first.
 - **Tests use empty saves the engine makes,** and Pokémon it makes for
   them from the games' own encounters, never a real one, because the
   repository is public; `games/tools/pokemon.test.mjs` runs them in
-  `npm run check`. PKHeX writes a whole file only from generation 5's
-  empty save, so a save written twice being the same bytes is tested
-  there, and by hand on copies of real saves for the rest.
+  `npm run check`. PKHeX writes a whole file only from generation 5's and
+  Brilliant Diamond's empty saves, so a save written twice being the same
+  bytes is tested there, and by hand on copies of real saves for the rest.
 
 ## Questions
 
-- **Where is a Pokémon edited?** Proposed: in the right pane, where its
-  facts are now; an Edit button turns them into fields, and Save writes
-  them with the rest.
-- **May an edit make a Pokémon the games would not accept?** Proposed:
-  the fields offer only what the games allow where PKHeX can tell, such
-  as the moves it can learn and its species' abilities, and anything
-  else is allowed with the warning mark, as PKHeX does.
-- **Are the bank's Pokémon edited?** Proposed: no; the bank keeps each
-  Pokémon's bytes as its game made them, so one is put in a save to be
-  edited.
+None open.
 
 ## Tasks
 
 - [ ] Build 1 for Omega Ruby and Alpha Sapphire, generations 7 to 9,
       Colosseum and XD, each once a save of it is carried and proved on a
-      copy of it first; generation 7 with AES and MD5 in the wrapper,
-      checked against the ones .NET has on the Mac.
+      copy of it first.
 - [ ] Build 2: the Pokémon editor and the bag.
 - [ ] Build 3: event gifts, trainer and Pokédex, files and Showdown text.

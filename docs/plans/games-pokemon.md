@@ -70,8 +70,10 @@ the save as it stood being kept first.
 
 - **Stadium and the side games are not part of this plan,** because
   Gopher64's save files are not ones PKHeX names.
-- **The section is its own folder, `games/pokemon/`,** with the engine's
-  files beside its page, so what is under GPL stands apart from the rest.
+- **The section is its own folder, `games/pokemon/`, published under
+  GPL 3 or later,** because PKHeX's engine is and a page built on it has
+  to be. The engine's files sit beside its page, and the rest of the site
+  stays Apache 2.
 - **The helper needs no new call for the first build,** because it already
   hands the page a carried save's bytes and takes them back.
 - **Tests use empty saves the engine makes,** never a real one, because the
@@ -80,10 +82,7 @@ the save as it stood being kept first.
 
 ## Questions
 
-- **May the Pokémon section's own code be published under GPL 3?** PKHeX's
-  engine is, and a page built on it has to be. The rest of the site stays
-  Apache 2. The other way is a reader of our own, for the Game Boy and
-  Game Boy Advance games alone.
+None open.
 
 ## Tasks
 

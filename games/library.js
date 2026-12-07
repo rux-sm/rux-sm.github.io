@@ -419,25 +419,22 @@
       badge.replaceChildren(drawLogo() ?? el('span', 'games-option__name', name));
     }
     // The row's menu is the playlist's own, or the console's where the
-    // helper answers; a console not set up says so at the row's end, with
-    // Set up, and one being set up or removed says that.
+    // helper answers; a console not set up has Set up at the row's end, an
+    // icon named for the console, and one being set up or removed says that
+    // in words.
     const more = $('games-wall-more');
     more.hidden = !list && !helper;
     more.title = `${list ? list.name : name}, options`;
     more.setAttribute('aria-label', more.title);
     more.setAttribute('aria-controls', list ? 'games-list-menu' : 'games-console-menu');
+    const mine = !list && Boolean(helper);
     const ask = $('games-console-ask');
-    ask.hidden = Boolean(list) || !helper || state === 'on';
-    ask.replaceChildren();
-    if (!ask.hidden) {
-      ask.append(el('span', 'games-console__state', BUSY[state]?.(chosen) ?? 'Not set up'));
-      if (state === 'away') {
-        const go = el('button', 'rux--btn rux--btn--secondary rux--layout--size-sm', 'Set up');
-        go.type = 'button';
-        go.addEventListener('click', () => getConsole(chosen));
-        ask.append(go);
-      }
-    }
+    ask.hidden = !mine || !BUSY[state];
+    ask.textContent = ask.hidden ? '' : BUSY[state](chosen);
+    const setup = $('games-console-setup');
+    setup.hidden = !mine || state !== 'away';
+    setup.title = `Set up the ${name}`;
+    setup.setAttribute('aria-label', setup.title);
     toneTile();
   }
   // THE CONSOLE'S MENU, at the end of the row over its games: its emulator's
@@ -649,6 +646,7 @@
     window.Rux.menu.open(menu, trigger);
   }
   $('games-sort-pick').addEventListener('click', e => openSortMenu(e.currentTarget));
+  $('games-console-setup').addEventListener('click', () => getConsole(chosen));
   // THE PLAYLISTS, under the consoles: a row each, its icon and its name,
   // the chosen one pressed, each with its first
   // game's picture, its own where one was uploaded; its menu, Rename, its

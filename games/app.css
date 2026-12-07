@@ -355,9 +355,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* Show is as wide as its tags in one line where the row has the room, so the
    row's end goes under it before a tag is squeezed. The row's end, kept
    together and wrapping under Show where both do not fit: a console not set
-   up saying so with Set up, Play next, Design's small ghost button, the
-   count, Sort, and the console's or the playlist's menu, Design's small ghost
-   icon button; on a wall too narrow for all of it in one line, it wraps from
+   up or removed saying so, Play next, Design's small ghost button, then Set
+   up for a console not set up, Sort, and the console's or the playlist's
+   menu, Design's small ghost icon buttons; on a wall too narrow for all of it in one line, it wraps from
    the end. */
 .games-games__end { order: 1; flex: none; max-inline-size: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; margin-inline-start: auto; }
 .games-games__end > :not(.rux--btn--icon-only) { margin-inline-end: var(--rux-spacing-05); }
@@ -455,11 +455,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    scrolls reads too. It starts 16px in, in line with the row and the covers under it. */
 .games-option--logo .games-mark { position: absolute; inset: 0 var(--rux-spacing-05); margin-block: auto; inline-size: calc(100% - 2 * var(--rux-spacing-05)); block-size: var(--games-logo-h); }
 .games-option--logo > .games-option__name { font-size: var(--rux-heading-04-font-size); font-weight: var(--rux-heading-04-font-weight); line-height: var(--rux-heading-04-line-height); letter-spacing: var(--rux-heading-04-letter-spacing); }
-/* A console not set up says so at the start of the row's end, in the
-   secondary text colour, beside Set up, Design's small secondary button,
-   so nothing stands over its logo; one being set up or removed says that
-   there and has no button. */
-.games-console__ask { flex: none; display: flex; align-items: center; gap: var(--rux-spacing-05); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); white-space: nowrap; }
+/* A console being set up or removed says so at the start of the row's end,
+   in the secondary text colour, so nothing stands over its logo. */
+.games-console__ask { flex: none; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); white-space: nowrap; }
 .games-console__logo--list { border-block-end: 1px solid var(--rux-border-subtle-01); }
 .games-option--list { inline-size: 100%; gap: var(--rux-spacing-05); padding: var(--rux-spacing-06) var(--rux-spacing-05); }
 .games-option--list > .games-list__icon { inline-size: 5rem; block-size: 5rem; }

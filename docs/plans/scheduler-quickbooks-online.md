@@ -106,6 +106,10 @@ payment is typed twice.
 - **A description goes in whole.** QuickBooks Online keeps 4,000 characters
   of a line, and its line breaks, so the cutting the file export does for
   Desktop goes away.
+- **The card fee is a line of its own on the invoice, when the office adds
+  it,** priced by `billing.js`'s fee, because that is how the office bills
+  it; today it is typed as an Other line, which holds the trip back, so it
+  becomes a kind of quote line with its own item.
 - **A line's quantity and rate go only when they make its amount to the
   cent,** because QuickBooks refuses any other and prints a rate to seven
   places; a quoted price three buses do not share evenly goes as its amount
@@ -197,8 +201,8 @@ payment is typed twice.
 - Does the invoice go to the customer from QuickBooks' own email, or from
   Missive as now? Recommended: Missive, with the PDF the scheduler filed, so
   the customer's thread stays in one place.
-- How does the 4% card fee go into QuickBooks today: a line on the invoice,
-  or inside the payment's amount?
+- Which QuickBooks item does the card fee post to today? It is found by
+  that name for the first company, as the other four items are.
 
 ## Tasks
 
@@ -206,6 +210,9 @@ payment is typed twice.
       line and of the PO custom field, kept in a `settings` row, in place of
       `invoice.ts`'s item names, and try the custom field in the practice
       company.
+- [ ] Add a Card fee kind of quote line to the Billing tab, at `billing.js`'s
+      fee on the lines above it, printed on the quote and posted to its own
+      item by `invoice.ts`.
 - [ ] Put the invoice's preview and Create on the bar menu's Invoice and the
       Billing tab's Invoices row, with the PDF filed on the trip.
 - [ ] Read invoices and payments back: the Billing tab's ask, the nightly

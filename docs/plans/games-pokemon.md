@@ -9,8 +9,10 @@ type: plan
 Games has a Pokémon page that opens the save of any main Pokémon game the
 emulators keep, shows its boxes and party, and moves Pokémon between a save
 and a bank the account keeps, as PKSM does on a 3DS. Later builds edit a
-Pokémon, edit the bag and add event gifts. A save is never written without
-the save as it stood being kept first.
+Pokémon, edit the bag and add event gifts, trade a Pokémon between two of
+the account's saves as the games trade, and keep one Pokédex of every
+Pokémon the account holds. A save is never written without the save as it
+stood being kept first.
 
 ## Decisions
 
@@ -149,6 +151,8 @@ the save as it stood being kept first.
   | 2 | The bag | Bag | Items |
   | 3 | Event gifts from PKHeX's own list | Events | Mystery Gift Database |
   | 3 | Trainer and Pokédex; a Pokémon in or out as a file or Showdown text | Dump only | Trainer Info, Pokédex, Showdown |
+  | 4 | The account's Pokédex, across every save and bank | none | none |
+  | 4 | A trade between two of the account's saves | none | none |
 
 - **A Pokémon is edited in the right pane, where its facts are:** Edit
   turns them into fields, and Save writes them with the rest.
@@ -203,12 +207,68 @@ the save as it stood being kept first.
   Brilliant Diamond's empty saves, so a save written twice being the same
   bytes is tested there, and by hand on copies of real saves for the rest.
 
+- **The account's Pokédex is every Pokémon in every save and bank,**
+  because only a page holding them all can say what the account has. It
+  only reads, so it writes nothing and needs no Save. Each species owned
+  says where each of its Pokémon is and opens that slot; each one missing
+  says which of the account's games give it, and where, from PKHeX's own
+  encounter lists, so the page invents no list of its own.
+- **A trade is offered only between games that trade with each other,**
+  because a move to a later generation is Pal Park or Poké Transporter in
+  the games, not a trade, and stays an ordinary move here:
+
+  | Trade with each other | |
+  | :--- | :--- |
+  | Red, Blue and Yellow with Gold, Silver and Crystal | the Time Capsule |
+  | Ruby, Sapphire, Emerald, FireRed and LeafGreen | generation 3 |
+  | Diamond, Pearl, Platinum, HeartGold and SoulSilver | generation 4 |
+  | Black, White, Black 2 and White 2 | generation 5 |
+  | X and Y with Omega Ruby and Alpha Sapphire | generation 6 |
+
+- **A trade does to the Pokémon what the games do,** from PKHeX's own
+  evolution rules: one that evolves by trade evolves, one that needs a
+  held item uses it up, an Everstone stops it, and Karrablast and Shelmet
+  evolve only for each other. It keeps its original trainer, so its new
+  game treats it as traded; from generation 6 its new holder is recorded,
+  as every arrival already is; its evolved form is added to the new
+  game's Pokédex; and each save's count of trades goes up.
+- **The engine's trade is our own small call on PKHeX's rules,** because
+  PKHeX has the evolution rules but no call that trades.
+- **A trade is proved on copies of real saves before it is offered,** each
+  pair once the game itself is seen to treat the arrival as traded, with
+  its boosted experience and its limit on obedience.
+
 ## Questions
 
-None open.
+- **Is a trade its own action, or every arrival between trading games?**
+  Proposed: its own action, Trade, in the bar beside Move, which offers
+  the saves that trade with the one shown; a Pokémon moved through the
+  bank stays a move and does not evolve, so a Kadabra can still be kept.
+- **May one Save write two saves, for a trade both ways?** Proposed: yes,
+  for a trade only, each save's old copy kept as a card before either is
+  written and both read back first; a trade one way, a gift, keeps to one
+  save. Without it, a trade is only ever one way.
+- **What of a move a Pokémon learns as it evolves?** Proposed: the pane
+  offers it after the trade, as the game asks; left alone, it is not
+  learned, as when the game's prompt is declined.
+- **Where is the account's Pokédex?** Proposed: a row of its own at the
+  left, under the banks, which fills the middle with every species to the
+  newest game the engine reads, owned ones in colour and missing ones
+  grey, and the chosen species in the right pane.
+- **Does a form count as its own entry?** Proposed: no, a species is owned
+  once any of its forms is, and the pane lists the forms owned and missing.
 
 ## Tasks
 
 - [ ] Build 1 for Omega Ruby and Alpha Sapphire, generations 7 to 9,
       Colosseum and XD, each once a save of it is carried and proved on a
       copy of it first.
+- [ ] The engine's encounter call: where each of a game's species is
+      caught, given or traded for, from PKHeX's lists, with its tests.
+- [ ] The account's Pokédex at the left, read across every save and bank.
+- [ ] The engine's trade call: the evolution, held item and Everstone by
+      PKHeX's rules, the trade counts, and its tests on empty saves.
+- [ ] Trade in the page, one way and, if answered so, both ways in one Save.
+- [ ] Prove a trade on copies of real saves: Red with Crystal, HeartGold
+      with Platinum, Black with Black 2; each other pair once a save of it
+      is carried.

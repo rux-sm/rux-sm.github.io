@@ -21,3 +21,25 @@
 [data-theme] {
   --games-white: #ffffff;
 }
+/* A CONSOLE'S COLOUR, which the place over its games takes: its maker's
+   own where it has one, as bright as a wide-gamut screen shows, since
+   oklch reaches past sRGB and a narrower screen draws the nearest it has.
+   A dark theme takes it deep enough for the theme's light logo to stand
+   on, a light theme takes the same hue pale enough for its dark one. */
+[data-theme] {
+  --games-tone-nes: light-dark(oklch(0.8 0.13 25), oklch(0.5 0.24 25));
+  --games-tone-snes: light-dark(oklch(0.8 0.13 300), oklch(0.5 0.26 300));
+  --games-tone-n64: light-dark(oklch(0.8 0.13 152), oklch(0.52 0.21 152));
+  --games-tone-gc: light-dark(oklch(0.8 0.13 285), oklch(0.47 0.25 285));
+  --games-tone-wii: light-dark(oklch(0.8 0.13 240), oklch(0.6 0.16 240));
+  --games-tone-wiiu: light-dark(oklch(0.8 0.13 205), oklch(0.58 0.14 205));
+  --games-tone-switch: light-dark(oklch(0.8 0.13 27), oklch(0.6 0.27 27));
+  --games-tone-psx: light-dark(oklch(0.8 0.13 195), oklch(0.56 0.13 195));
+  --games-tone-ps2: light-dark(oklch(0.8 0.13 262), oklch(0.44 0.28 262));
+  --games-tone-xbox: light-dark(oklch(0.8 0.13 140), oklch(0.58 0.25 140));
+  --games-tone-gb: light-dark(oklch(0.8 0.13 125), oklch(0.58 0.2 125));
+  --games-tone-gbc: light-dark(oklch(0.8 0.13 350), oklch(0.54 0.26 350));
+  --games-tone-gba: light-dark(oklch(0.8 0.13 272), oklch(0.42 0.27 272));
+  --games-tone-nds: light-dark(oklch(0.8 0.13 250), oklch(0.56 0.14 250));
+  --games-tone-n3ds: light-dark(oklch(0.8 0.13 18), oklch(0.55 0.25 18));
+}

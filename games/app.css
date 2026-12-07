@@ -416,24 +416,26 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    with the covers, a place 112px tall, 80px under 56rem. A console's logo
    stands there from the left, every logo one height, as the logo's rule
    says, on the place's two tones. At its top is --games-tone-top, the
-   third layer's accent, a grey surface strong enough that the place
-   stands clear of the pane. At its foot is --games-tone, a quarter of
-   the way from that to the pane's fill, the one value the place's foot,
-   its band and the row's fill take, so the three meet with no line and
-   another tone changes all of them. A music player's hero with no picture
-   is drawn so: the place runs from the lighter tone down to the darker
-   and ends at a straight edge; the logo fades away whole as the wall scrolls, as the row's rule
+   console's own colour, --games-console-tone, which library.js points at
+   the console's token in theme.css: a bright, saturated colour, as a
+   music player's hero takes its picture's, so each console's games are
+   told by it at a glance. A console with no colour takes the third
+   layer's accent. At its foot is --games-tone, 38% of the way from that
+   to the pane's fill, the one value the place's foot, its band and the
+   row's fill take, so the three meet with no line and another tone
+   changes all of them. A music player's hero is drawn so: the place runs
+   from the brighter tone down to the duller and ends at a straight edge;
+   the logo fades away whole as the wall scrolls, as the row's rule
    says. Under the edge a band begins in the tone at 70%, so the row
-   on it is darker than the place over it, and fades to nothing 176px
+   on it is duller than the place over it, and fades to nothing 176px
    down, behind the row and the first covers, scrolling with them. It
-   blends in oklch, so a tone keeps its hue as it fades. Each colour is
-   a theme token, so it follows every theme. The logo is drawn in
+   blends in oklch, so a tone keeps its hue as it fades. The logo is drawn in
    the theme's text colour, every part of it, by the ink filter index.html
    holds, as the words beside it are. A playlist's picture stands there
    instead, a square 80px a side, beside its name, Carbon's fourth heading,
    on the pane's own fill over a line in the subtle border's colour. */
 .games-console__logo { position: relative; flex: none; block-size: var(--games-place); min-inline-size: 0; display: flex; overflow: hidden; color: var(--rux-text-primary); margin-inline: calc(-1 * var(--rux-spacing-05)); border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; }
-.games-console--toned { --games-tone-top: var(--rux-layer-accent-03); --games-tone: color-mix(in oklch, var(--games-tone-top) 75%, var(--rux-layer-01)); }
+.games-console--toned { --games-tone-top: var(--games-console-tone, var(--rux-layer-accent-03)); --games-tone: color-mix(in oklch, var(--games-tone-top) 62%, var(--rux-layer-01)); }
 .games-console--toned .games-console__logo { background: linear-gradient(in oklch to bottom, var(--games-tone-top), var(--games-tone)); }
 .games-console--toned .games-games__scroll { background: linear-gradient(in oklch to bottom, transparent var(--games-place), color-mix(in oklch, var(--games-tone) 70%, transparent) var(--games-place), transparent calc(var(--games-place) + 11rem)) local; }
 .games-mark { filter: url(#games-ink); }

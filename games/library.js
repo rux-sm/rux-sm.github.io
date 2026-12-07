@@ -366,10 +366,14 @@
   // a dark theme from a light one.
   const lightOf = ([r, g, b]) => [r, g, b].map(v => v / 255).map(v => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
     .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
-  // A chosen console's logo stands on About's surface, as app.css draws it;
-  // a playlist stands on the wall's own layer.
+  // A chosen console's logo stands on the console's own colour, its token
+  // in theme.css, as app.css draws it; a playlist stands on the wall's own
+  // layer.
   function toneTile() {
-    $('games-wall').classList.toggle('games-console--toned', Boolean(chosen) && !playlist);
+    const toned = Boolean(chosen) && !playlist;
+    $('games-wall').classList.toggle('games-console--toned', toned);
+    if (toned) $('games-wall').style.setProperty('--games-console-tone', `var(--games-tone-${chosen})`);
+    else $('games-wall').style.removeProperty('--games-console-tone');
   }
   // The chosen console: its button pressed among the consoles, but while a
   // playlist is chosen; over its games its logo, from brand/wordmarks/

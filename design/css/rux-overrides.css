@@ -3633,29 +3633,6 @@ a.rux--header__name,
     clip-path: none;
   }
 }
-/* GRAY 110'S HEADER MENUS STAND ONE SURFACE ABOVE ITS BAR. The bar is
-   already the theme's layer-01, so a menu that opens from it, the account
-   panel or the side nav that slides out, takes Carbon's second layer whole,
-   as a tile on a tile does, and reads as lifted off the bar the way Gray
-   100's menus are lifted off its bar. The button that opened it joins it. */
-[data-theme="g110"] :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel, .rux--header__action.rux--header__action--active) {
-  --rux-background: var(--rux-layer-02);
-  --rux-layer: var(--rux-layer-02);
-  --rux-layer-active: var(--rux-layer-active-02);
-  --rux-layer-background: var(--rux-layer-background-02);
-  --rux-layer-hover: var(--rux-layer-hover-02);
-  --rux-layer-selected: var(--rux-layer-selected-02);
-  --rux-layer-selected-hover: var(--rux-layer-selected-hover-02);
-  --rux-layer-accent: var(--rux-layer-accent-02);
-  --rux-layer-accent-hover: var(--rux-layer-accent-hover-02);
-  --rux-layer-accent-active: var(--rux-layer-accent-active-02);
-  --rux-field: var(--rux-field-02);
-  --rux-field-hover: var(--rux-field-hover-02);
-  --rux-border-subtle: var(--rux-border-subtle-01);
-  --rux-border-subtle-selected: var(--rux-border-subtle-selected-02);
-  --rux-border-strong: var(--rux-border-strong-02);
-  --rux-border-tile: var(--rux-border-tile-02);
-}
 @media (min-width: 76.25rem) {
   :where(:root:not([data-frame~="wide"])):is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--side-nav.rux--side-nav--hidden { inset-inline-start: calc((100% - 76.25rem) / 2 + var(--rux-spacing-03)); }
   :where(:root:not([data-frame~="wide"])):is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--header-panel { inset-inline-end: calc((100% - 76.25rem) / 2 + var(--rux-spacing-03)); }

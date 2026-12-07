@@ -168,11 +168,12 @@
   // leave the bar and the page one 1px border apart. Geist draws its header on
   // the page's own surface and parts it with a line, so a geist-dark bar, a
   // rux-dark one, or a saved theme built on either, is left on the page's
-  // background, and so is rux-100's, which begins as g100's bar, and
-  // spotify-dark's, whose bar is its black page with no line under it. Set
+  // background, and so is rux-100's, which begins as g100's bar,
+  // spotify-dark's, whose bar is its black page with no line under it, and
+  // g110's, which draws its bar as Gray 100 does, on the page with a line. Set
   // inline because a saved theme writes its own `background` inline too, and this has
   // to beat it; clearOverrides() takes it off again on the next apply().
-  const FLAT = new Set(['geist-dark', 'rux-dark', 'rux-100', 'spotify-dark']);
+  const FLAT = new Set(['geist-dark', 'rux-dark', 'rux-100', 'spotify-dark', 'g110']);
   const dressShell = (el, name, custom) => {
     wear(el, name, custom);
     if ((custom || !CARBON.has(name)) && !FLAT.has(el.dataset.theme)) el.style.setProperty('--rux-background', 'var(--rux-layer-01)');

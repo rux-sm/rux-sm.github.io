@@ -2601,8 +2601,8 @@
 
 /* ==========================================================================
    GRAY 110: CARBON'S GRAY 100 ON A BLACK PAGE. The page is black, and so is
-   what takes the page's colour: the first layer's background, the inside of
-   a focus ring, the AI popover and the chat prompt. Every surface, field,
+   what takes the page's colour: the top bar, the first layer's background,
+   the inside of a focus ring, the AI popover and the chat prompt. Every surface, field,
    line and hover is Gray 100's, so a layer stands two grays clear of the
    page where Gray 100's stands one. Anything not named here is Gray 100's.
    ========================================================================== */

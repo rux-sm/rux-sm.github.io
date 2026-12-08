@@ -12,11 +12,12 @@ today: `/scheduler/`, `/pixels/`, `/design/` and the rest, after
 rux-sm.github.io, saved, texted or printed, lands on the same page at the new
 one. Log-in, the map, the driver and customer links, quote requests, Pixels
 and Games all work there, and nothing but old chat links still names the old
-address. ruxio.app, typed or saved, lands on the same page at ruxio.net.
+address.
 
-ruxio.net, ruxio.app and ruxui.app all use Cloudflare's name servers and
-point nowhere yet. GitHub Pages serves this repository with no custom
-domain.
+ruxio.net, ruxio.app and ruxui.app all use Cloudflare's name servers.
+ruxio.net points at GitHub Pages, DNS only, with `www` an alias of
+`rux-sm.github.io`. GitHub Pages serves this repository at ruxio.net, and
+the old address forwards there.
 
 ## Decisions
 
@@ -25,9 +26,6 @@ domain.
   such as `.app` more often than an established one.
 - **The bare name is the address, and `www.ruxio.net` forwards to it,**
   because the name is short enough to type whole.
-- **ruxio.app and `www.ruxio.app` forward to the same path at ruxio.net,**
-  by a Cloudflare redirect rule on a proxied record, since only Cloudflare
-  answers for that name and GitHub serves one domain per site.
 - **The repository keeps its name, `rux-sm.github.io`,** because GitHub
   serves an account's own site only from the repository of that name. A
   document that names the repository stays as it is; one that names the
@@ -69,46 +67,31 @@ domain.
   its own follows the account's. Its share pictures name the address, so
   its pages change in the same sitting. Its own domain is still
   [company-website.md](company-website.md)'s to switch.
+- **ruxio.app and ruxui.app point nowhere and are left to lapse,** because
+  one address is all the office uses.
 
 ## Questions
 
-- Should ruxui.app forward to ruxio.net, or be left to lapse? Nothing
-  has ever used it.
+None open.
 
 ## Tasks
 
-- [ ] Add the records at Cloudflare, all DNS only: four `A` and four `AAAA`
-      for the bare name to GitHub Pages' addresses, and a `CNAME` for `www`
-      to `rux-sm.github.io`. Check with `dig` that they answer.
-- [ ] Forward ruxio.app: a proxied record for the bare name and `www`, and a
-      redirect rule to `https://ruxio.net` keeping the path and query.
-- [ ] Make `https://ruxio.net` the address each function answers a
-      stranger with, and `quickbooks`' `HOME`, move their checks to it, and
-      deploy each, `quote-request` only once the website plan deploys it.
-- [ ] Add the address to Emu's `tools/serve-games.mjs` and the helper's
-      `main.swift`, restart the home server and rebuild the helper.
-- [ ] In the quiet hour, give GitHub Pages the name for this repository,
-      wait for the certificate, and turn on Enforce HTTPS. Then check that
-      http and https, with and without `www`, land on https://ruxio.net/,
-      and that a driver's page, a document, a tracking page and a
-      maintenance page under the old address each open at the new one with
-      the same link.
+- [ ] Deploy `quote-request`, which answers a stranger with
+      `https://ruxio.net`, once the website plan deploys it.
+- [ ] After the push, restart the home server's download app, so it fetches
+      `serve-games.mjs` with ruxio.net, and see helper 60 built onto the
+      share.
+- [ ] Deploy `scheduler-connector` from the pushed files, since
+      `SCHEDULER_URL` is not a secret and its default is now ruxio.net, and
+      point the trips skill's published site at ruxio.net.
 - [ ] Set the database's site address to https://ruxio.net, which the
-      consent page and any log-in email are built from, and the connector's
-      `SCHEDULER_URL` if it is set as a secret.
-- [ ] Change the site's code and push: the published address in
-      `scheduler/driver-text.js` and `pixels/friends.js`, the connector's
-      default, the second host `scheduler/team-chat.js` reads, the helper's
-      site in `games/helper/main.swift`, the account page's helper line, and
-      every comment and document that names the address, `AGENTS.md` and
-      the READMEs among them.
+      consent page and any log-in email are built from.
 - [ ] In the `escamillatourbuses` repository, move each page's share
       picture to the new address, and its `README.md`, `AGENTS.md` and
       [company-website.md](company-website.md) with it.
 - [ ] Check on the new address, in Chrome: log-in passes the captcha; the
       board draws and the map shows a route; a driver text carries a
-      ruxio.net link that opens; a ruxio.app address lands on the same
-      page; the consent page opens and the Scheduler
+      ruxio.net link that opens; the consent page opens and the Scheduler
       connector still answers; a Pixels guest gets in by name and PIN, and a
       browser that already ran Pixels' offline worker is forwarded and not
       held on its old copy; Emu's helper connects. On rux's yes, send one

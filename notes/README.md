@@ -1,7 +1,7 @@
 # LN Guide
 
 **Infor LN tasks to follow, one step at a time**, at
-[rux-sm.github.io/ln](https://rux-sm.github.io/notes/). LN Guide draws; it does
+[ruxio.net/notes](https://ruxio.net/notes/). LN Guide draws; it does
 not author. The repository's `AGENTS.md` is the policy, and its `README.md`
 covers setup, the commands and how a push deploys.
 

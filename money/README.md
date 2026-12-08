@@ -2,7 +2,7 @@
 
 The household's money in one place: every member's income, spending,
 accounts, debts, bills and subscriptions — one app on
-[design](../design/), served at **rux-sm.github.io/money/**.
+[design](../design/), served at **ruxio.net/money/**.
 
 The repository root's `AGENTS.md` is the policy, and
 `docs/plans/coins-app.md` is what is still to build.

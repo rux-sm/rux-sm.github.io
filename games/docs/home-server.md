@@ -59,7 +59,7 @@ services:
     image: node:24-alpine
     restart: unless-stopped
     command: >-
-      sh -c "wget -qO /tmp/serve-games.mjs https://rux-sm.github.io/games/tools/serve-games.mjs
+      sh -c "wget -qO /tmp/serve-games.mjs https://ruxio.net/games/tools/serve-games.mjs
       && exec node /tmp/serve-games.mjs"
     environment:
       GAMES: /games
@@ -146,11 +146,11 @@ changed file is read whole.
     restart: unless-stopped
     command: >-
       sh -c 'mkdir -p /tmp/games/tools && cd /tmp/games && while true; do
-      wget -qO tools/scan-roms.mjs https://rux-sm.github.io/games/tools/scan-roms.mjs
-      && wget -qO scan.js https://rux-sm.github.io/games/scan.js
-      && wget -qO saves-rules.js https://rux-sm.github.io/games/saves-rules.js
-      && wget -qO scan-save.js https://rux-sm.github.io/games/scan-save.js
-      && wget -qO emulators.json https://rux-sm.github.io/games/emulators.json
+      wget -qO tools/scan-roms.mjs https://ruxio.net/games/tools/scan-roms.mjs
+      && wget -qO scan.js https://ruxio.net/games/scan.js
+      && wget -qO saves-rules.js https://ruxio.net/games/saves-rules.js
+      && wget -qO scan-save.js https://ruxio.net/games/scan-save.js
+      && wget -qO emulators.json https://ruxio.net/games/emulators.json
       && node tools/scan-roms.mjs /games --save;
       sleep $$(node -e "const n=new Date(),t=new Date(n);t.setHours(4,0,0,0);if(t<=n)t.setDate(t.getDate()+1);console.log(Math.round((t-n)/1000))");
       done'
@@ -215,7 +215,7 @@ container runs it once a day; no forwarded port reaches it.
     restart: unless-stopped
     command: >-
       sh -c 'while true; do
-      wget -qO /tmp/copy-supabase.mjs https://rux-sm.github.io/games/tools/copy-supabase.mjs
+      wget -qO /tmp/copy-supabase.mjs https://ruxio.net/games/tools/copy-supabase.mjs
       && node /tmp/copy-supabase.mjs; sleep 86400; done'
     environment:
       BACKUPS: /backups
@@ -263,9 +263,9 @@ game renamed while the scan reads would spoil it.
     command: >-
       sh -c 'apt-get update -qq && apt-get install -y -qq mame-tools curl > /dev/null
       && mkdir -p /tmp/games/tools && cd /tmp/games
-      && curl -fsSo tools/organize-roms.mjs https://rux-sm.github.io/games/tools/organize-roms.mjs
-      && curl -fsSo scan.js https://rux-sm.github.io/games/scan.js
-      && curl -fsSo emulators.json https://rux-sm.github.io/games/emulators.json
+      && curl -fsSo tools/organize-roms.mjs https://ruxio.net/games/tools/organize-roms.mjs
+      && curl -fsSo scan.js https://ruxio.net/games/scan.js
+      && curl -fsSo emulators.json https://ruxio.net/games/emulators.json
       && node tools/organize-roms.mjs /games > /games/organize-roms.log 2>&1;
       echo exit $$? >> /games/organize-roms.log'
     environment:

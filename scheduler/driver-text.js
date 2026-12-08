@@ -35,7 +35,7 @@
 
   // Always the published site: a link goes to a driver's phone, which cannot
   // reach a preview running on this Mac.
-  const SITE = 'https://rux-sm.github.io';
+  const SITE = 'https://ruxio.net';
   const DRIVER_LINK = `${SITE}/scheduler/share/driver.html?s=`;
   const DOCUMENT_LINK = `${SITE}/scheduler/share/document.html?id=`;
   // A customer's tracking link, one a trip, which the driver details carry.

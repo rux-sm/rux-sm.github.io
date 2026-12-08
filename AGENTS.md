@@ -10,8 +10,8 @@ unfinished, and `docs/plans/` holds the plans.
 
 ## What this repository is
 
-**Public, and the whole of rux-sm.github.io.** GitHub Pages serves this tree as-is at
-rux-sm.github.io: `/` is `index.html` here, and every folder named like a
+**Public, and the whole of ruxio.net.** GitHub Pages serves this tree as-is at
+https://ruxio.net/: `/` is `index.html` here, and every folder named like a
 URL path is that app — `design/` at `/design/`, `scheduler/` at
 `/scheduler/`, `notes/` at `/notes/`, `pixels/` at `/pixels/`, `sevens/` at
 `/sevens/`, `money/` at `/money/`, `games/` at `/games/`, `paint/` at `/paint/`. **A push to `main` publishes**, after CI
@@ -20,7 +20,7 @@ There is no release, no tag and no separate publish step.
 
 Two things stay outside it, cloned beside it. `atlas`, for privacy, is the
 LN knowledge library Notes is generated from. `escamillatourbuses` is the
-company's public website, served at rux-sm.github.io/escamillatourbuses/,
+company's public website, served at ruxio.net/escamillatourbuses/,
 because a custom domain takes a repository's whole address; it copies
 Design's build in and sends quote requests to the Scheduler. A task that
 needs either edits it in the same session, after reading its own

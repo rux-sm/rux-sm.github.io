@@ -1,6 +1,6 @@
 # Pixels
 
-Nonogram puzzles, and the Pixelator to draw your own — one app on [design](../design/), served at **rux-sm.github.io/pixels/**.
+Nonogram puzzles, and the Pixelator to draw your own — one app on [design](../design/), served at **ruxio.net/pixels/**.
 
 The repository root's `AGENTS.md` is the policy. The site's `docs/status.md` lists what is unfinished here.
 

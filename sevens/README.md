@@ -2,7 +2,7 @@
 
 An online card game by the rules of Flip 7, played from each player's own
 phone — one app on [design](../design/), served at
-**rux-sm.github.io/sevens/**.
+**ruxio.net/sevens/**.
 
 The repository root's `AGENTS.md` is the policy. The site's `docs/status.md`
 lists what is unfinished here.

@@ -1,7 +1,7 @@
 # Scheduler
 
 Fleet scheduling and dispatch — one app on [design](../design/),
-served at **rux-sm.github.io/scheduler/**.
+served at **ruxio.net/scheduler/**.
 
 The repository root's `AGENTS.md` is the policy. The site's `docs/status.md`
 lists what is unfinished here.

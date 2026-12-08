@@ -36,7 +36,7 @@ const Waiting = rules.SchedulerWaiting
 const Phone = rules.SchedulerPhone
 
 // Where a draft link points. The scheduler's trip editor reads `?draft=<id>`.
-const SCHEDULER_URL = Deno.env.get('SCHEDULER_URL') ?? 'https://rux-sm.github.io/scheduler/'
+const SCHEDULER_URL = Deno.env.get('SCHEDULER_URL') ?? 'https://ruxio.net/scheduler/'
 
 /*
  * A TRIP'S LEGS ARE READ AS THE BOARD READS THEM, by the pages' own rule

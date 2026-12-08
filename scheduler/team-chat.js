@@ -923,14 +923,17 @@
   });
 
   /* PASTING AN ADDRESS. A Scheduler link to a trip or a record, or a Missive
-     thread, becomes a link above the box rather than text. */
+     thread, becomes a link above the box rather than text. A link at the
+     site's old GitHub address is read too, since messages already sent
+     carry it. */
+  const SITE_HOSTS = new Set(['ruxio.net', 'rux-sm.github.io']);
   const RECORD_PAGES = Object.fromEntries(Object.entries(KINDS).filter(([, k]) => k.page).map(([kind, k]) => [k.page, kind]));
   function linkFromUrl(text) {
     const missive = text.match(/^https:\/\/mail\.missiveapp\.com\/#[\w-]+\/conversations\/([\w-]{8,64})/i);
     if (missive) return { kind: 'missive', id: missive[1], label: 'Email thread' };
     let url;
     try { url = new URL(text); } catch { return null; }
-    if (url.host !== location.host && url.host !== 'rux-sm.github.io') return null;
+    if (url.host !== location.host && !SITE_HOSTS.has(url.host)) return null;
     const page = url.pathname.match(/\/scheduler\/([\w-]*\.html)?$/);
     if (!page) return null;
     const file = page[1] || 'index.html';

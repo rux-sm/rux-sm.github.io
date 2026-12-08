@@ -48,7 +48,7 @@ await writeFile(join(dir, 'outside.txt'), 'outside');
 await symlink(join(dir, 'outside.txt'), join(games, 'roms', 'gc', 'link.rvz'));
 
 const lines = [];
-const handler = createHandler({ games, origins: ['https://rux-sm.github.io'], url, fetch, key, now, log: l => lines.push(l) });
+const handler = createHandler({ games, origins: ['https://ruxio.net'], url, fetch, key, now, log: l => lines.push(l) });
 const server = createServer(handler);
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
@@ -57,10 +57,10 @@ const game = '/roms/gc/Invented%20Game%20(USA).rvz';
 const member = await sign({});
 
 try {
-  let r = await get(game, { authorization: `Bearer ${member}`, origin: 'https://rux-sm.github.io' });
+  let r = await get(game, { authorization: `Bearer ${member}`, origin: 'https://ruxio.net' });
   check('member gets the whole file', r.status === 200 && (await r.text()) === bytes.toString(), r.status);
   check('it says ranges are served', r.headers.get('accept-ranges') === 'bytes');
-  check('it answers the site', r.headers.get('access-control-allow-origin') === 'https://rux-sm.github.io');
+  check('it answers the site', r.headers.get('access-control-allow-origin') === 'https://ruxio.net');
   const etag = r.headers.get('etag');
 
   r = await get(game, { authorization: `Bearer ${member}`, range: 'bytes=5-9' });
@@ -103,7 +103,7 @@ try {
   r = await get(game, { authorization: `Bearer ${member}` }, 'DELETE');
   check('nothing but reading is answered', r.status === 405, r.status);
 
-  r = await get(game, { origin: 'https://rux-sm.github.io', 'access-control-request-method': 'GET' }, 'OPTIONS');
+  r = await get(game, { origin: 'https://ruxio.net', 'access-control-request-method': 'GET' }, 'OPTIONS');
   check('the site may ask first', r.status === 204 && /authorization/.test(r.headers.get('access-control-allow-headers')), r.status);
   r = await get(game, { origin: 'https://evil.example' }, 'OPTIONS');
   check('another site may not', r.status === 403 && !r.headers.get('access-control-allow-origin'), r.status);

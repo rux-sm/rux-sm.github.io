@@ -2,7 +2,7 @@
 
 A pixel-art editor for icons and sprites that keeps its drawings in the
 account, so every browser that logs in opens the same ones. It's one app on
-[design](../design/), served at **rux-sm.github.io/paint/**.
+[design](../design/), served at **ruxio.net/paint/**.
 
 The repository root's `AGENTS.md` is the policy. The site's `docs/status.md`
 lists what is unfinished here.

@@ -14,7 +14,7 @@ server's `games` share, such as `/Volumes/games`.
 
 ## Setting up a new Mac
 
-1. Sign in at rux-sm.github.io/emu, open Status, download Rux Emu Helper,
+1. Sign in at ruxio.net/games, open Status, download Rux Emu Helper,
    unzip it, drag it into Applications and open it. Its game controller
    appears in the menu bar, and it starts at each log-in.
 2. Allow it once: macOS asks to open it, Chrome asks whether the site may

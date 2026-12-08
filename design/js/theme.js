@@ -7,7 +7,7 @@
    module runs at the end of the body; this one cannot, because a theme
    applied after paint is a flash of the wrong one.
 
-   THE KEY IS SHARED BY EVERY APP ON THE ORIGIN. rux-sm.github.io serves the
+   THE KEY IS SHARED BY EVERY APP ON THE ORIGIN. ruxio.net serves the
    hub at / and each module under /name/, so they share one localStorage: a
    theme chosen in Notes is the theme the hub opens in. That is the
    consistency §4.13 asks for, and it needs no backend.

@@ -2,7 +2,7 @@
 
 A framework-free UI kit built from Carbon v11, compiled under the `rux` prefix,
 that rux's apps use as static CSS, HTML and JS. Published at
-https://rux-sm.github.io/design/ and listed in the app switcher as "Design
+https://ruxio.net/design/ and listed in the app switcher as "Design
 System".
 
 The repository's `AGENTS.md` is the policy. Open work is in the site's

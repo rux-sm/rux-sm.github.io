@@ -1,7 +1,7 @@
 # Ruxio apps
 
 Every app rux builds, one repository, served as-is by GitHub Pages at
-https://rux-sm.github.io/. The folders are the site:
+https://ruxio.net/. The folders are the site:
 
 | Folder | Serves | What |
 | :--- | :--- | :--- |
@@ -18,7 +18,7 @@ https://rux-sm.github.io/. The folders are the site:
 | `docs/` | — | `docs/status.md`, what is unfinished, `docs/database-access.md`, who may read the database, `docs/app-icons.md`, how an app icon is drawn, `docs/brand-logo.md`, how the logo is drawn, and `docs/plans/`, changes being decided or built |
 
 The company's public website, in English and Spanish, is a repository of its
-own, `escamillatourbuses`, served at rux-sm.github.io/escamillatourbuses/ and
+own, `escamillatourbuses`, served at ruxio.net/escamillatourbuses/ and
 cloned beside this one; `404.html` forwards the addresses it had here.
 
 `AGENTS.md` is the policy, including how documents are kept.

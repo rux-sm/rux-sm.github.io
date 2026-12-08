@@ -25,7 +25,7 @@ import { pathToFileURL } from 'node:url';
 // ruxio-apps' address and publishable key, as /funnel.js has them; the key is not a secret.
 const SUPABASE_URL = 'https://ulhnzeebufqkeldmdxty.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_mCo2hHQVjCfkFcgzvZsfSA_cT_RRB55';
-const ORIGINS = 'https://rux-sm.github.io,http://localhost:8640,http://localhost:8641';
+const ORIGINS = 'https://ruxio.net,https://rux-sm.github.io,http://localhost:8640,http://localhost:8641';
 
 const b64url = s => Buffer.from(s.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
 const json = s => JSON.parse(b64url(s).toString('utf8'));

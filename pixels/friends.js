@@ -35,7 +35,7 @@
     return b;
   };
   // The link is the published site's, since a preview's address opens for nobody else.
-  const site = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'https://rux-sm.github.io' : location.origin;
+  const site = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'https://ruxio.net' : location.origin;
 
   const link = me => {
     const el = document.createElement('section');

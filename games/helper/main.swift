@@ -133,10 +133,10 @@ import ServiceManagement
 import SystemConfiguration
 import zlib
 
-let version = "59"
+let version = "60"
 let port: NWEndpoint.Port = 47647
-let site = URL(string: "https://rux-sm.github.io/games/")!
-let allowedOrigins: Set<String> = ["https://rux-sm.github.io", "http://localhost:8641"]
+let site = URL(string: "https://ruxio.net/games/")!
+let allowedOrigins: Set<String> = ["https://ruxio.net", "https://rux-sm.github.io", "http://localhost:8641"]
 // Where a signed link to a file of the collection starts; the project's address is not a secret.
 let collectionLinks = "https://ulhnzeebufqkeldmdxty.supabase.co/storage/v1/object/sign/emu-collection/"
 

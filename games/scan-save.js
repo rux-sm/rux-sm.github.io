@@ -564,7 +564,7 @@
   // the release the engine is built from, which its project file names, so
   // a picture and the engine's numbers are of one release.
   const POKEMON = {
-    engine: 'https://rux-sm.github.io/games/pokemon/engine/Engine.csproj',
+    engine: 'https://ruxio.net/games/pokemon/engine/Engine.csproj',
     list: 'https://api.github.com/repos/kwsch/PKHeX/git/trees',
     at: 'https://raw.githubusercontent.com/kwsch/PKHeX',
     under: 'PKHeX.Drawing.PokeSprite/Resources/img',

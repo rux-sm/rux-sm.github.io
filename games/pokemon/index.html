@@ -54,6 +54,7 @@
 <symbol id="i-trash-can" viewBox="0 0 32 32"><path d="M12 12H14V24H12z" style="fill:var(--rux-icon-path-1)"/><path d="M18 12H20V24H18z" style="fill:var(--rux-icon-path-2)"/><path d="M4,6V8H6V28a2,2,0,0,0,2,2H24a2,2,0,0,0,2-2V8h2V6ZM8,28V8H24V28Z"/><path d="M12 2H20V4H12z"/></symbol>
 <symbol id="m-swap_vert" viewBox="0 -960 960 960"><path d="M323-450v-316L202-645l-42-42 193-193 193 193-42 42-121-121v316h-60ZM607-80 414-273l42-42 121 121v-316h60v316l121-121 42 42L607-80Z"/></symbol>
 <symbol id="m-warning" viewBox="0 -960 960 960"><path d="m40-120 440-760 440 760H40Zm104-60h672L480-760 144-180Zm361.5-65.68q8.5-8.67 8.5-21.5 0-12.82-8.68-21.32-8.67-8.5-21.5-8.5-12.82 0-21.32 8.68-8.5 8.67-8.5 21.5 0 12.82 8.68 21.32 8.67 8.5 21.5 8.5 12.82 0 21.32-8.68ZM454-348h60v-224h-60v224Zm26-122Z"/></symbol>
+<symbol id="m-swap_horiz" viewBox="0 -960 960 960"><path d="M273-160 80-353l193-193 42 42-121 121h316v60H194l121 121-42 42Zm414-254-42-42 121-121H450v-60h316L645-758l42-42 193 193-193 193Z"/></symbol>
 <symbol id="m-dock_to_right-fill" viewBox="0 -960 960 960"><path d="M387-180h393v-600H387v600Zm-267 60v-720h720v720H120Z"/></symbol>
 <symbol id="m-dock_to_right" viewBox="0 -960 960 960"><path d="M180-180h147v-600H180v600Zm207 0h393v-600H387v600Zm-60 0H180h147Zm-207 60v-720h720v720H120Z"/></symbol>
 <symbol id="m-close" viewBox="0 -960 960 960"><path d="m249-207-42-42 231-231-231-231 42-42 231 231 231-231 42 42-231 231 231 231-42 42-231-231-231 231Z"/></symbol>
@@ -235,6 +236,7 @@
               <section class="games-about" id="games-pk-moves" aria-labelledby="games-pk-moves-h" hidden>
                 <div class="games-pane__head"><h2 class="games-pane__label" id="games-pk-moves-h">Moves</h2></div>
                 <ul class="games-pk-mon__moves" role="list" id="games-pk-moves-list"></ul>
+                <div class="games-pk-learn" id="games-pk-learn" hidden></div>
               </section>
               <section class="games-about" id="games-pk-forms" aria-labelledby="games-pk-forms-h" hidden>
                 <div class="games-pane__head"><h2 class="games-pane__label" id="games-pk-forms-h">Forms</h2></div>
@@ -296,6 +298,7 @@
             <div class="games-foot__go"><button type="button" class="rux--btn rux--btn--primary rux--layout--size-lg" id="games-pk-save" disabled>Save</button></div>
             <div class="games-foot__tools">
               <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-foot__tool" id="games-pk-move" aria-label="Move to the other box" title="Move to the other box" disabled><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-swap_vert"/></svg></button>
+              <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-foot__tool" id="games-pk-trade" aria-label="Trade" title="Trade" disabled><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-swap_horiz"/></svg></button>
               <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-foot__tool" id="games-pk-copy" aria-label="Duplicate into the bank" title="Duplicate into the bank" disabled><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-content_copy"/></svg></button>
               <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-foot__tool" id="games-pk-release" aria-label="Release from the bank" title="Release from the bank" disabled><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-trash-can"/></svg></button>
               <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-foot__tool" id="games-pk-find" data-rux-open="games-pk-find-modal" aria-label="Find a Pokémon" title="Find a Pokémon"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-search"/></svg></button>
@@ -603,6 +606,30 @@
       <button type="button" class="rux--btn rux--btn--primary" id="games-pk-save-go" autofocus>Save</button>
     </div>
   </div>
+</div>
+<!-- A swap with another save, from the bar's Trade: the save, its box and
+     the Pokémon traded back, and what each becomes. Trade and save writes
+     both saves. -->
+<div class="rux--layer-one rux--modal" id="games-pk-trade-modal" role="presentation">
+  <form role="dialog" aria-modal="true" aria-labelledby="games-pk-trade-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm" id="games-pk-trade-form" novalidate>
+    <div class="rux--modal-header">
+      <h2 class="rux--modal-header__heading" id="games-pk-trade-h">Trade</h2>
+      <div class="rux--modal-close-button">
+        <button type="button" class="rux--modal-close" aria-label="Close" data-rux-close>
+          <svg class="rux--modal-close__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="rux--modal-content rux--stack-vertical rux--stack-scale-5">
+      <div class="rux--stack-vertical rux--stack-scale-5" id="games-pk-trade-fields"></div>
+      <ul class="games-pk-changes" role="list" id="games-pk-trade-result"></ul>
+      <p class="games-row__sub" id="games-pk-trade-note" role="status"></p>
+    </div>
+    <div class="rux--modal-footer">
+      <button type="button" class="rux--btn rux--btn--secondary" data-rux-close>Cancel</button>
+      <button type="submit" class="rux--btn rux--btn--primary" id="games-pk-trade-go">Trade and save</button>
+    </div>
+  </form>
 </div>
 <!-- Search, from the header's button: any game by its title, from search.js. -->
 <div class="rux--layer-one rux--modal" id="games-search-modal" role="presentation">

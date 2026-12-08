@@ -100,6 +100,9 @@ button.games-pk-slot--awaited { cursor: pointer; }
 
 /* WHAT SAVE WILL CHANGE: a row for each change, the Pokémon's name and
    where it goes, and no more rows than fit the dialog. */
+/* The moves an evolution by trade offers, under the moves it knows. */
+.games-pk-learn { display: grid; gap: var(--rux-spacing-05); padding: 0 var(--rux-spacing-05) var(--rux-spacing-05); }
+.games-pk-learn__go { display: flex; justify-content: flex-end; }
 .games-pk-changes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--rux-spacing-03); max-block-size: 40vh; overflow-y: auto; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 .games-pk-changes li { display: flex; justify-content: space-between; gap: var(--rux-spacing-05); }
 

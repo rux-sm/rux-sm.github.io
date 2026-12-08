@@ -129,8 +129,9 @@ stood being kept first.
   and what Supabase holds, not a list of steps, so a Pokémon put back
   where it was is no change. Save lists each change, and Undo puts the
   boxes back as Supabase holds them.
-- **A Save writes one save, but for a trade both ways,** so another save
-  is chosen only once what waits is saved or undone.
+- **A Save writes one save,** so another save is chosen only once what
+  waits is saved or undone; a swap between two saves is the one write of
+  two, and it is its own step.
 - **A party is a list of six with no gaps,** as every game keeps it, so
   one put in goes to its end, and it keeps a Pokémon that is not an egg,
   because no game lets a party go without one. One moved between a box
@@ -276,12 +277,20 @@ stood being kept first.
   game's Pokédex; and each save's count of trades goes up.
 - **The engine's trade is our own small call on PKHeX's rules,** because
   PKHeX has the evolution rules but no call that trades.
-- **Trade is its own action, in the bar beside Move,** offering the saves
-  that trade with the one shown; a Pokémon moved through the bank stays a
-  move and does not evolve, so a Kadabra can still be kept.
-- **A trade both ways is one Save writing two saves,** each save's old copy
-  kept as a card before either is written and both read back first; it is
-  the only Save that writes two, and a trade one way keeps to one.
+- **Trade is its own action, in the bar beside Move,** and comes in two
+  kinds; a Pokémon moved through the bank stays a move and does not
+  evolve, so a Kadabra can still be kept.
+- **A swap trades a save's Pokémon for one in another save,** as every
+  trade in the games is: the dialog offers the saves that trade with the
+  one shown and the Pokémon of the box chosen there, says what each
+  becomes, and Trade and save writes both at once, each save's old copy
+  kept as a card and both read back before either is written. It starts
+  only with nothing waiting, because it is saved as it is made.
+- **A bank's Pokémon is traded into the save shown, one way,** from the
+  game it was kept from, so a Pokémon evolves without one given back; it
+  waits for Save like any move, and Save writes the one save.
+- **A clone is Duplicate, then a trade from the bank,** so each game keeps
+  its own and gets the other's without a third kind of trade.
 - **A move a Pokémon learns as it evolves is offered in the pane** after
   the trade, as the game asks; left alone, it is not learned, as when the
   game's prompt is declined.
@@ -299,7 +308,7 @@ None open.
       Colosseum and XD, each once a save of it is carried and proved on a
       copy of it first.
 - [ ] The trainer card in the pane.
-- [ ] Trade in the page, one way, and both ways in one Save.
-- [ ] Prove a trade on copies of real saves: Red with Crystal, HeartGold
-      with Platinum, Black with Black 2; each other pair once a save of it
-      is carried.
+- [ ] Prove a trade on copies of real saves, then add the pair to
+      `PROVED` in `games/pokemon/app.js`: Black with Black 2 now; Red with
+      Crystal and HeartGold with Platinum once those saves hold Pokémon;
+      each other pair once a save of it is carried.

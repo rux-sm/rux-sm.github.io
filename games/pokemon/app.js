@@ -31,6 +31,11 @@
    pane says where the account's games give it. Its switches are changed
    from its box's options, each Pokémon moving to its new slot once none
    is left without one.
+   Trade, in the bar, swaps a save's Pokémon for one in another save of a
+   game it trades with, made on copies and written to both at once, or
+   trades a bank's Pokémon into the save shown, which waits for Save; each
+   evolves as the games evolve a traded one, and the pane offers the moves
+   it may learn as it does.
    Nothing is written until Save, which lists what it will change. What waits is not kept as a list
    of steps: it is the difference between the boxes as they stand on the
    page and as Supabase holds them, so a Pokémon put back where it was is
@@ -83,6 +88,15 @@
   const CODES = { Red: 'RD', Blue: 'GN', Yellow: 'YW', Gold: 'GD', Silver: 'SI', Crystal: 'C', Ruby: 'R', Sapphire: 'S', Emerald: 'E',
     FireRed: 'FR', LeafGreen: 'LG', Diamond: 'D', Pearl: 'P', Platinum: 'Pt', HeartGold: 'HG', SoulSilver: 'SS',
     Black: 'B', White: 'W', 'Black 2': 'B2', 'White 2': 'W2', X: 'X', Y: 'Y' };
+  // The games that trade with each other, as the engine groups them: the
+  // Time Capsule joins the Game Boy games, and each later generation
+  // trades within itself.
+  const TRADES = [['Red', 'Blue', 'Yellow', 'Gold', 'Silver', 'Crystal'], ['Ruby', 'Sapphire', 'Emerald', 'FireRed', 'LeafGreen'],
+    ['Diamond', 'Pearl', 'Platinum', 'HeartGold', 'SoulSilver'], ['Black', 'White', 'Black 2', 'White 2'], ['X', 'Y']];
+  // The pairs of games a trade is proved on, each by a copy of a real save
+  // of both played after the trade; only these are offered.
+  const PROVED = new Set([]);
+  const trades = (a, b) => TRADES.some(g => g.includes(a) && g.includes(b)) && PROVED.has([a, b].sort().join(' and '));
 
   const icon = (name, size = 16) => {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -174,6 +188,12 @@
   // An edited Pokémon's bytes, by the bytes it had before its first edit,
   // so Save pairs it with itself and says it was edited.
   const editedFrom = new Map();
+  // A bank's Pokémon traded into the save, by the bytes it arrived as, so
+  // Save names it a trade.
+  const tradedIn = new Set();
+  // The moves a Pokémon may learn as its trade evolved it, by its bytes,
+  // each `{ id, name }`, offered in its pane until it learns them.
+  const learnable = new Map();
   let editing = null;     // the Pokémon whose fields the pane shows, `{ box, slot }`
   let owed = null;        // a save written whose bank is not yet: its game, card and emulator
   let busy = false;       // a Save is running
@@ -294,7 +314,7 @@
     for (const x of s.added) {
       const row = arrived.get(x.key);
       const n = row ? out.findIndex(m => m.id === row.id) : -1;
-      if (n >= 0) lines.push([x.name, `${bankOf(out.splice(n, 1)[0])?.name ?? 'Bank'} to ${game}`]);
+      if (n >= 0) lines.push([x.name, `${tradedIn.has(x.key) ? 'Traded from ' : ''}${bankOf(out.splice(n, 1)[0])?.name ?? 'Bank'} to ${game}`]);
       else lines.push([x.name, `Into ${game}`]);
     }
     lines.push(...added.map(m => [nameOf(m.p), `New in ${bankOf(m).name}`]),
@@ -609,6 +629,44 @@
     picked = { side: to, slot: Math.min(...landed) };
     group = new Set(landed);
     draw();
+  }
+
+  // A TRADE FROM THE BANK into the save shown, one way: the Pokémon is put
+  // in an empty save of the game it was kept from and traded from there,
+  // so it evolves as that trade evolves it; it waits for Save like a move,
+  // and taken back to the bank before Save it is the bank's own again.
+  const TRADE_WHY = { notrade: 'Those games do not trade with each other.', same: 'A save does not trade with itself.', empty: 'There is no Pokémon to trade.' };
+  // What a trade did to one Pokémon, in words.
+  const became = (r, game) => {
+    const name = nameOf(r.pokemon);
+    if (!r.evolved) return `${name} arrives in ${game}.`;
+    return `${r.evolved} evolves into ${r.pokemon.name} in ${game}${r.used ? `, using up its ${r.used}` : ''}.`;
+  };
+  // Where a save's box shown takes one more: its first empty slot.
+  const roomIn = () => shown.save.findIndex(x => !x);
+  async function tradeIn(row) {
+    said = null;
+    const at = roomIn();
+    if (at < 0) { say('That box is full.'); return; }
+    const from = await R.pokemon.blank(CODES[row.game]);
+    if (!from) { say(`${nameOf(row.p)} cannot be traded from ${row.game}.`); return; }
+    try {
+      const given = from.put(0, 0, row.data, row.context);
+      if (given.error) { say(whyNot(given.error, nameOf(row.p))); return; }
+      touch(stop);
+      const r = from.trade(0, given.slot, chosen.open, stop, at);
+      edited();
+      if (r.error) { say(TRADE_WHY[r.error] ?? whyNot(r.error, nameOf(row.p))); return; }
+      leftBank(row, r.to.slot);
+      const key = hex(chosen.open.read(stop, r.to.slot));
+      tradedIn.add(key);
+      if (r.to.learns?.length) learnable.set(key, r.to.learns);
+      grow(bank);
+      picked = { side: 'save', slot: r.to.slot };
+      group = new Set([r.to.slot]);
+      said = became(r.to, chosen.game);
+      draw();
+    } finally { from.close(); }
   }
 
   // INTO A LIVING DEX, each Pokémon to its own slot, in whichever box that
@@ -1099,6 +1157,14 @@
     $('games-pk-move').disabled = !p || !chosen;
     $('games-pk-copy').disabled = !p;
     $('games-pk-release').disabled = !p || picked.side !== 'bank';
+    const trade = $('games-pk-trade');
+    const partners = p && chosen && group.size === 1 && !p.egg
+      ? picked.side === 'bank' ? (trades(shown.bank[picked.slot].game, chosen.game) ? [chosen] : []) : saves.filter(o => o !== chosen && o.open && trades(chosen.game, o.game))
+      : [];
+    trade.disabled = busy || !partners.length;
+    const tradeWords = !p || !chosen ? 'Trade' : picked.side === 'bank' ? `Trade into ${chosen.game}` : 'Trade with another save';
+    trade.title = tradeWords;
+    trade.setAttribute('aria-label', tradeWords);
     const moveWords = group.size > 1 ? `Move ${group.size} to the other box` : 'Move to the other box';
     $('games-pk-move').title = moveWords;
     $('games-pk-move').setAttribute('aria-label', moveWords);
@@ -1163,6 +1229,7 @@
     const known = f?.moves ?? [];
     moves.hidden = Boolean(editing) || !known.length;
     $('games-pk-moves-list').replaceChildren(...known.map(m => el('li', '', m)));
+    drawLearn(p, banked);
     if (row && bank.dex && !bank.dex.forms && !p.egg) drawForms(p.species);
   }
 
@@ -1476,6 +1543,57 @@
     item.append(box);
     return [item, select];
   };
+  // An edit set on the save, the Pokémon's new bytes paired with its first
+  // ones so Save names it edited, and its offered moves kept with it.
+  function applyEdit(box, slot, want) {
+    touch(box);
+    const old = hex(chosen.open.read(box, slot));
+    const r = chosen.open.edit(box, slot, want);
+    if (r.error) return r;
+    const now = hex(chosen.open.read(box, slot));
+    const from = editedFrom.get(old) ?? old;
+    editedFrom.delete(old);
+    if (now !== from) editedFrom.set(now, from);
+    if (learnable.has(old)) { learnable.set(now, learnable.get(old)); learnable.delete(old); }
+    edited();
+    return r;
+  }
+  // THE MOVES A TRADE'S EVOLUTION OFFERS, as the game asks: one learned in
+  // place of a move it knows, or in an empty place; left alone, none is.
+  function drawLearn(p, banked) {
+    const area = $('games-pk-learn');
+    const key = picked?.side === 'save' && !editing ? hex(chosen.open.read(stop, picked.slot)) : null;
+    const offer = key ? learnable.get(key) : null;
+    area.hidden = !offer?.length;
+    if (area.hidden) { area.replaceChildren(); return; }
+    const { moves: ids } = chosen.open.editable(stop, picked.slot);
+    const names = chosen.open.detail(stop, picked.slot).moves ?? [];
+    let named = 0;
+    const places = ids.flatMap((id, n) => (id ? [[n, names[named++] ?? `Move ${id}`]] : []));
+    const empty = ids.indexOf(0);
+    if (empty >= 0) places.unshift([empty, 'An empty place']);
+    const [learnItem, learnSelect] = selectBox('Can learn as it evolved', [[null, offer.map(m => [m.id, m.name])]], offer[0].id);
+    const [placeItem, placeSelect] = selectBox('In place of', [[null, places]], places[0][0]);
+    const go = el('button', 'rux--btn rux--btn--secondary rux--layout--size-md', 'Learn');
+    go.type = 'button';
+    go.disabled = banked;
+    if (banked) go.title = 'It is the bank’s until Save. Save, then teach it.';
+    go.addEventListener('click', () => {
+      const id = Number(learnSelect.value);
+      const moves = [...ids];
+      moves[Number(placeSelect.value)] = id;
+      const r = applyEdit(stop, picked.slot, { moves });
+      if (r.error) { say(whyNot(r.error, nameOf(p))); return; }
+      const now = hex(chosen.open.read(stop, picked.slot));
+      const left = (learnable.get(now) ?? []).filter(m => m.id !== id);
+      if (left.length) learnable.set(now, left); else learnable.delete(now);
+      said = null;
+      draw();
+    });
+    const row = el('div', 'games-pk-learn__go');
+    row.append(go);
+    area.replaceChildren(learnItem, placeItem, row);
+  }
   function startEdit() {
     const p = picked && pokemonAt(picked);
     if (!p || picked.side !== 'save') return;
@@ -1574,16 +1692,8 @@
     }
     if (stats.length) want.stats = stats;
     if (Object.keys(want).length) {
-      const { box, slot } = editing;
-      touch(box);
-      const old = hex(chosen.open.read(box, slot));
-      const r = chosen.open.edit(box, slot, want);
+      const r = applyEdit(editing.box, editing.slot, want);
       if (r.error) { note.textContent = whyNot(r.error, nameOf(pokemonAt(picked))); return; }
-      const now = hex(chosen.open.read(box, slot));
-      const from = editedFrom.get(old) ?? old;
-      editedFrom.delete(old);
-      if (now !== from) editedFrom.set(now, from);
-      edited();
     }
     editing = null;
     said = null;
@@ -1920,6 +2030,7 @@
     if (chosen && saveChanges().changed) take(chosen, await reopen(chosen));
     before.clear();
     editedFrom.clear();
+    tradedIn.clear();
     editing = null;
     edited();
     resetBank();
@@ -1944,32 +2055,51 @@
   };
   const cardName = () => `Before the bank, ${new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`;
 
-  async function writeSave(s, tell) {
+  // A save written in three steps, so a trade checks both saves before it
+  // keeps either and keeps both before it writes either: `readySave` looks at
+  // the save and reads the new one back, from `open`, the save as changed;
+  // `keepSave` keeps the save as it stood as a card; `putSave` writes the new one.
+  async function readySave(s, tell, open = s.open) {
     const emulator = emulatorOf(await R.emulators(), s.file.path);
     const onMac = emulator && await carries();
-    tell('Looking at the save.');
+    tell(`Looking at ${s.game}.`);
     if (onMac && (await R.carry.run(emulator))?.running) throw new Error(`Quit ${emulator} first. A save is not written while its emulator runs.`);
     if ((await rowOf(s.file.path))?.sha1 !== s.file.sha1) throw new Error(`${s.game} was played since this page opened it. Reload the page, then move the Pokémon again.`);
 
-    tell('Reading the new save back.');
-    const bytes = s.open.write();
+    tell(`Reading the new ${s.game} back.`);
+    const bytes = open.write();
     const again = await reopen(s, bytes);
-    if (!sameAs(again, s.open)) { again.close(); throw new Error('The new save did not read back the same, so nothing was written.'); }
-    const sha1 = await sha1Of(bytes);
-
-    tell('Keeping the save as it stood.');
-    const card = await R.carry.keepCard([{ path: s.file.path, sha1: s.file.sha1, size: s.file.size, saved: s.file.saved_at, mac: s.file.mac }], cardName());
-
-    tell('Writing the save.');
+    if (!sameAs(again, open)) { again.close(); throw new Error(`The new ${s.game} did not read back the same, so nothing was written.`); }
+    return { s, open, bytes, again, sha1: await sha1Of(bytes), emulator: onMac ? emulator : null };
+  }
+  async function keepSave(w, tell) {
+    const { s } = w;
+    tell(`Keeping ${s.game} as it stood.`);
+    w.card = await R.carry.keepCard([{ path: s.file.path, sha1: s.file.sha1, size: s.file.size, saved: s.file.saved_at, mac: s.file.mac }], cardName());
+  }
+  async function putSave(w, tell) {
+    const { s, bytes, sha1, again } = w;
+    tell(`Writing ${s.game}.`);
     await R.data.keepCopy({ path: s.file.path, sha1, size: bytes.length, saved: new Date().toISOString(), mac: null }, async () => new Blob([bytes]));
     const row = await rowOf(s.file.path);
-    if (row?.sha1 !== sha1) { again.close(); throw new Error('Supabase does not show the new save. Reload the page and look before saving again.'); }
+    if (row?.sha1 !== sha1) throw new Error(`Supabase does not show the new ${s.game}. Reload the page and look before saving again.`);
     Object.assign(s, { file: row, bytes });
+    if (w.open !== s.open) w.open.close();
     take(s, again);
+    w.written = true;
+  }
+  const letGoOf = w => { if (!w.written) w.again.close(); };
+  async function writeSave(s, tell) {
+    const w = await readySave(s, tell);
+    try {
+      await keepSave(w, tell);
+      await putSave(w, tell);
+    } finally { letGoOf(w); }
     before.clear();
     editedFrom.clear();
+    tradedIn.clear();
     edited();
-    return { card, emulator: onMac ? emulator : null };
+    return { card: w.card, emulator: w.emulator };
   }
   async function writeBank(b) {
     const same = k => { const w = kept.banks.find(x => x.id === k.id); return inSupabase.has(k.id) && w.name === k.name && sameKind(w.dex, k.dex) && w.boxes.join('\n') === k.boxes.join('\n'); };
@@ -2056,6 +2186,111 @@
   });
   // Leaving the page with changes waiting asks first.
   window.addEventListener('beforeunload', e => { if (bank && changes().dirty) e.preventDefault(); });
+
+  // A SWAP WITH ANOTHER SAVE, from the bar's Trade. The trade is made on
+  // copies of both saves, opened from their bytes, so the dialog says what
+  // each Pokémon becomes before anything is written; Trade and save checks
+  // both copies, keeps both saves as cards, then writes both. It starts
+  // only with nothing waiting, because the save shown holds no change then
+  // and the copies are the saves as Supabase holds them.
+  const tradeDialog = $('games-pk-trade-modal');
+  let trading = null;     // `{ given, other, box, slot, copies, r }`, the trade the dialog shows
+  const dropCopies = () => { for (const c of trading?.copies ?? []) c.close(); if (trading) trading.copies = null; };
+  function openTrade() {
+    const p = picked && pokemonAt(picked);
+    if (!p || !chosen) return;
+    if (picked.side === 'bank') { tradeIn(shown.bank[picked.slot]); return; }
+    if (changes().dirty) { say('Save or undo what waits first, then trade.'); return; }
+    const others = saves.filter(o => o !== chosen && o.open && trades(chosen.game, o.game));
+    if (!others.length) return;
+    trading = { given: { box: stop, slot: picked.slot, p }, other: others[0], box: others[0].info.party ? PARTY : 0, slot: null, copies: null, r: null };
+    drawTrade(others);
+    window.Rux.modal.open(tradeDialog, $('games-pk-trade'));
+  }
+  // The other save's Pokémon in a box, each `[slot, name]`.
+  const offered = (o, box) => (box === PARTY ? o.open.party() : o.open.box(box)).flatMap((x, n) => (x && !x.egg ? [[n, `${nameOf(x)}, level ${x.level}`]] : []));
+  function drawTrade(others) {
+    const { other } = trading;
+    const boxes = [...(other.info.party ? [[PARTY, 'Party']] : []), ...other.info.boxes.map((name, n) => [n, name])];
+    const held = offered(other, trading.box);
+    if (trading.slot == null || !held.some(([n]) => n === trading.slot)) trading.slot = held[0]?.[0] ?? null;
+    const [saveItem, saveSelect] = selectBox('Trade with', [[null, others.map((o, n) => [n, `${o.game}, ${o.info.trainer}`])]], others.indexOf(other));
+    const [boxItem, boxSelect] = selectBox('From', [[null, boxes]], trading.box);
+    const [monItem, monSelect] = selectBox('For', [[null, held.length ? held : [['', 'No Pokémon here']]]], trading.slot ?? '');
+    monSelect.disabled = !held.length;
+    saveSelect.addEventListener('change', () => { trading.other = others[Number(saveSelect.value)]; trading.box = trading.other.info.party ? PARTY : 0; trading.slot = null; drawTrade(others); });
+    boxSelect.addEventListener('change', () => { trading.box = Number(boxSelect.value); trading.slot = null; drawTrade(others); });
+    monSelect.addEventListener('change', () => { trading.slot = Number(monSelect.value); tryTrade(); });
+    $('games-pk-trade-fields').replaceChildren(saveItem, boxItem, monItem);
+    tryTrade();
+  }
+  // The trade made on fresh copies of both saves, and what it did.
+  async function tryTrade() {
+    dropCopies();
+    trading.r = null;
+    const ask = trading;
+    const note = $('games-pk-trade-note');
+    const go = $('games-pk-trade-go');
+    go.disabled = true;
+    $('games-pk-trade-result').replaceChildren();
+    note.textContent = '';
+    if (trading.slot == null) { note.textContent = `Choose a Pokémon of ${trading.other.game} to trade for ${nameOf(trading.given.p)}.`; return; }
+    const copies = [await reopen(chosen), await reopen(trading.other)];
+    if (trading !== ask || ask.copies) { copies.forEach(c => c.close()); return; }
+    ask.copies = copies;
+    const r = copies[0].trade(ask.given.box, ask.given.slot, copies[1], ask.box, ask.slot);
+    if (r.error) { note.textContent = TRADE_WHY[r.error] ?? whyNot(r.error, nameOf(ask.given.p)); return; }
+    ask.r = r;
+    $('games-pk-trade-result').replaceChildren(...[[r.to, ask.other.game], [r.back, chosen.game]].map(([x, game]) => {
+      const li = el('li');
+      li.append(el('span', '', became(x, game)));
+      return li;
+    }));
+    note.textContent = `${chosen.game} and ${ask.other.game} as they stand are kept first, each as a card in its game’s Save list.`;
+    go.disabled = false;
+  }
+  tradeDialog.addEventListener('rux:modal-closed', () => { if (!busy) { dropCopies(); trading = null; } });
+  $('games-pk-trade').addEventListener('click', openTrade);
+  $('games-pk-trade-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (busy || !trading?.r) return;
+    const { other, r, copies } = trading;
+    const note = $('games-pk-trade-note');
+    const tell = words => { note.textContent = words; };
+    busy = true;
+    $('games-pk-trade-go').disabled = true;
+    const ws = [];
+    let text;
+    try {
+      ws.push(await readySave(chosen, tell, copies[0]), await readySave(other, tell, copies[1]));
+      for (const w of ws) await keepSave(w, tell);
+      for (const w of ws) await putSave(w, tell);
+      trading.copies = null;
+      for (const [x, s, box] of [[r.back, chosen, trading.given.box], [r.to, other, trading.box]]) {
+        if (x.learns?.length) learnable.set(hex(s.open.read(box, x.slot)), x.learns);
+      }
+      for (const w of ws) if (w.emulator) { tell('Bringing the saves to this Mac.'); await R.carry.run(w.emulator).catch(error => console.error(error)); }
+      const cards = ws.map(w => (w.card ? `${w.s.game} as it stood is the card “${w.card.name}”.` : '')).filter(Boolean).join(' ');
+      text = `Traded. ${became(r.back, chosen.game)} ${cards}`.trim();
+    } catch (error) {
+      console.error(error);
+      const written = ws.filter(w => w.written).map(w => w.s.game);
+      busy = false;
+      $('games-pk-trade-go').disabled = Boolean(written.length);
+      note.textContent = written.length
+        ? `${written.join(' and ')} is written and the other is not. Its card keeps it as it stood. Reload the page.`
+        : error?.message ?? 'The trade did not finish. Nothing was written.';
+      return;
+    } finally { ws.forEach(letGoOf); }
+    busy = false;
+    stop = trading.given.box;
+    picked = { side: 'save', slot: r.back.slot };
+    group = new Set([r.back.slot]);
+    window.Rux.modal.close(tradeDialog);
+    drawSaves();
+    said = text;
+    draw();
+  });
 
   // THE PANE'S BUTTON, as the Library's: from 65.25rem the pane stands
   // beside the boxes until it is hidden, which the browser remembers under

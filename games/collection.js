@@ -135,7 +135,7 @@
 
   async function load() {
     try {
-      const [rows, notes, savesRead, infoRead] = await Promise.all([R.data.games(), R.data.notes(), R.data.saves(), R.data.info()]);
+      const [rows, notes, savesRead, infoRead] = await Promise.all([R.data.games(), R.data.notes(), R.data.saves(), R.data.info(), R.versions()]);
       saves = savesRead;
       info = new Map(infoRead.map(r => [`${r.system}/${r.title}`, r]));
       games = R.withNotes(rows, notes).map(g => ({ ...g, status: R.statusOf(g) }));

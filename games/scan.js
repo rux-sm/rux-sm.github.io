@@ -564,7 +564,6 @@
     const known = versions[game.titleId.toLowerCase()];
     const have = Math.max(0, ...(game.extras ?? []).filter(x => x.kind === 'update').map(x => x.version));
     const latest = known ? Math.max(0, ...Object.keys(known).map(Number)) : 0;
-    const dated = latest && known[latest] ? ` (${known[latest]})` : '';
     return {
       listed: Boolean(known),
       names: known ? [game.title] : [],
@@ -572,11 +571,13 @@
       serials: [],
       unmatched: known ? [] : game.files.map(f => f.name),
       renames: [],
-      better: latest > have ? [`Update v${latest}${dated}, the server has ${have ? `v${have}` : 'no update'}`] : [],
+      better: [],
       missingDiscs: [],
       // The newest version the list knows, 0 where it knows of no update,
-      // for the Library's version line.
+      // and the day it came out where the list says, for the version line
+      // and the newer update Problems names.
       newest: known ? latest : null,
+      newestOn: (latest && known[latest]) || null,
     };
   }
 

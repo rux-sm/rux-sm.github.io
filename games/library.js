@@ -1046,8 +1046,7 @@
   // console, the printing its name says, such as v1.40 or Rev 1, never a
   // warning, since a later printing can cut what an earlier one has.
   const UPDATES = new Set(['wiiu', 'switch']);
-  let versionNames = {};
-  const versionName = (g, v) => versionNames[`${g.system}/${g.title}`]?.[v] ?? (v ? `v${v}` : '1.0');
+  const { versionName } = R;
   function versionOf(g) {
     if (UPDATES.has(g.system)) {
       const have = Math.max(0, ...(g.extras ?? []).filter(x => x.kind === 'update').map(x => x.version));
@@ -2652,7 +2651,7 @@
     let rows, notes, mac, files;
     try {
       [rows, notes, saves, mac, emulators, driveRow, files, owner] = await Promise.all([R.data.games(), R.data.notes(), R.data.saves(),
-        R.thisMac.read(), R.emulators(), R.data.lastScan(), R.data.files('emulators/'), R.data.owner()]);
+        R.thisMac.read(), R.emulators(), R.data.lastScan(), R.data.files('emulators/'), R.data.owner(), R.versions()]);
       newestHelper = R.installerOf(files, 'Rux Emu Helper')?.name.match(/-(\d+)-macOS/)?.[1] ?? null;
     } catch (error) {
       console.error(error);
@@ -2671,7 +2670,6 @@
       .then(() => { listsRead = true; renderLists(); });
     R.data.info().then(rows => { info = new Map(rows.map(r => [keyOf(r), r])); infoRead = true; if (sortNow() === 'year') renderGames(); renderChosen(); }, error => console.error(error))
       .then(() => $('games-library').classList.remove('games-library--reading'));
-    fetch('versions.json').then(r => (r.ok ? r.json() : {})).then(names => { versionNames = names; }, error => console.error(error));
     // The game ?game= names, taken off the address; else the first game of
     // the console last played on here, so the page opens where it was left,
     // at its wall's top left; else of the first console set up.

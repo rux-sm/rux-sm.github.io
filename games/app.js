@@ -54,6 +54,16 @@
   const emulators = () => (emulatorsRead ??= fetch(emulatorsAt)
     .then(r => { if (!r.ok) throw new Error(`emulators.json: ${r.status}`); return r.json(); }));
 
+  // A Wii U or Switch update's version by the name versions.json gives it,
+  // such as 3.0.1 for v720896, else as its file says it; read once with
+  // `versions()`, which a page awaits before it says a version.
+  let versionNames = {};
+  let versionsRead = null;
+  const versionsAt = new URL('versions.json', document.currentScript.src);
+  const versions = () => (versionsRead ??= fetch(versionsAt)
+    .then(r => (r.ok ? r.json() : {})).then(names => { versionNames = names; }, error => console.error(error)));
+  const versionName = (g, v) => versionNames[`${g.system}/${g.title}`]?.[v] ?? (v ? `v${v}` : '1.0');
+
   // Each file a system's emulator needs, and the BIOS file on the server that
   // is it: by name in the system's bios folder, and by MD5 where it is known.
   // A key is found by name only, as the scan never reads one.
@@ -94,7 +104,12 @@
     if (headers.some(h => h.encrypted)) out.push(['encrypted', 'Encrypted']);
     if (headers.some(h => h.readError)) out.push(['header', 'Could not be read']);
     for (const r of m?.renames ?? []) out.push(['rename', `List name: ${r.to.split('/').pop()}`]);
-    for (const n of m?.better ?? []) out.push(['newer', `Newer: ${n}`]);
+    // A console that downloads updates has an update newer than the
+    // server's, which `newest` says; any other, a newer printing of the game.
+    if (m?.newest != null) {
+      const have = Math.max(0, ...(game.extras ?? []).filter(x => x.kind === 'update').map(x => x.version));
+      if (m.newest > have) out.push(['newer', `Newer: an update${m.newestOn ? ` from ${date(`${m.newestOn}T12:00`)}` : ''}, the server has ${have ? versionName(game, have) : 'no update'}`]);
+    } else for (const n of m?.better ?? []) out.push(['newer', `Newer: ${n}`]);
     for (const n of m?.copies ?? []) out.push(['extra', `Also on the server: ${n}`]);
     // A converted game's originals wait until rux says the new file plays.
     const originals = game.originals ?? [];
@@ -406,7 +421,7 @@
   }, () => {}));
 
   window.Emu = Object.assign(window.Emu || {}, {
-    SYSTEMS, HANDHELDS, systemName, PREFERRED, BOX, nameOf, cover, backdrop, logo, keeps, clip, manual, saveKind, emulators, needsOf, problemsOf, STATUS, statusOf, withNotes,
+    SYSTEMS, HANDHELDS, systemName, PREFERRED, BOX, nameOf, cover, backdrop, logo, keeps, clip, manual, saveKind, emulators, versions, versionName, needsOf, problemsOf, STATUS, statusOf, withNotes,
     size, playersOf, date, when, el, tag, option, slug, choicesKey, plainVersion, installs, installerOf, keptVersion, newerOut, fold, folds, notice,
   });
 })();

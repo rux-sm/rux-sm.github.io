@@ -20,7 +20,7 @@
     let games, notes, bios, saves, drive, emulators;
     try {
       [games, notes, bios, saves, drive, emulators] = await Promise.all([
-        R.data.games(), R.data.notes(), R.data.bios(), R.data.saves(), R.data.lastScan(), R.emulators()]);
+        R.data.games(), R.data.notes(), R.data.bios(), R.data.saves(), R.data.lastScan(), R.emulators(), R.versions()]);
     } catch (error) { console.error(error); R.notice('Games could not read the collection. Try again.'); return; }
     $('games-empty').hidden = games.length > 0;
     if (!games.length) return;

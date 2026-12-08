@@ -129,7 +129,7 @@ public.
 | :--- | :--- |
 | `data.js` | the reads and writes |
 | `emulators.json` | each system's emulator, why, how it names a save, what it needs, how it opens a game and its controller types, each with its picture; and each emulator's profile: where it keeps saves on a Mac, every other file it writes by class, the settings to have and its notes; the scan and the helper read it too |
-| `versions.json` | each Wii U and Switch game's version numbers by the names the game gives them, one line a game, kept by hand for the Library's version line |
+| `versions.json` | each Wii U and Switch game's version numbers by the names the game gives them, one line a game, kept by hand for the Library's version line and the update Problems names |
 | `helper/main.swift` | Rux Emu Helper, the menu bar app the site asks to play a game, read this Mac, install an emulator, read and write its settings, and download a game to this Mac or remove it |
 | `scan.js` | the scan, for the server's nightly run |
 | `saves-rules.js` | which game a save belongs to, for the scan and the Saves page alike |

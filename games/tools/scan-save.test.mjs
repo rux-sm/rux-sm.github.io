@@ -23,6 +23,11 @@ function world(tables) {
   const fetch = async (to, init = {}) => {
     const u = new URL(to);
     const table = u.pathname.split('/').pop();
+    // The bucket's answer to whether it holds some bytes.
+    if (u.pathname.startsWith('/storage/v1/object/info/emu-collection/')) {
+      const held = objects.has(table);
+      return { ok: held, status: held ? 200 : 400, text: async () => '' };
+    }
     if (u.pathname.startsWith('/storage/v1/object/emu-collection/')) {
       asked.push({ method: init.method, table: 'bucket', query: table });
       if (init.method === 'DELETE') objects.delete(table); else objects.set(table, init.body);
@@ -153,6 +158,8 @@ const scan = {
     emu_files: held.map(({ path, sha1, size }) => ({ path, sha1, size })),
     emu_files_now: held.map(({ path, sha1 }) => ({ path, sha1 })),
   });
+  w.objects.set('a'.repeat(40), 'same');
+  w.objects.set('b'.repeat(40), 'grown');
   w.objects.set('c'.repeat(40), 'old installer');
   const sha = { 'bios/psx/grown.bin': 'b'.repeat(40), 'bios/psx/new.bin': 'd'.repeat(40), 'emulators/Dolphin-2609b-macOS.dmg': 'e'.repeat(40) };
   const read = [];
@@ -434,13 +441,15 @@ const scan = {
   check('a game libretro lacks has no facts', scanSave.factsOf({ system: 'gb', title: 'Nobody Has This' }, facts) === null);
 }
 
-// A file put: its row before its bytes, and no row left where the bytes are refused.
+// A file put: its row before its bytes, the bytes sent where the bucket
+// lacks them, and no row left where the bytes are refused.
 {
   const file = { path: 'saves/gb/A.sav', sha1: 'a'.repeat(40), size: 1, saved: '2026-01-01T00:00:00.000Z', mac: 'a Mac' };
   const world = (held, refuse) => {
     const calls = [], rows = [];
     return { calls, rows, db: {
-      used: async () => held,
+      used: async () => true,
+      stored: async () => { calls.push('asked'); return held; },
       insert: async (table, row) => { calls.push('row'); rows.push(row); },
       upload: async () => { calls.push('bytes'); if (refuse) throw new Error('refused'); },
       remove: async (table, match) => { calls.push('row out'); rows.splice(rows.findIndex(r => r.path === match.path && r.sha1 === match.sha1), 1); },
@@ -448,14 +457,14 @@ const scan = {
   };
   let w = world(false, false);
   await scanSave.putFile(w.db, file, async () => new Uint8Array(1));
-  check('a file\'s row is written before its bytes', w.calls.join() === 'row,bytes' && w.rows.length === 1, w.calls);
+  check('a file\'s row is written before its bytes', w.calls.join() === 'row,asked,bytes' && w.rows.length === 1, w.calls);
   w = world(true, false);
   await scanSave.putFile(w.db, file, async () => { throw new Error('never read'); });
-  check('bytes Supabase holds are not sent again', w.calls.join() === 'row' && w.rows.length === 1, w.calls);
+  check('bytes Supabase holds are not sent again', w.calls.join() === 'row,asked' && w.rows.length === 1, w.calls);
   w = world(false, true);
   let threw = false;
   try { await scanSave.putFile(w.db, file, async () => new Uint8Array(1)); } catch { threw = true; }
-  check('bytes refused leave no row', threw && w.calls.join() === 'row,bytes,row out' && w.rows.length === 0, w.calls);
+  check('bytes refused leave no row', threw && w.calls.join() === 'row,asked,bytes,row out' && w.rows.length === 0, w.calls);
   w = world(false, false);
   threw = false;
   try { await scanSave.putFile(w.db, file, async () => { throw new Error('changed as it was read'); }); } catch { threw = true; }

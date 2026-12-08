@@ -30,6 +30,9 @@
      remove(table, match)          the rows matching deleted
      upload(sha1, bytes)           bytes put in the collection's bucket
      unload(sha1)                  bytes taken out of it
+     stored(sha1)                  whether the bucket holds those bytes,
+                                   asked once a row names them, since the
+                                   bucket shows only bytes a row names
      used(sha1)                    whether any account's file has those bytes,
                                    from emu_sha1_used(), since an account's
                                    own rows do not show another's
@@ -133,15 +136,15 @@
   }
 
   // A file put in Supabase: a row for this copy, then its bytes under their
-  // fingerprint, read by `bytes` only when no file there has the same.
+  // fingerprint, read by `bytes` only when the bucket lacks them.
   async function putFile(db, { path, sha1, size, saved, mac }, bytes) {
-    // The row goes first: the bucket lets a signed-in account write bytes
-    // only that a row it may read already names. Bytes that cannot be read
-    // or do not arrive take the row back out, so no row names bytes
-    // Supabase lacks.
-    const held = await db.used(sha1);
+    // The row goes first: the bucket lets a signed-in account read bytes
+    // only that a row already names. Bytes that cannot be read or do not
+    // arrive take the row back out. Whether the bytes are there is asked of
+    // the bucket, not of the rows, so a row left by an upload cut off
+    // midway, its page closed, is mended by the next put of that file.
     await db.insert('emu_files', { path, sha1, size, saved_at: saved, mac });
-    if (held) return;
+    if (await db.stored(sha1)) return;
     try { await db.upload(sha1, await bytes()); } catch (error) { await db.remove('emu_files', { path, sha1 }); throw error; }
   }
   // A file taken out of Supabase with every copy kept of it, and its bytes
@@ -677,6 +680,12 @@
       remove: async (table, match) => fail(await matching(client.from(table).delete(), match)),
       upload: async (sha1, bytes) => fail(await bucket().upload(sha1, bytes, { upsert: true, contentType: 'application/octet-stream' })),
       unload: async sha1 => fail(await bucket().remove([sha1])),
+      // Supabase answers bytes it lacks with an error and false.
+      async stored(sha1) {
+        const { data, error } = await bucket().exists(sha1);
+        if (typeof data === 'boolean') return data;
+        throw error;
+      },
       async used(sha1) {
         const { data, error } = await client.rpc('emu_sha1_used', { sha1 });
         if (error) throw error;
@@ -716,6 +725,12 @@
       remove: (table, match) => ask(table, filter(match), { method: 'DELETE', headers: { prefer: 'return=minimal' } }),
       upload: (sha1, bytes) => object(sha1, { method: 'POST', body: bytes, headers: { 'content-type': 'application/octet-stream', 'x-upsert': 'true' } }),
       unload: sha1 => object(sha1, { method: 'DELETE', headers: {} }),
+      async stored(sha1) {
+        const res = await fetch(`${url}/storage/v1/object/info/${COLLECTION}/${sha1}`, { headers: { apikey: key, authorization: `Bearer ${key}` } });
+        if (res.ok) return true;
+        if (res.status === 400 || res.status === 404) return false;
+        throw new Error(`${sha1}: ${res.status} ${await res.text().catch(() => '')}`.trim());
+      },
       used: async sha1 => (await (await ask('rpc/emu_sha1_used', '', { method: 'POST', body: JSON.stringify({ sha1 }) })).json()) === true,
     };
   }

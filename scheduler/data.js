@@ -480,7 +480,7 @@
     'trip_payments(id,position,amount,method,date,ref)',
     // POs and invoices, one row each, written by id like the payments.
     'trip_pos(id,position,ref,amount,date)',
-    'trip_invoices(id,position,number,amount,date)',
+    'trip_invoices(id,position,number,amount,date,qb_id)',
     // The quote's lines, which the Billing tab edits and the quote prints.
     'trip_quote_lines(id,position,kind,leg,leg_id,route_id,item,description,quantity,cost,amount,cost_typed,miles,dead_miles,rate)',
     // `miles` sums to the estimate a trip without its own shows. The rest are
@@ -6296,7 +6296,7 @@
       list: () => invPending, set: rows => { invPending = rows; }, redraw: () => redrawInvoices(),
       blank: () => ({ number: null, amount: null, date: iso(new Date()) }),
       said: e => ({ name: e.number ? `Invoice ${e.number}` : 'Invoice, no number', much: e.amount == null ? '' : usd(Number(e.amount) || 0),
-        meta: e.date ? readDay(e.date) : 'No date' }),
+        meta: [e.date ? readDay(e.date) : 'No date', e.qb_id ? 'QuickBooks' : null].filter(Boolean).join(' · ') }),
       /* The amount is typed from the invoice, never filled in, because what
          was billed can differ from the quote, and the quote is shown under
          the field to check it against. */
@@ -6386,10 +6386,17 @@
       const grid = el('div', 'scheduler-dialog-grid');
       grid.append(...k.fields(e, part => `scheduler-f-e${e.key}-${part}`, rows));
       const actions = el('div', 'scheduler-quote-actions');
-      const remove = el('button', 'rux--btn rux--btn--danger--ghost rux--btn--sm rux--layout--size-sm', 'Remove');
-      remove.type = 'button';
-      remove.addEventListener('click', () => redraw(() => { rows.splice(i, 1); open.delete(e.key); }));
-      actions.appendChild(remove);
+      /* An invoice QuickBooks made is changed in QuickBooks, which the
+         Billing tab reads back, so here it is shown and not edited. */
+      if (e.qb_id) {
+        grid.querySelectorAll('input').forEach(input => { input.disabled = true; });
+        grid.appendChild(el('div', 'rux--form__helper-text scheduler-dialog-grid__wide', 'Made in QuickBooks, so it is changed there.'));
+      } else {
+        const remove = el('button', 'rux--btn rux--btn--danger--ghost rux--btn--sm rux--layout--size-sm', 'Remove');
+        remove.type = 'button';
+        remove.addEventListener('click', () => redraw(() => { rows.splice(i, 1); open.delete(e.key); }));
+        actions.appendChild(remove);
+      }
       content.append(grid, actions);
       wrapper.appendChild(content);
       li.append(heading, wrapper);
@@ -6414,6 +6421,18 @@
         redraw(() => { rows.push({ ...k.blank(), was: null, key }); open.add(key); seen.add(key); }, key);
       },
     }).li);
+    // A saved trip with no invoice yet can have QuickBooks make it, from the trip as saved.
+    if (kind === 'invoice' && editing?.trip?.id && !editing.creating && !rows.some(r => r.was)) {
+      add.body.appendChild(listAddRow({
+        label: 'Make in QuickBooks', id: 'scheduler-f-entryqb',
+        onClick: () => {
+          const tripId = editing.trip.id;
+          entriesEdit = null;
+          window.Rux?.modal?.close?.('scheduler-entries-modal');
+          whenSafe(() => openQuickBooksInvoice(tripId));
+        },
+      }).li);
+    }
     const stack = el('div', 'rux--stack-vertical rux--stack-scale-5');
     stack.append(...(rows.length ? [list] : []), add.list);
     entriesHost.replaceChildren(stack);
@@ -10366,7 +10385,7 @@
         : ((trip.po_ref || (trip.po_amount ?? null) !== null)
           ? [{ ref: trip.po_ref ?? null, amount: trip.po_amount ?? null, date: null }] : []);
       invPending = fromTables
-        ? editing.invoices.map(v => ({ id: String(v.id), number: v.number ?? null, amount: v.amount ?? null, date: v.date ?? null }))
+        ? editing.invoices.map(v => ({ id: String(v.id), number: v.number ?? null, amount: v.amount ?? null, date: v.date ?? null, qb_id: v.qb_id ?? null }))
         : (trip.invoice_number ? [{ number: trip.invoice_number, amount: null, date: null }] : []);
 
       /* Payments are saved by `id`, not replaced: new rows insert, changed rows
@@ -15273,8 +15292,8 @@
   }
   /* Invoice: with the check a confirmed driver wears and its number once the
      trip has one; on a confirmed trip with none, In list once it is on the
-     QuickBooks page's list, or else Export, which sends it there, with the
-     upload icon. */
+     QuickBooks page's list, or else Make, which opens the QuickBooks invoice,
+     with the upload icon. */
   const invoiceIcon = document.querySelector('#scheduler-bar-menu-invoice .rux--menu-item__icon');
   const invoiceIcons = { done: invoiceIcon?.firstElementChild, export: svgUse('#m-upload', '16', '0 0 32 32') };
   function drawInvoiceItem(bar) {
@@ -15283,22 +15302,127 @@
     const invoice = usable ? qbInvoiceOf(trip) : null;
     const exportable = usable && !invoice && trip.confirmed && !trip.cancelled_at;
     const listed = exportable && !!prepOf(trip)?.qb_export;
-    noteItem('invoice', invoice ? invoice.number : listed ? 'In list' : exportable ? 'Export' : null, !invoice && !exportable);
+    noteItem('invoice', invoice ? invoice.number : listed ? 'In list' : exportable ? 'Make' : null, !invoice && !exportable);
     invoiceIcon?.replaceChildren(invoice ? invoiceIcons.done : invoiceIcons.export);
   }
   /* The invoice's file when one is uploaded, or else the trip on Billing,
-     where its number is recorded; with none, the trip sent to the
-     QuickBooks page's list, or on the list already, that page at its row
-     once unsaved work is settled. */
+     where its number is recorded; with none, the trip's QuickBooks invoice,
+     or on the QuickBooks page's list already, that page at its row, once
+     unsaved work is settled. */
   function openInvoice(bar) {
     const trip = panelIndex.trips.get(bar.dataset.tripId);
     const invoice = qbInvoiceOf(trip);
     if (invoice?.file) { openDocument(invoice.file, bar, trip); return; }
     if (invoice) { openOnTab(bar, 'billing'); return; }
-    if (!prepOf(trip)?.qb_export) { sendToList(trip); return; }
+    if (!prepOf(trip)?.qb_export) { whenSafe(() => openQuickBooksInvoice(trip.id)); return; }
     const href = `quickbooks.html?trip=${encodeURIComponent(trip.id)}`;
     whenSafe(() => { window.location.href = href; });
   }
+
+  /* ── A trip's QuickBooks invoice ──
+     The `quickbooks` function's preview of the saved trip: the company, its
+     customer, the lines, the total and anything holding it back, and Create,
+     which makes the invoice there, saves it on the trip with QuickBooks' PDF,
+     and opens the trip again where the editor has it. A practice company is
+     said so, and Create there saves nothing on the trip. With no company
+     connected, the trip can go on the QuickBooks page's list as before. */
+  const qbModal = document.getElementById('scheduler-qbinvoice-modal');
+  const qbBody = document.getElementById('scheduler-qbinvoice-body');
+  const qbGo = document.getElementById('scheduler-qbinvoice-go');
+  let qbTrip = null;
+  const QB_ERRORS = {
+    'not-connected': 'No QuickBooks company is connected. Connect one on the Settings page.',
+    'allow-again': 'QuickBooks needs allowing again. Press Connect QuickBooks on the Settings page.',
+    refused: 'QuickBooks refused the invoice, so nothing was made.',
+    unavailable: "QuickBooks couldn't be reached just now. Try again in a moment; an invoice is never made twice.",
+    'no-trip': 'The trip was not found.',
+  };
+  async function askQuickBooks(body) {
+    try {
+      const { data, error } = await client.functions.invoke('quickbooks', { body });
+      if (!error) return data;
+      const answer = await error.context?.json?.().catch(() => null);
+      return answer?.error ? answer : { error: 'unavailable' };
+    } catch {
+      return { error: 'unavailable' };
+    }
+  }
+  const qbLine = (title, text, meta) => {
+    const box = el('div', 'rux--stack-vertical rux--stack-scale-2');
+    const top = el('span', 'scheduler-item__line');
+    top.append(el('span', 'scheduler-item__name', title), el('span', 'scheduler-item__much', text));
+    box.appendChild(top);
+    if (meta) box.appendChild(el('span', 'scheduler-item__meta', meta));
+    return box;
+  };
+  function drawQuickBooksInvoice(seen) {
+    qbGo.hidden = true;
+    const parts = [];
+    if (seen.practice) {
+      parts.push(note('info', 'Practice company', `${seen.company || 'Intuit\'s practice company'}: Create makes the invoice there and saves nothing on this trip.`, null));
+    }
+    if (seen.error) {
+      parts.push(note('error', 'No invoice', QB_ERRORS[seen.error] ?? QB_ERRORS.unavailable, null));
+      if (seen.error === 'not-connected' && qbTrip && !prepOf(panelIndex.trips.get(qbTrip))?.qb_export) {
+        const send = el('button', 'rux--btn rux--btn--tertiary rux--btn--sm rux--layout--size-sm', 'Send to the QuickBooks list');
+        send.type = 'button';
+        send.addEventListener('click', () => {
+          const trip = panelIndex.trips.get(qbTrip);
+          window.Rux?.modal?.close?.(qbModal);
+          if (trip) sendToList(trip);
+        });
+        parts.push(send);
+      }
+      qbBody.replaceChildren(...parts);
+      return;
+    }
+    if (seen.made) {
+      const m = seen.made;
+      const named = m.number ? `Invoice ${m.number}` : 'The invoice';
+      parts.push(note('success', seen.practice ? `${named} made in the practice company` : `${named} is in QuickBooks`,
+      [usdCents(Number(m.amount) || 0), m.date ? readDay(m.date) : null,
+        seen.practice ? 'Nothing is saved on the trip.' : m.filed ? 'Its PDF is on the Files tab.' : 'Its PDF was not filed; press Invoice again to file it.']
+        .filter(Boolean).join(' · '), null));
+      qbBody.replaceChildren(...parts);
+      return;
+    }
+    if (seen.held) parts.push(note('warning', 'Held back', `This trip gets no invoice: ${seen.held}.`, null));
+    if (seen.customer) parts.push(qbLine('Customer', '', seen.customer));
+    for (const l of seen.lines ?? []) {
+      parts.push(qbLine(l.item, usdCents(l.amount), [l.qty != null ? `${l.qty} × ${usdCents(l.rate)}` : null, l.desc].filter(Boolean).join(' · ')));
+    }
+    if (seen.total != null) parts.push(qbLine('Total', usdCents(seen.total)));
+    if (seen.sending) parts.push(el('p', 'rux--type-helper-text-01', 'A press before did not finish; Create finishes it without making a second invoice.'));
+    qbBody.replaceChildren(...parts);
+    qbGo.hidden = !!seen.held || !seen.lines?.length;
+  }
+  async function openQuickBooksInvoice(tripId) {
+    if (!qbModal || !client) return;
+    qbTrip = tripId;
+    qbBody.replaceChildren(el('p', 'rux--type-body-compact-01', 'Asking QuickBooks…'));
+    qbGo.hidden = true;
+    window.Rux?.modal?.open?.(qbModal);
+    const seen = await askQuickBooks({ action: 'preview', trip: tripId });
+    if (qbTrip === tripId) drawQuickBooksInvoice(seen);
+  }
+  qbGo?.addEventListener('click', async () => {
+    const tripId = qbTrip;
+    if (!tripId) return;
+    qbGo.disabled = true;
+    toast('working', 'Making the invoice in QuickBooks…');
+    const seen = await askQuickBooks({ action: 'create', trip: tripId });
+    qbGo.disabled = false;
+    if (qbTrip !== tripId) return;
+    drawQuickBooksInvoice(seen.error === 'held' ? { ...seen, error: null } : seen);
+    if (seen.error) { toast('error', seen.held ? `This trip gets no invoice: ${seen.held}.` : QB_ERRORS[seen.error] ?? QB_ERRORS.unavailable); return; }
+    toast('success', seen.practice ? 'Made in the practice company' : `Invoice ${seen.made?.number ?? ''} made`,
+      seen.practice ? 'Nothing is saved on the trip.' : 'It is on the trip, with its PDF.');
+    if (seen.practice) return;
+    // The editor opens the trip again with its invoice, unless it holds work of its own.
+    if (panelArgs?.trip?.id === tripId && !unsavedWork()) await reloadEditorTrip();
+    else await show();
+  });
+  qbModal?.addEventListener('rux:modal-closed', () => { qbTrip = null; });
   // Puts a trip on the QuickBooks page's list, last, which numbers its invoice after those before it.
   async function sendToList(trip) {
     toast('working', 'Adding the trip to the QuickBooks list…');

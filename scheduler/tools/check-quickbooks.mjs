@@ -3,8 +3,10 @@
 // ask, the address Connect sends the browser to, the signed state the
 // callback takes back and the ones it refuses, the row a connection saves,
 // a key renewed when it is old and the new refresh key kept, a company that
-// must be allowed again, and Disconnect; and a trip as the invoice QuickBooks
-// is sent, from the printed quote's lines in rules.ts, and the trips held back.
+// must be allowed again, and Disconnect; a trip as the invoice QuickBooks
+// is sent, from the printed quote's lines in rules.ts, and the trips held back;
+// and a trip's invoice previewed and made, in the real company and the
+// practice one, with its row, its PDF and its history.
 // The handler and the invoice are TypeScript with no imports; their types are
 // taken off and the rest is run as a module.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -24,7 +26,7 @@ async function load(name) {
   writeFileSync(file, stripTypeScriptTypes(readFileSync(new URL(`../quickbooks/${name}.ts`, import.meta.url), 'utf8')));
   return import(pathToFileURL(file).href);
 }
-const { accessFor, API, AUTHORIZE, handle, readState, REVOKE, SCOPE, signState, TOKENS } = await load('handler');
+const { accessFor, API, AUTHORIZE, companyOf, handle, officeDay, readState, REVOKE, SCOPE, signState, TOKENS } = await load('handler');
 const { CHOICES, choiceOf, invoiceOf } = await load('invoice');
 const { SchedulerSavedQuote: quote } = (await load('rules')).default;
 rmSync(scratch, { recursive: true, force: true });
@@ -77,9 +79,14 @@ const QB_INVOICES = [
   { Id: '148' },
 ];
 
-function parts({ staff = 'staff-1', rows = [], keyed = true, token = null, company = 'Practice Co', companyStatus = 200, saved = null, listStatus = 200 } = {}) {
+function parts({ staff = 'staff-1', rows = [], keyed = true, token = null, company = 'Practice Co', companyStatus = 200, saved = null, listStatus = 200,
+  trip = null, customers = [], invoiceStatus = 200, pdfStatus = 200 } = {}) {
   const table = new Map(rows.map(r => [r.realm_id, { ...r }]));
   const calls = [];
+  // The trip's rows as the caller writes them, and what each write did, in order.
+  const store = { invoices: (trip?.trip_invoices ?? []).map(i => ({ ...i })), docs: [], history: [], steps: [] };
+  // Intuit answers a requestid it has seen with the invoice it made then.
+  const made = new Map();
   const deps = {
     config: keyed ? config : { ...config, clientId: '', clientSecret: '' },
     now: () => NOW,
@@ -91,8 +98,32 @@ function parts({ staff = 'staff-1', rows = [], keyed = true, token = null, compa
     saved: async () => saved,
     choices: CHOICES,
     choiceOf,
+    invoiceOf: (t, choice, on) => invoiceOf(t, quote, choice, on),
+    trip: async id => (trip?.id === id ? { ...trip, trip_invoices: store.invoices.map(i => ({ ...i })), trip_documents: [...(trip.trip_documents ?? []), ...store.docs] } : null),
+    async startInvoice(tripId, position, at) {
+      const id = `00000000-0000-4000-8000-00000000000${store.invoices.length + 1}`;
+      store.invoices.push({ id, position, number: null, amount: null, date: null, qb_id: null, sending_at: at });
+      store.steps.push('start');
+      return id;
+    },
+    async finishInvoice(id, patch) { Object.assign(store.invoices.find(i => i.id === id), patch); store.steps.push('finish'); },
+    async dropInvoice(id) { store.invoices = store.invoices.filter(i => i.id !== id); store.steps.push('drop'); },
+    async fileInvoice(t, pdf) { store.docs.push({ label: 'Invoice', size: pdf.byteLength }); store.steps.push('file'); return 'invoice.pdf'; },
+    async history(t, changes, metadata) { store.history.push({ changes, metadata }); },
     async fetch(url, init = {}) {
       calls.push({ url, method: init.method ?? 'GET', auth: init.headers?.Authorization ?? '', body: init.body ?? '' });
+      if (url.includes('/invoice?')) {
+        store.steps.push('send');
+        if (invoiceStatus !== 200) return new Response(JSON.stringify({ Fault: { Error: [{ Message: 'refused' }] } }), { status: invoiceStatus });
+        const id = new URL(url).searchParams.get('requestid');
+        if (!made.has(id)) {
+          const sent = JSON.parse(init.body);
+          made.set(id, { Id: String(500 + made.size), DocNumber: String(1043 + made.size), TxnDate: sent.TxnDate,
+            TotalAmt: sent.Line.reduce((n, l) => n + l.Amount, 0) });
+        }
+        return new Response(JSON.stringify({ Invoice: made.get(id) }), { status: 200 });
+      }
+      if (/\/invoice\/\d+\/pdf\?/.test(url)) return new Response(pdfStatus === 200 ? '%PDF-1.4 practice' : '', { status: pdfStatus });
       if (url === TOKENS) {
         const form = new URLSearchParams(init.body);
         const t = typeof token === 'function' ? token(form) : token;
@@ -102,8 +133,10 @@ function parts({ staff = 'staff-1', rows = [], keyed = true, token = null, compa
       }
       if (url === REVOKE) return new Response('', { status: 200 });
       if (url.includes('/query?')) {
-        const invoices = decodeURIComponent(url).includes('from Invoice');
-        const answer = invoices ? { Invoice: QB_INVOICES } : { Item: QB_ITEMS };
+        const asked = decodeURIComponent(url);
+        const answer = asked.includes('from Invoice') ? { Invoice: QB_INVOICES }
+          : asked.includes('from Customer') ? { Customer: customers.filter(c => asked.includes(`DisplayName = '${c.DisplayName.replace(/'/g, "\\'")}'`)) }
+            : { Item: QB_ITEMS };
         return new Response(JSON.stringify({ QueryResponse: answer }), { status: listStatus });
       }
       if (url.includes('/preferences?')) return new Response(JSON.stringify(PREFS), { status: listStatus });
@@ -113,7 +146,7 @@ function parts({ staff = 'staff-1', rows = [], keyed = true, token = null, compa
       return new Response('', { status: 404 });
     },
   };
-  return { deps, table, calls };
+  return { deps, table, calls, store };
 }
 
 async function post(body, { auth = 'Bearer staff', method = 'POST', origin = 'http://localhost:8641', ...opts } = {}) {
@@ -359,6 +392,74 @@ r = await post({ action: 'options', realm: '9341' });
 expect('options for a company not connected says so', [r.status, r.body], [409, { error: 'not-connected' }]);
 r = await post({ action: 'options', realm: '9341' }, { rows: [row()], listStatus: 500 });
 expect('a list QuickBooks does not answer is unavailable', [r.status, r.body], [502, { error: 'unavailable' }]);
+
+// ── a trip's invoice ────────────────────────────────────────────────────────
+const TRIP_ID = '11111111-1111-4111-8111-111111111111';
+const realCo = row({ practice: false });
+const invoiceTrip = (more = {}) => quoteTrip({ id: TRIP_ID, confirmed: true, cancelled_at: null, trip_invoices: [], trip_documents: [],
+  trip_quote_lines: [qline('rental', 2, 1500, 3000)], ...more });
+
+expect('an invoice goes to the one real company, or with none the one practice company',
+  [companyOf([row(), realCo])?.practice, companyOf([row()])?.practice, companyOf([realCo, { ...realCo, realm_id: '2' }]), companyOf([])],
+  [false, true, null, null]);
+expect('an invoice is dated the office\'s day', officeDay(Date.parse('2026-12-08T03:00:00Z')), '2026-12-07');
+
+r = await post({ action: 'preview', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip() });
+expect('preview shows the customer, the lines and the total, and nothing holding it back',
+  [r.status, r.body.customer, r.body.lines?.map(l => [l.item, l.qty, l.rate, l.amount]), r.body.total, r.body.held, 'invoice' in r.body],
+  [200, 'Invented Unified School District', [['Bus Rental', 2, 1500, 3000]], 3000, null, false]);
+expect('preview writes nothing', [r.store.steps, r.store.history.length], [[], 0]);
+r = await post({ action: 'preview', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip({ confirmed: false }) });
+expect('a trip not confirmed is held back', r.body.held, "it isn't confirmed");
+r = await post({ action: 'preview', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip({ trip_invoices: [{ id: 'x', position: 0, number: '1001', amount: 3000, date: '2026-11-01', qb_id: null, sending_at: null }] }) });
+expect('a trip with an invoice typed in is held back', r.body.held, 'it already has invoice 1001');
+r = await post({ action: 'preview', trip: '22222222-2222-4222-8222-222222222222' }, { rows: [realCo], trip: invoiceTrip() });
+expect('a trip the caller cannot read is not found', [r.status, r.body], [404, { error: 'no-trip' }]);
+r = await post({ action: 'preview', trip: TRIP_ID }, { trip: invoiceTrip() });
+expect('with no company connected it says so', [r.status, r.body], [409, { error: 'not-connected' }]);
+
+r = await post({ action: 'create', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip() });
+const send = r.calls.find(c => c.url.includes('/invoice?'));
+expect('create saves the row as sending, then sends it under the row\'s id, fills the row in, and files the PDF',
+  [r.status, r.store.steps, new URL(send?.url ?? FN).searchParams.get('requestid'), r.store.invoices[0]],
+  [200, ['start', 'send', 'finish', 'file'], r.store.invoices[0]?.id,
+    { id: r.store.invoices[0]?.id, position: 0, number: '1043', amount: 3000, date: '2026-12-07', qb_id: '500', sending_at: null }]);
+expect('it answers the invoice made, filed',
+  r.body.made, { id: r.store.invoices[0]?.id, qb_id: '500', number: '1043', amount: 3000, date: '2026-12-07', filed: true });
+expect('the trip\'s history names the invoice, and the file',
+  r.store.history.map(h => h.changes[0].after), ['1043 · $3,000.00', 'Invoice uploaded']);
+
+r = await post({ action: 'create', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip(), invoiceStatus: 400 });
+expect('an invoice QuickBooks refuses takes its row back out', [r.status, r.body, r.store.invoices.length, r.store.history.length],
+  [502, { error: 'refused' }, 0, 0]);
+r = await post({ action: 'create', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip(), invoiceStatus: 503 });
+expect('an invoice QuickBooks may have made leaves its row sending', [r.status, r.store.invoices.map(i => !!i.sending_at)], [502, [true]]);
+const sending = { id: '33333333-3333-4333-8333-333333333333', position: 0, number: null, amount: null, date: null, qb_id: null, sending_at: iso(NOW - 60_000) };
+r = await post({ action: 'create', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip({ trip_invoices: [sending] }) });
+expect('a row left sending is sent again under its own id, so Intuit answers the invoice already made',
+  [r.store.steps, new URL(r.calls.find(c => c.url.includes('/invoice?')).url).searchParams.get('requestid'), r.store.invoices.length],
+  [['send', 'finish', 'file'], sending.id, 1]);
+const madeRow = { ...sending, sending_at: null, qb_id: '500', number: '1043', amount: 3000, date: '2026-12-07' };
+r = await post({ action: 'create', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip({ trip_invoices: [madeRow] }) });
+expect('an invoice made with no PDF filed is only filed', [r.store.steps, r.body.made?.filed], [['file'], true]);
+r = await post({ action: 'create', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip({ trip_invoices: [madeRow], trip_documents: [{ label: 'Invoice' }] }) });
+expect('an invoice made and filed is never made again', [r.store.steps, r.body.made?.number], [[], '1043']);
+r = await post({ action: 'create', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip(), pdfStatus: 500 });
+expect('a PDF that does not come leaves the invoice made, not filed', [r.status, r.body.made?.filed, r.store.invoices[0]?.qb_id], [200, false, '500']);
+r = await post({ action: 'create', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip({ cancelled_at: iso(NOW) }) });
+expect('a trip held back is not sent', [r.status, r.body, r.store.steps], [409, { error: 'held', held: 'it is cancelled' }, []]);
+
+const PRACTICE_CUSTOMERS = [{ Id: '7', DisplayName: 'Invented Unified School District' }];
+r = await post({ action: 'preview', trip: TRIP_ID }, { rows: [row()], trip: invoiceTrip({ customers: { name: 'Invented Unified School District', qb_id: '58' } }), customers: PRACTICE_CUSTOMERS });
+expect('in the practice company the customer is found by its name, not the real company\'s id',
+  [r.body.practice, r.body.held, r.body.lines?.length], [true, null, 1]);
+r = await post({ action: 'create', trip: TRIP_ID }, { rows: [row()], trip: invoiceTrip(), customers: PRACTICE_CUSTOMERS });
+expect('create in the practice company makes the invoice there and writes nothing on the trip',
+  [r.status, r.store.steps, r.store.history.length, JSON.parse(r.calls.find(c => c.url.includes('/invoice?')).body).CustomerRef, r.body.made?.number],
+  [200, ['send'], 0, { value: '7' }, '1043']);
+r = await post({ action: 'preview', trip: TRIP_ID }, { rows: [row()], trip: invoiceTrip() });
+expect('a customer the practice company has no one of that name for is held back',
+  r.body.held, 'the practice company has no customer named Invented Unified School District');
 
 console.log(failed ? `\n  ${failed} fault(s) in quickbooks` : '');
 process.exit(failed ? 1 : 0);

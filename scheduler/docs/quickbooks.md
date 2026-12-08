@@ -28,8 +28,10 @@ goes into a copy of the company file restored under another name.
 ## Sending trips to the list
 
 On the board, right-click a confirmed trip with no invoice and choose
-Invoice, which shows Export beside it. The trip goes on the QuickBooks page's
-list, last, and its Invoice shows In list, which opens the page at its row.
+Invoice, which shows Make beside it. With no QuickBooks Online company
+connected, its window offers Send to the QuickBooks list. The trip goes on the
+QuickBooks page's list, last, and its Invoice shows In list, which opens the
+page at its row.
 The list holds only the trips sent to it, in the order they were sent, which
 is the order their invoices are numbered in; Remove on the page takes one off.
 

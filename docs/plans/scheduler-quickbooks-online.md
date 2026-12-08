@@ -73,7 +73,11 @@ payment is typed twice.
   `billing.js` joins them when payments are read back.
 - **A practice connection never writes a trip.** The connection says whether
   it is the practice company or the real one, and against the practice one
-  Create shows what QuickBooks made and saves nothing.
+  Create shows what QuickBooks made and saves nothing. The trip's customer is
+  found there by its name, because `qb_id` is the real company's.
+- **An invoice goes to the one real company connected,** or with none to the
+  practice company, until [scheduler-companies.md](scheduler-companies.md)
+  gives each company its own.
 - **The scheduler does this itself, not through Intuit's connector for
   Claude,** because the office presses Invoice on the board with no Claude
   session open.
@@ -205,8 +209,6 @@ payment is typed twice.
 
 ## Tasks
 
-- [ ] Put the invoice's preview and Create on the bar menu's Invoice and the
-      Billing tab's Invoices row, with the PDF filed on the trip.
 - [ ] Read invoices and payments back: the Billing tab's ask, the nightly
       run, and QuickBooks' own messages, with payments shown and not edited,
       proven by a payment received in the practice company.

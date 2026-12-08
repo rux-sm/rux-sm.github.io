@@ -23,6 +23,18 @@
 // use, are `options`, with the choice the Settings page shows:
 // the `quickbooks-invoice-v1` row filled in by `invoice.ts`'s `choiceOf`,
 // which deps hands in so this file keeps no imports.
+//
+// A TRIP'S INVOICE is `preview`, what Create would send, and `create`, which
+// sends it. Both go to the one real company connected, or with none to the
+// practice company. Against the practice company Create makes the invoice
+// there and writes nothing on the trip, and the trip's customer is found by
+// its name, since `customers.qb_id` names the real company's customer.
+// Against the real one, the `trip_invoices` row is saved with `sending_at`
+// before QuickBooks is asked, and its id is Intuit's `requestid`, so a press
+// that is repeated, or comes back to a row left sending, answers the invoice
+// already made; then the row takes QuickBooks' id, number, total and day,
+// QuickBooks' PDF is filed on the trip as its Invoice, and the trip's
+// history says so. Every trip read and write is on the caller's own log-in.
 
 export const SCOPE = 'com.intuit.quickbooks.accounting'
 export const AUTHORIZE = 'https://appcenter.intuit.com/connect/oauth2'
@@ -81,9 +93,49 @@ export type Deps = {
   // invoice.ts's.
   choices: { key: string; label: string }[]
   choiceOf(saved: Saved | null, realm: string, items: Item[], fields: Field[]): Choice
+  // invoice.ts's, with the quote's lines from rules.ts.
+  invoiceOf(trip: TripRow, choice: Choice, on: string): Built
+  // The trip with what its invoice is made from, on the caller's log-in, or null.
+  trip(id: string): Promise<TripRow | null>
+  // Inserts the trip's invoice row as sending and answers its id.
+  startInvoice(tripId: string, position: number, at: string): Promise<string>
+  // Fills the row in from QuickBooks' invoice, or takes back a row QuickBooks refused.
+  finishInvoice(id: string, row: Partial<InvoiceRow>): Promise<void>
+  dropInvoice(id: string): Promise<void>
+  // Files QuickBooks' PDF on the trip as its Invoice, and answers the file's name.
+  fileInvoice(trip: TripRow, pdf: Uint8Array): Promise<string>
+  // A `record_trip_history` entry.
+  history(trip: TripRow, changes: { field: string; label: string; before: unknown; after: unknown }[], metadata: Record<string, unknown>): Promise<void>
   // Intuit's, and only Intuit's.
   fetch(url: string, init: RequestInit): Promise<Response>
 }
+
+export type InvoiceRow = {
+  id: string
+  position: number | null
+  number: string | null
+  amount: number | null
+  date: string | null
+  qb_id: string | null
+  sending_at: string | null
+}
+
+export type TripRow = {
+  id: string
+  trip_ref?: string | number | null
+  customer?: string | null
+  confirmed?: boolean | null
+  cancelled_at?: string | null
+  invoiced?: boolean | null
+  invoice_number?: string | null
+  customers?: { name?: string | null; qb_id?: string | null } | null
+  trip_invoices?: InvoiceRow[]
+  trip_documents?: { label?: string | null }[]
+  [key: string]: unknown
+}
+
+type Line = { item: string; desc: string; qty: number | null; rate: number | null; amount: number }
+type Built = { held: string } | { invoice: Record<string, unknown>; lines: Line[]; total: number }
 
 type State = { u: string; o: string; e: number; n: string }
 
@@ -294,6 +346,156 @@ export async function fieldsOf(deps: Deps, a: { token: string; realm: string; ba
   return [...older, ...[...newer.values()].sort((x, y) => x.name.localeCompare(y.name))]
 }
 
+// ── a trip's invoice ────────────────────────────────────────────────────────
+
+// The day in the office's time zone, which an invoice is dated.
+export function officeDay(now: number): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date(now))
+}
+
+// The company an invoice goes to: the one real company connected, or with
+// none the one practice company; null with none, or more than one of either.
+export function companyOf(rows: Connection[]): Connection | null {
+  const real = rows.filter(r => !r.practice)
+  if (real.length) return real.length === 1 ? real[0] : null
+  return rows.length === 1 ? rows[0] : null
+}
+
+// The trip's invoice as the scheduler has it: one QuickBooks made, one typed,
+// or a row left sending, which a press settles.
+const madeOf = (trip: TripRow) => (trip.trip_invoices ?? []).find(i => i.qb_id) ?? null
+const sendingOf = (trip: TripRow) => (trip.trip_invoices ?? []).find(i => !i.qb_id && i.sending_at) ?? null
+const typedOf = (trip: TripRow) => (trip.trip_invoices ?? []).find(i => !i.qb_id && !i.sending_at && (i.number || i.amount != null))
+  ?? (trip.invoice_number || trip.invoiced ? { number: trip.invoice_number ?? null } : null)
+const filed = (trip: TripRow) => (trip.trip_documents ?? []).some(d => String(d.label ?? '').trim().toLowerCase() === 'invoice')
+
+// Why a trip gets no invoice whatever its lines, or null.
+function heldOf(trip: TripRow): string | null {
+  if (trip.cancelled_at) return 'it is cancelled'
+  if (!trip.confirmed) return "it isn't confirmed"
+  return null
+}
+
+// A name inside a QuickBooks query's quotes.
+const quoted = (text: string) => text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")
+
+/* The trip as the company knows its customer: in the practice company, the
+   customer of the trip's customer's name, or none. */
+async function inCompany(deps: Deps, a: { token: string; realm: string; base: string; practice: boolean }, trip: TripRow): Promise<TripRow> {
+  if (!a.practice) return trip
+  const name = String(trip.customers?.name || trip.customer || '').trim()
+  let id: string | null = null
+  if (name) {
+    const q = encodeURIComponent(`select Id from Customer where DisplayName = '${quoted(name)}'`)
+    const body = await ask(deps, a, 'query', `&query=${q}`)
+    id = body?.QueryResponse?.Customer?.[0]?.Id ?? null
+  }
+  return { ...trip, customers: { ...(trip.customers ?? {}), name, qb_id: id ? String(id) : null } }
+}
+
+type Seen = {
+  practice: boolean
+  company: string | null
+  trip: { id: string; ref: unknown }
+  customer?: string
+  held?: string | null
+  sending?: boolean
+  made?: { id?: string; number: string | null; amount: number | null; date: string | null; qb_id: string | null; filed: boolean }
+  lines?: { item: string; desc: string; qty: number | null; rate: number | null; amount: number }[]
+  total?: number
+  invoice?: Record<string, unknown>
+}
+
+// What a press shows: the invoice the trip has, or what Create would send and anything holding it back.
+async function previewOf(deps: Deps, a: Extract<Access, { token: string }>, trip: TripRow, company: string | null): Promise<Seen> {
+  const head = { practice: a.practice, company, trip: { id: trip.id, ref: trip.trip_ref ?? null } }
+  const made = madeOf(trip)
+  if (made && !a.practice) {
+    return { ...head, made: { id: made.id, number: made.number, amount: made.amount, date: made.date, qb_id: made.qb_id, filed: filed(trip) } }
+  }
+  const typed = typedOf(trip)
+  if (typed && !a.practice) return { ...head, held: `it already has invoice ${typed.number ?? 'typed in'}` }
+  const why = heldOf(trip)
+  const known = await inCompany(deps, a, trip)
+  const [items, fields, saved] = await Promise.all([itemsOf(deps, a), fieldsOf(deps, a), deps.saved()])
+  const built = deps.invoiceOf(known, deps.choiceOf(saved, a.realm, items, fields), officeDay(deps.now()))
+  const customer = String(known.customers?.name || known.customer || '')
+  if ('held' in built) {
+    const held = a.practice && !known.customers?.qb_id
+      ? `the practice company has no customer named ${customer || 'as its customer is'}`
+      : built.held
+    return { ...head, customer, held: why ?? held }
+  }
+  return {
+    ...head, customer, held: why, sending: !!sendingOf(trip),
+    lines: built.lines.map(l => ({ item: l.item, desc: l.desc, qty: l.qty, rate: l.rate, amount: l.amount })),
+    total: built.total, invoice: built.invoice,
+  }
+}
+
+// What a press is answered: all but the invoice as it is sent.
+const shown = (seen: Seen) => {
+  const { invoice: _sent, ...rest } = seen
+  return rest
+}
+
+// QuickBooks' PDF of an invoice.
+async function pdfOf(deps: Deps, a: { token: string; realm: string; base: string }, id: string): Promise<Uint8Array> {
+  const r = await deps.fetch(`${a.base}/v3/company/${a.realm}/invoice/${id}/pdf?minorversion=${MINOR_VERSION}`, {
+    headers: { Authorization: `Bearer ${a.token}`, Accept: 'application/pdf' },
+  })
+  if (!r.ok) throw new Error(`quickbooks pdf ${r.status}`)
+  return new Uint8Array(await r.arrayBuffer())
+}
+
+const money = (n: unknown) => `$${Number(n ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+
+/* Files the PDF of the trip's invoice when it has none filed. A PDF that does
+   not come is no reason to fail the invoice already made: the next press
+   files it. */
+async function fileOnce(deps: Deps, a: { token: string; realm: string; base: string }, trip: TripRow, qbId: string | null): Promise<boolean> {
+  if (filed(trip) || !qbId) return filed(trip)
+  try {
+    const name = await deps.fileInvoice(trip, await pdfOf(deps, a, qbId))
+    await deps.history(trip, [{ field: 'document', label: 'Document', before: null, after: 'Invoice uploaded' }],
+      { fileName: name, quickbooks: qbId })
+    return true
+  } catch (err) {
+    console.warn(`quickbooks invoice pdf not filed: ${err instanceof Error ? err.message : err}`)
+    return false
+  }
+}
+
+type Sent = { ok: true; invoice: any } | { ok: false; refused: boolean }
+
+// Sends the invoice under `requestid`, which Intuit answers once.
+async function send(deps: Deps, a: { token: string; realm: string; base: string }, invoice: Record<string, unknown>, requestid: string): Promise<Sent> {
+  let r: Response
+  try {
+    r = await deps.fetch(`${a.base}/v3/company/${a.realm}/invoice?minorversion=${MINOR_VERSION}&requestid=${encodeURIComponent(requestid)}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${a.token}`, Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(invoice),
+    })
+  } catch {
+    return { ok: false, refused: false }
+  }
+  const body = await r.json().catch(() => null)
+  if (r.ok && body?.Invoice?.Id) return { ok: true, invoice: body.Invoice }
+  console.warn(`quickbooks invoice ${r.status} ${JSON.stringify(body?.Fault ?? '').slice(0, 300)} tid ${r.headers.get('intuit_tid') ?? ''}`)
+  // A refusal made nothing; a failure past it may have, so its row stays sending.
+  return { ok: false, refused: r.status === 400 }
+}
+
+// The row a made invoice fills in.
+const rowOf = (inv: any) => ({
+  qb_id: String(inv.Id),
+  number: inv.DocNumber ? String(inv.DocNumber) : null,
+  amount: Number(inv.TotalAmt),
+  date: inv.TxnDate ?? null,
+  sending_at: null,
+})
+
 // ── the requests ────────────────────────────────────────────────────────────
 
 function headers(origin: string | null): Record<string, string> {
@@ -358,7 +560,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   const { config } = deps
   if (!config.clientId || !config.clientSecret) return reply(503, { error: 'no-key' })
 
-  let body: { action?: unknown; realm?: unknown } = {}
+  let body: { action?: unknown; realm?: unknown; trip?: unknown } = {}
   try { body = await req.json() } catch { /* no body is no action */ }
 
   if (body.action === 'connect') {
@@ -418,6 +620,64 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     } catch {
       return reply(502, { error: 'unavailable' })
     }
+  }
+
+  if (body.action === 'preview' || body.action === 'create') {
+    const tripId = typeof body.trip === 'string' ? body.trip : ''
+    if (!/^[0-9a-f-]{36}$/i.test(tripId)) return reply(400, { error: 'no-trip' })
+    let row: Connection | null
+    let trip: TripRow | null
+    try {
+      ;[row, trip] = await Promise.all([deps.connections().then(companyOf), deps.trip(tripId)])
+    } catch {
+      return reply(502, { error: 'unavailable' })
+    }
+    if (!trip) return reply(404, { error: 'no-trip' })
+    if (!row) return reply(409, { error: 'not-connected' })
+    let access: Access
+    try { access = await accessFor(deps, row.realm_id) } catch { return reply(502, { error: 'unavailable' }) }
+    if (!('token' in access)) return reply(409, { error: access.problem })
+    const named = await companyName(deps, access)
+    const company = 'name' in named ? named.name : null
+
+    let seen: Seen
+    try { seen = await previewOf(deps, access, trip, company) } catch { return reply(502, { error: 'unavailable' }) }
+    if (body.action === 'preview') return reply(200, shown(seen))
+
+    // An invoice already made is only filed, where its PDF is missing.
+    if (seen.made) return reply(200, { ...seen, made: { ...seen.made, filed: await fileOnce(deps, access, trip, seen.made.qb_id) } })
+    if (seen.held || !seen.invoice) return reply(409, { error: 'held', held: seen.held ?? 'it has no invoice to make' })
+
+    if (access.practice) {
+      const sent = await send(deps, access, seen.invoice, crypto.randomUUID())
+      if (!sent.ok) return reply(502, { error: sent.refused ? 'refused' : 'unavailable' })
+      const { sending_at: _s, ...made } = rowOf(sent.invoice)
+      return reply(200, { ...shown(seen), made: { ...made, filed: false } })
+    }
+
+    let id: string
+    try {
+      id = sendingOf(trip)?.id ?? await deps.startInvoice(trip.id,
+        Math.max(-1, ...(trip.trip_invoices ?? []).map(i => Number(i.position ?? -1))) + 1, iso(deps.now()))
+    } catch {
+      return reply(502, { error: 'unavailable' })
+    }
+    const sent = await send(deps, access, seen.invoice, id)
+    if (!sent.ok) {
+      if (sent.refused) {
+        try { await deps.dropInvoice(id) } catch { /* left sending, settled by the next press */ }
+      }
+      return reply(502, { error: sent.refused ? 'refused' : 'unavailable' })
+    }
+    const { sending_at: _s, ...made } = rowOf(sent.invoice)
+    try {
+      await deps.finishInvoice(id, rowOf(sent.invoice))
+    } catch {
+      return reply(502, { error: 'unavailable' })
+    }
+    await deps.history(trip, [{ field: 'invoice', label: 'Invoice', before: null,
+      after: `${made.number ?? 'QuickBooks invoice'} · ${money(made.amount)}` }], { quickbooks: made.qb_id })
+    return reply(200, { ...shown(seen), made: { id, ...made, filed: await fileOnce(deps, access, trip, made.qb_id) } })
   }
 
   if (body.action === 'disconnect') {

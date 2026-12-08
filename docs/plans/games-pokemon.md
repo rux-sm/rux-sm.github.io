@@ -170,17 +170,19 @@ stood being kept first.
   a Pokémon file goes to the first empty slot of the box shown, by the
   games' own route, and the pane copies a Pokémon's set or keeps its file.
 - **A save chosen shows its trainer card in the pane,** until a Pokémon is
-  chosen: the player's picture, the trainer's name and gender, ID, the
-  game, time played, money, each badge's picture, earned or greyed,
-  Pokédex seen and caught, and the party's pictures, small and with no
-  descriptions. The secret ID is left out, because no game shows it.
-  Money, badges and the Pokédex counts come from the engine's `Card`, not
-  worked out in the page.
-- **The player's and the badges' pictures come from outside PKHeX,**
-  whose set has no badges and players only for X and Y: each game's player
-  in both genders from Pokémon Showdown's trainer sprites, and the badges
-  of generations 1 to 6 from PokeAPI's sprites. The nightly scan keeps
-  them under `pokemon/` beside the Pokémon's, never in the repository.
+  chosen: the player beside the trainer's name and gender, ID, the game
+  and time played, money and the Pokédex's caught and seen counts; below
+  them the party's pictures in two rows of three, then each badge's
+  picture in a row, earned or greyed; small and with no descriptions. The
+  secret ID is left out, because no game shows it. Money, badges and the
+  Pokédex counts come from the engine's `Card`, not worked out in the page.
+- **The player walks where the game's own walking picture is known,**
+  generations 1 to 4 but HeartGold and SoulSilver, from the pret projects'
+  sheets, and stands as Pokémon Showdown's trainer sprite elsewhere;
+  PKHeX's set has no badges and players only for X and Y, so the badges
+  of generations 1 to 6 come from PokeAPI's sprites. The nightly scan
+  keeps them under `pokemon/` beside the Pokémon's, never in the
+  repository.
 - **Gifts are PKHeX's own list for the game,** so generations 1 to 3,
   for which it keeps none, offer none.
 - **A game the engine writes is listed only once a copy of a real save of
@@ -296,7 +298,7 @@ None open.
 - [ ] Build 1 for Omega Ruby and Alpha Sapphire, generations 7 to 9,
       Colosseum and XD, each once a save of it is carried and proved on a
       copy of it first.
-- [ ] The trainer card in the pane, in the layout rux picks.
+- [ ] The trainer card in the pane.
 - [ ] Trade in the page, one way, and both ways in one Save.
 - [ ] Prove a trade on copies of real saves: Red with Crystal, HeartGold
       with Platinum, Black with Black 2; each other pair once a save of it

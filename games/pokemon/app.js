@@ -421,8 +421,9 @@
     shown.save = chosen ? slotsOf(stop) : [];
     // An awaited slot stays chosen while it is shown and still empty.
     if (awaited && (awaited.bank !== bank.id || Math.floor(awaited.at / BANK_SLOTS) !== bankBox || holderOf(bank, awaited.at))) awaited = null;
-    // A chosen Pokémon that is no longer there gives way to the first that is.
-    if (!awaited && (!picked || !pokemonAt(picked))) repick(chosen ? 'save' : 'bank');
+    // A chosen Pokémon that is no longer there gives way to the first that
+    // is; with none chosen, a save chosen shows its trainer card.
+    if (!awaited && (picked ? !pokemonAt(picked) : !chosen)) repick(chosen ? 'save' : 'bank');
     if (picked) group = new Set([picked.slot, ...[...group].filter(n => shown[picked.side][n])]);
     const c = changes();
     const newInBank = new Set([...c.bank.added, ...c.bank.moved].map(m => m.id));
@@ -1124,9 +1125,10 @@
     legal.hidden = about.hidden = moves.hidden = !p;
     $('games-pk-out').hidden = !p || Boolean(editing) || !p.species;
     if (editing) about.hidden = moves.hidden = true;
-    $('games-pk-forms').hidden = $('games-pk-where').hidden = true;
+    $('games-pk-forms').hidden = $('games-pk-where').hidden = $('games-pk-card').hidden = true;
     paneDrawn += 1;
     if (awaited) { drawAwaited(); return; }
+    if (!p && chosen) { drawCard(); return; }
     if (!p) {
       name.textContent = 'No Pokémon';
       art.replaceChildren(el('p', 'games-row__sub', 'These boxes are empty.'));
@@ -1162,6 +1164,180 @@
     moves.hidden = Boolean(editing) || !known.length;
     $('games-pk-moves-list').replaceChildren(...known.map(m => el('li', '', m)));
     if (row && bank.dex && !bank.dex.forms && !p.egg) drawForms(p.species);
+  }
+
+  // THE TRAINER CARD of the save chosen while no Pokémon is: the player,
+  // the trainer's lines, the party and the badges. Each game's player, a
+  // boy's then a girl's, by the names the nightly scan keeps them under:
+  // `walk_` where the game's own walking sheet is kept, else `trainer_`.
+  const PLAYERS = {
+    Red: ['red-gen1'], Blue: ['red-gen1'], Yellow: ['red-gen1'], Gold: ['ethan-gen2'], Silver: ['ethan-gen2'], Crystal: ['ethan-gen2', 'kris-gen2'],
+    Ruby: ['brendan-gen3rs', 'may-gen3rs'], Sapphire: ['brendan-gen3rs', 'may-gen3rs'], Emerald: ['brendan-gen3', 'may-gen3'],
+    FireRed: ['red-gen3', 'leaf-gen3'], LeafGreen: ['red-gen3', 'leaf-gen3'], Diamond: ['lucas', 'dawn'], Pearl: ['lucas', 'dawn'],
+    Platinum: ['lucas-gen4pt', 'dawn-gen4pt'], HeartGold: ['ethan', 'lyra'], SoulSilver: ['ethan', 'lyra'], Black: ['hilbert', 'hilda'],
+    White: ['hilbert', 'hilda'], 'Black 2': ['nate', 'rosa'], 'White 2': ['nate', 'rosa'], X: ['calem', 'serena'], Y: ['calem', 'serena'],
+    'Omega Ruby': ['brendan', 'may'], 'Alpha Sapphire': ['brendan', 'may'],
+  };
+  // Each game's badges in the order the engine gives them, by PokeAPI's
+  // numbers: Kanto's 1 to 8, Johto's 9 to 16, Hoenn's 17 to 24, Sinnoh's
+  // 25 to 32, Unova's 33 to 42 and Kalos's 43 to 50. Johto's games keep
+  // Johto's eight before Kanto's.
+  const eight = from => Array.from({ length: 8 }, (_, i) => from + i);
+  const KANTO = eight(1); const JOHTO = [...eight(9), ...KANTO]; const HOENN = eight(17); const SINNOH = eight(25);
+  const BADGES = {
+    Red: KANTO, Blue: KANTO, Yellow: KANTO, FireRed: KANTO, LeafGreen: KANTO, Gold: JOHTO, Silver: JOHTO, Crystal: JOHTO,
+    HeartGold: JOHTO, SoulSilver: JOHTO, Ruby: HOENN, Sapphire: HOENN, Emerald: HOENN, 'Omega Ruby': HOENN, 'Alpha Sapphire': HOENN,
+    Diamond: SINNOH, Pearl: SINNOH, Platinum: SINNOH, Black: eight(33), White: eight(33),
+    'Black 2': [34, 41, 35, 36, 37, 38, 40, 42], 'White 2': [34, 41, 35, 36, 37, 38, 40, 42], X: eight(43), Y: eight(43),
+  };
+  // A Game Boy sheet is grey, which the Game Boy Color tints: the player's
+  // colours in Crystal, white, skin, the player's own and black, by shade.
+  const rgb = (r, g, b) => [r * 8, g * 8, b * 8];
+  const TINTS = { 'kris-gen2': [rgb(27, 31, 27), rgb(31, 19, 10), rgb(10, 9, 31), [0, 0, 0]] };
+  const RED = [rgb(27, 31, 27), rgb(31, 19, 10), rgb(31, 7, 1), [0, 0, 0]];
+  const picture = name => { const sha1 = pictures.get(`pokemon/${name}`); return sha1 ? R.data.pictureUrl(sha1) : null; };
+  const loaded = url => url.then(address => new Promise((ready, fail) => {
+    const img = new Image();
+    img.onload = () => ready(img);
+    img.onerror = fail;
+    img.src = address;
+  }));
+
+  function drawCard() {
+    const t = chosen.open.trainer();
+    const c = chosen.open.card();
+    const name = $('games-pk-name');
+    name.replaceChildren(t.name);
+    if (t.gender != null) name.append(el('span', 'games-pk-card__gender', t.gender ? '♀' : '♂'));
+    $('games-pk-art').replaceChildren();
+    const player = el('div', 'games-pk-card__player');
+    const told = el('div', 'games-pk-card__lines');
+    told.append(...[`ID ${String(t.id).padStart(5, '0')}`, `${chosen.game} · ${time(chosen.info)}`,
+      c.money != null && `₽${c.money.toLocaleString('en-US')}`,
+      c.seen != null && `Caught ${c.caught} · Seen ${c.seen}`].filter(Boolean).map(line => el('div', '', line)));
+    const top = el('div', 'games-pk-card__top');
+    top.append(player, told);
+    const party = el('ul', 'games-pk-card__party');
+    party.setAttribute('role', 'list');
+    const members = chosen.open.party().filter(Boolean);
+    party.append(...Array.from({ length: 6 }, (_, i) => {
+      const li = el('li');
+      if (members[i]) li.append(face(members[i], () => el('span', 'games-pk-slot__name', nameOf(members[i]))));
+      return li;
+    }));
+    const card = $('games-pk-card');
+    card.replaceChildren(top, party);
+    const badges = BADGES[chosen.game];
+    if (c.earned && badges) {
+      const list = el('ul', 'games-pk-card__badges');
+      list.setAttribute('role', 'list');
+      list.append(...c.earned.map((b, i) => {
+        const li = el('li');
+        const url = picture(`badge_${badges[i]}`);
+        if (!url) return li;
+        const img = el('img', b.earned ? '' : 'games-pk-card__badge--no');
+        img.alt = `${b.name ?? `Badge ${i + 1}`}${b.earned ? '' : ', not earned'}`;
+        img.width = img.height = 24;
+        img.draggable = false;
+        url.then(address => { img.src = address; }, () => img.remove());
+        li.append(img);
+        return li;
+      }));
+      card.append(list);
+    }
+    card.hidden = false;
+    drawPlayer(player, (PLAYERS[chosen.game] ?? [])[t.gender ?? 0] ?? PLAYERS[chosen.game]?.[0]);
+  }
+
+  // The player: walking on the spot where the game's walking sheet is
+  // kept, else standing. The sheet's frames facing down are found by its
+  // shape: a Game Boy's of 16 by 16 in a column, stepping on one foot then
+  // that frame mirrored; a Game Boy Advance's of 16 by 32 in a row; a DS's
+  // of 32 by 32 in a column. Each frame's background, the colour at its
+  // corner, is cleared from its edges in. Carbon has no motion for a sprite
+  // walking, so it steps as the games step it, a frame each 200ms, and
+  // stands still where motion is reduced.
+  async function drawPlayer(box, who) {
+    if (!who) return;
+    const ask = paneDrawn;
+    const still = () => {
+      const url = picture(`trainer_${who}`);
+      if (!url) return;
+      loaded(url).then(img => { if (ask === paneDrawn) box.replaceChildren(img); }, () => {});
+    };
+    const url = picture(`walk_${who}`);
+    if (!url) { still(); return; }
+    let sheet;
+    try { sheet = await loaded(url); } catch { still(); return; }
+    if (ask !== paneDrawn) return;
+    const W = sheet.naturalWidth;
+    const H = sheet.naturalHeight;
+    const kind = W === 16 && H === 96 ? { w: 16, h: 16, at: [0, 3, 0, 3], flip: [0, 0, 0, 1], scale: 4 }
+      : H === 32 && W >= 144 ? { w: 16, h: 32, at: [0, 3, 0, 4], scale: 3 }
+      : W === 32 && H >= 256 ? { w: 32, h: 32, at: [4, 5, 6, 7], scale: 3 } : null;
+    if (!kind) { still(); return; }
+    const across = H === 32;
+    const frames = [...new Set(kind.at)].map(n => {
+      const c = document.createElement('canvas');
+      c.width = kind.w;
+      c.height = kind.h;
+      const g = c.getContext('2d');
+      g.drawImage(sheet, across ? n * kind.w : 0, across ? 0 : n * kind.h, kind.w, kind.h, 0, 0, kind.w, kind.h);
+      const image = g.getImageData(0, 0, kind.w, kind.h);
+      clearBackground(image, W === 16 && H === 96 ? TINTS[who] ?? RED : null);
+      g.putImageData(image, 0, 0);
+      return [n, c];
+    });
+    const byFrame = new Map(frames);
+    const canvas = document.createElement('canvas');
+    canvas.width = kind.w;
+    canvas.height = kind.h;
+    canvas.style.inlineSize = `${kind.w * kind.scale}px`;
+    canvas.style.blockSize = `${kind.h * kind.scale}px`;
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', 'The player');
+    const g = canvas.getContext('2d');
+    const paint = step => {
+      g.clearRect(0, 0, kind.w, kind.h);
+      g.save();
+      if (kind.flip?.[step]) { g.translate(kind.w, 0); g.scale(-1, 1); }
+      g.drawImage(byFrame.get(kind.at[step]), 0, 0);
+      g.restore();
+    };
+    paint(0);
+    box.replaceChildren(canvas);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let step = 0;
+    const timer = setInterval(() => {
+      if (!canvas.isConnected || ask !== paneDrawn) { clearInterval(timer); return; }
+      step = (step + 1) % kind.at.length;
+      paint(step);
+    }, 200);
+  }
+  // Clears a frame's background, the colour at its corner, from its edges
+  // in, and tints a Game Boy frame's four greys, lightest first.
+  function clearBackground(image, tint) {
+    const { data, width, height } = image;
+    const same = (i, j) => data[i] === data[j] && data[i + 1] === data[j + 1] && data[i + 2] === data[j + 2] && data[i + 3] === data[j + 3];
+    const clear = new Uint8Array(width * height);
+    const todo = [];
+    for (let x = 0; x < width; x++) todo.push(x, x + (height - 1) * width);
+    for (let y = 0; y < height; y++) todo.push(y * width, y * width + width - 1);
+    while (todo.length) {
+      const n = todo.pop();
+      if (clear[n] || !same(n * 4, 0)) continue;
+      clear[n] = 1;
+      const x = n % width;
+      if (x > 0) todo.push(n - 1);
+      if (x < width - 1) todo.push(n + 1);
+      if (n >= width) todo.push(n - width);
+      if (n + width < width * height) todo.push(n + width);
+    }
+    for (let n = 0; n < width * height; n++) {
+      const i = n * 4;
+      if (clear[n]) { data[i + 3] = 0; continue; }
+      if (tint) [data[i], data[i + 1], data[i + 2]] = tint[3 - Math.round(data[i] / 85)];
+    }
   }
 
   // A LIVING DEX IN THE PANE. Each part the engine is asked for is drawn
@@ -1691,8 +1867,8 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 0);
   });
 
-  // A SAVE CHOSEN: its row, the bar at the foot, and its party, or the box
-  // the game stands at where the party holds none. Another save is chosen
+  // A SAVE CHOSEN: its row, the bar at the foot, its party, or the box the
+  // game stands at where the party holds none, and its trainer card. Another save is chosen
   // only once what waits is saved or undone, since a Save writes one save.
   function choose(s, box = null, slot = null) {
     if (s !== chosen && chosen && changes().dirty) { openSave(() => choose(s, box, slot)); return; }
@@ -1702,8 +1878,9 @@
     drawSaves();
     $('games-foot-logo').replaceChildren(...(s.lead ? [face(s.lead, () => icon('#m-pets', 20))] : []));
     stop = box ?? (s.info.party ? PARTY : s.info.box);
-    repick('save');
-    if (slot != null) { picked = { side: 'save', slot }; group = new Set([slot]); }
+    picked = slot == null ? null : { side: 'save', slot };
+    group = new Set(slot == null ? [] : [slot]);
+    awaited = null;
     draw();
   }
 

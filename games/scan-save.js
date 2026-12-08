@@ -16,7 +16,8 @@
    `fetchFacts` and `factsOf`, and keeps its facts and description there.
    `pokemonRelease` is the PKHeX release the Pokémon engine is built from,
    `pokemonList` that release's pictures of every Pokémon, `cardList` the
-   trainer card's pictures of each game's player and badges, named
+   trainer card's pictures of each game's player, walking where it can,
+   and badges, named
    `CARD_NAMES`, and `keepPokemon` brings the server's kept ones to them.
 
    `save` writes through a `db` of these calls, which each side makes:
@@ -586,20 +587,38 @@
   // and how many wait.
   // The trainer card's pictures, which PKHeX's set has none of: each
   // game's player, both where a game has two, from Pokémon Showdown's
-  // trainer sprites as trainer_<name>.png, and the badges of generations 1
-  // to 6 from PokeAPI's sprites as badge_<number>.png, numbered as PokeAPI
-  // numbers them, Kanto's 1 to 8 to Kalos's 43 to 50. Showdown's are not
-  // in a git repository, so they name no fingerprint and are kept once
-  // fetched.
+  // trainer sprites as trainer_<name>.png; the same player's walking sheet
+  // from the pret projects as walk_<name>.png, for the games of
+  // generations 1 to 4 whose sheet pret has; and the badges of generations
+  // 1 to 6 from PokeAPI's sprites as badge_<number>.png, numbered as
+  // PokeAPI numbers them, Kanto's 1 to 8 to Kalos's 43 to 50. The players
+  // and sheets name no fingerprint, so each is kept once fetched.
   const CARD = {
     trainers: ['red-gen1', 'ethan-gen2', 'kris-gen2', 'brendan-gen3rs', 'may-gen3rs', 'brendan-gen3', 'may-gen3', 'red-gen3', 'leaf-gen3',
       'lucas', 'dawn', 'lucas-gen4pt', 'dawn-gen4pt', 'ethan', 'lyra', 'hilbert', 'hilda', 'nate', 'rosa', 'calem', 'serena', 'brendan', 'may'],
     trainerAt: 'https://play.pokemonshowdown.com/sprites/trainers',
+    walks: {
+      'red-gen1': 'pokered/HEAD/gfx/sprites/red.png',
+      'ethan-gen2': 'pokecrystal/HEAD/gfx/sprites/chris.png',
+      'kris-gen2': 'pokecrystal/HEAD/gfx/sprites/kris.png',
+      'brendan-gen3rs': 'pokeruby/HEAD/graphics/object_events/pics/people/brendan/normal.png',
+      'may-gen3rs': 'pokeruby/HEAD/graphics/object_events/pics/people/may/normal.png',
+      'brendan-gen3': 'pokeemerald/HEAD/graphics/object_events/pics/people/brendan/walking.png',
+      'may-gen3': 'pokeemerald/HEAD/graphics/object_events/pics/people/may/walking.png',
+      'red-gen3': 'pokefirered/HEAD/graphics/object_events/pics/people/red_normal.png',
+      'leaf-gen3': 'pokefirered/HEAD/graphics/object_events/pics/people/green_normal.png',
+      'lucas': 'pokeplatinum/HEAD/res/graphics/field_sprites/player/dp_player_m.png',
+      'dawn': 'pokeplatinum/HEAD/res/graphics/field_sprites/player/dp_player_f.png',
+      'lucas-gen4pt': 'pokeplatinum/HEAD/res/graphics/field_sprites/player/player_m.png',
+      'dawn-gen4pt': 'pokeplatinum/HEAD/res/graphics/field_sprites/player/player_f.png',
+    },
+    walkAt: 'https://raw.githubusercontent.com/pret',
     badges: 50,
     badgeList: 'https://api.github.com/repos/PokeAPI/sprites/git/trees/master:sprites/badges',
     badgeAt: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/badges',
   };
-  const CARD_NAMES = [...CARD.trainers.map(n => `trainer_${n}.png`), ...Array.from({ length: CARD.badges }, (_, i) => `badge_${i + 1}.png`)];
+  const CARD_NAMES = [...CARD.trainers.map(n => `trainer_${n}.png`), ...Object.keys(CARD.walks).map(n => `walk_${n}.png`),
+    ...Array.from({ length: CARD.badges }, (_, i) => `badge_${i + 1}.png`)];
   async function cardList(fetch = globalThis.fetch) {
     const res = await fetch(CARD.badgeList);
     if (!res.ok) throw new Error(`GitHub answered ${res.status}.`);
@@ -609,8 +628,10 @@
       if (!blob) throw new Error(`PokeAPI has no badge ${i + 1}.`);
       return { name: `badge_${i + 1}.png`, blob, address: `${CARD.badgeAt}/${i + 1}.png` };
     });
-    return [...CARD.trainers.map(n => ({ name: `trainer_${n}.png`, blob: null, address: `${CARD.trainerAt}/${n}.png` })), ...badges];
+    return [...CARD.trainers.map(n => ({ name: `trainer_${n}.png`, blob: null, address: `${CARD.trainerAt}/${n}.png` })),
+      ...Object.entries(CARD.walks).map(([n, at]) => ({ name: `walk_${n}.png`, blob: null, address: `${CARD.walkAt}/${at}` })), ...badges];
   }
+
   // A picture whose list names no fingerprint is fetched once and kept.
   async function keepPokemon(list, io, fetch = globalThis.fetch) {
     const wanted = new Set(list.map(p => p.name));

@@ -398,8 +398,10 @@ const scan = {
   // The trainer card's pictures: Showdown's players name no fingerprint, and PokeAPI's badges do.
   const badgeTree = { ok: true, status: 200, json: async () => ({ tree: Array.from({ length: 77 }, (_, i) => ({ path: `${i + 1}.png`, sha: `badge${i + 1}` })) }) };
   const card = await scanSave.cardList(async () => badgeTree);
-  check('the card lists each player and the badges of generations 1 to 6', card.map(p => p.name).join() === scanSave.CARD_NAMES.join() && card.length === 73, card.length);
+  check('the card lists each player and the badges of generations 1 to 6', card.map(p => p.name).join() === scanSave.CARD_NAMES.join() && card.length === 86, card.length);
   check('a player is Showdown\'s, with no fingerprint', card[0].blob === null && card[0].address === 'https://play.pokemonshowdown.com/sprites/trainers/red-gen1.png', card[0]);
+  const walk = card.find(p => p.name === 'walk_lucas-gen4pt.png');
+  check('a walking sheet is pret\'s, with no fingerprint', walk?.blob === null && walk.address === 'https://raw.githubusercontent.com/pret/pokeplatinum/HEAD/res/graphics/field_sprites/player/player_m.png', walk);
   check('a badge names PokeAPI\'s fingerprint', card.at(-1).name === 'badge_50.png' && card.at(-1).blob === 'badge50', card.at(-1));
   check('a badge PokeAPI lacks is an error', await scanSave.cardList(async () => ({ ok: true, status: 200, json: async () => ({ tree: [] }) })).then(() => false, () => true));
   shelf['trainer_red-gen1.png'] = 'red';

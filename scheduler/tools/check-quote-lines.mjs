@@ -69,6 +69,16 @@ expect('nothing is worked out with no miles, no days, no rate, no rates or anoth
     calculated('rental', { ...basis, rate: null }, named, q), calculated('rental', basis, null, q),
     calculated('hotel', basis, named, q), asked.length], [null, null, null, null, null, 0]);
 
+// A card fee is billing.js's fee on the quote's other lines.
+const fee = amount => ({ fee: Math.round(amount * 0.04 * 100) / 100 });
+expect('a card fee is the fee on the other lines, to the cent, and follows them until typed',
+  [calculated('card_fee', { base: 4200 }, null, q, fee), calculated('card_fee', { base: 1234.56 }, null, q, fee),
+    follows({ kind: 'card_fee', cost: 168, cost_typed: false }), follows({ kind: 'card_fee', cost: 84, cost_typed: true })],
+  [168, 49.38, true, false]);
+expect('no card fee is worked out on no other lines, or without the fee',
+  [calculated('card_fee', { base: 0 }, null, q, fee), calculated('card_fee', {}, null, q, fee), calculated('card_fee', { base: 4200 }, null, q, null)],
+  [null, null, null]);
+
 // A settled price holds.
 expect('a PO in or a trip paid in full settles its price; a deposit does not',
   [settled({ poReceived: true }), settled({ fullyPaid: true }), settled({ poReceived: false, fullyPaid: false }), settled(null)],

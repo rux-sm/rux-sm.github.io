@@ -107,11 +107,10 @@ payment is typed twice.
   of a line, and its line breaks, so the cutting the file export does for
   Desktop goes away.
 - **The card fee is a line of its own on the invoice, when the office adds
-  it,** priced by `billing.js`'s fee, because that is how the office bills
-  it; today it is typed as an Other line, which holds the trip back, so it
-  becomes a kind of quote line. It posts to an item of its own, Credit Card
-  Fee, a service on an income account, so the fees collected show beside
-  what the card processor charges.
+  it,** a Card fee quote line priced by `billing.js`'s fee on the quote's
+  other lines, because that is how the office bills it. It posts to an item
+  of its own, Credit Card Fee, a service on an income account, so the fees
+  collected show beside what the card processor charges.
 - **A line's quantity and rate go only when they make its amount to the
   cent,** because QuickBooks refuses any other and prints a rate to seven
   places; a quoted price three buses do not share evenly goes as its amount
@@ -206,9 +205,6 @@ payment is typed twice.
 
 ## Tasks
 
-- [ ] Add a Card fee kind of quote line to the Billing tab, at `billing.js`'s
-      fee on the lines above it, printed on the quote and posted to its own
-      item by `invoice.ts`.
 - [ ] Put the invoice's preview and Create on the bar menu's Invoice and the
       Billing tab's Invoices row, with the PDF filed on the trip.
 - [ ] Read invoices and payments back: the Billing tab's ask, the nightly

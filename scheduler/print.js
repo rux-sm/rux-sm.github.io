@@ -1033,7 +1033,7 @@
      line saved with no item takes its kind's name. The totals stand under
      the lines in the quote's box, this sheet's on the grey. */
   const LINE_NAMES = { rental: 'Bus rental', second_driver: 'Second driver', relief: 'Relief driver',
-    discount: 'Discount', hotel: 'Hotel', other: 'Other' };
+    discount: 'Discount', hotel: 'Hotel', card_fee: 'Card fee', other: 'Other' };
   const isDeadDiscount = l => l.kind === 'discount' && /dead miles/i.test(l.description || '');
   const usd = n => `${n < 0 ? '−' : ''}$${Math.abs(n).toLocaleString('en-US',
     { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -1096,6 +1096,11 @@
     const perDay = QL ? QL.milesADay(fig?.dayMiles, whole, dayCount) : null;
     const routeDead = Math.round(((num(model?.out?.[1]) ?? 0) + (num(model?.home?.[1]) ?? 0)) * 100) / 100;
     const calculated = l => {
+      // A typed card fee beside the fee on the other lines printed.
+      if (l.kind === 'card_fee') {
+        const base = lines.reduce((n, o) => (o.kind === 'card_fee' ? n : n + (num(o.amount) ?? (num(o.cost) ?? 0) * (num(o.quantity) ?? 1))), 0);
+        return QL && l.cost_typed ? QL.calculated('card_fee', { base: Math.round(base * 100) / 100 }) : null;
+      }
       if (!QL?.priced(l.kind) || !l.cost_typed || (l.kind !== 'relief' && (split ? l.leg !== wordOf(trip, leg) : wordOf(trip, leg) !== 'outbound'))) return null;
       const saved = num(l.dead_miles) ?? 0;
       const dead = saved > 0 ? (Math.round(saved) !== Math.round(routeDead) ? saved : routeDead) : 0;

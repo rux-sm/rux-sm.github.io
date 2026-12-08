@@ -309,6 +309,15 @@ expect('a long description is cut to what QuickBooks keeps',
 expect('relief and second drivers both post to the additional driver\'s item',
   invoiceOf(quoteTrip({ trip_quote_lines: [qline('relief', 1, 100, 100), qline('second_driver', 1, 100, 100, { position: 1 })] }), quote, ITEMS, '2026-12-07')
     .lines?.map(l => l.itemId), ['20', '20']);
+const CARD = { ...ITEMS, items: { ...ITEMS.items, card_fee: { id: '30', name: 'Credit Card Fee' } } };
+built = invoiceOf(quoteTrip({ quoted_price: 4368, trip_quote_lines: [qline('rental', 3, 1400, 4200),
+  qline('card_fee', 1, 168, 168, { position: 1, item: 'Credit Card Fee', description: '4% credit card processing fee.' })] }), quote, CARD, '2026-12-07');
+expect('a card fee is a line of its own on its own item',
+  [built.invoice?.Line?.[1]?.SalesItemLineDetail, built.invoice?.Line?.[1]?.Description, built.total],
+  [{ ItemRef: { value: '30' }, Qty: 1, UnitPrice: 168 }, '4% credit card processing fee.', 4368]);
+expect('a card fee with no item chosen is held back, as a company with no Credit Card Fee item has none',
+  invoiceOf(quoteTrip({ trip_quote_lines: [qline('card_fee', 1, 168, 168)] }), quote, ITEMS, '2026-12-07'),
+  { held: 'no QuickBooks item is chosen for card fee lines' });
 
 expect('a customer not linked to QuickBooks is held back',
   invoiceOf(quoteTrip({ customers: { name: 'Invented Unified School District', qb_id: null } }), quote, ITEMS, '2026-12-07'),

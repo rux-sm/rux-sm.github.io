@@ -2,8 +2,9 @@
    quote-lines.js — WHEN A QUOTE LINE'S COST IS THE CALCULATOR'S
    --------------------------------------------------------------------------
    The one copy of the rule for a Billing line's cost. The calculator prices
-   three kinds of line: a bus rental, a second driver and a relief driver.
-   Such a line follows the calculator, its cost worked out again whenever what
+   three kinds of line: a bus rental, a second driver and a relief driver;
+   and a card fee is `billing.js`'s fee on the quote's other lines. Such a
+   line follows the calculator, its cost worked out again whenever what
    it is priced from changes, until a figure is typed in its Cost; only that
    makes a typed price. So its window opens with Cost empty, and Done with
    nothing typed leaves it following. Any other line has the cost it was
@@ -19,7 +20,7 @@
 (() => {
   'use strict';
 
-  const PRICED = ['rental', 'second_driver', 'relief'];
+  const PRICED = ['rental', 'second_driver', 'relief', 'card_fee'];
   const priced = kind => PRICED.includes(kind);
   // Whether a line's cost is the calculator's to set.
   const follows = line => priced(line?.kind) && !line.cost_typed;
@@ -63,9 +64,12 @@
      rates; null where the leg has no miles or days yet, or the line is not
      the calculator's. Billing prices a line with it, and the Detailed
      itinerary prints it beside a typed price. A relief driver is the flat
-     charge, whatever the trip. */
-  const calculated = (kind, basis, named, q = window.Rux?.quote) => {
+     charge, whatever the trip. A card fee is `fee`, `billing.js`'s
+     `cardCharge`, on `basis.base`, the quote's other lines added up, so it
+     is the fee on the quoted price before the fee. */
+  const calculated = (kind, basis, named, q = window.Rux?.quote, fee = window.SchedulerBilling?.cardCharge) => {
     if (kind === 'relief') return Number.isFinite(named?.driver_relief_flat) ? named.driver_relief_flat : null;
+    if (kind === 'card_fee') return fee && Number.isFinite(basis?.base) && basis.base > 0 ? fee(basis.base).fee : null;
     const perDay = basis?.perDay;
     if (!q || !named || !basis.days || !(perDay?.reduce((a, b) => a + b, 0) > 0)) return null;
     let amount = null;

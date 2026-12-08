@@ -6557,6 +6557,8 @@
     { kind: 'relief', label: 'Relief driver', item: "Addt'l Driver", description: 'Relief driver.' },
     { kind: 'discount', label: 'Discount', item: 'Deductions', description: 'Discount approved by manager.' },
     { kind: 'hotel', label: 'Hotel', item: 'Hotel', description: 'Hotel room for the drivers.' },
+    { kind: 'card_fee', label: 'Card fee', item: 'Credit Card Fee',
+      description: `${window.SchedulerBilling.cardFeeWords} credit card processing fee.` },
     { kind: 'other', label: 'Other', item: '', description: '' },
   ];
   const lineKind = kind => LINE_KINDS.find(k => k.kind === kind) ?? LINE_KINDS.at(-1);
@@ -6877,7 +6879,12 @@
   // extra driver; null where the leg has no miles or days yet.
   /* A rental counts dead miles only once they are turned on, from the line's
      window or the calculator: the route's, or a figure typed over them. */
+  /* A card fee is priced from the quote's other lines added up, the line
+     itself and the one it is a copy of left out. */
   function lineBasis(l) {
+    if (l.kind === 'card_fee') {
+      return { base: round2(linePending.reduce((n, o) => (o.kind === 'card_fee' || o === l || o === l.was ? n : n + (lineAmount(o) ?? 0)), 0)) };
+    }
     const f = legFigures(l.leg, lineRoute(l));
     const dead = !l.deadOn ? 0 : l.deadTyped ? Number(l.dead_miles) || 0 : f.dead;
     return { miles: f.miles, perDay: f.perDay, dead, days: f.days, rate: l.rate ?? defaultRate() };
@@ -6922,7 +6929,9 @@
       }
     }
     const held = window.SchedulerQuoteLines.settled(billingNow());
-    for (const l of linePending) {
+    // A card fee goes last, on the other lines as they now stand.
+    const fee = l => l.kind === 'card_fee';
+    for (const l of [...linePending.filter(l => !fee(l)), ...linePending.filter(fee)]) {
       if (!window.SchedulerQuoteLines.priced(l.kind)) continue;
       const b = lineBasis(l);
       const key = JSON.stringify(b);
@@ -6932,7 +6941,7 @@
       if (cost !== money(String(l.cost ?? ''))) moved = true;
       l.cost = cost;
       l.basis = key;
-      if (l.kind !== 'relief') l.miles = b.miles;
+      if (l.kind === 'rental' || l.kind === 'second_driver') l.miles = b.miles;
       if (l.kind === 'rental') {
         l.dead_miles = b.dead;
         l.rate = b.rate;
@@ -7104,7 +7113,10 @@
       const b = lineBasis(line);
       const calc = calcCost(line, b);
       costField.querySelector('input').placeholder = calc === null ? '' : usdCents(calc);
-      costHelp.textContent = k === 'relief'
+      costHelp.textContent = k === 'card_fee'
+        ? (calc === null ? `Left blank, the cost is ${window.SchedulerBilling.cardFeeWords} of the other lines once they have a cost.`
+          : `Left blank, the cost is ${window.SchedulerBilling.cardFeeWords} of the other lines' ${usdCents(b.base)}: ${usdCents(calc)}.`)
+        : k === 'relief'
         ? (calc === null ? 'Left blank, the cost is the rates page\'s relief charge.' : `Left blank, the cost is the rates page's relief charge: ${usdCents(calc)}.`)
         : calc === null
           ? 'Left blank, the cost is worked out once the trip has miles and dates.'
@@ -17300,8 +17312,8 @@
     if (q.discount > 0) made.push(line('discount', { cost: -round2(q.discount), cost_typed: true }));
     if (q.other > 0) made.push(line('other', { description: 'Other charges.', cost: round2(q.other), cost_typed: true }));
 
-    // The leg's lines now, all but the hotel, which the new ones replace.
-    const mine = l => l.kind !== 'hotel' && (leg === null || (l.leg ?? 'outbound') === leg);
+    // The leg's lines now, all but the hotel and the card fee, which the new ones replace.
+    const mine = l => l.kind !== 'hotel' && l.kind !== 'card_fee' && (leg === null || (l.leg ?? 'outbound') === leg);
     const now = linePending.filter(mine);
     const quoted = linePending.length ? null : money(document.getElementById('scheduler-f-quoted')?.value ?? '');
 

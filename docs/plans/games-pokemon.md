@@ -309,6 +309,5 @@ None open.
       copy of it first.
 - [ ] The trainer card in the pane.
 - [ ] Prove a trade on copies of real saves, then add the pair to
-      `PROVED` in `games/pokemon/app.js`: HeartGold with Platinum once
-      Platinum holds a Pokémon; each other pair once a save of it is
-      carried.
+      `PROVED` in `games/pokemon/app.js`: each pair not proved yet,
+      once a save of each of its games is carried.

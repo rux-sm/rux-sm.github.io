@@ -80,7 +80,7 @@
     ['Diamond', 'Pearl', 'Platinum', 'HeartGold', 'SoulSilver'], ['Black', 'White', 'Black 2', 'White 2'], ['X', 'Y']];
   // The pairs of games a trade is proved on, each by a copy of a real save
   // of both played after the trade; only these are offered.
-  const PROVED = new Set(['Black and Black 2', 'Crystal and Red']);
+  const PROVED = new Set(['Black and Black 2', 'Crystal and Red', 'HeartGold and Platinum']);
   const trades = (a, b) => TRADES.some(g => g.includes(a) && g.includes(b)) && PROVED.has([a, b].sort().join(' and '));
 
   const icon = (name, size = 16) => {

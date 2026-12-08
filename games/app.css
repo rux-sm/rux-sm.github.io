@@ -292,21 +292,26 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 @media (prefers-reduced-motion: reduce) { .games-picker__console:is(.games-kit--setting, .games-kit--keeping) > *, :is(.games-kit--setting, .games-kit--keeping) .games-option > * { animation: none; } }
 /* THE PLAYLISTS, under the consoles and their own label: a row each, 64px
    tall, 8px in from the pane's edges as the consoles' tiles are, its
-   corners the theme's for an item, its picture 48px tall, the consoles'
-   32px canvas at their one and a half times, and 56px wide, room for the
-   widest console's drawing, with those corners, beside its name, in the body's 16px.
+   corners the theme's for an item, its picture a 48px square, the consoles'
+   32px canvas at their one and a half times, in the middle of the 56px the
+   widest console's drawing takes, so its name starts where theirs do, with
+   those corners, beside its name, in the body's 16px.
    A row takes Carbon's hover for a ghost button under the pointer;
    the chosen one stands on the selected layer. One holding no games is
    chosen as any other, and says over the wall how a game is put in. A playlist's menu is the wall's, at the end of the row over
    its covers while it is chosen, where there is the room. */
 .games-lists { list-style: none; padding-inline: var(--rux-spacing-03); }
-/* A row cuts its fill at its corners; its picture fills its square. A name's field stands in a row's place, and Delete asks across
+/* A row cuts its fill at its corners. A picture uploaded for a playlist
+   shows whole in its square, on the square's fill where it is not square
+   itself; a game's fan art standing in fills the square. A name's field stands in a row's place, and Delete asks across
    the row, its words taking what room its two buttons leave. New, a plus,
    stands flush at the end of the playlists' label. */
 .games-lists__row { display: flex; align-items: stretch; border-radius: var(--frame-radius-item, 0px); overflow: hidden; }
 .games-lists__row:has(> .games-list[aria-pressed="true"]) { background: var(--rux-layer-selected); }
 .games-lists__row > .games-list { flex: 1; inline-size: auto; min-inline-size: 0; }
 .games-list__icon img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.games-list__icon img.games-list__own { object-fit: contain; }
+.games-lists .games-list__icon { inline-size: 3rem; margin-inline: var(--rux-spacing-02); }
 .games-lists__field { min-block-size: var(--games-row); display: grid; align-items: center; }
 .games-pane__move { flex: none; }
 .games-list { inline-size: 100%; min-block-size: var(--games-row); display: flex; align-items: center; gap: var(--rux-spacing-04); padding: var(--rux-spacing-03); background: transparent; border: 0; border-radius: 0; color: var(--rux-text-primary); font: inherit; text-align: start; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }

@@ -789,7 +789,7 @@
     const mark = el('span', 'games-list__icon');
     const first = pictureOf(p);
     if (ownArt.has(p.id)) {
-      const img = Object.assign(el('img'), { alt: '', decoding: 'async' });
+      const img = Object.assign(el('img', 'games-list__own'), { alt: '', decoding: 'async' });
       R.data.pictureUrl(ownArt.get(p.id)).then(url => { img.src = url; }, () => img.replaceWith(iconOf('#m-list')));
       mark.append(img);
     } else if (first) mark.append(R.backdrop(first, () => mark.append(iconOf('#m-list')))); else mark.append(iconOf('#m-list'));

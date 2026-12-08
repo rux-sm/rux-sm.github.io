@@ -76,10 +76,27 @@ button.games-pk-slot--awaited { cursor: pointer; }
 .games-pk-words { margin-block-start: var(--rux-spacing-05); }
 .games-pk-words:empty { display: none; }
 
-/* A SAVE'S ROW shows its party's first Pokémon in its picture's place, at
-   the picture's own size, on the pane with no fill behind; a save with no
-   party, or no picture, shows a mark there the same way. The bar's square
-   holds the same, in its middle. */
+/* A SAVE'S ROW: its game's cover, its name and its trainer's, and the
+   player at the end; under them its party, the six as wide as the row, and
+   under that its badges, time and Pokémon caught. Under 56rem the row is
+   the cover and the name alone, as the rows across the top are. */
+.games-pk-save { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; grid-template-areas: "cover main player" "party party party" "facts facts facts"; align-items: center; column-gap: var(--rux-spacing-04); row-gap: var(--rux-spacing-02); padding-block: var(--rux-spacing-04); }
+.games-pk-save__cover { grid-area: cover; display: block; }
+.games-pk-save .games-row__main { grid-area: main; }
+.games-pk-save__player { grid-area: player; display: grid; place-items: center; block-size: 3.5rem; }
+.games-pk-save__player img { max-block-size: 100%; inline-size: auto; image-rendering: pixelated; }
+.games-pk-save__party { grid-area: party; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); justify-items: center; min-block-size: 2.75rem; }
+.games-pk-save__party img { inline-size: 4.25rem; block-size: 3.5rem; max-inline-size: none; margin: -.5rem -1rem -.625rem; image-rendering: pixelated; }
+.games-pk-save__facts { grid-area: facts; }
+@media (max-width: 55.98rem) {
+  .games-pk-picker .games-pk-save { display: flex; padding-block: var(--rux-spacing-03); }
+  .games-pk-save .games-pk-save__cover { inline-size: 2rem; }
+  .games-pk-save .games-pk-save__player, .games-pk-save .games-pk-save__party { display: none; }
+}
+
+/* A BANK'S ROW shows a mark in its picture's place, on the pane with no
+   fill behind. The bar's square holds the chosen save's first Pokémon, at
+   its picture's own size, in its middle. */
 .games-pk-lead { background: none; overflow: visible; }
 .games-pk-lead img { inline-size: auto; block-size: auto; image-rendering: pixelated; }
 .games-pk-foot { display: grid; place-items: center; color: var(--rux-icon-secondary); }

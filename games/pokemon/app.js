@@ -61,7 +61,11 @@
   // A save's game is the one the site's save rules find for its path, by
   // its name in engine.js, which knows the folders and games it is proved on.
   const { FOLDERS, isSave } = R.pokemon;
-  const gameOf = (path, games, systems, titleIds) => R.pokemon.gameName(R.saveRules.at(path, games, systems, titleIds)?.game.title ?? '');
+  // A save's game in the Library, and that game's name as PKHeX gives it.
+  const gameOf = (path, games, systems, titleIds) => {
+    const entry = R.saveRules.at(path, games, systems, titleIds)?.game ?? null;
+    return { entry, game: R.pokemon.gameName(entry?.title ?? '') };
+  };
   const fileOf = s => s.file.path.split('/').pop();
   const PARTY = -1;
   // A bank's box holds thirty, and a bank at most two hundred boxes, as
@@ -322,20 +326,50 @@
     return { lines, saveChanged: s.changed, bank: b, dirty: lines.length > 0 };
   }
 
-  // THE LEFT: the saves, then the banks.
+  // THE LEFT: the saves, then the banks. A save's row is its game's cover,
+  // its name, its trainer and ID, its party as last saved, then its badges,
+  // time and Pokémon caught, with the player standing at the end. The cover
+  // and the player are made once and kept, so a row drawn again does not
+  // fetch or fade them in again.
   function saveRow(s) {
     const li = el('li', 'games-lists__row');
-    const b = el('button', 'games-list');
+    const b = el('button', 'games-list games-pk-save');
     b.type = 'button';
     b.setAttribute('aria-pressed', String(s === chosen));
-    const pic = el('span', 'games-list__icon games-pk-lead');
-    pic.append(s.lead ? face(s.lead, () => icon('#m-pets', 20)) : icon(s.open ? '#m-pets' : '#m-warning', 20));
+    const cover = el('span', 'games-pk-save__cover');
+    if (s.entry) cover.append(s.cover ??= R.cover(s.entry, 'games-cover-art'));
     const main = el('span', 'games-row__main');
-    main.append(el('span', 'games-list__name', s.game),
-      el('span', 'games-row__sub', s.open ? `${s.info.trainer} · ${time(s.info)}` : 'Not readable'));
-    b.append(pic, main);
-    if (s.open) b.addEventListener('click', () => choose(s));
-    else b.disabled = true;
+    main.append(el('span', 'games-list__name', s.game));
+    b.append(cover, main);
+    if (!s.open) {
+      main.append(el('span', 'games-row__sub', 'Not readable'));
+      b.disabled = true;
+      li.append(b);
+      return li;
+    }
+    const t = s.open.trainer();
+    const c = s.open.card();
+    main.append(el('span', 'games-row__sub', `${t.name} · ID ${String(t.id).padStart(5, '0')}`));
+    const player = el('span', 'games-pk-save__player');
+    if (s.player === undefined) {
+      const who = (PLAYERS[s.game] ?? [])[t.gender ?? 0] ?? PLAYERS[s.game]?.[0];
+      const url = who && picture(`trainer_${who}`);
+      s.player = url ? el('img') : null;
+      if (url) {
+        s.player.alt = '';
+        s.player.draggable = false;
+        url.then(address => { s.player.src = address; }, () => s.player.remove());
+      }
+    }
+    if (s.player) player.append(s.player);
+    const party = el('span', 'games-pk-save__party');
+    party.append(...s.party.map(p => face(p, () => document.createDocumentFragment())));
+    const badges = c.earned?.filter(x => x.earned).length;
+    const facts = el('span', 'games-row__sub games-pk-save__facts', [
+      badges != null && `${badges} ${badges === 1 ? 'badge' : 'badges'}`, time(s.info), c.caught != null && `${c.caught} caught`,
+    ].filter(Boolean).join(' · '));
+    b.append(player, party, facts);
+    b.addEventListener('click', () => choose(s));
     li.append(b);
     return li;
   }
@@ -2009,7 +2043,7 @@
   function take(s, open) {
     s.open?.close();
     const info = open.info();
-    Object.assign(s, { open, info, names: [...info.boxes], at: optionsOf(open), lead: info.party ? open.party()[0] : null });
+    Object.assign(s, { open, info, names: [...info.boxes], at: optionsOf(open), party: info.party ? open.party().filter(Boolean) : [], lead: info.party ? open.party()[0] : null });
   }
   async function undo() {
     if (chosen && saveChanges().changed) take(chosen, await reopen(chosen));
@@ -2326,7 +2360,7 @@
     const titleIds = await R.data.titleIds(rows);
     const files = rows
       .filter(f => isSave(f.path))
-      .map(f => ({ file: f, game: gameOf(f.path, games, all.systems, titleIds) }))
+      .map(f => ({ file: f, ...gameOf(f.path, games, all.systems, titleIds) }))
       .filter(s => s.game);
     pictures = await pictured;
     await engine;
@@ -2337,7 +2371,7 @@
       const open = await R.pokemon.open(bytes, fileOf(s));
       if (!open) return { ...s, open: null };
       const info = open.info();
-      return { ...s, bytes, open, info, names: [...info.boxes], at: optionsOf(open), lead: info.party ? open.party()[0] : null };
+      return { ...s, bytes, open, info, names: [...info.boxes], at: optionsOf(open), party: info.party ? open.party().filter(Boolean) : [], lead: info.party ? open.party()[0] : null };
     }));
     saves.sort((a, b) => (a.info?.generation ?? 99) - (b.info?.generation ?? 99) || a.game.localeCompare(b.game));
     await banked;

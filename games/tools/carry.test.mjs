@@ -6,7 +6,8 @@
 // then removed, then a game's cards:
 // one pulled out, a new save begun, the first put back, and a Mac that
 // still holds a save taken out elsewhere; then the cards of the consoles
-// whose saves are folders, and a Switch save known by its ExtraData0.
+// whose saves are folders, and a Switch save known by its ExtraData0,
+// which is none while its folder holds labels alone.
 
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -266,6 +267,14 @@ check('a GameCube card is its game\'s files on the memory card, another game\'s 
     [`${at}/0/main`]: { text: 'save', saved: '2026-01-01T00:00:00Z' },
     [`${at}/ExtraData0`]: { text: '\x41\x00\x00\x00\x00\x00\x00\x01', saved: '2026-01-01T00:00:00Z' } } });
   check('a carried Switch save stands with its game', (await w4.carry.standing(sword))?.inStep === true);
+  // A folder Ryujinx made as the game opened, with its labels alone, is no save.
+  const file = { size: 512, saved: 'x', created: 'x' };
+  const label = n => ({ rel: `${at.slice('saves/switch/'.length)}/ExtraData${n}`, systems: ['switch'], file });
+  check('a Switch save of labels alone is none, and one with data is one',
+    saveRules.group([label(0), label(1)], [sword], rules.systems, ids).length === 0
+    && saveRules.group([label(0), label(1), { rel, systems: ['switch'], file }], [sword], rules.systems, ids).length === 1);
+  const w5 = await world({ rules: rules4, games: [sword], remote: [0, 1].map(n => ({ path: `${at}/ExtraData${n}`, text: n ? 'b' : '\x41\x00\x00\x00\x00\x00\x00\x01', saved: 'x' })) });
+  check('and the game\'s Saves say it has none', !(await w5.carry.cardsFor('switch', [sword])).games.get(sword.title)?.in);
 }
 for (const [name, system] of [['Ryujinx', 'switch'], ['xemu', 'xbox']]) {
   const w2 = await world({ rules: { emulator: name, systems: { [system]: rules.systems[system] }, macSaves: { [name]: rules.macSaves[name] } } });

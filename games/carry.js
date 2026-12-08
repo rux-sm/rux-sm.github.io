@@ -363,6 +363,7 @@
       if (g) held.set(g.title, [...held.get(g.title) ?? [], f]);
     }
     for (const [title, files] of held) {
+      if (!R.saveRules.holdsProgress(files.map(f => f.path))) continue;
       const row = rows.find(c => c.game === title && c.inserted);
       of(title).in = { id: row?.id ?? null, name: row?.name ?? null, saved: lastOf(files), states: statesOf(files), saves: files.length - statesOf(files) };
     }

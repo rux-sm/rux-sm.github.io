@@ -45,6 +45,11 @@
   // title ID, has a path matched as if under its title ID.
   const saveDataOf = path => path.match(/bis\/user\/save\/([0-9a-f]{16})\//i)?.[1].toLowerCase() ?? null;
   const isExtraData = path => /bis\/user\/save\/[0-9a-f]{16}\/ExtraData0$/i.test(path);
+  // Ryujinx writes a save folder's `ExtraData` labels as a game opens, before
+  // the game saves anything, so files that are all labels hold no progress
+  // and are no save.
+  const isLabel = path => /bis\/user\/save\/[0-9a-f]{16}\/ExtraData\d+$/i.test(path);
+  const holdsProgress = paths => paths.some(p => !isLabel(p));
   const titleIdOf = bytes => (bytes?.length >= 8 ? [...bytes.slice(0, 8)].reverse().map(b => b.toString(16).padStart(2, '0')).join('') : null);
   const named = (rel, titleIds) => { const id = titleIds?.get(saveDataOf(rel)); return id ? `${id}/${rel}` : rel; };
 
@@ -111,10 +116,11 @@
       const kind = kindOf(rel);
       const name = game ? game.title : saveName(rel);
       const key = `${system}|${name}|${kind}`;
-      if (!out.has(key)) out.set(key, { system, name, game: game?.title ?? null, kind, files: [] });
+      if (!out.has(key)) out.set(key, { system, name, game: game?.title ?? null, kind, files: [], rels: [] });
       out.get(key).files.push(file);
+      out.get(key).rels.push(rel);
     }
-    return [...out.values()].map(g => ({
+    return [...out.values()].filter(g => holdsProgress(g.rels)).map(({ rels, ...g }) => ({
       ...g,
       size: g.files.reduce((a, f) => a + f.size, 0),
       created: g.files.map(f => f.created).sort()[0],
@@ -136,7 +142,7 @@
     return m.game ? m : null;
   };
 
-  const api = { SAVE_FILE, kindOf, saveName, saveDataOf, isExtraData, titleIdOf, RULES, SAYS_ORPHANS, match, group, systemsOf, at };
+  const api = { SAVE_FILE, kindOf, saveName, saveDataOf, isExtraData, holdsProgress, titleIdOf, RULES, SAYS_ORPHANS, match, group, systemsOf, at };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.Emu = Object.assign(root.Emu || {}, { saveRules: api });
 })(typeof window === 'object' ? window : globalThis);

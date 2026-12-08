@@ -160,7 +160,7 @@
       bus: numberOf(a),
       mine: a === mine || rides.includes(a),
       people: aboard(a).filter(d => String(d.driver_id) !== String(driverId)).map(d => ({
-        name: d.drivers?.short_name || d.drivers?.name || '',
+        name: d.drivers?.name || d.drivers?.short_name || '',
         role: roleKey(d.role),
         phone: clean(d.drivers?.phone),
       })),

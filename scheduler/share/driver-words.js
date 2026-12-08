@@ -37,7 +37,7 @@
     wentWrong: 'Something went wrong',
 
     // The screens: home, which is My trips, a trip, and My documents.
-    myTrips: 'My trips',
+    myTrips: 'All trips',
     myDocuments: 'My documents',
     allSigned: 'Everything is signed',
     needsAnswer: 'Needs answer',
@@ -69,7 +69,7 @@
     map: 'Map',
     directionsTo: place => `Directions to ${place}`,
 
-    contact: 'Contact',
+    contact: 'Trip contact',
     backup: 'Backup',
     noName: 'No name given',
     call: 'Call',
@@ -165,7 +165,7 @@
     noTripsText: 'Los viajes nuevos aparecerán aquí cuando despacho te los asigne.',
     wentWrong: 'Algo salió mal',
 
-    myTrips: 'Mis viajes',
+    myTrips: 'Todos los viajes',
     myDocuments: 'Mis documentos',
     allSigned: 'Todo está firmado',
     needsAnswer: 'Por responder',
@@ -196,7 +196,7 @@
     map: 'Mapa',
     directionsTo: place => `Cómo llegar a ${place}`,
 
-    contact: 'Contacto',
+    contact: 'Contacto del viaje',
     backup: 'Respaldo',
     noName: 'Sin nombre',
     call: 'Llamar',

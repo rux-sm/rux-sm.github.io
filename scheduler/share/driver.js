@@ -471,29 +471,35 @@
       screen.appendChild(plan);
     }
 
-    /* WHO TO CALL: the leg's contact, alone. The rest of its contacts as
-       Backup and the crew by their role, the driver's own bus first and
-       another bus's crew saying which bus, wait behind a button. */
+    /* WHO TO CALL: the main trip contact and everyone riding this driver's
+       bus are visible together. Other trip contacts and buses stay behind
+       More contacts, where the label and count make the hidden list clear. */
     const people = [
-      ...l.contacts.map((c, i) => person(i ? w.backup : w.contact, c.name || w.noName, c.phone ? phone(c.phone) : '', c.phone)),
-      ...l.crew.flatMap(bus => bus.people.map(p => person(
-        [w.crewRole[p.role], bus.mine ? '' : (bus.bus ? w.bus(bus.bus) : w.busNotSet)].filter(Boolean).join(' · '),
-        p.name || w.crewMember, p.phone ? phone(p.phone) : '', p.phone))),
+      ...l.contacts.map((c, i) => ({
+        primary: i === 0,
+        element: person(i ? w.backup : w.contact, c.name || w.noName, c.phone ? phone(c.phone) : '', c.phone),
+      })),
+      ...l.crew.flatMap(bus => bus.people.map(p => ({
+        primary: bus.mine,
+        element: person(
+          [w.crewRole[p.role], bus.mine ? '' : (bus.bus ? w.bus(bus.bus) : w.busNotSet)].filter(Boolean).join(' · '),
+          p.name || w.crewMember, p.phone ? phone(p.phone) : '', p.phone),
+      }))),
     ];
     if (people.length) {
       const calls = el('div', 'rux--stack-vertical rux--stack-scale-3');
-      people.forEach((p, i) => { p.hidden = i >= 1; });
-      calls.appendChild(rows(...people));
-      if (people.length > 1) {
-        const all = w.showEveryone(people.length);
-        const more = el('button', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm', all);
+      const hidden = people.filter(p => !p.primary);
+      hidden.forEach(p => { p.element.hidden = true; });
+      calls.appendChild(rows(...people.map(p => p.element)));
+      if (hidden.length) {
+        const more = el('button', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm', w.moreContacts(hidden.length));
         more.type = 'button';
         more.setAttribute('aria-expanded', 'false');
         more.addEventListener('click', () => {
           const open = more.getAttribute('aria-expanded') !== 'true';
           more.setAttribute('aria-expanded', String(open));
-          people.forEach((p, i) => { if (i >= 1) p.hidden = !open; });
-          more.textContent = open ? w.showLess : all;
+          hidden.forEach(p => { p.element.hidden = !open; });
+          more.textContent = open ? w.showLess : w.moreContacts(hidden.length);
         });
         calls.appendChild(el('div')).appendChild(more);
       }

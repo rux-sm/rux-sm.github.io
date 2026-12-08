@@ -1857,7 +1857,7 @@ const window = {};
     text: 'Text',
     callName: name => `Call ${name}`,
     textName: name => `Text ${name}`,
-    showEveryone: n => `Show everyone (${n})`,
+    moreContacts: n => `More contacts (${n})`,
     showLess: 'Show less',
 
     itinerary: 'Itinerary',
@@ -1984,7 +1984,7 @@ const window = {};
     text: 'Mensaje',
     callName: name => `Llamar a ${name}`,
     textName: name => `Mandar mensaje a ${name}`,
-    showEveryone: n => `Ver a todos (${n})`,
+    moreContacts: n => `Más contactos (${n})`,
     showLess: 'Ver menos',
 
     itinerary: 'Itinerario',

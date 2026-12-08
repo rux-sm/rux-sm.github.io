@@ -134,6 +134,29 @@ const scan = {
   check('a title with commas, brackets and an ampersand is deleted', w.tables.emu_games.length === 0, w.asked.at(-1).query);
 }
 
+// The bin: a save 30 days in it goes, with its files and the bytes no
+// other file has; a younger one, and one not in the bin, stay.
+{
+  const now = Date.parse('2026-12-31T00:00:00Z');
+  const ago = days => new Date(now - days * 864e5).toISOString();
+  const s = c => c.repeat(40);
+  const w = world({
+    emu_cards: [{ id: 'old', binned_at: ago(31) }, { id: 'new', binned_at: ago(3) }, { id: 'kept', binned_at: null }],
+    emu_files: [{ path: 'cards/old/saves/gb/A.sav', sha1: s('a') }, { path: 'cards/old/saves/gb/A.sav', sha1: s('b') },
+      { path: 'cards/old/saves/gb/states/A.ss1', sha1: s('c') }, { path: 'cards/new/saves/gb/A.sav', sha1: s('d') },
+      { path: 'saves/gb/A.sav', sha1: s('c') }],
+  });
+  for (const x of 'abcd') w.objects.set(s(x), 'bytes');
+  const held = [{ path: 'cards/old/saves/gb/A.sav', sha1: s('b') }, { path: 'cards/old/saves/gb/states/A.ss1', sha1: s('c') },
+    { path: 'cards/new/saves/gb/A.sav', sha1: s('d') }, { path: 'saves/gb/A.sav', sha1: s('c') }];
+  const gone = await scanSave.emptyBin(scanSave.restDb({ url, key: KEY, fetch: w.fetch }), held, now);
+  const t = w.tables;
+  check('the bin empties the save 30 days in it, alone', gone === 1 && t.emu_cards.map(c => c.id).join() === 'new,kept', t.emu_cards);
+  check('its files go, every copy of them', !t.emu_files.some(f => f.path.startsWith('cards/old/')) && t.emu_files.length === 2, t.emu_files);
+  check('bytes no other file has go', !w.objects.has(s('a')) && !w.objects.has(s('b')), [...w.objects.keys()]);
+  check('bytes another file has stay', w.objects.has(s('c')) && w.objects.has(s('d')), [...w.objects.keys()]);
+}
+
 // The files every Mac is given: which differ, and putting them in Supabase.
 {
   const held = [

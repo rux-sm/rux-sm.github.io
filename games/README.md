@@ -66,8 +66,8 @@ page shows them. `brand/saves/` holds each kind of save, named for the word a co
 runs it. It runs `scan.js`, which reads every game in the server's roms folder
 and the BIOS in its bios folder, and saves the scan to Supabase: every game and
 save, leaving rux's notes, moving the notes of a game the organize tool renamed and its place in every playlist,
-removing what is no longer there, and each BIOS, key, firmware and installer
-Supabase lacks. It keeps each game's pictures, covers, screenshots, logo, fan art, manual and clip,
+removing what is no longer there, and each BIOS, key, firmware and installer Supabase lacks.
+It deletes the saves 30 days in the Library's bin, with their files and the bytes no other file has. It keeps each game's pictures, covers, screenshots, logo, fan art, manual and clip,
 rux's own from the games folder's folder of that name or fetched once from ScreenScraper, else
 libretro, and puts them in Supabase. Each game `emu_info` lacks it looks up the same way for its
 year, genre, developer, publisher, players and description. It

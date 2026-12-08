@@ -43,7 +43,6 @@ None open.
 
 ## Tasks
 
-- [ ] The nightly scan emptying saves 30 days in the bin.
 - [ ] A save's note.
 - [ ] A Pokémon save's trainer, badges and party on its row.
 - [ ] Earlier copies, and bringing one back as a new save.

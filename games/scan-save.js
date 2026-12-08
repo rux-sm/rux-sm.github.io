@@ -7,7 +7,8 @@
    `givenChanged` says which BIOS, key, firmware and installer files the
    server holds that Supabase lacks or holds another copy of, and `putGiven`
    puts them there, an installer in place of its emulator's older one;
-   `putFile` and `dropFile` are one file in and out of Supabase.
+   `putFile` and `dropFile` are one file in and out of Supabase, and
+   `emptyBin` deletes the saves 30 days in the Library's bin.
    `fetchPicture` is one of a game's pictures, from its ScreenScraper entry,
    `ssGame`, else libretro's thumbnails, `fetchArt`; `artChanged` says which
    pictures the server keeps that Supabase lacks or no longer needs, and
@@ -155,6 +156,20 @@
     for (const sha1 of new Set(rows.map(r => r.sha1).filter(Boolean))) {
       if (!(await db.used(sha1))) await db.unload(sha1);
     }
+  }
+
+  // The saves 30 days in the Library's bin, in every account, deleted for
+  // good: each file under cards/<its id>/, as `held`, emu_files_now's rows,
+  // lists them, with the bytes no other file has, then its row. How many went.
+  const BIN_DAYS = 30;
+  async function emptyBin(db, held, now = Date.now()) {
+    const due = (await db.rows('emu_cards', 'id,binned_at'))
+      .filter(c => c.binned_at && now - Date.parse(c.binned_at) >= BIN_DAYS * 864e5);
+    for (const c of due) {
+      for (const f of held.filter(r => r.path.startsWith(`cards/${c.id}/`))) await dropFile(db, f.path);
+      await db.remove('emu_cards', { id: c.id });
+    }
+    return due.length;
   }
 
   // The files every Mac is given that a scan found, each BIOS, key, firmware
@@ -735,7 +750,7 @@
     };
   }
 
-  const api = { DRIVE, rowOf, saveRowOf, changes, rowsOf, save, putFile, dropFile, givenChanged, installs, plainVersion, keptVersion, askJson, newestOf, putGiven,
+  const api = { DRIVE, rowOf, saveRowOf, changes, rowsOf, save, putFile, dropFile, BIN_DAYS, emptyBin, givenChanged, installs, plainVersion, keptVersion, askJson, newestOf, putGiven,
     ART, ART_AT, ART_ASKING, PICTURE, PICTURES, artKey, artNames, fetchArt, artChanged, putArt,
     POKEMON, pokemonRelease, pokemonList, CARD, CARD_NAMES, cardList, keepPokemon,
     SS_AT, SS_SYSTEMS, ssGame, endingOf, fetchPicture, ssFacts,

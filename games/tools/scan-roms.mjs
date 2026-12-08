@@ -165,6 +165,8 @@ await scanSave.putGiven(db, given, {
 
 const change = scanSave.changes(scan, games, saves);
 await scanSave.save(db, scanSave.rowsOf(scan, change, { newest }));
+// The saves 30 days in the Library's bin go for good.
+const binned = await scanSave.emptyBin(db, held);
 // The pictures: each game's, each folder of scanSave.PICTURES in turn. Each
 // is rux's own picture in the games folder's folder of that name, else the
 // one kept in the cache, fetched now where the cache has none or holds one
@@ -333,7 +335,8 @@ try {
 const counts = [...Object.entries(change).filter(([, list]) => list.length).map(([k, list]) => `${list.length} ${k}`),
   ...(given.length ? [`${given.length} files every Mac is given put in Supabase`] : []),
   ...pictures,
-  ...(looked ? [`${looked} ${looked === 1 ? 'game' : 'games'} looked up`] : [])];
+  ...(looked ? [`${looked} ${looked === 1 ? 'game' : 'games'} looked up`] : []),
+  ...(binned ? [`${binned} ${binned === 1 ? 'save' : 'saves'} deleted from the bin`] : [])];
 console.log(`${new Date().toISOString()} ${scan.games.length} games, ${scan.saves.length} saves on the server; ${counts.join(', ') || 'nothing changed'}`
   + (unanswered.length ? `; no newest version from ${unanswered.join(', ')}` : '')
   + (unasked ? `; ScreenScraper or libretro did not answer, so ${unasked} ${unasked === 1 ? 'picture waits' : 'pictures wait'} for tomorrow` : '')

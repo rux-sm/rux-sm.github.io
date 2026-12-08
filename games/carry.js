@@ -18,7 +18,8 @@
    and those out; `takeOut` pulls a game's card: its files copied under
    cards/<its id>/, taken off this Mac to the Trash and marked taken out in
    Supabase, so the next Play starts a new save; `putIn` takes out the one
-   that is in and brings another back; `rename` names one. A carry takes a
+   that is in and brings another back; `rename` names one, and `duplicate`
+   copies one as a new card, out, the bytes kept once. A carry takes a
    save off a Mac where Supabase says it was taken out and the Mac's is a
    copy Supabase keeps, so a card pulled out on one Mac is not carried back
    up from another. `keepCard` keeps a save as it stands as a card, out,

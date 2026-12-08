@@ -45,8 +45,6 @@ None open.
 
 ## Tasks
 
-- [ ] A menu on each save's row, with Rename moved into it.
-- [ ] Duplicate.
 - [ ] The `emu_cards` columns for the bin and the note, applied on a yes.
 - [ ] Delete to the bin and bringing a save back from it.
 - [ ] The nightly scan emptying saves 30 days in the bin.

@@ -18462,8 +18462,8 @@
       .sort((a, b) => (String(a.id) === bar.dataset.assignmentId ? -1 : String(b.id) === bar.dataset.assignmentId ? 1
         : (a.position ?? 0) - (b.position ?? 0)));
     /* Each driver's leg as a text to them says it, in the Driver week info's
-       wording: their day, bus, role and spot or swap, the leg's towns and its
-       newest itinerary. Today is the office's, in Chicago. The leg's saved
+       wording: their day, bus, role and spot or swap, and the leg's towns.
+       Today is the office's, in Chicago. The leg's saved
        days and every route's stops come through the shape rule, and a split
        trip's pickup is every leg after the first. */
     const driverText = window.SchedulerDriverText;
@@ -18491,7 +18491,6 @@
         partner: partner ? (partner.short_name || partner.name) : '',
         from: legPickup.address || legPickup.name,
         to: inbound ? (legBack.address || legBack.name || '') : trip.destination, toYard: inbound,
-        itinerary: legItinerary(trip, a.route_id || leg)?.id || '',
       };
     };
     const changesOf = (c, lang) => window.SchedulerDriverJob?.changesSince(trip, leg, c.driverId, c.row,
@@ -18505,7 +18504,7 @@
         return {
           name: c.who.name, role: c.label, driverId: c.driverId, phone: c.who.phone || null, chat: chatOf(c.who, docked),
           bus: a.bus_id != null ? panelIndex.buses.get(a.bus_id)?.number ?? null : null,
-          reminder: job && driverText.reminder(first, job, officeToday, c.who.language),
+          reminder: job && (link => driverText.reminder(first, job, officeToday, link, c.who.language)),
           // The driver's own row on this bus, which keeps whether they were reminded.
           seat: (a.trip_drivers || []).find(d => String(d.driver_id) === String(c.driverId) && (d.role || 'driver') === c.role) ?? null,
           // What the driver said no to, or what changed since they said yes, as driver-job.js reads it.
@@ -18752,53 +18751,48 @@
     for (const p of people) {
       if (p.email) hand(p, toEmail, { label: `Email ${p.name}`, words: 'Email', icon: '#m-mail', run: goTo(`mailto:${p.email}`, offer('Emailed', p.name)) });
     }
-    /* Tell takes Remind's place while the leg changed for a driver since they
-       accepted it: a text of what changed and the leg as it stands, with their
-       link where it is live and carries this leg, asked for as the window
-       opens so the text is ready on the press. It is typed in or copied as a
-       reminder is, and then the board asks to mark them told. */
+    /* Remind and Tell use the driver's live assignments page. The trip must
+       be on that page before either message can go. Fetch the link while the
+       Contacts window is open, so it is ready when dispatch presses send. */
     const linkOf = p => (client ? client.rpc('get_driver_schedule_share_for_driver', { p_driver_id: p.driverId }) : Promise.resolve({}))
       .then(({ data: s, error }) => (!error && s?.token && (!s.expiresAt || new Date(s.expiresAt) > new Date())
         && (s.assignmentRefs || []).some(r => String(r.tripId) === String(trip.id)
           && (r.legId ? String(r.legId) === String(leg) : (r.leg || 'outbound') === word))
         ? driverText.DRIVER_LINK + encodeURIComponent(s.token) : ''), () => '');
-    /* Remind opens a text to the driver with their reminder typed in, in
-       their WhatsApp conversation or the number's own app; to the office's
-       Google Messages conversation, which takes no text, it copies the
-       reminder first to paste. Tell does the same with the changes. */
-    const send = (p, it) => { if (p.seat?.id) sends.set(String(p.seat.id), it); hand(p, toRemind, it); };
     for (const p of drivers) {
       // Departures' Dismiss, which clears the changes with the list shut.
       if (p.tell?.length && p.seat?.id) sends.set(`dismiss:${p.seat.id}`, { run: () => askDismiss(p, show) });
-      if (p.news) {
-        const text = linkOf(p).then(p.news);
-        const asTell = { label: `Tell ${p.name}`, words: 'Tell', icon: '#m-notification_important' };
-        if (p.chat) {
-          send(p, { ...asTell, run: async () => {
-            const words = await text;
-            if (!p.chat.takesText && await copyText(words)) toast('success', 'Changes copied', `Paste them in ${p.name}'s conversation.`);
-            closeContacts();
-            window.open(p.chat.link(words), '_blank', 'noopener');
-            void askTold(p, show);
-          } });
-        } else if (p.phone) {
-          send(p, { ...asTell, run: async () =>
-            goTo(`sms:${dial(p.phone)}${apple ? '&' : '?'}body=${encodeURIComponent(await text)}`, () => void askTold(p, show))() });
-        }
-        continue;
-      }
-      if (!p.reminder) continue;
-      if (p.chat) {
-        send(p, { label: `Remind ${p.name}`, words: 'Remind', icon: '#m-notifications', run: async () => {
-          if (!p.chat.takesText && await copyText(p.reminder)) toast('success', 'Reminder copied', `Paste it in ${p.name}'s conversation.`);
+      const message = p.news || p.reminder;
+      if (!message || (!p.chat && !p.phone)) continue;
+      const link = linkOf(p);
+      const words = p.news ? 'Tell' : 'Remind';
+      const action = {
+        label: `${words} ${p.name}`,
+        words,
+        icon: p.news ? '#m-notification_important' : '#m-notifications',
+        run: async () => {
+          const url = await link;
+          if (!url) {
+            toast('warning', 'The assignments link is unavailable.', `Open Send trips for ${p.name} and check that this trip is on their page.`);
+            return;
+          }
+          const text = message(url);
+          const confirmDriverMessage = () => { void (p.news ? askTold(p, show) : askReminded(p)); };
+          if (!p.chat) {
+            goTo(`sms:${dial(p.phone)}${apple ? '&' : '?'}body=${encodeURIComponent(text)}`, confirmDriverMessage)();
+            return;
+          }
+          if (!p.chat.takesText) {
+            if (!(await copyText(text))) return;
+            toast('success', p.news ? 'Changes copied' : 'Reminder copied', `Paste the message in ${p.name}'s conversation.`);
+          }
           closeContacts();
-          window.open(p.chat.link(p.reminder), '_blank', 'noopener');
-          void askReminded(p);
-        } });
-      } else if (p.phone) {
-        send(p, { label: `Remind ${p.name}`, words: 'Remind', icon: '#m-notifications',
-          run: goTo(`sms:${dial(p.phone)}${apple ? '&' : '?'}body=${encodeURIComponent(p.reminder)}`, () => void askReminded(p)) });
-      }
+          window.open(p.chat.link(text), '_blank', 'noopener');
+          confirmDriverMessage();
+        },
+      };
+      if (p.seat?.id) sends.set(String(p.seat.id), action);
+      hand(p, toRemind, action);
     }
     const asked = press && sends.get(String(press));
     if (asked) { asked.run(); return; }

@@ -157,12 +157,14 @@ expect('a seat not confirmed, or with no kept view, says nothing',
 // The text that tells a driver, by an invented co-driver's leg.
 const Text = window.SchedulerDriverText;
 const told = { trip: { trip_type: 'one_way' }, leg: 'outbound', role: 'co-driver', start: new Date(2026, 9, 16), end: new Date(2026, 9, 16), bus: '763', spot: '14:45:00', from: 'A, Hidalgo, TX', to: 'B, Zapata, TX', itinerary: 'f1' };
+const assignments = Text.DRIVER_LINK + 'test-share';
 const lines = ['New spot time: 3:00 PM (was 2:45 PM)', 'New itinerary'];
 expect('the text says there was an update, a line a change, then the link',
-  Text.change('Ana', told, '2026-10-16', lines, 'link'),
-  "Hello Ana,\nThere was an update to today's trip:\n• New spot time: 3:00 PM (was 2:45 PM)\n• New itinerary\n\nTrip details and itineraries:\nlink");
-expect('with no live link, the itinerary\'s takes its place',
-  Text.change('Ana', told, '2026-10-16', lines, '').split('\n').at(-1), `Itinerary: ${Text.DOCUMENT_LINK}f1`);
+  Text.change('Ana', told, '2026-10-16', lines, assignments),
+  `Hello Ana,\nThere was an update to today's trip:\n• New spot time: 3:00 PM (was 2:45 PM)\n• New itinerary\n\nYour assignments:\n${assignments}`);
+expect('reminders use the assignments link in both languages, even when the leg has an itinerary',
+  ['en', 'es'].map(lang => Text.reminder('Ana', told, '2026-10-16', assignments, lang).split('\n').slice(-3)),
+  [['', 'Your assignments:', assignments], ['', 'Tus asignaciones:', assignments]]);
 const tripOn = (today, lang) => Text.change('Ana', { ...told, start: new Date(2026, 9, 17) }, today, lines, 'link', lang).split('\n')[1];
 expect('the trip is named by its day: tomorrow, this week\'s weekday, or a later date, in the driver\'s language',
   [tripOn('2026-10-16'), tripOn('2026-10-13'), tripOn('2026-10-01'), tripOn('2026-10-13', 'es')],

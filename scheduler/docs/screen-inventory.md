@@ -441,7 +441,7 @@ letter to the booking contact of every bus with its confirmed drivers' names and
 route's spot time at its pickup, each leg under its day when their crews differ, and each route under its day and name on a leg of more than one; Email for a contact who has an address; Remind for each
 driver, a text with their reminder of the leg typed in, at the pickup and return of the route their bus runs: "Hi Oscar, a reminder for your trip
 tomorrow:", then the leg in the Driver week info message's own lines, from
-`scheduler/driver-text.js`, and the newest itinerary's link; and Add number for a person with none.
+`scheduler/driver-text.js`, and the driver's assignments link; and Add number for a person with none.
 A driver is told of a change only to what would put them on the wrong day, at the wrong time or at
 the wrong place, or to their itinerary: the date, the spot time, a relief driver's handoff time,
 the pickup, the destination and a new itinerary file, each a line with the new value and the old,
@@ -450,8 +450,9 @@ need asks nothing, since the reminder gives the leg as it stands. A reminder's s
 the time the group is let off, which says how long the day runs, with its day on a leg of more
 than one. While such a change waits, Tell
 takes the place of their Remind: "Hello Oscar," and "There was an update to tomorrow's trip:", then
-each change on its own line, then their link where it is live and carries the leg, or the
-itinerary's link where it does not; after it the board asks to mark them told. On a screen md or wider Remind or Tell is a
+each change on its own line, then their assignments link. Remind and Tell need a live link that carries
+the leg. If it is missing, the board points the office to Send trips. After Tell, the board asks to
+mark the driver told. On a screen md or wider Remind or Tell is a
 button in its driver's row, and the booking contact's holds Driver info, which copies the driver
 details, and Email, each before Call and Text; the menu holds what is left. A driver's Text opens the texting link the Drivers page holds for them: a
 WhatsApp link anywhere, with Remind and Tell typed in, and a Google Messages link on a

@@ -215,13 +215,12 @@
     const lang = driver?.language;
     const w = wordsFor(lang);
     if (!chosen.length) return w.noneTicked(first);
+    if (!link) return '';
     const from = chosen.reduce((a, l) => (l.start < a ? l.start : a), chosen[0].start);
     const to = chosen.reduce((a, l) => (l.end > a ? l.end : a), chosen[0].end);
-    const url = link ? PUBLIC + encodeURIComponent(link.token) : '';
     const lines = [w.week(first, messageRange(from, to, lang))];
-    // Without a link, each trip carries its itinerary; the link carries them all.
-    for (const l of chosen) lines.push('', ...legLines(l, { itinerary: !url, lang }));
-    if (url) lines.push('', w.details, url);
+    for (const l of chosen) lines.push('', ...legLines(l, { lang }));
+    lines.push('', w.assignments, PUBLIC + encodeURIComponent(link.token));
     return lines.join('\n');
   }
 
@@ -321,14 +320,16 @@
      the list and the offer of Mark as sent are current; answers that cannot
      be read end the offer. */
   async function copy() {
+    if (!sendable()) return;
     const note = $('scheduler-send-copied');
-    try { await navigator.clipboard.writeText($('scheduler-send-text').value); } catch {
+    const text = $('scheduler-send-text').value;
+    const to = chat(driver.texting_url);
+    try { await navigator.clipboard.writeText(text); } catch {
       $('scheduler-send-text').select();
       note.textContent = "The message couldn't be copied here. It is selected; copy it yourself.";
       return;
     }
-    const to = chat(driver.texting_url);
-    if (to) window.open(to.link($('scheduler-send-text').value), '_blank', 'noopener');
+    if (to) window.open(to.link(text), '_blank', 'noopener');
     try { statuses = await readStatuses(); } catch {
       note.textContent = "Copied. The driver's answers could not be read, so no trip can be marked here; set them from the trip.";
       $('scheduler-send-mark').disabled = true;

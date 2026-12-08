@@ -19,7 +19,7 @@
 
    IT TAKES A LEG, NOT A PAGE. Each page reads its own rows and hands in the
    same shape: { trip, inbound, role, start, end, bus, spot, dropoff, swap,
-   instructions, partner, from, to, toYard, itinerary }, dates as Date and
+   instructions, partner, from, to, toYard }, dates as Date and
    times as stored; `dropoff` is when the group is let off, the time the
    bus leaves its last place for the yard. `inbound` is a split trip's pickup, every leg after its
    first, as trip-shape.js orders them.
@@ -37,7 +37,6 @@
   // reach a preview running on this Mac.
   const SITE = 'https://ruxio.net';
   const DRIVER_LINK = `${SITE}/scheduler/share/driver.html?s=`;
-  const DOCUMENT_LINK = `${SITE}/scheduler/share/document.html?id=`;
   // A customer's tracking link, one a trip, which the driver details carry.
   const TRACK_LINK = `${SITE}/scheduler/share/track.html?t=`;
 
@@ -86,7 +85,6 @@
       dropoffAt: (time, day) => `${day ? `${day} ` : ''}${time} drop-off`,
       pickup: 'Pickup',
       destination: 'Destination',
-      itinerary: link => `Itinerary: ${link}`,
       reminderToday: name => `Hi ${name}, a reminder for your trip today:`,
       reminderTomorrow: name => `Hi ${name}, a reminder for your trip tomorrow:`,
       reminderSoon: name => `Hi ${name}, a reminder for your trip coming up:`,
@@ -97,7 +95,7 @@
       and: 'and',
       week:(name, range) => `Hi ${name}, here are your assignments for ${range}:`,
       noneTicked: name => `Hi ${name}, no trips are ticked yet.`,
-      details: 'Trip details and itineraries:',
+      assignments: 'Your assignments:',
       forms: (name, list, link) => `Hi ${name}, please fill out and sign ${list} for Escamilla Tour Buses. It takes a few minutes on your phone: ${link}`,
     },
     es: {
@@ -114,7 +112,6 @@
       dropoffAt: (time, day) => `dejar al grupo ${day ? `el ${day} ` : ''}a las ${time}`,
       pickup: 'Recogida',
       destination: 'Destino',
-      itinerary: link => `Itinerario: ${link}`,
       reminderToday: name => `Hola ${name}, te recordamos tu viaje de hoy:`,
       reminderTomorrow: name => `Hola ${name}, te recordamos tu viaje de mañana:`,
       reminderSoon: name => `Hola ${name}, te recordamos tu próximo viaje:`,
@@ -125,7 +122,7 @@
       and: 'y',
       week:(name, range) => `Hola ${name}, estos son tus viajes del ${range}:`,
       noneTicked: name => `Hola ${name}, todavía no hay viajes marcados.`,
-      details: 'Detalles e itinerarios de tus viajes:',
+      assignments: 'Tus asignaciones:',
       forms: (name, list, link) => `Hola ${name}, por favor llena y firma ${list} para Escamilla Tour Buses. Toma unos minutos desde tu teléfono: ${link}`,
     },
   };
@@ -152,9 +149,8 @@
      runs; then a relief driver's swap, and their instructions, or everyone
      else's spot time and the time the group is let off, which says how long
      the day runs, with its day on a leg of more than one; then where the leg
-     runs from and to. `itinerary` adds the
-     leg's itinerary link, which a message without a driver link carries. */
-  function legLines(l, { itinerary = false, lang = 'en' } = {}) {
+     runs from and to. */
+  function legLines(l, { lang = 'en' } = {}) {
     const w = wordsFor(lang);
     const lines = [];
     const legWord = window.SchedulerTripShape.isSplit(l.trip) ? (l.inbound ? w.inbound : w.outbound) : '';
@@ -171,7 +167,6 @@
     const a = town(l.from), b = town(l.to);
     // `toYard` is a leg that ends back at the yard, which the office may leave unnamed.
     if (a || b || l.toYard) lines.push(`${a || w.pickup} → ${b || (l.toYard ? w.yard : w.destination)}`);
-    if (itinerary && l.itinerary) lines.push(w.itinerary(`${DOCUMENT_LINK}${encodeURIComponent(l.itinerary)}`));
     return lines;
   }
 
@@ -183,12 +178,12 @@
 
   /* The reminder for one leg, to one driver by their first name: today,
      tomorrow, or coming up, from `today` as yyyy-mm-dd on the office's
-     calendar, then the leg's lines and its itinerary. */
-  function reminder(first, l, today, lang = 'en') {
+     calendar, then the leg's lines and the driver's assignments link. */
+  function reminder(first, l, today, link, lang = 'en') {
     const w = wordsFor(lang);
     const when = whenOf(l, today);
     const hello = when === 'today' ? w.reminderToday : when === 'tomorrow' ? w.reminderTomorrow : w.reminderSoon;
-    return [hello(first), '', ...legLines(l, { itinerary: true, lang })].join('\n');
+    return [hello(first), '', ...legLines(l, { lang }), '', w.assignments, link].join('\n');
   }
 
   /* The trip a change is to, as the driver says it: today's, tomorrow's,
@@ -211,12 +206,11 @@
   /* The news of a leg that changed, to one driver by their first name: that
      the trip had an update, named by its day, then each change on a line of
      its own, as driver-job.js words it in the driver's language, then their
-     link, where the leg reads in full, or with none the leg's itinerary. */
+     assignments link, where the leg reads in full. */
   function change(first, l, today, lines, link, lang = 'en') {
     const w = wordsFor(lang);
-    const more = link ? [w.details, link] : l.itinerary ? [w.itinerary(`${DOCUMENT_LINK}${encodeURIComponent(l.itinerary)}`)] : [];
     return [w.hello(first), w.update(tripOn(l, today, lang)), ...lines.map(x => `• ${x}`),
-      ...(more.length ? ['', ...more] : [])].join('\n');
+      '', w.assignments, link].join('\n');
   }
 
   /* The text that sends a driver their forms: each title in their language,
@@ -275,7 +269,7 @@
   }
 
   window.SchedulerDriverText = {
-    SITE, DRIVER_LINK, DOCUMENT_LINK, TRACK_LINK, WORDS, wordsFor, forms, use, init, chat,
+    SITE, DRIVER_LINK, TRACK_LINK, WORDS, wordsFor, forms, use, init, chat,
     messageDate, messageRange, timeText, town, roleLabel, isRelief, legLines, reminder, change,
   };
 })();

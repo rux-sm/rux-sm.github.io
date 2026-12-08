@@ -384,6 +384,13 @@
             <div class="games-foot__go">
               <span class="rux--skeleton__placeholder games-skel-pick games-skel-pick--word" aria-hidden="true"></span>
               <button type="button" class="rux--btn rux--btn--primary rux--layout--size-lg" id="games-chosen-go">Play</button>
+              <!-- While Play starts a game, Carbon's inline loading in the
+                   button's place: the step under way, then Playing or why
+                   it did not start. -->
+              <div class="rux--inline-loading games-foot__starting" id="games-chosen-starting" role="status" aria-live="polite" hidden>
+                <div class="rux--inline-loading__animation" id="games-chosen-spin"><div class="rux--loading rux--loading--small"><svg class="rux--loading__svg" viewBox="0 0 100 100"><circle class="rux--loading__background" cx="50%" cy="50%" r="42"></circle><circle class="rux--loading__stroke" cx="50%" cy="50%" r="42"></circle></svg></div></div>
+                <div class="rux--inline-loading__text games-foot__step" id="games-chosen-step"></div>
+              </div>
             </div>
             <div class="games-foot__tools">
               <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>

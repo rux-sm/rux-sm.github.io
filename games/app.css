@@ -733,6 +733,11 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-foot__by:empty { display: none; }
 .games-foot__go { inline-size: 13rem; display: flex; }
 .games-foot__go > .rux--btn--primary { flex: 1 1 auto; max-inline-size: none; inline-size: 100%; }
+/* Play's loading stands where the button stood, as tall and centred, its words cut
+   short where a long emulator name would wrap. */
+.games-foot__starting { min-block-size: 3rem; min-inline-size: 0; justify-content: center; }
+.games-foot__starting[hidden] { display: none; }
+.games-foot__step { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .games-foot__tools { display: flex; align-items: center; justify-content: flex-end; gap: var(--rux-spacing-03); min-inline-size: 0; }
 .games-foot__tool { flex: none; }
 .games-foot__tool[hidden] { display: none; }

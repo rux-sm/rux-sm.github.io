@@ -31,13 +31,15 @@
   }
 
   // Plays a game: its saves carried to this Mac first, its controllers' places
-  // brought up to date, the helper's Play, the
-  // saves carried back when its emulator quits, and the game marked with
-  // when. `say` is told each step in words; a refusal is thrown, one whose
-  // saves could not be brought marked `notBrought`. `anyway` plays this Mac's
-  // own saves without bringing them, and still carries them back after.
-  async function play(g, say = () => {}, { anyway = false } = {}) {
-    const carried = anyway ? Boolean(R.carry) : await R.carry?.before(g.system, say);
+  // brought up to date, the helper's Play, the emulator waited for until it
+  // runs, the saves carried back when it quits, and the game marked with
+  // when. `step` is told each step under way in words, and `say` what
+  // happened; a refusal is thrown, one whose saves could not be brought
+  // marked `notBrought` and an emulator that never ran `notOpened`.
+  // `anyway` plays this Mac's own saves without bringing them, and still
+  // carries them back after.
+  async function play(g, say = () => {}, { anyway = false, step = () => {} } = {}) {
+    const carried = anyway ? Boolean(R.carry) : await R.carry?.before(g.system, step);
     // Each connected controller is made the player it keeps, in the emulator about to run.
     await R.pads?.beforePlay(g.system, H, g).catch(error => console.error(error));
     // Full screen or a window, as the account keeps it, full screen where it
@@ -47,13 +49,28 @@
     const emulator = (await R.emulators()).systems?.[g.system]?.emulator;
     const [full, choices, patches] = await Promise.all([pref('full_screen'), emulator ? pref(R.choicesKey(emulator)) : undefined,
       R.patches?.forPlay(g).catch(() => ({})) ?? {}]);
+    step(`Opening ${emulator ?? 'the game'}…`);
     await H.play(g, { full: full ?? true, choices, ...patches });
-    say('Playing.');
     if (carried) R.carry.after(g.system, say);
+    if (!(await opened(emulator))) throw Object.assign(new Error(`${emulator ?? 'The emulator'} did not open.`), { notOpened: true });
+    say('Playing.');
     // The date played, and how often, is a note on the game, which only the owner keeps.
     if (!(await R.data.owner())) return;
     try { g.notes = { ...g.notes, system: g.system, title: g.title, ...await R.data.markPlayed(g) }; }
     catch (error) { console.error(error); say('Playing, but it could not be marked as played.'); }
+  }
+
+  // Whether the emulator Play opened runs, asked each second for up to a
+  // minute: the helper's Play returns once the app is launched, and an
+  // emulator can take some seconds to show. A helper too old to say what
+  // plays is asked whether that emulator runs.
+  async function opened(name) {
+    for (const end = Date.now() + 60000; Date.now() < end; await new Promise(r => setTimeout(r, 1000))) {
+      const now = await H.playing().catch(() => undefined);
+      if (now?.emulator) return true;
+      if (now === null && name && (await H.carry(name).catch(() => null))?.running) return true;
+    }
+    return false;
   }
 
   const button = (text, cls, onClick) => {
@@ -170,7 +187,8 @@
           go.disabled = true;
           lone.hidden = true;
           said.textContent = 'Starting…';
-          try { await play(g, text => { if (!closed()) said.textContent = text; }, { anyway }); }
+          const show = text => { if (!closed()) said.textContent = text; };
+          try { await play(g, show, { anyway, step: show }); }
           catch (error) {
             said.textContent = error.notBrought ? `${error.message} Play tries again; Play anyway uses this Mac's saves, which may be older.` : error.message;
             lone.hidden = !error.notBrought;

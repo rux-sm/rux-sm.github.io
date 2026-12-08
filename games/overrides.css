@@ -27,6 +27,8 @@
    keeps a button's words at its start with an icon's room at its end, and
    end in an ellipsis where they are longer than it. */
 .games-foot .games-foot__go > .rux--btn.rux--btn--primary { display: block; padding-inline: var(--rux-spacing-05); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; }
+/* While Play starts a game its loading stands in the move's place. */
+.games-foot .games-foot__go > .rux--btn.rux--btn--primary[hidden] { display: none; }
 /* The manual's window as tall as Carbon lets its large modal be, so the
    PDF has the room, and as wide as a page that tall, about 7 wide by 10
    tall under the window's 3rem head, with room for the scroll bar;

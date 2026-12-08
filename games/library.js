@@ -92,6 +92,10 @@
   const waiting = new Set();
   const wanted = new Set();
   let starting = null;
+  // What Play's loading shows, by renderStart.
+  let launch = null;
+  let launchEnds = 0;
+  let spinner = null;
   // Whether a save is being moved, which holds Play until it is done.
   let moving = false;
 
@@ -1176,6 +1180,41 @@
     const b = $('games-chosen-go');
     b.textContent = words;
     b.disabled = !run || moving;
+    renderStart();
+  }
+  // PLAY'S LOADING, Carbon's inline loading in the button's place while Play
+  // starts the chosen game: its spinner beside the step under way, then its
+  // tick and Playing, or its error and why it did not start, for a moment before
+  // the button is back, as Carbon's inline loading ends. `launch` is the
+  // game starting, its words and how it ended, or null, and `spinner` the
+  // spinner kept while a tick or an error stands in its place.
+  function renderStart() {
+    const at = launch && launch.key === keyOf(game) ? launch : null;
+    $('games-chosen-go').hidden = Boolean(at);
+    $('games-chosen-starting').hidden = !at;
+    if (!at) return;
+    const spin = $('games-chosen-spin');
+    const shows = at.end ?? 'going';
+    if (spin.dataset.shows !== shows) {
+      spin.dataset.shows = shows;
+      if (at.end) {
+        spinner ??= spin.firstElementChild;
+        const svg = iconOf(at.end === 'done' ? '#i-checkmark--filled' : '#i-error--filled');
+        svg.setAttribute('class', at.end === 'done' ? 'rux--inline-loading__checkmark-container' : 'rux--inline-loading--error');
+        spin.replaceChildren(svg);
+      } else if (spinner) spin.replaceChildren(spinner);
+    }
+    $('games-chosen-step').textContent = at.words;
+    $('games-chosen-step').title = at.words;
+  }
+  // A step of Play under way, or its end: 'done' or 'failed', held for
+  // `ms` before the button is back.
+  function startStep(words, end = null, ms = 0) {
+    if (!launch) return;
+    clearTimeout(launchEnds);
+    Object.assign(launch, { words, end });
+    if (end) launchEnds = setTimeout(() => { launch = null; renderGo(); }, ms);
+    renderGo();
   }
   $('games-chosen-go').addEventListener('click', () => { const [, run] = nextOf(game); run?.(); });
   // RUX'S MARKS on a game, saved as each changes, the rest of its notes left
@@ -2233,6 +2272,8 @@
     if (g !== game) { if (playlist && listOf(playlist).includes(g)) pick(g); else choose(g.system, g); }
     if (!Object.keys(how).length) rise(g);
     starting = keyOf(g);
+    clearTimeout(launchEnds);
+    launch = { key: starting, words: 'Checking controllers…', end: null };
     renderGo();
     try {
       // An emulator finds its controllers only as the game opens, so one
@@ -2263,6 +2304,7 @@
         const told = { skipped: false };
         say(`Turn off ${names}. The game opens once ${late.length > 1 ? 'they are' : 'it is'} off; then turn ${them} on again${late.length > 1 ? ', in that order' : ''}.`,
           { ms: LONG, answers: [['Play anyway', () => { told.skipped = true; }]] });
+        startStep(`Waiting for ${names} to turn off…`);
         const off = await until(async () => told.skipped || !(await connectedKeys()).some(k => late.some(c => c.key === k)), 180000);
         // It stays until answered, so it is still there after a few minutes away.
         if (!off) {
@@ -2274,18 +2316,23 @@
         say();
       }
       if (stateOf(g.system) === 'on') sfx.insert();
-      say('Starting…', { ms: 60000 });
-      await R.thisMac.play(g, mutter, { anyway: how.anyway });
+      await R.thisMac.play(g, mutter, { anyway: how.anyway, step: startStep });
+      startStep('Playing', 'done', 1500);
       sfx.start();
       sayPlaying({ emulator: emulatorOf(g.system), system: g.system, file: R.helper.fileOf(g) },
         late.length ? ` Turn ${late.map(c => `the ${c.name}`).join(', then ')} on again now.` : '', late.length ? 20000 : null);
       watchPlay(g);
     } catch (error) {
       sfx.no();
+      startStep(error.message || 'Did not start', 'failed', 6000);
+      // An emulator slower than the wait is still found if it opens.
+      if (error.notOpened) watchPlay(g);
       if (error.notBrought) say(error.message, { ms: 30000, bad: true, answers: [['Try again', () => play(g, how)], ['Play anyway', () => play(g, { ...how, anyway: true })]] });
       else sayNo(error.message);
     } finally {
       starting = null;
+      // Play stopped for a question ends with no tick or error.
+      if (launch && !launch.end) launch = null;
       cards.at = 0;
       renderChosen();
     }

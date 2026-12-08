@@ -433,7 +433,7 @@
   async function before(system, say = () => {}) {
     const name = await emulatorOf(system);
     if (!name || !foldersOf((await R.emulators()).macSaves[name]).length) return false;
-    say('Bringing its saves…');
+    say('Bringing your saves…');
     // Saves that cannot be brought stop the game, so a new save is never
     // made over an older one by accident; the page offers to try again or to
     // play this Mac's own.

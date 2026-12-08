@@ -1515,8 +1515,9 @@
   $('games-about-more').addEventListener('click', e => { if (game) openGame(game, e.currentTarget, { about: true }); });
   // A save's row in Saves, as a controller's is in Controllers: its kind of
   // save in pixels, or `icon` where the row is no save, in the row's 32px
-  // square, beside its name over its note.
-  function saveLine(name, note, { icon = null } = {}) {
+  // square, beside its name over rux's own note on it, where it has one,
+  // over what the row says of it.
+  function saveLine(name, note, { icon = null, own = null } = {}) {
     const mark = el('span', 'games-slot__mark');
     const drawn = icon ? null : cardPic(game.system);
     const plain = iconOf(icon ?? '#m-save');
@@ -1524,6 +1525,8 @@
     mark.append(drawn ?? plain);
     const words = el('span', 'games-row__main games-save__words');
     words.append(el('span', 'games-slot__player', name));
+    // A long note is cut to the row, and whole under the pointer.
+    if (own) words.append(Object.assign(el('span', 'games-save__note', own), { title: own }));
     if (note) words.append(el('span', 'games-save__note', note));
     return [mark, words];
   }
@@ -1580,7 +1583,7 @@
         box.disabled = off;
         box.addEventListener('click', run);
       }
-      box.append(...saveLine(name, note, { icon }));
+      box.append(...saveLine(name, note, { icon, own: card?.note }));
       if (on) {
         const tick = iconOf('#i-checkmark');
         tick.setAttribute('class', 'games-slot__tick');
@@ -1620,7 +1623,8 @@
     for (const c of mine.bin) rows.push(row(String(c.id), c.name, `In the bin · goes ${R.date(new Date(new Date(c.binned).getTime() + BIN_DAYS * 864e5).toISOString())}`, { icon: '#i-trash-can', card: c }));
     list.replaceChildren(...rows);
   }
-  // A SAVE'S MENU, from the end of its row: Rename; Duplicate, which
+  // A SAVE'S MENU, from the end of its row: Rename; Add a note, or Change
+  // the note, a line under its name; Duplicate, which
   // copies it as a new save put away; and Delete, asked first, which puts
   // one put away in the bin, where the server's nightly scan deletes it
   // after 30 days. One in the bin has Bring back alone. A move waits while
@@ -1637,7 +1641,8 @@
       menu.replaceChildren(menuItem(menu, 'Bring back', () => moveCard('Bringing the save back…', `${name} is back.`, () => R.carry.bin(g, c.id, false)), { off: moving }));
     } else {
       menu.replaceChildren(
-        menuItem(menu, 'Rename', () => renameSave(g, c), { off: moving }),
+        menuItem(menu, 'Rename', () => editSave(g, c, 'name'), { off: moving }),
+        menuItem(menu, c.note ? 'Change the note' : 'Add a note', () => editSave(g, c, 'note'), { off: moving }),
         menuItem(menu, 'Duplicate', () => moveCard('Copying the save…', `${name} is copied.`, () => R.carry.duplicate(g, games, c.id, name)), { off }),
         ...(c.in ? [] : [Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' }),
           menuItem(menu, 'Delete', () => askDelete(name, `It waits in the bin for ${BIN_DAYS} days, then goes for good.`,
@@ -1660,16 +1665,19 @@
       fillSaves();
     }
   }
-  // Rename, from a save's menu: a field in the save's place, Return keeping
-  // the name and Escape or leaving it putting the save back.
-  function renameSave(g, c) {
+  // Rename, or a note, from a save's menu: a field in the save's place,
+  // Return keeping what was typed and Escape or leaving it putting the save
+  // back. A name is never empty; a note emptied is taken off.
+  function editSave(g, c, what) {
     const all = allOf(mineOf(g));
-    const was = saveName(c, all);
+    const named = saveName(c, all);
+    const was = what === 'name' ? named : c.note ?? '';
     const field = el('input', 'rux--text-input rux--layout--size-lg games-save__rename');
     field.type = 'text';
-    field.maxLength = 60;
+    field.maxLength = what === 'name' ? 60 : 200;
     field.value = was;
-    field.setAttribute('aria-label', 'Name of this save');
+    if (what === 'note') field.placeholder = 'A note on this save';
+    field.setAttribute('aria-label', what === 'name' ? 'Name of this save' : 'Note on this save');
     const place = $('games-saves-list').querySelector(`[data-save="${c.in ? 'in' : c.id}"]`);
     if (!place) return;
     const shown = [...place.children];
@@ -1679,12 +1687,14 @@
     const end = keep => {
       if (over) return;
       over = true;
-      const name = field.value.trim();
+      const typed = field.value.trim();
       field.remove();
       for (const child of shown) child.hidden = false;
-      if (keep && name && name !== was) {
-        if ([...all, ...mineOf(g).bin].some(o => o.id !== c.id && saveName(o, all) === name)) { sayNo('Another save has that name.'); return; }
-        moveCard('Naming the save…', `Named ${name}.`, () => R.carry.rename(g, c.id, name));
+      if (keep && what === 'note' && typed !== was) {
+        moveCard('Keeping the note…', typed ? 'Note kept.' : 'Note taken off.', () => R.carry.note(g, c.id, typed || null, named));
+      } else if (keep && typed && typed !== was) {
+        if ([...all, ...mineOf(g).bin].some(o => o.id !== c.id && saveName(o, all) === typed)) { sayNo('Another save has that name.'); return; }
+        moveCard('Naming the save…', `Named ${typed}.`, () => R.carry.rename(g, c.id, typed));
       } else place.querySelector('.games-slot__more')?.focus({ preventScroll: true });
     };
     field.addEventListener('keydown', e => { if (e.key === 'Enter') end(true); else if (e.key === 'Escape') { e.stopPropagation(); end(false); } });

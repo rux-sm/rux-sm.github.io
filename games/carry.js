@@ -18,7 +18,8 @@
    and those out; `takeOut` pulls a game's card: its files copied under
    cards/<its id>/, taken off this Mac to the Trash and marked taken out in
    Supabase, so the next Play starts a new save; `putIn` takes out the one
-   that is in and brings another back; `rename` names one, and `duplicate`
+   that is in and brings another back; `rename` names one, `note` gives
+   it a line of rux's own, and `duplicate`
    copies one as a new card, out, the bytes kept once; `bin` puts one
    out in the bin, or brings it back. A carry takes a
    save off a Mac where Supabase says it was taken out and the Mac's is a
@@ -368,12 +369,12 @@
     for (const [title, files] of held) {
       if (!R.saveRules.holdsProgress(files.map(f => f.path))) continue;
       const row = rows.find(c => c.game === title && c.inserted);
-      of(title).in = { id: row?.id ?? null, name: row?.name ?? null, saved: lastOf(files), states: statesOf(files), saves: files.length - statesOf(files) };
+      of(title).in = { id: row?.id ?? null, name: row?.name ?? null, note: row?.note ?? null, saved: lastOf(files), states: statesOf(files), saves: files.length - statesOf(files) };
     }
     const away = await R.data.files('cards/');
     for (const row of rows.filter(c => !c.inserted)) {
       const files = away.filter(f => f.path.startsWith(`cards/${row.id}/`)).map(f => ({ ...f, path: f.path.slice(`cards/${row.id}/`.length) }));
-      const card = { id: row.id, name: row.name, saved: lastOf(files), states: statesOf(files), saves: files.length - statesOf(files), binned: row.binned_at ?? null };
+      const card = { id: row.id, name: row.name, note: row.note ?? null, saved: lastOf(files), states: statesOf(files), saves: files.length - statesOf(files), binned: row.binned_at ?? null };
       of(row.game)[card.binned ? 'bin' : 'out'].push(card);
     }
     // A card moves where each game's save is its own, named by the game, as
@@ -435,10 +436,15 @@
     return R.data.setCard(id, { binned_at: binned ? new Date().toISOString() : null });
   }
   const duplicate = async (game, games, id, name) => queued(await emulatorOf(game.system), () => duplicateNow(game, games, id, name));
-  // A card named: the one in that has no row yet is given one.
+  // A card named, or given a note, null taking it off: the one in that has
+  // no row yet is given one, under `name`.
   async function rename(game, id, name) {
     if (id) return R.data.setCard(id, { name });
     return R.data.addCard({ system: game.system, game: game.title, name, inserted: true });
+  }
+  async function note(game, id, words, name) {
+    if (id) return R.data.setCard(id, { note: words });
+    return R.data.addCard({ system: game.system, game: game.title, name, note: words, inserted: true });
   }
 
   // A card's files as they stand, each path as its emulator keeps it: the
@@ -538,5 +544,5 @@
     }
   })();
 
-  R.carry = { run, give, start, setUp, keep, remove, before, after, standing, cardsFor, takeOut, putIn, rename, duplicate, bin, keepCard: otherCard };
+  R.carry = { run, give, start, setUp, keep, remove, before, after, standing, cardsFor, takeOut, putIn, rename, note, duplicate, bin, keepCard: otherCard };
 })();

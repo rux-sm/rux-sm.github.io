@@ -302,8 +302,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    its covers while it is chosen, where there is the room. */
 .games-lists { list-style: none; padding-inline: var(--rux-spacing-03); }
 /* A row cuts its fill at its corners. A picture uploaded for a playlist
-   shows whole in its square, on the square's fill where it is not square
-   itself; a game's fan art standing in fills the square. A name's field stands in a row's place, and Delete asks across
+   shows whole in its square with no fill behind it, so what is clear in it
+   shows the pane, as a console's drawing does; a game's fan art standing
+   in fills the square. A name's field stands in a row's place, and Delete asks across
    the row, its words taking what room its two buttons leave. New, a plus,
    stands flush at the end of the playlists' label. */
 .games-lists__row { display: flex; align-items: stretch; border-radius: var(--frame-radius-item, 0px); overflow: hidden; }
@@ -311,6 +312,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-lists__row > .games-list { flex: 1; inline-size: auto; min-inline-size: 0; }
 .games-list__icon img { inline-size: 100%; block-size: 100%; object-fit: cover; }
 .games-list__icon img.games-list__own { object-fit: contain; }
+.games-list__icon:has(> .games-list__own) { background: none; }
 .games-lists .games-list__icon { inline-size: 3rem; margin-inline: var(--rux-spacing-02); }
 .games-lists__field { min-block-size: var(--games-row); display: grid; align-items: center; }
 .games-pane__move { flex: none; }

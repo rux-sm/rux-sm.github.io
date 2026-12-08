@@ -15006,6 +15006,12 @@
 
   function prepareBarMenu(bar) {
     barMenuFor = bar;
+    /* The trip's number beside Open trip, as the editor's head carries it,
+       so the menu says which trip it acts on, and names the menu to a
+       screen reader. */
+    const ref = panelIndex.trips.get(bar.dataset.tripId)?.trip_ref;
+    noteItem('open', ref ? `#${ref}` : null);
+    barMenu.setAttribute('aria-label', ref ? `Trip ${ref}` : 'Trip');
     document.getElementById('scheduler-bar-menu-unassign').hidden =
       !bar.dataset.assignmentId || !bar.dataset.busId || isEditorTrip(bar);
     /* The colours hide for the trip open in the editor, as Take off this bus

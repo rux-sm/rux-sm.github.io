@@ -1223,8 +1223,9 @@
        and opens it the same way as the board's menu. -->
   <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-icons rux--menu--with-selectable-items" id="scheduler-bar-menu" role="menu" tabindex="-1" hidden>
     <!-- Five groups, parted by rules, the most used first: the trip's own
-         eight (the trip, its quote, its invoice, its route, its itinerary,
-         PO and signed contract, and its email thread), the people on it,
+         eight (the trip, with its number beside Open trip, its quote, its
+         invoice, its route, its itinerary, PO and signed contract, and its
+         email thread), the people on it,
          what the office marks on it, what opens elsewhere, and taking it
          away. Every item carries the icon its shortcut carries, so the two
          read alike. data.js hides what cannot act on the bar, and a rule left
@@ -1233,6 +1234,7 @@
       <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-open_in_new"/></svg></div>
       <div class="rux--menu-item__label">Open trip</div>
+      <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-open-note" hidden></div>
     </li>
     <!-- The trip's Customer quote form, straight from its Forms list, whose
          Back returns to that list. -->

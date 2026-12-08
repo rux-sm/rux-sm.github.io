@@ -135,7 +135,7 @@ import ServiceManagement
 import SystemConfiguration
 import zlib
 
-let version = "60"
+let version = "61"
 let port: NWEndpoint.Port = 47647
 let site = URL(string: "https://ruxio.net/games/")!
 let allowedOrigins: Set<String> = ["https://ruxio.net", "https://rux-sm.github.io", "http://localhost:8641"]

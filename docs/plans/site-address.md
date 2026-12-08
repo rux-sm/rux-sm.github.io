@@ -84,13 +84,11 @@ None open.
       `node games/tools/build-helper.mjs "/Volumes/games"`.
 - [ ] Point the trips skill's published site at ruxio.net, from a session
       whose folder this is.
-- [ ] Check on the new address, in Chrome: log-in passes the captcha; the
-      board draws and the map shows a route; a driver text carries a
-      ruxio.net link that opens; the consent page opens and the Scheduler
-      connector still answers; a Pixels guest gets in by name and PIN, and a
-      browser that already ran Pixels' offline worker is forwarded and not
-      held on its old copy; Emu's helper connects. On rux's yes, send one
-      quote request from the website's preview and close it.
+- [ ] Check on the new address, in Chrome: a fresh log-in passes the
+      captcha; a driver text sent from the board opens on a phone; a Pixels
+      guest gets in by name and PIN; Emu's helper 60 connects. Once
+      `quote-request` is deployed, on rux's yes, send one quote request from
+      the website's preview and close it.
 - [ ] Take `https://rux-sm.github.io` off every function's list, the
       Turnstile widget, the Geoapify key and both databases' return lists, and
       deploy the functions again.

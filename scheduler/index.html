@@ -1223,12 +1223,12 @@
        and opens it the same way as the board's menu. -->
   <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-icons rux--menu--with-selectable-items" id="scheduler-bar-menu" role="menu" tabindex="-1" hidden>
     <!-- Five groups, parted by rules, the most used first: the trip's own
-         six (the trip, its quote, its invoice, its route, its itinerary and
-         its email thread), the people on it, what the office marks on it,
-         what opens elsewhere, and taking it away. Every item carries the
-         icon its shortcut carries, so the two read alike. data.js hides what
-         cannot act on the bar, and a rule left with nothing between it and
-         the next. -->
+         eight (the trip, its quote, its invoice, its route, its itinerary,
+         PO and signed contract, and its email thread), the people on it,
+         what the office marks on it, what opens elsewhere, and taking it
+         away. Every item carries the icon its shortcut carries, so the two
+         read alike. data.js hides what cannot act on the bar, and a rule left
+         with nothing between it and the next. -->
     <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-bar-menu-open">
       <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-open_in_new"/></svg></div>
@@ -1260,13 +1260,29 @@
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-route"/></svg></div>
       <div class="rux--menu-item__label">Route</div>
     </li>
-    <!-- Opens the leg's itinerary, or on a trip without one, with Upload
-         beside the word, files a PDF as its itinerary. -->
+    <!-- The trip's three papers, each with the check a confirmed driver
+         wears once its file is uploaded, which a press opens: the leg's
+         itinerary, the newest PO and the newest signed contract. Without
+         one, the dashed circle of a need where the trip wants it or else the
+         upload icon, Upload beside the word, and a press files a PDF as it.
+         data.js swaps the icon and the note. -->
     <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-itinerary">
       <div class="rux--menu-item__selection-icon"></div>
-      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-attachment"/></svg></div>
+      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" class="rux--icon-indicator--succeeded scheduler-status-icon"><use href="#i-checkmark--filled"/></svg></div>
       <div class="rux--menu-item__label">Itinerary</div>
       <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-itinerary-note" hidden></div>
+    </li>
+    <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-po">
+      <div class="rux--menu-item__selection-icon"></div>
+      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" class="rux--icon-indicator--succeeded scheduler-status-icon"><use href="#i-checkmark--filled"/></svg></div>
+      <div class="rux--menu-item__label">PO</div>
+      <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-po-note" hidden></div>
+    </li>
+    <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-contract">
+      <div class="rux--menu-item__selection-icon"></div>
+      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" class="rux--icon-indicator--succeeded scheduler-status-icon"><use href="#i-checkmark--filled"/></svg></div>
+      <div class="rux--menu-item__label">Signed contract</div>
+      <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-contract-note" hidden></div>
     </li>
     <!-- Opens the trip's email thread in Missive, in the window the editor's
          Email thread link uses, or on a trip without one, with Add beside the

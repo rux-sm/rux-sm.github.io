@@ -14823,6 +14823,14 @@
       else pickFile(file => uploadFrom(bar.dataset.tripId, 'Itinerary', file, null, barLeg(bar), barRoute(bar)));
       return;
     }
+    const paper = BAR_PAPERS[item.id.replace('scheduler-bar-menu-', '')];
+    if (paper) {
+      const trip = panelIndex.trips.get(bar.dataset.tripId);
+      const doc = trip ? barPaperOf(trip, paper) : null;
+      if (doc) openDocument(doc, bar, trip);
+      else pickFile(file => uploadFrom(bar.dataset.tripId, paper, file));
+      return;
+    }
 
     if (item.id === 'scheduler-bar-menu-route') {
       askCard(bar, true, 'route:');
@@ -14997,7 +15005,7 @@
     }
     // Only a bus out on its trip is on the map.
     document.getElementById('scheduler-bar-menu-map').hidden = !bar.dataset.busId || !bar.dataset.road;
-    noteItem('itinerary', bar.dataset.itineraryId ? null : 'Upload', !bar.dataset.itineraryId && !client);
+    drawPaperItems(bar);
     // A customer follows only a bus of the company's.
     document.getElementById('scheduler-bar-menu-track').hidden = !bar.dataset.busId || !client;
     noteItem('thread', barThreadUrl(bar) ? null : 'Add', !barThreadUrl(bar) && !client);
@@ -15219,6 +15227,37 @@
     const el = document.getElementById(`scheduler-bar-menu-${name}-note`);
     el.textContent = note ?? '';
     el.hidden = !note;
+  }
+  /* THE TRIP'S PAPERS ON THE MENU: the itinerary, the PO and the signed
+     contract, each with the check a confirmed driver wears once its file is
+     uploaded. Without one, a paper the trip wants, as billing.js's
+     `papersWanted` says and the itinerary unless it is marked not needed,
+     wears the dashed circle the card marks a need with, and one it can go
+     without the upload icon, each with Upload beside the word; where
+     either paper will do, the other is not wanted once one is uploaded. A
+     placeholder wants none, and nothing shows Upload where nothing can
+     upload. A PO and a contract are the trip's newest file of that type. */
+  const BAR_PAPERS = { po: 'PO', contract: 'Contract' };
+  const barPaperOf = (trip, label) => documentsOf(trip).find(d => String(d.label || '').toLowerCase() === label.toLowerCase()) ?? null;
+  // Each item's three icons: the check index.html draws it with, the need's circle and the upload icon.
+  const paperIcons = Object.fromEntries(['itinerary', ...Object.keys(BAR_PAPERS)].map(name => {
+    const box = document.querySelector(`#scheduler-bar-menu-${name} .rux--menu-item__icon`);
+    return [name, { box, done: box?.firstElementChild, wanted: svgUse('#i-circle-dash', '16', '0 0 32 32'),
+                    upload: svgUse('#m-upload', '16', '0 0 32 32') }];
+  }));
+  function drawPaperItems(bar) {
+    const trip = panelIndex.trips.get(bar.dataset.tripId);
+    const has = { itinerary: !!bar.dataset.itineraryId };
+    for (const [name, label] of Object.entries(BAR_PAPERS)) has[name] = !!trip && !!barPaperOf(trip, label);
+    const live = !!trip && !window.SchedulerBilling.placeholder(trip);
+    const papers = live ? window.SchedulerBilling.papersWanted(trip) : { po: false, contract: false, either: false };
+    const settled = papers.either && (has.po || has.contract);
+    const wants = { itinerary: live && !trip.itinerary_not_needed, po: papers.po && !settled, contract: papers.contract && !settled };
+    for (const [name, on] of Object.entries(has)) {
+      noteItem(name, on ? null : 'Upload', !on && !client);
+      const { box, done, wanted, upload } = paperIcons[name];
+      box?.replaceChildren(on ? done : wants[name] ? wanted : upload);
+    }
   }
   /* Invoice: with the check a confirmed driver wears and its number once the
      trip has one; on a confirmed trip with none, In list once it is on the

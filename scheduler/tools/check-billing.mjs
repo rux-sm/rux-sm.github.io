@@ -45,6 +45,13 @@ expect('a trip marked paid with no payment rows carries its whole price as paid'
 expect('a confirmed trip from before the contract column counts as signed',
   stands({ ...quoted, confirmed: true }), ['contract_signed', true, 0, 1000]);
 
+const wants = t => { const w = Billing.papersWanted(t); return [w.po, w.contract, w.either]; };
+expect('a trip on a PO wants the PO; a signed, cash or deposit trip the contract; a trip with none of them either',
+  [wants({ ...quoted, po_received: true, trip_pos: [{ amount: 400 }], trip_payments: pay(100) }),
+    wants({ ...quoted, contract_status: 'Signed' }), wants({ ...quoted, trip_payments: pay(1000) }),
+    wants({ ...quoted, trip_payments: pay(200) }), wants({ ...quoted, date_paid: '2026-01-05' }), wants(quoted)],
+  [[true, false, false], [false, true, false], [false, true, false], [false, true, false], [false, true, false], [true, true, true]]);
+
 // An office that confirms on a PO alone: nothing else confirms, overpaid included.
 Billing.setWorkflow({ confirmWhen: ['po_received'] });
 expect('with only a PO confirming, a contract, a payment in full and an overpayment do not',
@@ -56,6 +63,8 @@ expect('with only a PO confirming, a contract, a payment in full and an overpaym
 Billing.setWorkflow({ workflow: { contractSigned: { active: false } } });
 expect('a contract milestone that is off does not confirm a signed trip',
   stands({ ...quoted, contract_status: 'Signed' }), ['pending', false, 0, 1000]);
+expect('nor is a contract wanted while its milestone is off',
+  [wants(quoted), wants({ ...quoted, trip_payments: pay(200) })], [[true, false, false], [false, false, false]]);
 
 // A placeholder: amber, not confirmed and with no quote marked sent.
 const amber = { trip_bar_color: 'amber', confirmed: false };

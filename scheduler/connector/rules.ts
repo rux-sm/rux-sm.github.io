@@ -821,6 +821,19 @@ const window = {};
              remaining: Math.max(0, price - paid), uncovered: uncoveredOf({ price, paid, poAmount }), datePaid: trip.date_paid || dates.pop() || null };
   }
 
+  /* THE PAPERS A TRIP RUNS ON, which an uploaded file of each backs. A trip
+     on a PO wants the PO. Any other trip wants a signed contract, a trip
+     paid in cash or by a deposit included, since a payment is no agreement.
+     A trip with no PO, no contract and nothing paid wants either, `either`
+     true, until one of them is uploaded. A milestone the office does not
+     use is never wanted. */
+  function papersWanted(trip) {
+    const po = stepOn('poReceived'), contract = stepOn('contractSigned');
+    if (po && poReceivedOf(trip)) return { po: true, contract: false, either: false };
+    if (contractSignedOf(trip) || billingOf(trip).paid > 0) return { po: false, contract, either: false };
+    return { po, contract, either: po && contract };
+  }
+
   /* THE CARD FEE, the processing fee a payment by credit card carries, which
      the Terms and Conditions agreement names and the card authorization adds
      to the amount charged. A change to it is a commit, as the terms are. */
@@ -844,7 +857,7 @@ const window = {};
 
   window.SchedulerBilling = {
     setWorkflow: setBillingWorkflow, stepOn, status: billingStatus, confirmRungOf, confirmsTrip, uncoveredOf,
-    contractSignedOf, poReceivedOf, invoicedOf, of: billingOf, placeholder,
+    contractSignedOf, poReceivedOf, invoicedOf, of: billingOf, papersWanted, placeholder,
     CARD_FEE, cardCharge, cardFeeWords,
     get confirmWhen() { return [...billingWorkflow.confirmWhen]; },
   };

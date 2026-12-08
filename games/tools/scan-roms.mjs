@@ -21,10 +21,11 @@
 // for has changed, which fetches every kept one again too.
 //
 // PKHeX's pictures of every Pokémon are kept too, in CACHE's `pokemon`
-// folder, those of the release the Pokémon engine is built from, and put in
-// Supabase under `pokemon/` for its page. Its `kept.json` names the release
-// they are of, so GitHub is asked again only when the engine's changes or a
-// night left some unfetched.
+// folder, those of the release the Pokémon engine is built from, with the
+// trainer card's players and badges, and put in Supabase under `pokemon/`
+// for its page. Its `kept.json` names the release they are of, so they are
+// asked for again only when the engine's changes, a night left some
+// unfetched, or the cache lacks one of the trainer card's.
 //
 //   CACHE=/cache SUPABASE_KEY=<secret key> SS_DEVID=... SS_DEVPASSWORD=... \
 //     SS_USER=... SS_PASSWORD=... node scan-roms.mjs /games --save
@@ -284,9 +285,10 @@ let pokemonLate = false;
 try {
   const release = await scanSave.pokemonRelease(libretroFetch);
   let fetched = 0;
-  if (readJson(pokemonKept, {}).release !== release) {
+  if (readJson(pokemonKept, {}).release !== release || scanSave.CARD_NAMES.some((n) => !fs.existsSync(path.join(pokemonDir, n)))) {
     fs.mkdirSync(pokemonDir, { recursive: true });
-    ({ fetched, waiting: pokemonWaiting } = await scanSave.keepPokemon(await scanSave.pokemonList(release, libretroFetch), {
+    const list = [...await scanSave.pokemonList(release, libretroFetch), ...await scanSave.cardList(libretroFetch)];
+    ({ fetched, waiting: pokemonWaiting } = await scanSave.keepPokemon(list, {
       names: () => fs.readdirSync(pokemonDir).filter((n) => n.endsWith('.png')),
       blob: (name) => gitBlob(fs.readFileSync(path.join(pokemonDir, name))),
       blobOf: gitBlob,

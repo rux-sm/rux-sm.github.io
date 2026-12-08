@@ -394,6 +394,21 @@ const scan = {
   const many = ['a', 'b', 'c', 'd', 'e'].map(n => ({ name: `b_${n}.png`, blob: n, address: `https://example.com/b_${n}.png` }));
   out = await scanSave.keepPokemon(many, cache({}), shop);
   check('three in a row that do not arrive end the fetching, and all wait', fetched.length === 3 && out.waiting === 5 && out.fetched === 0, { fetched, out });
+
+  // The trainer card's pictures: Showdown's players name no fingerprint, and PokeAPI's badges do.
+  const badgeTree = { ok: true, status: 200, json: async () => ({ tree: Array.from({ length: 77 }, (_, i) => ({ path: `${i + 1}.png`, sha: `badge${i + 1}` })) }) };
+  const card = await scanSave.cardList(async () => badgeTree);
+  check('the card lists each player and the badges of generations 1 to 6', card.map(p => p.name).join() === scanSave.CARD_NAMES.join() && card.length === 73, card.length);
+  check('a player is Showdown\'s, with no fingerprint', card[0].blob === null && card[0].address === 'https://play.pokemonshowdown.com/sprites/trainers/red-gen1.png', card[0]);
+  check('a badge names PokeAPI\'s fingerprint', card.at(-1).name === 'badge_50.png' && card.at(-1).blob === 'badge50', card.at(-1));
+  check('a badge PokeAPI lacks is an error', await scanSave.cardList(async () => ({ ok: true, status: 200, json: async () => ({ tree: [] }) })).then(() => false, () => true));
+  shelf['trainer_red-gen1.png'] = 'red';
+  fetched.length = 0;
+  c = cache({ 'trainer_ethan.png': 'kept before' });
+  const players = [{ name: 'trainer_red-gen1.png', blob: null, address: 'https://example.com/trainer_red-gen1.png' }, { name: 'trainer_ethan.png', blob: null, address: 'https://example.com/trainer_ethan.png' }];
+  out = await scanSave.keepPokemon(players, c, shop);
+  check('one with no fingerprint is fetched once and kept as it came', out.fetched === 1 && c.files.get('trainer_red-gen1.png') === 'red', out);
+  check('and one already kept is not fetched again', !fetched.includes('trainer_ethan.png') && c.files.get('trainer_ethan.png') === 'kept before', fetched);
 }
 
 // A refusal is an error, never a quiet success.

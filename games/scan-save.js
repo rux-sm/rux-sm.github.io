@@ -15,8 +15,9 @@
    lacks, in ScreenScraper, `ssFacts`, then libretro's database,
    `fetchFacts` and `factsOf`, and keeps its facts and description there.
    `pokemonRelease` is the PKHeX release the Pokémon engine is built from,
-   `pokemonList` that release's pictures of every Pokémon, and `keepPokemon`
-   brings the server's kept ones to them.
+   `pokemonList` that release's pictures of every Pokémon, `cardList` the
+   trainer card's pictures of each game's player and badges, named
+   `CARD_NAMES`, and `keepPokemon` brings the server's kept ones to them.
 
    `save` writes through a `db` of these calls, which each side makes:
    `clientDb` from the signed-in account's Supabase client in the browser,
@@ -583,6 +584,34 @@
   // blob(name) the git fingerprint of one, blobOf(bytes) of bytes,
   // write(name, bytes) and remove(name). It answers how many were fetched
   // and how many wait.
+  // The trainer card's pictures, which PKHeX's set has none of: each
+  // game's player, both where a game has two, from Pokémon Showdown's
+  // trainer sprites as trainer_<name>.png, and the badges of generations 1
+  // to 6 from PokeAPI's sprites as badge_<number>.png, numbered as PokeAPI
+  // numbers them, Kanto's 1 to 8 to Kalos's 43 to 50. Showdown's are not
+  // in a git repository, so they name no fingerprint and are kept once
+  // fetched.
+  const CARD = {
+    trainers: ['red-gen1', 'ethan-gen2', 'kris-gen2', 'brendan-gen3rs', 'may-gen3rs', 'brendan-gen3', 'may-gen3', 'red-gen3', 'leaf-gen3',
+      'lucas', 'dawn', 'lucas-gen4pt', 'dawn-gen4pt', 'ethan', 'lyra', 'hilbert', 'hilda', 'nate', 'rosa', 'calem', 'serena', 'brendan', 'may'],
+    trainerAt: 'https://play.pokemonshowdown.com/sprites/trainers',
+    badges: 50,
+    badgeList: 'https://api.github.com/repos/PokeAPI/sprites/git/trees/master:sprites/badges',
+    badgeAt: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/badges',
+  };
+  const CARD_NAMES = [...CARD.trainers.map(n => `trainer_${n}.png`), ...Array.from({ length: CARD.badges }, (_, i) => `badge_${i + 1}.png`)];
+  async function cardList(fetch = globalThis.fetch) {
+    const res = await fetch(CARD.badgeList);
+    if (!res.ok) throw new Error(`GitHub answered ${res.status}.`);
+    const blobs = new Map((await res.json()).tree.map(f => [f.path, f.sha]));
+    const badges = Array.from({ length: CARD.badges }, (_, i) => {
+      const blob = blobs.get(`${i + 1}.png`);
+      if (!blob) throw new Error(`PokeAPI has no badge ${i + 1}.`);
+      return { name: `badge_${i + 1}.png`, blob, address: `${CARD.badgeAt}/${i + 1}.png` };
+    });
+    return [...CARD.trainers.map(n => ({ name: `trainer_${n}.png`, blob: null, address: `${CARD.trainerAt}/${n}.png` })), ...badges];
+  }
+  // A picture whose list names no fingerprint is fetched once and kept.
   async function keepPokemon(list, io, fetch = globalThis.fetch) {
     const wanted = new Set(list.map(p => p.name));
     const have = new Set(await io.names());
@@ -591,13 +620,13 @@
     let waiting = 0;
     let refused = 0;
     for (const p of list) {
-      if (have.has(p.name) && await io.blob(p.name) === p.blob) continue;
+      if (have.has(p.name) && (p.blob == null || await io.blob(p.name) === p.blob)) continue;
       if (refused >= 3) { waiting += 1; continue; }
       try {
         const res = await fetch(p.address);
-        if (!res.ok) throw new Error(`GitHub answered ${res.status}.`);
+        if (!res.ok) throw new Error(`It answered ${res.status}.`);
         const bytes = new Uint8Array(await res.arrayBuffer());
-        if (await io.blobOf(bytes) !== p.blob) throw new Error('Not the bytes the list names.');
+        if (p.blob != null && await io.blobOf(bytes) !== p.blob) throw new Error('Not the bytes the list names.');
         await io.write(p.name, bytes);
         fetched += 1;
         refused = 0;
@@ -672,7 +701,7 @@
 
   const api = { DRIVE, rowOf, saveRowOf, changes, rowsOf, save, putFile, dropFile, givenChanged, installs, plainVersion, keptVersion, askJson, newestOf, putGiven,
     ART, ART_AT, ART_ASKING, PICTURE, PICTURES, artKey, artNames, fetchArt, artChanged, putArt,
-    POKEMON, pokemonRelease, pokemonList, keepPokemon,
+    POKEMON, pokemonRelease, pokemonList, CARD, CARD_NAMES, cardList, keepPokemon,
     SS_AT, SS_SYSTEMS, ssGame, endingOf, fetchPicture, ssFacts,
     FACTS_AT, INFO_ASKING, readDat, fetchFacts, factsOf, putInfo, clientDb, restDb };
   if (typeof module === 'object' && module.exports) module.exports = api;

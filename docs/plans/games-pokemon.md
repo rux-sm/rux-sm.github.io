@@ -170,11 +170,17 @@ stood being kept first.
   a Pokémon file goes to the first empty slot of the box shown, by the
   games' own route, and the pane copies a Pokémon's set or keeps its file.
 - **A save chosen shows its trainer card in the pane,** until a Pokémon is
-  chosen: the trainer's name and gender, ID, the game, time played, money,
-  badges, Pokédex seen and caught, and the party's pictures, small and with
-  no descriptions. The secret ID is left out, because no game shows it.
+  chosen: the player's picture, the trainer's name and gender, ID, the
+  game, time played, money, each badge's picture, earned or greyed,
+  Pokédex seen and caught, and the party's pictures, small and with no
+  descriptions. The secret ID is left out, because no game shows it.
   Money, badges and the Pokédex counts come from the engine's `Card`, not
   worked out in the page.
+- **The player's and the badges' pictures come from outside PKHeX,**
+  whose set has no badges and players only for X and Y: each game's player
+  in both genders from Pokémon Showdown's trainer sprites, and the badges
+  of generations 1 to 6 from PokeAPI's sprites. The nightly scan keeps
+  them under `pokemon/` beside the Pokémon's, never in the repository.
 - **Gifts are PKHeX's own list for the game,** so generations 1 to 3,
   for which it keeps none, offer none.
 - **A game the engine writes is listed only once a copy of a real save of

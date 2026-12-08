@@ -284,8 +284,10 @@
      paperwork the office works through on every trip -- the trip contact, a
      confirmation, itinerary, PO, deposit, payment or balance waited on, a
      hotel or an HOS form -- is the card's to list and the Tasks list's to
-     ask for, and marks nothing here, or most bars would carry a warning. */
-  const PROBLEM_SPOTS = new Set(['seats', 'driver']);
+     ask for, and marks nothing here, or most bars would carry a warning.
+     A partial PO is the exception, a warning: the trip reads as confirmed
+     and paid for while part of its price has nothing behind it. */
+  const PROBLEM_SPOTS = new Set(['seats', 'driver', 'uncovered']);
   const isProblem = a => a.row === 'scheduler-card__error' || PROBLEM_SPOTS.has(a.spot);
   /* A confirmed trip with a price and nothing in hand: no PO, no deposit and
      no payment, as billing.js reads it. A placeholder, a cancelled trip and
@@ -463,10 +465,12 @@
      each thing waited on, which stays while it is true, until the missing
      thing arrives or an update is written; on a confirmed trip with nothing
      paid, the reminder for its money stays until a PO, a deposit or a
-     payment is in, whatever was written. Then nobody named to call on the
-     day, on a trip not marked as needing no one. Last, a need that is still a
-     job, the hotel to book or the hours-of-service form to print; a need the
-     bus falls short of is already a misfit, and one that is met is no alert. */
+     payment is in, whatever was written, and on a partial PO the reminder
+     for what it leaves uncovered stays until a PO or payment covers it.
+     Then nobody named to call on the day, on a trip not marked as needing
+     no one. Last, a need that is still a job, the hotel to book or the
+     hours-of-service form to print; a need the bus falls short of is already
+     a misfit, and one that is met is no alert. */
   function alertsOf(trip, facts) {
     /* A trip that is back asks nothing on the board: what its record still
        lacks is the editor's Billing tab's Closed list and the Trips page's. */
@@ -480,7 +484,7 @@
     const unpaid = nothingPaid(trip);
     for (const w of waitsOf(trip)) {
       const money = unpaid && MONEY.has(w);
-      if (!asks && !money) continue;
+      if (!asks && !money && w !== 'uncovered') continue;
       list.push({ row: 'scheduler-card__asks', go: w === 'itinerary' ? 'itinerary' : 'billing', spot: w, words: WAIT_WORDS[w], unpaid: money });
     }
     // The itinerary is a need until each route is handed one, whether or not a follow-up asks for it.

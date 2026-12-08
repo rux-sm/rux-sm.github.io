@@ -56,6 +56,11 @@
   // default list leaves out, so a card fee inside a payment or a discount
   // after it does not turn a paid trip unconfirmed.
   const confirmRungOf = rung => (rung === 'po_partial' ? 'po_received' : rung);
+  /* What the POs and payments leave of the price, which a partial PO owes
+     before the trip is covered:
+
+       uncovered = max(0, max(0, price - paid) - poAmount) */
+  const uncoveredOf = ({ price, paid, poAmount }) => Math.max(0, Math.max(0, price - paid) - poAmount);
   const confirmsTrip = rung => billingWorkflow.confirmWhen.includes(confirmRungOf(rung))
     || (rung === 'overpaid' && billingWorkflow.confirmWhen.includes('paid_full'));
 
@@ -85,7 +90,7 @@
     // derive on save; the rows are what a trip saved before it carries.
     const dates = (trip.trip_payments || []).filter(p => Number(p.amount) > 0 && p.date).map(p => p.date).sort();
     return { price, paid, poAmount, poReceived, rung,
-             remaining: Math.max(0, price - paid), datePaid: trip.date_paid || dates.pop() || null };
+             remaining: Math.max(0, price - paid), uncovered: uncoveredOf({ price, paid, poAmount }), datePaid: trip.date_paid || dates.pop() || null };
   }
 
   /* THE CARD FEE, the processing fee a payment by credit card carries, which
@@ -110,7 +115,7 @@
     && !trip.confirmed && trip.quote_sent_price == null && !trip.quote_sent_on;
 
   window.SchedulerBilling = {
-    setWorkflow: setBillingWorkflow, stepOn, status: billingStatus, confirmRungOf, confirmsTrip,
+    setWorkflow: setBillingWorkflow, stepOn, status: billingStatus, confirmRungOf, confirmsTrip, uncoveredOf,
     contractSignedOf, poReceivedOf, invoicedOf, of: billingOf, placeholder,
     CARD_FEE, cardCharge, cardFeeWords,
     get confirmWhen() { return [...billingWorkflow.confirmWhen]; },

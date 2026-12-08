@@ -43,9 +43,15 @@ expect('a PO covers what is owed, however much of it',
 expect('paid in full, unconfirmed or with no price, nothing is owed',
   [waitsOf({ ...ran, trip_payments: [{ amount: 1000 }] }), waitsOf({ ...ran, confirmed: false }), waitsOf({ ...ran, quoted_price: 0 })], [[], [], []]);
 expect('before it leaves, a balance waits for the two weeks before, and only once something is paid',
-  [waitsOf({ ...ran, start_date: day(10), po_ref: 'PO-7', trip_pos: [{ amount: 100 }], trip_documents: [{ label: 'Itinerary' }] }),
+  [waitsOf({ ...ran, start_date: day(10), trip_payments: [{ amount: 400 }], trip_documents: [{ label: 'Itinerary' }] }),
     waitsOf({ ...ran, start_date: day(20), trip_payments: [{ amount: 400 }], trip_documents: [{ label: 'Itinerary' }] })],
   [['balance'], []]);
+expect('before it leaves, a partial PO waits on what it leaves uncovered however far off, until a PO or payment covers it',
+  [waitsOf({ ...ran, start_date: day(10), po_ref: 'PO-7', trip_pos: [{ amount: 100 }], trip_documents: [{ label: 'Itinerary' }] }),
+    waitsOf({ ...ran, start_date: day(90), po_ref: 'PO-7', trip_pos: [{ amount: 100 }], trip_documents: [{ label: 'Itinerary' }] }),
+    waitsOf({ ...ran, start_date: day(90), po_ref: 'PO-7', trip_pos: [{ amount: 100 }], trip_payments: [{ amount: 900 }], trip_documents: [{ label: 'Itinerary' }] }),
+    waitsOf({ ...ran, start_date: day(90), po_ref: 'PO-7', trip_pos: [{ amount: 1000 }], trip_documents: [{ label: 'Itinerary' }] })],
+  [['uncovered'], ['uncovered'], [], []]);
 expect('before it leaves, nothing in hand waits on a PO, deposit or payment, unless the office goes without one; after, the balance still waits',
   [waitsOf({ ...ran, start_date: day(30), trip_documents: [{ label: 'Itinerary' }] }),
     waitsOf({ ...ran, start_date: day(30), trip_documents: [{ label: 'Itinerary' }], po_not_needed: true }),

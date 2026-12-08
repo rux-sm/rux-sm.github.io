@@ -10402,8 +10402,7 @@
       const drawSummary = () => {
         // The PO amount is the sum of the PO rows, so coverage counts every PO.
         const { quoted, price, paid, poAmount, poReceived: poOn, rung, confirmed } = billingNow();
-        const remaining = Math.max(0, price - paid);
-        const shortfall = Math.max(0, remaining - poAmount);
+        const shortfall = window.SchedulerBilling.uncoveredOf({ price, paid, poAmount });
 
         const [rungLabel, rungTone] = STATUS_LABEL[rung];
 
@@ -10437,12 +10436,9 @@
         );
         /* Under the status, what is left. Unconfirmed, what would confirm the
            trip. Confirmed by a PO, what the POs and payments leave uncovered,
-           since a PO confirms the trip whatever its amount, counted as
-           `billingStatus` counts it:
-
-               shortfall = max(0, (quoted - paid) - po_amount)
-
-           Otherwise the status tag already names what did, and it is hidden. */
+           since a PO confirms the trip whatever its amount, by billing.js's
+           `uncoveredOf`, which the board's alert reads too. Otherwise the
+           status tag already names what did, and it is hidden. */
         summaryNote.textContent = !confirmed ? cap(wouldConfirm)
           : !poOn ? ''
           : price <= 0 ? 'No quoted price for the PO to cover.'

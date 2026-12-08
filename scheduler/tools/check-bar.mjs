@@ -319,6 +319,12 @@ expect('a confirmed trip with nothing paid is a need on its card however far off
   [money(unpaidTrip()), money(unpaidTrip({ deposit_amount: 500, trip_payments: [{ amount: 500, date: far }] })),
     money(unpaidTrip({ po_received: true, po_amount: 4885 })), money(unpaidTrip({ confirmed: false })), money(unpaidTrip({ quoted_price: 0 }))],
   [['PO, deposit or payment pending'], [], [], [], []]);
+const counted = t => Bar.problemsOf(t, {}).map(a => a.words);
+expect('a partial PO is a problem the bar counts however far off it leaves, until a PO or payment covers the rest',
+  [counted(unpaidTrip({ po_received: true, trip_pos: [{ amount: 3910 }] })),
+    counted(unpaidTrip({ po_received: true, trip_pos: [{ amount: 3910 }], trip_payments: [{ amount: 975, date: far }] })),
+    counted(unpaidTrip({ po_received: true, po_amount: 4885 }))],
+  [['Uncovered balance due'], [], []]);
 // Four months off, with no trip contact and no itinerary.
 const bare = (more = {}) => unpaidTrip({ trip_contacts: [], itinerary_not_needed: false, po_received: true, po_amount: 4885, ...more });
 const missing = t => Bar.alertsOf(t, {}).map(a => a.words).filter(w => /contact|tinerary/.test(w));

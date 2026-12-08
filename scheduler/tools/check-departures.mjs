@@ -93,8 +93,13 @@ expect('a step still to do names the column it is kept in, and the hotel its leg
   ['driver_info_sent', [null, 'itinerary_printed', 'envelope_printed', 'trip_reminder_sent'], 'hotel_booked']);
 
 expect('a confirmed trip that still owes says so, with the figure',
-  said(page({ ...trip, date_paid: null, deposit_amount: 200 }, 'outbound', read).lines).filter(l => /Balance|PO, deposit or payment/.test(l)),
+  said(page({ ...trip, date_paid: null, po_ref: null, deposit_amount: 200 }, 'outbound', read).lines).filter(l => /Balance|PO, deposit or payment/.test(l)),
   ['warn Balance [$800 due]']);
+
+expect('a partial PO says what it leaves uncovered, with that figure, and cannot be waived',
+  page({ ...trip, date_paid: null, po_received: true, trip_pos: [{ amount: 600 }], deposit_amount: 100, po_not_needed: true }, 'outbound', read).lines
+    .filter(l => /Uncovered|Balance|PO, deposit/.test(l.label)).map(l => `${said([l])[0]} ~${l.waive}`),
+  ['warn Uncovered by PO [$300 due] ~null']);
 
 expect('not needed keeps the itinerary and the contact, done, with the column that puts each back',
   page({ ...trip, trip_documents: [], itinerary_not_needed: true, contact_not_needed: true, trip_contact_1_name: null }, 'outbound', read).lines
@@ -106,7 +111,7 @@ const unpaid = { ...trip, date_paid: null, po_ref: null, po_received: false, con
 expect('nothing paid before it leaves can be waived, and waived is done; the balance after cannot',
   [page(unpaid, 'outbound', read).lines.filter(l => l.key === 'po').map(l => `${said([l])[0]} ~${l.waive}`),
     page({ ...unpaid, po_not_needed: true }, 'outbound', read).lines.filter(l => l.key === 'po').map(l => `${said([l])[0]} ~${l.waive}`),
-    page({ ...trip, date_paid: null, deposit_amount: 200 }, 'outbound', read).lines.filter(l => l.key === 'balance').map(l => l.waive)],
+    page({ ...trip, date_paid: null, po_ref: null, deposit_amount: 200 }, 'outbound', read).lines.filter(l => l.key === 'balance').map(l => l.waive)],
   [['warn PO, deposit or payment [$1,000 due] ~po_not_needed'], ['done PO, deposit or payment [Not needed] ~po_not_needed'], [null]]);
 
 expect('a leg whose stops have no times says so, and is not ready',

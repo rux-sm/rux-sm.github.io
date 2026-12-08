@@ -71,7 +71,7 @@
     return CONFIRMED_BY[rung] ?? null;
   }
   // What the customer still owes, as a short name.
-  const OWED = { po: 'PO, deposit or payment', balance: 'Balance' };
+  const OWED = { po: 'PO, deposit or payment', uncovered: 'Uncovered by PO', balance: 'Balance' };
 
   /* The days `today` preps for, each as `YYYY-MM-DD`: tomorrow, and every
      day after it until the office is open again, because nobody is in on a
@@ -123,16 +123,18 @@
     else lines.push(line('contact', 'warn', 'Contact', { value: 'Missing', waive: 'contact_not_needed' }));
 
     /* What the customer still owes, as follow-up.js counts it, with the
-       figure. The PO, deposit or payment before the trip leaves can be
-       waived, and a waived one stays as a line done, so it can be wanted
-       again; the balance after it cannot. */
+       figure, and what a partial PO leaves uncovered. The PO, deposit or
+       payment before the trip leaves can be waived, and a waived one stays
+       as a line done, so it can be wanted again; what a partial PO leaves
+       and the balance after the trip cannot. */
     const waits = FollowUp.waitsOf({ ...trip, po_not_needed: false });
-    const { remaining } = Billing.of(trip);
-    for (const w of ['po', 'balance']) {
+    const { remaining, uncovered } = Billing.of(trip);
+    for (const w of ['po', 'uncovered', 'balance']) {
       if (!waits.includes(w)) continue;
       const waive = w === 'po' ? 'po_not_needed' : null;
+      const owed = w === 'uncovered' ? uncovered : remaining;
       lines.push(waive && trip.po_not_needed ? line(w, 'done', OWED[w], { value: 'Not needed', waive })
-        : line(w, 'warn', OWED[w], { value: remaining > 0 ? `${usd(remaining)} due` : 'Due', waive }));
+        : line(w, 'warn', OWED[w], { value: owed > 0 ? `${usd(owed)} due` : 'Due', waive }));
     }
 
     // The office books the room only where the trip says so, by its tag or the older column.

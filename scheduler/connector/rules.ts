@@ -784,6 +784,11 @@ const window = {};
   // default list leaves out, so a card fee inside a payment or a discount
   // after it does not turn a paid trip unconfirmed.
   const confirmRungOf = rung => (rung === 'po_partial' ? 'po_received' : rung);
+  /* What the POs and payments leave of the price, which a partial PO owes
+     before the trip is covered:
+
+       uncovered = max(0, max(0, price - paid) - poAmount) */
+  const uncoveredOf = ({ price, paid, poAmount }) => Math.max(0, Math.max(0, price - paid) - poAmount);
   const confirmsTrip = rung => billingWorkflow.confirmWhen.includes(confirmRungOf(rung))
     || (rung === 'overpaid' && billingWorkflow.confirmWhen.includes('paid_full'));
 
@@ -813,7 +818,7 @@ const window = {};
     // derive on save; the rows are what a trip saved before it carries.
     const dates = (trip.trip_payments || []).filter(p => Number(p.amount) > 0 && p.date).map(p => p.date).sort();
     return { price, paid, poAmount, poReceived, rung,
-             remaining: Math.max(0, price - paid), datePaid: trip.date_paid || dates.pop() || null };
+             remaining: Math.max(0, price - paid), uncovered: uncoveredOf({ price, paid, poAmount }), datePaid: trip.date_paid || dates.pop() || null };
   }
 
   /* THE CARD FEE, the processing fee a payment by credit card carries, which
@@ -838,7 +843,7 @@ const window = {};
     && !trip.confirmed && trip.quote_sent_price == null && !trip.quote_sent_on;
 
   window.SchedulerBilling = {
-    setWorkflow: setBillingWorkflow, stepOn, status: billingStatus, confirmRungOf, confirmsTrip,
+    setWorkflow: setBillingWorkflow, stepOn, status: billingStatus, confirmRungOf, confirmsTrip, uncoveredOf,
     contractSignedOf, poReceivedOf, invoicedOf, of: billingOf, placeholder,
     CARD_FEE, cardCharge, cardFeeWords,
     get confirmWhen() { return [...billingWorkflow.confirmWhen]; },
@@ -851,8 +856,10 @@ const window = {};
    --------------------------------------------------------------------------
    The one copy of the follow-up rules the board and the Trips page share. A
    trip is waiting on the customer while it is not confirmed, its PO or
-   deposit is not in, its itinerary is missing, or its balance is unpaid
-   within two weeks of leaving. A trip not confirmed waits on nothing until
+   deposit is not in, its POs and payments leave part of the price
+   uncovered, its itinerary is missing, or its balance is unpaid within two
+   weeks of leaving. A partial PO waits however far off the trip leaves,
+   since the trip already reads as confirmed and the gap is easy to miss. A trip not confirmed waits on nothing until
    it leaves within the office's chase window. Once it has left, only its
    balance can still be waited on, and only where no PO covers it, because a
    PO's payment is recorded on the printed schedule and not here. A
@@ -880,7 +887,8 @@ const window = {};
   // How the card and the list name what a trip waits on.
   /* Each wait as the card, the bar's bell and the trip list name it: the
      thing first, then its state, in the words every alert uses. */
-  const WORDS = { confirmation: 'Trip unconfirmed', po: 'PO, deposit or payment pending', itinerary: 'Itinerary missing', balance: 'Balance due' };
+  const WORDS = { confirmation: 'Trip unconfirmed', po: 'PO, deposit or payment pending', uncovered: 'Uncovered balance due',
+                  itinerary: 'Itinerary missing', balance: 'Balance due' };
   let setting = { ...DEFAULT };
 
   const num = (v, d) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : d);
@@ -924,7 +932,7 @@ const window = {};
     const now = today();
     const left = !!trip.start_date && trip.start_date <= now;
     const waits = [];
-    const { price, remaining, rung, poReceived } = window.SchedulerBilling.of(trip);
+    const { price, remaining, uncovered, rung, poReceived } = window.SchedulerBilling.of(trip);
     if (!left) {
       /* A quote not answered yet waits on nothing until its trip is inside
          the chase window; a trip with no date always is. */
@@ -933,11 +941,12 @@ const window = {};
       if (trip.confirmed === false) waits.push('confirmation');
       // A trip the office does not chase for one before it leaves waits on none.
       else if (price > 0 && (rung === 'pending' || rung === 'contract_signed') && !trip.po_not_needed) waits.push('po');
+      else if (rung === 'po_partial' && uncovered > 0) waits.push('uncovered');
       if (!hasItinerary(trip) && !trip.itinerary_not_needed) waits.push('itinerary');
     }
     const soon = !!trip.start_date && (parseISO(trip.start_date) - parseISO(now)) / 864e5 <= BALANCE_DAYS;
     const owes = trip.confirmed !== false && remaining > 0;
-    if (owes && (left ? !poReceived : soon && (rung === 'po_partial' || rung === 'deposit_received'))) {
+    if (owes && (left ? !poReceived : soon && rung === 'deposit_received')) {
       waits.push('balance');
     }
     return waits;
@@ -3458,7 +3467,7 @@ const window = {};
     return CONFIRMED_BY[rung] ?? null;
   }
   // What the customer still owes, as a short name.
-  const OWED = { po: 'PO, deposit or payment', balance: 'Balance' };
+  const OWED = { po: 'PO, deposit or payment', uncovered: 'Uncovered by PO', balance: 'Balance' };
 
   /* The days `today` preps for, each as `YYYY-MM-DD`: tomorrow, and every
      day after it until the office is open again, because nobody is in on a
@@ -3510,16 +3519,18 @@ const window = {};
     else lines.push(line('contact', 'warn', 'Contact', { value: 'Missing', waive: 'contact_not_needed' }));
 
     /* What the customer still owes, as follow-up.js counts it, with the
-       figure. The PO, deposit or payment before the trip leaves can be
-       waived, and a waived one stays as a line done, so it can be wanted
-       again; the balance after it cannot. */
+       figure, and what a partial PO leaves uncovered. The PO, deposit or
+       payment before the trip leaves can be waived, and a waived one stays
+       as a line done, so it can be wanted again; what a partial PO leaves
+       and the balance after the trip cannot. */
     const waits = FollowUp.waitsOf({ ...trip, po_not_needed: false });
-    const { remaining } = Billing.of(trip);
-    for (const w of ['po', 'balance']) {
+    const { remaining, uncovered } = Billing.of(trip);
+    for (const w of ['po', 'uncovered', 'balance']) {
       if (!waits.includes(w)) continue;
       const waive = w === 'po' ? 'po_not_needed' : null;
+      const owed = w === 'uncovered' ? uncovered : remaining;
       lines.push(waive && trip.po_not_needed ? line(w, 'done', OWED[w], { value: 'Not needed', waive })
-        : line(w, 'warn', OWED[w], { value: remaining > 0 ? `${usd(remaining)} due` : 'Due', waive }));
+        : line(w, 'warn', OWED[w], { value: owed > 0 ? `${usd(owed)} due` : 'Due', waive }));
     }
 
     // The office books the room only where the trip says so, by its tag or the older column.

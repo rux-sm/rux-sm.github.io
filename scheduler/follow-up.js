@@ -3,8 +3,10 @@
    --------------------------------------------------------------------------
    The one copy of the follow-up rules the board and the Trips page share. A
    trip is waiting on the customer while it is not confirmed, its PO or
-   deposit is not in, its itinerary is missing, or its balance is unpaid
-   within two weeks of leaving. A trip not confirmed waits on nothing until
+   deposit is not in, its POs and payments leave part of the price
+   uncovered, its itinerary is missing, or its balance is unpaid within two
+   weeks of leaving. A partial PO waits however far off the trip leaves,
+   since the trip already reads as confirmed and the gap is easy to miss. A trip not confirmed waits on nothing until
    it leaves within the office's chase window. Once it has left, only its
    balance can still be waited on, and only where no PO covers it, because a
    PO's payment is recorded on the printed schedule and not here. A
@@ -32,7 +34,8 @@
   // How the card and the list name what a trip waits on.
   /* Each wait as the card, the bar's bell and the trip list name it: the
      thing first, then its state, in the words every alert uses. */
-  const WORDS = { confirmation: 'Trip unconfirmed', po: 'PO, deposit or payment pending', itinerary: 'Itinerary missing', balance: 'Balance due' };
+  const WORDS = { confirmation: 'Trip unconfirmed', po: 'PO, deposit or payment pending', uncovered: 'Uncovered balance due',
+                  itinerary: 'Itinerary missing', balance: 'Balance due' };
   let setting = { ...DEFAULT };
 
   const num = (v, d) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : d);
@@ -76,7 +79,7 @@
     const now = today();
     const left = !!trip.start_date && trip.start_date <= now;
     const waits = [];
-    const { price, remaining, rung, poReceived } = window.SchedulerBilling.of(trip);
+    const { price, remaining, uncovered, rung, poReceived } = window.SchedulerBilling.of(trip);
     if (!left) {
       /* A quote not answered yet waits on nothing until its trip is inside
          the chase window; a trip with no date always is. */
@@ -85,11 +88,12 @@
       if (trip.confirmed === false) waits.push('confirmation');
       // A trip the office does not chase for one before it leaves waits on none.
       else if (price > 0 && (rung === 'pending' || rung === 'contract_signed') && !trip.po_not_needed) waits.push('po');
+      else if (rung === 'po_partial' && uncovered > 0) waits.push('uncovered');
       if (!hasItinerary(trip) && !trip.itinerary_not_needed) waits.push('itinerary');
     }
     const soon = !!trip.start_date && (parseISO(trip.start_date) - parseISO(now)) / 864e5 <= BALANCE_DAYS;
     const owes = trip.confirmed !== false && remaining > 0;
-    if (owes && (left ? !poReceived : soon && (rung === 'po_partial' || rung === 'deposit_received'))) {
+    if (owes && (left ? !poReceived : soon && rung === 'deposit_received')) {
       waits.push('balance');
     }
     return waits;

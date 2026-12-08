@@ -22,7 +22,9 @@
    it a line of rux's own, and `duplicate`
    copies one as a new card, out, the bytes kept once; `bin` puts one
    out in the bin, or brings it back; `copies` lists a card's earlier
-   copies, and `fromCopy` brings one back as a new card, out. A carry takes a
+   copies, and `fromCopy` brings one back as a new card, out; `addFile`
+   puts save files from this Mac in as a new card, out, and `download` is
+   a card's files as its emulator keeps them. A carry takes a
    save off a Mac where Supabase says it was taken out and the Mac's is a
    copy Supabase keeps, so a card pulled out on one Mac is not carried back
    up from another. `keepCard` keeps a save as it stands as a card, out,
@@ -438,6 +440,7 @@
     if (row.inserted) throw new Error('The save in use cannot be deleted.');
     return R.data.setCard(id, { binned_at: binned ? new Date().toISOString() : null });
   }
+  const addFile = async (game, games, picked) => queued(await emulatorOf(game.system), () => addFileNow(game, games, picked));
   const duplicate = async (game, games, id, name) => queued(await emulatorOf(game.system), () => duplicateNow(game, games, id, name));
   // A card named, or given a note, null taking it off: the one in that has
   // no row yet is given one, under `name`.
@@ -510,6 +513,44 @@
   async function fromCopy(game, files, name, word) {
     return cardOf(game, freeName(await cardsOf(game), name, word), files);
   }
+  // Save files from this Mac, `{ name, bytes }`, put in as a new card of
+  // their game, out, named for the first. Each takes the place of the
+  // game's save file of the same name, else a lone file takes the place of
+  // the game's lone save file of the same extension, else it is named as
+  // the game in its emulator's first folder; the rules that match a save to
+  // its game have to find this game at that place.
+  async function addFileNow(game, games, picked) {
+    const emulators = await R.emulators();
+    const name = emulators.systems[game.system]?.emulator;
+    const rule = emulators.macSaves[name];
+    if (!foldersOf(rule).length || rule.cards === false) throw new Error('This console\'s saves cannot be added from a file.');
+    const all = (await cardsFor(game.system, games))?.games.get(game.title);
+    const held = [...new Set([all?.in, ...all?.out ?? [], ...all?.bin ?? []].filter(Boolean)
+      .flatMap(c => c.files.map(f => f.path)).filter(p => R.saveRules.kindOf(p.split('/').slice(2).join('/')) !== 'state'))];
+    const base = p => p.split('/').pop();
+    const ext = n => n.match(/\.[^.]+$/)?.[0] ?? '';
+    const files = await Promise.all(picked.map(async f => {
+      const path = held.find(p => base(p) === f.name)
+        ?? (picked.length === 1 && held.length === 1 && ext(base(held[0])) === ext(f.name) ? held[0] : null)
+        ?? (!held.length ? `${foldersOf(rule)[0]}/${game.title}${ext(f.name)}` : null);
+      if (!path || gameAt(emulators, games, path)?.game !== game) throw new Error(`${f.name} is not a save of this game.`);
+      return { path, sha1: await sha1Of(f.bytes), size: f.bytes.byteLength, saved_at: new Date().toISOString(), bytes: f.bytes };
+    }));
+    const rows = await cardsOf(game);
+    const named = nameOf(picked[0].name).slice(0, 60).trim() || 'From a file';
+    const card = await R.data.addCard({ system: game.system, game: game.title, name: rows.some(c => c.name === named) ? freeName(rows, named, 'copy') : named, inserted: false });
+    for (const f of files) await R.data.keepCopy({ path: `cards/${card.id}/${f.path}`, sha1: f.sha1, size: f.size, saved: f.saved_at, mac: null }, async () => new Blob([f.bytes]));
+    return card;
+  }
+  // A card's files as its emulator keeps them, `{ path, bytes }`, each path
+  // inside the emulator's folder of saves, each read against its fingerprint.
+  async function download(c) {
+    return Promise.all(c.files.map(async f => {
+      const bytes = await R.data.fileBytes(f.sha1);
+      if (await sha1Of(bytes) !== f.sha1) throw new Error(`${nameOf(f.path)} did not arrive whole. Try again.`);
+      return { path: f.path.split('/').slice(2).join('/'), saved: f.saved_at, bytes };
+    }));
+  }
   // A card copied as a new card, out, named `<name> copy`; the one in stays in.
   async function duplicateNow(game, games, id, name) {
     const files = await filesOfNow(game, games, id);
@@ -573,5 +614,5 @@
     }
   })();
 
-  R.carry = { run, give, start, setUp, keep, remove, before, after, standing, cardsFor, takeOut, putIn, rename, note, duplicate, bin, copies, fromCopy, keepCard: otherCard };
+  R.carry = { run, give, start, setUp, keep, remove, before, after, standing, cardsFor, takeOut, putIn, rename, note, duplicate, bin, copies, fromCopy, addFile, download, keepCard: otherCard };
 })();

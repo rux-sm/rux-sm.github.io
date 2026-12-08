@@ -43,7 +43,6 @@ None open.
 
 ## Tasks
 
-- [ ] Add from a file, and Download.
 - [ ] The time each save was last played on its row.
 - [ ] Each move tried in Chrome on :8641 on a copy of a real save, the
       Mac's files checked after each, and `games/README.md` updated.

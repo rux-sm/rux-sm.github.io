@@ -1565,7 +1565,8 @@
   }
   // Saves' rows: the save in use, ticked, then those put away, each putting
   // itself in, then Start a new save, or why none can change while the
-  // emulator is open, then those in the bin, with the day each goes. A
+  // emulator is open, then Add a save from a file, then those in the bin,
+  // with the day each goes. A
   // save's row ends in its menu, which `saveMenu` fills.
   function fillSaves() {
     const g = game;
@@ -1621,6 +1622,7 @@
       rows.push(row('new', 'Start a new save', 'The old one is kept', { off: !can, icon: '#i-add',
         run: () => moveCard('Putting the save away…', `${nameOf(g)} starts a new save when you play.`, () => R.carry.takeOut(g, games)) }));
     }
+    if (read.moves) rows.push(row('file', 'Add a save from a file', 'From this Mac', { off: moving, icon: '#i-add', run: () => addFromFile(g) }));
     for (const c of mine.bin) rows.push(row(String(c.id), c.name, `In the bin · goes ${R.date(new Date(new Date(c.binned).getTime() + BIN_DAYS * 864e5).toISOString())}`, { icon: '#i-trash-can', card: c }));
     list.replaceChildren(...rows);
   }
@@ -1655,7 +1657,7 @@
   // A SAVE'S MENU, from the end of its row: Rename; Add a note, or Change
   // the note, a line under its name; Duplicate, which
   // copies it as a new save put away; Earlier copies, which the menu then
-  // lists; and Delete, asked first, which puts
+  // lists; Download, its files as its emulator keeps them; and Delete, asked first, which puts
   // one put away in the bin, where the server's nightly scan deletes it
   // after 30 days. One in the bin has Bring back alone. A move waits while
   // another runs or the emulator is open, since each reads the save as it
@@ -1675,6 +1677,7 @@
         menuItem(menu, c.note ? 'Change the note' : 'Add a note', () => editSave(g, c, 'note'), { off: moving }),
         menuItem(menu, 'Duplicate', () => moveCard('Copying the save…', `${name} is copied.`, () => R.carry.duplicate(g, games, c.id, name)), { off }),
         menuItem(menu, 'Earlier copies', () => copiesMenu(g, c, name, trigger), { off: moving }),
+        menuItem(menu, 'Download', () => downloadSave(g, c, name), { off: moving }),
         ...(c.in ? [] : [Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' }),
           menuItem(menu, 'Delete', () => askDelete(name, `It waits in the bin for ${BIN_DAYS} days, then goes for good.`,
             () => moveCard('Deleting the save…', `${name} is in the bin.`, () => R.carry.bin(g, c.id, true))), { off: moving, danger: true })]));
@@ -1695,6 +1698,55 @@
       writeSave();
       fillSaves();
     }
+  }
+  // ADD A SAVE FROM A FILE: save files chosen from this Mac, such as one
+  // from a 3DS, put in as a new save put away, where the rules that match a
+  // save to its game find this game; carry.js says why one is refused.
+  function addFromFile(g) {
+    const pick = Object.assign(el('input'), { type: 'file', multiple: true });
+    pick.addEventListener('change', async () => {
+      const chosen = [...pick.files];
+      if (!chosen.length) return;
+      const picked = await Promise.all(chosen.map(async f => ({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) })));
+      moveCard('Adding the save…', `${chosen[0].name} is a new save.`, () => R.carry.addFile(g, games, picked));
+    });
+    pick.click();
+  }
+  // DOWNLOAD, from a save's menu: its one file as it is, or its files in a
+  // zip named for the game and the save, each where its emulator keeps it.
+  async function downloadSave(g, c, name) {
+    say('Getting the save…', { ms: LONG });
+    let files;
+    try { files = await R.carry.download(c); } catch (error) { console.error(error); sfx.no(); sayNo(error.message); return; }
+    const one = files.length === 1;
+    const blob = new Blob([one ? files[0].bytes : zipOf(files)]);
+    const link = Object.assign(el('a'), { href: URL.createObjectURL(blob), download: one ? files[0].path.split('/').pop() : `${nameOf(g)} - ${name}.zip`.replace(/\s*[:/\\]\s*/g, ' - ') });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    say(`${name} is in your Downloads.`);
+  }
+  // A zip of `{ path, saved, bytes }`, each stored as it is, as every Mac
+  // opens one, dated when it was saved, in the zip's own count of time.
+  const CRC = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crcOf = bytes => { let c = 0xffffffff; for (const b of bytes) c = CRC[(c ^ b) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  function zipOf(files) {
+    const parts = [], central = [];
+    let at = 0;
+    const head = (size, fill) => { const b = new Uint8Array(size); fill(new DataView(b.buffer)); return b; };
+    for (const f of files) {
+      const name = new TextEncoder().encode(f.path), crc = crcOf(f.bytes), n = f.bytes.length;
+      const d = new Date(f.saved ?? Date.now());
+      const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+      const day = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+      // Bit 11 says the names are UTF-8.
+      const fields = (v, o) => { v.setUint16(o, 20, true); v.setUint16(o + 2, 0x800, true); v.setUint16(o + 6, time, true); v.setUint16(o + 8, day, true); v.setUint32(o + 10, crc, true); v.setUint32(o + 14, n, true); v.setUint32(o + 18, n, true); v.setUint16(o + 22, name.length, true); };
+      parts.push(head(30, v => { v.setUint32(0, 0x04034b50, true); fields(v, 4); }), name, f.bytes);
+      central.push(head(46, v => { v.setUint32(0, 0x02014b50, true); v.setUint16(4, 20, true); fields(v, 6); v.setUint32(42, at, true); }), name);
+      at += 30 + name.length + n;
+    }
+    const size = central.reduce((s, b) => s + b.length, 0);
+    const end = head(22, v => { v.setUint32(0, 0x06054b50, true); v.setUint16(8, files.length, true); v.setUint16(10, files.length, true); v.setUint32(12, size, true); v.setUint32(16, at, true); });
+    return new Blob([...parts, ...central, end]);
   }
   // EARLIER COPIES, from a save's menu: the menu again, each copy Supabase
   // keeps of the save from before, by when it was saved, to the minute.

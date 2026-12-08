@@ -722,7 +722,8 @@
   $('games-drop-go').addEventListener('click', () => { const run = asked; asked = null; window.Rux.modal.close('games-drop-modal'); run?.(); });
   $('games-drop-modal').addEventListener('rux:modal-closed', () => { asked = null; });
   // A PICTURE OF ONE'S OWN for a playlist, chosen from this Mac's files: it
-  // is drawn no larger than 512px on its longer side and sent as a JPEG, in
+  // is drawn no larger than 512px on its longer side and sent as a PNG, so
+  // what is clear in it stays clear and a drawing's edges stay sharp, in
   // place of any the playlist had, and stands for the playlist until it is
   // removed, when a game's picture stands again.
   function uploadArt(p) {
@@ -736,7 +737,7 @@
         const by = Math.min(1, 512 / Math.max(picture.width, picture.height));
         const canvas = Object.assign(el('canvas'), { width: Math.round(picture.width * by), height: Math.round(picture.height * by) });
         canvas.getContext('2d').drawImage(picture, 0, 0, canvas.width, canvas.height);
-        bytes = await (await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.85))).arrayBuffer();
+        bytes = await (await new Promise(done => canvas.toBlob(done, 'image/png'))).arrayBuffer();
       } catch (error) { console.error(error); warn('That picture could not be read. Try another.'); return; }
       let sha1;
       saved(async () => { sha1 = await R.data.putPlaylistArt(p.id, bytes); }, () => { ownArt.set(p.id, sha1); renderLists(); renderConsole(); });

@@ -169,6 +169,12 @@ stood being kept first.
   too,** each a dialog set on the save at Done; a gift, a Showdown set or
   a Pokémon file goes to the first empty slot of the box shown, by the
   games' own route, and the pane copies a Pokémon's set or keeps its file.
+- **A save chosen shows its trainer card in the pane,** until a Pokémon is
+  chosen: the trainer's name and gender, ID, the game, time played, money,
+  badges, Pokédex seen and caught, and the party's pictures, small and with
+  no descriptions. The secret ID is left out, because no game shows it.
+  Money, badges and the Pokédex counts come from the engine's `Card`, not
+  worked out in the page.
 - **Gifts are PKHeX's own list for the game,** so generations 1 to 3,
   for which it keeps none, offer none.
 - **A game the engine writes is listed only once a copy of a real save of
@@ -284,6 +290,7 @@ None open.
 - [ ] Build 1 for Omega Ruby and Alpha Sapphire, generations 7 to 9,
       Colosseum and XD, each once a save of it is carried and proved on a
       copy of it first.
+- [ ] The trainer card in the pane, in the layout rux picks.
 - [ ] Trade in the page, one way, and both ways in one Save.
 - [ ] Prove a trade on copies of real saves: Red with Crystal, HeartGold
       with Platinum, Black with Black 2; each other pair once a save of it

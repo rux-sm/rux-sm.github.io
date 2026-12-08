@@ -21,8 +21,8 @@ point, bring one in from a file and send one out, and throw one away.
 - A save's save states stay with it, as now, so a state never loads into the
   wrong save.
 - Delete takes a save that is not in use, asked first, to a bin where it
-  waits 30 days and can be brought back; after that it goes for good, with
-  the bytes no other save uses.
+  waits 30 days and can be brought back; the server's nightly scan then
+  deletes it for good, with the bytes no other save uses.
 - A Pokémon save's row says its trainer, badges and party, read by the
   Pokémon page's engine.
 - A save can hold a note, a line under its name that is edited in place.
@@ -41,15 +41,15 @@ point, bring one in from a file and send one out, and throw one away.
 
 ## Questions
 
-- What empties the bin after 30 days: the server's nightly scan, or the page
-  when it opens?
+None open.
 
 ## Tasks
 
 - [ ] A menu on each save's row, with Rename moved into it.
 - [ ] Duplicate.
 - [ ] The `emu_cards` columns for the bin and the note, applied on a yes.
-- [ ] Delete to the bin, bringing a save back from it, and emptying it.
+- [ ] Delete to the bin and bringing a save back from it.
+- [ ] The nightly scan emptying saves 30 days in the bin.
 - [ ] A save's note.
 - [ ] A Pokémon save's trainer, badges and party on its row.
 - [ ] Earlier copies, and bringing one back as a new save.

@@ -349,10 +349,12 @@
   const cardsOf = async game => (await R.data.cards()).filter(c => c.system === game.system && c.game === game.title);
   const lastOf = files => files.map(f => f.saved_at ?? '').sort().at(-1) ?? null;
   const statesOf = files => files.filter(f => R.saveRules.kindOf(f.path.split('/').slice(2).join('/')) === 'state').length;
+  const listOf = files => files.map(f => ({ path: f.path, sha1: f.sha1, size: f.size, saved_at: f.saved_at }));
 
   // Each game of a system with a card: the one in, null where none is,
   // those out and those in the bin, each with its name, when it was saved
-  // last and how many saves and save states it holds, and whether this
+  // last, how many saves and save states it holds and its files, each path
+  // as its emulator keeps it, and whether this
   // system's cards can be moved; null where the system's saves are not
   // carried.
   async function cardsFor(system, games) {
@@ -369,12 +371,12 @@
     for (const [title, files] of held) {
       if (!R.saveRules.holdsProgress(files.map(f => f.path))) continue;
       const row = rows.find(c => c.game === title && c.inserted);
-      of(title).in = { id: row?.id ?? null, name: row?.name ?? null, note: row?.note ?? null, saved: lastOf(files), states: statesOf(files), saves: files.length - statesOf(files) };
+      of(title).in = { id: row?.id ?? null, name: row?.name ?? null, note: row?.note ?? null, saved: lastOf(files), states: statesOf(files), saves: files.length - statesOf(files), files: listOf(files) };
     }
     const away = await R.data.files('cards/');
     for (const row of rows.filter(c => !c.inserted)) {
       const files = away.filter(f => f.path.startsWith(`cards/${row.id}/`)).map(f => ({ ...f, path: f.path.slice(`cards/${row.id}/`.length) }));
-      const card = { id: row.id, name: row.name, note: row.note ?? null, saved: lastOf(files), states: statesOf(files), saves: files.length - statesOf(files), binned: row.binned_at ?? null };
+      const card = { id: row.id, name: row.name, note: row.note ?? null, saved: lastOf(files), states: statesOf(files), saves: files.length - statesOf(files), files: listOf(files), binned: row.binned_at ?? null };
       of(row.game)[card.binned ? 'bin' : 'out'].push(card);
     }
     // A card moves where each game's save is its own, named by the game, as

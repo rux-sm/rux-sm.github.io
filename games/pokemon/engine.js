@@ -71,6 +71,11 @@
    its reason, such as `occupied`, `locked`, `last`, where the party would
    keep no Pokémon that is not an egg, or `NoTransferRoute`, and changes
    nothing.
+
+   `FOLDERS` are the emulators' save folders whose Pokémon games the engine
+   is proved on, `isSave` whether a carried path is such a game's save file,
+   and `gameName` a game's name from its title, as `Platinum`, or null for
+   a game the engine is not proved to write a save of.
    ========================================================================== */
 (() => {
   'use strict';
@@ -121,10 +126,27 @@
     close: () => E.Close(id),
   } : null;
 
+  // Each folder with the name of its games' save file: mGBA's, generations
+  // 1 to 3, and melonDS's, 4 and 5, a `.sav` named as the game, and
+  // Azahar's SD card, 6, `main` in the game's folder.
+  const FOLDERS = [['saves/gb/', /\.sav$/], ['saves/nds/', /\.sav$/], ['saves/n3ds/sdmc/', /\/main$/]];
+  const isSave = path => FOLDERS.some(([folder, file]) => path.startsWith(folder) && file.test(path)) && R.saveRules.kindOf(path) === 'save';
+  // The main games, by the name a title gives them: `Pokemon - Black
+  // Version 2` is Black 2, `Pokemon - Yellow Version - Special Pikachu
+  // Edition` is Yellow, and `Pokemon X (USA)` is X; a side game is none.
+  const WRITTEN = new Set(['Red', 'Blue', 'Yellow', 'Gold', 'Silver', 'Crystal', 'Ruby', 'Sapphire', 'Emerald', 'FireRed', 'LeafGreen',
+    'Diamond', 'Pearl', 'Platinum', 'HeartGold', 'SoulSilver', 'Black', 'White', 'Black 2', 'White 2', 'X', 'Y']);
+  const gameName = title => {
+    const m = title.match(/^Pok[eé]mon - (.+?) Version\b([^(]*)/) ?? title.match(/^Pok[eé]mon ([^([]+?)\s*(?:[([]|$)/);
+    const name = m ? `${m[1]}${(m[2] ?? '').split(' - ')[0]}`.trim() : null;
+    return WRITTEN.has(name) ? name : null;
+  };
+
   const bytesOf = base64 => Uint8Array.from(atob(base64), c => c.charCodeAt(0));
   const file = ({ data, ...rest }) => data ? { ...rest, bytes: bytesOf(data) } : rest;
 
   R.pokemon = {
+    FOLDERS, isSave, gameName,
     start: progress => start(progress).then(() => {}),
     open: async (bytes, name = 'save') => { const E = await start(); return save(E, E.Open(bytes, name)); },
     blank: async game => { const E = await start(); return save(E, E.Blank(game)); },

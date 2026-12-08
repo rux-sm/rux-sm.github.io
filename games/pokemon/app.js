@@ -58,25 +58,10 @@
   const B = R.pokemonBank;
   if (!R?.data || !B) { R?.notice('Games needs a log-in to read the saves.'); return; }
 
-  // The emulators' save folders whose Pokémon games the engine is proved on,
-  // each with the name of its games' save file: mGBA's, generations 1 to 3,
-  // and melonDS's, 4 and 5, a `.sav` named as the game, and Azahar's SD
-  // card, 6, `main` in the game's folder.
-  const FOLDERS = [['saves/gb/', /\.sav$/], ['saves/nds/', /\.sav$/], ['saves/n3ds/sdmc/', /\/main$/]];
-  // The main games the engine is proved to write a save of, by the name the
-  // row gives them; a side game is none of them.
-  const WRITTEN = new Set(['Red', 'Blue', 'Yellow', 'Gold', 'Silver', 'Crystal', 'Ruby', 'Sapphire', 'Emerald', 'FireRed', 'LeafGreen',
-    'Diamond', 'Pearl', 'Platinum', 'HeartGold', 'SoulSilver', 'Black', 'White', 'Black 2', 'White 2', 'X', 'Y']);
-  // A save's game is the one the site's save rules find for its path, and
-  // its name the row's, from the game's title: `Pokemon - Black Version 2`
-  // is Black 2, `Pokemon - Yellow Version - Special Pikachu Edition` is
-  // Yellow, and `Pokemon X (USA)` is X.
-  const gameOf = (path, games, systems, titleIds) => {
-    const title = R.saveRules.at(path, games, systems, titleIds)?.game.title ?? '';
-    const m = title.match(/^Pok[eé]mon - (.+?) Version\b([^(]*)/) ?? title.match(/^Pok[eé]mon ([^([]+?)\s*(?:[([]|$)/);
-    const name = m ? `${m[1]}${(m[2] ?? '').split(' - ')[0]}`.trim() : null;
-    return WRITTEN.has(name) ? name : null;
-  };
+  // A save's game is the one the site's save rules find for its path, by
+  // its name in engine.js, which knows the folders and games it is proved on.
+  const { FOLDERS, isSave } = R.pokemon;
+  const gameOf = (path, games, systems, titleIds) => R.pokemon.gameName(R.saveRules.at(path, games, systems, titleIds)?.game.title ?? '');
   const fileOf = s => s.file.path.split('/').pop();
   const PARTY = -1;
   // A bank's box holds thirty, and a bank at most two hundred boxes, as
@@ -2340,7 +2325,7 @@
     const rows = await R.data.files('saves/');
     const titleIds = await R.data.titleIds(rows);
     const files = rows
-      .filter(f => FOLDERS.some(([folder, file]) => f.path.startsWith(folder) && file.test(f.path)) && R.saveRules.kindOf(f.path) === 'save')
+      .filter(f => isSave(f.path))
       .map(f => ({ file: f, game: gameOf(f.path, games, all.systems, titleIds) }))
       .filter(s => s.game);
     pictures = await pictured;

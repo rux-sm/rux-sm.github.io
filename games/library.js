@@ -1517,7 +1517,7 @@
   // save in pixels, or `icon` where the row is no save, in the row's 32px
   // square, beside its name over rux's own note on it, where it has one,
   // over what the row says of it.
-  function saveLine(name, note, { icon = null, own = null } = {}) {
+  function saveLine(name, note, { icon = null, own = null, trainer = null } = {}) {
     const mark = el('span', 'games-slot__mark');
     const drawn = icon ? null : cardPic(game.system);
     const plain = iconOf(icon ?? '#m-save');
@@ -1527,6 +1527,7 @@
     words.append(el('span', 'games-slot__player', name));
     // A long note is cut to the row, and whole under the pointer.
     if (own) words.append(Object.assign(el('span', 'games-save__note', own), { title: own }));
+    if (trainer) words.append(Object.assign(el('span', 'games-save__note', trainer), { title: trainer }));
     if (note) words.append(el('span', 'games-save__note', note));
     return [mark, words];
   }
@@ -1583,7 +1584,7 @@
         box.disabled = off;
         box.addEventListener('click', run);
       }
-      box.append(...saveLine(name, note, { icon, own: card?.note }));
+      box.append(...saveLine(name, note, { icon, own: card?.note, trainer: card ? trainerOf(g, card) : null }));
       if (on) {
         const tick = iconOf('#i-checkmark');
         tick.setAttribute('class', 'games-slot__tick');
@@ -1622,6 +1623,34 @@
     }
     for (const c of mine.bin) rows.push(row(String(c.id), c.name, `In the bin · goes ${R.date(new Date(new Date(c.binned).getTime() + BIN_DAYS * 864e5).toISOString())}`, { icon: '#i-trash-can', card: c }));
     list.replaceChildren(...rows);
+  }
+  // A POKÉMON SAVE'S TRAINER, as its row says it: the trainer's name, the
+  // badges earned and the party, read by the Pokémon page's engine, which
+  // starts only once a Pokémon game's saves are shown. Each save file is
+  // read once by its fingerprint, and the rows are drawn again when it has
+  // been, unless a field is open in them.
+  const trainers = new Map();
+  async function readTrainer(f) {
+    const open = await R.pokemon.open(await R.data.fileBytes(f.sha1), f.path.split('/').pop());
+    if (!open) return null;
+    try {
+      const t = open.trainer(), k = open.card();
+      const party = open.party().filter(Boolean).map(p => (p.egg ? 'Egg' : p.nickname && p.nickname.toLowerCase() !== p.name.toLowerCase() ? p.nickname : p.name));
+      const badges = k.badges == null ? null : `${k.badges} ${k.badges === 1 ? 'badge' : 'badges'}`;
+      return [t.name, badges, party.join(', ')].filter(Boolean).join(' · ');
+    } finally { open.close(); }
+  }
+  function trainerOf(g, c) {
+    const f = R.pokemon?.gameName(g.title) && c.files?.find(x => R.pokemon.isSave(x.path));
+    if (!f) return null;
+    if (!trainers.has(f.sha1)) {
+      trainers.set(f.sha1, null);
+      readTrainer(f).catch(error => { console.error(error); return null; }).then(words => {
+        trainers.set(f.sha1, words);
+        if (words && game === g && !$('games-saves-list').querySelector('.games-save__rename')) fillSaves();
+      });
+    }
+    return trainers.get(f.sha1);
   }
   // A SAVE'S MENU, from the end of its row: Rename; Add a note, or Change
   // the note, a line under its name; Duplicate, which

@@ -43,7 +43,6 @@ None open.
 
 ## Tasks
 
-- [ ] A Pokémon save's trainer, badges and party on its row.
 - [ ] Earlier copies, and bringing one back as a new save.
 - [ ] Add from a file, and Download.
 - [ ] The time each save was last played on its row.

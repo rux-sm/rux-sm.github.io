@@ -141,7 +141,7 @@ const settings = (origin, result) => `${origin}/scheduler/settings.html?quickboo
 let r = await post(null, { method: 'OPTIONS' });
 expect('the log-in preview may ask', [r.status, r.allow], [204, 'http://localhost:8641']);
 r = await post({ action: 'status' }, { origin: 'https://example.org' });
-expect('another page is not let read the answer', r.allow, 'https://rux-sm.github.io');
+expect('another page is not let read the answer', r.allow, 'https://ruxio.net');
 r = await post({ action: 'status' }, { auth: null });
 expect('no log-in is turned away', [r.status, r.body], [401, { error: 'log-in' }]);
 r = await post({ action: 'status' }, { staff: null });
@@ -186,7 +186,7 @@ expect('the code is traded on the app\'s own keys, for the same callback',
   [b.calls[0]?.url, b.calls[0]?.auth, exchange.get('grant_type'), exchange.get('redirect_uri')],
   [TOKENS, `Basic ${btoa('practice-id:practice-secret')}`, 'authorization_code', `${FN}/callback`]);
 b = await back({ code: 'code-1', realmId: '9341', state: 'nope.nope' });
-expect('a state it did not sign saves nothing', [b.to, b.table.size, b.calls.length], [settings('https://rux-sm.github.io', 'expired'), 0, 0]);
+expect('a state it did not sign saves nothing', [b.to, b.table.size, b.calls.length], [settings('https://ruxio.net', 'expired'), 0, 0]);
 b = await back({ error: 'access_denied', state: good });
 expect('a company refused is said so', [b.to, b.table.size], [settings('http://localhost:8641', 'declined'), 0]);
 b = await back({ code: 'code-1', realmId: '../x', state: good });
@@ -194,7 +194,7 @@ expect('a company id that is not one saves nothing', [b.to, b.table.size, b.call
 b = await back({ code: 'code-1', realmId: '9341', state: good }, { token: { error: 'invalid_grant' } });
 expect('a code Intuit refuses saves nothing', [b.to, b.table.size], [settings('http://localhost:8641', 'failed'), 0]);
 b = await back({ code: 'code-1', realmId: '9341', state: good }, { keyed: false });
-expect('with no keys the callback saves nothing', [b.to, b.table.size], [settings('https://rux-sm.github.io', 'failed'), 0]);
+expect('with no keys the callback saves nothing', [b.to, b.table.size], [settings('https://ruxio.net', 'failed'), 0]);
 const real = { ...config, practice: false };
 b = parts();
 b.deps.config = real;

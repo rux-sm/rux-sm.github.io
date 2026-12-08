@@ -39,7 +39,7 @@ const good = {
 };
 
 // A run of the handler with stand-in parts, keeping what it stored.
-async function post(body, { verify = true, recent = 0, fail = false, method = 'POST', origin = 'https://rux-sm.github.io' } = {}) {
+async function post(body, { verify = true, recent = 0, fail = false, method = 'POST', origin = 'https://ruxio.net' } = {}) {
   const stored = [];
   const deps = {
     verify: async () => { if (fail) throw new Error('down'); return verify; },
@@ -120,7 +120,7 @@ expect('only a POST is answered', r.status, 405);
 r = await post(good, { method: 'OPTIONS', origin: 'https://www.escamillatourbuses.com' });
 expect('the company\'s address may ask', [r.status, r.allow], [204, 'https://www.escamillatourbuses.com']);
 r = await post(good, { origin: 'https://elsewhere.example' });
-expect('another site is answered for the site\'s own address', r.allow, 'https://rux-sm.github.io');
+expect('another site is answered for the site\'s own address', r.allow, 'https://ruxio.net');
 
 const long = requestFrom({ ...good, details: 'x'.repeat(2000) }, TODAY).request;
 expect('a long request still fits the 1000 characters a task\'s detail holds', taskFor(long, TODAY).detail.length <= 1000, true);

@@ -29,7 +29,7 @@ const doc = { file_path: 'trip/a.pdf', file_name: 'Itinerary.pdf', ends: '2026-1
 async function ask({ found = doc, today = '2026-10-15', staff = false, id = ID, method = 'POST' } = {}) {
   const deps = { find: async () => found, sign: async path => `https://files.example/${path}`, today: () => today, staff: async () => staff };
   const req = new Request('https://example.supabase.co/functions/v1/trip-document-link', {
-    method, headers: { origin: 'https://rux-sm.github.io', 'content-type': 'application/json' },
+    method, headers: { origin: 'https://ruxio.net', 'content-type': 'application/json' },
     body: method === 'POST' ? JSON.stringify({ id }) : undefined,
   });
   const res = await handle(req, deps);

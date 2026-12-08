@@ -51,7 +51,7 @@ async function ask({ body = {}, share = SHARE, form = FORM, method = 'POST' } = 
     save: async s => { saved.push(s); },
   };
   const req = new Request('https://example.supabase.co/functions/v1/driver-form', {
-    method, headers: { origin: 'https://rux-sm.github.io', 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.9, 10.0.0.1' },
+    method, headers: { origin: 'https://ruxio.net', 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.9, 10.0.0.1' },
     body: method === 'POST' ? JSON.stringify({ token: 'abcdef0123456789', formId: FORM.id, answers: GOOD, signature: SIG, ...body }) : undefined,
   });
   const res = await handle(req, deps);

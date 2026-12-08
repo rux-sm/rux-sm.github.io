@@ -488,7 +488,7 @@ async function post(body, { auth = 'Bearer staff', method = 'POST', origin = 'ht
 r = await post(null, { method: 'OPTIONS' });
 expect('the log-in preview may ask', [r.status, r.allow], [204, 'http://localhost:8641']);
 r = await post({ trip_id: id(1) }, { origin: 'https://example.org' });
-expect('another page is not let read the answer', r.allow, 'https://rux-sm.github.io');
+expect('another page is not let read the answer', r.allow, 'https://ruxio.net');
 r = await post({ trip_id: id(1) }, { auth: null });
 expect('no log-in is turned away', [r.status, r.body], [401, { error: 'log-in' }]);
 r = await post({ trip_id: 'nope' });

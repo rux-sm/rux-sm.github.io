@@ -91,7 +91,7 @@ function deps(nowTime, buses, extra = {}) {
   return d;
 }
 const ask = async (d, body = { token: 'abc123abc123abc123ab' }) => {
-  const r = await H.handle(new Request('https://x/', { method: 'POST', headers: { origin: 'https://rux-sm.github.io' }, body: JSON.stringify(body) }), d);
+  const r = await H.handle(new Request('https://x/', { method: 'POST', headers: { origin: 'https://ruxio.net' }, body: JSON.stringify(body) }), d);
   return { status: r.status, body: await r.json() };
 };
 const iso = time => new Date(T(time)).toISOString();

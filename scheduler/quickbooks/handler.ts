@@ -45,7 +45,7 @@ export const ORIGINS = new Set([
   'https://rux-sm.github.io',
   'http://localhost:8641',
 ])
-const HOME = 'https://rux-sm.github.io'
+const HOME = 'https://ruxio.net'
 const REALM = /^\d{1,30}$/
 
 export type Connection = {

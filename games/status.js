@@ -113,7 +113,13 @@
       if (now === null) return download();
       location.reload();
     };
-    rows.push(!zip
+    const copyLine = async () => navigator.clipboard.writeText(await R.helper.installLine());
+    rows.push(R.helper.tooOld(here)
+      ? { what: 'Rux Emu Helper', state: TODO, ...R.helper.tooOld(keptHelper ?? 0) ? {} : { button: { label: 'Copy install line', run: copyLine } },
+        detail: R.helper.tooOld(keptHelper ?? 0)
+          ? `This Mac runs version ${here}, older than the ${R.helper.NEEDS} this site needs, and Supabase holds ${keptHelper ? `only ${keptHelper}` : 'none'}: build it with games/tools/build-helper.mjs; the nightly scan puts it in Supabase`
+          : `This Mac runs version ${here}, older than the ${R.helper.NEEDS} this site needs, and too old to update itself: copy the install line, paste it in Terminal and press Return` }
+      : !zip
       ? { what: 'Rux Emu Helper', state: TODO, detail: 'Not in Supabase yet: build it with games/tools/build-helper.mjs; the nightly scan puts it in Supabase' }
       : here && Number(here) < Number(keptHelper)
         ? { what: 'Rux Emu Helper', state: TODO, button: { label: 'Update', run: update },
@@ -297,6 +303,7 @@
       out.append(macSection(here, rowsOf(here)));
     }
     if (R.helper.onMac && !live) out.append(R.helper.absent(readThisMac));
+    else if (R.helper.onMac && R.helper.tooOld(helperVersion)) out.append(R.helper.stale(helperVersion));
     const others = macs.filter(m => m.name !== here?.name).sort((a, b) => a.name.localeCompare(b.name))
       .map(mac => ({ mac, rows: rowsOf(mac) }));
     if (others.length) {

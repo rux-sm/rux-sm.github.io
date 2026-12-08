@@ -26,7 +26,9 @@
    through the rux-emu:// link it registers, and `wake` waits for it to
    answer. `absent` is the notice a Mac without the helper is shown: Start,
    then a line for Terminal that installs it, or what to change where
-   Chrome keeps the page from it. `download` asks the helper to
+   Chrome keeps the page from it. `NEEDS` is the oldest helper this site
+   works with, `tooOld` whether a version is older, and `stale` the notice
+   a Mac running one is shown. `download` asks the helper to
    fetch a game's files from the home server into this Mac's library with
    the signed-in account's token, `downloads` is how far each has come,
    `library` each game file this Mac holds and `space` how much it has free;
@@ -38,6 +40,11 @@
   'use strict';
 
   const BASE = 'http://127.0.0.1:47647';
+  // The oldest helper that takes links from the collection this site keeps
+  // in Supabase: an older one turns every installer away, its own update
+  // too, so it is replaced through the install line.
+  const NEEDS = 59;
+  const tooOld = version => version != null && Number(version) < NEEDS;
 
   async function call(path, init = {}, must = false) {
     const r = await fetch(`${BASE}${path}`, init);
@@ -45,6 +52,12 @@
     if (r.status === 404 && !must) return null;
     const out = await r.json().catch(() => ({}));
     throw new Error(out.error ?? 'Rux Emu Helper refused.');
+  }
+
+  // Throws where the helper answering is too old to take a collection link.
+  async function current() {
+    const version = (await status())?.version;
+    if (tooOld(version)) throw new Error(`Rux Emu Helper ${version} is too old for this page. Reinstall it with the install line.`);
   }
 
   async function status() {
@@ -65,6 +78,7 @@
   // The installer Supabase holds for an emulator, put on this Mac: fetched by
   // the helper through a link good for a minute, with a receipt naming `version`.
   async function install(emulator, installer, version) {
+    await current();
     const url = await window.Emu.data.givenLink(`emulators/${installer.name}`);
     if (!url) throw new Error('Supabase no longer holds that installer.');
     const r = await call('/install', {
@@ -78,6 +92,7 @@
   // starts it: the version now answering, or null from a helper too old to
   // update itself.
   async function update(file, version) {
+    await current();
     const url = await window.Emu.data.givenLink(`emulators/${file.name}`);
     if (!url) throw new Error('Supabase no longer holds that helper.');
     const r = await call('/update', {
@@ -249,20 +264,20 @@
   // and not one Terminal fetched, so this one opens with nothing to allow.
   // Its link is good for ten minutes.
   const APP = '/Applications/Rux Emu Helper.app';
+  const versionOf = file => file?.name.match(/-(\d+)-macOS/)?.[1] ?? null;
   async function installLine() {
     const R = window.Emu;
     const file = R.installerOf(await R.data.files('emulators/'), 'Rux Emu Helper');
     const url = file ? await R.data.givenLink(`emulators/${file.name}`, 600) : null;
     if (!url) throw new Error('Supabase holds no helper yet.');
+    if (tooOld(versionOf(file))) throw new Error(`Supabase holds only version ${versionOf(file)}, older than the ${NEEDS} this page needs.`);
     return `cd "$(mktemp -d)" && curl -fsSL -o helper.zip '${url}' && echo '${file.sha1}  helper.zip' | shasum -c - `
       + `&& (pkill -f '${APP}/Contents/MacOS/helper' || true) && rm -rf '${APP}' && ditto -x -k helper.zip /Applications && open '${APP}'`;
   }
 
-  // The notice a Mac without the helper is shown, one move at a time: Start,
-  // which opens a helper that is installed; where none answers, Copy install
-  // line, for Terminal; and where Chrome keeps the page from this Mac, the
-  // setting to change, with no move. `back` is called once the helper answers.
-  function absent(back) {
+  // A notice over the library, as Carbon's actionable notification: its
+  // title, its words, and the button and what it does, or none.
+  function notice(head, words, label) {
     const { el } = window.Emu;
     const box = el('div', 'rux--actionable-notification rux--actionable-notification--info rux--actionable-notification--hide-close-button');
     box.setAttribute('role', 'status');
@@ -270,48 +285,78 @@
     const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     for (const [k, v] of Object.entries({ class: 'rux--inline-notification__icon', width: 20, height: 20, viewBox: '0 0 32 32', fill: 'currentColor', 'aria-hidden': 'true' })) icon.setAttribute(k, v);
     icon.innerHTML = '<use href="#m-info"/>';
-    const words = el('div', 'rux--actionable-notification__text-wrapper');
+    const text = el('div', 'rux--actionable-notification__text-wrapper');
     const content = el('div', 'rux--actionable-notification__content');
-    const title = el('div', 'rux--actionable-notification__title', 'Rux Emu Helper is not running on this Mac');
-    const sub = el('div', 'rux--actionable-notification__subtitle', 'Games play here only while it runs.');
+    const title = el('div', 'rux--actionable-notification__title', head);
+    const sub = el('div', 'rux--actionable-notification__subtitle', words);
     content.append(title, sub);
-    words.append(content);
-    details.append(icon, words);
-    const b = el('button', 'rux--actionable-notification__action-button rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm', 'Start');
+    text.append(content);
+    details.append(icon, text);
+    const b = el('button', 'rux--actionable-notification__action-button rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm', label);
     b.type = 'button';
     const side = el('div', 'rux--actionable-notification__button-wrapper');
     side.append(b);
     const wrap = el('div', 'rux--actionable-notification__focus-wrapper');
     wrap.append(details, side);
     box.append(wrap);
-
-    let move = async () => {
-      sub.textContent = 'Starting…';
-      if (await wake()) { back(); return; }
-      title.textContent = 'Rux Emu Helper did not start';
-      sub.textContent = 'Copy the install line, paste it in Terminal and press Return.';
-      b.textContent = 'Copy install line';
-      move = async () => {
-        await navigator.clipboard.writeText(await installLine());
-        sub.textContent = 'Copied. Paste it in Terminal and press Return, within ten minutes.';
-      };
-    };
-    b.addEventListener('click', async () => {
-      b.disabled = true;
-      try { await move(); } catch (error) { console.error(error); sub.textContent = `${error.message} Try again.`; }
-      b.disabled = false;
+    return { box, title, sub, b, side };
+  }
+  // A button's move, its error said in the notice's words.
+  function moves(n, move) {
+    n.b.addEventListener('click', async () => {
+      n.b.disabled = true;
+      try { await move.run(); } catch (error) { console.error(error); n.sub.textContent = `${error.message} Try again.`; }
+      n.b.disabled = false;
     });
+  }
+  // Copy install line, as both notices end.
+  async function copyLine(n) {
+    await navigator.clipboard.writeText(await installLine());
+    n.sub.textContent = 'Copied. Paste it in Terminal and press Return, within ten minutes.';
+  }
+
+  // The notice a Mac without the helper is shown, one move at a time: Start,
+  // which opens a helper that is installed; where none answers, Copy install
+  // line, for Terminal; and where Chrome keeps the page from this Mac, the
+  // setting to change, with no move. `back` is called once the helper answers.
+  function absent(back) {
+    const n = notice('Rux Emu Helper is not running on this Mac', 'Games play here only while it runs.', 'Start');
+    const move = { run: async () => {
+      n.sub.textContent = 'Starting…';
+      if (await wake()) { back(); return; }
+      n.title.textContent = 'Rux Emu Helper did not start';
+      n.sub.textContent = 'Copy the install line, paste it in Terminal and press Return.';
+      n.b.textContent = 'Copy install line';
+      move.run = () => copyLine(n);
+    } };
+    moves(n, move);
     barred().then(yes => {
       if (!yes) return;
-      title.textContent = 'Chrome keeps this page from Rux Emu Helper';
-      sub.textContent = 'Press the icon left of the address, open Site settings, set Local network access to Allow, and reload.';
-      side.remove();
+      n.title.textContent = 'Chrome keeps this page from Rux Emu Helper';
+      n.sub.textContent = 'Press the icon left of the address, open Site settings, set Local network access to Allow, and reload.';
+      n.side.remove();
     });
-    return box;
+    return n.box;
+  }
+
+  // The notice a Mac running a helper older than NEEDS is shown: Copy
+  // install line, or, where Supabase holds no helper new enough, how one
+  // gets there, with no move.
+  function stale(version) {
+    const n = notice(`Rux Emu Helper ${version} is too old for this page`,
+      `It needs version ${NEEDS}: copy the install line, paste it in Terminal and press Return.`, 'Copy install line');
+    moves(n, { run: () => copyLine(n) });
+    window.Emu.data.files('emulators/').then(files => {
+      const kept = versionOf(window.Emu.installerOf(files, 'Rux Emu Helper'));
+      if (!tooOld(kept ?? 0)) return;
+      n.sub.textContent = `It needs version ${NEEDS}, and Supabase holds ${kept ? `only ${kept}` : 'none'}: build it with games/tools/build-helper.mjs, and the nightly scan puts it there.`;
+      n.side.remove();
+    }).catch(error => console.error(error));
+    return n.box;
   }
 
   window.Emu = Object.assign(window.Emu || {}, { helper: {
     call, status, mac, install, update, settings, setting, putSetting, manage, controllers, open, carry, carried, putCarried, markCarried, removeCarried, given, putGiven, removal, uninstall, macSaves, macSave, play, patches, playing, quit, server, fileOf, filesOf,
-    download, downloads, library, space, remove, standings, onMac, start, wake, absent,
+    download, downloads, library, space, remove, standings, onMac, start, wake, absent, stale, NEEDS, tooOld, installLine,
   } });
 })();

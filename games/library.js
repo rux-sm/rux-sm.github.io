@@ -68,7 +68,8 @@
   let helper = null;
   // How a game stands on this Mac, from the helper's library and downloads.
   let stands = () => ({ state: 'away' });
-  // Whether the helper keeps a library on this Mac, to download to and remove from.
+  // Whether the helper keeps a library on this Mac, to download to and remove
+  // from, and is new enough for this page.
   let keeps = false;
   // The bytes this Mac has free for games, or null where no helper says.
   let free = null;
@@ -282,7 +283,8 @@
     if (key) parent.querySelector(key)?.focus({ preventScroll: true });
   }
   // THE STRIP AT REST says only what is wrong, as Carbon's icon indicators:
-  // "Update the helper" where Supabase holds a newer one, how much room this
+  // "Update the helper" where the helper is older than this page needs or
+  // Supabase holds a newer one, how much room this
   // Mac has free once it is under LOW, a failure where a current helper keeps
   // no library, "Needs sync" once the server's nightly scan is more than
   // STALE days old, one missed night's grace, and "Home server not
@@ -315,11 +317,13 @@
   }
   setInterval(() => { if (document.visibilityState === 'visible') askServer(); }, 120000);
   function renderStrip() {
-    const behind = newestHelper != null && Number(helper.version) < Number(newestHelper);
+    const old = R.helper.tooOld(helper.version);
+    const behind = !old && newestHelper != null && Number(helper.version) < Number(newestHelper);
     const days = driveRow?.scanned_at ? (Date.now() - new Date(driveRow.scanned_at)) / 864e5 : null;
     const facts = [
+      old ? ['bad', 'Update the helper', `Rux Emu Helper ${helper.version}, older than the ${R.helper.NEEDS} this page needs`] : null,
       behind ? ['warn', 'Update the helper', `Rux Emu Helper ${helper.version}, ${newestHelper} is out`] : null,
-      !helper.library && !behind ? ['bad', 'No library on this Mac'] : null,
+      !helper.library && !behind && !old ? ['bad', 'No library on this Mac'] : null,
       free != null && free < LOW ? ['warn', `${R.size(free)} free`] : null,
       days == null || days > STALE ? ['warn', 'Needs sync', days == null ? 'The server has never scanned' : `The server's scan is late: last scanned ${R.when(driveRow.scanned_at)}`] : null,
       server && (server.home ?? server.public) != null && !server.home && !server.public
@@ -2379,11 +2383,15 @@
     const mac = Boolean(helper);
     for (const id of ['games-strip', 'games-foot', 'games-about']) $(id).hidden = !mac;
     $('games-library').classList.toggle('games-library--mac', mac);
-    // A Mac at a desk with no helper answering is told so, over the library, with the move that brings it.
+    // A Mac at a desk with no helper answering, or one too old for this
+    // page, is told so over the library, with the move that brings one.
     const absent = $('games-absent');
-    absent.hidden = mac || !R.helper.onMac;
-    if (absent.hidden) absent.replaceChildren();
-    else if (!absent.firstChild) absent.append(R.helper.absent(look));
+    const why = !R.helper.onMac ? '' : !mac ? 'absent' : R.helper.tooOld(helper.version) ? `stale ${helper.version}` : '';
+    absent.hidden = !why;
+    if (absent.dataset.why !== why) {
+      absent.dataset.why = why;
+      absent.replaceChildren(...!why ? [] : why === 'absent' ? [R.helper.absent(look)] : [R.helper.stale(helper.version)]);
+    }
     if (mac) renderStrip();
     keepShown();
     renderConsoles();
@@ -2396,7 +2404,7 @@
   let again = 0;
   async function takeMac(mac) {
     helper = mac.helper;
-    keeps = Boolean(helper?.library) && mac.library != null;
+    keeps = Boolean(helper?.library) && mac.library != null && !R.helper.tooOld(helper.version);
     stands = R.helper.standings(mac.library, mac.downloads);
     free = keeps ? (await R.helper.space().catch(() => null))?.free ?? null : null;
     clearTimeout(again);

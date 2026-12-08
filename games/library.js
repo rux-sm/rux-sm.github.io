@@ -1448,7 +1448,13 @@
   let cards = { system: null, at: 0, read: null, error: false };
   let reading = 0;
   const states = n => (n ? `${n} save ${n === 1 ? 'state' : 'states'}` : '');
-  const savedOf = c => [c.saved ? `Saved ${R.date(c.saved)}` : null, states(c.states)].filter(Boolean).join(' · ');
+  // When a save was last played, to the minute, so two saves of one day
+  // are told apart; the year only where it is not this one.
+  const minute = iso => {
+    const d = new Date(iso);
+    return d.toLocaleString('en-US', { month: 'short', day: 'numeric', ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }), hour: 'numeric', minute: '2-digit' });
+  };
+  const savedOf = c => [c.saved ? `Played ${minute(c.saved)}` : null, states(c.states)].filter(Boolean).join(' · ');
   const wordOf = system => emulators?.systems?.[system]?.saveWord ?? 'Save';
   const saveName = (c, all) => {
     if (c.name) return c.name;
@@ -1752,7 +1758,6 @@
   // keeps of the save from before, by when it was saved, to the minute.
   // Choosing one brings it back as a new save put away, named for the save
   // and that moment, so nothing is written over.
-  const minute = iso => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   async function copiesMenu(g, c, name, trigger) {
     const menu = $('games-save-menu');
     let list;

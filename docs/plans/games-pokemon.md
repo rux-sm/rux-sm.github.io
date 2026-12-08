@@ -309,6 +309,6 @@ None open.
       copy of it first.
 - [ ] The trainer card in the pane.
 - [ ] Prove a trade on copies of real saves, then add the pair to
-      `PROVED` in `games/pokemon/app.js`: Black with Black 2 now; Red with
-      Crystal and HeartGold with Platinum once those saves hold Pokémon;
-      each other pair once a save of it is carried.
+      `PROVED` in `games/pokemon/app.js`: Red with Crystal and HeartGold
+      with Platinum once those saves hold Pokémon; each other pair once a
+      save of it is carried.

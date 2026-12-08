@@ -422,18 +422,58 @@
   }
   const takeOut = async (game, games) => queued(await emulatorOf(game.system), () => takeOutNow(game, games));
   const putIn = async (game, games, id) => queued(await emulatorOf(game.system), () => putInNow(game, games, id));
+  const duplicate = async (game, games, id, name) => queued(await emulatorOf(game.system), () => duplicateNow(game, games, id, name));
   // A card named: the one in that has no row yet is given one.
   async function rename(game, id, name) {
     if (id) return R.data.setCard(id, { name });
     return R.data.addCard({ system: game.system, game: game.title, name, inserted: true });
   }
 
+  // A card's files as they stand, each path as its emulator keeps it: the
+  // one in carried first, so Supabase holds it as it is; one out from under
+  // cards/<its id>/.
+  async function filesOfNow(game, games, id) {
+    const rows = await cardsOf(game);
+    const row = id ? rows.find(c => c.id === id) : null;
+    if (id && !row) throw new Error('Supabase no longer keeps that save.');
+    if (row && !row.inserted) {
+      return (await R.data.files(`cards/${id}/`)).map(f => ({ ...f, path: f.path.slice(`cards/${id}/`.length) }));
+    }
+    const first = await savesOf(game.system, games);
+    if (!first) throw new Error('Its saves are not carried.');
+    if (first.here.running) throw new Error(`Quit ${first.name} first, so its save can be read.`);
+    await carryNow(first.name);
+    const its = await savesOf(game.system, games);
+    return [...its.kept.values()].filter(f => its.gameOf(f.path) === game);
+  }
+  // A name none of the game's saves has, from `name` and a word after it:
+  // `Save 1 copy`, then `Save 1 copy 2`, kept to the 60 letters a name takes.
+  const freeName = (rows, name, word) => {
+    for (let n = 1; ; n += 1) {
+      const tail = ` ${word}${n > 1 ? ` ${n}` : ''}`;
+      const next = `${name.slice(0, 60 - tail.length).trim()}${tail}`;
+      if (!rows.some(c => c.name === next)) return next;
+    }
+  };
+  // A new card, out, holding `files`, each path as its emulator keeps it;
+  // the bytes are in Supabase already, kept once by their fingerprint.
+  async function cardOf(game, name, files) {
+    if (!files.length) throw new Error('That save has no files.');
+    const card = await R.data.addCard({ system: game.system, game: game.title, name, inserted: false });
+    for (const f of files) await R.data.keepCopy({ path: `cards/${card.id}/${f.path}`, sha1: f.sha1, size: f.size, saved: f.saved_at, mac: f.mac }, never);
+    return card;
+  }
+  // A card copied as a new card, out, named `<name> copy`; the one in stays in.
+  async function duplicateNow(game, games, id, name) {
+    const files = await filesOfNow(game, games, id);
+    return cardOf(game, freeName(await cardsOf(game), name, 'copy'), files);
+  }
+
   // Before a game plays: whether its emulator's saves are carried. A carry
-  // that fails says so and the game plays with this Mac's saves.
-  async function before(system, say = () => {}) {
+  // that fails is thrown, and the game does not play.
+  async function before(system) {
     const name = await emulatorOf(system);
     if (!name || !foldersOf((await R.emulators()).macSaves[name]).length) return false;
-    say('Bringing your saves…');
     // Saves that cannot be brought stop the game, so a new save is never
     // made over an older one by accident; the page offers to try again or to
     // play this Mac's own.
@@ -486,5 +526,5 @@
     }
   })();
 
-  R.carry = { run, give, start, setUp, keep, remove, before, after, standing, cardsFor, takeOut, putIn, rename, keepCard: otherCard };
+  R.carry = { run, give, start, setUp, keep, remove, before, after, standing, cardsFor, takeOut, putIn, rename, duplicate, keepCard: otherCard };
 })();

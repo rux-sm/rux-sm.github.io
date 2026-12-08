@@ -30,26 +30,40 @@
     return { helper, library, downloads };
   }
 
+  // Play's steps in order, each with its words while under way and once
+  // done, by the emulator's name. The Library checks the controllers itself;
+  // `play` tells its `step` the id of each of the others as it starts.
+  const STEPS = [
+    { id: 'controllers', going: () => 'Checking controllers', done: () => 'Controllers ready' },
+    { id: 'saves', going: () => 'Bringing your saves', done: () => 'Saves up to date' },
+    { id: 'settings', going: e => `Setting up ${e}`, done: e => `${e} set up` },
+    { id: 'open', going: e => `Opening ${e}`, done: e => `${e} is open` },
+    { id: 'playing', going: () => 'Playing', done: () => 'Playing' },
+  ];
+
   // Plays a game: its saves carried to this Mac first, its controllers' places
   // brought up to date, the helper's Play, the emulator waited for until it
   // runs, the saves carried back when it quits, and the game marked with
-  // when. `step` is told each step under way in words, and `say` what
-  // happened; a refusal is thrown, one whose saves could not be brought
-  // marked `notBrought` and an emulator that never ran `notOpened`.
-  // `anyway` plays this Mac's own saves without bringing them, and still
-  // carries them back after.
+  // when. `step` is told each step's id as it starts, with the emulator's
+  // name, and `say` what happened; a refusal is thrown, one whose saves
+  // could not be brought marked `notBrought` and an emulator that never ran
+  // `notOpened`. `anyway` plays this Mac's own saves without bringing them,
+  // and still carries them back after.
   async function play(g, say = () => {}, { anyway = false, step = () => {} } = {}) {
-    const carried = anyway ? Boolean(R.carry) : await R.carry?.before(g.system, step);
+    const emulator = (await R.emulators()).systems?.[g.system]?.emulator;
+    const name = emulator ?? 'the emulator';
+    step('saves', name);
+    const carried = anyway ? Boolean(R.carry) : await R.carry?.before(g.system);
+    step('settings', name);
     // Each connected controller is made the player it keeps, in the emulator about to run.
     await R.pads?.beforePlay(g.system, H, g).catch(error => console.error(error));
     // Full screen or a window, as the account keeps it, full screen where it
     // keeps nothing, the account's choices for the system's emulator, and
     // the game's patches, each on or off.
     const pref = key => (R.data?.pref?.(key) ?? Promise.resolve(undefined)).catch(() => undefined);
-    const emulator = (await R.emulators()).systems?.[g.system]?.emulator;
     const [full, choices, patches] = await Promise.all([pref('full_screen'), emulator ? pref(R.choicesKey(emulator)) : undefined,
       R.patches?.forPlay(g).catch(() => ({})) ?? {}]);
-    step(`Opening ${emulator ?? 'the game'}…`);
+    step('open', name);
     await H.play(g, { full: full ?? true, choices, ...patches });
     if (carried) R.carry.after(g.system, say);
     if (!(await opened(emulator))) throw Object.assign(new Error(`${emulator ?? 'The emulator'} did not open.`), { notOpened: true });
@@ -188,7 +202,8 @@
           lone.hidden = true;
           said.textContent = 'Starting…';
           const show = text => { if (!closed()) said.textContent = text; };
-          try { await play(g, show, { anyway, step: show }); }
+          const step = (id, e) => show(`${STEPS.find(x => x.id === id).going(e)}…`);
+          try { await play(g, show, { anyway, step }); }
           catch (error) {
             said.textContent = error.notBrought ? `${error.message} Play tries again; Play anyway uses this Mac's saves, which may be older.` : error.message;
             lone.hidden = !error.notBrought;
@@ -248,5 +263,5 @@
     return { box, remover };
   }
 
-  R.thisMac = { read, area, play };
+  R.thisMac = { read, area, play, STEPS };
 })();

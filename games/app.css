@@ -738,6 +738,17 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-foot__starting { min-block-size: 3rem; min-inline-size: 0; justify-content: center; }
 .games-foot__starting[hidden] { display: none; }
 .games-foot__step { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* PLAY'S CHECKLIST, a row a step in Carbon's inline loading, the step
+   under way in the primary text and those still to come disabled; what
+   stopped it below them, and its answers in the footer only when there are
+   any. */
+.games-start__steps { margin: 0; padding: 0; list-style: none; }
+.games-start__step--going .rux--inline-loading__text { color: var(--rux-text-primary); }
+.games-start__step--wait .rux--inline-loading__text { color: var(--rux-text-disabled); }
+.games-start__step--wait .rux--inline-loading__animation { color: var(--rux-icon-disabled); }
+.games-start__note:not(:empty) { margin-block-start: var(--rux-spacing-05); }
+.games-start__note > .rux--inline-notification { max-inline-size: none; }
+.games-start__answers[hidden] { display: none; }
 .games-foot__tools { display: flex; align-items: center; justify-content: flex-end; gap: var(--rux-spacing-03); min-inline-size: 0; }
 .games-foot__tool { flex: none; }
 .games-foot__tool[hidden] { display: none; }
@@ -806,6 +817,9 @@ button.games-slot__box:disabled { cursor: not-allowed; }
 button.games-slot__box:disabled :is(.games-slot__player, .games-save__note, .games-slot__icon) { color: var(--rux-text-disabled); }
 button.games-slot__box:disabled:hover { background: transparent; }
 .games-slot__box[hidden] { display: none; }
+/* A save's menu, at its row's end. */
+.games-slot__more { flex: none; align-self: center; margin-inline-end: var(--rux-spacing-03); }
+.games-slot__more[hidden] { display: none; }
 /* The map: the controller drawn in lines, each control labelled as printed
    in a chip, and what it does beside it; a control the console leaves
    unused is dashed. */

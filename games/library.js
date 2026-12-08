@@ -708,15 +708,18 @@
   const dropList = p => saved(async () => { if (ownArt.has(p.id)) await R.data.dropPlaylistArt(p.id); await R.data.dropPlaylist(p.id); },
     () => { own = own.filter(o => o !== p); ownArt.delete(p.id); if (playlist === p.id) choose(chosen); else renderGames(); });
   // Delete asks in its window, Cancel first under the keys, as Carbon's
-  // danger modal does; its Delete button holds the playlist it asked about.
-  // The playlist shown, once deleted, gives way to its game's console.
+  // danger modal does; its Delete button holds what it asked about, a
+  // playlist or a save. The playlist shown, once deleted, gives way to its
+  // game's console.
   let asked = null;
-  function askDrop(p) {
-    asked = p;
-    $('games-drop-h').textContent = `Delete ${p.name}?`;
+  function askDelete(name, words, run) {
+    asked = run;
+    $('games-drop-h').textContent = `Delete ${name}?`;
+    $('games-drop-words').textContent = words;
     window.Rux.modal.open('games-drop-modal');
   }
-  $('games-drop-go').addEventListener('click', () => { const p = asked; asked = null; window.Rux.modal.close('games-drop-modal'); if (p) dropList(p); });
+  const askDrop = p => askDelete(p.name, 'Its games stay in the library.', () => dropList(p));
+  $('games-drop-go').addEventListener('click', () => { const run = asked; asked = null; window.Rux.modal.close('games-drop-modal'); run?.(); });
   $('games-drop-modal').addEventListener('rux:modal-closed', () => { asked = null; });
   // A PICTURE OF ONE'S OWN for a playlist, chosen from this Mac's files: it
   // is drawn no larger than 512px on its longer side and sent as a JPEG, in
@@ -1182,40 +1185,148 @@
     b.disabled = !run || moving;
     renderStart();
   }
-  // PLAY'S LOADING, Carbon's inline loading in the button's place while Play
-  // starts the chosen game: its spinner beside the step under way, then its
-  // tick and Playing, or its error and why it did not start, for a moment before
-  // the button is back, as Carbon's inline loading ends. `launch` is the
-  // game starting, its words and how it ended, or null, and `spinner` the
-  // spinner kept while a tick or an error stands in its place.
+  // PLAY'S CHECKLIST, Carbon's small modal while Play starts a game: a row
+  // for each of this-mac.js's steps in Carbon's inline loading, a dashed
+  // circle for one to come, the spinner for the one under way and the green
+  // tick for one done, or the caution where Play asks and the error where it
+  // stopped, with why in Carbon's inline notification and the answers in the
+  // footer. Once the game runs every row is ticked for a moment and the
+  // modal closes itself. Closed while Play goes on, Play's inline loading
+  // stands in the bar in the button's place and says the step under way.
+  // `launch` is the game starting: its key, name and emulator, the step at,
+  // how that step stands ('going', 'ask', 'failed' or 'done'), the words
+  // that stopped it, a notice's kind and the answers.
+  const STEPS = () => R.thisMac.STEPS;
+  const STEP_ICON = { done: ['#i-checkmark--filled', 'rux--inline-loading__checkmark-container'], failed: ['#i-error--filled', 'rux--inline-loading--error'],
+    ask: ['#i-warning--alt-inverted--filled', 'rux--icon-indicator--caution-major'], wait: ['#i-circle-dash', ''] };
+  // A notice's class and icon by its kind.
+  const NOTE = { error: ['rux--inline-notification--error', '#m-error-fill'], warning: ['rux--inline-notification--warning', '#m-warning'],
+    info: ['rux--inline-notification--info', '#i-information--filled'] };
+  const SPINNER = '<div class="rux--loading rux--loading--small"><svg class="rux--loading__svg" viewBox="0 0 100 100"><circle class="rux--loading__background" cx="50%" cy="50%" r="42"></circle><circle class="rux--loading__stroke" cx="50%" cy="50%" r="42"></circle></svg></div>';
+  // How a step stands against the step Play is at.
+  const standing = (i, at) => (i < at.at ? 'done' : i > at.at ? 'wait' : at.state);
+  // A step's words as it stands; one to come is said as it will be done.
+  function stepWords(step, how, at) {
+    if (step.id === 'saves' && at.anyway && how !== 'wait') return "Using this Mac's saves";
+    return how === 'done' ? step.done(at.emulator) : how === 'going' ? `${step.going(at.emulator)}…` : step.going(at.emulator);
+  }
   function renderStart() {
+    // The bar, while the modal is closed or behind it.
     const at = launch && launch.key === keyOf(game) ? launch : null;
     $('games-chosen-go').hidden = Boolean(at);
     $('games-chosen-starting').hidden = !at;
-    if (!at) return;
-    const spin = $('games-chosen-spin');
-    const shows = at.end ?? 'going';
-    if (spin.dataset.shows !== shows) {
-      spin.dataset.shows = shows;
-      if (at.end) {
+    if (at) {
+      const step = STEPS()[at.at];
+      const words = at.state === 'done' ? 'Playing' : at.state === 'failed' ? 'Did not start' : at.state === 'ask' ? 'Waiting for you' : stepWords(step, 'going', at);
+      const spin = $('games-chosen-spin');
+      if (spin.dataset.shows !== at.state) {
+        spin.dataset.shows = at.state;
         spinner ??= spin.firstElementChild;
-        const svg = iconOf(at.end === 'done' ? '#i-checkmark--filled' : '#i-error--filled');
-        svg.setAttribute('class', at.end === 'done' ? 'rux--inline-loading__checkmark-container' : 'rux--inline-loading--error');
-        spin.replaceChildren(svg);
-      } else if (spinner) spin.replaceChildren(spinner);
+        if (at.state === 'going') { if (spinner) spin.replaceChildren(spinner); } else spin.replaceChildren(stepIcon(at.state));
+      }
+      $('games-chosen-step').textContent = words;
+      $('games-chosen-step').title = words;
     }
-    $('games-chosen-step').textContent = at.words;
-    $('games-chosen-step').title = at.words;
-  }
-  // A step of Play under way, or its end: 'done' or 'failed', held for
-  // `ms` before the button is back.
-  function startStep(words, end = null, ms = 0) {
+    // The modal.
     if (!launch) return;
+    $('games-start-label').textContent = launch.state === 'done' ? 'Playing' : launch.state === 'failed' ? 'Did not start' : 'Starting';
+    $('games-start-h').textContent = launch.name;
+    const list = $('games-start-steps');
+    if (list.children.length !== STEPS().length) list.replaceChildren(...STEPS().map(() => el('li', 'rux--inline-loading games-start__step')));
+    STEPS().forEach((step, i) => {
+      const li = list.children[i];
+      const how = standing(i, launch);
+      li.className = `rux--inline-loading games-start__step games-start__step--${how}`;
+      if (li.dataset.how !== how) {
+        const was = li.dataset.how;
+        li.dataset.how = how;
+        const box = el('div', 'rux--inline-loading__animation');
+        if (how === 'going') box.innerHTML = SPINNER; else box.append(stepIcon(how));
+        li.replaceChildren(box, el('div', 'rux--inline-loading__text'));
+        // A tick arrives as a small expansion, Carbon's productive entrance
+        // over moderate-01, 150ms; nothing moves where motion is reduced.
+        if (how === 'done' && was && !calm()) box.firstChild.animate([{ transform: 'scale(0.4)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+          { duration: 150, easing: 'cubic-bezier(0, 0, 0.38, 0.9)' });
+      }
+      li.lastChild.textContent = stepWords(step, how, launch);
+    });
+    const note = $('games-start-note');
+    if (!launch.note) note.replaceChildren();
+    else {
+      const kind = launch.kind;
+      const [cls, href] = NOTE[kind];
+      const box = el('div', `rux--inline-notification rux--inline-notification--low-contrast rux--inline-notification--hide-close-button ${cls}`);
+      box.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+      const icon = iconOf(href);
+      icon.setAttribute('class', 'rux--inline-notification__icon');
+      icon.setAttribute('width', '20');
+      icon.setAttribute('height', '20');
+      const words = el('div', 'rux--inline-notification__text-wrapper');
+      words.append(el('div', 'rux--inline-notification__subtitle', launch.note));
+      const details = el('div', 'rux--inline-notification__details');
+      details.append(icon, words);
+      box.append(details);
+      note.replaceChildren(box);
+    }
+    const answers = $('games-start-answers');
+    answers.hidden = !launch.answers.length;
+    answers.replaceChildren(...launch.answers.map(([label, run], i, all) => {
+      const b = el('button', `rux--btn ${i === all.length - 1 ? 'rux--btn--primary' : 'rux--btn--secondary'}`, label);
+      b.type = 'button';
+      b.addEventListener('click', () => { if (run) run(); else window.Rux.modal.close('games-start-modal'); });
+      return b;
+    }));
+  }
+  function stepIcon(how) {
+    const [href, cls] = STEP_ICON[how];
+    const svg = iconOf(href);
+    if (cls) svg.setAttribute('class', cls);
+    return svg;
+  }
+  // Play begins: the checklist from its first step, the modal opened.
+  function startLaunch(g, how) {
     clearTimeout(launchEnds);
-    Object.assign(launch, { words, end });
-    if (end) launchEnds = setTimeout(() => { launch = null; renderGo(); }, ms);
+    launch = { key: keyOf(g), name: nameOf(g), emulator: emulatorOf(g.system) ?? 'the emulator', at: 0, state: 'going',
+      note: '', kind: '', answers: [], anyway: Boolean(how.anyway) };
+    $('games-start-steps').replaceChildren();
+    renderGo();
+    if (!$('games-start-modal').classList.contains('is-visible')) window.Rux.modal.open('games-start-modal');
+  }
+  // The step Play is at, by its id, under way.
+  function startStep(id) {
+    const at = STEPS().findIndex(x => x.id === id);
+    if (!launch || at < 0) return;
+    Object.assign(launch, { at, state: 'going', note: '', kind: '', answers: [] });
     renderGo();
   }
+  // Play waits on rux: the step under way asks, with the answers.
+  function startAsk(note, answers) {
+    if (!launch) return;
+    Object.assign(launch, { state: 'ask', note, kind: 'warning', answers });
+    renderGo();
+  }
+  // Play stopped at its step, saying why, with the answers or Close.
+  function startFail(note, answers = []) {
+    if (!launch) return;
+    Object.assign(launch, { state: 'failed', note, kind: 'error', answers: answers.length ? answers : [['Close']] });
+    renderGo();
+  }
+  // The game runs: every step ticked, and the modal closed after `ms`.
+  function startDone(note = '', ms = 1500) {
+    if (!launch) return;
+    Object.assign(launch, { at: STEPS().length - 1, state: 'done', note, kind: 'info', answers: [] });
+    renderGo();
+    launchEnds = setTimeout(() => window.Rux.modal.close('games-start-modal'), ms);
+  }
+  // Closing the modal while Play goes on leaves the bar's loading; closing it
+  // once Play has asked or stopped ends it, and a wait on rux with it.
+  $('games-start-modal').addEventListener('rux:modal-closed', () => {
+    clearTimeout(launchEnds);
+    if (!launch || launch.state === 'going') return;
+    launch.closed = true;
+    launch = null;
+    renderGo();
+  });
   $('games-chosen-go').addEventListener('click', () => { const [, run] = nextOf(game); run?.(); });
   // RUX'S MARKS on a game, saved as each changes, the rest of its notes left
   // as they are. Played is the date Play keeps, so it is not asked.
@@ -1247,8 +1358,7 @@
   // ticked while on, its note as its tooltip; Favorite and Finished, ticked
   // while on; Frame picture, or Frame clip, for
   // the chosen game's where some of it is cut off; About this copy, which opens the panel on what the scan read
-  // of the game; Rename this save, where the save in use can be named;
-  // from Game settings alone, as they are for every game, Sound, ticked
+  // of the game; from Game settings alone, as they are for every game, Sound, ticked
   // while the page's own sounds are on, and Full screen, the owner's,
   // ticked while games open full screen; and, where any of it is here,
   // Remove from this Mac, which takes it off.
@@ -1257,7 +1367,6 @@
     if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
     const r = await patchesOf(g);
     const n = g.notes ?? {};
-    const mine = mineOf(g);
     const s = stands(g);
     const divider = () => Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' });
     const patches = (owner ? r?.patches ?? [] : []).map(p => {
@@ -1274,7 +1383,7 @@
         { checked: p.games.some(r => r.system === g.system && r.title === g.title) })),
       ...(playlist && listOf(playlist).includes(g)
         ? [menuItem(menu, `Picture of ${ownOf(playlist).name}`, () => pictureList(ownOf(playlist), g), { checked: pictureOf(ownOf(playlist)) === g })] : [])] : []),
-      ...(cards.read?.moves && mine.in && g === game ? [menuItem(menu, 'Rename this save', () => renameSave(g), { off: moving })] : []));
+      );
     // Sound and Full screen are for every game, so they stand apart: Sound
     // this browser's, Full screen the owner's account's.
     if (settings) {
@@ -1452,7 +1561,7 @@
   }
   // Saves' rows: the save in use, ticked, then those put away, each putting
   // itself in, then Start a new save, or why none can change while the
-  // emulator is open.
+  // emulator is open. A save's row ends in its menu, which `saveMenu` fills.
   function fillSaves() {
     const g = game;
     const { read } = cards;
@@ -1461,7 +1570,7 @@
     const mine = mineOf(g);
     const all = allOf(mine);
     const can = read.moves && !read.running && !moving;
-    const row = (id, name, note, { on = false, off = false, icon = null, run = null } = {}) => {
+    const row = (id, name, note, { on = false, off = false, icon = null, run = null, card = null } = {}) => {
       const li = el('li', 'games-slot');
       li.dataset.save = id;
       const box = el(run ? 'button' : 'span', 'games-slot__box');
@@ -1478,12 +1587,28 @@
         box.append(tick);
       }
       li.append(box);
+      if (card) {
+        const more = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-slot__more');
+        more.type = 'button';
+        more.title = `${name}, options`;
+        more.setAttribute('aria-label', more.title);
+        more.setAttribute('aria-haspopup', 'true');
+        more.setAttribute('aria-expanded', 'false');
+        more.setAttribute('aria-controls', 'games-save-menu');
+        const dots = iconOf('#i-overflow-menu--vertical');
+        dots.setAttribute('class', 'rux--btn__icon');
+        more.append(dots);
+        more.addEventListener('click', () => saveMenu(g, card, more));
+        li.append(more);
+      }
       return li;
     };
-    const rows = [mine.in ? row('in', saveName(mine.in, all), savedOf(mine.in), { on: true })
+    // The save in use has a menu where its console's saves move.
+    const inUse = mine.in && read.moves ? { ...mine.in, in: true } : null;
+    const rows = [mine.in ? row('in', saveName(mine.in, all), savedOf(mine.in), { on: true, card: inUse })
       : row('in', 'New save', 'Starts when you play', { on: true, icon: '#m-save' })];
     for (const c of mine.out) {
-      rows.push(row(String(c.id), saveName(c, all), savedOf(c), { off: !can,
+      rows.push(row(String(c.id), saveName(c, all), savedOf(c), { off: !can, card: c,
         run: () => moveCard('Putting the save in…', `${nameOf(g)} will play ${saveName(c, all)}.`, () => R.carry.putIn(g, games, c.id)) }));
     }
     if (read.running) rows.push(row('', `${read.emulator} is open`, 'Quit it to change saves', { icon: '#m-save' }));
@@ -1492,6 +1617,20 @@
         run: () => moveCard('Putting the save away…', `${nameOf(g)} starts a new save when you play.`, () => R.carry.takeOut(g, games)) }));
     }
     list.replaceChildren(...rows);
+  }
+  // A SAVE'S MENU, from the end of its row: Rename, and Duplicate, which
+  // copies it as a new save put away. A move waits while another runs or
+  // the emulator is open, since each reads the save as it stands.
+  function saveMenu(g, c, trigger) {
+    const menu = $('games-save-menu');
+    if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
+    const name = saveName(c, allOf(mineOf(g)));
+    const off = moving || cards.read?.running;
+    menu.setAttribute('aria-label', name);
+    menu.replaceChildren(
+      menuItem(menu, 'Rename', () => renameSave(g, c), { off: moving }),
+      menuItem(menu, 'Duplicate', () => moveCard('Copying the save…', `${name} is copied.`, () => R.carry.duplicate(g, games, c.id, name)), { off }));
+    window.Rux.menu.open(menu, trigger);
   }
   async function renderSave(fresh = false) {
     writeSave();
@@ -1508,23 +1647,20 @@
       fillSaves();
     }
   }
-  // Rename this save, from the game's menu: Saves opens with a field in the
-  // place of the save in use, Return keeping the name and Escape or leaving
-  // it putting the save back.
-  function renameSave(g) {
-    const mine = mineOf(g);
-    const card = mine.in;
-    if (!card) return;
+  // Rename, from a save's menu: a field in the save's place, Return keeping
+  // the name and Escape or leaving it putting the save back.
+  function renameSave(g, c) {
+    const all = allOf(mineOf(g));
+    const was = saveName(c, all);
     const field = el('input', 'rux--text-input rux--layout--size-lg games-save__rename');
     field.type = 'text';
     field.maxLength = 60;
-    field.value = saveName(card, allOf(mine));
+    field.value = was;
     field.setAttribute('aria-label', 'Name of this save');
-    showView('games-saves');
-    const place = $('games-saves-list').querySelector('[data-save="in"]');
+    const place = $('games-saves-list').querySelector(`[data-save="${c.in ? 'in' : c.id}"]`);
     if (!place) return;
-    const box = place.firstElementChild;
-    box.hidden = true;
+    const shown = [...place.children];
+    for (const child of shown) child.hidden = true;
     place.append(field);
     let over = false;
     const end = keep => {
@@ -1532,9 +1668,11 @@
       over = true;
       const name = field.value.trim();
       field.remove();
-      box.hidden = false;
-      if (keep && name && name !== saveName(card, allOf(mine))) moveCard('Naming the save…', `Named ${name}.`, () => R.carry.rename(g, card.id, name));
-      else $('games-save-go').focus({ preventScroll: true });
+      for (const child of shown) child.hidden = false;
+      if (keep && name && name !== was) {
+        if (all.some(o => o.id !== c.id && saveName(o, all) === name)) { sayNo('Another save has that name.'); return; }
+        moveCard('Naming the save…', `Named ${name}.`, () => R.carry.rename(g, c.id, name));
+      } else place.querySelector('.games-slot__more')?.focus({ preventScroll: true });
     };
     field.addEventListener('keydown', e => { if (e.key === 'Enter') end(true); else if (e.key === 'Escape') { e.stopPropagation(); end(false); } });
     field.addEventListener('blur', () => end(false));
@@ -2239,8 +2377,8 @@
     if (plays(g.system)) await download(g, thenPlay); else render();
   }
   // PLAY, the one way a game starts. With no controller on, or a connected
-  // one that needs a fix, it stops first, and the strip offers Try again or
-  // Fix it, and Play anyway. An emulator
+  // one that needs a fix, it stops first, and its checklist offers Try again
+  // or Fix it, and Play anyway. An emulator
   // that counts controllers by place has every controller after player 1's
   // turned off before the game opens and on again once it has, so they
   // connect in player order. Saves that cannot be brought stop it, and the
@@ -2264,7 +2402,7 @@
       { transform: `translate(${b.left + b.width / 2 - a.left - a.width / 2}px, ${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${by})`, opacity: 0 }],
     { duration: 400, easing: 'cubic-bezier(0.4, 0.14, 0.3, 1)' }).finished.then(() => copy.remove(), () => copy.remove());
   }
-  // strip asks: Try again, or Play anyway on this Mac's own saves. `how`
+  // checklist asks: Try again, or Play anyway on this Mac's own saves. `how`
   // holds what rux already chose: { anyway, padsAnyway, orderAnyway }.
   async function play(g, how = {}) {
     if (starting) return;
@@ -2272,17 +2410,16 @@
     if (g !== game) { if (playlist && listOf(playlist).includes(g)) pick(g); else choose(g.system, g); }
     if (!Object.keys(how).length) rise(g);
     starting = keyOf(g);
-    clearTimeout(launchEnds);
-    launch = { key: starting, words: 'Checking controllers…', end: null };
-    renderGo();
+    startLaunch(g, how);
+    const at = launch;
     try {
       // An emulator finds its controllers only as the game opens, so one
       // turned on after Play is never seen: with none on, Play waits for one.
       if (!how.padsAnyway && (await R.helper?.controllers?.().catch(() => null))?.length === 0) {
         sfx.no();
-        say('No controller is on. Turn one on, then press Try again.', { ms: LONG, answers: [
-          ['Try again', () => play(g, how)],
-          ['Play anyway', () => play(g, { ...how, padsAnyway: true })]] });
+        startAsk('No controller is on. Turn one on, then press Try again.', [
+          ['Play anyway', () => play(g, { ...how, padsAnyway: true })],
+          ['Try again', () => play(g, how)]]);
         return;
       }
       if (!how.padsAnyway) {
@@ -2291,9 +2428,9 @@
         if (needs.length) {
           const [player, h] = needs[0];
           sfx.no();
-          say(`${needs.length > 1 ? `${needs.length} controllers need` : `The ${h.name} needs`} a fix for ${R.systemName(g.system)}: ${needs.length > 1 ? 'see the players' : `player ${player}, ${h.status.why}`}.`, { ms: LONG, answers: [
-            ['Fix it', async () => { if (await fixPads(mode, needs)) play(g, how); }],
-            ['Play anyway', () => play(g, { ...how, padsAnyway: true })]] });
+          startAsk(`${needs.length > 1 ? `${needs.length} controllers need` : `The ${h.name} needs`} a fix for ${R.systemName(g.system)}: ${needs.length > 1 ? 'see the players' : `player ${player}, ${h.status.why}`}.`, [
+            ['Play anyway', () => play(g, { ...how, padsAnyway: true })],
+            ['Fix it', async () => { window.Rux.modal.close('games-start-modal'); if (await fixPads(mode, needs)) play(g, how); }]]);
           return;
         }
       }
@@ -2302,37 +2439,35 @@
         const names = late.map(c => `the ${c.name}`).join(' and ');
         const them = late.length > 1 ? 'them' : 'it';
         const told = { skipped: false };
-        say(`Turn off ${names}. The game opens once ${late.length > 1 ? 'they are' : 'it is'} off; then turn ${them} on again${late.length > 1 ? ', in that order' : ''}.`,
-          { ms: LONG, answers: [['Play anyway', () => { told.skipped = true; }]] });
-        startStep(`Waiting for ${names} to turn off…`);
-        const off = await until(async () => told.skipped || !(await connectedKeys()).some(k => late.some(c => c.key === k)), 180000);
+        startAsk(`Turn off ${names}. The game opens once ${late.length > 1 ? 'they are' : 'it is'} off; then turn ${them} on again${late.length > 1 ? ', in that order' : ''}.`,
+          [['Play anyway', () => { told.skipped = true; }]]);
+        const off = await until(async () => told.skipped || at.closed || !(await connectedKeys()).some(k => late.some(c => c.key === k)), 180000);
+        if (at.closed) return;
         // It stays until answered, so it is still there after a few minutes away.
         if (!off) {
           sfx.no();
-          say(`Play stopped: ${names} stayed on.`, { ms: null, bad: true, answers: [['Try again', () => play(g, how)], ['Close']] });
+          startFail(`Play stopped: ${names} stayed on.`, [['Close'], ['Try again', () => play(g, how)]]);
           return;
         }
         if (told.skipped) late = [];
-        say();
+        startStep('controllers');
       }
       if (stateOf(g.system) === 'on') sfx.insert();
       await R.thisMac.play(g, mutter, { anyway: how.anyway, step: startStep });
-      startStep('Playing', 'done', 1500);
+      const again = late.length ? `Turn ${late.map(c => `the ${c.name}`).join(', then ')} on again now.` : '';
+      startDone(again, again ? 8000 : 1500);
       sfx.start();
-      sayPlaying({ emulator: emulatorOf(g.system), system: g.system, file: R.helper.fileOf(g) },
-        late.length ? ` Turn ${late.map(c => `the ${c.name}`).join(', then ')} on again now.` : '', late.length ? 20000 : null);
+      sayPlaying({ emulator: emulatorOf(g.system), system: g.system, file: R.helper.fileOf(g) }, again ? ` ${again}` : '', again ? 20000 : null);
       watchPlay(g);
     } catch (error) {
       sfx.no();
-      startStep(error.message || 'Did not start', 'failed', 6000);
       // An emulator slower than the wait is still found if it opens.
       if (error.notOpened) watchPlay(g);
-      if (error.notBrought) say(error.message, { ms: 30000, bad: true, answers: [['Try again', () => play(g, how)], ['Play anyway', () => play(g, { ...how, anyway: true })]] });
-      else sayNo(error.message);
+      startFail(error.message || 'The game did not start.', error.notBrought
+        ? [['Play anyway', () => play(g, { ...how, anyway: true })], ['Try again', () => play(g, how)]]
+        : [['Close'], ['Try again', () => play(g, how)]]);
     } finally {
       starting = null;
-      // Play stopped for a question ends with no tick or error.
-      if (launch && !launch.end) launch = null;
       cards.at = 0;
       renderChosen();
     }

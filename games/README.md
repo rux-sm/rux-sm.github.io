@@ -117,7 +117,7 @@ macOS holds back an app a browser downloaded until it is allowed in System Setti
 ## How it works
 
 `emu_games`, `emu_saves` and `emu_scan` hold the last scan saved, `emu_macs` how each Mac
-stood, `emu_notes` rux's marks and notes, with when each game was last played, how often and for how long, `emu_cards` each save's name as a card, `emu_playlists` and `emu_playlist_games` each account's playlists and their games, `emu_controllers` the names rux gives controllers, `emu_info` each game's facts and description as the scan looked them up, and the `emu-backups` bucket each account's gathered Mac saves, under its id, `<account>/macs/<Mac>/<date>/`, beside the owner's old backup zips.
+stood, `emu_notes` rux's marks and notes, with when each game was last played, how often and for how long, `emu_cards` each save's name as a card, its note and when it went to the bin, `emu_playlists` and `emu_playlist_games` each account's playlists and their games, `emu_controllers` the names rux gives controllers, `emu_info` each game's facts and description as the scan looked them up, and the `emu-backups` bucket each account's gathered Mac saves, under its id, `<account>/macs/<Mac>/<date>/`, beside the owner's old backup zips.
 `emu_files` lists each copy of each file the `emu-collection` bucket holds, its bytes there
 under its SHA-1 and its newest copy in the view `emu_files_now`: the BIOS, keys, firmware
 and installers every Mac is given, each game's cover, and the last five copies of each Mac's settings for an

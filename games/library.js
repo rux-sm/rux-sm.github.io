@@ -1467,7 +1467,7 @@
     Object.assign(img, { src, alt: '', decoding: 'async' });
     return img;
   };
-  const mineOf = g => (cards.system === g.system ? cards.read?.games.get(g.title) : null) ?? { in: null, out: [] };
+  const mineOf = g => (cards.system === g.system ? cards.read?.games.get(g.title) : null) ?? { in: null, out: [], bin: [] };
   const allOf = mine => [mine.in, ...mine.out].filter(Boolean);
   // Where a console's cards cannot move, its files may not say which game
   // each is, so one not found is never called new: it is what the scan knows
@@ -1561,7 +1561,8 @@
   }
   // Saves' rows: the save in use, ticked, then those put away, each putting
   // itself in, then Start a new save, or why none can change while the
-  // emulator is open. A save's row ends in its menu, which `saveMenu` fills.
+  // emulator is open, then those in the bin, with the day each goes. A
+  // save's row ends in its menu, which `saveMenu` fills.
   function fillSaves() {
     const g = game;
     const { read } = cards;
@@ -1616,20 +1617,32 @@
       rows.push(row('new', 'Start a new save', 'The old one is kept', { off: !can, icon: '#i-add',
         run: () => moveCard('Putting the save away…', `${nameOf(g)} starts a new save when you play.`, () => R.carry.takeOut(g, games)) }));
     }
+    for (const c of mine.bin) rows.push(row(String(c.id), c.name, `In the bin · goes ${R.date(new Date(new Date(c.binned).getTime() + BIN_DAYS * 864e5).toISOString())}`, { icon: '#i-trash-can', card: c }));
     list.replaceChildren(...rows);
   }
-  // A SAVE'S MENU, from the end of its row: Rename, and Duplicate, which
-  // copies it as a new save put away. A move waits while another runs or
-  // the emulator is open, since each reads the save as it stands.
+  // A SAVE'S MENU, from the end of its row: Rename; Duplicate, which
+  // copies it as a new save put away; and Delete, asked first, which puts
+  // one put away in the bin, where the server's nightly scan deletes it
+  // after 30 days. One in the bin has Bring back alone. A move waits while
+  // another runs or the emulator is open, since each reads the save as it
+  // stands.
+  const BIN_DAYS = 30;
   function saveMenu(g, c, trigger) {
     const menu = $('games-save-menu');
     if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
-    const name = saveName(c, allOf(mineOf(g)));
+    const name = c.binned ? c.name : saveName(c, allOf(mineOf(g)));
     const off = moving || cards.read?.running;
     menu.setAttribute('aria-label', name);
-    menu.replaceChildren(
-      menuItem(menu, 'Rename', () => renameSave(g, c), { off: moving }),
-      menuItem(menu, 'Duplicate', () => moveCard('Copying the save…', `${name} is copied.`, () => R.carry.duplicate(g, games, c.id, name)), { off }));
+    if (c.binned) {
+      menu.replaceChildren(menuItem(menu, 'Bring back', () => moveCard('Bringing the save back…', `${name} is back.`, () => R.carry.bin(g, c.id, false)), { off: moving }));
+    } else {
+      menu.replaceChildren(
+        menuItem(menu, 'Rename', () => renameSave(g, c), { off: moving }),
+        menuItem(menu, 'Duplicate', () => moveCard('Copying the save…', `${name} is copied.`, () => R.carry.duplicate(g, games, c.id, name)), { off }),
+        ...(c.in ? [] : [Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' }),
+          menuItem(menu, 'Delete', () => askDelete(name, `It waits in the bin for ${BIN_DAYS} days, then goes for good.`,
+            () => moveCard('Deleting the save…', `${name} is in the bin.`, () => R.carry.bin(g, c.id, true))), { off: moving, danger: true })]));
+    }
     window.Rux.menu.open(menu, trigger);
   }
   async function renderSave(fresh = false) {
@@ -1670,7 +1683,7 @@
       field.remove();
       for (const child of shown) child.hidden = false;
       if (keep && name && name !== was) {
-        if (all.some(o => o.id !== c.id && saveName(o, all) === name)) { sayNo('Another save has that name.'); return; }
+        if ([...all, ...mineOf(g).bin].some(o => o.id !== c.id && saveName(o, all) === name)) { sayNo('Another save has that name.'); return; }
         moveCard('Naming the save…', `Named ${name}.`, () => R.carry.rename(g, c.id, name));
       } else place.querySelector('.games-slot__more')?.focus({ preventScroll: true });
     };

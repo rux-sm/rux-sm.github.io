@@ -26,8 +26,6 @@ point, bring one in from a file and send one out, and throw one away.
 - A Pokémon save's row says its trainer, badges and party, read by the
   Pokémon page's engine.
 - A save can hold a note, a line under its name that is edited in place.
-- The bin and the note are two columns on `emu_cards`, shown to rux as SQL
-  and applied on a yes before the work that needs them.
 - Earlier copies lists the copies Supabase already keeps of a save, the five
   newest of each file, with when each was saved; bringing one back makes it a
   new save, so nothing is written over.
@@ -45,8 +43,6 @@ None open.
 
 ## Tasks
 
-- [ ] The `emu_cards` columns for the bin and the note, applied on a yes.
-- [ ] Delete to the bin and bringing a save back from it.
 - [ ] The nightly scan emptying saves 30 days in the bin.
 - [ ] A save's note.
 - [ ] A Pokémon save's trainer, badges and party on its row.

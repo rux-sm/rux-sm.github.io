@@ -19,7 +19,8 @@
    cards/<its id>/, taken off this Mac to the Trash and marked taken out in
    Supabase, so the next Play starts a new save; `putIn` takes out the one
    that is in and brings another back; `rename` names one, and `duplicate`
-   copies one as a new card, out, the bytes kept once. A carry takes a
+   copies one as a new card, out, the bytes kept once; `bin` puts one
+   out in the bin, or brings it back. A carry takes a
    save off a Mac where Supabase says it was taken out and the Mac's is a
    copy Supabase keeps, so a card pulled out on one Mac is not carried back
    up from another. `keepCard` keeps a save as it stands as a card, out,
@@ -348,16 +349,17 @@
   const lastOf = files => files.map(f => f.saved_at ?? '').sort().at(-1) ?? null;
   const statesOf = files => files.filter(f => R.saveRules.kindOf(f.path.split('/').slice(2).join('/')) === 'state').length;
 
-  // Each game of a system with a card: the one in, null where none is, and
-  // those out, each with its name, when it was saved last and how many saves
-  // and save states it holds, and whether this system's cards can be
-  // moved; null where the system's saves are not carried.
+  // Each game of a system with a card: the one in, null where none is,
+  // those out and those in the bin, each with its name, when it was saved
+  // last and how many saves and save states it holds, and whether this
+  // system's cards can be moved; null where the system's saves are not
+  // carried.
   async function cardsFor(system, games) {
     const its = await savesOf(system, games);
     if (!its) return null;
     const rows = (await R.data.cards()).filter(c => c.system === system && c.game);
     const out = new Map();
-    const of = title => out.get(title) ?? out.set(title, { in: null, out: [] }).get(title);
+    const of = title => out.get(title) ?? out.set(title, { in: null, out: [], bin: [] }).get(title);
     const held = new Map();
     for (const [path, f] of its.kept) {
       const g = its.gameOf(path);
@@ -371,7 +373,8 @@
     const away = await R.data.files('cards/');
     for (const row of rows.filter(c => !c.inserted)) {
       const files = away.filter(f => f.path.startsWith(`cards/${row.id}/`)).map(f => ({ ...f, path: f.path.slice(`cards/${row.id}/`.length) }));
-      of(row.game).out.push({ id: row.id, name: row.name, saved: lastOf(files), states: statesOf(files), saves: files.length - statesOf(files) });
+      const card = { id: row.id, name: row.name, saved: lastOf(files), states: statesOf(files), saves: files.length - statesOf(files), binned: row.binned_at ?? null };
+      of(row.game)[card.binned ? 'bin' : 'out'].push(card);
     }
     // A card moves where each game's save is its own, named by the game, as
     // a file or a folder; not where the emulator keeps every save in one, as
@@ -414,7 +417,7 @@
     if (!its) throw new Error('Its saves are not carried.');
     if (its.here.running) throw new Error(`Quit ${its.name} first, so its card can go in.`);
     const files = await R.data.files(`cards/${id}/`);
-    if (!(await cardsOf(game)).some(c => c.id === id && !c.inserted) || !files.length) throw new Error('Supabase no longer keeps that card.');
+    if (!(await cardsOf(game)).some(c => c.id === id && !c.inserted && !c.binned_at) || !files.length) throw new Error('Supabase no longer keeps that card.');
     if ([...its.kept.keys(), ...its.mine.keys()].some(p => its.gameOf(p) === game)) await takeOutNow(game, games);
     for (const f of files) await R.data.keepCopy({ path: f.path.slice(`cards/${id}/`.length), sha1: f.sha1, size: f.size, saved: f.saved_at, mac: f.mac }, never);
     await R.data.setCard(id, { inserted: true });
@@ -423,6 +426,14 @@
   }
   const takeOut = async (game, games) => queued(await emulatorOf(game.system), () => takeOutNow(game, games));
   const putIn = async (game, games, id) => queued(await emulatorOf(game.system), () => putInNow(game, games, id));
+  // A card out put in the bin, or brought back from it; the one in never
+  // goes, and the nightly scan deletes one 30 days in the bin.
+  async function bin(game, id, binned) {
+    const row = (await cardsOf(game)).find(c => c.id === id);
+    if (!row) throw new Error('Supabase no longer keeps that save.');
+    if (row.inserted) throw new Error('The save in use cannot be deleted.');
+    return R.data.setCard(id, { binned_at: binned ? new Date().toISOString() : null });
+  }
   const duplicate = async (game, games, id, name) => queued(await emulatorOf(game.system), () => duplicateNow(game, games, id, name));
   // A card named: the one in that has no row yet is given one.
   async function rename(game, id, name) {
@@ -527,5 +538,5 @@
     }
   })();
 
-  R.carry = { run, give, start, setUp, keep, remove, before, after, standing, cardsFor, takeOut, putIn, rename, duplicate, keepCard: otherCard };
+  R.carry = { run, give, start, setUp, keep, remove, before, after, standing, cardsFor, takeOut, putIn, rename, duplicate, bin, keepCard: otherCard };
 })();

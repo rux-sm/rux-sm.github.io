@@ -1093,7 +1093,7 @@
     if (mode === baseOf(mode) && !was) return;
     let after = dropKeys(dropKeys(was ?? '', 'Core', PORTS), 'Controls', [...PROFILES, ...SOURCES]);
     if (mode !== baseOf(mode)) {
-      const connected = ((await helper.controllers?.()) ?? []).length;
+      const connected = (await connectedTo(helper)).length;
       const count = Math.min(4, Math.max(1, connected));
       const each = (keys, on, off) => Object.fromEntries(keys.map((k, i) => [k, i < count ? on(i) : off]));
       if (mode === GBA_MODE) after = setSection(after, 'Core', each(PORTS, () => 13, 0));
@@ -1118,14 +1118,18 @@
       return !(inside && keys.includes(line.slice(0, line.indexOf('=')).trim()));
     }).join('\n');
   }
+  // The helper's report for Play, empty where it has none to give: a helper
+  // too old to read controllers, or a Mac with no emulator it reads them
+  // through, plays with the buttons its emulator already has.
+  const connectedTo = async helper => (await helper.controllers?.().catch(() => null)) ?? [];
   async function beforePlay(console_, helper, game) {
     const system = modeOf(console_, game);
     const emulator = await emulatorFor(system);
     if (emulator === 'Dolphin' && game) await dolphinGame(helper, game, system);
     const reader = READERS[emulator];
-    if (!reader || !helper.controllers) return;
-    const report = await helper.controllers();
-    if (!report?.length) return;
+    if (!reader) return;
+    const report = await connectedTo(helper);
+    if (!report.length) return;
     const list = [...report].sort((a, b) => (a.sdl3Index ?? 0) - (b.sdl3Index ?? 0));
     const rows = await (R.data?.controllers?.() ?? Promise.resolve([])).catch(() => []);
     if (WRITERS[emulator]) {

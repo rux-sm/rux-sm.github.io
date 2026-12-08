@@ -117,7 +117,8 @@
   }, true)).json();
 
   // Each connected controller as the emulators' SDL sees it, its GUIDs and
-  // places in SDL's count, or null from a helper older than 37.
+  // places in SDL's count, or null from a helper older than 37. It throws
+  // the helper's reason where this Mac has no emulator it reads them through.
   const controllers = async () => { const r = await call('/controllers'); return r ? r.json() : null; };
   // An emulator opened with no game, to change its buttons there.
   const open = async emulator => (await call('/mac/open', {

@@ -66,7 +66,9 @@
 //                          sees it: its name, maker, product, SDL 2 and
 //                          SDL 3 GUIDs, its place in each SDL's count, its
 //                          SDL 3 path and serial, read in a process of its
-//                          own run as `--controllers`
+//                          own run as `--controllers`; 409 with why where
+//                          this Mac has none of the emulators it reads
+//                          them through
 //   POST   /mac/open       { "emulator" }, that emulator opened with no game,
 //                          to change its buttons
 //   GET    /server         whether the home server answers at its home
@@ -2256,7 +2258,7 @@ final class Server {
     case ("POST", "/quit"): let (code, out) = quitPlaying(body); send(c, .json(code, out), origin: origin)
     case ("POST", "/download"): let (code, out) = download(body); send(c, .json(code, out), origin: origin)
     case ("GET", "/downloads"): send(c, .list(200, Downloads.shared.list()), origin: origin)
-    case ("GET", "/controllers"): off { .list(200, controllersNow()) }
+    case ("GET", "/controllers"): off { controllersReply() }
     case ("GET", "/server"): off { .json(200, serverNow()) }
     case ("POST", "/mac/open"): let (code, out) = openEmulator(body); send(c, .json(code, out), origin: origin)
     case ("GET", "/library"): off { .list(200, libraryFiles()) }
@@ -2598,6 +2600,16 @@ func controllersNow() -> [[String: Any]] {
   p.waitUntilExit()
   stop.cancel()
   return (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] ?? []
+}
+
+// The report, or why there is none: the helper reads controllers through
+// the SDL inside Ryujinx, DuckStation or xemu, so a Mac with none of them
+// is told so, where an empty list says no controller is connected.
+func controllersReply() -> Reply {
+  guard (sdl2Paths + sdl3Paths).contains(where: exists) else {
+    return .json(409, ["error": "Rux Emu Helper reads controllers through Ryujinx, DuckStation or xemu, and none of them is on this Mac. Install one in Status, then set up again."])
+  }
+  return .list(200, controllersNow())
 }
 
 // An emulator opened with no game, to change its buttons in its own window.

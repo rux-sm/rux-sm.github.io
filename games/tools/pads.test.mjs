@@ -69,6 +69,11 @@ w = await world({ files: { 'config.ini': mgba(CABLE, 0, 1) }, layouts: { gb: SWA
 await w.pads.beforePlay('gba', w.helper, null);
 check('the same controller by Bluetooth gets the account\'s layout, bound to the ID it has now', /device0=050000007e05/.test(w.disk.get('config.ini')) && /keyA=1\b/.test(w.disk.get('config.ini')));
 
+w = await world({ files: { 'config.ini': mgba(CABLE, 0, 1) }, layouts: { gb: SWAPPED } });
+w.helper.controllers = async () => { throw new Error('none of them is on this Mac'); };
+await w.pads.beforePlay('gba', w.helper, null);
+check('a Mac whose helper cannot read controllers plays with the buttons it has', !w.written.length);
+
 // Mesen 2: player 1 the first controller, Apple's codes from 0x1000: 0 south, 1 east, 6 +, 7 −, 8 to 11 the D-pad.
 const mesen = (a, b) => JSON.stringify({ Nes: { Port1: { Type: 'NesController', Mapping1: { A: 0x1000 + a, B: 0x1000 + b, Start: 0x1006, Select: 0x1007, Up: 0x1008, Down: 0x1009, Left: 0x100a, Right: 0x100b } } } }, null, 2);
 w = await world({ files: { 'settings.json': mesen(1, 0) }, layouts: { nes: { A: 'south', B: 'east', Start: 'plus', Select: 'minus' } } });

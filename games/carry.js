@@ -21,7 +21,8 @@
    that is in and brings another back; `rename` names one, `note` gives
    it a line of rux's own, and `duplicate`
    copies one as a new card, out, the bytes kept once; `bin` puts one
-   out in the bin, or brings it back. A carry takes a
+   out in the bin, or brings it back; `copies` lists a card's earlier
+   copies, and `fromCopy` brings one back as a new card, out. A carry takes a
    save off a Mac where Supabase says it was taken out and the Mac's is a
    copy Supabase keeps, so a card pulled out on one Mac is not carried back
    up from another. `keepCard` keeps a save as it stands as a card, out,
@@ -483,6 +484,32 @@
     for (const f of files) await R.data.keepCopy({ path: `cards/${card.id}/${f.path}`, sha1: f.sha1, size: f.size, saved: f.saved_at, mac: f.mac }, never);
     return card;
   }
+  // A card's earlier copies: each moment one of its saves was carried
+  // before the copy it is now, the newest first, with each of its files as
+  // it stood then, the copies Supabase keeps, the five newest of each file.
+  // A carry puts a save's files in one after another, so copies carried
+  // within a minute of each other are one moment.
+  async function copies(game, c) {
+    const at = c.in ? '' : `cards/${c.id}/`;
+    const rows = (await R.data.history(c.files.map(f => `${at}${f.path}`))).map(r => ({ ...r, path: r.path.slice(at.length), t: Date.parse(r.carried_at) }));
+    const saves = rows.filter(r => R.saveRules.kindOf(r.path.split('/').slice(2).join('/')) !== 'state').sort((a, b) => b.t - a.t);
+    const moments = [];
+    for (const r of saves) if (!moments.length || moments.at(-1).start - r.t > 60000) moments.push({ start: r.t, end: r.t }); else moments.at(-1).start = r.t;
+    const print = files => files.map(f => `${f.path}|${f.sha1}`).sort().join('\n');
+    const seen = new Set([print(c.files)]);
+    const out = [];
+    for (const m of moments) {
+      const files = c.files.map(f => rows.filter(r => r.path === f.path && r.t <= m.end).sort((a, b) => b.t - a.t)[0]).filter(Boolean);
+      if (seen.has(print(files))) continue;
+      seen.add(print(files));
+      out.push({ saved: lastOf(files), files });
+    }
+    return out;
+  }
+  // An earlier copy brought back as a new card, out, named `<name> <word>`.
+  async function fromCopy(game, files, name, word) {
+    return cardOf(game, freeName(await cardsOf(game), name, word), files);
+  }
   // A card copied as a new card, out, named `<name> copy`; the one in stays in.
   async function duplicateNow(game, games, id, name) {
     const files = await filesOfNow(game, games, id);
@@ -546,5 +573,5 @@
     }
   })();
 
-  R.carry = { run, give, start, setUp, keep, remove, before, after, standing, cardsFor, takeOut, putIn, rename, note, duplicate, bin, keepCard: otherCard };
+  R.carry = { run, give, start, setUp, keep, remove, before, after, standing, cardsFor, takeOut, putIn, rename, note, duplicate, bin, copies, fromCopy, keepCard: otherCard };
 })();

@@ -134,6 +134,9 @@
         if (!(await data.db().used(sha1))) fail((await client.storage.from(COLLECTION).remove([sha1])).error);
       }
     },
+    // Every copy Supabase keeps of each of `paths`, the newest first.
+    history: async paths => (await Promise.all(paths.map(path => all(() => client.from('emu_files').select('*')
+      .eq('path', path).not('sha1', 'is', null).order('carried_at', { ascending: false }))))).flat(),
     // One copy Supabase keeps of a file, by its fingerprint, or null.
     async copyOf(path, sha1) {
       const { data: rows, error } = await client.from('emu_files').select('*').eq('path', path).eq('sha1', sha1).limit(1);

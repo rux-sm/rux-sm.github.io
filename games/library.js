@@ -1654,7 +1654,8 @@
   }
   // A SAVE'S MENU, from the end of its row: Rename; Add a note, or Change
   // the note, a line under its name; Duplicate, which
-  // copies it as a new save put away; and Delete, asked first, which puts
+  // copies it as a new save put away; Earlier copies, which the menu then
+  // lists; and Delete, asked first, which puts
   // one put away in the bin, where the server's nightly scan deletes it
   // after 30 days. One in the bin has Bring back alone. A move waits while
   // another runs or the emulator is open, since each reads the save as it
@@ -1673,6 +1674,7 @@
         menuItem(menu, 'Rename', () => editSave(g, c, 'name'), { off: moving }),
         menuItem(menu, c.note ? 'Change the note' : 'Add a note', () => editSave(g, c, 'note'), { off: moving }),
         menuItem(menu, 'Duplicate', () => moveCard('Copying the save…', `${name} is copied.`, () => R.carry.duplicate(g, games, c.id, name)), { off }),
+        menuItem(menu, 'Earlier copies', () => copiesMenu(g, c, name, trigger), { off: moving }),
         ...(c.in ? [] : [Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' }),
           menuItem(menu, 'Delete', () => askDelete(name, `It waits in the bin for ${BIN_DAYS} days, then goes for good.`,
             () => moveCard('Deleting the save…', `${name} is in the bin.`, () => R.carry.bin(g, c.id, true))), { off: moving, danger: true })]));
@@ -1693,6 +1695,22 @@
       writeSave();
       fillSaves();
     }
+  }
+  // EARLIER COPIES, from a save's menu: the menu again, each copy Supabase
+  // keeps of the save from before, by when it was saved, to the minute.
+  // Choosing one brings it back as a new save put away, named for the save
+  // and that moment, so nothing is written over.
+  const minute = iso => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  async function copiesMenu(g, c, name, trigger) {
+    const menu = $('games-save-menu');
+    let list;
+    try { list = await R.carry.copies(g, c); } catch (error) { console.error(error); sayNo('Its earlier copies could not be read. Try again.'); return; }
+    if (!trigger.isConnected) return;
+    menu.setAttribute('aria-label', `Earlier copies of ${name}`);
+    menu.replaceChildren(...(list.length ? list.map(k => menuItem(menu, minute(k.saved), () => moveCard('Bringing the copy back…',
+      `${name} as it was on ${minute(k.saved)} is a new save.`, () => R.carry.fromCopy(g, k.files, name, `from ${minute(k.saved)}`)), { off: moving }))
+      : [menuItem(menu, 'No earlier copies', () => {}, { off: true })]));
+    window.Rux.menu.open(menu, trigger);
   }
   // Rename, or a note, from a save's menu: a field in the save's place,
   // Return keeping what was typed and Escape or leaving it putting the save

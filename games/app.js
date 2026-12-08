@@ -108,7 +108,8 @@
     // server's, which `newest` says; any other, a newer printing of the game.
     if (m?.newest != null) {
       const have = Math.max(0, ...(game.extras ?? []).filter(x => x.kind === 'update').map(x => x.version));
-      if (m.newest > have) out.push(['newer', `Newer: an update${m.newestOn ? ` from ${date(`${m.newestOn}T12:00`)}` : ''}, the server has ${have ? versionName(game, have) : 'no update'}`]);
+      const named = versionNames[`${game.system}/${game.title}`]?.[m.newest];
+      if (m.newest > have) out.push(['newer', `Newer: ${named ? `update ${named}` : 'an update'}${m.newestOn ? ` from ${date(`${m.newestOn}T12:00`)}` : ''}, the server has ${have ? versionName(game, have) : 'no update'}`]);
     } else for (const n of m?.better ?? []) out.push(['newer', `Newer: ${n}`]);
     for (const n of m?.copies ?? []) out.push(['extra', `Also on the server: ${n}`]);
     // A converted game's originals wait until rux says the new file plays.

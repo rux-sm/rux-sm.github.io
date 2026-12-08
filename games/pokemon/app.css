@@ -76,22 +76,18 @@ button.games-pk-slot--awaited { cursor: pointer; }
 .games-pk-words { margin-block-start: var(--rux-spacing-05); }
 .games-pk-words:empty { display: none; }
 
-/* A SAVE'S ROW: its game's cover, its name and its trainer's, and the
-   player at the end; under them its party, the six as wide as the row, and
-   under that its badges, time and Pokémon caught. Under 56rem the row is
-   the cover and the name alone, as the rows across the top are. */
-.games-pk-save { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; grid-template-areas: "cover main player" "party party party" "facts facts facts"; align-items: center; column-gap: var(--rux-spacing-04); row-gap: var(--rux-spacing-02); padding-block: var(--rux-spacing-04); }
-.games-pk-save__cover { grid-area: cover; display: block; }
-.games-pk-save .games-row__main { grid-area: main; }
-.games-pk-save__player { grid-area: player; display: grid; place-items: center; block-size: 3.5rem; }
+/* A SAVE'S ROW: its game's cover, its name, its trainer's and its
+   progress, and the player at the end. Under 56rem the row is the cover
+   and the name alone, as the rows across the top are. */
+.games-pk-save { padding-block: var(--rux-spacing-04); }
+.games-pk-save__cover { flex: none; inline-size: 3.5rem; }
+.games-pk-save__player { flex: none; display: grid; place-items: center; block-size: 3.5rem; margin-inline-start: auto; }
+.games-pk-save__player:empty { display: none; }
 .games-pk-save__player img { max-block-size: 100%; inline-size: auto; image-rendering: pixelated; }
-.games-pk-save__party { grid-area: party; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); justify-items: center; min-block-size: 2.75rem; }
-.games-pk-save__party img { inline-size: 4.25rem; block-size: 3.5rem; max-inline-size: none; margin: -.5rem -1rem -.625rem; image-rendering: pixelated; }
-.games-pk-save__facts { grid-area: facts; }
 @media (max-width: 55.98rem) {
-  .games-pk-picker .games-pk-save { display: flex; padding-block: var(--rux-spacing-03); }
+  .games-pk-picker .games-pk-save { padding-block: var(--rux-spacing-03); }
   .games-pk-save .games-pk-save__cover { inline-size: 2rem; }
-  .games-pk-save .games-pk-save__player, .games-pk-save .games-pk-save__party { display: none; }
+  .games-pk-save .games-pk-save__player { display: none; }
 }
 
 /* A BANK'S ROW shows a mark in its picture's place, on the pane with no

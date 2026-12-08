@@ -327,10 +327,10 @@
   }
 
   // THE LEFT: the saves, then the banks. A save's row is its game's cover,
-  // its name, its trainer and ID, its party as last saved, then its badges,
-  // time and Pokémon caught, with the player standing at the end. The cover
-  // and the player are made once and kept, so a row drawn again does not
-  // fetch or fade them in again.
+  // its name, its trainer and ID, then its badges, time and Pokémon caught,
+  // with the player standing at the end; its party is on its trainer card.
+  // The cover and the player are made once and kept, so a row drawn again
+  // does not fetch or fade them in again.
   function saveRow(s) {
     const li = el('li', 'games-lists__row');
     const b = el('button', 'games-list games-pk-save');
@@ -362,13 +362,11 @@
       }
     }
     if (s.player) player.append(s.player);
-    const party = el('span', 'games-pk-save__party');
-    party.append(...s.party.map(p => face(p, () => document.createDocumentFragment())));
     const badges = c.earned?.filter(x => x.earned).length;
-    const facts = el('span', 'games-row__sub games-pk-save__facts', [
+    main.append(el('span', 'games-row__sub', [
       badges != null && `${badges} ${badges === 1 ? 'badge' : 'badges'}`, time(s.info), c.caught != null && `${c.caught} caught`,
-    ].filter(Boolean).join(' · '));
-    b.append(player, party, facts);
+    ].filter(Boolean).join(' · ')));
+    b.append(player);
     b.addEventListener('click', () => choose(s));
     li.append(b);
     return li;
@@ -2043,7 +2041,7 @@
   function take(s, open) {
     s.open?.close();
     const info = open.info();
-    Object.assign(s, { open, info, names: [...info.boxes], at: optionsOf(open), party: info.party ? open.party().filter(Boolean) : [], lead: info.party ? open.party()[0] : null });
+    Object.assign(s, { open, info, names: [...info.boxes], at: optionsOf(open), lead: info.party ? open.party()[0] : null });
   }
   async function undo() {
     if (chosen && saveChanges().changed) take(chosen, await reopen(chosen));
@@ -2371,7 +2369,7 @@
       const open = await R.pokemon.open(bytes, fileOf(s));
       if (!open) return { ...s, open: null };
       const info = open.info();
-      return { ...s, bytes, open, info, names: [...info.boxes], at: optionsOf(open), party: info.party ? open.party().filter(Boolean) : [], lead: info.party ? open.party()[0] : null };
+      return { ...s, bytes, open, info, names: [...info.boxes], at: optionsOf(open), lead: info.party ? open.party()[0] : null };
     }));
     saves.sort((a, b) => (a.info?.generation ?? 99) - (b.info?.generation ?? 99) || a.game.localeCompare(b.game));
     await banked;

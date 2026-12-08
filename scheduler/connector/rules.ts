@@ -1818,7 +1818,7 @@ const window = {};
     wentWrong: 'Something went wrong',
 
     // The screens: home, which is My trips, a trip, and My documents.
-    myTrips: 'My trips',
+    myTrips: 'All trips',
     myDocuments: 'My documents',
     allSigned: 'Everything is signed',
     needsAnswer: 'Needs answer',
@@ -1850,7 +1850,7 @@ const window = {};
     map: 'Map',
     directionsTo: place => `Directions to ${place}`,
 
-    contact: 'Contact',
+    contact: 'Trip contact',
     backup: 'Backup',
     noName: 'No name given',
     call: 'Call',
@@ -1946,7 +1946,7 @@ const window = {};
     noTripsText: 'Los viajes nuevos aparecerán aquí cuando despacho te los asigne.',
     wentWrong: 'Algo salió mal',
 
-    myTrips: 'Mis viajes',
+    myTrips: 'Todos los viajes',
     myDocuments: 'Mis documentos',
     allSigned: 'Todo está firmado',
     needsAnswer: 'Por responder',
@@ -1977,7 +1977,7 @@ const window = {};
     map: 'Mapa',
     directionsTo: place => `Cómo llegar a ${place}`,
 
-    contact: 'Contacto',
+    contact: 'Contacto del viaje',
     backup: 'Respaldo',
     noName: 'Sin nombre',
     call: 'Llamar',
@@ -2220,7 +2220,7 @@ const window = {};
       bus: numberOf(a),
       mine: a === mine || rides.includes(a),
       people: aboard(a).filter(d => String(d.driver_id) !== String(driverId)).map(d => ({
-        name: d.drivers?.short_name || d.drivers?.name || '',
+        name: d.drivers?.name || d.drivers?.short_name || '',
         role: roleKey(d.role),
         phone: clean(d.drivers?.phone),
       })),

@@ -12,7 +12,7 @@ scheduler, as a New quote on the board's Tasks list, which starts the trip with 
 request already filled in.
 
 The site stands as a public preview in its own repository,
-`escamillatourbuses`, at rux-sm.github.io/escamillatourbuses/, beside the
+`escamillatourbuses`, at ruxio.net/escamillatourbuses/, beside the
 current site, and takes the current site's address only once the manager
 approves it. Its `README.md` says what the preview is.
 
@@ -27,7 +27,7 @@ the last one forwarded came in March 2026.
 - **The site is its own public repository, `rux-sm/escamillatourbuses`, open
   to everyone without a log-in,** because a custom domain takes a
   repository's whole address and this one holds the other apps. GitHub Pages
-  serves it at rux-sm.github.io/escamillatourbuses/ until the domain moves, so
+  serves it at ruxio.net/escamillatourbuses/ until the domain moves, so
   the manager can open it on any phone while the current site stays at its
   address. This repository's `404.html` forwards the old `/website/`
   addresses to it.

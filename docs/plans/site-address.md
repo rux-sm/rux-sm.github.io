@@ -78,17 +78,12 @@ None open.
 
 - [ ] Deploy `quote-request`, which answers a stranger with
       `https://ruxio.net`, once the website plan deploys it.
-- [ ] After the push, restart the home server's download app, so it fetches
-      `serve-games.mjs` with ruxio.net, and see helper 60 built onto the
-      share.
-- [ ] Deploy `scheduler-connector` from the pushed files, since
-      `SCHEDULER_URL` is not a secret and its default is now ruxio.net, and
-      point the trips skill's published site at ruxio.net.
-- [ ] Set the database's site address to https://ruxio.net, which the
-      consent page and any log-in email are built from.
-- [ ] In the `escamillatourbuses` repository, move each page's share
-      picture to the new address, and its `README.md`, `AGENTS.md` and
-      [company-website.md](company-website.md) with it.
+- [ ] Restart the home server's download app, so it fetches
+      `serve-games.mjs` with ruxio.net, and build helper 60 onto the share
+      on the Mac whose keychain holds the "Rux Emu Helper" certificate:
+      `node games/tools/build-helper.mjs "/Volumes/games"`.
+- [ ] Point the trips skill's published site at ruxio.net, from a session
+      whose folder this is.
 - [ ] Check on the new address, in Chrome: log-in passes the captcha; the
       board draws and the map shows a route; a driver text carries a
       ruxio.net link that opens; the consent page opens and the Scheduler

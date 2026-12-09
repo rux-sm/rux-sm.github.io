@@ -26,9 +26,9 @@ async function load(name) {
   writeFileSync(file, stripTypeScriptTypes(readFileSync(new URL(`../quickbooks/${name}.ts`, import.meta.url), 'utf8')));
   return import(pathToFileURL(file).href);
 }
-const { accessFor, API, AUTHORIZE, companyOf, handle, officeDay, readState, REVOKE, SCOPE, signState, TOKENS } = await load('handler');
+const { accessFor, API, AUTHORIZE, changesIn, companyOf, handle, methodOf, officeDay, paymentsOf, readState, REVOKE, SCOPE, signedBy, signState, TOKENS } = await load('handler');
 const { CHOICES, choiceOf, invoiceOf } = await load('invoice');
-const { SchedulerSavedQuote: quote } = (await load('rules')).default;
+const { SchedulerSavedQuote: quote, SchedulerBilling: billing } = (await load('rules')).default;
 rmSync(scratch, { recursive: true, force: true });
 
 let failed = 0;
@@ -41,7 +41,7 @@ function expect(name, got, want) {
 const NOW = Date.parse('2026-12-07T15:00:00Z');
 const SECRET = 'practice-secret';
 const FN = 'https://example.supabase.co/functions/v1/quickbooks';
-const config = { clientId: 'practice-id', clientSecret: SECRET, redirectUri: `${FN}/callback`, practice: true };
+const config = { clientId: 'practice-id', clientSecret: SECRET, redirectUri: `${FN}/callback`, practice: true, webhookToken: 'verifier', nightKey: 'night' };
 const iso = ms => new Date(ms).toISOString();
 const row = (more = {}) => ({
   realm_id: '9341', practice: true, refresh_token: 'refresh-1', refresh_expires_at: iso(NOW + 100 * 86400_000),
@@ -80,11 +80,12 @@ const QB_INVOICES = [
 ];
 
 function parts({ staff = 'staff-1', rows = [], keyed = true, token = null, company = 'Practice Co', companyStatus = 200, saved = null, listStatus = 200,
-  trip = null, customers = [], invoiceStatus = 200, pdfStatus = 200 } = {}) {
+  trip = null, customers = [], invoiceStatus = 200, pdfStatus = 200, qb = {}, payments = {}, methods = {}, invoices = QB_INVOICES, cdc = [] } = {}) {
   const table = new Map(rows.map(r => [r.realm_id, { ...r }]));
   const calls = [];
   // The trip's rows as the caller writes them, and what each write did, in order.
-  const store = { invoices: (trip?.trip_invoices ?? []).map(i => ({ ...i })), docs: [], history: [], steps: [] };
+  const store = { invoices: (trip?.trip_invoices ?? []).map(i => ({ ...i })), payments: (trip?.trip_payments ?? []).map(p => ({ ...p })),
+    trip: null, docs: [], history: [], steps: [] };
   // Intuit answers a requestid it has seen with the invoice it made then.
   const made = new Map();
   const deps = {
@@ -110,6 +111,21 @@ function parts({ staff = 'staff-1', rows = [], keyed = true, token = null, compa
     async dropInvoice(id) { store.invoices = store.invoices.filter(i => i.id !== id); store.steps.push('drop'); },
     async fileInvoice(t, pdf) { store.docs.push({ label: 'Invoice', size: pdf.byteLength }); store.steps.push('file'); return 'invoice.pdf'; },
     async history(t, changes, metadata) { store.history.push({ changes, metadata }); },
+    async writePayments(tripId, inserts, updates, deletes) {
+      store.payments = store.payments.filter(p => !deletes.includes(p.id));
+      for (const u of updates) Object.assign(store.payments.find(p => p.id === u.id), u.row);
+      store.payments.push(...inserts.map((p, i) => ({ id: `new-${i}`, ...p })));
+      store.steps.push('payments');
+    },
+    async updateTrip(id, patch) { store.trip = patch; store.steps.push('trip'); },
+    billing,
+    workflow: async () => null,
+    async tripsTouched(inv, pay) {
+      store.asked = { invoices: inv, payments: pay };
+      return trip && (store.invoices.some(i => inv.includes(i.qb_id)) || store.payments.some(p => pay.includes(p.qb_id))) ? [trip.id] : [];
+    },
+    get unattended() { return deps; },
+    later(work) { store.later = work; },
     async fetch(url, init = {}) {
       calls.push({ url, method: init.method ?? 'GET', auth: init.headers?.Authorization ?? '', body: init.body ?? '' });
       if (url.includes('/invoice?')) {
@@ -123,6 +139,13 @@ function parts({ staff = 'staff-1', rows = [], keyed = true, token = null, compa
         }
         return new Response(JSON.stringify({ Invoice: made.get(id) }), { status: 200 });
       }
+      const got = url.match(/\/(invoice|payment|paymentmethod)\/(\d+)\?/);
+      if (got) {
+        const one = { invoice: qb, payment: payments, paymentmethod: methods }[got[1]][got[2]];
+        const key = { invoice: 'Invoice', payment: 'Payment', paymentmethod: 'PaymentMethod' }[got[1]];
+        return one ? new Response(JSON.stringify({ [key]: one }), { status: 200 }) : new Response('', { status: 404 });
+      }
+      if (url.includes('/cdc?')) return new Response(JSON.stringify({ CDCResponse: [{ QueryResponse: cdc }] }), { status: 200 });
       if (/\/invoice\/\d+\/pdf\?/.test(url)) return new Response(pdfStatus === 200 ? '%PDF-1.4 practice' : '', { status: pdfStatus });
       if (url === TOKENS) {
         const form = new URLSearchParams(init.body);
@@ -134,7 +157,7 @@ function parts({ staff = 'staff-1', rows = [], keyed = true, token = null, compa
       if (url === REVOKE) return new Response('', { status: 200 });
       if (url.includes('/query?')) {
         const asked = decodeURIComponent(url);
-        const answer = asked.includes('from Invoice') ? { Invoice: QB_INVOICES }
+        const answer = asked.includes('from Invoice') ? { Invoice: invoices }
           : asked.includes('from Customer') ? { Customer: customers.filter(c => asked.includes(`DisplayName = '${c.DisplayName.replace(/'/g, "\\'")}'`)) }
             : { Item: QB_ITEMS };
         return new Response(JSON.stringify({ QueryResponse: answer }), { status: listStatus });
@@ -460,6 +483,107 @@ expect('create in the practice company makes the invoice there and writes nothin
 r = await post({ action: 'preview', trip: TRIP_ID }, { rows: [row()], trip: invoiceTrip() });
 expect('a customer the practice company has no one of that name for is held back',
   r.body.held, 'the practice company has no customer named Invented Unified School District');
+
+// ── what comes back ──
+expect('a payment method is named as the scheduler names it',
+  ['Check', 'Visa', 'American Express', 'ACH Transfer', 'Zelle', 'Cash', 'Venmo', ''].map(methodOf),
+  ['Check', 'Card', 'Card', 'ACH', 'Zelle', 'Cash', 'Other', null]);
+const paidInv = { Id: '500', DocNumber: '1043', TxnDate: '2026-12-07', TotalAmt: 3000, Balance: 0,
+  LinkedTxn: [{ TxnId: '900', TxnType: 'Payment' }, { TxnId: '901', TxnType: 'Payment' }] };
+const PAYS = {
+  900: { Id: '900', TxnDate: '2026-12-10', PaymentRefNum: '4417', PaymentMethodRef: { value: '2' },
+    Line: [{ Amount: 1000, LinkedTxn: [{ TxnId: '500', TxnType: 'Invoice' }] }] },
+  // One payment paying this invoice and another: only this invoice's share is the trip's.
+  901: { Id: '901', TxnDate: '2026-12-12', PaymentMethodRef: { value: '3', name: 'Visa' },
+    Line: [{ Amount: 2000, LinkedTxn: [{ TxnId: '500', TxnType: 'Invoice' }] }, { Amount: 750, LinkedTxn: [{ TxnId: '501', TxnType: 'Invoice' }] }] },
+};
+const METHODS = { 2: { Id: '2', Name: 'Check' } };
+expect('a payment is read for this invoice\'s share, its method by name',
+  paymentsOf('500', [PAYS[900], PAYS[901]], new Map([['2', 'Check']])),
+  [{ qb_id: '900', amount: 1000, date: '2026-12-10', method: 'Check', ref: '4417' },
+    { qb_id: '901', amount: 2000, date: '2026-12-12', method: 'Card', ref: null }]);
+
+const typedPay = { id: 'typed-1', position: 0, amount: 0.5, date: '2026-11-01', method: 'Cash', ref: null, qb_id: null };
+const madeTrip = (more = {}) => invoiceTrip({ trip_invoices: [madeRow], trip_documents: [{ label: 'Invoice' }], trip_payments: [],
+  quoted_price: 3000, contract_status: 'Signed', date_paid: null, balance_paid: false, ...more });
+r = await post({ action: 'refresh', trip: TRIP_ID }, { rows: [realCo], trip: madeTrip(), qb: { 500: paidInv }, payments: PAYS, methods: METHODS });
+expect('refresh writes each payment against the invoice as a QuickBooks row',
+  [r.status, r.body.changed, r.store.payments.map(p => [p.qb_id, p.amount, p.method, p.ref, p.position])],
+  [200, true, [['900', 1000, 'Check', '4417', 0], ['901', 2000, 'Card', null, 1]]]);
+expect('a trip paid in full reads paid, on the last payment\'s day', r.store.trip, { balance_paid: true, date_paid: '2026-12-12' });
+expect('the trip\'s history names each payment read',
+  r.store.history[0]?.changes.map(c => c.after), ['$1,000.00 · Check · 2026-12-10', '$2,000.00 · Card · 2026-12-12']);
+
+r = await post({ action: 'refresh', trip: TRIP_ID }, { rows: [realCo], qb: { 500: paidInv }, payments: PAYS, methods: METHODS,
+  trip: madeTrip({ trip_payments: [typedPay, { id: 'qb-900', position: 1, qb_id: '900', amount: 1000, date: '2026-12-10', method: 'Check', ref: '4417' },
+    { id: 'qb-777', position: 2, qb_id: '777', amount: 400, date: '2026-12-01', method: 'Card', ref: null }], balance_paid: false }) });
+expect('a payment read before is kept, a typed one is left, and one QuickBooks no longer has goes',
+  r.store.payments.map(p => p.id), ['typed-1', 'qb-900', 'new-0']);
+expect('the new row comes after every row the trip has', r.store.payments.find(p => p.id === 'new-0')?.position, 3);
+
+const unpaidInv = { ...paidInv, Balance: 3000, LinkedTxn: [] };
+r = await post({ action: 'refresh', trip: TRIP_ID }, { rows: [realCo], trip: madeTrip(), qb: { 500: unpaidInv } });
+expect('nothing new in QuickBooks writes nothing', [r.body.changed, r.store.steps, r.store.history.length], [false, [], 0]);
+r = await post({ action: 'refresh', trip: TRIP_ID }, { rows: [realCo], trip: madeTrip(), qb: { 500: { ...unpaidInv, TotalAmt: 3200 } } });
+expect('an invoice changed in QuickBooks is changed on the trip', [r.store.invoices[0].amount, r.store.history[0]?.changes[0]],
+  [3200, { field: 'invoice', label: 'Invoice', before: '$3,000.00', after: '$3,200.00' }]);
+r = await post({ action: 'refresh', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip() });
+expect('a trip with no invoice made has nothing to read', [r.status, r.body.invoice, r.calls.length], [200, null, 0]);
+
+const practiceInv = { ...paidInv, PrivateNote: 'Trip 100873' };
+r = await post({ action: 'refresh', trip: TRIP_ID }, { rows: [row()], customers: PRACTICE_CUSTOMERS, invoices: [{ Id: '9', PrivateNote: 'Trip 1' }, practiceInv],
+  trip: madeTrip({ trip_ref: '100873', trip_invoices: [] }), payments: PAYS, methods: METHODS });
+expect('in the practice company the invoice is found by its note and nothing is written',
+  [r.body.practice, r.body.invoice?.qb_id, r.body.would?.inserts.length, r.body.would?.tripPatch, r.store.steps],
+  [true, '500', 2, { balance_paid: true, date_paid: '2026-12-12' }, []]);
+
+// ── what QuickBooks says changed ──
+expect('a message in Intuit\'s older shape names each invoice and payment, by company',
+  [...changesIn({ eventNotifications: [{ realmId: '9', dataChangeEvent: { entities: [
+    { name: 'Payment', id: '900', operation: 'Create' }, { name: 'Customer', id: '4', operation: 'Update' }, { name: 'Payment', id: '777', operation: 'Delete' }] } }] })],
+  [['9', [{ name: 'Payment', id: '900', deleted: false }, { name: 'Payment', id: '777', deleted: true }]]]);
+expect('a message of CloudEvents names them the same',
+  [...changesIn([{ type: 'qbo.invoice.updated.v1', intuitaccountid: '9', intuitentityid: '500' }, { type: 'qbo.payment.voided.v1', intuitaccountid: '9', intuitentityid: '901' }])],
+  [['9', [{ name: 'Invoice', id: '500', deleted: false }, { name: 'Payment', id: '901', deleted: true }]]]);
+const sign = async (token, text) => {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(token), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return Buffer.from(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(text))).toString('base64');
+};
+expect('a message is taken only under the verifier token\'s signature',
+  [await signedBy('verifier', 'body', await sign('verifier', 'body')), await signedBy('verifier', 'body', await sign('other', 'body')),
+    await signedBy('', 'body', await sign('verifier', 'body')), await signedBy('verifier', 'body', null)], [true, false, false, false]);
+
+async function hook(body, { token = 'verifier', ...opts } = {}) {
+  const q = parts(opts);
+  const text = JSON.stringify(body);
+  const res = await handle(new Request(`${FN}/webhook`, { method: 'POST', headers: { 'intuit-signature': await sign(token, text) }, body: text }), q.deps);
+  await q.store.later;
+  return { status: res.status, ...q };
+}
+const realRow = { ...realCo, realm_id: '9' };
+const told = { eventNotifications: [{ realmId: '9', dataChangeEvent: { entities: [{ name: 'Payment', id: '900', operation: 'Create' }] } }] };
+r = await hook(told, { rows: [realRow], trip: madeTrip(), qb: { 500: paidInv }, payments: PAYS, methods: METHODS });
+expect('a payment QuickBooks tells of is read back onto the trip its invoice is on',
+  [r.status, r.store.asked, r.store.payments.map(p => p.qb_id), r.store.trip], [200, { invoices: ['500'], payments: ['900'] }, ['900', '901'], { balance_paid: true, date_paid: '2026-12-12' }]);
+r = await hook(told, { token: 'other', rows: [realRow], trip: madeTrip(), qb: { 500: paidInv }, payments: PAYS });
+expect('a message not signed with the verifier token is refused and read nothing', [r.status, r.calls.length], [401, 0]);
+r = await hook({ ...told, eventNotifications: [{ ...told.eventNotifications[0], realmId: realRow.realm_id }] }, { rows: [{ ...realRow, practice: true }], trip: madeTrip(), qb: { 500: paidInv }, payments: PAYS });
+expect('a message about the practice company writes nothing', [r.status, r.store.steps], [200, []]);
+
+async function nightRun({ key = 'night', ...opts } = {}) {
+  const q = parts(opts);
+  const res = await handle(new Request(FN, { method: 'POST', headers: { 'x-night-key': key }, body: '{}' }), q.deps);
+  return { status: res.status, body: await res.json(), ...q };
+}
+r = await nightRun({ rows: [realRow], trip: madeTrip(), qb: { 500: paidInv }, payments: PAYS, methods: METHODS,
+  cdc: [{ Payment: [{ Id: '901' }] }, { Invoice: [{ Id: '148', status: 'Deleted' }] }] });
+expect('the nightly run reads back what QuickBooks changed since the night before',
+  [r.status, r.body, decodeURIComponent(r.calls.find(c => c.url.includes('/cdc?')).url).includes(`changedSince=${new Date(NOW - 26 * 3600_000).toISOString()}`)],
+  [200, { companies: 1, trips: 1, written: 1 }, true]);
+r = await nightRun({ key: 'wrong', rows: [realRow] });
+expect('the nightly run without its key is refused', [r.status, r.calls.length], [401, 0]);
+r = await nightRun({ rows: [row()] });
+expect('the nightly run asks no practice company', [r.status, r.body, r.calls.length], [200, { companies: 0, trips: 0, written: 0 }, 0]);
 
 console.log(failed ? `\n  ${failed} fault(s) in quickbooks` : '');
 process.exit(failed ? 1 : 0);

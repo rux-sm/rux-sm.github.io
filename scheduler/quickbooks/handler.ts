@@ -35,6 +35,19 @@
 // already made; then the row takes QuickBooks' id, number, total and day,
 // QuickBooks' PDF is filed on the trip as its Invoice, and the trip's
 // history says so. Every trip read and write is on the caller's own log-in.
+//
+// WHAT COMES BACK is `refresh`: the trip's invoice as QuickBooks holds it now,
+// and each payment received against it, a `trip_payments` row with `qb_id`
+// for that invoice's share, its day, its method and its check number. A row
+// read before whose payment is gone goes. Then the trip's `confirmed`,
+// `balance_paid` and `date_paid` follow its rows by `billing.js`, as an editor
+// Save derives them, since no Save happens when a payment comes. Against the
+// practice company the invoice is the latest whose note is the trip's number,
+// and what would change is answered, never written. It is asked three ways:
+// by the Billing tab as a trip opens, by QuickBooks' own message the moment
+// an invoice or payment changes, at this function's `/webhook`, and by a
+// nightly run that asks for everything changed in the day, in case a message
+// never came. The last two carry no log-in and write on the service role.
 
 export const SCOPE = 'com.intuit.quickbooks.accounting'
 export const AUTHORIZE = 'https://appcenter.intuit.com/connect/oauth2'
@@ -77,6 +90,10 @@ export type Config = {
   clientSecret: string
   redirectUri: string
   practice: boolean
+  // The Intuit app's webhook verifier token, which signs QuickBooks' messages.
+  webhookToken: string
+  // The nightly run's shared key.
+  nightKey: string
 }
 
 export type Deps = {
@@ -104,6 +121,19 @@ export type Deps = {
   dropInvoice(id: string): Promise<void>
   // Files QuickBooks' PDF on the trip as its Invoice, and answers the file's name.
   fileInvoice(trip: TripRow, pdf: Uint8Array): Promise<string>
+  // Writes the trip's QuickBooks payments: new rows, changed rows by id, and rows whose payment is gone.
+  writePayments(tripId: string, inserts: PaymentRow[], updates: { id: string; row: PaymentRow }[], deletes: string[]): Promise<void>
+  // Writes the trip's derived billing columns.
+  updateTrip(id: string, patch: Record<string, unknown>): Promise<void>
+  // `billing.js`'s, from rules.ts, and the `billing-workflow-v1` row it is set from.
+  billing: { setWorkflow(value: unknown): void; of(trip: unknown): { rung: string; price: number; paid: number }; confirmsTrip(rung: string): boolean }
+  workflow(): Promise<unknown>
+  // The trips whose invoice is one of `invoices`, or that hold a payment read from one of `payments`.
+  tripsTouched(invoices: string[], payments: string[]): Promise<string[]>
+  // These deps on the service role, for QuickBooks' messages and the nightly run, which carry no log-in.
+  unattended: Deps
+  // Keeps the function running for work done after its answer.
+  later(work: Promise<unknown>): void
   // A `record_trip_history` entry.
   history(trip: TripRow, changes: { field: string; label: string; before: unknown; after: unknown }[], metadata: Record<string, unknown>): Promise<void>
   // Intuit's, and only Intuit's.
@@ -120,6 +150,9 @@ export type InvoiceRow = {
   sending_at: string | null
 }
 
+// A payment as `trip_payments` keeps one read from QuickBooks.
+export type PaymentRow = { qb_id: string; amount: number; date: string | null; method: string | null; ref: string | null; position?: number }
+
 export type TripRow = {
   id: string
   trip_ref?: string | number | null
@@ -130,6 +163,7 @@ export type TripRow = {
   invoice_number?: string | null
   customers?: { name?: string | null; qb_id?: string | null } | null
   trip_invoices?: InvoiceRow[]
+  trip_payments?: (Partial<PaymentRow> & { id: string; position?: number | null; qb_id?: string | null })[]
   trip_documents?: { label?: string | null }[]
   [key: string]: unknown
 }
@@ -496,6 +530,248 @@ const rowOf = (inv: any) => ({
   sending_at: null,
 })
 
+// ── what comes back ─────────────────────────────────────────────────────────
+
+/* A QuickBooks payment method's name as the scheduler's methods say it:
+   Cash, Check, Card, ACH, Zelle or Other, as `PAYMENT_METHODS` in data.js. */
+export function methodOf(name: string | null | undefined): string | null {
+  const n = String(name ?? '').toLowerCase()
+  if (!n) return null
+  if (/check|cheque/.test(n)) return 'Check'
+  if (/cash/.test(n)) return 'Cash'
+  if (/zelle/.test(n)) return 'Zelle'
+  if (/ach|transfer|eft|wire|direct deposit/.test(n)) return 'ACH'
+  if (/card|visa|master|amex|american express|discover|diners/.test(n)) return 'Card'
+  return 'Other'
+}
+
+const centsOf = (n: unknown) => Math.round(Number(n ?? 0) * 100)
+
+/* Each payment received against invoice `id`, for that invoice's share of
+   it: a payment that pays several invoices names each in its lines. */
+export function paymentsOf(id: string, payments: any[], methods: Map<string, string>): PaymentRow[] {
+  return payments.map(p => {
+    const share = ((p?.Line ?? []) as any[])
+      .filter(l => ((l?.LinkedTxn ?? []) as any[]).some(t => t?.TxnType === 'Invoice' && String(t?.TxnId) === id))
+      .reduce((n, l) => n + centsOf(l?.Amount), 0)
+    const method = p?.PaymentMethodRef?.name ?? methods.get(String(p?.PaymentMethodRef?.value ?? '')) ?? null
+    return {
+      qb_id: String(p.Id),
+      amount: share / 100,
+      date: p?.TxnDate ?? null,
+      method: methodOf(method),
+      ref: p?.PaymentRefNum ? String(p.PaymentRefNum) : null,
+    }
+  }).filter(p => p.amount !== 0)
+}
+
+// What a read changes on the trip, from what QuickBooks holds and what the trip has.
+export function changesOf(deps: Deps, trip: TripRow, invoice: InvoiceRow | null, inv: any, found: PaymentRow[]) {
+  const had = (trip.trip_payments ?? []).filter(p => p.qb_id)
+  const typed = (trip.trip_payments ?? []).filter(p => !p.qb_id)
+  let next = Math.max(-1, ...(trip.trip_payments ?? []).map(p => Number(p.position ?? -1))) + 1
+  const inserts: PaymentRow[] = []
+  const updates: { id: string; row: PaymentRow }[] = []
+  const rows: PaymentRow[] = []
+  for (const p of found) {
+    const was = had.find(h => h.qb_id === p.qb_id)
+    if (!was) { const row = { ...p, position: next++ }; inserts.push(row); rows.push(row); continue }
+    rows.push({ ...p, position: Number(was.position ?? 0) })
+    if (centsOf(was.amount) !== centsOf(p.amount) || (was.date ?? null) !== p.date
+      || (was.method ?? null) !== p.method || (was.ref ?? null) !== p.ref) updates.push({ id: was.id, row: p })
+  }
+  const deletes = had.filter(h => !found.some(p => p.qb_id === h.qb_id)).map(h => h.id)
+
+  const invoicePatch: Record<string, unknown> = {}
+  if (invoice && inv) {
+    const now = { number: inv.DocNumber ? String(inv.DocNumber) : null, amount: Number(inv.TotalAmt), date: inv.TxnDate ?? null }
+    if (now.number !== invoice.number) invoicePatch.number = now.number
+    if (centsOf(now.amount) !== centsOf(invoice.amount)) invoicePatch.amount = now.amount
+    if (now.date !== invoice.date) invoicePatch.date = now.date
+  }
+
+  // The billing columns as an editor Save derives them, from the rows as they will stand.
+  const after = [...typed, ...rows]
+  const b = deps.billing.of({ ...trip, trip_payments: after, deposit_amount: null, date_paid: null, balance_paid: null })
+  const fullyPaid = b.price > 0 && b.price - b.paid <= 0
+  const lastPaid = after.filter(p => Number(p.amount) > 0 && p.date).map(p => String(p.date)).sort().pop() ?? null
+  const derived = { confirmed: deps.billing.confirmsTrip(b.rung), balance_paid: fullyPaid, date_paid: fullyPaid ? lastPaid : null }
+  const tripPatch: Record<string, unknown> = {}
+  for (const [k, v] of Object.entries(derived)) if ((trip as any)[k] !== v && !((trip as any)[k] == null && v == null)) tripPatch[k] = v
+
+  return { inserts, updates, deletes, invoicePatch, tripPatch }
+}
+
+// The trip's invoice in the company: by its `qb_id`, or in the practice company the latest noted with the trip's number.
+async function invoiceIn(deps: Deps, a: { token: string; realm: string; base: string; practice: boolean }, trip: TripRow): Promise<any | null> {
+  if (!a.practice) {
+    const id = madeOf(trip)?.qb_id
+    if (!id) return null
+    const body = await ask(deps, a, `invoice/${id}`)
+    return body?.Invoice ?? null
+  }
+  const known = await inCompany(deps, a, trip)
+  const customer = known.customers?.qb_id
+  if (!customer) return null
+  const q = encodeURIComponent(`select * from Invoice where CustomerRef = '${customer}' orderby MetaData.CreateTime desc maxresults 100`)
+  const body = await ask(deps, a, 'query', `&query=${q}`)
+  const note = `Trip ${trip.trip_ref ?? ''}`.trim()
+  return ((body?.QueryResponse?.Invoice ?? []) as any[]).find(i => String(i?.PrivateNote ?? '').trim() === note) ?? null
+}
+
+// Each payment against the invoice, and the names of the payment methods they use.
+async function paymentsIn(deps: Deps, a: { token: string; realm: string; base: string }, inv: any): Promise<PaymentRow[]> {
+  const ids = ((inv?.LinkedTxn ?? []) as any[]).filter(t => t?.TxnType === 'Payment').map(t => String(t.TxnId))
+  const payments = (await Promise.all(ids.map(id => ask(deps, a, `payment/${id}`)))).map(b => b?.Payment).filter(Boolean)
+  const methods = new Map<string, string>()
+  const wanted = [...new Set(payments.map(p => p?.PaymentMethodRef).filter(r => r?.value && !r?.name).map(r => String(r.value)))]
+  for (const id of wanted) {
+    const m = await ask(deps, a, `paymentmethod/${id}`)
+    if (m?.PaymentMethod?.Name) methods.set(id, String(m.PaymentMethod.Name))
+  }
+  return paymentsOf(String(inv.Id), payments, methods)
+}
+
+const said = (p: { amount?: unknown; method?: unknown; date?: unknown } | null) =>
+  p ? [money(p.amount), p.method, p.date].filter(Boolean).join(' · ') : null
+
+type Reached = { token: string; realm: string; base: string; practice: boolean }
+
+/* One trip read back: its invoice and payments as QuickBooks holds them, and
+   what that changes written with a history entry. Against the practice
+   company what would change is answered and nothing is written. */
+export async function readBack(deps: Deps, access: Reached, trip: TripRow) {
+  const inv = await invoiceIn(deps, access, trip)
+  if (!inv) return { practice: access.practice, invoice: null, changed: false }
+  const found = await paymentsIn(deps, access, inv)
+  deps.billing.setWorkflow(await deps.workflow())
+  const invoice = access.practice ? null : madeOf(trip)
+  const change = changesOf(deps, trip, invoice, inv, found)
+  const changed = !!(change.inserts.length || change.updates.length || change.deletes.length
+    || Object.keys(change.invoicePatch).length || Object.keys(change.tripPatch).length)
+  const answer = {
+    practice: access.practice,
+    invoice: { qb_id: String(inv.Id), number: inv.DocNumber ?? null, amount: Number(inv.TotalAmt), balance: Number(inv.Balance), date: inv.TxnDate ?? null },
+    payments: found,
+    changed,
+    ...(access.practice ? { would: change } : {}),
+  }
+  if (access.practice || !changed) return answer
+
+  await deps.writePayments(trip.id, change.inserts, change.updates, change.deletes)
+  if (invoice && Object.keys(change.invoicePatch).length) await deps.finishInvoice(invoice.id, change.invoicePatch)
+  if (Object.keys(change.tripPatch).length) await deps.updateTrip(trip.id, change.tripPatch)
+  const byId = new Map((trip.trip_payments ?? []).map(p => [p.id, p]))
+  const lines = [
+    ...change.inserts.map(p => ({ field: 'payment', label: 'Payment', before: null, after: said(p) })),
+    ...change.updates.map(u => ({ field: 'payment', label: 'Payment', before: said(byId.get(u.id) as any), after: said(u.row) })),
+    ...change.deletes.map(id => ({ field: 'payment', label: 'Payment', before: said(byId.get(id) as any), after: null })),
+    ...(change.invoicePatch.amount !== undefined
+      ? [{ field: 'invoice', label: 'Invoice', before: money(invoice?.amount), after: money(change.invoicePatch.amount) }] : []),
+  ]
+  if (lines.length) await deps.history(trip, lines, { quickbooks: String(inv.Id) })
+  return answer
+}
+
+// ── what QuickBooks says changed ────────────────────────────────────────────
+
+// An invoice or a payment QuickBooks says changed, and whether it was deleted.
+export type Change = { name: 'Invoice' | 'Payment'; id: string; deleted: boolean }
+
+/* The changes a message from QuickBooks names, by company. It comes in
+   Intuit's older shape, `eventNotifications`, or as a list of CloudEvents,
+   whose `type` is `qbo.<entity>.<operation>.v1`; any other entity is left. */
+export function changesIn(body: any): Map<string, Change[]> {
+  const out = new Map<string, Change[]>()
+  const add = (realm: unknown, name: unknown, id: unknown, op: unknown) => {
+    const n = String(name ?? '').toLowerCase()
+    const entity = n === 'invoice' ? 'Invoice' : n === 'payment' ? 'Payment' : null
+    if (!entity || realm == null || id == null) return
+    const list = out.get(String(realm)) ?? []
+    list.push({ name: entity, id: String(id), deleted: /delete|void/i.test(String(op ?? '')) })
+    out.set(String(realm), list)
+  }
+  for (const n of body?.eventNotifications ?? []) {
+    for (const e of n?.dataChangeEvent?.entities ?? []) add(n.realmId, e?.name, e?.id, e?.operation)
+  }
+  if (Array.isArray(body)) {
+    for (const e of body) {
+      const [, entity, op] = String(e?.type ?? '').split('.')
+      add(e?.intuitaccountid, entity, e?.intuitentityid, op)
+    }
+  }
+  return out
+}
+
+/* Reads back every trip a company's changes touch: the trips whose invoice
+   changed, those with a payment changed, and those whose invoice a changed
+   payment pays. The practice company's changes write nothing, so they are
+   only counted. */
+export async function readChanges(deps: Deps, realm: string, changes: Change[]): Promise<{ trips: number; written: number }> {
+  const access = await accessFor(deps, realm)
+  if (!('token' in access) || access.practice) return { trips: 0, written: 0 }
+  const invoices = new Set(changes.filter(c => c.name === 'Invoice').map(c => c.id))
+  const payments = changes.filter(c => c.name === 'Payment')
+  for (const p of payments.filter(p => !p.deleted)) {
+    const got = await ask(deps, access, `payment/${p.id}`).catch(() => null)
+    for (const l of got?.Payment?.Line ?? []) {
+      for (const t of l?.LinkedTxn ?? []) if (t?.TxnType === 'Invoice') invoices.add(String(t.TxnId))
+    }
+  }
+  const ids = await deps.tripsTouched([...invoices], payments.map(p => p.id))
+  let written = 0
+  for (const id of ids) {
+    const trip = await deps.trip(id)
+    if (!trip || !madeOf(trip)?.qb_id) continue
+    try {
+      if ((await readBack(deps, access, trip)).changed) written++
+    } catch (err) {
+      console.warn(`quickbooks read back ${id}: ${(err as Error).message}`)
+    }
+  }
+  return { trips: ids.length, written }
+}
+
+// A message's `intuit-signature`: its body signed with the app's webhook verifier token, in base64.
+export async function signedBy(token: string, body: string, signature: string | null): Promise<boolean> {
+  if (!token || !signature) return false
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(token), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(body)))
+  const want = btoa(String.fromCharCode(...mac))
+  if (want.length !== signature.length) return false
+  let diff = 0
+  for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ signature.charCodeAt(i)
+  return diff === 0
+}
+
+// How far back the nightly run asks: a day, and two hours over, so a run late or early misses nothing.
+const NIGHT_MS = 26 * 60 * 60 * 1000
+
+/* EACH NIGHT a schedule inside Supabase asks every real company connected
+   for the invoices and payments changed since the night before, by
+   QuickBooks' change list, and reads back the trips they touch, so a message
+   QuickBooks never delivered is caught. */
+export async function night(deps: Deps): Promise<{ companies: number; trips: number; written: number }> {
+  const since = new Date(deps.now() - NIGHT_MS).toISOString()
+  let companies = 0, trips = 0, written = 0
+  for (const row of (await deps.connections()).filter(r => !r.practice)) {
+    const access = await accessFor(deps, row.realm_id)
+    if (!('token' in access)) { console.warn(`quickbooks night ${row.realm_id}: ${access.problem}`); continue }
+    const body = await ask(deps, access, 'cdc', `&entities=Invoice,Payment&changedSince=${encodeURIComponent(since)}`)
+    const changes: Change[] = []
+    for (const q of body?.CDCResponse?.[0]?.QueryResponse ?? []) {
+      for (const name of ['Invoice', 'Payment'] as const) {
+        for (const e of q?.[name] ?? []) changes.push({ name, id: String(e.Id), deleted: e?.status === 'Deleted' })
+      }
+    }
+    companies++
+    const r = await readChanges(deps, row.realm_id, changes)
+    trips += r.trips
+    written += r.written
+  }
+  return { companies, trips, written }
+}
+
 // ── the requests ────────────────────────────────────────────────────────────
 
 function headers(origin: string | null): Record<string, string> {
@@ -539,7 +815,33 @@ export async function callback(url: URL, deps: Deps): Promise<Response> {
 
 export async function handle(req: Request, deps: Deps): Promise<Response> {
   const url = new URL(req.url)
-  if (req.method === 'GET' && url.pathname.split('/').pop() === 'callback') return callback(url, deps)
+  const last = url.pathname.split('/').pop()
+  if (req.method === 'GET' && last === 'callback') return callback(url, deps)
+  const plain = (status: number, body: unknown) =>
+    new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
+
+  // QuickBooks' message that an invoice or payment changed, answered at once and read back after.
+  if (req.method === 'POST' && last === 'webhook') {
+    const text = await req.text()
+    if (!(await signedBy(deps.config.webhookToken, text, req.headers.get('intuit-signature')))) return plain(401, { error: 'signature' })
+    let body: unknown = null
+    try { body = JSON.parse(text) } catch { return plain(400, { error: 'body' }) }
+    const work = Promise.all([...changesIn(body)].map(([realm, changes]) => readChanges(deps.unattended, realm, changes)
+      .catch(err => console.warn(`quickbooks message ${realm}: ${(err as Error).message}`))))
+    deps.later(work)
+    return plain(200, { ok: true })
+  }
+
+  // The nightly run, which carries the shared key in `x-night-key`.
+  if (req.headers.has('x-night-key')) {
+    if (req.method !== 'POST') return plain(405, { error: 'method' })
+    if (!deps.config.nightKey || req.headers.get('x-night-key') !== deps.config.nightKey) return plain(401, { error: 'key' })
+    try {
+      return plain(200, await night(deps.unattended))
+    } catch {
+      return plain(502, { error: 'unavailable' })
+    }
+  }
 
   const origin = req.headers.get('origin')
   const base = headers(origin)
@@ -678,6 +980,28 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     await deps.history(trip, [{ field: 'invoice', label: 'Invoice', before: null,
       after: `${made.number ?? 'QuickBooks invoice'} · ${money(made.amount)}` }], { quickbooks: made.qb_id })
     return reply(200, { ...shown(seen), made: { id, ...made, filed: await fileOnce(deps, access, trip, made.qb_id) } })
+  }
+
+  if (body.action === 'refresh') {
+    const tripId = typeof body.trip === 'string' ? body.trip : ''
+    if (!/^[0-9a-f-]{36}$/i.test(tripId)) return reply(400, { error: 'no-trip' })
+    let row: Connection | null
+    let trip: TripRow | null
+    try {
+      ;[row, trip] = await Promise.all([deps.connections().then(companyOf), deps.trip(tripId)])
+    } catch {
+      return reply(502, { error: 'unavailable' })
+    }
+    if (!trip) return reply(404, { error: 'no-trip' })
+    if (!row) return reply(409, { error: 'not-connected' })
+    let access: Access
+    try { access = await accessFor(deps, row.realm_id) } catch { return reply(502, { error: 'unavailable' }) }
+    if (!('token' in access)) return reply(409, { error: access.problem })
+    try {
+      return reply(200, await readBack(deps, access, trip))
+    } catch {
+      return reply(502, { error: 'unavailable' })
+    }
   }
 
   if (body.action === 'disconnect') {

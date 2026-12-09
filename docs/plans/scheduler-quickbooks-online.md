@@ -161,9 +161,14 @@ payment is typed twice.
   because no editor Save happens when QuickBooks sends a payment.
 - **Changes arrive three ways.** QuickBooks tells the function the moment an
   invoice or a payment changes, at one address for every company, each
-  message naming the QuickBooks company it is about; a nightly run asks for everything changed
-  since the last, as `samsara-night` does, so a missed message is caught; and
-  the Billing tab asks when it opens.
+  message naming the QuickBooks company it is about; a nightly run asks
+  QuickBooks' change list for the day and two hours over, as `samsara-night`
+  is scheduled, so a missed message is caught and no last run is stored; and
+  the Billing tab asks when it opens. The message and the nightly run carry
+  no log-in and write on the service role, with history as QuickBooks.
+- **The practice company's invoice is found by its note,** `Trip` and the
+  trip's number, since a practice invoice is never saved on the trip, and
+  what reading it would change is answered and not written.
 - **The QuickBooks page's Match reads QuickBooks itself,** not a saved
   report. The scoring in `scheduler/quickbooks-match.js` stays, and a saved
   match stores `qb_id`, so the trips that ran with no invoice recorded are
@@ -209,9 +214,6 @@ payment is typed twice.
 
 ## Tasks
 
-- [ ] Read invoices and payments back: the Billing tab's ask, the nightly
-      run, and QuickBooks' own messages, with payments shown and not edited,
-      proven by a payment received in the practice company.
 - [ ] The office moves its books to Online by the route chosen: a backup,
       then Desktop's Export to QuickBooks Online or the two lists brought in,
       then the invoice form set up again with its custom fields, the PO

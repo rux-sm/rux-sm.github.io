@@ -7,8 +7,9 @@
 // alone into scheduler/quote-request/rules.ts the same way, for the website's
 // quote form, and the quote's lines into scheduler/quickbooks/rules.ts, so an
 // invoice names the lines the customer's printed quote does, with the name
-// file-names.js gives the invoice's PDF. Each file runs as the page runs it, against a `window` of its
-// own, which the function imports. `npm run build` writes both; `--check`
+// file-names.js gives the invoice's PDF, and a payment read back moves the
+// trip's billing as billing.js does. Each file runs as the page runs it,
+// against a `window` of its own, which the function imports. `npm run build` writes both; `--check`
 // says whether the committed copies are the files as they are now.
 //
 //   node scheduler/tools/build-connector-rules.mjs [--check]
@@ -25,8 +26,8 @@ const OUTPUTS = [
   { out: join('quickbooks', 'rules.ts'), files: () => QUOTE_FILES },
 ];
 
-// The printed quote's lines and a file's name, in the order index.html loads them.
-export const QUOTE_FILES = ['past-midnight.js', 'quote-text.js', 'trip-shape.js', 'saved-quote.js', 'file-names.js'];
+// The printed quote's lines, a file's name and where a trip's money stands, in the order index.html loads them.
+export const QUOTE_FILES = ['billing.js', 'past-midnight.js', 'quote-text.js', 'trip-shape.js', 'saved-quote.js', 'file-names.js'];
 
 // In the order index.html loads them, each after the files it reads.
 export const FILES = [

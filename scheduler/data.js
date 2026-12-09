@@ -477,7 +477,7 @@
     // The PO and invoice switches' flags, and the contract note.
     'contract_note,po_received,invoiced',
     // Save inserts, updates and deletes payment rows one at a time, by id.
-    'trip_payments(id,position,amount,method,date,ref)',
+    'trip_payments(id,position,amount,method,date,ref,qb_id)',
     // POs and invoices, one row each, written by id like the payments.
     'trip_pos(id,position,ref,amount,date)',
     'trip_invoices(id,position,number,amount,date,qb_id)',
@@ -6320,7 +6320,7 @@
       /* The reference is in the tooltip and the fields, not the heading: it is
          looked up rather than scanned, and it would wrap the line. */
       said: e => ({ name: e.method ? `${e.method} payment` : 'Payment', much: usd(Number(e.amount) || 0),
-        meta: e.date ? readDay(e.date) : 'No date' }),
+        meta: [e.date ? readDay(e.date) : 'No date', e.qb_id ? 'QuickBooks' : null].filter(Boolean).join(' · ') }),
       fields: (e, id) => [
         dateOne(id('date'), 'Date', e.date),
         moneyField(id('amount'), 'Amount', e.amount),
@@ -6386,11 +6386,12 @@
       const grid = el('div', 'scheduler-dialog-grid');
       grid.append(...k.fields(e, part => `scheduler-f-e${e.key}-${part}`, rows));
       const actions = el('div', 'scheduler-quote-actions');
-      /* An invoice QuickBooks made is changed in QuickBooks, which the
-         Billing tab reads back, so here it is shown and not edited. */
+      /* An invoice QuickBooks made, or a payment received there, is changed
+         in QuickBooks, which the Billing tab reads back, so here it is shown
+         and not edited. */
       if (e.qb_id) {
-        grid.querySelectorAll('input').forEach(input => { input.disabled = true; });
-        grid.appendChild(el('div', 'rux--form__helper-text scheduler-dialog-grid__wide', 'Made in QuickBooks, so it is changed there.'));
+        grid.querySelectorAll('input, select').forEach(input => { input.disabled = true; });
+        grid.appendChild(el('div', 'rux--form__helper-text scheduler-dialog-grid__wide', 'From QuickBooks, so it is changed there.'));
       } else {
         const remove = el('button', 'rux--btn rux--btn--danger--ghost rux--btn--sm rux--layout--size-sm', 'Remove');
         remove.type = 'button';
@@ -8723,6 +8724,8 @@
     const byPosition = rows => (rows || []).slice().sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
     editing.pos = creating ? [] : byPosition(trip.trip_pos);
     editing.invoices = creating ? [] : byPosition(trip.trip_invoices);
+    // A trip whose invoice QuickBooks made reads it back as it opens, for a payment received there.
+    if (!creating && editing.invoices.some(v => v.qb_id)) readQuickBooksBack(trip.id);
     // The quote's lines, diffed by `linesPatch` as the POs are by `listPatch`.
     editing.linesLoaded = creating || Array.isArray(trip.trip_quote_lines);
     editing.lines = creating ? [] : byPosition(trip.trip_quote_lines);
@@ -10395,7 +10398,7 @@
       payPending = (trip.trip_payments || [])
         .slice().sort((x, y) => (x.position ?? 0) - (y.position ?? 0))
         .map(p => ({ id: String(p.id), method: p.method ?? null, amount: p.amount,
-                     date: p.date ?? null, ref: p.ref ?? null }));
+                     date: p.date ?? null, ref: p.ref ?? null, qb_id: p.qb_id ?? null }));
 
       /* The summary is a render, not a stored value: `drawSummary` reads the
          pending rows and the quoted-price input rather than `trip`, so its
@@ -15429,6 +15432,17 @@
     else await show();
   });
   qbModal?.addEventListener('rux:modal-closed', () => { qbTrip = null; });
+  /* The trip's invoice and its payments as QuickBooks holds them. The
+     function writes what changed; the editor then opens the trip again with
+     it, unless it holds work of its own, which the next opening reads back. */
+  async function readQuickBooksBack(tripId) {
+    if (!client) return;
+    const seen = await askQuickBooks({ action: 'refresh', trip: tripId });
+    if (seen.error || seen.practice || !seen.changed) return;
+    if (editing?.id === tripId && !unsavedWork()) await reloadEditorTrip();
+    else await show();
+    toast('info', 'Updated from QuickBooks', 'Its invoice and payments are as QuickBooks has them.');
+  }
   // Puts a trip on the QuickBooks page's list, last, which numbers its invoice after those before it.
   async function sendToList(trip) {
     toast('working', 'Adding the trip to the QuickBooks list…');

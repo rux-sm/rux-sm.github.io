@@ -22,9 +22,9 @@ payment is typed twice.
 - **The Online company is past Intuit's window for bringing a Desktop file
   in,** which is 90 days from sign-up, or 180 when an accountant does it, so
   the move needs one of the routes in Questions.
-- **The scheduler's side is built and proven before the move,** against the
-  practice company Intuit gives every developer account, so only the first
-  real invoice waits for Online to be the office's QuickBooks.
+- **The scheduler's side is being proven against Intuit's practice company,**
+  including invoice creation and payment readback, so the first real invoice
+  waits until Online is the office's QuickBooks.
 - **What the office types twice today is four things:** the estimate, pasted
   from the Billing tab's Copy for QuickBooks and marked on the bar menu; the
   invoice, typed into QuickBooks and then its number, amount and day on the
@@ -71,10 +71,11 @@ payment is typed twice.
   `quote-text.js`, `trip-shape.js` and `saved-quote.js` by a build tool, as
   the connector's `rules.ts` is, so the quote's words have one copy;
   `billing.js` joins them when payments are read back.
-- **A practice connection never writes a trip.** The connection says whether
-  it is the practice company or the real one, and against the practice one
-  Create shows what QuickBooks made and saves nothing. The trip's customer is
-  found there by its name, because `qb_id` is the real company's.
+- **A practice connection writes only when `QUICKBOOKS_PRACTICE_SYNC=true`.**
+  The switch is off by default; when enabled for sandbox testing, invoice and
+  payment readback is saved on the matched trip, while Intuit's practice keys
+  still cannot reach live books. The trip's customer is found by name there,
+  because `qb_id` belongs to the real company.
 - **An invoice goes to the one real company connected,** or with none to the
   practice company, until each Scheduler company has its own connection, as
   the next part says.
@@ -201,9 +202,8 @@ payment is typed twice.
   is scheduled, so a missed message is caught and no last run is stored; and
   the Billing tab asks when it opens. The message and the nightly run carry
   no log-in and write on the service role, with history as QuickBooks.
-- **The practice company's invoice is found by its note,** `Trip` and the
-  trip's number, since a practice invoice is never saved on the trip, and
-  what reading it would change is answered and not written.
+- **An unlinked practice invoice is matched by its note,** `Trip` and the
+  trip's number, then its id is saved before payments are read back.
 - **The QuickBooks page's Match reads QuickBooks itself,** not a saved
   report. The scoring in `scheduler/quickbooks-match.js` stays, and a saved
   match stores `qb_id`, so the trips that ran with no invoice recorded are
@@ -229,6 +229,16 @@ payment is typed twice.
   practice company with invented trips from outside the repository.
 
 ## Questions
+
+- Should Scheduler generate the customer-facing invoice PDF from its own
+  template, using trip fields for the layout and QuickBooks for invoice
+  number, date, charges, payments and balance? Recommended: yes, with
+  QuickBooks remaining the accounting record. Decide whether a generated PDF
+  stays as an issued snapshot or is regenerated after a later change.
+- When a trip has a QuickBooks invoice, should Scheduler disable manual
+  payment add, edit and delete to prevent duplicate records? Recommended: yes;
+  keep QuickBooks payments visible and read-only, with manual entry available
+  for trips that are not linked to QuickBooks.
 
 - How do the books get into Online, now the 90 days are past? Three routes.
   Recommended first: ask Intuit's support to reopen the import, since the
@@ -282,8 +292,6 @@ payment is typed twice.
       `qb_name` finds one customer.
 - [ ] Fill `qb_id` from `qb_name`, add the Customers page's link and Add to
       QuickBooks, and drop `qb_name`.
-- [ ] Choose a printable QuickBooks custom field for the booking contact and
-      check its name, phone and email on a practice invoice.
 - [ ] Turn the QuickBooks page's Match to read QuickBooks, save `qb_id` on
       a match, and pick the matches the scores leave open.
 - [ ] Make the first real invoice on rux's yes, then take out the file route

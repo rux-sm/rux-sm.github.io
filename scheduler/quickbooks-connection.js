@@ -151,7 +151,7 @@
       box.replaceChildren(para("QuickBooks couldn't be checked. Reload the page to try again.", 'rux--form__helper-text'));
       return;
     }
-    const { practice_keys: practiceKeys, connections } = answer.data;
+    const { practice_keys: practiceKeys, practice_sync: practiceSync, connections } = answer.data;
     const usable = connections.filter(c => !c.problem);
     realm = (usable.find(c => !c.practice) ?? usable[0])?.realm ?? null;
     const rows = connections.map(c => {
@@ -172,7 +172,9 @@
       return row;
     });
     const help = practiceKeys
-      ? "The Intuit app has its practice keys, which reach only Intuit's practice companies, so nothing here writes a trip."
+      ? practiceSync
+        ? "The Intuit app has its practice keys. Sandbox invoices and payments are saved on trips for testing; these keys cannot reach live books."
+        : "The Intuit app has its practice keys, which reach only Intuit's practice companies, so nothing here writes a trip."
       : 'Connect sends you to Intuit to allow the office’s QuickBooks company, then back here.';
     const connect = document.createElement('div');
     connect.append(button('Connect QuickBooks', 'rux--btn--tertiary', '#m-arrow_forward', async event => {

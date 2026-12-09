@@ -15332,8 +15332,8 @@
      The `quickbooks` function's preview of the saved trip: the company, its
      customer, the lines, the total and anything holding it back, and Create,
      which makes the invoice there, saves it on the trip with QuickBooks' PDF,
-     and opens the trip again where the editor has it. A practice company is
-     said so, and Create there saves nothing on the trip. With no company
+     and opens the trip again where the editor has it. Practice writes are
+     called out when enabled for sandbox testing. With no company
      connected, the trip can go on the QuickBooks page's list as before. */
   const qbModal = document.getElementById('scheduler-qbinvoice-modal');
   const qbBody = document.getElementById('scheduler-qbinvoice-body');
@@ -15367,8 +15367,11 @@
   function drawQuickBooksInvoice(seen) {
     qbGo.hidden = true;
     const parts = [];
-    if (seen.practice) {
+    if (seen.practice && !seen.practiceSync) {
       parts.push(note('info', 'Practice company', `${seen.company || 'Intuit\'s practice company'}: Create makes the invoice there and saves nothing on this trip.`, null));
+    }
+    if (seen.practiceSync) {
+      parts.push(note('info', 'Sandbox sync', 'Sandbox invoices and payments are saved on this trip for testing; these keys cannot reach live books.', null));
     }
     if (seen.error) {
       parts.push(note('error', 'No invoice', QB_ERRORS[seen.error] ?? QB_ERRORS.unavailable, null));
@@ -15390,7 +15393,7 @@
       const named = m.number ? `Invoice ${m.number}` : 'The invoice';
       parts.push(note('success', seen.practice ? `${named} made in the practice company` : `${named} is in QuickBooks`,
       [usdCents(Number(m.amount) || 0), m.date ? readDay(m.date) : null,
-        seen.practice ? 'Nothing is saved on the trip.' : m.filed ? 'Its PDF is on the Files tab.' : 'Its PDF was not filed; press Invoice again to file it.']
+        seen.practice && !seen.practiceSync ? 'Nothing is saved on the trip.' : m.filed ? 'Its PDF is on the Files tab.' : 'Its PDF was not filed; press Invoice again to file it.']
         .filter(Boolean).join(' · '), null));
       qbBody.replaceChildren(...parts);
       return;
@@ -15424,9 +15427,10 @@
     if (qbTrip !== tripId) return;
     drawQuickBooksInvoice(seen.error === 'held' ? { ...seen, error: null } : seen);
     if (seen.error) { toast('error', seen.held ? `This trip gets no invoice: ${seen.held}.` : QB_ERRORS[seen.error] ?? QB_ERRORS.unavailable); return; }
+    const sandboxOnly = seen.practice && !seen.made?.id;
     toast('success', seen.practice ? 'Made in the practice company' : `Invoice ${seen.made?.number ?? ''} made`,
-      seen.practice ? 'Nothing is saved on the trip.' : 'It is on the trip, with its PDF.');
-    if (seen.practice) return;
+      sandboxOnly ? 'Nothing is saved on the trip.' : 'It is on the trip, with its PDF.');
+    if (sandboxOnly) return;
     // The editor opens the trip again with its invoice, unless it holds work of its own.
     if (panelArgs?.trip?.id === tripId && !unsavedWork()) await reloadEditorTrip();
     else await show();
@@ -15438,7 +15442,7 @@
   async function readQuickBooksBack(tripId) {
     if (!client) return;
     const seen = await askQuickBooks({ action: 'refresh', trip: tripId });
-    if (seen.error || seen.practice || !seen.changed) return;
+    if (seen.error || (seen.practice && !seen.synced) || !seen.changed) return;
     if (editing?.id === tripId && !unsavedWork()) await reloadEditorTrip();
     else await show();
     toast('info', 'Updated from QuickBooks', 'Its invoice and payments are as QuickBooks has them.');

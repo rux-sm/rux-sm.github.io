@@ -90,6 +90,8 @@ export type Config = {
   clientSecret: string
   redirectUri: string
   practice: boolean
+  // Sandbox readback stays inert unless this explicit development switch is on.
+  practiceSync: boolean
   // The Intuit app's webhook verifier token, which signs QuickBooks' messages.
   webhookToken: string
   // The nightly run's shared key.
@@ -114,6 +116,8 @@ export type Deps = {
   invoiceOf(trip: TripRow, choice: Choice, on: string): Built
   // The trip with what its invoice is made from, on the caller's log-in, or null.
   trip(id: string): Promise<TripRow | null>
+  // A practice invoice's private note names the Scheduler trip reference.
+  tripByRef(ref: string): Promise<TripRow | null>
   // Inserts the trip's invoice row as sending and answers its id.
   startInvoice(tripId: string, position: number, at: string): Promise<string>
   // Fills the row in from QuickBooks' invoice, or takes back a row QuickBooks refused.
@@ -429,6 +433,7 @@ async function inCompany(deps: Deps, a: { token: string; realm: string; base: st
 
 type Seen = {
   practice: boolean
+  practiceSync?: boolean
   company: string | null
   trip: { id: string; ref: unknown }
   customer?: string
@@ -442,9 +447,9 @@ type Seen = {
 
 // What a press shows: the invoice the trip has, or what Create would send and anything holding it back.
 async function previewOf(deps: Deps, a: Extract<Access, { token: string }>, trip: TripRow, company: string | null): Promise<Seen> {
-  const head = { practice: a.practice, company, trip: { id: trip.id, ref: trip.trip_ref ?? null } }
+  const head = { practice: a.practice, practiceSync: a.practice && deps.config.practiceSync, company, trip: { id: trip.id, ref: trip.trip_ref ?? null } }
   const made = madeOf(trip)
-  if (made && !a.practice) {
+  if (made && (!a.practice || deps.config.practiceSync)) {
     return { ...head, made: { id: made.id, number: made.number, amount: made.amount, date: made.date, qb_id: made.qb_id, filed: filed(trip) } }
   }
   const typed = typedOf(trip)
@@ -638,31 +643,44 @@ const said = (p: { amount?: unknown; method?: unknown; date?: unknown } | null) 
 type Reached = { token: string; realm: string; base: string; practice: boolean }
 
 /* One trip read back: its invoice and payments as QuickBooks holds them, and
-   what that changes written with a history entry. Against the practice
-   company what would change is answered and nothing is written. */
+   what that changes written with a history entry. Practice writes require an
+   explicit development switch. */
 export async function readBack(deps: Deps, access: Reached, trip: TripRow) {
   const inv = await invoiceIn(deps, access, trip)
   if (!inv) return { practice: access.practice, invoice: null, changed: false }
   const found = await paymentsIn(deps, access, inv)
   deps.billing.setWorkflow(await deps.workflow())
-  const invoice = access.practice ? null : madeOf(trip)
-  const change = changesOf(deps, trip, invoice, inv, found)
-  const changed = !!(change.inserts.length || change.updates.length || change.deletes.length
+  const canWrite = !access.practice || deps.config.practiceSync
+  let invoice = madeOf(trip)
+  let workingTrip = trip
+  let linked = false
+  if (access.practice && canWrite && !invoice) {
+    const id = await deps.startInvoice(trip.id,
+      Math.max(-1, ...(trip.trip_invoices ?? []).map(i => Number(i.position ?? -1))) + 1, iso(deps.now()))
+    await deps.finishInvoice(id, rowOf(inv))
+    invoice = { id, position: 0, ...rowOf(inv) }
+    workingTrip = { ...trip, trip_invoices: [...(trip.trip_invoices ?? []), invoice] }
+    linked = true
+  }
+  const change = changesOf(deps, workingTrip, invoice, inv, found)
+  const changed = linked || !!(change.inserts.length || change.updates.length || change.deletes.length
     || Object.keys(change.invoicePatch).length || Object.keys(change.tripPatch).length)
   const answer = {
     practice: access.practice,
+    synced: canWrite,
     invoice: { qb_id: String(inv.Id), number: inv.DocNumber ?? null, amount: Number(inv.TotalAmt), balance: Number(inv.Balance), date: inv.TxnDate ?? null },
     payments: found,
     changed,
-    ...(access.practice ? { would: change } : {}),
+    ...(access.practice && !canWrite ? { would: change } : {}),
   }
-  if (access.practice || !changed) return answer
+  if (!canWrite || !changed) return answer
 
   await deps.writePayments(trip.id, change.inserts, change.updates, change.deletes)
   if (invoice && Object.keys(change.invoicePatch).length) await deps.finishInvoice(invoice.id, change.invoicePatch)
   if (Object.keys(change.tripPatch).length) await deps.updateTrip(trip.id, change.tripPatch)
-  const byId = new Map((trip.trip_payments ?? []).map(p => [p.id, p]))
+  const byId = new Map((workingTrip.trip_payments ?? []).map(p => [p.id, p]))
   const lines = [
+    ...(linked ? [{ field: 'invoice', label: 'Invoice', before: null, after: `${invoice?.number ?? 'QuickBooks invoice'} · ${money(invoice?.amount)}` }] : []),
     ...change.inserts.map(p => ({ field: 'payment', label: 'Payment', before: null, after: said(p) })),
     ...change.updates.map(u => ({ field: 'payment', label: 'Payment', before: said(byId.get(u.id) as any), after: said(u.row) })),
     ...change.deletes.map(id => ({ field: 'payment', label: 'Payment', before: said(byId.get(id) as any), after: null })),
@@ -705,11 +723,10 @@ export function changesIn(body: any): Map<string, Change[]> {
 
 /* Reads back every trip a company's changes touch: the trips whose invoice
    changed, those with a payment changed, and those whose invoice a changed
-   payment pays. The practice company's changes write nothing, so they are
-   only counted. */
+   payment pays. Practice changes write only when the development switch is on. */
 export async function readChanges(deps: Deps, realm: string, changes: Change[]): Promise<{ trips: number; written: number }> {
   const access = await accessFor(deps, realm)
-  if (!('token' in access) || access.practice) return { trips: 0, written: 0 }
+  if (!('token' in access) || (access.practice && !deps.config.practiceSync)) return { trips: 0, written: 0 }
   const invoices = new Set(changes.filter(c => c.name === 'Invoice').map(c => c.id))
   const payments = changes.filter(c => c.name === 'Payment')
   for (const p of payments.filter(p => !p.deleted)) {
@@ -718,18 +735,28 @@ export async function readChanges(deps: Deps, realm: string, changes: Change[]):
       for (const t of l?.LinkedTxn ?? []) if (t?.TxnType === 'Invoice') invoices.add(String(t.TxnId))
     }
   }
-  const ids = await deps.tripsTouched([...invoices], payments.map(p => p.id))
+  const ids = new Set(await deps.tripsTouched([...invoices], payments.map(p => p.id)))
+  if (access.practice && deps.config.practiceSync) {
+    for (const invoiceId of invoices) {
+      const body = await ask(deps, access, `invoice/${invoiceId}`).catch(() => null)
+      const note = String(body?.Invoice?.PrivateNote ?? '').trim()
+      const match = note.match(/^Trip\s+(.+)$/i)
+      if (!match) continue
+      const trip = await deps.tripByRef(match[1].trim())
+      if (trip) ids.add(trip.id)
+    }
+  }
   let written = 0
   for (const id of ids) {
     const trip = await deps.trip(id)
-    if (!trip || !madeOf(trip)?.qb_id) continue
+    if (!trip || (!access.practice && !madeOf(trip)?.qb_id)) continue
     try {
       if ((await readBack(deps, access, trip)).changed) written++
     } catch (err) {
       console.warn(`quickbooks read back ${id}: ${(err as Error).message}`)
     }
   }
-  return { trips: ids.length, written }
+  return { trips: ids.size, written }
 }
 
 // A message's `intuit-signature`: its body signed with the app's webhook verifier token, in base64.
@@ -754,7 +781,7 @@ const NIGHT_MS = 26 * 60 * 60 * 1000
 export async function night(deps: Deps): Promise<{ companies: number; trips: number; written: number }> {
   const since = new Date(deps.now() - NIGHT_MS).toISOString()
   let companies = 0, trips = 0, written = 0
-  for (const row of (await deps.connections()).filter(r => !r.practice)) {
+  for (const row of (await deps.connections()).filter(r => !r.practice || deps.config.practiceSync)) {
     const access = await accessFor(deps, row.realm_id)
     if (!('token' in access)) { console.warn(`quickbooks night ${row.realm_id}: ${access.problem}`); continue }
     const body = await ask(deps, access, 'cdc', `&entities=Invoice,Payment&changedSince=${encodeURIComponent(since)}`)
@@ -897,7 +924,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
         connected_at: row.connected_at,
       })
     }
-    return reply(200, { practice_keys: config.practice, connections })
+    return reply(200, { practice_keys: config.practice, practice_sync: config.practiceSync, connections })
   }
 
   if (body.action === 'options') {
@@ -951,7 +978,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     if (seen.made) return reply(200, { ...seen, made: { ...seen.made, filed: await fileOnce(deps, access, trip, seen.made.qb_id) } })
     if (seen.held || !seen.invoice) return reply(409, { error: 'held', held: seen.held ?? 'it has no invoice to make' })
 
-    if (access.practice) {
+    if (access.practice && !deps.config.practiceSync) {
       const sent = await send(deps, access, seen.invoice, crypto.randomUUID())
       if (!sent.ok) return reply(502, { error: sent.refused ? 'refused' : 'unavailable' })
       const { sending_at: _s, ...made } = rowOf(sent.invoice)

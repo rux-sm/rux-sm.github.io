@@ -49,6 +49,7 @@ const config: Config = {
   clientSecret: Deno.env.get('QUICKBOOKS_CLIENT_SECRET') ?? '',
   redirectUri: `${SUPABASE_URL}/functions/v1/quickbooks/callback`,
   practice: Deno.env.get('QUICKBOOKS_ENVIRONMENT') !== 'production',
+  practiceSync: Deno.env.get('QUICKBOOKS_PRACTICE_SYNC') === 'true',
   webhookToken: Deno.env.get('QUICKBOOKS_WEBHOOK_TOKEN') ?? '',
   nightKey: Deno.env.get('QUICKBOOKS_NIGHT_KEY') ?? '',
 }
@@ -103,6 +104,11 @@ function depsOn(db: SupabaseClient, authorization: string, onService: boolean): 
       const { data, error } = await db.from('trips').select(TRIP).eq('id', id).maybeSingle()
       if (error) throw error
       return data as TripRow | null
+    },
+    async tripByRef(ref) {
+      const { data, error } = await service.from('trips').select(TRIP).eq('trip_ref', ref).limit(2)
+      if (error) throw error
+      return data?.length === 1 ? data[0] as TripRow : null
     },
     async startInvoice(tripId, position, at) {
       const { data, error } = await db.from('trip_invoices')

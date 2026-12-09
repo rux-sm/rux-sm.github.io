@@ -35,7 +35,7 @@ const COLUMNS = 'realm_id,practice,refresh_token,refresh_expires_at,access_token
 // billing.js reads its money from.
 const TRIP = 'id,trip_ref,customer,start_date,end_date,return_start_date,return_end_date,destination,trip_type,'
   + 'vehicle_type,quoted_price,po_ref,confirmed,cancelled_at,invoiced,invoice_number,'
-  + 'booking_contact_name,trip_contact_1_name,trip_contact_2_name,customers(name,qb_id),'
+  + 'booking_contact_name,booking_contact_phone,booking_contact_email,trip_contact_1_name,trip_contact_2_name,customers(name,qb_id),'
   + 'deposit_amount,po_amount,po_received,contract_status,date_paid,balance_paid,'
   + 'trip_invoices(id,position,number,amount,date,qb_id,sending_at),trip_documents(label),'
   + 'trip_payments(id,position,amount,method,date,ref,qb_id),trip_pos(amount),'

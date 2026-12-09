@@ -409,7 +409,7 @@ expect('options lists the older fields turned on, then the newer text fields its
 expect('options asks for the latest invoices with their newer fields',
   r.calls?.some(c => decodeURIComponent(c.url).includes('from Invoice orderby MetaData.CreateTime desc') && c.url.includes('include=enhancedAllCustomFields')), true);
 expect('options answers the choice the page shows, saved or found by name',
-  r.body.chosen, { items: { rental: '19', driver: '20', hotel: '24', discount: '21', card_fee: null }, po_field: '3' });
+  r.body.chosen, { items: { rental: '19', driver: '20', hotel: '24', discount: '21', card_fee: null }, po_field: '3', contact_field: null });
 expect('options names each choice for the page', r.body.choices?.map(c => c.key), ['rental', 'driver', 'hotel', 'discount', 'card_fee']);
 r = await post({ action: 'options', realm: '9341' });
 expect('options for a company not connected says so', [r.status, r.body], [409, { error: 'not-connected' }]);

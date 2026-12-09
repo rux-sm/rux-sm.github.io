@@ -76,11 +76,42 @@ payment is typed twice.
   Create shows what QuickBooks made and saves nothing. The trip's customer is
   found there by its name, because `qb_id` is the real company's.
 - **An invoice goes to the one real company connected,** or with none to the
-  practice company, until [scheduler-companies.md](scheduler-companies.md)
-  gives each company its own.
+  practice company, until each Scheduler company has its own connection, as
+  the next part says.
 - **The scheduler does this itself, not through Intuit's connector for
   Claude,** because the office presses Invoice on the board with no Claude
   session open.
+
+### Optional, and each company's own
+
+- **QuickBooks is an add-on a company turns on, never something the
+  Scheduler needs.** With no QuickBooks connected, the Billing tab works by
+  hand as it does now: invoices and payments typed in, and nothing on the
+  board names QuickBooks. Connecting turns on Make in QuickBooks, the
+  read-back and the Customers page's link; disconnecting turns them off and
+  keeps every row already made or read, which then stays as typed rows do.
+- **What the add-on does is the company's choice, on the Settings page's
+  QuickBooks tile,** each part a switch with the usual answer on: make
+  invoices, read payments back, and link customers. A part switched off is
+  done by hand, as with no QuickBooks at all. The item for each kind of
+  quote line and the PO field are chosen there already.
+- **A QuickBooks company belongs to one Scheduler company, and a Scheduler
+  company connects at most one.** `quickbooks_connections` takes
+  `company_id`, unique, with `realm_id` unique as it is, so two Scheduler
+  companies can never write into one set of books. The function uses the
+  caller's company's connection, `companyOf` goes, and QuickBooks' messages
+  and the nightly run find the company by the message's `realm_id`.
+- **Only a company's admin connects or disconnects,** because it lets the
+  Scheduler write into the company's books; staff use what is connected.
+- **Intuit's own Disconnect is heard too.** The app's disconnect address,
+  which Intuit asks for, removes the connection when a company takes it back
+  from inside QuickBooks, and the tile says so.
+- **A second company connects only once the app has production keys,**
+  which every company shares; the practice company, on the development keys,
+  stays the operator's, for building and proving changes.
+- **Every company's choices are its own `settings` rows,** as
+  [scheduler-companies.md](scheduler-companies.md) makes every setting, so
+  nothing in the add-on names this office's items or fields.
 
 ### Customers and items
 
@@ -94,6 +125,10 @@ payment is typed twice.
   first.
 - **Bill To is QuickBooks' own,** the address on its customer, so the
   scheduler sends none and `customers.bill_to` stays the printed quote's.
+- **The booking contact is separate from the school customer,** shown in a
+  company's chosen printable QuickBooks custom field as the contact's name,
+  phone and email on separate lines. The Scheduler already keeps those three
+  trip values; QuickBooks Settings chooses the field independently of PO.
 - **Which QuickBooks item each kind of quote line uses is a setting,**
   chosen on the Settings page from the company's own QuickBooks items and
   kept in a `settings` row, because another company's items have other
@@ -212,8 +247,25 @@ payment is typed twice.
   Missive as now? Recommended: Missive, with the PDF the scheduler filed, so
   the customer's thread stays in one place.
 
+- Should a company on QuickBooks Desktop keep the file export? Recommended:
+  no, as What goes says, because Intuit no longer sells Desktop for Mac and
+  a company without Online types its invoices in by hand, as an office with
+  no QuickBooks does.
+- Should the per-company parts wait for
+  [scheduler-companies.md](scheduler-companies.md)? Recommended: build the
+  switches and the admin-only connect now for this office, and add
+  `company_id` to `quickbooks_connections` in that plan's task that adds it
+  to every Scheduler table, so the column comes with its rule and default.
+
 ## Tasks
 
+- [ ] Make QuickBooks optional: with none connected, hide Make in
+      QuickBooks and the bar's Make, skip the Billing tab's read-back, and
+      show typed invoices and payments as now; with one connected, the
+      Settings tile's switches for invoices, payments and customers, kept in
+      a `settings` row and read by the board and the function alike.
+- [ ] Let only a company's admin connect and disconnect, and add the Intuit
+      app's disconnect address to the function.
 - [ ] The office moves its books to Online by the route chosen: a backup,
       then Desktop's Export to QuickBooks Online or the two lists brought in,
       then the invoice form set up again with its custom fields, the PO
@@ -230,6 +282,8 @@ payment is typed twice.
       `qb_name` finds one customer.
 - [ ] Fill `qb_id` from `qb_name`, add the Customers page's link and Add to
       QuickBooks, and drop `qb_name`.
+- [ ] Choose a printable QuickBooks custom field for the booking contact and
+      check its name, phone and email on a practice invoice.
 - [ ] Turn the QuickBooks page's Match to read QuickBooks, save `qb_id` on
       a match, and pick the matches the scores leave open.
 - [ ] Make the first real invoice on rux's yes, then take out the file route

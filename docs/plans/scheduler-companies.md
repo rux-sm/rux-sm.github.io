@@ -117,7 +117,11 @@ whether the account has a staff profile, not which company it belongs to.
       phone, quote and text wording, and form headers. Replace each place
       in the 28 files that names the company with a read of those settings.
 - [ ] Move the Samsara and quote-request keys to the per-company store,
-      and change each function to read its company's key.
+      and change each function to read its company's key. Give
+      `quickbooks_connections` its unique `company_id`, and have the
+      `quickbooks` function use the caller's company's connection and find a
+      message's company by its `realm_id`, as
+      [scheduler-quickbooks-online.md](scheduler-quickbooks-online.md) decides.
 - [ ] Scope the Claude connector to the signed-in account's company.
 - [ ] Limit the Account page's access list to the admin's company, and let
       the operator switch companies.

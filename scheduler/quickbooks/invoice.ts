@@ -63,6 +63,9 @@ export type Trip = {
   trip_ref?: string | number | null
   customer?: string | null
   po_ref?: string | null
+  booking_contact_name?: string | null
+  booking_contact_phone?: string | null
+  booking_contact_email?: string | null
   customers?: { name?: string | null; qb_id?: string | null } | null
 }
 
@@ -72,11 +75,12 @@ export type Item = { id: string; name: string }
 export type Field = { id: string; name: string; max: number }
 
 // What the `quickbooks-invoice-v1` row keeps: the company it was made in, an
-// item id for each choice, and the PO's custom field, '' for none.
-export type Saved = { realm?: string | null; items?: Record<string, string | null>; po_field?: string | null }
+// item id for each choice, and custom fields for the PO and booking contact,
+// '' for none.
+export type Saved = { realm?: string | null; items?: Record<string, string | null>; po_field?: string | null; contact_field?: string | null }
 
 // The company's choice: an item for each choice key, or null, and the PO's field.
-export type Choice = { items: Record<string, Item | null>; poField: Field | null }
+export type Choice = { items: Record<string, Item | null>; poField: Field | null; contactField: Field | null }
 
 // The row's choices for this company, each one it leaves open, or that
 // names an item or field the company no longer has, filled by name.
@@ -91,7 +95,9 @@ export function choiceOf(saved: Saved | null, realm: string, items: Item[], fiel
   }
   const field = mine && 'po_field' in mine ? mine.po_field : undefined
   const poField = field === '' ? null : fields.find(f => f.id === field) ?? (field ? null : fields[0] ?? null)
-  return { items: chosen, poField }
+  const contact = mine && 'contact_field' in mine ? mine.contact_field : undefined
+  const contactField = contact === '' ? null : fields.find(f => f.id === contact) ?? null
+  return { items: chosen, poField, contactField }
 }
 
 export type Line = {
@@ -141,6 +147,16 @@ export function invoiceOf(trip: Trip, quote: SavedQuote, choice: Choice, on: str
   const total = cents(lines.reduce((s, l) => s + l.amount, 0)) / 100
   if (!lines.length || !total) return { held: 'it has no price' }
 
+  const contact = [trip.booking_contact_name, trip.booking_contact_phone, trip.booking_contact_email]
+    .map(value => String(value ?? '').trim()).filter(Boolean).join('\n')
+  if (contact && choice.contactField && contact.length > choice.contactField.max) {
+    return { held: `the booking contact is longer than the ${choice.contactField.max} characters QuickBooks keeps` }
+  }
+  const customFields = [
+    ...(po && choice.poField ? [{ DefinitionId: choice.poField.id, Type: 'StringType', StringValue: po }] : []),
+    ...(contact && choice.contactField ? [{ DefinitionId: choice.contactField.id, Type: 'StringType', StringValue: contact }] : []),
+  ]
+
   return {
     lines,
     total,
@@ -148,9 +164,7 @@ export function invoiceOf(trip: Trip, quote: SavedQuote, choice: Choice, on: str
       CustomerRef: { value: customer },
       TxnDate: on,
       PrivateNote: `Trip ${trip.trip_ref ?? ''}`.trim(),
-      ...(po && choice.poField
-        ? { CustomField: [{ DefinitionId: choice.poField.id, Type: 'StringType', StringValue: po }] }
-        : {}),
+      ...(customFields.length ? { CustomField: customFields } : {}),
       Line: lines.map(l => ({
         DetailType: 'SalesItemLineDetail',
         Amount: l.amount,

@@ -174,7 +174,7 @@
     'late-return-v1': { hour: 4, night_hour: 11 },
     'yard-location-v1': { name: '', address: '', lat: null, lng: null },
     'texting-v1': { messages_account: '' },
-    'quickbooks-invoice-v1': { realm: null, items: {}, po_field: null },
+    'quickbooks-invoice-v1': { realm: null, items: {}, po_field: null, contact_field: null },
     'requirements-v1': [],
     'billing-workflow-v1': {
       workflow: { contractSigned: { label: 'Contract', active: true }, poReceived: { label: 'Purchase order', active: true },

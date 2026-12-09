@@ -175,8 +175,8 @@ type State = { u: string; o: string; e: number; n: string }
 
 type Item = { id: string; name: string }
 type Field = { id: string; name: string; max: number }
-type Saved = { realm?: string | null; items?: Record<string, string | null>; po_field?: string | null }
-type Choice = { items: Record<string, Item | null>; poField: Field | null }
+type Saved = { realm?: string | null; items?: Record<string, string | null>; po_field?: string | null; contact_field?: string | null }
+type Choice = { items: Record<string, Item | null>; poField: Field | null; contactField: Field | null }
 
 type Tokens = {
   access_token: string
@@ -917,6 +917,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
         chosen: {
           items: Object.fromEntries(Object.entries(choice.items).map(([k, v]) => [k, v?.id ?? null])),
           po_field: choice.poField?.id ?? null,
+          contact_field: choice.contactField?.id ?? null,
         },
       })
     } catch {

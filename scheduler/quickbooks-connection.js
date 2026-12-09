@@ -1,6 +1,7 @@
 // The Settings page's QuickBooks tile: which QuickBooks company is connected,
 // when it must be allowed again, Connect and Disconnect, and the company's
-// item for each kind of quote line and custom field for the PO number, all
+// item for each kind of quote line and custom fields for the PO number and
+// booking contact, all
 // through the `quickbooks` Edge Function, which alone holds Intuit's keys.
 // Connect leaves for Intuit and comes back with ?quickbooks= and what came of
 // it, which is said once and taken off the address.
@@ -74,7 +75,7 @@
     return { item, select };
   };
 
-  // The company's items and PO field as the function fills them in, as dropdowns.
+  // The company's items, PO field and booking-contact field as dropdowns.
   async function drawChoices() {
     if (!client || !realm || !wanted) return;
     drawn = null;
@@ -94,10 +95,26 @@
     });
     const po = selectField('scheduler-settings-qb-po', 'PO number field',
       [['', 'None'], ...fields.map(f => [f.id, f.name])], chosen.po_field ?? '');
-    drawn = { realm: got.data.realm, selects, po: po.select };
+    const contact = selectField('scheduler-settings-qb-contact', 'Booking contact field',
+      [['', 'None'], ...fields.map(f => [f.id, f.name])], chosen.contact_field ?? '');
+    const refreshFieldOptions = () => {
+      const fill = (select, exclude, selected) => {
+        const available = fields.filter(f => f.id !== exclude);
+        select.replaceChildren(...[['', 'None'], ...available.map(f => [f.id, f.name])]
+          .map(([value, label]) => Object.assign(document.createElement('option'), { value, textContent: label })));
+        select.value = available.some(f => f.id === selected) ? selected : '';
+      };
+      fill(po.select, contact.select.value, po.select.value);
+      fill(contact.select, po.select.value, contact.select.value);
+    };
+    po.select.addEventListener('change', refreshFieldOptions);
+    contact.select.addEventListener('change', refreshFieldOptions);
+    refreshFieldOptions();
+    drawn = { realm: got.data.realm, selects, po: po.select, contact: contact.select };
     const note = fields.length ? null
       : para('No custom field for the PO was found, so the PO number is left off. A field from QuickBooks\u2019 Custom fields list shows here once one of the company\u2019s latest invoices has a value in it.', 'rux--form__helper-text');
-    choicesBox.replaceChildren(...rows, po.item, ...(note ? [note] : []),
+    choicesBox.replaceChildren(...rows, po.item, contact.item, ...(note ? [note] : []),
+      para('Choose a separate printable QuickBooks custom field for the booking contact. It shows the contact name, phone and email on separate lines. Newer custom fields appear here after they carry a value on a recent invoice.', 'rux--form__helper-text'),
       para('An item left as None chosen holds back the invoice of a trip with that kind of line.', 'rux--form__helper-text'));
   }
 
@@ -109,7 +126,8 @@
       const items = Object.fromEntries(Object.entries(drawn.selects).map(([k, sel]) => [k, sel.value || null]));
       // With no field to pick, the PO is left open, to take the first one turned on later.
       const poField = drawn.po.options.length > 1 ? drawn.po.value : null;
-      return { realm: drawn.realm, items, po_field: poField };
+      const contactField = drawn.contact.value || '';
+      return { realm: drawn.realm, items, po_field: poField, contact_field: contactField };
     },
   };
 

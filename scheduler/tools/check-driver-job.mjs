@@ -161,8 +161,9 @@ const lines = ['New spot time: 3:00 PM (was 2:45 PM)', 'New itinerary'];
 expect('the text says there was an update, a line a change, then the link',
   Text.change('Ana', told, '2026-10-16', lines, 'link'),
   "Hello Ana,\nThere was an update to today's trip:\n• New spot time: 3:00 PM (was 2:45 PM)\n• New itinerary\n\nTrip details and itineraries:\nlink");
-expect('with no live link, the itinerary\'s takes its place',
-  Text.change('Ana', told, '2026-10-16', lines, '').split('\n').at(-1), `Itinerary: ${Text.DOCUMENT_LINK}f1`);
+expect('a trip update uses the driver page when no link was passed in',
+  Text.change('Ana', { ...told, driverToken: 'shared-token' }, '2026-10-16', lines, '').split('\n').at(-1),
+  `${Text.DRIVER_LINK}shared-token`);
 const tripOn = (today, lang) => Text.change('Ana', { ...told, start: new Date(2026, 9, 17) }, today, lines, 'link', lang).split('\n')[1];
 expect('the trip is named by its day: tomorrow, this week\'s weekday, or a later date, in the driver\'s language',
   [tripOn('2026-10-16'), tripOn('2026-10-13'), tripOn('2026-10-01'), tripOn('2026-10-13', 'es')],

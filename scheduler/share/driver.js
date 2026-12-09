@@ -461,7 +461,17 @@
       if (l.relief?.instructions) lines.appendChild(el('p', 'rux--type-body-compact-01', l.relief.instructions));
       // The bus's pickup, which is not where a relief driver takes over, so
       // their screen says whose it is.
-      if (where) lines.appendChild(el('address', 'rux--type-body-compact-01 scheduler-driver-muted', l.relief ? w.tripPickup(where) : where));
+      if (where) {
+        if (l.relief) lines.appendChild(el('address', 'rux--type-body-compact-01 scheduler-driver-muted', w.tripPickup(where)));
+        else {
+          if (l.place.name) lines.appendChild(el('p', 'rux--type-body-compact-01', l.place.name));
+          if (l.place.address && l.place.address !== l.place.name) {
+            lines.appendChild(el('address', 'rux--type-body-compact-01 scheduler-driver-muted', l.place.address));
+          } else if (!l.place.name) {
+            lines.appendChild(el('address', 'rux--type-body-compact-01 scheduler-driver-muted', where));
+          }
+        }
+      }
       plan.appendChild(lines);
       if (where) {
         const actions = el('div', 'scheduler-driver-person__actions');

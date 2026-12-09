@@ -5744,6 +5744,12 @@ html[data-scheduler-takeover] {
 /* A screen's heading takes focus when the screen changes, for a screen
    reader; it is not a control, so it draws no ring. */
 .scheduler-driver-screen h1:focus { outline: none; }
+.scheduler-driver-screen .scheduler-driver-back {
+  min-block-size: 2.75rem;
+  padding-inline: var(--rux-spacing-04);
+  font-size: var(--rux-body-compact-01-font-size);
+}
+.scheduler-driver-screen .scheduler-driver-back .rux--btn__icon { inline-size: 1.25rem; block-size: 1.25rem; }
 .scheduler-driver-muted { color: var(--rux-text-secondary); }
 .scheduler-driver-rows { display: grid; gap: var(--rux-spacing-01); }
 .scheduler-driver-rows > [hidden] { display: none; }

@@ -18496,6 +18496,17 @@
       return { pickup: stops.find(s => s.type === 'pickup') || {}, back: [...stops].reverse().find(s => s.type === 'return') || {} };
     };
     const officeToday = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
+    const driverShareLinks = new Map();
+    const driverLinkOf = (driverId, role) => {
+      const key = String(driverId);
+      if (!driverShareLinks.has(key)) driverShareLinks.set(key,
+        client ? client.rpc('get_driver_schedule_share_for_driver', { p_driver_id: driverId })
+          .then(({ data: s, error }) => (!error && s?.token && (!s.expiresAt || new Date(s.expiresAt) > new Date())
+            && (s.assignmentRefs || []).some(r => String(r.tripId) === String(trip.id)
+              && (r.legId ? String(r.legId) === String(leg) : (r.leg || 'outbound') === word))
+            ? encodeURIComponent(s.token) : ''), () => '') : Promise.resolve(''));
+      return driverShareLinks.get(key);
+    };
     const jobOf = (a, c) => {
       if (!driverText || !legStart) return null;
       const seat = (a.trip_drivers || []).find(d => String(d.driver_id) === String(c.driverId) && (d.role || 'driver') === c.role);
@@ -18512,6 +18523,7 @@
         from: legPickup.address || legPickup.name,
         to: inbound ? (legBack.address || legBack.name || '') : trip.destination, toYard: inbound,
         itinerary: legItinerary(trip, a.route_id || leg)?.id || '',
+        driverToken: '',
       };
     };
     const changesOf = (c, lang) => window.SchedulerDriverJob?.changesSince(trip, leg, c.driverId, c.row,
@@ -18525,14 +18537,14 @@
         return {
           name: c.who.name, role: c.label, driverId: c.driverId, phone: c.who.phone || null, chat: chatOf(c.who, docked),
           bus: a.bus_id != null ? panelIndex.buses.get(a.bus_id)?.number ?? null : null,
-          reminder: job && driverText.reminder(first, job, officeToday, c.who.language),
+          reminder: job && driverLinkOf(c.driverId, c.role).then(token => driverText.reminder(first, { ...job, driverToken: token }, officeToday, c.who.language)),
           // The driver's own row on this bus, which keeps whether they were reminded.
           seat: (a.trip_drivers || []).find(d => String(d.driver_id) === String(c.driverId) && (d.role || 'driver') === c.role) ?? null,
           // What the driver said no to, or what changed since they said yes, as driver-job.js reads it.
           declined: c.status?.value === 'declined',
           tell,
           // What changed, told to the driver in their own language, with the leg as it stands.
-          news: job && tell.length ? link => driverText.change(first, job, officeToday, changesOf(c, c.who.language), link, c.who.language) : null,
+          news: job && tell.length ? link => driverLinkOf(c.driverId, c.role).then(token => driverText.change(first, { ...job, driverToken: token }, officeToday, changesOf(c, c.who.language), link, c.who.language)) : null,
           seatRole: c.role,
         };
       });
@@ -18777,11 +18789,8 @@
        link where it is live and carries this leg, asked for as the window
        opens so the text is ready on the press. It is typed in or copied as a
        reminder is, and then the board asks to mark them told. */
-    const linkOf = p => (client ? client.rpc('get_driver_schedule_share_for_driver', { p_driver_id: p.driverId }) : Promise.resolve({}))
-      .then(({ data: s, error }) => (!error && s?.token && (!s.expiresAt || new Date(s.expiresAt) > new Date())
-        && (s.assignmentRefs || []).some(r => String(r.tripId) === String(trip.id)
-          && (r.legId ? String(r.legId) === String(leg) : (r.leg || 'outbound') === word))
-        ? driverText.DRIVER_LINK + encodeURIComponent(s.token) : ''), () => '');
+    const linkOf = p => driverLinkOf(p.driverId, p.role)
+      .then(token => token ? driverText.DRIVER_LINK + token : '');
     /* Remind opens a text to the driver with their reminder typed in, in
        their WhatsApp conversation or the number's own app; to the office's
        Google Messages conversation, which takes no text, it copies the
@@ -18810,14 +18819,15 @@
       if (!p.reminder) continue;
       if (p.chat) {
         send(p, { label: `Remind ${p.name}`, words: 'Remind', icon: '#m-notifications', run: async () => {
-          if (!p.chat.takesText && await copyText(p.reminder)) toast('success', 'Reminder copied', `Paste it in ${p.name}'s conversation.`);
+          const reminder = await p.reminder;
+          if (!p.chat.takesText && await copyText(reminder)) toast('success', 'Reminder copied', `Paste it in ${p.name}'s conversation.`);
           closeContacts();
-          window.open(p.chat.link(p.reminder), '_blank', 'noopener');
+          window.open(p.chat.link(reminder), '_blank', 'noopener');
           void askReminded(p);
         } });
       } else if (p.phone) {
         send(p, { label: `Remind ${p.name}`, words: 'Remind', icon: '#m-notifications',
-          run: goTo(`sms:${dial(p.phone)}${apple ? '&' : '?'}body=${encodeURIComponent(p.reminder)}`, () => void askReminded(p)) });
+          run: async () => goTo(`sms:${dial(p.phone)}${apple ? '&' : '?'}body=${encodeURIComponent(await p.reminder)}`, () => void askReminded(p))() });
       }
     }
     const asked = press && sends.get(String(press));

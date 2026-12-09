@@ -86,7 +86,7 @@
       dropoffAt: (time, day) => `${day ? `${day} ` : ''}${time} drop-off`,
       pickup: 'Pickup',
       destination: 'Destination',
-      itinerary: link => `Itinerary: ${link}`,
+      itinerary: link => `Trip details and itineraries: ${link}`,
       reminderToday: name => `Hi ${name}, a reminder for your trip today:`,
       reminderTomorrow: name => `Hi ${name}, a reminder for your trip tomorrow:`,
       reminderSoon: name => `Hi ${name}, a reminder for your trip coming up:`,
@@ -114,7 +114,7 @@
       dropoffAt: (time, day) => `dejar al grupo ${day ? `el ${day} ` : ''}a las ${time}`,
       pickup: 'Recogida',
       destination: 'Destino',
-      itinerary: link => `Itinerario: ${link}`,
+      itinerary: link => `Detalles e itinerarios de tus viajes: ${link}`,
       reminderToday: name => `Hola ${name}, te recordamos tu viaje de hoy:`,
       reminderTomorrow: name => `Hola ${name}, te recordamos tu viaje de mañana:`,
       reminderSoon: name => `Hola ${name}, te recordamos tu próximo viaje:`,
@@ -147,13 +147,14 @@
   const isRelief = r => r === 'relief-start' || r === 'relief-end';
 
   const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const driverDetails = token => `${DRIVER_LINK}${encodeURIComponent(token)}`;
 
   /* One leg's lines: the day, bus, role and which way a split trip's leg
      runs; then a relief driver's swap, and their instructions, or everyone
      else's spot time and the time the group is let off, which says how long
      the day runs, with its day on a leg of more than one; then where the leg
-     runs from and to. `itinerary` adds the
-     leg's itinerary link, which a message without a driver link carries. */
+     runs from and to. `itinerary` adds the driver's page, which carries the
+     trip details, contacts and itineraries together. */
   function legLines(l, { itinerary = false, lang = 'en' } = {}) {
     const w = wordsFor(lang);
     const lines = [];
@@ -171,7 +172,7 @@
     const a = town(l.from), b = town(l.to);
     // `toYard` is a leg that ends back at the yard, which the office may leave unnamed.
     if (a || b || l.toYard) lines.push(`${a || w.pickup} → ${b || (l.toYard ? w.yard : w.destination)}`);
-    if (itinerary && l.itinerary) lines.push(w.itinerary(`${DOCUMENT_LINK}${encodeURIComponent(l.itinerary)}`));
+    if (itinerary && l.driverToken) lines.push(w.itinerary(driverDetails(l.driverToken)));
     return lines;
   }
 
@@ -183,7 +184,7 @@
 
   /* The reminder for one leg, to one driver by their first name: today,
      tomorrow, or coming up, from `today` as yyyy-mm-dd on the office's
-     calendar, then the leg's lines and its itinerary. */
+     calendar, then the leg's lines and their driver page. */
   function reminder(first, l, today, lang = 'en') {
     const w = wordsFor(lang);
     const when = whenOf(l, today);
@@ -211,10 +212,11 @@
   /* The news of a leg that changed, to one driver by their first name: that
      the trip had an update, named by its day, then each change on a line of
      its own, as driver-job.js words it in the driver's language, then their
-     link, where the leg reads in full, or with none the leg's itinerary. */
+     driver page, where the leg reads in full. */
   function change(first, l, today, lines, link, lang = 'en') {
     const w = wordsFor(lang);
-    const more = link ? [w.details, link] : l.itinerary ? [w.itinerary(`${DOCUMENT_LINK}${encodeURIComponent(l.itinerary)}`)] : [];
+    const detailsLink = link || (l.driverToken ? driverDetails(l.driverToken) : '');
+    const more = detailsLink ? [w.details, detailsLink] : [];
     return [w.hello(first), w.update(tripOn(l, today, lang)), ...lines.map(x => `• ${x}`),
       ...(more.length ? ['', ...more] : [])].join('\n');
   }
@@ -225,7 +227,7 @@
   const forms = (name, titles, token, lang = 'en') => {
     const w = wordsFor(lang);
     const list = titles.length > 1 ? `${titles.slice(0, -1).join(', ')} ${w.and} ${titles.at(-1)}` : titles[0] ?? '';
-    return w.forms(name, list, `${DRIVER_LINK}${token}`);
+    return w.forms(name, list, driverDetails(token));
   };
 
   /* The conversation a driver's texting link opens, or null for no link or

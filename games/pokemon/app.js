@@ -406,6 +406,9 @@
       if (x === on) li.firstChild.append(icon('#i-checkmark', 16));
       return li;
     }));
+    // As wide as the field at least, as a dropdown's list is.
+    menu.style.minInlineSize = `${trigger.offsetWidth}px`;
+    menu.addEventListener('rux:menu-closed', () => menu.style.removeProperty('min-inline-size'), { once: true });
     window.Rux.menu.open(menu, trigger);
   }
   function bankRow(k) {

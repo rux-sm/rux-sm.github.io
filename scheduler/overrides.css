@@ -424,6 +424,11 @@
 #scheduler-panel-body .rux--tab--list {
   flex: 1 1 auto;
 }
+/* The contained tabs stand side by side with no rule between them, which
+   Carbon draws as each tab's left shadow; the selected tab keeps its line. */
+#scheduler-panel-body .rux--tabs--contained .rux--tabs__nav-item:not(.rux--tabs__nav-item--selected) {
+  box-shadow: none;
+}
 /* Billing has a second, local tab strip inside the editor's sticky outer
    strip. Keep the local strip in the document flow and give its views the
    same compact rhythm as the form fields, rather than inheriting the outer

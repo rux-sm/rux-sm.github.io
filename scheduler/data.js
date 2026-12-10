@@ -5715,7 +5715,7 @@
     };
     const byPhone = p.phone && await first(client.from('contacts').select(cols).eq('phone', p.phone));
     if (byPhone) return { hit: byPhone, byName: false };
-    const byEmail = p.email && await first(client.from('contacts').select(cols).ilike('email', likeExact(p.email)));
+    const byEmail = p.email && await first(client.from('contacts').select(cols).eq('email', p.email.trim().toLowerCase()));
     if (byEmail) return { hit: byEmail, byName: false };
     const byName = await first(client.from('contacts').select(cols).ilike('name', likeExact(p.name)));
     return byName ? { hit: byName, byName: true } : null;

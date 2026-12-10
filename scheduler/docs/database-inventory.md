@@ -58,6 +58,13 @@ Column lists are complete, apart from `created_at`, for the six tables the
 schedule grid depends on; the rest name the columns that matter to a screen. Enumerations are `check`
 constraints, not types; there are no views.
 
+Every email column, `contacts.email`, `trips.booking_contact_email`,
+`drivers.email`, `partners.email`, `waiting_requests.contact_email` and
+`quote_requests.email`, is saved lowercase and trimmed, with a blank saved as
+null: a `before` trigger runs `tidy_email()` on every write, from a page, the
+connector or the website, and a `check` constraint holds the column to it, so
+an address is matched exactly.
+
 ### The grid's six
 
 | Table | Key and links | Columns |

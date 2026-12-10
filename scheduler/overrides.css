@@ -406,9 +406,8 @@
 #scheduler-panel > .rux--side-panel__actions-container { grid-row: 4; }
 
 /* The tabs take `spacing-01` inline padding in place of `spacing-05`, so all
-   five fit the editor on a 375px phone without scrolling, three of them with
-   a done mark after the word, and the list fills the strip so its tabs run
-   to the panel's edge. Every tab takes an equal share of it, from a zero basis where
+   five fit the editor on a 375px phone without scrolling, and the list fills
+   the strip so its tabs run to the panel's edge. Every tab takes an equal share of it, from a zero basis where
    Carbon grows each from its word, and its word is centred in it. */
 #scheduler-panel-body .rux--tabs__nav-item {
   flex: 1 1 0;
@@ -439,7 +438,7 @@
   box-shadow: none;
   background-color: var(--scheduler-today-fill);
 }
-#scheduler-panel-body .rux--tabs--contained .rux--tabs__nav-item--selected :is(.rux--tabs__nav-item-label, .scheduler-tab-done svg) {
+#scheduler-panel-body .rux--tabs--contained .rux--tabs__nav-item--selected .rux--tabs__nav-item-label {
   color: var(--scheduler-today-ink);
 }
 /* Billing has a second, local tab strip inside the editor's sticky outer

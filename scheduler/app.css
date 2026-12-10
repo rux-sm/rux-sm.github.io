@@ -2783,8 +2783,7 @@ a.scheduler-tip__go { text-decoration: none; }
    so this keeps its own slow, even beat; design/docs/motion.md lists it. */
 .scheduler-bar--road .scheduler-crew--wheel > .scheduler-crew__duty { animation: scheduler-road-pulse 3s ease-in-out infinite; }
 
-/* DONE at the foot of the Route, Assign and Billing tabs, and the check on a
-   tab's name while it holds. */
+/* DONE at the foot of the Route, Assign and Billing tabs. */
 .scheduler-done { display: flex; flex-direction: column; align-items: flex-start; gap: var(--rux-spacing-03); }
 .scheduler-done .rux--form__helper-text { margin: 0; }
 /* A done tab's Done is one line: what holds and when, then its undo at the
@@ -2794,8 +2793,7 @@ a.scheduler-tip__go { text-decoration: none; }
 /* Carbon runs helper text the field's full width, which would break the line. */
 .scheduler-done--on > .rux--form__helper-text { inline-size: auto; }
 .scheduler-done__head { display: flex; align-items: center; gap: var(--rux-spacing-03); margin: 0; }
-.scheduler-done__head svg, .scheduler-tab-done svg { color: var(--rux-support-success); flex: none; }
-.scheduler-tab-done { display: inline-flex; align-items: center; margin-inline-start: var(--rux-spacing-02); }
+.scheduler-done__head svg { color: var(--rux-support-success); flex: none; }
 
 /* The drivers row's crew: each driver's role icon and short name, in role
    order. Where the row is short every name gives way in "…", the longest

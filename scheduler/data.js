@@ -8016,9 +8016,9 @@
      so a check goes the moment its tab moves. */
   // Each tab's name, and the words its Done button reads the tab's work by.
   const DONE_TABS = [
-    { tab: 'route', label: 'Route', words: 'route', button: 'scheduler-tab-route' },
-    { tab: 'buses', label: 'Assign', words: 'assignments', button: 'scheduler-tab-fleet' },
-    { tab: 'billing', label: 'Billing', words: 'billing', button: 'scheduler-tab-billing' },
+    { tab: 'route', label: 'Route', words: 'route' },
+    { tab: 'buses', label: 'Assign', words: 'assignments' },
+    { tab: 'billing', label: 'Billing', words: 'billing' },
   ];
   const DONE_DATE_KEYS = ['start_date', 'end_date', 'other_legs'];
   const DONE_ROUTE_KEYS = [...DONE_DATE_KEYS, 'leg_kind', 'trip_type'];
@@ -8181,18 +8181,11 @@
     refreshDirty();
   }
 
-  // Each tab's name carries a check while its Done holds, and its Done area says why not.
+  // Each tab's Done area says whether its Done holds, and why not.
   function drawDone() {
     const on = doneState();
     if (!on) return;
-    for (const { tab, label, words, button } of DONE_TABS) {
-      const name = document.getElementById(button)?.querySelector('.rux--tabs__nav-item-label-wrapper');
-      name?.querySelector('.scheduler-tab-done')?.remove();
-      if (on[tab] && name) {
-        const mark = el('span', 'scheduler-tab-done');
-        mark.append(svgUse('#m-check_circle-fill', '16', '0 0 32 32'), el('span', 'rux--visually-hidden', ', done'));
-        name.appendChild(mark);
-      }
+    for (const { tab, label, words } of DONE_TABS) {
       const box = editing.doneBoxes[tab];
       if (!box) continue;
       const focused = box.contains(document.activeElement);
@@ -9737,7 +9730,7 @@
             .filter(Boolean).join(' · ')));
           if (room != null && room < 0) li.appendChild(warnLine('arrives before it leaves'));
           else if (min != null && room != null && room < min) {
-            li.appendChild(warnLine(`only ${hm(room)} between the times`));
+            li.appendChild(warnLine(`only ${hm(room)}`));
           }
           return li;
         };

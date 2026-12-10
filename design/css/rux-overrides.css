@@ -2338,9 +2338,14 @@ a.rux--header__name,
   opacity: 1;
 }
 /* Gray 110 draws that divider in the accent layer, the fill of a contained
-   tab, so a tab row under the title meets it as one surface. */
+   tab, and none over a contained tab row that is the first thing under the
+   title, whose own fill parts the two, so the selected tab joins the title
+   with no seam. */
 [data-theme="g110"] .rux--side-panel .rux--side-panel__header::before {
   background-color: var(--rux-layer-accent);
+}
+[data-theme="g110"] .rux--side-panel:has(> .rux--side-panel__inner-content > .rux--tabs--contained:nth-child(1 of :not([hidden]))) .rux--side-panel__header::before {
+  display: none;
 }
 /* A BREADCRUMB UNDER 42rem. Carbon lays the list out as a wrapping row only
    from 42rem up, and gives every item a box of its own at every width; below

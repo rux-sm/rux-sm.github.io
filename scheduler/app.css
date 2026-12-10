@@ -7129,11 +7129,12 @@ html[data-scheduler-takeover] {
    `display: grid`, which outranks the bare `[hidden]` attribute. */
 .scheduler-route-drop[hidden] { display: none; }
 /* The link that opens them, the route times' Change, the Files tab's
-   earlier versions and Not needed, and Add email thread are buttons, because
-   they act on this page rather than going anywhere, and Carbon's link is
-   written for an anchor. */
+   earlier versions and Not needed, Add email thread, and the near customer's
+   Use and Keep new are buttons, because they act on this page rather than
+   going anywhere, and Carbon's link is written for an anchor. */
 .scheduler-route-open,
 .scheduler-thread-add,
+.scheduler-customer-near > button,
 .scheduler-files-earlier > button,
 .scheduler-files-note > button,
 .scheduler-billing-step-files > button {

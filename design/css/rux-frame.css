@@ -100,22 +100,48 @@
   background-color: var(--frame-sticky-fill, var(--rux-layer-01));
   box-shadow: 0 .25rem .75rem -.25rem var(--rux-shadow);
 }
-@media (prefers-reduced-motion: reduce) { .frame-sticky { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .frame-sticky, .frame-sticky.frame-translucent::before { transition: none; } }
 
 /* `frame-translucent` is the shared glass-surface recipe for content that
    should remain visible behind a surface. It blends the active theme's first
    layer at the shared opacity; a product may set --frame-translucent-color
    or --frame-translucent-strength for a special surface. Pair with
    `frame-sticky` when the surface should appear only after content scrolls
-   underneath it. */
+   underneath it. A 1rem blur with the colours under it saturated to 160%
+   keeps what passes behind it vivid but unreadable, so the surface's own
+   text, even its secondary text, holds AA over the busiest rows. Its top
+   and bottom edges are the theme's `--frame-hairline`, the line its tiles
+   wear, drawn on a layer over what the row holds, so they run across an
+   opaque control in it, such as a selected tab, as a tile's edge runs
+   across its fill, and fade in with the fill. A theme that says none draws
+   none and keeps the shadow alone. A reader who asks for less
+   transparency gets the layer solid. */
 .frame-sticky.frame-translucent[data-stuck] {
   background-color: color-mix(
     in srgb,
     var(--frame-translucent-color, var(--rux-layer-01)) var(--frame-translucent-strength, var(--rux-surface-translucent-opacity-01)),
     transparent
   );
-  -webkit-backdrop-filter: blur(.75rem);
-  backdrop-filter: blur(.75rem);
+  -webkit-backdrop-filter: blur(1rem) saturate(160%);
+  backdrop-filter: blur(1rem) saturate(160%);
+}
+.frame-sticky.frame-translucent::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 var(--frame-hairline, transparent), inset 0 -1px 0 var(--frame-hairline, transparent);
+  opacity: 0;
+  transition: opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9);
+}
+.frame-sticky.frame-translucent[data-stuck]::before { opacity: 1; }
+@media (prefers-reduced-transparency: reduce) {
+  .frame-sticky.frame-translucent[data-stuck] {
+    background-color: var(--frame-translucent-color, var(--rux-layer-01));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 /* THE RUNNING LINES OF A PRINTED PAGE, the head and foot an app writes in a

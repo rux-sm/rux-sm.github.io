@@ -132,9 +132,11 @@ no fluid form.
 
 Use `frame-sticky frame-translucent` for a sticky surface that should reveal
 content passing behind it. The shared recipe mixes the active theme's
-`--rux-layer-01` at `--rux-surface-translucent-opacity-01` (75%) and applies a
-12px backdrop blur. A product can set `--frame-translucent-color` or
-`--frame-translucent-strength` on a specific surface when its art or text
+`--rux-layer-01` at `--rux-surface-translucent-opacity-01` (62%) over a 16px
+backdrop blur that saturates what is behind to 160%, edged top and bottom in
+the theme's `--frame-hairline` where it has one, and turns solid for a reader who
+asks for reduced transparency. A product can set `--frame-translucent-color`
+or `--frame-translucent-strength` on a specific surface when its art or text
 needs a different treatment. Existing layer and field tokens stay opaque and
 unchanged.
 

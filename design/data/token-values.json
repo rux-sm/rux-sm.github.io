@@ -1876,7 +1876,7 @@
       "--rux-support-success-inverse": "#42be65",
       "--rux-support-warning": "#f1c21b",
       "--rux-support-warning-inverse": "#f1c21b",
-      "--rux-surface-translucent-opacity-01": "75%",
+      "--rux-surface-translucent-opacity-01": "62%",
       "--rux-syntax-angle-bracket": "#697077",
       "--rux-syntax-annotation": "#007d79",
       "--rux-syntax-arithmetic-operator": "#343a3f",

@@ -5237,6 +5237,7 @@
         if (!note) custWrap.appendChild(note = el('div', 'rux--form__helper-text scheduler-customer-notes'));
         note.textContent = notes;
       }
+      syncNearCustomer(cust, custWrap);
     }
     for (const [nameId, fieldId, key] of SAVED_DIFF) {
       const field = document.getElementById(fieldId);
@@ -5251,6 +5252,33 @@
       if (!note) outer.appendChild(note = el('div', 'rux--form__helper-text scheduler-saved-diff'));
       note.textContent = `Saved: ${saved}`;
     }
+  }
+
+  /* A customer name typed in this edit that is close to a saved customer's,
+     McAllen HS for McAllen High School, names that customer under the field
+     before Save makes a second one: Use puts the saved customer on the trip,
+     and Keep new hides the line for that name, which Save then adds. */
+  function syncNearCustomer(cust, custWrap) {
+    const name = cust.value.trim();
+    const typedNow = editing && (editing.creating || folded(name) !== folded(editing.before?.customer));
+    const hit = name && typedNow && !cust.dataset.customerId && cust.dataset.nearKept !== folded(name)
+      ? window.SchedulerCustomerNames?.near(name, panelIndex.customers || []) : null;
+    let line = custWrap.querySelector(':scope > .scheduler-customer-near');
+    if (!hit) { line?.remove(); return; }
+    if (!line) custWrap.appendChild(line = el('div', 'rux--form__helper-text scheduler-customer-near'));
+    const use = el('button', 'rux--link', `Use ${hit.name}`);
+    use.type = 'button';
+    use.addEventListener('click', () => {
+      cust.value = hit.name;
+      cust.dataset.customerId = hit.id;
+      fillPickupFrom(hit);
+      fillNeedsFrom(hit);
+      syncSaved();
+    });
+    const keep = el('button', 'rux--link', 'Keep new');
+    keep.type = 'button';
+    keep.addEventListener('click', () => { cust.dataset.nearKept = folded(name); syncSaved(); });
+    line.replaceChildren(`${hit.name} is already a customer. `, use, ' · ', keep);
   }
 
   function selectField(id, label, value, options) {
@@ -14384,7 +14412,7 @@
     && (t.id === 'scheduler-f-cfind' || /^scheduler-f-d\d$/.test(t.id));
   panelDetails?.addEventListener('input', e => {
     if (isContactField(e.target)) delete e.target.dataset.contactId;
-    if (e.target.id === 'scheduler-f-customer') delete e.target.dataset.customerId;
+    if (e.target.id === 'scheduler-f-customer') { delete e.target.dataset.customerId; syncSaved(); }
   });
   /* A customer picked says which it is, and fills an empty pickup and
      drop-off from its usual pickup. */
@@ -14392,8 +14420,9 @@
     const t = e.target.querySelector?.('input[role="combobox"]');
     if (t?.id !== 'scheduler-f-customer') return;
     const id = e.detail?.option?.dataset.customerId;
-    if (!id) { delete t.dataset.customerId; return; }
+    if (!id) { delete t.dataset.customerId; syncSaved(); return; }
     t.dataset.customerId = id;
+    syncSaved();
     const picked = (panelIndex.customers || []).find(c => c.id === id);
     fillPickupFrom(picked);
     fillNeedsFrom(picked);

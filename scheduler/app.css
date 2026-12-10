@@ -6628,6 +6628,10 @@ html[data-scheduler-takeover] {
   .scheduler-pair-checks { grid-template-columns: minmax(0, 1fr); }
   .scheduler-pair-grid__wide { grid-column: auto; }
 }
+/* The record panel is a phone's width at every size, so its rows are one
+   column too. */
+.scheduler-record :is(.scheduler-pair-grid, .scheduler-pair-checks) { grid-template-columns: minmax(0, 1fr); }
+.scheduler-record .scheduler-pair-grid__wide { grid-column: auto; }
 .scheduler-pair-checks > legend { grid-column: 1 / -1; }
 .scheduler-pair-item {
   display: flex;
@@ -6846,15 +6850,18 @@ html[data-scheduler-takeover] {
   #scheduler-contacts-rows td:nth-child(4) { display: none; }
 }
 
-/* ── Customers only ── */
-@media (max-width: 41.98rem) {
-  #scheduler-customers-list th:nth-child(3),
-  #scheduler-customers-rows td:nth-child(3) { display: none; }
+/* ── Record lists ──
+   Customers, Contacts, Drivers, Partners, Locations and Fleet: the list
+   beside its record panel, which overrides.css sizes. */
+.scheduler-records__list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-inline-size: 0;
 }
+.scheduler-record:not([hidden]) { display: flex; flex: none; }
 
-/* A Route tab note, 8px under what it speaks to, as the PO coverage line sits
-   under the POs. */
-.scheduler-route-note { margin-block-start: var(--rux-spacing-03); }
+/* ── Customers only ── */
 /* A school stands a step in under its district, the chevron's width. */
 .scheduler-customers-school { padding-inline-start: var(--rux-spacing-06); }
 /* A cell's mark, an icon before its words: linked to QuickBooks, or no bill
@@ -6869,6 +6876,14 @@ html[data-scheduler-takeover] {
 .scheduler-customers-mark--missing > svg { color: var(--rux-support-warning); }
 /* A phone shows the name and the QuickBooks name; the bill address waits on
    the customer's own page. */
+@media (max-width: 41.98rem) {
+  #scheduler-customers-list th:nth-child(3),
+  #scheduler-customers-rows td:nth-child(3) { display: none; }
+}
+
+/* A Route tab note, 8px under what it speaks to, as the PO coverage line sits
+   under the POs. */
+.scheduler-route-note { margin-block-start: var(--rux-spacing-03); }
 .scheduler-route-note[hidden] { display: none; }
 /* The Summary is one tile, its figures in its padding. */
 .scheduler-summary { overflow: hidden; }

@@ -23,7 +23,15 @@
    `customers` and `customer`, which name its element ids and its messages,
    and returns the notices, the list's search, sort and row click, the
    fields' error states, the unsaved-changes and conflict modals, the record's
-   History link, and the staff gate at start-up. `$`, `el` and `svgUse` build the rest,
+   History link, and the staff gate at start-up.
+
+   THE RECORD PANEL. A record list's record opens in a side panel beside the
+   list, as a trip opens beside the board. `records({ load, dirty, save,
+   reload })` keeps which record it holds in the address, `?id=` or `?new`,
+   so a link opens it and Back closes it; marks that record's row; and asks
+   before unsaved changes are closed or swapped for another record. `load(id)`
+   fills the panel, `null` for a new record, and answers whether there was
+   one to show. `$`, `el` and `svgUse` build the rest,
    and `textField`, `selectField`, `dateRange` and `dialogError` a dialog's fields.
    ========================================================================== */
 (() => {
@@ -271,6 +279,8 @@
 
   function page({ list, one }) {
     const id = part => `scheduler-${part}`;
+    // How a row's click opens its record, set when the page has a record panel.
+    let openRecord = null;
 
     /* The notice over the list, Carbon's inline notification shown with a
        kind and hidden with none, says what the list is; the result of
@@ -331,12 +341,14 @@
       open = tr => `${list}.html?id=${encodeURIComponent(tr.dataset.id)}` }) {
       const state = { query: '', sortKey, sortDir };
 
-      // A click anywhere on a row opens its record; the name is the link a
-      // keyboard reaches, and a button in the row does its own work.
+      // A click anywhere on a row opens its record, in the panel where the
+      // page has one; the name is the link a keyboard reaches, and a button
+      // in the row does its own work.
       $(id(`${list}-rows`))?.addEventListener('click', e => {
         const tr = e.target.closest('tr[data-id]');
         if (!tr || e.target.closest('a, button')) return;
-        location.href = open(tr);
+        if (openRecord) openRecord(tr.dataset.id);
+        else location.href = open(tr);
       });
 
       document.querySelector(`#${id(`${list}-list`)} thead`)?.addEventListener('click', e => {
@@ -417,7 +429,9 @@
        them, closed before a link in one asks, so their closing does not drop
        the action just asked for. `hold()` gives another modal's Save the same
        carry as the conflict modal's; `leave()` is a departure nothing should
-       stop, such as after a delete. */
+       stop, such as after a delete. `editing()` says whether a record is open;
+       `ask(next)` runs `next` at once with nothing unsaved, and after Save or
+       Discard otherwise. */
     function guard({ editing, dirty, save, reload, others = [] }) {
       let afterSave = null;
       let keepAfter = false;
@@ -445,14 +459,18 @@
         try { await reload(); result('info', `Showing the ${one} as it is now.`); } catch { result('error', `The ${one} didn't reload. Reload the page.`); }
       });
 
+      const ask = next => {
+        if (!editing() || leaving || !dirty()) { next(); return; }
+        for (const other of others) window.Rux?.modal?.close?.(other);
+        afterSave = next;
+        window.Rux?.modal?.open?.(unsavedModal);
+      };
       document.addEventListener('click', e => {
         const a = e.target.closest('a[href]');
-        if (!a || !editing || leaving || !dirty()) return;
+        if (!a || !editing() || leaving || !dirty()) return;
         if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
         e.preventDefault();
-        for (const other of others) window.Rux?.modal?.close?.(other);
-        afterSave = () => { leaving = true; location.href = a.href; };
-        window.Rux?.modal?.open?.(unsavedModal);
+        ask(() => { leaving = true; location.href = a.href; });
       });
       $(id(`${one}-unsaved-discard`))?.addEventListener('click', () => {
         const next = afterSave;
@@ -470,13 +488,96 @@
       });
       unsavedModal?.addEventListener('rux:modal-closed', () => { if (!keepAfter) afterSave = null; });
       window.addEventListener('beforeunload', e => {
-        if (editing && !leaving && dirty()) { e.preventDefault(); e.returnValue = ''; }
+        if (editing() && !leaving && dirty()) { e.preventDefault(); e.returnValue = ''; }
       });
 
       return {
         conflict: () => window.Rux?.modal?.open?.(conflictModal),
         hold,
+        ask,
         leave: href => { leaving = true; location.href = href; },
+      };
+    }
+
+    /* The record panel, `#scheduler-<one>` in its column
+       `#scheduler-<one>-column`. `shown` is the record it holds: undefined
+       while it is closed, null for a new record, else the record's id. */
+    function records({ load, dirty, save, reload, others = [] }) {
+      let shown;
+      // The list's own title, which the tab takes back as the panel closes.
+      const listTitle = document.title;
+      const isOpen = () => shown !== undefined;
+      const sought = search => {
+        const q = new URLSearchParams(search);
+        return q.has('id') ? q.get('id') : q.has('new') ? null : undefined;
+      };
+      const address = target => location.pathname
+        + (target === undefined ? '' : target === null ? '?new' : `?id=${encodeURIComponent(target)}`);
+      const keeper = guard({ editing: isOpen, dirty, save, reload, others });
+
+      // The open record's row is marked, and stays marked as the list is drawn again.
+      const rows = $(id(`${list}-rows`));
+      const mark = () => {
+        for (const tr of rows?.querySelectorAll('tr[data-id]') ?? []) {
+          tr.classList.toggle('rux--data-table--selected', isOpen() && tr.dataset.id === String(shown));
+        }
+      };
+      if (rows) new MutationObserver(mark).observe(rows, { childList: true });
+
+      async function show(target, { push = true } = {}) {
+        if (target !== undefined && !(await load(target))) {
+          say('info', `That ${one} is not in the list`, `Pick a ${one} from the list.`);
+          target = undefined;
+          push = false;
+          history.replaceState(null, '', address(undefined));
+        }
+        shown = target;
+        $(id(`${one}-column`)).hidden = !isOpen();
+        $(id(one)).hidden = !isOpen();
+        if (!isOpen()) document.title = listTitle;
+        if (push) history.pushState(null, '', address(target));
+        mark();
+      }
+      const go = target => keeper.ask(() => show(target));
+      openRecord = go;
+
+      // A link to this page, a row's name, New or Cancel, changes what the
+      // panel holds rather than loading the page again.
+      document.addEventListener('click', e => {
+        const a = e.target.closest('a[href]');
+        if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
+        const to = new URL(a.href, location.href);
+        if (to.origin !== location.origin || to.pathname !== location.pathname) return;
+        e.preventDefault();
+        go(sought(to.search));
+      }, true);
+      $(id(`${one}-close`))?.addEventListener('click', () => go(undefined));
+
+      // Back and Forward move the panel; with changes unsaved the address is
+      // put back while the question is asked.
+      window.addEventListener('popstate', () => {
+        const target = sought(location.search);
+        if (target === shown) return;
+        if (isOpen() && dirty()) {
+          history.pushState(null, '', address(shown));
+          keeper.ask(() => show(target));
+        } else {
+          show(target, { push: false });
+        }
+      });
+
+      return {
+        ...keeper,
+        isOpen,
+        open: go,
+        // The panel's first record, from the address the page was opened at.
+        begin: () => show(sought(location.search), { push: false }),
+        // A new record just saved: the panel now holds it.
+        saved: recordId => {
+          shown = recordId;
+          history.replaceState(null, '', address(recordId));
+          mark();
+        },
       };
     }
 
@@ -506,7 +607,7 @@
       }
     }
 
-    return { say, result, table, textError, comboError, guard, start, historyLink };
+    return { say, result, table, textError, comboError, guard, records, start, historyLink };
   }
 
   window.SchedulerPair = { saveRecord, syncRows, page, $, el, svgUse, statusTag, textField, selectField, toggle, dateRange, dialogError };

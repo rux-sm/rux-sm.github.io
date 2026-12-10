@@ -19,12 +19,12 @@ because `pair.js` builds the layout for all of them.
   their own fields and tabs; the frame around them, the list's box, the
   panel, opening, closing and switching, is written once, as the page pair is
   today.
-- **The panel is the trip editor's panel.** A `rux--side-panel--md` standing
-  as a column, `--scheduler-editor-w` wide, with the title in its head, the
-  tabs and fields scrolling in its body and Cancel, Delete and Save in its
-  actions. The rules that make the trip editor a column rather than an
-  overlay are given a shared class, so the board and the six pages read the
-  same rules instead of a copy of them.
+- **The panel is the trip editor's panel.** A `rux--side-panel--md`,
+  `--scheduler-editor-w` wide, 22rem for every record, with the title in its
+  head, the tabs and fields scrolling in its body and Cancel and Save in its
+  actions. It stands as a column by the rule that already makes every side
+  panel static from md up, and comes in by Carbon's own side-panel entrance;
+  its fields' rows are one column, as on a phone.
 - **The list fills the width and scrolls in its own box.** The toolbar and
   the column heads stay in view as the rows scroll, as the board's do. The
   centred 12 columns give way on these six pages, because the list shares
@@ -47,18 +47,14 @@ because `pair.js` builds the layout for all of them.
 
 ## Questions
 
-- Is the trip editor's 22rem right for every record, or does the Customers
-  form, with its address and Part of fields, want the panel a step wider?
 
 ## Tasks
 
-- [ ] A shared class for a side panel standing as a column, read by the trip
-      editor and the six pages, from the rules `.scheduler-trip` holds today.
-- [ ] `pair.js`: the full-height frame, the list's own scroll with its head
-      held, the panel's open, close and switch, `?id=` and `?new` with
-      Back, the selected row, the unsaved-changes question.
-- [ ] Customers: the record's markup moved into the panel's head, body and
-      actions, and its save redrawing its row.
-- [ ] Contacts, Drivers, Partners, Locations and Fleet, the same.
-- [ ] Phone widths: the panel over the whole screen, and Back to the list.
-- [ ] `scheduler/docs/screen-inventory.md` and the six pages' headers.
+- [ ] Contacts, Partners and Locations: the record's markup moved into the
+      panel, `pair.records` in place of `pair.guard`.
+- [ ] Drivers, with its one-form view and its send list, the same.
+- [ ] Fleet, with its dialogs' button sets, the same.
+- [ ] `pair.guard`'s `editing` only where a page has no panel, Documents,
+      once the five are moved.
+- [ ] `scheduler/docs/screen-inventory.md`, `scheduler/README.md` and each
+      page's header, as each moves.

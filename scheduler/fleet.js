@@ -1222,7 +1222,7 @@
   });
 
   // Leaving with unsaved changes, and a conflict found by Save.
-  const guard = pair.guard({ editing, dirty, save, reload });
+  const guard = pair.guard({ editing: () => editing, dirty, save, reload });
 
   /* The Type select lists the office's types, and the unit's own type too
      where the list has lost it, so opening a unit never changes it. */

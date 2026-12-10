@@ -779,6 +779,61 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    Drivers page's Forms to sign table does under its tabs. */
 .scheduler-pair-page .rux--css-grid-column,
 .scheduler-pair-page .rux--stack-vertical > * { min-inline-size: 0; }
+/* A record list fills the window under the header, as the board does: its
+   rows scroll in their own box, under the search and the column heads, and
+   the record panel stands the window's height beside them. The list's stack
+   lays out as a column so the table takes the height the title leaves. */
+.rux--content.scheduler-records {
+  box-sizing: border-box;
+  block-size: calc(100dvh - 3rem);
+  display: flex;
+  gap: var(--rux-spacing-05);
+}
+.scheduler-records__list > .rux--stack-vertical {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-block-size: 0;
+}
+.scheduler-records .rux--data-table-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-block-size: 0;
+}
+.scheduler-records .rux--data-table-content {
+  flex: 1;
+  min-block-size: 0;
+  overflow: auto;
+}
+.scheduler-records .rux--data-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+/* The record panel is the trip editor's width beside the list, and the whole
+   screen below md, where Carbon's fixed panel stands over the list. */
+.scheduler-record > .rux--side-panel { inline-size: var(--scheduler-editor-w); }
+@media (max-width: 41.98rem) {
+  .scheduler-record > .rux--side-panel {
+    inset-inline: 0;
+    inline-size: 100%;
+  }
+}
+/* It comes in as Carbon's side panel does, sliding its --panel-transform in
+   and fading up over 150ms on the productive entrance curve, from Carbon's own
+   starting style; with less motion asked for it only fades. */
+@media (min-width: 42rem) and (prefers-reduced-motion: no-preference) {
+  .scheduler-record > .rux--side-panel {
+    transition: opacity 150ms cubic-bezier(0, 0, .38, .9), transform 150ms cubic-bezier(0, 0, .38, .9), display 150ms allow-discrete;
+  }
+}
+@media (min-width: 42rem) and (prefers-reduced-motion: reduce) {
+  .scheduler-record > .rux--side-panel {
+    transform: none;
+    transition: opacity 150ms cubic-bezier(0, 0, .38, .9), display 150ms allow-discrete;
+  }
+}
 /* On a phone a page pair's Show choice is held to 8rem, what its first word
    needs rather than its longest option, so the search and New keep the band;
    app.css holds its box to the same width. */

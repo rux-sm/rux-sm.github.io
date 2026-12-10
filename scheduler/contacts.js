@@ -618,7 +618,7 @@
 
   // Leaving with unsaved changes, and a conflict found by Save. A link in the
   // match modal closes it before asking.
-  const guard = pair.guard({ editing, dirty, save, reload, others: ['scheduler-contact-match-modal'] });
+  const guard = pair.guard({ editing: () => editing, dirty, save, reload, others: ['scheduler-contact-match-modal'] });
   // Save anyway, past the people the new contact may already be.
   guard.hold('scheduler-contact-match-modal', 'scheduler-contact-match-save', async () => {
     savingAnyway = true;

@@ -888,7 +888,7 @@
   });
 
   // Leaving with unsaved changes, and a conflict found by Save.
-  const guard = pair.guard({ editing, dirty, save, reload });
+  const guard = pair.guard({ editing: () => editing, dirty, save, reload });
 
   // ── the photo ──
   const photoInput = $('scheduler-driver-photo-input');

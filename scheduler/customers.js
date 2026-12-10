@@ -3,8 +3,8 @@
    --------------------------------------------------------------------------
    customers.html lists every customer by name, bill address and QuickBooks
    name, each district followed by its schools. customers.html?id=<customer
-   id> edits one and customers.html?new makes one. They read and write
-   `customers`.
+   id> opens one in the record panel beside the list and customers.html?new
+   a new one. They read and write `customers`.
 
    A customer is who pays: a name, spelled as QuickBooks spells it, a usual
    pickup picked from the saved locations, and a bill-to address only when
@@ -30,11 +30,8 @@
   const pair = window.SchedulerPair.page({ list: 'customers', one: 'customer' });
   const { say, result } = pair;
 
-  const params = new URLSearchParams(location.search);
-  const customerId = params.get('id');
-  const editing = !!customerId || params.has('new');
-  // The record view shows the list's column only for its notice.
-  if (editing) $('scheduler-customers-h').hidden = true;
+  // The customer the panel holds, null for a new one.
+  let customerId = null;
 
   const COLUMNS = 'id,name,qb_name,usual_location_id,part_of_id,bill_to,notes,usual_reqs,usual_vehicle_type,updated_at';
   const Facts = window.SchedulerLegFacts;
@@ -260,8 +257,9 @@
   const vehicleField = $('scheduler-cu-vehicle');
 
   let loaded = null;
-  // A new record's id, made once, so a Save sent again cannot insert it twice.
-  const newId = crypto.randomUUID();
+  // A new record's id, made as the panel opens on it, so a Save sent again
+  // cannot insert it twice.
+  let newId = crypto.randomUUID();
   let contactsBehind = false; // a rename its contacts' organization text or its trips' customer missed
   let pickupId = null;      // the usual pickup picked
   let pickupText = '';      // the pickup field's text
@@ -728,7 +726,7 @@
       }
       const gone = await client.from('customers').delete().eq('id', loaded.id);
       if (gone.error) throw gone.error;
-      guard.leave('customers.html');
+      panel.leave('customers.html');
     } catch {
       window.Rux?.modal?.close?.('scheduler-customer-delete-modal');
       result('error', "The customer wasn't deleted. Try again.");
@@ -738,10 +736,15 @@
   });
 
   // ── load, save ──
-  async function loadCustomer() {
+  // Fills the panel with a customer, null for a new one, on its Details tab.
+  async function loadCustomer(target) {
     result(null);
-    // Every customer is read either way: a name is checked against them all.
-    await readAllLists();
+    customerId = target;
+    currentId = target;
+    newId = crypto.randomUUID();
+    contactsBehind = false;
+    // Every customer is read with the list: a name is checked against them all.
+    if (!customers.length) await readAllLists();
     if (!customerId) {
       loaded = null;
       await readPapers(null);
@@ -756,7 +759,8 @@
     drawContacts();
     drawDocuments();
     baseline = snapshot();
-    $('scheduler-customer').hidden = false;
+    const tabs = $('scheduler-customer-tabs').querySelector('[role="tablist"]');
+    window.Rux?.tabs?.select?.(tabs, $('scheduler-customer-tab-details'));
     if (loaded) { readTripCount(); readTrips(loaded.id); }
     return true;
   }
@@ -773,7 +777,7 @@
         const now = await client.from('customers').select('updated_at').eq('id', id).maybeSingle();
         if (now.error) throw now.error;
         if (!now.data || now.data.updated_at !== loaded.updated_at) {
-          guard.conflict();
+          panel.conflict();
           return false;
         }
       }
@@ -797,9 +801,11 @@
         const trips = await client.from('trips').update({ customer: row.name }).eq('customer_id', id);
         contactsBehind = !!moved.error || !!trips.error;
       }
-      history.replaceState(null, '', `customers.html?id=${encodeURIComponent(id)}`);
+      panel.saved(id);
+      customerId = id;
       currentId = id;
       await reload(id);
+      drawList();
       // A Save that was leaving the page stays, so the missed contacts are said.
       if (contactsBehind) {
         result('error', "The customer saved, but its contacts or its trips still show the old name. Save again to update them.");
@@ -823,7 +829,7 @@
     }
   }
 
-  let currentId = customerId;
+  let currentId = null;
   async function reload(id = currentId) {
     const { data, error } = await client.from('customers').select(COLUMNS).eq('id', id).maybeSingle();
     if (error) throw error;
@@ -845,17 +851,14 @@
     save();
   });
 
-  // Leaving with unsaved changes, and a conflict found by Save.
-  const guard = pair.guard({ editing, dirty, save, reload });
+  // The record panel: which customer it holds, leaving it with unsaved
+  // changes, and a conflict found by Save.
+  const panel = pair.records({ load: loadCustomer, dirty, save, reload });
 
   /* ══ Start ══════════════════════════════════════════════════════════════ */
   pair.start(async signedIn => {
     client = signedIn;
-    if (!editing) { await loadList(); return; }
-    if (!(await loadCustomer())) {
-      say('info', 'That customer is not in the list', 'Pick a customer from the list below.');
-      history.replaceState(null, '', 'customers.html');
-      await loadList();
-    }
+    await loadList();
+    await panel.begin();
   });
 })();

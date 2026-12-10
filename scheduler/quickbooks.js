@@ -77,7 +77,7 @@
      Every trip, a thousand a read, with what it already records: its invoice
      numbers, from its rows and the old column, and its estimate tick. */
   const TRIP_COLUMNS = 'id,trip_ref,start_date,end_date,customer,customer_id,destination,quoted_price,quote_sent_price,po_ref,'
-    + 'cancelled_at,invoice_number,invoiced,trip_invoices(id,number,position),trip_prep(qb_estimate)';
+    + 'cancelled_at,invoice_number,invoiced,trip_invoices(id,number,position,qb_id,qb_status),trip_prep(qb_estimate)';
   async function readTrips() {
     const rows = [];
     for (let from = 0; ; from += 1000) {
@@ -88,7 +88,8 @@
     }
     return rows.map(t => {
       const prep = Array.isArray(t.trip_prep) ? t.trip_prep[0] : t.trip_prep;
-      const numbers = [t.invoice_number, ...(t.trip_invoices || []).map(i => i.number)].join(' ');
+      const activeRows = (t.trip_invoices || []).filter(i => !i.qb_id || i.qb_status == null || i.qb_status === 'active');
+      const numbers = [activeRows.length ? t.invoice_number : null, ...activeRows.map(i => i.number)].join(' ');
       return {
         id: t.id, ref: String(t.trip_ref ?? ''), start: t.start_date, end: t.end_date || t.start_date,
         customer: t.customer || '', destination: t.destination || '', po: t.po_ref || '',
@@ -97,7 +98,7 @@
         known: new Set(numbers.match(/\d{5}/g) || []),
         invoiceRows: (t.trip_invoices || []).length,
         customerId: t.customer_id,
-        invoiced: !!t.invoiced || !!t.invoice_number || (t.trip_invoices || []).length > 0,
+        invoiced: activeRows.length > 0 || (!(t.trip_invoices || []).length && (!!t.invoiced || !!t.invoice_number)),
         ticked: !!prep?.qb_estimate,
         row: t,
       };

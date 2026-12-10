@@ -212,7 +212,7 @@
                  playlists. -->
             <nav class="games-picker" id="games-picker" aria-label="Consoles, handhelds and playlists">
               <section class="games-picker__group" aria-labelledby="games-picker-h">
-              <div class="games-pane__head frame-sticky"><h2 class="games-pane__label" id="games-picker-h">Consoles</h2></div>
+              <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-picker-h">Consoles</h2></div>
               <ul class="games-picker__list" role="list" id="games-consoles" aria-labelledby="games-picker-h">
                 <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-console"></span></li>
                 <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-console"></span></li>
@@ -227,7 +227,7 @@
               </ul>
               </section>
               <section class="games-picker__group" id="games-handhelds-group" aria-labelledby="games-handhelds-h">
-              <div class="games-pane__head frame-sticky"><h2 class="games-pane__label" id="games-handhelds-h">Handhelds</h2></div>
+              <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-handhelds-h">Handhelds</h2></div>
               <ul class="games-picker__list" role="list" id="games-handhelds" aria-labelledby="games-handhelds-h">
                 <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-console"></span></li>
                 <li aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-console"></span></li>
@@ -239,7 +239,7 @@
               <!-- The account's playlists, a row each, its picture, name and
                    count; New, a plus, makes one. -->
               <section class="games-picker__group" aria-labelledby="games-lists-h">
-              <div class="games-pane__head frame-sticky"><h2 class="games-pane__label" id="games-lists-h">Playlists</h2><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-pane__move" id="games-list-new" aria-label="New playlist" title="New playlist"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-add"/></svg></button></div>
+              <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-lists-h">Playlists</h2><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-pane__move" id="games-list-new" aria-label="New playlist" title="New playlist"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-add"/></svg></button></div>
               <ul class="games-lists" role="list" id="games-lists" aria-labelledby="games-lists-h"></ul>
               </section>
             </nav>
@@ -249,7 +249,7 @@
                  the strip, the page's one place for words. Its moves are
                  in the bar at the window's foot. -->
             <div class="games-game" id="games-game" role="group" aria-labelledby="games-chosen-name">
-              <div class="games-game__title frame-sticky">
+              <div class="games-game__title frame-sticky frame-translucent">
                 <h2 class="games-game__name" id="games-chosen-name"><span class="rux--skeleton__text games-skel-name" aria-hidden="true"></span></h2>
                 <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-game__fav" id="games-chosen-fav" aria-label="Favorite" title="Favorite" aria-pressed="false" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-star"/></svg></button>
                 <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
@@ -279,13 +279,13 @@
                    for another player; and Saves, the save in use, those put
                    away and Start a new save. -->
               <section class="games-view" id="games-pad" aria-labelledby="games-pad-h" hidden>
-                <div class="games-pane__head frame-sticky"><h2 class="games-pane__label" id="games-pad-h">Controllers</h2><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-view__close" aria-label="Close Controllers" title="Close"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+                <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-pad-h">Controllers</h2><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-view__close" aria-label="Close Controllers" title="Close"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg></button></div>
                 <ul class="games-pad__list" role="list" id="games-pad-list">
                   <li class="games-skel-pad" aria-hidden="true"><span class="rux--skeleton__placeholder games-skel-pad__icon"></span></li>
                 </ul>
               </section>
               <section class="games-view" id="games-saves" aria-labelledby="games-saves-h" hidden>
-                <div class="games-pane__head frame-sticky"><h2 class="games-pane__label" id="games-saves-h">Saves</h2><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-view__close" aria-label="Close Saves" title="Close"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+                <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-saves-h">Saves</h2><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-view__close" aria-label="Close Saves" title="Close"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg></button></div>
                 <ul class="games-pad__list" role="list" id="games-saves-list"></ul>
               </section>
               <div class="games-strip" id="games-strip" hidden>
@@ -315,7 +315,7 @@
                      not set up; Sort, the order they stand in; and the
                      console's or the playlist's own menu. library.js fills
                      them. -->
-                <div class="games-games__head frame-sticky">
+                <div class="games-games__head frame-sticky frame-translucent">
                   <div class="games-console__badge" id="games-console-badge" aria-hidden="true"></div>
                   <div class="games-show" role="group" aria-label="Show" id="games-shows"><span class="rux--tag rux--skeleton rux--layout--size-lg games-skel-tag" aria-hidden="true"></span><span class="rux--tag rux--skeleton rux--layout--size-lg games-skel-tag" aria-hidden="true"></span><span class="rux--tag rux--skeleton rux--layout--size-lg games-skel-tag" aria-hidden="true"></span></div>
                   <div class="games-games__end">

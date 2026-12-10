@@ -120,11 +120,13 @@ export type Deps = {
   tripByRef(ref: string): Promise<TripRow | null>
   // Inserts the trip's invoice row as sending and answers its id.
   startInvoice(tripId: string, position: number, at: string): Promise<string>
+  // Moves a trip's old invoice columns into a history row before Online links a new invoice.
+  storeLegacyInvoice(tripId: string, position: number, row: Pick<InvoiceRow, 'number' | 'amount' | 'date'>): Promise<string>
   // Fills the row in from QuickBooks' invoice, or takes back a row QuickBooks refused.
   finishInvoice(id: string, row: Partial<InvoiceRow>): Promise<void>
   dropInvoice(id: string): Promise<void>
   // Files QuickBooks' PDF on the trip as its Invoice, and answers the file's name.
-  fileInvoice(trip: TripRow, pdf: Uint8Array): Promise<string>
+  fileInvoice(trip: TripRow, pdf: Uint8Array, qbId: string): Promise<string>
   // Writes the trip's QuickBooks payments: new rows, changed rows by id, and rows whose payment is gone.
   writePayments(tripId: string, inserts: PaymentRow[], updates: { id: string; row: PaymentRow }[], deletes: string[]): Promise<void>
   // Writes the trip's derived billing columns.
@@ -151,6 +153,7 @@ export type InvoiceRow = {
   amount: number | null
   date: string | null
   qb_id: string | null
+  qb_status?: 'active' | 'voided' | 'deleted' | null
   sending_at: string | null
 }
 
@@ -168,7 +171,7 @@ export type TripRow = {
   customers?: { name?: string | null; qb_id?: string | null } | null
   trip_invoices?: InvoiceRow[]
   trip_payments?: (Partial<PaymentRow> & { id: string; position?: number | null; qb_id?: string | null })[]
-  trip_documents?: { label?: string | null }[]
+  trip_documents?: { label?: string | null; file_path?: string | null }[]
   [key: string]: unknown
 }
 
@@ -336,9 +339,14 @@ async function ask(deps: Deps, a: { token: string; realm: string; base: string }
   })
   if (!r.ok) {
     console.warn(`quickbooks ${path} ${r.status} tid ${r.headers.get('intuit_tid') ?? ''}`)
-    throw new Error(`quickbooks ${path} ${r.status}`)
+    throw new QuickBooksError(`quickbooks ${path} ${r.status}`, r.status)
   }
   return r.json()
+}
+
+class QuickBooksError extends Error {
+  readonly status: number
+  constructor(message: string, status: number) { super(message); this.status = status }
 }
 
 // The company's active items an invoice line can name, by name.
@@ -399,13 +407,31 @@ export function companyOf(rows: Connection[]): Connection | null {
   return rows.length === 1 ? rows[0] : null
 }
 
-// The trip's invoice as the scheduler has it: one QuickBooks made, one typed,
-// or a row left sending, which a press settles.
-const madeOf = (trip: TripRow) => (trip.trip_invoices ?? []).find(i => i.qb_id) ?? null
+// The trip's invoice as QuickBooks made it, and a row left sending, which a press settles.
+const madeOf = (trip: TripRow) => (trip.trip_invoices ?? []).find(i => i.qb_id && (i.qb_status == null || i.qb_status === 'active')) ?? null
 const sendingOf = (trip: TripRow) => (trip.trip_invoices ?? []).find(i => !i.qb_id && i.sending_at) ?? null
-const typedOf = (trip: TripRow) => (trip.trip_invoices ?? []).find(i => !i.qb_id && !i.sending_at && (i.number || i.amount != null))
-  ?? (trip.invoice_number || trip.invoiced ? { number: trip.invoice_number ?? null } : null)
-const filed = (trip: TripRow) => (trip.trip_documents ?? []).some(d => String(d.label ?? '').trim().toLowerCase() === 'invoice')
+function invoiceSummaryPatch(trip: TripRow, rows = trip.trip_invoices ?? []): Record<string, unknown> {
+  const current = rows.find(i => i.qb_id && (i.qb_status == null || i.qb_status === 'active'))
+    ?? rows.find(i => !i.qb_id)
+  const legacyColumns = !rows.some(i => i.qb_id) && !current && (!!trip.invoice_number || !!trip.invoiced)
+  const exists = !!current || legacyColumns
+  return { invoice_status: exists ? 'Invoiced' : 'Pending', invoiced: exists,
+    invoice_number: current?.number ?? (legacyColumns ? trip.invoice_number ?? null : null) }
+}
+function mergeChanged(target: Record<string, unknown>, trip: TripRow, patch: Record<string, unknown>) {
+  for (const [key, value] of Object.entries(patch)) if ((trip as any)[key] !== value) target[key] = value
+}
+async function preserveLegacyInvoice(deps: Deps, trip: TripRow): Promise<TripRow> {
+  const hasQuickBooksHistory = (trip.trip_invoices ?? []).some(i => i.qb_id)
+  const hasManualRow = (trip.trip_invoices ?? []).some(i => !i.qb_id && (i.number || i.amount != null || i.date))
+  if (hasQuickBooksHistory || hasManualRow || (!trip.invoice_number && !trip.invoiced)) return trip
+  const position = Math.max(-1, ...(trip.trip_invoices ?? []).map(i => Number(i.position ?? -1))) + 1
+  const facts = { number: trip.invoice_number ?? null, amount: null, date: null }
+  const id = await deps.storeLegacyInvoice(trip.id, position, facts)
+  return { ...trip, trip_invoices: [...(trip.trip_invoices ?? []), { id, position, ...facts, qb_id: null, qb_status: null, sending_at: null }] }
+}
+const filed = (trip: TripRow, qbId: string | null) => !!qbId && (trip.trip_documents ?? []).some(d =>
+  String(d.label ?? '').trim().toLowerCase() === 'invoice' && String(d.file_path ?? '').includes(`/quickbooks/${qbId}/`))
 
 // Why a trip gets no invoice whatever its lines, or null.
 function heldOf(trip: TripRow): string | null {
@@ -450,10 +476,17 @@ async function previewOf(deps: Deps, a: Extract<Access, { token: string }>, trip
   const head = { practice: a.practice, practiceSync: a.practice && deps.config.practiceSync, company, trip: { id: trip.id, ref: trip.trip_ref ?? null } }
   const made = madeOf(trip)
   if (made && (!a.practice || deps.config.practiceSync)) {
-    return { ...head, made: { id: made.id, number: made.number, amount: made.amount, date: made.date, qb_id: made.qb_id, filed: filed(trip) } }
+    return { ...head, made: { id: made.id, number: made.number, amount: made.amount, date: made.date, qb_id: made.qb_id, filed: filed(trip, made.qb_id) } }
   }
-  const typed = typedOf(trip)
-  if (typed && !a.practice) return { ...head, held: `it already has invoice ${typed.number ?? 'typed in'}` }
+  // An unlinked number may belong to the old desktop books, so it does not
+  // mean this company already has an Online invoice. Recover an Online
+  // invoice made before its trip row was saved by the trip reference instead.
+  const recovered = await invoiceIn(deps, a, trip, true)
+  if (recovered) return { ...head, made: {
+    number: recovered.DocNumber ? String(recovered.DocNumber) : null,
+    amount: Number(recovered.TotalAmt), date: recovered.TxnDate ?? null,
+    qb_id: String(recovered.Id), filed: filed(trip, String(recovered.Id)),
+  } }
   const why = heldOf(trip)
   const known = await inCompany(deps, a, trip)
   const [items, fields, saved] = await Promise.all([itemsOf(deps, a), fieldsOf(deps, a), deps.saved()])
@@ -493,11 +526,13 @@ const money = (n: unknown) => `$${Number(n ?? 0).toLocaleString('en-US', { minim
    not come is no reason to fail the invoice already made: the next press
    files it. */
 async function fileOnce(deps: Deps, a: { token: string; realm: string; base: string }, trip: TripRow, qbId: string | null): Promise<boolean> {
-  if (filed(trip) || !qbId) return filed(trip)
+  if (!qbId) return false
+  if (filed(trip, qbId)) return true
   try {
-    const name = await deps.fileInvoice(trip, await pdfOf(deps, a, qbId))
+    const name = await deps.fileInvoice(trip, await pdfOf(deps, a, qbId), qbId)
     await deps.history(trip, [{ field: 'document', label: 'Document', before: null, after: 'Invoice uploaded' }],
       { fileName: name, quickbooks: qbId })
+    trip.trip_documents = [...(trip.trip_documents ?? []), { label: 'Invoice', file_path: `/quickbooks/${qbId}/` }]
     return true
   } catch (err) {
     console.warn(`quickbooks invoice pdf not filed: ${err instanceof Error ? err.message : err}`)
@@ -533,6 +568,7 @@ const rowOf = (inv: any) => ({
   amount: Number(inv.TotalAmt),
   date: inv.TxnDate ?? null,
   sending_at: null,
+  qb_status: /^voided\b/i.test(String(inv.PrivateNote ?? '').trim()) ? 'voided' as const : 'active' as const,
 })
 
 // ── what comes back ─────────────────────────────────────────────────────────
@@ -593,6 +629,8 @@ export function changesOf(deps: Deps, trip: TripRow, invoice: InvoiceRow | null,
     if (now.number !== invoice.number) invoicePatch.number = now.number
     if (centsOf(now.amount) !== centsOf(invoice.amount)) invoicePatch.amount = now.amount
     if (now.date !== invoice.date) invoicePatch.date = now.date
+    const status = /^voided\b/i.test(String(inv.PrivateNote ?? '').trim()) ? 'voided' : 'active'
+    if ((invoice.qb_status ?? 'active') !== status) invoicePatch.qb_status = status
   }
 
   // The billing columns as an editor Save derives them, from the rows as they will stand.
@@ -607,21 +645,39 @@ export function changesOf(deps: Deps, trip: TripRow, invoice: InvoiceRow | null,
   return { inserts, updates, deletes, invoicePatch, tripPatch }
 }
 
-// The trip's invoice in the company: by its `qb_id`, or in the practice company the latest noted with the trip's number.
-async function invoiceIn(deps: Deps, a: { token: string; realm: string; base: string; practice: boolean }, trip: TripRow): Promise<any | null> {
-  if (!a.practice) {
-    const id = madeOf(trip)?.qb_id
-    if (!id) return null
-    const body = await ask(deps, a, `invoice/${id}`)
-    return body?.Invoice ?? null
+// The trip's invoice in the company, by its saved QuickBooks id or trip note.
+async function invoiceIn(deps: Deps, a: { token: string; realm: string; base: string; practice: boolean }, trip: TripRow, recoverUnlinked = a.practice): Promise<any | null> {
+  const id = madeOf(trip)?.qb_id
+  if (id) {
+    let body: any
+    try { body = await ask(deps, a, `invoice/${id}`) }
+    catch (err) {
+      if (err instanceof QuickBooksError && err.status === 404) return null
+      throw err
+    }
+    if (body?.Invoice) return body.Invoice
   }
-  const known = await inCompany(deps, a, trip)
-  const customer = known.customers?.qb_id
-  if (!customer) return null
-  const q = encodeURIComponent(`select * from Invoice where CustomerRef = '${customer}' orderby MetaData.CreateTime desc maxresults 100`)
-  const body = await ask(deps, a, 'query', `&query=${q}`)
+  if (!recoverUnlinked) return null
+  // The trip reference identifies invoices this integration made, without
+  // confusing an old desktop invoice number with an Online invoice.
   const note = `Trip ${trip.trip_ref ?? ''}`.trim()
-  return ((body?.QueryResponse?.Invoice ?? []) as any[]).find(i => String(i?.PrivateNote ?? '').trim() === note) ?? null
+  const pageSize = 1000
+  for (let start = 1; ; start += pageSize) {
+    const q = encodeURIComponent(`select * from Invoice orderby MetaData.CreateTime desc startposition ${start} maxresults ${pageSize}`)
+    const body = await ask(deps, a, 'query', `&query=${q}`)
+    const invoices = (body?.QueryResponse?.Invoice ?? []) as any[]
+    const match = invoices.find(i => String(i?.PrivateNote ?? '').trim() === note)
+    if (match) return match
+    if (invoices.length < pageSize) return null
+  }
+}
+
+/* QuickBooks can wrap the billable lines inside a GroupLineDetail. The group
+   total is only a container; its nested lines are what the customer sees. */
+function invoiceLines(lines: any[] = []): any[] {
+  return lines.flatMap(line => line?.DetailType === 'GroupLineDetail'
+    ? invoiceLines(line.GroupLineDetail?.Line ?? [])
+    : line?.Amount != null ? [line] : [])
 }
 
 // Each payment against the invoice, and the names of the payment methods they use.
@@ -646,31 +702,73 @@ type Reached = { token: string; realm: string; base: string; practice: boolean }
    what that changes written with a history entry. Practice writes require an
    explicit development switch. */
 export async function readBack(deps: Deps, access: Reached, trip: TripRow) {
+  if (!madeOf(trip)) {
+    const retired = (trip.trip_invoices ?? []).find(i => i.qb_id && (i.qb_status === 'deleted' || i.qb_status === 'voided'))
+    if (retired) return { practice: access.practice, invoice: null, changed: false, invoiceStatus: retired.qb_status }
+  }
   const inv = await invoiceIn(deps, access, trip)
-  if (!inv) return { practice: access.practice, invoice: null, changed: false }
+  if (!inv) {
+    const invoice = madeOf(trip)
+    if (!invoice || invoice.qb_status === 'deleted') return { practice: access.practice, invoice: null, changed: false }
+    const canWrite = !access.practice || deps.config.practiceSync
+    deps.billing.setWorkflow(await deps.workflow())
+    const change = changesOf(deps, trip, invoice, null, [])
+    const retiredRows = (trip.trip_invoices ?? []).map(row => row.id === invoice.id ? { ...row, qb_status: 'deleted' as const } : row)
+    mergeChanged(change.tripPatch, trip, invoiceSummaryPatch(trip, retiredRows))
+    if (!canWrite) return { practice: true, synced: false, invoice: null, changed: false, would: { status: 'deleted', ...change } }
+    await deps.finishInvoice(invoice.id, { qb_status: 'deleted' })
+    await deps.writePayments(trip.id, change.inserts, change.updates, change.deletes)
+    if (Object.keys(change.tripPatch).length) await deps.updateTrip(trip.id, change.tripPatch)
+    await deps.history(trip, [
+      { field: 'invoice', label: 'Invoice', before: `${invoice.number ?? 'QuickBooks invoice'} · ${money(invoice.amount)}`, after: 'Deleted in QuickBooks' },
+      ...change.deletes.map(id => ({ field: 'payment', label: 'Payment', before: 'QuickBooks payment', after: null })),
+    ], { quickbooks: invoice.qb_id, invoiceStatus: 'deleted' })
+    return { practice: access.practice, synced: true, invoice: null, changed: true, invoiceStatus: 'deleted' }
+  }
   const found = await paymentsIn(deps, access, inv)
   deps.billing.setWorkflow(await deps.workflow())
   const canWrite = !access.practice || deps.config.practiceSync
   let invoice = madeOf(trip)
   let workingTrip = trip
   let linked = false
-  if (access.practice && canWrite && !invoice) {
-    const id = await deps.startInvoice(trip.id,
-      Math.max(-1, ...(trip.trip_invoices ?? []).map(i => Number(i.position ?? -1))) + 1, iso(deps.now()))
+  // Keep a manually entered invoice as history; the Online invoice gets its
+  // own row so switching systems never overwrites the old record.
+  if (canWrite && !invoice) {
+    workingTrip = await preserveLegacyInvoice(deps, workingTrip)
+    const position = Math.max(-1, ...(workingTrip.trip_invoices ?? []).map(i => Number(i.position ?? -1))) + 1
+    const id = await deps.startInvoice(trip.id, position, iso(deps.now()))
     await deps.finishInvoice(id, rowOf(inv))
-    invoice = { id, position: 0, ...rowOf(inv) }
-    workingTrip = { ...trip, trip_invoices: [...(trip.trip_invoices ?? []), invoice] }
+    invoice = { id, position, ...rowOf(inv) }
+    workingTrip = { ...workingTrip, trip_invoices: [...(workingTrip.trip_invoices ?? []), invoice] }
     linked = true
   }
   const change = changesOf(deps, workingTrip, invoice, inv, found)
+  const invoiceStatus = /^voided\b/i.test(String(inv.PrivateNote ?? '').trim()) ? 'voided' : 'active'
+  const syncedRows = (workingTrip.trip_invoices ?? []).map(row => row.id === invoice?.id
+    ? { ...row, ...change.invoicePatch } : row) as InvoiceRow[]
+  mergeChanged(change.tripPatch, workingTrip, invoiceSummaryPatch(workingTrip, syncedRows))
   const changed = linked || !!(change.inserts.length || change.updates.length || change.deletes.length
     || Object.keys(change.invoicePatch).length || Object.keys(change.tripPatch).length)
   const answer = {
     practice: access.practice,
     synced: canWrite,
-    invoice: { qb_id: String(inv.Id), number: inv.DocNumber ?? null, amount: Number(inv.TotalAmt), balance: Number(inv.Balance), date: inv.TxnDate ?? null },
+    invoice: {
+      qb_id: String(inv.Id), number: inv.DocNumber ?? null, amount: Number(inv.TotalAmt),
+      balance: Number(inv.Balance), date: inv.TxnDate ?? null,
+      status: invoiceStatus,
+      lines: invoiceLines(inv.Line ?? []).map((line: any) => ({
+        item: line.SalesItemLineDetail?.ItemRef?.name
+          ?? (line.DetailType === 'DiscountLineDetail' ? 'Discount' : line.DetailType === 'SubTotalLineDetail' ? 'Subtotal' : ''),
+        description: line.Description ?? '',
+        quantity: line.SalesItemLineDetail?.Qty ?? null,
+        rate: line.SalesItemLineDetail?.UnitPrice ?? null,
+        amount: Number(line.Amount ?? 0),
+      })),
+      po: (inv.CustomField ?? []).find((field: any) => /purchase order|po #/i.test(String(field.Name ?? '')))?.StringValue ?? null,
+    },
     payments: found,
     changed,
+    invoiceStatus,
     ...(access.practice && !canWrite ? { would: change } : {}),
   }
   if (!canWrite || !changed) return answer
@@ -684,6 +782,8 @@ export async function readBack(deps: Deps, access: Reached, trip: TripRow) {
     ...change.inserts.map(p => ({ field: 'payment', label: 'Payment', before: null, after: said(p) })),
     ...change.updates.map(u => ({ field: 'payment', label: 'Payment', before: said(byId.get(u.id) as any), after: said(u.row) })),
     ...change.deletes.map(id => ({ field: 'payment', label: 'Payment', before: said(byId.get(id) as any), after: null })),
+    ...(change.invoicePatch.qb_status !== undefined
+      ? [{ field: 'invoice', label: 'QuickBooks invoice status', before: invoice?.qb_status ?? 'active', after: change.invoicePatch.qb_status }] : []),
     ...(change.invoicePatch.amount !== undefined
       ? [{ field: 'invoice', label: 'Invoice', before: money(invoice?.amount), after: money(change.invoicePatch.amount) }] : []),
   ]
@@ -771,13 +871,12 @@ export async function signedBy(token: string, body: string, signature: string | 
   return diff === 0
 }
 
-// How far back the nightly run asks: a day, and two hours over, so a run late or early misses nothing.
-const NIGHT_MS = 26 * 60 * 60 * 1000
+// QuickBooks CDC accepts a 30-day window; use 29 days to tolerate delayed runs.
+const NIGHT_MS = 29 * 24 * 60 * 60 * 1000
 
-/* EACH NIGHT a schedule inside Supabase asks every real company connected
-   for the invoices and payments changed since the night before, by
-   QuickBooks' change list, and reads back the trips they touch, so a message
-   QuickBooks never delivered is caught. */
+/* EACH NIGHT a schedule inside Supabase asks every connected company for the
+   last 29 days of invoice and payment changes, within QuickBooks' 30-day CDC
+   window, so a missed run or webhook can be reconciled on the next run. */
 export async function night(deps: Deps): Promise<{ companies: number; trips: number; written: number }> {
   const since = new Date(deps.now() - NIGHT_MS).toISOString()
   let companies = 0, trips = 0, written = 0
@@ -987,6 +1086,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
 
     let id: string
     try {
+      trip = await preserveLegacyInvoice(deps, trip)
       id = sendingOf(trip)?.id ?? await deps.startInvoice(trip.id,
         Math.max(-1, ...(trip.trip_invoices ?? []).map(i => Number(i.position ?? -1))) + 1, iso(deps.now()))
     } catch {
@@ -1002,6 +1102,11 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     const { sending_at: _s, ...made } = rowOf(sent.invoice)
     try {
       await deps.finishInvoice(id, rowOf(sent.invoice))
+      const rows = [...(trip.trip_invoices ?? []), { id, position: Math.max(-1, ...(trip.trip_invoices ?? []).map(i => Number(i.position ?? -1))) + 1, ...rowOf(sent.invoice) }]
+      const summary = invoiceSummaryPatch(trip, rows)
+      const tripPatch: Record<string, unknown> = {}
+      mergeChanged(tripPatch, trip, summary)
+      if (Object.keys(tripPatch).length) await deps.updateTrip(trip.id, tripPatch)
     } catch {
       return reply(502, { error: 'unavailable' })
     }

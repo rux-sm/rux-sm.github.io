@@ -103,13 +103,19 @@ function parts({ staff = 'staff-1', rows = [], keyed = true, token = null, compa
     trip: async id => (trip?.id === id ? { ...trip, trip_invoices: store.invoices.map(i => ({ ...i })), trip_documents: [...(trip.trip_documents ?? []), ...store.docs] } : null),
     async startInvoice(tripId, position, at) {
       const id = `00000000-0000-4000-8000-00000000000${store.invoices.length + 1}`;
-      store.invoices.push({ id, position, number: null, amount: null, date: null, qb_id: null, sending_at: at });
+      store.invoices.push({ id, position, number: null, amount: null, date: null, qb_id: null, qb_status: null, sending_at: at });
       store.steps.push('start');
+      return id;
+    },
+    async storeLegacyInvoice(tripId, position, row) {
+      const id = `legacy-${store.invoices.length + 1}`;
+      store.invoices.push({ id, position, ...row, qb_id: null, qb_status: null, sending_at: null });
+      store.steps.push('legacy');
       return id;
     },
     async finishInvoice(id, patch) { Object.assign(store.invoices.find(i => i.id === id), patch); store.steps.push('finish'); },
     async dropInvoice(id) { store.invoices = store.invoices.filter(i => i.id !== id); store.steps.push('drop'); },
-    async fileInvoice(t, pdf) { store.docs.push({ label: 'Invoice', size: pdf.byteLength }); store.steps.push('file'); return 'invoice.pdf'; },
+    async fileInvoice(t, pdf, qbId) { store.docs.push({ label: 'Invoice', file_path: `${t.id}/quickbooks/${qbId}/invoice.pdf`, size: pdf.byteLength }); store.steps.push('file'); return 'invoice.pdf'; },
     async history(t, changes, metadata) { store.history.push({ changes, metadata }); },
     async writePayments(tripId, inserts, updates, deletes) {
       store.payments = store.payments.filter(p => !deletes.includes(p.id));
@@ -434,8 +440,8 @@ expect('preview shows the customer, the lines and the total, and nothing holding
 expect('preview writes nothing', [r.store.steps, r.store.history.length], [[], 0]);
 r = await post({ action: 'preview', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip({ confirmed: false }) });
 expect('a trip not confirmed is held back', r.body.held, "it isn't confirmed");
-r = await post({ action: 'preview', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip({ trip_invoices: [{ id: 'x', position: 0, number: '1001', amount: 3000, date: '2026-11-01', qb_id: null, sending_at: null }] }) });
-expect('a trip with an invoice typed in is held back', r.body.held, 'it already has invoice 1001');
+r = await post({ action: 'preview', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip({ trip_invoices: [{ id: 'x', position: 0, number: '1001', amount: 3000, date: '2026-11-01', qb_id: null, qb_status: null, sending_at: null }] }) });
+expect('a legacy invoice remains visible while QuickBooks can preview its separate invoice', [r.body.held, r.body.total], [null, 3000]);
 r = await post({ action: 'preview', trip: '22222222-2222-4222-8222-222222222222' }, { rows: [realCo], trip: invoiceTrip() });
 expect('a trip the caller cannot read is not found', [r.status, r.body], [404, { error: 'no-trip' }]);
 r = await post({ action: 'preview', trip: TRIP_ID }, { trip: invoiceTrip() });
@@ -445,12 +451,20 @@ r = await post({ action: 'create', trip: TRIP_ID }, { rows: [realCo], trip: invo
 const send = r.calls.find(c => c.url.includes('/invoice?'));
 expect('create saves the row as sending, then sends it under the row\'s id, fills the row in, and files the PDF',
   [r.status, r.store.steps, new URL(send?.url ?? FN).searchParams.get('requestid'), r.store.invoices[0]],
-  [200, ['start', 'send', 'finish', 'file'], r.store.invoices[0]?.id,
-    { id: r.store.invoices[0]?.id, position: 0, number: '1043', amount: 3000, date: '2026-12-07', qb_id: '500', sending_at: null }]);
+  [200, ['start', 'send', 'finish', 'trip', 'file'], r.store.invoices[0]?.id,
+    { id: r.store.invoices[0]?.id, position: 0, number: '1043', amount: 3000, date: '2026-12-07', qb_id: '500', qb_status: 'active', sending_at: null }]);
 expect('it answers the invoice made, filed',
-  r.body.made, { id: r.store.invoices[0]?.id, qb_id: '500', number: '1043', amount: 3000, date: '2026-12-07', filed: true });
+  r.body.made, { id: r.store.invoices[0]?.id, qb_id: '500', number: '1043', amount: 3000, date: '2026-12-07', qb_status: 'active', filed: true });
 expect('the trip\'s history names the invoice, and the file',
   r.store.history.map(h => h.changes[0].after), ['1043 · $3,000.00', 'Invoice uploaded']);
+
+r = await post({ action: 'create', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip({
+  invoice_number: '1001', invoiced: true, invoice_status: 'Invoiced',
+}) });
+expect('creating Online keeps the old manual invoice in a separate history row',
+  [r.store.steps, r.store.invoices.map(i => [i.position, i.number, i.qb_id, i.qb_status]), r.store.trip],
+  [['legacy', 'start', 'send', 'finish', 'trip', 'file'], [[0, '1001', null, null], [1, '1043', '500', 'active']],
+    { invoice_number: '1043' }]);
 
 r = await post({ action: 'create', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip(), invoiceStatus: 400 });
 expect('an invoice QuickBooks refuses takes its row back out', [r.status, r.body, r.store.invoices.length, r.store.history.length],
@@ -461,11 +475,11 @@ const sending = { id: '33333333-3333-4333-8333-333333333333', position: 0, numbe
 r = await post({ action: 'create', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip({ trip_invoices: [sending] }) });
 expect('a row left sending is sent again under its own id, so Intuit answers the invoice already made',
   [r.store.steps, new URL(r.calls.find(c => c.url.includes('/invoice?')).url).searchParams.get('requestid'), r.store.invoices.length],
-  [['send', 'finish', 'file'], sending.id, 1]);
-const madeRow = { ...sending, sending_at: null, qb_id: '500', number: '1043', amount: 3000, date: '2026-12-07' };
+  [['send', 'finish', 'trip', 'file'], sending.id, 1]);
+const madeRow = { ...sending, sending_at: null, qb_id: '500', qb_status: 'active', number: '1043', amount: 3000, date: '2026-12-07' };
 r = await post({ action: 'create', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip({ trip_invoices: [madeRow] }) });
 expect('an invoice made with no PDF filed is only filed', [r.store.steps, r.body.made?.filed], [['file'], true]);
-r = await post({ action: 'create', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip({ trip_invoices: [madeRow], trip_documents: [{ label: 'Invoice' }] }) });
+r = await post({ action: 'create', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip({ trip_invoices: [madeRow], trip_documents: [{ label: 'Invoice', file_path: `${TRIP_ID}/quickbooks/500/invoice.pdf` }] }) });
 expect('an invoice made and filed is never made again', [r.store.steps, r.body.made?.number], [[], '1043']);
 r = await post({ action: 'create', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip(), pdfStatus: 500 });
 expect('a PDF that does not come leaves the invoice made, not filed', [r.status, r.body.made?.filed, r.store.invoices[0]?.qb_id], [200, false, '500']);
@@ -504,13 +518,15 @@ expect('a payment is read for this invoice\'s share, its method by name',
     { qb_id: '901', amount: 2000, date: '2026-12-12', method: 'Card', ref: null }]);
 
 const typedPay = { id: 'typed-1', position: 0, amount: 0.5, date: '2026-11-01', method: 'Cash', ref: null, qb_id: null };
-const madeTrip = (more = {}) => invoiceTrip({ trip_invoices: [madeRow], trip_documents: [{ label: 'Invoice' }], trip_payments: [],
-  quoted_price: 3000, contract_status: 'Signed', date_paid: null, balance_paid: false, ...more });
+const madeTrip = (more = {}) => invoiceTrip({ trip_invoices: [madeRow], trip_documents: [{ label: 'Invoice', file_path: `${TRIP_ID}/quickbooks/500/invoice.pdf` }], trip_payments: [],
+  quoted_price: 3000, contract_status: 'Signed', date_paid: null, balance_paid: false,
+  invoice_status: 'Invoiced', invoiced: true, invoice_number: '1043', ...more });
 r = await post({ action: 'refresh', trip: TRIP_ID }, { rows: [realCo], trip: madeTrip(), qb: { 500: paidInv }, payments: PAYS, methods: METHODS });
 expect('refresh writes each payment against the invoice as a QuickBooks row',
   [r.status, r.body.changed, r.store.payments.map(p => [p.qb_id, p.amount, p.method, p.ref, p.position])],
   [200, true, [['900', 1000, 'Check', '4417', 0], ['901', 2000, 'Card', null, 1]]]);
-expect('a trip paid in full reads paid, on the last payment\'s day', r.store.trip, { balance_paid: true, date_paid: '2026-12-12' });
+expect('a trip paid in full reads paid, on the last payment\'s day', r.store.trip,
+  { balance_paid: true, date_paid: '2026-12-12' });
 expect('the trip\'s history names each payment read',
   r.store.history[0]?.changes.map(c => c.after), ['$1,000.00 · Check · 2026-12-10', '$2,000.00 · Card · 2026-12-12']);
 
@@ -524,6 +540,18 @@ expect('the new row comes after every row the trip has', r.store.payments.find(p
 const unpaidInv = { ...paidInv, Balance: 3000, LinkedTxn: [] };
 r = await post({ action: 'refresh', trip: TRIP_ID }, { rows: [realCo], trip: madeTrip(), qb: { 500: unpaidInv } });
 expect('nothing new in QuickBooks writes nothing', [r.body.changed, r.store.steps, r.store.history.length], [false, [], 0]);
+r = await post({ action: 'refresh', trip: TRIP_ID }, { rows: [realCo], trip: madeTrip({
+  trip_payments: [{ id: 'qb-900', position: 0, qb_id: '900', amount: 1000, date: '2026-12-10', method: 'Check', ref: '4417' }],
+}) });
+expect('a deleted QuickBooks invoice is retired and its QuickBooks payment no longer counts',
+  [r.body.invoiceStatus, r.store.invoices[0].qb_status, r.store.payments, r.store.trip],
+  ['deleted', 'deleted', [], { invoice_status: 'Pending', invoiced: false, invoice_number: null }]);
+r = await post({ action: 'refresh', trip: TRIP_ID }, { rows: [realCo], trip: madeTrip({
+  trip_payments: [{ id: 'qb-900', position: 0, qb_id: '900', amount: 1000, date: '2026-12-10', method: 'Check', ref: '4417' }],
+}), qb: { 500: { ...unpaidInv, PrivateNote: 'Voided by QuickBooks' } } });
+expect('a voided QuickBooks invoice stays historical and cannot be printed',
+  [r.body.invoiceStatus, r.body.invoice.status, r.store.invoices[0].qb_status, r.store.payments, r.store.trip],
+  ['voided', 'voided', 'voided', [], { invoice_status: 'Pending', invoiced: false, invoice_number: null }]);
 r = await post({ action: 'refresh', trip: TRIP_ID }, { rows: [realCo], trip: madeTrip(), qb: { 500: { ...unpaidInv, TotalAmt: 3200 } } });
 expect('an invoice changed in QuickBooks is changed on the trip', [r.store.invoices[0].amount, r.store.history[0]?.changes[0]],
   [3200, { field: 'invoice', label: 'Invoice', before: '$3,000.00', after: '$3,200.00' }]);
@@ -578,7 +606,7 @@ async function nightRun({ key = 'night', ...opts } = {}) {
 r = await nightRun({ rows: [realRow], trip: madeTrip(), qb: { 500: paidInv }, payments: PAYS, methods: METHODS,
   cdc: [{ Payment: [{ Id: '901' }] }, { Invoice: [{ Id: '148', status: 'Deleted' }] }] });
 expect('the nightly run reads back what QuickBooks changed since the night before',
-  [r.status, r.body, decodeURIComponent(r.calls.find(c => c.url.includes('/cdc?')).url).includes(`changedSince=${new Date(NOW - 26 * 3600_000).toISOString()}`)],
+  [r.status, r.body, decodeURIComponent(r.calls.find(c => c.url.includes('/cdc?')).url).includes(`changedSince=${new Date(NOW - 29 * 24 * 3600_000).toISOString()}`)],
   [200, { companies: 1, trips: 1, written: 1 }, true]);
 r = await nightRun({ key: 'wrong', rows: [realRow] });
 expect('the nightly run without its key is refused', [r.status, r.calls.length], [401, 0]);

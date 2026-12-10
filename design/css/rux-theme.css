@@ -2600,27 +2600,37 @@
 }
 
 /* ==========================================================================
-   GRAY 110: CARBON'S GRAY 100 ON A BLACK PAGE. The page is black, and so is
-   what takes the page's colour: the top bar, the first layer's background,
-   the inside of a focus ring, the line between buttons in a set, the AI
-   popover and the chat prompt. Every surface, field and line is Gray 100's,
-   so a layer stands two grays clear of the page where Gray 100's stands one.
-   The page's hover, selected and pressed washes are Gray 100's gray made
-   stronger, because a see-through gray shows less on black: each holds the
-   contrast with the page that Gray 100's holds with its own. Anything not
-   named here is Gray 100's.
+   GRAY 110: THE GRAY 100 SURFACE STACK ON BLACK. Keep Gray 100's layered
+   values intact and move the entire stack down one Carbon layer: page
+   background (#161616) becomes black, layer-01 (#262626) becomes the page
+   backing, layer-02 (#393939) becomes layer-01, and layer-03 (#525252)
+   becomes layer-02. Fields are shifted with the same stack: field-01 is
+   layer-02, field-02 is layer-03 and field-03 is Gray 100's gray-70, keeping
+   the deepest field darker than its containing layer. Hover fields follow
+   the same step down their Gray 100 scale.
    ========================================================================== */
 [data-theme="g110"] {
-  --rux-ai-popover-background: #000000;
   --rux-background: #000000;
-  --rux-background-active: rgba(141, 141, 141, 0.43);
-  --rux-background-hover: rgba(141, 141, 141, 0.21);
-  --rux-background-selected: rgba(141, 141, 141, 0.29);
-  --rux-background-selected-hover: rgba(141, 141, 141, 0.36);
+  --rux-ai-popover-background: #000000;
   --rux-button-separator: #000000;
   --rux-chat-prompt-background: #000000;
   --rux-focus-inset: #000000;
   --rux-layer-background-01: #000000;
+  --rux-background-hover: rgba(141, 141, 141, 0.16);
+  --rux-background-selected: rgba(141, 141, 141, 0.24);
+  --rux-background-selected-hover: rgba(141, 141, 141, 0.32);
+  --rux-background-active: rgba(141, 141, 141, 0.4);
+  --rux-layer-01: #161616;
+  --rux-layer-02: #262626;
+  --rux-layer-03: #393939;
+  --rux-layer-background-02: #161616;
+  --rux-layer-background-03: #262626;
+  --rux-field-01: #161616;
+  --rux-field-02: #262626;
+  --rux-field-03: #393939;
+  --rux-field-hover-01: #262626;
+  --rux-field-hover-02: #333333;
+  --rux-field-hover-03: #474747;
 }
 /* In forced colours, selected is the system's SelectedItem again, as Gray
    100's is, since the washes above come later and would otherwise win. */

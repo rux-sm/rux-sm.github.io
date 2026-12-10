@@ -424,6 +424,39 @@
 #scheduler-panel-body .rux--tab--list {
   flex: 1 1 auto;
 }
+/* Billing has a second, local tab strip inside the editor's sticky outer
+   strip. Keep the local strip in the document flow and give its views the
+   same compact rhythm as the form fields, rather than inheriting the outer
+   strip's full-bleed sticky sizing. */
+#scheduler-panel-body .scheduler-billing-tabs.rux--tabs {
+  position: static;
+  z-index: auto;
+  background: transparent;
+  margin-inline: 0;
+  inline-size: 100%;
+  padding-block-end: 0;
+  block-size: auto;
+}
+#scheduler-panel-body .scheduler-billing-overview > .scheduler-panel-section:first-child {
+  margin-block-start: 0;
+}
+#scheduler-panel-body .scheduler-billing-tabs { margin-block: var(--rux-spacing-05) 0; }
+#scheduler-panel-body .scheduler-billing-tabs__panel > .scheduler-panel-section {
+  margin-block-start: var(--rux-spacing-05);
+}
+.scheduler-billing-tabs__list { display: flex; inline-size: 100%; }
+.scheduler-billing-tabs__tab { min-inline-size: 0; }
+.scheduler-billing-tabs__panel[hidden] { display: none; }
+.scheduler-billing-payment-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--rux-spacing-04);
+  padding: var(--rux-spacing-03) var(--rux-spacing-04);
+  background: var(--rux-layer-01);
+}
+.scheduler-billing-payment-row__detail { min-inline-size: 0; overflow-wrap: anywhere; }
+.scheduler-billing-payment-row__amount { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
 /* The week picker's input is never seen: the week label is its trigger, and
    Design's `.rux--date-picker__input[hidden]` hides the input. This hides its
    container too, whose label and wrapper would otherwise leave an empty row.

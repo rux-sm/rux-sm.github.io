@@ -2017,6 +2017,84 @@
     return [quoteSheet(trip, blank), agreementSheet(trip, blank)];
   }
 
+  /* THE INVOICE, the quote's matching customer sheet with the live invoice
+     and payments read from QuickBooks. No field is made editable: QuickBooks
+     remains the only place its number, lines or balance can change. */
+  async function readQuickBooksInvoice(client, copies) {
+    for (const copy of copies) {
+      const trip = copy.trip;
+      const { data, error } = await client.functions.invoke('quickbooks', {
+        body: { action: 'refresh', trip: trip.id },
+      });
+      if (error) throw error;
+      if (data?.invoiceStatus === 'deleted') throw new Error('This QuickBooks invoice was deleted. Create a replacement from the trip’s Billing tab before printing it.');
+      if (data?.invoiceStatus === 'voided' || data?.invoice?.status === 'voided') throw new Error('This QuickBooks invoice was voided. Create a replacement from the trip’s Billing tab before printing it.');
+      if (!data?.invoice) throw new Error('Create the QuickBooks invoice from the trip’s Billing tab before printing it.');
+      trip.quickbooks_invoice = { ...data.invoice, payments: data.payments || [] };
+    }
+  }
+
+  function invoiceForm(subject) {
+    const trip = subject.trip || {};
+    const inv = trip.quickbooks_invoice;
+    if (!inv) return el('article', 'scheduler-form scheduler-customer-quote',
+      'The QuickBooks invoice could not be loaded. Reopen this form to try again.');
+    const card = el('article', 'scheduler-form scheduler-customer-quote scheduler-customer-invoice');
+    card.appendChild(quoteHead('INVOICE', { lines: QUOTE_LETTERHEAD, refs: [
+      ['Invoice #', inv.number || ''], ['Date', inv.date ? mdy(inv.date) : ''], ['P.O. #', inv.po || trip.po_ref || ''],
+    ] }));
+    const parties = el('div', 'scheduler-customer-quote__parties');
+    parties.appendChild(quoteBox('Prepared for', billToLines(trip)));
+    parties.appendChild(quoteBox('Contact', [trip.booking_contact_name || '', showPhone(trip.booking_contact_phone), trip.booking_contact_email || '']));
+    card.appendChild(parties);
+
+    const table = el('table', 'scheduler-customer-quote__table');
+    const head = el('thead');
+    const hr = el('tr');
+    for (const label of QUOTE_COLUMNS) hr.appendChild(el('th', null, label));
+    head.appendChild(hr);
+    const body = el('tbody');
+    for (const line of inv.lines || []) {
+      body.appendChild(lineRow(line.item || '', line.description || '',
+        line.quantity == null ? '' : String(line.quantity), money(line.rate), money(line.amount)));
+    }
+    table.append(head, body);
+    card.appendChild(table);
+
+    const payments = el('table', 'scheduler-customer-quote__table scheduler-customer-invoice__payments');
+    const paymentHead = el('thead');
+    const paymentRow = el('tr');
+    for (const label of ['Date', 'Payment details', 'Payment']) paymentRow.appendChild(el('th', null, label));
+    paymentHead.appendChild(paymentRow);
+    const paymentBody = el('tbody');
+    const invoiceMoney = value => `$${Number(value ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    let paid = 0;
+    for (const p of inv.payments || []) {
+      paid += Number(p.amount) || 0;
+      const row = el('tr');
+      row.appendChild(el('td', null, p.date ? mdy(p.date) : ''));
+      row.appendChild(el('td', null, [p.method, p.ref].filter(Boolean).join(' · ')));
+      row.appendChild(el('td', 'scheduler-customer-quote__num', invoiceMoney(p.amount)));
+      paymentBody.appendChild(row);
+    }
+    const totals = [
+      ['Total', inv.amount],
+      ['Payments', paid],
+      ['Balance', inv.balance],
+    ];
+    for (const [label, amount] of totals) {
+      const row = el('tr', 'scheduler-customer-invoice__total');
+      row.append(el('td', null, ''), el('th', null, label), el('td', 'scheduler-customer-quote__num', invoiceMoney(amount)));
+      paymentBody.appendChild(row);
+    }
+    payments.append(paymentHead, paymentBody);
+    card.appendChild(payments);
+    const footer = el('p', 'scheduler-customer-invoice__note',
+      'Please make checks payable to Escamilla Tour Buses and include the invoice number or trip date on your check.');
+    card.appendChild(footer);
+    return card;
+  }
+
   /* ── THE CARD AUTHORIZATION ───────────────────────────────────────────────
      The page a customer signs to let the office charge their card through
      CardPointe: the trip and the charge filled from the trip, then the
@@ -3077,6 +3155,24 @@
          Detailed route, in one print. It is the paper the office files when a
          quote goes out; the customer's copy is the whole quote, saved as a PDF. */
       office: { sheets: 1, form: 'driver-itinerary', layout: 'detailed' },
+    },
+    {
+      id: 'customer-invoice',
+      name: 'Customer invoice',
+      group: 'Customers',
+      short: 'Invoice',
+      icon: '#m-request_quote',
+      binds: 'trip',
+      columns: [
+        'booking_contact_name', 'booking_contact_phone', 'booking_contact_email', 'po_ref',
+        'trip_invoices(id,number,qb_id)', 'trip_payments(amount,date,method,ref)',
+        'customers:customer_id(name,bill_to,usual:usual_location_id(address))',
+      ],
+      page: { name: 'Letter', size: 'Letter', width: '8.5in', height: '11in', margin: '0.75in' },
+      copies: subject => [subject],
+      reads: readQuickBooksInvoice,
+      fileName: subject => (subject.trip ? forTrip(subject.trip, CODES.invoice) : null),
+      render: invoiceForm,
     },
     {
       id: 'card-authorization',
@@ -4475,6 +4571,11 @@
         ? [readRouteTimes(client).catch(() => {}), readQuoteRules(client).catch(() => {})] : []),
     ]);
     const copies = form.copies(subject);
+    try {
+      await form.reads?.(client, copies);
+    } catch (error) {
+      return say('error', 'The QuickBooks invoice was not read.', error?.message || 'Try again in a moment.');
+    }
     show(form, subject, copies, Math.max(0, copies.findIndex(c => c.leg === subject.leg)), false, office);
   }
 

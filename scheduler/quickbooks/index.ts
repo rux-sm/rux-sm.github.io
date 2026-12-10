@@ -34,10 +34,10 @@ const COLUMNS = 'realm_id,practice,refresh_token,refresh_expires_at,access_token
 // customer's QuickBooks id, its invoices and its filed documents; and what
 // billing.js reads its money from.
 const TRIP = 'id,trip_ref,customer,start_date,end_date,return_start_date,return_end_date,destination,trip_type,'
-  + 'vehicle_type,quoted_price,po_ref,confirmed,cancelled_at,invoiced,invoice_number,'
+  + 'vehicle_type,quoted_price,po_ref,confirmed,cancelled_at,invoiced,invoice_number,invoice_status,'
   + 'booking_contact_name,booking_contact_phone,booking_contact_email,trip_contact_1_name,trip_contact_2_name,customers(name,qb_id),'
   + 'deposit_amount,po_amount,po_received,contract_status,date_paid,balance_paid,'
-  + 'trip_invoices(id,position,number,amount,date,qb_id,sending_at),trip_documents(label),'
+  + 'trip_invoices(id,position,number,amount,date,qb_id,qb_status,sending_at),trip_documents(label,file_path),'
   + 'trip_payments(id,position,amount,method,date,ref,qb_id),trip_pos(amount),'
   + 'trip_quote_lines(id,position,kind,leg,item,description,quantity,cost,amount),'
   + 'trip_legs(*,trip_routes(*)),trip_stops(route_id,leg,position,type,address,depart_prev,arrive),'
@@ -116,6 +116,12 @@ function depsOn(db: SupabaseClient, authorization: string, onService: boolean): 
       if (error) throw error
       return String(data.id)
     },
+    async storeLegacyInvoice(tripId, position, row) {
+      const { data, error } = await db.from('trip_invoices')
+        .insert({ trip_id: tripId, position, ...row }).select('id').single()
+      if (error) throw error
+      return String(data.id)
+    },
     async finishInvoice(id, row) {
       const { error } = await db.from('trip_invoices').update(row).eq('id', id)
       if (error) throw error
@@ -125,9 +131,9 @@ function depsOn(db: SupabaseClient, authorization: string, onService: boolean): 
       if (error) throw error
     },
     // Stored and filed as the board's Files tab files an upload.
-    async fileInvoice(trip, pdf) {
+    async fileInvoice(trip, pdf, qbId) {
       const name = rules.SchedulerFileNames.forUpload(trip, 'Invoice')
-      const path = `${trip.id}/${Date.now()}/${name}`
+      const path = `${trip.id}/quickbooks/${qbId}/${name}`
       const bucket = db.storage.from(DOC_BUCKET)
       const { error: upErr } = await bucket.upload(path, pdf, { contentType: 'application/pdf', upsert: false })
       if (upErr) throw upErr

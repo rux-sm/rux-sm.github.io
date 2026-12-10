@@ -480,7 +480,7 @@
     'trip_payments(id,position,amount,method,date,ref,qb_id)',
     // POs and invoices, one row each, written by id like the payments.
     'trip_pos(id,position,ref,amount,date)',
-    'trip_invoices(id,position,number,amount,date,qb_id)',
+    'trip_invoices(id,position,number,amount,date,qb_id,qb_status)',
     // The quote's lines, which the Billing tab edits and the quote prints.
     'trip_quote_lines(id,position,kind,leg,leg_id,route_id,item,description,quantity,cost,amount,cost_typed,miles,dead_miles,rate)',
     // `miles` sums to the estimate a trip without its own shows. The rest are
@@ -5616,9 +5616,9 @@
     { key: 'po_received', get: () => stepOn('poReceived') && poPending.length > 0 },
     { key: 'po_ref', get: () => listRowsToSave('po')[0]?.ref ?? null },
     { key: 'po_amount', get: () => sumOrNull(listRowsToSave('po')) },
-    { key: 'invoice_status', get: () => (invPending.length ? 'Invoiced' : 'Pending') },
-    { key: 'invoiced', get: () => invPending.length > 0 },
-    { key: 'invoice_number', get: () => listRowsToSave('invoice')[0]?.number ?? null },
+    { key: 'invoice_status', get: () => (activeInvoiceRows().length ? 'Invoiced' : 'Pending') },
+    { key: 'invoiced', get: () => activeInvoiceRows().length > 0 },
+    { key: 'invoice_number', get: () => activeInvoiceRows().find(row => row.number)?.number ?? null },
     // A trip that runs without an itinerary loses its bar's mark.
     { key: 'itinerary_not_needed', get: () => !!editing?.itineraryNotNeeded },
     /* The contact links are trip columns, so they diff here. They read the DOM
@@ -6249,6 +6249,11 @@
      the panel's build closure. */
   let poPending = [];
   let invPending = [];
+  const activeInvoiceRows = () => {
+    const quickBooks = invPending.find(row => row.qb_id && (row.qb_status == null || row.qb_status === 'active'));
+    return quickBooks ? [quickBooks] : invPending.filter(row => !row.qb_id);
+  };
+  const activeQuickBooksInvoice = () => activeInvoiceRows().find(row => row.qb_id) ?? null;
   let redrawPos = () => {};
   let redrawInvoices = () => {};
 
@@ -6296,10 +6301,11 @@
       list: () => invPending, set: rows => { invPending = rows; }, redraw: () => redrawInvoices(),
       blank: () => ({ number: null, amount: null, date: iso(new Date()) }),
       said: e => ({ name: e.number ? `Invoice ${e.number}` : 'Invoice, no number', much: e.amount == null ? '' : usd(Number(e.amount) || 0),
-        meta: [e.date ? readDay(e.date) : 'No date', e.qb_id ? 'QuickBooks' : null].filter(Boolean).join(' · ') }),
-      /* The amount is typed from the invoice, never filled in, because what
-         was billed can differ from the quote, and the quote is shown under
-         the field to check it against. */
+        meta: [e.date ? readDay(e.date) : 'No date', e.qb_id
+          ? (e.qb_status === 'deleted' ? 'Deleted in QuickBooks' : e.qb_status === 'voided' ? 'Voided in QuickBooks' : 'QuickBooks Online')
+          : 'Legacy / manually recorded'].join(' · ') }),
+      /* A legacy invoice's amount is typed, never filled in, because what was
+         billed can differ from the quote, which is shown under the field. */
       fields: (e, id) => {
         const amount = moneyField(id('amount'), 'Amount', e.amount);
         const { price } = billingNow();
@@ -6338,6 +6344,7 @@
 
   function openEntriesDialog(kind, { adding = false } = {}) {
     if (!entriesHost || !editing) return;
+    if (kind === 'invoice' && activeQuickBooksInvoice() && adding) return;
     const k = ENTRY_KINDS[kind];
     // In their saved order, which Save keeps as each row's position.
     const rows = k.list().map(e => ({ ...e, was: e, key: ++entryKeys }));
@@ -6360,6 +6367,7 @@
     if (!entriesHost || !entriesEdit) return;
     const { kind, rows, open, seen } = entriesEdit;
     const k = ENTRY_KINDS[kind];
+    const invoiceReadOnly = kind === 'invoice' && !!activeQuickBooksInvoice();
     const redraw = (change, focus) => { rows.forEach(readEntry); change(); drawEntriesFields(focus); };
     const list = el('ul', 'rux--accordion rux--accordion--end scheduler-quote-lines');
     rows.forEach((e, i) => {
@@ -6389,9 +6397,13 @@
       /* An invoice QuickBooks made, or a payment received there, is changed
          in QuickBooks, which the Billing tab reads back, so here it is shown
          and not edited. */
-      if (e.qb_id) {
+      if (e.qb_id || invoiceReadOnly) {
         grid.querySelectorAll('input, select').forEach(input => { input.disabled = true; });
-        grid.appendChild(el('div', 'rux--form__helper-text scheduler-dialog-grid__wide', 'From QuickBooks, so it is changed there.'));
+        grid.appendChild(el('div', 'rux--form__helper-text scheduler-dialog-grid__wide', e.qb_id
+          ? (e.qb_status === 'deleted' ? 'Deleted in QuickBooks. This record stays for history.'
+            : e.qb_status === 'voided' ? 'Voided in QuickBooks. This record stays for history.'
+              : 'From QuickBooks, so it is changed there.')
+          : 'A QuickBooks Online invoice is active. This legacy record is kept read-only; make changes in QuickBooks.'));
       } else {
         const remove = el('button', 'rux--btn rux--btn--danger--ghost rux--btn--sm rux--layout--size-sm', 'Remove');
         remove.type = 'button';
@@ -6415,7 +6427,7 @@
     list.addEventListener('rux:accordion-opened', ev => { const key = Number(ev.target.dataset.key); open.add(key); seen.add(key); });
     list.addEventListener('rux:accordion-closed', ev => open.delete(Number(ev.target.dataset.key)));
     const add = rowList();
-    add.body.appendChild(listAddRow({
+    if (!invoiceReadOnly) add.body.appendChild(listAddRow({
       label: k.add, id: 'scheduler-f-entryadd',
       onClick: () => {
         const key = ++entryKeys;
@@ -6451,6 +6463,14 @@
   document.getElementById('scheduler-entries-done')?.addEventListener('click', () => {
     if (!entriesEdit) return;
     const { kind, rows, seen } = entriesEdit;
+    // A QuickBooks read may finish while a legacy invoice dialog is open.
+    // Do not let that stale copy write over the invoice state just linked.
+    if (kind === 'invoice' && activeQuickBooksInvoice() && !rows.some(row => row.qb_id && row.qb_status !== 'deleted' && row.qb_status !== 'voided')) {
+      entriesEdit = null;
+      window.Rux?.modal?.close?.('scheduler-entries-modal');
+      toast('info', 'QuickBooks invoice linked', 'The older invoice details are now read-only.');
+      return;
+    }
     const k = ENTRY_KINDS[kind];
     rows.forEach(readEntry);
     k.set(rows.filter(k.kept).map(({ was, key, ...e }) => (e.drafted && seen.has(key) ? { ...e, drafted: false } : e)));
@@ -8725,7 +8745,7 @@
     editing.pos = creating ? [] : byPosition(trip.trip_pos);
     editing.invoices = creating ? [] : byPosition(trip.trip_invoices);
     // A trip whose invoice QuickBooks made reads it back as it opens, for a payment received there.
-    if (!creating && editing.invoices.some(v => v.qb_id)) readQuickBooksBack(trip.id);
+    if (!creating && editing.invoices.some(v => v.qb_id && (v.qb_status == null || v.qb_status === 'active'))) readQuickBooksBack(trip.id);
     // The quote's lines, diffed by `linesPatch` as the POs are by `listPatch`.
     editing.linesLoaded = creating || Array.isArray(trip.trip_quote_lines);
     editing.lines = creating ? [] : byPosition(trip.trip_quote_lines);
@@ -10372,6 +10392,54 @@
     /* ── Billing ── */
     panelBilling.replaceChildren();
     {
+      const billingViews = {};
+      const billingTabs = el('div', 'rux--tabs rux--layout--size-sm scheduler-billing-tabs');
+      const billingTabList = el('div', 'rux--tab--list scheduler-billing-tabs__list');
+      billingTabList.setAttribute('role', 'tablist');
+      billingTabList.setAttribute('aria-label', 'Billing sections');
+      for (const [key, label] of [['quote', 'Quote'], ['po', 'PO'], ['invoice', 'Invoice'], ['closeout', 'Close-out']]) {
+        const button = el('button', `rux--tabs__nav-item rux--tabs__nav-link scheduler-billing-tabs__tab${key === 'quote' ? ' rux--tabs__nav-item--selected' : ''}`);
+        const labelWrap = el('div', 'rux--tabs__nav-item-label-wrapper');
+        labelWrap.appendChild(el('span', 'rux--tabs__nav-item-label', label));
+        button.appendChild(labelWrap);
+        button.type = 'button';
+        button.id = `scheduler-billing-tab-${key}`;
+        button.setAttribute('role', 'tab');
+        button.setAttribute('aria-selected', String(key === 'quote'));
+        button.setAttribute('aria-controls', `scheduler-billing-panel-${key}`);
+        button.tabIndex = key === 'quote' ? 0 : -1;
+        const view = el('div', 'scheduler-billing-tabs__panel');
+        view.id = `scheduler-billing-panel-${key}`;
+        view.setAttribute('role', 'tabpanel');
+        view.setAttribute('aria-labelledby', button.id);
+        view.tabIndex = 0;
+        view.hidden = key !== 'quote';
+        billingViews[key] = view;
+        button.addEventListener('click', () => {
+          for (const tab of billingTabList.querySelectorAll('[role="tab"]')) {
+            const selected = tab === button;
+            tab.setAttribute('aria-selected', String(selected));
+            tab.tabIndex = selected ? 0 : -1;
+            tab.classList.toggle('rux--tabs__nav-item--selected', selected);
+          }
+          for (const [name, panel] of Object.entries(billingViews)) panel.hidden = name !== key;
+        });
+        billingTabList.appendChild(button);
+      }
+      billingTabList.addEventListener('keydown', event => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        const tabs = [...billingTabList.querySelectorAll('[role="tab"]')];
+        const current = tabs.indexOf(document.activeElement);
+        const index = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
+          : (current + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+        event.preventDefault();
+        tabs[index]?.focus();
+        tabs[index]?.click();
+      });
+      billingTabs.appendChild(billingTabList);
+      const billingOverview = el('div', 'scheduler-billing-overview');
+      panelBilling.append(billingOverview, billingTabs, ...Object.values(billingViews));
+
       // Billing renders on a new trip too, because `readForm` needs its ids on
       // the panel.
       /* The milestones are the Billing tile's rows, below. The contract is
@@ -10388,7 +10456,7 @@
         : ((trip.po_ref || (trip.po_amount ?? null) !== null)
           ? [{ ref: trip.po_ref ?? null, amount: trip.po_amount ?? null, date: null }] : []);
       invPending = fromTables
-        ? editing.invoices.map(v => ({ id: String(v.id), number: v.number ?? null, amount: v.amount ?? null, date: v.date ?? null, qb_id: v.qb_id ?? null }))
+        ? editing.invoices.map(v => ({ id: String(v.id), number: v.number ?? null, amount: v.amount ?? null, date: v.date ?? null, qb_id: v.qb_id ?? null, qb_status: v.qb_status ?? null }))
         : (trip.invoice_number ? [{ number: trip.invoice_number, amount: null, date: null }] : []);
 
       /* Payments are saved by `id`, not replaced: new rows insert, changed rows
@@ -10489,7 +10557,7 @@
       summaryTile.append(figures, summaryFoot);
       const summaryLayer = el('div', 'rux--layer-two');
       summaryLayer.appendChild(summaryTile);
-      panelBilling.appendChild(section('Summary', summaryLayer));
+      billingOverview.appendChild(section('Summary', summaryLayer));
 
       /* THE QUOTE'S LINES, over the price they add up to. With any line the
          price is their total; a trip saved with a price and no line keeps it,
@@ -10683,7 +10751,32 @@
       ], 'Quote options'));
       const linesBody = el('div', 'rux--stack-vertical rux--stack-scale-3');
       linesBody.append(deadBox, lineLayer, lineList.list, linesParted, quotedRow);
-      panelBilling.appendChild(section('Quote', linesBody, quoteMenu));
+      const customerQuote = el('button', 'rux--btn rux--btn--tertiary rux--btn--sm rux--layout--size-sm', 'Preview and print customer quote');
+      customerQuote.type = 'button';
+      customerQuote.addEventListener('click', () => {
+        if (editing?.creating || changed()) {
+          toast('info', 'Save the trip first', 'The customer quote opens from the saved trip.');
+          return;
+        }
+        openTripForm({ form: 'customer-quote', trip: editing.id }, customerQuote);
+      });
+      linesBody.appendChild(customerQuote);
+      billingViews.quote.appendChild(section('Estimate', linesBody, quoteMenu));
+      const paperButtons = (labels, shown) => {
+        const docs = (trip.trip_documents || []).filter(doc => labels.includes(String(doc.label || '').toLowerCase()));
+        if (!docs.length) return null;
+        const box = el('div', 'rux--stack-vertical rux--stack-scale-2');
+        for (const doc of docs) {
+          const button = el('button', 'rux--btn rux--btn--tertiary rux--btn--sm rux--layout--size-sm',
+            docs.length > 1 ? `${shown} · ${doc.created_at ? readDay(doc.created_at) : 'file'}` : shown);
+          button.type = 'button';
+          button.addEventListener('click', () => openDocument(doc, button, trip));
+          box.appendChild(button);
+        }
+        return section('Files', box);
+      };
+      const signedQuotePapers = paperButtons(['contract'], 'Open signed quote');
+      if (signedQuotePapers) billingViews.quote.appendChild(signedQuotePapers);
 
       /* QUOTE SENT: the price the customer was sent, and the day, kept for
          Save from its dialog, and the Billing tile's first row. The quote
@@ -10753,7 +10846,7 @@
         closedSection.hidden = !CloseOut?.isBack(trip);
         if (closedSection.hidden) return;
         const asked = CloseOut.asks({ ...trip,
-          invoiced: invPending.length > 0, invoice_number: invPending.find(i => i.number)?.number ?? null, invoice_status: null,
+          invoiced: activeInvoiceRows().length > 0, invoice_number: activeInvoiceRows().find(i => i.number)?.number ?? null, invoice_status: null,
           po_received: poPending.length > 0, po_ref: poPending[0]?.ref ?? null, trip_pos: poPending,
           trip_payments: payPending });
         closedBox.classList.toggle('scheduler-done--on', !asked.length);
@@ -10992,9 +11085,21 @@
          invoice, the contract while it is signed. A step taken leads with a
          filled check and one not taken with an empty circle, as Carbon's
          progress indicator marks complete and incomplete steps. */
-      const billLayer = el('div', 'rux--layer-two');
-      const billTile = el('div', 'rux--tile scheduler-billing-steps');
-      billLayer.appendChild(billTile);
+      const quoteSteps = el('div', 'rux--tile scheduler-billing-steps');
+      const poSteps = el('div', 'rux--tile scheduler-billing-steps');
+      const invoiceSteps = el('div', 'rux--tile scheduler-billing-steps');
+      const paymentSteps = el('div', 'rux--tile scheduler-billing-steps');
+      const paymentHistory = el('div', 'scheduler-billing-payment-history rux--stack-vertical rux--stack-scale-2');
+      const drawPaymentHistory = () => {
+        const rows = payPending.map(p => {
+          const row = el('div', 'scheduler-billing-payment-row');
+          row.append(el('span', 'scheduler-billing-payment-row__detail',
+            [p.method || 'Payment', p.ref, p.date ? readDay(p.date) : null, p.qb_id ? 'QuickBooks' : null].filter(Boolean).join(' · ')),
+          el('span', 'scheduler-billing-payment-row__amount', usd(Number(p.amount) || 0)));
+          return row;
+        });
+        paymentHistory.replaceChildren(...(rows.length ? rows : [el('p', 'rux--form__helper-text', 'No payments recorded yet.')]), paymentSteps);
+      };
       const step = ({ id, name, done, much = '', meta, drafted, press }) => {
         const row = el('button', `scheduler-billing-step scheduler-billing-step--marked${done ? ' scheduler-billing-step--done' : ''}${drafted ? ' scheduler-drafted' : ''}`);
         row.type = 'button';
@@ -11012,41 +11117,48 @@
       const sumOf = rows => rows.reduce((n, r) => n + (Number(r.amount) || 0), 0);
       const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
       const drawBilling = () => {
-        const rows = [];
+        const quoteRows = [], poRows = [], invoiceRows = [], paymentRows = [];
         const sent = editing.quoteSent;
-        rows.push(step({ id: 'scheduler-f-bill-quotesent', name: 'Quote sent', done: !!sent,
+        quoteRows.push(step({ id: 'scheduler-f-bill-quotesent', name: 'Estimate sent', done: !!sent,
           much: sent ? usd(sent.price) : '', meta: sent ? (sent.on ? readDay(sent.on) : 'No date') : 'Not sent',
           press: () => openQuoteSentDialog() }));
         if (stepOn('contractSigned')) {
           const contract = contractNow();
-          rows.push(step({ id: 'scheduler-f-bill-contract', name: 'Contract signed', done: !!contract,
+          quoteRows.push(step({ id: 'scheduler-f-bill-contract', name: 'Signed quote', done: !!contract,
             meta: contract ? [contract.on ? readDay(contract.on) : 'No date', contract.note].filter(Boolean).join(' · ') : 'Not signed',
             // A contract a draft set is marked to check until its window is Done.
             drafted: contract?.drafted, press: () => openContractDialog() }));
         }
         if (stepOn('poReceived')) {
           const n = poPending.length, one = poPending[0];
-          rows.push(step({ id: 'scheduler-f-bill-pos', name: 'Purchase orders', done: n > 0,
+          poRows.push(step({ id: 'scheduler-f-bill-pos', name: 'Purchase orders', done: n > 0,
             much: poPending.some(p => p.amount != null) ? usd(sumOf(poPending)) : '',
             meta: !n ? 'None' : n > 1 ? plural(n, 'PO', 'POs')
               : [one.ref ? `PO ${one.ref}` : 'No reference', one.date ? readDay(one.date) : 'No date'].join(' · '),
             drafted: poPending.some(p => p.drafted), press: () => openEntriesDialog('po') }));
         }
         if (stepOn('invoiced')) {
-          const n = invPending.length, one = invPending[0];
-          rows.push(step({ id: 'scheduler-f-bill-invoices', name: 'Invoices', done: n > 0,
-            much: invPending.some(v => v.amount != null) ? usd(sumOf(invPending)) : '',
-            meta: !n ? 'None' : n > 1 ? plural(n, 'invoice', 'invoices')
-              : [one.number ? `Invoice ${one.number}` : 'No number', one.date ? readDay(one.date) : 'No date'].join(' · '),
+          const current = activeInvoiceRows();
+          const n = current.length, one = current[0];
+          const historical = invPending.filter(row => row.qb_id && (row.qb_status === 'deleted' || row.qb_status === 'voided'));
+          invoiceRows.push(step({ id: 'scheduler-f-bill-invoices', name: 'Invoice records', done: n > 0,
+            much: current.some(v => v.amount != null) ? usd(sumOf(current)) : '',
+            meta: n ? (n > 1 ? plural(n, 'invoice', 'invoices')
+              : [one.number ? `Invoice ${one.number}` : 'No number', one.date ? readDay(one.date) : 'No date'].join(' · '))
+              : historical.length ? historical.map(row => `Invoice ${row.number ?? ''} ${row.qb_status} in QuickBooks`.trim()).join(' · ') : 'None',
             press: () => openEntriesDialog('invoice') }));
         }
         const n = payPending.length, one = payPending[0];
-        rows.push(step({ id: 'scheduler-f-bill-payments', name: 'Payments', done: n > 0,
+        paymentRows.push(step({ id: 'scheduler-f-bill-payments', name: 'Manage payments', done: n > 0,
           much: n ? usd(sumOf(payPending)) : '',
           meta: !n ? 'None' : n > 1 ? plural(n, 'payment', 'payments')
             : [one.method || 'Payment', one.date ? readDay(one.date) : 'No date'].join(' · '),
           press: () => openEntriesDialog('payment') }));
-        billTile.replaceChildren(...rows);
+        quoteSteps.replaceChildren(...quoteRows);
+        poSteps.replaceChildren(...poRows);
+        invoiceSteps.replaceChildren(...invoiceRows);
+        paymentSteps.replaceChildren(...paymentRows);
+        drawPaymentHistory();
         drawSummary();
       };
       drawBillingList = drawBilling;
@@ -11057,10 +11169,76 @@
       redrawPayments = drawMoney;
       redrawContract = drawBilling;
 
+      billingViews.quote.appendChild(section('Sent and signed', quoteSteps));
+      billingViews.po.appendChild(section('Purchase orders', poSteps));
+      const poPapers = paperButtons(['po'], 'Open purchase order PDF');
+      if (poPapers) billingViews.po.appendChild(poPapers);
+
+      const invoiceActions = el('div', 'rux--stack-vertical rux--stack-scale-2');
+      const quickBooksInvoice = activeQuickBooksInvoice();
+      const legacyInvoices = invPending.filter(row => !row.qb_id && (row.number || row.amount != null || row.date));
+      const retiredQuickBooksInvoice = invPending.some(row => row.qb_id && (row.qb_status === 'deleted' || row.qb_status === 'voided'));
+      if (quickBooksInvoice) {
+        const refreshInvoice = el('button', 'rux--btn rux--btn--tertiary rux--btn--sm rux--layout--size-sm', 'Refresh from QuickBooks');
+        refreshInvoice.type = 'button';
+        refreshInvoice.addEventListener('click', async () => {
+          const tripId = editing.id;
+          whenSafe(async () => {
+            refreshInvoice.disabled = true;
+            try { await readQuickBooksBack(tripId, { announce: true }); }
+            finally { refreshInvoice.disabled = false; }
+          });
+        });
+        invoiceActions.appendChild(refreshInvoice);
+      }
+      const invoiceDocuments = (trip.trip_documents || []).filter(doc => String(doc.label || '').toLowerCase() === 'invoice'
+        && !String(doc.file_path || '').includes('/quickbooks/') && !retiredQuickBooksInvoice);
+      if (quickBooksInvoice) {
+        const viewInvoice = el('button', 'rux--btn rux--btn--tertiary rux--btn--sm rux--layout--size-sm', 'View and print customer invoice');
+        viewInvoice.type = 'button';
+        viewInvoice.addEventListener('click', () => openTripForm({ form: 'customer-invoice', trip: editing.id }, viewInvoice));
+        invoiceActions.appendChild(viewInvoice);
+      } else {
+        const makeInvoice = el('button', 'rux--btn rux--btn--primary rux--btn--sm rux--layout--size-sm', 'Create invoice in QuickBooks');
+        makeInvoice.type = 'button';
+        makeInvoice.addEventListener('click', () => openQuickBooksInvoice(editing.id));
+        invoiceActions.appendChild(makeInvoice);
+      }
+      const invoicePapers = paperButtons(['invoice'], 'Open saved invoice PDF');
+      if (invoicePapers) invoiceActions.appendChild(invoicePapers);
+      billingViews.invoice.appendChild(section('Invoice', invoiceActions));
+      if (legacyInvoices.length || (!quickBooksInvoice && invoiceDocuments.length)) {
+        const legacyBody = el('div', 'rux--stack-vertical rux--stack-scale-3');
+        for (const row of legacyInvoices) {
+          const record = el('div', 'scheduler-billing-payment-row');
+          const detail = el('span', 'scheduler-billing-payment-row__detail');
+          detail.append(el('strong', null, row.number ? `Invoice ${row.number}` : 'Manual invoice'),
+            el('span', 'rux--form__helper-text', row.date ? readDay(row.date) : 'No date recorded'));
+          record.append(detail, el('span', 'scheduler-billing-payment-row__amount',
+            row.amount == null ? '' : usd(Number(row.amount) || 0)));
+          legacyBody.appendChild(record);
+        }
+        if (!legacyInvoices.length) legacyBody.appendChild(el('p', 'rux--form__helper-text',
+          'An invoice PDF is saved. Add its number, date and amount here if you want those details in Billing.'));
+        if (!quickBooksInvoice) {
+          const editLegacy = el('button', 'rux--btn rux--btn--tertiary rux--btn--sm rux--layout--size-sm',
+            legacyInvoices.length ? 'Edit legacy invoice details' : 'Add legacy invoice details');
+          editLegacy.type = 'button';
+          editLegacy.addEventListener('click', () => openEntriesDialog('invoice', { adding: !legacyInvoices.length }));
+          legacyBody.appendChild(editLegacy);
+          legacyBody.appendChild(el('p', 'rux--form__helper-text',
+            'These older manual details remain editable until a QuickBooks Online invoice is linked.'));
+        } else {
+          legacyBody.appendChild(el('p', 'rux--form__helper-text',
+            'The QuickBooks Online invoice is active. Older manual details are preserved read-only.'));
+        }
+        billingViews.invoice.appendChild(section(quickBooksInvoice ? 'Previous manual invoice' : 'Manual invoice', legacyBody));
+      }
+      billingViews.invoice.append(section('Invoice records', invoiceSteps), section('Payments', paymentHistory));
+
       // What the customer pays, its Done, then what is filled in once the trip is back.
       milesSection.classList.add('scheduler-panel-section--after');
-      panelBilling.append(
-        section('Billing', billLayer),
+      billingViews.closeout.append(
         doneSection('billing'),
         milesSection,
         paySection,
@@ -15244,9 +15422,19 @@
   /* The trip's invoice: its first number, or the old column's, as `number`,
      and its newest Invoice file as `file`; null on a trip with none. */
   function qbInvoiceOf(trip) {
-    const number = (trip?.trip_invoices || []).find(i => i.number)?.number || trip?.invoice_number || null;
-    const file = trip ? documentsOf(trip).find(d => String(d.label || '').toLowerCase() === 'invoice') ?? null : null;
-    return number || file || trip?.invoiced || trip?.trip_invoices?.length ? { number, file } : null;
+    const rows = trip?.trip_invoices || [];
+    const active = rows.find(row => row.qb_id && (row.qb_status == null || row.qb_status === 'active'))
+      ?? rows.find(row => !row.qb_id) ?? null;
+    const retired = rows.some(row => row.qb_id && (row.qb_status === 'deleted' || row.qb_status === 'voided'));
+    const number = active?.number ?? (rows.length ? null : trip?.invoice_number ?? null);
+    const files = trip ? documentsOf(trip).filter(d => String(d.label || '').toLowerCase() === 'invoice') : [];
+    const file = active?.qb_id
+      ? files.find(d => String(d.file_path || '').includes(`/quickbooks/${active.qb_id}/`))
+        ?? files.find(d => !String(d.file_path || '').includes('/quickbooks/')) ?? null
+      : active ? files.find(d => !String(d.file_path || '').includes('/quickbooks/')) ?? null
+        : retired ? null : files.find(d => !String(d.file_path || '').includes('/quickbooks/')) ?? null;
+    const manualColumn = !rows.length && !!(trip?.invoice_number || trip?.invoiced);
+    return number || file || manualColumn || (active && !!trip?.invoiced) ? { number, file } : null;
   }
   // The estimate's mark, on a trip with no invoice yet.
   function drawQuickBooksItem(bar) {
@@ -15322,7 +15510,10 @@
     const trip = panelIndex.trips.get(bar.dataset.tripId);
     const invoice = qbInvoiceOf(trip);
     if (invoice?.file) { openDocument(invoice.file, bar, trip); return; }
-    if (invoice) { openOnTab(bar, 'billing'); return; }
+    if (invoice) {
+      openOnTab(bar, 'billing', () => document.getElementById('scheduler-billing-tab-invoice')?.click());
+      return;
+    }
     if (!prepOf(trip)?.qb_export) { whenSafe(() => openQuickBooksInvoice(trip.id)); return; }
     const href = `quickbooks.html?trip=${encodeURIComponent(trip.id)}`;
     whenSafe(() => { window.location.href = href; });
@@ -15439,10 +15630,21 @@
   /* The trip's invoice and its payments as QuickBooks holds them. The
      function writes what changed; the editor then opens the trip again with
      it, unless it holds work of its own, which the next opening reads back. */
-  async function readQuickBooksBack(tripId) {
+  async function readQuickBooksBack(tripId, { announce = false } = {}) {
     if (!client) return;
     const seen = await askQuickBooks({ action: 'refresh', trip: tripId });
-    if (seen.error || (seen.practice && !seen.synced) || !seen.changed) return;
+    if (seen.error) {
+      if (announce) toast('error', 'QuickBooks could not be refreshed', QB_ERRORS[seen.error] ?? QB_ERRORS.unavailable);
+      return;
+    }
+    if (seen.practice && !seen.synced) {
+      if (announce) toast('info', 'Practice invoice not synced', 'This practice company is read-only for Scheduler sync.');
+      return;
+    }
+    if (!seen.changed) {
+      if (announce) toast('info', 'QuickBooks is up to date', 'No invoice or payment changes were found.');
+      return;
+    }
     if (editing?.id === tripId && !unsavedWork()) await reloadEditorTrip();
     else await show();
     toast('info', 'Updated from QuickBooks', 'Its invoice and payments are as QuickBooks has them.');

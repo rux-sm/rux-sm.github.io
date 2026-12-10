@@ -61,7 +61,7 @@
   const COLUMNS = 'id,trip_ref,customer,customer_id,destination,trip_type,start_date,end_date,'
     + 'return_start_date,return_end_date,bus_count,return_bus_count,pickup_address,trip_reqs,vehicle_type,'
     + 'quoted_price,po_ref,booking_contact_name,booking_contact_phone,booking_contact_email,confirmed,cancelled_at,invoiced,invoice_number,'
-    + 'customers(name,qb_name,bill_to,usual:usual_location_id(address)),trip_invoices(id,number,position),'
+    + 'customers(name,qb_name,bill_to,usual:usual_location_id(address)),trip_invoices(id,number,position,qb_id,qb_status),'
     + 'trip_quote_lines(position,kind,leg,item,description,quantity,cost,amount),'
     + 'trip_legs(*,trip_routes(*)),trip_stops(route_id,leg,position,type,address,depart_prev,arrive),'
     + 'trip_assignments(route_id,leg,needs,vehicle_type,position,buses:bus_id(number,type,capacity))';
@@ -92,7 +92,10 @@
     const { error } = await db.from('trip_prep').update({ qb_export: false }).eq('trip_id', trip.id);
     if (error) throw new Error(`Trip ${trip.trip_ref}: ${error.message}`);
   }
-  const isInvoiced = t => !!t.invoiced || !!t.invoice_number || (t.trip_invoices || []).length > 0;
+  const isInvoiced = t => {
+    const active = (t.trip_invoices || []).some(i => !i.qb_id || i.qb_status == null || i.qb_status === 'active');
+    return active || (!(t.trip_invoices || []).length && (!!t.invoiced || !!t.invoice_number));
+  };
   // Why a trip is not exported at all, or null when it is one to export.
   const notDue = t => (t.cancelled_at ? 'cancelled' : !t.confirmed ? 'not confirmed' : isInvoiced(t) ? 'invoiced' : null);
 

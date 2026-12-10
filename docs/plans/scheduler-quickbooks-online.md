@@ -180,6 +180,21 @@ payment is typed twice.
 - **One invoice for one trip.** An invoice the office makes in QuickBooks for
   several trips of one customer is matched to each on the QuickBooks page,
   so `qb_id` may repeat across trips.
+- **The trip editor separates Quote, PO, Invoice and Close-out inside its
+  Billing tab.** The signed quote PDF is surfaced with the quote, PO PDFs with
+  purchase orders, and the read-only current QuickBooks invoice and its
+  payments together; Files remains the document library.
+- **Legacy manual invoices stay available until an Online invoice is linked.**
+  Their typed number, amount and date and uploaded PDFs remain visible; fields
+  can be edited while the trip has no QuickBooks invoice. Linking an Online
+  invoice makes its customer form the active read-only view and locks the old
+  fields, while keeping the earlier PDFs available. A new trip has no blank
+  manual invoice by default.
+- **The customer invoice form reads current QuickBooks data and is read-only.**
+  The Scheduler creates a missing QuickBooks invoice; all invoice and payment
+  changes after that happen in QuickBooks. Reopening the form reflects current
+  lines, number, date, payments and balance, while the QuickBooks PDF remains
+  available in Files.
 
 ### Payments and what comes back
 
@@ -198,10 +213,15 @@ payment is typed twice.
 - **Changes arrive three ways.** QuickBooks tells the function the moment an
   invoice or a payment changes, at one address for every company, each
   message naming the QuickBooks company it is about; a nightly run asks
-  QuickBooks' change list for the day and two hours over, as `samsara-night`
-  is scheduled, so a missed message is caught and no last run is stored; and
-  the Billing tab asks when it opens. The message and the nightly run carry
-  no log-in and write on the service role, with history as QuickBooks.
+  QuickBooks' change list for the last 29 days, within its 30-day CDC window,
+  so a missed run or message can be caught; and the Billing tab asks when it
+  opens. The message and nightly run write on the service role, with history
+  as QuickBooks.
+- **A QuickBooks invoice row records `active`, `voided` or `deleted`,** while
+  a manual invoice row has no QuickBooks status. Deleting or voiding an Online
+  invoice keeps its row and PDF for history, removes its QuickBooks payments
+  from the current balance, and leaves any older manual invoice as a separate
+  record. A replacement invoice is created only by an explicit action.
 - **An unlinked practice invoice is matched by its note,** `Trip` and the
   trip's number, then its id is saved before payments are read back.
 - **The QuickBooks page's Match reads QuickBooks itself,** not a saved
@@ -229,16 +249,6 @@ payment is typed twice.
   practice company with invented trips from outside the repository.
 
 ## Questions
-
-- Should Scheduler generate the customer-facing invoice PDF from its own
-  template, using trip fields for the layout and QuickBooks for invoice
-  number, date, charges, payments and balance? Recommended: yes, with
-  QuickBooks remaining the accounting record. Decide whether a generated PDF
-  stays as an issued snapshot or is regenerated after a later change.
-- When a trip has a QuickBooks invoice, should Scheduler disable manual
-  payment add, edit and delete to prevent duplicate records? Recommended: yes;
-  keep QuickBooks payments visible and read-only, with manual entry available
-  for trips that are not linked to QuickBooks.
 
 - How do the books get into Online, now the 90 days are past? Three routes.
   Recommended first: ask Intuit's support to reopen the import, since the

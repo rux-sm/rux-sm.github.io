@@ -208,6 +208,10 @@ $dark-themes: "geist-dark", "rux-dark", "rux-100", "g110", "ant-dark", "spotify-
   [data-theme="#{$name}"] { @extend [data-theme="g100"]; }
 }
 
+// The shared translucent-surface recipe uses one theme-independent strength;
+// its color is mixed from the active theme's layer-01 by css/rux-frame.css.
+:root { --rux-surface-translucent-opacity-01: 75%; }
+
 // CARBON'S PALETTE AS TOKENS. A theme's tokens name roles; a step no role
 // names, a trip at grade 80 or a status a step brighter, is read here by its
 // Carbon name, `--rux-blue-80` and its hover `--rux-blue-80-hover`, rather

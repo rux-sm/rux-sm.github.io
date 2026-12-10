@@ -31,7 +31,7 @@ The full routine, with what to look at afterwards, is `docs/verbs.md`.
 |---|---|---|
 | Run | `npm run serve` from the repository root, then `http://localhost:8640/design/` | open the sink, a template |
 | Edit a page | skill `design-page`: copy the nearest `templates/*.html` | `node tools/diff-fragment.mjs <name>` against the captures |
-| Edit a colour or token value | `css/rux-theme.css`, inside a `[data-theme]` block | |
+| Edit a colour or token value | `css/rux-theme.css`, inside a `[data-theme]` block; shared frame recipes are in `css/rux-frame.css` | |
 | Edit how a component looks | `css/rux-overrides.css`, at Carbon's own specificity | |
 | Edit which components or themes compile | `src/app.scss` | `npm run build` |
 | Verify | `npm run verify`, and **check the exit code, not the output** | the five browser gates, from the served page's console, in `docs/verbs.md` |

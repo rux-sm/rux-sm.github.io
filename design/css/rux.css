@@ -35619,6 +35619,10 @@ em {
 }
 
 :root {
+  --rux-surface-translucent-opacity-01: 75%;
+}
+
+:root {
   --rux-black: #000000;
   --rux-white: #ffffff;
   --rux-black-100: #000000;

@@ -128,6 +128,16 @@ control matches. Suggestion: regular unless the whole form is fluid, since
 Carbon does not mix them in one group. Only checkbox, radio and toggle have
 no fluid form.
 
+## Translucent surfaces — shared recipe
+
+Use `frame-sticky frame-translucent` for a sticky surface that should reveal
+content passing behind it. The shared recipe mixes the active theme's
+`--rux-layer-01` at `--rux-surface-translucent-opacity-01` (75%) and applies a
+12px backdrop blur. A product can set `--frame-translucent-color` or
+`--frame-translucent-strength` on a specific surface when its art or text
+needs a different treatment. Existing layer and field tokens stay opaque and
+unchanged.
+
 A list-box control takes fluid on its wrapper, `rux--list-box__wrapper--fluid`,
 rather than a `--fluid` class of its own, which is why it reads as missing.
 

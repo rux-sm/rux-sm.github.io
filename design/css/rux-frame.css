@@ -101,3 +101,19 @@
   box-shadow: 0 .25rem .75rem -.25rem var(--rux-shadow);
 }
 @media (prefers-reduced-motion: reduce) { .frame-sticky { transition: none; } }
+
+/* `frame-translucent` is the shared glass-surface recipe for content that
+   should remain visible behind a surface. It blends the active theme's first
+   layer at the shared opacity; a product may set --frame-translucent-color
+   or --frame-translucent-strength for a special surface. Pair with
+   `frame-sticky` when the surface should appear only after content scrolls
+   underneath it. */
+.frame-sticky.frame-translucent[data-stuck] {
+  background-color: color-mix(
+    in srgb,
+    var(--frame-translucent-color, var(--rux-layer-01)) var(--frame-translucent-strength, var(--rux-surface-translucent-opacity-01)),
+    transparent
+  );
+  -webkit-backdrop-filter: blur(.75rem);
+  backdrop-filter: blur(.75rem);
+}

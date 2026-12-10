@@ -1676,6 +1676,28 @@ html:not([data-rux-standalone]) .scheduler-print__grid {
 .scheduler-customer-quote__table { block-size: 200pt; }
 .scheduler-customer-quote__room { block-size: 100%; }
 
+/* The invoice keeps the quote's table and total styling but leaves its
+   payment rows sized to their contents. Its balance is the last figure. */
+.scheduler-customer-invoice__payments {
+  block-size: auto;
+  margin-block-start: 16pt;
+}
+.scheduler-customer-invoice__payments th:first-child { inline-size: 90pt; }
+.scheduler-customer-invoice__payments th:last-child,
+.scheduler-customer-invoice__payments td:last-child { inline-size: 110pt; text-align: end; }
+.scheduler-customer-invoice__payments .scheduler-customer-invoice__total:nth-last-child(3) td,
+.scheduler-customer-invoice__payments .scheduler-customer-invoice__total:nth-last-child(3) th {
+  border-block-start: 2px solid var(--rux-border-strong-01);
+}
+.scheduler-customer-invoice__payments .scheduler-customer-invoice__total th { text-align: end; }
+.scheduler-customer-invoice__payments .scheduler-customer-invoice__total:last-child { font-weight: 600; }
+.scheduler-customer-invoice__note {
+  margin-block-start: 18pt;
+  text-align: center;
+  font-size: 9pt;
+  line-height: 13pt;
+}
+
 /* Under the items, the totals on the trailing edge, and on screen the
    button that adds a line on the leading one. */
 .scheduler-customer-quote__under {

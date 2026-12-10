@@ -91,9 +91,10 @@
    It is a card over the dimmed board, not a sheet stuck to the window: inset
    16px from the header and from every edge, so its corners have a page behind
    them and keep the curve the theme gives them, and so the board it covers is
-   still visible around it. Only the schedule ever fills the board's width; a
-   panel never does, at any size. It keeps its own width where that fits inside
-   the inset and takes what the inset leaves where it does not.
+   still visible around it. It keeps its own width where that fits inside the
+   inset and takes what the inset leaves where it does not. On a phone the
+   editor alone is a sheet instead, as Carbon's side panel is at `sm`: a 16px
+   strip of board beside a form is nothing to read, only a seam.
 
    Carbon's two-class specificity, and then some, to beat the `position: static`
    a panel laid out beside the board is given above. */
@@ -207,12 +208,20 @@
 .scheduler-page[data-takeover]:not([data-takeover="viewer"]) .scheduler-viewer .rux--side-panel {
   display: none;
 }
-/* Below md there is nothing beside a panel to leave room for, so the one in
-   front takes all the inset leaves rather than its own width. */
+/* Below md there is nothing beside a panel to leave room for. The document
+   panel takes all the inset leaves rather than its own width; the editor
+   fills the window under the header, square, down to the home bar, with no
+   shadow, there being nothing beside it to float over. */
 @media (max-width: 41.98rem) {
-  .scheduler-page[data-takeover="editor"] .scheduler-trip .rux--side-panel,
   .scheduler-page[data-takeover="viewer"] .scheduler-viewer .rux--side-panel {
     inline-size: calc(100% - 2 * var(--rux-spacing-05));
+  }
+  .scheduler-page[data-takeover="editor"] .scheduler-trip .rux--side-panel {
+    inset: 3rem 0 0;
+    inline-size: auto;
+    padding-block-end: var(--scheduler-safe-bottom);
+    border-radius: 0;
+    box-shadow: none;
   }
 }
 
@@ -306,6 +315,22 @@
   #scheduler-panel-body .rux--tabs {
     --rux-layout-size-height-sm: var(--rux-layout-size-height-lg);
   }
+  /* The menus on a heading, a day, a contact's tile and a row take the md
+     token, and their reach past the heading's line follows it. */
+  #scheduler-panel-body :is(.scheduler-group__head, .scheduler-panel-section__head, .scheduler-route-day) > .rux--btn--icon-only,
+  #scheduler-panel-body .scheduler-item__menu {
+    --rux-layout-size-height-sm: var(--rux-layout-size-height-md);
+  }
+}
+/* A small link in the editor, as Saved contact beside its label or a file's
+   earlier versions, is a line of 16px type; a box 8px over and under it takes
+   the press, so a finger finds it without the line growing or the focus ring
+   moving off the words. */
+#scheduler-panel-body .rux--link--sm { position: relative; }
+#scheduler-panel-body .rux--link--sm::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--rux-spacing-03)) 0;
 }
 /* THE DOCUMENT PANEL'S HEAD, scoped by `.scheduler-viewer`, the app's box
    around the panel: each rule below is Carbon's own selector with that one

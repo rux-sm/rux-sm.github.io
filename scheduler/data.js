@@ -3734,8 +3734,10 @@
      where it has none, named for a screen reader and on hover, and a need
      `busRow` lacks in the warning colour. The Assign tab's vehicles and the
      Route tab's Summary both wear them. */
-  function needMarks(ids, busRow = null) {
-    const box = el('span', 'scheduler-need-marks');
+  /* With `words`, as the Route Summary has room for, each mark is followed by
+     its name, since a touch screen has no hover to name it. */
+  function needMarks(ids, busRow = null, { words = false } = {}) {
+    const box = el('span', words ? 'scheduler-need-marks scheduler-need-marks--named' : 'scheduler-need-marks');
     const order = editableNeeds().map(r => r.id);
     for (const id of [...ids].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99))) {
       const name = requirementLabel(id);
@@ -3751,7 +3753,16 @@
       const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
       title.textContent = name;
       if (mark instanceof SVGElement) mark.prepend(title); else mark.title = name;
-      box.appendChild(mark);
+      if (words) {
+        // The name says it aloud, so the mark beside it is only drawn.
+        mark.removeAttribute('role');
+        mark.removeAttribute('aria-label');
+        mark.setAttribute('aria-hidden', 'true');
+        if (mark instanceof SVGElement) title.remove(); else mark.removeAttribute('title');
+        const named = el('span', 'scheduler-need-marks__named');
+        named.append(mark, el('span', null, name));
+        box.appendChild(named);
+      } else box.appendChild(mark);
     }
     return box;
   }
@@ -9790,7 +9801,9 @@
           const li = el('li', 'scheduler-route-leg');
           li.appendChild(svgUse('#m-directions_bus', '16', '0 0 32 32'));
           const drive = min == null ? 'not measured' : min < 60 ? `${min} min` : hm(min);
-          li.appendChild(el('span', 'scheduler-route-leg__drive', [from, drive, miles == null ? null : `${Math.round(miles)} mi`]
+          // Where it starts, when said, gives way to an ellipsis before the drive does.
+          if (from) li.appendChild(el('span', 'scheduler-route-leg__from', from));
+          li.appendChild(el('span', 'scheduler-route-leg__drive', [drive, miles == null ? null : `${Math.round(miles)} mi`]
             .filter(Boolean).join(' · ')));
           if (room != null && room < 0) li.appendChild(warnLine('arrives before it leaves'));
           else if (min != null && room != null && room < min) {
@@ -9799,13 +9812,15 @@
           return li;
         };
         // A stop's number, counted down the list from 1 across every day.
-        const rowFor = (st, i, n) => {
+        // `fromName` names where the drive before it starts, for a day that opens on that drive.
+        const rowFor = (st, i, n, fromName = null) => {
           const name = st.place?.name || st.place?.address || 'Stop';
           // A leave on a later day than the arrival carries its weekday.
           const leaveDay = leaveDayOf(st, routeDates(r.leg).from);
           // On a one-day leg a time past midnight carries the next day's.
           const got = late.get(`${i}:arrive`) ?? pastRows(st.date), left = late.get(`${i}:leave`) ?? got;
-          const leaveWord = st.leave && leaveDay && leaveDay !== (st.date ?? routeDates(r.leg).from)
+          const overnight = !!(st.leave && leaveDay && leaveDay !== (st.date ?? routeDates(r.leg).from));
+          const leaveWord = overnight
             ? `${parseISO(leaveDay).toLocaleDateString(undefined, { weekday: 'short' })} ${clock(st.leave)}`
             : left !== got || !st.arrive ? clockOn(st.leave, left) : clock(st.leave);
           const much = st.arrive && st.leave ? `${clockOn(st.arrive, got)} – ${leaveWord}`
@@ -9815,11 +9830,15 @@
           const here = located(st);
           // Under the place, only what happens there: the wait, its kind shown
           // by its mark in place of the words, which stay in the tile's title.
-          const meta = wait ? `Waits ${hm(wait)}${st.dwell ? `, ${DWELL[st.dwell]}` : ''}` : '';
+          /* A stay the bus leaves on a later day is a night there, named
+             Overnight, its wait on a line of its own under the times, which
+             carry the leave's weekday and leave no room beside them. */
+          const waitWords = wait ? `${overnight ? 'Overnight · w' : 'W'}aits ${hm(wait)}` : '';
+          const meta = wait ? `${waitWords}${st.dwell ? `, ${DWELL[st.dwell]}` : ''}` : '';
           const dwellIcon = wait && DWELL_ICON[st.dwell];
           const move = by => { r.list.splice(i + by, 0, r.list.splice(i, 1)[0]); touch(); };
           const row = listRow({
-            name, much, meta: dwellIcon ? `Waits ${hm(wait)}` : meta, lead: String(n), context: true,
+            name, much, meta: dwellIcon ? waitWords : meta, lead: String(n), context: true,
             title: [`Stop ${n}`, name, much, drove ? `${drove} drive` : null, meta,
               here ? null : 'No location, so the drive is measured past it'].filter(Boolean).join(' · '),
             edit: () => openStopDialog(i),
@@ -9835,6 +9854,7 @@
             mark.classList.add('scheduler-route-dwell');
             row.querySelector('.scheduler-item__meta').appendChild(mark);
           }
+          if (overnight && wait) row.classList.add('scheduler-route-stop--overnight');
           // A stop a draft laid out is marked to check until its window is Done.
           if (st.drafted || st.draftChanged) row.classList.add('scheduler-drafted');
           // No location is about the place, so it ends the name's line.
@@ -9843,7 +9863,7 @@
             return [row];
           }
           const room = roomInto(st);
-          return [legLine(null, st.drive, st.miles, room), row];
+          return [legLine(fromName && `From ${fromName}`, st.drive, st.miles, room), row];
         };
         // The leg on to where the group is let off, from the last place on the map.
         const dropLine = () => legLine(null, r.dropDrive, r.dropMiles, RF.dropRoom(routeModel()));
@@ -9882,8 +9902,17 @@
             head.appendChild(el('span', 'scheduler-panel-section__title scheduler-route-day__name',
               `Day ${n + 1} · ${parseISO(d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}`));
             stopsList.body.appendChild(head);
-            if (!daysDrawn++) stopsList.body.appendChild(pickupTile());
-            r.list.forEach((st, i) => { if (dayOf(st) === d) stopsList.body.append(...rowFor(st, i, ++num)); });
+            const firstDay = !daysDrawn++;
+            if (firstDay) stopsList.body.appendChild(pickupTile());
+            /* A later day opens on the drive into its first stop, so that
+               drive names where it starts: the stop before, or the pickup. */
+            let opened = firstDay;
+            r.list.forEach((st, i) => {
+              if (dayOf(st) !== d) return;
+              const before = i ? (r.list[i - 1].place?.name || r.list[i - 1].place?.address) : (r.pickupPlace?.name || r.pickupPlace?.address);
+              stopsList.body.append(...rowFor(st, i, ++num, opened ? null : before || null));
+              opened = true;
+            });
           });
           r.list.forEach((st, i) => { if (!days.includes(dayOf(st))) stopsList.body.append(...rowFor(st, i, ++num)); });
         } else {
@@ -10230,7 +10259,7 @@
         const needs = new Set(routeBuses(r.leg, r.routeId).flatMap(b => needIds(b.needs)));
         if (hotelNeeded()) needs.add('hotel');
         if (editing?.fuelCard) needs.add('fuelCard');
-        needsBox.replaceChildren(...(needs.size ? [needMarks(needs)] : []));
+        needsBox.replaceChildren(...(needs.size ? [needMarks(needs, null, { words: true })] : []));
         // Each day's miles, for the quote calculator the trip opens, and the
         // leg's total, which Estimated miles follows.
         r.dayMiles = fig.dayMiles;

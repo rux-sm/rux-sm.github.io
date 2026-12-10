@@ -304,7 +304,7 @@
     inline-size: var(--rux-layout-size-height-lg);
   }
   #scheduler-panel-body .rux--tabs {
-    --rux-layout-size-height-md: var(--rux-layout-size-height-lg);
+    --rux-layout-size-height-sm: var(--rux-layout-size-height-lg);
   }
 }
 /* THE DOCUMENT PANEL'S HEAD, scoped by `.scheduler-viewer`, the app's box
@@ -487,15 +487,15 @@
    The 16px gap under the tabs is half the strip's own bottom padding, so
    part of the gap travels with it, and half the tab content's, so a focus
    ring on a tab's first control, as Itinerary not needed's switch, is not
-   painted over; the height is the 40px tabs plus the strip's part, because
-   the tabs stretch to the strip's content box. */
+   painted over; the height is the tabs' own, the size class's, plus the
+   strip's part, because the tabs stretch to the strip's content box. */
 #scheduler-panel-body .rux--tabs {
   z-index: 3;
   background: var(--rux-layer-01);
   margin-inline: calc(-1 * var(--rux-spacing-05));
   inline-size: auto;
   padding-block-end: var(--rux-spacing-03);
-  block-size: calc(var(--rux-layout-size-height-md) + var(--rux-spacing-03));
+  block-size: calc(var(--rux-layout-size-height) + var(--rux-spacing-03));
   max-block-size: none;
 }
 /* The tab opens 8px under the strip, the rest of the gap, and ends 48px

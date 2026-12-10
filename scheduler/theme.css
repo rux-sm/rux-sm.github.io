@@ -106,10 +106,6 @@
   --scheduler-tile-hover: var(--rux-layer-accent-hover-01);
   --scheduler-tile-selected: var(--rux-layer-accent-active-01);
 }
-/* Gray 110's tiles carry a 1px line of 8% white inside their edge, a step
-   over the card, so a tile reads as a card on its column one step below it.
-   It is see-through, so it shows over the hover and selected fills too. */
-[data-theme="g110"] { --scheduler-tile-edge: inset 0 0 0 1px rgb(255 255 255 / 8%); }
 /* The bus head's readings, bus-head.js's: the primary ink while normal,
    the status palette's warning when low or idling too long and its error
    when critical, and its green for a moving bus's speed. */

@@ -79,14 +79,31 @@ button.games-pk-slot--awaited { cursor: pointer; }
 .games-pk-words { margin-block-start: var(--rux-spacing-05); }
 .games-pk-words:empty { display: none; }
 
-/* A SAVE'S ROW: its game's cover, its name, its trainer's and its
-   progress. Under 56rem the row is the cover and the name alone, as the
-   rows across the top are. */
+/* A GAME'S ROW: its cover, its name and the time played; a game with no
+   save is faded. The chosen game's saves stand under it, lined up with its
+   name, the one open in the text's colour and ticked. Under 56rem the row
+   is the cover and the name alone, as the rows across the top are, a game
+   with no save is left out and a game's saves are a menu from its tile. */
+.games-pk-game { flex-direction: column; }
 .games-pk-save { padding-block: var(--rux-spacing-04); }
 .games-pk-save__cover { flex: none; inline-size: 3.5rem; }
+.games-pk-game--none .games-pk-save { cursor: default; }
+.games-pk-game--none .games-pk-save:hover { background: transparent; }
+.games-pk-game--none .games-pk-save__cover { opacity: .35; }
+.games-pk-game--none .games-list__name { color: var(--rux-text-secondary); }
+.games-pk-game__saves { list-style: none; margin: 0; padding: 0 var(--rux-spacing-03) var(--rux-spacing-03) calc(var(--rux-spacing-03) + 3.5rem); }
+.games-pk-game__save { display: flex; align-items: flex-start; gap: var(--rux-spacing-03); inline-size: 100%; min-block-size: var(--rux-layout-size-height-sm); padding: var(--rux-spacing-03); border: 0; background: transparent; color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); text-align: start; cursor: pointer; outline: 2px solid transparent; outline-offset: -2px; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-pk-game__save:hover { background: var(--rux-background-hover); }
+.games-pk-game__save:focus-visible { outline-color: var(--rux-focus); }
+.games-pk-game__save:disabled { cursor: default; color: var(--rux-text-disabled); }
+.games-pk-game__save svg { flex: none; margin-block-start: .125rem; visibility: hidden; fill: currentColor; }
+.games-pk-game__save[aria-pressed="true"] { color: var(--rux-text-primary); }
+.games-pk-game__save[aria-pressed="true"] svg { visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .games-pk-game__save { transition: none; } }
 @media (max-width: 55.98rem) {
   .games-pk-picker .games-pk-save { padding-block: var(--rux-spacing-03); }
   .games-pk-save .games-pk-save__cover { inline-size: 2rem; }
+  .games-pk-game__saves, .games-pk-game--none { display: none; }
 }
 
 /* A BANK'S ROW shows a mark in its picture's place, on the pane with no

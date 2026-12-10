@@ -40,9 +40,9 @@ is said again on the trainer card.
   not touched and it works on a phone, where no helper swaps saves. Save
   keeps the card as it stood among its copies before writing it, as every
   write keeps the save first.
-- **On a phone the games stay one row across,** cover and name, and the
-  chosen game's saves are a menu from its tile, because a list under a
-  tile does not fit a row across.
+- **On a phone the games stay one row across,** cover and name, a game
+  with no save left out, and a game's saves are a menu from its tile,
+  because a list under a tile does not fit a row across.
 
 ## Questions
 
@@ -50,12 +50,7 @@ None open.
 
 ## Tasks
 
-- [ ] The left pane as Games: every Pokémon game in the Library in the
-      order above, its cover, name and line, a game with no save faded;
-      the trainer card without the game and time.
-- [ ] Under the chosen game, its saves, the one in use ticked; picking
-      one opens it where it is, and a Save writes the save that is open.
-- [ ] On a phone, the chosen game's saves as a menu from its tile.
-- [ ] Check in Chrome on :8641 with Platinum's three saves, a game with
-      no save, and a trade between two saves; then move the left pane's
-      decision into `games-pokemon.md` and delete this plan.
+- [ ] Save a change to a save that is out, and trade between a save that
+      is out and another game's, each checked in Chrome on :8641 against
+      Supabase's rows; then move the left pane's decisions into
+      `games-pokemon.md` and delete this plan.

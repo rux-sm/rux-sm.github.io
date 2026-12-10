@@ -42,6 +42,7 @@
 <symbol id="i-chevron--down" viewBox="0 0 16 16"><path d="M8 11 3 6 3.7 5.3 8 9.6 12.3 5.3 13 6z" style="fill:var(--rux-icon-path-1)"/></symbol>
 <symbol id="i-chevron--left" viewBox="0 0 16 16"><path d="M5 8 10 3 10.7 3.7 6.4 8 10.7 12.3 10 13z" style="fill:var(--rux-icon-path-1)"/></symbol>
 <symbol id="i-chevron--right" viewBox="0 0 16 16"><path d="M11 8 6 13 5.3 12.3 9.6 8 5.3 3.7 6 3z" style="fill:var(--rux-icon-path-1)"/></symbol>
+<symbol id="i-checkmark" viewBox="0 0 20 20"><path d="M8 13.2 3.6 8.8 2.7 9.7 7.1 14.1 8 15 16.5 6.5 15.6 5.6z" style="fill:var(--rux-icon-path-1)"/><path d="M15.6 5.6 8 13.2 3.6 8.8 2.7 9.7 7.1 14.1 8 15 16.5 6.5 15.6 5.6z" style="fill:var(--rux-icon-path-2)"/></symbol>
 <symbol id="i-checkmark--filled" viewBox="0 0 16 16"><path d="M8,1C4.1,1,1,4.1,1,8c0,3.9,3.1,7,7,7s7-3.1,7-7C15,4.1,11.9,1,8,1z M7,11L4.3,8.3l0.9-0.8L7,9.3l4-3.9l0.9,0.8L7,11z" style="fill:var(--rux-icon-path-1)"/><path d="M7,11L4.3,8.3l0.9-0.8L7,9.3l4-3.9l0.9,0.8L7,11z" data-icon-path="inner-path" opacity="0" style="fill:var(--rux-icon-path-2,var(--rux-icon-inner,none));opacity:1"/></symbol>
 <symbol id="i-checkmark--outline" viewBox="0 0 32 32"><path d="M14 21.414 9 16.413 10.413 15 14 18.586 21.585 11 23 12.415 14 21.414z" style="fill:var(--rux-icon-path-1)"/><path d="M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2Zm0,26A12,12,0,1,1,28,16,12,12,0,0,1,16,28Z" style="fill:var(--rux-icon-path-2)"/></symbol>
 <symbol id="i-close" viewBox="0 0 32 32"><path d="M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z" style="fill:var(--rux-icon-path-1)"/></symbol>
@@ -189,13 +190,14 @@
              and the chosen Pokémon. -->
         <div class="games-library games-library--mac" id="games-library" aria-busy="true">
           <div class="games-body">
-            <!-- The saves: a row for each main game's save, its party's first
-                 Pokémon beside its name over its trainer and the time played.
-                 Then the banks, each with how many Pokémon it keeps. Under
-                 56rem it is one row across, over the boxes. -->
-            <nav class="games-picker games-pk-picker" aria-label="Saves and banks">
+            <!-- The games: a row for each main Pokémon game in the Library,
+                 its cover beside its name and the time played, and the
+                 chosen game's saves under it. Then the banks, each with how
+                 many Pokémon it keeps. Under 56rem it is one row across,
+                 over the boxes. -->
+            <nav class="games-picker games-pk-picker" aria-label="Games and banks">
               <section class="games-picker__group" aria-labelledby="games-pk-saves-h">
-                <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-pk-saves-h">Saves</h2></div>
+                <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-pk-saves-h">Games</h2></div>
                 <ul class="games-lists" role="list" id="games-pk-saves" aria-labelledby="games-pk-saves-h"></ul>
               </section>
               <section class="games-picker__group" aria-labelledby="games-pk-banks-h">

@@ -74,8 +74,10 @@
   const BANK_BOXES = 200;
   // Each game by the name PKHeX gives it, which says where it gives a
   // Pokémon; Blue is Green's, as PKHeX keeps the Blue sold outside Japan.
-  const CODES = { Red: 'RD', Blue: 'GN', Yellow: 'YW', Gold: 'GD', Silver: 'SI', Crystal: 'C', Ruby: 'R', Sapphire: 'S', Emerald: 'E',
-    FireRed: 'FR', LeafGreen: 'LG', Diamond: 'D', Pearl: 'P', Platinum: 'Pt', HeartGold: 'HG', SoulSilver: 'SS',
+  // They stand in the order the games came out, which the left pane lists
+  // them in.
+  const CODES = { Red: 'RD', Blue: 'GN', Yellow: 'YW', Gold: 'GD', Silver: 'SI', Crystal: 'C', Ruby: 'R', Sapphire: 'S',
+    FireRed: 'FR', LeafGreen: 'LG', Emerald: 'E', Diamond: 'D', Pearl: 'P', Platinum: 'Pt', HeartGold: 'HG', SoulSilver: 'SS',
     Black: 'B', White: 'W', 'Black 2': 'B2', 'White 2': 'W2', X: 'X', Y: 'Y' };
   // The games that trade with each other, as the engine groups them: the
   // Time Capsule joins the Game Boy games, and each later generation
@@ -152,10 +154,14 @@
   const words = text => { $('games-pk-words').textContent = text; };
 
   // THE SAVES. Each is its file in Supabase, its bytes as the page opened
-  // them, its game's name, and once the engine has read it, the engine's
-  // save and what it says of it; one the engine reads none of has neither
-  // and is listed as not readable.
+  // them, its game's name and the game in the Library, its name in the
+  // game's Save list and its note, `card` the id of the card it is where it
+  // is out and null for the one in use, and once the engine has read it,
+  // the engine's save and what it says of it; one the engine reads none of
+  // has neither and is listed as not readable. `listed` is every Pokémon
+  // game in the Library, in `CODES`'s order, each `{ game, entry }`.
   let saves = [];
+  let listed = [];
   let chosen = null;      // the save shown
   let stop = PARTY;       // its box shown, PARTY for its party
   // THE BANKS as they stand on the page, each `{ id, name, boxes, position }`,
@@ -333,38 +339,82 @@
     return { lines, saveChanged: s.changed, bank: b, dirty: lines.length > 0 };
   }
 
-  // THE LEFT: the saves, then the banks. A save's row is its game's cover,
-  // its name, its trainer and ID, then its badges, time and Pokémon caught;
-  // its player and party are on its trainer card. The cover is made once
-  // and kept, so a row drawn again does not fetch or fade it in again.
-  function saveRow(s) {
-    const li = el('li', 'games-lists__row');
+  // THE LEFT: the games, then the banks. A game's row is its cover, its
+  // name and a line: the time played of the save in use, with how many saves
+  // it has where it has more than one; a game with no save is faded and
+  // says so. The chosen game's saves stand under it where it has more than
+  // one, the one open ticked, each with its note. A game's cover is made
+  // once and kept, so a row drawn again does not fetch or fade it in again.
+  const covers = new Map();
+  const savesOf = game => saves.filter(s => s.game === game);
+  // What a save is called: its game, and its name in the Save list where
+  // its game has more than one.
+  const titleOf = s => (savesOf(s.game).length > 1 ? `${s.game}, ${s.name}` : s.game);
+  function gameRow({ game, entry }) {
+    const li = el('li', 'games-lists__row games-pk-game');
+    const its = savesOf(game);
+    const lead = its.find(s => !s.card) ?? its[0];
     const b = el('button', 'games-list games-pk-save');
     b.type = 'button';
-    b.setAttribute('aria-pressed', String(s === chosen));
+    b.setAttribute('aria-pressed', String(chosen?.game === game));
     const cover = el('span', 'games-pk-save__cover');
-    if (s.entry) cover.append(s.cover ??= R.cover(s.entry, 'games-cover-art'));
+    if (!covers.has(game)) covers.set(game, R.cover(entry, 'games-cover-art'));
+    cover.append(covers.get(game));
     const main = el('span', 'games-row__main');
-    main.append(el('span', 'games-list__name', s.game));
+    main.append(el('span', 'games-list__name', game), el('span', 'games-row__sub',
+      !lead ? 'No save yet' : !lead.open ? 'Not readable'
+        : `${its.length > 1 ? `${its.length} saves · ` : ''}${time(lead.info)}`));
     b.append(cover, main);
-    if (!s.open) {
-      main.append(el('span', 'games-row__sub', 'Not readable'));
+    li.append(b);
+    if (!lead?.open) {
       b.disabled = true;
-      li.append(b);
+      li.classList.add('games-pk-game--none');
       return li;
     }
-    const t = s.open.trainer();
-    const c = s.open.card();
-    main.append(el('span', 'games-row__sub', `${t.name} · ID ${String(t.id).padStart(5, '0')}`));
-    const badges = c.earned?.filter(x => x.earned).length;
-    main.append(el('span', 'games-row__sub', [
-      badges != null && `${badges} ${badges === 1 ? 'badge' : 'badges'}`, time(s.info), c.caught != null && `${c.caught} caught`,
-    ].filter(Boolean).join(' · ')));
-    b.addEventListener('click', () => choose(s));
-    li.append(b);
+    b.addEventListener('click', () => {
+      if (narrow.matches && its.length > 1) openSavesMenu(its, b);
+      else if (chosen?.game !== game) choose(lead);
+    });
+    if (chosen?.game === game && its.length > 1) {
+      const list = el('ul', 'games-pk-game__saves');
+      list.setAttribute('role', 'list');
+      list.append(...its.map(x => {
+        const row = el('li');
+        const pick = el('button', 'games-pk-game__save');
+        pick.type = 'button';
+        pick.setAttribute('aria-pressed', String(x === chosen));
+        pick.append(icon('#i-checkmark', 16));
+        const words = el('span', 'games-row__main');
+        words.append(el('span', 'games-pk-game__name', x.name), ...(x.note ? [el('span', 'games-row__sub', x.note)] : []));
+        pick.append(words);
+        if (x.open) pick.addEventListener('click', () => { if (x !== chosen) choose(x); });
+        else { pick.disabled = true; words.append(el('span', 'games-row__sub', 'Not readable')); }
+        row.append(pick);
+        return row;
+      }));
+      li.append(list);
+    }
     return li;
   }
-  const drawSaves = () => $('games-pk-saves').replaceChildren(...saves.map(saveRow));
+  const drawSaves = () => $('games-pk-saves').replaceChildren(...listed.map(gameRow));
+  // Under 56rem the games are one row across, where no list fits under a
+  // tile, so a game with more than one save offers them as a menu from its
+  // tile, the one open ticked.
+  const narrow = window.matchMedia('(max-width: 55.98rem)');
+  function openSavesMenu(its, trigger) {
+    const menu = $('games-pk-box-menu');
+    menu.dataset.side = 'saves';
+    menu.classList.add('rux--menu--with-selectable-items');
+    menu.setAttribute('aria-label', its[0].game);
+    menu.replaceChildren(...its.map(x => {
+      const li = menuItem(menu, x.name, () => { if (x !== chosen) choose(x); }, { off: !x.open });
+      li.setAttribute('role', 'menuitemradio');
+      li.setAttribute('aria-checked', String(x === chosen));
+      if (x === chosen) li.firstChild.append(icon('#i-checkmark', 16));
+      return li;
+    }));
+    window.Rux.menu.open(menu, trigger);
+  }
   function bankRow(k) {
     const li = el('li', 'games-lists__row');
     const b = el('button', 'games-list');
@@ -462,7 +512,7 @@
     if (chosen) {
       const s = saveChanges();
       const newInSave = new Set([...s.added, ...s.moved, ...s.edits].map(x => `${x.box}/${x.slot}`));
-      drawBox('save', stop === PARTY ? 'Party' : chosen.info.boxes[stop], chosen.game, (p, n) => newInSave.has(`${stop}/${n}`));
+      drawBox('save', stop === PARTY ? 'Party' : chosen.info.boxes[stop], titleOf(chosen), (p, n) => newInSave.has(`${stop}/${n}`));
     }
     $('games-pk-banks').replaceChildren(...banks.map(bankRow));
     drawFoot(c);
@@ -883,6 +933,7 @@
     const menu = $('games-pk-box-menu');
     if (window.Rux.menu.isOpen(menu) && menu.dataset.side === side) { window.Rux.menu.close(menu); return; }
     menu.dataset.side = side;
+    menu.classList.remove('rux--menu--with-selectable-items');
     const party = stop === PARTY;
     const empty = !shown[side].some(Boolean);
     const items = side === 'bank' ? [
@@ -903,7 +954,7 @@
       menuItem(menu, 'Put in a Showdown set', openSet),
       menuItem(menu, 'Put in a Pokémon file', () => $('games-pk-file').click()),
     ];
-    menu.setAttribute('aria-label', side === 'bank' ? bank.name : chosen.game);
+    menu.setAttribute('aria-label', side === 'bank' ? bank.name : titleOf(chosen));
     menu.replaceChildren(...items);
     window.Rux.menu.open(menu, trigger);
   }
@@ -1098,7 +1149,7 @@
       if (!s.open) continue;
       for (const box of [PARTY, ...s.info.boxes.keys()]) {
         (box === PARTY ? s.open.party() : s.open.box(box)).forEach((p, slot) => {
-          if (p) everyone.push({ p, save: s, box, slot, where: `${s.game} · ${box === PARTY ? 'Party' : s.info.boxes[box]}`, moves: () => s.open.detail(box, slot).moves ?? [] });
+          if (p) everyone.push({ p, save: s, box, slot, where: `${titleOf(s)} · ${box === PARTY ? 'Party' : s.info.boxes[box]}`, moves: () => s.open.detail(box, slot).moves ?? [] });
         });
       }
     }
@@ -1159,7 +1210,7 @@
   // THE BAR AT THE FOOT: the save's name over what waits, or its trainer
   // and the time played.
   function drawFoot(c) {
-    $('games-foot-name').textContent = chosen?.game ?? bank.name;
+    $('games-foot-name').textContent = chosen ? titleOf(chosen) : bank.name;
     const n = c.lines.length;
     $('games-foot-by').textContent = said ?? (n ? `${n} change${n === 1 ? '' : 's'} not saved` : chosen ? `${chosen.info.trainer} · ${time(chosen.info)}` : '');
     $('games-pk-save').disabled = busy || !c.dirty;
@@ -1289,7 +1340,7 @@
     $('games-pk-art').replaceChildren();
     const player = el('div', 'games-pk-card__player');
     const told = el('div', 'games-pk-card__lines');
-    told.append(...[`ID ${String(t.id).padStart(5, '0')}`, `${chosen.game} · ${time(chosen.info)}`,
+    told.append(...[`ID ${String(t.id).padStart(5, '0')}`,
       c.money != null && `₽${c.money.toLocaleString('en-US')}`,
       c.seen != null && `Caught ${c.caught} · Seen ${c.seen}`].filter(Boolean).map(line => el('div', '', line)));
     const top = el('div', 'games-pk-card__top');
@@ -2068,7 +2119,7 @@
   // A save written in three steps, so a trade checks both saves before it
   // keeps either and keeps both before it writes either: `readySave` looks at
   // the save and reads the new one back, from `open`, the save as changed;
-  // `keepSave` keeps the save as it stood as a card; `putSave` writes the new one.
+  // `keepSave` keeps the save as it stood; `putSave` writes the new one.
   async function readySave(s, tell, open = s.open) {
     const emulator = emulatorOf(await R.emulators(), s.file.path);
     const onMac = emulator && await carries();
@@ -2082,8 +2133,11 @@
     if (!sameAs(again, open)) { again.close(); throw new Error(`The new ${s.game} did not read back the same, so nothing was written.`); }
     return { s, open, bytes, again, sha1: await sha1Of(bytes), emulator: onMac ? emulator : null };
   }
+  // A card out keeps itself as it stood among its file's copies, which the
+  // write below adds to; the save in use is kept as a card of its own.
   async function keepSave(w, tell) {
     const { s } = w;
+    if (s.card) return;
     tell(`Keeping ${s.game} as it stood.`);
     w.card = await R.carry.keepCard([{ path: s.file.path, sha1: s.file.sha1, size: s.file.size, saved: s.file.saved_at, mac: s.file.mac }], cardName());
   }
@@ -2122,7 +2176,7 @@
   }
   async function save(tell) {
     const c = changes();
-    if (c.saveChanged) owed = { game: chosen.game, ...await writeSave(chosen, tell) };
+    if (c.saveChanged) owed = { game: titleOf(chosen), ...await writeSave(chosen, tell) };
     if (c.bank.banks || c.bank.added.length || c.bank.out.length || c.bank.moved.length) {
       tell('Writing the bank.');
       try { await writeBank(c.bank); } catch (error) {
@@ -2151,7 +2205,8 @@
       return li;
     }));
     $('games-pk-save-note').textContent = owed ? 'The save is written. The bank is not yet.'
-      : c.saveChanged ? `${chosen.game} as it stands is kept first, as a card in its game’s Save list.`
+      : c.saveChanged ? chosen.card ? `${titleOf(chosen)} as it stands is kept first, among its earlier copies.`
+        : `${chosen.game} as it stands is kept first, as a card in its game’s Save list.`
         : 'Only the bank changes. No save is written.';
     $('games-pk-undo').disabled = Boolean(owed);
     window.Rux.modal.open(dialog, $('games-pk-save'));
@@ -2224,7 +2279,7 @@
     const boxes = [...(other.info.party ? [[PARTY, 'Party']] : []), ...other.info.boxes.map((name, n) => [n, name])];
     const held = offered(other, trading.box);
     if (trading.slot == null || !held.some(([n]) => n === trading.slot)) trading.slot = held[0]?.[0] ?? null;
-    const [saveItem, saveSelect] = selectBox('Trade with', [[null, others.map((o, n) => [n, `${o.game}, ${o.info.trainer}`])]], others.indexOf(other));
+    const [saveItem, saveSelect] = selectBox('Trade with', [[null, others.map((o, n) => [n, `${titleOf(o)}, ${o.info.trainer}`])]], others.indexOf(other));
     const [boxItem, boxSelect] = selectBox('From', [[null, boxes]], trading.box);
     const [monItem, monSelect] = selectBox('For', [[null, held.length ? held : [['', 'No Pokémon here']]]], trading.slot ?? '');
     monSelect.disabled = !held.length;
@@ -2333,8 +2388,8 @@
   // THE START. On a Mac the saves are carried first, so the page reads each
   // as it was last played. Then the files, the pictures' fingerprints, the
   // banks and the engine are asked for together; each save is read as its
-  // bytes arrive; the rows are in the games' order, a generation after the
-  // one before.
+  // bytes arrive, the one in use of each game and each of its cards out;
+  // the games are listed in the order they came out.
   async function start() {
     words('Reading the saves.');
     const engine = R.pokemon.start((loaded, total) => {
@@ -2347,12 +2402,30 @@
       await Promise.all([...names].map(name => R.carry.run(name).catch(error => console.error(error))));
     }
     const games = await R.data.games();
-    const rows = await R.data.files('saves/');
+    const [rows, away, cards] = await Promise.all([R.data.files('saves/'), R.data.files('cards/'), R.data.cards()]);
     const titleIds = await R.data.titleIds(rows);
-    const files = rows
+    const order = Object.keys(CODES);
+    const place = game => (order.includes(game) ? order.indexOf(game) : order.length);
+    const named = new Map();
+    for (const entry of games) {
+      const game = R.pokemon.gameName(entry.title);
+      if (game && !named.has(game)) named.set(game, entry);
+    }
+    listed = [...named].map(([game, entry]) => ({ game, entry })).sort((a, b) => place(a.game) - place(b.game) || a.game.localeCompare(b.game));
+    const cardOf = entry => cards.find(c => c.inserted && c.system === entry.system && c.game === entry.title);
+    const inUse = rows
       .filter(f => isSave(f.path))
       .map(f => ({ file: f, ...gameOf(f.path, games, all.systems, titleIds) }))
-      .filter(s => s.game);
+      .filter(s => s.game)
+      .map(s => ({ ...s, card: null, name: cardOf(s.entry)?.name ?? 'Save 1', note: cardOf(s.entry)?.note ?? null }));
+    // A card out is the save file among its files, read as the one in use is.
+    const out = cards.filter(c => !c.inserted && !c.binned_at).sort((a, b) => b.created_at.localeCompare(a.created_at)).flatMap(c => {
+      const at = `cards/${c.id}/`;
+      const file = away.find(f => f.path.startsWith(at) && isSave(f.path.slice(at.length)));
+      const s = file && gameOf(file.path.slice(at.length), games, all.systems, titleIds);
+      return s?.game ? [{ file, ...s, card: c.id, name: c.name, note: c.note ?? null }] : [];
+    });
+    const files = [...inUse, ...out];
     pictures = await pictured;
     await engine;
     words('Reading the saves.');
@@ -2364,11 +2437,11 @@
       const info = open.info();
       return { ...s, bytes, open, info, names: [...info.boxes], at: optionsOf(open), lead: info.party ? open.party()[0] : null };
     }));
-    saves.sort((a, b) => (a.info?.generation ?? 99) - (b.info?.generation ?? 99) || a.game.localeCompare(b.game));
+    saves.sort((a, b) => place(a.game) - place(b.game));
     await banked;
     drawSaves();
     $('games-library').removeAttribute('aria-busy');
-    const first = saves.find(s => s.open);
+    const first = saves.find(s => s.open && !s.card) ?? saves.find(s => s.open);
     words(first ? '' : saves.length ? 'None of the Pokémon saves could be read.'
       : 'No Pokémon save is carried yet. Play a Pokémon game from the Library, and its save is here once it is carried.');
     $('games-pk-boxes').hidden = !first && !mons.length;

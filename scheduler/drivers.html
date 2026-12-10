@@ -435,6 +435,9 @@
             <button id="scheduler-driver-tab-send" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="scheduler-driver-panel-send" tabindex="-1">
               <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Trips</span></div>
             </button>
+            <button id="scheduler-driver-tab-page" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="scheduler-driver-panel-page" tabindex="-1">
+              <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Page</span></div>
+            </button>
             <button id="scheduler-driver-tab-documents" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="scheduler-driver-panel-documents" tabindex="-1">
               <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Documents</span></div>
             </button>
@@ -781,13 +784,13 @@
             <div class="scheduler-send">
               <!-- A row for each of the driver's trips, its switch saved as it
                    is flipped, then the message to copy to them. driver-send.js
-                   draws the rows and writes the message; the driver's page
-                   redraws after each save. -->
+                   draws the rows and writes the message; the driver's page on
+                   the Page tab redraws after each save. -->
               <div class="scheduler-send__work" id="scheduler-send" hidden>
                 <!-- The driver's link in Carbon's single-line code snippet with
                      the copy button, a link that opens their page as they see
                      it, and an overflow menu for replacing or revoking it. It heads the
-                     work's column, so the driver's page starts level with it. -->
+                     tab. -->
                 <div class="scheduler-maintenance-link" id="scheduler-leg-link" hidden>
                   <div class="scheduler-maintenance-link__bar">
                     <div class="rux--snippet rux--snippet--single">
@@ -866,19 +869,23 @@
                   <p class="rux--type-body-compact-01 scheduler-send__note" id="scheduler-send-copied" role="status"></p>
                 </section>
               </div>
-
-              <!-- The driver's page, at the width it has on a phone and in the
-                   Gray 100 its own pages keep whatever theme this app wears,
-                   drawn by share/driver.js: the screen the driver would be on.
-                   It shows while the driver has a link. -->
-              <aside class="scheduler-send__preview" id="scheduler-send-preview" aria-labelledby="scheduler-send-preview-h" hidden>
-                <h2 class="rux--type-heading-compact-02" id="scheduler-send-preview-h">Their page</h2>
-                <div class="scheduler-leg-staff" data-theme="g100">
-                  <div class="scheduler-driver-screen" id="scheduler-driver-screen"></div>
-                </div>
-              </aside>
             </div>
           </div>
+        </div>
+
+        <!-- The driver's page, as a phone shows it and in the Gray 100 its
+             own pages keep whatever theme this app wears, drawn by
+             share/driver.js: the screen the driver would be on, redrawn as
+             a trip is switched on the Trips tab. It shows while the driver
+             has a link; driver-send.js reads it as the tab opens. -->
+        <div class="rux--tab-content" role="tabpanel" id="scheduler-driver-panel-page" aria-labelledby="scheduler-driver-tab-page" tabindex="0" hidden>
+          <p class="rux--type-body-compact-01 scheduler-send__note" id="scheduler-send-preview-none" hidden>No link yet. Switch on a trip on the Trips tab to make one.</p>
+          <aside class="scheduler-send__preview" id="scheduler-send-preview" aria-labelledby="scheduler-send-preview-h" hidden>
+            <h2 class="rux--type-heading-compact-02" id="scheduler-send-preview-h">Their page</h2>
+            <div class="scheduler-leg-staff" data-theme="g100">
+              <div class="scheduler-driver-screen" id="scheduler-driver-screen"></div>
+            </div>
+          </aside>
         </div>
 
         <!-- Read only here: a document is uploaded and edited on the

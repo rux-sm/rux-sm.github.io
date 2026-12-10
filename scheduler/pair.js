@@ -327,10 +327,15 @@
       btn.hidden = !recordId || !window.SchedulerTeamChat;
     };
 
-    // Cancel and Save stack on a phone, as Carbon's stacked button set does.
+    // A page's Cancel and Save stack on a phone, as Carbon's stacked button
+    // set does. A set in the record panel, narrower than a phone, is stacked
+    // in its markup.
     const narrow = matchMedia('(max-width: 41.98rem)');
-    const stackButtons = () => document.querySelector('.scheduler-pair-buttons')
-      ?.classList.toggle('rux--btn-set--stacked', narrow.matches);
+    const stackButtons = () => {
+      for (const set of document.querySelectorAll('.scheduler-pair-buttons')) {
+        if (!set.closest('.scheduler-record')) set.classList.toggle('rux--btn-set--stacked', narrow.matches);
+      }
+    };
     stackButtons();
     narrow.addEventListener('change', stackButtons);
 

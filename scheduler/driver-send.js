@@ -6,13 +6,13 @@
    each on or off the driver's page. A switch
    saves as it is flipped, so the driver's link always shows what the
    toggles say, and a trip still being worked out stays off it until it is
-   switched on; a new trip starts off. The driver's own page, drawn beside
-   the list by share/driver.js, redraws after each save, so staff read what
-   the driver will read.
+   switched on; a new trip starts off. The driver's own page, drawn on the
+   record's Page tab by share/driver.js, redraws after each save, so staff
+   read what the driver will read.
 
    drivers.js says which driver the record holds, when it loads and after
-   each save, and the tab reads that driver's trips and link when it is next
-   open; drivers.html?id=<id>#send
+   each save, and the Trips and Page tabs read that driver's trips and link
+   when one is next open; drivers.html?id=<id>#send
    opens the record on this tab, as the board's Send trips does. It also
    says the time off on the record and whether Inactive is picked, as they
    stand before Save, and each trip either would leave without the driver
@@ -247,6 +247,7 @@
     offerMark();
     $('scheduler-leg-link').hidden = !link;
     $('scheduler-send-preview').hidden = !link;
+    $('scheduler-send-preview-none').hidden = !!link;
     $('scheduler-send-preview-h').textContent = `${nameOf(driver)}'s page`;
     if (link) {
       $('scheduler-leg-link-url').textContent = PUBLIC + encodeURIComponent(link.token);
@@ -400,6 +401,7 @@
     $('scheduler-send').hidden = true;
     $('scheduler-leg-link').hidden = true;
     $('scheduler-send-preview').hidden = true;
+    $('scheduler-send-preview-none').hidden = true;
     const [share] = await Promise.all([client.rpc('get_driver_schedule_share_for_driver', { p_driver_id: id }), loadLegs()]);
     if (driver?.id !== id) return;
     if (share.error) { page.say('error', "The driver's link didn't load", 'Try again.', open); return; }
@@ -422,16 +424,17 @@
   }
   // The Google account a Messages link opens in, read before the record's driver is.
   init(client);
-  const tab = $('scheduler-driver-tab-send');
+  // The Trips tab and the Page tab both show what one read finds.
+  const tabs = [$('scheduler-driver-tab-send'), $('scheduler-driver-tab-page')];
   let stale = true;   // the record's driver has not been read since it was last said
   const show = () => {
-    if (!driver || !stale || tab.getAttribute('aria-selected') !== 'true') return;
+    if (!driver || !stale || !tabs.some(t => t.getAttribute('aria-selected') === 'true')) return;
     stale = false;
     open();
   };
   /* drivers.js says which driver the record holds, when it loads and after
      each save. A save can change the name and the language the message is
-     written in, or set the driver Inactive, so the tab reads again. */
+     written in, or set the driver Inactive, so the tabs read again. */
   document.addEventListener('scheduler:driver-loaded', e => {
     driver = e.detail?.id ? e.detail : null;
     const to = chat(driver?.texting_url);
@@ -439,7 +442,7 @@
     stale = true;
     show();
   });
-  tab.closest('[role="tablist"]').addEventListener('rux:tab-selected', show);
+  tabs[0].closest('[role="tablist"]').addEventListener('rux:tab-selected', show);
   document.addEventListener('scheduler:driver-away', e => {
     away = e.detail;
     if (!$('scheduler-send').hidden) drawList();

@@ -34,7 +34,7 @@ everywhere as its type and number. `buses.html` forwards to it.
 `drivers.html` lists every driver, each licence and medical card opening its
 paper or upload and flagged within 30 days, and opens one at `drivers.html?id=` in a panel beside the list:
 details, photo, time off, the drivers they are kept apart from, which the board
-warns of on one trip, a Trips tab and a Documents tab. A driver is set Inactive, never
+warns of on one trip, a Trips tab, a Page tab with the driver's page as they see it, and a Documents tab. A driver is set Inactive, never
 deleted, and the schedule link is made on the record's Trips tab. A trip in a
 driver's list opens on the board through `./?trip=<id>&date=<day>`.
 
@@ -125,7 +125,7 @@ Accept and Decline at its foot; a cancelled leg stays until its day passes, and 
 trips again on return and before Accept. Staff see the same schedule inside the app at `maintenance.html`,
 from the side nav, where a bar's details also open its trip, and they copy the public link to send and replace it when it has gone further
 than it should, and a driver's page on the Trips tab of the driver's record, `drivers.html?id=<id>#send`,
-where the driver's upcoming trips are listed and a switch for each, saved as it is flipped, says what their page shows, and they copy the message and replace or revoke the link.
+where the driver's upcoming trips are listed and a switch for each, saved as it is flipped, says what their page shows, and they copy the message and replace or revoke the link; the record's Page tab shows that page.
 
 Staff can also work the schedule from the Claude app, which asks the
 `scheduler-connector` Edge Function, with its source in `connector/`. It reads the live tables and writes no trip: a trip Claude

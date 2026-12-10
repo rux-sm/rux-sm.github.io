@@ -10612,9 +10612,10 @@
       editing.coBefore = null;
       editing.reliefBefore = null;
       askQuoteRates();
-      // The quote's lines, a row each in one card as the Billing card's
-      // steps are, with Add line under it.
-      const lineLayer = el('div', 'rux--layer-two');
+      /* The quote's lines, a row each in one card as the Billing card's
+         steps are, with Add line under it, inside the Estimate's frame,
+         whose layer the card stands a step off. */
+      const lineLayer = el('div');
       const lineCard = el('div', 'rux--tile scheduler-billing-steps');
       lineLayer.appendChild(lineCard);
       const lineList = rowList();
@@ -10785,7 +10786,10 @@
       ], 'Quote options'));
       const linesBody = el('div', 'rux--stack-vertical rux--stack-scale-3');
       linesBody.append(deadBox, lineLayer, lineList.list, linesParted, quotedRow);
-      billingViews.quote.appendChild(section('Estimate', linesBody, quoteMenu));
+      /* Each Billing section is framed as the Details tab's are: a tile
+         under its heading, holding its rows as tiles of the next layer and
+         its add under them. */
+      billingViews.quote.appendChild(section('Estimate', fieldTile(linesBody), quoteMenu));
       // A kind's saved PDFs, each a button, which the section they belong to ends with.
       const paperButtons = (labels, shown) => {
         const docs = (trip.trip_documents || []).filter(doc => labels.includes(String(doc.label || '').toLowerCase()));
@@ -11100,7 +11104,7 @@
         fromSamsara.addEventListener('click', getFromSamsara);
         milesBody.insertBefore(fromSamsara, milesBody.children[1] ?? null);
       }
-      const milesSection = section('Miles', milesBody);
+      const milesSection = section('Miles', fieldTile(milesBody));
 
 
       /* THE BILLING TILE: a row for each step, in the ladder's order, Quote
@@ -11204,11 +11208,12 @@
       redrawPayments = drawMoney;
       redrawContract = drawBilling;
 
-      billingViews.quote.appendChild(section('Sent and signed', quoteSteps));
+      // Sent and signed are the estimate's own steps, a card under its lines in its frame.
+      linesBody.appendChild(quoteSteps);
       const poPapers = paperButtons(['po'], 'Open purchase order PDF');
       const poBody = el('div', 'rux--stack-vertical rux--stack-scale-3');
       poBody.append(poBox, ...[poPapers].filter(Boolean));
-      const poSection = section('Purchase orders', poBody);
+      const poSection = section('Purchase orders', fieldTile(poBody));
       billingViews.po.appendChild(poSection);
 
       /* THE INVOICE IS ONE SECTION: its rows, then what can be done. With
@@ -11244,9 +11249,9 @@
       if (invoicePapers) invoiceActions.appendChild(invoicePapers);
       const invoiceBody = el('div', 'rux--stack-vertical rux--stack-scale-3');
       invoiceBody.append(invoiceSteps, invoiceActions);
-      const invoiceSection = section('Invoice', invoiceBody);
+      const invoiceSection = section('Invoice', fieldTile(invoiceBody));
       invoiceSection.id = 'scheduler-billing-invoice';
-      billingViews.invoice.append(invoiceSection, section('Payments', paymentBox));
+      billingViews.invoice.append(invoiceSection, section('Payments', fieldTile(paymentBox)));
 
       /* What is filled in once the trip is back, shown from its first day,
          or before it when actual miles are already in. Billing's Done is the

@@ -20,18 +20,17 @@ rux picks from a picture.
   what is seldom done.
 - **A form field is never Carbon's content switcher.** It is a view toggle
   drawn in inverse colours, so a choice in a form stays a dropdown or radio.
+- **A section's fields run in the order they are filled,** so Customer stays
+  under the booking contact, which fills it in.
 - **No change here touches what `scheduler-editor-traps.md` and
   `scheduler-trip-shapes.md` already plan,** such as Add leg and Remove leg.
 
 ## Questions
 
-- **Does Customer move to the top of Booking contact,** as who the trip is
-  for, or stay last, where picking the contact fills it in?
+- None yet for Route.
 
 ## Tasks
 
-- [ ] Details: move Customer to the top of Booking contact, or leave it,
-  by rux's answer.
 - [ ] Route: walk the tab in Chrome, list what is on it, and add its
   proposals here with a picture.
 - [ ] Billing: walk the tab and add its proposals here with a picture.

@@ -1352,10 +1352,12 @@ html:not([data-rux-standalone]) .scheduler-print__grid {
 /* A day's table joins the one before it into one box: the box's own rule
    closes a day, and the next day's name stands under it on white, in the
    sheet's type and weight, over a rule of its own. The days are the sheet's
-   own children; the hours and the price, inside the summary, stay apart. */
+   own children; the hours and the price, inside the summary, stay apart.
+   The next day keeps its own top rule and lays it a pixel up over the one
+   before, so the two read as one line, and a day that opens a page still
+   has its box closed over it: a margin at a fold is dropped, a rule is not. */
 .scheduler-driver-itinerary[data-layout="detailed"] > .scheduler-driver-itinerary__table + .scheduler-driver-itinerary__table {
-  margin-block-start: 0;
-  border-block-start: 0;
+  margin-block-start: -1px;
 }
 
 .scheduler-driver-itinerary[data-layout="detailed"] .scheduler-driver-itinerary__table .scheduler-driver-itinerary__day th {

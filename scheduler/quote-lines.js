@@ -12,7 +12,9 @@
    a line that follows the calculator and has a cost keeps it, and Billing
    offers the calculator's figure beside it, as it does beside a typed one.
    What the calculator makes the line cost is worked out here too, on
-   `Rux.quote`'s formulas, so Billing and the Detailed itinerary agree.
+   `Rux.quote`'s formulas, so Billing and the Detailed itinerary agree. A
+   rental the customer drives has no rate of the office's, so the
+   calculator prices none and its cost is the one typed.
 
    Nothing here reads the page or the database: the editor and the print
    hand in the line and the numbers they read.
@@ -60,7 +62,7 @@
 
   const round2 = n => Math.round(n * 100) / 100;
   /* What the calculator makes a line cost for one bus or one extra driver,
-     from `basis`, { perDay, days, dead, rate }, and the rates page's named
+     from `basis`, { perDay, days, dead, rate, selfDrive }, and the rates page's named
      rates; null where the leg has no miles or days yet, or the line is not
      the calculator's. Billing prices a line with it, and the Detailed
      itinerary prints it beside a typed price. A relief driver is the flat
@@ -70,6 +72,7 @@
   const calculated = (kind, basis, named, q = window.Rux?.quote, fee = window.SchedulerBilling?.cardCharge) => {
     if (kind === 'relief') return Number.isFinite(named?.driver_relief_flat) ? named.driver_relief_flat : null;
     if (kind === 'card_fee') return fee && Number.isFinite(basis?.base) && basis.base > 0 ? fee(basis.base).fee : null;
+    if (kind === 'rental' && basis?.selfDrive) return null;
     const perDay = basis?.perDay;
     if (!q || !named || !basis.days || !(perDay?.reduce((a, b) => a + b, 0) > 0)) return null;
     let amount = null;

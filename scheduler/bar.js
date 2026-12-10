@@ -41,7 +41,7 @@
 
   const {
     REQUIREMENTS, requirementLabel, requirementIcon, shortfall, needsFor, wrongType, seatsOf, overSeats,
-    activeRolesOf, crewOf, isCovered, tripContact, dayOfContact, DRIVER_STATUSES,
+    activeRolesOf, crewOf, isCovered, isSelfDrive, tripContact, dayOfContact, DRIVER_STATUSES,
   } = window.SchedulerLegFacts;
   const { tripColorOf, standardHueOf, hueFor } = window.SchedulerWeek;
   const { waitsOf, updatesOf, asks: asksFollowUp, WORDS: WAIT_WORDS } = window.SchedulerFollowUp;
@@ -447,6 +447,14 @@
     item.appendChild(el('span', 'scheduler-crew__name', partnerName(partner)));
     return item;
   }
+  /* A VEHICLE THE CUSTOMER DRIVES has no seat either: the drivers row says
+     so, with no mark, since there is nobody to ask. */
+  const SELF_DRIVE_TEXT = 'Customer drives';
+  function selfDriveEl() {
+    const item = el('span', 'scheduler-crew');
+    item.appendChild(el('span', 'scheduler-crew__name', SELF_DRIVE_TEXT));
+    return item;
+  }
 
   /* The warning a need still to be done shows. EVERY ALERT NAMES ITS THING
      FIRST AND ITS STATE AFTER, in one of a few words: needed, what the bus
@@ -796,6 +804,7 @@
     const due = staffingDue(leg);
     crewBox.append(...crew.map(c => crewEl(c, due, isDone)));
     if (isCovered(assign)) crewBox.appendChild(partnerEl(assign, partner, isDone));
+    if (isSelfDrive(assign)) crewBox.appendChild(selfDriveEl());
     // Who drives this bar, for the driver grid to pick out.
     bar.dataset.drivers = crew.filter(c => c.driverId != null).map(c => c.driverId).join(' ');
     // An empty seat, which app.css outlines while a driver is carried.
@@ -809,6 +818,7 @@
       trip.confirmed === false ? 'unconfirmed' : null,
       ...crew.map(crewText),
       isCovered(assign) ? partnerText(assign, partner) : null,
+      isSelfDrive(assign) ? SELF_DRIVE_TEXT.toLowerCase() : null,
       ...facts.misfits,
       ...facts.apart.map(p => p.words),
       asksFollowUp(trip) ? 'needs a follow-up' : null,

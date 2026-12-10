@@ -54,6 +54,11 @@
     const seats = Math.max(0, ...rows.map(a => Number(a.buses?.capacity) || 0));
     return { seats: seats || null };
   }
+  // Whether the customer drives every vehicle on a leg, which has one.
+  function selfDriveOf(trip, leg) {
+    const rows = (trip.trip_assignments || []).filter(a => onLegKey(trip, leg, a));
+    return { selfDrive: rows.length > 0 && rows.every(a => a.self_drive === true) };
+  }
 
   /* Whether a leg's line names 56 seats: a vehicle on it carries the 56
      passengers need. A slot with no row yet asks for what the trip does, as
@@ -136,7 +141,10 @@
     const split = trip.trip_type === 'dropoff_pickup';
     const own = leg => (split ? legDescription(trip, leg) : description(trip));
     // A rental's Item names what it rents on its leg, a split's own or the trip's first.
-    const rents = leg => TEXT.rentalItem(vanOf(trip, split ? leg ?? 'outbound' : firstLegOf(trip)));
+    const rents = leg => {
+      const on = split ? leg ?? 'outbound' : firstLegOf(trip);
+      return TEXT.rentalItem(vanOf(trip, on), selfDriveOf(trip, on));
+    };
     const saved = (trip.trip_quote_lines || []).slice()
       .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
     if (saved.length) {

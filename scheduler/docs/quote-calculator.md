@@ -85,6 +85,15 @@ both totals and any co-driver seat it changes, to replace or keep. Nothing is
 kept until Save. A typed line's menu offers the calculator's price once the
 two differ.
 
+## A rental the customer drives
+
+A self-drive rental, a bus of ours the customer drives with no driver of
+ours, mostly the van, has no rate on the rates page. So its Bus rental
+line, where the customer drives every vehicle it rents, has no
+calculator figure and no rate under it, and its price is the Cost typed
+in its window, one trip at a time. Add to quote lines does nothing on such
+a leg and says to type the price instead.
+
 ## What the customer was sent
 
 The Billing tab's Quote sent keeps the price the customer was sent and the

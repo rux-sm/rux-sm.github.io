@@ -402,7 +402,7 @@
       client.from('trips')
         .select('id,destination,start_date,end_date,return_start_date,return_end_date,departure_time,return_time,bus_count,return_bus_count,trip_type,'
           + 'trip_legs(id,leg,kind,start_date,end_date,bus_count,created_at,trip_routes(id,position,name)),'
-          + 'trip_stops(position,leg,route_id,type,depart_prev,depart_prev_date,arrive,arrive_date,spot,spot_date),trip_assignments(id,bus_id,leg,route_id,active_roles,trip_drivers(driver_id,role,report_time)),'
+          + 'trip_stops(position,leg,route_id,type,depart_prev,depart_prev_date,arrive,arrive_date,spot,spot_date),trip_assignments(id,bus_id,leg,route_id,active_roles,self_drive,trip_drivers(driver_id,role,report_time)),'
           + 'ends:trip_legs!inner()')
         .is('cancelled_at', null).lte('start_date', past)
         .or(`end_date.gte.${ended},start_date.gte.${ended}`, { referencedTable: 'ends' })

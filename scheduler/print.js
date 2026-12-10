@@ -1095,6 +1095,9 @@
     const whole = Math.round(fig?.legMiles > 0 ? fig.legMiles : (!split && num(trip.est_miles)) || 0);
     const perDay = QL ? QL.milesADay(fig?.dayMiles, whole, dayCount) : null;
     const routeDead = Math.round(((num(model?.out?.[1]) ?? 0) + (num(model?.home?.[1]) ?? 0)) * 100) / 100;
+    // A rental the customer drives has no calculator figure, since no rate prices it.
+    const crewHere = (trip.crew || []).filter(a => onLeg(trip, leg, a));
+    const selfDrive = crewHere.length > 0 && crewHere.every(a => a.self_drive === true);
     const calculated = l => {
       // A typed card fee beside the fee on the other lines printed.
       if (l.kind === 'card_fee') {
@@ -1104,7 +1107,7 @@
       if (!QL?.priced(l.kind) || !l.cost_typed || (l.kind !== 'relief' && (split ? l.leg !== wordOf(trip, leg) : wordOf(trip, leg) !== 'outbound'))) return null;
       const saved = num(l.dead_miles) ?? 0;
       const dead = saved > 0 ? (Math.round(saved) !== Math.round(routeDead) ? saved : routeDead) : 0;
-      return QL.calculated(l.kind, { perDay, days: dayCount, dead, rate: num(l.rate) ?? startingRate(trip) }, quoteRules.named);
+      return QL.calculated(l.kind, { perDay, days: dayCount, dead, rate: num(l.rate) ?? startingRate(trip), selfDrive }, quoteRules.named);
     };
     for (const l of lines) {
       const qty = num(l.quantity);
@@ -2539,7 +2542,8 @@
       person.appendChild(el('span', null, d.drivers.short_name || d.drivers.name || ''));
       crewLine.appendChild(person);
     }
-    if (!crewLine.children.length) crewLine.appendChild(el('span', 'scheduler-week__driver', BLANK));
+    // A vehicle the customer drives says so, where a seat left empty is a line for the pen.
+    if (!crewLine.children.length) crewLine.appendChild(el('span', 'scheduler-week__driver', assignment.self_drive ? 'Customer drives' : BLANK));
     facts.appendChild(crewLine);
     card.appendChild(facts);
 
@@ -3131,7 +3135,7 @@
       columns: [
         'quoted_price', 'bus_count', 'return_bus_count', 'pickup_address', 'booking_contact_email',
         'trip_quote_lines(id,position,kind,leg,item,description,quantity,cost,amount)',
-        'vehicle_type', 'trip_assignments(route_id,leg,needs,vehicle_type,buses:bus_id(type,capacity))', 'trip_reqs',
+        'vehicle_type', 'trip_assignments(route_id,leg,needs,vehicle_type,self_drive,buses:bus_id(type,capacity))', 'trip_reqs',
         'customers:customer_id(name,bill_to,usual:usual_location_id(address))',
       ],
       // NO TICK. `envelope_printed` and `itinerary_printed` are dispatch's
@@ -3187,7 +3191,7 @@
       // billing.js reads to say what is owed.
       columns: [
         'quoted_price', 'bus_count', 'return_bus_count', 'pickup_address', 'booking_contact_email',
-        'vehicle_type', 'trip_assignments(route_id,leg,needs,vehicle_type,buses:bus_id(type,capacity))', 'trip_reqs',
+        'vehicle_type', 'trip_assignments(route_id,leg,needs,vehicle_type,self_drive,buses:bus_id(type,capacity))', 'trip_reqs',
         'customers:customer_id(name,bill_to,usual:usual_location_id(address))',
         'confirmed', 'contract_status', 'deposit_amount', 'balance_paid', 'date_paid',
         'po_ref', 'po_received', 'po_amount',
@@ -4466,7 +4470,7 @@
     ...(form.marks?.by === 'leg' ? LEGS.map(leg => `${form.marks.column}_${leg}`) : []),
     // A mark that is every seat's on a leg needs the leg's seats, with the names its question says.
     ...(form.marks?.by === 'crew'
-      ? [`crew:trip_assignments(id,leg,route_id,trip_drivers(id,driver_id,role,${form.marks.column},drivers:driver_id(name,short_name)))`] : []),
+      ? [`crew:trip_assignments(id,leg,route_id,self_drive,trip_drivers(id,driver_id,role,${form.marks.column},drivers:driver_id(name,short_name)))`] : []),
   ].join(',');
 
   /* THE WEEK, for the week schedule. `?week=` is its first day, as the board
@@ -4485,7 +4489,7 @@
     'trip_legs(id,leg,kind,start_date,end_date,bus_count,created_at,trip_routes(id,position,name))',
     'trip_contacts(id,position,leg_id,contact_id,name,phone)',
     'trip_stops(leg,route_id,position,type,depart_prev,depart_prev_date,spot,spot_date,arrive,miles)',
-    'trip_assignments(id,bus_id,position,leg,route_id,active_roles,partner_id,partner:partner_id(name),partner_driver:partner_driver_id(name),trip_drivers(id,role,pay,drivers(name,short_name)))',
+    'trip_assignments(id,bus_id,position,leg,route_id,active_roles,self_drive,partner_id,partner:partner_id(name),partner_driver:partner_driver_id(name),trip_drivers(id,role,pay,drivers(name,short_name)))',
     'trip_payments(position,amount,method,date,ref)',
     'trip_pos(position,ref,amount)',
     'trip_invoices(position,number)',

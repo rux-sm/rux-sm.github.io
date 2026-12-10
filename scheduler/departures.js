@@ -148,7 +148,11 @@
         : line('hotel', 'todo', 'Hotel', { action: 'billing', mark }));
     }
 
-    lines.push(step('driver-info', 'Driver info', one(trip.trip_prep), 'driver_info_sent', 'contacts', 'Sent'));
+    // The customer is sent who drives, unless they drive every bus of the leg themselves.
+    const vehicles = (trip.trip_assignments || []).filter(a => Week.legKeyOfVehicle(trip, a) === leg);
+    if (!vehicles.length || !vehicles.every(Facts.isSelfDrive)) {
+      lines.push(step('driver-info', 'Driver info', one(trip.trip_prep), 'driver_info_sent', 'contacts', 'Sent'));
+    }
     return lines;
   }
 
@@ -156,7 +160,8 @@
      row with no bus yet says so, and so does a seat with nobody in it. A bus
      a partner covers is the partner's, with its lines in a crew member's
      place: confirmed, its price and the driver it gave, and no fuel card or
-     paperwork of ours. */
+     paperwork of ours. A bus the customer drives has no crew and no fuel
+     card, and says Customer drives in a crew member's place. */
   function busBlock(trip, assign, { busesById = new Map(), driversById = new Map(), partnersById = new Map(), statuses = new Map() } = {}, clashes = []) {
     const bus = assign.bus_id != null ? busesById.get(assign.bus_id) ?? null : null;
     const covered = Facts.isCovered(assign);
@@ -172,7 +177,8 @@
       }
     }
     // A trip with a fuel card asks one of every bus, by its number; it is typed on the first driver's envelope.
-    const wantsCard = trip.trip_reqs?.fuelCard === true && !covered;
+    const selfDrive = Facts.isSelfDrive(assign);
+    const wantsCard = trip.trip_reqs?.fuelCard === true && !covered && !selfDrive;
     if (wantsCard) {
       const number = String(assign.fuel_card_number ?? '').trim();
       needs.push({ id: 'fuelCard', label: number ? `Fuel card ${number}` : 'Fuel card', met: !!number, action: 'forms:envelope' });
@@ -192,6 +198,9 @@
             : line('price', 'warn', 'No price'),
           ...(driver ? [line('partner-driver', 'done', 'Driver', { value: driver })] : []),
         ] });
+    }
+    if (selfDrive) {
+      crew.push({ key: `${assign.id}:self-drive`, name: null, role: 'Customer drives', partTime: false, seat: null, lines: [] });
     }
     for (const c of Facts.crewOf(trip, assign, driversById, statuses, { riders: true })) {
       /* A co-driver riding this bus from another is named here, and their
@@ -296,7 +305,7 @@
     // The legs, their routes and the day-of contacts, as trip-shape.js reads them.
     ToDo.TRIP_LEGS, 'trip_contacts(id,position,leg_id,contact_id,name,phone)',
     'trip_prep(driver_info_sent,driver_info_sent_at,driver_info_sent_by)',
-    `trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,partner_confirmed_at,partner_vehicle,partner_driver_id,position,leg,route_id,active_roles,needs,vehicle_type,fuel_card_number,trip_drivers(id,driver_id,role,also_on,report_time,instructions,${STEPS.flatMap(s => [s, `${s}_at`, `${s}_by`]).join(',')}))`,
+    `trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,partner_confirmed_at,partner_vehicle,partner_driver_id,position,leg,route_id,active_roles,self_drive,needs,vehicle_type,fuel_card_number,trip_drivers(id,driver_id,role,also_on,report_time,instructions,${STEPS.flatMap(s => [s, `${s}_at`, `${s}_by`]).join(',')}))`,
     // What a driver's job reads as, for a change they have not been told of.
     'spot_time', 'trip_documents(id,label,created_at,file_path,leg,leg_id,route_id)',
     // The group's two times, which the to-do rules read for a trip read here.

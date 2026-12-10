@@ -10,7 +10,8 @@
      legs        a leg's days or Way, by the old word of the leg it names:
                  the drop-off's, or a split's pickup, which a new trip's
                  first save makes; the form shows only the leg on screen's
-     fleet       the trip's first vehicle, its type or the `need` it carries
+     fleet       the trip's first vehicle, its type, the `need` it carries,
+                 or `selfDrive`, the customer driving it
      trip        a switch the editor keeps on the trip, under `tripKey`
      buses       empty vehicles added on a leg's Assign tab, up to the count
      billing     a purchase order or a signed contract, laid onto the
@@ -115,6 +116,8 @@
     { key: 'req_sleeper', value: 'flag', kind: 'fleet', need: 'sleeper' },
     { key: 'req_ada', value: 'flag', kind: 'fleet', need: 'adaLift' },
     { key: 'req_56pax', value: 'flag', kind: 'fleet', need: 'pax56' },
+    // A rental the customer drives, mostly the van, which wants no driver of ours.
+    { key: 'self_drive', value: 'flag', kind: 'fleet', selfDrive: true },
     // The hotel reminder and the fuel card are the trip's own, kept in the editor.
     { key: 'need_hotel', value: 'flag', kind: 'trip', tripKey: 'hotelWanted' },
     { key: 'need_fuel_card', value: 'flag', kind: 'trip', tripKey: 'fuelCard' },

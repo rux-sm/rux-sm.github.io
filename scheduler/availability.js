@@ -111,7 +111,7 @@
     const wanted = [...new Set([...running, ...lateTrips.map(t => t.id), ...nightTrips.map(t => t.id)])];
     const assignments = wanted.length
       ? unwrap(await client.from('trip_assignments')
-        .select('id, bus_id, trip_id, leg, route_id, trip_drivers(driver_id, role, report_time)').in('trip_id', wanted))
+        .select('id, bus_id, trip_id, leg, route_id, self_drive, trip_drivers(driver_id, role, report_time)').in('trip_id', wanted))
       : [];
 
     /* A bus and its crew are busy only on their own leg's days, and a relief
@@ -148,6 +148,8 @@
           buses: onLeg.map(a => numberOf.get(a.bus_id) ?? 'another type'),
           missing: isPlaceholder(t) ? 0 : Math.max(0, l.needed - onLeg.length),
           drivers: mine.filter(a => keyOf(a) === l.key).reduce((n, a) => n + (a.trip_drivers ?? []).length, 0),
+          // The buses the customer drives, which want no driver of ours.
+          ...(onLeg.some(a => a.self_drive) ? { customer_drives: onLeg.filter(a => a.self_drive).length } : {}),
         };
       });
       return {

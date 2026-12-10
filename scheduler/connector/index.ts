@@ -289,7 +289,7 @@ Deno.serve(
             if (!trip) throw new Error('No such trip, or it is not one you can see.')
 
             const rows = orThrow(await supabase.from('trip_assignments')
-              .select('id, position, leg, route_id, active_roles, buses(number, type, capacity, ada_lift, sleeper), trip_drivers(role, also_on, report_time, pay, instructions, drivers(name, short_name, phone)), partner:partner_id(name, phone), partner_price, partner_confirmed, partner_vehicle, partner_driver:partner_driver_id(name, phone)')
+              .select('id, position, leg, route_id, active_roles, self_drive, buses(number, type, capacity, ada_lift, sleeper), trip_drivers(role, also_on, report_time, pay, instructions, drivers(name, short_name, phone)), partner:partner_id(name, phone), partner_price, partner_confirmed, partner_vehicle, partner_driver:partner_driver_id(name, phone)')
               .eq('trip_id', trip.id).order('leg').order('position'))
             /* A co-driver who moves between the leg's buses is listed once, on
                their own bus, with the numbers of the others they ride; their
@@ -519,6 +519,7 @@ Deno.serve(
               'On draft_trip_change, stops are the whole route again: they replace the stops of the leg the link opens, ' +
               'after the editor asks, so give every stop, not only the new ones. ' +
               'bus_count adds empty vehicles up to that many and takes none away. ' +
+              'self_drive true is a rental the customer drives themselves, mostly the van: the first vehicle wants no driver of ours. ' +
               'stop_changes, on draft_trip_change only, changes the trip\'s saved stops, each named by the id get_trip answers: ' +
               '{ id, arrive, leave, date, leave_date, dwell } with at least one of the rest, times as HH:MM, days as YYYY-MM-DD, ' +
               'and dwell what the wait counts as, on, off or sleeper; a hotel night is off. It never adds, removes or moves a stop. ' +

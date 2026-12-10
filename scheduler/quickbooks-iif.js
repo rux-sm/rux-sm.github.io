@@ -64,7 +64,7 @@
     + 'customers(name,qb_name,bill_to,usual:usual_location_id(address)),trip_invoices(id,number,position,qb_id,qb_status),'
     + 'trip_quote_lines(position,kind,leg,item,description,quantity,cost,amount),'
     + 'trip_legs(*,trip_routes(*)),trip_stops(route_id,leg,position,type,address,depart_prev,arrive),'
-    + 'trip_assignments(route_id,leg,needs,vehicle_type,position,buses:bus_id(number,type,capacity))';
+    + 'trip_assignments(route_id,leg,needs,vehicle_type,self_drive,position,buses:bus_id(number,type,capacity))';
 
   /* The office's list for QuickBooks: the trips sent to it from the board,
      `trip_prep.qb_export`, in the order they were sent, which is the order

@@ -182,8 +182,10 @@
   /* The roles an assignment turns on, each with the status saved
      after it as `role:state`, which a trip with no status row still shows. An
      assignment without the column keeps every role it has a driver in, and
-     the driver role is always on. */
+     the driver role is always on, but for a vehicle the customer drives,
+     which has no role at all. */
   function activeRolesOf(assign) {
+    if (isSelfDrive(assign)) return new Map();
     const on = new Map([['driver', 'off']]);
     const saved = Array.isArray(assign.active_roles)
       ? assign.active_roles.map(String)
@@ -199,6 +201,10 @@
      company with its own coach and driver, so it has no bus of ours and no
      seat, which the database holds to. */
   const isCovered = assign => assign?.partner_id != null;
+  /* A VEHICLE THE CUSTOMER DRIVES is a bus of ours rented with no driver,
+     mostly the van, so it has no seat either, which the database holds to,
+     and nothing asks a driver for it. */
+  const isSelfDrive = assign => assign?.self_drive === true;
   // The driver a covered vehicle names, from its partner's own, or null.
   const partnerDriverOf = (assign, partner) => (assign?.partner_driver_id != null
     ? partner?.drivers?.find(d => String(d.id) === String(assign.partner_driver_id)) ?? null : null);
@@ -223,14 +229,14 @@
   /* An assignment's crew in role order: each driver in a role that is on, with
      their status, and each role that is on with nobody in it. Each carries
      its leg's key in `legKey`, the old word in `leg`, and `buses`, the bus ids
-     the driver may be in. A covered vehicle has none, so it never shows a
+     the driver may be in. A covered or self-drive vehicle has none, so it never shows a
      seat open. A co-driver riding the bus from another fills its co-driver
      seat, so that seat is never open; with `riders`, for what draws a bus,
      they are in the crew too, with `rides`, the bus their row sits on, which
      anything that counts or acts on a row passes over, since the row is
      counted on that bus. */
   function crewOf(trip, assign, driversById, statuses, { riders = false } = {}) {
-    if (isCovered(assign)) return [];
+    if (isCovered(assign) || isSelfDrive(assign)) return [];
     const on = activeRolesOf(assign);
     const leg = assign.leg || 'outbound';
     const legKey = window.SchedulerWeek?.legKeyOfVehicle(trip, assign) ?? leg;
@@ -456,8 +462,9 @@
      as driver-job.js reads it, with the lines that say what.
 
      A covered vehicle counts as a bus assigned. `covered` is how many the
-     leg has and `ours` how many of its buses are left for us to drive, the
-     ones a fuel card and our drivers' paperwork are for;
+     leg has, `selfDriven` how many of its buses the customer drives, and
+     `ours` how many are left for us to drive, the ones a fuel card and our
+     drivers' paperwork are for;
      `partnersUnconfirmed` and `partnerPricesLeft` name each partner not yet
      confirmed and each with no price entered. */
   function factsOf(trip, leg, { busesById = new Map(), driversById = new Map(), partnersById = new Map(), statuses = new Map(), nearby = null } = {}) {
@@ -468,15 +475,16 @@
     const assigns = vehiclesOf(trip, leg);
     const busesNeeded = on ? on.count : word === 'return' ? (trip.return_bus_count || trip.bus_count || 1) : (trip.bus_count || 1);
     const covered = assigns.filter(isCovered);
-    const ours = Math.max(0, busesNeeded - covered.length);
+    const selfDriven = assigns.filter(isSelfDrive).length;
+    const ours = Math.max(0, busesNeeded - covered.length - selfDriven);
     const partnerName = a => partnersById.get(a.partner_id)?.name || 'A partner';
     const facts = { busesNeeded, busesAssigned: 0, busesShort: 0, seatsOpen: 0, seats: 0, unconfirmed: 0, envelopesLeft: 0, itinerariesLeft: 0, partTime: false, hosLeft: 0,
       payLeft: 0, declined: [], notSent: [], toTell: [],
       formsWanted: formKindsOf(trip).length, formsMissing: [], formsLeft: 0,
-      covered: covered.length, ours,
+      covered: covered.length, selfDriven, ours,
       partnersUnconfirmed: covered.filter(a => !a.partner_confirmed).map(partnerName),
       partnerPricesLeft: covered.filter(a => a.partner_price == null || a.partner_price === '').map(partnerName),
-      fuelCardsLeft: Math.max(0, ours - assigns.filter(a => !isCovered(a) && String(a.fuel_card_number ?? '').trim()).length) };
+      fuelCardsLeft: Math.max(0, ours - assigns.filter(a => !isCovered(a) && !isSelfDrive(a) && String(a.fuel_card_number ?? '').trim()).length) };
     if (nearby && window.SchedulerClashes) {
       facts.clashes = window.SchedulerClashes.standing(trip, key, nearby, { driversById, busesById, partnersById }).map(c => c.words);
     }
@@ -524,7 +532,7 @@
   window.SchedulerLegFacts = {
     REQUIREMENTS, setRequirementList, requirementLabel, requirementIcon, editableNeeds, isVehicleNeed,
     needIds, requirementsOf, shortfall, needsFor, wrongType, seatsTotal, seatsOf, overSeats,
-    ROLES, DRIVER_STATUSES, statusKey, statusMap, activeRolesOf, isCovered, partnerDriverOf, alsoOnOf, ridersOf, busesOfRow, crewOf, tripContact, dayContactsOf, dayOfContact, factsOf,
+    ROLES, DRIVER_STATUSES, statusKey, statusMap, activeRolesOf, isCovered, isSelfDrive, partnerDriverOf, alsoOnOf, ridersOf, busesOfRow, crewOf, tripContact, dayContactsOf, dayOfContact, factsOf,
     setDriverForms, readDriverForms, readPartners, readBasics, formKindsOf, driverFormsOf, formCopiesOf, readFormCopies,
   };
 })();

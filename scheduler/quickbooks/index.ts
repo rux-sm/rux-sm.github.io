@@ -41,7 +41,7 @@ const TRIP = 'id,trip_ref,customer,start_date,end_date,return_start_date,return_
   + 'trip_payments(id,position,amount,method,date,ref,qb_id),trip_pos(amount),'
   + 'trip_quote_lines(id,position,kind,leg,item,description,quantity,cost,amount),'
   + 'trip_legs(*,trip_routes(*)),trip_stops(route_id,leg,position,type,address,depart_prev,arrive),'
-  + 'trip_assignments(route_id,leg,needs,vehicle_type,position,buses:bus_id(type,capacity))'
+  + 'trip_assignments(route_id,leg,needs,vehicle_type,self_drive,position,buses:bus_id(type,capacity))'
 const DOC_BUCKET = 'trip-documents'
 
 const config: Config = {

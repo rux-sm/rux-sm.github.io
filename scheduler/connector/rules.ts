@@ -392,8 +392,10 @@ const window = {};
   /* The roles an assignment turns on, each with the status saved
      after it as `role:state`, which a trip with no status row still shows. An
      assignment without the column keeps every role it has a driver in, and
-     the driver role is always on. */
+     the driver role is always on, but for a vehicle the customer drives,
+     which has no role at all. */
   function activeRolesOf(assign) {
+    if (isSelfDrive(assign)) return new Map();
     const on = new Map([['driver', 'off']]);
     const saved = Array.isArray(assign.active_roles)
       ? assign.active_roles.map(String)
@@ -409,6 +411,10 @@ const window = {};
      company with its own coach and driver, so it has no bus of ours and no
      seat, which the database holds to. */
   const isCovered = assign => assign?.partner_id != null;
+  /* A VEHICLE THE CUSTOMER DRIVES is a bus of ours rented with no driver,
+     mostly the van, so it has no seat either, which the database holds to,
+     and nothing asks a driver for it. */
+  const isSelfDrive = assign => assign?.self_drive === true;
   // The driver a covered vehicle names, from its partner's own, or null.
   const partnerDriverOf = (assign, partner) => (assign?.partner_driver_id != null
     ? partner?.drivers?.find(d => String(d.id) === String(assign.partner_driver_id)) ?? null : null);
@@ -433,14 +439,14 @@ const window = {};
   /* An assignment's crew in role order: each driver in a role that is on, with
      their status, and each role that is on with nobody in it. Each carries
      its leg's key in `legKey`, the old word in `leg`, and `buses`, the bus ids
-     the driver may be in. A covered vehicle has none, so it never shows a
+     the driver may be in. A covered or self-drive vehicle has none, so it never shows a
      seat open. A co-driver riding the bus from another fills its co-driver
      seat, so that seat is never open; with `riders`, for what draws a bus,
      they are in the crew too, with `rides`, the bus their row sits on, which
      anything that counts or acts on a row passes over, since the row is
      counted on that bus. */
   function crewOf(trip, assign, driversById, statuses, { riders = false } = {}) {
-    if (isCovered(assign)) return [];
+    if (isCovered(assign) || isSelfDrive(assign)) return [];
     const on = activeRolesOf(assign);
     const leg = assign.leg || 'outbound';
     const legKey = window.SchedulerWeek?.legKeyOfVehicle(trip, assign) ?? leg;
@@ -666,8 +672,9 @@ const window = {};
      as driver-job.js reads it, with the lines that say what.
 
      A covered vehicle counts as a bus assigned. `covered` is how many the
-     leg has and `ours` how many of its buses are left for us to drive, the
-     ones a fuel card and our drivers' paperwork are for;
+     leg has, `selfDriven` how many of its buses the customer drives, and
+     `ours` how many are left for us to drive, the ones a fuel card and our
+     drivers' paperwork are for;
      `partnersUnconfirmed` and `partnerPricesLeft` name each partner not yet
      confirmed and each with no price entered. */
   function factsOf(trip, leg, { busesById = new Map(), driversById = new Map(), partnersById = new Map(), statuses = new Map(), nearby = null } = {}) {
@@ -678,15 +685,16 @@ const window = {};
     const assigns = vehiclesOf(trip, leg);
     const busesNeeded = on ? on.count : word === 'return' ? (trip.return_bus_count || trip.bus_count || 1) : (trip.bus_count || 1);
     const covered = assigns.filter(isCovered);
-    const ours = Math.max(0, busesNeeded - covered.length);
+    const selfDriven = assigns.filter(isSelfDrive).length;
+    const ours = Math.max(0, busesNeeded - covered.length - selfDriven);
     const partnerName = a => partnersById.get(a.partner_id)?.name || 'A partner';
     const facts = { busesNeeded, busesAssigned: 0, busesShort: 0, seatsOpen: 0, seats: 0, unconfirmed: 0, envelopesLeft: 0, itinerariesLeft: 0, partTime: false, hosLeft: 0,
       payLeft: 0, declined: [], notSent: [], toTell: [],
       formsWanted: formKindsOf(trip).length, formsMissing: [], formsLeft: 0,
-      covered: covered.length, ours,
+      covered: covered.length, selfDriven, ours,
       partnersUnconfirmed: covered.filter(a => !a.partner_confirmed).map(partnerName),
       partnerPricesLeft: covered.filter(a => a.partner_price == null || a.partner_price === '').map(partnerName),
-      fuelCardsLeft: Math.max(0, ours - assigns.filter(a => !isCovered(a) && String(a.fuel_card_number ?? '').trim()).length) };
+      fuelCardsLeft: Math.max(0, ours - assigns.filter(a => !isCovered(a) && !isSelfDrive(a) && String(a.fuel_card_number ?? '').trim()).length) };
     if (nearby && window.SchedulerClashes) {
       facts.clashes = window.SchedulerClashes.standing(trip, key, nearby, { driversById, busesById, partnersById }).map(c => c.words);
     }
@@ -734,7 +742,7 @@ const window = {};
   window.SchedulerLegFacts = {
     REQUIREMENTS, setRequirementList, requirementLabel, requirementIcon, editableNeeds, isVehicleNeed,
     needIds, requirementsOf, shortfall, needsFor, wrongType, seatsTotal, seatsOf, overSeats,
-    ROLES, DRIVER_STATUSES, statusKey, statusMap, activeRolesOf, isCovered, partnerDriverOf, alsoOnOf, ridersOf, busesOfRow, crewOf, tripContact, dayContactsOf, dayOfContact, factsOf,
+    ROLES, DRIVER_STATUSES, statusKey, statusMap, activeRolesOf, isCovered, isSelfDrive, partnerDriverOf, alsoOnOf, ridersOf, busesOfRow, crewOf, tripContact, dayContactsOf, dayOfContact, factsOf,
     setDriverForms, readDriverForms, readPartners, readBasics, formKindsOf, driverFormsOf, formCopiesOf, readFormCopies,
   };
 })();
@@ -1071,10 +1079,10 @@ const window = {};
      { busesNeeded, busesAssigned, busesShort, seatsOpen, seats, unconfirmed,
        envelopesLeft, itinerariesLeft, partTime, hosLeft, fuelCardsLeft,
        formsWanted, formsMissing, formsLeft, clashes, declined, toTell,
-       covered, ours, partnersUnconfirmed, partnerPricesLeft },
+       covered, selfDriven, ours, partnersUnconfirmed, partnerPricesLeft },
      where `seats`
      counts the seats with a driver in them and `ours` the buses left for
-     our drivers once the partners' are taken out. `tripContact` is whether the trip
+     our drivers once the partners' and the customer's are taken out. `tripContact` is whether the trip
      has a day-of contact. */
   function legItems(trip, leg, facts = {}, tripContact = false) {
     const first = leg === legsOf(trip)[0];
@@ -1127,7 +1135,7 @@ const window = {};
 
     // Each driver is handed their own, so with nobody in a seat it is not printed yet.
     // The sheet is the itinerary the customer sent where the trip has one, and the one Forms draws where it has none.
-    // A leg whose every bus a partner covers has no driver of ours to hand one to.
+    // A leg whose every bus a partner covers or the customer drives has no driver of ours to hand one to.
     if ((facts.ours ?? 1) > 0) {
       add('Paperwork', 'itinerary-printed', 'Itinerary printed', facts.seats && !facts.itinerariesLeft, hasItinerary(trip) ? TABS.itinerary : TABS.forms,
         facts.itinerariesLeft ? `${plural(facts.itinerariesLeft, 'itinerary', 'itineraries')} left` : null);
@@ -2818,7 +2826,7 @@ const window = {};
       client.from('trips')
         .select('id,destination,start_date,end_date,return_start_date,return_end_date,departure_time,return_time,bus_count,return_bus_count,trip_type,'
           + 'trip_legs(id,leg,kind,start_date,end_date,bus_count,created_at,trip_routes(id,position,name)),'
-          + 'trip_stops(position,leg,route_id,type,depart_prev,depart_prev_date,arrive,arrive_date,spot,spot_date),trip_assignments(id,bus_id,leg,route_id,active_roles,trip_drivers(driver_id,role,report_time)),'
+          + 'trip_stops(position,leg,route_id,type,depart_prev,depart_prev_date,arrive,arrive_date,spot,spot_date),trip_assignments(id,bus_id,leg,route_id,active_roles,self_drive,trip_drivers(driver_id,role,report_time)),'
           + 'ends:trip_legs!inner()')
         .is('cancelled_at', null).lte('start_date', past)
         .or(`end_date.gte.${ended},start_date.gte.${ended}`, { referencedTable: 'ends' })
@@ -3050,7 +3058,7 @@ const window = {};
     'departure_time', 'return_time', 'spot_time', 'trip_documents(id,label,created_at,file_path,leg,leg_id,route_id)',
     // The legs, their routes and the day-of contacts, as trip-shape.js reads them.
     TRIP_LEGS, 'trip_contacts(id,position,leg_id,contact_id,name,phone)',
-    'trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,leg,route_id,active_roles,needs,vehicle_type,trip_drivers(id,driver_id,role,also_on,envelope_printed,report_time,instructions))',
+    'trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,leg,route_id,active_roles,self_drive,needs,vehicle_type,trip_drivers(id,driver_id,role,also_on,envelope_printed,report_time,instructions))',
     'trip_stops(position,leg,route_id,type,label,name,address,arrive,arrive_date,spot,spot_date,depart_prev,depart_prev_date)'].join(',');
 
   // What the rules are handed from a read's buses, drivers, statuses and what is around.
@@ -3263,7 +3271,7 @@ const window = {};
     const wanted = [...new Set([...running, ...lateTrips.map(t => t.id), ...nightTrips.map(t => t.id)])];
     const assignments = wanted.length
       ? unwrap(await client.from('trip_assignments')
-        .select('id, bus_id, trip_id, leg, route_id, trip_drivers(driver_id, role, report_time)').in('trip_id', wanted))
+        .select('id, bus_id, trip_id, leg, route_id, self_drive, trip_drivers(driver_id, role, report_time)').in('trip_id', wanted))
       : [];
 
     /* A bus and its crew are busy only on their own leg's days, and a relief
@@ -3300,6 +3308,8 @@ const window = {};
           buses: onLeg.map(a => numberOf.get(a.bus_id) ?? 'another type'),
           missing: isPlaceholder(t) ? 0 : Math.max(0, l.needed - onLeg.length),
           drivers: mine.filter(a => keyOf(a) === l.key).reduce((n, a) => n + (a.trip_drivers ?? []).length, 0),
+          // The buses the customer drives, which want no driver of ours.
+          ...(onLeg.some(a => a.self_drive) ? { customer_drives: onLeg.filter(a => a.self_drive).length } : {}),
         };
       });
       return {
@@ -3571,7 +3581,11 @@ const window = {};
         : line('hotel', 'todo', 'Hotel', { action: 'billing', mark }));
     }
 
-    lines.push(step('driver-info', 'Driver info', one(trip.trip_prep), 'driver_info_sent', 'contacts', 'Sent'));
+    // The customer is sent who drives, unless they drive every bus of the leg themselves.
+    const vehicles = (trip.trip_assignments || []).filter(a => Week.legKeyOfVehicle(trip, a) === leg);
+    if (!vehicles.length || !vehicles.every(Facts.isSelfDrive)) {
+      lines.push(step('driver-info', 'Driver info', one(trip.trip_prep), 'driver_info_sent', 'contacts', 'Sent'));
+    }
     return lines;
   }
 
@@ -3579,7 +3593,8 @@ const window = {};
      row with no bus yet says so, and so does a seat with nobody in it. A bus
      a partner covers is the partner's, with its lines in a crew member's
      place: confirmed, its price and the driver it gave, and no fuel card or
-     paperwork of ours. */
+     paperwork of ours. A bus the customer drives has no crew and no fuel
+     card, and says Customer drives in a crew member's place. */
   function busBlock(trip, assign, { busesById = new Map(), driversById = new Map(), partnersById = new Map(), statuses = new Map() } = {}, clashes = []) {
     const bus = assign.bus_id != null ? busesById.get(assign.bus_id) ?? null : null;
     const covered = Facts.isCovered(assign);
@@ -3595,7 +3610,8 @@ const window = {};
       }
     }
     // A trip with a fuel card asks one of every bus, by its number; it is typed on the first driver's envelope.
-    const wantsCard = trip.trip_reqs?.fuelCard === true && !covered;
+    const selfDrive = Facts.isSelfDrive(assign);
+    const wantsCard = trip.trip_reqs?.fuelCard === true && !covered && !selfDrive;
     if (wantsCard) {
       const number = String(assign.fuel_card_number ?? '').trim();
       needs.push({ id: 'fuelCard', label: number ? `Fuel card ${number}` : 'Fuel card', met: !!number, action: 'forms:envelope' });
@@ -3615,6 +3631,9 @@ const window = {};
             : line('price', 'warn', 'No price'),
           ...(driver ? [line('partner-driver', 'done', 'Driver', { value: driver })] : []),
         ] });
+    }
+    if (selfDrive) {
+      crew.push({ key: `${assign.id}:self-drive`, name: null, role: 'Customer drives', partTime: false, seat: null, lines: [] });
     }
     for (const c of Facts.crewOf(trip, assign, driversById, statuses, { riders: true })) {
       /* A co-driver riding this bus from another is named here, and their
@@ -3719,7 +3738,7 @@ const window = {};
     // The legs, their routes and the day-of contacts, as trip-shape.js reads them.
     ToDo.TRIP_LEGS, 'trip_contacts(id,position,leg_id,contact_id,name,phone)',
     'trip_prep(driver_info_sent,driver_info_sent_at,driver_info_sent_by)',
-    `trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,partner_confirmed_at,partner_vehicle,partner_driver_id,position,leg,route_id,active_roles,needs,vehicle_type,fuel_card_number,trip_drivers(id,driver_id,role,also_on,report_time,instructions,${STEPS.flatMap(s => [s, `${s}_at`, `${s}_by`]).join(',')}))`,
+    `trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,partner_confirmed_at,partner_vehicle,partner_driver_id,position,leg,route_id,active_roles,self_drive,needs,vehicle_type,fuel_card_number,trip_drivers(id,driver_id,role,also_on,report_time,instructions,${STEPS.flatMap(s => [s, `${s}_at`, `${s}_by`]).join(',')}))`,
     // What a driver's job reads as, for a change they have not been told of.
     'spot_time', 'trip_documents(id,label,created_at,file_path,leg,leg_id,route_id)',
     // The group's two times, which the to-do rules read for a trip read here.
@@ -3785,7 +3804,8 @@ const window = {};
      legs        a leg's days or Way, by the old word of the leg it names:
                  the drop-off's, or a split's pickup, which a new trip's
                  first save makes; the form shows only the leg on screen's
-     fleet       the trip's first vehicle, its type or the `need` it carries
+     fleet       the trip's first vehicle, its type, the `need` it carries,
+                 or `selfDrive`, the customer driving it
      trip        a switch the editor keeps on the trip, under `tripKey`
      buses       empty vehicles added on a leg's Assign tab, up to the count
      billing     a purchase order or a signed contract, laid onto the
@@ -3890,6 +3910,8 @@ const window = {};
     { key: 'req_sleeper', value: 'flag', kind: 'fleet', need: 'sleeper' },
     { key: 'req_ada', value: 'flag', kind: 'fleet', need: 'adaLift' },
     { key: 'req_56pax', value: 'flag', kind: 'fleet', need: 'pax56' },
+    // A rental the customer drives, mostly the van, which wants no driver of ours.
+    { key: 'self_drive', value: 'flag', kind: 'fleet', selfDrive: true },
     // The hotel reminder and the fuel card are the trip's own, kept in the editor.
     { key: 'need_hotel', value: 'flag', kind: 'trip', tripKey: 'hotelWanted' },
     { key: 'need_fuel_card', value: 'flag', kind: 'trip', tripKey: 'fuelCard' },

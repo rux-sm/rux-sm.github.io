@@ -83,7 +83,7 @@
     + 'departure_time,return_time,'
     + 'trip_legs(id,leg,kind,start_date,end_date,bus_count,created_at,trip_routes(id,position,name)),'
     + 'trip_stops(id,position,leg,route_id,type,name,address,lat,lng,depart_prev,depart_prev_date,arrive,arrive_date,spot,spot_date,drive,dwell_status),'
-    + 'trip_assignments(id,bus_id,leg,route_id,partner_id,active_roles,trip_drivers(id,driver_id,role,also_on)),ends:trip_legs!inner()';
+    + 'trip_assignments(id,bus_id,leg,route_id,partner_id,active_roles,self_drive,trip_drivers(id,driver_id,role,also_on)),ends:trip_legs!inner()';
 
   /* Each bus's legs from yesterday to tomorrow, with when it counts as out
      on each, so a bus is matched to the leg it is out on now: a trip that

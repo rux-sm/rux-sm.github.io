@@ -436,7 +436,7 @@
     // hours-of-service form and the forms the customer asks for, each
     // printed or not, and how far its driver drove, which the Billing tab's
     // Miles edits.
-    'trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,partner_confirmed_at,partner_vehicle,partner_driver_id,position,leg,route_id,active_roles,needs,vehicle_type,fuel_card_number,pickup_at,stop_arrivals,actual_yard_depart_at,actual_yard_return_at,trip_drivers(id,driver_id,role,also_on,report_time,instructions,miles,pay,envelope_printed,itinerary_printed,hos_form_printed,driver_forms_printed,trip_reminder_sent,trip_reminder_sent_at))',
+    'trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,partner_confirmed_at,partner_vehicle,partner_driver_id,position,leg,route_id,active_roles,self_drive,needs,vehicle_type,fuel_card_number,pickup_at,stop_arrivals,actual_yard_depart_at,actual_yard_return_at,trip_drivers(id,driver_id,role,also_on,report_time,instructions,miles,pay,envelope_printed,itinerary_printed,hos_form_printed,driver_forms_printed,trip_reminder_sent,trip_reminder_sent_at))',
     // The driver details sent to the booking contact, or not, which the Contact list says and marks,
     // and the QuickBooks estimate, which the bar menu marks.
     'trip_prep(driver_info_sent,driver_info_sent_at,qb_estimate,qb_export)',
@@ -1607,7 +1607,7 @@
   async function fillSlot(tripId, place, position, busId) {
     const { data, error } = await withTimeout(client.from('trip_assignments')
       .insert({ trip_id: tripId, ...place, position, bus_id: busId })
-      .select('id,bus_id,position,leg,route_id,active_roles,needs,vehicle_type').single().then(r => r));
+      .select('id,bus_id,position,leg,route_id,active_roles,self_drive,needs,vehicle_type').single().then(r => r));
     if (error) throw new Error(error.message);
     return { ...data, trip_drivers: [] };
   }
@@ -2939,7 +2939,7 @@
     seats.driver.on = true;
     const needs = needsObject(needIds(seed.needs));
     const vehicleType = seed.vehicleType ?? null;
-    return { key: `new-${++fleetSeq}`, id: null, position: null, routeId: null, busId: null, partner: null, pickupAt: null, stopArrivals: null, yardDepartAt: null, yardReturnAt: null, seats,
+    return { key: `new-${++fleetSeq}`, id: null, position: null, routeId: null, busId: null, partner: null, selfDrive: false, pickupAt: null, stopArrivals: null, yardDepartAt: null, yardReturnAt: null, seats,
       needs, vehicleType, seed: { needs: { ...needs }, vehicleType } };
   };
 
@@ -2964,6 +2964,12 @@
     partner_vehicle: b.partner?.vehicle?.trim() || null,
     partner_driver_id: b.partner?.driverId ?? null,
   });
+  /* A VEHICLE THE CUSTOMER DRIVES holds `selfDrive`: a bus of ours, mostly
+     the van, rented with no seat, so no driver is asked for it. `seatOn` is
+     whether a vehicle has a seat on, the driver's always but on one of these. */
+  const seatOn = (b, role) => !b.selfDrive && (role === 'driver' || !!b.seats[role].on);
+  // Runs it's value for it, beside a partner's id.
+  const SELF_DRIVE = 'self-drive';
   // A partner's own drivers, as the board read them, and the one a covered vehicle names.
   const partnerDrivers = id => (lists.partners || []).find(p => String(p.id) === String(id))?.drivers ?? [];
   const partnerDriverName = p => (p?.newDriver ? p.newDriver.name
@@ -2982,6 +2988,7 @@
     bus.partner = a.partner_id != null ? { id: a.partner_id, price: a.partner_price ?? null, confirmed: !!a.partner_confirmed,
       confirmedAt: a.partner_confirmed_at ?? null, vehicle: a.partner_vehicle ?? null,
       driverId: a.partner_driver_id ?? null, newDriver: null } : null;
+    bus.selfDrive = a.self_drive === true;
     bus.pickupAt = a.pickup_at ?? null;
     bus.stopArrivals = a.stop_arrivals ?? null;
     bus.yardDepartAt = a.actual_yard_depart_at ?? null;
@@ -3037,7 +3044,7 @@
   const alsoOnKeys = bus => bus.seats['co-driver']?.alsoOn ?? [];
   const riderOf = (legBuses, bus) => legBuses.find(b => b.key !== bus.key && seatFilled(b.seats['co-driver'])
     && alsoOnKeys(b).includes(bus.key)) ?? null;
-  const rideable = (legBuses, bus) => legBuses.filter(b => b.key !== bus.key && !b.partner
+  const rideable = (legBuses, bus) => legBuses.filter(b => b.key !== bus.key && !b.partner && !b.selfDrive
     && !seatFilled(b.seats['co-driver']) && [null, bus.key].includes(riderOf(legBuses, b)?.key ?? null));
   // A vehicle as the tab names it: its place on the leg, and its bus's number.
   const vehicleWord = (legBuses, b) => {
@@ -3047,16 +3054,17 @@
   const sameNeeds = (a, b) => needIds(a).join() === needIds(b).join();
   // A bus with nothing on it is only a count, so it gets no row until it has:
   // no bus, no driver, no other seat, and the needs and type it started with.
-  const busEmpty = b => !b.busId && !b.partner && ROLES.every(r => r.role === 'driver' || !b.seats[r.role].on)
+  const busEmpty = b => !b.busId && !b.partner && !b.selfDrive && ROLES.every(r => r.role === 'driver' || !b.seats[r.role].on)
     && !seatFilled(b.seats.driver)
     && sameNeeds(b.needs, b.seed?.needs) && (b.vehicleType ?? null) === (b.seed?.vehicleType ?? null)
     // A vehicle wanted on a route other than the leg's first is worth a row, so its route can be given a bus.
     && !b.routeId;
 
   // `active_roles` as it is stored: the driver first, then each seat that
-  // is on, with its status after a colon unless it is Not sent.
+  // is on, with its status after a colon unless it is Not sent; none for a
+  // vehicle the customer drives.
   const activeRolesValue = bus => ROLES
-    .filter(r => r.role === 'driver' || bus.seats[r.role].on)
+    .filter(r => seatOn(bus, r.role))
     .map(r => (bus.seats[r.role].status !== 'off' ? `${r.role}:${bus.seats[r.role].status}` : r.role));
 
   /* THE EDITOR'S LEGS, `editing.legs`, in date order, each held by its key:
@@ -3218,7 +3226,7 @@
         if (!prev) {
           if (!busEmpty(b)) {
             ops.inserts.push({ bus: b, row: { position: i, bus_id: b.busId, active_roles: roles,
-              needs: needsObject(needIds(b.needs)), vehicle_type: b.vehicleType ?? null, ...partnerRow(b) } });
+              needs: needsObject(needIds(b.needs)), vehicle_type: b.vehicleType ?? null, self_drive: !!b.selfDrive, ...partnerRow(b) } });
           }
           return;
         }
@@ -3228,6 +3236,7 @@
         // A partner taken on or let go writes all its columns, so none is left without one.
         const covered = partnerRow(b), was = partnerRow(prev);
         for (const k of Object.keys(covered)) if (!same(covered[k], was[k])) patch[k] = covered[k];
+        if (!!b.selfDrive !== !!prev.selfDrive) patch.self_drive = !!b.selfDrive;
         // Another bus did not reach the pickup and its stops, or leave and
         // come back to the yard, when this one did.
         const kept = same(b.busId, prev.busId);
@@ -3343,9 +3352,9 @@
         await write('its buses', client.from('trip_assignments').delete().eq('trip_id', tripId).eq('id', delId));
       }
       for (const u of ops.updates) {
-        /* A seat comes out before its bus is given a partner, and a partner
-           goes before a seat comes in, since the database takes no seat on a
-           bus a partner covers. */
+        /* A seat comes out before its bus is given a partner or the
+           customer, and they go before a seat comes in, since the database
+           takes no seat on a bus a partner covers or the customer drives. */
         for (const s of u.seats.filter(x => x.op === 'delete')) {
           await write('its drivers', client.from('trip_drivers').delete().eq('id', s.id));
         }
@@ -3478,7 +3487,7 @@
     };
     return fleetLegs().filter(l => { const r = fleetLegDates(l); return r && datesOverlap(range, r); })
       .flatMap(l => busesOn(l).flatMap(b => ROLES
-        .map(r => (r.role === 'driver' || b.seats[r.role].on ? b.seats[r.role] : null))
+        .map(r => (seatOn(b, r.role) ? b.seats[r.role] : null))
         .filter(s => s && s !== except && s.driverId != null)
         .map(s => panelIndex.driversById.get(s.driverId))))
       .filter(Boolean);
@@ -3809,8 +3818,9 @@
       clashText(leg, 'buses', bus.busId), ...busLacks(busRow, bus)].filter(Boolean).join(' · ');
     if (wrong) tile.appendChild(fleetWarn(wrong));
     if (bus.partner) { tile.appendChild(partnerLine(bus.partner)); return li; }
+    if (bus.selfDrive) { tile.appendChild(selfDriveLine()); return li; }
     for (const r of ROLES) {
-      if (r.role === 'driver' || bus.seats[r.role].on) tile.appendChild(seatLine(leg, bus, r.role, dups));
+      if (seatOn(bus, r.role)) tile.appendChild(seatLine(leg, bus, r.role, dups));
     }
     const rider = riderOf(list, bus);
     if (rider) tile.appendChild(riderLine(list, rider));
@@ -3825,6 +3835,14 @@
     who.append(el('span', 'scheduler-fleet-seat__name', driver?.name || driver?.short_name || 'Unnamed driver'),
       el('span', 'scheduler-fleet-seat__role', `co-driver, from vehicle ${list.indexOf(rider) + 1}`));
     line.append(statusIcon(DRIVER_STATUSES.some(st => st.value === seat.status) ? seat.status : 'off'), who);
+    return line;
+  }
+  // A vehicle the customer drives says so on its tile, in a seat's place, with no mark.
+  function selfDriveLine() {
+    const line = el('span', 'scheduler-fleet-seat');
+    const who = el('span', 'scheduler-fleet-seat__who');
+    who.appendChild(el('span', 'scheduler-fleet-seat__name', 'Customer drives'));
+    line.appendChild(who);
     return line;
   }
   /* A covered vehicle's line on its tile, in a seat's place: the partner's
@@ -3869,11 +3887,12 @@
     if (index === null) legNow.push(bus); else legNow[index] = bus;
     const dups = fleetDuplicates({ ...editing.fleet, [leg]: legNow });
 
-    /* Who runs it: our bus and driver, or a partner with its own. A
-       partner offered is an active one, or the one the vehicle has. */
+    /* Who runs it: our bus and driver, our bus with the customer driving,
+       or a partner with its own. A partner offered is an active one, or the
+       one the vehicle has. */
     const offeredPartners = (lists.partners || []).filter(p => p.status === 'active' || String(p.id) === String(bus.partner?.id));
-    const runs = selectField('scheduler-fleet-vpartner', 'Runs it', bus.partner?.id ?? '',
-      [['', 'Our bus and driver'], ...offeredPartners.map(p => [String(p.id), p.name])]);
+    const runs = selectField('scheduler-fleet-vpartner', 'Runs it', bus.partner?.id ?? (bus.selfDrive ? SELF_DRIVE : ''),
+      [['', 'Our bus and driver'], [SELF_DRIVE, 'Our bus, customer drives'], ...offeredPartners.map(p => [String(p.id), p.name])]);
     runs.querySelector('select').dataset.fleetVehicle = 'partner';
     // The route it runs, chosen here on a leg of more than one.
     const routes = legRoutes(leg);
@@ -3955,6 +3974,14 @@
       return;
     }
     what.append(...(routePick ? [full(routePick)] : []), full(runs), full(type), needs, full(busPick));
+    // A vehicle the customer drives has no seat to fill, only the drivers Done takes off.
+    if (bus.selfDrive) {
+      const dropped = vehicleEdit.dropped ?? [];
+      if (dropped.length) what.appendChild(fleetWarn(`${dropped.join(' and ')} ${dropped.length === 1 ? 'comes' : 'come'} off this vehicle when you press Done.`));
+      vehicleHost.replaceChildren(what);
+      if (focusId) document.getElementById(focusId)?.focus();
+      return;
+    }
     const seats = el('div', 'rux--stack-vertical rux--stack-scale-5');
     seats.append(seatBlock(leg, bus, 'driver', n, dups), crew);
     const stack = el('div', 'rux--stack-vertical rux--stack-scale-6');
@@ -4011,6 +4038,10 @@
     const free = new Set(rideable(list, bus).map(b => b.key));
     co.alsoOn = seatFilled(co) ? (co.alsoOn ?? []).filter(k => free.has(k)) : [];
     for (const b of list) if (co.alsoOn.includes(b.key)) b.seats['co-driver'].on = false;
+    // Nobody rides a vehicle the customer drives.
+    if (bus.selfDrive) {
+      for (const b of list) b.seats['co-driver'].alsoOn = (b.seats['co-driver'].alsoOn ?? []).filter(k => k !== bus.key);
+    }
     vehicleEdit = null;
     window.Rux?.modal?.close?.('scheduler-vehicle-modal');
     drawFleet();
@@ -4032,15 +4063,18 @@
       return;
     }
     if (e.target.dataset?.fleetVehicle === 'partner') {
-      const id = e.target.value || null;
-      if (id && !bus.partner) {
+      const self = e.target.value === SELF_DRIVE;
+      const id = self ? null : e.target.value || null;
+      if ((id || self) && !bus.partner && !bus.selfDrive) {
         // The drivers seated now come off, each seat kept by its row so Save takes it out.
         vehicleEdit.dropped = ROLES.filter(r => seatFilled(bus.seats[r.role]))
           .map(r => calledBy(panelIndex.driversById.get(bus.seats[r.role].driverId)));
         for (const r of ROLES) Object.assign(bus.seats[r.role], { on: r.role === 'driver', driverId: null, status: 'off', statusDirty: false });
-        bus.busId = null;
       }
-      if (!id) vehicleEdit.dropped = [];
+      // A partner brings its own coach; the customer drives a bus of ours.
+      if (id) bus.busId = null;
+      if (!id && !self) vehicleEdit.dropped = [];
+      bus.selfDrive = self;
       // Another partner starts unconfirmed with nothing of the last one's.
       bus.partner = id ? (String(bus.partner?.id) === id ? bus.partner
         : { id, price: null, confirmed: false, confirmedAt: null, vehicle: null, driverId: null, newDriver: null }) : null;
@@ -4092,7 +4126,7 @@
      since a ranking without it would offer a driver who is away. */
   const emptySeats = (leg, withBus = true) => ROLES.flatMap(r => (editing?.fleet?.[leg] ?? [])
     .filter(b => !b.partner && (b.busId != null) === withBus
-      && (r.role === 'driver' || b.seats[r.role].on) && !b.seats[r.role].driverId)
+      && seatOn(b, r.role) && !b.seats[r.role].driverId)
     .map(b => ({ seat: b.seats[r.role], role: r.role })));
 
   function assignBestButton(leg) {
@@ -4112,7 +4146,7 @@
     const seats = emptySeats(leg);
     if (!seats.length || !fleetClashes?.[leg]) return;
     const taken = new Set((editing.fleet[leg] ?? []).flatMap(b => ROLES
-      .filter(r => r.role === 'driver' || b.seats[r.role].on)
+      .filter(r => seatOn(b, r.role))
       .map(r => b.seats[r.role].driverId).filter(id => id != null).map(String)));
     // The crew grows with each pick, so no two picks are a pair kept apart.
     const crew = fleetCrew(leg);
@@ -6759,8 +6793,16 @@
     const seats = Math.max(0, ...fleet.map(b => Number(bus(b)?.capacity) || 0));
     return { seats: seats || null };
   };
+  // Whether the customer drives every vehicle on a leg, as saved-quote.js reads a saved trip.
+  const legSelfDrive = leg => ({ selfDrive: fleetOfLeg(leg).length > 0 && fleetOfLeg(leg).every(b => b.selfDrive) });
+  /* Whether the customer drives every vehicle a line rents, its route's or
+     its leg's: such a rental's cost is typed, since no rate prices it. */
+  const lineSelfDrive = l => {
+    const vehicles = routeBuses(fleetKey(l.leg), lineRoute(l));
+    return vehicles.length > 0 && vehicles.every(b => b.selfDrive);
+  };
   // A line's Item: a rental names what it rents on its leg, any other line its own.
-  const lineItem = l => (l.kind === 'rental' ? window.SchedulerQuoteText.rentalItem(legVan(l.leg)) : l.item);
+  const lineItem = l => (l.kind === 'rental' ? window.SchedulerQuoteText.rentalItem(legVan(l.leg), legSelfDrive(l.leg)) : l.item);
   /* A line's route: the one it names while its leg still has it, so a line
      of a route since taken off counts the whole leg again. */
   const lineRoute = l => (l?.route && legRoutes(fleetKey(l.leg)).some(r => r.id === l.route) ? l.route : null);
@@ -6786,8 +6828,8 @@
     }
     let kept = 0;
     for (const b of buses) {
-      // A partner's bus has a driver of its own, and one another's co-driver rides has theirs.
-      if (b.partner || riderOf(all, b)) continue;
+      // A partner's bus has a driver of its own, the customer drives theirs, and one another's co-driver rides has theirs.
+      if (b.partner || b.selfDrive || riderOf(all, b)) continue;
       const seat = b.seats?.['co-driver'];
       if (!seat) continue;
       if (!on && seat.driverId) { kept++; continue; }
@@ -6862,7 +6904,7 @@
      and not by how it was picked. */
   const rateWords = l => {
     const rate = l.rate ?? defaultRate();
-    if (rate == null) return null;
+    if (rate == null || lineSelfDrive(l)) return null;
     // A trip under the local line is the flat daily rate, whatever the mileage rate.
     const b = lineBasis(l);
     if (b.perDay && quoteRates && window.Rux?.quote?.tripQuote({ miles: b.perDay, rate, dead: 0 }, quoteRates.named).local) {
@@ -6944,7 +6986,8 @@
     }
     const f = legFigures(l.leg, lineRoute(l));
     const dead = !l.deadOn ? 0 : l.deadTyped ? Number(l.dead_miles) || 0 : f.dead;
-    return { miles: f.miles, perDay: f.perDay, dead, days: f.days, rate: l.rate ?? defaultRate() };
+    return { miles: f.miles, perDay: f.perDay, dead, days: f.days, rate: l.rate ?? defaultRate(),
+      ...(l.kind === 'rental' && lineSelfDrive(l) ? { selfDrive: true } : {}) };
   }
   function calcCost(l, b = lineBasis(l)) {
     return window.SchedulerQuoteLines.calculated(l.kind, b, quoteRates?.named);
@@ -7170,7 +7213,9 @@
       const b = lineBasis(line);
       const calc = calcCost(line, b);
       costField.querySelector('input').placeholder = calc === null ? '' : usdCents(calc);
-      costHelp.textContent = k === 'card_fee'
+      costHelp.textContent = b.selfDrive
+        ? 'The customer drives this rental, so no rate prices it: type its cost.'
+        : k === 'card_fee'
         ? (calc === null ? `Left blank, the cost is ${window.SchedulerBilling.cardFeeWords} of the other lines once they have a cost.`
           : `Left blank, the cost is ${window.SchedulerBilling.cardFeeWords} of the other lines' ${usdCents(b.base)}: ${usdCents(calc)}.`)
         : k === 'relief'
@@ -7212,8 +7257,10 @@
       descItem.hidden = !descOpen;
       descAdd.hidden = descOpen;
       drawWords();
-      rateField.hidden = k !== 'rental' || !quoteRates;
-      deadField.hidden = k !== 'rental';
+      // A rental the customer drives is priced by the cost typed, so it has no rate or dead miles.
+      const selfDriven = k === 'rental' && lineSelfDrive({ leg: splitNow() ? legNow : l.leg, route: routeNow });
+      rateField.hidden = k !== 'rental' || !quoteRates || selfDriven;
+      deadField.hidden = k !== 'rental' || selfDriven;
       if (!deadField.hidden) drawDeadHint(splitNow() ? legNow : l.leg, routeNow);
       costHelp.hidden = !window.SchedulerQuoteLines.priced(k);
       if (!costHelp.hidden) drawCostHelp(k, legNow, routeNow);
@@ -10206,7 +10253,9 @@
            a trip with one wears its mark among the needs. */
         const { legMiles, legDays } = fig;
         const past = legMiles > fuelLimits.miles || legDays > fuelLimits.days;
-        if (!editing?.fuelCard && past) {
+        // A card is for our drivers, so a route the customer drives wants none.
+        const allSelfDriven = routeBuses(r.leg, r.routeId).length > 0 && routeBuses(r.leg, r.routeId).every(b => b.selfDrive);
+        if (!editing?.fuelCard && past && !allSelfDriven) {
           const said = [legMiles > fuelLimits.miles ? `${legMiles} miles` : null,
             legDays > fuelLimits.days ? `${legDays} days` : null].filter(Boolean).join(' and ');
           fuelBox.replaceChildren(notice('info', 'Fuel card', `At ${said}, this trip is past the office's fuel card limits.`,
@@ -10219,14 +10268,15 @@
            every bus on the leg has its co-driver seat on, the Summary says so
            and offers the seats, and where some buses have theirs it says how
            many do not; the Assign tab holds the seat, and the quote follows
-           it. */
+           it. The rule is for our drivers, so a vehicle the customer drives
+           is not counted, and a route they drive alone has no notice. */
         const { over } = fig;
         // The route's own vehicles, since the notice is about its times.
-        const legFleet = routeBuses(r.leg, r.routeId);
+        const legFleet = routeBuses(r.leg, r.routeId).filter(b => !b.selfDrive);
         const without = legFleet.filter(b => b.seats?.['co-driver'] && !b.seats['co-driver'].on).length;
         const some = coDrivers(r.leg, r.routeId) > 0
           ? ` ${without} of the ${r.routes.length > 1 ? 'route' : 'leg'}'s ${legFleet.length} buses ${without === 1 ? 'has' : 'have'} no co-driver seat.` : '';
-        if (over && (coDrivers(r.leg, r.routeId) === 0 || without > 0)) {
+        if (over && !allSelfDriven && (coDrivers(r.leg, r.routeId) === 0 || without > 0)) {
           const why = over.drive > 600 ? `${hm(over.drive)} driving` : `${hm(over.span - over.rest)} on duty less rest`;
           /* A NIGHT OFF DUTY COMES FIRST, then the sleeper rest, where either
              is enough. Nights at a stop left on duty, counted as off duty as a
@@ -17603,6 +17653,11 @@
     const filled = calcFor && String(calcFor.trip) === String(editing.id) ? calcFor.leg : null;
     const leg = splitNow() ? ((filled ?? wordOfLeg(editing.route?.leg)) === 'return' ? 'return' : 'outbound') : null;
     const buses = editing.fleet?.[legKeyOf(leg === 'return' ? 'return' : 'outbound')] ?? [];
+    // A rental the customer drives is priced by the cost typed on its line, not by the calculator.
+    if (buses.length && buses.every(b => b.selfDrive)) {
+      toast('info', 'The customer drives this rental', 'Type its price in the Bus rental line on the Billing tab.');
+      return false;
+    }
     // The Assign tab's co-driver seats follow the calculator's drivers, but a
     // seat with a driver in it is not turned off.
     const seatsBefore = coDrivers(leg);
@@ -20884,6 +20939,7 @@
     vehicle_type: v => `the vehicle type, ${v}`,
     req_sleeper: v => `Sleeper ${v ? 'on' : 'off'}`, req_ada: v => `ADA Lift ${v ? 'on' : 'off'}`,
     req_56pax: v => `56 Pax ${v ? 'on' : 'off'}`,
+    self_drive: v => (v ? 'Runs it as our bus, customer drives' : 'Runs it as our bus and driver'),
     need_hotel: v => `the hotel reminder ${v ? 'on' : 'off'}`, need_fuel_card: v => `the fuel card ${v ? 'on' : 'off'}`,
   };
 
@@ -21039,7 +21095,14 @@
       if (control?.kind === 'fleet') {
         const first = editing?.fleet?.[editing.legs[0]?.key]?.[0];
         if (!first) { missed.push([key, value]); continue; }
-        if (control.need) {
+        /* The customer driving takes no driver off: a vehicle with one seated
+           is left as it is, for a person to change in its window. */
+        if (control.selfDrive) {
+          if (first.partner || (value && ROLES.some(r => seatFilled(first.seats[r.role])))) { missed.push([key, value]); continue; }
+          first.selfDrive = !!value;
+          if (value) for (const r of ROLES) first.seats[r.role].on = false;
+          else first.seats.driver.on = true;
+        } else if (control.need) {
           const next = new Set(needIds(first.needs));
           if (value) next.add(control.need); else next.delete(control.need);
           first.needs = needsObject(next);

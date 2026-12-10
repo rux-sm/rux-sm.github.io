@@ -64,7 +64,7 @@
   /* Each trip is read with its legs, routes and papers, as trip-shape.js
      reads them, and a leg is named by its id; `leg` keeps the old word the
      message's words are still chosen by. */
-  const LEG_QUERY = 'id,role,report_time,instructions,trip_assignments(id,leg,route_id,active_roles,buses(number),'
+  const LEG_QUERY = 'id,role,report_time,instructions,trip_assignments(id,leg,route_id,active_roles,self_drive,buses(number),'
     + 'trip_drivers(driver_id,role,drivers(name,short_name)),'
     + 'trips(id,destination,confirmed,trip_type,start_date,end_date,return_start_date,return_end_date,spot_time,cancelled_at,'
     + 'trip_legs(id,leg,kind,start_date,end_date,bus_count,created_at,trip_routes(id,position,name)),'
@@ -133,7 +133,7 @@
     const crews = new Map(tripIds.map(id => [id, []]));
     if (!tripIds.length) return crews;
     const { data, error } = await client.from('trip_assignments')
-      .select('trip_id,leg,active_roles,trip_routes(leg_id),trip_drivers(driver_id,role)').in('trip_id', tripIds);
+      .select('trip_id,leg,active_roles,self_drive,trip_routes(leg_id),trip_drivers(driver_id,role)').in('trip_id', tripIds);
     if (error) throw error;
     for (const a of data || []) crews.get(a.trip_id)?.push(a);
     return crews;

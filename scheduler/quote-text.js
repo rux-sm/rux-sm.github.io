@@ -98,8 +98,10 @@
      `van.seats`, and none while no van is assigned. */
   const vehicle = (pax56, van = null) => (van ? (van.seats ? `${van.seats} seats` : '') : `${pax56 ? 56 : 52} seats`);
 
-  // A rental line's Item: what it rents, a van or a bus.
-  const rentalItem = van => (van ? 'Van Rental' : 'Bus Rental');
+  /* A rental line's Item: what it rents, a van or a bus, and Self-Drive
+     before it when the customer drives every vehicle of the line, `{ selfDrive }`
+     from the same reading as `van`. */
+  const rentalItem = (van, { selfDrive = false } = {}) => `${selfDrive ? 'Self-Drive ' : ''}${van ? 'Van' : 'Bus'} Rental`;
 
   /* The day a trip is back: its own last day, or the next on a one-day trip
      back at an earlier hour than it left, past midnight by past-midnight.js's

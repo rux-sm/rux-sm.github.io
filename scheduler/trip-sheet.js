@@ -229,7 +229,7 @@
       fact('Bus', sheetAction('move', bar, 'row', busWords, board));
       const crewWords = el('span', 'scheduler-sheet__crew');
       crewWords.append(...sheetCrew(trip, bar, board));
-      if (!crewWords.childElementCount) crewWords.append('No driver seat');
+      if (!crewWords.childElementCount) crewWords.append(window.SchedulerLegFacts.isSelfDrive(assign) ? 'Customer drives' : 'No driver seat');
       fact('Driver', sheetAction('driver', bar, 'row', crewWords, board));
     }
     return [facts, ...(bar.dataset.road ? [Tips.live(trip, bar, board)] : []), sheetCard(trip, bar, board), sheetAction('open', bar, 'edit', null, board)];

@@ -49,10 +49,10 @@
      { busesNeeded, busesAssigned, busesShort, seatsOpen, seats, unconfirmed,
        envelopesLeft, itinerariesLeft, partTime, hosLeft, fuelCardsLeft,
        formsWanted, formsMissing, formsLeft, clashes, declined, toTell,
-       covered, ours, partnersUnconfirmed, partnerPricesLeft },
+       covered, selfDriven, ours, partnersUnconfirmed, partnerPricesLeft },
      where `seats`
      counts the seats with a driver in them and `ours` the buses left for
-     our drivers once the partners' are taken out. `tripContact` is whether the trip
+     our drivers once the partners' and the customer's are taken out. `tripContact` is whether the trip
      has a day-of contact. */
   function legItems(trip, leg, facts = {}, tripContact = false) {
     const first = leg === legsOf(trip)[0];
@@ -105,7 +105,7 @@
 
     // Each driver is handed their own, so with nobody in a seat it is not printed yet.
     // The sheet is the itinerary the customer sent where the trip has one, and the one Forms draws where it has none.
-    // A leg whose every bus a partner covers has no driver of ours to hand one to.
+    // A leg whose every bus a partner covers or the customer drives has no driver of ours to hand one to.
     if ((facts.ours ?? 1) > 0) {
       add('Paperwork', 'itinerary-printed', 'Itinerary printed', facts.seats && !facts.itinerariesLeft, hasItinerary(trip) ? TABS.itinerary : TABS.forms,
         facts.itinerariesLeft ? `${plural(facts.itinerariesLeft, 'itinerary', 'itineraries')} left` : null);

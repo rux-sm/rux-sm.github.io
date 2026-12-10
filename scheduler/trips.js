@@ -23,7 +23,7 @@
     // The legs, which say the trip's days and the buses each takes, as trip-shape.js reads them.
     'trip_legs(id,leg,kind,start_date,end_date,bus_count,created_at,trip_routes(id,position,name))',
     'confirmed', 'invoiced', 'balance_paid', 'cancelled_at', 'cancellation_reason',
-    'trip_assignments(leg,route_id,bus_id,active_roles,buses:bus_id(number),trip_drivers(driver_id,role,pay))',
+    'trip_assignments(leg,route_id,bus_id,active_roles,self_drive,buses:bus_id(number),trip_drivers(driver_id,role,pay))',
     // What close-out.js reads: when the trip is back, and what its record lacks.
     'departure_time', 'return_time', 'actual_miles', 'invoice_status',
     'trip_stops(leg,route_id,type,position,depart_prev,depart_prev_date,arrive,arrive_date,spot,spot_date)',

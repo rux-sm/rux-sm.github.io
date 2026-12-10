@@ -175,6 +175,11 @@
       child.hidden = !open;
       button.setAttribute('aria-controls', overlay.autoId(child, 'rux-child-row'));
     }
+    // Said as it happens, as a sort is, for a page whose rows open onto rows of
+    // its own rather than onto one child row.
+    row?.dispatchEvent(new CustomEvent('rux:table-expanded', {
+      bubbles: true, detail: { row, open },
+    }));
   }
 
   /* ── wiring ────────────────────────────────────────────────────────────── */

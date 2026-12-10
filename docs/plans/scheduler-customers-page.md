@@ -77,10 +77,9 @@ follow.
 - [ ] The customer form: Name, QuickBooks name (read only, with Link), Main
       contact, Bill address, Part of, then Usual pickup, Driver forms and
       Notes.
-- [ ] The list: Name, Bill address and QuickBooks name, from `qb_name` until
-      `qb_id` exists, district rows, Show choices, contact search.
-- [ ] Every list page at the middle 12 columns from lg up.
+- [ ] The list's QuickBooks column read from `qb_id`, with Link and Add to
+      QuickBooks, once the QuickBooks Online link exists.
 - [ ] `scheduler/docs/screen-inventory.md`, `scheduler/docs/database-inventory.md`
-      and `scheduler/customers.js`'s header.
+      and `scheduler/customers.js`'s header, for the form and the migration.
 - [ ] Delete `docs/plans/scheduler-customers-and-locations.md`, whose last
       task, picking usual pickups, this plan replaces with bill addresses.

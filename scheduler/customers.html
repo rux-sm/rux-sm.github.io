@@ -43,8 +43,6 @@
 <symbol id="m-accessible-fill" viewBox="0 -960 960 960"><path d="M430.5-755.5Q409-777 409-807t21.5-51.5Q452-880 482-880t51.5 21.5Q555-837 555-807t-21.5 51.5Q512-734 482-734t-51.5-21.5ZM696-80v-209H410v-319q0-30 21-51t51-21q23 0 39 9t38 35q42 49 92 82t109 35v60q-51 0-105-25t-104-67v183h205v288h-60Zm-300 0q-83 0-139.5-56.5T200-276q0-68 49.5-125.5T380-468v61q-54 5-86.5 44.5T261-276q0 58 38.5 97t96.5 39q47 0 87-32.5t44-86.5h61q-8 80-66 129.5T396-80Z"/></symbol>
 <symbol id="m-add" viewBox="0 -960 960 960"><path d="M450-450H200v-60h250v-250h60v250h250v60H510v250h-60v-250Z"/></symbol>
 <symbol id="m-arrow_forward" viewBox="0 -960 960 960"><path d="M686-450H160v-60h526L438-758l42-42 320 320-320 320-42-42 248-248Z"/></symbol>
-<symbol id="m-arrow_upward" viewBox="0 -960 960 960"><path d="M450-160v-526L202-438l-42-42 320-320 320 320-42 42-248-248v526h-60Z"/></symbol>
-<symbol id="m-swap_vert" viewBox="0 -960 960 960"><path d="M323-450v-316L202-645l-42-42 193-193 193 193-42 42-121-121v316h-60ZM607-80 414-273l42-42 121 121v-316h60v316l121-121 42 42L607-80Z"/></symbol>
 <symbol id="m-apartment" viewBox="0 -960 960 960"><path d="M120-120v-555h165v-165h390v330h165v390H533v-165H427v165H120Zm60-60h105v-105H180v105Zm0-165h105v-105H180v105Zm0-165h105v-105H180v105Zm165 165h105v-105H345v105Zm0-165h105v-105H345v105Zm0-165h105v-105H345v105Zm165 330h105v-105H510v105Zm0-165h105v-105H510v105Zm0-165h105v-105H510v105Zm165 495h105v-105H675v105Zm0-165h105v-105H675v105Z"/></symbol>
 <symbol id="m-apartment-fill" viewBox="0 -960 960 960"><path d="M120-120v-555h165v-165h390v330h165v390H533v-165H427v165H120Zm60-60h105v-105H180v105Zm0-165h105v-105H180v105Zm0-165h105v-105H180v105Zm165 165h105v-105H345v105Zm0-165h105v-105H345v105Zm0-165h105v-105H345v105Zm165 330h105v-105H510v105Zm0-165h105v-105H510v105Zm0-165h105v-105H510v105Zm165 495h105v-105H675v105Zm0-165h105v-105H675v105Z"/></symbol>
 <symbol id="m-directions_bus" viewBox="0 -960 960 960"><path d="M216-120v-111q-29-16-42.5-46T160-341v-397q0-74 76.5-108T481-880q166 0 242.5 34T800-738v397q0 34-13.5 64T744-231v111h-86v-82H302v82h-86Zm265-644h259-520 261Zm177 293H220h520-82Zm-438-60h520v-173H220v173Zm145 203q16-16 16-39t-16-39q-16-16-39-16t-39 16q-16 16-16 39t16 39q16 16 39 16t39-16Zm308 0q16-16 16-39t-16-39q-16-16-39-16t-39 16q-16 16-16 39t16 39q16 16 39 16t39-16ZM220-764h520q-24-26-92-41t-167-15q-118 0-181 13.5T220-764Zm82 502h356q35 0 58.5-27t23.5-62v-120H220v120q0 35 23.5 62t58.5 27Z"/></symbol>
@@ -253,10 +251,10 @@
 
 <main id="main-content" class="rux--content scheduler-pair-page">
   <!-- ── The list ─────────────────────────────────────────────────────────
-       Across the frame, as every list is. No filter strip: a customer has no status. customers.js draws the
-       rows and owns the sort. -->
+       In the middle 12 of the 16 columns from lg up, as every record list is, so a row stays short enough to read across; the whole width below lg. customers.js draws the
+       rows, A to Z, each district followed by its schools. -->
   <div class="rux--css-grid rux--css-grid--full-width" id="scheduler-customers-list">
-    <div class="rux--css-grid-column rux--col-span-100">
+    <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-12 rux--lg:col-start-3">
       <div class="rux--stack-vertical rux--stack-scale-5">
         <h1 class="rux--type-productive-heading-04" id="scheduler-customers-h">Customers</h1>
 
@@ -281,8 +279,8 @@
             <div class="rux--toolbar-content">
               <div class="rux--search rux--layout--size-md rux--toolbar-search-container-persistent" role="search">
                 <div class="rux--search-magnifier"><svg class="rux--search-magnifier-icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-search"/></svg></div>
-                <label class="rux--label" for="scheduler-customers-search">Search customers</label>
-                <input id="scheduler-customers-search" class="rux--search-input" type="text" role="searchbox" placeholder="Search customers" autocomplete="off">
+                <label class="rux--label" for="scheduler-customers-search">Search customers, schools or contacts</label>
+                <input id="scheduler-customers-search" class="rux--search-input" type="text" role="searchbox" placeholder="Search customers, schools or contacts" autocomplete="off">
                 <button type="button" class="rux--search-close rux--search-close--hidden" aria-label="Clear search input" id="scheduler-customers-search-clear">
                   <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
                 </button>
@@ -290,6 +288,23 @@
               <!-- What a search came to, beside the thing that changes it.
                    Empty it takes no room, so the button does not move. -->
               <span class="scheduler-table-note" id="scheduler-customers-count" role="status"></span>
+              <!-- Which customers the table holds: all, or those an invoice
+                   cannot yet go to. Each option carries its count. -->
+              <div class="rux--form-item scheduler-table-show">
+                <div class="rux--select rux--select--inline rux--layout--size-md">
+                  <label class="rux--label rux--visually-hidden" for="scheduler-customers-filter">Show</label>
+                  <div class="rux--select-input--inline__wrapper">
+                    <div class="rux--select-input__wrapper">
+                      <select id="scheduler-customers-filter" class="rux--select-input" autocomplete="off">
+                        <option value="all" data-label="All">All</option>
+                        <option value="qb" data-label="Not in QuickBooks">Not in QuickBooks</option>
+                        <option value="bill" data-label="Bill address to fix">Bill address to fix</option>
+                      </select>
+                      <svg class="rux--select__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-keyboard_arrow_down"/></svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
               <a class="rux--btn rux--btn--primary rux--layout--size-md" href="customers.html?new">New customer
                 <svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-add"/></svg>
               </a>
@@ -297,36 +312,13 @@
           </section>
 
           <div class="rux--data-table-content">
-            <table class="rux--data-table rux--data-table--lg rux--data-table--sort" aria-labelledby="scheduler-customers-h">
+            <table class="rux--data-table rux--data-table--lg" aria-labelledby="scheduler-customers-h">
               <thead>
                 <tr>
-                  <th scope="col" class="rux--table-sort__header" aria-sort="ascending" data-sort="name">
-                    <button type="button" class="rux--table-sort rux--table-sort--active">
-                      <span class="rux--table-sort__flex">
-                        <div class="rux--table-header-label">Customer</div>
-                        <svg class="rux--table-sort__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-arrow_upward"/></svg>
-                        <svg class="rux--table-sort__icon-unsorted" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-swap_vert"/></svg>
-                      </span>
-                    </button>
-                  </th>
-                  <th scope="col" class="rux--table-sort__header" aria-sort="none" data-sort="pickup">
-                    <button type="button" class="rux--table-sort">
-                      <span class="rux--table-sort__flex">
-                        <div class="rux--table-header-label">Usual pickup</div>
-                        <svg class="rux--table-sort__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-arrow_upward"/></svg>
-                        <svg class="rux--table-sort__icon-unsorted" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-swap_vert"/></svg>
-                      </span>
-                    </button>
-                  </th>
-                  <th scope="col" class="rux--table-sort__header" aria-sort="none" data-sort="contacts">
-                    <button type="button" class="rux--table-sort">
-                      <span class="rux--table-sort__flex">
-                        <div class="rux--table-header-label">Contacts</div>
-                        <svg class="rux--table-sort__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-arrow_upward"/></svg>
-                        <svg class="rux--table-sort__icon-unsorted" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-swap_vert"/></svg>
-                      </span>
-                    </button>
-                  </th>
+                  <th scope="col" class="rux--table-expand"></th>
+                  <th scope="col"><div class="rux--table-header-label">Name</div></th>
+                  <th scope="col"><div class="rux--table-header-label">Bill address</div></th>
+                  <th scope="col"><div class="rux--table-header-label">QuickBooks name</div></th>
                 </tr>
               </thead>
               <tbody id="scheduler-customers-rows"></tbody>
@@ -611,6 +603,7 @@
 </main>
 
 <script src="/design/js/overlay.js"></script>
+<script src="/design/js/data-table.js"></script>
 <script src="/design/js/list-box.js"></script>
 <script src="/design/js/tabs.js"></script>
 <script src="/design/js/popover.js"></script>

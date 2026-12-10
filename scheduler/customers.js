@@ -1,8 +1,10 @@
 /* ==========================================================================
    customers.js — THE CUSTOMERS PAGE
    --------------------------------------------------------------------------
-   customers.html lists every customer. customers.html?id=<customer id> edits
-   one and customers.html?new makes one. They read and write `customers`.
+   customers.html lists every customer by name, bill address and QuickBooks
+   name, each district followed by its schools. customers.html?id=<customer
+   id> edits one and customers.html?new makes one. They read and write
+   `customers`.
 
    A customer is who pays: a name, spelled as QuickBooks spells it, a usual
    pickup picked from the saved locations, and a bill-to address only when
@@ -66,88 +68,163 @@
     return map;
   };
 
-  /* ══ The list ═══════════════════════════════════════════════════════════ */
+  /* ══ The list ═══════════════════════════════════════════════════════════
+     Name, bill address and QuickBooks name, what an invoice needs, so a gap
+     in either of the last two shows at a glance. A district's row opens onto
+     its schools, which follow it, A to Z, a step in. */
   let customers = [];
   let places = new Map();   // location id → location
   let people = new Map();   // customer id → contacts
+  const opened = new Set(); // the districts opened, kept while the list is not narrowed
 
   const pickupOf = c => places.get(c.usual_location_id) || null;
   const peopleOf = c => people.get(c.id) || [];
   const byName = (a, b) => folded(a.name).localeCompare(folded(b.name));
-  // A customer with no usual pickup sorts after every one with one, A to Z.
-  const SORTS = {
-    name: byName,
-    pickup: (a, b) => {
-      const x = pickupOf(a)?.name, y = pickupOf(b)?.name;
-      return !x && !y ? 0 : !x ? 1 : !y ? -1 : folded(x).localeCompare(folded(y));
-    },
-    contacts: (a, b) => peopleOf(a).length - peopleOf(b).length,
+  // Where the invoice goes, on one line: the bill-to, else the usual pickup's
+  // address, which is what a quote prints when there is no bill-to.
+  const billOf = c => String(c.bill_to || '').split('\n').map(s => s.trim()).filter(Boolean).join(', ')
+    || pickupOf(c)?.address || '';
+  // The Show choices: everyone, or those an invoice cannot yet go to.
+  const SHOW = {
+    all: () => true,
+    qb: c => !c.qb_name,
+    bill: c => !billOf(c),
   };
+  const EMPTY = { all: 'No customers yet.', qb: 'Every customer is in QuickBooks.', bill: 'Every customer has a bill address.' };
+  // Read from the Show choice, so the list agrees with the menu it sits under.
+  let filter = $('scheduler-customers-filter')?.value || 'all';
+
+  const digits = v => String(v ?? '').replace(/\D/g, '');
+  // A search finds a customer by its names, its addresses or any of its
+  // contacts, a phone by its digits however it is typed.
   const matches = (c, q) => {
     if (!q) return true;
     const p = pickupOf(c);
-    return [c.name, c.bill_to, p?.name, p?.address].filter(Boolean).join(' ').toLowerCase().includes(q.toLowerCase());
+    const words = [c.name, c.qb_name, c.bill_to, p?.name, p?.address,
+      ...peopleOf(c).flatMap(x => [x.name, x.title, x.email])].filter(Boolean).join(' ').toLowerCase();
+    if (words.includes(q.toLowerCase())) return true;
+    const d = digits(q);
+    return d.length >= 3 && peopleOf(c).some(x => digits(x.phone).includes(d));
   };
+  // Narrowed by a search or a Show choice, every district shown stands open.
+  const narrowed = () => !!view.query || filter !== 'all';
+
+  function row(c, schools, district) {
+    const tr = el('tr', schools.length ? 'scheduler-pair-row rux--parent-row' : 'scheduler-pair-row');
+    tr.dataset.id = c.id;
+    if (district) tr.dataset.district = district;
+
+    const expand = el('td', 'rux--table-expand');
+    const who = el('td');
+    const cell = el('div', district ? 'scheduler-pair-cell scheduler-customers-school' : 'scheduler-pair-cell');
+    const lines = el('div', 'scheduler-pair-cell__lines');
+    const link = el('a', 'scheduler-pair-cell__name', c.name);
+    link.href = `customers.html?id=${encodeURIComponent(c.id)}`;
+    lines.appendChild(link);
+    if (schools.length) {
+      lines.appendChild(el('span', 'scheduler-pair-cell__detail', `${schools.length} school${schools.length === 1 ? '' : 's'}`));
+    }
+    cell.appendChild(lines);
+    who.appendChild(cell);
+
+    const bill = el('td');
+    const address = billOf(c);
+    if (address) bill.textContent = address;
+    else {
+      const missing = el('span', 'scheduler-customers-mark scheduler-customers-mark--missing');
+      missing.append(svgUse('#m-warning', '16', '0 0 32 32'), el('span', null, 'No bill address'));
+      bill.appendChild(missing);
+    }
+
+    const qb = el('td');
+    if (c.qb_name) {
+      const linked = el('span', 'scheduler-customers-mark scheduler-customers-mark--linked');
+      linked.append(svgUse('#m-check_circle-fill', '16', '0 0 32 32'), el('span', null, c.qb_name));
+      qb.appendChild(linked);
+    } else {
+      qb.appendChild(el('span', 'scheduler-pair-note', 'Not in QuickBooks'));
+    }
+
+    tr.append(expand, who, bill, qb);
+    return tr;
+  }
 
   function drawList() {
-    const { query, sortKey, sortDir } = view;
-    const shown = customers
-      .filter(c => matches(c, query))
-      .sort((a, b) => {
-        if (sortDir === 'none') return byName(a, b);
-        const r = SORTS[sortKey](a, b);
-        if (r) return sortDir === 'descending' ? -r : r;
-        return byName(a, b);
-      });
-    view.count(shown.length, customers.length);
+    const { query } = view;
+    const keep = SHOW[filter] || SHOW.all;
+    const counts = Object.fromEntries(Object.entries(SHOW).map(([k, f]) => [k, customers.filter(f).length]));
+    for (const option of $('scheduler-customers-filter')?.options ?? []) {
+      option.textContent = `${option.dataset.label} (${counts[option.value]})`;
+    }
+
+    // A school stands under its district. A customer whose district is not
+    // in the list stands alone.
+    const ids = new Set(customers.map(c => c.id));
+    const schoolsOf = new Map();
+    const districts = [];
+    for (const c of [...customers].sort(byName)) {
+      if (c.part_of_id && c.part_of_id !== c.id && ids.has(c.part_of_id)) {
+        if (!schoolsOf.has(c.part_of_id)) schoolsOf.set(c.part_of_id, []);
+        schoolsOf.get(c.part_of_id).push(c);
+      } else {
+        districts.push(c);
+      }
+    }
+    // A district stays when it or a school of its is kept; a search that
+    // names the district keeps every school of its the Show choice keeps.
+    const groups = [];
+    for (const d of districts) {
+      const own = keep(d) && matches(d, query);
+      const schools = (schoolsOf.get(d.id) || []).filter(s => keep(s) && (matches(s, query) || matches(d, query)));
+      if (own || schools.length) groups.push({ d, own, schools });
+    }
+    const shown = groups.reduce((n, g) => n + (g.own ? 1 : 0) + g.schools.length, 0);
+    view.count(shown, counts[filter]);
 
     const body = $('scheduler-customers-rows');
     body.replaceChildren();
-    if (!shown.length) {
+    if (!groups.length) {
       const tr = el('tr');
-      const td = el('td', null, query ? `No customers match “${query}”.` : 'No customers yet.');
-      td.colSpan = 3;
+      const td = el('td', null, query ? `No customers match “${query}”.` : EMPTY[filter]);
+      td.colSpan = 4;
       tr.appendChild(td);
       body.appendChild(tr);
       return;
     }
-    for (const c of shown) {
-      const tr = el('tr', 'scheduler-pair-row');
-      tr.dataset.id = c.id;
-
-      const who = el('td');
-      const cell = el('div', 'scheduler-pair-cell');
-      const lines = el('div', 'scheduler-pair-cell__lines');
-      const link = el('a', 'scheduler-pair-cell__name', c.name);
-      link.href = `customers.html?id=${encodeURIComponent(c.id)}`;
-      lines.appendChild(link);
-      // Where the bills go: the bill-to's first line, or the pickup when
-      // there is one. With neither, the quote has no address to print.
-      const bill = String(c.bill_to || '').split('\n').map(s => s.trim()).find(Boolean);
-      const billing = bill ? `Bills to ${bill}` : pickupOf(c) ? 'Bills to the pickup' : null;
-      if (billing) lines.appendChild(el('span', 'scheduler-pair-cell__detail', billing));
-      cell.appendChild(lines);
-      who.appendChild(cell);
-
-      const where = el('td');
-      const p = pickupOf(c);
-      if (p) {
-        const pl = el('div', 'scheduler-pair-cell__lines');
-        pl.append(el('span', null, p.name), el('span', 'scheduler-pair-cell__detail', p.address));
-        where.appendChild(pl);
-      } else {
-        where.textContent = '—';
-      }
-
-      const n = peopleOf(c).length;
-      const count = el('td', null, n ? String(n) : '—');
-      tr.append(who, where, count);
+    const open = narrowed();
+    for (const { d, schools } of groups) {
+      const tr = row(d, schools);
       body.appendChild(tr);
+      for (const s of schools) body.appendChild(row(s, [], d.id));
+      if (!schools.length) continue;
+      // Design's table owns the chevron; it says each change, and the
+      // listener below shows or hides the district's schools on it.
+      const button = el('button', 'rux--table-expand__button');
+      button.type = 'button';
+      button.setAttribute('aria-label', `${d.name}'s schools`);
+      button.appendChild(svgUse('#m-keyboard_arrow_right', '16', '0 0 32 32', 'rux--table-expand__svg'));
+      tr.cells[0].appendChild(button);
+      window.Rux.dataTable.expand(button, open || opened.has(d.id));
     }
   }
 
-  // Search, sort and a row's click, which opens its customer.
-  const view = pair.table({ sortKey: 'name', draw: drawList });
+  // A district opened or closed shows or hides its schools, and the list
+  // keeps it so while nothing narrows it.
+  $('scheduler-customers-rows')?.addEventListener('rux:table-expanded', e => {
+    const { row: tr, open } = e.detail;
+    for (const school of e.currentTarget.querySelectorAll(`tr[data-district="${tr.dataset.id}"]`)) school.hidden = !open;
+    if (narrowed()) return;
+    if (open) opened.add(tr.dataset.id); else opened.delete(tr.dataset.id);
+  });
+
+  // Search and a row's click, which opens its customer.
+  const view = pair.table({ draw: drawList });
+
+  // The Show choice picks which customers the table holds.
+  $('scheduler-customers-filter')?.addEventListener('change', e => {
+    filter = e.target.value;
+    drawList();
+  });
 
   async function readAllLists() {
     const [rows, locs, ppl] = await Promise.all([

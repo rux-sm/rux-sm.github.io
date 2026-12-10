@@ -332,10 +332,10 @@
       const state = { query: '', sortKey, sortDir };
 
       // A click anywhere on a row opens its record; the name is the link a
-      // keyboard reaches.
+      // keyboard reaches, and a button in the row does its own work.
       $(id(`${list}-rows`))?.addEventListener('click', e => {
         const tr = e.target.closest('tr[data-id]');
-        if (!tr || e.target.closest('a')) return;
+        if (!tr || e.target.closest('a, button')) return;
         location.href = open(tr);
       });
 

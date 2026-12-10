@@ -6840,13 +6840,27 @@ html[data-scheduler-takeover] {
 
 /* ── Customers only ── */
 @media (max-width: 41.98rem) {
-  #scheduler-customers-list th:nth-child(2),
-  #scheduler-customers-rows td:nth-child(2) { display: none; }
+  #scheduler-customers-list th:nth-child(3),
+  #scheduler-customers-rows td:nth-child(3) { display: none; }
 }
 
 /* A Route tab note, 8px under what it speaks to, as the PO coverage line sits
    under the POs. */
 .scheduler-route-note { margin-block-start: var(--rux-spacing-03); }
+/* A school stands a step in under its district, the chevron's width. */
+.scheduler-customers-school { padding-inline-start: var(--rux-spacing-06); }
+/* A cell's mark, an icon before its words: linked to QuickBooks, or no bill
+   address to send an invoice to. */
+.scheduler-customers-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rux-spacing-03);
+}
+.scheduler-customers-mark > svg { flex: none; }
+.scheduler-customers-mark--linked > svg { color: var(--rux-support-success); }
+.scheduler-customers-mark--missing > svg { color: var(--rux-support-warning); }
+/* A phone shows the name and the QuickBooks name; the bill address waits on
+   the customer's own page. */
 .scheduler-route-note[hidden] { display: none; }
 /* The Summary is one tile, its figures in its padding. */
 .scheduler-summary { overflow: hidden; }

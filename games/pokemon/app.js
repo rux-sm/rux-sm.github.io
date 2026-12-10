@@ -137,6 +137,11 @@
     img.draggable = false;
     const gone = () => img.replaceWith(none());
     img.addEventListener('error', gone);
+    // A cut picture tells app.css its size, which it zooms by.
+    if (!whole) img.addEventListener('load', () => {
+      img.style.setProperty('--games-pk-w', img.naturalWidth);
+      img.style.setProperty('--games-pk-h', img.naturalHeight);
+    });
     url.then(address => { img.src = address; }, gone);
     return img;
   };

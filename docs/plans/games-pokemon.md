@@ -307,7 +307,6 @@ None open.
 - [ ] Build 1 for Omega Ruby and Alpha Sapphire, generations 7 to 9,
       Colosseum and XD, each once a save of it is carried and proved on a
       copy of it first.
-- [ ] The trainer card in the pane.
 - [ ] Prove a trade on copies of real saves, then add the pair to
       `PROVED` in `games/pokemon/app.js`: each pair not proved yet,
       once a save of each of its games is carried.

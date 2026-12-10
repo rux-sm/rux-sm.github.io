@@ -79,22 +79,24 @@ button.games-pk-slot--awaited { cursor: pointer; }
 .games-pk-words { margin-block-start: var(--rux-spacing-05); }
 .games-pk-words:empty { display: none; }
 
-/* A GAME'S ROW: its cover down the left, and beside it two bands of one
+/* A GAME'S ROW: its cover down the left with the same space on every
+   side, which sets the row's height, and beside it two bands of half that
    height, its name over a field naming the save it opens, which offers the
    game's saves as a menu, its chevron at the far end as a dropdown's is.
    The field is laid over the row, so the row opens that save and the field
    its menu. A game with no save is faded. Under 56rem the row is the cover
    and the name alone, as the rows across the top are, a game with no save
    is left out and the tile opens the menu. */
-.games-pk-game { --games-pk-band: var(--rux-layout-size-height-lg); display: grid; grid-template-columns: calc(var(--rux-spacing-03) + 3.5rem) minmax(0, 1fr); grid-template-rows: var(--games-pk-band) var(--games-pk-band); }
-.games-pk-game > .games-pk-save { grid-area: 1 / 1 / -1 / -1; padding-block: 0; }
-.games-pk-game:not(.games-pk-game--none) > .games-pk-save .games-row__main { align-self: flex-start; display: flex; flex-direction: column; justify-content: center; min-block-size: var(--games-pk-band); }
+.games-pk-game { display: grid; grid-template-columns: calc(var(--rux-spacing-03) + 3.5rem) minmax(0, 1fr); grid-template-rows: 1fr 1fr; }
+.games-pk-game > .games-pk-save { grid-area: 1 / 1 / -1 / -1; padding: var(--rux-spacing-03); }
+.games-pk-game:not(.games-pk-game--none) > .games-pk-save .games-row__main { align-self: stretch; margin-block: calc(var(--rux-spacing-03) * -1); }
+.games-pk-game:not(.games-pk-game--none) > .games-pk-save .games-list__name { display: flex; align-items: center; block-size: 50%; }
 .games-pk-save__cover { flex: none; inline-size: 3.5rem; }
-/* The save's field: the form field's fill, the text's colour as the
+/* The save's field: the row's own surface, the text's colour as the
    scheduler's month button is, a ghost button's hover by token, its
    chevron turning while its menu is open as Carbon's menu button's does. */
-.games-pk-game__pick { grid-area: 2 / 2; position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--rux-spacing-03); min-inline-size: 0; padding-inline: var(--rux-spacing-04); border: 0; background: var(--rux-field-02); color: var(--rux-text-primary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); text-align: start; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
-.games-pk-game__pick:hover, .games-pk-game__pick[aria-expanded="true"] { background: var(--rux-field-hover-02); }
+.games-pk-game__pick { grid-area: 2 / 2; position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--rux-spacing-03); min-inline-size: 0; padding-inline: var(--rux-spacing-04); border: 0; background: transparent; color: var(--rux-text-primary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); text-align: start; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-pk-game__pick:hover, .games-pk-game__pick[aria-expanded="true"] { background: var(--rux-background-hover); }
 .games-pk-game__pick:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
 .games-pk-game__pick svg { flex: none; fill: currentColor; transition: transform 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-pk-game__pick[aria-expanded="true"] svg { transform: rotate(180deg); }

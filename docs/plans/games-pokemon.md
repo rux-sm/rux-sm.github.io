@@ -58,8 +58,9 @@ stood being kept first.
   accept it, About and its moves.
 - **The left pane lists every main Pokémon game in the Library,** in the
   order they came out, the order of `CODES` in `games/pokemon/app.js`.
-  A row is the game's cover down the left, and beside it its name over a
-  field naming the save it opens, the field's menu as wide as it and
+  A row is the game's cover down the left, the same space on every side
+  of it setting the row's height, and beside it its name over a field of
+  the row's own surface naming the save it opens, in two equal bands, the field's menu as wide as it and
   listing the game's saves with that one ticked: the one in use, then the cards out, newest first, read through
   `R.data` because `R.carry` is only there with a helper; a card in the bin
   is not listed. The trainer card says the time played. A game with no save

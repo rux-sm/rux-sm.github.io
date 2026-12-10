@@ -60,19 +60,23 @@ stood being kept first.
   order they came out, the order of `CODES` in `games/pokemon/app.js`.
   A row is a tile a layer up from the pane in every state, the game's
   cover down the left with the same space on every side of it setting the
-  row's height and keeping the field off it, and beside it its name over a field of
-  the row's own surface naming the save it opens, in two equal bands, the field's menu as wide as it and
-  listing the game's saves with that one ticked: the one in use, then the cards out, newest first, read through
-  `R.data` because `R.carry` is only there with a helper; a card in the bin
-  is not listed. The trainer card says the time played. A game with no save
-  is faded, says "No save yet" and cannot be chosen.
+  row's height and keeping the field off it, and beside it its name over
+  the save it opens, in two equal bands. Anywhere on a row chooses its
+  game; only the chosen row's save is a field, whose menu, as wide as it,
+  lists the game's saves with the one open ticked, so a press meant to
+  choose a game never opens a menu. The saves are the one in use, then the
+  cards out, newest first, read through `R.data` because `R.carry` is only
+  there with a helper; a card in the bin is not listed. The trainer card
+  says the time played. A game with no save is faded, says "No save yet"
+  and cannot be chosen.
 - **A save that is out opens where it is,** its files under `cards/<id>/`
   read and written by the page, so the save in use is not touched and it
   works on a phone. Save keeps it as it stood among its copies before
   writing it; the save in use is kept as a card of its own.
 - **On a phone the games and banks are one row across, over the boxes,**
   each a picture and a name, so the boxes start near the top. A game with
-  no save is left out, and a tile opens its game's save menu.
+  no save is left out, a tile chooses its game, and the chosen game's tile
+  opens its save menu.
 - **A finger held still on a Pokémon for 350ms picks it up,** and a finger
   that moves first scrolls, because a browser's own drag does not reach
   a page on every phone.

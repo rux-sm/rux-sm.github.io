@@ -351,9 +351,10 @@
   // What a save is called: its game, and its name in the Save list where
   // its game has more than one.
   const titleOf = s => (savesOf(s.game).length > 1 ? `${s.game}, ${s.name}` : s.game);
-  // A game's row: its cover beside its name, and under the name a button
-  // naming the save it opens, which offers the game's saves as a menu, the
-  // one it opens ticked. The row itself opens that save.
+  // A game's row: its cover beside its name, and under the name the save
+  // it opens. Anywhere on a row chooses its game; on the chosen game's row
+  // the save is a button offering the game's saves as a menu, the one open
+  // ticked, so a press meant to choose a game never opens a menu.
   function gameRow({ game, entry }) {
     const li = el('li', 'games-lists__row games-pk-game');
     const its = savesOf(game);
@@ -364,8 +365,11 @@
     const cover = el('span', 'games-pk-save__cover');
     if (!covers.has(game)) covers.set(game, R.cover(entry, 'games-cover-art'));
     cover.append(covers.get(game));
+    const on = chosen?.game === game;
     const main = el('span', 'games-row__main');
-    main.append(el('span', 'games-list__name', game), ...(lead?.open ? [] : [el('span', 'games-row__sub', lead ? 'Not readable' : 'No save yet')]));
+    main.append(el('span', 'games-list__name', game), lead?.open
+      ? el('span', `games-pk-game__shown${on ? ' games-pk-game__shown--under' : ''}`, lead.name)
+      : el('span', 'games-row__sub', lead ? 'Not readable' : 'No save yet'));
     b.append(cover, main);
     li.append(b);
     if (!lead?.open) {
@@ -375,9 +379,10 @@
     }
     b.setAttribute('aria-label', `${game}, ${lead.name}`);
     b.addEventListener('click', () => {
-      if (narrow.matches) openSavesMenu(its, b);
-      else if (lead !== chosen) choose(lead);
+      if (!on) choose(lead);
+      else if (narrow.matches) openSavesMenu(its, b);
     });
+    if (!on) return li;
     const pick = el('button', 'games-pk-game__pick');
     pick.type = 'button';
     pick.setAttribute('aria-haspopup', 'true');
@@ -390,7 +395,8 @@
   }
   const drawSaves = () => $('games-pk-saves').replaceChildren(...listed.map(gameRow));
   // A game's saves as a menu from its row, the one it opens ticked; under
-  // 56rem the row's tile opens it, as the games are one row across there.
+  // 56rem the chosen game's tile opens it, as the games are one row across
+  // there.
   const narrow = window.matchMedia('(max-width: 55.98rem)');
   function openSavesMenu(its, trigger) {
     const menu = $('games-pk-box-menu');

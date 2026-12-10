@@ -84,15 +84,21 @@ button.games-pk-slot--awaited { cursor: pointer; }
    row's height and keeps the save's field off the cover, and beside it two bands of half that
    height, its name over a field naming the save it opens, which offers the
    game's saves as a menu, its chevron at the far end as a dropdown's is.
-   The field is laid over the row, so the row opens that save and the field
-   its menu. A game with no save is faded. Under 56rem the row is the cover
+   Only the chosen row has the field, laid over it, so a press anywhere on
+   another row chooses its game; there the save is words. A game with no save is faded. Under 56rem the row is the cover
    and the name alone, as the rows across the top are, a game with no save
    is left out and the tile opens the menu. */
 .games-pk-games { display: flex; flex-direction: column; gap: var(--rux-spacing-02); }
 .games-pk-game { display: grid; grid-template-columns: calc(var(--rux-spacing-03) * 2 + 3.5rem) minmax(0, 1fr); grid-template-rows: 1fr 1fr; background: var(--rux-layer-02); }
 .games-pk-game > .games-pk-save { grid-area: 1 / 1 / -1 / -1; gap: calc(var(--rux-spacing-03) * 2); padding: var(--rux-spacing-03); }
-.games-pk-game:not(.games-pk-game--none) > .games-pk-save .games-row__main { align-self: stretch; margin-block: calc(var(--rux-spacing-03) * -1); }
-.games-pk-game:not(.games-pk-game--none) > .games-pk-save .games-list__name { display: flex; align-items: center; block-size: 50%; }
+@media (min-width: 56rem) {
+  .games-pk-game:not(.games-pk-game--none) > .games-pk-save .games-row__main { align-self: stretch; grid-template-rows: 1fr 1fr; margin-block: calc(var(--rux-spacing-03) * -1); }
+  .games-pk-game:not(.games-pk-game--none) > .games-pk-save :is(.games-list__name, .games-pk-game__shown) { display: flex; align-items: center; }
+}
+/* The save a row opens, as words where its game is not chosen; on the
+   chosen row the save's field stands in its place. */
+.games-pk-game__shown { overflow: hidden; color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); white-space: nowrap; text-overflow: ellipsis; }
+.games-pk-game__shown--under { visibility: hidden; }
 .games-pk-save__cover { flex: none; inline-size: 3.5rem; }
 /* The save's field: the row's own surface, the text's colour as the
    scheduler's month button is, a ghost button's hover by token, its
@@ -112,7 +118,8 @@ button.games-pk-slot--awaited { cursor: pointer; }
   .games-pk-game { display: flex; }
   .games-pk-picker .games-pk-save { padding-block: var(--rux-spacing-03); }
   .games-pk-save .games-pk-save__cover { inline-size: 2rem; }
-  .games-pk-game__pick, .games-pk-game--none { display: none; }
+  .games-pk-games { flex-direction: row; }
+  .games-pk-game__pick, .games-pk-game__shown, .games-pk-game--none { display: none; }
 }
 
 /* A BANK'S ROW shows a mark in its picture's place, on the pane with no

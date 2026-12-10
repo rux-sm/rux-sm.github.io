@@ -975,6 +975,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   block-size: var(--scheduler-bar-h);
   border-radius: var(--scheduler-bar-radius, 0);
   background: var(--scheduler-tile-state, var(--scheduler-tile-fill));
+  box-shadow: var(--scheduler-tile-edge, none);
 }
 /* The head around the tile keeps the column's surface whatever its state,
    and keyboard focus rings the tile, inside its edge, as it rings a bar. */
@@ -4241,6 +4242,7 @@ a.scheduler-tip__go { text-decoration: none; }
   inset-inline: var(--scheduler-side-clear);
   border-radius: var(--scheduler-bar-radius, 0);
   background: var(--scheduler-tile-state, var(--scheduler-tile-fill));
+  box-shadow: var(--scheduler-tile-edge, none);
 }
 .scheduler-avail__who {
   flex: 1 1 auto;

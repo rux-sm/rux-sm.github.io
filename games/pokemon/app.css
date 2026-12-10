@@ -166,7 +166,6 @@ button.games-pk-slot--awaited { cursor: pointer; }
 @container (min-width: 30rem) {
   .games-pk-mon:has(> .games-pk-mon__dex:not([hidden])) { grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1fr); }
 }
-}
 .games-pk-mon__art { display: grid; place-items: center; inline-size: 6rem; block-size: 6rem; background: var(--rux-layer-01); overflow: hidden; }
 .games-pk-mon__art img { display: block; inline-size: calc(var(--games-pk-w) * 2px); block-size: calc(var(--games-pk-h) * 2px); max-inline-size: 90%; max-block-size: 90%; object-fit: contain; image-rendering: pixelated; }
 .games-pk-mon__main { display: grid; gap: var(--rux-spacing-02); min-inline-size: 0; }
@@ -203,7 +202,7 @@ button.games-pk-slot--awaited { cursor: pointer; }
   .games-pk-mon__move-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .games-pk-mon__facts { grid-template-columns: max-content minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
   .games-pk-mon__dex + .games-pk-mon__dex { margin-block-start: 0; }
-
+}
 /* WHAT SAVE WILL CHANGE: a row for each change, the Pokémon's name and
    where it goes, and no more rows than fit the dialog. */
 /* The moves an evolution by trade offers, under the moves it knows. */

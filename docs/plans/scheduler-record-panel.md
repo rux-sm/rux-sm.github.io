@@ -50,8 +50,6 @@ because `pair.js` builds the layout for all of them.
 
 ## Tasks
 
-- [ ] Contacts, Partners and Locations: the record's markup moved into the
-      panel, `pair.records` in place of `pair.guard`.
 - [ ] Drivers, with its one-form view and its send list, the same.
 - [ ] Fleet, with its dialogs' button sets, the same.
 - [ ] `pair.guard`'s `editing` only where a page has no panel, Documents,

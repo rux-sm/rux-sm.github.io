@@ -2,7 +2,8 @@
    partners.js — THE PARTNERS PAGE
    --------------------------------------------------------------------------
    partners.html lists every partner. partners.html?id=<partner id> opens one
-   partner's profile and partners.html?new makes one. They read and write
+   partner's profile in the record panel beside the list and
+   partners.html?new a new one. They read and write
    `partners`.
 
    A partner is a company, or an owner-operator, that covers a bus of a trip
@@ -25,11 +26,8 @@
   const pair = window.SchedulerPair.page({ list: 'partners', one: 'partner' });
   const { say, result } = pair;
 
-  const params = new URLSearchParams(location.search);
-  const partnerId = params.get('id');
-  const editing = !!partnerId || params.has('new');
-  // The record view shows the list's column only for its notice.
-  if (editing) $('scheduler-partners-h').hidden = true;
+  // The partner the panel holds, null for a new one.
+  let partnerId = null;
 
   const COLUMNS = 'id,name,phone,email,main_contact_id,usdot_number,notes,status,updated_at';
   const usd = n => Number(n).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
@@ -175,8 +173,9 @@
   const TEXT = { name: 'name', phone: 'phone', email: 'email', usdot_number: 'usdot', notes: 'notes' };
 
   let loaded = null;
-  // A new record's id, made once, so a Save sent again cannot insert it twice.
-  const newId = crypto.randomUUID();
+  // A new record's id, made as the panel opens on it, so a Save sent again
+  // cannot insert it twice.
+  let newId = crypto.randomUUID();
   let baseline = '';
 
   const readForm = () => ({
@@ -463,7 +462,7 @@
       // The database refuses a partner a trip or a paper names, whatever the page last read.
       const gone = await client.from('partners').delete().eq('id', loaded.id);
       if (gone.error) throw gone.error;
-      guard.leave('partners.html');
+      panel.leave('partners.html');
     } catch {
       window.Rux?.modal?.close?.('scheduler-partner-delete-modal');
       await reload().catch(() => {});
@@ -485,8 +484,12 @@
     readCovered(id);
   }
 
-  async function loadPartner() {
+  // Fills the panel with a partner, null for a new one.
+  async function loadPartner(target) {
     result(null);
+    partnerId = target;
+    currentId = target;
+    newId = crypto.randomUUID();
     // Every partner is read either way: a name is checked against them all.
     await readPartners();
     if (!partnerId) {
@@ -500,7 +503,6 @@
       if (!loaded) return false;
       await show(loaded.id);
     }
-    $('scheduler-partner').hidden = false;
     // A paper uploaded or a contact added from here comes back to its tab.
     const back = { '#documents': 'documents', '#contacts': 'contacts' }[location.hash];
     if (loaded && back) {
@@ -523,7 +525,7 @@
         const now = await client.from('partners').select('updated_at').eq('id', id).maybeSingle();
         if (now.error) throw now.error;
         if (!now.data || now.data.updated_at !== loaded.updated_at) {
-          guard.conflict();
+          panel.conflict();
           return false;
         }
       }
@@ -532,9 +534,11 @@
         { id: id ?? newId, creating: !id, row, columns: COLUMNS });
       id = loaded.id;
       wrote = true;
-      history.replaceState(null, '', `partners.html?id=${encodeURIComponent(id)}`);
+      panel.saved(id);
+      partnerId = id;
       currentId = id;
       await reload(id);
+      drawList();
       result('success', 'Saved.');
       return true;
     } catch {
@@ -552,7 +556,7 @@
     }
   }
 
-  let currentId = partnerId;
+  let currentId = null;
   async function reload(id = currentId) {
     const { data, error } = await client.from('partners').select(COLUMNS).eq('id', id).maybeSingle();
     if (error) throw error;
@@ -568,16 +572,12 @@
   });
 
   // Leaving with unsaved changes, and a conflict found by Save.
-  const guard = pair.guard({ editing: () => editing, dirty, save, reload });
+  const panel = pair.records({ load: loadPartner, dirty, save, reload });
 
   /* ══ Start ══════════════════════════════════════════════════════════════ */
   pair.start(async signedIn => {
     client = signedIn;
-    if (!editing) { await loadList(); return; }
-    if (!(await loadPartner())) {
-      say('info', 'That partner is not in the list', 'Pick a partner from the list below.');
-      history.replaceState(null, '', 'partners.html');
-      await loadList();
-    }
+    await loadList();
+    await panel.begin();
   });
 })();

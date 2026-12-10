@@ -525,6 +525,9 @@
       if (rows) new MutationObserver(mark).observe(rows, { childList: true });
 
       async function show(target, { push = true } = {}) {
+        // Each record opens on its first tab, which its load may change.
+        const tabs = $(id(one))?.querySelector('[role="tablist"]');
+        if (tabs) window.Rux?.tabs?.select?.(tabs, tabs.querySelector('[role="tab"]'));
         if (target !== undefined && !(await load(target))) {
           say('info', `That ${one} is not in the list`, `Pick a ${one} from the list.`);
           target = undefined;

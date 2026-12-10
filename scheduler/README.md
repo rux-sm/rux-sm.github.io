@@ -39,11 +39,11 @@ deleted, and the schedule link is made on the record's Trips tab. A trip in a
 driver's list opens on the board through `./?trip=<id>&date=<day>`.
 
 `contacts.html` lists every contact, the people who book, travel or work for
-a partner, with their title, customer or partner, phone, email and trips, and edits one at
-`contacts.html?id=`. A contact on any trip is never deleted, and editing one
+a partner, with their title, customer or partner, phone, email and trips, and opens one at
+`contacts.html?id=` in a panel beside the list. A contact on any trip is never deleted, and editing one
 never changes a trip, which keeps the phone it was saved with.
 
-`locations.html` lists the saved places a bus goes, and edits one at `locations.html?id=`. An address is picked
+`locations.html` lists the saved places a bus goes, and opens one at `locations.html?id=` in a panel beside the list. An address is picked
 from the search in `places.js`, or typed and its spot tapped on the map under
 it, so every place has its map point. Search, drives and the map are
 Geoapify's, whose free plan lets a place found be kept. A trip

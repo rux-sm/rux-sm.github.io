@@ -2,7 +2,8 @@
    locations.js — THE LOCATIONS PAGE
    --------------------------------------------------------------------------
    locations.html lists every saved location. locations.html?id=<location id>
-   edits one and locations.html?new makes one. Both read and write
+   opens one in the record panel beside the list and locations.html?new a
+   new one. Both read and write
    `locations`, which the trip editor reads too.
 
    A location is a name, an address and a map point. The address is picked
@@ -21,11 +22,8 @@
   const pair = window.SchedulerPair.page({ list: 'locations', one: 'location' });
   const { say, result } = pair;
 
-  const params = new URLSearchParams(location.search);
-  const locationId = params.get('id');
-  const editing = !!locationId || params.has('new');
-  // The record view shows the list's column only for its notice.
-  if (editing) $('scheduler-locations-h').hidden = true;
+  // The location the panel holds, null for a new one.
+  let locationId = null;
 
   const COLUMNS = 'id,name,address,lat,lng,mapbox_id,updated_at';
   const folded = v => String(v ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -125,8 +123,9 @@
   nameField?.addEventListener('input', () => { autoName = null; });
 
   let loaded = null;       // the row as the page read it
-  // A new record's id, made once, so a Save sent again cannot insert it twice.
-  const newId = crypto.randomUUID();
+  // A new record's id, made as the panel opens on it, so a Save sent again
+  // cannot insert it twice.
+  let newId = crypto.randomUUID();
   let place = null;       // the address and its point: { address, lat, lng, mapbox_id }
   let tapped = false;     // whether the point was tapped on the map, not picked
   let typed = '';         // the address field's text
@@ -287,7 +286,7 @@
       }
       const gone = await client.from('locations').delete().eq('id', loaded.id);
       if (gone.error) throw gone.error;
-      guard.leave('locations.html');
+      panel.leave('locations.html');
     } catch {
       window.Rux?.modal?.close?.('scheduler-location-delete-modal');
       result('error', "The location wasn't deleted. Try again.");
@@ -297,8 +296,12 @@
   });
 
   // ── load, save ──
-  async function loadLocation() {
+  // Fills the panel with a location, null for a new one.
+  async function loadLocation(target) {
     result(null);
+    locationId = target;
+    currentId = target;
+    newId = crypto.randomUUID();
     // Every location is read either way: a place is checked against them all
     // before it is saved twice.
     [places, uses] = await Promise.all([readLocations(), readUses().catch(() => new Map())]);
@@ -313,7 +316,6 @@
     }
     drawTitle();
     baseline = snapshot();
-    $('scheduler-location').hidden = false;
     return true;
   }
 
@@ -329,7 +331,7 @@
         const now = await client.from('locations').select('updated_at').eq('id', id).maybeSingle();
         if (now.error) throw now.error;
         if (!now.data || now.data.updated_at !== loaded.updated_at) {
-          guard.conflict();
+          panel.conflict();
           return false;
         }
       }
@@ -340,9 +342,11 @@
         { id: id ?? newId, creating: !id, row, columns: COLUMNS });
       id = loaded.id;
       wrote = true;
-      history.replaceState(null, '', `locations.html?id=${encodeURIComponent(id)}`);
+      panel.saved(id);
+      locationId = id;
       currentId = id;
       await reload(id);
+      drawList();
       result('success', 'Saved.');
       return true;
     } catch {
@@ -360,7 +364,7 @@
     }
   }
 
-  let currentId = locationId;
+  let currentId = null;
   async function reload(id = currentId) {
     const { data, error } = await client.from('locations').select(COLUMNS).eq('id', id).maybeSingle();
     if (error) throw error;
@@ -378,16 +382,12 @@
   });
 
   // Leaving with unsaved changes, and a conflict found by Save.
-  const guard = pair.guard({ editing: () => editing, dirty, save, reload });
+  const panel = pair.records({ load: loadLocation, dirty, save, reload });
 
   /* ══ Start ══════════════════════════════════════════════════════════════ */
   pair.start(async signedIn => {
     client = signedIn;
-    if (!editing) { await loadList(); return; }
-    if (!(await loadLocation())) {
-      say('info', 'That location is not in the list', 'Pick a location from the list below.');
-      history.replaceState(null, '', 'locations.html');
-      await loadList();
-    }
+    await loadList();
+    await panel.begin();
   });
 })();

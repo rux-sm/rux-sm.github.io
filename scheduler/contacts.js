@@ -1,8 +1,8 @@
 /* ==========================================================================
    contacts.js — THE CONTACTS PAGE
    --------------------------------------------------------------------------
-   contacts.html lists every contact. contacts.html?id=<contact id> edits one
-   and contacts.html?new makes one. Both read and write `contacts`, so both
+   contacts.html lists every contact. contacts.html?id=<contact id> opens one
+   in the record panel beside the list and contacts.html?new a new one. Both read and write `contacts`, so both
    show the same people.
 
    A contact is a person, with a title such as Owner or Dispatch. The school
@@ -29,11 +29,8 @@
   const pair = window.SchedulerPair.page({ list: 'contacts', one: 'contact' });
   const { say, result } = pair;
 
-  const params = new URLSearchParams(location.search);
-  const contactId = params.get('id');
-  const editing = !!contactId || params.has('new');
-  // The record view shows the list's column only for its notice.
-  if (editing) $('scheduler-contacts-h').hidden = true;
+  // The contact the panel holds, null for a new one.
+  let contactId = null;
 
   const CONTACT_COLUMNS = 'id,name,title,phone,email,client,customer_id,partner_id';
   // The six places a trip names a contact; the first is who booked it.
@@ -265,8 +262,9 @@
   const text = id => field(id).value.trim() || null;
 
   let loaded = null;        // the contact row as the page read it
-  // A new contact's id, made once, so a Save sent again cannot insert it twice.
-  const newId = crypto.randomUUID();
+  // A new contact's id, made as the panel opens on it, so a Save sent again
+  // cannot insert it twice.
+  let newId = crypto.randomUUID();
   let trips = [];           // its trips, as read
   let tripsRead = false;    // whether they have been, since the last load
   let tripsFailed = false;
@@ -487,7 +485,7 @@
       }
       const gone = await client.from('contacts').delete().eq('id', id);
       if (gone.error) throw gone.error;
-      guard.leave('contacts.html');
+      panel.leave('contacts.html');
     } catch {
       window.Rux?.modal?.close?.('scheduler-contact-delete-modal');
       result('error', "The contact wasn't deleted. Try again.");
@@ -497,8 +495,12 @@
   });
 
   // ── load, save ──
-  async function loadContact() {
+  // Fills the panel with a contact, null for a new one.
+  async function loadContact(target) {
     result(null);
+    contactId = target;
+    currentId = target;
+    newId = crypto.randomUUID();
     // Every contact is read either way: a new one is checked against them all
     // for someone already here.
     [contacts, customers, partners] = await Promise.all([readContacts(), readCustomers(), readPartners()]);
@@ -506,7 +508,7 @@
       loaded = null;
       trips = [];
       // A link from a partner's page arrives with the partner picked.
-      fillForm({ partner_id: params.get('partner') });
+      fillForm({ partner_id: new URLSearchParams(location.search).get('partner') });
     } else {
       loaded = contacts.find(c => String(c.id) === contactId) || null;
       if (!loaded) return false;
@@ -515,7 +517,6 @@
     tripsRead = false;
     drawTitle();
     baseline = snapshot();
-    $('scheduler-contact').hidden = false;
     if (loaded) loadTrips();
     return true;
   }
@@ -559,7 +560,7 @@
         const now = await client.from('contacts').select(CONTACT_COLUMNS).eq('id', id).maybeSingle();
         if (now.error) throw now.error;
         if (!now.data || comparable(now.data) !== comparable(loaded)) {
-          guard.conflict();
+          panel.conflict();
           return false;
         }
       }
@@ -572,15 +573,17 @@
       wrote = true;
       contacts = [...contacts.filter(c => c.id !== id), loaded];
       // A new contact made from a partner's page goes back to its Contacts tab.
-      const from = params.get('partner');
+      const from = new URLSearchParams(location.search).get('partner');
       if (!contactId && from && loaded.partner_id === from) {
-        guard.leave(`partners.html?id=${encodeURIComponent(from)}#contacts`);
+        panel.leave(`partners.html?id=${encodeURIComponent(from)}#contacts`);
         return true;
       }
       drawTitle();
-      history.replaceState(null, '', `contacts.html?id=${encodeURIComponent(id)}`);
+      panel.saved(id);
+      contactId = id;
       currentId = id;
       await reload(id);
+      drawList();
       result('success', 'Saved.');
       return true;
     } catch {
@@ -597,7 +600,7 @@
     }
   }
 
-  let currentId = contactId;
+  let currentId = null;
   async function reload(id = currentId) {
     const { data, error } = await client.from('contacts').select(CONTACT_COLUMNS).eq('id', id).maybeSingle();
     if (error) throw error;
@@ -618,9 +621,9 @@
 
   // Leaving with unsaved changes, and a conflict found by Save. A link in the
   // match modal closes it before asking.
-  const guard = pair.guard({ editing: () => editing, dirty, save, reload, others: ['scheduler-contact-match-modal'] });
+  const panel = pair.records({ load: loadContact, dirty, save, reload, others: ['scheduler-contact-match-modal'] });
   // Save anyway, past the people the new contact may already be.
-  guard.hold('scheduler-contact-match-modal', 'scheduler-contact-match-save', async () => {
+  panel.hold('scheduler-contact-match-modal', 'scheduler-contact-match-save', async () => {
     savingAnyway = true;
     try { return await save(); } finally { savingAnyway = false; }
   });
@@ -628,11 +631,7 @@
   /* ══ Start ══════════════════════════════════════════════════════════════ */
   pair.start(async signedIn => {
     client = signedIn;
-    if (!editing) { await loadList(); return; }
-    if (!(await loadContact())) {
-      say('info', 'That contact is not in the list', 'Pick a contact from the list below.');
-      history.replaceState(null, '', 'contacts.html');
-      await loadList();
-    }
+    await loadList();
+    await panel.begin();
   });
 })();

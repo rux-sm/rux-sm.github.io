@@ -736,7 +736,7 @@
   });
 
   // ── load, save ──
-  // Fills the panel with a customer, null for a new one, on its Details tab.
+  // Fills the panel with a customer, null for a new one.
   async function loadCustomer(target) {
     result(null);
     customerId = target;
@@ -759,8 +759,6 @@
     drawContacts();
     drawDocuments();
     baseline = snapshot();
-    const tabs = $('scheduler-customer-tabs').querySelector('[role="tablist"]');
-    window.Rux?.tabs?.select?.(tabs, $('scheduler-customer-tab-details'));
     if (loaded) { readTripCount(); readTrips(loaded.id); }
     return true;
   }

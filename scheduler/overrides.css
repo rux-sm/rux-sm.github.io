@@ -407,7 +407,7 @@
 
 /* The tabs take `spacing-01` inline padding in place of `spacing-05`, so all
    five fit the editor on a 375px phone without scrolling, three of them with
-   a done mark after the word, and the list fills the strip so its rule runs
+   a done mark after the word, and the list fills the strip so its tabs run
    to the panel's edge. Every tab takes an equal share of it, from a zero basis where
    Carbon grows each from its word, and its word is centred in it. */
 #scheduler-panel-body .rux--tabs__nav-item {

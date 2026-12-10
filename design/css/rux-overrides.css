@@ -2337,6 +2337,11 @@ a.rux--header__name,
 :is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--side-panel .rux--side-panel__header::before {
   opacity: 1;
 }
+/* Gray 110 draws that divider in the accent layer, the fill of a contained
+   tab, so a tab row under the title meets it as one surface. */
+[data-theme="g110"] .rux--side-panel .rux--side-panel__header::before {
+  background-color: var(--rux-layer-accent);
+}
 /* A BREADCRUMB UNDER 42rem. Carbon lays the list out as a wrapping row only
    from 42rem up, and gives every item a box of its own at every width; below
    that the list falls back to `inline` while each item keeps its box, so a

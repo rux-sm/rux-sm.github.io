@@ -8277,10 +8277,10 @@
         mark.type = 'button';
         mark.disabled = missing.length > 0;
         mark.addEventListener('click', () => markDone(tab, true));
+        // The button says what it does, so a note says only what holds it back or what moved.
         const why = missing.length ? `Still needed: ${missing.join(', ')}.`
-          : editing.doneBefore[tab] ? `Changed since it was marked done. Go over the ${words} again, then mark the tab done.`
-          : `Go over the ${words}, then mark the tab done.`;
-        box.replaceChildren(mark, el('p', 'rux--form__helper-text', why));
+          : editing.doneBefore[tab] ? 'Changed since it was marked done.' : '';
+        box.replaceChildren(mark, ...(why ? [el('p', 'rux--form__helper-text', why)] : []));
       }
       if (focused) box.querySelector('button:not([disabled])')?.focus();
     }
@@ -10457,53 +10457,18 @@
     /* ── Billing ── */
     panelBilling.replaceChildren();
     {
+      /* BILLING IS ONE PAGE of sections in the order the work goes in: the
+         summary, the quote, purchase orders, the invoice and its payments,
+         then close-out once the trip has run. Each part is built in its own
+         box while the tab is drawn, the boxes standing on the panel so the
+         fields' ids resolve, and the boxes are unwrapped at the end, so every
+         section is the tab's own child, as the tab's rules read them. */
       const billingViews = {};
-      const billingTabs = el('div', 'rux--tabs rux--layout--size-sm scheduler-billing-tabs');
-      const billingTabList = el('div', 'rux--tab--list scheduler-billing-tabs__list');
-      billingTabList.setAttribute('role', 'tablist');
-      billingTabList.setAttribute('aria-label', 'Billing sections');
-      for (const [key, label] of [['quote', 'Quote'], ['po', 'PO'], ['invoice', 'Invoice'], ['closeout', 'Close-out']]) {
-        const button = el('button', `rux--tabs__nav-item rux--tabs__nav-link scheduler-billing-tabs__tab${key === 'quote' ? ' rux--tabs__nav-item--selected' : ''}`);
-        const labelWrap = el('div', 'rux--tabs__nav-item-label-wrapper');
-        labelWrap.appendChild(el('span', 'rux--tabs__nav-item-label', label));
-        button.appendChild(labelWrap);
-        button.type = 'button';
-        button.id = `scheduler-billing-tab-${key}`;
-        button.setAttribute('role', 'tab');
-        button.setAttribute('aria-selected', String(key === 'quote'));
-        button.setAttribute('aria-controls', `scheduler-billing-panel-${key}`);
-        button.tabIndex = key === 'quote' ? 0 : -1;
-        const view = el('div', 'scheduler-billing-tabs__panel');
-        view.id = `scheduler-billing-panel-${key}`;
-        view.setAttribute('role', 'tabpanel');
-        view.setAttribute('aria-labelledby', button.id);
-        view.tabIndex = 0;
-        view.hidden = key !== 'quote';
-        billingViews[key] = view;
-        button.addEventListener('click', () => {
-          for (const tab of billingTabList.querySelectorAll('[role="tab"]')) {
-            const selected = tab === button;
-            tab.setAttribute('aria-selected', String(selected));
-            tab.tabIndex = selected ? 0 : -1;
-            tab.classList.toggle('rux--tabs__nav-item--selected', selected);
-          }
-          for (const [name, panel] of Object.entries(billingViews)) panel.hidden = name !== key;
-        });
-        billingTabList.appendChild(button);
-      }
-      billingTabList.addEventListener('keydown', event => {
-        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-        const tabs = [...billingTabList.querySelectorAll('[role="tab"]')];
-        const current = tabs.indexOf(document.activeElement);
-        const index = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
-          : (current + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
-        event.preventDefault();
-        tabs[index]?.focus();
-        tabs[index]?.click();
-      });
-      billingTabs.appendChild(billingTabList);
-      const billingOverview = el('div', 'scheduler-billing-overview');
-      panelBilling.append(billingOverview, billingTabs, ...Object.values(billingViews));
+      for (const key of ['quote', 'po', 'invoice', 'closeout']) billingViews[key] = el('div');
+      // Close-out waits for the trip's first day, or for actual miles already in.
+      const hasRun = (!!trip.start_date && trip.start_date <= iso(new Date())) || trip.actual_miles != null;
+      const billingOverview = el('div');
+      panelBilling.append(billingOverview, ...Object.values(billingViews));
 
       // Billing renders on a new trip too, because `readForm` needs its ids on
       // the panel.
@@ -10563,56 +10528,47 @@
         : 'Payment in full confirms it.';
       const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 
-      const statusLine = el('div', 'scheduler-billing-status');
-      // Even thirds, as the Route tab's Summary is; the partners' two figures are a row of their own under them.
-      const figures = el('dl', 'scheduler-figures scheduler-figures--even');
-      const partnerFigures = el('dl', 'scheduler-figures scheduler-figures--even');
+      /* THE SUMMARY IS ONE TILE OF THREE LINES: what is owed, with the
+         billing status as a tag at its end; whether the trip is confirmed,
+         and what was quoted and paid, with what partners take; and under
+         them what is left to do. */
+      const dueLine = el('p', 'scheduler-billing-summary__due');
+      const dueTag = el('span', 'rux--tag rux--layout--size-sm');
+      const dueRow = el('div', 'scheduler-billing-summary__row');
+      dueRow.append(dueLine, dueTag);
+      const factsLine = el('p', 'scheduler-billing-summary__facts');
       const summaryNote = el('p', 'rux--form__helper-text scheduler-summary__note');
       const drawSummary = () => {
         // The PO amount is the sum of the PO rows, so coverage counts every PO.
         const { quoted, price, paid, poAmount, poReceived: poOn, rung, confirmed } = billingNow();
         const shortfall = window.SchedulerBilling.uncoveredOf({ price, paid, poAmount });
-
         const [rungLabel, rungTone] = STATUS_LABEL[rung];
-
-        /* The status line: Carbon's icon indicator for whether the trip is
-           confirmed, and the billing status as a tag at the end. */
-        const state = el('div', 'rux--icon-indicator');
-        const mark = svgUse(confirmed ? '#m-check_circle-fill' : '#m-motion_photos_on', '20', '0 0 32 32');
-        mark.setAttribute('class', confirmed ? 'rux--icon-indicator--succeeded' : 'rux--icon-indicator--not-started');
-        state.append(mark, confirmed ? 'Confirmed' : 'Not confirmed');
-        const status = el('span', `rux--tag rux--layout--size-sm ${rungTone}`, rungLabel);
-        status.title = `Billing status: ${rungLabel}`;
-        statusLine.replaceChildren(state, status);
-        /* Quoted, Paid and Balance side by side, as the Route summary's
-           figures are; one not known yet is a dash in the placeholder colour,
-           as there. */
-        const figure = (label, value) => {
-          const box = el('div');
-          const dd = el('dd');
-          dd.append(value === '—' ? el('span', 'scheduler-figures__none', '—') : value);
-          box.append(el('dt', null, label), dd);
-          return box;
-        };
-        /* What partners charge for the buses they cover, as the Assign tab
-           holds them, and what the price leaves after it, beside the rest. */
+        // The balance in words: due, paid in full, overpaid, or no price to owe yet.
+        const left = quoted === null ? null : quoted - paid;
+        dueLine.textContent = left === null ? 'No price yet'
+          : left > 0 ? `${usd(left)} due` : left < 0 ? `${usd(-left)} overpaid` : 'Paid in full';
+        dueTag.className = `rux--tag rux--layout--size-sm ${rungTone}`;
+        dueTag.textContent = rungLabel;
+        dueTag.title = `Billing status: ${rungLabel}`;
+        dueTag.hidden = rungLabel === dueLine.textContent;
+        /* Confirmed leads the facts with its mark, Carbon's icon indicator's
+           filled check or empty circle; then the quote and what is paid, and
+           what partners charge for the buses they cover, as the Assign tab
+           holds them, with what the price leaves after it. */
         const covered = editing?.fleet ? fleetLegs().flatMap(leg => editing.fleet[leg]).filter(b => b.partner) : [];
         const toPartners = covered.reduce((n, b) => n + (partnerPrice(b.partner) ?? 0), 0);
-        figures.replaceChildren(
-          figure('Quoted', quoted === null ? '—' : usd(quoted)),
-          figure('Paid', usd(paid)),
-          figure('Balance', quoted === null ? '—'
-            : (quoted - paid < 0 ? `−${usd(paid - quoted)}` : usd(quoted - paid))),
-        );
-        partnerFigures.replaceChildren(...(covered.length ? [figure('Paid to partners', usd(toPartners)),
-          figure('Left after partners', quoted === null ? '—'
-            : (quoted - toPartners < 0 ? `−${usd(toPartners - quoted)}` : usd(quoted - toPartners)))] : []));
-        partnerFigures.hidden = !covered.length;
-        /* Under the status, what is left. Unconfirmed, what would confirm the
+        const mark = svgUse(confirmed ? '#m-check_circle-fill' : '#m-motion_photos_on', '16', '0 0 32 32');
+        mark.setAttribute('class', confirmed ? 'rux--icon-indicator--succeeded' : 'rux--icon-indicator--not-started');
+        const money = [quoted === null ? null : `${usd(quoted)} quoted`, `${usd(paid)} paid`,
+          covered.length ? `${usd(toPartners)} to partners` : null,
+          covered.length && quoted !== null ? `${quoted - toPartners < 0 ? `−${usd(toPartners - quoted)}` : usd(quoted - toPartners)} left` : null]
+          .filter(Boolean).join(', ');
+        factsLine.replaceChildren(mark, el('span', null, `${confirmed ? 'Confirmed' : 'Not confirmed'} · ${money}`));
+        /* Under them, what is left. Unconfirmed, what would confirm the
            trip. Confirmed by a PO, what the POs and payments leave uncovered,
            since a PO confirms the trip whatever its amount, by billing.js's
            `uncoveredOf`, which the board's alert reads too. Otherwise the
-           status tag already names what did, and it is hidden. */
+           tag already names what did, and it is hidden. */
         summaryNote.textContent = !confirmed ? cap(wouldConfirm)
           : !poOn ? ''
           : price <= 0 ? 'No quoted price for the PO to cover.'
@@ -10620,16 +10576,13 @@
           : `${usd(shortfall)} uncovered. Add a PO or payment.`;
         summaryNote.hidden = !summaryNote.textContent;
       };
-      /* THE SUMMARY IS THE ROUTE TAB'S TILE, and opens the tab as that one
-         does: the money as figures, then at its foot the confirmation and
-         billing status and under them what is left. */
-      const summaryTile = el('div', 'rux--tile scheduler-summary');
-      const summaryFoot = el('div', 'scheduler-summary__foot');
-      summaryFoot.append(statusLine, summaryNote);
-      summaryTile.append(figures, partnerFigures, summaryFoot);
+      const summaryTile = el('div', 'rux--tile scheduler-billing-summary');
+      summaryTile.append(dueRow, factsLine, summaryNote);
       const summaryLayer = el('div', 'rux--layer-two');
       summaryLayer.appendChild(summaryTile);
-      billingOverview.appendChild(section('Summary', summaryLayer));
+      const summarySection = section(null, summaryLayer);
+      summarySection.classList.add('scheduler-panel-section--summary');
+      billingOverview.appendChild(summarySection);
 
       /* THE QUOTE'S LINES, over the price they add up to. With any line the
          price is their total; a trip saved with a price and no line keeps it,
@@ -10816,24 +10769,24 @@
           toast('error', 'Could not copy that', 'The browser would not reach the clipboard.');
         }
       };
+      // The customer's quote opens from the saved trip, in the panel beside the board.
+      const previewQuote = () => {
+        if (editing?.creating || changed()) {
+          toast('info', 'Save the trip first', 'The customer quote opens from the saved trip.');
+          return;
+        }
+        openTripForm({ form: 'customer-quote', trip: editing.id }, quoteMenu);
+      };
       quoteMenu.addEventListener('click', () => openItemsMenu(quoteMenu, [
+        { label: 'Preview and print customer quote', run: previewQuote },
         { label: 'Calculator', run: () => openCalculator(null) },
         { label: 'Copy for QuickBooks', run: copyForQuickBooks },
         { label: 'Copy for invoice', run: copyForInvoice },
       ], 'Quote options'));
       const linesBody = el('div', 'rux--stack-vertical rux--stack-scale-3');
       linesBody.append(deadBox, lineLayer, lineList.list, linesParted, quotedRow);
-      const customerQuote = el('button', 'rux--btn rux--btn--tertiary rux--btn--md rux--layout--size-md', 'Preview and print customer quote');
-      customerQuote.type = 'button';
-      customerQuote.addEventListener('click', () => {
-        if (editing?.creating || changed()) {
-          toast('info', 'Save the trip first', 'The customer quote opens from the saved trip.');
-          return;
-        }
-        openTripForm({ form: 'customer-quote', trip: editing.id }, customerQuote);
-      });
-      linesBody.appendChild(customerQuote);
       billingViews.quote.appendChild(section('Estimate', linesBody, quoteMenu));
+      // A kind's saved PDFs, each a button, which the section they belong to ends with.
       const paperButtons = (labels, shown) => {
         const docs = (trip.trip_documents || []).filter(doc => labels.includes(String(doc.label || '').toLowerCase()));
         if (!docs.length) return null;
@@ -10845,10 +10798,8 @@
           button.addEventListener('click', () => openDocument(doc, button, trip));
           box.appendChild(button);
         }
-        return section('Files', box);
+        return box;
       };
-      const signedQuotePapers = paperButtons(['contract'], 'Open signed quote');
-      if (signedQuotePapers) billingViews.quote.appendChild(signedQuotePapers);
 
       /* QUOTE SENT: the price the customer was sent, and the day, kept for
          Save from its dialog, and the Billing tile's first row. The quote
@@ -11086,7 +11037,7 @@
           });
         }
         seatMilesBox.replaceChildren(...groups);
-        paySection.hidden = !groups.length;
+        paySection.hidden = !hasRun || !groups.length;
       };
       seatMilesDrawn = drawSeatMiles;
       // Once the editor is built, since its Assign tab, which seats the drivers, comes after this one.
@@ -11196,6 +11147,20 @@
             // A contract a draft set is marked to check until its window is Done.
             drafted: contract?.drafted, press: () => openContractDialog() }));
         }
+        /* The signed quote's PDF opens from its line in the tile, under the
+           step it proves, the words in line with the steps' names. */
+        const signedDocs = (trip.trip_documents || []).filter(doc => String(doc.label || '').toLowerCase() === 'contract');
+        if (signedDocs.length) {
+          const files = el('div', 'scheduler-billing-step-files');
+          for (const doc of signedDocs) {
+            const link = el('button', 'rux--link', signedDocs.length > 1
+              ? `Open signed quote · ${doc.created_at ? readDay(doc.created_at) : 'file'}` : 'Open signed quote');
+            link.type = 'button';
+            link.addEventListener('click', () => openDocument(doc, link, trip));
+            files.appendChild(link);
+          }
+          quoteRows.push(files);
+        }
         /* Each PO, invoice and payment is its own row, said as its window
            heads it, and opens that window on it. The first row of a list
            carries the list's id, where a warning's fix starts. */
@@ -11211,8 +11176,12 @@
           return list;
         };
         if (stepOn('poReceived')) poRows.push(...entryRows('po', poPending, 'scheduler-f-bill-po'));
-        // The invoice in use, and any QuickBooks deleted or voided, kept for history.
-        if (stepOn('invoiced')) invoiceRows.push(...entryRows('invoice', [...activeInvoiceRows(),
+        /* The invoice in use, then any typed by hand, which a linked
+           QuickBooks invoice leaves read-only, then any QuickBooks deleted or
+           voided, kept for history. */
+        const quickBooksNow = activeQuickBooksInvoice();
+        if (stepOn('invoiced')) invoiceRows.push(...entryRows('invoice', [...(quickBooksNow ? [quickBooksNow] : []),
+          ...invPending.filter(row => !row.qb_id && (row.number || row.amount != null || row.date)),
           ...invPending.filter(row => row.qb_id && (row.qb_status === 'deleted' || row.qb_status === 'voided'))], 'scheduler-f-bill-invoices'));
         paymentRows.push(...entryRows('payment', payPending, 'scheduler-f-bill-payment'));
         quoteSteps.replaceChildren(...quoteRows);
@@ -11223,8 +11192,8 @@
           ...(stepOn('poReceived') ? [addRow('po', 'scheduler-f-bill-pos')] : []));
         paymentBox.replaceChildren(...(paymentRows.length ? [paymentSteps] : []), addRow('payment', 'scheduler-f-bill-payments'));
         // A section with nothing in it is not shown.
-        poSection.hidden = !poBox.hasChildNodes();
-        invoiceSection.hidden = !invoiceRows.length;
+        poSection.hidden = !poBox.hasChildNodes() && !poPapers;
+        invoiceSteps.hidden = !invoiceRows.length;
         drawSummary();
       };
       drawBillingList = drawBilling;
@@ -11236,84 +11205,60 @@
       redrawContract = drawBilling;
 
       billingViews.quote.appendChild(section('Sent and signed', quoteSteps));
-      const poSection = section('Purchase orders', poBox);
-      const invoiceSection = section('Invoice records', invoiceSteps);
-      billingViews.po.appendChild(poSection);
       const poPapers = paperButtons(['po'], 'Open purchase order PDF');
-      if (poPapers) billingViews.po.appendChild(poPapers);
+      const poBody = el('div', 'rux--stack-vertical rux--stack-scale-3');
+      poBody.append(poBox, ...[poPapers].filter(Boolean));
+      const poSection = section('Purchase orders', poBody);
+      billingViews.po.appendChild(poSection);
 
+      /* THE INVOICE IS ONE SECTION: its rows, then what can be done. With
+         no QuickBooks invoice, it is made there or its number typed in by
+         hand, two ways to the same row; with one, it is viewed and read back.
+         A saved invoice PDF ends it. */
       const invoiceActions = el('div', 'rux--stack-vertical rux--stack-scale-2');
       const quickBooksInvoice = activeQuickBooksInvoice();
-      const legacyInvoices = invPending.filter(row => !row.qb_id && (row.number || row.amount != null || row.date));
-      const retiredQuickBooksInvoice = invPending.some(row => row.qb_id && (row.qb_status === 'deleted' || row.qb_status === 'voided'));
+      const typedInvoice = invPending.some(row => !row.qb_id && (row.number || row.amount != null || row.date));
+      const actionButton = (label, run) => {
+        const button = el('button', 'rux--btn rux--btn--tertiary rux--btn--md rux--layout--size-md', label);
+        button.type = 'button';
+        button.addEventListener('click', () => run(button));
+        invoiceActions.appendChild(button);
+        return button;
+      };
       if (quickBooksInvoice) {
-        const refreshInvoice = el('button', 'rux--btn rux--btn--tertiary rux--btn--md rux--layout--size-md', 'Refresh from QuickBooks');
-        refreshInvoice.type = 'button';
-        refreshInvoice.addEventListener('click', async () => {
+        actionButton('View and print customer invoice', button => openTripForm({ form: 'customer-invoice', trip: editing.id }, button));
+        actionButton('Refresh from QuickBooks', button => {
           const tripId = editing.id;
           whenSafe(async () => {
-            refreshInvoice.disabled = true;
+            button.disabled = true;
             try { await readQuickBooksBack(tripId, { announce: true }); }
-            finally { refreshInvoice.disabled = false; }
+            finally { button.disabled = false; }
           });
         });
-        invoiceActions.appendChild(refreshInvoice);
-      }
-      const invoiceDocuments = (trip.trip_documents || []).filter(doc => String(doc.label || '').toLowerCase() === 'invoice'
-        && !String(doc.file_path || '').includes('/quickbooks/') && !retiredQuickBooksInvoice);
-      if (quickBooksInvoice) {
-        const viewInvoice = el('button', 'rux--btn rux--btn--tertiary rux--btn--md rux--layout--size-md', 'View and print customer invoice');
-        viewInvoice.type = 'button';
-        viewInvoice.addEventListener('click', () => openTripForm({ form: 'customer-invoice', trip: editing.id }, viewInvoice));
-        invoiceActions.appendChild(viewInvoice);
       } else {
-        const makeInvoice = el('button', 'rux--btn rux--btn--tertiary rux--btn--md rux--layout--size-md', 'Create invoice in QuickBooks');
-        makeInvoice.type = 'button';
-        makeInvoice.id = 'scheduler-f-bill-qbmake';
-        makeInvoice.addEventListener('click', () => openQuickBooksInvoice(editing.id));
-        invoiceActions.appendChild(makeInvoice);
+        actionButton('Create invoice in QuickBooks', () => openQuickBooksInvoice(editing.id)).id = 'scheduler-f-bill-qbmake';
+        // A number already typed is its row, which opens the same window.
+        if (!typedInvoice) actionButton('Enter invoice number', () => openEntriesDialog('invoice', { adding: true }));
       }
       const invoicePapers = paperButtons(['invoice'], 'Open saved invoice PDF');
       if (invoicePapers) invoiceActions.appendChild(invoicePapers);
-      billingViews.invoice.appendChild(section('Invoice', invoiceActions));
-      if (legacyInvoices.length || (!quickBooksInvoice && invoiceDocuments.length)) {
-        const legacyBody = el('div', 'rux--stack-vertical rux--stack-scale-3');
-        for (const row of legacyInvoices) {
-          const record = el('div', 'scheduler-billing-payment-row');
-          const detail = el('span', 'scheduler-billing-payment-row__detail');
-          detail.append(el('strong', null, row.number ? `Invoice ${row.number}` : 'Manual invoice'),
-            el('span', 'rux--form__helper-text', row.date ? readDay(row.date) : 'No date recorded'));
-          record.append(detail, el('span', 'scheduler-billing-payment-row__amount',
-            row.amount == null ? '' : usd(Number(row.amount) || 0)));
-          legacyBody.appendChild(record);
-        }
-        if (!legacyInvoices.length) legacyBody.appendChild(el('p', 'rux--form__helper-text',
-          'An invoice PDF is saved. Add its number, date and amount here if you want those details in Billing.'));
-        if (!quickBooksInvoice) {
-          const editLegacy = el('button', 'rux--btn rux--btn--tertiary rux--btn--md rux--layout--size-md',
-            legacyInvoices.length ? 'Edit legacy invoice details' : 'Add legacy invoice details');
-          editLegacy.type = 'button';
-          editLegacy.addEventListener('click', () => openEntriesDialog('invoice', { adding: !legacyInvoices.length }));
-          legacyBody.appendChild(editLegacy);
-          legacyBody.appendChild(el('p', 'rux--form__helper-text',
-            'These older manual details remain editable until a QuickBooks Online invoice is linked.'));
-        } else {
-          legacyBody.appendChild(el('p', 'rux--form__helper-text',
-            'The QuickBooks Online invoice is active. Older manual details are preserved read-only.'));
-        }
-        billingViews.invoice.appendChild(section(quickBooksInvoice ? 'Previous manual invoice' : 'Manual invoice', legacyBody));
-      }
+      const invoiceBody = el('div', 'rux--stack-vertical rux--stack-scale-3');
+      invoiceBody.append(invoiceSteps, invoiceActions);
+      const invoiceSection = section('Invoice', invoiceBody);
+      invoiceSection.id = 'scheduler-billing-invoice';
       billingViews.invoice.append(invoiceSection, section('Payments', paymentBox));
 
-      /* What is filled in once the trip is back. Billing's Done is the tab's
-         last section, under the inner tabs whichever is open, as the Route
-         and Assign tabs end in theirs. */
+      /* What is filled in once the trip is back, shown from its first day,
+         or before it when actual miles are already in. Billing's Done is the
+         tab's last section, as the Route and Assign tabs end in theirs. */
       milesSection.classList.add('scheduler-panel-section--after');
       billingViews.closeout.append(
         milesSection,
         paySection,
         closedSection,
       );
+      milesSection.hidden = !hasRun;
+      for (const box of [billingOverview, ...Object.values(billingViews)]) box.replaceWith(...box.childNodes);
       const billingDone = doneSection('billing');
       if (billingDone) panelBilling.appendChild(billingDone);
       drawClosed();
@@ -15584,7 +15529,7 @@
     const invoice = qbInvoiceOf(trip);
     if (invoice?.file) { openDocument(invoice.file, bar, trip); return; }
     if (invoice) {
-      openOnTab(bar, 'billing', () => document.getElementById('scheduler-billing-tab-invoice')?.click());
+      openOnTab(bar, 'billing', () => document.getElementById('scheduler-billing-invoice')?.scrollIntoView({ block: 'start' }));
       return;
     }
     if (!prepOf(trip)?.qb_export) { whenSafe(() => openQuickBooksInvoice(trip.id)); return; }

@@ -466,23 +466,6 @@
 #scheduler-panel-body .rux--tabs--contained .rux--tabs__nav-item--selected .rux--tabs__nav-item-label {
   color: var(--scheduler-today-ink);
 }
-/* Billing has a second, local tab strip under the editor's sticky one. It
-   keeps its own height rather than the outer strip's, and gives its views
-   the same compact rhythm as the form fields. */
-#scheduler-panel-body .scheduler-billing-tabs.rux--tabs {
-  padding-block-end: 0;
-  block-size: auto;
-}
-#scheduler-panel-body .scheduler-billing-overview > .scheduler-panel-section:first-child {
-  margin-block-start: 0;
-}
-#scheduler-panel-body .scheduler-billing-tabs { margin-block: var(--rux-spacing-05) 0; }
-#scheduler-panel-body .scheduler-billing-tabs__panel > .scheduler-panel-section {
-  margin-block-start: var(--rux-spacing-05);
-}
-.scheduler-billing-tabs__list { display: flex; inline-size: 100%; }
-.scheduler-billing-tabs__tab { min-inline-size: 0; }
-.scheduler-billing-tabs__panel[hidden] { display: none; }
 .scheduler-billing-payment-row {
   display: flex;
   align-items: baseline;
@@ -934,6 +917,8 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    tile keeps 8px above and below, which each row's 8px makes 16. Two
    classes, over Carbon's tile padding. */
 .rux--tile.scheduler-billing-steps { padding: var(--rux-spacing-03) 0; }
+/* A list with no rows yet, as an invoice not made, is not drawn; Carbon's tile display would keep it. */
+.rux--tile.scheduler-billing-steps[hidden] { display: none; }
 /* An entry's fields fill the billing entries' window: Carbon keeps a quarter of an
    accordion's width empty at the end of its text, which these fields do not
    need, so the end matches the 16px start. Two classes, over Carbon's one. */
@@ -1005,16 +990,6 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    which on the board is today's. They take the text colour their icon
    neighbours draw in. */
 :is(.scheduler-toolbar, .scheduler-avail__days) .rux--btn--ghost:not(.rux--btn--icon-only) { color: var(--rux-text-primary); }
-
-/* The Billing summary's confirmation reads as the tab's lead line: the
-   primary text colour at `heading-compact-02`, over Carbon's secondary body
-   text for an icon indicator. Two classes. */
-.scheduler-billing-status .rux--icon-indicator {
-  font-size: var(--rux-heading-compact-02-font-size);
-  font-weight: var(--rux-heading-compact-02-font-weight);
-  line-height: var(--rux-heading-compact-02-line-height);
-  color: var(--rux-text-primary);
-}
 
 /* Carbon's uploaded-file list keeps its 8px top margin while it holds no
    file, which left a gap under the Files tab's list. */

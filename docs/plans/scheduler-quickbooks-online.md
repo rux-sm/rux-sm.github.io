@@ -180,16 +180,16 @@ payment is typed twice.
 - **One invoice for one trip.** An invoice the office makes in QuickBooks for
   several trips of one customer is matched to each on the QuickBooks page,
   so `qb_id` may repeat across trips.
-- **The trip editor separates Quote, PO, Invoice and Close-out inside its
-  Billing tab.** The signed quote PDF is surfaced with the quote, PO PDFs with
-  purchase orders, and the read-only current QuickBooks invoice and its
-  payments together; Files remains the document library.
+- **The trip editor's Billing tab is one page of sections in work order.**
+  The signed quote PDF ends Sent and signed, PO PDFs end Purchase orders, and
+  the current QuickBooks invoice, its PDF and its payments stand together;
+  Files remains the document library.
 - **Legacy manual invoices stay available until an Online invoice is linked.**
   Their typed number, amount and date and uploaded PDFs remain visible; fields
   can be edited while the trip has no QuickBooks invoice. Linking an Online
   invoice makes its customer form the active read-only view and locks the old
-  fields, while keeping the earlier PDFs available. A new trip has no blank
-  manual invoice by default.
+  fields, while keeping the earlier PDFs available. A trip with no invoice
+  offers Enter invoice number beside Create invoice in QuickBooks.
 - **The customer invoice form reads current QuickBooks data and is read-only.**
   The Scheduler creates a missing QuickBooks invoice; all invoice and payment
   changes after that happen in QuickBooks. Reopening the form reflects current

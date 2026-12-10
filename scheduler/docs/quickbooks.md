@@ -68,16 +68,17 @@ is the order their invoices are numbered in; Remove on the page takes one off.
 
 ## Legacy invoices entered by hand
 
-Use this workflow for an older trip whose invoice was entered manually. Its
-number, amount, date and uploaded PDF stay on the trip until a QuickBooks
-Online invoice is linked. Once one is linked, the QuickBooks customer form is
-the active read-only invoice and the old fields are locked; saved PDFs remain
-available in Files. New trips do not start with an empty manual invoice.
+Use this workflow for an invoice entered by hand, with Enter invoice number
+in the Billing tab's Invoice section. Its number, amount, date and uploaded
+PDF stay on the trip and can be changed until a QuickBooks Online invoice is
+linked. Once one is linked, the QuickBooks customer form is the active
+read-only invoice and the typed fields are locked; saved PDFs remain
+available in Files.
 
 For a legacy invoice that still needs to be entered into QuickBooks, use the
 quote lines as its source:
 
-1. Save the trip, then on its Billing tab open the Quote heading's menu and
+1. Save the trip, then on its Billing tab open the Estimate heading's menu and
    choose Copy for invoice. The window lists the invoice's fields in the
    template's order, from the same fields the file writes.
 2. In QuickBooks, Customers, Create Invoices, on Standard Service Invoice 1,

@@ -663,7 +663,7 @@
    strip, which overrides.css sizes from the control height, takes the tab's
    height in its place. */
 [data-theme="ant-dark"] #scheduler-panel-body .rux--tabs {
-  block-size: calc(2.875rem + var(--rux-spacing-03));
+  block-size: 2.875rem;
 }
 /* GEIST'S, ANT'S AND APPLE'S TABS ARE AS WIDE AS THEIR WORDS in Design, 24px
    and 32px apart. The editor's five keep the equal shares overrides.css deals

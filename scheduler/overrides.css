@@ -495,26 +495,24 @@
    over a blur of them, with its shadow. Its z-index holds fields under it,
    while the date picker's calendar still opens over it. Negative margins and
    `inline-size: auto` run it edge to edge across `__inner-content`'s padding.
-   The 16px gap under the tabs is half the strip's own bottom padding, so
-   part of the gap travels with it, and half the tab content's, so a focus
-   ring on a tab's first control, as Itinerary not needed's switch, is not
-   painted over; the height is the tabs' own, the size class's, plus the
-   strip's part, because the tabs stretch to the strip's content box. */
+   It is the tabs' own height, the size class's, and no more, so it stands
+   2rem as the day band beside it does. */
 #scheduler-panel-body .rux--tabs {
   z-index: 3;
   --frame-translucent-color: var(--scheduler-band-surface);
   margin-inline: calc(-1 * var(--rux-spacing-05));
   inline-size: auto;
-  padding-block-end: var(--rux-spacing-03);
-  block-size: calc(var(--rux-layout-size-height) + var(--rux-spacing-03));
+  block-size: var(--rux-layout-size-height);
   max-block-size: none;
 }
 :where(#scheduler-panel-body) > .rux--tabs { background-color: var(--scheduler-band-surface); }
-/* The tab opens 8px under the strip, the rest of the gap, and ends 48px
-   above the actions with `__inner-content`'s own 16px, the spacer Carbon's
-   form pattern puts between the last input and the button group. */
+/* The tab opens 16px under the strip, inside its own box, so a focus ring
+   on its first control, as Itinerary not needed's switch, is not painted
+   over, and ends 48px above the actions with `__inner-content`'s own 16px,
+   the spacer Carbon's form pattern puts between the last input and the
+   button group. */
 #scheduler-panel-body .rux--tab-content {
-  padding-block: var(--rux-spacing-03) var(--rux-spacing-07);
+  padding-block: var(--rux-spacing-05) var(--rux-spacing-07);
 }
 /* The fields and the trip's name stand Carbon's 16px off the panel's edge at
    every width, while the head, the shortcut row, the tabs and the rules

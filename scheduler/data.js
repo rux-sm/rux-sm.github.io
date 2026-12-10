@@ -6342,18 +6342,20 @@
   let entryKeys = 0;
   const entriesHost = document.getElementById('scheduler-entries-fields');
 
-  function openEntriesDialog(kind, { adding = false } = {}) {
+  function openEntriesDialog(kind, { adding = false, at = null } = {}) {
     if (!entriesHost || !editing) return;
     if (kind === 'invoice' && activeQuickBooksInvoice() && adding) return;
     const k = ENTRY_KINDS[kind];
     // In their saved order, which Save keeps as each row's position.
     const rows = k.list().map(e => ({ ...e, was: e, key: ++entryKeys }));
     if (adding || !rows.length) rows.push({ ...k.blank(), was: null, key: ++entryKeys });
-    // One entry, or a new one, opens open; several open shut.
-    const open = new Set(adding || rows.length === 1 ? [rows.at(-1).key] : []);
+    /* The entry pressed opens open, as does a new one or the only one;
+       several opened from no one entry open shut. */
+    const opened = adding || rows.length === 1 ? rows.at(-1) : at != null ? rows[at] : null;
+    const open = new Set(opened ? [opened.key] : []);
     entriesEdit = { kind, rows, open, seen: new Set(open) };
     document.getElementById('scheduler-entries-h').textContent = k.title;
-    drawEntriesFields();
+    drawEntriesFields(opened && at != null ? opened.key : undefined);
     window.Rux?.modal?.open?.('scheduler-entries-modal');
   }
 
@@ -10810,11 +10812,12 @@
         moneyField('scheduler-f-estmiles', 'Estimated miles', editing.estFollowed ? null : trip.est_miles),
         moneyField('scheduler-f-actmiles', 'Actual miles', trip.actual_miles),
       );
-      /* Get from Samsara, in the heading's menu, asks the samsara-miles Edge
+      /* Get from Samsara, under the two figures, asks the samsara-miles Edge
          Function how far each bus went by its odometer, who drove it and
          when it reached each leg's pickup, on the trip as last saved. It puts
          the farthest bus's total in Actual miles, each seated driver it saw in
-         their own field and each arrival on its bus, for Save to write. A trip not yet saved has nothing to read, so has no menu. */
+         their own field and each arrival on its bus, for Save to write. A
+         trip not yet saved has nothing to read, so has no button. */
       /* The trip's two figures in a tile. Each bus's tile is under Driver pay,
          8px apart as a list's tiles are. */
       const milesBody = el('div', 'rux--stack-vertical rux--stack-scale-3');
@@ -10830,7 +10833,7 @@
       };
       const paySection = section('Driver pay', seatMilesBox);
 
-      /* CLOSED, the end of the tab once the trip is back: close-out.js's list
+      /* CLOSED, over Billing done once the trip is back: close-out.js's list
          read off the trip with this tab's invoices, POs and payments as they
          stand, so one added here counts before Save. Closed when nothing is
          left. */
@@ -11065,10 +11068,14 @@
         (actual ?? panelBilling).dispatchEvent(new Event('input', { bubbles: true }));
         toast('success', 'Miles from Samsara', filled ? 'Save keeps them.' : 'It has none for this trip yet.');
       };
-      const milesMenu = editing.creating ? null : menuTrigger('scheduler-f-milesmenu', 'Miles options');
-      milesMenu?.addEventListener('click', () => openItemsMenu(milesMenu,
-        [{ label: 'Get from Samsara', run: getFromSamsara }], 'Miles options'));
-      const milesSection = section('Miles', milesBody, milesMenu ?? undefined);
+      if (!editing.creating) {
+        const fromSamsara = el('button', 'rux--btn rux--btn--tertiary rux--btn--sm rux--layout--size-sm', 'Get from Samsara');
+        fromSamsara.type = 'button';
+        fromSamsara.id = 'scheduler-f-samsara';
+        fromSamsara.addEventListener('click', getFromSamsara);
+        milesBody.insertBefore(fromSamsara, milesBody.children[1] ?? null);
+      }
+      const milesSection = section('Miles', milesBody);
 
 
       /* THE BILLING TILE: a row for each step, in the ladder's order, Quote
@@ -11085,21 +11092,13 @@
       const poSteps = el('div', 'rux--tile scheduler-billing-steps');
       const invoiceSteps = el('div', 'rux--tile scheduler-billing-steps');
       const paymentSteps = el('div', 'rux--tile scheduler-billing-steps');
-      const paymentHistory = el('div', 'scheduler-billing-payment-history rux--stack-vertical rux--stack-scale-2');
-      const drawPaymentHistory = () => {
-        const rows = payPending.map(p => {
-          const row = el('div', 'scheduler-billing-payment-row');
-          row.append(el('span', 'scheduler-billing-payment-row__detail',
-            [p.method || 'Payment', p.ref, p.date ? readDay(p.date) : null, p.qb_id ? 'QuickBooks' : null].filter(Boolean).join(' · ')),
-          el('span', 'scheduler-billing-payment-row__amount', usd(Number(p.amount) || 0)));
-          return row;
-        });
-        paymentHistory.replaceChildren(...(rows.length ? rows : [el('p', 'rux--form__helper-text', 'No payments recorded yet.')]), paymentSteps);
-      };
+      // Each list's tile, while it has entries, over its add row, 8px apart as the Estimate's are.
+      const poBox = el('div', 'rux--stack-vertical rux--stack-scale-3');
+      const paymentBox = el('div', 'rux--stack-vertical rux--stack-scale-3');
       const step = ({ id, name, done, much = '', meta, drafted, press }) => {
         const row = el('button', `scheduler-billing-step scheduler-billing-step--marked${done ? ' scheduler-billing-step--done' : ''}${drafted ? ' scheduler-drafted' : ''}`);
         row.type = 'button';
-        row.id = id;
+        if (id) row.id = id;
         const mark = svgUse(done ? '#m-check_circle-fill' : '#m-radio_button_unchecked', '16', '0 0 32 32');
         mark.classList.add('scheduler-billing-step__mark');
         const top = el('span', 'scheduler-item__line');
@@ -11110,8 +11109,6 @@
         row.addEventListener('click', () => press(row));
         return row;
       };
-      const sumOf = rows => rows.reduce((n, r) => n + (Number(r.amount) || 0), 0);
-      const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
       const drawBilling = () => {
         const quoteRows = [], poRows = [], invoiceRows = [], paymentRows = [];
         const sent = editing.quoteSent;
@@ -11125,36 +11122,35 @@
             // A contract a draft set is marked to check until its window is Done.
             drafted: contract?.drafted, press: () => openContractDialog() }));
         }
-        if (stepOn('poReceived')) {
-          const n = poPending.length, one = poPending[0];
-          poRows.push(step({ id: 'scheduler-f-bill-pos', name: 'Purchase orders', done: n > 0,
-            much: poPending.some(p => p.amount != null) ? usd(sumOf(poPending)) : '',
-            meta: !n ? 'None' : n > 1 ? plural(n, 'PO', 'POs')
-              : [one.ref ? `PO ${one.ref}` : 'No reference', one.date ? readDay(one.date) : 'No date'].join(' · '),
-            drafted: poPending.some(p => p.drafted), press: () => openEntriesDialog('po') }));
-        }
-        if (stepOn('invoiced')) {
-          const current = activeInvoiceRows();
-          const n = current.length, one = current[0];
-          const historical = invPending.filter(row => row.qb_id && (row.qb_status === 'deleted' || row.qb_status === 'voided'));
-          invoiceRows.push(step({ id: 'scheduler-f-bill-invoices', name: 'Invoice records', done: n > 0,
-            much: current.some(v => v.amount != null) ? usd(sumOf(current)) : '',
-            meta: n ? (n > 1 ? plural(n, 'invoice', 'invoices')
-              : [one.number ? `Invoice ${one.number}` : 'No number', one.date ? readDay(one.date) : 'No date'].join(' · '))
-              : historical.length ? historical.map(row => `Invoice ${row.number ?? ''} ${row.qb_status} in QuickBooks`.trim()).join(' · ') : 'None',
-            press: () => openEntriesDialog('invoice') }));
-        }
-        const n = payPending.length, one = payPending[0];
-        paymentRows.push(step({ id: 'scheduler-f-bill-payments', name: 'Manage payments', done: n > 0,
-          much: n ? usd(sumOf(payPending)) : '',
-          meta: !n ? 'None' : n > 1 ? plural(n, 'payment', 'payments')
-            : [one.method || 'Payment', one.date ? readDay(one.date) : 'No date'].join(' · '),
-          press: () => openEntriesDialog('payment') }));
+        /* Each PO, invoice and payment is its own row, said as its window
+           heads it, and opens that window on it. The first row of a list
+           carries the list's id, where a warning's fix starts. */
+        const entryRows = (kind, rows, id) => rows.map((e, i) => {
+          const said = ENTRY_KINDS[kind].said(e);
+          return step({ id: i ? null : id, ...said, done: true, drafted: e.drafted,
+            press: () => openEntriesDialog(kind, { at: ENTRY_KINDS[kind].list().indexOf(e) }) });
+        });
+        // A list's add row opens its window on a new entry.
+        const addRow = (kind, id) => {
+          const { list, body } = rowList();
+          body.appendChild(listAddRow({ label: ENTRY_KINDS[kind].add, id, onClick: () => openEntriesDialog(kind, { adding: true }) }).li);
+          return list;
+        };
+        if (stepOn('poReceived')) poRows.push(...entryRows('po', poPending, 'scheduler-f-bill-po'));
+        // The invoice in use, and any QuickBooks deleted or voided, kept for history.
+        if (stepOn('invoiced')) invoiceRows.push(...entryRows('invoice', [...activeInvoiceRows(),
+          ...invPending.filter(row => row.qb_id && (row.qb_status === 'deleted' || row.qb_status === 'voided'))], 'scheduler-f-bill-invoices'));
+        paymentRows.push(...entryRows('payment', payPending, 'scheduler-f-bill-payment'));
         quoteSteps.replaceChildren(...quoteRows);
         poSteps.replaceChildren(...poRows);
         invoiceSteps.replaceChildren(...invoiceRows);
         paymentSteps.replaceChildren(...paymentRows);
-        drawPaymentHistory();
+        poBox.replaceChildren(...(poRows.length ? [poSteps] : []),
+          ...(stepOn('poReceived') ? [addRow('po', 'scheduler-f-bill-pos')] : []));
+        paymentBox.replaceChildren(...(paymentRows.length ? [paymentSteps] : []), addRow('payment', 'scheduler-f-bill-payments'));
+        // A section with nothing in it is not shown.
+        poSection.hidden = !poBox.hasChildNodes();
+        invoiceSection.hidden = !invoiceRows.length;
         drawSummary();
       };
       drawBillingList = drawBilling;
@@ -11166,7 +11162,9 @@
       redrawContract = drawBilling;
 
       billingViews.quote.appendChild(section('Sent and signed', quoteSteps));
-      billingViews.po.appendChild(section('Purchase orders', poSteps));
+      const poSection = section('Purchase orders', poBox);
+      const invoiceSection = section('Invoice records', invoiceSteps);
+      billingViews.po.appendChild(poSection);
       const poPapers = paperButtons(['po'], 'Open purchase order PDF');
       if (poPapers) billingViews.po.appendChild(poPapers);
 
@@ -11197,6 +11195,7 @@
       } else {
         const makeInvoice = el('button', 'rux--btn rux--btn--primary rux--btn--sm rux--layout--size-sm', 'Create invoice in QuickBooks');
         makeInvoice.type = 'button';
+        makeInvoice.id = 'scheduler-f-bill-qbmake';
         makeInvoice.addEventListener('click', () => openQuickBooksInvoice(editing.id));
         invoiceActions.appendChild(makeInvoice);
       }
@@ -11230,15 +11229,16 @@
         }
         billingViews.invoice.appendChild(section(quickBooksInvoice ? 'Previous manual invoice' : 'Manual invoice', legacyBody));
       }
-      billingViews.invoice.append(section('Invoice records', invoiceSteps), section('Payments', paymentHistory));
+      billingViews.invoice.append(invoiceSection, section('Payments', paymentBox));
 
-      // What the customer pays, its Done, then what is filled in once the trip is back.
+      /* What is filled in once the trip is back, then its Done, last as the
+         Route tab's is. */
       milesSection.classList.add('scheduler-panel-section--after');
       billingViews.closeout.append(
-        doneSection('billing'),
         milesSection,
         paySection,
         closedSection,
+        doneSection('billing'),
       );
       drawClosed();
       syncEstHint();
@@ -18379,8 +18379,8 @@
   });
   /* The field a warning's fix starts in, on the tab it opens: the first trip
      contact, the Billing tile's Contract signed row an unconfirmed trip waits
-     on, its Purchase orders, Payments for a balance, Invoices, the hotel's
-     quote line, or Add line. */
+     on, Add purchase order, Add payment for a balance, the invoice or Create
+     invoice in QuickBooks, the hotel's quote line, or Add line. */
   const WARN_SPOT = {
     contact: () => document.querySelector('[aria-labelledby="scheduler-f-dgroup"] :is(input, button)'),
     confirmation: () => document.getElementById('scheduler-f-bill-contract') ?? document.getElementById('scheduler-f-bill-pos'),
@@ -18390,7 +18390,7 @@
       ?? document.getElementById('scheduler-f-lineadd'),
     miles: () => document.getElementById('scheduler-f-actmiles'),
     pay: () => [...document.querySelectorAll('[id^="scheduler-f-seatpay-"]')].find(i => !i.value.trim()),
-    invoice: () => document.getElementById('scheduler-f-bill-invoices'),
+    invoice: () => document.getElementById('scheduler-f-bill-invoices') ?? document.getElementById('scheduler-f-bill-qbmake'),
   };
   /* Where a warning is put right. The itinerary slot uploads or opens the
      itinerary as its own press does, Forms opens the trip's forms, and the

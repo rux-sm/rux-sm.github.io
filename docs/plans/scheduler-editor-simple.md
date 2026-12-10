@@ -31,6 +31,5 @@ rux picks from a picture.
 
 ## Tasks
 
-- [ ] Billing: walk the tab and add its proposals here with a picture.
 - [ ] Buses: walk the tab and add its proposals here with a picture.
 - [ ] Files: walk the tab and add its proposals here with a picture.

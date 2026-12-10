@@ -424,9 +424,12 @@
 #scheduler-panel-body .rux--tab--list {
   flex: 1 1 auto;
 }
-/* The contained tabs stand side by side with no rule between them, which
-   Carbon draws as each tab's left shadow; the selected tab keeps its line. */
-#scheduler-panel-body .rux--tabs--contained .rux--tabs__nav-item:not(.rux--tabs__nav-item--selected) {
+/* The contained tabs stand side by side with no rule between them and no
+   line over the selected one, both of which Carbon draws as the tab's
+   shadow; the selected tab is marked by its fill, the panel's, and its
+   heavier words. */
+#scheduler-panel-body .rux--tabs--contained .rux--tabs__nav-item,
+#scheduler-panel-body .rux--tabs--contained .rux--tabs__nav-item.rux--tabs__nav-item--selected {
   box-shadow: none;
 }
 /* Billing has a second, local tab strip inside the editor's sticky outer

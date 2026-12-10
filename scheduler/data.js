@@ -9525,15 +9525,10 @@
          and on duty on a leg of more than one day, then the whole leg's.
          One tile, the figures padded and the table flush with its edges. */
       const summary = el('div', 'rux--tile scheduler-summary');
-      // The leg's menu, at the end of its first day's heading: its drives
-      // measured again, the route times, which apply to every trip, and the fuel card.
-      const summaryMenu = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm rux--menu-button__trigger');
-      summaryMenu.type = 'button';
-      summaryMenu.setAttribute('aria-haspopup', 'true');
-      summaryMenu.setAttribute('aria-expanded', 'false');
-      summaryMenu.setAttribute('aria-label', 'Route options');
-      summaryMenu.appendChild(svgUse('#m-more_vert', '16', '0 0 32 32'));
-      summaryMenu.lastChild.setAttribute('class', 'rux--btn__icon');
+      /* The route's one menu, at the end of the Summary's heading: its drives
+         measured again, the route times, which apply to every trip, the fuel
+         card, and on a saved leg a route added or taken off. */
+      const routeMenu = menuTrigger('scheduler-f-routemenu', 'Route actions');
       // The fuel card is turned on and off here, and suggested at the Summary's foot.
       const setFuelCard = on => { editing.fuelCard = on; drawTotals(); refreshDirty(); };
       /* Every drive of the leg on screen asked again, as picking its places
@@ -9547,13 +9542,18 @@
         remeasure();
         toast('success', 'Drives measured again', 'Save keeps the new miles and times.');
       }
-      summaryMenu.addEventListener('click', () => openItemsMenu(summaryMenu, [
+      routeMenu.addEventListener('click', () => openItemsMenu(routeMenu, [
         { label: 'Measure drives again', run: measureAgain },
         { label: 'Route times', run: openRouteTimes },
         { label: 'Fuel card limits', run: openFuelLimits },
         editing.fuelCard ? { label: 'Remove fuel card', run: () => setFuelCard(false) }
           : { label: 'Add fuel card', run: () => setFuelCard(true) },
-      ], 'Route options'));
+        // A route is added to or taken off a saved leg; see `openRoute`.
+        ...(creating || !r.routeId ? [] : [
+          { label: 'Add route', run: () => whenSafe(addRoute) },
+          ...(r.routes.length > 1 ? [{ label: 'Remove route', danger: true, run: () => whenSafe(removeRoute) }] : []),
+        ]),
+      ], 'Route actions'));
       const fuelBox = el('div', 'scheduler-fuel');
       const driverBox = el('div', 'scheduler-fuel');
       const timesBox = el('div', 'scheduler-fuel');
@@ -9705,7 +9705,7 @@
           const li = el('li', 'scheduler-route-leg');
           li.appendChild(svgUse('#m-directions_bus', '16', '0 0 32 32'));
           const drive = min == null ? 'not measured' : min < 60 ? `${min} min` : hm(min);
-          li.appendChild(el('span', null, [from, drive, miles == null ? null : `${Math.round(miles)} mi`]
+          li.appendChild(el('span', 'scheduler-route-leg__drive', [from, drive, miles == null ? null : `${Math.round(miles)} mi`]
             .filter(Boolean).join(' · ')));
           if (room != null && room < 0) li.appendChild(warnLine('arrives before it leaves'));
           else if (min != null && room != null && room < min) {
@@ -9802,16 +9802,16 @@
           });
           r.list.forEach((st, i) => { if (!days.includes(dayOf(st))) stopsList.body.append(...rowFor(st, i, ++num)); });
         } else {
-          // A one-day leg is headed by its date alone; a leg with no date yet
-          // keeps the heading line, empty, for the menu.
-          const head = el('li', 'scheduler-route-day');
-          head.appendChild(el('span', 'scheduler-panel-section__title scheduler-route-day__name',
-            from ? parseISO(from).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : ''));
-          stopsList.body.appendChild(head);
+          // A one-day leg is headed by its date alone, and a leg with no date yet by nothing.
+          if (from) {
+            const head = el('li', 'scheduler-route-day');
+            head.appendChild(el('span', 'scheduler-panel-section__title scheduler-route-day__name',
+              parseISO(from).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })));
+            stopsList.body.appendChild(head);
+          }
           stopsList.body.appendChild(pickupTile());
           r.list.forEach((st, i) => stopsList.body.append(...rowFor(st, i, ++num)));
         }
-        stopsList.body.querySelector('.scheduler-route-day')?.append(summaryMenu);
         // The leg on to the drop-off, from the last stop or, with none, the pickup.
         if (dropCounts()) stopsList.body.appendChild(dropLine());
         stopsList.body.appendChild(dropTile());
@@ -9964,6 +9964,22 @@
         dwell.classList.add('scheduler-dialog-grid__wide');
         grid.append(where, name, ...(multi ? [arriveDay, arrive, leaveDay, leaveAt] : [arrive, leaveAt]), dwell);
         host.replaceChildren(grid);
+        /* A saved stop is taken off here, under its fields, as a payment is in
+           its window; the row's right-click and hold offer it too. */
+        if (index !== null) {
+          const actions = el('div', 'scheduler-quote-actions');
+          const remove = el('button', 'rux--btn rux--btn--danger--ghost rux--btn--sm rux--layout--size-sm', 'Remove stop');
+          remove.type = 'button';
+          // The row it opened from is gone, so the cursor goes to Add stop.
+          remove.addEventListener('click', () => {
+            r.list.splice(index, 1);
+            window.Rux?.modal?.close?.('scheduler-stop-modal');
+            touch();
+            document.getElementById('scheduler-f-stopadd')?.focus();
+          });
+          actions.appendChild(remove);
+          host.appendChild(actions);
+        }
         if (multi) {
           const aDay = document.getElementById('scheduler-f-stopday');
           const lDay = document.getElementById('scheduler-f-stopleaveday');
@@ -10278,11 +10294,6 @@
          Remove route on the Summary's menu, and over the Summary the list of
          the leg's routes, to move between them, and the name of the one on
          screen. See `openRoute`. */
-      const routeMenu = creating || !r.routeId ? null : menuTrigger('scheduler-f-routemenu', 'Route actions');
-      routeMenu?.addEventListener('click', () => openItemsMenu(routeMenu, [
-        { label: 'Add route', run: () => whenSafe(addRoute) },
-        ...(r.routes.length > 1 ? [{ label: 'Remove route', danger: true, run: () => whenSafe(removeRoute) }] : []),
-      ], 'Route actions'));
       let routesSection = null;
       if (r.routes.length > 1) {
         const pick = selectField('scheduler-f-route', 'Route', r.routeId, r.routes.map((x, i) => [x.id, routeLabel(x, i)]));
@@ -10297,7 +10308,7 @@
         });
         routesSection = section(null, pair(pick, name));
       }
-      const summarySection = section('Summary', summaryLayer, routeMenu ?? undefined);
+      const summarySection = section('Summary', summaryLayer, routeMenu);
       summarySection.classList.add('scheduler-panel-section--summary');
       panelRoute.append(
         ...(routesSection ? [routesSection] : []),

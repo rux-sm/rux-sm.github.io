@@ -6763,6 +6763,8 @@ html[data-scheduler-takeover] {
   background: var(--rux-border-strong-01);
 }
 .scheduler-route-leg > svg { flex: none; }
+/* The drive and its miles stay on one line, and a warning after them wraps its own words. */
+.scheduler-route-leg__drive { flex: none; white-space: nowrap; }
 /* A warning in the Stops list, a leg the times leave too little room for or
    a stop with no location: the warning icon in its colour, then the words. */
 .scheduler-route-warn {

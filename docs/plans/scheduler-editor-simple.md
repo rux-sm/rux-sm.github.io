@@ -27,12 +27,16 @@ rux picks from a picture.
 
 ## Questions
 
-- None yet for Route.
+- **Where do Move up and Move down go,** once Remove is in the stop
+  window: stay on the stop's right-click and hold only, or join Remove in
+  the window?
+- **Does the Summary table keep On duty and Less rest,** which are blank on
+  most days, or show Day, Miles and Drive, with the hours rule said only in
+  its notice when a day breaks it?
 
 ## Tasks
 
-- [ ] Route: walk the tab in Chrome, list what is on it, and add its
-  proposals here with a picture.
+- [ ] Route: settle the two questions above and build the answers.
 - [ ] Billing: walk the tab and add its proposals here with a picture.
 - [ ] Buses: walk the tab and add its proposals here with a picture.
 - [ ] Files: walk the tab and add its proposals here with a picture.

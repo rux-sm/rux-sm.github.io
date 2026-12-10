@@ -146,7 +146,10 @@
   panel.id = 'scheduler-team';
   panel.setAttribute('aria-label', 'Team chat');
 
-  const head = el('div', 'scheduler-team__head');
+  /* The head is the first row of what scrolls, Design's `frame-sticky`, so
+     the messages pass under it: once they have, it takes its translucent
+     surface and its shadow falls on them. */
+  const head = el('div', 'scheduler-team__head frame-sticky frame-translucent');
   const title = el('h2', 'scheduler-team__title', 'Team chat');
   const soundBtn = iconButton('#m-volume_up', 'Sound for urgent messages');
   const notifyBtn = iconButton('#m-notifications', 'Notifications');
@@ -162,7 +165,7 @@
   const scroller = el('div', 'scheduler-team__scroll');
   const empty = el('p', 'scheduler-team__empty', 'No messages yet. Type @ to name someone, and # to link a trip, a driver, a bus or a customer.');
   empty.hidden = true;
-  scroller.append(earlier, empty, list);
+  scroller.append(head, earlier, empty, list);
 
   const compose = el('form', 'scheduler-team__compose');
   compose.noValidate = true;
@@ -213,7 +216,7 @@
   drawSend();
   compose.append(editingBar, chips, picker, boxWrap);
 
-  panel.append(head, scroller, compose);
+  panel.append(scroller, compose);
 
   const isOpen = () => panel.classList.contains('rux--header-panel--expanded');
   // A shut panel's controls leave the tab order, as the shell does for its own.

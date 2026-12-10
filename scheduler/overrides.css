@@ -1202,10 +1202,24 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    its own outermost pixels where it meets the board, its left and its foot,
    and its shadow cast onto the board, clipped off the bar. */
 [data-theme="g110"] .scheduler-team.rux--header-panel { background-color: var(--frame-shell); }
+/* Its inner dividers, under the head and over the message box, are the
+   same hairline. */
+[data-theme="g110"] .scheduler-team__head { border-block-end-color: var(--frame-hairline); }
+[data-theme="g110"] .scheduler-team__compose { border-block-start-color: var(--frame-hairline); }
 [data-theme="g110"] .scheduler-team.rux--header-panel--expanded {
   border: 0;
-  box-shadow: inset 1px 0 0 var(--frame-hairline), inset 0 -1px 0 var(--frame-hairline), 0 2px 6px var(--rux-shadow);
+  box-shadow: 0 2px 6px var(--rux-shadow);
   clip-path: inset(0 0 -1rem -1rem);
+}
+/* Its edges are drawn over what it holds, so its head's stuck surface does
+   not cover them. */
+[data-theme="g110"] .scheduler-team.rux--header-panel--expanded::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  box-shadow: inset 1px 0 0 var(--frame-hairline), inset 0 -1px 0 var(--frame-hairline);
 }
 /* Its trigger, open, takes the shell's surface and casts the panel's shadow
    onto the bar either side, with Carbon's border and lift gone. */
@@ -1239,9 +1253,12 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
   align-items: center;
   gap: var(--rux-spacing-01);
   padding: var(--rux-spacing-03) var(--rux-spacing-03) var(--rux-spacing-03) var(--rux-spacing-05);
+  margin-block-end: var(--rux-spacing-03);
   border-block-end: 1px solid var(--rux-border-subtle-01);
 }
 .scheduler-team__head .rux--btn[hidden] { display: none; }
+/* Stuck, the head's surface is the panel's own, the shell's under Gray 110. */
+.scheduler-team__head.frame-translucent { --frame-translucent-color: var(--frame-shell, var(--rux-layer-01)); }
 .scheduler-team__title {
   flex: 1;
   margin: 0;
@@ -1255,7 +1272,7 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
   flex: 1 1 auto;
   overflow-y: auto;
   overscroll-behavior: none;
-  padding-block: var(--rux-spacing-03);
+  padding-block: 0 var(--rux-spacing-03);
 }
 .scheduler-team__earlier { display: flex; margin-inline: auto; }
 .scheduler-team__earlier[hidden],

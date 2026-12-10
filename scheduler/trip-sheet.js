@@ -215,7 +215,7 @@
     const partner = partnerOf(assign, board);
     /* A bus a partner covers is the partner's: its coach and its driver as
        the partner gave them, the driver dialling, and its price. It moves
-       only on the Buses tab, where its partner is let go. */
+       only on the Assign tab, where its partner is let go. */
     if (partner) {
       const crewWords = el('span', 'scheduler-sheet__crew');
       crewWords.append(...sheetCrew(trip, bar, board));

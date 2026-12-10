@@ -116,7 +116,7 @@ them and nothing is entered twice.
   shown beside them on a leg of more than one route.
 - **A file and a contact choose their leg or route,** where Files' Move to
   another leg does now, with the leg meaning every route on it.
-- **The Buses tab lists a leg's vehicles under their routes,** and a
+- **The Assign tab lists a leg's vehicles under their routes,** and a
   vehicle's window chooses its route. A route with no vehicle is still
   listed, so it can be given one.
 - **A notice acts on its own route.** Add co-driver and Rest in the sleeper
@@ -218,7 +218,7 @@ them and nothing is entered twice.
 - [ ] Give the editor and the driver card the contact list.
 - [ ] Find how a driver taken off a trip is told now, and tell the drivers
       of a removed leg the same way, where now Remove leg waits for them to
-      be taken off on the Buses tab.
+      be taken off on the Assign tab.
 - [ ] Make the trip's Bus rental line one for every bus on every leg,
       buses times legs; add Price separately and its undo for a leg or a
       route; and write each line's days and routes in its words.

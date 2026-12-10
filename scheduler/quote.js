@@ -615,7 +615,7 @@
     };
 
     /* THE TRIP CHANGED. The editor tells the calculator whenever it redraws,
-       and the notice names what moved on the Route or Buses tab since the
+       and the notice names what moved on the Route or Assign tab since the
        calculator was filled, leaving out what its own fields already say.
        Update calculator fills them again; the editor's Reset is the way back
        for the trip. `reset` takes the trip as it is now without asking, as
@@ -637,9 +637,9 @@
         parts.push(`Dead miles ${count.format(was.dead)} → ${count.format(facts.dead)} (Route tab)`);
       }
       const field = (id, dflt) => Math.round(num($(id).value)) || dflt;
-      if (was.buses !== facts.buses && field('scheduler-quote-buses', 1) !== facts.buses) parts.push(`Buses ${was.buses} → ${facts.buses} (Buses tab)`);
-      if (was.drivers !== facts.drivers && driversChosen() !== facts.drivers) parts.push(`Drivers ${was.drivers} → ${facts.drivers} (Buses tab)`);
-      if (was.relief !== facts.relief && field('scheduler-quote-relief', 0) !== facts.relief) parts.push(`Relief drivers ${was.relief} → ${facts.relief} (Buses tab)`);
+      if (was.buses !== facts.buses && field('scheduler-quote-buses', 1) !== facts.buses) parts.push(`Buses ${was.buses} → ${facts.buses} (Assign tab)`);
+      if (was.drivers !== facts.drivers && driversChosen() !== facts.drivers) parts.push(`Drivers ${was.drivers} → ${facts.drivers} (Assign tab)`);
+      if (was.relief !== facts.relief && field('scheduler-quote-relief', 0) !== facts.relief) parts.push(`Relief drivers ${was.relief} → ${facts.relief} (Assign tab)`);
       pending = parts.length ? facts : null;
       $('scheduler-quote-changed-text').textContent = parts.join(' · ');
       $('scheduler-quote-changed').hidden = !parts.length;

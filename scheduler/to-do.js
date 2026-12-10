@@ -8,7 +8,7 @@
 
      Follow-up     a trip that asks for a follow-up, as follow-up.js decides
      Leaving soon  a leg leaving today or in the next two days with an item
-                   open in its checklist's Customer or Buses group, as
+                   open in its checklist's Customer or Assign group, as
                    checklist.js decides
      Short         a confirmed trip with a leg leaving within 30 days that
                    has fewer buses than it needs
@@ -63,7 +63,7 @@
   const MISSING_DAYS = 30;
   const MISSING_ITEMS = ['contact', 'itinerary'];
   // The checklist groups a leaving-soon row reads; the rest is the Departures list's.
-  const SOON_GROUPS = ['Customer', 'Buses'];
+  const SOON_GROUPS = ['Customer', 'Assign'];
 
   // Each kind in the order a trip's row says them.
   const KINDS = {

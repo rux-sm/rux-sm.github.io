@@ -1,6 +1,6 @@
 ---
 name: trips
-description: Review, enter or update charter trips in the scheduler with rux. Read the customer's email thread in Missive for the quote, itinerary, PO and requests, check the trip's Route, Buses, Billing and Files against it, make the changes in rux's Chrome and save on his yes. Use for any request to review a trip or a week's trips, enter a trip from an itinerary or email, fix a trip's price, stops, contacts or updates, or draft a customer email about a trip. rux's office rules are in rules.md beside this file, and every new rule he gives is added there.
+description: Review, enter or update charter trips in the scheduler with rux. Read the customer's email thread in Missive for the quote, itinerary, PO and requests, check the trip's Route, Assign, Billing and Files against it, make the changes in rux's Chrome and save on his yes. Use for any request to review a trip or a week's trips, enter a trip from an itinerary or email, fix a trip's price, stops, contacts or updates, or draft a customer email about a trip. rux's office rules are in rules.md beside this file, and every new rule he gives is added there.
 ---
 
 # Working trips with rux
@@ -46,7 +46,7 @@ differs.
    thread linked is searched for by its booking contact; a trip with neither
    says so.
 4. Open the trip: `/scheduler/?trip=<id>&date=<start_date>`. Read
-   Route, Buses, Billing, Details and Files, and the bar's card for what
+   Route, Assign, Billing, Details and Files, and the bar's card for what
    the trip still lacks: the card opens from the bar's alert count or
    update line, or Space on the bar, and never beside the trip's own
    editor, so read it with the editor closed.
@@ -73,7 +73,7 @@ differs.
 
 ## Entering a quote
 
-The order is the editor's tabs, Details, Route, Buses, Billing, and each step
+The order is the editor's tabs, Details, Route, Assign, Billing, and each step
 reads only the ones before it. Nothing is written until step 10.
 
 1. **Read.** The whole Missive thread and any itinerary: who is asking, the
@@ -143,7 +143,7 @@ reads only the ones before it. Nothing is written until step 10.
 | The fact | Written in | Seen in the editor as |
 | :--- | :--- | :--- |
 | What each tab holds, and what its Done needs | `scheduler/docs/screen-inventory.md`, section 2 | each tab's Mark done line says what is still needed |
-| The quote lines follow the route's miles and the Buses tab's seats | `scheduler/docs/quote-calculator.md` | turning a co-driver seat on adds the Addt'l Driver line |
+| The quote lines follow the route's miles and the Assign tab's seats | `scheduler/docs/quote-calculator.md` | turning a co-driver seat on adds the Addt'l Driver line |
 | Add the bus rental and the calculator give one price | `scheduler/docs/quote-calculator.md`, Rounding | the same route shows the same total in both, for one driver and for two |
 | A second driver is needed over 10 hours driving or 15 on duty less rest | `scheduler/docs/quote-calculator.md` | the Route Summary's Second driver notice |
 | A saved location is listed first and carries a location icon | `scheduler/docs/screen-inventory.md`, the Route tab's row | the icon beside the result, and Saved location over the field |
@@ -156,7 +156,7 @@ reads only the ones before it. Nothing is written until step 10.
 ## Where each fact is in the editor
 
 - **Details:** the leg on screen's dates and type, Round trip or One way,
-  destination, Passengers (the headcount, which the Buses tab holds against
+  destination, Passengers (the headcount, which the Assign tab holds against
   the buses' seats), booking contact (Add email thread follows its Email
   label), trip contacts. A split is a trip whose first leg is one way with a
   later leg, the pickup. On a trip of more than one leg the switch over the
@@ -312,7 +312,7 @@ reads only the ones before it. Nothing is written until step 10.
 - The No quote lines yet row on a trip with a quoted price starts the bus rental at that price, spread over the buses now on it: after the bus count changes, open the line and type the Cost for one bus that the PO or the quote sent gives.
 - A trip saved with its quoted price apart from its lines opens with The lines and the quoted price differ, and the price follows the lines only once one of them changes: in a line's window change a typed Cost by a dollar and back, or switch a following line's Mileage rate and back, pressing Done each time, then read Quoted back.
 - Changing a round trip's pickup or drop-off, such as a one-way trip turned round trip, leaves the old place behind as an extra stop before the return, and it shows only after the save: read the Route tab again once it is saved, remove the leftover stop from its tile's menu, and save once more.
-- `draft_trip_change` fills only the fields the panel shows as one input: `bus_count` is named in the note at the top and left for the Buses tab.
+- `draft_trip_change` fills only the fields the panel shows as one input: `bus_count` is named in the note at the top and left for the Assign tab.
 - `stop_changes` changes stops between the pickup and the drop-off only: the pickup's Departs and the drop-off's Returns are set in their own windows on the Route tab, and the notice names the change it left.
 - A draft's `pickup_location` that is not a saved location renames the pickup but keeps the old pickup's address and map point, so the miles are still measured from there: open the pickup's window and pick the place from its list before Save, and read its address back with `get_trip` after.
 - On a new trip, a `pickup_location` that is not a saved location, such as a bare town, comes with no map point, so no drive is measured and Route says it still needs a pickup place: open the pickup's window, type the place, click the field and pick it from the list.

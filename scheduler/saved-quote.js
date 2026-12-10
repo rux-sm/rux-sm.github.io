@@ -57,7 +57,7 @@
 
   /* Whether a leg's line names 56 seats: a vehicle on it carries the 56
      passengers need. A slot with no row yet asks for what the trip does, as
-     the Buses tab seeds it. */
+     the Assign tab seeds it. */
   function asks56(trip, leg) {
     const rows = (trip.trip_assignments || []).filter(a => onLegKey(trip, leg, a));
     const count = busesOfKey(trip, leg);

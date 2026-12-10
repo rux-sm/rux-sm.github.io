@@ -116,7 +116,7 @@ owns the cause, so each trap is fixed there and its line deleted.
 - [ ] Let Add leg take its day, once question 4 is answered; move the Add
       leg and Add route lines into the skill's steps.
 
-**Buses tab**
+**Assign tab**
 
 - [ ] Put Remove in a vehicle's window as well as its tile's menu.
 

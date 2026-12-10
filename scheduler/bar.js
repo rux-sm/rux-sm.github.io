@@ -461,7 +461,7 @@
      The errors lead, each a red row: a bus that does not fit this trip, a
      mistake on the board that goes when the bus is changed, then each seat
      of the bus still with nobody in it inside fourteen days of departure,
-     or a partner covering it not yet confirmed, put right on the Buses tab. Then the follow-up reminder, one for
+     or a partner covering it not yet confirmed, put right on the Assign tab. Then the follow-up reminder, one for
      each thing waited on, which stays while it is true, until the missing
      thing arrives or an update is written; on a confirmed trip with nothing
      paid, the reminder for its money stays until a PO, a deposit or a

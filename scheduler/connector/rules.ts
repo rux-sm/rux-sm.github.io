@@ -1013,10 +1013,10 @@ const window = {};
    the to-do rules. A leg's list is five groups
    in the order the work happens, and only the items the leg needs:
 
-     Entered      the Route, Buses and Billing tabs each marked done
+     Entered      the Route, Assign and Billing tabs each marked done
      Customer     confirmed, the itinerary received or not needed, a trip
                   contact
-     Buses        every bus assigned and fit for the trip, nothing in a
+     Assign       every bus assigned and fit for the trip, nothing in a
                   bus's, a driver's or a partner's way, every seat filled,
                   every driver confirmed, no driver declined, every driver
                   told of a change since they accepted, and each partner
@@ -1038,7 +1038,7 @@ const window = {};
 (() => {
   'use strict';
 
-  const GROUPS = ['Entered', 'Customer', 'Buses', 'Paperwork', 'Extras'];
+  const GROUPS = ['Entered', 'Customer', 'Assign', 'Paperwork', 'Extras'];
   // Where each item's button goes: an editor tab, the Forms panel, or the customer's itinerary in the document panel.
   const TABS = { route: 'route', buses: 'fleet', billing: 'billing', details: 'details', files: 'files', forms: 'forms', itinerary: 'itinerary' };
 
@@ -1069,7 +1069,7 @@ const window = {};
 
     if (first) {
       add('Entered', 'route-done', 'Route done', trip.route_done_at, TABS.route, trip.route_done_by);
-      add('Entered', 'buses-done', 'Buses done', trip.buses_done_at, TABS.buses, trip.buses_done_by);
+      add('Entered', 'buses-done', 'Assign done', trip.buses_done_at, TABS.buses, trip.buses_done_by);
       add('Entered', 'billing-done', 'Billing done', trip.billing_done_at, TABS.billing, trip.billing_done_by);
     }
     if (placeholder(trip)) return items;
@@ -1085,29 +1085,29 @@ const window = {};
 
     const needed = facts.busesNeeded ?? 1;
     const assigned = facts.busesAssigned ?? 0;
-    add('Buses', 'buses', 'Every bus assigned', assigned >= needed, TABS.buses,
+    add('Assign', 'buses', 'Every bus assigned', assigned >= needed, TABS.buses,
       assigned >= needed ? null : `${assigned} of ${needed}`);
     if (facts.busesShort) {
-      add('Buses', 'fit', 'Every bus fits the trip', false, TABS.buses, `${plural(facts.busesShort, 'bus falls', 'buses fall')} short`);
+      add('Assign', 'fit', 'Every bus fits the trip', false, TABS.buses, `${plural(facts.busesShort, 'bus falls', 'buses fall')} short`);
     }
     // What stands in the way, as clashes.js says it, where the page read it.
-    if (facts.clashes?.length) add('Buses', 'clashes', 'No clashes', false, TABS.buses, facts.clashes.join(' · '));
-    add('Buses', 'seats', 'Every seat filled', !facts.seatsOpen, TABS.buses,
+    if (facts.clashes?.length) add('Assign', 'clashes', 'No clashes', false, TABS.buses, facts.clashes.join(' · '));
+    add('Assign', 'seats', 'Every seat filled', !facts.seatsOpen, TABS.buses,
       facts.seatsOpen ? `${plural(facts.seatsOpen, 'seat', 'seats')} open` : null);
     if (facts.seats) {
-      add('Buses', 'drivers', 'Every driver confirmed', !facts.unconfirmed, TABS.buses,
+      add('Assign', 'drivers', 'Every driver confirmed', !facts.unconfirmed, TABS.buses,
         facts.unconfirmed ? `${plural(facts.unconfirmed, 'driver', 'drivers')} not confirmed` : null);
     }
     // A driver who said no, and a change a driver has not been told of, each said by name.
-    if (facts.declined?.length) add('Buses', 'declined', 'No driver declined', false, TABS.buses, facts.declined.map(d => `${d.name} declined`).join(' · '));
-    if (facts.toTell?.length) add('Buses', 'told', 'Every driver told of changes', false, 'contacts', facts.toTell.map(d => `Tell ${d.name}: ${d.lines.join('; ')}`).join(' · '));
+    if (facts.declined?.length) add('Assign', 'declined', 'No driver declined', false, TABS.buses, facts.declined.map(d => `${d.name} declined`).join(' · '));
+    if (facts.toTell?.length) add('Assign', 'told', 'Every driver told of changes', false, 'contacts', facts.toTell.map(d => `Tell ${d.name}: ${d.lines.join('; ')}`).join(' · '));
     // A bus a partner covers asks only that the partner confirm and that its price be entered.
     if (facts.covered) {
       const unconfirmed = facts.partnersUnconfirmed || [];
       const unpriced = facts.partnerPricesLeft || [];
-      add('Buses', 'partners', 'Every partner confirmed', !unconfirmed.length, TABS.buses,
+      add('Assign', 'partners', 'Every partner confirmed', !unconfirmed.length, TABS.buses,
         unconfirmed.length ? unconfirmed.map(name => `${name} not confirmed`).join(' · ') : null);
-      add('Buses', 'partner-prices', 'Every partner\'s price entered', !unpriced.length, TABS.buses,
+      add('Assign', 'partner-prices', 'Every partner\'s price entered', !unpriced.length, TABS.buses,
         unpriced.length ? unpriced.map(name => `${name} has no price`).join(' · ') : null);
     }
 
@@ -2687,7 +2687,7 @@ const window = {};
 
   /* What stands in each driver's way on a whole trip, by driver id, in
      words: another trip on any of its routes' days, time off, Inactive, or a
-     licence or medical card that runs out first, as a pick on its Buses tab
+     licence or medical card that runs out first, as a pick on its Assign tab
      is warned of. A driver with nothing in the way is free for it. `trip` is
      read as `readNearby` reads trips, and `drivers` are rows with `status`,
      `license_exp` and `med_card_expiry`. */
@@ -2832,7 +2832,7 @@ const window = {};
 
      Follow-up     a trip that asks for a follow-up, as follow-up.js decides
      Leaving soon  a leg leaving today or in the next two days with an item
-                   open in its checklist's Customer or Buses group, as
+                   open in its checklist's Customer or Assign group, as
                    checklist.js decides
      Short         a confirmed trip with a leg leaving within 30 days that
                    has fewer buses than it needs
@@ -2887,7 +2887,7 @@ const window = {};
   const MISSING_DAYS = 30;
   const MISSING_ITEMS = ['contact', 'itinerary'];
   // The checklist groups a leaving-soon row reads; the rest is the Departures list's.
-  const SOON_GROUPS = ['Customer', 'Buses'];
+  const SOON_GROUPS = ['Customer', 'Assign'];
 
   // Each kind in the order a trip's row says them.
   const KINDS = {
@@ -3203,7 +3203,7 @@ const window = {};
     });
   }
 
-  // What the trip needs from a bus, in words, as the editor's Buses tab asks.
+  // What the trip needs from a bus, in words, as the editor's Assign tab asks.
   const busNeeds = trip => {
     const reqs = trip.trip_reqs ?? {};
     return [trip.vehicle_type, reqs.pax56 && '56 seats', reqs.adaLift && 'lift', reqs.sleeper && 'sleeper'].filter(Boolean);
@@ -3773,7 +3773,7 @@ const window = {};
                  first save makes; the form shows only the leg on screen's
      fleet       the trip's first vehicle, its type or the `need` it carries
      trip        a switch the editor keeps on the trip, under `tripKey`
-     buses       empty vehicles added on a leg's Buses tab, up to the count
+     buses       empty vehicles added on a leg's Assign tab, up to the count
      billing     a purchase order or a signed contract, laid onto the
                  Billing tile as a row a person adds there
      contacts    the trip contacts, up to five, each with the leg of a
@@ -3879,7 +3879,7 @@ const window = {};
     // The hotel reminder and the fuel card are the trip's own, kept in the editor.
     { key: 'need_hotel', value: 'flag', kind: 'trip', tripKey: 'hotelWanted' },
     { key: 'need_fuel_card', value: 'flag', kind: 'trip', tripKey: 'fuelCard' },
-    /* How many vehicles a leg has. Empty ones are added on the Buses tab up
+    /* How many vehicles a leg has. Empty ones are added on the Assign tab up
        to the count, each asking what the first asks, and none is taken away;
        they come after the first vehicle's type and needs, which they copy. */
     { key: 'bus_count', value: 'count', kind: 'buses', leg: 'outbound' },

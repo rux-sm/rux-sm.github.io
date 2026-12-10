@@ -57,7 +57,7 @@ const split = checklist({ ...ready, trip_type: 'dropoff_pickup', return_start_da
   trip_legs: [leg('l2', 'return', '2026-11-12'), leg('l1', 'outbound', '2026-11-10')] }, () => full, true);
 expect('a split trip has two legs in date order, and the trip\'s items only on the first',
   [split.map(l => l.leg), split[1].items.map(i => i.group).filter((g, i, a) => a.indexOf(g) === i)],
-  [['l1', 'l2'], ['Buses', 'Paperwork']]);
+  [['l1', 'l2'], ['Assign', 'Paperwork']]);
 
 expect('a bus short of a need and unconfirmed drivers are open',
   ids(checklist(ready, () => ({ ...full, busesShort: 1, seats: 2, unconfirmed: 2, envelopesLeft: 1 }), true))

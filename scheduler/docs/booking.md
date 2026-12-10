@@ -121,7 +121,7 @@ workflow in `../billing.js`.
 
 On the trip itself:
 
-- Mark ADA Lift on the vehicle that needs it, in its window on the Buses tab,
+- Mark ADA Lift on the vehicle that needs it, in its window on the Assign tab,
   and pick a unit that has a lift.
 - Add a Hotel line on the Billing tab only when the office books the drivers'
   room itself, with its price. It does not mean the trip is overnight. Typing

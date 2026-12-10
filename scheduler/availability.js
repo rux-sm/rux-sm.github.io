@@ -65,7 +65,7 @@
     });
   }
 
-  // What the trip needs from a bus, in words, as the editor's Buses tab asks.
+  // What the trip needs from a bus, in words, as the editor's Assign tab asks.
   const busNeeds = trip => {
     const reqs = trip.trip_reqs ?? {};
     return [trip.vehicle_type, reqs.pax56 && '56 seats', reqs.adaLift && 'lift', reqs.sleeper && 'sleeper'].filter(Boolean);

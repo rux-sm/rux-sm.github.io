@@ -300,7 +300,7 @@ const window = {};
      because the line's Item, `rentalItem`, names which. A coach quote names
      the seats the customer asked for, never the assigned bus's: 52, and 56
      only where a vehicle of the line carries the 56 passengers need on the
-     Buses tab. A van has one size, so its quote names the van's own seats,
+     Assign tab. A van has one size, so its quote names the van's own seats,
      `van.seats`, and none while no van is assigned. */
   const vehicle = (pax56, van = null) => (van ? (van.seats ? `${van.seats} seats` : '') : `${pax56 ? 56 : 52} seats`);
 
@@ -626,7 +626,7 @@ const window = {};
 
   /* Whether a leg's line names 56 seats: a vehicle on it carries the 56
      passengers need. A slot with no row yet asks for what the trip does, as
-     the Buses tab seeds it. */
+     the Assign tab seeds it. */
   function asks56(trip, leg) {
     const rows = (trip.trip_assignments || []).filter(a => onLegKey(trip, leg, a));
     const count = busesOfKey(trip, leg);

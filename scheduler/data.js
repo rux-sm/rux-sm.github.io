@@ -419,11 +419,11 @@
     'trip_reqs',
     // The vehicle the trip needs, `Coach` or `Van`; null is any.
     'vehicle_type',
-    // Each leg's hotel: the bar's hotel mark, its menu item and the Buses tab.
+    // Each leg's hotel: the bar's hotel mark, its menu item and the Assign tab.
     'hotel_booked_outbound', 'hotel_booked_return',
     'hotel_itinerary_number_outbound', 'hotel_itinerary_number_return',
     // The roles an assignment turns on, and who fills them: the drivers row.
-    // The Buses tab edits each seat by its row id, with its relief swap time and
+    // The Assign tab edits each seat by its row id, with its relief swap time and
     // note, and each vehicle's own needs and type. A seat also carries what
     // its driver has been handed: the envelope, the itinerary, the
     // hours-of-service form and the forms the customer asks for, each
@@ -468,7 +468,7 @@
     'quoted_price,deposit_amount,invoice_number,po_ref,po_amount',
     // The price the customer was sent, and when, which the quote lines may move past.
     'quote_sent_price,quote_sent_on',
-    // Who marked the Route, Buses and Billing tabs done, and when.
+    // Who marked the Route, Assign and Billing tabs done, and when.
     'route_done_at,route_done_by,buses_done_at,buses_done_by,billing_done_at,billing_done_by',
     'contract_status,contract_signed_on,invoice_status,balance_paid,date_paid',
     'est_miles,actual_miles',
@@ -643,7 +643,7 @@
      tab, on the channel joining again, and when a change cannot be told. */
   const LIST_READS = {
     buses: () => client.from('buses').select('id,number,capacity,type,status,sort_order,ada_lift,sleeper,equipment,year,make,model,color,vin,insurance_exp,registration_exp,inspection_exp').order('sort_order').then(rowsOf),
-    // `status`, so the Buses tab offers active drivers; `priority`, so the
+    // `status`, so the Assign tab offers active drivers; `priority`, so the
     // roster lists them in the order they are called on; `employment_type`,
     // because a part-time driver needs an hours-of-service record; the
     // licence and medical card dates, so the bar menu flags an expired one;
@@ -2198,7 +2198,7 @@
      it answers `{ step, finish }`, or null for a trip that cannot move. */
   function carryTrip(bar, down) {
     /* The trip open in the editor is locked on the board, and so is a trip
-       that is back. A bus a partner covers is taken back on the Buses tab,
+       that is back. A bus a partner covers is taken back on the Assign tab,
        where its partner is let go first. */
     if (isEditorTrip(bar) || bar.classList.contains('scheduler-bar--back') || bar.dataset.partnerId) return null;
     // One bar at a time. A bar that is saving takes no pointer, in app.css; this is for a finger already down on it.
@@ -2242,7 +2242,7 @@
         unassignedRow.querySelector(':scope > .scheduler-track').style.setProperty('--scheduler-lanes', 1);
         unassignedRow.dataset.opened = 'true';
       }
-      // A partner's row takes no drop: a partner is given a bus on the Buses tab.
+      // A partner's row takes no drop: a partner is given a bus on the Assign tab.
       tracks = [...gridEl.querySelectorAll('.scheduler-track:not([data-partner])')];
       /* The press's rise comes off the bar at once, with no settle, so the
          bar is measured at its own size; the copy takes the rise over. */
@@ -2772,7 +2772,7 @@
   };
 
   /* ── A menu of any items ──
-     The row menu above has two fixed items. The Buses tab's bus and status
+     The row menu above has two fixed items. The Assign tab's bus and status
      menus have more, so this menu is rebuilt from its items on every open and
      placed the way the row menu is. An item with `checked` is a radio item,
      and an item with `items` holds them as a submenu of radio items, marked
@@ -2904,7 +2904,7 @@
     itemsMenuTrigger = trigger;
   };
 
-  /* ══ The Buses tab ══
+  /* ══ The Assign tab ══
      How many buses each leg needs, the bus on each, and who fills each bus's
      four seats, as the database stores them: `bus_count` and `return_bus_count` on
      the trip, a `trip_assignments` row per bus, a `trip_drivers` row per
@@ -3145,7 +3145,7 @@
   };
 
   /* A TRIP'S LEGS ARE SAVED ON THEIR OWN ROWS. `EDITS` reads the leg on
-     screen's days and Way, the Buses tab its bus count, and each leg's hotel
+     screen's days and Way, the Assign tab its bus count, and each leg's hotel
      by its old word, into keys the Done rules and the history work in; Save
      takes them out of the trip's write and writes each leg's row instead,
      a new trip's one leg as an insert. The database keeps the trip's own
@@ -3192,7 +3192,7 @@
     const before = editing?.fleetBefore;
     if (!now || !before) return null;
     const work = { trip: {}, legs: [], statuses: false, work: false };
-    // The Buses tab lists the leg on screen's vehicles, so only its count moves.
+    // The Assign tab lists the leg on screen's vehicles, so only its count moves.
     const count = now[screenKey()].length;
     if (count !== editing.fleetCounts[screenKey()] || editing.creating) work.trip.bus_count = count;
     for (const leg of fleetLegs()) {
@@ -3280,7 +3280,7 @@
 
   const seatRow = (role, s) => ({ driver_id: s.driverId, role, report_time: s.reportTime, instructions: s.note, miles: s.miles ?? null, pay: s.pay ?? null });
 
-  /* Whether the Buses tab holds changes someone made. A new trip's fleet is all
+  /* Whether the Assign tab holds changes someone made. A new trip's fleet is all
      work to Save, which writes its count and its cell's bus however untouched,
      so for one the question is whether the tab moved from how it opened. A
      pair allowed and not yet saved is a change too. */
@@ -6584,7 +6584,7 @@
 
   /* ── The quote's lines ──
      A line is a quantity at a cost. A bus rental is one leg's buses at the
-     price of one bus, so its quantity is always the Buses tab's count; a
+     price of one bus, so its quantity is always the Assign tab's count; a
      second driver is the extra drivers at one driver's pay; a discount is a
      negative cost. Pending rows like the POs, kept with their
      `trip_quote_lines` ids, and drawn on the Billing tab over Quoted price,
@@ -6700,7 +6700,7 @@
   let redrawDeadOffer = () => {};
   // The Billing tab's Quote sent section, redrawn as the quoted price moves.
   let redrawQuoteSent = () => {};
-  // Set once the Buses tab has drawn, so a line's bus count reads this trip's.
+  // Set once the Assign tab has drawn, so a line's bus count reads this trip's.
   let linesLive = false;
   // The trip and leg the quote calculator beside the week was filled from.
   let calcFor = null;
@@ -6732,7 +6732,7 @@
      first leg's. */
   const fleetKey = leg => (legHeld(leg) ? leg : legKeyOf(leg === 'return' ? 'return' : 'outbound'));
   const fleetOfLeg = leg => editing?.fleet?.[fleetKey(leg)] ?? [];
-  // A leg's buses on the Buses tab.
+  // A leg's buses on the Assign tab.
   const legBuses = leg => Math.max(fleetOfLeg(leg).length, 1);
   /* Whether a leg rents a van, as saved-quote.js reads a saved trip: every
      vehicle on it is a van, by its bus or else its Type, and `{ seats }` is
@@ -6759,14 +6759,14 @@
   const coDrivers = (leg, route = null) => fleetOfLeg(leg)
     .filter(b => (route == null || busRoute(leg, b) === route) && b.seats?.['co-driver']?.on).length;
   /* Turns the co-driver seat on or off on every bus of a leg, or of one
-     route of it where one is named, as the Buses tab's seat toggle does, for
+     route of it where one is named, as the Assign tab's seat toggle does, for
      Save to keep. A seat with a driver in it is not turned off; the count of
      those comes back. */
   function setCoDrivers(leg, on, route = null) {
     const all = fleetOfLeg(leg);
     const buses = route == null ? all : all.filter(b => busRoute(leg, b) === route);
     if (on && !buses.length) {
-      toast('info', route == null ? 'No bus on this leg yet' : 'No bus on this route yet', 'Add one on the Buses tab, then its co-driver.');
+      toast('info', route == null ? 'No bus on this leg yet' : 'No bus on this route yet', 'Add one on the Assign tab, then its co-driver.');
       return 0;
     }
     let kept = 0;
@@ -7361,7 +7361,7 @@
   }
 
   /* The lines Save writes, in order, each with the quantity and amount it has
-     now: a rental's quantity is read from the Buses tab at the moment of the
+     now: a rental's quantity is read from the Assign tab at the moment of the
      save. It only reads, since the checks that call it draw nothing: a price
      is moved by `followLines`, which draws it. */
   const linesToSave = () => linePending.map((l, position) => ({
@@ -7992,18 +7992,19 @@
   function unsavedWork() { return !panelEl.hidden && changed(); }
 
   /* ── Done ──
-     Route, Buses and Billing each end with Done, pressed once someone has
+     Route, Assign and Billing each end with Done, pressed once someone has
      gone back over that tab and it is complete. The database takes a Done off
      when what its tab holds changes, whichever app changes it: the route or
-     the trip's dates take Route and Billing, the dates take Buses too,
+     the trip's dates take Route and Billing, the dates take Assign too,
      because a bus is chosen for its days, the buses or their seats take
-     Buses and Billing, what the trip needs of a bus takes Buses, and a quote
+     Assign and Billing, what the trip needs of a bus takes Assign, and a quote
      line or the price takes Billing. The editor follows the same rules live,
      so a check goes the moment its tab moves. */
+  // Each tab's name, and the words its Done button reads the tab's work by.
   const DONE_TABS = [
-    { tab: 'route', label: 'Route', button: 'scheduler-tab-route' },
-    { tab: 'buses', label: 'Buses', button: 'scheduler-tab-fleet' },
-    { tab: 'billing', label: 'Billing', button: 'scheduler-tab-billing' },
+    { tab: 'route', label: 'Route', words: 'route', button: 'scheduler-tab-route' },
+    { tab: 'buses', label: 'Assign', words: 'assignments', button: 'scheduler-tab-fleet' },
+    { tab: 'billing', label: 'Billing', words: 'billing', button: 'scheduler-tab-billing' },
   ];
   const DONE_DATE_KEYS = ['start_date', 'end_date', 'other_legs'];
   const DONE_ROUTE_KEYS = [...DONE_DATE_KEYS, 'leg_kind', 'trip_type'];
@@ -8170,7 +8171,7 @@
   function drawDone() {
     const on = doneState();
     if (!on) return;
-    for (const { tab, label, button } of DONE_TABS) {
+    for (const { tab, label, words, button } of DONE_TABS) {
       const name = document.getElementById(button)?.querySelector('.rux--tabs__nav-item-label-wrapper');
       name?.querySelector('.scheduler-tab-done')?.remove();
       if (on[tab] && name) {
@@ -8181,7 +8182,6 @@
       const box = editing.doneBoxes[tab];
       if (!box) continue;
       const focused = box.contains(document.activeElement);
-      const words = label.toLowerCase();
       // Done reads as one line: the check and its name, who and when, then Undo.
       box.classList.toggle('scheduler-done--on', !!on[tab]);
       if (on[tab]) {
@@ -8201,8 +8201,8 @@
         mark.disabled = missing.length > 0;
         mark.addEventListener('click', () => markDone(tab, true));
         const why = missing.length ? `Still needed: ${missing.join(', ')}.`
-          : editing.doneBefore[tab] ? `Changed since it was marked done. Go over the ${words} again, then mark it done.`
-          : `Go over the ${words}, then mark it done.`;
+          : editing.doneBefore[tab] ? `Changed since it was marked done. Go over the ${words} again, then mark the tab done.`
+          : `Go over the ${words}, then mark the tab done.`;
         box.replaceChildren(mark, el('p', 'rux--form__helper-text', why));
       }
       if (focused) box.querySelector('button:not([disabled])')?.focus();
@@ -8223,7 +8223,7 @@
   }
   /* What a change of dates now clashes with, named in the update window
      before it saves: each bus and driver on the trip that something stands
-     in the way of on the new dates, as the Buses tab reads it. A clash never
+     in the way of on the new dates, as the Assign tab reads it. A clash never
      stops the save, since the other trip may be about to move; a read that
      fails says nothing. */
   async function datesClash(patch) {
@@ -8291,7 +8291,7 @@
        from its draft, so an untouched panel is unchanged either way. */
     const nothingChanged = !changed();
     const nothingToDo = !editing?.creating && nothingChanged;
-    // A driver in two seats of one leg is the Buses tab's one blocking error.
+    // A driver in two seats of one leg is the Assign tab's one blocking error.
     const fleetOk = !fleetDuplicates().size;
     panelSave.disabled = !startOk || !destOk || !datesOk || !fleetOk || nothingToDo;
     setTitle();
@@ -8464,7 +8464,7 @@
   }
   /* Remove leg takes the leg on screen off, with its route and empty
      vehicles. It waits while the leg holds what would be lost or handed to
-     another leg: a seated driver, who is taken off on the Buses tab so they
+     another leg: a seated driver, who is taken off on the Assign tab so they
      are told; or its own file, contact or quote line. A split's drop-off
      stays while its pickup goes by the old word. */
   async function removeLeg() {
@@ -8478,7 +8478,7 @@
       return;
     }
     const { stops, buses } = await savedRowsOfLeg(leg);
-    if (buses.some(a => (a.trip_drivers || []).some(d => d.driver_id))) { wait('Take its drivers off on the Buses tab and save, so they are told.'); return; }
+    if (buses.some(a => (a.trip_drivers || []).some(d => d.driver_id))) { wait('Take its drivers off on the Assign tab and save, so they are told.'); return; }
     // Its own rows, read now, so a file, line or contact saved since the board's read still counts.
     const [docs, lines, contacts] = await Promise.all(['trip_documents', 'trip_quote_lines', 'trip_contacts']
       .map(table => withTimeout(client.from(table).select(table === 'trip_contacts' ? 'leg_id' : 'leg,leg_id').eq('trip_id', trip.id).then(unwrap))));
@@ -8575,7 +8575,7 @@
       withTimeout(client.from('trip_quote_lines').select('id').eq('route_id', r.routeId).then(unwrap)),
       withTimeout(client.from('trip_stops').select('id').eq('route_id', r.routeId).then(unwrap)),
     ]);
-    if (buses.some(a => (a.trip_drivers || []).some(d => d.driver_id))) { wait('Take its drivers off on the Buses tab and save, so they are told.'); return; }
+    if (buses.some(a => (a.trip_drivers || []).some(d => d.driver_id))) { wait('Take its drivers off on the Assign tab and save, so they are told.'); return; }
     if (lines.length) { wait('Take its own quote lines off on the Billing tab and save first.'); return; }
     const said = `Removed ${routeLabel(r.routes[at], at)}${editing.legs.length > 1 ? ` from ${legPhrase(leg.key)}` : ''}`;
     const answer = await askForUpdate({ said: [said], line: said, keys: ['route'] }, false, trip);
@@ -8860,12 +8860,12 @@
       trip.customer), 'scheduler-f-customer', 'customer');
 
     const topFields = el('div', 'rux--stack-vertical rux--stack-scale-5');
-    /* How many people travel: a count the customer gives, which the Buses tab
+    /* How many people travel: a count the customer gives, which the Assign tab
        holds against the seats of the buses chosen. */
     const passengers = moneyField('scheduler-f-passengers', 'Passengers', trip.passengers);
     passengers.querySelector('input').inputMode = 'numeric';
     passengers.querySelector('input').addEventListener('input', () => drawFleet());
-    /* HOW MANY BUSES, the Buses tab's vehicles counted, on Carbon's number
+    /* HOW MANY BUSES, the Assign tab's vehicles counted, on Carbon's number
        input. Its plus adds an empty vehicle; its minus takes one off the end
        only while that one is empty, so no bus or driver goes this way, and a
        typed number does both up to where an occupied vehicle stops it. It is
@@ -8928,7 +8928,7 @@
     );
     panelDetails.appendChild(section('Trip information', fieldTile(topFields), tripMenu));
 
-    // The Buses tab is its vehicles alone; what the trip needs is on Billing and Route.
+    // The Assign tab is its vehicles alone; what the trip needs is on Billing and Route.
     panelFleet.querySelector(':scope > [data-fleet-needs]')?.remove();
 
     /* ── Booking contact ──
@@ -10231,7 +10231,7 @@
            rests, as route-figures.js parts them. Until
            every bus on the leg has its co-driver seat on, the Summary says so
            and offers the seats, and where some buses have theirs it says how
-           many do not; the Buses tab holds the seat, and the quote follows
+           many do not; the Assign tab holds the seat, and the quote follows
            it. */
         const { over } = fig;
         // The route's own vehicles, since the notice is about its times.
@@ -10521,7 +10521,7 @@
           box.append(el('dt', null, label), el('dd', null, value));
           return box;
         };
-        /* What partners charge for the buses they cover, as the Buses tab
+        /* What partners charge for the buses they cover, as the Assign tab
            holds them, and what the price leaves after it, beside the rest. */
         const covered = editing?.fleet ? fleetLegs().flatMap(leg => editing.fleet[leg]).filter(b => b.partner) : [];
         const toPartners = covered.reduce((n, b) => n + (partnerPrice(b.partner) ?? 0), 0);
@@ -10884,7 +10884,7 @@
          far it is from the bus's odometer, which a driver who did not log in,
          or logged into another bus, pulls apart. Then where Samsara and the
          seats differ: who drove the bus the trip does not seat, and who the
-         trip seats that Samsara never saw in it. The Buses tab is where a
+         trip seats that Samsara never saw in it. The Assign tab is where a
          seat is put right. Under the bus's name, when it reached the leg's
          pickup, and whether that was on time, which earns the Driver seat
          its on-time pay. */
@@ -11015,7 +11015,7 @@
         paySection.hidden = !groups.length;
       };
       seatMilesDrawn = drawSeatMiles;
-      // Once the editor is built, since its Buses tab, which seats the drivers, comes after this one.
+      // Once the editor is built, since its Assign tab, which seats the drivers, comes after this one.
       setTimeout(readSeatDuty, 0);
 
       let samsaraAsking = false;
@@ -11258,7 +11258,7 @@
     fleetNearby = null;
     fleetSeatFits = new Map();
     drawFleet();
-    // The quote's lines count the Buses tab's buses, so they draw after it,
+    // The quote's lines count the Assign tab's buses, so they draw after it,
     // and from here follow it.
     redrawLines();
     linesLive = true;
@@ -12306,7 +12306,7 @@
     const rows = (drivers || [])
       /* Active drivers only. The roster answers who can take a trip, and an
          inactive driver cannot, so their week is noise. A driver with no
-         status counts as active, as the Buses tab's picker reads it. */
+         status counts as active, as the Assign tab's picker reads it. */
       .filter(d => !d.status || d.status === 'active')
       /* Priority first, the order the office calls drivers in, so the top of
          the roster is who to ask next. 1 to 5; a driver with none sorts below
@@ -14627,7 +14627,7 @@
       /* Create writes every field, not the diff. `readForm` returns null when a
          field is missing, and spreading null would insert a trip with no
          destination or start date, so a missing field fails loudly instead.
-         The bus counts come from the Buses tab, and a new trip always has one. */
+         The bus counts come from the Assign tab, and a new trip always has one. */
       const form = creating ? readForm() : null;
       if (creating && !form) throw new Error('The form is not complete — a field is missing from the panel.');
       const fleet = fleetWork();
@@ -15678,11 +15678,11 @@
 
   /* ── Assign driver, from the bar ──
      The bar is one bus on one leg, so its menu fills that bus's Driver seat
-     with a pick from every active driver ranked as the Buses tab ranks them. The
+     with a pick from every active driver ranked as the Assign tab ranks them. The
      trips around the leg are read when the menu opens, since the board holds
      only its own weeks, and kept a minute, so the shortcut and the menu share
      one read. The menu fills the Driver seat alone; a driver carried to the
-     bar takes any seat the Buses tab has turned on. */
+     bar takes any seat the Assign tab has turned on. */
   let assignRead = null;
   let assignSeq = 0;
 
@@ -15840,13 +15840,13 @@
 
   /* Puts drivers in seats of one trip: each pick is a bus row, a `role`, the
      Driver seat's where it names none, and a driver, or null to empty the
-     seat, which deletes its row, as the Buses tab's save does. Each seat's
+     seat, which deletes its row, as the Assign tab's save does. Each seat's
      row is changed, or added on a bus with none. `keep` is what an undo gives
      a seat's row back, written after the driver, because the database turns
      the steps off on a row given another driver; `status` is the status an
      undo gives the driver back, where any other seat starts at Not sent. A
      saved `role:state` in the bus's roles goes back to the plain role, as the
-     Buses tab's save leaves it, and a bus with no roles saved has the ones it
+     Assign tab's save leaves it, and a bus with no roles saved has the ones it
      shows written when a seat other than the Driver's is emptied, so the
      seat stays on. The crew's statuses are sent once for the whole trip,
      which drops the old drivers', because the function deletes a status its
@@ -15960,7 +15960,7 @@
       old && `In place of ${old}`,
       caution,
       left && left.trip !== found.trip && `Moved from ${left.trip.destination || 'their other trip'}`,
-      // A relief's swap time is the Buses tab's to set, and a new seat has none.
+      // A relief's swap time is the Assign tab's to set, and a new seat has none.
       RELIEF.has(found.role) && !found.seat?.report_time && 'No swap time yet',
     ].filter(Boolean).join(' · ');
     const plan = dropped && (was || left) ? [
@@ -16424,7 +16424,7 @@
      was pressed. Open driver, Call and Text as the roster's menu has them,
      and Remind, or Tell while the leg changed for them since they said yes,
      which press the Contact list's button for their seat, asking first as it
-     does; then their answer, the five dispatch sets on the Buses tab, saved
+     does; then their answer, the five dispatch sets on the Assign tab, saved
      at once; then Move to seat, the bus's other seats that are on, which is
      a drop on that seat, and Take off this bus, which is Remove driver. The
      trip open in the editor keeps the bar's menu, whose drivers it holds. */
@@ -16542,7 +16542,7 @@
     e.stopPropagation();
   }, true);
 
-  // Opens the bar's trip on its Buses tab, for every driver and every seat.
+  // Opens the bar's trip on its Assign tab, for every driver and every seat.
   function openOnFleet(bar) {
     const toFleet = () => {
       const tab = document.getElementById('scheduler-tab-fleet');
@@ -17594,7 +17594,7 @@
   }
 
   // What the calculator is filled with from a leg: the Route tab's miles a
-  // day and dead miles, and the Buses tab's drivers, buses and relief seats.
+  // day and dead miles, and the Assign tab's drivers, buses and relief seats.
   function calcFacts(leg) {
     const f = legFigures(leg);
     return { miles: f.perDay, dead: f.dead, drivers: coDrivers(leg) > 0 ? 2 : 1,
@@ -17630,7 +17630,7 @@
     const filled = calcFor && String(calcFor.trip) === String(editing.id) ? calcFor.leg : null;
     const leg = splitNow() ? ((filled ?? wordOfLeg(editing.route?.leg)) === 'return' ? 'return' : 'outbound') : null;
     const buses = editing.fleet?.[legKeyOf(leg === 'return' ? 'return' : 'outbound')] ?? [];
-    // The Buses tab's co-driver seats follow the calculator's drivers, but a
+    // The Assign tab's co-driver seats follow the calculator's drivers, but a
     // seat with a driver in it is not turned off.
     const seatsBefore = coDrivers(leg);
     const seatsOn = q.drivers === 2 && seatsBefore === 0 && buses.length > 0;
@@ -17649,7 +17649,7 @@
       deadTyped: dead > 0 && Math.round(dead) !== Math.round(f.dead),
       miles: q.miles.reduce((a, b) => a + b, 0), ...typed(q.deadAsDiscount ? q.fullMileage : q.mileage) })];
     if (q.drivers === 2 || assigned > 0) made.push(line('second_driver', q.drivers === 2 ? typed(q.driver) : {}));
-    // Relief drivers are counted from the Buses tab's relief seats once any
+    // Relief drivers are counted from the Assign tab's relief seats once any
     // is on; before that, the calculator's count stands in.
     const relief = reliefSeats(leg);
     if (relief > 0 || q.relief > 0) made.push(line('relief', relief > 0 ? {} : { quantity: q.relief }));
@@ -17681,8 +17681,8 @@
       if (tab && tab.getAttribute('aria-selected') !== 'true') window.Rux?.tabs?.select?.(tab.closest('[role="tablist"]'), tab);
       const count = legBuses(leg);
       if (assigned > 0) toast('warning', 'A co-driver is still assigned', 'Take them off on Buses first.');
-      else if (q.buses !== count) toast('warning', `The Buses tab has ${count} ${count === 1 ? 'bus' : 'buses'}`, 'The rental counts those; match them there.');
-      else if (relief > 0 && q.relief !== relief) toast('warning', `The Buses tab has ${relief} relief ${relief === 1 ? 'seat' : 'seats'}`, 'The relief line counts those.');
+      else if (q.buses !== count) toast('warning', `The Assign tab has ${count} ${count === 1 ? 'bus' : 'buses'}`, 'The rental counts those; match them there.');
+      else if (relief > 0 && q.relief !== relief) toast('warning', `The Assign tab has ${relief} relief ${relief === 1 ? 'seat' : 'seats'}`, 'The relief line counts those.');
       else toast('success', 'Quote lines set from the calculator', 'Save to keep them.');
     };
     // Nothing to lose goes straight in; lines or a typed price are asked about.
@@ -17693,7 +17693,7 @@
 
   /* ASKED BEFORE THE CALCULATOR REPLACES LINES: the leg's lines now beside
      the calculator's, each with its amount, their totals, and what it turns
-     on or off on the Buses tab. The new lines are priced as they will be,
+     on or off on the Assign tab. The new lines are priced as they will be,
      their counts read from the seats as they will stand. */
   const replaceModal = document.getElementById('scheduler-replace-modal');
   let replaceGo = null;
@@ -17722,8 +17722,8 @@
       : [{ text: 'Quoted price, typed', amount: plan.quoted }];
     const after = rows(plan.made, qtyAfter, costOf);
     const add = list => round2(list.reduce((n, r) => n + r.amount, 0));
-    const seats = plan.seatsOn ? `Turns on the co-driver seat on ${plan.buses === 1 ? 'the bus' : `all ${plan.buses} buses`} on the Buses tab.`
-      : plan.seatsOff ? `Turns off the co-driver seat on the Buses tab${plan.assigned ? `, except ${plan.assigned} with a driver in it` : ''}.`
+    const seats = plan.seatsOn ? `Turns on the co-driver seat on ${plan.buses === 1 ? 'the bus' : `all ${plan.buses} buses`} on the Assign tab.`
+      : plan.seatsOff ? `Turns off the co-driver seat on the Assign tab${plan.assigned ? `, except ${plan.assigned} with a driver in it` : ''}.`
       : null;
     const sent = editing?.quoteSent;
     body.replaceChildren(
@@ -20891,7 +20891,7 @@
         while (list.length < want) { list.push(blankBus(list[0] ?? {})); added += 1; }
         if (added) {
           drawFleet();
-          unmarked.push(`${added} empty ${added === 1 ? 'vehicle' : 'vehicles'} on ${fleetLegs().length > 1 ? legPhrase(legKeyOf(control.leg)) : 'the Buses tab'}`);
+          unmarked.push(`${added} empty ${added === 1 ? 'vehicle' : 'vehicles'} on ${fleetLegs().length > 1 ? legPhrase(legKeyOf(control.leg)) : 'the Assign tab'}`);
         }
         continue;
       }
@@ -20967,7 +20967,7 @@
     }
     if (unmarked.length) {
       texts.appendChild(el('div', 'rux--inline-notification__subtitle',
-        `Also set, with no mark beside ${unmarked.length > 1 ? 'them' : 'it'}: ${unmarked.join(', ')}. A vehicle's type and needs are on the first vehicle of the Buses tab.`));
+        `Also set, with no mark beside ${unmarked.length > 1 ? 'them' : 'it'}: ${unmarked.join(', ')}. A vehicle's type and needs are on the first vehicle of the Assign tab.`));
     }
     if (newCustomer) {
       texts.appendChild(el('div', 'rux--inline-notification__subtitle',

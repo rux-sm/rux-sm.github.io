@@ -5,10 +5,10 @@
    the to-do rules. A leg's list is five groups
    in the order the work happens, and only the items the leg needs:
 
-     Entered      the Route, Buses and Billing tabs each marked done
+     Entered      the Route, Assign and Billing tabs each marked done
      Customer     confirmed, the itinerary received or not needed, a trip
                   contact
-     Buses        every bus assigned and fit for the trip, nothing in a
+     Assign       every bus assigned and fit for the trip, nothing in a
                   bus's, a driver's or a partner's way, every seat filled,
                   every driver confirmed, no driver declined, every driver
                   told of a change since they accepted, and each partner
@@ -30,7 +30,7 @@
 (() => {
   'use strict';
 
-  const GROUPS = ['Entered', 'Customer', 'Buses', 'Paperwork', 'Extras'];
+  const GROUPS = ['Entered', 'Customer', 'Assign', 'Paperwork', 'Extras'];
   // Where each item's button goes: an editor tab, the Forms panel, or the customer's itinerary in the document panel.
   const TABS = { route: 'route', buses: 'fleet', billing: 'billing', details: 'details', files: 'files', forms: 'forms', itinerary: 'itinerary' };
 
@@ -61,7 +61,7 @@
 
     if (first) {
       add('Entered', 'route-done', 'Route done', trip.route_done_at, TABS.route, trip.route_done_by);
-      add('Entered', 'buses-done', 'Buses done', trip.buses_done_at, TABS.buses, trip.buses_done_by);
+      add('Entered', 'buses-done', 'Assign done', trip.buses_done_at, TABS.buses, trip.buses_done_by);
       add('Entered', 'billing-done', 'Billing done', trip.billing_done_at, TABS.billing, trip.billing_done_by);
     }
     if (placeholder(trip)) return items;
@@ -77,29 +77,29 @@
 
     const needed = facts.busesNeeded ?? 1;
     const assigned = facts.busesAssigned ?? 0;
-    add('Buses', 'buses', 'Every bus assigned', assigned >= needed, TABS.buses,
+    add('Assign', 'buses', 'Every bus assigned', assigned >= needed, TABS.buses,
       assigned >= needed ? null : `${assigned} of ${needed}`);
     if (facts.busesShort) {
-      add('Buses', 'fit', 'Every bus fits the trip', false, TABS.buses, `${plural(facts.busesShort, 'bus falls', 'buses fall')} short`);
+      add('Assign', 'fit', 'Every bus fits the trip', false, TABS.buses, `${plural(facts.busesShort, 'bus falls', 'buses fall')} short`);
     }
     // What stands in the way, as clashes.js says it, where the page read it.
-    if (facts.clashes?.length) add('Buses', 'clashes', 'No clashes', false, TABS.buses, facts.clashes.join(' · '));
-    add('Buses', 'seats', 'Every seat filled', !facts.seatsOpen, TABS.buses,
+    if (facts.clashes?.length) add('Assign', 'clashes', 'No clashes', false, TABS.buses, facts.clashes.join(' · '));
+    add('Assign', 'seats', 'Every seat filled', !facts.seatsOpen, TABS.buses,
       facts.seatsOpen ? `${plural(facts.seatsOpen, 'seat', 'seats')} open` : null);
     if (facts.seats) {
-      add('Buses', 'drivers', 'Every driver confirmed', !facts.unconfirmed, TABS.buses,
+      add('Assign', 'drivers', 'Every driver confirmed', !facts.unconfirmed, TABS.buses,
         facts.unconfirmed ? `${plural(facts.unconfirmed, 'driver', 'drivers')} not confirmed` : null);
     }
     // A driver who said no, and a change a driver has not been told of, each said by name.
-    if (facts.declined?.length) add('Buses', 'declined', 'No driver declined', false, TABS.buses, facts.declined.map(d => `${d.name} declined`).join(' · '));
-    if (facts.toTell?.length) add('Buses', 'told', 'Every driver told of changes', false, 'contacts', facts.toTell.map(d => `Tell ${d.name}: ${d.lines.join('; ')}`).join(' · '));
+    if (facts.declined?.length) add('Assign', 'declined', 'No driver declined', false, TABS.buses, facts.declined.map(d => `${d.name} declined`).join(' · '));
+    if (facts.toTell?.length) add('Assign', 'told', 'Every driver told of changes', false, 'contacts', facts.toTell.map(d => `Tell ${d.name}: ${d.lines.join('; ')}`).join(' · '));
     // A bus a partner covers asks only that the partner confirm and that its price be entered.
     if (facts.covered) {
       const unconfirmed = facts.partnersUnconfirmed || [];
       const unpriced = facts.partnerPricesLeft || [];
-      add('Buses', 'partners', 'Every partner confirmed', !unconfirmed.length, TABS.buses,
+      add('Assign', 'partners', 'Every partner confirmed', !unconfirmed.length, TABS.buses,
         unconfirmed.length ? unconfirmed.map(name => `${name} not confirmed`).join(' · ') : null);
-      add('Buses', 'partner-prices', 'Every partner\'s price entered', !unpriced.length, TABS.buses,
+      add('Assign', 'partner-prices', 'Every partner\'s price entered', !unpriced.length, TABS.buses,
         unpriced.length ? unpriced.map(name => `${name} has no price`).join(' · ') : null);
     }
 

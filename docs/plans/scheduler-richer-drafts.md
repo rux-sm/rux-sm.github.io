@@ -43,7 +43,7 @@ this plan's.
   customer's meeting time is set by script.
 - **The draft carries its buses by number.** `buses` lists bus numbers for
   each leg, laid into the leg's vehicles. A busy or short bus shows its
-  clash or lack on the Buses tab, as one picked by hand does. Drivers stay
+  clash or lack on the Assign tab, as one picked by hand does. Drivers stay
   out, because an unconfirmed trip gets none (`.claude/skills/trips/rules.md`).
 - **The bus rental is drafted as its line.** `rental` lays a Bus rental line
   as the Billing tab's No quote lines yet row does. It takes either a typed
@@ -68,7 +68,7 @@ this plan's.
 - **A change reaches every leg and both ends.** A change draft may name the
   leg and route its `stops` replace, by the ids `get_trip` answers.
   `stop_changes` may set the pickup's Departs and the drop-off's Returns,
-  and a change's `bus_count` and `buses` are laid on the Buses tab.
+  and a change's `bus_count` and `buses` are laid on the Assign tab.
 - **A round trip's drafted stops never end at the pickup.** `problems()` in
   `scheduler/draft-fields.js` refuses a round trip whose last stop is its
   pickup, saying the drop-off is the pickup already. Today that stop becomes
@@ -113,7 +113,7 @@ this plan's.
 - [ ] Add `dwell` to drafted stops and `spot_time` to the fields, laid into
       the stop's wait and the pickup's Spot.
 - [ ] Add `buses` and lay each number into its leg's vehicles; lay a change's
-      `bus_count` on the Buses tab too.
+      `bus_count` on the Assign tab too.
 - [ ] Add `rental` and lay it as the Billing tab's Bus rental line, at its
       cost or rate, with the dead-mile discount when asked.
 - [ ] Add `update` and fill Save's update box with it under its first line.

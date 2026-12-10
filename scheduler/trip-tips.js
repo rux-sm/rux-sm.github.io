@@ -691,7 +691,7 @@
 
   /* A warning is a press that goes where it is put right: an editor tab,
      the Forms panel, or the itinerary slot's own upload. */
-  const WARN_GO = { fleet: 'Buses', billing: 'Billing', details: 'Details', forms: 'Forms', itinerary: 'Itinerary', contacts: 'Contacts', route: 'Route' };
+  const WARN_GO = { fleet: 'Assign', billing: 'Billing', details: 'Details', forms: 'Forms', itinerary: 'Itinerary', contacts: 'Contacts', route: 'Route' };
 
   /* THE POST-TRIP ENTRY, first in a trip's Updates once it is back, which
      the bar's close-out button opens: close-out.js's report in a few lines,

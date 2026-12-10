@@ -712,7 +712,7 @@
         <!-- A TRIP'S LEGS, over the tabs and shown only on a trip of more
              than one. Choosing another opens the editor on that leg, as
              pressing its bar does, so the Details tab's dates and type, the
-             Route and Buses tabs and the trip contacts are the leg's;
+             Route and Assign tabs and the trip contacts are the leg's;
              data.js fills it with each leg's name and day. -->
         <div class="scheduler-panel-legs rux--layout--size-sm" id="scheduler-panel-legs" hidden></div>
         <!-- Contained tabs, 32px like the roster's Priority row and the week's
@@ -732,7 +732,7 @@
               <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Billing</span></div>
             </button>
             <button id="scheduler-tab-fleet" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="scheduler-panel-fleet" tabindex="-1">
-              <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Buses</span></div>
+              <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Assign</span></div>
             </button>
             <button id="scheduler-tab-files" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="scheduler-panel-files" tabindex="-1">
               <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Files</span></div>
@@ -878,7 +878,7 @@
       <div class="rux--menu-item__label">New trip</div>
     </li>
     <!-- Suggest drivers lists the buses on the board whose Driver seat wants
-         one, with the driver the Buses tab ranks first, to tick and apply. -->
+         one, with the driver the Assign tab ranks first, to tick and apply. -->
     <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-menu-suggest">
       <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-person-fill"/></svg></div>
@@ -1543,7 +1543,7 @@
     </div>
   </div>
 
-  <!-- One vehicle of the Buses tab: what it should be and needs, its bus and
+  <!-- One vehicle of the Assign tab: what it should be and needs, its bus and
        its seats. data.js draws its fields on a copy and keeps it on Done; Save
        writes it with the trip. -->
   <div class="rux--layer-one rux--modal" id="scheduler-vehicle-modal" role="presentation">
@@ -2122,7 +2122,7 @@
     </div>
   </div>
 
-  <!-- Fewer buses on the Buses tab, when a bus that goes has a bus or a driver
+  <!-- Fewer buses on the Assign tab, when a bus that goes has a bus or a driver
        on it. Nothing is written until Save; keeping the buses puts the count
        back. data.js fills the sentence. -->
   <div class="rux--layer-one rux--modal" id="scheduler-fleet-remove-modal" role="presentation">

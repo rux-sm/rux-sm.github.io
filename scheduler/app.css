@@ -2772,7 +2772,7 @@ a.scheduler-tip__go { text-decoration: none; }
    so this keeps its own slow, even beat; design/docs/motion.md lists it. */
 .scheduler-bar--road .scheduler-crew--wheel > .scheduler-crew__duty { animation: scheduler-road-pulse 3s ease-in-out infinite; }
 
-/* DONE at the foot of the Route, Buses and Billing tabs, and the check on a
+/* DONE at the foot of the Route, Assign and Billing tabs, and the check on a
    tab's name while it holds. */
 .scheduler-done { display: flex; flex-direction: column; align-items: flex-start; gap: var(--rux-spacing-03); }
 .scheduler-done .rux--form__helper-text { margin: 0; }
@@ -6805,7 +6805,7 @@ html[data-scheduler-takeover] {
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
 
-/* ── The Buses tab's vehicles ──
+/* ── The Assign tab's vehicles ──
    A tile per vehicle, as a Route stop is: its number and the vehicle on the
    first line with what it asks for at the end, then any warning about the
    vehicle and a line per seat, each set in from the tile's edge to line up

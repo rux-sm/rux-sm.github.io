@@ -12,7 +12,7 @@
                  first save makes; the form shows only the leg on screen's
      fleet       the trip's first vehicle, its type or the `need` it carries
      trip        a switch the editor keeps on the trip, under `tripKey`
-     buses       empty vehicles added on a leg's Buses tab, up to the count
+     buses       empty vehicles added on a leg's Assign tab, up to the count
      billing     a purchase order or a signed contract, laid onto the
                  Billing tile as a row a person adds there
      contacts    the trip contacts, up to five, each with the leg of a
@@ -118,7 +118,7 @@
     // The hotel reminder and the fuel card are the trip's own, kept in the editor.
     { key: 'need_hotel', value: 'flag', kind: 'trip', tripKey: 'hotelWanted' },
     { key: 'need_fuel_card', value: 'flag', kind: 'trip', tripKey: 'fuelCard' },
-    /* How many vehicles a leg has. Empty ones are added on the Buses tab up
+    /* How many vehicles a leg has. Empty ones are added on the Assign tab up
        to the count, each asking what the first asks, and none is taken away;
        they come after the first vehicle's type and needs, which they copy. */
     { key: 'bus_count', value: 'count', kind: 'buses', leg: 'outbound' },

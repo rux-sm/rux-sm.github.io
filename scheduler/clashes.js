@@ -285,7 +285,7 @@
 
   /* What stands in each driver's way on a whole trip, by driver id, in
      words: another trip on any of its routes' days, time off, Inactive, or a
-     licence or medical card that runs out first, as a pick on its Buses tab
+     licence or medical card that runs out first, as a pick on its Assign tab
      is warned of. A driver with nothing in the way is free for it. `trip` is
      read as `readNearby` reads trips, and `drivers` are rows with `status`,
      `license_exp` and `med_card_expiry`. */

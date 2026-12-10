@@ -257,7 +257,7 @@
   }
 
   /* The needs a new trip for this customer starts with: the office's own
-     vehicle needs, the ones a trip's Buses tab asks of each vehicle, and any
+     vehicle needs, the ones a trip's Assign tab asks of each vehicle, and any
      the customer already holds that the office has since taken off its list.
      Then the bus type, from the office's types, Any when none is picked. */
   let needs = new Set();

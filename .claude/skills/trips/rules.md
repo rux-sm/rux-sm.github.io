@@ -58,7 +58,7 @@ section it belongs to; when one turns out wrong, the line is replaced.
 - A text telling a driver of new times is very brief, just the basics, such as "Thu 12/10: pick up at Rock & Brews 10:45 PM", because the driver's itinerary carries the rest.
 - A new driver goes out first as co-driver beside an experienced driver, never alone on a bus, so they learn the work before they drive a trip of their own.
 - A driver gets trips on two days in a row only when the rest between them is clearly enough, at least 10 hours from one trip's return to the yard to the next trip's departure, such as an evening trip back by 19:30 before a 10:30 departure, so the driver's hours reset. A trip spanning several days counts as one trip.
-- A relief driver drives 2 hours or less, at the start of a trip (Relief at start) or at its end (Relief at end), so they are busy only on that day and free for another trip on the trip's other days; the seat's Swap time is when they hand off or take over, and is set on the Buses tab, because the scheduler counts a relief as busy only from the yard departure to the swap, or from the swap to the yard return, and 2 hours when no swap time is set.
+- A relief driver drives 2 hours or less, at the start of a trip (Relief at start) or at its end (Relief at end), so they are busy only on that day and free for another trip on the trip's other days; the seat's Swap time is when they hand off or take over, and is set on the Assign tab, because the scheduler counts a relief as busy only from the yard departure to the swap, or from the swap to the yard return, and 2 hours when no swap time is set.
 - A driver rux has said not to depend on is not counted as cover: a review leaves them out of the free drivers and offers them for no seat, because a trip that waits on them may have no driver on the day; who that is stays out of this public file.
 - When the week needs part-time drivers, seat them on Saturday first and the full-time drivers on the weekdays, because Saturday is when most part-timers are available.
 - The owners drive only when no other driver is free, and then on the shortest trips of the day, because they run the company the rest of the time.
@@ -86,7 +86,7 @@ section it belongs to; when one turns out wrong, the line is replaced.
 
 ## Checklist and paperwork
 
-- Route, Buses and Billing are marked Done once each is reviewed against what we know now; a later itinerary is updated in and the tab marked again.
+- Route, Assign and Billing are marked Done once each is reviewed against what we know now; a later itinerary is updated in and the tab marked again.
 - Printing the itinerary and envelopes is prep for the day before the trip, so it is not reported as missing earlier.
 - A driver background check form goes to a school with the trip's dates and campus on its first page, every time, because the district approves the driver for that trip and campus.
 

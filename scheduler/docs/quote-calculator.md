@@ -34,7 +34,7 @@ written here, because this repository is public.
 
 ## From a trip
 
-The trip's facts come first: the Buses tab's buses and seats and the Route
+The trip's facts come first: the Assign tab's buses and seats and the Route
 tab's miles and days, in either order. The calculator reads them to try a
 price, and the Billing tab holds the quote Save keeps.
 
@@ -60,19 +60,19 @@ seats, at the start or the end on any bus, each a charge of its own. The
 Billing tab's Relief driver line, an Addt'l Driver described as a relief
 driver, counts those seats as the Second driver line counts co-drivers.
 
-Drivers starts at 2 when the leg has a co-driver seat on. The Buses tab's
+Drivers starts at 2 when the leg has a co-driver seat on. The Assign tab's
 co-driver seats decide the Second driver line, one a seat, and the Route tab's
 Summary warns when a leg needs one: over 10 hours driving, or over 15 on duty
 less rest, on any day, the rule the line's own words quote.
 
-While the calculator is open, a change on the trip's Route or Buses tab that
+While the calculator is open, a change on the trip's Route or Assign tab that
 its fields do not already show is named in a notice, with Update calculator to
 fill them again; the editor's Reset is the way back for the trip.
 
 Add to quote lines replaces the leg's lines, all but its hotel, with the
 calculator's quote: a Bus rental at its rate, a Second driver for two drivers,
 a Relief driver line, and a Discount and an Other line for those fields.
-Buses and relief seats stay the Buses tab's to change, and a count that
+Buses and relief seats stay the Assign tab's to change, and a count that
 differs from the calculator's is said. It turns the leg's co-driver
 seats on for two drivers and off for one, except a seat with a driver in it,
 which stays with its line. Show dead miles as a discount prices the rental at

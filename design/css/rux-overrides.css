@@ -507,6 +507,45 @@ a.rux--header__name,
 [data-theme="g110"] .rux--tile {
   box-shadow: inset 0 0 0 1px var(--frame-hairline);
 }
+/* GRAY 110'S SHELL is a surface one step up from the page, with the hairline
+   under it as its fields and cards wear theirs, so the top bar reads as a
+   bar without a heavier line. */
+[data-theme="g110"] .rux--header,
+.rux--header[data-theme="g110"] {
+  background-color: var(--frame-shell);
+  border-block-end-color: var(--frame-hairline);
+}
+/* GRAY 110'S SHELL IS ONE PLANE: the bar, the menu's X and the menu are the
+   same surface at the same height, as Carbon's UI shell is. Each edge belongs
+   to the surface it bounds and is drawn on that surface's outermost pixel, and
+   the only shadow is the open menu's, cast down onto the content. So no line
+   sits under a shadow, and each corner meets in the next pixel. */
+[data-theme="g110"] .rux--side-nav--hidden,
+.rux--side-nav--hidden[data-theme="g110"] {
+  background-color: var(--frame-shell);
+}
+/* The open menu runs from the bar to the window's foot, its right edge its
+   last column; the clip keeps its shadow off the bar above, the same plane. */
+[data-theme="g110"] .rux--side-nav--hidden.rux--side-nav--expanded,
+.rux--side-nav--hidden.rux--side-nav--expanded[data-theme="g110"] {
+  inset-block: 3rem 0;
+  block-size: auto;
+  border: 0;
+  box-shadow: inset -1px 0 0 var(--frame-hairline), 0 2px 6px var(--rux-shadow);
+  clip-path: inset(0 -1rem -1rem 0);
+}
+/* The X has no fill of its own, so the bar's line runs under it. Open, it
+   takes the shell's surface, which covers that line under it alone, and draws
+   its right edge in its last column, which touches the bar's line beside it. */
+[data-theme="g110"] .rux--header__menu-trigger,
+.rux--header[data-theme="g110"] .rux--header__menu-trigger {
+  background-color: transparent;
+}
+[data-theme="g110"] .rux--header__menu-trigger[aria-expanded="true"],
+.rux--header[data-theme="g110"] .rux--header__menu-trigger[aria-expanded="true"] {
+  background-color: var(--frame-shell);
+  box-shadow: inset -1px 0 0 var(--frame-hairline);
+}
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--tile,
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--file__drop-container,
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--list-box__menu,

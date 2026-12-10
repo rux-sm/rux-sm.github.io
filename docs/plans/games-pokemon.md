@@ -58,21 +58,19 @@ stood being kept first.
   accept it, About and its moves.
 - **The left pane lists every main Pokémon game in the Library,** in the
   order they came out, the order of `CODES` in `games/pokemon/app.js`.
-  A row is the game's cover, its name and the time played, with "3 saves ·"
-  before it where it has more than one; the trainer card does not say the
-  game or the time again. A game with no save is faded, says "No save
-  yet" and cannot be chosen.
-- **The chosen game's saves stand under its row,** the one open ticked:
-  the one in use, then the cards out, newest first, read through `R.data`
-  because `R.carry` is only there with a helper. A card in the bin is not
-  listed.
+  A row is the game's cover beside its name, and under the name a button
+  naming the save it opens, whose menu lists the game's saves with that one
+  ticked: the one in use, then the cards out, newest first, read through
+  `R.data` because `R.carry` is only there with a helper; a card in the bin
+  is not listed. The trainer card says the time played. A game with no save
+  is faded, says "No save yet" and cannot be chosen.
 - **A save that is out opens where it is,** its files under `cards/<id>/`
   read and written by the page, so the save in use is not touched and it
   works on a phone. Save keeps it as it stood among its copies before
   writing it; the save in use is kept as a card of its own.
 - **On a phone the games and banks are one row across, over the boxes,**
   each a picture and a name, so the boxes start near the top. A game with
-  no save is left out, and a game's saves are a menu from its tile.
+  no save is left out, and a tile opens its game's save menu.
 - **A finger held still on a Pokémon for 350ms picks it up,** and a finger
   that moves first scrolls, because a browser's own drag does not reach
   a page on every phone.

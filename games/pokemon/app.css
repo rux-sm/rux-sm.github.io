@@ -79,31 +79,35 @@ button.games-pk-slot--awaited { cursor: pointer; }
 .games-pk-words { margin-block-start: var(--rux-spacing-05); }
 .games-pk-words:empty { display: none; }
 
-/* A GAME'S ROW: its cover, its name and the time played; a game with no
-   save is faded. The chosen game's saves stand under it, lined up with its
-   name, the one open in the text's colour and ticked. Under 56rem the row
-   is the cover and the name alone, as the rows across the top are, a game
-   with no save is left out and a game's saves are a menu from its tile. */
-.games-pk-game { flex-direction: column; }
-.games-pk-save { padding-block: var(--rux-spacing-04); }
+/* A GAME'S ROW: its cover beside its name, and under the name the button
+   naming the save it opens, laid over the row so the row opens that save
+   and the button its menu. A game with no save is faded. Under 56rem the
+   row is the cover and the name alone, as the rows across the top are, a
+   game with no save is left out and the tile opens the menu. */
+.games-pk-game { display: grid; grid-template-columns: calc(var(--rux-spacing-03) + 3.5rem + var(--rux-spacing-04)) minmax(0, 1fr); grid-template-rows: 1fr auto; }
+.games-pk-game > .games-pk-save { grid-area: 1 / 1 / -1 / -1; padding-block: var(--rux-spacing-04); }
+.games-pk-game:not(.games-pk-game--none) > .games-pk-save .games-row__main { align-self: flex-start; }
 .games-pk-save__cover { flex: none; inline-size: 3.5rem; }
+/* The save's button is a ghost button's feedback by token, in the text's
+   colour as the scheduler's month button is, its chevron turning while its
+   menu is open as Carbon's menu button's does. */
+.games-pk-game__pick { grid-area: 2 / 2; justify-self: start; position: relative; display: flex; align-items: center; gap: var(--rux-spacing-03); max-inline-size: calc(100% - var(--rux-spacing-03)); min-block-size: var(--rux-layout-size-height-sm); margin: 0 0 var(--rux-spacing-04) calc(var(--rux-spacing-03) * -1); padding-inline: var(--rux-spacing-03); border: 0; background: none; color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-pk-game__pick:hover, .games-pk-game__pick[aria-expanded="true"] { background: var(--rux-background-hover); color: var(--rux-text-primary); }
+.games-pk-game__pick:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
+.games-pk-game__pick svg { flex: none; fill: currentColor; transition: transform 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-pk-game__pick[aria-expanded="true"] svg { transform: rotate(180deg); }
+.games-pk-game:has(> .games-list[aria-pressed="true"]) .games-pk-game__pick { color: var(--rux-text-primary); }
+@media (prefers-reduced-motion: reduce) { .games-pk-game__pick, .games-pk-game__pick svg { transition: none; } }
+.games-pk-game__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .games-pk-game--none .games-pk-save { cursor: default; }
 .games-pk-game--none .games-pk-save:hover { background: transparent; }
 .games-pk-game--none .games-pk-save__cover { opacity: .35; }
 .games-pk-game--none .games-list__name { color: var(--rux-text-secondary); }
-.games-pk-game__saves { list-style: none; margin: 0; padding: 0 var(--rux-spacing-03) var(--rux-spacing-03) calc(var(--rux-spacing-03) + 3.5rem); }
-.games-pk-game__save { display: flex; align-items: flex-start; gap: var(--rux-spacing-03); inline-size: 100%; min-block-size: var(--rux-layout-size-height-sm); padding: var(--rux-spacing-03); border: 0; background: transparent; color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); text-align: start; cursor: pointer; outline: 2px solid transparent; outline-offset: -2px; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
-.games-pk-game__save:hover { background: var(--rux-background-hover); }
-.games-pk-game__save:focus-visible { outline-color: var(--rux-focus); }
-.games-pk-game__save:disabled { cursor: default; color: var(--rux-text-disabled); }
-.games-pk-game__save svg { flex: none; margin-block-start: .125rem; visibility: hidden; fill: currentColor; }
-.games-pk-game__save[aria-pressed="true"] { color: var(--rux-text-primary); }
-.games-pk-game__save[aria-pressed="true"] svg { visibility: visible; }
-@media (prefers-reduced-motion: reduce) { .games-pk-game__save { transition: none; } }
 @media (max-width: 55.98rem) {
+  .games-pk-game { display: flex; }
   .games-pk-picker .games-pk-save { padding-block: var(--rux-spacing-03); }
   .games-pk-save .games-pk-save__cover { inline-size: 2rem; }
-  .games-pk-game__saves, .games-pk-game--none { display: none; }
+  .games-pk-game__pick, .games-pk-game--none { display: none; }
 }
 
 /* A BANK'S ROW shows a mark in its picture's place, on the pane with no

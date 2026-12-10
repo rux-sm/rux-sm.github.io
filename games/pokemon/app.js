@@ -162,6 +162,7 @@
   // game in the Library, in `CODES`'s order, each `{ game, entry }`.
   let saves = [];
   let listed = [];
+  const shownOf = new Map(); // each game's save its row opens, the one last shown
   let chosen = null;      // the save shown
   let stop = PARTY;       // its box shown, PARTY for its party
   // THE BANKS as they stand on the page, each `{ id, name, boxes, position }`,
@@ -350,10 +351,13 @@
   // What a save is called: its game, and its name in the Save list where
   // its game has more than one.
   const titleOf = s => (savesOf(s.game).length > 1 ? `${s.game}, ${s.name}` : s.game);
+  // A game's row: its cover beside its name, and under the name a button
+  // naming the save it opens, which offers the game's saves as a menu, the
+  // one it opens ticked. The row itself opens that save.
   function gameRow({ game, entry }) {
     const li = el('li', 'games-lists__row games-pk-game');
     const its = savesOf(game);
-    const lead = its.find(s => !s.card) ?? its[0];
+    const lead = shownOf.get(game) ?? its.find(s => !s.card) ?? its[0];
     const b = el('button', 'games-list games-pk-save');
     b.type = 'button';
     b.setAttribute('aria-pressed', String(chosen?.game === game));
@@ -361,9 +365,7 @@
     if (!covers.has(game)) covers.set(game, R.cover(entry, 'games-cover-art'));
     cover.append(covers.get(game));
     const main = el('span', 'games-row__main');
-    main.append(el('span', 'games-list__name', game), el('span', 'games-row__sub',
-      !lead ? 'No save yet' : !lead.open ? 'Not readable'
-        : `${its.length > 1 ? `${its.length} saves · ` : ''}${time(lead.info)}`));
+    main.append(el('span', 'games-list__name', game), ...(lead?.open ? [] : [el('span', 'games-row__sub', lead ? 'Not readable' : 'No save yet')]));
     b.append(cover, main);
     li.append(b);
     if (!lead?.open) {
@@ -371,46 +373,37 @@
       li.classList.add('games-pk-game--none');
       return li;
     }
+    b.setAttribute('aria-label', `${game}, ${lead.name}`);
     b.addEventListener('click', () => {
-      if (narrow.matches && its.length > 1) openSavesMenu(its, b);
-      else if (chosen?.game !== game) choose(lead);
+      if (narrow.matches) openSavesMenu(its, b);
+      else if (lead !== chosen) choose(lead);
     });
-    if (chosen?.game === game && its.length > 1) {
-      const list = el('ul', 'games-pk-game__saves');
-      list.setAttribute('role', 'list');
-      list.append(...its.map(x => {
-        const row = el('li');
-        const pick = el('button', 'games-pk-game__save');
-        pick.type = 'button';
-        pick.setAttribute('aria-pressed', String(x === chosen));
-        pick.append(icon('#i-checkmark', 16));
-        const words = el('span', 'games-row__main');
-        words.append(el('span', 'games-pk-game__name', x.name), ...(x.note ? [el('span', 'games-row__sub', x.note)] : []));
-        pick.append(words);
-        if (x.open) pick.addEventListener('click', () => { if (x !== chosen) choose(x); });
-        else { pick.disabled = true; words.append(el('span', 'games-row__sub', 'Not readable')); }
-        row.append(pick);
-        return row;
-      }));
-      li.append(list);
-    }
+    const pick = el('button', 'games-pk-game__pick');
+    pick.type = 'button';
+    pick.setAttribute('aria-haspopup', 'true');
+    pick.setAttribute('aria-expanded', 'false');
+    pick.setAttribute('aria-label', `${game}’s save, ${lead.name}`);
+    pick.append(el('span', 'games-pk-game__name', lead.name), icon('#i-chevron--down', 16));
+    pick.addEventListener('click', () => openSavesMenu(its, pick));
+    li.append(pick);
     return li;
   }
   const drawSaves = () => $('games-pk-saves').replaceChildren(...listed.map(gameRow));
-  // Under 56rem the games are one row across, where no list fits under a
-  // tile, so a game with more than one save offers them as a menu from its
-  // tile, the one open ticked.
+  // A game's saves as a menu from its row, the one it opens ticked; under
+  // 56rem the row's tile opens it, as the games are one row across there.
   const narrow = window.matchMedia('(max-width: 55.98rem)');
   function openSavesMenu(its, trigger) {
     const menu = $('games-pk-box-menu');
-    menu.dataset.side = 'saves';
+    if (window.Rux.menu.isOpen(menu) && menu.dataset.side === its[0].game) { window.Rux.menu.close(menu); return; }
+    const on = shownOf.get(its[0].game) ?? its.find(s => !s.card) ?? its[0];
+    menu.dataset.side = its[0].game;
     menu.classList.add('rux--menu--with-selectable-items');
     menu.setAttribute('aria-label', its[0].game);
     menu.replaceChildren(...its.map(x => {
       const li = menuItem(menu, x.name, () => { if (x !== chosen) choose(x); }, { off: !x.open });
       li.setAttribute('role', 'menuitemradio');
-      li.setAttribute('aria-checked', String(x === chosen));
-      if (x === chosen) li.firstChild.append(icon('#i-checkmark', 16));
+      li.setAttribute('aria-checked', String(x === on));
+      if (x === on) li.firstChild.append(icon('#i-checkmark', 16));
       return li;
     }));
     window.Rux.menu.open(menu, trigger);
@@ -1340,7 +1333,7 @@
     $('games-pk-art').replaceChildren();
     const player = el('div', 'games-pk-card__player');
     const told = el('div', 'games-pk-card__lines');
-    told.append(...[`ID ${String(t.id).padStart(5, '0')}`,
+    told.append(...[`ID ${String(t.id).padStart(5, '0')}`, `Played ${time(chosen.info)}`,
       c.money != null && `₽${c.money.toLocaleString('en-US')}`,
       c.seen != null && `Caught ${c.caught} · Seen ${c.seen}`].filter(Boolean).map(line => el('div', '', line)));
     const top = el('div', 'games-pk-card__top');
@@ -2044,6 +2037,7 @@
   function choose(s, box = null, slot = null) {
     if (s !== chosen && chosen && changes().dirty) { openSave(() => choose(s, box, slot)); return; }
     chosen = s;
+    shownOf.set(s.game, s);
     said = null;
     editing = null;
     drawSaves();

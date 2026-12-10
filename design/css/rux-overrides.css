@@ -426,9 +426,8 @@ a.rux--header__name,
    field as a filled box with no underline, so one set of rules serves both and
    the numbers are written once. A theme joins by being added to the list; one
    wanting different numbers gets its own block rather than a second copy of
-   this. Every other theme keeps Carbon's square, underlined controls. Focus
-   and invalid states are outlines in Carbon, so they still show without the
-   underline. */
+   this. Every other theme keeps Carbon's square controls. Focus and invalid
+   states are outlines in Carbon, so they still show without the underline. */
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--btn,
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--text-input,
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--text-area,
@@ -461,16 +460,24 @@ a.rux--header__name,
 [data-theme="rux-dark"] .rux--dropdown {
   border-radius: 0;
 }
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--text-input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--text-area,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--select-input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--date-picker__input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--number input[type=number],
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--number input[type=text],
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--search-input,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--list-box,
-:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--dropdown {
+/* FIELDS WITH NO UNDERLINE. Carbon marks a field with the strong border
+   under it; these themes draw it as its filled box alone, the rounded themes
+   and rux-dark as their own systems do, and Gray 110 as a quieter Gray 100. */
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--text-input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--text-area,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--select-input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--date-picker__input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--number input[type=number],
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--number input[type=text],
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--search-input,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--list-box,
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--dropdown {
   border-block-end-color: transparent;
+}
+/* A number's stepper draws the same line under the pointer, as an inset
+   shadow, so that goes too. */
+:is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--number__control-btn:hover {
+  box-shadow: none;
 }
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--tile,
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--file__drop-container,

@@ -80,19 +80,13 @@ button.games-pk-slot--awaited { cursor: pointer; }
 .games-pk-words:empty { display: none; }
 
 /* A SAVE'S ROW: its game's cover, its name, its trainer's and its
-   progress, and the player at the end. Under 56rem the row is the cover
-   and the name alone, as the rows across the top are. */
+   progress. Under 56rem the row is the cover and the name alone, as the
+   rows across the top are. */
 .games-pk-save { padding-block: var(--rux-spacing-04); }
 .games-pk-save__cover { flex: none; inline-size: 3.5rem; }
-.games-pk-save__player { flex: none; margin-inline-start: auto; }
-.games-pk-save__player:empty { display: none; }
-/* A player's picture is a square with the player standing in its middle,
-   so the row shows that middle alone and leaves its words the room. */
-.games-pk-save__player img { display: block; inline-size: 2.5rem; block-size: 3.5rem; object-fit: cover; image-rendering: pixelated; }
 @media (max-width: 55.98rem) {
   .games-pk-picker .games-pk-save { padding-block: var(--rux-spacing-03); }
   .games-pk-save .games-pk-save__cover { inline-size: 2rem; }
-  .games-pk-save .games-pk-save__player { display: none; }
 }
 
 /* A BANK'S ROW shows a mark in its picture's place, on the pane with no

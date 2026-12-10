@@ -334,10 +334,9 @@
   }
 
   // THE LEFT: the saves, then the banks. A save's row is its game's cover,
-  // its name, its trainer and ID, then its badges, time and Pokémon caught,
-  // with the player standing at the end; its party is on its trainer card.
-  // The cover and the player are made once and kept, so a row drawn again
-  // does not fetch or fade them in again.
+  // its name, its trainer and ID, then its badges, time and Pokémon caught;
+  // its player and party are on its trainer card. The cover is made once
+  // and kept, so a row drawn again does not fetch or fade it in again.
   function saveRow(s) {
     const li = el('li', 'games-lists__row');
     const b = el('button', 'games-list games-pk-save');
@@ -357,23 +356,10 @@
     const t = s.open.trainer();
     const c = s.open.card();
     main.append(el('span', 'games-row__sub', `${t.name} · ID ${String(t.id).padStart(5, '0')}`));
-    const player = el('span', 'games-pk-save__player');
-    if (s.player === undefined) {
-      const who = (PLAYERS[s.game] ?? [])[t.gender ?? 0] ?? PLAYERS[s.game]?.[0];
-      const url = who && picture(`trainer_${who}`);
-      s.player = url ? el('img') : null;
-      if (url) {
-        s.player.alt = '';
-        s.player.draggable = false;
-        url.then(address => { s.player.src = address; }, () => s.player.remove());
-      }
-    }
-    if (s.player) player.append(s.player);
     const badges = c.earned?.filter(x => x.earned).length;
     main.append(el('span', 'games-row__sub', [
       badges != null && `${badges} ${badges === 1 ? 'badge' : 'badges'}`, time(s.info), c.caught != null && `${c.caught} caught`,
     ].filter(Boolean).join(' · ')));
-    b.append(player);
     b.addEventListener('click', () => choose(s));
     li.append(b);
     return li;

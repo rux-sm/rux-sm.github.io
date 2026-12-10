@@ -39,10 +39,11 @@
 /* Under 42rem the head's end takes the room its count needs, and the
    arrows stand off centre. */
 @media (max-width: 41.98rem) { .games-pk-box__head { grid-template-columns: minmax(0, 1fr) auto max-content; } }
-/* Six slots a row, and room for five rows whatever the box holds, so what
-   stands under a box keeps its place from one box to the next. */
-.games-pk-box__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 4.75rem)); grid-auto-rows: 3.5rem; gap: var(--rux-spacing-02); min-block-size: calc(5 * 3.5rem + 4 * var(--rux-spacing-02)); align-content: start; }
-/* A SLOT is the picture's own size, 68 by 56, with room for its ring: a
+/* Six square slots a row, and room for five rows whatever the box holds,
+   so what stands under a box keeps its place from one box to the next. */
+.games-pk-box__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 4.75rem)); gap: var(--rux-spacing-02); min-block-size: calc(5 * 4.75rem + 4 * var(--rux-spacing-02)); align-content: start; }
+.games-pk-box__grid > li { aspect-ratio: 1; }
+/* A SLOT is a square as wide as the picture, with room for its ring: a
    well in the page's own colour, which every theme stands its panes off.
    The chosen one is ringed in the text's colour, as a chosen cover is. The
    fade is Carbon's fast-02 on its standard productive curve. */
@@ -93,8 +94,8 @@ button.games-pk-slot--awaited { cursor: pointer; }
 }
 
 /* A BANK'S ROW shows a mark in its picture's place, on the pane with no
-   fill behind. The bar's square holds the chosen save's first Pokémon, at
-   its picture's own size, in its middle. */
+   fill behind. The bar's square holds the chosen save's first Pokémon,
+   its empty edges cut away, filling the square. */
 .games-pk-lead { background: none; overflow: visible; }
 .games-pk-lead img { inline-size: auto; block-size: auto; image-rendering: pixelated; }
 .games-pk-foot { display: grid; place-items: center; color: var(--rux-icon-secondary); }
@@ -162,8 +163,8 @@ button.games-pk-slot--awaited { cursor: pointer; }
 .games-pk-card__player img { max-inline-size: 100%; max-block-size: 100%; }
 .games-pk-card__lines { display: grid; gap: var(--rux-spacing-02); min-inline-size: 0; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
 .games-pk-card__gender { margin-inline-start: var(--rux-spacing-03); color: var(--rux-text-secondary); font-weight: var(--rux-body-compact-01-font-weight); }
-.games-pk-card__party { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 3.5rem; gap: var(--rux-spacing-02); }
-.games-pk-card__party li { display: grid; place-items: center; background: var(--rux-background); overflow: hidden; }
+.games-pk-card__party { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rux-spacing-02); }
+.games-pk-card__party li { aspect-ratio: 1; display: grid; place-items: center; background: var(--rux-background); overflow: hidden; }
 .games-pk-card__party img { display: block; max-inline-size: 100%; block-size: auto; image-rendering: pixelated; }
 .games-pk-card__badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); justify-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-02); }
 .games-pk-card__badges img { display: block; inline-size: 100%; max-inline-size: 1.5rem; block-size: auto; aspect-ratio: 1; object-fit: contain; }

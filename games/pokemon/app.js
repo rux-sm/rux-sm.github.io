@@ -123,14 +123,16 @@
   // none, which the older games write as the species in capitals.
   const nameOf = p => (p.egg ? 'Egg' : p.nickname && p.nickname.toLowerCase() !== p.name.toLowerCase() ? p.nickname : p.name);
   // The picture, or what stands for it: `none()` makes that, and takes the
-  // picture's place if Supabase holds none or it does not arrive.
-  const face = (p, none) => {
-    const url = pictureOf(p);
+  // picture's place if Supabase holds none or it does not arrive. A
+  // picture stands at the foot of its 68 by 56, so a slot shows it with
+  // its empty edges cut away, in the slot's middle; `whole` keeps it as
+  // drawn, at the size the chosen Pokémon's art is shown.
+  const face = (p, none, whole = false) => {
+    const url = whole ? pictureOf(p) : pictureOf(p)?.then(R.trim);
     if (!url) return none();
     const img = el('img');
     img.alt = '';
-    img.width = 68;
-    img.height = 56;
+    if (whole) { img.width = 68; img.height = 56; }
     img.decoding = 'async';
     img.draggable = false;
     const gone = () => img.replaceWith(none());
@@ -1219,7 +1221,7 @@
     }
     name.textContent = nameOf(p);
     // With no picture the pane starts at the verdict: its head already says the name.
-    art.replaceChildren(face(p, () => document.createDocumentFragment()));
+    art.replaceChildren(face(p, () => document.createDocumentFragment(), true));
 
     legal.className = `games-pk-mon__legal${p.legal ? '' : ' games-pk-mon__legal--no'}`;
     const verdict = el('div', '', p.legal ? 'The games accept it' : 'The games would not accept it');
@@ -1439,7 +1441,7 @@
   function drawAwaited() {
     const x = slotsOfDex(bank)[awaited.at];
     $('games-pk-name').textContent = slotName(x);
-    $('games-pk-art').replaceChildren(face({ ...x, form: x.form ?? 0, shiny: bank.dex.shiny }, () => document.createDocumentFragment()));
+    $('games-pk-art').replaceChildren(face({ ...x, form: x.form ?? 0, shiny: bank.dex.shiny }, () => document.createDocumentFragment(), true));
     $('games-pk-about').hidden = false;
     $('games-pk-facts').replaceChildren(fact('Pokédex', `No. ${String(x.species).padStart(3, '0')}`),
       fact('Its slot', `${bank.boxes[Math.floor(awaited.at / BANK_SLOTS)]}, place ${awaited.at % BANK_SLOTS + 1}`),

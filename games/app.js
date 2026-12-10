@@ -423,6 +423,6 @@
 
   window.Emu = Object.assign(window.Emu || {}, {
     SYSTEMS, HANDHELDS, systemName, PREFERRED, BOX, nameOf, cover, backdrop, logo, keeps, clip, manual, saveKind, emulators, versions, versionName, needsOf, problemsOf, STATUS, statusOf, withNotes,
-    size, playersOf, date, when, el, tag, option, slug, choicesKey, plainVersion, installs, installerOf, keptVersion, newerOut, fold, folds, notice,
+    size, playersOf, date, when, el, tag, trim, option, slug, choicesKey, plainVersion, installs, installerOf, keptVersion, newerOut, fold, folds, notice,
   });
 })();

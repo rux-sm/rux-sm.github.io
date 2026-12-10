@@ -1666,7 +1666,8 @@
 
   /* Draws the board from a payload: the strip scrolled so the week `cursor`
      starts is in view. The same strip drawn again keeps its place to the
-     pixel, so a redraw under a gesture moves nothing on screen. */
+     pixel, so a redraw under a gesture moves nothing on screen, and the
+     first one drawn opens as far down as the board was left, `placeTop`. */
   function drawBoard(data) {
     const [first, last] = stripSpan(cursor);
     const same = !!stripStart && iso(first) === iso(stripStart) && iso(last) === iso(stripEnd);
@@ -1676,6 +1677,7 @@
     stripData = data;
     render({ ...data, weekStart: first, weekEnd: last });
     placeStrip(left);
+    if (!shown && placeTop) schEl.scrollTop = placeTop;
     shown = cursor;
   }
 
@@ -19926,6 +19928,10 @@
     } catch { return { day: null, top: 0 }; }
   })();
   let cursor = leftAt.day ? parseISO(leftAt.day) : cursorFor(new Date());
+  /* How far down the first board drawn opens, which `drawBoard` sets before
+     that board paints; a link to one trip drops it, since the trip places
+     the board itself. */
+  let placeTop = leftAt.top;
   window.addEventListener('pagehide', () => {
     const onToday = iso(cursor) === iso(cursorFor(new Date()));
     try {
@@ -21724,6 +21730,7 @@
     // A link to one trip opens it once, and the address drops the request so a
     // reload shows the week rather than reopening the trip.
     const asked = new URLSearchParams(location.search);
+    if (asked.has('trip') || asked.has('draft')) placeTop = 0;
     if (asked.has('trip')) {
       history.replaceState(null, '', location.pathname);
       openAsked(asked);
@@ -21731,7 +21738,7 @@
       history.replaceState(null, '', location.pathname);
       openDraftTrip(asked.get('draft'));
     } else {
-      show().then(() => { if (leftAt.top) schEl.scrollTop = leftAt.top; });
+      show();
     }
     listen();
   })();

@@ -1443,8 +1443,26 @@ button.scheduler-row-head__num:focus { outline: none; }
    signals. Every bar of the selected trip is lifted as a dragged one is, a
    layer over the other bars so its shadow falls on them, and under the bus
    column and day header it scrolls beneath. */
-/* The selected ring is an outline, which paints over the footer's hover fill; an inset shadow sat under it and the fill hid its edge. */
-.scheduler-bar[aria-current="true"] { outline: 1px solid var(--rux-layer-selected-inverse); outline-offset: -1px; box-shadow: var(--scheduler-lift); }
+.scheduler-bar[aria-current="true"] { box-shadow: var(--scheduler-lift); }
+/* THE BAR'S EDGE is drawn over its content, not under it: a live bar's green
+   band runs over the bar's top edge and would hide a line drawn beneath it.
+   The theme's hairline wears every bar at rest, as a control does, and a
+   selected bar's ring, the selection's own colour, replaces it; the selected
+   trip's other bars, its other buses and leg, wear the same ring, so the whole
+   trip reads as selected. The bar makes its own stacking context so the edge
+   stays in its stack. */
+.scheduler-bar { isolation: isolate; }
+.scheduler-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--frame-hairline, transparent);
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+}
+.scheduler-bar[aria-current="true"]::after,
+.scheduler-bar.scheduler-bar--same-trip::after { border-color: var(--rux-layer-selected-inverse); }
 .scheduler-bar[aria-current="true"],
 .scheduler-bar.scheduler-bar--same-trip,
 .scheduler-bar.scheduler-bar--open { z-index: 2; }
@@ -1995,13 +2013,6 @@ button.scheduler-row-head__num:focus { outline: none; }
 /* A tag after the destination, the maintenance page's Return: plain weight,
    dim as the client is, and never cut short. */
 .scheduler-bar__ref { flex: none; font-weight: var(--rux-body-compact-01-font-weight); opacity: var(--scheduler-quiet, .85); }
-/* A bar of the selected trip that is not the selected bar: its other buses
-   and its other leg. It wears the selection's own ring, so the whole trip
-   reads as selected; an outline inside the bar costs none of its writing. The
-   bar's own `:focus-visible` outranks it on specificity, so focus still
-   shows. */
-.scheduler-bar--same-trip { outline: 1px solid var(--rux-layer-selected-inverse); outline-offset: -1px; }
-
 /* EVERY BAR OF THE TRIP IN YOUR EDITOR wears the selection's 1px ring
    breathing, fading slowly from a third of its strength to the whole of it
    and back, never out, so the open trip is found at a glance and told apart

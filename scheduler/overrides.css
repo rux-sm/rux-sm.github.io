@@ -504,6 +504,10 @@
   --frame-translucent-color: var(--scheduler-band-surface);
   margin-inline: calc(-1 * var(--rux-spacing-05));
 }
+/* Once the strip is stuck under the header, its glass's own top edge and
+   shadow mark where the form passes under, so the header's scroll divider,
+   which would sit on that edge as a second, lighter line, stays hidden. */
+#scheduler-panel:has(.scheduler-panel-switch[data-stuck]) > .rux--side-panel__header::before { opacity: 0; }
 #scheduler-panel-body .rux--tabs {
   block-size: var(--rux-layout-size-height);
   max-block-size: none;

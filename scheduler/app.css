@@ -345,7 +345,17 @@
 /* The corner over the days, which slide under it. */
 .scheduler-band > .scheduler-corner { z-index: 1; }
 .scheduler-band :is(.scheduler-corner, .scheduler-day) { block-size: 100%; border-block: 0; }
-@keyframes scheduler-band-follow { to { translate: calc(-1 * var(--scheduler-strip-reach, 0px)) 0; } }
+/* The days are clipped where they pass under the corner, which is glass once
+   bars scroll under the band, so no day shows through it; the clip leaves
+   the corner's clear space beside it, `--scheduler-edge`, where the day
+   before shows its last 4px. */
+@keyframes scheduler-band-follow {
+  from { clip-path: inset(0 0 0 calc(-1 * var(--scheduler-edge))); }
+  to {
+    translate: calc(-1 * var(--scheduler-strip-reach, 0px)) 0;
+    clip-path: inset(0 0 0 calc(var(--scheduler-strip-reach, 0px) - var(--scheduler-edge)));
+  }
+}
 .scheduler-band > .scheduler-days {
   animation: scheduler-band-follow linear both;
   animation-timeline: --scheduler-strip;
@@ -353,8 +363,32 @@
 /* A browser with no scroll timeline: app.js writes how far the week has
    scrolled on the band as it scrolls, and the days stand that far back. */
 @supports not ((animation-timeline: --scheduler-strip) and (timeline-scope: --scheduler-strip)) {
-  .scheduler-band > .scheduler-days { animation: none; translate: calc(-1 * var(--scheduler-strip-at, 0px)) 0; }
+  .scheduler-band > .scheduler-days {
+    animation: none;
+    translate: calc(-1 * var(--scheduler-strip-at, 0px)) 0;
+    clip-path: inset(0 0 0 calc(var(--scheduler-strip-at, 0px) - var(--scheduler-edge)));
+  }
 }
+/* BOTH BANDS ARE GLASS OVER WHAT SCROLLS UNDER THEM. Each stands outside its
+   scroller, as above, and over the scroller's top 2rem, its own height, which
+   the scroller keeps clear with padding: the first row starts below the band
+   and a row scrolled up passes under it. That padding is the scroll padding
+   too, so a row revealed or settled stands clear of the band as before. Once
+   stuck the band is Design's `frame-translucent`, its surface at the shared
+   strength over a blur of what is under it, and every cell inside it that
+   paints the surface leaves it to the band. Each band paints the surface
+   under its cells as well, as the board's does above, so the glass fades in
+   from that surface rather than from nothing. */
+.scheduler-avail__days { background: var(--scheduler-band-surface); }
+.scheduler-frame > .scheduler-band,
+.scheduler-aside > .scheduler-avail__days { margin-block-end: -2rem; }
+.scheduler-frame > .scheduler-week--scroll,
+.scheduler-aside > .scheduler-week--avail {
+  padding-block-start: 2rem;
+  scroll-padding-block-start: 2rem;
+}
+:is(.scheduler-band, .scheduler-avail__days).frame-translucent { --frame-translucent-color: var(--scheduler-band-surface); }
+:is(.scheduler-band, .scheduler-avail__days).frame-translucent[data-stuck] > * { --scheduler-band-surface: transparent; }
 .scheduler-days {
   grid-column: 2 / -1;
   display: grid;
@@ -363,9 +397,9 @@
 /* The band is the band the roster's header is, and takes the same pair: a
    surface, in a theme that separates a header by filling it, or the pane's own
    surface between two rules, in one that separates by a line. Both edges are
-   drawn, because this band has the toolbar above it and the grid below. It
-   is opaque either way: the days slide under its corner, and on
-   Maintenance bars scroll under it. */
+   drawn, because this band has the toolbar above it and the grid below. On
+   the board and the roster it turns to glass once rows pass under it, below;
+   on Maintenance it stays opaque, with bars scrolling under it. */
 .scheduler-corner,
 .scheduler-day {
   background: var(--scheduler-band-surface);

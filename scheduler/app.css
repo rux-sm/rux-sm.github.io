@@ -3850,9 +3850,12 @@ a.scheduler-tip__go { text-decoration: none; }
 .scheduler-figures + .scheduler-figures { margin-block-start: var(--rux-spacing-05); }
 .scheduler-figures[hidden] { display: none; }
 
-/* A list of records: tiles 8px apart, then the add. */
+/* A list of records: tiles 8px apart, then the add. Its one column holds to
+   the list's width, so a long name ends in an ellipsis rather than widening
+   every tile past the panel. */
 .scheduler-list-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--rux-spacing-03);
   padding: 0;
   margin: 0;

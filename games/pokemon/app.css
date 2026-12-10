@@ -51,6 +51,16 @@
 /* Under 42rem the head's end takes the room its count needs, and the
    arrows stand off centre. */
 @media (max-width: 41.98rem) { .games-pk-box__head { grid-template-columns: minmax(0, 1fr) auto max-content; } }
+/* In a pane under 30rem wide, as on a phone, the arrows leave a name no
+   room, so whose box it is and its end take the first row and the arrows
+   the second, in the middle. */
+.games-pk-pane { container-type: inline-size; }
+@container (max-width: 29.98rem) {
+  .games-pk-box__head { grid-template-columns: minmax(0, 1fr) max-content; grid-template-areas: "owner end" "nav nav"; grid-auto-rows: var(--games-head); block-size: auto; }
+  .games-pk-box__owner { grid-area: owner; }
+  .games-pk-box__nav { grid-area: nav; justify-self: center; }
+  .games-pk-box__end { grid-area: end; }
+}
 /* Six square slots a row, and room for five rows whatever the box holds,
    so what stands under a box keeps its place from one box to the next. */
 .games-pk-box__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 4.75rem)); gap: var(--rux-spacing-02); min-block-size: calc(5 * 4.75rem + 4 * var(--rux-spacing-02)); align-content: start; }

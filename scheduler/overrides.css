@@ -1197,6 +1197,42 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
   .scheduler-team.rux--header-panel { --scheduler-team-width: 100vw; block-size: auto; border-block-end: 0; }
   .scheduler-team.rux--header-panel--expanded { border-inline-width: 0; }
 }
+/* GRAY 110'S SHELL, AS ITS MENU AND ACCOUNT PANEL HAVE IT (design's
+   rux-overrides.css). The chat panel takes the shell's surface, its edges on
+   its own outermost pixels where it meets the board, its left and its foot,
+   and its shadow cast onto the board, clipped off the bar. */
+[data-theme="g110"] .scheduler-team.rux--header-panel { background-color: var(--frame-shell); }
+[data-theme="g110"] .scheduler-team.rux--header-panel--expanded {
+  border: 0;
+  box-shadow: inset 1px 0 0 var(--frame-hairline), inset 0 -1px 0 var(--frame-hairline), 0 2px 6px var(--rux-shadow);
+  clip-path: inset(0 0 -1rem -1rem);
+}
+/* Its trigger, open, takes the shell's surface and casts the panel's shadow
+   onto the bar either side, with Carbon's border and lift gone. */
+[data-theme="g110"] .scheduler-team-action[aria-expanded="true"] {
+  z-index: auto;
+  border: 0;
+  background-color: var(--frame-shell);
+  box-shadow: 0 2px 6px var(--rux-shadow);
+}
+/* The bar draws its lines solid on a layer over that shadow. The trigger is
+   second from the bar's end, the account's button last, so its edges are its
+   first column, 6rem in, and its last, 3rem in less 1px; the bar's bottom line
+   runs to the first and on from the column after the last, side by side with
+   each edge's foot in the same row. */
+[data-theme="g110"].rux--header:has(.scheduler-team-action[aria-expanded="true"]) { border-block-end-color: transparent; }
+[data-theme="g110"].rux--header:has(.scheduler-team-action[aria-expanded="true"])::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 -1px;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--frame-hairline-solid), var(--frame-hairline-solid)) calc(100% - 6rem) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--frame-hairline-solid), var(--frame-hairline-solid)) calc(100% - 3rem - 1px) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--frame-hairline-solid), var(--frame-hairline-solid)) 0 100% / calc(100% - 6rem) 1px no-repeat,
+    linear-gradient(var(--frame-hairline-solid), var(--frame-hairline-solid)) 100% 100% / 3rem 1px no-repeat;
+}
 .scheduler-team__head {
   display: flex;
   flex: none;

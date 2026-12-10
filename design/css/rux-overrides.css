@@ -501,6 +501,12 @@ a.rux--header__name,
 [data-theme="g110"] :is(.rux--list-box, .rux--number__input-wrapper, .rux--text-area--fluid .rux--text-area__wrapper):is(:focus-within, [data-invalid], :has([data-invalid]))::after {
   box-shadow: none;
 }
+/* Its cards wear the same line as an inset ring, so nothing moves; a focus or
+   selected outline draws over it. What floats, a menu or a popover, keeps
+   Gray 100's shadow and no line. */
+[data-theme="g110"] .rux--tile {
+  box-shadow: inset 0 0 0 1px var(--frame-hairline);
+}
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--tile,
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--file__drop-container,
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--list-box__menu,

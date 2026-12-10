@@ -682,6 +682,14 @@ async function invoiceIn(deps: Deps, a: { token: string; realm: string; base: st
   }
 }
 
+// The PO number on the invoice, from the field the company's choice names.
+function poOf(deps: Deps, saved: Saved | null, realm: string, inv: any): string | null {
+  const values = ((inv.CustomField ?? []) as any[]).filter(f => f?.DefinitionId && f?.StringValue)
+  const fields = values.map(f => ({ id: String(f.DefinitionId), name: String(f.Name ?? ''), max: NEWER_MAX }))
+  const id = deps.choiceOf(saved, realm, [], fields).poField?.id
+  return values.find(f => String(f.DefinitionId) === id)?.StringValue ?? null
+}
+
 /* QuickBooks can wrap the billable lines inside a GroupLineDetail. The group
    total is only a container; its nested lines are what the customer sees. */
 function invoiceLines(lines: any[] = []): any[] {
@@ -731,7 +739,8 @@ export async function readBack(deps: Deps, access: Reached, trip: TripRow) {
     if (Object.keys(change.tripPatch).length) await deps.updateTrip(trip.id, change.tripPatch)
     await deps.history(trip, [
       { field: 'invoice', label: 'Invoice', before: `${invoice.number ?? 'QuickBooks invoice'} · ${money(invoice.amount)}`, after: 'Deleted in QuickBooks' },
-      ...change.deletes.map(id => ({ field: 'payment', label: 'Payment', before: 'QuickBooks payment', after: null })),
+      ...change.deletes.map(id => ({ field: 'payment', label: 'Payment',
+        before: said((trip.trip_payments ?? []).find(p => p.id === id) as any), after: null })),
     ], { quickbooks: invoice.qb_id, invoiceStatus: 'deleted' })
     return { practice: access.practice, synced: true, invoice: null, changed: true, invoiceStatus: 'deleted' }
   }
@@ -774,7 +783,7 @@ export async function readBack(deps: Deps, access: Reached, trip: TripRow) {
         rate: line.SalesItemLineDetail?.UnitPrice ?? null,
         amount: Number(line.Amount ?? 0),
       })),
-      po: (inv.CustomField ?? []).find((field: any) => /purchase order|po #/i.test(String(field.Name ?? '')))?.StringValue ?? null,
+      po: poOf(deps, await deps.saved(), access.realm, inv),
     },
     payments: found,
     changed,

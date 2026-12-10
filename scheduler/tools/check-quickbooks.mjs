@@ -408,6 +408,16 @@ expect('a choice saved for another company is not used',
 expect('a saved item the company no longer has is none',
   ids(choiceOf({ realm: '9341', items: { rental: '99' } }, '9341', LISTED, FIELDS))[0].rental, null);
 expect('a PO field saved as none stays none', ids(choiceOf({ realm: '9341', po_field: '' }, '9341', LISTED, FIELDS))[1], null);
+const NEWER = [{ id: '1000000002', name: 'Booking Contact', max: 1000 }, { id: '1000000001', name: 'P.O. Number', max: 1000 }];
+const fieldIds = c => [c.poField?.id ?? null, c.contactField?.id ?? null];
+expect('with no field chosen, the PO and the contact go to the fields named for them, whatever their order',
+  [fieldIds(choiceOf(null, '9341', LISTED, NEWER)), fieldIds(choiceOf({ realm: '9341', po_field: null }, '9341', LISTED, NEWER))],
+  [['1000000001', '1000000002'], ['1000000001', '1000000002']]);
+expect('a field named for something else is never the PO\'s or the contact\'s',
+  fieldIds(choiceOf(null, '9341', LISTED, [FIELDS[1], FIELDS[2]])), [null, null]);
+expect('PO field names QuickBooks companies use are all known',
+  ['PO', 'P.O. #', 'PO Number', 'Purchase Order', 'p.o. no.'].map(name => choiceOf(null, '9341', LISTED, [{ id: 'x', name, max: 31 }]).poField?.id ?? null),
+  ['x', 'x', 'x', 'x', 'x']);
 expect('names are matched whatever their case',
   ids(choiceOf(null, '9341', [{ id: '5', name: 'bus rental' }], []))[0].rental, '5');
 
@@ -536,6 +546,11 @@ r = await post({ action: 'refresh', trip: TRIP_ID }, { rows: [realCo], trip: mad
 expect('refresh writes each payment against the invoice as a QuickBooks row',
   [r.status, r.body.changed, r.store.payments.map(p => [p.qb_id, p.amount, p.method, p.ref, p.position])],
   [200, true, [['900', 1000, 'Check', '4417', 0], ['901', 2000, 'Card', null, 1]]]);
+r = await post({ action: 'refresh', trip: TRIP_ID }, { rows: [realCo], trip: madeTrip(), qb: { 500: { ...paidInv, Balance: 3000, LinkedTxn: [],
+  CustomField: [{ DefinitionId: '1000000002', Name: 'Booking Contact', Type: 'StringType', StringValue: 'Ada' },
+    { DefinitionId: '1000000001', Name: 'P.O. Number', Type: 'StringType', StringValue: '0482' }] } } });
+expect('the PO read back is the one in the field named for it', r.body.invoice?.po, '0482');
+r = await post({ action: 'refresh', trip: TRIP_ID }, { rows: [realCo], trip: madeTrip(), qb: { 500: paidInv }, payments: PAYS, methods: METHODS });
 expect('a trip paid in full reads paid, on the last payment\'s day', r.store.trip,
   { balance_paid: true, date_paid: '2026-12-12' });
 expect('the trip\'s history names each payment read',
@@ -557,6 +572,8 @@ r = await post({ action: 'refresh', trip: TRIP_ID }, { rows: [realCo], trip: mad
 expect('a deleted QuickBooks invoice is retired and its QuickBooks payment no longer counts',
   [r.body.invoiceStatus, r.store.invoices[0].qb_status, r.store.payments, r.store.trip],
   ['deleted', 'deleted', [], { invoice_status: 'Pending', invoiced: false, invoice_number: null }]);
+expect('the deleted invoice\'s history names each payment it took off', r.store.history[0]?.changes[1],
+  { field: 'payment', label: 'Payment', before: '$1,000.00 · Check · 2026-12-10', after: null });
 for (const fault of [{ status: 400, code: '2010' }, { status: 404, code: '' }, { status: 503, code: '' }]) {
   r = await post({ action: 'refresh', trip: TRIP_ID }, { rows: [realCo], trip: madeTrip({
     trip_payments: [{ id: 'qb-900', position: 0, qb_id: '900', amount: 1000, date: '2026-12-10', method: 'Check', ref: '4417' }],

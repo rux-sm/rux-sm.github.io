@@ -82,6 +82,12 @@ export type Saved = { realm?: string | null; items?: Record<string, string | nul
 // The company's choice: an item for each choice key, or null, and the PO's field.
 export type Choice = { items: Record<string, Item | null>; poField: Field | null; contactField: Field | null }
 
+// The field a company that has chosen none gets, by its name: one named for a
+// PO or for the booking contact, and no other, so a PO never fills a field
+// meant for something else.
+const PO_NAME = /^\s*(p\.?\s*o\.?|purchase\s+order)\s*(#|no\.?|number)?\s*$/i
+const CONTACT_NAME = /^\s*(booking\s+)?contact\s*$/i
+
 // The row's choices for this company, each one it leaves open, or that
 // names an item or field the company no longer has, filled by name.
 export function choiceOf(saved: Saved | null, realm: string, items: Item[], fields: Field[]): Choice {
@@ -94,9 +100,10 @@ export function choiceOf(saved: Saved | null, realm: string, items: Item[], fiel
     chosen[c.key] = id ? byId.get(id) ?? null : id === '' ? null : byName.get(c.name.toLowerCase()) ?? null
   }
   const field = mine && 'po_field' in mine ? mine.po_field : undefined
-  const poField = field === '' ? null : fields.find(f => f.id === field) ?? (field ? null : fields[0] ?? null)
+  const poField = field === '' ? null : fields.find(f => f.id === field) ?? (field ? null : fields.find(f => PO_NAME.test(f.name)) ?? null)
   const contact = mine && 'contact_field' in mine ? mine.contact_field : undefined
-  const contactField = contact === '' ? null : fields.find(f => f.id === contact) ?? null
+  const contactField = contact === '' ? null
+    : fields.find(f => f.id === contact) ?? (contact ? null : fields.find(f => CONTACT_NAME.test(f.name)) ?? null)
   return { items: chosen, poField, contactField }
 }
 

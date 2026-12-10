@@ -3520,13 +3520,16 @@ a.scheduler-tip__go { text-decoration: none; }
    and the row gives the list's button. */
 .scheduler-toolbar__when { font-size: var(--rux-heading-compact-02-font-size); font-weight: var(--rux-heading-compact-02-font-weight); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); font-variant-numeric: tabular-nums; }
 .scheduler-weekbtn {
+  /* Its inset and its glyph's gap, which the month dial's peek measures from. */
+  --scheduler-weekbtn-inset: var(--rux-spacing-05);
+  --scheduler-weekbtn-gap: var(--rux-spacing-03);
   display: flex;
   align-items: center;
-  gap: var(--rux-spacing-03);
+  gap: var(--scheduler-weekbtn-gap);
   /* Follows the toolbar's size token; as the tallest thing in the row it would
      otherwise set the toolbar's height. */
   min-block-size: var(--rux-layout-size-height-md);
-  padding-inline: var(--rux-spacing-05);
+  padding-inline: var(--scheduler-weekbtn-inset);
   border: 0;
   background: none;
   color: inherit;
@@ -3602,6 +3605,144 @@ a.scheduler-tip__go { text-decoration: none; }
     white-space: nowrap;
   }
 }
+/* THE MONTH DIAL, data.js's: every month the list holds in a row, one the
+   name's width, scrolled sideways over the name shown, so a swipe, a
+   trackpad's or a finger's, or a shift-wheel's notch turns the month one
+   at a time: the dial is narrow, so a swipe's distance would carry it on
+   past several, and every month is a stop it cannot pass. The name's cell is its width, the long names' or the
+   short's, whichever shows; `contain` keeps the row of months from widening
+   it. Once data.js has filled it the name under it is hidden from sight
+   alone, so a screen reader still hears the button's name, and the dial is
+   hidden from a screen reader. A press on it is the button's.
+
+   ITS PEEK. The dial's box runs past the name over the calendar's button
+   before it, `--scheduler-dial-before`, and past the chevron over the
+   control after it, `--scheduler-dial-after`, which data.js's `fitPeek`
+   measures, with the name's cell its snap port, and is
+   clipped to the name until a hand turns it: then data.js's `data-peek`
+   opens the clip to the whole box over a surface like a menu's, so the
+   months either side show, and shuts it once the dial has rested. The
+   surface and the clip stand over the toolbar, so nothing beside the
+   button moves. Shut, it is clipped at the name's edges, where a fade
+   would show the next month's first letter; open, each end fades out. Opening is Carbon's small expansion,
+   150ms on the productive entrance curve, and shutting the same on its
+   exit curve. */
+@property --scheduler-dial-l { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --scheduler-dial-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --scheduler-dial-fade { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.scheduler-weekbtn--month {
+  --scheduler-dial-before: var(--rux-layout-size-height-md);
+  --scheduler-dial-after: var(--rux-spacing-07);
+  /* From the name's cell to each end of the dial's box. */
+  --scheduler-dial-start: calc(var(--scheduler-weekbtn-inset) + var(--scheduler-dial-before));
+  --scheduler-dial-end: calc(var(--scheduler-weekbtn-gap) + 1rem + var(--scheduler-weekbtn-inset) + var(--scheduler-dial-after));
+}
+/* The compact board has no calendar's button before the month. */
+.scheduler-page[data-board="compact"] .scheduler-weekbtn--month { --scheduler-dial-before: 0px; }
+.scheduler-weekbtn[data-dial] { position: relative; overflow: visible; }
+.scheduler-weekbtn[data-peek] { z-index: 2; }
+.scheduler-weekbtn[data-dial]::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(-1 * var(--scheduler-dial-before)) calc(-1 * var(--scheduler-dial-after));
+  background: var(--rux-layer);
+  box-shadow: 0 2px 6px var(--rux-shadow);
+  pointer-events: none;
+  opacity: 0;
+  clip-path: inset(0 var(--scheduler-dial-after) 0 var(--scheduler-dial-before));
+}
+/* Open, the clip stands clear of the surface's shadow. */
+.scheduler-weekbtn[data-peek]::before { opacity: 1; clip-path: inset(calc(-1 * var(--rux-spacing-03))); }
+.scheduler-weekbtn__names { display: grid; }
+.scheduler-weekbtn__names > * { grid-area: 1 / 1; }
+.scheduler-weekbtn[data-dial] .scheduler-weekbtn__name:not(.scheduler-weekbtn__sizer) { clip-path: inset(50%); }
+.scheduler-monthdial {
+  --scheduler-dial-l: var(--scheduler-dial-start);
+  --scheduler-dial-r: var(--scheduler-dial-end);
+  --scheduler-dial-fade: 0px;
+  position: relative;
+  justify-self: stretch;
+  contain: inline-size;
+  display: flex;
+  margin-inline: calc(-1 * var(--scheduler-dial-start)) calc(-1 * var(--scheduler-dial-end));
+  padding-inline: var(--scheduler-dial-start) var(--scheduler-dial-end);
+  scroll-padding-inline: var(--scheduler-dial-start) var(--scheduler-dial-end);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  clip-path: inset(0 var(--scheduler-dial-r) 0 var(--scheduler-dial-l));
+  mask: linear-gradient(to right,
+    transparent var(--scheduler-dial-l),
+    #000 calc(var(--scheduler-dial-l) + var(--scheduler-dial-fade)),
+    #000 calc(100% - var(--scheduler-dial-r) - var(--scheduler-dial-fade)),
+    transparent calc(100% - var(--scheduler-dial-r)));
+}
+.scheduler-weekbtn[data-peek] .scheduler-monthdial {
+  --scheduler-dial-l: 0px;
+  --scheduler-dial-r: 0px;
+  --scheduler-dial-fade: var(--rux-spacing-07);
+}
+.scheduler-monthdial:empty { display: none; }
+.scheduler-monthdial__month {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow: hidden;
+  text-align: start;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scheduler-page:not([data-motion="off"]) .scheduler-monthdial {
+    transition: --scheduler-dial-l 150ms cubic-bezier(0.2, 0, 1, 0.9), --scheduler-dial-r 150ms cubic-bezier(0.2, 0, 1, 0.9), --scheduler-dial-fade 150ms cubic-bezier(0.2, 0, 1, 0.9);
+  }
+  .scheduler-page:not([data-motion="off"]) .scheduler-weekbtn[data-dial]::before {
+    transition: opacity 150ms cubic-bezier(0.2, 0, 1, 0.9), clip-path 150ms cubic-bezier(0.2, 0, 1, 0.9);
+  }
+  .scheduler-page:not([data-motion="off"]) .scheduler-weekbtn[data-peek] .scheduler-monthdial,
+  .scheduler-page:not([data-motion="off"]) .scheduler-weekbtn[data-peek]::before { transition-timing-function: cubic-bezier(0, 0, 0.38, 0.9); }
+}
+/* ITS FALLOFF. The month in the name's cell stands in full ink, and each
+   month further from it fainter, and smaller where motion is allowed, as a
+   picker's wheel has them, by a scroll timeline on each month: the snap
+   port's insets make the timeline's middle the name's cell, whichever end
+   of the box is longer. The month is the timeline and the snap point and
+   its names fade and shrink, since the browser snaps to a month's box as
+   drawn, and a shrunken box would land a glide off the name's cell. It
+   follows the scroll, which Carbon gives no curve for, as
+   design/docs/motion.md says. */
+@keyframes scheduler-dial-falloff {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+@keyframes scheduler-dial-falloff-scaled {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50% { opacity: 1; transform: none; }
+}
+@supports (view-timeline: --scheduler-dial-month inline) {
+  .scheduler-monthdial__month {
+    view-timeline: --scheduler-dial-month inline;
+    view-timeline-inset: max(0px, var(--scheduler-dial-start) - var(--scheduler-dial-end)) max(0px, var(--scheduler-dial-end) - var(--scheduler-dial-start));
+  }
+  .scheduler-monthdial__month > * {
+    animation: scheduler-dial-falloff linear both;
+    animation-timeline: --scheduler-dial-month;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .scheduler-page:not([data-motion="off"]) .scheduler-monthdial__month > * { animation-name: scheduler-dial-falloff-scaled; }
+  }
+}
+/* Each month's two names follow the button's: the long one, the short where
+   the toolbar is narrow, and the long again on the compact board. */
+.scheduler-monthdial__long { display: inline-block; }
+.scheduler-monthdial__short { display: none; }
+@container scheduler-toolbar (max-width: 41rem) {
+  .scheduler-monthdial__short { display: inline-block; }
+  .scheduler-monthdial__long { display: none; }
+}
+.scheduler-page[data-board="compact"] .scheduler-monthdial__short { display: none; }
+.scheduler-page[data-board="compact"] .scheduler-monthdial__long { display: inline-block; }
 /* Everything before this sits left, everything after it right. */
 .scheduler-toolbar__spacer { flex: 1; }
 /* The controls between the week and the menu, as one row: the toolbar's own
@@ -5315,8 +5456,8 @@ a.scheduler-tip__go { text-decoration: none; }
    from 16px to 8px and the glyph's gap from 12px to 4px, so "Nov" and "2026"
    leave a 402px phone room for Today beside them. */
 .scheduler-page:is([data-room="tight"], [data-board="compact"]) .scheduler-weekbtn {
-  padding-inline: var(--rux-spacing-03);
-  gap: var(--rux-spacing-02);
+  --scheduler-weekbtn-inset: var(--rux-spacing-03);
+  --scheduler-weekbtn-gap: var(--rux-spacing-02);
 }
 
 /* ══ A panel in front of the board ═════════════════════════════════════════

@@ -194,7 +194,14 @@ Three homes, and one rule for choosing.
   to month, and its list holds every month from 2026 to two years ahead, a divider between
   years, opening with the month in view at its top and that month on the selected surface. A pick, the month in view's
   too, puts the month's first day first in view, whatever weekday it is, and the day header names
-  it, "Dec 1". The arrows step a week. The compact board has no arrows, a swipe being its step, and
+  it, "Dec 1". The month's name is also a dial: a swipe sideways on it, a trackpad's, a
+  shift-wheel's notch or a finger's, turns it one month, however far it goes, and where it rests the
+  board goes to that month's first day as a pick does; M held with ← or → steps a month the
+  same way and Y held with them a year, ← and → alone moving a day, and the board's own scroll
+  turns it back to the month in view. While it turns it
+  opens out over the toolbar on a menu's surface, the months either side fading and shrinking
+  away from the one in the name's place, and shuts a moment after it rests. The arrows step a
+  week, and T goes to today as Today does, wherever focus is not taking the keys. The compact board has no arrows, a swipe being its step, and
   Today goes to today itself; its week row is the Compact board's in the table above.
 - **A trip's file reads in its own panel left of the board,** beside the trip
   panel, because it is read while the trip is edited. Any stored file opens

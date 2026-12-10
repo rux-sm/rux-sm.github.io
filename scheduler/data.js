@@ -117,6 +117,13 @@
   const monthShortEl = document.getElementById('scheduler-month-short');
   // The day the month and year are named from, the middle one in view.
   let viewDay = null;
+  // The month dial over the month's name, and its state: see `placeDial`.
+  const monthDial = document.getElementById('scheduler-month-dial');
+  let dialFrom = null, dialCount = 0, dialReady = false;
+  /* The month the dial or the keys sent the board to, which the dial holds
+     while the board travels there, since a jump lands a week short and
+     glides the rest, through the month before: see `placeDial`. */
+  let dialGoal = null, dialGoalTimer = 0;
   // The arrows either side of Today.
   const stepPrev = document.getElementById('scheduler-prev');
   const stepNext = document.getElementById('scheduler-next');
@@ -815,6 +822,7 @@
     sizeMonthNames(viewDay.getFullYear());
     setText(monthLongEl, viewDay.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }));
     setText(monthShortEl, viewDay.toLocaleDateString(undefined, { month: 'short', year: 'numeric' }));
+    placeDial();
     drawWeekStrip();
     // The calendar marks the days in view from the first.
     const picker = document.getElementById('scheduler-week-picker');
@@ -20525,6 +20533,170 @@
     cursor = start;
     show();
   }
+  // The years the month list and the dial hold round a year in view: from the first the scheduler holds to two years ahead.
+  function monthYears(at) {
+    return [Math.min(FIRST_YEAR, at), Math.max(new Date().getFullYear() + 2, at)];
+  }
+  /* ── The month dial ──
+     Every month the list holds, in a row over the month's name, one the
+     name's width, which the browser scrolls sideways and stops at the next
+     month, app.css's: a trackpad, a shift-wheel or a finger. Where it comes to rest a
+     person turned it, the board goes to that month's first day, as a pick
+     from the list does; the button's press still opens the list. The board
+     turns it back: every label `setRange` writes places it on the month in
+     view, gliding by the browser's smooth scroll, as the board's own scroll
+     does (design/docs/motion.md), and at once with motion off. A hand on
+     it, a wheel or a touch that scrolls it, holds it from the board until
+     it rests. M or Y held with ← or → steps a month or a year, as a pick
+     does: `stepMonths`.
+
+     While a hand or a key turns it, `data-peek` on the button opens it out
+     over the toolbar to show the months either side, app.css's, and it
+     shuts PEEK_REST_MS after the dial last rested, so where it landed
+     stays in sight a moment. */
+  const PEEK_REST_MS = 600;
+  // `dialAim` is where a glide is going, so a label written again on the way does not start it over.
+  let dialTouched = false, dialHand = false, dialTouchTimer = 0, dialAim = null;
+  // `keyMonth` is the month the keys last asked for, which the next press steps from while the board is still on its way.
+  let peekTimer = 0, keyMonth = null;
+  const monthIndex = d => d.getFullYear() * 12 + d.getMonth();
+  /* A month's width on the dial, to the fraction, as the name's cell is and
+     the snap points are: the box less the room it runs either side of the
+     cell, measured on the box, since each month's falloff scales it. */
+  const dialWidth = () => {
+    const cs = getComputedStyle(monthDial);
+    return monthDial.getBoundingClientRect().width - parseFloat(cs.paddingInlineStart) - parseFloat(cs.paddingInlineEnd);
+  };
+  /* The peek runs past the chevron over the control after the button, to
+     its far edge, so it covers that control whole rather than cutting its
+     words: Today, or the arrows where Today gives way. Measured whenever
+     the toolbar changes width, never while the dial turns. */
+  function fitPeek() {
+    const strip = document.getElementById('scheduler-toolbar-strip');
+    const next = strip && [...strip.children].find(c => c.getBoundingClientRect().width > 0);
+    if (!next) { monthBtn.style.removeProperty('--scheduler-dial-after'); return; }
+    const after = `${Math.max(0, Math.ceil(next.getBoundingClientRect().right - monthBtn.getBoundingClientRect().right))}px`;
+    if (monthBtn.style.getPropertyValue('--scheduler-dial-after') !== after) monthBtn.style.setProperty('--scheduler-dial-after', after);
+  }
+  /* Moves the board `by` months from the month in view, or from the one the
+     keys last asked for while the board is on its way, to its first day,
+     within the months the list holds; the dial opens out to show it. */
+  function stepMonths(by) {
+    if (!viewDay || !monthDial || dialFrom == null) return;
+    const v = Math.max(dialFrom, Math.min(dialFrom + dialCount - 1, (keyMonth ?? monthIndex(viewDay)) + by));
+    keyMonth = v;
+    holdDialOn(v);
+    openPeek();
+    goToDay(new Date(Math.floor(v / 12), v % 12, 1));
+    // A board already there, or moved at once, gives the dial no scroll to rest from.
+    shutPeekSoon();
+  }
+  /* Holds the dial on the month the board is sent to until it is there, a
+     hand moves the board, or GOAL_MS has gone by, for a board that cannot
+     reach it, when the dial goes to where the board is. */
+  const GOAL_MS = 2000;
+  // The month the strip stands in, its middle day on screen's, as `setRange` names it.
+  function boardMonth() {
+    const w = dayWidth();
+    if (!stripStart || !w) return monthIndex(viewDay);
+    const first = addDays(stripStart, Math.round(schEl.scrollLeft / w));
+    return monthIndex(addDays(first, Math.floor((Math.min(inView(), daysSeen()) - 1) / 2)));
+  }
+  function holdDialOn(v) {
+    dialGoal = v;
+    clearTimeout(dialGoalTimer);
+    dialGoalTimer = setTimeout(releaseDialGoal, GOAL_MS);
+  }
+  function releaseDialGoal() {
+    if (dialGoal == null) return;
+    dialGoal = null;
+    clearTimeout(dialGoalTimer);
+    placeDial();
+  }
+  function openPeek() {
+    clearTimeout(peekTimer);
+    peekTimer = 0;
+    monthBtn.toggleAttribute('data-peek', true);
+  }
+  function shutPeekSoon() {
+    clearTimeout(peekTimer);
+    peekTimer = setTimeout(() => { peekTimer = 0; keyMonth = null; monthBtn.removeAttribute('data-peek'); }, PEEK_REST_MS);
+  }
+  function buildDial(at) {
+    const [from, to] = monthYears(at);
+    if (dialFrom === from * 12 && dialCount === (to - from + 1) * 12) return;
+    dialFrom = from * 12;
+    dialCount = (to - from + 1) * 12;
+    monthDial.replaceChildren(...Array.from({ length: dialCount }, (_, i) => {
+      const d = new Date(from, i, 1);
+      const item = el('span', 'scheduler-monthdial__month');
+      item.append(
+        el('span', 'scheduler-monthdial__long', d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })),
+        el('span', 'scheduler-monthdial__short', d.toLocaleDateString(undefined, { month: 'short', year: 'numeric' })));
+      return item;
+    }));
+    monthBtn.toggleAttribute('data-dial', true);
+  }
+  function placeDial({ glide = true } = {}) {
+    if (!dialReady || !monthDial || !viewDay || dialHand) return;
+    /* The board on its way to a month asked for holds the dial on that
+       month until it is there, by where the strip stands: the label goes to
+       the month asked for before the board moves. */
+    if (dialGoal != null) {
+      if (boardMonth() !== dialGoal) return;
+      dialGoal = null;
+      clearTimeout(dialGoalTimer);
+    }
+    buildDial(viewDay.getFullYear());
+    const w = dialWidth();
+    if (!w) return;
+    const left = (monthIndex(viewDay) - dialFrom) * w;
+    if (Math.abs(monthDial.scrollLeft - left) < 1 || (glide && dialAim === left)) return;
+    const smooth = glide && !boardStill();
+    dialAim = smooth ? left : null;
+    monthDial.scrollTo({ left, behavior: smooth ? 'smooth' : 'instant' });
+  }
+  if (monthDial && monthBtn) {
+    const touched = () => {
+      dialTouched = true;
+      clearTimeout(dialTouchTimer);
+      // A wheel's touch lasts while its events come; a finger's until it lifts.
+      dialTouchTimer = setTimeout(() => { dialTouched = false; }, 200);
+    };
+    /* A finger on the dial takes it from a glide of this script's; a wheel
+       does not, since a flick's last events come after the fingers lift. */
+    monthDial.addEventListener('wheel', e => { if (e.deltaX || e.shiftKey) touched(); }, { passive: true });
+    monthDial.addEventListener('touchstart', () => { clearTimeout(dialTouchTimer); dialTouched = true; dialAim = null; }, { passive: true });
+    // A hand on the board lets the dial follow it again.
+    for (const type of ['wheel', 'pointerdown', 'touchstart']) schEl?.addEventListener(type, releaseDialGoal, { passive: true });
+    monthDial.addEventListener('touchend', () => { dialTouched = false; }, { passive: true });
+    /* A scroll is the hand's while a wheel or a touch is on the dial, unless
+       it is this script's own glide: a trackpad's flick keeps sending wheel
+       events after the fingers lift. */
+    monthDial.addEventListener('scroll', () => {
+      if (!dialTouched || dialAim != null) return;
+      dialHand = true;
+      openPeek();
+    }, { passive: true });
+    monthDial.addEventListener('scrollend', () => {
+      dialAim = null;
+      if (monthBtn.hasAttribute('data-peek')) shutPeekSoon();
+      if (!dialHand) return;
+      dialHand = false;
+      const w = dialWidth();
+      if (!w || dialFrom == null) return;
+      const v = dialFrom + Math.round(monthDial.scrollLeft / w);
+      if (viewDay && v === monthIndex(viewDay)) return;
+      holdDialOn(v);
+      goToDay(new Date(Math.floor(v / 12), v % 12, 1));
+    });
+    // A name's cell that changes width, long to short or a theme's type, puts the dial back on its month at once.
+    new ResizeObserver(() => placeDial({ glide: false })).observe(monthDial);
+    const toolbar = monthBtn.closest('.scheduler-toolbar');
+    if (toolbar) new ResizeObserver(fitPeek).observe(toolbar);
+    dialReady = true;
+    placeDial({ glide: false });
+  }
   /* Moves the board to the week containing `day`, which `firstDayOf` finds
      from the week-start preference, or to the day on a phone, as
      `cursorFor` says: the calendar's pick. */
@@ -20590,10 +20762,10 @@
       return item;
     };
     const months = () => {
-      const now = new Date().getFullYear(), at = viewDay.getFullYear();
+      const at = viewDay.getFullYear();
       const items = [];
-      const from = Math.min(FIRST_YEAR, at);
-      for (let y = from; y <= Math.max(now + 2, at); y++) {
+      const [from, to] = monthYears(at);
+      for (let y = from; y <= to; y++) {
         // Carbon's divider parts one year from the next, so the turn of the year shows.
         if (y > from) {
           const rule = el('li', 'rux--menu-item-divider');
@@ -21507,21 +21679,41 @@
   // An arrow moves a week, on from the day the strip is lined up on.
   stepPrev?.addEventListener('click', () => stepWeek(-WEEK));
   stepNext?.addEventListener('click', () => stepWeek(WEEK));
-  /* The Left and Right keys move the strip a day, and with Shift a week,
-     wherever focus is not taking the keys itself: a field, a menu, a
-     dialog, the editor or a slider such as the viewer's edge. */
+  /* The board's keys work wherever focus is not taking the keys itself: a
+     field, a menu, a dialog, the editor or a slider such as the viewer's edge. */
+  const keysTakenAt = at => !!at?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="menu"], [role="listbox"], [role="dialog"], [role="slider"], [role="tablist"], [role="separator"], #scheduler-panel, .scheduler-viewer');
+  /* The Left and Right keys move the strip a day, and with Shift a week;
+     with M held a month and with Y held a year, through the month dial.
+     The held key is the one last pressed and not yet let go. */
+  let heldStep = null;
+  const STEP_KEYS = { m: 1, y: 12 };
+  document.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (!(k in STEP_KEYS) || e.repeat || e.altKey || e.ctrlKey || e.metaKey || keysTakenAt(e.target)) return;
+    heldStep = k;
+  });
+  document.addEventListener('keyup', e => { if (e.key.toLowerCase() === heldStep) heldStep = null; });
+  window.addEventListener('blur', () => { heldStep = null; });
   document.addEventListener('keydown', e => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !stripStart || barsInHand) return;
-    const at = e.target;
-    if (at?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="menu"], [role="listbox"], [role="dialog"], [role="slider"], [role="tablist"], [role="separator"], #scheduler-panel, .scheduler-viewer')) return;
+    if (keysTakenAt(e.target)) return;
     e.preventDefault();
     const dir = e.key === 'ArrowRight' ? 1 : -1;
-    stepWeek(dir * (e.shiftKey ? 7 : 1));
+    if (heldStep) stepMonths(dir * STEP_KEYS[heldStep]);
+    else { releaseDialGoal(); stepWeek(dir * (e.shiftKey ? 7 : 1)); }
+  });
+  // T goes to today, as the Today button does, which the toolbar hides where it has no room.
+  document.addEventListener('keydown', e => {
+    if (e.key.toLowerCase() !== 't' || e.repeat || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || barsInHand) return;
+    if (keysTakenAt(e.target)) return;
+    e.preventDefault();
+    goToday();
   });
   /* TODAY GOES HOME, as `scrollToCursor` moves the strip, from what is held
      or, when that has moved on, from `home`. */
   function goToday() {
+    releaseDialGoal();
     toast(null);
     stopStripScroll();
     const today = cursorFor(new Date());

@@ -1,8 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
-<!-- The app tile icon, the same drawing as brand/favicon.svg: a pixel star,
-     one run of squares per row on the 16 grid the other apps' marks use. It
-     is a CSS mask over the tile's text colour, so this file's own colours are
-     discarded and only its alpha is read; that is why it carries no fill and
-     no title. -->
-<path d="M7 1L9 1L9 2L7 2ZM7 2L9 2L9 3L7 3ZM6 3L10 3L10 4L6 4ZM6 4L10 4L10 5L6 5ZM1 5L15 5L15 6L1 6ZM2 6L14 6L14 7L2 7ZM3 7L13 7L13 8L3 8ZM4 8L12 8L12 9L4 9ZM4 9L12 9L12 10L4 10ZM3 10L13 10L13 11L3 11ZM3 11L7 11L7 12L3 12ZM9 11L13 11L13 12L9 12ZM2 12L5 12L5 13L2 13ZM11 12L14 12L14 13L11 13ZM2 13L4 13L4 14L2 14ZM12 13L14 13L14 14L12 14Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<!-- The app's icon in the app list: Carbon's `development` icon from its 32px set,
+     shown at 32px so every line lands on a whole pixel. It is a CSS mask
+     over the text colour, so only its shape is read. Path data: Carbon
+     Design System, Copyright IBM Corp. 2015, 2026, Apache License 2.0. -->
+<path d="M8,4V8H4V4H8M2,2v8h8V2Z"/><path d="M18,7v4H14V7h4M12,5v8h8V5Z"/><path d="M8,16v4H4V16H8M2,14v8h8V14Z"/><path d="M22,10v6H16v6H10v8H30V10Zm-4,8h4v4H18ZM16,28H12V24h4Zm6,0H18V24h4Zm6,0H24V24h4Zm0-6H24V18h4Zm-4-6V12h4v4Z"/>
 </svg>

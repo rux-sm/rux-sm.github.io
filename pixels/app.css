@@ -431,11 +431,11 @@
 /* THE FRONT PAGE AND A CATEGORY'S. The tabs' panels start where the page
    does. */
 /* THE LOGO, in the middle at the top of the front page: the pixel star of
-   brand/icon.svg, which is drawn to be a mask, in the warm colour, and
+   brand/star.svg, which is drawn to be a mask, in the warm colour, and
    beside it the name at Silkscreen's heading size. The star is 4px a
    square, the heading's own pixel. */
 .pixels-logo { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0; font-size: 32px; font-weight: 400; line-height: 40px; }
-.pixels-logo-mark { flex: none; inline-size: 64px; block-size: 64px; background: var(--rux-support-caution-major); -webkit-mask: url(brand/icon.svg) center / 64px no-repeat; mask: url(brand/icon.svg) center / 64px no-repeat; }
+.pixels-logo-mark { flex: none; inline-size: 64px; block-size: 64px; background: var(--rux-support-caution-major); -webkit-mask: url(brand/star.svg) center / 64px no-repeat; mask: url(brand/star.svg) center / 64px no-repeat; }
 /* A RIFT'S TILE, on the front page and under a solved puzzle: its picture
    in a square of 64px, a picture of five, ten, fifteen or twenty squares
    60px across in whole pixels inside a 2px frame, which is gold once every
@@ -464,7 +464,7 @@
 .pixels-plus { color: var(--rux-support-success); }
 /* Next's arrow is Exit's turned round, so the two are one drawing. */
 .pixels-key-icon--on { transform: scaleX(-1); }
-.pixels-star { flex: none; inline-size: 16px; block-size: 16px; background: currentColor; -webkit-mask: url(brand/icon.svg) center / 16px no-repeat; mask: url(brand/icon.svg) center / 16px no-repeat; }
+.pixels-star { flex: none; inline-size: 16px; block-size: 16px; background: currentColor; -webkit-mask: url(brand/star.svg) center / 16px no-repeat; mask: url(brand/star.svg) center / 16px no-repeat; }
 .pixels-rift .game-tile-head > .pixels-icon { flex: none; color: var(--rux-text-secondary); }
 .pixels-tabs[hidden] { display: none; }
 .pixels-panel { padding: 1.5rem 0 0; }

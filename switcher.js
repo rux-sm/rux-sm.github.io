@@ -64,10 +64,10 @@
   //
   // THE ICON IS A MASK, NOT AN <img>. currentColor does not reach inside an
   // <img>, and the text colour changes with the theme, so a baked colourway
-  // would be wrong in some of them. The app's own drawn mark, its
-  // brand/icon.svg, is masked over the text colour, and only the file's
-  // alpha is read. docs/app-icons.md is how one is drawn, and the check fails
-  // an app that has none. The header logo stays an <img>: the header has one
+  // would be wrong in some of them. The app's icon, its brand/icon.svg, is
+  // masked over the text colour, and only the file's alpha is read.
+  // docs/app-icons.md is how one is chosen, and the check fails an app that
+  // has none. The header logo stays an <img>: the header has one
   // colour to carry.
   const icon = a => `<span aria-hidden="true" style="-webkit-mask:url(${esc(a.icon)}) center/contain no-repeat;mask:url(${esc(a.icon)}) center/contain no-repeat"></span>`;
   const grid = document.getElementById('apps-grid');

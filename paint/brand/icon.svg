@@ -1,9 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
-<!-- The app tile icon, the same drawing as brand/favicon.svg: a pencil from
-     its point at the bottom left to its eraser at the top right, one run of
-     squares per row on the 16 grid the other apps' marks use. It is a CSS
-     mask over the tile's text colour, so this file's own colours are
-     discarded and only its alpha is read; that is why it carries no fill and
-     no title. -->
-<path d="M10 1L15 1L15 2L10 2ZM10 2L15 2L15 3L10 3ZM8 3L10 3L10 4L8 4ZM11 3L15 3L15 4L11 4ZM7 4L11 4L11 5L7 5ZM12 4L15 4L15 5L12 5ZM6 5L12 5L12 6L6 6ZM13 5L15 5L15 6L13 6ZM5 6L13 6L13 7L5 7ZM4 7L13 7L13 8L4 8ZM3 8L12 8L12 9L3 9ZM3 9L5 9L5 10L3 10ZM6 9L11 9L11 10L6 10ZM3 10L6 10L6 11L3 11ZM7 10L10 10L10 11L7 11ZM2 11L9 11L9 12L2 12ZM2 12L8 12L8 13L2 13ZM2 13L5 13L5 14L2 14ZM1 14L2 14L2 15L1 15Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<!-- The app's icon in the app list: Carbon's `paint-brush` icon from its 32px set,
+     shown at 32px so every line lands on a whole pixel. It is a CSS mask
+     over the text colour, so only its shape is read. Path data: Carbon
+     Design System, Copyright IBM Corp. 2015, 2026, Apache License 2.0. -->
+<path d="M28.83,23.17,23,17.33V13a1,1,0,0,0-.29-.71l-10-10a1,1,0,0,0-1.42,0l-9,9a1,1,0,0,0,0,1.42l10,10A1,1,0,0,0,13,23h4.34l5.83,5.84a4,4,0,0,0,5.66-5.66ZM6,10.41l2.29,2.3,1.42-1.42L7.41,9,9,7.41l4.29,4.3,1.42-1.42L10.41,6,12,4.41,18.59,11,11,18.59,4.41,12Zm21.41,17a2,2,0,0,1-2.82,0l-6.13-6.12a1.8,1.8,0,0,0-.71-.29H13.41l-1-1L20,12.41l1,1v4.34a1,1,0,0,0,.29.7l6.12,6.14a2,2,0,0,1,0,2.82Z"/>
 </svg>

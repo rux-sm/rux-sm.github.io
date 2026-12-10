@@ -10,9 +10,9 @@
    with no box around it. Every rule is scoped to `#apps-grid`, because
    `/account/` links this same file and has no grid. A row that is not full
    is centred by the wrap itself, since the list follows the account's access
-   and any count can arrive. The icon is 48px, three pixels a square of its
-   16-square drawing, so its edges stay sharp; docs/app-icons.md is how one is
-   drawn. The name underlines under the pointer, as a link does, and focus is
+   and any count can arrive. The icon is 32px, the size of the Carbon set it
+   comes from, so every line lands on a whole pixel; docs/app-icons.md says
+   how one is chosen. The name underlines under the pointer, as a link does, and focus is
    Carbon's 2px inset outline. Nothing moves, so no motion applies. */
 #apps-grid {
   display: flex;
@@ -37,8 +37,8 @@
   outline-offset: -2px;
 }
 #apps-grid > a > :first-child {
-  inline-size: 3rem;
-  block-size: 3rem;
+  inline-size: 2rem;
+  block-size: 2rem;
   background: currentColor;
 }
 #apps-grid > a:hover > :last-child { text-decoration: underline; }

@@ -1,8 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
-<!-- The app tile icon: the Rux mark, the same three rectangles as
-     brand/favicon.svg on the 16 grid, because the tile is 32 pixels, a
-     multiple of 16. It is a CSS mask over the tile's text colour, so this
-     file's own colours are discarded and only its alpha is read; that is why
-     it carries no fill and no title. -->
-<path d="M1 1L9 1L9 15L1 15ZM9 7L15 7L15 15L9 15ZM10 1L15 1L15 6L10 6Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<!-- The app's icon in the app list: Carbon's `color-palette` icon from its 32px set,
+     shown at 32px so every line lands on a whole pixel. It is a CSS mask
+     over the text colour, so only its shape is read. Path data: Carbon
+     Design System, Copyright IBM Corp. 2015, 2026, Apache License 2.0. -->
+<circle cx="10" cy="12" r="2"/><circle cx="16" cy="9" r="2"/><circle cx="22" cy="12" r="2"/><circle cx="23" cy="18" r="2"/><circle cx="19" cy="23" r="2"/><path d="M16.54,2A14,14,0,0,0,2,16a4.82,4.82,0,0,0,6.09,4.65l1.12-.31A3,3,0,0,1,13,23.24V27a3,3,0,0,0,3,3A14,14,0,0,0,30,15.46,14.05,14.05,0,0,0,16.54,2Zm8.11,22.31A11.93,11.93,0,0,1,16,28a1,1,0,0,1-1-1V23.24a5,5,0,0,0-5-5,5.07,5.07,0,0,0-1.33.18l-1.12.31A2.82,2.82,0,0,1,4,16,12,12,0,0,1,16.47,4,12.18,12.18,0,0,1,28,15.53,11.89,11.89,0,0,1,24.65,24.32Z"/>
 </svg>

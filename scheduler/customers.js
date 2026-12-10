@@ -21,6 +21,10 @@
    A customer may be part of another, as a school is of its district. Its
    Documents tab then lists that customer's documents under its own, since a
    certificate written to a district covers its schools.
+
+   A duplicate is merged into the customer it should have been, by the
+   database's `merge_customers`, and a name typed close to a saved one says
+   so under the Name field, by customer-names.js.
    ========================================================================== */
 (() => {
   'use strict';
@@ -427,35 +431,32 @@
     slot.replaceChildren(wrap);
   }
 
-  /* The customer this one is part of: Carbon's combo box over the other
-     customers, less any that is part of this one, so two never point at each
-     other. Design's list-box.js filters and picks, as it does the pickup. */
-  function drawPartOf() {
-    const slot = $('scheduler-cu-part-slot');
-    const lab = el('label', 'rux--label', 'Part of');
-    lab.setAttribute('for', 'scheduler-cu-part');
+  /* Carbon's combo box over `offered` customers, `current` picked, built
+     into `slot`. Design's list-box.js filters and picks, as it does the
+     pickup; `pick(id, text)` hears each pick, and with no id each edit that
+     drops one. */
+  function customerCombo({ slot, id, label, offered, current, pick }) {
+    const lab = el('label', 'rux--label', label);
+    lab.setAttribute('for', id);
     const root = el('div', 'rux--combo-box rux--list-box');
     const box = el('div', 'rux--list-box__field');
-    const current = customers.find(c => c.id === partOfId);
-    const input = el('input', current ? 'rux--text-input' : 'rux--text-input rux--text-input--empty');
+    const now = customers.find(c => c.id === current);
+    const input = el('input', now ? 'rux--text-input' : 'rux--text-input rux--text-input--empty');
     input.type = 'text';
-    input.id = 'scheduler-cu-part';
+    input.id = id;
     input.setAttribute('role', 'combobox');
     input.setAttribute('aria-autocomplete', 'list');
     input.setAttribute('aria-haspopup', 'listbox');
     input.setAttribute('aria-expanded', 'false');
     input.autocomplete = 'scheduler-customer-field';
     input.placeholder = 'Search customers';
-    input.value = current?.name ?? '';
+    input.value = now?.name ?? '';
     box.appendChild(input);
     const menu = el('ul', 'rux--list-box__menu');
     menu.setAttribute('role', 'listbox');
     menu.hidden = true;
-    const offered = customers
-      .filter(c => c.id !== loaded?.id && !(loaded && c.part_of_id === loaded.id))
-      .sort(byName);
     for (const c of offered) {
-      const on = c.id === partOfId;
+      const on = c.id === current;
       const option = el('li', on
         ? 'rux--list-box__menu-item rux--list-box__menu-item--active'
         : 'rux--list-box__menu-item');
@@ -468,20 +469,41 @@
     }
     root.append(box, menu);
     const req = el('div', 'rux--form-requirement');
-    req.id = 'scheduler-cu-part-error';
+    req.id = `${id}-error`;
     const wrap = el('div', 'rux--list-box__wrapper');
     wrap.append(lab, root, req);
-    input.addEventListener('input', () => {
-      partOfId = null;
-      partOfText = input.value.trim();
-    });
-    root.addEventListener('rux:listbox-selected', e => {
-      partOfId = e.detail?.option?.dataset.customerId ?? null;
-      partOfText = input.value.trim();
-      showPartOfError('');
-    });
-    slot.replaceChildren(wrap);
+    input.addEventListener('input', () => pick(null, input.value.trim()));
+    root.addEventListener('rux:listbox-selected', e => pick(e.detail?.option?.dataset.customerId ?? null, input.value.trim()));
+    $(slot).replaceChildren(wrap);
   }
+
+  /* The customer this one is part of, from the other customers less any
+     that is part of this one, so two never point at each other. */
+  function drawPartOf() {
+    customerCombo({
+      slot: 'scheduler-cu-part-slot', id: 'scheduler-cu-part', label: 'Part of', current: partOfId,
+      offered: customers.filter(c => c.id !== loaded?.id && !(loaded && c.part_of_id === loaded.id)).sort(byName),
+      pick: (id, text) => {
+        partOfId = id;
+        partOfText = text;
+        if (id) showPartOfError('');
+      },
+    });
+  }
+
+  /* A saved customer whose name is close to this one's, said under the Name
+     field with a link to it, since a near name saved new is how one school
+     becomes two customers. A customer is never near itself. */
+  function drawNear() {
+    const note = $('scheduler-cu-name-near');
+    const hit = window.SchedulerCustomerNames.near(nameField.value, customers.filter(c => c.id !== loaded?.id));
+    note.hidden = !hit;
+    if (!hit) { note.replaceChildren(); return; }
+    const link = el('a', 'rux--link rux--link--sm', `Open ${hit.name}`);
+    link.href = `customers.html?id=${encodeURIComponent(hit.id)}`;
+    note.replaceChildren(`${hit.name} is already a customer. `, link);
+  }
+  nameField?.addEventListener('input', drawNear);
 
   function fillForm(c) {
     nameField.value = c.name ?? '';
@@ -499,6 +521,7 @@
     drawNeeds(c.usual_vehicle_type ?? '');
     drawForms();
     showNameError('');
+    drawNear();
   }
 
   function drawTitle() {
@@ -507,6 +530,7 @@
     pair.historyLink(loaded?.id);
     // A customer not yet saved has no contacts, so no Contacts tab and no Delete.
     $('scheduler-customer-tabs').hidden = !loaded;
+    drawMerge();
     drawDelete();
   }
 
@@ -703,6 +727,7 @@
         : n > 0 || tripCount > 0
           ? "A contact, a trip, a document or another customer names this customer, so it can't be deleted."
           : 'No contact, trip, document or other customer names this customer.';
+    drawMergeText();
   }
   // The Delete button opens its modal from markup, `data-rux-open`.
   $('scheduler-customer-delete-confirm')?.addEventListener('click', async () => {
@@ -732,6 +757,79 @@
       result('error', "The customer wasn't deleted. Try again.");
     } finally {
       button.disabled = false;
+    }
+  });
+
+  /* ── merge ──
+     This customer folded into the one picked, by `merge_customers`, which
+     moves its trips, contacts, documents, driver forms and schools there in
+     one go, fills what that one has empty, and deletes this one. The modal
+     says what moves before it is asked. */
+  let mergeInto = null;     // the customer picked to merge into
+  function drawMerge() {
+    $('scheduler-customer-merge-section').hidden = !loaded;
+    mergeInto = null;
+    if (loaded) {
+      customerCombo({
+        slot: 'scheduler-cu-merge-slot', id: 'scheduler-cu-merge', label: 'Merge into', current: null,
+        offered: customers.filter(c => c.id !== loaded.id).sort(byName),
+        pick: id => { mergeInto = id; drawMergeText(); },
+      });
+    }
+    drawMergeText();
+  }
+  function drawMergeText() {
+    const into = loaded && customers.find(c => c.id === mergeInto);
+    $('scheduler-customer-merge').disabled = !into;
+    if (!into) return;
+    const count = (n, word) => (n > 0 ? `${n} ${word}${n === 1 ? '' : 's'}` : null);
+    const moving = [
+      tripCount === null || tripCount < 0 ? 'trips' : count(tripCount, 'trip'),
+      count(peopleOf(loaded).length, 'contact'),
+      count(papers.length, 'document'),
+      count(customers.filter(c => c.part_of_id === loaded.id && c.id !== into.id).length, 'school'),
+    ].filter(Boolean);
+    const list = moving.length < 2 ? moving.join('') : `${moving.slice(0, -1).join(', ')} and ${moving.at(-1)}`;
+    const verb = moving.length === 1 && moving[0].startsWith('1 ') ? 'moves' : 'move';
+    $('scheduler-customer-merge-modal-h').textContent = `Merge into ${into.name}?`;
+    $('scheduler-customer-merge-text').textContent = [
+      moving.length ? `${loaded.name}'s ${list} ${verb} to ${into.name}.` : `Nothing names ${loaded.name}.`,
+      `${into.name} takes any detail of it that it has empty, and ${loaded.name} is deleted. This cannot be undone.`,
+    ].join(' ');
+  }
+  // The Merge button opens its modal from markup, `data-rux-open`.
+  $('scheduler-customer-merge-confirm')?.addEventListener('click', async () => {
+    const close = () => window.Rux?.modal?.close?.('scheduler-customer-merge-modal');
+    const into = loaded && customers.find(c => c.id === mergeInto);
+    if (!into) return;
+    // An unsaved edit would go with the customer it edits.
+    if (dirty()) {
+      close();
+      result('error', 'Save or undo the changes to this customer first, then merge.');
+      return;
+    }
+    const button = $('scheduler-customer-merge-confirm');
+    const from = loaded.name;
+    button.disabled = true;
+    try {
+      const { error } = await client.rpc('merge_customers', { p_from: loaded.id, p_into: into.id });
+      if (error) throw error;
+    } catch {
+      close();
+      result('error', `${from} wasn't merged. Try again.`);
+      return;
+    } finally {
+      button.disabled = false;
+    }
+    close();
+    // The list and the panel are read again, the panel now holding the customer kept.
+    try {
+      await readAllLists();
+      drawList();
+      panel.open(into.id);
+      result('success', `${from} was merged into ${into.name}.`);
+    } catch {
+      result('error', `${from} was merged into ${into.name}, but the page didn't read it back. Reload the page to see it.`);
     }
   });
 

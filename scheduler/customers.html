@@ -389,6 +389,7 @@
                   <div class="rux--text-input__label-wrapper"><label class="rux--label" for="scheduler-cu-name">Name</label></div>
                   <div class="rux--text-input__field-outer-wrapper">
                     <div class="rux--text-input__field-wrapper"><input id="scheduler-cu-name" class="rux--text-input" type="text" autocomplete="off"></div>
+                    <div class="rux--form__helper-text" id="scheduler-cu-name-near" hidden></div>
                     <div class="rux--form-requirement" id="scheduler-cu-name-error"></div>
                   </div>
                 </div>
@@ -461,6 +462,16 @@
           </fieldset>
         </form>
 
+        <!-- Outside the form too: merging folds this customer into the one a
+             duplicate should have been, and everything naming it moves there. -->
+        <section class="rux--stack-vertical rux--stack-scale-4 scheduler-pair-group" aria-labelledby="scheduler-customer-merge-h" id="scheduler-customer-merge-section" hidden>
+          <h2 class="rux--type-heading-compact-02" id="scheduler-customer-merge-h">Merge</h2>
+          <p class="rux--type-body-compact-01 scheduler-pair-note">When this customer is the same as another, merge it into that one. Its trips, contacts, documents and schools move there, that customer takes any detail of this one it has empty, and this one is deleted.</p>
+          <div id="scheduler-cu-merge-slot"></div>
+          <div>
+            <button type="button" class="rux--btn rux--btn--danger--tertiary" id="scheduler-customer-merge" data-rux-open="scheduler-customer-merge-modal" disabled>Merge customer</button>
+          </div>
+        </section>
         <!-- Outside the form: deleting is not an edit Save writes. A customer
              a contact or a trip names stays, so the link is never lost. -->
         <section class="rux--stack-vertical rux--stack-scale-4 scheduler-pair-group" aria-labelledby="scheduler-customer-delete-h" id="scheduler-customer-delete-section" hidden>
@@ -541,6 +552,27 @@
       <button type="submit" form="scheduler-customer-form" class="rux--action-set__action-button rux--btn rux--btn--primary" id="scheduler-customer-save">Save</button>
     </div>
   </aside>
+  </div>
+
+  <!-- Asked before a customer is merged into another, saying what moves. -->
+  <div class="rux--layer-one rux--modal" id="scheduler-customer-merge-modal" role="presentation">
+    <div role="dialog" aria-modal="true" aria-labelledby="scheduler-customer-merge-modal-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm">
+      <div class="rux--modal-header">
+        <h2 class="rux--modal-header__heading" id="scheduler-customer-merge-modal-h">Merge this customer?</h2>
+        <div class="rux--modal-close-button">
+          <button type="button" class="rux--modal-close" aria-label="Close" data-rux-close>
+            <svg class="rux--modal-close__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="rux--modal-content">
+        <p id="scheduler-customer-merge-text"></p>
+      </div>
+      <div class="rux--modal-footer">
+        <button type="button" class="rux--btn rux--btn--secondary" data-rux-close>Cancel</button>
+        <button type="button" class="rux--btn rux--btn--danger" id="scheduler-customer-merge-confirm">Merge</button>
+      </div>
+    </div>
   </div>
 
   <!-- Asked before a customer is deleted. -->
@@ -635,6 +667,7 @@
 <script src="leg-facts.js"></script>
 <script src="billing.js"></script>
 <script src="document-status.js"></script>
+<script src="customer-names.js"></script>
 <script src="customers.js"></script>
 </body>
 </html>

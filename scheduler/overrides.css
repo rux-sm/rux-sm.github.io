@@ -432,6 +432,12 @@
 #scheduler-panel-body .rux--tabs--contained .rux--tabs__nav-item.rux--tabs__nav-item--selected {
   box-shadow: none;
 }
+/* Gray 110 draws a 2px line along the selected tab's top in the brand blue,
+   the colour of today on the board, so the tab you are on reads as chosen
+   rather than as a gap in the grey row. */
+[data-theme="g110"] #scheduler-panel-body .rux--tabs--contained .rux--tabs__nav-item.rux--tabs__nav-item--selected {
+  box-shadow: inset 0 2px 0 var(--rux-background-brand);
+}
 /* Billing has a second, local tab strip inside the editor's sticky outer
    strip. Keep the local strip in the document flow and give its views the
    same compact rhythm as the form fields, rather than inheriting the outer

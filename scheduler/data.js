@@ -9521,9 +9521,9 @@
       const stopsList = rowList();
       stopsList.list.classList.add('scheduler-route-stops');
       /* The trip's figures, one home at the top of the tab: when the bus
-         leaves the yard, is spotted and is back, then each day's miles, drive
-         and on duty on a leg of more than one day, then the whole leg's.
-         One tile, the figures padded and the table flush with its edges. */
+         leaves the yard, is spotted and is back, and the leg's miles and
+         drive under them. Each day's are on the trip sheet, which opens
+         under the tile. */
       const summary = el('div', 'rux--tile scheduler-summary');
       /* The route's one menu, at the end of the Summary's heading: its drives
          measured again, the route times, which apply to every trip, the fuel
@@ -10131,7 +10131,7 @@
            one-day leg comes back on past midnight. */
         const backDay = fig.backOn
           ? parseISO(fig.backOn).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : null;
-        const times = el('dl', 'scheduler-figures');
+        const times = el('dl', 'scheduler-figures scheduler-figures--rows');
         for (const [label, time, day] of [['Yard out', yardOut], ['Spot', spot], ['Yard back', yardBack, backDay]]) {
           const box = el('div');
           // AM or PM in its own span, smaller, as the board writes its a and p.
@@ -10142,6 +10142,13 @@
           else value.append(said ?? noFigure());
           box.append(el('dt', null, label), value);
           if (day) box.appendChild(el('dd', 'scheduler-figures__day', day));
+          times.appendChild(box);
+        }
+        // The leg's miles and drive, under Yard out and Spot.
+        const [miles, drive] = total;
+        for (const [label, figure] of [['Miles', /^\d+$/.test(miles) ? Number(miles).toLocaleString('en-US') : miles], ['Drive', drive]]) {
+          const box = el('div');
+          box.append(el('dt', null, label), el('dd', null, figure === '—' ? noFigure() : figure));
           times.appendChild(box);
         }
         times.title = busSaid;
@@ -10169,9 +10176,6 @@
           }
           return row;
         });
-        /* A leg of more than one day has a row a day and a Total, under a Day
-           column; a one-day leg is its one row of figures, with no Day column. */
-        const rows = days ? [...each.map((cells, n) => [String(n + 1), ...cells]), ['Total', ...total]] : [[...total]];
         // Each day's miles, for the quote calculator the trip opens, and the
         // leg's total, which Estimated miles follows.
         r.dayMiles = fig.dayMiles;
@@ -10189,32 +10193,7 @@
         drawDone();
         // The quote is priced from the miles a day, so its lines and price follow them.
         if (followLines()) refreshDirty();
-        const table = el('table', 'rux--data-table rux--data-table--xs');
-        const head = el('tr');
-        for (const h of [...(days ? ['Day'] : []), 'Miles', 'Drive', 'On duty', 'Less rest']) {
-          const th = el('th');
-          th.scope = 'col';
-          th.appendChild(el('div', 'rux--table-header-label', h));
-          head.appendChild(th);
-        }
-        const thead = el('thead');
-        thead.appendChild(head);
-        const tbody = el('tbody');
-        rows.forEach((cells, i) => {
-          const tr = el('tr', days && i === rows.length - 1 ? 'scheduler-route-total' : null);
-          /* A figure not known is the muted dash, and a day short of its
-             times is one too: the foot says which days need them. */
-          for (const c of cells) {
-            const td = el('td');
-            td.append(c === '—' || c === 'Needs times' || c === 'Check times' ? noFigure() : c);
-            tr.appendChild(td);
-          }
-          tbody.appendChild(tr);
-        });
-        table.append(thead, tbody);
-        const wrap = el('div', 'rux--data-table-content scheduler-summary__table');
-        wrap.appendChild(table);
-        summary.replaceChildren(times, ...actual, wrap, summaryFoot);
+        summary.replaceChildren(times, ...actual, summaryFoot);
 
         /* On duty waits on the times: one quiet line naming the days short
            of them, or the leg's on a one-day leg. */
@@ -10308,7 +10287,21 @@
         });
         routesSection = section(null, pair(pick, name));
       }
-      const summarySection = section('Summary', summaryLayer, routeMenu);
+      /* The trip sheet, the itinerary form's Detailed layout of this leg,
+         opens under the Summary as the customer quote opens under Billing's
+         Estimate, from the saved trip. */
+      const tripSheet = el('button', 'rux--btn rux--btn--tertiary rux--btn--sm rux--layout--size-sm', 'Preview and print trip sheet');
+      tripSheet.type = 'button';
+      tripSheet.addEventListener('click', () => {
+        if (editing?.creating || changed()) {
+          toast('info', 'Save the trip first', 'The trip sheet opens from the saved trip.');
+          return;
+        }
+        openTripForm({ form: 'driver-itinerary', layout: 'detailed', trip: editing.id, leg: r.routeId || r.leg }, tripSheet);
+      });
+      const summaryBody = el('div', 'rux--stack-vertical rux--stack-scale-3');
+      summaryBody.append(summaryLayer, tripSheet);
+      const summarySection = section('Summary', summaryBody, routeMenu);
       summarySection.classList.add('scheduler-panel-section--summary');
       panelRoute.append(
         ...(routesSection ? [routesSection] : []),
@@ -17477,13 +17470,15 @@
   }
 
   /* One of a trip's forms, on one bus and one driver's seat, as the address a
-     Departures line carries asks for it. It says it came from the trip's
+     Departures line carries asks for it, or a leg's, as the Route tab's trip
+     sheet asks for its own. It says it came from the trip's
      Forms, so the panel's Back reaches the trip's other forms. The head says
      Form until the form has drawn and names its own copy. */
-  function openTripForm({ form, layout, trip, assignment, driver } = {}, opener = null) {
+  function openTripForm({ form, layout, trip, leg, assignment, driver } = {}, opener = null) {
     if (!/^[a-z-]+$/.test(form ?? '')) return;
     const asks = new URLSearchParams({ form });
     if (layout) asks.set('layout', layout);
+    if (leg) asks.set('leg', leg);
     if (assignment) asks.set('assignment', assignment);
     if (driver) asks.set('driver', driver);
     if (trip) { asks.set('trip', trip); asks.set('from', 'forms'); }

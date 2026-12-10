@@ -518,32 +518,9 @@
 .rux--side-panel__actions-container .rux--action-set__action-button {
   padding-inline: var(--rux-spacing-04);
 }
-/* The Route tab's Summary has five columns, which at Carbon's 16px a side
-   and body size need 388px, more than the 307px its tile holds on a 375px
-   phone. A group in the editor's stack may be narrower than its widest line,
-   so the tile stays inside the panel; the table's cells keep 4px between them
-   and the tile's own inset at its two edges, in the label size, and a row
-   still too wide, as on a 320px phone, scrolls inside the tile rather than
-   pushing it out. */
+/* A group in the editor's stack may be narrower than its widest line, so a
+   tile in it stays inside the panel rather than pushing it out. */
 #scheduler-panel .rux--stack-vertical > .rux--layer-two { min-inline-size: 0; }
-.scheduler-summary__table { overflow-x: auto; }
-.scheduler-summary__table .rux--data-table :is(th, td) {
-  padding-inline: var(--rux-spacing-02);
-  font-size: var(--rux-label-01-font-size);
-}
-.scheduler-summary__table .rux--data-table .rux--table-header-label { font-size: var(--rux-label-01-font-size); }
-/* The table reads as the figures over it do: its headings are labels in the
-   figures' label weight, and its numbers are values in the primary text at
-   the body size. */
-.scheduler-summary__table .rux--data-table .rux--table-header-label { font-weight: var(--rux-label-01-font-weight); }
-.scheduler-summary__table .rux--data-table td {
-  color: var(--rux-text-primary);
-  font-size: var(--rux-body-compact-01-font-size);
-}
-.scheduler-summary__table .rux--data-table :is(th, td):first-child { padding-inline-start: var(--rux-layout-density-padding-inline-local); }
-.scheduler-summary__table .rux--data-table :is(th, td):last-child { padding-inline-end: var(--rux-layout-density-padding-inline-local); }
-/* The rows run without rules between them; the Total's weight sets it off. */
-.scheduler-summary__table .rux--data-table tbody td { border-block-end: 0; }
 
 /* Fields in a modal take `field-02`, as rux.css does for fields in a side
    panel. A modal is `rux--layer-one`, where `field-01` barely differs from the
@@ -1526,26 +1503,6 @@ a.scheduler-team-link__open:hover { text-decoration: underline; }
    overlap paints darker and the button reads a pixel smaller on every side
    than an enabled one beside it. Without the border each is one whole block. */
 .rux--side-panel__actions-container .rux--btn:disabled { border-color: transparent; }
-
-/* The Route summary's table keeps each figure on one line, and on a phone
-   takes Carbon's cell padding between columns down to 8px so its five
-   columns fit the tile.
-   Two classes, over Carbon's cell rules. */
-.scheduler-summary__table .rux--data-table th,
-.scheduler-summary__table .rux--data-table td { white-space: nowrap; }
-/* Its columns share the width evenly, so a leg's figures land in the same
-   places whether they are filled in or still dashes; a figure wider than its
-   share widens its column. */
-.scheduler-summary__table .rux--data-table { inline-size: 100%; }
-.scheduler-summary__table .rux--data-table th { inline-size: 20%; }
-@media (max-width: 41.98rem) {
-  .scheduler-summary__table .rux--data-table th,
-  .scheduler-summary__table .rux--data-table td { padding-inline: var(--rux-spacing-03); }
-  /* The first column keeps the tile's padding, in line with Start above it. */
-  .scheduler-summary__table .rux--data-table :is(th, td):first-child {
-    padding-inline-start: var(--rux-layout-density-padding-inline-local);
-  }
-}
 
 /* THE CALCULATOR IN THE BOARD'S PANEL IS THE PANEL'S CONTENT, not a page
    standing inside it. quote.js marks the page framed; it then takes the

@@ -3693,6 +3693,12 @@ a.scheduler-tip__go { text-decoration: none; }
   letter-spacing: var(--rux-label-01-letter-spacing);
   color: var(--rux-text-secondary);
 }
+/* Three to a row, the Route summary's Miles and Drive under Yard out and
+   Spot, 16px under the row above. */
+.scheduler-figures--rows {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 
 /* A list of records: tiles 8px apart, then the add. */
 .scheduler-list-body {
@@ -6700,30 +6706,15 @@ html[data-scheduler-takeover] {
    under the POs. */
 .scheduler-route-note { margin-block-start: var(--rux-spacing-03); }
 .scheduler-route-note[hidden] { display: none; }
-/* The Summary: the bus's times as figures, then a compact table of each
-   day's miles, drive and on duty, its total row in the heading weight. */
-.scheduler-route-total td { font-weight: var(--rux-heading-compact-01-font-weight); }
-/* The Summary is one tile: the figures in its padding, then the table 16px
-   under them, under a rule as Billing's status is, and flush with the tile's
-   sides, their padding taken back by Carbon's own tile padding variable. The
-   tile's padding stays under it, so its last row clears the corners a theme
-   rounds. */
+/* The Summary is one tile, its figures in its padding. */
 .scheduler-summary { overflow: hidden; }
-.scheduler-summary__table {
-  margin: var(--rux-spacing-05) calc(-1 * var(--rux-spacing-05)) 0;
-  padding-block-start: var(--rux-spacing-03);
-  border-block-start: 1px solid var(--rux-border-subtle);
-}
-/* Billing's Summary ends in its status, under a rule run to the tile's sides
-   as the table's top is, and 16px either side of it. */
+/* A Summary ends in its notes, Billing's in its status, under a rule run to
+   the tile's sides and 16px either side of it. */
 .scheduler-summary__foot {
   margin: var(--rux-spacing-05) calc(-1 * var(--rux-spacing-05)) 0;
   padding: var(--rux-spacing-05) var(--rux-spacing-05) 0;
   border-block-start: 1px solid var(--rux-border-subtle);
 }
-/* Under the Route table the foot's rule sits 8px below the last row, as the
-   table's own rule sits 8px above its headings. */
-.scheduler-summary__table + .scheduler-summary__foot { margin-block-start: var(--rux-spacing-03); }
 /* What is left, 8px under the status in the foot. */
 .scheduler-summary__note { margin: var(--rux-spacing-03) 0 0; }
 .scheduler-summary__note[hidden] { display: none; }

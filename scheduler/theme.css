@@ -106,6 +106,23 @@
   --scheduler-tile-hover: var(--rux-layer-accent-hover-01);
   --scheduler-tile-selected: var(--rux-layer-accent-active-01);
 }
+/* TODAY'S MARK, a fill and the ink on it: the brand blue in its on-colour
+   words, and the primary text in the page's own ink where a theme keeps
+   colour for statuses. The board's today and the editor's open tab both wear
+   it, so the tab you are on reads as the day you are on does. */
+:root,
+[data-theme] {
+  --scheduler-today-fill: var(--rux-background-brand);
+  --scheduler-today-ink: var(--rux-text-on-color);
+}
+[data-theme="rux-dark"] {
+  --scheduler-today-fill: var(--rux-text-primary);
+  --scheduler-today-ink: var(--rux-background);
+}
+[data-theme="rux-100"] {
+  --scheduler-today-fill: var(--rux-text-primary);
+  --scheduler-today-ink: var(--rux-text-inverse);
+}
 /* The bus head's readings, bus-head.js's: the primary ink while normal,
    the status palette's warning when low or idling too long and its error
    when critical, and its green for a moving bus's speed. */
@@ -410,9 +427,7 @@
   --scheduler-band-surface: var(--rux-background);
 }
 /* Carbon paints a side panel's body, head and foot with layer-01 by name
-   rather than through `--rux-layer`, as overrides.css paints the editor's
-   sticky tab strip, so they are pointed at it here. */
-[data-theme="rux-dark"] #scheduler-panel-body .rux--tabs,
+   rather than through `--rux-layer`, so they are pointed at it here. */
 [data-theme="rux-dark"] :is(.scheduler-trip, .scheduler-viewer) .rux--side-panel,
 [data-theme="rux-dark"] :is(.scheduler-trip, .scheduler-viewer) .rux--side-panel :is(.rux--side-panel__header, .rux--side-panel__title, .rux--side-panel__subtitle-text, .rux--side-panel__action-toolbar, .rux--side-panel__actions-container) {
   background-color: var(--rux-layer);
@@ -1226,15 +1241,15 @@
 [data-theme="rux-dark"] .scheduler-day--today .scheduler-day__num {
   padding-inline: var(--rux-spacing-03);
   border-radius: 0;
-  background: var(--rux-text-primary);
-  color: var(--rux-background);
+  background: var(--scheduler-today-fill);
+  color: var(--scheduler-today-ink);
   line-height: 1.5rem;
 }
 [data-theme="rux-dark"] .scheduler-avail__days > .scheduler-avail__day--today {
   display: grid;
   place-items: center;
   background: var(--scheduler-band-surface);
-  color: var(--rux-background);
+  color: var(--scheduler-today-ink);
 }
 [data-theme="rux-dark"] .scheduler-avail__day--today .scheduler-avail__letter {
   display: grid;
@@ -1242,7 +1257,7 @@
   inline-size: 1.375rem;
   block-size: 1.375rem;
   border-radius: 0;
-  background: var(--rux-text-primary);
+  background: var(--scheduler-today-fill);
   line-height: 1;
 }
 /* Rux 100's menus and calendars are Geist's menu material, Background 1,
@@ -1435,7 +1450,6 @@
 }
 /* Carbon paints a side panel's body, head and foot with layer-01 by name
    rather than through `--rux-layer`, so they are pointed at it here. */
-[data-theme="rux-100"] #scheduler-panel-body .rux--tabs,
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer) .rux--side-panel,
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer) .rux--side-panel :is(.rux--side-panel__header, .rux--side-panel__title, .rux--side-panel__subtitle-text, .rux--side-panel__action-toolbar, .rux--side-panel__actions-container) {
   background-color: var(--rux-layer);
@@ -1652,14 +1666,14 @@
 [data-theme="rux-100"] .scheduler-day--today .scheduler-day__num {
   padding-inline: var(--rux-spacing-03);
   border-radius: 999px;
-  background: var(--rux-text-primary);
-  color: var(--rux-text-inverse);
+  background: var(--scheduler-today-fill);
+  color: var(--scheduler-today-ink);
 }
 [data-theme="rux-100"] .scheduler-avail__days > .scheduler-avail__day--today {
   display: grid;
   place-items: center;
   background: var(--scheduler-band-surface);
-  color: var(--rux-text-inverse);
+  color: var(--scheduler-today-ink);
 }
 [data-theme="rux-100"] .scheduler-avail__day--today .scheduler-avail__letter {
   display: grid;
@@ -1667,6 +1681,6 @@
   inline-size: 1.25rem;
   block-size: 1.25rem;
   border-radius: 50%;
-  background: var(--rux-text-primary);
+  background: var(--scheduler-today-fill);
   line-height: 1;
 }

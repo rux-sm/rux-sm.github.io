@@ -424,19 +424,23 @@
 #scheduler-panel-body .rux--tab--list {
   flex: 1 1 auto;
 }
-/* The contained tabs stand side by side with no rule between them and no
-   line over the selected one, both of which Carbon draws as the tab's
-   shadow; the selected tab is marked by its fill, the panel's, and its
-   heavier words. */
-#scheduler-panel-body .rux--tabs--contained .rux--tabs__nav-item,
-#scheduler-panel-body .rux--tabs--contained .rux--tabs__nav-item.rux--tabs__nav-item--selected {
+/* THE TAB ROW IS THE BOARD'S DAY BAND: the tabs stand clear on the strip's
+   band surface, with no rule between them and no line over the selected
+   one, both of which Carbon draws as the tab's shadow, and the tab you are
+   on wears today's mark, `--scheduler-today-fill`, as the day you are on does.
+   Carbon's hover still lights a tab under the pointer. */
+#scheduler-panel-body .rux--tabs--contained .rux--tabs__nav-item {
   box-shadow: none;
 }
-/* Gray 110 draws a 2px line along the selected tab's top in the brand blue,
-   the colour of today on the board, so the tab you are on reads as chosen
-   rather than as a gap in the grey row. */
-[data-theme="g110"] #scheduler-panel-body .rux--tabs--contained .rux--tabs__nav-item.rux--tabs__nav-item--selected {
-  box-shadow: inset 0 2px 0 var(--rux-background-brand);
+#scheduler-panel-body .rux--tabs--contained .rux--tabs__nav-item:not(.rux--tabs__nav-item--selected, :hover) {
+  background-color: transparent;
+}
+#scheduler-panel-body .rux--tabs--contained .rux--tabs__nav-item.rux--tabs__nav-item--selected {
+  box-shadow: none;
+  background-color: var(--scheduler-today-fill);
+}
+#scheduler-panel-body .rux--tabs--contained .rux--tabs__nav-item--selected :is(.rux--tabs__nav-item-label, .scheduler-tab-done svg) {
+  color: var(--scheduler-today-ink);
 }
 /* Billing has a second, local tab strip inside the editor's sticky outer
    strip. Keep the local strip in the document flow and give its views the
@@ -486,8 +490,9 @@
 .rux--date-picker--range .rux--date-picker-container { justify-content: flex-start; }
 
 /* The tab strip sticks under the panel's sticky header while the form
-   scrolls, as Design's `frame-sticky`, with its shadow once fields pass
-   under it. It has an opaque surface and a z-index so fields pass under it,
+   scrolls, as Design's `frame-sticky`, and is glass as the day band is: the
+   band's surface, and once fields pass under it Design's `frame-translucent`
+   over a blur of them, with its shadow. Its z-index holds fields under it,
    while the date picker's calendar still opens over it. Negative margins and
    `inline-size: auto` run it edge to edge across `__inner-content`'s padding.
    The 16px gap under the tabs is half the strip's own bottom padding, so
@@ -497,13 +502,14 @@
    strip's part, because the tabs stretch to the strip's content box. */
 #scheduler-panel-body .rux--tabs {
   z-index: 3;
-  background: var(--rux-layer-01);
+  --frame-translucent-color: var(--scheduler-band-surface);
   margin-inline: calc(-1 * var(--rux-spacing-05));
   inline-size: auto;
   padding-block-end: var(--rux-spacing-03);
   block-size: calc(var(--rux-layout-size-height) + var(--rux-spacing-03));
   max-block-size: none;
 }
+:where(#scheduler-panel-body) > .rux--tabs { background-color: var(--scheduler-band-surface); }
 /* The tab opens 8px under the strip, the rest of the gap, and ends 48px
    above the actions with `__inner-content`'s own 16px, the spacer Carbon's
    form pattern puts between the last input and the button group. */

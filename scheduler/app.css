@@ -443,7 +443,7 @@
    its own words at 4.5 or more; Rux dark and Rux 100 mark it their own way
    in theme.css. Every other day is the same, weekends included. data.js
    also sets `aria-current="date"` on the cell. */
-.scheduler-day--today { background: var(--rux-background-brand); color: var(--rux-text-on-color); }
+.scheduler-day--today { background: var(--scheduler-today-fill); color: var(--scheduler-today-ink); }
 
 /* ── Bus column ─────────────────────────────────────────────────────────────
    Each bus's head, sticky on the left: on a phone's board the narrow column

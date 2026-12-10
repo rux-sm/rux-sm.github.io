@@ -30,24 +30,23 @@ is said again on the trainer card.
   "No save yet". Chosen, the middle says to play it from the Library to
   start one, and the boxes are not shown.
 - **The saves under a chosen game are its cards:** the one in use, then
-  those out, by name, newest first, as `R.carry.cardsFor` gives them. A
-  card in the bin is not listed. One with a note shows it under its name.
+  those out, newest first, read from `emu_cards` and the files under
+  `cards/` through `R.data`, since `R.carry` is only there with a helper.
+  A card in the bin is not listed. One with a note shows it under its name.
 - **A game whose saves Supabase cannot open is listed as not readable,**
   as a save is now.
+- **A save picked that is not in use is opened where it is,** its files
+  under `cards/<id>/` read and written by the page, so the save in use is
+  not touched and it works on a phone, where no helper swaps saves. Save
+  keeps the card as it stood among its copies before writing it, as every
+  write keeps the save first.
 - **On a phone the games stay one row across,** cover and name, and the
   chosen game's saves are a menu from its tile, because a list under a
   tile does not fit a row across.
 
 ## Questions
 
-- **A save picked that is not in use: is it opened where it is, or put in
-  use first?** Opened where it is, the page reads and writes the card's
-  own files under `cards/<id>/`, the save in use is not touched, and it
-  works on the phone, where no helper can swap saves; the card as it
-  stood is kept as a copy before Save writes it. Put in use first, the
-  page swaps it in as the Library's Save list does, which needs this Mac
-  and its emulator closed, and then opens it as now. Recommended: opened
-  where it is.
+None open.
 
 ## Tasks
 
@@ -55,8 +54,7 @@ is said again on the trainer card.
       order above, its cover, name and line, a game with no save faded;
       the trainer card without the game and time.
 - [ ] Under the chosen game, its saves, the one in use ticked; picking
-      one opens it as the question's answer says, and a Save writes the
-      save that is open.
+      one opens it where it is, and a Save writes the save that is open.
 - [ ] On a phone, the chosen game's saves as a menu from its tile.
 - [ ] Check in Chrome on :8641 with Platinum's three saves, a game with
       no save, and a trade between two saves; then move the left pane's

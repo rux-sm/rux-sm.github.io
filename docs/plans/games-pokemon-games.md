@@ -50,7 +50,6 @@ None open.
 
 ## Tasks
 
-- [ ] Save a change to a save that is out, and trade between a save that
-      is out and another game's, each checked in Chrome on :8641 against
-      Supabase's rows; then move the left pane's decisions into
-      `games-pokemon.md` and delete this plan.
+- [ ] Trade between a save that is out and another game's, checked in
+      Chrome on :8641 against Supabase's rows; then move the left pane's
+      decisions into `games-pokemon.md` and delete this plan.

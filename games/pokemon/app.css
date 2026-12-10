@@ -22,11 +22,23 @@
   .games-pk-picker .games-list { padding-inline-end: var(--rux-spacing-05); white-space: nowrap; }
 }
 
-/* THE BOXES stand in the middle of their pane, each as wide as its six
-   slots, or as the pane where that is narrower. */
-.games-pk-boxes { display: grid; grid-template-columns: minmax(0, max-content); justify-content: center; gap: var(--rux-spacing-06); padding-block-start: var(--rux-spacing-03); }
+/* TWO PANES OF ONE WIDTH stand beside the games, the save's and the
+   bank's, each the Library's pane: a strip for the Pokémon picked in it,
+   then its box, as wide as six slots or as the pane where that is
+   narrower, in the pane's middle. Under 56rem the save's stands over the
+   bank's. */
+.games-games.games-pk-panes { background: none; border: 0; }
+.games-pk-boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--rux-spacing-05); }
 .games-pk-boxes[hidden] { display: none; }
-.games-pk-box { min-inline-size: 0; }
+.games-pk-pane { --games-pk-box: calc(6 * 4.75rem + 5 * var(--rux-spacing-02)); min-inline-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-03); padding: var(--rux-spacing-05); background: var(--rux-layer-01); border: var(--games-tile-edge, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
+.games-pk-pane > .games-pk-box__head, .games-pk-pane > .games-pk-box__grid { inline-size: 100%; max-inline-size: var(--games-pk-box); margin-inline: auto; }
+@media (max-width: 55.98rem) { .games-pk-boxes { grid-template-columns: minmax(0, 1fr); } .games-pk-pane { padding: var(--rux-spacing-03); } }
+/* THE STRIP, one height whatever it holds so the box under it keeps its
+   place: the Pokémon picked in its pane, else on a phone the save's
+   trainer, else a line asking for one. What does not fit scrolls. */
+.games-pk-strip { block-size: 10rem; overflow-y: auto; overscroll-behavior-y: contain; background: var(--rux-layer-02); border-radius: var(--frame-radius-item, 0px); }
+.games-pk-strip__ask { display: grid; place-items: center; block-size: 100%; margin: 0; color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
+.games-pk-strip--mon .games-pk-strip__ask, .games-pk-strip--card .games-pk-strip__ask, .games-pk-strip:not(.games-pk-strip--mon) .games-pk-mon { display: none; }
 /* A box's head: whose it is, its name between two arrows, how many it
    holds and its options. */
 .games-pk-box__head { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; block-size: var(--games-head); }
@@ -62,7 +74,7 @@ button.games-pk-slot--awaited { cursor: pointer; }
 /* A picture, its empty edges cut away, is shown at twice its size, so
    every Pokémon's pixels are the same size and a big Pokémon stands bigger
    than a small one; one too big for its slot shrinks to fit it. */
-.games-pk-slot img, .games-pk-card__party img { display: block; inline-size: calc(var(--games-pk-w) * 2px); block-size: calc(var(--games-pk-h) * 2px); max-inline-size: 90%; max-block-size: 90%; object-fit: contain; image-rendering: pixelated; }
+.games-pk-slot img { display: block; inline-size: calc(var(--games-pk-w) * 2px); block-size: calc(var(--games-pk-h) * 2px); max-inline-size: 90%; max-block-size: 90%; object-fit: contain; image-rendering: pixelated; }
 /* A Pokémon whose picture Supabase does not hold is its name. */
 .games-pk-slot__name { max-inline-size: 100%; padding-inline: var(--rux-spacing-02); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
 /* Not accepted by the games: the warning mark at the slot's corner. */
@@ -89,8 +101,8 @@ button.games-pk-slot--awaited { cursor: pointer; }
    and the name alone, as the rows across the top are, a game with no save
    is left out and the tile opens the menu. */
 .games-pk-games { display: flex; flex-direction: column; gap: var(--rux-spacing-02); }
-.games-pk-game { display: grid; grid-template-columns: calc(var(--rux-spacing-03) * 2 + 3.5rem) minmax(0, 1fr); grid-template-rows: 1fr 1fr; background: var(--rux-layer-02); }
-.games-pk-game > .games-pk-save { grid-area: 1 / 1 / -1 / -1; gap: calc(var(--rux-spacing-03) * 2); padding: var(--rux-spacing-03); }
+.games-pk-game { display: grid; grid-template-columns: calc(var(--rux-spacing-03) * 2 + 3.5rem) minmax(0, 1fr); grid-template-rows: 1fr 1fr auto; background: var(--rux-layer-02); }
+.games-pk-game > .games-pk-save { grid-area: 1 / 1 / 3 / -1; gap: calc(var(--rux-spacing-03) * 2); padding: var(--rux-spacing-03); }
 @media (min-width: 56rem) {
   .games-pk-game:not(.games-pk-game--none) > .games-pk-save .games-row__main { align-self: stretch; grid-template-rows: 1fr 1fr; margin-block: calc(var(--rux-spacing-03) * -1); }
   .games-pk-game:not(.games-pk-game--none) > .games-pk-save :is(.games-list__name, .games-pk-game__shown) { display: flex; align-items: center; }
@@ -130,40 +142,67 @@ button.games-pk-slot--awaited { cursor: pointer; }
 .games-pk-foot { display: grid; place-items: center; color: var(--rux-icon-secondary); }
 .games-pk-foot img { image-rendering: pixelated; }
 
-/* THE CHOSEN POKÉMON, three times its size on the pane, then whether the
-   games accept it, with each reason they would not under it. */
-.games-pk-mon__art { display: grid; place-items: center; padding-block: var(--rux-spacing-05); }
-.games-pk-mon__art:empty { padding-block: 0 var(--rux-spacing-03); }
-.games-pk-mon__art img { inline-size: 12.75rem; block-size: 10.5rem; image-rendering: pixelated; }
-.games-pk-mon__legal { display: flex; align-items: flex-start; gap: var(--rux-spacing-03); margin: 0 var(--rux-spacing-05) var(--rux-spacing-05); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
+/* THE POKÉMON IN THE STRIP: its picture in a well of the pane's colour at
+   the left, at twice its size as in a slot; beside it its name and level with its buttons,
+   whether the games accept it, with each reason they would not, and its
+   facts in two columns; its moves at the right. A living dex's forms and
+   where to find a Pokémon stand in place of the moves. */
+.games-pk-mon { display: grid; grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 9rem); align-items: start; gap: 0 var(--rux-spacing-05); padding: var(--rux-spacing-04); }
+.games-pk-mon__art, .games-pk-mon__main { grid-row: span 2; }
+.games-pk-mon__moves, .games-pk-mon__dex { grid-column: 3; min-inline-size: 0; }
+.games-pk-mon__dex + .games-pk-mon__dex { margin-block-start: var(--rux-spacing-04); }
+/* A strip under 30rem wide, as on a phone: the moves, two by two, and the
+   dex's lists go under the picture and the facts, and the facts are one
+   column. */
+.games-pk-strip { container-type: inline-size; }
+@container (max-width: 29.98rem) {
+  .games-pk-mon { gap: var(--rux-spacing-04); grid-template-columns: 6rem minmax(0, 1fr); }
+  .games-pk-mon__art, .games-pk-mon__main { grid-row: auto; }
+  .games-pk-mon__moves, .games-pk-mon__dex { grid-column: 1 / -1; }
+  .games-pk-mon__move-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .games-pk-mon__facts { grid-template-columns: max-content minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
+  .games-pk-mon__dex + .games-pk-mon__dex { margin-block-start: 0; }
+}
+.games-pk-mon__art { display: grid; place-items: center; inline-size: 6rem; block-size: 6rem; background: var(--rux-layer-01); overflow: hidden; }
+.games-pk-mon__art img { display: block; inline-size: calc(var(--games-pk-w) * 2px); block-size: calc(var(--games-pk-h) * 2px); max-inline-size: 90%; max-block-size: 90%; object-fit: contain; image-rendering: pixelated; }
+.games-pk-mon__main { display: grid; gap: var(--rux-spacing-02); min-inline-size: 0; }
+.games-pk-mon__head { display: flex; align-items: center; gap: var(--rux-spacing-02); min-inline-size: 0; }
+.games-pk-mon__name { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-heading-compact-01-font-size); line-height: var(--rux-heading-compact-01-line-height); letter-spacing: var(--rux-heading-compact-01-letter-spacing); font-weight: var(--rux-heading-compact-01-font-weight); color: var(--rux-text-primary); }
+.games-pk-mon__level { margin-inline-start: var(--rux-spacing-03); color: var(--rux-text-secondary); font-weight: var(--rux-body-compact-01-font-weight); }
+.games-pk-mon__out { display: flex; }
+.games-pk-mon__out[hidden], .games-pk-mon__about[hidden], .games-pk-mon__moves[hidden], .games-pk-mon__dex[hidden] { display: none; }
+.games-pk-mon__legal { display: flex; align-items: flex-start; gap: var(--rux-spacing-03); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
 .games-pk-mon__legal[hidden] { display: none; }
-.games-pk-mon__legal svg { flex: none; margin-block-start: .125rem; fill: var(--rux-support-success); }
+.games-pk-mon__legal svg { flex: none; inline-size: 1rem; block-size: 1rem; fill: var(--rux-support-success); }
 .games-pk-mon__legal--no svg { fill: var(--rux-support-warning); }
 .games-pk-mon__why { margin: var(--rux-spacing-02) 0 0; padding: 0; list-style: none; color: var(--rux-text-secondary); }
-.games-pk-mon__facts { padding-block-end: var(--rux-spacing-05); }
-.games-pk-mon__moves { list-style: none; margin: 0; padding: 0 var(--rux-spacing-05) var(--rux-spacing-05); display: grid; gap: var(--rux-spacing-03); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
+/* Facts, a name in the secondary text's colour beside what it is, in two
+   columns read down; the trainer's in the game's tile in one. */
+.games-pk-mon__facts, .games-pk-told { display: grid; gap: var(--rux-spacing-01) var(--rux-spacing-04); margin: 0; font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
+.games-pk-mon__facts { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); grid-template-rows: repeat(4, auto); grid-auto-flow: column; }
+.games-pk-told { grid-template-columns: max-content minmax(0, 1fr); }
+.games-pk-mon__facts > .games-about__row { grid-column: span 2; }
+.games-pk-mon__dex .games-pk-mon__facts { grid-template-columns: max-content minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
+.games-pk-mon__dex-h { margin-block-end: var(--rux-spacing-02); color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); font-weight: var(--rux-heading-compact-01-font-weight); }
+.games-pk-mon__move-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--rux-spacing-02); }
+.games-pk-mon__move-list li { padding: var(--rux-spacing-02) var(--rux-spacing-03); background: var(--rux-layer-01); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
 
 /* WHAT SAVE WILL CHANGE: a row for each change, the Pokémon's name and
    where it goes, and no more rows than fit the dialog. */
 /* The moves an evolution by trade offers, under the moves it knows. */
-.games-pk-learn { display: grid; gap: var(--rux-spacing-05); padding: 0 var(--rux-spacing-05) var(--rux-spacing-05); }
+.games-pk-learn { display: grid; gap: var(--rux-spacing-05); }
 .games-pk-learn__go { display: flex; justify-content: flex-end; }
 .games-pk-changes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--rux-spacing-03); max-block-size: 40vh; overflow-y: auto; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 .games-pk-changes li { display: flex; justify-content: space-between; gap: var(--rux-spacing-05); }
 
 
-/* THE EDITOR, in the pane in place of the facts: Edit at the end of the
-   pane's title, then a field a row, the stats a small table of each
-   stat's name over its value, its IV and its EV, and Cancel and Done at its foot. */
-.games-pk-mon__edit { flex: none; margin-inline-end: var(--rux-spacing-03); }
-.games-pk-edit { display: grid; gap: var(--rux-spacing-05); padding: 0 var(--rux-spacing-05) var(--rux-spacing-05); }
-.games-pk-edit[hidden] { display: none; }
+/* THE EDITOR, a dialog from Edit in the strip: a field a row, the stats a
+   small table of each stat's name over its value, its IV and its EV. */
 .games-pk-edit__fields { display: grid; gap: var(--rux-spacing-05); }
 .games-pk-edit__stats { display: grid; grid-template-columns: minmax(0, 1fr) 3.5rem 4rem; align-items: center; gap: var(--rux-spacing-03); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 .games-pk-edit__stat { display: grid; min-inline-size: 0; }
 .games-pk-edit__stat-head { color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
 .games-pk-edit__note:empty { display: none; }
-.games-pk-edit__go { display: flex; justify-content: flex-end; gap: var(--rux-spacing-03); }
 
 /* THE BAG: money beside the pocket shown, the pocket's items a row each,
    its name, how many and a button to take it out, and under them an item
@@ -173,8 +212,6 @@ button.games-pk-slot--awaited { cursor: pointer; }
 .games-pk-bag__item { display: grid; grid-template-columns: minmax(0, 1fr) 5rem auto; align-items: center; gap: var(--rux-spacing-03); }
 .games-pk-bag__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 .games-pk-bag__add { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--rux-spacing-03); }
-.games-pk-mon__out { display: flex; flex-wrap: wrap; gap: var(--rux-spacing-03); margin: 0 var(--rux-spacing-05) var(--rux-spacing-05); }
-.games-pk-mon__out[hidden] { display: none; }
 .games-pk-trainer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--rux-spacing-05); }
 .games-pk-dex__head { display: flex; align-items: center; gap: var(--rux-spacing-03); }
 .games-pk-dex__head p { flex: 1; margin: 0; }
@@ -182,20 +219,17 @@ button.games-pk-slot--awaited { cursor: pointer; }
 .games-pk-dex__row { display: grid; grid-template-columns: minmax(0, 1fr) 9rem; align-items: center; gap: var(--rux-spacing-03); }
 .games-pk-dex__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 
-/* The trainer card: the player beside the trainer's lines, the party in
-   two rows of three, then a row of badges, a game of sixteen in two. The
-   player and the party stand in a form field's colour on the card's layer,
-   as the slots do on the pane. */
-.games-pk-card { display: grid; gap: var(--rux-spacing-05); margin: 0 var(--rux-spacing-05) var(--rux-spacing-05); padding: var(--rux-spacing-05); background: var(--rux-layer-02); }
+/* THE TRAINER: in the chosen game's tile, under its name and save, its
+   facts then its badges, a game of sixteen in two rows; on a phone in the
+   save's strip, the player in a well of the pane's colour beside the facts. */
+.games-pk-game__trainer { display: none; }
+@media (min-width: 56rem) { .games-pk-game__trainer { grid-area: 3 / 1 / 4 / -1; display: grid; gap: var(--rux-spacing-04); padding: 0 var(--rux-spacing-03) var(--rux-spacing-04); } }
+.games-pk-card { display: grid; gap: var(--rux-spacing-04); padding: var(--rux-spacing-04); }
 .games-pk-card[hidden] { display: none; }
 .games-pk-card__top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--rux-spacing-05); }
-.games-pk-card__player { display: grid; place-items: center; inline-size: 6rem; block-size: 6rem; background: var(--rux-field-03); overflow: hidden; }
+.games-pk-card__player { display: grid; place-items: center; inline-size: 6rem; block-size: 6rem; background: var(--rux-layer-01); overflow: hidden; }
 .games-pk-card__player img, .games-pk-card__player canvas { display: block; image-rendering: pixelated; }
 .games-pk-card__player img { max-inline-size: 100%; max-block-size: 100%; }
-.games-pk-card__lines { display: grid; gap: var(--rux-spacing-02); min-inline-size: 0; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
-.games-pk-card__gender { margin-inline-start: var(--rux-spacing-03); color: var(--rux-text-secondary); font-weight: var(--rux-body-compact-01-font-weight); }
-.games-pk-card__party { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rux-spacing-02); }
-.games-pk-card__party li { aspect-ratio: 1; display: grid; place-items: center; background: var(--rux-field-03); overflow: hidden; }
 .games-pk-card__badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); justify-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-02); }
 .games-pk-card__badges img { display: block; inline-size: 100%; max-inline-size: 1.5rem; block-size: auto; aspect-ratio: 1; object-fit: contain; }
 .games-pk-card__badge--no { filter: grayscale(1); opacity: .25; }

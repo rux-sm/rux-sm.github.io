@@ -126,21 +126,19 @@
   const nameOf = p => (p.egg ? 'Egg' : p.nickname && p.nickname.toLowerCase() !== p.name.toLowerCase() ? p.nickname : p.name);
   // The picture, or what stands for it: `none()` makes that, and takes the
   // picture's place if Supabase holds none or it does not arrive. A
-  // picture stands at the foot of its 68 by 56, so a slot shows it with
-  // its empty edges cut away, in the slot's middle; `whole` keeps it as
-  // drawn, at the size the chosen Pokémon's art is shown.
-  const face = (p, none, whole = false) => {
-    const url = whole ? pictureOf(p) : pictureOf(p)?.then(R.trim);
+  // picture stands at the foot of its 68 by 56, so it is shown with its
+  // empty edges cut away, in the middle of its slot or well.
+  const face = (p, none) => {
+    const url = pictureOf(p)?.then(R.trim);
     if (!url) return none();
     const img = el('img');
     img.alt = '';
-    if (whole) { img.width = 68; img.height = 56; }
     img.decoding = 'async';
     img.draggable = false;
     const gone = () => img.replaceWith(none());
     img.addEventListener('error', gone);
     // A cut picture tells app.css its size, which it zooms by.
-    if (!whole) img.addEventListener('load', () => {
+    img.addEventListener('load', () => {
       img.style.setProperty('--games-pk-w', img.naturalWidth);
       img.style.setProperty('--games-pk-h', img.naturalHeight);
     });
@@ -390,7 +388,9 @@
     pick.setAttribute('aria-label', `${game}’s save, ${lead.name}`);
     pick.append(el('span', 'games-pk-game__name', lead.name), icon('#i-chevron--down', 16));
     pick.addEventListener('click', () => openSavesMenu(its, pick));
-    li.append(pick);
+    const trainer = el('div', 'games-pk-game__trainer');
+    trainer.append(...trainerParts());
+    li.append(pick, trainer);
     return li;
   }
   const drawSaves = () => $('games-pk-saves').replaceChildren(...listed.map(gameRow));
@@ -398,6 +398,7 @@
   // 56rem the chosen game's tile opens it, as the games are one row across
   // there.
   const narrow = window.matchMedia('(max-width: 55.98rem)');
+  narrow.addEventListener('change', () => { if (chosen) drawMon(); });
   function openSavesMenu(its, trigger) {
     const menu = $('games-pk-box-menu');
     if (window.Rux.menu.isOpen(menu) && menu.dataset.side === its[0].game) { window.Rux.menu.close(menu); return; }
@@ -1244,8 +1245,6 @@
     const [name, art, legal, about, moves] = ['games-pk-name', 'games-pk-art', 'games-pk-legal', 'games-pk-about', 'games-pk-moves'].map($);
     // The fields stay as they are typed while the Pokémon they edit is the chosen one.
     if (editing && !(p && picked.side === 'save' && editing.box === stop && editing.slot === picked.slot)) editing = null;
-    const form = $('games-pk-edit');
-    form.hidden = !editing;
     const go = $('games-pk-edit-go');
     go.hidden = Boolean(editing) || !p || picked.side !== 'save' || Boolean(p.locked);
     const banked = !go.hidden && arrived.has(hex(chosen.open.read(stop, picked.slot)));
@@ -1253,19 +1252,15 @@
     if (p) go.title = banked ? 'It is the bank’s until Save. Save, then edit it.' : `Edit ${nameOf(p)}`;
     legal.hidden = about.hidden = moves.hidden = !p;
     $('games-pk-out').hidden = !p || Boolean(editing) || !p.species;
-    if (editing) about.hidden = moves.hidden = true;
-    $('games-pk-forms').hidden = $('games-pk-where').hidden = $('games-pk-card').hidden = true;
+    $('games-pk-forms').hidden = $('games-pk-where').hidden = true;
     paneDrawn += 1;
+    placeMon(awaited ? 'bank' : p ? picked.side : null);
+    drawCard();
     if (awaited) { drawAwaited(); return; }
-    if (!p && chosen) { drawCard(); return; }
-    if (!p) {
-      name.textContent = 'No Pokémon';
-      art.replaceChildren(el('p', 'games-row__sub', 'These boxes are empty.'));
-      return;
-    }
-    name.textContent = nameOf(p);
+    if (!p) return;
+    name.replaceChildren(nameOf(p), ...(p.egg ? [] : [el('span', 'games-pk-mon__level', `Lv ${p.level}`)]));
     // With no picture the pane starts at the verdict: its head already says the name.
-    art.replaceChildren(face(p, () => document.createDocumentFragment(), true));
+    art.replaceChildren(face(p, () => document.createDocumentFragment()));
 
     legal.className = `games-pk-mon__legal${p.legal ? '' : ' games-pk-mon__legal--no'}`;
     const verdict = el('div', '', p.legal ? 'The games accept it' : 'The games would not accept it');
@@ -1280,25 +1275,26 @@
     const row = picked.side === 'bank' ? shown.bank[picked.slot] : null;
     const read = row ? null : chosen.open.detail(stop, picked.slot);
     const f = row ? row.facts : read.error ? null : read;
-    const rows = [['Species', p.name], p.egg ? null : ['Level', String(p.level)]];
+    // In a living dex its species' forms stand in place of where it was
+    // met, where it came from and its moves.
+    const dex = Boolean(row && bank.dex && !bank.dex.forms && !p.egg);
+    const rows = [nameOf(p) === p.name ? null : ['Species', p.name]];
     if (f) {
       rows.push(f.nature && ['Nature', f.nature], f.ability && ['Ability', f.ability], f.item && ['Item', f.item],
-        ['Trainer', `${f.trainer}, ${f.id}`],
-        f.met && ['Met', f.metLevel ? `${f.met}, at level ${f.metLevel}` : f.met],
-        f.from && ['From', f.from]);
+        ['Trainer', `${f.trainer}, ${f.id}`]);
+      if (!dex) rows.push(f.met && ['Met', f.metLevel ? `${f.met}, at level ${f.metLevel}` : f.met], f.from && ['From', f.from]);
     }
-    if (row) rows.push(['Kept from', row.game]);
+    if (row && !dex) rows.push(['Kept from', row.game]);
     $('games-pk-facts').replaceChildren(...rows.filter(Boolean).map(([k, v]) => fact(k, v)));
-    const known = f?.moves ?? [];
-    moves.hidden = Boolean(editing) || !known.length;
+    const known = dex ? [] : f?.moves ?? [];
+    moves.hidden = !known.length;
     $('games-pk-moves-list').replaceChildren(...known.map(m => el('li', '', m)));
     drawLearn(p, banked);
-    if (row && bank.dex && !bank.dex.forms && !p.egg) drawForms(p.species);
+    if (dex) drawForms(p.species);
   }
 
-  // THE TRAINER CARD of the save chosen while no Pokémon is: the player,
-  // the trainer's lines, the party and the badges. Each game's player, a
-  // boy's then a girl's, by the names the nightly scan keeps them under:
+  // THE TRAINER, in the chosen game's tile and on a phone in the save's
+  // strip. Each game's player, a boy's then a girl's, by the names the nightly scan keeps them under:
   // `walk_` where the game's own walking sheet is kept, else `trainer_`.
   const PLAYERS = {
     Red: ['red-gen1'], Blue: ['red-gen1'], Yellow: ['red-gen1'], Gold: ['ethan-gen2'], Silver: ['ethan-gen2'], Crystal: ['ethan-gen2', 'kris-gen2'],
@@ -1333,49 +1329,58 @@
     img.src = address;
   }));
 
-  function drawCard() {
+  // The trainer's facts: name, ID, time played, money and the Pokédex,
+  // then the badges, earned ones in colour.
+  function trainerParts() {
     const t = chosen.open.trainer();
     const c = chosen.open.card();
-    const name = $('games-pk-name');
-    name.replaceChildren(t.name);
-    if (t.gender != null) name.append(el('span', 'games-pk-card__gender', t.gender ? '♀' : '♂'));
-    $('games-pk-art').replaceChildren();
-    const player = el('div', 'games-pk-card__player');
-    const told = el('div', 'games-pk-card__lines');
-    told.append(...[`ID ${String(t.id).padStart(5, '0')}`, `Played ${time(chosen.info)}`,
-      c.money != null && `₽${c.money.toLocaleString('en-US')}`,
-      c.seen != null && `Caught ${c.caught} · Seen ${c.seen}`].filter(Boolean).map(line => el('div', '', line)));
-    const top = el('div', 'games-pk-card__top');
-    top.append(player, told);
-    const party = el('ul', 'games-pk-card__party');
-    party.setAttribute('role', 'list');
-    const members = chosen.open.party().filter(Boolean);
-    party.append(...Array.from({ length: 6 }, (_, i) => {
+    const facts = el('dl', 'games-pk-told');
+    facts.append(fact('Trainer', `${t.name}${t.gender == null ? '' : t.gender ? ' ♀' : ' ♂'}`), fact('ID', String(t.id).padStart(5, '0')),
+      fact('Played', time(chosen.info)), ...(c.money != null ? [fact('Money', `₽${c.money.toLocaleString('en-US')}`)] : []),
+      ...(c.seen != null ? [fact('Pokédex', `${c.caught} caught · ${c.seen} seen`)] : []));
+    const badges = BADGES[chosen.game];
+    if (!c.earned || !badges) return [facts];
+    const list = el('ul', 'games-pk-card__badges');
+    list.setAttribute('role', 'list');
+    list.append(...c.earned.map((b, i) => {
       const li = el('li');
-      if (members[i]) li.append(face(members[i], () => el('span', 'games-pk-slot__name', nameOf(members[i]))));
+      const url = picture(`badge_${badges[i]}`);
+      if (!url) return li;
+      const img = el('img', b.earned ? '' : 'games-pk-card__badge--no');
+      img.alt = `${b.name ?? `Badge ${i + 1}`}${b.earned ? '' : ', not earned'}`;
+      img.width = img.height = 24;
+      img.draggable = false;
+      url.then(address => { img.src = address; }, () => img.remove());
+      li.append(img);
       return li;
     }));
-    const card = $('games-pk-card');
-    card.replaceChildren(top, party);
-    const badges = BADGES[chosen.game];
-    if (c.earned && badges) {
-      const list = el('ul', 'games-pk-card__badges');
-      list.setAttribute('role', 'list');
-      list.append(...c.earned.map((b, i) => {
-        const li = el('li');
-        const url = picture(`badge_${badges[i]}`);
-        if (!url) return li;
-        const img = el('img', b.earned ? '' : 'games-pk-card__badge--no');
-        img.alt = `${b.name ?? `Badge ${i + 1}`}${b.earned ? '' : ', not earned'}`;
-        img.width = img.height = 24;
-        img.draggable = false;
-        url.then(address => { img.src = address; }, () => img.remove());
-        li.append(img);
-        return li;
-      }));
-      card.append(list);
+    return [facts, list];
+  }
+  // The Pokémon picked stands in the strip of its own pane; the other's
+  // strip asks for one.
+  function placeMon(side) {
+    for (const k of ['save', 'bank']) {
+      const strip = $(`games-pk-${k}-strip`);
+      if (k === side) strip.prepend($('games-pk-mon'));
+      strip.classList.toggle('games-pk-strip--mon', k === side);
     }
-    card.hidden = false;
+  }
+  // On a phone, where the games are one row across and their tiles hold
+  // no trainer, the save's strip shows its trainer while nothing in the save
+  // is picked: the player beside the trainer's facts, the badges under them.
+  function drawCard() {
+    const card = $('games-pk-card');
+    const strip = $('games-pk-save-strip');
+    const shown = Boolean(narrow.matches && chosen?.open && !strip.classList.contains('games-pk-strip--mon'));
+    card.hidden = !shown;
+    strip.classList.toggle('games-pk-strip--card', shown);
+    if (!shown) { card.replaceChildren(); return; }
+    const t = chosen.open.trainer();
+    const player = el('div', 'games-pk-card__player');
+    const [facts, badges] = trainerParts();
+    const top = el('div', 'games-pk-card__top');
+    top.append(player, facts);
+    card.replaceChildren(top, ...(badges ? [badges] : []));
     drawPlayer(player, (PLAYERS[chosen.game] ?? [])[t.gender ?? 0] ?? PLAYERS[chosen.game]?.[0]);
   }
 
@@ -1484,8 +1489,8 @@
   // the account's games of the generation give it.
   function drawAwaited() {
     const x = slotsOfDex(bank)[awaited.at];
-    $('games-pk-name').textContent = slotName(x);
-    $('games-pk-art').replaceChildren(face({ ...x, form: x.form ?? 0, shiny: bank.dex.shiny }, () => document.createDocumentFragment(), true));
+    $('games-pk-name').replaceChildren(slotName(x));
+    $('games-pk-art').replaceChildren(face({ ...x, form: x.form ?? 0, shiny: bank.dex.shiny }, () => document.createDocumentFragment()));
     $('games-pk-about').hidden = false;
     $('games-pk-facts').replaceChildren(fact('Pokédex', `No. ${String(x.species).padStart(3, '0')}`),
       fact('Its slot', `${bank.boxes[Math.floor(awaited.at / BANK_SLOTS)]}, place ${awaited.at % BANK_SLOTS + 1}`),
@@ -1627,8 +1632,12 @@
     const area = $('games-pk-learn');
     const key = picked?.side === 'save' && !editing ? hex(chosen.open.read(stop, picked.slot)) : null;
     const offer = key ? learnable.get(key) : null;
-    area.hidden = !offer?.length;
-    if (area.hidden) { area.replaceChildren(); return; }
+    $('games-pk-learn-go').hidden = !offer?.length;
+    if (!offer?.length) {
+      area.replaceChildren();
+      window.Rux.modal.close($('games-pk-learn-modal'));
+      return;
+    }
     const { moves: ids } = chosen.open.editable(stop, picked.slot);
     const names = chosen.open.detail(stop, picked.slot).moves ?? [];
     let named = 0;
@@ -1651,12 +1660,14 @@
       const left = (learnable.get(now) ?? []).filter(m => m.id !== id);
       if (left.length) learnable.set(now, left); else learnable.delete(now);
       said = null;
+      window.Rux.modal.close($('games-pk-learn-modal'));
       draw();
     });
     const row = el('div', 'games-pk-learn__go');
     row.append(go);
     area.replaceChildren(learnItem, placeItem, row);
   }
+  $('games-pk-learn-go').addEventListener('click', () => window.Rux.modal.open($('games-pk-learn-modal')));
   function startEdit() {
     const p = picked && pokemonAt(picked);
     if (!p || picked.side !== 'save') return;
@@ -1716,11 +1727,13 @@
     $('games-pk-edit-note').textContent = was.evTotal ? `The games allow ${was.evTotal} EVs in all.` : '';
     fields = f;
     editing = { box: stop, slot: picked.slot };
-    drawMon();
+    $('games-pk-edit-h').textContent = `Edit ${nameOf(p)}`;
+    window.Rux.modal.open($('games-pk-edit-modal'));
     f.nickname.focus();
   }
   $('games-pk-edit-go').addEventListener('click', startEdit);
-  $('games-pk-edit-cancel').addEventListener('click', () => { editing = null; drawMon(); });
+  // Cancel, the close button or Escape leaves the Pokémon as it was.
+  $('games-pk-edit-modal').addEventListener('rux:modal-closed', () => { if (editing) { editing = null; drawMon(); } });
   // A whole number from a field, or null where it is not one in its range.
   const whole = (input, min, max) => {
     const n = Number(input.value);
@@ -1760,6 +1773,7 @@
     }
     editing = null;
     said = null;
+    window.Rux.modal.close($('games-pk-edit-modal'));
     draw();
   });
 
@@ -2362,34 +2376,6 @@
     said = text;
     draw();
   });
-
-  // THE PANE'S BUTTON, as the Library's: from 65.25rem the pane stands
-  // beside the boxes until it is hidden, which the browser remembers under
-  // the Library's own key; under that it is hidden until pressed, and then
-  // stands over the boxes' right side.
-  const PANE = 'emu-game-pane';
-  const roomy = window.matchMedia('(min-width: 65.25rem)');
-  let paneShut = false;
-  try { paneShut = localStorage.getItem(PANE) === 'shut'; } catch { /* a browser that keeps nothing starts with the pane shown */ }
-  let paneOver = false;
-  const paneShown = () => (roomy.matches ? !paneShut : paneOver);
-  function showPane() {
-    const open = paneShown();
-    $('games-library').classList.toggle('games-library--no-game', !open);
-    const b = $('games-pane');
-    b.setAttribute('aria-pressed', String(open));
-    b.title = open ? "Hide the Pokémon's pane" : "Show the Pokémon's pane";
-    b.querySelector('use').setAttribute('href', open ? '#m-dock_to_right-fill' : '#m-dock_to_right');
-  }
-  $('games-pane').addEventListener('click', () => {
-    if (roomy.matches) {
-      paneShut = !paneShut;
-      try { localStorage.setItem(PANE, paneShut ? 'shut' : 'open'); } catch { /* it lasts until the page closes */ }
-    } else paneOver = !paneOver;
-    showPane();
-  });
-  roomy.addEventListener('change', () => { paneOver = false; showPane(); });
-  showPane();
 
   // THE START. On a Mac the saves are carried first, so the page reads each
   // as it was last played. Then the files, the pictures' fingerprints, the

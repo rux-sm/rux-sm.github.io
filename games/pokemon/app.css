@@ -44,15 +44,16 @@
 .games-pk-box__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 4.75rem)); gap: var(--rux-spacing-02); min-block-size: calc(5 * 4.75rem + 4 * var(--rux-spacing-02)); align-content: start; }
 .games-pk-box__grid > li { aspect-ratio: 1; }
 /* A SLOT is a square as wide as the picture, with room for its ring: a
-   well in the page's own colour, which every theme stands its panes off.
+   well in the colour of a form's field on the pane, not black, so a
+   picture's own black outline shows.
    The chosen one is ringed in the text's colour, as a chosen cover is. The
    fade is Carbon's fast-02 on its standard productive curve. */
-.games-pk-slot { position: relative; display: grid; place-items: center; inline-size: 100%; block-size: 100%; min-inline-size: 0; padding: 0; border: 0; border-radius: var(--frame-radius-item, 0px); background: var(--rux-background); color: var(--rux-text-primary); font: inherit; overflow: hidden; outline: 2px solid transparent; outline-offset: -2px; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9), outline-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-pk-slot { position: relative; display: grid; place-items: center; inline-size: 100%; block-size: 100%; min-inline-size: 0; padding: 0; border: 0; border-radius: var(--frame-radius-item, 0px); background: var(--rux-field-02); color: var(--rux-text-primary); font: inherit; overflow: hidden; outline: 2px solid transparent; outline-offset: -2px; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9), outline-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 button.games-pk-slot { cursor: pointer; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-button.games-pk-slot:hover { background: var(--rux-background-hover); }
+button.games-pk-slot:hover { background: var(--rux-field-hover-02); }
 .games-pk-slot[aria-pressed="true"] { outline-color: var(--rux-text-primary); background: var(--rux-background-selected); }
 button.games-pk-slot:focus-visible { outline-color: var(--rux-focus); }
-.games-pk-slot--empty { background: color-mix(in srgb, var(--rux-background) 45%, transparent); }
+.games-pk-slot--empty { background: color-mix(in srgb, var(--rux-field-02) 45%, transparent); }
 /* An empty slot of a living dex shows the Pokémon it waits for, greyed
    and faint, and is chosen as a Pokémon is. */
 button.games-pk-slot--awaited { cursor: pointer; }
@@ -155,17 +156,19 @@ button.games-pk-slot--awaited { cursor: pointer; }
 .games-pk-dex__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 
 /* The trainer card: the player beside the trainer's lines, the party in
-   two rows of three, then a row of badges, a game of sixteen in two. */
+   two rows of three, then a row of badges, a game of sixteen in two. The
+   player and the party stand in a form field's colour on the card's layer,
+   as the slots do on the pane. */
 .games-pk-card { display: grid; gap: var(--rux-spacing-05); margin: 0 var(--rux-spacing-05) var(--rux-spacing-05); padding: var(--rux-spacing-05); background: var(--rux-layer-02); }
 .games-pk-card[hidden] { display: none; }
 .games-pk-card__top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--rux-spacing-05); }
-.games-pk-card__player { display: grid; place-items: center; inline-size: 6rem; block-size: 6rem; background: var(--rux-background); overflow: hidden; }
+.games-pk-card__player { display: grid; place-items: center; inline-size: 6rem; block-size: 6rem; background: var(--rux-field-03); overflow: hidden; }
 .games-pk-card__player img, .games-pk-card__player canvas { display: block; image-rendering: pixelated; }
 .games-pk-card__player img { max-inline-size: 100%; max-block-size: 100%; }
 .games-pk-card__lines { display: grid; gap: var(--rux-spacing-02); min-inline-size: 0; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); }
 .games-pk-card__gender { margin-inline-start: var(--rux-spacing-03); color: var(--rux-text-secondary); font-weight: var(--rux-body-compact-01-font-weight); }
 .games-pk-card__party { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--rux-spacing-02); }
-.games-pk-card__party li { aspect-ratio: 1; display: grid; place-items: center; background: var(--rux-background); overflow: hidden; }
+.games-pk-card__party li { aspect-ratio: 1; display: grid; place-items: center; background: var(--rux-field-03); overflow: hidden; }
 .games-pk-card__badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); justify-items: center; gap: var(--rux-spacing-03) var(--rux-spacing-02); }
 .games-pk-card__badges img { display: block; inline-size: 100%; max-inline-size: 1.5rem; block-size: auto; aspect-ratio: 1; object-fit: contain; }
 .games-pk-card__badge--no { filter: grayscale(1); opacity: .25; }

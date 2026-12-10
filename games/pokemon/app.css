@@ -67,9 +67,9 @@ button.games-pk-slot:hover { background: var(--rux-field-hover-02); }
 button.games-pk-slot:focus-visible { outline-color: var(--rux-focus); }
 .games-pk-slot--empty { background: color-mix(in srgb, var(--rux-field-02) 45%, transparent); }
 /* An empty slot of a living dex shows the Pokémon it waits for, greyed
-   and faint, and is chosen as a Pokémon is. */
+   and faint, in the slot and in the strip, and is chosen as a Pokémon is. */
 button.games-pk-slot--awaited { cursor: pointer; }
-.games-pk-slot--awaited img { filter: grayscale(1); opacity: .35; }
+.games-pk-slot--awaited img, .games-pk-mon__art--awaited img { filter: grayscale(1); opacity: .35; }
 .games-pk-slot--awaited .games-pk-slot__name { color: var(--rux-text-disabled); }
 /* A picture, its empty edges cut away, is shown at twice its size, so
    every Pokémon's pixels are the same size and a big Pokémon stands bigger
@@ -151,6 +151,11 @@ button.games-pk-slot--awaited { cursor: pointer; }
 .games-pk-mon__art, .games-pk-mon__main { grid-row: span 2; }
 .games-pk-mon__moves, .games-pk-mon__dex { grid-column: 3; min-inline-size: 0; }
 .games-pk-mon__dex + .games-pk-mon__dex { margin-block-start: var(--rux-spacing-04); }
+/* A living dex's lists are longer than moves, so while they show, the
+   facts and the lists share the width beside the picture evenly. */
+@container (min-width: 30rem) {
+  .games-pk-mon:has(> .games-pk-mon__dex:not([hidden])) { grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1fr); }
+}
 /* A strip under 30rem wide, as on a phone: the moves, two by two, and the
    dex's lists go under the picture and the facts, and the facts are one
    column. */

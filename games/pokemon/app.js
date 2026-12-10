@@ -1255,6 +1255,7 @@
     $('games-pk-forms').hidden = $('games-pk-where').hidden = true;
     paneDrawn += 1;
     placeMon(awaited ? 'bank' : p ? picked.side : null);
+    art.classList.toggle('games-pk-mon__art--awaited', Boolean(awaited));
     drawCard();
     if (awaited) { drawAwaited(); return; }
     if (!p) return;

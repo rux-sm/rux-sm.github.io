@@ -1,8 +1,8 @@
 /* ==========================================================================
    drivers.js — THE DRIVERS PAGE
    --------------------------------------------------------------------------
-   drivers.html lists every driver. drivers.html?id=<driver id> edits one and
-   drivers.html?new makes one. Both read and write the tables `drivers`,
+   drivers.html lists every driver. drivers.html?id=<driver id> opens one in
+   the record panel beside the list and drivers.html?new a new one. Both read and write the tables `drivers`,
    `driver_time_off` and `driver_kept_apart`, and the `driver-photos` bucket,
    so both pages show the same driver. A photo is read through a link signed for ten
    minutes, since the bucket is closed to all but staff.
@@ -29,13 +29,12 @@
   const pair = window.SchedulerPair.page({ list: 'drivers', one: 'driver' });
   const { say, result } = pair;
 
-  const params = new URLSearchParams(location.search);
-  const driverId = params.get('id');
-  const editing = !!driverId || params.has('new');
-  // A form's own view, which driver-forms.js draws.
-  const formView = params.has('form');
-  // The record view and a form's show the list's column only for its notice.
-  if (editing || formView) $('scheduler-drivers-h').hidden = true;
+  // A form's own view, which driver-forms.js draws, shows the list's column
+  // only for its notice.
+  const formView = new URLSearchParams(location.search).has('form');
+  if (formView) $('scheduler-drivers-h').hidden = true;
+  // The driver the panel holds, null for a new one.
+  let driverId = null;
 
   const PHOTO_BUCKET = 'driver-photos';
   // An expiry this close shows as a warning, as it does on the Documents page.
@@ -328,8 +327,9 @@
   let loadedApart = [];     // who they are kept apart from, as the database holds it
   let apart = [];           // who they are kept apart from on the page, saved with the form
   let everyone = new Map(); // every driver by id, for the names and the dialog's list
-  // A new driver's id, made once, so a Save sent again cannot insert it twice.
-  const newId = crypto.randomUUID();
+  // A new driver's id, made as the panel opens on it, so a Save sent again
+  // cannot insert it twice.
+  let newId = crypto.randomUUID();
   let baseline = '';        // the form as loaded, to tell whether it changed
 
   /* The columns Save writes, read off the form. A blank field saves as null.
@@ -743,8 +743,12 @@
     .catch(() => result('error', "The driver's documents didn't load. Reload the page to try again."));
 
   // ── load, change, save ──
-  async function loadDriver() {
+  // Fills the panel with a driver, null for a new one.
+  async function loadDriver(target) {
     result(null);
+    driverId = target;
+    currentId = target;
+    newId = crypto.randomUUID();
     if (!driverId) {
       loaded = null;
       loadedOff = [];
@@ -773,7 +777,6 @@
     drawOff();
     drawApart();
     baseline = snapshot();
-    $('scheduler-driver').hidden = false;
     if (loaded) { loadPapers(loaded.id); sayDriver(); }
     // A paper uploaded from here comes back to the Documents tab, and the
     // board's Send trips opens the Trips tab.
@@ -821,13 +824,13 @@
         const theirs = (times.data || []).map(r => ({ ...r, start_date: String(r.start_date).slice(0, 10), end_date: String(r.end_date).slice(0, 10) }));
         if (!now.data || comparable(now.data) !== comparable(loaded) || offHeld(theirs) !== offHeld(loadedOff)
           || apartKey(apartOf(pairs.data, id)) !== apartKey(loadedApart)) {
-          guard.conflict();
+          panel.conflict();
           return false;
         }
       }
       const saved = await window.SchedulerPair.saveRecord(client, 'drivers',
         { id, creating: !loaded, row, columns: DRIVER_COLUMNS });
-      if (!loaded) history.replaceState(null, '', `drivers.html?id=${encodeURIComponent(id)}`);
+      if (!loaded) { panel.saved(id); driverId = id; }
       loaded = saved;
       currentId = id;
 
@@ -845,6 +848,9 @@
 
       part = 'the read-back';
       await reload(id);
+      // The list's row shows what was saved.
+      drivers = [...drivers.filter(d => d.id !== id), loaded];
+      drawList();
       result('success', 'Saved.');
       return true;
     } catch {
@@ -862,7 +868,7 @@
     }
   }
 
-  let currentId = driverId;
+  let currentId = null;
   async function reload(id = currentId) {
     const { data: row, error } = await client.from('drivers').select(DRIVER_COLUMNS).eq('id', id).maybeSingle();
     const times = await client.from('driver_time_off').select('id,start_date,end_date,reason,notes,position').eq('driver_id', id).order('position');
@@ -887,8 +893,9 @@
     save();
   });
 
-  // Leaving with unsaved changes, and a conflict found by Save.
-  const guard = pair.guard({ editing: () => editing, dirty, save, reload });
+  // The record panel, with leaving with unsaved changes and a conflict found
+  // by Save. A form's own view has no panel.
+  const panel = formView ? null : pair.records({ load: loadDriver, dirty, save, reload });
 
   // ── the photo ──
   const photoInput = $('scheduler-driver-photo-input');
@@ -931,11 +938,7 @@
   pair.start(async signedIn => {
     client = signedIn;
     if (formView) return;
-    if (!editing) { await loadList(); return; }
-    if (!(await loadDriver())) {
-      say('info', 'That driver is not in the list', 'Pick a driver from the list below.');
-      history.replaceState(null, '', 'drivers.html');
-      await loadList();
-    }
+    await loadList();
+    await panel.begin();
   });
 })();

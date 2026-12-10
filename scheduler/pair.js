@@ -544,13 +544,16 @@
       const go = target => keeper.ask(() => show(target));
       openRecord = go;
 
-      // A link to this page, a row's name, New or Cancel, changes what the
-      // panel holds rather than loading the page again.
+      // A link to this page's list or a record, a row's name, New or Cancel,
+      // changes what the panel holds rather than loading the page again. Any
+      // other address on the page, such as a view of its own or an anchor,
+      // is followed.
       document.addEventListener('click', e => {
         const a = e.target.closest('a[href]');
         if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
         const to = new URL(a.href, location.href);
-        if (to.origin !== location.origin || to.pathname !== location.pathname) return;
+        if (to.origin !== location.origin || to.pathname !== location.pathname || to.hash) return;
+        if ([...new URLSearchParams(to.search).keys()].some(k => k !== 'id' && k !== 'new')) return;
         e.preventDefault();
         go(sought(to.search));
       }, true);

@@ -248,14 +248,13 @@
   </nav>
 </header>
 
-<main id="main-content" class="rux--content scheduler-pair-page">
+<main id="main-content" class="rux--content scheduler-pair-page scheduler-records">
   <!-- ── The list ─────────────────────────────────────────────────────────
-       In the middle 12 of the 16 columns from lg up, as every record list is, so a row stays short enough to read across; the whole width below lg.
+       The page beside the record panel, its rows scrolling in their own box under the search and the column heads, as every record list's do.
        The table has no header block: the page's h1 names it, and a second
        heading would repeat the word. drivers.js draws the rows and owns the
        sort, because the Compliance column sorts by date, not by its text. -->
-  <div class="rux--css-grid rux--css-grid--full-width" id="scheduler-drivers-list">
-    <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-12 rux--lg:col-start-3">
+  <div class="scheduler-records__list" id="scheduler-drivers-list">
       <div class="rux--stack-vertical rux--stack-scale-5">
         <h1 class="rux--type-productive-heading-04" id="scheduler-drivers-h">Drivers</h1>
 
@@ -396,30 +395,32 @@
         </div>
         </div>
       </div>
-    </div>
   </div>
 
-  <!-- ── One driver ───────────────────────────────────────────────────────
-       drivers.html?id=<driver id> edits a driver and drivers.html?new makes
-       one. Eight of the sixteen columns at lg, from the frame's start: one long form in
-       sections on its Details tab, so every unsaved change is on one tab;
-       the Trips and Documents tabs save each switch as it is flipped. -->
-  <div class="rux--css-grid rux--css-grid--full-width" id="scheduler-driver" hidden>
-    <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-8 rux--lg:col-span-8">
+  <!-- ── One driver ─────────────────────────────────────────────────────
+       The record panel, the trip editor's panel standing as a column beside
+       the list: drivers.html?id=<driver id> opens a driver in it and
+       drivers.html?new a new one. -->
+  <div class="scheduler-record" id="scheduler-driver-column" hidden>
+  <aside class="rux--side-panel rux--side-panel--md rux--side-panel--condensed-actions" id="scheduler-driver" aria-labelledby="scheduler-driver-h" hidden>
+    <div class="rux--side-panel__header rux--side-panel__header--has-title rux--side-panel__header--no-title-animation">
+      <div class="rux--side-panel__title">
+        <h2 class="rux--side-panel__title-text" id="scheduler-driver-h">New driver</h2>
+      </div>
+      <div class="rux--side-panel__decorator-and-close">
+        <button type="button" class="rux--side-panel__close-button rux--btn rux--btn--primary rux--btn--icon-only rux--btn--md" id="scheduler-driver-close" aria-label="Close">
+          <svg class="rux--side-panel--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="rux--side-panel__inner-content rux--side-panel--scrolls rux--layout--size-md">
       <div class="rux--stack-vertical rux--stack-scale-7">
-        <div class="rux--stack-vertical rux--stack-scale-3">
-          <nav aria-label="Breadcrumb">
-            <ol class="rux--breadcrumb">
-              <li class="rux--breadcrumb-item"><a class="rux--link" href="drivers.html" id="scheduler-driver-back">Drivers</a></li>
-            </ol>
-          </nav>
-          <div class="scheduler-pair-title">
-            <h1 class="rux--type-productive-heading-04" id="scheduler-driver-h">New driver</h1>
-            <div class="rux--tag rux--tag--green" id="scheduler-driver-status" hidden><span class="rux--tag__label"></span></div>
-            <!-- This record's changes, on the History page. pair.js sets where it goes. -->
-            <a class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm scheduler-pair-history" href="history.html" id="scheduler-driver-history" hidden>History<svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-history"/></svg></a>
-          </div>
+        <div class="scheduler-pair-title">
+          <div class="rux--tag rux--tag--green" id="scheduler-driver-status" hidden><span class="rux--tag__label"></span></div>
+          <!-- This record's changes, on the History page. pair.js sets where it goes. -->
+          <a class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm scheduler-pair-history" href="history.html" id="scheduler-driver-history" hidden>History<svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-history"/></svg></a>
         </div>
+
 
         <!-- The tab strip and its panels are one stack child, as detail-page.html
              has them, so the stack's gap falls above the strip and not between
@@ -750,12 +751,6 @@
               </button>
             </div>
           </section>
-
-          <!-- The button set and its order are form-page.html's. -->
-          <div class="rux--btn-set scheduler-pair-buttons">
-            <a class="rux--btn rux--btn--secondary" href="drivers.html" id="scheduler-driver-cancel">Cancel</a>
-            <button type="submit" class="rux--btn rux--btn--primary" id="scheduler-driver-save">Save</button>
-          </div>
         </form>
         </div>
 
@@ -918,6 +913,13 @@
         </div>
       </div>
     </div>
+    <!-- Cancel and Save, the trip panel's pair at its foot, on every tab.
+         Save sends the form, which it stands outside. -->
+    <div class="rux--action-set rux--side-panel__actions-container rux--action-set--row-double rux--action-set--md rux--btn-set" role="presentation">
+      <a class="rux--action-set__action-button rux--btn rux--btn--secondary" href="drivers.html" id="scheduler-driver-cancel">Cancel</a>
+      <button type="submit" form="scheduler-driver-form" class="rux--action-set__action-button rux--btn rux--btn--primary" id="scheduler-driver-save">Save</button>
+    </div>
+  </aside>
   </div>
 
   <!-- ── One form ─────────────────────────────────────────────────────────

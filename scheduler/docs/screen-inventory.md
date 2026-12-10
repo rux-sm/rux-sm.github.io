@@ -166,10 +166,10 @@ Three homes, and one rule for choosing.
 | **A menu or a modal** | Options that change how the page draws, and one-off actions. |
 
 - **Trip detail goes in the panel.** One editing surface beats two. A driver, a bus, a contact, a
-  customer and a location are each edited on their own page, `drivers.html?id=`, `fleet.html?id=`,
-  `contacts.html?id=`, `customers.html?id=` and `locations.html?id=`, because each is a list you go
-  to and its record opens from that list, a customer's, contact's, partner's and location's in a panel beside it; Design's `list-page.html` and `record-page.html` templates
-  are the shape they all take, and `scheduler/pair.js` what they do alike.
+  customer, a partner and a location are each edited on their own list's page, `drivers.html?id=`,
+  `fleet.html?id=`, `contacts.html?id=`, `customers.html?id=`, `partners.html?id=` and
+  `locations.html?id=`, because each is a list you go to: the list fills the window and the record
+  opens in the trip editor's panel beside it, and `scheduler/pair.js` is what they do alike.
 - **A driver's and a bus's page list their upcoming trips,** each marked, before Save, where the
   page's time off, days out or Inactive would leave it without them: Time off then or Set Inactive
   on a driver's, Unit is out of service then or Unit is set Inactive on a bus's.

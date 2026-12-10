@@ -781,20 +781,22 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
 .scheduler-pair-page .rux--stack-vertical > * { min-inline-size: 0; }
 /* A record list fills the window under the header, as the board does: its
    rows scroll in their own box, under the search and the column heads, and
-   the record panel stands the window's height beside them. The list's stack
-   lays out as a column so the table takes the height the title leaves. */
+   the record panel stands the window's height beside them. Every box from
+   the list down to its table, a stack, a tab panel, lays out as a column so
+   the table takes the height the title and the tabs leave. */
 .rux--content.scheduler-records {
   box-sizing: border-box;
   block-size: calc(100dvh - 3rem);
   display: flex;
   gap: var(--rux-spacing-05);
 }
-.scheduler-records__list > .rux--stack-vertical {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-block-size: 0;
+/* A view of the page's own in place of the list, such as a driver form's,
+   is a page of its own length. */
+.rux--content.scheduler-records:has(> .rux--css-grid:not([hidden])) {
+  block-size: auto;
+  display: block;
 }
+.scheduler-records__list :not([hidden]):has(.rux--data-table-container:not([hidden])),
 .scheduler-records .rux--data-table-container {
   display: flex;
   flex-direction: column;

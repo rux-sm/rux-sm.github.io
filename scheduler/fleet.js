@@ -1,8 +1,8 @@
 /* ==========================================================================
    fleet.js — THE FLEET PAGE
    --------------------------------------------------------------------------
-   fleet.html lists every vehicle, a unit. fleet.html?id=<bus id> edits one
-   and fleet.html?new makes one. Both read and write the tables
+   fleet.html lists every vehicle, a unit. fleet.html?id=<bus id> opens one
+   in the record panel beside the list and fleet.html?new a new one. Both read and write the tables
    `buses` and `bus_out_of_service`, so both pages show the same fleet; the
    table keeps its name. A unit's type is one of the office's own list, which
    the Vehicle types dialog edits, and vehicles.js names a unit everywhere.
@@ -29,11 +29,8 @@
   const pair = window.SchedulerPair.page({ list: 'buses', one: 'bus' });
   const { say, result } = pair;
 
-  const params = new URLSearchParams(location.search);
-  const busId = params.get('id');
-  const editing = !!busId || params.has('new');
-  // The record view shows the list's column only for its notice.
-  if (editing) $('scheduler-buses-h').hidden = true;
+  // The bus the panel holds, null for a new one.
+  let busId = null;
 
   // An expiry this close shows as a warning, as the Drivers page warns.
   const WARN_DAYS = 45;
@@ -395,8 +392,9 @@
   let loaded = null;        // the bus row as the page read it
   let loadedOut = [];       // its out-of-service rows, as the database holds them
   let out = [];             // the rows on the page, saved with the form
-  // A new bus's id, made once, so a Save sent again cannot insert it twice.
-  const newId = crypto.randomUUID();
+  // A new bus's id, made as the panel opens on it, so a Save sent again
+  // cannot insert it twice.
+  let newId = crypto.randomUUID();
   let baseline = '';        // the form as loaded, to tell whether it changed
 
   /* A switch per equipment entry after Sleeper and ADA lift, in the office's
@@ -1072,8 +1070,15 @@
   });
 
   // ── load, change, save ──
-  async function loadBus() {
+  // Fills the panel with a bus, null for a new one, its inspection and
+  // repair forms closed.
+  async function loadBus(target) {
     result(null);
+    busId = target;
+    currentId = target;
+    newId = crypto.randomUUID();
+    openInspection(false);
+    openRepair(false);
     // The whole fleet is read either way: the list needs it, and one bus
     // needs it to renumber the order and to refuse a number twice over.
     const [rows, windows] = await Promise.all([
@@ -1102,7 +1107,6 @@
     drawOut();
     drawTitle();
     baseline = snapshot();
-    $('scheduler-bus').hidden = false;
     if (loaded) { loadTrips(); loadMaintenance(); loadDue(); }
     return true;
   }
@@ -1145,13 +1149,13 @@
         if (now.error || windows.error) throw now.error || windows.error;
         const theirs = (windows.data || []).map(r => ({ ...r, start_date: day(r.start_date), end_date: day(r.end_date) }));
         if (!now.data || comparable(now.data) !== comparable(loaded) || outHeld(theirs) !== outHeld(loadedOut)) {
-          guard.conflict();
+          panel.conflict();
           return false;
         }
       }
       const saved = await window.SchedulerPair.saveRecord(client, 'buses',
         { id, creating: !loaded, row, columns: BUS_COLUMNS });
-      if (!loaded) history.replaceState(null, '', `fleet.html?id=${encodeURIComponent(id)}`);
+      if (!loaded) { panel.saved(id); busId = id; }
       loaded = saved;
       currentId = id;
       buses = [...buses.filter(b => b.id !== id), saved];
@@ -1175,6 +1179,7 @@
 
       part = 'the read-back';
       await reload(id);
+      drawList();
       result('success', 'Saved.');
       return true;
     } catch {
@@ -1192,7 +1197,7 @@
     }
   }
 
-  let currentId = busId;
+  let currentId = null;
   async function reload(id = currentId) {
     const [rows, windows, mine] = await Promise.all([
       client.from('buses').select(BUS_COLUMNS),
@@ -1222,7 +1227,7 @@
   });
 
   // Leaving with unsaved changes, and a conflict found by Save.
-  const guard = pair.guard({ editing: () => editing, dirty, save, reload });
+  const panel = pair.records({ load: loadBus, dirty, save, reload });
 
   /* The Type select lists the office's types, and the unit's own type too
      where the list has lost it, so opening a unit never changes it. */
@@ -1343,13 +1348,7 @@
   pair.start(async signedIn => {
     client = signedIn;
     await Promise.all([Vehicles.read(client).catch(() => {}), readRequirements().catch(() => {})]);
-    if (!editing) { await loadList(); return; }
-    if (!(await loadBus())) {
-      say('info', 'That unit is not in the list', 'Pick a unit from the list below.');
-      history.replaceState(null, '', 'fleet.html');
-      $('scheduler-buses-h').hidden = false;
-      $('scheduler-buses-table').hidden = false;
-      drawList();
-    }
+    await loadList();
+    await panel.begin();
   });
 })();

@@ -51,14 +51,28 @@ stood being kept first.
   is written to it.
 - **Nothing is reverse engineered.** PKSM, PKHeX and OpenHome are open
   source under GPL 3, and PKSM's own engine is a C++ copy of PKHeX's.
-- **The page has the Library's three panes.** At the left the saves, a row
-  for each game with its trainer's name and the time played, then the
-  banks; in the middle two boxes, the bank's over the save's, as PKSM
+- **The page has the Library's three panes.** At the left the games, then
+  the banks; in the middle two boxes, the bank's over the save's, as PKSM
   stands them; at the right the chosen Pokémon, as the Library shows the
   chosen game: its picture at three times its size, whether the games
   accept it, About and its moves.
-- **On a phone the saves and banks are one row across, over the boxes,**
-  each a picture and a name, so the boxes start near the top.
+- **The left pane lists every main Pokémon game in the Library,** in the
+  order they came out, the order of `CODES` in `games/pokemon/app.js`.
+  A row is the game's cover, its name and the time played, with "3 saves ·"
+  before it where it has more than one; the trainer card does not say the
+  game or the time again. A game with no save is faded, says "No save
+  yet" and cannot be chosen.
+- **The chosen game's saves stand under its row,** the one open ticked:
+  the one in use, then the cards out, newest first, read through `R.data`
+  because `R.carry` is only there with a helper. A card in the bin is not
+  listed.
+- **A save that is out opens where it is,** its files under `cards/<id>/`
+  read and written by the page, so the save in use is not touched and it
+  works on a phone. Save keeps it as it stood among its copies before
+  writing it; the save in use is kept as a card of its own.
+- **On a phone the games and banks are one row across, over the boxes,**
+  each a picture and a name, so the boxes start near the top. A game with
+  no save is left out, and a game's saves are a menu from its tile.
 - **A finger held still on a Pokémon for 350ms picks it up,** and a finger
   that moves first scrolls, because a browser's own drag does not reach
   a page on every phone.

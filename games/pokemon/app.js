@@ -2133,6 +2133,10 @@
     if (!sameAs(again, open)) { again.close(); throw new Error(`The new ${s.game} did not read back the same, so nothing was written.`); }
     return { s, open, bytes, again, sha1: await sha1Of(bytes), emulator: onMac ? emulator : null };
   }
+  // What Save keeps of a save before writing it: a card out keeps itself
+  // among its copies, the save in use becomes a card of its own.
+  const keptAs = s => (s.card ? `${titleOf(s)} as it stands is kept first, among its earlier copies.`
+    : `${s.game} as it stands is kept first, as a card in its game’s Save list.`);
   // A card out keeps itself as it stood among its file's copies, which the
   // write below adds to; the save in use is kept as a card of its own.
   async function keepSave(w, tell) {
@@ -2205,8 +2209,7 @@
       return li;
     }));
     $('games-pk-save-note').textContent = owed ? 'The save is written. The bank is not yet.'
-      : c.saveChanged ? chosen.card ? `${titleOf(chosen)} as it stands is kept first, among its earlier copies.`
-        : `${chosen.game} as it stands is kept first, as a card in its game’s Save list.`
+      : c.saveChanged ? keptAs(chosen)
         : 'Only the bank changes. No save is written.';
     $('games-pk-undo').disabled = Boolean(owed);
     window.Rux.modal.open(dialog, $('games-pk-save'));
@@ -2311,7 +2314,7 @@
       li.append(el('span', '', became(x, game)));
       return li;
     }));
-    note.textContent = `${chosen.game} and ${ask.other.game} as they stand are kept first, each as a card in its game’s Save list.`;
+    note.textContent = [chosen, ask.other].map(keptAs).join(' ');
     go.disabled = false;
   }
   tradeDialog.addEventListener('rux:modal-closed', () => { if (!busy) { dropCopies(); trading = null; } });

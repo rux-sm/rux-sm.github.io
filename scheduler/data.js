@@ -2637,8 +2637,8 @@
     const menu = rowMenu();
     rowMenuFor = actions;
     /* The two items' words and states are the caller's: Edit and Remove unless
-       it names them, as Trip contacts' Add contact and Remove last contact,
-       and either can be disabled. */
+       it names them, as Booking contact's email thread items, and either can
+       be disabled. */
     for (const li of menu.children) {
       const pick = li.dataset.pick;
       li.querySelector('.rux--menu-item__label').textContent =
@@ -9039,7 +9039,7 @@
          its drivers: the drop-off's, or the pickup's own, a slot added on the
          pickup being the pickup's. A pickup with none of its own shows the
          drop-off's, to read, under Same as drop-off, and Add pickup contact
-         starts its own. Both legs share the five slots, and a slot the other
+         under it starts its own. Both legs share the five slots, and a slot the other
          leg holds is never drawn here, so it saves as it opened. */
       const view = viewWord();
       const savedIn = n => !creating && !!slotOf(trip, n);
@@ -9055,11 +9055,13 @@
       const freeSlot = () => editing.days.find(d => !d.open && !d.pending && !savedIn(d.n))
         ?? editing.days.find(d => !d.open && !d.pending && d.removed);
       const openSlot = d => Object.assign(d, { open: true, fresh: true, removed: false, leg: view === 'return' ? 'return' : null });
-      if (!shown().length && !borrowed() && freeSlot()) openSlot(freeSlot());
-      /* A stack, 24px between contacts, each contact one row of its name
-         beside its phone. */
+      /* A stack of the contacts, each a tile of its name over its phone with
+         its own Remove, and Add contact under them as every list in the
+         editor has its add row; a trip with none shows Add contact alone. */
       const rowsHost = el('div', 'rux--stack-vertical rux--stack-scale-3');
       rowsHost.id = 'scheduler-f-days';
+      const addList = el('ul', 'scheduler-list-body');
+      addList.setAttribute('role', 'list');
 
       // What a slot savedIn now: its fields while drawn, else as it opened, or
       // nothing for a slot opened or emptied in this edit.
@@ -9077,24 +9079,36 @@
       /* Each contact is a tile, Name over Phone, as a group named
          Contact 1 to 5 in the order drawn, which a screen reader says before
          its labels, so the tab needs no heading between the section title and
-         the fields. Adding and removing are on the overflow menu at the end of
-         the section's title line, out of the rows: Add contact, up to five
-         across both legs, and Remove last contact, down to one, or on the
-         pickup to none; a contact in the middle is emptied by clearing its
-         fields. The fields carry their slot's number, `scheduler-f-d2` for
-         slot 2, which `EDITS` and `linkContacts` read, so a redraw fills them
-         from what they held. */
+         the fields. Its Remove under the fields takes that contact off, its
+         slot saved empty, so the others keep theirs. Add contact under the
+         tiles opens the first free slot, up to five across both legs. The
+         fields carry their slot's number, `scheduler-f-d2` for slot 2, which
+         `EDITS` and `linkContacts` read, so a redraw fills them from what
+         they held. */
       const drawContacts = () => {
         const rows = shown().map(d => [d, held(d)]);
         rowsHost.replaceChildren();
         rows.forEach(([d, c], i) => {
           const n = d.n;
           const row = el('div', 'rux--stack-vertical rux--stack-scale-5');
+          const remove = el('button', 'rux--btn rux--btn--danger--ghost rux--btn--sm rux--layout--size-sm', 'Remove');
+          remove.type = 'button';
+          remove.setAttribute('aria-label', `Remove contact ${i + 1}`);
+          remove.addEventListener('click', () => {
+            Object.assign(d, { open: false, removed: true, fresh: false });
+            drawContacts();
+            syncCopy();
+            refreshDirty();
+            addBtn.focus();
+          });
+          const removeRow = el('div');
+          removeRow.appendChild(remove);
           row.append(
             full(withSaved(withCopy(contactSearch(`scheduler-f-d${n}`, 'Name', allContacts, c?.name ? c : null),
               `scheduler-f-d${n}`, `Contact ${i + 1} name`), `scheduler-f-d${n}`, 'contact')),
             full(withCopy(phoneField(`scheduler-f-dphone${n}`, 'Phone', c?.phone),
               `scheduler-f-dphone${n}`, `Contact ${i + 1} phone`)),
+            removeRow,
           );
           row.setAttribute('role', 'group');
           row.setAttribute('aria-label', `Contact ${i + 1}`);
@@ -9107,7 +9121,20 @@
             : 'Same as drop-off, which has no trip contact yet.');
           rowsHost.appendChild(note);
         }
+        addBtn.lastChild.textContent = borrowed() ? 'Add pickup contact' : 'Add contact';
+        addBtn.disabled = !freeSlot();
       };
+      // Opens the first free slot and puts the cursor in its name.
+      const { li: addItem, btn: addBtn } = listAddRow({ label: 'Add contact', id: 'scheduler-f-dadd', onClick: () => {
+        const free = freeSlot();
+        if (!free) return;
+        openSlot(free);
+        drawContacts();
+        syncCopy();
+        refreshDirty();
+        document.getElementById(`scheduler-f-d${free.n}`)?.focus();
+      } });
+      addList.appendChild(addItem);
       drawContacts();
 
       /* A draft's trip contacts, each into a slot of its leg: the slot already
@@ -9151,54 +9178,19 @@
         return { elsewhere, full };
       };
 
-      const menuBtn = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm rux--menu-button__trigger');
-      menuBtn.type = 'button';
-      menuBtn.id = 'scheduler-f-dmenu';
-      menuBtn.setAttribute('aria-haspopup', 'true');
-      menuBtn.setAttribute('aria-expanded', 'false');
-      menuBtn.setAttribute('aria-label', 'Trip contact actions');
-      menuBtn.title = 'Trip contact actions';
-      menuBtn.appendChild(svgUse('#m-more_vert', '16', '0 0 32 32'));
-      menuBtn.lastChild.setAttribute('class', 'rux--btn__icon');
-      menuBtn.addEventListener('click', () => {
-        const count = shown().length;
-        const free = freeSlot();
-        openRowMenu(menuBtn, {
-          editText: view === 'return' && !count ? 'Add pickup contact' : 'Add contact', editDisabled: !free,
-          edit: () => {
-            if (!free) return;
-            openSlot(free);
-            drawContacts();
-            syncCopy();
-            refreshDirty();
-            document.getElementById(`scheduler-f-d${free.n}`)?.focus();
-          },
-          removeText: 'Remove last contact', removeDisabled: view === 'return' ? count < 1 : count <= 1,
-          remove: () => {
-            const last = shown().at(-1);
-            if (!last || (view !== 'return' && shown().length <= 1)) return;
-            Object.assign(last, { open: false, removed: true, fresh: false });
-            drawContacts();
-            syncCopy();
-            refreshDirty();
-            menuBtn.focus();
-          },
-        });
-      });
-
-      /* The section is a group named by its title, not a fieldset, because the
-         title line also savedIn the menu, and a legend must be the fieldset's
-         first child and nothing beside it. */
+      // The section is a group named by its title, as Booking contact is.
       const days = el('div', 'scheduler-panel-section');
       const dayTitle = el('div', 'scheduler-panel-section__title',
         view === 'return' ? 'Pickup contacts' : view ? 'Drop-off contacts' : 'Trip contacts');
       dayTitle.id = 'scheduler-f-dgroup';
       const dayHead = el('div', 'scheduler-group__head');
-      dayHead.append(dayTitle, menuBtn);
+      dayHead.append(dayTitle);
+      const dayBody = el('div', 'rux--stack-vertical rux--stack-scale-3');
+      dayBody.append(rowsHost, addList);
       const dayGroup = el('div');
       dayGroup.setAttribute('role', 'group');
       dayGroup.setAttribute('aria-labelledby', dayTitle.id);
-      dayGroup.append(dayHead, rowsHost);
+      dayGroup.append(dayHead, dayBody);
       days.appendChild(dayGroup);
       panelDetails.appendChild(days);
     }

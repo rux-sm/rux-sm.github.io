@@ -441,16 +441,10 @@
 #scheduler-panel-body .rux--tabs--contained .rux--tabs__nav-item--selected .rux--tabs__nav-item-label {
   color: var(--scheduler-today-ink);
 }
-/* Billing has a second, local tab strip inside the editor's sticky outer
-   strip. Keep the local strip in the document flow and give its views the
-   same compact rhythm as the form fields, rather than inheriting the outer
-   strip's full-bleed sticky sizing. */
+/* Billing has a second, local tab strip under the editor's sticky one. It
+   keeps its own height rather than the outer strip's, and gives its views
+   the same compact rhythm as the form fields. */
 #scheduler-panel-body .scheduler-billing-tabs.rux--tabs {
-  position: static;
-  z-index: auto;
-  background: transparent;
-  margin-inline: 0;
-  inline-size: 100%;
   padding-block-end: 0;
   block-size: auto;
 }
@@ -491,20 +485,22 @@
 /* The tab strip sticks under the panel's sticky header while the form
    scrolls, as Design's `frame-sticky`, and is glass as the day band is: the
    band's surface, and once fields pass under it Design's `frame-translucent`
-   over a blur of them, with its shadow. Its z-index holds fields under it,
-   while the date picker's calendar still opens over it. Negative margins and
-   `inline-size: auto` run it edge to edge across `__inner-content`'s padding.
-   It is the tabs' own height, the size class's, and no more, so it stands
-   2rem as the day band beside it does. */
-#scheduler-panel-body .rux--tabs {
+   over a blur of them, with its shadow. A split trip's leg switch is in the
+   same sticky row, over the strip. Its z-index holds fields under it, while
+   the date picker's calendar still opens over it. Negative margins run it
+   edge to edge across `__inner-content`'s padding. The strip is the tabs'
+   own height, the size class's, and no more, so it stands 2rem as the day
+   band beside it does. */
+#scheduler-panel-body .scheduler-panel-switch {
   z-index: 3;
   --frame-translucent-color: var(--scheduler-band-surface);
   margin-inline: calc(-1 * var(--rux-spacing-05));
-  inline-size: auto;
+}
+#scheduler-panel-body .rux--tabs {
   block-size: var(--rux-layout-size-height);
   max-block-size: none;
 }
-:where(#scheduler-panel-body) > .rux--tabs { background-color: var(--scheduler-band-surface); }
+#scheduler-panel-body .scheduler-panel-switch > .rux--tabs { background-color: var(--scheduler-band-surface); }
 /* The tab opens 16px under the strip, inside its own box, so a focus ring
    on its first control, as Itinerary not needed's switch, is not painted
    over, and ends 48px above the actions with `__inner-content`'s own 16px,

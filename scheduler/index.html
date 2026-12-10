@@ -716,12 +716,16 @@
              pressing its bar does, so the Details tab's dates and type, the
              Route and Assign tabs and the trip contacts are the leg's;
              data.js fills it with each leg's name and day. -->
+        <!-- The leg switch and the tabs stick together, as Design's
+             `frame-sticky`, so the leg being edited stays named while the
+             form scrolls. -->
+        <div class="scheduler-panel-switch frame-sticky frame-translucent">
         <div class="scheduler-panel-legs rux--layout--size-sm" id="scheduler-panel-legs" hidden></div>
         <!-- Contained tabs, 32px like the roster's Priority row and the week's
              day row beside them, on the same glass band, the selected one
              marked as today is. Billing's inner tabs stay line tabs, as
              Carbon nests them. -->
-        <div class="rux--tabs rux--tabs--contained rux--layout--size-sm frame-sticky frame-translucent">
+        <div class="rux--tabs rux--tabs--contained rux--layout--size-sm">
           <button type="button" class="rux--tab--overflow-nav-button rux--tab--overflow-nav-button--previous rux--tab--overflow-nav-button--hidden" aria-hidden="true" tabindex="-1"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-keyboard_arrow_left"/></svg></button>
           <div class="rux--tab--list" role="tablist" aria-label="Trip">
             <button id="scheduler-tab-details" class="rux--tabs__nav-item rux--tabs__nav-link rux--tabs__nav-item--selected" role="tab" type="button" aria-selected="true" aria-controls="scheduler-panel-details" tabindex="0">
@@ -730,11 +734,13 @@
             <button id="scheduler-tab-route" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="scheduler-panel-route" tabindex="-1">
               <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Route</span></div>
             </button>
-            <button id="scheduler-tab-billing" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="scheduler-panel-billing" tabindex="-1">
-              <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Billing</span></div>
-            </button>
+            <!-- Assign before Billing, the order the work goes in: a bus is
+                 found before the trip is priced. -->
             <button id="scheduler-tab-fleet" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="scheduler-panel-fleet" tabindex="-1">
               <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Assign</span></div>
+            </button>
+            <button id="scheduler-tab-billing" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="scheduler-panel-billing" tabindex="-1">
+              <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Billing</span></div>
             </button>
             <button id="scheduler-tab-files" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="scheduler-panel-files" tabindex="-1">
               <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Files</span></div>
@@ -742,10 +748,11 @@
           </div>
           <button type="button" class="rux--tab--overflow-nav-button rux--tab--overflow-nav-button--next rux--tab--overflow-nav-button--hidden" aria-hidden="true" tabindex="-1"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-keyboard_arrow_right"/></svg></button>
         </div>
+        </div>
         <div class="rux--tab-content" role="tabpanel" id="scheduler-panel-details" aria-labelledby="scheduler-tab-details" tabindex="0"></div>
         <div class="rux--tab-content" role="tabpanel" id="scheduler-panel-route" aria-labelledby="scheduler-tab-route" tabindex="0" hidden></div>
-        <div class="rux--tab-content" role="tabpanel" id="scheduler-panel-billing" aria-labelledby="scheduler-tab-billing" tabindex="0" hidden></div>
         <div class="rux--tab-content" role="tabpanel" id="scheduler-panel-fleet" aria-labelledby="scheduler-tab-fleet" tabindex="0" hidden></div>
+        <div class="rux--tab-content" role="tabpanel" id="scheduler-panel-billing" aria-labelledby="scheduler-tab-billing" tabindex="0" hidden></div>
         <div class="rux--tab-content" role="tabpanel" id="scheduler-panel-files" aria-labelledby="scheduler-tab-files" tabindex="0" hidden></div>
       </div>
       <!-- The action bar, Reset and Save. The row-double and md classes give

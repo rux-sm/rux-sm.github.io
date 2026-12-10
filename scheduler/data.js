@@ -3852,8 +3852,10 @@
     const who = el('span', 'scheduler-fleet-seat__who');
     const price = partnerPrice(p);
     who.appendChild(el('span', 'scheduler-fleet-seat__name', [p.confirmed ? 'Confirmed' : 'Not confirmed',
-      price != null ? usd(price) : 'No price', partnerDriverName(p)].filter(Boolean).join(' · ')));
+      price != null ? usd(price) : null, partnerDriverName(p)].filter(Boolean).join(' · ')));
     line.append(statusIcon(p.confirmed ? 'confirmed' : 'pending-response'), who);
+    // A price is what the tab still asks of a partner, so its absence is a warning, as a seat's is.
+    if (price == null) line.appendChild(fleetWarn('No price yet'));
     return line;
   }
 
@@ -4208,8 +4210,8 @@
         const add = listAddRow({ label: 'Add vehicle', id: addId, onClick: () => openVehicleDialog(leg, null, route?.id ?? null) });
         if (buses.length >= MAX_BUSES) add.btn.disabled = true;
         body.appendChild(add.li);
-        // One leg's list needs no heading, since the tab names it; a trip of more names its leg, and a leg of more its routes.
-        const title = route ? `${routeLabel(route, n)} vehicles` : many ? `${legTitle(leg)} vehicles` : null;
+        // Every list has a heading, as every tab's first section does: a trip of more legs names its leg, and a leg of more its routes.
+        const title = route ? `${routeLabel(route, n)} vehicles` : many ? `${legTitle(leg)} vehicles` : 'Vehicles';
         const sec = section(title, list, n === 0 ? assignBestButton(leg) : undefined);
         const short = n === 0 ? seatsShort(buses) : null;
         if (short) { short.dataset.fleetSeats = leg; short.classList.add('scheduler-fleet-seats'); list.before(short); }
@@ -4223,8 +4225,9 @@
     if (done) panelFleet.appendChild(done);
     if (vehicleEdit) drawVehicleFields(focusId);
     else if (focusId) document.getElementById(focusId)?.focus();
-    // A bus added or taken off changes a rental line's quantity.
+    // A bus added or taken off changes a rental line's quantity, and a partner's price the Billing summary.
     if (linesLive) redrawLines();
+    billingSummaryDrawn?.();
     // The Billing tab's Miles has a field for each seat.
     seatMilesDrawn?.();
     busCountDrawn?.();
@@ -7561,6 +7564,8 @@
   /* The open Route tab's Summary redraw, for a change to the route times,
      the fuel card limits, the vehicles or their needs, or the trip's needs. */
   let summaryDrawn = null;
+  // The open Billing tab's Summary redraw, for a change to the vehicles, whose partners it adds up.
+  let billingSummaryDrawn = null;
   // The open Billing tab's redraw of each seat's miles, for a change to the seats.
   let seatMilesDrawn = null;
   // The Details tab's Buses count, redrawn whenever the vehicles change.
@@ -8161,8 +8166,13 @@
         const list = editing.fleet?.[leg] ?? [];
         const where = fleetLegs().length > 1 ? ` on ${legPhrase(leg)}` : '';
         if (!list.length) { out.push(`a bus${where}`); continue; }
-        const open = list.filter(b => b.busId == null).length;
+        // A partner's vehicle has no bus of ours; it asks only its answer and its price.
+        const open = list.filter(b => b.busId == null && !b.partner).length;
         if (open) out.push(`${plural(open, 'bus', 'buses')} to assign${where}`);
+        const unconfirmed = list.filter(b => b.partner && !b.partner.confirmed).length;
+        if (unconfirmed) out.push(`${plural(unconfirmed, 'partner', 'partners')} to confirm${where}`);
+        const unpriced = list.filter(b => b.partner && partnerPrice(b.partner) == null).length;
+        if (unpriced) out.push(`${plural(unpriced, "partner's price", "partners' prices")}${where}`);
         const lacking = list.filter(b => b.busId != null && busLacks(panelIndex.buses.get(b.busId), b).length).length;
         if (lacking) out.push(`${plural(lacking, 'bus that falls', 'buses that fall')} short of the trip's needs${where}`);
         const clashing = list.filter(b => b.busId != null && clashText(leg, 'buses', b.busId)).length;
@@ -8252,7 +8262,7 @@
         box.replaceChildren(head, el('p', 'rux--form__helper-text', when), undo);
       } else {
         const missing = doneMissing(tab);
-        const mark = el('button', 'rux--btn rux--btn--tertiary rux--btn--sm rux--layout--size-sm', `Mark ${words} done`);
+        const mark = el('button', 'rux--btn rux--btn--tertiary rux--btn--md rux--layout--size-md', `Mark ${words} done`);
         mark.type = 'button';
         mark.disabled = missing.length > 0;
         mark.addEventListener('click', () => markDone(tab, true));
@@ -9114,7 +9124,7 @@
         ?? editing.days.find(d => !d.open && !d.pending && d.removed);
       const openSlot = d => Object.assign(d, { open: true, fresh: true, removed: false, leg: view === 'return' ? 'return' : null });
       /* A stack of the contacts, each a tile of its name over its phone with
-         its own Remove, and Add contact under them as every list in the
+         its menu, and Add contact under them as every list in the
          editor has its add row; a trip with none shows Add contact alone. */
       const rowsHost = el('div', 'rux--stack-vertical rux--stack-scale-3');
       rowsHost.id = 'scheduler-f-days';
@@ -9135,9 +9145,8 @@
       };
 
       /* Each contact is a tile, Name over Phone, as a group named
-         Contact 1 to 5 in the order drawn, which a screen reader says before
-         its labels, so the tab needs no heading between the section title and
-         the fields. Its Remove under the fields takes that contact off, its
+         Contact 1 to 5 in the order drawn, the name its head shows over the
+         fields with its menu at the end. The menu's Remove takes that contact off, its
          slot saved empty, so the others keep theirs. Add contact under the
          tiles opens the first free slot, up to five across both legs. The
          fields carry their slot's number, `scheduler-f-d2` for slot 2, which
@@ -9149,24 +9158,30 @@
         rows.forEach(([d, c], i) => {
           const n = d.n;
           const row = el('div', 'rux--stack-vertical rux--stack-scale-5');
-          const remove = el('button', 'rux--btn rux--btn--danger--ghost rux--btn--sm rux--layout--size-sm', 'Remove');
-          remove.type = 'button';
-          remove.setAttribute('aria-label', `Remove contact ${i + 1}`);
-          remove.addEventListener('click', () => {
+          // The tile's head names it, with its menu at the end, as a file's row carries Remove.
+          const more = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm rux--menu-button__trigger');
+          more.type = 'button';
+          more.setAttribute('aria-haspopup', 'true');
+          more.setAttribute('aria-expanded', 'false');
+          more.setAttribute('aria-label', `Actions for contact ${i + 1}`);
+          more.title = `Actions for contact ${i + 1}`;
+          more.appendChild(svgUse('#m-more_vert', '16', '0 0 32 32'));
+          more.lastChild.setAttribute('class', 'rux--btn__icon');
+          more.addEventListener('click', () => openItemsMenu(more, [{ label: 'Remove', run: () => {
             Object.assign(d, { open: false, removed: true, fresh: false });
             drawContacts();
             syncCopy();
             refreshDirty();
             addBtn.focus();
-          });
-          const removeRow = el('div');
-          removeRow.appendChild(remove);
+          } }], `Actions for contact ${i + 1}`));
+          const head = el('div', 'scheduler-group__head scheduler-contact-head');
+          head.append(el('span', 'scheduler-item__name', `Contact ${i + 1}`), more);
           row.append(
+            head,
             full(withSaved(withCopy(contactSearch(`scheduler-f-d${n}`, 'Name', allContacts, c?.name ? c : null),
               `scheduler-f-d${n}`, `Contact ${i + 1} name`), `scheduler-f-d${n}`, 'contact')),
             full(withCopy(phoneField(`scheduler-f-dphone${n}`, 'Phone', c?.phone),
               `scheduler-f-dphone${n}`, `Contact ${i + 1} phone`)),
-            removeRow,
           );
           row.setAttribute('role', 'group');
           row.setAttribute('aria-label', `Contact ${i + 1}`);
@@ -10520,7 +10535,9 @@
       const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
 
       const statusLine = el('div', 'scheduler-billing-status');
-      const figures = el('dl', 'scheduler-figures');
+      // Even thirds, as the Route tab's Summary is; the partners' two figures are a row of their own under them.
+      const figures = el('dl', 'scheduler-figures scheduler-figures--even');
+      const partnerFigures = el('dl', 'scheduler-figures scheduler-figures--even');
       const summaryNote = el('p', 'rux--form__helper-text scheduler-summary__note');
       const drawSummary = () => {
         // The PO amount is the sum of the PO rows, so coverage counts every PO.
@@ -10538,10 +10555,14 @@
         const status = el('span', `rux--tag rux--layout--size-sm ${rungTone}`, rungLabel);
         status.title = `Billing status: ${rungLabel}`;
         statusLine.replaceChildren(state, status);
-        // Quoted, Paid and Balance side by side, as the Route summary's times are.
+        /* Quoted, Paid and Balance side by side, as the Route summary's
+           figures are; one not known yet is a dash in the placeholder colour,
+           as there. */
         const figure = (label, value) => {
           const box = el('div');
-          box.append(el('dt', null, label), el('dd', null, value));
+          const dd = el('dd');
+          dd.append(value === '—' ? el('span', 'scheduler-figures__none', '—') : value);
+          box.append(el('dt', null, label), dd);
           return box;
         };
         /* What partners charge for the buses they cover, as the Assign tab
@@ -10553,10 +10574,11 @@
           figure('Paid', usd(paid)),
           figure('Balance', quoted === null ? '—'
             : (quoted - paid < 0 ? `−${usd(paid - quoted)}` : usd(quoted - paid))),
-          ...(covered.length ? [figure('Paid to partners', usd(toPartners)),
-            figure('Left after partners', quoted === null ? '—'
-              : (quoted - toPartners < 0 ? `−${usd(toPartners - quoted)}` : usd(quoted - toPartners)))] : []),
         );
+        partnerFigures.replaceChildren(...(covered.length ? [figure('Paid to partners', usd(toPartners)),
+          figure('Left after partners', quoted === null ? '—'
+            : (quoted - toPartners < 0 ? `−${usd(toPartners - quoted)}` : usd(quoted - toPartners)))] : []));
+        partnerFigures.hidden = !covered.length;
         /* Under the status, what is left. Unconfirmed, what would confirm the
            trip. Confirmed by a PO, what the POs and payments leave uncovered,
            since a PO confirms the trip whatever its amount, by billing.js's
@@ -10575,7 +10597,7 @@
       const summaryTile = el('div', 'rux--tile scheduler-summary');
       const summaryFoot = el('div', 'scheduler-summary__foot');
       summaryFoot.append(statusLine, summaryNote);
-      summaryTile.append(figures, summaryFoot);
+      summaryTile.append(figures, partnerFigures, summaryFoot);
       const summaryLayer = el('div', 'rux--layer-two');
       summaryLayer.appendChild(summaryTile);
       billingOverview.appendChild(section('Summary', summaryLayer));
@@ -10772,7 +10794,7 @@
       ], 'Quote options'));
       const linesBody = el('div', 'rux--stack-vertical rux--stack-scale-3');
       linesBody.append(deadBox, lineLayer, lineList.list, linesParted, quotedRow);
-      const customerQuote = el('button', 'rux--btn rux--btn--tertiary rux--btn--sm rux--layout--size-sm', 'Preview and print customer quote');
+      const customerQuote = el('button', 'rux--btn rux--btn--tertiary rux--btn--md rux--layout--size-md', 'Preview and print customer quote');
       customerQuote.type = 'button';
       customerQuote.addEventListener('click', () => {
         if (editing?.creating || changed()) {
@@ -10788,7 +10810,7 @@
         if (!docs.length) return null;
         const box = el('div', 'rux--stack-vertical rux--stack-scale-2');
         for (const doc of docs) {
-          const button = el('button', 'rux--btn rux--btn--tertiary rux--btn--sm rux--layout--size-sm',
+          const button = el('button', 'rux--btn rux--btn--tertiary rux--btn--md rux--layout--size-md',
             docs.length > 1 ? `${shown} · ${doc.created_at ? readDay(doc.created_at) : 'file'}` : shown);
           button.type = 'button';
           button.addEventListener('click', () => openDocument(doc, button, trip));
@@ -11092,7 +11114,7 @@
         toast('success', 'Miles from Samsara', filled ? 'Save keeps them.' : 'It has none for this trip yet.');
       };
       if (!editing.creating) {
-        const fromSamsara = el('button', 'rux--btn rux--btn--tertiary rux--btn--sm rux--layout--size-sm', 'Get from Samsara');
+        const fromSamsara = el('button', 'rux--btn rux--btn--tertiary rux--btn--md rux--layout--size-md', 'Get from Samsara');
         fromSamsara.type = 'button';
         fromSamsara.id = 'scheduler-f-samsara';
         fromSamsara.addEventListener('click', getFromSamsara);
@@ -11196,7 +11218,7 @@
       const legacyInvoices = invPending.filter(row => !row.qb_id && (row.number || row.amount != null || row.date));
       const retiredQuickBooksInvoice = invPending.some(row => row.qb_id && (row.qb_status === 'deleted' || row.qb_status === 'voided'));
       if (quickBooksInvoice) {
-        const refreshInvoice = el('button', 'rux--btn rux--btn--tertiary rux--btn--sm rux--layout--size-sm', 'Refresh from QuickBooks');
+        const refreshInvoice = el('button', 'rux--btn rux--btn--tertiary rux--btn--md rux--layout--size-md', 'Refresh from QuickBooks');
         refreshInvoice.type = 'button';
         refreshInvoice.addEventListener('click', async () => {
           const tripId = editing.id;
@@ -11211,12 +11233,12 @@
       const invoiceDocuments = (trip.trip_documents || []).filter(doc => String(doc.label || '').toLowerCase() === 'invoice'
         && !String(doc.file_path || '').includes('/quickbooks/') && !retiredQuickBooksInvoice);
       if (quickBooksInvoice) {
-        const viewInvoice = el('button', 'rux--btn rux--btn--tertiary rux--btn--sm rux--layout--size-sm', 'View and print customer invoice');
+        const viewInvoice = el('button', 'rux--btn rux--btn--tertiary rux--btn--md rux--layout--size-md', 'View and print customer invoice');
         viewInvoice.type = 'button';
         viewInvoice.addEventListener('click', () => openTripForm({ form: 'customer-invoice', trip: editing.id }, viewInvoice));
         invoiceActions.appendChild(viewInvoice);
       } else {
-        const makeInvoice = el('button', 'rux--btn rux--btn--primary rux--btn--sm rux--layout--size-sm', 'Create invoice in QuickBooks');
+        const makeInvoice = el('button', 'rux--btn rux--btn--tertiary rux--btn--md rux--layout--size-md', 'Create invoice in QuickBooks');
         makeInvoice.type = 'button';
         makeInvoice.id = 'scheduler-f-bill-qbmake';
         makeInvoice.addEventListener('click', () => openQuickBooksInvoice(editing.id));
@@ -11239,7 +11261,7 @@
         if (!legacyInvoices.length) legacyBody.appendChild(el('p', 'rux--form__helper-text',
           'An invoice PDF is saved. Add its number, date and amount here if you want those details in Billing.'));
         if (!quickBooksInvoice) {
-          const editLegacy = el('button', 'rux--btn rux--btn--tertiary rux--btn--sm rux--layout--size-sm',
+          const editLegacy = el('button', 'rux--btn rux--btn--tertiary rux--btn--md rux--layout--size-md',
             legacyInvoices.length ? 'Edit legacy invoice details' : 'Add legacy invoice details');
           editLegacy.type = 'button';
           editLegacy.addEventListener('click', () => openEntriesDialog('invoice', { adding: !legacyInvoices.length }));
@@ -11254,19 +11276,22 @@
       }
       billingViews.invoice.append(invoiceSection, section('Payments', paymentBox));
 
-      /* What is filled in once the trip is back, then its Done, last as the
-         Route tab's is. */
+      /* What is filled in once the trip is back. Billing's Done is the tab's
+         last section, under the inner tabs whichever is open, as the Route
+         and Assign tabs end in theirs. */
       milesSection.classList.add('scheduler-panel-section--after');
       billingViews.closeout.append(
         milesSection,
         paySection,
         closedSection,
-        doneSection('billing'),
       );
+      const billingDone = doneSection('billing');
+      if (billingDone) panelBilling.appendChild(billingDone);
       drawClosed();
       syncEstHint();
       // The quoted price redraws the figures on `input`, so they follow each keystroke.
       document.getElementById('scheduler-f-quoted')?.addEventListener('input', drawSummary);
+      billingSummaryDrawn = drawSummary;
       drawBilling();
     }
 
@@ -11329,7 +11354,7 @@
       filesAdd = { li: add.li, progress, start };
       const listWrap = el('div');
       listWrap.append(list, progress);
-      panelFiles.append(section(null, listWrap));
+      panelFiles.append(section('Trip files', listWrap));
       draw();
     } else {
       const { list, body } = rowList();
@@ -11338,7 +11363,7 @@
       filesNote = el('p', 'rux--form__helper-text scheduler-files-note');
       const listWrap = el('div');
       listWrap.append(list, filesAdd.progress, filesNote);
-      panelFiles.append(section(null, listWrap));
+      panelFiles.append(section('Trip files', listWrap));
       drawFiles(trip);
     }
 

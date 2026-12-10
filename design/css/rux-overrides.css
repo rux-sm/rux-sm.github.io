@@ -515,11 +515,10 @@ a.rux--header__name,
   background-color: var(--frame-shell);
   border-block-end-color: var(--frame-hairline);
 }
-/* GRAY 110'S SHELL IS ONE PLANE: the bar, the menu's X and the menu are the
-   same surface at the same height, as Carbon's UI shell is. Each edge belongs
-   to the surface it bounds and is drawn on that surface's outermost pixel, and
-   the only shadow is the open menu's, cast down onto the content. So no line
-   sits under a shadow, and each corner meets in the next pixel. */
+/* GRAY 110'S MENU: the bar, the menu's X and the menu share the shell's
+   surface. Open, the X and the menu are one raised surface: the menu casts
+   its shadow onto the content and the X casts its own onto the bar, and the
+   lines the X's shadow would fall on are drawn on a layer above it. */
 [data-theme="g110"] .rux--side-nav--hidden,
 .rux--side-nav--hidden[data-theme="g110"] {
   background-color: var(--frame-shell);
@@ -535,16 +534,82 @@ a.rux--header__name,
   clip-path: inset(0 -1rem -1rem 0);
 }
 /* The X has no fill of its own, so the bar's line runs under it. Open, it
-   takes the shell's surface, which covers that line under it alone, and draws
-   its right edge in its last column, which touches the bar's line beside it. */
+   takes the shell's surface, which covers that line under it, and casts the
+   menu's shadow onto the bar. Carbon's transparent border goes, so the X's
+   last column is its box's edge, and so does Carbon's lift over the bar's
+   other parts, so the layer of lines below stands over it. */
 [data-theme="g110"] .rux--header__menu-trigger,
 .rux--header[data-theme="g110"] .rux--header__menu-trigger {
   background-color: transparent;
 }
 [data-theme="g110"] .rux--header__menu-trigger[aria-expanded="true"],
 .rux--header[data-theme="g110"] .rux--header__menu-trigger[aria-expanded="true"] {
+  z-index: auto;
+  border: 0;
   background-color: var(--frame-shell);
-  box-shadow: inset -1px 0 0 var(--frame-hairline);
+  box-shadow: 0 2px 6px var(--rux-shadow);
+}
+/* Over the X's shadow, the bar draws its lines on a layer, solid, so the
+   shadow cannot darken them: the X's edge in the X's last column, 3rem less
+   1px, the bar's full height, and the bar's bottom line from the next column
+   on, the bar's own border going clear. The edge's foot and the line's start
+   sit side by side in the same row, so the corner joins. */
+[data-theme="g110"] .rux--header:has(.rux--header__menu-trigger[aria-expanded="true"]),
+.rux--header[data-theme="g110"]:has(.rux--header__menu-trigger[aria-expanded="true"]) {
+  border-block-end-color: transparent;
+}
+[data-theme="g110"] .rux--header:has(.rux--header__menu-trigger[aria-expanded="true"])::after,
+.rux--header[data-theme="g110"]:has(.rux--header__menu-trigger[aria-expanded="true"])::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 -1px;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--frame-hairline-solid), var(--frame-hairline-solid)) calc(3rem - 1px) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--frame-hairline-solid), var(--frame-hairline-solid)) 3rem 100% / 100% 1px no-repeat;
+}
+/* THE ACCOUNT PANEL mirrors the menu at the bar's other end: the shell's
+   surface from the bar to the window's foot, its edge on its open side, its
+   first column, and its shadow cast onto the content, clipped off the bar. */
+[data-theme="g110"] .rux--header-panel#rux-account-panel,
+.rux--header[data-theme="g110"] .rux--header-panel#rux-account-panel {
+  background-color: var(--frame-shell);
+}
+[data-theme="g110"] .rux--header-panel--expanded#rux-account-panel,
+.rux--header[data-theme="g110"] .rux--header-panel--expanded#rux-account-panel {
+  inset-block: 3rem 0;
+  block-size: auto;
+  border: 0;
+  box-shadow: inset 1px 0 0 var(--frame-hairline), 0 2px 6px var(--rux-shadow);
+  clip-path: inset(0 0 -1rem -1rem);
+}
+/* Its trigger, open, is the X's mirror: the shell's surface, Carbon's border
+   and lift gone, the panel's shadow cast onto the bar. */
+[data-theme="g110"] .rux--header__action[aria-controls="rux-account-panel"][aria-expanded="true"],
+.rux--header[data-theme="g110"] .rux--header__action[aria-controls="rux-account-panel"][aria-expanded="true"] {
+  z-index: auto;
+  border: 0;
+  background-color: var(--frame-shell);
+  box-shadow: 0 2px 6px var(--rux-shadow);
+}
+/* And the bar's layer of lines mirrors too: the trigger's edge in its first
+   column, 3rem in from the bar's end, and the bar's bottom line up to the
+   column before it, side by side in the same row. */
+[data-theme="g110"] .rux--header:has(.rux--header__action[aria-controls="rux-account-panel"][aria-expanded="true"]),
+.rux--header[data-theme="g110"]:has(.rux--header__action[aria-controls="rux-account-panel"][aria-expanded="true"]) {
+  border-block-end-color: transparent;
+}
+[data-theme="g110"] .rux--header:has(.rux--header__action[aria-controls="rux-account-panel"][aria-expanded="true"])::after,
+.rux--header[data-theme="g110"]:has(.rux--header__action[aria-controls="rux-account-panel"][aria-expanded="true"])::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 -1px;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--frame-hairline-solid), var(--frame-hairline-solid)) calc(100% - 3rem) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--frame-hairline-solid), var(--frame-hairline-solid)) 0 100% / calc(100% - 3rem) 1px no-repeat;
 }
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--tile,
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--file__drop-container,

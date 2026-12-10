@@ -6,8 +6,8 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 const window = {};
-// places.js draws with the page too; only its rule is run here, and the page it would draw on is never asked for.
-const document = new Proxy({}, { get: () => () => ({}) });
+// Both draw with the page too; only their rules are run here, on a page with no fields to dress or draw on.
+const document = new Proxy({}, { get: (_, key) => (key === 'querySelectorAll' ? () => [] : () => ({})) });
 for (const file of ['phone.js', 'places.js']) {
   runInNewContext(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'), { window, document });
 }

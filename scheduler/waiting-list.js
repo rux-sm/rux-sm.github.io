@@ -286,6 +286,7 @@
     else i.value = value ?? '';
     if (max) { if (type === 'number') i.max = String(max); else i.maxLength = max; }
     if (type === 'number') i.min = '1';
+    if (type === 'tel') window.SchedulerPhone.dress(i);
     return i;
   };
 

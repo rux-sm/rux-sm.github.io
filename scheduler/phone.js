@@ -15,8 +15,12 @@
    phone field shows that in Carbon's invalid state until it is fixed or
    emptied. A number is never written wrong to look tidy.
 
-   EVERY `input[type="tel"]` IS A PHONE FIELD. Leaving one tidies what was
-   typed and marks it if it cannot be read; `refuse(root)` does the same to
+   EVERY `input[type="tel"]` IS A PHONE FIELD. While empty it shows
+   (956) 555-0123, the saved form with a number kept for examples, and a
+   phone opens it with its number pad: `dress(input)` makes a field one, and
+   every phone field already on the page is dressed as this loads. Leaving
+   one tidies what was typed and marks it if it cannot be read;
+   `refuse(root)` does the same to
    every phone field under `root` before a page saves, and answers the first
    one still wrong, so the page saves nothing while one is.
    ========================================================================== */
@@ -150,5 +154,15 @@
     return wrong[0] ?? null;
   }
 
-  window.SchedulerPhone.refuse = refuse;
+  // What an empty phone field shows: the saved form, with a 555-01 number no one has.
+  const EXAMPLE = '(956) 555-0123';
+  function dress(input) {
+    input.type = 'tel';
+    input.inputMode = 'tel';
+    if (!input.placeholder) input.placeholder = EXAMPLE;
+    return input;
+  }
+  document.querySelectorAll('input[type="tel"]').forEach(dress);
+
+  Object.assign(window.SchedulerPhone, { refuse, dress });
 })();

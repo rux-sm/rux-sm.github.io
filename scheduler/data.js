@@ -4767,14 +4767,11 @@
     return BARE(outer, 'rux--form-item rux--text-input-wrapper');
   }
 
-  /* A phone field: a text input of `type="tel"`, which phone.js tidies as
-     it is left and marks when it cannot be read, and which a phone opens
-     with its number pad. */
+  /* A phone field: a text input phone.js dresses as one, which it tidies
+     as it is left and marks when it cannot be read. */
   function phoneField(id, label, value) {
     const item = textField(id, label, value);
-    const input = item.querySelector('input');
-    input.type = 'tel';
-    input.inputMode = 'tel';
+    window.SchedulerPhone.dress(item.querySelector('input'));
     return item;
   }
 

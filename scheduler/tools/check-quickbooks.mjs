@@ -163,7 +163,8 @@ function parts({ staff = 'staff-1', rows = [], keyed = true, token = null, compa
       if (url === REVOKE) return new Response('', { status: 200 });
       if (url.includes('/query?')) {
         const asked = decodeURIComponent(url);
-        const answer = asked.includes('from Invoice') ? { Invoice: invoices }
+        const ref = asked.match(/CustomerRef = '([^']*)'/)?.[1];
+        const answer = asked.includes('from Invoice') ? { Invoice: invoices.filter(i => !ref || i.CustomerRef?.value === ref) }
           : asked.includes('from Customer') ? { Customer: customers.filter(c => asked.includes(`DisplayName = '${c.DisplayName.replace(/'/g, "\\'")}'`)) }
             : { Item: QB_ITEMS };
         return new Response(JSON.stringify({ QueryResponse: answer }), { status: listStatus });
@@ -442,6 +443,13 @@ r = await post({ action: 'preview', trip: TRIP_ID }, { rows: [realCo], trip: inv
 expect('a trip not confirmed is held back', r.body.held, "it isn't confirmed");
 r = await post({ action: 'preview', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip({ trip_invoices: [{ id: 'x', position: 0, number: '1001', amount: 3000, date: '2026-11-01', qb_id: null, qb_status: null, sending_at: null }] }) });
 expect('a legacy invoice remains visible while QuickBooks can preview its separate invoice', [r.body.held, r.body.total], [null, 3000]);
+const unlinked = { Id: '500', DocNumber: '1043', TxnDate: '2026-12-07', TotalAmt: 3000, Balance: 3000, PrivateNote: 'Trip 900001', CustomerRef: { value: '58' } };
+r = await post({ action: 'preview', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip(), invoices: [unlinked] });
+const invoiceQuery = decodeURIComponent(r.calls.find(c => c.url.includes('/query?') && decodeURIComponent(c.url).includes('from Invoice'))?.url ?? '');
+expect('an invoice made before its row was saved is found among the trip customer\'s invoices only',
+  [r.body.made?.qb_id, invoiceQuery.includes("where CustomerRef = '58'")], ['500', true]);
+r = await post({ action: 'preview', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip(), invoices: [{ ...unlinked, CustomerRef: { value: '99' } }] });
+expect('another customer\'s invoice with the same note is not the trip\'s', [r.body.made, r.body.total], [undefined, 3000]);
 r = await post({ action: 'preview', trip: '22222222-2222-4222-8222-222222222222' }, { rows: [realCo], trip: invoiceTrip() });
 expect('a trip the caller cannot read is not found', [r.status, r.body], [404, { error: 'no-trip' }]);
 r = await post({ action: 'preview', trip: TRIP_ID }, { trip: invoiceTrip() });
@@ -558,8 +566,8 @@ expect('an invoice changed in QuickBooks is changed on the trip', [r.store.invoi
 r = await post({ action: 'refresh', trip: TRIP_ID }, { rows: [realCo], trip: invoiceTrip() });
 expect('a trip with no invoice made has nothing to read', [r.status, r.body.invoice, r.calls.length], [200, null, 0]);
 
-const practiceInv = { ...paidInv, PrivateNote: 'Trip 100873' };
-r = await post({ action: 'refresh', trip: TRIP_ID }, { rows: [row()], customers: PRACTICE_CUSTOMERS, invoices: [{ Id: '9', PrivateNote: 'Trip 1' }, practiceInv],
+const practiceInv = { ...paidInv, PrivateNote: 'Trip 100873', CustomerRef: { value: '7' } };
+r = await post({ action: 'refresh', trip: TRIP_ID }, { rows: [row()], customers: PRACTICE_CUSTOMERS, invoices: [{ Id: '9', PrivateNote: 'Trip 1', CustomerRef: { value: '7' } }, practiceInv],
   trip: madeTrip({ trip_ref: '100873', trip_invoices: [] }), payments: PAYS, methods: METHODS });
 expect('in the practice company the invoice is found by its note and nothing is written',
   [r.body.practice, r.body.invoice?.qb_id, r.body.would?.inserts.length, r.body.would?.tripPatch, r.store.steps],

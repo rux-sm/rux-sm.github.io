@@ -658,12 +658,15 @@ async function invoiceIn(deps: Deps, a: { token: string; realm: string; base: st
     if (body?.Invoice) return body.Invoice
   }
   if (!recoverUnlinked) return null
-  // The trip reference identifies invoices this integration made, without
-  // confusing an old desktop invoice number with an Online invoice.
+  // Every invoice this integration makes is under the trip's customer and noted
+  // with the trip reference, so only that customer's invoices are read, and the
+  // note tells an Online invoice from an old desktop number.
+  const customer = (await inCompany(deps, a, trip)).customers?.qb_id
+  if (!customer) return null
   const note = `Trip ${trip.trip_ref ?? ''}`.trim()
   const pageSize = 1000
   for (let start = 1; ; start += pageSize) {
-    const q = encodeURIComponent(`select * from Invoice orderby MetaData.CreateTime desc startposition ${start} maxresults ${pageSize}`)
+    const q = encodeURIComponent(`select * from Invoice where CustomerRef = '${quoted(String(customer))}' orderby MetaData.CreateTime desc startposition ${start} maxresults ${pageSize}`)
     const body = await ask(deps, a, 'query', `&query=${q}`)
     const invoices = (body?.QueryResponse?.Invoice ?? []) as any[]
     const match = invoices.find(i => String(i?.PrivateNote ?? '').trim() === note)

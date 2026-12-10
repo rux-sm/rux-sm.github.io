@@ -88,17 +88,20 @@
     }
     return rows.map(t => {
       const prep = Array.isArray(t.trip_prep) ? t.trip_prep[0] : t.trip_prep;
-      const activeRows = (t.trip_invoices || []).filter(i => !i.qb_id || i.qb_status == null || i.qb_status === 'active');
-      const numbers = [activeRows.length ? t.invoice_number : null, ...activeRows.map(i => i.number)].join(' ');
+      const invoiceRows = t.trip_invoices || [];
+      const activeRows = invoiceRows.filter(i => !i.qb_id || i.qb_status == null || i.qb_status === 'active');
+      // The old columns still count on a trip with no invoice rows at all.
+      const oldColumns = !invoiceRows.length;
+      const numbers = [activeRows.length || oldColumns ? t.invoice_number : null, ...activeRows.map(i => i.number)].join(' ');
       return {
         id: t.id, ref: String(t.trip_ref ?? ''), start: t.start_date, end: t.end_date || t.start_date,
         customer: t.customer || '', destination: t.destination || '', po: t.po_ref || '',
         cancelled: !!t.cancelled_at,
         prices: new Set([t.quoted_price, t.quote_sent_price].filter(p => p != null && p !== '').map(p => Math.round(Number(p)))),
         known: new Set(numbers.match(/\d{5}/g) || []),
-        invoiceRows: (t.trip_invoices || []).length,
+        invoiceRows: invoiceRows.length,
         customerId: t.customer_id,
-        invoiced: activeRows.length > 0 || (!(t.trip_invoices || []).length && (!!t.invoiced || !!t.invoice_number)),
+        invoiced: activeRows.length > 0 || (oldColumns && (!!t.invoiced || !!t.invoice_number)),
         ticked: !!prep?.qb_estimate,
         row: t,
       };

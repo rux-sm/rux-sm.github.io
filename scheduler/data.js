@@ -10158,7 +10158,9 @@
         const [miles, drive] = total;
         for (const [label, figure] of [['Miles', /^\d+$/.test(miles) ? Number(miles).toLocaleString('en-US') : miles], ['Drive', drive]]) {
           const box = el('div');
-          box.append(el('dt', null, label), el('dd', null, figure === '—' ? noFigure() : figure));
+          const value = el('dd');
+          value.append(figure === '—' ? noFigure() : figure);
+          box.append(el('dt', null, label), value);
           times.appendChild(box);
         }
         times.title = busSaid;

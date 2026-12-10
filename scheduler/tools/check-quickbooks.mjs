@@ -149,7 +149,10 @@ function parts({ staff = 'staff-1', rows = [], keyed = true, token = null, compa
       if (got) {
         const one = { invoice: qb, payment: payments, paymentmethod: methods }[got[1]][got[2]];
         const key = { invoice: 'Invoice', payment: 'Payment', paymentmethod: 'PaymentMethod' }[got[1]];
-        return one ? new Response(JSON.stringify({ [key]: one }), { status: 200 }) : new Response('', { status: 404 });
+        // QuickBooks' answer for an object deleted or never made.
+        if (one?.fault) return new Response(JSON.stringify({ Fault: { Error: [{ Message: 'failed', code: one.fault.code }] } }), { status: one.fault.status });
+        return one ? new Response(JSON.stringify({ [key]: one }), { status: 200 })
+          : new Response(JSON.stringify({ Fault: { Error: [{ Message: 'Object Not Found', code: '610' }], type: 'ValidationFault' } }), { status: 400 });
       }
       if (url.includes('/cdc?')) return new Response(JSON.stringify({ CDCResponse: [{ QueryResponse: cdc }] }), { status: 200 });
       if (/\/invoice\/\d+\/pdf\?/.test(url)) return new Response(pdfStatus === 200 ? '%PDF-1.4 practice' : '', { status: pdfStatus });
@@ -554,6 +557,14 @@ r = await post({ action: 'refresh', trip: TRIP_ID }, { rows: [realCo], trip: mad
 expect('a deleted QuickBooks invoice is retired and its QuickBooks payment no longer counts',
   [r.body.invoiceStatus, r.store.invoices[0].qb_status, r.store.payments, r.store.trip],
   ['deleted', 'deleted', [], { invoice_status: 'Pending', invoiced: false, invoice_number: null }]);
+for (const fault of [{ status: 400, code: '2010' }, { status: 404, code: '' }, { status: 503, code: '' }]) {
+  r = await post({ action: 'refresh', trip: TRIP_ID }, { rows: [realCo], trip: madeTrip({
+    trip_payments: [{ id: 'qb-900', position: 0, qb_id: '900', amount: 1000, date: '2026-12-10', method: 'Check', ref: '4417' }],
+  }), qb: { 500: { fault } } });
+  expect(`a ${fault.status} that is not Object Not Found changes nothing`,
+    [r.status === 200, r.store.invoices[0].qb_status, r.store.payments.length, r.store.trip, r.store.history.length],
+    [false, 'active', 1, null, 0]);
+}
 r = await post({ action: 'refresh', trip: TRIP_ID }, { rows: [realCo], trip: madeTrip({
   trip_payments: [{ id: 'qb-900', position: 0, qb_id: '900', amount: 1000, date: '2026-12-10', method: 'Check', ref: '4417' }],
 }), qb: { 500: { ...unpaidInv, PrivateNote: 'Voided by QuickBooks' } } });

@@ -338,16 +338,23 @@ async function ask(deps: Deps, a: { token: string; realm: string; base: string }
     headers: { Authorization: `Bearer ${a.token}`, Accept: 'application/json' },
   })
   if (!r.ok) {
-    console.warn(`quickbooks ${path} ${r.status} tid ${r.headers.get('intuit_tid') ?? ''}`)
-    throw new QuickBooksError(`quickbooks ${path} ${r.status}`, r.status)
+    const fault = await r.json().catch(() => null)
+    const code = String(fault?.Fault?.Error?.[0]?.code ?? '')
+    console.warn(`quickbooks ${path} ${r.status} code ${code} tid ${r.headers.get('intuit_tid') ?? ''}`)
+    throw new QuickBooksError(`quickbooks ${path} ${r.status}`, r.status, code)
   }
   return r.json()
 }
 
 class QuickBooksError extends Error {
   readonly status: number
-  constructor(message: string, status: number) { super(message); this.status = status }
+  readonly code: string
+  constructor(message: string, status: number, code: string) { super(message); this.status = status; this.code = code }
 }
+
+// QuickBooks answers a read of a deleted invoice with 400 and fault code 610,
+// Object Not Found; any other failure leaves the invoice as it is.
+const OBJECT_NOT_FOUND = '610'
 
 // The company's active items an invoice line can name, by name.
 export async function itemsOf(deps: Deps, a: { token: string; realm: string; base: string }): Promise<Item[]> {
@@ -652,7 +659,7 @@ async function invoiceIn(deps: Deps, a: { token: string; realm: string; base: st
     let body: any
     try { body = await ask(deps, a, `invoice/${id}`) }
     catch (err) {
-      if (err instanceof QuickBooksError && err.status === 404) return null
+      if (err instanceof QuickBooksError && err.code === OBJECT_NOT_FOUND) return null
       throw err
     }
     if (body?.Invoice) return body.Invoice

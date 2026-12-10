@@ -117,3 +117,18 @@
   -webkit-backdrop-filter: blur(.75rem);
   backdrop-filter: blur(.75rem);
 }
+
+/* THE RUNNING LINES OF A PRINTED PAGE, the head and foot an app writes in a
+   page's margin so a sheet parted from its stack still says whose it is:
+   8pt in the secondary ink, in the face the paper names with
+   `--frame-print-face`, Plex where it names none. What a line says is the
+   app's, written as that margin box's `content`, and `--frame-folio` is the
+   page's number as every app words it. They take the ink of the theme on
+   the page, so an app puts its lightest theme on the root while it prints. */
+:root { --frame-folio: "Page " counter(page) " of " counter(pages); }
+@page {
+  @top-left { font-family: var(--frame-print-face, 'IBM Plex Sans', sans-serif); font-size: 8pt; color: var(--rux-text-secondary); }
+  @top-right { font-family: var(--frame-print-face, 'IBM Plex Sans', sans-serif); font-size: 8pt; color: var(--rux-text-secondary); }
+  @bottom-left { font-family: var(--frame-print-face, 'IBM Plex Sans', sans-serif); font-size: 8pt; color: var(--rux-text-secondary); }
+  @bottom-right { font-family: var(--frame-print-face, 'IBM Plex Sans', sans-serif); font-size: 8pt; color: var(--rux-text-secondary); }
+}

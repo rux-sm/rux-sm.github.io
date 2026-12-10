@@ -11,13 +11,13 @@
 /* The paper's measures are fixed, so a page is the same size on paper
    whatever text size the theme or the browser keeps. Each page's footer says
    what it is and which page of how many; a Document's page writes its title
-   and its Updated date into the left of it. */
+   and its Updated date into the left of it. How the lines look is Design's,
+   in rux-frame.css, which the scheduler's forms print with too. */
 html { font-size: 10pt; }
 @page {
   size: letter;
   margin: 13mm 14mm 15mm;
-  @bottom-left { font: 8pt 'IBM Plex Sans', sans-serif; color: var(--rux-text-secondary); }
-  @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt 'IBM Plex Sans', sans-serif; color: var(--rux-text-secondary); }
+  @bottom-right { content: var(--frame-folio); }
 }
 
 /* The chrome goes: the header with its menu and account, the side nav,

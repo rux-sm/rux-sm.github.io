@@ -322,9 +322,12 @@ html:not([data-rux-standalone]) .scheduler-print__grid {
    quote stands in for, and one face makes the office's forms one set. Carbon's
    tracking is Plex's optical correction and goes with Plex. A theme may set a
    type token on the page, and a token is inherited as a face is, so the one
-   weight a theme moves that the forms read is named here too. */
+   weight a theme moves that the forms read is named here too. The face is
+   named once, as the one Design's running lines in the page's margin print
+   in, so a sheet's head and foot are in its own face. */
+:root { --frame-print-face: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
 .scheduler-form {
-  font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  font-family: var(--frame-print-face);
   --rux-label-01-letter-spacing: 0;
   --rux-body-compact-01-letter-spacing: 0;
   --rux-heading-compact-01-letter-spacing: 0;
@@ -1285,6 +1288,14 @@ html:not([data-rux-standalone]) .scheduler-print__grid {
    page with its rows on the next. Chrome keeps them together when the row
    asks and not when the head does. */
 .scheduler-driver-itinerary__table tbody > tr:first-child { break-before: avoid; }
+/* NO DAY LEAVES ONE STOP ALONE on either side of a fold: its first stop
+   goes over with its second, and its last with the one before, so a day of
+   two or three stops is never parted and a longer one parts with two on
+   each side. The day's name is printed again over the half on the next
+   page, which is the only time it repeats. print.js reads these to put its
+   folds where the printer's are. */
+.scheduler-driver-itinerary__table tbody > tr:first-child:not(:last-child) { break-after: avoid; }
+.scheduler-driver-itinerary__table tbody > tr:last-child:not(:first-child) { break-before: avoid; }
 
 @media print {
   .scheduler-driver-itinerary__add { display: none; }

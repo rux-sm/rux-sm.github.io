@@ -140,6 +140,8 @@
   /* The company's own line, at the head of every form. It is here rather than
      read from Settings because there is no Settings page yet to hold the yard. */
   const COMPANY = {
+    // The name a sheet's running head opens with on every page after its first.
+    name: 'Escamilla Tour Buses',
     address: '2801 Zinnia Avenue, McAllen, TX 78504',
     phones: '(956) 994-1169 / Fax 994-9491 / Cell (956) 648-9691',
     // The office's main line, which the quote's letterhead and foot name.
@@ -1267,17 +1269,22 @@
      partner, in a box across both. */
   function detailedHead(subject) {
     const { trip, leg } = subject;
-    const start = legStart(trip, leg);
-    const end = legEnd(trip, leg);
-    const whole = trip.trip_type !== 'dropoff_pickup' && legsOf(trip).length < 2;
     return quoteHead(sheetName(trip, leg).toUpperCase(), {
       lines: QUOTE_LETTERHEAD,
       refs: [
         [QUOTE_REF, trip.trip_ref || ''],
         ['Destination', trip.destination || ''],
-        ['Trip date', whole ? SAVED().dates(trip) : start ? window.SchedulerQuoteText.dates(start, end || start) : ''],
+        ['Trip date', detailedDays(trip, leg)],
       ],
     });
+  }
+
+  // The days the Detailed sheet names: the whole trip's where this leg is the trip, else the leg's.
+  function detailedDays(trip, leg) {
+    const start = legStart(trip, leg);
+    const end = legEnd(trip, leg);
+    const whole = trip.trip_type !== 'dropoff_pickup' && legsOf(trip).length < 2;
+    return whole ? SAVED().dates(trip) : start ? window.SchedulerQuoteText.dates(start, end || start) : '';
   }
 
   function detailedParties(subject) {
@@ -1325,6 +1332,11 @@
        row's own Arr and Dep. */
     const restFor = stop => (stop.dwell_status === 'sleeper' ? 'Rest in sleeper' : null);
     const card = el('article', 'scheduler-form scheduler-driver-itinerary');
+    if (trip?.id) {
+      const start = legStart(trip, leg);
+      nameSheet(card, sheetName(trip, leg), trip,
+        detailed ? detailedDays(trip, leg) : start ? dateWords(start, legEnd(trip, leg)) : '');
+    }
     if (detailed) {
       card.dataset.layout = 'detailed';
       card.append(detailedHead(subject), detailedParties(subject));
@@ -1670,6 +1682,18 @@
     return box;
   }
 
+  /* WHAT A SHEET IS, FOR THE PAGES AFTER THE PRINT'S FIRST: the company,
+     the sheet's name, its quote number and whose trip it is on the left, the
+     trip's days on the right, printed in the page's top margin so a page
+     parted from its stack still says whose it is. `numberPages` writes it
+     there; a blank form names no trip, so its drawing does not call this. */
+  function nameSheet(card, name, trip, days) {
+    card.dataset.runningHead = [COMPANY.name, name, trip.trip_ref ? `${QUOTE_REF} ${trip.trip_ref}` : '',
+      trip.customer || trip.booking_contact_name || ''].filter(Boolean).join(' · ');
+    if (days) card.dataset.runningDays = days;
+    return card;
+  }
+
   /* THE HEAD OF BOTH SHEETS, as the office's invoice sets it: the logo over
      the letterhead on the leading edge, and the sheet's name on the trailing
      one, over its references, each a label and a typed value. Both sheets
@@ -1921,6 +1945,7 @@
      corrected before it is sent. */
   function quoteSheet(trip, blank) {
     const card = el('article', 'scheduler-form scheduler-customer-quote');
+    if (!blank) nameSheet(card, 'Quote', trip, SAVED().dates(trip));
     /* The head names the sheet over its quote number and date, the date
        today's, because a quote is dated the day it is written, and typed into
        like every other field for one sent a day later. The price is said
@@ -1984,6 +2009,7 @@
      and the quote's lines to sign and date. */
   function agreementSheet(trip, blank) {
     const card = el('article', 'scheduler-form scheduler-customer-quote');
+    if (!blank) nameSheet(card, 'Terms and conditions', trip, SAVED().dates(trip));
     // The days as the quote's line says them, so the two sheets say them alike.
     card.appendChild(quoteHead('TERMS AND CONDITIONS', {
       lines: QUOTE_LETTERHEAD,
@@ -2042,7 +2068,8 @@
     const inv = trip.quickbooks_invoice;
     if (!inv) return el('article', 'scheduler-form scheduler-customer-quote',
       'The QuickBooks invoice could not be loaded. Reopen this form to try again.');
-    const card = el('article', 'scheduler-form scheduler-customer-quote scheduler-customer-invoice');
+    const card = nameSheet(el('article', 'scheduler-form scheduler-customer-quote scheduler-customer-invoice'),
+      `Invoice${inv.number ? ` ${inv.number}` : ''}`, trip, SAVED().dates(trip));
     card.appendChild(quoteHead('INVOICE', { lines: QUOTE_LETTERHEAD, refs: [
       ['Invoice #', inv.number || ''], ['Date', inv.date ? mdy(inv.date) : ''], ['P.O. #', inv.po || trip.po_ref || ''],
     ] }));
@@ -3527,16 +3554,17 @@
      the print dialog, and a stop cut in half is found after it is printed.
 
      It walks the rows the way the printer does: a page holds what fits between
-     its margins, `break-inside: avoid` keeps a row whole, and a row that will
-     not fit starts the next page. The line is drawn at that row's own top,
-     which is where the page really begins rather than where the measure ran
-     out.
+     its margins, `break-inside: avoid` keeps a row whole, two rows a fold may
+     not part go together, and a row that will not fit starts the next page.
+     The line is drawn at that row's own top, which is where the page really
+     begins rather than where the measure ran out.
 
      The marks are laid over the form and take no room in it, so the rows below
      a break stay where the measure put them. The preview is one running sheet
      with the folds marked on it, not a stack of separate ones: the 0.8in of
      margin a real fold puts between two rows is not drawn. They are a guide --
-     a printer's own unprintable margin can still take a row -- and they are
+     a printer's own unprintable margin can still take a row, and the screen
+     lays a table out a pixel or so shorter than the printer -- and they are
      drawn on screen only. */
   function showPageBreaks(card) {
     // A form held to one sheet is one sheet, and has no fold to draw.
@@ -3579,9 +3607,19 @@
     /* A TABLE IS ITS ROWS, and its head goes with the first of them: the
        printer keeps a head with a row under it, and prints it again at the
        top of every sheet the table runs onto, so a row that starts a sheet
-       has the head's height above it there. */
+       has the head's height above it there. Two rows a fold may not part,
+       one asking to stay with the next or the next with it, are one. */
     const rowsOf = t => {
-      const rows = [...t.tBodies].flatMap(g => (whole(g) ? [g] : [...g.rows])).map(unit);
+      const parts = [...t.tBodies].flatMap(g => (whole(g) ? [g] : [...g.rows]));
+      const rows = [];
+      for (const [i, part] of parts.entries()) {
+        const before = parts[i - 1];
+        const kept = before && before.parentNode === part.parentNode
+          && (getComputedStyle(before).breakAfter === 'avoid' || getComputedStyle(part).breakBefore === 'avoid');
+        const last = rows[rows.length - 1];
+        if (kept && last) last.height = topIn(part) + part.offsetHeight - last.top;
+        else rows.push(unit(part));
+      }
       const head = t.tHead?.offsetHeight || 0;
       if (!rows.length) return [unit(t)];
       if (head) {
@@ -3615,42 +3653,81 @@
     return breaks;
   }
 
+  /* EVERY PAGE AFTER THE PRINT'S FIRST SAYS WHAT ITS SHEET IS. Each sheet of
+     a form that flows is printed on a page named for its place in the print,
+     and `numberPages` gives each name its sheet's running head, so the
+     Office copy's route says it is the route and the quote's terms say they
+     are the quote's. The print's first page goes without, by `:first`,
+     because it opens on the sheet's own head. A sheet's own first page in a
+     stack carries the line too: CSS tells only the print's first page from
+     the rest, and a fold chosen here to tell them apart would fall a row
+     from where the printer folds wherever the measure above is a pixel out.
+
+     A NAMED PAGE ONCE USED HOLDS TO THE END OF THE PRINT. Any change of name
+     is a fold, and the empty boxes after the sheets -- a closed dialog, what
+     a browser extension adds to the page -- were folded onto a blank last
+     page, so the page's root takes the last sheet's name. */
+  const pageName = index => `scheduler-sheet-${index + 1}`;
+  function namePages(cards) {
+    const named = sheet.dataset.sheet === 'flows' && cards.some(card => card.dataset.runningHead);
+    for (const [i, card] of cards.entries()) card.style.page = named ? pageName(i) : '';
+    document.documentElement.style.page = named ? pageName(cards.length - 1) : '';
+    return named ? cards : [];
+  }
+
   /* THE COUNT AND THE FOLDS, measured off the sheet as it stands. The rows
      have to be on screen to be measured, and the marks take no room in the
      form, so nothing moves under them once they are laid. What it counted is
      what the band says, with the paper beside it by the name the print dialog
      gives it, so what to load and what to pick are read where Print is
-     pressed. */
+     pressed. A stack laid for a print is counted the same way, so each of
+     its sheets is named for its running head. */
   function countSheets() {
     const cards = [...sheet.querySelectorAll(':scope > .scheduler-form')];
     if (!current || !cards.length) return;
     for (const mark of sheet.querySelectorAll('.scheduler-driver-itinerary__break')) mark.remove();
+    /* MEASURED AT FULL SIZE. `zoom` lays the sheet out at the size it is
+       shown, and every line rounded at that size came to a page ten pixels
+       short of the paper's at seven tenths, so a row the printer moved over
+       was counted on the page before. The sheet is measured unzoomed and
+       shown again at its fit in the same frame, so nothing is seen to move. */
+    const root = document.documentElement.style;
+    const fit = root.getPropertyValue('--scheduler-fit');
+    root.setProperty('--scheduler-fit', '1');
     const sheets = cards.reduce((n, card) => n + showPageBreaks(card), 0);
+    if (fit) root.setProperty('--scheduler-fit', fit);
+    else root.removeProperty('--scheduler-fit');
     count.textContent = [sheets === 1 ? '1 page' : `${sheets} pages`, current.form.page?.name]
       .filter(Boolean).join(' · ');
-    numberPages(sheets);
+    numberPages(sheets, namePages(cards));
   }
 
   /* PAGE 1 OF 2 at the foot of every sheet of a form that runs to more than
-     one, so a stack that is dropped goes back in order. It is printed in the
-     margin, which is the page's and not the form's, so it moves nothing on
-     the sheet; a form of one sheet has nothing to number, and one held to its
-     stock has no margin to print it in. It sits at the top of the margin,
-     under the sheet's trailing edge, clear of a label that ends the sheet
-     and of the sixth of an inch at the paper's edge a printer cannot reach. */
-  function numberPages(sheets) {
+     one, so a stack that is dropped goes back in order, and each named
+     sheet's running head at the top of every page after the print's first.
+     Both are printed in the margin, which is the page's and not the form's,
+     so they move nothing on the sheet; a form of one sheet has nothing to
+     number, and one held to its stock has no margin to print in. How they
+     look, and the folio's words, are Design's, in rux-frame.css; what a head
+     says is the sheet's, from `nameSheet`. */
+  function numberPages(sheets, named) {
     let style = document.getElementById('scheduler-print-folio');
     if (!style) {
       style = el('style');
       style.id = 'scheduler-print-folio';
       document.head.appendChild(style);
     }
-    // The paper's face, as print.css names it for every form.
-    const font = "'Helvetica Neue', Helvetica, Arial, sans-serif";
-    style.textContent = sheets > 1 && sheet.dataset.sheet === 'flows'
-      ? `@page { @bottom-right { content: "Page " counter(page) " of " counter(pages);
-          vertical-align: top; padding-top: 2pt; font-family: ${font}; font-size: 8pt; color: #525252; } }`
-      : '';
+    const quoted = text => `"${String(text).replace(/[\\"]/g, '\\$&')}"`;
+    const heads = named.flatMap((card, i) => (card.dataset.runningHead
+      ? [`@page ${pageName(i)} { @top-left { content: ${quoted(card.dataset.runningHead)}; }`
+        + `${card.dataset.runningDays ? ` @top-right { content: ${quoted(card.dataset.runningDays)}; }` : ''} }`]
+      : []));
+    style.textContent = [
+      sheets > 1 && sheet.dataset.sheet === 'flows' ? '@page { @bottom-right { content: var(--frame-folio); } }' : '',
+      ...heads,
+      // A named page outranks a bare :first, so the print's first is named too.
+      heads.length ? `@page ${pageName(0)}:first { @top-left { content: none; } @top-right { content: none; } }` : '',
+    ].filter(Boolean).join('\n');
   }
 
   /* Counted again after anything typed or added, because a line added or a
@@ -3785,7 +3862,13 @@
     try { titled.push(window.parent.document); } catch { /* not the board's frame */ }
   }
   let titlesBefore = null;
+  /* THE PAGE TAKES THE PAPER'S THEME WHILE IT PRINTS, as the sheets wear it
+     always, because the running lines in the page's margin take their ink
+     from the page and not from a sheet: in a dark theme they printed pale. */
+  let themeBefore;
   window.addEventListener('beforeprint', () => {
+    themeBefore = document.documentElement.dataset.theme ?? null;
+    document.documentElement.dataset.theme = 'g10';
     for (const line of sheet.querySelectorAll('.scheduler-envelope__card')) void cardLines.get(line)?.();
     const file = current?.form.fileName?.(current.every[current.chosen], current.layout);
     if (!file) return;
@@ -3795,6 +3878,9 @@
   });
 
   window.addEventListener('afterprint', () => {
+    if (themeBefore === null) delete document.documentElement.dataset.theme;
+    else if (themeBefore !== undefined) document.documentElement.dataset.theme = themeBefore;
+    themeBefore = undefined;
     if (titlesBefore != null) {
       titled.forEach((doc, i) => { doc.title = titlesBefore[i]; });
       titlesBefore = null;
@@ -4136,6 +4222,7 @@
       all.addEventListener('click', () => {
         stacked = 'all';
         drawAll();
+        countSheets();
         requestAnimationFrame(() => window.print());
       });
       actions.push(all);
@@ -4154,6 +4241,7 @@
       office.addEventListener('click', () => {
         stacked = 'office';
         drawOffice();
+        countSheets();
         requestAnimationFrame(() => window.print());
       });
       actions.push(office);

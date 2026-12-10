@@ -69,6 +69,13 @@ for. The scheduler's document panel and Emu's two side panes use it.
 filled with a soft shadow, never an app's own line or shadow. A band above
 its scroller names it, `data-frame-sticky-for="<id>"`, as the scheduler's do.
 
+**A printed page's head and foot are margin boxes styled by the same file.**
+An app writes only what each says, as `content` in its own `@page` rule, with
+`var(--frame-folio)` for Page N of M and `--frame-print-face` for its paper's
+face; a page after the first carries what the sheet is, so one parted from
+its stack still says whose it is. Notes' Documents and the scheduler's forms
+both print this way.
+
 **Do not start from `sink/ui-shell.html`.** It is the same shell in a 22rem
 sandbox, so its header and nav are positioned for a specimen rather than a page.
 

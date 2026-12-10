@@ -3,55 +3,46 @@
     {
       "name": "Home",
       "path": "/",
-      "description": "The front door",
       "icon": "/brand/icon.svg"
     },
     {
       "name": "Notes",
       "path": "/notes/",
-      "description": "Follow a task, step by step",
       "icon": "/notes/brand/icon.svg"
     },
     {
       "name": "Scheduler",
       "path": "/scheduler/",
-      "description": "Fleet scheduling and dispatch",
       "icon": "/scheduler/brand/icon.svg"
     },
     {
       "name": "Pixels",
       "path": "/pixels/",
-      "description": "Nonogram puzzles",
       "icon": "/pixels/brand/icon.svg"
     },
     {
       "name": "Sevens",
       "path": "/sevens/",
-      "description": "Flip, stay or bust, online",
       "icon": "/sevens/brand/icon.svg"
     },
     {
       "name": "Money",
       "path": "/money/",
-      "description": "The household's money",
       "icon": "/money/brand/icon.svg"
     },
     {
       "name": "Games",
       "path": "/games/",
-      "description": "The game collection",
       "icon": "/games/brand/icon.svg"
     },
     {
       "name": "Paint",
       "path": "/paint/",
-      "description": "Draw icons and sprites",
       "icon": "/paint/brand/icon.svg"
     },
     {
       "name": "Design",
       "path": "/design/",
-      "description": "The system these are built on",
       "icon": "/design/brand/icon.svg"
     }
   ]

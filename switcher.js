@@ -57,19 +57,20 @@
   // The PANEL keeps that entry, marked aria-current: there it is how you know
   // where you are, which is the opposite job. Filtering by current() rather
   // than by path means any site that grows a grid gets the same rule.
-  // THE TILE: the app's icon, its name, and a description of three or four
-  // words. Every tile is built by the one template below, so no two differ in
+  // AN APP IS ITS ICON ABOVE ITS NAME, and nothing else: no box, no
+  // description. overrides.css lays them out and gives each its hover and
+  // focus. Every one is built by the one template below, so no two differ in
   // construction.
   //
   // THE ICON IS A MASK, NOT AN <img>. currentColor does not reach inside an
-  // <img>, and a tile's colour changes with the theme, so a baked colourway
+  // <img>, and the text colour changes with the theme, so a baked colourway
   // would be wrong in some of them. The app's own drawn mark, its
-  // brand/icon.svg, is masked over the tile's text colour, and only the
-  // file's alpha is read. docs/app-icons.md is how one is drawn, and the
-  // check fails an app that has none. The header logo stays an <img>: the
-  // header has one colour to carry.
-  const icon = a => `<span style="display:block;height:32px;width:32px;background:currentColor;-webkit-mask:url(${esc(a.icon)}) center/contain no-repeat;mask:url(${esc(a.icon)}) center/contain no-repeat"></span>`;
+  // brand/icon.svg, is masked over the text colour, and only the file's
+  // alpha is read. docs/app-icons.md is how one is drawn, and the check fails
+  // an app that has none. The header logo stays an <img>: the header has one
+  // colour to carry.
+  const icon = a => `<span aria-hidden="true" style="-webkit-mask:url(${esc(a.icon)}) center/contain no-repeat;mask:url(${esc(a.icon)}) center/contain no-repeat"></span>`;
   const grid = document.getElementById('apps-grid');
   if (grid) grid.innerHTML = apps.filter(a => !current(a)).map(a =>
-    `<div class="rux--css-grid-column rux--col-span-4"><a class="rux--link rux--tile rux--tile--clickable" href="${esc(a.path)}"><span class="rux--stack-vertical rux--stack-scale-3">${icon(a)}<span class="rux--type-productive-heading-03">${esc(a.name)}</span><span class="rux--type-body-01">${esc(a.description)}</span></span></a></div>`).join('');
+    `<a href="${esc(a.path)}">${icon(a)}<span class="rux--type-body-01">${esc(a.name)}</span></a>`).join('');
 })();

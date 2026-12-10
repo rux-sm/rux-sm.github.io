@@ -232,20 +232,16 @@
            title), no intro (it described how the sites are built, which is
            README.md's job).
 
-           THE TILES STAYED, and that was rux's read of the alternative: a
-           list of large links on one background blends into one block, while
-           a tile draws the edge that says these are separate apps.
-
-           EVERY TILE IS BUILT IN ONE PLACE. switcher.js fills this grid from
-           switcher.json, minus the page you are on: the app's icon at 32px,
-           its name, and three or four words. The grid is empty here so that
-           no second copy of a tile exists to differ from the first; if the
-           fetch fails, the header's switcher panel keeps the entries this
-           page shipped. -->
+           AN APP IS ITS ICON AND ITS NAME, as in a phone's app launcher:
+           no box, no description, rux's call. switcher.js fills this grid
+           from switcher.json, minus the page you are on, and overrides.css
+           lays it out. The grid is empty here so that no second copy of an
+           entry exists to differ from the first; if the fetch fails, the
+           header's switcher panel keeps the entries this page shipped. -->
       <div class="rux--stack-vertical rux--stack-scale-7">
         <h1 class="rux--visually-hidden">Apps</h1>
         <section aria-label="Apps">
-          <div class="rux--subgrid rux--subgrid--wide rux--subgrid--with-row-gap" id="apps-grid"></div>
+          <div id="apps-grid"></div>
         </section>
       </div>
     </div>

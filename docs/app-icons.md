@@ -5,9 +5,10 @@ type: how-to
 # Draw an app icon
 
 Every app has one icon, `icon.svg` in its own `brand/` folder; Home's is in
-the root's. The home page shows it on the app's tile at 32px, painted in the
-tile's text colour, and the account panel shows it beside the app's name.
-`switcher.json` names the file, and the check fails an app that has none.
+the root's. The home page shows it above the app's name at 48px, three
+pixels a square, painted in the text colour, and the account panel shows it
+beside the app's name. `switcher.json` names the file, and the check fails
+an app that has none.
 
 ## The board
 
@@ -31,7 +32,7 @@ Draw with rectangles, filled black with no stroke.
 ## The rules
 
 1. **Whole squares only.** No curves, no slanted lines and no half squares; a
-   slope is a staircase. A part square blurs at 32px.
+   slope is a staircase. A part square blurs at 48px.
 2. **One solid shape colour.** No outlines, no greys and no gradients. The
    page throws the colour away and paints the shape itself.
 3. **A hole is empty squares.** Leave squares out to cut a detail into a
@@ -56,7 +57,7 @@ Draw with rectangles, filled black with no stroke.
 3. On the Mac, save it as `icon.svg` in the app's `brand/` folder.
 4. For a new app, add `"icon": "/name/brand/icon.svg"` to its entry in
    `switcher.json`.
-5. Run `npm run check`, then look at the tile on the home page in a light
+5. Run `npm run check`, then look at the icon on the home page in a light
    theme and a dark one.
 
 Curve writes each shape as its own black path under a layer group, at the

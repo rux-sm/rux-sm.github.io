@@ -111,7 +111,7 @@ console.log('\n── switcher');
 let bad = 0;
 const fail = m => { console.log('  FAIL  ' + m); bad++; };
 for (const a of apps) {
-  for (const k of ['name', 'path', 'description']) if (typeof a[k] !== 'string' || !a[k]) fail(`switcher.json: an app is missing ${k}`);
+  for (const k of ['name', 'path']) if (typeof a[k] !== 'string' || !a[k]) fail(`switcher.json: an app is missing ${k}`);
   if (a.path && !(a.path === '/' || /^\/[a-z0-9-]+\/$/.test(a.path))) fail(`switcher.json: ${a.name}: path must be "/" or "/name/", got ${a.path}`);
   if (!(typeof a.icon === 'string' && /^\/[a-z0-9/-]+\.svg$/.test(a.icon) && existsSync(join(ROOT, a.icon)))) fail(`switcher.json: ${a.name}: icon must be an absolute path to an .svg that exists, got ${a.icon}`);
 }

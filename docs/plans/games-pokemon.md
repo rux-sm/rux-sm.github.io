@@ -72,10 +72,12 @@ stood being kept first.
   is proved to write, by name, so no side game's save is opened.
 - **A Pokémon whose picture Supabase does not hold is shown as its name,**
   so the page reads before the nightly scan has kept the pictures.
-- **A box is six slots by five, each the picture's own size,** 68 by 56,
-  so no picture is scaled, and both boxes fit a 900px window with no
-  scrolling. A slot is a well in the page's colour, which every theme
-  stands its panes off. The chosen slot is ringed, a Pokémon the games
+- **A box is six square slots by five,** and both boxes fit a 900px
+  window with no scrolling. A picture has its empty edges cut away and is
+  shown at twice its size, so every Pokémon's pixels match and a big one
+  stands bigger than a small one; one too big for its slot shrinks to fit.
+  A slot is a well in a form field's colour, not black, so a picture's
+  own black outline shows. The chosen slot is ringed, a Pokémon the games
   would not accept has the warning mark at its corner, and one moved since
   the last Save a dot. A box's head names whose it is, its name between
   two arrows, and how many it holds.

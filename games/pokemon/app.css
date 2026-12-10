@@ -58,11 +58,10 @@ button.games-pk-slot:focus-visible { outline-color: var(--rux-focus); }
 button.games-pk-slot--awaited { cursor: pointer; }
 .games-pk-slot--awaited img { filter: grayscale(1); opacity: .35; }
 .games-pk-slot--awaited .games-pk-slot__name { color: var(--rux-text-disabled); }
-/* A picture, its empty edges cut away, is zoomed by the most whole times
-   that keep it inside 58px, so its pixels stay square and a small Pokémon
-   stands about as large as a big one; it shrinks only where the pane is
-   narrower than six slots. */
-.games-pk-slot img, .games-pk-card__party img { display: block; inline-size: calc(var(--games-pk-w) * 1px * max(1, round(down, 58 / max(var(--games-pk-w), var(--games-pk-h)), 1))); max-inline-size: 100%; block-size: auto; image-rendering: pixelated; }
+/* A picture, its empty edges cut away, is shown at twice its size, so
+   every Pokémon's pixels are the same size and a big Pokémon stands bigger
+   than a small one; one too big for its slot shrinks to fit it. */
+.games-pk-slot img, .games-pk-card__party img { display: block; inline-size: calc(var(--games-pk-w) * 2px); block-size: calc(var(--games-pk-h) * 2px); max-inline-size: 90%; max-block-size: 90%; object-fit: contain; image-rendering: pixelated; }
 /* A Pokémon whose picture Supabase does not hold is its name. */
 .games-pk-slot__name { max-inline-size: 100%; padding-inline: var(--rux-spacing-02); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
 /* Not accepted by the games: the warning mark at the slot's corner. */

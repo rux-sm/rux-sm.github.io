@@ -116,6 +116,11 @@
   0px to fall back on. A part round by its shape, such as a radio, a toggle
   or Apple's pill buttons, keeps its own value where it is drawn.
 
+  THE HAIRLINE. A theme that edges its fields and an app's tiles says the
+  line's colour here, once, as `--frame-hairline`. css/rux-overrides.css
+  draws it round the theme's fields, and an app's tile reads it with
+  transparent to fall back on, so a theme that says none draws no line.
+
   A THEME'S TYPE TOKENS ARE HERE TOO: geist-dark's, spotify-dark's,
   pixel-dark's and the one set the Apple pair share. The faces that go with them are rules on `body`
   and a handful of controls, so those are in css/rux-overrides.css, where
@@ -2608,6 +2613,8 @@
    #262626, a field is its layer's colour as in Carbon, and a header or a
    table's head, the accent, is #262626, one step over the tile as Gray 100's
    is. Hover, selected, the lines and the page's washes are Gray 100's.
+   Its fields and an app's tiles wear a hairline of 8% white, the step a
+   field's edge takes over its fill.
    ========================================================================== */
 [data-theme="g110"] {
   --rux-background: #000000;
@@ -2640,6 +2647,7 @@
   --rux-layer-accent-active-01: #525252;
   --rux-layer-accent-active-02: #6f6f6f;
   --rux-layer-accent-active-03: #262626;
+  --frame-hairline: rgb(255 255 255 / 8%);
 }
 /* In forced colours, selected is the system's SelectedItem again, as Gray
    100's is, since the washes above come later and would otherwise win. */

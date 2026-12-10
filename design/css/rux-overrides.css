@@ -479,6 +479,28 @@ a.rux--header__name,
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--number__control-btn:hover {
   box-shadow: none;
 }
+/* GRAY 110 EDGES ITS FIELDS in its `--frame-hairline`. A field that is one
+   box draws the line on three sides inside it, and its underline, which
+   keeps its 1px above, takes the colour as the fourth, so the line meets
+   the field's own foot. An inline select has no fill and keeps none. A field
+   built of parts, a dropdown or combo box, a number with its steppers and a
+   fluid text area, wears one line over the whole on a layer above its parts,
+   which steps aside while a focus or error outline shows inside it, as Rux
+   100's ring does. */
+[data-theme="g110"] :is(.rux--text-input, .rux--text-area, .rux--search-input, .rux--select-input, .rux--date-picker__input, .rux--time-picker__input-field):not(.rux--list-box *, .rux--text-area--fluid *, .rux--select--inline *) {
+  border-block-end-color: var(--frame-hairline);
+  box-shadow: inset 0 1px 0 var(--frame-hairline), inset 1px 0 0 var(--frame-hairline), inset -1px 0 0 var(--frame-hairline);
+}
+[data-theme="g110"] :is(.rux--list-box, .rux--number__input-wrapper, .rux--text-area--fluid .rux--text-area__wrapper)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 1px var(--frame-hairline);
+  pointer-events: none;
+}
+[data-theme="g110"] :is(.rux--list-box, .rux--number__input-wrapper, .rux--text-area--fluid .rux--text-area__wrapper):is(:focus-within, [data-invalid], :has([data-invalid]))::after {
+  box-shadow: none;
+}
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--tile,
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--file__drop-container,
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"]) .rux--list-box__menu,

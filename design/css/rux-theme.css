@@ -2600,14 +2600,14 @@
 }
 
 /* ==========================================================================
-   GRAY 110: THE GRAY 100 SURFACE STACK ON BLACK. Keep Gray 100's layered
-   values intact and move the entire stack down one Carbon layer: page
-   background (#161616) becomes black, layer-01 (#262626) becomes the page
-   backing, layer-02 (#393939) becomes layer-01, and layer-03 (#525252)
-   becomes layer-02. Fields are shifted with the same stack: field-01 is
-   layer-02, field-02 is layer-03 and field-03 is Gray 100's gray-70, keeping
-   the deepest field darker than its containing layer. Hover fields follow
-   the same step down their Gray 100 scale.
+   GRAY 110: GRAY 100'S SURFACES ONE STEP DOWN, ON BLACK. The page is black,
+   and so is what takes the page's colour: the top bar, the first layer's
+   background, the inside of a focus ring, the line between buttons in a set,
+   the AI popover and the chat prompt. Each layer, field and accent takes the
+   Gray 100 value one step under its own, so a tile is #161616, the next
+   #262626, a field is its layer's colour as in Carbon, and a header or a
+   table's head, the accent, is #262626, one step over the tile as Gray 100's
+   is. Hover, selected, the lines and the page's washes are Gray 100's.
    ========================================================================== */
 [data-theme="g110"] {
   --rux-background: #000000;
@@ -2631,6 +2631,15 @@
   --rux-field-hover-01: #262626;
   --rux-field-hover-02: #333333;
   --rux-field-hover-03: #474747;
+  --rux-layer-accent-01: #262626;
+  --rux-layer-accent-02: #393939;
+  --rux-layer-accent-03: #525252;
+  --rux-layer-accent-hover-01: #333333;
+  --rux-layer-accent-hover-02: #474747;
+  --rux-layer-accent-hover-03: #474747;
+  --rux-layer-accent-active-01: #525252;
+  --rux-layer-accent-active-02: #6f6f6f;
+  --rux-layer-accent-active-03: #262626;
 }
 /* In forced colours, selected is the system's SelectedItem again, as Gray
    100's is, since the washes above come later and would otherwise win. */

@@ -269,20 +269,14 @@
   block-size: auto;
   margin-inline-end: calc(-1 * var(--rux-spacing-05));
 }
-/* The editor's title stays on one line and ends in an ellipsis; data.js puts
-   the whole destination in the heading's `title` for hover. The panel's grid
-   column takes a zero minimum, because an `auto` column grows to fit a line
-   that does not wrap and would carry the title past the panel. */
-.rux--side-panel { grid-template-columns: minmax(0, 1fr); }
-.rux--side-panel .rux--side-panel__title-text,
-.rux--side-panel .rux--side-panel__collapsed-title-text {
+/* The editor's title stays on one line and ends in an ellipsis, as Design
+   ends the collapsed title; data.js puts the whole destination in the
+   heading's `title` for hover. */
+.rux--side-panel .rux--side-panel__title-text {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* The collapsed title is absolutely positioned, so it is held to the title's
-   width here; otherwise it grows with its text and widens the page unseen. */
-.rux--side-panel .rux--side-panel__collapsed-title-text { inset-inline: 0; }
 /* The head is 40px on a desktop, the md token, as tall as the toolbar and the
    roster's head, and Carbon's close button, which `rux--btn--md` fixes at
    2.5rem, already matches it. On a phone the head, its close button, the
@@ -803,12 +797,6 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
 /* A bus's sheet, a phone's copy of the tip, runs the screen's width. */
 .scheduler-bus-sheet > .scheduler-tip.rux--toggletip-content { max-inline-size: none; }
 
-/* A driver's photo fills its round avatar. Carbon stretches the image to the
-   box, which squashes a photo that is not square. */
-.rux--user-avatar__photo {
-  object-fit: cover;
-}
-
 /* An update's author on the trip card is 16px, a step under Carbon's
    smallest avatar, so it is a mark beside the words, as the note's pin is,
    and not a row of its own. Its one letter is label-01's 12px, Carbon's
@@ -885,6 +873,13 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
   grid-template-columns: auto minmax(0, 1fr) auto;
   column-gap: var(--rux-spacing-03);
   align-items: baseline;
+  /* Every stop tile stands three lines high, the name's, which its 1.25rem
+     mark sets, the times' and the wait's, with what a tile holds centred in
+     it, so one with two lines splits its room evenly above and below them. */
+  align-content: center;
+  min-block-size: calc(2 * var(--rux-layout-density-padding-inline-local, var(--rux-spacing-05)) + 1.25rem
+    + var(--rux-body-compact-01-font-size) * var(--rux-body-compact-01-line-height)
+    + var(--rux-label-01-font-size) * var(--rux-label-01-line-height) + 2 * var(--rux-spacing-02));
 }
 
 /* Carbon sizes a menu to its own default, which cuts a bus and a driver's name
@@ -940,10 +935,6 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    neighbours draw in. */
 :is(.scheduler-toolbar, .scheduler-avail__days) .rux--btn--ghost:not(.rux--btn--icon-only) { color: var(--rux-text-primary); }
 
-/* Carbon's uploaded-file list keeps its 8px top margin while it holds no
-   file, which would leave a gap under the Files tab's list. */
-.rux--file-container:empty { display: none; }
-
 /* Carbon spaces a checkbox for a single column: the first after a label
    rises 2px and the rest hang 6px margins. In a record page's three-column
    group of checkboxes every box sits on the grid's rows instead. */
@@ -960,12 +951,6 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
   display: flex;
   align-items: center;
 }
-
-/* A disabled button in a panel's action bar: in a dark theme Carbon paints its
-   fill and its border in the same see-through grey, so the edge where they
-   overlap paints darker and the button reads a pixel smaller on every side
-   than an enabled one beside it. Without the border each is one whole block. */
-.rux--side-panel__actions-container .rux--btn:disabled { border-color: transparent; }
 
 /* THE CALCULATOR IN THE BOARD'S PANEL IS THE PANEL'S CONTENT, not a page
    standing inside it. quote.js marks the page framed; it then takes the

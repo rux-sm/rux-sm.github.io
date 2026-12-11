@@ -1560,8 +1560,8 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-thread-link[hidden],
 .scheduler-thread-add[hidden] { display: none; }
 /* A row's mark before its name, a Route stop's number or Pickup and
-   Drop-off: a solid circle in the inverse colours, as a counter badge is,
-   which a longer mark stretches to a pill. */
+   Drop-off: a circle in the grey tag's colours, so it marks the row without
+   outshining the name beside it, which a longer mark stretches to a pill. */
 .scheduler-item__mark {
   display: inline-flex;
   flex: none;
@@ -1571,8 +1571,8 @@ button.scheduler-row-head__num:focus { outline: none; }
   block-size: 1.25rem;
   padding-inline: var(--rux-spacing-02);
   border-radius: 0.625rem;
-  background: var(--rux-background-inverse);
-  color: var(--rux-text-inverse);
+  background: var(--rux-tag-background-gray);
+  color: var(--rux-tag-color-gray);
   font-size: var(--rux-label-01-font-size);
   font-weight: var(--rux-heading-compact-01-font-weight);
   line-height: 1;
@@ -6910,9 +6910,9 @@ html[data-scheduler-takeover] {
   color: var(--rux-support-warning);
 }
 /* A stop's tile gives its name the whole top line after the mark, then sets
-   the times under the name and the wait, or at an end the bus's own time,
-   under the times, so a long name never gives way to the times. Every tile
-   keeps the third line, empty or not, so all stand the same height. A stop
+   the times under the name and what the wait counts as under the times, so
+   a long name never gives way to the times. Every tile stands the same
+   height, which overrides.css sets. A stop
    with no location ends the name's line with the warning, in the wait's
    type and centred on the name. The line's own box steps aside for the
    tile's grid, which overrides.css lays out. */
@@ -6928,11 +6928,13 @@ html[data-scheduler-takeover] {
   line-height: var(--rux-label-01-line-height);
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
-.scheduler-route-stops .scheduler-item__much { grid-area: 2 / 2 / auto / -1; white-space: nowrap; }
+.scheduler-route-stops .scheduler-item__much { grid-area: 2 / 2 / auto / -1; white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* The times line spans the tile as the stop does: the arrival at its start,
-   the leave at its end, both kept whole, and the wait's length centred
-   between them in the wait's grey, which gives way first, ending in an
-   ellipsis, where the tile is narrow. */
+   the leave at its end, both kept whole, its figures all one width so the
+   times line up down the list, and between them the wait's length in grey
+   on a hairline that fills the gap, so it reads as the time spent there
+   wherever the two times leave it; the hairline gives way first where the
+   tile is narrow. */
 .scheduler-route-stops .scheduler-item__much:has(> .scheduler-route-times__mid) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -6940,18 +6942,28 @@ html[data-scheduler-takeover] {
   column-gap: var(--rux-spacing-03);
 }
 .scheduler-route-times__mid {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  gap: var(--rux-spacing-03);
   color: var(--rux-text-secondary);
   font-size: var(--rux-label-01-font-size);
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
+.scheduler-route-times__mid:not(:empty)::before,
+.scheduler-route-times__mid:not(:empty)::after {
+  content: '';
+  flex: 1 1 0;
+  min-inline-size: 0;
+  block-size: 1px;
+  background: var(--rux-border-subtle-02);
+}
 .scheduler-route-stops .scheduler-item__meta {
   grid-area: 3 / 2 / auto / -1;
-  min-block-size: calc(var(--rux-label-01-font-size) * var(--rux-label-01-line-height));
   white-space: nowrap;
 }
+/* A tile with nothing to say under its times drops that line, and
+   overrides.css centres what is left in the tile's one height. */
+.scheduler-route-stops .scheduler-item__meta:empty { display: none; }
 /* Over the stops, the notices, and under them the fuel card's line, each gone while empty. */
 .scheduler-route-notes:empty,
 .scheduler-route-fuelcard:empty { display: none; }

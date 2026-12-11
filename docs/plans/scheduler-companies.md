@@ -60,7 +60,7 @@ whether the account has a staff profile, not which company it belongs to.
   Samsara's and the inbox's move there from function secrets. QuickBooks'
   start there, in the `quickbooks_connections` table
   [scheduler-quickbooks-online.md](scheduler-quickbooks-online.md) plans,
-  under one Intuit app the Scheduler's owner holds. A company's Claude key
+  under one Intuit app the Scheduler's owner holds. A company's Claude keys
   for reading files starts there too, in the `claude_connections` table
   [scheduler-file-reading.md](scheduler-file-reading.md) plans. A company
   with nothing connected still has a working board.
@@ -120,9 +120,9 @@ whether the account has a staff profile, not which company it belongs to.
       in the 28 files that names the company with a read of those settings.
 - [ ] Move the Samsara and quote-request keys to the per-company store,
       and change each function to read its company's key. Give
-      `quickbooks_connections` and `claude_connections` each a unique
-      `company_id`, have `trip-file-reader` use the caller's company's key,
-      and have the
+      `quickbooks_connections` its unique `company_id` and
+      `claude_connections` its `company_id`, have `trip-file-reader` use
+      the caller's own key or else their company's, and have the
       `quickbooks` function use the caller's company's connection and find a
       message's company by its `realm_id`, as
       [scheduler-quickbooks-online.md](scheduler-quickbooks-online.md) decides.

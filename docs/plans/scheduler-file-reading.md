@@ -8,11 +8,11 @@ type: plan
 
 Claude in the chat reads a trip's itinerary, PO or contract and drafts what
 it finds into the trip: its whole route, its purchase order and its signed
-contract, each marked to check, and the office saves. A company that links
-its own Claude API key in Settings also gets a Read button in the trip
-editor that does the same from the Files tab, for everyone signed in to
-that company. Either way a reading says what the paper leaves open and
-where it disagrees with the trip, and saves nothing itself.
+contract, each marked to check, and the office saves. Anyone who links a
+Claude API key in Settings also gets a Read button in the trip editor that
+does the same from the Files tab, either for themselves alone or for
+everyone at their company. Either way a reading says what the paper leaves
+open and where it disagrees with the trip, and saves nothing itself.
 
 ## Decisions
 
@@ -37,32 +37,42 @@ These are the draft's own, so the chat and the Read button both use them.
 - **Money stays the office's to save:** a draft fills the dialog's fields a
   person would, and nothing is written until Save.
 
-### Each company links its own key
+### Linking a key, for yourself or the company
 
-- **The Read button is a feature a company turns on in Settings by linking
-  its own Claude API key,** because the Scheduler is for any company, and
-  each pays for its own readings from its own Claude Console account.
-- **A company with no key linked sees no Read anywhere,** and Settings says
+- **The Read button is a feature turned on in Settings by linking a Claude
+  API key,** because the Scheduler is for any company, and whoever links a
+  key pays for its readings from their own Claude Console account.
+- **Any staff account can link a key, and chooses who it is for:** Just me,
+  or Everyone at the company. A company has at most one company-wide key,
+  and each person at most one of their own.
+- **A reading uses the reader's own key when they have one, else the
+  company's,** so a person can pay for their own readings at a company
+  that shares one.
+- **Anyone at the company can replace or remove the company-wide key;
+  only its owner sees or removes a personal one.**
+- **Someone with neither key sees no Read anywhere,** and Settings says
   what linking one adds. Every other part of the Scheduler works the same
   without it.
-- **The key is linked on the Settings page's Office tab,** in a Claude tile
-  beside QuickBooks: a field to paste the key, Link, and once linked, the
-  key's last four characters, who linked it and when, and Remove.
+- **Keys are linked on the Settings page's Office tab,** in a Claude tile
+  beside QuickBooks. It shows the company's key and your own, each with its
+  last four characters, who linked it and when, and Remove; where one is
+  missing, a field to paste a key, the Just me or Everyone at the company
+  choice, and Link.
 - **Link checks the key before keeping it** with a call to the Claude API's
   model list, which costs nothing, and a key that fails is refused with
   the reason.
-- **The key lives in a table no account can read,** `claude_connections`,
-  one row for each company, with no rule and no grant, so only the
-  function's service role reaches it, as `quickbooks_connections` keeps
-  QuickBooks' keys. It takes `company_id`, unique, when every Scheduler
-  table does, as [scheduler-companies.md](scheduler-companies.md) plans;
-  until then it holds one row.
-- **The key never comes back to a page.** Link and Remove go through the
-  function, and the page learns only whether a key is linked and its last
+- **Keys live in a table no account can read,** `claude_connections`, with
+  no rule and no grant, so only the function's service role reaches it, as
+  `quickbooks_connections` keeps QuickBooks' keys. A row is the company's,
+  with no owner, or one person's, with `user_id`. It takes `company_id`
+  when every Scheduler table does, as
+  [scheduler-companies.md](scheduler-companies.md) plans.
+- **A key never comes back to a page.** Link and Remove go through the
+  function, and the page learns only which keys are linked and their last
   four characters.
-- **Spend is capped and counted in each company's own Claude Console,** by
-  a spend limit on the key's workspace and on its Cost page. The Scheduler
-  keeps no count.
+- **Spend is capped and counted in each key owner's own Claude Console,**
+  by a spend limit on the key's workspace and on its Cost page. The
+  Scheduler keeps no count.
 - **A key that stops working says so where Read would be,** as a removed
   key, no credit left or a refused key, and points to Settings.
 
@@ -73,7 +83,7 @@ These are the draft's own, so the chat and the Read button both use them.
   because a key cannot sit in a public page. The same function links,
   checks and removes the key.
 - **The function runs as the person signed in and refuses anyone not staff,**
-  reads their company's key, and fetches the file from the
+  picks their own key or their company's, and fetches the file from the
   `trip-documents` bucket itself, so a reading opens only what its caller
   could.
 - **It takes a stored file's id and answers with what it read, in a
@@ -91,8 +101,8 @@ These are the draft's own, so the chat and the Read button both use them.
 - **A PO answers** its number, its date, its amount, and the buses and days
   it names. **A contract answers** whether it is signed, by whom and when,
   which is what the Billing tile's Contract signed row holds.
-- **A file is sent to the API only when someone presses its Read,** and a
-  company that links a key agrees its customers' papers may be.
+- **A file is sent to the API only when someone presses its Read,** and
+  whoever links a key agrees their company's customers' papers may be.
 - **The reading is offered where the gap is,** and waits for a press: a
   notice on the Route tab while the trip has an itinerary file and no stop
   with a time, a notice on Billing while it has a PO or contract file and a
@@ -107,15 +117,13 @@ These are the draft's own, so the chat and the Read button both use them.
 - **The model is `claude-opus-5-5`, answering in a fixed shape,** so the page
   never reads prose.
 - **A session deploys the function with the Supabase CLI and never types or
-  sees a key;** each company's admin pastes its own in Settings.
+  sees a key;** each person pastes their own in Settings.
 - **The examples and tests are invented.** The repository is public, so the
   itineraries and POs kept beside the function are written for the purpose.
 
 ## Questions
 
-- Who may link or remove the key before
-  [scheduler-companies.md](scheduler-companies.md) adds a company admin:
-  any staff account, as with every setting today, or rux's account alone?
+None open.
 
 ## Tasks
 
@@ -125,9 +133,10 @@ These are the draft's own, so the chat and the Read button both use them.
       rux and applied on a yes.
 - [ ] Write the link, check and remove parts of
       `scheduler/trip-file-reader/index.ts`, and deploy it with the CLI.
-- [ ] Add the Claude tile to Settings' Office tab: paste and Link, the
-      linked key's last four characters with who and when, and Remove.
-      Check on :8641 that a made-up key is refused and nothing is kept.
+- [ ] Add the Claude tile to Settings' Office tab: the company's key and
+      your own, each linked with Just me or Everyone at the company, shown
+      by its last four characters with who and when, and removed. Check on
+      :8641 that a made-up key is refused and nothing is kept.
 
 ### The editor's Read button
 
@@ -137,12 +146,12 @@ These are the draft's own, so the chat and the Read button both use them.
       count and amount differ from its trip's.
 - [ ] Write the reading part of `scheduler/trip-file-reader/index.ts`: the
       file fetched by its `trip_documents` id, one call to the Claude API
-      with the company's key, the PDF and a fixed answer shape for each kind
+      with the reader's own key or else the company's, the PDF and a fixed answer shape for each kind
       of file, and the answer returned.
 - [ ] Once rux has linked his company's key in Settings, read each invented
       file through the deployed function and compare it with what it should
       read as.
-- [ ] Show no Read offer while no key is linked, and the reason and a link
+- [ ] Show no Read offer to someone with neither key, and the reason and a link
       to Settings while the linked key fails.
 - [ ] Offer the reading in the Route tab's notice and on a file's menu, lay
       the answer out marked to check, and put what it left open in the

@@ -105,15 +105,15 @@ stood being kept first.
   is proved to write, by name, so no side game's save is opened.
 - **A Pokémon whose picture Supabase does not hold is shown as its name,**
   so the page reads before the nightly scan has kept the pictures.
-- **A box is six slots by five,** and both boxes fit a 900px window with
-  no scrolling. A slot is 76px by 60px, and a picture, its empty edges
-  cut away, stands in its middle at three screen pixels to each of its
-  own, a page pixel and a half on a Mac and one on an iPhone, so every
-  Pokémon is sharp, its pixels one size in a slot, the party, the
-  Pokémon's pane and the bar, and a big one stands bigger than a small
-  one. Every PKHeX picture is drawn on a 68 by 56 grid, which at that
-  size would need 102 by 84 slots; the biggest, about one in nine, are cut
-  at their slot's edges rather than shrunk.
+- **A box is six square slots by five.** A slot is 76px, and a picture,
+  its empty edges cut away, stands in its middle at one page pixel to
+  each of its own: whole screen pixels on every screen, so every Pokémon
+  is sharp, its pixels one size in a slot, the party, the Pokémon's pane
+  and the bar, and a big one stands bigger than a small one. Every PKHeX
+  picture is drawn on a 68 by 56 grid, so the biggest fits a slot with
+  4px to spare; a phone's narrower slot cuts the widest few at their
+  sides. On a 900px window the bank's last row is under the bar, and the
+  page scrolls.
 - **The page loads as its own skeleton:** the field, the trainer, the
   party, the badges, both boxes' heads and every slot stand in their
   places as Carbon's skeletons until the saves are read, taking no

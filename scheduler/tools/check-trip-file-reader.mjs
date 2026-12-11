@@ -5,7 +5,7 @@
 // a key never comes back, a key the API refuses or cannot be reached about,
 // one of the wrong shape, Remove, and which key a reading uses; and a PO
 // an itinerary or a contract read with that key, each answer kept to its shape, and
-// each reason a file is not read.
+// each reason a file is not read; and that the function starts at all.
 // The handler is TypeScript with no imports; its types are taken off and the
 // rest is run as a module.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -322,6 +322,24 @@ expect('a medical card with an unreadable day has none', cleanMedical({ ...MED, 
 expect('a certificate answers no parts where it shows none', cleanCertificate({ ...CERT, parts: [] }, PARTS).parts, []);
 expect('a JPEG and a PNG are known by their first bytes',
   [isType(JPEG, 'image/jpeg'), isType(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, 0]), 'image/png'), isType(JPEG, 'image/png')], [true, true, false]);
+{
+  /* The function starts as the server starts it: index.ts's own lines run
+     top to bottom, with what each import names, and Deno, stood in by a
+     thing that answers anything, and it hands its answer to Deno.serve. A
+     name used before it is made, or any other mistake that only shows when
+     the whole file runs, fails here rather than on every request once
+     deployed. */
+  const any = new Proxy(function () {}, { get: () => any, apply: () => any, construct: () => any });
+  const source = stripTypeScriptTypes(readFileSync(new URL('../trip-file-reader/index.ts', import.meta.url), 'utf8'));
+  const named = [...source.matchAll(/^import\s+([^'"]+?)\s+from\s+['"][^'"]+['"]/gm)]
+    .flatMap(([, what]) => what.replace(/[{}]/g, ',').split(',').map(n => n.trim().split(/\s+as\s+/).pop()).filter(Boolean));
+  let served = null;
+  const place = { console, URL, Response, Request, Headers, TextEncoder, TextDecoder, Uint8Array, JSON, Math, Date, Promise, Object, Array, String, Number,
+    Deno: { env: { get: () => 'stand-in' }, serve: f => { served = f; } }, ...Object.fromEntries(named.map(n => [n, any])) };
+  let crashed = null;
+  try { vm.runInNewContext(source.replace(/^import\s.*$/gm, ''), place); } catch (e) { crashed = String(e); }
+  expect('the function starts and serves requests', [crashed, typeof served], [null, 'function']);
+}
 
 if (failed) { console.log(`\n  FAIL  ${failed} case(s)`); process.exit(1); }
 console.log('\n   ok   trip-file-reader');

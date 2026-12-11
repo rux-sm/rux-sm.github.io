@@ -6674,10 +6674,18 @@
     redrawQuoteSent();
     redrawContract();
   }
+  /* The contract dialog. A new mark, or one with no day, starts on the day
+     the trip's newest signed quote file was uploaded, which is the day it
+     came back signed more often than the day it is marked; a new mark with
+     no file starts on today. */
   function openContractDialog() {
     const host = document.getElementById('scheduler-contract-fields');
     if (!host || !editing) return;
-    const c = editing.contract ?? { on: iso(new Date()), note: null };
+    const filed = (editing.trip?.trip_documents || [])
+      .filter(doc => String(doc.label || '').toLowerCase() === 'contract' && doc.created_at)
+      .map(doc => iso(new Date(doc.created_at))).sort().pop();
+    const c = editing.contract ? { ...editing.contract, on: editing.contract.on ?? filed ?? null }
+      : { on: filed ?? iso(new Date()), note: null };
     document.getElementById('scheduler-contract-h').textContent =
       editing.contract ? 'Edit contract' : 'Contract signed';
     const grid = el('div', 'scheduler-dialog-grid');

@@ -8729,47 +8729,32 @@
   let panelArgs = null;
 
   /* THE LIST OF LEGS under the editor's tabs, shown on a saved trip of more
-     than one: Carbon's content switcher, one option a leg by its name and
-     day, so every leg is in sight and a press away. Past LEG_SWITCH_MOST
-     legs the options would be cut too short to read, so the list is a
-     select, the control Carbon gives a longer list. Choosing another leg
-     asks about unsaved changes, as opening its bar does, and then opens the
-     editor on it; until then the list stays on the leg shown. */
+     than one: a selectable tag a leg, the one on screen pressed, so every leg
+     is in sight and a press away. A tag names its leg only, Drop-off or
+     Pickup on a split and Leg 1, Leg 2 on any other trip, as its bar does,
+     because the Details tab's dates right under it give the day. Pressing
+     another asks about unsaved changes, as opening its bar does, and then
+     opens the editor on it. Each tag is Carbon's lg, 32px, the tabs' height
+     above it, written as its pair because the size class alone moves only
+     the padding. */
   const legSwitchHost = document.getElementById('scheduler-panel-legs');
-  const LEG_SWITCH_MOST = 4;
   const legDay = iso => (iso ? parseISO(iso).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : '');
-  const legDate = iso => (iso ? parseISO(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '');
-  // A leg in the select: a split's Drop-off or Pickup with its day, and any other leg its day.
-  const legOption = l => (splitNow() ? `${legTitle(l.key)} · ${legDay(l.start)}` : legDay(l.start) || 'No date');
-  // A leg in the switcher, without the weekday so the options fit side by side; its title has the whole day.
-  const legShort = l => (splitNow() ? `${legTitle(l.key)} · ${legDate(l.start)}` : legDate(l.start) || 'No date');
+  const legName = (l, i) => (splitNow() ? legTitle(l.key) : `Leg ${i + 1}`);
   function drawLegSwitch() {
     if (!legSwitchHost || !editing) return;
     legSwitchHost.hidden = !legOnScreen();
     if (legSwitchHost.hidden) { legSwitchHost.replaceChildren(); return; }
-    if (editing.legs.length > LEG_SWITCH_MOST) {
-      const item = selectField('scheduler-f-leg', 'Leg', screenKey(), editing.legs.map(l => [l.key, legOption(l)]));
-      item.querySelector('label')?.classList.add('rux--visually-hidden');
-      legSwitchHost.replaceChildren(item);
-      return;
-    }
-    const box = el('div', 'rux--content-switcher rux--content-switcher--sm');
-    box.id = 'scheduler-f-leg';
-    box.setAttribute('role', 'tablist');
-    box.setAttribute('aria-label', 'Leg');
-    for (const l of editing.legs) {
+    legSwitchHost.replaceChildren(...editing.legs.map((l, i) => {
       const on = l.key === screenKey();
-      const b = el('button', `rux--content-switcher-btn${on ? ' rux--content-switcher--selected' : ''}`);
-      b.type = 'button';
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', String(on));
-      b.tabIndex = on ? 0 : -1;
-      b.dataset.leg = l.key;
-      b.title = legOption(l);
-      b.appendChild(el('span', 'rux--content-switcher__label', legShort(l)));
-      box.appendChild(b);
-    }
-    legSwitchHost.replaceChildren(box);
+      const tag = el('button', `rux--tag rux--tag--selectable rux--tag--lg rux--layout--size-lg${on ? ' rux--tag--selectable-selected' : ''}`);
+      tag.type = 'button';
+      tag.dataset.leg = l.key;
+      tag.setAttribute('aria-pressed', String(on));
+      const outer = el('span');
+      outer.appendChild(el('span', 'rux--tag__label', legName(l, i)));
+      tag.appendChild(outer);
+      return tag;
+    }));
   }
   // The editor on another leg, by its key, from its bar where the week shows one.
   function openLeg(key) {
@@ -8786,8 +8771,7 @@
         busId: first?.bus_id != null ? String(first.bus_id) : null,
         assignmentId: first?.id != null ? String(first.id) : null }, trip });
     }
-    const list = document.getElementById('scheduler-f-leg');
-    (list?.querySelector('.rux--content-switcher--selected') ?? list)?.focus();
+    legSwitchHost?.querySelector('[aria-pressed="true"]')?.focus();
   }
   /* ADD LEG AND REMOVE LEG act at once on a saved trip with nothing unsaved,
      after the update box names the day, as a save's does; closing it does
@@ -9015,25 +8999,10 @@
     }
   }
 
-  /* Either list puts itself back on the leg shown at once, and the editor
-     moves only once unsaved changes are settled. */
-  function chooseLeg(key) {
-    if (!key || key === screenKey()) return;
+  legSwitchHost?.addEventListener('click', e => {
+    const key = e.target.closest?.('[data-leg]')?.dataset.leg;
+    if (!editing || !key || key === screenKey()) return;
     whenSafe(() => openLeg(key));
-  }
-  legSwitchHost?.addEventListener('change', e => {
-    if (e.target.id !== 'scheduler-f-leg' || !editing) return;
-    const key = e.target.value;
-    e.target.value = screenKey();
-    chooseLeg(key);
-  });
-  legSwitchHost?.addEventListener('rux:content-switcher-selected', e => {
-    if (!editing) return;
-    const box = e.target;
-    const key = e.detail.option.dataset.leg;
-    const shown = box.querySelector(`[data-leg="${CSS.escape(String(screenKey()))}"]`);
-    window.Rux.contentSwitcher.select(box, shown, { focus: false, silent: true });
-    chooseLeg(key);
   });
 
   // `bar` opens a trip from the board; `again` replays an earlier `panelArgs`.

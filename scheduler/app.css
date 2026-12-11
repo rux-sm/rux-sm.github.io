@@ -7349,9 +7349,10 @@ html[data-scheduler-takeover] {
    line unless it may shrink; a closed row's line must end in an ellipsis
    at the panel's edge instead. */
 .scheduler-to-do__list { min-inline-size: 0; }
-/* A list's tiles, and a Departures day's, 8px apart and 8px from the
-   pane's sides, as two bars stand on the board. */
-:is(.scheduler-to-do__rows, .scheduler-departures__legs) { display: flex; flex-direction: column; gap: var(--rux-spacing-03); margin: 0; padding: var(--rux-spacing-03); list-style: none; }
+/* A list's tiles, and a Departures day's, 8px apart, as two bars stand on
+   the board, and 16px inside the pane, as the trip editor's tiles stand in
+   its panel, so a day's heading starts where its tiles do. */
+:is(.scheduler-to-do__rows, .scheduler-departures__legs) { display: flex; flex-direction: column; gap: var(--rux-spacing-03); margin: 0; padding: var(--rux-spacing-05); list-style: none; }
 /* EVERY ROW IS A TILE, as a bus and a driver are: a card of the second
    layer with the bar's corners, open or shut, its lines Carbon's 16px tile
    padding inside it. A row keeps no padding of its own: its heading fills
@@ -7411,7 +7412,10 @@ html[data-scheduler-takeover] {
    colour while any is left, the success colour once it is ready. */
 .scheduler-departures__days { margin: 0; padding: 0; list-style: none; }
 .scheduler-departures__day { margin: 0; }
-.scheduler-departures__legs { padding-block-start: 0; }
+/* A day's tiles stand 16px under its heading's words, whose 2rem band
+   holds 7px under them, and its last tile 24px over the next day's words,
+   as the editor's tiles stand under their heading and its sections apart. */
+.scheduler-departures__legs { padding-block-start: var(--rux-spacing-03); }
 /* A day's heading is the board's day band's words, Carbon's data table
    header type in the quiet colour, 2rem tall and level with the pane's
    title; once tiles pass under it it is the band's glass. */
@@ -7532,10 +7536,14 @@ html[data-scheduler-takeover] {
 /* The list is a cell of the panel's grid, which is as wide as its longest
    line unless it may shrink. */
 .scheduler-departures__list { min-inline-size: 0; }
-/* The open leg: a block for the trip, then one for each bus, set apart by
-   space alone. */
+/* The open leg is spaced as the trip editor's sections are, set apart by
+   space alone: a block for the trip, then one for each bus, 24px apart, and
+   each block's head 16px over its lines. A line is 32px to press for 18px
+   of words, so its 7px above and below count toward both: 16px between
+   blocks and 8px under a head, which stands its words' own height. */
 .scheduler-departures__page { display: flex; flex-direction: column; gap: var(--rux-spacing-05); }
-.scheduler-departures__top { display: flex; align-items: center; justify-content: space-between; gap: var(--rux-spacing-03); min-block-size: 2rem; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
+.scheduler-departures__block { display: flex; flex-direction: column; gap: var(--rux-spacing-03); }
+.scheduler-departures__top { display: flex; align-items: center; justify-content: space-between; gap: var(--rux-spacing-03); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 /* Trip ready is a line that is pressed: its mark and words as a done line's
    are, then an arrow that turns over while the trip's lines show. */
 .scheduler-departures__fold {
@@ -7565,9 +7573,7 @@ html[data-scheduler-takeover] {
 .scheduler-departures__need { display: inline-flex; border-radius: 1rem; text-decoration: none; }
 .scheduler-departures__need:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: 2px; }
 .scheduler-departures__need .scheduler-departures__tag { cursor: pointer; }
-/* A bus's crew, each member set apart by space alone. */
-.scheduler-departures__member { padding-block-start: var(--rux-spacing-02); }
-.scheduler-departures__member + .scheduler-departures__member { margin-block-start: var(--rux-spacing-03); }
+/* A bus's crew, each member set apart by space alone, the block's 8px. */
 /* A crew member's name row: the confirmation's mark, the name, the seat,
    then when they confirmed, kept whole at the row's end while the name and
    the seat give way in an ellipsis. */

@@ -6861,10 +6861,12 @@ html[data-scheduler-takeover] {
 /* The first day's line ends in the route's menu, a 32px button reaching 5px
    above and below the 22px line, as a section heading's control does. */
 .scheduler-route-day > .rux--btn { margin-inline-start: auto; align-self: center; margin-block: calc((var(--rux-heading-compact-02-font-size) * var(--rux-heading-compact-02-line-height) - var(--rux-layout-size-height-sm)) / 2); }
-/* The drive between two stops, on its own line between their rows: a short
-   rule under the tiles' round marks, set in by the tiles' own padding and
-   centred in the mark's 1.25rem, so it runs from one stop's number to the
-   next, then the time and miles in grey, starting where the stops' names
+/* The drive between two stops, on its own line between their rows: a rule
+   under the tiles' round marks, set in by the tiles' own padding and
+   centred in the mark's 1.25rem, reaching across the list's 8px gaps to
+   touch the tile above and the tile below, or on a day that opens on its
+   drive the day's own edge, so the stops hang on one unbroken road; then
+   the time and miles in grey, starting where the stops' names
    do, so it reads as the road and not as a record. A warning on the drive
    stands at the line's end, in from the edge by the tiles' padding, so the
    warnings down the list form one column. */
@@ -6885,6 +6887,14 @@ html[data-scheduler-takeover] {
   block-size: var(--rux-spacing-06);
   margin-inline: calc((1.25rem - 1px) / 2);
   background: var(--rux-border-strong-01);
+  /* Two copies of the rule, shifted up and down, carry it over the gaps
+     while the row keeps its own 32px height. */
+  box-shadow: 0 calc(-1 * var(--rux-spacing-03)) var(--rux-border-strong-01), 0 var(--rux-spacing-03) var(--rux-border-strong-01);
+}
+/* A day that opens on the night before's drive has its tile's 16px padding
+   over the drive in place of a gap: the rule reaches up through it too. */
+.scheduler-route-leg:first-child::before {
+  box-shadow: 0 calc(-1 * var(--rux-spacing-05)) var(--rux-border-strong-01), 0 var(--rux-spacing-03) var(--rux-border-strong-01);
 }
 /* The drive and its miles stay on one line, and a warning after them wraps its own words. */
 .scheduler-route-leg__drive { flex: none; white-space: nowrap; }

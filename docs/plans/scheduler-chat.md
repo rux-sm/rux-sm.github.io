@@ -100,8 +100,6 @@ None open.
 
 ## Tasks
 
-- [ ] Move the connector's tools into one file both functions import, and
-      ask each tool the same thing through the Claude app before and after.
 - [ ] Add `recommend_drivers` from the order Assign best uses, joined into
       the connector's generated rule file.
 - [ ] Add `draft_time_off`, and the button and press that write it.

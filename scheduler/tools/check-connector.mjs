@@ -2,11 +2,16 @@
 // in the page, so nothing else in the check reads them: the connector, the
 // Claude app's door to the trips; trip-document-link; quote-request;
 // samsara-miles; samsara-now; samsara-share; maintenance-status;
-// driver-form; quickbooks; and trip-file-reader. This holds them to three
+// driver-form; quickbooks; and trip-file-reader. This holds them to four
 // things.
 //
 //   They parse. Each is TypeScript; its types are taken off and what is left
 //   is parsed as the module it is.
+//   They start. Each function's files are run as the server runs them, top
+//   to bottom from index.ts through every file of its own it imports, with
+//   what it imports from outside and Deno stood in by a thing that answers
+//   anything, and each must reach Deno.serve. A name used before it is made
+//   passes the parse and fails every request once deployed; it fails here.
 //   Every import names one exact version. A range bundles whatever it has
 //   come to mean on the day of a deploy, which nobody tried.
 //   The connector's rules, and the quote form's and QuickBooks' own, are the
@@ -17,7 +22,7 @@
 //
 // It fails when it cannot find a function to read.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -67,6 +72,56 @@ try {
   }
 } finally { rmSync(scratch, { recursive: true, force: true }); }
 
+// ── they start ──────────────────────────────────────────────────────────────
+/* Each local file is written beside the others as a module, its own imports
+   pointed at those, and each import from outside made a constant read off
+   the stand-in, so nothing is fetched. A child process runs it, so one
+   function's globals never reach another's. */
+const RUN = `const any = new Proxy(function () {}, {
+  get: (_, key) => key === 'then' ? undefined : key === Symbol.toPrimitive ? () => '' : any,
+  apply: () => any, construct: () => any });
+let served = false;
+globalThis.__stub = any;
+globalThis.Deno = { env: { get: () => 'stand-in' }, serve: () => { served = true; return any; } };
+try { await import(process.argv[2]); } catch (e) { console.log(String(e).split('\\n')[0]); process.exit(1); }
+if (!served) { console.log('it never reaches Deno.serve'); process.exit(1); }`;
+function standIns(js) {
+  return js.replace(/^\s*import\s+(?:([^'"]*?)\s+from\s+)?['"]([^'"]+)['"];?\s*$/gm, (line, what, from) => {
+    if (from.startsWith('./') || from.startsWith('../')) return line.replace(/\.ts(['"])/, '.mjs$1');
+    if (!what) return '';
+    const names = [];
+    for (const part of what.split(/,(?![^{]*})/)) {
+      const p = part.trim();
+      if (!p) continue;
+      if (p.startsWith('* as ')) names.push(`const ${p.slice(5).trim()} = globalThis.__stub;`);
+      else if (p.startsWith('{')) {
+        const inner = p.replace(/[{}]/g, '').split(',').map(n => n.trim()).filter(Boolean)
+          .map(n => n.replace(/\s+as\s+/, ': '));
+        if (inner.length) names.push(`const { ${inner.join(', ')} } = globalThis.__stub;`);
+      } else names.push(`const ${p} = globalThis.__stub;`);
+    }
+    return names.join(' ');
+  });
+}
+const started = mkdtempSync(join(tmpdir(), 'check-connector-start-'));
+let starts = 0;
+try {
+  writeFileSync(join(started, 'run.mjs'), RUN);
+  for (const name of FUNCTIONS) {
+    const dir = join(SCHEDULER, name), into = join(started, name);
+    let sources = [];
+    try { sources = readdirSync(dir).filter(f => f.endsWith('.ts')); } catch { continue; }
+    if (!sources.includes('index.ts')) continue;
+    mkdirSync(into);
+    try {
+      for (const file of sources) writeFileSync(join(into, file.replace(/\.ts$/, '.mjs')), standIns(stripTypeScriptTypes(readFileSync(join(dir, file), 'utf8'))));
+    } catch { continue; /* the parse above says why */ }
+    const r = spawnSync(process.execPath, [join(started, 'run.mjs'), pathToFileURL(join(into, 'index.mjs')).href], { encoding: 'utf8' });
+    if (r.status !== 0) fail(`scheduler/${name}/ does not start: ${(r.stdout || r.stderr || '').trim().split('\n').pop()}`);
+    else starts++;
+  }
+} finally { rmSync(started, { recursive: true, force: true }); }
+
 // ── the connector's rules are the pages' ────────────────────────────────────
 const { build, FILES, QUOTE_FILES } = await import('./build-connector-rules.mjs');
 const rulesPath = join(SCHEDULER, 'connector', 'rules.ts');
@@ -93,5 +148,5 @@ try {
 finally { rmSync(rulesDir, { recursive: true, force: true }); }
 
 console.log(failed ? `\n  ${failed} fault(s) in the Edge Functions`
-  : `   ok   functions  ${files} files of ${FUNCTIONS.length} functions parse, ${imports} imports each name one version, the connector's rules are ${FILES.length} rule files as they are`);
+  : `   ok   functions  ${files} files of ${FUNCTIONS.length} functions parse, ${starts} start, ${imports} imports each name one version, the connector's rules are ${FILES.length} rule files as they are`);
 process.exit(failed ? 1 : 0);

@@ -220,8 +220,9 @@ as in `screen-inventory.md`.
 
 ## 4. The Claude connector
 
-`scheduler-connector`, one of the project's five Edge Functions, source in
-`scheduler/connector/index.ts`. It serves MCP at
+`scheduler-connector`, one of the project's Edge Functions, source in
+`scheduler/connector/`: `index.ts` serves the tools that `tools.ts`
+registers, the file the team chat's assistant will register them from too. It serves MCP at
 `/functions/v1/scheduler-connector`, which the Claude app speaks to a custom
 connector, and it is deployed with Verify JWT off because it carries its own
 check: `withOAuthProtectedResource` and `withSupabase({ auth: 'user' })` from

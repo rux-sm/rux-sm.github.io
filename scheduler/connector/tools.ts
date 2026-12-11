@@ -1,0 +1,854 @@
+// The connector's tools, which the Claude app's connector and the
+// scheduler's chat both register: each runs as the person signed in, through
+// the database client it is handed, so its answer is the same in either.
+
+// Each import names one exact version, as index.ts's do.
+import type { McpServer } from 'npm:@modelcontextprotocol/server@2.3.1'
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.116.0'
+import { z } from 'npm:zod@4.6.5'
+
+// The pages' own rule files, joined by build-connector-rules.mjs: what a
+// draft may fill, and what Departures and the to-do rules say a trip lacks.
+import rules from './rules.ts'
+import { pdfText } from './pdf-text.ts'
+const DraftFields = rules.SchedulerDraftFields
+const Billing = rules.SchedulerBilling
+const LegFacts = rules.SchedulerLegFacts
+const ToDo = rules.SchedulerToDo
+const Departures = rules.SchedulerDepartures
+const FollowUp = rules.SchedulerFollowUp
+const Week = rules.SchedulerWeek
+const Shape = rules.SchedulerTripShape
+const Past = rules.SchedulerPastMidnight
+const Availability = rules.SchedulerAvailability
+const Waiting = rules.SchedulerWaiting
+const Phone = rules.SchedulerPhone
+
+// Where a draft link points. The scheduler's trip editor reads `?draft=<id>`.
+const SCHEDULER_URL = Deno.env.get('SCHEDULER_URL') ?? 'https://ruxio.net/scheduler/'
+
+/*
+ * A TRIP'S LEGS ARE READ AS THE BOARD READS THEM, by the pages' own rule
+ * files: trip-shape.js for the legs, their routes and contacts, week.js for
+ * the days each leg takes, and past-midnight.js for the day an undated time
+ * falls on. A trip is read with `TRIP_LEGS`, and its stops and vehicles with
+ * the route each is on.
+ */
+const TRIP_LEGS = 'trip_legs(id, leg, kind, start_date, end_date, bus_count, hotel_booked, hotel_itinerary_number, created_at, trip_routes(id, position, name))'
+// A trip in a list: enough to recognise it, not enough to bury the answer.
+const TRIP_SUMMARY = [
+  'id', 'trip_ref', 'destination', 'customer', 'start_date', 'end_date',
+  'departure_time', 'spot_time', 'return_time', 'trip_type',
+  'vehicle_type', 'confirmed', 'cancelled_at', 'trip_bar_color',
+  'booking_contact_name',
+].join(', ')
+
+// A trip on its own: what a dispatcher reads off the editor's tabs.
+const TRIP_DETAIL = [
+  TRIP_SUMMARY, 'pickup_address', 'est_miles', 'actual_miles',
+  'quoted_price', 'deposit_amount',
+  'balance_paid', 'date_paid', 'contract_status', 'contract_note',
+  'po_received', 'po_ref', 'po_amount', 'invoiced', 'invoice_status',
+  'invoice_number', 'booking_contact_phone',
+  'booking_contact_email', 'booking_contact_missive_url',
+  'trip_contact_1_name', 'trip_contact_1_phone', 'trip_contact_2_name',
+  'trip_contact_2_phone', 'trip_contact_3_name', 'trip_contact_3_phone',
+  'trip_contact_4_name', 'trip_contact_4_phone', 'trip_contact_5_name',
+  'trip_contact_5_phone',
+  // The leg of a split trip each trip contact is for, null being the drop-off's.
+  'trip_contact_1_leg', 'trip_contact_2_leg', 'trip_contact_3_leg',
+  'trip_contact_4_leg', 'trip_contact_5_leg',
+  // The trip's legs in date order, each with its days, buses and routes, and
+  // its day-of contacts as a list, each naming the leg it is for, or none.
+  TRIP_LEGS, 'trip_contacts(position, leg_id, name, phone)',
+  'trip_reqs',
+  'cancellation_reason', 'updated_at',
+  // What a save writes to the Details and Billing tabs and the Route tab's
+  // Done mark, so a session reads its own save back.
+  'passengers', 'quote_sent_price', 'quote_sent_on',
+  'route_done_at', 'route_done_by',
+].join(', ')
+
+// The only trip fields a draft may fill, draft-fields.js's list. Anything
+// else is refused. A deposit is money a person takes, so it is not there.
+const DRAFT_FIELDS: string[] = DraftFields.FIELDS.map((f: { key: string }) => f.key)
+
+const ISO_DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'a date as YYYY-MM-DD')
+
+// A to-do row as a tool answers it: names in place of profile ids, and enough
+// of its trip to recognise it.
+const TO_DO_ROW = [
+  'id', 'number', 'kind', 'who', 'body', 'detail', 'source', 'due_on', 'thread_url', 'thread_key', 'created_at',
+  'closed_at', 'closed_reason',
+  'owner:owner_id(display_name)', 'made_by:created_by(display_name)',
+  'for_session_of:session_of(display_name)', 'closed_by:closed_by(display_name)',
+  'trip:trip_id(id, trip_ref, destination, customer, start_date)',
+].join(', ')
+
+/** An MCP answer. Objects go back as JSON so Claude can read the fields. */
+function answer(value: unknown) {
+  return { content: [{ type: 'text' as const, text: JSON.stringify(value, null, 1) }] }
+}
+
+/** Throws the database's own message, which says plainly when it refused. */
+function orThrow<T>({ data, error }: { data: T | null; error: { message: string } | null }): T {
+  if (error) throw new Error(error.message)
+  return data as T
+}
+
+/** PostgREST reads commas and brackets as syntax, so a search drops them. */
+function safeSearch(text: string) {
+  return text.replace(/[,()*\\]/g, ' ').trim()
+}
+
+/** The day `n` days from a day, as YYYY-MM-DD. */
+function dayFrom(day: string, n: number) {
+  const d = new Date(`${day}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + n)
+  return d.toISOString().slice(0, 10)
+}
+
+/** A placeholder is not a trip yet, as billing.js reads one. The board asks no bus of it. */
+const isPlaceholder = (trip: Record<string, unknown>): boolean => Billing.placeholder(trip)
+
+/** A leg in words: its old word where it has one, or its place on the trip. */
+const legWords = (l: { leg: string | null; number: number }) => (l.leg ? `the ${l.leg} leg` : `leg ${l.number}`)
+
+/**
+ * A stop dated more than a day outside its leg's days, which is a date typed
+ * wrong. One day either side is a real stop: the bus spotted the evening
+ * before, and the group let off past midnight.
+ */
+function stopDateWarnings(
+  trip: Record<string, unknown>,
+  stops: {
+    route_id?: string | null; position: number; name?: string | null
+    arrive_date?: string | null; spot_date?: string | null; depart_prev_date?: string | null
+  }[],
+) {
+  const warnings: string[] = []
+  for (const l of Shape.legsOf(trip)) {
+    // A leg with no day has none to be outside of.
+    if (!l.start) continue
+    const first = dayFrom(l.start, -1), last = dayFrom(l.end, 1)
+    const routes = new Set(l.routes.map((r: { id: string }) => r.id))
+    for (const s of stops.filter((x) => routes.has(x.route_id))) {
+      for (const day of [s.arrive_date, s.spot_date, s.depart_prev_date]) {
+        if (day && (day < first || day > last)) {
+          warnings.push(`Stop ${s.position + 1}${s.name ? ` (${s.name})` : ''} is dated ${day}, outside ${legWords({ leg: l.word, number: l.number })}'s ${l.start} to ${l.end}.`)
+        }
+      }
+    }
+  }
+  return warnings
+}
+
+type Row = Record<string, any>
+
+/** A row the to-do rules give from the trips, in words: its kind, its trip and leg, and what it says. */
+function toDoWords(r: Row) {
+  return {
+    kind: ToDo.KINDS[r.kind]?.label ?? r.kind, trip_id: r.trip.id, trip_ref: r.trip.trip_ref ?? null,
+    destination: r.trip.destination ?? null, customer: r.trip.customer ?? null,
+    ...(r.legName ? { leg: r.legName } : {}), day: r.day, what: r.what,
+    ...(r.detail ? { detail: r.detail } : {}), ...(r.due ? { due: true } : {}),
+  }
+}
+
+/** A waiting-list row in words: who, their days and buses, the thread, and whether a bus is free for it now. */
+function waitingWords(w: Row) {
+  return {
+    id: w.id, customer: w.customer ?? null, contact: w.contact_name, email: w.contact_email ?? null, phone: w.contact_phone ?? null,
+    first_day: w.first_day, last_day: w.last_day, buses: w.bus_count, vehicle_type: w.vehicle_type ?? null,
+    passengers: w.passengers ?? null, pickup: w.pickup ?? null, destination: w.destination ?? null,
+    third_party: w.third_party, notes: w.notes ?? null, thread_url: w.thread_url ?? null, thread_key: w.thread_key ?? null,
+    added: w.created_at, ...(w.spare != null ? { spare: w.spare, bus_free: w.bus_free } : {}),
+  }
+}
+
+/** A leg's Departures page in words: its trip, whether it is ready, and each gap. */
+function prepWords(p: Row) {
+  return {
+    trip_id: p.trip.id, trip_ref: p.trip.trip_ref ?? null, destination: p.trip.destination ?? null,
+    customer: p.trip.customer ?? null, ...(p.legName ? { leg: p.legName } : {}), day: p.day,
+    ready: p.left === 0, gaps: Departures.gapWords(p),
+  }
+}
+
+/**
+ * A time past midnight keeps its day's date on its row. This counts the day
+ * by past-midnight.js's rule, as the Route tab does, for each of the leg's
+ * routes on its own, since each is its own bus's timeline: down the route's
+ * times in order, one earlier than the one before it is the next day's. On a
+ * one-day leg that is every time, and the day the group leaves the route's
+ * pickup is the leg's; on a longer leg it is the times from the first dated
+ * its last day, which is that day. A time on another day gains
+ * `<time>_on`, its real day; the row's own date is left as saved.
+ */
+const DATE_OF = { depart_prev: 'depart_prev_date', spot: 'spot_date', arrive: 'arrive_date' } as const
+function markPastMidnight<T extends {
+  route_id?: string | null; position: number; type?: string | null
+  depart_prev?: string | null; arrive?: string | null; spot?: string | null
+  depart_prev_date?: string | null; arrive_date?: string | null; spot_date?: string | null
+}>(trip: Record<string, unknown>, stops: T[]) {
+  for (const l of Shape.legsOf(trip)) {
+    if (!l.start) continue
+    const oneDay = l.start === l.end
+    for (const route of l.routes as { id: string }[]) {
+      const rows = stops.filter((s) => s.route_id === route.id).sort((a, b) => a.position - b.position)
+      const all = rows.flatMap((row) => (['depart_prev', 'spot', 'arrive'] as const)
+        .filter((key) => Past.minutesOf(row[key]) != null).map((key) => ({ row, key })))
+      // A longer leg's last day starts at its first time dated that day.
+      const first = oneDay ? 0 : all.findIndex((t) => t.row[DATE_OF[t.key]] === l.end)
+      if (first < 0) continue
+      const seen = all.slice(first)
+      const days: number[] = Past.daysPast(seen.map((t) => t.row[t.key]))
+      // The group leaves the pickup at the route's first stop's departure.
+      const group = oneDay ? seen.findIndex((t) => t.key === 'depart_prev' && t.row.type !== 'pickup') : 0
+      const start = group >= 0 ? days[group] : 0
+      seen.forEach((t, i) => {
+        const off = days[i] - start
+        if (off !== 0) (t.row as Record<string, unknown>)[`${t.key}_on`] = dayFrom(oneDay ? l.start : l.end, off)
+      })
+    }
+  }
+  return stops
+}
+
+
+/** The server the tools are registered on: the MCP server, or the chat's list. */
+export type ToolServer = Pick<McpServer, 'registerTool'>
+
+/** Registers every tool on `server`, each running as the person `supabase` is signed in as. */
+export function registerTools(server: ToolServer, supabase: SupabaseClient) {
+
+  server.registerTool(
+    'find_trips',
+    {
+      title: 'Find trips',
+      description:
+        'Find trips by date, destination, customer, booking contact or trip reference. Returns trips, a short line per trip, soonest first, and matching, how many trips match. When more match than limit lets through, cut says how many were left out: narrow the days or the search, or raise limit. Use get_trip for one in full.',
+      inputSchema: z.object({
+        from: ISO_DATE.optional().describe('Include trips running on or after this day.'),
+        to: ISO_DATE.optional().describe('Include trips running on or before this day.'),
+        search: z.string().max(80).optional().describe('Text to match in destination, customer, trip reference, or the booking contact\'s name or email.'),
+        include_cancelled: z.boolean().default(false),
+        limit: z.number().int().min(1).max(50).default(20),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ from, to, search, include_cancelled, limit }) => {
+      // A trip with a leg that ends, or with no end starts, on or after `from`, by `ends`, an embed that returns nothing.
+      let q = supabase.from('trips').select(from ? `${TRIP_SUMMARY}, ends:trip_legs!inner()` : TRIP_SUMMARY, { count: 'exact' })
+        .order('start_date', { ascending: true }).limit(limit)
+      if (to) q = q.lte('start_date', to)
+      if (from) q = q.or(`end_date.gte.${from},start_date.gte.${from}`, { referencedTable: 'ends' })
+      const text = search ? safeSearch(search) : ''
+      if (text) q = q.or(`destination.ilike.*${text}*,customer.ilike.*${text}*,trip_ref.ilike.*${text}*,booking_contact_name.ilike.*${text}*,booking_contact_email.ilike.*${text}*`)
+      if (!include_cancelled) q = q.is('cancelled_at', null)
+      // A list cut at its limit says so, or a short answer reads as every trip there is.
+      const { data, error, count } = await q
+      const trips = orThrow({ data, error })
+      const matching = count ?? trips.length
+      return answer(matching > trips.length
+        ? { trips, matching, cut: `Only the first ${trips.length} of ${matching} matching trips are listed, soonest first.` }
+        : { trips, matching })
+    },
+  )
+
+  server.registerTool(
+    'get_trip',
+    {
+      title: 'Get one trip',
+      description:
+        'One trip in full, with the buses and drivers on it, its stops, its quote lines, and what it lacks. warnings are each leg\'s gaps as the board\'s Departures panel lists them, such as a bus not assigned, a driver not confirmed or an itinerary missing, each a line, and a stop dated more than a day outside its leg. to_do is what the scheduler\'s to-do rules say of the trip, such as a follow-up due or a driver to tell of a change; neither is a stored row, and each goes once the trip is fixed. A placeholder and a cancelled trip lack nothing. An amber trip_bar_color on a trip not confirmed and with no quote_sent_price or quote_sent_on is a placeholder, not quoted yet, and needs no bus. booking_contact_missive_url, when filled, is the trip\'s email thread in Missive. updates are what has been said about the trip, newest first, as its card lists them. quote_lines are the Billing tab\'s lines, which add up to quoted_price; route_done_at says when the Route tab was marked Done, and quote_sent_price and quote_sent_on what the customer was sent. A stop\'s time past midnight, on a one-day leg or the last day of a longer one, also has depart_prev_on, spot_on or arrive_on, the day it falls on, counted along its own route. documents are the files on its Files tab, newest first, each with its label, such as Itinerary, PO or Contract, the day it was added, its leg, and its route where it is one route\'s. The trip\'s start_date and end_date are its first and last day across its legs. trip_legs are the trip\'s legs, each one time a bus leaves the yard and comes back, with its id, its old word (outbound, return, or null for a leg that has none), its kind (round_trip or one_way), its days, its bus_count and its routes; legs run in date order, and a split is a first leg one way with a later one, the pickup. Each stop and bus names its route_id, and is on the leg whose trip_routes hold it. trip_contacts are the day-of contacts in order, each with the leg_id it is for, or null for the whole trip. A bus a partner covers, another company with its own coach and driver, has partner (its name and phone), partner_price (what the office pays it), partner_confirmed, partner_vehicle (their coach as typed) and partner_driver (one of the partner\'s own, with phone) in place of a bus and drivers; it counts as one of the leg\'s buses assigned, and asks only that the partner confirm and its price be entered. A document\'s leg_id is the leg it is for, on a trip of more than one; a null leg_id is the first leg\'s, and a later leg with no itinerary of its own is handed the first leg\'s. A document\'s route_id, on a leg of more than one route, makes it that route\'s alone, one group\'s own itinerary; each route\'s drivers are handed the newest itinerary naming their route, or with none the newest of their leg\'s naming no route. On a split trip (trip_type dropoff_pickup) each trip_contact_<n>_leg says which day it is for: return is the pickup\'s, and outbound or null the drop-off\'s, which the pickup is handed too while it has none of its own; on any other trip they mean nothing. read_trip_document reads one. Give either a trip id or a trip reference.',
+      inputSchema: z.object({
+        trip_id: z.string().uuid().optional(),
+        trip_ref: z.string().max(40).optional(),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ trip_id, trip_ref }) => {
+      if (!trip_id && !trip_ref) throw new Error('Give a trip_id or a trip_ref.')
+      const found = supabase.from('trips').select(TRIP_DETAIL)
+      const trip = orThrow(
+        await (trip_id ? found.eq('id', trip_id) : found.eq('trip_ref', trip_ref!)).maybeSingle(),
+      )
+      if (!trip) throw new Error('No such trip, or it is not one you can see.')
+
+      const rows = orThrow(await supabase.from('trip_assignments')
+        .select('id, position, leg, route_id, active_roles, self_drive, buses(number, type, capacity, ada_lift, sleeper), trip_drivers(role, also_on, report_time, pay, instructions, drivers(name, short_name, phone)), partner:partner_id(name, phone), partner_price, partner_confirmed, partner_vehicle, partner_driver:partner_driver_id(name, phone)')
+        .eq('trip_id', trip.id).order('leg').order('position'))
+      /* A co-driver who moves between the leg's buses is listed once, on
+         their own bus, with the numbers of the others they ride; their
+         pay is the one pay. */
+      const busNumber = new Map(rows.map((a: Row) => [String(a.id), a.buses?.number ?? null]))
+      const buses = rows.map(({ id: _id, ...a }: Row) => ({
+        ...a,
+        trip_drivers: (a.trip_drivers ?? []).map(({ also_on, ...d }: Row) => ({
+          ...d,
+          ...(also_on?.length ? { also_rides: also_on.map((x: string) => busNumber.get(String(x)) ?? 'a bus with no number yet') } : {}),
+        })),
+      }))
+
+      const stops = orThrow(await supabase.from('trip_stops')
+        .select('id, leg, route_id, position, type, label, name, address, depart_prev, depart_prev_date, arrive, arrive_date, spot, spot_date, miles, drive, dwell_status')
+        .eq('trip_id', trip.id).order('leg').order('position'))
+
+      // The Billing tab's lines, which add up to `quoted_price`.
+      const quote_lines = orThrow(await supabase.from('trip_quote_lines')
+        .select('position, kind, leg, item, description, quantity, cost, amount, miles, dead_miles, rate')
+        .eq('trip_id', trip.id).order('position'))
+
+      // The trip's updates, newest first, as its card lists them; a
+      // `nothing` row marks a skipped prompt and is left out, as the card
+      // leaves it out.
+      const updates = orThrow(await supabase.from('trip_updates')
+        .select('body, created_at, actor_name')
+        .eq('trip_id', trip.id).neq('kind', 'nothing').order('created_at', { ascending: false }))
+
+      // What Departures and the to-do rules say the trip lacks, by the pages' own rules.
+      const prep = await Departures.readTrip(supabase, trip.id, await LegFacts.readBasics(supabase, { forms: true }))
+      const live = !!prep && !trip.cancelled_at && !isPlaceholder(prep.trip)
+      const gaps = live ? prep.pages.flatMap((p: Row) => Departures.gapWords(p).map((w: string) => (p.legName ? `${p.legName}: ${w}` : w))) : []
+      const to_do = prep ? ToDo.rows([prep.trip], ToDo.handed(prep.read)).map(toDoWords) : []
+
+      // The Files tab, newest first, so the customer's latest paper leads.
+      const documents = orThrow(await supabase.from('trip_documents')
+        .select('id, label, file_name, file_size, created_at, leg, leg_id, route_id')
+        .eq('trip_id', trip.id).order('created_at', { ascending: false }))
+
+      return answer({
+        trip, updates, warnings: [...gaps, ...stopDateWarnings(trip, stops)], to_do, buses,
+        stops: markPastMidnight(trip, stops), quote_lines, documents,
+      })
+    },
+  )
+
+  server.registerTool(
+    'read_trip_document',
+    {
+      title: 'Read a trip\'s file',
+      description:
+        'The text of one file on a trip\'s Files tab, by the id get_trip lists under documents, as the person signed in may open it: each page\'s text in order. Only a PDF is read. A page with no text, such as a scanned one, is listed in no_text, and readable is false with the reason when the file cannot be read; nothing on such a page can be known from here, so say so rather than guess. A table comes back as lines of words, so read each time against the place on its own line. An itinerary is the customer\'s word on the trip only as of the day it was added; a newer email in its thread says more.',
+      inputSchema: z.object({ document_id: z.string().uuid() }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ document_id }) => {
+      const doc = orThrow(await supabase.from('trip_documents')
+        .select('id, trip_id, label, file_name, file_path, file_size, created_at, leg')
+        .eq('id', document_id).maybeSingle())
+      if (!doc) throw new Error('No such file, or it is not one you can see.')
+      const about = { id: doc.id, trip_id: doc.trip_id, label: doc.label, file_name: doc.file_name, added: doc.created_at, leg: doc.leg }
+      // The bucket is private and staff-only, so the download is the caller's own.
+      const { data: blob, error } = await supabase.storage.from('trip-documents').download(doc.file_path)
+      if (error || !blob) {
+        return answer({ ...about, readable: false, why: `The file could not be fetched: ${error?.message ?? 'it is not in storage'}.` })
+      }
+      return answer({ ...about, ...(await pdfText(new Uint8Array(await blob.arrayBuffer()))) })
+    },
+  )
+
+  server.registerTool(
+    'needs_attention',
+    {
+      title: 'What needs attention',
+      description:
+        'What the scheduler itself says needs doing, by the board\'s own rules. to_do is every row its to-do rules work out from the trips: a follow-up due, a trip short of buses, no times, a clash, a driver who declined or has a change to be told, a leg leaving soon with something open. A bus a partner covers counts as assigned and is named by its partner, asking only that the partner confirm and its price be entered. departures is each day the office preps for, tomorrow and on to the next working day, or the day asked, with every leg leaving that day, whether it is ready, and its gaps as the Departures panel lists them. None of this is a stored row: each goes once its trip is fixed, so never add a task for it. waiting_bus_free is every customer on the waiting list whose days now have their buses free, in first-call order: rux decides whether to offer them the bus. today is the office\'s day.',
+      inputSchema: z.object({
+        day: ISO_DATE.optional().describe('List the legs leaving on this day. Left out, the days the office preps for today.'),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ day }) => {
+      const today = FollowUp.today()
+      const days: string[] = day ? [day] : Departures.prepDays(today)
+      const basics = await LegFacts.readBasics(supabase, { forms: true })
+      const [rows, waiting, ...pages] = await Promise.all([
+        ToDo.read(supabase).then((r: Row) => r.rows),
+        Waiting.read(supabase, today),
+        ...days.map((d) => Departures.readDay(supabase, d, basics)),
+      ])
+      return answer({
+        today,
+        to_do: rows.map(toDoWords),
+        waiting_bus_free: waiting.filter((w: Row) => w.bus_free).map(waitingWords),
+        departures: days.map((d, i) => ({ day: d, legs: pages[i].map(prepWords) })),
+      })
+    },
+  )
+
+  server.registerTool(
+    'find_availability',
+    {
+      title: 'Find free buses and drivers',
+      description:
+        'Which buses and drivers are free across a range of days, and every trip with a leg running then, with how many buses it needs and has. A bus is busy on the days its leg takes, or while out of service; a driver is busy on the days of the leg they drive, or on time off; a relief driver drives two hours or less at one end of a leg, so is busy only on the day the bus leaves (relief at start) or is back (relief at end). A bus that leaves the yard the day before its leg, to be at a far pickup by its spot, takes that day too. A bus back at the yard before the office\'s late-return hour (4:00 AM unless the Settings page says otherwise) came back the night before, so its leg does not take the day it is back on, and one back at or after that hour takes that day: a leg\'s takes_to is its last day counted so. back_after_midnight lists, for each route of a leg that took the day before and only reaches the yard on the morning of the first day asked, its buses and drivers with the time, naming the route when the leg has more than one: one that is free that day is not promised a departure before it, and the driver\'s rest is counted from it. A bus that leaves the yard the evening before its leg at or after the office\'s night hour (11:00 PM unless the Settings page says otherwise) left for that leg, so its leg does not take that evening\'s day either: leaves_that_night lists, for each route of a leg that starts the day after the last day asked and leaves the yard on its evening, its buses and drivers with the time, naming the route likewise: one that is free that day is not promised a return after it, and the driver\'s rest is counted to it. Between a drop-off and its pickup the trip holds neither. A trip still short of buses will take free ones: buses_still_needed is how many, and spare_buses is, for each vehicle type, the free ones of it left once those are taken, which is the number that can be promised: a trip short of a bus takes one of its own type, or of any type when it names none, so one type\'s spare never stands in for another\'s, as a van is never a coach. A placeholder (not quoted yet) is listed but asks for no bus. waiting is the customers on the waiting list whose days overlap the range, told those days were fully booked, in first-call order, each with spare and bus_free for its own days: one with bus_free gets first call on that bus, so put it to rux before quoting the day to a new request.',
+      inputSchema: z.object({
+        from: ISO_DATE,
+        to: ISO_DATE.optional().describe('Defaults to the same day as from.'),
+        vehicle_type: z.string().max(20).optional().describe('Only buses of this type, such as Coach or Van.'),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ from, to, vehicle_type }) => {
+      const count = await Availability.read(supabase, { from, to, vehicleType: vehicle_type })
+      // The customers told those days were fully booked, in first-call order, each saying whether its buses are free now.
+      const waiting = await Waiting.withSpare(supabase, Waiting.on(await Waiting.readOpen(supabase, FollowUp.today()), count.from, count.to))
+      return answer({ ...count, waiting: Waiting.order(waiting).map(waitingWords) })
+    },
+  )
+
+  server.registerTool(
+    'find_contacts',
+    {
+      title: 'Find contacts',
+      description: 'Find a customer contact by name, phone or email.',
+      inputSchema: z.object({
+        search: z.string().min(1).max(80),
+        limit: z.number().int().min(1).max(50).default(10),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ search, limit }) => {
+      const text = safeSearch(search)
+      if (!text) throw new Error('Nothing left to search for once brackets and commas are dropped.')
+      return answer(orThrow(await supabase.from('contacts')
+        .select('id, name, phone, email, client')
+        .or(`name.ilike.*${text}*,phone.ilike.*${text}*,email.ilike.*${text}*,client.ilike.*${text}*`)
+        .order('name').limit(limit)))
+    },
+  )
+
+  server.registerTool(
+    'find_documents',
+    {
+      title: 'Find company documents',
+      description: 'Find the office\'s own paperwork, such as an insurance certificate, the W-9 or a driver\'s background check form, by its kind, the holder named on it, the customer it belongs to, the driver, the partner, a company that covers a bus for the office, its file name or its note. A customer that is part of another, as a school is of its district, finds that customer\'s documents too. Every word has to match. Answers with the current copies only, each with the day it ends and a link to the file that lasts ten minutes. Leave search out to list them all.',
+      inputSchema: z.object({
+        search: z.string().max(80).default(''),
+        limit: z.number().int().min(1).max(50).default(10),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ search, limit }) => {
+      const rows = orThrow(await supabase.from('company_documents')
+        .select('id, holder, ends_on, note, file_name, file_path, customer_id, kind:kind_id(name), customer:customer_id(name), driver:driver_id(name), partner:partner_id(name)')
+        .is('replaced_at', null).order('created_at', { ascending: false })) as Record<string, any>[]
+      // A district's certificate covers its schools, so a school's name finds it.
+      const parts = orThrow(await supabase.from('customers').select('name, part_of_id')
+        .not('part_of_id', 'is', null)) as Record<string, any>[]
+      const partsOf = (id: string) => parts.filter(p => p.part_of_id === id).map(p => p.name)
+      const words = search.toLowerCase().split(/\s+/).filter(Boolean)
+      const found = rows.filter(row => {
+        const hay = [row.kind?.name, row.holder, row.customer?.name, row.driver?.name, row.partner?.name, row.file_name, row.note,
+          ...(row.customer_id ? partsOf(row.customer_id) : [])]
+          .filter(Boolean).join(' ').toLowerCase()
+        return words.every(word => hay.includes(word))
+      }).slice(0, limit)
+      // The bucket is private, so each file is reached through a link signed as the person asking.
+      const out = []
+      for (const row of found) {
+        const { data } = await supabase.storage.from('company-documents').createSignedUrl(row.file_path, 600)
+        out.push({
+          id: row.id, kind: row.kind?.name ?? null, holder: row.holder ?? null, customer: row.customer?.name ?? null,
+          driver: row.driver?.name ?? null, partner: row.partner?.name ?? null, ends_on: row.ends_on, note: row.note, file_name: row.file_name,
+          link: data?.signedUrl ?? null, link_lasts: '10 minutes',
+        })
+      }
+      return answer(out)
+    },
+  )
+
+  server.registerTool(
+    'list_buses',
+    {
+      title: 'List the fleet',
+      description: 'Every bus, with its type, seats and next service.',
+      inputSchema: z.object({ include_inactive: z.boolean().default(false) }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ include_inactive }) => {
+      let q = supabase.from('buses')
+        .select('id, number, type, capacity, ada_lift, sleeper, status, next_service, notes')
+        .order('sort_order')
+      if (!include_inactive) q = q.eq('status', 'active')
+      return answer(orThrow(await q))
+    },
+  )
+
+  server.registerTool(
+    'list_drivers',
+    {
+      title: 'List the drivers',
+      description: 'Every driver, with their licence class and the dates that expire.',
+      inputSchema: z.object({ include_inactive: z.boolean().default(false) }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ include_inactive }) => {
+      let q = supabase.from('drivers')
+        .select('id, name, short_name, phone, status, employment_type, priority, cdl_class, license_exp, med_card_expiry')
+        .order('sort_order')
+      if (!include_inactive) q = q.eq('status', 'active')
+      return answer(orThrow(await q))
+    },
+  )
+
+  // The two writes. Neither touches `trips`: they park a draft and hand
+  // back a link, and the scheduler's own Save is still the only writer.
+  const draftShape = {
+    fields: z.record(z.string(), z.unknown())
+      .describe(`Only the trip fields you are sure of. Allowed: ${[...DRAFT_FIELDS].join(', ')}. ` +
+        'stops is the places between the pickup and the drop-off, in the order the bus reaches them, ' +
+        'each { name, address, arrive, leave, date, leave_date } with a name or an address, times as HH:MM, ' +
+        'and on a leg of more than one day the day it is reached and the day it is left as YYYY-MM-DD; ' +
+        'on a round trip the destination is one of them. The editor lays them out on the Route tab, ' +
+        'sets a place that is a saved location, and leaves any other for the person to choose from its list. ' +
+        'On draft_trip_change, stops are the whole route again: they replace the stops of the leg the link opens, ' +
+        'after the editor asks, so give every stop, not only the new ones. ' +
+        'bus_count adds empty vehicles up to that many and takes none away. ' +
+        'self_drive true is a rental the customer drives themselves, mostly the van: the first vehicle wants no driver of ours. ' +
+        'stop_changes, on draft_trip_change only, changes the trip\'s saved stops, each named by the id get_trip answers: ' +
+        '{ id, arrive, leave, date, leave_date, dwell } with at least one of the rest, times as HH:MM, days as YYYY-MM-DD, ' +
+        'and dwell what the wait counts as, on, off or sleeper; a hotel night is off. It never adds, removes or moves a stop. ' +
+        'purchase_order is { ref, date, amount }, the PO\'s number, its day and its amount, its number or amount at least; ' +
+        'it fills the Billing list\'s purchase order with that number, else one with no number, else adds one. ' +
+        'contract is { signed_on, signed_by }, a signed contract\'s day and who signed it, the Billing list\'s Contract signed row. ' +
+        'trip_contacts is the people to reach while the trip runs, up to five, each { name, phone, leg }; on a split trip ' +
+        '(dropoff_pickup) leg is outbound for the drop-off\'s or return for the pickup\'s, and each goes into that day\'s contacts, ' +
+        'whichever day the link opens. A person the trip already has is matched, not added twice. ' +
+        'Give each only from the paper itself. A deposit is not a field, so say it in notes.'),
+    notes: z.string().max(2000).optional()
+      .describe('What you could not work out, shown at the top of the editor.'),
+  }
+
+  // What draft-fields.js says is wrong with a draft's fields, as one refusal.
+  function checkFields(fields: Record<string, unknown>, change = false) {
+    const wrong: string[] = DraftFields.problems(fields, { change })
+    if (wrong.length) throw new Error(wrong.join(' '))
+  }
+
+  async function saveDraft(row: Record<string, unknown>) {
+    const draft = orThrow(await supabase.from('trip_drafts').insert(row).select('id').single())
+    const link = new URL(SCHEDULER_URL)
+    link.searchParams.set('draft', draft.id)
+    return answer({
+      draft_id: draft.id,
+      open: link.toString(),
+      saved: false,
+      next: 'Nothing is saved yet. Open the link, check the marked fields, and press Save in the scheduler.',
+    })
+  }
+
+  server.registerTool(
+    'draft_trip',
+    {
+      title: 'Draft a new trip',
+      description:
+        'Park a new trip for the person to check. This does NOT create a trip: it returns a link that opens the scheduler\'s trip editor filled in, and only their Save creates it.',
+      inputSchema: z.object(draftShape),
+    },
+    async ({ fields, notes }) => {
+      checkFields(fields)
+      return saveDraft({ fields, notes: notes ?? null })
+    },
+  )
+
+  server.registerTool(
+    'draft_trip_change',
+    {
+      title: 'Draft a change to a trip',
+      description:
+        'Park a change to an existing trip for the person to check: its fields, its whole route again with stops, its saved stops\' times and waits with stop_changes, a purchase order or a signed contract. A draft carries stops or stop_changes, not both. This does NOT change the trip: it returns a link that opens that trip in the editor with the changes filled in and marked, and only a Save applies them. One draft is one trip, and the link opens its first leg; a stop change on the other leg is named in the editor\'s notice.',
+      inputSchema: z.object({ trip_id: z.string().uuid(), ...draftShape }),
+    },
+    async ({ trip_id, fields, notes }) => {
+      checkFields(fields, true)
+      const trip = orThrow(await supabase.from('trips').select('id').eq('id', trip_id).maybeSingle())
+      if (!trip) throw new Error('No such trip, or it is not one you can see.')
+      return saveDraft({ trip_id, fields, notes: notes ?? null })
+    },
+  )
+
+  // The Tasks list. These four touch `to_dos` and nothing else. A row a
+  // tool adds is an agent's: the database stamps it as Ruxbot's, keeps
+  // the signed-in person beside it, and refuses a tool's close on a row
+  // a person wrote.
+  const OPEN_IT = 'It shows in Tasks on the scheduler\'s board, for everyone in the office.'
+
+  /** A staff member's profile id by name, since a row's owner is a profile. */
+  async function ownerId(name: string) {
+    const staff = orThrow(await supabase.from('profiles').select('id, display_name').not('user_id', 'is', null))
+    const want = name.trim().toLowerCase()
+    const found = staff.filter((p) => String(p.display_name ?? '').trim().toLowerCase() === want)
+    if (found.length !== 1) {
+      throw new Error(`No one staff member is called "${name}". The staff are: ${staff.map((p) => p.display_name).join(', ')}.`)
+    }
+    return found[0].id as string
+  }
+
+  /** The row a tool may change or close: one an agent made, still open. */
+  async function agentRow(id: string) {
+    const row = orThrow(await supabase.from('to_dos').select('id, source, closed_at').eq('id', id).maybeSingle())
+    if (!row) throw new Error('No such to-do row, or it is not one you can see.')
+    if (row.source !== 'agent') {
+      throw new Error('A person wrote that row, so it is theirs to change or tick. Say in your review what you found, and leave the row.')
+    }
+    if (row.closed_at) throw new Error('That row is already closed.')
+    return row
+  }
+
+  server.registerTool(
+    'list_to_dos',
+    {
+      title: 'List the to-do rows',
+      description:
+        'The rows stored in the office\'s Tasks list: what a person typed and what a review added, each with its number, which the list shows and people use to name a row ("task 112"), its kind, who it is about, its words and its detail. It does NOT list what the scheduler works out from the trips itself, such as a follow-up due or a trip short of a bus; needs_attention lists those, and get_trip gives one trip\'s. Open rows by default.',
+      inputSchema: z.object({
+        include_closed: z.boolean().default(false).describe('Also the rows already ticked or closed.'),
+        trip_id: z.string().uuid().optional().describe('Only the rows about this trip.'),
+        thread_key: z.string().max(200).optional().describe('Only the row about this email thread.'),
+        number: z.number().int().min(1).optional().describe('Only the row with this number, open or closed, as a person names it: "task 112" is 112.'),
+        limit: z.number().int().min(1).max(200).default(100),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ include_closed, trip_id, thread_key, number, limit }) => {
+      let q = supabase.from('to_dos').select(TO_DO_ROW).order('created_at', { ascending: false }).limit(limit)
+      if (!include_closed && number === undefined) q = q.is('closed_at', null)
+      if (number !== undefined) q = q.eq('number', number)
+      if (trip_id) q = q.eq('trip_id', trip_id)
+      if (thread_key) q = q.eq('thread_key', thread_key)
+      return answer(orThrow(await q))
+    },
+  )
+
+  // The kinds of work a row can be. `scheduler/to-do-list.js` holds each
+  // one's words and colour; this repeats the names, since a function
+  // cannot load a browser file.
+  const TO_DO_KINDS = ['quote', 'itinerary', 'po', 'change', 'respond', 'form', 'invoice'] as const
+  /** A row's detail with each line trimmed and its blank lines dropped, or null for none. */
+  const detailLines = (text: string) => text.split('\n').map((s) => s.trim()).filter(Boolean).join('\n') || null
+
+  const toDoShape = {
+    kind: z.enum(TO_DO_KINDS).optional().describe(
+      'What kind of work it is, shown as a coloured tag: quote, a quote to send; itinerary, trips to enter or check from one; po, a PO or a signed contract to record; change, a booked trip or its quote to change; respond, a question to answer; form, a customer\'s form to fill in; invoice, an invoice to send.'),
+    who: z.string().min(1).max(120).optional().describe(
+      'Who it is about: the person, or the company when no person is named. The list shows it as the row\'s first line.'),
+    body: z.string().min(1).max(500).describe(
+      'What to do, in a few words that fit one line: the group and the place, such as "cheer trip to Austin". The kind already says the work and who says the person, so leave both out.'),
+    detail: z.string().min(1).max(1000).optional().describe(
+      'A few short lines, split by line breaks. The first is the days and any count, such as "Jan 15 to 17, 2027 · 30 passengers", and shows on the closed row; leave the place out when the row has a trip, which names it. The rest are its notes, a list shown when the row is opened: one line for each thing the office needs before it opens the email, each a phrase of a few words and never a sentence, such as "Quoted Sep 24, never answered". 35 characters fill one line of the row, and a note runs to 70 at most.'),
+    due_on: ISO_DATE.optional().describe('The day it is due. Left out, the row has no date.'),
+    owner: z.string().max(80).optional().describe('The staff member it is for, by name. Left out, it is anyone\'s.'),
+    trip_id: z.string().uuid().optional().describe('The trip it is about.'),
+    thread_url: z.string().url().max(500).optional().describe('The email thread it came from, as a link.'),
+    thread_key: z.string().max(200).optional().describe('The email thread\'s own id. One open row is kept per thread.'),
+  }
+
+  server.registerTool(
+    'add_to_do',
+    {
+      title: 'Add a to-do row',
+      description:
+        'Add a row to the office\'s Tasks list after a review, in four parts: its kind, who it is about, what to do in a few words, and its detail. A closed row is three lines, each cut short where it runs long: who it is about and its due day, then what to do, then its kind and its number; the detail shows only once the row is opened, so what to do and who it is about stay short. Before adding a row about a trip, read get_trip: if its warnings or to_do already say it, do not add it, because the scheduler shows that itself. With a thread_key, a second call for the same thread changes the open row it made rather than adding a copy, and changes only the parts it gives: a part left out stays as the row has it.',
+      inputSchema: z.object(toDoShape),
+    },
+    async ({ kind, who, body, detail, due_on, owner, trip_id, thread_url, thread_key }) => {
+      // The parts this call gives, and no others, so a second call for a thread leaves the rest of its row alone.
+      const given: Record<string, unknown> = { body }
+      if (kind !== undefined) given.kind = kind
+      if (who !== undefined) given.who = who.trim() || null
+      if (detail !== undefined) given.detail = detailLines(detail)
+      if (due_on !== undefined) given.due_on = due_on
+      if (owner !== undefined) given.owner_id = await ownerId(owner)
+      if (trip_id !== undefined) given.trip_id = trip_id
+      if (thread_url !== undefined) given.thread_url = thread_url
+      if (thread_key) {
+        const open = orThrow(await supabase.from('to_dos').select('id, source')
+          .eq('thread_key', thread_key).is('closed_at', null).maybeSingle())
+        if (open) {
+          if (open.source !== 'agent') throw new Error('A person already wrote the open row for that thread. Leave it, and say in your review what you found.')
+          const changed = orThrow(await supabase.from('to_dos').update(given).eq('id', open.id).select(TO_DO_ROW).single())
+          return answer({ changed: true, added: false, row: changed, next: OPEN_IT })
+        }
+      }
+      const added = orThrow(await supabase.from('to_dos').insert({ ...given, thread_key: thread_key ?? null, source: 'agent' }).select(TO_DO_ROW).single())
+      return answer({ added: true, row: added, next: OPEN_IT })
+    },
+  )
+
+  server.registerTool(
+    'change_to_do',
+    {
+      title: 'Change a to-do row',
+      description:
+        'Change a row a review added: its kind, who it is about, its words, its detail, its day, who it is for, its trip or its thread link. Only what you give is changed. A row a person wrote is refused.',
+      inputSchema: z.object({
+        id: z.string().uuid(),
+        kind: z.enum(TO_DO_KINDS).nullable().optional().describe('The kind of work, as add_to_do lists them, or null for none.'),
+        who: z.string().min(1).max(120).nullable().optional().describe('Who it is about, or null for nobody.'),
+        body: toDoShape.body.optional(),
+        detail: z.string().min(1).max(1000).nullable().optional().describe('Its detail, as add_to_do describes it, or null for none.'),
+        due_on: ISO_DATE.nullable().optional().describe('The day it is due, or null for no date.'),
+        owner: z.string().max(80).nullable().optional().describe('The staff member it is for, by name, or null for anyone.'),
+        trip_id: z.string().uuid().nullable().optional().describe('The trip it is about, or null for none.'),
+        thread_url: z.string().url().max(500).nullable().optional(),
+      }),
+    },
+    async ({ id, kind, who, body, detail, due_on, owner, trip_id, thread_url }) => {
+      await agentRow(id)
+      const patch: Record<string, unknown> = {}
+      if (kind !== undefined) patch.kind = kind
+      if (who !== undefined) patch.who = who?.trim() || null
+      if (body !== undefined) patch.body = body
+      if (detail !== undefined) patch.detail = detail === null ? null : detailLines(detail)
+      if (due_on !== undefined) patch.due_on = due_on
+      if (owner !== undefined) patch.owner_id = owner === null ? null : await ownerId(owner)
+      if (trip_id !== undefined) patch.trip_id = trip_id
+      if (thread_url !== undefined) patch.thread_url = thread_url
+      if (!Object.keys(patch).length) throw new Error('Nothing to change.')
+      const row = orThrow(await supabase.from('to_dos').update(patch).eq('id', id).select(TO_DO_ROW).single())
+      return answer({ changed: true, row })
+    },
+  )
+
+  server.registerTool(
+    'close_to_do',
+    {
+      title: 'Close a to-do row',
+      description:
+        'Close a row a review added, once what it asked for is done, with the reason: "The reply went out", "The PO arrived". The row moves to Done in the list for the rest of the day, where anyone can undo it. A row a person wrote is refused: say it looks done in your review, and leave it for them to tick.',
+      inputSchema: z.object({
+        id: z.string().uuid(),
+        reason: z.string().min(1).max(300).describe('Why it is done, in a few words.'),
+      }),
+    },
+    async ({ id, reason }) => {
+      await agentRow(id)
+      const ruxbot = orThrow(await supabase.rpc('ruxbot_profile_id'))
+      const row = orThrow(await supabase.from('to_dos')
+        .update({ closed_at: new Date().toISOString(), closed_by: ruxbot, closed_reason: reason })
+        .eq('id', id).select(TO_DO_ROW).single())
+      return answer({ closed: true, row })
+    },
+  )
+
+  // The waiting list. These three touch `waiting_requests` and nothing else. A row a tool adds is an
+  // agent's, which the database stamps as Ruxbot's with the signed-in person beside it.
+  const WAITING_SHOWS = 'It shows in Waiting on the scheduler\'s board, and leads it with Bus free once a bus frees up on its days.'
+
+  server.registerTool(
+    'add_to_waiting_list',
+    {
+      title: 'Add a customer to the waiting list',
+      description:
+        'Keep a customer the office told was fully booked, by their days, so when a bus frees up on them the office sees who to reach. Add one only once the fully booked reply has gone out. With a thread_key, a second call for the same thread changes the open row rather than adding a copy, and changes only the parts it gives. A group already waiting, asked for again through someone else such as a reseller, is not added again: change its row with change_waiting. find_availability lists the rows whose days it is asked about, and needs_attention the ones whose buses are free now.',
+      inputSchema: z.object({
+        contact_name: z.string().min(1).max(120).describe('The person who asked.'),
+        customer: z.string().min(1).max(120).optional().describe('The school, company or group, as the scheduler names customers, such as "School Name (ECISD)".'),
+        contact_email: z.string().max(200).optional(),
+        contact_phone: z.string().max(40).optional(),
+        first_day: ISO_DATE.describe('The trip\'s first day.'),
+        last_day: ISO_DATE.optional().describe('Its last day. Defaults to the first.'),
+        bus_count: z.number().int().min(1).max(20).default(1),
+        vehicle_type: z.string().max(40).optional().describe('A type from list_buses, such as Van. Left out, a coach.'),
+        passengers: z.number().int().min(1).max(1000).optional(),
+        pickup: z.string().max(200).optional().describe('Where they leave from, as a city or a place.'),
+        destination: z.string().max(200).optional(),
+        third_party: z.boolean().default(false).describe('A reseller such as The Charter Bus or TMF, whom a direct customer comes before.'),
+        notes: z.string().min(1).max(1000).optional().describe('Short lines: times, what they were told, anything the office needs before it opens the email.'),
+        thread_url: z.string().url().max(500).optional().describe('The email thread, as a link.'),
+        thread_key: z.string().max(200).optional().describe('The email thread\'s own id. One open row is kept per thread.'),
+      }),
+    },
+    async (input) => {
+      const last = input.last_day ?? input.first_day
+      if (last < input.first_day) throw new Error('last_day is before first_day.')
+      const given: Record<string, unknown> = {
+        contact_name: input.contact_name.trim(), first_day: input.first_day, last_day: last,
+        bus_count: input.bus_count, third_party: input.third_party,
+      }
+      for (const key of ['customer', 'contact_email', 'contact_phone', 'vehicle_type', 'passengers', 'pickup', 'destination', 'thread_url'] as const) {
+        if (input[key] !== undefined) given[key] = input[key]
+      }
+      if (input.notes !== undefined) given.notes = detailLines(input.notes)
+      // A phone is saved as the pages save it; one phone.js cannot read is kept as given.
+      if (typeof given.contact_phone === 'string') given.contact_phone = Phone.format(given.contact_phone) || null
+      if (input.thread_key) {
+        const open = orThrow(await supabase.from('waiting_requests').select('id')
+          .eq('thread_key', input.thread_key).is('closed_at', null).maybeSingle())
+        if (open) {
+          const changed = orThrow(await supabase.from('waiting_requests').update(given).eq('id', open.id).select('*').single())
+          return answer({ changed: true, added: false, row: waitingWords(changed), next: WAITING_SHOWS })
+        }
+      }
+      const added = orThrow(await supabase.from('waiting_requests')
+        .insert({ ...given, thread_key: input.thread_key ?? null, source: 'agent' }).select('*').single())
+      return answer({ added: true, row: waitingWords(added), next: WAITING_SHOWS })
+    },
+  )
+
+  server.registerTool(
+    'change_waiting',
+    {
+      title: 'Change a waiting-list row',
+      description:
+        'Change an open waiting-list row by its id, from find_availability or needs_attention: its customer, person, email, phone, days, buses, vehicle type, passengers, route, whether it is a third party, its notes or its thread. Only what you give is changed; notes replace the row\'s notes, so give them whole. A request for a group already waiting, coming through someone else such as a reseller, changes that group\'s row rather than adding another.',
+      inputSchema: z.object({
+        id: z.string().uuid(),
+        customer: z.string().min(1).max(120).nullable().optional(),
+        contact_name: z.string().min(1).max(120).optional(),
+        contact_email: z.string().max(200).nullable().optional(),
+        contact_phone: z.string().max(40).nullable().optional(),
+        first_day: ISO_DATE.optional(),
+        last_day: ISO_DATE.optional(),
+        bus_count: z.number().int().min(1).max(20).optional(),
+        vehicle_type: z.string().max(40).nullable().optional().describe('A type from list_buses, or null for a coach.'),
+        passengers: z.number().int().min(1).max(1000).nullable().optional(),
+        pickup: z.string().max(200).nullable().optional(),
+        destination: z.string().max(200).nullable().optional(),
+        third_party: z.boolean().optional(),
+        notes: z.string().min(1).max(1000).nullable().optional().describe('The row\'s notes in full, short lines, or null for none.'),
+        thread_url: z.string().url().max(500).nullable().optional(),
+      }),
+    },
+    async ({ id, notes, ...rest }) => {
+      const row = orThrow(await supabase.from('waiting_requests').select('id, closed_at, first_day, last_day').eq('id', id).maybeSingle())
+      if (!row) throw new Error('No such waiting-list row, or it is not one you can see.')
+      if (row.closed_at) throw new Error('That row is closed. Add the customer again if they are waiting once more.')
+      const patch: Record<string, unknown> = Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined))
+      if (typeof patch.contact_name === 'string') patch.contact_name = patch.contact_name.trim()
+      if (typeof patch.contact_phone === 'string') patch.contact_phone = Phone.format(patch.contact_phone) || null
+      if (notes !== undefined) patch.notes = notes === null ? null : detailLines(notes)
+      if (!Object.keys(patch).length) throw new Error('Nothing to change.')
+      if (String(patch.last_day ?? row.last_day) < String(patch.first_day ?? row.first_day)) throw new Error('last_day would be before first_day.')
+      const changed = orThrow(await supabase.from('waiting_requests').update(patch).eq('id', id).select('*').single())
+      return answer({ changed: true, row: waitingWords(changed), next: WAITING_SHOWS })
+    },
+  )
+
+  server.registerTool(
+    'close_waiting',
+    {
+      title: 'Take a customer off the waiting list',
+      description:
+        'Close a waiting-list row by its id, from find_availability or needs_attention, with why: booked, once their trip is entered; contacted, once they were offered the bus and it is up to them; not-needed, once they went elsewhere or no longer need it. A row past its first day leaves the list by itself.',
+      inputSchema: z.object({
+        id: z.string().uuid(),
+        reason: z.enum(['booked', 'contacted', 'not-needed']),
+      }),
+    },
+    async ({ id, reason }) => {
+      const row = orThrow(await supabase.from('waiting_requests').select('id, closed_at').eq('id', id).maybeSingle())
+      if (!row) throw new Error('No such waiting-list row, or it is not one you can see.')
+      if (row.closed_at) throw new Error('That row is already closed.')
+      const ruxbot = orThrow(await supabase.rpc('ruxbot_profile_id'))
+      const closed = orThrow(await supabase.from('waiting_requests')
+        .update({ closed_at: new Date().toISOString(), closed_by: ruxbot, closed_reason: reason })
+        .eq('id', id).select('*').single())
+      return answer({ closed: true, row: waitingWords(closed) })
+    },
+  )
+
+}

@@ -31,9 +31,9 @@
    the switcher pads its own items — and the account panel holds a plain
    stack of form items. Two compiled classes at Carbon's own specificity; the
    token is the one the shell's other 1rem gaps read. The stack also carries
-   Carbon's own `layer-two`, measured 2026-09-02: on the panel's layer-01 a
-   text input's field-01 is the same #262626 in g100, so the field was its
-   underline and nothing else. Stepping the layer up is Carbon's mechanism
+   Carbon's own `layer-two`: on the panel's layer-01 a text input's
+   field-01 is the same #262626 in g100, which would leave the field only
+   its underline. Stepping the layer up is Carbon's mechanism
    for exactly that, and it is a class, not a rule here. */
 .rux--header-panel > .rux--stack-vertical { padding: var(--rux-spacing-05); }
 
@@ -60,18 +60,17 @@
 .rux--header-panel > .rux--stack-vertical > .rux--stack-horizontal { align-items: center; justify-content: start; color: var(--rux-text-primary); }
 .rux--switcher__item-link > [aria-hidden="true"] { display: inline-block; margin-inline-end: var(--rux-spacing-03); block-size: 1rem; inline-size: 1rem; vertical-align: -0.1875rem; }
 
-/* A HIDDEN BUTTON MUST NOT RENDER. Found by looking, 2026-09-02, after every
-   gate had passed: the account panel's sign-in button ships `hidden` and was
-   drawn anyway, because Carbon's `.rux--btn { display: inline-flex }` is an
-   author rule and the browser's `[hidden] { display: none }` is not — origin
+/* A HIDDEN BUTTON MUST NOT RENDER. The account panel's sign-in button ships
+   `hidden`, and Carbon's `.rux--btn { display: inline-flex }` is an author
+   rule where the browser's `[hidden] { display: none }` is not — origin
    beats specificity, and no gate reads the attribute against the box. One
    more class on the selector keeps it at Carbon's own specificity. */
 .rux--btn[hidden] { display: none; }
 
-/* A CLICKABLE TILE FILLS ITS GRID CELL. Found on the hub, measured 2026-09-03:
-   two cells in the same row both stretched to 152px, but the tiles inside
-   them measured 152 and 128, so the shorter card stopped above the taller
-   one and the row had a ragged bottom edge. Carbon's grid stretches the
+/* A CLICKABLE TILE FILLS ITS GRID CELL. Two cells in one row both stretch
+   to the taller one's height, but a tile inside takes its content's height,
+   so a shorter card would stop above the taller one and leave the row a
+   ragged bottom edge. Carbon's grid stretches the
    COLUMN; the tile is a block inside it and takes its content height, and
    nothing in rux.css tells it otherwise. One compiled class, at Carbon's own
    specificity, no !important. Scoped to the clickable variant because that
@@ -102,20 +101,19 @@
 }
 
 /* A HIDDEN DATE-PICKER INPUT MUST NOT RENDER, and this is the `.rux--btn`
-   rule above one component over. Asked for by Scheduler 2026-09-11, whose
-   week picker reads its value rather than showing it: `hidden` on
-   `.rux--date-picker__input` left a 288x40 ISO field beside the formatted week
-   the toolbar already prints. Carbon's `.rux--date-picker__input
+   rule above one component over. The Scheduler's week picker reads its
+   value rather than showing it, and `hidden` on `.rux--date-picker__input`
+   would otherwise leave a 288x40 ISO field beside the formatted week the
+   toolbar already prints. Carbon's `.rux--date-picker__input
    { display: block }` (rux.css:14620) is an author declaration and the UA's
    `[hidden] { display: none }` is not important, so the attribute loses.
 
-   MEASURED 2026-09-11 ON A PAGE WITH NO HARNESS, because the sink's has one:
+   IT SHOWS ONLY ON A PAGE WITH NO HARNESS, because the sink's has one:
    `sink/harness.css:112` declares `[hidden] { display: none !important }` to
    stand in for Carbon's mount/unmount, so on kitchen-sink.html `hidden` works
    on everything and the condition is invisible. On a consumer page in Chrome
    152 a `[hidden]` element carrying an author `display: block` — by class or
-   inline — computes `block`. js/date-picker.js said the opposite and has been
-   corrected in the same pass. */
+   inline — computes `block`. */
 .rux--date-picker__input[hidden] { display: none; }
 
 /* A HIDDEN CLEAR BUTTON MUST NOT RENDER, the same rule again. js/list-box.js
@@ -198,18 +196,16 @@ button[data-attached]:hover { background-color: var(--rux-layer); }
    `.rux--contained-list__label` sets only `inline-size`, so nothing puts the
    variant's type back.
 
-   MEASURED ON kitchen-sink.html 2026-09-11, both variants, both wrong:
-   `--on-page` header 14px/600 with a 28px/400 label, `--disclosed` header
-   12px/400 with the same 28px/400 label — so the component's own demo shows
-   neither type it defines, and a label reads 2.3x its header. `font: inherit`
-   restores exactly what Carbon's `<div>` computes and keeps the heading.
-   Reported by Scheduler 2026-09-10, who measured 28px there too. */
+   Without this rule both variants are wrong: `--on-page` has a 14px/600
+   header over a 28px/400 label, `--disclosed` a 12px/400 header over the
+   same label, so a label reads 2.3x its header. `font: inherit` restores
+   exactly what Carbon's `<div>` computes and keeps the heading. */
 .rux--contained-list__label { font: inherit; }
 
 /* A CONTAINED LIST ROW'S ACTION SITS IN THE MIDDLE OF THE ROW. Carbon pins it
    to the row's top, which is its middle only while the row is one button tall;
-   a row of two lines left it high. Asked for by Scheduler, whose bus and
-   driver rows are two lines. */
+   a row of two lines, as the Scheduler's bus and driver rows are, would
+   leave it high. */
 .rux--contained-list-item__action {
   inset-block: 0;
   align-items: center;
@@ -218,8 +214,8 @@ button[data-attached]:hover { background-color: var(--rux-layer); }
 /* A TOGGLE IS 44PX TO A FINGER. The label is the hit area, and with no label
    text it is only the switch: 16px tall when small, 24px at default. On a
    touch screen an invisible square, at least 44px and centred on the switch,
-   widens the label's hit area without moving anything. Asked for by
-   Scheduler, whose Billing switches carry no label text. */
+   widens the label's hit area without moving anything, as the Scheduler's
+   Billing switches need, which carry no label text. */
 @media (pointer: coarse) {
   .rux--toggle__appearance { position: relative; }
   .rux--toggle__appearance::before {
@@ -246,9 +242,9 @@ button[data-attached]:hover { background-color: var(--rux-layer); }
    button 32px tall, and the rows are stacked edge to edge, so the hit area
    cannot grow invisibly the way a toggle's does: on a touch screen the row
    itself is 44px. A large item keeps its 48px, which Carbon sets with a more
-   specific rule. Asked for by Notes, whose side nav is how a phone moves
-   between pages. The header's links mirrored into the nav are rows of it
-   too, and how the company website's phone moves between pages. */
+   specific rule. The side nav is how Notes moves between pages on a phone.
+   The header's links mirrored into the nav are rows of it too, and how the
+   company website's phone moves between pages. */
 @media (pointer: coarse) {
   a.rux--side-nav__link { min-block-size: 2.75rem; }
   .rux--side-nav a.rux--header__menu-item { min-block-size: 2.75rem; }
@@ -2151,8 +2147,8 @@ a.rux--header__name,
    above the page is within 1.05 of what it sits on, so a surface is told apart
    by its border, not its fill. The theme already does this for the modal, which
    carries a 1px subtle border; the tile, the popover, the menus and the date
-   picker's calendar carried none and so had no visible shape at all — the
-   editor's bus tile was reported invisible. They take the modal's own
+   picker's calendar carry none of their own and would have no visible
+   shape at all. They take the modal's own
    treatment, at the border level that matches the layer they sit on, as an
    inset ring so nothing moves. */
 :is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) :is(.rux--tile, .rux--popover-content, .rux--list-box__menu, .rux--menu, .rux--overflow-menu-options, .rux--date-picker__calendar) {

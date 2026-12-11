@@ -37,25 +37,26 @@ does not repeat its tasks.
 
 ## Questions
 
-None open.
+1. In the Scheduler, a field inside a window is drawn one step darker so it
+   stands out from the window, and on a phone every window fills the
+   screen. Should every app do both? That changes how the windows in
+   Games, Pixels, Paint and Sevens look.
 
 ## Tasks
 
 - [ ] Move to Design the side panel's `max-inline-size` on a phone, which
   Games and Money both set.
 - [ ] Move the Scheduler's generic Carbon fixes to Design: the side
-  panel's grid and title ellipsis, fields in a modal and on layer three,
-  the full-height phone modal, the avatar's fit, the empty file
-  container and the disabled action button's border.
-- [ ] Move the Scheduler's own parts out of `scheduler/overrides.css` into
-  `scheduler/app.css` (team chat, toast, print toolbar, logo, people,
-  drafted, copies), and link `app.css` from `print.html`.
-- [ ] Move the colours and per-theme rules in `scheduler/overrides.css`
-  (the Gray 110 team panel, Geist's logo, status fills, today's tab fill,
-  the ghost button's text) to `scheduler/theme.css`, and the layout rules
-  in `scheduler/theme.css` (the four heads, rux-dark's board, Apple's
-  bar, the contacts menu, the today blocks) to `scheduler/overrides.css`
-  or `app.css`.
+  panel's grid and title ellipsis, the avatar's fit, the empty file
+  container and the disabled action button's border; and, once question 1
+  is answered yes, the fields in a window and the full-height phone
+  window.
+- [ ] Move the Scheduler's colours and per-theme rules to
+  `scheduler/theme.css` (in `app.css` the Gray 110 team panel and Geist's
+  logo; in `overrides.css` the status fills, today's tab fill and the
+  ghost button's text), and the layout rules in `scheduler/theme.css` (the
+  four heads, rux-dark's board, Apple's bar, the contacts menu, the today
+  blocks) to `scheduler/overrides.css` or `app.css`.
 - [ ] Merge the duplicated rules in `scheduler/theme.css` (the contacts
   menu twice, the today blocks twice, three repeated region blocks) and
   the rules there that undo another: the card's tokens and shadow set
@@ -78,11 +79,11 @@ None open.
 - [ ] Reorder `rux-overrides.css` into the shared repairs, then one
   section per theme, and rewrite its opening comment to say what the file
   holds now.
-- [ ] Rewrite every comment that records the past (dates, "was", "used
-  to", "measured on") to say what the code does now, in `rux-overrides.css`,
-  `rux-theme.css`, `scheduler/overrides.css`, `scheduler/theme.css`,
-  `money/app.css` and `paint/app.css`; and fix the opening comment of nine
-  app sheets that point to a `design/AGENTS.md` that does not exist.
+- [ ] Rewrite the comments that still record the past to say what the
+  code does now: the dates in `design/assets/fonts/plex.css` and
+  `design/sink/harness.css`, the old app named in `scheduler/print.css`,
+  and Money's `app.css` opening, which says Design's components are never
+  restyled where three of its rules restyle them.
 - [ ] Give the raw motion in `pixels/app.css`, `games/app.css` (the 800ms
   step) and `rux-game.css` (the waiting pulse) Carbon's curves and
   durations, or a comment saying Carbon has none.

@@ -1,8 +1,7 @@
-/* overrides.css -- this project's own, linked after /design/css/rux-overrides.css,
-   served from Design's own repository and never copied here. Only what THIS
-   project changes goes here: token values inside a [data-theme] block
-   (theme.css), or component rules at Carbon's own specificity with no
-   !important (overrides.css). Design AGENTS.md, "Where a change goes". */
+/* overrides.css -- this app's answers to Carbon's components, linked after
+   Design's rux-overrides.css, at Carbon's own specificity with no
+   !important; colours go in theme.css. AGENTS.md, "What must not be
+   invented". */
 
 /* A stack is a grid, so what stands in one may shrink below its content: a
    wide table then scrolls inside its own box, where a grid item's

@@ -1,4 +1,4 @@
-/* app.css -- Sprites' own components, under the sprites- prefix. Interface
+/* app.css -- Paint's own components, under the paint- prefix. Interface
    colours are --rux-* tokens; a swatch's own colour is the drawing's, set
    from its palette as --paint-swatch. Design's components are used as they
    are and never restyled. */
@@ -142,9 +142,9 @@
    picture above its file name. Every picture is drawn at the one scale
    picked in the bar, which app.js sets as --paint-scale, and each tile
    fits its own picture, so drawings stand at their true sizes side by side
-   on a row's shared floor, as in Emu's room. A tile is never narrower than
+   on a row's shared floor, as in Games' room. A tile is never narrower than
    7rem or wider than the page; one with no picture yet holds a 4rem plus.
-   Each of Emu's sets starts a row of its own under its name, and a tile
+   Each of Games' sets starts a row of its own under its name, and a tile
    whose picture is yet to be drawn is quieter than one that has it. */
 .paint-gallery { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; }
 .paint-scales { inline-size: auto; }

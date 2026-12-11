@@ -2,63 +2,48 @@
   rux-theme.css — themes above the compiled four.
 
   TOKEN OVERRIDES, LAYERED ON A COMPILED THEME. Link it after css/rux.css.
-  Seven theme blocks live here, `[data-theme="geist-dark"]`,
-  `[data-theme="rux-dark"]`, `[data-theme="ant-dark"]`, `[data-theme="spotify-dark"]`,
+  Nine theme blocks live here, `[data-theme="geist-dark"]`,
+  `[data-theme="rux-dark"]`, `[data-theme="rux-100"]`, `[data-theme="g110"]`,
+  `[data-theme="ant-dark"]`, `[data-theme="spotify-dark"]`,
   `[data-theme="apple-light"]`, `[data-theme="apple-dark"]` and
-  `[data-theme="pixel-dark"]`, each the
-  whole story for its own theme: every
+  `[data-theme="pixel-dark"]`, each the whole story for its own theme: every
   core token its palette redefines, plus derived values for Carbon's
   button component tokens and transcribed values for its tag,
-  notification, status and content-switcher ones (both below), which are
-  separate maps none of the three supplied palettes name. Each block is
-  layered on the Carbon theme it varies: Apple light on white, and every
+  notification, status and content-switcher ones (both below). Each block
+  is layered on the Carbon theme it varies: Apple light on white, and every
   dark one on g100, whose compiled values css/rux.css gives the dark
   themes' names too (src/app.scss). So anything a dark block does NOT
   name is Carbon's dark value, never white's light one.
 
-  THE MECHANISM IS UNCHANGED FROM BEFORE, AND FROM ONE THEME TO THREE: a
-  plain CSS custom-property override block, never a compiled Sass theme.
+  EVERY THEME IS A PLAIN CUSTOM-PROPERTY BLOCK, never a compiled Sass theme.
   `node_modules/@carbon/themes/scss/_theme.scss`'s `matches()` selects a
-  theme's component-token values (buttons, tags, notifications) only
-  when the active theme map equals ONE OF Carbon's own registered
-  snapshots exactly; change one key in a copy and every component-token
-  lookup for it falls through to white, silently. A first attempt to add
-  a theme this size as a compiled Sass map was killed in
-  review on exactly that finding before any file was touched. So every
-  block stays what the original twenty-token rux accent already proved:
-  Carbon's Sass never sees `geist-dark`, `ant-dark` or `spotify-dark` —
-  every value below is a CSS custom property read at runtime by
+  theme's component-token values (buttons, tags, notifications) only when
+  the active theme map equals ONE OF Carbon's own registered snapshots
+  exactly; change one key in a copy and every component-token lookup for
+  it falls through to white, silently. So Carbon's Sass never sees these
+  themes: every value below is a CSS custom property read at runtime by
   components that already say `var(--rux-<token>, <white's value>)`,
-  which is also why `git diff css/rux.css` stays empty no matter how
-  this file changes.
+  which is also why `git diff css/rux.css` stays empty no matter how this
+  file changes.
 
-  WHAT REPLACED THE OLD `rux` THEME. The twenty-token purple accent this
-  file used to ship under `[data-theme="rux"]` — "chosen so the mechanism
-  can be seen and measured," per its own comment — is retired as a file
-  default, not recreated: rux does not want it back. `geist-dark` took the
-  fifth, built-in slot instead.
+  A THEME IS ADDITIVE, NOT A REPLACEMENT. Each takes its own slot beside
+  white, g10, g90 and g100, and nothing about another block, or any
+  compiled theme, changes because it exists. Its name is in
+  `js/theme.js`'s `KNOWN` set, `js/custom-themes.js`'s and
+  `theme-creator/theme-creator.js`'s own `RESERVED` sets,
+  `builder/session.mjs`'s draft-theme validation, and every account-panel
+  theme radio.
 
-  `geist-dark`, `ant-dark` AND `spotify-dark` ARE ADDITIVE, NOT REPLACEMENTS. Each
-  takes its own slot beside white, g10, g90, g100 and whatever came
-  before it — nothing about an earlier block, or any compiled theme,
-  changes because a later one exists. `js/theme.js`'s `KNOWN` set,
-  `js/custom-themes.js`'s and `theme-creator/theme-creator.js`'s own
-  `RESERVED` sets, `builder/session.mjs`'s draft-theme validation, and
-  every account-panel theme radio (twelve templates, `index.html`, the sink,
-  `builder.html`'s default-theme picker) all carry seven names now, not
-  five.
-
-  TAG, NOTIFICATION, STATUS AND CONTENT-SWITCHER, ADDED 2026-09-10,
-  TRANSCRIBED RATHER THAN DESIGNED. 62 values per block: `tag-*` 40,
-  `notification-*` 10, `status-*` 9, `content-switcher-*` 3. Until today
-  none of the three blocks named one of them, so all 62 fell through to
-  white's compiled `:root` and every one of these three dark themes drew
-  Carbon's tags, inline notifications and status dots light-on-black. The
-  values are Carbon's own `[data-theme=g100]` set, copied: Carbon ships
-  only TWO sets for these families — white and g10 are identical to each
-  other for all 62, and g90 and g100 are identical for 58 — so a dark
-  theme has one set to take, not a palette to invent. Measured from
-  `css/rux.css`, not assumed.
+  TAG, NOTIFICATION, STATUS AND CONTENT-SWITCHER ARE TRANSCRIBED RATHER
+  THAN DESIGNED. 62 values per dark block: `tag-*` 40, `notification-*`
+  10, `status-*` 9, `content-switcher-*` 3, which would otherwise fall
+  through to white's compiled `:root` and draw Carbon's tags, inline
+  notifications and status dots light-on-black; the Scheduler's trip bars
+  take their fill from the tag palette too. The values are Carbon's own
+  `[data-theme=g100]` set, copied: Carbon ships only TWO sets for these
+  families — white and g10 are identical to each other for all 62, and
+  g90 and g100 are identical for 58 — so a dark theme has one set to take,
+  not a palette to invent.
   GEIST-DARK'S AND RUX 100'S TAGS ARE THE EXCEPTION. Their fill, hover and
   ink are Geist's quiet badge, its subtle variant, as the scheduler's trips
   already wear it: the hue's 200 step (300 for pink and teal) at 27%
@@ -70,8 +55,9 @@
   `notification-background-error`, `-success`, `-info` and `-warning` are
   the four of 62 where g90 and g100 differ, and in each theme the value
   is that theme's OWN `layer-01` — g90's #393939 and g100's #262626 are
-  exactly their own layer-01 — so spotify-dark #121212 takes its own. An inline notification sits on the page's own raised surface,
-  which is what those themes redefine.
+  exactly their own layer-01 — so spotify-dark #121212 takes its own. An
+  inline notification sits on the page's own raised surface, which is what
+  those themes redefine.
   ANT-DARK AND GEIST-DARK ARE THE EXCEPTION: both draw a notification as an alert,
   a tint of the kind's own hue inside a border of it, so their four are tints
   rather than one neutral surface. Ant-dark takes Ant Design's own alert
@@ -85,12 +71,6 @@
   It behaves exactly as g100's does, including when a theme is set below
   the root element rather than on it — copying Carbon verbatim keeps that
   identical rather than quietly improving it.
-
-  WHY THIS WAS ASKED FOR RATHER THAN NOTICED HERE. Scheduler files
-  requests against this system, and reported on 2026-09-10 that every
-  trip bar on its board takes its fill from the tag palette, so all three
-  of these themes drew the board pale-blue-on-black. Its count of
-  `status-*` was 7; it is 9. Nothing else in the report was off.
 
   WHAT NONE OF THEM TOUCH. `syntax-*` (code-block colours) is not part of
   any supplied palette, so every theme here leaves it alone: a dark theme
@@ -280,13 +260,13 @@
   --rux-background-selected: rgba(255, 255, 255, 0.1);
   --rux-background-selected-hover: rgba(255, 255, 255, 0.14);
 
-  /* HOVER AND SELECTED SIT ONE RUNG HIGHER THAN Geist's own ladder first put
-     them. On a #000 page a 7-shade step is not a state anyone sees: the trip
-     roster's day tint, the trip search's keyboard highlight and the editor's
-     bus tiles were all reported invisible. Each state moves one place along
-     the same ladder, so no colour is invented and the theme stays flat; the
-     measured gap between a layer and its selected state goes from the smallest
-     of the seven themes to the same range as the rest. */
+  /* HOVER AND SELECTED SIT ONE RUNG HIGHER THAN Geist's own ladder puts
+     them. On a #000 page a 7-shade step is not a state anyone sees, such as
+     the roster's day tint, the trip search's keyboard highlight and the
+     editor's bus tiles. Each state moves one place along the same ladder,
+     so no colour is invented and the theme stays flat, and the gap between
+     a layer and its selected state is in the same range as the other
+     themes'. */
   /* layer */
   --rux-layer-01: #0a0a0a;
   --rux-layer-02: #111111;
@@ -386,16 +366,14 @@
 
   /* support. ERROR, SUCCESS AND WARNING ARE GEIST'S OWN 700 STEPS, read from
      its dark Colors page: red-700 #f13342, green-700 #00ac3a, amber-700
-     #ffae00. They were near-misses for those three before, and the scheduler's
-     trip bar draws every one of its marks in them, so the theme may as well
-     name the colour Geist ships. Amber is the one that moves: a 16px mark
-     measures 4.14 to 4.21 against the ten bar fills, up from 3.80 to 3.86, and
-     the black text on an amber bar goes 10.36 to 11.31. Red and green stand
-     still -- red 1.97-2.00 to 1.94-1.97, green 2.54-2.58 to 2.55-2.59 -- and
-     both are under the 3 to 1 a small mark wants, which is the bar's fill
-     being dark and saturated rather than anything a step would fix. The
-     `-inverse` partners keep the values they had; nothing in these apps pairs
-     one with its base. */
+     #ffae00. The scheduler's trip bar draws every one of its marks in them,
+     so the theme names the colour Geist ships. Amber matters most: a 16px
+     mark measures 4.14 to 4.21 against the ten bar fills, and the black
+     text on an amber bar 11.31. Red measures 1.94 to 1.97 and green 2.55
+     to 2.59, both under the 3 to 1 a small mark wants, which is the bar's
+     fill being dark and saturated rather than anything a step would fix.
+     The `-inverse` partners keep their own values; nothing in these apps
+     pairs one with its base. */
   --rux-support-caution-major: #f97316;
   --rux-support-caution-minor: #f5a623;
   --rux-support-caution-undefined: #8e4ec6;
@@ -410,9 +388,9 @@
 
   /* focus. WHITE, NOT THE BRAND'S OWN, the same as Carbon's g90 and g100.
      Three reasons it is not #52a8ff here: white
-     is the higher contrast on every dark theme (measured 2026-09-17: 21.00
-     against this background, against 8.40 for the brand colour); one
-     ring colour is one thing to learn, and the shell wears this theme now, so
+     is the higher contrast on every dark theme (21.00 against this
+     background, against 8.40 for the brand colour); one
+     ring colour is one thing to learn, and the shell wears this theme, so
      the header's ring is this one; and `focus-inverse` below keeps the
      brand's tone for the light surfaces where white would vanish. The two
      light themes keep their blue, because a white ring on a white page is
@@ -475,7 +453,7 @@
   /* One disabled look for every kind, Geist's: a #1a1a1a block with a grey
      label. Carbon's translucent light fill turns a dark button into a pale
      block, and the label it pairs with it is black at 40%, which on that block
-     is unreadable -- the editor's Reset was the report. */
+     is unreadable. */
   --rux-button-disabled: #1a1a1a;
 
   /* tag (component tokens — Carbon's own dark set, see header) */
@@ -1093,9 +1071,9 @@
 
   /* focus. WHITE, NOT THE BRAND'S OWN, the same as Carbon's g90 and g100.
      Three reasons it is not #4096ff here: white
-     is the higher contrast on every dark theme (measured 2026-09-17: 21.00
-     against this background, against 7.02 for the brand colour); one
-     ring colour is one thing to learn, and the shell wears this theme now, so
+     is the higher contrast on every dark theme (21.00 against this
+     background, against 7.02 for the brand colour); one
+     ring colour is one thing to learn, and the shell wears this theme, so
      the header's ring is this one; and `focus-inverse` below keeps the
      brand's tone for the light surfaces where white would vanish. The two
      light themes keep their blue, because a white ring on a white page is
@@ -1401,7 +1379,7 @@
      Three reasons it is not #1ed760 here: white
      is the higher contrast on every dark theme (21 to 1 on this black
      page, against 10.9 for the brand colour); one
-     ring colour is one thing to learn, and the shell wears this theme now, so
+     ring colour is one thing to learn, and the shell wears this theme, so
      the header's ring is this one; and `focus-inverse` below keeps the
      brand's tone for the light surfaces where white would vanish. The two
      light themes keep their blue, because a white ring on a white page is

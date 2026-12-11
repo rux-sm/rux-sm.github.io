@@ -114,14 +114,18 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-cover:focus-visible { outline-color: var(--rux-focus); }
 @media (prefers-reduced-motion: reduce) { .games-cover { transition: none; } }
 /* A cover under the pointer, or with the focus, shows its name across its
-   foot, one line on the tile's layer in Carbon's label type, fading in on
-   fast-02 as the ring does; a cover with no art already shows its name.
+   foot, one line in Carbon's label type on Design's glass, the tile's layer
+   at the shared translucent strength over a 1rem blur that saturates the
+   art behind it to 160%, as frame-translucent's sticky heads are, solid
+   for a reader who asks for less transparency; fading in on fast-02 as the
+   ring does; a cover with no art already shows its name.
    The copy Play lifts into the game's tile stands over the page and takes
    no press. */
-.games-cover__name { position: absolute; inset: auto 0 0; padding: var(--rux-spacing-02) var(--rux-spacing-03); background: var(--rux-layer-01); color: var(--rux-text-primary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-cover__name { position: absolute; inset: auto 0 0; padding: var(--rux-spacing-02) var(--rux-spacing-03); background: color-mix(in srgb, var(--rux-layer-01) var(--rux-surface-translucent-opacity-01), transparent); -webkit-backdrop-filter: blur(1rem) saturate(160%); backdrop-filter: blur(1rem) saturate(160%); color: var(--rux-text-primary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-cover:hover .games-cover__name, .games-cover:focus-visible .games-cover__name { opacity: 1; }
 .games-cover-art:has(.games-cover-title) .games-cover__name { display: none; }
 @media (prefers-reduced-motion: reduce) { .games-cover__name { transition: none; } }
+@media (prefers-reduced-transparency: reduce) { .games-cover__name { background: var(--rux-layer-01); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .games-rise { position: fixed; z-index: 9000; margin: 0; pointer-events: none; }
 /* The veil over a cover still arriving lifts as it comes. Its height is
    read once a second, so it glides from one reading to the next in that

@@ -381,16 +381,10 @@
   margin-inline-start: calc(-1 * var(--rux-spacing-05));
 }
 .scheduler-viewer .rux--side-panel .rux--btn.rux--side-panel__navigation-back-button[hidden] { display: none; }
-/* A CANCELLED TRIP in the editor is read, not edited: Bring back stands in
-   its action bar where Reset and Save stand on any other trip. A button's
-   display beats the browser's `[hidden]`, so it is said here. */
+/* A CANCELLED TRIP in the editor is read, not edited: Close and Bring back
+   stand in its action bar where Reset and Save stand on any other trip. A
+   button's display beats the browser's `[hidden]`, so it is said here. */
 .rux--side-panel__actions-container .rux--action-set__action-button[hidden] { display: none; }
-/* Bring back stands as tall as the cancelled line beside it, its label at
-   the top, as Carbon's tall action bar sets a button's label. */
-.rux--side-panel__actions-container .rux--action-set__action-button#scheduler-panel-bring-back {
-  block-size: auto;
-  align-items: flex-start;
-}
 
 /* The title is `heading-compact-02` in place of Carbon's `heading-03`: the
    style of the toolbar's week name and the roster's title, so the three
@@ -407,12 +401,13 @@
    the trip between the head and the content, so each part is given its own
    row, and a hidden one leaves an empty row rather than taking the content's
    height. */
-#scheduler-panel { grid-template-rows: auto auto auto minmax(0, 1fr) auto; }
+#scheduler-panel { grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; }
 #scheduler-panel > .rux--side-panel__header { grid-row: 1; }
 #scheduler-presence-note { grid-row: 2; }
 #scheduler-panel-switch { grid-row: 3; }
 #scheduler-panel-body { grid-row: 4; }
-#scheduler-panel > .rux--side-panel__actions-container { grid-row: 5; }
+#scheduler-panel-cancelled { grid-row: 5; }
+#scheduler-panel > .rux--side-panel__actions-container { grid-row: 6; }
 
 /* The tabs take `spacing-01` inline padding in place of `spacing-05`, so all
    five fit the editor on a 375px phone without scrolling, and the list fills

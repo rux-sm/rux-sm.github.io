@@ -761,15 +761,17 @@
            halves; geist-dark ends the bar instead and gives each its own
            width. Reset drops unsaved edits. Cancel trip is in the head's ⋮,
            away from Save. -->
-      <!-- On a cancelled trip, opened to be read, the bar says when it was
-           cancelled and why in Reset's half, and Bring back, which puts it on
-           the schedule again, stands in Save's. data.js fills and swaps them. -->
+      <!-- On a cancelled trip, opened to be read, the foot says when it was
+           cancelled, then the reason given, over the action bar, where Close
+           and Bring back, which puts it on the schedule again, stand in Reset's
+           and Save's places. data.js fills and swaps them. -->
+      <div class="scheduler-panel-cancelled" id="scheduler-panel-cancelled" role="status" hidden>
+        <span class="scheduler-panel-cancelled__when" id="scheduler-panel-cancelled-when"></span>
+        <span class="scheduler-panel-cancelled__reason" id="scheduler-panel-cancelled-reason"></span>
+      </div>
       <div class="rux--action-set rux--side-panel__actions-container rux--action-set--row-double rux--action-set--md rux--btn-set" role="presentation">
-        <div class="scheduler-panel-cancelled" id="scheduler-panel-cancelled" role="status" hidden>
-          <span class="scheduler-panel-cancelled__when" id="scheduler-panel-cancelled-when"></span>
-          <span class="scheduler-panel-cancelled__reason" id="scheduler-panel-cancelled-reason"></span>
-        </div>
         <button type="button" class="rux--action-set__action-button rux--btn rux--btn--secondary" id="scheduler-panel-reset" disabled>Reset</button>
+        <button type="button" class="rux--action-set__action-button rux--btn rux--btn--secondary" id="scheduler-panel-shut" hidden>Close</button>
         <button type="button" class="rux--action-set__action-button rux--btn rux--btn--primary" id="scheduler-panel-save" disabled>Save</button>
         <button type="button" class="rux--action-set__action-button rux--btn rux--btn--primary" id="scheduler-panel-bring-back" hidden>Bring back</button>
       </div>

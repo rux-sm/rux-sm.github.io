@@ -20032,20 +20032,20 @@
 
   /* A CANCELLED TRIP OPENS IN THE EDITOR, to be read: every tab as it was
      saved, the form inert, Cancel trip gone, and the Files tab's files
-     opening as on any trip. The action bar says when it was cancelled and
-     why where Reset was, with Bring back where Save was. A trip that is not
-     cancelled takes all of that away again. */
+     opening as on any trip. Over the action bar the foot says when it was
+     cancelled and why, and the bar holds Close and Bring back where Reset and
+     Save stand. A trip that is not cancelled takes all of that away again. */
   function drawCancelled() {
     const off = editing?.cancelled ?? null;
     const said = document.getElementById('scheduler-panel-cancelled');
     if (said) {
       said.hidden = !off;
       if (off) {
-        // The year only when it is not this one, so the line fits its half of the bar.
+        // The year only when it is not this one.
         const at = new Date(off.at);
         const on = at.toLocaleDateString(undefined, { month: 'short', day: 'numeric',
           ...(at.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) });
-        document.getElementById('scheduler-panel-cancelled-when').textContent = `Cancelled ${on}`;
+        document.getElementById('scheduler-panel-cancelled-when').textContent = `Cancelled: ${on}`;
         const reason = document.getElementById('scheduler-panel-cancelled-reason');
         reason.textContent = off.reason || 'No reason was written.';
         reason.title = off.reason || '';
@@ -20054,8 +20054,10 @@
     for (const tp of [panelDetails, panelRoute, panelFleet, panelBilling]) tp.inert = !!off;
     panelSave.hidden = !!off;
     if (panelReset) panelReset.hidden = !!off;
-    const back = document.getElementById('scheduler-panel-bring-back');
-    if (back) back.hidden = !off;
+    for (const id of ['scheduler-panel-shut', 'scheduler-panel-bring-back']) {
+      const btn = document.getElementById(id);
+      if (btn) btn.hidden = !off;
+    }
     const cancelItem = document.getElementById('scheduler-panel-menu-cancel');
     if (cancelItem) {
       cancelItem.hidden = !!off;
@@ -20139,6 +20141,8 @@
   document.getElementById('scheduler-new-trip')?.addEventListener('click', () => whenSafe(() => openCreate()));
   document.getElementById('scheduler-header-new')?.addEventListener('click', () => whenSafe(() => openCreate()));
   document.getElementById('scheduler-panel-close')?.addEventListener('click', () => whenSafe(() => closePanel()));
+  // A cancelled trip's Close, in Reset's place, does what the head's close does.
+  document.getElementById('scheduler-panel-shut')?.addEventListener('click', () => whenSafe(() => closePanel()));
 
   /* A STORED FILE OPENS LARGER IN THE MIDDLE OF THE SCREEN. The expand
      button lifts the panel itself to a window centred over the dimmed page,

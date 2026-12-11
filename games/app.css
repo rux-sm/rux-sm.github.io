@@ -103,15 +103,13 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 
 /* A cover's corners are the theme's for an item, and its ring's with
    them. A game chosen keeps its size and place in the wall and is ringed 2px
-   out in the text colour. One
-   under the pointer is ringed in the strong border's colour, since
-   its art hides the layer's hover, the ring fading in on Carbon's fast-02,
-   and one with the keyboard's focus in the focus colour.
+   out in the text colour, and one with the keyboard's focus in the focus
+   colour, the ring fading in on Carbon's fast-02; one under the pointer
+   takes no ring, its name across its foot saying it is there.
    Every cover stands whole, with nothing laid over its art but the veil
    one arriving sits under, which lifts from the foot; Show, over the
    wall, says which games are here, favourites or finished. */
 .games-cover { scroll-margin: var(--rux-spacing-06); outline: 2px solid transparent; outline-offset: 2px; border-radius: var(--frame-radius-item, 0px); transition: outline-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
-.games-cover:hover { outline-color: var(--rux-border-strong-01); }
 .games-cover[aria-pressed="true"] { outline-color: var(--rux-text-primary); }
 .games-cover:focus-visible { outline-color: var(--rux-focus); }
 @media (prefers-reduced-motion: reduce) { .games-cover { transition: none; } }
@@ -566,8 +564,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    twenty-fifth, over its neighbours and under the row that stays at the
    wall's top, its shadow twice as deep: a short move, on Carbon's
    moderate-01 and productive standard curve. It stays in place where
-   motion is reduced. A cover's ring, chosen, under the pointer or with
-   the focus, is drawn here as two more layers of the same shadow, since
+   motion is reduced. A cover's ring, chosen or with the focus, is drawn
+   here as two more layers of the same shadow, since
    the art's shadow is painted over the button's outline: 2px of the
    wall's own colour, then 2px of the ring's, and the soft layers start
    at the ring's outer edge, 4px out, so the ring casts the shadow and
@@ -578,8 +576,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-games .games-cover { --games-rise: 1; --games-gap: transparent; --games-ring: transparent; --games-out: 0px; transition: transform 150ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-games .games-cover-art { box-shadow: 0 0 0 .125rem var(--games-gap), 0 0 0 .25rem var(--games-ring), 0 calc(1px * var(--games-rise)) calc(1px * var(--games-rise)) var(--games-out) var(--games-shade), 0 calc(2px * var(--games-rise)) calc(2px * var(--games-rise)) var(--games-out) var(--games-shade), 0 calc(4px * var(--games-rise)) calc(4px * var(--games-rise)) var(--games-out) var(--games-shade), 0 calc(8px * var(--games-rise)) calc(8px * var(--games-rise)) var(--games-out) var(--games-shade), 0 calc(16px * var(--games-rise)) calc(16px * var(--games-rise)) var(--games-out) var(--games-shade); transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 150ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-games .games-cover-art::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--rux-white) 40%, transparent), inset 1px 0 0 color-mix(in srgb, var(--rux-white) 18%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--rux-black) 55%, transparent), inset -1px 0 0 color-mix(in srgb, var(--rux-black) 35%, transparent); }
-.games-games .games-cover:is(:hover, [aria-pressed="true"], :focus-visible) { outline-color: transparent; --games-gap: var(--rux-layer-01); --games-out: .25rem; }
-.games-games .games-cover:hover { --games-ring: var(--rux-border-strong-01); }
+.games-games .games-cover:is([aria-pressed="true"], :focus-visible) { outline-color: transparent; --games-gap: var(--rux-layer-01); --games-out: .25rem; }
 .games-games .games-cover[aria-pressed="true"] { --games-ring: var(--rux-text-primary); }
 .games-games .games-cover:focus-visible { --games-ring: var(--rux-focus); --games-rise: 2; transform: translateY(-.375rem) scale(1.04); z-index: 1; }
 @media (hover: hover) { .games-games .games-cover:hover { --games-rise: 2; transform: translateY(-.375rem) scale(1.04); z-index: 1; } }

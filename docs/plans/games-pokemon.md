@@ -52,14 +52,16 @@ stood being kept first.
 - **Nothing is reverse engineered.** PKSM, PKHeX and OpenHome are open
   source under GPL 3, and PKSM's own engine is a C++ copy of PKHeX's.
 - **The page is only as wide as its panes, in the window's middle,** so
-  no slot or picture is stretched: the open save's profile in a band
-  across the top, then two panes of one width, the save's box and the
-  bank's, so a slot on one side matches one on the other, then the
-  Pokémon's pane. The band is one height for every game, so the boxes
-  never move as a save is chosen. Between 56rem and 87.5rem the Pokémon is
-  a strip of one fixed height across the two boxes instead, so neither box
-  moves. Under 56rem the profile is its field and party, and the save's
-  pane stands over the bank's.
+  no slot or picture is stretched: across the top the open save's profile
+  beside the Pokémon's pane, each half the page, then the save's box, the
+  field and the bank's box, the two boxes of one width so a slot on one
+  side matches one on the other, and the field between them as tall as
+  they are, so a Pokémon dropped there is one drag from either. The top
+  row is one height for every game, so the boxes never move as a save is
+  chosen. Between 56rem and 87.5rem the profile stands over the Pokémon, a
+  strip of one fixed height, over the two boxes, the field under them.
+  Under 56rem the profile is its field and party, and the save's pane
+  stands over the field over the bank's.
 - **The Pokémon's pane shows the Pokémon picked,** wherever it is, else a
   line asking for one, so the facts read down one column beside the
   boxes, the picture as it stands in a slot. It holds the picture, name and level, whether the games accept it, nature,
@@ -113,7 +115,7 @@ stood being kept first.
   bigger than a small one. Of PKHeX's 2,658 pictures 8 are wider than a
   slot, Kyogre, Gigantamax Rillaboom and both Eternatus with their shiny
   ones, and are cut at its sides rather than shrunk. On a 723px window
-  both boxes stand above the bar at the foot, and the field under it.
+  the profile, both boxes and the field stand above the bar at the foot.
 - **The page loads as its own skeleton:** the field, the trainer, the
   party, the badges, both boxes' heads and every slot stand in their
   places as Carbon's skeletons until the saves are read, taking no
@@ -358,9 +360,8 @@ stood being kept first.
   pair once the game itself is seen to treat the arrival as traded, with
   its boosted experience and its limit on obedience.
 
-- **The field is a box of the bank's, drawn as a strip of grass** across
-  the foot of the page, under the boxes, shown whatever save and bank are
-  open: its Pokémon stand about in the grass instead of in slots. It is a
+- **The field is a box of the bank's, drawn as grass** between the two
+  boxes, shown whatever save and bank are open: its Pokémon stand about in the grass instead of in slots. It is a
   place to show off favourites and a place to drop Pokémon while another
   box, bank or living dex is found for them, because a move today only
   crosses between the two boxes on screen.

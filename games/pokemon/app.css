@@ -9,14 +9,13 @@
    ========================================================================== */
 
 /* THE PAGE is as wide as its panes and no wider, in the window's middle,
-   as tall as they are: from 87.5rem the profile across the top of the
-   save's box, the bank's and the Pokémon's pane; from 56rem the profile
-   over the boxes, the Pokémon a strip across their top; under 56rem one
-   column, as the Library's. Every size follows a slot's, a 56px square.
-   From 87.5rem the page is
-   never under 80rem, so the profile keeps its one row, and the room the
-   boxes leave is shared, twice as much to each box's pane as to the
-   Pokémon's. */
+   as tall as they are: from 87.5rem the profile and the Pokémon picked
+   side by side across the top, and under them the save's box, the field
+   and the bank's box; from 56rem the profile over the Pokémon, a strip,
+   over the two boxes, the field under them; under 56rem one column, as
+   the Library's. Every size follows a slot's, a 56px square. From 87.5rem
+   the page is never under 80rem, and the field takes what the boxes
+   leave. */
 .games-pk-library {
   --games-pk-slot: 3.5rem;
   --games-pk-px: 1px;
@@ -32,11 +31,15 @@
 @media (min-resolution: 2.5dppx) { .games-pk-library { --games-pk-px: calc(2px / 3); } }
 @media (min-width: 87.5rem) {
   .games-pk-library {
-    --games-pk-page: max(80rem, 2 * var(--games-pk-pane) + 20rem + 2 * var(--rux-spacing-05));
+    --games-pk-page: max(85rem, 2 * var(--games-pk-pane) + 20rem + 2 * var(--rux-spacing-04));
   }
 }
 .games-library--mac.games-pk-library { block-size: auto; min-block-size: 0; }
-.games-library .games-body.games-pk-body { grid-template-columns: minmax(0, var(--games-pk-page)); grid-template-rows: auto auto; grid-template-areas: "picker" "games"; justify-content: center; align-content: start; }
+.games-library .games-body.games-pk-body { grid-template-columns: minmax(0, var(--games-pk-page)); grid-template-rows: auto; grid-template-areas: "picker" "mon" "games"; justify-content: center; align-content: start; }
+/* From 87.5rem every gap and pane's edge is 12px rather than 16px, so the
+   profile and both boxes stand above the bar at the foot of a 723px
+   window. */
+@media (min-width: 87.5rem) { .games-library .games-body.games-pk-body { grid-template-columns: repeat(2, minmax(0, calc((var(--games-pk-page) - var(--rux-spacing-04)) / 2))); grid-template-areas: "picker mon" "games games"; gap: var(--rux-spacing-04); } }
 @media (max-width: 55.98rem) { .games-library .games-body.games-pk-body { grid-template-columns: minmax(0, 1fr); } }
 /* The bar at the foot stands across the window, its ends in line with the
    page's, as the Library's are with its panes. */
@@ -49,7 +52,22 @@
    game, as tall as the trainer's five facts, so the boxes under it never
    move as a save is chosen. Under 56rem it is the field over the party. */
 .games-pk-profile { flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--rux-spacing-05); padding: var(--rux-spacing-05); overflow: visible; }
-@media (min-width: 87.5rem) { .games-pk-profile { block-size: calc(6.625rem + 2 * var(--rux-spacing-05)); } }
+/* From 87.5rem it is half the page's width, the field beside the party
+   over the trainer beside the badges, one height for every game. */
+@media (min-width: 87.5rem) {
+  .games-pk-profile { display: grid; grid-template-columns: minmax(0, 1fr) auto max-content; grid-template-rows: max-content max-content; grid-template-areas: "pick party party" "who who badges"; align-items: start; gap: var(--rux-spacing-04) var(--rux-spacing-06); padding: var(--rux-spacing-04); block-size: 12.25rem; }
+  .games-pk-profile > .games-pk-pick { grid-area: pick; align-self: stretch; }
+  .games-pk-profile > .games-pk-party { grid-area: party; justify-self: end; }
+  .games-pk-profile > .games-pk-profile__who { grid-area: who; }
+  .games-pk-profile > #games-pk-badges { grid-area: badges; }
+  .games-pk-profile > .games-pk-profile__who .games-pk-profile__player { inline-size: 5rem; block-size: 5rem; }
+  .games-pk-profile > #games-pk-badges .games-pk-card__badges { grid-template-columns: repeat(4, 1.75rem); }
+  .games-pk-profile > #games-pk-badges .games-pk-card__badges img { max-inline-size: 1.75rem; }
+  .games-pk-profile > #games-pk-badges .games-pk-card__badges:has(> li:nth-child(9)) { grid-template-columns: repeat(8, 1.5rem); }
+  .games-pk-profile > .games-pk-profile__who { justify-content: start; column-gap: var(--rux-spacing-05); }
+  .games-pk-profile > .games-pk-profile__who .games-pk-told { row-gap: 0; font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
+  .games-pk-profile .games-pk-profile__h { margin-block-end: var(--rux-spacing-02); }
+}
 .games-pk-profile__trainer { display: grid; gap: var(--rux-spacing-05); align-content: start; }
 .games-pk-profile__trainer:empty { display: none; }
 /* Between 56rem and 87.5rem the band is two rows: the field, the trainer
@@ -106,13 +124,14 @@
 /* UNDER THE PROFILE, two panes of one width, the save's and the bank's,
    each the Library's pane holding its box, as wide as six slots or as the
    pane where that is narrower, in the pane's middle; from 87.5rem the
-   Pokémon's pane beside them, 20rem wide, and under that the Pokémon a
-   strip across their top. Under 56rem the save's stands over the bank's. */
+   field between them, as tall as they are, and under that across their
+   foot. Under 56rem the save's stands over the field over the bank's. */
 .games-games.games-pk-panes { background: none; border: 0; }
 .games-pk-panes .games-games__scroll { overflow: visible; padding: 0; }
 .games-pk-boxes { display: grid; grid-template-columns: repeat(2, minmax(0, var(--games-pk-pane))); gap: var(--rux-spacing-05); }
 @media (min-width: 87.5rem) {
-  .games-pk-boxes { grid-template-columns: repeat(2, minmax(var(--games-pk-pane), 2fr)) minmax(20rem, 1fr); }
+  .games-pk-boxes { grid-template-columns: minmax(var(--games-pk-pane), 1fr) minmax(20rem, 1.25fr) minmax(var(--games-pk-pane), 1fr); gap: var(--rux-spacing-04); }
+  .games-pk-boxes > .games-pk-pane { --games-head: 2.5rem; gap: var(--rux-spacing-02); padding: var(--rux-spacing-04); }
 }
 .games-pk-boxes[hidden] { display: none; }
 .games-pk-pane { min-inline-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-03); padding: var(--rux-spacing-05); background: var(--rux-layer-01); border: var(--games-tile-edge, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
@@ -124,10 +143,10 @@
 /* THE POKÉMON'S PANE: the Pokémon picked, else on a phone the save's
    trainer, else a line asking for one. Under 87.5rem a strip across both
    boxes, one height whatever it holds so the boxes under it keep their
-   place; from 87.5rem a pane at their right, as tall as they are. What
-   does not fit scrolls. */
-.games-pk-strip { grid-column: 1 / -1; block-size: 10rem; overflow-y: auto; overscroll-behavior-y: contain; background: var(--rux-layer-01); border: var(--games-tile-edge, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
-@media (min-width: 87.5rem) { .games-pk-strip { grid-column: 3; grid-row: 1; block-size: auto; contain: size; } }
+   place; from 87.5rem beside the profile, as tall as it is. What does not
+   fit scrolls. */
+.games-pk-strip { grid-area: mon; min-inline-size: 0; block-size: 10rem; overflow-y: auto; overscroll-behavior-y: contain; background: var(--rux-layer-01); border: var(--games-tile-edge, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
+@media (min-width: 87.5rem) { .games-pk-strip { block-size: auto; contain: size; } }
 .games-pk-strip__ask { display: grid; place-items: center; block-size: 100%; margin: 0; color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 .games-pk-strip--mon .games-pk-strip__ask, .games-pk-strip--card .games-pk-strip__ask, .games-pk-strip:not(.games-pk-strip--mon) .games-pk-mon { display: none; }
 /* A box's head: whose it is, taking the room the rest leaves it so a
@@ -207,11 +226,12 @@ button.games-pk-slot--awaited { cursor: pointer; }
 .games-pk-slot--new::after { content: ""; position: absolute; inset-block-end: var(--rux-spacing-02); inset-inline-end: var(--rux-spacing-02); inline-size: .375rem; block-size: .375rem; border-radius: 50%; background: var(--rux-border-interactive); }
 @media (prefers-reduced-motion: reduce) { .games-pk-slot { transition: none; } }
 
-/* THE FIELD: a pane across the foot of the boxes, its head as theirs, its
-   whole width a strip of grass in the success colour mixed into the
+/* THE FIELD: a pane between the boxes or across their foot, its head as
+   theirs, the rest of it grass in the success colour mixed into the
    layer, with tufts along its top edge and here and there in it, drawn in
    blades of two art pixels so they are as sharp as the Pokémon. */
-.games-pk-field { grid-column: 1 / -1; }
+@media (min-width: 56rem) and (max-width: 87.48rem) { .games-pk-field { grid-column: 1 / -1; order: 1; } }
+@media (min-width: 87.5rem) { .games-pk-field > .games-pk-field__grass { flex: 1; block-size: auto; min-block-size: 8rem; } }
 /* Its head is its name and its end alone, on one row at every width. */
 .games-pk-field > .games-pk-box__head { max-inline-size: none; grid-template-columns: minmax(0, 1fr) max-content; grid-template-areas: none; block-size: var(--games-head); }
 .games-pk-field > .games-pk-box__head > * { grid-area: auto; }
@@ -318,14 +338,6 @@ button.games-pk-slot--awaited { cursor: pointer; }
   .games-pk-mon__move-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .games-pk-mon__facts { grid-template-columns: max-content minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
   .games-pk-mon__dex + .games-pk-mon__dex { margin-block-start: 0; }
-}
-/* In its own pane, from 87.5rem, the picture stands in a well across the
-   pane's top, and the name, the level and the buttons have the row under
-   it to themselves. */
-@media (min-width: 87.5rem) {
-  .games-pk-strip .games-pk-mon { grid-template-columns: minmax(0, 1fr); padding: var(--rux-spacing-05); }
-  .games-pk-strip .games-pk-mon__art { grid-row: auto; inline-size: 100%; }
-  .games-pk-strip .games-pk-mon__head, .games-pk-strip .games-pk-mon__legal { grid-column: 1; }
 }
 /* WHAT SAVE WILL CHANGE: a row for each change, the Pokémon's name and
    where it goes, and no more rows than fit the dialog. */

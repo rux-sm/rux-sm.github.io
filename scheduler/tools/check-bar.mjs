@@ -189,8 +189,8 @@ expect('a bar\'s track is empty before the trip leaves, filled as its time goes,
     // Out the evening before its day, the bar's −1, and back past midnight after it.
     .concat(Bar.tripDone({ from: '2026-10-30', to: '2026-10-30', depart: '23:00:00', departDays: 1, back: '01:00:00', backDays: 1 }, Date.parse('2026-10-30T12:00'))),
   [0, 50, 100, 100, 50, 50]);
-const kindOf = b => { const k = b.querySelector('.scheduler-bar__dest > .scheduler-bar__tags > .scheduler-bar__kind'); return k ? [k.querySelector('use')?.getAttribute('href') ?? null, k.getAttribute('aria-label')] : null; };
-expect('one way wears its arrow in a tag after the destination', drawn('trip-bar', 'One way').map(kindOf), [['#m-arrow_forward', 'One way']]);
+const kindOf = b => { const k = b.querySelector('.scheduler-bar__client > .scheduler-bar__tags > .scheduler-bar__kind'); return k ? [k.querySelector('use')?.getAttribute('href') ?? null, k.getAttribute('aria-label')] : null; };
+expect('one way wears its arrow in a tag at the customer row\'s end, none on the destination row', drawn('trip-bar', 'One way').map(b => b.querySelector('.scheduler-bar__dest .scheduler-bar__tags') ? 'on the destination' : kindOf(b)), [['#m-arrow_forward', 'One way']]);
 expect('a split\'s drop-off points down and its pickup up, its arrows saying which leg without a number; a round trip of one leg wears none',
   [...drawn('trip-bar', 'Drop-off and pickup'), ...drawn('trip-bar', 'Colours').slice(0, 1)].map(b => [kindOf(b), text(b, '.scheduler-bar__tag-word')]),
   [[['#m-download', 'Drop-off'], null], [['#m-upload', 'Pickup'], null], [null, null]]);

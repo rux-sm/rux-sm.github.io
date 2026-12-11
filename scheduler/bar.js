@@ -160,12 +160,14 @@
     }
   };
 
-  /* THE TAGS AFTER THE DESTINATION, Carbon's small tags, say how the leg
-     runs: its arrow, the way the bus goes, on a one-way trip and each leg
-     of a split; and which leg it is, as `2 of 3`, on a trip of more than one
-     leg that is not a split, whose arrow already says it. Each names
-     itself in its tooltip and its label, and none opens anything. Which
-     bus of the leg a bar is, is the drivers row's, `orderTag`. */
+  /* THE LEG'S TAGS, at the customer row's end, Carbon's small tags, say
+     how the leg runs: its arrow, the way the bus goes, on a one-way trip and
+     each leg of a split; and which leg it is, as `2 of 3`, on a trip of more
+     than one leg that is not a split, whose arrow already says it. They are
+     the trip's, as the customer is, and leave the destination row to the
+     name and what opens. Each names itself in its tooltip and its label,
+     and none opens anything. Which bus of the leg a bar is, is the drivers
+     row's, `orderTag`. */
   const KINDS = {
     'one way': { icon: '#m-arrow_forward', word: 'One way' },
     'drop-off': { icon: '#m-download', word: 'Drop-off' },
@@ -698,14 +700,13 @@
        no missing bus; a driver someone has named still shows. */
     const placeholder = window.SchedulerBilling.placeholder(trip);
 
-    /* A leg that leaves the group or fetches it says so in its tags, its
+    /* A leg that leaves the group or fetches it says so in its tag, its
        arrow pointing the way the bus does: across for a one-way trip, down
        for a split's drop-off, where the group is set down, up for its pickup. */
     const SHAPE = window.SchedulerTripShape;
     const split = SHAPE.isSplit(trip);
     const kind = split ? (SHAPE.isPickup(trip, leg.key) ? 'pickup' : 'drop-off')
       : SHAPE.legOf(trip, leg.key)?.kind === 'one_way' ? 'one way' : null;
-    // Every bus shows the trip's newest update, since the bus column already says which bus a bar is.
 
     const { facts, problems, tone } = factsOf(b, board);
     const alert = tone ? alertMark(tone, problems.map(a => a.words).join(' · '), problems.length) : null;
@@ -713,8 +714,8 @@
     const isDone = window.SchedulerCloseOut.isBack(trip) && !window.SchedulerBilling.placeholder(trip);
     const closed = cancelled ? cancelledTag() : alert ? null : closeMarks(window.SchedulerCloseOut.report(trip));
     const destName = el('span', null, placeName(trip.destination) || 'No destination');
-    /* The destination row holds the destination and the leg's tags on the
-       left, and on the right the faces of whoever else has it, which
+    /* The destination row holds the destination on the left, and on the
+       right the faces of whoever else has it, which
        data.js adds, Updates' chat pill while the update row is off, the
        alert, and Live while the bus is out, road-bar.js's. */
     const legs = window.SchedulerWeek.legsOf(trip).length;
@@ -736,7 +737,7 @@
       if (words) chat.append(el('span', 'scheduler-bar__tag-word', words));
       return chat;
     };
-    addRow(bar, 'scheduler-bar__dest', destName, tagsEl({ kind, number: leg.number ?? 1, legs, split }),
+    addRow(bar, 'scheduler-bar__dest', destName,
       chatMark('rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__chat scheduler-bar__chat--tag', '12',
         latest ? ageWords(latest.created_at) : null), alert ?? closed);
     // The words in a run, which spans the trip's length; see app.css's row widths.
@@ -746,9 +747,10 @@
       return run;
     };
     /* The route's name follows the customer's, on a leg of more than one
-       route, so its groups' bars are told apart; the customer gives way. */
+       route, so its groups' bars are told apart, and the leg's tags end the
+       row; the customer gives way. */
     const group = (leg.routeCount ?? 1) > 1 ? el('span', 'scheduler-bar__group', leg.routeName || `Route ${leg.routeNumber}`) : null;
-    addRow(bar, 'scheduler-bar__client', runOf(el('span', null, trip.customer || ''), group));
+    addRow(bar, 'scheduler-bar__client', runOf(el('span', null, trip.customer || ''), group), tagsEl({ kind, number: leg.number ?? 1, legs, split }));
 
     // The booking contact as the trip records it. The board shows the name
     // alone; the phone is kept for the docked sheet, where it dials.

@@ -1540,7 +1540,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   --scheduler-tail: initial;
 }
 .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled):not(.scheduler-bar--road) .scheduler-bar__dest { color: var(--rux-text-primary); }
-/* Its tags stand after the destination in the destination's ink, since the
+/* Its tags stand in the destination's ink, since the
    secondary on its own 20% fill over Layer 02 falls under 4.5 to 1. */
 .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled):not(.scheduler-bar--road) .scheduler-bar__tag { --scheduler-ink-strong: var(--rux-text-primary); }
 .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled):not(.scheduler-bar--road) :is(.scheduler-bar__client, .scheduler-bar__contact,
@@ -1661,10 +1661,10 @@ button.scheduler-row-head__num:focus { outline: none; }
 }
 .scheduler-bar--from-prev.scheduler-bar--to-next { inline-size: auto; }
 
-/* THE LEG'S TAGS, after its destination: Carbon's small tags in the trip's
-   strong ink on a fill of it, the recipe a mark's pressed fill uses, so
-   they read on every trip colour and in every theme. They never give way;
-   the destination before them does. */
+/* THE LEG'S TAGS, at the customer row's end: Carbon's small tags in the
+   trip's strong ink on a fill of it, the recipe a mark's pressed fill uses,
+   so they read on every trip colour and in every theme. They never give
+   way; the customer before them does. */
 .scheduler-bar__tags { flex: none; display: inline-flex; align-items: center; gap: var(--rux-spacing-02); }
 /* Which bus of the leg a bar is, at the drivers row's end, never gives
    way; the crew before it does. */
@@ -2047,8 +2047,10 @@ button.scheduler-row-head__num:focus { outline: none; }
    drives it -- and dim is who it is for. THE BAR'S ONE QUIET STEP is
    `--scheduler-quiet`, 85% of its ink, which holds 4.5 to 1 on every
    colour of Carbon's four themes; a theme whose bar inks stand nearer their
-   fills sets its own in theme.css, the most each of its colours allows. */
-.scheduler-bar__client, .scheduler-bar__contact { opacity: var(--scheduler-quiet, .85); }
+   fills sets its own in theme.css, the most each of its colours allows.
+   The client's words are dim; the leg's tags at its row's end keep the
+   trip's strong ink, as every tag on the bar does. */
+.scheduler-bar__client > .scheduler-bar__run, .scheduler-bar__contact { opacity: var(--scheduler-quiet, .85); }
 /* "No times", and a seat no one fills, are as quiet as the client, the
    faintest a bar's words go, and in the times row at the times' own 12px. */
 .scheduler-bar__none { opacity: var(--scheduler-quiet, .85); }
@@ -2820,11 +2822,10 @@ button.scheduler-row-head__num:focus { outline: none; }
   .scheduler-bar .scheduler-bar__chat--tag { inline-size: calc-size(max-content, round(up, size, 1px)); }
 }
 .scheduler-bar__chat--tag > svg { flex: none; inline-size: 12px; block-size: 12px; }
-/* The name, and the trip's pill after it, take the row's spare room, so
-   the faces and the alert sit at the end. */
+/* The name takes the row's spare room, so the faces, the chat pill and the
+   alert sit at the end. */
 .scheduler-bar__dest { justify-content: flex-start; }
-.scheduler-bar__dest > :first-child:not(:has(+ .scheduler-bar__tags)),
-.scheduler-bar__dest > .scheduler-bar__tags { margin-inline-end: auto; }
+.scheduler-bar__dest > :first-child { margin-inline-end: auto; }
 .scheduler-bar__dest > :not(:first-child):last-child { margin-inline-end: var(--scheduler-day-one-end); }
 /* The name is its words' width rounded up to a whole pixel, shrinking under
    it when the row is short, so the chip after it starts on a whole pixel. */

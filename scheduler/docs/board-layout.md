@@ -57,8 +57,8 @@ destination with a solid triangle pointing back, and the bus tiles cover the
 
 | Line | Holds |
 | :--- | :--- |
-| 1 | The destination, its leg's kind after it, and at the end of its first day its alert or how a trip that is back closed, after Updates' chat pill, the alert's 18px pill round a 12px glyph and the newest update's age, 8px before them, while line 5 is off |
-| 2 | The customer, at 85% of the bar's ink |
+| 1 | The destination, and at the end of its first day its alert or how a trip that is back closed, after Updates' chat pill, the alert's 18px pill round a 12px glyph and the newest update's age, 8px before them, while line 5 is off |
+| 2 | The customer, at 85% of the bar's ink, and at the end of the first day the leg's kind and which leg it is, in the leg's tags at the full ink |
 | 3 | The booking contact, the same |
 | 4 | The times, 12px semibold as every time on the Mac's board is, a pair with its 2px track between them |
 | 5 | The newest update |

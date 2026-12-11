@@ -10,7 +10,7 @@
    the panel it made room for shuts.
 
    Tasks is what people ask of the office, the `to_dos` rows. A Claude
-   session adds a row through the connector, made by Ruxbot; nobody adds one
+   session adds a row through the connector, made by Rux; nobody adds one
    here, where a row is done, edited and deleted.
 
    A row is an item of Design's accordion, one to a row of the list, that
@@ -135,7 +135,7 @@
 
   // -- what is known --------------------------------------------------------
   let me = null;            // my staff row, as /account.js gives it
-  let staff = new Map();    // profile id -> profile, Ruxbot among them
+  let staff = new Map();    // profile id -> profile, Rux among them
   let stored = [];          // `to_dos`: every open row
   let editingId = null;     // the row whose form is open
   let openId = null;        // the row that is open, one at a time

@@ -115,7 +115,7 @@ and add to it. Ask in plain words:
 Every task has a number, shown at the end of its tile's first line, that
 it keeps for good, so "task 112" always means the same one.
 
-A task Claude adds shows in the list at once, for everyone, made by Ruxbot
+A task Claude adds shows in the list at once, for everyone, made by Rux
 with your name kept beside it. It shows what to do in a few words, then its
 kind of work, such as New quote, PO or Respond, and who it is about; press
 it for the rest, its trip, and Done and Email. Claude can change or close only the rows

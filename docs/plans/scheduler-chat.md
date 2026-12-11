@@ -28,10 +28,10 @@ never done by itself.
   chat is already on every page, and an answer there needs no sharing.
 - **Rux's face sits in the chat's header, and pressing it starts a message
   to Rux.** The box then says it is to Rux, and only such a message calls
-  the API. `@Rux` stays a mention of the person named Rux.
-- **Rux's face is a plain icon from Design's set until the company uploads
-  a picture** in the Claude tile in Settings, kept in storage and shown on
-  every message from Rux.
+  the API.
+- **Rux's face is its profile's picture,** the one `ruxbot_profile_id()`
+  names, which any staff member changes in the Claude tile in Settings
+  through `set_rux_photo`, and which shows on every message from Rux.
 - **Beside Rux's face is a bar of the credit left,** the amount the person
   who links a key types as its credit, less what the Scheduler has spent on
   that key, for readings and answers alike. The Claude API tells a key
@@ -96,13 +96,11 @@ never done by itself.
 
 ## Questions
 
-None open.
+- No staff member is named Rux, so `@Rux` could also start a message to
+  Rux, beside pressing its face. Should it?
 
 ## Tasks
 
-- [ ] Try on PGlite, then show rux the SQL: a key's credit amount and its
-      spend, Rux's messages in `chat_messages` with their buttons, and the
-      picture's storage.
 - [ ] Make `trip-file-reader` write what each reading cost.
 - [ ] Write `scheduler/chat/index.ts`: the staff check and the key as the
       asker, the Claude API with the tools and the office rules, the answer

@@ -682,7 +682,7 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
   )
 
   // The Tasks list. These four touch `to_dos` and nothing else. A row a
-  // tool adds is an agent's: the database stamps it as Ruxbot's, keeps
+  // tool adds is an agent's: the database stamps it as Rux's, keeps
   // the signed-in person beside it, and refuses a tool's close on a row
   // a person wrote.
   const OPEN_IT = 'It shows in Tasks on the scheduler\'s board, for everyone in the office.'
@@ -846,7 +846,7 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
   )
 
   // The waiting list. These three touch `waiting_requests` and nothing else. A row a tool adds is an
-  // agent's, which the database stamps as Ruxbot's with the signed-in person beside it.
+  // agent's, which the database stamps as Rux's with the signed-in person beside it.
   const WAITING_SHOWS = 'It shows in Waiting on the scheduler\'s board, and leads it with Bus free once a bus frees up on its days.'
 
   server.registerTool(

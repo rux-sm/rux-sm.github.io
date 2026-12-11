@@ -7428,7 +7428,8 @@ html[data-scheduler-takeover] {
   background: var(--scheduler-tile-fill);
   box-shadow: inset 0 0 0 1px var(--frame-hairline, transparent);
 }
-.scheduler-departures__tile:has(> .rux--accordion > .rux--accordion__item--active) { background: var(--scheduler-tile-selected); }
+/* Open, a tile keeps its own surface, where a task's open row takes the selected fill. */
+.scheduler-departures__tile:has(> .rux--accordion > .rux--accordion__item--active) { background: var(--scheduler-tile-fill); }
 .scheduler-departures__tile:has(.scheduler-departures__leg--ready) { --scheduler-meter-ink: var(--scheduler-mark-success); }
 .scheduler-departures__tile::after {
   content: "";

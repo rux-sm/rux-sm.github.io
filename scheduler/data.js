@@ -10451,12 +10451,16 @@
           else r.list.push(next);
           /* The list is the order Save writes, so it is kept in time order: by
              day, and within a day by time where both stops have one; a stop
-             with no time keeps its place among its day's. On a one-day leg a
-             time before the group leaves the pickup is past midnight, so it
-             sorts after the evening's and the leg stays one day. */
+             with no time keeps its place among its day's. A stop with no
+             arrival goes by its leave time on the day it leaves, so a hotel
+             night left the next morning sorts after that evening's stops. On a
+             one-day leg a time before the group leaves the pickup is past
+             midnight, so it sorts after the evening's and the leg stays one day. */
           const at = st => st.arrive || st.leave;
           const leaves = from === to ? toMin(val('scheduler-f-leave')) : null;
-          const clockOf = st => window.SchedulerPastMidnight.forward([leaves, toMin(at(st))])[1];
+          const daysOn = st => (!st.arrive && st.leaveDate && st.leaveDate > (st.date || from)
+            ? Math.round((Date.parse(st.leaveDate) - Date.parse(st.date || from)) / 864e5) : 0);
+          const clockOf = st => window.SchedulerPastMidnight.forward([leaves, toMin(at(st))])[1] + daysOn(st) * 1440;
           r.list.sort((x, y) => {
             const dx = x.date || from, dy = y.date || from;
             if (dx !== dy) return dx < dy ? -1 : 1;

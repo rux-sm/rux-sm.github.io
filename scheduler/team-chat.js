@@ -12,7 +12,14 @@
    An urgent message opens the panel on the screen of each person it names,
    or of everyone when it names no one, and leaves the focus where it was.
    Any other new message is a dot on the action and, while no other toast is
-   up, a toast; a message that names the person turns the dot urgent. */
+   up, a toast; a message that names the person turns the dot urgent.
+
+   RUX, the assistant, answers in the room. For someone with a Claude key,
+   their own or the company's, Rux's face sits in the head beside a bar of
+   the key's credit left; pressing it, or typing @Rux, makes the message one
+   to Rux, `to_rux`, which the `scheduler-chat` Edge Function answers as
+   Rux's message. Rux changes nothing by itself: its buttons open a filled-in
+   change for the person's Save, add a task, or copy a reply. */
 (() => {
   'use strict';
 
@@ -122,6 +129,12 @@
   let channel = null;
   let draft = { links: [], mentions: new Map(), editing: null };
   let sending = false;
+  // Rux: its profile, drawn like a person's; the key that pays for this
+  // person's questions, null without one; the questions it is answering.
+  let rux = null;
+  let ruxKey = null;
+  let toRux = false;
+  const ruxWaiting = new Set();
 
   /* THE ACTION AND THE PANEL. The action sits before the Account action and
      is claimed by the shell like any header action, opening the panel that
@@ -151,10 +164,30 @@
      surface and its shadow falls on them. */
   const head = el('div', 'scheduler-team__head frame-sticky frame-translucent');
   const title = el('h2', 'scheduler-team__title', 'Team chat');
+  /* Rux's face, which starts a message to Rux, and beside it Carbon's small
+     progress bar of the credit left on the key that pays. */
+  const ruxBtn = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm scheduler-team__rux');
+  ruxBtn.type = 'button';
+  ruxBtn.setAttribute('aria-label', 'Ask Rux');
+  ruxBtn.setAttribute('aria-pressed', 'false');
+  ruxBtn.title = 'Ask Rux';
+  ruxBtn.hidden = true;
+  const ruxFace = el('span', 'rux--user-avatar rux--user-avatar--sm');
+  ruxFace.setAttribute('aria-hidden', 'true');
+  ruxBtn.appendChild(ruxFace);
+  const credit = el('div', 'rux--progress-bar rux--progress-bar--small scheduler-team__credit');
+  const creditTrack = el('div', 'rux--progress-bar__track');
+  creditTrack.setAttribute('role', 'progressbar');
+  creditTrack.setAttribute('aria-valuemin', '0');
+  creditTrack.setAttribute('aria-valuemax', '100');
+  const creditFill = el('div', 'rux--progress-bar__bar');
+  creditTrack.appendChild(creditFill);
+  credit.appendChild(creditTrack);
+  credit.hidden = true;
   const soundBtn = iconButton('#m-volume_up', 'Sound for urgent messages');
   const notifyBtn = iconButton('#m-notifications', 'Notifications');
   const closeBtn = iconButton('#m-close', 'Close team chat');
-  head.append(title, soundBtn, notifyBtn, closeBtn);
+  head.append(title, credit, ruxBtn, soundBtn, notifyBtn, closeBtn);
 
   const list = el('ol', 'scheduler-team__list');
   list.setAttribute('role', 'log');
@@ -175,6 +208,11 @@
   editingCancel.type = 'button';
   editingBar.append(editingText, editingCancel);
   editingBar.hidden = true;
+  const askingBar = el('div', 'scheduler-team__editing');
+  const askingCancel = el('button', 'rux--btn rux--btn--ghost rux--layout--size-sm', 'Cancel');
+  askingCancel.type = 'button';
+  askingBar.append(el('span', null, 'To Rux, who answers here for everyone'), askingCancel);
+  askingBar.hidden = true;
   const chips = el('div', 'scheduler-team__chips');
   chips.hidden = true;
   /* Design's list box menu, a layer up, so each theme dresses it as its
@@ -214,7 +252,7 @@
   fieldTools.append(urgent, send);
   boxWrap.append(box, fieldTools);
   drawSend();
-  compose.append(editingBar, chips, picker, boxWrap);
+  compose.append(editingBar, askingBar, chips, picker, boxWrap);
 
   panel.append(scroller, compose);
 
@@ -287,7 +325,7 @@
 
   /* PEOPLE. A name is read from `chat_people()`, so a renamed person shows
      their new name; someone no longer on the staff is Former staff. */
-  const nameOf = id => people.get(id)?.name ?? 'Former staff';
+  const nameOf = id => (rux && id === rux.id ? 'Rux' : people.get(id)?.name ?? 'Former staff');
   const forMe = msg => msg.mentions?.includes(me.id);
   const urgentForMe = msg => msg.urgent && (!msg.mentions?.length || forMe(msg));
 
@@ -464,6 +502,73 @@
     list.querySelector(`[data-id="${msg.id}"] .scheduler-team-msg__ask .rux--btn--secondary`)?.focus();
   }
 
+  /* RUX'S BUTTONS. Open goes to a filled-in change, new trip or time off on
+     this site for the person's own Save or Done; Add to Tasks adds the row
+     Rux wrote; a reply is shown with Copy, for the person to send. */
+  const TASK_FIELDS = ['kind', 'who', 'body', 'detail', 'due_on', 'trip_id'];
+  const TASK_KINDS = new Set(['quote', 'itinerary', 'po', 'change', 'respond', 'form', 'invoice']);
+  // A link Rux gives into the Scheduler, kept on this site, the preview included.
+  function hereOf(href) {
+    let url;
+    try { url = new URL(href); } catch { return null; }
+    if (!SITE_HOSTS.has(url.host) && url.host !== location.host) return null;
+    const page = url.pathname.match(/\/scheduler\/([\w-]*\.html)?$/);
+    return page ? `./${page[1] ?? ''}${url.search}` : null;
+  }
+  const smallButton = (text, cls = 'rux--btn--tertiary') => {
+    const b = el('button', `rux--btn ${cls} rux--btn--sm rux--layout--size-sm`, text);
+    b.type = 'button';
+    return b;
+  };
+  async function addTask(task, pressed) {
+    const row = {};
+    for (const k of TASK_FIELDS) if (typeof task[k] === 'string' && task[k].trim()) row[k] = task[k].trim();
+    if (row.kind && !TASK_KINDS.has(row.kind)) delete row.kind;
+    if (row.due_on && !/^\d{4}-\d{2}-\d{2}$/.test(row.due_on)) delete row.due_on;
+    if (!row.body) return;
+    pressed.disabled = true;
+    const { error } = await client.from('to_dos').insert(row);
+    if (error) {
+      pressed.disabled = false;
+      window.SchedulerToast?.toast('error', 'The task was not added', error.message);
+      return;
+    }
+    pressed.textContent = 'Added to Tasks';
+    window.SchedulerToast?.toast('success', 'Added to Tasks', row.body);
+  }
+  function actionsOf(msg) {
+    const part = el('div', 'scheduler-team-msg__actions');
+    for (const a of msg.actions) {
+      if (a.type === 'open') {
+        const href = hereOf(a.href);
+        if (!href) continue;
+        const link = el('a', 'rux--btn rux--btn--tertiary rux--btn--sm rux--layout--size-sm', a.label);
+        link.href = href;
+        part.appendChild(link);
+      } else if (a.type === 'task' && a.task?.body) {
+        const b = smallButton(a.label);
+        b.title = a.task.body;
+        b.addEventListener('click', () => addTask(a.task, b));
+        part.appendChild(b);
+      } else if (a.type === 'copy' && a.text) {
+        const reply = el('div', 'scheduler-team-msg__reply');
+        reply.appendChild(el('p', 'scheduler-team-msg__reply-text', a.text));
+        const b = smallButton(a.label);
+        b.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(a.text);
+            window.SchedulerToast?.toast('success', 'Copied', 'The reply is ready to paste.');
+          } catch {
+            window.SchedulerToast?.toast('error', 'Not copied', 'Select the reply and copy it instead.');
+          }
+        });
+        reply.appendChild(b);
+        part.appendChild(reply);
+      }
+    }
+    return part;
+  }
+
   function messageOf(msg, prev, seenHere) {
     const item = el('li', 'scheduler-team-msg');
     item.dataset.id = msg.id;
@@ -479,7 +584,8 @@
 
     const face = el('span', 'rux--user-avatar rux--user-avatar--sm scheduler-team-msg__face');
     face.setAttribute('aria-hidden', 'true');
-    const person = people.get(msg.author_id);
+    const person = people.get(msg.author_id) ?? (rux && msg.author_id === rux.id ? rux : null);
+    if (person === rux) item.dataset.rux = '';
     account.drawAvatar(face, person ?? { id: msg.author_id ?? 'former', name: 'Former staff' }, 'sm');
     const main = el('div', 'scheduler-team-msg__main');
     const meta = el('div', 'scheduler-team-msg__meta');
@@ -490,12 +596,15 @@
     meta.appendChild(time);
     if (msg.edited_at) meta.appendChild(el('span', 'scheduler-team-msg__edited', 'Edited'));
     if (msg.urgent) meta.appendChild(el('span', 'scheduler-team-msg__urgent', 'Urgent'));
+    if (msg.to_rux) meta.appendChild(el('span', 'scheduler-team-msg__to-rux', 'To Rux'));
     main.append(meta, bodyOf(msg));
     if (msg.links?.length) {
       const links = el('div', 'scheduler-team-msg__links');
       for (const link of msg.links) links.appendChild(linkOf(link, false));
       main.appendChild(links);
     }
+    if (msg.actions?.length) main.appendChild(actionsOf(msg));
+    if (ruxWaiting.has(msg.id)) main.appendChild(el('p', 'scheduler-team-msg__waiting', 'Rux is answering…'));
     const seen = seenOf(msg, seenHere);
     if (seen) main.appendChild(seen);
     if (asking === msg.id) main.appendChild(askOf(msg));
@@ -639,6 +748,7 @@
         if (!msg?.id) return;
         const isNew = eventType === 'INSERT' && !messages.has(msg.id);
         messages.set(msg.id, msg);
+        if (msg.reply_to && ruxWaiting.delete(msg.reply_to)) readRux();
         await readRecords(msg.links ?? []);
         draw();
         if (isNew && msg.author_id !== me.id) arrive(msg);
@@ -735,6 +845,7 @@
     draft = { links: [], mentions: new Map(), editing: null };
     box.value = '';
     setUrgent(false);
+    setToRux(false);
     editingBar.hidden = true;
     drawChips();
     fit();
@@ -751,6 +862,71 @@
   }
   editingCancel.addEventListener('click', () => { resetDraft(); box.focus(); });
 
+  /* TO RUX. The face, or @Rux picked from the list, makes the message one to
+     Rux; so does @Rux typed out. An edit stays what it was. */
+  function setToRux(on) {
+    toRux = on && !!ruxKey && !draft.editing;
+    askingBar.hidden = !toRux;
+    ruxBtn.setAttribute('aria-pressed', String(toRux));
+    box.placeholder = toRux ? 'Ask Rux' : 'Message the team';
+  }
+  ruxBtn.addEventListener('click', () => {
+    if (draft.editing) resetDraft();
+    setToRux(!toRux);
+    if (!isOpen()) openPanel(true); else box.focus();
+  });
+  askingCancel.addEventListener('click', () => { setToRux(false); box.focus(); });
+  const asksRux = body => !!ruxKey && !draft.editing && (toRux || /(^|\s)@rux\b/i.test(body));
+
+  // Asks Rux to answer a message, and says so when it cannot.
+  const RUX_REFUSED = {
+    'no-key': 'Link a Claude key in Settings, on the Office tab.',
+    'not-staff': 'Only staff can ask Rux.',
+    answered: 'Rux has already answered it.',
+  };
+  async function askRux(id) {
+    ruxWaiting.add(id);
+    draw();
+    let r;
+    try { r = await client.functions.invoke('scheduler-chat', { body: { message: id } }); } catch { r = { error: {} }; }
+    const said = r.error ? await r.error.context?.json?.().catch(() => null) : null;
+    const answer = r.data?.answer ?? said?.answer;
+    if (answer && !messages.has(answer)) {
+      const { data } = await client.from('chat_messages').select('*').eq('id', answer).maybeSingle();
+      if (data) { messages.set(data.id, data); await readRecords(data.links ?? []); }
+    }
+    ruxWaiting.delete(id);
+    if (!answer) window.SchedulerToast?.toast('error', 'Rux could not answer', RUX_REFUSED[said?.error] ?? 'Try again in a minute.');
+    draw();
+    readRux();
+  }
+
+  /* Rux's profile, and the key that pays and its credit, read from the
+     function that holds the keys; no key, no face. */
+  async function readRux() {
+    let r;
+    try { r = await client.functions.invoke('trip-file-reader', { body: { action: 'status' } }); } catch { return; }
+    if (r.error) return;
+    ruxKey = r.data?.own ?? r.data?.company ?? null;
+    drawRux();
+  }
+  const MONEY = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  function drawRux() {
+    ruxBtn.hidden = !rux || !ruxKey;
+    if (rux) account.drawAvatar(ruxFace, rux, 'sm');
+    const c = ruxKey?.credit;
+    credit.hidden = ruxBtn.hidden || !c || !(c.amount > 0);
+    if (!credit.hidden) {
+      const share = Math.min(Math.max(c.left / c.amount, 0), 1);
+      creditFill.style.transform = `scaleX(${share})`;
+      creditTrack.setAttribute('aria-valuenow', String(Math.round(share * 100)));
+      const words = `About ${MONEY.format(Math.max(c.left, 0))} of ${MONEY.format(c.amount)} in Claude credit left`;
+      creditTrack.setAttribute('aria-label', words);
+      credit.title = words;
+    }
+    if (!ruxKey && toRux) setToRux(false);
+  }
+
   // A name stays on the message only while its @name is still in the text.
   const mentionsIn = body => [...new Set([...draft.mentions]
     .filter(([name]) => body.includes(`@${name}`)).map(([, id]) => id))];
@@ -761,6 +937,8 @@
     const body = box.value.trim();
     if (!body) { box.focus(); return; }
     const row = { body, urgent: urgentOn, mentions: mentionsIn(body), links: draft.links };
+    const forRux = asksRux(body);
+    if (forRux) row.to_rux = true;
     sending = true;
     drawSend();
     const write = draft.editing
@@ -779,6 +957,7 @@
     scroller.scrollTop = scroller.scrollHeight;
     markRead();
     box.focus();
+    if (forRux) await askRux(data.id);
   });
 
   async function removeMessage(msg) {
@@ -873,6 +1052,7 @@
         .filter(p => p.id !== me.id && p.name && p.name.toLowerCase().split(/\s+/).some(part => part.startsWith(w)))
         .slice(0, 6)
         .map(p => ({ icon: '#m-person', label: p.name, person: p }));
+      if (rux && ruxKey && !draft.editing && 'rux'.startsWith(w)) pick.items.unshift({ icon: '#m-chat', label: 'Rux', detail: 'Ask Rux', rux: true });
       drawPicker();
       return;
     }
@@ -886,7 +1066,10 @@
     const item = pick.items[i];
     if (!item) return;
     const end = box.selectionStart;
-    if (item.person) {
+    if (item.rux) {
+      box.setRangeText('', pick.start, end, 'end');
+      setToRux(true);
+    } else if (item.person) {
       const text = `@${item.person.name} `;
       box.setRangeText(text, pick.start, end, 'end');
       draft.mentions.set(item.person.name, item.person.id);
@@ -1009,6 +1192,11 @@
       ]);
       for (const p of staff ?? []) people.set(p.id, { id: p.id, name: p.display_name, photoPath: p.photo_path, colour: p.avatar_color });
       owner = !!isOwner;
+      const { data: ruxId } = await client.rpc('ruxbot_profile_id');
+      if (ruxId) {
+        const { data: r } = await client.from('profiles').select('id,photo_path,avatar_color').eq('id', ruxId).maybeSingle();
+        if (r) rux = { id: r.id, name: 'Rux', photoPath: r.photo_path, colour: r.avatar_color };
+      }
       await Promise.all([readPage(), readReads()]);
     } catch (error) {
       console.info('scheduler: the team chat could not be read --', error?.message ?? error);
@@ -1017,5 +1205,6 @@
     draw();
     drawDot();
     listen();
+    readRux();
   })();
 })();

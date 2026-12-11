@@ -102,13 +102,6 @@ None open.
 
 ## Tasks
 
-- [ ] Draw in the team chat Rux's face, the credit bar, the box's To Rux,
-      Rux's messages with their buttons and Copy, and the wait while Rux
-      answers.
-- [ ] Write the press for each button: a trip change opens the editor
-      filled in, a task is added, a time off is written.
-- [ ] Write Rux into `scheduler/docs/screen-inventory.md`, and beside the
-      Claude app in `scheduler/docs/working-from-claude.md`.
 - [ ] Check in Chrome on :8641, saving nothing a test does not need: a trip
       change in words, a free day, a customer's last price, needs attention,
       a reply, a driver recommendation and a time off, each against the

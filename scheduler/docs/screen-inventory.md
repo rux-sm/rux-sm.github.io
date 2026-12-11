@@ -90,6 +90,18 @@ the pointer since it came, so one that opened the panel by itself is not
 seen at an empty desk. The bell turns on the browser's notifications for
 urgent messages and names while the tab is behind others.
 
+**Rux in the team chat:** for someone with a Claude key, their own or the
+company's, Rux's face sits in the panel's head, with Carbon's small progress
+bar of the key's credit left beside it once a credit is typed in Settings.
+Pressing the face, or picking Rux from the `@` list or typing @Rux, makes the
+message one to Rux: the box says To Rux, with Cancel, and the message shows
+To Rux. Under it, Rux is answering… stands until Rux's answer arrives as
+Rux's message, from the `scheduler-chat` function, with its links and
+buttons: Open goes to a filled-in trip change, new trip or time off for the
+person's own Save or Done; Add to Tasks adds the task Rux wrote; a reply to a
+customer shows on the layer above with Copy. When Rux cannot answer, its
+message or a toast says why.
+
 ## 3. Schedule view in detail
 
 | Behaviour | Verdict | Note |

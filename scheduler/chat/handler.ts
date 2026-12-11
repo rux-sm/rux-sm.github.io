@@ -77,10 +77,12 @@ function headers(origin: string | null): Record<string, string> {
   }
 }
 
-// An answer kept to a chat message: at most MAX_BODY characters, a long one
-// cut at a line or a word and ending with how to get the rest.
+// An answer kept to a chat message, which shows text as it is written: no
+// bold or heading marks, at most MAX_BODY characters, a long one cut at a
+// line or a word and ending with how to get the rest.
 export function fit(text: string): string {
-  const t = text.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
+  const t = text.replace(/\r\n/g, '\n').replace(/\*\*(.+?)\*\*/g, '$1').replace(/__(.+?)__/g, '$1')
+    .replace(/^#{1,6}\s+/gm, '').replace(/\n{3,}/g, '\n\n').trim()
   if (t.length <= MAX_BODY) return t
   const more = '\n\n… Ask me for the rest.'
   const room = t.slice(0, MAX_BODY - more.length)

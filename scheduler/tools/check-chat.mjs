@@ -122,6 +122,8 @@ for (const [error, status] of [['key-refused', 400], ['no-credit', 400], ['decli
 
 // What an answer may carry.
 expect('a short answer is kept as it is', fit('  Line one.\r\n\n\n\nLine two.  '), 'Line one.\n\nLine two.');
+expect('bold and heading marks are taken out, as the chat shows text as written',
+  fit('## Free buses\n- **No coaches:** all 9 are out.\n- The __Van__ is free.'), 'Free buses\n- No coaches: all 9 are out.\n- The Van is free.');
 {
   const long = fit(`${'word '.repeat(600)}`);
   expect('a long answer fits a message and says how to get the rest', [long.length <= MAX_BODY, long.endsWith('Ask me for the rest.')], [true, true]);

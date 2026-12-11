@@ -8131,6 +8131,12 @@ tbody > .scheduler-documents-group > th { padding: 0; }
   border-block-end: 1px solid var(--rux-border-subtle-01);
 }
 .scheduler-team__head .rux--btn[hidden] { display: none; }
+/* Rux's face, a button that starts a message to Rux, pressed while it does,
+   and beside it the bar of the Claude credit left. */
+.scheduler-team__rux { padding: 0; }
+.scheduler-team__rux[aria-pressed="true"] .rux--user-avatar { box-shadow: 0 0 0 2px var(--rux-focus); }
+.scheduler-team__credit { inline-size: 3rem; margin-inline-end: var(--rux-spacing-02); }
+.scheduler-team__credit[hidden] { display: none; }
 /* Stuck, the head's surface is the panel's own, the shell's under Gray 110. */
 .scheduler-team__head.frame-translucent { --frame-translucent-color: var(--frame-shell, var(--rux-layer-01)); }
 .scheduler-team__title {
@@ -8250,6 +8256,38 @@ tbody > .scheduler-documents-group > th { padding: 0; }
   flex-wrap: wrap;
   gap: var(--rux-spacing-02);
   margin-block-start: var(--rux-spacing-02);
+}
+/* A message to Rux says so, as an urgent one does, and waits under its text
+   for Rux's answer. */
+.scheduler-team-msg__to-rux { font-weight: var(--rux-heading-compact-01-font-weight); color: var(--rux-text-secondary); }
+.scheduler-team-msg__waiting {
+  margin: var(--rux-spacing-02) 0 0;
+  font-size: var(--rux-helper-text-01-font-size);
+  line-height: var(--rux-helper-text-01-line-height);
+  color: var(--rux-text-secondary);
+}
+/* Rux's buttons, and a reply to copy, set apart on the layer above. */
+.scheduler-team-msg__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rux-spacing-03);
+  margin-block-start: var(--rux-spacing-03);
+}
+.scheduler-team-msg__reply {
+  display: grid;
+  justify-items: start;
+  gap: var(--rux-spacing-03);
+  inline-size: 100%;
+  padding: var(--rux-spacing-04);
+  background: var(--rux-layer-02);
+}
+.scheduler-team-msg__reply-text {
+  margin: 0;
+  font-size: var(--rux-body-compact-01-font-size);
+  line-height: var(--rux-body-compact-01-line-height);
+  color: var(--rux-text-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .scheduler-team-msg__tools {
   position: absolute;

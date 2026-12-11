@@ -11,7 +11,9 @@ opens the trip editor already filled, and pressing Save there is what writes
 it.
 
 What the connector is, and every tool it serves, is section 4 of
-`database-inventory.md`.
+`database-inventory.md`. Staff without a Claude account ask Rux in the team
+chat instead, which answers through the same tools and pays with the Claude
+key linked in Settings; `screen-inventory.md` says how it works.
 
 ## Connect it, once per person
 

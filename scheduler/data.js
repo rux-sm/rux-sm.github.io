@@ -8373,21 +8373,20 @@
     return [...plan.updates.map(u => u.patch), ...plan.inserts].some(w => marks.some(k => w?.[k] === true));
   }
 
-  // What the route still lacks before it can be marked done, in words.
+  /* What the route still lacks before it can be marked done: one need a
+     missing piece, `{ what, n, key, routeId }`, for the route on screen and
+     every other route of every leg, which `routeNeedsSaid` puts in words. */
   function routeMissing() {
     const out = [];
-    const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
     const c = editing.route?.check;
-    if (!c) return ['a route'];
-    // A trip of more than one leg names the leg on screen, as it names the others.
-    const many = fleetLegs().length > 1 || editing.route.routes.length > 1;
-    const on = many ? ` on ${routePhrase(editing.route.leg, editing.route.routeId)}` : '';
-    if (!c.pickup) out.push(`a pickup place${on}`);
-    if (!c.drop) out.push(`a drop-off place${on}`);
-    if (c.unlocated) out.push(`a place for ${plural(c.unlocated, 'stop', 'stops')}${on}`);
-    if (c.status === 'Needs times') out.push(`the times${on}`);
-    if (c.status === 'Check times') out.push(`times in order${on}`);
-    if (c.unmeasured && c.pickup && c.drop && !c.unlocated) out.push(`the drives measured${on}`);
+    if (!c) return [{ what: 'route', key: null, routeId: null }];
+    const here = { key: editing.route.leg, routeId: editing.route.routeId ?? null };
+    if (!c.pickup) out.push({ what: 'pickup', ...here });
+    if (!c.drop) out.push({ what: 'drop', ...here });
+    if (c.unlocated) out.push({ what: 'place', n: c.unlocated, every: c.unlocated === c.stops, ...here });
+    if (c.status === 'Needs times') out.push({ what: 'times', ...here });
+    if (c.status === 'Check times') out.push({ what: 'order', ...here });
+    if (c.unmeasured && c.pickup && c.drop && !c.unlocated) out.push({ what: 'drives', ...here });
     // Every other route, of this leg and the others, as saved.
     for (const key of fleetLegs()) {
       for (const route of legRoutes(key).length ? legRoutes(key) : [null]) {
@@ -8396,6 +8395,41 @@
       }
     }
     return out;
+  }
+
+  /* The needs in one short line, whatever the number of legs: grouped by
+     what is missing, not by where, so a month of legs reads as one line.
+     Where every route lacks the same, it says all of them; where three or
+     fewer lack anything, it names them; else it counts them. The Route tab
+     of each leg still shows what is missing on it. */
+  const NEED_WORDS = {
+    route: () => 'a route', pickup: () => 'a pickup place', drop: () => 'a drop-off place',
+    place: (n, every) => (every ? 'a place for each stop' : `a place for ${n} ${n === 1 ? 'stop' : 'stops'}`),
+    times: () => 'the times', order: () => 'times in order', drives: () => 'the drives measured',
+  };
+  function routeNeedsSaid(needs) {
+    if (!needs.length) return '';
+    const and = list => (list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0]);
+    const where = n => `${n.key}|${n.routeId ?? ''}`;
+    const places = [...new Map(needs.map(n => [where(n), n])).values()];
+    const all = fleetLegs().flatMap(key => (legRoutes(key).length ? legRoutes(key) : [null]).map(r => `${key}|${r?.id ?? ''}`));
+    const kinds = Object.keys(NEED_WORDS).filter(what => needs.some(n => n.what === what));
+    const words = kinds.map(what => {
+      const of = needs.filter(n => n.what === what);
+      return NEED_WORDS[what](of.reduce((t, n) => t + (n.n ?? 0), 0), of.every(n => n.every));
+    });
+    if (all.length < 2) return `Still needed: ${and(words)}.`;
+    const routes = all.length > fleetLegs().length;
+    const noun = routes ? 'routes' : 'legs';
+    // Every route lacking the same things, so the line need not say which.
+    const same = places.length === all.length && kinds.every(what => needs.filter(n => n.what === what).length === all.length);
+    if (same) return `Still needed on all ${all.length} ${noun}: ${and(words)}.`;
+    const name = n => {
+      const own = routes && n.routeId ? routePhrase(n.key, n.routeId) : null;
+      return own ?? (splitNow() ? legPhrase(n.key) : legTitle(n.key));
+    };
+    return places.length <= 3 ? `Still needed on ${and(places.map(name))}: ${and(words)}.`
+      : `Still needed on ${places.length} ${noun}: ${and(words)}.`;
   }
 
   /* What the Billing tab's lines still lack, in words, said under them: a
@@ -8431,20 +8465,22 @@
     return own && leg ? `${own} on ${leg}` : own ?? leg ?? 'the route';
   }
   function otherLegMissing(key, routeId = null) {
-    const name = routePhrase(key, routeId);
+    const at = { key, routeId };
     const rows = editing.creating ? [] : stopsOfLeg(editing.trip, key, routeId).stops;
-    if (!rows.length) return [`${name}'s route`];
+    if (!rows.length) return [{ what: 'route', ...at }];
     const pickup = rows.find(x => x.type === 'pickup') ?? null;
     const back = rows.findLast(x => x.type === 'return') ?? null;
     const stops = rows.filter(x => x.type === 'stop');
     const out = [];
-    if (pickup?.lat == null) out.push(`a pickup place on ${name}`);
+    if (pickup?.lat == null) out.push({ what: 'pickup', ...at });
     const unlocated = stops.filter(x => x.lat == null).length;
-    if (!stops.length) out.push(`a drop-off place on ${name}`);
-    else if (unlocated) out.push(`a place for ${unlocated} ${unlocated === 1 ? 'stop' : 'stops'} on ${name}`);
-    if (!pickup?.spot || stops.some(x => !x.arrive) || !back?.depart_prev) out.push(`the times on ${name}`);
+    if (!stops.length) out.push({ what: 'drop', ...at });
+    // Each stop lacking one, the drop-off, saved as the last stop, aside, as the Route tab lists them.
+    else if (unlocated) out.push({ what: 'place', n: unlocated, ...at,
+      every: stops.length > 1 ? stops.slice(0, -1).every(x => x.lat == null) : true });
+    if (!pickup?.spot || stops.some(x => !x.arrive) || !back?.depart_prev) out.push({ what: 'times', ...at });
     // A stop with no place is driven past, so only the placed rows carry a drive.
-    else if (rows.some(x => x.lat != null && x.drive == null)) out.push(`the drives measured on ${name}`);
+    else if (rows.some(x => x.lat != null && x.drive == null)) out.push({ what: 'drives', ...at });
     return out;
   }
 
@@ -8529,10 +8565,12 @@
       /* A route with estimates in it says how many, once nothing is missing,
          so nobody reads it as every time confirmed. */
       const guesses = tab === 'route' && !missing.length ? routeEstimates() : 0;
+      // Marked: who marked it and when, to the minute.
+      const when = d?.at ? new Date(d.at).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : null;
       const said = [isOn
         ? (d.fresh ? 'Kept when the trip is saved.'
-          : [d.by, d.at ? new Date(d.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : null].filter(Boolean).join(', '))
-        : missing.length ? `Still needed: ${missing.join(', ')}.`
+          : d.by ? `Marked complete by ${d.by}${when ? `, ${when}` : ''}.` : when ? `Marked complete ${when}.` : 'Marked complete.')
+        : missing.length ? routeNeedsSaid(missing)
           : !editing.doneBefore[tab] ? ''
             : editing.done[tab] ? 'Changed since it was marked complete.' : 'Kept off when the trip is saved.',
       guesses ? `${guesses} ${guesses === 1 ? 'time is an estimate' : 'times are estimates'}` : ''].filter(Boolean).join(' · ');
@@ -10882,6 +10920,7 @@
           // A round trip's drop-off is its pickup, so the pickup answers for it.
           drop: routeRound() || r.dropPlace?.lat != null,
           unlocated: r.list.filter(st => !located(st)).length,
+          stops: r.list.length,
           unmeasured: fig.unmeasured,
         };
         drawDone();

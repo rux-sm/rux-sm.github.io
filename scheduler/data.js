@@ -11919,7 +11919,8 @@
           const row = step({ id: 'scheduler-f-bill-payterms', name: 'Approved to run unpaid', done: !!approval,
             meta: approval ? [terms.said, approval.on ? readDay(approval.on) : null, approval.by, approval.payer, approval.note].filter(Boolean).join(' · ')
               : 'Not approved',
-            press: () => openPayTermsDialog() });
+            // Terms a draft set are marked to check until their window is Done.
+            drafted: approval?.drafted, press: () => openPayTermsDialog() });
           if (!ownerNow) row.disabled = true;
           quoteRows.push(row);
         }
@@ -22293,6 +22294,18 @@
         const was = editing.contract;
         signContract({ on: value.signed_on ?? was?.on ?? null,
           note: value.signed_by ? `Signed by ${String(value.signed_by).trim()}` : was?.note ?? null, drafted: true });
+        continue;
+      }
+      /* The terms the trip runs on before it is paid, the Billing tile's
+         Approved to run unpaid row, which only the owner's Save can write:
+         approved on the day of the Save, by the person saving. */
+      if (key === 'pay_terms') {
+        await askOwner();
+        if (!editing || !ownerNow) { missed.push([key, JSON.stringify(value)]); continue; }
+        const was = editing.payTerms;
+        editing.payTerms = { terms: value.terms, payer: value.payer ?? was?.payer ?? null, note: value.note ?? was?.note ?? null,
+          on: iso(new Date()), by: await actorName() ?? was?.by ?? null, drafted: true };
+        redrawPayTerms();
         continue;
       }
       /* The trip contacts, after the type, so a split trip's pickup ones go to

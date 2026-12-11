@@ -41,7 +41,7 @@ const TRIP_SUMMARY = [
   'id', 'trip_ref', 'destination', 'customer', 'start_date', 'end_date',
   'departure_time', 'spot_time', 'return_time', 'trip_type',
   'vehicle_type', 'confirmed', 'cancelled_at', 'trip_bar_color',
-  'booking_contact_name',
+  'booking_contact_name', 'pay_terms',
 ].join(', ')
 
 // A trip on its own: what a dispatcher reads off the editor's tabs.
@@ -576,6 +576,8 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
         'purchase_order is { ref, date, amount }, the PO\'s number, its day and its amount, its number or amount at least; ' +
         'it fills the Billing list\'s purchase order with that number, else one with no number, else adds one. ' +
         'contract is { signed_on, signed_by }, a signed contract\'s day and who signed it, the Billing list\'s Contract signed row. ' +
+        'pay_terms is { terms, payer, note }, terms after_trip or third_party, the Billing list\'s Approved to run unpaid row, which confirms the trip with nothing paid: ' +
+        'give it only when rux says so, or when find_trips shows the customer\'s earlier trips ran on the same pay_terms, and say which in note. ' +
         'trip_contacts is the people to reach while the trip runs, up to five, each { name, phone, leg }; on a split trip ' +
         '(dropoff_pickup) leg is outbound for the drop-off\'s or return for the pickup\'s, and each goes into that day\'s contacts, ' +
         'whichever day the link opens. A person the trip already has is matched, not added twice. ' +

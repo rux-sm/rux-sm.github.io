@@ -3852,8 +3852,9 @@ const window = {};
                  or `selfDrive`, the customer driving it
      trip        a switch the editor keeps on the trip, under `tripKey`
      buses       empty vehicles added on a leg's Assign tab, up to the count
-     billing     a purchase order or a signed contract, laid onto the
-                 Billing tile as a row a person adds there
+     billing     a purchase order, a signed contract or the terms a trip
+                 runs on before it is paid, laid onto the Billing tile as a
+                 row a person adds there
      contacts    the trip contacts, up to five, each with the leg of a
                  split trip it is for, laid into the Details tab's slots
      stops       the places between the pickup and the drop-off, each with
@@ -3883,6 +3884,9 @@ const window = {};
   // What a purchase order and a signed contract may carry.
   const PURCHASE_ORDER = ['ref', 'date', 'amount'];
   const CONTRACT = ['signed_on', 'signed_by'];
+  // What the terms a trip runs on before it is paid may carry, and the terms.
+  const PAY_TERMS = ['terms', 'payer', 'note'];
+  const TERMS = ['after_trip', 'third_party'];
   // What a trip contact may carry, and the legs it may be for.
   const CONTACT = ['name', 'phone', 'leg'];
   const LEGS = ['outbound', 'return'];
@@ -3938,6 +3942,9 @@ const window = {};
     contract: v => (only(v, CONTRACT) && dayOrNone(v.signed_on)
       && (v.signed_by == null || (typeof v.signed_by === 'string' && v.signed_by.trim() && v.signed_by.length <= 200))
       ? null : '{ signed_on, signed_by }: the day it was signed as YYYY-MM-DD and who signed it'),
+    payTerms: v => (only(v, PAY_TERMS) && TERMS.includes(v.terms)
+      && ['payer', 'note'].every(k => v[k] == null || (typeof v[k] === 'string' && v[k].trim() && v[k].length <= 200))
+      ? null : `{ terms, payer, note }: terms one of ${TERMS.join(', ')}, and who pays and a note in words`),
   };
 
   const FIELDS = [
@@ -3984,6 +3991,8 @@ const window = {};
     // A purchase order and a signed contract, rows of the Billing tile.
     { key: 'purchase_order', value: 'purchaseOrder', kind: 'billing' },
     { key: 'contract', value: 'contract', kind: 'billing' },
+    // The terms the owner approves a trip to run on before it is paid.
+    { key: 'pay_terms', value: 'payTerms', kind: 'billing' },
     // The places between the pickup and the drop-off; on a change, the opened leg's again.
     { key: 'stops', value: 'stops', kind: 'stops' },
     // Changes to a saved trip's stops, which only a change to a trip takes.

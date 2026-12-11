@@ -179,8 +179,9 @@ before a third party. A row past its first day leaves the list by itself.
   trip contacts, up to five, each go into their day's contacts on a split
   trip; the other day's are saved with the trip and named in the notice.
 - It cannot mark a trip paid, assign a bus or a driver, or upload, replace
-  or delete a document. A drafted PO or signed contract confirms a trip only
-  once Save writes it.
+  or delete a document. A drafted PO, signed contract or pay terms confirms
+  a trip only once Save writes it, and drafted pay terms only once the
+  owner saves them, as only the owner approves a trip to run unpaid.
 - An unopened draft is deleted after 14 days.
 
 ## Saving from Claude Code

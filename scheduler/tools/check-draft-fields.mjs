@@ -60,6 +60,10 @@ expect('a contract takes the day it was signed and who signed, and nothing else'
   [problems({ contract: { signed_on: '2027-01-05', signed_by: 'Pat Example' } }), problems({ contract: { signed_by: 'Pat Example' } }),
     problems({ contract: {} }).length, problems({ contract: { signed: true } }).length],
   [[], [], 1, 1]);
+expect('pay terms take after_trip or third_party, with who pays and a note, and nothing else',
+  [problems({ pay_terms: { terms: 'third_party', payer: 'Example Boosters', note: 'As on their last three trips' } }), problems({ pay_terms: { terms: 'after_trip' } }),
+    problems({ pay_terms: { terms: 'net_30' } }).length, problems({ pay_terms: { payer: 'Example Boosters' } }).length, problems({ pay_terms: { terms: 'after_trip', approved_by: 'x' } }).length],
+  [[], [], 1, 1, 1]);
 expect('a null value is refused, since a draft only fills', problems({ destination: null }), ['destination is words, up to 200 characters.']);
 
 // Every field names a kind the list knows, and a place the editor puts it.

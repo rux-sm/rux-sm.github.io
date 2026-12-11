@@ -4186,6 +4186,16 @@
     if (btn && !btn.disabled) assignBest(btn.dataset.fleetBest);
   });
 
+  /* The fuel card, turned on and off at the Assign tab's foot or by the Route
+     tab's offer: both tabs redraw, the Route tab's offer going with it. */
+  function setFuelCard(on) {
+    if (!editing || !!editing.fuelCard === on) return;
+    editing.fuelCard = on;
+    const focused = document.activeElement?.id;
+    drawFleet(focused === 'scheduler-f-fuelcard' ? focused : undefined);
+    refreshDirty();
+  }
+
   /* Draws the tab from the model. `focusId` names the control to focus after
      a redraw that replaced the one in use; while a vehicle's window is open,
      it redraws too, since its pickers and statuses call here. */
@@ -4231,6 +4241,12 @@
         panelFleet.appendChild(sec);
       });
     }
+    /* The trip's fuel card is asked at the tab's foot, after the vehicles, as
+       Route complete ends the Route tab: the card goes with the bus its driver
+       fills, and the Route tab offers one when the trip is long. */
+    const card = questionSwitch('scheduler-f-fuelcard', 'Fuel card', !!editing.fuelCard);
+    card.addEventListener('rux:toggle', e => setFuelCard(e.detail.on));
+    panelFleet.appendChild(section(null, card));
     if (vehicleEdit) drawVehicleFields(focusId);
     else if (focusId) document.getElementById(focusId)?.focus();
     // A bus added or taken off changes a rental line's quantity, and a partner's price the Billing summary.
@@ -8385,6 +8401,35 @@
   }
 
   const SWITCH_CHECK = '<svg class="rux--toggle__check" width="6px" height="5px" viewBox="0 0 6 5"><path d="M2.2 2.7L5 0 6 1 2.2 5 0 2.7 1 1.5z"/></svg>';
+  /* A yes-or-no question and its switch on one line, as a section heading and
+     its control are, the switch answering Yes or No. The question is a label
+     too, so a press on its words flips it; Design's form-controls.js flips
+     the switch and sends `rux:toggle`, which bubbles to the line. */
+  function questionSwitch(id, question, on, disabled = false) {
+    const toggle = el('div', `rux--toggle${disabled ? ' rux--toggle--disabled' : ''}`);
+    const button = el('button', 'rux--toggle__button');
+    Object.assign(button, { id, type: 'button', disabled });
+    button.setAttribute('role', 'switch');
+    button.setAttribute('aria-checked', String(on));
+    button.setAttribute('aria-labelledby', `${id}-l`);
+    const words = el('label', 'scheduler-panel-section__title', question);
+    words.htmlFor = id;
+    words.id = `${id}-l`;
+    const lab = el('label', 'rux--toggle__label');
+    lab.htmlFor = id;
+    const look = el('div', 'rux--toggle__appearance');
+    const knob = el('div', on ? 'rux--toggle__switch rux--toggle__switch--checked' : 'rux--toggle__switch');
+    knob.innerHTML = SWITCH_CHECK;
+    const text = el('span', 'rux--toggle__text', on ? 'Yes' : 'No');
+    Object.assign(text.dataset, { ruxOn: 'Yes', ruxOff: 'No' });
+    text.setAttribute('aria-hidden', 'true');
+    look.append(knob, text);
+    lab.appendChild(look);
+    toggle.append(button, lab);
+    const head = el('div', 'scheduler-panel-section__head');
+    head.append(words, toggle);
+    return head;
+  }
   /* Each tab's Done area is a switch, Route complete, with who turned it on
      and when under it, or what still holds it off: it turns on only once the
      route lacks nothing, and while on the route is locked. */
@@ -8398,33 +8443,9 @@
       const isOn = !!on[tab];
       const missing = isOn ? [] : lacks();
       const id = `scheduler-done-${tab}`;
-      const toggle = el('div', `rux--toggle${!isOn && missing.length ? ' rux--toggle--disabled' : ''}`);
-      const button = el('button', 'rux--toggle__button');
-      Object.assign(button, { id, type: 'button', disabled: !isOn && missing.length > 0 });
-      button.setAttribute('role', 'switch');
-      button.setAttribute('aria-checked', String(isOn));
-      button.setAttribute('aria-labelledby', `${id}-l`);
-      /* The question and its switch share one line, as a section heading and
-         its control do, the switch answering Yes or No; the question is a
-         label too, so a press on its words flips it. */
-      const question = el('label', 'scheduler-panel-section__title', `${label} complete`);
-      question.htmlFor = id;
-      question.id = `${id}-l`;
-      const lab = el('label', 'rux--toggle__label');
-      lab.htmlFor = id;
-      const look = el('div', 'rux--toggle__appearance');
-      const knob = el('div', isOn ? 'rux--toggle__switch rux--toggle__switch--checked' : 'rux--toggle__switch');
-      knob.innerHTML = SWITCH_CHECK;
-      const text = el('span', 'rux--toggle__text', isOn ? 'Yes' : 'No');
-      Object.assign(text.dataset, { ruxOn: 'Yes', ruxOff: 'No' });
-      text.setAttribute('aria-hidden', 'true');
-      look.append(knob, text);
-      lab.appendChild(look);
-      toggle.append(button, lab);
-      const head = el('div', 'scheduler-panel-section__head');
-      head.append(question, toggle);
-      // Design's form-controls.js flips the switch and says so; the mark follows it.
-      toggle.addEventListener('rux:toggle', e => markDone(tab, e.detail.on));
+      const head = questionSwitch(id, `${label} complete`, isOn, !isOn && missing.length > 0);
+      const button = head.querySelector('button');
+      head.addEventListener('rux:toggle', e => markDone(tab, e.detail.on));
       const d = editing.done[tab];
       /* A route with estimates in it says how many, once nothing is missing,
          so nobody reads it as every time confirmed. */
@@ -9895,8 +9916,6 @@
         }
         openTripForm({ form: 'driver-itinerary', layout: 'detailed', trip: editing.id, leg: r.routeId || r.leg }, routeMenu);
       };
-      // The fuel card is turned on and off here, and suggested over the stops.
-      const setFuelCard = on => { editing.fuelCard = on; drawTotals(); refreshDirty(); };
       /* Every drive of the leg on screen asked again, as picking its places
          again would: the yard's two and the list's, so a drive saved before
          the lookup changed is measured the way a new one is. Save stores
@@ -9909,7 +9928,8 @@
         toast('success', 'Drives measured again', 'Save keeps the new miles and times.');
       }
       /* A locked route keeps what only reads it and the office's own settings,
-         Route times and Fuel card limits; what would change the trip waits. */
+         Route times and Fuel card limits; what would change the trip waits.
+         The fuel card itself is the Assign tab's. */
       routeMenu.addEventListener('click', () => {
         const locked = routeLocked();
         openItemsMenu(routeMenu, [
@@ -9917,8 +9937,6 @@
           { label: 'Measure drives again', disabled: locked, run: measureAgain },
           { label: 'Route times', run: openRouteTimes },
           { label: 'Fuel card limits', run: openFuelLimits },
-          editing.fuelCard ? { label: 'Remove fuel card', disabled: locked, run: () => setFuelCard(false) }
-            : { label: 'Add fuel card', disabled: locked, run: () => setFuelCard(true) },
           // A route is added to or taken off a saved leg; see `openRoute`.
           ...(creating || !r.routeId ? [] : [
             { label: 'Add route', disabled: locked, run: () => whenSafe(addRoute) },
@@ -9927,10 +9945,8 @@
         ], 'Route actions');
       });
       /* Over the stops, only while there is something to do: the second
-         driver and fuel card notices. Under them, on a trip with a fuel card,
-         one quiet line saying so. */
+         driver and fuel card notices. */
       const routeNotes = el('div', 'rux--stack-vertical rux--stack-scale-4 scheduler-route-notes');
-      const fuelCardLine = el('div', 'scheduler-route-fuelcard');
       /* Each day heading by its place in the leg, from 0, so the figures can
          say on it that the day still needs its times. */
       let dayHeads = [];
@@ -10013,7 +10029,7 @@
         if (missed.length < changes.length) touch();
         return missed;
       };
-      stopsBody.append(routeNotes, stopsList.list, listNote, fuelCardLine);
+      stopsBody.append(routeNotes, stopsList.list, listNote);
 
       /* A stop with no point on the map, a restroom break on the road, is
          passed over: the drive is measured from the place before it to the
@@ -10629,8 +10645,7 @@
           head.querySelector('.scheduler-route-day__times').replaceChildren(...(words ? [warnLine(words)] : []));
         });
 
-        /* The fuel card: past the office's miles or days, the offer to add
-           one; a trip with one says so in a quiet line. */
+        // The fuel card: past the office's miles or days, the offer to add one.
         const notes = [];
         const { legMiles, legDays } = fig;
         const past = legMiles > fuelLimits.miles || legDays > fuelLimits.days;
@@ -10683,8 +10698,6 @@
             : notice('warning', 'Second driver', `At ${why}${fig.stretches > 1 ? ' between rests' : ''}, this trip needs a second driver.${some}`, coDriver));
         }
         routeNotes.replaceChildren(...notes);
-        fuelCardLine.replaceChildren(...(editing?.fuelCard
-          ? [svgUse(requirementIcon('fuelCard'), '16', '0 0 32 32'), el('span', null, requirementLabel('fuelCard'))] : []));
       }
 
       // The list has no title: its days head it, and a split trip's leg switch names the leg.

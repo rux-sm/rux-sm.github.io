@@ -6981,19 +6981,8 @@ html[data-scheduler-takeover] {
 .scheduler-route-wait__mark { display: inline-flex; margin-inline-end: var(--rux-spacing-02); vertical-align: text-bottom; }
 .scheduler-route-wait__mark > svg { fill: var(--rux-icon-secondary); }
 .scheduler-route-stops .scheduler-item__meta { display: none; }
-/* Over the stops, the notices, and under them the fuel card's line, each gone while empty. */
-.scheduler-route-notes:empty,
-.scheduler-route-fuelcard:empty { display: none; }
-/* A trip with a fuel card says so in one quiet line: the card, then its name. */
-.scheduler-route-fuelcard {
-  display: flex;
-  align-items: center;
-  gap: var(--rux-spacing-03);
-  color: var(--rux-text-secondary);
-  font-size: var(--rux-label-01-font-size);
-  line-height: var(--rux-label-01-line-height);
-  letter-spacing: var(--rux-label-01-letter-spacing);
-}
+/* Over the stops, the notices, gone while there are none. */
+.scheduler-route-notes:empty { display: none; }
 
 /* ── The Assign tab's vehicles ──
    A tile per vehicle, as a Route stop is: its number and the vehicle on the

@@ -187,15 +187,16 @@
           </div>
         </div>
 
-        <!-- The Library's panes, one height: the save's profile, then the
-             save's boxes and the bank's. -->
-        <div class="games-library games-library--mac games-library--no-game" id="games-library" aria-busy="true">
-          <div class="games-body" id="games-pk-body">
-            <!-- The profile of the save open: a field naming its game and
-                 save, whose menu lists every save to open, and under it the
-                 trainer, the player and the trainer's facts, the party,
-                 a box of six slots, and the badges. Under 56rem it is the
-                 field and the party, over the boxes. -->
+        <!-- The Library's panes, as wide as they need and no wider, in the
+             middle of the window: the save's profile across the top, then
+             the save's box, the bank's and the Pokémon picked. -->
+        <div class="games-library games-library--mac games-library--no-game games-pk-library" id="games-library" aria-busy="true">
+          <div class="games-body games-pk-body" id="games-pk-body">
+            <!-- The profile of the save open, a band across the top: a
+                 field naming its game and save, whose menu lists every
+                 save to open; the trainer, the player beside the trainer's
+                 facts; the party, a box of six slots; and the badges.
+                 Under 56rem it is the field over the party. -->
             <section class="games-picker games-pk-profile" aria-labelledby="games-pk-profile-h">
               <h2 class="rux--visually-hidden" id="games-pk-profile-h">Trainer</h2>
               <button type="button" class="games-pk-pick" id="games-pk-pick" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu" hidden>
@@ -203,23 +204,24 @@
                 <span class="games-pk-pick__words"><span class="games-pk-pick__game" id="games-pk-pick-game"></span><span class="games-pk-pick__save" id="games-pk-pick-save"></span></span>
                 <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-chevron--down"/></svg>
               </button>
-              <div class="games-pk-profile__trainer" id="games-pk-trainer"></div>
+              <div class="games-pk-profile__trainer games-pk-profile__who" id="games-pk-trainer"></div>
               <section class="games-pk-party" id="games-pk-party" aria-labelledby="games-pk-party-h" hidden>
                 <h3 class="games-pk-profile__h" id="games-pk-party-h"><span>Party</span><span class="games-pk-box__count" id="games-pk-party-count"></span></h3>
                 <ul class="games-pk-party__grid" role="list" id="games-pk-party-grid" aria-labelledby="games-pk-party-h"></ul>
               </section>
               <div class="games-pk-profile__trainer" id="games-pk-badges"></div>
             </section>
-            <!-- One strip across the top for the Pokémon picked, wherever
-                 it is, then two panes of one width, the chosen save's and
-                 the chosen bank's, each a box at a time. -->
+            <!-- The Pokémon picked, wherever it is, and two panes of one
+                 width, the chosen save's and the chosen bank's, each a box
+                 at a time. From 87.5rem the Pokémon is a pane of its own
+                 beside the bank's; under that a strip across the top. -->
             <section class="games-games games-pk-panes" aria-labelledby="games-pk-boxes-h">
               <h2 class="rux--visually-hidden" id="games-pk-boxes-h">Boxes</h2>
               <div class="games-games__scroll">
                 <p class="games-games__words games-pk-words" id="games-pk-words" role="status"></p>
                 <div class="games-pk-boxes" id="games-pk-boxes" hidden>
                   <div class="games-pk-strip" id="games-pk-strip">
-                    <!-- The Pokémon picked, in the strip: its
+                    <!-- The Pokémon picked, in its pane: its
                          picture, its name and level with Edit, Copy Showdown
                          set and Save as a file beside it, whether the games
                          accept it, its facts and its moves. In a living
@@ -265,11 +267,11 @@
                     <div class="games-pk-box__head">
                       <h3 class="games-pk-box__owner" id="games-pk-save-owner"></h3>
                       <div class="games-pk-box__nav">
-                        <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-pk-save-before" aria-label="Save's box before" title="Box before"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--left"/></svg></button>
+                        <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="games-pk-save-before" aria-label="Save's box before" title="Box before"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--left"/></svg></button>
                         <button type="button" class="games-pk-owner games-pk-box__jump" id="games-pk-save-jump" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu" title="Go to a box"><span class="games-pk-box__name" id="games-pk-save-name" aria-live="polite"></span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-chevron--down"/></svg></button>
-                        <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-pk-save-after" aria-label="Save's box after" title="Box after"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg></button>
+                        <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="games-pk-save-after" aria-label="Save's box after" title="Box after"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg></button>
                       </div>
-                      <div class="games-pk-box__end"><span class="games-pk-box__count" id="games-pk-save-count"></span><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-pk-save-more" data-rux-end aria-label="Save's box options" title="Options" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button></div>
+                      <div class="games-pk-box__end"><span class="games-pk-box__count" id="games-pk-save-count"></span><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="games-pk-save-more" data-rux-end aria-label="Save's box options" title="Options" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button></div>
                     </div>
                     <ul class="games-pk-box__grid" role="list" id="games-pk-save-grid" aria-labelledby="games-pk-save-name"></ul>
                   </section>
@@ -277,11 +279,11 @@
                     <div class="games-pk-box__head">
                       <h3 class="games-pk-box__owner"><button type="button" class="games-pk-owner" id="games-pk-bank-pick" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu"><span class="games-pk-owner__name" id="games-pk-bank-owner"></span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-chevron--down"/></svg></button></h3>
                       <div class="games-pk-box__nav">
-                        <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-pk-bank-before" aria-label="Bank's box before" title="Box before"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--left"/></svg></button>
+                        <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="games-pk-bank-before" aria-label="Bank's box before" title="Box before"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--left"/></svg></button>
                         <button type="button" class="games-pk-owner games-pk-box__jump" id="games-pk-bank-jump" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu" title="Go to a box"><span class="games-pk-box__name" id="games-pk-bank-name" aria-live="polite"></span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-chevron--down"/></svg></button>
-                        <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-pk-bank-after" aria-label="Bank's box after" title="Box after"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg></button>
+                        <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="games-pk-bank-after" aria-label="Bank's box after" title="Box after"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--right"/></svg></button>
                       </div>
-                      <div class="games-pk-box__end"><span class="games-pk-box__count" id="games-pk-bank-count"></span><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-pk-bank-more" data-rux-end aria-label="Bank's box options" title="Options" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button></div>
+                      <div class="games-pk-box__end"><span class="games-pk-box__count" id="games-pk-bank-count"></span><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="games-pk-bank-more" data-rux-end aria-label="Bank's box options" title="Options" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button></div>
                     </div>
                     <ul class="games-pk-box__grid" role="list" id="games-pk-bank-grid" aria-labelledby="games-pk-bank-name"></ul>
                   </section>

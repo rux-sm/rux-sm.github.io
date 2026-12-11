@@ -513,7 +513,8 @@
     if (chosen) {
       const s = saveChanges();
       const newInSave = new Set([...s.added, ...s.moved, ...s.edits].map(x => `${x.box}/${x.slot}`));
-      drawBox('save', chosen.info.boxes[stop], titleOf(chosen), (p, n) => newInSave.has(`${stop}/${n}`));
+      // The profile names the save, so the box's head names its game alone.
+      drawBox('save', chosen.info.boxes[stop], chosen.game, (p, n) => newInSave.has(`${stop}/${n}`));
       $('games-pk-party-count').textContent = `${shown.party.filter(Boolean).length} of ${shown.party.length}`;
       $('games-pk-party-grid').replaceChildren(...shown.party.map((p, n) => slotOf('party', p, n, newInSave.has(`${PARTY}/${n}`))));
     }
@@ -1240,20 +1241,25 @@
   // THE BAR AT THE FOOT: the save's name over what waits, or its trainer
   // and the time played.
   // THE BAR AT THE FOOT names what its tools act on: the Pokémon chosen,
-  // its picture and where it is, or how many are chosen; Save says how
+  // its picture and where it is, or how many are chosen, or the Pokémon an
+  // empty living dex slot waits for, greyed as in its slot; Save says how
   // many changes it writes.
-  let footFor = null;     // the Pokémon whose picture the bar shows
+  let footFor = null;     // the Pokémon whose picture the bar shows, or the slot awaited
   const whereOf = at => (at.side === 'bank' ? `${bank.name} · ${bank.boxes[bankBox]}`
     : `${titleOf(chosen)} · ${at.side === 'party' ? 'Party' : chosen.info.boxes[stop]}`);
   function drawFoot(c) {
     const p = picked && pokemonAt(picked);
+    const waits = awaited ? slotsOfDex(bank)[awaited.at] : null;
     const many = chosenSlots().length;
-    if (p !== footFor) {
-      footFor = p;
-      $('games-foot-logo').replaceChildren(...(p ? [face(p, () => icon('#m-pets', 20))] : []));
+    const art = waits ?? p;
+    if (art !== footFor) {
+      footFor = art;
+      $('games-foot-logo').replaceChildren(...(waits ? [face({ ...waits, form: waits.form ?? 0, shiny: bank.dex.shiny }, () => icon('#m-pets', 20))]
+        : p ? [face(p, () => icon('#m-pets', 20))] : []));
     }
-    $('games-foot-name').textContent = !p ? (chosen ? titleOf(chosen) : bank.name) : many > 1 ? `${many} chosen` : nameOf(p);
-    $('games-foot-by').textContent = said ?? (p ? whereOf(picked) : '');
+    $('games-foot-logo').classList.toggle('games-pk-foot--awaited', Boolean(waits));
+    $('games-foot-name').textContent = waits ? slotName(waits) : !p ? (chosen ? titleOf(chosen) : bank.name) : many > 1 ? `${many} chosen` : nameOf(p);
+    $('games-foot-by').textContent = said ?? (waits ? `${bank.name} · ${bank.boxes[bankBox]} · not held yet` : p ? whereOf(picked) : '');
     const n = c.lines.length;
     $('games-pk-save').textContent = n ? `Save ${n} change${n === 1 ? '' : 's'}` : 'Save';
     $('games-pk-save').disabled = busy || !c.dirty;

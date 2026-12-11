@@ -51,38 +51,40 @@ stood being kept first.
   is written to it.
 - **Nothing is reverse engineered.** PKSM, PKHeX and OpenHome are open
   source under GPL 3, and PKSM's own engine is a C++ copy of PKHeX's.
-- **The page is the open save's profile and two panes of one width,** the
-  save's box and the bank's, so a slot on one side matches one on the
-  other. The three stand one height, down to the bar at the foot. Under
-  56rem the profile is its field and party, across the top, and the save's
+- **The page is only as wide as its panes, in the window's middle,** so
+  no slot or picture is stretched: the open save's profile in a band
+  across the top, then two panes of one width, the save's box and the
+  bank's, so a slot on one side matches one on the other, then the
+  Pokémon's pane, 85.5rem in all. Between 56rem and 87.5rem the Pokémon is
+  a strip of one fixed height across the two boxes instead, so neither box
+  moves. Under 56rem the profile is its field and party, and the save's
   pane stands over the bank's.
-- **One strip of one fixed height runs across both panes,** so neither box
-  moves and no strip stands empty: the Pokémon picked, wherever it is, else
-  a line asking for one. It
-  holds the picture, name and level, whether the games accept it, nature,
+- **The Pokémon's pane shows the Pokémon picked,** wherever it is, else a
+  line asking for one, so the facts read down one column beside the
+  boxes. It holds the picture, name and level, whether the games accept it, nature,
   ability, trainer, met, from and kept from, and the four moves, with
   Edit, Copy Showdown set and Save as a file as icon buttons by the name.
   In a living dex its species' forms stand in place of met, from and
   moves, and an empty slot shows where to find the Pokémon it waits for.
-- **Edit and learning a move are dialogs** from the strip, because their
-  fields do not fit it.
-- **The left pane is the open save's profile,** because the page works in
-  one save at a time. At its top a field shows the game's cover beside its
+- **Edit and learning a move are dialogs** from the Pokémon's pane,
+  because their fields do not fit it.
+- **The band is the open save's profile,** because the page works in
+  one save at a time. At its start a field shows the game's cover beside its
   name over the save's, and its menu lists the saves of every main Pokémon
   game in the Library, in the order the games came out, the order of
   `CODES` in `games/pokemon/app.js`, the one open ticked. A game's saves are
   the one in use, then the cards out, newest first, read through `R.data`
   because `R.carry` is only there with a helper; a card in the bin is not
   listed, a game with no save is left out, and a save the engine cannot
-  read is listed and cannot be chosen. Under the field stand the trainer,
-  the party, two rows of three slots, and the badges.
+  read is listed and cannot be chosen. Beside the field stand the trainer,
+  the party, a row of six slots of a box slot's size, and the badges.
 - **A save that is out opens where it is,** its files under `cards/<id>/`
   read and written by the page, so the save in use is not touched and it
   works on a phone. Save keeps it as it stood among its copies before
   writing it; the save in use is kept as a card of its own.
 - **On a phone the profile is its field and the party in one row,** so the
-  boxes start near the top, and the strip shows the trainer until a
-  Pokémon is picked.
+  boxes start near the top, and the Pokémon's strip shows the trainer
+  until a Pokémon is picked.
 - **The banks and living dexes are the bank pane's,** because they are the
   account's own storage: the bank's name at the head of its box is a field
   whose menu lists the banks, then the living dexes, then New bank.
@@ -108,7 +110,8 @@ stood being kept first.
   would not accept has the warning mark at its corner, a bank's Pokémon
   the open save cannot take is faded with the block mark at its other
   corner, as Pokémon HOME marks one, and one moved since the last Save a
-  dot. A box's head names whose it is, its name between two arrows, and
+  dot. A box's head names whose it is, the save's head its game alone
+  since the profile names the save, its name between two arrows, and
   how many it holds; the name is a field whose menu lists that side's
   boxes with how many each holds, so any box is one choice away.
 - **The party is the profile's,** because it is the trainer's own six and
@@ -116,7 +119,8 @@ stood being kept first.
   between it and either box as between the boxes.
 - **The bar at the foot names what its tools act on,** since the profile
   already shows the trainer: the chosen Pokémon's picture and name over
-  where it is, or how many are chosen; Save in the middle, saying how many
+  where it is, or how many are chosen, or the Pokémon an empty living dex
+  slot waits for, greyed; Save in the middle, saying how many
   changes it writes; and at its end Move, Trade, Duplicate, Release and
   Find. A box's own options are at the end of its head.
 - **Several Pokémon are chosen with ⌘, Ctrl or Shift held,** and move
@@ -176,7 +180,7 @@ stood being kept first.
   Save writes, and a bank always has an empty box after its last one in
   use.
 - **Each Pokémon shows whether the games would accept it,** from PKHeX's
-  legality check, as a mark on its slot and the reasons in its strip.
+  legality check, as a mark on its slot and the reasons in its pane.
 - **What is built, in this order:**
 
   | Build | What it holds | PKSM | PKHeX |
@@ -190,7 +194,7 @@ stood being kept first.
   | 4 | A living dex bank for each generation | none | none |
   | 4 | A trade between two of the account's saves | none | none |
 
-- **A Pokémon is edited in a dialog from Edit in its strip:** Done sets
+- **A Pokémon is edited in a dialog from Edit in its pane:** Done sets
   the fields on the save, and Save writes them with the rest.
 - **An edit may make a Pokémon the games would not accept.** The fields
   offer what the games allow where PKHeX can tell, such as the moves it can
@@ -204,11 +208,11 @@ stood being kept first.
 - **The trainer, the Pokédex and event gifts are a save box's options
   too,** each a dialog set on the save at Done; a gift, a Showdown set or
   a Pokémon file goes to the first empty slot of the box shown, by the
-  games' own route, and the strip copies a Pokémon's set or keeps its file.
-- **The profile holds the trainer** under its field: the player, then
+  games' own route, and the Pokémon's pane copies a Pokémon's set or keeps its file.
+- **The profile holds the trainer** beside its field: the player, then
   name and gender, ID, time played, money and the Pokédex's caught and
   seen counts, then each badge's picture, earned or greyed, four a row,
-  with how many are earned. The secret ID is left out, because no
+  with how many are earned, a game of sixteen eight a row. The secret ID is left out, because no
   game shows it. Money, badges and the Pokédex counts come from the
   engine's `Card`, not worked out in the page.
 - **The player walks where the game's own walking picture is known,**
@@ -282,8 +286,8 @@ stood being kept first.
 - **A Pokémon let go anywhere in a living dex goes to its own slot,** the
   first its kind gives it, any form or gender where those switches are
   off; where that slot is taken it is refused, and the page says what
-  holds it. With Forms off, the bank's strip lists the forms held and missing.
-- **An empty slot shows the Pokémon it waits for, greyed,** and the strip
+  holds it. With Forms off, the Pokémon's pane lists the forms held and missing.
+- **An empty slot shows the Pokémon it waits for, greyed,** and its pane
   says which of the account's games give it, and where, from PKHeX's
   encounter lists. The head says how many count, such as 142 of 151.
 - **A bank row says whether it is a living dex,** by its
@@ -325,7 +329,7 @@ stood being kept first.
   waits for Save like any move, and Save writes the one save.
 - **A clone is Duplicate, then a trade from the bank,** so each game keeps
   its own and gets the other's without a third kind of trade.
-- **A move a Pokémon learns as it evolves is offered from its strip** after
+- **A move a Pokémon learns as it evolves is offered from its pane** after
   the trade, as the game asks; left alone, it is not learned, as when the
   game's prompt is declined.
 - **A trade is proved on copies of real saves before it is offered,** each

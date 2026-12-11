@@ -4458,8 +4458,9 @@
           : twoWaySplit(trip) ? fileLegName(trip, place.legId).toLowerCase() : fileLegName(trip, place.legId)}`,
       run: () => moveFrom(trip, doc, place),
     })) : [];
-    // Read the PO, for someone with a Claude key, to fill Billing from the file again.
-    const reads = doc.label === 'PO' && readerKnown ? [{ label: 'Read the PO', run: () => readPo(trip.id, doc) }] : [];
+    // Read the PO or the itinerary, for someone with a Claude key, to fill the editor from the file again.
+    const paper = PAPERS[doc.label];
+    const reads = paper && readerKnown ? [{ label: `Read the ${paper.name}`, run: () => readFile(trip.id, doc) }] : [];
     const li = listRow({
       name: docTypeName(doc),
       tag: previous ? (legged ? { ...PREVIOUS_TAG, title: `An earlier itinerary for ${filePlacePhrase(trip, on)}` } : PREVIOUS_TAG)
@@ -18081,27 +18082,35 @@
     await refreshDocuments(tripId);
     const trip = legId ? shapedTrip(tripId) : null;
     toast('success', `${file.name} was added ${trip ? `for ${filePlacePhrase(trip, { legId, routeId })}` : 'to the trip'}.`);
-    if (label === 'PO' && (await readerOn())) readPo(tripId, doc, true);
+    if (PAPERS[label] && (await readerOn())) readFile(tripId, doc, true);
     return true;
   }
 
-  /* READING A PO, by the trip-file-reader Edge Function with the reader's own
-     Claude key or else the company's, both linked in Settings. Uploading a PO
-     reads it at once for someone with a key, and Read the PO on the file's
-     menu reads one again. What it found is laid on Billing as a draft's
-     purchase order is, marked to check, with a note where the PO's customer
-     is not the trip's, and only Save writes it. A PO uploaded where its trip
-     is not open, as from the bar menu, opens the trip on Billing. A new trip's
-     files go up with its first Save and are not read; Read the PO reads one. */
+  /* READING A PO OR AN ITINERARY, by the trip-file-reader Edge Function
+     with the reader's own Claude key or else the company's, both linked in
+     Settings. Uploading one reads it at once for someone with a key, and Read
+     on the file's menu reads one again. What it found is laid in as a
+     draft's fields are, marked to check, and only Save writes it: a PO on
+     Billing, with a note where its customer is not the trip's, and an
+     itinerary on the Route tab of the leg and route it was handed, its stops
+     replacing the leg's after the editor asks. A paper uploaded where its trip
+     is not open, as from the bar menu, opens the trip on that tab. A new
+     trip's files go up with its first Save and are not read; Read reads one. */
+  const PAPERS = {
+    PO: { name: 'PO', tab: 'billing', lay: answer => layPoReading(answer),
+      done: ['The PO is filled in', 'Check the marked fields on Billing, then Save.'] },
+    Itinerary: { name: 'itinerary', tab: 'route', lay: answer => layItineraryReading(answer),
+      done: ['The route is filled in', 'Check the marked stops and times on Route, then Save.'] },
+  };
   const READ_FAILED = {
-    'no-key': ['No Claude key is linked', 'Link one in Settings, on the Office tab.'],
-    'key-refused': ['Claude refused the linked key', 'Link it again in Settings, on the Office tab.'],
-    'no-credit': ['The Claude key has no credit left', 'Add credit in the Claude Console, then read the PO again from its menu on the Files tab.'],
-    declined: ['Claude would not read this PO', 'Type its number and amount by hand.'],
-    unreadable: ["The PO couldn't be read", 'Type its number and amount by hand.'],
-    'not-pdf': ['Only a PDF can be read', 'Export the PO as a PDF and upload it again.'],
-    'too-big': ['The PO is over 32 MB', 'Type its number and amount by hand.'],
-    unavailable: ["Claude couldn't be reached", 'Read the PO again from its menu on the Files tab.'],
+    'no-key': () => ['No Claude key is linked', 'Link one in Settings, on the Office tab.'],
+    'key-refused': () => ['Claude refused the linked key', 'Link it again in Settings, on the Office tab.'],
+    'no-credit': name => ['The Claude key has no credit left', `Add credit in the Claude Console, then read the ${name} again from its menu on the Files tab.`],
+    declined: name => [`Claude would not read this ${name}`, 'Fill it in by hand.'],
+    unreadable: name => [`The ${name} couldn't be read`, 'Fill it in by hand.'],
+    'not-pdf': name => ['Only a PDF can be read', `Export the ${name} as a PDF and upload it again.`],
+    'too-big': name => [`The ${name} is over 32 MB`, 'Fill it in by hand.'],
+    unavailable: name => ["Claude couldn't be reached", `Read the ${name} again from its menu on the Files tab.`],
   };
   // Whether this person has a key to read with, their own or the company's, asked once a page.
   let readerAsked = null;
@@ -18129,13 +18138,14 @@
     } catch { return { error: 'unavailable' }; }
   }
 
-  /* Whether two customer names share a word that names the customer rather
-     than its kind, so McAllen ISD and McAllen Independent School District are
-     one, and a name with no such word is not doubted. */
+  /* Whether two names on a paper and a trip share a word that names the
+     customer or place rather than its kind, so McAllen ISD and McAllen
+     Independent School District are one, and a name with no such word is not
+     doubted. */
   const KIND_WORDS = new Set(['school', 'schools', 'district', 'independent', 'consolidated', 'high', 'middle', 'elementary',
     'academy', 'college', 'university', 'church', 'company', 'inc', 'llc', 'the', 'and', 'isd', 'cisd']);
   const nameWords = text => new Set(folded(text).split(/[^a-z0-9]+/).filter(w => w.length > 2 && !KIND_WORDS.has(w)));
-  function sameCustomer(a, b) {
+  function namesAgree(a, b) {
     const one = nameWords(a);
     const two = nameWords(b);
     return !one.size || !two.size || [...one].some(w => two.has(w));
@@ -18143,11 +18153,9 @@
 
   // A PO's reading onto Billing, with the notice above it.
   async function layPoReading(answer) {
-    const tab = document.getElementById('scheduler-tab-billing');
-    if (tab && tab.getAttribute('aria-selected') !== 'true') window.Rux?.tabs?.select?.(tab.closest('[role="tablist"]'), tab);
     const result = await applyDraft({ purchase_order: answer.purchase_order }, true);
     const onTrip = document.getElementById(DRAFT_CONTROLS.customer?.id)?.value.trim();
-    if (answer.customer && onTrip && !sameCustomer(answer.customer, onTrip)) {
+    if (answer.customer && onTrip && !namesAgree(answer.customer, onTrip)) {
       result.said.push(`The PO is from ${answer.customer}, and this trip's customer is ${onTrip}. Check it is this trip's PO.`);
     }
     const { ref, amount } = answer.purchase_order;
@@ -18155,24 +18163,78 @@
     draftNotice(answer.notes, result, false, document.getElementById('scheduler-panel-billing'));
   }
 
-  /* Reads a trip's stored PO and lays it on Billing, opening the trip first
-     when `open` and it is not the one open. A reading that comes back after
-     the trip has closed is not laid anywhere. */
-  async function readPo(tripId, doc, open = false) {
-    if (open && (editing?.id !== tripId || panelEl.hidden)) goToTrip(tripId, panelIndex.trips.get(tripId)?.start_date);
-    toast('working', 'Reading the PO…');
+  /* An itinerary's reading onto the Route tab, with the notice above it.
+     The pickup and the place the group is let off fill the route only where
+     it has none; a different one on the paper is said, as is a first day
+     that is not the leg's, and the office decides. */
+  async function layItineraryReading(answer) {
+    const r = editing.route;
+    const fields = { ...answer.fields };
+    const said = [];
+    const where = p => [p.name, p.address].filter(Boolean).join(', ');
+    if (answer.pickup) {
+      const had = r?.pickupPlace;
+      if (!had?.name && !had?.address) {
+        if (answer.pickup.name) fields.pickup_location = answer.pickup.name;
+        if (answer.pickup.address || answer.pickup.name) fields.pickup_address = answer.pickup.address || answer.pickup.name;
+      } else if (!namesAgree(where(answer.pickup), where(had))) {
+        said.push(`The itinerary picks up at ${where(answer.pickup)}, and this route picks up at ${where(had)}. Check which is right.`);
+      }
+    }
+    if (answer.end) {
+      const had = r?.dropPlace;
+      if (wayNow() === 'round_trip') {
+        said.push(`The itinerary lets the group off at ${where(answer.end)}, not back where it was picked up. Check the leg's Way.`);
+      } else if (!had?.name && !had?.address) {
+        if (answer.end.name) fields.dropoff_location = answer.end.name;
+        if (answer.end.address || answer.end.name) fields.dropoff_address = answer.end.address || answer.end.name;
+      } else if (!namesAgree(where(answer.end), where(had))) {
+        said.push(`The itinerary ends at ${where(answer.end)}, and this route ends at ${where(had)}. Check which is right.`);
+      }
+    }
+    const from = legDaysNow(r?.leg)?.from;
+    if (answer.day && from && answer.day !== from) {
+      said.push(`The itinerary starts ${legDay(answer.day)}, and this leg starts ${legDay(from)}. Check the leg's days.`);
+    }
+    const result = await applyDraft(fields, true);
+    result.said.push(...said);
+    if (!Object.keys(answer.fields).length) result.said.push('No stops or times were found on it. Fill the route in by hand.');
+    draftNotice(answer.notes, result, false, document.getElementById('scheduler-panel-route'));
+  }
+
+  /* Reads a trip's stored PO or itinerary and lays it on its tab, opening the
+     trip first when `open` and it is not the one open, on the itinerary's
+     leg. An itinerary handed a leg or route not on screen is not laid, and
+     the toast says where to read it. A reading that comes back after the trip
+     has closed is not laid anywhere. */
+  async function readFile(tripId, doc, open = false) {
+    const paper = PAPERS[doc.label];
+    if (!paper) return;
+    if (open && (editing?.id !== tripId || panelEl.hidden)) {
+      goToTrip(tripId, panelIndex.trips.get(tripId)?.start_date, { leg: doc.leg_id ?? null });
+    }
+    toast('working', `Reading the ${paper.name}…`);
     const got = await readPaper(doc.id);
     if (editing?.id !== tripId || panelEl.hidden) {
-      toast('info', 'The PO was read after its trip closed', 'Open the trip and read it from its menu on the Files tab.');
+      toast('info', `The ${paper.name} was read after its trip closed`, 'Open the trip and read it from its menu on the Files tab.');
       return;
     }
     if (got.error) {
-      const [title, more] = READ_FAILED[got.error] ?? READ_FAILED.unavailable;
+      const [title, more] = (READ_FAILED[got.error] ?? READ_FAILED.unavailable)(paper.name);
       toast('error', title, more);
       return;
     }
-    await layPoReading(got.data);
-    toast('success', 'The PO is filled in', 'Check the marked fields on Billing, then Save.');
+    const r = editing.route;
+    if ((doc.leg_id && String(doc.leg_id) !== String(r?.leg)) || (doc.route_id && String(doc.route_id) !== String(r?.routeId ?? ''))) {
+      const trip = shapedTrip(tripId);
+      toast('info', `The itinerary is for ${filePlacePhrase(trip, { legId: doc.leg_id, routeId: doc.route_id })}`,
+        'Open that from its bar, then read the itinerary from its menu on the Files tab.');
+      return;
+    }
+    const tab = document.getElementById(`scheduler-tab-${paper.tab}`);
+    if (tab && tab.getAttribute('aria-selected') !== 'true') window.Rux?.tabs?.select?.(tab.closest('[role="tablist"]'), tab);
+    await paper.lay(got.data);
+    toast('success', ...paper.done);
   }
 
   function replaceFrom(tripId, old) {

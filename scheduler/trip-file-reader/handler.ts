@@ -2,7 +2,7 @@
 // Edge runtime and under Node, where scheduler/tools/check-trip-file-reader.mjs
 // sends it a stand-in table and a stand-in Claude API. It keeps the Claude API
 // keys that turn on reading a trip's files, by the Settings page's Claude tile,
-// and reads a trip's PO with them for the trip editor.
+// and reads a trip's PO or itinerary with them for the trip editor.
 //
 // TWO KINDS OF KEY: the company's, a row with no `user_id`, which everyone at
 // the company reads with, and a person's own, a row with their `user_id`,
@@ -20,9 +20,13 @@
 // A READING takes a stored file's `trip_documents` id, fetches the file as
 // the caller, so it opens only what they could, and sends it to the Claude API
 // with the caller's own key or else the company's. A PO answers its number,
-// date, amount and the customer it is made out to, each null where the paper
-// does not say, and a note of what it leaves unclear. It writes nothing: the
-// editor lays the answer in to check, and its Save is the only writer.
+// date, amount and the customer it is made out to; an itinerary answers where
+// the group is picked up and when it leaves, the places the bus takes it in
+// order with each one's day and times, where and when it is let off at the
+// end, the headcount and the day-of contacts, in the fields a draft carries.
+// Each is null where the paper does not say, with a note of what it leaves
+// unclear. It writes nothing: the editor lays the answer in to check, and its
+// Save is the only writer.
 
 // The pages that ask: the site, and its log-in preview.
 export const ORIGINS = new Set([
@@ -55,9 +59,19 @@ export type Checked = 'ok' | 'refused' | 'no-model' | 'unavailable'
 
 // What a PO says, as the Claude API answers it.
 export type PoRead = { ref: string | null; date: string | null; amount: number | null; customer: string | null; notes: string | null }
+// A place on an itinerary, as the Claude API answers it.
+export type StopRead = { name: string | null; address: string | null; arrive: string | null; leave: string | null; date: string | null; leave_date: string | null }
+// What an itinerary says, as the Claude API answers it, with an empty string or 0 for what it does not say.
+export type ItineraryRead = {
+  day: string | null; pickup_name: string | null; pickup_address: string | null; departure_time: string | null
+  stops: StopRead[]; end_name: string | null; end_address: string | null; return_time: string | null
+  passengers: number | null; contacts: { name: string | null; phone: string | null }[]; notes: string | null
+}
+// The papers a reading takes, by their Files tab label.
+export const KINDS: Record<string, 'po' | 'itinerary'> = { PO: 'po', Itinerary: 'itinerary' }
 // A reading, or why there is none: the key refused, no credit left on it,
 // the API declined the paper, its answer could not be read, or not reached.
-export type Read = { ok: PoRead } | { error: 'key-refused' | 'no-credit' | 'declined' | 'unreadable' | 'unavailable' }
+export type Read = { ok: unknown } | { error: 'key-refused' | 'no-credit' | 'declined' | 'unreadable' | 'unavailable' }
 
 export type Deps = {
   // The caller's account id and display name when it is staff, or null.
@@ -71,8 +85,8 @@ export type Deps = {
   check(key: string): Promise<Checked>
   // A stored file's label and bytes, fetched as the caller, or null.
   document(id: string): Promise<{ label: string; bytes: Uint8Array } | null>
-  // The Claude API's reading of a PO with `key`.
-  readPo(key: string, pdf: Uint8Array): Promise<Read>
+  // The Claude API's reading of a paper of that kind with `key`.
+  read(key: string, kind: 'po' | 'itinerary', pdf: Uint8Array): Promise<Read>
 }
 
 function headers(origin: string | null): Record<string, string> {
@@ -105,16 +119,59 @@ export function isPdf(bytes: Uint8Array): boolean {
   return bytes.length > 5 && String.fromCharCode(...bytes.slice(0, 5)) === '%PDF-'
 }
 
+const words = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null)
+const day = (v: unknown) => (typeof v === 'string' && DAY.test(v) && !Number.isNaN(Date.parse(v))
+  && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v ? v : null)
+// A time of day as HH:MM on a 24-hour clock, or null.
+const clock = (v: unknown) => {
+  const m = typeof v === 'string' ? /^(\d{1,2}):(\d{2})$/.exec(v.trim()) : null
+  return m && Number(m[1]) < 24 && Number(m[2]) < 60 ? `${m[1].padStart(2, '0')}:${m[2]}` : null
+}
+const PHONE = /^[\d\s()+.\-x]{7,30}$/
+
 // The answer kept to its shape: a day as YYYY-MM-DD, an amount of money, and short words.
 export function cleanPo(read: PoRead) {
-  const words = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null)
   const amount = typeof read.amount === 'number' && Number.isFinite(read.amount) && read.amount >= 0
     ? Math.round(read.amount * 100) / 100 : null
-  const date = typeof read.date === 'string' && DAY.test(read.date) && !Number.isNaN(Date.parse(read.date)) ? read.date : null
+  const date = day(read.date)
   return {
     purchase_order: { ref: words(read.ref, 100), date, amount },
     customer: words(read.customer, 200),
     notes: words(read.notes, 500),
+  }
+}
+
+/* An itinerary kept to the shape a draft's fields take, as draft-fields.js
+   checks them: times HH:MM, days YYYY-MM-DD, up to 30 stops each with a name
+   or an address, up to 5 contacts each with a name, and a headcount of 1 to
+   1000. The pickup and the place the group is let off come apart from the
+   fields, since the editor fills them only where the leg has none. */
+export function cleanItinerary(read: ItineraryRead) {
+  const place = (name: unknown, address: unknown) => {
+    const n = words(name, 200), a = words(address, 200)
+    return n || a ? { name: n, address: a } : null
+  }
+  const stops = (Array.isArray(read.stops) ? read.stops : []).map(s => ({
+    name: words(s?.name, 200), address: words(s?.address, 200),
+    arrive: clock(s?.arrive), leave: clock(s?.leave), date: day(s?.date), leave_date: day(s?.leave_date),
+  })).filter(s => s.name || s.address).slice(0, 30)
+  const contacts = (Array.isArray(read.contacts) ? read.contacts : []).map(c => ({
+    name: words(c?.name, 200), phone: typeof c?.phone === 'string' && PHONE.test(c.phone.trim()) ? c.phone.trim() : null,
+  })).filter(c => c.name).slice(0, 5)
+  const people = typeof read.passengers === 'number' && Number.isInteger(read.passengers)
+    && read.passengers >= 1 && read.passengers <= 1000 ? read.passengers : null
+  const fields: Record<string, unknown> = {}
+  if (clock(read.departure_time)) fields.departure_time = clock(read.departure_time)
+  if (clock(read.return_time)) fields.return_time = clock(read.return_time)
+  if (people) fields.passengers = people
+  if (contacts.length) fields.trip_contacts = contacts.map(c => (c.phone ? { name: c.name, phone: c.phone } : { name: c.name }))
+  if (stops.length) fields.stops = stops
+  return {
+    fields,
+    day: day(read.day),
+    pickup: place(read.pickup_name, read.pickup_address),
+    end: place(read.end_name, read.end_address),
+    notes: words(read.notes, 800),
   }
 }
 
@@ -167,12 +224,13 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       if (!key) return reply(400, { error: 'no-key' })
       const doc = await deps.document(id)
       if (!doc) return reply(404, { error: 'document' })
-      if (doc.label !== 'PO') return reply(400, { error: 'kind' })
+      const kind = Object.hasOwn(KINDS, doc.label) ? KINDS[doc.label] : null
+      if (!kind) return reply(400, { error: 'kind' })
       if (!isPdf(doc.bytes)) return reply(400, { error: 'not-pdf' })
       if (doc.bytes.length > MAX_BYTES) return reply(400, { error: 'too-big' })
-      const read = await deps.readPo(key.api_key, doc.bytes)
+      const read = await deps.read(key.api_key, kind, doc.bytes)
       if ('error' in read) return reply(read.error === 'unavailable' ? 502 : 400, { error: read.error })
-      return reply(200, cleanPo(read.ok))
+      return reply(200, kind === 'po' ? cleanPo(read.ok as PoRead) : cleanItinerary(read.ok as ItineraryRead))
     }
   } catch {
     return reply(502, { error: 'unavailable' })

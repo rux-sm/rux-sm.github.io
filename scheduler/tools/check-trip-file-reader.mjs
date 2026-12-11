@@ -4,8 +4,8 @@
 // linked for the company and one for a person, what the page is told and that
 // a key never comes back, a key the API refuses or cannot be reached about,
 // one of the wrong shape, Remove, and which key a reading uses; and a PO
-// read with that key, its answer kept to its shape, and each reason a file
-// is not read.
+// or an itinerary read with that key, each answer kept to its shape, and
+// each reason a file is not read.
 // The handler is TypeScript with no imports; its types are taken off and the
 // rest is run as a module.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -20,7 +20,7 @@ process.removeAllListeners('warning');
 const scratch = mkdtempSync(join(tmpdir(), 'check-trip-file-reader-'));
 const file = join(scratch, 'handler.mjs');
 writeFileSync(file, stripTypeScriptTypes(readFileSync(new URL('../trip-file-reader/handler.ts', import.meta.url), 'utf8')));
-const { cleanPo, handle, isPdf, keyFor, statusOf } = await import(pathToFileURL(file).href);
+const { cleanItinerary, cleanPo, handle, isPdf, keyFor, statusOf } = await import(pathToFileURL(file).href);
 rmSync(scratch, { recursive: true, force: true });
 
 let failed = 0;
@@ -36,19 +36,35 @@ const OTHER = 'sk-ant-test-other-key-1111-wxyz';
 const AT = '2026-12-10T15:00:00.000Z';
 
 // A stand-in table, caller and Claude API.
-// Invented stored files: a PO, an itinerary and a PO that is not a PDF.
+// Invented stored files: a PO, an itinerary, an invoice and a PO that is not a PDF.
 const PO_ID = '11111111-1111-4111-8111-111111111111';
 const ITIN_ID = '22222222-2222-4222-8222-222222222222';
 const PNG_ID = '33333333-3333-4333-8333-333333333333';
+const INVOICE_ID = '55555555-5555-4555-8555-555555555555';
 const PDF = new TextEncoder().encode('%PDF-1.7 an invented PO');
 const FILES = {
   [PO_ID]: { label: 'PO', bytes: PDF },
   [ITIN_ID]: { label: 'Itinerary', bytes: PDF },
+  [INVOICE_ID]: { label: 'Invoice', bytes: PDF },
   [PNG_ID]: { label: 'PO', bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a]) },
 };
 const READ = { ref: ' PO-2026-0412 ', date: '2026-11-02', amount: 1705.004, customer: 'Example Independent School District', notes: null };
+// An invented two-day itinerary, with a night at a hotel and parts the answer must drop.
+const TRIP = {
+  day: '2026-03-06', pickup_name: 'Example High School', pickup_address: '100 School Road, Exampleton, TX',
+  departure_time: '5:30',
+  stops: [
+    { name: 'Example Travel Center', address: null, arrive: '09:15', leave: '09:45', date: '2026-03-06', leave_date: null },
+    { name: 'Example Hotel', address: '200 Main Street, Sampleville, TX', arrive: '15:00', leave: '08:00', date: '2026-03-06', leave_date: '2026-03-07' },
+    { name: null, address: null, arrive: '12:00', leave: null, date: null, leave_date: null },
+    { name: 'Example Arena', address: null, arrive: '25:00', leave: '9am', date: '03/07/2026', leave_date: null },
+  ],
+  end_name: null, end_address: null, return_time: '19:30', passengers: 48,
+  contacts: [{ name: 'Pat Example', phone: '(555) 010-0199' }, { name: 'Sam Sample', phone: 'call the office' }, { name: null, phone: '555 010 0100' }],
+  notes: 'The return time is marked TBD.',
+};
 
-function world({ staff = { id: 'staff-a', name: 'Pat Example' }, verdict = () => 'ok', reading = () => ({ ok: READ }) } = {}) {
+function world({ staff = { id: 'staff-a', name: 'Pat Example' }, verdict = () => 'ok', reading = (key, kind) => ({ ok: kind === 'po' ? READ : TRIP }) } = {}) {
   const rows = [];
   const checked = [];
   const reads = [];
@@ -67,7 +83,7 @@ function world({ staff = { id: 'staff-a', name: 'Pat Example' }, verdict = () =>
     },
     async check(key) { checked.push(key); return verdict(key); },
     async document(id) { return FILES[id] ?? null; },
-    async readPo(key, pdf) { reads.push(key); return reading(key, pdf); },
+    async read(key, kind, pdf) { reads.push(key); return reading(key, kind, pdf); },
   };
   return { deps, rows, checked, reads, as(who) { staff = who; } };
 }
@@ -149,8 +165,23 @@ console.log('\n── trip-file-reader');
   await ask(w, { action: 'link', scope: 'me', key: OTHER });
   await ask(w, { action: 'read', document: PO_ID });
   expect('a person with their own key reads with it', w.reads.at(-1), OTHER);
-  expect('an itinerary is not read as a PO', (await ask(w, { action: 'read', document: ITIN_ID })).body, { error: 'kind' });
+  expect('an invoice is not read', [(await ask(w, { action: 'read', document: INVOICE_ID })).body, w.reads.length], [{ error: 'kind' }, 2]);
   expect('a file that is not a PDF is not sent', [(await ask(w, { action: 'read', document: PNG_ID })).body, w.reads.length], [{ error: 'not-pdf' }, 2]);
+  expect('an itinerary is read as one', (await ask(w, { action: 'read', document: ITIN_ID })).body, {
+    fields: {
+      departure_time: '05:30', return_time: '19:30', passengers: 48,
+      trip_contacts: [{ name: 'Pat Example', phone: '(555) 010-0199' }, { name: 'Sam Sample' }],
+      stops: [
+        { name: 'Example Travel Center', address: null, arrive: '09:15', leave: '09:45', date: '2026-03-06', leave_date: null },
+        { name: 'Example Hotel', address: '200 Main Street, Sampleville, TX', arrive: '15:00', leave: '08:00', date: '2026-03-06', leave_date: '2026-03-07' },
+        { name: 'Example Arena', address: null, arrive: null, leave: null, date: null, leave_date: null },
+      ],
+    },
+    day: '2026-03-06',
+    pickup: { name: 'Example High School', address: '100 School Road, Exampleton, TX' },
+    end: null,
+    notes: 'The return time is marked TBD.',
+  });
   expect('a file the caller cannot open is not there', (await ask(w, { action: 'read', document: '44444444-4444-4444-8444-444444444444' })).status, 404);
   expect('an id of the wrong shape is refused', (await ask(w, { action: 'read', document: '1 or 1=1' })).body, { error: 'document' });
 }
@@ -166,6 +197,13 @@ expect('a day that is not one is left out', cleanPo({ ...READ, date: '11/02/2026
 expect('a day that cannot be is left out', cleanPo({ ...READ, date: '2026-13-45' }).purchase_order.date, null);
 expect('an amount below zero is left out', cleanPo({ ...READ, amount: -5 }).purchase_order.amount, null);
 expect('empty words are none', cleanPo({ ...READ, ref: '  ', customer: '' }), { purchase_order: { ref: null, date: '2026-11-02', amount: 1705 }, customer: null, notes: null });
+expect('an itinerary with nothing in it fills nothing',
+  cleanItinerary({ ...TRIP, departure_time: 'TBD', return_time: null, passengers: 0, stops: [], contacts: [], notes: ' ' }).fields, {});
+expect('empty strings and a headcount of 0 are what the paper does not say', cleanItinerary({ ...TRIP, day: '', departure_time: '', return_time: '',
+  passengers: 0, stops: [{ name: '', address: '', arrive: '', leave: '', date: '', leave_date: '' }], contacts: [{ name: '', phone: '' }],
+  pickup_name: '', pickup_address: '', end_name: '', end_address: '', notes: '' }), { fields: {}, day: null, pickup: null, end: null, notes: null });
+expect('stops past thirty are left off', cleanItinerary({ ...TRIP, stops: Array.from({ length: 40 }, (_, i) => ({ name: `Stop ${i}` })) }).fields.stops.length, 30);
+expect('a place let off elsewhere is kept apart', cleanItinerary({ ...TRIP, end_name: 'Example Airport', end_address: null }).end, { name: 'Example Airport', address: null });
 expect('a PDF is known by its first bytes', [isPdf(PDF), isPdf(FILES[PNG_ID].bytes)], [true, false]);
 expect('a status with neither key', statusOf([], 'x'), { company: null, own: null });
 

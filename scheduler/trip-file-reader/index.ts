@@ -17,7 +17,7 @@ import 'jsr:@supabase/functions-js@2.116.0/edge-runtime.d.ts'
 import Anthropic from 'npm:@anthropic-ai/sdk@1.20.0'
 import { jsonSchemaOutputFormat } from 'npm:@anthropic-ai/sdk@1.20.0/helpers/json-schema'
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.116.0'
-import { handle, type Checked, type Deps, type PoRead, type Read, type Row } from './handler.ts'
+import { handle, type Checked, type Deps, type Read, type Row } from './handler.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const COLUMNS = 'id,user_id,api_key,key_end,linked_by,linked_by_name,linked_at'
@@ -52,6 +52,75 @@ const PO_ASK = [
   'filled in is hard to read. Say it in one short plain sentence. Leave out what a careful reader of the fields would not act',
   'on, such as which of several dates you took, approval dates or history, addresses, the date format, or anything already in the fields.',
 ].join('\n')
+
+/* What an itinerary reading answers, each part empty where the paper does
+   not say: an empty string, a headcount of 0 or an empty list. The API takes
+   at most 16 parts that may be null, which a list of stops passes, so none is. */
+const text = { type: 'string' } as const
+const ITINERARY_SHAPE = jsonSchemaOutputFormat({
+  type: 'object',
+  properties: {
+    day: text,
+    pickup_name: text,
+    pickup_address: text,
+    departure_time: text,
+    stops: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { name: text, address: text, arrive: text, leave: text, date: text, leave_date: text },
+        required: ['name', 'address', 'arrive', 'leave', 'date', 'leave_date'],
+        additionalProperties: false,
+      },
+    },
+    end_name: text,
+    end_address: text,
+    return_time: text,
+    passengers: { type: 'integer' },
+    contacts: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { name: text, phone: text },
+        required: ['name', 'phone'],
+        additionalProperties: false,
+      },
+    },
+    notes: text,
+  },
+  required: ['day', 'pickup_name', 'pickup_address', 'departure_time', 'stops', 'end_name', 'end_address',
+    'return_time', 'passengers', 'contacts', 'notes'],
+  additionalProperties: false,
+} as const)
+
+const ITINERARY_ASK = [
+  'This PDF is an itinerary a customer sent a charter bus company for a trip. The office enters the bus\'s route from it:',
+  'where the group is picked up and when the bus leaves, each place the bus drives the group to, in order, and where and when',
+  'the group is let off at the end. The driver works from the route, and the office checks your answer before saving it.',
+  'Answer from the paper alone, and give an empty string, or 0 for passengers, for anything it does not show; never guess',
+  'an address or a time. Dates on these papers are written month first, as in the US. Give days as YYYY-MM-DD and times as HH:MM on a 24-hour clock.',
+  'day: the day the trip starts.',
+  'pickup_name, pickup_address: where the group first boards the bus, such as a school, as printed.',
+  'departure_time: when the bus leaves the pickup with the group. An earlier time to report, load or line up is not it.',
+  'stops: each place the bus takes the group between the pickup and the end, in the order the bus reaches them. A place is a',
+  'stop only where the bus drives to it: what the group does where it already is, such as a practice, a meal at the hotel or',
+  'a game at the arena, is not another stop. A meal or rest stop in a town with no place named is a stop named for the town,',
+  'such as "Waco, TX". A place the bus goes back to, such as the hotel between events, is a stop each time. arrive is when the',
+  'bus gets there and leave when it leaves. Where the paper gives no arrival, the first time it gives for the group at that',
+  'place is it, such as a sound check or a registration there; leave either empty where the paper says nothing. date is the day it arrives, and',
+  'leave_date the day it leaves where that is a later day, such as after a night at a hotel, else empty.',
+  'end_name, end_address: where the group is let off at the end, or empty when that is back where it was picked up.',
+  'return_time: when the group arrives there, or back at the pickup. A time past midnight is its clock time, such as 01:00.',
+  'passengers: how many people ride, only where the paper gives a number.',
+  'contacts: up to five people to reach on the day of the trip, each with the phone printed beside them, else empty.',
+  'notes: what the office must check before saving, in at most two short plain sentences, or empty. Write one only for a',
+  'leaving or return time marked tentative or TBD, two possible endings, the group split across buses or days, or a place',
+  'you named for its town because the paper gives no place. Leave out activities, meals, rules, times marked approximate,',
+  'and anything already in the fields.',
+].join('\n')
+
+// What each kind of paper is asked, and the shape its answer takes.
+const ASKS = { po: { ask: PO_ASK, shape: PO_SHAPE }, itinerary: { ask: ITINERARY_ASK, shape: ITINERARY_SHAPE } }
 
 // The bytes as base64, which the API takes a PDF in.
 function base64(bytes: Uint8Array): string {
@@ -112,7 +181,7 @@ function depsOn(db: SupabaseClient, authorization: string): Deps {
       if (notRead || !file) return null
       return { label: row.label, bytes: new Uint8Array(await file.arrayBuffer()) }
     },
-    async readPo(key, pdf): Promise<Read> {
+    async read(key, kind, pdf): Promise<Read> {
       const claude = new Anthropic({ apiKey: key, maxRetries: 1, timeout: 90_000 })
       try {
         const answer = await claude.beta.messages.parse({
@@ -120,17 +189,19 @@ function depsOn(db: SupabaseClient, authorization: string): Deps {
           max_tokens: 8000,
           betas: ['server-side-fallback-2026-07-01'],
           fallbacks: 'default',
-          output_config: { effort: 'low', format: PO_SHAPE },
+          output_config: { effort: 'low', format: ASKS[kind].shape },
           messages: [{
             role: 'user',
             content: [
               { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: base64(pdf) } },
-              { type: 'text', text: PO_ASK },
+              { type: 'text', text: ASKS[kind].ask },
             ],
           }],
         })
+        // What each reading spent, for the function's own log.
+        console.log(`trip-file-reader read ${kind}: ${answer.usage.input_tokens} in, ${answer.usage.output_tokens} out, ${answer.model}`)
         if (answer.stop_reason === 'refusal') return { error: 'declined' }
-        return answer.parsed_output ? { ok: answer.parsed_output as PoRead } : { error: 'unreadable' }
+        return answer.parsed_output ? { ok: answer.parsed_output } : { error: 'unreadable' }
       } catch (err) {
         if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) return { error: 'key-refused' }
         if (err instanceof Anthropic.APIError && (err.status === 402 || /credit balance/i.test(err.message))) return { error: 'no-credit' }

@@ -127,7 +127,8 @@ These are the draft's own, so the chat and the Read button both use them.
 - **A session deploys the function with the Supabase CLI and never types or
   sees a key;** each person pastes their own in Settings.
 - **The examples and tests are invented.** The repository is public, so the
-  itineraries and POs kept beside the function are written for the purpose.
+  papers and answers the function's check uses are written for the purpose;
+  a reading is tried on coming trips' real papers in Chrome, saving nothing.
 
 ## Questions
 
@@ -137,19 +138,12 @@ None open.
 
 ### Reading on upload, and the Read button
 
-- [ ] Write five invented itineraries, with what each should read as: a
-      one-day round trip, several days with a hotel, a return past midnight,
-      times left TBD, and two endings.
-- [ ] Add itinerary and contract reading to `trip-file-reader`, each in its
-      own answer shape, and read each invented itinerary through the
-      deployed function to compare it with what it should read as.
-- [ ] Read an itinerary as it is uploaded and lay it on the Route tab, and a
-      contract on Billing, opening the trip on that tab after the bar
-      menu's Upload, and add Read to each one's menu on the Files tab.
-- [ ] Write the itinerary and contract reading into §13 of
+- [ ] Add contract reading to `trip-file-reader` in its own answer shape,
+      read it as it is uploaded onto Billing, opening the trip there after
+      the bar menu's Upload, and add Read the contract to its menu on the
+      Files tab.
+- [ ] Write the contract reading into §13 of
       `scheduler/docs/database-inventory.md` and into
-      `scheduler/docs/screen-inventory.md` under the Route, Billing and
-      Files tabs.
-- [ ] Check in Chrome on :8641 on three coming trips that have an itinerary
-      and no route times: Read each, compare each stop and time with the
-      paper, and Reset, saving nothing.
+      `scheduler/docs/screen-inventory.md` under the Billing and Files tabs.
+- [ ] Check in Chrome on :8641 on three coming trips with a signed contract
+      file: Read each, compare it with the paper, and Reset, saving nothing.

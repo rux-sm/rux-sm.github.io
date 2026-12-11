@@ -6838,8 +6838,10 @@ html[data-scheduler-takeover] {
    above and below the 22px line, as a section heading's control does. */
 .scheduler-route-day > .rux--btn { margin-inline-start: auto; align-self: center; margin-block: calc((var(--rux-heading-compact-02-font-size) * var(--rux-heading-compact-02-line-height) - var(--rux-layout-size-height-sm)) / 2); }
 /* The drive between two stops, on its own line between their rows: a short
-   rule, then the time and miles in grey, set in from the tiles' edge so it
-   reads as the road and not as a record. */
+   rule under the tiles' round marks, set in by the tiles' own padding and
+   centred in the mark's 1.25rem, so it runs from one stop's number to the
+   next, then the time and miles in grey, starting where the stops' names
+   do, so it reads as the road and not as a record. */
 .scheduler-route-leg {
   display: flex;
   align-items: center;
@@ -6855,7 +6857,7 @@ html[data-scheduler-takeover] {
   flex: none;
   inline-size: 1px;
   block-size: var(--rux-spacing-06);
-  margin-inline-end: var(--rux-spacing-03);
+  margin-inline: calc((1.25rem - 1px) / 2);
   background: var(--rux-border-strong-01);
 }
 /* The drive and its miles stay on one line, and a warning after them wraps its own words. */

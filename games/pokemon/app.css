@@ -12,17 +12,24 @@
    as tall as they are: from 87.5rem the profile across the top of the
    save's box, the bank's and the Pokémon's pane; from 56rem the profile
    over the boxes, the Pokémon a strip across their top; under 56rem one
-   column, as the Library's. Every size follows a slot's, a 76px square,
-   the biggest Pokémon's picture with 4px around it. From 87.5rem the page is
+   column, as the Library's. Every size follows a slot's, a 76px square.
+   From 87.5rem the page is
    never under 80rem, so the profile keeps its one row, and the room the
    boxes leave is shared, twice as much to each box's pane as to the
    Pokémon's. */
 .games-pk-library {
   --games-pk-slot: 4.75rem;
+  --games-pk-px: 1.5px;
   --games-pk-box: calc(6 * var(--games-pk-slot) + 5 * var(--rux-spacing-02));
   --games-pk-pane: calc(var(--games-pk-box) + 2 * var(--rux-spacing-05));
   --games-pk-page: calc(2 * var(--games-pk-pane) + var(--rux-spacing-05));
 }
+/* A Pokémon's picture is shown at three screen pixels to each of its own,
+   whole screen pixels so it stays sharp: a page pixel and a half on a
+   screen of two pixels to the page's, as a Mac's, and one on a screen of
+   three, as an iPhone's. A screen of one is shown one to one, the nearest
+   size that stays sharp. */
+@media (max-resolution: 1.49dppx), (min-resolution: 2.5dppx) { .games-pk-library { --games-pk-px: 1px; } }
 @media (min-width: 87.5rem) {
   .games-pk-library {
     --games-pk-page: max(80rem, 2 * var(--games-pk-pane) + 20rem + 2 * var(--rux-spacing-05));
@@ -178,13 +185,11 @@ button.games-pk-slot--awaited { cursor: pointer; }
 .games-pk-slot--awaited img, .games-pk-mon__art--awaited img, .games-pk-foot--awaited img { filter: grayscale(1); opacity: .35; }
 .games-pk-slot--awaited .games-pk-slot__name { color: var(--rux-text-disabled); }
 /* A POKÉMON'S PICTURE, its empty edges cut away, stands in the middle of
-   its slot, its pane or the bar's square at one page pixel to each of its
-   own, whole screen pixels on every screen, so every Pokémon's pixels are
-   one size and sharp and a big Pokémon stands bigger than a small one.
-   Every picture is drawn on a 68 by 56 grid, so the biggest fits a slot
-   with 4px to spare; a phone's narrower slot cuts the widest few at their
-   sides rather than shrink them. */
-:is(.games-pk-slot, .games-pk-mon__art, .games-foot__logo.games-pk-foot) img { display: block; flex: none; inline-size: calc(var(--games-pk-w) * 1px); block-size: calc(var(--games-pk-h) * 1px); max-inline-size: none; max-block-size: none; object-fit: fill; image-rendering: pixelated; }
+   its slot, its pane or the bar's square at the page's one size, so every
+   Pokémon's pixels are one size and sharp and a big Pokémon stands bigger
+   than a small one. The biggest few, giants such as the Gigantamax forms,
+   are cut at their slot's edges rather than shrunk. */
+:is(.games-pk-slot, .games-pk-mon__art, .games-foot__logo.games-pk-foot) img { display: block; flex: none; inline-size: calc(var(--games-pk-w) * var(--games-pk-px)); block-size: calc(var(--games-pk-h) * var(--games-pk-px)); max-inline-size: none; max-block-size: none; object-fit: fill; image-rendering: pixelated; }
 /* A Pokémon whose picture Supabase does not hold is its name. */
 .games-pk-slot__name { max-inline-size: 100%; padding-inline: var(--rux-spacing-02); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
 /* Not accepted by the games: the warning mark at the slot's corner. */

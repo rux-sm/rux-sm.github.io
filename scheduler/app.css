@@ -2969,16 +2969,21 @@ button.scheduler-row-head__num:focus { outline: none; }
   overflow-wrap: anywhere;
 }
 
-/* A trip's legs, a row of tags under the tabs, 8px apart and wrapping on a
-   trip of many. The row keeps 16px round them on every side, the fields'
-   own inset, so the tags stand as far from the tabs as from the panel's
-   edge. */
+/* A trip's legs, one row of tags under the tabs, 8px apart, scrolled across
+   on a trip of many rather than wrapped, so a month of legs takes no more of
+   the panel than two do; the tag cut at the edge says there are more, as the
+   toolbar's strip does. The row keeps 16px round them on every side, the
+   fields' own inset, so the tags stand as far from the tabs as from the
+   panel's edge. */
 .scheduler-panel-legs {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--rux-spacing-03);
   padding: var(--rux-spacing-05);
+  overflow-x: auto;
+  overscroll-behavior-inline: none;
+  scrollbar-width: none;
 }
+.scheduler-panel-legs > .rux--tag { flex-shrink: 0; }
 .scheduler-panel-legs[hidden] { display: none; }
 /* A trip contact's head, Contact 1 and its menu, is a line of the tile's
    stack, which spaces it. */

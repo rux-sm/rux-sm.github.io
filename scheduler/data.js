@@ -8808,8 +8808,8 @@
   let panelArgs = null;
 
   /* THE LIST OF LEGS under the editor's tabs, shown on a saved trip of more
-     than one: a selectable tag a leg, the one on screen pressed, so every leg
-     is in sight and a press away. A tag names its leg only, Drop-off or
+     than one: a selectable tag a leg in one row that scrolls across, the one
+     on screen pressed and scrolled into sight, each leg a press away. A tag names its leg only, Drop-off or
      Pickup on a split and Leg 1, Leg 2 on any other trip, as its bar does,
      because the Details tab's dates right under it give the day. Pressing
      another asks about unsaved changes, as opening its bar does, and then
@@ -8834,6 +8834,15 @@
       tag.appendChild(outer);
       return tag;
     }));
+    /* The row scrolls across, so the leg on screen is centred in it when it
+       stands outside, once the panel has its width; the row alone moves. */
+    requestAnimationFrame(() => {
+      const tag = legSwitchHost.querySelector('[aria-pressed="true"]');
+      if (!tag) return;
+      const row = legSwitchHost.getBoundingClientRect();
+      const at = tag.getBoundingClientRect();
+      if (at.left < row.left || at.right > row.right) legSwitchHost.scrollLeft += at.left - row.left - (row.width - at.width) / 2;
+    });
   }
   // The editor on another leg, by its key, from its bar where the week shows one.
   function openLeg(key) {

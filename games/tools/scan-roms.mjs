@@ -281,6 +281,9 @@ for (const folder of Object.keys(scanSave.PICTURES)) {
 const pokemonDir = path.join(cacheDir, 'pokemon');
 const pokemonKept = path.join(pokemonDir, 'kept.json');
 const gitBlob = (bytes) => crypto.createHash('sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex');
+// A file the cache keeps for the Pokémon page: a picture, or the field's
+// palette and squares beside its tiles; not kept.json.
+const pokemonFile = (n) => /\.(png|pal|bin)$/.test(n);
 const pokemonWords = (n) => `${n} Pokémon ${n === 1 ? 'picture' : 'pictures'}`;
 let pokemonWaiting = 0;
 let pokemonLate = false;
@@ -291,7 +294,7 @@ try {
     fs.mkdirSync(pokemonDir, { recursive: true });
     const list = [...await scanSave.pokemonList(release, libretroFetch), ...await scanSave.cardList(libretroFetch)];
     ({ fetched, waiting: pokemonWaiting } = await scanSave.keepPokemon(list, {
-      names: () => fs.readdirSync(pokemonDir).filter((n) => n.endsWith('.png')),
+      names: () => fs.readdirSync(pokemonDir).filter(pokemonFile),
       blob: (name) => gitBlob(fs.readFileSync(path.join(pokemonDir, name))),
       blobOf: gitBlob,
       write: (name, bytes) => {
@@ -302,7 +305,7 @@ try {
     }, libretroFetch));
     if (!pokemonWaiting) fs.writeFileSync(pokemonKept, JSON.stringify({ release }));
   }
-  const found = fs.readdirSync(pokemonDir).filter((n) => n.endsWith('.png')).map((name) => {
+  const found = fs.readdirSync(pokemonDir).filter(pokemonFile).map((name) => {
     const file = path.join(pokemonDir, name);
     const st = fs.statSync(file);
     return { path: `pokemon/${name}`, size: st.size, mtimeMs: st.mtimeMs, file };

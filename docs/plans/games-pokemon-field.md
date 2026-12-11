@@ -19,33 +19,30 @@ the tall grass as a player does in the game.
   grid, which a page can piece together; the DS games' fields are 3D.
 - **Every save shows FireRed's field,** whatever its game, because the
   field is the account's, not a save's.
-- **The nightly scan keeps them, beside the walking players:** a `FIELD`
-  list in `games/scan-save.js` names, under
-  `pokefirered/HEAD/data/tilesets/primary/general/`, `tiles.png` (640
-  tiles of 8 by 8 in 16 colours), the palettes `palettes/00.pal` to
-  `15.pal`, `metatiles.bin` (how tiles make each 16 by 16 square), and the
-  flowers' frames `anim/flower/0.png` to `4.png`, and the tall grass a
-  walker shakes, `graphics/field_effects/pics/tall_grass.png`. Each is
-  kept in Supabase under `pokemon/` as `field_<name>`, fetched once, as a
-  walking sheet is, and never committed here. The home server reads the
-  list from the published site, so a push is the whole change.
+- **The nightly scan keeps them, beside the walking players:** `CARD.field`
+  in `games/scan-save.js` names the routes' tile sheet, the one palette
+  the squares used are painted in, the squares themselves, the flowers'
+  five frames and the tall grass a walker shakes. Each is kept in Supabase
+  under `pokemon/` as `field_<name>`, fetched once, as a walking sheet is,
+  and never committed here. The home server reads the list from the
+  published site, so a push is the whole change.
 - **The page pieces the squares together itself,** in a canvas once per
   load, because the browser already decodes the picture: each tile's
   colours are mapped back to their place in its 16, painted in the palette
   its square names, flipped as the square says, its lower layer under its
   upper. No step on the server makes pictures.
-- **A short table in `games/pokemon/app.js` names the squares used:**
-  plain grass, a tree, flowers, tall grass and a path's edge, by their
-  number in `metatiles.bin`, picked from a sheet of all of them.
+- **`GROUND` in `games/pokemon/app.js` names the squares used,** by their
+  number among FireRed's: mown grass with and without tufts, tall grass,
+  the flower, a wide tree and a thin one.
 - **Every art pixel is one `--games-pk-px`,** as a Pokémon's is, so the
   grass is as sharp as the Pokémon and a tree stands its real size beside
   them.
 - **The scene is laid out from the field's size,** the same every time
   for the same size: grass over the whole field, a row of trees along its
   top edge, a patch of tall grass and a few flowers placed by a fixed seed.
-- **Trees are in the way and tall grass is not:** a Pokémon walks round a
-  tree, and in tall grass its lower half is hidden and the grass shakes as
-  it steps, as the game's does.
+- **Trees are in the way and tall grass is not:** a Pokémon's feet stay
+  below the row of trees, and in tall grass the grass covers half a square
+  of it or more and shakes as it steps, as the game's does.
 - **The flowers sway in their five frames** at the game's pace; with
   reduce motion on, they and the grass stand still, as the Pokémon do.
 - **The drawn grass stays until the tiles are kept,** so the field never
@@ -61,16 +58,6 @@ None open.
 
 ## Tasks
 
-- [ ] Add `FIELD` to `games/scan-save.js`, its files among the names
-      the scan keeps, with its test in `games/tools/scan-save.test.mjs`;
-      after the push, check the next night's scan kept every file in
-      Supabase.
-- [ ] Draw a sheet of all of FireRed's squares in a scratch page and pick
-      the grass, tree, flower, tall grass and edge numbers for the table.
-- [ ] Piece the squares together in the page and draw the scene in place
-      of the drawn grass, at one art pixel per `--games-pk-px`.
-- [ ] Teach a walk to go round trees, and draw tall grass over a
-      Pokémon's lower half with its shake as it steps.
-- [ ] Sway the flowers; hold everything still with reduce motion on.
-- [ ] Check it in Chrome at the MacBook's size, half a screen and a
+- [ ] Once the nightly scan has kept every `field_` file in Supabase,
+      check the field in Chrome at the MacBook's size, half a screen and a
       phone, with the field empty and holding thirty.

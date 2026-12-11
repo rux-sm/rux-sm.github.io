@@ -256,6 +256,33 @@ button.games-pk-slot--awaited { cursor: pointer; }
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' shape-rendering='crispEdges'%3E%3Cpath d='M4 5h1v1H4zM6 4h1v1H6zM8 5h1v1H8zM5 6h3v1H5zM27 13h1v1h-1zM29 12h1v1h-1zM28 14h2v1h-2zM17 17h1v1h-1zM19 16h1v1h-1zM18 18h2v1h-2z'/%3E%3C/svg%3E") 0 0 / calc(40 * var(--games-pk-blade)) calc(20 * var(--games-pk-blade)) repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' shape-rendering='crispEdges'%3E%3Cpath d='M4 5h1v1H4zM6 4h1v1H6zM8 5h1v1H8zM5 6h3v1H5zM27 13h1v1h-1zM29 12h1v1h-1zM28 14h2v1h-2zM17 17h1v1h-1zM19 16h1v1h-1zM18 18h2v1h-2z'/%3E%3C/svg%3E") 0 0 / calc(40 * var(--games-pk-blade)) calc(20 * var(--games-pk-blade)) repeat;
 }
+/* FIRERED'S GROUND, once the nightly scan keeps it: the squares the page
+   pieces together as the grass's picture, at the Pokémon's scale, in place
+   of the drawn grass and its tufts; it keeps FireRed's colours in every
+   theme, as a game's picture does. A flower sways through its five frames
+   at the game's pace of 16 of its 60 frames a second each, and tall grass
+   stands over a Pokémon's feet, its frame `--frame` as it shakes. */
+.games-pk-field__grass--ground {
+  margin-block-start: 0; image-rendering: pixelated;
+  background: var(--games-pk-ground) 0 0 / calc(var(--games-pk-ground-w) * var(--games-pk-px)) calc(var(--games-pk-ground-h) * var(--games-pk-px)) no-repeat;
+}
+.games-pk-field__grass--ground::before, .games-pk-field__grass--ground::after { content: none; }
+.games-pk-field__flower {
+  position: absolute; z-index: 0; pointer-events: none;
+  inset-inline-start: calc(var(--x) * var(--games-pk-px)); inset-block-start: calc(var(--y) * var(--games-pk-px));
+  inline-size: calc(16 * var(--games-pk-px)); block-size: calc(16 * var(--games-pk-px));
+  background: var(--games-pk-flower) 0 0 / calc(16 * var(--games-pk-px)) calc(80 * var(--games-pk-px)) no-repeat; image-rendering: pixelated;
+  animation: games-pk-sway 1333ms steps(5) infinite;
+}
+@keyframes games-pk-sway { to { background-position-y: calc(-80 * var(--games-pk-px)); } }
+.games-pk-roam__grass {
+  position: absolute; pointer-events: none;
+  inset-inline-start: calc(var(--gx) * var(--games-pk-px)); inset-block-end: calc(-1 * var(--gy) * var(--games-pk-px));
+  inline-size: calc(var(--gw) * var(--games-pk-px)); block-size: calc(16 * var(--games-pk-px));
+  background: var(--games-pk-tall) 0 calc(-16 * var(--frame, 0) * var(--games-pk-px)) / calc(16 * var(--games-pk-px)) calc(80 * var(--games-pk-px)) repeat-x;
+  image-rendering: pixelated;
+}
+@media (prefers-reduced-motion: reduce) { .games-pk-field__flower { animation: none; } }
 /* The field a Pokémon is dragged over is ringed, as a slot is. */
 .games-pk-field__grass--over { outline-color: var(--rux-focus); }
 /* A Pokémon in the field stands with its feet at its place, `--x` and

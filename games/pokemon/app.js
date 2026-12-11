@@ -545,6 +545,192 @@
     $(`games-pk-${side}-grid`).replaceChildren(...list.map((item, n) => slotOf(side, item, n, fresh(item, n))));
   }
 
+  // THE FIELD'S GROUND is FireRed's, as the nightly scan keeps it from
+  // pret's copy of the game: a sheet of 8 by 8 tiles in sixteen shades,
+  // the palette they are painted in, and the squares of 16 by 16 the
+  // tiles make, each two layers of four tiles, a tile flipped as its
+  // square says, the upper layer's first colour clear. The squares used
+  // are named by their number among FireRed's: mown grass, with tufts or
+  // without; tall grass; the flower, whose four tiles from 508 are drawn
+  // from its five frames in turn; a wide tree, two squares by two; and a
+  // thin one, a square wide. Until every file is kept the field keeps its
+  // drawn grass.
+  const GROUND = { grass: 8, tufts: [1, 9], tall: 13, flower: 4, tree: [[14, 15], [36, 37]], thin: [19, 35], flowerTiles: 508 };
+  const FIELD_FILES = ['field_tiles.png', 'field_palette.pal', 'field_squares.bin', ...[0, 1, 2, 3, 4].map(n => `field_flower_${n}.png`), 'field_tall_grass.png'];
+  let ground = null;      // FireRed's pieces once read
+  let groundAsked = false;
+  const fieldBytes = async name => {
+    const sha1 = pictures.get(`pokemon/${name.replace(/\.[^.]+$/, '')}`);
+    if (!sha1) throw new Error(`Supabase holds no ${name}.`);
+    return new Uint8Array(await (await fetch(await R.data.pictureUrl(sha1))).arrayBuffer());
+  };
+  // A picture of sixteen colours as the place of each pixel's colour in its
+  // own list, read from its PLTE chunk, since a browser hands back colours.
+  async function shadesOf(bytes) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const place = new Map();
+    for (let at = 8; at + 8 <= bytes.length; at += view.getUint32(at) + 12) {
+      if (String.fromCharCode(...bytes.subarray(at + 4, at + 8)) !== 'PLTE') continue;
+      for (let i = 0; i < view.getUint32(at) / 3; i += 1) {
+        const rgb = (bytes[at + 8 + i * 3] << 16) | (bytes[at + 9 + i * 3] << 8) | bytes[at + 10 + i * 3];
+        if (!place.has(rgb)) place.set(rgb, i);
+      }
+      break;
+    }
+    const img = await createImageBitmap(new Blob([bytes], { type: 'image/png' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+    const c = new OffscreenCanvas(img.width, img.height).getContext('2d');
+    c.drawImage(img, 0, 0);
+    const px = c.getImageData(0, 0, img.width, img.height).data;
+    const shades = new Uint8Array(img.width * img.height);
+    for (let i = 0; i < shades.length; i += 1) shades[i] = place.get((px[i * 4] << 16) | (px[i * 4 + 1] << 8) | px[i * 4 + 2]) ?? 0;
+    return { w: img.width, shades };
+  }
+  async function readGround() {
+    const [tilesPng, pal, squares, ...rest] = await Promise.all(FIELD_FILES.map(fieldBytes));
+    const tiles = await shadesOf(tilesPng);
+    const flowers = await Promise.all(rest.slice(0, 5).map(shadesOf));
+    const colours = new TextDecoder().decode(pal).trim().split(/\s+/).slice(3).map(Number);
+    const view = new DataView(squares.buffer, squares.byteOffset, squares.byteLength);
+    // One square, as the four channels of 16 by 16 pixels, the flower's
+    // tiles from `frame` where one is given.
+    const square = (n, frame) => {
+      const out = new ImageData(16, 16);
+      for (let k = 0; k < 8; k += 1) {
+        const t = view.getUint16(n * 16 + k * 2, true);
+        const tile = t & 0x3ff;
+        const flip = [(t >> 10) & 1, (t >> 11) & 1];
+        const flower = frame != null && tile >= GROUND.flowerTiles && tile < GROUND.flowerTiles + 4 ? tile - GROUND.flowerTiles : -1;
+        if (tile >= tiles.shades.length / 64 && flower < 0) continue;
+        for (let y = 0; y < 8; y += 1) for (let x = 0; x < 8; x += 1) {
+          const u = flip[0] ? 7 - x : x;
+          const v = flip[1] ? 7 - y : y;
+          const shade = flower >= 0
+            ? flowers[frame].shades[((flower >> 1) * 8 + v) * 16 + (flower & 1) * 8 + u]
+            : tiles.shades[((tile >> 4) * 8 + v) * tiles.w + (tile & 15) * 8 + u];
+          if (!shade && k >= 4) continue;
+          const at = (((k & 2) * 4 + y) * 16 + (k & 1) * 8 + x) * 4;
+          out.data.set([colours[shade * 3], colours[shade * 3 + 1], colours[shade * 3 + 2], 255], at);
+        }
+      }
+      return out;
+    };
+    const tall = await createImageBitmap(new Blob([rest[5]], { type: 'image/png' }));
+    const sheet = new OffscreenCanvas(16, 80);
+    sheet.getContext('2d').drawImage(tall, 0, 0);
+    const flowerStrip = new OffscreenCanvas(16, 80);
+    for (let f = 0; f < 5; f += 1) flowerStrip.getContext('2d').putImageData(square(GROUND.flower, f), 0, f * 16);
+    const url = async canvas => URL.createObjectURL(await canvas.convertToBlob());
+    return { square, tallUrl: await url(sheet), flowerUrl: await url(flowerStrip), laid: null };
+  }
+  // The ground laid for the grass's size, the same for the same size: a
+  // row of trees along the top, mown grass with a tuft here and there, a
+  // patch of tall grass and a few flowers, placed by a fixed seed.
+  function layGround(size) {
+    const cols = Math.ceil(size.w / 16);
+    const rows = Math.ceil(size.h / 16);
+    const at = Array.from({ length: rows }, () => new Array(cols).fill(GROUND.grass));
+    let seed = cols * 977 + rows;
+    const next = n => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % Math.max(1, n); };
+    for (let y = 2; y < rows; y += 1) for (let x = 0; x < cols; x += 1) if (!next(5)) at[y][x] = GROUND.tufts[next(2)];
+    for (let x = 0; x + 1 < cols; x += 2) [at[0][x], at[0][x + 1], at[1][x], at[1][x + 1]] = [...GROUND.tree[0], ...GROUND.tree[1]];
+    if (cols % 2) [at[0][cols - 1], at[1][cols - 1]] = GROUND.thin;
+    const tall = new Set();
+    if (rows >= 7 && cols >= 6) {
+      const w = Math.min(6, Math.floor(cols / 3));
+      const left = 1 + next(cols - w - 1);
+      const top = 3 + next(rows - 6);
+      for (let y = top; y < top + 3; y += 1) for (let x = left; x < left + w; x += 1) { at[y][x] = GROUND.tall; tall.add(`${x},${y}`); }
+    }
+    const flowers = [];
+    for (let n = Math.max(2, Math.floor((cols * rows) / 45)); n > 0; n -= 1) {
+      const x = next(cols);
+      const y = 2 + next(rows - 2);
+      if (at[y][x] === GROUND.tall || at[y][x] === GROUND.flower) continue;
+      at[y][x] = GROUND.flower;
+      flowers.push({ x, y });
+    }
+    return { size, cols, rows, at, tall, flowers };
+  }
+  // The ground as the grass's picture, its flowers each a list item over
+  // their square swaying in their five frames, and its tall grass.
+  async function paintGround(laid) {
+    const canvas = new OffscreenCanvas(laid.cols * 16, laid.rows * 16);
+    const c = canvas.getContext('2d');
+    const made = new Map();
+    laid.at.forEach((row, y) => row.forEach((n, x) => {
+      if (!made.has(n)) made.set(n, ground.square(n, n === GROUND.flower ? 0 : null));
+      c.putImageData(made.get(n), x * 16, y * 16);
+    }));
+    return URL.createObjectURL(await canvas.convertToBlob());
+  }
+  function drawGround(grass, size) {
+    if (!ground && !groundAsked && FIELD_FILES.every(n => pictures.has(`pokemon/${n.replace(/\.[^.]+$/, '')}`))) {
+      groundAsked = true;
+      readGround().then(read => { ground = read; drawField(); }, error => console.warn('The field keeps its drawn grass:', error));
+    }
+    if (!ground || (ground.laid && ground.laid.size.w === size.w && ground.laid.size.h === size.h)) return;
+    const laid = layGround(size);
+    ground.laid = laid;
+    paintGround(laid).then(url => {
+      if (ground.laid !== laid) return;
+      grass.classList.add('games-pk-field__grass--ground');
+      grass.style.setProperty('--games-pk-ground', `url("${url}")`);
+      grass.style.setProperty('--games-pk-tall', `url("${ground.tallUrl}")`);
+      grass.style.setProperty('--games-pk-flower', `url("${ground.flowerUrl}")`);
+      grass.style.setProperty('--games-pk-ground-w', laid.cols * 16);
+      grass.style.setProperty('--games-pk-ground-h', laid.rows * 16);
+      grass.querySelectorAll('.games-pk-field__flower').forEach(n => n.remove());
+      grass.prepend(...laid.flowers.map(f => {
+        const li = el('li', 'games-pk-field__flower');
+        li.setAttribute('aria-hidden', 'true');
+        li.style.setProperty('--x', f.x * 16);
+        li.style.setProperty('--y', f.y * 16);
+        return li;
+      }));
+      for (const li of grass.querySelectorAll('.games-pk-roam')) stand(li, spots.get(li.dataset.id));
+    });
+  }
+  // The run of tall grass under a Pokémon's feet, in whole squares, where
+  // the square its feet are at least halfway into is tall grass, so the
+  // grass, in line with the ground's squares, covers half a square of it
+  // or more; its feet are its picture's foot, above its button's padding.
+  function tallUnder(li, at) {
+    const laid = ground?.laid;
+    if (!laid) return null;
+    const wide = li.offsetWidth / unit();
+    const feet = at.y - parseFloat(getComputedStyle(li.firstChild).paddingBottom) / unit();
+    const y = Math.floor((feet - 8) / 16);
+    const mid = Math.floor((at.x + wide / 2) / 16);
+    if (!laid.tall.has(`${mid},${y}`)) return null;
+    let from = mid;
+    let to = mid;
+    while (from > Math.floor(at.x / 16) && laid.tall.has(`${from - 1},${y}`)) from -= 1;
+    while (to < Math.floor((at.x + wide - 1) / 16) && laid.tall.has(`${to + 1},${y}`)) to += 1;
+    return { from, to, y };
+  }
+  // Tall grass stands over the lower part of a Pokémon in it, in line with
+  // the ground's squares, and shakes in its five frames as one steps into
+  // a square of it, at the game's pace of a sixth of a second a frame.
+  const lastSquare = new Map();
+  function grassOver(li, at) {
+    const run = tallUnder(li, at);
+    let tuft = li.querySelector('.games-pk-roam__grass');
+    const key = run ? `${Math.floor(at.x / 16)},${run.y}` : '';
+    const was = lastSquare.get(li.dataset.id);
+    lastSquare.set(li.dataset.id, key);
+    if (!run) { tuft?.remove(); return; }
+    if (!tuft) {
+      tuft = el('span', 'games-pk-roam__grass');
+      tuft.setAttribute('aria-hidden', 'true');
+      li.append(tuft);
+    }
+    tuft.style.setProperty('--gx', run.from * 16 - at.x);
+    tuft.style.setProperty('--gy', (run.y + 1) * 16 - at.y);
+    tuft.style.setProperty('--gw', (run.to - run.from + 1) * 16);
+    if (was === undefined || was === key || calm.matches) return;
+    [1, 2, 3, 4, 0].forEach((frame, n) => setTimeout(() => tuft.style.setProperty('--frame', frame), n * 167));
+  }
+
   // THE FIELD'S POKÉMON stand about in its grass, each a slot's button
   // with no well, at a place kept on the page for each by its id: where
   // it was let go, else a place its id picks, so the field opens the same
@@ -559,11 +745,12 @@
   const unit = () => parseFloat(getComputedStyle(grassOf()).getPropertyValue('--games-pk-px')) || 1;
   const grassSize = () => { const r = grassOf().getBoundingClientRect(); const u = unit(); return { w: Math.floor(r.width / u), h: Math.floor(r.height / u) }; };
   const seedOf = id => [...id].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
-  // A place kept inside the grass: its feet at least halfway down, its left
-  // a typical Pokémon's width from the right edge.
+  // A place kept inside the grass: its feet clear of the trees' row, or at
+  // least halfway down on the drawn grass, its left a typical Pokémon's
+  // width from the right edge.
   const inGrass = (at, size) => ({ ...at,
     x: Math.max(0, Math.min(at.x, size.w - 28)),
-    y: Math.max(Math.ceil(size.h / 2), Math.min(at.y, size.h - 2)) });
+    y: Math.max(ground?.laid ? 40 : Math.ceil(size.h / 2), Math.min(at.y, size.h - 2)) });
   function spotOf(row, size) {
     let at = spots.get(row.id);
     if (!at && dropAt) {
@@ -583,6 +770,7 @@
     li.style.setProperty('--y', at.y);
     li.style.setProperty('--face', at.face);
     li.style.zIndex = at.y;
+    grassOver(li, at);
   };
   // Whether a field's Pokémon fills an empty slot of the living dex shown,
   // asked of the engine once for each Pokémon and living dex.
@@ -605,7 +793,9 @@
     $('games-pk-field-name').textContent = field.name;
     $('games-pk-field-count').textContent = `${shown.field.filter(Boolean).length} of ${BANK_SLOTS}`;
     const size = grassSize();
-    grass.replaceChildren(...shown.field.flatMap((row, n) => {
+    drawGround(grass, size);
+    grass.querySelectorAll('.games-pk-roam').forEach(n => n.remove());
+    grass.append(...shown.field.flatMap((row, n) => {
       if (!row) return [];
       const li = slotOf('field', row, n, fieldFresh(row));
       li.className = 'games-pk-roam';
@@ -620,9 +810,12 @@
         b.setAttribute('aria-label', `${b.getAttribute('aria-label')}, missing from ${bank.name}`);
         b.title = b.getAttribute('aria-label');
       }
-      stand(li, spotOf(row, size));
+      spotOf(row, size);
       return [li];
     }));
+    // Stood once in the grass, where their width is known for the tall
+    // grass over them, and again as each picture arrives.
+    for (const li of grass.querySelectorAll('.games-pk-roam')) stand(li, spots.get(li.dataset.id));
   }
   // Let go in the field: a field's Pokémon moves to where it was let go,
   // and those from elsewhere come in around there.
@@ -671,7 +864,7 @@
   }
   setInterval(() => {
     if (calm.matches || document.hidden || dragging || held) return;
-    const all = [...grassOf().children];
+    const all = [...grassOf().querySelectorAll('.games-pk-roam')];
     if (!all.length) return;
     const li = all[Math.floor(Math.random() * all.length)];
     const id = li.dataset.id;
@@ -698,6 +891,10 @@
   $('games-pk-field-more').addEventListener('click', e => openFieldMenu(e.currentTarget));
   // The field's places follow its width as the window's changes.
   new ResizeObserver(() => { if (field && !dragging) drawField(); }).observe($('games-pk-field-grid'));
+  $('games-pk-field-grid').addEventListener('load', e => {
+    const li = e.target.closest?.('.games-pk-roam');
+    if (li && spots.has(li.dataset.id)) grassOver(li, spots.get(li.dataset.id));
+  }, true);
 
   function draw() {
     shown.bank = Array(BANK_SLOTS).fill(null);

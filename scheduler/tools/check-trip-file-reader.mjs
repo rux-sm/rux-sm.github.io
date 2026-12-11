@@ -13,6 +13,7 @@ import { stripTypeScriptTypes } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import vm from 'node:vm';
 
 // Taking the types off is new enough in Node to warn each time it is used.
 process.removeAllListeners('warning');
@@ -20,7 +21,7 @@ process.removeAllListeners('warning');
 const scratch = mkdtempSync(join(tmpdir(), 'check-trip-file-reader-'));
 const file = join(scratch, 'handler.mjs');
 writeFileSync(file, stripTypeScriptTypes(readFileSync(new URL('../trip-file-reader/handler.ts', import.meta.url), 'utf8')));
-const { cleanCertificate, cleanContract, cleanItinerary, cleanLicence, cleanMedical, cleanPo, handle, isPdf, isType, keyFor, statusOf } = await import(pathToFileURL(file).href);
+const { cleanCertificate, cleanContract, cleanItinerary, cleanLicence, cleanMedical, cleanPo, cleanRequest, handle, isPdf, isType, keyFor, statusOf } = await import(pathToFileURL(file).href);
 rmSync(scratch, { recursive: true, force: true });
 
 let failed = 0;
@@ -76,9 +77,17 @@ const LIC = { name: 'Pat Example', ends_on: '2029-06-30', number: ' 12345678 ', 
 const PARTS = ['General liability', 'Auto', 'Umbrella', "Workers' comp"];
 const b64 = bytes => Buffer.from(bytes).toString('base64');
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+// An invented quote request, as the Claude API answers it.
+const ASKED = {
+  customer: 'Example High School', contact_name: 'Pat Example', contact_phone: '(555) 010-0199', contact_email: 'pat@example.org',
+  trip_type: 'round_trip', start_date: '2027-03-06', end_date: '2027-03-06', departure_time: '7:00', return_time: '19:30',
+  pickup_name: 'Example High School', pickup_address: '100 Example Rd, Exampletown, TX', destination: 'San Antonio',
+  dropoff_name: 'Hotel', dropoff_address: '1 Hotel Way', stops: [{ name: 'Example Zoo', address: '', date: '2027-03-06', arrive: '10:00', leave: '' }],
+  passengers: 52, buses: 1, wheelchair: true, notes: 'Ask whether they need a second bus for the band.',
+};
 const SIGNED = { signed: true, signed_on: '2026-02-20', signed_by: ' Pat Example ', trip_day: '2026-03-06', total: 2275.004, notes: '' };
 
-function world({ staff = { id: 'staff-a', name: 'Pat Example' }, verdict = () => 'ok', reading = (key, kind) => ({ ok: { po: READ, itinerary: TRIP, contract: SIGNED, certificate: CERT, medical: MED, licence: LIC }[kind] }) } = {}) {
+function world({ staff = { id: 'staff-a', name: 'Pat Example' }, verdict = () => 'ok', reading = (key, kind) => ({ ok: { po: READ, itinerary: TRIP, contract: SIGNED, certificate: CERT, medical: MED, licence: LIC, request: ASKED }[kind] }) } = {}) {
   const rows = [];
   const checked = [];
   const reads = [];
@@ -97,7 +106,7 @@ function world({ staff = { id: 'staff-a', name: 'Pat Example' }, verdict = () =>
     },
     async check(key) { checked.push(key); return verdict(key); },
     async document(id) { return FILES[id] ?? null; },
-    async read(key, kind, file, parts) { reads.push(key); w.last = { kind, type: file.type, parts }; return reading(key, kind, file); },
+    async read(key, kind, file, extra) { reads.push(key); w.last = { kind, type: file?.type ?? null, ...extra }; return reading(key, kind, file); },
   };
   const w = { deps, rows, checked, reads, as(who) { staff = who; } };
   return w;
@@ -254,6 +263,48 @@ expect('a status with neither key', statusOf([], 'x'), { company: null, own: nul
   expect('a photo over 5 MB is not read', (await paper('licence', { type: 'image/jpeg', file: 'A'.repeat(7 * 1024 * 1024) })).body, { error: 'too-big' });
   expect('another kind is not read', (await paper('po')).body, { error: 'kind' });
   expect('none of those reached Claude', w.reads.length, before);
+}
+{
+  const w = world();
+  const request = body => ask(w, { action: 'read-request', today: '2027-01-10', ...body });
+  expect('a request with no key is not read', (await request({ text: 'A bus please' })).body, { error: 'no-key' });
+  await ask(w, { action: 'link', scope: 'me', key: GOOD });
+  expect('a request is read into a draft\'s fields', (await request({ text: 'We need a bus to San Antonio on March 6.' })).body, {
+    fields: {
+      customer: 'Example High School', booking_contact_name: 'Pat Example', booking_contact_phone: '(555) 010-0199',
+      booking_contact_email: 'pat@example.org', trip_type: 'round_trip', start_date: '2027-03-06', end_date: '2027-03-06',
+      departure_time: '07:00', return_time: '19:30', pickup_location: 'Example High School',
+      pickup_address: '100 Example Rd, Exampletown, TX', destination: 'San Antonio',
+      stops: [{ name: 'Example Zoo', date: '2027-03-06', arrive: '10:00' }], passengers: 52, req_ada: true,
+    },
+    notes: 'Ask whether they need a second bus for the band.',
+  });
+  expect('its words and day are handed to the reading', [w.last.kind, w.last.type, w.last.today, w.last.text],
+    ['request', null, '2027-01-10', 'We need a bus to San Antonio on March 6.']);
+  expect('a screenshot of one is read with it', [(await request({ type: 'image/jpeg', file: b64(JPEG) })).status, w.last.type, w.last.text], [200, 'image/jpeg', '']);
+  const before = w.reads.length;
+  expect('nothing to read is not read', (await request({ text: '   ' })).body, { error: 'empty' });
+  expect('a request over 20,000 characters is not read', (await request({ text: 'x'.repeat(20001) })).body, { error: 'too-big' });
+  expect('a screenshot that is not one is not read', (await request({ text: 'hi', type: 'image/png', file: b64(JPEG) })).body, { error: 'not-pdf' });
+  expect('none of those reached Claude', w.reads.length, before);
+}
+{
+  // A request's fields are ones the editor's own list of draft fields takes.
+  const page = { window: {} };
+  vm.runInNewContext(readFileSync(new URL('../draft-fields.js', import.meta.url), 'utf8'), page);
+  const { problems } = page.window.SchedulerDraftFields;
+  const one = cleanRequest({ ...ASKED, trip_type: 'one_way', buses: 3 }).fields;
+  expect('a request\'s fields are all draft fields', [problems(cleanRequest(ASKED).fields), problems(one)], [[], []]);
+}
+expect('a round trip naming no stop goes to its destination', cleanRequest({ ...ASKED, stops: [] }).fields.stops, [{ name: 'San Antonio' }]);
+{
+  const one = cleanRequest({ ...ASKED, trip_type: 'one_way', stops: [], return_time: '19:30', buses: 3 }).fields;
+  expect('a one-way trip ends at its drop-off, with no return time', [one.dropoff_location, one.dropoff_address, one.stops, one.return_time, one.bus_count],
+    ['Hotel', '1 Hotel Way', undefined, undefined, 3]);
+}
+{
+  const bare = cleanRequest({ ...ASKED, trip_type: '', end_date: '2027-03-01', contact_phone: 'call me', contact_email: 'pat at example', passengers: 0, wheelchair: false }).fields;
+  expect('what a request does not say, or says wrong, is left out', ['trip_type', 'end_date', 'booking_contact_phone', 'booking_contact_email', 'passengers', 'req_ada'].filter(k => k in bare), []);
 }
 expect('a licence with no class and an odd state keeps neither', [cleanLicence({ ...LIC, class: 'D', state: 'Texas' }).class, cleanLicence({ ...LIC, class: 'D', state: 'Texas' }).state], [null, null]);
 expect('a medical card with an unreadable day has none', cleanMedical({ ...MED, ends_on: '01/15/2028' }).ends_on, null);

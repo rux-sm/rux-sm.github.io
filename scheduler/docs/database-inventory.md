@@ -435,8 +435,8 @@ no action sends one yet.
 ## 13. Trip file reader
 
 `trip-file-reader`, source in `scheduler/trip-file-reader/`, keeps the
-Claude API keys that turn on reading a trip's files, for the Settings page's
-Claude tile. A staff caller, checked on their own log-in with
+Claude API keys that turn on reading a trip's files, a company paper or a
+quote request, for the Settings page's Claude tile. A staff caller, checked on their own log-in with
 `my_staff_profile()`, posts an action with a `scope` of `me` or `company`:
 `status` answers which of the company's key and the caller's own are linked,
 each by its last four characters, who linked it and when, never the key;
@@ -460,8 +460,16 @@ not saved, as base64 in the body, a PDF up to 32 MB or a JPEG or PNG up to
 kind's `parts`, answers its `holder`, the `insured` and each of those parts
 it shows as `{ name, ends_on }`; a `medical` card its driver's `name` and
 `ends_on`; and a `licence` its `name`, `ends_on`, `number`, `state`, `class`
-and `endorsements`; each with `notes`. Each part is null or left out where
-the paper does not say. It answers `no-key`, `kind`,
+and `endorsements`; each with `notes`. `read-request` takes a customer's
+quote request pasted into a new trip, its `text` up to 20,000 characters, a
+screenshot or PDF of it as `read-paper` takes one, or both, with the page's
+`today` to read a day like "next Friday" against, and answers `fields` a
+website request's Start trip would give a draft (customer, booking contact,
+type, dates, times, pickup, destination, a one-way trip's drop-off, `stops`,
+`passengers`, `bus_count`, `req_ada`) and `notes` of what to ask the customer
+and what else it asks for, a budget among them; it never answers a price.
+Each part is null or left out where the paper does not say. It answers
+`no-key`, `kind`, `empty`,
 `not-pdf`, `too-big`, `key-refused`, `no-credit`, `declined`, `unreadable` or
 `unavailable`; it writes nothing. Any staff account can link or remove the
 company's key; a person's own is seen and removed only by them, and a

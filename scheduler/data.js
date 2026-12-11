@@ -8387,7 +8387,126 @@
       // second press of Save cannot make a second trip.
       newId: crypto.randomUUID(),
     });
+    offerRequest();
   }
+
+  /* FROM A REQUEST. For someone with a Claude key, an empty new trip offers
+     From a request at the head of its Details tab, which opens a dialog to
+     paste a customer's email or text into, or drop a screenshot or PDF of
+     one, or both. The trip-file-reader function reads it into a draft's
+     fields, as a website request's Start trip makes them, and the editor lays
+     them in with applyDraft, each marked to check, under a notice of what to
+     ask the customer. Nothing saves until Save. */
+  const requestModal = document.getElementById('scheduler-request-modal');
+  const requestText = document.getElementById('scheduler-request-text');
+  const requestFileInput = document.getElementById('scheduler-request-file');
+  const requestRead = document.getElementById('scheduler-request-read');
+  let requestFile = null;
+  const REQUEST_FAILED = {
+    'no-key': ['No Claude key is linked', 'Link one in Settings, on the Office tab.'],
+    'key-refused': ['Claude refused the linked key', 'Link it again in Settings, on the Office tab.'],
+    'no-credit': ['The Claude key has no credit left', 'Add credit in the Claude Console, or fill the trip in by hand.'],
+    declined: ['Claude would not read this request', 'Fill the trip in by hand.'],
+    unreadable: ["The request couldn't be read", 'Fill the trip in by hand.'],
+    'not-pdf': ['Only a PDF, a JPEG or a PNG can be read', 'Paste the words instead.'],
+    'too-big': ['The request is too long to read', 'Paste only the part about the trip.'],
+    empty: ['There is nothing to read', 'Paste the request, or drop a screenshot of it.'],
+    unavailable: ["Claude couldn't be reached", 'Try again in a moment.'],
+  };
+
+  async function offerRequest() {
+    const opened = editing;
+    if (!(await readerOn()) || editing !== opened || panelEl.hidden) return;
+    const row = el('div', 'scheduler-drafted-notice');
+    const press = el('button', 'rux--btn rux--btn--tertiary rux--btn--sm', 'From a request');
+    press.type = 'button';
+    press.addEventListener('click', () => {
+      requestText.value = '';
+      pickRequestFile(null);
+      window.Rux?.modal?.open?.(requestModal);
+      requestText.focus();
+    });
+    row.appendChild(press);
+    panelDetails.prepend(row);
+  }
+
+  // The screenshot or PDF picked, shown with a button that takes it out.
+  function pickRequestFile(file) {
+    requestFile = file && /^(application\/pdf|image\/(jpeg|png))$/.test(file.type) ? file : null;
+    const list = document.getElementById('scheduler-request-file-list');
+    list.replaceChildren();
+    if (requestFile) {
+      const item = el('span', 'rux--file__selected-file rux--file__selected-file--md');
+      const name = el('p', 'rux--file-filename', requestFile.name || 'Pasted picture');
+      const state = el('span', 'rux--file__state-container');
+      const close = el('button', 'rux--file-close');
+      close.type = 'button';
+      close.setAttribute('aria-label', `Remove ${requestFile.name || 'the picture'}`);
+      close.appendChild(svgUse('#m-close', '16', '0 0 32 32'));
+      close.addEventListener('click', () => pickRequestFile(null));
+      state.appendChild(close);
+      const stateBox = el('div');
+      stateBox.appendChild(state);
+      item.append(name, stateBox);
+      list.appendChild(item);
+    }
+    requestRead.disabled = !requestFile && !requestText.value.trim();
+  }
+  requestText?.addEventListener('input', () => { requestRead.disabled = !requestFile && !requestText.value.trim(); });
+  // A screenshot pasted into the box is taken as the file.
+  requestText?.addEventListener('paste', e => {
+    const image = [...(e.clipboardData?.files || [])].find(f => /^image\/(jpeg|png)$/.test(f.type));
+    if (!image) return;
+    e.preventDefault();
+    pickRequestFile(image);
+  });
+  const requestDrop = document.getElementById('scheduler-request-drop');
+  requestDrop?.addEventListener('click', () => requestFileInput.click());
+  requestFileInput?.addEventListener('change', () => { pickRequestFile(requestFileInput.files?.[0] ?? null); requestFileInput.value = ''; });
+  requestDrop?.addEventListener('dragover', e => { e.preventDefault(); requestDrop.classList.add('rux--file__drop-container--drag-over'); });
+  requestDrop?.addEventListener('dragleave', () => requestDrop.classList.remove('rux--file__drop-container--drag-over'));
+  requestDrop?.addEventListener('drop', e => {
+    e.preventDefault();
+    requestDrop.classList.remove('rux--file__drop-container--drag-over');
+    pickRequestFile(e.dataTransfer?.files?.[0] ?? null);
+  });
+
+  requestRead?.addEventListener('click', async () => {
+    const opened = editing;
+    const text = requestText.value.trim();
+    requestRead.disabled = true;
+    toast('working', 'Reading the request…');
+    let got;
+    try {
+      const body = { action: 'read-request', text, today: iso(new Date()) };
+      if (requestFile) Object.assign(body, await window.SchedulerClaudeFile.toSend(requestFile));
+      const r = await client.functions.invoke('trip-file-reader', { body });
+      if (r.error) {
+        const said = await r.error.context?.json?.().catch(() => null);
+        got = { error: said?.error || 'unavailable' };
+      } else got = { data: r.data };
+    } catch { got = { error: 'unavailable' }; }
+    requestRead.disabled = false;
+    if (got.error) {
+      toast('error', ...(REQUEST_FAILED[got.error] ?? REQUEST_FAILED.unavailable));
+      return;
+    }
+    window.Rux?.modal?.close?.(requestModal);
+    if (editing !== opened || panelEl.hidden) {
+      toast('info', 'The request was read after its trip closed', 'Press New trip and read it again.');
+      return;
+    }
+    // Only fields the editor's own list takes, as a draft's are checked.
+    const fields = Object.fromEntries(Object.entries(got.data.fields || {})
+      .filter(([key, value]) => !window.SchedulerDraftFields.problems({ [key]: value }).length));
+    if (!Object.keys(fields).length) {
+      toast('info', 'The request names no trip to fill in', got.data.notes || 'Fill the trip in by hand.');
+      return;
+    }
+    panelDetails.querySelector(':scope > .scheduler-drafted-notice')?.remove();
+    draftNotice(got.data.notes, await applyDraft(fields, false), false);
+    toast('success', 'The trip is filled in', 'Check the marked fields, then Save.');
+  });
 
   /* What built the panel, so Reset can build it again and a render can find
      the trip's bar. `ref` names the bar by its values, and `trip` is the saved

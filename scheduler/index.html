@@ -1867,6 +1867,45 @@
     </div>
   </div>
 
+  <!-- From a request: a customer's quote request pasted in, or a screenshot
+       or PDF of one dropped in, which Claude reads into the new trip open in
+       the editor, through the trip-file-reader function. -->
+  <div class="rux--layer-one rux--modal" id="scheduler-request-modal" role="presentation">
+    <div role="dialog" aria-modal="true" aria-labelledby="scheduler-request-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm">
+      <div class="rux--modal-header">
+        <h2 class="rux--modal-header__heading" id="scheduler-request-h">Fill in from a request</h2>
+        <div class="rux--modal-close-button">
+          <button type="button" class="rux--modal-close" aria-label="Close" data-rux-close>
+            <svg class="rux--modal-close__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="rux--modal-content">
+        <div class="rux--form-item">
+          <div class="rux--text-area__label-wrapper">
+            <label class="rux--label" for="scheduler-request-text">The customer's email or text</label>
+          </div>
+          <div class="rux--text-area__wrapper">
+            <textarea id="scheduler-request-text" class="rux--text-area" rows="8" placeholder="Paste it here"></textarea>
+            <span class="rux--text-area__counter-alert" role="alert"></span>
+          </div>
+        </div>
+        <div class="rux--form-item">
+          <div class="rux--file">
+            <button type="button" class="rux--file__drop-container rux--file-browse-btn" id="scheduler-request-drop">Or drop a screenshot or PDF of it here</button>
+            <label class="rux--visually-hidden" for="scheduler-request-file">Screenshot or PDF</label>
+            <input id="scheduler-request-file" type="file" class="rux--file-input rux--visually-hidden" tabindex="-1" accept="application/pdf,image/jpeg,image/png">
+          </div>
+          <div class="rux--file-container rux--file-container--drop" id="scheduler-request-file-list"></div>
+        </div>
+      </div>
+      <div class="rux--modal-footer">
+        <button type="button" class="rux--btn rux--btn--secondary" data-rux-close>Cancel</button>
+        <button type="button" class="rux--btn rux--btn--primary" id="scheduler-request-read" disabled>Fill in the trip</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Searching trips. It finds every trip in the database, cancelled ones
        too, not only the week on screen; data.js fills the results, and a
        picked trip closes the window and opens on its own week. -->
@@ -2217,6 +2256,7 @@
 <script src="carried.js"></script>
 <script src="toast.js"></script>
 <script src="draft-fields.js"></script>
+<script src="claude-file.js"></script>
 <script src="trip-history.js"></script>
 <script src="bar.js"></script>
 <script src="road-bar.js"></script>

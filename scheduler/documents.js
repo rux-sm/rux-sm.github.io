@@ -1035,28 +1035,6 @@
     } catch { return false; }
   })());
 
-  /* A file as the function takes it: a PDF as it is, and a photo made a JPEG
-     no wider or taller than 2000 pixels, which is all Claude reads of one. */
-  const asBase64 = blob => new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '');
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(blob);
-  });
-  async function fileToSend(file) {
-    const ext = file.name.split('.').pop().toLowerCase();
-    if (TYPES[ext] === 'application/pdf') return { type: 'application/pdf', file: await asBase64(file) };
-    const image = await createImageBitmap(file);
-    const scale = Math.min(1, 2000 / Math.max(image.width, image.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(image.width * scale);
-    canvas.height = Math.round(image.height * scale);
-    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-    image.close();
-    const jpeg = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.85));
-    return { type: 'image/jpeg', file: await asBase64(jpeg) };
-  }
-
   let readFor = '';       // the file and kind last sent, so the same pair is read once
   let licenceRead = null; // a licence's facts as read, offered for the driver's profile
 
@@ -1084,7 +1062,7 @@
     toast('working', `Reading the ${name}…`);
     let got;
     try {
-      const sent = await fileToSend(file);
+      const sent = await window.SchedulerClaudeFile.toSend(file);
       const parts = paper === 'certificate' ? namesFor(kindField.value) : undefined;
       const r = await client.functions.invoke('trip-file-reader', { body: { action: 'read-paper', paper, ...sent, parts } });
       if (r.error) {

@@ -4,7 +4,7 @@
 // keys that turn on reading a trip's files, by the Settings page's Claude tile,
 // and reads a trip's PO, itinerary or contract with them for the trip editor,
 // and an insurance certificate, medical card or licence copy for the
-// Documents page's form.
+// Documents page's form, and a customer's quote request for a new trip.
 //
 // TWO KINDS OF KEY: the company's, a row with no `user_id`, which everyone at
 // the company reads with, and a person's own, a row with their `user_id`,
@@ -35,6 +35,11 @@
 // the page names; a medical card the driver's name and its end date; a
 // licence copy the driver's name, its end date, number, state, CDL class and
 // endorsements.
+//
+// A REQUEST READING takes a customer's quote request pasted into the new trip
+// panel, its words, a screenshot or PDF of it, or both, and answers it as the
+// fields a draft fills, as scheduler/draft-fields.js names them, with a note
+// of what the request leaves for the office to ask. It never answers a price.
 // Each is null where the paper does not say, with a note of what it leaves
 // unclear. It writes nothing: the editor lays the answer in to check, and its
 // Save is the only writer.
@@ -97,7 +102,17 @@ export type MedicalRead = { name: string; ends_on: string; notes: string }
 export type LicenceRead = {
   name: string; ends_on: string; number: string; state: string; class: string; endorsements: string[]; notes: string
 }
-export type Kind = 'po' | 'itinerary' | 'contract' | 'certificate' | 'medical' | 'licence'
+// What a quote request asks for, as the Claude API answers it, with an empty string, 0 or false for what it does not say.
+export type RequestRead = {
+  customer: string; contact_name: string; contact_phone: string; contact_email: string; trip_type: string
+  start_date: string; end_date: string; departure_time: string; return_time: string
+  pickup_name: string; pickup_address: string; destination: string; dropoff_name: string; dropoff_address: string
+  stops: { name: string; address: string; date: string; arrive: string; leave: string }[]
+  passengers: number; buses: number; wheelchair: boolean; notes: string
+}
+export type Kind = 'po' | 'itinerary' | 'contract' | 'certificate' | 'medical' | 'licence' | 'request'
+// The most of a pasted request that is read.
+export const MAX_WORDS = 20_000
 // The office's own papers a reading takes, named by the page from what their kind does.
 export const PAPER_KINDS = new Set<Kind>(['certificate', 'medical', 'licence'])
 // The endorsements the driver profile keeps.
@@ -120,9 +135,11 @@ export type Deps = {
   check(key: string): Promise<Checked>
   // A stored file's label and bytes, fetched as the caller, or null.
   document(id: string): Promise<{ label: string; bytes: Uint8Array } | null>
-  // The Claude API's reading of a file of that kind with `key`; a
-  // certificate's reading asks for the parts named.
-  read(key: string, kind: Kind, file: { bytes: Uint8Array; type: string }, parts?: string[]): Promise<Read>
+  // The Claude API's reading of a file of that kind with `key`: a
+  // certificate's asks for the parts named, and a request's is of its words,
+  // its file or both, on the day the page says it is.
+  read(key: string, kind: Kind, file: { bytes: Uint8Array; type: string } | null,
+    extra?: { parts?: string[]; text?: string; today?: string }): Promise<Read>
 }
 
 function headers(origin: string | null): Record<string, string> {
@@ -161,6 +178,14 @@ export function isType(bytes: Uint8Array, type: string): boolean {
   if (type === 'image/png') return bytes.length > 8 && bytes[0] === 0x89 && String.fromCharCode(...bytes.slice(1, 4)) === 'PNG'
   return false
 }
+// A file sent as base64 of a type it must be, or why it is not read.
+function fileOf(sent: unknown, type: string): { bytes: Uint8Array; type: string } | { error: 'too-big' | 'not-pdf' } {
+  const text = typeof sent === 'string' ? sent : ''
+  if (text.length * 0.75 > TYPES[type] + 3) return { error: 'too-big' }
+  const bytes = unbase64(text)
+  return bytes && isType(bytes, type) ? { bytes, type } : { error: 'not-pdf' }
+}
+
 // A file sent as base64, or null when it is not base64.
 function unbase64(text: string): Uint8Array | null {
   try {
@@ -182,6 +207,7 @@ const clock = (v: unknown) => {
   return m && Number(m[1]) < 24 && Number(m[2]) < 60 ? `${m[1].padStart(2, '0')}:${m[2]}` : null
 }
 const PHONE = /^[\d\s()+.\-x]{7,30}$/
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // The answer kept to its shape: a day as YYYY-MM-DD, an amount of money, and short words.
 export function cleanPo(read: PoRead) {
@@ -277,6 +303,52 @@ export function cleanLicence(read: LicenceRead) {
   }
 }
 
+/* A request kept to the fields a draft takes, as scheduler/draft-fields.js
+   checks them, each left out where the request does not say. A round trip's
+   destination is a stop on the way when the request names no other, and a
+   one-way trip's is where it ends, as a website request's Start trip lays
+   them. */
+export function cleanRequest(read: RequestRead) {
+  const fields: Record<string, unknown> = {}
+  const put = (key: string, value: unknown) => { if (value != null && value !== '') fields[key] = value }
+  put('customer', words(read.customer, 200))
+  put('booking_contact_name', words(read.contact_name, 200))
+  const phone = typeof read.contact_phone === 'string' ? read.contact_phone.trim() : ''
+  if (PHONE.test(phone)) put('booking_contact_phone', phone)
+  const email = typeof read.contact_email === 'string' ? read.contact_email.trim() : ''
+  if (EMAIL.test(email) && email.length <= 200) put('booking_contact_email', email)
+  const type = ['round_trip', 'one_way'].includes(read.trip_type) ? read.trip_type : null
+  put('trip_type', type)
+  const start = day(read.start_date)
+  const end = day(read.end_date)
+  put('start_date', start)
+  if (start && end && end >= start) put('end_date', end)
+  put('departure_time', clock(read.departure_time))
+  if (type !== 'one_way') put('return_time', clock(read.return_time))
+  put('pickup_location', words(read.pickup_name, 200))
+  put('pickup_address', words(read.pickup_address, 200))
+  const destination = words(read.destination, 200)
+  put('destination', destination)
+  if (type === 'one_way') {
+    put('dropoff_location', words(read.dropoff_name, 200))
+    put('dropoff_address', words(read.dropoff_address, 200))
+  }
+  const stops = (Array.isArray(read.stops) ? read.stops : []).map(s => {
+    const stop: Record<string, string> = {}
+    for (const [key, value] of [['name', words(s?.name, 200)], ['address', words(s?.address, 200)],
+      ['date', day(s?.date)], ['arrive', clock(s?.arrive)], ['leave', clock(s?.leave)]] as const) if (value) stop[key] = value
+    return stop
+  }).filter(s => s.name || s.address).slice(0, 30)
+  if (stops.length) fields.stops = stops
+  else if (type === 'round_trip' && destination) fields.stops = [{ name: destination }]
+  const people = typeof read.passengers === 'number' && Number.isInteger(read.passengers)
+    && read.passengers >= 1 && read.passengers <= 1000 ? read.passengers : null
+  put('passengers', people)
+  if (typeof read.buses === 'number' && Number.isInteger(read.buses) && read.buses > 1 && read.buses <= 50) put('bus_count', read.buses)
+  if (read.wheelchair === true) fields.req_ada = true
+  return { fields, notes: words(read.notes, 800) }
+}
+
 export async function handle(req: Request, deps: Deps): Promise<Response> {
   const origin = req.headers.get('origin')
   const base = headers(origin)
@@ -297,7 +369,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
 
   let body: {
     action?: unknown; key?: unknown; scope?: unknown; document?: unknown
-    paper?: unknown; type?: unknown; file?: unknown; parts?: unknown
+    paper?: unknown; type?: unknown; file?: unknown; parts?: unknown; text?: unknown; today?: unknown
   } = {}
   try { body = await req.json() } catch { /* no body is no action */ }
   const scope = body.scope === 'company' ? null : body.scope === 'me' ? staff.id : undefined
@@ -349,14 +421,33 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       if (!type) return reply(400, { error: 'not-pdf' })
       const key = keyFor(await deps.keys(staff.id), staff.id)
       if (!key) return reply(400, { error: 'no-key' })
-      const text = typeof body.file === 'string' ? body.file : ''
-      if (text.length * 0.75 > TYPES[type] + 3) return reply(400, { error: 'too-big' })
-      const bytes = unbase64(text)
-      if (!bytes || !isType(bytes, type)) return reply(400, { error: 'not-pdf' })
-      const read = await deps.read(key.api_key, kind, { bytes, type }, names)
+      const file = fileOf(body.file, type)
+      if ('error' in file) return reply(400, file)
+      const read = await deps.read(key.api_key, kind, file, { parts: names })
       if ('error' in read) return reply(read.error === 'unavailable' ? 502 : 400, { error: read.error })
       return reply(200, kind === 'certificate' ? cleanCertificate(read.ok as CertificateRead, names)
         : kind === 'medical' ? cleanMedical(read.ok as MedicalRead) : cleanLicence(read.ok as LicenceRead))
+    }
+
+    if (body.action === 'read-request') {
+      const text = typeof body.text === 'string' ? body.text.trim() : ''
+      const sent = body.file != null
+      if (!text && !sent) return reply(400, { error: 'empty' })
+      if (text.length > MAX_WORDS) return reply(400, { error: 'too-big' })
+      let file: { bytes: Uint8Array; type: string } | null = null
+      if (sent) {
+        const type = typeof body.type === 'string' && Object.hasOwn(TYPES, body.type) ? body.type : null
+        if (!type) return reply(400, { error: 'not-pdf' })
+        const got = fileOf(body.file, type)
+        if ('error' in got) return reply(400, got)
+        file = got
+      }
+      const key = keyFor(await deps.keys(staff.id), staff.id)
+      if (!key) return reply(400, { error: 'no-key' })
+      const today = day(body.today) ?? new Date().toISOString().slice(0, 10)
+      const read = await deps.read(key.api_key, 'request', file, { text, today })
+      if ('error' in read) return reply(read.error === 'unavailable' ? 502 : 400, { error: read.error })
+      return reply(200, cleanRequest(read.ok as RequestRead))
     }
   } catch {
     return reply(502, { error: 'unavailable' })

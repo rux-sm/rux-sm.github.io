@@ -694,7 +694,8 @@
       whom.append(el('span', 'rux--visually-hidden', 'Trip '), `#${page.trip.trip_ref}`);
     }
     title.append(when, what, left, whom);
-    const booker = page.trip.contacts?.name || page.trip.booking_contact_name;
+    // The trip's own copy first, as every page reads it: a save never renames the linked contact.
+    const booker = page.trip.booking_contact_name || page.trip.contacts?.name;
     if (booker) {
       const by = el('span', 'scheduler-departures__for', booker);
       by.prepend(el('span', 'rux--visually-hidden', 'Booked by '));

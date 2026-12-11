@@ -55,13 +55,14 @@ stood being kept first.
   no slot or picture is stretched: the open save's profile in a band
   across the top, then two panes of one width, the save's box and the
   bank's, so a slot on one side matches one on the other, then the
-  Pokémon's pane, 85.5rem in all. Between 56rem and 87.5rem the Pokémon is
+  Pokémon's pane. The band is one height for every game, so the boxes
+  never move as a save is chosen. Between 56rem and 87.5rem the Pokémon is
   a strip of one fixed height across the two boxes instead, so neither box
   moves. Under 56rem the profile is its field and party, and the save's
   pane stands over the bank's.
 - **The Pokémon's pane shows the Pokémon picked,** wherever it is, else a
   line asking for one, so the facts read down one column beside the
-  boxes. It holds the picture, name and level, whether the games accept it, nature,
+  boxes, the picture at three times its size. It holds the picture, name and level, whether the games accept it, nature,
   ability, trainer, met, from and kept from, and the four moves, with
   Edit, Copy Showdown set and Save as a file as icon buttons by the name.
   In a living dex its species' forms stand in place of met, from and
@@ -102,7 +103,9 @@ stood being kept first.
 - **A Pokémon whose picture Supabase does not hold is shown as its name,**
   so the page reads before the nightly scan has kept the pictures.
 - **A box is six square slots by five,** and both boxes fit a 900px
-  window with no scrolling. A picture has its empty edges cut away and is
+  window with no scrolling: a slot is 76px, and from 87.5rem shrinks to as
+  little as 56px on a shorter window, the page never under 80rem so the
+  band keeps one row. A picture has its empty edges cut away and is
   shown at twice its size, so every Pokémon's pixels match and a big one
   stands bigger than a small one; one too big for its slot shrinks to fit.
   A slot is a well in a form field's colour, not black, so a picture's
@@ -117,7 +120,8 @@ stood being kept first.
 - **The party is the profile's,** because it is the trainer's own six and
   a box of six slots left the save's pane mostly empty; Pokémon move
   between it and either box as between the boxes.
-- **The bar at the foot names what its tools act on,** since the profile
+- **The bar at the foot names what its tools act on,** its ends in line
+  with the page's, since the profile
   already shows the trainer: the chosen Pokémon's picture and name over
   where it is, or how many are chosen, or the Pokémon an empty living dex
   slot waits for, greyed; Save in the middle, saying how many

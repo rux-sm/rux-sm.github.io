@@ -8066,7 +8066,9 @@
     }
     return patch;
   }
-  const hasAny = o => Object.values(o).some(v => v !== null && v !== undefined && v !== '');
+  /* Whether a wanted row holds anything to write. An estimate flag is false
+     on a time not filled in, so false is nothing, as an empty value is. */
+  const hasAny = o => Object.values(o).some(v => v !== null && v !== undefined && v !== '' && v !== false);
 
   /* What the Route tab writes to `trip_stops`: updates to the rows the leg
      has, and the rows it lacks, each in its place: the pickup

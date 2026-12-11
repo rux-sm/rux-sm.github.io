@@ -386,11 +386,13 @@ stood being kept first.
 
 - **The field holds 30, a bank box's worth,** so a whole box can be
   carried at once.
-- **Its grass is drawn here,** a strip in the success colour mixed into
-  the layer with tufts of two art pixels along its top and in it; a
-  picture rux draws in Linearity Curve could replace it.
-- **A Pokémon in the field answers a click** with a hop, and fills the
-  Pokémon's pane as one in a box does. Drop all, in the field's options,
+- **Its ground is FireRed's,** as `docs/plans/games-pokemon-field.md`
+  decides; until the scan keeps it, a strip in the success colour mixed
+  into the layer with tufts of two art pixels stands in.
+- **A Pokémon in the field stands whole,** with no slot's ring or fade;
+  the chosen one has a ring on the grass at its feet. It answers a click
+  with a hop, and fills the Pokémon's pane as one in a box does. A click
+  on the grass, or a drag let go there, puts the chosen Pokémon there. Drop all, in the field's options,
   sends its Pokémon into the empty slots of the bank's or the save's box
   shown, in order, and into a living dex each to its own slot. While a
   living dex is shown, one it lacks has a "!" over its head, and one the

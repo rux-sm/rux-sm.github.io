@@ -153,9 +153,10 @@
 
   // -- the list -------------------------------------------------------------------------
   const onPageLegs = () => legs.filter(l => onPage.has(l.key));
-  /* A table row a leg: its switch first, where a phone's width still shows
-     it, then its day, where, which opens the trip on the board, the bus, the
-     role and its tags: the driver's answer and, in red, Not confirmed while
+  /* A table row a leg, three columns so it fits the record panel: its
+     switch; the trip, its day over where, which opens the trip on the board;
+     and the seat, the bus and role over its tags: the driver's answer and,
+     in red, Not confirmed while
      the customer has not confirmed the trip, Time off then while time off
      on the record covers it, and Set Inactive while the record says so. The
      switch is Carbon's small one, whose check says On; its label is read by
@@ -190,12 +191,9 @@
       // Design's form-controls.js flips the switch and says so; the save follows it.
       toggle.addEventListener('rux:toggle', e => switched(l, e.detail.on));
       cell(toggle);
-      cell(date).className = 'scheduler-send__date';
       const trip = el('a', 'rux--link', where);
       trip.href = `./?trip=${encodeURIComponent(l.trip.id)}&date=${iso(l.start)}`;
-      cell(trip);
-      cell(l.bus || '—');
-      cell(roleLabel(l.role));
+      cell(el('span', 'scheduler-send__date', date), trip).className = 'scheduler-send__cell';
       const tags = el('div', 'scheduler-send__tags');
       tags.appendChild(tag(...(STATUS_TAGS[statusOf(l)] || STATUS_TAGS.off)));
       if (l.trip.confirmed === false) tags.appendChild(tag('Not confirmed', 'rux--tag--red'));
@@ -203,7 +201,7 @@
       const from = iso(l.start), to = iso(l.end);
       if ((away.off || []).some(w => w.start_date <= to && w.end_date >= from)) tags.appendChild(tag('Time off then', 'rux--tag--red'));
       if (away.inactive) tags.appendChild(tag('Set Inactive', 'rux--tag--red'));
-      cell(tags);
+      cell(el('span', '', `${l.bus || '—'} · ${roleLabel(l.role)}`), tags).className = 'scheduler-send__cell';
       list.appendChild(row);
     }
   }

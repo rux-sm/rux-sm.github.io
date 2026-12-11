@@ -788,8 +788,9 @@
                    the Page tab redraws after each save. -->
               <div class="scheduler-send__work" id="scheduler-send" hidden>
                 <!-- The driver's link in Carbon's single-line code snippet with
-                     the copy button, a link that opens their page as they see
-                     it, and an overflow menu for replacing or revoking it. It heads the
+                     the copy button, an icon link that opens their page as they
+                     see it, and an overflow menu for replacing or revoking it,
+                     so the link keeps most of the panel's width. It heads the
                      tab. -->
                 <div class="scheduler-maintenance-link" id="scheduler-leg-link" hidden>
                   <div class="scheduler-maintenance-link__bar">
@@ -807,7 +808,9 @@
                         </span>
                       </span>
                     </div>
-                    <a class="rux--btn rux--btn--ghost rux--btn--md rux--layout--size-md" id="scheduler-leg-link-open" target="_blank" rel="noopener">Open their page<svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-open_in_new"/></svg></a>
+                    <a class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="scheduler-leg-link-open" target="_blank" rel="noopener" aria-label="Open their page" title="Open their page">
+                      <svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-open_in_new"/></svg>
+                    </a>
                     <!-- The list is the trigger's sibling, as design/js/menu.js
                          expects, inside a wrapper that is its containing block. -->
                     <div class="scheduler-maintenance-menu">
@@ -837,11 +840,8 @@
                       <thead>
                         <tr>
                           <th scope="col"><div class="rux--table-header-label">On page</div></th>
-                          <th scope="col"><div class="rux--table-header-label">Date</div></th>
                           <th scope="col"><div class="rux--table-header-label">Trip</div></th>
-                          <th scope="col"><div class="rux--table-header-label">Bus</div></th>
-                          <th scope="col"><div class="rux--table-header-label">Role</div></th>
-                          <th scope="col"><div class="rux--table-header-label">Status</div></th>
+                          <th scope="col"><div class="rux--table-header-label">Seat</div></th>
                         </tr>
                       </thead>
                       <tbody id="scheduler-send-list"></tbody>

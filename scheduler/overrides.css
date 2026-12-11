@@ -758,9 +758,9 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
   inset-block-start: 0;
   z-index: 1;
 }
-/* The record panel is the trip editor's width beside the list, and the whole
-   screen below md, where Carbon's fixed panel stands over the list. */
-.scheduler-record > .rux--side-panel { inline-size: var(--scheduler-editor-w); }
+/* The record panel is Carbon's md, 30rem, beside the list, so a record's
+   tables fit it, and the whole screen below md, where Carbon's fixed panel
+   stands over the list. */
 @media (max-width: 41.98rem) {
   .scheduler-record > .rux--side-panel {
     inset-inline: 0;
@@ -1121,10 +1121,11 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    tip under it through itself and they read as one set wherever they stand. */
 use:is([href="#i-warning--alt--filled"], [href="#i-warning--filled"], [href="#i-checkmark--filled"], [href="#i-error--filled"], [href="#i-unknown--filled"]) { --rux-icon-inner: var(--scheduler-on-warning); }
 
-/* A driver's Trips table stands in a record's column, so its cells keep
-   to one line and sit 8px from each other, with Carbon's 16px left at the
-   table's two edges; six columns then fit the column without scrolling. */
-.scheduler-send__list .rux--data-table :is(th, td) { white-space: nowrap; padding-inline: var(--rux-spacing-03); }
+/* A driver's Trips table stands in the record panel, so its cells sit 8px
+   from each other, with Carbon's 16px left at the table's two edges, and its
+   headings keep to one line; three columns then fit its 30rem. */
+.scheduler-send__list .rux--data-table :is(th, td) { padding-inline: var(--rux-spacing-03); }
+.scheduler-send__list .rux--data-table th { white-space: nowrap; }
 .scheduler-send__list .rux--data-table :is(th, td):first-child { padding-inline-start: var(--rux-spacing-05); }
 .scheduler-send__list .rux--data-table :is(th, td):last-child { padding-inline-end: var(--rux-spacing-05); }
 

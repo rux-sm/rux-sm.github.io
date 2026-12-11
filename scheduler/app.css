@@ -6040,7 +6040,11 @@ html[data-scheduler-takeover] {
 /* The trips' table scrolls inside itself, sideways on a phone and down past
    a screen's height, so the message stays in reach. */
 .scheduler-send__list { max-block-size: 28rem; overflow: auto; }
-.scheduler-send__date { font-weight: 600; }
+/* A Trips row's cell holds two lines, its day or seat over the rest, as a
+   Documents row holds its holder over its status. */
+.scheduler-send__cell > :not(:first-child) { margin-block-start: var(--rux-spacing-02); }
+.scheduler-send__cell > span { display: block; }
+.scheduler-send__date { font-weight: 600; white-space: nowrap; }
 .scheduler-send__tags { display: flex; flex-wrap: wrap; gap: var(--rux-spacing-02); }
 .scheduler-send__tags .rux--tag { margin: 0; }
 .scheduler-send__note { color: var(--rux-text-secondary); }
@@ -6996,6 +7000,13 @@ html[data-scheduler-takeover] {
   min-inline-size: 0;
 }
 .scheduler-record:not([hidden]) { display: flex; flex: none; }
+/* From md up the column is the panel's 30rem, Carbon's md: the panel's own
+   width is a clamp up to 100%, which a column sized by its content would
+   read as the content's widest line. Below md the panel stands fixed over
+   the list and the column holds nothing. */
+@media (min-width: 42rem) {
+  .scheduler-record:not([hidden]) { inline-size: 30rem; }
+}
 
 /* ── Customers only ── */
 /* A school stands a step in under its district, the chevron's width. */

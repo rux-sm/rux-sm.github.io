@@ -8404,17 +8404,25 @@
       button.setAttribute('role', 'switch');
       button.setAttribute('aria-checked', String(isOn));
       button.setAttribute('aria-labelledby', `${id}-l`);
+      /* The question and its switch share one line, as a section heading and
+         its control do, the switch answering Yes or No; the question is a
+         label too, so a press on its words flips it. */
+      const question = el('label', 'scheduler-panel-section__title', `${label} complete`);
+      question.htmlFor = id;
+      question.id = `${id}-l`;
       const lab = el('label', 'rux--toggle__label');
       lab.htmlFor = id;
-      lab.id = `${id}-l`;
       const look = el('div', 'rux--toggle__appearance');
       const knob = el('div', isOn ? 'rux--toggle__switch rux--toggle__switch--checked' : 'rux--toggle__switch');
       knob.innerHTML = SWITCH_CHECK;
-      const text = el('span', 'rux--toggle__text', isOn ? 'On' : 'Off');
+      const text = el('span', 'rux--toggle__text', isOn ? 'Yes' : 'No');
+      Object.assign(text.dataset, { ruxOn: 'Yes', ruxOff: 'No' });
       text.setAttribute('aria-hidden', 'true');
       look.append(knob, text);
-      lab.append(el('span', 'rux--toggle__label-text', `${label} complete`), look);
+      lab.appendChild(look);
       toggle.append(button, lab);
+      const head = el('div', 'scheduler-panel-section__head');
+      head.append(question, toggle);
       // Design's form-controls.js flips the switch and says so; the mark follows it.
       toggle.addEventListener('rux:toggle', e => markDone(tab, e.detail.on));
       const d = editing.done[tab];
@@ -8428,7 +8436,7 @@
           : !editing.doneBefore[tab] ? ''
             : editing.done[tab] ? 'Changed since it was marked complete.' : 'Kept off when the trip is saved.',
       guesses ? `${guesses} ${guesses === 1 ? 'time is an estimate' : 'times are estimates'}` : ''].filter(Boolean).join(' · ');
-      box.replaceChildren(toggle, ...(said ? [el('p', 'rux--form__helper-text', said)] : []));
+      box.replaceChildren(head, ...(said ? [el('p', 'rux--form__helper-text', said)] : []));
       if (focused) button.focus();
     }
     // The list follows the switch, locked while it is on.

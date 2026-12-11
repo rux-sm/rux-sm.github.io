@@ -2761,7 +2761,7 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-bar--road .scheduler-crew--wheel > .scheduler-crew__duty { animation: scheduler-road-pulse 3s ease-in-out infinite; }
 
 /* DONE at the foot of the Route, Assign and Billing tabs. */
-.scheduler-done { display: flex; flex-direction: column; align-items: flex-start; gap: var(--rux-spacing-03); }
+.scheduler-done { display: flex; flex-direction: column; align-items: stretch; gap: var(--rux-spacing-03); }
 .scheduler-done .rux--form__helper-text { margin: 0; }
 /* A done tab's Done is one line: what holds and when, then its undo at the
    line's end, where a section heading keeps its control. */

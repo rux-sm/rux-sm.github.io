@@ -169,7 +169,7 @@ one. **Its three CONTAINED specimens cannot be marked** — lines 151, 219
   of those three."
 
 <!-- COVERAGE:BEGIN -->
-_73 shipped fragments · 21 marked, holding 27 of the catalogue's 77 blocks · 301 candidate regions in the 52 unmarked._
+_73 shipped fragments · 21 marked, holding 27 of the catalogue's 77 blocks · 302 candidate regions in the 52 unmarked._
 
 | fragment | components | blocks | candidates | text | variants | behaviour | in the builder |
 |---|---|---|---|---|---|---|---|
@@ -240,7 +240,7 @@ _73 shipped fragments · 21 marked, holding 27 of the catalogue's 77 blocks · 3
 | `textarea` | form, text-area | — | 5 | — | — | — | no |
 | `tile` | button, link, stack, tile | 2 | 9 | 2 | 0 | guidebanner, profile, tile | yes |
 | `time-picker` | checkbox, form, select, text-input, time-picker | — | 4 | — | — | form-controls, list-box | no |
-| `toggle` | toggle | — | 7 | — | — | form-controls | no |
+| `toggle` | toggle | — | 8 | — | — | form-controls | no |
 | `toggletip` | dropdown, link, list-box, popover, toggletip | — | 2 | — | — | coachmark, copy-button, form-controls, list-box, popover, tag-overflow | no |
 | `tooltip` | button, popover, tooltip | — | 3 | — | — | coachmark, copy-button, guidebanner, popover, tag-overflow | no |
 | `treeview` | treeview | — | 2 | — | — | — | no |

@@ -1969,7 +1969,7 @@
 </section>
 
 <section class="ks-sec" id="toggle">
-  <h2>Toggle</h2><p>on · off · small (the only size with a checkmark) · disabled · <a class="rux--link" href="https://carbondesignsystem.com/components/toggle/usage/">IBM guidance</a></p>
+  <h2>Toggle</h2><p>on · off · own words · small (the only size with a checkmark) · disabled · <a class="rux--link" href="https://carbondesignsystem.com/components/toggle/usage/">IBM guidance</a></p>
   <!-- PROVENANCE: rendered-dom · components-toggle--default with its disabled
        and readonly recipes, plus --small-toggle and --with-accessible-labels,
        2026-08-28 · diffed clean: no tag, nesting or omission difference -->
@@ -2007,6 +2007,17 @@
         <div class="rux--toggle__appearance">
           <div class="rux--toggle__switch"></div>
           <span class="rux--toggle__text" aria-hidden="true">Off</span>
+        </div>
+      </label>
+    </div>
+
+    <div class="rux--toggle">
+      <button id="tg-7" class="rux--toggle__button" role="switch" type="button" aria-checked="false" aria-labelledby="tg-7-l"></button>
+      <label class="rux--toggle__label" for="tg-7" id="tg-7-l">
+        <span class="rux--toggle__label-text">Own words · Yes and No</span>
+        <div class="rux--toggle__appearance">
+          <div class="rux--toggle__switch"></div>
+          <span class="rux--toggle__text" aria-hidden="true" data-rux-on="Yes" data-rux-off="No">No</span>
         </div>
       </label>
     </div>

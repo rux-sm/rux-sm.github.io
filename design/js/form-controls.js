@@ -64,12 +64,10 @@
    `toggle__switch` that takes `toggle__switch--checked`, and a `toggle__text` carrying the
    words On and Off. That is the structure this module writes.
 
-   ONE OBSERVATION ABOUT OUR OWN CODE, not about Carbon: setToggle() hard-codes the English
-   strings 'On' and 'Off'. This file's header objects to depending on a TRANSLATED STRING
-   when reading aria-label, and writing one is the same problem facing the other way. Where
-   Carbon's text comes from was NOT established -- an attempt to override it through
-   Storybook args did not take, so nothing is claimed about whether Carbon's is
-   configurable. Ours is not, and that is worth a decision rather than a silent default.
+   THE STATE'S WORDS ARE THE PAGE'S: Carbon's Toggle takes its own pair through its labelA
+   and labelB props, Off and On by default. Here a `toggle__text` may carry `data-rux-on`
+   and `data-rux-off`, such as Yes and No for a question, and setToggle() writes those,
+   or On and Off where it carries none.
 
    THE TOOLBAR SEARCH THAT OPENS FROM ITS MAGNIFIER verified live 2026-10-08 on
    https://react.carbondesignsystem.com/iframe.html?id=components-datatable-toolbar--default
@@ -101,7 +99,7 @@
     sw?.classList.toggle('rux--toggle__switch--checked', on);
     button?.setAttribute('aria-checked', String(on));
     const text = root.querySelector('.rux--toggle__text');
-    if (text) text.textContent = on ? 'On' : 'Off';
+    if (text) text.textContent = on ? (text.dataset.ruxOn ?? 'On') : (text.dataset.ruxOff ?? 'Off');
     root.dispatchEvent(new CustomEvent('rux:toggle', { bubbles: true, detail: { on } }));
   }
 

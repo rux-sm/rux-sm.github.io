@@ -2079,10 +2079,9 @@
     </div>
   </div>
 
-  <!-- A yes or no the board asks after something is sent or printed, such
-       as a driver's reminder or envelope. data.js sets the question, the line
-       under it, and the one field a question may take with its yes. No, the
-       close button and Escape all answer no. -->
+  <!-- A yes or no the board asks, such as whether a driver's reminder went.
+       data.js sets the question and the line under it. No, the close button
+       and Escape all answer no. -->
   <div class="rux--layer-one rux--modal" id="scheduler-ask-modal" role="presentation">
     <div role="dialog" aria-modal="true" aria-labelledby="scheduler-ask-h" tabindex="-1" class="rux--modal-container rux--modal-container--xs">
       <div class="rux--modal-header">
@@ -2096,21 +2095,44 @@
       <div class="rux--modal-content">
         <p id="scheduler-ask-note"></p>
       </div>
-      <div class="rux--modal-content" id="scheduler-ask-field-row" hidden>
+      <div class="rux--modal-footer">
+        <button type="button" class="rux--btn rux--btn--secondary" id="scheduler-ask-no" data-rux-close>No</button>
+        <button type="button" class="rux--btn rux--btn--primary" id="scheduler-ask-yes">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Before a print of a driver's itinerary or form with a mark, the board
+       asks, naming the driver: Print and mark printed writes the mark and
+       prints, Print only prints, and Cancel, the close button and Escape do
+       neither. data.js sets the question and shows the field where it takes
+       a fuel card number. -->
+  <div class="rux--layer-one rux--modal" id="scheduler-print-ask-modal" role="presentation">
+    <div role="dialog" aria-modal="true" aria-labelledby="scheduler-print-ask-h" tabindex="-1" class="rux--modal-container">
+      <div class="rux--modal-header">
+        <h2 class="rux--modal-header__heading" id="scheduler-print-ask-h">Print it</h2>
+        <div class="rux--modal-close-button">
+          <button type="button" class="rux--modal-close" aria-label="Cancel" data-rux-close>
+            <svg class="rux--modal-close__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="rux--modal-content" id="scheduler-print-ask-field-row" hidden>
         <div class="rux--form-item rux--text-input-wrapper">
           <div class="rux--text-input__label-wrapper">
-            <label class="rux--label" for="scheduler-ask-field" id="scheduler-ask-field-label"></label>
+            <label class="rux--label" for="scheduler-print-ask-field" id="scheduler-print-ask-field-label"></label>
           </div>
           <div class="rux--text-input__field-outer-wrapper">
             <div class="rux--text-input__field-wrapper">
-              <input id="scheduler-ask-field" class="rux--text-input" type="text" autocomplete="off">
+              <input id="scheduler-print-ask-field" class="rux--text-input" type="text" autocomplete="off">
             </div>
           </div>
         </div>
       </div>
-      <div class="rux--modal-footer">
-        <button type="button" class="rux--btn rux--btn--secondary" id="scheduler-ask-no" data-rux-close>No</button>
-        <button type="button" class="rux--btn rux--btn--primary" id="scheduler-ask-yes">Yes</button>
+      <div class="rux--modal-footer rux--modal-footer--three-button">
+        <button type="button" class="rux--btn rux--btn--ghost" data-rux-close>Cancel</button>
+        <button type="button" class="rux--btn rux--btn--secondary" id="scheduler-print-ask-print">Print only</button>
+        <button type="button" class="rux--btn rux--btn--primary" id="scheduler-print-ask-mark">Print and mark printed</button>
       </div>
     </div>
   </div>

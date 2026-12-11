@@ -14022,16 +14022,13 @@
   /* A YES OR NO THE BOARD ASKS, in a small dialog: the question is its
      heading and a line may sit under it. Yes resolves true; No, the close
      button, Escape and a press outside resolve false. One question at a time:
-     a second one answers the first with no. `field` is one line to type with
-     the yes, such as the fuel card in an envelope just printed; it starts
-     empty, and the asker reads it once the answer is yes. `yes` and `no`
+     a second one answers the first with no. `yes` and `no`
      name the two buttons where Yes and No would not say what they do, and
      `from` is the control in an open window that asked, which keeps that
      window open under the question. */
   const askModal = document.getElementById('scheduler-ask-modal');
-  const askField = document.getElementById('scheduler-ask-field');
   let askDone = null;
-  function ask(question, hint = '', field = null, { yes = 'Yes', no = 'No', from = null } = {}) {
+  function ask(question, hint = '', { yes = 'Yes', no = 'No', from = null } = {}) {
     if (!askModal || !window.Rux?.modal?.open) return Promise.resolve(window.confirm(question));
     return new Promise(resolve => {
       askDone?.(false);
@@ -14042,13 +14039,6 @@
       const line = document.getElementById('scheduler-ask-note');
       line.textContent = hint;
       line.parentElement.hidden = !hint;
-      const row = document.getElementById('scheduler-ask-field-row');
-      if (row) row.hidden = !field;
-      if (askField) {
-        askField.value = '';
-        askField.placeholder = field?.placeholder || '';
-        document.getElementById('scheduler-ask-field-label').textContent = field?.label || '';
-      }
       window.Rux.modal.open(askModal, from);
     });
   }
@@ -14059,6 +14049,40 @@
     done?.(true);
   });
   askModal?.addEventListener('rux:modal-closed', () => { const done = askDone; askDone = null; done?.(false); });
+
+  /* BEFORE A PRINT THAT MARKS A STEP, the board asks, by name, with the
+     print's heading, Print Maria's envelope: Cancel, Print only, and Print
+     and mark printed, so nothing prints until one of the last two is
+     pressed. It answers null for Cancel, the close button, Escape and a
+     press outside, and otherwise `{ mark, value }`, whether to mark and what
+     was typed in `field`, the one line a print may take, such as the fuel
+     card in an envelope. The itinerary in the document panel asks here, and
+     so does a form in the board's panels, through its host. */
+  const printAskModal = document.getElementById('scheduler-print-ask-modal');
+  const printAskField = document.getElementById('scheduler-print-ask-field');
+  let printAskDone = null;
+  function askPrint(question, field = null) {
+    if (!printAskModal || !window.Rux?.modal?.open) return Promise.resolve(window.confirm(`${question}?`) ? { mark: false, value: '' } : null);
+    return new Promise(resolve => {
+      printAskDone?.(null);
+      printAskDone = resolve;
+      document.getElementById('scheduler-print-ask-h').textContent = question;
+      document.getElementById('scheduler-print-ask-field-row').hidden = !field;
+      printAskField.value = '';
+      printAskField.placeholder = field?.placeholder || '';
+      document.getElementById('scheduler-print-ask-field-label').textContent = field?.label || '';
+      window.Rux.modal.open(printAskModal);
+    });
+  }
+  for (const [id, mark] of [['scheduler-print-ask-print', false], ['scheduler-print-ask-mark', true]]) {
+    document.getElementById(id)?.addEventListener('click', () => {
+      const done = printAskDone;
+      printAskDone = null;
+      window.Rux?.modal?.close?.(printAskModal);
+      done?.({ mark, value: String(printAskField?.value ?? '').trim() });
+    });
+  }
+  printAskModal?.addEventListener('rux:modal-closed', () => { const done = printAskDone; printAskDone = null; done?.(null); });
 
   /* KEPT APART, ASKED: a driver put on a trip beside one they are kept
      apart from asks first, naming each pair and its note. Assign anyway
@@ -14077,7 +14101,7 @@
       : `${verb} drivers kept apart?`;
     const then = seated ? 'They stay together on this trip only, and its alert goes.'
       : 'Assigning anyway allows them together on this trip, and its alert goes.';
-    return ask(question, `${lines.join(' ')} ${then}`, null,
+    return ask(question, `${lines.join(' ')} ${then}`,
       { yes: seated ? 'Allow together' : 'Assign anyway', no: 'Cancel', from });
   }
 
@@ -17322,17 +17346,13 @@
   };
 
 
-  /* A form in the frame asks through the board's own dialog, so a print is
-     asked about one way whatever was printed. It answers null on a no, and
-     on a yes what was typed in `field`, where the question had one. */
-  const askForForm = async (question, field = null) => ((await ask(question, '', field))
-    ? { value: field ? String(askField?.value ?? '').trim() : '' } : null);
 
 
 
   /* WHAT A STORED ITINERARY MARKS. Opened from a Departures line or the
-     checklist it is the sheet a leg's drivers are handed, so after a print
-     the board asks, as the itinerary this app draws asks, and Yes writes
+     checklist it is the sheet a leg's drivers are handed, so before a print
+     the board asks, as the itinerary this app draws asks, and Print and mark
+     printed writes
      `itinerary_printed` on every seat of the leg's routes handed that file, which the trip's checklist
      and Departures read. The toolbar carries no box for it, because the
      question is the one place it is marked. A file opened any other way
@@ -17803,7 +17823,7 @@
   }
 
   // And it says what it did in the board's toast, as the board does.
-  const host = { setFormControls, setFormNote, setViewerHead, setToolbarShown, setViewerBack, setFormLink, setFormPaper, ask: askForForm,
+  const host = { setFormControls, setFormNote, setViewerHead, setToolbarShown, setViewerBack, setFormLink, setFormPaper, askPrint,
     report: window.SchedulerToast.report, setTrip };
 
   /* Shows the panel, which the opener has already found room for. A panel
@@ -17880,18 +17900,17 @@
     swapFrame(url);
   }
 
-  /* After a print the board asks, by name, in the dialog it asks about a
-     reminder in and in a drawn form's own words: a print dialog cancelled
-     looks the same as a sheet that came out, so nothing is marked by
-     printing. Yes writes the tick and No writes nothing. Seats already
-     marked are not asked about again. */
-  async function askItineraryPrinted() {
+  /* Before a print the board asks, by name, in a drawn form's own words,
+     Print Maria's itinerary, and only a print choice prints; Print and mark
+     printed writes the tick as the print starts. Seats already marked are
+     not asked about again. Answers whether to print. */
+  async function askItineraryPrint() {
     const mark = viewerMark;
-    if (!mark || isMarked(mark)) return;
+    if (!mark || isMarked(mark)) return true;
     const who = presenceNames(mark.names.map(name => ({ name })));
-    const question = mark.rows.length === 1 && who ? `Mark ${who}'s itinerary as printed?`
-      : `Mark the itinerary as printed for ${who || 'this trip'}?`;
-    if (await ask(question)) void markItinerary(mark);
+    const answer = await askPrint(mark.rows.length === 1 && who ? `Print ${who}'s itinerary` : `Print the itinerary for ${who || 'this trip'}`);
+    if (answer?.mark) void markItinerary(mark);
+    return !!answer;
   }
 
   /* `trip` names the file as file-names.js names every file, so a copy saved
@@ -17980,10 +17999,15 @@
      file holds the title to its name while the dialog is open: a print that
      waits for the dialog to close gives it back at once, and one that does not
      gives it back when the page next has the focus. A form sets the title from
-     its own page, print.js, when it prints. The panel's Print presses it, and
-     a Departures line's Print once the file shows. */
-  function printShown() {
+     its own page, print.js, when it prints, and asks first itself. The
+     panel's Print presses it, and a Departures line's Print once the file
+     shows. */
+  async function printShown() {
     printOnShow = false;
+    let form = null;
+    try { form = viewerFrame.contentWindow.SchedulerPrintSheet; } catch { /* a file's viewer */ }
+    if (form) { void form(); return; }
+    if (!(await askItineraryPrint())) return;
     const name = viewerShown?.fileName;
     const titleBefore = document.title;
     const giveBack = () => { document.title = titleBefore; };
@@ -17992,7 +18016,6 @@
       const started = Date.now();
       viewerFrame.contentWindow.focus();
       viewerFrame.contentWindow.print();
-      askItineraryPrinted();
       if (!name) return;
       if (Date.now() - started > 500) giveBack();
       else window.addEventListener('focus', giveBack, { once: true });
@@ -22259,8 +22282,8 @@
      Departures line opens the trip where its step is done: the Contact list,
      or a form or the customer's itinerary in the document panel, with the
      trip selected and its editor left shut, or one tab of the editor. A
-     step's Print, `print=1`, prints that form or itinerary as soon as it
-     shows, and the print asks whether to mark it. `opener` is the link pressed, where there was one, and takes the focus
+     step's Print, `print=1`, asks to print that form or itinerary as soon as
+     it shows, and whether to mark it. `opener` is the link pressed, where there was one, and takes the focus
      back when the document panel shuts. */
   function openAsked(asked, opener = null) {
     // A leg by its key, its id, or by the old word an older link names.

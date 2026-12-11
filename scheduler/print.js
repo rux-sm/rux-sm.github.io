@@ -3891,12 +3891,10 @@
       titled.forEach((doc, i) => { doc.title = titlesBefore[i]; });
       titlesBefore = null;
     }
-    const all = stacked === 'all';
     if (stacked) {
       stacked = null;
       draw();
     }
-    askToMark(all);
   });
 
   /* What a press on the form did. On the office's pages it is a toast: the
@@ -3961,17 +3959,18 @@
     flash(want ? 'Marked printed.' : 'No longer marked printed.');
   }
 
-  /* AFTER A PRINT, THE PAGE ASKS. `afterprint` cannot tell a sheet that came
-     out from a dialog that was cancelled, so nothing is marked by printing;
-     the person who knows is asked, by name: "Mark Maria's envelope as
-     printed?" Yes writes the tick, and the time and whose it was with it; No
-     writes nothing. Rows already marked are not asked about again. The
-     question is the one place a form is marked, so no bar carries a box for
-     it.
+  /* BEFORE A PRINT, THE PAGE ASKS, by name, where the copy has a mark: Print
+     Maria's envelope, with Cancel, Print only and Print and mark printed. The
+     print starts only on one of the last two, and Print and mark printed
+     writes the tick, with the time and whose it was, as the print starts; a
+     dialog cancelled after that is put right on the copy's mark in
+     Departures. Rows already marked are not asked about again, and a copy
+     with nothing to mark prints at once. The question is the one place a
+     form is marked, so no bar carries a box for it.
 
      FRAMED IN THE BOARD, THE BOARD ASKS IT, in the dialog it asks about a
-     customer's itinerary and a reminder in, so a print is asked about one
-     way whatever was printed. Standing alone, the page asks in its own. */
+     customer's itinerary in, so a print is asked about one way whatever is
+     printed. Standing alone, the page asks in its own. */
   const markModal = document.getElementById('scheduler-print-mark-modal');
   const markHeading = document.getElementById('scheduler-print-mark-h');
   const markCardRow = document.getElementById('scheduler-print-mark-card-row');
@@ -3981,17 +3980,9 @@
     const names = rows.map(row => nameOf(row)).filter(Boolean);
     return names.length < 3 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
   };
-  // What a yes does: the card's number where one was typed, then the tick.
-  async function writeMark(mark, typed) {
-    const number = mark.card ? String(typed ?? '').trim() : '';
-    if (number && await saveCard(mark.card, number)) {
-      const line = sheet.querySelector('.scheduler-envelope__card');
-      if (line) line.textContent = number;
-    }
-    void markPrinted(mark, true);
-  }
-  async function askToMark(all) {
-    if (!current) return;
+  // What the print asks about: the rows not yet marked, the question, and the envelope whose fuel card it takes.
+  function markToAsk(all) {
+    if (!current) return null;
     const { form, every, chosen, layout } = current;
     const rows = new Map();
     let first = null;
@@ -4001,40 +3992,64 @@
       first ??= mark;
       for (const row of mark.rows) if (!row[mark.column]) rows.set(row.id, row);
     }
-    if (!rows.size) return;
+    if (!rows.size) return null;
     const mark = { ...first, rows: [...rows.values()] };
     const who = namesOf(mark.rows);
-    const question = mark.rows.length === 1 && who
-      ? `Mark ${who}'s ${mark.what} as printed?`
-      : `Mark the ${mark.what} as printed for ${who || 'this trip'}?`;
+    const question = mark.rows.length === 1 && who ? `Print ${who}'s ${mark.what}` : `Print the ${mark.what} for ${who || 'this trip'}`;
     /* The first driver's envelope carries the card, so where its number is
        not typed yet the same question takes it, for an office that writes the
        number on the printed sheet. Left empty, nothing is saved for it. */
     const copy = all ? null : every[chosen];
     const card = copy && form.id === 'envelope' && copy.assignment?.id && carriesCard(copy.trip, copy.seat)
       && !copy.assignment.fuel_card_number ? copy.assignment : null;
-    if (host?.ask) {
-      const answer = await host.ask(question, card ? { label: 'Fuel card number', placeholder: 'The card in this envelope' } : null);
-      if (answer) void writeMark({ ...mark, card }, answer.value);
-      return;
-    }
-    if (!markModal || !window.Rux?.modal?.open) {
-      if (window.confirm(question)) void markPrinted(mark, true);
-      return;
-    }
-    asking = { ...mark, card };
-    markHeading.textContent = question;
-    if (markCardRow) markCardRow.hidden = !card;
-    if (markCard) markCard.value = '';
-    window.Rux.modal.open(markModal);
+    return { mark, question, card };
   }
-  document.getElementById('scheduler-print-mark-yes')?.addEventListener('click', () => {
-    const mark = asking;
-    asking = null;
-    window.Rux?.modal?.close?.(markModal);
-    if (mark) void writeMark(mark, markCard?.value);
-  });
-  markModal?.addEventListener('rux:modal-closed', () => { asking = null; });
+  // The answer: null for Cancel, else whether to mark and the card typed.
+  function askBeforePrint({ question, card }) {
+    const field = card ? { label: 'Fuel card number', placeholder: 'The card in this envelope' } : null;
+    if (host?.askPrint) return host.askPrint(question, field);
+    if (!markModal || !window.Rux?.modal?.open) return Promise.resolve(window.confirm(`${question}?`) ? { mark: false, value: '' } : null);
+    return new Promise(resolve => {
+      asking?.(null);
+      asking = resolve;
+      markHeading.textContent = question;
+      if (markCardRow) markCardRow.hidden = !card;
+      if (markCard) markCard.value = '';
+      window.Rux.modal.open(markModal);
+    });
+  }
+  for (const [id, mark] of [['scheduler-print-mark-print', false], ['scheduler-print-mark-yes', true]]) {
+    document.getElementById(id)?.addEventListener('click', () => {
+      const done = asking;
+      asking = null;
+      window.Rux?.modal?.close?.(markModal);
+      done?.({ mark, value: String(markCard?.value ?? '').trim() });
+    });
+  }
+  markModal?.addEventListener('rux:modal-closed', () => { const done = asking; asking = null; done?.(null); });
+
+  /* A PRINT: the question first where the copy has a mark, then `lay`, which
+     lays out what prints, as Print all lays out every copy, then the dialog.
+     A card typed is saved whichever print was chosen, and the tick on Print
+     and mark printed. Answers whether it printed. */
+  async function printSheet(all = false, lay = null) {
+    const asked = markToAsk(all);
+    if (asked) {
+      const answer = await askBeforePrint(asked);
+      if (!answer) return false;
+      const number = asked.card ? String(answer.value ?? '').trim() : '';
+      if (number && await saveCard(asked.card, number)) {
+        const line = sheet.querySelector('.scheduler-envelope__card');
+        if (line) line.textContent = number;
+      }
+      if (answer.mark) void markPrinted(asked.mark, true);
+    }
+    lay?.();
+    requestAnimationFrame(() => window.print());
+    return true;
+  }
+  // The board's panel prints a form through this, so the form asks first.
+  if (host) window.SchedulerPrintSheet = () => printSheet(false);
 
   /* WHAT GOES IN THE ROW. Standing alone the page's bar holds the layout, the
      copy, Print and Print all. In the board's panel, 30rem wide, the panel
@@ -4195,8 +4210,8 @@
        corner. The panel's printer button is the same drawing, so the two bars
        now carry the same thing.
 
-       In the panel that button is the panel's own, which prints this frame
-       exactly as it prints a stored file; standing alone the page carries it. */
+       In the panel that button is the panel's own, which has this page ask and
+       print, as `printSheet` does; standing alone the page carries it. */
     const actions = [];
     if (!host) {
       const print = el('button', 'scheduler-print__cell scheduler-print__cell--action');
@@ -4204,7 +4219,7 @@
       print.title = 'Print';
       print.setAttribute('aria-label', 'Print');
       print.appendChild(sprite('#m-print', 'scheduler-print__cell-icon'));
-      print.addEventListener('click', () => window.print());
+      print.addEventListener('click', () => void printSheet());
       actions.push(print);
     }
 
@@ -4225,12 +4240,11 @@
       all.type = 'button';
       all.title = 'Every copy on this trip';
       all.setAttribute('aria-label', `Print every copy on this trip, ${every.length} in all`);
-      all.addEventListener('click', () => {
+      all.addEventListener('click', () => void printSheet(true, () => {
         stacked = 'all';
         drawAll();
         countSheets();
-        requestAnimationFrame(() => window.print());
-      });
+      }));
       actions.push(all);
     }
 
@@ -4244,12 +4258,11 @@
       const other = current.office.form;
       const layoutName = other.layouts?.find(l => l.id === form.office.layout)?.name;
       office.title = `${form.short}, first page, and ${[layoutName, other.short].filter(Boolean).join(' ').toLowerCase()}`;
-      office.addEventListener('click', () => {
+      office.addEventListener('click', () => void printSheet(false, () => {
         stacked = 'office';
         drawOffice();
         countSheets();
-        requestAnimationFrame(() => window.print());
-      });
+      }));
       actions.push(office);
     }
 
@@ -4331,7 +4344,7 @@
 
     /* HOW MUCH OF A FORM IS PRINTED, from the ticks its copies carry: a
        seat's own on every filled seat of the trip, or the leg's on each leg.
-       They are the ticks a yes after a print writes, read with the trip,
+       They are the ticks Print and mark printed writes, read with the trip,
        so the list shows what is left to print without opening each form. A
        form with nothing ticked says nothing. */
     const printedOf = form => {
@@ -4798,16 +4811,16 @@
   }
 
   /* PRINTED ONCE DRAWN, where the address says `print=1`, as a Departures
-     line's Print asks: the dialog opens when the first copy is on the sheet
-     and its fonts and pictures have loaded, and the print asks whether to
-     mark it as any print does. Only the first drawing prints. */
+     line's Print asks: once the first copy is on the sheet and its fonts and
+     pictures have loaded, it asks and prints as Print does. Only the first
+     drawing prints. */
   let printOnDraw = params.get('print') === '1';
   async function printDrawn() {
     printOnDraw = false;
     await document.fonts?.ready;
     await Promise.all([...sheet.querySelectorAll('img')].map(img => img.complete ? null
       : new Promise(done => { img.addEventListener('load', done, { once: true }); img.addEventListener('error', done, { once: true }); })));
-    requestAnimationFrame(() => window.print());
+    void printSheet();
   }
 
   const form = formOf(params.get('form'));

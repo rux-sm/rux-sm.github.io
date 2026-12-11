@@ -28,9 +28,9 @@
    and whose face did it, or the word for doing it, which is a link to the place it is
    done, all of them on the board: that driver's form, or the itinerary the
    customer sent, in the document panel beside the week, the trip's Contact
-   list, or its Billing tab. A form's or an itinerary's Print prints it in one
-   press: the panel opens on it and the print dialog opens as soon as it
-   shows, and the print asks whether to mark the step, as every print does. A step is marked where it is done. One done some
+   list, or its Billing tab. A form's or an itinerary's Print opens it in the
+   panel and asks to print it as soon as it shows, with Print and mark
+   printed, Print only and Cancel, as every print with a mark does. A step is marked where it is done. One done some
    other way, as the driver details read out to a customer with no email are
    or a hotel booked by phone is, is marked by hand here: a step's mark is a
    button, which asks in the line and writes on a yes, and the mark of a step
@@ -301,7 +301,7 @@
   const hasItinerary = (page, bus) => !!window.SchedulerTripShape.itineraryFor(page.trip, bus.assign.route_id || page.leg);
   /* Where a line still to do is done, and the word for doing it: the board's
      address, asking for the trip and what to open on it. A form is asked for
-     with its bus and its seat, and a step's is printed as soon as the
+     with its bus and its seat, and a step's asks to print as soon as the
      board's document panel shows it, `print=1`; a need's, the envelope a
      fuel card is typed on, only opens. The itinerary is the file the customer sent where the bus's route
      is handed one, since that is the sheet the driver is handed, and the one

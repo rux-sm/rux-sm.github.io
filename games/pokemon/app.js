@@ -79,11 +79,13 @@
   const CODES = { Red: 'RD', Blue: 'GN', Yellow: 'YW', Gold: 'GD', Silver: 'SI', Crystal: 'C', Ruby: 'R', Sapphire: 'S',
     FireRed: 'FR', LeafGreen: 'LG', Emerald: 'E', Diamond: 'D', Pearl: 'P', Platinum: 'Pt', HeartGold: 'HG', SoulSilver: 'SS',
     Black: 'B', White: 'W', 'Black 2': 'B2', 'White 2': 'W2', X: 'X', Y: 'Y' };
+  // Each generation's games, the first generation's first.
+  const GENERATIONS = [['Red', 'Blue', 'Yellow'], ['Gold', 'Silver', 'Crystal'], ['Ruby', 'Sapphire', 'Emerald', 'FireRed', 'LeafGreen'],
+    ['Diamond', 'Pearl', 'Platinum', 'HeartGold', 'SoulSilver'], ['Black', 'White', 'Black 2', 'White 2'], ['X', 'Y']];
   // The games that trade with each other, as the engine groups them: the
   // Time Capsule joins the Game Boy games, and each later generation
   // trades within itself.
-  const TRADES = [['Red', 'Blue', 'Yellow', 'Gold', 'Silver', 'Crystal'], ['Ruby', 'Sapphire', 'Emerald', 'FireRed', 'LeafGreen'],
-    ['Diamond', 'Pearl', 'Platinum', 'HeartGold', 'SoulSilver'], ['Black', 'White', 'Black 2', 'White 2'], ['X', 'Y']];
+  const TRADES = [[...GENERATIONS[0], ...GENERATIONS[1]], ...GENERATIONS.slice(2)];
   // The pairs of games a trade is proved on, each by a copy of a real save
   // of both played after the trade; only these are offered.
   const PROVED = new Set(['Black and Black 2', 'Crystal and Red', 'HeartGold and Platinum']);
@@ -366,25 +368,55 @@
     pick.setAttribute('aria-label', `Save open: ${chosen.game}, ${chosen.name}`);
     drawTrainer();
   }
-  // The menu of saves, a game's one in use then its cards out, under each
-  // game in turn; one the engine cannot read is listed and cannot be chosen.
+  // The menu of saves, a group under a heading for each generation, its
+  // games in the order they came out, a game's one in use then its cards
+  // out. Each save is a row of its game's cover beside the game's name over
+  // the save's, its trainer and the time played; the open one is ticked,
+  // and one the engine cannot read is listed and cannot be chosen.
   function openSavesMenu(trigger) {
     const menu = $('games-pk-box-menu');
     if (window.Rux.menu.isOpen(menu) && menu.dataset.side === 'saves') { window.Rux.menu.close(menu); return; }
     menu.dataset.side = 'saves';
-    menu.classList.add('rux--menu--with-selectable-items');
+    menu.classList.add('rux--menu--with-selectable-items', 'rux--menu--lg');
     menu.setAttribute('aria-label', 'Saves');
-    menu.replaceChildren(...listed.flatMap(({ game }) => savesOf(game)).map(x => {
-      const label = `${savesOf(x.game).length > 1 ? `${x.game} · ${x.name}` : x.game}${x.open ? '' : ' · Not readable'}`;
-      const li = menuItem(menu, label, () => { if (x !== chosen) choose(x); }, { off: !x.open });
+    const row = x => {
+      const li = menuItem(menu, '', () => { if (x !== chosen) choose(x); }, { off: !x.open });
       li.setAttribute('role', 'menuitemradio');
       li.setAttribute('aria-checked', String(x === chosen));
       if (x === chosen) li.firstChild.append(icon('#i-checkmark', 16));
+      const entry = listed.find(l => l.game === x.game)?.entry;
+      const art = el('span', 'games-pk-save-row__cover');
+      if (entry) art.append(R.cover(entry, 'games-cover-art'));
+      const words = el('span', 'games-pk-save-row__words');
+      const about = el('span', 'games-pk-save-row__save', x.open ? `${x.name} · ${x.open.trainer().name} · ${time(x.info)}` : `${x.name} · Not readable`);
+      about.title = about.textContent;
+      words.append(el('span', 'games-pk-save-row__game', x.game), about);
+      const label = li.querySelector('.rux--menu-item__label');
+      label.classList.add('games-pk-save-row');
+      label.append(art, words);
       return li;
-    }));
-    // As wide as the field at least, as a dropdown's list is.
-    menu.style.minInlineSize = `${trigger.offsetWidth}px`;
-    menu.addEventListener('rux:menu-closed', () => menu.style.removeProperty('min-inline-size'), { once: true });
+    };
+    const line = () => Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' });
+    menu.replaceChildren(...GENERATIONS.map((games, n) => [`Generation ${n + 1}`, games.flatMap(savesOf)]).filter(([, here]) => here.length)
+      .flatMap(([name, here], n) => {
+        const head = el('li', 'games-pk-menu-h', name);
+        head.setAttribute('role', 'presentation');
+        const group = el('li', 'rux--menu-item-group');
+        group.setAttribute('role', 'none');
+        const list = el('ul');
+        list.setAttribute('role', 'group');
+        list.setAttribute('aria-label', name);
+        list.append(...here.map(row));
+        group.append(list);
+        return [...(n ? [line()] : []), head, group];
+      }));
+    // As wide as the field at least, as a dropdown's list is, and 20rem,
+    // so a save's name and its trainer read whole.
+    menu.style.minInlineSize = `max(${trigger.offsetWidth}px, 20rem)`;
+    menu.addEventListener('rux:menu-closed', () => {
+      menu.style.removeProperty('min-inline-size');
+      menu.classList.remove('rux--menu--lg');
+    }, { once: true });
     window.Rux.menu.open(menu, trigger);
   }
   $('games-pk-pick').addEventListener('click', e => openSavesMenu(e.currentTarget));

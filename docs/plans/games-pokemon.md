@@ -72,8 +72,11 @@ stood being kept first.
 - **The band is the open save's profile,** because the page works in
   one save at a time. At its start a field shows the game's cover beside its
   name over the save's, and its menu lists the saves of every main Pokémon
-  game in the Library, in the order the games came out, the order of
-  `CODES` in `games/pokemon/app.js`, the one open ticked. A game's saves are
+  game in the Library under a heading for each generation, in the order
+  the games came out, `GENERATIONS` in `games/pokemon/app.js`, each a row
+  of its cover beside the game over the save's name, its trainer and time
+  played, the one open ticked. One list, not a game then a save, because
+  most games hold one save. A game's saves are
   the one in use, then the cards out, newest first, read through `R.data`
   because `R.carry` is only there with a helper; a card in the bin is not
   listed, a game with no save is left out, and a save the engine cannot

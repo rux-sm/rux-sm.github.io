@@ -73,6 +73,17 @@
 .games-pk-pick__save { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 .games-pk-pick svg, .games-pk-owner svg { flex: none; fill: currentColor; transition: transform 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-pk-pick[aria-expanded="true"] svg, .games-pk-owner[aria-expanded="true"] svg { transform: rotate(180deg); }
+/* THE SAVES' MENU: a heading over each generation's saves, which
+   Carbon's menu has none of, in its label's type, and each save a row of
+   its game's cover beside the game's name over the save's, its trainer and
+   the time played. */
+.games-pk-menu-h { padding: var(--rux-spacing-04) var(--rux-spacing-05) var(--rux-spacing-02); color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
+.games-pk-save-row { display: flex; align-items: center; gap: var(--rux-spacing-04); min-inline-size: 0; }
+.games-pk-save-row__cover { flex: none; inline-size: 2rem; }
+.games-pk-save-row__words { display: grid; min-inline-size: 0; }
+.games-pk-save-row__game, .games-pk-save-row__save { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.games-pk-save-row__game { color: var(--rux-text-primary); }
+.games-pk-save-row__save { color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
 @media (max-width: 55.98rem) { .games-pk-pick { flex: none; inline-size: 100%; } .games-pk-pick__cover { inline-size: 2rem; } }
 /* The player's well, as tall as the facts beside it, and the badges
    under how many are earned: a game's eight four a row, a game of sixteen

@@ -1,16 +1,12 @@
-/* theme.css -- this project's own, linked after /design/css/rux-theme.css,
-   served from Design's own repository and never copied here. Only what THIS
-   project changes goes here: token values inside a [data-theme] block
-   (theme.css), or component rules at Carbon's own specificity with no
-   !important (overrides.css). Empty is the normal state. Design
-   AGENTS.md, "Where a change goes". */
+/* theme.css -- the Scheduler's colours, linked after Design's rux-theme.css.
+   Each sits inside a [data-theme] block; component rules go in
+   overrides.css. AGENTS.md, "What must not be invented". */
 
 /* The stock the standard driver envelope is printed on, so its preview is the
    envelope it lands on rather than a shape the colour of the page. It sits on
    :root and in no [data-theme] block because the envelope is this kraft
    whatever theme the person keeps; it is the colour of a thing, not of the
-   interface. The value is the one rux-ui tints its own preview with, so the
-   two apps show the same envelope. */
+   interface. */
 :root { --scheduler-envelope-paper: oklch(88% 0.05 95); }
 
 /* The blocks of colour on a binder's cover and spine, on :root for the same
@@ -82,13 +78,13 @@
   --scheduler-band-late-fg: color-mix(in srgb, var(--scheduler-mark-warning) 20%, #000);
 }
 /* Carbon's light themes fill a rest meter in Purple 50, #a56eff, the fill
-   the dark ones take, where their status purple, Purple 60, held the
+   the dark ones take, where their status purple, Purple 60, would hold the
    meter's dark time at 3.6 to 1, under the 4.5 its 12px needs; Purple 50
    holds it at 5.4. */
 :is([data-theme="white"], [data-theme="g10"]) { --scheduler-rest-fill: var(--rux-purple-50); }
 /* The Apple themes fill it in Apple's increased-contrast dark purple,
    #ea8dff, from design/docs/apple-token-map.md, where their status purple
-   held the dark time at 2.9 in apple-light and 4.5 in apple-dark; it holds
+   would hold the dark time at 2.9 in apple-light and 4.5 in apple-dark; it holds
    it at 6.9 and 7.6. */
 [data-theme^="apple-"] { --scheduler-rest-fill: #ea8dff; }
 /* A bus tile's and a driver tile's card is Layer 02, the step up from the
@@ -156,7 +152,7 @@
   --scheduler-seat-ink: var(--rux-text-inverse);
 }
 /* On a light pane a live seat's reading over its meter is the primary text,
-   5.4 to 1 on the green, where the footer's slate held 3.5. */
+   5.4 to 1 on the green, where the footer's slate would hold 3.5. */
 [data-theme="white"],
 [data-theme="g10"],
 [data-theme="apple-light"] {
@@ -406,7 +402,7 @@
 }
 /* A field in a panel's tile is set into it, a step above the page and two
    below the tile's hover, field-01, rather than Carbon's field-03, which
-   stood lighter than the tile holding it. Its hover is field-01's own. */
+   stands lighter than the tile holding it. Its hover is field-01's own. */
 [data-theme="rux-dark"] :is(.scheduler-trip, .scheduler-viewer, .scheduler-to-do--pane) .rux--layer-three {
   --rux-field: var(--rux-field-01);
   --rux-field-hover: var(--rux-field-hover-01);
@@ -915,8 +911,8 @@
    clear of the cutout and the home bar. A panel brought in front of the board
    is a card and keeps its whole edge, so the panels' rules stop at a takeover
    and below md, where they are fixed over the board. The board's page names
-   itself on its `<main>`: read from there with `:has()`, the test had Chrome
-   work the whole page's style out again for every bar drawn. */
+   itself on its `<main>`: read from there with `:has()`, it would have
+   Chrome work the whole page's style out again for every bar drawn. */
 [data-theme="rux-dark"] .rux--content.scheduler-board-page {
   padding: 0 var(--scheduler-safe-right) var(--scheduler-safe-bottom) var(--scheduler-safe-left);
 }
@@ -1039,8 +1035,8 @@
    are that toolbar's grey push buttons, circles here; a form's layout is the
    same button as a capsule with its chevron, a Mac's pop-up button; and
    Printed is a plain checkbox whose hover and focus ring are a capsule.
-   Flush and square, as overrides.css sets them for a band, each was a square
-   in a panel of capsules. */
+   Flush and square, as overrides.css sets them for a band, each would be a
+   square in a panel of capsules. */
 [data-theme^="apple-"] .scheduler-viewer__toolbar {
   gap: var(--scheduler-head-gap);
   padding: var(--rux-spacing-03) var(--scheduler-head-inset);
@@ -1070,9 +1066,9 @@
 
 /* Design draws a box around every side panel in this theme, and overrides.css
    takes one side off a left-placed one -- Carbon's own edge, which parts a
-   panel floating over a page from what it covers. That left the document
-   viewer the one region on the board missing a side while the roster and the
-   trip editor carry four, so its edge is put back here. overrides.css keeps
+   panel floating over a page from what it covers. That would leave the
+   document viewer the one region on the board missing a side while the
+   roster and the trip editor carry four, so its edge is put back here. overrides.css keeps
    the rule for the themes where that edge is all Carbon draws and a lone line
    beside an unruled week would be the odd one. */
 :is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--side-panel.rux--side-panel--left-placement {
@@ -1312,19 +1308,19 @@
    to another step. Carbon's own status tokens, red 50, blue 50, green 40
    and yellow 30, are lifted where they fall short, on the trips and the
    lighter menus alike: the grade 70 trips of g90, g100 and spotify-dark,
-   the tags' own grade, and g90's Gray 70 menus held the 50s at 2.3, so
+   the tags' own grade, and g90's Gray 70 menus would hold the 50s at 2.3, so
    they take Carbon's blue 40 and red 40, 3.2 to 1 at the least, level with
    green 40; ant-dark's and pixel-dark's
    brighter 6 grades take Ant's gray 4, green 3, blue 2 and red 2, 3.2 to 1
    at the least, on the green trip; apple-dark takes Apple's
-   increased-contrast blue, 3.9 on its cyan trip where its blue held 3.0, and
+   increased-contrast blue, 3.9 on its cyan trip where its blue would hold 3.0, and
    the same red 13% toward white, design/docs/apple-dark-token-map.md's red
    tag words, 3.3 on its red trip where Apple's own reds hold 2.9 at best;
    apple-light's pale blue takes Apple's dark green, 3.9 where its green
-   held 2.0; white's and g10's pale trips take Carbon's green 60, 3.8 on
-   the grey trip where green 50 held 2.5; and rux-dark's grey takes Gray 30,
+   would hold 2.0; white's and g10's pale trips take Carbon's green 60, 3.8 on
+   the grey trip where green 50 would hold 2.5; and rux-dark's grey takes Gray 30,
    as Carbon's dark themes do below, 5.1 on its grey trip where Gray 50
-   held 2.6. */
+   would hold 2.6. */
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) {
   --rux-status-blue: var(--rux-blue-40);
   --rux-status-red: var(--rux-red-40);
@@ -1332,7 +1328,7 @@
 /* Carbon's dark themes draw the neutral status, a seat not sent, in Gray 30,
    the grey of the menus' and panels' other icons, so having no status yet
    reads at an ordinary icon's weight and the coloured ones stand out from
-   it; Carbon's Gray 50 held it at 3.4 to 1, Gray 30 at 6.6 at the least. */
+   it; Carbon's Gray 50 would hold it at 3.4 to 1, Gray 30 at 6.6 at the least. */
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) { --rux-status-gray: var(--rux-gray-30); }
 :is([data-theme="ant-dark"], [data-theme="pixel-dark"]) {
   --rux-status-gray: #d9d9d9;

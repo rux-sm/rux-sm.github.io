@@ -51,10 +51,6 @@ None open.
 - [ ] Gather each Scheduler component's rules in `scheduler/app.css` into
   one place: the trip bar is written in six places, the bus head in four,
   the roster's name in three.
-- [ ] Delete the rux-dark rules in `rux-overrides.css` that set a corner
-  to 0 after a shared rule that already reads `--frame-radius-*`, which
-  is 0 in rux-dark; change the shared rules that write a corner as a
-  number to read the token.
 - [ ] Merge the rules in `rux-overrides.css` that a later rule undoes: the
   disabled field and the toggle for geist-dark then rux-dark, the
   secondary and tertiary borders, the header panel's border set five

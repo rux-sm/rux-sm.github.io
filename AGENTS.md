@@ -209,3 +209,9 @@ the older words in its table, function and bucket names, such as
 attribution. The scope is the app's commit scope from
 Names, or `site` for shared files. No hook checks the typography any more; the pre-commit hook
 checks what matters.
+
+When a manager session runs several sessions in this checkout, it alone
+commits and pushes, as the `site-manager` skill in
+`.claude/skills/site-manager/` says, because the sessions share one index and
+one `main`, and a session committing or pushing carries the others' work
+with it.

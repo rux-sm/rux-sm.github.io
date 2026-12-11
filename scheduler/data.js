@@ -6892,6 +6892,11 @@
     { kind: 'other', label: 'Other', item: '', description: '' },
   ];
   const lineKind = kind => LINE_KINDS.find(k => k.kind === kind) ?? LINE_KINDS.at(-1);
+  /* The trip's days on one line: an Other line named Bus Rental on no leg or
+     route, its quantity the days at the daily rate, which Add legs keeps
+     counting. A Bus rental line counts one leg's buses, so it cannot. */
+  const daysLine = l => l.kind === 'other' && /^bus rental$/i.test((l.item || '').trim())
+    && !l.leg_id && !l.route_id && !l.leg;
 
   /* THE HOTEL IS A QUOTE LINE. A trip needs a hotel while it has a Hotel line,
      or while it carried the reminder before there were lines, until a Hotel
@@ -8405,7 +8410,8 @@
       const where = splitNow() ? ` for ${legPhrase(leg)}` : '';
       const word = splitNow() ? wordOfLeg(leg) : 'outbound';
       const onLeg = kind => lines.some(l => l.kind === kind && (splitNow() ? (l.leg ?? 'outbound') === word : true));
-      if (!onLeg('rental')) out.push(`a Bus rental line${where}`);
+      // The trip's days on one line rent the bus for every leg.
+      if (!onLeg('rental') && !lines.some(daysLine)) out.push(`a Bus rental line${where}`);
       if (coDrivers(word) > 0 && !onLeg('second_driver')) out.push(`a Second driver line${where}`);
       if (reliefSeats(word) > 0 && !onLeg('relief')) out.push(`a Relief driver line${where}`);
     }
@@ -8846,17 +8852,22 @@
     }
     legSwitchHost?.querySelector('[aria-pressed="true"]')?.focus();
   }
-  /* ADD LEG AND REMOVE LEG act at once on a saved trip with nothing unsaved,
-     after the update box names the day, as a save's does; closing it does
-     nothing. Add leg copies the leg on screen to the day after the last leg
-     ends, route by route: each route of the new leg takes its old route's
-     name, stops and vehicles, the vehicles with no drivers, and a one-way
-     route is reversed: picked up where the group was let off and taken back
-     to where it started, the drives measured and the times left for the
-     office. A split's first pickup takes the old word `return`; any other
-     new leg has none. The database makes the leg's first route, moves the
-     trip's days and takes off the Done marks the new day affects; the
-     leg's other routes are made here. */
+  /* ADD LEGS AND REMOVE LEG act at once on a saved trip with nothing unsaved,
+     after the update box names the change, as a save's does; closing it does
+     nothing. Add legs asks for the days first: a range, the weekdays in it,
+     and each day as a tag to leave out, the days already holding a leg named
+     and skipped. Each day takes a copy of the leg on screen, route by route:
+     each route of a new leg takes its old route's name, stops and vehicles,
+     the vehicles with no drivers. A one-way leg given one new day has it
+     reversed, as its return: picked up where the group was let off and taken
+     back to where it started, the drives measured and the times left for
+     the office, a split's pickup taking the old word `return`; given more
+     days, each is a copy as it stands. The dialog's box counts the trip's
+     days on its one Bus Rental line, an Other line at the daily rate, so the
+     quote prints one row while the days are alike. `add_trip_legs` writes
+     every day and the line in one transaction, so a failure adds nothing;
+     the database makes each leg's first route, moves the trip's days and
+     takes off the Done marks the new days affect. */
   const STOP_COPY = ['type', 'label', 'name', 'address', 'lat', 'lng', 'mapbox_id', 'miles', 'drive', 'miles_source', 'drive_source',
     'depart_prev', 'arrive', 'spot', 'route_status', 'dwell_status', 'dwell_reset'];
   const STOP_DAYS = ['depart_prev_date', 'arrive_date', 'spot_date'];
@@ -8870,31 +8881,168 @@
     ]);
     return { stops: stops ?? [], buses: buses ?? [] };
   }
-  async function addLeg() {
-    if (!editing || editing.creating || !shaped(editing.trip)) return;
-    const trip = editing.trip;
+  const dayRentalLine = trip => (trip.trip_quote_lines || []).find(daysLine) ?? null;
+  const quoteDay = d => parseISO(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  // A span of days as the update says it: `Dec 14 – Jan 11`.
+  const shortDay = d => parseISO(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const MOST_LEGS = 100;
+  const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const legsModal = document.getElementById('scheduler-legs-modal');
+  const legsHost = document.getElementById('scheduler-legs-fields');
+  const legsGo = document.getElementById('scheduler-legs-done');
+  let legsPick = null;   // { from, span, left: the days taken off as tags, days: those the button adds }
+
+  /* The days the dialog adds, in order: each in the range on a weekday
+     ticked and not taken off, a leg as long as the leg on screen starting on
+     it; one that meets a leg the trip has, or one already chosen, is held. */
+  function legsChosen() {
+    const val = part => document.getElementById(`scheduler-f-legs-${part}`);
+    const first = isoOrNull(val('from')?.value);
+    const last = isoOrNull(val('to')?.value) ?? first;
+    const days = [];
+    const held = [];
+    if (!first || !last || last < first) return { days, held, bad: !!first && !!last };
+    const taken = editing.legs.map(l => [l.start, l.end ?? l.start]);
+    for (let d = first, n = 0; d <= last && n < 400; d = dayAfter(d, 1), n++) {
+      if (!val(`wd${parseISO(d).getDay()}`)?.checked || legsPick.left.has(d)) continue;
+      const end = dayAfter(d, legsPick.span);
+      if (taken.some(([a, b]) => a <= end && b >= d)) { held.push(d); continue; }
+      days.push(d);
+      taken.push([d, end]);
+    }
+    return { days, held, bad: false };
+  }
+
+  /* The count, the tags and the line's words follow the fields. `tags`
+     false keeps the tags, so a tag's own close leaves focus where Design's
+     dismiss put it. */
+  function drawLegsChosen(tags = true) {
+    const { days, held, bad } = legsChosen();
+    legsPick.days = days;
+    const all = editing.legs.map(l => [l.start, l.end ?? l.start]).concat(days.map(d => [d, dayAfter(d, legsPick.span)]));
+    const count = document.getElementById('scheduler-legs-count');
+    count.textContent = bad ? 'The last day is before the first.'
+      : !days.length ? 'No new legs.'
+        : `${days.length} new ${days.length === 1 ? 'leg' : 'legs'}${days.length > 1 ? `, ${shortDay(days[0])} – ${shortDay(days.at(-1))}` : `, ${legDay(days[0])}`}`;
+    if (tags) {
+      const list = document.getElementById('scheduler-legs-tags');
+      list.replaceChildren(...days.map(d => {
+        const tag = el('div', 'rux--tag rux--tag--gray rux--tag--filter');
+        tag.dataset.day = d;
+        tag.appendChild(el('span', 'rux--tag__label', legDay(d)));
+        const close = el('button', 'rux--tag__close-icon');
+        close.type = 'button';
+        close.setAttribute('aria-label', `Leave out ${legDay(d)}`);
+        close.title = `Leave out ${legDay(d)}`;
+        close.appendChild(svgUse('#m-close', '16', '0 0 32 32'));
+        tag.appendChild(close);
+        return tag;
+      }));
+    }
+    const note = document.getElementById('scheduler-legs-held');
+    // Up to three held days are named; more are counted, as a list of them would bury the line.
+    const names = held.map(legDay);
+    note.textContent = [
+      names.length > 3 ? `${names.length} days already have a leg and are skipped.`
+        : names.length ? `${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)} already have` : `${names[0]} already has`} a leg and ${names.length > 1 ? 'are' : 'is'} skipped.` : '',
+      days.length > MOST_LEGS ? `Add at most ${MOST_LEGS} legs at a time.` : '',
+    ].filter(Boolean).join(' ');
+    note.hidden = !note.textContent;
+    const counted = document.getElementById('scheduler-f-legs-rental')?.checked;
+    const rate = money(document.getElementById('scheduler-f-legs-rate')?.value);
+    const words = document.getElementById('scheduler-legs-line');
+    if (words) {
+      words.textContent = `${dayRentalLine(editing.trip) ? 'The trip’s Bus Rental line becomes' : 'One Bus Rental line for'} ${all.length} days`
+        + `${rate ? ` at ${usdCents(rate)}, ${usdCents(rate * all.length)}` : ' at the daily rate'}.`;
+    }
+    const rateWrap = document.getElementById('scheduler-legs-rate-wrap');
+    if (rateWrap) rateWrap.hidden = !counted;
+    legsGo.textContent = days.length > 1 ? `Add ${days.length} legs` : 'Add leg';
+    legsGo.disabled = !days.length || days.length > MOST_LEGS || (counted && !(rate > 0));
+  }
+
+  function addLeg() {
+    if (!editing || editing.creating || !shaped(editing.trip) || !legsModal) return;
     const from = legHeld(screenKey());
     if (!from?.start) return;
+    const trip = editing.trip;
     const last = editing.legs.reduce((d, l) => ((l.end ?? l.start) > d ? l.end ?? l.start : d), from.end ?? from.start);
     const start = dayAfter(last, 1);
-    const end = dayAfter(start, daysBetween(parseISO(from.start), parseISO(from.end ?? from.start)));
-    const said = `Added a leg on ${legDay(start)}`;
+    legsPick = { from, span: daysBetween(parseISO(from.start), parseISO(from.end ?? from.start)), left: new Set(), days: [] };
+    const line = dayRentalLine(trip);
+    const perLeg = (trip.trip_quote_lines || []).some(l => l.kind === 'rental');
+    document.getElementById('scheduler-legs-trip').textContent = tripName(trip);
+    const intro = el('p', 'rux--type-body-compact-01',
+      `Each day gets a copy of the leg on screen, ${legDay(from.start)}: its routes, stops, times and buses, with no drivers.`);
+    const weekdays = el('fieldset', 'rux--checkbox-group rux--checkbox-group--horizontal');
+    weekdays.appendChild(el('legend', 'rux--label', 'On these days'));
+    WEEKDAYS.forEach((name, i) => {
+      const box = checkField(`scheduler-f-legs-wd${i}`, name, true);
+      weekdays.appendChild(box);
+    });
+    const chosen = el('div', 'rux--form-item');
+    const count = el('div', 'rux--label');
+    count.id = 'scheduler-legs-count';
+    const tags = el('div');
+    tags.id = 'scheduler-legs-tags';
+    const held = el('div', 'rux--form__helper-text');
+    held.id = 'scheduler-legs-held';
+    chosen.append(count, tags, held);
+    const rental = checkField('scheduler-f-legs-rental', 'Count the days on the Bus Rental line', !!line || !perLeg);
+    const rate = moneyField('scheduler-f-legs-rate', 'Daily rate', line?.cost ?? 1400);
+    const words = el('div', 'rux--form__helper-text');
+    words.id = 'scheduler-legs-line';
+    rate.querySelector('.rux--text-input__field-outer-wrapper').appendChild(words);
+    if (perLeg) {
+      rate.querySelector('.rux--text-input__field-outer-wrapper').appendChild(el('div', 'rux--form__helper-text',
+        'The trip also has a Bus rental line; take it off on the Billing tab if this line replaces it.'));
+    }
+    const rateWrap = el('div');
+    rateWrap.id = 'scheduler-legs-rate-wrap';
+    rateWrap.appendChild(rate);
+    const stack = el('div', 'rux--stack-vertical rux--stack-scale-6');
+    stack.append(intro, dateRange('scheduler-f-legs-from', 'scheduler-f-legs-to', 'From', 'To', start, start),
+      weekdays, chosen, rental, rateWrap);
+    legsHost.replaceChildren(stack);
+    window.Rux?.datePicker?.init?.(legsHost);
+    drawLegsChosen();
+    window.Rux?.modal?.open?.(legsModal);
+  }
+  legsHost?.addEventListener('change', e => {
+    if (!legsPick) return;
+    // A new range or weekday brings back the days taken off.
+    if (e.target.id !== 'scheduler-f-legs-rental' && e.target.id !== 'scheduler-f-legs-rate') legsPick.left.clear();
+    drawLegsChosen();
+  });
+  legsHost?.addEventListener('input', e => { if (legsPick && e.target.id === 'scheduler-f-legs-rate') drawLegsChosen(false); });
+  legsHost?.addEventListener('rux:dismissed', e => {
+    if (!legsPick || !e.target.dataset?.day) return;
+    legsPick.left.add(e.target.dataset.day);
+    drawLegsChosen(false);
+  });
+  legsGo?.addEventListener('click', () => {
+    if (!legsPick?.days.length || legsGo.disabled) return;
+    const pick = { ...legsPick, rental: document.getElementById('scheduler-f-legs-rental')?.checked
+      ? money(document.getElementById('scheduler-f-legs-rate')?.value) : null };
+    legsPick = null;
+    window.Rux?.modal?.close?.(legsModal);
+    addLegs(pick);
+  });
+
+  async function addLegs({ from, span, days, rental }) {
+    const trip = editing.trip;
+    const said = days.length === 1 ? `Added a leg on ${legDay(days[0])}`
+      : `Added ${days.length} legs, ${shortDay(days[0])} – ${shortDay(days.at(-1))}`;
     const answer = await askForUpdate({ said: [said], line: said, keys: ['dates'] }, false, trip);
     if (!answer) return;
-    toast('working', 'Adding the leg…');
+    toast('working', days.length === 1 ? 'Adding the leg…' : `Adding ${days.length} legs…`);
     let before;
     try { before = await readTripState(trip.id); } catch { before = undefined; }
     try {
       const { stops, buses } = await savedRowsOfLeg(from);
-      const word = editing.legs.length === 1 && from.word === 'outbound' && from.kind === 'one_way' ? 'return' : null;
-      const made = await withTimeout(client.from('trip_legs').insert({ trip_id: trip.id, leg: word, kind: from.kind,
-        start_date: start, end_date: end, bus_count: buses.length || from.busCount || 1 }).select('id').single().then(unwrap));
-      const first = (await withTimeout(client.from('trip_routes').select('id').eq('leg_id', made.id).order('position').limit(1).then(unwrap)))?.[0];
-      if (!first) throw new Error('The new leg has no route.');
-      const top = (await withTimeout(client.from('trip_stops').select('position').eq('trip_id', trip.id)
-        .order('position', { ascending: false }).limit(1).then(unwrap)))?.[0]?.position ?? -1;
-      const shift = daysBetween(parseISO(from.start), parseISO(start));
-      // A one-way route reversed: from where its group was let off, back to where it was picked up.
+      // A one-way leg given one day is reversed, as its return; a split's pickup takes the old word.
+      const reverse = from.kind === 'one_way' && days.length === 1;
+      const word = reverse && editing.legs.length === 1 && from.word === 'outbound' ? 'return' : null;
       const reversed = async own => {
         const pick = placeOf(own.find(x => x.type === 'pickup'));
         const drop = placeOf(own.filter(x => x.type === 'stop').at(-1));
@@ -8905,34 +9053,41 @@
         const at = p => ({ name: p?.name ?? null, address: p?.address ?? null, lat: p?.lat ?? null, lng: p?.lng ?? null, mapbox_id: p?.mapbox_id ?? null });
         return [{ type: 'pickup', ...at(drop), ...cols(out) }, { type: 'stop', ...at(pick), ...cols(across) }, { type: 'return', ...yard, ...cols(home) }];
       };
-      const copied = own => own.map(x => ({ ...Object.fromEntries(STOP_COPY.map(k => [k, x[k] ?? null])),
+      const copied = (own, shift) => own.map(x => ({ ...Object.fromEntries(STOP_COPY.map(k => [k, x[k] ?? null])),
         ...Object.fromEntries(STOP_DAYS.map(k => [k, x[k] ? dayAfter(x[k], shift) : null])) }));
-      // Each old route and the new leg's route that copies it: the database's first, then one made for each other.
       const olds = SHAPE.legOf(trip, from.key)?.routes ?? [];
-      let next = top + 1;
-      for (const [i, old] of olds.entries()) {
-        const route = i === 0 ? first : await withTimeout(client.from('trip_routes')
-          .insert({ trip_id: trip.id, leg_id: made.id, position: old.position ?? i + 1 }).select('id').single().then(unwrap));
-        if (old.name) await withTimeout(client.from('trip_routes').update({ name: old.name }).eq('id', route.id).then(unwrap));
+      const flipped = reverse ? await Promise.all(olds.map(old => {
         const own = stops.filter(x => x.route_id === old.id);
-        const rows = from.kind === 'one_way' && own.length ? await reversed(own) : copied(own);
-        if (rows.length) {
-          await withTimeout(client.from('trip_stops').insert(rows.map(r => ({ trip_id: trip.id, route_id: route.id, position: next++, ...r }))).then(unwrap));
-        }
-        const vehicles = buses.filter(a => a.route_id === old.id);
-        if (vehicles.length) {
-          await withTimeout(client.from('trip_assignments').insert(vehicles.map(a => ({ trip_id: trip.id, route_id: route.id, position: a.position,
-            bus_id: a.bus_id, needs: a.needs, vehicle_type: a.vehicle_type,
-            active_roles: (a.active_roles || []).map(r => String(r).split(':')[0]) }))).then(unwrap));
-        }
+        return own.length ? reversed(own) : [];
+      })) : null;
+      const legs = days.map(start => {
+        const shift = daysBetween(parseISO(from.start), parseISO(start));
+        return { start_date: start, end_date: dayAfter(start, span), leg: word, kind: from.kind,
+          bus_count: buses.length || from.busCount || 1,
+          routes: olds.map((old, i) => ({ name: old.name ?? null, position: old.position ?? i + 1,
+            stops: flipped ? flipped[i] : copied(stops.filter(x => x.route_id === old.id), shift),
+            vehicles: buses.filter(a => a.route_id === old.id).map(a => ({ position: a.position, bus_id: a.bus_id,
+              needs: a.needs, vehicle_type: a.vehicle_type, active_roles: (a.active_roles || []).map(r => String(r).split(':')[0]) })) })) };
+      });
+      let line = null;
+      if (rental) {
+        const had = dayRentalLine(trip);
+        const spans = editing.legs.map(l => [l.start, l.end ?? l.start]).concat(legs.map(l => [l.start_date, l.end_date]));
+        const first = spans.reduce((d, [a]) => (a < d ? a : d), spans[0][0]);
+        const last = spans.reduce((d, [, b]) => (b > d ? b : d), spans[0][1]);
+        // The words follow the days while they are the ones this writes; words typed over them stay.
+        const ours = !had?.description || /^Daily rate, /.test(had.description);
+        line = { id: had?.id ?? null, item: 'Bus Rental', quantity: spans.length, cost: rental,
+          description: ours ? `Daily rate, ${quoteDay(first)} – ${quoteDay(last)}` : had.description };
       }
+      const made = await withTimeout(client.rpc('add_trip_legs', { p_trip_id: trip.id, p_legs: legs, p_line: line }).then(unwrap));
       if (answer.kind !== 'none') await writeUpdate(trip.id, answer);
       if (before !== undefined) await recordSave(trip.id, before);
       toast('success', `${said}.`);
       await show();
-      openLeg(made.id);
+      if (made?.[0]) openLeg(made[0]);
     } catch (err) {
-      toast('error', `The leg was not added. ${err.message ?? err}`);
+      toast('error', `${days.length === 1 ? 'The leg was' : 'The legs were'} not added. ${err.message ?? err}`);
       await show();
     }
   }
@@ -9313,7 +9468,7 @@
       },
       // A saved trip's legs, added and removed at once; see `addLeg`.
       ...(creating ? [] : [
-        { label: 'Add leg', run: () => whenSafe(addLeg) },
+        { label: 'Add legs', run: () => whenSafe(addLeg) },
         ...(editing.legs.length > 1 ? [{ label: 'Remove leg', danger: true, run: () => whenSafe(removeLeg) }] : []),
       ])], 'Trip information actions');
     });

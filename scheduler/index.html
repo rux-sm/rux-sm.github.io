@@ -2057,6 +2057,28 @@
     </div>
   </div>
 
+  <!-- Add legs, from the Trip information section's menu: the days to copy
+       the leg on screen to, and the trip's Bus Rental line counting them.
+       data.js fills the fields and asks date-picker.js to claim the range. -->
+  <div class="rux--layer-one rux--modal scheduler-modal--has-calendar" id="scheduler-legs-modal" role="presentation">
+    <div role="dialog" aria-modal="true" aria-labelledby="scheduler-legs-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm">
+      <div class="rux--modal-header">
+        <h2 class="rux--modal-header__label" id="scheduler-legs-trip"></h2>
+        <h2 class="rux--modal-header__heading" id="scheduler-legs-h">Add legs</h2>
+        <div class="rux--modal-close-button">
+          <button type="button" class="rux--modal-close" aria-label="Close" title="Close" data-rux-close>
+            <svg class="rux--modal-close__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="rux--modal-content rux--modal-content--with-form" id="scheduler-legs-fields"></div>
+      <div class="rux--modal-footer">
+        <button type="button" class="rux--btn rux--btn--secondary" data-rux-close>Cancel</button>
+        <button type="button" class="rux--btn rux--btn--primary" id="scheduler-legs-done">Add legs</button>
+      </div>
+    </div>
+  </div>
+
   <!-- A yes or no the board asks after something is sent or printed, such
        as a driver's reminder or envelope. data.js sets the question, the line
        under it, and the one field a question may take with its yes. No, the

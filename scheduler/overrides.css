@@ -404,8 +404,25 @@
 #scheduler-panel { grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; }
 #scheduler-panel > .rux--side-panel__header { grid-row: 1; }
 #scheduler-presence-note { grid-row: 2; }
-#scheduler-panel-switch { grid-row: 3; }
-#scheduler-panel-body { grid-row: 4; }
+#scheduler-panel-switch { grid-area: 3 / 1; z-index: 1; }
+/* The form starts in the tab bar's row, under it, so what scrolls up passes
+   behind the bar's glass, as rows pass under the day band; the scrollbar's
+   top runs under the bar too, hidden by it. A first block the bar's own
+   height, app.js's measure, sets the first field where it stood, and the
+   scroll padding keeps a field scrolled into view clear of the bar. Both
+   name the panel's one column, or the form, finding the bar's row taken,
+   would be placed in a second. The form is its own layer, so a field's
+   raised part, such as a date's calendar, stays under the bar's glass. */
+#scheduler-panel-body {
+  grid-area: 3 / 1 / 5;
+  isolation: isolate;
+  scroll-padding-block-start: var(--scheduler-switch-size, 0px);
+}
+#scheduler-panel-body::before {
+  content: "";
+  display: block;
+  block-size: var(--scheduler-switch-size, 0px);
+}
 #scheduler-panel-cancelled { grid-row: 5; }
 #scheduler-panel > .rux--side-panel__actions-container { grid-row: 6; }
 

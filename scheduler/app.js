@@ -197,4 +197,17 @@
     window.Rux.schedule = { fit, day: () => dayPx };
     fit();
   }
+
+  /* The editor's tab bar stands over the top of the form that scrolls, as
+     the day band stands over the week, and its height changes with the leg
+     tags and the phone's taller tabs, so it is measured and written on the
+     panel for overrides.css to keep the form's first field clear of it. */
+  const editorSwitch = document.getElementById('scheduler-panel-switch');
+  if (editorSwitch && 'ResizeObserver' in window) {
+    const panel = editorSwitch.parentElement;
+    new ResizeObserver(([entry]) => {
+      const next = `${Math.round(entry.borderBoxSize?.[0]?.blockSize ?? editorSwitch.offsetHeight)}px`;
+      if (panel.style.getPropertyValue('--scheduler-switch-size') !== next) panel.style.setProperty('--scheduler-switch-size', next);
+    }).observe(editorSwitch);
+  }
 })();

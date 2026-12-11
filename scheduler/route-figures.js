@@ -187,8 +187,13 @@
      wait off the clock that is not the day's last, and the day's start and
      end. Missing any, it says so rather than giving a figure that is short;
      miles and driving come from the places alone and always show. */
-  const timesComplete = stops => stops.every(st => st.arrive)
-    && stops.slice(0, -1).every(st => !st.dwell || st.dwell === 'on' || st.leave);
+  /* Which of a stop's times a day's stops, in order, still lack, as
+     'arrive' and 'leave', for the stop's tile to say. */
+  const timesMissing = stops => new Map(stops.map((st, i) => [st, [
+    st.arrive ? null : 'arrive',
+    i < stops.length - 1 && st.dwell && st.dwell !== 'on' && !st.leave ? 'leave' : null,
+  ].filter(Boolean)]));
+  const timesComplete = stops => [...timesMissing(stops).values()].every(gaps => !gaps.length);
 
   // A wait counted off the clock: off duty or in the sleeper berth.
   const restOf = (m, stops) => stops.reduce((n, st) => n + (st.dwell && st.dwell !== 'on' ? waitOf(m, st) ?? 0 : 0), 0);
@@ -495,6 +500,6 @@
   window.SchedulerRouteFigures = {
     toMin, hm, leaveDayOf, samePlace, driveMin,
     waitOf, minutesAt, timeBetween, legInto, roomInto, dropRoom, midnights, countsTo,
-    REST, SPLIT, stretches, nightDwell, legFigures, fromStops,
+    REST, SPLIT, stretches, nightDwell, legFigures, fromStops, timesMissing,
   };
 })();

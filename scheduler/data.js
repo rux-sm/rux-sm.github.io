@@ -20031,23 +20031,31 @@
   });
 
   /* A CANCELLED TRIP OPENS IN THE EDITOR, to be read: every tab as it was
-     saved, the form inert, the action bar and Cancel trip gone, and the Files
-     tab's files opening as on any trip. The notice at the top says when it
-     was cancelled and why, with Bring back. A trip that is not cancelled
-     takes all of that away again. */
+     saved, the form inert, Cancel trip gone, and the Files tab's files
+     opening as on any trip. The action bar says when it was cancelled and
+     why where Reset was, with Bring back where Save was. A trip that is not
+     cancelled takes all of that away again. */
   function drawCancelled() {
     const off = editing?.cancelled ?? null;
-    const notice = document.getElementById('scheduler-panel-cancelled');
-    if (notice) {
-      notice.hidden = !off;
+    const said = document.getElementById('scheduler-panel-cancelled');
+    if (said) {
+      said.hidden = !off;
       if (off) {
-        const on = new Date(off.at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+        // The year only when it is not this one, so the line fits its half of the bar.
+        const at = new Date(off.at);
+        const on = at.toLocaleDateString(undefined, { month: 'short', day: 'numeric',
+          ...(at.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) });
         document.getElementById('scheduler-panel-cancelled-when').textContent = `Cancelled ${on}`;
-        document.getElementById('scheduler-panel-cancelled-reason').textContent = off.reason || 'No reason was written.';
+        const reason = document.getElementById('scheduler-panel-cancelled-reason');
+        reason.textContent = off.reason || 'No reason was written.';
+        reason.title = off.reason || '';
       }
     }
     for (const tp of [panelDetails, panelRoute, panelFleet, panelBilling]) tp.inert = !!off;
-    panelSave.closest('.rux--side-panel__actions-container').hidden = !!off;
+    panelSave.hidden = !!off;
+    if (panelReset) panelReset.hidden = !!off;
+    const back = document.getElementById('scheduler-panel-bring-back');
+    if (back) back.hidden = !off;
     const cancelItem = document.getElementById('scheduler-panel-menu-cancel');
     if (cancelItem) {
       cancelItem.hidden = !!off;

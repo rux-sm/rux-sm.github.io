@@ -2849,6 +2849,42 @@ button.scheduler-row-head__num:focus { outline: none; }
   user-select: all;
 }
 
+/* A cancelled trip's action bar: when it was cancelled, in the error colour,
+   over the reason given, in Reset's half beside Bring back. A long reason
+   ends in an ellipsis on its third line, and the whole of it is its title. */
+.scheduler-panel-cancelled {
+  flex: 1 1 50%;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--rux-spacing-01);
+  padding: var(--rux-spacing-03) var(--rux-spacing-05);
+}
+.scheduler-panel-cancelled[hidden] { display: none; }
+.scheduler-panel-cancelled__when {
+  font-size: var(--rux-heading-compact-01-font-size);
+  font-weight: var(--rux-heading-compact-01-font-weight);
+  line-height: var(--rux-heading-compact-01-line-height);
+  letter-spacing: var(--rux-heading-compact-01-letter-spacing);
+  color: var(--rux-text-error);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scheduler-panel-cancelled__reason {
+  font-size: var(--rux-label-01-font-size);
+  line-height: var(--rux-label-01-line-height);
+  letter-spacing: var(--rux-label-01-letter-spacing);
+  color: var(--rux-text-secondary);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow-wrap: anywhere;
+}
+
 /* A trip's legs, a row of tags under the tabs, 8px apart and wrapping on a
    trip of many. The row keeps 16px round them on every side, the fields'
    own inset, so the tags stand as far from the tabs as from the panel's

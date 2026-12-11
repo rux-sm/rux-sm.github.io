@@ -381,11 +381,16 @@
   margin-inline-start: calc(-1 * var(--rux-spacing-05));
 }
 .scheduler-viewer .rux--side-panel .rux--btn.rux--side-panel__navigation-back-button[hidden] { display: none; }
-/* A CANCELLED TRIP in the editor is read, not edited: its Cancelled notice
-   shows where any other trip has none, and its action bar is gone. Both
-   take a display that beats the browser's `[hidden]`, so it is said here. */
-.rux--side-panel .rux--actionable-notification[hidden],
-.rux--side-panel .rux--side-panel__actions-container[hidden] { display: none; }
+/* A CANCELLED TRIP in the editor is read, not edited: Bring back stands in
+   its action bar where Reset and Save stand on any other trip. A button's
+   display beats the browser's `[hidden]`, so it is said here. */
+.rux--side-panel__actions-container .rux--action-set__action-button[hidden] { display: none; }
+/* Bring back stands as tall as the cancelled line beside it, its label at
+   the top, as Carbon's tall action bar sets a button's label. */
+.rux--side-panel__actions-container .rux--action-set__action-button#scheduler-panel-bring-back {
+  block-size: auto;
+  align-items: flex-start;
+}
 
 /* The title is `heading-compact-02` in place of Carbon's `heading-03`: the
    style of the toolbar's week name and the roster's title, so the three

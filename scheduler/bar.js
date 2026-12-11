@@ -685,11 +685,27 @@
     const closed = alert ? null : closeMarks(window.SchedulerCloseOut.report(trip));
     const destName = el('span', null, placeName(trip.destination) || 'No destination');
     /* The destination row holds the destination and the leg's tags on the
-       left, and only what is happening now on the right: the alert, the
-       faces of whoever else has it, which data.js adds, and Live while the
-       bus is out, road-bar.js's. */
+       left, and on the right the faces of whoever else has it, which
+       data.js adds, Updates' chat pill while the update row is off, the
+       alert, and Live while the bus is out, road-bar.js's. */
     const legs = window.SchedulerWeek.legsOf(trip).length;
-    addRow(bar, 'scheduler-bar__dest', destName, tagsEl({ kind, number: leg.number ?? 1, legs, split, count }), alert ?? closed);
+    /* Updates' chat mark, which the update row leads. While the view menu
+       turns that row off, the same mark stands in a pill before the alert,
+       on every bar, since it is also how an update is added; app.css shows
+       one of the two. */
+    const latest = updatesOf(trip)[0] ?? null;
+    const chatSaid = `Updates: ${latest ? `${updateStamp(latest)}. ${latest.body}` : 'No updates yet'}`;
+    const chatMark = cls => {
+      const chat = el('button', cls);
+      chat.type = 'button';
+      chat.dataset.cardOpener = '';
+      chat.setAttribute('aria-expanded', 'false');
+      chat.setAttribute('aria-label', chatSaid);
+      chat.append(svgUse('#m-chat', '16', '0 0 32 32'));
+      return chat;
+    };
+    addRow(bar, 'scheduler-bar__dest', destName, tagsEl({ kind, number: leg.number ?? 1, legs, split, count }),
+      chatMark('rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__chat scheduler-bar__chat--tag'), alert ?? closed);
     // The words in a run, which spans the trip's length; see app.css's row widths.
     const runOf = (...parts) => {
       const run = el('span', 'scheduler-bar__run');
@@ -770,7 +786,6 @@
     addRow(bar, 'scheduler-bar__time', when);
 
     // The update and crew share a footer.
-    const latest = updatesOf(trip)[0] ?? null;
     // The update's words have no hover label: Updates, which the chat mark opens, has them whole.
     const news = el('span', null, latest?.body ?? '');
     const age = ageMark(latest?.created_at);
@@ -779,13 +794,7 @@
        below it, and is the button that opens Updates, as the alert tag
        opens Alerts. The rest of the row is the trip's, so a press there
        selects it. */
-    const chat = el('button', 'scheduler-bar__lead scheduler-bar__chat');
-    chat.type = 'button';
-    chat.dataset.cardOpener = '';
-    chat.setAttribute('aria-expanded', 'false');
-    chat.setAttribute('aria-label', `Updates: ${latest ? `${updateStamp(latest)}. ${latest.body}` : 'No updates yet'}`);
-    chat.append(svgUse('#m-chat', '16', '0 0 32 32'));
-    updateRow.appendChild(runOf(chat, age, news));
+    updateRow.appendChild(runOf(chatMark('scheduler-bar__lead scheduler-bar__chat'), age, news));
     bar.appendChild(updateRow);
     const road = bar.dataset.busId ? window.SchedulerRoad.span(leg) : null;
     if (road) [bar.dataset.roadFrom, bar.dataset.roadTo] = road;

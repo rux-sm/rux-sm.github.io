@@ -13122,7 +13122,10 @@
       : cardTrigger?.closest('.scheduler-bar__drivers')
         ? `${driver ? `.scheduler-crew[data-driver-id="${CSS.escape(driver)}"] > ` : ''}${kind}[data-card-opener]`
       : cardTrigger?.matches('.scheduler-bar__chat') ? '.scheduler-bar__chat' : null;
-    return (selector && (bar.querySelector(`:scope > .scheduler-bar__drivers ${selector}`) ?? bar.querySelector(selector))) || bar;
+    // The one drawn: Updates' chat mark is on the update row or, with that row off, the destination's.
+    const shown = el => el?.checkVisibility() ? el : null;
+    return (selector && (shown(bar.querySelector(`:scope > .scheduler-bar__drivers ${selector}`))
+      ?? [...bar.querySelectorAll(selector)].find(shown))) || bar;
   }
   // Every way in names its part; putting the card away names none.
   function askCard(bar, open, section = '') {
@@ -21019,7 +21022,7 @@
         box.appendChild(face);
       }
       if (here.length > shown) box.appendChild(el('span', 'scheduler-presence__more', `+${here.length - shown}`));
-      row.insertBefore(box, row.querySelector(':scope > .scheduler-bar__alert'));
+      row.insertBefore(box, row.querySelector(':scope > :is(.scheduler-bar__chat, .scheduler-bar__alert)'));
     }
   }
 

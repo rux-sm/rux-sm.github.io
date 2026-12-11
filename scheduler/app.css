@@ -1651,6 +1651,9 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-week--no-time .scheduler-bar__time,
 .scheduler-week--no-update .scheduler-bar__update,
 .scheduler-week--no-drivers .scheduler-bar__drivers { display: none; }
+/* Updates' chat mark is the update row's lead while the row shows, and a
+   pill on the destination row while it is off; bar.js draws both. */
+.scheduler-week:not(.scheduler-week--no-update) .scheduler-bar__chat--tag { display: none; }
 
 .scheduler-bar__row { display: flex; justify-content: space-between; gap: var(--rux-spacing-03); block-size: var(--scheduler-row-h); white-space: nowrap; overflow: hidden; }
 .scheduler-bar__row > * { overflow: hidden; text-overflow: ellipsis; }
@@ -2741,6 +2744,21 @@ button.scheduler-row-head__num:focus { outline: none; }
 @supports (inline-size: calc-size(max-content, round(up, size, 1px))) {
   .scheduler-bar .scheduler-bar__alert { inline-size: calc-size(max-content, round(up, size, 1px)); }
 }
+/* THE CHAT PILL, on the destination row while the update row is off: the
+   alert tag's pill and fill round the chat glyph alone, a circle the
+   pill's height with the glyph at its centre, 8px before the alert. */
+.scheduler-bar .scheduler-bar__chat--tag {
+  --scheduler-mark-fill: color-mix(in srgb, var(--scheduler-ink-strong) 32%, transparent);
+  box-sizing: border-box;
+  inline-size: var(--rux-layout-size-height-sm);
+  min-inline-size: var(--rux-layout-size-height-sm);
+  block-size: var(--rux-layout-size-height-sm);
+  padding: 0;
+  justify-content: center;
+  border-radius: 1rem;
+  background-color: color-mix(in srgb, var(--scheduler-ink-strong) 20%, transparent);
+}
+.scheduler-bar__chat--tag > svg { flex: none; inline-size: 16px; block-size: 16px; }
 /* The name, and the trip's pill after it, take the row's spare room, so
    the faces and the alert sit at the end. */
 .scheduler-bar__dest { justify-content: flex-start; }
@@ -2780,7 +2798,7 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-bar__crew { display: flex; align-items: center; gap: var(--rux-spacing-03); min-inline-size: 0; overflow: hidden; }
 
 /* WHO ELSE IS ON THIS TRIP: a 16px face for each person at the end of the
-   destination row, before the live dot and the alert count, the count's own
+   destination row, before the chat pill, the live dot and the alert count, the count's own
    size, so a face never covers a corner mark. It takes no clicks, so the bar
    beneath still selects, opens and drags. */
 .scheduler-presence {

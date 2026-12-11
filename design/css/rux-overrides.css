@@ -188,6 +188,24 @@ button[data-attached]:hover { background-color: var(--rux-layer); }
    set the footer a grid at a theme's specificity. */
 .rux--modal-container > .rux--modal-footer[hidden] { display: none; }
 
+/* A FIELD IN A MODAL TAKES `field-02`, as rux.css does for a field in a side
+   panel. A modal is `rux--layer-one`, where `field-01` barely differs from
+   the modal's surface in several themes. Two classes, the side-panel rule's
+   specificity. */
+.rux--modal .rux--text-input,
+.rux--modal .rux--text-area,
+.rux--modal .rux--select-input,
+.rux--modal .rux--date-picker__input,
+.rux--modal .rux--search-input {
+  background-color: var(--rux-field-02);
+}
+/* A field inside a raised tile in a modal takes the next field up,
+   `field-03`, since `field-02` is the tile's own surface. The layer class
+   says so, one class more than the rule above. */
+.rux--modal .rux--layer-three .rux--text-area {
+  background-color: var(--rux-field-03);
+}
+
 /* A CONTAINED LIST'S LABEL TAKES ITS HEADER'S TYPE. This repair is of this
    system's own divergence, not Carbon's: Carbon renders `__label` on a `<div>`
    that inherits the header's type, and `sink/contained-list.html` deliberately

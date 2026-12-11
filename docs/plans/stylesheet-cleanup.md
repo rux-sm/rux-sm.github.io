@@ -24,9 +24,10 @@ does not repeat its tasks.
 - **One task, one commit,** so any one can be undone on its own.
 - **A fix every app needs moves to Design,** in `rux-overrides.css`, and
   the copies in the apps are deleted in the same commit.
-- **The Scheduler's own parts live in `app.css`,** and every Scheduler
-  page links it, the Forms page included; its not linking it is why about
-  600 lines of the Scheduler's own parts sit in `scheduler/overrides.css`.
+- **The Scheduler's own parts live in `app.css`,** which every Scheduler
+  page links, the Forms page included.
+- **A window fills a phone's screen only in the Scheduler;** every app's
+  window gives its fields `field-02`.
 - **The stack's `min-inline-size: 0` stays in each app,** scoped to that
   app's own region: on every page it would also reach the account panel's
   stack, which takes its width from its content and folds to nothing
@@ -37,10 +38,7 @@ does not repeat its tasks.
 
 ## Questions
 
-1. In the Scheduler, a field inside a window is drawn one step darker so it
-   stands out from the window, and on a phone every window fills the
-   screen. Should every app do both? That changes how the windows in
-   Games, Pixels, Paint and Sevens look.
+None open.
 
 ## Tasks
 
@@ -48,9 +46,7 @@ does not repeat its tasks.
   Games and Money both set.
 - [ ] Move the Scheduler's generic Carbon fixes to Design: the side
   panel's grid and title ellipsis, the avatar's fit, the empty file
-  container and the disabled action button's border; and, once question 1
-  is answered yes, the fields in a window and the full-height phone
-  window.
+  container and the disabled action button's border.
 - [ ] Move the Scheduler's colours and per-theme rules to
   `scheduler/theme.css` (in `app.css` the Gray 110 team panel and Geist's
   logo; in `overrides.css` the status fills, today's tab fill and the

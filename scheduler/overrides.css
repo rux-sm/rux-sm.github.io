@@ -512,25 +512,6 @@
    tile in it stays inside the panel rather than pushing it out. */
 #scheduler-panel .rux--stack-vertical > .rux--layer-two { min-inline-size: 0; }
 
-/* Fields in a modal take `field-02`, as rux.css does for fields in a side
-   panel. A modal is `rux--layer-one`, where `field-01` barely differs from the
-   modal's surface in several themes. Two classes, the side-panel rule's
-   specificity. */
-.rux--modal .rux--text-input,
-.rux--modal .rux--text-area,
-.rux--modal .rux--select-input,
-.rux--modal .rux--date-picker__input,
-.rux--modal .rux--search-input {
-  background-color: var(--rux-field-02);
-}
-/* A field inside a raised tile in a modal, as an update's edit box in the
-   Updates window, takes the next field up, `field-03`, since `field-02` is the
-   tile's own surface. The layer class says so, one class more than the rule
-   above. */
-.rux--modal .rux--layer-three .rux--text-area {
-  background-color: var(--rux-field-03);
-}
-
 /* The search window hangs from near the top instead of centring, so it grows
    downward as results arrive rather than jumping. Below md Carbon's modal is
    already full height from the top. */

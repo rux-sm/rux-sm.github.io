@@ -18,8 +18,8 @@ test record. The retired trips app's addresses forward here, as
 `trips.html` lists every trip, cancelled ones with their reason, searched,
 sorted, filtered to upcoming, needs follow-up, past, to close or cancelled,
 and paged fifty at a time. A row opens the trip on the board through
-`./?trip=<id>&date=<day>`, and a cancelled one opens its cancelled dialog
-there. Its Follow-ups dialog sets the wait and the chase window; `follow-up.js`
+`./?trip=<id>&date=<day>`, and a cancelled one opens there in the editor,
+read-only, with its reason and Bring back. Its Follow-ups dialog sets the wait and the chase window; `follow-up.js`
 and `close-out.js` hold the rules the list and the board share, on `billing.js`;
 a trip that is back stops moving, and its bar and Updates say how it closed.
 

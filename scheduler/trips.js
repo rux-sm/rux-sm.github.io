@@ -4,7 +4,7 @@
    trips.html lists every trip, cancelled ones included. The trips are read
    once and searched, sorted, filtered and paged here, in the browser. A row
    opens its trip on the schedule, where a trip is edited; a cancelled one
-   opens the schedule's cancelled-trip dialog, with its reason and Bring back.
+   opens there in the editor, to be read, with its reason and Bring back.
    Needs follow-up lists the trips waiting on the customer that have gone
    quiet longer than the office's wait, longest first, by follow-up.js's
    rules; the Follow-ups button sets the wait.

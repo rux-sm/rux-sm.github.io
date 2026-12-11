@@ -710,6 +710,26 @@
            list pages' toolbars. The action bar below is outside this, and
            keeps its own size. -->
       <div class="rux--side-panel__inner-content rux--side-panel--scrolls rux--layout--size-md" id="scheduler-panel-body">
+        <!-- A CANCELLED TRIP, opened to be read: when it was cancelled and the
+             reason given, with Bring back, which puts it on the schedule
+             again. data.js fills it and shows it only on a cancelled trip,
+             whose form it makes inert and whose action bar it hides. -->
+        <div class="rux--actionable-notification rux--actionable-notification--error rux--actionable-notification--low-contrast" id="scheduler-panel-cancelled" role="status" hidden>
+          <div class="rux--actionable-notification__focus-wrapper">
+            <div class="rux--actionable-notification__details">
+              <svg class="rux--inline-notification__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-error--filled"/></svg>
+              <div class="rux--actionable-notification__text-wrapper">
+                <div class="rux--actionable-notification__content">
+                  <div class="rux--actionable-notification__title" id="scheduler-panel-cancelled-when"></div>
+                  <div class="rux--actionable-notification__subtitle" id="scheduler-panel-cancelled-reason"></div>
+                </div>
+              </div>
+            </div>
+            <div class="rux--actionable-notification__button-wrapper">
+              <button type="button" class="rux--actionable-notification__action-button rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm" id="scheduler-panel-bring-back">Bring back</button>
+            </div>
+          </div>
+        </div>
         <!-- The tabs and the leg switch stick together, as Design's
              `frame-sticky`, so the leg being edited stays named while the
              form scrolls. -->
@@ -1944,32 +1964,6 @@
           <div class="rux--contained-list rux--contained-list--inset-rulers" id="scheduler-search-list" role="listbox" aria-label="Matching trips" tabindex="-1"></div>
           <p class="scheduler-search__empty" id="scheduler-search-note" hidden></p>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- A cancelled trip, opened from search: what it was, when it was
-       cancelled and why. data.js fills it; Bring back puts the trip on the
-       schedule again. -->
-  <div class="rux--layer-one rux--modal" id="scheduler-cancelled-modal" role="presentation">
-    <div role="dialog" aria-modal="true" aria-labelledby="scheduler-cancelled-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm">
-      <div class="rux--modal-header">
-        <h2 class="rux--modal-header__heading" id="scheduler-cancelled-h">Cancelled trip</h2>
-        <div class="rux--modal-close-button">
-          <button type="button" class="rux--modal-close" aria-label="Close" data-rux-close>
-            <svg class="rux--modal-close__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
-          </button>
-        </div>
-      </div>
-      <div class="rux--modal-content">
-        <p id="scheduler-cancelled-what"></p>
-        <p><strong id="scheduler-cancelled-when"></strong></p>
-        <p id="scheduler-cancelled-reason"></p>
-        <p>Brought back, it has no buses or drivers until they are chosen again.</p>
-      </div>
-      <div class="rux--modal-footer">
-        <button type="button" class="rux--btn rux--btn--secondary" data-rux-close>Close</button>
-        <button type="button" class="rux--btn rux--btn--primary" id="scheduler-cancelled-reinstate">Bring back</button>
       </div>
     </div>
   </div>

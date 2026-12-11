@@ -502,6 +502,9 @@
     'trip_legs(id,leg,kind,start_date,end_date,bus_count,hotel_booked,hotel_itinerary_number,created_at,trip_routes(id,position,name))',
     // What was said to the customer, for the bar's follow-up mark and its card.
     'trip_updates(id,created_at,actor_id,actor_name,body,kind,edited_at)',
+    /* When and why the trip was cancelled: null on every trip the week reads,
+       and what the editor's Cancelled notice says on one opened by id. */
+    'cancelled_at', 'cancellation_reason',
   ].join(',');
 
   /* A hung connection never rejects, so a request races this timeout and the
@@ -4497,6 +4500,8 @@
       title: name,
       openLabel: `Open ${name}${when ? `, uploaded ${when}` : ''}`,
       open: e => openDocument(doc, e.currentTarget, trip),
+      // A cancelled trip's files open and nothing else: no menu, no Replace or Delete.
+      ...(editing?.cancelled ? { context: true, items: null } : {
       editText: 'Replace', edit: () => replaceFrom(trip.id, doc),
       removeText: 'Delete', removeLabel: `Delete ${name}`, remove: () => openDeleteFile(trip.id, doc),
       items: legged || reads.length ? [
@@ -4504,7 +4509,7 @@
         { label: 'Replace', run: () => replaceFrom(trip.id, doc) },
         ...moves,
         { label: 'Delete', danger: true, run: () => openDeleteFile(trip.id, doc) },
-      ] : null,
+      ] : null }),
     });
     // Closing the document panel finds the tile by it after the list is redrawn.
     li.querySelector('.scheduler-item__open').dataset.documentId = doc.id;
@@ -4544,6 +4549,12 @@
       li.appendChild(btn);
       rows.push(li);
       if (open) rows.push(...earlier.map(d => fileRow(trip, d, true, tagged)));
+    }
+    // A cancelled trip is read, so it has no Add file and no Not needed.
+    if (editing?.cancelled) {
+      filesBody.replaceChildren(...rows);
+      if (filesNote) { filesNote.hidden = rows.length > 0; filesNote.replaceChildren('No files.'); }
+      return;
     }
     filesBody.replaceChildren(...rows, filesAdd.li);
     drawItineraryNote(trip);
@@ -4776,6 +4787,8 @@
      inside it is left alone. Several files are asked about and added one
      after another, until the editor closes. */
   const carriesFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+  // A cancelled trip is read, so it takes no file.
+  const takesFiles = () => !!filesAdd && !editing?.cancelled;
   const dragLit = on => panelEl?.classList.toggle('scheduler-panel--drop', on);
   panelEl?.appendChild(el('div', 'scheduler-panel-drop', 'Drop to add to this trip'));
   let addingDropped = false;
@@ -4785,13 +4798,13 @@
     const opened = editing;
     try {
       for (const file of files) {
-        if (!filesAdd || editing !== opened || panelEl.hidden) break;
+        if (!takesFiles() || editing !== opened || panelEl.hidden) break;
         await filesAdd.start(file);
       }
     } finally { addingDropped = false; }
   }
   panelEl?.addEventListener('dragover', e => {
-    if (!filesAdd || !carriesFiles(e)) return;
+    if (!takesFiles() || !carriesFiles(e)) return;
     e.preventDefault();
     e.stopPropagation();
     dragLit(true);
@@ -4800,7 +4813,7 @@
     if (!panelEl.contains(e.relatedTarget)) dragLit(false);
   });
   panelEl?.addEventListener('drop', e => {
-    if (!filesAdd || !carriesFiles(e)) return;
+    if (!takesFiles() || !carriesFiles(e)) return;
     e.preventDefault();
     e.stopPropagation();
     dragLit(false);
@@ -8221,8 +8234,9 @@
   }
 
   // Whether the form differs from the trip it opened on, in any part Save writes.
+  // A cancelled trip is only read, so nothing on it is ever a change to save.
   function changed() {
-    if (!editing) return false;
+    if (!editing || editing.cancelled) return false;
     const patch = patchOf();
     return routePlan().work || routeNameWork() || !!paymentsPatch()?.work
       || !!posPatch()?.work || !!invoicesPatch()?.work || !!linesPatch()?.work || fleetChanged()
@@ -9052,6 +9066,10 @@
     const heldType = heldLegs.length > 1 && heldLegs[0].kind === 'one_way' ? SPLIT : heldLegs[0].kind;
     editing = { id: trip.id, creating, updatedAt: trip.updated_at ?? null, legKey: screen.key,
       legs: heldLegs,
+      /* A cancelled trip opens to be read: `drawCancelled` makes the form
+         inert and puts Bring back where Save was, and nothing writes. */
+      cancelled: !creating && trip.cancelled_at
+        ? { at: trip.cancelled_at, reason: trip.cancellation_reason ?? null } : null,
       /* What the trip already answered, whether or not the editor draws a tag
          for it: a save merges its own tags over this, so a requirement the
          office has since deactivated keeps its answer. */
@@ -9146,7 +9164,7 @@
     editing.pos = creating ? [] : byPosition(trip.trip_pos);
     editing.invoices = creating ? [] : byPosition(trip.trip_invoices);
     // A trip whose invoice QuickBooks made reads it back as it opens, for a payment received there.
-    if (!creating && editing.invoices.some(v => v.qb_id && (v.qb_status == null || v.qb_status === 'active'))) readQuickBooksBack(trip.id);
+    if (!creating && !editing.cancelled && editing.invoices.some(v => v.qb_id && (v.qb_status == null || v.qb_status === 'active'))) readQuickBooksBack(trip.id);
     // The quote's lines, diffed by `linesPatch` as the POs are by `listPatch`.
     editing.linesLoaded = creating || Array.isArray(trip.trip_quote_lines);
     editing.lines = creating ? [] : byPosition(trip.trip_quote_lines);
@@ -11749,6 +11767,7 @@
       if (details && details.getAttribute('aria-selected') !== 'true') window.Rux?.tabs?.select?.(details.closest('[role="tablist"]'), details);
     }
 
+    drawCancelled();
     if (!again) panelOpener = bar;
     panelEl.hidden = false;
     // Said on the root for overrides.css, which lifts the toast over the panel's actions.
@@ -20011,29 +20030,50 @@
     }
   });
 
-  /* A cancelled trip is not on the board, so search opens this dialog
-     instead: what the trip was, when it was cancelled and why. Bring back
-     clears both, writes a `reinstated` history
-     entry and goes to the trip on its week. */
-  let reinstating = null;
-
-  function openCancelledModal(trip) {
-    reinstating = trip;
-    const on = new Date(trip.cancelled_at).toLocaleDateString(undefined,
-      { year: 'numeric', month: 'short', day: 'numeric' });
-    document.getElementById('scheduler-cancelled-what').textContent =
-      `${trip.destination || 'This trip'}${trip.customer ? ` for ${trip.customer}` : ''}.`;
-    document.getElementById('scheduler-cancelled-when').textContent = `Cancelled ${on}`;
-    document.getElementById('scheduler-cancelled-reason').textContent =
-      trip.cancellation_reason || 'No reason was written.';
-    window.Rux?.modal?.open?.('scheduler-cancelled-modal');
+  /* A CANCELLED TRIP OPENS IN THE EDITOR, to be read: every tab as it was
+     saved, the form inert, the action bar and Cancel trip gone, and the Files
+     tab's files opening as on any trip. The notice at the top says when it
+     was cancelled and why, with Bring back. A trip that is not cancelled
+     takes all of that away again. */
+  function drawCancelled() {
+    const off = editing?.cancelled ?? null;
+    const notice = document.getElementById('scheduler-panel-cancelled');
+    if (notice) {
+      notice.hidden = !off;
+      if (off) {
+        const on = new Date(off.at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+        document.getElementById('scheduler-panel-cancelled-when').textContent = `Cancelled ${on}`;
+        document.getElementById('scheduler-panel-cancelled-reason').textContent = off.reason || 'No reason was written.';
+      }
+    }
+    for (const tp of [panelDetails, panelRoute, panelFleet, panelBilling]) tp.inert = !!off;
+    panelSave.closest('.rux--side-panel__actions-container').hidden = !!off;
+    const cancelItem = document.getElementById('scheduler-panel-menu-cancel');
+    if (cancelItem) {
+      cancelItem.hidden = !!off;
+      if (cancelItem.previousElementSibling?.getAttribute('role') === 'separator') cancelItem.previousElementSibling.hidden = !!off;
+    }
   }
 
-  document.getElementById('scheduler-cancelled-reinstate')?.addEventListener('click', async () => {
-    const trip = reinstating;
+  /* Opens any trip in the editor by its id, without a bar: a cancelled one
+     has none and is not on the week. It reads the trip as the week does and
+     opens on its first leg. False when there is no such trip. */
+  async function openTripById(id) {
+    const { data: trip } = await withTimeout(client.from('trips').select(TRIP_COLUMNS)
+      .eq('id', id).maybeSingle().then(r => r)).catch(() => ({ data: null }));
+    const leg = trip ? legsOf(trip)[0] : null;
+    if (!leg) return false;
+    openPanel(null, null, { ref: { tripId: String(trip.id), leg: leg.leg, legKey: leg.key,
+      busId: null, assignmentId: null }, trip });
+    return true;
+  }
+
+  /* Bring back clears the cancellation, writes a `reinstated` history entry
+     and goes to the trip on its week, where it opens to be edited, with no
+     buses or drivers until they are chosen again. */
+  document.getElementById('scheduler-panel-bring-back')?.addEventListener('click', async () => {
+    const trip = editing?.cancelled ? panelArgs?.trip : null;
     if (!trip) return;
-    window.Rux?.modal?.close?.('scheduler-cancelled-modal');
-    reinstating = null;
     toast('working', 'Bringing the trip back…');
     try {
       const { error } = await withTimeout(client.from('trips')
@@ -20044,7 +20084,8 @@
         before: trip.cancellation_reason ? `Cancelled — ${trip.cancellation_reason}` : 'Cancelled',
         after: 'Active',
       }]);
-      toast('success', 'Trip brought back. It is on the schedule again.');
+      toast('success', 'Trip brought back. It is on the schedule again, with no buses or drivers.');
+      closePanel(false);
       await goToTrip(trip.id, trip.start_date);
     } catch (e) {
       toast('error', `The trip was not brought back. ${e.message}`);
@@ -20239,7 +20280,7 @@
   /* Every trip is searched, cancelled ones included, in three plain columns
      on `trips`: `customer` (the organization), `destination` and
      `booking_contact_name`, so no join is needed. A cancelled trip is tagged
-     and opens the cancelled dialog instead of the board.
+     and opens in the editor, to be read, without moving the board.
 
      Best match first. Two reads run together: the newest `SEARCH_POOL` trips
      with the text anywhere in a column, and the newest trips with a column
@@ -20552,7 +20593,7 @@
       btn.addEventListener('click', () => {
         clearSearch();
         window.Rux?.modal?.close(searchModal);
-        if (trip.cancelled_at) openCancelledModal(trip);
+        if (trip.cancelled_at) whenSafe(() => openTripById(trip.id));
         else goToTrip(trip.id, trip.start_date, { open: false });
       });
       row.appendChild(btn);
@@ -21510,7 +21551,7 @@
   /* Going to a trip moves to the week of the given day, reads it, then selects
      the trip's bar and opens it through `whenSafe`. A trip with no bar on that
      week still moves the week, and a toast says so, unless it is cancelled,
-     which opens the cancelled dialog. Search and the Drivers and Trips
+     which opens in the editor, to be read. Search and the Drivers and Trips
      pages' `?trip=<id>&date=<day>` all come here. */
   /* ── A trip the Claude connector filled in ──
      The connector parks a draft and hands back /scheduler/?draft=<id>. The
@@ -21911,11 +21952,10 @@
       bar = legBar() || bars()[0];
     }
     if (!bar) {
-      // A cancelled trip has no bar, so its link opens the cancelled dialog.
+      // A cancelled trip has no bar, so its link opens it in the editor, to be read.
       const { data: trip } = await withTimeout(client.from('trips')
-        .select('id,destination,customer,start_date,cancelled_at,cancellation_reason')
-        .eq('id', id).maybeSingle().then(r => r)).catch(() => ({ data: null }));
-      if (trip?.cancelled_at) { openCancelledModal(trip); return; }
+        .select('id,cancelled_at').eq('id', id).maybeSingle().then(r => r)).catch(() => ({ data: null }));
+      if (trip?.cancelled_at && await openTripById(id)) return;
       toast('info', 'That week is showing', 'The trip has no bar; it may have no bus yet.');
       return;
     }

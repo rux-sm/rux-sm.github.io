@@ -2,11 +2,10 @@
    Each answers a Carbon rule at Carbon's own specificity, with no !important;
    colours go in theme.css. */
 
-/* A hidden side panel stays hidden. Carbon's `display: grid` is an author rule
-   and beats the browser's `[hidden]`, and Carbon's transition on `display`,
-   `opacity` and `transform` would animate the panel back into view as it
-   hides; `transition: none` makes hiding immediate. */
-.rux--side-panel[hidden] { display: none; transition: none; }
+/* A hidden side panel goes at once. Carbon's transition on `display`,
+   `opacity` and `transform` would hold it in view while it hides; the
+   panels that move as they open and close have their own motion below. */
+.rux--side-panel[hidden] { transition: none; }
 
 /* Tab content in the panel drops its inline padding, because `__inner-content`
    already pads 1rem, so the fields line up with the panel's title. */

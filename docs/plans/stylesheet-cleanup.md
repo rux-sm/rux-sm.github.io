@@ -25,9 +25,12 @@ does not repeat its tasks.
 - **A fix every app needs moves to Design,** in `rux-overrides.css`, and
   the copies in the apps are deleted in the same commit.
 - **The Scheduler's own parts live in `app.css`,** and every Scheduler
-  page links it, the Forms page and the Buses page included; their not
-  linking it is why about 600 lines of the Scheduler's own parts sit in
-  `scheduler/overrides.css`.
+  page links it, the Forms page included; its not linking it is why about
+  600 lines of the Scheduler's own parts sit in `scheduler/overrides.css`.
+- **The stack's `min-inline-size: 0` stays in each app,** scoped to that
+  app's own region: on every page it would also reach the account panel's
+  stack, which takes its width from its content and folds to nothing
+  while the panel is closed.
 - **A file is read in the order of the page.** Design's
   `rux-overrides.css` keeps one section per theme, after the repairs every
   theme shares.
@@ -43,19 +46,15 @@ None open.
   `scheduler-bar--cool-gray`, `scheduler-pair--end`, `scheduler-def`,
   `scheduler-times`, `scheduler-hotel`, `scheduler-figures__ampm` and
   `scheduler-toolbar__weekrow--loading`.
-- [ ] Point Rux 100's picked-day rule in `rux-overrides.css` at the class
-  the calendar sets, `.rux--date-picker__day.selected`; it names
-  `.flatpickr-day.selected`, which nothing carries.
-- [ ] Move to Design the fixes three apps repeat: `.rux--side-panel[hidden]`
-  (Scheduler, Games, Money), the stack's `min-inline-size: 0` (Notes,
-  Games, Scheduler) and the side panel's `max-inline-size` (Games, Money).
+- [ ] Move to Design the side panel's `max-inline-size` on a phone, which
+  Games and Money both set.
 - [ ] Move the Scheduler's generic Carbon fixes to Design: the side
   panel's grid and title ellipsis, fields in a modal and on layer three,
   the full-height phone modal, the avatar's fit, the empty file
   container and the disabled action button's border.
 - [ ] Move the Scheduler's own parts out of `scheduler/overrides.css` into
   `scheduler/app.css` (team chat, toast, print toolbar, logo, people,
-  drafted, copies), and link `app.css` from `print.html` and `buses.html`.
+  drafted, copies), and link `app.css` from `print.html`.
 - [ ] Move the colours and per-theme rules in `scheduler/overrides.css`
   (the Gray 110 team panel, Geist's logo, status fills, today's tab fill,
   the ghost button's text) to `scheduler/theme.css`, and the layout rules

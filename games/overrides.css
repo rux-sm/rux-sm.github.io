@@ -4,10 +4,6 @@
    (theme.css), or component rules at Carbon's own specificity with no
    !important (overrides.css). Design AGENTS.md, "Where a change goes". */
 
-/* A closed side panel is gone, not merely faded: Carbon's own display rule
-   beats [hidden], and a transparent panel would still catch presses. */
-.rux--side-panel[hidden] { display: none; }
-
 /* A stack is a grid, so what stands in one may shrink below its content: a
    wide table then scrolls inside its own box, where a grid item's
    `min-width: auto` held the stack at the table's width and the window

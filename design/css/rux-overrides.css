@@ -124,12 +124,14 @@
    declaration the attribute loses to. */
 .rux--list-box__selection[hidden] { display: none; }
 
-/* The same rule for two things a module hides and Carbon gives a `display`:
-   a tag overflow's count while every tag fits (js/tag-overflow.js), and a
-   notifications panel's empty state while it holds notifications
-   (js/notifications-panel.js). */
+/* The same rule for three things a module or an app hides and Carbon gives
+   a `display`: a tag overflow's count while every tag fits
+   (js/tag-overflow.js), a notifications panel's empty state while it holds
+   notifications (js/notifications-panel.js), and a closed side panel, which
+   would otherwise still catch presses. */
 .rux--tag-overflow__indicator[hidden],
-.rux--empty-state[hidden] { display: none; }
+.rux--empty-state[hidden],
+.rux--side-panel[hidden] { display: none; }
 
 /* A HIDDEN MENU ITEM OR RULE MUST NOT RENDER, the same rule again. An app
    hides the items that cannot act on what the menu was opened on, and the
@@ -3928,11 +3930,12 @@ a.rux--header__name,
 }
 
 /* RUX 100'S ACCENT IS WHITE, so what Carbon writes in on-colour white over
-   the accent is written in the inverse ink instead: the primary button,
-   the batch bar and a picked day. The tokens are set on the part itself, so
-   every rule Carbon writes for it, its icon's included, reads the dark
-   ink, and a disabled primary keeps its own disabled ink. */
-[data-theme="rux-100"] :is(.rux--btn--primary, .rux--batch-actions, .rux--batch-summary, .flatpickr-day.selected) {
+   the accent is written in the inverse ink instead: the primary button
+   and the batch bar. The tokens are set on the part itself, so every rule
+   Carbon writes for it, its icon's included, reads the dark ink, and a
+   disabled primary keeps its own disabled ink. The calendar's picked day
+   already reads the inverse ink in Carbon's own rule. */
+[data-theme="rux-100"] :is(.rux--btn--primary, .rux--batch-actions, .rux--batch-summary) {
   --rux-text-on-color: var(--rux-text-inverse);
   --rux-icon-on-color: var(--rux-icon-inverse);
 }

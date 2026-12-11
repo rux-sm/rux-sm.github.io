@@ -599,7 +599,7 @@
     li.append(heading, wrapper);
     const items = el('ul', 'rux--accordion rux--accordion--end');
     items.appendChild(li);
-    const row = el('li', 'scheduler-to-do__row scheduler-departures__tile');
+    const row = el('li', 'scheduler-to-do__row scheduler-departures__row');
     row.dataset.leg = key;
     const done = page.total ? Math.round((page.total - page.left) / page.total * 100) : 100;
     row.style.setProperty('--scheduler-share', `${done}%`);
@@ -613,7 +613,7 @@
      keyed by its day, as a tile is by its leg, so a redraw patches it in
      place. */
   const legList = rows => {
-    const ul = el('ul', 'scheduler-to-do__rows');
+    const ul = el('ul', 'scheduler-departures__days');
     ul.setAttribute('role', 'list');
     for (const day of new Set(rows.map(p => p.day))) {
       const group = el('li', 'scheduler-departures__day');
@@ -688,7 +688,7 @@
        Design's sticky script reads every heading again after it. */
     const legs = listed();
     const fresh = legs.length ? legList(legs) : null;
-    const current = list.querySelector(':scope > .scheduler-to-do__rows');
+    const current = list.querySelector(':scope > .scheduler-departures__days');
     if (fresh && current) patchRows(current, fresh);
     else list.replaceChildren(fresh ?? (failure ? '' : nothing(days.length === 1)));
     drawn = new Map(legs.map(p => [keyOf(p), printOf(p)]));

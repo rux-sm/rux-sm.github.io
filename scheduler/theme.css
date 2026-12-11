@@ -1482,9 +1482,6 @@
   --rux-field: var(--scheduler-raised);
   --rux-field-hover: var(--scheduler-raised-hover);
 }
-/* The open task or leg is the same raised surface, as a Geist card is on
-   its page, rather than the pane's selected grey. */
-[data-theme="rux-100"] .scheduler-to-do__row:has(> .rux--accordion > .rux--accordion__item--active) { background: var(--scheduler-raised); }
 /* RUX 100'S AMBER IS DRAWN AS GEIST DRAWS A WARNING: its amber 100 for the
    surface and its amber 900 for the words and marks, 7.7 to 1, hovering to
    its amber 200, where the 900 holds 7.2. The placeholder trip and a short

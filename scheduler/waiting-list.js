@@ -44,14 +44,6 @@
     if (text != null) n.textContent = text;
     return n;
   };
-  const svgUse = (href, size = 16) => {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    for (const [k, v] of [['width', size], ['height', size], ['viewBox', '0 0 32 32'], ['fill', 'currentColor'], ['aria-hidden', 'true']]) svg.setAttribute(k, v);
-    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    use.setAttribute('href', href);
-    svg.appendChild(use);
-    return svg;
-  };
   const button = (kind, text) => {
     const b = el('button', `rux--btn ${kind} rux--btn--sm rux--layout--size-sm`, text);
     b.type = 'button';
@@ -183,9 +175,8 @@
     context.append(tag(row), el('span', 'scheduler-to-do__when', `${daysWords(row)}${DOT}${busWords(row)}`));
     const who = [row.customer, row.contact_name].filter((v, i, all) => v && all.indexOf(v) === i).join(DOT);
     title.append(context, el('div', 'scheduler-to-do__what', who));
-    const arrow = svgUse('#m-keyboard_arrow_right');
-    arrow.classList.add('rux--accordion__arrow');
-    heading.append(arrow, title);
+    // The whole tile is the press that opens it, as a leg's is on Departures, with no arrow.
+    heading.append(title);
 
     const wrapper = el('div', 'rux--accordion__wrapper');
     const more = el('div', 'rux--accordion__content scheduler-to-do__more');

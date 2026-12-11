@@ -7297,10 +7297,9 @@ html[data-scheduler-takeover] {
 /* ══ Tasks and Departures ══════════════════════════════════════════════
    The pane of each of the board's three lists, beside the week,
    `--scheduler-list-w` wide. to-do-list.js shows it and fills Tasks,
-   departures-panel.js fills Departures and waiting-list.js Waiting. Every row of Tasks and
-   Waiting runs edge to edge under a rule, and Departures' are tiles, below;
-   what opens in place, a task as a leg on Departures is, is an item of
-   Design's accordion, holding Design's tag,
+   departures-panel.js fills Departures and waiting-list.js Waiting. Every row of each
+   list is a tile, as a bus and a driver are, and what opens in place, a
+   task as a leg on Departures is, is an item of Design's accordion, holding Design's tag,
    buttons and menu; a task's form stands in its row. */
 /* The pane is a column that does not scroll: its head keeps its place, and
    the list under it scrolls in what is left. */
@@ -7332,9 +7331,8 @@ html[data-scheduler-takeover] {
   inline-size: var(--scheduler-list-w);
   background: var(--rux-layer);
 }
-/* Each list runs edge to edge under its head, a rule under every row, and
-   its words stand 16px in from the pane's sides, level with the head's
-   title. */
+/* Each list fills the pane under its head; its tiles stand 8px in from
+   the pane's sides. */
 .scheduler-to-do--pane > .rux--stack-vertical { padding: 0; }
 .scheduler-to-do__body { color: var(--rux-text-primary); }
 .scheduler-to-do__error { margin: 0; padding: var(--rux-spacing-05) var(--scheduler-list-inset) 0; color: var(--rux-text-error); font-size: var(--rux-body-compact-01-font-size); }
@@ -7343,24 +7341,32 @@ html[data-scheduler-takeover] {
    line unless it may shrink; a closed row's line must end in an ellipsis
    at the panel's edge instead. */
 .scheduler-to-do__list { min-inline-size: 0; }
-.scheduler-to-do__rows { list-style: none; margin: 0; padding: 0; }
-/* A row keeps no padding of its own: its heading fills it to the edge, so a
-   press anywhere on the closed row opens it and the hover is the whole
-   row's. */
-.scheduler-to-do__row { border-block-end: 1px solid var(--rux-border-subtle-01); }
-/* The open row takes the selected fill, so the one row open stands out of
-   the list. */
-.scheduler-to-do__row:has(> .rux--accordion > .rux--accordion__item--active) { background: var(--rux-layer-selected); }
+/* A list's tiles, and a Departures day's, 8px apart and 8px from the
+   pane's sides, as two bars stand on the board. */
+:is(.scheduler-to-do__rows, .scheduler-departures__legs) { display: flex; flex-direction: column; gap: var(--rux-spacing-03); margin: 0; padding: var(--rux-spacing-03); list-style: none; }
+/* EVERY ROW IS A TILE, as a bus and a driver are: a card of the second
+   layer with the bar's corners, open or shut, its lines Carbon's 16px tile
+   padding inside it. A row keeps no padding of its own: its heading fills
+   it to the edge, so a press anywhere on the closed tile opens it and the
+   hover is the whole tile's. Carbon raises an accordion's title; isolated,
+   it stays under a sticky heading as the tile passes under it. */
+.scheduler-to-do__row {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--scheduler-bar-radius, 0);
+  background: var(--scheduler-tile-fill);
+  box-shadow: inset 0 0 0 1px var(--frame-hairline, transparent);
+}
 .scheduler-to-do__meta { margin: 0; color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); letter-spacing: var(--rux-label-01-letter-spacing); line-height: var(--rux-label-01-line-height); overflow-wrap: anywhere; }
-/* A task's heading and a leg's are each the closed row, two lines laid out
-   alike, each ended in an ellipsis where it runs long, so every closed row
-   in a list stands the same height, and Design's arrow alone at the first
-   line's end. The first, quiet and at the label size, is a tag, a task's
-   kind in the kind's colour or what a leg has left, so the list reads down
-   its tags, and beside it when, a task's due day, in the error colour once
-   the day is past, or a leg's spot day and time, then the task's or the
-   trip's number, with the owner's face at the line's end. The second, 8px under, is the row's words in the primary
-   colour, a task's words or a leg's place, the whole row wide. */
+/* A task's heading and a waiting row's are each the closed tile, two lines
+   laid out alike, each ended in an ellipsis where it runs long, so every
+   closed tile in a list stands the same height. The first, quiet and at the
+   label size, is a tag, a task's kind in the kind's colour or whether a bus
+   is free, so the list reads down its tags, and beside it when, a task's
+   due day, in the error colour once the day is past, then the task's
+   number, with the owner's face at the line's end. The second, 8px under,
+   is the row's words in the primary colour, the whole tile wide. */
 .scheduler-to-do__context {
   display: flex;
   align-items: center;
@@ -7390,16 +7396,14 @@ html[data-scheduler-takeover] {
   letter-spacing: var(--rux-body-01-letter-spacing);
   overflow-wrap: anywhere;
 }
-/* THE DEPARTURES ARE TILES, as a bus and a driver are: each leg a card of
-   the second layer with the bar's corners, 8px from the next and from the
-   pane's sides, its lines Carbon's 16px tile padding inside it, grouped
-   under its day. Closed, a tile is two lines on a grid: the spot time in a
-   column of its own, the place, and what is left at the end; then who it
-   is for under the place. Along its foot, 2px, how much of its prep is
-   done, as a driver tile's hours line is: a driver's warning colour while
-   any is left, the success colour once it is ready. */
+/* A LEG'S TILE, grouped under its day. Closed, it is two lines on a grid:
+   the spot time in a column of its own, the place, and what is left at the
+   end; then who it is for under the place. Along its foot, 2px, how much of
+   its prep is done, as a driver tile's hours line is: a driver's warning
+   colour while any is left, the success colour once it is ready. */
+.scheduler-departures__days { margin: 0; padding: 0; list-style: none; }
 .scheduler-departures__day { margin: 0; }
-.scheduler-departures__legs { display: flex; flex-direction: column; gap: var(--rux-spacing-03); margin: 0; padding: 0 var(--rux-spacing-03) var(--rux-spacing-03); list-style: none; }
+.scheduler-departures__legs { padding-block-start: 0; }
 /* A day's heading is the board's day band's words, Carbon's data table
    header type in the quiet colour, 2rem tall and level with the pane's
    title; once tiles pass under it it is the band's glass. */
@@ -7417,21 +7421,9 @@ html[data-scheduler-takeover] {
   --frame-sticky-fill: var(--scheduler-band-surface);
   --frame-translucent-color: var(--scheduler-band-surface);
 }
-.scheduler-departures__tile {
-  --scheduler-meter-ink: var(--scheduler-head-low);
-  position: relative;
-  /* Carbon raises an accordion's title; isolated, it stays under the day's heading as the tile passes under it. */
-  isolation: isolate;
-  overflow: hidden;
-  border-block-end: 0;
-  border-radius: var(--scheduler-bar-radius, 0);
-  background: var(--scheduler-tile-fill);
-  box-shadow: inset 0 0 0 1px var(--frame-hairline, transparent);
-}
-/* Open, a tile keeps its own surface, where a task's open row takes the selected fill. */
-.scheduler-departures__tile:has(> .rux--accordion > .rux--accordion__item--active) { background: var(--scheduler-tile-fill); }
-.scheduler-departures__tile:has(.scheduler-departures__leg--ready) { --scheduler-meter-ink: var(--scheduler-mark-success); }
-.scheduler-departures__tile::after {
+.scheduler-departures__row { --scheduler-meter-ink: var(--scheduler-head-low); }
+.scheduler-departures__row:has(.scheduler-departures__leg--ready) { --scheduler-meter-ink: var(--scheduler-mark-success); }
+.scheduler-departures__row::after {
   content: "";
   position: absolute;
   inset: auto 0 0;

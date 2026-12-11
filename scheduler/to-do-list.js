@@ -298,8 +298,7 @@
 
   /* A stored row, as a row of the list around an item of Design's
      accordion, whose script opens and shuts it. The heading is the closed
-     row and the whole of it is the press, Design's arrow at its first
-     line's end, turning as it opens.
+     row and the whole of it is the press, with no arrow.
      The panel under it holds what a closed row has no room for: who it is
      about, its trip and its detail, then the buttons. What a
      row has none of, a trip or a thread, is left out rather than shown
@@ -343,9 +342,8 @@
     }
     const what = el('div', 'scheduler-to-do__what', sentence(row.body));
     title.append(context, what);
-    const arrow = svgUse('#m-keyboard_arrow_right');
-    arrow.classList.add('rux--accordion__arrow');
-    heading.append(arrow, title);
+    // The whole tile is the press that opens it, as a leg's is on Departures, with no arrow.
+    heading.append(title);
 
     const wrapper = el('div', 'rux--accordion__wrapper');
     const more = el('div', 'rux--accordion__content scheduler-to-do__more');

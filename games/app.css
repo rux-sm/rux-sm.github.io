@@ -522,8 +522,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    on a dark theme in white, Spotify's ink, on one line, cut short with an ellipsis, 16px
    in from the pane's edge, and flush at its end Favorite, Design's large ghost
    icon button, its star filled while the game is one. It is Design's
-   `frame-sticky`: once the pane scrolls it takes the pane's fill and
-   Design's shadow, its top corners rounded with the pane's. */
+   glass from the start, `frame-translucent--over`, since the fan art
+   stands under it, and `frame-sticky`, taking Design's shadow once the
+   pane scrolls, its top corners rounded with the pane's. */
 .games-game__title { border-radius: var(--frame-radius-surface, 0px) var(--frame-radius-surface, 0px) 0 0; display: flex; align-items: center; gap: var(--rux-spacing-03); block-size: var(--games-title); padding-inline-start: var(--rux-spacing-05); min-inline-size: 0; }
 .games-game__fav { flex: none; }
 .games-game__fav[hidden] { display: none; }

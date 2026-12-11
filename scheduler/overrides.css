@@ -504,10 +504,11 @@
   --frame-translucent-color: var(--scheduler-band-surface);
   margin-inline: calc(-1 * var(--rux-spacing-05));
 }
-/* Once the strip is stuck under the header, its glass's own top edge and
-   shadow mark where the form passes under, so the header's scroll divider,
-   which would sit on that edge as a second, lighter line, stays hidden. */
-#scheduler-panel:has(.scheduler-panel-switch[data-stuck]) > .rux--side-panel__header::before { opacity: 0; }
+/* The strip is the first thing under the header, at rest and stuck, so the
+   header draws no divider over it in any theme: the strip's own fill parts
+   the two, as Design's Gray 110 does for a contained tab row under a title,
+   and once stuck its glass edge and shadow mark where the form passes under. */
+#scheduler-panel:has(.scheduler-panel-switch) > .rux--side-panel__header::before { opacity: 0; }
 #scheduler-panel-body .rux--tabs {
   block-size: var(--rux-layout-size-height);
   max-block-size: none;

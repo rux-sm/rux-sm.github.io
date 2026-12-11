@@ -286,12 +286,23 @@ button.games-pk-slot--awaited { cursor: pointer; }
 /* The field a Pokémon is dragged over is ringed, as a slot is. */
 .games-pk-field__grass--over { outline-color: var(--rux-focus); }
 /* A Pokémon in the field stands with its feet at its place, `--x` and
-   `--y` in art pixels, facing `--face`, a slot's button with no well; the
-   chosen one is ringed as a chosen slot is. A bob lifts it an art pixel
+   `--y` in art pixels, facing `--face`, a slot's button with no well. A
+   bob lifts it an art pixel
    and a hop three, in a step, as the games' sprites move. */
 .games-pk-roam { position: absolute; inset-inline-start: calc(var(--x) * var(--games-pk-px)); inset-block-start: calc(var(--y) * var(--games-pk-px)); translate: 0 -100%; }
 .games-pk-slot.games-pk-roam__mon { inline-size: auto; block-size: auto; padding: var(--rux-spacing-02); background: transparent; overflow: visible; }
-.games-pk-slot.games-pk-roam__mon:hover, .games-pk-slot.games-pk-roam__mon[aria-pressed="true"] { background: transparent; }
+.games-pk-slot.games-pk-roam__mon, .games-pk-slot.games-pk-roam__mon:hover, .games-pk-slot.games-pk-roam__mon[aria-pressed="true"] { background: transparent; outline: none; }
+/* In the field a Pokémon stands whole, whatever the open save can take;
+   the one chosen stands in a ring on the grass at its feet, as a game
+   marks the one it points at, and one focused from the keyboard in the
+   focus colour. */
+.games-pk-roam .games-pk-slot--stays img { opacity: 1; }
+.games-pk-roam__mon::before {
+  content: ""; position: absolute; z-index: -1; inset-inline: var(--rux-spacing-02); inset-block-end: 0; block-size: calc(10 * var(--games-pk-px));
+  border: 2px solid transparent; border-radius: 50%;
+}
+.games-pk-roam__mon[aria-pressed="true"]::before { border-color: var(--rux-text-on-color); }
+.games-pk-roam__mon:focus-visible::before { border-color: var(--rux-focus); }
 .games-pk-roam__mon img { scale: var(--face, 1) 1; }
 .games-pk-roam--bob .games-pk-roam__mon img { translate: 0 calc(-1 * var(--games-pk-px)); }
 .games-pk-roam--hop .games-pk-roam__mon img { translate: 0 calc(-3 * var(--games-pk-px)); }

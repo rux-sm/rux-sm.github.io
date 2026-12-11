@@ -889,6 +889,13 @@
     window.Rux.menu.open(menu, trigger);
   }
   $('games-pk-field-more').addEventListener('click', e => openFieldMenu(e.currentTarget));
+  // A click on the grass, away from its Pokémon, puts those chosen there:
+  // the field's own move to the place, and others come into the field.
+  $('games-pk-field-grid').addEventListener('click', e => {
+    if (!picked || e.target.closest('.games-pk-roam')) return;
+    const to = inField(e.currentTarget, e);
+    if (to) toField(to);
+  });
   // The field's places follow its width as the window's changes.
   new ResizeObserver(() => { if (field && !dragging) drawField(); }).observe($('games-pk-field-grid'));
   $('games-pk-field-grid').addEventListener('load', e => {
@@ -1260,16 +1267,19 @@
   // What a slot or the field it is over is marked with, and the marks taken away.
   const OVER = ['games-pk-slot--over', 'games-pk-field__grass--over'];
   const unmark = () => { for (const t of boxes.querySelectorAll(OVER.map(c => `.${c}`).join())) t.classList.remove(...OVER); };
+  // A place in the field for the Pokémon picked: its own where it is the
+  // field's, else the field's first free one.
+  const inField = (grass, e) => {
+    const slot = picked?.side === 'field' ? picked.slot : shown.field.findIndex(x => !x);
+    return slot < 0 ? null : { side: 'field', slot, empty: true, t: grass, x: e.clientX, y: e.clientY };
+  };
   const targetOf = e => {
     if (!dragging) return null;
     // Let go anywhere in the field, a Pokémon stands where it was let go:
     // one from the field moves there, one from elsewhere takes the field's
     // first free place.
     const grass = e.target.closest?.('.games-pk-field__grass');
-    if (grass) {
-      const slot = picked?.side === 'field' ? picked.slot : shown.field.findIndex(x => !x);
-      return slot < 0 ? null : { side: 'field', slot, empty: true, t: grass, x: e.clientX, y: e.clientY };
-    }
+    if (grass) return inField(grass, e);
     const t = e.target.closest?.('.games-pk-slot');
     if (!t || !canTake(t.dataset.side)) return null;
     const to = { side: t.dataset.side, slot: Number(t.dataset.slot), empty: t.classList.contains('games-pk-slot--empty'), t };
@@ -1287,6 +1297,8 @@
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', b.title);
   });
+  // The browser drops only where the drag's entering was taken as well.
+  boxes.addEventListener('dragenter', e => { if (targetOf(e)) e.preventDefault(); });
   boxes.addEventListener('dragover', e => {
     const to = targetOf(e);
     if (!to) return;

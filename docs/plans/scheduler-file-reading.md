@@ -127,17 +127,6 @@ None open.
 
 ## Tasks
 
-### Linking a key
-
-- [ ] Add `claude_connections` with no rule and no grant, as SQL shown to
-      rux and applied on a yes.
-- [ ] Write the link, check and remove parts of
-      `scheduler/trip-file-reader/index.ts`, and deploy it with the CLI.
-- [ ] Add the Claude tile to Settings' Office tab: the company's key and
-      your own, each linked with Just me or Everyone at the company, shown
-      by its last four characters with who and when, and removed. Check on
-      :8641 that a made-up key is refused and nothing is kept.
-
 ### The editor's Read button
 
 - [ ] Write five invented itineraries and three invented POs, with what each

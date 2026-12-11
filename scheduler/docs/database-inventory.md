@@ -124,6 +124,7 @@ names on the bar. `bus_out_of_service` (`bus_id`, `start_date`, `end_date`,
 | `trip_tracking_links` | the Contact list's Driver info, the bar menu's Copy tracking link, `share/track.html` | a trip's link for its customer, one row a trip: `trip_id` to `trips`, cascade, and `token`, 32 characters. No rule and no grant: `trip_tracking_link`, staff only, makes the row on the first ask and answers its token after, and `samsara-share` (§11) finds the trip by it. |
 | `trip_tracking_shares` | `samsara-share` (§11) | the Samsara live link made for one bus on one leg: `trip_id` to `trips`, `leg_id` to `trip_legs` and `bus_id` to `buses`, each cascade, unique by leg and bus, with `samsara_id`, `url` and `expires_at`. No rule and no grant; only the function reads and writes it. |
 | `quickbooks_connections` | the `quickbooks` Edge Function (§12) | one row a QuickBooks Online company connected, keyed by `realm_id`, QuickBooks' company id: `practice`, made with the Intuit app's development keys, which reach only Intuit's practice companies, `refresh_token` and `refresh_expires_at`, `access_token` and `access_expires_at`, `connected_by` to `auth.users` and `connected_at`. No rule and no grant, so only the function's service role reaches it |
+| `claude_connections` | the `trip-file-reader` Edge Function (§13) | the Claude API keys that turn on reading a trip's files: `user_id` to `auth.users`, cascade, null for the company's key and a person's id for their own, one of each by two unique indexes; `api_key`, `key_end`, its last four characters, `linked_by` to `auth.users`, set null, `linked_by_name` and `linked_at`. No rule and no grant, so only the function's service role reaches it |
 | `settings` | Settings view | key-value, `value` jsonb. `yard-location-v1` (`{ name, address, lat, lng }`), `requirements-v1` (a list of `{ id, label, type, active, sortOrder, icon }`, `type` vehicle for a bus's need or driver for the trip's), `billing-workflow-v1` (`{ workflow, confirmWhen }`: each of `contractSigned`, `poReceived` and `invoiced` with its `label` and `active`, and the billing statuses that confirm a trip), `texting-v1` (`{ messages_account }`, the Google account the office's phone is paired with, which every driver's Google Messages link opens in), which the Settings page's Office tab edits, as it does `quickbooks-invoice-v1` (`{ realm, items, po_field, contact_field }`: the QuickBooks company the choice was made in, the id of its item for each kind of quote line by `scheduler/quickbooks/invoice.ts`'s choices, and the ids of its custom fields for the PO and booking contact, an older one's number or a newer one's id, `''` for none; with neither chosen, each defaults to the field named for it, such as P.O. Number or Booking Contact, and to none when no field is, and a row from another company is not used), locations, and `vehicle-types-v1`, the office's vehicle types as `{ name, label?, icon }`, live here, with the Settings page's `rate-calendar-v1` (`{ months }`, a month's number to the id of the mileage rate it starts from), `route-times-v1`, `fuel-card-v1` (`{ miles, days }`), `dead-miles-v1` (`{ miles }`, null for no offer), the QuickBooks page's `quickbooks-next-invoice-v1` (`{ number }`, the office's next invoice number) and `late-return-v1` (`{ hour, night_hour }`: `hour`, 0 to 12, the hour of the morning before which a bus back at the yard came back the night before, and `night_hour`, 1 to 12, the hour of the evening at or after which a bus that leaves the yard the evening before a leg left for the leg's first day, 12 counting none so; 4 and 11 with no row). |
 | `profiles` | both apps' staff log-in, the old app's profile | `display_name`, `photo_path`, `settings` jsonb, `avatar_color`; `user_id`, the Auth user this staff member logs in as; which apps an account opens is in its `app_metadata`. Ruxbot is the one row with no `user_id`, the profile an agent's to-do rows are made by, whose id `ruxbot_profile_id()` returns. Not `platform.profiles`. |
 | `chat_messages` | the team chat, `team-chat.js` | one row a message: `body` up to 2,000 characters, `urgent`, `mentions` the staff it names as profile ids, `links` a list of `{ kind, id, label, date }` (trip, customer, contact, driver, bus, location or missive), `edited_at`. A trigger sets `author_id` to the person logged in and the times; only the sender edits, and the sender or an owner deletes the row. Staff read. |
@@ -430,3 +431,21 @@ printable custom fields, and holds back a trip whose customer has no
 than the field keeps, 31 characters in an older one and 1,000 in a newer one;
 no action sends one yet.
 `scheduler/tools/check-quickbooks.mjs` runs it against a stand-in Intuit.
+
+## 13. Trip file reader
+
+`trip-file-reader`, source in `scheduler/trip-file-reader/`, keeps the
+Claude API keys that turn on reading a trip's files, for the Settings page's
+Claude tile. A staff caller, checked on their own log-in with
+`my_staff_profile()`, posts an action with a `scope` of `me` or `company`:
+`status` answers which of the company's key and the caller's own are linked,
+each by its last four characters, who linked it and when, never the key;
+`link` asks the Claude API for `claude-opus-5-5` with the key, which costs
+nothing, and keeps it in `claude_connections` in place of the one for that
+scope only when the API takes it, else answers `refused`, `no-model`,
+`key-shape` or `unavailable`; `remove` takes the key for that scope away. Any
+staff account can link or remove the company's key; a person's own is seen
+and removed only by them, and a reading uses it before the company's. It is
+deployed with Verify JWT off, as §5 is, and answers the site and its log-in
+preview. `scheduler/tools/check-trip-file-reader.mjs` runs it against a
+stand-in table and Claude API.

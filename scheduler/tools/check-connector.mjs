@@ -2,7 +2,8 @@
 // in the page, so nothing else in the check reads them: the connector, the
 // Claude app's door to the trips; trip-document-link; quote-request;
 // samsara-miles; samsara-now; samsara-share; maintenance-status;
-// driver-form; and quickbooks. This holds them to three things.
+// driver-form; quickbooks; and trip-file-reader. This holds them to three
+// things.
 //
 //   They parse. Each is TypeScript; its types are taken off and what is left
 //   is parsed as the module it is.
@@ -27,7 +28,7 @@ process.removeAllListeners('warning');
 
 const SCHEDULER = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = resolve(SCHEDULER, '..');
-const FUNCTIONS = ['connector', 'trip-document-link', 'quote-request', 'samsara-miles', 'samsara-now', 'samsara-share', 'maintenance-status', 'driver-form', 'quickbooks'];
+const FUNCTIONS = ['connector', 'trip-document-link', 'quote-request', 'samsara-miles', 'samsara-now', 'samsara-share', 'maintenance-status', 'driver-form', 'quickbooks', 'trip-file-reader'];
 
 let failed = 0;
 const fail = words => { failed++; console.log(`  FAIL  ${words}`); };

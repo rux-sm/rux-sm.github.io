@@ -407,8 +407,8 @@
 
         <!-- Office. Where every route starts and ends, the needs a trip or
              its vehicles can ask for, the billing steps in use with the
-             ones that confirm a trip, the QuickBooks company connected, and
-             a reload for every open page. A need is turned off, never
+             ones that confirm a trip, the QuickBooks company connected, the
+             Claude keys linked, and a reload for every open page. A need is turned off, never
              removed, since saved trips name it. -->
         <div class="rux--tab-content" role="tabpanel" id="scheduler-settings-panel-office" aria-labelledby="scheduler-settings-tab-office" tabindex="0" hidden>
         <div class="scheduler-settings-office">
@@ -465,6 +465,16 @@
           <div class="rux--tile">
             <div class="rux--layer-two rux--stack-vertical rux--stack-scale-5 scheduler-quote__body">
               <fieldset class="scheduler-quote__group">
+                <legend class="rux--type-heading-compact-02">Claude</legend>
+                <div class="rux--stack-vertical rux--stack-scale-5" id="scheduler-settings-claude">
+                  <p class="rux--form__helper-text">Linking a Claude key works once you're logged in.</p>
+                </div>
+              </fieldset>
+            </div>
+          </div>
+          <div class="rux--tile">
+            <div class="rux--layer-two rux--stack-vertical rux--stack-scale-5 scheduler-quote__body">
+              <fieldset class="scheduler-quote__group">
                 <legend class="rux--type-heading-compact-02">Open pages</legend>
                 <p class="rux--form__helper-text">Reloads every Scheduler page open on any computer, so each runs the latest version. A page with unsaved changes asks before it reloads.</p>
               </fieldset>
@@ -496,5 +506,6 @@
 <script src="toast.js"></script>
 <script src="quote.js"></script>
 <script src="quickbooks-connection.js"></script>
+<script src="claude-connection.js"></script>
 </body>
 </html>

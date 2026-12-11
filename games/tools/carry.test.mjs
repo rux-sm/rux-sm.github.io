@@ -185,6 +185,12 @@ w = await world({ local: { [P]: { text: 'B', saved: 'y' } }, ledger: { [P]: 'A' 
 check('one changed here since is a new save, and goes up', w.local(P) === 'B' && w.remote(P) === 'B' && w.out.up === 1);
 w = await world({ oldHelper: true, local: { [P]: { text: 'A', saved: 'x' } }, ledger: { [P]: 'A' }, remote: [{ path: P, text: 'A', saved: 'x' }, { path: P }] });
 check('a helper too old to take it off leaves it, and it is still not carried up', w.local(P) === 'A' && w.remote(P) === null && w.out.up === 0 && w.out.off === 0);
+w = await world({ local: { [P]: { text: 'A', saved: 'x' } } });
+await w.carry.binInUse(game, games);
+c = await of();
+check('the save in use deleted leaves this Mac and Supabase, and waits in the bin', w.local(P) === null && w.remote(P) === null && c.in === null && c.out.length === 0 && c.bin.length === 1 && w.remote(`cards/${c.bin[0].id}/${P}`) === 'A');
+w = await world({ running: true, local: { [P]: { text: 'A', saved: 'x' } }, remote: [{ path: P, text: 'A', saved: 'x' }] });
+check('it is not deleted while its emulator runs', await w.carry.binInUse(game, games).then(() => false, () => true) && w.local(P) === 'A' && w.remote(P) === 'A' && !w.cards.some(x => x.binned_at));
 w = await world({ oldHelper: true, local: { [P]: { text: 'A', saved: 'x' } } });
 check('a card does not come out under a helper too old, and its save stays', await w.carry.takeOut(game, games).then(() => false, () => true) && w.local(P) === 'A' && w.remote(P) === 'A' && (await of()).in !== null);
 w = await world({ running: true, local: { [P]: { text: 'A', saved: 'x' } }, remote: [{ path: P, text: 'A', saved: 'x' }] });

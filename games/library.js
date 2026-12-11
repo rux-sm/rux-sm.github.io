@@ -1669,8 +1669,9 @@
   // the note, a line under its name; Duplicate, which
   // copies it as a new save put away; Earlier copies, which the menu then
   // lists; Download, its files as its emulator keeps them; and Delete, asked first, which puts
-  // one put away in the bin, where the server's nightly scan deletes it
-  // after 30 days. One in the bin has Bring back alone. A move waits while
+  // it in the bin, where the server's nightly scan deletes it after 30
+  // days; the one in use is put away first, so its game starts a new save.
+  // One in the bin has Bring back alone. A move waits while
   // another runs or the emulator is open, since each reads the save as it
   // stands.
   const BIN_DAYS = 30;
@@ -1689,9 +1690,12 @@
         menuItem(menu, 'Duplicate', () => moveCard('Copying the save…', `${name} is copied.`, () => R.carry.duplicate(g, games, c.id, name)), { off }),
         menuItem(menu, 'Earlier copies', () => copiesMenu(g, c, name, trigger), { off: moving }),
         menuItem(menu, 'Download', () => downloadSave(g, c, name), { off: moving }),
-        ...(c.in ? [] : [Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' }),
-          menuItem(menu, 'Delete', () => askDelete(name, `It waits in the bin for ${BIN_DAYS} days, then goes for good.`,
-            () => moveCard('Deleting the save…', `${name} is in the bin.`, () => R.carry.bin(g, c.id, true))), { off: moving, danger: true })]));
+        Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' }),
+        c.in
+          ? menuItem(menu, 'Delete', () => askDelete(name, `${nameOf(g)} starts a new save when you play. This one waits in the bin for ${BIN_DAYS} days, then goes for good.`,
+            () => moveCard('Deleting the save…', `${name} is in the bin. ${nameOf(g)} starts a new save when you play.`, () => R.carry.binInUse(g, games))), { off, danger: true })
+          : menuItem(menu, 'Delete', () => askDelete(name, `It waits in the bin for ${BIN_DAYS} days, then goes for good.`,
+            () => moveCard('Deleting the save…', `${name} is in the bin.`, () => R.carry.bin(g, c.id, true))), { off: moving, danger: true }));
     }
     window.Rux.menu.open(menu, trigger);
   }

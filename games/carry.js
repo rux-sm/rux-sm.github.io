@@ -21,7 +21,8 @@
    that is in and brings another back; `rename` names one, `note` gives
    it a line of rux's own, and `duplicate`
    copies one as a new card, out, the bytes kept once; `bin` puts one
-   out in the bin, or brings it back; `copies` lists a card's earlier
+   out in the bin, or brings it back, and `binInUse` puts the one in in
+   the bin, taken out first as `takeOut` does; `copies` lists a card's earlier
    copies, and `fromCopy` brings one back as a new card, out; `addFile`
    puts save files from this Mac in as a new card, out, and `download` is
    a card's files as its emulator keeps them. A carry takes a
@@ -432,14 +433,22 @@
   }
   const takeOut = async (game, games) => queued(await emulatorOf(game.system), () => takeOutNow(game, games));
   const putIn = async (game, games, id) => queued(await emulatorOf(game.system), () => putInNow(game, games, id));
-  // A card out put in the bin, or brought back from it; the one in never
-  // goes, and the nightly scan deletes one 30 days in the bin.
+  // A card out put in the bin, or brought back from it; the one in goes
+  // only by `binInUse`, and the nightly scan deletes one 30 days in the bin.
   async function bin(game, id, binned) {
     const row = (await cardsOf(game)).find(c => c.id === id);
     if (!row) throw new Error('Supabase no longer keeps that save.');
     if (row.inserted) throw new Error('The save in use cannot be deleted.');
     return R.data.setCard(id, { binned_at: binned ? new Date().toISOString() : null });
   }
+  // The card in put in the bin: taken out as `takeOut` does, so its game
+  // starts a new save, then binned. One that stops between the two is left
+  // out, never lost.
+  const binInUse = async (game, games) => queued(await emulatorOf(game.system), async () => {
+    const card = await takeOutNow(game, games);
+    await R.data.setCard(card.id, { binned_at: new Date().toISOString() });
+    return card;
+  });
   const addFile = async (game, games, picked) => queued(await emulatorOf(game.system), () => addFileNow(game, games, picked));
   const duplicate = async (game, games, id, name) => queued(await emulatorOf(game.system), () => duplicateNow(game, games, id, name));
   // A card named, or given a note, null taking it off: the one in that has
@@ -614,5 +623,5 @@
     }
   })();
 
-  R.carry = { run, give, start, setUp, keep, remove, before, after, standing, cardsFor, takeOut, putIn, rename, note, duplicate, bin, copies, fromCopy, addFile, download, keepCard: otherCard };
+  R.carry = { run, give, start, setUp, keep, remove, before, after, standing, cardsFor, takeOut, putIn, rename, note, duplicate, bin, binInUse, copies, fromCopy, addFile, download, keepCard: otherCard };
 })();

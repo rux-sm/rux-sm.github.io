@@ -7297,9 +7297,10 @@ html[data-scheduler-takeover] {
 /* ══ Tasks and Departures ══════════════════════════════════════════════
    The pane of each of the board's three lists, beside the week,
    `--scheduler-list-w` wide. to-do-list.js shows it and fills Tasks,
-   departures-panel.js fills Departures and waiting-list.js Waiting. Every row of any list runs edge
-   to edge under a rule, and what opens in place, a task as a leg on
-   Departures is, is an item of Design's accordion, holding Design's tag,
+   departures-panel.js fills Departures and waiting-list.js Waiting. Every row of Tasks and
+   Waiting runs edge to edge under a rule, and Departures' are tiles, below;
+   what opens in place, a task as a leg on Departures is, is an item of
+   Design's accordion, holding Design's tag,
    buttons and menu; a task's form stands in its row. */
 /* The pane is a column that does not scroll: its head keeps its place, and
    the list under it scrolls in what is left. */
@@ -7389,17 +7390,78 @@ html[data-scheduler-takeover] {
   letter-spacing: var(--rux-body-01-letter-spacing);
   overflow-wrap: anywhere;
 }
-/* A leg's first line leads with its spot day and time in the primary
-   colour, since Departures is read down its times, and ends in what it has
-   left, its tag against the arrow. */
-.scheduler-departures__spot { color: var(--rux-text-primary); }
-.scheduler-departures__leg--ready .scheduler-departures__spot { color: var(--rux-text-secondary); }
-.scheduler-departures__tag.scheduler-departures__left { margin-inline-start: auto; }
-/* A leg's third line, who it is for: its customer and the booking contact,
-   quiet at the first line's size, 4px under its place and cut short as the
-   place is. */
+/* THE DEPARTURES ARE TILES, as a bus and a driver are: each leg a card of
+   the second layer with the bar's corners, 8px from the next and from the
+   pane's sides, its lines Carbon's 16px tile padding inside it, grouped
+   under its day. Closed, a tile is two lines on a grid: the spot time in a
+   column of its own, the place, and what is left at the end; then who it
+   is for under the place. Along its foot, 2px, how much of its prep is
+   done, as a driver tile's hours line is: a driver's warning colour while
+   any is left, the success colour once it is ready. */
+.scheduler-departures__day { margin: 0; }
+.scheduler-departures__legs { display: flex; flex-direction: column; gap: var(--rux-spacing-03); margin: 0; padding: 0 var(--rux-spacing-03) var(--rux-spacing-03); list-style: none; }
+/* A day's heading is the board's day band's words, Carbon's data table
+   header type in the quiet colour, 2rem tall and level with the pane's
+   title; once tiles pass under it it is the band's glass. */
+.scheduler-departures__date {
+  display: flex;
+  align-items: center;
+  block-size: 2rem;
+  margin: 0;
+  padding-inline: var(--scheduler-list-inset);
+  color: var(--rux-text-secondary);
+  font-size: var(--rux-heading-compact-01-font-size);
+  font-weight: var(--rux-heading-compact-01-font-weight);
+  line-height: var(--rux-heading-compact-01-line-height);
+  letter-spacing: var(--rux-heading-compact-01-letter-spacing);
+  --frame-sticky-fill: var(--scheduler-band-surface);
+  --frame-translucent-color: var(--scheduler-band-surface);
+}
+.scheduler-departures__tile {
+  --scheduler-meter-ink: var(--scheduler-head-low);
+  position: relative;
+  /* Carbon raises an accordion's title; isolated, it stays under the day's heading as the tile passes under it. */
+  isolation: isolate;
+  overflow: hidden;
+  border-block-end: 0;
+  border-radius: var(--scheduler-bar-radius, 0);
+  background: var(--scheduler-tile-fill);
+  box-shadow: inset 0 0 0 1px var(--frame-hairline, transparent);
+}
+.scheduler-departures__tile:has(> .rux--accordion > .rux--accordion__item--active) { background: var(--scheduler-tile-selected); }
+.scheduler-departures__tile:has(.scheduler-departures__leg--ready) { --scheduler-meter-ink: var(--scheduler-mark-success); }
+.scheduler-departures__tile::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  block-size: var(--rux-spacing-01);
+  background: linear-gradient(to right, var(--scheduler-meter-ink) 0 var(--scheduler-share, 0%), var(--rux-border-subtle-02) 0);
+  pointer-events: none;
+}
+.scheduler-departures__head {
+  display: grid;
+  /* The time's column holds "12:45p" in the theme's own face, wide or narrow. */
+  grid-template-columns: 6.5ch minmax(0, 1fr) auto;
+  gap: var(--rux-spacing-02) var(--rux-spacing-03);
+  align-items: center;
+}
+.scheduler-departures__spot,
+.scheduler-departures__place {
+  font-size: var(--rux-heading-compact-01-font-size);
+  font-weight: var(--rux-heading-compact-01-font-weight);
+  line-height: var(--rux-heading-compact-01-line-height);
+  letter-spacing: var(--rux-heading-compact-01-letter-spacing);
+}
+.scheduler-departures__spot { color: var(--rux-text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.scheduler-departures__head > .scheduler-to-do__what { margin: 0; }
+/* What is left: a driver tile's warning and the count, or the tick of a ready leg. */
+.scheduler-departures__left { display: inline-flex; align-items: center; gap: var(--rux-spacing-02); color: var(--rux-text-primary); font-size: var(--rux-heading-compact-01-font-size); font-weight: var(--rux-heading-compact-01-font-weight); line-height: var(--rux-heading-compact-01-line-height); font-variant-numeric: tabular-nums; }
+.scheduler-departures__left > svg { flex: none; color: var(--scheduler-head-low); }
+.scheduler-departures__leg--ready .scheduler-departures__left > svg { color: var(--scheduler-mark-success); }
+/* Who it is for, its customer, the booking contact and the trip's number,
+   quiet at the label size under the place, cut short as the place is. */
 .scheduler-departures__for {
-  margin-block-start: var(--rux-spacing-02);
+  grid-column: 2 / -1;
   overflow: hidden;
   color: var(--rux-text-secondary);
   font-size: var(--rux-label-01-font-size);
@@ -7409,8 +7471,8 @@ html[data-scheduler-takeover] {
   white-space: nowrap;
 }
 /* A ready leg reads quiet, as a done task does, so the legs still to prep
-   stand out; its tag keeps its green, which is what says it is ready. */
-.scheduler-departures__leg--ready :is(.scheduler-to-do__who, .scheduler-to-do__what) { color: var(--rux-text-secondary); }
+   stand out; its tick keeps its green, which is what says it is ready. */
+.scheduler-departures__leg--ready :is(.scheduler-to-do__who, .scheduler-to-do__what, .scheduler-departures__spot) { color: var(--rux-text-secondary); }
 /* Open, the row's words say all they hold, wrapping at the row's width. */
 .scheduler-to-do .rux--accordion__item--active > .rux--accordion__heading :is(.scheduler-to-do__what, .scheduler-departures__for) { overflow: visible; overflow-wrap: anywhere; white-space: normal; }
 /* The open row: who it is about, its trip and its detail, 8px apart, as
@@ -7457,9 +7519,9 @@ html[data-scheduler-takeover] {
 
 /* ══ Departures ═══════════════════════════════════════════════════════════
    The Departures list, drawn by departures-panel.js: the legs leaving on the days
-   to prep for, each a row that opens, an item of Design's accordion, in one
-   list. Closed, a leg is three lines, as a task is,
-   drawn by the same rules above; open, it holds a block
+   to prep for, each a tile that opens, an item of Design's accordion,
+   under its day. Closed, a leg is two lines, drawn by the tile's rules
+   above; open, it holds a block
    for the trip and one for each bus. Every status is one line, its mark on
    the left and its time, its face or its action on the right. */
 .scheduler-departures { color: var(--rux-text-primary); }

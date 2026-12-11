@@ -3700,11 +3700,13 @@ const window = {};
     }
     const left = (bus || covered ? 0 : 1) + needs.filter(n => !n.met).length
       + crew.reduce((n, c) => n + c.lines.filter(l => l.state !== 'done').length, 0);
-    return { key: assign.id, assign, bus, partner, needs, crew, left };
+    // Everything the bus is prepped by, done or not: the bus itself, its needs and its crew's lines.
+    const total = 1 + needs.length + crew.reduce((n, c) => n + c.lines.length, 0);
+    return { key: assign.id, assign, bus, partner, needs, crew, left, total };
   }
 
   /* A leg's page: the trip's lines, then a block for each bus the leg has, in
-     the order the trip keeps them, and how many lines are not done. */
+     the order the trip keeps them, how many lines are not done, and how many there are in all. */
   function page(trip, leg, read = {}) {
     const lines = tripLines(trip, leg);
     const clashes = read.nearby && window.SchedulerClashes ? window.SchedulerClashes.standing(trip, leg, read.nearby, read) : [];
@@ -3717,7 +3719,8 @@ const window = {};
     // A bus the leg needs and has no row for is one more thing left.
     const missing = Math.max(0, needed - buses.length);
     return { trip, leg, legName: ToDo.legName(trip, leg), day: ToDo.legDay(trip, leg), lines, tripLeft,
-      buses, missing, left: tripLeft + missing + buses.reduce((n, b) => n + b.left, 0) };
+      buses, missing, left: tripLeft + missing + buses.reduce((n, b) => n + b.left, 0),
+      total: lines.length + missing + buses.reduce((n, b) => n + b.total, 0) };
   }
 
   /* What a leg's page still lacks, each a line of words: the trip's lines

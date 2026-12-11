@@ -538,16 +538,16 @@
     return block;
   }
 
-  /* A leg, as a row of the list around an item of Design's accordion, whose
-     script opens and shuts it. The heading is the closed leg, three lines
-     and Design's arrow. The first leads with its spot day and time,
-     Tomorrow 9:00a, with Spot said for a reader, since the list is read
-     down its times, or the day and No spot time where its stops have none,
-     then the trip's number, with Trip said, and what is left in its tag at
-     the line's end; then its place; then who it is for, its customer and
-     the booking contact. Open, a split
-     trip says which leg first. A ready leg reads quiet, so the legs still
-     to prep stand out. */
+  /* A leg, as a tile of its day around an item of Design's accordion, whose
+     script opens and shuts it. The heading is the closed leg, two lines.
+     The first is its spot time, in a column of its own, since a day is read
+     down its times, with −1 where the bus leaves the evening before, or a
+     dash where its stops have no time; then its place; then what is left, a
+     warning and the count, or a tick once it is ready. The second, under
+     the place, is who it is for, its customer and the booking contact, and
+     the trip's number. Under both, along the tile's foot, how much of its
+     prep is done. Open, a split trip says which leg first. A ready leg
+     reads quiet, so the legs still to prep stand out. */
   function legItem(page) {
     const key = keyOf(page);
     const open = key === openKey;
@@ -557,31 +557,37 @@
     heading.type = 'button';
     heading.dataset.hold = `leg:${key}`;
     heading.setAttribute('aria-expanded', String(open));
-    const title = el('div', 'rux--accordion__title');
-    const context = el('div', 'scheduler-to-do__context');
+    const title = el('div', 'rux--accordion__title scheduler-departures__head');
     const at = leavesAt(page);
-    const when = el('span', 'scheduler-to-do__when scheduler-departures__spot');
+    const when = el('span', 'scheduler-departures__spot');
     if (at) {
       const [h, m] = at.time.split(':').map(Number);
-      when.append(el('span', 'rux--visually-hidden', 'Spot '), `${dayWord(at.day)} ${clock(h, m)}`);
-    } else when.textContent = [page.day ? dayWord(page.day) : null, 'No spot time'].filter(Boolean).join(DOT);
-    context.appendChild(when);
-    if (page.trip.trip_ref) {
-      const number = el('span', 'scheduler-to-do__number');
-      number.append(el('span', 'rux--visually-hidden', 'Trip '), `#${page.trip.trip_ref}`);
-      context.appendChild(number);
+      when.append(el('span', 'rux--visually-hidden', 'Spot '), clock(h, m));
+      const early = page.day && at.day < page.day ? Math.round((parseISO(page.day) - parseISO(at.day)) / 86_400_000) : 0;
+      if (early) {
+        const mark = el('sup', 'scheduler-bar__day-before', `\u2212${early}`);
+        mark.title = 'Leaves the evening before';
+        when.appendChild(mark);
+      }
+    } else {
+      const dash = el('span', null, '\u2014');
+      dash.setAttribute('aria-hidden', 'true');
+      when.append(el('span', 'rux--visually-hidden', 'No spot time'), dash);
     }
-    const left = leftTag(page.left);
-    left.classList.add('scheduler-departures__left');
-    context.appendChild(left);
-    const what = el('div', 'scheduler-to-do__what', placeName(page.trip.destination));
+    const what = el('span', 'scheduler-to-do__what scheduler-departures__place', placeName(page.trip.destination));
+    const left = el('span', 'scheduler-departures__left');
+    left.append(svgUse(page.left ? '#i-warning--alt--filled' : MARKS.done));
+    if (page.left) left.append(el('span', 'rux--visually-hidden', 'Left to prep: '), `${page.left}`);
+    else left.append(el('span', 'rux--visually-hidden', 'Ready'));
     const booker = page.trip.contacts?.name || page.trip.booking_contact_name;
-    const whom = el('div', 'scheduler-departures__for', [page.trip.customer || 'No customer', booker].filter(Boolean).join(DOT));
-    title.append(context, what, whom);
-    const arrow = svgUse('#m-keyboard_arrow_right');
-    arrow.classList.add('rux--accordion__arrow');
-    heading.append(arrow, title);
-
+    const whom = el('span', 'scheduler-departures__for');
+    whom.append([page.trip.customer || 'No customer', booker].filter(Boolean).join(DOT));
+    if (page.trip.trip_ref) {
+      whom.append(DOT);
+      whom.append(el('span', 'rux--visually-hidden', 'Trip '), `#${page.trip.trip_ref}`);
+    }
+    title.append(when, what, left, whom);
+    heading.append(title);
     const wrapper = el('div', 'rux--accordion__wrapper');
     const content = el('div', 'rux--accordion__content scheduler-departures__page');
     content.id = `scheduler-departures-leg-${key.replace(':', '-')}`;
@@ -593,17 +599,31 @@
     li.append(heading, wrapper);
     const items = el('ul', 'rux--accordion rux--accordion--end');
     items.appendChild(li);
-    const row = el('li', 'scheduler-to-do__row');
+    const row = el('li', 'scheduler-to-do__row scheduler-departures__tile');
     row.dataset.leg = key;
+    const done = page.total ? Math.round((page.total - page.left) / page.total * 100) : 100;
+    row.style.setProperty('--scheduler-share', `${done}%`);
     row.appendChild(items);
     return row;
   }
 
-  // One day's legs as a list of rows.
+  /* The days' legs, a group to each day: the day's name, a heading that
+     stays at the list's top while its tiles pass under it, Design's
+     `frame-sticky`, glass once they do, then the day's tiles. A group is
+     keyed by its day, as a tile is by its leg, so a redraw patches it in
+     place. */
   const legList = rows => {
     const ul = el('ul', 'scheduler-to-do__rows');
     ul.setAttribute('role', 'list');
-    for (const page of rows) ul.appendChild(legItem(page));
+    for (const day of new Set(rows.map(p => p.day))) {
+      const group = el('li', 'scheduler-departures__day');
+      group.dataset.leg = `day:${day}`;
+      const legs = el('ul', 'scheduler-departures__legs');
+      legs.setAttribute('role', 'list');
+      for (const page of rows.filter(p => p.day === day)) legs.appendChild(legItem(page));
+      group.append(el('h3', 'scheduler-departures__date frame-sticky frame-translucent', dayWord(day)), legs);
+      ul.appendChild(group);
+    }
     return ul;
   };
   const focusHeld = hold => [...list.querySelectorAll('[data-hold]')].find(n => n.dataset.hold === hold)?.focus();
@@ -614,7 +634,7 @@
 
   /* What each leg on screen was drawn from, by its key in list order, so a
      read that changed nothing draws nothing and one that changed a leg draws
-     that leg alone. The day is in it, since a leg says Today or Tomorrow. */
+     that leg alone. The day is in it, since a day is headed Today or Tomorrow. */
   let drawn = new Map();
   const printOf = page => `${dayFrom(0)}|${JSON.stringify(page)}`;
   const listed = () => days.flatMap(d => pages.filter(p => p.day === d));
@@ -662,15 +682,17 @@
     // A control that had the focus is given it back where the list built it again.
     const held = list.contains(document.activeElement) ? document.activeElement.dataset?.hold : null;
     steps.clear();
-    /* One list, the days' legs in order with no heading between, since each
-       leg says its day; with nothing leaving a line says so, and while the
-       read fails the error above stands alone. */
+    /* One list, the days' legs in order under their days' headings; with
+       nothing leaving a line says so, and while the read fails the error
+       above stands alone. A patch takes a heading's stuck mark away, so
+       Design's sticky script reads every heading again after it. */
     const legs = listed();
     const fresh = legs.length ? legList(legs) : null;
     const current = list.querySelector(':scope > .scheduler-to-do__rows');
     if (fresh && current) patchRows(current, fresh);
     else list.replaceChildren(fresh ?? (failure ? '' : nothing(days.length === 1)));
     drawn = new Map(legs.map(p => [keyOf(p), printOf(p)]));
+    window.Rux.frameSticky?.sync();
     if (asking && !steps.has(asking)) asking = null;
     if (held) focusHeld(held);
   }
@@ -682,7 +704,8 @@
     const page = pages.find(p => keyOf(p) === key);
     const old = [...list.querySelectorAll('.scheduler-departures__leg')]
       .find(n => n.dataset.key === key)?.closest('.scheduler-to-do__row');
-    if (!page || !old) { draw(); return; }
+    // A leg that moved to another day is drawn in its new day's group, with the whole list.
+    if (!page || !old || old.closest('.scheduler-departures__day')?.dataset.leg !== `day:${page.day}`) { draw(); return; }
     const held = old.contains(document.activeElement) ? document.activeElement.dataset?.hold : null;
     for (const id of [...steps.keys()]) if (stepLeg(id) === key) steps.delete(id);
     morph(old, legItem(page));

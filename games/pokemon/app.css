@@ -130,22 +130,19 @@
 
 /* UNDER THE PROFILE, two panes of one width, the save's and the bank's,
    each the Library's pane holding its box, as wide as six slots or as the
-   pane where that is narrower, in the pane's middle; from 87.5rem the
-   field between them, as tall as they are, and under that across their
-   foot. Under 56rem the save's stands over the field over the bank's. */
+   pane where that is narrower, in the pane's middle; from 87.5rem each
+   exactly its box with 16px round it, and the field between them taking
+   the rest, as tall as they are. Under 56rem the save's stands over the field over the bank's. */
 .games-games.games-pk-panes { background: none; border: 0; }
 .games-pk-panes .games-games__scroll { overflow: visible; padding: 0; }
 .games-pk-boxes { display: grid; grid-template-columns: repeat(2, minmax(0, var(--games-pk-pane))); gap: var(--rux-spacing-05); }
 @media (min-width: 87.5rem) {
-  .games-pk-boxes { grid-template-columns: minmax(var(--games-pk-pane), 1fr) minmax(20rem, 1.25fr) minmax(var(--games-pk-pane), 1fr); gap: var(--rux-spacing-04); }
-  .games-pk-boxes > .games-pk-pane { --games-head: 2.5rem; gap: var(--rux-spacing-02); padding: var(--rux-spacing-04); }
+  .games-pk-boxes { grid-template-columns: var(--games-pk-pane) minmax(20rem, 1fr) var(--games-pk-pane); gap: var(--rux-spacing-04); }
+  .games-pk-boxes > .games-pk-pane { --games-head: 2.5rem; gap: var(--rux-spacing-02); padding: var(--rux-spacing-05); }
 }
 .games-pk-boxes[hidden] { display: none; }
 .games-pk-pane { min-inline-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-03); padding: var(--rux-spacing-05); background: var(--rux-layer-01); border: var(--games-tile-edge, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
 .games-pk-pane > .games-pk-box__head, .games-pk-pane > .games-pk-box__grid { inline-size: 100%; max-inline-size: var(--games-pk-box); margin-inline: auto; }
-/* From 87.5rem, where a short window leaves a pane wider than its box, the
-   head takes the pane's whole width, so a bank's name has the room. */
-@media (min-width: 87.5rem) { .games-pk-pane > .games-pk-box__head { max-inline-size: none; } }
 @media (max-width: 55.98rem) { .games-pk-boxes { grid-template-columns: minmax(0, 1fr); } .games-pk-pane { padding: var(--rux-spacing-03); } }
 /* THE POKÉMON'S PANE: the Pokémon picked, else on a phone the save's
    trainer, else a line asking for one. Under 87.5rem a strip across both
@@ -156,10 +153,14 @@
 @media (min-width: 87.5rem) { .games-pk-strip { block-size: auto; contain: size; } }
 .games-pk-strip__ask { display: grid; place-items: center; block-size: 100%; margin: 0; color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 .games-pk-strip--mon .games-pk-strip__ask, .games-pk-strip--card .games-pk-strip__ask, .games-pk-strip:not(.games-pk-strip--mon) .games-pk-mon { display: none; }
-/* A box's head: whose it is, taking the room the rest leaves it so a
-   bank's name reads whole, then its name between two arrows, how many it
-   holds and its options. */
-.games-pk-box__head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: var(--rux-spacing-03); block-size: var(--games-head); }
+/* A box's head is two rows, each a head's height: whose it is across the
+   first, the pane's header, so a bank's name reads whole; then its
+   toolbar, the box's name between two arrows at its start, how many it
+   holds and its options at its end. */
+.games-pk-box__head { display: grid; grid-template-columns: minmax(0, 1fr) max-content; grid-template-areas: "owner owner" "nav end"; grid-auto-rows: var(--games-head); align-items: center; column-gap: var(--rux-spacing-03); }
+.games-pk-box__owner { grid-area: owner; }
+.games-pk-box__nav { grid-area: nav; justify-self: start; }
+.games-pk-box__end { grid-area: end; }
 .games-pk-box__owner { font-size: var(--rux-heading-compact-01-font-size); line-height: var(--rux-heading-compact-01-line-height); letter-spacing: var(--rux-heading-compact-01-letter-spacing); font-weight: var(--rux-heading-compact-01-font-weight); color: var(--rux-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .games-pk-box__nav { display: flex; align-items: center; gap: var(--rux-spacing-03); }
 .games-pk-box__name { min-inline-size: 3.5rem; text-align: center; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
@@ -176,19 +177,8 @@
 @media (prefers-reduced-motion: reduce) { .games-pk-owner { transition: none; } }
 /* At a head's end, how many it holds and the box's options. */
 .games-pk-box__end { justify-self: end; display: flex; align-items: center; gap: var(--rux-spacing-03); min-inline-size: 0; }
-/* Under 42rem the head's end takes the room its count needs, and the
-   arrows stand off centre. */
-@media (max-width: 41.98rem) { .games-pk-box__head { grid-template-columns: minmax(0, 1fr) auto max-content; } }
-/* In a pane under 22rem wide, as on a phone, the arrows leave a name no
-   room, so whose box it is and its end take the first row and the arrows
-   the second, in the middle. */
+/* A pane is its slots' container, which size by its width. */
 .games-pk-pane { container-type: inline-size; }
-@container (max-width: 21.98rem) {
-  .games-pk-box__head { grid-template-columns: minmax(0, 1fr) max-content; grid-template-areas: "owner end" "nav nav"; grid-auto-rows: var(--games-head); block-size: auto; }
-  .games-pk-box__owner { grid-area: owner; }
-  .games-pk-box__nav { grid-area: nav; justify-self: center; }
-  .games-pk-box__end { grid-area: end; }
-}
 /* Six square slots a row, each as wide as the pane allows up to a slot's
    size, and room for five rows whatever the box holds, so what stands
    under a box keeps its place from one box to the next. */
@@ -249,9 +239,9 @@ button.games-pk-slot--awaited { cursor: pointer; }
    blades of two art pixels so they are as sharp as the Pokémon. */
 @media (min-width: 56rem) and (max-width: 87.48rem) { .games-pk-field { grid-column: 1 / -1; order: 1; } }
 @media (min-width: 87.5rem) { .games-pk-field > .games-pk-field__grass { flex: 1; block-size: auto; min-block-size: 8rem; } }
-/* Its head is its name and its end alone, on one row at every width. */
-.games-pk-field > .games-pk-box__head { max-inline-size: none; grid-template-columns: minmax(0, 1fr) max-content; grid-template-areas: none; block-size: var(--games-head); }
-.games-pk-field > .games-pk-box__head > * { grid-area: auto; }
+/* Its head is the boxes' two rows, its name and then its end alone, at
+   the pane's whole width, so its grass starts level with their slots. */
+.games-pk-field > .games-pk-box__head { max-inline-size: none; }
 .games-pk-field__grass {
   --games-pk-blade: calc(2 * var(--games-pk-px));
   position: relative; block-size: 8rem; margin: calc(3 * var(--games-pk-blade)) 0 0; padding: 0; list-style: none; overflow-x: clip;

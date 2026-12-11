@@ -173,6 +173,8 @@
       customer: clean(trip.customer),
       bus: [mine, ...rides].map(numberOf).filter(Boolean).join(' · '),
       time: isRelief(role) ? (seat.report_time || pickup.spot || trip.spot_time) : (pickup.spot || trip.spot_time),
+      // Whether that spot time is the office's estimate, which the page says as "about".
+      timeEst: !!(pickup.spot && pickup.spot_estimated),
       place: { name: clean(pickup.name), address: clean(pickup.address) },
       stops,
       relief: isRelief(role) ? {

@@ -116,6 +116,14 @@
     else lines.push(line('itinerary', 'warn', 'Itinerary', { value: 'Missing', waive: 'itinerary_not_needed' }));
     // Said only while it is true, as what the customer owes is: a leg with times has no line for them.
     if (!ToDo.hasTimes(trip, leg)) lines.push(line('times', 'warn', 'Times', { value: 'Missing' }));
+    /* Times the office only estimated ask for the customer's real ones, until
+       Not needed dismisses the ask for the trip. */
+    const guessed = ToDo.estimatesOf(trip, leg);
+    if (guessed) {
+      lines.push(trip.estimates_dismissed_at
+        ? line('estimates', 'done', 'Real times', { value: 'Not needed', waive: 'estimates_dismissed_at' })
+        : line('estimates', 'warn', 'Real times', { value: `${guessed} estimated`, waive: 'estimates_dismissed_at' }));
+    }
 
     const contact = Shape.contactsFor(trip, leg)[0] ?? null;
     if (contact) lines.push(line('contact', 'done', 'Contact', { value: contact.name || null }));
@@ -299,7 +307,7 @@
     // The money, as follow-up.js reads it, for what the customer still owes.
     'quoted_price', 'contract_status', 'po_received', 'po_amount', 'deposit_amount', 'date_paid', 'balance_paid',
     'trip_payments(amount,date)', 'trip_pos(amount)', 'trip_updates(created_at,kind)',
-    'itinerary_not_needed', 'contact_not_needed', 'po_not_needed',
+    'itinerary_not_needed', 'contact_not_needed', 'po_not_needed', 'estimates_dismissed_at',
     'trip_reqs', 'vehicle_type',
     'booking_contact_name', 'contacts:booking_contact_id(id,name,phone,email)',
     // The legs, their routes and the day-of contacts, as trip-shape.js reads them.
@@ -310,7 +318,8 @@
     'spot_time', 'trip_documents(id,label,created_at,file_path,leg,leg_id,route_id)',
     // The group's two times, which the to-do rules read for a trip read here.
     'departure_time', 'return_time',
-    'trip_stops(position,leg,route_id,type,label,name,address,arrive,spot,depart_prev,arrive_date,spot_date,depart_prev_date)'].join(',');
+    'trip_stops(position,leg,route_id,type,label,name,address,arrive,spot,depart_prev,arrive_date,spot_date,depart_prev_date,'
+      + 'arrive_estimated,depart_prev_estimated,spot_estimated)'].join(',');
 
   const unwrap = r => { if (r.error) throw new Error(r.error.message); return r.data ?? []; };
   // The last day any of the legs takes, so what is read around them reaches its end.

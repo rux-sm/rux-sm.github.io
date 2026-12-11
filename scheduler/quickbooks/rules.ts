@@ -597,15 +597,18 @@ const window = {};
      leaves the pickup at the first stop's `depart_prev` and is back at the
      yard row's, which is where the Route tab keeps what the editor labels
      Group departs and Group arrives. A leg that never comes back -- a one-way
-     -- has no yard row, and its arrival is the last stop's. */
+     -- has no yard row, and its arrival is the last stop's. A time the
+     office only estimated is left out, so the quote says TBD in its place:
+     the customer is never shown the office's guess. */
+  const given = (row, key) => (row && !row[`${key}_estimated`] ? row[key] || null : null);
   function times(trip) {
     const legs = keysWithStops(trip);
     const out = stopsOfKey(trip, legs[0]);
     const home = stopsOfKey(trip, legs.at(-1));
+    const yard = home.find(s => s.type === 'return');
     return {
-      leave: out.find(s => s.type === 'stop')?.depart_prev || null,
-      back: home.find(s => s.type === 'return')?.depart_prev
-        || home.filter(s => s.type === 'stop').at(-1)?.arrive || null,
+      leave: given(out.find(s => s.type === 'stop'), 'depart_prev'),
+      back: yard?.depart_prev ? given(yard, 'depart_prev') : given(home.filter(s => s.type === 'stop').at(-1), 'arrive'),
     };
   }
 
@@ -690,7 +693,7 @@ const window = {};
       destination: trip.destination,
       from: shaped ? shaped.start : out === 'return' ? trip.return_start_date : trip.start_date,
       to: shaped ? shaped.end : out === 'return' ? (trip.return_end_date || trip.return_start_date) : (trip.end_date || trip.start_date),
-      leave: stops.find(s => s.type === 'stop')?.depart_prev || null,
+      leave: given(stops.find(s => s.type === 'stop'), 'depart_prev'),
       leg: out,
     });
   }

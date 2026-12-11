@@ -3,7 +3,7 @@
    --------------------------------------------------------------------------
    The one copy of the to-do list's computed rows. Nothing writes one and
    nothing stores one: each is worked out from the trips every time, so it
-   asks while it is true and is gone once its trip is fixed. Eight rules, each
+   asks while it is true and is gone once its trip is fixed. Nine rules, each
    read from the file that owns it:
 
      Follow-up     a trip that asks for a follow-up, as follow-up.js decides
@@ -14,6 +14,9 @@
                    has fewer buses than it needs
      No times      a confirmed trip with a leg leaving within a week whose
                    stops have no times in
+     Real times    a leg leaving within a week with a time the office only
+                   estimated, until Departures' Not needed dismisses it for
+                   the trip; a time marked an estimate after that asks again
      Clash         a leg leaving within 30 days with something in a bus's or
                    a driver's way, as clashes.js's standing rule says, where
                    the page handed in what is around it
@@ -69,6 +72,7 @@
   const KINDS = {
     'short': { label: 'Short of buses' },
     'times': { label: 'No times' },
+    'estimates': { label: 'Ask for the real times' },
     'clash': { label: 'Clash' },
     'declined': { label: 'Driver declined' },
     'tell': { label: 'Tell the driver' },
@@ -101,6 +105,12 @@
   // Every route of the leg has a time, since each is a group of its own to be at.
   const hasTimes = (trip, leg) => (Week().legByKey(trip, leg)?.routes ?? [{ routeId: null }])
     .every(r => Week().stopsOfLeg(trip, leg, r.routeId).stops.some(s => s.arrive || s.spot || s.depart_prev));
+
+  // How many of the leg's times are the office's estimates, every route's.
+  const estimatesOf = (trip, leg) => (Week().legByKey(trip, leg)?.routes ?? [{ routeId: null }])
+    .flatMap(r => Week().stopsOfLeg(trip, leg, r.routeId).stops)
+    .reduce((n, s) => n + [s.spot && s.spot_estimated, s.arrive && s.arrive_estimated, s.depart_prev && s.depart_prev_estimated]
+      .filter(Boolean).length, 0);
 
   // An open checklist item as a fault, in the words the trip's card uses.
   const OPEN = {
@@ -147,6 +157,12 @@
           if (within(legDay(trip, leg), TIMES_DAYS) && !hasTimes(trip, leg)) {
             out.push(row('times', trip, leg, { what: KINDS.times.label, detail: null }));
           }
+        }
+      }
+      if (!trip.estimates_dismissed_at) {
+        for (const leg of Checklist.legsOf(trip)) {
+          const n = within(legDay(trip, leg), TIMES_DAYS) ? estimatesOf(trip, leg) : 0;
+          if (n) out.push(row('estimates', trip, leg, { what: KINDS.estimates.label, detail: `${n} estimated` }));
         }
       }
 
@@ -208,12 +224,13 @@
     'date_paid', 'balance_paid', 'trip_payments(amount,date)', 'trip_pos(amount)', 'trip_documents(label,leg_id,route_id)',
     'trip_updates(created_at,kind)'].join(',');
   // What the other three rules read, of the trips leaving soon enough to be asked.
-  const HEAVY = ['id', 'contact_not_needed', 'trip_reqs', 'vehicle_type',
+  const HEAVY = ['id', 'contact_not_needed', 'estimates_dismissed_at', 'trip_reqs', 'vehicle_type',
     'departure_time', 'return_time', 'spot_time', 'trip_documents(id,label,created_at,file_path,leg,leg_id,route_id)',
     // The legs, their routes and the day-of contacts, as trip-shape.js reads them.
     TRIP_LEGS, 'trip_contacts(id,position,leg_id,contact_id,name,phone)',
     'trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,leg,route_id,active_roles,self_drive,needs,vehicle_type,trip_drivers(id,driver_id,role,also_on,envelope_printed,report_time,instructions))',
-    'trip_stops(position,leg,route_id,type,label,name,address,arrive,arrive_date,spot,spot_date,depart_prev,depart_prev_date)'].join(',');
+    'trip_stops(position,leg,route_id,type,label,name,address,arrive,arrive_date,spot,spot_date,depart_prev,depart_prev_date,'
+      + 'arrive_estimated,depart_prev_estimated,spot_estimated)'].join(',');
 
   // What the rules are handed from a read's buses, drivers, statuses and what is around.
   const handed = read => ({
@@ -308,5 +325,5 @@
     return finish(new Map(trips.map(t => [t.id, t])), held.basics, nearby, statuses);
   }
 
-  window.SchedulerToDo = { KINDS, SOON_DAYS, SHORT_DAYS, TIMES_DAYS, LIGHT, HEAVY, TRIP_LEGS, rows, driverAlerts, handed, read, readAgain, legDay, legName, hasTimes };
+  window.SchedulerToDo = { KINDS, SOON_DAYS, SHORT_DAYS, TIMES_DAYS, LIGHT, HEAVY, TRIP_LEGS, rows, driverAlerts, handed, read, readAgain, legDay, legName, hasTimes, estimatesOf };
 })();

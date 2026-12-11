@@ -20,7 +20,8 @@
    IT TAKES A LEG, NOT A PAGE. Each page reads its own rows and hands in the
    same shape: { trip, inbound, role, start, end, bus, spot, dropoff, swap,
    instructions, partner, from, to, toYard, itinerary }, dates as Date and
-   times as stored; `dropoff` is when the group is let off, the time the
+   times as stored, with `spotEst` and `dropoffEst` true where that time is
+   the office's estimate, which the text says as "about"; `dropoff` is when the group is let off, the time the
    bus leaves its last place for the yard. `inbound` is a split trip's pickup, every leg after its
    first, as trip-shape.js orders them.
 
@@ -83,6 +84,7 @@
       swapWith: name => `Swap: coordinate with ${name}`,
       swapNotSet: 'Swap time not set',
       spotAt: time => `${time} spot`,
+      about: time => `about ${time}`,
       dropoffAt: (time, day) => `${day ? `${day} ` : ''}${time} drop-off`,
       pickup: 'Pickup',
       destination: 'Destination',
@@ -111,6 +113,7 @@
       swapWith: name => `Relevo: acuerda la hora con ${name}`,
       swapNotSet: 'Hora del relevo sin definir',
       spotAt: time => `Llegar a las ${time}`,
+      about: time => `${time} aprox.`,
       dropoffAt: (time, day) => `dejar al grupo ${day ? `el ${day} ` : ''}a las ${time}`,
       pickup: 'Recogida',
       destination: 'Destino',
@@ -167,7 +170,8 @@
       // A leg of more than one day lets the group off on its last, which it names.
       const last = iso(l.start) === iso(l.end) ? ''
         : lang === 'es' ? short(l.end, { weekday: 'long' }, 'es-MX') : short(l.end, { weekday: 'short' }).toUpperCase();
-      lines.push(capital([l.spot && w.spotAt(timeText(l.spot)), l.dropoff && w.dropoffAt(timeText(l.dropoff), last)].filter(Boolean).join(' · ')));
+      const said = (time, est) => (est ? w.about(timeText(time)) : timeText(time));
+      lines.push(capital([l.spot && w.spotAt(said(l.spot, l.spotEst)), l.dropoff && w.dropoffAt(said(l.dropoff, l.dropoffEst), last)].filter(Boolean).join(' · ')));
     }
     const a = town(l.from), b = town(l.to);
     // `toYard` is a leg that ends back at the yard, which the office may leave unnamed.

@@ -1862,6 +1862,7 @@ const window = {};
     agreeHandoff: name => `Agree the handoff time with ${name}`,
     handoffComing: 'Dispatch will send the handoff time',
     spotAt: time => `Spot at ${time}`,
+    about: time => `about ${time}`,
     tripPickup: place => `Trip pickup: ${place}`,
     map: 'Map',
     directionsTo: place => `Directions to ${place}`,
@@ -1989,6 +1990,7 @@ const window = {};
     agreeHandoff: name => `Acuerda la hora del relevo con ${name}`,
     handoffComing: 'Despacho te enviará la hora del relevo',
     spotAt: time => `Llegar a las ${time}`,
+    about: time => `${time} aprox.`,
     tripPickup: place => `Recogida del viaje: ${place}`,
     map: 'Mapa',
     directionsTo: place => `Cómo llegar a ${place}`,
@@ -2249,6 +2251,8 @@ const window = {};
       customer: clean(trip.customer),
       bus: [mine, ...rides].map(numberOf).filter(Boolean).join(' · '),
       time: isRelief(role) ? (seat.report_time || pickup.spot || trip.spot_time) : (pickup.spot || trip.spot_time),
+      // Whether that spot time is the office's estimate, which the page says as "about".
+      timeEst: !!(pickup.spot && pickup.spot_estimated),
       place: { name: clean(pickup.name), address: clean(pickup.address) },
       stops,
       relief: isRelief(role) ? {
@@ -2843,7 +2847,7 @@ const window = {};
    --------------------------------------------------------------------------
    The one copy of the to-do list's computed rows. Nothing writes one and
    nothing stores one: each is worked out from the trips every time, so it
-   asks while it is true and is gone once its trip is fixed. Eight rules, each
+   asks while it is true and is gone once its trip is fixed. Nine rules, each
    read from the file that owns it:
 
      Follow-up     a trip that asks for a follow-up, as follow-up.js decides
@@ -2854,6 +2858,9 @@ const window = {};
                    has fewer buses than it needs
      No times      a confirmed trip with a leg leaving within a week whose
                    stops have no times in
+     Real times    a leg leaving within a week with a time the office only
+                   estimated, until Departures' Not needed dismisses it for
+                   the trip; a time marked an estimate after that asks again
      Clash         a leg leaving within 30 days with something in a bus's or
                    a driver's way, as clashes.js's standing rule says, where
                    the page handed in what is around it
@@ -2909,6 +2916,7 @@ const window = {};
   const KINDS = {
     'short': { label: 'Short of buses' },
     'times': { label: 'No times' },
+    'estimates': { label: 'Ask for the real times' },
     'clash': { label: 'Clash' },
     'declined': { label: 'Driver declined' },
     'tell': { label: 'Tell the driver' },
@@ -2941,6 +2949,12 @@ const window = {};
   // Every route of the leg has a time, since each is a group of its own to be at.
   const hasTimes = (trip, leg) => (Week().legByKey(trip, leg)?.routes ?? [{ routeId: null }])
     .every(r => Week().stopsOfLeg(trip, leg, r.routeId).stops.some(s => s.arrive || s.spot || s.depart_prev));
+
+  // How many of the leg's times are the office's estimates, every route's.
+  const estimatesOf = (trip, leg) => (Week().legByKey(trip, leg)?.routes ?? [{ routeId: null }])
+    .flatMap(r => Week().stopsOfLeg(trip, leg, r.routeId).stops)
+    .reduce((n, s) => n + [s.spot && s.spot_estimated, s.arrive && s.arrive_estimated, s.depart_prev && s.depart_prev_estimated]
+      .filter(Boolean).length, 0);
 
   // An open checklist item as a fault, in the words the trip's card uses.
   const OPEN = {
@@ -2987,6 +3001,12 @@ const window = {};
           if (within(legDay(trip, leg), TIMES_DAYS) && !hasTimes(trip, leg)) {
             out.push(row('times', trip, leg, { what: KINDS.times.label, detail: null }));
           }
+        }
+      }
+      if (!trip.estimates_dismissed_at) {
+        for (const leg of Checklist.legsOf(trip)) {
+          const n = within(legDay(trip, leg), TIMES_DAYS) ? estimatesOf(trip, leg) : 0;
+          if (n) out.push(row('estimates', trip, leg, { what: KINDS.estimates.label, detail: `${n} estimated` }));
         }
       }
 
@@ -3048,12 +3068,13 @@ const window = {};
     'date_paid', 'balance_paid', 'trip_payments(amount,date)', 'trip_pos(amount)', 'trip_documents(label,leg_id,route_id)',
     'trip_updates(created_at,kind)'].join(',');
   // What the other three rules read, of the trips leaving soon enough to be asked.
-  const HEAVY = ['id', 'contact_not_needed', 'trip_reqs', 'vehicle_type',
+  const HEAVY = ['id', 'contact_not_needed', 'estimates_dismissed_at', 'trip_reqs', 'vehicle_type',
     'departure_time', 'return_time', 'spot_time', 'trip_documents(id,label,created_at,file_path,leg,leg_id,route_id)',
     // The legs, their routes and the day-of contacts, as trip-shape.js reads them.
     TRIP_LEGS, 'trip_contacts(id,position,leg_id,contact_id,name,phone)',
     'trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,leg,route_id,active_roles,self_drive,needs,vehicle_type,trip_drivers(id,driver_id,role,also_on,envelope_printed,report_time,instructions))',
-    'trip_stops(position,leg,route_id,type,label,name,address,arrive,arrive_date,spot,spot_date,depart_prev,depart_prev_date)'].join(',');
+    'trip_stops(position,leg,route_id,type,label,name,address,arrive,arrive_date,spot,spot_date,depart_prev,depart_prev_date,'
+      + 'arrive_estimated,depart_prev_estimated,spot_estimated)'].join(',');
 
   // What the rules are handed from a read's buses, drivers, statuses and what is around.
   const handed = read => ({
@@ -3148,7 +3169,7 @@ const window = {};
     return finish(new Map(trips.map(t => [t.id, t])), held.basics, nearby, statuses);
   }
 
-  window.SchedulerToDo = { KINDS, SOON_DAYS, SHORT_DAYS, TIMES_DAYS, LIGHT, HEAVY, TRIP_LEGS, rows, driverAlerts, handed, read, readAgain, legDay, legName, hasTimes };
+  window.SchedulerToDo = { KINDS, SOON_DAYS, SHORT_DAYS, TIMES_DAYS, LIGHT, HEAVY, TRIP_LEGS, rows, driverAlerts, handed, read, readAgain, legDay, legName, hasTimes, estimatesOf };
 })();
 
 // ── availability.js
@@ -3543,6 +3564,14 @@ const window = {};
     else lines.push(line('itinerary', 'warn', 'Itinerary', { value: 'Missing', waive: 'itinerary_not_needed' }));
     // Said only while it is true, as what the customer owes is: a leg with times has no line for them.
     if (!ToDo.hasTimes(trip, leg)) lines.push(line('times', 'warn', 'Times', { value: 'Missing' }));
+    /* Times the office only estimated ask for the customer's real ones, until
+       Not needed dismisses the ask for the trip. */
+    const guessed = ToDo.estimatesOf(trip, leg);
+    if (guessed) {
+      lines.push(trip.estimates_dismissed_at
+        ? line('estimates', 'done', 'Real times', { value: 'Not needed', waive: 'estimates_dismissed_at' })
+        : line('estimates', 'warn', 'Real times', { value: `${guessed} estimated`, waive: 'estimates_dismissed_at' }));
+    }
 
     const contact = Shape.contactsFor(trip, leg)[0] ?? null;
     if (contact) lines.push(line('contact', 'done', 'Contact', { value: contact.name || null }));
@@ -3726,7 +3755,7 @@ const window = {};
     // The money, as follow-up.js reads it, for what the customer still owes.
     'quoted_price', 'contract_status', 'po_received', 'po_amount', 'deposit_amount', 'date_paid', 'balance_paid',
     'trip_payments(amount,date)', 'trip_pos(amount)', 'trip_updates(created_at,kind)',
-    'itinerary_not_needed', 'contact_not_needed', 'po_not_needed',
+    'itinerary_not_needed', 'contact_not_needed', 'po_not_needed', 'estimates_dismissed_at',
     'trip_reqs', 'vehicle_type',
     'booking_contact_name', 'contacts:booking_contact_id(id,name,phone,email)',
     // The legs, their routes and the day-of contacts, as trip-shape.js reads them.
@@ -3737,7 +3766,8 @@ const window = {};
     'spot_time', 'trip_documents(id,label,created_at,file_path,leg,leg_id,route_id)',
     // The group's two times, which the to-do rules read for a trip read here.
     'departure_time', 'return_time',
-    'trip_stops(position,leg,route_id,type,label,name,address,arrive,spot,depart_prev,arrive_date,spot_date,depart_prev_date)'].join(',');
+    'trip_stops(position,leg,route_id,type,label,name,address,arrive,spot,depart_prev,arrive_date,spot_date,depart_prev_date,'
+      + 'arrive_estimated,depart_prev_estimated,spot_estimated)'].join(',');
 
   const unwrap = r => { if (r.error) throw new Error(r.error.message); return r.data ?? []; };
   // The last day any of the legs takes, so what is read around them reaches its end.
@@ -3811,8 +3841,9 @@ const window = {};
                  replace the opened leg's, after the editor asks
      stopChanges changes to a saved trip's stops, each named by the stop's
                  id as get_trip answers it: its arrive and leave times, its
-                 day and leave day, and what its wait counts as. A change
-                 never adds, removes or moves a stop.
+                 day and leave day, what its wait counts as, and whether
+                 each time is the office's estimate. A change never adds,
+                 removes or moves a stop.
 
    THE ORDER IS THE ORDER THEY ARE TYPED IN, whatever order a draft lists
    them: a field that shows or fills another comes before it, as the type
@@ -3828,7 +3859,7 @@ const window = {};
 
   const TRIP_TYPES = ['round_trip', 'one_way', 'dropoff_pickup'];
   // What a change to a saved stop may carry: its id and what changes.
-  const STOP_CHANGES = ['id', 'arrive', 'leave', 'date', 'leave_date', 'dwell'];
+  const STOP_CHANGES = ['id', 'arrive', 'leave', 'date', 'leave_date', 'dwell', 'arrive_estimated', 'leave_estimated'];
   // What a purchase order and a signed contract may carry.
   const PURCHASE_ORDER = ['ref', 'date', 'amount'];
   const CONTRACT = ['signed_on', 'signed_by'];
@@ -3871,8 +3902,9 @@ const window = {};
       && Object.keys(c).every(k => STOP_CHANGES.includes(k)) && Object.keys(c).length > 1
       && ['arrive', 'leave'].every(k => !(k in c) || c[k] === null || clock(c[k]))
       && ['date', 'leave_date'].every(k => !(k in c) || (typeof c[k] === 'string' && realDate(c[k])))
-      && (!('dwell' in c) || ['on', 'off', 'sleeper'].includes(c.dwell)))
-      ? null : 'a list of up to 50 changes, each { id, arrive, leave, date, leave_date, dwell }: the stop\'s id from get_trip and at least one of the rest, times as HH:MM or null, days as YYYY-MM-DD, and dwell one of on, off, sleeper'),
+      && (!('dwell' in c) || ['on', 'off', 'sleeper'].includes(c.dwell))
+      && ['arrive_estimated', 'leave_estimated'].every(k => !(k in c) || typeof c[k] === 'boolean'))
+      ? null : 'a list of up to 50 changes, each { id, arrive, leave, date, leave_date, dwell, arrive_estimated, leave_estimated }: the stop\'s id from get_trip and at least one of the rest, times as HH:MM or null, days as YYYY-MM-DD, dwell one of on, off, sleeper, and each _estimated true or false'),
     purchaseOrder: v => (only(v, PURCHASE_ORDER)
       && (v.ref == null || (typeof v.ref === 'string' && v.ref.trim() && v.ref.length <= 60))
       && dayOrNone(v.date) && (v.amount == null || (Number.isFinite(number(v.amount)) && number(v.amount) >= 0))

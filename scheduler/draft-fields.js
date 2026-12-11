@@ -23,8 +23,9 @@
                  replace the opened leg's, after the editor asks
      stopChanges changes to a saved trip's stops, each named by the stop's
                  id as get_trip answers it: its arrive and leave times, its
-                 day and leave day, and what its wait counts as. A change
-                 never adds, removes or moves a stop.
+                 day and leave day, what its wait counts as, and whether
+                 each time is the office's estimate. A change never adds,
+                 removes or moves a stop.
 
    THE ORDER IS THE ORDER THEY ARE TYPED IN, whatever order a draft lists
    them: a field that shows or fills another comes before it, as the type
@@ -40,7 +41,7 @@
 
   const TRIP_TYPES = ['round_trip', 'one_way', 'dropoff_pickup'];
   // What a change to a saved stop may carry: its id and what changes.
-  const STOP_CHANGES = ['id', 'arrive', 'leave', 'date', 'leave_date', 'dwell'];
+  const STOP_CHANGES = ['id', 'arrive', 'leave', 'date', 'leave_date', 'dwell', 'arrive_estimated', 'leave_estimated'];
   // What a purchase order and a signed contract may carry.
   const PURCHASE_ORDER = ['ref', 'date', 'amount'];
   const CONTRACT = ['signed_on', 'signed_by'];
@@ -83,8 +84,9 @@
       && Object.keys(c).every(k => STOP_CHANGES.includes(k)) && Object.keys(c).length > 1
       && ['arrive', 'leave'].every(k => !(k in c) || c[k] === null || clock(c[k]))
       && ['date', 'leave_date'].every(k => !(k in c) || (typeof c[k] === 'string' && realDate(c[k])))
-      && (!('dwell' in c) || ['on', 'off', 'sleeper'].includes(c.dwell)))
-      ? null : 'a list of up to 50 changes, each { id, arrive, leave, date, leave_date, dwell }: the stop\'s id from get_trip and at least one of the rest, times as HH:MM or null, days as YYYY-MM-DD, and dwell one of on, off, sleeper'),
+      && (!('dwell' in c) || ['on', 'off', 'sleeper'].includes(c.dwell))
+      && ['arrive_estimated', 'leave_estimated'].every(k => !(k in c) || typeof c[k] === 'boolean'))
+      ? null : 'a list of up to 50 changes, each { id, arrive, leave, date, leave_date, dwell, arrive_estimated, leave_estimated }: the stop\'s id from get_trip and at least one of the rest, times as HH:MM or null, days as YYYY-MM-DD, dwell one of on, off, sleeper, and each _estimated true or false'),
     purchaseOrder: v => (only(v, PURCHASE_ORDER)
       && (v.ref == null || (typeof v.ref === 'string' && v.ref.trim() && v.ref.length <= 60))
       && dayOrNone(v.date) && (v.amount == null || (Number.isFinite(number(v.amount)) && number(v.amount) >= 0))

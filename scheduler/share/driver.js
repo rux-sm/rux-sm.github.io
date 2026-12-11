@@ -370,7 +370,7 @@
      when to be there, how many days where it is more than one, and the bus. */
   const rowLine = l => [
     soonText(l.start, l.end),
-    l.relief?.at ? w.handoffAt(timeText(l.relief.at)) : l.time ? w.spotAt(timeText(l.time)) : null,
+    l.relief?.at ? w.handoffAt(timeText(l.relief.at)) : l.time ? w.spotAt(l.timeEst ? w.about(timeText(l.time)) : timeText(l.time)) : null,
     daysOf(l) > 1 ? w.days(daysOf(l)) : null,
     l.bus ? w.bus(l.bus) : null,
   ].filter(Boolean).join(' · ');
@@ -453,7 +453,7 @@
          screen gives the one and never the other. With no time set, relief
          drivers agree it between themselves. */
       ? (l.relief.at ? w.handoffAt(timeText(l.relief.at)) : l.relief.from ? w.agreeHandoff(l.relief.from) : w.handoffComing)
-      : l.time ? w.spotAt(timeText(l.time)) : '';
+      : l.time ? w.spotAt(l.timeEst ? w.about(timeText(l.time)) : timeText(l.time)) : '';
     if (when || where) {
       const plan = el('div', 'rux--tile scheduler-driver-person');
       const lines = el('div', 'scheduler-driver-person__lines');

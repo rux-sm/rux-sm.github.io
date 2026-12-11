@@ -477,6 +477,8 @@
     'quote_sent_price,quote_sent_on',
     // Who marked the Route tab done, and when.
     'route_done_at,route_done_by',
+    // When the to-do list's Ask for the real times was dismissed.
+    'estimates_dismissed_at',
     'contract_status,contract_signed_on,invoice_status,balance_paid,date_paid',
     'est_miles,actual_miles',
     // How many people the customer said are travelling.
@@ -493,7 +495,8 @@
     // `miles` sums to the estimate a trip without its own shows. The rest are
     // what the Route tab edits on a leg's pickup, drop-off and return rows.
     'trip_stops(id,position,leg,route_id,type,label,name,address,lat,lng,mapbox_id,depart_prev,arrive,spot,'
-      + 'depart_prev_date,arrive_date,spot_date,miles,drive,miles_source,drive_source,dwell_status)',
+      + 'depart_prev_date,arrive_date,spot_date,arrive_estimated,depart_prev_estimated,spot_estimated,'
+      + 'miles,drive,miles_source,drive_source,dwell_status)',
     // The trip's legs and their routes, which week.js reads the bars from through trip-shape.js,
     // with each leg's hotel marks.
     'trip_legs(id,leg,kind,start_date,end_date,bus_count,hotel_booked,hotel_itinerary_number,created_at,trip_routes(id,position,name))',
@@ -8264,7 +8267,16 @@
       if (on[tab] && editing.done[tab].fresh) Object.assign(row, { [`${tab}_done_at`]: now, [`${tab}_done_by`]: actor ?? null });
       else if (!on[tab] && editing.doneBefore[tab]) Object.assign(row, { [`${tab}_done_at`]: null, [`${tab}_done_by`]: null });
     }
+    /* A time newly marked an estimate brings back the to-do list's Ask for
+       the real times, dismissed for the guesses before it. */
+    if (editing.trip?.estimates_dismissed_at && newEstimate()) row.estimates_dismissed_at = null;
     return row;
+  }
+  // Whether Save marks any time an estimate that was not one.
+  function newEstimate() {
+    const plan = routePlan();
+    const marks = ['arrive_estimated', 'depart_prev_estimated', 'spot_estimated'];
+    return [...plan.updates.map(u => u.patch), ...plan.inserts].some(w => marks.some(k => w?.[k] === true));
   }
 
   // What the route still lacks before it can be marked done, in words.
@@ -9967,6 +9979,8 @@
           'arrive' in c ? `arrival ${c.arrive ?? 'none'}` : null, 'leave' in c ? `leave ${c.leave ?? 'none'}` : null,
           'date' in c ? `day ${c.date}` : null, 'leave_date' in c ? `leave day ${c.leave_date}` : null,
           'dwell' in c ? `wait ${WAITS[c.dwell] ?? c.dwell}` : null,
+          'arrive_estimated' in c ? `arrival ${c.arrive_estimated ? '' : 'not '}an estimate` : null,
+          'leave_estimated' in c ? `leave ${c.leave_estimated ? '' : 'not '}an estimate` : null,
         ].filter(Boolean).join(', ');
         const whereOf = id => {
           if (r.dropRow && String(r.dropRow.id) === String(id)) return `the drop-off, ${r.dropRow.name || 'unnamed'}, whose times are the trip's end`;
@@ -9978,8 +9992,11 @@
         for (const c of changes) {
           const st = r.list.find(x => String(x.id) === String(c.id));
           if (!st) { missed.push([whereOf(c.id), asked(c)]); continue; }
-          if ('arrive' in c) st.arrive = clock(c.arrive);
-          if ('leave' in c) st.leave = clock(c.leave);
+          // A time changed here is the customer's unless the change marks it an estimate.
+          if ('arrive' in c) { st.arrive = clock(c.arrive); st.arriveEst = !!c.arrive_estimated; }
+          else if ('arrive_estimated' in c) st.arriveEst = c.arrive_estimated;
+          if ('leave' in c) { st.leave = clock(c.leave); st.leaveEst = !!c.leave_estimated; }
+          else if ('leave_estimated' in c) st.leaveEst = c.leave_estimated;
           if ('date' in c) st.date = c.date;
           if ('leave_date' in c) st.leaveDate = c.leave_date;
           if ('dwell' in c) st.dwell = c.dwell;
@@ -15761,14 +15778,17 @@
      trip contact, or a PO, deposit or payment before it leaves, set on the
      trip's own column or taken off it, with the trip's history of it. A
      trip already so is left. */
-  const WAIVERS = { itinerary_not_needed: 'The itinerary', contact_not_needed: 'The trip contact', po_not_needed: 'The PO, deposit or payment' };
+  const WAIVERS = { itinerary_not_needed: 'The itinerary', contact_not_needed: 'The trip contact', po_not_needed: 'The PO, deposit or payment',
+    estimates_dismissed_at: 'The real times' };
   async function waiveNeed(tripId, column, waived) {
     const what = WAIVERS[column];
     const trip = panelIndex.trips.get(tripId);
     if (!what || !trip || !!trip[column] === waived) return;
     toast('working', waived ? `Marking ${what.toLowerCase()} not needed…` : `Marking ${what.toLowerCase()} needed…`);
     try {
-      const { error } = await withTimeout(client.from('trips').update({ [column]: waived }).eq('id', tripId).then(r => r));
+      // The estimates' ask keeps the moment it was dismissed; the others are yes or no.
+      const value = column === 'estimates_dismissed_at' ? (waived ? new Date().toISOString() : null) : waived;
+      const { error } = await withTimeout(client.from('trips').update({ [column]: value }).eq('id', tripId).then(r => r));
       if (error) throw new Error(error.message);
       recordFieldChange(tripId, column, !waived, waived);
       await show();
@@ -19344,6 +19364,7 @@
         trip, inbound, role: c.role, start: parseISO(legStart), end: parseISO(legEnd),
         bus: number != null ? String(number) : '',
         spot: legPickup.spot, dropoff: legBack.depart_prev, swap: c.reportTime, instructions: String(seat?.instructions ?? '').trim(),
+        spotEst: !!(legPickup.spot && legPickup.spot_estimated), dropoffEst: !!legBack.depart_prev_estimated,
         partner: partner ? (partner.short_name || partner.name) : '',
         from: legPickup.address || legPickup.name,
         to: inbound ? (legBack.address || legBack.name || '') : trip.destination, toYard: inbound,

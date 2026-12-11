@@ -899,14 +899,18 @@
   /* `day` is the row's own date. A departure on another day, the morning after
      a night at a hotel or the end of a stay of nights, carries its weekday; a
      stop left the moment it is reached, a drop-off, prints its arrival alone. */
+  /* Each time's fourth part says whether it is the office's estimate, kept
+     beside the time on the row that holds it. */
   function itineraryTimes(stop, next, day) {
     const leaveDay = next?.depart_prev_date || null;
     const after = next?.depart_prev || null;
     const afterDay = after && leaveDay && day && leaveDay !== day ? leaveDay : null;
-    if (stop.type === 'sleeper') return [['Rest', stop.depart_prev], ['Up', stop.arrive], ['Dep', after, afterDay]];
-    if (stop.type === 'pickup') return [['Spot', stop.spot], ['Dep', after, afterDay]];
+    const afterEst = !!next?.depart_prev_estimated;
+    if (stop.type === 'sleeper') return [['Rest', stop.depart_prev], ['Up', stop.arrive], ['Dep', after, afterDay, afterEst]];
+    if (stop.type === 'pickup') return [['Spot', stop.spot, null, !!stop.spot_estimated], ['Dep', after, afterDay, afterEst]];
     const same = stop.arrive && after && String(stop.arrive).slice(0, 5) === String(after).slice(0, 5) && !afterDay;
-    return same ? [['Arr', stop.arrive]] : [['Arr', stop.arrive], ['Dep', after, afterDay]];
+    const arr = ['Arr', stop.arrive, null, !!stop.arrive_estimated];
+    return same ? [arr] : [arr, ['Dep', after, afterDay, afterEst]];
   }
 
   const ITINERARY_TITLE = {
@@ -924,13 +928,15 @@
     return day ? `${day}, ${at.month} ${at.day}` : String(label || '').trim();
   };
 
-  const timeCell = lines => {
+  /* An estimated time reads "about 9:30 PM" on the driver's sheet, which the
+     driver plans the day around, and "~9:30 PM est." on the office's Detailed one. */
+  const timeCell = (lines, detailed = false) => {
     const td = el('td', 'scheduler-driver-itinerary__time scheduler-driver-itinerary__typed');
-    for (const [label, time, day] of lines) {
+    for (const [label, time, day, est] of lines) {
       if (!time) continue;
       const at = el('span', 'scheduler-driver-itinerary__at');
       at.appendChild(el('span', 'scheduler-driver-itinerary__at-label', label));
-      at.appendChild(document.createTextNode(clock(time)));
+      at.appendChild(document.createTextNode(!est ? clock(time) : detailed ? `~${clock(time)} est.` : `about ${clock(time)}`));
       if (day) at.appendChild(el('span', 'scheduler-driver-itinerary__at-day', weekdayOf(day).slice(0, 3)));
       td.appendChild(at);
     }
@@ -965,10 +971,10 @@
 
   /* One line of the table: when, where and the address. `late` names the day
      of a time past midnight on a one-day leg, by the time's label. */
-  function itineraryRow(stop, next, day = null, wait = null, late = null) {
+  function itineraryRow(stop, next, day = null, wait = null, late = null, detailed = false) {
     const tr = el('tr');
     tr.appendChild(timeCell(itineraryTimes(stop, next, day)
-      .map(([label, time, on]) => [label, time, on || late?.get(label) || null])));
+      .map(([label, time, on, est]) => [label, time, on || late?.get(label) || null, est]), detailed));
     tr.appendChild(locationCell(stop, wait));
     tr.appendChild(textCell('addr', addressLines(stop.address)));
     return tr;
@@ -1447,7 +1453,7 @@
         const pickup = model.rows.pickup;
         body.appendChild(yardRow('Dep', model.times.depart, pickup?.depart_prev_date, dates[i] ?? shown, model.rows.back));
       }
-      body.appendChild(itineraryRow(stop, stops[i + 1] || null, dates[i] ?? shown, detailed ? waitFor(stop) : restFor(stop), lateDays?.[i]));
+      body.appendChild(itineraryRow(stop, stops[i + 1] || null, dates[i] ?? shown, detailed ? waitFor(stop) : restFor(stop), lateDays?.[i], detailed));
     });
     if (!body) table(oneDay);
     if (detailed && model.rows.back) {
@@ -4549,7 +4555,7 @@
     // The legs, their routes and the day-of contacts, as trip-shape.js reads them.
     'trip_legs(id,leg,kind,start_date,end_date,bus_count,created_at,trip_routes(id,position,name))',
     'trip_contacts(id,position,leg_id,contact_id,name,phone)',
-    'trip_stops(id,position,leg,route_id,type,name,address,depart_prev,depart_prev_date,arrive,arrive_date,spot,spot_date,miles,drive,dwell_status,lat,mapbox_id)',
+    'trip_stops(id,position,leg,route_id,type,name,address,depart_prev,depart_prev_date,arrive,arrive_date,spot,spot_date,arrive_estimated,depart_prev_estimated,spot_estimated,miles,drive,dwell_status,lat,mapbox_id)',
   ];
 
   const tripQuery = form => [

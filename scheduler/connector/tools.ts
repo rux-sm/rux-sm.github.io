@@ -293,7 +293,7 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
       }))
 
       const stops = orThrow(await supabase.from('trip_stops')
-        .select('id, leg, route_id, position, type, label, name, address, depart_prev, depart_prev_date, arrive, arrive_date, spot, spot_date, miles, drive, dwell_status')
+        .select('id, leg, route_id, position, type, label, name, address, depart_prev, depart_prev_date, arrive, arrive_date, spot, spot_date, arrive_estimated, depart_prev_estimated, spot_estimated, miles, drive, dwell_status')
         .eq('trip_id', trip.id).order('leg').order('position'))
 
       // The Billing tab's lines, which add up to `quoted_price`.
@@ -567,8 +567,11 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
         'bus_count adds empty vehicles up to that many and takes none away. ' +
         'self_drive true is a rental the customer drives themselves, mostly the van: the first vehicle wants no driver of ours. ' +
         'stop_changes, on draft_trip_change only, changes the trip\'s saved stops, each named by the id get_trip answers: ' +
-        '{ id, arrive, leave, date, leave_date, dwell } with at least one of the rest, times as HH:MM, days as YYYY-MM-DD, ' +
-        'and dwell what the wait counts as, on, off or sleeper; a hotel night is off. It never adds, removes or moves a stop. ' +
+        '{ id, arrive, leave, date, leave_date, dwell, arrive_estimated, leave_estimated } with at least one of the rest, times as HH:MM, days as YYYY-MM-DD, ' +
+        'and dwell what the wait counts as, on, off or sleeper; a hotel night is off. arrive_estimated or leave_estimated true marks that time ' +
+        'the office\'s estimate where the customer gave none, shown as ~9:30 PM; a time changed without it is the customer\'s. ' +
+        'A stop\'s leave is kept on the next stop\'s row, so get_trip shows its mark there as depart_prev_estimated. ' +
+        'It never adds, removes or moves a stop. ' +
         'purchase_order is { ref, date, amount }, the PO\'s number, its day and its amount, its number or amount at least; ' +
         'it fills the Billing list\'s purchase order with that number, else one with no number, else adds one. ' +
         'contract is { signed_on, signed_by }, a signed contract\'s day and who signed it, the Billing list\'s Contract signed row. ' +

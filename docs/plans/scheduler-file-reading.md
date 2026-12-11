@@ -76,7 +76,7 @@ These are the draft's own, so the chat and the Read button both use them.
 - **A key that stops working says so where Read would be,** as a removed
   key, no credit left or a refused key, and points to Settings.
 
-### The editor's Read button
+### Reading on upload, and the Read button
 
 - **Claude reads the file through the Claude API, called from a third Edge
   Function, `trip-file-reader`,** source in `scheduler/trip-file-reader/`,
@@ -98,22 +98,30 @@ These are the draft's own, so the chat and the Read button both use them.
 - **What the paper leaves open comes back as a note, never a guess:** a time
   marked TBD, two endings that hang on a result, a place with no address.
   The note is the notice at the top of the editor, as a draft's is.
-- **A PO answers** its number, its date, its amount, and the buses and days
-  it names. **A contract answers** whether it is signed, by whom and when,
-  which is what the Billing tile's Contract signed row holds.
-- **A file is sent to the API only when someone presses its Read,** and
-  whoever links a key agrees their company's customers' papers may be.
-- **The reading is offered where the gap is,** and waits for a press: a
-  notice on the Route tab while the trip has an itinerary file and no stop
-  with a time, a notice on Billing while it has a PO or contract file and a
-  purchase order with no number, and each file's own menu on the Files tab,
-  for reading a newer file.
+- **A PO answers** its number, its date, its amount, the customer it is
+  made out to, and the buses and days it names. **A contract answers**
+  whether it is signed, by whom and when, which is what the Billing tile's
+  Contract signed row holds.
+- **The trip is already known, so a reading never looks for it:** a paper
+  is uploaded on its trip. A PO whose customer or amount differs from the
+  trip's says so in the editor's notice, with both, and the office decides.
+- **Uploading an itinerary, PO or contract reads it at once** for someone
+  with a key, with no button to press, and lays what it found in marked to
+  check: an itinerary on the Route tab, a PO or contract on Billing.
+- **An upload from the bar menu opens the trip on that tab** with the
+  reading laid in, since the bar menu saves the file without opening the
+  trip, and the office checks it and presses Save there.
+- **A Read on each file's menu on the Files tab reads a file again,** for a
+  paper uploaded before a key was linked or by someone with none.
+- **A file is sent to the API only when it is uploaded as one of those
+  papers or its Read is pressed,** and whoever links a key agrees their
+  company's customers' papers may be.
 - **The reading fills the route on screen.** A leg holds one route until
   `scheduler-trip-shapes.md` builds Add route; until then a paper that
   describes two groups of buses comes back as a note.
 - **Only a PDF is read, and only one within the API's limits,** 32 MB and
   600 pages. Every itinerary, PO and contract on a trip today is a PDF. A
-  file that cannot be read says why where the offer would be.
+  file that cannot be read says why in the editor's notice.
 - **The model is `claude-opus-5-5`, answering in a fixed shape,** so the page
   never reads prose.
 - **A session deploys the function with the Supabase CLI and never types or
@@ -127,32 +135,35 @@ None open.
 
 ## Tasks
 
-### The editor's Read button
+### Reading on upload, and the Read button
 
 - [ ] Write five invented itineraries and three invented POs, with what each
       should read as: a one-day round trip, several days with a hotel, a
       return past midnight, times left TBD, two endings, and a PO whose
-      count and amount differ from its trip's.
+      customer, count and amount differ from its trip's.
 - [ ] Write the reading part of `scheduler/trip-file-reader/index.ts`: the
       file fetched by its `trip_documents` id, one call to the Claude API
-      with the reader's own key or else the company's, the PDF and a fixed answer shape for each kind
-      of file, and the answer returned.
+      with the reader's own key or else the company's, the PDF and a fixed
+      answer shape for each kind of file, and the answer returned.
 - [ ] Once rux has linked his company's key in Settings, read each invented
       file through the deployed function and compare it with what it should
       read as.
-- [ ] Show no Read offer to someone with neither key, and the reason and a link
-      to Settings while the linked key fails.
-- [ ] Offer the reading in the Route tab's notice and on a file's menu, lay
-      the answer out marked to check, and put what it left open in the
-      editor's notice.
-- [ ] Offer the reading in Billing for a PO or a contract file.
+- [ ] Read a PO or contract as it is uploaded in the editor, lay it on
+      Billing marked to check, and put a customer or amount that differs
+      and what it left open in the editor's notice.
+- [ ] Read an itinerary as it is uploaded and lay it on the Route tab.
+- [ ] Open the trip on Billing, or on Route for an itinerary, after the bar
+      menu's Upload, with the reading laid in.
+- [ ] Add Read to each itinerary, PO and contract file's menu on the Files
+      tab. Read nothing and show no Read for someone with neither key, and
+      say why and link to Settings while the key fails.
 - [ ] Say why where a file cannot be read: not a PDF, over the limits, or an
       answer the API declined.
-- [ ] Write the reader and `claude_connections` into
-      `scheduler/docs/database-inventory.md` beside the other functions, and
-      the Claude tile and the offers into `scheduler/docs/screen-inventory.md`
-      under Settings and the Route, Billing and Files tabs.
+- [ ] Write the reading into §13 of `scheduler/docs/database-inventory.md`,
+      and the reading on upload, the bar menu's and Read into
+      `scheduler/docs/screen-inventory.md` under the Route, Billing and
+      Files tabs and the bar menu.
 - [ ] Check in Chrome on :8641 on three coming trips that have an itinerary
       and no route times, and three that have a PO file and no PO number:
-      read, compare each stop, time and PO field with the paper, and Reset,
-      saving nothing.
+      Read each file, compare each stop, time and PO field with the paper,
+      and Reset, saving nothing.

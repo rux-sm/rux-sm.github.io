@@ -2829,9 +2829,9 @@ button.scheduler-row-head__num:focus { outline: none; }
   user-select: all;
 }
 
-/* A split trip's leg switch, the full width of the fields under the tabs,
-   8px clear of the tabs above and the tab's content below; its sticky row runs to the
-   panel's edges, so the switch keeps the fields' 16px in from them. */
+/* A trip's leg switch, the full width of the fields under the tabs, 8px
+   clear of the tabs above and the tab's content below; its sticky row runs
+   to the panel's edges, so the switch keeps the fields' 16px in from them. */
 .scheduler-panel-legs {
   padding: var(--rux-spacing-03) var(--rux-spacing-05);
 }

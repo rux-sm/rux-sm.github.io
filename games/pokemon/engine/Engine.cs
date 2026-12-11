@@ -361,6 +361,59 @@ public static partial class Engine
     });
 
     /// <summary>
+    /// The save's daycares, each its slots, a Pokémon as its summary with its
+    /// facts or an empty one as null, and whether an egg waits there where
+    /// the game keeps one; none for a game without a daycare. Omega Ruby and
+    /// Alpha Sapphire keep two.
+    /// </summary>
+    [JSExport]
+    public static string Daycare(int save) => Json(w =>
+    {
+        var sav = Saves[save];
+        IDaycareStorage[] daycares = sav switch
+        {
+            IDaycareMulti multi => [.. Enumerable.Range(0, multi.DaycareCount).Select(i => multi[i])],
+            IDaycareStorage one => [one],
+            _ => [],
+        };
+        w.WriteStartArray("daycares");
+        foreach (var daycare in daycares)
+        {
+            w.WriteStartObject();
+            w.WriteStartArray("slots");
+            for (var i = 0; i < daycare.DaycareSlotCount; i++)
+            {
+                var pk = InDaycare(sav, daycare, i);
+                if (pk is null) { w.WriteNullValue(); continue; }
+                w.WriteStartObject();
+                w.WritePropertyName("pokemon");
+                Summary(w, pk, false);
+                w.WriteStartObject("facts");
+                Facts(w, pk);
+                w.WriteEndObject();
+                w.WriteEndObject();
+            }
+            w.WriteEndArray();
+            if (daycare is IDaycareEggState eggs) w.WriteBoolean("egg", eggs.IsEggAvailable);
+            w.WriteEndObject();
+        }
+        w.WriteEndArray();
+    });
+
+    // The Pokémon in a daycare slot, as the game keeps it there: in a box's
+    // form, a generation 3 slot's mail and experience after it, but in
+    // generation 5 in the party's.
+    private static PKM? InDaycare(SaveFile sav, IDaycareStorage daycare, int slot)
+    {
+        if (!daycare.IsDaycareOccupied(slot)) return null;
+        var data = daycare.GetDaycareSlot(slot).Span;
+        var pk = data.Length == sav.SIZE_PARTY && sav.SIZE_PARTY != sav.SIZE_STORED
+            ? sav.GetPartySlot(data)
+            : sav.GetStoredSlot(data[..sav.SIZE_STORED]);
+        return pk.Species == 0 ? null : pk;
+    }
+
+    /// <summary>
     /// The facts of the Pokémon in a slot beyond its summary: its nature,
     /// ability, item, trainer, where it was met and its moves. The party's
     /// slots are those of a box under zero.

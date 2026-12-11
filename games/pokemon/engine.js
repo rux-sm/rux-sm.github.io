@@ -32,7 +32,9 @@
    ability, item, trainer, where it was met and its moves; `read` is a
    Pokémon's bytes, empty for an empty slot, and `make` the bytes of a
    Pokémon of a species as the save's game could give it, empty where it
-   gives none; a box under zero is the party
+   gives none; `daycare` lists the save's daycares, none for a game
+   without one, each its `slots`, a Pokémon `{ pokemon, facts }` or an
+   empty one null, and whether an `egg` waits; a box under zero is the party
    to every call that takes a box, a list of six with no gaps; `clear`
    empties a slot; `preview` says how bytes from another game would arrive,
    `put` puts them in an empty slot, converted by the games' own route, and
@@ -98,6 +100,7 @@
     info: () => JSON.parse(E.Info(id)),
     box: n => JSON.parse(E.Box(id, n)).slots,
     party: () => JSON.parse(E.Party(id)).slots,
+    daycare: () => JSON.parse(E.Daycare(id)).daycares,
     detail: (box, slot) => JSON.parse(E.Detail(id, box, slot)),
     read: (box, slot) => E.Read(id, box, slot),
     make: species => E.Make(id, species),

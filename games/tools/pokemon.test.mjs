@@ -9,7 +9,7 @@
 // Pokémon edited, a bag changed, an event gift received, a Pokémon made
 // from a Showdown set and carried as a file, the trainer and the Pokédex
 // changed, where a game gives a species, a living dex's slots and the slot
-// a Pokémon takes, a trainer card, a trade between two saves as the games trade, a move
+// a Pokémon takes, a trainer card, a game's daycares, a trade between two saves as the games trade, a move
 // it cannot learn named in
 // its reasons, whether a game's
 // boxes take names, a save written and read back the same,
@@ -59,6 +59,9 @@ for (const [game, gen, context] of GAMES) {
   const told = J(E.Describe(bytes, info.context));
   check(`${game}: which the games accept`, told.pokemon?.legal === true, told.pokemon?.why ?? told.error);
   made[game] = { h, info, species, bytes };
+  // An empty save's daycare: one slot in generation 1, two from 2.
+  const care = J(E.Daycare(h)).daycares;
+  check(`${game}: an empty daycare of ${gen === 1 ? 1 : 2}`, care.length === 1 && care[0].slots.length === (gen === 1 ? 1 : 2) && care[0].slots.every(x => x === null), care);
 
   // Put in a box, then a second; a list takes it at its end.
   let r = J(E.Put(h, 0, 4, bytes, info.context));
@@ -383,6 +386,13 @@ if (made.SN) {
   let got;
   try { got = E.Write(made.SN.h).length; } catch (e) { got = String(e.message ?? e); }
   check('SN: written and signed', got > 0, got);
+}
+
+// Omega Ruby keeps two daycares, and Let's Go none.
+for (const [game, count] of [['OR', 2], ['GP', 0]]) {
+  const h = E.Blank(game);
+  check(`${game}: ${count} daycares`, h > 0 && J(E.Daycare(h)).daycares.length === count, h && J(E.Daycare(h)));
+  if (h) E.Close(h);
 }
 
 console.log(`  ${cases - failed} of ${cases} passed`);

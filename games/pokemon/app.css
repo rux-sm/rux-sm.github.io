@@ -59,10 +59,11 @@
    move as a save is chosen. Under 56rem it is the field over the party. */
 .games-pk-profile { flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--rux-spacing-05); padding: var(--rux-spacing-05); overflow: visible; }
 /* From 87.5rem it is half the page's width, the trainer beside the badges
-   over the party, one height for every game. */
+   over the party beside the daycare, one height for every game. */
 @media (min-width: 87.5rem) {
-  .games-pk-profile { display: grid; grid-template-columns: minmax(0, 1fr) max-content; grid-template-rows: max-content max-content; grid-template-areas: "who badges" "party party"; align-items: start; gap: var(--rux-spacing-04) var(--rux-spacing-06); padding: var(--rux-spacing-04); block-size: 12.25rem; }
+  .games-pk-profile { display: grid; grid-template-columns: minmax(0, 1fr) max-content; grid-template-rows: max-content max-content; grid-template-areas: "who badges" "party daycare"; align-items: start; gap: var(--rux-spacing-04) var(--rux-spacing-06); padding: var(--rux-spacing-04); block-size: 12.25rem; }
   .games-pk-profile > .games-pk-party { grid-area: party; }
+  .games-pk-profile > .games-pk-daycare { grid-area: daycare; }
   .games-pk-profile > .games-pk-profile__who { grid-area: who; }
   .games-pk-profile > #games-pk-badges { grid-area: badges; }
   .games-pk-profile > .games-pk-profile__who .games-pk-profile__player { inline-size: 5rem; block-size: 5rem; }
@@ -80,8 +81,8 @@
 .games-pk-profile__trainer { display: grid; gap: var(--rux-spacing-05); align-content: start; }
 .games-pk-profile__trainer:empty { display: none; }
 /* Between 56rem and 87.5rem the band is two rows: the field, the trainer
-   and the badges, then the party under them. */
-@media (min-width: 56rem) and (max-width: 87.48rem) { .games-pk-profile > .games-pk-party { order: 1; } }
+   and the badges, then the party and the daycare under them. */
+@media (min-width: 56rem) and (max-width: 87.48rem) { .games-pk-profile > :is(.games-pk-party, .games-pk-daycare) { order: 1; } }
 /* The trainer: the player in a well beside the trainer's facts. */
 .games-pk-profile__who { grid-template-columns: auto max-content; align-items: start; }
 @media (max-width: 55.98rem) { .games-pk-profile { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--rux-spacing-05); padding: var(--rux-spacing-03); } .games-pk-profile__trainer { display: none; } }
@@ -127,6 +128,12 @@
 .games-pk-party__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, var(--games-pk-slot)); gap: var(--rux-spacing-02); }
 .games-pk-party__grid > li { aspect-ratio: 1; }
 @media (max-width: 55.98rem) { .games-pk-party__grid { grid-template-columns: repeat(6, minmax(0, var(--games-pk-slot))); } }
+/* The daycare, after the party where the game has one: its slots, one in
+   generation 1 and two from 2, then an egg waiting there, each a box's
+   slot's size; app.js says how many. */
+.games-pk-daycare[hidden] { display: none; }
+.games-pk-daycare__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--games-pk-daycare-slots, 2), var(--games-pk-slot)); gap: var(--rux-spacing-02); }
+.games-pk-daycare__grid > li { aspect-ratio: 1; }
 
 /* UNDER THE PROFILE, two panes of one width, the save's and the bank's,
    each the Library's pane holding its box, as wide as six slots or as the

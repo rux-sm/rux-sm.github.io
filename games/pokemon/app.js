@@ -185,7 +185,7 @@
   // The boxes shown: `bank` and `field` their Pokémon's rows, `save` the
   // engine's summaries of the save's box shown and `party` of its party,
   // in the profile, an empty slot null in each.
-  const shown = { bank: [], field: [], save: [], party: [] };
+  const shown = { bank: [], field: [], save: [], party: [], daycare: [] };
   let picked = null;      // the chosen Pokémon, `{ side, slot }`, or null
   // The save's boxes as they were before the first change to each: by box,
   // each slot's Pokémon as `{ key, name }`, its bytes as text, or null.
@@ -211,9 +211,12 @@
 
   // The bank's two sides, its box shown and the field, and the bank and box of each.
   const bankSide = side => side === 'bank' || side === 'field';
+  // A side whose slots hold a Pokémon with its facts, read once: a bank's,
+  // and the daycare's, which the page shows and does not change.
+  const rowSide = side => bankSide(side) || side === 'daycare';
   const bankFor = side => (side === 'field' ? field : bank);
   const boxFor = side => (side === 'field' ? 0 : bankBox);
-  const pokemonAt = at => (bankSide(at.side) ? shown[at.side][at.slot]?.p : shown[at.side][at.slot]) ?? null;
+  const pokemonAt = at => (rowSide(at.side) ? shown[at.side][at.slot]?.p : shown[at.side][at.slot]) ?? null;
   // The save's two sides, its party and its box shown, and the engine's
   // box for each: the party is a box under zero.
   const inSave = side => side === 'save' || side === 'party';
@@ -268,6 +271,20 @@
   // WHAT WAITS FOR SAVE, read from the difference. The save's side reads
   // the boxes touched, and is kept until the next change to the save.
   const slotsOf = box => (box === PARTY ? Object.assign(Array(6).fill(null), chosen.open.party()) : chosen.open.box(box));
+  // THE DAYCARE of a save, read once for each opening: its first
+  // daycare's slots, each `{ p, facts }` or null, then an egg waiting
+  // there as a slot of its own; null for a game without one. Only Omega
+  // Ruby and Alpha Sapphire keep a second, and the page lists neither.
+  const EGG = { species: 0, form: 0, name: 'Egg', nickname: '', level: 0, egg: true, shiny: false, legal: true };
+  const cares = new WeakMap();
+  const daycareOf = s => {
+    if (!cares.has(s.open)) {
+      const [first] = s.open.daycare();
+      cares.set(s.open, first ? [...first.slots.map(x => x && { p: x.pokemon, facts: x.facts }),
+        ...(first.egg ? [{ p: EGG, facts: null, waiting: true }] : [])] : null);
+    }
+    return cares.get(s.open);
+  };
   const snap = box => slotsOf(box).map((p, n) => (p ? { key: hex(chosen.open.read(box, n)), name: nameOf(p) } : null));
   const touch = box => { if (!before.has(box)) before.set(box, snap(box)); };
   let saveMemo = null;
@@ -469,7 +486,7 @@
   // last Save has a dot. The chosen ones are ringed: a click chooses one,
   // and with ⌘, Ctrl or Shift held it adds one to those chosen or takes it
   // out, so a group moves together.
-  const canTake = side => bankSide(side) || Boolean(chosen);
+  const canTake = side => side !== 'daycare' && (bankSide(side) || Boolean(chosen));
   // Whether a bank's Pokémon can go to the open save, asked of the engine
   // once for each Pokémon and save.
   const fits = new WeakMap();
@@ -485,7 +502,7 @@
   const chosenSlots = () => (picked ? [...group].filter(n => pokemonAt({ side: picked.side, slot: n })).sort((a, b) => a - b) : []);
   const isChosen = (side, n) => picked?.side === side && group.has(n);
   function slotOf(side, item, n, fresh) {
-    const p = bankSide(side) ? item?.p : item;
+    const p = rowSide(side) ? item?.p : item;
     const li = el('li');
     const waits = !p && side === 'bank' && bank.dex ? slotsOfDex(bank)[bankBox * BANK_SLOTS + n] : null;
     if (waits) {
@@ -520,7 +537,7 @@
     // A bank's Pokémon the open save cannot take is marked at its other corner.
     const stays = bankSide(side) && !goesIn(item);
     // While Find has words, a Pokémon they do not match is greyed.
-    const lost = Boolean(finding) && matchOf(finding, p, () => (bankSide(side) ? item.facts?.moves : chosen.open.detail(boxOf(side), n).moves) ?? []) === undefined;
+    const lost = Boolean(finding) && matchOf(finding, p, () => (rowSide(side) ? item.facts?.moves : chosen.open.detail(boxOf(side), n).moves) ?? []) === undefined;
     const said = `${nameOf(p)}${p.egg ? '' : `, level ${p.level}`}${p.legal ? '' : ', not accepted by the games'}${stays ? `, cannot go to ${chosen.game}` : ''}${lost ? `, not found for “${finding}”` : ''}${fresh ? ', not saved yet' : ''}`;
     b.setAttribute('aria-label', said);
     b.title = said;
@@ -934,6 +951,8 @@
     // The party is six places, however many it holds.
     shown.save = chosen ? slotsOf(stop) : [];
     shown.party = chosen?.info.party ? slotsOf(PARTY) : [];
+    const care = chosen ? daycareOf(chosen) : null;
+    shown.daycare = care ?? [];
     // An awaited slot stays chosen while it is shown and still empty.
     if (awaited && (awaited.bank !== bank.id || Math.floor(awaited.at / BANK_SLOTS) !== bankBox || holderOf(bank, awaited.at))) awaited = null;
     // A chosen Pokémon that is no longer there gives way to the first that
@@ -955,6 +974,14 @@
       drawBox('save', chosen.info.boxes[stop], chosen.game, (p, n) => newInSave.has(`${stop}/${n}`));
       $('games-pk-party-count').textContent = `${shown.party.filter(Boolean).length} of ${shown.party.length}`;
       $('games-pk-party-grid').replaceChildren(...shown.party.map((p, n) => slotOf('party', p, n, newInSave.has(`${PARTY}/${n}`))));
+    }
+    $('games-pk-daycare').hidden = !care;
+    if (care) {
+      const grid = $('games-pk-daycare-grid');
+      grid.style.setProperty('--games-pk-daycare-slots', care.length);
+      const held = care.filter(row => row && !row.waiting);
+      $('games-pk-daycare-count').textContent = `${held.length} of ${care.filter(row => !row?.waiting).length}`;
+      grid.replaceChildren(...care.map((row, n) => slotOf('daycare', row, n, false)));
     }
     drawFoot(c);
     drawMon();
@@ -1154,7 +1181,7 @@
     said = null;
     const from = picked?.side;
     const slots = chosenSlots();
-    if (!slots.length || !canTake(to)) return;
+    if (!slots.length || !canTake(from) || !canTake(to)) return;
     if (!copy && from === 'party' && to !== 'party'
       && !shown.party.some((p, n) => p && !p.egg && !slots.includes(n))) { say(whyNot('last')); return; }
     const items = slots.map(slot => ({ slot, p: pokemonAt({ side: from, slot }), row: bankSide(from) ? shown[from][slot] : null }));
@@ -1818,12 +1845,14 @@
     const n = c.lines.length;
     $('games-pk-save').textContent = n ? `Save ${n} change${n === 1 ? '' : 's'}` : 'Save';
     $('games-pk-save').disabled = busy || !c.dirty;
-    $('games-pk-move').disabled = !p || (picked.side !== 'field' && !chosen);
-    $('games-pk-hold').disabled = !p || picked.side === 'field';
-    $('games-pk-copy').disabled = !p;
+    // A daycare's Pokémon stays where it is.
+    const stays = !p || !canTake(picked.side);
+    $('games-pk-move').disabled = stays || (picked.side !== 'field' && !chosen);
+    $('games-pk-hold').disabled = stays || picked.side === 'field';
+    $('games-pk-copy').disabled = stays;
     $('games-pk-release').disabled = !p || !bankSide(picked.side);
     const trade = $('games-pk-trade');
-    const partners = p && chosen && group.size === 1 && !p.egg
+    const partners = !stays && chosen && group.size === 1 && !p.egg
       ? bankSide(picked.side) ? (trades(shown[picked.side][picked.slot].game, chosen.game) ? [chosen] : []) : saves.filter(o => o !== chosen && o.open && trades(chosen.game, o.game))
       : [];
     trade.disabled = busy || !partners.length;
@@ -1856,7 +1885,7 @@
     go.disabled = banked;
     if (p) go.title = banked ? 'It is the bank’s until Save. Save, then edit it.' : `Edit ${nameOf(p)}`;
     legal.hidden = about.hidden = moves.hidden = !p;
-    $('games-pk-out').hidden = !p || Boolean(editing) || !p.species;
+    $('games-pk-out').hidden = !p || Boolean(editing) || !p.species || picked.side === 'daycare';
     $('games-pk-forms').hidden = $('games-pk-where').hidden = true;
     paneDrawn += 1;
     placeMon(Boolean(awaited || p));
@@ -1878,7 +1907,9 @@
     }
     legal.replaceChildren(icon(p.legal ? '#i-checkmark--filled' : '#i-warning--alt--filled'), verdict);
 
-    const row = bankSide(picked.side) ? shown[picked.side][picked.slot] : null;
+    const row = rowSide(picked.side) ? shown[picked.side][picked.slot] : null;
+    // An egg not yet made has no verdict.
+    if (row?.waiting) legal.hidden = true;
     const read = row ? null : chosen.open.detail(boxOf(picked.side), picked.slot);
     const f = row ? row.facts : read.error ? null : read;
     // In a living dex its species' forms stand in place of where it was
@@ -1890,7 +1921,9 @@
         ['Trainer', `${f.trainer}, ${f.id}`]);
       if (!dex) rows.push(f.met && ['Met', f.metLevel ? `${f.met}, at level ${f.metLevel}` : f.met], f.from && ['From', f.from]);
     }
-    if (row && !dex) rows.push(['Kept from', row.game]);
+    if (row?.game && !dex) rows.push(['Kept from', row.game]);
+    // An egg waiting at the daycare is made by the game as it is collected.
+    if (row?.waiting) rows.push(['Egg', 'Waiting at the daycare. Collect it in the game.']);
     $('games-pk-facts').replaceChildren(...rows.filter(Boolean).map(([k, v]) => fact(k, v)));
     // Its stats at its level, in the order the games' summary lists them,
     // each saying its IV and EV under the pointer.

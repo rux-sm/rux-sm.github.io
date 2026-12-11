@@ -28,8 +28,8 @@ The rest of the Pokémon page is `docs/plans/games-pokemon.md`'s.
 - **The daycare stands in the profile, after the party,** headed Daycare
   with its slots, one in generation 1 and two from generation 2, each a
   box slot's size, because it is the trainer's own like the party and the
-  profile's row has the room. A game with two daycares shows the one the
-  game last used, and the other from the head's menu.
+  profile's row has the room. Omega Ruby and Alpha Sapphire keep two, and
+  their second is shown once those games are listed.
 - **An egg waiting shows as a slot of its own after the daycare's,** an
   egg's picture saying the daycare has one, and is collected in the game,
   not from the page, because the games make the egg as it is collected
@@ -73,18 +73,6 @@ The rest of the Pokémon page is `docs/plans/games-pokemon.md`'s.
 
 ## Tasks
 
-- [ ] Add `Daycare(save)` to `Engine.cs`: each daycare's slots, each
-  slot's summary as `Box` gives one, and whether an egg waits; nothing
-  for a save with no daycare. Rebuild the engine with
-  `games/tools/build-pokemon.mjs`.
-- [ ] Find which of the listed games' saves carry a daycare in PKHeX:
-  Red, Crystal, HeartGold, Platinum, Black, Black 2 and X, on empty saves
-  the engine makes, and add it to `games/tools/pokemon.test.mjs`.
-- [ ] Show the daycare in the profile after the party, its head and
-  slots, and an egg waiting, in `games/pokemon/index.html`, `app.js` and
-  `app.css`; nothing for a game without one. Check it in Chrome on :8641
-  at three widths.
-- [ ] Let a daycare Pokémon be picked and shown in the Pokémon's pane.
 - [ ] Add `DaycarePut` and `DaycareTake` to `Engine.cs`, putting a Pokémon
   in an empty daycare slot and taking one out to a party or box slot,
   readied as the games ready it.

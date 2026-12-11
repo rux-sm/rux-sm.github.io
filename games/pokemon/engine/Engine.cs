@@ -43,23 +43,35 @@ public static partial class Engine
     private static readonly GameStrings Words = GameInfo.GetStrings("en");
     private static readonly GameDataSource Source = new(Words);
 
-    // THE PARTY is a box under zero to every call: six places, a list with
-    // no gaps, as every game keeps it.
+    // THE PARTY is box -1 to every call: six places, a list with no gaps,
+    // as every game keeps it. THE DAYCARE is box -2: the save's first
+    // daycare, its slots kept apart, in a game that has one.
+    private const int PartyBox = -1;
+    private const int DaycareBox = -2;
     private const int PartySize = 6;
 
-    // A slot of a box, or of the party.
-    private static PKM At(SaveFile sav, int box, int slot) =>
-        box < 0 ? sav.GetPartySlotAtIndex(slot) : sav.GetBoxSlotAtIndex(box, slot);
+    // A slot of a box, the party or the daycare.
+    private static PKM At(SaveFile sav, int box, int slot) => box switch
+    {
+        PartyBox => sav.GetPartySlotAtIndex(slot),
+        DaycareBox => InDaycare(sav, slot) ?? sav.BlankPKM,
+        _ => sav.GetBoxSlotAtIndex(box, slot),
+    };
 
     // A Game Boy box is a list with no gaps, and so is every party.
-    private static bool IsList(SaveFile sav, int box) => box < 0 || sav is SAV1 or SAV2;
+    private static bool IsList(SaveFile sav, int box) => box == PartyBox || (box >= 0 && sav is SAV1 or SAV2);
 
-    private static int Room(SaveFile sav, int box) => box < 0 ? PartySize : sav.BoxSlotCount;
+    private static int Room(SaveFile sav, int box) => box switch
+    {
+        PartyBox => PartySize,
+        DaycareBox => DaycareOf(sav)?.DaycareSlotCount ?? 0,
+        _ => sav.BoxSlotCount,
+    };
 
     // How many a list holds, from its first slot.
     private static int Held(SaveFile sav, int box)
     {
-        if (box < 0) return sav.PartyCount;
+        if (box == PartyBox) return sav.PartyCount;
         var n = 0;
         while (n < sav.BoxSlotCount && sav.GetBoxSlotAtIndex(box, n).Species != 0) n++;
         return n;
@@ -68,21 +80,69 @@ public static partial class Engine
     // The party has no locked slots.
     private static bool Locked(SaveFile sav, int box, int slot) => box >= 0 && sav.IsBoxSlotOverwriteProtected(box, slot);
 
-    // Puts a Pokémon in a slot. One crossing between the party and a box is
+    // Puts a Pokémon in a slot. One crossing into or out of the party is
     // readied for its new place as the games do, its battle stats worked
     // out on the way in, and one staying in its kind of slot is written as
     // it is.
-    private static void Set(SaveFile sav, PKM pk, int box, int slot, bool crossing)
+    private static void Set(SaveFile sav, PKM pk, int box, int slot, bool crossing) =>
+        Write(sav, pk, box, slot, crossing ? EntityImportSettings.SlotTransition : EntityImportSettings.Verbatim);
+
+    private static bool Crossing(int box, int toBox) => (box == PartyBox) != (toBox == PartyBox);
+
+    // Writes a Pokémon to a slot of a box, the party or the daycare.
+    private static void Write(SaveFile sav, PKM pk, int box, int slot, EntityImportSettings how)
     {
-        var how = crossing ? EntityImportSettings.SlotTransition : EntityImportSettings.Verbatim;
-        if (box < 0) sav.SetPartySlotAtIndex(pk, slot, how);
+        if (box == PartyBox) sav.SetPartySlotAtIndex(pk, slot, how);
+        else if (box == DaycareBox) ToDaycare(sav, pk, slot, how);
         else sav.SetBoxSlotAtIndex(pk, box, slot, how);
+    }
+
+    // THE DAYCARE: the save's first, Omega Ruby's and Alpha Sapphire's
+    // first of two, or none.
+    private static IDaycareStorage? DaycareOf(SaveFile sav) => sav switch
+    {
+        IDaycareMulti multi => multi[0],
+        IDaycareStorage one => one,
+        _ => null,
+    };
+
+    // A daycare slot keeps its Pokémon as a box does, from generation 3
+    // with the box's encryption and in generation 3 with its mail and
+    // experience after it, but in generation 5 as the party does.
+    private static bool PartyFormed(SaveFile sav, int length) => length == sav.SIZE_PARTY && sav.SIZE_PARTY != sav.SIZE_STORED;
+
+    // The Pokémon in a daycare slot, or null for an empty one.
+    private static PKM? InDaycare(SaveFile sav, int slot) =>
+        DaycareOf(sav) is { } daycare && slot < daycare.DaycareSlotCount ? InDaycare(sav, daycare, slot) : null;
+
+    private static PKM? InDaycare(SaveFile sav, IDaycareStorage daycare, int slot)
+    {
+        if (!daycare.IsDaycareOccupied(slot)) return null;
+        var data = daycare.GetDaycareSlot(slot).Span;
+        var pk = PartyFormed(sav, data.Length) ? sav.GetPartySlot(data) : sav.GetStoredSlot(data[..sav.SIZE_STORED]);
+        return pk.Species == 0 ? null : pk;
+    }
+
+    // Puts a Pokémon in a daycare slot, or empties it for none. One put in
+    // starts with no experience gained there, as the games start it.
+    private static void ToDaycare(SaveFile sav, PKM pk, int slot, EntityImportSettings how)
+    {
+        var daycare = DaycareOf(sav)!;
+        var data = daycare.GetDaycareSlot(slot).Span;
+        data.Clear();
+        if (daycare is IDaycareExperience gained) gained.SetDaycareEXP(slot, 0);
+        if (pk.Species == 0) { daycare.SetDaycareOccupied(slot, false); return; }
+        if (PartyFormed(sav, data.Length)) sav.SetPartySlot(pk, data, how);
+        else if (sav.Generation <= 2) sav.SetSlotFormatStored(pk, data, how);
+        else pk.WriteEncryptedDataStored(data[..sav.SIZE_STORED]);
+        daycare.SetDaycareOccupied(slot, true);
     }
 
     // Empties a slot. In a list the Pokémon after it move up, verbatim.
     private static void Take(SaveFile sav, int box, int slot)
     {
-        if (box < 0) { sav.DeletePartySlot(slot); return; }
+        if (box == PartyBox) { sav.DeletePartySlot(slot); return; }
+        if (box == DaycareBox) { ToDaycare(sav, sav.BlankPKM, slot, EntityImportSettings.Verbatim); return; }
         if (IsList(sav, box))
         {
             var held = Held(sav, box);
@@ -95,7 +155,7 @@ public static partial class Engine
     // True where a party slot would be left, or given one in its place,
     // so the party had no Pokémon that is not an egg, which no game allows.
     private static bool Strands(SaveFile sav, int box, int slot, PKM? coming) =>
-        box < 0 && sav.IsPartyAllEggs(slot) && (coming is null || coming.Species == 0 || coming.IsEgg);
+        box == PartyBox && sav.IsPartyAllEggs(slot) && (coming is null || coming.Species == 0 || coming.IsEgg);
 
     public static void Main() { }
 
@@ -400,19 +460,6 @@ public static partial class Engine
         w.WriteEndArray();
     });
 
-    // The Pokémon in a daycare slot, as the game keeps it there: in a box's
-    // form, a generation 3 slot's mail and experience after it, but in
-    // generation 5 in the party's.
-    private static PKM? InDaycare(SaveFile sav, IDaycareStorage daycare, int slot)
-    {
-        if (!daycare.IsDaycareOccupied(slot)) return null;
-        var data = daycare.GetDaycareSlot(slot).Span;
-        var pk = data.Length == sav.SIZE_PARTY && sav.SIZE_PARTY != sav.SIZE_STORED
-            ? sav.GetPartySlot(data)
-            : sav.GetStoredSlot(data[..sav.SIZE_STORED]);
-        return pk.Species == 0 ? null : pk;
-    }
-
     /// <summary>
     /// The facts of the Pokémon in a slot beyond its summary: its nature,
     /// ability, item, trainer, where it was met and its moves. The party's
@@ -438,6 +485,33 @@ public static partial class Engine
         Facts(w, pk);
         w.WriteEndObject();
     });
+
+    /// <summary>
+    /// What tells a Pokémon apart wherever it moves in a save: its bytes as
+    /// a box keeps them, with its names, which a move into or out of the
+    /// party or the daycare leaves as they are, where its battle stats do
+    /// not. Empty for an empty slot.
+    /// </summary>
+    [JSExport]
+    public static string Key(int save, int box, int slot) => KeyOf(At(Saves[save], box, slot));
+
+    /// <summary>The same of a Pokémon's bytes, as Read gives them and the bank keeps them.</summary>
+    [JSExport]
+    public static string KeyOfBytes(byte[] data, int context) =>
+        EntityFormat.GetFromBytes(data.AsMemory(), (EntityContext)context) is { } pk ? KeyOf(pk) : "";
+
+    // A Game Boy Pokémon keeps its battle stats in its box form too, empty
+    // in a box and worked out in the party, so they are worked out here
+    // alike wherever it is.
+    private static string KeyOf(PKM pk)
+    {
+        if (pk.Species == 0) return "";
+        var same = pk.Clone();
+        same.ResetPartyStats();
+        var stored = new byte[same.SIZE_STORED];
+        same.WriteDecryptedDataStored(stored);
+        return $"{System.Convert.ToHexString(stored)}|{pk.Nickname}|{pk.OriginalTrainerName}";
+    }
 
     /// <summary>
     /// The bytes of the Pokémon in a slot, the party's slots those of a box
@@ -508,9 +582,9 @@ public static partial class Engine
         if (IsList(sav, box)) slot = Held(sav, box);
         if (slot >= Room(sav, box)) { w.WriteString("error", "full"); return; }
         if (At(sav, box, slot).Species != 0) { w.WriteString("error", "occupied"); return; }
+        if (box == DaycareBox && EntityFormat.GetFromBytes(data.AsMemory(), (EntityContext)context)?.IsEgg == true) { w.WriteString("error", "egg"); return; }
         if (!Arrive(w, sav, data, context, out var pk)) return;
-        if (box < 0) sav.SetPartySlotAtIndex(pk!, slot, Arriving);
-        else sav.SetBoxSlotAtIndex(pk!, box, slot, Arriving);
+        Write(sav, pk!, box, slot, Arriving);
         w.WriteNumber("slot", slot);
         w.WriteBoolean("ok", true);
     });
@@ -527,17 +601,18 @@ public static partial class Engine
         if (At(sav, box, slot).Species == 0) { w.WriteString("error", "empty"); return; }
         if (Convert(sav, data, context, out var pk) is { } why) { w.WriteString("error", why); return; }
         if (Strands(sav, box, slot, pk)) { w.WriteString("error", "last"); return; }
-        if (box < 0) sav.SetPartySlotAtIndex(pk!, slot, Arriving);
-        else sav.SetBoxSlotAtIndex(pk!, box, slot, Arriving);
+        if (box == DaycareBox && pk!.IsEgg) { w.WriteString("error", "egg"); return; }
+        Write(sav, pk!, box, slot, Arriving);
         w.WriteNumber("slot", slot);
         w.WriteBoolean("ok", true);
     });
 
     /// <summary>
     /// Moves a Pokémon to an empty slot of the same save and says the slot
-    /// it is in: as its bytes are inside the boxes or inside the party, and
-    /// readied as the games ready one between them. A list takes it at its
-    /// end and closes the gap it leaves.
+    /// it is in: as its bytes are inside the boxes, the daycare or the
+    /// party, and readied as the games ready one into or out of the party.
+    /// A list takes it at its end and closes the gap it leaves; an egg does
+    /// not go in the daycare.
     /// </summary>
     [JSExport]
     public static string Move(int save, int box, int slot, int toBox, int toSlot) => Json(w =>
@@ -546,7 +621,7 @@ public static partial class Engine
         if (Locked(sav, box, slot) || Locked(sav, toBox, toSlot)) { w.WriteString("error", "locked"); return; }
         var pk = At(sav, box, slot);
         if (pk.Species == 0) { w.WriteString("error", "empty"); return; }
-        if (box < 0 && toBox < 0)
+        if (box == PartyBox && toBox == PartyBox)
         {
             var end = Math.Min(toSlot, sav.PartyCount - 1);
             sav.MovePartySlot(slot, end);
@@ -555,14 +630,16 @@ public static partial class Engine
             return;
         }
         if (Strands(sav, box, slot, null)) { w.WriteString("error", "last"); return; }
+        if (toBox == DaycareBox && pk.IsEgg) { w.WriteString("error", "egg"); return; }
         if (IsList(sav, toBox))
         {
             if (box != toBox && Held(sav, toBox) >= Room(sav, toBox)) { w.WriteString("error", "full"); return; }
         }
+        else if (toSlot >= Room(sav, toBox)) { w.WriteString("error", "full"); return; }
         else if (At(sav, toBox, toSlot).Species != 0) { w.WriteString("error", "occupied"); return; }
         Take(sav, box, slot);
         if (IsList(sav, toBox)) toSlot = Held(sav, toBox);
-        Set(sav, pk, toBox, toSlot, (box < 0) != (toBox < 0));
+        Set(sav, pk, toBox, toSlot, Crossing(box, toBox));
         w.WriteNumber("slot", toSlot);
         w.WriteBoolean("ok", true);
     });
@@ -579,9 +656,10 @@ public static partial class Engine
         var a = At(sav, box, slot);
         var b = At(sav, toBox, toSlot);
         if (a.Species == 0 || b.Species == 0) { w.WriteString("error", "empty"); return; }
-        if (box < 0 && toBox < 0) { sav.SwapPartySlots(slot, toSlot); w.WriteBoolean("ok", true); return; }
+        if (box == PartyBox && toBox == PartyBox) { sav.SwapPartySlots(slot, toSlot); w.WriteBoolean("ok", true); return; }
         if (Strands(sav, box, slot, b) || Strands(sav, toBox, toSlot, a)) { w.WriteString("error", "last"); return; }
-        var crossing = (box < 0) != (toBox < 0);
+        if ((box == DaycareBox && b.IsEgg) || (toBox == DaycareBox && a.IsEgg)) { w.WriteString("error", "egg"); return; }
+        var crossing = Crossing(box, toBox);
         Set(sav, b, box, slot, crossing);
         Set(sav, a, toBox, toSlot, crossing);
         w.WriteBoolean("ok", true);
@@ -708,8 +786,7 @@ public static partial class Engine
 
     private static void Place(SaveFile sav, int box, int slot, PKM pk)
     {
-        if (box < 0) sav.SetPartySlotAtIndex(pk, slot, Arriving);
-        else sav.SetBoxSlotAtIndex(pk, box, slot, Arriving);
+        Write(sav, pk, box, slot, Arriving);
     }
 
     private const ushort Everstone = 229;
@@ -1005,10 +1082,9 @@ public static partial class Engine
             if (name.Length == 0) pk.ClearNickname();
             else pk.SetNickname(name);
         }
-        if (box < 0 || pk.PartyStatsPresent) pk.ResetPartyStats();
+        if (box == PartyBox || pk.PartyStatsPresent) pk.ResetPartyStats();
         pk.RefreshChecksum();
-        if (box < 0) sav.SetPartySlotAtIndex(pk, slot, EntityImportSettings.Verbatim);
-        else sav.SetBoxSlotAtIndex(pk, box, slot, EntityImportSettings.Verbatim);
+        Write(sav, pk, box, slot, EntityImportSettings.Verbatim);
         w.WritePropertyName("pokemon");
         Summary(w, At(sav, box, slot), false);
     });

@@ -33,18 +33,26 @@ The rest of the Pokémon page is `docs/plans/games-pokemon.md`'s.
 - **An egg waiting shows as a slot of its own after the daycare's,** an
   egg's picture saying the daycare has one, and is collected in the game,
   not from the page, because the games make the egg as it is collected
-  and making it here would be a second way that could go wrong. The
-  egg's pane names the species it will hatch as, worked out from its
-  parents; its stats are made by the game as it is collected, so none
-  are shown.
+  and making it here would be a second way that could go wrong. It is
+  shown and not picked, its title naming the species it will hatch as,
+  worked out from its parents; its stats are made by the game as it is
+  collected, so none are shown.
 - **A Pokémon in the daycare is picked and shown in the Pokémon's pane as
   any other,** with its level as the save holds it.
-- **Moving a Pokémon in and out is a later build than showing it,**
-  because showing it writes nothing and a write needs its own proof on
-  copies of real saves.
+- **The daycare is box -2 to the engine,** as the party is -1, so a
+  Pokémon moves in and out by the calls that move one between the party
+  and a box, readied as the games ready one into or out of the party.
 - **A Pokémon moves in and out by dragging, as between the party and a
   box,** and the move waits for Save like any other; Save lists it as
   "Into the daycare" or "Out of the daycare".
+- **A game's daycare takes moves on its save in use only once it is
+  proved,** `DAYCARE_PROVED` in `games/pokemon/app.js`, as trades are; on
+  a card, which is a copy, every game's daycare takes them, and that is
+  how a game is proved.
+- **Save tells a Pokémon apart by the engine's key,** its bytes as a box
+  keeps them with its names, because its battle stats differ between the
+  party and a box and the daycare, and a Pokémon that only moved is
+  listed as moved.
 - **The party keeps a Pokémon that is not an egg,** so the last one cannot
   be put in the daycare, as in the games.
 - **A Pokémon taken out of the daycare gains the experience it earned
@@ -73,10 +81,6 @@ The rest of the Pokémon page is `docs/plans/games-pokemon.md`'s.
 
 ## Tasks
 
-- [ ] Add `DaycarePut` and `DaycareTake` to `Engine.cs`, putting a Pokémon
-  in an empty daycare slot and taking one out to a party or box slot,
-  readied as the games ready it.
-- [ ] Drag a Pokémon in and out, waiting for Save and listed by it.
 - [ ] Give a Pokémon taken out its experience, with the dialog saying how
   much and the level reached, its new moves offered in turn and its
   evolution by level with Stop, through new `Engine.cs` calls; check the
@@ -84,6 +88,6 @@ The rest of the Pokémon page is `docs/plans/games-pokemon.md`'s.
   generation.
 - [ ] Name the species an egg waiting will hatch as.
 - [ ] Lay out the daycare on a phone, once the desktop layout is done.
-- [ ] Write a daycare change to a copy of a real save of each listed game,
-  read it back, and play on from it in its emulator, before that game's
-  daycare writes are offered.
+- [ ] Prove each listed game's daycare: on a card of it, move a Pokémon in
+  and another out, Save, put the card in use, and play on from it in its
+  emulator; then add the game to `DAYCARE_PROVED`.

@@ -30,12 +30,15 @@
    Pokémon with `legal` and, where it is not, `why`, a reason a line, each
    move named; `detail` is the rest of a Pokémon's facts, its nature,
    ability, item, trainer, where it was met and its moves; `read` is a
-   Pokémon's bytes, empty for an empty slot, and `make` the bytes of a
+   Pokémon's bytes, empty for an empty slot; `key` tells a Pokémon apart
+   wherever it moves in the save, its battle stats left out, and `keyOf`
+   the same of bytes `read` gave; `make` the bytes of a
    Pokémon of a species as the save's game could give it, empty where it
    gives none; `daycare` lists the save's daycares, none for a game
    without one, each its `slots`, a Pokémon `{ pokemon, facts }` or an
-   empty one null, and whether an `egg` waits; a box under zero is the party
-   to every call that takes a box, a list of six with no gaps; `clear`
+   empty one null, and whether an `egg` waits; box -1 is the party
+   to every call that takes a box, a list of six with no gaps, and box -2
+   the first daycare, whose slots an egg does not go in; `clear`
    empties a slot; `preview` says how bytes from another game would arrive,
    `put` puts them in an empty slot, converted by the games' own route, and
    says the `slot`, and `replace` puts them in place of the Pokémon in a
@@ -103,6 +106,8 @@
     daycare: () => JSON.parse(E.Daycare(id)).daycares,
     detail: (box, slot) => JSON.parse(E.Detail(id, box, slot)),
     read: (box, slot) => E.Read(id, box, slot),
+    key: (box, slot) => E.Key(id, box, slot),
+    keyOf: (bytes, context) => E.KeyOfBytes(bytes, context),
     make: species => E.Make(id, species),
     clear: (box, slot) => JSON.parse(E.Clear(id, box, slot)),
     preview: (bytes, context) => JSON.parse(E.Preview(id, bytes, context)),

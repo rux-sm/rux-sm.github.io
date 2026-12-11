@@ -9,7 +9,8 @@
 // Pokémon edited, a bag changed, an event gift received, a Pokémon made
 // from a Showdown set and carried as a file, the trainer and the Pokédex
 // changed, where a game gives a species, a living dex's slots and the slot
-// a Pokémon takes, a trainer card, a game's daycares, a trade between two saves as the games trade, a move
+// a Pokémon takes, a trainer card, a game's daycares and a Pokémon moved
+// in and out of one keeping its key, a trade between two saves as the games trade, a move
 // it cannot learn named in
 // its reasons, whether a game's
 // boxes take names, a save written and read back the same,
@@ -34,6 +35,7 @@ const check = (name, ok, got) => {
 };
 const J = text => JSON.parse(text);
 const PARTY = -1;
+const DAYCARE = -2;
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 // A game of each generation the page reads, the context PKHeX gives its
@@ -87,6 +89,24 @@ for (const [game, gen, context] of GAMES) {
   r = J(E.Swap(h, PARTY, 0, 2, info.list ? 0 : 7));
   check(`${game}: party and box swap`, r.ok, r);
   check(`${game}: an empty slot is not cleared`, J(E.Clear(h, 3, 0)).error === 'empty');
+
+  // Into the daycare and out again, as its bytes are; the party's last
+  // stays, and there is no slot past the daycare's own.
+  const inBox = info.list ? 0 : 7;
+  check(`${game}: the party's last stays out of the daycare`, J(E.Move(h, PARTY, 0, DAYCARE, 0)).error === 'last');
+  check(`${game}: no daycare slot past its own`, J(E.Move(h, 2, inBox, DAYCARE, 2)).error === 'full');
+  const kept = E.Read(h, 2, inBox);
+  r = J(E.Move(h, 2, inBox, DAYCARE, 0));
+  const held = J(E.Daycare(h)).daycares[0].slots[0];
+  check(`${game}: box to daycare`, r.ok && held?.pokemon?.species === species && same(E.Read(h, DAYCARE, 0), kept) && !E.Read(h, 2, inBox).length, r);
+  check(`${game}: not on a taken daycare slot`, J(E.Move(h, PARTY, 0, DAYCARE, 0)).error === 'occupied' || J(E.Move(h, PARTY, 0, DAYCARE, 0)).error === 'last');
+  r = J(E.Move(h, DAYCARE, 0, PARTY, 5));
+  check(`${game}: daycare to party, with its battle stats`, r.ok && J(E.Party(h)).slots.length === 2 && E.Read(h, PARTY, 1).slice(stored).some(x => x !== 0) && J(E.Daycare(h)).daycares[0].slots[0] === null, r);
+  const known = E.Key(h, PARTY, 1);
+  check(`${game}: its key is its bytes' key`, known && known === E.KeyOfBytes(E.Read(h, PARTY, 1), info.context));
+  r = J(E.Move(h, PARTY, 1, DAYCARE, 0));
+  check(`${game}: its key the same in the daycare as in the party`, E.Key(h, DAYCARE, 0) === known);
+  check(`${game}: party to daycare`, r.ok && J(E.Party(h)).slots.length === 1 && J(E.Daycare(h)).daycares[0].slots[0]?.pokemon?.species === species, r);
 }
 
 // THE BANK'S MOVE: a Pokémon's bytes and the context of its game, as the
@@ -375,6 +395,7 @@ for (const [game, gen] of [['B2', 5], ['BD', 8]]) {
     for (let slot = 0; slot < (box === PARTY ? 6 : x.slots); slot++) all &&= same(E.Read(h, box, slot), E.Read(again, box, slot));
   }
   check(`${game}: every slot the same bytes`, all);
+  check(`${game}: the same daycare`, E.Daycare(h) === E.Daycare(again) && J(E.Daycare(again)).daycares[0].slots[0] !== null);
   check(`${game}: the same bag`, E.Bag(h) === E.Bag(again));
   check(`${game}: the same trainer`, E.Trainer(h) === E.Trainer(again));
   check(`${game}: the same Pokédex`, E.Dex(h) === E.Dex(again));

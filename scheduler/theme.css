@@ -323,7 +323,7 @@
 /* apple-light's Layer 02 is the board's own white, so a trip that is back,
    with no edge in a theme whose bars wear none, takes the layer's accent
    grey and its hover instead, the step up the other themes' Layer 02 is. */
-[data-theme="apple-light"] .scheduler-bar.scheduler-bar--back:not(.scheduler-bar--road) {
+[data-theme="apple-light"] .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled):not(.scheduler-bar--road) {
   --scheduler-bg: var(--rux-layer-accent-01);
   --scheduler-hover: var(--rux-layer-accent-hover-01);
 }
@@ -1442,7 +1442,7 @@
    writing. At the lowest weight, so the selection, the same trip's ring
    and focus draw over it. A grey trip, in Carbon's grey, keeps none, nor
    does a trip that is back, which has given its hue up. */
-:where([data-theme="rux-100"]) .scheduler-bar:where(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--purple, .scheduler-bar--green, .scheduler-bar--teal):where(:not(.scheduler-bar--back:not(.scheduler-bar--road))) {
+:where([data-theme="rux-100"]) .scheduler-bar:where(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--purple, .scheduler-bar--green, .scheduler-bar--teal):where(:not(:is(.scheduler-bar--back, .scheduler-bar--cancelled):not(.scheduler-bar--road))) {
   outline: 1px solid var(--scheduler-border);
   outline-offset: -1px;
 }

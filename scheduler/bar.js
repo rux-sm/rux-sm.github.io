@@ -223,6 +223,16 @@
     alertTo(m, tone ?? 'warning', words, count ?? 0);
     return m;
   };
+  /* A cancelled trip's mark where a trip still to come wears its alert:
+     a tag as small as an alert's, the glyph the Cancel trip item wears in
+     the error alert's red, since the row's head already says it in words.
+     It opens nothing. */
+  const cancelledTag = () => {
+    const m = el('span', 'rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__cancelled');
+    m.title = 'Cancelled';
+    m.append(svgUse('#m-dangerous', '16', '0 0 32 32'));
+    return m;
+  };
   /* A TRIP THAT IS BACK SAYS HOW IT CLOSED where a trip still to come wears
      its alert, which it never does, each mark in Carbon's status form: its
      money first, Paid in green once it is paid in full or Carbon's warning
@@ -609,7 +619,7 @@
     const facts = { leg: leg.key, needs, misfits, apart, overSeated, emptySeats, partnerUnconfirmed, driverAlerts, tells };
 
     // One structured list feeds the alert tag and the card's Alerts group.
-    facts.problems = placeholder ? [] : problemsOf(trip, facts);
+    facts.problems = placeholder || trip.cancelled_at ? [] : problemsOf(trip, facts);
     /* A later bus wears only its own problems, a bus that does not fit, a
        driver to tell or a partner to confirm; the trip's are on its first
        bus, and every bus's card lists them all. */
@@ -642,6 +652,11 @@
     bar.dataset.tripId = trip.id;
     // A trip that is back stays where it is on the board; close-out.js says when.
     if (window.SchedulerCloseOut.isBack(trip)) bar.classList.add('scheduler-bar--back');
+    /* A CANCELLED TRIP, on the Cancelled row, is drawn as a trip that is
+       back is, read and not worked: a red Cancelled tag in its alert's place,
+       its reason where its drivers would be, and no card, menu or drag. */
+    const cancelled = !!trip.cancelled_at;
+    if (cancelled) { bar.classList.add('scheduler-bar--cancelled'); bar.dataset.cancelled = ''; }
     // The leg by its key, week.js's, and its number; `leg` is the old word it mirrors, if any.
     bar.dataset.legKey = leg.key ?? leg.leg;
     bar.dataset.legNumber = leg.number ?? 1;
@@ -685,7 +700,7 @@
     const alert = tone ? alertMark(tone, problems.map(a => a.words).join(' · '), problems.length) : null;
     // A trip that is back raises no alert, and says how it closed in the alert's place.
     const isDone = window.SchedulerCloseOut.isBack(trip) && !window.SchedulerBilling.placeholder(trip);
-    const closed = alert ? null : closeMarks(window.SchedulerCloseOut.report(trip));
+    const closed = cancelled ? cancelledTag() : alert ? null : closeMarks(window.SchedulerCloseOut.report(trip));
     const destName = el('span', null, placeName(trip.destination) || 'No destination');
     /* The destination row holds the destination and the leg's tags on the
        left, and on the right the faces of whoever else has it, which
@@ -702,7 +717,8 @@
     const chatMark = (cls, size, words) => {
       const chat = el('button', cls);
       chat.type = 'button';
-      chat.dataset.cardOpener = '';
+      // A cancelled trip's card does not open: its editor has what it says.
+      if (!cancelled) chat.dataset.cardOpener = '';
       chat.setAttribute('aria-expanded', 'false');
       chat.setAttribute('aria-label', chatSaid);
       chat.append(svgUse('#m-chat', size, '0 0 32 32'));
@@ -813,7 +829,8 @@
     // The crew in role order, the partner covering the bus, or what the bar needs before it can have one.
     const crew = assign ? crewOf(trip, assign, driversById, statuses, { riders: true }).filter(c => !(placeholder && c.needed)) : [];
     const partner = isCovered(assign) ? board.partnersById?.get(assign.partner_id) ?? null : null;
-    const crewBox = el('span', 'scheduler-bar__crew', assign || placeholder ? null : 'Needs a bus');
+    const crewBox = el('span', 'scheduler-bar__crew', cancelled ? (trip.cancellation_reason || 'No reason was written.')
+      : assign || placeholder ? null : 'Needs a bus');
     /* A leg is due from today to the end of the stretch the office staffs:
        it has not finished, and it starts before that stretch ends. */
     const due = staffingDue(leg);
@@ -830,6 +847,7 @@
       trip.destination || 'No destination', trip.customer, kind, count > 1 ? `${count} buses` : null,
       place.fromPrev ? 'continues from the previous week' : null,
       place.toNext ? 'continues into the next week' : null,
+      cancelled ? `cancelled: ${trip.cancellation_reason || 'no reason was written'}` : null,
       trip.confirmed === false ? 'unconfirmed' : null,
       ...crew.map(crewText),
       isCovered(assign) ? partnerText(assign, partner) : null,

@@ -515,7 +515,7 @@
 .scheduler-week:not([data-bar-rows="6"]) .scheduler-row-head__insp-word { display: none; }
 /* On one row the number and its dot, and "No bus" on one line. */
 .scheduler-week[data-bar-rows="1"] .scheduler-row-head__dot { display: block; }
-.scheduler-week[data-bar-rows="1"] .scheduler-row--unassigned .scheduler-row-head__num { white-space: nowrap; }
+.scheduler-week[data-bar-rows="1"] :is(.scheduler-row--unassigned, .scheduler-row--cancelled) .scheduler-row-head__num { white-space: nowrap; }
 /* Below the last row the board's own sheet carries the column's rule on to its foot,
    on the head's own pixel, inside the strip's edge the heads leave
    unpainted, drawn in the pane's background so it stays put as the board
@@ -848,8 +848,9 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-row-head:has(button.scheduler-row-head__num:focus-visible) { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
 
 /* THE UNASSIGNED ROW stands on the same surface as every bus's row; only
-   its label, "No bus" in italic, says no bus fills it. */
-.scheduler-row--unassigned .scheduler-row-head__num {
+   its label, "No bus" in italic, says no bus fills it. The Cancelled row
+   under it is labelled the same way. */
+:is(.scheduler-row--unassigned, .scheduler-row--cancelled) .scheduler-row-head__num {
   /* Always two lines, "No" over "bus", so the label is no wider than the bus
      numbers, centred as they are. */
   white-space: pre-line;
@@ -861,6 +862,8 @@ button.scheduler-row-head__num:focus { outline: none; }
   line-height: var(--rux-helper-text-01-line-height);
   letter-spacing: var(--rux-helper-text-01-letter-spacing);
 }
+/* Cancelled is one word, wider than a phone's column, so it breaks there at its hyphen, Can- over celled, as No bus does. */
+.scheduler-row--cancelled .scheduler-row-head__num { white-space: normal; hyphens: manual; }
 /* A partner's row is a row of coaches as a bus's is, on the bus rows'
    surface, headed with the partner's name in the number's type, on as many
    lines as it takes, a long word broken in the phone's narrow column. */
@@ -993,9 +996,9 @@ button.scheduler-row-head__num:focus { outline: none; }
    row how many buses a trip still wants in the days of the board's label,
    the bus with its alert and the figure in the state's type, in
    amber. A view of one row shows the name alone. */
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row--unassigned .scheduler-row-head__num { white-space: normal; font-style: normal; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll :is(.scheduler-row--partner, .scheduler-row--unassigned) .scheduler-row-head__top { grid-row: 1 / -2; align-items: flex-start; block-size: auto; min-block-size: 0; overflow: hidden; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll :is(.scheduler-row--partner, .scheduler-row--unassigned) .scheduler-row-head__num {
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll :is(.scheduler-row--unassigned, .scheduler-row--cancelled) .scheduler-row-head__num { white-space: normal; font-style: normal; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll :is(.scheduler-row--partner, .scheduler-row--unassigned, .scheduler-row--cancelled) .scheduler-row-head__top { grid-row: 1 / -2; align-items: flex-start; block-size: auto; min-block-size: 0; overflow: hidden; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll :is(.scheduler-row--partner, .scheduler-row--unassigned, .scheduler-row--cancelled) .scheduler-row-head__num {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 1;
@@ -1007,6 +1010,14 @@ button.scheduler-row-head__num:focus { outline: none; }
   letter-spacing: var(--rux-heading-compact-01-letter-spacing);
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll:is([data-bar-rows="6"], [data-bar-rows="5"], [data-bar-rows="4"]) .scheduler-row--partner .scheduler-row-head__num { -webkit-line-clamp: 3; }
+/* Cancelled is wider than the bus numbers' column, so it is set a size
+   smaller, in Label 01 at the heading's weight, and takes the head's end
+   padding as well, which holds it on one line. */
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row--cancelled .scheduler-row-head__top { margin-inline-end: calc(-1 * var(--rux-spacing-03)); }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row--cancelled .scheduler-row-head__num {
+  font-size: var(--rux-label-01-font-size);
+  letter-spacing: var(--rux-label-01-letter-spacing);
+}
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__partner { grid-row: -2; align-self: end; display: block; color: var(--rux-text-secondary); }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__partner svg { display: block; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__open:not([hidden]) { grid-row: -2; align-self: end; display: flex; align-items: center; gap: var(--rux-spacing-01); color: var(--scheduler-head-low); }
@@ -1017,7 +1028,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   line-height: var(--scheduler-row-h);
   letter-spacing: var(--rux-heading-compact-01-letter-spacing);
 }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="1"] :is(.scheduler-row--partner, .scheduler-row--unassigned) .scheduler-row-head__top { grid-row: 1; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="1"] :is(.scheduler-row--partner, .scheduler-row--unassigned, .scheduler-row--cancelled) .scheduler-row-head__top { grid-row: 1; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="1"] :is(.scheduler-row-head__partner, .scheduler-row-head__open:not([hidden])) { display: none; }
 /* WHILE THE BUS HAS A MARK, ITS ALERT ENDS THE NUMBER'S LINE, at least 8px
    after the number, as a bar's alert ends its destination's line and a
@@ -1487,10 +1498,11 @@ button.scheduler-row-head__num:focus { outline: none; }
    the trips still to come carry the colour and one that is back is still
    read whole, at 4.5 to 1, and still opens. Carbon's disabled and read-only
    states both say it can no longer be worked, and a trip that is back still
-   takes its close-out. Its lines take their ink from the token rather than a
+   takes its close-out. A cancelled trip, on the Cancelled row, is drawn the
+   same, read and not worked. Its lines take their ink from the token rather than a
    fade, so none is dimmed twice, and a hue's own track ink goes with the
    hue. A bus still on its live line keeps that line's look until it ends. */
-.scheduler-bar.scheduler-bar--back:not(.scheduler-bar--road) {
+.scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled):not(.scheduler-bar--road) {
   --scheduler-bg: var(--rux-layer-02);
   --scheduler-hover: var(--rux-layer-hover-02);
   --scheduler-fg: var(--rux-text-secondary);
@@ -1499,11 +1511,11 @@ button.scheduler-row-head__num:focus { outline: none; }
   --scheduler-border: var(--rux-border-tile);
   --scheduler-tail: initial;
 }
-.scheduler-bar.scheduler-bar--back:not(.scheduler-bar--road) .scheduler-bar__dest { color: var(--rux-text-primary); }
+.scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled):not(.scheduler-bar--road) .scheduler-bar__dest { color: var(--rux-text-primary); }
 /* Its tags stand after the destination in the destination's ink, since the
    secondary on its own 20% fill over Layer 02 falls under 4.5 to 1. */
-.scheduler-bar.scheduler-bar--back:not(.scheduler-bar--road) .scheduler-bar__tag { --scheduler-ink-strong: var(--rux-text-primary); }
-.scheduler-bar.scheduler-bar--back:not(.scheduler-bar--road) :is(.scheduler-bar__client, .scheduler-bar__contact,
+.scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled):not(.scheduler-bar--road) .scheduler-bar__tag { --scheduler-ink-strong: var(--rux-text-primary); }
+.scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled):not(.scheduler-bar--road) :is(.scheduler-bar__client, .scheduler-bar__contact,
   .scheduler-bar__age, .scheduler-bar__ref, .scheduler-bar__ampm, .scheduler-bar__none) {
   color: var(--rux-text-secondary);
   opacity: 1;
@@ -1822,7 +1834,8 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-bar__update > .scheduler-bar__run,
 .scheduler-bar__drivers > :is(.scheduler-bar__crew, .scheduler-road__who) { overflow: clip; overflow-clip-margin: var(--rux-spacing-03); }
 .scheduler-bar__alert > svg { flex: none; inline-size: 16px; block-size: 16px; }
-.scheduler-bar__alert--error > svg { color: var(--rux-status-red); }
+.scheduler-bar__alert--error > svg,
+.scheduler-bar__cancelled > svg { color: var(--rux-status-red); }
 .scheduler-bar__alert--warning > svg { color: var(--scheduler-footer-warning); }
 /* The row's first part gives way by app.css's general rule; the icon never
    does, so the words are what a long update cuts. */

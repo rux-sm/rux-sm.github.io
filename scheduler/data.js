@@ -199,6 +199,10 @@
   const { crewName, hhmm, setAt, updateStamp } = Bar;
 
   const UNASSIGNED = ' unassigned';
+  /* The row of the cancelled trips, under No bus, drawn only while the
+     toolbar's Cancelled is on, which `view.cancelled` keeps. */
+  const CANCELLED = ' cancelled';
+  let showCancelled = false;
   // The row of the buses partners cover, between the fleet and the unassigned row.
   // A partner's row, by the partner's id.
   const partnerRowId = id => ` partner:${id}`;
@@ -634,8 +638,11 @@
      weeks is read, a split trip by its pickup too, and one long over is not.
      `ends` is that test, an embed that returns nothing. A cancelled trip
      stays in the table but is not on the schedule. */
-  const tripsIn = win => client.from('trips').select(`${TRIP_COLUMNS},ends:trip_legs!inner()`).is('cancelled_at', null)
+  const legsIn = (query, win) => query
     .lte('start_date', win.hi).or(`end_date.gte.${win.ended},start_date.gte.${win.ended}`, { referencedTable: 'ends' });
+  const tripsIn = win => legsIn(client.from('trips').select(`${TRIP_COLUMNS},ends:trip_legs!inner()`).is('cancelled_at', null), win);
+  // The cancelled ones, by the same days, for the Cancelled row.
+  const cancelledIn = win => legsIn(client.from('trips').select(`${TRIP_COLUMNS},ends:trip_legs!inner()`).not('cancelled_at', 'is', null), win);
   const outOfServiceIn = win => client.from('bus_out_of_service').select('bus_id,start_date,end_date,reason')
     .lte('start_date', win.hi).gte('end_date', iso(win.from)).then(rowsOf);
   // Overlap, not containment: a driver away across the whole fortnight has
@@ -743,13 +750,15 @@
     const win = windowOf(weekStart, lastShown(weekStart), reach);
     // The Activity line says Loading trips... while the board reads.
     const done = window.SchedulerActivity?.begin('trips');
-    let trips, oos, timeOff, statuses;
+    let trips, oos, timeOff, statuses, cancelled;
     try {
-      [, trips, oos, timeOff] = await withTimeout(Promise.all([
+      [, trips, oos, timeOff, cancelled] = await withTimeout(Promise.all([
         readLists([...listsOwed]),
         tripsIn(win).order('start_date').then(rowsOf),
         outOfServiceIn(win),
         timeOffIn(win),
+        // Only while the Cancelled row is on, so the board reads no more with it off.
+        showCancelled ? cancelledIn(win).order('start_date').then(rowsOf) : null,
       ]));
       statuses = statusMap(await statusesOf(trips));
     } catch (e) {
@@ -757,7 +766,7 @@
       throw e;
     }
     done?.();
-    const data = { ...lists, trips, oos, timeOff, statuses, weekStart, weekEnd: win.weekEnd, reach };
+    const data = { ...lists, trips, oos, timeOff, statuses, cancelled, weekStart, weekEnd: win.weekEnd, reach };
     carryMoves(data, mine);
     return data;
   }
@@ -773,18 +782,21 @@
     const mine = ++readsBegun;
     const ids = [...tripIds];
     const win = windowOf(base.weekStart, base.weekEnd, base.reach ?? NEAR_DAYS);
-    const [, rows, oos, timeOff] = await withTimeout(Promise.all([
+    const [, rows, oos, timeOff, gone] = await withTimeout(Promise.all([
       readLists(names),
       ids.length ? tripsIn(win).in('id', ids).then(rowsOf) : [],
       windows ? outOfServiceIn(win) : base.oos,
       windows ? timeOffIn(win) : base.timeOff,
+      // A trip cancelled or brought back moves between the two lists.
+      ids.length && base.cancelled ? cancelledIn(win).in('id', ids).then(rowsOf) : [],
     ]));
     const fresh = statusMap(await statusesOf(rows));
     const statuses = new Map([...base.statuses].filter(([key]) => !tripIds.has(key.split(':')[0])));
     for (const [key, row] of fresh) statuses.set(key, row);
     const trips = base.trips.filter(t => !tripIds.has(String(t.id))).concat(rows)
       .sort((x, y) => String(x.start_date).localeCompare(String(y.start_date)));
-    const data = { ...base, ...lists, trips, oos, timeOff, statuses };
+    const cancelled = base.cancelled ? base.cancelled.filter(t => !tripIds.has(String(t.id))).concat(gone) : base.cancelled;
+    const data = { ...base, ...lists, trips, oos, timeOff, statuses, cancelled };
     carryMoves(data, mine, tripIds);
     return data;
   }
@@ -1224,6 +1236,13 @@
         if (place) for (let i = filled; i < (leg.count || 1); i++) push(UNASSIGNED, { trip, leg, assign: null, place, slot: i });
       }
     }
+    // A cancelled trip has no buses: one bar a leg, on its first route's days.
+    if (showCancelled) for (const trip of data.cancelled ?? []) {
+      for (const leg of rangesOf(trip)) {
+        const place = leg.routeNumber === 1 ? clip(leg.from, leg.to, weekStart, weekEnd) : null;
+        if (place) push(CANCELLED, { trip, leg, assign: null, place, slot: 0 });
+      }
+    }
 
     /* Rows: every bus, so the rows stay the same whatever is read and
        wherever the strip goes, and a trip on a retired bus is visible rather
@@ -1244,6 +1263,7 @@
       rows.push({ id: partnerRowId(p.id), bus: null, partner: p, empty: !tracks.has(partnerRowId(p.id)) });
     }
     rows.push({ id: UNASSIGNED, bus: null, empty: !tracks.has(UNASSIGNED) });
+    if (showCancelled) rows.push({ id: CANCELLED, bus: null, cancelled: true, empty: !tracks.has(CANCELLED) });
     /* Which of its leg's buses a bar is, counted down the board, so the
        topmost is the leg's first bus and bar.js tells the rest apart. */
     const nth = new Map();
@@ -1368,7 +1388,7 @@
     // What the panel reads when a bar is clicked: the bar carries ids, not
     // objects, and re-fetching a trip already in hand would be a round trip
     // for nothing.
-    panelIndex = { trips: new Map(trips.map(t => [t.id, t])), buses: busesById, driversById, statuses,
+    panelIndex = { trips: tripIndex(data), buses: busesById, driversById, statuses,
                    contacts: lists.contacts, customers: lists.customers, locations: lists.locations };
 
     forgetOwed();
@@ -1406,7 +1426,8 @@
     for (const r of rows) {
       const bars = tracks.get(r.id) ?? [];
       if (bars.length) assignLanes(bars);
-      const rowEl = el('div', 'scheduler-row' + (r.id === UNASSIGNED ? ' scheduler-row--unassigned' : r.partner ? ' scheduler-row--partner' : ''));
+      const rowEl = el('div', 'scheduler-row' + (r.id === UNASSIGNED ? ' scheduler-row--unassigned' : r.partner ? ' scheduler-row--partner'
+        : r.cancelled ? ' scheduler-row--cancelled' : ''));
       if (r.empty) rowEl.hidden = true;
 
       /* The head is the bus number, its marks and the bus's own state, which
@@ -1444,7 +1465,7 @@
         tip.append(trigger, pop);
         top.append(tip, BusHead.alertEl());
       } else {
-        top.append(el('div', 'scheduler-row-head__num', r.partner ? r.partner.name : 'No\nbus'));
+        top.append(el('div', 'scheduler-row-head__num', r.partner ? r.partner.name : r.cancelled ? 'Can\u00adcelled' : 'No\nbus'));
       }
       // A partner's tile carries the partner's mark at its foot, which the head's title says in words.
       if (r.partner) {
@@ -1458,7 +1479,9 @@
         head.dataset.unassigned = '';
         head.appendChild(openEl());
       }
-      if (!r.bus) head.title = r.partner ? `${r.partner.name}, a partner covering buses with its own coach and driver` : 'Trips with no bus yet';
+      if (!r.bus) head.title = r.partner ? `${r.partner.name}, a partner covering buses with its own coach and driver`
+        : r.cancelled ? 'Cancelled trips, which open to be read' : 'Trips with no bus yet';
+      if (r.cancelled) head.dataset.cancelled = '';
       if (r.bus) {
         head.title = [
           vehicleName(r.bus),
@@ -1477,18 +1500,19 @@
       const track = el('div', 'scheduler-track');
       if (r.bus) track.dataset.busId = r.bus.id;
       else if (r.partner) track.dataset.partner = String(r.partner.id);
+      else if (r.cancelled) track.dataset.cancelled = 'true';
       else track.dataset.unassigned = 'true';
       if (r.bus && r.bus.status !== 'active') track.dataset.retired = '';
       for (const w of windows) track.appendChild(oosEl(w, clip(w.start_date, w.end_date, weekStart, weekEnd)));
       const items = rowItems(bars, r.bus ? yardGaps(bars) : [], { driversById, busesById, statuses });
       /* A row starts with the fewest lanes it takes, which `fitLanesInView`
          grows for the trips in view once the strip is placed. */
-      const least = track.dataset.retired != null || track.dataset.unassigned || track.dataset.partner ? 0 : 1;
+      const least = track.dataset.retired != null || track.dataset.unassigned || track.dataset.partner || track.dataset.cancelled ? 0 : 1;
       track.style.setProperty('--scheduler-lanes', least);
       stripRows.push({ track, head, bus: r.bus, unassigned: r.id === UNASSIGNED, items, least, windows });
 
       rowEl.append(head, track);
-      sectionOf(r.id === UNASSIGNED ? 'unassigned' : r.partner ? 'partner' : `type:${r.type}`).appendChild(rowEl);
+      sectionOf(r.id === UNASSIGNED ? 'unassigned' : r.partner ? 'partner' : r.cancelled ? 'cancelled' : `type:${r.type}`).appendChild(rowEl);
     }
 
     // The editor keeps its trip across a render. Its opener becomes the new bar
@@ -1583,7 +1607,7 @@
      drawn board rather than the data, because what is drawn near the view
      is exactly the days being asked about. */
   function inTheWay(track, start, span) {
-    if (track.dataset.unassigned || track.dataset.partner) return null;
+    if (track.dataset.unassigned || track.dataset.partner || track.dataset.cancelled) return null;
     for (const other of track.querySelectorAll('.scheduler-bar')) {
       if (overlaps(start, span, +other.dataset.start, +other.dataset.span)) return other;
     }
@@ -1860,8 +1884,8 @@
   function swapStrip(data, [sameFrom, sameTo]) {
     const days = viewDays();
     const laid = layOutBoard(data, stripStart, stripEnd);
-    const laidRow = r => (r.id === UNASSIGNED || r.partner ? r.id : String(r.id));
-    const drawnRow = row => (row.track.dataset.unassigned ? UNASSIGNED : row.track.dataset.partner ? partnerRowId(row.track.dataset.partner) : row.track.dataset.busId);
+    const laidRow = r => (r.id === UNASSIGNED || r.id === CANCELLED || r.partner ? r.id : String(r.id));
+    const drawnRow = row => (row.track.dataset.unassigned ? UNASSIGNED : row.track.dataset.cancelled ? CANCELLED : row.track.dataset.partner ? partnerRowId(row.track.dataset.partner) : row.track.dataset.busId);
     if (laid.rows.length !== stripRows.length || laid.rows.some((r, i) => laidRow(r) !== drawnRow(stripRows[i]))) return false;
     // A live read since the strip was drawn changed nothing in it, but the standing rules read the payload in hand.
     if (data !== stripData) { boardNearby = { trips: data.trips, off: data.timeOff, oos: data.oos }; boardPartners = laid.partnersById; standingOf.clear(); }
@@ -1888,12 +1912,12 @@
       row.track.querySelectorAll(':scope > .scheduler-oos').forEach(node => node.remove());
       row.track.prepend(...row.windows.map(w => oosEl(w, clip(w.start_date, w.end_date, stripStart, stripEnd))));
       const rowEl = row.track.parentElement;
-      if ((r.id === UNASSIGNED || r.partner) && rowEl.hidden !== !!r.empty) rowEl.hidden = !!r.empty;
+      if ((r.id === UNASSIGNED || r.id === CANCELLED || r.partner) && rowEl.hidden !== !!r.empty) rowEl.hidden = !!r.empty;
     });
     // A bar the new layout moved or no longer has goes, and is drawn again as it comes near.
     for (const item of kept.values()) item.el.remove();
     stripData = data;
-    panelIndex = { trips: new Map(data.trips.map(t => [t.id, t])), buses: laid.busesById, driversById: laid.driversById, statuses: data.statuses,
+    panelIndex = { trips: tripIndex(data), buses: laid.busesById, driversById: laid.driversById, statuses: data.statuses,
                    contacts: lists.contacts, customers: lists.customers, locations: lists.locations };
     if (selectedRef && !selected.isConnected) findBar(selectedRef)?.setAttribute('aria-current', 'true');
     if (!panelEl.hidden && panelArgs?.ref) panelOpener = findBar(panelArgs.ref);
@@ -2216,7 +2240,7 @@
     /* The trip open in the editor is locked on the board, and so is a trip
        that is back. A bus a partner covers is taken back on the Assign tab,
        where its partner is let go first. */
-    if (isEditorTrip(bar) || bar.classList.contains('scheduler-bar--back') || bar.dataset.partnerId) return null;
+    if (isEditorTrip(bar) || bar.classList.contains('scheduler-bar--back') || bar.dataset.partnerId || bar.dataset.cancelled != null) return null;
     // One bar at a time. A bar that is saving takes no pointer, in app.css; this is for a finger already down on it.
     if (barsInHand || heldMoves.get(bar.dataset.assignmentId)?.saving) return null;
     const keys = !down;
@@ -2259,7 +2283,7 @@
         unassignedRow.dataset.opened = 'true';
       }
       // A partner's row takes no drop: a partner is given a bus on the Assign tab.
-      tracks = [...gridEl.querySelectorAll('.scheduler-track:not([data-partner])')];
+      tracks = [...gridEl.querySelectorAll('.scheduler-track:not([data-partner], [data-cancelled])')];
       /* The press's rise comes off the bar at once, with no settle, so the
          bar is measured at its own size; the copy takes the rise over. */
       const pressed = bar.classList.contains('scheduler-bar--pressed');
@@ -2483,6 +2507,10 @@
   // The most trips a search lists. One more is fetched, so the count can say
   // "More than 50 trips match" without claiming a total it did not count.
   const SEARCH_CAP = 50;
+  // The trips a bar opens in the editor, by id: the week's, and the Cancelled row's while it shows.
+  function tripIndex(data) {
+    return new Map([...data.trips, ...(showCancelled ? data.cancelled ?? [] : [])].map(t => [t.id, t]));
+  }
   let panelIndex = { trips: new Map(), buses: new Map(), driversById: new Map(), statuses: new Map(), contacts: [], customers: [], locations: [] };
   let panelOpener = null;
   const panelDetails = document.getElementById('scheduler-panel-details');
@@ -4834,7 +4862,7 @@
   };
   gridEl?.addEventListener('dragover', e => {
     if (!carriesFiles(e) || !client) return;
-    const bar = e.target.closest?.('.scheduler-bar[data-trip-id]');
+    const bar = e.target.closest?.('.scheduler-bar[data-trip-id]:not([data-cancelled])');
     lightBar(bar);
     if (bar) e.preventDefault();
   });
@@ -4842,7 +4870,7 @@
     if (!gridEl.contains(e.relatedTarget)) lightBar(null);
   });
   gridEl?.addEventListener('drop', e => {
-    const bar = carriesFiles(e) && client ? e.target.closest?.('.scheduler-bar[data-trip-id]') : null;
+    const bar = carriesFiles(e) && client ? e.target.closest?.('.scheduler-bar[data-trip-id]:not([data-cancelled])') : null;
     lightBar(null);
     if (!bar) return;
     e.preventDefault();
@@ -13335,7 +13363,7 @@
     if (!barShortcuts) return;
     const docked = !floatingCard();
     // A board set aside behind a panel in front of it has no trip to point at.
-    const none = !bar?.dataset.tripId || menuHidesCard || gridEl.querySelector('.scheduler-bar--dragging')
+    const none = !bar?.dataset.tripId || bar.dataset.cancelled != null || menuHidesCard || gridEl.querySelector('.scheduler-bar--dragging')
       || !!schEl.closest('[inert]') || barKey(bar) === cardAwayFor
       || (!docked && !cardAsked(bar));
     barShortcuts.hidden = none;
@@ -14623,7 +14651,7 @@
      `sunday` is the key it replaced, still written beside it so a tab running
      the older script reads a Sunday start. */
   const view = { client: true, contact: true, time: true, update: true, drivers: true, weekStart: 'monday', sunday: false,
-    yard: false, grayConfirmed: false, activity: false, motion: reducedMotion.matches ? 'calm' : 'full', railSort: 'priority' };
+    yard: false, grayConfirmed: false, activity: false, cancelled: false, motion: reducedMotion.matches ? 'calm' : 'full', railSort: 'priority' };
   const { VIEW_KEY } = window.SchedulerWeek;
   /* Compact is the rows' own switches set to view.js's compact set, the
      destination, the times and the drivers, about half a bar's height; it is
@@ -14637,7 +14665,7 @@
 
   try {
     const saved = JSON.parse(localStorage.getItem(VIEW_KEY) || '{}');
-    for (const k of [...VIEW_ROWS, 'yard', 'grayConfirmed', 'activity']) if (typeof saved[k] === 'boolean') view[k] = saved[k];
+    for (const k of [...VIEW_ROWS, 'yard', 'grayConfirmed', 'activity', 'cancelled']) if (typeof saved[k] === 'boolean') view[k] = saved[k];
     if (MOTIONS.includes(saved.motion)) view.motion = saved.motion;
     if (['priority', 'name', 'left'].includes(saved.railSort)) view.railSort = saved.railSort;
     view.weekStart = window.SchedulerWeek.weekStartOf(saved);
@@ -14645,6 +14673,26 @@
   // Set before `cursor` is first computed below, because `firstDayOf` reads it
   // and the first week drawn must honour a saved start.
   weekStart = view.weekStart;
+  showCancelled = view.cancelled;
+
+  /* CANCELLED, the toolbar's toggle for the row of cancelled trips under No
+     bus, off until pressed and kept with the view. It is pressed while the
+     row shows, its glyph filled, as the lists' toggles are. Turning it on
+     reads the cancelled trips with the week, so the board is drawn afresh. */
+  const cancelledToggle = document.getElementById('scheduler-cancelled-toggle');
+  function drawCancelledToggle() {
+    if (!cancelledToggle) return;
+    cancelledToggle.setAttribute('aria-pressed', String(showCancelled));
+    cancelledToggle.querySelector('use')?.setAttribute('href', showCancelled ? '#m-dangerous-fill' : '#m-dangerous');
+  }
+  drawCancelledToggle();
+  cancelledToggle?.addEventListener('click', () => {
+    view.cancelled = showCancelled = !showCancelled;
+    try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)); } catch { /* kept for this page only */ }
+    drawCancelledToggle();
+    stripData = null;
+    show();
+  });
 
   const viewMenu = document.getElementById('scheduler-view-menu');
   const viewTrigger = document.getElementById('scheduler-view-trigger');
@@ -15357,7 +15405,7 @@
   // The empty cell's track under a press, or null for a bar, its shortcuts or
   // anywhere off the tracks.
   const cellTrack = target => {
-    const track = target.closest('.scheduler-track');
+    const track = target.closest('.scheduler-track:not([data-cancelled])');
     return !track || target.closest('.scheduler-bar, #scheduler-bar-shortcuts') ? null : track;
   };
 
@@ -15414,6 +15462,8 @@
     if (!bar || !bar.dataset.tripId) return;
     e.preventDefault();
     e.stopPropagation();
+    // A cancelled trip has no menu: it opens to be read, and its editor brings it back.
+    if (bar.dataset.cancelled != null) return;
     // On touch a hold lifts the bar for dragging and can also fire this event,
     // so the menu stays shut while a finger carries a bar.
     if (touchDragging) return;
@@ -20767,7 +20817,9 @@
     const ids = new Set(trips.map(tr => String(tr.id)));
     const answers = [...(data.statuses || new Map())].filter(([key]) => ids.has(key.split(':')[0]))
       .map(([key, row]) => `${key}=${JSON.stringify(row)}`).sort().join(',');
-    return [drawn.join(','), windows(data.oos), windows(data.timeOff), fleet, answers].join('|');
+    // The Cancelled row's trips, while it shows: each by its id and when it was cancelled.
+    const cancelled = showCancelled ? (data.cancelled || []).map(tr => `${tr.id}@${tr.cancelled_at}`).sort().join(',') : '';
+    return [drawn.join(','), windows(data.oos), windows(data.timeOff), fleet, answers, cancelled].join('|');
   };
 
   /* One read at a time, and the last ask always gets its own. A week change or

@@ -2952,6 +2952,14 @@ button.scheduler-row-head__num:focus { outline: none; }
   border-block-start: 1px solid var(--rux-border-subtle-01);
 }
 .scheduler-panel-cancelled[hidden] { display: none; }
+/* Cancelled: and its day at the start of the line, Edit at its end. */
+.scheduler-panel-cancelled__head {
+  min-inline-size: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--rux-spacing-05);
+}
 .scheduler-panel-cancelled__when {
   font-size: var(--rux-heading-compact-01-font-size);
   font-weight: var(--rux-heading-compact-01-font-weight);
@@ -7396,9 +7404,9 @@ html[data-scheduler-takeover] {
   letter-spacing: var(--rux-body-01-letter-spacing);
   overflow-wrap: anywhere;
 }
-/* A LEG'S TILE, grouped under its day. Closed, it is two lines on a grid:
-   the spot time in a column of its own, the place, and what is left at the
-   end; then who it is for under the place. Along its foot, 2px, how much of
+/* A LEG'S TILE, grouped under its day. Closed, it is three lines on a
+   grid: the spot time in a column of its own, the place, and what is left
+   at the end; then who it is for and its booking contact under the place. Along its foot, 2px, how much of
    its prep is done, as a driver tile's hours line is: a driver's warning
    colour while any is left, the success colour once it is ready. */
 .scheduler-departures__days { margin: 0; padding: 0; list-style: none; }
@@ -7451,8 +7459,9 @@ html[data-scheduler-takeover] {
 .scheduler-departures__left { display: inline-flex; align-items: center; gap: var(--rux-spacing-02); color: var(--rux-text-primary); font-size: var(--rux-heading-compact-01-font-size); font-weight: var(--rux-heading-compact-01-font-weight); line-height: var(--rux-heading-compact-01-line-height); font-variant-numeric: tabular-nums; }
 .scheduler-departures__left > svg { flex: none; color: var(--scheduler-head-low); }
 .scheduler-departures__leg--ready .scheduler-departures__left > svg { color: var(--scheduler-mark-success); }
-/* Who it is for, its customer, the booking contact and the trip's number,
-   quiet at the label size under the place, cut short as the place is. */
+/* Who it is for, quiet at the label size under the place, two lines cut
+   short as the place is: its customer and the trip's number, then the
+   booking contact, so a name never breaks across the customer's line. */
 .scheduler-departures__for {
   grid-column: 2 / -1;
   overflow: hidden;
@@ -7548,6 +7557,8 @@ html[data-scheduler-takeover] {
 .scheduler-departures__fold[aria-expanded="true"] > .scheduler-departures__arrow { transform: rotate(180deg); }
 .scheduler-departures__bus { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-03); font-size: var(--rux-heading-compact-02-font-size); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); }
 .scheduler-departures__bus > svg { flex: none; color: var(--rux-icon-secondary); }
+/* The trip's heading stands as a bus's number does, the two blocks' heads alike. */
+.scheduler-departures__top > strong { font-size: var(--rux-heading-compact-02-font-size); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); }
 .scheduler-departures__tag { flex: none; margin: 0; }
 .scheduler-departures__tag > svg { flex: none; margin-inline-end: var(--rux-spacing-02); }
 /* A need still to do that leads somewhere, as a missing fuel card leads to the envelope. */

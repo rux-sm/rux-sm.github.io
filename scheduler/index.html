@@ -706,9 +706,10 @@
            behind this panel and are not read aloud. A status region, so it is
            announced when somebody arrives rather than only being visible. -->
       <p class="scheduler-presence-note" id="scheduler-presence-note" role="status" hidden></p>
-      <!-- THE TABS AND THE LEG SWITCH stand above the form that scrolls, as
-           the board's day band stands above its grid, so the scrollbar starts
-           under them and the leg being edited stays named. Design's
+      <!-- THE TABS AND THE LEG SWITCH stand over the top of the form that
+           scrolls, as the board's day band stands over its grid, so its
+           fields pass behind them and the leg being edited stays named;
+           overrides.css lays the form under them. Design's
            `frame-sticky` with `data-frame-sticky-for` gives the row its fill
            and shadow once the form is scrolled under it. The tabs control
            the panels inside the body through aria-controls, which is how
@@ -766,11 +767,15 @@
            width. Reset drops unsaved edits. Cancel trip is in the head's ⋮,
            away from Save. -->
       <!-- On a cancelled trip, opened to be read, the foot says when it was
-           cancelled, then the reason given, over the action bar, where Close
-           and Bring back, which puts it on the schedule again, stand in Reset's
-           and Save's places. data.js fills and swaps them. -->
+           cancelled, with Edit at its end, which opens the cancel dialog to
+           change the reason, then the reason given, over the action bar, where
+           Close and Bring back, which puts it on the schedule again, stand in
+           Reset's and Save's places. data.js fills and swaps them. -->
       <div class="scheduler-panel-cancelled" id="scheduler-panel-cancelled" role="status" hidden>
-        <span class="scheduler-panel-cancelled__when" id="scheduler-panel-cancelled-when"></span>
+        <div class="scheduler-panel-cancelled__head">
+          <span class="scheduler-panel-cancelled__when" id="scheduler-panel-cancelled-when"></span>
+          <a class="rux--link" href="#" role="button" id="scheduler-panel-cancelled-edit" aria-label="Edit the reason">Edit</a>
+        </div>
         <span class="scheduler-panel-cancelled__reason" id="scheduler-panel-cancelled-reason"></span>
       </div>
       <div class="rux--action-set rux--side-panel__actions-container rux--action-set--row-double rux--action-set--md rux--btn-set" role="presentation">
@@ -1852,6 +1857,9 @@
     </div>
   </div>
 
+  <!-- Cancel trip, asking for the reason; and on a cancelled trip the same
+       dialog changes that reason, which data.js words as Edit the reason, with
+       Save in place of Cancel trip. -->
   <div class="rux--layer-one rux--modal" id="scheduler-cancel-modal" role="presentation">
     <div role="dialog" aria-modal="true" aria-labelledby="scheduler-cancel-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm">
       <div class="rux--modal-header">
@@ -1865,7 +1873,7 @@
       <div class="rux--modal-content">
         <p id="scheduler-cancel-what"></p>
         <p id="scheduler-cancel-tell" hidden></p>
-        <p>It comes off the schedule, and its buses and drivers come off it. Search still finds it, and it can be brought back from there.</p>
+        <p id="scheduler-cancel-off">It comes off the schedule, and its buses and drivers come off it. Search still finds it, and it can be brought back from there.</p>
         <div class="rux--form-item">
           <div class="rux--text-area__label-wrapper">
             <label class="rux--label" for="scheduler-cancel-reason">Reason</label>
@@ -1877,7 +1885,7 @@
         </div>
       </div>
       <div class="rux--modal-footer">
-        <button type="button" class="rux--btn rux--btn--secondary" data-rux-close>Keep it</button>
+        <button type="button" class="rux--btn rux--btn--secondary" id="scheduler-cancel-keep" data-rux-close>Keep it</button>
         <button type="button" class="rux--btn rux--btn--danger" id="scheduler-cancel-confirm" disabled>Cancel trip</button>
       </div>
     </div>

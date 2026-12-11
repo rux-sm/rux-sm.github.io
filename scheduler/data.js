@@ -15736,8 +15736,6 @@
     if (!bar || !bar.dataset.tripId) return;
     e.preventDefault();
     e.stopPropagation();
-    // A cancelled trip has no menu: it opens to be read, and its editor brings it back.
-    if (bar.dataset.cancelled != null) return;
     // On touch a hold lifts the bar for dragging and can also fire this event,
     // so the menu stays shut while a finger carries a bar.
     if (touchDragging) return;
@@ -15948,6 +15946,8 @@
 
   function prepareBarMenu(bar) {
     barMenuFor = bar;
+    // Every item shows again, for what follows to hide what cannot act on this bar.
+    for (const item of barMenu.querySelectorAll(':scope > .rux--menu-item')) item.hidden = false;
     /* The trip's number beside Open trip, as the editor's head carries it,
        so the menu says which trip it acts on, and names the menu to a
        screen reader. */
@@ -15997,6 +15997,7 @@
       bar.dataset.hotelBooked ? 'Mark hotel not booked' : 'Mark hotel booked';
     drawQuickBooksItem(bar);
     drawInvoiceItem(bar);
+    if (bar.dataset.cancelled != null) readOnlyMenu(bar);
     // Call or text rings the card's Needs bell while a driver on this bus is to be told of a change.
     const tells = barFacts.get(bar)?.tells ?? [];
     const due = document.getElementById('scheduler-bar-menu-contacts-due');
@@ -16005,6 +16006,25 @@
     tidyRules(barMenu);
     // A driver's rule before Change driver goes where Change driver is hidden.
     for (const sub of barMenu.querySelectorAll('[data-crew-part] > .rux--menu')) tidyRules(sub);
+  }
+
+  /* A CANCELLED TRIP'S MENU only reads: the trip, in its read-only editor, and
+     what it already has, its quote, its papers, its invoice and its email
+     thread, with the forms, the team chat and its history. Nothing that writes
+     to it is shown, an upload or Add included; its editor brings it back. */
+  const CANCELLED_READS = ['open', 'quote', 'itinerary', 'po', 'contract', 'invoice', 'thread', 'forms', 'chat', 'history'];
+  function readOnlyMenu(bar) {
+    const trip = panelIndex.trips.get(bar.dataset.tripId);
+    const has = {
+      itinerary: !!bar.dataset.itineraryId,
+      invoice: !!trip && !!qbInvoiceOf(trip),
+      thread: !!barThreadUrl(bar),
+    };
+    for (const [name, label] of Object.entries(BAR_PAPERS)) has[name] = !!trip && !!barPaperOf(trip, label);
+    for (const item of barMenu.querySelectorAll(':scope > .rux--menu-item')) {
+      const name = item.id.replace('scheduler-bar-menu-', '');
+      if (!CANCELLED_READS.includes(name) || has[name] === false) item.hidden = true;
+    }
   }
 
   /* A rule parts two groups, so one with nothing shown before it, after it,
@@ -20292,27 +20312,90 @@
     // The editor's own trip may be on another week than the one on screen.
     const trip = panelIndex.trips.get(tripId) ?? (panelArgs?.trip?.id === tripId ? panelArgs.trip : null);
     cancelling = tripId;
+    rewording = null;
     document.getElementById('scheduler-cancel-what').textContent =
       `${trip?.destination || 'This trip'}${trip?.customer ? ` for ${trip.customer}` : ''}.`;
     const names = driverNames(trip?.trip_assignments);
     const tell = document.getElementById('scheduler-cancel-tell');
     if (tell) { tell.hidden = !names.length; tell.textContent = names.length ? `Tell ${listed(names)}.` : ''; }
-    document.getElementById('scheduler-cancel-reason').value = '';
-    document.getElementById('scheduler-cancel-confirm').disabled = true;
+    wordCancelModal(false, '');
     window.Rux?.modal?.open?.('scheduler-cancel-modal');
   }
 
+  /* The cancel dialog asks for a reason to cancel, or, `rewording`, changes
+     a cancelled trip's reason: then it says nothing of buses and drivers, and
+     Save stands for Cancel trip. The box starts with `reason`, and the button
+     waits for one. */
+  function wordCancelModal(rewording, reason) {
+    document.getElementById('scheduler-cancel-h').textContent = rewording ? 'Edit the reason' : 'Cancel this trip?';
+    document.getElementById('scheduler-cancel-off').hidden = rewording;
+    if (rewording) document.getElementById('scheduler-cancel-tell').hidden = true;
+    document.getElementById('scheduler-cancel-keep').textContent = rewording ? 'Cancel' : 'Keep it';
+    const go = document.getElementById('scheduler-cancel-confirm');
+    go.textContent = rewording ? 'Save' : 'Cancel trip';
+    go.classList.toggle('rux--btn--danger', !rewording);
+    go.classList.toggle('rux--btn--primary', rewording);
+    document.getElementById('scheduler-cancel-reason').value = reason;
+    go.disabled = !reason.trim();
+  }
+
   let cancelling = null;
+  // The cancelled trip whose reason the dialog is changing, or null.
+  let rewording = null;
+
+  /* Edit on a cancelled trip's foot: the dialog, with the reason it has. */
+  document.getElementById('scheduler-panel-cancelled-edit')?.addEventListener('click', e => {
+    e.preventDefault();
+    const trip = editing?.cancelled ? panelArgs?.trip : null;
+    if (!trip) return;
+    cancelling = null;
+    rewording = trip;
+    document.getElementById('scheduler-cancel-what').textContent =
+      `${trip.destination || 'This trip'}${trip.customer ? ` for ${trip.customer}` : ''}.`;
+    wordCancelModal(true, editing.cancelled.reason || '');
+    window.Rux?.modal?.open?.('scheduler-cancel-modal');
+  });
+
+  /* Save writes the reason alone: the trip stays cancelled on its day, its
+     buses and drivers are not touched again and nobody is told. History
+     keeps the change, and the foot and the bar say the new reason. */
+  async function saveReason(trip, reason) {
+    window.Rux?.modal?.close?.('scheduler-cancel-modal');
+    const before = trip.cancellation_reason ?? '';
+    if (reason === before) return;
+    toast('working', 'Saving the reason…');
+    try {
+      const { error } = await withTimeout(client.from('trips')
+        .update({ cancellation_reason: reason }).eq('id', trip.id).then(r => r));
+      if (error) throw new Error(error.message);
+      recordHistory(trip.id, 'updated', [{ field: 'cancellation_reason', label: 'Cancellation reason', before: before || 'None', after: reason }]);
+      trip.cancellation_reason = reason;
+      if (editing?.cancelled && panelArgs?.trip?.id === trip.id) {
+        editing.cancelled.reason = reason;
+        drawCancelled();
+      }
+      toast('success', 'Reason saved');
+      await show();
+    } catch (err) {
+      toast('error', `The reason was not saved. ${err.message}`);
+    }
+  }
 
   document.getElementById('scheduler-cancel-reason')?.addEventListener('input', e => {
     document.getElementById('scheduler-cancel-confirm').disabled = !e.target.value.trim();
   });
 
   document.getElementById('scheduler-cancel-confirm')?.addEventListener('click', async () => {
-    const id = cancelling;
-    if (!id) return;
     const reason = document.getElementById('scheduler-cancel-reason').value.trim();
     if (!reason) return;
+    if (rewording) {
+      const trip = rewording;
+      rewording = null;
+      await saveReason(trip, reason);
+      return;
+    }
+    const id = cancelling;
+    if (!id) return;
     window.Rux?.modal?.close?.('scheduler-cancel-modal');
     cancelling = null;
     // The trip's days, for the customers waiting on them, read before it leaves the board.

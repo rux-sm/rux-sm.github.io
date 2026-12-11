@@ -539,13 +539,13 @@
   }
 
   /* A leg, as a tile of its day around an item of Design's accordion, whose
-     script opens and shuts it. The heading is the closed leg, two lines.
+     script opens and shuts it. The heading is the closed leg, three lines.
      The first is its spot time, in a column of its own, since a day is read
      down its times, with −1 where the bus leaves the evening before, or a
      dash where its stops have no time; then its place; then what is left, a
-     warning and the count, or a tick once it is ready. The second, under
-     the place, is who it is for, its customer and the booking contact, and
-     the trip's number. Under both, along the tile's foot, how much of its
+     warning and the count, or a tick once it is ready. Under the place,
+     who it is for: its customer and the trip's number, then the booking
+     contact on a line of its own. Under them, along the tile's foot, how much of its
      prep is done. Open, a split trip says which leg first. A ready leg
      reads quiet, so the legs still to prep stand out. */
   function legItem(page) {
@@ -579,14 +579,18 @@
     left.append(svgUse(page.left ? '#i-warning--alt--filled' : MARKS.done));
     if (page.left) left.append(el('span', 'rux--visually-hidden', 'Left to prep: '), `${page.left}`);
     else left.append(el('span', 'rux--visually-hidden', 'Ready'));
-    const booker = page.trip.contacts?.name || page.trip.booking_contact_name;
-    const whom = el('span', 'scheduler-departures__for');
-    whom.append([page.trip.customer || 'No customer', booker].filter(Boolean).join(DOT));
+    const whom = el('span', 'scheduler-departures__for', page.trip.customer || 'No customer');
     if (page.trip.trip_ref) {
       whom.append(DOT);
       whom.append(el('span', 'rux--visually-hidden', 'Trip '), `#${page.trip.trip_ref}`);
     }
     title.append(when, what, left, whom);
+    const booker = page.trip.contacts?.name || page.trip.booking_contact_name;
+    if (booker) {
+      const by = el('span', 'scheduler-departures__for', booker);
+      by.prepend(el('span', 'rux--visually-hidden', 'Booked by '));
+      title.appendChild(by);
+    }
     heading.append(title);
     const wrapper = el('div', 'rux--accordion__wrapper');
     const content = el('div', 'rux--accordion__content scheduler-departures__page');

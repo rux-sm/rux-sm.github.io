@@ -36,6 +36,8 @@ The customer's real time, once it comes, replaces the estimate and its mark.
 - **The printed sheets say it too.** The driver's Route sheet prints
   "about 9:30 PM", the Detailed sheet prints "~9:30 PM est.", and the quote
   prints "TBD", because the customer is not shown the office's guess.
+- **A driver's text and phone page say "about 9:30 PM",** because the
+  driver plans the day around it.
 - **The connector reads and drafts the mark.** `get_trip` gives each stop's
   estimate marks. `draft_trip_change`'s `stop_changes` take
   `arrive_estimated` and `leave_estimated`, so Claude can propose estimates
@@ -50,9 +52,7 @@ The customer's real time, once it comes, replaces the estimate and its mark.
 
 ## Questions
 
-1. **Driver's text and phone page.** Should a driver's text also say
-   "about 9:30 PM", or leave the time out until it is confirmed?
-2. **Office reminder.** Should a trip with estimates show on the to-do list
+1. **Office reminder.** Should a trip with estimates show on the to-do list
    a few days before it leaves, to ask the customer for the real times?
 
 ## Tasks
@@ -68,11 +68,12 @@ The customer's real time, once it comes, replaces the estimate and its mark.
 - [ ] Print "about" on the driver's Route sheet, "~ est." on the Detailed
       sheet and "TBD" on the quote, in `scheduler/print.js` and
       `scheduler/trip-sheet.js`.
-- [ ] Answer question 1 in `scheduler/driver-text.js` and the driver's page.
+- [ ] Say "about" before an estimate in `scheduler/driver-text.js` and the
+      driver's page.
 - [ ] Add the marks to `get_trip` and `stop_changes` in
       `scheduler/connector/`, rebuild with `npm run build`, and redeploy the
       connector.
-- [ ] Add the to-do reminder, if question 2 asks for it.
+- [ ] Add the to-do reminder, if question 1 asks for it.
 - [ ] Rewrite the TBD lines in `.claude/skills/trips/rules.md`, and the Route
       tab's rows of `scheduler/docs/screen-inventory.md` and
       `scheduler/docs/database-inventory.md`.

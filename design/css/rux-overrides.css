@@ -131,6 +131,35 @@
 .rux--empty-state[hidden],
 .rux--side-panel[hidden] { display: none; }
 
+/* A SIDE PANEL'S CONTENT STAYS INSIDE IT. The panel's grid column takes a
+   zero minimum, because an `auto` column grows to fit a line that does not
+   wrap and would carry it past the panel's edge. The collapsed title, which
+   shows once the panel scrolls, is one line held to the title's width and
+   ends in an ellipsis; it is absolutely positioned, so otherwise it grows
+   with its text and widens the page unseen. */
+.rux--side-panel { grid-template-columns: minmax(0, 1fr); }
+.rux--side-panel .rux--side-panel__collapsed-title-text {
+  inset-inline: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A DISABLED BUTTON IN A PANEL'S ACTION BAR IS ONE WHOLE BLOCK. In a dark
+   theme Carbon paints its fill and its border in the same see-through grey,
+   so the edge where they overlap paints darker and the button reads a pixel
+   smaller on every side than an enabled one beside it. */
+.rux--side-panel__actions-container .rux--btn:disabled { border-color: transparent; }
+
+/* AN UPLOADED-FILE LIST HOLDING NO FILE TAKES NO ROOM. Carbon keeps its 8px
+   top margin while it is empty, which leaves a gap under whatever sits
+   above it. */
+.rux--file-container:empty { display: none; }
+
+/* A PHOTO FILLS ITS ROUND AVATAR. Carbon's sized photos stretch the image to
+   the box, which squashes a photo that is not square. */
+.rux--user-avatar__photo { object-fit: cover; }
+
 /* A HIDDEN MENU ITEM OR RULE MUST NOT RENDER, the same rule again. An app
    hides the items that cannot act on what the menu was opened on, and the
    rule left between two empty groups, and Carbon's `.rux--menu-item

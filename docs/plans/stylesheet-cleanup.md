@@ -42,9 +42,6 @@ None open.
 
 ## Tasks
 
-- [ ] Move the Scheduler's generic Carbon fixes to Design: the side
-  panel's grid and title ellipsis, the avatar's fit, the empty file
-  container and the disabled action button's border.
 - [ ] Move the Scheduler's colours and per-theme rules to
   `scheduler/theme.css` (in `app.css` the Gray 110 team panel and Geist's
   logo; in `overrides.css` the status fills, today's tab fill and the

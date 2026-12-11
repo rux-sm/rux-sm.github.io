@@ -2746,7 +2746,9 @@ button.scheduler-row-head__num:focus { outline: none; }
 }
 /* THE CHAT PILL, on the destination row while the update row is off: the
    alert tag's pill and fill round the chat glyph alone, a circle the
-   pill's height with the glyph at its centre, 8px before the alert. */
+   pill's height with the glyph at its centre at 12px, the leg's tags'
+   icon size, since an outline glyph at 16px would touch the circle's
+   edge; 8px before the alert. */
 .scheduler-bar .scheduler-bar__chat--tag {
   --scheduler-mark-fill: color-mix(in srgb, var(--scheduler-ink-strong) 32%, transparent);
   box-sizing: border-box;
@@ -2758,7 +2760,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   border-radius: 1rem;
   background-color: color-mix(in srgb, var(--scheduler-ink-strong) 20%, transparent);
 }
-.scheduler-bar__chat--tag > svg { flex: none; inline-size: 16px; block-size: 16px; }
+.scheduler-bar__chat--tag > svg { flex: none; inline-size: 12px; block-size: 12px; }
 /* The name, and the trip's pill after it, take the row's spare room, so
    the faces and the alert sit at the end. */
 .scheduler-bar__dest { justify-content: flex-start; }

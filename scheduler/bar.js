@@ -691,21 +691,21 @@
     const legs = window.SchedulerWeek.legsOf(trip).length;
     /* Updates' chat mark, which the update row leads. While the view menu
        turns that row off, the same mark stands in a pill before the alert,
-       on every bar, since it is also how an update is added; app.css shows
-       one of the two. */
+       on every bar, since it is also how an update is added, its glyph
+       12px as the leg's tags' are; app.css shows one of the two. */
     const latest = updatesOf(trip)[0] ?? null;
     const chatSaid = `Updates: ${latest ? `${updateStamp(latest)}. ${latest.body}` : 'No updates yet'}`;
-    const chatMark = cls => {
+    const chatMark = (cls, size) => {
       const chat = el('button', cls);
       chat.type = 'button';
       chat.dataset.cardOpener = '';
       chat.setAttribute('aria-expanded', 'false');
       chat.setAttribute('aria-label', chatSaid);
-      chat.append(svgUse('#m-chat', '16', '0 0 32 32'));
+      chat.append(svgUse('#m-chat', size, '0 0 32 32'));
       return chat;
     };
     addRow(bar, 'scheduler-bar__dest', destName, tagsEl({ kind, number: leg.number ?? 1, legs, split, count }),
-      chatMark('rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__chat scheduler-bar__chat--tag'), alert ?? closed);
+      chatMark('rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__chat scheduler-bar__chat--tag', '12'), alert ?? closed);
     // The words in a run, which spans the trip's length; see app.css's row widths.
     const runOf = (...parts) => {
       const run = el('span', 'scheduler-bar__run');
@@ -794,7 +794,7 @@
        below it, and is the button that opens Updates, as the alert tag
        opens Alerts. The rest of the row is the trip's, so a press there
        selects it. */
-    updateRow.appendChild(runOf(chatMark('scheduler-bar__lead scheduler-bar__chat'), age, news));
+    updateRow.appendChild(runOf(chatMark('scheduler-bar__lead scheduler-bar__chat', '16'), age, news));
     bar.appendChild(updateRow);
     const road = bar.dataset.busId ? window.SchedulerRoad.span(leg) : null;
     if (road) [bar.dataset.roadFrom, bar.dataset.roadTo] = road;

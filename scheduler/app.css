@@ -1638,6 +1638,9 @@ button.scheduler-row-head__num:focus { outline: none; }
    they read on every trip colour and in every theme. They never give way;
    the destination before them does. */
 .scheduler-bar__tags { flex: none; display: inline-flex; align-items: center; gap: var(--rux-spacing-02); }
+/* Which bus of the leg a bar is, at the drivers row's end, never gives
+   way; the crew before it does. */
+.scheduler-bar__order { flex: none; }
 .scheduler-bar__tag {
   gap: var(--rux-spacing-01);
   min-inline-size: 0;

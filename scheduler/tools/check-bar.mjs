@@ -194,9 +194,9 @@ expect('one way wears its arrow in a tag after the destination', drawn('trip-bar
 expect('a split\'s drop-off points down and its pickup up, its arrows saying which leg without a number; a round trip of one leg wears none',
   [...drawn('trip-bar', 'Drop-off and pickup'), ...drawn('trip-bar', 'Colours').slice(0, 1)].map(b => [kindOf(b), text(b, '.scheduler-bar__tag-word')]),
   [[['#m-download', 'Drop-off'], null], [['#m-upload', 'Pickup'], null], [null, null]]);
-expect('three buses: counted in a tag, and the third needs a bus',
-  drawn('trip-bar', 'More than one bus').map(b => [text(b, '.scheduler-bar__tags > .scheduler-bar__count'), text(b, '.scheduler-bar__crew')]),
-  [['3', 'Marco'], ['3', 'Lena'], ['3', 'Needs a bus']]);
+expect('three buses: each says which it is at the drivers row\'s end, in the Assign tab\'s order, and the third needs a bus',
+  drawn('trip-bar', 'More than one bus').map(b => [text(b, '.scheduler-bar__drivers > .scheduler-bar__order'), b.querySelector('.scheduler-bar__order')?.getAttribute('aria-label'), text(b, '.scheduler-bar__crew'), !!b.querySelector('.scheduler-bar__dest .scheduler-bar__order')]),
+  [['1/3', 'Bus 1 of 3, the lead', 'Marco', false], ['2/3', 'Bus 2 of 3', 'Lena', false], ['3/3', 'Bus 3 of 3', 'Needs a bus', false]]);
 expect('three routes: each bar\'s route name follows the customer\'s, the destination stands alone',
   drawn('trip-bar', 'More than one route').map(b => [text(b, '.scheduler-bar__dest > :first-child'), [...b.querySelector('.scheduler-bar__client .scheduler-bar__run').childNodes].map(n => n.textContent)]),
   [['San Antonio', ['Riverbend School District', 'Riverbend HS']], ['San Antonio', ['Riverbend School District', 'Oakmont HS']], ['San Antonio', ['Riverbend School District', 'Westlake HS']]]);

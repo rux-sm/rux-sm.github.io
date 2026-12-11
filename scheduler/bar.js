@@ -162,10 +162,10 @@
 
   /* THE TAGS AFTER THE DESTINATION, Carbon's small tags, say how the leg
      runs: its arrow, the way the bus goes, on a one-way trip and each leg
-     of a split; which leg it is, as `2 of 3`, on a trip of more than one
-     leg that is not a split, whose arrow already says it; and the bus icon
-     with the leg's bus count on a leg of more than one bus. Each names
-     itself in its tooltip and its label, and none opens anything. */
+     of a split; and which leg it is, as `2 of 3`, on a trip of more than one
+     leg that is not a split, whose arrow already says it. Each names
+     itself in its tooltip and its label, and none opens anything. Which
+     bus of the leg a bar is, is the drivers row's, `orderTag`. */
   const KINDS = {
     'one way': { icon: '#m-arrow_forward', word: 'One way' },
     'drop-off': { icon: '#m-download', word: 'Drop-off' },
@@ -180,17 +180,31 @@
     if (words) tag.append(el('span', 'scheduler-bar__tag-word', words));
     return tag;
   };
-  const tagsEl = ({ kind, number, legs, split, count }) => {
+  const tagsEl = ({ kind, number, legs, split }) => {
     const { icon, word } = kind ? KINDS[kind] : { icon: null, word: null };
     const which = legs > 1 && !split ? `${number} of ${legs}` : null;
     const tags = [
       icon || which ? tagEl('scheduler-bar__kind', icon, which, [which && `Leg ${which}`, word].filter(Boolean).join(' · ')) : null,
-      count > 1 ? tagEl('scheduler-bar__count', '#m-directions_bus', String(count), `${count} buses`) : null,
     ].filter(Boolean);
     if (!tags.length) return null;
     const box = el('span', 'scheduler-bar__tags');
     box.append(...tags);
     return box;
+  };
+  /* WHICH BUS OF THE LEG A BAR IS, at the drivers row's end on a leg of
+     more than one bus: the bus icon and `1/3`, its place in the order the
+     Assign tab lists the leg's vehicles, route by route, so the first is the
+     lead and reordering them there renumbers the bars. A seat still wanting
+     a bus counts after the vehicles there are, by its slot. The leg's count
+     is the whole, or how many vehicles it has where that is more. */
+  const orderTag = (trip, leg, assign, slot) => {
+    const count = leg.count || 1;
+    const vehicles = window.SchedulerWeek.rangesOf(trip).filter(r => r.key === leg.key).flatMap(r => r.vehicles);
+    const of = Math.max(count, vehicles.length);
+    if (of < 2) return null;
+    const at = assign ? vehicles.findIndex(a => a === assign || (a.id != null && a.id === assign.id)) : -1;
+    const n = at >= 0 ? at + 1 : Math.min((slot ?? 0) + 1, of);
+    return tagEl('scheduler-bar__order', '#m-directions_bus', `${n}/${of}`, n === 1 ? `Bus 1 of ${of}, the lead` : `Bus ${n} of ${of}`);
   };
 
   /* THE ALERT TAG, at the end of the destination row: a Carbon small tag
@@ -691,10 +705,7 @@
     const split = SHAPE.isSplit(trip);
     const kind = split ? (SHAPE.isPickup(trip, leg.key) ? 'pickup' : 'drop-off')
       : SHAPE.legOf(trip, leg.key)?.kind === 'one_way' ? 'one way' : null;
-    /* How many buses the leg takes, in its tags on a leg of more than one.
-       Every bus shows the trip's newest update, since the bus column
-       already says which bus a bar is. */
-    const count = leg.count || 1;
+    // Every bus shows the trip's newest update, since the bus column already says which bus a bar is.
 
     const { facts, problems, tone } = factsOf(b, board);
     const alert = tone ? alertMark(tone, problems.map(a => a.words).join(' · '), problems.length) : null;
@@ -725,7 +736,7 @@
       if (words) chat.append(el('span', 'scheduler-bar__tag-word', words));
       return chat;
     };
-    addRow(bar, 'scheduler-bar__dest', destName, tagsEl({ kind, number: leg.number ?? 1, legs, split, count }),
+    addRow(bar, 'scheduler-bar__dest', destName, tagsEl({ kind, number: leg.number ?? 1, legs, split }),
       chatMark('rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__chat scheduler-bar__chat--tag', '12',
         latest ? ageWords(latest.created_at) : null), alert ?? closed);
     // The words in a run, which spans the trip's length; see app.css's row widths.
@@ -841,10 +852,11 @@
     bar.dataset.drivers = crew.filter(c => c.driverId != null).map(c => c.driverId).join(' ');
     // An empty seat, which app.css outlines while a driver is carried.
     if (crew.some(c => c.needed)) bar.dataset.wantsCrew = 'true';
-    addRow(bar, 'scheduler-bar__drivers', crewBox);
+    const busTag = cancelled ? null : orderTag(trip, leg, assign, slot);
+    addRow(bar, 'scheduler-bar__drivers', crewBox, busTag);
 
     bar.setAttribute('aria-label', [
-      trip.destination || 'No destination', trip.customer, kind, count > 1 ? `${count} buses` : null,
+      trip.destination || 'No destination', trip.customer, kind, busTag?.getAttribute('aria-label') ?? null,
       place.fromPrev ? 'continues from the previous week' : null,
       place.toNext ? 'continues into the next week' : null,
       cancelled ? `cancelled: ${trip.cancellation_reason || 'no reason was written'}` : null,

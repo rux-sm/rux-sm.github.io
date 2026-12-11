@@ -277,8 +277,8 @@
     badgeOn(bar, said?.warnings ?? []);
   }
 
-  /* A driver at the wheel the bar does not name, a seat at the drivers
-     row's end. */
+  /* A driver at the wheel the bar does not name, a seat at the end of the
+     drivers row's crew, before which bus of the leg the bar is. */
   function wheelOn(bar, bus, named) {
     const row = bar.querySelector(':scope > .scheduler-bar__drivers');
     row?.querySelector(':scope > .scheduler-road__who')?.remove();
@@ -295,7 +295,7 @@
     who.append(mark, el('span', 'scheduler-crew__name', short(wheel.name)));
     crewOn(who, wheel, null);
     who.title = `${wheel.name}, not on this trip\nSamsara: ${words(wheel)}`;
-    row.appendChild(who);
+    row.insertBefore(who, row.querySelector(':scope > .scheduler-bar__order'));
   }
 
   // What the times row says in their place: No signal and how long, while Samsara hears nothing.

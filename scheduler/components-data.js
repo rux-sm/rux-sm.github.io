@@ -206,7 +206,7 @@
           rows: [row('103', bar(trip({ trip_type: 'one_way', customer: 'Harbor Tours', destination: 'Galveston, TX', buses: [crewed('b103')] })))] },
         { name: 'Drop-off and pickup', note: 'A split trip: a drop-off arrow in a tag on the first leg, a pickup arrow on the second, whose arrows already say which leg each is.', days: 3,
           rows: [row('102', bar(split, { span: 1 }), bar(split, { leg: 'return', start: 2, span: 1 }))] },
-        { name: 'More than one bus', note: 'Each bus is a bar, its tag after the destination counting the leg\'s buses. The first bus down the board carries the trip\'s update and alerts, every other says which bus it is in their place, with only its own alerts; one still without a bus waits in the No bus row.', days: 3,
+        { name: 'More than one bus', note: 'Each bus is a bar, its tag at the drivers row\'s end saying which of the leg\'s buses it is, 1/3, in the Assign tab\'s order, the first the lead. The first bus down the board carries the trip\'s alerts, every other only its own; one still without a bus waits in the No bus row.', days: 3,
           rows: [row('101', bar(three)), row('102', bar(three, { slot: 1 })), row('No bus', bar(three, { slot: 2, assign: null }))] },
         { name: 'More than one route', note: 'A leg whose buses run separate routes: each bar\'s route name follows the customer\'s, and the customer gives way.', days: 3,
           rows: [row('101', bar(schools, { span: 1 })), row('102', bar(schools, { slot: 1, span: 1 })), row('103', bar(schools, { slot: 2, span: 1 }))] },

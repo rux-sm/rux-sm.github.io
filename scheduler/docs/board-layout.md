@@ -62,7 +62,7 @@ destination with a solid triangle pointing back, and the bus tiles cover the
 | 3 | The booking contact, the same |
 | 4 | The times, 12px semibold as every time on the Mac's board is, a pair with its 2px track between them |
 | 5 | The newest update |
-| 6 | The drivers |
+| 6 | The drivers, and at the end of the first day, on a leg of more than one bus, which bus it is, `1/3`, in the leg's tag |
 
 ## The bus tile, on six lines
 

@@ -137,9 +137,6 @@ None open.
 
 ### Reading on upload, and the Read button
 
-- [ ] Once rux has linked his company's key in Settings, read three coming
-      trips' real PO files in Chrome on :8641, compare the number, amount
-      and date with each paper, and Reset, saving nothing.
 - [ ] Write five invented itineraries, with what each should read as: a
       one-day round trip, several days with a hotel, a return past midnight,
       times left TBD, and two endings.

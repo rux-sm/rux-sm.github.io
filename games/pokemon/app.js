@@ -247,6 +247,7 @@
   }
   const holderOf = (k, at) => mons.find(m => m.bank === k.id && indexOf(m) === at);
   let awaited = null;     // the empty living dex slot chosen, `{ bank, at }`, whose Pokémon the pane shows
+  let finding = '';       // the words Find greys every other Pokémon by, lowercased, or none
 
   // WHAT WAITS FOR SAVE, read from the difference. The save's side reads
   // the boxes touched, and is kept until the next change to the save.
@@ -469,10 +470,13 @@
     b.setAttribute('aria-pressed', String(isChosen(side, n)));
     // A bank's Pokémon the open save cannot take is marked at its other corner.
     const stays = side === 'bank' && !goesIn(item);
-    const said = `${nameOf(p)}${p.egg ? '' : `, level ${p.level}`}${p.legal ? '' : ', not accepted by the games'}${stays ? `, cannot go to ${chosen.game}` : ''}${fresh ? ', not saved yet' : ''}`;
+    // While Find has words, a Pokémon they do not match is greyed.
+    const lost = Boolean(finding) && matchOf(finding, p, () => (side === 'bank' ? item.facts?.moves : chosen.open.detail(boxOf(side), n).moves) ?? []) === undefined;
+    const said = `${nameOf(p)}${p.egg ? '' : `, level ${p.level}`}${p.legal ? '' : ', not accepted by the games'}${stays ? `, cannot go to ${chosen.game}` : ''}${lost ? `, not found for “${finding}”` : ''}${fresh ? ', not saved yet' : ''}`;
     b.setAttribute('aria-label', said);
     b.title = said;
     b.classList.toggle('games-pk-slot--stays', stays);
+    b.classList.toggle('games-pk-slot--lost', lost);
     b.append(face(p, () => el('span', 'games-pk-slot__name', nameOf(p))));
     if (!p.legal) { const mark = icon('#i-warning--alt--filled'); mark.setAttribute('class', 'games-pk-slot__mark'); b.append(mark); }
     if (stays) { const mark = icon('#m-block'); mark.setAttribute('class', 'games-pk-slot__mark games-pk-slot__mark--stays'); b.append(mark); }
@@ -554,13 +558,17 @@
     const now = inBank ? bankBox : stop;
     const held = n => (inBank ? [mons.filter(m => m.bank === bank.id && m.box === n).length, BANK_SLOTS]
       : (box => [box.filter(Boolean).length, box.length])(slotsOf(n)));
+    // While Find has words, how many in each box they match.
+    const hits = n => (inBank
+      ? mons.filter(m => m.bank === bank.id && m.box === n && matchOf(finding, m.p, () => m.facts?.moves ?? []) !== undefined).length
+      : slotsOf(n).filter((p, slot) => p && matchOf(finding, p, () => chosen.open.detail(n, slot).moves ?? []) !== undefined).length);
     menu.replaceChildren(...names.map((name, n) => {
       const li = menuItem(menu, name, () => { if (n !== now) (inBank ? toBank : show)(n); });
       li.setAttribute('role', 'menuitemradio');
       li.setAttribute('aria-checked', String(n === now));
       if (n === now) li.firstChild.append(icon('#i-checkmark', 16));
       const [has, of] = held(n);
-      li.append(el('div', 'rux--menu-item__shortcut', `${has} of ${of}`));
+      li.append(el('div', 'rux--menu-item__shortcut', finding ? `${hits(n)} found` : `${has} of ${of}`));
       return li;
     }));
     window.Rux.menu.open(menu, trigger);
@@ -962,6 +970,58 @@
     said = null;
     draw();
   }
+  // SORTING the box shown: its Pokémon packed to its start in the order
+  // chosen, eggs last, as the games' own Sort does; it waits for Save as a
+  // move does. A living dex keeps each Pokémon in its own slot, so it has
+  // no Sort.
+  // Each order's name in the menu, in the bar's words, and its rule.
+  const SORTS = [
+    ['Pokédex number', 'Pokédex number', (a, b) => a.species - b.species || (a.form ?? 0) - (b.form ?? 0) || b.level - a.level],
+    ['Name', 'name', (a, b) => nameOf(a).localeCompare(nameOf(b)) || a.species - b.species],
+    ['Level', 'level', (a, b) => b.level - a.level || a.species - b.species],
+  ];
+  function sortBox(side, [, words, by]) {
+    said = null;
+    const order = shown[side].flatMap((x, slot) => { const p = side === 'bank' ? x?.p : x; return p ? [{ p, slot, x }] : []; })
+      .sort((a, b) => Number(Boolean(a.p.egg)) - Number(Boolean(b.p.egg)) || by(a.p, b.p) || a.slot - b.slot);
+    if (side === 'bank') order.forEach(({ x }, i) => { x.slot = i; });
+    else {
+      if (order.some(o => o.p.locked)) { say(whyNot('locked')); return; }
+      touch(stop);
+      // Where each slot's Pokémon stood before the sort, followed as they move.
+      const now = shown.save.map((p, n) => (p ? n : -1));
+      for (const [i, o] of order.entries()) {
+        const at = now.indexOf(o.slot);
+        if (at === i) continue;
+        const r = now[i] < 0 ? chosen.open.move(stop, at, stop, i) : chosen.open.swap(stop, i, stop, at);
+        if (r.error) { edited(); say(whyNot(r.error, nameOf(o.p))); return; }
+        [now[i], now[at]] = [now[at], now[i]];
+      }
+      edited();
+    }
+    repick(side);
+    said = `${side === 'bank' ? bank.boxes[bankBox] : chosen.info.boxes[stop]} sorted by ${words}.`;
+    draw();
+  }
+  // Sort's item holds its orders as a submenu, Carbon's own, which Design's
+  // menu opens on a hover, a click or the arrow key.
+  function sortItem(menu, side, { off }) {
+    if (off) return menuItem(menu, 'Sort this box', () => {}, { off });
+    const li = el('li', 'rux--menu-item');
+    li.setAttribute('role', 'menuitem');
+    li.setAttribute('aria-haspopup', 'true');
+    li.setAttribute('aria-expanded', 'false');
+    li.tabIndex = 0;
+    const end = el('div', 'rux--menu-item__shortcut');
+    end.append(icon('#i-caret--right', 16));
+    const sub = el('ul', 'rux--menu rux--menu--md');
+    sub.setAttribute('role', 'menu');
+    sub.setAttribute('aria-label', 'Sort by');
+    sub.tabIndex = -1;
+    sub.append(...SORTS.map(sort => menuItem(menu, sort[0], () => sortBox(side, sort))));
+    li.append(el('div', 'rux--menu-item__selection-icon'), el('div', 'rux--menu-item__icon'), el('div', 'rux--menu-item__label', 'Sort this box'), end, sub);
+    return li;
+  }
   function openBoxMenu(side, trigger) {
     const menu = $('games-pk-box-menu');
     if (window.Rux.menu.isOpen(menu) && menu.dataset.side === side) { window.Rux.menu.close(menu); return; }
@@ -970,6 +1030,7 @@
     const empty = !shown[side].some(Boolean);
     const items = side === 'bank' ? [
       menuItem(menu, 'Choose all in this box', () => chooseAll('bank'), { off: empty }),
+      sortItem(menu, 'bank', { off: empty || Boolean(bank.dex) }),
       menuItem(menu, 'Rename this box', () => askName({ title: 'Rename box', label: 'Box name', value: bank.boxes[bankBox], max: 20, done: name => renameBankBox(name) })),
       menuItem(menu, chosen ? `Swap with ${chosen.game}’s box` : 'Swap with a save’s box', swapBoxes, { off: !chosen || Boolean(bank.dex) }),
       ...(bank.dex ? [menuItem(menu, 'Change the living dex switches', () => openKind(bank))] : []),
@@ -977,6 +1038,7 @@
       menuItem(menu, 'Delete this bank', deleteBank, { danger: true, off: banks.length < 2 || mons.some(m => m.bank === bank.id) }),
     ] : [
       menuItem(menu, 'Choose all in this box', () => chooseAll('save'), { off: empty }),
+      sortItem(menu, 'save', { off: empty }),
       menuItem(menu, 'Rename this box', () => askName({ title: 'Rename box', label: 'Box name', value: chosen.info.boxes[stop], max: 16, done: name => renameSaveBox(name) }), { off: !chosen.info.named }),
       menuItem(menu, `Swap with ${bank.name}’s box`, swapBoxes, { off: Boolean(bank.dex) }),
       menuItem(menu, 'Open the bag', openBag),
@@ -1172,7 +1234,15 @@
 
   // FIND: every Pokémon of every save and bank, by its name, its nickname
   // or a move it knows, the moves read the first time a search needs them.
+  // Closed with words that match, the words stay: every box greys the
+  // Pokémon they do not match, as the games' own Search does, each box in
+  // the box list says how many it holds that match, and Find, pressed
+  // while they stay, shows every Pokémon again.
   const MOST = 50;
+  // What of a Pokémon the words match: '' its name or nickname, else the
+  // move it knows that they name, else undefined.
+  const matchOf = (q, p, moves) => (p.name.toLowerCase().includes(q) || nameOf(p).toLowerCase().includes(q) ? ''
+    : moves().find(m => m.toLowerCase().includes(q)));
   let everyone = [];
   function gather() {
     everyone = [];
@@ -1197,10 +1267,8 @@
     if (!q) { list.hidden = true; note.hidden = true; return; }
     const found = [];
     for (const x of everyone) {
-      if (x.p.name.toLowerCase().includes(q) || nameOf(x.p).toLowerCase().includes(q)) { found.push([x, null]); continue; }
-      x.known ??= x.moves();
-      const move = x.known.find(m => m.toLowerCase().includes(q));
-      if (move) found.push([x, move]);
+      const hit = matchOf(q, x.p, () => (x.known ??= x.moves()));
+      if (hit !== undefined) found.push([x, hit || null]);
     }
     for (const [x, move] of found.slice(0, MOST)) {
       const li = el('li', 'rux--contained-list-item rux--contained-list-item--clickable');
@@ -1220,22 +1288,42 @@
         : `${found.length} Pokémon`;
   }
   const findModal = $('games-pk-find-modal');
-  findModal.addEventListener('rux:modal-opened', () => { gather(); drawFound(); $('games-pk-find-input').select(); });
+  const findInput = $('games-pk-find-input');
+  findModal.addEventListener('rux:modal-opened', () => { gather(); drawFound(); findInput.select(); });
+  findModal.addEventListener('rux:modal-closed', () => {
+    const q = findInput.value.trim().toLowerCase();
+    const n = q ? everyone.filter(x => matchOf(q, x.p, () => (x.known ??= x.moves())) !== undefined).length : 0;
+    finding = n ? q : '';
+    if (finding) said = `${n} found for “${q}” in all your saves and banks. Find again shows every Pokémon.`;
+    draw();
+  });
+  $('games-pk-find').addEventListener('click', () => {
+    if (!finding) { window.Rux.modal.open(findModal); return; }
+    finding = '';
+    said = null;
+    findInput.value = '';
+    findInput.dispatchEvent(new Event('input', { bubbles: true }));
+    draw();
+  });
   $('games-pk-find-input').addEventListener('input', drawFound);
   $('games-pk-find-input').addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     const first = $('games-pk-find-list').querySelector('button');
     if (first) { e.preventDefault(); first.click(); }
   });
+  // A Pokémon found is shown and chosen, and the dialog closes after, so
+  // the words stay.
   function goTo(x) {
-    window.Rux.modal.close(findModal);
     said = null;
-    if (x.save) { choose(x.save, x.box, x.slot); return; }
-    bank = x.bank;
-    bankBox = x.box;
-    picked = { side: 'bank', slot: x.slot };
-    group = new Set([x.slot]);
-    draw();
+    if (x.save) choose(x.save, x.box, x.slot);
+    else {
+      bank = x.bank;
+      bankBox = x.box;
+      picked = { side: 'bank', slot: x.slot };
+      group = new Set([x.slot]);
+      draw();
+    }
+    window.Rux.modal.close(findModal);
   }
 
   // THE BAR AT THE FOOT: the save's name over what waits, or its trainer
@@ -1258,6 +1346,11 @@
         : p ? [face(p, () => icon('#m-pets', 20))] : []));
     }
     $('games-foot-logo').classList.toggle('games-pk-foot--awaited', Boolean(waits));
+    const find = $('games-pk-find');
+    find.classList.toggle('rux--btn--selected', Boolean(finding));
+    find.setAttribute('aria-pressed', String(Boolean(finding)));
+    find.title = finding ? 'Show every Pokémon again' : 'Find a Pokémon';
+    find.setAttribute('aria-label', find.title);
     $('games-foot-name').textContent = waits ? slotName(waits) : !p ? (chosen ? titleOf(chosen) : bank.name) : many > 1 ? `${many} chosen` : nameOf(p);
     $('games-foot-by').textContent = said ?? (waits ? `${bank.name} · ${bank.boxes[bankBox]} · not held yet` : p ? whereOf(picked) : '');
     const n = c.lines.length;

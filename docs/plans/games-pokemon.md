@@ -123,6 +123,14 @@ stood being kept first.
   slot waits for, greyed; Save in the middle, saying how many
   changes it writes; and at its end Move, Trade, Duplicate, Release and
   Find. A box's own options are at the end of its head.
+- **Find's words stay after its dialog closes,** greying every Pokémon
+  they do not match in every box, as the games' own Search does, with how
+  many each box holds that match in the box list; Find, pressed while
+  they stay, shows every Pokémon again.
+- **A box sorts by Pokédex number, name or level,** from Sort this box in
+  its options, packed to its start with eggs last, as the games' own Sort
+  does, and waits for Save as a move does. A living dex has no Sort,
+  because each Pokémon keeps its own slot.
 - **Several Pokémon are chosen with ⌘, Ctrl or Shift held,** and move
   together into the empty slots from where they are let go; one let go
   on another swaps with it.

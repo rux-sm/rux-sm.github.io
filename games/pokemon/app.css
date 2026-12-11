@@ -158,6 +158,8 @@ button.games-pk-slot--awaited { cursor: pointer; }
    mark at its top left, as the warning's is at its right. */
 .games-pk-slot__mark--stays { inset-inline: var(--rux-spacing-02) auto; fill: var(--rux-support-error); }
 .games-pk-slot--stays img { opacity: .5; }
+/* A Pokémon Find's words do not match stands faint, its marks with it. */
+.games-pk-slot--lost > * { opacity: .2; }
 .games-pk-slot--new::after { content: ""; position: absolute; inset-block-end: var(--rux-spacing-02); inset-inline-end: var(--rux-spacing-02); inline-size: .375rem; block-size: .375rem; border-radius: 50%; background: var(--rux-border-interactive); }
 @media (prefers-reduced-motion: reduce) { .games-pk-slot { transition: none; } }
 

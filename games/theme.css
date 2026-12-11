@@ -21,15 +21,18 @@
   --games-white: #ffffff;
 }
 /* A CONSOLE'S COLOUR, which the place over its games takes: its maker's,
-   Nintendo's red, PlayStation's blue or Xbox's green, so the colour says
-   whose console it is and the logo says which. Each is as bright as a
-   wide-gamut screen shows, since oklch reaches past sRGB and a narrower
-   screen draws the nearest it has. A dark theme takes it deep enough for
-   the theme's light logo to stand on, a light theme takes the same hue pale
-   enough for its dark one. library.js names a console's own tone, which
-   points at its maker's. */
+   Nintendo's red, PlayStation's blue or Xbox's green, and for Nintendo's
+   handhelds the Atomic Purple of the Game Boy Color's and Advance's shells,
+   leaned toward magenta to stand clear of PlayStation's blue; the colour
+   says whose console it is and what kind, and the logo says which. Each is
+   as bright as a wide-gamut screen shows, since oklch reaches past sRGB and
+   a narrower screen draws the nearest it has. A dark theme takes it deep
+   enough for the theme's light logo to stand on, a light theme takes the
+   same hue pale enough for its dark one. library.js names a console's own
+   tone, which points at its maker's. */
 [data-theme] {
   --games-maker-nintendo: light-dark(oklch(0.8 0.13 27), oklch(0.52 0.25 27));
+  --games-maker-nintendo-handheld: light-dark(oklch(0.8 0.13 305), oklch(0.5 0.24 305));
   --games-maker-sony: light-dark(oklch(0.8 0.13 262), oklch(0.46 0.26 262));
   --games-maker-microsoft: light-dark(oklch(0.8 0.13 145), oklch(0.54 0.24 145));
   --games-tone-nes: var(--games-maker-nintendo);
@@ -39,11 +42,11 @@
   --games-tone-wii: var(--games-maker-nintendo);
   --games-tone-wiiu: var(--games-maker-nintendo);
   --games-tone-switch: var(--games-maker-nintendo);
-  --games-tone-gb: var(--games-maker-nintendo);
-  --games-tone-gbc: var(--games-maker-nintendo);
-  --games-tone-gba: var(--games-maker-nintendo);
-  --games-tone-nds: var(--games-maker-nintendo);
-  --games-tone-n3ds: var(--games-maker-nintendo);
+  --games-tone-gb: var(--games-maker-nintendo-handheld);
+  --games-tone-gbc: var(--games-maker-nintendo-handheld);
+  --games-tone-gba: var(--games-maker-nintendo-handheld);
+  --games-tone-nds: var(--games-maker-nintendo-handheld);
+  --games-tone-n3ds: var(--games-maker-nintendo-handheld);
   --games-tone-psx: var(--games-maker-sony);
   --games-tone-ps2: var(--games-maker-sony);
   --games-tone-xbox: var(--games-maker-microsoft);

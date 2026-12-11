@@ -48,10 +48,6 @@ None open.
   ghost button's text), and the layout rules in `scheduler/theme.css` (the
   four heads, rux-dark's board, Apple's bar, the contacts menu, the today
   blocks) to `scheduler/overrides.css` or `app.css`.
-- [ ] Merge the duplicated rules in `scheduler/theme.css` (the contacts
-  menu twice, the today blocks twice, three repeated region blocks) and
-  the rules there that undo another: the card's tokens and shadow set
-  three times, the close button's corner set per theme and reset.
 - [ ] Gather each Scheduler component's rules in `scheduler/app.css` into
   one place: the trip bar is written in six places, the bus head in four,
   the roster's name in three.

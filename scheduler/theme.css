@@ -608,10 +608,7 @@
   :is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) :is(.scheduler-trip, .scheduler-viewer) .rux--side-panel .rux--btn--md.rux--side-panel__close-button {
     block-size: var(--rux-layout-size-height-md);
     inline-size: var(--rux-layout-size-height-md);
-    border-radius: 6px;
-  }
-  [data-theme="rux-dark"] :is(.scheduler-trip, .scheduler-viewer) .rux--side-panel .rux--btn--md.rux--side-panel__close-button {
-    border-radius: 0;
+    border-radius: var(--frame-radius-control);
   }
   /* apple-light's are capsules, as every button beside them in a head is:
      Design keeps a panel's close and back buttons out of its capsule rule
@@ -1129,16 +1126,16 @@
    the corner for Carbon's. Its hover is the close button's, and open it
    keeps that fill: Carbon turns an open one into a tab joined to its list by
    a strip, and here the list is a rounded menu that floats 4px under it. */
-[data-theme^="apple-"] .scheduler-contacts__menu {
+:is([data-theme^="apple-"], [data-theme="rux-dark"]) .scheduler-contacts__menu {
   inset-block-start: var(--rux-spacing-04);
   inset-inline-end: calc(var(--rux-spacing-04) + 2.25rem + var(--rux-spacing-03));
 }
-[data-theme^="apple-"] .scheduler-contacts__menu .rux--overflow-menu {
-  border-radius: 50%;
+:is([data-theme^="apple-"], [data-theme="rux-dark"]) .scheduler-contacts__menu .rux--overflow-menu {
   block-size: 2.25rem;
   inline-size: 2.25rem;
   min-block-size: 2.25rem;
 }
+[data-theme^="apple-"] .scheduler-contacts__menu .rux--overflow-menu { border-radius: 50%; }
 @media (any-hover: hover) {
   [data-theme^="apple-"] .scheduler-contacts__menu .rux--overflow-menu:hover {
     background-color: var(--rux-layer-hover);
@@ -1157,20 +1154,13 @@
 /* On rux-dark the menu is the close button's twin too: Design rings that
    theme's close as a 36px button with 6px corners 12px clear of the corner,
    so the menu's button is the same ringed button 8px before it, and open
-   it keeps a fill and floats its list 4px under it, by the three rules
-   above that name this theme: Carbon's strip would cover the ring's lower
+   it keeps a fill and floats its list 4px under it, by the rules above that
+   name this theme: Carbon's strip would cover the ring's lower
    edge. Its focus ring is Carbon's outline, drawn inside the border, so the
    border takes the focus colour with it. */
-[data-theme="rux-dark"] .scheduler-contacts__menu {
-  inset-block-start: var(--rux-spacing-04);
-  inset-inline-end: calc(var(--rux-spacing-04) + 2.25rem + var(--rux-spacing-03));
-}
 [data-theme="rux-dark"] .scheduler-contacts__menu .rux--overflow-menu {
   border: 1px solid var(--rux-border-subtle-02);
   border-radius: 0;
-  block-size: 2.25rem;
-  inline-size: 2.25rem;
-  min-block-size: 2.25rem;
 }
 [data-theme="rux-dark"] .scheduler-contacts__menu .rux--overflow-menu:focus-visible {
   border-color: var(--rux-focus);
@@ -1215,20 +1205,22 @@
   color: var(--scheduler-today-ink);
   line-height: 1.5rem;
 }
-[data-theme="rux-dark"] .scheduler-avail__days > .scheduler-avail__day--today {
+:is([data-theme="rux-dark"], [data-theme="rux-100"]) .scheduler-avail__days > .scheduler-avail__day--today {
   display: grid;
   place-items: center;
   background: var(--scheduler-band-surface);
   color: var(--scheduler-today-ink);
 }
-[data-theme="rux-dark"] .scheduler-avail__day--today .scheduler-avail__letter {
+:is([data-theme="rux-dark"], [data-theme="rux-100"]) .scheduler-avail__day--today .scheduler-avail__letter {
   display: grid;
   place-items: center;
+  background: var(--scheduler-today-fill);
+  line-height: 1;
+}
+[data-theme="rux-dark"] .scheduler-avail__day--today .scheduler-avail__letter {
   inline-size: 1.375rem;
   block-size: 1.375rem;
   border-radius: 0;
-  background: var(--scheduler-today-fill);
-  line-height: 1;
 }
 /* Rux 100's menus and calendars are Geist's menu material, Background 1,
    #0a0a0a, in its line, from Design. An open ⋮ or Sort and the open week's name
@@ -1638,18 +1630,8 @@
   background: var(--scheduler-today-fill);
   color: var(--scheduler-today-ink);
 }
-[data-theme="rux-100"] .scheduler-avail__days > .scheduler-avail__day--today {
-  display: grid;
-  place-items: center;
-  background: var(--scheduler-band-surface);
-  color: var(--scheduler-today-ink);
-}
 [data-theme="rux-100"] .scheduler-avail__day--today .scheduler-avail__letter {
-  display: grid;
-  place-items: center;
   inline-size: 1.25rem;
   block-size: 1.25rem;
   border-radius: 50%;
-  background: var(--scheduler-today-fill);
-  line-height: 1;
 }

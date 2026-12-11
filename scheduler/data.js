@@ -3732,12 +3732,10 @@
 
   /* Needs as marks, in the office's order: each its drawing, or its initial
      where it has none, named for a screen reader and on hover, and a need
-     `busRow` lacks in the warning colour. The Assign tab's vehicles and the
-     Route tab's Summary both wear them. */
-  /* With `words`, as the Route Summary has room for, each mark is followed by
-     its name, since a touch screen has no hover to name it. */
-  function needMarks(ids, busRow = null, { words = false } = {}) {
-    const box = el('span', words ? 'scheduler-need-marks scheduler-need-marks--named' : 'scheduler-need-marks');
+     `busRow` lacks in the warning colour, as the Assign tab's vehicles
+     wear them. */
+  function needMarks(ids, busRow = null) {
+    const box = el('span', 'scheduler-need-marks');
     const order = editableNeeds().map(r => r.id);
     for (const id of [...ids].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99))) {
       const name = requirementLabel(id);
@@ -3753,16 +3751,7 @@
       const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
       title.textContent = name;
       if (mark instanceof SVGElement) mark.prepend(title); else mark.title = name;
-      if (words) {
-        // The name says it aloud, so the mark beside it is only drawn.
-        mark.removeAttribute('role');
-        mark.removeAttribute('aria-label');
-        mark.setAttribute('aria-hidden', 'true');
-        if (mark instanceof SVGElement) title.remove(); else mark.removeAttribute('title');
-        const named = el('span', 'scheduler-need-marks__named');
-        named.append(mark, el('span', null, name));
-        box.appendChild(named);
-      } else box.appendChild(mark);
+      box.appendChild(mark);
     }
     return box;
   }
@@ -4191,8 +4180,8 @@
      it redraws too, since its pickers and statuses call here. */
   function drawFleet(focusId) {
     if (!editing?.fleet) return;
-    // The Route tab's Summary says whether a co-driver is still wanted, and wears the vehicles' needs.
-    summaryDrawn?.();
+    // The Route tab says whether a co-driver is still wanted, and offers a fuel card only for our drivers.
+    routeDrawn?.();
     const dups = fleetDuplicates();
     // What the trip needs stays, and keeps any focus in it; the vehicles redraw.
     for (const n of [...panelFleet.children]) if (!n.hasAttribute('data-fleet-needs')) n.remove();
@@ -4357,8 +4346,6 @@
   // The dates may have moved on Details, so choosing the tab reads the clashes again.
   document.addEventListener('rux:tab-selected', e => {
     if (e.detail?.panel === panelFleet) loadFleetClashes();
-    // The hotel may have come or gone with Billing's lines, so the Summary's needs are read again.
-    if (e.detail?.panel === panelRoute) summaryDrawn?.();
   });
 
   /* ── The Files tab ──
@@ -6744,7 +6731,7 @@
       if (error) throw error;
       setRouteTimes(value);
       window.Rux?.modal?.close?.('scheduler-routetimes-modal');
-      summaryDrawn?.();
+      routeDrawn?.();
     } catch {
       document.getElementById('scheduler-routetimes-error').textContent = "The route times didn't save. Try again.";
     } finally {
@@ -6777,7 +6764,7 @@
       if (failed) throw failed;
       setFuelLimits(value);
       window.Rux?.modal?.close?.('scheduler-fuelcard-modal');
-      summaryDrawn?.();
+      routeDrawn?.();
     } catch {
       error.textContent = "The fuel card limits didn't save. Try again.";
     } finally {
@@ -6960,7 +6947,7 @@
 
   /* A leg's miles, dead miles and days, and its miles a day as the quote
      calculator prices them, from its longest route, so no bus is quoted
-     short. The route on the Route tab reads the Summary's rows and total,
+     short. The route on the Route tab reads its own figures, day by day,
      from the drives it has looked up since the trip opened; any other route
      reads its saved stops, spread over the leg's days. Estimated miles stand
      in only while the route has no miles, on a trip of one leg. `leg` is a
@@ -6983,7 +6970,7 @@
       const home = mine ? r.backMiles : numOrNull(back?.miles);
       const between = stops.filter(st => st !== pickup && st !== back)
         .reduce((n, st) => n + (Number(st.miles) || 0), 0);
-      // The open route's total is the Summary's own, so a stop added or moved
+      // The open route's total is the tab's own, so a stop added or moved
       // since the trip opened, or a new trip's whole route, is counted.
       const routeMiles = mine && r.legMiles != null ? r.legMiles
         : between + (Number(out) || 0) + (Number(home) || 0);
@@ -7000,7 +6987,7 @@
   /* ESTIMATED MILES FOLLOW THE ROUTE. The column is the trip's miles
      override, and driver records read no other miles, so a blank field is not saved
      blank: Save writes the miles of every leg's longest route together, rounded as the
-     Summary's Total is. A figure typed in the field is saved as typed. A trip
+     route's total is. A figure typed in the field is saved as typed. A trip
      that opened following and still does is not a change by itself, so an
      untouched trip stays untouched and the figure goes with the next save. */
   const routeTotal = () => {
@@ -7600,9 +7587,9 @@
                    post: minutesOr(v?.post_trip_minutes, ROUTE_TIMES.post),
                    slow: minutesOr(v?.drive_slowdown_percent, ROUTE_TIMES.slow) };
   }
-  /* The open Route tab's Summary redraw, for a change to the route times,
-     the fuel card limits, the vehicles or their needs, or the trip's needs. */
-  let summaryDrawn = null;
+  /* The open Route tab's notices and day headings redrawn, for a change to
+     the route times, the fuel card limits, the vehicles, or the fuel card. */
+  let routeDrawn = null;
   // The open Billing tab's Summary redraw, for a change to the vehicles, whose partners it adds up.
   let billingSummaryDrawn = null;
   // The open Billing tab's redraw of each seat's miles, for a change to the seats.
@@ -9346,7 +9333,7 @@
 
 
       /* The worked-out times are not fields: they are kept in hidden inputs,
-         which `routeWanted` reads, and said in the summary's tooltip. */
+         which `routeWanted` reads and the trip sheet prints. */
       const kept = (id, value) => {
         const input = el('input');
         input.type = 'hidden';
@@ -9378,33 +9365,19 @@
       const lookupFailed = (e, what) => toast('warning', `No drive found ${what}`,
         `${e?.message ? `${e.message} ` : ''}The yard time stays blank.`);
 
-      /* The bus's three times, each with the drive it was worked out from,
-         are the summary's tooltip. The group's second time is named for what
-         it is on this trip, Returns on a round trip and Arrives on one that
-         ends elsewhere, and on a leg of more than one day for the day it
-         falls on. */
+      /* The group's second time is named for what it is on this trip,
+         Returns on a round trip and Arrives on one that ends elsewhere, and
+         on a leg of more than one day for the day it falls on. */
       const clock = t => {
         const m = toMin(t);
         if (m == null) return '—';
         return `${(Math.floor(m / 60) % 12) || 12}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'AM' : 'PM'}`;
       };
-      // A figure not known yet: a dash in the placeholder colour, so it reads as empty.
-      const noFigure = () => el('span', 'scheduler-figures__none', '—');
-      let busSaid = '';
       /* Whether the tab shows the group let off where it was picked up: a
          round trip whose drop-off is its pickup. A one-way or split leg always
          ends elsewhere, even while neither place is filled in. */
       const letOffAtPickup = () => wayNow() === 'round_trip' && routeRound();
       const drawTimeline = () => {
-        const yard = val('scheduler-f-depart'), spot = val('scheduler-f-spot'), home = val('scheduler-f-return');
-        const outWords = driveWords(r.driveOut, r.driveMiles);
-        const backWords = driveWords(r.backDrive, r.backMiles);
-        // Only the times filled in, so an empty leg has no tooltip.
-        busSaid = [
-          yard && `Bus leaves the yard ${clock(yard)}${outWords ? ` (${outWords})` : ''}`,
-          spot && `at the pickup ${clock(spot)}`,
-          home && `back at the yard ${clock(home)}${backWords ? ` (${backWords})` : ''}`,
-        ].filter(Boolean).join(' · ');
         // A longer leg's end is on its last day, or the morning after where it is past midnight.
         const { from, to } = routeDates(r.leg);
         const endOn = to && from && to !== from ? dayAfter(from, pastMidnight().get('endtrip') ?? daysBetween(parseISO(from), parseISO(to))) : null;
@@ -9632,14 +9605,10 @@
       const stopsBody = el('div', 'rux--stack-vertical rux--stack-scale-5');
       const stopsList = rowList();
       stopsList.list.classList.add('scheduler-route-stops');
-      /* The leg's figures, one home at the top of the tab: its days, miles
-         and longest day's drive, and what the route asks for under them. Each
-         day's are on the trip sheet, which the Summary's menu opens. */
-      const summary = el('div', 'rux--tile scheduler-summary');
-      /* The route's one menu, at the end of the Summary's heading: the trip
-         sheet, its drives measured again, the route times, which apply to
-         every trip, the fuel card, and on a saved leg a route added or taken
-         off. */
+      /* The route's one menu, at the end of the first day's heading: the trip
+         sheet, which prints each day's figures, its drives measured again, the
+         route times, which apply to every trip, the fuel card, and on a saved
+         leg a route added or taken off. */
       const routeMenu = menuTrigger('scheduler-f-routemenu', 'Route actions');
       /* The trip sheet, the itinerary form's Detailed layout of this leg,
          opens from the saved trip, as the customer quote opens from Billing's
@@ -9651,7 +9620,7 @@
         }
         openTripForm({ form: 'driver-itinerary', layout: 'detailed', trip: editing.id, leg: r.routeId || r.leg }, routeMenu);
       };
-      // The fuel card is turned on and off here, and suggested at the Summary's foot.
+      // The fuel card is turned on and off here, and suggested over the stops.
       const setFuelCard = on => { editing.fuelCard = on; drawTotals(); refreshDirty(); };
       /* Every drive of the leg on screen asked again, as picking its places
          again would: the yard's two and the list's, so a drive saved before
@@ -9677,26 +9646,19 @@
           ...(r.routes.length > 1 ? [{ label: 'Remove route', danger: true, run: () => whenSafe(removeRoute) }] : []),
         ]),
       ], 'Route actions'));
-      const fuelBox = el('div', 'scheduler-fuel');
-      const driverBox = el('div', 'scheduler-fuel');
-      const timesBox = el('div', 'scheduler-fuel');
-      const needsBox = el('div', 'scheduler-summary__needs');
-      /* The times, second driver and fuel card notes, then the route's needs,
-         are the tile's foot, under a rule as Billing's status is, and the foot
-         is hidden while all are empty. */
-      const summaryFoot = el('div', 'scheduler-summary__foot');
-      const summaryNotes = el('div', 'rux--stack-vertical rux--stack-scale-4');
-      summaryNotes.append(timesBox, driverBox, fuelBox, needsBox);
-      summaryFoot.appendChild(summaryNotes);
-      const summaryLayer = el('div', 'rux--layer-two');
-      summaryLayer.appendChild(summary);
+      /* Over the stops, only while there is something to say: the second
+         driver and fuel card notices, then the trip's fuel card. */
+      const routeNotes = el('div', 'rux--stack-vertical rux--stack-scale-4 scheduler-route-notes');
+      /* Each day heading by its place in the leg, from 0, so the figures can
+         say on it that the day still needs its times. */
+      let dayHeads = [];
       /* Stops can be added to a leg with its rows, or to one with none yet,
          whose Save writes them all. An older leg with some rows but no
          pickup or yard row has nowhere to put one. */
       const canList = !!(r.pickup && r.back) || !r.all.some(x => x.leg === r.leg);
       const listNote = routeNote(canList ? '' : "This leg has no pickup or yard row, so stops can't be added here.");
       // A change to the route times redraws the figures; a new spot applies when Departs is next typed.
-      summaryDrawn = () => drawTotals();
+      routeDrawn = () => drawTotals();
       /* A DRAFT'S STOPS go into the list in the order given, each on the day
          it gives or the leg's first, and each marked to check. On a change
          they replace the list, since a newer itinerary is the whole route
@@ -9764,7 +9726,7 @@
         if (missed.length < changes.length) touch();
         return missed;
       };
-      stopsBody.append(stopsList.list, listNote);
+      stopsBody.append(routeNotes, stopsList.list, listNote);
 
       /* A stop with no point on the map, a restroom break on the road, is
          passed over: the drive is measured from the place before it to the
@@ -9896,9 +9858,8 @@
         // The leg on to where the group is let off, from the last place on the map.
         const dropLine = () => legLine(null, r.dropDrive, r.dropMiles, RF.dropRoom(routeModel()));
         /* The two ends of the route, tiles like the stops': the pickup with when
-           the group departs, the drop-off with when it returns or arrives. The
-           bus's yard and spot times are the summary's. Each opens its own
-           dialog. */
+           the group departs, the drop-off with when it returns or arrives. Each
+           opens its own dialog. */
         const openEnd = (modal, field) => {
           window.Rux?.modal?.open?.(modal);
           document.getElementById(field)?.focus();
@@ -9924,12 +9885,21 @@
         let daysDrawn = 0;  // so the pickup goes under the first day
         const days = [];
         if (from && to && to > from) for (let d = from; d <= lastRow && days.length < 31; d = dayAfter(d, 1)) days.push(d);
+        /* A day's heading: its name, then the words for times it still
+           needs, which drawTotals fills, and on the first the route's menu. */
+        dayHeads = [];
+        const dayHead = name => {
+          const head = el('li', 'scheduler-route-day');
+          head.append(el('span', 'scheduler-panel-section__title scheduler-route-day__name', name),
+            el('span', 'scheduler-route-day__times'));
+          if (!dayHeads.length) head.appendChild(routeMenu);
+          dayHeads.push(head);
+          stopsList.body.appendChild(head);
+        };
+        const dayName = d => parseISO(d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
         if (days.length > 1) {
           days.forEach((d, n) => {
-            const head = el('li', 'scheduler-route-day');
-            head.appendChild(el('span', 'scheduler-panel-section__title scheduler-route-day__name',
-              `Day ${n + 1} · ${parseISO(d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}`));
-            stopsList.body.appendChild(head);
+            dayHead(`Day ${n + 1} · ${dayName(d)}`);
             const firstDay = !daysDrawn++;
             if (firstDay) stopsList.body.appendChild(pickupTile());
             /* A later day opens on the drive into its first stop, so that
@@ -9944,13 +9914,8 @@
           });
           r.list.forEach((st, i) => { if (!days.includes(dayOf(st))) stopsList.body.append(...rowFor(st, i, ++num)); });
         } else {
-          // A one-day leg is headed by its date alone, and a leg with no date yet by nothing.
-          if (from) {
-            const head = el('li', 'scheduler-route-day');
-            head.appendChild(el('span', 'scheduler-panel-section__title scheduler-route-day__name',
-              parseISO(from).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })));
-            stopsList.body.appendChild(head);
-          }
+          // A one-day leg is headed by its date alone, and a leg with no date yet by its menu alone.
+          dayHead(from ? dayName(from) : '');
           stopsList.body.appendChild(pickupTile());
           r.list.forEach((st, i) => stopsList.body.append(...rowFor(st, i, ++num)));
         }
@@ -10213,7 +10178,7 @@
         }
       }
 
-      // "4 h 03", "4 h" or "31 min", as the Summary writes a length of time.
+      // "4 h 03", "4 h" or "31 min", as the tab writes a length of time.
       const hm = RF.hm;
       /* The drive on to the drop-off counts wherever Save writes a drop-off
          row: on every leg but a round trip with no stops, which is let off
@@ -10266,28 +10231,6 @@
       function drawTotals() {
         const fig = RF.legFigures(routeModel());
         const { days, each, total } = fig;
-        /* Three figures side by side: the leg's days, its miles, and its
-           longest day's drive, which is what the second-driver rule weighs,
-           the whole leg's on a one-day leg; a drive not yet measured leaves
-           it a dash. The bus's drives are the figures' tooltip. */
-        const [miles] = total;
-        const drive = fig.unmeasured ? '—' : hm(Math.max(0, ...(days ? each : [total]).map(c => c.drive ?? 0)));
-        const figures = el('dl', 'scheduler-figures scheduler-figures--even');
-        for (const [label, figure] of [['Days', String(fig.legDays)],
-          ['Miles', /^\d+$/.test(miles) ? Number(miles).toLocaleString('en-US') : miles], ['Drive', drive]]) {
-          const box = el('div');
-          const value = el('dd');
-          value.append(figure === '—' ? noFigure() : figure);
-          box.append(el('dt', null, label), value);
-          figures.appendChild(box);
-        }
-        figures.title = busSaid;
-        /* What the route asks for, as the Assign tab marks a vehicle's: every
-           need of its vehicles, and the trip's hotel and fuel card. */
-        const needs = new Set(routeBuses(r.leg, r.routeId).flatMap(b => needIds(b.needs)));
-        if (hotelNeeded()) needs.add('hotel');
-        if (editing?.fuelCard) needs.add('fuelCard');
-        needsBox.replaceChildren(...(needs.size ? [needMarks(needs, null, { words: true })] : []));
         // Each day's miles, for the quote calculator the trip opens, and the
         // leg's total, which Estimated miles follows.
         r.dayMiles = fig.dayMiles;
@@ -10305,24 +10248,18 @@
         drawDone();
         // The quote is priced from the miles a day, so its lines and price follow them.
         if (followLines()) refreshDirty();
-        summary.replaceChildren(figures, summaryFoot);
 
-        /* On duty waits on the times: one quiet line naming the days short
-           of them, or the leg's on a one-day leg. */
-        const short = status => {
-          const n = days ? each.flatMap((c, d) => (c.status === status ? [d + 1] : [])) : total.status === status ? [0] : [];
-          if (!n.length) return null;
-          const on = days ? ` on day${n.length > 1 ? 's' : ''} ${n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n.at(-1)}` : n[0]}` : '';
-          return `${status === 'Needs times' ? 'Times needed' : 'Times out of order'}${on}`;
-        };
-        timesBox.replaceChildren(...['Needs times', 'Check times'].map(short).filter(Boolean).map(words => {
-          const line = el('div', 'scheduler-fuel__on');
-          line.append(svgUse('#m-schedule', '16', '0 0 32 32'), el('span', null, words));
-          return line;
-        }));
+        /* On duty waits on the times, so a day short of them, or out of
+           order, says so on its heading; a one-day leg's is the leg's. */
+        const TIMES_WORDS = { 'Needs times': 'Times needed', 'Check times': 'Times out of order' };
+        dayHeads.forEach((head, d) => {
+          const words = TIMES_WORDS[(days ? each[d] : total)?.status];
+          head.querySelector('.scheduler-route-day__times').replaceChildren(...(words ? [warnLine(words)] : []));
+        });
 
-        /* The fuel card: past the office's miles or days, the offer to add one;
-           a trip with one wears its mark among the needs. */
+        /* The fuel card: past the office's miles or days, the offer to add
+           one; a trip with one says so in a quiet line. */
+        const notes = [];
         const { legMiles, legDays } = fig;
         const past = legMiles > fuelLimits.miles || legDays > fuelLimits.days;
         // A card is for our drivers, so a route the customer drives wants none.
@@ -10330,14 +10267,14 @@
         if (!editing?.fuelCard && past && !allSelfDriven) {
           const said = [legMiles > fuelLimits.miles ? `${legMiles} miles` : null,
             legDays > fuelLimits.days ? `${legDays} days` : null].filter(Boolean).join(' and ');
-          fuelBox.replaceChildren(notice('info', 'Fuel card', `At ${said}, this trip is past the office's fuel card limits.`,
+          notes.push(notice('info', 'Fuel card', `At ${said}, this trip is past the office's fuel card limits.`,
             { label: 'Add fuel card', onClick: () => setFuelCard(true) }));
-        } else fuelBox.replaceChildren();
+        }
 
         /* A second driver, by the rule the Second driver line quotes: over
            10 hours driving, or over 15 on duty less rest, between any two
            rests, as route-figures.js parts them. Until
-           every bus on the leg has its co-driver seat on, the Summary says so
+           every bus on the leg has its co-driver seat on, the tab says so
            and offers the seats, and where some buses have theirs it says how
            many do not; the Assign tab holds the seat, and the quote follows
            it. The rule is for our drivers, so a vehicle the customer drives
@@ -10363,7 +10300,7 @@
           const where = n => n.stop.place?.name || 'the stop';
           const nightWords = nights.length === 1 ? `the night at ${where(nights[0])}`
             : `the ${nights.length} nights at ${[...new Set(nights.map(where))].join(' and ')}`;
-          driverBox.replaceChildren(nights.length
+          notes.unshift(nights.length
             ? notice('warning', 'Second driver',
               `At ${why}${fig.stretches > 1 ? ' between rests' : ''}, this trip needs a second driver, or ${nightWords} counted off duty.${some}`,
               [{ label: 'Count as off duty', onClick: () => takeNightRests(nights) }, coDriver])
@@ -10372,16 +10309,20 @@
               `At ${why}${fig.stretches > 1 ? ' between rests' : ''}, this trip needs a second driver, or the ${hm(rest.wait)} at ${rest.stop.place?.name || 'the stop'} as rest in the sleeper.${some}`,
               [{ label: 'Rest in the sleeper', onClick: () => takeSleeperRest(rest.stop) }, coDriver])
             : notice('warning', 'Second driver', `At ${why}${fig.stretches > 1 ? ' between rests' : ''}, this trip needs a second driver.${some}`, coDriver));
-        } else driverBox.replaceChildren();
-        summaryFoot.hidden = ![timesBox, driverBox, fuelBox, needsBox].some(box => box.hasChildNodes());
+        }
+        if (editing?.fuelCard) {
+          const card = el('div', 'scheduler-route-fuelcard');
+          card.append(svgUse(requirementIcon('fuelCard'), '16', '0 0 32 32'), el('span', null, requirementLabel('fuelCard')));
+          notes.push(card);
+        }
+        routeNotes.replaceChildren(...notes);
       }
 
       // The list has no title: its days head it, and a split trip's leg switch names the leg.
       const routeSection = section(null, stopsBody);
-      // The kept times go last, so the Summary is the tab's first section.
-      // Its tile is a frame of its own, so app.css draws no rule after it.
+      // The kept times go last, so the stops are the tab's first section.
       /* THE LEG'S ROUTES, on a saved trip: Add route and, with more than one,
-         Remove route on the Summary's menu, and over the Summary the list of
+         Remove route on the route's menu, and over the stops the list of
          the leg's routes, to move between them, and the name of the one on
          screen. See `openRoute`. */
       let routesSection = null;
@@ -10398,18 +10339,15 @@
         });
         routesSection = section(null, pair(pick, name));
       }
-      const summarySection = section('Summary', summaryLayer, routeMenu);
-      summarySection.classList.add('scheduler-panel-section--summary');
       panelRoute.append(
         ...(routesSection ? [routesSection] : []),
-        summarySection,
         routeSection,
         routeBox,
         doneSection('route'),
       );
       drawStops();
       drawTimeline();
-      // Kept, so the quote calculator can wait for the Summary's last miles.
+      // Kept, so the quote calculator can wait for the route's last miles.
       r.drivesFound = fillMissingDrives();
 
       document.getElementById('scheduler-f-leave')?.addEventListener('input', recalcSpot);
@@ -10434,7 +10372,7 @@
       dropFields.addEventListener('input', drawTimeline);
       // The tiles at the two ends show what their dialogs now hold.
       routeEndsClosed = () => { drawTimeline(); drawStops(); };
-      // The days and the Summary's rows follow the trip's dates, picked or typed.
+      // The days and their figures follow the trip's dates, picked or typed.
       for (const id of ['scheduler-f-start', 'scheduler-f-end']) {
         document.getElementById(id)?.addEventListener('change', () => { drawTimeline(); drawStops(); });
       }
@@ -17561,9 +17499,9 @@
   }
 
   /* The quote calculator beside the week, filled with a leg's miles a day and
-     its dead miles as the Route tab's Summary counts them, from what the
+     its dead miles as the Route tab counts them, from what the
      editor's fields say now, saved or not. A trip picked on the board opens in
-     the editor first, since the Summary is where its days are counted. Until
+     the editor first, since the Route tab is where its days are counted. Until
      the route has miles, typed estimated miles stand in, spread over the days
      with the remainder on the first. `bar` is null from the editor's own row;
      `opener` is what focus returns to, the toolbar's own button when that
@@ -21109,7 +21047,7 @@
       if (control?.kind === 'trip') {
         if (!editing) { missed.push([key, value]); continue; }
         editing[control.tripKey] = !!value;
-        summaryDrawn?.();
+        routeDrawn?.();
         unmarked.push(UNMARKED_LABEL[key](value));
         continue;
       }

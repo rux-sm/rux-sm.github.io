@@ -51,8 +51,8 @@
     cost_typed: typed != null,
   });
 
-  /* A leg's miles a day as the calculator prices them: the Route Summary's
-     rows where any has miles, or else the leg's whole miles spread over its
+  /* A leg's miles a day as the calculator prices them: the Route tab's
+     days where any has miles, or else the leg's whole miles spread over its
      days, the odd miles on the first; null with no miles. */
   const milesADay = (rows, whole, days) => {
     if (rows?.some(m => m > 0)) return rows.map(m => Math.round(m));

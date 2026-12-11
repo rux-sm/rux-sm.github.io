@@ -208,7 +208,7 @@ const window = {};
    --------------------------------------------------------------------------
    The one rule for a leg's times that carry no date: read in the order they
    happen, a time earlier on the clock than the last one before it is the
-   next day's. The board's +1, the Route tab's Summary, the Detailed
+   next day's. The board's +1, the Route tab's days, the Detailed
    itinerary, the driver's road, the quote's words and the Route tab's stop
    order all count days by it, so 1:00 AM after an evening is never read as
    the morning the leg starts.

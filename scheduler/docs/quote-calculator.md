@@ -40,10 +40,10 @@ price, and the Billing tab holds the quote Save keeps.
 
 The Quote calculator shortcut, and Calculator in the Billing tab's Quote
 lines, open the calculator in the board's document panel, without the header or the Rules tab, its three tiles laid out
-as sections of the panel with a rule between them and the total as the panel's foot. Its days are the Route tab
-Summary's rows, a day's miles each, from what the editor's fields say now,
+as sections of the panel with a rule between them and the total as the panel's foot. Its days are the Route tab's
+days, a day's miles each, from what the editor's fields say now,
 saved or not, once the drives a trip opens without are looked up. A trip
-picked on the board opens in the editor first, because the Summary is where
+picked on the board opens in the editor first, because the Route tab is where
 its days are counted. Until the route has miles, typed estimated miles stand
 in, spread over the trip's days. The Billing tab's lines price from the same
 days, so the two agree.
@@ -61,8 +61,8 @@ Billing tab's Relief driver line, an Addt'l Driver described as a relief
 driver, counts those seats as the Second driver line counts co-drivers.
 
 Drivers starts at 2 when the leg has a co-driver seat on. The Assign tab's
-co-driver seats decide the Second driver line, one a seat, and the Route tab's
-Summary warns when a leg needs one: over 10 hours driving, or over 15 on duty
+co-driver seats decide the Second driver line, one a seat, and the Route tab
+warns over its stops when a leg needs one: over 10 hours driving, or over 15 on duty
 less rest, on any day, the rule the line's own words quote.
 
 While the calculator is open, a change on the trip's Route or Assign tab that

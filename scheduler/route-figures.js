@@ -45,7 +45,7 @@
     return m ? Number(m[1]) * 60 + Number(m[2]) : null;
   };
 
-  // "4 h 03", "4 h" or "31 min": the Summary's way of writing a length of time.
+  // "4 h 03", "4 h" or "31 min": the Route tab's way of writing a length of time.
   const hm = n => {
     const h = Math.floor(n / 60), m = Math.round(n % 60);
     if (!h) return `${m} min`;

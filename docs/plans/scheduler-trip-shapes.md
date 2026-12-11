@@ -106,7 +106,7 @@ them and nothing is entered twice.
 - **A leg is made longer by its end date,** so an overnight day is added to
   a leg and a day home is added as a leg.
 - **The Route tab shows one route at a time.** With more than one, a
-  switcher over the Summary names them, under the list of legs, and Add
+  switcher over the stops names them, under the list of legs, and Add
   route sits beside it. The tab opens on the leg and route of the bar that
   was pressed.
 - **A route is added as a copy of the one on screen,** so only what differs

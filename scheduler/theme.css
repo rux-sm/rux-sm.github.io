@@ -676,16 +676,6 @@
 :is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) #scheduler-panel-body .rux--tab--list {
   padding-inline-start: 0;
 }
-/* Design draws this theme's tile with a 1px ring inside its edge, and a
-   Summary's foot runs flush to the tile's sides, over the ring. It stops a
-   pixel short of each, so the ring closes round it, and its words keep the
-   tile's own inset. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .scheduler-summary__foot {
-  margin-inline: calc(1px - var(--rux-layout-density-padding-inline-local));
-}
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .scheduler-summary__foot {
-  padding-inline: calc(var(--rux-layout-density-padding-inline-local) - 1px);
-}
 /* A button's inset is 9px and its border here, where Carbon's is 15px, so
    the card's Add takes back 10px and its word still ends where the ages do. */
 :is([data-theme="geist-dark"], [data-theme="rux-dark"]) .scheduler-card__action {

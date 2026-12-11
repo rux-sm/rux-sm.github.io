@@ -44,7 +44,7 @@ expect('a discount opens as the amount off and is kept as a negative cost',
 expect('a line with no cost opens empty and keeps none', [costShown({ kind: 'other', cost: null }, null), costKept('other', null)],
   [null, { cost: null, cost_typed: false }]);
 
-expect('a leg\'s miles a day are the Route Summary\'s rows, rounded, where any has miles',
+expect('a leg\'s miles a day are the Route tab\'s days, rounded, where any has miles',
   milesADay([120.4, 0, 310.6], 431, 3), [120, 0, 311]);
 expect('or else the whole miles spread over the days, the odd miles on the first',
   [milesADay([0], 709, 1), milesADay(null, 100, 3), milesADay(null, 0, 2)], [[709], [34, 33, 33], null]);

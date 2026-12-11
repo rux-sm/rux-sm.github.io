@@ -1672,9 +1672,6 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-road__say { font-weight: var(--rux-label-01-font-weight); }
 .scheduler-bar__ampm,
 .scheduler-figures__ampm { font-size: max(.85em, var(--rux-label-01-font-size)); opacity: var(--scheduler-quiet, .85); }
-/* An empty figure's dash is a value, not a field's placeholder, so it takes
-   the helper text's ink, which holds 4.5 to 1 on the second layer. */
-.scheduler-figures__none { color: var(--rux-text-helper); font-weight: var(--rux-body-compact-01-font-weight); }
 .scheduler-bar__phone { flex: none; }
 /* The phone sits straight after the name rather than at the bar's far end.
    The row wraps, and only its first line shows, so a phone with no room beside
@@ -3860,13 +3857,6 @@ a.scheduler-tip__go { text-decoration: none; }
      the gap. */
   white-space: nowrap;
 }
-/* Even thirds, each figure centred in its own and a rule between them, so
-   the Route summary's three weigh the same. */
-.scheduler-figures--even {
-  gap: 0;
-  text-align: center;
-}
-.scheduler-figures--even > div + div { border-inline-start: 1px solid var(--rux-border-subtle); }
 /* A second row of figures, Billing's partners, stands 16px under the first. */
 .scheduler-figures + .scheduler-figures { margin-block-start: var(--rux-spacing-05); }
 .scheduler-figures[hidden] { display: none; }
@@ -4018,7 +4008,7 @@ a.scheduler-tip__go { text-decoration: none; }
    it 4px off the control's middle. */
 .scheduler-panel-section__head .scheduler-panel-section__title { margin-block-end: 0; }
 /* The control reaches past the title line into the gaps around it: a 32px
-   button, as the Summary's menu or Assign best, 5px above and below, as a
+   button, as Billing's quote menu or Assign best, 5px above and below, as a
    group's menu does, and a 24px switch 1px. */
 .scheduler-panel-section__head > .rux--btn { margin-block: calc((var(--rux-heading-compact-02-font-size) * var(--rux-heading-compact-02-line-height) - var(--rux-layout-size-height-sm)) / 2); }
 .scheduler-panel-section__head > .rux--toggle { margin-block: -0.0625rem; }
@@ -4171,10 +4161,10 @@ a.scheduler-tip__go { text-decoration: none; }
   margin-block-end: var(--rux-spacing-05);
   border-block-start: 1px solid var(--rux-border-subtle-01);
 }
-/* The Route tab's Summary is a framed tile, so its own edge parts it from the
-   stops: no rule follows it, and the first day stands 24px under it. The tile
-   sits as far under the tabs' line as it does from the panel's sides, 16px,
-   the strip's 8px under its line and the tab's own 8px, as Billing's does. */
+/* Billing's Summary is a framed tile, so its own edge parts it from what
+   follows: no rule follows it. The tile sits as far under the tabs' line as
+   it does from the panel's sides, 16px, the strip's 8px under its line and
+   the tab's own 8px. */
 #scheduler-panel-body .rux--tab-content > .scheduler-panel-section--summary + .scheduler-panel-section::before {
   display: none;
 }
@@ -6894,20 +6884,6 @@ html[data-scheduler-takeover] {
    under the POs. */
 .scheduler-route-note { margin-block-start: var(--rux-spacing-03); }
 .scheduler-route-note[hidden] { display: none; }
-/* The Summary is one tile, its figures in its padding. */
-.scheduler-summary { overflow: hidden; }
-/* A Summary ends in its notes, Billing's in its status, under a rule run to
-   the tile's sides and 16px either side of it. */
-.scheduler-summary__foot {
-  margin: var(--rux-spacing-05) calc(-1 * var(--rux-spacing-05)) 0;
-  padding: var(--rux-spacing-05) var(--rux-spacing-05) 0;
-  border-block-start: 1px solid var(--rux-border-subtle);
-}
-/* The route's needs, last in the Summary's foot, centred under the figures
-   with 16px between marks. */
-.scheduler-summary__needs { display: flex; justify-content: center; }
-.scheduler-summary__needs:empty { display: none; }
-.scheduler-summary__needs > .scheduler-need-marks { gap: var(--rux-spacing-05); }
 /* What is left, 8px under the status in the foot. */
 .scheduler-summary__note { margin: var(--rux-spacing-03) 0 0; }
 .scheduler-summary__note[hidden] { display: none; }
@@ -6915,16 +6891,24 @@ html[data-scheduler-takeover] {
 .scheduler-route-day {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: var(--rux-spacing-05);
+  gap: var(--rux-spacing-04);
   padding-block: var(--rux-spacing-05) var(--rux-spacing-03);
 }
 .scheduler-route-day:first-child { padding-block-start: 0; }
 /* The day's name is a section title, in its type; the row sets its spacing. */
 .scheduler-route-day__name { flex: none; margin-block-end: 0; }
-/* The first day's line ends in the leg's menu, a 32px button reaching 5px
+/* Times the day still needs, after its name in the quiet label type, the
+   warning mark in its colour, as a stop with no location says so. */
+.scheduler-route-day__times {
+  min-inline-size: 0;
+  color: var(--rux-text-secondary);
+  font-size: var(--rux-label-01-font-size);
+  line-height: var(--rux-label-01-line-height);
+  letter-spacing: var(--rux-label-01-letter-spacing);
+}
+/* The first day's line ends in the route's menu, a 32px button reaching 5px
    above and below the 22px line, as a section heading's control does. */
-.scheduler-route-day > .rux--btn { align-self: center; margin-block: calc((var(--rux-heading-compact-02-font-size) * var(--rux-heading-compact-02-line-height) - var(--rux-layout-size-height-sm)) / 2); }
+.scheduler-route-day > .rux--btn { margin-inline-start: auto; align-self: center; margin-block: calc((var(--rux-heading-compact-02-font-size) * var(--rux-heading-compact-02-line-height) - var(--rux-layout-size-height-sm)) / 2); }
 /* The drive between two stops, on its own line between their rows: a short
    rule, the bus, then the time and miles in grey, set in from the tiles' edge
    so it reads as the road and not as a record. */
@@ -6991,9 +6975,10 @@ html[data-scheduler-takeover] {
   margin-inline-start: var(--rux-spacing-02);
   vertical-align: -0.1875rem;
 }
-/* A note in the Route summary's foot, and its quiet line for times still needed. */
-.scheduler-fuel:empty { display: none; }
-.scheduler-fuel__on {
+/* Over the stops, the notices and the fuel card's line, gone while there are none. */
+.scheduler-route-notes:empty { display: none; }
+/* A trip with a fuel card says so in one quiet line: the card, then its name. */
+.scheduler-route-fuelcard {
   display: flex;
   align-items: center;
   gap: var(--rux-spacing-03);
@@ -7035,21 +7020,6 @@ html[data-scheduler-takeover] {
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
 .scheduler-need-marks__need--short { color: var(--rux-support-warning); }
-/* The Route Summary's needs, each mark followed by its name in the quiet
-   label type, wrapping as whole pairs, 16px apart, 4px between the rows. */
-.scheduler-need-marks--named { flex-wrap: wrap; justify-content: center; row-gap: var(--rux-spacing-02); }
-.scheduler-need-marks__named {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--rux-spacing-02);
-  white-space: nowrap;
-  color: var(--rux-text-secondary);
-  font-size: var(--rux-label-01-font-size);
-  line-height: var(--rux-label-01-line-height);
-  letter-spacing: var(--rux-label-01-letter-spacing);
-}
-.scheduler-need-marks__named > :first-child { color: var(--rux-icon-secondary); }
-.scheduler-need-marks__named > .scheduler-need-marks__need--short { color: var(--rux-support-warning); }
 .scheduler-need-marks__letter {
   inline-size: 1rem;
   text-align: center;

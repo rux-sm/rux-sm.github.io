@@ -145,7 +145,7 @@ reads only the ones before it. Nothing is written until step 10.
 | What each tab holds, and what its Done needs | `scheduler/docs/screen-inventory.md`, section 2 | each tab's Mark done line says what is still needed |
 | The quote lines follow the route's miles and the Assign tab's seats | `scheduler/docs/quote-calculator.md` | turning a co-driver seat on adds the Addt'l Driver line |
 | Add the bus rental and the calculator give one price | `scheduler/docs/quote-calculator.md`, Rounding | the same route shows the same total in both, for one driver and for two |
-| A second driver is needed over 10 hours driving or 15 on duty less rest | `scheduler/docs/quote-calculator.md` | the Route Summary's Second driver notice |
+| A second driver is needed over 10 hours driving or 15 on duty less rest | `scheduler/docs/quote-calculator.md` | the Route tab's Second driver notice, over the stops |
 | A saved location is listed first and carries a location icon | `scheduler/docs/screen-inventory.md`, the Route tab's row | the icon beside the result, and Saved location over the field |
 | A return after midnight stays on a one-day trip | `scheduler/docs/screen-inventory.md`, the Route tab's row | Returns with the next weekday, and +1 on the board's bar |
 | What the checklist counts | `scheduler/checklist.js` | the Departures panel's lines for a leg leaving soon, and the to-do rules for one further out |
@@ -168,10 +168,10 @@ reads only the ones before it. Nothing is written until step 10.
   the card's Add, which opens a box that adds what is typed on Enter, or in
   the Updates window, opened from the bar's menu with Add update; pressing an
   update opens its editor.
-- **Route:** the Summary (Start, Spot, End; Miles, Drive, On duty, Less rest,
-  a row a day), its menu's Measure drives again for a leg saved with old
-  drives, the fuel card and second-driver notices, the stops with their
-  waits, Mark route done.
+- **Route:** the fuel card and second-driver notices over the stops, the
+  days with any times still needed, the stops with their waits, the first
+  day's menu with Measure drives again for a leg saved with old drives, Mark
+  route done.
 - **Buses:** each bus, its driver and co-driver or relief seats, a warning
   when Passengers is above the seats, Mark buses done. A vehicle's window
   starts with Runs it, our bus and driver or a partner; a partner's bus
@@ -316,7 +316,7 @@ reads only the ones before it. Nothing is written until step 10.
 - `stop_changes` changes stops between the pickup and the drop-off only: the pickup's Departs and the drop-off's Returns are set in their own windows on the Route tab, and the notice names the change it left.
 - A draft's `pickup_location` that is not a saved location renames the pickup but keeps the old pickup's address and map point, so the miles are still measured from there: open the pickup's window and pick the place from its list before Save, and read its address back with `get_trip` after.
 - On a new trip, a `pickup_location` that is not a saved location, such as a bare town, comes with no map point, so no drive is measured and Route says it still needs a pickup place: open the pickup's window, type the place, click the field and pick it from the list.
-- A draft's `departure_time` fills Departs, but a Spot saved apart from it stays, since the editor keeps a customer's own spot time: set Spot in the pickup's window and read the Summary's Start back.
+- A draft's `departure_time` fills Departs, but a Spot saved apart from it stays, since the editor keeps a customer's own spot time: set Spot in the pickup's window and read it back there.
 - Any Save on a trip whose Estimated miles is blank writes the route's miles into it, even a route with a stop not yet measured, so a save made only to link a thread can write a wrong figure: check the Route tab's miles before such a save.
 - A new round trip's destination, from the draft or typed in the Details tab's Destination field, becomes a blank "McAllen, TX"-style stop once saved, which blocks Route done and shows on the Route tab only after the save: once the venue is known, open the saved trip and pick that stop's place, else remove it from its menu and save, on each leg Add leg copies, and read Departs back.
 - A round trip's drop-off has no day of its own and takes the leg's last day, so a trip whose drop-off is the evening before an early-morning yard return saves the drop-off and the return a day late: set the end date to the drop-off's day, since the late-return hour already counts the early return as that night, and read `arrive_date` on the drop-off and the yard return back after the save.

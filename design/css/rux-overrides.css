@@ -2437,11 +2437,15 @@ a.rux--header__name,
   background-color: var(--rux-layer-accent);
 }
 /* No theme draws it over a contained tab row that is the first thing under
-   the title, on its own or inside the first row there, such as a sticky row
-   that carries the tabs: the row's own fill parts the two, so the selected
-   tab joins the title with no seam. */
+   the title: on its own or inside the first row of the content, such as a
+   sticky row that carries the tabs, or as the panel's own next row, or
+   inside it, standing between the title and the content that scrolls. The
+   row's own fill parts the two, so the selected tab joins the title with no
+   seam. */
 .rux--side-panel:has(> .rux--side-panel__inner-content > .rux--tabs--contained:nth-child(1 of :not([hidden]))) .rux--side-panel__header::before,
-.rux--side-panel:has(> .rux--side-panel__inner-content > :nth-child(1 of :not([hidden])) > .rux--tabs--contained) .rux--side-panel__header::before {
+.rux--side-panel:has(> .rux--side-panel__inner-content > :nth-child(1 of :not([hidden])) > .rux--tabs--contained) .rux--side-panel__header::before,
+.rux--side-panel:has(> .rux--side-panel__header:nth-child(1 of :not([hidden])) ~ .rux--tabs--contained:nth-child(2 of :not([hidden]))) .rux--side-panel__header::before,
+.rux--side-panel:has(> .rux--side-panel__header:nth-child(1 of :not([hidden])) ~ :nth-child(2 of :not([hidden])) > .rux--tabs--contained) .rux--side-panel__header::before {
   display: none;
 }
 /* A BREADCRUMB UNDER 42rem. Carbon lays the list out as a wrapping row only

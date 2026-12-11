@@ -14861,6 +14861,17 @@
   weekStart = view.weekStart;
   showCancelled = view.cancelled;
 
+  /* A TAB SAVES ONLY WHAT IS CHANGED IN IT, over what is stored: each tab
+     holds the view as it read it at load, and writing that whole would put
+     back another tab's older choice, such as Cancelled turned off again. */
+  function saveView(...keys) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(VIEW_KEY) || '{}') || {};
+      for (const k of keys) saved[k] = view[k];
+      localStorage.setItem(VIEW_KEY, JSON.stringify(saved));
+    } catch { /* no storage: kept for this page only */ }
+  }
+
   /* CANCELLED, the toolbar's toggle for the row of cancelled trips under No
      bus, off until pressed and kept with the view. It is pressed while the
      row shows, its glyph filled, as the lists' toggles are. Turning it on
@@ -14874,7 +14885,7 @@
   drawCancelledToggle();
   function setShowCancelled(on) {
     view.cancelled = showCancelled = on;
-    try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)); } catch { /* kept for this page only */ }
+    saveView('cancelled');
     drawCancelledToggle();
     stripData = null;
     show();
@@ -14922,7 +14933,6 @@
       const slot = item.querySelector('.rux--menu-item__selection-icon');
       if (slot) { if (on) slot.replaceChildren(svgUse('#m-check', '16', '0 0 20 20')); else slot.replaceChildren(); }
     }
-    try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)); } catch { /* nothing to do */ }
     window.Rux?.schedule?.fit?.();
   }
 
@@ -14940,7 +14950,7 @@
 
   viewMenu?.addEventListener('click', e => {
     const motion = e.target.closest('[role="menuitemradio"][data-motion]');
-    if (motion) { view.motion = motion.dataset.motion; applyView(); return; }
+    if (motion) { view.motion = motion.dataset.motion; applyView(); saveView('motion'); return; }
     /* Changing the first day re-asks the server for a different range. The
        week that held today keeps it, so Today lands on today rather than on
        the start of the week before; any other week keeps its first day. */
@@ -14952,6 +14962,7 @@
       stopStripScroll();
       view.weekStart = start.dataset.weekStart;
       applyView();
+      saveView('weekStart', 'sunday');
       cursor = cursorFor(hadToday ? now : cursor);
       show();
       return;
@@ -14963,6 +14974,7 @@
       const on = !isCompact();
       for (const r of VIEW_ROWS) view[r] = on ? COMPACT[r] : true;
       applyView();
+      saveView(...VIEW_ROWS);
       return;
     }
     if (!(key in view)) return;
@@ -14970,6 +14982,7 @@
     // The view's toggles are drawing only and need no fetch; a trip's
     // colour is drawn with its bar, so the held week is drawn again.
     applyView();
+    saveView(key);
     if (key === 'grayConfirmed') drawHeld();
   });
 
@@ -14996,7 +15009,7 @@
     window.Rux?.menu?.close?.(railSortMenu);
     if (item.dataset.railSort === view.railSort) return;
     view.railSort = item.dataset.railSort;
-    try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)); } catch { /* nothing to do */ }
+    saveView('railSort');
     drawRoster(true);
   });
   railSortMenu?.addEventListener('rux:menu-closed', () => {

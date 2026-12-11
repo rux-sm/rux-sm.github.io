@@ -2,10 +2,9 @@
    checklist.js — WHAT A TRIP STILL NEEDS BEFORE EACH LEG LEAVES
    --------------------------------------------------------------------------
    The one copy of the checklist's rules, read by the Departures list and
-   the to-do rules. A leg's list is five groups
+   the to-do rules. A leg's list is four groups
    in the order the work happens, and only the items the leg needs:
 
-     Entered      the Route, Assign and Billing tabs each marked done
      Customer     confirmed, the itinerary received or not needed, a trip
                   contact
      Assign       every bus assigned and fit for the trip, nothing in a
@@ -19,8 +18,8 @@
      Extras       the hotel booked and each bus's fuel card assigned, when
                   wanted
 
-   Entered and Customer are the trip's, so they sit on its first leg. A
-   placeholder, as billing.js reads one, has only Entered. Nothing here reads
+   Customer is the trip's, so it sits on its first leg. A placeholder, as
+   billing.js reads one, has nothing. Nothing here reads
    the database or the page: the trip row brings its own columns, read with
    its legs as trip-shape.js reads them, and the page hands in each leg's
    buses and seats as `facts`, which leg-facts.js works out, so a rule lives
@@ -30,7 +29,7 @@
 (() => {
   'use strict';
 
-  const GROUPS = ['Entered', 'Customer', 'Assign', 'Paperwork', 'Extras'];
+  const GROUPS = ['Customer', 'Assign', 'Paperwork', 'Extras'];
   // Where each item's button goes: an editor tab, the Forms panel, or the customer's itinerary in the document panel.
   const TABS = { route: 'route', buses: 'fleet', billing: 'billing', details: 'details', files: 'files', forms: 'forms', itinerary: 'itinerary' };
 
@@ -59,11 +58,6 @@
     const items = [];
     const add = (group, id, label, done, action, detail = null) => items.push({ group, id: `${id}:${leg}`, label, done: !!done, action, detail });
 
-    if (first) {
-      add('Entered', 'route-done', 'Route done', trip.route_done_at, TABS.route, trip.route_done_by);
-      add('Entered', 'buses-done', 'Assign done', trip.buses_done_at, TABS.buses, trip.buses_done_by);
-      add('Entered', 'billing-done', 'Billing done', trip.billing_done_at, TABS.billing, trip.billing_done_by);
-    }
     if (placeholder(trip)) return items;
 
     if (first) {

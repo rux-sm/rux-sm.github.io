@@ -4174,9 +4174,8 @@ a.scheduler-tip__go { text-decoration: none; }
   display: none;
 }
 /* So are the Billing tab's, the summary, the quote's lines, the billing list,
-   the miles and each bus's driver pay. The rule stays over its two Done rows,
-   Billing done and Closed, and over Miles, where what is filled in after the
-   trip begins. */
+   the miles and each bus's driver pay. The rule stays over Closed and over
+   Miles, where what is filled in after the trip begins. */
 #scheduler-panel-body #scheduler-panel-billing > * + .scheduler-panel-section:not(:has(> .scheduler-done)):not(.scheduler-panel-section--after)::before {
   display: none;
 }
@@ -6884,6 +6883,8 @@ html[data-scheduler-takeover] {
    under the POs. */
 .scheduler-route-note { margin-block-start: var(--rux-spacing-03); }
 .scheduler-route-note[hidden] { display: none; }
+/* What the Billing tab's quote lines still lack, under the quoted price. */
+.scheduler-billing-needs[hidden] { display: none; }
 /* What is left, 8px under the status in the foot. */
 .scheduler-summary__note { margin: var(--rux-spacing-03) 0 0; }
 .scheduler-summary__note[hidden] { display: none; }

@@ -23,9 +23,8 @@ owns the cause, so each trap is fixed there and its line deleted.
   their own, because no change to the editor fixes the browser tool. They
   are: setting a time input with `form_input`, a tab with unsaved changes
   waiting on Chrome's leave-page question, and `scroll_to` shifting the page.
-- **Two lines go with no change:** "Leaving the editor drops unsaved
-  changes" and "Mark billing done stays off until Quote sent is marked".
-  Each tab's Mark done line already says it.
+- **One line goes with no change:** "Leaving the editor drops unsaved
+  changes", which the editor already says.
 - **The draft traps are `scheduler-richer-drafts.md`'s.** That is 11 lines:
   - a stop named like a saved location;
   - a long route entered a stop a batch;

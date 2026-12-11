@@ -475,8 +475,8 @@
     'quoted_price,deposit_amount,invoice_number,po_ref,po_amount',
     // The price the customer was sent, and when, which the quote lines may move past.
     'quote_sent_price,quote_sent_on',
-    // Who marked the Route, Assign and Billing tabs done, and when.
-    'route_done_at,route_done_by,buses_done_at,buses_done_by,billing_done_at,billing_done_by',
+    // Who marked the Route tab done, and when.
+    'route_done_at,route_done_by',
     'contract_status,contract_signed_on,invoice_status,balance_paid,date_paid',
     'est_miles,actual_miles',
     // How many people the customer said are travelling.
@@ -4220,9 +4220,6 @@
         panelFleet.appendChild(sec);
       });
     }
-    // Done stays the tab's last section.
-    const done = doneSection('buses');
-    if (done) panelFleet.appendChild(done);
     if (vehicleEdit) drawVehicleFields(focusId);
     else if (focusId) document.getElementById(focusId)?.focus();
     // A bus added or taken off changes a rental line's quantity, and a partner's price the Billing summary.
@@ -7592,6 +7589,8 @@
   let routeDrawn = null;
   // The open Billing tab's Summary redraw, for a change to the vehicles, whose partners it adds up.
   let billingSummaryDrawn = null;
+  // The open Billing tab's line of what its lines still lack, redrawn with every change.
+  let billingNeedsDrawn = null;
   // The open Billing tab's redraw of each seat's miles, for a change to the seats.
   let seatMilesDrawn = null;
   // The Details tab's Buses count, redrawn whenever the vehicles change.
@@ -8086,51 +8085,28 @@
   function unsavedWork() { return !panelEl.hidden && changed(); }
 
   /* ── Done ──
-     Route, Assign and Billing each end with Done, pressed once someone has
-     gone back over that tab and it is complete. The database takes a Done off
-     when what its tab holds changes, whichever app changes it: the route or
-     the trip's dates take Route and Billing, the dates take Assign too,
-     because a bus is chosen for its days, the buses or their seats take
-     Assign and Billing, what the trip needs of a bus takes Assign, and a quote
-     line or the price takes Billing. The editor follows the same rules live,
-     so a check goes the moment its tab moves. */
-  // Each tab's name, and the words its Done button reads the tab's work by.
-  const DONE_TABS = [
-    { tab: 'route', label: 'Route', words: 'route' },
-    { tab: 'buses', label: 'Assign', words: 'assignments' },
-    { tab: 'billing', label: 'Billing', words: 'billing' },
-  ];
+     The Route tab ends with Done, pressed once someone has gone back over
+     the route against the customer's itinerary, since the tab can tell the
+     times are in but not that they are right. The database takes it off when
+     the route or the trip's dates change, whichever app changes them, and
+     the editor follows the same rule live, so the check goes the moment the
+     route moves. */
+  // Each tab with a Done, the words its button reads the tab's work by, and what it still lacks.
+  const DONE_TABS = [{ tab: 'route', label: 'Route', words: 'route', missing: routeMissing }];
   const DONE_DATE_KEYS = ['start_date', 'end_date', 'other_legs'];
   const DONE_ROUTE_KEYS = [...DONE_DATE_KEYS, 'leg_kind', 'trip_type'];
-  const DONE_PRICE_KEYS = ['quoted_price', 'quote_sent_price', 'quote_sent_on'];
-  // What the trip asks of a bus, from its requirements.
-  const vehicleNeedsOf = reqs => Object.keys(reqs || {}).filter(k => reqs[k] === true && isVehicleNeed(k)).sort();
-  const doneBusRows = fleet => fleetLegs().map(leg => (fleet?.[leg] ?? []).map(b => [b.busId ?? null, activeRolesValue(b)]));
-  const doneNeedRows = fleet => fleetLegs().map(leg => (fleet?.[leg] ?? []).map(b => [needIds(b.needs), b.vehicleType ?? null]));
 
   // Which tabs hold unsaved changes that a save would take their Done off for.
   function doneWork() {
     const patch = patchOf() || {};
-    const has = keys => keys.some(k => k in patch);
-    const route = routePlan().work || has(DONE_ROUTE_KEYS);
-    const busList = JSON.stringify(doneBusRows(editing.fleet)) !== JSON.stringify(doneBusRows(editing.fleetBefore));
-    const needs = JSON.stringify(doneNeedRows(editing.fleet)) !== JSON.stringify(doneNeedRows(editing.fleetBefore))
-      || 'vehicle_type' in patch
-      || ('trip_reqs' in patch && !histSame(vehicleNeedsOf(patch.trip_reqs), vehicleNeedsOf(editing.before.trip_reqs)));
-    return { route, buses: busList || needs || has(DONE_DATE_KEYS), billing: route || busList || !!linesPatch()?.work || has(DONE_PRICE_KEYS) };
+    return { route: routePlan().work || DONE_ROUTE_KEYS.some(k => k in patch) };
   }
 
   // What each tab holds now, as one string, for a Done pressed in this sitting.
   function doneKeys() {
     const form = readForm() || {};
     const plan = routePlan();
-    const route = JSON.stringify([DONE_ROUTE_KEYS.map(k => form[k] ?? null), plan.updates, plan.inserts]);
-    const busList = doneBusRows(editing.fleet);
-    const buses = JSON.stringify([busList, doneNeedRows(editing.fleet), form.vehicle_type ?? null, vehicleNeedsOf(form.trip_reqs),
-      DONE_DATE_KEYS.map(k => form[k] ?? null)]);
-    const lines = linesLive ? linesToSave().map(({ id, ...l }) => l) : null;
-    const billing = JSON.stringify([route, busList, lines, DONE_PRICE_KEYS.map(k => form[k] ?? null)]);
-    return { route, buses, billing };
+    return { route: JSON.stringify([DONE_ROUTE_KEYS.map(k => form[k] ?? null), plan.updates, plan.inserts]) };
   }
 
   const doneOn = (d, tab, work, keys) => !!d && (d.key == null ? !work[tab] : keys[tab] === d.key);
@@ -8162,50 +8138,36 @@
     return row;
   }
 
-  // What a tab still lacks before it can be marked done, in words.
-  function doneMissing(tab) {
+  // What the route still lacks before it can be marked done, in words.
+  function routeMissing() {
     const out = [];
     const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-    if (tab === 'route') {
-      const c = editing.route?.check;
-      if (!c) return ['a route'];
-      // A trip of more than one leg names the leg on screen, as it names the others.
-      const many = fleetLegs().length > 1 || editing.route.routes.length > 1;
-      const on = many ? ` on ${routePhrase(editing.route.leg, editing.route.routeId)}` : '';
-      if (!c.pickup) out.push(`a pickup place${on}`);
-      if (!c.drop) out.push(`a drop-off place${on}`);
-      if (c.unlocated) out.push(`a place for ${plural(c.unlocated, 'stop', 'stops')}${on}`);
-      if (c.status === 'Needs times') out.push(`the times${on}`);
-      if (c.status === 'Check times') out.push(`times in order${on}`);
-      if (c.unmeasured && c.pickup && c.drop && !c.unlocated) out.push(`the drives measured${on}`);
-      // Every other route, of this leg and the others, as saved.
-      for (const key of fleetLegs()) {
-        for (const route of legRoutes(key).length ? legRoutes(key) : [null]) {
-          if (key === editing.route.leg && (route?.id ?? null) === (editing.route.routeId ?? route?.id ?? null)) continue;
-          out.push(...otherLegMissing(key, route?.id ?? null));
-        }
+    const c = editing.route?.check;
+    if (!c) return ['a route'];
+    // A trip of more than one leg names the leg on screen, as it names the others.
+    const many = fleetLegs().length > 1 || editing.route.routes.length > 1;
+    const on = many ? ` on ${routePhrase(editing.route.leg, editing.route.routeId)}` : '';
+    if (!c.pickup) out.push(`a pickup place${on}`);
+    if (!c.drop) out.push(`a drop-off place${on}`);
+    if (c.unlocated) out.push(`a place for ${plural(c.unlocated, 'stop', 'stops')}${on}`);
+    if (c.status === 'Needs times') out.push(`the times${on}`);
+    if (c.status === 'Check times') out.push(`times in order${on}`);
+    if (c.unmeasured && c.pickup && c.drop && !c.unlocated) out.push(`the drives measured${on}`);
+    // Every other route, of this leg and the others, as saved.
+    for (const key of fleetLegs()) {
+      for (const route of legRoutes(key).length ? legRoutes(key) : [null]) {
+        if (key === editing.route.leg && (route?.id ?? null) === (editing.route.routeId ?? route?.id ?? null)) continue;
+        out.push(...otherLegMissing(key, route?.id ?? null));
       }
-      return out;
     }
-    if (tab === 'buses') {
-      for (const leg of fleetLegs()) {
-        const list = editing.fleet?.[leg] ?? [];
-        const where = fleetLegs().length > 1 ? ` on ${legPhrase(leg)}` : '';
-        if (!list.length) { out.push(`a bus${where}`); continue; }
-        // A partner's vehicle has no bus of ours; it asks only its answer and its price.
-        const open = list.filter(b => b.busId == null && !b.partner).length;
-        if (open) out.push(`${plural(open, 'bus', 'buses')} to assign${where}`);
-        const unconfirmed = list.filter(b => b.partner && !b.partner.confirmed).length;
-        if (unconfirmed) out.push(`${plural(unconfirmed, 'partner', 'partners')} to confirm${where}`);
-        const unpriced = list.filter(b => b.partner && partnerPrice(b.partner) == null).length;
-        if (unpriced) out.push(`${plural(unpriced, "partner's price", "partners' prices")}${where}`);
-        const lacking = list.filter(b => b.busId != null && busLacks(panelIndex.buses.get(b.busId), b).length).length;
-        if (lacking) out.push(`${plural(lacking, 'bus that falls', 'buses that fall')} short of the trip's needs${where}`);
-        const clashing = list.filter(b => b.busId != null && clashText(leg, 'buses', b.busId)).length;
-        if (clashing) out.push(`${plural(clashing, 'bus', 'buses')} booked elsewhere${where}`);
-      }
-      return out;
-    }
+    return out;
+  }
+
+  /* What the Billing tab's lines still lack, in words, said under them: a
+     rental line, a line for each kind of extra driver seated, and a hotel
+     line where one is wanted. Whether the quote was sent is the row under. */
+  function billingMissing() {
+    const out = [];
     if (editing.linesLoaded === false || !linesLive) return ['the quote lines'];
     const lines = linesToSave();
     // A split's lines name their leg by its old word; any other trip's are the trip's.
@@ -8218,9 +8180,6 @@
       if (reliefSeats(word) > 0 && !onLeg('relief')) out.push(`a Relief driver line${where}`);
     }
     if (editing.hotelWanted && !lines.some(l => l.kind === 'hotel')) out.push('a Hotel line');
-    const quoted = money(document.getElementById('scheduler-f-quoted')?.value);
-    if (!editing.quoteSent) out.push('Quote sent marked');
-    else if (quoted != null && round2(quoted) !== round2(editing.quoteSent.price)) out.push('Quote sent at the price the lines add up to');
     return out;
   }
 
@@ -8270,7 +8229,7 @@
   function drawDone() {
     const on = doneState();
     if (!on) return;
-    for (const { tab, label, words } of DONE_TABS) {
+    for (const { tab, label, words, missing: lacks } of DONE_TABS) {
       const box = editing.doneBoxes[tab];
       if (!box) continue;
       const focused = box.contains(document.activeElement);
@@ -8287,7 +8246,7 @@
         undo.addEventListener('click', () => markDone(tab, false));
         box.replaceChildren(head, el('p', 'rux--form__helper-text', when), undo);
       } else {
-        const missing = doneMissing(tab);
+        const missing = lacks();
         const mark = el('button', 'rux--btn rux--btn--tertiary rux--btn--md rux--layout--size-md', `Mark ${words} done`);
         mark.type = 'button';
         mark.disabled = missing.length > 0;
@@ -8394,6 +8353,7 @@
     redrawQuoteSent();
     tellCalculator();
     drawDone();
+    billingNeedsDrawn?.();
   }
 
   /* New trip opens the same panel on a draft: a round trip, unconfirmed, on the
@@ -10726,7 +10686,14 @@
         { label: 'Copy for invoice', run: copyForInvoice },
       ], 'Quote options'));
       const linesBody = el('div', 'rux--stack-vertical rux--stack-scale-3');
-      linesBody.append(deadBox, lineLayer, lineList.list, linesParted, quotedRow);
+      // What the lines still lack, under the quoted price, gone once nothing is.
+      const needsLine = el('p', 'rux--form__helper-text scheduler-billing-needs');
+      linesBody.append(deadBox, lineLayer, lineList.list, linesParted, quotedRow, needsLine);
+      billingNeedsDrawn = () => {
+        const missing = billingMissing();
+        needsLine.hidden = !missing.length;
+        needsLine.textContent = missing.length ? `Still needed: ${missing.join(', ')}.` : '';
+      };
       /* Each Billing section is framed as the Details tab's are: a tile
          under its heading, holding its rows as tiles of the next layer and
          its add under them. */
@@ -10803,7 +10770,7 @@
       };
       const paySection = section('Driver pay', seatMilesBox);
 
-      /* CLOSED, over Billing done once the trip is back: close-out.js's list
+      /* CLOSED, the tab's last section once the trip is back: close-out.js's list
          read off the trip with this tab's invoices, POs and payments as they
          stand, so one added here counts before Save. Closed when nothing is
          left. */
@@ -11195,8 +11162,7 @@
       billingViews.invoice.append(invoiceSection, section('Payments', fieldTile(paymentBox)));
 
       /* What is filled in once the trip is back, shown from its first day,
-         or before it when actual miles are already in. Billing's Done is the
-         tab's last section, as the Route and Assign tabs end in theirs. */
+         or before it when actual miles are already in. */
       milesSection.classList.add('scheduler-panel-section--after');
       billingViews.closeout.append(
         milesSection,
@@ -11205,8 +11171,6 @@
       );
       milesSection.hidden = !hasRun;
       for (const box of [billingOverview, ...Object.values(billingViews)]) box.replaceWith(...box.childNodes);
-      const billingDone = doneSection('billing');
-      if (billingDone) panelBilling.appendChild(billingDone);
       drawClosed();
       syncEstHint();
       // The quoted price redraws the figures on `input`, so they follow each keystroke.

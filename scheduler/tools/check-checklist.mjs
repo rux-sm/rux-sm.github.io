@@ -21,16 +21,15 @@ const base = { trip_type: 'round_trip', confirmed: false, trip_documents: [], tr
   trip_legs: [leg('l1', 'outbound', '2026-11-10')] };
 const full = { busesNeeded: 1, busesAssigned: 1, busesShort: 0, seatsOpen: 0, seats: 1, unconfirmed: 0, envelopesLeft: 0, itinerariesLeft: 0, partTime: false, hosLeft: 0, fuelCardsLeft: 0 };
 
-expect('a placeholder has only Entered',
+expect('a placeholder has nothing',
   ids(checklist({ ...base, trip_bar_color: 'amber' })),
-  ['route-done:l1-', 'buses-done:l1-', 'billing-done:l1-']);
+  []);
 
 expect('a quoted day trip with nothing done',
   ids(checklist(base, () => ({ busesNeeded: 2, busesAssigned: 1, seatsOpen: 1 }))),
-  ['route-done:l1-', 'buses-done:l1-', 'billing-done:l1-', 'confirmed:l1-',
-    'itinerary:l1-', 'contact:l1-', 'buses:l1-', 'seats:l1-', 'itinerary-printed:l1-']);
+  ['confirmed:l1-', 'itinerary:l1-', 'contact:l1-', 'buses:l1-', 'seats:l1-', 'itinerary-printed:l1-']);
 
-const ready = { ...base, confirmed: true, route_done_at: 't', buses_done_at: 't', billing_done_at: 't',
+const ready = { ...base, confirmed: true,
   trip_documents: [{ label: 'Itinerary' }] };
 const readyLegs = checklist(ready, () => full, true);
 expect('a trip with everything done is ready', [readyLegs[0].ready, leftOf(readyLegs)], [true, 0]);

@@ -134,7 +134,7 @@ reads only the ones before it. Nothing is written until step 10.
     Forms, Quote, which is two sheets, saved as a PDF and attached when the
     session can; the report says when it could not. rux sends it himself, and
     its Office copy prints the quote's first sheet and the Detailed route for the office.
-13. **Quote sent.** Press the Billing tile's Quote sent row, set Sent to the day the quote went out, and press Done, then Mark billing done and
+13. **Quote sent.** Press the Billing tile's Quote sent row, set Sent to the day the quote went out, and press Done, then
     Save, only when rux asks for the mark in words. "Done" or "sent" alone is
     not that, because the mark records what the customer was sent.
 
@@ -187,7 +187,7 @@ reads only the ones before it. Nothing is written until step 10.
   sent, the contract, purchase orders, invoices and payments as one tile, a
   row each, each row opening its window; Miles: Estimated miles, blank while it
   follows the route, beside Actual miles, then each driver's miles, and Get
-  from Samsara in its ⋮; Mark billing done.
+  from Samsara in its ⋮.
 - **Files:** the uploaded itineraries, contracts and POs; a file opens in a viewer.
 - **Forms,** on the bar's right-click menu: Quote for the customer, and
   Route, Envelope and Hours of service for the drivers. The Quote offers
@@ -287,7 +287,6 @@ reads only the ones before it. Nothing is written until step 10.
 - Save on a trip someone saved after the editor opened asks "This trip changed since you opened it", and Save anyway writes back the editor's older copy over theirs, such as a contract just marked signed: read what they changed with `get_trip`, press Reload trip, then draft the change again and rebuild it.
 - A quote line's Done that changes the total drops a "The quote changed" notice in over the Billing tile, pushing its rows down, so a click aimed at the Quote sent row from an earlier screenshot opens the new price's Quote sent window: take a fresh screenshot before any click on the Billing tile.
 - Marking the contract signed, or adding a Contract file, also marks an unsent quote sent at the quoted price, dated the day signed; check that price is the one they signed.
-- Mark billing done stays off until Quote sent is marked, so a trip saved before its quote goes out has Billing left open.
 - On a new trip, Save's Updates box opens on "Quote not sent", or "Quote sent" with the price once it is marked: save that line as it stands, with a few words added only when the trip waits on something else. A new trip's update is never a summary of the trip.
 - The "Saved" notice sits over the lists prompt's buttons, and a click on it closes the prompt with nothing saved: press Save to lists from the page's script, then check the place is on the Locations page.
 - The lists prompt can close and save every place as first listed while its boxes and fields are changed from the page's script, so a place meant to be left out lands on Locations: untick and edit each by a click from a fresh screenshot, and read the Locations page back after.

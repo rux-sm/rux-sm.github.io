@@ -38,7 +38,7 @@ and the side nav is grouped. Nothing a page can do today is removed.
   office's own pages.
 - **The Billing tab's second section is not also named Billing,** and what
   is filled in once the trip is back, Miles and Driver pay, stands under its
-  own heading, so Mark billing done ends the part it marks.
+  own heading.
 - **A form's Cancel and Save are in a foot that stays in view,** as the trip
   editor's are, on every record page and on Settings, so Save is never
   scrolled away. The words are Cancel and Save everywhere.

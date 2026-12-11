@@ -8,10 +8,11 @@ type: plan
 
 Claude in the chat reads a trip's itinerary, PO or contract and drafts what
 it finds into the trip: its whole route, its purchase order and its signed
-contract, each marked to check, and the office saves. For the rare person
-with no Claude, the trip editor gets a Read button that does the same from
-the Files tab. Either way a reading says what the paper leaves open and where
-it disagrees with the trip, and saves nothing itself.
+contract, each marked to check, and the office saves. A company that links
+its own Claude API key in Settings also gets a Read button in the trip
+editor that does the same from the Files tab, for everyone signed in to
+that company. Either way a reading says what the paper leaves open and
+where it disagrees with the trip, and saves nothing itself.
 
 ## Decisions
 
@@ -36,16 +37,45 @@ These are the draft's own, so the chat and the Read button both use them.
 - **Money stays the office's to save:** a draft fills the dialog's fields a
   person would, and nothing is written until Save.
 
+### Each company links its own key
+
+- **The Read button is a feature a company turns on in Settings by linking
+  its own Claude API key,** because the Scheduler is for any company, and
+  each pays for its own readings from its own Claude Console account.
+- **A company with no key linked sees no Read anywhere,** and Settings says
+  what linking one adds. Every other part of the Scheduler works the same
+  without it.
+- **The key is linked on the Settings page's Office tab,** in a Claude tile
+  beside QuickBooks: a field to paste the key, Link, and once linked, the
+  key's last four characters, who linked it and when, and Remove.
+- **Link checks the key before keeping it** with a call to the Claude API's
+  model list, which costs nothing, and a key that fails is refused with
+  the reason.
+- **The key lives in a table no account can read,** `claude_connections`,
+  one row for each company, with no rule and no grant, so only the
+  function's service role reaches it, as `quickbooks_connections` keeps
+  QuickBooks' keys. It takes `company_id`, unique, when every Scheduler
+  table does, as [scheduler-companies.md](scheduler-companies.md) plans;
+  until then it holds one row.
+- **The key never comes back to a page.** Link and Remove go through the
+  function, and the page learns only whether a key is linked and its last
+  four characters.
+- **Spend is capped and counted in each company's own Claude Console,** by
+  a spend limit on the key's workspace and on its Cost page. The Scheduler
+  keeps no count.
+- **A key that stops working says so where Read would be,** as a removed
+  key, no credit left or a refused key, and points to Settings.
+
 ### The editor's Read button
 
-- **It is for the rare person with no Claude,** so the chat stays the usual
-  way, on each person's own plan with no API cost.
 - **Claude reads the file through the Claude API, called from a third Edge
   Function, `trip-file-reader`,** source in `scheduler/trip-file-reader/`,
-  because the key that pays for a reading cannot sit in a public page.
+  because a key cannot sit in a public page. The same function links,
+  checks and removes the key.
 - **The function runs as the person signed in and refuses anyone not staff,**
-  and fetches the file from the `trip-documents` bucket itself, so a reading
-  opens only what its caller could.
+  reads their company's key, and fetches the file from the
+  `trip-documents` bucket itself, so a reading opens only what its caller
+  could.
 - **It takes a stored file's id and answers with what it read, in a
   draft's fields; it writes nothing.** The page lays the answer in as it
   lays a draft, so everything above applies, and the editor's Save stays the
@@ -61,8 +91,8 @@ These are the draft's own, so the chat and the Read button both use them.
 - **A PO answers** its number, its date, its amount, and the buses and days
   it names. **A contract answers** whether it is signed, by whom and when,
   which is what the Billing tile's Contract signed row holds.
-- **A file is sent to the API only when someone presses its Read,** and rux
-  has agreed that a customer's itinerary, PO or contract may be.
+- **A file is sent to the API only when someone presses its Read,** and a
+  company that links a key agrees its customers' papers may be.
 - **The reading is offered where the gap is,** and waits for a press: a
   notice on the Route tab while the trip has an itinerary file and no stop
   with a time, a notice on Billing while it has a PO or contract file and a
@@ -76,20 +106,28 @@ These are the draft's own, so the chat and the Read button both use them.
   file that cannot be read says why where the offer would be.
 - **The model is `claude-opus-5-5`, answering in a fixed shape,** so the page
   never reads prose.
-- **The key is a secret of the function that rux sets himself,** and a
-  session cannot deploy a function. A session hands rux both commands and
-  never types or sees the key.
-- **Spend is capped and counted in the Claude Console,** by a spend limit on
-  the key's workspace and on its Cost page. The scheduler keeps no count.
+- **A session deploys the function with the Supabase CLI and never types or
+  sees a key;** each company's admin pastes its own in Settings.
 - **The examples and tests are invented.** The repository is public, so the
   itineraries and POs kept beside the function are written for the purpose.
 
 ## Questions
 
-- Which Claude Console organization takes the plan's API credits? The link
-  is rux's to make and cannot be changed without Anthropic's support.
+- Who may link or remove the key before
+  [scheduler-companies.md](scheduler-companies.md) adds a company admin:
+  any staff account, as with every setting today, or rux's account alone?
 
 ## Tasks
+
+### Linking a key
+
+- [ ] Add `claude_connections` with no rule and no grant, as SQL shown to
+      rux and applied on a yes.
+- [ ] Write the link, check and remove parts of
+      `scheduler/trip-file-reader/index.ts`, and deploy it with the CLI.
+- [ ] Add the Claude tile to Settings' Office tab: paste and Link, the
+      linked key's last four characters with who and when, and Remove.
+      Check on :8641 that a made-up key is refused and nothing is kept.
 
 ### The editor's Read button
 
@@ -97,23 +135,26 @@ These are the draft's own, so the chat and the Read button both use them.
       should read as: a one-day round trip, several days with a hotel, a
       return past midnight, times left TBD, two endings, and a PO whose
       count and amount differ from its trip's.
-- [ ] Write `scheduler/trip-file-reader/index.ts`: the staff check as the
-      caller, the file fetched by its `trip_documents` id, one call to the
-      Claude API with the PDF and a fixed answer shape for each kind of
-      file, and the answer returned.
-- [ ] Hand rux the two commands, the key as the function's secret and the
-      deploy, then read each invented file through the deployed function
-      and compare it with what it should read as.
+- [ ] Write the reading part of `scheduler/trip-file-reader/index.ts`: the
+      file fetched by its `trip_documents` id, one call to the Claude API
+      with the company's key, the PDF and a fixed answer shape for each kind
+      of file, and the answer returned.
+- [ ] Once rux has linked his company's key in Settings, read each invented
+      file through the deployed function and compare it with what it should
+      read as.
+- [ ] Show no Read offer while no key is linked, and the reason and a link
+      to Settings while the linked key fails.
 - [ ] Offer the reading in the Route tab's notice and on a file's menu, lay
       the answer out marked to check, and put what it left open in the
       editor's notice.
 - [ ] Offer the reading in Billing for a PO or a contract file.
 - [ ] Say why where a file cannot be read: not a PDF, over the limits, or an
       answer the API declined.
-- [ ] Write the reader into `scheduler/docs/database-inventory.md` beside the
-      other two functions, and the offers into
-      `scheduler/docs/screen-inventory.md` under the Route, Billing and
-      Files tabs.
+- [ ] Write the reader and `claude_connections` into
+      `scheduler/docs/database-inventory.md` beside the other functions, and
+      the Claude tile and the offers into `scheduler/docs/screen-inventory.md`
+      under Settings and the Route, Billing and Files tabs.
 - [ ] Check in Chrome on :8641 on three coming trips that have an itinerary
-      and no route times: read, compare each stop and time with the paper,
-      and Reset, saving nothing.
+      and no route times, and three that have a PO file and no PO number:
+      read, compare each stop, time and PO field with the paper, and Reset,
+      saving nothing.

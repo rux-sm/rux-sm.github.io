@@ -42,8 +42,6 @@ None open.
 
 ## Tasks
 
-- [ ] Move to Design the side panel's `max-inline-size` on a phone, which
-  Games and Money both set.
 - [ ] Move the Scheduler's generic Carbon fixes to Design: the side
   panel's grid and title ellipsis, the avatar's fit, the empty file
   container and the disabled action button's border.

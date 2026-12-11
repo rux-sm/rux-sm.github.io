@@ -2745,20 +2745,31 @@ button.scheduler-row-head__num:focus { outline: none; }
   .scheduler-bar .scheduler-bar__alert { inline-size: calc-size(max-content, round(up, size, 1px)); }
 }
 /* THE CHAT PILL, on the destination row while the update row is off: the
-   alert tag's pill and fill round the chat glyph alone, a circle the
-   pill's height with the glyph at its centre at 12px, the leg's tags'
-   icon size, since an outline glyph at 16px would touch the circle's
-   edge; 8px before the alert. */
+   alert tag's pill and fill round the chat glyph at 12px, the leg's tags'
+   icon size, since an outline glyph at 16px would touch the pill's edge,
+   then the newest update's age as the update row says it, 2px after it;
+   8px before the alert. The glyph sits concentric with the pill's start,
+   so with no update the pill is a circle its height round the glyph, and
+   the age stands 5px clear of the rounded end, as the alert's count does. */
 .scheduler-bar .scheduler-bar__chat--tag {
   --scheduler-mark-fill: color-mix(in srgb, var(--scheduler-ink-strong) 32%, transparent);
   box-sizing: border-box;
-  inline-size: var(--rux-layout-size-height-sm);
+  inline-size: auto;
   min-inline-size: var(--rux-layout-size-height-sm);
   block-size: var(--rux-layout-size-height-sm);
-  padding: 0;
-  justify-content: center;
+  padding: 0 calc((var(--rux-layout-size-height-sm) - 12px) / 2);
+  gap: var(--rux-spacing-01);
+  justify-content: flex-start;
   border-radius: 1rem;
   background-color: color-mix(in srgb, var(--scheduler-ink-strong) 20%, transparent);
+  font: inherit;
+  font-size: var(--rux-label-01-font-size);
+  line-height: var(--rux-label-01-line-height);
+  letter-spacing: var(--rux-label-01-letter-spacing);
+}
+.scheduler-bar .scheduler-bar__chat--tag:has(> .scheduler-bar__tag-word) { padding-inline-end: 5px; }
+@supports (inline-size: calc-size(max-content, round(up, size, 1px))) {
+  .scheduler-bar .scheduler-bar__chat--tag { inline-size: calc-size(max-content, round(up, size, 1px)); }
 }
 .scheduler-bar__chat--tag > svg { flex: none; inline-size: 12px; block-size: 12px; }
 /* The name, and the trip's pill after it, take the row's spare room, so

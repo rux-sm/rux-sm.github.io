@@ -692,20 +692,23 @@
     /* Updates' chat mark, which the update row leads. While the view menu
        turns that row off, the same mark stands in a pill before the alert,
        on every bar, since it is also how an update is added, its glyph
-       12px as the leg's tags' are; app.css shows one of the two. */
+       12px as the leg's tags' are, and after it the newest update's age,
+       the row's own words for it; app.css shows one of the two. */
     const latest = updatesOf(trip)[0] ?? null;
     const chatSaid = `Updates: ${latest ? `${updateStamp(latest)}. ${latest.body}` : 'No updates yet'}`;
-    const chatMark = (cls, size) => {
+    const chatMark = (cls, size, words) => {
       const chat = el('button', cls);
       chat.type = 'button';
       chat.dataset.cardOpener = '';
       chat.setAttribute('aria-expanded', 'false');
       chat.setAttribute('aria-label', chatSaid);
       chat.append(svgUse('#m-chat', size, '0 0 32 32'));
+      if (words) chat.append(el('span', 'scheduler-bar__tag-word', words));
       return chat;
     };
     addRow(bar, 'scheduler-bar__dest', destName, tagsEl({ kind, number: leg.number ?? 1, legs, split, count }),
-      chatMark('rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__chat scheduler-bar__chat--tag', '12'), alert ?? closed);
+      chatMark('rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__chat scheduler-bar__chat--tag', '12',
+        latest ? ageWords(latest.created_at) : null), alert ?? closed);
     // The words in a run, which spans the trip's length; see app.css's row widths.
     const runOf = (...parts) => {
       const run = el('span', 'scheduler-bar__run');

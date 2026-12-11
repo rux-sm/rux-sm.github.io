@@ -137,8 +137,10 @@ backdrop blur that saturates what is behind to 160%, edged top and bottom in
 the theme's `--frame-hairline` where it has one, and turns solid for a reader who
 asks for reduced transparency. A product can set `--frame-translucent-color`
 or `--frame-translucent-strength` on a specific surface when its art or text
-needs a different treatment. Existing layer and field tokens stay opaque and
-unchanged.
+needs a different treatment. A surface that stands over content from the
+start, such as a row over a picture, adds `frame-translucent--over` and is
+the same glass and edges at once. Existing layer and field tokens stay
+opaque and unchanged.
 
 A small control standing on art or a tinted surface, such as a chip over a
 coloured header, takes `--rux-layer-translucent`, with

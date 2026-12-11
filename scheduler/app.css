@@ -3878,9 +3878,36 @@ button.scheduler-row-head__num:focus { outline: none; }
 #scheduler-file-type-other[hidden] { display: none; }
 /* A file dragged over the Files tab lights Add file the way a hover does,
    because the whole tab takes the drop. */
-.scheduler-files--drag .scheduler-list-additem .scheduler-list-add {
+.scheduler-panel--drop .scheduler-list-additem .scheduler-list-add {
   border-color: var(--rux-link-primary);
   color: var(--rux-link-primary);
+}
+/* Files dragged over the trip editor: a layer over the whole editor says a
+   drop adds them to the trip, and lets the drag through to the editor. */
+.scheduler-panel--drop { position: relative; }
+.scheduler-panel-drop { display: none; }
+.scheduler-panel--drop .scheduler-panel-drop {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--rux-spacing-07);
+  background: var(--rux-overlay);
+  color: var(--rux-text-on-color);
+  outline: 2px solid var(--rux-focus);
+  outline-offset: -2px;
+  font-size: var(--rux-heading-03-font-size);
+  font-weight: var(--rux-heading-03-font-weight);
+  line-height: var(--rux-heading-03-line-height);
+  text-align: center;
+  pointer-events: none;
+}
+/* A trip's bar with files dragged over it, which a drop adds them to. */
+.scheduler-bar.scheduler-bar--drop {
+  outline: 2px solid var(--rux-focus);
+  outline-offset: 2px;
 }
 /* The line that opens a trip's earlier itineraries sits under the newest,
    indented to its words. */

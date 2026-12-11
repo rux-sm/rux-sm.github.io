@@ -4623,6 +4623,7 @@
   // The route picked for an itinerary alone, or null for every route on the leg.
   const pickedFileRoute = () => (fileTypeRoute && !fileTypeRoute.hidden ? fileTypeRoute.querySelector('select')?.value || null : null);
   let fileTypeDone = null;
+  let fileTypeSkipped = null;
   for (const [value, name] of [...DOC_TYPES, [DOC_OTHER, 'Something else']]) {
     // Its own prefix, so a type's id never meets the dialog's other ids.
     const id = `scheduler-file-type-pick-${value.toLowerCase().replace(/\W+/g, '-')}`;
@@ -4648,20 +4649,37 @@
     nameError(fileTypeInput, '');
     if (!fileTypeOther.hidden) fileTypeInput.focus();
   });
-  function askFileType(fileName, done) {
+  /* The dialog for a file, with `guess` picked where its name says what it
+     is; `skipped` runs when the dialog closes without Add. */
+  function askFileType(fileName, done, { guess = null, skipped = null } = {}) {
     if (!fileTypeModal) { done('Itinerary'); return; }
     fileTypeDone = done;
+    fileTypeSkipped = skipped;
     document.getElementById('scheduler-file-type-name').textContent = fileName;
-    for (const input of fileTypeGroup.querySelectorAll('input')) input.checked = false;
-    fileTypeAdd.disabled = true;
+    for (const input of fileTypeGroup.querySelectorAll('input')) input.checked = input.value === guess;
+    fileTypeAdd.disabled = !guess;
     fileTypeOther.hidden = true;
     fileTypeRoute?.replaceChildren();
     drawFileTypeLeg();
     fileTypeInput.value = '';
     nameError(fileTypeInput, '');
     window.Rux?.modal?.open?.(fileTypeModal);
-    fileTypeGroup.querySelector('input').focus();
+    (fileTypeGroup.querySelector('input:checked') ?? fileTypeGroup.querySelector('input')).focus();
   }
+  /* The type a file's name says, for the dialog to start on: an invoice or a
+     contract first, since either may also name its PO, then a PO, a hotel's
+     confirmation and an itinerary. A name that says none starts on none. */
+  const FILE_GUESSES = [
+    ['Invoice', /invoice/i],
+    ['Contract', /contract|agreement|signed/i],
+    ['PO', /(^|[^a-z])(p\.?o|purchase[\s_-]*order)([^a-z]|$)/i],
+    ['Hotel confirmation', /hotel/i],
+    ['Itinerary', /itinerar|schedule|agenda/i],
+  ];
+  const guessFileType = name => FILE_GUESSES.find(([, words]) => words.test(String(name).replace(/\.pdf$/i, '')))?.[0] ?? null;
+  // The type picked for a file, with its route, or null when the dialog closed without Add.
+  const askedType = name => new Promise(resolve => askFileType(name, (label, route) => resolve({ label, route }),
+    { guess: guessFileType(name), skipped: () => resolve(null) }));
   const finishFileType = () => {
     const picked = pickedFileType();
     if (!picked) return;
@@ -4674,18 +4692,26 @@
     const done = fileTypeDone;
     const route = picked === 'Itinerary' ? pickedFileRoute() : null;
     fileTypeDone = null;
+    fileTypeSkipped = null;
     window.Rux?.modal?.close?.(fileTypeModal);
     done?.(label, route);
   };
   fileTypeAdd?.addEventListener('click', finishFileType);
   fileTypeInput?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); finishFileType(); } });
-  fileTypeModal?.addEventListener('rux:modal-closed', () => { fileTypeDone = null; });
+  fileTypeModal?.addEventListener('rux:modal-closed', () => {
+    const skipped = fileTypeSkipped;
+    fileTypeDone = null;
+    fileTypeSkipped = null;
+    skipped?.();
+  });
 
-  /* Adding a file: the list's Add file row opens the file dialog, and a file
-     dropped anywhere on the tab is taken too. Its type is asked once it is
-     chosen, and Carbon's file item, from `sink/file-uploader.html`, shows it
-     going up under the list. One file at a time, and Add file is disabled
-     while one goes up. */
+  /* Adding a file: the list's Add file row opens the file dialog, and files
+     dropped anywhere on the editor, or on the trip's bar, are taken too. Its
+     type is asked once it is chosen, and Carbon's file item, from
+     `sink/file-uploader.html`, shows it going up under the list. One file at
+     a time, and Add file is disabled while one goes up; `start` settles once
+     the file is up or its dialog closed, so dropped files go one after
+     another. */
   function fileAdder(tripId) {
     const progress = el('div', 'rux--file-container');
     const start = async file => {
@@ -4695,35 +4721,83 @@
         fileItem(progress, file.name).fail('Only PDF files can be added', 'Export the file as a PDF, then add it again.');
         return;
       }
-      askFileType(file.name, async (label, route) => {
-        add.btn.disabled = true;
-        try { await uploadFrom(tripId, label, file, fileItem(progress, file.name), legOnScreen(), route); }
-        finally { add.btn.disabled = false; }
-      });
+      const picked = await askedType(file.name);
+      if (!picked) return;
+      add.btn.disabled = true;
+      try { await uploadFrom(tripId, picked.label, file, fileItem(progress, file.name), legOnScreen(), picked.route); }
+      finally { add.btn.disabled = false; }
     };
     const add = listAddRow({ label: 'Add file', id: 'scheduler-f-fileadd', onClick: () => pickFile(start) });
     return { li: add.li, progress, start };
   }
 
-  /* The whole Files tab takes a dropped file, and Add file lights while one is
-     dragged over it. Only a drag carrying files is taken, so text dragged
-     inside the tab is left alone. */
+  /* The whole editor takes dropped files, on any tab, and says so while they
+     are dragged over it. Only a drag carrying files is taken, so text dragged
+     inside it is left alone. Several files are asked about and added one
+     after another, until the editor closes. */
   const carriesFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
-  const dragLit = on => panelFiles?.classList.toggle('scheduler-files--drag', on);
-  panelFiles?.addEventListener('dragover', e => {
+  const dragLit = on => panelEl?.classList.toggle('scheduler-panel--drop', on);
+  panelEl?.appendChild(el('div', 'scheduler-panel-drop', 'Drop to add to this trip'));
+  let addingDropped = false;
+  async function addDropped(files) {
+    if (addingDropped) return;
+    addingDropped = true;
+    const opened = editing;
+    try {
+      for (const file of files) {
+        if (!filesAdd || editing !== opened || panelEl.hidden) break;
+        await filesAdd.start(file);
+      }
+    } finally { addingDropped = false; }
+  }
+  panelEl?.addEventListener('dragover', e => {
     if (!filesAdd || !carriesFiles(e)) return;
     e.preventDefault();
+    e.stopPropagation();
     dragLit(true);
   });
-  panelFiles?.addEventListener('dragleave', e => {
-    if (!panelFiles.contains(e.relatedTarget)) dragLit(false);
+  panelEl?.addEventListener('dragleave', e => {
+    if (!panelEl.contains(e.relatedTarget)) dragLit(false);
   });
-  panelFiles?.addEventListener('drop', e => {
+  panelEl?.addEventListener('drop', e => {
     if (!filesAdd || !carriesFiles(e)) return;
     e.preventDefault();
+    e.stopPropagation();
     dragLit(false);
-    filesAdd.start(e.dataTransfer.files?.[0]);
+    addDropped([...(e.dataTransfer.files || [])]);
   });
+
+  /* A trip's bar on the board takes dropped files too: it lights while they
+     are over it, and the drop opens its trip, asking first about unsaved
+     work in the editor, and adds them there. A drop anywhere else on the
+     page is refused, so a file let go of in the wrong place never replaces
+     the page and its unsaved work. */
+  let dropBar = null;
+  const lightBar = bar => {
+    if (bar === dropBar) return;
+    dropBar?.classList.remove('scheduler-bar--drop');
+    dropBar = bar;
+    dropBar?.classList.add('scheduler-bar--drop');
+  };
+  gridEl?.addEventListener('dragover', e => {
+    if (!carriesFiles(e) || !client) return;
+    const bar = e.target.closest?.('.scheduler-bar[data-trip-id]');
+    lightBar(bar);
+    if (bar) e.preventDefault();
+  });
+  gridEl?.addEventListener('dragleave', e => {
+    if (!gridEl.contains(e.relatedTarget)) lightBar(null);
+  });
+  gridEl?.addEventListener('drop', e => {
+    const bar = carriesFiles(e) && client ? e.target.closest?.('.scheduler-bar[data-trip-id]') : null;
+    lightBar(null);
+    if (!bar) return;
+    e.preventDefault();
+    const files = [...(e.dataTransfer.files || [])];
+    openOnTab(bar, 'files', () => addDropped(files));
+  });
+  document.addEventListener('dragover', e => { if (carriesFiles(e)) e.preventDefault(); });
+  document.addEventListener('drop', e => { if (carriesFiles(e)) e.preventDefault(); });
 
   // The editor is a flex child of the board, not an animated overlay, so
   // closing it is setting `hidden`.
@@ -11432,11 +11506,11 @@
           fileItem(progress, file.name).fail('Only PDF files can be added', 'Export the file as a PDF, then add it again.');
           return;
         }
-        askFileType(file.name, label => {
-          editing.filesWaiting.push({ file, label });
-          draw();
-          fileFillsBilling(label);
-        });
+        const picked = await askedType(file.name);
+        if (!picked || !editing?.filesWaiting) return;
+        editing.filesWaiting.push({ file, label: picked.label });
+        draw();
+        fileFillsBilling(picked.label);
       }
       filesBody = null;
       filesNote = null;

@@ -308,6 +308,16 @@
                       <li><span class="games-pk-slot games-pk-slot--empty"></span></li><li><span class="games-pk-slot games-pk-slot--empty"></span></li><li><span class="games-pk-slot games-pk-slot--empty"></span></li><li><span class="games-pk-slot games-pk-slot--empty"></span></li><li><span class="games-pk-slot games-pk-slot--empty"></span></li><li><span class="games-pk-slot games-pk-slot--empty"></span></li>
                     </ul>
                   </section>
+                  <!-- The field: the account's own box drawn as grass, its
+                       Pokémon standing about in it, with how many it holds
+                       and its options at its head. -->
+                  <section class="games-pk-field games-pk-pane" aria-labelledby="games-pk-field-name">
+                    <div class="games-pk-box__head">
+                      <h3 class="games-pk-box__owner" id="games-pk-field-name">Field</h3>
+                      <div class="games-pk-box__end"><span class="games-pk-box__count" id="games-pk-field-count"></span><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="games-pk-field-more" data-rux-end aria-label="Field options" title="Options" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button></div>
+                    </div>
+                    <ul class="games-pk-field__grass" role="list" id="games-pk-field-grid" aria-labelledby="games-pk-field-name"></ul>
+                  </section>
                 </div>
               </div>
             </section>
@@ -316,7 +326,8 @@
                Pokémon chosen, its picture over where it is, or how many
                are chosen; Save in the middle, saying how many changes it
                writes; and at its end Move, which sends the chosen Pokémon
-               to the other box, Trade, Duplicate, Release and Find. -->
+               to the other box, Put in the field, Trade, Duplicate,
+               Release and Find. -->
           <div class="frame-bar games-foot" id="games-foot" role="group" aria-labelledby="games-foot-name">
             <div class="games-foot__game">
               <div class="games-foot__logo games-pk-foot" id="games-foot-logo"></div>
@@ -328,6 +339,7 @@
             <div class="games-foot__go"><button type="button" class="rux--btn rux--btn--primary rux--layout--size-lg" id="games-pk-save" disabled>Save</button></div>
             <div class="games-foot__tools">
               <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-foot__tool" id="games-pk-move" aria-label="Move to the other box" title="Move to the other box" disabled><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-swap_vert"/></svg></button>
+              <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-foot__tool" id="games-pk-hold" aria-label="Put in the field" title="Put in the field" disabled><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-pets"/></svg></button>
               <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-foot__tool" id="games-pk-trade" aria-label="Trade" title="Trade" disabled><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-swap_horiz"/></svg></button>
               <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-foot__tool" id="games-pk-copy" aria-label="Duplicate into the bank" title="Duplicate into the bank" disabled><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-content_copy"/></svg></button>
               <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-foot__tool" id="games-pk-release" aria-label="Release from the bank" title="Release from the bank" disabled><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-trash-can"/></svg></button>

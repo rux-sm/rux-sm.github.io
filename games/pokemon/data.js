@@ -10,7 +10,8 @@
 
    `banks` is each bank with its boxes' names, in their order, and its
    `dex`, `{ generation, forms, genders, shiny, final }` for a living dex
-   and null for a free bank; `pokemon` every Pokémon of every bank, its
+   and null for a free bank, and `field`, true for the account's one field,
+   a bank of one box the page draws as grass; `pokemon` every Pokémon of every bank, its
    bytes as bytes. `keepBank` adds a bank or changes its name, boxes and
    living dex, and `dropBank` deletes one,
    with any Pokémon it keeps. `keep` adds Pokémon and
@@ -40,15 +41,15 @@
   (window.Emu ??= {}).pokemonBank = {
     async banks() {
       const { data, error } = await client.from('emu_pokemon_banks')
-        .select('id, name, boxes, position, dex_generation, dex_forms, dex_genders, dex_shiny, dex_final').order('position').order('created_at');
+        .select('id, name, boxes, position, field, dex_generation, dex_forms, dex_genders, dex_shiny, dex_final').order('position').order('created_at');
       fail(error);
       return data.map(({ dex_generation: generation, dex_forms: forms, dex_genders: genders, dex_shiny: shiny, dex_final: final, ...k }) =>
         ({ ...k, dex: generation ? { generation, forms, genders, shiny, final } : null }));
     },
     pokemon: async () => (await all(() => client.from('emu_pokemon').select('id, bank, box, slot, data, context, game').order('id')))
       .map(r => ({ ...r, data: bytesOf(r.data) })),
-    async keepBank({ id, name, boxes, position, dex }) {
-      fail((await client.from('emu_pokemon_banks').upsert({ id, name, boxes, position, dex_generation: dex?.generation ?? null,
+    async keepBank({ id, name, boxes, position, dex, field }) {
+      fail((await client.from('emu_pokemon_banks').upsert({ id, name, boxes, position, field: Boolean(field), dex_generation: dex?.generation ?? null,
         dex_forms: Boolean(dex?.forms), dex_genders: Boolean(dex?.genders), dex_shiny: Boolean(dex?.shiny), dex_final: Boolean(dex?.final) }, { onConflict: 'id' })).error);
     },
     async keep(rows) {

@@ -383,29 +383,23 @@ stood being kept first.
   where motion is reduced they stand still. Carbon has no motion for this,
   so its timing is the page's own.
 
+- **The field holds 30, a bank box's worth,** so a whole box can be
+  carried at once.
+- **Its grass is drawn here,** a strip in the success colour mixed into
+  the layer with tufts of two art pixels along its top and in it; a
+  picture rux draws in Linearity Curve could replace it.
+- **A Pokémon in the field answers a click** with a hop, and fills the
+  Pokémon's pane as one in a box does. Drop all, in the field's options,
+  sends its Pokémon into the empty slots of the bank's or the save's box
+  shown, in order, and into a living dex each to its own slot. While a
+  living dex is shown, one it lacks has a "!" over its head, and one the
+  open save cannot take has a box's block mark.
+
 ## Questions
 
-- **How many may stand in the field?** 30, a bank box's worth, is the
-  suggestion; the field is wide enough for that at today's size.
-- **What is the grass?** A strip in the theme's colours with a pixel edge
-  along its top, drawn here, is the suggestion; a picture rux draws in
-  Linearity Curve could replace it later.
-- **Which extras?** The suggestion is three: a Pokémon clicked hops, shows
-  its name and fills the Pokémon's pane as one in a box does; Drop all
-  sends the field's Pokémon into the empty slots of a box shown, in
-  order; and while a living dex is shown, a Pokémon it lacks has a small
-  "!" over it, and one the open save cannot take the ⃠ mark a box gives.
-  Shiny ones sparkling and eggs wobbling could follow.
+None open.
 
 ## Tasks
-
-- [ ] Show rux the database change that marks a bank as the field, and
-      apply it on a yes.
-- [ ] Build the field as Decisions say, on a wide window, a narrower one
-      and a phone, and check in Chrome on :8641 without Save: into the
-      field from a save and from the bank, out of it into another bank
-      box, a living dex and a save box, a drop the rules refuse, and the
-      motion with motion reduced.
 
 - [ ] Build 1 for Omega Ruby and Alpha Sapphire, generations 7 to 9,
       Colosseum and XD, each once a save of it is carried and proved on a

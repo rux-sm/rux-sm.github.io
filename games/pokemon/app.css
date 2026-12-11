@@ -207,6 +207,47 @@ button.games-pk-slot--awaited { cursor: pointer; }
 .games-pk-slot--new::after { content: ""; position: absolute; inset-block-end: var(--rux-spacing-02); inset-inline-end: var(--rux-spacing-02); inline-size: .375rem; block-size: .375rem; border-radius: 50%; background: var(--rux-border-interactive); }
 @media (prefers-reduced-motion: reduce) { .games-pk-slot { transition: none; } }
 
+/* THE FIELD: a pane across the foot of the boxes, its head as theirs, its
+   whole width a strip of grass in the success colour mixed into the
+   layer, with tufts along its top edge and here and there in it, drawn in
+   blades of two art pixels so they are as sharp as the Pokémon. */
+.games-pk-field { grid-column: 1 / -1; }
+/* Its head is its name and its end alone, on one row at every width. */
+.games-pk-field > .games-pk-box__head { max-inline-size: none; grid-template-columns: minmax(0, 1fr) max-content; grid-template-areas: none; block-size: var(--games-head); }
+.games-pk-field > .games-pk-box__head > * { grid-area: auto; }
+.games-pk-field__grass {
+  --games-pk-blade: calc(2 * var(--games-pk-px));
+  position: relative; block-size: 8rem; margin: calc(3 * var(--games-pk-blade)) 0 0; padding: 0; list-style: none; overflow-x: clip;
+  background-color: color-mix(in srgb, var(--rux-support-success) 18%, var(--rux-layer-02));
+  outline: 2px solid transparent; outline-offset: -2px; transition: outline-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9);
+}
+.games-pk-field__grass::before, .games-pk-field__grass::after { content: ""; position: absolute; pointer-events: none; }
+.games-pk-field__grass::before {
+  inset-inline: 0; inset-block-end: 100%; block-size: calc(3 * var(--games-pk-blade)); background-color: inherit;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 3' shape-rendering='crispEdges'%3E%3Cpath d='M0 2h8v1H0zM1 1h2v1H1zM5 1h2v1H5zM2 0h1v1H2zM5 0h1v1H5z'/%3E%3C/svg%3E") 0 0 / calc(8 * var(--games-pk-blade)) 100% repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 3' shape-rendering='crispEdges'%3E%3Cpath d='M0 2h8v1H0zM1 1h2v1H1zM5 1h2v1H5zM2 0h1v1H2zM5 0h1v1H5z'/%3E%3C/svg%3E") 0 0 / calc(8 * var(--games-pk-blade)) 100% repeat-x;
+}
+.games-pk-field__grass::after {
+  inset: 0; z-index: 0; background-color: color-mix(in srgb, var(--rux-support-success) 34%, var(--rux-layer-02));
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' shape-rendering='crispEdges'%3E%3Cpath d='M4 5h1v1H4zM6 4h1v1H6zM8 5h1v1H8zM5 6h3v1H5zM27 13h1v1h-1zM29 12h1v1h-1zM28 14h2v1h-2zM17 17h1v1h-1zM19 16h1v1h-1zM18 18h2v1h-2z'/%3E%3C/svg%3E") 0 0 / calc(40 * var(--games-pk-blade)) calc(20 * var(--games-pk-blade)) repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20' shape-rendering='crispEdges'%3E%3Cpath d='M4 5h1v1H4zM6 4h1v1H6zM8 5h1v1H8zM5 6h3v1H5zM27 13h1v1h-1zM29 12h1v1h-1zM28 14h2v1h-2zM17 17h1v1h-1zM19 16h1v1h-1zM18 18h2v1h-2z'/%3E%3C/svg%3E") 0 0 / calc(40 * var(--games-pk-blade)) calc(20 * var(--games-pk-blade)) repeat;
+}
+/* The field a Pokémon is dragged over is ringed, as a slot is. */
+.games-pk-field__grass--over { outline-color: var(--rux-focus); }
+/* A Pokémon in the field stands with its feet at its place, `--x` and
+   `--y` in art pixels, facing `--face`, a slot's button with no well; the
+   chosen one is ringed as a chosen slot is. A bob lifts it an art pixel
+   and a hop three, in a step, as the games' sprites move. */
+.games-pk-roam { position: absolute; inset-inline-start: calc(var(--x) * var(--games-pk-px)); inset-block-start: calc(var(--y) * var(--games-pk-px)); translate: 0 -100%; }
+.games-pk-slot.games-pk-roam__mon { inline-size: auto; block-size: auto; padding: var(--rux-spacing-02); background: transparent; overflow: visible; }
+.games-pk-slot.games-pk-roam__mon:hover, .games-pk-slot.games-pk-roam__mon[aria-pressed="true"] { background: transparent; }
+.games-pk-roam__mon img { scale: var(--face, 1) 1; }
+.games-pk-roam--bob .games-pk-roam__mon img { translate: 0 calc(-1 * var(--games-pk-px)); }
+.games-pk-roam--hop .games-pk-roam__mon img { translate: 0 calc(-3 * var(--games-pk-px)); }
+/* A Pokémon the living dex shown lacks: a "!" over its head. */
+.games-pk-roam__seen { position: absolute; inset-block-end: 100%; inset-inline-start: 50%; translate: -50% 0; display: grid; place-items: center; inline-size: 1rem; block-size: 1rem; border-radius: var(--frame-radius-item, 0px); background: var(--rux-background-inverse); color: var(--rux-text-inverse); font-size: var(--rux-label-01-font-size); line-height: 1; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .games-pk-field__grass { transition: none; } }
+
 /* LOADING: the field's cover and words, the player's well and five lines
    of facts, eight badges, the boxes' heads and every slot empty, each in
    its own place, Carbon's skeletons standing in for what is not read yet;

@@ -17,6 +17,8 @@
    driver and partner: a new upload makes the one before it old, and deleting the current
    one brings the one before back. A new upload takes several files at once,
    each its own document, named for its holder by its file name.
+   For someone with a Claude key, one certificate, medical card or licence
+   copy picked is read as it is picked, and fills the form to check.
    ========================================================================== */
 (() => {
   'use strict';
@@ -38,7 +40,8 @@
   const LINK_SECONDS = 600;
   const MAX_BYTES = 20 * 1024 * 1024;
   const COLUMNS = 'id,kind_id,customer_id,driver_id,partner_id,holder,ends_on,parts,note,file_name,file_path,file_size,replaced_at,created_at,updated_at';
-  const KIND_COLUMNS = 'id,name,per_driver,partner_required,parts,updated_at';
+  const KIND_COLUMNS = 'id,name,per_driver,partner_required,parts,sets_driver_date,updated_at';
+  const DRIVER_COLUMNS = 'id,name,short_name,status,license_number,license_state,cdl_class,endorsements';
   const TYPES = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' };
 
   const folded = v => String(v ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -70,7 +73,7 @@
       read('document_kinds', KIND_COLUMNS, 'name'),
       read('company_documents', COLUMNS, 'created_at'),
       read('customers', 'id,name,part_of_id', 'name'),
-      read('drivers', 'id,name,short_name,status', 'name'),
+      read('drivers', DRIVER_COLUMNS, 'name'),
       read('partners', 'id,name,status', 'name'),
     ]);
     kinds = k;
@@ -901,8 +904,8 @@
     $('scheduler-doc-driver-item').hidden = !perDriver();
     $('scheduler-doc-partner-item').hidden = perDriver();
   };
-  kindField?.addEventListener('change', () => { drawDriver(); keepTyped(); drawParts(partDays); showKindError(''); });
-  driverField?.addEventListener('change', () => showDriverError(''));
+  kindField?.addEventListener('change', () => { drawDriver(); keepTyped(); drawParts(partDays); showKindError(''); readChosen(); });
+  driverField?.addEventListener('change', () => { showDriverError(''); drawLicence(); });
 
   // One of several chosen files: its name, and a button that takes it out.
   function severalItem(file) {
@@ -990,6 +993,218 @@
     if (chosen && !loaded) nameFrom(chosen);
     drawFile();
     drawTitle();
+    readChosen();
+  }
+
+  /* ══ Reading a paper ═════════════════════════════════════════════════════
+     For someone with a Claude key, linked in Settings, the one file picked is
+     read by the trip-file-reader Edge Function once its kind is one Claude
+     reads, and the answer fills the form, each field it filled marked to
+     check, with a notice above saying what to look at: a certificate's
+     holder where none is typed and each part's day; a medical card's or a
+     licence's Ends; and a licence's number, state, class and endorsements,
+     offered for the driver's profile. Several files share one form, so they
+     are not read. A kind is known by what it does, its parts or the driver
+     date it sets, so a renamed kind is still read. Save writes what the form
+     holds, and nothing is written by reading. */
+  const READ_NAMES = { certificate: 'certificate', medical: 'medical card', licence: 'licence' };
+  const READ_FAILED = {
+    'no-key': () => ['No Claude key is linked', 'Link one in Settings, on the Office tab.'],
+    'key-refused': () => ['Claude refused the linked key', 'Link it again in Settings, on the Office tab.'],
+    'no-credit': () => ['The Claude key has no credit left', 'Add credit in the Claude Console, or fill the form in by hand.'],
+    declined: name => [`Claude would not read this ${name}`, 'Fill the form in by hand.'],
+    unreadable: name => [`The ${name} couldn't be read`, 'Fill the form in by hand.'],
+    'not-pdf': () => ['Only a PDF, a JPEG or a PNG can be read', 'Fill the form in by hand.'],
+    'too-big': name => [`The ${name} is too big to read`, 'Fill the form in by hand.'],
+    unavailable: () => ["Claude couldn't be reached", 'Fill the form in by hand, or pick the file again to read it.'],
+  };
+  const toast = (...args) => window.SchedulerToast.toast(...args);
+  const paperOf = kindId => {
+    const kind = kinds.find(k => k.id === kindId);
+    if (!kind) return null;
+    if (kind.parts?.length) return 'certificate';
+    return { med_card_expiry: 'medical', license_exp: 'licence' }[kind.sets_driver_date] ?? null;
+  };
+
+  // Whether this person has a key to read with, their own or the company's, asked once.
+  let readerAsked = null;
+  const readerOn = () => (readerAsked ??= (async () => {
+    try {
+      const { data, error } = await client.functions.invoke('trip-file-reader', { body: { action: 'status' } });
+      return !error && !!(data?.own || data?.company);
+    } catch { return false; }
+  })());
+
+  /* A file as the function takes it: a PDF as it is, and a photo made a JPEG
+     no wider or taller than 2000 pixels, which is all Claude reads of one. */
+  const asBase64 = blob => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1] ?? '');
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+  async function fileToSend(file) {
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (TYPES[ext] === 'application/pdf') return { type: 'application/pdf', file: await asBase64(file) };
+    const image = await createImageBitmap(file);
+    const scale = Math.min(1, 2000 / Math.max(image.width, image.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(image.width * scale);
+    canvas.height = Math.round(image.height * scale);
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+    image.close();
+    const jpeg = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+    return { type: 'image/jpeg', file: await asBase64(jpeg) };
+  }
+
+  let readFor = '';       // the file and kind last sent, so the same pair is read once
+  let licenceRead = null; // a licence's facts as read, offered for the driver's profile
+
+  function clearReading() {
+    readFor = '';
+    licenceRead = null;
+    clearMarks();
+    $('scheduler-doc-licence').hidden = true;
+    say(null);
+  }
+  const clearMarks = () => {
+    for (const item of form.querySelectorAll('.rux--form-item.scheduler-drafted, #scheduler-doc-customer-slot.scheduler-drafted')) item.classList.remove('scheduler-drafted');
+  };
+  const markRead = field => field?.closest('.rux--form-item')?.classList.add('scheduler-drafted');
+
+  async function readChosen() {
+    if (!chosen || several.length || !client) return;
+    const paper = paperOf(kindField.value);
+    if (!paper) return;
+    const key = [chosen.name, chosen.size, chosen.lastModified, kindField.value].join('|');
+    if (key === readFor || !(await readerOn())) return;
+    readFor = key;
+    const file = chosen;
+    const name = READ_NAMES[paper];
+    toast('working', `Reading the ${name}…`);
+    let got;
+    try {
+      const sent = await fileToSend(file);
+      const parts = paper === 'certificate' ? namesFor(kindField.value) : undefined;
+      const r = await client.functions.invoke('trip-file-reader', { body: { action: 'read-paper', paper, ...sent, parts } });
+      if (r.error) {
+        const said = await r.error.context?.json?.().catch(() => null);
+        got = { error: said?.error || 'unavailable' };
+      } else got = { data: r.data };
+    } catch { got = { error: 'unavailable' }; }
+    // A reading that comes back after another file or kind is picked is not laid in.
+    if (chosen !== file || readFor !== key) { toast(null); return; }
+    if (got.error) {
+      readFor = '';
+      const [title, more] = (READ_FAILED[got.error] ?? READ_FAILED.unavailable)(name);
+      toast('error', title, more);
+      return;
+    }
+    layReading(paper, got.data);
+    toast('success', `The ${name} is read`, 'Check the marked fields, then Save.');
+  }
+
+  /* The answer laid into the form: a day only where the paper gave one, a
+     holder only where none is typed, and every name that is not the one
+     the form has said rather than changed. */
+  function layReading(paper, answer) {
+    clearMarks();
+    const said = [];
+    if (paper === 'certificate') {
+      keepTyped();
+      for (const part of answer.parts) {
+        const at = partNames.indexOf(part.name);
+        const input = $(`scheduler-doc-part-${at}`);
+        if (at < 0 || !input) continue;
+        input.value = shownDay(part.ends_on);
+        markRead(input);
+      }
+      const missing = partNames.filter(n => !answer.parts.some(p => p.name === n));
+      if (missing.length) said.push(`It shows no ${missing.join(', ')}, so ${missing.length > 1 ? 'those are' : 'that is'} left as ${missing.length > 1 ? 'they were' : 'it was'}.`);
+      const typed = holderField.value.trim();
+      if (answer.holder && !typed) {
+        holderField.value = answer.holder;
+        markRead(holderField);
+        // As a holder taken from a file name does, it brings its customer to an empty Customer.
+        if (!customerId && !customerText) {
+          customerId = customerFor(kindField.value, answer.holder);
+          customerText = customers.get(customerId)?.name ?? '';
+          if (customerId) {
+            drawCustomer();
+            $('scheduler-doc-customer-slot').classList.add('scheduler-drafted');
+          }
+        }
+      } else if (answer.holder && folded(answer.holder) !== folded(typed)) {
+        said.push(`It is made out to ${answer.holder}, and Holder says ${typed}.`);
+      } else if (!answer.holder && typed) {
+        said.push(`It is made out to nobody, and Holder says ${typed}.`);
+      }
+      const partner = partners.get(partnerField.value);
+      if (partner && answer.insured && !sameWords(answer.insured, partner.name)) {
+        said.push(`It insures ${answer.insured}, and the partner is ${partner.name}.`);
+      }
+    } else {
+      if (answer.ends_on) {
+        endsField.value = shownDay(answer.ends_on);
+        markRead(endsField);
+      } else said.push('It shows no end date.');
+      const driver = drivers.get(driverField.value);
+      if (driver && answer.name && !sameWords(answer.name, driver.name)) said.push(`It is ${answer.name}'s, and it is filed under ${driver.name}.`);
+    }
+    licenceRead = paper === 'licence' ? answer : null;
+    drawLicence();
+    if (answer.notes) said.unshift(answer.notes);
+    say('info', 'Filled in by Claude. Check the marked fields.', said.join(' '));
+  }
+
+  // Whether a name on a paper and the form's share a word, so Pat Example and Example, Pat are one.
+  const sameWords = (a, b) => {
+    const words = text => new Set(folded(text).split(/[^a-z0-9]+/).filter(w => w.length > 1));
+    const one = words(a);
+    return [...words(b)].some(w => one.has(w));
+  };
+
+  // A licence's class, state, number and endorsements in one line.
+  const licenceLine = l => [
+    l.cdl_class ?? l.class ? `Class ${l.cdl_class ?? l.class}` : null,
+    [l.license_state ?? l.state, l.license_number ?? l.number].filter(Boolean).join(' ') || null,
+    (l.endorsements || []).length ? `Endorsements ${l.endorsements.join(', ')}` : null,
+  ].filter(Boolean).join(' · ');
+
+  /* The licence's facts, and the box that puts them on the driver's profile,
+     ticked where they differ from it, and not ticked where the licence names
+     someone else; a licence the profile already matches shows nothing. Only
+     what the paper gave is offered. */
+  function drawLicence() {
+    const box = $('scheduler-doc-licence');
+    const driver = drivers.get(driverField.value);
+    const offer = licenceRead && driver ? licenceChanges(licenceRead, driver) : null;
+    box.hidden = !offer;
+    if (!offer) return;
+    $('scheduler-doc-licence-facts').textContent = licenceLine(licenceRead);
+    const had = licenceLine(driver);
+    $('scheduler-doc-licence-profile').textContent = had ? `${driver.name}'s profile has ${had}.` : `${driver.name}'s profile has no licence on it.`;
+    $('scheduler-doc-licence-update-text').textContent = `Put these on ${driver.name}'s profile`;
+    $('scheduler-doc-licence-update').checked = !licenceRead.name || sameWords(licenceRead.name, driver.name);
+  }
+  // The profile's licence columns the paper would change, or null for none.
+  function licenceChanges(l, driver) {
+    const change = {};
+    if (l.number && l.number !== driver.license_number) change.license_number = l.number;
+    if (l.state && l.state !== driver.license_state) change.license_state = l.state;
+    if (l.class && l.class !== driver.cdl_class) change.cdl_class = l.class;
+    const had = [...(driver.endorsements || [])].sort().join();
+    if (l.class && l.endorsements.join() !== had) change.endorsements = l.endorsements.length ? l.endorsements : null;
+    return Object.keys(change).length ? change : null;
+  }
+  // The driver's profile updated from the licence, when its box is ticked.
+  async function saveLicence(row) {
+    const driver = drivers.get(row.driver_id);
+    const change = licenceRead && driver && !$('scheduler-doc-licence').hidden && $('scheduler-doc-licence-update').checked
+      ? licenceChanges(licenceRead, driver) : null;
+    if (!change) return;
+    const { error } = await client.from('drivers').update(change).eq('id', driver.id);
+    if (error) throw error;
   }
 
   /* A certificate's file is named for its holder first, then an underscore
@@ -1046,6 +1261,7 @@
   });
 
   function fillForm(doc) {
+    clearReading();
     drawSelects();
     kindField.value = doc.kind_id ?? '';
     customerId = doc.customer_id ?? null;
@@ -1252,6 +1468,10 @@
         }
         id = made.id;
         newId = crypto.randomUUID();
+        // The paper is saved whether or not its licence reaches the profile.
+        if (!(await saveLicence(row).then(() => true, () => false))) {
+          toast('error', "The licence wasn't put on the driver's profile", 'The paper is saved. Type the licence on the driver\'s page.');
+        }
       } else {
         await window.SchedulerPair.saveRecord(client, 'company_documents',
           { id, creating: false, row, columns: COLUMNS });

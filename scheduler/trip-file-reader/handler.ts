@@ -2,7 +2,9 @@
 // Edge runtime and under Node, where scheduler/tools/check-trip-file-reader.mjs
 // sends it a stand-in table and a stand-in Claude API. It keeps the Claude API
 // keys that turn on reading a trip's files, by the Settings page's Claude tile,
-// and reads a trip's PO, itinerary or contract with them for the trip editor.
+// and reads a trip's PO, itinerary or contract with them for the trip editor,
+// and an insurance certificate, medical card or licence copy for the
+// Documents page's form.
 //
 // TWO KINDS OF KEY: the company's, a row with no `user_id`, which everyone at
 // the company reads with, and a person's own, a row with their `user_id`,
@@ -26,6 +28,13 @@
 // end, the headcount and the day-of contacts, in the fields a draft carries;
 // a contract answers whether it is signed, on what day and by whom, and the
 // trip's day and total it agrees to.
+//
+// A PAPER READING takes a file the Documents page's form has picked and not
+// saved, sent in the body, and the kind of paper it is: a certificate answers
+// who it is made out to, who it insures and the end date of each of the parts
+// the page names; a medical card the driver's name and its end date; a
+// licence copy the driver's name, its end date, number, state, CDL class and
+// endorsements.
 // Each is null where the paper does not say, with a note of what it leaves
 // unclear. It writes nothing: the editor lays the answer in to check, and its
 // Save is the only writer.
@@ -44,6 +53,13 @@ const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 // The Claude API's limit on a PDF.
 export const MAX_BYTES = 32 * 1024 * 1024
+// The files a paper reading takes, and the most of each the Claude API reads:
+// a photo is made smaller by the page before it is sent.
+export const TYPES: Record<string, number> = {
+  'application/pdf': MAX_BYTES,
+  'image/jpeg': 5 * 1024 * 1024,
+  'image/png': 5 * 1024 * 1024,
+}
 
 export type Row = {
   id: string
@@ -73,7 +89,19 @@ export type ItineraryRead = {
 export type ContractRead = {
   signed: boolean; signed_on: string; signed_by: string; trip_day: string; total: number; notes: string
 }
-export type Kind = 'po' | 'itinerary' | 'contract'
+// What an insurance certificate says, as the Claude API answers it.
+export type CertificateRead = { holder: string; insured: string; parts: { name: string; ends_on: string }[]; notes: string }
+// What a medical card says.
+export type MedicalRead = { name: string; ends_on: string; notes: string }
+// What a licence says.
+export type LicenceRead = {
+  name: string; ends_on: string; number: string; state: string; class: string; endorsements: string[]; notes: string
+}
+export type Kind = 'po' | 'itinerary' | 'contract' | 'certificate' | 'medical' | 'licence'
+// The office's own papers a reading takes, named by the page from what their kind does.
+export const PAPER_KINDS = new Set<Kind>(['certificate', 'medical', 'licence'])
+// The endorsements the driver profile keeps.
+const ENDORSEMENTS = ['P', 'S', 'H', 'N', 'T', 'X']
 // The papers a reading takes, by their Files tab label.
 export const KINDS: Record<string, Kind> = { PO: 'po', Itinerary: 'itinerary', Contract: 'contract' }
 // A reading, or why there is none: the key refused, no credit left on it,
@@ -92,8 +120,9 @@ export type Deps = {
   check(key: string): Promise<Checked>
   // A stored file's label and bytes, fetched as the caller, or null.
   document(id: string): Promise<{ label: string; bytes: Uint8Array } | null>
-  // The Claude API's reading of a paper of that kind with `key`.
-  read(key: string, kind: Kind, pdf: Uint8Array): Promise<Read>
+  // The Claude API's reading of a file of that kind with `key`; a
+  // certificate's reading asks for the parts named.
+  read(key: string, kind: Kind, file: { bytes: Uint8Array; type: string }, parts?: string[]): Promise<Read>
 }
 
 function headers(origin: string | null): Record<string, string> {
@@ -124,6 +153,24 @@ export function statusOf(rows: Row[], user: string) {
 // A PDF starts `%PDF-`.
 export function isPdf(bytes: Uint8Array): boolean {
   return bytes.length > 5 && String.fromCharCode(...bytes.slice(0, 5)) === '%PDF-'
+}
+// Whether a file's bytes are what its type says: a PDF, a JPEG or a PNG.
+export function isType(bytes: Uint8Array, type: string): boolean {
+  if (type === 'application/pdf') return isPdf(bytes)
+  if (type === 'image/jpeg') return bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
+  if (type === 'image/png') return bytes.length > 8 && bytes[0] === 0x89 && String.fromCharCode(...bytes.slice(1, 4)) === 'PNG'
+  return false
+}
+// A file sent as base64, or null when it is not base64.
+function unbase64(text: string): Uint8Array | null {
+  try {
+    const raw = atob(text)
+    const bytes = new Uint8Array(raw.length)
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
+    return bytes
+  } catch {
+    return null
+  }
 }
 
 const words = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null)
@@ -195,6 +242,41 @@ export function cleanContract(read: ContractRead) {
   }
 }
 
+/* A certificate kept to the parts the page asked for, each by its name as
+   the page gave it and a day, the parts it does not show left out. */
+export function cleanCertificate(read: CertificateRead, names: string[]) {
+  const parts: { name: string; ends_on: string }[] = []
+  for (const part of Array.isArray(read.parts) ? read.parts : []) {
+    const name = names.find(n => n.toLowerCase() === String(part?.name ?? '').trim().toLowerCase())
+    const ends = day(part?.ends_on)
+    if (name && ends && !parts.some(p => p.name === name)) parts.push({ name, ends_on: ends })
+  }
+  return { holder: words(read.holder, 200), insured: words(read.insured, 200), parts, notes: words(read.notes, 500) }
+}
+
+// A medical card kept to a name and a day.
+export function cleanMedical(read: MedicalRead) {
+  return { name: words(read.name, 200), ends_on: day(read.ends_on), notes: words(read.notes, 500) }
+}
+
+/* A licence kept to the profile's own fields: a state of two letters, a class
+   of A, B or C, and the endorsements the profile has a box for. */
+export function cleanLicence(read: LicenceRead) {
+  const state = typeof read.state === 'string' ? read.state.trim().toUpperCase() : ''
+  const cdl = typeof read.class === 'string' ? read.class.trim().toUpperCase() : ''
+  const letters = (Array.isArray(read.endorsements) ? read.endorsements : [])
+    .map(e => String(e ?? '').trim().toUpperCase())
+  return {
+    name: words(read.name, 200),
+    ends_on: day(read.ends_on),
+    number: words(read.number, 40),
+    state: /^[A-Z]{2}$/.test(state) ? state : null,
+    class: ['A', 'B', 'C'].includes(cdl) ? cdl : null,
+    endorsements: ENDORSEMENTS.filter(e => letters.includes(e)),
+    notes: words(read.notes, 500),
+  }
+}
+
 export async function handle(req: Request, deps: Deps): Promise<Response> {
   const origin = req.headers.get('origin')
   const base = headers(origin)
@@ -213,7 +295,10 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   }
   if (!staff) return reply(403, { error: 'not-staff' })
 
-  let body: { action?: unknown; key?: unknown; scope?: unknown; document?: unknown } = {}
+  let body: {
+    action?: unknown; key?: unknown; scope?: unknown; document?: unknown
+    paper?: unknown; type?: unknown; file?: unknown; parts?: unknown
+  } = {}
   try { body = await req.json() } catch { /* no body is no action */ }
   const scope = body.scope === 'company' ? null : body.scope === 'me' ? staff.id : undefined
 
@@ -248,10 +333,30 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       if (!kind) return reply(400, { error: 'kind' })
       if (!isPdf(doc.bytes)) return reply(400, { error: 'not-pdf' })
       if (doc.bytes.length > MAX_BYTES) return reply(400, { error: 'too-big' })
-      const read = await deps.read(key.api_key, kind, doc.bytes)
+      const read = await deps.read(key.api_key, kind, { bytes: doc.bytes, type: 'application/pdf' })
       if ('error' in read) return reply(read.error === 'unavailable' ? 502 : 400, { error: read.error })
       return reply(200, kind === 'po' ? cleanPo(read.ok as PoRead)
         : kind === 'itinerary' ? cleanItinerary(read.ok as ItineraryRead) : cleanContract(read.ok as ContractRead))
+    }
+
+    if (body.action === 'read-paper') {
+      const kind = typeof body.paper === 'string' && PAPER_KINDS.has(body.paper as Kind) ? body.paper as Kind : null
+      const names = Array.isArray(body.parts)
+        ? [...new Set(body.parts.filter(p => typeof p === 'string').map(p => (p as string).trim()).filter(p => p && p.length <= 60))].slice(0, 10)
+        : []
+      if (!kind || (kind === 'certificate' && !names.length)) return reply(400, { error: 'kind' })
+      const type = typeof body.type === 'string' && Object.hasOwn(TYPES, body.type) ? body.type : null
+      if (!type) return reply(400, { error: 'not-pdf' })
+      const key = keyFor(await deps.keys(staff.id), staff.id)
+      if (!key) return reply(400, { error: 'no-key' })
+      const text = typeof body.file === 'string' ? body.file : ''
+      if (text.length * 0.75 > TYPES[type] + 3) return reply(400, { error: 'too-big' })
+      const bytes = unbase64(text)
+      if (!bytes || !isType(bytes, type)) return reply(400, { error: 'not-pdf' })
+      const read = await deps.read(key.api_key, kind, { bytes, type }, names)
+      if ('error' in read) return reply(read.error === 'unavailable' ? 502 : 400, { error: read.error })
+      return reply(200, kind === 'certificate' ? cleanCertificate(read.ok as CertificateRead, names)
+        : kind === 'medical' ? cleanMedical(read.ok as MedicalRead) : cleanLicence(read.ok as LicenceRead))
     }
   } catch {
     return reply(502, { error: 'unavailable' })

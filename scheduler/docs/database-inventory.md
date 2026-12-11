@@ -454,8 +454,14 @@ draft's shape (`departure_time`, `return_time`, `passengers`,
 the group is let off elsewhere, each `{ name, address }`, and `notes`; a
 contract answers whether it is `signed`, its `contract` `{ signed_on,
 signed_by }` when it is, the trip's first `day` and `total` it agrees to, and
-`notes`. Each
-part is null or left out where the paper does not say. It answers `no-key`, `kind`,
+`notes`. `read-paper` takes a file the Documents page's form has picked and
+not saved, as base64 in the body, a PDF up to 32 MB or a JPEG or PNG up to
+5 MB, with the `paper` it is: a `certificate`, sent with the names of its
+kind's `parts`, answers its `holder`, the `insured` and each of those parts
+it shows as `{ name, ends_on }`; a `medical` card its driver's `name` and
+`ends_on`; and a `licence` its `name`, `ends_on`, `number`, `state`, `class`
+and `endorsements`; each with `notes`. Each part is null or left out where
+the paper does not say. It answers `no-key`, `kind`,
 `not-pdf`, `too-big`, `key-refused`, `no-credit`, `declined`, `unreadable` or
 `unavailable`; it writes nothing. Any staff account can link or remove the
 company's key; a person's own is seen and removed only by them, and a

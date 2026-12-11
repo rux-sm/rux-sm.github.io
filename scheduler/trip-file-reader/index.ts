@@ -144,11 +144,84 @@ const CONTRACT_ASK = [
   'hard to read. Leave out anything already in the fields.',
 ].join('\n')
 
+// What a certificate reading answers, each part by a name the page gave.
+const CERTIFICATE_SHAPE = jsonSchemaOutputFormat({
+  type: 'object',
+  properties: {
+    holder: text, insured: text,
+    parts: {
+      type: 'array',
+      items: { type: 'object', properties: { name: text, ends_on: text }, required: ['name', 'ends_on'], additionalProperties: false },
+    },
+    notes: text,
+  },
+  required: ['holder', 'insured', 'parts', 'notes'],
+  additionalProperties: false,
+} as const)
+
+const certificateAsk = (parts: string[]) => [
+  'This file is a certificate of insurance, such as an ACORD 25, for a charter bus company or a bus company it works with.',
+  'Answer from the file alone, and give an empty string for anything it does not show; never guess.',
+  'holder: the organization named in its Certificate Holder box, the one it is made out to, as printed, or empty when that',
+  'box names nobody. insured: the insured it names, as printed.',
+  `parts: for each of these lines of cover that the certificate shows, its name exactly as written here and its policy`,
+  `expiration date as YYYY-MM-DD, dates on these papers being written month first, as in the US: ${parts.join('; ')}.`,
+  'General liability is commercial general liability, Auto is automobile liability, Umbrella is umbrella or excess',
+  'liability, and Workers\' comp is workers\' compensation and employers\' liability. Leave out a line it does not show.',
+  'notes: what the office must act on before saving it, in one short plain sentence, or empty: a date too hard to read, a',
+  'line of these it shows that has already ended, or a file that is not a certificate of insurance. Other lines of cover it',
+  'shows, such as physical damage, are not worth a note.',
+].join('\n')
+
+// What a medical card reading answers.
+const MEDICAL_SHAPE = jsonSchemaOutputFormat({
+  type: 'object',
+  properties: { name: text, ends_on: text, notes: text },
+  required: ['name', 'ends_on', 'notes'],
+  additionalProperties: false,
+} as const)
+
+const MEDICAL_ASK = [
+  'This file is a bus driver\'s medical examiner\'s certificate, the DOT medical card, or the exam file that ends with one.',
+  'Answer from the file alone, and give an empty string for anything it does not show; never guess.',
+  'name: the driver\'s name as printed. ends_on: the day the medical certificate expires, as YYYY-MM-DD; dates on these',
+  'papers are written month first, as in the US.',
+  'notes: what the office must act on before saving it, in one short plain sentence, or empty: a certificate that needs',
+  'corrective lenses, a hearing aid or a waiver, one good for less than the usual two years, a date too hard to read, or a',
+  'file that is not a medical card.',
+].join('\n')
+
+// What a licence reading answers.
+const LICENCE_SHAPE = jsonSchemaOutputFormat({
+  type: 'object',
+  properties: {
+    name: text, ends_on: text, number: text, state: text, class: text,
+    endorsements: { type: 'array', items: text }, notes: text,
+  },
+  required: ['name', 'ends_on', 'number', 'state', 'class', 'endorsements', 'notes'],
+  additionalProperties: false,
+} as const)
+
+const LICENCE_ASK = [
+  'This file is a copy of a bus driver\'s driving licence, often a photo of its front, sometimes with its back.',
+  'Answer from the file alone, and give an empty string for anything it does not show; never guess.',
+  'name: the driver\'s name as printed. ends_on: the day it expires, as YYYY-MM-DD; dates on licences in the US are written',
+  'month first. number: the licence number as printed. state: the two-letter code of the state that issued it.',
+  'class: the commercial class, A, B or C, or empty for a licence that is not a commercial driver\'s licence.',
+  'endorsements: each endorsement letter it lists, from P, S, H, N, T and X, or none.',
+  'notes: what the office must act on before saving it, in one short plain sentence, or empty: a restriction that keeps',
+  'the driver off some buses or trips, such as L, no air brakes, or intrastate only, a date too hard to read, or a file',
+  'that is not a licence. Restriction E, automatic only, and corrective lenses are not worth a note.',
+].join('\n')
+
 // What each kind of paper is asked, and the shape its answer takes.
 const ASKS = {
   po: { ask: PO_ASK, shape: PO_SHAPE },
   itinerary: { ask: ITINERARY_ASK, shape: ITINERARY_SHAPE },
   contract: { ask: CONTRACT_ASK, shape: CONTRACT_SHAPE },
+  certificate: { ask: '', shape: CERTIFICATE_SHAPE },
+  medical: { ask: MEDICAL_ASK, shape: MEDICAL_SHAPE },
+  licence: { ask: LICENCE_ASK, shape: LICENCE_SHAPE },
 }
 
 // The bytes as base64, which the API takes a PDF in.
@@ -210,7 +283,7 @@ function depsOn(db: SupabaseClient, authorization: string): Deps {
       if (notRead || !file) return null
       return { label: row.label, bytes: new Uint8Array(await file.arrayBuffer()) }
     },
-    async read(key, kind, pdf): Promise<Read> {
+    async read(key, kind, file, parts = []): Promise<Read> {
       const claude = new Anthropic({ apiKey: key, maxRetries: 1, timeout: 90_000 })
       try {
         const answer = await claude.beta.messages.parse({
@@ -222,8 +295,10 @@ function depsOn(db: SupabaseClient, authorization: string): Deps {
           messages: [{
             role: 'user',
             content: [
-              { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: base64(pdf) } },
-              { type: 'text', text: ASKS[kind].ask },
+              file.type === 'application/pdf'
+                ? { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: base64(file.bytes) } }
+                : { type: 'image', source: { type: 'base64', media_type: file.type as 'image/jpeg' | 'image/png', data: base64(file.bytes) } },
+              { type: 'text', text: kind === 'certificate' ? certificateAsk(parts) : ASKS[kind].ask },
             ],
           }],
         })

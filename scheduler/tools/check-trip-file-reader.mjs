@@ -20,7 +20,7 @@ process.removeAllListeners('warning');
 const scratch = mkdtempSync(join(tmpdir(), 'check-trip-file-reader-'));
 const file = join(scratch, 'handler.mjs');
 writeFileSync(file, stripTypeScriptTypes(readFileSync(new URL('../trip-file-reader/handler.ts', import.meta.url), 'utf8')));
-const { cleanContract, cleanItinerary, cleanPo, handle, isPdf, keyFor, statusOf } = await import(pathToFileURL(file).href);
+const { cleanCertificate, cleanContract, cleanItinerary, cleanLicence, cleanMedical, cleanPo, handle, isPdf, isType, keyFor, statusOf } = await import(pathToFileURL(file).href);
 rmSync(scratch, { recursive: true, force: true });
 
 let failed = 0;
@@ -66,9 +66,19 @@ const TRIP = {
   notes: 'The return time is marked TBD.',
 };
 // An invented contract, signed by the customer.
+// An invented certificate, medical card and licence, as the Claude API answers them.
+const CERT = { holder: ' Example ISD ', insured: 'Example Tours LLC', parts: [
+  { name: 'general liability', ends_on: '2027-03-01' }, { name: 'Auto', ends_on: '2027-03-01' },
+  { name: 'Auto', ends_on: '2027-04-01' }, { name: 'Pet cover', ends_on: '2027-03-01' }, { name: 'Umbrella', ends_on: '3/1/2027' },
+], notes: '' };
+const MED = { name: 'Pat Example', ends_on: '2028-01-15', notes: 'Needs corrective lenses.' };
+const LIC = { name: 'Pat Example', ends_on: '2029-06-30', number: ' 12345678 ', state: 'tx', class: 'b', endorsements: ['p', 'S', 'Q', 'P'], notes: '' };
+const PARTS = ['General liability', 'Auto', 'Umbrella', "Workers' comp"];
+const b64 = bytes => Buffer.from(bytes).toString('base64');
+const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
 const SIGNED = { signed: true, signed_on: '2026-02-20', signed_by: ' Pat Example ', trip_day: '2026-03-06', total: 2275.004, notes: '' };
 
-function world({ staff = { id: 'staff-a', name: 'Pat Example' }, verdict = () => 'ok', reading = (key, kind) => ({ ok: { po: READ, itinerary: TRIP, contract: SIGNED }[kind] }) } = {}) {
+function world({ staff = { id: 'staff-a', name: 'Pat Example' }, verdict = () => 'ok', reading = (key, kind) => ({ ok: { po: READ, itinerary: TRIP, contract: SIGNED, certificate: CERT, medical: MED, licence: LIC }[kind] }) } = {}) {
   const rows = [];
   const checked = [];
   const reads = [];
@@ -87,9 +97,10 @@ function world({ staff = { id: 'staff-a', name: 'Pat Example' }, verdict = () =>
     },
     async check(key) { checked.push(key); return verdict(key); },
     async document(id) { return FILES[id] ?? null; },
-    async read(key, kind, pdf) { reads.push(key); return reading(key, kind, pdf); },
+    async read(key, kind, file, parts) { reads.push(key); w.last = { kind, type: file.type, parts }; return reading(key, kind, file); },
   };
-  return { deps, rows, checked, reads, as(who) { staff = who; } };
+  const w = { deps, rows, checked, reads, as(who) { staff = who; } };
+  return w;
 }
 
 async function ask(w, body, { method = 'POST', auth = 'Bearer jwt', origin = 'https://ruxio.net' } = {}) {
@@ -220,6 +231,35 @@ expect('stops past thirty are left off', cleanItinerary({ ...TRIP, stops: Array.
 expect('a place let off elsewhere is kept apart', cleanItinerary({ ...TRIP, end_name: 'Example Airport', end_address: null }).end, { name: 'Example Airport', address: null });
 expect('a PDF is known by its first bytes', [isPdf(PDF), isPdf(FILES[PNG_ID].bytes)], [true, false]);
 expect('a status with neither key', statusOf([], 'x'), { company: null, own: null });
+
+{
+  const w = world();
+  const paper = (paper, extra = {}) => ask(w, { action: 'read-paper', paper, type: 'application/pdf', file: b64(PDF), parts: PARTS, ...extra });
+  expect('a paper with no key is not read', [(await paper('medical')).body, w.reads.length], [{ error: 'no-key' }, 0]);
+  await ask(w, { action: 'link', scope: 'company', key: GOOD });
+  expect('a certificate keeps the parts asked for, each once, with a day', (await paper('certificate')).body, {
+    holder: 'Example ISD', insured: 'Example Tours LLC',
+    parts: [{ name: 'General liability', ends_on: '2027-03-01' }, { name: 'Auto', ends_on: '2027-03-01' }], notes: null,
+  });
+  expect('the parts are handed to the reading', w.last, { kind: 'certificate', type: 'application/pdf', parts: PARTS });
+  expect('a certificate with no parts named is not read', (await paper('certificate', { parts: [] })).body, { error: 'kind' });
+  expect('a medical card is read', (await paper('medical')).body, { name: 'Pat Example', ends_on: '2028-01-15', notes: 'Needs corrective lenses.' });
+  expect('a licence keeps the profile\'s own fields', (await paper('licence')).body,
+    { name: 'Pat Example', ends_on: '2029-06-30', number: '12345678', state: 'TX', class: 'B', endorsements: ['P', 'S'], notes: null });
+  expect('a photo is read as one', [(await paper('licence', { type: 'image/jpeg', file: b64(JPEG) })).status, w.last.type], [200, 'image/jpeg']);
+  const before = w.reads.length;
+  expect('a PDF said to be a photo is not read', (await paper('licence', { type: 'image/jpeg' })).body, { error: 'not-pdf' });
+  expect('a file of another type is not read', (await paper('licence', { type: 'text/plain' })).body, { error: 'not-pdf' });
+  expect('a file that is not base64 is not read', (await paper('licence', { file: '%%%' })).body, { error: 'not-pdf' });
+  expect('a photo over 5 MB is not read', (await paper('licence', { type: 'image/jpeg', file: 'A'.repeat(7 * 1024 * 1024) })).body, { error: 'too-big' });
+  expect('another kind is not read', (await paper('po')).body, { error: 'kind' });
+  expect('none of those reached Claude', w.reads.length, before);
+}
+expect('a licence with no class and an odd state keeps neither', [cleanLicence({ ...LIC, class: 'D', state: 'Texas' }).class, cleanLicence({ ...LIC, class: 'D', state: 'Texas' }).state], [null, null]);
+expect('a medical card with an unreadable day has none', cleanMedical({ ...MED, ends_on: '01/15/2028' }).ends_on, null);
+expect('a certificate answers no parts where it shows none', cleanCertificate({ ...CERT, parts: [] }, PARTS).parts, []);
+expect('a JPEG and a PNG are known by their first bytes',
+  [isType(JPEG, 'image/jpeg'), isType(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, 0]), 'image/png'), isType(JPEG, 'image/png')], [true, true, false]);
 
 if (failed) { console.log(`\n  FAIL  ${failed} case(s)`); process.exit(1); }
 console.log('\n   ok   trip-file-reader');

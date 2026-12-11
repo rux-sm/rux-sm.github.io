@@ -448,6 +448,20 @@
             </div>
           </fieldset>
 
+          <!-- A licence's facts as Claude read them, offered for the
+               driver's profile, which Save writes when the box is ticked. -->
+          <fieldset class="scheduler-pair-group" id="scheduler-doc-licence" hidden>
+            <legend class="rux--type-heading-compact-02">Licence on the paper</legend>
+            <div class="rux--stack-vertical rux--stack-scale-5">
+              <p class="rux--type-body-01 scheduler-drafted" id="scheduler-doc-licence-facts"></p>
+              <p class="rux--form__helper-text scheduler-pair-note" id="scheduler-doc-licence-profile"></p>
+              <div class="rux--form-item rux--checkbox-wrapper">
+                <input id="scheduler-doc-licence-update" class="rux--checkbox" type="checkbox">
+                <label for="scheduler-doc-licence-update" class="rux--checkbox-label"><div class="rux--checkbox-label-text" id="scheduler-doc-licence-update-text">Put these on the driver's profile</div></label>
+              </div>
+            </div>
+          </fieldset>
+
           <!-- The button set and its order are form-page.html's. -->
           <div class="rux--btn-set scheduler-pair-buttons">
             <a class="rux--btn rux--btn--secondary" href="documents.html" id="scheduler-document-cancel">Cancel</a>

@@ -5,9 +5,9 @@
    The saves of the main Pokémon games that Games carries, read from the
    files Supabase lists under saves/ and opened by PKHeX's engine, engine.js,
    and the account's banks, from data.js. At the left the open save's
-   profile; beside it the save's box and the bank's, one of each at a
-   time, the save's party the stop before its Box 1, each under a strip for
-   the Pokémon picked in it, with whether the games accept it. A
+   profile, with its party; beside it the save's box and the bank's, one
+   of each at a time, under one strip for the Pokémon picked, with whether
+   the games accept it. A
    Pokémon's picture is the one the nightly scan keeps in Supabase under
    pokemon/, and where Supabase holds none it is the Pokémon's name.
 
@@ -162,7 +162,7 @@
   let listed = [];
   const shownOf = new Map(); // each game's save its row opens, the one last shown
   let chosen = null;      // the save shown
-  let stop = PARTY;       // its box shown, PARTY for its party
+  let stop = 0;           // its box shown; its party is in the profile
   // THE BANKS as they stand on the page, each `{ id, name, boxes, position }`,
   // and their Pokémon, each `{ id, bank, box, slot, data, context, game }`
   // with `p`, what the engine says of it, and `facts`. `kept` is both as
@@ -175,9 +175,10 @@
   const made = new Set();  // the banks named or made on the page that Supabase holds none of
   let bank = null;        // the bank shown
   let bankBox = 0;        // its box shown
-  // The two boxes shown: `bank` its Pokémon's rows and `save` the engine's
-  // summaries, an empty slot null in both.
-  const shown = { bank: [], save: [] };
+  // The boxes shown: `bank` its Pokémon's rows, `save` the engine's
+  // summaries of the save's box shown and `party` of its party, in the
+  // profile, an empty slot null in each.
+  const shown = { bank: [], save: [], party: [] };
   let picked = null;      // the chosen Pokémon, `{ side, slot }`, or null
   // The save's boxes as they were before the first change to each: by box,
   // each slot's Pokémon as `{ key, name }`, its bytes as text, or null.
@@ -201,7 +202,11 @@
   let said = null;        // what the bar says in place of its by-line
   let after = null;       // what goes on once the Save dialog is done with
 
-  const pokemonAt = at => (at.side === 'bank' ? shown.bank[at.slot]?.p : shown.save[at.slot]) ?? null;
+  const pokemonAt = at => (at.side === 'bank' ? shown.bank[at.slot]?.p : shown[at.side][at.slot]) ?? null;
+  // The save's two sides, its party and its box shown, and the engine's
+  // box for each: the party is a box under zero.
+  const inSave = side => side === 'save' || side === 'party';
+  const boxOf = side => (side === 'party' ? PARTY : stop);
   const bankOf = m => banks.find(k => k.id === m.bank);
   // A bank always has an empty box after its last one that holds any; a
   // living dex has the boxes its slots fill.
@@ -477,20 +482,25 @@
     for (const m of mons) if (m.bank === bank.id && m.box === bankBox) shown.bank[m.slot] = m;
     // The party is six places, however many it holds.
     shown.save = chosen ? slotsOf(stop) : [];
+    shown.party = chosen?.info.party ? slotsOf(PARTY) : [];
     // An awaited slot stays chosen while it is shown and still empty.
     if (awaited && (awaited.bank !== bank.id || Math.floor(awaited.at / BANK_SLOTS) !== bankBox || holderOf(bank, awaited.at))) awaited = null;
     // A chosen Pokémon that is no longer there gives way to the first that
     // is; with none chosen, a save chosen shows its trainer card.
-    if (!awaited && (picked ? !pokemonAt(picked) : !chosen)) repick(chosen ? 'save' : 'bank');
+    // On a phone a save with nothing chosen shows its trainer in the strip.
+    if (!awaited && (picked ? !pokemonAt(picked) : !chosen || !narrow.matches)) repick(chosen ? 'party' : 'bank');
     if (picked) group = new Set([picked.slot, ...[...group].filter(n => shown[picked.side][n])]);
     const c = changes();
     const newInBank = new Set([...c.bank.added, ...c.bank.moved].map(m => m.id));
     drawBox('bank', bank.boxes[bankBox], bank.name, m => Boolean(m && newInBank.has(m.id)));
     $('games-pk-save-grid').closest('section').hidden = !chosen;
+    $('games-pk-party').hidden = !shown.party.length;
     if (chosen) {
       const s = saveChanges();
       const newInSave = new Set([...s.added, ...s.moved, ...s.edits].map(x => `${x.box}/${x.slot}`));
-      drawBox('save', stop === PARTY ? 'Party' : chosen.info.boxes[stop], titleOf(chosen), (p, n) => newInSave.has(`${stop}/${n}`));
+      drawBox('save', chosen.info.boxes[stop], titleOf(chosen), (p, n) => newInSave.has(`${stop}/${n}`));
+      $('games-pk-party-count').textContent = `${shown.party.filter(Boolean).length} of ${shown.party.length}`;
+      $('games-pk-party-grid').replaceChildren(...shown.party.map((p, n) => slotOf('party', p, n, newInSave.has(`${PARTY}/${n}`))));
     }
     drawFoot(c);
     drawMon();
@@ -500,15 +510,16 @@
   function repick(side) {
     const inBank = mons.filter(m => m.bank === bank.id && m.box === bankBox).map(m => m.slot);
     const first = s => (s === 'bank' ? (inBank.length ? Math.min(...inBank) : -1)
-      : !chosen ? -1 : slotsOf(stop).findIndex(Boolean));
-    const other = side === 'bank' ? 'save' : 'bank';
-    picked = first(side) >= 0 ? { side, slot: first(side) } : first(other) >= 0 ? { side: other, slot: first(other) } : null;
+      : !chosen || (s === 'party' && !chosen.info.party) ? -1 : slotsOf(boxOf(s)).findIndex(Boolean));
+    const order = [side, ...['party', 'save', 'bank'].filter(s => s !== side)];
+    const found = order.find(s => first(s) >= 0);
+    picked = found ? { side: found, slot: first(found) } : null;
     group = new Set(picked ? [picked.slot] : []);
     awaited = null;
   }
   function show(to) { stop = to; repick('save'); draw(); }
   const stepSave = by => {
-    const stops = [PARTY, ...chosen.info.boxes.keys()];
+    const stops = [...chosen.info.boxes.keys()];
     show(stops[(stops.indexOf(stop) + by + stops.length) % stops.length]);
   };
   const stepBank = by => {
@@ -532,7 +543,7 @@
     } else group = new Set([n]);
     picked = { side, slot: n };
     awaited = null;
-    for (const b of $('games-pk-boxes').querySelectorAll('button.games-pk-slot')) {
+    for (const b of $('games-pk-body').querySelectorAll('button.games-pk-slot')) {
       b.setAttribute('aria-pressed', String(isChosen(b.dataset.side, Number(b.dataset.slot))));
     }
     drawFoot(changes());
@@ -544,18 +555,20 @@
     picked = null;
     group = new Set();
     drawFoot(changes());
-    for (const b of $('games-pk-boxes').querySelectorAll('button.games-pk-slot')) {
+    for (const b of $('games-pk-body').querySelectorAll('button.games-pk-slot')) {
       b.setAttribute('aria-pressed', String(b.dataset.side === 'bank' && bankBox * BANK_SLOTS + Number(b.dataset.slot) === at && !shown.bank[b.dataset.slot]));
     }
     drawMon();
   }
   // The arrow keys go from one Pokémon to the next in its box, across a row
   // and up and down a column, past the empty places.
-  $('games-pk-boxes').addEventListener('keydown', e => {
-    const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -6, ArrowDown: 6 }[e.key];
+  $('games-pk-body').addEventListener('keydown', e => {
     const b = e.target.closest?.('button.games-pk-slot');
-    if (!by || !b) return;
+    if (!b) return;
     const { side } = b.dataset;
+    const row = getComputedStyle($(`games-pk-${side}-grid`)).gridTemplateColumns.split(' ').length;
+    const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -row, ArrowDown: row }[e.key];
+    if (!by) return;
     for (let n = Number(b.dataset.slot) + by; n >= 0 && n < shown[side].length; n += by) {
       if (!shown[side][n]) continue;
       e.preventDefault();
@@ -577,14 +590,15 @@
     IncompatibleSpecies: `${chosen.game} has no ${name}.`,
   }[error] ?? `${name} cannot go to ${chosen.game}: the games have no way there.`);
   const say = text => { said = text; draw(); };
-  // Out of the save's box shown, or a copy of it, into the bank's box `box` at `at`.
-  function saveToBank(slot, p, box, at, copy) {
+  // Out of the save's party or box shown, `from`, or a copy of it, into the
+  // bank's box `box` at `at`.
+  function saveToBank(from, slot, p, box, at, copy) {
     const open = chosen.open;
-    const bytes = open.read(stop, slot);
-    const facts = open.detail(stop, slot);
+    const bytes = open.read(from, slot);
+    const facts = open.detail(from, slot);
     if (!copy) {
-      touch(stop);
-      const cleared = open.clear(stop, slot);
+      touch(from);
+      const cleared = open.clear(from, slot);
       edited();
       if (cleared.error) return cleared;
     }
@@ -604,32 +618,33 @@
     }
     return { slot: at };
   }
-  // A bank's Pokémon into the save's box shown, the bytes it arrives as
-  // remembered, so it goes back to the bank as it was.
-  function bankToSave(row, at) {
+  // A bank's Pokémon into the save's party or box shown, `box`, the bytes
+  // it arrives as remembered, so it goes back to the bank as it was.
+  function bankToSave(row, box, at) {
     const open = chosen.open;
-    touch(stop);
-    const put = open.put(stop, at, row.data, row.context);
+    touch(box);
+    const put = open.put(box, at, row.data, row.context);
     edited();
     if (put.error) return put;
-    leftBank(row, put.slot);
+    leftBank(row, box, put.slot);
     return { slot: put.slot };
   }
-  function leftBank(row, slot) {
+  function leftBank(row, box, slot) {
     const i = mons.indexOf(row);
     if (i >= 0) mons.splice(i, 1);
-    if (kept.mons.some(m => m.id === row.id)) arrived.set(hex(chosen.open.read(stop, slot)), row);
+    if (kept.mons.some(m => m.id === row.id)) arrived.set(hex(chosen.open.read(box, slot)), row);
   }
   function cross(from, item, to, copy) {
     if (from === 'bank') {
-      if (to.side === 'save') return bankToSave(item.row, to.slot);
+      if (inSave(to.side)) return bankToSave(item.row, boxOf(to.side), to.slot);
       if (copy) mons.push({ ...item.row, id: crypto.randomUUID(), box: bankBox, slot: to.slot });
       else Object.assign(item.row, { box: bankBox, slot: to.slot });
       return { slot: to.slot };
     }
-    if (to.side === 'bank') return saveToBank(item.slot, item.p, to.box ?? bankBox, to.slot, copy);
-    touch(stop);
-    const moved = chosen.open.move(stop, item.slot, stop, to.slot);
+    if (to.side === 'bank') return saveToBank(boxOf(from), item.slot, item.p, to.box ?? bankBox, to.slot, copy);
+    touch(boxOf(from));
+    touch(boxOf(to.side));
+    const moved = chosen.open.move(boxOf(from), item.slot, boxOf(to.side), to.slot);
     edited();
     return moved;
   }
@@ -642,8 +657,8 @@
     const from = picked?.side;
     const slots = chosenSlots();
     if (!slots.length || !canTake(to)) return;
-    if (!copy && from === 'save' && to === 'bank' && stop === PARTY
-      && !shown.save.some((p, n) => p && !p.egg && !slots.includes(n))) { say(whyNot('last')); return; }
+    if (!copy && from === 'party' && to !== 'party'
+      && !shown.party.some((p, n) => p && !p.egg && !slots.includes(n))) { say(whyNot('last')); return; }
     const items = slots.map(slot => ({ slot, p: pokemonAt({ side: from, slot }), row: from === 'bank' ? shown.bank[slot] : null }));
     if (to === 'bank' && bank.dex) { toDex(from, items, copy); return; }
     const size = shown[to].length;
@@ -651,8 +666,8 @@
     for (let i = 0; i < size; i += 1) if (!shown[to][(at + i) % size]) gaps.push((at + i) % size);
     if (gaps.length < items.length) { say(gaps.length ? `That box has room for ${gaps.length}.` : 'That box is full.'); return; }
     for (const it of items) {
-      const no = !copy && from === 'save' && it.p.locked ? 'locked'
-        : from === 'bank' && to === 'save' ? chosen.open.preview(it.row.data, it.row.context).error : null;
+      const no = !copy && inSave(from) && it.p.locked ? 'locked'
+        : from === 'bank' && inSave(to) ? chosen.open.preview(it.row.data, it.row.context).error : null;
       if (no) { say(whyNot(no, nameOf(it.p))); return; }
     }
     // The last first, so a Game Boy list closing its gaps moves none still to go.
@@ -694,7 +709,7 @@
       const r = from.trade(0, given.slot, chosen.open, stop, at);
       edited();
       if (r.error) { say(TRADE_WHY[r.error] ?? whyNot(r.error, nameOf(row.p))); return; }
-      leftBank(row, r.to.slot);
+      leftBank(row, stop, r.to.slot);
       const key = hex(chosen.open.read(stop, r.to.slot));
       tradedIn.add(key);
       if (r.to.learns?.length) learnable.set(key, r.to.learns);
@@ -715,7 +730,7 @@
     const places = [];
     for (const it of items) {
       if (!copy && it.p.locked) { say(whyNot('locked', nameOf(it.p))); return; }
-      const place = await dexPlace(k, chosen.open.read(stop, it.slot), chosen.info.context, it.p);
+      const place = await dexPlace(k, chosen.open.read(boxOf(from), it.slot), chosen.info.context, it.p);
       if (place.why) { say(place.why); return; }
       const holder = holderOf(k, place.at);
       if (holder) { say(`${nameOf(it.p)}’s slot in ${k.name} holds ${nameOf(holder.p)}.`); return; }
@@ -748,15 +763,16 @@
     if (bank.dex && (a.side === 'bank' || b.side === 'bank')) {
       if (a.side === b.side) { say('In a living dex each Pokémon keeps its own slot.'); return; }
       const [inBank, inSave] = a.side === 'bank' ? [a, b] : [b, a];
-      const place = await dexPlace(bank, chosen.open.read(stop, inSave.slot), chosen.info.context, pokemonAt(inSave));
+      const place = await dexPlace(bank, chosen.open.read(boxOf(inSave.side), inSave.slot), chosen.info.context, pokemonAt(inSave));
       if (place.why) { say(place.why); return; }
       if (place.at !== bankBox * BANK_SLOTS + inBank.slot) { say(`${nameOf(pokemonAt(inSave))} does not take ${nameOf(pokemonAt(inBank))}’s slot.`); return; }
     }
     if (a.side === 'bank' && b.side === 'bank') {
       [shown.bank[a.slot].slot, shown.bank[b.slot].slot] = [b.slot, a.slot];
-    } else if (a.side === 'save' && b.side === 'save') {
-      touch(stop);
-      const r = chosen.open.swap(stop, a.slot, stop, b.slot);
+    } else if (a.side !== 'bank' && b.side !== 'bank') {
+      touch(boxOf(a.side));
+      touch(boxOf(b.side));
+      const r = chosen.open.swap(boxOf(a.side), a.slot, boxOf(b.side), b.slot);
       edited();
       if (r.error) { say(whyNot(r.error, nameOf(pa))); return; }
     } else {
@@ -765,14 +781,15 @@
       const [inBank, inSave] = a.side === 'bank' ? [a, b] : [b, a];
       const row = shown.bank[inBank.slot];
       const open = chosen.open;
-      const bytes = open.read(stop, inSave.slot);
-      const facts = open.detail(stop, inSave.slot);
+      const box = boxOf(inSave.side);
+      const bytes = open.read(box, inSave.slot);
+      const facts = open.detail(box, inSave.slot);
       const p = pokemonAt(inSave);
-      touch(stop);
-      const put = open.replace(stop, inSave.slot, row.data, row.context);
+      touch(box);
+      const put = open.replace(box, inSave.slot, row.data, row.context);
       edited();
       if (put.error) { say(whyNot(put.error, nameOf(row.p))); return; }
-      leftBank(row, inSave.slot);
+      leftBank(row, box, inSave.slot);
       intoBank(bytes, facts, p, bankBox, inBank.slot, false);
     }
     picked = b;
@@ -781,17 +798,17 @@
   }
 
   // Dragging: the chosen Pokémon are picked up together, or the one dragged
-  // where it is not among them. Let go over an empty slot, they fill the
-  // box's empty slots from there; one let go over another swaps with it.
-  // The slot it is over is ringed.
+  // where it is not among them, between the party and the two boxes. Let go
+  // over an empty slot, they fill the box's empty slots from there; one let
+  // go over another swaps with it. The slot it is over is ringed.
   let dragging = false;
-  const boxes = $('games-pk-boxes');
+  const boxes = $('games-pk-body');
   const targetOf = e => {
     const t = dragging ? e.target.closest?.('.games-pk-slot') : null;
     if (!t || !canTake(t.dataset.side)) return null;
     const to = { side: t.dataset.side, slot: Number(t.dataset.slot), empty: t.classList.contains('games-pk-slot--empty'), t };
     // A save's Pokémon let go anywhere in a living dex goes to its own slot.
-    if (to.side === 'bank' && bank.dex && picked?.side === 'save') to.empty = true;
+    if (to.side === 'bank' && bank.dex && inSave(picked?.side)) to.empty = true;
     return to.empty || (chosenSlots().length === 1 && !isChosen(to.side, to.slot)) ? to : null;
   };
   boxes.addEventListener('dragstart', e => {
@@ -911,19 +928,18 @@
     if (window.Rux.menu.isOpen(menu) && menu.dataset.side === side) { window.Rux.menu.close(menu); return; }
     menu.dataset.side = side;
     menu.classList.remove('rux--menu--with-selectable-items');
-    const party = stop === PARTY;
     const empty = !shown[side].some(Boolean);
     const items = side === 'bank' ? [
       menuItem(menu, 'Choose all in this box', () => chooseAll('bank'), { off: empty }),
       menuItem(menu, 'Rename this box', () => askName({ title: 'Rename box', label: 'Box name', value: bank.boxes[bankBox], max: 20, done: name => renameBankBox(name) })),
-      menuItem(menu, chosen ? `Swap with ${chosen.game}’s box` : 'Swap with a save’s box', swapBoxes, { off: !chosen || party || Boolean(bank.dex) }),
+      menuItem(menu, chosen ? `Swap with ${chosen.game}’s box` : 'Swap with a save’s box', swapBoxes, { off: !chosen || Boolean(bank.dex) }),
       ...(bank.dex ? [menuItem(menu, 'Change the living dex switches', () => openKind(bank))] : []),
       menuItem(menu, 'Rename this bank', () => askName({ title: 'Rename bank', label: 'Bank name', value: bank.name, max: 60, done: name => renameBank(name) })),
       menuItem(menu, 'Delete this bank', deleteBank, { danger: true, off: banks.length < 2 || mons.some(m => m.bank === bank.id) }),
     ] : [
       menuItem(menu, 'Choose all in this box', () => chooseAll('save'), { off: empty }),
-      menuItem(menu, 'Rename this box', () => askName({ title: 'Rename box', label: 'Box name', value: chosen.info.boxes[stop], max: 16, done: name => renameSaveBox(name) }), { off: party || !chosen.info.named }),
-      menuItem(menu, `Swap with ${bank.name}’s box`, swapBoxes, { off: party || Boolean(bank.dex) }),
+      menuItem(menu, 'Rename this box', () => askName({ title: 'Rename box', label: 'Box name', value: chosen.info.boxes[stop], max: 16, done: name => renameSaveBox(name) }), { off: !chosen.info.named }),
+      menuItem(menu, `Swap with ${bank.name}’s box`, swapBoxes, { off: Boolean(bank.dex) }),
       menuItem(menu, 'Open the bag', openBag),
       menuItem(menu, 'Edit the trainer', openTrainer),
       menuItem(menu, 'Open the Pokédex', openDex, { off: Boolean(chosen.open.dex().error) }),
@@ -942,7 +958,7 @@
   // save's, and every one of the save's to the bank's, each at its slot.
   function swapBoxes() {
     said = null;
-    if (!chosen || stop === PARTY || bank.dex) return;
+    if (!chosen || bank.dex) return;
     const inSave = shown.save.flatMap((p, slot) => (p ? [{ p, slot }] : []));
     const inBank = shown.bank.filter(Boolean);
     if (inSave.some(x => x.p.locked)) { say(whyNot('locked')); return; }
@@ -1217,17 +1233,17 @@
     const p = picked && pokemonAt(picked);
     const [name, art, legal, about, moves] = ['games-pk-name', 'games-pk-art', 'games-pk-legal', 'games-pk-about', 'games-pk-moves'].map($);
     // The fields stay as they are typed while the Pokémon they edit is the chosen one.
-    if (editing && !(p && picked.side === 'save' && editing.box === stop && editing.slot === picked.slot)) editing = null;
+    if (editing && !(p && inSave(picked.side) && editing.box === boxOf(picked.side) && editing.slot === picked.slot)) editing = null;
     const go = $('games-pk-edit-go');
-    go.hidden = Boolean(editing) || !p || picked.side !== 'save' || Boolean(p.locked);
-    const banked = !go.hidden && arrived.has(hex(chosen.open.read(stop, picked.slot)));
+    go.hidden = Boolean(editing) || !p || !inSave(picked.side) || Boolean(p.locked);
+    const banked = !go.hidden && arrived.has(hex(chosen.open.read(boxOf(picked.side), picked.slot)));
     go.disabled = banked;
     if (p) go.title = banked ? 'It is the bank’s until Save. Save, then edit it.' : `Edit ${nameOf(p)}`;
     legal.hidden = about.hidden = moves.hidden = !p;
     $('games-pk-out').hidden = !p || Boolean(editing) || !p.species;
     $('games-pk-forms').hidden = $('games-pk-where').hidden = true;
     paneDrawn += 1;
-    placeMon(awaited ? 'bank' : p ? picked.side : null);
+    placeMon(Boolean(awaited || p));
     art.classList.toggle('games-pk-mon__art--awaited', Boolean(awaited));
     drawCard();
     if (awaited) { drawAwaited(); return; }
@@ -1247,7 +1263,7 @@
     legal.replaceChildren(icon(p.legal ? '#i-checkmark--filled' : '#i-warning--alt--filled'), verdict);
 
     const row = picked.side === 'bank' ? shown.bank[picked.slot] : null;
-    const read = row ? null : chosen.open.detail(stop, picked.slot);
+    const read = row ? null : chosen.open.detail(boxOf(picked.side), picked.slot);
     const f = row ? row.facts : read.error ? null : read;
     // In a living dex its species' forms stand in place of where it was
     // met, where it came from and its moves.
@@ -1330,21 +1346,14 @@
     }));
     return [facts, list];
   }
-  // The Pokémon picked stands in the strip of its own pane; the other's
-  // strip asks for one.
-  function placeMon(side) {
-    for (const k of ['save', 'bank']) {
-      const strip = $(`games-pk-${k}-strip`);
-      if (k === side) strip.prepend($('games-pk-mon'));
-      strip.classList.toggle('games-pk-strip--mon', k === side);
-    }
-  }
-  // On a phone, where the games are one row across and their tiles hold
-  // no trainer, the save's strip shows its trainer while nothing in the save
-  // is picked: the player beside the trainer's facts, the badges under them.
+  // The strip shows the Pokémon picked, or asks for one.
+  const placeMon = shown => $('games-pk-strip').classList.toggle('games-pk-strip--mon', shown);
+  // On a phone, where the profile holds no trainer, the strip shows the
+  // save's trainer while nothing is picked: the player beside the
+  // trainer's facts, the badges under them.
   function drawCard() {
     const card = $('games-pk-card');
-    const strip = $('games-pk-save-strip');
+    const strip = $('games-pk-strip');
     const shown = Boolean(narrow.matches && chosen?.open && !strip.classList.contains('games-pk-strip--mon'));
     card.hidden = !shown;
     strip.classList.toggle('games-pk-strip--card', shown);
@@ -1365,19 +1374,21 @@
   function drawTrainer() {
     const ask = ++profileDrawn;
     const box = $('games-pk-trainer');
-    if (narrow.matches || !chosen?.open) { box.replaceChildren(); return; }
+    const held = $('games-pk-badges');
+    if (narrow.matches || !chosen?.open) { box.replaceChildren(); held.replaceChildren(); return; }
     const t = chosen.open.trainer();
     const c = chosen.open.card();
     const player = el('div', 'games-pk-card__player games-pk-profile__player');
     const [facts, badges] = trainerParts();
-    const parts = [player, facts];
+    box.replaceChildren(player, facts);
+    held.replaceChildren();
     if (badges) {
       const head = el('h3', 'games-pk-profile__h');
       head.append(el('span', '', 'Badges'), el('span', 'games-pk-box__count', `${c.badges} of ${c.earned.length}`));
-      parts.push(el('section', 'games-pk-profile__badges'));
-      parts.at(-1).append(head, badges);
+      const part = el('section', 'games-pk-profile__badges');
+      part.append(head, badges);
+      held.append(part);
     }
-    box.replaceChildren(...parts);
     drawPlayer(player, playerOf(t), () => ask === profileDrawn);
   }
 
@@ -1626,7 +1637,7 @@
   // place of a move it knows, or in an empty place; left alone, none is.
   function drawLearn(p, banked) {
     const area = $('games-pk-learn');
-    const key = picked?.side === 'save' && !editing ? hex(chosen.open.read(stop, picked.slot)) : null;
+    const key = inSave(picked?.side) && !editing ? hex(chosen.open.read(boxOf(picked.side), picked.slot)) : null;
     const offer = key ? learnable.get(key) : null;
     $('games-pk-learn-go').hidden = !offer?.length;
     if (!offer?.length) {
@@ -1634,8 +1645,8 @@
       window.Rux.modal.close($('games-pk-learn-modal'));
       return;
     }
-    const { moves: ids } = chosen.open.editable(stop, picked.slot);
-    const names = chosen.open.detail(stop, picked.slot).moves ?? [];
+    const { moves: ids } = chosen.open.editable(boxOf(picked.side), picked.slot);
+    const names = chosen.open.detail(boxOf(picked.side), picked.slot).moves ?? [];
     let named = 0;
     const places = ids.flatMap((id, n) => (id ? [[n, names[named++] ?? `Move ${id}`]] : []));
     const empty = ids.indexOf(0);
@@ -1650,9 +1661,9 @@
       const id = Number(learnSelect.value);
       const moves = [...ids];
       moves[Number(placeSelect.value)] = id;
-      const r = applyEdit(stop, picked.slot, { moves });
+      const r = applyEdit(boxOf(picked.side), picked.slot, { moves });
       if (r.error) { say(whyNot(r.error, nameOf(p))); return; }
-      const now = hex(chosen.open.read(stop, picked.slot));
+      const now = hex(chosen.open.read(boxOf(picked.side), picked.slot));
       const left = (learnable.get(now) ?? []).filter(m => m.id !== id);
       if (left.length) learnable.set(now, left); else learnable.delete(now);
       said = null;
@@ -1666,8 +1677,8 @@
   $('games-pk-learn-go').addEventListener('click', () => window.Rux.modal.open($('games-pk-learn-modal')));
   function startEdit() {
     const p = picked && pokemonAt(picked);
-    if (!p || picked.side !== 'save') return;
-    const was = chosen.open.editable(stop, picked.slot);
+    if (!p || !inSave(picked.side)) return;
+    const was = chosen.open.editable(boxOf(picked.side), picked.slot);
     if (was.error) { say(whyNot(was.error, nameOf(p))); return; }
     chosen.lists ??= chosen.open.lists();
     const L = chosen.lists;
@@ -1722,7 +1733,7 @@
     $('games-pk-edit-fields').replaceChildren(...parts.filter(Boolean));
     $('games-pk-edit-note').textContent = was.evTotal ? `The games allow ${was.evTotal} EVs in all.` : '';
     fields = f;
-    editing = { box: stop, slot: picked.slot };
+    editing = { box: boxOf(picked.side), slot: picked.slot };
     $('games-pk-edit-h').textContent = `Edit ${nameOf(p)}`;
     window.Rux.modal.open($('games-pk-edit-modal'));
     f.nickname.focus();
@@ -1850,7 +1861,7 @@
   function arrive(bytes, context, name) {
     if (!bytes?.length) return whyNot('unreadable', name);
     const at = shown.save.findIndex(x => !x);
-    if (at < 0) return stop === PARTY ? 'The party is full. Show a box with room.' : 'This box is full. Show one with room.';
+    if (at < 0) return 'This box is full. Show one with room.';
     touch(stop);
     const r = chosen.open.put(stop, at, bytes, context);
     edited();
@@ -2033,7 +2044,7 @@
   // THE CHOSEN POKÉMON OUT: its Showdown set copied, or its file kept.
   const chosenBytes = () => {
     const row = picked.side === 'bank' ? shown.bank[picked.slot] : null;
-    return row ? [row.data, row.context] : [chosen.open.read(stop, picked.slot), chosen.info.context];
+    return row ? [row.data, row.context] : [chosen.open.read(boxOf(picked.side), picked.slot), chosen.info.context];
   };
   $('games-pk-to-set').addEventListener('click', async () => {
     const text = await R.pokemon.showdown(...chosenBytes());
@@ -2050,8 +2061,8 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 0);
   });
 
-  // A SAVE CHOSEN: its row, the bar at the foot, its party, or the box the
-  // game stands at where the party holds none, and its trainer card. Another save is chosen
+  // A SAVE CHOSEN: its profile, the bar at the foot, its party and the box
+  // the game stands at, or the box and slot asked for. Another save is chosen
   // only once what waits is saved or undone, since a Save writes one save.
   function choose(s, box = null, slot = null) {
     if (s !== chosen && chosen && changes().dirty) { openSave(() => choose(s, box, slot)); return; }
@@ -2061,8 +2072,8 @@
     editing = null;
     drawProfile();
     $('games-foot-logo').replaceChildren(...(s.lead ? [face(s.lead, () => icon('#m-pets', 20))] : []));
-    stop = box ?? (s.info.party ? PARTY : s.info.box);
-    picked = slot == null ? null : { side: 'save', slot };
+    stop = box == null || box === PARTY ? s.info.box : box;
+    picked = slot == null ? null : { side: box === PARTY ? 'party' : 'save', slot };
     group = new Set(slot == null ? [] : [slot]);
     awaited = null;
     draw();
@@ -2284,7 +2295,7 @@
     if (changes().dirty) { say('Save or undo what waits first, then trade.'); return; }
     const others = saves.filter(o => o !== chosen && o.open && trades(chosen.game, o.game));
     if (!others.length) return;
-    trading = { given: { box: stop, slot: picked.slot, p }, other: others[0], box: others[0].info.party ? PARTY : 0, slot: null, copies: null, r: null };
+    trading = { given: { box: boxOf(picked.side), slot: picked.slot, p }, other: others[0], box: others[0].info.party ? PARTY : 0, slot: null, copies: null, r: null };
     drawTrade(others);
     window.Rux.modal.open(tradeDialog, $('games-pk-trade'));
   }
@@ -2364,8 +2375,9 @@
       return;
     } finally { ws.forEach(letGoOf); }
     busy = false;
-    stop = trading.given.box;
-    picked = { side: 'save', slot: r.back.slot };
+    const side = trading.given.box === PARTY ? 'party' : 'save';
+    if (side === 'save') stop = trading.given.box;
+    picked = { side, slot: r.back.slot };
     group = new Set([r.back.slot]);
     window.Rux.modal.close(tradeDialog);
     drawProfile();

@@ -52,12 +52,13 @@ stood being kept first.
 - **Nothing is reverse engineered.** PKSM, PKHeX and OpenHome are open
   source under GPL 3, and PKSM's own engine is a C++ copy of PKHeX's.
 - **The page is the open save's profile and two panes of one width,** the
-  save's, its party over its box, and the bank's, its box, so a slot on one
-  side matches one on the other. The three stand one height, down to the
-  bar at the foot. Under 56rem the profile is its field alone, across the
-  top, and the save's pane stands over the bank's.
-- **Each pane opens with a strip of one fixed height,** so its box never
-  moves: the Pokémon picked in that pane, else a line asking for one. It
+  save's box and the bank's, so a slot on one side matches one on the
+  other. The three stand one height, down to the bar at the foot. Under
+  56rem the profile is its field and party, across the top, and the save's
+  pane stands over the bank's.
+- **One strip of one fixed height runs across both panes,** so neither box
+  moves and no strip stands empty: the Pokémon picked, wherever it is, else
+  a line asking for one. It
   holds the picture, name and level, whether the games accept it, nature,
   ability, trainer, met, from and kept from, and the four moves, with
   Edit, Copy Showdown set and Save as a file as icon buttons by the name.
@@ -73,14 +74,15 @@ stood being kept first.
   the one in use, then the cards out, newest first, read through `R.data`
   because `R.carry` is only there with a helper; a card in the bin is not
   listed, a game with no save is left out, and a save the engine cannot
-  read is listed and cannot be chosen.
+  read is listed and cannot be chosen. Under the field stand the trainer,
+  the party, two rows of three slots, and the badges.
 - **A save that is out opens where it is,** its files under `cards/<id>/`
   read and written by the page, so the save in use is not touched and it
   works on a phone. Save keeps it as it stood among its copies before
   writing it; the save in use is kept as a card of its own.
-- **On a phone the profile is its field alone,** so the boxes start near
-  the top, and the save's strip shows the trainer until a Pokémon there is
-  picked.
+- **On a phone the profile is its field and the party in one row,** so the
+  boxes start near the top, and the strip shows the trainer until a
+  Pokémon is picked.
 - **The banks and living dexes are the bank pane's,** because they are the
   account's own storage: the bank's name at the head of its box is a field
   whose menu lists the banks, then the living dexes, then New bank.
@@ -106,8 +108,9 @@ stood being kept first.
   would not accept has the warning mark at its corner, and one moved since
   the last Save a dot. A box's head names whose it is, its name between
   two arrows, and how many it holds.
-- **The party is the first stop of the save's boxes,** before Box 1, so
-  each side is one grid and nothing else.
+- **The party is the profile's,** because it is the trainer's own six and
+  a box of six slots left the save's pane mostly empty; Pokémon move
+  between it and either box as between the boxes.
 - **The bar at the foot is the save's:** its name over what is not saved
   yet, Save in the middle, and at its end Move, Duplicate, Release and
   Find. A box's own options are at the end of its head.

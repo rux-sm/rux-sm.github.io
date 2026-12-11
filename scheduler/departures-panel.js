@@ -17,11 +17,12 @@
    whose own lines are all done folds them into one line, Trip ready, which a
    press unfolds.
 
-   The legs stand in one list under no heading, each saying its day with its
-   spot time, Tomorrow 9:00a or Saturday 7:00a, so the weekend's three days
-   read as one list. With nothing leaving a line says so where the legs
-   would be. What a trip leaving on another day still needs is on its card
-   and the Trips page, not here, and the list goes to no other day.
+   A toolbar heads the list and stays at its top, glass once the tiles pass
+   under it: the day listed, the days to prep for or one day of the week
+   ahead, and Not ready, the legs with something left, or All. The legs
+   stand under their days' headings; with nothing leaving, or nothing left
+   to prep, a line says so where the legs would be. What a trip leaving
+   past the week ahead still needs is on its card and the Trips page.
 
    Every line of a leg is one line: a mark, a short name, then the word or
    two departures.js gives it, with the day it was done, or when it was done
@@ -29,8 +30,8 @@
    done, all of them on the board: that driver's form, or the itinerary the
    customer sent, in the document panel beside the week, the trip's Contact
    list, or its Billing tab. A form's or an itinerary's Print opens it in the
-   panel and asks to print it as soon as it shows, with Print and mark
-   printed, Print only and Cancel, as every print with a mark does. A step is marked where it is done. One done some
+   panel and asks to print it as soon as it shows, with Print only and
+   Print and mark printed, as every print with a mark does. A step is marked where it is done. One done some
    other way, as the driver details read out to a customer with no email are
    or a hotel booked by phone is, is marked by hand here: a step's mark is a
    button, which asks in the line and writes on a yes, and the mark of a step
@@ -110,7 +111,8 @@
   // The days to prep for today, as departures.js gives them.
   const prepDays = () => Departures.prepDays(dayFrom(0));
   const prepping = () => days.join() === prepDays().join();
-  let days = prepDays();    // the days listed: the days to prep for, or the one day stepped or picked to
+  let days = prepDays();    // the days listed: the days to prep for, or the one day picked on the toolbar
+  let readyToo = false;     // whether the toolbar's switch shows the ready legs too, All, or only those not ready
   let pages = [];           // the days' legs, as departures.js's pages
   let buses = new Map();    // id -> bus, with its number
   let staff = new Map();    // profile id -> profile, for a step's face
@@ -286,8 +288,92 @@
   const error = el('p', 'scheduler-to-do__error');
   error.setAttribute('role', 'alert');
   const list = el('div', 'scheduler-departures__list');
-  body.append(error, list);
+
+  /* THE TOOLBAR, the list's first row, which stays at its top as the tiles
+     pass under it and turns to the band's glass once they do, Design's
+     `frame-sticky`, as the trip editor's tab bar does: the day listed, in
+     Design's inline dropdown, and Not ready or All, in its small toggle.
+     Design's scripts work both; their events say a pick. */
+  const tools = el('div', 'scheduler-departures__tools frame-sticky frame-translucent');
+  const dayBox = el('div', 'scheduler-departures__day-pick');
+  const dayLabel = el('span', 'rux--visually-hidden', 'Day');
+  dayLabel.id = 'scheduler-departures-day-label';
+  const dayDrop = el('div', 'rux--dropdown rux--list-box rux--dropdown--inline rux--dropdown--sm rux--layout--size-sm');
+  const dayField = el('button', 'rux--list-box__field');
+  dayField.type = 'button';
+  for (const [k, v] of [['role', 'combobox'], ['aria-labelledby', 'scheduler-departures-day-label'], ['aria-expanded', 'false'], ['aria-haspopup', 'listbox'], ['aria-controls', 'scheduler-departures-day-menu']]) dayField.setAttribute(k, v);
+  const dayShown = el('span', 'rux--list-box__label');
+  const dayIcon = el('div', 'rux--list-box__menu-icon');
+  dayIcon.appendChild(svgUse('#i-chevron--down'));
+  dayField.append(dayShown, dayIcon);
+  const dayMenu = el('ul', 'rux--list-box__menu');
+  dayMenu.id = 'scheduler-departures-day-menu';
+  dayMenu.setAttribute('role', 'listbox');
+  dayMenu.hidden = true;
+  dayDrop.append(dayField, dayMenu);
+  dayBox.append(dayLabel, dayDrop);
+  // The switch is Carbon's small toggle, its label hidden and its words the legs it shows.
+  const which = el('div', 'rux--toggle scheduler-departures__which');
+  const whichButton = el('button', 'rux--toggle__button');
+  whichButton.type = 'button';
+  whichButton.id = 'scheduler-departures-ready';
+  for (const [k, v] of [['role', 'switch'], ['aria-checked', 'false'], ['aria-labelledby', 'scheduler-departures-ready-label']]) whichButton.setAttribute(k, v);
+  const whichLabel = el('label', 'rux--toggle__label');
+  whichLabel.htmlFor = whichButton.id;
+  whichLabel.id = 'scheduler-departures-ready-label';
+  const whichLook = el('div', 'rux--toggle__appearance rux--toggle__appearance--sm');
+  const whichSwitch = el('div', 'rux--toggle__switch');
+  const whichWords = el('span', 'rux--toggle__text', 'Not ready');
+  whichWords.setAttribute('aria-hidden', 'true');
+  whichWords.dataset.ruxOn = 'All';
+  whichWords.dataset.ruxOff = 'Not ready';
+  whichLook.append(whichSwitch, whichWords);
+  whichLabel.append(el('span', 'rux--toggle__label-text rux--visually-hidden', 'Show ready legs too'), whichLook);
+  which.append(whichButton, whichLabel);
+  tools.append(dayBox, which);
+  body.append(tools, error, list);
   panel.appendChild(body);
+
+  /* The toolbar drawn to the days listed and the switch: its days are the
+     days to prep for, then each of the week ahead from today; the days to
+     prep for are one choice, named as one day is where they are one,
+     Tomorrow, or else by their first and last, Sat–Mon. */
+  const PREP = 'prep';
+  function drawTools() {
+    const prep = prepDays();
+    const short = d => weekday.format(parseISO(d)).slice(0, 3);
+    const picks = [...(prep.length > 1 ? [[PREP, `${short(prep[0])}\u2013${short(prep.at(-1))}`]] : []),
+      ...Array.from({ length: 7 }, (_, i) => dayFrom(i)).map(d => [prep.length === 1 && d === prep[0] ? PREP : d, dayWord(d)])];
+    const on = prepping() ? PREP : days[0];
+    dayMenu.replaceChildren(...picks.map(([value, words]) => {
+      const li = el('li', `rux--list-box__menu-item${value === on ? ' rux--list-box__menu-item--active' : ''}`);
+      li.setAttribute('role', 'option');
+      li.setAttribute('aria-selected', String(value === on));
+      li.dataset.day = value;
+      li.appendChild(el('div', 'rux--list-box__menu-item__option', words));
+      return li;
+    }));
+    dayShown.textContent = picks.find(([value]) => value === on)?.[1] ?? dayWord(on);
+    whichButton.setAttribute('aria-checked', String(readyToo));
+    whichSwitch.classList.toggle('rux--toggle__switch--checked', readyToo);
+    whichWords.textContent = readyToo ? 'All' : 'Not ready';
+  }
+  dayDrop.addEventListener('rux:listbox-selected', e => {
+    const pick = e.detail?.option?.dataset.day;
+    if (!pick) return;
+    days = pick === PREP ? prepDays() : [pick];
+    openKey = null;
+    asking = null;
+    pages = [];
+    drawTools();
+    draw();
+    body.scrollTop = 0;
+    load();
+  });
+  which.addEventListener('rux:toggle', e => {
+    readyToo = !!e.detail?.on;
+    draw();
+  });
 
   // -- drawing --------------------------------------------------------------
   // A step still to do is an empty circle, the done one's tick not yet in it; the warning alone says a problem.
@@ -611,9 +697,8 @@
     return row;
   }
 
-  /* The days' legs, a group to each day: the day's name, a heading that
-     stays at the list's top while its tiles pass under it, Design's
-     `frame-sticky`, glass once they do, then the day's tiles. A group is
+  /* The days' legs, a group to each day: the day's name, headed as the
+     trip editor's sections are, then the day's tiles. A group is
      keyed by its day, as a tile is by its leg, so a redraw patches it in
      place. */
   const legList = rows => {
@@ -625,7 +710,7 @@
       const legs = el('ul', 'scheduler-departures__legs');
       legs.setAttribute('role', 'list');
       for (const page of rows.filter(p => p.day === day)) legs.appendChild(legItem(page));
-      group.append(el('h3', 'scheduler-departures__date frame-sticky frame-translucent', dayWord(day)), legs);
+      group.append(el('h3', 'scheduler-departures__date', dayWord(day)), legs);
       ul.appendChild(group);
     }
     return ul;
@@ -634,14 +719,21 @@
 
   // A day with nothing leaving: a line saying so, where its legs would be.
   const none = words => el('p', 'scheduler-to-do__none', words);
-  const nothing = alone => none(reading ? 'Loading…' : alone ? 'No trips leaving tomorrow.' : 'No trips leaving this weekend or Monday.');
+  const nothing = () => {
+    if (reading) return none('Loading…');
+    const when = days.length > 1 ? 'this weekend or Monday' : days[0] === dayFrom(0) ? 'today' : days[0] === dayFrom(1) ? 'tomorrow' : dayWord(days[0]);
+    return none(pages.some(p => days.includes(p.day)) ? `Every trip leaving ${when} is ready.` : `No trips leaving ${when}.`);
+  };
 
   /* What each leg on screen was drawn from, by its key in list order, so a
      read that changed nothing draws nothing and one that changed a leg draws
      that leg alone. The day is in it, since a day is headed Today or Tomorrow. */
   let drawn = new Map();
   const printOf = page => `${dayFrom(0)}|${JSON.stringify(page)}`;
-  const listed = () => days.flatMap(d => pages.filter(p => p.day === d));
+  /* The legs listed, the days' in order: with Not ready, the legs with
+     something left, and the open leg too, so one made ready while open
+     stays where it is until it is shut. */
+  const listed = () => days.flatMap(d => pages.filter(p => p.day === d && (readyToo || p.left > 0 || keyOf(p) === openKey)));
   const stepLeg = id => String(id ?? '').split('|')[0];
 
   /* A node brought to what `to` draws, in place: what differs changes and
@@ -694,7 +786,7 @@
     const fresh = legs.length ? legList(legs) : null;
     const current = list.querySelector(':scope > .scheduler-departures__days');
     if (fresh && current) patchRows(current, fresh);
-    else list.replaceChildren(fresh ?? (failure ? '' : nothing(days.length === 1)));
+    else list.replaceChildren(fresh ?? (failure ? '' : nothing()));
     drawn = new Map(legs.map(p => [keyOf(p), printOf(p)]));
     window.Rux.frameSticky?.sync();
     if (asking && !steps.has(asking)) asking = null;
@@ -748,6 +840,7 @@
       asking = null;
       draw();
     }
+    drawTools();
     left = null;
     load();
   }
@@ -769,7 +862,12 @@
     }
     setTimeout(() => item.querySelector('.rux--accordion__heading')?.scrollIntoView({ block: 'nearest' }), 150);
   });
-  list.addEventListener('rux:accordion-closed', e => { if (e.target.dataset?.key === openKey) openKey = null; });
+  // A ready leg kept while open goes once it is shut, where only the legs not ready are listed.
+  list.addEventListener('rux:accordion-closed', e => {
+    if (e.target.dataset?.key !== openKey) return;
+    openKey = null;
+    if (!readyToo && listed().length !== drawn.size) setTimeout(draw, 150);
+  });
   /* A step marked by hand, done or back to not done. Its mark asks in the
      line; Yes writes what the place the step is done writes, on the driver's
      seat or on the trip's prep row, and the database keeps when and whose it

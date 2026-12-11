@@ -345,12 +345,14 @@
   </div>
 </main>
 
-<!-- Before a print of a copy with a mark, the page asks, naming the driver:
-     Print and mark printed writes the tick and prints, Print only prints,
-     and Cancel, the close button and Escape do neither. print.js sets the
-     question. -->
+<!-- Before a print of a copy with a mark, the page asks, naming the driver,
+     with a quiet line under the question of the trip it is for, its place,
+     day and bus: Print and mark printed writes the tick and prints, Print
+     only prints, and the close button and Escape do neither. print.js sets
+     the question and the line. Carbon's extra-small dialog, as wide as its
+     two buttons need. -->
 <div class="rux--layer-one rux--modal" id="scheduler-print-mark-modal" role="presentation">
-  <div role="dialog" aria-modal="true" aria-labelledby="scheduler-print-mark-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm">
+  <div role="dialog" aria-modal="true" aria-labelledby="scheduler-print-mark-h" aria-describedby="scheduler-print-mark-about" tabindex="-1" class="rux--modal-container rux--modal-container--xs">
     <div class="rux--modal-header">
       <h2 class="rux--modal-header__heading" id="scheduler-print-mark-h">Print it</h2>
       <div class="rux--modal-close-button">
@@ -359,8 +361,9 @@
         </button>
       </div>
     </div>
-    <div class="rux--modal-content" id="scheduler-print-mark-card-row" hidden>
-      <div class="rux--form-item rux--text-input-wrapper">
+    <div class="rux--modal-content">
+      <p class="scheduler-print-about" id="scheduler-print-mark-about"></p>
+      <div class="rux--form-item rux--text-input-wrapper scheduler-print-about__field" id="scheduler-print-mark-card-row" hidden>
         <div class="rux--text-input__label-wrapper">
           <label class="rux--label" for="scheduler-print-mark-card">Fuel card number</label>
         </div>
@@ -371,8 +374,7 @@
         </div>
       </div>
     </div>
-    <div class="rux--modal-footer rux--modal-footer--three-button">
-      <button type="button" class="rux--btn rux--btn--ghost" data-rux-close>Cancel</button>
+    <div class="rux--modal-footer">
       <button type="button" class="rux--btn rux--btn--secondary" id="scheduler-print-mark-print">Print only</button>
       <button type="button" class="rux--btn rux--btn--primary" id="scheduler-print-mark-yes">Print and mark printed</button>
     </div>

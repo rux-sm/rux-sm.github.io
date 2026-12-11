@@ -7412,27 +7412,39 @@ html[data-scheduler-takeover] {
    colour while any is left, the success colour once it is ready. */
 .scheduler-departures__days { margin: 0; padding: 0; list-style: none; }
 .scheduler-departures__day { margin: 0; }
-/* A day's tiles stand 16px under its heading's words, whose 2rem band
-   holds 7px under them, and its last tile 24px over the next day's words,
-   as the editor's tiles stand under their heading and its sections apart. */
-.scheduler-departures__legs { padding-block-start: var(--rux-spacing-03); }
-/* A day's heading is the board's day band's words, Carbon's data table
-   header type in the quiet colour, 2rem tall and level with the pane's
-   title; once tiles pass under it it is the band's glass. */
+/* A day is spaced as a section of the trip editor is: its heading 16px
+   under the toolbar, its tiles 16px under the heading and its last tile
+   24px over the next day's heading. */
+.scheduler-departures__legs { padding-block: var(--rux-spacing-05) var(--rux-spacing-06); }
+/* A day's heading is a trip editor section's title, its own height, 16px
+   in from the pane's side where its tiles start. */
 .scheduler-departures__date {
-  display: flex;
-  align-items: center;
-  block-size: 2rem;
   margin: 0;
   padding-inline: var(--scheduler-list-inset);
-  color: var(--rux-text-secondary);
-  font-size: var(--rux-heading-compact-01-font-size);
-  font-weight: var(--rux-heading-compact-01-font-weight);
-  line-height: var(--rux-heading-compact-01-line-height);
-  letter-spacing: var(--rux-heading-compact-01-letter-spacing);
+  color: var(--rux-text-primary);
+  font-size: var(--rux-heading-compact-02-font-size);
+  font-weight: var(--rux-heading-compact-02-font-weight);
+  line-height: var(--rux-heading-compact-02-line-height);
+  letter-spacing: var(--rux-heading-compact-02-letter-spacing);
+}
+/* THE TOOLBAR: a band 2rem tall, the roster's Priority row's and the trip
+   editor's tab bar's, on their surface and their glass once tiles pass
+   under it; the day's dropdown at its start, 2rem, Carbon's sm, and the
+   small toggle at its end; the dropdown flush to the pane's side, as the roster's
+   Sort is, its own inset putting its words 16px in. */
+.scheduler-departures__tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rux-spacing-03);
+  block-size: 2rem;
+  padding-inline: 0 var(--scheduler-list-inset);
+  background: var(--scheduler-band-surface);
   --frame-sticky-fill: var(--scheduler-band-surface);
   --frame-translucent-color: var(--scheduler-band-surface);
 }
+.scheduler-departures__day-pick { flex: none; }
+.scheduler-departures__which { flex: none; }
 .scheduler-departures__row { --scheduler-meter-ink: var(--scheduler-head-low); }
 .scheduler-departures__row:has(.scheduler-departures__leg--ready) { --scheduler-meter-ink: var(--scheduler-mark-success); }
 .scheduler-departures__row::after {
@@ -7618,6 +7630,14 @@ html[data-scheduler-takeover] {
 .scheduler-departures__ask > span { flex: 1 1 auto; }
 .scheduler-departures__when { flex: 1 1 0; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: end; color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
 .scheduler-departures__face { flex: none; }
+
+/* The print question's quiet line, under the question: the trip it is for,
+   its place, day and bus, at the body's compact size in the quiet colour;
+   a fuel card's field 16px under it, where the question takes one. */
+.scheduler-print-about { margin: 0; color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
+.scheduler-print-about:empty { display: none; }
+.scheduler-print-about__field { margin-block-start: var(--rux-spacing-05); }
+.scheduler-print-about__field[hidden] { display: none; }
 
 /* A row of links under a read-only list, as a customer's Documents tab has. */
 .scheduler-pair-links {

@@ -3960,8 +3960,10 @@
   }
 
   /* BEFORE A PRINT, THE PAGE ASKS, by name, where the copy has a mark: Print
-     Maria's envelope, with Cancel, Print only and Print and mark printed. The
-     print starts only on one of the last two, and Print and mark printed
+     Maria's envelope, over a quiet line of the trip it is for, San Antonio ·
+     Sat, Dec 12 · bus 470, with Print only and Print and mark printed. The
+     print starts only on one of the two, the close button and Escape print
+     nothing, and Print and mark printed
      writes the tick, with the time and whose it was, as the print starts; a
      dialog cancelled after that is put right on the copy's mark in
      Departures. Rows already marked are not asked about again, and a copy
@@ -3975,7 +3977,22 @@
   const markHeading = document.getElementById('scheduler-print-mark-h');
   const markCardRow = document.getElementById('scheduler-print-mark-card-row');
   const markCard = document.getElementById('scheduler-print-mark-card');
+  const markAbout = document.getElementById('scheduler-print-mark-about');
   let asking = null;
+  /* The question's quiet line: the trip's place, the leg's first day and the
+     copies' buses, each left out where it is not known. */
+  function aboutOf(copies) {
+    const [copy] = copies;
+    const place = String(copy?.trip?.destination || '').replace(/,?\s+TX\s*$/i, '');
+    let day = copy?.trip?.start_date;
+    try { day = window.SchedulerWeek?.legByKey(copy.trip, copy.leg)?.starts || day; } catch { /* the trip's first day */ }
+    const [y, m, d] = String(day || '').split('-').map(Number);
+    const when = y ? new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : '';
+    const buses = [...new Set(copies.map(c => c?.assignment?.buses?.number).filter(n => n != null).map(String))];
+    // A number is a bus's, bus 470; a van's is its word already, Van.
+    const named = buses.length && buses.every(n => /^\d+$/.test(n)) ? `bus${buses.length > 1 ? 'es' : ''} ${buses.join(' and ')}` : buses.join(' and ');
+    return [place, when, named].filter(Boolean).join(' \u00B7 ');
+  }
   const namesOf = rows => {
     const names = rows.map(row => nameOf(row)).filter(Boolean);
     return names.length < 3 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
@@ -4002,17 +4019,18 @@
     const copy = all ? null : every[chosen];
     const card = copy && form.id === 'envelope' && copy.assignment?.id && carriesCard(copy.trip, copy.seat)
       && !copy.assignment.fuel_card_number ? copy.assignment : null;
-    return { mark, question, card };
+    return { mark, question, card, about: aboutOf(all ? every : [every[chosen]]) };
   }
-  // The answer: null for Cancel, else whether to mark and the card typed.
-  function askBeforePrint({ question, card }) {
+  // The answer: null for the close button or Escape, else whether to mark and the card typed.
+  function askBeforePrint({ question, card, about }) {
     const field = card ? { label: 'Fuel card number', placeholder: 'The card in this envelope' } : null;
-    if (host?.askPrint) return host.askPrint(question, field);
+    if (host?.askPrint) return host.askPrint(question, field, about);
     if (!markModal || !window.Rux?.modal?.open) return Promise.resolve(window.confirm(`${question}?`) ? { mark: false, value: '' } : null);
     return new Promise(resolve => {
       asking?.(null);
       asking = resolve;
       markHeading.textContent = question;
+      if (markAbout) markAbout.textContent = about;
       if (markCardRow) markCardRow.hidden = !card;
       if (markCard) markCard.value = '';
       window.Rux.modal.open(markModal);

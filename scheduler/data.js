@@ -14092,22 +14092,24 @@
   askModal?.addEventListener('rux:modal-closed', () => { const done = askDone; askDone = null; done?.(false); });
 
   /* BEFORE A PRINT THAT MARKS A STEP, the board asks, by name, with the
-     print's heading, Print Maria's envelope: Cancel, Print only, and Print
-     and mark printed, so nothing prints until one of the last two is
-     pressed. It answers null for Cancel, the close button, Escape and a
-     press outside, and otherwise `{ mark, value }`, whether to mark and what
+     print's heading, Print Maria's envelope, over `about`, the quiet line
+     of the trip it is for, San Antonio · Sat, Dec 12 · bus 470: Print only
+     and Print and mark printed, so nothing prints until one is pressed. It
+     answers null for the close button, Escape and a press outside, and
+     otherwise `{ mark, value }`, whether to mark and what
      was typed in `field`, the one line a print may take, such as the fuel
      card in an envelope. The itinerary in the document panel asks here, and
      so does a form in the board's panels, through its host. */
   const printAskModal = document.getElementById('scheduler-print-ask-modal');
   const printAskField = document.getElementById('scheduler-print-ask-field');
   let printAskDone = null;
-  function askPrint(question, field = null) {
+  function askPrint(question, field = null, about = '') {
     if (!printAskModal || !window.Rux?.modal?.open) return Promise.resolve(window.confirm(`${question}?`) ? { mark: false, value: '' } : null);
     return new Promise(resolve => {
       printAskDone?.(null);
       printAskDone = resolve;
       document.getElementById('scheduler-print-ask-h').textContent = question;
+      document.getElementById('scheduler-print-ask-about').textContent = about;
       document.getElementById('scheduler-print-ask-field-row').hidden = !field;
       printAskField.value = '';
       printAskField.placeholder = field?.placeholder || '';
@@ -17419,16 +17421,31 @@
      question is the one place it is marked. A file opened any other way
      marks nothing. */
   function itineraryMarkOf(trip, leg, doc) {
-    // The seats of the leg's routes handed this file, each route its own or its leg's.
-    const rows = (trip?.trip_assignments || []).filter(a => legKeyOfVehicle(trip, a) === leg
-      && SHAPE.itineraryFor(trip, a.route_id || leg)?.id === doc.id)
-      .flatMap(a => a.trip_drivers || []).filter(seat => seat.driver_id);
+    // The vehicles of the leg's routes handed this file, each route its own or its leg's, and their seats.
+    const handed = (trip?.trip_assignments || []).filter(a => legKeyOfVehicle(trip, a) === leg
+      && SHAPE.itineraryFor(trip, a.route_id || leg)?.id === doc.id);
+    const rows = handed.flatMap(a => a.trip_drivers || []).filter(seat => seat.driver_id);
     if (!rows.length) return null;
     const names = rows.map(seat => {
       const who = panelIndex.driversById.get(seat.driver_id);
       return who?.short_name || who?.name || '';
     }).filter(Boolean);
-    return { rows, names: [...new Set(names)] };
+    const numbers = handed.filter(a => a.trip_drivers?.some(seat => seat.driver_id))
+      .map(a => panelIndex.buses.get(a.bus_id)?.number).filter(n => n != null);
+    return { rows, names: [...new Set(names)], about: printAbout(trip, leg, numbers) };
+  }
+  /* The print question's quiet line: the trip's place, the leg's first day
+     and its buses, San Antonio · Sat, Dec 12 · bus 470, each left out where
+     it is not known. */
+  function printAbout(trip, leg, numbers = []) {
+    const place = String(trip?.destination || '').replace(/,?\s+TX\s*$/i, '');
+    const day = legByKey(trip, leg)?.starts || trip?.start_date;
+    const [y, m, d] = String(day || '').split('-').map(Number);
+    const when = y ? new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : '';
+    const buses = [...new Set(numbers.map(String))];
+    // A number is a bus's, bus 470; a van's is its word already, Van.
+    const named = buses.length && buses.every(n => /^\d+$/.test(n)) ? `bus${buses.length > 1 ? 'es' : ''} ${buses.join(' and ')}` : buses.join(' and ');
+    return [place, when, named].filter(Boolean).join(' \u00B7 ');
   }
   const isMarked = mark => mark.rows.every(seat => seat.itinerary_printed);
 
@@ -17969,7 +17986,7 @@
     const mark = viewerMark;
     if (!mark || isMarked(mark)) return true;
     const who = presenceNames(mark.names.map(name => ({ name })));
-    const answer = await askPrint(mark.rows.length === 1 && who ? `Print ${who}'s itinerary` : `Print the itinerary for ${who || 'this trip'}`);
+    const answer = await askPrint(mark.rows.length === 1 && who ? `Print ${who}'s itinerary` : `Print the itinerary for ${who || 'this trip'}`, null, mark.about);
     if (answer?.mark) void markItinerary(mark);
     return !!answer;
   }

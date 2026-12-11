@@ -738,7 +738,7 @@ a.rux--header__name,
    disabled rule names one class and would lose to these, leaving a button that
    cannot be pressed looking like one that can. Rux 100 draws its secondary
    as Geist does too, Background 1 inside the gray 400 ring. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="rux-100"]) .rux--btn--secondary:not(:disabled):not(.rux--btn--disabled) {
+:is([data-theme="geist-dark"], [data-theme="rux-100"]) .rux--btn--secondary:not(:disabled):not(.rux--btn--disabled) {
   border-color: var(--rux-border-subtle-02);
 }
 /* rux-dark rings its outlined buttons, Secondary and Tertiary, as it rings a
@@ -1350,17 +1350,17 @@ a.rux--header__name,
    toggle's tick takes the track's blue. The size stays Carbon's 48px by 24px,
    where Geist's is 28px by 14px, too small a target for a thumb on a phone.
    Carbon's disabled and read-only rules outrank all three, as above. */
-:where([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--toggle__switch--checked {
+:where([data-theme="geist-dark"]) .rux--toggle__switch--checked {
   background-color: var(--rux-support-info-inverse);
 }
 :where([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--toggle__switch::before {
   background-color: var(--rux-icon-primary);
 }
-:where([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--toggle__check {
+:where([data-theme="geist-dark"]) .rux--toggle__check {
   fill: var(--rux-support-info-inverse);
 }
-/* rux-dark's on toggle is the ink with a black thumb, as its links and focus
-   are black and white. */
+/* rux-dark's thumb is the same light one while off, and its on toggle is
+   the ink with a black thumb, as its links and focus are black and white. */
 :where([data-theme="rux-dark"]) .rux--toggle__switch--checked {
   background-color: var(--rux-background-inverse);
 }
@@ -3549,28 +3549,6 @@ a.rux--header__name,
   [data-theme="pixel-dark"] :is(.rux--btn--primary, .rux--btn--secondary, .rux--btn--tertiary, .rux--btn--danger):active { transform: none; }
 }
 
-/* Pixel switches keep Carbon's sizes, thumb travel and state colours. The
-   track is square; the stepped thumb and keyboard ring follow its grid. */
-[data-theme="pixel-dark"] .rux--toggle__switch {
-  border-radius: 0;
-  box-shadow: inset 0 0 0 2px var(--rux-background);
-}
-[data-theme="pixel-dark"] .rux--toggle__switch::before {
-  border-radius: 0;
-  clip-path: polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px);
-  transition-timing-function: steps(2, end);
-}
-[data-theme="pixel-dark"] .rux--toggle__button:focus-visible + .rux--toggle__label .rux--toggle__switch::after,
-[data-theme="pixel-dark"] .rux--toggle:not(.rux--toggle--disabled):active .rux--toggle__switch::after {
-  border-radius: 0;
-}
-[data-theme="pixel-dark"] .rux--toggle--readonly .rux--toggle__switch {
-  box-shadow: none;
-}
-[data-theme="pixel-dark"] .rux--toggle--skeleton .rux--toggle__skeleton-circle {
-  border-radius: 0;
-}
-
 /* A recessed frame holds pixel keys. Selection uses the theme's blue
    surface and an inset edge, with a separate ring for keyboard focus. */
 [data-theme="pixel-dark"] .rux--content-switcher {
@@ -3669,6 +3647,8 @@ a.rux--header__name,
 [data-theme="pixel-dark"] .rux--toggle__appearance--sm .rux--toggle__switch--checked::before { transform: translateX(16px); }
 [data-theme="pixel-dark"] .rux--toggle__check { display: none; }
 [data-theme="pixel-dark"] .rux--toggle__switch::after { display: none; }
+[data-theme="pixel-dark"] .rux--toggle--readonly .rux--toggle__switch { box-shadow: none; }
+[data-theme="pixel-dark"] .rux--toggle--skeleton .rux--toggle__skeleton-circle { border-radius: 0; }
 [data-theme="pixel-dark"] .rux--toggle__button:focus-visible + .rux--toggle__label .rux--toggle__switch { clip-path: none; outline: 2px solid var(--rux-focus); outline-offset: 2px; }
 [data-theme="pixel-dark"] .rux--toggle--disabled .rux--toggle__switch { background: var(--rux-field-01); opacity: 0.5; }
 [data-theme="pixel-dark"] .rux--toggle--readonly .rux--toggle__switch { background-color: transparent; }

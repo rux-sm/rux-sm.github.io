@@ -35,6 +35,9 @@ does not repeat its tasks.
   app's own region: on every page it would also reach the account panel's
   stack, which takes its width from its content and folds to nothing
   while the panel is closed.
+- **A theme family's shared rule may be followed by one theme's exception**
+  where splitting it would only add rules, as the tertiary button's ring
+  and the header's frame lines are.
 - **A file is read in the order of the page.** Design's
   `rux-overrides.css` keeps one section per theme, after the repairs every
   theme shares.
@@ -48,11 +51,6 @@ None open.
 - [ ] Gather each Scheduler component's rules in `scheduler/app.css` into
   one place: the trip bar is written in six places, the bus head in four,
   the roster's name in three.
-- [ ] Merge the rules in `rux-overrides.css` that a later rule undoes: the
-  disabled field and the toggle for geist-dark then rux-dark, the
-  secondary and tertiary borders, the header panel's border set five
-  times, the active header action's image set four times, the pixel-dark
-  toggle written twice.
 - [ ] Say each repeated value once in `rux-overrides.css`: the Geist,
   Apple and pixel font stacks, the pixel-dark cut corner written five
   times, and the theme lists repeated on 150 lines.

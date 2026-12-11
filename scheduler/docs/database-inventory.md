@@ -455,7 +455,7 @@ the group is let off elsewhere, each `{ name, address }`, and `notes`; a
 contract answers whether it is `signed`, its `contract` `{ signed_on,
 signed_by }` when it is, the trip's first `day` and `total` it agrees to, and
 `notes`; an invoice answers its `invoice` `{ number, date, amount }`, the
-`customer` it bills and `notes`. `read-paper` takes a file the Documents page's form has picked and
+`customer` it bills, the `payments` it shows received, each `{ method, amount, date, ref }`, and `notes`. `read-paper` takes a file the Documents page's form has picked and
 not saved, as base64 in the body, a PDF up to 32 MB or a JPEG or PNG up to
 5 MB, with the `paper` it is: a `certificate`, sent with the names of its
 kind's `parts`, answers its `holder`, the `insured` and each of those parts

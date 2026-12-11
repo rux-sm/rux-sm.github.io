@@ -53,7 +53,9 @@ const FILES = {
   [CONTRACT_ID]: { label: 'Contract', bytes: PDF },
   [PNG_ID]: { label: 'PO', bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a]) },
 };
-const BILLED = { number: ' 15831 ', date: '2026-12-01', amount: 1400.004, customer: 'Example ISD', notes: null };
+const BILLED = { number: ' 15831 ', date: '2026-12-01', amount: 1400.004, customer: 'Example ISD', notes: null,
+  payments: [{ amount: 400, date: '2026-12-02', method: 'Check', ref: ' 1001 ' }, { amount: 0, date: '', method: '', ref: '' },
+    { amount: 1000, date: 'soon', method: 'Wire', ref: '' }] };
 const READ = { ref: ' PO-2026-0412 ', date: '2026-11-02', amount: 1705.004, customer: 'Example Independent School District', notes: null };
 // An invented two-day itinerary, with a night at a hotel and parts the answer must drop.
 const TRIP = {
@@ -195,7 +197,9 @@ console.log('\n── trip-file-reader');
   expect('a hotel confirmation is not read', [(await ask(w, { action: 'read', document: HOTEL_ID })).body, w.reads.length], [{ error: 'kind' }, 2]);
   expect('a file that is not a PDF is not sent', [(await ask(w, { action: 'read', document: PNG_ID })).body, w.reads.length], [{ error: 'not-pdf' }, 2]);
   expect('an invoice is read into an invoice row', (await ask(w, { action: 'read', document: INVOICE_ID })).body,
-    { invoice: { number: '15831', date: '2026-12-01', amount: 1400 }, customer: 'Example ISD', notes: null });
+    { invoice: { number: '15831', date: '2026-12-01', amount: 1400 },
+      payments: [{ method: 'Check', amount: 400, date: '2026-12-02', ref: '1001' }, { method: null, amount: 1000, date: null, ref: null }],
+      customer: 'Example ISD', notes: null });
   expect('an itinerary is read as one', (await ask(w, { action: 'read', document: ITIN_ID })).body, {
     fields: {
       departure_time: '05:30', return_time: '19:30', passengers: 48,

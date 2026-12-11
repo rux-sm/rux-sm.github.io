@@ -18372,7 +18372,7 @@
     Contract: { name: 'contract', tab: 'billing', lay: answer => layContractReading(answer),
       done: ['The contract is read', 'Check Contract signed on Billing, then Save.'] },
     Invoice: { name: 'invoice', tab: 'billing', lay: answer => layInvoiceReading(answer),
-      done: ['The invoice is read', 'Check Invoices on Billing, then Save.'] },
+      done: ['The invoice is read', 'Check Invoices and Payments on Billing, then Save.'] },
   };
   const READ_FAILED = {
     'no-key': () => ['No Claude key is linked', 'Link one in Settings, on the Office tab.'],
@@ -18440,7 +18440,10 @@
      nothing and says where the paper is not it. Otherwise it fills the
      invoice recorded by hand with its number, else the first with none,
      else a new one, and says a total that is not the quoted price or a
-     customer who is not the trip's. */
+     customer who is not the trip's. Each payment the paper shows received
+     is added to Payments, marked to check, unless one with its reference,
+     or its amount on its day, is there already; on a trip whose invoice or
+     payments are in QuickBooks, which keeps them, it is only said. */
   async function layInvoiceReading(answer) {
     const result = await applyDraft({}, true);
     const { said } = result;
@@ -18475,6 +18478,19 @@
       if (fill.amount != null && price > 0 && round2(fill.amount) !== round2(price)) {
         said.push(`The invoice is for ${usdCents(fill.amount)} and the quoted price is ${usdCents(price)}. Check which is right.`);
       }
+    }
+    const paid = answer.payments || [];
+    const kept = p => payPending.some(row => (p.ref && row.ref && folded(row.ref) === folded(p.ref))
+      || (row.amount != null && round2(Number(row.amount)) === round2(p.amount) && (!p.date || !row.date || row.date === p.date)));
+    const fresh = paid.filter(p => !kept(p));
+    const paymentWords = p => [usdCents(p.amount), p.method && p.method.toLowerCase(), p.date && `on ${legDay(p.date)}`,
+      p.ref && `ref ${p.ref}`].filter(Boolean).join(' ');
+    if (fresh.length && (books || payPending.some(row => row.qb_id))) {
+      for (const p of fresh) said.push(`The paper shows a payment of ${paymentWords(p)} that QuickBooks does not have here. Check it in QuickBooks.`);
+    } else if (fresh.length) {
+      payPending.push(...fresh.map(p => ({ method: p.method, amount: money(String(p.amount)), date: p.date, ref: p.ref, drafted: true })));
+      redrawPayments();
+      refreshDirty();
     }
     const onTrip = document.getElementById(DRAFT_CONTROLS.customer?.id)?.value.trim();
     if (answer.customer && onTrip && !namesAgree(answer.customer, onTrip)) {

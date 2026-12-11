@@ -62,8 +62,22 @@ const INVOICE_SHAPE = jsonSchemaOutputFormat({
     amount: { type: ['number', 'null'] },
     customer: { type: ['string', 'null'] },
     notes: { type: ['string', 'null'] },
+    payments: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          amount: { type: 'number' },
+          date: { type: 'string' },
+          method: { type: 'string', enum: ['Cash', 'Check', 'Card', 'ACH', 'Zelle', 'Other', ''] },
+          ref: { type: 'string' },
+        },
+        required: ['amount', 'date', 'method', 'ref'],
+        additionalProperties: false,
+      },
+    },
   },
-  required: ['number', 'date', 'amount', 'customer', 'notes'],
+  required: ['number', 'date', 'amount', 'customer', 'notes', 'payments'],
   additionalProperties: false,
 } as const)
 
@@ -74,10 +88,14 @@ const INVOICE_ASK = [
   'date: the day the invoice is dated, as YYYY-MM-DD. Dates on these papers are written month first, as in the US.',
   'amount: the invoice total, in dollars, as a number: the whole amount billed, before any payment or balance line.',
   'customer: the organization or person it bills, as printed.',
+  'payments: each payment the invoice shows was received, as a line with its own amount, never one worked out from a',
+  'balance: its amount in dollars, the day as YYYY-MM-DD or an empty string, the method (Cash, Check, Card for a credit or',
+  'debit card, ACH for a bank transfer, Zelle, or Other) or an empty string, and its reference, such as a check number,',
+  'or an empty string. An empty list when it shows none.',
   'notes: the office reads this beside the filled-in fields before saving them, so it is for what they must act on, or null.',
-  'Write a note only where the paper changes what the office would record: it shows a payment or balance due different from',
-  'its total, it bills more than one trip, or a number you filled in is hard to read. Say it in one short plain sentence.',
-  'Leave out terms, addresses, the date format, or anything already in the fields.',
+  'Write a note only where the paper changes what the office would record: a balance due that the total less the payments',
+  'does not explain, it bills more than one trip, or a number you filled in is hard to read. Say it in one short plain',
+  'sentence. Leave out the payments themselves, terms, addresses, the date format, or anything already in the fields.',
 ].join('\n')
 
 /* What an itinerary reading answers, each part empty where the paper does

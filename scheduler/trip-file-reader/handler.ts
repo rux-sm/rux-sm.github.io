@@ -110,8 +110,13 @@ export type RequestRead = {
   stops: { name: string; address: string; date: string; arrive: string; leave: string }[]
   passengers: number; buses: number; wheelchair: boolean; notes: string
 }
-// What an invoice reading answers: the company's own invoice to its customer.
-export type InvoiceRead = { number: string | null; date: string | null; amount: number | null; customer: string | null; notes: string | null }
+// What an invoice reading answers: the company's own invoice to its customer, with any payment it shows received.
+export type InvoiceRead = {
+  number: string | null; date: string | null; amount: number | null; customer: string | null; notes: string | null
+  payments: { amount: number; date: string; method: string; ref: string }[]
+}
+// The ways the editor records a payment.
+export const PAYMENT_METHODS = ['Cash', 'Check', 'Card', 'ACH', 'Zelle', 'Other']
 export type Kind = 'po' | 'itinerary' | 'contract' | 'invoice' | 'certificate' | 'medical' | 'licence' | 'request'
 // The most of a pasted request that is read.
 export const MAX_WORDS = 20_000
@@ -223,12 +228,20 @@ export function cleanPo(read: PoRead) {
   }
 }
 
-// An invoice kept to an invoice row's shape, `{ number, date, amount }`, with whom it bills.
+/* An invoice kept to an invoice row's shape, `{ number, date, amount }`, with
+   whom it bills and each payment it shows received as a payment row's
+   shape, `{ method, amount, date, ref }`: up to 10, each with an amount above
+   nothing, a method of the editor's or none, and the rest null where the
+   paper does not say. */
 export function cleanInvoice(read: InvoiceRead) {
-  const amount = typeof read.amount === 'number' && Number.isFinite(read.amount) && read.amount >= 0
-    ? Math.round(read.amount * 100) / 100 : null
+  const dollars = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v * 100) / 100 : null
+  const payments = (Array.isArray(read.payments) ? read.payments : [])
+    .map(p => ({ method: PAYMENT_METHODS.includes(p?.method) ? p.method : null, amount: dollars(p?.amount),
+      date: day(p?.date), ref: words(p?.ref, 60) }))
+    .filter(p => p.amount != null && p.amount > 0).slice(0, 10)
   return {
-    invoice: { number: words(read.number, 60), date: day(read.date), amount },
+    invoice: { number: words(read.number, 60), date: day(read.date), amount: dollars(read.amount) },
+    payments,
     customer: words(read.customer, 200),
     notes: words(read.notes, 500),
   }

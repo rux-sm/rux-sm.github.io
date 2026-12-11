@@ -591,11 +591,11 @@
     if (mine) item.dataset.mine = '';
     if (forMe(msg)) item.dataset.named = '';
 
-    const face = el('span', 'rux--user-avatar rux--user-avatar--sm scheduler-team-msg__face');
+    const face = el('span', 'rux--user-avatar rux--user-avatar--md scheduler-team-msg__face');
     face.setAttribute('aria-hidden', 'true');
     const person = people.get(msg.author_id) ?? (rux && msg.author_id === rux.id ? rux : null);
     if (person === rux) item.dataset.rux = '';
-    account.drawAvatar(face, person ?? { id: msg.author_id ?? 'former', name: 'Former staff' }, 'sm');
+    account.drawAvatar(face, person ?? { id: msg.author_id ?? 'former', name: 'Former staff' }, 'md');
     const main = el('div', 'scheduler-team-msg__main');
     const meta = el('div', 'scheduler-team-msg__meta');
     meta.appendChild(el('span', 'scheduler-team-msg__who', nameOf(msg.author_id)));

@@ -41,11 +41,6 @@ None open.
 
 ## Tasks
 
-- [ ] Delete the dead rules left in `scheduler/app.css` and
-  `scheduler/theme.css`: `scheduler-tip__go`, `scheduler-bar--cyan`,
-  `scheduler-bar--cool-gray`, `scheduler-pair--end`, `scheduler-def`,
-  `scheduler-times`, `scheduler-hotel`, `scheduler-figures__ampm` and
-  `scheduler-toolbar__weekrow--loading`.
 - [ ] Move to Design the side panel's `max-inline-size` on a phone, which
   Games and Money both set.
 - [ ] Move the Scheduler's generic Carbon fixes to Design: the side

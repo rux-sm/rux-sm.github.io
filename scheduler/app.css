@@ -1471,12 +1471,10 @@ button.scheduler-row-head__num:focus { outline: none; }
 
 .scheduler-bar--gray      { --scheduler-bg: var(--rux-tag-background-gray);      --scheduler-fg: var(--rux-tag-color-gray);      --scheduler-hover: var(--rux-tag-hover-gray);      --scheduler-border: var(--rux-tag-border-gray); }
 .scheduler-bar--blue      { --scheduler-bg: var(--rux-tag-background-blue);      --scheduler-fg: var(--rux-tag-color-blue);      --scheduler-hover: var(--rux-tag-hover-blue);      --scheduler-border: var(--rux-tag-border-blue); }
-.scheduler-bar--cyan      { --scheduler-bg: var(--rux-tag-background-cyan);      --scheduler-fg: var(--rux-tag-color-cyan);      --scheduler-hover: var(--rux-tag-hover-cyan);      --scheduler-border: var(--rux-tag-border-cyan); }
 .scheduler-bar--teal      { --scheduler-bg: var(--rux-tag-background-teal);      --scheduler-fg: var(--rux-tag-color-teal);      --scheduler-hover: var(--rux-tag-hover-teal);      --scheduler-border: var(--rux-tag-border-teal); }
 .scheduler-bar--green     { --scheduler-bg: var(--rux-tag-background-green);     --scheduler-fg: var(--rux-tag-color-green);     --scheduler-hover: var(--rux-tag-hover-green);     --scheduler-border: var(--rux-tag-border-green); }
 .scheduler-bar--purple    { --scheduler-bg: var(--rux-tag-background-purple);    --scheduler-fg: var(--rux-tag-color-purple);    --scheduler-hover: var(--rux-tag-hover-purple);    --scheduler-border: var(--rux-tag-border-purple); }
 .scheduler-bar--red       { --scheduler-bg: var(--rux-tag-background-red);       --scheduler-fg: var(--rux-tag-color-red);       --scheduler-hover: var(--rux-tag-hover-red);       --scheduler-border: var(--rux-tag-border-red); }
-.scheduler-bar--cool-gray { --scheduler-bg: var(--rux-tag-background-cool-gray); --scheduler-fg: var(--rux-tag-color-cool-gray); --scheduler-hover: var(--rux-tag-hover-cool-gray); --scheduler-border: var(--rux-tag-border-cool-gray); }
 /* Amber is the placeholder colour, a trip not yet quoted. Carbon's tags have
    no yellow, so theme.css sets its colours per theme, in yellow's own steps
    by the rule the theme's other trips follow. */
@@ -1670,8 +1668,7 @@ button.scheduler-row-head__num:focus { outline: none; }
    with no times, and a live bar's words, stay regular. */
 .scheduler-bar__time, .scheduler-road__times { font-weight: var(--rux-heading-compact-01-font-weight); }
 .scheduler-road__say { font-weight: var(--rux-label-01-font-weight); }
-.scheduler-bar__ampm,
-.scheduler-figures__ampm { font-size: max(.85em, var(--rux-label-01-font-size)); opacity: var(--scheduler-quiet, .85); }
+.scheduler-bar__ampm { font-size: max(.85em, var(--rux-label-01-font-size)); opacity: var(--scheduler-quiet, .85); }
 .scheduler-bar__phone { flex: none; }
 /* The phone sits straight after the name rather than at the bar's far end.
    The row wraps, and only its first line shows, so a phone with no room beside
@@ -2233,25 +2230,9 @@ button.scheduler-row-head__num:focus { outline: none; }
 /* A tall tip's body scrolls with no scrollbar over its rows, as the board's
    long lists do; the row cut at its edge shows there is more. */
 .scheduler-trip-tip :is(.scheduler-tip__list, .scheduler-route) { overflow-y: auto; overscroll-behavior: none; scrollbar-width: none; }
-/* A tip's count stands beside its name in the heading's own type. A row
-   that is a press takes the inverse hover under the pointer and the
-   inverse focus ring, and leads with its 16px icon. */
+/* A tip's count stands beside its name in the heading's own type. */
 .scheduler-tip--card { min-inline-size: 0; }
 .scheduler-tip__count { margin-inline-start: var(--rux-spacing-03); }
-.scheduler-tip__go {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--rux-spacing-03);
-  inline-size: 100%;
-  color: inherit;
-  font: inherit;
-  letter-spacing: inherit;
-  letter-spacing: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-button.scheduler-tip__go { border-inline: 0; border-block-end: 0; background: none; }
-a.scheduler-tip__go { text-decoration: none; }
 /* A driver's tip heads with their photo in Carbon's small avatar, where the
    bus tip has its disc. Their answer and each lamp lead with a 16px icon,
    as an alert's row does. */
@@ -2293,8 +2274,6 @@ a.scheduler-tip__go { text-decoration: none; }
 .scheduler-tip--card .scheduler-card__live-map-box { block-size: 8rem; }
 .scheduler-tip__next { display: flex; align-items: baseline; gap: var(--rux-spacing-03); }
 .scheduler-tip__next--late > .scheduler-tip__when { font-weight: var(--rux-heading-compact-01-font-weight); }
-.scheduler-tip__go > svg { flex: none; inline-size: 16px; block-size: 16px; }
-.scheduler-tip__go:focus-visible { outline: 2px solid var(--rux-focus-inverse); outline-offset: -2px; }
 .scheduler-tip__words { min-inline-size: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .scheduler-tip__when { flex: none; margin-inline-start: auto; font-weight: var(--rux-body-compact-01-font-weight); white-space: nowrap; }
 /* UPDATES: each its words over who wrote it and how long ago, 12px in the
@@ -3503,7 +3482,6 @@ a.scheduler-tip__go { text-decoration: none; }
   overflow: hidden;
   pointer-events: none;
 }
-.scheduler-toolbar__weekrow--loading .scheduler-toolbar__when { visibility: hidden; }
 /* The calendar's button, the month and the year, side by side at the row's
    height. */
 .scheduler-toolbar__when { display: flex; align-items: stretch; }
@@ -3782,21 +3760,6 @@ a.scheduler-tip__go { text-decoration: none; }
   }
 }
 
-/* Definition rows in the panel: a trip's own fields are label-and-value pairs,
-   so they are a description list. */
-.scheduler-def { display: grid; grid-template-columns: 7rem 1fr; gap: var(--rux-spacing-03) var(--rux-spacing-05); margin: 0; }
-.scheduler-def dt {
-  font-size: var(--rux-label-01-font-size);
-  line-height: var(--rux-label-01-line-height);
-  letter-spacing: var(--rux-label-01-letter-spacing);
-  color: var(--rux-text-secondary);
-}
-.scheduler-def dd {
-  margin: 0;
-  font-size: var(--rux-body-compact-01-font-size);
-  line-height: var(--rux-body-compact-01-line-height);
-  color: var(--rux-text-primary);
-}
 /* The Billing summary, one tile of short lines: what is owed in the
    section heading's type with the billing status tag at its end, then
    whether the trip is confirmed and the money in the quiet label type, its
@@ -4220,7 +4183,7 @@ a.scheduler-tip__go { text-decoration: none; }
 /* One field across the row, for a control that would not fill it alone. */
 .scheduler-pair--single { grid-template-columns: minmax(0, 1fr); }
 /* A form control keeps an intrinsic width and ignores its track, so every box
-   down to the input gets a zero minimum and fills, as in `.scheduler-times`. */
+   down to the input gets a zero minimum and fills. */
 .scheduler-pair > *,
 .scheduler-pair .rux--select,
 .scheduler-pair .rux--select-input__wrapper,
@@ -4229,24 +4192,6 @@ a.scheduler-tip__go { text-decoration: none; }
 .scheduler-pair .rux--text-input,
 .scheduler-pair .rux--select-input,
 .scheduler-pair .rux--number input[type=number] { inline-size: 100%; min-inline-size: 0; }
-/* A field beside a checkbox, as a hotel's confirmation number and Booked are.
-   The checkbox takes only its own width, so the field keeps the rest and its
-   label stays on one line; bottoms align, and the checkbox is centred on the
-   field's 40px, the height the panel's size-md sets. Carbon's margin under the
-   checkbox comes off in overrides.css. */
-.scheduler-pair--end {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-}
-.scheduler-pair--end > .rux--checkbox-wrapper {
-  justify-content: center;
-  min-block-size: var(--rux-layout-size-height-md);
-}
-/* A hotel's rows show only while Hotel is ticked, and the pick-up row only on a
-   drop-off and pick-up trip. Stacks and pairs are grids, which beat the
-   browser's `[hidden]`. */
-.scheduler-hotel[hidden],
-.scheduler-hotel > [hidden] { display: none; }
 
 /* ── Board layout ────────────────────────────────────────────────────────────
    `.scheduler-board` is a flex row: the roster, the schedule's frame and the
@@ -4875,24 +4820,6 @@ a.scheduler-tip__go { text-decoration: none; }
    and their own name on each of their bars is set in semibold. */
 .scheduler-grid--driver .scheduler-bar:not(.scheduler-bar--driver) { opacity: .3; }
 .scheduler-crew--focus .scheduler-crew__name { font-weight: var(--rux-heading-compact-01-font-weight); }
-
-/* ── The schedule's times ───────────────────────────────────────────────────
-   Carbon ships nothing for a row of times, so this is the app's own grid. Two
-   columns, because a `type="time"` control needs about 130px and three across
-   the panel cannot give it. `minmax(0, 1fr)` keeps the boxes equal whatever
-   each control's intrinsic width. */
-.scheduler-times {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  /* 24px between rows, as between the tab's other fields. */
-  gap: var(--rux-spacing-06) var(--rux-spacing-05);
-}
-/* A form control keeps an intrinsic width from its `size` and ignores its
-   track, so every box down to the input gets a zero minimum and fills. */
-.scheduler-times > .rux--form-item,
-.scheduler-times .rux--text-input__field-outer-wrapper,
-.scheduler-times .rux--text-input__field-wrapper { min-inline-size: 0; inline-size: 100%; }
-.scheduler-times .rux--text-input { inline-size: 100%; min-inline-size: 0; }
 
 /* ══ The compact board ═════════════════════════════════════════════════════
    Where the schedule cannot show three readable days at the strip's width,

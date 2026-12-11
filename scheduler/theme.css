@@ -202,7 +202,6 @@
 [data-theme="rux-dark"] .scheduler-bar--purple { --scheduler-bg: oklch(0.34 0.179 300); --scheduler-hover: oklch(0.38 0.2 300); }
 [data-theme="rux-dark"] .scheduler-bar--green { --scheduler-bg: oklch(0.34 0.124 150); --scheduler-hover: oklch(0.38 0.139 150); }
 [data-theme="rux-dark"] .scheduler-bar--teal { --scheduler-bg: oklch(0.34 0.077 185); --scheduler-hover: oklch(0.38 0.086 185); }
-[data-theme="rux-dark"] .scheduler-bar--cyan { --scheduler-bg: oklch(0.34 0.081 225); --scheduler-hover: oklch(0.38 0.09 225); }
 /* THE WORDS OF A BAR'S NEWEST UPDATE take the colour of its age: new, in its
    first week, or older. They are 12px text, which needs 4.5 to 1 where a
    glyph gets by on 3, so each theme sets them a step past its marks, away
@@ -366,17 +365,11 @@
 :is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--teal {
   --scheduler-bg: var(--rux-teal-10); --scheduler-hover: var(--rux-tag-background-teal);
 }
-:is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--cyan {
-  --scheduler-bg: var(--rux-cyan-10); --scheduler-hover: var(--rux-tag-background-cyan);
-}
 :is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--purple {
   --scheduler-bg: var(--rux-purple-10); --scheduler-hover: var(--rux-tag-background-purple);
 }
 [data-theme="apple-light"] .scheduler-bar--teal {
   --scheduler-bg: color-mix(in srgb, var(--rux-tag-background-teal) 70%, #fff); --scheduler-hover: var(--rux-tag-background-teal);
-}
-[data-theme="apple-light"] .scheduler-bar--cyan {
-  --scheduler-bg: color-mix(in srgb, var(--rux-tag-background-cyan) 70%, #fff); --scheduler-hover: var(--rux-tag-background-cyan);
 }
 [data-theme="apple-light"] .scheduler-bar--purple {
   --scheduler-bg: color-mix(in srgb, var(--rux-tag-background-purple) 70%, #fff); --scheduler-hover: var(--rux-tag-background-purple);
@@ -467,18 +460,14 @@
    greys 20 then 30, and a dark theme's 70 is 80, but for g90's greys,
    whose 80 is its board. */
 :is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--gray      { --scheduler-tail: var(--rux-gray-30); }
-:is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--cool-gray { --scheduler-tail: var(--rux-cool-gray-30); }
 :is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--blue      { --scheduler-tail: var(--rux-blue-20); }
-:is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--cyan      { --scheduler-tail: var(--rux-cyan-20); }
 :is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--teal      { --scheduler-tail: var(--rux-teal-20); }
 :is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--green     { --scheduler-tail: var(--rux-green-20); }
 :is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--purple    { --scheduler-tail: var(--rux-purple-20); }
 :is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--red       { --scheduler-tail: var(--rux-red-20); }
 :is([data-theme="white"], [data-theme="g10"]) .scheduler-bar--amber     { --scheduler-tail: var(--rux-yellow-20); }
 :is([data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--gray      { --scheduler-tail: var(--rux-gray-80); }
-:is([data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--cool-gray { --scheduler-tail: var(--rux-cool-gray-80); }
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--blue      { --scheduler-tail: var(--rux-blue-80); }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--cyan      { --scheduler-tail: var(--rux-cyan-80); }
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--teal      { --scheduler-tail: var(--rux-teal-80); }
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--green     { --scheduler-tail: var(--rux-green-80); }
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--purple    { --scheduler-tail: var(--rux-purple-80); }
@@ -497,12 +486,10 @@
    so its step down would lose the trip's end in the board, and it is one
    tone, as a trip that is back is. */
 [data-theme="rux-dark"] .scheduler-bar--gray      { --scheduler-tail: var(--rux-tag-background-cool-gray); }
-[data-theme="rux-dark"] .scheduler-bar--cool-gray { --scheduler-tail: var(--rux-layer-hover-02); }
 [data-theme="rux-dark"] .scheduler-bar--red       { --scheduler-tail: oklch(0.30 0.130 25); }
 [data-theme="rux-dark"] .scheduler-bar--purple    { --scheduler-tail: oklch(0.30 0.158 300); }
 [data-theme="rux-dark"] .scheduler-bar--green     { --scheduler-tail: oklch(0.30 0.110 150); }
 [data-theme="rux-dark"] .scheduler-bar--teal      { --scheduler-tail: oklch(0.30 0.068 185); }
-[data-theme="rux-dark"] .scheduler-bar--cyan      { --scheduler-tail: oklch(0.30 0.071 225); }
 [data-theme="rux-dark"] .scheduler-bar--amber     { --scheduler-tail: oklch(0.30 0.069 75); }
 /* Rux 100's trips are each hue's Geist 100, the scale's darkest, so it
    has no step down and its bars are one tone. */
@@ -761,8 +748,7 @@
   --scheduler-bg: var(--rux-tag-background-red); --scheduler-hover: var(--rux-tag-hover-red);
   --scheduler-fg: var(--rux-tag-color-red); --scheduler-border: var(--rux-tag-color-red);
 }
-[data-theme="geist-dark"] .scheduler-bar--blue,
-[data-theme="geist-dark"] .scheduler-bar--cyan {
+[data-theme="geist-dark"] .scheduler-bar--blue {
   --scheduler-bg: var(--rux-tag-background-blue); --scheduler-hover: var(--rux-tag-hover-blue);
   --scheduler-fg: var(--rux-tag-color-blue); --scheduler-border: var(--rux-tag-color-blue);
 }
@@ -778,8 +764,7 @@
   --scheduler-bg: var(--rux-tag-background-purple); --scheduler-hover: var(--rux-tag-hover-purple);
   --scheduler-fg: var(--rux-tag-color-purple); --scheduler-border: var(--rux-tag-color-purple);
 }
-[data-theme="geist-dark"] .scheduler-bar--gray,
-[data-theme="geist-dark"] .scheduler-bar--cool-gray {
+[data-theme="geist-dark"] .scheduler-bar--gray {
   --scheduler-bg: var(--rux-tag-background-gray); --scheduler-hover: var(--rux-tag-hover-gray);
   --scheduler-fg: var(--rux-text-primary); --scheduler-border: var(--rux-text-primary);
 }
@@ -1611,10 +1596,9 @@
 [data-theme] .scheduler-bar-shortcuts[data-card]:not([data-docked])[data-side="below"]::after { border-block-end-color: var(--card-surface); }
 [data-theme] .scheduler-bar-shortcuts[data-card]:not([data-docked])[data-side="right"]::after { border-inline-end-color: var(--card-surface); }
 [data-theme] .scheduler-bar-shortcuts[data-card]:not([data-docked])[data-side="left"]::after { border-inline-start-color: var(--card-surface); }
-/* A press row lights with the inverse hover. Carbon's field and buttons inside take the inverse surface's colours: the field the inverse
+/* Carbon's field and buttons inside the trip tip take the inverse surface's colours: the field the inverse
    hover with an edge of the ink, the ink for words and a ghost button, the inverse focus, the tip's red for words for Delete, and a button
    that cannot act yet a faint wash of the ink. The phone's docked sheet, which shows the route the same way, keeps the page's own. */
-[data-theme] .scheduler-trip-tip .scheduler-tip__go:hover { background: var(--rux-background-inverse-hover); }
 [data-theme] .scheduler-trip-tip .scheduler-tip--card {
   --rux-text-primary: var(--rux-text-inverse);
   --rux-text-placeholder: color-mix(in srgb, var(--rux-text-inverse) 60%, transparent);

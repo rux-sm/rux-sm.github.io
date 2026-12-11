@@ -52,11 +52,14 @@ expect('before it leaves, a partial PO waits on what it leaves uncovered however
     waitsOf({ ...ran, start_date: day(90), po_ref: 'PO-7', trip_pos: [{ amount: 100 }], trip_payments: [{ amount: 900 }], trip_documents: [{ label: 'Itinerary' }] }),
     waitsOf({ ...ran, start_date: day(90), po_ref: 'PO-7', trip_pos: [{ amount: 1000 }], trip_documents: [{ label: 'Itinerary' }] })],
   [['uncovered'], ['uncovered'], [], []]);
-expect('before it leaves, nothing in hand waits on a PO, deposit or payment, unless the office goes without one; after, the balance still waits',
+expect('before it leaves, nothing in hand waits on a PO, deposit or payment, unless rux approved it to run unpaid; after, the balance still waits',
   [waitsOf({ ...ran, start_date: day(30), trip_documents: [{ label: 'Itinerary' }] }),
-    waitsOf({ ...ran, start_date: day(30), trip_documents: [{ label: 'Itinerary' }], po_not_needed: true }),
-    waitsOf({ ...ran, po_not_needed: true })],
+    waitsOf({ ...ran, start_date: day(30), trip_documents: [{ label: 'Itinerary' }], pay_terms: 'after_trip' }),
+    waitsOf({ ...ran, pay_terms: 'third_party' })],
   [['po'], [], ['balance']]);
+expect('an approved trip with a deposit is not chased for its balance before it leaves',
+  [waitsOf({ ...ran, start_date: day(10), trip_payments: [{ amount: 400 }], trip_documents: [{ label: 'Itinerary' }], pay_terms: 'after_trip' })],
+  [[]]);
 
 // A placeholder, and an amber trip past one.
 expect('a placeholder waits on nothing; the same amber with a quote marked sent is chased',

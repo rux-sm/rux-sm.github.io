@@ -786,11 +786,12 @@ const window = {};
        po_partial        poReceived && price > 0 && poAmount < remaining
        po_received       poReceived
        deposit_received  paid > 0 && (balance > 0 || price <= 0)
+       approved          approved
        contract_signed   contractSigned
        pending           -- everything else
 
      The invoice milestone moves neither the status nor the confirmation. */
-  function billingStatus({ contractSigned, poReceived, poAmount, price, paid }) {
+  function billingStatus({ contractSigned, approved = false, poReceived, poAmount, price, paid }) {
     const balance = price - paid;
     const remaining = Math.max(0, balance);
     if (price > 0 && balance < 0) return 'overpaid';
@@ -798,6 +799,7 @@ const window = {};
     if (poReceived && price > 0 && poAmount < remaining) return 'po_partial';
     if (poReceived) return 'po_received';
     if (paid > 0 && (balance > 0 || price <= 0)) return 'deposit_received';
+    if (approved) return 'approved';
     if (contractSigned) return 'contract_signed';
     return 'pending';
   }
@@ -811,8 +813,23 @@ const window = {};
 
        uncovered = max(0, max(0, price - paid) - poAmount) */
   const uncoveredOf = ({ price, paid, poAmount }) => Math.max(0, Math.max(0, price - paid) - poAmount);
-  const confirmsTrip = rung => billingWorkflow.confirmWhen.includes(confirmRungOf(rung))
+  /* Whether the rung confirms the trip, by the workflow's list. A trip rux
+     approved to run before it is paid is confirmed whatever its rung, since
+     the approval is his word that it runs. */
+  const confirmsTrip = (rung, approved = false) => approved || rung === 'approved'
+    || billingWorkflow.confirmWhen.includes(confirmRungOf(rung))
     || (rung === 'overpaid' && billingWorkflow.confirmWhen.includes('paid_full'));
+
+  /* THE TERMS A TRIP RUNS ON BEFORE IT IS PAID, which rux alone approves on
+     the Billing tab: `pay_terms`, with who pays, a note, and the day and the
+     name of the approval. An approved trip asks for no PO, deposit or
+     payment before it leaves; its balance after the trip is asked as any
+     trip's is. `said` is the Billing row's words and `tag` the summary's. */
+  const TERMS = {
+    after_trip: { said: 'Pay after the trip', tag: 'Pay after trip' },
+    third_party: { said: 'Billed to a third party', tag: 'Third party pays' },
+  };
+  const termsOf = trip => (TERMS[trip?.pay_terms] ? trip.pay_terms : null);
 
   /* A trip's milestones. A confirmed trip with no
      contract status predates the column and counts as signed; a PO reference
@@ -835,11 +852,12 @@ const window = {};
     const paid = rows <= 0 && (trip.date_paid || trip.balance_paid) ? price : rows;
     const poAmount = trip.trip_pos?.length ? sum(trip.trip_pos) : Number(trip.po_amount) || 0;
     const poReceived = poReceivedOf(trip);
-    const rung = billingStatus({ contractSigned: contractSignedOf(trip), poReceived, poAmount, price, paid });
+    const approved = !!termsOf(trip);
+    const rung = billingStatus({ contractSigned: contractSignedOf(trip), approved, poReceived, poAmount, price, paid });
     // The day the last payment landed. `date_paid` is the column both apps
     // derive on save; the rows are what a trip saved before it carries.
     const dates = (trip.trip_payments || []).filter(p => Number(p.amount) > 0 && p.date).map(p => p.date).sort();
-    return { price, paid, poAmount, poReceived, rung,
+    return { price, paid, poAmount, poReceived, rung, approved, confirmed: confirmsTrip(rung, approved),
              remaining: Math.max(0, price - paid), uncovered: uncoveredOf({ price, paid, poAmount }), datePaid: trip.date_paid || dates.pop() || null };
   }
 
@@ -879,7 +897,7 @@ const window = {};
 
   window.SchedulerBilling = {
     setWorkflow: setBillingWorkflow, stepOn, status: billingStatus, confirmRungOf, confirmsTrip, uncoveredOf,
-    contractSignedOf, poReceivedOf, invoicedOf, of: billingOf, papersWanted, placeholder,
+    contractSignedOf, poReceivedOf, invoicedOf, of: billingOf, papersWanted, placeholder, TERMS, termsOf,
     CARD_FEE, cardCharge, cardFeeWords,
     get confirmWhen() { return [...billingWorkflow.confirmWhen]; },
   };
@@ -967,21 +985,22 @@ const window = {};
     const now = today();
     const left = !!trip.start_date && trip.start_date <= now;
     const waits = [];
-    const { price, remaining, uncovered, rung, poReceived } = window.SchedulerBilling.of(trip);
+    const { price, remaining, uncovered, rung, poReceived, approved } = window.SchedulerBilling.of(trip);
     if (!left) {
       /* A quote not answered yet waits on nothing until its trip is inside
          the chase window; a trip with no date always is. */
       const days = daysToGo(trip);
       if (trip.confirmed === false && days != null && days > setting.chaseDays) return [];
       if (trip.confirmed === false) waits.push('confirmation');
-      // A trip the office does not chase for one before it leaves waits on none.
-      else if (price > 0 && (rung === 'pending' || rung === 'contract_signed') && !trip.po_not_needed) waits.push('po');
+      // A trip approved to run before it is paid sits on its own rung, so it waits on none.
+      else if (price > 0 && (rung === 'pending' || rung === 'contract_signed')) waits.push('po');
       else if (rung === 'po_partial' && uncovered > 0) waits.push('uncovered');
       if (!hasItinerary(trip) && !trip.itinerary_not_needed) waits.push('itinerary');
     }
     const soon = !!trip.start_date && (parseISO(trip.start_date) - parseISO(now)) / 864e5 <= BALANCE_DAYS;
     const owes = trip.confirmed !== false && remaining > 0;
-    if (owes && (left ? !poReceived : soon && rung === 'deposit_received')) {
+    // An approved trip's balance is owed after it, so it is not chased before it leaves.
+    if (owes && (left ? !poReceived : soon && rung === 'deposit_received' && !approved)) {
       waits.push('balance');
     }
     return waits;
@@ -3064,7 +3083,7 @@ const window = {};
     // A quote marked sent, which ends a placeholder and is the day the customer was last told.
     'quote_sent_price', 'quote_sent_on',
     // What the follow-up rules read: the money, the itinerary and the updates.
-    'quoted_price', 'itinerary_not_needed', 'po_not_needed', 'contract_status', 'po_received', 'po_ref', 'po_amount', 'deposit_amount',
+    'quoted_price', 'itinerary_not_needed', 'pay_terms', 'contract_status', 'po_received', 'po_ref', 'po_amount', 'deposit_amount',
     'date_paid', 'balance_paid', 'trip_payments(amount,date)', 'trip_pos(amount)', 'trip_documents(label,leg_id,route_id)',
     'trip_updates(created_at,kind)'].join(',');
   // What the other three rules read, of the trips leaving soon enough to be asked.
@@ -3467,8 +3486,8 @@ const window = {};
    for a crew member's line, on the trip's `trip_prep` row for the trip's,
    and on the leg's own row for its hotel, which the board marks. `waive` is
    the trip's column that says a need is not needed, the itinerary, the
-   trip contact or the PO, deposit or payment before it leaves: a line
-   waived is done with Not needed, and one wanted has the column to set.
+   trip contact or the real times: a line waived is done with Not needed,
+   and one wanted has the column to set.
 
    The trip's lines are the whole trip's: confirmed, the itinerary received,
    No times where the leg's stops have none, the trip contact, what the
@@ -3579,18 +3598,16 @@ const window = {};
     else lines.push(line('contact', 'warn', 'Contact', { value: 'Missing', waive: 'contact_not_needed' }));
 
     /* What the customer still owes, as follow-up.js counts it, with the
-       figure, and what a partial PO leaves uncovered. The PO, deposit or
-       payment before the trip leaves can be waived, and a waived one stays
-       as a line done, so it can be wanted again; what a partial PO leaves
-       and the balance after the trip cannot. */
-    const waits = FollowUp.waitsOf({ ...trip, po_not_needed: false });
-    const { remaining, uncovered } = Billing.of(trip);
+       figure, and what a partial PO leaves uncovered. A trip rux approved to
+       run before it is paid, with nothing in hand, has the PO line done with
+       its terms, which the Billing tab sets and takes off. */
+    const waits = FollowUp.waitsOf(trip);
+    const { price, remaining, uncovered, rung } = Billing.of(trip);
+    if (rung === 'approved' && price > 0) lines.push(line('po', 'done', OWED.po, { value: Billing.TERMS[Billing.termsOf(trip)].tag }));
     for (const w of ['po', 'uncovered', 'balance']) {
       if (!waits.includes(w)) continue;
-      const waive = w === 'po' ? 'po_not_needed' : null;
       const owed = w === 'uncovered' ? uncovered : remaining;
-      lines.push(waive && trip.po_not_needed ? line(w, 'done', OWED[w], { value: 'Not needed', waive })
-        : line(w, 'warn', OWED[w], { value: owed > 0 ? `${usd(owed)} due` : 'Due', waive }));
+      lines.push(line(w, 'warn', OWED[w], { value: owed > 0 ? `${usd(owed)} due` : 'Due' }));
     }
 
     // The office books the room only where the trip says so, by its tag or the older column.
@@ -3758,7 +3775,7 @@ const window = {};
     // The money, as follow-up.js reads it, for what the customer still owes.
     'quoted_price', 'contract_status', 'po_received', 'po_amount', 'deposit_amount', 'date_paid', 'balance_paid',
     'trip_payments(amount,date)', 'trip_pos(amount)', 'trip_updates(created_at,kind)',
-    'itinerary_not_needed', 'contact_not_needed', 'po_not_needed', 'estimates_dismissed_at',
+    'itinerary_not_needed', 'contact_not_needed', 'pay_terms', 'estimates_dismissed_at',
     'trip_reqs', 'vehicle_type',
     'booking_contact_name', 'contacts:booking_contact_id(id,name,phone,email)',
     // The legs, their routes and the day-of contacts, as trip-shape.js reads them.

@@ -83,7 +83,11 @@
     ['confirmed', 'Confirmed', 'boolean'],
     ['contact_not_needed', 'Contact required', 'inverseBoolean'],
     ['itinerary_not_needed', 'Itinerary required', 'inverseBoolean'],
-    ['po_not_needed', 'PO, deposit or payment required', 'inverseBoolean'],
+    ['pay_terms', 'Approved to run unpaid', 'payTerms'],
+    ['pay_terms_payer', 'Who pays'],
+    ['pay_terms_note', 'Approval note'],
+    ['pay_terms_on', 'Approved on'],
+    ['pay_terms_by', 'Approved by'],
     ['po_received', 'PO received', 'boolean'],
     ['invoiced', 'Invoiced', 'boolean'],
     ['qb_estimate', 'Estimate in QuickBooks', 'boolean'],
@@ -177,6 +181,7 @@
     const need = id => names.requirement?.(id) ?? id;
     switch (kind) {
       case 'tripType': return TRIP_TYPES[v] || String(v);
+      case 'payTerms': return window.SchedulerBilling?.TERMS[v]?.said || String(v);
       case 'boolean': return v ? 'Yes' : 'No';
       case 'inverseBoolean': return v ? 'No' : 'Yes';
       case 'leg': return LEGS[v] || String(v);

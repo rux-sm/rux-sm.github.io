@@ -19,8 +19,8 @@
    for a crew member's line, on the trip's `trip_prep` row for the trip's,
    and on the leg's own row for its hotel, which the board marks. `waive` is
    the trip's column that says a need is not needed, the itinerary, the
-   trip contact or the PO, deposit or payment before it leaves: a line
-   waived is done with Not needed, and one wanted has the column to set.
+   trip contact or the real times: a line waived is done with Not needed,
+   and one wanted has the column to set.
 
    The trip's lines are the whole trip's: confirmed, the itinerary received,
    No times where the leg's stops have none, the trip contact, what the
@@ -131,18 +131,16 @@
     else lines.push(line('contact', 'warn', 'Contact', { value: 'Missing', waive: 'contact_not_needed' }));
 
     /* What the customer still owes, as follow-up.js counts it, with the
-       figure, and what a partial PO leaves uncovered. The PO, deposit or
-       payment before the trip leaves can be waived, and a waived one stays
-       as a line done, so it can be wanted again; what a partial PO leaves
-       and the balance after the trip cannot. */
-    const waits = FollowUp.waitsOf({ ...trip, po_not_needed: false });
-    const { remaining, uncovered } = Billing.of(trip);
+       figure, and what a partial PO leaves uncovered. A trip rux approved to
+       run before it is paid, with nothing in hand, has the PO line done with
+       its terms, which the Billing tab sets and takes off. */
+    const waits = FollowUp.waitsOf(trip);
+    const { price, remaining, uncovered, rung } = Billing.of(trip);
+    if (rung === 'approved' && price > 0) lines.push(line('po', 'done', OWED.po, { value: Billing.TERMS[Billing.termsOf(trip)].tag }));
     for (const w of ['po', 'uncovered', 'balance']) {
       if (!waits.includes(w)) continue;
-      const waive = w === 'po' ? 'po_not_needed' : null;
       const owed = w === 'uncovered' ? uncovered : remaining;
-      lines.push(waive && trip.po_not_needed ? line(w, 'done', OWED[w], { value: 'Not needed', waive })
-        : line(w, 'warn', OWED[w], { value: owed > 0 ? `${usd(owed)} due` : 'Due', waive }));
+      lines.push(line(w, 'warn', OWED[w], { value: owed > 0 ? `${usd(owed)} due` : 'Due' }));
     }
 
     // The office books the room only where the trip says so, by its tag or the older column.
@@ -310,7 +308,7 @@
     // The money, as follow-up.js reads it, for what the customer still owes.
     'quoted_price', 'contract_status', 'po_received', 'po_amount', 'deposit_amount', 'date_paid', 'balance_paid',
     'trip_payments(amount,date)', 'trip_pos(amount)', 'trip_updates(created_at,kind)',
-    'itinerary_not_needed', 'contact_not_needed', 'po_not_needed', 'estimates_dismissed_at',
+    'itinerary_not_needed', 'contact_not_needed', 'pay_terms', 'estimates_dismissed_at',
     'trip_reqs', 'vehicle_type',
     'booking_contact_name', 'contacts:booking_contact_id(id,name,phone,email)',
     // The legs, their routes and the day-of contacts, as trip-shape.js reads them.

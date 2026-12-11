@@ -79,21 +79,22 @@
     const now = today();
     const left = !!trip.start_date && trip.start_date <= now;
     const waits = [];
-    const { price, remaining, uncovered, rung, poReceived } = window.SchedulerBilling.of(trip);
+    const { price, remaining, uncovered, rung, poReceived, approved } = window.SchedulerBilling.of(trip);
     if (!left) {
       /* A quote not answered yet waits on nothing until its trip is inside
          the chase window; a trip with no date always is. */
       const days = daysToGo(trip);
       if (trip.confirmed === false && days != null && days > setting.chaseDays) return [];
       if (trip.confirmed === false) waits.push('confirmation');
-      // A trip the office does not chase for one before it leaves waits on none.
-      else if (price > 0 && (rung === 'pending' || rung === 'contract_signed') && !trip.po_not_needed) waits.push('po');
+      // A trip approved to run before it is paid sits on its own rung, so it waits on none.
+      else if (price > 0 && (rung === 'pending' || rung === 'contract_signed')) waits.push('po');
       else if (rung === 'po_partial' && uncovered > 0) waits.push('uncovered');
       if (!hasItinerary(trip) && !trip.itinerary_not_needed) waits.push('itinerary');
     }
     const soon = !!trip.start_date && (parseISO(trip.start_date) - parseISO(now)) / 864e5 <= BALANCE_DAYS;
     const owes = trip.confirmed !== false && remaining > 0;
-    if (owes && (left ? !poReceived : soon && rung === 'deposit_received')) {
+    // An approved trip's balance is owed after it, so it is not chased before it leaves.
+    if (owes && (left ? !poReceived : soon && rung === 'deposit_received' && !approved)) {
       waits.push('balance');
     }
     return waits;

@@ -132,7 +132,7 @@ export type Deps = {
   // Writes the trip's derived billing columns.
   updateTrip(id: string, patch: Record<string, unknown>): Promise<void>
   // `billing.js`'s, from rules.ts, and the `billing-workflow-v1` row it is set from.
-  billing: { setWorkflow(value: unknown): void; of(trip: unknown): { rung: string; price: number; paid: number }; confirmsTrip(rung: string): boolean }
+  billing: { setWorkflow(value: unknown): void; of(trip: unknown): { rung: string; price: number; paid: number; approved: boolean }; confirmsTrip(rung: string, approved?: boolean): boolean }
   workflow(): Promise<unknown>
   // The trips whose invoice is one of `invoices`, or that hold a payment read from one of `payments`.
   tripsTouched(invoices: string[], payments: string[]): Promise<string[]>
@@ -645,7 +645,7 @@ export function changesOf(deps: Deps, trip: TripRow, invoice: InvoiceRow | null,
   const b = deps.billing.of({ ...trip, trip_payments: after, deposit_amount: null, date_paid: null, balance_paid: null })
   const fullyPaid = b.price > 0 && b.price - b.paid <= 0
   const lastPaid = after.filter(p => Number(p.amount) > 0 && p.date).map(p => String(p.date)).sort().pop() ?? null
-  const derived = { confirmed: deps.billing.confirmsTrip(b.rung), balance_paid: fullyPaid, date_paid: fullyPaid ? lastPaid : null }
+  const derived = { confirmed: deps.billing.confirmsTrip(b.rung, b.approved), balance_paid: fullyPaid, date_paid: fullyPaid ? lastPaid : null }
   const tripPatch: Record<string, unknown> = {}
   for (const [k, v] of Object.entries(derived)) if ((trip as any)[k] !== v && !((trip as any)[k] == null && v == null)) tripPatch[k] = v
 

@@ -24,6 +24,11 @@ expect('a quoted trip with nothing in is pending and not confirmed', stands(quot
 expect('a signed contract confirms it, with the whole price owed',
   stands({ ...quoted, contract_status: 'Signed' }), ['contract_signed', true, 0, 1000]);
 
+expect('rux\'s approval to run unpaid confirms it, whatever the confirm list, and a payment after still climbs the ladder',
+  [Billing.of({ ...quoted, pay_terms: 'after_trip' }), Billing.of({ ...quoted, pay_terms: 'third_party', trip_payments: pay(200) }), Billing.of({ ...quoted, pay_terms: 'net_30' })]
+    .map(b => [b.rung, b.approved, b.confirmed]),
+  [['approved', true, true], ['deposit_received', true, true], ['pending', false, false]]);
+
 expect('a deposit confirms it, and the rest is owed',
   stands({ ...quoted, trip_payments: pay(200) }), ['deposit_received', true, 200, 800]);
 

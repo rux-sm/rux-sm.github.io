@@ -36,11 +36,12 @@
        po_partial        poReceived && price > 0 && poAmount < remaining
        po_received       poReceived
        deposit_received  paid > 0 && (balance > 0 || price <= 0)
+       approved          approved
        contract_signed   contractSigned
        pending           -- everything else
 
      The invoice milestone moves neither the status nor the confirmation. */
-  function billingStatus({ contractSigned, poReceived, poAmount, price, paid }) {
+  function billingStatus({ contractSigned, approved = false, poReceived, poAmount, price, paid }) {
     const balance = price - paid;
     const remaining = Math.max(0, balance);
     if (price > 0 && balance < 0) return 'overpaid';
@@ -48,6 +49,7 @@
     if (poReceived && price > 0 && poAmount < remaining) return 'po_partial';
     if (poReceived) return 'po_received';
     if (paid > 0 && (balance > 0 || price <= 0)) return 'deposit_received';
+    if (approved) return 'approved';
     if (contractSigned) return 'contract_signed';
     return 'pending';
   }
@@ -61,8 +63,23 @@
 
        uncovered = max(0, max(0, price - paid) - poAmount) */
   const uncoveredOf = ({ price, paid, poAmount }) => Math.max(0, Math.max(0, price - paid) - poAmount);
-  const confirmsTrip = rung => billingWorkflow.confirmWhen.includes(confirmRungOf(rung))
+  /* Whether the rung confirms the trip, by the workflow's list. A trip rux
+     approved to run before it is paid is confirmed whatever its rung, since
+     the approval is his word that it runs. */
+  const confirmsTrip = (rung, approved = false) => approved || rung === 'approved'
+    || billingWorkflow.confirmWhen.includes(confirmRungOf(rung))
     || (rung === 'overpaid' && billingWorkflow.confirmWhen.includes('paid_full'));
+
+  /* THE TERMS A TRIP RUNS ON BEFORE IT IS PAID, which rux alone approves on
+     the Billing tab: `pay_terms`, with who pays, a note, and the day and the
+     name of the approval. An approved trip asks for no PO, deposit or
+     payment before it leaves; its balance after the trip is asked as any
+     trip's is. `said` is the Billing row's words and `tag` the summary's. */
+  const TERMS = {
+    after_trip: { said: 'Pay after the trip', tag: 'Pay after trip' },
+    third_party: { said: 'Billed to a third party', tag: 'Third party pays' },
+  };
+  const termsOf = trip => (TERMS[trip?.pay_terms] ? trip.pay_terms : null);
 
   /* A trip's milestones. A confirmed trip with no
      contract status predates the column and counts as signed; a PO reference
@@ -85,11 +102,12 @@
     const paid = rows <= 0 && (trip.date_paid || trip.balance_paid) ? price : rows;
     const poAmount = trip.trip_pos?.length ? sum(trip.trip_pos) : Number(trip.po_amount) || 0;
     const poReceived = poReceivedOf(trip);
-    const rung = billingStatus({ contractSigned: contractSignedOf(trip), poReceived, poAmount, price, paid });
+    const approved = !!termsOf(trip);
+    const rung = billingStatus({ contractSigned: contractSignedOf(trip), approved, poReceived, poAmount, price, paid });
     // The day the last payment landed. `date_paid` is the column both apps
     // derive on save; the rows are what a trip saved before it carries.
     const dates = (trip.trip_payments || []).filter(p => Number(p.amount) > 0 && p.date).map(p => p.date).sort();
-    return { price, paid, poAmount, poReceived, rung,
+    return { price, paid, poAmount, poReceived, rung, approved, confirmed: confirmsTrip(rung, approved),
              remaining: Math.max(0, price - paid), uncovered: uncoveredOf({ price, paid, poAmount }), datePaid: trip.date_paid || dates.pop() || null };
   }
 
@@ -129,7 +147,7 @@
 
   window.SchedulerBilling = {
     setWorkflow: setBillingWorkflow, stepOn, status: billingStatus, confirmRungOf, confirmsTrip, uncoveredOf,
-    contractSignedOf, poReceivedOf, invoicedOf, of: billingOf, papersWanted, placeholder,
+    contractSignedOf, poReceivedOf, invoicedOf, of: billingOf, papersWanted, placeholder, TERMS, termsOf,
     CARD_FEE, cardCharge, cardFeeWords,
     get confirmWhen() { return [...billingWorkflow.confirmWhen]; },
   };

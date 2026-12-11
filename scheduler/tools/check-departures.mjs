@@ -97,7 +97,7 @@ expect('a confirmed trip that still owes says so, with the figure',
   ['warn Balance [$800 due]']);
 
 expect('a partial PO says what it leaves uncovered, with that figure, and cannot be waived',
-  page({ ...trip, date_paid: null, po_received: true, trip_pos: [{ amount: 600 }], deposit_amount: 100, po_not_needed: true }, 'outbound', read).lines
+  page({ ...trip, date_paid: null, po_received: true, trip_pos: [{ amount: 600 }], deposit_amount: 100 }, 'outbound', read).lines
     .filter(l => /Uncovered|Balance|PO, deposit/.test(l.label)).map(l => `${said([l])[0]} ~${l.waive}`),
   ['warn Uncovered by PO [$300 due] ~null']);
 
@@ -108,11 +108,11 @@ expect('not needed keeps the itinerary and the contact, done, with the column th
 
 // A trip confirmed by a signed contract, with nothing in hand.
 const unpaid = { ...trip, date_paid: null, po_ref: null, po_received: false, contract_status: 'Signed' };
-expect('nothing paid before it leaves can be waived, and waived is done; the balance after cannot',
+expect('nothing paid before it leaves is a warning with no waiver, and done with its terms once rux approves it to run unpaid',
   [page(unpaid, 'outbound', read).lines.filter(l => l.key === 'po').map(l => `${said([l])[0]} ~${l.waive}`),
-    page({ ...unpaid, po_not_needed: true }, 'outbound', read).lines.filter(l => l.key === 'po').map(l => `${said([l])[0]} ~${l.waive}`),
-    page({ ...trip, date_paid: null, po_ref: null, deposit_amount: 200 }, 'outbound', read).lines.filter(l => l.key === 'balance').map(l => l.waive)],
-  [['warn PO, deposit or payment [$1,000 due] ~po_not_needed'], ['done PO, deposit or payment [Not needed] ~po_not_needed'], [null]]);
+    page({ ...unpaid, pay_terms: 'after_trip' }, 'outbound', read).lines.filter(l => l.key === 'po').map(l => `${said([l])[0]} ~${l.waive}`),
+    page({ ...unpaid, contract_status: null, pay_terms: 'third_party' }, 'outbound', read).lines.filter(l => l.key === 'po').map(l => said([l])[0])],
+  [['warn PO, deposit or payment [$1,000 due] ~null'], ['done PO, deposit or payment [Pay after trip] ~null'], ['done PO, deposit or payment [Third party pays]']]);
 
 expect('a leg whose stops have no times says so, and is not ready',
   [said(page({ ...trip, trip_stops: [{ leg: 'outbound', arrive: null }] }, 'outbound', read).lines).filter(l => /Times/.test(l)),

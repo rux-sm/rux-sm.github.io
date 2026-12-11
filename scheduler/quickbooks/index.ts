@@ -36,7 +36,7 @@ const COLUMNS = 'realm_id,practice,refresh_token,refresh_expires_at,access_token
 const TRIP = 'id,trip_ref,customer,start_date,end_date,return_start_date,return_end_date,destination,trip_type,'
   + 'vehicle_type,quoted_price,po_ref,confirmed,cancelled_at,invoiced,invoice_number,invoice_status,'
   + 'booking_contact_name,booking_contact_phone,booking_contact_email,trip_contact_1_name,trip_contact_2_name,customers(name,qb_id),'
-  + 'deposit_amount,po_amount,po_received,contract_status,date_paid,balance_paid,'
+  + 'deposit_amount,po_amount,po_received,contract_status,pay_terms,date_paid,balance_paid,'
   + 'trip_invoices(id,position,number,amount,date,qb_id,qb_status,sending_at),trip_documents(label,file_path),'
   + 'trip_payments(id,position,amount,method,date,ref,qb_id),trip_pos(amount),'
   + 'trip_quote_lines(id,position,kind,leg,item,description,quantity,cost,amount),'

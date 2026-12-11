@@ -49,6 +49,7 @@ const TRIP_DETAIL = [
   TRIP_SUMMARY, 'pickup_address', 'est_miles', 'actual_miles',
   'quoted_price', 'deposit_amount',
   'balance_paid', 'date_paid', 'contract_status', 'contract_note',
+  'pay_terms', 'pay_terms_payer', 'pay_terms_note', 'pay_terms_on', 'pay_terms_by',
   'po_received', 'po_ref', 'po_amount', 'invoiced', 'invoice_status',
   'invoice_number', 'booking_contact_phone',
   'booking_contact_email', 'booking_contact_missive_url',

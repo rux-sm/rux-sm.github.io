@@ -453,9 +453,8 @@
     // Its twin for the day-of contact: a trip nobody needs to be called on is
     // not marked as missing one.
     'contact_not_needed',
-    // And for the money: a trip the office does not chase for a PO, deposit
-    // or payment before it leaves.
-    'po_not_needed',
+    // The terms rux approved the trip to run on before it is paid, by billing.js.
+    'pay_terms,pay_terms_payer,pay_terms_note,pay_terms_on,pay_terms_by',
     'booking_contact_id',
     'contacts:booking_contact_id(id,name,phone,email,client)',
     // The trip's own copy of the booking contact.
@@ -5889,6 +5888,12 @@
     { key: 'contract_status', get: () => (contractNow() ? 'Signed' : 'Pending') },
     { key: 'contract_signed_on', get: () => contractNow()?.on ?? null },
     { key: 'contract_note', get: () => contractNow()?.note ?? null },
+    // The approval to run before the trip is paid, kept by its Billing row.
+    { key: 'pay_terms', get: () => editing?.payTerms?.terms ?? null },
+    { key: 'pay_terms_payer', get: () => editing?.payTerms?.payer ?? null },
+    { key: 'pay_terms_note', get: () => editing?.payTerms?.note ?? null },
+    { key: 'pay_terms_on', get: () => editing?.payTerms?.on ?? null },
+    { key: 'pay_terms_by', get: () => editing?.payTerms?.by ?? null },
     /* The PO and invoice columns are filled from the rows in `trip_pos` and
        `trip_invoices`: `po_ref` is the first PO's reference, `po_amount` the sum
        of the PO amounts and `invoice_number` the first invoice's number, because
@@ -6367,18 +6372,19 @@
     const paid = amounts.reduce((n, a) => n + a, 0);
     const poAmount = poPending.reduce((n, p) => n + (Number(p.amount) || 0), 0);
     const poReceived = stepOn('poReceived') && poPending.length > 0;
+    const approved = !!editing?.payTerms;
     const rung = billingStatus({
-      contractSigned: !!contractNow(),
+      contractSigned: !!contractNow(), approved,
       poReceived, poAmount, price, paid,
     });
     const fullyPaid = price > 0 && price - paid <= 0;
     const lastPaid = payPending.filter((p, i) => amounts[i] > 0 && p.date).map(p => p.date).sort().pop() || null;
-    return { quoted, price, paid, poAmount, poReceived, rung, confirmed: confirmsTrip(rung),
+    return { quoted, price, paid, poAmount, poReceived, rung, approved, confirmed: confirmsTrip(rung, approved),
              fullyPaid, datePaid: fullyPaid ? lastPaid : null };
   }
 
   // The trip columns a save that changes billing derives.
-  const BILLING_KEYS = ['quoted_price', 'contract_status', 'contract_signed_on', 'contract_note', 'po_received', 'po_ref',
+  const BILLING_KEYS = ['quoted_price', 'contract_status', 'contract_signed_on', 'contract_note', 'pay_terms', 'po_received', 'po_ref',
                         'po_amount', 'invoice_status', 'invoiced', 'invoice_number'];
   function derivedBilling() {
     const b = billingNow();
@@ -6819,6 +6825,74 @@
     window.Rux?.modal?.open?.('scheduler-contract-modal');
   }
 
+  /* Whether the signed-in person is the owner, who alone approves a trip to
+     run before it is paid. Asked once per page, as the editor first opens,
+     and false until it is known. */
+  let ownerNow = false;
+  let ownerAsked = null;
+  const askOwner = () => (ownerAsked ??= (async () => {
+    try {
+      const { data } = await withTimeout(client.rpc('is_owner').then(r => r));
+      ownerNow = data === true;
+    } catch { ownerNow = false; }
+  })());
+
+  /* The approval window: the terms, who pays, the day, today on a new one,
+     who approved it, the signed-in name on a new one and kept after, and a
+     note. Done keeps it for Save, and Remove the approval takes it off. */
+  let redrawPayTerms = () => {};
+  async function openPayTermsDialog() {
+    const host = document.getElementById('scheduler-payterms-fields');
+    if (!host || !editing || !ownerNow) return;
+    const was = editing.payTerms;
+    const t = was ?? { terms: 'after_trip', payer: null, note: null, on: iso(new Date()), by: await actorName() };
+    document.getElementById('scheduler-payterms-h').textContent = was ? 'Edit approval' : 'Approved to run unpaid';
+    const terms = el('fieldset', 'rux--radio-button-group rux--radio-button-group--label-right rux--radio-button-group--vertical');
+    terms.appendChild(el('legend', 'rux--label', 'Terms'));
+    for (const [value, { said }] of Object.entries(window.SchedulerBilling.TERMS)) {
+      const wrap = el('div', 'rux--radio-button-wrapper');
+      const input = el('input', 'rux--radio-button');
+      input.type = 'radio';
+      input.name = 'scheduler-f-payterms';
+      input.id = `scheduler-f-payterms-${value}`;
+      input.value = value;
+      input.checked = t.terms === value;
+      const label = el('label', 'rux--radio-button__label');
+      label.htmlFor = input.id;
+      label.append(el('span', 'rux--radio-button__appearance'), el('span', 'rux--radio-button__label-text', said));
+      wrap.append(input, label);
+      terms.appendChild(wrap);
+    }
+    const termsItem = el('div', 'rux--form-item scheduler-dialog-grid__wide');
+    termsItem.appendChild(terms);
+    const wide = node => { node.classList.add('scheduler-dialog-grid__wide'); return node; };
+    const by = textField('scheduler-f-paytermsby', 'Approved by', t.by);
+    by.querySelector('input').readOnly = true;
+    const grid = el('div', 'scheduler-dialog-grid');
+    grid.append(termsItem,
+      wide(textField('scheduler-f-paytermspayer', 'Who pays', t.payer)),
+      dateOne('scheduler-f-paytermson', 'Approved on', t.on),
+      by,
+      wide(textField('scheduler-f-paytermsnote', 'Note', t.note)));
+    host.replaceChildren(grid);
+    // The approval comes off here, its one place, as a signed contract does.
+    if (was) {
+      const actions = el('div', 'scheduler-quote-actions');
+      const remove = el('button', 'rux--btn rux--btn--danger--ghost rux--btn--sm rux--layout--size-sm', 'Remove the approval');
+      remove.type = 'button';
+      remove.addEventListener('click', () => {
+        editing.payTerms = null;
+        window.Rux?.modal?.close?.('scheduler-payterms-modal');
+        redrawPayTerms();
+        refreshDirty();
+      });
+      actions.appendChild(remove);
+      host.appendChild(actions);
+    }
+    window.Rux?.datePicker?.init?.(host);
+    window.Rux?.modal?.open?.('scheduler-payterms-modal');
+  }
+
   /* The quote-sent dialog: the price the customer was sent and the day,
      today on a new mark, because follow-ups are counted from that day and a
      quote is often marked after it went out. A price given opens it at that
@@ -6862,6 +6936,16 @@
     window.Rux?.modal?.close?.('scheduler-quotesent-modal');
     editing.quoteSent = { price: round2(price), on: isoOrNull(val('scheduler-f-senton')) ?? iso(new Date()) };
     redrawQuoteSent();
+    refreshDirty();
+  });
+
+  document.getElementById('scheduler-payterms-done')?.addEventListener('click', () => {
+    const val = id => document.getElementById(id)?.value.trim() ?? '';
+    const terms = document.querySelector('input[name="scheduler-f-payterms"]:checked')?.value ?? 'after_trip';
+    window.Rux?.modal?.close?.('scheduler-payterms-modal');
+    editing.payTerms = { terms, payer: val('scheduler-f-paytermspayer') || null, note: val('scheduler-f-paytermsnote') || null,
+      on: isoOrNull(val('scheduler-f-paytermson')) ?? iso(new Date()), by: val('scheduler-f-paytermsby') || null };
+    redrawPayTerms();
     refreshDirty();
   });
 
@@ -9398,6 +9482,11 @@
       invoice_status: invoicedOf(trip) ? 'Invoiced' : 'Pending',
       contract_signed_on: contractSignedOf(trip) ? (trip.contract_signed_on ?? null) : null,
       contract_note: contractSignedOf(trip) ? (trip.contract_note ?? null) : null,
+      pay_terms: trip.pay_terms ?? null,
+      pay_terms_payer: trip.pay_terms_payer ?? null,
+      pay_terms_note: trip.pay_terms_note ?? null,
+      pay_terms_on: trip.pay_terms_on ?? null,
+      pay_terms_by: trip.pay_terms_by ?? null,
       // Booleans take `!!`, not `?? null`, because `same(false, null)` is a change.
       po_received: poReceivedOf(trip),
       invoiced: invoicedOf(trip),
@@ -11116,6 +11205,10 @@
          its one row, with the day it was signed and a note, or null. */
       editing.contract = contractSignedOf(trip)
         ? { on: trip.contract_signed_on ?? null, note: trip.contract_note ?? null } : null;
+      // The approval to run before it is paid, or null.
+      editing.payTerms = window.SchedulerBilling.termsOf(trip)
+        ? { terms: trip.pay_terms, payer: trip.pay_terms_payer ?? null, note: trip.pay_terms_note ?? null,
+            on: trip.pay_terms_on ?? null, by: trip.pay_terms_by ?? null } : null;
 
       /* The rows are the tables' own, with their ids. A trip object that
          never carried them shows its single columns as one unsaved row, and
@@ -11182,7 +11275,9 @@
         // The PO amount is the sum of the PO rows, so coverage counts every PO.
         const { quoted, price, paid, poAmount, poReceived: poOn, rung, confirmed } = billingNow();
         const shortfall = window.SchedulerBilling.uncoveredOf({ price, paid, poAmount });
-        const [rungLabel, rungTone] = STATUS_LABEL[rung];
+        const approval = editing.payTerms;
+        const [rungLabel, rungTone] = rung === 'approved'
+          ? [window.SchedulerBilling.TERMS[approval.terms].tag, 'rux--tag--blue'] : STATUS_LABEL[rung];
         // The balance in words: due, paid in full, overpaid, or no price to owe yet.
         const left = quoted === null ? null : quoted - paid;
         dueLine.textContent = left === null ? 'No price yet'
@@ -11210,6 +11305,7 @@
            `uncoveredOf`, which the board's alert reads too. Otherwise the
            tag already names what did, and it is hidden. */
         summaryNote.textContent = !confirmed ? cap(wouldConfirm)
+          : rung === 'approved' ? `Approved${approval.by ? ` by ${approval.by}` : ''} to run unpaid. ${approval.payer ? `${approval.payer} pays` : 'Paid'} after the trip.`
           : !poOn ? ''
           : price <= 0 ? 'No quoted price for the PO to cover.'
           : shortfall <= 0 ? 'The balance is covered.'
@@ -11812,6 +11908,19 @@
           }
           quoteRows.push(files);
         }
+        /* Then the approval to run before the trip is paid, under the signed
+           quote's files, which the owner alone sets: everyone else sees it
+           once it is given, and cannot press it. */
+        const approval = editing.payTerms;
+        if (ownerNow || approval) {
+          const terms = approval ? window.SchedulerBilling.TERMS[approval.terms] : null;
+          const row = step({ id: 'scheduler-f-bill-payterms', name: 'Approved to run unpaid', done: !!approval,
+            meta: approval ? [terms.said, approval.on ? readDay(approval.on) : null, approval.by, approval.payer, approval.note].filter(Boolean).join(' · ')
+              : 'Not approved',
+            press: () => openPayTermsDialog() });
+          if (!ownerNow) row.disabled = true;
+          quoteRows.push(row);
+        }
         /* Each PO, invoice and payment is its own row, said as its window
            heads it, and opens that window on it. The first row of a list
            carries the list's id, where a warning's fix starts. */
@@ -11854,6 +11963,8 @@
       redrawInvoices = () => { drawBilling(); drawClosed(); };
       redrawPayments = drawMoney;
       redrawContract = drawBilling;
+      redrawPayTerms = drawBilling;
+      if (!ownerNow) askOwner().then(() => { if (ownerNow && editing) redrawPayTerms(); });
 
       // Sent and signed are the estimate's own steps, a card under its lines in its frame.
       linesBody.appendChild(quoteSteps);
@@ -13927,6 +14038,10 @@
       sayChange('quote', patch.quoted_price != null ? `Quoted ${usd(Number(patch.quoted_price))}` : 'Changed the quote');
     }
     if (has('contract_status', 'contract_signed_on', 'contract_note')) sayChange('contract', patch.contract_status === 'Signed' ? 'Contract signed' : 'Changed the contract');
+    if (has('pay_terms', 'pay_terms_payer', 'pay_terms_note', 'pay_terms_on')) {
+      const terms = window.SchedulerBilling.TERMS[now('pay_terms')];
+      sayChange('terms', terms ? `Approved to run unpaid: ${terms.said.toLowerCase()}` : 'Took off the approval to run unpaid');
+    }
     const po = posPatch();
     if (po?.work || has('po_received', 'po_ref', 'po_amount')) {
       const added = po?.inserts.find(r => r.ref);
@@ -16175,10 +16290,9 @@
   }
 
   /* A NEED THE TRIP GOES WITHOUT, as Departures asks: its itinerary, its
-     trip contact, or a PO, deposit or payment before it leaves, set on the
-     trip's own column or taken off it, with the trip's history of it. A
-     trip already so is left. */
-  const WAIVERS = { itinerary_not_needed: 'The itinerary', contact_not_needed: 'The trip contact', po_not_needed: 'The PO, deposit or payment',
+     trip contact or the real times, set on the trip's own column or taken
+     off it, with the trip's history of it. A trip already so is left. */
+  const WAIVERS = { itinerary_not_needed: 'The itinerary', contact_not_needed: 'The trip contact',
     estimates_dismissed_at: 'The real times' };
   async function waiveNeed(tripId, column, waived) {
     const what = WAIVERS[column];

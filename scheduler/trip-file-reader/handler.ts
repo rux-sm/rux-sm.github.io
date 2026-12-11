@@ -94,19 +94,22 @@ export type Usage = {
 }
 
 // Dollars per million tokens, in and out, by the model the API says answered.
-export const PRICES: Record<string, [number, number]> = {
-  'claude-opus-5-5': [4, 20], 'claude-opus-5': [5, 25], 'claude-opus-4-8': [5, 25], 'claude-opus-4-7': [5, 25],
-  'claude-sonnet-5-5': [2, 10], 'claude-sonnet-5': [2, 10], 'claude-haiku-5-5': [0.1, 0.5],
-  'claude-fable-5-2': [8, 40], 'claude-fable-5-1': [10, 50],
+// Dollars per million tokens: read fresh, written out, and read from the
+// cache where a model's price is not a tenth of reading fresh.
+export const PRICES: Record<string, [number, number, number?]> = {
+  'claude-opus-5-5': [4, 20, 0.2], 'claude-opus-5': [5, 25], 'claude-opus-4-8': [5, 25], 'claude-opus-4-7': [5, 25],
+  'claude-sonnet-5-5': [2, 10, 0.1], 'claude-sonnet-5': [2, 10], 'claude-haiku-5-5': [0.1, 0.5],
+  'claude-fable-5-2': [8, 40, 0.2], 'claude-fable-5-1': [10, 50, 0.25],
 }
 // The most a call can cost per million tokens, for a model the table does not know.
 const DEAREST: [number, number] = [10, 50]
 // What a call cost in dollars, to four places: a token written to the cache
-// costs a quarter more than one read fresh, and one read from it a tenth.
+// costs a quarter more than one read fresh, and one read from it the cache price.
 export function costOf(usage: Usage): number {
-  const [inPrice, outPrice] = PRICES[usage.model] ?? PRICES[usage.model.replace(/-\d{8}$/, '')] ?? DEAREST
-  const tokensIn = usage.input_tokens + 1.25 * (usage.cache_creation_input_tokens ?? 0) + 0.1 * (usage.cache_read_input_tokens ?? 0)
-  return Math.round((tokensIn * inPrice + usage.output_tokens * outPrice) / 100) / 10_000
+  const [inPrice, outPrice, readPrice = inPrice / 10] = PRICES[usage.model] ?? PRICES[usage.model.replace(/-\d{8}$/, '')] ?? DEAREST
+  const dollars = (usage.input_tokens + 1.25 * (usage.cache_creation_input_tokens ?? 0)) * inPrice +
+    (usage.cache_read_input_tokens ?? 0) * readPrice + usage.output_tokens * outPrice
+  return Math.round(dollars / 100) / 10_000
 }
 // The most credit a person may type.
 const MAX_CREDIT = 100_000

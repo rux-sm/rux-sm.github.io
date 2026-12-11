@@ -100,7 +100,7 @@ Rux's message, from the `scheduler-chat` function, with its links and
 buttons: Open goes to a filled-in trip change, new trip or time off for the
 person's own Save or Done; Add to Tasks adds the task Rux wrote; a reply to a
 customer shows on the layer above with Copy. When Rux cannot answer, its
-message or a toast says why. An answer costs about 10 to 50 cents of the key's credit;
+message or a toast says why. An answer costs a few cents, and the biggest about 25, of the key's credit;
 Add to Tasks pressed twice finds the open task rather than adding another.
 
 ## 3. Schedule view in detail

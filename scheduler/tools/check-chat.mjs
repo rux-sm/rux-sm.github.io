@@ -100,7 +100,7 @@ async function call(w, body, { auth = 'Bearer a-session', method = 'POST', origi
   expect('Rux\'s message answers the question with its links', w.posts[0],
     { body: 'Yes, 3 buses are free on Thu, May 14.', reply_to: 7, links: [{ kind: 'trip', id: 't1', label: '#100948', date: '2027-05-15' }], actions: [] });
   expect('what it cost is written against the key and the asker', w.spends[0],
-    { connection_id: 'key-company', kind: 'answer', profile_id: 'profile-1', model: 'claude-opus-5-5', input_tokens: 14000, output_tokens: 200, cost_usd: 0.024 });
+    { connection_id: 'key-company', kind: 'answer', profile_id: 'profile-1', model: 'claude-opus-5-5', input_tokens: 14000, output_tokens: 200, cost_usd: 0.022 });
   expect('asking again is refused and posts nothing', [(await call(w, { message: 7 })).body, w.posts.length], [{ error: 'answered' }, 1]);
   const own = world({ keys: [COMPANY, MINE] });
   await call(own, { message: 7 });

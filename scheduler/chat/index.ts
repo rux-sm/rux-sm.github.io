@@ -179,7 +179,10 @@ async function ask(db: SupabaseClient, key: string, input: { question: string; h
     if (!parsed.success) return { text: `Those arguments do not fit: ${parsed.error.message}`, error: true }
     try {
       const result = await tool.run(parsed.data, {})
-      const text = result.content.map(c => c.text).join('\n')
+      // The connector prints its JSON spaced for people; Claude reads it as well without the spaces, which cost tokens.
+      const printed = result.content.map(c => c.text).join('\n')
+      let text = printed
+      try { text = JSON.stringify(JSON.parse(printed)) } catch { /* an answer that is not JSON goes as it is */ }
       if (call.name in DRAFTS) {
         try {
           const href = JSON.parse(text).open
@@ -202,6 +205,9 @@ async function ask(db: SupabaseClient, key: string, input: { question: string; h
         fallbacks: 'default',
         output_config: { effort: 'medium' },
         system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
+        // Each turn sends the whole conversation again; caching its growing
+        // end makes what earlier turns sent a cache read the next time.
+        cache_control: { type: 'ephemeral' },
         tools,
         ...(last ? { tool_choice: { type: 'none' as const } } : {}),
         messages,

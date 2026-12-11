@@ -344,8 +344,10 @@ expect('a status with neither key', statusOf([], 'x'), { company: null, own: nul
 }
 expect('a cost is by the model that answered', [costOf(USED), costOf({ ...USED, model: 'claude-sonnet-5-5' })], [0.016, 0.008]);
 expect('a model the table does not know is counted at the dearest price', costOf({ ...USED, model: 'claude-new-9' }), 0.04);
-expect('a token read from the cache costs a tenth, one written to it a quarter more',
-  costOf({ model: 'claude-opus-5-5', input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 10000, cache_creation_input_tokens: 10000 }), 0.054);
+expect('a token read from the cache costs the cache price, one written to it a quarter more',
+  costOf({ model: 'claude-opus-5-5', input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 10000, cache_creation_input_tokens: 10000 }), 0.052);
+expect('a model without its own cache price reads from the cache at a tenth',
+  costOf({ model: 'claude-opus-4-8', input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 10000 }), 0.005);
 {
   // A request's fields are ones the editor's own list of draft fields takes.
   const page = { window: {} };

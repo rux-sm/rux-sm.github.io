@@ -358,11 +358,47 @@ stood being kept first.
   pair once the game itself is seen to treat the arrival as traded, with
   its boosted experience and its limit on obedience.
 
+- **A field carries Pokémon while the box, bank or living dex shown
+  changes:** a strip of grass across the foot of the page, under the
+  boxes, where Pokémon dropped in stand about until they are dragged out
+  again, as the games from generation 3 let a Pokémon picked up stay in
+  hand across boxes. A move today only crosses between the two boxes on
+  screen, so one bank box to another, the bank into a living dex, or one
+  save box to a far one each take a stop on the other side.
+- **A Pokémon in the field stays in its slot, faded, until it is dropped
+  somewhere,** and the drop is the move the page makes today, with its
+  rules and its refusals, a living dex's own slot for each, waiting for
+  Save; so the field adds no new way to change a save or a bank, and
+  leaving the page loses nothing. The field is the page's alone, kept
+  nowhere, and a reload empties it.
+- **The field is filled and emptied as a box is:** a Pokémon is dragged
+  in, or chosen and sent by a tool in the bar, and dragged or sent out to
+  any slot shown, the party's too; Put back returns every Pokémon in the
+  field to its own slot.
+
 ## Questions
 
-None open.
+- **How many may stand in the field?** Up to 30, a box's worth, so a
+  whole box can be carried at once, is the suggestion; the field is wide
+  enough for that at today's size.
+- **Do they move?** Each standing still at its own place, a little apart,
+  is the suggestion, with a slow wander only if that reads as calm in a
+  mock; Carbon has no motion for it, and where motion is reduced they
+  stand still.
+- **What is the grass?** A plain strip in the theme's colours with a
+  pixel edge along its top, drawn here, is the suggestion; a picture rux
+  draws in Linearity Curve could replace it later.
+- **What happens to Pokémon from a save when another save is opened?**
+  Opening another save already asks for Save first; the suggestion is
+  that they go back to their slots then, and a Pokémon goes from one save
+  to another through the bank, or by Trade.
 
 ## Tasks
+
+- [ ] Build the field as Decisions say, on a wide window, a narrower one
+      and a phone, and check in Chrome on :8641 without Save:
+      bank box to bank box, the bank into a living dex, one save box to
+      another, a drop the rules refuse, Put back and a reload.
 
 - [ ] Build 1 for Omega Ruby and Alpha Sapphire, generations 7 to 9,
       Colosseum and XD, each once a save of it is carried and proved on a

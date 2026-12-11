@@ -31,8 +31,12 @@ The rest of the Pokémon page is `docs/plans/games-pokemon.md`'s.
   profile's row has the room. A game with two daycares shows the one the
   game last used, and the other from the head's menu.
 - **An egg waiting shows as a slot of its own after the daycare's,** an
-  egg's picture saying the daycare has one, because the games keep it in
-  the daycare until it is collected.
+  egg's picture saying the daycare has one, and is collected in the game,
+  not from the page, because the games make the egg as it is collected
+  and making it here would be a second way that could go wrong. The
+  egg's pane names the species it will hatch as, worked out from its
+  parents; its stats are made by the game as it is collected, so none
+  are shown.
 - **A Pokémon in the daycare is picked and shown in the Pokémon's pane as
   any other,** with its level as the save holds it.
 - **Moving a Pokémon in and out is a later build than showing it,**
@@ -43,8 +47,19 @@ The rest of the Pokémon page is `docs/plans/games-pokemon.md`'s.
   "Into the daycare" or "Out of the daycare".
 - **The party keeps a Pokémon that is not an egg,** so the last one cannot
   be put in the daycare, as in the games.
-- **A Pokémon taken out of the daycare comes out as the save holds it,**
-  until the question of the experience it gained is answered.
+- **A Pokémon taken out of the daycare gains the experience it earned
+  there,** as the games give it at the counter, by PKHeX's count of it.
+  A small dialog says how much it gained and the level it reached.
+- **A Pokémon that reaches a level that teaches it a move learns it as in
+  the games:** each move in turn, and with four moves already, a choice
+  of which one to forget or to skip the new one, in that dialog.
+- **A Pokémon that reaches the level it evolves at may evolve, as in the
+  games:** the dialog shows it evolving into its next form, with Stop to
+  keep it as it is. Only an evolution by level is offered, because a
+  stone, a trade or friendship is not something the daycare gives.
+  Moves the new form learns at its level follow, as in the games.
+- **All of it waits for Save like any other change,** so Undo puts the
+  Pokémon back in the daycare as it was.
 - **Every write keeps the save's guards:** no write while its emulator
   runs, the save as it stood kept as a card first, the written save read
   back by the engine and played on from in its emulator before a game's
@@ -52,15 +67,9 @@ The rest of the Pokémon page is `docs/plans/games-pokemon.md`'s.
 
 ## Questions
 
-- Does a Pokémon taken out of the daycare gain the levels and moves it
-  earned there, as the games give it at the counter, or come out as it
-  went in? The games add them; the page could too, by PKHeX's count of
-  the experience gained.
-- Is an egg waiting only shown, or collected into the party from the page,
-  which the games do by talking to the daycare man?
-- On a phone, where the profile is the party alone, does the daycare
-  stand after the party in the same row, scrolling sideways, or in a row
-  of its own under it?
+- Does a Pokémon that evolves keep the nickname it had, and a Pokémon
+  with no nickname take the new species' name, as the games do? Yes,
+  unless rux says otherwise.
 
 ## Tasks
 
@@ -80,6 +89,13 @@ The rest of the Pokémon page is `docs/plans/games-pokemon.md`'s.
   in an empty daycare slot and taking one out to a party or box slot,
   readied as the games ready it.
 - [ ] Drag a Pokémon in and out, waiting for Save and listed by it.
+- [ ] Give a Pokémon taken out its experience, with the dialog saying how
+  much and the level reached, its new moves offered in turn and its
+  evolution by level with Stop, through new `Engine.cs` calls; check the
+  levels, moves and evolutions against the games for a Pokémon of each
+  generation.
+- [ ] Name the species an egg waiting will hatch as.
+- [ ] Lay out the daycare on a phone, once the desktop layout is done.
 - [ ] Write a daycare change to a copy of a real save of each listed game,
   read it back, and play on from it in its emulator, before that game's
   daycare writes are offered.

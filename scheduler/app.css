@@ -6860,6 +6860,38 @@ html[data-scheduler-takeover] {
 }
 /* The drive and its miles stay on one line, and a warning after them wraps its own words. */
 .scheduler-route-leg__drive { flex: none; white-space: nowrap; }
+/* Where stops can be added, the drive is a press that adds one there: no
+   frame of its own, so the list reads as before, and on hover or focus its
+   words take the primary colour and a plus shows after them, faded in over
+   Carbon's fast-02 as a fade is. A screen with no pointer to hover shows
+   no plus. */
+.scheduler-route-leg__add {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--rux-spacing-02);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.scheduler-route-leg__add > svg {
+  fill: currentColor;
+  opacity: 0;
+  transition: opacity 110ms cubic-bezier(0.2, 0, 0.38, 0.9);
+}
+@media (hover: hover) {
+  .scheduler-route-leg__add:hover { color: var(--rux-text-primary); }
+  .scheduler-route-leg__add:hover > svg { opacity: 1; }
+}
+.scheduler-route-leg__add:focus-visible { color: var(--rux-text-primary); }
+.scheduler-route-leg__add:focus-visible > svg { opacity: 1; }
+.scheduler-route-leg__add:focus { outline: none; }
+.scheduler-route-leg__add:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: 2px; }
 /* A warning in the Stops list, a leg the times leave too little room for or
    a stop with no location: the warning icon in its colour, then the words. */
 .scheduler-route-warn {

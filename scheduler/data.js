@@ -4458,6 +4458,8 @@
           : twoWaySplit(trip) ? fileLegName(trip, place.legId).toLowerCase() : fileLegName(trip, place.legId)}`,
       run: () => moveFrom(trip, doc, place),
     })) : [];
+    // Read the PO, for someone with a Claude key, to fill Billing from the file again.
+    const reads = doc.label === 'PO' && readerKnown ? [{ label: 'Read the PO', run: () => readPo(trip.id, doc) }] : [];
     const li = listRow({
       name: docTypeName(doc),
       tag: previous ? (legged ? { ...PREVIOUS_TAG, title: `An earlier itinerary for ${filePlacePhrase(trip, on)}` } : PREVIOUS_TAG)
@@ -4468,7 +4470,8 @@
       open: e => openDocument(doc, e.currentTarget, trip),
       editText: 'Replace', edit: () => replaceFrom(trip.id, doc),
       removeText: 'Delete', removeLabel: `Delete ${name}`, remove: () => openDeleteFile(trip.id, doc),
-      items: legged ? [
+      items: legged || reads.length ? [
+        ...reads,
         { label: 'Replace', run: () => replaceFrom(trip.id, doc) },
         ...moves,
         { label: 'Delete', danger: true, run: () => openDeleteFile(trip.id, doc) },
@@ -9746,11 +9749,23 @@
            miles, which belong to neither place. The first comes from the
            pickup and the last goes on to the drop-off. A drive the typed
            times leave too little time for says by how much. */
-        const legLine = (min, miles, room) => {
+        /* A drive between two places, `slot` the place in the list a stop
+           added there takes and the day it starts on. Where stops can be added, the
+           drive is a press that adds one there, its plus shown on hover. */
+        const legLine = (min, miles, room, slot) => {
           const li = el('li', 'scheduler-route-leg');
           const drive = min == null ? 'not measured' : hm(min);
-          li.appendChild(el('span', 'scheduler-route-leg__drive', [drive, miles == null ? null : `${Math.round(miles)} mi`]
-            .filter(Boolean).join(' · ')));
+          const words = el('span', 'scheduler-route-leg__drive', [drive, miles == null ? null : `${Math.round(miles)} mi`]
+            .filter(Boolean).join(' · '));
+          if (canList) {
+            const add = el('button', 'scheduler-route-leg__add');
+            add.type = 'button';
+            add.title = 'Add stop here';
+            add.setAttribute('aria-label', `${words.textContent}. Add stop here`);
+            add.append(words, svgUse('#m-add', '16', '0 0 32 32'));
+            add.addEventListener('click', () => openStopDialog(null, slot));
+            li.appendChild(add);
+          } else li.appendChild(words);
           if (room != null && room < 0) li.appendChild(warnLine('arrives before it leaves'));
           else if (min != null && room != null && room < min) li.appendChild(warnLine(`${hm(min - room)} short`));
           return li;
@@ -9795,10 +9810,14 @@
             return [row];
           }
           const room = roomInto(st);
-          return [legLine(st.drive, st.miles, room), row];
+          return [legLine(st.drive, st.miles, room, { pos: i, date: st.date ?? null }), row];
         };
         // The leg on to where the group is let off, from the last place on the map.
-        const dropLine = () => legLine(r.dropDrive, r.dropMiles, RF.dropRoom(routeModel()));
+        const dropLine = () => {
+          const last = r.list.at(-1);
+          return legLine(r.dropDrive, r.dropMiles, RF.dropRoom(routeModel()),
+            { pos: r.list.length, date: last ? last.leaveDate ?? last.date ?? null : null });
+        };
         /* The two ends of the route, tiles like the stops': the pickup with when
            the group departs and, under it, when the bus is there, the drop-off
            with when it returns or arrives and when the bus is back at the
@@ -9950,13 +9969,15 @@
       /* One stop, edited in a dialog as a quote line is: where, which day on a
          trip of more than one, when the group gets there and leaves, and what
          the wait counts as. */
-      function openStopDialog(index) {
+      /* Edits stop `index`, or with null adds one: at the end, or where `slot`
+         says, the list position it takes and the day it starts on. */
+      function openStopDialog(index, slot = null) {
         const host = document.getElementById('scheduler-stop-fields');
         if (!host) return;
         const { from, to } = routeDates(r.leg);
         const st = index === null
           ? { id: null, open: null, place: null, placeChanged: true, arrive: null, leave: null,
-              date: from, dwell: 'on', drive: null, miles: null, driveChanged: false }
+              date: slot?.date ?? from, dwell: 'on', drive: null, miles: null, driveChanged: false }
           : r.list[index];
         let picked = st.place;
         document.getElementById('scheduler-stop-h').textContent = index === null ? 'Add stop' : 'Edit stop';
@@ -10090,7 +10111,9 @@
             dwell: document.getElementById('scheduler-f-stopdwell')?.value || null,
             drafted: false, draftChanged: false,
           };
-          if (index === null) r.list.push(next); else r.list[index] = next;
+          if (index !== null) r.list[index] = next;
+          else if (slot) r.list.splice(slot.pos, 0, next);
+          else r.list.push(next);
           /* The list is the order Save writes, so it is kept in time order: by
              day, and within a day by time where both stops have one; a stop
              with no time keeps its place among its day's. On a one-day leg a
@@ -18018,8 +18041,9 @@
       return false;
     }
     if (!item) toast('working', `Uploading the ${docTypeName({ label }).toLowerCase()}…`);
+    let doc;
     try {
-      await uploadDocument(tripId, label, file, legId, routeId);
+      doc = await uploadDocument(tripId, label, file, legId, routeId);
     } catch (err) {
       if (item) item.fail('The file was not added', `${err.message} Try again.`);
       else toast('error', `The file was not added. ${err.message}`);
@@ -18030,7 +18054,98 @@
     await refreshDocuments(tripId);
     const trip = legId ? shapedTrip(tripId) : null;
     toast('success', `${file.name} was added ${trip ? `for ${filePlacePhrase(trip, { legId, routeId })}` : 'to the trip'}.`);
+    if (label === 'PO' && (await readerOn())) readPo(tripId, doc, true);
     return true;
+  }
+
+  /* READING A PO, by the trip-file-reader Edge Function with the reader's own
+     Claude key or else the company's, both linked in Settings. Uploading a PO
+     reads it at once for someone with a key, and Read the PO on the file's
+     menu reads one again. What it found is laid on Billing as a draft's
+     purchase order is, marked to check, with a note where the PO's customer
+     is not the trip's, and only Save writes it. A PO uploaded where its trip
+     is not open, as from the bar menu, opens the trip on Billing. A new trip's
+     files go up with its first Save and are not read; Read the PO reads one. */
+  const READ_FAILED = {
+    'no-key': ['No Claude key is linked', 'Link one in Settings, on the Office tab.'],
+    'key-refused': ['Claude refused the linked key', 'Link it again in Settings, on the Office tab.'],
+    'no-credit': ['The Claude key has no credit left', 'Add credit in the Claude Console, then read the PO again from its menu on the Files tab.'],
+    declined: ['Claude would not read this PO', 'Type its number and amount by hand.'],
+    unreadable: ["The PO couldn't be read", 'Type its number and amount by hand.'],
+    'not-pdf': ['Only a PDF can be read', 'Export the PO as a PDF and upload it again.'],
+    'too-big': ['The PO is over 32 MB', 'Type its number and amount by hand.'],
+    unavailable: ["Claude couldn't be reached", 'Read the PO again from its menu on the Files tab.'],
+  };
+  // Whether this person has a key to read with, their own or the company's, asked once a page.
+  let readerAsked = null;
+  let readerKnown = false;
+  function readerOn() {
+    readerAsked ??= (async () => {
+      if (!client) return false;
+      try {
+        const { data, error } = await client.functions.invoke('trip-file-reader', { body: { action: 'status' } });
+        readerKnown = !error && !!(data?.own || data?.company);
+      } catch { readerKnown = false; }
+      return readerKnown;
+    })();
+    return readerAsked;
+  }
+  readerOn();
+
+  // The function's reading of a stored file, or its error word.
+  async function readPaper(id) {
+    try {
+      const r = await client.functions.invoke('trip-file-reader', { body: { action: 'read', document: id } });
+      if (!r.error) return { data: r.data };
+      const said = await r.error.context?.json?.().catch(() => null);
+      return { error: said?.error || 'unavailable' };
+    } catch { return { error: 'unavailable' }; }
+  }
+
+  /* Whether two customer names share a word that names the customer rather
+     than its kind, so McAllen ISD and McAllen Independent School District are
+     one, and a name with no such word is not doubted. */
+  const KIND_WORDS = new Set(['school', 'schools', 'district', 'independent', 'consolidated', 'high', 'middle', 'elementary',
+    'academy', 'college', 'university', 'church', 'company', 'inc', 'llc', 'the', 'and', 'isd', 'cisd']);
+  const nameWords = text => new Set(folded(text).split(/[^a-z0-9]+/).filter(w => w.length > 2 && !KIND_WORDS.has(w)));
+  function sameCustomer(a, b) {
+    const one = nameWords(a);
+    const two = nameWords(b);
+    return !one.size || !two.size || [...one].some(w => two.has(w));
+  }
+
+  // A PO's reading onto Billing, with the notice above it.
+  async function layPoReading(answer) {
+    const tab = document.getElementById('scheduler-tab-billing');
+    if (tab && tab.getAttribute('aria-selected') !== 'true') window.Rux?.tabs?.select?.(tab.closest('[role="tablist"]'), tab);
+    const result = await applyDraft({ purchase_order: answer.purchase_order }, true);
+    const onTrip = document.getElementById(DRAFT_CONTROLS.customer?.id)?.value.trim();
+    if (answer.customer && onTrip && !sameCustomer(answer.customer, onTrip)) {
+      result.said.push(`The PO is from ${answer.customer}, and this trip's customer is ${onTrip}. Check it is this trip's PO.`);
+    }
+    const { ref, amount } = answer.purchase_order;
+    if (!ref && amount == null) result.said.push('No PO number or amount was found on it. Type them by hand.');
+    draftNotice(answer.notes, result, false, document.getElementById('scheduler-panel-billing'));
+  }
+
+  /* Reads a trip's stored PO and lays it on Billing, opening the trip first
+     when `open` and it is not the one open. A reading that comes back after
+     the trip has closed is not laid anywhere. */
+  async function readPo(tripId, doc, open = false) {
+    if (open && (editing?.id !== tripId || panelEl.hidden)) goToTrip(tripId, panelIndex.trips.get(tripId)?.start_date);
+    toast('working', 'Reading the PO…');
+    const got = await readPaper(doc.id);
+    if (editing?.id !== tripId || panelEl.hidden) {
+      toast('info', 'The PO was read after its trip closed', 'Open the trip and read it from its menu on the Files tab.');
+      return;
+    }
+    if (got.error) {
+      const [title, more] = READ_FAILED[got.error] ?? READ_FAILED.unavailable;
+      toast('error', title, more);
+      return;
+    }
+    await layPoReading(got.data);
+    toast('success', 'The PO is filled in', 'Check the marked fields on Billing, then Save.');
   }
 
   function replaceFrom(tripId, old) {
@@ -21049,7 +21164,7 @@
      website request said beyond its fields, and anything filled that this
      panel has no field for, written out so it can be typed in by hand rather
      than lost. */
-  function draftNotice(notes, { missed, unpicked, held = [], unmarked = [], unchanged = [], said = [], newCustomer = null }, website = false) {
+  function draftNotice(notes, { missed, unpicked, held = [], unmarked = [], unchanged = [], said = [], newCustomer = null }, website = false, into = panelDetails) {
     if (!notes && !missed.length && !unpicked.length && !held.length && !unmarked.length && !unchanged.length && !said.length && !newCustomer) return;
     const wrap = el('div', 'scheduler-drafted-notice');
     const note = el('div', 'rux--inline-notification rux--inline-notification--info');
@@ -21095,7 +21210,9 @@
     details.append(icon, texts);
     note.appendChild(details);
     wrap.appendChild(note);
-    panelDetails.prepend(wrap);
+    // A later reading's notice takes the place of an earlier one in the same tab.
+    into.querySelector(':scope > .scheduler-drafted-notice')?.remove();
+    into.prepend(wrap);
   }
 
   async function openDraftTrip(id) {

@@ -4458,7 +4458,7 @@
           : twoWaySplit(trip) ? fileLegName(trip, place.legId).toLowerCase() : fileLegName(trip, place.legId)}`,
       run: () => moveFrom(trip, doc, place),
     })) : [];
-    // Read the PO or the itinerary, for someone with a Claude key, to fill the editor from the file again.
+    // Read the PO, itinerary or contract, for someone with a Claude key, to fill the editor from the file again.
     const paper = PAPERS[doc.label];
     const reads = paper && readerKnown ? [{ label: `Read the ${paper.name}`, run: () => readFile(trip.id, doc) }] : [];
     const li = listRow({
@@ -18086,12 +18086,14 @@
     return true;
   }
 
-  /* READING A PO OR AN ITINERARY, by the trip-file-reader Edge Function
+  /* READING A PO, AN ITINERARY OR A CONTRACT, by the trip-file-reader Edge Function
      with the reader's own Claude key or else the company's, both linked in
      Settings. Uploading one reads it at once for someone with a key, and Read
      on the file's menu reads one again. What it found is laid in as a
      draft's fields are, marked to check, and only Save writes it: a PO on
-     Billing, with a note where its customer is not the trip's, and an
+     Billing, with a note where its customer is not the trip's; a contract
+     the customer signed as Billing's Contract signed row, with who signed
+     and when, and one not signed as a note saying so; and an
      itinerary on the Route tab of the leg and route it was handed, its stops
      replacing the leg's after the editor asks. A paper uploaded where its trip
      is not open, as from the bar menu, opens the trip on that tab. A new
@@ -18101,6 +18103,8 @@
       done: ['The PO is filled in', 'Check the marked fields on Billing, then Save.'] },
     Itinerary: { name: 'itinerary', tab: 'route', lay: answer => layItineraryReading(answer),
       done: ['The route is filled in', 'Check the marked stops and times on Route, then Save.'] },
+    Contract: { name: 'contract', tab: 'billing', lay: answer => layContractReading(answer),
+      done: ['The contract is read', 'Check Contract signed on Billing, then Save.'] },
   };
   const READ_FAILED = {
     'no-key': () => ['No Claude key is linked', 'Link one in Settings, on the Office tab.'],
@@ -18160,6 +18164,25 @@
     }
     const { ref, amount } = answer.purchase_order;
     if (!ref && amount == null) result.said.push('No PO number or amount was found on it. Type them by hand.');
+    draftNotice(answer.notes, result, false, document.getElementById('scheduler-panel-billing'));
+  }
+
+  /* A contract's reading onto Billing, with the notice above it: a signed
+     one fills the Contract signed row with its day and who signed, and one
+     not signed changes nothing and says so. A trip day or total that is not
+     the trip's is said, and the office decides; its customer is not, since
+     a broker's booking names the bus company where a customer's names it. */
+  async function layContractReading(answer) {
+    const result = await applyDraft(answer.signed ? { contract: answer.contract } : {}, true);
+    if (!answer.signed) result.said.push('No signature was found on it. Check it is the signed copy before marking the contract signed.');
+    const from = legDaysNow(editing.legs?.[0]?.key)?.from;
+    if (answer.day && from && answer.day !== from) {
+      result.said.push(`The contract is for a trip on ${legDay(answer.day)}, and this trip starts ${legDay(from)}. Check it is this trip's contract.`);
+    }
+    const { price } = billingNow();
+    if (answer.total != null && price > 0 && round2(answer.total) !== round2(price)) {
+      result.said.push(`The contract is for ${usdCents(answer.total)} and the quoted price is ${usdCents(price)}. Check which is right.`);
+    }
     draftNotice(answer.notes, result, false, document.getElementById('scheduler-panel-billing'));
   }
 

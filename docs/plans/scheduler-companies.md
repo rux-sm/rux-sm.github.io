@@ -62,7 +62,7 @@ whether the account has a staff profile, not which company it belongs to.
   [scheduler-quickbooks-online.md](scheduler-quickbooks-online.md) plans,
   under one Intuit app the Scheduler's owner holds. A company's Claude keys
   for reading files starts there too, in the `claude_connections` table
-  [scheduler-file-reading.md](scheduler-file-reading.md) plans. A company
+  that §13 of `scheduler/docs/database-inventory.md` describes. A company
   with nothing connected still has a working board.
 - **The link pages need nothing new for this.** A driver, document,
   tracking or maintenance link already carries a token that finds one row,

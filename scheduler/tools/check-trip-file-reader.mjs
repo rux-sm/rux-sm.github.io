@@ -4,7 +4,7 @@
 // linked for the company and one for a person, what the page is told and that
 // a key never comes back, a key the API refuses or cannot be reached about,
 // one of the wrong shape, Remove, and which key a reading uses; and a PO
-// or an itinerary read with that key, each answer kept to its shape, and
+// an itinerary or a contract read with that key, each answer kept to its shape, and
 // each reason a file is not read.
 // The handler is TypeScript with no imports; its types are taken off and the
 // rest is run as a module.
@@ -20,7 +20,7 @@ process.removeAllListeners('warning');
 const scratch = mkdtempSync(join(tmpdir(), 'check-trip-file-reader-'));
 const file = join(scratch, 'handler.mjs');
 writeFileSync(file, stripTypeScriptTypes(readFileSync(new URL('../trip-file-reader/handler.ts', import.meta.url), 'utf8')));
-const { cleanItinerary, cleanPo, handle, isPdf, keyFor, statusOf } = await import(pathToFileURL(file).href);
+const { cleanContract, cleanItinerary, cleanPo, handle, isPdf, keyFor, statusOf } = await import(pathToFileURL(file).href);
 rmSync(scratch, { recursive: true, force: true });
 
 let failed = 0;
@@ -41,11 +41,13 @@ const PO_ID = '11111111-1111-4111-8111-111111111111';
 const ITIN_ID = '22222222-2222-4222-8222-222222222222';
 const PNG_ID = '33333333-3333-4333-8333-333333333333';
 const INVOICE_ID = '55555555-5555-4555-8555-555555555555';
+const CONTRACT_ID = '66666666-6666-4666-8666-666666666666';
 const PDF = new TextEncoder().encode('%PDF-1.7 an invented PO');
 const FILES = {
   [PO_ID]: { label: 'PO', bytes: PDF },
   [ITIN_ID]: { label: 'Itinerary', bytes: PDF },
   [INVOICE_ID]: { label: 'Invoice', bytes: PDF },
+  [CONTRACT_ID]: { label: 'Contract', bytes: PDF },
   [PNG_ID]: { label: 'PO', bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a]) },
 };
 const READ = { ref: ' PO-2026-0412 ', date: '2026-11-02', amount: 1705.004, customer: 'Example Independent School District', notes: null };
@@ -63,8 +65,10 @@ const TRIP = {
   contacts: [{ name: 'Pat Example', phone: '(555) 010-0199' }, { name: 'Sam Sample', phone: 'call the office' }, { name: null, phone: '555 010 0100' }],
   notes: 'The return time is marked TBD.',
 };
+// An invented contract, signed by the customer.
+const SIGNED = { signed: true, signed_on: '2026-02-20', signed_by: ' Pat Example ', trip_day: '2026-03-06', total: 2275.004, notes: '' };
 
-function world({ staff = { id: 'staff-a', name: 'Pat Example' }, verdict = () => 'ok', reading = (key, kind) => ({ ok: kind === 'po' ? READ : TRIP }) } = {}) {
+function world({ staff = { id: 'staff-a', name: 'Pat Example' }, verdict = () => 'ok', reading = (key, kind) => ({ ok: { po: READ, itinerary: TRIP, contract: SIGNED }[kind] }) } = {}) {
   const rows = [];
   const checked = [];
   const reads = [];
@@ -197,6 +201,16 @@ expect('a day that is not one is left out', cleanPo({ ...READ, date: '11/02/2026
 expect('a day that cannot be is left out', cleanPo({ ...READ, date: '2026-13-45' }).purchase_order.date, null);
 expect('an amount below zero is left out', cleanPo({ ...READ, amount: -5 }).purchase_order.amount, null);
 expect('empty words are none', cleanPo({ ...READ, ref: '  ', customer: '' }), { purchase_order: { ref: null, date: '2026-11-02', amount: 1705 }, customer: null, notes: null });
+{
+  const w = world();
+  await ask(w, { action: 'link', scope: 'me', key: GOOD });
+  expect('a contract is read as one', (await ask(w, { action: 'read', document: CONTRACT_ID })).body,
+    { signed: true, contract: { signed_on: '2026-02-20', signed_by: 'Pat Example' }, day: '2026-03-06', total: 2275, notes: null });
+expect('a contract with no day or total says none', [cleanContract({ ...SIGNED, trip_day: '', total: 0 }).day, cleanContract({ ...SIGNED, trip_day: '', total: 0 }).total], [null, null]);
+}
+expect('a contract not signed carries no contract to mark', cleanContract({ ...SIGNED, signed: false }).contract, null);
+expect('a signed contract with no day or name still marks it signed', cleanContract({ ...SIGNED, signed_on: '', signed_by: '' }).contract,
+  { signed_on: null, signed_by: null });
 expect('an itinerary with nothing in it fills nothing',
   cleanItinerary({ ...TRIP, departure_time: 'TBD', return_time: null, passengers: 0, stops: [], contacts: [], notes: ' ' }).fields, {});
 expect('empty strings and a headcount of 0 are what the paper does not say', cleanItinerary({ ...TRIP, day: '', departure_time: '', return_time: '',

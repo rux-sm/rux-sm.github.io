@@ -68,8 +68,8 @@ the schedule comes back as something to press, and is never done by itself.
   task cannot give the chat an order, and since only a press writes,
   nothing it reads can change the schedule.
 - **The model is `claude-opus-5-5`, and the answer shows as it is written.**
-- **It reads no file and no email.** A trip's files are
-  `scheduler-file-reading.md`'s, and the office email has no door yet.
+- **It reads no file and no email.** A trip's files are read by
+  `trip-file-reader`, and the office email has no door yet.
 
 ## Questions
 

@@ -119,8 +119,37 @@ const ITINERARY_ASK = [
   'and anything already in the fields.',
 ].join('\n')
 
+// What a contract reading answers, each part empty where the paper does not say.
+const CONTRACT_SHAPE = jsonSchemaOutputFormat({
+  type: 'object',
+  properties: {
+    signed: { type: 'boolean' }, signed_on: text, signed_by: text, trip_day: text, total: { type: 'number' }, notes: text,
+  },
+  required: ['signed', 'signed_on', 'signed_by', 'trip_day', 'total', 'notes'],
+  additionalProperties: false,
+} as const)
+
+const CONTRACT_ASK = [
+  'This PDF is the agreement for a trip between a charter bus company and its customer. Mostly it is the bus company\'s own',
+  'quote or contract, which the customer signs; sometimes it is a booking from a customer such as a broker, addressed to the',
+  'bus company, which the bus company signs back. The office marks the trip\'s contract signed from your answer.',
+  'Answer from the paper alone, and give an empty string, or 0 for total, for anything it does not show; never guess.',
+  'signed: true only where the party the paper asks to sign has signed it: a handwritten signature, a typed /s/ signature',
+  'or an electronic signature on that line. An empty signature line, or only the signature of whoever sent it, is false.',
+  'signed_on: the date written beside that signature, as YYYY-MM-DD; dates on these papers are written month first, as in',
+  'the US. signed_by: the name of the person who signed there, as printed or written.',
+  'trip_day: the first day of the trip the paper agrees to, as YYYY-MM-DD. total: the total price it agrees to, in dollars.',
+  'notes: what the office must act on before marking it signed, in one short plain sentence, or empty: a price, date or',
+  'term changed or crossed out by hand, a signature on only some of the pages that ask for one, or a name or date too',
+  'hard to read. Leave out anything already in the fields.',
+].join('\n')
+
 // What each kind of paper is asked, and the shape its answer takes.
-const ASKS = { po: { ask: PO_ASK, shape: PO_SHAPE }, itinerary: { ask: ITINERARY_ASK, shape: ITINERARY_SHAPE } }
+const ASKS = {
+  po: { ask: PO_ASK, shape: PO_SHAPE },
+  itinerary: { ask: ITINERARY_ASK, shape: ITINERARY_SHAPE },
+  contract: { ask: CONTRACT_ASK, shape: CONTRACT_SHAPE },
+}
 
 // The bytes as base64, which the API takes a PDF in.
 function base64(bytes: Uint8Array): string {

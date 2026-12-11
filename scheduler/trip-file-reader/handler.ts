@@ -2,7 +2,7 @@
 // Edge runtime and under Node, where scheduler/tools/check-trip-file-reader.mjs
 // sends it a stand-in table and a stand-in Claude API. It keeps the Claude API
 // keys that turn on reading a trip's files, by the Settings page's Claude tile,
-// and reads a trip's PO or itinerary with them for the trip editor.
+// and reads a trip's PO, itinerary or contract with them for the trip editor.
 //
 // TWO KINDS OF KEY: the company's, a row with no `user_id`, which everyone at
 // the company reads with, and a person's own, a row with their `user_id`,
@@ -23,7 +23,9 @@
 // date, amount and the customer it is made out to; an itinerary answers where
 // the group is picked up and when it leaves, the places the bus takes it in
 // order with each one's day and times, where and when it is let off at the
-// end, the headcount and the day-of contacts, in the fields a draft carries.
+// end, the headcount and the day-of contacts, in the fields a draft carries;
+// a contract answers whether it is signed, on what day and by whom, and the
+// trip's day and total it agrees to.
 // Each is null where the paper does not say, with a note of what it leaves
 // unclear. It writes nothing: the editor lays the answer in to check, and its
 // Save is the only writer.
@@ -67,8 +69,13 @@ export type ItineraryRead = {
   stops: StopRead[]; end_name: string | null; end_address: string | null; return_time: string | null
   passengers: number | null; contacts: { name: string | null; phone: string | null }[]; notes: string | null
 }
+// What a contract says, as the Claude API answers it, with an empty string for what it does not say.
+export type ContractRead = {
+  signed: boolean; signed_on: string; signed_by: string; trip_day: string; total: number; notes: string
+}
+export type Kind = 'po' | 'itinerary' | 'contract'
 // The papers a reading takes, by their Files tab label.
-export const KINDS: Record<string, 'po' | 'itinerary'> = { PO: 'po', Itinerary: 'itinerary' }
+export const KINDS: Record<string, Kind> = { PO: 'po', Itinerary: 'itinerary', Contract: 'contract' }
 // A reading, or why there is none: the key refused, no credit left on it,
 // the API declined the paper, its answer could not be read, or not reached.
 export type Read = { ok: unknown } | { error: 'key-refused' | 'no-credit' | 'declined' | 'unreadable' | 'unavailable' }
@@ -86,7 +93,7 @@ export type Deps = {
   // A stored file's label and bytes, fetched as the caller, or null.
   document(id: string): Promise<{ label: string; bytes: Uint8Array } | null>
   // The Claude API's reading of a paper of that kind with `key`.
-  read(key: string, kind: 'po' | 'itinerary', pdf: Uint8Array): Promise<Read>
+  read(key: string, kind: Kind, pdf: Uint8Array): Promise<Read>
 }
 
 function headers(origin: string | null): Record<string, string> {
@@ -175,6 +182,19 @@ export function cleanItinerary(read: ItineraryRead) {
   }
 }
 
+/* A contract kept to the shape a draft's `contract` takes, `{ signed_on,
+   signed_by }`, which only a contract the customer signed carries. */
+export function cleanContract(read: ContractRead) {
+  const signed = read.signed === true
+  return {
+    signed,
+    contract: signed ? { signed_on: day(read.signed_on), signed_by: words(read.signed_by, 200) } : null,
+    day: day(read.trip_day),
+    total: typeof read.total === 'number' && Number.isFinite(read.total) && read.total > 0 ? Math.round(read.total * 100) / 100 : null,
+    notes: words(read.notes, 500),
+  }
+}
+
 export async function handle(req: Request, deps: Deps): Promise<Response> {
   const origin = req.headers.get('origin')
   const base = headers(origin)
@@ -230,7 +250,8 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       if (doc.bytes.length > MAX_BYTES) return reply(400, { error: 'too-big' })
       const read = await deps.read(key.api_key, kind, doc.bytes)
       if ('error' in read) return reply(read.error === 'unavailable' ? 502 : 400, { error: read.error })
-      return reply(200, kind === 'po' ? cleanPo(read.ok as PoRead) : cleanItinerary(read.ok as ItineraryRead))
+      return reply(200, kind === 'po' ? cleanPo(read.ok as PoRead)
+        : kind === 'itinerary' ? cleanItinerary(read.ok as ItineraryRead) : cleanContract(read.ok as ContractRead))
     }
   } catch {
     return reply(502, { error: 'unavailable' })

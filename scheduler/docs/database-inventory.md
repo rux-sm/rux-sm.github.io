@@ -445,13 +445,16 @@ nothing, and keeps it in `claude_connections` in place of the one for that
 scope only when the API takes it, else answers `refused`, `no-model`,
 `key-shape` or `unavailable`; `remove` takes the key for that scope away; and
 `read` takes a `trip_documents` id, fetches the file as the caller, and sends
-a PO or an itinerary to the Claude API with the caller's own key or else the
+a PO, an itinerary or a contract to the Claude API with the caller's own key or else the
 company's, in a fixed answer shape for each with the API's own fallback
 model. A PO answers its `purchase_order` `{ ref, date, amount }`, the
 `customer` it is made out to and `notes`; an itinerary answers `fields` in a
 draft's shape (`departure_time`, `return_time`, `passengers`,
 `trip_contacts`, `stops`), its first `day`, the `pickup` and the `end` where
-the group is let off elsewhere, each `{ name, address }`, and `notes`. Each
+the group is let off elsewhere, each `{ name, address }`, and `notes`; a
+contract answers whether it is `signed`, its `contract` `{ signed_on,
+signed_by }` when it is, the trip's first `day` and `total` it agrees to, and
+`notes`. Each
 part is null or left out where the paper does not say. It answers `no-key`, `kind`,
 `not-pdf`, `too-big`, `key-refused`, `no-credit`, `declined`, `unreadable` or
 `unavailable`; it writes nothing. Any staff account can link or remove the

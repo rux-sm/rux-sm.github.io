@@ -306,7 +306,10 @@
   const dayIcon = el('div', 'rux--list-box__menu-icon');
   dayIcon.appendChild(svgUse('#i-chevron--down'));
   dayField.append(dayShown, dayIcon);
-  const dayMenu = el('ul', 'rux--list-box__menu');
+  /* Its list stands a layer above the band it opens from, as every menu on
+     the board does: the band is the second layer's surface, so the list is
+     the third's. */
+  const dayMenu = el('ul', 'rux--list-box__menu rux--layer-three');
   dayMenu.id = 'scheduler-departures-day-menu';
   dayMenu.setAttribute('role', 'listbox');
   dayMenu.hidden = true;

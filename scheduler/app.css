@@ -3390,11 +3390,12 @@ button.scheduler-row-head__num:focus { outline: none; }
 /* A list's pane head draws a rule under itself in the grid's colour, since
    what the list holds sits in tiles below it and no band meets the head. The
    roster's head draws none: its day band meets it, as the board's meets the
-   toolbar, so the two bands stand on one line. */
+   toolbar, so the two bands stand on one line; nor does Departures', which
+   its toolbar meets, as the trip editor's tab bar meets its head. */
 .scheduler-aside__head {
   border-block-end: 1px solid var(--rux-border-subtle-01);
 }
-.scheduler-aside > .scheduler-aside__head { border-block-end: 0; }
+:is(.scheduler-aside > .scheduler-aside__head, .scheduler-aside__head:has(+ .scheduler-departures)) { border-block-end: 0; }
 /* `heading-compact-02`, 16px at 600: the same style as the week name in the
    toolbar and the trip editor's title, so the three section heads read as one
    set. The column headings beneath them are 14px. */
@@ -7130,14 +7131,21 @@ html[data-scheduler-takeover] {
    the leave at its end, both kept whole, its figures all one width so the
    times line up down the list, and the wait centred between them in grey,
    its kind's mark before its length; the wait gives way first, ending in an
-   ellipsis, where the tile is narrow. */
+   ellipsis, where the tile is narrow. Where the two times cannot share a
+   line, as a time with its weekday in the narrow panel, the end one wraps
+   whole onto a line of its own, still at the end. */
 .scheduler-route-stops .scheduler-item__much:has(> .scheduler-route-times__mid) {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   column-gap: var(--rux-spacing-03);
+  min-inline-size: 0;
 }
+.scheduler-route-times__from { flex: none; }
+.scheduler-route-times__to { flex: none; margin-inline-start: auto; }
 .scheduler-route-times__mid {
+  flex: 1 1 0;
+  min-inline-size: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   text-align: center;

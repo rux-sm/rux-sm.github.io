@@ -508,7 +508,8 @@ a.rux--header__name,
 /* GRAY 110 EDGES ITS FIELDS in its `--frame-hairline`. A field that is one
    box draws the line on three sides inside it, and its underline, which
    keeps its 1px above, takes the colour as the fourth, so the line meets
-   the field's own foot. An inline select has no fill and keeps none. A field
+   the field's own foot. An inline select or dropdown has no fill and keeps
+   none. A field
    built of parts, a dropdown or combo box, a number with its steppers and a
    fluid text area, wears one line over the whole on a layer above its parts,
    which steps aside while a focus or error outline shows inside it, as Rux
@@ -517,7 +518,7 @@ a.rux--header__name,
   border-block-end-color: var(--frame-hairline);
   box-shadow: inset 0 1px 0 var(--frame-hairline), inset 1px 0 0 var(--frame-hairline), inset -1px 0 0 var(--frame-hairline);
 }
-[data-theme="g110"] :is(.rux--list-box, .rux--number__input-wrapper, .rux--text-area--fluid .rux--text-area__wrapper)::after {
+[data-theme="g110"] :is(.rux--list-box:not(.rux--dropdown--inline), .rux--number__input-wrapper, .rux--text-area--fluid .rux--text-area__wrapper)::after {
   content: "";
   position: absolute;
   inset: 0;

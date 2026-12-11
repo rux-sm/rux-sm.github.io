@@ -1063,6 +1063,9 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    them 254px beside the week, so each ends as far from its words as it
    begins, which is Carbon's own measure for a ghost button. */
 .scheduler-to-do__buttons .rux--btn--primary { padding-inline-end: calc(var(--rux-layout-density-padding-inline-local) - 0.0625rem); }
+/* Departures' day list holds eight days at most, so it shows them all,
+   where Carbon stops a list at five and a half rows to show it scrolls. */
+.scheduler-departures__day-pick .rux--list-box--expanded .rux--list-box__menu { max-block-size: none; }
 /* The print question is Carbon's extra-small dialog, 363px on a 1512px
    window, and its two buttons carry no icon: each ends as far from its
    words as it begins, so Print and mark printed stands on one line. */

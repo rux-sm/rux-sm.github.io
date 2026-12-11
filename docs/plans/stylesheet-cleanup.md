@@ -38,6 +38,9 @@ does not repeat its tasks.
 - **A theme family's shared rule may be followed by one theme's exception**
   where splitting it would only add rules, as the tertiary button's ring
   and the header's frame lines are.
+- **A theme list is written out where it is used,** since CSS cannot
+  name a selector list; a value used more than once is a custom property
+  on the theme's own rule, as `--pixel-dark-cut` is.
 - **A file is read in the order of the page.** Design's
   `rux-overrides.css` keeps one section per theme, after the repairs every
   theme shares.
@@ -51,9 +54,6 @@ None open.
 - [ ] Gather each Scheduler component's rules in `scheduler/app.css` into
   one place: the trip bar is written in six places, the bus head in four,
   the roster's name in three.
-- [ ] Say each repeated value once in `rux-overrides.css`: the Geist,
-  Apple and pixel font stacks, the pixel-dark cut corner written five
-  times, and the theme lists repeated on 150 lines.
 - [ ] Reorder `rux-overrides.css` into the shared repairs, then one
-  section per theme, and rewrite its opening comment to say what the file
-  holds now.
+  section per theme, as its opening says, checking hover, focus and open
+  states as well as the snapshot, since order decides ties there.

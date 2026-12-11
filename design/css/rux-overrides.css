@@ -1,10 +1,17 @@
 /*
-  rux-overrides.css — component-level changes.
+  rux-overrides.css — Design's rules on Carbon's components.
 
   THE ONLY PLACE A COMPONENT'S LOOK IS CHANGED. Link it after css/rux.css and
   after css/rux-theme.css, so its rules win on equal specificity with no
-  !important. A change that is a colour is not a rule here: it is a token, in
-  css/rux-theme.css, so every component reading that token moves together.
+  !important. A colour every component reads is a token in
+  css/rux-theme.css, so they move together; a rule here says which token a
+  part reads.
+
+  TWO KINDS OF RULE. First the repairs every theme shares, each to a box
+  that renders wrong in Carbon or on these pages. Then what a theme changes
+  beyond its tokens, under its [data-theme] selector: the rounded themes'
+  corners, filled fields and quieter rings, then each theme's own, from
+  Geist's and Spotify's to Apple's and pixel-dark's.
 
   RULES. Selectors use classes css/rux.css compiles; check-classes fails on one
   it does not, because a class Carbon never wrote is markup no capture backs.
@@ -12,19 +19,9 @@
   !important is aimed at the wrong selector. No Carbon file is touched, and
   `git diff css/rux.css` after any edit here is empty.
 
-  EVERY RULE BELOW REPAIRS A BOX THAT RENDERS WRONG, except ant-dark's
-  shapes at the end, which a theme needs because its reference rounds its
-  corners and fills its fields where Carbon squares and underlines them, and
-  the content's frame on a wide window, which centres it as Geist's pages are.
-  Nothing else has been decided about rux's look beyond Carbon's. The
-  example below is the shape of a rule that WOULD move the capture for every
-  theme, commented out:
-
-  .rux--btn { border-radius: 0.25rem; }
-
-  SHARED, LIKE THE THEME. Every app links this file from /design/css/, so the
-  rule below is the same rule in every app; an app's own rux-overrides.css is
-  linked after it and carries only that app's deltas.
+  SHARED, LIKE THE THEME. Every app links this file from /design/css/, so
+  each rule is the same rule in every app; an app's own overrides.css is
+  linked after it and carries only that app's answers.
 */
 
 /* THE ACCOUNT PANEL'S CONTENT. Carbon's header panel ships no inner padding —
@@ -1499,17 +1496,18 @@ a.rux--header__name,
    - A date or a time is set in the sans with its figures all one width, as
      Geist's own date field is, where Carbon sets them in the code face. */
 [data-theme="geist-dark"] {
-  font-family: 'Geist', 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, '.SFNSText-Regular', sans-serif;
+  --geist-dark-sans: 'Geist', 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, '.SFNSText-Regular', sans-serif;
+  font-family: var(--geist-dark-sans);
 }
 [data-theme="geist-dark"] body,
 [data-theme="geist-dark"] :is(input[type=number], input[type=text].rux--number, .rux--number input, .rux--content-switcher-btn, .rux--snippet .rux--popover-container, .rux--snippet-btn--expand, .rux--type-sans) {
-  font-family: 'Geist', 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, '.SFNSText-Regular', sans-serif;
+  font-family: var(--geist-dark-sans);
 }
 [data-theme="geist-dark"] :is(code, .rux--type-mono) {
   font-family: 'Geist Mono', 'IBM Plex Mono', system-ui, -apple-system, BlinkMacSystemFont, '.SFNSText-Regular', monospace;
 }
 [data-theme="geist-dark"] :is(.rux--date-picker__input, .rux--time-picker__input-field) {
-  font-family: 'Geist', 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, '.SFNSText-Regular', sans-serif;
+  font-family: var(--geist-dark-sans);
   font-variant-numeric: tabular-nums;
 }
 [data-theme="geist-dark"] :is(.rux--btn, .rux--tag, .rux--data-table thead) {
@@ -3032,11 +3030,12 @@ a.rux--header__name,
      secondary and tertiary buttons write their words in the text colour,
      where Carbon writes a filled button's in text-on-color. */
 [data-theme^="apple-"] {
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  --apple-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  font-family: var(--apple-sans);
 }
 [data-theme^="apple-"] body,
 [data-theme^="apple-"] :is(input[type=number], input[type=text].rux--number, .rux--number input, .rux--content-switcher-btn, .rux--snippet .rux--popover-container, .rux--snippet-btn--expand, .rux--type-sans, .rux--date-picker__input, .rux--time-picker__input-field) {
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  font-family: var(--apple-sans);
 }
 [data-theme^="apple-"] :is(code, .rux--type-mono) {
   font-family: ui-monospace, 'SF Mono', Menlo, monospace;
@@ -3463,14 +3462,16 @@ a.rux--header__name,
      turns the corner one pixel in.
    - Movement steps: a change happens in two steps, not a fade. */
 [data-theme="pixel-dark"] {
-  font-family: 'Silkscreen', ui-monospace, 'SF Mono', Menlo, monospace;
+  --pixel-dark-font: 'Silkscreen', ui-monospace, 'SF Mono', Menlo, monospace;
+  --pixel-dark-cut: polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px);
+  font-family: var(--pixel-dark-font);
   font-synthesis: none;
   -webkit-font-smoothing: none;
   text-rendering: optimizeSpeed;
 }
 [data-theme="pixel-dark"] body,
 [data-theme="pixel-dark"] :is(input[type=number], input[type=text].rux--number, .rux--number input, .rux--content-switcher-btn, .rux--snippet .rux--popover-container, .rux--snippet-btn--expand, .rux--type-sans, .rux--date-picker__input, .rux--time-picker__input-field, code, .rux--type-mono) {
-  font-family: 'Silkscreen', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-family: var(--pixel-dark-font);
 }
 [data-theme="pixel-dark"] * {
   font-style: normal;
@@ -3481,7 +3482,7 @@ a.rux--header__name,
 [data-theme="pixel-dark"] :is(.rux--btn--primary, .rux--btn--secondary, .rux--btn--tertiary, .rux--btn--danger, .rux--tile, .rux--modal-container, .rux--inline-notification, .rux--toast-notification, .rux--actionable-notification, .rux--overflow-menu-options, .rux--popover-content, .rux--content-switcher-btn.rux--content-switcher--selected, .rux--tabs--contained .rux--tabs__nav-item--selected) {
   border-width: 0;
   border-radius: 0;
-  clip-path: polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px);
+  clip-path: var(--pixel-dark-cut);
   background-image: linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000);
   background-position: 2px 2px, right 2px top 2px, left 2px bottom 2px, right 2px bottom 2px;
   background-repeat: no-repeat;
@@ -3527,7 +3528,7 @@ a.rux--header__name,
 /* A tag is a small raised plate, with no lip. */
 [data-theme="pixel-dark"] .rux--tag {
   border-radius: 0;
-  clip-path: polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px);
+  clip-path: var(--pixel-dark-cut);
   background-image: linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000);
   background-position: 2px 2px, right 2px top 2px, left 2px bottom 2px, right 2px bottom 2px;
   background-repeat: no-repeat;
@@ -3538,7 +3539,7 @@ a.rux--header__name,
 [data-theme="pixel-dark"] :is(.rux--text-input, .rux--text-area, .rux--select-input, .rux--search-input, .rux--number input[type=number], .rux--number input[type=text], .rux--date-picker__input, .rux--time-picker__input-field, .rux--list-box__field, .rux--progress-bar__track) {
   border: 0;
   border-radius: 0;
-  clip-path: polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px);
+  clip-path: var(--pixel-dark-cut);
   background-image: linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000), linear-gradient(#000000, #000000);
   background-position: 2px 2px, right 2px top 2px, left 2px bottom 2px, right 2px bottom 2px;
   background-repeat: no-repeat;
@@ -3613,7 +3614,6 @@ a.rux--header__name,
    switch is the same at 32 by 16, with no ring or bar, which it has no room
    for. The keyboard's ring is square, 2px outside the edge. */
 [data-theme="pixel-dark"] .rux--toggle__switch {
-  --pixel-dark-cut: polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px);
   inline-size: 56px;
   block-size: 28px;
   border-radius: 0;

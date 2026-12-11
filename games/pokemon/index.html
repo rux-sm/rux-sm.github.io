@@ -196,18 +196,12 @@
                Carbon's skeletons in place of words and pictures and empty
                slots in place of Pokémon, and takes no clicks. -->
           <div class="games-body games-pk-body" id="games-pk-body" inert>
-            <!-- The profile of the save open, a band across the top: a
-                 field naming its game and save, whose menu lists every
-                 save to open; the trainer, the player beside the trainer's
-                 facts; the party, a box of six slots; and the badges.
-                 Under 56rem it is the field over the party. -->
+            <!-- The profile of the save open, a band across the top: the
+                 trainer, the player beside the trainer's facts; the badges;
+                 and the party, a box of six slots. Under 56rem it is the
+                 party alone. -->
             <section class="games-picker games-pk-profile" aria-labelledby="games-pk-profile-h">
               <h2 class="rux--visually-hidden" id="games-pk-profile-h">Trainer</h2>
-              <button type="button" class="games-pk-pick" id="games-pk-pick" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu">
-                <span class="games-pk-pick__cover" id="games-pk-pick-cover"><span class="rux--skeleton__placeholder games-pk-skel-cover" aria-hidden="true"></span></span>
-                <span class="games-pk-pick__words"><span class="games-pk-pick__game" id="games-pk-pick-game"><span class="rux--skeleton__text games-pk-skel-word" aria-hidden="true"></span></span><span class="games-pk-pick__save" id="games-pk-pick-save"><span class="rux--skeleton__text games-pk-skel-word" aria-hidden="true"></span></span></span>
-                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-chevron--down"/></svg>
-              </button>
               <div class="games-pk-profile__trainer games-pk-profile__who" id="games-pk-trainer">
                 <span class="rux--skeleton__placeholder games-pk-profile__player" aria-hidden="true"></span>
                 <span class="games-pk-skel-facts" aria-hidden="true"><span class="rux--skeleton__text"></span><span class="rux--skeleton__text"></span><span class="rux--skeleton__text"></span><span class="rux--skeleton__text"></span><span class="rux--skeleton__text"></span></span>
@@ -321,19 +315,21 @@
               </div>
             </section>
           </div>
-          <!-- The bar at the foot names what its tools act on: the
-               Pokémon chosen, its picture over where it is, or how many
-               are chosen; Save in the middle, saying how many changes it
+          <!-- The bar at the foot: at its start the save open, its
+               game's cover beside the game's name over the save's, or
+               over what was last done, a field whose menu lists every save
+               to open; Save in the middle, saying how many changes it
                writes; and at its end Move, which sends the chosen Pokémon
                to the other box, Put in the field, Trade, Duplicate,
                Release and Find. -->
-          <div class="frame-bar games-foot" id="games-foot" role="group" aria-labelledby="games-foot-name">
+          <div class="frame-bar games-foot" id="games-foot" role="group" aria-label="Save">
             <div class="games-foot__game">
-              <div class="games-foot__logo games-pk-foot" id="games-foot-logo"></div>
-              <div class="games-foot__words">
-                <p class="games-foot__name" id="games-foot-name"></p>
-                <p class="games-foot__by" id="games-foot-by" role="status"></p>
-              </div>
+              <button type="button" class="games-pk-pick" id="games-pk-pick" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu" disabled>
+                <span class="games-foot__logo" id="games-pk-pick-cover"><span class="rux--skeleton__placeholder games-pk-skel-cover" aria-hidden="true"></span></span>
+                <span class="games-foot__words"><span class="games-foot__name" id="games-pk-pick-game"><span class="rux--skeleton__text games-pk-skel-word" aria-hidden="true"></span></span><span class="games-foot__by" id="games-pk-pick-save"><span class="rux--skeleton__text games-pk-skel-word" aria-hidden="true"></span></span></span>
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-chevron--down"/></svg>
+              </button>
+              <p class="rux--visually-hidden" id="games-foot-by" role="status"></p>
             </div>
             <div class="games-foot__go"><button type="button" class="rux--btn rux--btn--primary rux--layout--size-lg" id="games-pk-save" disabled>Save</button></div>
             <div class="games-foot__tools">

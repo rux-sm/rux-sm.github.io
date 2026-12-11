@@ -376,12 +376,12 @@
   function drawProfile() {
     const pick = $('games-pk-pick');
     pick.hidden = !chosen;
+    pick.disabled = !chosen;
     if (!chosen) { drawTrainer(); return; }
     const entry = listed.find(x => x.game === chosen.game)?.entry;
     if (entry && !covers.has(chosen.game)) covers.set(chosen.game, R.cover(entry, 'games-cover-art'));
     $('games-pk-pick-cover').replaceChildren(...(covers.has(chosen.game) ? [covers.get(chosen.game)] : []));
     $('games-pk-pick-game').textContent = chosen.game;
-    $('games-pk-pick-save').textContent = chosen.name;
     pick.setAttribute('aria-label', `Save open: ${chosen.game}, ${chosen.name}`);
     drawTrainer();
   }
@@ -1561,33 +1561,21 @@
     window.Rux.modal.close(findModal);
   }
 
-  // THE BAR AT THE FOOT: the save's name over what waits, or its trainer
-  // and the time played.
-  // THE BAR AT THE FOOT names what its tools act on: the Pokémon chosen,
-  // its picture and where it is, or how many are chosen, or the Pokémon an
-  // empty living dex slot waits for, greyed as in its slot; Save says how
-  // many changes it writes.
-  let footFor = null;     // the Pokémon whose picture the bar shows, or the slot awaited
-  const whereOf = at => (at.side === 'field' ? field.name : at.side === 'bank' ? `${bank.name} · ${bank.boxes[bankBox]}`
-    : `${titleOf(chosen)} · ${at.side === 'party' ? 'Party' : chosen.info.boxes[stop]}`);
+  // THE BAR AT THE FOOT: the save open, its name under its game's or, once
+  // something is done, what was done, said too to a screen reader; Save
+  // says how many changes it writes, and the tools act on the Pokémon
+  // chosen.
   function drawFoot(c) {
     const p = picked && pokemonAt(picked);
-    const waits = awaited ? slotsOfDex(bank)[awaited.at] : null;
-    const many = chosenSlots().length;
-    const art = waits ?? p;
-    if (art !== footFor) {
-      footFor = art;
-      $('games-foot-logo').replaceChildren(...(waits ? [face({ ...waits, form: waits.form ?? 0, shiny: bank.dex.shiny }, () => icon('#m-pets', 20))]
-        : p ? [face(p, () => icon('#m-pets', 20))] : []));
-    }
-    $('games-foot-logo').classList.toggle('games-pk-foot--awaited', Boolean(waits));
+    const line = $('games-pk-pick-save');
+    line.textContent = said ?? chosen?.name ?? '';
+    line.title = said ?? '';
+    $('games-foot-by').textContent = said ?? '';
     const find = $('games-pk-find');
     find.classList.toggle('rux--btn--selected', Boolean(finding));
     find.setAttribute('aria-pressed', String(Boolean(finding)));
     find.title = finding ? 'Show every Pokémon again' : 'Find a Pokémon';
     find.setAttribute('aria-label', find.title);
-    $('games-foot-name').textContent = waits ? slotName(waits) : !p ? (chosen ? titleOf(chosen) : bank.name) : many > 1 ? `${many} chosen` : nameOf(p);
-    $('games-foot-by').textContent = said ?? (waits ? `${bank.name} · ${bank.boxes[bankBox]} · not held yet` : p ? whereOf(picked) : '');
     const n = c.lines.length;
     $('games-pk-save').textContent = n ? `Save ${n} change${n === 1 ? '' : 's'}` : 'Save';
     $('games-pk-save').disabled = busy || !c.dirty;

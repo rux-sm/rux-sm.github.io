@@ -386,7 +386,7 @@
     if (getComputedStyle(surface).position !== 'fixed') return;
     const t = to.getBoundingClientRect();
     if (opts.matchWidth) surface.style.inlineSize = `${Math.round(t.width)}px`;
-    if (opts.fit) surface.style.maxBlockSize = '';
+    if (opts.fit) { surface.style.maxBlockSize = ''; surface.style.overflowY = ''; }
     let box = surface.getBoundingClientRect();
     const gap = opts.gap || 0;
     const below = window.innerHeight - t.bottom - gap;
@@ -397,8 +397,11 @@
        cap and the side are one decision -- capping to the space above and then
        opening downwards puts the surface right back off the screen. */
     const squeezed = opts.fit && !fitsBelow && !fitsAbove;
+    /* A capped surface scrolls even where it is shown overflowing, as
+       Carbon's open menu is so a submenu can stand outside it. */
     if (squeezed) {
       surface.style.maxBlockSize = `${Math.round(Math.max(below, above))}px`;
+      surface.style.overflowY = 'auto';
       box = surface.getBoundingClientRect();
     }
     const top = squeezed
@@ -417,6 +420,7 @@
     surface.style.insetInlineStart = '';
     surface.style.inlineSize = '';
     surface.style.maxBlockSize = '';
+    surface.style.overflowY = '';
   };
 
   window.Rux = window.Rux || {};

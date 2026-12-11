@@ -72,8 +72,12 @@ stood being kept first.
 - **Edit and learning a move are dialogs** from the Pokémon's pane,
   because their fields do not fit it.
 - **The band is the open save's profile,** because the page works in
-  one save at a time. At its start a field shows the game's cover beside its
-  name over the save's, and its menu lists the saves of every main Pokémon
+  one save at a time: the trainer and the badges over the party, a row of
+  six slots of a box slot's size.
+- **The save open is at the start of the bar at the foot,** as the
+  Library's game is, because the Pokémon's pane already names the Pokémon
+  picked: the game's cover beside its name over the save's, or over what
+  was last done, and its menu lists the saves of every main Pokémon
   game in the Library under a heading for each generation, in the order
   the games came out, `GENERATIONS` in `games/pokemon/app.js`, each a row
   of its cover beside the game over the save's name, its trainer and time
@@ -82,13 +86,12 @@ stood being kept first.
   the one in use, then the cards out, newest first, read through `R.data`
   because `R.carry` is only there with a helper; a card in the bin is not
   listed, a game with no save is left out, and a save the engine cannot
-  read is listed and cannot be chosen. Beside the field stand the trainer,
-  the party, a row of six slots of a box slot's size, and the badges.
+  read is listed and cannot be chosen.
 - **A save that is out opens where it is,** its files under `cards/<id>/`
   read and written by the page, so the save in use is not touched and it
   works on a phone. Save keeps it as it stood among its copies before
   writing it; the save in use is kept as a card of its own.
-- **On a phone the profile is its field and the party in one row,** so the
+- **On a phone the profile is the party in one row,** so the
   boxes start near the top, and the Pokémon's strip shows the trainer
   until a Pokémon is picked.
 - **The banks and living dexes are the bank pane's,** because they are the
@@ -116,7 +119,7 @@ stood being kept first.
   slot, Kyogre, Gigantamax Rillaboom and both Eternatus with their shiny
   ones, and are cut at its sides rather than shrunk. On a 723px window
   the profile, both boxes and the field stand above the bar at the foot.
-- **The page loads as its own skeleton:** the field, the trainer, the
+- **The page loads as its own skeleton:** the save open, the trainer, the
   party, the badges, both boxes' heads and every slot stand in their
   places as Carbon's skeletons until the saves are read, taking no
   clicks, and the Pokémon's pane says how far the reading is.
@@ -132,13 +135,10 @@ stood being kept first.
 - **The party is the profile's,** because it is the trainer's own six and
   a box of six slots left the save's pane mostly empty; Pokémon move
   between it and either box as between the boxes.
-- **The bar at the foot names what its tools act on,** its ends in line
-  with the page's, since the profile
-  already shows the trainer: the chosen Pokémon's picture and name over
-  where it is, or how many are chosen, or the Pokémon an empty living dex
-  slot waits for, greyed; Save in the middle, saying how many
-  changes it writes; and at its end Move, Trade, Duplicate, Release and
-  Find. A box's own options are at the end of its head.
+- **The bar at the foot is the save open and the tools,** its ends in
+  line with the page's: the save open; Save in the middle, saying how many
+  changes it writes; and at its end Move, Put in the field, Trade,
+  Duplicate, Release and Find, which act on the Pokémon picked. A box's own options are at the end of its head.
 - **Find's words stay after its dialog closes,** greying every Pokémon
   they do not match in every box, as the games' own Search does, with how
   many each box holds that match in the box list; Find, pressed while
@@ -233,9 +233,9 @@ stood being kept first.
   too,** each a dialog set on the save at Done; a gift, a Showdown set or
   a Pokémon file goes to the first empty slot of the box shown, by the
   games' own route, and the Pokémon's pane copies a Pokémon's set or keeps its file.
-- **The profile holds the trainer** beside its field: the player, then
-  name and gender, ID, time played, money and the Pokédex's caught and
-  seen counts, then each badge's picture, earned or greyed, four a row,
+- **The profile holds the trainer:** the player, then name and gender,
+  ID, time played, money and the Pokédex's caught and seen counts, in two
+  columns, then each badge's picture, earned or greyed, four a row,
   with how many are earned, a game of sixteen eight a row. The secret ID is left out, because no
   game shows it. Money, badges and the Pokédex counts come from the
   engine's `Card`, not worked out in the page.

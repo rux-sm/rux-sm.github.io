@@ -14,8 +14,7 @@
    and the bank's box; from 56rem the profile over the Pokémon, a strip,
    over the two boxes, the field under them; under 56rem one column, as
    the Library's. Every size follows a slot's, a 56px square. From 87.5rem
-   the page is never under 80rem, and the field takes what the boxes
-   leave. */
+   the page is three panes wide, the field as wide as a box's pane. */
 .games-pk-library {
   --games-pk-slot: 3.5rem;
   --games-pk-px: 1px;
@@ -34,7 +33,7 @@
 @media (min-resolution: 2.5dppx) { .games-pk-library { --games-pk-px: calc(2px / 3); } }
 @media (min-width: 87.5rem) {
   .games-pk-library {
-    --games-pk-page: max(85rem, 2 * var(--games-pk-pane) + 20rem + 2 * var(--rux-spacing-04));
+    --games-pk-page: calc(3 * var(--games-pk-pane) + 2 * var(--rux-spacing-04));
   }
 }
 .games-library--mac.games-pk-library { block-size: auto; min-block-size: 0; }
@@ -138,13 +137,13 @@
 /* UNDER THE PROFILE, two panes of one width, the save's and the bank's,
    each the Library's pane holding its box, as wide as six slots or as the
    pane where that is narrower, in the pane's middle; from 87.5rem each
-   exactly its box with 16px round it, and the field between them taking
-   the rest, as tall as they are. Under 56rem the save's stands over the field over the bank's. */
+   exactly its box with 16px round it, and the field between them as wide
+   and as tall, so the three stand as one row of matching tiles. Under 56rem the save's stands over the field over the bank's. */
 .games-games.games-pk-panes { background: none; border: 0; }
 .games-pk-panes .games-games__scroll { overflow: visible; padding: 0; }
 .games-pk-boxes { display: grid; grid-template-columns: repeat(2, minmax(0, var(--games-pk-pane))); gap: var(--rux-spacing-05); }
 @media (min-width: 87.5rem) {
-  .games-pk-boxes { grid-template-columns: var(--games-pk-pane) minmax(20rem, 1fr) var(--games-pk-pane); gap: var(--rux-spacing-04); }
+  .games-pk-boxes { grid-template-columns: repeat(3, var(--games-pk-pane)); gap: var(--rux-spacing-04); }
 }
 .games-pk-boxes[hidden] { display: none; }
 .games-pk-pane { min-inline-size: 0; display: flex; flex-direction: column; --games-pk-pad: var(--rux-spacing-05); padding: 0 0 var(--games-pk-pad); background: var(--rux-layer-01); border: var(--games-tile-edge, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }

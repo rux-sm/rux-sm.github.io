@@ -1982,15 +1982,16 @@
     img.src = address;
   }));
 
-  // The trainer's facts: name, ID, time played, money and the Pokédex,
-  // then the badges, earned ones in colour.
+  // The trainer's facts: name, ID, time played, money and the Pokédex's
+  // caught and seen, a row each so the profile's three rows hold them, then
+  // the badges, earned ones in colour.
   function trainerParts() {
     const t = chosen.open.trainer();
     const c = chosen.open.card();
     const facts = el('dl', 'games-pk-told');
     facts.append(fact('Trainer', `${t.name}${t.gender == null ? '' : t.gender ? ' ♀' : ' ♂'}`), fact('ID', String(t.id).padStart(5, '0')),
       fact('Played', time(chosen.info)), ...(c.money != null ? [fact('Money', `₽${c.money.toLocaleString('en-US')}`)] : []),
-      ...(c.seen != null ? [fact('Pokédex', `${c.caught} caught · ${c.seen} seen`)] : []));
+      ...(c.seen != null ? [fact('Caught', String(c.caught)), fact('Seen', String(c.seen))] : []));
     const badges = BADGES[chosen.game];
     if (!c.earned || !badges) return [facts];
     const list = el('ul', 'games-pk-card__badges');

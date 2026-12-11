@@ -38,6 +38,12 @@ The customer's real time, once it comes, replaces the estimate and its mark.
   prints "TBD", because the customer is not shown the office's guess.
 - **A driver's text and phone page say "about 9:30 PM",** because the
   driver plans the day around it.
+- **A trip with estimates asks on the to-do list,** as a computed row in
+  `scheduler/to-do.js` beside No times, once a leg is within a week of
+  leaving: "Ask for the real times", naming how many are estimates. Its
+  Dismiss stores the day on the trip, in a new `trips.estimates_dismissed_at`
+  column, and the row stays gone until a time is marked an estimate after
+  that day, because a new guess is worth asking about again.
 - **The connector reads and drafts the mark.** `get_trip` gives each stop's
   estimate marks. `draft_trip_change`'s `stop_changes` take
   `arrive_estimated` and `leave_estimated`, so Claude can propose estimates
@@ -52,12 +58,12 @@ The customer's real time, once it comes, replaces the estimate and its mark.
 
 ## Questions
 
-1. **Office reminder.** Should a trip with estimates show on the to-do list
-   a few days before it leaves, to ask the customer for the real times?
+None open.
 
 ## Tasks
 
-- [ ] Write the migration adding the three columns to `trip_stops`, show it
+- [ ] Write the migration adding the three columns to `trip_stops` and
+      `estimates_dismissed_at` to `trips`, show it
       to rux, and apply it on his yes.
 - [ ] Read and save the marks in `scheduler/data.js`, and add the Estimate
       checkboxes to the pickup, stop and drop-off windows.
@@ -73,7 +79,8 @@ The customer's real time, once it comes, replaces the estimate and its mark.
 - [ ] Add the marks to `get_trip` and `stop_changes` in
       `scheduler/connector/`, rebuild with `npm run build`, and redeploy the
       connector.
-- [ ] Add the to-do reminder, if question 1 asks for it.
+- [ ] Add the "Ask for the real times" row to `scheduler/to-do.js`, with its
+      Dismiss, and list it in the file's header.
 - [ ] Rewrite the TBD lines in `.claude/skills/trips/rules.md`, and the Route
       tab's rows of `scheduler/docs/screen-inventory.md` and
       `scheduler/docs/database-inventory.md`.

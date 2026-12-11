@@ -4362,6 +4362,7 @@
     ['Invoice', 'Invoice'], ['Hotel confirmation', 'Hotel confirmation'],
   ];
   const DOC_OTHER = 'other';
+  const DOC_REQUEST = 'request';
   const DOC_LABEL_MAX = 60;
   const FILE_NAMES = Object.fromEntries(DOC_TYPES.map(([label, name]) => [label.toLowerCase(), name]));
   // The name a file's type shows: a listed type's, else its own label.
@@ -4624,7 +4625,10 @@
   const pickedFileRoute = () => (fileTypeRoute && !fileTypeRoute.hidden ? fileTypeRoute.querySelector('select')?.value || null : null);
   let fileTypeDone = null;
   let fileTypeSkipped = null;
-  for (const [value, name] of [...DOC_TYPES, [DOC_OTHER, 'Something else']]) {
+  /* A new trip offers Customer's request first, for someone with a key: a
+     file read to fill the trip in and not kept with it. */
+  let fileTypeRequest = null;
+  for (const [value, name] of [[DOC_REQUEST, "Customer's request"], ...DOC_TYPES, [DOC_OTHER, 'Something else']]) {
     // Its own prefix, so a type's id never meets the dialog's other ids.
     const id = `scheduler-file-type-pick-${value.toLowerCase().replace(/\W+/g, '-')}`;
     const wrap = el('div', 'rux--radio-button-wrapper');
@@ -4638,6 +4642,10 @@
     label.append(el('span', 'rux--radio-button__appearance'), el('span', 'rux--radio-button__label-text', name));
     wrap.append(input, label);
     fileTypeGroup?.appendChild(wrap);
+    if (value === DOC_REQUEST) {
+      fileTypeRequest = wrap;
+      wrap.hidden = true;
+    }
   }
   if (fileTypeInput) fileTypeInput.maxLength = DOC_LABEL_MAX;
   const pickedFileType = () => fileTypeGroup?.querySelector('input:checked')?.value ?? '';
@@ -4651,10 +4659,11 @@
   });
   /* The dialog for a file, with `guess` picked where its name says what it
      is; `skipped` runs when the dialog closes without Add. */
-  function askFileType(fileName, done, { guess = null, skipped = null } = {}) {
+  function askFileType(fileName, done, { guess = null, skipped = null, request = false } = {}) {
     if (!fileTypeModal) { done('Itinerary'); return; }
     fileTypeDone = done;
     fileTypeSkipped = skipped;
+    fileTypeRequest.hidden = !request;
     document.getElementById('scheduler-file-type-name').textContent = fileName;
     for (const input of fileTypeGroup.querySelectorAll('input')) input.checked = input.value === guess;
     fileTypeAdd.disabled = !guess;
@@ -4668,8 +4677,10 @@
   }
   /* The type a file's name says, for the dialog to start on: an invoice or a
      contract first, since either may also name its PO, then a PO, a hotel's
-     confirmation and an itinerary. A name that says none starts on none. */
+     confirmation and an itinerary, after a customer's request where the
+     dialog offers one. A name that says none starts on none. */
   const FILE_GUESSES = [
+    [DOC_REQUEST, /request|inquiry|enquiry/i],
     ['Invoice', /invoice/i],
     ['Contract', /contract|agreement|signed/i],
     ['PO', /(^|[^a-z])(p\.?o|purchase[\s_-]*order)([^a-z]|$)/i],
@@ -4678,8 +4689,11 @@
   ];
   const guessFileType = name => FILE_GUESSES.find(([, words]) => words.test(String(name).replace(/\.pdf$/i, '')))?.[0] ?? null;
   // The type picked for a file, with its route, or null when the dialog closed without Add.
-  const askedType = name => new Promise(resolve => askFileType(name, (label, route) => resolve({ label, route }),
-    { guess: guessFileType(name), skipped: () => resolve(null) }));
+  const askedType = (name, { request = false } = {}) => new Promise(resolve => {
+    const guess = guessFileType(name);
+    askFileType(name, (label, route) => resolve({ label, route }),
+      { guess: guess === DOC_REQUEST && !request ? null : guess, skipped: () => resolve(null), request });
+  });
   const finishFileType = () => {
     const picked = pickedFileType();
     if (!picked) return;
@@ -8546,26 +8560,37 @@
   });
 
   requestRead?.addEventListener('click', async () => {
-    const opened = editing;
-    const text = requestText.value.trim();
     requestRead.disabled = true;
+    await fillFromRequest({ text: requestText.value.trim(), file: requestFile },
+      () => window.Rux?.modal?.close?.(requestModal));
+    requestRead.disabled = false;
+  });
+
+  /* The new trip open in the editor filled from a request, its words, a
+     file of it or both: from the dialog, or from a file dropped on the new
+     trip, whether a customer's request or an itinerary, PO or contract kept
+     with it, since each names the trip's customer, days and places.
+     `answered` runs once Claude has answered, and a toast says what went
+     wrong where it did not. Each new trip is
+     filled once, so a second file dropped on it is only kept. */
+  async function fillFromRequest({ text = '', file = null }, answered = () => {}) {
+    const opened = editing;
     toast('working', 'Reading the request…');
     let got;
     try {
       const body = { action: 'read-request', text, today: iso(new Date()) };
-      if (requestFile) Object.assign(body, await window.SchedulerClaudeFile.toSend(requestFile));
+      if (file) Object.assign(body, await window.SchedulerClaudeFile.toSend(file));
       const r = await client.functions.invoke('trip-file-reader', { body });
       if (r.error) {
         const said = await r.error.context?.json?.().catch(() => null);
         got = { error: said?.error || 'unavailable' };
       } else got = { data: r.data };
     } catch { got = { error: 'unavailable' }; }
-    requestRead.disabled = false;
     if (got.error) {
       toast('error', ...(REQUEST_FAILED[got.error] ?? REQUEST_FAILED.unavailable));
       return;
     }
-    window.Rux?.modal?.close?.(requestModal);
+    answered();
     if (editing !== opened || panelEl.hidden) {
       toast('info', 'The request was read after its trip closed', 'Press New trip and read it again.');
       return;
@@ -8577,10 +8602,13 @@
       toast('info', 'The request names no trip to fill in', got.data.notes || 'Fill the trip in by hand.');
       return;
     }
+    opened.filledFromRequest = true;
     panelDetails.querySelector(':scope > .scheduler-drafted-notice')?.remove();
     draftNotice(got.data.notes, await applyDraft(fields, false), false);
     toast('success', 'The trip is filled in', 'Check the marked fields, then Save.');
-  });
+  }
+  // Whether a file dropped on the editor fills its trip: a new one not filled yet, for someone with a key.
+  const fillsNewTrip = () => !!(editing?.creating && !editing.filledFromRequest && readerKnown);
 
   /* What built the panel, so Reset can build it again and a render can find
      the trip's bar. `ref` names the bar by its values, and `trip` is the saved
@@ -11500,17 +11528,24 @@
         open: () => window.open(URL.createObjectURL(w.file), '_blank', 'noopener'),
         items: [{ label: 'Remove', run: () => { editing.filesWaiting = editing.filesWaiting.filter(x => x !== w); draw(); } }],
       })), add.li);
+      /* A file dropped on a new trip it fills is read for the trip: a
+         screenshot or a customer's request only read, and an itinerary, PO
+         or contract kept with the trip too. */
       async function start(file) {
         if (!file) return;
+        const fills = fillsNewTrip();
         if (!(await isPdf(file))) {
+          if (fills && /^image\/(jpeg|png)$/.test(file.type)) { await fillFromRequest({ file }); return; }
           fileItem(progress, file.name).fail('Only PDF files can be added', 'Export the file as a PDF, then add it again.');
           return;
         }
-        const picked = await askedType(file.name);
+        const picked = await askedType(file.name, { request: fills });
         if (!picked || !editing?.filesWaiting) return;
+        if (picked.label === DOC_REQUEST) { await fillFromRequest({ file }); return; }
         editing.filesWaiting.push({ file, label: picked.label });
         draw();
         fileFillsBilling(picked.label);
+        if (fills && PAPERS[picked.label]) await fillFromRequest({ file });
       }
       filesBody = null;
       filesNote = null;

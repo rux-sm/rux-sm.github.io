@@ -357,7 +357,7 @@
   function drawProfile() {
     const pick = $('games-pk-pick');
     pick.hidden = !chosen;
-    if (!chosen) { $('games-pk-trainer').replaceChildren(); return; }
+    if (!chosen) { drawTrainer(); return; }
     const entry = listed.find(x => x.game === chosen.game)?.entry;
     if (entry && !covers.has(chosen.game)) covers.set(chosen.game, R.cover(entry, 'games-cover-art'));
     $('games-pk-pick-cover').replaceChildren(...(covers.has(chosen.game) ? [covers.get(chosen.game)] : []));
@@ -2537,11 +2537,18 @@
   // as it was last played. Then the files, the pictures' fingerprints, the
   // banks and the engine are asked for together; each save is read as its
   // bytes arrive, the one in use of each game and each of its cards out;
-  // the games are listed in the order they came out.
+  // the games are listed in the order they came out. Until then the page
+  // stands in its skeleton, and the Pokémon's pane says how far it is.
+  const told = text => { $('games-pk-ask').textContent = text; };
+  const loadedAll = () => {
+    told('Pick a Pokémon to see it here');
+    $('games-library').classList.remove('games-pk-library--loading');
+    $('games-library').removeAttribute('aria-busy');
+    $('games-pk-body').inert = false;
+  };
   async function start() {
-    words('Reading the saves.');
     const engine = R.pokemon.start((loaded, total) => {
-      if (total && loaded < total) words(`Getting the Pokémon engine, ${Math.floor(100 * loaded / total)}%.`);
+      if (total && loaded < total) told(`Getting the Pokémon engine, ${Math.floor(100 * loaded / total)}%.`);
     });
     const pictured = R.data.pictures('pokemon').catch(error => { console.error(error); return new Map(); });
     const all = await R.emulators();
@@ -2576,7 +2583,7 @@
     const files = [...inUse, ...out];
     pictures = await pictured;
     await engine;
-    words('Reading the saves.');
+    told('Reading the saves.');
     const banked = loadBank();
     saves = await Promise.all(files.map(async s => {
       const bytes = await R.data.fileBytes(s.file.sha1);
@@ -2588,7 +2595,7 @@
     saves.sort((a, b) => place(a.game) - place(b.game));
     await banked;
     drawProfile();
-    $('games-library').removeAttribute('aria-busy');
+    loadedAll();
     const first = saves.find(s => s.open && !s.card) ?? saves.find(s => s.open);
     words(first ? '' : saves.length ? 'None of the Pokémon saves could be read.'
       : 'No Pokémon save is carried yet. Play a Pokémon game from the Library, and its save is here once it is carried.');
@@ -2598,8 +2605,9 @@
   }
   start().catch(error => {
     console.error(error);
-    words('');
-    $('games-library').removeAttribute('aria-busy');
+    loadedAll();
+    for (const id of ['games-pk-pick', 'games-pk-party', 'games-pk-boxes']) $(id).hidden = true;
+    drawTrainer();
     R.notice('Games could not read the Pokémon saves. Reload the page to try again.');
   });
 })();

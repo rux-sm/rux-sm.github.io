@@ -62,7 +62,7 @@ stood being kept first.
   pane stands over the bank's.
 - **The Pokémon's pane shows the Pokémon picked,** wherever it is, else a
   line asking for one, so the facts read down one column beside the
-  boxes, the picture at three times its size. It holds the picture, name and level, whether the games accept it, nature,
+  boxes, the picture as it stands in a slot. It holds the picture, name and level, whether the games accept it, nature,
   ability, trainer, met, from and kept from, and the four moves, with
   Edit, Copy Showdown set and Save as a file as icon buttons by the name.
   In a living dex its species' forms stand in place of met, from and
@@ -102,12 +102,18 @@ stood being kept first.
   is proved to write, by name, so no side game's save is opened.
 - **A Pokémon whose picture Supabase does not hold is shown as its name,**
   so the page reads before the nightly scan has kept the pictures.
-- **A box is six square slots by five,** and both boxes fit a 900px
-  window with no scrolling: a slot is 76px, and from 87.5rem shrinks to as
-  little as 56px on a shorter window, the page never under 80rem so the
-  band keeps one row. A picture has its empty edges cut away and is
-  shown at twice its size, so every Pokémon's pixels match and a big one
-  stands bigger than a small one; one too big for its slot shrinks to fit.
+- **A box is six slots by five,** and both boxes fit a 900px window with
+  no scrolling. A slot is 68px by 56px, the grid every one of PKHeX's
+  Pokémon pictures is drawn on, and a picture, its empty edges cut away,
+  stands in its middle at one page pixel to each of its own: whole screen
+  pixels on every screen, so every Pokémon is sharp, its pixels one size
+  in a slot, the party, the Pokémon's pane and the bar, and a big one
+  stands bigger than a small one. A phone's narrower slot cuts the widest
+  few at their sides rather than shrink them.
+- **The page loads as its own skeleton:** the field, the trainer, the
+  party, the badges, both boxes' heads and every slot stand in their
+  places as Carbon's skeletons until the saves are read, taking no
+  clicks, and the Pokémon's pane says how far the reading is.
   A slot is a well in a form field's colour, not black, so a picture's
   own black outline shows. The chosen slot is ringed, a Pokémon the games
   would not accept has the warning mark at its corner, a bank's Pokémon

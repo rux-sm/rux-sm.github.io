@@ -294,6 +294,7 @@
     --rux-layout-size-height-sm: var(--rux-layout-size-height-lg);
   }
   /* The menus on a heading, a day, a contact's tile and a row take the md
+  #scheduler-panel-body .scheduler-item--context { --scheduler-item-menu: var(--rux-layout-size-height-md); }
      token, and their reach past the heading's line follows it. */
   #scheduler-panel-body :is(.scheduler-group__head, .scheduler-panel-section__head, .scheduler-route-day) > .rux--btn--icon-only,
   #scheduler-panel-body .scheduler-item__menu {
@@ -840,9 +841,10 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
   padding-inline-end: var(--rux-spacing-09);
   text-align: start;
 }
-/* A row whose actions open by right-click or hold has no menu button, so
-   its tile keeps Carbon's own end padding, matching its start. A hold selects
-   no text and raises no iOS callout, so the menu is what it opens. */
+/* A row whose actions also open by right-click or hold has its menu button
+   on the name's line alone, so its tile keeps Carbon's own end padding,
+   matching its start. A hold selects no text and raises no iOS callout, so
+   the menu is what it opens. */
 .scheduler-item.scheduler-item--context .rux--tile--clickable {
   padding-inline-end: var(--rux-layout-density-padding-inline-local);
   -webkit-touch-callout: none;

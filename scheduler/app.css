@@ -3844,6 +3844,18 @@ button.scheduler-row-head__num:focus { outline: none; }
   inset-inline-end: var(--rux-spacing-03);
   transform: translateY(-50%);
 }
+/* A tile of more than one line, a Route stop or a vehicle, sets its button
+   on the name's line, centred on the 1.25rem mark 16px in, so the lines under
+   it keep the tile's whole width; the name's line ends short of it. The
+   button's size is the sm token, md in the phone's editor (overrides.css). */
+.scheduler-item--context { --scheduler-item-menu: var(--rux-layout-size-height-sm); }
+.scheduler-item--context > .scheduler-item__menu {
+  inset-block-start: calc(var(--rux-spacing-05) + (1.25rem - var(--scheduler-item-menu)) / 2);
+  transform: none;
+}
+.scheduler-item--context:has(> .scheduler-item__menu) .scheduler-item__line {
+  margin-inline-end: calc(var(--scheduler-item-menu) + var(--rux-spacing-03) * 2 - var(--rux-spacing-05));
+}
 /* The name, any tag and the amount on one line. A long name clips with an
    ellipsis; the full text is in the tile's `title`. The amount is
    right-aligned so money reads down the list. */
@@ -6916,6 +6928,12 @@ html[data-scheduler-takeover] {
    with no location ends the name's line with the warning, in the wait's
    type and centred on the name. The line's own box steps aside for the
    tile's grid, which overrides.css lays out. */
+/* The line is no box here, so the name's line, the name or a stop's missing
+   place after it, ends short of the menu button, which the Pickup and
+   Drop-off tiles, opened by a press alone, do not have. */
+.scheduler-route-stops .scheduler-item:has(> .scheduler-item__menu) :is(.scheduler-item__open:not(:has(.scheduler-route-warn)) .scheduler-item__name, .scheduler-item__line > .scheduler-route-warn) {
+  margin-inline-end: calc(var(--scheduler-item-menu) + var(--rux-spacing-03) * 2 - var(--rux-spacing-05));
+}
 .scheduler-route-stops .scheduler-item__line { display: contents; }
 .scheduler-route-stops .scheduler-item__mark { grid-area: 1 / 1; }
 .scheduler-route-stops .scheduler-item__name { grid-area: 1 / 2 / auto / -1; }
@@ -6960,6 +6978,12 @@ html[data-scheduler-takeover] {
 .scheduler-route-stops .scheduler-item__meta {
   grid-area: 3 / 2 / auto / -1;
   white-space: nowrap;
+}
+/* Its menu button moves down with the name, by half the line it drops and
+   the gap above it. */
+.scheduler-route-stops .scheduler-item:has(.scheduler-item__meta:empty) > .scheduler-item__menu {
+  inset-block-start: calc(var(--rux-spacing-05) + (1.25rem - var(--scheduler-item-menu)) / 2
+    + (var(--rux-label-01-font-size) * var(--rux-label-01-line-height) + var(--rux-spacing-02)) / 2);
 }
 /* A tile with nothing to say under its times drops that line, and
    overrides.css centres what is left in the tile's one height. */

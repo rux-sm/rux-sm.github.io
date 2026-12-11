@@ -2757,13 +2757,9 @@
       if (held) { held = false; e.preventDefault(); return; }
       openRow(e);
     });
-    if (context) {
+    if (context && !items) {
       li.classList.add('scheduler-item--context');
       li.append(open);
-      if (!items) return li;
-      // A new press starts unheld; a hold that opens the menu marks it.
-      open.addEventListener('pointerdown', () => { held = false; });
-      contextItems(open, items, title, () => { held = true; });
       return li;
     }
     const more = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm rux--menu-button__trigger scheduler-item__menu');
@@ -2778,6 +2774,15 @@
       ? openItemsMenu(more, items, `Actions for ${title}`)
       : openRowMenu(more, { edit, remove, removeLabel, editText, removeText })));
     li.append(open, more);
+    /* A row that also opens its actions by right-click or hold, as a Route
+       stop or a vehicle, keeps the button too, so the actions are in sight;
+       app.css sets it on the name's line. */
+    if (context) {
+      li.classList.add('scheduler-item--context');
+      // A new press starts unheld; a hold that opens the menu marks it.
+      open.addEventListener('pointerdown', () => { held = false; });
+      contextItems(open, items, title, () => { held = true; });
+    }
     return li;
   };
 

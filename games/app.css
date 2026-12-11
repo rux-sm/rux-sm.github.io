@@ -281,6 +281,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   .games-picker__console .games-row__main { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 .games-picker__console.games-kit--away > * { opacity: .45; }
+/* A console being set up or kept blinks, one step on and one off. A blink
+   that loops has no end, and Carbon gives a duration only for a move that
+   ends, so it keeps an even beat of its own. */
 .games-picker__console:is(.games-kit--setting, .games-kit--keeping) > *, :is(.games-kit--setting, .games-kit--keeping) .games-option > :not(.rux--visually-hidden) { animation: games-dim 800ms steps(2) infinite; }
 @keyframes games-dim { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .games-picker__console:is(.games-kit--setting, .games-kit--keeping) > *, :is(.games-kit--setting, .games-kit--keeping) .games-option > * { animation: none; } }

@@ -44,7 +44,7 @@ this scale; productive motion sits toward the short end of it.
 ## Where Carbon has no answer
 
 A motion Carbon does not cover says so in a comment beside it, with what it
-uses instead. Three exist now:
+uses instead:
 
 - **A scroll.** The scheduler's board is scrolled by the browser, a
   trackpad's gesture with its own momentum and an arrow's press by the
@@ -54,10 +54,15 @@ uses instead. Three exist now:
 
 - **A light that loops.** The scheduler's lights that run while something
   waits or is out, such as the steering wheel of a bus on the road, a live
-  pin's ring and an open seat, have no end, and Carbon gives a duration and
-  a curve only for a move that ends. Each keeps a slow, even beat of its
-  own, and stops under Calm and Off.
-- **A shake.** A bar coming on the road shudders as its engine starts, the
-  steps its keyframes' own, played at a steady rate over `slow-02`.
+  pin's ring and an open seat, a game tile waiting for its data and a
+  console in Games being set up, have no end, and Carbon gives a duration
+  and a curve only for a move that ends. Each keeps a slow, even beat of
+  its own; the scheduler's stop under Calm and Off.
+- **A shake or a blink.** A bar coming on the road shudders as its engine
+  starts, the steps its keyframes' own, played at a steady rate over
+  `slow-02`; Pixels' shakes and blinks are played the same way over
+  `moderate-02`.
+- **A wave.** When a Pixels picture is solved its squares fill in along the
+  diagonals, each starting 30ms after the one before it.
 
 Where the computer asks for reduced motion, a move happens at once.

@@ -169,31 +169,35 @@
 .pixels-game.is-done .pixels-controls,
 .pixels-game.is-done .pixels-fight { display: none; }
 
-/* MOVEMENT, for those who have not asked for less of it. */
+/* MOVEMENT, for those who have not asked for less of it, on Carbon's
+   productive curves and durations, design/docs/motion.md. A shake, a blink
+   and a wave across the board are moves Carbon has no answer for: the
+   shake and the blink keep their keyframes' own steps over moderate-02,
+   and each square of the wave starts 30ms after the one before it. */
 @media (prefers-reduced-motion: no-preference) {
   /* In the game only: the maker redraws its board on every stroke. */
-  .pixels-game .pixels-cell.is-fill { animation: pixels-pop .12s ease-out; }
-  .pixels-game .pixels-cell.is-x::before, .pixels-game .pixels-cell.is-x::after { animation: pixels-appear .15s ease-out; }
-  .pixels-game .pixels-cell.is-miss { animation: pixels-shake .3s; }
-  .pixels-heart[data-hit] { animation: pixels-shake .3s; }
+  .pixels-game .pixels-cell.is-fill { animation: pixels-pop 110ms cubic-bezier(0, 0, .38, .9); }
+  .pixels-game .pixels-cell.is-x::before, .pixels-game .pixels-cell.is-x::after { animation: pixels-appear 150ms cubic-bezier(0, 0, .38, .9); }
+  .pixels-game .pixels-cell.is-miss { animation: pixels-shake 240ms linear; }
+  .pixels-heart[data-hit] { animation: pixels-shake 240ms linear; }
   /* A finished line strikes the enemy: its numbers light for a moment, and
      the enemy's bar shakes and flashes, each in one step on and one off. */
-  .pixels-clue.is-struck { animation: pixels-struck .3s; }
-  .pixels-foe.is-struck { animation: pixels-shake .3s; }
-  .pixels-foe.is-struck > .pixels-foe-bar { animation: pixels-flash .3s; }
-  .pixels-fight > .pixels-hero { transition: transform .3s ease-in; }
-  .pixels-foe-bar { transition: transform .2s ease-out; }
-  .pixels-pick--switch > button { transition: background-color .11s, border-color .11s; }
+  .pixels-clue.is-struck { animation: pixels-struck 240ms linear; }
+  .pixels-foe.is-struck { animation: pixels-shake 240ms linear; }
+  .pixels-foe.is-struck > .pixels-foe-bar { animation: pixels-flash 240ms linear; }
+  .pixels-fight > .pixels-hero { transition: transform 240ms cubic-bezier(.2, 0, .38, .9); }
+  .pixels-foe-bar { transition: transform 240ms cubic-bezier(.2, 0, .38, .9); }
+  .pixels-pick--switch > button { transition: background-color 110ms cubic-bezier(.2, 0, .38, .9), border-color 110ms cubic-bezier(.2, 0, .38, .9); }
   .pixels-board.is-solved .pixels-clue,
   .pixels-board.is-solved .pixels-cell.is-x::before,
-  .pixels-board.is-solved .pixels-cell.is-x::after { transition: opacity .3s; }
-  .pixels-board.is-solved .pixels-cell { transition: border-color .3s; }
+  .pixels-board.is-solved .pixels-cell.is-x::after { transition: opacity 240ms cubic-bezier(.2, 0, .38, .9); }
+  .pixels-board.is-solved .pixels-cell { transition: border-color 240ms cubic-bezier(.2, 0, .38, .9); }
   .pixels-board.is-solved .pixels-cell.is-fill {
-    animation: pixels-reveal .5s ease-out both;
+    animation: pixels-reveal 400ms cubic-bezier(.2, 0, .38, .9) both;
     animation-delay: calc(var(--wave) * 30ms);
   }
-  .pixels-game.is-done .pixels-cell { transition: background-color .6s; }
-  .pixels-solved { animation: pixels-appear .4s ease-out; }
+  .pixels-game.is-done .pixels-cell { transition: background-color 700ms cubic-bezier(.2, 0, .38, .9); }
+  .pixels-solved { animation: pixels-appear 400ms cubic-bezier(0, 0, .3, 1); }
 }
 @keyframes pixels-pop { from { transform: scale(.6); } }
 @keyframes pixels-appear { from { opacity: 0; } }

@@ -70,11 +70,3 @@ None open.
 - [ ] Reorder `rux-overrides.css` into the shared repairs, then one
   section per theme, and rewrite its opening comment to say what the file
   holds now.
-- [ ] Rewrite the comments that still record the past to say what the
-  code does now: the dates in `design/assets/fonts/plex.css` and
-  `design/sink/harness.css`, the old app named in `scheduler/print.css`,
-  and Money's `app.css` opening, which says Design's components are never
-  restyled where three of its rules restyle them.
-- [ ] Give the raw motion in `pixels/app.css`, `games/app.css` (the 800ms
-  step) and `rux-game.css` (the waiting pulse) Carbon's curves and
-  durations, or a comment saying Carbon has none.

@@ -170,7 +170,9 @@
 .game-tile.is-locked > .game-tile-art { opacity: .3; }
 /* A WAITING TILE, `is-waiting`, holds a tile's place while a page's first
    data loads: the picture's square and two lines, in the raised grey,
-   dimming and brightening where motion is allowed. */
+   dimming and brightening where motion is allowed. A light that loops has
+   no end, and Carbon gives a duration and a curve only for a move that
+   ends, so it keeps a slow, even beat of its own. */
 .game-tile.is-waiting > .game-tile-art { inline-size: 4rem; block-size: 4rem; background: var(--rux-layer-accent-01); }
 .game-tile-line { display: block; inline-size: 60%; block-size: .75rem; margin-block: .25rem; background: var(--rux-layer-accent-01); }
 .game-tile-line + .game-tile-line { inline-size: 85%; }

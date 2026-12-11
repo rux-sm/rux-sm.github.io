@@ -43,10 +43,14 @@ const PO_ASK = [
   'This PDF is a purchase order a customer sent a charter bus company for a trip.',
   'Answer from the paper alone, and use null for anything it does not show; never guess.',
   'ref: the purchase order number exactly as printed.',
-  'date: the day the purchase order was issued, as YYYY-MM-DD.',
+  'date: the day the purchase order was issued, as YYYY-MM-DD. Dates on these papers are written month first, as in the US.',
   'amount: the total the purchase order is for, in dollars, as a number.',
   'customer: the organization it is from, such as a school, district or company, as printed.',
-  'notes: one short sentence on anything unclear, such as two totals or a number that is hard to read, or null.',
+  'notes: the office reads this beside the filled-in fields before saving them, so it is for what they must act on, or null.',
+  'Write a note only where the paper changes what the office would bill or check: the PO covers only part of the cost and',
+  'someone else pays the rest, it has two totals, it is for a different date or trip than its description, or a number you',
+  'filled in is hard to read. Say it in one short plain sentence. Leave out what a careful reader of the fields would not act',
+  'on, such as which of several dates you took, approval dates or history, addresses, the date format, or anything already in the fields.',
 ].join('\n')
 
 // The bytes as base64, which the API takes a PDF in.

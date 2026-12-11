@@ -1560,8 +1560,9 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-thread-link[hidden],
 .scheduler-thread-add[hidden] { display: none; }
 /* A row's mark before its name, a Route stop's number or Pickup and
-   Drop-off: a circle in the grey tag's colours, so it marks the row without
-   outshining the name beside it, which a longer mark stretches to a pill. */
+   Drop-off: a circle in the accent of the layer it stands on, a step off the
+   tile, so it marks the row without outshining the name beside it, which a
+   longer mark stretches to a pill. */
 .scheduler-item__mark {
   display: inline-flex;
   flex: none;
@@ -1571,8 +1572,8 @@ button.scheduler-row-head__num:focus { outline: none; }
   block-size: 1.25rem;
   padding-inline: var(--rux-spacing-02);
   border-radius: 0.625rem;
-  background: var(--rux-tag-background-gray);
-  color: var(--rux-tag-color-gray);
+  background: var(--rux-layer-accent);
+  color: var(--rux-text-primary);
   font-size: var(--rux-label-01-font-size);
   font-weight: var(--rux-heading-compact-01-font-weight);
   line-height: 1;
@@ -3843,18 +3844,6 @@ button.scheduler-row-head__num:focus { outline: none; }
   inset-block-start: 50%;
   inset-inline-end: var(--rux-spacing-03);
   transform: translateY(-50%);
-}
-/* A tile of more than one line, a Route stop or a vehicle, sets its button
-   on the name's line, centred on the 1.25rem mark 16px in, so the lines under
-   it keep the tile's whole width; the name's line ends short of it. The
-   button's size is the sm token, md in the phone's editor (overrides.css). */
-.scheduler-item--context { --scheduler-item-menu: var(--rux-layout-size-height-sm); }
-.scheduler-item--context > .scheduler-item__menu {
-  inset-block-start: calc(var(--rux-spacing-05) + (1.25rem - var(--scheduler-item-menu)) / 2);
-  transform: none;
-}
-.scheduler-item--context:has(> .scheduler-item__menu) .scheduler-item__line {
-  margin-inline-end: calc(var(--scheduler-item-menu) + var(--rux-spacing-03) * 2 - var(--rux-spacing-05));
 }
 /* The name, any tag and the amount on one line. A long name clips with an
    ellipsis; the full text is in the tile's `title`. The amount is
@@ -6918,19 +6907,14 @@ html[data-scheduler-takeover] {
   flex: none;
   color: var(--rux-support-warning);
 }
-/* A stop's tile gives its name the whole top line after the mark, then sets
-   the times under the name and what the wait counts as under the times, so
-   a long name never gives way to the times. Every tile stands the same
-   height, which overrides.css sets. A stop
+/* A day of the route is a tile of its own, its heading, drives and stops
+   inside it, 16px under the day before. */
+.scheduler-route-dayset + .scheduler-route-dayset { margin-block-start: var(--rux-spacing-03); }
+/* A stop's tile is two lines: its name on the whole top line after the mark,
+   then the times under it, so a long name never gives way to the times. A stop
    with no location ends the name's line with the warning, in the wait's
    type and centred on the name. The line's own box steps aside for the
    tile's grid, which overrides.css lays out. */
-/* The line is no box here, so the name's line, the name or a stop's missing
-   place after it, ends short of the menu button, which the Pickup and
-   Drop-off tiles, opened by a press alone, do not have. */
-.scheduler-route-stops .scheduler-item:has(> .scheduler-item__menu) :is(.scheduler-item__open:not(:has(.scheduler-route-warn)) .scheduler-item__name, .scheduler-item__line > .scheduler-route-warn) {
-  margin-inline-end: calc(var(--scheduler-item-menu) + var(--rux-spacing-03) * 2 - var(--rux-spacing-05));
-}
 .scheduler-route-stops .scheduler-item__line { display: contents; }
 .scheduler-route-stops .scheduler-item__mark { grid-area: 1 / 1; }
 .scheduler-route-stops .scheduler-item__name { grid-area: 1 / 2 / auto / -1; }
@@ -6946,10 +6930,9 @@ html[data-scheduler-takeover] {
 .scheduler-route-stops .scheduler-item__much { grid-area: 2 / 2 / auto / -1; white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* The times line spans the tile as the stop does: the arrival at its start,
    the leave at its end, both kept whole, its figures all one width so the
-   times line up down the list, and between them the wait's length in grey
-   on a hairline that fills the gap, so it reads as the time spent there
-   wherever the two times leave it; the hairline gives way first where the
-   tile is narrow. */
+   times line up down the list, and the wait centred between them in grey,
+   its kind's mark before its length; the wait gives way first, ending in an
+   ellipsis, where the tile is narrow. */
 .scheduler-route-stops .scheduler-item__much:has(> .scheduler-route-times__mid) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -6957,34 +6940,16 @@ html[data-scheduler-takeover] {
   column-gap: var(--rux-spacing-03);
 }
 .scheduler-route-times__mid {
-  display: flex;
-  align-items: center;
-  gap: var(--rux-spacing-03);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
   color: var(--rux-text-secondary);
   font-size: var(--rux-label-01-font-size);
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
-.scheduler-route-times__mid:not(:empty)::before,
-.scheduler-route-times__mid:not(:empty)::after {
-  content: '';
-  flex: 1 1 0;
-  min-inline-size: 0;
-  block-size: 1px;
-  background: var(--rux-border-subtle-02);
-}
-.scheduler-route-stops .scheduler-item__meta {
-  grid-area: 3 / 2 / auto / -1;
-  white-space: nowrap;
-}
-/* Its menu button moves down with the name, by half the line it drops and
-   the gap above it. */
-.scheduler-route-stops .scheduler-item:has(.scheduler-item__meta:empty) > .scheduler-item__menu {
-  inset-block-start: calc(var(--rux-spacing-05) + (1.25rem - var(--scheduler-item-menu)) / 2
-    + (var(--rux-label-01-font-size) * var(--rux-label-01-line-height) + var(--rux-spacing-02)) / 2);
-}
-/* A tile with nothing to say under its times drops that line, and
-   overrides.css centres what is left in the tile's one height. */
-.scheduler-route-stops .scheduler-item__meta:empty { display: none; }
+.scheduler-route-wait__mark { display: inline-flex; margin-inline-end: var(--rux-spacing-02); vertical-align: text-bottom; }
+.scheduler-route-wait__mark > svg { fill: var(--rux-icon-secondary); }
+.scheduler-route-stops .scheduler-item__meta { display: none; }
 /* Over the stops, the notices, and under them the fuel card's line, each gone while empty. */
 .scheduler-route-notes:empty,
 .scheduler-route-fuelcard:empty { display: none; }

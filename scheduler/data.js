@@ -2734,9 +2734,10 @@
       open.addEventListener('pointercancel', up);
     });
   };
+  // `inTile` stands the row on Carbon's layer three, inside a tile, rather than two on the panel.
   const listRow = ({ name, meta, much, tag, lead, title, edit, remove, removeLabel,
-                    open: openRow = edit, openLabel = `Edit ${title}`, editText, removeText, items, context }) => {
-    const li = el('li', 'rux--layer-two scheduler-item');
+                    open: openRow = edit, openLabel = `Edit ${title}`, editText, removeText, items, context, inTile }) => {
+    const li = el('li', `${inTile ? 'rux--layer-three' : 'rux--layer-two'} scheduler-item`);
     const open = el('button', 'rux--tile rux--tile--clickable scheduler-item__open');
     open.type = 'button';
     const top = el('span', 'scheduler-item__line');
@@ -2757,9 +2758,13 @@
       if (held) { held = false; e.preventDefault(); return; }
       openRow(e);
     });
-    if (context && !items) {
+    if (context) {
       li.classList.add('scheduler-item--context');
       li.append(open);
+      if (!items) return li;
+      // A new press starts unheld; a hold that opens the menu marks it.
+      open.addEventListener('pointerdown', () => { held = false; });
+      contextItems(open, items, title, () => { held = true; });
       return li;
     }
     const more = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm rux--menu-button__trigger scheduler-item__menu');
@@ -2774,15 +2779,6 @@
       ? openItemsMenu(more, items, `Actions for ${title}`)
       : openRowMenu(more, { edit, remove, removeLabel, editText, removeText })));
     li.append(open, more);
-    /* A row that also opens its actions by right-click or hold, as a Route
-       stop or a vehicle, keeps the button too, so the actions are in sight;
-       app.css sets it on the name's line. */
-    if (context) {
-      li.classList.add('scheduler-item--context');
-      // A new press starts unheld; a hold that opens the menu marks it.
-      open.addEventListener('pointerdown', () => { held = false; });
-      contextItems(open, items, title, () => { held = true; });
-    }
     return li;
   };
 
@@ -9811,12 +9807,12 @@
             leaveShown ?? (gaps.includes('leave') ? 'Leave time needed' : null)].filter(Boolean).join(' – ') || 'No times';
           const drove = driveWords(st.drive, st.miles);
           const here = located(st);
-          // Under the times, what the wait counts as, overnight where the bus leaves on a later day.
-          const meta = wait ? `${DWELL[st.dwell ?? 'on']}${overnight ? ' overnight' : ''}` : '';
+          // What the wait counts as, overnight where the bus leaves on a later day, for the tooltip.
+          const kind = wait ? `${DWELL[st.dwell ?? 'on']}${overnight ? ' overnight' : ''}` : null;
           const move = by => { r.list.splice(i + by, 0, r.list.splice(i, 1)[0]); touch(); };
           const row = listRow({
-            name, much, meta, lead: String(n), context: true,
-            title: [`Stop ${n}`, name, much, drove ? `${drove} drive` : null, meta,
+            name, much, lead: String(n), context: true, inTile: true,
+            title: [`Stop ${n}`, name, much, drove ? `${drove} drive` : null, kind,
               here ? null : 'No location, so the drive is measured past it'].filter(Boolean).join(' · '),
             edit: () => openStopDialog(i),
             items: [
@@ -9827,7 +9823,7 @@
             ],
           });
           // A stop a draft laid out is marked to check until its window is Done.
-          timesAcross(row, fromPart, wait ? hm(wait) : null, toPart);
+          timesAcross(row, fromPart, wait ? waitPart(st.dwell, hm(wait)) : null, toPart);
           if (st.drafted || st.draftChanged) row.classList.add('scheduler-drafted');
           // No location is about the place, so it ends the name's line.
           if (!here) {
@@ -9858,7 +9854,7 @@
         const endTile = (mark, word, place, empty, from, to, open) => {
           const name = place?.name || place?.address || empty;
           const said = [from, to].map(t => t.words ?? (t.needed ? `${t.needed} needed` : null)).filter(Boolean).join(' · ');
-          const row = listRow({ name, much: said || ' ', meta: '', lead: mark, title: [word, name, said].filter(Boolean).join(' · '), edit: open, context: true });
+          const row = listRow({ name, much: said || ' ', meta: '', lead: mark, title: [word, name, said].filter(Boolean).join(' · '), edit: open, context: true, inTile: true });
           const shown = t => t.words ?? (t.needed ? warnLine(t.needed) : null);
           timesAcross(row, shown(from), null, shown(to));
           return row;
@@ -9883,35 +9879,69 @@
         let daysDrawn = 0;  // so the pickup goes under the first day
         const days = [];
         if (from && to && to > from) for (let d = from; d <= lastRow && days.length < 31; d = dayAfter(d, 1)) days.push(d);
-        /* A day's heading: its name, then the words for times it still
-           needs, which drawTotals fills, and on the first the route's menu. */
+        /* Each day is a tile of its own, as a Details section's fields are,
+           Carbon's layer two on the panel holding its heading, its drives and
+           its stops a layer up: the heading is its name, then the words for
+           times it still needs, which drawTotals fills, and on the first the
+           route's menu. */
         dayHeads = [];
-        const dayHead = name => {
+        let dayBody = null;
+        const dayTile = name => {
+          const li = el('li', 'rux--layer-two scheduler-route-dayset');
+          const tile = el('div', 'rux--tile');
+          const inner = el('div', 'rux--layer-three');
+          dayBody = el('ul', 'scheduler-list-body');
+          dayBody.setAttribute('role', 'list');
           const head = el('li', 'scheduler-route-day');
           head.append(el('span', 'scheduler-panel-section__title scheduler-route-day__name', name),
             el('span', 'scheduler-route-day__times'));
           if (!dayHeads.length) head.appendChild(routeMenu);
           dayHeads.push(head);
-          stopsList.body.appendChild(head);
+          dayBody.appendChild(head);
+          inner.appendChild(dayBody);
+          tile.appendChild(inner);
+          li.appendChild(tile);
+          stopsList.body.appendChild(li);
         };
         const dayName = d => parseISO(d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
         if (days.length > 1) {
           days.forEach((d, n) => {
-            dayHead(`Day ${n + 1} · ${dayName(d)}`);
+            dayTile(`Day ${n + 1} · ${dayName(d)}`);
             const firstDay = !daysDrawn++;
-            if (firstDay) stopsList.body.appendChild(pickupTile());
-            r.list.forEach((st, i) => { if (dayOf(st) === d) stopsList.body.append(...rowFor(st, i, ++num)); });
+            if (firstDay) dayBody.appendChild(pickupTile());
+            r.list.forEach((st, i) => { if (dayOf(st) === d) dayBody.append(...rowFor(st, i, ++num)); });
           });
-          r.list.forEach((st, i) => { if (!days.includes(dayOf(st))) stopsList.body.append(...rowFor(st, i, ++num)); });
+          // A stop dated outside the leg's days keeps its place in the order, at the end of the last.
+          r.list.forEach((st, i) => { if (!days.includes(dayOf(st))) dayBody.append(...rowFor(st, i, ++num)); });
+        /* A wait's length, after a mark for what it counts as: the pause for
+           off duty and the bed, as a bus's sleeper is marked, for the sleeper
+           berth; on duty has none. The mark is named for hover and a screen reader. */
+        const WAIT_MARKS = { off: '#m-pause_circle-fill', sleeper: '#m-airline_seat_flat-fill' };
+        const waitPart = (dwell, length) => {
+          const part = el('span', 'scheduler-route-wait');
+          const mark = WAIT_MARKS[dwell];
+          if (mark) {
+            const icon = svgUse(mark, '16', '0 0 32 32');
+            icon.removeAttribute('aria-hidden');
+            icon.setAttribute('role', 'img');
+            icon.setAttribute('aria-label', DWELL[dwell]);
+            const tip = el('span', 'scheduler-route-wait__mark');
+            tip.title = DWELL[dwell];
+            tip.appendChild(icon);
+            part.appendChild(tip);
+          }
+          part.append(length);
+          return part;
+        };
         } else {
           // A one-day leg is headed by its date alone, and a leg with no date yet by its menu alone.
-          dayHead(from ? dayName(from) : '');
-          stopsList.body.appendChild(pickupTile());
-          r.list.forEach((st, i) => stopsList.body.append(...rowFor(st, i, ++num)));
+          dayTile(from ? dayName(from) : '');
+          dayBody.appendChild(pickupTile());
+          r.list.forEach((st, i) => dayBody.append(...rowFor(st, i, ++num)));
         }
-        // The leg on to the drop-off, from the last stop or, with none, the pickup.
-        if (dropCounts()) stopsList.body.appendChild(dropLine());
-        stopsList.body.appendChild(dropTile());
+        // The leg on to the drop-off, from the last stop or, with none, the pickup, ends the last day.
+        if (dropCounts()) dayBody.appendChild(dropLine());
+        dayBody.appendChild(dropTile());
         if (canList) {
           stopsList.body.appendChild(listAddRow({
             label: 'Add stop', id: 'scheduler-f-stopadd', onClick: () => openStopDialog(null),

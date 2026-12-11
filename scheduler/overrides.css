@@ -289,7 +289,6 @@
     --rux-layout-size-height-sm: var(--rux-layout-size-height-lg);
   }
   /* The menus on a heading, a day, a contact's tile and a row take the md
-  #scheduler-panel-body .scheduler-item--context { --scheduler-item-menu: var(--rux-layout-size-height-md); }
      token, and their reach past the heading's line follows it. */
   #scheduler-panel-body :is(.scheduler-group__head, .scheduler-panel-section__head, .scheduler-route-day) > .rux--btn--icon-only,
   #scheduler-panel-body .scheduler-item__menu {
@@ -836,10 +835,9 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
   padding-inline-end: var(--rux-spacing-09);
   text-align: start;
 }
-/* A row whose actions also open by right-click or hold has its menu button
-   on the name's line alone, so its tile keeps Carbon's own end padding,
-   matching its start. A hold selects no text and raises no iOS callout, so
-   the menu is what it opens. */
+/* A row whose actions open by right-click or hold has no menu button, so
+   its tile keeps Carbon's own end padding, matching its start. A hold selects
+   no text and raises no iOS callout, so the menu is what it opens. */
 .scheduler-item.scheduler-item--context .rux--tile--clickable {
   padding-inline-end: var(--rux-layout-density-padding-inline-local);
   -webkit-touch-callout: none;
@@ -870,13 +868,6 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
   grid-template-columns: auto minmax(0, 1fr) auto;
   column-gap: var(--rux-spacing-03);
   align-items: baseline;
-  /* Every stop tile stands three lines high, the name's, which its 1.25rem
-     mark sets, the times' and the wait's, with what a tile holds centred in
-     it, so one with two lines splits its room evenly above and below them. */
-  align-content: center;
-  min-block-size: calc(2 * var(--rux-layout-density-padding-inline-local, var(--rux-spacing-05)) + 1.25rem
-    + var(--rux-body-compact-01-font-size) * var(--rux-body-compact-01-line-height)
-    + var(--rux-label-01-font-size) * var(--rux-label-01-line-height) + 2 * var(--rux-spacing-02));
 }
 
 /* Carbon sizes a menu to its own default, which cuts a bus and a driver's name

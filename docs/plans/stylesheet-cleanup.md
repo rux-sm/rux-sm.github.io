@@ -41,9 +41,8 @@ does not repeat its tasks.
 - **A theme list is written out where it is used,** since CSS cannot
   name a selector list; a value used more than once is a custom property
   on the theme's own rule, as `--pixel-dark-cut` is.
-- **A file is read in the order of the page.** Design's
-  `rux-overrides.css` keeps one section per theme, after the repairs every
-  theme shares.
+- **`rux-overrides.css` keeps its order.** Moving its rules only for
+  tidiness risks changing which rule wins on hover or focus.
 
 ## Questions
 
@@ -51,9 +50,8 @@ None open.
 
 ## Tasks
 
-- [ ] Gather each Scheduler component's rules in `scheduler/app.css` into
-  one place: the trip bar is written in six places, the bus head in four,
-  the roster's name in three.
-- [ ] Reorder `rux-overrides.css` into the shared repairs, then one
-  section per theme, as its opening says, checking hover, focus and open
-  states as well as the snapshot, since order decides ties there.
+- [ ] Once no other session has `scheduler/app.css` open, gather each
+  Scheduler component's rules in it into one place, checking hover,
+  selection and live bars by hand as well as the snapshot: the trip bar
+  is written in six places, the bus head in four, the roster's name in
+  three.

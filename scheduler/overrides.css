@@ -285,7 +285,7 @@
     block-size: var(--rux-layout-size-height-lg);
     inline-size: var(--rux-layout-size-height-lg);
   }
-  #scheduler-panel-body .rux--tabs {
+  #scheduler-panel-switch .rux--tabs {
     --rux-layout-size-height-sm: var(--rux-layout-size-height-lg);
   }
   /* The menus on a heading, a day, a contact's tile and a row take the md
@@ -402,28 +402,29 @@
    the trip between the head and the content, so each part is given its own
    row, and a hidden one leaves an empty row rather than taking the content's
    height. */
-#scheduler-panel { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+#scheduler-panel { grid-template-rows: auto auto auto minmax(0, 1fr) auto; }
 #scheduler-panel > .rux--side-panel__header { grid-row: 1; }
 #scheduler-presence-note { grid-row: 2; }
-#scheduler-panel-body { grid-row: 3; }
-#scheduler-panel > .rux--side-panel__actions-container { grid-row: 4; }
+#scheduler-panel-switch { grid-row: 3; }
+#scheduler-panel-body { grid-row: 4; }
+#scheduler-panel > .rux--side-panel__actions-container { grid-row: 5; }
 
 /* The tabs take `spacing-01` inline padding in place of `spacing-05`, so all
    five fit the editor on a 375px phone without scrolling, and the list fills
    the strip so its tabs run to the panel's edge. Every tab takes an equal share of it, from a zero basis where
    Carbon grows each from its word, and its word is centred in it. */
-#scheduler-panel-body .rux--tabs__nav-item {
+#scheduler-panel-switch .rux--tabs__nav-item {
   flex: 1 1 0;
 }
-#scheduler-panel-body .rux--tabs__nav-link {
+#scheduler-panel-switch .rux--tabs__nav-link {
   padding-inline: var(--rux-spacing-01);
   justify-content: center;
   text-align: center;
 }
-#scheduler-panel-body .rux--tabs__nav-item-label-wrapper {
+#scheduler-panel-switch .rux--tabs__nav-item-label-wrapper {
   justify-content: center;
 }
-#scheduler-panel-body .rux--tab--list {
+#scheduler-panel-switch .rux--tab--list {
   flex: 1 1 auto;
 }
 /* THE TAB ROW IS THE BOARD'S DAY BAND: the tabs stand clear on the strip's
@@ -431,17 +432,17 @@
    one, both of which Carbon draws as the tab's shadow, and the tab you are
    on wears today's mark, `--scheduler-today-fill`, as the day you are on does.
    Carbon's hover still lights a tab under the pointer. */
-#scheduler-panel-body .rux--tabs--contained .rux--tabs__nav-item {
+#scheduler-panel-switch .rux--tabs--contained .rux--tabs__nav-item {
   box-shadow: none;
 }
-#scheduler-panel-body .rux--tabs--contained .rux--tabs__nav-item:not(.rux--tabs__nav-item--selected, :hover) {
+#scheduler-panel-switch .rux--tabs--contained .rux--tabs__nav-item:not(.rux--tabs__nav-item--selected, :hover) {
   background-color: transparent;
 }
-#scheduler-panel-body .rux--tabs--contained .rux--tabs__nav-item.rux--tabs__nav-item--selected {
+#scheduler-panel-switch .rux--tabs--contained .rux--tabs__nav-item.rux--tabs__nav-item--selected {
   box-shadow: none;
   background-color: var(--scheduler-today-fill);
 }
-#scheduler-panel-body .rux--tabs--contained .rux--tabs__nav-item--selected .rux--tabs__nav-item-label {
+#scheduler-panel-switch .rux--tabs--contained .rux--tabs__nav-item--selected .rux--tabs__nav-item-label {
   color: var(--scheduler-today-ink);
 }
 /* The week picker's input is never seen: the week label is its trigger, and
@@ -458,32 +459,26 @@
    above the box beside it; stacked from the top, both sit under their labels. */
 .rux--date-picker--range .rux--date-picker-container { justify-content: flex-start; }
 
-/* The tab strip sticks under the panel's sticky header while the form
-   scrolls, as Design's `frame-sticky`, and is glass as the day band is: the
-   band's surface, and once fields pass under it Design's `frame-translucent`
-   over a blur of them, with its shadow. A split trip's leg switch is in the
-   same sticky row, over the strip. Its z-index holds fields under it, while
-   the date picker's calendar still opens over it. Negative margins run it
-   edge to edge across `__inner-content`'s padding. The strip is the tabs'
-   own height, the size class's, and no more, so it stands 2rem as the day
-   band beside it does. */
-#scheduler-panel-body .scheduler-panel-switch {
-  z-index: 3;
+/* The tab strip stands between the head and the form that scrolls, as the
+   board's day band stands over its grid, and is glass as the band is: the
+   band's surface, and once the form is scrolled Design's `frame-translucent`
+   with its shadow over the fields' top edge. The strip is the tabs' own
+   height, the size class's, and no more, so it stands 2rem as the day band
+   beside it does. */
+#scheduler-panel-switch {
   --frame-translucent-color: var(--scheduler-band-surface);
-  margin-inline: calc(-1 * var(--rux-spacing-05));
 }
-#scheduler-panel-body .rux--tabs {
+#scheduler-panel-switch .rux--tabs {
   block-size: var(--rux-layout-size-height);
   max-block-size: none;
 }
-/* The band's surface is the row's, behind the leg switch and the tabs, whose
+/* The band's surface is the row's, behind the tabs and the leg tags, whose
    unselected tabs are clear over it. `:where` keeps it under Design's
-   `frame-translucent`, which turns it to glass once the row is stuck. */
-:where(#scheduler-panel-body) .scheduler-panel-switch { background-color: var(--scheduler-band-surface); }
+   `frame-translucent`, which takes over once the form is scrolled. */
+:where(#scheduler-panel-switch) { background-color: var(--scheduler-band-surface); }
 /* The leg tags are Carbon's large selectable tag, filled as Games' Show
    row is: one not pressed stands on Design's translucent layer with no line
-   round it, so the band under the tabs, and its glass once stuck, shows
-   through; the pressed one is Carbon's, the inverse fill. */
+   round it, so the band under the tabs shows through; the pressed one is Carbon's, the inverse fill. */
 .scheduler-panel-legs .rux--tag--selectable:not(.rux--tag--selectable-selected) { border-color: transparent; background-color: var(--rux-layer-translucent); }
 .scheduler-panel-legs .rux--tag--selectable:not(.rux--tag--selectable-selected):hover { background-color: var(--rux-layer-translucent-hover); }
 /* The tab opens 16px under the strip, inside its own box, so a focus ring

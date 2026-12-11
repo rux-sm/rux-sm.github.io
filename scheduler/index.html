@@ -702,9 +702,49 @@
            behind this panel and are not read aloud. A status region, so it is
            announced when somebody arrives rather than only being visible. -->
       <p class="scheduler-presence-note" id="scheduler-presence-note" role="status" hidden></p>
-      <!-- Tabs, with the panels as siblings of .rux--tabs, as
-           components-tabs--default places them; js/tabs.js drives the arrow
-           keys. -->
+      <!-- THE TABS AND THE LEG SWITCH stand above the form that scrolls, as
+           the board's day band stands above its grid, so the scrollbar starts
+           under them and the leg being edited stays named. Design's
+           `frame-sticky` with `data-frame-sticky-for` gives the row its fill
+           and shadow once the form is scrolled under it. The tabs control
+           the panels inside the body through aria-controls, which is how
+           js/tabs.js finds them. -->
+      <div class="scheduler-panel-switch frame-sticky frame-translucent" id="scheduler-panel-switch" data-frame-sticky-for="scheduler-panel-body">
+      <!-- Contained tabs, 32px like the roster's Priority row and the week's
+           day row beside them, on the same glass band, the selected one
+           marked as today is. Billing's inner tabs stay line tabs, as
+           Carbon nests them. -->
+      <div class="rux--tabs rux--tabs--contained rux--layout--size-sm">
+        <button type="button" class="rux--tab--overflow-nav-button rux--tab--overflow-nav-button--previous rux--tab--overflow-nav-button--hidden" aria-hidden="true" tabindex="-1"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-keyboard_arrow_left"/></svg></button>
+        <div class="rux--tab--list" role="tablist" aria-label="Trip">
+          <button id="scheduler-tab-details" class="rux--tabs__nav-item rux--tabs__nav-link rux--tabs__nav-item--selected" role="tab" type="button" aria-selected="true" aria-controls="scheduler-panel-details" tabindex="0">
+            <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Details</span></div>
+          </button>
+          <button id="scheduler-tab-route" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="scheduler-panel-route" tabindex="-1">
+            <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Route</span></div>
+          </button>
+          <!-- Assign before Billing, the order the work goes in: a bus is
+               found before the trip is priced. -->
+          <button id="scheduler-tab-fleet" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="scheduler-panel-fleet" tabindex="-1">
+            <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Assign</span></div>
+          </button>
+          <button id="scheduler-tab-billing" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="scheduler-panel-billing" tabindex="-1">
+            <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Billing</span></div>
+          </button>
+          <button id="scheduler-tab-files" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="scheduler-panel-files" tabindex="-1">
+            <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Files</span></div>
+          </button>
+        </div>
+        <button type="button" class="rux--tab--overflow-nav-button rux--tab--overflow-nav-button--next rux--tab--overflow-nav-button--hidden" aria-hidden="true" tabindex="-1"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-keyboard_arrow_right"/></svg></button>
+      </div>
+      <!-- A TRIP'S LEGS, under the tabs and shown only on a trip of more
+           than one, so the tabs stand at the same height on every trip.
+           Choosing another opens the editor on that leg, as pressing its
+           bar does, so the Details tab's dates and type, the Route and
+           Assign tabs and the trip contacts are the leg's; data.js fills
+           it with each leg's name and day. -->
+      <div class="scheduler-panel-legs" id="scheduler-panel-legs" role="group" aria-label="Legs" hidden></div>
+      </div>
       <!-- size-md sets the height every control inside inherits, so the form's
            fields are Carbon's 40px, the height of the board's bars and the
            list pages' toolbars. The action bar below is outside this, and
@@ -729,45 +769,6 @@
               <button type="button" class="rux--actionable-notification__action-button rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm" id="scheduler-panel-bring-back">Bring back</button>
             </div>
           </div>
-        </div>
-        <!-- The tabs and the leg switch stick together, as Design's
-             `frame-sticky`, so the leg being edited stays named while the
-             form scrolls. -->
-        <div class="scheduler-panel-switch frame-sticky frame-translucent">
-        <!-- Contained tabs, 32px like the roster's Priority row and the week's
-             day row beside them, on the same glass band, the selected one
-             marked as today is. Billing's inner tabs stay line tabs, as
-             Carbon nests them. -->
-        <div class="rux--tabs rux--tabs--contained rux--layout--size-sm">
-          <button type="button" class="rux--tab--overflow-nav-button rux--tab--overflow-nav-button--previous rux--tab--overflow-nav-button--hidden" aria-hidden="true" tabindex="-1"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-keyboard_arrow_left"/></svg></button>
-          <div class="rux--tab--list" role="tablist" aria-label="Trip">
-            <button id="scheduler-tab-details" class="rux--tabs__nav-item rux--tabs__nav-link rux--tabs__nav-item--selected" role="tab" type="button" aria-selected="true" aria-controls="scheduler-panel-details" tabindex="0">
-              <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Details</span></div>
-            </button>
-            <button id="scheduler-tab-route" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="scheduler-panel-route" tabindex="-1">
-              <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Route</span></div>
-            </button>
-            <!-- Assign before Billing, the order the work goes in: a bus is
-                 found before the trip is priced. -->
-            <button id="scheduler-tab-fleet" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="scheduler-panel-fleet" tabindex="-1">
-              <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Assign</span></div>
-            </button>
-            <button id="scheduler-tab-billing" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="scheduler-panel-billing" tabindex="-1">
-              <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Billing</span></div>
-            </button>
-            <button id="scheduler-tab-files" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="scheduler-panel-files" tabindex="-1">
-              <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Files</span></div>
-            </button>
-          </div>
-          <button type="button" class="rux--tab--overflow-nav-button rux--tab--overflow-nav-button--next rux--tab--overflow-nav-button--hidden" aria-hidden="true" tabindex="-1"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-keyboard_arrow_right"/></svg></button>
-        </div>
-        <!-- A TRIP'S LEGS, under the tabs and shown only on a trip of more
-             than one, so the tabs stand at the same height on every trip.
-             Choosing another opens the editor on that leg, as pressing its
-             bar does, so the Details tab's dates and type, the Route and
-             Assign tabs and the trip contacts are the leg's; data.js fills
-             it with each leg's name and day. -->
-        <div class="scheduler-panel-legs" id="scheduler-panel-legs" role="group" aria-label="Legs" hidden></div>
         </div>
         <div class="rux--tab-content" role="tabpanel" id="scheduler-panel-details" aria-labelledby="scheduler-tab-details" tabindex="0"></div>
         <div class="rux--tab-content" role="tabpanel" id="scheduler-panel-route" aria-labelledby="scheduler-tab-route" tabindex="0" hidden></div>

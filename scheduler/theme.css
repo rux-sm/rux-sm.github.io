@@ -640,10 +640,10 @@
 :is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--data-table td :is(.scheduler-bus-type, .scheduler-bus-equipment-marks) {
   margin-block: -1px;
 }
-/* Ant's tab is 46px (Design's rux-overrides.css), so the editor's sticky
+/* Ant's tab is 46px (Design's rux-overrides.css), so the editor's tab
    strip, which overrides.css sizes from the control height, takes the tab's
    height in its place. */
-[data-theme="ant-dark"] #scheduler-panel-body .rux--tabs {
+[data-theme="ant-dark"] #scheduler-panel-switch .rux--tabs {
   block-size: 2.875rem;
 }
 /* GEIST'S, ANT'S AND APPLE'S TABS ARE AS WIDE AS THEIR WORDS in Design, 24px
@@ -651,10 +651,10 @@
    them instead, so all five stay in view on a phone, and a tab scrolled out
    of sight is one nobody opens. The gap and the list's inset Design gives these themes
    are taken back, so each share is a fifth. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) #scheduler-panel-body .rux--tabs__nav-link {
+:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) #scheduler-panel-switch .rux--tabs__nav-link {
   margin-inline-start: 0;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) #scheduler-panel-body .rux--tab--list {
+:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="ant-dark"], [data-theme^="apple-"]) #scheduler-panel-switch .rux--tab--list {
   padding-inline-start: 0;
 }
 /* A button's inset is 9px and its border here, where Carbon's is 15px, so

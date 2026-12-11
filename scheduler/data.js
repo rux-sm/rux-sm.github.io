@@ -4460,7 +4460,7 @@
           : twoWaySplit(trip) ? fileLegName(trip, place.legId).toLowerCase() : fileLegName(trip, place.legId)}`,
       run: () => moveFrom(trip, doc, place),
     })) : [];
-    // Read the PO, itinerary or contract, for someone with a Claude key, to fill the editor from the file again.
+    // Read the PO, itinerary, contract or invoice, for someone with a Claude key, to fill the editor from the file again.
     const paper = PAPERS[doc.label];
     const reads = paper && readerKnown ? [{ label: `Read the ${paper.name}`, run: () => readFile(trip.id, doc) }] : [];
     const li = listRow({
@@ -18349,18 +18349,21 @@
     return true;
   }
 
-  /* READING A PO, AN ITINERARY OR A CONTRACT, by the trip-file-reader Edge Function
-     with the reader's own Claude key or else the company's, both linked in
-     Settings. Uploading one reads it at once for someone with a key, and Read
-     on the file's menu reads one again. What it found is laid in as a
-     draft's fields are, marked to check, and only Save writes it: a PO on
-     Billing, with a note where its customer is not the trip's; a contract
-     the customer signed as Billing's Contract signed row, with who signed
-     and when, and one not signed as a note saying so; and an
-     itinerary on the Route tab of the leg and route it was handed, its stops
-     replacing the leg's after the editor asks. A paper uploaded where its trip
-     is not open, as from the bar menu, opens the trip on that tab. A new
-     trip's files go up with its first Save and are not read; Read reads one. */
+  /* READING A PO, AN ITINERARY, A CONTRACT OR AN INVOICE, by the
+     trip-file-reader Edge Function with the reader's own Claude key or else
+     the company's, both linked in Settings. Uploading one reads it at once
+     for someone with a key, and Read on the file's menu reads one again.
+     What it found is laid in as a draft's fields are, marked to check, and
+     only Save writes it: a PO on Billing, with a note where its customer is
+     not the trip's; a contract the customer signed as Billing's Contract
+     signed row, with who signed and when, and one not signed as a note
+     saying so; an invoice as an invoice recorded by hand, or only compared
+     where the trip's invoice is in QuickBooks; and an itinerary on the Route
+     tab of the leg and route it was handed, its stops replacing the leg's
+     after the editor asks. A paper uploaded where its trip is not open, as
+     from the bar menu, opens the trip on that tab. A new trip's files go up
+     with its first Save, and only the first fills the trip, as a request;
+     Read reads one once it is saved. */
   const PAPERS = {
     PO: { name: 'PO', tab: 'billing', lay: answer => layPoReading(answer),
       done: ['The PO is filled in', 'Check the marked fields on Billing, then Save.'] },
@@ -18368,6 +18371,8 @@
       done: ['The route is filled in', 'Check the marked stops and times on Route, then Save.'] },
     Contract: { name: 'contract', tab: 'billing', lay: answer => layContractReading(answer),
       done: ['The contract is read', 'Check Contract signed on Billing, then Save.'] },
+    Invoice: { name: 'invoice', tab: 'billing', lay: answer => layInvoiceReading(answer),
+      done: ['The invoice is read', 'Check Invoices on Billing, then Save.'] },
   };
   const READ_FAILED = {
     'no-key': () => ['No Claude key is linked', 'Link one in Settings, on the Office tab.'],
@@ -18427,6 +18432,55 @@
     }
     const { ref, amount } = answer.purchase_order;
     if (!ref && amount == null) result.said.push('No PO number or amount was found on it. Type them by hand.');
+    draftNotice(answer.notes, result, false, document.getElementById('scheduler-panel-billing'));
+  }
+
+  /* An invoice's reading onto Billing's Invoices, with the notice above it.
+     A QuickBooks invoice on the trip is the record, so the reading fills
+     nothing and says where the paper is not it. Otherwise it fills the
+     invoice recorded by hand with its number, else the first with none,
+     else a new one, and says a total that is not the quoted price or a
+     customer who is not the trip's. */
+  async function layInvoiceReading(answer) {
+    const result = await applyDraft({}, true);
+    const { said } = result;
+    const { number, date, amount } = answer.invoice;
+    const books = activeQuickBooksInvoice();
+    if (books) {
+      if (number && books.number && folded(number) !== folded(books.number)) {
+        said.push(`This is invoice ${number}, and the trip's QuickBooks invoice is ${books.number}. Nothing was filled in. Check whether it is a second invoice.`);
+      } else {
+        said.push("The trip's invoice is in QuickBooks, so nothing was filled in.");
+        if (amount != null && books.amount != null && round2(amount) !== round2(Number(books.amount))) {
+          said.push(`The paper bills ${usdCents(amount)}, and QuickBooks has ${usdCents(Number(books.amount))}. Check which is right.`);
+        }
+        if (date && books.date && date !== books.date) {
+          said.push(`The paper is dated ${legDay(date)}, and QuickBooks has ${legDay(books.date)}. It may be an older copy.`);
+        }
+      }
+    } else if (!stepOn('invoiced')) {
+      said.push('This trip does not keep invoices on Billing, so nothing was filled in.');
+    } else if (number || amount != null) {
+      const row = (number && invPending.find(r => !r.qb_id && folded(r.number) === folded(number)))
+        || invPending.find(r => !r.qb_id && !r.number);
+      const fill = { drafted: true };
+      if (number) fill.number = number;
+      if (date) fill.date = date;
+      if (amount != null) fill.amount = money(String(amount));
+      if (row) Object.assign(row, fill);
+      else invPending.push({ number: null, amount: null, date: null, ...fill });
+      redrawInvoices();
+      refreshDirty();
+      const { price } = billingNow();
+      if (fill.amount != null && price > 0 && round2(fill.amount) !== round2(price)) {
+        said.push(`The invoice is for ${usdCents(fill.amount)} and the quoted price is ${usdCents(price)}. Check which is right.`);
+      }
+    }
+    const onTrip = document.getElementById(DRAFT_CONTROLS.customer?.id)?.value.trim();
+    if (answer.customer && onTrip && !namesAgree(answer.customer, onTrip)) {
+      said.push(`The invoice bills ${answer.customer}, and this trip's customer is ${onTrip}. Check it is this trip's invoice.`);
+    }
+    if (!number && amount == null) said.push('No invoice number or total was found on it. Type them by hand.');
     draftNotice(answer.notes, result, false, document.getElementById('scheduler-panel-billing'));
   }
 

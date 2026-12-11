@@ -110,7 +110,9 @@ export type RequestRead = {
   stops: { name: string; address: string; date: string; arrive: string; leave: string }[]
   passengers: number; buses: number; wheelchair: boolean; notes: string
 }
-export type Kind = 'po' | 'itinerary' | 'contract' | 'certificate' | 'medical' | 'licence' | 'request'
+// What an invoice reading answers: the company's own invoice to its customer.
+export type InvoiceRead = { number: string | null; date: string | null; amount: number | null; customer: string | null; notes: string | null }
+export type Kind = 'po' | 'itinerary' | 'contract' | 'invoice' | 'certificate' | 'medical' | 'licence' | 'request'
 // The most of a pasted request that is read.
 export const MAX_WORDS = 20_000
 // The office's own papers a reading takes, named by the page from what their kind does.
@@ -118,7 +120,7 @@ export const PAPER_KINDS = new Set<Kind>(['certificate', 'medical', 'licence'])
 // The endorsements the driver profile keeps.
 const ENDORSEMENTS = ['P', 'S', 'H', 'N', 'T', 'X']
 // The papers a reading takes, by their Files tab label.
-export const KINDS: Record<string, Kind> = { PO: 'po', Itinerary: 'itinerary', Contract: 'contract' }
+export const KINDS: Record<string, Kind> = { PO: 'po', Itinerary: 'itinerary', Contract: 'contract', Invoice: 'invoice' }
 // A reading, or why there is none: the key refused, no credit left on it,
 // the API declined the paper, its answer could not be read, or not reached.
 export type Read = { ok: unknown } | { error: 'key-refused' | 'no-credit' | 'declined' | 'unreadable' | 'unavailable' }
@@ -216,6 +218,17 @@ export function cleanPo(read: PoRead) {
   const date = day(read.date)
   return {
     purchase_order: { ref: words(read.ref, 100), date, amount },
+    customer: words(read.customer, 200),
+    notes: words(read.notes, 500),
+  }
+}
+
+// An invoice kept to an invoice row's shape, `{ number, date, amount }`, with whom it bills.
+export function cleanInvoice(read: InvoiceRead) {
+  const amount = typeof read.amount === 'number' && Number.isFinite(read.amount) && read.amount >= 0
+    ? Math.round(read.amount * 100) / 100 : null
+  return {
+    invoice: { number: words(read.number, 60), date: day(read.date), amount },
     customer: words(read.customer, 200),
     notes: words(read.notes, 500),
   }
@@ -408,7 +421,8 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       const read = await deps.read(key.api_key, kind, { bytes: doc.bytes, type: 'application/pdf' })
       if ('error' in read) return reply(read.error === 'unavailable' ? 502 : 400, { error: read.error })
       return reply(200, kind === 'po' ? cleanPo(read.ok as PoRead)
-        : kind === 'itinerary' ? cleanItinerary(read.ok as ItineraryRead) : cleanContract(read.ok as ContractRead))
+        : kind === 'invoice' ? cleanInvoice(read.ok as InvoiceRead)
+          : kind === 'itinerary' ? cleanItinerary(read.ok as ItineraryRead) : cleanContract(read.ok as ContractRead))
     }
 
     if (body.action === 'read-paper') {

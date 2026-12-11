@@ -21,7 +21,7 @@ process.removeAllListeners('warning');
 const scratch = mkdtempSync(join(tmpdir(), 'check-trip-file-reader-'));
 const file = join(scratch, 'handler.mjs');
 writeFileSync(file, stripTypeScriptTypes(readFileSync(new URL('../trip-file-reader/handler.ts', import.meta.url), 'utf8')));
-const { cleanCertificate, cleanContract, cleanItinerary, cleanLicence, cleanMedical, cleanPo, cleanRequest, handle, isPdf, isType, keyFor, statusOf } = await import(pathToFileURL(file).href);
+const { cleanCertificate, cleanContract, cleanInvoice, cleanItinerary, cleanLicence, cleanMedical, cleanPo, cleanRequest, handle, isPdf, isType, keyFor, statusOf } = await import(pathToFileURL(file).href);
 rmSync(scratch, { recursive: true, force: true });
 
 let failed = 0;
@@ -37,20 +37,23 @@ const OTHER = 'sk-ant-test-other-key-1111-wxyz';
 const AT = '2026-12-10T15:00:00.000Z';
 
 // A stand-in table, caller and Claude API.
-// Invented stored files: a PO, an itinerary, an invoice and a PO that is not a PDF.
+// Invented stored files: a PO, an itinerary, an invoice, a hotel confirmation, a contract and a PO that is not a PDF.
 const PO_ID = '11111111-1111-4111-8111-111111111111';
 const ITIN_ID = '22222222-2222-4222-8222-222222222222';
 const PNG_ID = '33333333-3333-4333-8333-333333333333';
 const INVOICE_ID = '55555555-5555-4555-8555-555555555555';
+const HOTEL_ID = '77777777-7777-4777-8777-777777777777';
 const CONTRACT_ID = '66666666-6666-4666-8666-666666666666';
 const PDF = new TextEncoder().encode('%PDF-1.7 an invented PO');
 const FILES = {
   [PO_ID]: { label: 'PO', bytes: PDF },
   [ITIN_ID]: { label: 'Itinerary', bytes: PDF },
   [INVOICE_ID]: { label: 'Invoice', bytes: PDF },
+  [HOTEL_ID]: { label: 'Hotel confirmation', bytes: PDF },
   [CONTRACT_ID]: { label: 'Contract', bytes: PDF },
   [PNG_ID]: { label: 'PO', bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a]) },
 };
+const BILLED = { number: ' 15831 ', date: '2026-12-01', amount: 1400.004, customer: 'Example ISD', notes: null };
 const READ = { ref: ' PO-2026-0412 ', date: '2026-11-02', amount: 1705.004, customer: 'Example Independent School District', notes: null };
 // An invented two-day itinerary, with a night at a hotel and parts the answer must drop.
 const TRIP = {
@@ -87,7 +90,7 @@ const ASKED = {
 };
 const SIGNED = { signed: true, signed_on: '2026-02-20', signed_by: ' Pat Example ', trip_day: '2026-03-06', total: 2275.004, notes: '' };
 
-function world({ staff = { id: 'staff-a', name: 'Pat Example' }, verdict = () => 'ok', reading = (key, kind) => ({ ok: { po: READ, itinerary: TRIP, contract: SIGNED, certificate: CERT, medical: MED, licence: LIC, request: ASKED }[kind] }) } = {}) {
+function world({ staff = { id: 'staff-a', name: 'Pat Example' }, verdict = () => 'ok', reading = (key, kind) => ({ ok: { po: READ, itinerary: TRIP, contract: SIGNED, invoice: BILLED, certificate: CERT, medical: MED, licence: LIC, request: ASKED }[kind] }) } = {}) {
   const rows = [];
   const checked = [];
   const reads = [];
@@ -189,8 +192,10 @@ console.log('\n── trip-file-reader');
   await ask(w, { action: 'link', scope: 'me', key: OTHER });
   await ask(w, { action: 'read', document: PO_ID });
   expect('a person with their own key reads with it', w.reads.at(-1), OTHER);
-  expect('an invoice is not read', [(await ask(w, { action: 'read', document: INVOICE_ID })).body, w.reads.length], [{ error: 'kind' }, 2]);
+  expect('a hotel confirmation is not read', [(await ask(w, { action: 'read', document: HOTEL_ID })).body, w.reads.length], [{ error: 'kind' }, 2]);
   expect('a file that is not a PDF is not sent', [(await ask(w, { action: 'read', document: PNG_ID })).body, w.reads.length], [{ error: 'not-pdf' }, 2]);
+  expect('an invoice is read into an invoice row', (await ask(w, { action: 'read', document: INVOICE_ID })).body,
+    { invoice: { number: '15831', date: '2026-12-01', amount: 1400 }, customer: 'Example ISD', notes: null });
   expect('an itinerary is read as one', (await ask(w, { action: 'read', document: ITIN_ID })).body, {
     fields: {
       departure_time: '05:30', return_time: '19:30', passengers: 48,
@@ -217,6 +222,8 @@ for (const [error, status] of [['key-refused', 400], ['no-credit', 400], ['decli
   expect(`a reading that comes back ${error} says so`, [got.status, got.body], [status, { error }]);
 }
 
+expect('an invoice with no total and an odd day keeps neither', cleanInvoice({ ...BILLED, amount: -1, date: '12/01/2026' }).invoice,
+  { number: '15831', date: null, amount: null });
 expect('a day that is not one is left out', cleanPo({ ...READ, date: '11/02/2026' }).purchase_order.date, null);
 expect('a day that cannot be is left out', cleanPo({ ...READ, date: '2026-13-45' }).purchase_order.date, null);
 expect('an amount below zero is left out', cleanPo({ ...READ, amount: -5 }).purchase_order.amount, null);

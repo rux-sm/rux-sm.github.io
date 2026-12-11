@@ -445,7 +445,7 @@ nothing, and keeps it in `claude_connections` in place of the one for that
 scope only when the API takes it, else answers `refused`, `no-model`,
 `key-shape` or `unavailable`; `remove` takes the key for that scope away; and
 `read` takes a `trip_documents` id, fetches the file as the caller, and sends
-a PO, an itinerary or a contract to the Claude API with the caller's own key or else the
+a PO, an itinerary, a contract or an invoice to the Claude API with the caller's own key or else the
 company's, in a fixed answer shape for each with the API's own fallback
 model. A PO answers its `purchase_order` `{ ref, date, amount }`, the
 `customer` it is made out to and `notes`; an itinerary answers `fields` in a
@@ -454,7 +454,8 @@ draft's shape (`departure_time`, `return_time`, `passengers`,
 the group is let off elsewhere, each `{ name, address }`, and `notes`; a
 contract answers whether it is `signed`, its `contract` `{ signed_on,
 signed_by }` when it is, the trip's first `day` and `total` it agrees to, and
-`notes`. `read-paper` takes a file the Documents page's form has picked and
+`notes`; an invoice answers its `invoice` `{ number, date, amount }`, the
+`customer` it bills and `notes`. `read-paper` takes a file the Documents page's form has picked and
 not saved, as base64 in the body, a PDF up to 32 MB or a JPEG or PNG up to
 5 MB, with the `paper` it is: a `certificate`, sent with the names of its
 kind's `parts`, answers its `holder`, the `insured` and each of those parts

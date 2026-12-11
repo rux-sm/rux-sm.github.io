@@ -53,6 +53,33 @@ const PO_ASK = [
   'on, such as which of several dates you took, approval dates or history, addresses, the date format, or anything already in the fields.',
 ].join('\n')
 
+// What an invoice reading answers, each part null where the paper does not say.
+const INVOICE_SHAPE = jsonSchemaOutputFormat({
+  type: 'object',
+  properties: {
+    number: { type: ['string', 'null'] },
+    date: { type: ['string', 'null'] },
+    amount: { type: ['number', 'null'] },
+    customer: { type: ['string', 'null'] },
+    notes: { type: ['string', 'null'] },
+  },
+  required: ['number', 'date', 'amount', 'customer', 'notes'],
+  additionalProperties: false,
+} as const)
+
+const INVOICE_ASK = [
+  'This PDF is an invoice a charter bus company sent its customer for a trip.',
+  'Answer from the paper alone, and use null for anything it does not show; never guess.',
+  'number: the invoice number exactly as printed.',
+  'date: the day the invoice is dated, as YYYY-MM-DD. Dates on these papers are written month first, as in the US.',
+  'amount: the invoice total, in dollars, as a number: the whole amount billed, before any payment or balance line.',
+  'customer: the organization or person it bills, as printed.',
+  'notes: the office reads this beside the filled-in fields before saving them, so it is for what they must act on, or null.',
+  'Write a note only where the paper changes what the office would record: it shows a payment or balance due different from',
+  'its total, it bills more than one trip, or a number you filled in is hard to read. Say it in one short plain sentence.',
+  'Leave out terms, addresses, the date format, or anything already in the fields.',
+].join('\n')
+
 /* What an itinerary reading answers, each part empty where the paper does
    not say: an empty string, a headcount of 0 or an empty list. The API takes
    at most 16 parts that may be null, which a list of stops passes, so none is. */
@@ -269,6 +296,7 @@ const ASKS = {
   po: { ask: PO_ASK, shape: PO_SHAPE },
   itinerary: { ask: ITINERARY_ASK, shape: ITINERARY_SHAPE },
   contract: { ask: CONTRACT_ASK, shape: CONTRACT_SHAPE },
+  invoice: { ask: INVOICE_ASK, shape: INVOICE_SHAPE },
   certificate: { ask: '', shape: CERTIFICATE_SHAPE },
   medical: { ask: MEDICAL_ASK, shape: MEDICAL_SHAPE },
   licence: { ask: LICENCE_ASK, shape: LICENCE_SHAPE },

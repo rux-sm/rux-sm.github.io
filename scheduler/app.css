@@ -2734,7 +2734,8 @@ button.scheduler-row-head__num:focus { outline: none; }
    end of the trip's first day, however many days the bar runs, so down a
    week the tags line up; the row itself is not narrowed, so the name still
    gives way across the whole bar. Its fill deepens under the pointer, open
-   or focused, as a pressed mark's does. */
+   or focused, as a pressed mark's does. Its count is a Carbon tag's
+   label-01, regular as the leg's tags' words are, not the row's semibold. */
 .scheduler-bar .scheduler-bar__alert {
   --scheduler-mark-fill: color-mix(in srgb, var(--scheduler-ink-strong) 32%, transparent);
   flex: none;
@@ -2751,6 +2752,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   color: var(--scheduler-ink-strong);
   font: inherit;
   font-size: var(--rux-label-01-font-size);
+  font-weight: var(--rux-label-01-font-weight);
   line-height: var(--rux-label-01-line-height);
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
@@ -2763,7 +2765,8 @@ button.scheduler-row-head__num:focus { outline: none; }
    then the newest update's age as the update row says it, 2px after it;
    8px before the alert. The glyph sits concentric with the pill's start,
    so with no update the pill is a circle its height round the glyph, and
-   the age stands 5px clear of the rounded end, as the alert's count does. */
+   the age stands 5px clear of the rounded end, as the alert's count does,
+   in the same regular label-01. */
 .scheduler-bar .scheduler-bar__chat--tag {
   --scheduler-mark-fill: color-mix(in srgb, var(--scheduler-ink-strong) 32%, transparent);
   box-sizing: border-box;
@@ -2777,6 +2780,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   background-color: color-mix(in srgb, var(--scheduler-ink-strong) 20%, transparent);
   font: inherit;
   font-size: var(--rux-label-01-font-size);
+  font-weight: var(--rux-label-01-font-weight);
   line-height: var(--rux-label-01-line-height);
   letter-spacing: var(--rux-label-01-letter-spacing);
 }

@@ -527,6 +527,15 @@
     if (row.due_on && !/^\d{4}-\d{2}-\d{2}$/.test(row.due_on)) delete row.due_on;
     if (!row.body) return;
     pressed.disabled = true;
+    // A button pressed before, here or on another page, finds its open task.
+    let open = client.from('to_dos').select('id').is('closed_at', null).eq('body', row.body).limit(1);
+    open = row.trip_id ? open.eq('trip_id', row.trip_id) : open.is('trip_id', null);
+    const { data: already } = await open;
+    if (already?.length) {
+      pressed.textContent = 'Added to Tasks';
+      window.SchedulerToast?.toast('info', 'Already in Tasks', row.body);
+      return;
+    }
     const { error } = await client.from('to_dos').insert(row);
     if (error) {
       pressed.disabled = false;

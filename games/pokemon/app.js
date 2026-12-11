@@ -691,7 +691,7 @@
         li.style.setProperty('--y', f.y * 16);
         return li;
       }));
-      for (const li of grass.querySelectorAll('.games-pk-roam')) stand(li, spots.get(li.dataset.id));
+      for (const li of grass.querySelectorAll('.games-pk-roam')) settle(li);
     });
   }
   // The run of tall grass under a Pokémon's feet, in whole squares, where
@@ -749,17 +749,22 @@
   const unit = () => parseFloat(getComputedStyle(grassOf()).getPropertyValue('--games-pk-px')) || 1;
   const grassSize = () => { const r = grassOf().getBoundingClientRect(); const u = unit(); return { w: Math.floor(r.width / u), h: Math.floor(r.height / u) }; };
   const seedOf = id => [...id].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
-  // A place kept inside the grass: its feet clear of the trees' row, or at
-  // least halfway down on the drawn grass, its left a typical Pokémon's
-  // width from the right edge.
+  // A place kept inside the grass: its feet clear of the trees' row, or a
+  // small Pokémon's height down on the drawn grass, so one stands where it
+  // is let go; its left a typical Pokémon's width from the right edge.
   const inGrass = (at, size) => ({ ...at,
     x: Math.max(0, Math.min(at.x, size.w - 28)),
-    y: Math.max(ground?.laid ? 40 : Math.ceil(size.h / 2), Math.min(at.y, size.h - 2)) });
+    y: Math.max(ground?.laid ? 40 : 24, Math.min(at.y, size.h - 2)) });
   function spotOf(row, size) {
     let at = spots.get(row.id);
     if (!at && dropAt) {
-      const n = spots.size;
-      at = { x: dropAt.x + ((n * 13) % 24) - 12, y: dropAt.y + ((n * 7) % 10) - 5, face: 1 };
+      // The first let go stands centred where the pointer let go, as its
+      // picture followed it there; any with it stand about it.
+      const n = dropAt.n++;
+      at = { x: dropAt.cx, y: dropAt.cy, cx: dropAt.cx + (n ? ((n * 13) % 32) - 16 : 0), cy: dropAt.cy + (n ? ((n * 7) % 12) - 6 : 0), face: 1 };
+      landing.add(row.id);
+      spots.set(row.id, at);
+      return at;
     }
     if (!at) {
       const h = seedOf(row.id);
@@ -819,23 +824,44 @@
     }));
     // Stood once in the grass, where their width is known for the tall
     // grass over them, and again as each picture arrives.
-    for (const li of grass.querySelectorAll('.games-pk-roam')) stand(li, spots.get(li.dataset.id));
+    for (const li of grass.querySelectorAll('.games-pk-roam')) settle(li);
   }
   // Let go in the field: a field's Pokémon moves to where it was let go,
   // and those from elsewhere come in around there.
   function toField(to) {
     const r = grassOf().getBoundingClientRect();
     const u = unit();
-    const at = { x: Math.round((to.x - r.left) / u) - 12, y: Math.round((to.y - r.top) / u) + 12 };
+    const cx = Math.round((to.x - r.left) / u);
+    const cy = Math.round((to.y - r.top) / u);
     if (picked?.side === 'field') {
       const row = shown.field[picked.slot];
-      spots.set(row.id, inGrass({ ...spots.get(row.id), ...at }, grassSize()));
+      spots.set(row.id, { ...spots.get(row.id), cx, cy });
+      landing.add(row.id);
       drawField();
       return;
     }
-    dropAt = at;
+    dropAt = { cx, cy, n: 0 };
     move('field', to.slot);
     dropAt = null;
+  }
+  // A place given by its middle, as where a Pokémon was let go, made its
+  // left and feet once its picture's size is known, and the Pokémon stood
+  // there, dropping into place where it was just let go.
+  const landing = new Set();
+  function settle(li) {
+    let at = spots.get(li.dataset.id);
+    if (!at) return;
+    if (at.cx != null) {
+      const img = li.querySelector('img');
+      const u = unit();
+      const pad = parseFloat(getComputedStyle(li.firstChild).paddingLeft) / u;
+      const size = img ? (img.naturalWidth ? { w: img.naturalWidth + 2 * pad, h: img.naturalHeight + 2 * pad } : null) : { w: li.offsetWidth / u, h: li.offsetHeight / u };
+      if (!size) { stand(li, at); return; }
+      at = inGrass({ x: Math.round(at.cx - size.w / 2), y: Math.round(at.cy + size.h / 2), face: at.face }, grassSize());
+      spots.set(li.dataset.id, at);
+    }
+    stand(li, at);
+    if (landing.delete(li.dataset.id) && !calm.matches) flick(li, 'games-pk-roam--drop', 330);
   }
   // THE FIELD ALIVE: now and then a Pokémon bobs an art pixel, as box
   // icons do in the games, or walks a short way, turned to face where it
@@ -897,7 +923,7 @@
   new ResizeObserver(() => { if (field && !dragging) drawField(); }).observe($('games-pk-field-grid'));
   $('games-pk-field-grid').addEventListener('load', e => {
     const li = e.target.closest?.('.games-pk-roam');
-    if (li && spots.has(li.dataset.id)) grassOver(li, spots.get(li.dataset.id));
+    if (li) settle(li);
   }, true);
 
   function draw() {

@@ -303,6 +303,10 @@ button.games-pk-slot--awaited { cursor: pointer; }
    marks the one it points at, and one focused from the keyboard in the
    focus colour. */
 .games-pk-roam .games-pk-slot--stays img { opacity: 1; }
+/* The field is the account's, not the open save's, so its Pokémon carry no
+   block mark for what that save cannot take; the bank's box still shows
+   it, and the drop onto the save is still refused with why. */
+.games-pk-roam .games-pk-slot__mark--stays { display: none; }
 .games-pk-roam__mon::before {
   content: ""; position: absolute; z-index: -1; inset-inline: var(--rux-spacing-02); inset-block-end: 0; block-size: calc(10 * var(--games-pk-px));
   border: 2px solid transparent; border-radius: 50%;
@@ -312,6 +316,20 @@ button.games-pk-slot--awaited { cursor: pointer; }
 .games-pk-roam__mon img { scale: var(--face, 1) 1; }
 .games-pk-roam--bob .games-pk-roam__mon img { translate: 0 calc(-1 * var(--games-pk-px)); }
 .games-pk-roam--hop .games-pk-roam__mon img { translate: 0 calc(-3 * var(--games-pk-px)); }
+/* One just let go in the field drops into place: it falls the last eight
+   art pixels and bounces two, a whole art pixel at a time so it stays
+   sharp. Carbon has no motion for a creature landing, so the timing is
+   the page's own, as quick as a box icon's drop in the games. */
+.games-pk-roam--drop .games-pk-roam__mon img { animation: games-pk-drop 330ms steps(1) both; }
+@keyframes games-pk-drop {
+  0% { translate: 0 calc(-8 * var(--games-pk-px)); }
+  15% { translate: 0 calc(-6 * var(--games-pk-px)); }
+  30% { translate: 0 calc(-3 * var(--games-pk-px)); }
+  45% { translate: 0 0; }
+  60% { translate: 0 calc(-2 * var(--games-pk-px)); }
+  80% { translate: 0 calc(-1 * var(--games-pk-px)); }
+  100% { translate: 0 0; }
+}
 /* A Pokémon the living dex shown lacks: a "!" over its head. */
 .games-pk-roam__seen { position: absolute; inset-block-end: 100%; inset-inline-start: 50%; translate: -50% 0; display: grid; place-items: center; inline-size: 1rem; block-size: 1rem; border-radius: var(--frame-radius-item, 0px); background: var(--rux-background-inverse); color: var(--rux-text-inverse); font-size: var(--rux-label-01-font-size); line-height: 1; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .games-pk-field__grass { transition: none; } }

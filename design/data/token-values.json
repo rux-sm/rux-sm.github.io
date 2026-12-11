@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "generated": "2026-12-10",
+    "generated": "2026-12-11",
     "source": "css/rux.css",
-    "contexts": 259,
-    "declarations": 3614,
+    "contexts": 260,
+    "declarations": 3616,
     "note": "Declared values only. A value that changes through the cascade is invisible here; see the gate's blindTo.",
     "duplicatesFound": 15
   },
@@ -2078,6 +2078,10 @@
       "--rux-yellow-80-hover": "#5c4600",
       "--rux-yellow-90": "#302400",
       "--rux-yellow-90-hover": "#3d2e00"
+    },
+    ":root, [data-theme]": {
+      "--rux-layer-translucent": "color-mix(in srgb, var(--rux-text-primary) 8%, transparent)",
+      "--rux-layer-translucent-hover": "color-mix(in srgb, var(--rux-text-primary) 14%, transparent)"
     },
     "@media (min-width: 42rem) › .rux--col-span-25": {
       "--rux-grid-columns": "2"

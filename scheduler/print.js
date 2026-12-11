@@ -671,9 +671,9 @@
      the record is under it, the seven dates in order, the oldest first and
      the day before the leg starts last, and the leg's first day beside the
      signature, the day it is signed. Each day the driver was on duty for the
-     company carries its hours, and the time released carries the last of
-     those days' release; the rest, the total and the signature are the
-     driver's to write.
+     company carries its hours; the rest, the total, the time released and the
+     signature are the driver's to write, since the last shift may have been
+     for someone else.
 
      IT TAKES THE TOP HALF OF A LETTER SHEET and leaves the rest white, which
      is the half the office kept when it printed the form two to a page. */
@@ -684,15 +684,15 @@
      Samsara log, `driver_duty_days`, which the nightly run keeps, read for
      the copies on the sheet before they are drawn. A day with none stays
      blank, not 0, since a driver who works now and then also writes the hours
-     worked for anyone else, and so do the total and, after a day the company
-     knows, the time released. Keyed by driver, then day. */
+     worked for anyone else, and so do the total and the time released. Keyed
+     by driver, then day. */
   const dutyDays = new Map();
   async function readDutyDays(client, copies) {
     const asked = copies.filter(c => c.seat?.driver_id && legStart(c.trip, c.leg));
     if (!asked.length) return;
     const starts = asked.map(c => legStart(c.trip, c.leg)).sort();
     const { data, error } = await client.from('driver_duty_days')
-      .select('driver_id,day,on_duty_minutes,driving_minutes,released_at')
+      .select('driver_id,day,on_duty_minutes')
       .in('driver_id', [...new Set(asked.map(c => c.seat.driver_id))])
       .gte('day', dayShift(starts[0], -HOS_DAYS)).lt('day', starts.at(-1));
     // A form that cannot read them prints its lines blank, as it did before there were any.
@@ -707,9 +707,6 @@
     const h = Math.floor(minutes / 60), m = minutes % 60;
     return [h ? `${h} h` : '', m ? `${m} min` : ''].filter(Boolean).join(' ') || '0 min';
   };
-  // When a driver was released, on McAllen's clock: 11/09/2026, 6:45 PM.
-  const releasedWords = (day, at) => `${mdy(day)}, ${new Date(at).toLocaleTimeString('en-US',
-    { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' })}`;
 
   // A line to write on, holding what the form already knows, if anything.
   const hosFill = (name, value) => {
@@ -765,14 +762,12 @@
     table.appendChild(el('thead')).appendChild(headRow);
     const rows = el('tbody');
     const known = dutyDays.get(seat?.driver_id) ?? new Map();
-    let lastWorked = null;
     for (let day = 1; day <= HOS_DAYS; day++) {
       const tr = el('tr');
       const th = el('th', null, String(day));
       th.scope = 'row';
       const on = start ? dayShift(start, day - HOS_DAYS - 1) : null;
       const worked = on ? known.get(on) : null;
-      if (worked) lastWorked = worked;
       const date = el('td');
       date.appendChild(hosFill(`Date, day ${day}`, on ? mdy(on) : ''));
       const hours = el('td');
@@ -787,8 +782,7 @@
     const totals = el('div', 'scheduler-hos__totals');
     totals.append(
       hosField('Add the total time on duty for the last 7 days:', 'Total time on duty, last 7 days', ''),
-      hosField('Time released from duty on the last workday:', 'Time released from duty',
-        lastWorked?.released_at ? releasedWords(lastWorked.day, lastWorked.released_at) : ''),
+      hosField('Time released from duty on the last workday:', 'Time released from duty', ''),
     );
     box.appendChild(totals);
 

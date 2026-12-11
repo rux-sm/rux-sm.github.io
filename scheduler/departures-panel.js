@@ -580,9 +580,20 @@
     name.append(icon, el('strong', null, row ? String(row.number ?? 'Bus') : bus.partner ? bus.partner.name : 'No bus yet'));
     // The first driver's seat, whose envelope a missing fuel card is typed on.
     const lead = bus.crew.find(m => m.seat && (m.seat.role || 'driver') === 'driver');
+    /* Each need is its check or warning and its own drawing, with no words,
+       so a bus's needs sit small on its heading; the words are its name and
+       hover text. A need with no drawing, a clash, keeps its words. */
+    const needIcon = n => (n.id === 'type' ? window.SchedulerVehicles?.iconOf(n.label) : Facts.requirementIcon(n.id)) || null;
     for (const n of bus.needs) {
-      const t = tag(n.label, n.met ? 'rux--tag--green' : 'rux--tag--red');
+      const icon = needIcon(n);
+      const t = icon ? el('span', `rux--tag ${n.met ? 'rux--tag--green' : 'rux--tag--red'} rux--tag--sm rux--layout--size-sm scheduler-departures__tag`)
+        : tag(n.label, n.met ? 'rux--tag--green' : 'rux--tag--red');
+      if (icon) {
+        t.append(svgUse(icon));
+        t.title = n.label;
+      }
       t.prepend(svgUse(n.met ? '#m-check' : '#m-warning-fill'));
+      t.setAttribute('role', 'img');
       t.setAttribute('aria-label', `${n.label}: ${n.met ? 'this bus has it' : 'this bus lacks it'}`);
       const act = !n.met && n.action ? actionOf({ action: n.action, key: n.id }, page, bus, lead) : null;
       if (act) {

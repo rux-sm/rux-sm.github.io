@@ -7619,7 +7619,8 @@ html[data-scheduler-takeover] {
 /* The trip's heading stands as a bus's number does, the two blocks' heads alike. */
 .scheduler-departures__top > strong { font-size: var(--rux-heading-compact-02-font-size); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); }
 .scheduler-departures__tag { flex: none; margin: 0; }
-.scheduler-departures__tag > svg { flex: none; margin-inline-end: var(--rux-spacing-02); }
+.scheduler-departures__tag > svg { flex: none; }
+.scheduler-departures__tag > svg:not(:last-child) { margin-inline-end: var(--rux-spacing-02); }
 /* A need still to do that leads somewhere, as a missing fuel card leads to the envelope. */
 .scheduler-departures__need { display: inline-flex; border-radius: 1rem; text-decoration: none; }
 .scheduler-departures__need:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: 2px; }

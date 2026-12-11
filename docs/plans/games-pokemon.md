@@ -105,14 +105,19 @@ stood being kept first.
   stands bigger than a small one; one too big for its slot shrinks to fit.
   A slot is a well in a form field's colour, not black, so a picture's
   own black outline shows. The chosen slot is ringed, a Pokémon the games
-  would not accept has the warning mark at its corner, and one moved since
-  the last Save a dot. A box's head names whose it is, its name between
-  two arrows, and how many it holds.
+  would not accept has the warning mark at its corner, a bank's Pokémon
+  the open save cannot take is faded with the block mark at its other
+  corner, as Pokémon HOME marks one, and one moved since the last Save a
+  dot. A box's head names whose it is, its name between two arrows, and
+  how many it holds; the name is a field whose menu lists that side's
+  boxes with how many each holds, so any box is one choice away.
 - **The party is the profile's,** because it is the trainer's own six and
   a box of six slots left the save's pane mostly empty; Pokémon move
   between it and either box as between the boxes.
-- **The bar at the foot is the save's:** its name over what is not saved
-  yet, Save in the middle, and at its end Move, Duplicate, Release and
+- **The bar at the foot names what its tools act on,** since the profile
+  already shows the trainer: the chosen Pokémon's picture and name over
+  where it is, or how many are chosen; Save in the middle, saying how many
+  changes it writes; and at its end Move, Trade, Duplicate, Release and
   Find. A box's own options are at the end of its head.
 - **Several Pokémon are chosen with ⌘, Ctrl or Shift held,** and move
   together into the empty slots from where they are let go; one let go

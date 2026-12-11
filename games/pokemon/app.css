@@ -79,6 +79,9 @@
 .games-pk-owner:hover, .games-pk-owner[aria-expanded="true"] { background: var(--rux-background-hover); }
 .games-pk-owner:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
 .games-pk-owner__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A box's name between its arrows is a field too, whose menu lists its
+   side's boxes. */
+.games-pk-owner.games-pk-box__jump { margin-inline-start: 0; justify-content: center; }
 @media (prefers-reduced-motion: reduce) { .games-pk-owner { transition: none; } }
 /* At a head's end, how many it holds and the box's options. */
 .games-pk-box__end { justify-self: end; display: flex; align-items: center; gap: var(--rux-spacing-03); min-inline-size: 0; }
@@ -127,6 +130,10 @@ button.games-pk-slot--awaited { cursor: pointer; }
    ringed. One changed since the last Save has a dot at its foot. */
 .games-pk-slot[draggable="true"] { cursor: grab; }
 .games-pk-slot--over { outline-color: var(--rux-focus); background: var(--rux-background-hover); }
+/* A bank's Pokémon the open save cannot take: faded, the error's block
+   mark at its top left, as the warning's is at its right. */
+.games-pk-slot__mark--stays { inset-inline: var(--rux-spacing-02) auto; fill: var(--rux-support-error); }
+.games-pk-slot--stays img { opacity: .5; }
 .games-pk-slot--new::after { content: ""; position: absolute; inset-block-end: var(--rux-spacing-02); inset-inline-end: var(--rux-spacing-02); inline-size: .375rem; block-size: .375rem; border-radius: 50%; background: var(--rux-border-interactive); }
 @media (prefers-reduced-motion: reduce) { .games-pk-slot { transition: none; } }
 

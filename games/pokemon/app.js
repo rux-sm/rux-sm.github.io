@@ -420,6 +420,17 @@
   // and with ⌘, Ctrl or Shift held it adds one to those chosen or takes it
   // out, so a group moves together.
   const canTake = side => side === 'bank' || Boolean(chosen);
+  // Whether a bank's Pokémon can go to the open save, asked of the engine
+  // once for each Pokémon and save.
+  const fits = new WeakMap();
+  const goesIn = row => {
+    if (!chosen?.open) return true;
+    const asked = fits.get(row);
+    if (asked?.save === chosen) return asked.ok;
+    const ok = !chosen.open.preview(row.data, row.context).error;
+    fits.set(row, { save: chosen, ok });
+    return ok;
+  };
   let group = new Set();  // the chosen slots, all on picked's side
   const chosenSlots = () => (picked ? [...group].filter(n => pokemonAt({ side: picked.side, slot: n })).sort((a, b) => a - b) : []);
   const isChosen = (side, n) => picked?.side === side && group.has(n);
@@ -456,11 +467,15 @@
     b.dataset.slot = n;
     b.draggable = Boolean(canTake(side) && !p.locked);
     b.setAttribute('aria-pressed', String(isChosen(side, n)));
-    const said = `${nameOf(p)}${p.egg ? '' : `, level ${p.level}`}${p.legal ? '' : ', not accepted by the games'}${fresh ? ', not saved yet' : ''}`;
+    // A bank's Pokémon the open save cannot take is marked at its other corner.
+    const stays = side === 'bank' && !goesIn(item);
+    const said = `${nameOf(p)}${p.egg ? '' : `, level ${p.level}`}${p.legal ? '' : ', not accepted by the games'}${stays ? `, cannot go to ${chosen.game}` : ''}${fresh ? ', not saved yet' : ''}`;
     b.setAttribute('aria-label', said);
     b.title = said;
+    b.classList.toggle('games-pk-slot--stays', stays);
     b.append(face(p, () => el('span', 'games-pk-slot__name', nameOf(p))));
     if (!p.legal) { const mark = icon('#i-warning--alt--filled'); mark.setAttribute('class', 'games-pk-slot__mark'); b.append(mark); }
+    if (stays) { const mark = icon('#m-block'); mark.setAttribute('class', 'games-pk-slot__mark games-pk-slot__mark--stays'); b.append(mark); }
     b.addEventListener('click', e => pick(side, n, e.metaKey || e.ctrlKey || e.shiftKey));
     li.append(b);
     return li;
@@ -522,12 +537,35 @@
     const stops = [...chosen.info.boxes.keys()];
     show(stops[(stops.indexOf(stop) + by + stops.length) % stops.length]);
   };
-  const stepBank = by => {
-    bankBox = (bankBox + by + bank.boxes.length) % bank.boxes.length;
-    awaited = null;
-    repick('bank');
-    draw();
-  };
+  const stepBank = by => toBank((bankBox + by + bank.boxes.length) % bank.boxes.length);
+  const toBank = n => { bankBox = n; awaited = null; repick('bank'); draw(); };
+  // A box's name opens the list of its side's boxes, each with how many it
+  // holds, the one shown ticked, so any box is one choice away.
+  function openBoxesMenu(side, trigger) {
+    const menu = $('games-pk-box-menu');
+    const key = `${side}-boxes`;
+    if (window.Rux.menu.isOpen(menu) && menu.dataset.side === key) { window.Rux.menu.close(menu); return; }
+    menu.dataset.side = key;
+    menu.classList.add('rux--menu--with-selectable-items');
+    menu.setAttribute('aria-label', 'Boxes');
+    const inBank = side === 'bank';
+    const names = inBank ? bank.boxes : chosen.info.boxes;
+    const now = inBank ? bankBox : stop;
+    const held = n => (inBank ? [mons.filter(m => m.bank === bank.id && m.box === n).length, BANK_SLOTS]
+      : (box => [box.filter(Boolean).length, box.length])(slotsOf(n)));
+    menu.replaceChildren(...names.map((name, n) => {
+      const li = menuItem(menu, name, () => { if (n !== now) (inBank ? toBank : show)(n); });
+      li.setAttribute('role', 'menuitemradio');
+      li.setAttribute('aria-checked', String(n === now));
+      if (n === now) li.firstChild.append(icon('#i-checkmark', 16));
+      const [has, of] = held(n);
+      li.append(el('div', 'rux--menu-item__shortcut', `${has} of ${of}`));
+      return li;
+    }));
+    window.Rux.menu.open(menu, trigger);
+  }
+  $('games-pk-save-jump').addEventListener('click', e => { if (chosen) openBoxesMenu('save', e.currentTarget); });
+  $('games-pk-bank-jump').addEventListener('click', e => openBoxesMenu('bank', e.currentTarget));
   $('games-pk-save-before').addEventListener('click', () => stepSave(-1));
   $('games-pk-save-after').addEventListener('click', () => stepSave(1));
   $('games-pk-bank-before').addEventListener('click', () => stepBank(-1));
@@ -1201,12 +1239,24 @@
 
   // THE BAR AT THE FOOT: the save's name over what waits, or its trainer
   // and the time played.
+  // THE BAR AT THE FOOT names what its tools act on: the Pokémon chosen,
+  // its picture and where it is, or how many are chosen; Save says how
+  // many changes it writes.
+  let footFor = null;     // the Pokémon whose picture the bar shows
+  const whereOf = at => (at.side === 'bank' ? `${bank.name} · ${bank.boxes[bankBox]}`
+    : `${titleOf(chosen)} · ${at.side === 'party' ? 'Party' : chosen.info.boxes[stop]}`);
   function drawFoot(c) {
-    $('games-foot-name').textContent = chosen ? titleOf(chosen) : bank.name;
-    const n = c.lines.length;
-    $('games-foot-by').textContent = said ?? (n ? `${n} change${n === 1 ? '' : 's'} not saved` : chosen ? `${chosen.info.trainer} · ${time(chosen.info)}` : '');
-    $('games-pk-save').disabled = busy || !c.dirty;
     const p = picked && pokemonAt(picked);
+    const many = chosenSlots().length;
+    if (p !== footFor) {
+      footFor = p;
+      $('games-foot-logo').replaceChildren(...(p ? [face(p, () => icon('#m-pets', 20))] : []));
+    }
+    $('games-foot-name').textContent = !p ? (chosen ? titleOf(chosen) : bank.name) : many > 1 ? `${many} chosen` : nameOf(p);
+    $('games-foot-by').textContent = said ?? (p ? whereOf(picked) : '');
+    const n = c.lines.length;
+    $('games-pk-save').textContent = n ? `Save ${n} change${n === 1 ? '' : 's'}` : 'Save';
+    $('games-pk-save').disabled = busy || !c.dirty;
     $('games-pk-move').disabled = !p || !chosen;
     $('games-pk-copy').disabled = !p;
     $('games-pk-release').disabled = !p || picked.side !== 'bank';
@@ -2071,7 +2121,6 @@
     said = null;
     editing = null;
     drawProfile();
-    $('games-foot-logo').replaceChildren(...(s.lead ? [face(s.lead, () => icon('#m-pets', 20))] : []));
     stop = box == null || box === PARTY ? s.info.box : box;
     picked = slot == null ? null : { side: box === PARTY ? 'party' : 'save', slot };
     group = new Set(slot == null ? [] : [slot]);
@@ -2109,7 +2158,7 @@
   function take(s, open) {
     s.open?.close();
     const info = open.info();
-    Object.assign(s, { open, info, names: [...info.boxes], at: optionsOf(open), lead: info.party ? open.party()[0] : null });
+    Object.assign(s, { open, info, names: [...info.boxes], at: optionsOf(open) });
   }
   async function undo() {
     if (chosen && saveChanges().changed) take(chosen, await reopen(chosen));
@@ -2435,7 +2484,7 @@
       const open = await R.pokemon.open(bytes, fileOf(s));
       if (!open) return { ...s, open: null };
       const info = open.info();
-      return { ...s, bytes, open, info, names: [...info.boxes], at: optionsOf(open), lead: info.party ? open.party()[0] : null };
+      return { ...s, bytes, open, info, names: [...info.boxes], at: optionsOf(open) };
     }));
     saves.sort((a, b) => place(a.game) - place(b.game));
     await banked;

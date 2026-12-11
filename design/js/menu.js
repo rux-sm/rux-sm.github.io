@@ -117,14 +117,15 @@
     //
     // THE BELOW-OR-ABOVE ARITHMETIC IS Rux.anchorTo, in js/overlay.js, because
     // js/list-box.js needs the same answer and a second copy would be the one
-    // that missed the next fix. Only the theme's gap is passed, so a menu that
-    // fits neither way still overhangs below, which is what it has always done.
+    // that missed the next fix. A menu that fits neither way is capped to the
+    // roomier side and scrolls, as the list box's list does, since Carbon's
+    // menu already scrolls what overflows it.
     //
     // OURS, NOT CARBON'S: a trigger may carry `data-rux-end`, and its menu's
     // end edge is lined up with the trigger's, opening back toward the start,
     // as Carbon's flipped overflow menu does: for a button at the end of its
     // panel, whose menu would open past the panel.
-    window.Rux?.anchorTo?.(surface, comboContainer(trigger) ?? trigger, { gap: window.Rux?.floatGap?.(surface), end: trigger.hasAttribute('data-rux-end') });
+    window.Rux?.anchorTo?.(surface, comboContainer(trigger) ?? trigger, { gap: window.Rux?.floatGap?.(surface), end: trigger.hasAttribute('data-rux-end'), fit: true });
   }
   function unanchor(surface) {
     window.Rux?.unanchor?.(surface);

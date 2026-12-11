@@ -393,11 +393,6 @@
 .pixels-rank-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.5; }
 .pixels-rank-value { min-inline-size: 3.5rem; text-align: end; font-variant-numeric: tabular-nums; }
 
-/* THE OWNER'S PAGE: joining's one line, whether it is open at its start
-   and the key that changes it at its end. */
-.pixels-invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; }
-.pixels-invite[hidden] { display: none; }
-.pixels-invite > p { margin: 0; overflow-wrap: anywhere; }
 
 /* FRIENDS: the player's own invite link on a card, then every friend, a
    row each: picture, username and the menu that removes them. */

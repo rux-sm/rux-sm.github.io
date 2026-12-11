@@ -1040,6 +1040,9 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    content, as over the heading. */
 .scheduler-to-do .rux--accordion__item--active > .rux--accordion__heading { padding-block-end: var(--rux-spacing-03); }
 .scheduler-to-do .rux--accordion__item--active > .rux--accordion__wrapper { padding-block: var(--rux-spacing-03) var(--scheduler-row-inset); }
+/* An open leg ends in a step line, 32px to press for 16px of words, so its
+   foot keeps 8px and the words stand 16px over the tile's foot. */
+.scheduler-departures .rux--accordion__item--active > .rux--accordion__wrapper { padding-block-end: var(--rux-spacing-03); }
 /* AN OPEN ROW IS ONE SURFACE. Carbon fills a heading on hover, which on an
    open row would light its top and leave the rest of the row as it was; an
    open row's heading takes no fill. */

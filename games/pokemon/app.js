@@ -1841,6 +1841,26 @@
     row.append(el('dt', '', name), el('dd', '', value));
     return row;
   };
+  // THE CHOSEN POKÉMON stands as big as its well holds, at a whole number
+  // of the page's pixel to each of its own so it stays sharp: its size at
+  // one is read, and the well's room, less 8px a side, divided by it and
+  // rounded down. It is fitted as its picture arrives and as the well's
+  // size changes.
+  const fitWell = () => {
+    const well = $('games-pk-art');
+    const img = well.querySelector('img');
+    if (!img?.naturalWidth) return;
+    img.style.setProperty('--games-pk-w', img.naturalWidth);
+    img.style.setProperty('--games-pk-h', img.naturalHeight);
+    img.style.setProperty('--games-pk-zoom', 1);
+    const one = img.getBoundingClientRect();
+    const room = 16;
+    const zoom = Math.floor(Math.min((well.clientWidth - room) / one.width, (well.clientHeight - room) / one.height));
+    img.style.setProperty('--games-pk-zoom', Math.max(1, zoom));
+  };
+  $('games-pk-art').addEventListener('load', fitWell, true);
+  new ResizeObserver(fitWell).observe($('games-pk-art'));
+
   function drawMon() {
     const p = picked && pokemonAt(picked);
     const [name, art, legal, about, moves] = ['games-pk-name', 'games-pk-art', 'games-pk-legal', 'games-pk-about', 'games-pk-moves'].map($);

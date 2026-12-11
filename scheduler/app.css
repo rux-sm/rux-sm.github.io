@@ -6929,6 +6929,24 @@ html[data-scheduler-takeover] {
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
 .scheduler-route-stops .scheduler-item__much { grid-area: 2 / 2 / auto / -1; white-space: nowrap; }
+/* The times line spans the tile as the stop does: the arrival at its start,
+   the leave at its end, both kept whole, and the wait's length centred
+   between them in the wait's grey, which gives way first, ending in an
+   ellipsis, where the tile is narrow. */
+.scheduler-route-stops .scheduler-item__much:has(> .scheduler-route-times__mid) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--rux-spacing-03);
+}
+.scheduler-route-times__mid {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  color: var(--rux-text-secondary);
+  font-size: var(--rux-label-01-font-size);
+  letter-spacing: var(--rux-label-01-letter-spacing);
+}
 .scheduler-route-stops .scheduler-item__meta {
   grid-area: 3 / 2 / auto / -1;
   min-block-size: calc(var(--rux-label-01-font-size) * var(--rux-label-01-line-height));

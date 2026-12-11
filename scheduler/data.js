@@ -9770,6 +9770,14 @@
           else if (min != null && room != null && room < min) li.appendChild(warnLine(`${hm(min - room)} short`));
           return li;
         };
+        /* A tile's times line in three parts, its start, middle and end, each
+           a string, a warning or nothing; the middle gives way first. */
+        const timesAcross = (row, ...parts) => row.querySelector('.scheduler-item__much')?.replaceChildren(
+          ...['from', 'mid', 'to'].map((side, k) => {
+            const part = el('span', `scheduler-route-times__${side}`);
+            if (parts[k] != null) part.append(parts[k]);
+            return part;
+          }));
         // A stop's number, counted down the list from 1 across every day.
         const rowFor = (st, i, n) => {
           const name = st.place?.name || st.place?.address || 'Stop';
@@ -9781,24 +9789,24 @@
           const leaveWord = overnight
             ? `${parseISO(leaveDay).toLocaleDateString(undefined, { weekday: 'short' })} ${clock(st.leave)}`
             : left !== got || !st.arrive ? clockOn(st.leave, left) : clock(st.leave);
-          /* A time the day still needs, by route-figures.js's rule, is named
-             where it goes, as a warning: the arrival, or the leave of a wait
-             off the clock that is not the day's last. */
+          /* The times line runs as the stop does: the arrival at its start,
+             the wait's length in its middle and the leave at its end. A time
+             the day still needs, by route-figures.js's rule, is named on its
+             side as a warning: the arrival, or the leave of a wait off the
+             clock that is not the day's last. */
           const gaps = RF.timesMissing(r.list.filter(x => dayOf(x) === dayOf(st))).get(st) ?? [];
-          const gapWords = gaps.length === 2 ? 'Arrival and leave times' : gaps[0] === 'arrive' ? 'Arrival time' : 'Leave time';
-          const timesLine = !gaps.length
-            ? [st.arrive && st.leave ? `${clockOn(st.arrive, got)} – ${leaveWord}`
-              : st.arrive ? clockOn(st.arrive, got) : st.leave ? `leaves ${clockOn(st.leave, left)}` : 'No times']
-            : gaps.length === 2 || !st.arrive
-              ? [warnLine(gapWords), ...(st.leave ? [` · leaves ${clockOn(st.leave, left)}`] : [])]
-              : [`${clockOn(st.arrive, got)} – `, warnLine(gapWords)];
-          const much = timesLine.map(part => (typeof part === 'string' ? part : `${gapWords} needed`)).join('');
           const wait = waitOf(st);
+          const arriveWord = st.arrive ? clockOn(st.arrive, got) : null;
+          const leaveShown = st.leave ? leaveWord : null;
+          const fromPart = gaps.includes('arrive') ? warnLine('Arrival time') : arriveWord;
+          const toPart = gaps.includes('leave') ? warnLine('Leave time') : leaveShown;
+          const much = [arriveWord ?? (gaps.includes('arrive') ? 'Arrival time needed' : null),
+            wait ? hm(wait) : null,
+            leaveShown ?? (gaps.includes('leave') ? 'Leave time needed' : null)].filter(Boolean).join(' – ') || 'No times';
           const drove = driveWords(st.drive, st.miles);
           const here = located(st);
-          /* Under the times, the wait: what it counts as, overnight where the
-             bus leaves on a later day, and how long. */
-          const meta = wait ? `${DWELL[st.dwell ?? 'on']}${overnight ? ' overnight' : ''} · ${hm(wait)}` : '';
+          // Under the times, what the wait counts as, overnight where the bus leaves on a later day.
+          const meta = wait ? `${DWELL[st.dwell ?? 'on']}${overnight ? ' overnight' : ''}` : '';
           const move = by => { r.list.splice(i + by, 0, r.list.splice(i, 1)[0]); touch(); };
           const row = listRow({
             name, much, meta, lead: String(n), context: true,
@@ -9813,7 +9821,7 @@
             ],
           });
           // A stop a draft laid out is marked to check until its window is Done.
-          if (gaps.length) row.querySelector('.scheduler-item__much')?.replaceChildren(...timesLine);
+          timesAcross(row, fromPart, wait ? hm(wait) : null, toPart);
           if (st.drafted || st.draftChanged) row.classList.add('scheduler-drafted');
           // No location is about the place, so it ends the name's line.
           if (!here) {
@@ -9838,28 +9846,32 @@
           document.getElementById(field)?.focus();
         };
         /* Marked P and D, named in full for the tooltip and a screen reader.
-           With no time, the tile names the one it needs as a warning. */
-        const endTile = (mark, word, place, empty, much, meta, open, needed) => {
+           Their times run as the bus's do, the earlier at the line's start
+           and the later at its end; the one the day needs, missing, is named
+           as a warning in its place. */
+        const endTile = (mark, word, place, empty, from, to, open) => {
           const name = place?.name || place?.address || empty;
-          const shown = much ?? `${needed} needed`;
-          const row = listRow({ name, much: shown, meta, lead: mark, title: [word, name, shown, meta].filter(Boolean).join(' · '), edit: open, context: true });
-          if (much == null) row.querySelector('.scheduler-item__much')?.replaceChildren(warnLine(needed));
+          const said = [from, to].map(t => t.words ?? (t.needed ? `${t.needed} needed` : null)).filter(Boolean).join(' · ');
+          const row = listRow({ name, much: said || ' ', meta: '', lead: mark, title: [word, name, said].filter(Boolean).join(' · '), edit: open, context: true });
+          const shown = t => t.words ?? (t.needed ? warnLine(t.needed) : null);
+          timesAcross(row, shown(from), null, shown(to));
           return row;
         };
         // A time of the leg's last day, or the morning after where it falls past midnight.
         const onLastDay = (time, key) => clockOn(time, from ? pastRows(dayAfter(from, late.get(key) ?? 0)) : 0);
         const pickupTile = () => {
           const leave = val('scheduler-f-leave'), spot = val('scheduler-f-spot');
-          return endTile('P', 'Pickup', r.pickupPlace, 'Add pickup', leave ? `Departs ${clock(leave)}` : null,
-            spot ? `Spot ${clock(spot)}` : '', () => openEnd('scheduler-pickup-modal', 'scheduler-f-pickup'), 'Departure time');
+          return endTile('P', 'Pickup', r.pickupPlace, 'Add pickup', { words: spot ? `Spot ${clock(spot)}` : null },
+            { words: leave ? `Departs ${clock(leave)}` : null, needed: 'Departure time' },
+            () => openEnd('scheduler-pickup-modal', 'scheduler-f-pickup'));
         };
         const dropTile = () => {
           const end = val('scheduler-f-endtrip'), home = val('scheduler-f-return');
           const word = letOffAtPickup() ? 'Returns' : 'Arrives';
           return endTile('D', 'Drop-off', letOffAtPickup() ? r.pickupPlace : r.dropPlace, 'Add drop-off',
-            end ? `${word} ${onLastDay(end, 'endtrip')}` : null,
-            home ? `Back at the yard ${onLastDay(home, 'return')}` : '',
-            () => openEnd('scheduler-dropoff-modal', 'scheduler-f-endtrip'), `${word === 'Returns' ? 'Return' : 'Arrival'} time`);
+            { words: end ? `${word} ${onLastDay(end, 'endtrip')}` : null, needed: `${word === 'Returns' ? 'Return' : 'Arrival'} time` },
+            { words: home ? `Yard ${onLastDay(home, 'return')}` : null },
+            () => openEnd('scheduler-dropoff-modal', 'scheduler-f-endtrip'));
         };
         let num = 0;  // the stops numbered so far
         let daysDrawn = 0;  // so the pickup goes under the first day

@@ -710,16 +710,10 @@
            list pages' toolbars. The action bar below is outside this, and
            keeps its own size. -->
       <div class="rux--side-panel__inner-content rux--side-panel--scrolls rux--layout--size-md" id="scheduler-panel-body">
-        <!-- A TRIP'S LEGS, over the tabs and shown only on a trip of more
-             than one. Choosing another opens the editor on that leg, as
-             pressing its bar does, so the Details tab's dates and type, the
-             Route and Assign tabs and the trip contacts are the leg's;
-             data.js fills it with each leg's name and day. -->
-        <!-- The leg switch and the tabs stick together, as Design's
+        <!-- The tabs and the leg switch stick together, as Design's
              `frame-sticky`, so the leg being edited stays named while the
              form scrolls. -->
         <div class="scheduler-panel-switch frame-sticky frame-translucent">
-        <div class="scheduler-panel-legs rux--layout--size-sm" id="scheduler-panel-legs" hidden></div>
         <!-- Contained tabs, 32px like the roster's Priority row and the week's
              day row beside them, on the same glass band, the selected one
              marked as today is. Billing's inner tabs stay line tabs, as
@@ -747,6 +741,13 @@
           </div>
           <button type="button" class="rux--tab--overflow-nav-button rux--tab--overflow-nav-button--next rux--tab--overflow-nav-button--hidden" aria-hidden="true" tabindex="-1"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-keyboard_arrow_right"/></svg></button>
         </div>
+        <!-- A TRIP'S LEGS, under the tabs and shown only on a trip of more
+             than one, so the tabs stand at the same height on every trip.
+             Choosing another opens the editor on that leg, as pressing its
+             bar does, so the Details tab's dates and type, the Route and
+             Assign tabs and the trip contacts are the leg's; data.js fills
+             it with each leg's name and day. -->
+        <div class="scheduler-panel-legs rux--layout--size-sm" id="scheduler-panel-legs" hidden></div>
         </div>
         <div class="rux--tab-content" role="tabpanel" id="scheduler-panel-details" aria-labelledby="scheduler-tab-details" tabindex="0"></div>
         <div class="rux--tab-content" role="tabpanel" id="scheduler-panel-route" aria-labelledby="scheduler-tab-route" tabindex="0" hidden></div>

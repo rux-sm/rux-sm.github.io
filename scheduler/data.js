@@ -3112,7 +3112,7 @@
   const splitNow = () => (editing?.legs?.length ?? 0) > 1 && legKindNow(editing.legs[0].key) === 'one_way';
   const tripTypeNow = () => (splitNow() ? SPLIT : legKindNow(editing?.legs?.[0]?.key));
   /* THE LEG ON SCREEN, on a trip of more than one: the bar's or link's, and
-     the switch over the tabs moves between them; the Route tab, the Buses
+     the switch under the tabs moves between them; the Route tab, the Buses
      tab, the trip contacts and a new itinerary are that leg's. Null on a
      trip of one leg, where the editor shows the whole trip. */
   const legOnScreen = () => (!editing?.creating && (editing?.legs?.length ?? 0) > 1 ? screenKey() : null);
@@ -8728,7 +8728,7 @@
      replay hands back the untouched draft. */
   let panelArgs = null;
 
-  /* THE LIST OF LEGS over the editor's tabs, shown on a saved trip of more
+  /* THE LIST OF LEGS under the editor's tabs, shown on a saved trip of more
      than one: each leg by its name and first day. Choosing another asks
      about unsaved changes, as opening its bar does, and then opens the
      editor on it; until then the list stays on the leg shown. */

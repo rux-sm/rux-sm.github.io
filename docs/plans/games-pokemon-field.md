@@ -17,6 +17,8 @@ the tall grass as a player does in the game.
 - **The tiles are FireRed's, from pret's `pokefirered`,** because its
   routes are the classic look and its tiles are flat pictures on a 16px
   grid, which a page can piece together; the DS games' fields are 3D.
+- **Every save shows FireRed's field,** whatever its game, because the
+  field is the account's, not a save's.
 - **The nightly scan keeps them, beside the walking players:** a `FIELD`
   list in `games/scan-save.js` names, under
   `pokefirered/HEAD/data/tilesets/primary/general/`, `tiles.png` (640
@@ -55,10 +57,7 @@ the tall grass as a player does in the game.
 
 ## Questions
 
-- **One look, or the open save's?** FireRed's grass for every save, or
-  each generation's own (Crystal's for Gold and Silver, Emerald's for
-  Ruby and Sapphire)? My suggestion: FireRed only for now, and another
-  generation's later as its own step.
+None open.
 
 ## Tasks
 

@@ -6974,6 +6974,10 @@ html[data-scheduler-takeover] {
   font-size: var(--rux-label-01-font-size);
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
+/* A time the office estimated reads in the quiet colour, after its "~". */
+.scheduler-route-estimate { color: var(--rux-text-secondary); }
+/* A time with its Estimate box under it, 8px apart, as a field's helper sits. */
+.scheduler-estimated-time { display: flex; flex-direction: column; gap: var(--rux-spacing-03); min-inline-size: 0; }
 .scheduler-route-wait__mark { display: inline-flex; margin-inline-end: var(--rux-spacing-02); vertical-align: text-bottom; }
 .scheduler-route-wait__mark > svg { fill: var(--rux-icon-secondary); }
 .scheduler-route-stops .scheduler-item__meta { display: none; }

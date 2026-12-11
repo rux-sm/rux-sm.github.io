@@ -4921,6 +4921,20 @@
      time picker is another component, an input beside an AM/PM select, and
      this markup is a text input. The browser draws the clock and the
      platform's own entry; Carbon draws the box. */
+  /* A time the customer has not given can be the office's estimate: an
+     Estimate box under the time marks it, kept on the row beside the time.
+     Typing the time again clears the mark, since a time typed later is
+     normally the customer's; the box is ticked after the time is typed. */
+  function estimatedTimeField(id, label, value, isEstimate) {
+    const box = el('div', 'scheduler-estimated-time');
+    box.append(timeField(id, label, value), checkField(`${id}-est`, 'Estimate', !!(isEstimate && value)));
+    const est = box.querySelector(`#${id}-est`);
+    box.querySelector(`#${id}`).addEventListener('input', () => { est.checked = false; });
+    return box;
+  }
+  // Whether a time field holds a time marked as an estimate.
+  const estimated = id => !!(document.getElementById(id)?.value && document.getElementById(`${id}-est`)?.checked);
+
   function timeField(id, label, value) {
     const outer = el('div', 'rux--text-input__field-outer-wrapper');
     const wrap = el('div', 'rux--text-input__field-wrapper');
@@ -7819,20 +7833,23 @@
     const pickup = {
       // Only the place's columns: a pick from the saved list also carries `saved`.
       ...(r.pickupPlace !== r.pickupOpen ? placeOf(r.pickupPlace ?? {}) : {}),
-      spot, spot_date: spotDate,
+      spot, spot_date: spotDate, spot_estimated: estimated('scheduler-f-spot'),
       depart_prev: yardOut, depart_prev_date: yardOut ? earlier(yardOut, spot, spotDate ?? from) : null,
       ...driveCols(r.pickup, drive, r.driveMiles, r.driveSource),
     };
-    const first = { depart_prev: leave, depart_prev_date: leave ? from : null };
+    const first = { depart_prev: leave, depart_prev_date: leave ? from : null,
+      depart_prev_estimated: estimated('scheduler-f-leave') };
     const drop = round ? null : {
       ...(r.dropPlace !== r.dropOpen ? placeOf(r.dropPlace ?? {}) : {}),
       arrive: dropArrival(r.drop, end), arrive_date: end ? to : null,
+      arrive_estimated: estimated('scheduler-f-endtrip'),
       /* The drive into it, measured when either end moves. One only looked up
          as the trip opened waits for `foundDrives`, so opening is no edit. */
       ...(r.dropFound ? {} : driveCols(r.drop, r.dropDrive, r.dropMiles, 'estimated')),
     };
     const ret = {
       depart_prev: end, depart_prev_date: end ? to : null,
+      depart_prev_estimated: estimated('scheduler-f-endtrip'),
       arrive: yardBack, arrive_date: yardBack ? (end && toMin(yardBack) < toMin(end) ? dayAfter(to, 1) : to) : null,
       ...driveCols(r.back, driveBack, r.backMiles, r.backSource),
     };
@@ -7900,7 +7917,8 @@
       // A round trip's row back at the pickup is reached when the trip ends;
       // on a leg with no stops it is the first row, and holds both.
       const reached = r.dropRow
-        ? { arrive: dropArrival(r.dropRow, wanted.ret.depart_prev), arrive_date: wanted.ret.depart_prev_date } : {};
+        ? { arrive: dropArrival(r.dropRow, wanted.ret.depart_prev), arrive_date: wanted.ret.depart_prev_date,
+            arrive_estimated: wanted.ret.depart_prev_estimated } : {};
       plan(r.first, { ...wanted.first, ...(r.dropRow === r.first ? reached : {}) },
         want => ({ at: 'after-pickup', row: { type: 'stop', name: destination(), ...want } }));
       if (r.dropRow && r.dropRow !== r.first) plan(r.dropRow, reached);
@@ -7940,6 +7958,7 @@
     const list = r.list;
     const departs = [leave, ...list.map(st => st.leave)];
     const departDays = [leave ? from : null, ...list.map(st => (st.leave ? leaveDayOf(st, from) : null))];
+    const departsEst = [estimated('scheduler-f-leave'), ...list.map(st => !!(st.leave && st.leaveEst))];
     // A drive not measured yet is still `estimated`: both source columns are required.
     const drives = (min, miles) => ({ drive: driveText(min), miles: min == null ? null : miles,
       drive_source: 'estimated', miles_source: 'estimated' });
@@ -7949,8 +7968,8 @@
     const stopWant = (st, i) => ({
       ...(st.placeChanged || !st.id ? placeCols(st.place) : {}),
       // The stop's day is kept even with no times, so it stays under its day.
-      arrive: st.arrive, arrive_date: st.date ?? from,
-      depart_prev: departs[i], depart_prev_date: departDays[i],
+      arrive: st.arrive, arrive_date: st.date ?? from, arrive_estimated: !!(st.arrive && st.arriveEst),
+      depart_prev: departs[i], depart_prev_date: departDays[i], depart_prev_estimated: departsEst[i],
       dwell_status: st.dwell || null,
       ...(st.driveChanged || st.found || !st.id ? drives(st.drive, st.miles) : {}),
     });
@@ -7958,7 +7977,9 @@
       ...(!r.dropRow ? placeCols(round ? r.pickupPlace : r.dropPlace)
         : !round && r.dropPlace !== r.dropOpen ? placeCols(r.dropPlace) : {}),
       arrive: dropArrival(r.dropRow, end), arrive_date: end ? to : null,
+      arrive_estimated: estimated('scheduler-f-endtrip'),
       depart_prev: departs[list.length], depart_prev_date: departDays[list.length],
+      depart_prev_estimated: departsEst[list.length],
       ...(r.dropDrive != null && !same(driveText(r.dropDrive), r.dropRow?.drive ?? null)
         ? drives(r.dropDrive, r.dropMiles) : {}),
     });
@@ -8322,6 +8343,13 @@
 
   // Whether the route is marked complete, which locks it.
   const routeLocked = () => !!doneState()?.route;
+  // How many of the leg's times are the office's estimates, as Route complete says.
+  const routeEstimates = () => {
+    const r = editing?.route;
+    if (!r) return 0;
+    return ['scheduler-f-spot', 'scheduler-f-leave', 'scheduler-f-endtrip'].filter(estimated).length
+      + (r.list || []).reduce((n, st) => n + (st.arrive && st.arriveEst ? 1 : 0) + (st.leave && st.leaveEst ? 1 : 0), 0);
+  };
 
   // A tab's Done area, made once per trip opened, at the foot of its panel.
   function doneSection(tab) {
@@ -8378,12 +8406,16 @@
       // Design's form-controls.js flips the switch and says so; the mark follows it.
       toggle.addEventListener('rux:toggle', e => markDone(tab, e.detail.on));
       const d = editing.done[tab];
-      const said = isOn
+      /* A route with estimates in it says how many, once nothing is missing,
+         so nobody reads it as every time confirmed. */
+      const guesses = tab === 'route' && !missing.length ? routeEstimates() : 0;
+      const said = [isOn
         ? (d.fresh ? 'Kept when the trip is saved.'
           : [d.by, d.at ? new Date(d.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : null].filter(Boolean).join(', '))
         : missing.length ? `Still needed: ${missing.join(', ')}.`
           : !editing.doneBefore[tab] ? ''
-            : editing.done[tab] ? 'Changed since it was marked complete.' : 'Kept off when the trip is saved.';
+            : editing.done[tab] ? 'Changed since it was marked complete.' : 'Kept off when the trip is saved.',
+      guesses ? `${guesses} ${guesses === 1 ? 'time is an estimate' : 'times are estimates'}` : ''].filter(Boolean).join(' · ');
       box.replaceChildren(toggle, ...(said ? [el('p', 'rux--form__helper-text', said)] : []));
       if (focused) button.focus();
     }
@@ -9768,12 +9800,12 @@
         full(pickupField),
         nameFor(pickupField, pickupName),
         // Spot first, since the bus is there before the group leaves.
-        pair(timeField('scheduler-f-spot', 'Spot', r.pickup?.spot),
-          timeField('scheduler-f-leave', 'Departs', r.first?.depart_prev)),
+        pair(estimatedTimeField('scheduler-f-spot', 'Spot', r.pickup?.spot, r.pickup?.spot_estimated),
+          estimatedTimeField('scheduler-f-leave', 'Departs', r.first?.depart_prev, r.first?.depart_prev_estimated)),
       );
       dropFields.append(
         sameNote, dropOpen, dropBox,
-        full(timeField('scheduler-f-endtrip', 'Returns', r.back?.depart_prev)),
+        full(estimatedTimeField('scheduler-f-endtrip', 'Returns', r.back?.depart_prev, r.back?.depart_prev_estimated)),
       );
       document.getElementById('scheduler-pickup-fields')?.replaceChildren(pickupFields);
       document.getElementById('scheduler-dropoff-fields')?.replaceChildren(dropFields);
@@ -9801,6 +9833,7 @@
       r.list = r.middleOpen.map((st, i) => ({
         id: String(st.id), open: st, place: placeOf(st), placeChanged: false,
         arrive: hhmmOrNull(st.arrive), leave: hhmmOrNull((r.middleOpen[i + 1] ?? r.dropRow)?.depart_prev),
+        arriveEst: !!st.arrive_estimated, leaveEst: !!(r.middleOpen[i + 1] ?? r.dropRow)?.depart_prev_estimated,
         date: st.arrive_date ?? st.depart_prev_date ?? null,
         // The day it is left is kept with the departure, on the row after it.
         leaveDate: (r.middleOpen[i + 1] ?? r.dropRow)?.depart_prev_date ?? null,
@@ -10044,6 +10077,13 @@
         };
         /* A tile's times line in three parts, its start, middle and end, each
            a string, a warning or nothing; the middle gives way first. */
+        /* A time marked as an estimate reads "~9:30 PM" in the quiet colour,
+           named Estimate for hover, apart from a time the customer gave. */
+        const estimatePart = text => {
+          const part = el('span', 'scheduler-route-estimate', text);
+          part.title = 'Estimate';
+          return part;
+        };
         const timesAcross = (row, ...parts) => row.querySelector('.scheduler-item__much')?.replaceChildren(
           ...['from', 'mid', 'to'].map((side, k) => {
             const part = el('span', `scheduler-route-times__${side}`);
@@ -10088,10 +10128,12 @@
              clock that is not the day's last. */
           const gaps = RF.timesMissing(r.list.filter(x => dayOf(x) === dayOf(st))).get(st) ?? [];
           const wait = waitOf(st);
-          const arriveWord = st.arrive ? clockOn(st.arrive, got) : null;
-          const leaveShown = st.leave ? leaveWord : null;
-          const fromPart = gaps.includes('arrive') ? warnLine('Arrival time') : arriveWord;
-          const toPart = gaps.includes('leave') ? warnLine('Leave time') : leaveShown;
+          const arriveWord = st.arrive ? `${st.arriveEst ? '~' : ''}${clockOn(st.arrive, got)}` : null;
+          const leaveShown = st.leave ? `${st.leaveEst ? '~' : ''}${leaveWord}` : null;
+          const fromPart = gaps.includes('arrive') ? warnLine('Arrival time')
+            : st.arriveEst && arriveWord ? estimatePart(arriveWord) : arriveWord;
+          const toPart = gaps.includes('leave') ? warnLine('Leave time')
+            : st.leaveEst && leaveShown ? estimatePart(leaveShown) : leaveShown;
           const much = [arriveWord ?? (gaps.includes('arrive') ? 'Arrival time needed' : null),
             wait ? hm(wait) : null,
             leaveShown ?? (gaps.includes('leave') ? 'Leave time needed' : null)].filter(Boolean).join(' – ') || 'No times';
@@ -10145,7 +10187,7 @@
           const name = place?.name || place?.address || empty;
           const said = [from, to].map(t => t.words ?? (t.needed ? `${t.needed} needed` : null)).filter(Boolean).join(' · ');
           const row = listRow({ name, much: said || ' ', meta: '', lead: mark, title: [word, name, said].filter(Boolean).join(' · '), edit: open, context: true, inTile: true, readOnly: locked });
-          const shown = t => t.words ?? (t.needed ? warnLine(t.needed) : null);
+          const shown = t => (t.words ? (t.est ? estimatePart(t.words) : t.words) : t.needed ? warnLine(t.needed) : null);
           timesAcross(row, shown(from), null, shown(to));
           return row;
         };
@@ -10153,15 +10195,18 @@
         const onLastDay = (time, key) => clockOn(time, from ? pastRows(dayAfter(from, late.get(key) ?? 0)) : 0);
         const pickupTile = () => {
           const leave = val('scheduler-f-leave'), spot = val('scheduler-f-spot');
-          return endTile('P', 'Pickup', r.pickupPlace, 'Add pickup', { words: spot ? `Spot ${clock(spot)}` : null },
-            { words: leave ? `Departs ${clock(leave)}` : null, needed: 'Departure time' },
+          const spotEst = estimated('scheduler-f-spot'), leaveEst = estimated('scheduler-f-leave');
+          return endTile('P', 'Pickup', r.pickupPlace, 'Add pickup',
+            { words: spot ? `Spot ${spotEst ? '~' : ''}${clock(spot)}` : null, est: spotEst },
+            { words: leave ? `Departs ${leaveEst ? '~' : ''}${clock(leave)}` : null, needed: 'Departure time', est: leaveEst },
             () => openEnd('scheduler-pickup-modal', 'scheduler-f-pickup'));
         };
         const dropTile = () => {
           const end = val('scheduler-f-endtrip'), home = val('scheduler-f-return');
           const word = letOffAtPickup() ? 'Returns' : 'Arrives';
           return endTile('D', 'Drop-off', letOffAtPickup() ? r.pickupPlace : r.dropPlace, 'Add drop-off',
-            { words: end ? `${word} ${onLastDay(end, 'endtrip')}` : null, needed: `${word === 'Returns' ? 'Return' : 'Arrival'} time` },
+            { words: end ? `${word} ${estimated('scheduler-f-endtrip') ? '~' : ''}${onLastDay(end, 'endtrip')}` : null,
+              needed: `${word === 'Returns' ? 'Return' : 'Arrival'} time`, est: estimated('scheduler-f-endtrip') },
             { words: home ? `Yard ${onLastDay(home, 'return')}` : null },
             () => openEnd('scheduler-dropoff-modal', 'scheduler-f-endtrip'));
         };
@@ -10354,8 +10399,8 @@
         const multi = days.length > 1;
         const arriveDay = multi ? selectField('scheduler-f-stopday', 'Arrives', st.date ?? from, dayOptions) : null;
         const leaveDay = multi ? selectField('scheduler-f-stopleaveday', 'Leaves', leaveDayOf(st, from) ?? from, dayOptions) : null;
-        const arrive = timeField('scheduler-f-stoparrive', multi ? '\u00a0' : 'Arrives', st.arrive);
-        const leaveAt = timeField('scheduler-f-stopleave', multi ? '\u00a0' : 'Leaves', st.leave);
+        const arrive = estimatedTimeField('scheduler-f-stoparrive', multi ? '\u00a0' : 'Arrives', st.arrive, st.arriveEst);
+        const leaveAt = estimatedTimeField('scheduler-f-stopleave', multi ? '\u00a0' : 'Leaves', st.leave, st.leaveEst);
         if (multi) {
           arrive.querySelector('input').setAttribute('aria-label', 'Arrival time');
           leaveAt.querySelector('input').setAttribute('aria-label', 'Leave time');
@@ -10441,6 +10486,7 @@
             placeChanged: st.placeChanged || moved,
             arrive: val('scheduler-f-stoparrive') || null,
             leave: val('scheduler-f-stopleave') || null,
+            arriveEst: estimated('scheduler-f-stoparrive'), leaveEst: estimated('scheduler-f-stopleave'),
             date: document.getElementById('scheduler-f-stopday')?.value || st.date || from,
             leaveDate: document.getElementById('scheduler-f-stopleaveday')?.value || null,
             dwell: document.getElementById('scheduler-f-stopdwell')?.value || null,

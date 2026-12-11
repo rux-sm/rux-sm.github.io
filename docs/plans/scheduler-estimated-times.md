@@ -62,15 +62,6 @@ None open.
 
 ## Tasks
 
-- [ ] Write the migration adding the three columns to `trip_stops` and
-      `estimates_dismissed_at` to `trips`, show it
-      to rux, and apply it on his yes.
-- [ ] Read and save the marks in `scheduler/data.js`, and add the Estimate
-      checkboxes to the pickup, stop and drop-off windows.
-- [ ] Show an estimate as "~" in quiet grey on the Route tab's tiles, with
-      the hover name.
-- [ ] Let Route complete turn on with estimates, and add the count to the
-      line under the switch.
 - [ ] Print "about" on the driver's Route sheet, "~ est." on the Detailed
       sheet and "TBD" on the quote, in `scheduler/print.js` and
       `scheduler/trip-sheet.js`.

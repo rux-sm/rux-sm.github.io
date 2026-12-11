@@ -21189,8 +21189,8 @@
     const ids = new Set(trips.map(tr => String(tr.id)));
     const answers = [...(data.statuses || new Map())].filter(([key]) => ids.has(key.split(':')[0]))
       .map(([key, row]) => `${key}=${JSON.stringify(row)}`).sort().join(',');
-    // The Cancelled row's trips, while it shows: each by its id and when it was cancelled.
-    const cancelled = showCancelled ? (data.cancelled || []).map(tr => `${tr.id}@${tr.cancelled_at}`).sort().join(',') : '';
+    // The Cancelled row's trips, while it shows, whole as the others are, so a reason rewritten redraws its bar.
+    const cancelled = showCancelled ? (data.cancelled || []).map(whole).sort().join(',') : '';
     return [drawn.join(','), windows(data.oos), windows(data.timeOff), fleet, answers, cancelled].join('|');
   };
 

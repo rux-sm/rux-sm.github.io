@@ -445,11 +445,13 @@ Claude API keys that turn on reading a trip's files, a company paper or a
 quote request, for the Settings page's Claude tile. A staff caller, checked on their own log-in with
 `my_staff_profile()`, posts an action with a `scope` of `me` or `company`:
 `status` answers which of the company's key and the caller's own are linked,
-each by its last four characters, who linked it and when, never the key;
-`link` asks the Claude API for `claude-opus-5-5` with the key, which costs
+each by its last four characters, who linked it and when, and its `credit`
+`{ amount, since, left }` or null, never the key; `link`, which may carry a
+typed `credit` in dollars, asks the Claude API for `claude-opus-5-5` with the key, which costs
 nothing, and keeps it in `claude_connections` in place of the one for that
 scope only when the API takes it, else answers `refused`, `no-model`,
-`key-shape` or `unavailable`; `remove` takes the key for that scope away; and
+`key-shape` or `unavailable`; `credit` sets or clears a linked key's credit
+from now on; `remove` takes the key for that scope away; and
 `read` takes a `trip_documents` id, fetches the file as the caller, and sends
 a PO, an itinerary, a contract or an invoice to the Claude API with the caller's own key or else the
 company's, in a fixed answer shape for each with the API's own fallback
@@ -478,7 +480,7 @@ and what else it asks for, a budget among them; it never answers a price.
 Each part is null or left out where the paper does not say. It answers
 `no-key`, `kind`, `empty`,
 `not-pdf`, `too-big`, `key-refused`, `no-credit`, `declined`, `unreadable` or
-`unavailable`; it writes nothing. Any staff account can link or remove the
+`unavailable`. Every reading the API answered writes what it cost to `claude_spend`, from the tokens it reports and the answering model's price, and a write that fails never loses the reading; it writes nothing else. Any staff account can link or remove the
 company's key; a person's own is seen and removed only by them, and a
 reading uses it before the company's. It is
 deployed with Verify JWT off, as §5 is, and answers the site and its log-in

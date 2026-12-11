@@ -20,7 +20,7 @@ import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.1
 import { handle, type Checked, type Deps, type Read, type Row } from './handler.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
-const COLUMNS = 'id,user_id,api_key,key_end,linked_by,linked_by_name,linked_at'
+const COLUMNS = 'id,user_id,api_key,key_end,linked_by,linked_by_name,linked_at,credit_usd,credit_set_at'
 // The model a reading uses, which Link asks the API for.
 const MODEL = 'claude-opus-5-5'
 const DOC_BUCKET = 'trip-documents'
@@ -340,13 +340,32 @@ function depsOn(db: SupabaseClient, authorization: string): Deps {
       if (error || !who?.user) return null
       const { data: profile, error: notAsked } = await db.rpc('my_staff_profile')
       if (notAsked) throw notAsked
-      return profile ? { id: who.user.id, name: profile.display_name ?? null } : null
+      return profile ? { id: who.user.id, name: profile.display_name ?? null, profile: profile.id ?? null } : null
     },
     async keys(user) {
       const { data, error } = await service.from('claude_connections').select(COLUMNS)
         .or(`user_id.is.null,user_id.eq.${user}`)
       if (error) throw error
-      return (data ?? []) as Row[]
+      const rows = (data ?? []) as Row[]
+      // What each key has spent since its credit was typed.
+      for (const row of rows) {
+        if (row.credit_set_at == null) continue
+        const { data: spent, error: notRead } = await service.from('claude_spend').select('cost_usd')
+          .eq('connection_id', row.id).gte('spent_at', row.credit_set_at)
+        if (notRead) throw notRead
+        row.spent_usd = (spent ?? []).reduce((sum, s) => sum + Number(s.cost_usd), 0)
+      }
+      return rows
+    },
+    async credit(user, amount) {
+      const set = service.from('claude_connections')
+        .update({ credit_usd: amount, credit_set_at: amount == null ? null : new Date().toISOString() })
+      const { error } = await (user === null ? set.is('user_id', null) : set.eq('user_id', user))
+      if (error) throw error
+    },
+    async spend(row) {
+      const { error } = await service.from('claude_spend').insert(row)
+      if (error) throw error
     },
     async link(row) {
       const gone = service.from('claude_connections').delete()
@@ -403,10 +422,10 @@ function depsOn(db: SupabaseClient, authorization: string): Deps {
             ],
           }],
         })
-        // What each reading spent, for the function's own log.
-        console.log(`trip-file-reader read ${kind}: ${answer.usage.input_tokens} in, ${answer.usage.output_tokens} out, ${answer.model}`)
-        if (answer.stop_reason === 'refusal') return { error: 'declined' }
-        return answer.parsed_output ? { ok: answer.parsed_output } : { error: 'unreadable' }
+        // What the reading used, which the handler writes as its cost.
+        const usage = { model: answer.model, input_tokens: answer.usage.input_tokens, output_tokens: answer.usage.output_tokens }
+        if (answer.stop_reason === 'refusal') return { error: 'declined', usage }
+        return answer.parsed_output ? { ok: answer.parsed_output, usage } : { error: 'unreadable', usage }
       } catch (err) {
         if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) return { error: 'key-refused' }
         if (err instanceof Anthropic.APIError && (err.status === 402 || /credit balance/i.test(err.message))) return { error: 'no-credit' }

@@ -14,7 +14,14 @@
 //
 // THE KEYS live in `claude_connections`, which no account can read; only the
 // service role reaches it. A key never comes back: the page learns only which
-// keys are linked, each one's last four characters, and who linked it when.
+// keys are linked, each one's last four characters, who linked it when, and
+// its credit left.
+//
+// CREDIT: the Claude API tells a key nothing of its balance, so the person
+// who links a key types its credit from the Claude Console, and every reading
+// writes what it cost to `claude_spend`, from the tokens the API reports and
+// the model's price. The credit left is the credit less what was spent since
+// it was typed.
 //
 // LINK CHECKS THE KEY FIRST by asking the Claude API for the model a reading
 // uses, which costs nothing, and keeps nothing when the API refuses it.
@@ -74,7 +81,30 @@ export type Row = {
   linked_by: string | null
   linked_by_name: string | null
   linked_at: string
+  credit_usd: number | null
+  credit_set_at: string | null
+  // What the Scheduler has spent on the key since its credit was typed.
+  spent_usd?: number
 }
+
+// What a call to the Claude API used, as it reports it.
+export type Usage = { model: string; input_tokens: number; output_tokens: number }
+
+// Dollars per million tokens, in and out, by the model the API says answered.
+export const PRICES: Record<string, [number, number]> = {
+  'claude-opus-5-5': [4, 20], 'claude-opus-5': [5, 25], 'claude-opus-4-8': [5, 25], 'claude-opus-4-7': [5, 25],
+  'claude-sonnet-5-5': [2, 10], 'claude-sonnet-5': [2, 10], 'claude-haiku-5-5': [0.1, 0.5],
+  'claude-fable-5-2': [8, 40], 'claude-fable-5-1': [10, 50],
+}
+// The most a call can cost per million tokens, for a model the table does not know.
+const DEAREST: [number, number] = [10, 50]
+// What a call cost in dollars, to four places.
+export function costOf(usage: Usage): number {
+  const [inPrice, outPrice] = PRICES[usage.model] ?? PRICES[usage.model.replace(/-\d{8}$/, '')] ?? DEAREST
+  return Math.round((usage.input_tokens * inPrice + usage.output_tokens * outPrice) / 100) / 10_000
+}
+// The most credit a person may type.
+const MAX_CREDIT = 100_000
 
 // What the API said of a key: kept, refused, without the model a reading
 // uses, or not reached.
@@ -128,15 +158,21 @@ const ENDORSEMENTS = ['P', 'S', 'H', 'N', 'T', 'X']
 export const KINDS: Record<string, Kind> = { PO: 'po', Itinerary: 'itinerary', Contract: 'contract', Invoice: 'invoice' }
 // A reading, or why there is none: the key refused, no credit left on it,
 // the API declined the paper, its answer could not be read, or not reached.
-export type Read = { ok: unknown } | { error: 'key-refused' | 'no-credit' | 'declined' | 'unreadable' | 'unavailable' }
+// `usage` is what it used, when the API answered at all.
+export type Read = ({ ok: unknown } | { error: 'key-refused' | 'no-credit' | 'declined' | 'unreadable' | 'unavailable' }) & { usage?: Usage }
 
 export type Deps = {
-  // The caller's account id and display name when it is staff, or null.
-  staff(): Promise<{ id: string; name: string | null } | null>
-  // The company's key and the caller's own, whichever are linked.
+  // The caller's account id, display name and staff profile id when it is staff, or null.
+  staff(): Promise<{ id: string; name: string | null; profile?: string | null } | null>
+  // The company's key and the caller's own, whichever are linked, each with what it has spent.
   keys(user: string): Promise<Row[]>
   // Keeps a key for the company (`user_id` null) or one person, in place of the one there.
-  link(row: Omit<Row, 'id' | 'linked_at'>): Promise<void>
+  link(row: Omit<Row, 'id' | 'linked_at' | 'spent_usd'>): Promise<void>
+  // Sets the credit typed for the company's key (null) or one person's, from now on.
+  credit(user: string | null, amount: number | null): Promise<void>
+  // Writes what one call cost to the key that paid.
+  spend(row: { connection_id: string; kind: 'reading' | 'answer'; model: string; input_tokens: number
+    output_tokens: number; cost_usd: number; profile_id: string | null }): Promise<void>
   // Takes away the company's key (null) or one person's.
   unlink(user: string | null): Promise<void>
   check(key: string): Promise<Checked>
@@ -164,14 +200,28 @@ export function keyFor(rows: Row[], user: string): Row | null {
   return rows.find(r => r.user_id === user) ?? rows.find(r => r.user_id === null) ?? null
 }
 
-// What the page is told: which keys are linked, never the keys.
+// A key's credit as the page is told it: what was typed, when, and what is left, or null when none was typed.
+export function creditOf(row: Row) {
+  if (row.credit_usd == null) return null
+  const amount = Number(row.credit_usd)
+  return { amount, since: row.credit_set_at, left: Math.round((amount - (row.spent_usd ?? 0)) * 100) / 100 }
+}
+
+// What the page is told: which keys are linked and their credit, never the keys.
 export function statusOf(rows: Row[], user: string) {
   const company = rows.find(r => r.user_id === null)
   const own = rows.find(r => r.user_id === user)
   return {
-    company: company ? { end: company.key_end, by: company.linked_by_name, at: company.linked_at } : null,
-    own: own ? { end: own.key_end, at: own.linked_at } : null,
+    company: company ? { end: company.key_end, by: company.linked_by_name, at: company.linked_at, credit: creditOf(company) } : null,
+    own: own ? { end: own.key_end, at: own.linked_at, credit: creditOf(own) } : null,
   }
+}
+
+// A credit as sent: dollars from 0 to MAX_CREDIT, null to clear it, or undefined when it is not one.
+function creditSent(v: unknown): number | null | undefined {
+  if (v === null || v === '') return null
+  const n = typeof v === 'number' ? v : typeof v === 'string' ? Number(v.replace(/[$,\s]/g, '')) : NaN
+  return Number.isFinite(n) && n >= 0 && n <= MAX_CREDIT ? Math.round(n * 100) / 100 : undefined
 }
 
 // A PDF starts `%PDF-`.
@@ -385,7 +435,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
   if (req.method !== 'POST') return reply(405, { error: 'method' })
   if (!/^Bearer\s+\S+/i.test(req.headers.get('authorization') ?? '')) return reply(401, { error: 'log-in' })
 
-  let staff: { id: string; name: string | null } | null
+  let staff: { id: string; name: string | null; profile?: string | null } | null
   try {
     staff = await deps.staff()
   } catch {
@@ -395,10 +445,23 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
 
   let body: {
     action?: unknown; key?: unknown; scope?: unknown; document?: unknown
-    paper?: unknown; type?: unknown; file?: unknown; parts?: unknown; text?: unknown; today?: unknown
+    paper?: unknown; type?: unknown; file?: unknown; parts?: unknown; text?: unknown; today?: unknown; credit?: unknown
   } = {}
   try { body = await req.json() } catch { /* no body is no action */ }
   const scope = body.scope === 'company' ? null : body.scope === 'me' ? staff.id : undefined
+  const who = staff
+  // A reading writes what it cost to the key that paid, and a lost write never loses the reading.
+  const read = async (key: Row, kind: Kind, file: { bytes: Uint8Array; type: string } | null,
+    extra?: { parts?: string[]; text?: string; today?: string }): Promise<Read> => {
+    const got = await deps.read(key.api_key, kind, file, extra)
+    if (got.usage) {
+      try {
+        await deps.spend({ connection_id: key.id, kind: 'reading', model: got.usage.model, input_tokens: got.usage.input_tokens,
+          output_tokens: got.usage.output_tokens, cost_usd: costOf(got.usage), profile_id: who.profile ?? null })
+      } catch { /* the reading stands; the credit left is short of this one */ }
+    }
+    return got
+  }
 
   try {
     if (body.action === 'status') return reply(200, statusOf(await deps.keys(staff.id), staff.id))
@@ -407,10 +470,22 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       if (scope === undefined) return reply(400, { error: 'scope' })
       const key = typeof body.key === 'string' ? body.key.trim() : ''
       if (!KEY.test(key)) return reply(400, { error: 'key-shape' })
+      const credit = body.credit === undefined ? null : creditSent(body.credit)
+      if (credit === undefined) return reply(400, { error: 'credit' })
       const checked = await deps.check(key)
       if (checked === 'unavailable') return reply(502, { error: 'unavailable' })
       if (checked !== 'ok') return reply(400, { error: checked })
-      await deps.link({ user_id: scope, api_key: key, key_end: key.slice(-4), linked_by: staff.id, linked_by_name: staff.name })
+      await deps.link({ user_id: scope, api_key: key, key_end: key.slice(-4), linked_by: staff.id, linked_by_name: staff.name,
+        credit_usd: credit, credit_set_at: credit == null ? null : new Date().toISOString() })
+      return reply(200, statusOf(await deps.keys(staff.id), staff.id))
+    }
+
+    if (body.action === 'credit') {
+      if (scope === undefined) return reply(400, { error: 'scope' })
+      const credit = creditSent(body.credit)
+      if (credit === undefined) return reply(400, { error: 'credit' })
+      if (!(await deps.keys(staff.id)).some(r => r.user_id === scope)) return reply(400, { error: 'no-key' })
+      await deps.credit(scope, credit)
       return reply(200, statusOf(await deps.keys(staff.id), staff.id))
     }
 
@@ -431,11 +506,11 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       if (!kind) return reply(400, { error: 'kind' })
       if (!isPdf(doc.bytes)) return reply(400, { error: 'not-pdf' })
       if (doc.bytes.length > MAX_BYTES) return reply(400, { error: 'too-big' })
-      const read = await deps.read(key.api_key, kind, { bytes: doc.bytes, type: 'application/pdf' })
-      if ('error' in read) return reply(read.error === 'unavailable' ? 502 : 400, { error: read.error })
-      return reply(200, kind === 'po' ? cleanPo(read.ok as PoRead)
-        : kind === 'invoice' ? cleanInvoice(read.ok as InvoiceRead)
-          : kind === 'itinerary' ? cleanItinerary(read.ok as ItineraryRead) : cleanContract(read.ok as ContractRead))
+      const got = await read(key, kind, { bytes: doc.bytes, type: 'application/pdf' })
+      if ('error' in got) return reply(got.error === 'unavailable' ? 502 : 400, { error: got.error })
+      return reply(200, kind === 'po' ? cleanPo(got.ok as PoRead)
+        : kind === 'invoice' ? cleanInvoice(got.ok as InvoiceRead)
+          : kind === 'itinerary' ? cleanItinerary(got.ok as ItineraryRead) : cleanContract(got.ok as ContractRead))
     }
 
     if (body.action === 'read-paper') {
@@ -450,10 +525,10 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       if (!key) return reply(400, { error: 'no-key' })
       const file = fileOf(body.file, type)
       if ('error' in file) return reply(400, file)
-      const read = await deps.read(key.api_key, kind, file, { parts: names })
-      if ('error' in read) return reply(read.error === 'unavailable' ? 502 : 400, { error: read.error })
-      return reply(200, kind === 'certificate' ? cleanCertificate(read.ok as CertificateRead, names)
-        : kind === 'medical' ? cleanMedical(read.ok as MedicalRead) : cleanLicence(read.ok as LicenceRead))
+      const got = await read(key, kind, file, { parts: names })
+      if ('error' in got) return reply(got.error === 'unavailable' ? 502 : 400, { error: got.error })
+      return reply(200, kind === 'certificate' ? cleanCertificate(got.ok as CertificateRead, names)
+        : kind === 'medical' ? cleanMedical(got.ok as MedicalRead) : cleanLicence(got.ok as LicenceRead))
     }
 
     if (body.action === 'read-request') {
@@ -472,9 +547,9 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       const key = keyFor(await deps.keys(staff.id), staff.id)
       if (!key) return reply(400, { error: 'no-key' })
       const today = day(body.today) ?? new Date().toISOString().slice(0, 10)
-      const read = await deps.read(key.api_key, 'request', file, { text, today })
-      if ('error' in read) return reply(read.error === 'unavailable' ? 502 : 400, { error: read.error })
-      return reply(200, cleanRequest(read.ok as RequestRead))
+      const got = await read(key, 'request', file, { text, today })
+      if ('error' in got) return reply(got.error === 'unavailable' ? 502 : 400, { error: got.error })
+      return reply(200, cleanRequest(got.ok as RequestRead))
     }
   } catch {
     return reply(502, { error: 'unavailable' })

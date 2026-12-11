@@ -26,9 +26,11 @@ never done by itself.
 
 - **Rux lives in the team chat, and there is no other chat box.** The team
   chat is already on every page, and an answer there needs no sharing.
-- **Rux's face sits in the chat's header, and pressing it starts a message
-  to Rux.** The box then says it is to Rux, and only such a message calls
-  the API.
+- **Rux's face sits in the chat's header, and pressing it, or typing
+  `@Rux`, starts a message to Rux.** No staff member is named Rux, so the
+  mention list offers Rux beside the staff, and picking it marks the
+  message `to_rux` rather than naming a person. The box then says it is to
+  Rux, and only such a message calls the API.
 - **Rux's face is its profile's picture,** the one `ruxbot_profile_id()`
   names, which any staff member changes in the Claude tile in Settings
   through `set_rux_photo`, and which shows on every message from Rux.
@@ -96,12 +98,10 @@ never done by itself.
 
 ## Questions
 
-- No staff member is named Rux, so `@Rux` could also start a message to
-  Rux, beside pressing its face. Should it?
+None open.
 
 ## Tasks
 
-- [ ] Make `trip-file-reader` write what each reading cost.
 - [ ] Write `scheduler/chat/index.ts`: the staff check and the key as the
       asker, the Claude API with the tools and the office rules, the answer
       written as Rux's message, and its cost; its check starts it as

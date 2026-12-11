@@ -3,7 +3,8 @@
 // `claude_connections` table and a stand-in Claude API: who may ask, a key
 // linked for the company and one for a person, what the page is told and that
 // a key never comes back, a key the API refuses or cannot be reached about,
-// one of the wrong shape, Remove, and which key a reading uses; and a PO
+// one of the wrong shape, Remove, and which key a reading uses; a key's
+// credit, what each reading costs and the credit left; and a PO
 // an itinerary or a contract read with that key, each answer kept to its shape, and
 // each reason a file is not read.
 // The handler is TypeScript with no imports; its types are taken off and the
@@ -21,7 +22,7 @@ process.removeAllListeners('warning');
 const scratch = mkdtempSync(join(tmpdir(), 'check-trip-file-reader-'));
 const file = join(scratch, 'handler.mjs');
 writeFileSync(file, stripTypeScriptTypes(readFileSync(new URL('../trip-file-reader/handler.ts', import.meta.url), 'utf8')));
-const { cleanCertificate, cleanContract, cleanInvoice, cleanItinerary, cleanLicence, cleanMedical, cleanPo, cleanRequest, handle, isPdf, isType, keyFor, statusOf } = await import(pathToFileURL(file).href);
+const { cleanCertificate, cleanContract, cleanInvoice, cleanItinerary, cleanLicence, cleanMedical, cleanPo, cleanRequest, costOf, handle, isPdf, isType, keyFor, statusOf } = await import(pathToFileURL(file).href);
 rmSync(scratch, { recursive: true, force: true });
 
 let failed = 0;
@@ -92,18 +93,30 @@ const ASKED = {
 };
 const SIGNED = { signed: true, signed_on: '2026-02-20', signed_by: ' Pat Example ', trip_day: '2026-03-06', total: 2275.004, notes: '' };
 
-function world({ staff = { id: 'staff-a', name: 'Pat Example' }, verdict = () => 'ok', reading = (key, kind) => ({ ok: { po: READ, itinerary: TRIP, contract: SIGNED, invoice: BILLED, certificate: CERT, medical: MED, licence: LIC, request: ASKED }[kind] }) } = {}) {
+// What every stand-in reading used: 3,000 tokens in and 200 out, about 1.6 cents.
+const USED = { model: 'claude-opus-5-5', input_tokens: 3000, output_tokens: 200 };
+function world({ staff = { id: 'staff-a', name: 'Pat Example', profile: 'profile-a' }, verdict = () => 'ok', reading = (key, kind) => ({ ok: { po: READ, itinerary: TRIP, contract: SIGNED, invoice: BILLED, certificate: CERT, medical: MED, licence: LIC, request: ASKED }[kind], usage: USED }), spendFails = false } = {}) {
   const rows = [];
   const checked = [];
   const reads = [];
+  const spends = [];
   let n = 0;
   const deps = {
     async staff() { if (staff instanceof Error) throw staff; return staff; },
-    async keys(user) { return rows.filter(r => r.user_id === null || r.user_id === user).map(r => ({ ...r })); },
+    async keys(user) {
+      return rows.filter(r => r.user_id === null || r.user_id === user).map(r => ({ ...r,
+        ...(r.credit_set_at ? { spent_usd: spends.filter(x => x.connection_id === r.id && x.at >= r.credit_set_at).reduce((t, x) => t + x.cost_usd, 0) } : {}) }));
+    },
+    async credit(user, amount) {
+      const row = rows.find(r => r.user_id === user);
+      Object.assign(row, { credit_usd: amount, credit_set_at: amount == null ? null : `${AT}#${++n}` });
+    },
+    async spend(row) { if (spendFails) throw new Error('down'); spends.push({ ...row, at: `${AT}#${++n}` }); },
     async link(row) {
       const at = rows.findIndex(r => r.user_id === row.user_id);
       if (at >= 0) rows.splice(at, 1);
-      rows.push({ id: `row-${++n}`, linked_at: AT, ...row });
+      // The stand-in's own clock, so a credit and a cost compare in order.
+      rows.push({ id: `row-${++n}`, linked_at: AT, ...row, credit_set_at: row.credit_set_at ? `${AT}#${n}` : null });
     },
     async unlink(user) {
       const at = rows.findIndex(r => r.user_id === user);
@@ -113,7 +126,7 @@ function world({ staff = { id: 'staff-a', name: 'Pat Example' }, verdict = () =>
     async document(id) { return FILES[id] ?? null; },
     async read(key, kind, file, extra) { reads.push(key); w.last = { kind, type: file?.type ?? null, ...extra }; return reading(key, kind, file); },
   };
-  const w = { deps, rows, checked, reads, as(who) { staff = who; } };
+  const w = { deps, rows, checked, reads, spends, as(who) { staff = who; } };
   return w;
 }
 
@@ -148,14 +161,14 @@ console.log('\n── trip-file-reader');
   expect('a company key is linked, trimmed', w.rows.map(r => [r.user_id, r.api_key, r.key_end, r.linked_by, r.linked_by_name]),
     [[null, GOOD, 'abcd', 'staff-a', 'Pat Example']]);
   expect('the API was asked about the trimmed key', w.checked, [GOOD]);
-  expect('the page is told its end, who and when', linked.body, { company: { end: 'abcd', by: 'Pat Example', at: AT }, own: null });
+  expect('the page is told its end, who and when', linked.body, { company: { end: 'abcd', by: 'Pat Example', at: AT, credit: null }, own: null });
   expect('the key itself never comes back', linked.text.includes(GOOD), false);
 
-  w.as({ id: 'staff-b', name: 'Sam Example' });
+  w.as({ id: 'staff-b', name: 'Sam Example', profile: 'profile-b' });
   expect('everyone at the company sees the company key', (await ask(w, { action: 'status' })).body.company?.end, 'abcd');
   await ask(w, { action: 'link', scope: 'me', key: OTHER });
   expect('a person links their own beside it', w.rows.map(r => [r.user_id, r.key_end]), [[null, 'abcd'], ['staff-b', 'wxyz']]);
-  expect('they see both', (await ask(w, { action: 'status' })).body, { company: { end: 'abcd', by: 'Pat Example', at: AT }, own: { end: 'wxyz', at: AT } });
+  expect('they see both', (await ask(w, { action: 'status' })).body, { company: { end: 'abcd', by: 'Pat Example', at: AT, credit: null }, own: { end: 'wxyz', at: AT, credit: null } });
   expect('their reading uses their own key', keyFor(w.rows, 'staff-b')?.api_key, OTHER);
   expect('anyone else reads with the company key', keyFor(w.rows, 'staff-a')?.api_key, GOOD);
 
@@ -299,6 +312,38 @@ expect('a status with neither key', statusOf([], 'x'), { company: null, own: nul
   expect('a screenshot that is not one is not read', (await request({ text: 'hi', type: 'image/png', file: b64(JPEG) })).body, { error: 'not-pdf' });
   expect('none of those reached Claude', w.reads.length, before);
 }
+{
+  const w = world();
+  expect('a credit that is not money is refused, and nothing is linked',
+    [(await ask(w, { action: 'link', scope: 'company', key: GOOD, credit: 'lots' })).body, w.rows.length], [{ error: 'credit' }, 0]);
+  const linked = await ask(w, { action: 'link', scope: 'company', key: GOOD, credit: '$100' });
+  expect('a key is linked with its credit, all of it left', linked.body.company.credit && [linked.body.company.credit.amount, linked.body.company.credit.left], [100, 100]);
+  await ask(w, { action: 'read', document: PO_ID });
+  await ask(w, { action: 'read', document: INVOICE_ID });
+  expect('each reading writes its cost to the key that paid, and who asked',
+    w.spends.map(x => [x.connection_id, x.kind, x.model, x.cost_usd, x.profile_id]),
+    [['row-1', 'reading', 'claude-opus-5-5', 0.016, 'profile-a'], ['row-1', 'reading', 'claude-opus-5-5', 0.016, 'profile-a']]);
+  expect('the credit left is the credit less what was spent', (await ask(w, { action: 'status' })).body.company.credit.left, 99.97);
+  expect('a reading that is not sent costs nothing', [(await ask(w, { action: 'read', document: HOTEL_ID })).body.error, w.spends.length], ['kind', 2]);
+  const topped = await ask(w, { action: 'credit', scope: 'company', credit: 250 });
+  expect('a new credit counts from when it is typed', [topped.body.company.credit.amount, topped.body.company.credit.left], [250, 250]);
+  expect('a credit for a key not linked is refused', (await ask(w, { action: 'credit', scope: 'me', credit: 5 })).body, { error: 'no-key' });
+  expect('a credit can be cleared', (await ask(w, { action: 'credit', scope: 'company', credit: null })).body.company.credit, null);
+  expect('a credit over the most is refused', (await ask(w, { action: 'credit', scope: 'company', credit: 1e9 })).body, { error: 'credit' });
+}
+{
+  const w = world({ spendFails: true });
+  await ask(w, { action: 'link', scope: 'company', key: GOOD, credit: 50 });
+  expect('a cost that is not written never loses the reading', (await ask(w, { action: 'read', document: PO_ID })).body.purchase_order?.ref, 'PO-2026-0412');
+}
+{
+  const w = world({ reading: () => ({ error: 'declined', usage: USED }) });
+  await ask(w, { action: 'link', scope: 'company', key: GOOD });
+  await ask(w, { action: 'read', document: PO_ID });
+  expect('a paper Claude declines still costs what it used', w.spends.length, 1);
+}
+expect('a cost is by the model that answered', [costOf(USED), costOf({ ...USED, model: 'claude-sonnet-5-5' })], [0.016, 0.008]);
+expect('a model the table does not know is counted at the dearest price', costOf({ ...USED, model: 'claude-new-9' }), 0.04);
 {
   // A request's fields are ones the editor's own list of draft fields takes.
   const page = { window: {} };

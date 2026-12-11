@@ -121,7 +121,7 @@ These are the draft's own, so the chat and the Read button both use them.
   describes two groups of buses comes back as a note.
 - **Only a PDF is read, and only one within the API's limits,** 32 MB and
   600 pages. Every itinerary, PO and contract on a trip today is a PDF. A
-  file that cannot be read says why in the editor's notice.
+  file that cannot be read says why in a toast.
 - **The model is `claude-opus-5-5`, answering in a fixed shape,** so the page
   never reads prose.
 - **A session deploys the function with the Supabase CLI and never types or
@@ -137,33 +137,22 @@ None open.
 
 ### Reading on upload, and the Read button
 
-- [ ] Write five invented itineraries and three invented POs, with what each
-      should read as: a one-day round trip, several days with a hotel, a
-      return past midnight, times left TBD, two endings, and a PO whose
-      customer, count and amount differ from its trip's.
-- [ ] Write the reading part of `scheduler/trip-file-reader/index.ts`: the
-      file fetched by its `trip_documents` id, one call to the Claude API
-      with the reader's own key or else the company's, the PDF and a fixed
-      answer shape for each kind of file, and the answer returned.
-- [ ] Once rux has linked his company's key in Settings, read each invented
-      file through the deployed function and compare it with what it should
-      read as.
-- [ ] Read a PO or contract as it is uploaded in the editor, lay it on
-      Billing marked to check, and put a customer or amount that differs
-      and what it left open in the editor's notice.
-- [ ] Read an itinerary as it is uploaded and lay it on the Route tab.
-- [ ] Open the trip on Billing, or on Route for an itinerary, after the bar
-      menu's Upload, with the reading laid in.
-- [ ] Add Read to each itinerary, PO and contract file's menu on the Files
-      tab. Read nothing and show no Read for someone with neither key, and
-      say why and link to Settings while the key fails.
-- [ ] Say why where a file cannot be read: not a PDF, over the limits, or an
-      answer the API declined.
-- [ ] Write the reading into §13 of `scheduler/docs/database-inventory.md`,
-      and the reading on upload, the bar menu's and Read into
+- [ ] Once rux has linked his company's key in Settings, read three coming
+      trips' real PO files in Chrome on :8641, compare the number, amount
+      and date with each paper, and Reset, saving nothing.
+- [ ] Write five invented itineraries, with what each should read as: a
+      one-day round trip, several days with a hotel, a return past midnight,
+      times left TBD, and two endings.
+- [ ] Add itinerary and contract reading to `trip-file-reader`, each in its
+      own answer shape, and read each invented itinerary through the
+      deployed function to compare it with what it should read as.
+- [ ] Read an itinerary as it is uploaded and lay it on the Route tab, and a
+      contract on Billing, opening the trip on that tab after the bar
+      menu's Upload, and add Read to each one's menu on the Files tab.
+- [ ] Write the itinerary and contract reading into §13 of
+      `scheduler/docs/database-inventory.md` and into
       `scheduler/docs/screen-inventory.md` under the Route, Billing and
-      Files tabs and the bar menu.
+      Files tabs.
 - [ ] Check in Chrome on :8641 on three coming trips that have an itinerary
-      and no route times, and three that have a PO file and no PO number:
-      Read each file, compare each stop, time and PO field with the paper,
-      and Reset, saving nothing.
+      and no route times: Read each, compare each stop and time with the
+      paper, and Reset, saving nothing.

@@ -443,9 +443,16 @@ each by its last four characters, who linked it and when, never the key;
 `link` asks the Claude API for `claude-opus-5-5` with the key, which costs
 nothing, and keeps it in `claude_connections` in place of the one for that
 scope only when the API takes it, else answers `refused`, `no-model`,
-`key-shape` or `unavailable`; `remove` takes the key for that scope away. Any
-staff account can link or remove the company's key; a person's own is seen
-and removed only by them, and a reading uses it before the company's. It is
+`key-shape` or `unavailable`; `remove` takes the key for that scope away; and
+`read` takes a `trip_documents` id, fetches the file as the caller, and sends
+a PO to the Claude API with the caller's own key or else the company's, in a
+fixed answer shape with the API's own fallback model, answering its
+`purchase_order` `{ ref, date, amount }`, the `customer` it is made out to
+and `notes`, each null where the paper does not say, or `no-key`, `kind`,
+`not-pdf`, `too-big`, `key-refused`, `no-credit`, `declined`, `unreadable` or
+`unavailable`; it writes nothing. Any staff account can link or remove the
+company's key; a person's own is seen and removed only by them, and a
+reading uses it before the company's. It is
 deployed with Verify JWT off, as §5 is, and answers the site and its log-in
 preview. `scheduler/tools/check-trip-file-reader.mjs` runs it against a
 stand-in table and Claude API.

@@ -3,7 +3,9 @@
 // `claude_connections` table and a stand-in Claude API: who may ask, a key
 // linked for the company and one for a person, what the page is told and that
 // a key never comes back, a key the API refuses or cannot be reached about,
-// one of the wrong shape, Remove, and which key a reading uses.
+// one of the wrong shape, Remove, and which key a reading uses; and a PO
+// read with that key, its answer kept to its shape, and each reason a file
+// is not read.
 // The handler is TypeScript with no imports; its types are taken off and the
 // rest is run as a module.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -18,7 +20,7 @@ process.removeAllListeners('warning');
 const scratch = mkdtempSync(join(tmpdir(), 'check-trip-file-reader-'));
 const file = join(scratch, 'handler.mjs');
 writeFileSync(file, stripTypeScriptTypes(readFileSync(new URL('../trip-file-reader/handler.ts', import.meta.url), 'utf8')));
-const { handle, keyFor, statusOf } = await import(pathToFileURL(file).href);
+const { cleanPo, handle, isPdf, keyFor, statusOf } = await import(pathToFileURL(file).href);
 rmSync(scratch, { recursive: true, force: true });
 
 let failed = 0;
@@ -34,9 +36,22 @@ const OTHER = 'sk-ant-test-other-key-1111-wxyz';
 const AT = '2026-12-10T15:00:00.000Z';
 
 // A stand-in table, caller and Claude API.
-function world({ staff = { id: 'staff-a', name: 'Pat Example' }, verdict = () => 'ok' } = {}) {
+// Invented stored files: a PO, an itinerary and a PO that is not a PDF.
+const PO_ID = '11111111-1111-4111-8111-111111111111';
+const ITIN_ID = '22222222-2222-4222-8222-222222222222';
+const PNG_ID = '33333333-3333-4333-8333-333333333333';
+const PDF = new TextEncoder().encode('%PDF-1.7 an invented PO');
+const FILES = {
+  [PO_ID]: { label: 'PO', bytes: PDF },
+  [ITIN_ID]: { label: 'Itinerary', bytes: PDF },
+  [PNG_ID]: { label: 'PO', bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a]) },
+};
+const READ = { ref: ' PO-2026-0412 ', date: '2026-11-02', amount: 1705.004, customer: 'Example Independent School District', notes: null };
+
+function world({ staff = { id: 'staff-a', name: 'Pat Example' }, verdict = () => 'ok', reading = () => ({ ok: READ }) } = {}) {
   const rows = [];
   const checked = [];
+  const reads = [];
   let n = 0;
   const deps = {
     async staff() { if (staff instanceof Error) throw staff; return staff; },
@@ -51,8 +66,10 @@ function world({ staff = { id: 'staff-a', name: 'Pat Example' }, verdict = () =>
       if (at >= 0) rows.splice(at, 1);
     },
     async check(key) { checked.push(key); return verdict(key); },
+    async document(id) { return FILES[id] ?? null; },
+    async readPo(key, pdf) { reads.push(key); return reading(key, pdf); },
   };
-  return { deps, rows, checked, as(who) { staff = who; } };
+  return { deps, rows, checked, reads, as(who) { staff = who; } };
 }
 
 async function ask(w, body, { method = 'POST', auth = 'Bearer jwt', origin = 'https://ruxio.net' } = {}) {
@@ -118,9 +135,38 @@ console.log('\n── trip-file-reader');
   expect('an API not reached says unavailable and keeps nothing', [down.status, down.body, w.rows.length], [502, { error: 'unavailable' }, 0]);
   expect('a key of the wrong shape is refused without asking the API', [(await ask(w, { action: 'link', scope: 'me', key: 'not a key' })).body, w.checked.includes('not a key')], [{ error: 'key-shape' }, false]);
   expect('a link with no scope is refused', (await ask(w, { action: 'link', key: GOOD })).body, { error: 'scope' });
-  expect('an unknown action is refused', (await ask(w, { action: 'read' })).body, { error: 'action' });
+  expect('an unknown action is refused', (await ask(w, { action: 'print' })).body, { error: 'action' });
 }
 
+{
+  const w = world();
+  expect('with no key, nothing is read', [(await ask(w, { action: 'read', document: PO_ID })).body, w.reads.length], [{ error: 'no-key' }, 0]);
+  await ask(w, { action: 'link', scope: 'company', key: GOOD });
+  const read = await ask(w, { action: 'read', document: PO_ID });
+  expect('a PO is read with the company key', w.reads, [GOOD]);
+  expect('its answer is kept to its shape', read.body,
+    { purchase_order: { ref: 'PO-2026-0412', date: '2026-11-02', amount: 1705 }, customer: 'Example Independent School District', notes: null });
+  await ask(w, { action: 'link', scope: 'me', key: OTHER });
+  await ask(w, { action: 'read', document: PO_ID });
+  expect('a person with their own key reads with it', w.reads.at(-1), OTHER);
+  expect('an itinerary is not read as a PO', (await ask(w, { action: 'read', document: ITIN_ID })).body, { error: 'kind' });
+  expect('a file that is not a PDF is not sent', [(await ask(w, { action: 'read', document: PNG_ID })).body, w.reads.length], [{ error: 'not-pdf' }, 2]);
+  expect('a file the caller cannot open is not there', (await ask(w, { action: 'read', document: '44444444-4444-4444-8444-444444444444' })).status, 404);
+  expect('an id of the wrong shape is refused', (await ask(w, { action: 'read', document: '1 or 1=1' })).body, { error: 'document' });
+}
+
+for (const [error, status] of [['key-refused', 400], ['no-credit', 400], ['declined', 400], ['unreadable', 400], ['unavailable', 502]]) {
+  const w = world({ reading: () => ({ error }) });
+  await ask(w, { action: 'link', scope: 'me', key: GOOD });
+  const got = await ask(w, { action: 'read', document: PO_ID });
+  expect(`a reading that comes back ${error} says so`, [got.status, got.body], [status, { error }]);
+}
+
+expect('a day that is not one is left out', cleanPo({ ...READ, date: '11/02/2026' }).purchase_order.date, null);
+expect('a day that cannot be is left out', cleanPo({ ...READ, date: '2026-13-45' }).purchase_order.date, null);
+expect('an amount below zero is left out', cleanPo({ ...READ, amount: -5 }).purchase_order.amount, null);
+expect('empty words are none', cleanPo({ ...READ, ref: '  ', customer: '' }), { purchase_order: { ref: null, date: '2026-11-02', amount: 1705 }, customer: null, notes: null });
+expect('a PDF is known by its first bytes', [isPdf(PDF), isPdf(FILES[PNG_ID].bytes)], [true, false]);
 expect('a status with neither key', statusOf([], 'x'), { company: null, own: null });
 
 if (failed) { console.log(`\n  FAIL  ${failed} case(s)`); process.exit(1); }

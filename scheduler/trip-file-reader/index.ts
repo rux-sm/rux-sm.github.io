@@ -5,7 +5,9 @@
 // The caller is checked on their own log-in, and `claude_connections` is read
 // and written on the service role, since no account can reach it. A key is
 // checked with the Claude API's own SDK by asking for the model a reading
-// uses. It is deployed with Verify JWT off, as the other functions are, and
+// uses. A file to read is fetched as the caller, and read with the SDK in a
+// fixed answer shape, with the API's own fallback for a paper the model
+// declines. It is deployed with Verify JWT off, as the other functions are, and
 // checks the log-in itself.
 
 // Each import names one exact version, as check-connector.mjs holds it to;
@@ -13,13 +15,46 @@
 import 'jsr:@supabase/functions-js@2.116.0/edge-runtime.d.ts'
 
 import Anthropic from 'npm:@anthropic-ai/sdk@1.20.0'
+import { jsonSchemaOutputFormat } from 'npm:@anthropic-ai/sdk@1.20.0/helpers/json-schema'
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.116.0'
-import { handle, type Checked, type Deps, type Row } from './handler.ts'
+import { handle, type Checked, type Deps, type PoRead, type Read, type Row } from './handler.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
 const COLUMNS = 'id,user_id,api_key,key_end,linked_by,linked_by_name,linked_at'
 // The model a reading uses, which Link asks the API for.
 const MODEL = 'claude-opus-5-5'
+const DOC_BUCKET = 'trip-documents'
+
+// What a PO reading answers, each part null where the paper does not say.
+const PO_SHAPE = jsonSchemaOutputFormat({
+  type: 'object',
+  properties: {
+    ref: { type: ['string', 'null'] },
+    date: { type: ['string', 'null'] },
+    amount: { type: ['number', 'null'] },
+    customer: { type: ['string', 'null'] },
+    notes: { type: ['string', 'null'] },
+  },
+  required: ['ref', 'date', 'amount', 'customer', 'notes'],
+  additionalProperties: false,
+} as const)
+
+const PO_ASK = [
+  'This PDF is a purchase order a customer sent a charter bus company for a trip.',
+  'Answer from the paper alone, and use null for anything it does not show; never guess.',
+  'ref: the purchase order number exactly as printed.',
+  'date: the day the purchase order was issued, as YYYY-MM-DD.',
+  'amount: the total the purchase order is for, in dollars, as a number.',
+  'customer: the organization it is from, such as a school, district or company, as printed.',
+  'notes: one short sentence on anything unclear, such as two totals or a number that is hard to read, or null.',
+].join('\n')
+
+// The bytes as base64, which the API takes a PDF in.
+function base64(bytes: Uint8Array): string {
+  let text = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(text)
+}
 
 const service = createClient(SUPABASE_URL, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -63,6 +98,40 @@ function depsOn(db: SupabaseClient, authorization: string): Deps {
         if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) return 'refused'
         console.warn(`trip-file-reader key check: ${(err as Error).message}`)
         return 'unavailable'
+      }
+    },
+    async document(id) {
+      const { data: row, error } = await db.from('trip_documents').select('label,file_path').eq('id', id).maybeSingle()
+      if (error) throw error
+      if (!row?.file_path) return null
+      const { data: file, error: notRead } = await db.storage.from(DOC_BUCKET).download(row.file_path)
+      if (notRead || !file) return null
+      return { label: row.label, bytes: new Uint8Array(await file.arrayBuffer()) }
+    },
+    async readPo(key, pdf): Promise<Read> {
+      const claude = new Anthropic({ apiKey: key, maxRetries: 1, timeout: 90_000 })
+      try {
+        const answer = await claude.beta.messages.parse({
+          model: MODEL,
+          max_tokens: 8000,
+          betas: ['server-side-fallback-2026-07-01'],
+          fallbacks: 'default',
+          output_config: { effort: 'low', format: PO_SHAPE },
+          messages: [{
+            role: 'user',
+            content: [
+              { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: base64(pdf) } },
+              { type: 'text', text: PO_ASK },
+            ],
+          }],
+        })
+        if (answer.stop_reason === 'refusal') return { error: 'declined' }
+        return answer.parsed_output ? { ok: answer.parsed_output as PoRead } : { error: 'unreadable' }
+      } catch (err) {
+        if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) return { error: 'key-refused' }
+        if (err instanceof Anthropic.APIError && (err.status === 402 || /credit balance/i.test(err.message))) return { error: 'no-credit' }
+        console.warn(`trip-file-reader reading: ${(err as Error).message}`)
+        return { error: 'unavailable' }
       }
     },
   }

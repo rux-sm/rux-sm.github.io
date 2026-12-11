@@ -102,8 +102,6 @@ None open.
 
 ## Tasks
 
-- [ ] Add to the Claude tile in Settings the credit amount, with the Console
-      as the truth, and Rux's picture.
 - [ ] Draw in the team chat Rux's face, the credit bar, the box's To Rux,
       Rux's messages with their buttons and Copy, and the wait while Rux
       answers.

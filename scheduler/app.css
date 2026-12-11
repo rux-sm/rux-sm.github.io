@@ -6313,6 +6313,10 @@ html[data-scheduler-takeover] {
   gap: var(--rux-spacing-05);
 }
 
+/* A row in the Claude tile, such as Rux's picture beside Change picture,
+   kept to its own width rather than stretched across the tile. */
+.scheduler-settings-claude__row { justify-self: start; align-items: center; }
+
 /* The needs list: a row a need, its name, whether it is a bus's or the
    trip's, and whether it is in use, under a head that names them. */
 .scheduler-settings-needs__head,

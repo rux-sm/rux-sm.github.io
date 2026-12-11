@@ -21,7 +21,7 @@
   --games-pk-px: 1px;
   --games-pk-zoom-chosen: 3;
   --games-pk-well: calc(68 * var(--games-pk-zoom-chosen) * var(--games-pk-px) + 2 * var(--rux-spacing-03));
-  --games-pk-well-h: calc(56 * var(--games-pk-zoom-chosen) * var(--games-pk-px) + 2 * var(--rux-spacing-03));
+  --games-pk-well-h: calc(56 * var(--games-pk-zoom-chosen) * var(--games-pk-px));
   --games-pk-box: calc(6 * var(--games-pk-slot) + 5 * var(--rux-spacing-02));
   --games-pk-pane: calc(var(--games-pk-box) + 2 * var(--rux-spacing-05));
   --games-pk-page: calc(2 * var(--games-pk-pane) + var(--rux-spacing-05));
@@ -165,8 +165,9 @@
 .games-pk-box__name { min-inline-size: 3.5rem; text-align: center; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 .games-pk-box__count { white-space: nowrap; color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
 /* The bank's name is a field whose menu lists the banks: the head's own
-   words, a ghost button's hover by token, its chevron at its end. */
-.games-pk-owner { display: inline-flex; align-items: center; gap: var(--rux-spacing-03); max-inline-size: 100%; margin-inline-start: calc(-1 * var(--rux-spacing-03)); padding-inline: var(--rux-spacing-03); border: 0; border-radius: var(--frame-radius-item, 0px); background: transparent; color: inherit; font: inherit; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+   words on their own line's height, so its head is as tall as a plain
+   one, a ghost button's hover by token, its chevron at its end. */
+.games-pk-owner { display: inline-flex; align-items: center; gap: var(--rux-spacing-03); max-inline-size: 100%; margin-inline-start: calc(-1 * var(--rux-spacing-03)); padding: 0 var(--rux-spacing-03); border: 0; border-radius: var(--frame-radius-item, 0px); background: transparent; color: inherit; font: inherit; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-pk-owner:hover, .games-pk-owner[aria-expanded="true"] { background: var(--rux-background-hover); }
 .games-pk-owner:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
 .games-pk-owner__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -208,7 +209,8 @@ button.games-pk-slot--awaited { cursor: pointer; }
    to each of its own, --games-pk-zoom, two in a strip under 30rem, so it
    is bigger but every chosen Pokémon is still to scale with the others,
    in a well that holds the widest and tallest picture, 68 by 56, at that
-   size. The biggest few, giants such as the Gigantamax forms, are cut at
+   size, with room at its sides and none over and under, so it fits the
+   strip's height. The biggest few, giants such as the Gigantamax forms, are cut at
    their slot's edges rather than shrunk. */
 :is(.games-pk-slot, .games-pk-mon__art) img { display: block; flex: none; inline-size: calc(var(--games-pk-w) * var(--games-pk-zoom, 1) * var(--games-pk-px)); block-size: calc(var(--games-pk-h) * var(--games-pk-zoom, 1) * var(--games-pk-px)); max-inline-size: none; max-block-size: none; object-fit: fill; image-rendering: pixelated; }
 /* A Pokémon whose picture Supabase does not hold is its name. */
@@ -377,9 +379,19 @@ button.games-pk-slot--awaited { cursor: pointer; }
 /* Facts, a name in the secondary text's colour beside what it is, in two
    columns read down; the trainer's in the game's tile in one. */
 .games-pk-mon__facts, .games-pk-told { display: grid; gap: var(--rux-spacing-01) var(--rux-spacing-04); margin: 0; font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
-.games-pk-mon__facts { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); grid-template-rows: repeat(4, auto); grid-auto-flow: column; }
+.games-pk-mon__facts { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, max-content); grid-template-rows: repeat(4, auto); grid-auto-flow: column; }
 .games-pk-told { grid-template-columns: max-content minmax(0, 1fr); }
+/* Its stats at its level, each its short name beside its value in the
+   facts' type: one row along the pane's foot, under the facts and the
+   moves, where the strip is 30rem or wider, else three a row. */
+.games-pk-mon__stats { display: grid; grid-template-columns: repeat(3, max-content minmax(0, 1fr)); gap: var(--rux-spacing-01) var(--rux-spacing-04); margin: 0; font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
+.games-pk-mon__stats:empty { display: none; }
+.games-pk-mon__stats > .games-about__row { grid-column: span 2; }
 .games-pk-mon__facts > .games-about__row { grid-column: span 2; }
+/* A fact about the Pokémon stays on its one line, cut short where its
+   column is too narrow, and says itself whole under the pointer; a living
+   dex's lists wrap. */
+.games-pk-mon__about .games-pk-mon__facts dd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .games-pk-mon__dex .games-pk-mon__facts { grid-template-columns: max-content minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
 .games-pk-mon__dex-h { margin-block-end: var(--rux-spacing-02); color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); font-weight: var(--rux-heading-compact-01-font-weight); }
 .games-pk-mon__move-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--rux-spacing-02); }
@@ -391,14 +403,16 @@ button.games-pk-slot--awaited { cursor: pointer; }
    dex's lists are longer than moves, so while they show, the facts and
    the lists share the width beside the picture evenly. */
 @container (min-width: 30rem) {
-  .games-pk-mon { grid-template-columns: var(--games-pk-well) minmax(0, 1fr) 11rem; grid-template-rows: auto auto 1fr; gap: var(--rux-spacing-02) var(--rux-spacing-05); box-sizing: border-box; min-block-size: 100%; }
+  .games-pk-mon { grid-template-columns: var(--games-pk-well) minmax(0, 1fr) 9rem; grid-template-rows: auto auto 1fr auto; gap: var(--rux-spacing-02) var(--rux-spacing-05); box-sizing: border-box; min-block-size: 100%; }
   .games-pk-mon:has(> .games-pk-mon__dex:not([hidden])) { grid-template-columns: var(--games-pk-well) minmax(0, 1fr) minmax(0, 1fr); }
   .games-pk-mon__main { display: contents; }
   .games-pk-mon__art { grid-column: 1; grid-row: 1 / -1; align-self: stretch; inline-size: auto; block-size: auto; min-block-size: var(--games-pk-well-h); }
   .games-pk-mon__head { grid-column: 2 / -1; grid-row: 1; }
   .games-pk-mon__legal { grid-column: 2; grid-row: 2; }
   .games-pk-mon__about { grid-column: 2; grid-row: 3; margin-block-start: var(--rux-spacing-03); }
-  .games-pk-mon__moves { grid-column: 3; grid-row: 2 / -1; }
+  .games-pk-mon__moves { grid-column: 3; grid-row: 2 / 4; }
+  .games-pk-mon__stats { grid-column: 2 / -1; grid-row: 4; display: flex; flex-wrap: wrap; gap: var(--rux-spacing-01) var(--rux-spacing-05); }
+  .games-pk-mon__stats > .games-about__row { display: flex; gap: var(--rux-spacing-03); }
   .games-pk-mon__dex { grid-column: 3; grid-row: 2; }
   .games-pk-mon__dex + .games-pk-mon__dex { grid-row: 3; margin-block-start: var(--rux-spacing-04); }
 }
@@ -407,11 +421,11 @@ button.games-pk-slot--awaited { cursor: pointer; }
    and the dex's lists go under it across the strip's whole width. */
 .games-pk-strip { container-type: inline-size; }
 @container (max-width: 29.98rem) {
-  .games-pk-mon { --games-pk-zoom-chosen: 2; --games-pk-well: calc(68 * 2 * var(--games-pk-px) + 2 * var(--rux-spacing-03)); --games-pk-well-h: calc(56 * 2 * var(--games-pk-px) + 2 * var(--rux-spacing-03)); gap: var(--rux-spacing-04); grid-template-columns: var(--games-pk-well) minmax(0, 1fr); }
+  .games-pk-mon { --games-pk-zoom-chosen: 2; --games-pk-well: calc(68 * 2 * var(--games-pk-px) + 2 * var(--rux-spacing-03)); --games-pk-well-h: calc(56 * 2 * var(--games-pk-px)); gap: var(--rux-spacing-04); grid-template-columns: var(--games-pk-well) minmax(0, 1fr); }
   .games-pk-mon__main { display: contents; }
   .games-pk-mon__art { grid-row: span 2; }
   .games-pk-mon__head, .games-pk-mon__legal { grid-column: 2; align-self: start; }
-  .games-pk-mon__about, .games-pk-mon__moves, .games-pk-mon__dex { grid-column: 1 / -1; }
+  .games-pk-mon__about, .games-pk-mon__moves, .games-pk-mon__dex, .games-pk-mon__stats { grid-column: 1 / -1; }
   .games-pk-mon__move-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .games-pk-mon__facts { grid-template-columns: max-content minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
   .games-pk-mon__dex + .games-pk-mon__dex { margin-block-start: 0; }

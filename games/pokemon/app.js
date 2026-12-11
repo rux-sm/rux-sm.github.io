@@ -1838,9 +1838,13 @@
   // THE CHOSEN POKÉMON'S PANE.
   const fact = (name, value) => {
     const row = el('div', 'games-about__row');
-    row.append(el('dt', '', name), el('dd', '', value));
+    const dd = el('dd', '', value);
+    dd.title = value;
+    row.append(el('dt', '', name), dd);
     return row;
   };
+  const STAT_ORDER = ['HP', 'Attack', 'Defense', 'Special', 'Sp. Atk', 'Sp. Def', 'Speed'];
+  const STAT_SHORT = { Attack: 'Atk', Defense: 'Def', Special: 'Spc', 'Sp. Atk': 'SpA', 'Sp. Def': 'SpD', Speed: 'Spe' };
   function drawMon() {
     const p = picked && pokemonAt(picked);
     const [name, art, legal, about, moves] = ['games-pk-name', 'games-pk-art', 'games-pk-legal', 'games-pk-about', 'games-pk-moves'].map($);
@@ -1888,6 +1892,14 @@
     }
     if (row && !dex) rows.push(['Kept from', row.game]);
     $('games-pk-facts').replaceChildren(...rows.filter(Boolean).map(([k, v]) => fact(k, v)));
+    // Its stats at its level, in the order the games' summary lists them,
+    // each saying its IV and EV under the pointer.
+    const stats = [...(f?.stats ?? [])].sort((x, y) => STAT_ORDER.indexOf(x.name) - STAT_ORDER.indexOf(y.name));
+    $('games-pk-stats').replaceChildren(...stats.map(st => {
+      const cell = fact(STAT_SHORT[st.name] ?? st.name, String(st.value));
+      cell.querySelector('dd').title = `${st.name}: IV ${st.iv}, EV ${st.ev}`;
+      return cell;
+    }));
     const known = dex ? [] : f?.moves ?? [];
     moves.hidden = !known.length;
     $('games-pk-moves-list').replaceChildren(...known.map(m => el('li', '', m)));

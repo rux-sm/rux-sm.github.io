@@ -1467,6 +1467,25 @@ public static partial class Engine
         foreach (var move in moves)
             if (In(Words.Move, move) is { } name) w.WriteStringValue(name);
         w.WriteEndArray();
+        // Its stats at its level in PKHeX's order, each with its IV and EV; a Game Boy Pokémon has one Special.
+        var gb = pk.Format <= 2;
+        string[] names = gb ? ["HP", "Attack", "Defense", "Speed", "Special"] : ["HP", "Attack", "Defense", "Speed", "Sp. Atk", "Sp. Def"];
+        Span<int> ivs = stackalloc int[6];
+        Span<int> evs = stackalloc int[6];
+        pk.GetIVs(ivs);
+        pk.GetEVs(evs);
+        var values = pk.GetStats(pk.PersonalInfo);
+        w.WriteStartArray("stats");
+        for (var i = 0; i < names.Length; i++)
+        {
+            w.WriteStartObject();
+            w.WriteString("name", names[i]);
+            w.WriteNumber("value", values[i]);
+            w.WriteNumber("iv", ivs[i]);
+            w.WriteNumber("ev", evs[i]);
+            w.WriteEndObject();
+        }
+        w.WriteEndArray();
     }
 
     private static string Json(Action<Utf8JsonWriter> write)

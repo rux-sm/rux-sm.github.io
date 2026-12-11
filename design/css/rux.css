@@ -35622,6 +35622,11 @@ em {
   --rux-surface-translucent-opacity-01: 62%;
 }
 
+:root, [data-theme] {
+  --rux-layer-translucent: color-mix(in srgb, var(--rux-text-primary) 8%, transparent);
+  --rux-layer-translucent-hover: color-mix(in srgb, var(--rux-text-primary) 14%, transparent);
+}
+
 :root {
   --rux-black: #000000;
   --rux-white: #ffffff;

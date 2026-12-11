@@ -140,6 +140,11 @@ or `--frame-translucent-strength` on a specific surface when its art or text
 needs a different treatment. Existing layer and field tokens stay opaque and
 unchanged.
 
+A small control standing on art or a tinted surface, such as a chip over a
+coloured header, takes `--rux-layer-translucent`, with
+`--rux-layer-translucent-hover` under the pointer: the theme's primary text
+colour at 8% and 14%, so the colour under it shows through in every theme.
+
 A list-box control takes fluid on its wrapper, `rux--list-box__wrapper--fluid`,
 rather than a `--fluid` class of its own, which is why it reads as missing.
 

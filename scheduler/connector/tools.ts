@@ -23,6 +23,7 @@ const Past = rules.SchedulerPastMidnight
 const Availability = rules.SchedulerAvailability
 const Waiting = rules.SchedulerWaiting
 const Phone = rules.SchedulerPhone
+const Clashes = rules.SchedulerClashes
 
 // Where a draft link points. The scheduler's trip editor reads `?draft=<id>`.
 const SCHEDULER_URL = Deno.env.get('SCHEDULER_URL') ?? 'https://ruxio.net/scheduler/'
@@ -374,6 +375,63 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
         to_do: rows.map(toDoWords),
         waiting_bus_free: waiting.filter((w: Row) => w.bus_free).map(waitingWords),
         departures: days.map((d, i) => ({ day: d, legs: pages[i].map(prepWords) })),
+      })
+    },
+  )
+
+  server.registerTool(
+    'recommend_drivers',
+    {
+      title: 'Recommend drivers for a leg',
+      description:
+        'The drivers to put on one leg of a trip, in the order the editor\'s Assign best takes them: every free driver with no trip right before or after, by priority and then fewest days driven lately, before one with a back-to-back trip and enough rest. recommended lists them with why; others are the drivers it would not pick, each with what stands in the way: another trip or time off, a licence or medical card that runs out first, being kept apart from someone already on the trip, or too little rest. Drivers already in a seat on the leg are left out. It says who should drive and seats nobody: a driver goes on a trip in the editor. leg is a trip_legs id from get_trip, the first leg when left out; role is the seat, a relief driver being free on the days they do not drive. Give either a trip id or a trip reference.',
+      inputSchema: z.object({
+        trip_id: z.string().uuid().optional(),
+        trip_ref: z.string().max(40).optional(),
+        leg: z.string().uuid().optional().describe('A trip_legs id from get_trip. Left out, the trip\'s first leg.'),
+        role: z.enum(['driver', 'co-driver', 'relief-start', 'relief-end']).default('driver'),
+        limit: z.number().int().min(1).max(30).default(8),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ trip_id, trip_ref, leg, role, limit }) => {
+      if (!trip_id && !trip_ref) throw new Error('Give a trip id or a trip reference.')
+      const found = orThrow(await (trip_id
+        ? supabase.from('trips').select('id, start_date, end_date').eq('id', trip_id)
+        : supabase.from('trips').select('id, start_date, end_date').eq('trip_ref', trip_ref!.trim())).maybeSingle())
+      if (!found) throw new Error('No such trip, or it is not one you can see.')
+      // The trip and everything around it, read as the Assign tab reads them.
+      const nearby = await Clashes.readNearby(supabase, found.start_date, found.end_date ?? found.start_date)
+      const trip = nearby.trips.find((t: Row) => t.id === found.id)
+      if (!trip) throw new Error('That trip is cancelled or has no days, so no driver is wanted.')
+      const legs = Week.legsOf(trip)
+      const theLeg = leg ? legs.find((l: Row) => l.key === leg) : legs[0]
+      if (!theLeg) throw new Error('That trip has no such leg. Use a trip_legs id from get_trip.')
+      const range = Week.rangesOf(trip).find((r: Row) => r.key === theLeg.key)
+      const part = Clashes.seatRange(range, role)
+      const fit = Clashes.fitFor(nearby, part, { tripId: trip.id })
+      const drivers = orThrow(await supabase.from('drivers')
+        .select(`id, name, short_name, status, priority, phone, license_exp, med_card_expiry, ${Clashes.APART_COLUMNS}`))
+      const byId = new Map(drivers.map((d: Row) => [d.id, d]))
+      const crew = Clashes.tripCrew(trip, range).map((c: Row) => byId.get(c.driverId)).filter(Boolean)
+      const seated = new Set(crew.map((d: Row) => d.id))
+      const active = drivers.filter((d: Row) => (!d.status || d.status === 'active') && !seated.has(d.id))
+      const ranked = Clashes.rankDrivers(active, fit, crew, trip.id)
+      const picks = Clashes.autoPicks(ranked)
+      const words = (r: Row) => ({
+        id: r.d.id, name: r.d.name, short_name: r.d.short_name ?? null, phone: r.d.phone ?? null,
+        priority: r.d.priority ?? null, days_lately: r.days,
+        why: [r.detail, r.near && `Back-to-back: ${r.near}`].filter(Boolean).join(' · '),
+      })
+      const others = ranked.filter((r: Row) => !picks.includes(r)).map((r: Row) => ({
+        ...words(r), in_the_way: [r.busy, r.lapse, r.apart, r.near && r.tight && `Too little rest: ${r.near}`].filter(Boolean).join(' · '),
+      }))
+      return answer({
+        trip_id: trip.id, leg: theLeg.key, leg_days: { from: range.from, to: range.ends ?? range.to }, role,
+        already_on: crew.map((d: Row) => d.short_name || d.name),
+        recommended: picks.slice(0, limit).map(words),
+        ...(picks.length > limit ? { more_free: picks.length - limit } : {}),
+        others: others.slice(0, limit),
       })
     },
   )

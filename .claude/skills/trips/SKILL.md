@@ -18,7 +18,7 @@ rux's side.
 
 | Tool | For | Never for |
 | :--- | :--- | :--- |
-| Scheduler connector: `find_trips`, `get_trip`, `list_buses`, `list_drivers`, `find_availability`, `find_contacts`, `needs_attention` | reading a trip, its buses and drivers, and what the board says it lacks; checking a save landed | saving: it writes drafts only |
+| Scheduler connector: `find_trips`, `get_trip`, `list_buses`, `list_drivers`, `recommend_drivers`, `find_availability`, `find_contacts`, `needs_attention` | reading a trip, its buses and drivers, who should drive a leg as Assign best would pick, and what the board says it lacks; checking a save landed | saving: it writes drafts only |
 | `read_trip_document` | the text of a PDF on the trip's Files tab, by the id `get_trip` lists under `documents` | a scanned page, which has no text: say it could not be read |
 | `draft_trip`, `draft_trip_change` | a new trip, or a change, as a link that opens the editor filled in | |
 | rux's Chrome, through Claude in Chrome, logged in | the trip editor and the forms on the published site, `https://ruxio.net/scheduler/`, for every real Save, since it runs only checked code | the built-in browser pane, which cannot pass the log-in; `http://localhost:8641/scheduler/`, which is for testing a change with its writes recorded (`scheduler/docs/proving-a-save.md`) |

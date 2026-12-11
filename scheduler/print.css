@@ -34,6 +34,15 @@ html { font-size: 16px !important; }
    head is drawn on, so the list of a trip's forms reads as the panel's body
    rather than a hole in it. print.js lifts the hub's tiles a layer onto it. */
 html:not([data-rux-standalone]) .scheduler-print { background: var(--rux-layer-01); }
+/* The panel's toolbar stands over the frame's top and the page scrolls under
+   it, so the page starts below it, and a scroll to anything stops below it;
+   the panel says how tall it is in `--scheduler-viewer-band`. Only on screen:
+   the toolbar never prints, and its room above a form that is exactly one
+   sheet pushes the form's foot onto a second. */
+@media screen {
+  html:not([data-rux-standalone]) { scroll-padding-block-start: var(--scheduler-viewer-band, 0px); }
+  html:not([data-rux-standalone]) .scheduler-print { box-sizing: border-box; padding-block-start: var(--scheduler-viewer-band, 0px); }
+}
 
 /* Carbon's header is fixed, so the page clears it and then keeps the inset
    `rux--content` gives every other page in this app. Neither applies while the

@@ -917,12 +917,17 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
   padding-inline-end: var(--rux-spacing-05);
 }
 
-/* The toolbar's, the roster head's and the document panel's buttons fill their
+/* The document panel's action toolbar is a pane's band, on the band's
+   surface where Carbon gives it the panel's layer; app.css says why. */
+.scheduler-viewer .rux--side-panel__action-toolbar { background-color: var(--scheduler-band-surface); }
+
+/* The toolbar's, the roster head's, Departures' and the document panel's buttons fill their
    bar edge to edge, so they stay square in a theme that rounds buttons, and
    the one in the pane's top corner takes that corner's curve. */
 .scheduler-toolbar .rux--btn,
 .scheduler-viewer__toolbar .rux--btn,
-.scheduler-aside__head .rux--btn { border-radius: 0; }
+.scheduler-aside__head .rux--btn,
+.scheduler-departures__tools .rux--btn { border-radius: 0; }
 .scheduler-toolbar > .rux--btn:last-child,
 .scheduler-aside__head > .rux--btn:last-child { border-start-end-radius: var(--scheduler-inner-radius); }
 
@@ -940,11 +945,11 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
   background: var(--scheduler-mark-warning);
 }
 
-/* Today in the toolbar and Sort in the rail's corner are the board's worded
+/* Today in the toolbar, Sort in the rail's corner and Departures' day are the board's worded
    ghost buttons, and Carbon writes a ghost button's words in the link colour,
    which on the board is today's. They take the text colour their icon
    neighbours draw in. */
-:is(.scheduler-toolbar, .scheduler-avail__days) .rux--btn--ghost:not(.rux--btn--icon-only) { color: var(--rux-text-primary); }
+:is(.scheduler-toolbar, .scheduler-avail__days, .scheduler-departures__tools) .rux--btn--ghost:not(.rux--btn--icon-only) { color: var(--rux-text-primary); }
 
 /* Carbon spaces a checkbox for a single column: the first after a label
    rises 2px and the rest hang 6px margins. In a record page's three-column
@@ -1063,9 +1068,6 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    them 254px beside the week, so each ends as far from its words as it
    begins, which is Carbon's own measure for a ghost button. */
 .scheduler-to-do__buttons .rux--btn--primary { padding-inline-end: calc(var(--rux-layout-density-padding-inline-local) - 0.0625rem); }
-/* Departures' day list holds eight days at most, so it shows them all,
-   where Carbon stops a list at five and a half rows to show it scrolls. */
-.scheduler-departures__day-pick .rux--list-box--expanded .rux--list-box__menu { max-block-size: none; }
 /* The print question is Carbon's extra-small dialog, 363px on a 1512px
    window, and its two buttons carry no icon: each ends as far from its
    words as it begins, so Print and mark printed stands on one line. */

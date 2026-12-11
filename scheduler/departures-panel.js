@@ -291,30 +291,22 @@
 
   /* THE TOOLBAR, the list's first row, which stays at its top as the tiles
      pass under it and turns to the band's glass once they do, Design's
-     `frame-sticky`, as the trip editor's tab bar does: the day listed, in
-     Design's inline dropdown, and Not ready or All, in its small toggle.
-     Design's scripts work both; their events say a pick. */
+     `frame-sticky`, as the trip editor's tab bar does: the day listed, in a
+     menu, and Not ready or All, in Design's small toggle. */
   const tools = el('div', 'scheduler-departures__tools frame-sticky frame-translucent');
-  const dayBox = el('div', 'scheduler-departures__day-pick');
-  const dayLabel = el('span', 'rux--visually-hidden', 'Day');
-  dayLabel.id = 'scheduler-departures-day-label';
-  const dayDrop = el('div', 'rux--dropdown rux--list-box rux--dropdown--inline rux--dropdown--sm rux--layout--size-sm');
-  const dayField = el('button', 'rux--list-box__field');
-  dayField.type = 'button';
-  for (const [k, v] of [['role', 'combobox'], ['aria-labelledby', 'scheduler-departures-day-label'], ['aria-expanded', 'false'], ['aria-haspopup', 'listbox'], ['aria-controls', 'scheduler-departures-day-menu']]) dayField.setAttribute(k, v);
-  const dayShown = el('span', 'rux--list-box__label');
-  const dayIcon = el('div', 'rux--list-box__menu-icon');
-  dayIcon.appendChild(svgUse('#i-chevron--down'));
-  dayField.append(dayShown, dayIcon);
-  /* Its list stands a layer above the band it opens from, as every menu on
-     the board does: the band is the second layer's surface, so the list is
-     the third's. */
-  const dayMenu = el('ul', 'rux--list-box__menu rux--layer-three');
-  dayMenu.id = 'scheduler-departures-day-menu';
-  dayMenu.setAttribute('role', 'listbox');
-  dayMenu.hidden = true;
-  dayDrop.append(dayField, dayMenu);
-  dayBox.append(dayLabel, dayDrop);
+  /* The day is a worded ghost button and its menu, as the toolbar's month
+     and the roster's Sort are: Design's small menu of radio items, a tick
+     by the day listed, which the board places flush under the button, so
+     Design's menu script makes the two one surface. */
+  const dayButton = el('button', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm scheduler-departures__day-pick');
+  dayButton.type = 'button';
+  dayButton.setAttribute('aria-haspopup', 'true');
+  dayButton.setAttribute('aria-expanded', 'false');
+  const dayShown = el('span');
+  const dayIcon = svgUse('#m-keyboard_arrow_down');
+  dayIcon.classList.add('rux--btn__icon');
+  dayButton.append(el('span', 'rux--visually-hidden', 'Day: '), dayShown, dayIcon);
+  const dayMenu = document.getElementById('scheduler-departures-day-menu');
   // The switch is Carbon's small toggle, its label hidden and its words the legs it shows.
   const which = el('div', 'rux--toggle scheduler-departures__which');
   const whichButton = el('button', 'rux--toggle__button');
@@ -333,7 +325,7 @@
   whichLook.append(whichSwitch, whichWords);
   whichLabel.append(el('span', 'rux--toggle__label-text rux--visually-hidden', 'Show ready legs too'), whichLook);
   which.append(whichButton, whichLabel);
-  tools.append(dayBox, which);
+  tools.append(dayButton, which);
   body.append(tools, error, list);
   panel.appendChild(body);
 
@@ -348,12 +340,15 @@
     const picks = [...(prep.length > 1 ? [[PREP, `${short(prep[0])}\u2013${short(prep.at(-1))}`]] : []),
       ...Array.from({ length: 7 }, (_, i) => dayFrom(i)).map(d => [prep.length === 1 && d === prep[0] ? PREP : d, dayWord(d)])];
     const on = prepping() ? PREP : days[0];
-    dayMenu.replaceChildren(...picks.map(([value, words]) => {
-      const li = el('li', `rux--list-box__menu-item${value === on ? ' rux--list-box__menu-item--active' : ''}`);
-      li.setAttribute('role', 'option');
-      li.setAttribute('aria-selected', String(value === on));
+    dayMenu?.replaceChildren(...picks.map(([value, words]) => {
+      const li = el('li', 'rux--menu-item');
+      li.setAttribute('role', 'menuitemradio');
+      li.setAttribute('aria-checked', String(value === on));
+      li.tabIndex = -1;
       li.dataset.day = value;
-      li.appendChild(el('div', 'rux--list-box__menu-item__option', words));
+      const slot = el('div', 'rux--menu-item__selection-icon');
+      if (value === on) slot.appendChild(svgUse('#m-check'));
+      li.append(slot, el('div', 'rux--menu-item__label', words));
       return li;
     }));
     dayShown.textContent = picks.find(([value]) => value === on)?.[1] ?? dayWord(on);
@@ -361,9 +356,23 @@
     whichSwitch.classList.toggle('rux--toggle__switch--checked', readyToo);
     whichWords.textContent = readyToo ? 'All' : 'Not ready';
   }
-  dayDrop.addEventListener('rux:listbox-selected', e => {
-    const pick = e.detail?.option?.dataset.day;
+  // A second press shuts the menu, as the month's does.
+  dayButton.addEventListener('click', () => {
+    if (!dayMenu) return;
+    if (window.Rux?.menu?.isOpen?.(dayMenu)) { window.Rux.menu.close(dayMenu); return; }
+    drawTools();
+    const r = dayButton.getBoundingClientRect();
+    window.SchedulerMenus?.popAt(dayMenu, { clientX: r.left, clientY: r.bottom }, dayButton, { matchWidth: true });
+    dayButton.setAttribute('aria-expanded', 'true');
+  });
+  dayMenu?.addEventListener('rux:menu-closed', () => {
+    dayMenu.hidden = true;
+    dayButton.setAttribute('aria-expanded', 'false');
+  });
+  dayMenu?.addEventListener('click', e => {
+    const pick = e.target.closest('[data-day]')?.dataset.day;
     if (!pick) return;
+    window.Rux?.menu?.close?.(dayMenu);
     days = pick === PREP ? prepDays() : [pick];
     openKey = null;
     asking = null;

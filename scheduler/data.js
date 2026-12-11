@@ -15775,6 +15775,8 @@
     placeMenu(menu, e, from, opts);
     window.Rux?.menu?.open?.(menu, from ?? null);
   }
+  // The board's panes place their menus the same way, as Departures' day does.
+  window.SchedulerMenus = { popAt: popMenuAt };
   /* The placing alone, which a menu that grows after it opens asks for again.
      `matchWidth` gives a list of values at least its trigger's width, as
      Design's list box gives a dropdown its field's, past Carbon's 18rem cap on
@@ -17625,6 +17627,9 @@
         for (const n of [node, ...node.querySelectorAll('[id]')]) {
           if (n.id?.startsWith('scheduler-viewer')) n.id = n.id.replace('scheduler-viewer', prefix);
         }
+        for (const n of node.querySelectorAll('[data-frame-sticky-for]')) {
+          n.dataset.frameStickyFor = n.dataset.frameStickyFor.replace('scheduler-viewer', prefix);
+        }
         return node;
       };
       const column = rename(viewerMarkup.cloneNode(true));
@@ -17685,9 +17690,15 @@
     const frame = viewerFrame.cloneNode(false);
     frame.schedulerHost = host;
     viewerDirty = false;
+    /* A page of this app scrolls under the toolbar, which turns to its glass
+       once it has, as a pane's toolbar does over its tiles; a stored file's
+       viewer scrolls where the board cannot see, so the toolbar stands above
+       it instead. */
+    viewerToolbar?.parentElement.toggleAttribute('data-under', !!src && !src.startsWith('blob:'));
     // A page of this origin says when it is typed into, so closing it for room asks first.
     frame.addEventListener('load', () => {
       try { frame.contentDocument?.addEventListener('input', () => { viewerDirty = true; }, true); } catch { /* a file's viewer */ }
+      bandToFrame();
     });
     if (src) frame.src = src; else frame.removeAttribute('src');
     viewerFrame.replaceWith(frame);
@@ -17881,6 +17892,15 @@
     if (viewerToolbar) viewerToolbar.hidden = !shown;
     setResizable(shown && key !== 'calc');
   }
+  /* The page under the toolbar starts below it: the frame's page is told the
+     toolbar's height, none while it is hidden, as it loads and whenever the
+     toolbar's height changes, as a form's controls wrapping it do. */
+  function bandToFrame() {
+    try {
+      viewerFrame.contentDocument?.documentElement.style.setProperty('--scheduler-viewer-band', `${viewerToolbar?.offsetHeight ?? 0}px`);
+    } catch { /* a file's viewer */ }
+  }
+  if (viewerToolbar) new ResizeObserver(bandToFrame).observe(viewerToolbar);
 
   /* A DOCUMENT IS DRAGGED WIDER AT ITS EDGE. A stored file and a form each
      show a page that is small at the column's width, so they carry a handle in

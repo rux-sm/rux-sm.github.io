@@ -3504,14 +3504,17 @@ button.scheduler-row-head__num:focus { outline: none; }
 
 /* The panel's middle row: the toolbar, and the frame taking what it leaves. */
 .scheduler-viewer__body {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-block-size: 0;
 }
-/* Carbon's action toolbar has no inset of its own. The rule under it parts it
-   from the frame, as the head's rule parts the head. It wraps, because a
-   generated form puts its own controls in this row and they ask for more than
-   a stored file's six icons.
+/* THE TOOLBAR IS A PANE'S TOOLBAR, as Departures' and the roster's are: the
+   2rem band on the band's surface, meeting the head with no rule, Design's
+   `frame-sticky` named for the frame, so once the page in the frame has
+   scrolled it turns to the band's glass, which js/frame-sticky.js reads in a
+   frame of this origin. It wraps, because a generated form puts its own
+   controls in this row and they ask for more than a stored file's icons.
 
    NO INSET AT ALL: the buttons are the height of the bar and fill it end to
    end, as the board's own toolbar fills its, so the row reads as one band
@@ -3520,7 +3523,16 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-viewer__toolbar {
   flex: none;
   flex-wrap: wrap;
-  border-block-end: 1px solid var(--rux-border-subtle-01);
+  min-block-size: 2rem;
+  --frame-sticky-fill: var(--scheduler-band-surface);
+  --frame-translucent-color: var(--scheduler-band-surface);
+}
+/* Over a page of this app the toolbar lies on the frame's top and the page
+   scrolls under it, the page starting below it, as print.css has it; over a
+   stored file's viewer it stands above the frame. */
+.scheduler-viewer__body[data-under] > .scheduler-viewer__toolbar {
+  position: absolute;
+  inset: 0 0 auto;
 }
 
 /* The list of a trip's forms is a page to choose from, with nothing on it to
@@ -3537,12 +3549,10 @@ button.scheduler-row-head__num:focus { outline: none; }
    row's own buttons butt against one another, each the band's height; a gap
    between the form's put them in a strip of their own inside the row. */
 .scheduler-viewer__toolbar > [data-viewer-form] { flex: none; }
-/* THE PICKS SHARE THE ROW EVENLY, Print keeping its square: each is the same
-   width whatever it names, so changing the layout or the driver moves no
-   edge, and a name longer than its half ends in an ellipsis. A form's line of
-   text says nothing, so it gives its room up to them. */
-.scheduler-viewer__toolbar > [data-viewer-form].scheduler-print__pick { flex: 1 1 0; min-inline-size: 0; }
-.scheduler-viewer__toolbar:has(> .scheduler-print__pick) > .scheduler-viewer__uploaded:empty { display: none; }
+/* A PICK IS AS WIDE AS WHAT IT NAMES, as Departures' day is, a name too long
+   for the row ending in an ellipsis, and the row's line of text takes the
+   room after the picks. */
+.scheduler-viewer__toolbar > [data-viewer-form].scheduler-print__pick { flex: 0 1 auto; min-inline-size: 0; }
 /* A pick's menu may run past the panel onto the board, so while one is open
    the panel stands over the board's own layers, its sticky days and bus
    column up to 5, where Carbon's moving panel would otherwise hold the menu
@@ -4532,8 +4542,7 @@ button.scheduler-row-head__num:focus { outline: none; }
    gauge, each spaced by its own margin so a part not drawn leaves no
    space, and each the line's height with its glyph centred in it. The line
    stands centred in the card, 7px inside it above and below; at the sides
-   the card's clear space and the bar's own inset, 16px, where the rail's
-   title and Sort stand. */
+   the card's clear space and the bar's own inset. */
 .scheduler-avail__name {
   align-items: flex-start;
   padding-block: calc(var(--scheduler-row-clear) + (var(--scheduler-tile-card-h) - var(--scheduler-row-h)) / 2) 0;
@@ -4542,8 +4551,8 @@ button.scheduler-row-head__num:focus { outline: none; }
   letter-spacing: var(--rux-body-compact-01-letter-spacing);
 }
 /* THE DRIVER IS A TILE AS A BUS IS AND A TRIP IS A BAR: a card of the
-   second layer with the bar's corners, 8px clear of the rail's sides as
-   the bus tile is of its column's, so a driver, a bus and a trip read as
+   second layer with the bar's corners, clear of the grid's sides as the
+   bus tile is of its column's, so a driver, a bus and a trip read as
    the same kind of thing. Two cards stand 8px apart, as two bars do.
    Hover, selected and focus mark
    the card, as they mark a bus tile. */
@@ -4558,6 +4567,17 @@ button.scheduler-row-head__num:focus { outline: none; }
   background: var(--scheduler-tile-state, var(--scheduler-tile-fill));
   box-shadow: inset 0 0 0 1px var(--frame-hairline, transparent);
 }
+/* In the rail the tiles stand 16px from its sides, its band and its foot,
+   as the Tasks and Departures panes' tiles stand in theirs, two of them 8px
+   apart as ever, and a scroll at rest leaves the top tile 16px under the
+   band too. The name keeps the bar's 8px inside its tile. */
+.scheduler-aside { --scheduler-rail-inset: var(--rux-spacing-05); }
+.scheduler-aside .scheduler-avail__grid { padding-block: calc(var(--scheduler-rail-inset) - var(--scheduler-row-clear)); }
+.scheduler-aside .scheduler-avail__name {
+  padding-inline: calc(var(--scheduler-rail-inset) + var(--scheduler-bar-pad-inline));
+  scroll-margin-block-start: calc(var(--scheduler-rail-inset) - var(--scheduler-row-clear));
+}
+.scheduler-aside .scheduler-avail__name::before { inset-inline: var(--scheduler-rail-inset); }
 .scheduler-avail__who {
   flex: 1 1 auto;
   min-inline-size: 0;
@@ -8174,27 +8194,16 @@ tbody > .scheduler-documents-group > th { padding: 0; }
   letter-spacing: inherit;
 }
 
-/* NO LEADING RULES IN THE PANEL'S TOOLBAR. On the page these cells ARE the
-   band, and the rule down each leading edge is what makes the row read as one
-   divided thing rather than controls standing in a strip. Framed in the
-   board's panel they are guests in a row of Carbon's ghost buttons, which
-   carry no rules and stand apart by a gap, and a leading line landed on the
-   panel's own edge. The pick cell, first in the row, keeps a rule down its
-   trailing edge instead, as the board's toolbar parts its first control from
-   the rest, so the choice reads as a control and not as a heading. */
+/* NO RULES IN THE PANEL'S TOOLBAR. On the page these cells ARE the band, and
+   the rule down each leading edge is what makes the row read as one divided
+   thing rather than controls standing in a strip. Framed in the board's panel
+   they are guests in a pane's toolbar of Carbon's ghost buttons, which carry
+   no rules, so a pick is a worded button with its chevron, as Departures'
+   day is, and an action cell is the band's square, as an icon button is. */
 .scheduler-viewer__toolbar > .scheduler-print__cell {
   border-inline-start: 0;
 }
-.scheduler-viewer__toolbar > .scheduler-print__pick {
-  border-inline-end: 1px solid var(--rux-border-subtle-01);
-}
-
-/* A menu joined to its button is one surface with it, as Design's
-   css/rux-overrides.css draws it for every pair js/menu.js joins, the week's
-   calendar button among them. A pick cell's rule comes off while it is open,
-   as Carbon's open trigger has no line down its side, and its open hover in
-   the panel's toolbar outranks that toolbar's own. */
-.scheduler-print__pick[data-attached] { border-inline-end-color: transparent; }
+.scheduler-viewer__toolbar > .scheduler-print__cell--action:not(.scheduler-print__cell--label) { inline-size: 2rem; }
 
 /* One that does something on a press is a button, so it takes a pointer, a
    hover and the focus ring every other control on the page takes. */
@@ -8220,6 +8229,8 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 /* A labelled action, Print all, is as wide as its words with the cell's own
    inset either side, where an icon cell is square. */
 .scheduler-print__cell--label {
+/* An open pick is one surface with its menu, as Design's js/menu.js joins
+   them, so its hover keeps the menu's surface. */
   inline-size: auto;
   padding-inline: var(--rux-spacing-05);
 }

@@ -13,7 +13,10 @@
 
    A ROW ABOVE ITS SCROLLER names it: `data-frame-sticky-for="<id>"` marks a
    row that stands outside what scrolls, over the box with that id, stuck
-   whenever that box has scrolled at all.
+   whenever that box has scrolled at all. The box may be a frame of this
+   origin, whose page scrolls in its own window: the row is stuck once that
+   page has scrolled, read again as each page loads in it, and a frame of
+   another origin, whose scroll the page cannot see, never sticks it.
 
    WHAT A SCROLL COSTS. A row's scroller is found once, as the row is added,
    as the nearest ancestor that clips up and down, the way the browser's
@@ -61,10 +64,13 @@
     byBox.get(box).add(row);
   }
 
+  // How far a frame's own page has scrolled, nothing where it is another origin's.
+  const frameScroll = frame => { try { return frame.contentWindow?.scrollY ?? 0; } catch { return 0; } };
+
   function read(row) {
     const { box, above, inset } = rows.get(row);
     const page = box === PAGE;
-    const scrolled = page ? window.scrollY > 0 : box.scrollTop > 0;
+    const scrolled = page ? window.scrollY > 0 : box.tagName === 'IFRAME' ? frameScroll(box) > 0 : box.scrollTop > 0;
     let stuck = scrolled;
     if (stuck && !above) {
       const top = page ? 0 : box.getBoundingClientRect().top + box.clientTop;
@@ -128,6 +134,20 @@
     for (const m of list) for (const n of m.addedNodes) if (n.nodeType === 1) scan(n);
   }).observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+  /* A frame's page scrolls in its window, which no scroll here hears, and a
+     new page in it, or a new frame under the same id, is a new window: each
+     load places the rows named for it again and listens to its page. */
+  document.addEventListener('load', e => {
+    const box = e.target;
+    if (box.tagName !== 'IFRAME' || !box.id) return;
+    const named = [...rows.keys()].filter(row => row.dataset.frameStickyFor === box.id);
+    if (!named.length) return;
+    named.forEach(place);
+    readBox(box);
+    try {
+      box.contentWindow.addEventListener('scroll', () => onScroll({ target: box }), { passive: true });
+    } catch { /* another origin's page, which never sticks the row */ }
+  }, true);
   window.addEventListener('resize', sync, { passive: true });
 
   window.Rux = window.Rux || {};

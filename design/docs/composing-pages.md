@@ -67,7 +67,8 @@ for. The scheduler's document panel and Emu's two side panes use it.
 **Every sticky header is `frame-sticky`,** from the same file, with
 `js/frame-sticky.js`: see-through until something scrolls under it, then
 filled with a soft shadow, never an app's own line or shadow. A band above
-its scroller names it, `data-frame-sticky-for="<id>"`, as the scheduler's do.
+its scroller names it, `data-frame-sticky-for="<id>"`, as the scheduler's do;
+the id may be a frame of the page's origin, whose page scrolls under it.
 
 **A printed page's head and foot are margin boxes styled by the same file.**
 An app writes only what each says, as `content` in its own `@page` rule, with

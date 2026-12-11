@@ -113,11 +113,13 @@ A view of one row shows the name alone.
 ## The driver tile
 
 The rail is 160px, Carbon's spacing 13, and in it each driver is a tile as
-a bus is: a card of the second layer with the bar's corners, 144px wide, 8px clear of the
-rail's sides as the bus tile is. Its row is Carbon's md, 40px, and the
-card Carbon's sm, 32px, from 4px to 36px of the row. It holds one 18px
-line, 7px inside it above and below and 8px in from its sides, 128px
-wide, and two cards stand 8px apart, as two bars do. A theme that draws
+a bus is: a card of the second layer with the bar's corners, 128px wide,
+16px clear of the rail's sides, its band and its foot, as the Tasks and
+Departures panes' tiles are of theirs. Its row is Carbon's md, 40px, and
+the card Carbon's sm, 32px, from 4px to 36px of the row. It holds one 18px
+line, 7px inside it above and below and 8px in from its sides, 112px
+wide, and two cards stand 8px apart, as two bars do; a scroll at rest
+leaves the top card 16px under the band. A theme that draws
 a line round each pane draws it inside the rail's 160px, so there the card
 and its line are 2px narrower. The Apple themes, whose Layer 02 is their
 Layer 01, fill the bus and driver tiles with the layer's accent.

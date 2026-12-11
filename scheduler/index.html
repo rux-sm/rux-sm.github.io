@@ -835,19 +835,19 @@
              up into this row, ahead of the buttons every document gets, so
              every document in the panel carries its buttons in one place.
              data.js puts them in; a stored file adds none. -->
-        <div class="rux--side-panel__action-toolbar scheduler-viewer__toolbar" id="scheduler-viewer-toolbar" role="group" aria-label="Document actions">
+        <div class="rux--side-panel__action-toolbar scheduler-viewer__toolbar frame-sticky frame-translucent" id="scheduler-viewer-toolbar" data-frame-sticky-for="scheduler-viewer-frame" role="group" aria-label="Document actions">
           <!-- What the row has to say, in the room between a form's own
                controls and the buttons: a stored file's date, or a form's
                word. It holds that room empty too, so nothing moves when it
                speaks. -->
           <span class="scheduler-viewer__uploaded" id="scheduler-viewer-uploaded"></span>
-          <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="scheduler-viewer-print" aria-label="Print" title="Print" disabled>
+          <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm" id="scheduler-viewer-print" aria-label="Print" title="Print" disabled>
             <svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-print"/></svg>
           </button>
-          <a class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md rux--btn--disabled" id="scheduler-viewer-download" aria-disabled="true" aria-label="Download" title="Download">
+          <a class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm rux--btn--disabled" id="scheduler-viewer-download" aria-disabled="true" aria-label="Download" title="Download">
             <svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-download"/></svg>
           </a>
-          <a class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="scheduler-viewer-new-tab" target="_blank" rel="noopener" aria-label="Open in new tab" title="Open in new tab">
+          <a class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm" id="scheduler-viewer-new-tab" target="_blank" rel="noopener" aria-label="Open in new tab" title="Open in new tab">
             <svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-open_in_new"/></svg>
           </a>
         </div>
@@ -877,6 +877,9 @@
   <!-- The toolbar's month and year lists, filled by data.js each time one
        opens, the one in view ticked. -->
   <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-selectable-items scheduler-long-menu" id="scheduler-month-menu" role="menu" tabindex="-1" aria-label="Month" hidden></ul>
+
+  <!-- Departures' day, opened from its toolbar, filled by departures-panel.js: the days to prep for, then each day of the week ahead. -->
+  <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-selectable-items" id="scheduler-departures-day-menu" role="menu" aria-label="Day" tabindex="-1" hidden></ul>
 
   <!-- The driver rail's Sort, opened from the rail's corner: one order at a time. -->
   <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-selectable-items" id="scheduler-rail-sort-menu" role="menu" aria-label="Sort drivers" tabindex="-1" hidden>

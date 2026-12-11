@@ -4618,6 +4618,7 @@
     }
     filesBody.replaceChildren(...rows, filesAdd.li);
     drawItineraryNote(trip);
+    drawItinerarySwitch();
   }
 
   /* Under the list, only while the trip has no itinerary: that none has come
@@ -4644,6 +4645,31 @@
     editing.itineraryNotNeeded = on;
     refreshDirty();
     if (editing.trip) drawItineraryNote(editing.trip);
+    drawItinerarySwitch();
+  }
+
+  /* The Route tab asks it too, at its foot above Route complete, as the
+     Assign tab asks for a fuel card: Itinerary needed, Yes or No, only while
+     the trip has no itinerary, since one received settles it. A cancelled
+     trip is read, so it has none. */
+  function itinerarySection() {
+    if (!editing) return null;
+    const box = editing.itineraryBox ??= el('div');
+    const wrap = box.parentElement ?? section(null, box);
+    drawItinerarySwitch();
+    return wrap;
+  }
+  function drawItinerarySwitch() {
+    const box = editing?.itineraryBox;
+    if (!box) return;
+    const shown = !!editing.trip && !editing.cancelled && !itinerariesOf(editing.trip).length;
+    box.parentElement?.toggleAttribute('hidden', !shown);
+    if (!shown) { box.replaceChildren(); return; }
+    const focused = box.contains(document.activeElement);
+    const head = questionSwitch('scheduler-f-itinneeded', 'Itinerary needed', !editing.itineraryNotNeeded);
+    head.addEventListener('rux:toggle', e => setItineraryNotNeeded(!e.detail.on));
+    box.replaceChildren(head);
+    if (focused) head.querySelector('button')?.focus();
   }
 
   /* Carbon's file item for the file going up, from `sink/file-uploader.html`:
@@ -11108,6 +11134,7 @@
         ...(routesSection ? [routesSection] : []),
         routeSection,
         routeBox,
+        itinerarySection(),
         doneSection('route'),
       );
       drawStops();

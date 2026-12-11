@@ -431,9 +431,9 @@
        tick on a step still to do, the empty circle on one done. Pressed, the
        line asks under its words. */
     const done = line.state === 'done';
-    const waived = done && !!line.waive;
+    const waived = !!line.waived;
     const id = line.waive || (line.state !== 'warn' && line.mark && (!member || member.seat?.id)) ? `${keyOf(page)}|${member?.key ?? ''}|${line.key}` : null;
-    const turn = line.waive ? (done ? 'Mark as needed' : 'Mark as not needed') : done ? 'Mark as not done' : 'Mark as done';
+    const turn = line.waive ? (waived ? 'Mark as needed' : 'Mark as not needed') : done ? 'Mark as not done' : 'Mark as done';
     if (id) {
       steps.set(id, { line, page, member });
       const tick = el('button', 'scheduler-departures__tick');
@@ -442,7 +442,7 @@
       tick.dataset.hold = `tick:${id}`;
       tick.title = turn;
       tick.setAttribute('aria-label', `${turn}: ${of}`);
-      const hint = svgUse(waived ? MARKS.warn : line.state === 'todo' || line.state === 'warn' ? '#m-check_circle' : MARKS.todo, 16);
+      const hint = svgUse(waived ? MARKS.warn : line.waive || line.state === 'todo' || line.state === 'warn' ? '#m-check_circle' : MARKS.todo, 16);
       hint.classList.add('scheduler-departures__hint');
       tick.append(mark, hint);
       row.append(tick, label);
@@ -513,7 +513,7 @@
       yes.type = 'button';
       yes.dataset.answer = 'yes';
       yes.dataset.hold = `yes:${id}`;
-      ask.append(el('span', null, line.waive ? (done ? 'Needed after all?' : 'Not needed?') : `${turn}?`), no, yes);
+      ask.append(el('span', null, line.waive ? (waived ? 'Needed after all?' : 'Not needed?') : `${turn}?`), no, yes);
       row.appendChild(ask);
     }
     return row;
@@ -910,7 +910,7 @@
       asking = null;
       drawLeg(key);
       focusHeld(`leg:${key}`);
-      const asks = new URLSearchParams({ waive: line.waive, needed: done ? 'no' : 'yes' });
+      const asks = new URLSearchParams({ waive: line.waive, needed: line.waived ? 'yes' : 'no' });
       document.dispatchEvent(new CustomEvent('scheduler:open-trip', { detail: { href: new URL(tripHref(page, `&${asks}`), location.href).href }, cancelable: true }));
       return;
     }

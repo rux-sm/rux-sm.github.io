@@ -87,6 +87,16 @@ expect('nothing done: problems warn, and the office\'s own steps say where they 
   [['warn Confirmation [Not yet]', 'warn Itinerary [Missing]', 'warn Contact [Missing]', 'todo Driver info -> contacts'],
     ['warn Trip not sent', 'todo Itinerary -> forms:itinerary', 'todo Envelope -> forms:envelope', 'todo Reminder -> contacts'], 8]);
 
+const guessed = { ...trip, trip_stops: [{ leg: 'outbound', arrive: '08:00', arrive_estimated: true }, { leg: 'return', spot: '15:30' }] };
+expect('estimated times are times the leg leaves on: done with how many, waivable, and Not needed once dismissed',
+  [page(guessed, 'outbound', read).lines.filter(l => l.key === 'estimates').map(l => `${said([l])[0]} ~${l.waive} ${l.waived}`),
+    page(guessed, 'outbound', read).left,
+    page({ ...guessed, estimates_dismissed_at: 't' }, 'outbound', read).lines.filter(l => l.key === 'estimates').map(l => `${said([l])[0]} ${l.waived}`)],
+  [['done Real times [1 estimated] ~estimates_dismissed_at false'], 0, ['done Real times [Not needed] true']]);
+expect('a waived itinerary or contact says it is waived',
+  page({ ...trip, trip_documents: [], trip_contact_1_name: null, itinerary_not_needed: true, contact_not_needed: true }, 'outbound', read).lines
+    .filter(l => l.waive).map(l => `${said([l])[0]} ${l.waived}`),
+  ['done Itinerary [Not needed] true', 'done Contact [Not needed] true']);
 expect('a step still to do names the column it is kept in, and the hotel its leg\'s',
   [raw.lines.at(-1).mark, raw.buses[0].crew[0].lines.map(l => l.mark),
     page({ ...trip, trip_reqs: { hotel: true } }, 'outbound', read).lines.find(l => l.key === 'hotel').mark],

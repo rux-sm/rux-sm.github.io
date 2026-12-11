@@ -186,25 +186,23 @@
           </div>
         </div>
 
-        <!-- The Library's three panes: the saves, the chosen save's boxes,
-             and the chosen Pokémon. -->
+        <!-- The Library's panes, one height: the save's profile, then the
+             save's boxes and the bank's. -->
         <div class="games-library games-library--mac games-library--no-game" id="games-library" aria-busy="true">
           <div class="games-body">
-            <!-- The games: a row for each main Pokémon game in the Library,
-                 its cover beside its name and the time played, and the
-                 chosen game's saves under it. Then the banks, each with how
-                 many Pokémon it keeps. Under 56rem it is one row across,
-                 over the boxes. -->
-            <nav class="games-picker games-pk-picker" aria-label="Games and banks">
-              <section class="games-picker__group" aria-labelledby="games-pk-saves-h">
-                <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-pk-saves-h">Games</h2></div>
-                <ul class="games-lists games-pk-games" role="list" id="games-pk-saves" aria-labelledby="games-pk-saves-h"></ul>
-              </section>
-              <section class="games-picker__group" aria-labelledby="games-pk-banks-h">
-                <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-pk-banks-h">Banks</h2><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-pane__move" id="games-pk-bank-new" aria-label="New bank" title="New bank"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-add"/></svg></button></div>
-                <ul class="games-lists" role="list" id="games-pk-banks" aria-labelledby="games-pk-banks-h"></ul>
-              </section>
-            </nav>
+            <!-- The profile of the save open: a field naming its game and
+                 save, whose menu lists every save to open, and under it the
+                 trainer: the player, the trainer's facts and the badges.
+                 Under 56rem it is the field alone, over the boxes. -->
+            <section class="games-picker games-pk-profile" aria-labelledby="games-pk-profile-h">
+              <h2 class="rux--visually-hidden" id="games-pk-profile-h">Trainer</h2>
+              <button type="button" class="games-pk-pick" id="games-pk-pick" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu" hidden>
+                <span class="games-pk-pick__cover" id="games-pk-pick-cover"></span>
+                <span class="games-pk-pick__words"><span class="games-pk-pick__game" id="games-pk-pick-game"></span><span class="games-pk-pick__save" id="games-pk-pick-save"></span></span>
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-chevron--down"/></svg>
+              </button>
+              <div class="games-pk-profile__trainer" id="games-pk-trainer"></div>
+            </section>
             <!-- Two panes of one width: the chosen save's, its party the stop
                  before its Box 1, and the chosen bank's, each a box at a
                  time under a strip of one height for the Pokémon picked in
@@ -272,7 +270,7 @@
                   <section class="games-pk-box games-pk-pane" aria-labelledby="games-pk-bank-owner">
                     <div class="games-pk-strip" id="games-pk-bank-strip"><p class="games-pk-strip__ask">Pick a Pokémon to see it here</p></div>
                     <div class="games-pk-box__head">
-                      <h3 class="games-pk-box__owner" id="games-pk-bank-owner"></h3>
+                      <h3 class="games-pk-box__owner"><button type="button" class="games-pk-owner" id="games-pk-bank-pick" aria-haspopup="true" aria-expanded="false" aria-controls="games-pk-box-menu"><span class="games-pk-owner__name" id="games-pk-bank-owner"></span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-chevron--down"/></svg></button></h3>
                       <div class="games-pk-box__nav">
                         <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg" id="games-pk-bank-before" aria-label="Bank's box before" title="Box before"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--left"/></svg></button>
                         <span class="games-pk-box__name" id="games-pk-bank-name" aria-live="polite"></span>

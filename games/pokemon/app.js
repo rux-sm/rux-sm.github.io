@@ -4,10 +4,10 @@
    --------------------------------------------------------------------------
    The saves of the main Pokémon games that Games carries, read from the
    files Supabase lists under saves/ and opened by PKHeX's engine, engine.js,
-   and the account's banks, from data.js. At the left a row for each save
-   and each bank; in the middle the chosen bank's box over the chosen
-   save's, one of each at a time, the save's party the stop before its Box
-   1; at the right the chosen Pokémon, with whether the games accept it. A
+   and the account's banks, from data.js. At the left the open save's
+   profile; beside it the save's box and the bank's, one of each at a
+   time, the save's party the stop before its Box 1, each under a strip for
+   the Pokémon picked in it, with whether the games accept it. A
    Pokémon's picture is the one the nightly scan keeps in Supabase under
    pokemon/, and where Supabase holds none it is the Pokémon's name.
 
@@ -338,79 +338,42 @@
     return { lines, saveChanged: s.changed, bank: b, dirty: lines.length > 0 };
   }
 
-  // THE LEFT: the games, then the banks. A game's row is its cover, its
-  // name and a line: the time played of the save in use, with how many saves
-  // it has where it has more than one; a game with no save is faded and
-  // says so. The chosen game's saves stand under it where it has more than
-  // one, the one open ticked, each with its note. A game's cover is made
-  // once and kept, so a row drawn again does not fetch or fade it in again.
+  // THE PROFILE at the left: a field naming the save open, the game's
+  // cover beside the game's name over the save's, whose menu lists the
+  // saves of every game in `listed` that has one, the one open ticked;
+  // under it the trainer. A game's cover is made once and kept, so the
+  // field drawn again does not fetch or fade it in again.
   const covers = new Map();
   const savesOf = game => saves.filter(s => s.game === game);
   // What a save is called: its game, and its name in the Save list where
   // its game has more than one.
   const titleOf = s => (savesOf(s.game).length > 1 ? `${s.game}, ${s.name}` : s.game);
-  // A game's row: its cover beside its name, and under the name the save
-  // it opens. Anywhere on a row chooses its game; on the chosen game's row
-  // the save is a button offering the game's saves as a menu, the one open
-  // ticked, so a press meant to choose a game never opens a menu.
-  function gameRow({ game, entry }) {
-    const li = el('li', 'games-lists__row games-pk-game');
-    const its = savesOf(game);
-    const lead = shownOf.get(game) ?? its.find(s => !s.card) ?? its[0];
-    const b = el('button', 'games-list games-pk-save');
-    b.type = 'button';
-    b.setAttribute('aria-pressed', String(chosen?.game === game));
-    const cover = el('span', 'games-pk-save__cover');
-    if (!covers.has(game)) covers.set(game, R.cover(entry, 'games-cover-art'));
-    cover.append(covers.get(game));
-    const on = chosen?.game === game;
-    const main = el('span', 'games-row__main');
-    main.append(el('span', 'games-list__name', game), lead?.open
-      ? el('span', `games-pk-game__shown${on ? ' games-pk-game__shown--under' : ''}`, lead.name)
-      : el('span', 'games-row__sub', lead ? 'Not readable' : 'No save yet'));
-    b.append(cover, main);
-    li.append(b);
-    if (!lead?.open) {
-      b.disabled = true;
-      li.classList.add('games-pk-game--none');
-      return li;
-    }
-    b.setAttribute('aria-label', `${game}, ${lead.name}`);
-    b.addEventListener('click', () => {
-      if (!on) choose(lead);
-      else if (narrow.matches) openSavesMenu(its, b);
-    });
-    if (!on) return li;
-    const pick = el('button', 'games-pk-game__pick');
-    pick.type = 'button';
-    pick.setAttribute('aria-haspopup', 'true');
-    pick.setAttribute('aria-expanded', 'false');
-    pick.setAttribute('aria-label', `${game}’s save, ${lead.name}`);
-    pick.append(el('span', 'games-pk-game__name', lead.name), icon('#i-chevron--down', 16));
-    pick.addEventListener('click', () => openSavesMenu(its, pick));
-    const trainer = el('div', 'games-pk-game__trainer');
-    trainer.append(...trainerParts());
-    li.append(pick, trainer);
-    return li;
+  function drawProfile() {
+    const pick = $('games-pk-pick');
+    pick.hidden = !chosen;
+    if (!chosen) { $('games-pk-trainer').replaceChildren(); return; }
+    const entry = listed.find(x => x.game === chosen.game)?.entry;
+    if (entry && !covers.has(chosen.game)) covers.set(chosen.game, R.cover(entry, 'games-cover-art'));
+    $('games-pk-pick-cover').replaceChildren(...(covers.has(chosen.game) ? [covers.get(chosen.game)] : []));
+    $('games-pk-pick-game').textContent = chosen.game;
+    $('games-pk-pick-save').textContent = chosen.name;
+    pick.setAttribute('aria-label', `Save open: ${chosen.game}, ${chosen.name}`);
+    drawTrainer();
   }
-  const drawSaves = () => $('games-pk-saves').replaceChildren(...listed.map(gameRow));
-  // A game's saves as a menu from its row, the one it opens ticked; under
-  // 56rem the chosen game's tile opens it, as the games are one row across
-  // there.
-  const narrow = window.matchMedia('(max-width: 55.98rem)');
-  narrow.addEventListener('change', () => { if (chosen) drawMon(); });
-  function openSavesMenu(its, trigger) {
+  // The menu of saves, a game's one in use then its cards out, under each
+  // game in turn; one the engine cannot read is listed and cannot be chosen.
+  function openSavesMenu(trigger) {
     const menu = $('games-pk-box-menu');
-    if (window.Rux.menu.isOpen(menu) && menu.dataset.side === its[0].game) { window.Rux.menu.close(menu); return; }
-    const on = shownOf.get(its[0].game) ?? its.find(s => !s.card) ?? its[0];
-    menu.dataset.side = its[0].game;
+    if (window.Rux.menu.isOpen(menu) && menu.dataset.side === 'saves') { window.Rux.menu.close(menu); return; }
+    menu.dataset.side = 'saves';
     menu.classList.add('rux--menu--with-selectable-items');
-    menu.setAttribute('aria-label', its[0].game);
-    menu.replaceChildren(...its.map(x => {
-      const li = menuItem(menu, x.name, () => { if (x !== chosen) choose(x); }, { off: !x.open });
+    menu.setAttribute('aria-label', 'Saves');
+    menu.replaceChildren(...listed.flatMap(({ game }) => savesOf(game)).map(x => {
+      const label = `${savesOf(x.game).length > 1 ? `${x.game} · ${x.name}` : x.game}${x.open ? '' : ' · Not readable'}`;
+      const li = menuItem(menu, label, () => { if (x !== chosen) choose(x); }, { off: !x.open });
       li.setAttribute('role', 'menuitemradio');
-      li.setAttribute('aria-checked', String(x === on));
-      if (x === on) li.firstChild.append(icon('#i-checkmark', 16));
+      li.setAttribute('aria-checked', String(x === chosen));
+      if (x === chosen) li.firstChild.append(icon('#i-checkmark', 16));
       return li;
     }));
     // As wide as the field at least, as a dropdown's list is.
@@ -418,21 +381,33 @@
     menu.addEventListener('rux:menu-closed', () => menu.style.removeProperty('min-inline-size'), { once: true });
     window.Rux.menu.open(menu, trigger);
   }
-  function bankRow(k) {
-    const li = el('li', 'games-lists__row');
-    const b = el('button', 'games-list');
-    b.type = 'button';
-    b.setAttribute('aria-pressed', String(k === bank));
-    const pic = el('span', 'games-list__icon games-pk-lead');
-    pic.append(icon('#m-pets', 20));
-    const main = el('span', 'games-row__main');
-    main.append(el('span', 'games-list__name', k.name),
-      el('span', 'games-row__sub', k.dex ? `${counted(k)} of ${slotsOfDex(k).length}` : `${mons.filter(m => m.bank === k.id).length} Pokémon`));
-    b.append(pic, main);
-    b.addEventListener('click', () => { bank = k; bankBox = 0; awaited = null; repick('bank'); draw(); });
-    li.append(b);
-    return li;
+  $('games-pk-pick').addEventListener('click', e => openSavesMenu(e.currentTarget));
+  const narrow = window.matchMedia('(max-width: 55.98rem)');
+  narrow.addEventListener('change', () => { if (chosen) { drawMon(); drawTrainer(); } });
+  // The banks' menu, from the bank's name at the head of its box: the
+  // banks, then the living dexes, the one shown ticked, then New bank.
+  function openBanksMenu(trigger) {
+    const menu = $('games-pk-box-menu');
+    if (window.Rux.menu.isOpen(menu) && menu.dataset.side === 'banks') { window.Rux.menu.close(menu); return; }
+    menu.dataset.side = 'banks';
+    menu.classList.add('rux--menu--with-selectable-items');
+    menu.setAttribute('aria-label', 'Banks');
+    const row = k => {
+      const li = menuItem(menu, k.name, () => { if (k !== bank) { bank = k; bankBox = 0; awaited = null; repick('bank'); draw(); } });
+      li.setAttribute('role', 'menuitemradio');
+      li.setAttribute('aria-checked', String(k === bank));
+      if (k === bank) li.firstChild.append(icon('#i-checkmark', 16));
+      return li;
+    };
+    const line = () => Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' });
+    const free = banks.filter(k => !k.dex);
+    const dexes = banks.filter(k => k.dex);
+    menu.replaceChildren(...free.map(row), ...(dexes.length ? [line(), ...dexes.map(row)] : []), line(), menuItem(menu, 'New bank', () => openKind()));
+    menu.style.minInlineSize = `${trigger.offsetWidth}px`;
+    menu.addEventListener('rux:menu-closed', () => menu.style.removeProperty('min-inline-size'), { once: true });
+    window.Rux.menu.open(menu, trigger);
   }
+  $('games-pk-bank-pick').addEventListener('click', e => openBanksMenu(e.currentTarget));
 
   // THE BOXES SHOWN. A slot that holds a Pokémon is a button, dragged from
   // unless the game locks it. One changed since the
@@ -517,7 +492,6 @@
       const newInSave = new Set([...s.added, ...s.moved, ...s.edits].map(x => `${x.box}/${x.slot}`));
       drawBox('save', stop === PARTY ? 'Party' : chosen.info.boxes[stop], titleOf(chosen), (p, n) => newInSave.has(`${stop}/${n}`));
     }
-    $('games-pk-banks').replaceChildren(...banks.map(bankRow));
     drawFoot(c);
     drawMon();
   }
@@ -1073,7 +1047,6 @@
     window.Rux.modal.open(kindModal);
     if (!k) $('games-pk-new-name').select();
   }
-  $('games-pk-bank-new').addEventListener('click', () => openKind());
   $('games-pk-new-kind').addEventListener('change', drawKind);
   for (const w of SWITCHES) switchOf(w).addEventListener('change', drawKind);
   $('games-pk-new-name').addEventListener('input', () => { namedByHand = true; });
@@ -1382,7 +1355,30 @@
     const top = el('div', 'games-pk-card__top');
     top.append(player, facts);
     card.replaceChildren(top, ...(badges ? [badges] : []));
-    drawPlayer(player, (PLAYERS[chosen.game] ?? [])[t.gender ?? 0] ?? PLAYERS[chosen.game]?.[0]);
+    const ask = paneDrawn;
+    drawPlayer(player, playerOf(t), () => ask === paneDrawn);
+  }
+  const playerOf = t => (PLAYERS[chosen.game] ?? [])[t.gender ?? 0] ?? PLAYERS[chosen.game]?.[0];
+  // The profile's trainer, from 56rem: the player in a well, the
+  // trainer's facts, then the badges, four a row, under how many are earned.
+  let profileDrawn = 0;
+  function drawTrainer() {
+    const ask = ++profileDrawn;
+    const box = $('games-pk-trainer');
+    if (narrow.matches || !chosen?.open) { box.replaceChildren(); return; }
+    const t = chosen.open.trainer();
+    const c = chosen.open.card();
+    const player = el('div', 'games-pk-card__player games-pk-profile__player');
+    const [facts, badges] = trainerParts();
+    const parts = [player, facts];
+    if (badges) {
+      const head = el('h3', 'games-pk-profile__h');
+      head.append(el('span', '', 'Badges'), el('span', 'games-pk-box__count', `${c.badges} of ${c.earned.length}`));
+      parts.push(el('section', 'games-pk-profile__badges'));
+      parts.at(-1).append(head, badges);
+    }
+    box.replaceChildren(...parts);
+    drawPlayer(player, playerOf(t), () => ask === profileDrawn);
   }
 
   // The player: walking on the spot where the game's walking sheet is
@@ -1393,19 +1389,18 @@
   // corner, is cleared from its edges in. Carbon has no motion for a sprite
   // walking, so it steps as the games step it, a frame each 200ms, and
   // stands still where motion is reduced.
-  async function drawPlayer(box, who) {
+  async function drawPlayer(box, who, current) {
     if (!who) return;
-    const ask = paneDrawn;
     const still = () => {
       const url = picture(`trainer_${who}`);
       if (!url) return;
-      loaded(url).then(img => { if (ask === paneDrawn) box.replaceChildren(img); }, () => {});
+      loaded(url).then(img => { if (current()) box.replaceChildren(img); }, () => {});
     };
     const url = picture(`walk_${who}`);
     if (!url) { still(); return; }
     let sheet;
     try { sheet = await loaded(url); } catch { still(); return; }
-    if (ask !== paneDrawn) return;
+    if (!current()) return;
     const W = sheet.naturalWidth;
     const H = sheet.naturalHeight;
     const kind = W === 16 && H === 96 ? { w: 16, h: 16, at: [0, 3, 0, 3], flip: [0, 0, 0, 1], scale: 4 }
@@ -1445,7 +1440,7 @@
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let step = 0;
     const timer = setInterval(() => {
-      if (!canvas.isConnected || ask !== paneDrawn) { clearInterval(timer); return; }
+      if (!canvas.isConnected || !current()) { clearInterval(timer); return; }
       step = (step + 1) % kind.at.length;
       paint(step);
     }, 200);
@@ -1914,7 +1909,7 @@
       const now = chosen.open.trainer();
       Object.assign(chosen.info, { trainer: now.name, hours: now.hours, minutes: now.minutes });
       edited();
-      drawSaves();
+      drawProfile();
     }
     window.Rux.modal.close(trainerModal);
     said = null;
@@ -2064,7 +2059,7 @@
     shownOf.set(s.game, s);
     said = null;
     editing = null;
-    drawSaves();
+    drawProfile();
     $('games-foot-logo').replaceChildren(...(s.lead ? [face(s.lead, () => icon('#m-pets', 20))] : []));
     stop = box ?? (s.info.party ? PARTY : s.info.box);
     picked = slot == null ? null : { side: 'save', slot };
@@ -2373,7 +2368,7 @@
     picked = { side: 'save', slot: r.back.slot };
     group = new Set([r.back.slot]);
     window.Rux.modal.close(tradeDialog);
-    drawSaves();
+    drawProfile();
     said = text;
     draw();
   });
@@ -2432,7 +2427,7 @@
     }));
     saves.sort((a, b) => place(a.game) - place(b.game));
     await banked;
-    drawSaves();
+    drawProfile();
     $('games-library').removeAttribute('aria-busy');
     const first = saves.find(s => s.open && !s.card) ?? saves.find(s => s.open);
     words(first ? '' : saves.length ? 'None of the Pokémon saves could be read.'

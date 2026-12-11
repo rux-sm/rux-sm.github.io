@@ -51,10 +51,11 @@ stood being kept first.
   is written to it.
 - **Nothing is reverse engineered.** PKSM, PKHeX and OpenHome are open
   source under GPL 3, and PKSM's own engine is a C++ copy of PKHeX's.
-- **The page is the games list and two panes of one width,** the chosen
+- **The page is the open save's profile and two panes of one width,** the
   save's, its party over its box, and the bank's, its box, so a slot on one
-  side matches one on the other; under 56rem the games are a row across
-  the top and the save's pane stands over the bank's.
+  side matches one on the other. The three stand one height, down to the
+  bar at the foot. Under 56rem the profile is its field alone, across the
+  top, and the save's pane stands over the bank's.
 - **Each pane opens with a strip of one fixed height,** so its box never
   moves: the Pokémon picked in that pane, else a line asking for one. It
   holds the picture, name and level, whether the games accept it, nature,
@@ -64,26 +65,25 @@ stood being kept first.
   moves, and an empty slot shows where to find the Pokémon it waits for.
 - **Edit and learning a move are dialogs** from the strip, because their
   fields do not fit it.
-- **The left pane lists every main Pokémon game in the Library,** in the
-  order they came out, the order of `CODES` in `games/pokemon/app.js`.
-  A row is a tile a layer up from the pane in every state, the game's
-  cover down the left with the same space on every side of it setting the
-  row's height and keeping the field off it, and beside it its name over
-  the save it opens, in two equal bands. Anywhere on a row chooses its
-  game; only the chosen row's save is a field, whose menu, as wide as it,
-  lists the game's saves with the one open ticked, so a press meant to
-  choose a game never opens a menu. The saves are the one in use, then the
-  cards out, newest first, read through `R.data` because `R.carry` is only
-  there with a helper; a card in the bin is not listed. A game with no save is faded, says "No save yet"
-  and cannot be chosen.
+- **The left pane is the open save's profile,** because the page works in
+  one save at a time. At its top a field shows the game's cover beside its
+  name over the save's, and its menu lists the saves of every main Pokémon
+  game in the Library, in the order the games came out, the order of
+  `CODES` in `games/pokemon/app.js`, the one open ticked. A game's saves are
+  the one in use, then the cards out, newest first, read through `R.data`
+  because `R.carry` is only there with a helper; a card in the bin is not
+  listed, a game with no save is left out, and a save the engine cannot
+  read is listed and cannot be chosen.
 - **A save that is out opens where it is,** its files under `cards/<id>/`
   read and written by the page, so the save in use is not touched and it
   works on a phone. Save keeps it as it stood among its copies before
   writing it; the save in use is kept as a card of its own.
-- **On a phone the games and banks are one row across, over the boxes,**
-  each a picture and a name, so the boxes start near the top. A game with
-  no save is left out, a tile chooses its game, and the chosen game's tile
-  opens its save menu.
+- **On a phone the profile is its field alone,** so the boxes start near
+  the top, and the save's strip shows the trainer until a Pokémon there is
+  picked.
+- **The banks and living dexes are the bank pane's,** because they are the
+  account's own storage: the bank's name at the head of its box is a field
+  whose menu lists the banks, then the living dexes, then New bank.
 - **A finger held still on a Pokémon for 350ms picks it up,** and a finger
   that moves first scrolls, because a browser's own drag does not reach
   a page on every phone.
@@ -197,11 +197,10 @@ stood being kept first.
   too,** each a dialog set on the save at Done; a gift, a Showdown set or
   a Pokémon file goes to the first empty slot of the box shown, by the
   games' own route, and the strip copies a Pokémon's set or keeps its file.
-- **The chosen game's tile holds its trainer** under its name and save:
+- **The profile holds the trainer** under its field: the player, then
   name and gender, ID, time played, money and the Pokédex's caught and
-  seen counts, then each badge's picture, earned or greyed; on a phone,
-  where the tiles are small, the save's strip shows them with the player
-  until a Pokémon there is picked. The secret ID is left out, because no
+  seen counts, then each badge's picture, earned or greyed, four a row,
+  with how many are earned. The secret ID is left out, because no
   game shows it. Money, badges and the Pokédex counts come from the
   engine's `Card`, not worked out in the page.
 - **The player walks where the game's own walking picture is known,**
@@ -253,7 +252,7 @@ stood being kept first.
   Pokémon its kind asks for in National Pokédex order, 30 to a box: the
   standard kind's 151 for generation 1, then 251, 386, 493, 649 and 721.
   It is a bank like any other, filled by dragging, written by Save and in
-  Find, made from the Banks head's add with its generation and kind, and
+  Find, made from New bank in the bank's menu with its generation and kind, and
   a generation has one of each kind.
 - **A living dex's kind is four switches, all off by default,** the
   standard living dex most players keep; each one on makes a harder one:

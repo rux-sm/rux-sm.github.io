@@ -4,8 +4,7 @@
    THE SHEET IS SERVED LIGHT, AND ONLY THE SHEET. print.js puts g10 on the form
    itself, so every --rux-* token on it resolves to ink on paper while the page
    round it -- the trail, the band, the desk -- follows the theme the person
-   keeps. That is why no second palette is needed here: rux-ui keeps a parallel
-   --print-* set because it prints out of a g100 page, and what prints here is
+   keeps, so no second palette of print colours is needed: what prints is
    already light.
 
    NO BACKGROUND FILLS. Chrome's print dialog leaves Background graphics off
@@ -356,9 +355,8 @@ html:not([data-rux-standalone]) .scheduler-print__grid {
    It keeps the sheet's width and its height, so nothing wraps in the 30rem
    viewer that would not wrap on paper, and `zoom` takes the whole sheet down
    to what the room allows -- print.js measures the room and sets the factor.
-   rux-ui scales a fixed card with a transform, a ResizeObserver and a fit pass
-   whose own comments record several rounds of clipping bugs; `zoom` lays out
-   at the smaller size instead of drawing over it, so there is nothing to clip.
+   `zoom` lays out at the smaller size, where a transform would draw over it,
+   so there is nothing to clip.
 
    The height is a minimum and not a limit: a short itinerary still draws a
    whole page of white, because that is what comes out of the printer, and a
@@ -396,7 +394,7 @@ html:not([data-rux-standalone]) .scheduler-print__grid {
 
 @media print {
   /* Nothing on this page is chrome except the bar and the head over it, so the
-     blanket hide rux-ui needs over the board is one rule here.
+     blanket hide is one rule here.
 
      THE HEAD GOES AS A WHOLE, not by its lines. Hidden one by one it kept the
      16px it holds between itself and the frame, and 16px above a form that is
@@ -2332,7 +2330,7 @@ a.scheduler-print__row:focus-visible { outline: 2px solid var(--rux-focus); outl
 
 
 /* ── The week schedule ────────────────────────────────────────────────────
-   rux-ui's billing report of a week, in its format and layout: Legal
+   The billing report of a week: Legal
    landscape, the logo and the week at the top, a ruled grid of five buses by
    seven days, and a card per trip leg across its days. Sizes are in points,
    measured off the paper, as the quote's are. The trip colours and the grey

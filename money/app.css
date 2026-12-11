@@ -57,7 +57,6 @@
 .money-line { cursor: pointer; }
 .money-line > td:first-child, .money-line > td.money-amount { white-space: nowrap; }
 .money-line__name { display: flex; align-items: center; gap: var(--rux-spacing-03); }
-th.money-amount .rux--table-header-label { justify-content: flex-end; }
 .money-amount--in { font-weight: 600; }
 
 /* The mark on a line nobody has looked at yet. */

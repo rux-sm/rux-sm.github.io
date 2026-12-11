@@ -6,3 +6,6 @@
 /* A note in the side panel is as wide as the fields above it; Carbon sizes a
    text area by its columns. */
 .rux--side-panel .rux--text-area__wrapper, .rux--side-panel .rux--text-area { inline-size: 100%; }
+
+/* An amount's column head sits at the end, over its figures. */
+th.money-amount .rux--table-header-label { justify-content: flex-end; }

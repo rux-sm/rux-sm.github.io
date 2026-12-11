@@ -21,13 +21,13 @@
  * this one and can be a different version. That is precisely the machine-to-
  * machine variance check-spacing already suffers from. Every machine loads the same bytes here.
  *
- * WHY font-display IS optional AND NOT swap (2026-09-02). Under swap every load
- * painted first in system-ui and then redrew in Plex once the file landed,
+ * WHY font-display IS optional AND NOT swap. Under swap every load would
+ * paint first in system-ui and then redraw in Plex once the file landed,
  * because the file is only discovered after this stylesheet has been parsed.
- * The two faces do not share metrics -- measured 2026-09-02, Plex is 1 to 2%
+ * The two faces do not share metrics -- Plex is 1 to 2%
  * narrower than system-ui depending on the string, and its normal line box at
- * 16px is 21px against 19px -- so the redraw re-wrapped lines and pushed every
- * paragraph down. optional gives the font a short budget at first paint: if it
+ * 16px is 21px against 19px -- so the redraw would re-wrap lines and push
+ * every paragraph down. optional gives the font a short budget at first paint: if it
  * lands it is used; if it misses, THAT load stays in the fallback and never
  * swaps, and the file is cached for every later load. One face per load.
  *
@@ -58,10 +58,10 @@
  * at heading-06, weight 300, and eleven of the twelve templates and five of
  * Design's own pages leave their page title unclassed, so that heading falls
  * to the browser's nearest served face. Classing those h1s or shipping Sans
- * Light would close it; neither is done here. Mono at 400, added
- * 2026-09-02: Carbon's reset sets every <code> in IBM Plex Mono, the sink's
+ * Light would close it; neither is done here. Mono is served at
+ * 400: Carbon's reset sets every <code> in IBM Plex Mono, the sink's
  * code-snippet and copy-button and the portal all set one, and the date-picker
- * and time-picker inputs are code-02, so until then all of those rendered in
+ * and time-picker inputs are code-02, all of which would otherwise render in
  * the machine's monospace. code-01 and code-02 are weight 400, and
  * the only heavier rule inside a snippet is <strong> at 600, which no page sets
  * and which would be synthesised. Adding display-*, expressive-* or fluid-*

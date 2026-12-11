@@ -4533,6 +4533,7 @@
     };
     buildControls();
     draw();
+    if (printOnDraw && !blank) void printDrawn();
   }
 
   /* THE TRIP AND ITS STOPS, for a form that binds the trip and the leg rather
@@ -4794,6 +4795,19 @@
     if (form.binds === 'week') return showWeekForm(form);
     if (form.binds === 'trip' || form.binds === 'trip+leg') return showTripForm(form);
     return showBusForm(form);
+  }
+
+  /* PRINTED ONCE DRAWN, where the address says `print=1`, as a Departures
+     line's Print asks: the dialog opens when the first copy is on the sheet
+     and its fonts and pictures have loaded, and the print asks whether to
+     mark it as any print does. Only the first drawing prints. */
+  let printOnDraw = params.get('print') === '1';
+  async function printDrawn() {
+    printOnDraw = false;
+    await document.fonts?.ready;
+    await Promise.all([...sheet.querySelectorAll('img')].map(img => img.complete ? null
+      : new Promise(done => { img.addEventListener('load', done, { once: true }); img.addEventListener('error', done, { once: true }); })));
+    requestAnimationFrame(() => window.print());
   }
 
   const form = formOf(params.get('form'));

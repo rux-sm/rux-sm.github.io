@@ -17430,6 +17430,8 @@
   let viewerLoading = null;
   // The seats the itinerary showing is printed for, where a Departures line opened it.
   let viewerMark = null;
+  // Whether the file on its way prints once it shows, as a Departures line's Print asks.
+  let printOnShow = false;
   // The stored file's type, lowercase, so following another trip shows that trip's of the same kind.
   let viewerType = null;
 
@@ -17509,6 +17511,7 @@
   function setViewerMode(mode) {
     const form = mode === 'form';
     viewerMark = null;
+    printOnShow = false;
     // The page names its form once it draws, so a drag before then keeps no width.
     viewerForm = null;
     setToolbarShown(true);
@@ -17894,8 +17897,9 @@
   /* `trip` names the file as file-names.js names every file, so a copy saved
      or printed from here is offered under the name, whatever it was stored as.
      `mark` is the leg's seats an itinerary is printed for, where a Departures
-     line opened it. */
-  async function openDocument(doc, opener, trip, mark = null) {
+     line opened it, and `print` starts the print dialog as soon as the file
+     shows, where that line's Print asked for it. */
+  async function openDocument(doc, opener, trip, mark = null, { print = false } = {}) {
     if (!doc) return;
     const asked = ++viewerAsked;
     const from = listOf(opener);
@@ -17924,10 +17928,12 @@
     viewerDocId = String(doc.id);
     viewerType = String(doc.label || '').toLowerCase();
     viewerMark = mark;
+    printOnShow = print;
     setTrip(trip?.id ?? doc.trip_id ?? null);
     showViewer(opener);
     focusViewer(opener);
-    // The file showing, or downloading, is not fetched again.
+    // The file showing, or downloading, is not fetched again; one showing prints now.
+    if (viewerShown?.id === doc.id && !viewerLoading) { if (printOnShow) printShown(); return; }
     if (viewerShown?.id === doc.id || viewerLoading?.id === doc.id) return;
     const seq = ++viewerSeq;
     dropShown();
@@ -17955,6 +17961,8 @@
       viewerDownload.download = fileName;
       setViewerReady(true);
       frameShown();
+      // Printed once the frame has the file, which is when its viewer can print it.
+      if (printOnShow) viewerFrame.addEventListener('load', () => { if (printOnShow) printShown(); }, { once: true });
     } catch (err) {
       if (seq !== viewerSeq) return;
       viewerLoading = null;
@@ -17972,8 +17980,10 @@
      file holds the title to its name while the dialog is open: a print that
      waits for the dialog to close gives it back at once, and one that does not
      gives it back when the page next has the focus. A form sets the title from
-     its own page, print.js, when it prints. */
-  viewerPrint?.addEventListener('click', () => {
+     its own page, print.js, when it prints. The panel's Print presses it, and
+     a Departures line's Print once the file shows. */
+  function printShown() {
+    printOnShow = false;
     const name = viewerShown?.fileName;
     const titleBefore = document.title;
     const giveBack = () => { document.title = titleBefore; };
@@ -17990,7 +18000,8 @@
       giveBack();
       window.open(viewerNewTab.href, '_blank', 'noopener');
     }
-  });
+  }
+  viewerPrint?.addEventListener('click', printShown);
 
   function closeViewer(returnFocus = true) {
     if (!viewerEl || viewerEl.hidden) return;
@@ -18001,6 +18012,7 @@
     viewerDocId = null;
     viewerType = null;
     viewerMark = null;
+    printOnShow = false;
     viewerFrom = null;
     viewerAsked++;
     setTrip(null);
@@ -18035,6 +18047,7 @@
     setTrip(tripId);
     viewerDocId = null;
     viewerMark = null;
+    printOnShow = false;
     viewerUploaded.textContent = '';
     viewerStatus.hidden = false;
     viewerStatus.replaceChildren(note('info', 'No files uploaded', ''));
@@ -18176,11 +18189,13 @@
      Departures line carries asks for it, or a leg's, as the Route tab's trip
      sheet asks for its own. It says it came from the trip's
      Forms, so the panel's Back reaches the trip's other forms. The head says
-     Form until the form has drawn and names its own copy. */
-  function openTripForm({ form, layout, trip, leg, assignment, driver } = {}, opener = null) {
+     Form until the form has drawn and names its own copy. `print`, a
+     Departures line's Print, has the form print itself once it is drawn. */
+  function openTripForm({ form, layout, trip, leg, assignment, driver, print = false } = {}, opener = null) {
     if (!/^[a-z-]+$/.test(form ?? '')) return;
     const asks = new URLSearchParams({ form });
     if (layout) asks.set('layout', layout);
+    if (print) asks.set('print', '1');
     if (leg) asks.set('leg', leg);
     if (assignment) asks.set('assignment', assignment);
     if (driver) asks.set('driver', driver);
@@ -18195,16 +18210,17 @@
      itinerary this app draws. The leg is named by its key, or by the old
      word an older link names it by, and none is the first leg; the route by
      the bus, `assignment`, or by `route`, a route on that leg, and with
-     neither the leg's first route is read. */
-  function openLegItinerary({ trip: id, leg, route = null, assignment, driver } = {}, opener = null) {
+     neither the leg's first route is read. `print` prints it as soon as it
+     shows, for a Departures line's Print. */
+  function openLegItinerary({ trip: id, leg, route = null, assignment, driver, print = false } = {}, opener = null) {
     // The trip in the editor may be off the week showing.
     const trip = panelIndex.trips.get(id) ?? (id && String(editing?.id) === String(id) ? editing.trip : null);
     const key = trip ? legByKey(trip, leg || 'outbound')?.key ?? leg : leg;
     const bus = trip && assignment ? (trip.trip_assignments || []).find(a => String(a.id) === String(assignment)) : null;
     const routeId = [bus?.route_id, route].find(r => r && trip && legKeyOfVehicle(trip, { route_id: r }) === key) ?? null;
     const doc = trip ? legItinerary(trip, routeId || key) : null;
-    if (doc) openDocument(doc, opener, trip, itineraryMarkOf(trip, key, doc));
-    else openTripForm({ form: 'driver-itinerary', layout: 'simple', trip: id, assignment, driver }, opener);
+    if (doc) openDocument(doc, opener, trip, itineraryMarkOf(trip, key, doc), { print });
+    else openTripForm({ form: 'driver-itinerary', layout: 'simple', trip: id, assignment, driver, print }, opener);
   }
 
   /* The quote calculator beside the week, filled with a leg's miles a day and
@@ -22242,8 +22258,9 @@
   /* A LINK TO ONE TRIP, as the address or a row of Departures gives it. A
      Departures line opens the trip where its step is done: the Contact list,
      or a form or the customer's itinerary in the document panel, with the
-     trip selected and its editor left shut, or one tab of the editor.
-     `opener` is the link pressed, where there was one, and takes the focus
+     trip selected and its editor left shut, or one tab of the editor. A
+     step's Print, `print=1`, prints that form or itinerary as soon as it
+     shows, and the print asks whether to mark it. `opener` is the link pressed, where there was one, and takes the focus
      back when the document panel shuts. */
   function openAsked(asked, opener = null) {
     // A leg by its key, its id, or by the old word an older link names.
@@ -22263,12 +22280,12 @@
     } else if (asked.get('file') === 'itinerary') {
       goToTrip(asked.get('trip'), asked.get('date'), { open: false, leg })
         .then(() => openLegItinerary({ trip: asked.get('trip'), leg,
-          assignment: asked.get('assignment'), driver: asked.get('driver') },
+          assignment: asked.get('assignment'), driver: asked.get('driver'), print: asked.get('print') === '1' },
           opener ?? selectedBar()));
     } else if (asked.has('form')) {
       goToTrip(asked.get('trip'), asked.get('date'), { open: false, leg })
-        .then(() => openTripForm(Object.fromEntries(['form', 'layout', 'trip', 'assignment', 'driver']
-          .map(key => [key, asked.get(key)])), opener ?? selectedBar()));
+        .then(() => openTripForm({ ...Object.fromEntries(['form', 'layout', 'trip', 'assignment', 'driver']
+          .map(key => [key, asked.get(key)])), print: asked.get('print') === '1' }, opener ?? selectedBar()));
     } else {
       const tab = asked.get('tab');
       goToTrip(asked.get('trip'), asked.get('date'), { leg })

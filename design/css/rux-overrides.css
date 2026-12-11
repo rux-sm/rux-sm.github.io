@@ -2442,13 +2442,16 @@ a.rux--header__name,
   opacity: 1;
 }
 /* Gray 110 draws that divider in the accent layer, the fill of a contained
-   tab, and none over a contained tab row that is the first thing under the
-   title, whose own fill parts the two, so the selected tab joins the title
-   with no seam. */
+   tab. */
 [data-theme="g110"] .rux--side-panel .rux--side-panel__header::before {
   background-color: var(--rux-layer-accent);
 }
-[data-theme="g110"] .rux--side-panel:has(> .rux--side-panel__inner-content > .rux--tabs--contained:nth-child(1 of :not([hidden]))) .rux--side-panel__header::before {
+/* No theme draws it over a contained tab row that is the first thing under
+   the title, on its own or inside the first row there, such as a sticky row
+   that carries the tabs: the row's own fill parts the two, so the selected
+   tab joins the title with no seam. */
+.rux--side-panel:has(> .rux--side-panel__inner-content > .rux--tabs--contained:nth-child(1 of :not([hidden]))) .rux--side-panel__header::before,
+.rux--side-panel:has(> .rux--side-panel__inner-content > :nth-child(1 of :not([hidden])) > .rux--tabs--contained) .rux--side-panel__header::before {
   display: none;
 }
 /* A BREADCRUMB UNDER 42rem. Carbon lays the list out as a wrapping row only

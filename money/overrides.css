@@ -1,6 +1,6 @@
 /* overrides.css -- this app's answers to Carbon's components, linked after
    Design's rux-overrides.css, at Carbon's own specificity with no
-   !important; colours go in theme.css. AGENTS.md, "What must not be
+   !important; one theme's rules go in theme.css. AGENTS.md, "What must not be
    invented". */
 
 /* A note in the side panel is as wide as the fields above it; Carbon sizes a

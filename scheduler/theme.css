@@ -1,6 +1,7 @@
-/* theme.css -- the Scheduler's colours, linked after Design's rux-theme.css.
-   Each sits inside a [data-theme] block; component rules go in
-   overrides.css. AGENTS.md, "What must not be invented". */
+/* theme.css -- what each theme changes in the Scheduler, linked after
+   Design's rux-theme.css: its colours and any rule for that theme alone,
+   each under a [data-theme] selector; a rule for every theme goes in
+   overrides.css or app.css. AGENTS.md, "What must not be invented". */
 
 /* The stock the standard driver envelope is printed on, so its preview is the
    envelope it lands on rather than a shape the colour of the page. It sits on
@@ -1635,3 +1636,73 @@
   block-size: 1.25rem;
   border-radius: 50%;
 }
+
+/* THE PAGE'S FRAME, ITS HEADER AND THE TEAM'S CHAT. */
+
+/* In Geist's themes, where Design rules the frame's edges, the page's own
+   grid keeps a 16px margin inside them, as far as the board stands below the
+   header, so the lines never touch it. overrides.css takes Carbon's margin
+   off every other page grid. */
+@media (min-width: 42rem) {
+  :where(:root:not([data-frame~="fill"]):is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="rux-100"])) .rux--content > .rux--css-grid--full-width { --rux-grid-margin: var(--rux-spacing-05); }
+}
+/* The company's logo is 20px tall where the header's buttons stand inset
+   from the bar's edges, as geist-dark's 32px buttons do; app.css sets the
+   16px it is on Carbon's bar of edge-to-edge squares. */
+[data-theme="geist-dark"] .scheduler-logo { block-size: 1.25rem; }
+
+/* GRAY 110'S SHELL, AS ITS MENU AND ACCOUNT PANEL HAVE IT (design's
+   rux-overrides.css). The chat panel takes the shell's surface, its edges on
+   its own outermost pixels where it meets the board, its left and its foot,
+   and its shadow cast onto the board, clipped off the bar. */
+[data-theme="g110"] .scheduler-team.rux--header-panel { background-color: var(--frame-shell); }
+/* Its inner dividers, under the head and over the message box, are the
+   same hairline. */
+[data-theme="g110"] .scheduler-team__head { border-block-end-color: var(--frame-hairline); }
+[data-theme="g110"] .scheduler-team__compose { border-block-start-color: var(--frame-hairline); }
+[data-theme="g110"] .scheduler-team.rux--header-panel--expanded {
+  border: 0;
+  box-shadow: 0 2px 6px var(--rux-shadow);
+  clip-path: inset(0 0 -1rem -1rem);
+}
+/* Its edges are drawn over what it holds, so its head's stuck surface does
+   not cover them. */
+[data-theme="g110"] .scheduler-team.rux--header-panel--expanded::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  box-shadow: inset 1px 0 0 var(--frame-hairline), inset 0 -1px 0 var(--frame-hairline);
+}
+/* Its trigger, open, takes the shell's surface and casts the panel's shadow
+   onto the bar either side, with Carbon's border and lift gone. */
+[data-theme="g110"] .scheduler-team-action[aria-expanded="true"] {
+  z-index: auto;
+  border: 0;
+  background-color: var(--frame-shell);
+  box-shadow: 0 2px 6px var(--rux-shadow);
+}
+/* The bar draws its lines solid on a layer over that shadow. The trigger is
+   second from the bar's end, the account's button last, so its edges are its
+   first column, 6rem in, and its last, 3rem in less 1px; the bar's bottom line
+   runs to the first and on from the column after the last, side by side with
+   each edge's foot in the same row. */
+[data-theme="g110"].rux--header:has(.scheduler-team-action[aria-expanded="true"]) { border-block-end-color: transparent; }
+[data-theme="g110"].rux--header:has(.scheduler-team-action[aria-expanded="true"])::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 -1px;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--frame-hairline-solid), var(--frame-hairline-solid)) calc(100% - 6rem) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--frame-hairline-solid), var(--frame-hairline-solid)) calc(100% - 3rem - 1px) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--frame-hairline-solid), var(--frame-hairline-solid)) 0 100% / calc(100% - 6rem) 1px no-repeat,
+    linear-gradient(var(--frame-hairline-solid), var(--frame-hairline-solid)) 100% 100% / 3rem 1px no-repeat;
+}
+
+/* A LIST'S BAND. Geist-dark and rux-dark part the band's controls 8px apart,
+   so the row count keeps no margin of its own there, where the other
+   themes' band has no gap and needs it. */
+:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .scheduler-table-note { margin-inline-end: 0; }

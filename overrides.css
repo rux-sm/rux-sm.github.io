@@ -1,6 +1,6 @@
 /* overrides.css -- this app's answers to Carbon's components, linked after
    Design's rux-overrides.css, at Carbon's own specificity with no
-   !important; colours go in theme.css. Empty is the normal state.
+   !important; one theme's rules go in theme.css. Empty is the normal state.
    AGENTS.md, "What must not be invented". */
 
 /* THE LANDING PAGE'S APPS: each an icon above its name, four to a row,

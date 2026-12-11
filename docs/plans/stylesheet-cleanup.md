@@ -26,6 +26,9 @@ does not repeat its tasks.
   the copies in the apps are deleted in the same commit.
 - **The Scheduler's own parts live in `app.css`,** which every Scheduler
   page links, the Forms page included.
+- **An app's `theme.css` holds everything one theme changes,** its colours
+  and its rules for that theme alone, as Design keeps each theme in one
+  place; `overrides.css` and `app.css` hold the rules for every theme.
 - **A window fills a phone's screen only in the Scheduler;** every app's
   window gives its fields `field-02`.
 - **The stack's `min-inline-size: 0` stays in each app,** scoped to that
@@ -42,12 +45,6 @@ None open.
 
 ## Tasks
 
-- [ ] Move the Scheduler's colours and per-theme rules to
-  `scheduler/theme.css` (in `app.css` the Gray 110 team panel and Geist's
-  logo; in `overrides.css` the status fills, today's tab fill and the
-  ghost button's text), and the layout rules in `scheduler/theme.css` (the
-  four heads, rux-dark's board, Apple's bar, the contacts menu, the today
-  blocks) to `scheduler/overrides.css` or `app.css`.
 - [ ] Gather each Scheduler component's rules in `scheduler/app.css` into
   one place: the trip bar is written in six places, the bus head in four,
   the roster's name in three.

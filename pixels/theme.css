@@ -1,9 +1,8 @@
-/* theme.css -- this project's own, linked after /design/css/rux-theme.css, served from
-   Design's own repository and never copied here. Only what THIS project
-   changes goes here: token values inside a [data-theme] block
-   (theme.css), or component rules at Carbon's own specificity with no
-   !important (overrides.css). Empty is the normal state. Design
-   AGENTS.md, "Where a change goes". */
+/* theme.css -- what each theme changes in this app, linked after Design's
+   rux-theme.css: its colours and any rule for that theme alone, each under
+   a [data-theme] selector; a rule for every theme goes in overrides.css or
+   app.css. Empty is the normal state. AGENTS.md, "What must not be
+   invented". */
 
 /* THE PICTURES' OWN INKS, 126 of them: seventeen colours and the greys,
    seven shades each from palest to darkest. tools/build-inks.mjs writes

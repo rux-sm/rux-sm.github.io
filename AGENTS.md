@@ -81,8 +81,10 @@ behind no log-in. Close the tabs a session opened before it ends.
 Every `rux--*` class comes from `design/css/rux.css`, compiled from Carbon;
 the check fails on one that does not. A class or rule an app needs is added
 to Design with invented content, never as a local rule on a `rux--*` class.
-A colour goes in the app's `theme.css` inside a `[data-theme]` block; a
-component rule in its `overrides.css` at Carbon's specificity; a
+What a theme changes goes in the app's `theme.css` under a `[data-theme]`
+selector, its colours and any rule for that theme alone, as Design keeps
+each theme in one place; a component rule for every theme goes in its
+`overrides.css` at Carbon's specificity; a
 component Carbon lacks is the app's own, under its own prefix, every colour
 a `--rux-*` token. The parts every game has and Carbon lacks are Design's,
 in `design/css/rux-game.css` under `game-`, and the parts of a page's frame

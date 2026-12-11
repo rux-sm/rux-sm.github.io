@@ -1,6 +1,6 @@
 /* overrides.css -- this app's answers to Carbon's components, linked after
    Design's rux-overrides.css, at Carbon's own specificity with no
-   !important; colours go in theme.css. Empty is the normal state.
+   !important; one theme's rules go in theme.css. Empty is the normal state.
    AGENTS.md, "What must not be invented". */
 
 /* A stack's children may be narrower than their content. A stack is a grid

@@ -1,5 +1,6 @@
-/* theme.css -- this app's colours, linked after Design's rux-theme.css.
-   Each sits inside a [data-theme] block; component rules go in
-   overrides.css. Empty is the normal state: the drawing's own colours are
+/* theme.css -- what each theme changes in this app, linked after Design's
+   rux-theme.css: its colours and any rule for that theme alone, each under
+   a [data-theme] selector; a rule for every theme goes in overrides.css or
+   app.css. Empty is the normal state: the drawing's own colours are
    the drawing's, from its palette or the colour field, and everything
    around it reads Design's tokens. AGENTS.md, "What must not be invented". */

@@ -380,32 +380,38 @@
   --frame-sticky-fill: var(--scheduler-band-surface);
   border-block: var(--scheduler-band-rule-w) solid var(--rux-border-subtle-01);
 }
-.scheduler-band > :is(.scheduler-corner, .scheduler-days) { position: relative; flex: none; z-index: auto; }
-/* The corner over the days, which slide under it. */
-.scheduler-band > .scheduler-corner { z-index: 1; }
+.scheduler-band > .scheduler-corner { position: relative; flex: none; z-index: 1; }
 .scheduler-band :is(.scheduler-corner, .scheduler-day) { block-size: 100%; border-block: 0; }
-/* The days are clipped where they pass under the corner, which is glass once
-   bars scroll under the band, so no day shows through it; the clip leaves
-   the corner's clear space beside it, `--scheduler-edge`, where the day
-   before shows its last 4px. */
-@keyframes scheduler-band-follow {
-  from { clip-path: inset(0 0 0 calc(-1 * var(--scheduler-edge))); }
-  to {
-    translate: calc(-1 * var(--scheduler-strip-reach, 0px)) 0;
-    clip-path: inset(0 0 0 calc(var(--scheduler-strip-reach, 0px) - var(--scheduler-edge)));
-  }
+/* The days travel inside a box that stands still beside the corner and
+   clips them there, as the corner is glass once bars scroll under the band
+   and no day may show through it. The box starts at the corner's edge, back
+   over the corner's margin, `--scheduler-edge`, where the day before shows
+   its last 4px. The clip is the box's and never the travelling days', so
+   the days' motion is a translate alone, which the browser runs beside the
+   week's own scroll; a clip-path in it would hold it to the page's script
+   thread and the band would trail the trips. */
+.scheduler-band__strip {
+  flex: 1 1 0;
+  display: flex;
+  min-inline-size: 0;
+  margin-inline-start: calc(-1 * var(--scheduler-edge));
+  padding-inline-start: var(--scheduler-edge);
+  overflow: clip;
 }
-.scheduler-band > .scheduler-days {
+.scheduler-band__strip > .scheduler-days { flex: none; }
+@keyframes scheduler-band-follow {
+  to { translate: calc(-1 * var(--scheduler-strip-reach, 0px)) 0; }
+}
+.scheduler-band__strip > .scheduler-days {
   animation: scheduler-band-follow linear both;
   animation-timeline: --scheduler-strip;
 }
 /* A browser with no scroll timeline: app.js writes how far the week has
    scrolled on the band as it scrolls, and the days stand that far back. */
 @supports not ((animation-timeline: --scheduler-strip) and (timeline-scope: --scheduler-strip)) {
-  .scheduler-band > .scheduler-days {
+  .scheduler-band__strip > .scheduler-days {
     animation: none;
     translate: calc(-1 * var(--scheduler-strip-at, 0px)) 0;
-    clip-path: inset(0 0 0 calc(var(--scheduler-strip-at, 0px) - var(--scheduler-edge)));
   }
 }
 /* BOTH BANDS ARE GLASS OVER WHAT SCROLLS UNDER THEM. Each stands outside its

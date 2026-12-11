@@ -1399,7 +1399,9 @@
 
     // The band's corner over the bus numbers is empty: each head draws its own type.
     bandEl?.classList.remove('scheduler-band--skeleton');
-    bandEl?.replaceChildren(el('div', 'scheduler-corner'), el('div', 'scheduler-days'));
+    const daysClip = el('div', 'scheduler-band__strip');
+    daysClip.appendChild(el('div', 'scheduler-days'));
+    bandEl?.replaceChildren(el('div', 'scheduler-corner'), daysClip);
     bandStart = weekStart;
     bandDays = days;
     bandFrom = bandTo = 0;

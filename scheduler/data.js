@@ -1465,7 +1465,8 @@
         tip.append(trigger, pop);
         top.append(tip, BusHead.alertEl());
       } else {
-        top.append(el('div', 'scheduler-row-head__num', r.partner ? r.partner.name : r.cancelled ? 'Can\u00adcelled' : 'No\nbus'));
+        // The Cancelled row's tile is empty: the band over the row names it.
+        if (!r.cancelled) top.append(el('div', 'scheduler-row-head__num', r.partner ? r.partner.name : 'No\nbus'));
       }
       // A partner's tile carries the partner's mark at its foot, which the head's title says in words.
       if (r.partner) {
@@ -1509,10 +1510,12 @@
          grows for the trips in view once the strip is placed. */
       const least = track.dataset.retired != null || track.dataset.unassigned || track.dataset.partner || track.dataset.cancelled ? 0 : 1;
       track.style.setProperty('--scheduler-lanes', least);
-      stripRows.push({ track, head, bus: r.bus, unassigned: r.id === UNASSIGNED, items, least, windows });
+      stripRows.push({ track, head, bus: r.bus, unassigned: r.id === UNASSIGNED, cancelled: !!r.cancelled, items, least, windows });
 
       rowEl.append(head, track);
-      sectionOf(r.id === UNASSIGNED ? 'unassigned' : r.partner ? 'partner' : r.cancelled ? 'cancelled' : `type:${r.type}`).appendChild(rowEl);
+      const section = sectionOf(r.id === UNASSIGNED ? 'unassigned' : r.partner ? 'partner' : r.cancelled ? 'cancelled' : `type:${r.type}`);
+      if (r.cancelled) section.appendChild(cancelledBand());
+      section.appendChild(rowEl);
     }
 
     // The editor keeps its trip across a render. Its opener becomes the new bar
@@ -1935,16 +1938,15 @@
     return true;
   }
 
-  /* THE TRIPS THAT RUN IN FROM THE LEFT on a compact board, a phone's: a
-     trip that began before the first day on screen keeps its words at the
-     days' left edge, app.css's `data-lead`, so a bar two days wide never
-     shows its colour alone. Only the bars across that edge are marked,
+  /* THE TRIPS THAT RUN IN FROM THE LEFT: a trip that began before the
+     first day on screen keeps its words at the days' left edge, app.css's
+     `data-lead`, so a long bar never shows its colour alone. Only the bars across that edge are marked,
      because each line that stays put while the strip moves is a layer of
      the browser's own: every bar's made the first swipe after a load take
      80ms a frame. They are marked again as each day crosses the edge, and as
      they are drawn. */
   let leadDay = null;
-  const leadEdge = days => (days && pageEl?.getAttribute('data-board') === 'compact' ? Math.floor(days[0]) : null);
+  const leadEdge = days => (days ? Math.floor(days[0]) : null);
   const leads = (item, edge) => edge != null && item.start <= edge && item.end > edge;
   function markLeads(days = viewDays()) {
     leadDay = leadEdge(days);
@@ -1961,7 +1963,36 @@
     for (const row of stripRows) {
       if (row.bus) markOutOfService(row.head, row.windows.filter(w => clip(w.start_date, w.end_date, cursor, to)));
       if (row.unassigned) markOpen(row.head, row.items.filter(item => item.b && item.start < past && item.end > first).length);
+      if (row.cancelled) markCancelled(row.items.filter(item => item.b && item.start < past && item.end > first));
     }
+  }
+
+  /* THE CANCELLED TRIPS' BAND over their row: its name, how many trips are
+     in the days on screen, which `markCancelled` writes, and the button that
+     hides the row, as the toolbar's Cancelled does. */
+  function cancelledBand() {
+    const band = el('div', 'scheduler-cancelled-band');
+    band.setAttribute('role', 'group');
+    band.setAttribute('aria-label', 'Cancelled trips');
+    const lead = el('div', 'scheduler-cancelled-band__lead');
+    const hide = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--btn--sm rux--layout--size-sm scheduler-cancelled-band__hide');
+    hide.type = 'button';
+    hide.setAttribute('aria-label', 'Hide cancelled trips');
+    hide.title = 'Hide cancelled trips';
+    const glyph = svgUse('#m-close', '16', '0 0 32 32');
+    glyph.classList.add('rux--btn__icon');
+    hide.append(glyph);
+    hide.addEventListener('click', () => setShowCancelled(false));
+    lead.append(el('span', 'scheduler-cancelled-band__title', 'Cancelled trips'), el('span', 'scheduler-cancelled-band__count'), hide);
+    band.append(lead);
+    return band;
+  }
+  // The count, of trips rather than their legs' bars, in the days on screen.
+  function markCancelled(items) {
+    const count = gridEl.querySelector('.scheduler-cancelled-band__count');
+    if (!count) return;
+    const n = new Set(items.map(item => String(item.b.trip.id))).size;
+    count.textContent = n ? `${n} in these days` : 'None in these days';
   }
   /* The unassigned row's count: the bus with its alert and how many buses a
      trip still wants, one for each empty place on a leg however many days
@@ -14686,13 +14717,14 @@
     cancelledToggle.querySelector('use')?.setAttribute('href', showCancelled ? '#m-dangerous-fill' : '#m-dangerous');
   }
   drawCancelledToggle();
-  cancelledToggle?.addEventListener('click', () => {
-    view.cancelled = showCancelled = !showCancelled;
+  function setShowCancelled(on) {
+    view.cancelled = showCancelled = on;
     try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)); } catch { /* kept for this page only */ }
     drawCancelledToggle();
     stripData = null;
     show();
-  });
+  }
+  cancelledToggle?.addEventListener('click', () => setShowCancelled(!showCancelled));
 
   const viewMenu = document.getElementById('scheduler-view-menu');
   const viewTrigger = document.getElementById('scheduler-view-trigger');

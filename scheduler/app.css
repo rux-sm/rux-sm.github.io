@@ -298,6 +298,45 @@
    Unassigned row would still take a slot in the grid without this. */
 .scheduler-row[hidden] { display: none; }
 
+/* A TRIP THAT RUNS IN FROM THE LEFT, on any board: one that began before the
+   first day on screen, which data.js marks `data-lead`, keeps its words at
+   the days' left edge, as far as the trip's last day, so a long bar never
+   shows its colour alone. */
+.scheduler-bar[data-lead] > .scheduler-bar__row {
+  position: sticky;
+  inset-inline-start: calc(var(--scheduler-head-w) + var(--scheduler-gap-clear) + var(--scheduler-bar-pad-inline));
+}
+
+/* THE CANCELLED TRIPS' BAND heads their section across the board: its
+   name, how many are in the days on screen, and the button that hides the
+   row, the toolbar's Cancelled pressed again. Its words stand at the
+   board's left edge as the bus heads do, sticky while the days scroll. */
+.scheduler-cancelled-band {
+  grid-column: 1 / -1;
+  padding-block-end: var(--scheduler-row-clear);
+}
+.scheduler-cancelled-band__lead {
+  position: sticky;
+  inset-inline-start: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rux-spacing-03);
+  padding-inline-start: var(--rux-spacing-05);
+}
+.scheduler-cancelled-band__title {
+  font-size: var(--rux-heading-compact-01-font-size);
+  font-weight: var(--rux-heading-compact-01-font-weight);
+  line-height: var(--rux-heading-compact-01-line-height);
+  letter-spacing: var(--rux-heading-compact-01-letter-spacing);
+  color: var(--rux-text-primary);
+}
+.scheduler-cancelled-band__count {
+  font-size: var(--rux-body-compact-01-font-size);
+  line-height: var(--rux-body-compact-01-line-height);
+  letter-spacing: var(--rux-body-compact-01-letter-spacing);
+  color: var(--rux-text-secondary);
+}
+
 /* While a week loads, the grid keeps the last one on screen, dimmed, rather
    than going blank. */
 .scheduler-grid--busy { opacity: .55; }
@@ -515,7 +554,7 @@
 .scheduler-week:not([data-bar-rows="6"]) .scheduler-row-head__insp-word { display: none; }
 /* On one row the number and its dot, and "No bus" on one line. */
 .scheduler-week[data-bar-rows="1"] .scheduler-row-head__dot { display: block; }
-.scheduler-week[data-bar-rows="1"] :is(.scheduler-row--unassigned, .scheduler-row--cancelled) .scheduler-row-head__num { white-space: nowrap; }
+.scheduler-week[data-bar-rows="1"] .scheduler-row--unassigned .scheduler-row-head__num { white-space: nowrap; }
 /* Below the last row the board's own sheet carries the column's rule on to its foot,
    on the head's own pixel, inside the strip's edge the heads leave
    unpainted, drawn in the pane's background so it stays put as the board
@@ -848,9 +887,8 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-row-head:has(button.scheduler-row-head__num:focus-visible) { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
 
 /* THE UNASSIGNED ROW stands on the same surface as every bus's row; only
-   its label, "No bus" in italic, says no bus fills it. The Cancelled row
-   under it is labelled the same way. */
-:is(.scheduler-row--unassigned, .scheduler-row--cancelled) .scheduler-row-head__num {
+   its label, "No bus" in italic, says no bus fills it. */
+.scheduler-row--unassigned .scheduler-row-head__num {
   /* Always two lines, "No" over "bus", so the label is no wider than the bus
      numbers, centred as they are. */
   white-space: pre-line;
@@ -862,8 +900,6 @@ button.scheduler-row-head__num:focus { outline: none; }
   line-height: var(--rux-helper-text-01-line-height);
   letter-spacing: var(--rux-helper-text-01-letter-spacing);
 }
-/* Cancelled is one word, wider than a phone's column, so it breaks there at its hyphen, Can- over celled, as No bus does. */
-.scheduler-row--cancelled .scheduler-row-head__num { white-space: normal; hyphens: manual; }
 /* A partner's row is a row of coaches as a bus's is, on the bus rows'
    surface, headed with the partner's name in the number's type, on as many
    lines as it takes, a long word broken in the phone's narrow column. */
@@ -996,9 +1032,9 @@ button.scheduler-row-head__num:focus { outline: none; }
    row how many buses a trip still wants in the days of the board's label,
    the bus with its alert and the figure in the state's type, in
    amber. A view of one row shows the name alone. */
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll :is(.scheduler-row--unassigned, .scheduler-row--cancelled) .scheduler-row-head__num { white-space: normal; font-style: normal; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll :is(.scheduler-row--partner, .scheduler-row--unassigned, .scheduler-row--cancelled) .scheduler-row-head__top { grid-row: 1 / -2; align-items: flex-start; block-size: auto; min-block-size: 0; overflow: hidden; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll :is(.scheduler-row--partner, .scheduler-row--unassigned, .scheduler-row--cancelled) .scheduler-row-head__num {
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row--unassigned .scheduler-row-head__num { white-space: normal; font-style: normal; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll :is(.scheduler-row--partner, .scheduler-row--unassigned) .scheduler-row-head__top { grid-row: 1 / -2; align-items: flex-start; block-size: auto; min-block-size: 0; overflow: hidden; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll :is(.scheduler-row--partner, .scheduler-row--unassigned) .scheduler-row-head__num {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 1;
@@ -1010,14 +1046,6 @@ button.scheduler-row-head__num:focus { outline: none; }
   letter-spacing: var(--rux-heading-compact-01-letter-spacing);
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll:is([data-bar-rows="6"], [data-bar-rows="5"], [data-bar-rows="4"]) .scheduler-row--partner .scheduler-row-head__num { -webkit-line-clamp: 3; }
-/* Cancelled is wider than the bus numbers' column, so it is set a size
-   smaller, in Label 01 at the heading's weight, and takes the head's end
-   padding as well, which holds it on one line. */
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row--cancelled .scheduler-row-head__top { margin-inline-end: calc(-1 * var(--rux-spacing-03)); }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row--cancelled .scheduler-row-head__num {
-  font-size: var(--rux-label-01-font-size);
-  letter-spacing: var(--rux-label-01-letter-spacing);
-}
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__partner { grid-row: -2; align-self: end; display: block; color: var(--rux-text-secondary); }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__partner svg { display: block; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__open:not([hidden]) { grid-row: -2; align-self: end; display: flex; align-items: center; gap: var(--rux-spacing-01); color: var(--scheduler-head-low); }
@@ -1028,7 +1056,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   line-height: var(--scheduler-row-h);
   letter-spacing: var(--rux-heading-compact-01-letter-spacing);
 }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="1"] :is(.scheduler-row--partner, .scheduler-row--unassigned, .scheduler-row--cancelled) .scheduler-row-head__top { grid-row: 1; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="1"] :is(.scheduler-row--partner, .scheduler-row--unassigned) .scheduler-row-head__top { grid-row: 1; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="1"] :is(.scheduler-row-head__partner, .scheduler-row-head__open:not([hidden])) { display: none; }
 /* WHILE THE BUS HAS A MARK, ITS ALERT ENDS THE NUMBER'S LINE, at least 8px
    after the number, as a bar's alert ends its destination's line and a
@@ -3044,8 +3072,8 @@ button.scheduler-row-head__num:focus { outline: none; }
    end, every row cut short with an ellipsis as a one-day bar's is. So every
    bar's writing is one size. A live bar's stands in today's
    column, `--scheduler-today` days in, which road-bar.js sets while the bus
-   is out. The rows stay where their trip puts them as the board scrolls: a
-   trip whose first day is out of view is swiped to, or selected, to be read. */
+   is out. A trip whose first day is out of view keeps them at the days'
+   left edge, by the lead rule under the grid's. */
 .scheduler-bar {
   --scheduler-live-day: calc((100% + 2 * var(--scheduler-bar-pad-inline) + var(--scheduler-gap) + var(--scheduler-gap-clear)
     + var(--scheduler-cut-start, 0px) + var(--scheduler-cut-end, 0px)) / var(--scheduler-span));
@@ -5054,19 +5082,17 @@ button.scheduler-row-head__num:focus { outline: none; }
    inside a bar takes a press of its own, its marks being too small for a
    thumb. */
 .scheduler-page[data-board="compact"] .scheduler-bar > * { pointer-events: none; }
-/* Its words stay in view: a trip that began before the first day on screen,
-   which data.js marks `data-lead`, has them at the days' left edge, as far
-   as the trip's last day, and its times keep to a day's width, as its other
-   lines do, so they read with them. */
-.scheduler-page[data-board="compact"] .scheduler-bar[data-lead] > .scheduler-bar__row {
-  position: sticky;
-  inset-inline-start: calc(var(--scheduler-head-w) + var(--scheduler-gap-clear) + var(--scheduler-bar-pad-inline));
-}
 /* Three days a pane leave a day too narrow for most destinations, so on a
    compact board a trip's destination runs to its last day, as its crew
    does, and only a one-day trip's long name is cut, which its sheet gives
    whole. */
 .scheduler-page[data-board="compact"] .scheduler-bar > .scheduler-bar__dest { max-inline-size: none; }
+/* A trip that runs in from the left keeps its destination to a day, as on
+   the Mac's board, so the row is narrower than the bar and can stand at the
+   days' edge. */
+.scheduler-page[data-board="compact"] .scheduler-bar[data-lead] > .scheduler-bar__dest {
+  max-inline-size: calc(var(--scheduler-live-day) - var(--scheduler-gap) - var(--scheduler-gap-clear) - 2 * var(--scheduler-bar-pad-inline));
+}
 .scheduler-page[data-board="compact"] .scheduler-bar > .scheduler-bar__time {
   max-inline-size: calc(var(--scheduler-live-day) - var(--scheduler-gap) - var(--scheduler-gap-clear) - 2 * var(--scheduler-bar-pad-inline));
 }

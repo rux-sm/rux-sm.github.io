@@ -268,13 +268,16 @@
     .format(new Date(`${String(day).slice(0, 10)}T00:00:00Z`));
   /* The newest update's age is neutral metadata, without a clock or pill,
      and no hover label, since Updates says when. The row's chat mark opens
-     Updates, including when it has no update. */
+     Updates, including when it has no update. It is always an age, in one
+     unit, never a date: minutes, hours, then days up to a year, then years,
+     so it stays two to four characters in the chat pill and grows as the
+     update gets older. */
   const ageWords = at => {
     const min = (Date.now() - Date.parse(at)) / 60e3;
     if (min < 60) return `${Math.max(1, Math.floor(min))}m`;
     if (min < 1440) return `${Math.floor(min / 60)}h`;
-    if (min < 43200) return `${Math.floor(min / 1440)}d`;
-    return formatOf(undefined, { month: 'short', day: 'numeric' }).format(new Date(at));
+    if (min < 525600) return `${Math.floor(min / 1440)}d`;
+    return `${Math.floor(min / 525600)}y`;
   };
   const ageMark = at => el('span', 'scheduler-bar__age', at ? ageWords(at) : 'No updates');
   /* WHAT IS A PROBLEM ON THE BOARD: what can make the trip go wrong -- a bus

@@ -100,7 +100,6 @@ None open.
 
 ## Tasks
 
-- [ ] Add `draft_time_off`, and the button and press that write it.
 - [ ] Try on PGlite, then show rux the SQL: a key's credit amount and its
       spend, Rux's messages in `chat_messages` with their buttons, and the
       picture's storage.

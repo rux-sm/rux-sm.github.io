@@ -12557,10 +12557,11 @@
   /* AWAY FROM THE BOARD: a driver's time off or a bus's days out, in
      away.js's dialog, the one the Drivers and Fleet pages open. Done saves
      the range at once as the record page's Save writes it, and the board
-     reads it back as it reads any change to them. */
-  function addAway(kind, owner, who) {
+     reads it back as it reads any change to them. `row` fills the dialog. */
+  function addAway(kind, owner, who, row = null) {
     const driver = kind === 'driver';
     window.SchedulerAway?.open(kind, {
+      row,
       title: driver ? `Add time off for ${who}` : `Mark ${who} out of service`,
       done: async row => {
         await window.SchedulerAway.add(client, kind, owner, row);
@@ -12570,6 +12571,27 @@
     });
   }
   busMenu?.addEventListener('rux:menu-closed', e => { if (e.target === busMenu) busMenu.hidden = true; });
+
+  /* A link to a driver's time off, which the connector's draft_time_off
+     hands back as ?away=<driver id>&from=&to=&reason=&notes=, opens the
+     dialog filled in, and nothing is saved until Done. */
+  async function openAskedAway(asked) {
+    const ISO = /^\d{4}-\d{2}-\d{2}$/;
+    const from = asked.get('from');
+    const to = asked.get('to') || from;
+    const { data: driver } = await client.from('drivers').select('id,name,short_name').eq('id', asked.get('away')).maybeSingle();
+    if (!driver || !ISO.test(from ?? '') || !ISO.test(to ?? '')) {
+      toast('error', "That time-off link doesn't name a driver and days", 'Add the time off from the driver\'s menu.');
+      return;
+    }
+    const reasons = window.SchedulerAway.REASONS.map(([v]) => v);
+    const reason = asked.get('reason');
+    addAway('driver', driver.id, driver.short_name || driver.name, {
+      start_date: from <= to ? from : to, end_date: from <= to ? to : from,
+      reason: reasons.includes(reason) ? reason : 'other',
+      notes: (asked.get('notes') || '').trim().slice(0, 200) || null,
+    });
+  }
 
   /* The roster shows the week the board does. Under a strip it shows the
      week in view, and follows the scroll. */
@@ -22327,6 +22349,10 @@
     } else if (asked.has('draft')) {
       history.replaceState(null, '', location.pathname);
       openDraftTrip(asked.get('draft'));
+    } else if (asked.has('away')) {
+      history.replaceState(null, '', location.pathname);
+      show();
+      openAskedAway(asked);
     } else {
       show();
     }

@@ -248,6 +248,10 @@ are the Route tab's own names, because the tab writes `trip_stops` rather than
 columns: `pickup_location`, `pickup_address`, `dropoff_location` and
 `dropoff_address`.
 
+**`draft_time_off` writes nothing:** it finds the driver by id or name and
+returns a link to the board's time off dialog filled in, with the driver's
+time off and trips already on those days, so only the person's Done saves.
+
 **Two tools write, and neither writes a trip.** `draft_trip` and
 `draft_trip_change` put a row in `trip_drafts` and return
 `/scheduler/?draft=<id>`. A draft may fill only the trip fields the function

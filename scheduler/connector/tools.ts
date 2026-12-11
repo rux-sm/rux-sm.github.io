@@ -628,6 +628,59 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
     },
   )
 
+  server.registerTool(
+    'draft_time_off',
+    {
+      title: 'Draft a driver\'s time off',
+      description:
+        'Park a driver\'s days off for the person to check. This does NOT save it: it returns a link that opens the scheduler\'s board with the time-off window filled in, and only their Done saves it, as the board\'s Add time off does. It also answers the time off the driver already has on those days and the trips the driver is on then, which the person must move to someone else. driver is a driver id from list_drivers, or the name or short name as the roster shows it.',
+      inputSchema: z.object({
+        driver: z.string().min(1).max(120),
+        from: ISO_DATE.describe('The first day off.'),
+        to: ISO_DATE.optional().describe('The last day off. Left out, the first day.'),
+        reason: z.enum(['vacation', 'sick', 'personal', 'suspended', 'other']).default('vacation'),
+        notes: z.string().max(200).optional(),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ driver, from, to, reason, notes }) => {
+      const last = to ?? from
+      if (last < from) throw new Error('The last day is before the first day.')
+      const all = orThrow(await supabase.from('drivers').select('id, name, short_name, status'))
+      const want = driver.trim().toLowerCase()
+      const found = all.filter((d: Row) => d.id === driver.trim()
+        || String(d.name ?? '').trim().toLowerCase() === want || String(d.short_name ?? '').trim().toLowerCase() === want)
+      if (found.length !== 1) {
+        const near = all.filter((d: Row) => `${d.name} ${d.short_name ?? ''}`.toLowerCase().includes(want)).map((d: Row) => d.name)
+        throw new Error(found.length ? `More than one driver is called "${driver}": ${found.map((d: Row) => d.name).join(', ')}. Use the id from list_drivers.`
+          : `No driver is called "${driver}".${near.length ? ` Did you mean ${near.join(', ')}?` : ''}`)
+      }
+      const d = found[0]
+      const [off, trips] = await Promise.all([
+        supabase.from('driver_time_off').select('start_date, end_date, reason, notes')
+          .eq('driver_id', d.id).lte('start_date', last).gte('end_date', from),
+        supabase.from('trips')
+          .select('id, trip_ref, destination, start_date, end_date, trip_assignments!inner(trip_drivers!inner(driver_id))')
+          .eq('trip_assignments.trip_drivers.driver_id', d.id).is('cancelled_at', null)
+          .lte('start_date', last).gte('end_date', from).order('start_date'),
+      ])
+      const link = new URL(SCHEDULER_URL)
+      link.searchParams.set('away', d.id)
+      link.searchParams.set('from', from)
+      link.searchParams.set('to', last)
+      link.searchParams.set('reason', reason)
+      if (notes?.trim()) link.searchParams.set('notes', notes.trim())
+      return answer({
+        driver: { id: d.id, name: d.name, short_name: d.short_name ?? null },
+        from, to: last, reason, notes: notes?.trim() || null,
+        open: link.toString(),
+        already_off: orThrow(off),
+        on_trips: orThrow(trips).map((t: Row) => ({ id: t.id, trip_ref: t.trip_ref, destination: t.destination, start_date: t.start_date, end_date: t.end_date })),
+        next: 'Nothing is saved yet. Open the link, check the days, and press Done in the scheduler.',
+      })
+    },
+  )
+
   // The Tasks list. These four touch `to_dos` and nothing else. A row a
   // tool adds is an agent's: the database stamps it as Ruxbot's, keeps
   // the signed-in person beside it, and refuses a tool's close on a row

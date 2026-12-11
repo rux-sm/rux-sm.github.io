@@ -347,7 +347,9 @@ driver's on the board and sets their name in semibold on their own bars,
 until Show every trip, a dimmed trip or Escape puts the board back, and
 selecting one of their trips keeps them picked; Send trips opens the Trips
 tab of that driver's record; Add time off… opens the Drivers page's
-time off dialog and saves the range at once; Call and Text, shown with a
+time off dialog and saves the range at once, and a link
+`?away=<driver id>&from=&to=&reason=&notes=`, which the connector's
+`draft_time_off` returns, opens that dialog filled in for Done; Call and Text, shown with a
 number, reach them as a trip's Contacts do; and Open driver opens their
 record. A busy day selects its
 trip, the next one each click on a day of two. A busy day after a trip the day

@@ -97,9 +97,13 @@ stood being kept first.
 - **The banks and living dexes are the bank pane's,** because they are the
   account's own storage: the bank's name at the head of its box is a field
   whose menu lists the banks, then the living dexes, then New bank.
-- **A finger held still on a Pokémon for 350ms picks it up,** and a finger
-  that moves first scrolls, because a browser's own drag does not reach
-  a page on every phone.
+- **Dragging is the page's own,** pressed, moved and released, with the
+  Pokémon's picture following the pointer, because a browser's own drag
+  stops short on some pages and phones; a finger is held still 350ms
+  first, and one that moves first scrolls.
+- **A chosen Pokémon is let go** by a second click on it or a click away
+  from the Pokémon, on anything but a control, its pane, the foot bar or
+  a menu.
 - **The page is `games/pokemon/index.html`, drawn by `app.js` and styled by
   `app.css` beside it,** with the Library's own sheet for the panes, and
   its own parts under `games-pk-`. It is a row in every Games page's menu.
@@ -391,8 +395,8 @@ stood being kept first.
   into the layer with tufts of two art pixels stands in.
 - **A Pokémon in the field stands whole,** with no slot's ring or fade;
   the chosen one has a ring on the grass at its feet. It answers a click
-  with a hop, and fills the Pokémon's pane as one in a box does. A click
-  on the grass, or a drag let go there, puts the chosen Pokémon there. Drop all, in the field's options,
+  with a hop, and fills the Pokémon's pane as one in a box does. A drag
+  let go on the grass puts the chosen Pokémon there. Drop all, in the field's options,
   sends its Pokémon into the empty slots of the bank's or the save's box
   shown, in order, and into a living dex each to its own slot. While a
   living dex is shown, one it lacks has a "!" over its head, and one the

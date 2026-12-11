@@ -500,7 +500,7 @@
       gap.setAttribute('aria-label', words);
       gap.title = words;
       gap.append(face({ ...waits, form: waits.form ?? 0, shiny: bank.dex.shiny }, () => el('span', 'games-pk-slot__name', slotName(waits))));
-      gap.addEventListener('click', () => wait(at));
+      gap.addEventListener('click', () => (awaited?.bank === bank.id && awaited.at === at ? unpick() : wait(at)));
       li.append(gap);
       return li;
     }
@@ -515,7 +515,7 @@
     b.type = 'button';
     b.dataset.side = side;
     b.dataset.slot = n;
-    b.draggable = Boolean(canTake(side) && !p.locked);
+    b.classList.toggle('games-pk-slot--grab', Boolean(canTake(side) && !p.locked));
     b.setAttribute('aria-pressed', String(isChosen(side, n)));
     // A bank's Pokémon the open save cannot take is marked at its other corner.
     const stays = bankSide(side) && !goesIn(item);
@@ -529,7 +529,11 @@
     b.append(face(p, () => el('span', 'games-pk-slot__name', nameOf(p))));
     if (!p.legal) { const mark = icon('#i-warning--alt--filled'); mark.setAttribute('class', 'games-pk-slot__mark'); b.append(mark); }
     if (stays) { const mark = icon('#m-block'); mark.setAttribute('class', 'games-pk-slot__mark games-pk-slot__mark--stays'); b.append(mark); }
-    b.addEventListener('click', e => pick(side, n, e.metaKey || e.ctrlKey || e.shiftKey));
+    b.addEventListener('click', e => {
+      const add = e.metaKey || e.ctrlKey || e.shiftKey;
+      if (!add && isChosen(side, n) && group.size === 1) unpick();
+      else pick(side, n, add);
+    });
     li.append(b);
     return li;
   }
@@ -889,13 +893,6 @@
     window.Rux.menu.open(menu, trigger);
   }
   $('games-pk-field-more').addEventListener('click', e => openFieldMenu(e.currentTarget));
-  // A click on the grass, away from its Pokémon, puts those chosen there:
-  // the field's own move to the place, and others come into the field.
-  $('games-pk-field-grid').addEventListener('click', e => {
-    if (!picked || e.target.closest('.games-pk-roam')) return;
-    const to = inField(e.currentTarget, e);
-    if (to) toField(to);
-  });
   // The field's places follow its width as the window's changes.
   new ResizeObserver(() => { if (field && !dragging) drawField(); }).observe($('games-pk-field-grid'));
   $('games-pk-field-grid').addEventListener('load', e => {
@@ -1007,6 +1004,22 @@
     drawFoot(changes());
     drawMon();
   }
+  // Nothing chosen: a chosen Pokémon clicked again, or a click away from
+  // the Pokémon, anywhere but on a control, the pane that shows the one
+  // chosen, the bar at the foot or a menu or dialog over the page.
+  function unpick() {
+    if (!picked && !awaited) return;
+    picked = null;
+    group = new Set();
+    awaited = null;
+    for (const b of $('games-pk-body').querySelectorAll('button.games-pk-slot')) b.setAttribute('aria-pressed', 'false');
+    drawFoot(changes());
+    drawMon();
+  }
+  document.addEventListener('click', e => {
+    if (e.target.closest?.('button, a, input, select, textarea, label, [role="menu"], [role="dialog"], dialog, .rux--modal, .games-foot, #games-pk-strip, header')) return;
+    unpick();
+  });
   // An empty living dex slot chosen: the pane shows the Pokémon it waits for.
   function wait(at) {
     awaited = { bank: bank.id, at };
@@ -1258,10 +1271,16 @@
     draw();
   }
 
-  // Dragging: the chosen Pokémon are picked up together, or the one dragged
-  // where it is not among them, between the party and the two boxes. Let go
-  // over an empty slot, they fill the box's empty slots from there; one let
-  // go over another swaps with it. The slot it is over is ringed.
+  // DRAGGING is the page's own, by mouse, pen or finger alike, since a
+  // browser's own drag stops short on some pages and phones: the chosen
+  // Pokémon, or the one pressed where it is not among them, are picked up
+  // as the pointer moves with it pressed, a picture of them following it,
+  // and let go where it is released, between the party, the two boxes and
+  // the field. Let go over an empty slot, they fill the box's empty slots
+  // from there; one let go over another swaps with it. What it is over is
+  // ringed. A finger is held still a moment first, as a finger that moves
+  // at once scrolls the page; the hold is a press's length, not a motion,
+  // so Carbon's durations do not set it.
   let dragging = false;
   const boxes = $('games-pk-body');
   // What a slot or the field it is over is marked with, and the marks taken away.
@@ -1287,95 +1306,80 @@
     if (to.side === 'bank' && bank.dex && picked?.side !== 'bank') to.empty = true;
     return to.empty || (chosenSlots().length === 1 && !isChosen(to.side, to.slot)) ? to : null;
   };
-  boxes.addEventListener('dragstart', e => {
-    const b = e.target.closest?.('button.games-pk-slot');
-    if (!b?.draggable) return;
-    // A finger's hold is the page's own drag, below, and not the browser's.
-    if (held) { e.preventDefault(); return; }
-    if (!isChosen(b.dataset.side, Number(b.dataset.slot))) pick(b.dataset.side, Number(b.dataset.slot));
-    dragging = true;
-    e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setData('text/plain', b.title);
-  });
-  // The browser drops only where the drag's entering was taken as well.
-  boxes.addEventListener('dragenter', e => { if (targetOf(e)) e.preventDefault(); });
-  boxes.addEventListener('dragover', e => {
-    const to = targetOf(e);
-    if (!to) return;
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-    to.t.classList.add(OVER[to.side === 'field' ? 1 : 0]);
-  });
-  boxes.addEventListener('dragleave', e => {
-    e.target.closest?.('.games-pk-slot')?.classList.remove(OVER[0]);
-    if (!e.relatedTarget?.closest?.('.games-pk-field__grass')) e.target.closest?.('.games-pk-field__grass')?.classList.remove(OVER[1]);
-  });
   const land = to => {
     if (to.side === 'field') toField(to);
     else if (to.empty) move(to.side, to.slot);
     else swap(picked, to);
   };
-  boxes.addEventListener('drop', e => {
-    const to = targetOf(e);
-    if (!to) return;
-    e.preventDefault();
-    dragging = false;
-    unmark();
-    land(to);
-  });
-  boxes.addEventListener('dragend', () => {
-    dragging = false;
-    unmark();
-  });
-
-  // BY TOUCH, which a browser's own dragging does not reach on every phone:
-  // a finger held still on a Pokémon picks it up, with those chosen beside
-  // it, and is let go as a mouse is. A finger that moves first scrolls the
-  // page. The hold is a press's length, not a motion, so Carbon's durations
-  // do not set it.
   const HOLD = 350;
-  let held = null;        // the finger on a Pokémon: where it went down, and whether it lifted
-  let swallow = false;    // the click a finger's drop sends after it
+  let held = null;        // the press on a Pokémon: where it went down, whether it lifted, and its picture
+  let swallow = false;    // the click a release sends after a drop
   const letGo = () => {
     clearTimeout(held?.timer);
+    held?.ghost?.remove();
     held = null;
     dragging = false;
     unmark();
   };
+  const follow = e => { if (held?.ghost) held.ghost.style.translate = `${e.clientX}px ${e.clientY}px`; };
+  function lift(e) {
+    const b = held.b;
+    held.lifted = true;
+    if (!isChosen(b.dataset.side, Number(b.dataset.slot))) pick(b.dataset.side, Number(b.dataset.slot));
+    dragging = true;
+    window.getSelection()?.removeAllRanges();
+    const ghost = el('div', 'games-pk-ghost');
+    ghost.setAttribute('aria-hidden', 'true');
+    const img = b.querySelector('img');
+    if (img) {
+      const copy = img.cloneNode();
+      copy.style.inlineSize = `${img.offsetWidth}px`;
+      copy.style.blockSize = `${img.offsetHeight}px`;
+      ghost.append(copy);
+    }
+    if (group.size > 1) ghost.append(el('span', 'games-pk-ghost__count', String(group.size)));
+    held.ghost = ghost;
+    document.body.append(ghost);
+    follow(e);
+    navigator.vibrate?.(10);
+  }
+  const overAt = e => targetOf({ target: document.elementFromPoint(e.clientX, e.clientY) ?? boxes, clientX: e.clientX, clientY: e.clientY });
   boxes.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse') return;
-    const b = e.target.closest?.('button.games-pk-slot');
-    if (!b?.draggable) return;
-    held = { x: e.clientX, y: e.clientY, lifted: false };
-    held.timer = setTimeout(() => {
-      if (!held) return;
-      held.lifted = true;
-      if (!isChosen(b.dataset.side, Number(b.dataset.slot))) pick(b.dataset.side, Number(b.dataset.slot));
-      dragging = true;
-      navigator.vibrate?.(10);
-    }, HOLD);
+    if (e.button !== 0) return;
+    const b = e.target.closest?.('button.games-pk-slot--grab');
+    if (!b) return;
+    held = { b, x: e.clientX, y: e.clientY, lifted: false, touch: e.pointerType !== 'mouse' };
+    if (held.touch) held.timer = setTimeout(() => { if (held && !held.lifted) lift(held.last ?? e); }, HOLD);
   });
-  boxes.addEventListener('pointermove', e => {
+  window.addEventListener('pointermove', e => {
     if (!held) return;
-    if (!held.lifted) { if (Math.hypot(e.clientX - held.x, e.clientY - held.y) > 8) letGo(); return; }
+    held.last = e;
+    if (!held.lifted) {
+      if (Math.hypot(e.clientX - held.x, e.clientY - held.y) <= 4) return;
+      if (held.touch) { letGo(); return; }
+      lift(e);
+    }
+    e.preventDefault();
+    follow(e);
     unmark();
-    const to = targetOf({ target: document.elementFromPoint(e.clientX, e.clientY) ?? boxes, clientX: e.clientX, clientY: e.clientY });
+    const to = overAt(e);
     to?.t.classList.add(OVER[to.side === 'field' ? 1 : 0]);
   });
-  boxes.addEventListener('pointerup', e => {
+  window.addEventListener('pointerup', e => {
     if (!held?.lifted) { letGo(); return; }
-    const to = targetOf({ target: document.elementFromPoint(e.clientX, e.clientY) ?? boxes, clientX: e.clientX, clientY: e.clientY });
+    const to = overAt(e);
     letGo();
     swallow = true;
     setTimeout(() => { swallow = false; });
     if (to) land(to);
   });
-  boxes.addEventListener('pointercancel', letGo);
-  // Once a Pokémon is picked up the finger moves it, not the page, and no
+  window.addEventListener('pointercancel', letGo);
+  window.addEventListener('keydown', e => { if (e.key === 'Escape' && held?.lifted) letGo(); });
+  // Once a Pokémon is picked up the pointer moves it, not the page, and no
   // menu of the browser's own opens under it.
   boxes.addEventListener('touchmove', e => { if (held?.lifted) e.preventDefault(); }, { passive: false });
   boxes.addEventListener('contextmenu', e => { if (held) e.preventDefault(); });
-  boxes.addEventListener('click', e => { if (swallow) { e.stopPropagation(); e.preventDefault(); } }, true);
+  window.addEventListener('click', e => { if (swallow) { e.stopPropagation(); e.preventDefault(); } }, true);
 
   // Move sends the chosen Pokémon to the other box shown, and the field's
   // to the bank's; the paw puts them in the field; Duplicate leaves copies

@@ -219,7 +219,13 @@ button.games-pk-slot--awaited { cursor: pointer; }
 .games-pk-slot__mark { position: absolute; inset-block-start: var(--rux-spacing-02); inset-inline-end: var(--rux-spacing-02); inline-size: 1rem; block-size: 1rem; fill: var(--rux-support-warning); }
 /* A Pokémon is dragged from its slot, and the empty slot it is over is
    ringed. One changed since the last Save has a dot at its foot. */
-.games-pk-slot[draggable="true"] { cursor: grab; }
+.games-pk-slot--grab { cursor: grab; }
+/* The picture of the Pokémon picked up follows the pointer, centred on it,
+   with how many there are where there are several; it sits over the whole
+   page and never takes the pointer, so what it is over is found under it. */
+.games-pk-ghost { position: fixed; inset: 0 auto auto 0; z-index: 9000; pointer-events: none; transform: translate(-50%, -50%); }
+.games-pk-ghost img { display: block; image-rendering: pixelated; }
+.games-pk-ghost__count { position: absolute; inset-block-start: 0; inset-inline-end: 0; translate: 50% -50%; min-inline-size: 1.25rem; padding: 0 var(--rux-spacing-02); border-radius: .625rem; background: var(--rux-background-inverse); color: var(--rux-text-inverse); text-align: center; font-size: var(--rux-label-01-font-size); line-height: 1.25rem; }
 .games-pk-slot--over { outline-color: var(--rux-focus); background: var(--rux-background-hover); }
 /* A bank's Pokémon the open save cannot take: faded, the error's block
    mark at its top left, as the warning's is at its right. */

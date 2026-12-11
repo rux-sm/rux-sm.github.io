@@ -82,7 +82,7 @@ The second read then differs, and the conflict box opens after the update box.
 - **A modal is open when it has the class `is-visible`.** Its computed
   visibility says visible for a closed one too.
 - **A tab's name can carry a mark.** Route reads as more than its word once it
-  is marked done, so find a tab by how its name starts.
+  is marked complete, so find a tab by how its name starts.
 - **Reset before leaving a trip.** An edit left in the editor asks before the
   tab moves on.
 - **A new trip's files need its row.** The editor reads a new trip again by

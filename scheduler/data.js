@@ -2734,12 +2734,14 @@
       open.addEventListener('pointercancel', up);
     });
   };
-  // `inTile` stands the row on Carbon's layer three, inside a tile, rather than two on the panel.
+  /* `inTile` stands the row on Carbon's layer three, inside a tile, rather
+     than two on the panel. `readOnly` draws it as a plain tile, pressed for
+     nothing and with no menu, as a locked route's stops are. */
   const listRow = ({ name, meta, much, tag, lead, title, edit, remove, removeLabel,
-                    open: openRow = edit, openLabel = `Edit ${title}`, editText, removeText, items, context, inTile }) => {
+                    open: openRow = edit, openLabel = `Edit ${title}`, editText, removeText, items, context, inTile, readOnly }) => {
     const li = el('li', `${inTile ? 'rux--layer-three' : 'rux--layer-two'} scheduler-item`);
-    const open = el('button', 'rux--tile rux--tile--clickable scheduler-item__open');
-    open.type = 'button';
+    const open = readOnly ? el('div', 'rux--tile scheduler-item__open') : el('button', 'rux--tile rux--tile--clickable scheduler-item__open');
+    if (!readOnly) open.type = 'button';
     const top = el('span', 'scheduler-item__line');
     // `lead` is a round mark before the name, such as a stop's number.
     if (lead) top.appendChild(el('span', 'scheduler-item__mark', lead));
@@ -2752,6 +2754,11 @@
     if (much) top.appendChild(el('span', 'scheduler-item__much', much));
     open.append(top, el('span', 'scheduler-item__meta', meta || ''));
     open.title = title;
+    if (readOnly) {
+      if (context) li.classList.add('scheduler-item--context');
+      li.append(open);
+      return li;
+    }
     open.setAttribute('aria-label', openLabel);
     let held = false;
     open.addEventListener('click', e => {
@@ -8305,6 +8312,9 @@
     return out;
   }
 
+  // Whether the route is marked complete, which locks it.
+  const routeLocked = () => !!doneState()?.route;
+
   // A tab's Done area, made once per trip opened, at the foot of its panel.
   function doneSection(tab) {
     if (!editing) return null;
@@ -8312,45 +8322,65 @@
     return box.parentElement ?? section(null, box);
   }
 
+  /* Turned off by hand, the mark is kept aside, so turning it back on with
+     nothing changed between restores it, with who marked it and when, rather
+     than marking it afresh. */
   function markDone(tab, on) {
     if (!editing?.done) return;
-    editing.done[tab] = on ? { at: null, by: null, key: doneKeys()[tab], fresh: true } : null;
+    const kept = (editing.doneOff ??= {})[tab];
+    if (!on) editing.doneOff[tab] = editing.done[tab];
+    else delete editing.doneOff[tab];
+    editing.done[tab] = !on ? null
+      : kept && doneOn(kept, tab, doneWork(), doneKeys()) ? kept
+        : { at: null, by: null, key: doneKeys()[tab], fresh: true };
     refreshDirty();
   }
 
-  // Each tab's Done area says whether its Done holds, and why not.
+  const SWITCH_CHECK = '<svg class="rux--toggle__check" width="6px" height="5px" viewBox="0 0 6 5"><path d="M2.2 2.7L5 0 6 1 2.2 5 0 2.7 1 1.5z"/></svg>';
+  /* Each tab's Done area is a switch, Route complete, with who turned it on
+     and when under it, or what still holds it off: it turns on only once the
+     route lacks nothing, and while on the route is locked. */
   function drawDone() {
     const on = doneState();
     if (!on) return;
-    for (const { tab, label, words, missing: lacks } of DONE_TABS) {
+    for (const { tab, label, missing: lacks } of DONE_TABS) {
       const box = editing.doneBoxes[tab];
       if (!box) continue;
       const focused = box.contains(document.activeElement);
-      // Done reads as one line: the check and its name, who and when, then Undo.
-      box.classList.toggle('scheduler-done--on', !!on[tab]);
-      if (on[tab]) {
-        const d = editing.done[tab];
-        const head = el('p', 'scheduler-done__head');
-        head.append(svgUse('#m-check_circle-fill', '16', '0 0 32 32'), el('span', null, `${label} done`));
-        const when = d.fresh ? 'Kept when the trip is saved.'
-          : [d.by, d.at ? new Date(d.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : null].filter(Boolean).join(', ');
-        const undo = el('button', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm', 'Undo');
-        undo.type = 'button';
-        undo.addEventListener('click', () => markDone(tab, false));
-        box.replaceChildren(head, el('p', 'rux--form__helper-text', when), undo);
-      } else {
-        const missing = lacks();
-        const mark = el('button', 'rux--btn rux--btn--tertiary rux--btn--md rux--layout--size-md', `Mark ${words} done`);
-        mark.type = 'button';
-        mark.disabled = missing.length > 0;
-        mark.addEventListener('click', () => markDone(tab, true));
-        // The button says what it does, so a note says only what holds it back or what moved.
-        const why = missing.length ? `Still needed: ${missing.join(', ')}.`
-          : editing.doneBefore[tab] ? 'Changed since it was marked done.' : '';
-        box.replaceChildren(mark, ...(why ? [el('p', 'rux--form__helper-text', why)] : []));
-      }
-      if (focused) box.querySelector('button:not([disabled])')?.focus();
+      const isOn = !!on[tab];
+      const missing = isOn ? [] : lacks();
+      const id = `scheduler-done-${tab}`;
+      const toggle = el('div', `rux--toggle${!isOn && missing.length ? ' rux--toggle--disabled' : ''}`);
+      const button = el('button', 'rux--toggle__button');
+      Object.assign(button, { id, type: 'button', disabled: !isOn && missing.length > 0 });
+      button.setAttribute('role', 'switch');
+      button.setAttribute('aria-checked', String(isOn));
+      button.setAttribute('aria-labelledby', `${id}-l`);
+      const lab = el('label', 'rux--toggle__label');
+      lab.htmlFor = id;
+      lab.id = `${id}-l`;
+      const look = el('div', 'rux--toggle__appearance');
+      const knob = el('div', isOn ? 'rux--toggle__switch rux--toggle__switch--checked' : 'rux--toggle__switch');
+      knob.innerHTML = SWITCH_CHECK;
+      const text = el('span', 'rux--toggle__text', isOn ? 'On' : 'Off');
+      text.setAttribute('aria-hidden', 'true');
+      look.append(knob, text);
+      lab.append(el('span', 'rux--toggle__label-text', `${label} complete`), look);
+      toggle.append(button, lab);
+      // Design's form-controls.js flips the switch and says so; the mark follows it.
+      toggle.addEventListener('rux:toggle', e => markDone(tab, e.detail.on));
+      const d = editing.done[tab];
+      const said = isOn
+        ? (d.fresh ? 'Kept when the trip is saved.'
+          : [d.by, d.at ? new Date(d.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : null].filter(Boolean).join(', '))
+        : missing.length ? `Still needed: ${missing.join(', ')}.`
+          : !editing.doneBefore[tab] ? ''
+            : editing.done[tab] ? 'Changed since it was marked complete.' : 'Kept off when the trip is saved.';
+      box.replaceChildren(toggle, ...(said ? [el('p', 'rux--form__helper-text', said)] : []));
+      if (focused) button.focus();
     }
+    // The list follows the switch, locked while it is on.
+    if (editing.route && editing.route.lockedDrawn !== undefined && editing.route.lockedDrawn !== !!on.route) editing.route.redrawStops?.();
   }
 
   /* Where a link to a part of the open trip goes: an editor tab, the Forms
@@ -9817,19 +9847,24 @@
         remeasure();
         toast('success', 'Drives measured again', 'Save keeps the new miles and times.');
       }
-      routeMenu.addEventListener('click', () => openItemsMenu(routeMenu, [
-        { label: 'Preview and print trip sheet', run: openTripSheet },
-        { label: 'Measure drives again', run: measureAgain },
-        { label: 'Route times', run: openRouteTimes },
-        { label: 'Fuel card limits', run: openFuelLimits },
-        editing.fuelCard ? { label: 'Remove fuel card', run: () => setFuelCard(false) }
-          : { label: 'Add fuel card', run: () => setFuelCard(true) },
-        // A route is added to or taken off a saved leg; see `openRoute`.
-        ...(creating || !r.routeId ? [] : [
-          { label: 'Add route', run: () => whenSafe(addRoute) },
-          ...(r.routes.length > 1 ? [{ label: 'Remove route', danger: true, run: () => whenSafe(removeRoute) }] : []),
-        ]),
-      ], 'Route actions'));
+      /* A locked route keeps what only reads it and the office's own settings,
+         Route times and Fuel card limits; what would change the trip waits. */
+      routeMenu.addEventListener('click', () => {
+        const locked = routeLocked();
+        openItemsMenu(routeMenu, [
+          { label: 'Preview and print trip sheet', run: openTripSheet },
+          { label: 'Measure drives again', disabled: locked, run: measureAgain },
+          { label: 'Route times', run: openRouteTimes },
+          { label: 'Fuel card limits', run: openFuelLimits },
+          editing.fuelCard ? { label: 'Remove fuel card', disabled: locked, run: () => setFuelCard(false) }
+            : { label: 'Add fuel card', disabled: locked, run: () => setFuelCard(true) },
+          // A route is added to or taken off a saved leg; see `openRoute`.
+          ...(creating || !r.routeId ? [] : [
+            { label: 'Add route', disabled: locked, run: () => whenSafe(addRoute) },
+            ...(r.routes.length > 1 ? [{ label: 'Remove route', danger: true, disabled: locked, run: () => whenSafe(removeRoute) }] : []),
+          ]),
+        ], 'Route actions');
+      });
       /* Over the stops, only while there is something to do: the second
          driver and fuel card notices. Under them, on a trip with a fuel card,
          one quiet line saying so. */
@@ -9961,7 +9996,13 @@
          late-return hour came back the night before, so that morning has no
          heading and its times carry their weekday. */
       const dayOf = st => st.date || routeDates(r.leg).from;
+      /* A route marked complete is locked: its tiles open nothing, its drives
+         add no stop and Add stop goes, until the switch is turned off. Any
+         change to the route from elsewhere takes the mark off and opens it. */
       function drawStops() {
+        const locked = routeLocked();
+        r.lockedDrawn = locked;
+        const editable = canList && !locked;
         stopsList.body.replaceChildren();
         const late = pastMidnight();
         const { from, to } = routeDates(r.leg);
@@ -9980,7 +10021,7 @@
           const drive = min == null ? 'not measured' : hm(min);
           const words = el('span', 'scheduler-route-leg__drive', [drive, miles == null ? null : `${Math.round(miles)} mi`]
             .filter(Boolean).join(' · '));
-          if (canList) {
+          if (editable) {
             const add = el('button', 'scheduler-route-leg__add');
             add.type = 'button';
             add.title = 'Add stop here';
@@ -10001,6 +10042,26 @@
             if (parts[k] != null) part.append(parts[k]);
             return part;
           }));
+        /* A wait's length, after a mark for what it counts as: the pause for
+           off duty and the bed, as a bus's sleeper is marked, for the sleeper
+           berth; on duty has none. The mark is named for hover and a screen reader. */
+        const WAIT_MARKS = { off: '#m-pause_circle-fill', sleeper: '#m-airline_seat_flat-fill' };
+        const waitPart = (dwell, length) => {
+          const part = el('span', 'scheduler-route-wait');
+          const mark = WAIT_MARKS[dwell];
+          if (mark) {
+            const icon = svgUse(mark, '16', '0 0 32 32');
+            icon.removeAttribute('aria-hidden');
+            icon.setAttribute('role', 'img');
+            icon.setAttribute('aria-label', DWELL[dwell]);
+            const tip = el('span', 'scheduler-route-wait__mark');
+            tip.title = DWELL[dwell];
+            tip.appendChild(icon);
+            part.appendChild(tip);
+          }
+          part.append(length);
+          return part;
+        };
         // A stop's number, counted down the list from 1 across every day.
         const rowFor = (st, i, n) => {
           const name = st.place?.name || st.place?.address || 'Stop';
@@ -10032,7 +10093,7 @@
           const kind = wait ? `${DWELL[st.dwell ?? 'on']}${overnight ? ' overnight' : ''}` : null;
           const move = by => { r.list.splice(i + by, 0, r.list.splice(i, 1)[0]); touch(); };
           const row = listRow({
-            name, much, lead: String(n), context: true, inTile: true,
+            name, much, lead: String(n), context: true, inTile: true, readOnly: locked,
             title: [`Stop ${n}`, name, much, drove ? `${drove} drive` : null, kind,
               here ? null : 'No location, so the drive is measured past it'].filter(Boolean).join(' · '),
             edit: () => openStopDialog(i),
@@ -10075,7 +10136,7 @@
         const endTile = (mark, word, place, empty, from, to, open) => {
           const name = place?.name || place?.address || empty;
           const said = [from, to].map(t => t.words ?? (t.needed ? `${t.needed} needed` : null)).filter(Boolean).join(' · ');
-          const row = listRow({ name, much: said || ' ', meta: '', lead: mark, title: [word, name, said].filter(Boolean).join(' · '), edit: open, context: true, inTile: true });
+          const row = listRow({ name, much: said || ' ', meta: '', lead: mark, title: [word, name, said].filter(Boolean).join(' · '), edit: open, context: true, inTile: true, readOnly: locked });
           const shown = t => t.words ?? (t.needed ? warnLine(t.needed) : null);
           timesAcross(row, shown(from), null, shown(to));
           return row;
@@ -10134,26 +10195,6 @@
           });
           // A stop dated outside the leg's days keeps its place in the order, at the end of the last.
           r.list.forEach((st, i) => { if (!days.includes(dayOf(st))) dayBody.append(...rowFor(st, i, ++num)); });
-        /* A wait's length, after a mark for what it counts as: the pause for
-           off duty and the bed, as a bus's sleeper is marked, for the sleeper
-           berth; on duty has none. The mark is named for hover and a screen reader. */
-        const WAIT_MARKS = { off: '#m-pause_circle-fill', sleeper: '#m-airline_seat_flat-fill' };
-        const waitPart = (dwell, length) => {
-          const part = el('span', 'scheduler-route-wait');
-          const mark = WAIT_MARKS[dwell];
-          if (mark) {
-            const icon = svgUse(mark, '16', '0 0 32 32');
-            icon.removeAttribute('aria-hidden');
-            icon.setAttribute('role', 'img');
-            icon.setAttribute('aria-label', DWELL[dwell]);
-            const tip = el('span', 'scheduler-route-wait__mark');
-            tip.title = DWELL[dwell];
-            tip.appendChild(icon);
-            part.appendChild(tip);
-          }
-          part.append(length);
-          return part;
-        };
         } else {
           // A one-day leg is headed by its date alone, and a leg with no date yet by its menu alone.
           dayTile(from ? dayName(from) : '');
@@ -10163,13 +10204,15 @@
         // The leg on to the drop-off, from the last stop or, with none, the pickup, ends the last day.
         if (dropCounts()) dayBody.appendChild(dropLine());
         dayBody.appendChild(dropTile());
-        if (canList) {
+        if (editable) {
           stopsList.body.appendChild(listAddRow({
             label: 'Add stop', id: 'scheduler-f-stopadd', onClick: () => openStopDialog(null),
           }).li);
         }
         drawTotals();
       }
+      // The switch at the tab's foot redraws the list as it locks and unlocks.
+      r.redrawStops = drawStops;
 
       /* Every leg of the list is measured, from the stop before it or the
          pickup, and the leg on to where the group is let off, by the same

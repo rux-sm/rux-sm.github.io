@@ -124,8 +124,8 @@ reads only the ones before it. Nothing is written until step 10.
    questions `rules.md` leaves open. A new quote with a free bus saves
    without waiting (`rules.md`); anything else waits for his yes.
 10. **Save.** Add the itinerary on the Files tab, where a new trip's file
-    waits and goes up with the save. Press Mark route done and Mark buses
-    done, press Save, keep the update box's line, "Quote not sent", and
+    waits and goes up with the save. Turn on Route complete at the Route
+    tab's foot, press Save, keep the update box's line, "Quote not sent", and
     answer the lists prompt by `rules.md`.
 11. **After the save.** Read it back with `get_trip`, then Forms on the
     bar's right-click menu, Route, Detailed: one sheet with the stops, each wait's status,
@@ -170,8 +170,8 @@ reads only the ones before it. Nothing is written until step 10.
   update opens its editor.
 - **Route:** the fuel card and second-driver notices over the stops, the
   days with any times still needed, the stops with their waits, the first
-  day's menu with Measure drives again for a leg saved with old drives, Mark
-  route done.
+  day's menu with Measure drives again for a leg saved with old drives, Route
+  complete, which locks the route while on: turn it off to change a stop.
 - **Buses:** each bus, its driver and co-driver or relief seats, a warning
   when Passengers is above the seats, Mark buses done. A vehicle's window
   starts with Runs it, our bus and driver or a partner; a partner's bus
@@ -317,7 +317,7 @@ reads only the ones before it. Nothing is written until step 10.
 - On a new trip, a `pickup_location` that is not a saved location, such as a bare town, comes with no map point, so no drive is measured and Route says it still needs a pickup place: open the pickup's window, type the place, click the field and pick it from the list.
 - A draft's `departure_time` fills Departs, but a Spot saved apart from it stays, since the editor keeps a customer's own spot time: set Spot in the pickup's window and read it back there.
 - Any Save on a trip whose Estimated miles is blank writes the route's miles into it, even a route with a stop not yet measured, so a save made only to link a thread can write a wrong figure: check the Route tab's miles before such a save.
-- A new round trip's destination, from the draft or typed in the Details tab's Destination field, becomes a blank "McAllen, TX"-style stop once saved, which blocks Route done and shows on the Route tab only after the save: once the venue is known, open the saved trip and pick that stop's place, else remove it from its menu and save, on each leg Add leg copies, and read Departs back.
+- A new round trip's destination, from the draft or typed in the Details tab's Destination field, becomes a blank "McAllen, TX"-style stop once saved, which blocks Route complete and shows on the Route tab only after the save: once the venue is known, open the saved trip and pick that stop's place, else remove it from its menu and save, on each leg Add leg copies, and read Departs back.
 - A round trip's drop-off has no day of its own and takes the leg's last day, so a trip whose drop-off is the evening before an early-morning yard return saves the drop-off and the return a day late: set the end date to the drop-off's day, since the late-return hour already counts the early return as that night, and read `arrive_date` on the drop-off and the yard return back after the save.
 - A drop-off after midnight on a trip of more than one day cannot be entered: 00:05 lands at the start of the leg's last day, before its own departure, and an end date a day later makes Save's update box name the next day's trips on those buses as clashes, so keep the end date and give the drop-off a time before midnight, and say so to rux.
 - The Details tab's date fields keep their text when typed into, so a triple-click and typing doubles the date: set `#scheduler-f-start` or `#scheduler-f-end` from the page's script with `input` and `change` events, and read the field back.

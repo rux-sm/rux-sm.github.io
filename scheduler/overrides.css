@@ -825,10 +825,10 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    baseline gap does not make the heading row 2px taller than the switch. */
 .scheduler-panel-section__head .rux--toggle__label { display: flex; }
 
-/* A record's clickable tile lays its two lines out as a grid, fills its list,
-   reads from the start, and keeps 48px at its end for the menu button laid
-   over it. Two classes, over Carbon's tile display and padding. */
-.scheduler-item .rux--tile--clickable {
+/* A record's tile, clickable or read-only, lays its two lines out as a grid,
+   fills its list, reads from the start, and keeps 48px at its end for the
+   menu button laid over it. Two classes, over Carbon's tile display and padding. */
+.scheduler-item .scheduler-item__open {
   display: grid;
   inline-size: 100%;
   gap: var(--rux-spacing-02);
@@ -838,7 +838,7 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
 /* A row whose actions open by right-click or hold has no menu button, so
    its tile keeps Carbon's own end padding, matching its start. A hold selects
    no text and raises no iOS callout, so the menu is what it opens. */
-.scheduler-item.scheduler-item--context .rux--tile--clickable {
+.scheduler-item.scheduler-item--context .scheduler-item__open {
   padding-inline-end: var(--rux-layout-density-padding-inline-local);
   -webkit-touch-callout: none;
   -webkit-user-select: none;
@@ -864,7 +864,7 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    columns stand 8px apart, as the mark and name do in every other list. The
    times' column may narrow below its words, so the tile keeps the list's
    width and the name's ellipsis does the giving. */
-.scheduler-route-stops .scheduler-item .rux--tile--clickable {
+.scheduler-route-stops .scheduler-item .scheduler-item__open {
   grid-template-columns: auto minmax(0, 1fr) auto;
   column-gap: var(--rux-spacing-03);
   align-items: baseline;

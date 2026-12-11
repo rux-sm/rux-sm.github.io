@@ -305,8 +305,11 @@ button.games-pk-slot--awaited { cursor: pointer; }
 .games-pk-roam .games-pk-slot--stays img { opacity: 1; }
 /* The field is the account's, not the open save's, so its Pokémon carry no
    block mark for what that save cannot take; the bank's box still shows
-   it, and the drop onto the save is still refused with why. */
+   it, and the drop onto the save is still refused with why. Nor do they
+   carry the dot a change not yet saved has, since a Pokémon standing in
+   the grass reads it as a stray mark; Save's count still says so. */
 .games-pk-roam .games-pk-slot__mark--stays { display: none; }
+.games-pk-roam .games-pk-slot--new::after { content: none; }
 .games-pk-roam__mon::before {
   content: ""; position: absolute; z-index: -1; inset-inline: var(--rux-spacing-02); inset-block-end: 0; block-size: calc(10 * var(--games-pk-px));
   border: 2px solid transparent; border-radius: 50%;

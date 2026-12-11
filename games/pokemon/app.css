@@ -12,24 +12,24 @@
    as tall as they are: from 87.5rem the profile across the top of the
    save's box, the bank's and the Pokémon's pane; from 56rem the profile
    over the boxes, the Pokémon a strip across their top; under 56rem one
-   column, as the Library's. Every size follows a slot's, a 76px square.
+   column, as the Library's. Every size follows a slot's, a 56px square.
    From 87.5rem the page is
    never under 80rem, so the profile keeps its one row, and the room the
    boxes leave is shared, twice as much to each box's pane as to the
    Pokémon's. */
 .games-pk-library {
-  --games-pk-slot: 4.75rem;
-  --games-pk-px: 1.5px;
+  --games-pk-slot: 3.5rem;
+  --games-pk-px: 1px;
   --games-pk-box: calc(6 * var(--games-pk-slot) + 5 * var(--rux-spacing-02));
   --games-pk-pane: calc(var(--games-pk-box) + 2 * var(--rux-spacing-05));
   --games-pk-page: calc(2 * var(--games-pk-pane) + var(--rux-spacing-05));
 }
-/* A Pokémon's picture is shown at three screen pixels to each of its own,
-   whole screen pixels so it stays sharp: a page pixel and a half on a
-   screen of two pixels to the page's, as a Mac's, and one on a screen of
+/* A Pokémon's picture is shown at two screen pixels to each of its own,
+   whole screen pixels so it stays sharp: a page pixel on a screen of two
+   pixels to the page's, as a Mac's, and two thirds of one on a screen of
    three, as an iPhone's. A screen of one is shown one to one, the nearest
    size that stays sharp. */
-@media (max-resolution: 1.49dppx), (min-resolution: 2.5dppx) { .games-pk-library { --games-pk-px: 1px; } }
+@media (min-resolution: 2.5dppx) { .games-pk-library { --games-pk-px: calc(2px / 3); } }
 @media (min-width: 87.5rem) {
   .games-pk-library {
     --games-pk-page: max(80rem, 2 * var(--games-pk-pane) + 20rem + 2 * var(--rux-spacing-05));

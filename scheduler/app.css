@@ -8167,8 +8167,8 @@ tbody > .scheduler-documents-group > th { padding: 0; }
    what is said about it. One from the same person a moment after their last
    drops the face and the name. An urgent one has the urgent colour's edge
    and a solid tint of it; one that names this person has the link colour's
-   edge. Edit and delete sit on the name's line with no fill of their own, so
-   they take the row's hover with it. */
+   edge. The row has no hover fill, so reading down the chat stays still;
+   edit and delete appear on the name's line while the pointer is on it. */
 .scheduler-team-msg {
   position: relative;
   display: grid;
@@ -8184,10 +8184,6 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 .scheduler-team-msg[data-urgent] {
   border-inline-start-color: var(--rux-support-error);
   background: color-mix(in srgb, var(--rux-support-error) 12%, var(--rux-layer));
-}
-@media (any-hover: hover) {
-  .scheduler-team-msg:hover { background-color: var(--rux-layer-hover); }
-  .scheduler-team-msg[data-urgent]:hover { background-color: color-mix(in srgb, var(--rux-support-error) 18%, var(--rux-layer)); }
 }
 .scheduler-team-msg__main { min-inline-size: 0; }
 .scheduler-team-msg__meta {

@@ -6844,14 +6844,9 @@ html[data-scheduler-takeover] {
 /* What is left, 8px under the status in the foot. */
 .scheduler-summary__note { margin: var(--rux-spacing-03) 0 0; }
 .scheduler-summary__note[hidden] { display: none; }
-/* A day's heading over its stops, in the list, 16px above and 8px below. */
-.scheduler-route-day {
-  display: flex;
-  align-items: baseline;
-  gap: var(--rux-spacing-04);
-  padding-block: var(--rux-spacing-05) var(--rux-spacing-03);
-}
-.scheduler-route-day:first-child { padding-block-start: 0; }
+/* A day's heading over its tile, as a section heading is, its words after the
+   name rather than spread across the line. */
+.scheduler-route-day { justify-content: flex-start; gap: var(--rux-spacing-04); }
 /* The day's name is a section title, in its type; the row sets its spacing. */
 .scheduler-route-day__name { flex: none; margin-block-end: 0; }
 /* Times the day still needs, after its name in the quiet label type, the
@@ -6938,9 +6933,10 @@ html[data-scheduler-takeover] {
   flex: none;
   color: var(--rux-support-warning);
 }
-/* A day of the route is a tile of its own, its heading, drives and stops
-   inside it, 16px under the day before. */
-.scheduler-route-dayset + .scheduler-route-dayset { margin-block-start: var(--rux-spacing-03); }
+/* A day of the route is a section of its own, its heading over the tile of
+   its drives and stops, 24px under the day before, as sections stand: 16px
+   here on the list's own 8px gap. */
+.scheduler-route-dayset + .scheduler-route-dayset { margin-block-start: var(--rux-spacing-05); }
 /* A stop's tile is two lines: its name on the whole top line after the mark,
    then the times under it, so a long name never gives way to the times. A stop
    with no location ends the name's line with the warning, in the wait's

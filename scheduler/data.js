@@ -10231,28 +10231,29 @@
         let daysDrawn = 0;  // so the pickup goes under the first day
         const days = [];
         if (from && to && to > from) for (let d = from; d <= lastRow && days.length < 31; d = dayAfter(d, 1)) days.push(d);
-        /* Each day is a tile of its own, as a Details section's fields are,
-           Carbon's layer two on the panel holding its heading, its drives and
-           its stops a layer up: the heading is its name, then the words for
-           times it still needs, which drawTotals fills, and on the first the
-           route's menu. */
+        /* Each day is a section of its own, as a Details section is: its
+           heading over a tile, Carbon's layer two on the panel holding its
+           drives and stops a layer up. The heading is the day's name, then
+           the words for times it still needs, which drawTotals fills, and on
+           the first the route's menu. */
         dayHeads = [];
         let dayBody = null;
         const dayTile = name => {
-          const li = el('li', 'rux--layer-two scheduler-route-dayset');
-          const tile = el('div', 'rux--tile');
-          const inner = el('div', 'rux--layer-three');
-          dayBody = el('ul', 'scheduler-list-body');
-          dayBody.setAttribute('role', 'list');
-          const head = el('li', 'scheduler-route-day');
+          const li = el('li', 'scheduler-route-dayset');
+          const head = el('div', 'scheduler-panel-section__head scheduler-route-day');
           head.append(el('span', 'scheduler-panel-section__title scheduler-route-day__name', name),
             el('span', 'scheduler-route-day__times'));
           if (!dayHeads.length) head.appendChild(routeMenu);
           dayHeads.push(head);
-          dayBody.appendChild(head);
+          const layer = el('div', 'rux--layer-two');
+          const tile = el('div', 'rux--tile');
+          const inner = el('div', 'rux--layer-three');
+          dayBody = el('ul', 'scheduler-list-body');
+          dayBody.setAttribute('role', 'list');
           inner.appendChild(dayBody);
           tile.appendChild(inner);
-          li.appendChild(tile);
+          layer.appendChild(tile);
+          li.append(head, layer);
           stopsList.body.appendChild(li);
         };
         const dayName = d => parseISO(d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });

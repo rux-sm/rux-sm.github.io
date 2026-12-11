@@ -6910,8 +6910,8 @@ html[data-scheduler-takeover] {
    above and below the 22px line, as a section heading's control does. */
 .scheduler-route-day > .rux--btn { margin-inline-start: auto; align-self: center; margin-block: calc((var(--rux-heading-compact-02-font-size) * var(--rux-heading-compact-02-line-height) - var(--rux-layout-size-height-sm)) / 2); }
 /* The drive between two stops, on its own line between their rows: a short
-   rule, the bus, then the time and miles in grey, set in from the tiles' edge
-   so it reads as the road and not as a record. */
+   rule, then the time and miles in grey, set in from the tiles' edge so it
+   reads as the road and not as a record. */
 .scheduler-route-leg {
   display: flex;
   align-items: center;
@@ -6930,11 +6930,8 @@ html[data-scheduler-takeover] {
   margin-inline-end: var(--rux-spacing-03);
   background: var(--rux-border-strong-01);
 }
-.scheduler-route-leg > svg { flex: none; }
 /* The drive and its miles stay on one line, and a warning after them wraps its own words. */
 .scheduler-route-leg__drive { flex: none; white-space: nowrap; }
-/* A day's first drive names where it starts, cut short before the drive is. */
-.scheduler-route-leg__from { flex: 0 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* A warning in the Stops list, a leg the times leave too little room for or
    a stop with no location: the warning icon in its colour, then the words. */
 .scheduler-route-warn {
@@ -6948,10 +6945,12 @@ html[data-scheduler-takeover] {
   color: var(--rux-support-warning);
 }
 /* A stop's tile gives its name the whole top line after the mark, then sets
-   the times under the name and the wait at the line's end, so a long name
-   never gives way to the times. A stop with no location ends the name's line
-   with the warning, in the wait's type and centred on the name. The line's
-   own box steps aside for the tile's grid, which overrides.css lays out. */
+   the times under the name and the wait, or at an end the bus's own time,
+   under the times, so a long name never gives way to the times. Every tile
+   keeps the third line, empty or not, so all stand the same height. A stop
+   with no location ends the name's line with the warning, in the wait's
+   type and centred on the name. The line's own box steps aside for the
+   tile's grid, which overrides.css lays out. */
 .scheduler-route-stops .scheduler-item__line { display: contents; }
 .scheduler-route-stops .scheduler-item__mark { grid-area: 1 / 1; }
 .scheduler-route-stops .scheduler-item__name { grid-area: 1 / 2 / auto / -1; }
@@ -6964,19 +6963,15 @@ html[data-scheduler-takeover] {
   line-height: var(--rux-label-01-line-height);
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
-.scheduler-route-stops .scheduler-item__much { grid-area: 2 / 2; white-space: nowrap; }
-.scheduler-route-stops .scheduler-item__meta { grid-area: 2 / 3; justify-self: end; text-align: end; white-space: nowrap; }
-/* An overnight stay's times carry the leave's weekday, so its wait takes the
-   line under them, set under the times, where it never wraps from its mark. */
-.scheduler-route-stops .scheduler-route-stop--overnight .scheduler-item__meta { grid-area: 3 / 2 / auto / -1; justify-self: start; text-align: start; }
-/* A wait's mark after its length, 4px off it and sat on the text's line as
-   the saved-location mark is. */
-.scheduler-route-dwell {
-  margin-inline-start: var(--rux-spacing-02);
-  vertical-align: -0.1875rem;
+.scheduler-route-stops .scheduler-item__much { grid-area: 2 / 2 / auto / -1; white-space: nowrap; }
+.scheduler-route-stops .scheduler-item__meta {
+  grid-area: 3 / 2 / auto / -1;
+  min-block-size: calc(var(--rux-label-01-font-size) * var(--rux-label-01-line-height));
+  white-space: nowrap;
 }
-/* Over the stops, the notices and the fuel card's line, gone while there are none. */
-.scheduler-route-notes:empty { display: none; }
+/* Over the stops, the notices, and under them the fuel card's line, each gone while empty. */
+.scheduler-route-notes:empty,
+.scheduler-route-fuelcard:empty { display: none; }
 /* A trip with a fuel card says so in one quiet line: the card, then its name. */
 .scheduler-route-fuelcard {
   display: flex;
@@ -7058,8 +7053,6 @@ html[data-scheduler-takeover] {
   margin-inline-start: calc(1rem + var(--rux-spacing-03));
 }
 
-/* A stop with no wait leaves the times alone on their line. */
-.scheduler-route-stops .scheduler-item__meta:empty { display: none; }
 /* A place search's address, under the name it shows. */
 .scheduler-place-where[hidden] { display: none; }
 /* A saved location in the search's list, marked before its name. */

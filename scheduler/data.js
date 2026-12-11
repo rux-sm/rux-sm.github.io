@@ -9598,10 +9598,8 @@
         r.dropDrivenFor = r.dropDrive != null ? driveEnds(before, routeRound() ? r.pickupPlace : r.dropPlace) : null;
       }
 
-      const DWELL = { on: 'on duty', off: 'off duty', sleeper: 'sleeper berth' };
-      // Each kind of wait's mark on a stop: the clock running, the clock
-      // stopped, and the sleeper mark the board gives a sleeper bus.
-      const DWELL_ICON = { on: '#m-play_circle-fill', off: '#m-pause_circle-fill', sleeper: '#m-airline_seat_flat-fill' };
+      // What a wait at a stop counts as, as its tile names it.
+      const DWELL = { on: 'On duty', off: 'Off duty', sleeper: 'Sleeper berth' };
       const stopsBody = el('div', 'rux--stack-vertical rux--stack-scale-5');
       const stopsList = rowList();
       stopsList.list.classList.add('scheduler-route-stops');
@@ -9646,9 +9644,11 @@
           ...(r.routes.length > 1 ? [{ label: 'Remove route', danger: true, run: () => whenSafe(removeRoute) }] : []),
         ]),
       ], 'Route actions'));
-      /* Over the stops, only while there is something to say: the second
-         driver and fuel card notices, then the trip's fuel card. */
+      /* Over the stops, only while there is something to do: the second
+         driver and fuel card notices. Under them, on a trip with a fuel card,
+         one quiet line saying so. */
       const routeNotes = el('div', 'rux--stack-vertical rux--stack-scale-4 scheduler-route-notes');
+      const fuelCardLine = el('div', 'scheduler-route-fuelcard');
       /* Each day heading by its place in the leg, from 0, so the figures can
          say on it that the day still needs its times. */
       let dayHeads = [];
@@ -9726,7 +9726,7 @@
         if (missed.length < changes.length) touch();
         return missed;
       };
-      stopsBody.append(routeNotes, stopsList.list, listNote);
+      stopsBody.append(routeNotes, stopsList.list, listNote, fuelCardLine);
 
       /* A stop with no point on the map, a restroom break on the road, is
          passed over: the drive is measured from the place before it to the
@@ -9784,26 +9784,19 @@
         const pastRows = day => (from && day && lastRow && day > lastRow ? daysBetween(parseISO(from), parseISO(day)) : 0);
         /* The road between two places, between their rows: its drive and
            miles, which belong to neither place. The first comes from the
-           pickup and the last goes on to the drop-off. */
-        /* A leg the typed times leave too little time for says so after its
-           figures, as does the leg on to the drop-off. */
-        const legLine = (from, min, miles, room) => {
+           pickup and the last goes on to the drop-off. A drive the typed
+           times leave too little time for says by how much. */
+        const legLine = (min, miles, room) => {
           const li = el('li', 'scheduler-route-leg');
-          li.appendChild(svgUse('#m-directions_bus', '16', '0 0 32 32'));
-          const drive = min == null ? 'not measured' : min < 60 ? `${min} min` : hm(min);
-          // Where it starts, when said, gives way to an ellipsis before the drive does.
-          if (from) li.appendChild(el('span', 'scheduler-route-leg__from', from));
+          const drive = min == null ? 'not measured' : hm(min);
           li.appendChild(el('span', 'scheduler-route-leg__drive', [drive, miles == null ? null : `${Math.round(miles)} mi`]
             .filter(Boolean).join(' · ')));
           if (room != null && room < 0) li.appendChild(warnLine('arrives before it leaves'));
-          else if (min != null && room != null && room < min) {
-            li.appendChild(warnLine(`only ${hm(room)}`));
-          }
+          else if (min != null && room != null && room < min) li.appendChild(warnLine(`${hm(min - room)} short`));
           return li;
         };
         // A stop's number, counted down the list from 1 across every day.
-        // `fromName` names where the drive before it starts, for a day that opens on that drive.
-        const rowFor = (st, i, n, fromName = null) => {
+        const rowFor = (st, i, n) => {
           const name = st.place?.name || st.place?.address || 'Stop';
           // A leave on a later day than the arrival carries its weekday.
           const leaveDay = leaveDayOf(st, routeDates(r.leg).from);
@@ -9818,17 +9811,12 @@
           const wait = waitOf(st);
           const drove = driveWords(st.drive, st.miles);
           const here = located(st);
-          // Under the place, only what happens there: the wait, its kind shown
-          // by its mark in place of the words, which stay in the tile's title.
-          /* A stay the bus leaves on a later day is a night there, named
-             Overnight, its wait on a line of its own under the times, which
-             carry the leave's weekday and leave no room beside them. */
-          const waitWords = wait ? `${overnight ? 'Overnight · w' : 'W'}aits ${hm(wait)}` : '';
-          const meta = wait ? `${waitWords}${st.dwell ? `, ${DWELL[st.dwell]}` : ''}` : '';
-          const dwellIcon = wait && DWELL_ICON[st.dwell];
+          /* Under the times, the wait: what it counts as, overnight where the
+             bus leaves on a later day, and how long. */
+          const meta = wait ? `${DWELL[st.dwell ?? 'on']}${overnight ? ' overnight' : ''} · ${hm(wait)}` : '';
           const move = by => { r.list.splice(i + by, 0, r.list.splice(i, 1)[0]); touch(); };
           const row = listRow({
-            name, much, meta: dwellIcon ? waitWords : meta, lead: String(n), context: true,
+            name, much, meta, lead: String(n), context: true,
             title: [`Stop ${n}`, name, much, drove ? `${drove} drive` : null, meta,
               here ? null : 'No location, so the drive is measured past it'].filter(Boolean).join(' · '),
             edit: () => openStopDialog(i),
@@ -9839,12 +9827,6 @@
               { label: 'Remove', danger: true, run: () => { r.list.splice(i, 1); touch(); } },
             ],
           });
-          if (dwellIcon) {
-            const mark = svgUse(dwellIcon, '16', '0 0 32 32');
-            mark.classList.add('scheduler-route-dwell');
-            row.querySelector('.scheduler-item__meta').appendChild(mark);
-          }
-          if (overnight && wait) row.classList.add('scheduler-route-stop--overnight');
           // A stop a draft laid out is marked to check until its window is Done.
           if (st.drafted || st.draftChanged) row.classList.add('scheduler-drafted');
           // No location is about the place, so it ends the name's line.
@@ -9853,32 +9835,36 @@
             return [row];
           }
           const room = roomInto(st);
-          return [legLine(fromName && `From ${fromName}`, st.drive, st.miles, room), row];
+          return [legLine(st.drive, st.miles, room), row];
         };
         // The leg on to where the group is let off, from the last place on the map.
-        const dropLine = () => legLine(null, r.dropDrive, r.dropMiles, RF.dropRoom(routeModel()));
+        const dropLine = () => legLine(r.dropDrive, r.dropMiles, RF.dropRoom(routeModel()));
         /* The two ends of the route, tiles like the stops': the pickup with when
-           the group departs, the drop-off with when it returns or arrives. Each
-           opens its own dialog. */
+           the group departs and, under it, when the bus is there, the drop-off
+           with when it returns or arrives and when the bus is back at the
+           yard. Each opens its own dialog. */
         const openEnd = (modal, field) => {
           window.Rux?.modal?.open?.(modal);
           document.getElementById(field)?.focus();
         };
         // Marked P and D, named in full for the tooltip and a screen reader.
-        const endTile = (mark, word, place, empty, much, open) => {
+        const endTile = (mark, word, place, empty, much, meta, open) => {
           const name = place?.name || place?.address || empty;
-          return listRow({ name, much, lead: mark, title: [word, name, much].join(' · '), edit: open, context: true });
+          return listRow({ name, much, meta, lead: mark, title: [word, name, much, meta].filter(Boolean).join(' · '), edit: open, context: true });
         };
+        // A time of the leg's last day, or the morning after where it falls past midnight.
+        const onLastDay = (time, key) => clockOn(time, from ? pastRows(dayAfter(from, late.get(key) ?? 0)) : 0);
         const pickupTile = () => {
-          const leave = val('scheduler-f-leave');
+          const leave = val('scheduler-f-leave'), spot = val('scheduler-f-spot');
           return endTile('P', 'Pickup', r.pickupPlace, 'Add pickup', leave ? `Departs ${clock(leave)}` : 'No time',
-            () => openEnd('scheduler-pickup-modal', 'scheduler-f-pickup'));
+            spot ? `Spot ${clock(spot)}` : '', () => openEnd('scheduler-pickup-modal', 'scheduler-f-pickup'));
         };
         const dropTile = () => {
-          const end = val('scheduler-f-endtrip');
+          const end = val('scheduler-f-endtrip'), home = val('scheduler-f-return');
           const word = letOffAtPickup() ? 'Returns' : 'Arrives';
           return endTile('D', 'Drop-off', letOffAtPickup() ? r.pickupPlace : r.dropPlace, 'Add drop-off',
-            end ? `${word} ${clockOn(end, from ? pastRows(dayAfter(from, late.get('endtrip') ?? 0)) : 0)}` : 'No time',
+            end ? `${word} ${onLastDay(end, 'endtrip')}` : 'No time',
+            home ? `Back at the yard ${onLastDay(home, 'return')}` : '',
             () => openEnd('scheduler-dropoff-modal', 'scheduler-f-endtrip'));
         };
         let num = 0;  // the stops numbered so far
@@ -9902,15 +9888,7 @@
             dayHead(`Day ${n + 1} · ${dayName(d)}`);
             const firstDay = !daysDrawn++;
             if (firstDay) stopsList.body.appendChild(pickupTile());
-            /* A later day opens on the drive into its first stop, so that
-               drive names where it starts: the stop before, or the pickup. */
-            let opened = firstDay;
-            r.list.forEach((st, i) => {
-              if (dayOf(st) !== d) return;
-              const before = i ? (r.list[i - 1].place?.name || r.list[i - 1].place?.address) : (r.pickupPlace?.name || r.pickupPlace?.address);
-              stopsList.body.append(...rowFor(st, i, ++num, opened ? null : before || null));
-              opened = true;
-            });
+            r.list.forEach((st, i) => { if (dayOf(st) === d) stopsList.body.append(...rowFor(st, i, ++num)); });
           });
           r.list.forEach((st, i) => { if (!days.includes(dayOf(st))) stopsList.body.append(...rowFor(st, i, ++num)); });
         } else {
@@ -10310,12 +10288,9 @@
               [{ label: 'Rest in the sleeper', onClick: () => takeSleeperRest(rest.stop) }, coDriver])
             : notice('warning', 'Second driver', `At ${why}${fig.stretches > 1 ? ' between rests' : ''}, this trip needs a second driver.${some}`, coDriver));
         }
-        if (editing?.fuelCard) {
-          const card = el('div', 'scheduler-route-fuelcard');
-          card.append(svgUse(requirementIcon('fuelCard'), '16', '0 0 32 32'), el('span', null, requirementLabel('fuelCard')));
-          notes.push(card);
-        }
         routeNotes.replaceChildren(...notes);
+        fuelCardLine.replaceChildren(...(editing?.fuelCard
+          ? [svgUse(requirementIcon('fuelCard'), '16', '0 0 32 32'), el('span', null, requirementLabel('fuelCard'))] : []));
       }
 
       // The list has no title: its days head it, and a split trip's leg switch names the leg.

@@ -87,8 +87,11 @@ export type Row = {
   spent_usd?: number
 }
 
-// What a call to the Claude API used, as it reports it.
-export type Usage = { model: string; input_tokens: number; output_tokens: number }
+// What a call to the Claude API used, as it reports it, with what it wrote to and read from the prompt cache.
+export type Usage = {
+  model: string; input_tokens: number; output_tokens: number
+  cache_creation_input_tokens?: number | null; cache_read_input_tokens?: number | null
+}
 
 // Dollars per million tokens, in and out, by the model the API says answered.
 export const PRICES: Record<string, [number, number]> = {
@@ -98,10 +101,12 @@ export const PRICES: Record<string, [number, number]> = {
 }
 // The most a call can cost per million tokens, for a model the table does not know.
 const DEAREST: [number, number] = [10, 50]
-// What a call cost in dollars, to four places.
+// What a call cost in dollars, to four places: a token written to the cache
+// costs a quarter more than one read fresh, and one read from it a tenth.
 export function costOf(usage: Usage): number {
   const [inPrice, outPrice] = PRICES[usage.model] ?? PRICES[usage.model.replace(/-\d{8}$/, '')] ?? DEAREST
-  return Math.round((usage.input_tokens * inPrice + usage.output_tokens * outPrice) / 100) / 10_000
+  const tokensIn = usage.input_tokens + 1.25 * (usage.cache_creation_input_tokens ?? 0) + 0.1 * (usage.cache_read_input_tokens ?? 0)
+  return Math.round((tokensIn * inPrice + usage.output_tokens * outPrice) / 100) / 10_000
 }
 // The most credit a person may type.
 const MAX_CREDIT = 100_000

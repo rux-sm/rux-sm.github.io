@@ -33,7 +33,7 @@ process.removeAllListeners('warning');
 
 const SCHEDULER = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = resolve(SCHEDULER, '..');
-const FUNCTIONS = ['connector', 'trip-document-link', 'quote-request', 'samsara-miles', 'samsara-now', 'samsara-share', 'maintenance-status', 'driver-form', 'quickbooks', 'trip-file-reader'];
+const FUNCTIONS = ['connector', 'trip-document-link', 'quote-request', 'samsara-miles', 'samsara-now', 'samsara-share', 'maintenance-status', 'driver-form', 'quickbooks', 'trip-file-reader', 'chat'];
 
 let failed = 0;
 const fail = words => { failed++; console.log(`  FAIL  ${words}`); };
@@ -73,10 +73,11 @@ try {
 } finally { rmSync(scratch, { recursive: true, force: true }); }
 
 // ── they start ──────────────────────────────────────────────────────────────
-/* Each local file is written beside the others as a module, its own imports
-   pointed at those, and each import from outside made a constant read off
-   the stand-in, so nothing is fetched. A child process runs it, so one
-   function's globals never reach another's. */
+/* Every function's files are written as modules, each in its own folder as
+   in the repository, so one function may import another's file; their own
+   imports point at those, and each import from outside is made a constant
+   read off the stand-in, so nothing is fetched. A child process runs each
+   function, so one function's globals never reach another's. */
 const RUN = `const any = new Proxy(function () {}, {
   get: (_, key) => key === 'then' ? undefined : key === Symbol.toPrimitive ? () => '' : any,
   apply: () => any, construct: () => any });
@@ -107,15 +108,19 @@ const started = mkdtempSync(join(tmpdir(), 'check-connector-start-'));
 let starts = 0;
 try {
   writeFileSync(join(started, 'run.mjs'), RUN);
-  for (const name of FUNCTIONS) {
+  const written = FUNCTIONS.filter(name => {
     const dir = join(SCHEDULER, name), into = join(started, name);
     let sources = [];
-    try { sources = readdirSync(dir).filter(f => f.endsWith('.ts')); } catch { continue; }
-    if (!sources.includes('index.ts')) continue;
+    try { sources = readdirSync(dir).filter(f => f.endsWith('.ts')); } catch { return false; }
+    if (!sources.includes('index.ts')) return false;
     mkdirSync(into);
     try {
       for (const file of sources) writeFileSync(join(into, file.replace(/\.ts$/, '.mjs')), standIns(stripTypeScriptTypes(readFileSync(join(dir, file), 'utf8'))));
-    } catch { continue; /* the parse above says why */ }
+    } catch { return false; /* the parse above says why */ }
+    return true;
+  });
+  for (const name of written) {
+    const into = join(started, name);
     const r = spawnSync(process.execPath, [join(started, 'run.mjs'), pathToFileURL(join(into, 'index.mjs')).href], { encoding: 'utf8' });
     if (r.status !== 0) fail(`scheduler/${name}/ does not start: ${(r.stdout || r.stderr || '').trim().split('\n').pop()}`);
     else starts++;
@@ -123,7 +128,7 @@ try {
 } finally { rmSync(started, { recursive: true, force: true }); }
 
 // ── the connector's rules are the pages' ────────────────────────────────────
-const { build, FILES, QUOTE_FILES } = await import('./build-connector-rules.mjs');
+const { build, FILES, QUOTE_FILES, officeRules } = await import('./build-connector-rules.mjs');
 const rulesPath = join(SCHEDULER, 'connector', 'rules.ts');
 let rulesNow = '';
 try { rulesNow = readFileSync(rulesPath, 'utf8'); } catch { /* said below */ }
@@ -134,6 +139,9 @@ if (quoteRulesNow !== build(['phone.js'])) fail('scheduler/quote-request/rules.t
 let invoiceRulesNow = '';
 try { invoiceRulesNow = readFileSync(join(SCHEDULER, 'quickbooks', 'rules.ts'), 'utf8'); } catch { /* said below */ }
 if (invoiceRulesNow !== build(QUOTE_FILES)) fail('scheduler/quickbooks/rules.ts is not the quote\'s rule files as they are; run npm run build');
+let officeNow = '';
+try { officeNow = readFileSync(join(SCHEDULER, 'chat', 'office-rules.ts'), 'utf8'); } catch { /* said below */ }
+if (officeNow !== officeRules()) fail('scheduler/chat/office-rules.ts is not the trips skill\'s rules.md as it is; run npm run build');
 const wanted = { SchedulerPhone: ['format', 'problem'], SchedulerDraftFields: ['FIELDS', 'problems'], SchedulerBilling: ['placeholder'], SchedulerFollowUp: ['today'],
   SchedulerLegFacts: ['readBasics'], SchedulerToDo: ['read', 'rows', 'handed', 'KINDS'], SchedulerDepartures: ['readDay', 'readTrip', 'gapWords', 'prepDays'] };
 const rulesDir = mkdtempSync(join(tmpdir(), 'check-connector-rules-'));

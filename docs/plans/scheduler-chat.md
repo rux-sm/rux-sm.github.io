@@ -49,7 +49,7 @@ never done by itself.
 - **An answer is up to 2,000 characters,** the room's limit, and a longer
   one ends with what to ask for the rest.
 - **Rux reads the question and the asker's last few exchanges with Rux,**
-  not the whole room, so an answer costs about 5 to 10 cents.
+  not the whole room, so an answer costs about 10 to 20 cents.
 - **The chat is the connector's tools behind the Claude API,** in a further
   Edge Function, `scheduler-chat`, source in `scheduler/chat/`, because the
   connector needs each person's own Claude account and most of the staff
@@ -102,11 +102,6 @@ None open.
 
 ## Tasks
 
-- [ ] Write `scheduler/chat/index.ts`: the staff check and the key as the
-      asker, the Claude API with the tools and the office rules, the answer
-      written as Rux's message, and its cost; its check starts it as
-      `trip-file-reader`'s does.
-- [ ] Deploy `scheduler-chat` and the new `trip-file-reader` on rux's yes.
 - [ ] Add to the Claude tile in Settings the credit amount, with the Console
       as the truth, and Rux's picture.
 - [ ] Draw in the team chat Rux's face, the credit bar, the box's To Rux,
@@ -114,9 +109,8 @@ None open.
       answers.
 - [ ] Write the press for each button: a trip change opens the editor
       filled in, a task is added, a time off is written.
-- [ ] Write Rux into `scheduler/docs/database-inventory.md` and
-      `scheduler/docs/screen-inventory.md`, and beside the Claude app in
-      `scheduler/docs/working-from-claude.md`.
+- [ ] Write Rux into `scheduler/docs/screen-inventory.md`, and beside the
+      Claude app in `scheduler/docs/working-from-claude.md`.
 - [ ] Check in Chrome on :8641, saving nothing a test does not need: a trip
       change in words, a free day, a customer's last price, needs attention,
       a reply, a driver recommendation and a time off, each against the

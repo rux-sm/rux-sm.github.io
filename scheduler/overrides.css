@@ -475,6 +475,12 @@
    unselected tabs are clear over it. `:where` keeps it under Design's
    `frame-translucent`, which turns it to glass once the row is stuck. */
 :where(#scheduler-panel-body) .scheduler-panel-switch { background-color: var(--scheduler-band-surface); }
+/* The leg tags are Carbon's large selectable tag, filled as Games' Show
+   row is: one not pressed stands on Design's translucent layer with no line
+   round it, so the band under the tabs, and its glass once stuck, shows
+   through; the pressed one is Carbon's, the inverse fill. */
+.scheduler-panel-legs .rux--tag--selectable:not(.rux--tag--selectable-selected) { border-color: transparent; background-color: var(--rux-layer-translucent); }
+.scheduler-panel-legs .rux--tag--selectable:not(.rux--tag--selectable-selected):hover { background-color: var(--rux-layer-translucent-hover); }
 /* The tab opens 16px under the strip, inside its own box, so a focus ring
    on its first control, as Itinerary not needed's switch, is not painted
    over, and ends 48px above the actions with `__inner-content`'s own 16px,

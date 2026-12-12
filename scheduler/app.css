@@ -3390,12 +3390,12 @@ button.scheduler-row-head__num:focus { outline: none; }
 /* A list's pane head draws a rule under itself in the grid's colour, since
    what the list holds sits in tiles below it and no band meets the head. The
    roster's head draws none: its day band meets it, as the board's meets the
-   toolbar, so the two bands stand on one line; nor does Departures', which
-   its toolbar meets, as the trip editor's tab bar meets its head. */
+   toolbar, so the two bands stand on one line; nor does a list's whose
+   toolbar meets it, as the trip editor's tab bar meets its head. */
 .scheduler-aside__head {
   border-block-end: 1px solid var(--rux-border-subtle-01);
 }
-:is(.scheduler-aside > .scheduler-aside__head, .scheduler-aside__head:has(+ .scheduler-departures)) { border-block-end: 0; }
+:is(.scheduler-aside > .scheduler-aside__head, .scheduler-aside__head:has(+ * > .scheduler-pane-tools:first-child)) { border-block-end: 0; }
 /* `heading-compact-02`, 16px at 600: the same style as the week name in the
    toolbar and the trip editor's title, so the three section heads read as one
    set. The column headings beneath them are 14px. */
@@ -7466,12 +7466,14 @@ html[data-scheduler-takeover] {
   line-height: var(--rux-heading-compact-02-line-height);
   letter-spacing: var(--rux-heading-compact-02-letter-spacing);
 }
-/* THE TOOLBAR: a band 2rem tall, the roster's Priority row's and the trip
-   editor's tab bar's, on their surface and their glass once tiles pass
-   under it; the day's dropdown at its start, 2rem, Carbon's sm, and the
-   small toggle at its end; the dropdown flush to the pane's side, as the roster's
-   Sort is, its own inset putting its words 16px in. */
-.scheduler-departures__tools {
+/* A LIST'S TOOLBAR, Departures' and Tasks': a band 2rem tall, the roster's
+   Priority row's and the trip editor's tab bar's, on their surface and their
+   glass once tiles pass under it; a worded dropdown at its start, 2rem,
+   Carbon's sm, and a small toggle or a worded button at its end. A button at
+   either end stands flush to the pane's side, as the roster's Sort does, its
+   own inset putting its words 16px in; a toggle, which has none, keeps the
+   list's inset. */
+.scheduler-pane-tools {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -7482,8 +7484,8 @@ html[data-scheduler-takeover] {
   --frame-sticky-fill: var(--scheduler-band-surface);
   --frame-translucent-color: var(--scheduler-band-surface);
 }
-.scheduler-departures__day-pick { flex: none; }
-.scheduler-departures__which { flex: none; }
+.scheduler-pane-tools:has(> .rux--btn:last-child) { padding-inline-end: 0; }
+.scheduler-pane-tools__fixed { flex: none; }
 .scheduler-departures__row { --scheduler-meter-ink: var(--scheduler-head-low); }
 .scheduler-departures__row:has(.scheduler-departures__leg--ready) { --scheduler-meter-ink: var(--scheduler-mark-success); }
 .scheduler-departures__row::after {

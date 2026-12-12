@@ -293,12 +293,12 @@
      pass under it and turns to the band's glass once they do, Design's
      `frame-sticky`, as the trip editor's tab bar does: the day listed, in a
      menu, and Not ready or All, in Design's small toggle. */
-  const tools = el('div', 'scheduler-departures__tools frame-sticky frame-translucent');
+  const tools = el('div', 'scheduler-pane-tools frame-sticky frame-translucent');
   /* The day is a worded ghost button and its menu, as the toolbar's month
      and the roster's Sort are: Design's small menu of radio items, a tick
      by the day listed, which the board places flush under the button, so
      Design's menu script makes the two one surface. */
-  const dayButton = el('button', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm scheduler-departures__day-pick');
+  const dayButton = el('button', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm scheduler-pane-tools__fixed');
   dayButton.type = 'button';
   dayButton.setAttribute('aria-haspopup', 'true');
   dayButton.setAttribute('aria-expanded', 'false');
@@ -308,7 +308,7 @@
   dayButton.append(el('span', 'rux--visually-hidden', 'Day: '), dayShown, dayIcon);
   const dayMenu = document.getElementById('scheduler-departures-day-menu');
   // The switch is Carbon's small toggle, its label hidden and its words the legs it shows.
-  const which = el('div', 'rux--toggle scheduler-departures__which');
+  const which = el('div', 'rux--toggle scheduler-pane-tools__fixed');
   const whichButton = el('button', 'rux--toggle__button');
   whichButton.type = 'button';
   whichButton.id = 'scheduler-departures-ready';

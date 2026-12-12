@@ -10,8 +10,14 @@
    the panel it made room for shuts.
 
    Tasks is what people ask of the office, the `to_dos` rows. A Claude
-   session adds a row through the connector, made by Rux; nobody adds one
-   here, where a row is done, edited and deleted.
+   session adds a row through the connector, made by Rux, and a person adds
+   one here with the toolbar's Add, where every row is done, edited and
+   deleted.
+
+   A toolbar heads the list and stays at its top, glass once the rows pass
+   under it, as Departures' does: whose rows are listed, Everyone's, Mine or
+   Not taken, in a menu at its start, and Add at its end, which opens an
+   empty form at the top of the list, owned by me while Mine is listed.
 
    A row is an item of Design's accordion, one to a row of the list, that
    opens, as a leg is on Departures. Every row has a number the database
@@ -63,6 +69,15 @@
   if (!client || !panel || !LISTS.tasks.button) return;
 
   const GROUPS = ['Overdue', 'Today', 'This week', 'Later', 'No date'];
+  const NEW = 'new';
+  /* Whose rows the toolbar can list: its words on the button and in the
+     menu, and the line where it lists none. */
+  const WHOSE = {
+    all: ['Everyone', 'Nothing to do.'],
+    mine: ['Mine', 'Nothing of yours to do.'],
+    free: ['Not taken', 'Every task is taken.'],
+  };
+  const listed = row => whose === 'all' || (whose === 'mine' ? !!me?.id && row.owner_id === me.id : !row.owner_id);
   const MENU_ID = 'scheduler-to-do-menu';
   /* The kinds of work a row can be, each one's words and colour on its tag,
      so the list is scanned by colour. Green is no kind's, since it means
@@ -137,7 +152,8 @@
   let me = null;            // my staff row, as /account.js gives it
   let staff = new Map();    // profile id -> profile, Rux among them
   let stored = [];          // `to_dos`: every open row
-  let editingId = null;     // the row whose form is open
+  let editingId = null;     // the row whose form is open, or NEW for a row being added
+  let whose = 'all';        // whose rows the toolbar lists: 'all', 'mine' or 'free', nobody's
   let openId = null;        // the row that is open, one at a time
   const shown = { tasks: false, prep: false, waiting: false };   // which panes are open
   let failure = '';
@@ -181,6 +197,8 @@
     await loadStored();
   }
   const change = (row, fields) => write(() => client.from('to_dos').update(fields).eq('id', row.id));
+  // A row a person adds; the database stamps who added it and gives it its number.
+  const add = fields => write(() => client.from('to_dos').insert(fields));
   /* Done and Delete each close the row, which leaves the list, and say so in
      a toast whose Undo opens it again, as Carbon's and Geist's toasts take
      back what a press just did; a row closed so is not listed, so the toast
@@ -463,9 +481,12 @@
     return b;
   };
 
-  /* A row's form, in the row. The list is the pane's own surface, and the
-     fields are Design's third layer, as every panel's fields are. */
+  /* A row's form, in the row, or a row being added's, at the top of the
+     list, with no Delete and no line of who added it. The list is the pane's
+     own surface, and the fields are Design's third layer, as every panel's
+     fields are. */
   function editForm(row) {
+    const adding = !row.id;
     const li = el('li', 'scheduler-to-do__row scheduler-to-do__row--editing');
     const form = el('form', 'scheduler-to-do__form rux--layer-three rux--stack-vertical rux--stack-scale-4');
     const kind = el('select', 'rux--select-input');
@@ -478,7 +499,7 @@
     who.maxLength = 120;
     const words = el('input', 'rux--text-input rux--layout--size-sm');
     words.type = 'text';
-    words.value = row.body;
+    words.value = row.body || '';
     words.required = true;
     const detail = el('textarea', 'rux--text-area');
     detail.rows = 3;
@@ -504,9 +525,10 @@
     cancel.classList.add('scheduler-to-do__end');
     const save = button('rux--btn--primary', 'Save');
     save.type = 'submit';
-    bar.append(del, cancel, save);
+    if (!adding) bar.append(del);
+    bar.append(cancel, save);
     // Who added the row, and when: the closed row does not say.
-    const added = madeBy(row);
+    const added = adding ? '' : madeBy(row);
     form.append(field('Kind', kind, true), field('Who', who), field('To do', words), field('Detail', detail),
       field('Due', due), field('Owner', owner, true), field('Trip', trip, true),
       added ? el('p', 'scheduler-to-do__meta', added) : '', bar);
@@ -525,22 +547,91 @@
         detail: detail.value.split('\n').map(s => s.trim()).filter(Boolean).join('\n') || null,
         due_on: due.value || null, owner_id: owner.value || null, trip_id: trip.value || null,
       };
-      change(row, fields);
+      if (adding) add(fields); else change(row, fields);
     });
     form.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); shutForm(); } });
     li.appendChild(form);
     return li;
   }
 
-  /* The frame, built once: a line for what went wrong, and the list under
-     it, on the pane's own surface, so a row's hover and the open row's fill
-     are the pane's. */
+  /* The frame, built once: the toolbar, a line for what went wrong, and the
+     list under them, on the pane's own surface, so a row's hover and the
+     open row's fill are the pane's. */
   const body = el('div', 'rux--stack-vertical rux--stack-scale-5 scheduler-to-do__body');
   const error = el('p', 'scheduler-to-do__error');
   error.setAttribute('role', 'alert');
   const list = el('div', 'scheduler-to-do__list');
-  body.append(error, list);
+
+  /* THE TOOLBAR, the list's first row, Departures' band, which stays at its
+     top as the rows pass under it and turns to the band's glass once they
+     do, Design's `frame-sticky`: whose rows are listed, a worded ghost
+     button and Design's small menu of radio items, as Departures' day is,
+     and Add, a worded ghost button, at its end. */
+  const tools = el('div', 'scheduler-pane-tools frame-sticky frame-translucent');
+  const whoseButton = el('button', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm scheduler-pane-tools__fixed');
+  whoseButton.type = 'button';
+  whoseButton.setAttribute('aria-haspopup', 'true');
+  whoseButton.setAttribute('aria-expanded', 'false');
+  const whoseShown = el('span');
+  const whoseIcon = svgUse('#m-keyboard_arrow_down');
+  whoseIcon.classList.add('rux--btn__icon');
+  whoseButton.append(el('span', 'rux--visually-hidden', 'Whose tasks: '), whoseShown, whoseIcon);
+  const whoseMenu = document.getElementById('scheduler-to-do-whose-menu');
+  const addButton = el('button', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm scheduler-pane-tools__fixed');
+  addButton.type = 'button';
+  const addIcon = svgUse('#m-add');
+  addIcon.classList.add('rux--btn__icon');
+  addButton.append(el('span', null, 'Add'), addIcon);
+  addButton.setAttribute('aria-label', 'Add a task');
+  tools.append(whoseButton, addButton);
+  body.append(tools, error, list);
   panel.appendChild(body);
+
+  // The toolbar drawn to whose rows are listed, its menu ticked by them.
+  function drawTools() {
+    whoseShown.textContent = WHOSE[whose][0];
+    whoseMenu?.replaceChildren(...Object.entries(WHOSE).map(([value, [words]]) => {
+      const li = el('li', 'rux--menu-item');
+      li.setAttribute('role', 'menuitemradio');
+      li.setAttribute('aria-checked', String(value === whose));
+      li.tabIndex = -1;
+      li.dataset.whose = value;
+      const slot = el('div', 'rux--menu-item__selection-icon');
+      if (value === whose) slot.appendChild(svgUse('#m-check'));
+      li.append(slot, el('div', 'rux--menu-item__label', words));
+      return li;
+    }));
+  }
+  drawTools();
+  // A second press shuts the menu, as Departures' day's does.
+  whoseButton.addEventListener('click', () => {
+    if (!whoseMenu) return;
+    if (window.Rux?.menu?.isOpen?.(whoseMenu)) { window.Rux.menu.close(whoseMenu); return; }
+    drawTools();
+    const r = whoseButton.getBoundingClientRect();
+    window.SchedulerMenus?.popAt(whoseMenu, { clientX: r.left, clientY: r.bottom }, whoseButton, { matchWidth: true });
+    whoseButton.setAttribute('aria-expanded', 'true');
+  });
+  whoseMenu?.addEventListener('rux:menu-closed', () => {
+    whoseMenu.hidden = true;
+    whoseButton.setAttribute('aria-expanded', 'false');
+  });
+  whoseMenu?.addEventListener('click', e => {
+    const pick = e.target.closest('[data-whose]')?.dataset.whose;
+    if (!pick) return;
+    window.Rux?.menu?.close?.(whoseMenu);
+    whose = pick;
+    drawTools();
+    draw();
+  });
+  // Add opens the empty form at the top of the list, scrolled to it.
+  addButton.addEventListener('click', () => {
+    editingId = NEW;
+    openId = null;
+    draw();
+    body.scrollTop = 0;
+    list.querySelector('.scheduler-to-do__form input[required]')?.focus();
+  });
 
   /* The open row's menu, one for the whole list: Design's menu, which its
      script opens from the row's More button and shuts on a pick. It sits in
@@ -580,14 +671,16 @@
   const drawPrepCount = () => drawCount('prep', window.SchedulerDeparturesPanel?.summary().due ?? 0);
   const drawWaitingCount = () => drawCount('waiting', window.SchedulerWaitingList?.summary().due ?? 0);
 
-  // The list: one list, the groups in their order with no heading between, since each row says its day.
+  /* The list: one list of the rows the toolbar lists, a row being added
+     first, then the groups in their order with no heading between, since
+     each row says its day. */
   function listParts() {
     const rows = grouped();
-    const open = GROUPS.flatMap(g => rows.get(g));
-    if (!open.length) return [el('p', 'scheduler-to-do__none', 'Nothing to do.')];
+    const open = GROUPS.flatMap(g => rows.get(g)).filter(listed);
     const ul = rowList();
+    if (editingId === NEW) ul.appendChild(editForm({ owner_id: whose === 'mine' ? me?.id ?? null : null }));
     for (const row of open) ul.appendChild(row.id === editingId ? editForm(row) : storedRow(row));
-    return [ul];
+    return ul.childElementCount ? [ul] : [el('p', 'scheduler-to-do__none', WHOSE[whose][1])];
   }
 
   function draw() {

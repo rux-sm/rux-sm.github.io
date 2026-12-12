@@ -921,13 +921,13 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    surface where Carbon gives it the panel's layer; app.css says why. */
 .scheduler-viewer .rux--side-panel__action-toolbar { background-color: var(--scheduler-band-surface); }
 
-/* The toolbar's, the roster head's, Departures' and the document panel's buttons fill their
+/* The toolbar's, the roster head's, a list's and the document panel's buttons fill their
    bar edge to edge, so they stay square in a theme that rounds buttons, and
    the one in the pane's top corner takes that corner's curve. */
 .scheduler-toolbar .rux--btn,
 .scheduler-viewer__toolbar .rux--btn,
 .scheduler-aside__head .rux--btn,
-.scheduler-departures__tools .rux--btn { border-radius: 0; }
+.scheduler-pane-tools .rux--btn { border-radius: 0; }
 .scheduler-toolbar > .rux--btn:last-child,
 .scheduler-aside__head > .rux--btn:last-child { border-start-end-radius: var(--scheduler-inner-radius); }
 
@@ -945,11 +945,11 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
   background: var(--scheduler-mark-warning);
 }
 
-/* Today in the toolbar, Sort in the rail's corner and Departures' day are the board's worded
+/* Today in the toolbar, Sort in the rail's corner and a list's dropdown are the board's worded
    ghost buttons, and Carbon writes a ghost button's words in the link colour,
    which on the board is today's. They take the text colour their icon
    neighbours draw in. */
-:is(.scheduler-toolbar, .scheduler-avail__days, .scheduler-departures__tools) .rux--btn--ghost:not(.rux--btn--icon-only) { color: var(--rux-text-primary); }
+:is(.scheduler-toolbar, .scheduler-avail__days, .scheduler-pane-tools) .rux--btn--ghost:not(.rux--btn--icon-only) { color: var(--rux-text-primary); }
 
 /* Carbon spaces a checkbox for a single column: the first after a label
    rises 2px and the rest hang 6px margins. In a record page's three-column

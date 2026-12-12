@@ -16,7 +16,7 @@
    it in the bank and Release lets a bank's go. With ⌘, Ctrl or Shift a
    click chooses several, which move together. A box's options choose all
    of it, rename it and swap it whole with the other box shown; a bank's
-   rename or delete it, and the Banks head adds one. Find looks through
+   rename or delete it, and New bank, in the banks menu, adds one. Find looks through
    every save and bank by name or move. A party is a list of six, so one
    put in goes to its end, and it keeps a Pokémon that is not an egg.
    Edit, in the right pane, turns a save's Pokémon's facts into fields,
@@ -25,7 +25,7 @@
    event gift, a Showdown set or a Pokémon file, and the pane copies a
    Pokémon's set or keeps it as a file.
    A living dex is a bank with a slot for each Pokémon its generation and
-   four switches ask for, made from the Banks head's add. A Pokémon let go
+   four switches ask for, made from New bank. A Pokémon let go
    anywhere in it goes to its own slot, and is refused where that slot is
    taken; an empty slot shows the Pokémon it waits for, greyed, and the
    pane says where the account's games give it. Its switches are changed

@@ -15,7 +15,7 @@
    How to play. `installed` says the page was opened from a home screen
    icon and `iphone` that the phone is one, and `fresh` loads a page again
    after a minute away. The pages add their own behaviour in puzzles.js, category.js,
-   play.js, make.js and manage.js.
+   play.js, me.js, friends.js, players.js, create.js, game.js and make.js.
    ========================================================================== */
 (() => {
   'use strict';
@@ -1120,8 +1120,7 @@
      loads; `how()` returns it. Anything carrying data-rux-open="pixels-how"
      opens it, as the row in Me's list does, and Design's script closes it.
      Closing it is kept in this browser under `pixels-how`, and `how.seen()`
-     says so, which is how play.js opens it unasked only for someone who has
-     never read it. */
+     says so; no page asks it yet. */
   const HOW = 'pixels-how';
   const how = () => {
     const modal = document.getElementById(HOW);

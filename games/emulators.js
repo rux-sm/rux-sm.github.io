@@ -3,7 +3,7 @@
    --------------------------------------------------------------------------
    One profile per emulator, from emulators.json, each a fold with the same
    parts in the same order: the systems it plays; the version Supabase
-   holds, the newest its project has out as Update last asked, and each
+   holds, the newest its project has out as the home server last asked it, and each
    Mac's, with Install where this Mac lacks that version, which Rux Emu
    Helper does from Supabase, and Remove where this Mac has it, which keeps
    its saves and settings in Supabase and moves it to the Trash; each file it needs and whether Supabase holds it; every kind of file it writes, where that sits on a Mac, the
@@ -15,7 +15,7 @@
    preferred set taken: what is here is backed up first, and the settings
    Emu manages are written over what arrives.
    A profile is addressed as #<name>, as Status links to it, and opens there.
-   Each Mac is as Update last saved it, and this one live from Rux Emu
+   Each Mac is as its Status page last saved it, and this one live from Rux Emu
    Helper when it runs here. A version is the one the helper's receipt names
    where it installed the app, else the app's own, which three do not say. Whether each Mac's saves are where they should
    be is the Status page's.
@@ -402,7 +402,7 @@
   function profile({ name, rule, systems, why, saves, needs, on, installs = true }, { macs, drive, files }) {
     const installer = R.installerOf(files, name);
     const kept = R.keptVersion(installer);
-    // The newest its project has out, as Update last asked; a rolling build's is never a to-do.
+    // The newest its project has out, as the home server asked it last night; a rolling build's is never a to-do.
     const out = drive?.newest?.[name] ? R.plainVersion(drive.newest[name]) : null;
     const newer = out && kept && out !== kept && !rule.feed?.rolling;
     const says = rule.reportsVersion !== false;

@@ -21,14 +21,14 @@
    a saved puzzle keeps the size it has. Exit, the bar's first key,
    goes back to Create, to the view and the rift it came from; a new
    picture and an edit are kept as drafts, so nothing is lost by it.
-   PICTURE, beside Size, draws the board from a picture, as picture.js says.
+   FROM A PICTURE, beside Size, draws the board from a picture, as picture.js says.
 
    SAVE asks where the puzzle goes, once the picture is solvable and named:
-   No category yet, which keeps it in Unsorted, where no player is sent it;
-   one of the categories on the front page, whatever its boards' size, listed by name with how
-   many of its fifteen are on; New category, which starts one after them, asks
+   No rift yet, which keeps it in Unsorted, where no player is sent it;
+   one of the rifts on the front page, whatever its boards' size, listed by name with how
+   many of its fifteen are on; New rift…, which starts one after them, asks
    for its name, and is hidden from the players until Game's
-   switch publishes it; or Puzzle of the day, which asks for the day. A day's puzzle sits in no category; a
+   switch publishes it; or Puzzle of the day…, which asks for the day. A day's puzzle sits in no rift; a
    day takes one puzzle, and after one is saved the day moves on by one. A
    puzzle saved into a category with fifteen on is saved off, for Game's
    switch to turn on. The rift last saved to is chosen first.
@@ -50,7 +50,7 @@
    make.html?me draws the player's own picture, for any player: the board is
    15 squares a side and starts as the picture they have, or the one made
    from their username. It has no name, no rift and no check, since it is no
-   puzzle; Save keeps it and Back leaves, both for Me.
+   puzzle; Save keeps it and Exit leaves, both for Me.
 
    make.html?wear=helmet draws on the helmet of the owner's character, once
    five sprites have earned it. The board is the whole character, 15 squares

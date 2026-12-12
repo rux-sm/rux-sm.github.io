@@ -26,11 +26,11 @@
    says only what is wrong, each opening Status: a helper to update, little room
    left, no library or a late scan; while a move runs it names it, and after one it
    says what it did. Each move makes a small sound, made here with no sound
-   files, which Sound, in the console's settings, turns off, remembered in this browser.
+   files, which Sound, in Game settings, turns off, remembered in this browser.
 
    Save says which card the game will play, from carry.js; its list is the
    game's cards and Start a new save where the console's cards can move.
-   The controller tile says each controller connected, as Chrome's Gamepad
+   Controllers says each controller connected, as Chrome's Gamepad
    API has it, and where its buttons are set.
 
    Play, the one way a game starts, lifts its cover into its tile as it
@@ -176,7 +176,7 @@
   const useOf = (svg, id) => { const use = document.createElementNS(SVG, 'use'); use.setAttribute('href', `#${id}`); svg.append(use); return svg; };
   // SOUND, made in the browser: a click to pick up, a thud to put down, a
   // thunk and a rising tone to set up, a chime when something is done, a
-  // jingle to play and a buzz for no. Sound, in the bar, turns it off.
+  // jingle to play and a buzz for no. Sound, in Game settings, turns it off.
   const KEPT = 'emu-sound';
   let loud = true;
   try { loud = localStorage.getItem(KEPT) !== 'off'; } catch { /* a browser that keeps nothing starts with sound */ }

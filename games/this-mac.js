@@ -10,7 +10,7 @@
    Remove from this Mac stands, which takes the game's files and leaves its
    saves. Where the helper is
    not running it offers to start it. A game played is marked with when,
-   for Recently played. `onChanged` is told when what this Mac holds, or
+   for Last played. `onChanged` is told when what this Mac holds, or
    whether the helper runs, has changed. `play` is Play itself, the Library's
    own where the panel is given one, so a game starts one way there.
    ========================================================================== */

@@ -158,7 +158,7 @@
   }
 
   for (const id of ['games-filter-system', 'games-filter-status']) $(id).addEventListener('change', render);
-  // The view is in the address, so the Library's link and Back both reach it.
+  // The view is in the address, so a link to #on-this-mac and Back both reach it.
   $('games-where').addEventListener('rux:content-switcher-selected', e => {
     where = e.detail.option.dataset.where;
     history.replaceState(null, '', where === 'mac' ? '#on-this-mac' : location.pathname + location.search);

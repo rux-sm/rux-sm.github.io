@@ -35,7 +35,7 @@
       if (!systems.has(system)) continue;
       for (const need of R.needsOf(system, emu, bios).filter(x => !x.ok && !x.optional)) {
         groups.get('bios').push({ title: need.label, system,
-          words: need.wrong ? `${emu.emulator} needs it, and the file named so is not the right one` : `${emu.emulator} needs it: put it in the drive's bios/${system}/, and Update`,
+          words: need.wrong ? `${emu.emulator} needs it, and the file named so is not the right one` : `${emu.emulator} needs it: put it in the drive's bios/${system}/, and the nightly scan takes it in`,
           href: 'emulators.html' });
       }
     }

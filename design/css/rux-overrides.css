@@ -976,7 +976,10 @@ a.rux--header__name,
 :where([data-theme]) :is(.rux--side-nav--ux, .rux--side-nav__overlay, .rux--header-panel, .rux--side-panel) {
   inset-block-start: var(--frame-header, 3rem);
 }
-:where([data-theme]) :is(.rux--header ~ .rux--side-nav, .rux--side-panel) {
+:where([data-theme]) .rux--header ~ .rux--side-nav {
+  block-size: calc(100% - var(--frame-header, 3rem));
+}
+:where([data-theme]) .rux--side-panel {
   block-size: calc(100% - var(--frame-header, 3rem));
 }
 :where([data-theme]) .rux--header ~ .rux--side-nav {

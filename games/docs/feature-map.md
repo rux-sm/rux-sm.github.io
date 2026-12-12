@@ -1,0 +1,97 @@
+---
+type: reference
+---
+
+# Feature map
+
+Where each Games feature is on screen, how to reach it, what it needs
+first and which files own it, named as the screen names it. What the
+features do is `../README.md` and the other documents here; how to check a
+page without saving is `../../docs/checking-in-a-browser.md`.
+
+**Every page needs a log-in;** rux's Chrome on :8641 has one. **The
+helper decides most of the Library.** Rux Emu Helper answers on
+127.0.0.1:47647, only to ruxio.net and :8641, and a page asks it only on a
+Mac with no touch screen (`helper.js`, `this-mac.js`). With no helper, or
+on a phone or iPad, the Library is the consoles, the wall and the side
+panel; the strip, the game's pane, the foot bar, the game menu, drag,
+gamepad and sound are gone. *Owner* is an account flag
+(`app_metadata.owner`); Problems, Favorite, Finished, patches and the
+emulators' choices are the owner's. Files are in `games/`.
+
+## Pages
+
+The ☰ side nav holds the pages in this order; the header holds Search
+games (⌘K) on every page.
+
+| Nav label | Page | Reads | Files |
+| :--- | :--- | :--- | :--- |
+| Library | `index.html` | `?game=<system>/<title>`, `&details` | `library.js`, `game-panel.js` |
+| Pokémon | `pokemon/index.html` | — | `pokemon/app.js`, `pokemon/data.js` |
+| Collection | `collection.html` | `#on-this-mac` | `collection.js` |
+| Problems | `problems.html` | the owner's; hidden from the nav for anyone else | `problems.js` |
+| Status | `status.html` | — | `status.js`, `helper.js` |
+| Saves | `saves.html` | `?save=<system>/<name>` | `saves.js` |
+| Emulators | `emulators.html` | `#<emulator>` | `emulators.js` |
+
+## The Library
+
+| Feature | Where | Needs | Files |
+| :--- | :--- | :--- | :--- |
+| Consoles, Handhelds | the left pane; a faded one is not set up | — | `library.js` |
+| Playlists, New playlist | the left pane | adding a game is the game menu's | `library.js` |
+| Show: All, Installed, Favorites | the wall's head | Installed needs the helper | `library.js` |
+| Sort | the wall's head: A to Z, Last played, Most played, Year, Playlist order | — | `library.js` |
+| Set up the console | the wall's head | the helper; a console not set up | `library.js`, `this-mac.js` |
+| The console's ⋮ | the wall's head: its emulator's settings, its own saves, Remove from this Mac | the helper | `library.js` |
+| The playlist's ⋮ | Rename, words, picture, Delete | a playlist chosen | `library.js` |
+| Play next | the wall's head | a playlist and the helper | `library.js` |
+| A cover | press to choose it, or open the side panel without a helper; right-click for the game menu | the menu needs the helper | `library.js` |
+| Drag a cover | onto its console to play or download, or within a playlist to order it | the helper; a mouse | `library.js` |
+| The game's pane | right: Favorite, art and clip, About, More | the helper | `library.js` |
+| The strip | over the game's pane: Update the helper, Needs sync, Home server not answering | the helper | `library.js`, `helper.js` |
+| Play, Download | the foot bar's main button | the helper; a sign-in to download | `library.js`, `this-mac.js` |
+| Controllers | the foot bar; a row opens the controller map | the helper; a pad button pressed; setup needs helper 37 | `library.js`, `pads.js`, `gamepad.js` |
+| Saves | the foot bar: put one in, Start a new save, Add a save from a file, a save's ⋮ | the helper; a console whose saves can move | `library.js`, `saves-rules.js` |
+| Manual | the foot bar | a game with a manual | `library.js` |
+| Game settings ⋮ | the foot bar: patches, Favorite, Finished, About this copy, In a playlist, Sound, Full screen, Remove from this Mac | patches, Favorite, Finished and Full screen are the owner's | `library.js`, `patches.js` |
+| Game's pane | the foot bar's last button | — | `library.js` |
+| Side panel | a cover without a helper, More, About this copy, or `?game=&details` | Your notes are the owner's | `game-panel.js` |
+| Starting checklist | after Play: controllers, saves, setup, opening | the helper | `library.js`, `this-mac.js` |
+
+Arrow keys move over the covers and Enter plays; a gamepad's stick and A
+do the same while a game is chosen and the helper runs.
+
+## The other pages
+
+| Feature | Where | Needs | Files |
+| :--- | :--- | :--- | :--- |
+| All games, On this Mac | Collection's switcher | a helper that keeps a library | `collection.js` |
+| Filters and the table | Collection; a list under about 42rem | — | `collection.js` |
+| A row's panel | Collection, Saves, Problems | — | `game-panel.js` |
+| Copies, Restore, Note | Saves → a save | — | `saves.js` |
+| Set up this Mac | Status | the helper, and something to set up | `status.js` |
+| Rux Emu Helper: Download, Update, Copy install line | Status → The collection | — | `status.js`, `helper.js` |
+| Other Macs | Status, the fold at the foot | — | `status.js` |
+| Install, Remove from this Mac | Emulators → an emulator → Version | the helper | `emulators.js` |
+| Choices, Back up this Mac, Take preferred | Emulators → an emulator → Settings | choices are the owner's; backups need the helper | `emulators.js`, `carry.js` |
+
+## Pokémon
+
+| Feature | Where | Needs | Files |
+| :--- | :--- | :--- | :--- |
+| Pick a save | the foot bar's save picker | a Pokémon save carried | `pokemon/app.js` |
+| Save box, Field, Bank | three panes: Box before and after, Go to a box, each ⋮ | — | `pokemon/app.js` |
+| Move, Put in the field, Trade, Duplicate into the bank, Release, Find | the foot bar | a Pokémon chosen | `pokemon/app.js` |
+| A Pokémon's pane | Learn a move, Edit, Copy Showdown set, Save as a file | Edit only on a save's Pokémon | `pokemon/app.js` |
+| Save | the foot bar | the game's emulator quit | `pokemon/app.js`, `pokemon/data.js` |
+
+Pokémon drag with the pointer; ⌘, Ctrl or Shift and a press choose several.
+
+## Settings kept in the browser and the account
+
+In the browser: `emu-sound`, `emu-game-pane` and the skeleton's
+`emu-box`, `emu-lists` and `emu-about`. In the account, so on every Mac:
+Full screen, each emulator's choices and each game's patches. A test never
+changes these, and never presses Play, Download, Remove or Save: each one
+acts on this Mac or on the collection.

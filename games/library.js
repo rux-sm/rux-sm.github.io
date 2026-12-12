@@ -1454,12 +1454,16 @@
   let reading = 0;
   const states = n => (n ? `${n} save ${n === 1 ? 'state' : 'states'}` : '');
   // When a save was last played, to the minute, so two saves of one day
-  // are told apart; the year only where it is not this one.
+  // are told apart; the year only where it is not this one. The date and
+  // the time each hold together, so a narrow row breaks the line only after
+  // the date's comma.
+  const whole = text => text.replace(/\s/g, '\u00a0');
   const minute = iso => {
     const d = new Date(iso);
-    return d.toLocaleString('en-US', { month: 'short', day: 'numeric', ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }), hour: 'numeric', minute: '2-digit' });
+    const date = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) });
+    return `${whole(date)}, ${whole(d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }))}`;
   };
-  const savedOf = c => [c.saved ? `Played ${minute(c.saved)}` : null, states(c.states)].filter(Boolean).join(' · ');
+  const savedOf = c => [c.saved ? `Played\u00a0${minute(c.saved)}` : null, states(c.states)].filter(Boolean).join(' · ');
   const wordOf = system => emulators?.systems?.[system]?.saveWord ?? 'Save';
   const saveName = (c, all) => {
     if (c.name) return c.name;
@@ -1539,7 +1543,7 @@
     // A long note is cut to the row, and whole under the pointer.
     if (own) words.append(Object.assign(el('span', 'games-save__note', own), { title: own }));
     if (trainer) words.append(Object.assign(el('span', 'games-save__note', trainer), { title: trainer }));
-    if (note) words.append(el('span', 'games-save__note', note));
+    if (note) words.append(el('span', 'games-save__note games-save__when', note));
     return [mark, words];
   }
   function writeSave() {

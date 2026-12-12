@@ -52,9 +52,11 @@
 .games-size { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
 th.games-size .rux--table-header-label { justify-content: flex-end; }
 
-/* A phone row: the title over its system and size, the status tag beside. */
-.games-row { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--rux-spacing-05); inline-size: 100%; text-align: start; }
+/* A row: its words over their detail take the room, and what follows them,
+   a move and the status tag, stands together at the row's end. */
+.games-row { display: flex; align-items: flex-start; gap: var(--rux-spacing-05); inline-size: 100%; text-align: start; }
 .games-row__main { display: grid; min-inline-size: 0; }
+.games-row > .games-row__main { flex: 1 1 auto; }
 .games-row__sub { color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
 
 /* The side panel's facts: a label over each value. */
@@ -782,6 +784,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
   .games-foot__apart { margin-inline-start: 0; }
 }
 .games-save__note { min-inline-size: 0; overflow: hidden; color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); white-space: nowrap; text-overflow: ellipsis; }
+/* When a save was last played is what tells two saves apart, so it wraps
+   onto a second line, after the date, rather than losing its minutes. */
+.games-save__note.games-save__when { white-space: normal; }
 .games-save__rename { align-self: center; margin-inline: var(--rux-spacing-05); }
 /* A console's kind of save in pixels, two CSS pixels to one as its consoles
    are drawn, beside each save in Saves. */

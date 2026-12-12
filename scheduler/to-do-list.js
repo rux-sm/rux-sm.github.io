@@ -1,10 +1,10 @@
 /* ==========================================================================
    to-do-list.js — THE TO DO LIST, AND THE PANES OF THE BOARD'S THREE LISTS
    --------------------------------------------------------------------------
-   The board's toolbar has three buttons, the to do list, Departures and
-   Waiting, each opening its own pane left of the week. This shows and hides
-   the panes, says on each button how many are due, and fills the to do
-   list. Departures is departures-panel.js's and Waiting is waiting-list.js's.
+   The board has three lists, each opening its own pane left of the week:
+   the to do list and Departures from buttons in the toolbar, and Waiting,
+   seldom used, from a row of the toolbar's ⋮. This shows and hides the
+   panes, says on each button how many are due, and fills the to do list. Departures is departures-panel.js's and Waiting is waiting-list.js's.
    A pane stays until its button or its close shuts it, or the board closes
    it for room as the oldest panel open, and brings it back as it was once
    the panel it made room for shuts.
@@ -56,11 +56,12 @@
   const Rows = window.SchedulerToDoRows;
   const panel = document.getElementById('scheduler-to-do-panel');
   /* The three lists, each in a pane of its own: the pane, its name to the
-     board's room, its button, and its name on the button. */
+     board's room, and what opens it: a toolbar button with its name and what
+     its count is of, or Waiting's row in the ⋮, which carries no count. */
   const LISTS = {
     tasks: { pane: panel, room: 'to-do', button: document.getElementById('scheduler-tasks-toggle'), name: 'To do list', due: 'due' },
     prep: { pane: document.getElementById('scheduler-prep-panel'), room: 'prep', button: document.getElementById('scheduler-prep-toggle'), name: 'Departures', due: 'not ready' },
-    waiting: { pane: document.getElementById('scheduler-waiting-panel'), room: 'waiting', button: document.getElementById('scheduler-waiting-toggle'), name: 'Waiting', due: 'with a bus free' },
+    waiting: { pane: document.getElementById('scheduler-waiting-panel'), room: 'waiting', row: document.getElementById('scheduler-menu-waiting') },
   };
   // The lists another file draws, which this only shows and hides.
   const drawer = name => (name === 'prep' ? window.SchedulerDeparturesPanel : name === 'waiting' ? window.SchedulerWaitingList : null);
@@ -675,7 +676,6 @@
     button.title = said;
   }
   const drawPrepCount = () => drawCount('prep', window.SchedulerDeparturesPanel?.summary().due ?? 0);
-  const drawWaitingCount = () => drawCount('waiting', window.SchedulerWaitingList?.summary().due ?? 0);
 
   /* The list: one list of the rows the toolbar lists, a row being added
      first, then the groups in their order with no heading between, since
@@ -720,7 +720,6 @@
   });
 
   document.addEventListener('scheduler:departures-summary', drawPrepCount);
-  document.addEventListener('scheduler:waiting-summary', drawWaitingCount);
   // A task's trip is read by to-do-rows.js, so its words come with that reading.
   document.addEventListener('scheduler:to-do-rows', () => draw());
 
@@ -757,16 +756,18 @@
     }
     document.dispatchEvent(new CustomEvent('scheduler:to-do-pane'));
   }
-  // Shuts a pane and hands the focus back to its button.
+  // Shuts a pane and hands the focus back to its button, or Waiting's to the ⋮ that holds its row.
   function shut(name) {
     if (!shown[name]) return;
     setPane(name, false);
-    LISTS[name].button?.focus();
+    (LISTS[name].button ?? document.getElementById('scheduler-view-trigger'))?.focus();
   }
-  for (const [name, { button }] of Object.entries(LISTS)) {
+  for (const [name, { button, row }] of Object.entries(LISTS)) {
     // Departures and Waiting are lists only where their files loaded to draw them.
     if (name !== 'tasks' && !drawer(name)) continue;
+    // A button shows and hides its pane; the ⋮'s row only opens it, the pane's own × shutting it.
     button?.addEventListener('click', () => setPane(name, !shown[name]));
+    row?.addEventListener('click', () => setPane(name, true));
   }
   document.getElementById('scheduler-to-do-close')?.addEventListener('click', () => shut('tasks'));
   document.getElementById('scheduler-prep-close')?.addEventListener('click', () => shut('prep'));
@@ -792,7 +793,6 @@
     await readStaff().catch(() => {});
     await loadStored();
     drawPrepCount();
-    drawWaitingCount();
     listen();
   })();
 

@@ -56,13 +56,13 @@ pages, opened from a driver's Trips tab, are in `../share/`.
 | Today, Previous week, Next week | toolbar; T, ←/→ (Shift a week) | Today is wide screens only; the arrows hide on the compact board | `data.js` |
 | To do list | toolbar; pane on the left | — | `to-do-list.js`, `to-do-rows.js` |
 | Departures | toolbar; day menu, Not ready or All | — | `departures-panel.js`, `departures.js` |
-| Waiting | toolbar | — | `waiting-list.js`, `waiting.js` |
-| Cancelled trips | toolbar; a band under No bus | — | `data.js` |
-| Forms | toolbar; panel framing `print.html` | opens on the selected trip, else the editor's, else the list | `data.js`, `print.js` |
-| Quote calculator | toolbar; panel framing `quote.html` | filled from the selected or editor trip | `data.js`, `quote.js` |
+| Waiting | ⋮ → Waiting; pane on the left, shut by its × | — | `waiting-list.js`, `waiting.js` |
+| Cancelled trips | toolbar; ⋮ → Show cancelled trips on a phone; a band under No bus | — | `data.js` |
+| Forms | ⋮ → Forms; panel framing `print.html` | opens on the selected trip, else the editor's, else the list | `data.js`, `print.js` |
+| Quote calculator | ⋮ → Quote calculator; panel framing `quote.html` | filled from the selected or editor trip | `data.js`, `quote.js` |
 | New trip | toolbar; header on a phone | — | `data.js` |
-| More ⋮ | toolbar's end: Suggest drivers…, Print week, the bar's rows, Time at the yard, Confirmed trips in gray, Week starts, Motion, What the colours mean, Activity | the row switches hide on the compact board | `data.js`, `view.js` |
-| Drivers rail | right of the week; sort, Show the week | not on a phone | `data.js`, `driver-head.js` |
+| More ⋮ | toolbar's end: New trip and Today where the bar has no room, Waiting, Forms, Quote calculator, Suggest drivers…, Print week, What the colours mean, the bar's rows, Time at the yard, Confirmed trips in gray, Week starts, Motion, Activity | the row switches hide on the compact board | `data.js`, `view.js` |
+| Drivers rail | right of the week; sort, Show the week | not on a phone; the week, room beside the board | `data.js`, `driver-head.js` |
 
 A driver tile's right-click: Pick out trips, Send trips, Add time off…,
 Call, Text, Open driver. Dragging a name onto a bar seats the driver,

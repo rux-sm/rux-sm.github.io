@@ -34,7 +34,10 @@
    counts still stand two to a row. The viewer's size button takes it to `md`, `lg` and `xl`, since its width is
    the document's zoom: a letter page in 20rem renders 11pt text at under 6px.
    `placeRoom` in data.js prices the panels by reading these back off them, so
-   the arithmetic and the layout cannot drift. */
+   the arithmetic and the layout cannot drift. The rail's open width is a
+   sum, so it is registered as a length and reads back in pixels; the
+   others are plain lengths already. */
+@property --scheduler-rail-week-w { syntax: '<length>'; inherits: true; initial-value: 0px; }
 :root {
   /* The lists' pane, the to do list and Departures, and the Forms and Quote
      calculator panels: Carbon's `rux--side-panel--sm`. */
@@ -59,6 +62,27 @@
   --scheduler-viewer-page-w: 36rem;
   /* The trip editor. */
   --scheduler-editor-w: 22rem;
+  /* EVERY CARD STANDS 16PX FROM ITS SURFACE'S EDGES, Carbon's spacing 05:
+     the board's bus tiles and bars from the day band, the panel's side and
+     their surface's foot, and the rail's driver tiles from its sides, band
+     and foot, as the to do list's tiles stand in theirs. Two cards still
+     stand 8px apart. */
+  --scheduler-surface-inset: var(--rux-spacing-05);
+  /* EVERY TWO BARS STAND 8PX APART, Carbon's spacing 03, side by side,
+     stacked on one bus or on two buses: a bar keeps 4px clear of each edge
+     of its cell, `--scheduler-gap-clear` of its days' and
+     `--scheduler-row-clear` of its lane's, so `--scheduler-lane-gap`, two
+     of those, parts two lanes and two rows alike, and a lane is one bus
+     row's height. A mark on the rail's week stands `--scheduler-side-clear`,
+     8px, from the week's ends and from its driver's tile. No rule runs
+     between the days or the rows, so `--scheduler-gap`, what a bar's end
+     gives up at a day's edge, is that clear space alone. Set here, on the
+     root, because the panels' widths above are counted from them. */
+  --scheduler-gap-clear: var(--rux-spacing-02);
+  --scheduler-gap: var(--scheduler-gap-clear);
+  --scheduler-row-clear: var(--rux-spacing-02);
+  --scheduler-lane-gap: calc(2 * var(--scheduler-row-clear));
+  --scheduler-side-clear: var(--rux-spacing-03);
 }
 
 /* What a week counts its columns and gaps by, and so do the two bands that
@@ -140,20 +164,6 @@
      trip, so nothing about the trip caps this the way the old tab's width
      capped it at the sm height. */
   --scheduler-slot-w: var(--rux-layout-size-height-md, 2.5rem);
-  /* EVERY TWO BARS STAND 8PX APART, Carbon's spacing 03, side by side,
-     stacked on one bus or on two buses: a bar keeps 4px clear of each edge
-     of its cell, `--scheduler-gap-clear` of its days' and
-     `--scheduler-row-clear` of its lane's, so `--scheduler-lane-gap`, two
-     of those, parts two lanes and two rows alike, and a lane is one bus
-     row's height. A tile stands `--scheduler-side-clear`, 8px, from its
-     column's sides. No rule runs between the days or the rows, so
-     `--scheduler-gap`, what a bar's end gives up at a day's edge, is that
-     clear space alone. */
-  --scheduler-gap-clear: var(--rux-spacing-02);
-  --scheduler-gap: var(--scheduler-gap-clear);
-  --scheduler-row-clear: var(--rux-spacing-02);
-  --scheduler-lane-gap: calc(2 * var(--scheduler-row-clear));
-  --scheduler-side-clear: var(--rux-spacing-03);
 }
 .scheduler-week {
   position: relative;
@@ -197,43 +207,43 @@
 /* A SCROLL STOPS WHERE THE HAND LEAVES IT, with no scroll snap, which would
    take the end of every scroll for itself. Once the pane has stood still a
    while, data.js's `settleAfterRest` glides it to the nearest row under the
-   band, its card 8px from it as the first row's is, and the board to the
+   band, its card 16px from it as the first row's is, and the board to the
    nearest day at the bus column's edge as well, so no trip's first day stays
    cut by it. A row's place is its track's or its tile's top less this
-   margin, the 4px a row keeps above its card, which the grid adds again
-   under the band. A compact board pages by the browser's snap instead, as
-   its own rules below say. */
+   margin, the 16px less the 4px a row keeps above its card. A compact board
+   pages by the browser's snap instead, as its own rules below say. */
 .scheduler-week--scroll .scheduler-track,
 .scheduler-week--avail .scheduler-avail__name {
-  scroll-margin-block-start: var(--scheduler-row-clear);
+  scroll-margin-block-start: calc(var(--scheduler-surface-inset) - var(--scheduler-row-clear));
 }
 /* A mark at each day's edge, inside what scrolls, where a compact board
    under a mouse stops; it draws nothing and takes no press. */
 .scheduler-snaps { display: none; }
 .scheduler-week--scroll,
 .scheduler-band {
-  /* THE DAYS IN VIEW STAND 8PX CLEAR OF ALL FOUR EDGES, the gap between two
-     bars, when the strip stands on a day's edge: `--scheduler-edge`, a bar's own 4px
-     clear space again, is added beside the bus column and, by app.js, at
-     its right. Beside the
+  /* THE DAYS IN VIEW STAND 8PX CLEAR OF THE BUS COLUMN AND THE PANE'S RIGHT
+     EDGE, the gap between two bars, when the strip stands on a day's edge:
+     `--scheduler-edge`, a bar's own 4px clear space again, is added beside
+     the bus column and, by app.js, at its right. Beside the
      column it is the column's own width, which the head cells leave
      unpainted, so the day before shows its last 4px there: empty on the
      Mac's board, whose tiles cover a trip running on into the days in
      view, and that trip on a compact one. Under the band and at the foot
-     a row's own 4px is added to the same way, by the grid's padding. */
+     each surface's padding holds its cards 16px clear, as `.scheduler-section`
+     says. */
   --scheduler-edge: var(--scheduler-gap-clear);
-  /* A DAY ON THE STRIP IS 200PX AND THE BUS COLUMN THE TILE'S 80PX, 41px on
+  /* A DAY ON THE STRIP IS 200PX AND THE BUS COLUMN THE TILE'S 88PX, 41px on
      a compact board, whatever the window or the panels beside the week, so a
      change of width shows more of the strip or less and moves no trip. 200px
      is where nine trips in ten show every line but the update whole, and a
      wider day shows few more. The
-     tile's 80px is its card's 8px clear of the panel's side, the card's 8px
-     inset either side and the 56px between, the least that holds a number,
-     8px and its alert; its other side stands on the edge, so the card is
-     8px from the first day's bars as two bars are. It has no rule beside
-     it, as a compact board's has. */
+     tile's 88px is its card's 16px clear of the panel's side and the card's
+     72px: its 8px inset either side and the 56px between, the least that
+     holds a number, 8px and its alert. Its other side stands on the edge,
+     so the card is 8px from the first day's bars as two bars are. It has
+     no rule beside it, as a compact board's has. */
   --scheduler-strip-day: 200px;
-  --scheduler-tile-head: calc(var(--rux-spacing-10) + var(--rux-spacing-05));
+  --scheduler-tile-head: calc(var(--scheduler-surface-inset) + var(--rux-spacing-10) + var(--rux-spacing-03));
   --scheduler-day-w: var(--scheduler-strip-day);
   --scheduler-day-track: var(--scheduler-day-w);
   --scheduler-head-w: calc(var(--scheduler-head-min) + var(--scheduler-edge));
@@ -244,9 +254,9 @@
   --scheduler-week-min: calc(var(--scheduler-tile-head) + 2 * var(--scheduler-edge) + 3 * var(--scheduler-strip-day));
 }
 @property --scheduler-week-min { syntax: '<length>'; inherits: false; initial-value: 0px; }
-/* A revealed bar stands 8px below the band, as the first row's does. */
+/* A revealed bar stands 16px below the band, as the first row's does. */
 .scheduler-week--scroll .scheduler-track > .scheduler-bar:not([data-folded]) {
-  scroll-margin-block-start: calc(2 * var(--scheduler-row-clear));
+  scroll-margin-block-start: var(--scheduler-surface-inset);
 }
 .scheduler-band > .scheduler-corner,
 .scheduler-week--scroll .scheduler-row-head { margin-inline-end: var(--scheduler-edge); }
@@ -267,28 +277,29 @@
      columns would let the bus column scroll away once the week overflows. */
   min-inline-size: min-content;
 }
-/* 4px more at the foot and under the day band, so the first and last rows'
-   cards stand 8px from the band and the foot, as two cards stand apart:
-   the grid's own padding where the band stands above the week, and the
-   band's margin where it is in the grid, on Maintenance. */
-.scheduler-grid { padding-block-end: var(--scheduler-row-clear); }
-:is(.scheduler-week--scroll, .scheduler-week--avail) > .scheduler-grid { padding-block-start: var(--scheduler-row-clear); }
-.scheduler-grid > :is(.scheduler-corner, .scheduler-days) { margin-block-end: var(--scheduler-row-clear); }
+/* 12px more at the foot and under the day band, so the first and last rows'
+   cards, 4px inside their rows, stand `--scheduler-surface-inset` from the
+   band and the foot: the grid's own padding where the band stands above the
+   week, and the band's margin where it is in the grid, on Maintenance. */
+.scheduler-grid { padding-block-end: calc(var(--scheduler-surface-inset) - var(--scheduler-row-clear)); }
+:is(.scheduler-week--scroll, .scheduler-week--avail) > .scheduler-grid { padding-block-start: calc(var(--scheduler-surface-inset) - var(--scheduler-row-clear)); }
+.scheduler-grid > :is(.scheduler-corner, .scheduler-days) { margin-block-end: calc(var(--scheduler-surface-inset) - var(--scheduler-row-clear)); }
 .scheduler-row { display: contents; }
 /* A SURFACE FOR EACH KIND OF ROW, 16PX APART: each vehicle type's rows, the
    partners' and No bus's stand on a surface of their own, with the page
    showing between them, so the coaches' block is the office's coaches and
    nothing else. A section
    takes the grid's columns as a subgrid, so its rows share them as before,
-   and keeps the 4px above its first row and under its last that the grid
-   kept, so a card stands 8px from its surface's edge. One with no row open
-   has no surface and no gap. Every one is the week's own surface, with no
-   line round them: the gap alone sets them apart. */
+   and keeps the 12px above its first row and under its last that the grid
+   kept, so a card stands `--scheduler-surface-inset` from its surface's
+   edge. One with no row open has no surface and no gap. Every one is the
+   week's own surface, with no line round them: the gap alone sets them
+   apart. */
 .scheduler-section {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: subgrid;
-  padding-block: var(--scheduler-row-clear);
+  padding-block: calc(var(--scheduler-surface-inset) - var(--scheduler-row-clear));
   background: var(--rux-layer);
 }
 .scheduler-section + .scheduler-section { margin-block-start: var(--rux-spacing-05); }
@@ -773,7 +784,7 @@ button.scheduler-row-head__num::after {
 .scheduler-row-head__oos { color: var(--rux-support-warning); display: inline-flex; }
 /* The papers' mark in the bus head's readings' warning and error inks, as a
    driver's mark in the roster. */
-.scheduler-row-head__papers { color: var(--scheduler-head-low); display: inline-flex; }
+.scheduler-row-head__papers { color: var(--scheduler-mark-warning); display: inline-flex; }
 .scheduler-row-head__papers[data-tone="error"] { color: var(--scheduler-head-critical); }
 /* The compact board's one dot, drawn only there. */
 .scheduler-row-head__dot { display: none; box-sizing: border-box; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--rux-icon-secondary); }
@@ -999,15 +1010,15 @@ button.scheduler-row-head__num:focus { outline: none; }
     var(--scheduler-row-h);
   align-content: start;
   justify-items: start;
-  padding-inline: calc(var(--scheduler-side-clear) + var(--scheduler-bar-pad-inline)) var(--scheduler-bar-pad-inline);
+  padding-inline: calc(var(--scheduler-surface-inset) + var(--scheduler-bar-pad-inline)) var(--scheduler-bar-pad-inline);
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head :is(.scheduler-row-head__body, .scheduler-row-head__gauges) { display: contents; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head > *,
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head :is(.scheduler-row-head__gauges, .scheduler-row-head__body) > * { grid-column: 1; }
 /* THE BUS IS A TILE AS A TRIP IS A BAR: a card of the second layer the bar's
    size and place, as tall as the bar and level with it, 8px from the next
-   bus's tile, the panel's side and the first day's bars, as a bar is from
-   the next bar,
+   bus's tile and the first day's bars, as a bar is from the next bar, 16px
+   from the panel's side, as every card is from its surface's edge,
    and the bar's corners, so the bus and its trips read as one kind of
    thing across the row. A partner's row, No bus and Cancelled have the
    same card, Cancelled's empty, since the band over it names it.
@@ -1017,7 +1028,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   position: absolute;
   z-index: -1;
   inset-block-start: var(--scheduler-row-clear);
-  inset-inline: var(--scheduler-side-clear) 0;
+  inset-inline: var(--scheduler-surface-inset) 0;
   block-size: var(--scheduler-bar-h);
   border-radius: var(--frame-radius-item, 0);
   background: var(--scheduler-tile-state, var(--scheduler-tile-fill));
@@ -1083,7 +1094,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   flex: none;
   /* With the line's own 4px gap, 8px after the number. */
   margin-inline-start: var(--rux-spacing-02);
-  color: var(--scheduler-head-low);
+  color: var(--scheduler-mark-warning);
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head:has(.scheduler-row-head__kit > [data-tone="error"]) .scheduler-row-head__alert { color: var(--scheduler-head-critical); }
 .scheduler-row-head__alert > [data-tone="error"],
@@ -3691,9 +3702,6 @@ button.scheduler-row-head__num:focus { outline: none; }
   letter-spacing: inherit;
   letter-spacing: inherit;
   cursor: pointer;
-  /* Its glyph at the far end, as a date field's is, so the chevron holds
-     still while the month beside it changes. */
-  justify-content: space-between;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -3725,8 +3733,8 @@ button.scheduler-row-head__num:focus { outline: none; }
   z-index: 100000;
 }
 /* The calendar the trip editor's date fields carry, because a calendar is
-   what the press opens, and the lists' chevrons. Each is a `<use>` from the
-   inlined sprite, like every glyph here. */
+   what the press opens, a `<use>` from the inlined sprite, like every glyph
+   here. */
 .scheduler-weekbtn__icon { flex: 0 0 auto; }
 /* The month's two names, in full and short. Where the toolbar is too narrow
    the short one shows, and the full one stays for a screen reader, which the
@@ -3734,18 +3742,24 @@ button.scheduler-row-head__num:focus { outline: none; }
    stacked in it, written in the page and again by data.js's
    `sizeMonthNames` for the year in view, all hidden but the one in view,
    so the cell is its widest month's width, and a screen reader hears only
-   the one shown. Each name sits at the cell's start, after the button's
-   inset, as a field's value does, where a button would centre it. */
+   the one shown. Each name is centred in the cell, as a button's label is,
+   so a short month stands where a long one does. */
 .scheduler-weekbtn__long,
-.scheduler-weekbtn__short { display: grid; justify-items: start; }
+.scheduler-weekbtn__short { display: grid; justify-items: center; }
 .scheduler-weekbtn__name { grid-area: 1 / 1; }
 .scheduler-weekbtn__sizer { visibility: hidden; }
 .scheduler-weekbtn__short { display: none; }
+/* The long name is never narrower than the month list's widest row less
+   the button's insets, which data.js measures as `--scheduler-month-list`,
+   so the list hangs from the button at its width. The short name is the
+   narrow toolbar's, a phone's among them, where the list grows past it
+   instead. */
+.scheduler-weekbtn--month .scheduler-weekbtn__long { min-inline-size: calc(var(--scheduler-month-list, 0px) - 2 * var(--scheduler-weekbtn-inset)); }
 /* 41rem is where the room runs out in Carbon's own themes, whose buttons
    touch: there the week takes 220px, the controls after it 350px, and New
    trip and the ⋮ 80px, 651px in all. A theme with larger buttons or gaps
-   between them needs up to 780px, and scrolls its row of controls by the
-   difference rather than have a width of its own to keep.
+   between them needs up to 780px, and its toolbar turns tight sooner, as
+   data.js's `fitToolbar` measures, rather than have a width of its own here.
    Below it the month is as wide as its short name. The toolbar is asked, not
    the window, because the roster and the editor beside the schedule are
    what take the room and a window's width cannot see them. */
@@ -3770,12 +3784,14 @@ button.scheduler-row-head__num:focus { outline: none; }
    hidden from a screen reader. A press on it is the button's.
 
    ITS PEEK. The dial's box runs past the name over the calendar's button
-   before it, `--scheduler-dial-before`, and past the chevron over the
-   control after it, `--scheduler-dial-after`, which data.js's `fitPeek`
+   before it, `--scheduler-dial-before`, and over the control after it,
+   `--scheduler-dial-after`, which data.js's `fitPeek`
    measures, with the name's cell its snap port, and is
    clipped to the name until a hand turns it: then data.js's `data-peek`
    opens the clip to the whole box over a surface like a menu's, so the
    months either side show, and shuts it once the dial has rested. The
+   button's own box is the dial's slot, on Carbon's selected layer, so the
+   month that lands in it is plainly the one picked. The
    surface and the clip stand over the toolbar, so nothing beside the
    button moves. Shut, it is clipped at the name's edges, where a fade
    would show the next month's first letter; open, each end fades out. Opening is Carbon's small expansion,
@@ -3789,7 +3805,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   --scheduler-dial-after: var(--rux-spacing-07);
   /* From the name's cell to each end of the dial's box. */
   --scheduler-dial-start: calc(var(--scheduler-weekbtn-inset) + var(--scheduler-dial-before));
-  --scheduler-dial-end: calc(var(--scheduler-weekbtn-gap) + 1rem + var(--scheduler-weekbtn-inset) + var(--scheduler-dial-after));
+  --scheduler-dial-end: calc(var(--scheduler-weekbtn-inset) + var(--scheduler-dial-after));
 }
 /* The compact board has no calendar's button before the month. */
 .scheduler-page[data-board="compact"] .scheduler-weekbtn--month { --scheduler-dial-before: 0px; }
@@ -3800,7 +3816,10 @@ button.scheduler-row-head__num:focus { outline: none; }
   position: absolute;
   inset-block: 0;
   inset-inline: calc(-1 * var(--scheduler-dial-before)) calc(-1 * var(--scheduler-dial-after));
-  background: var(--rux-layer);
+  background:
+    linear-gradient(var(--rux-layer-selected), var(--rux-layer-selected))
+      var(--scheduler-dial-before) 0 / calc(100% - var(--scheduler-dial-before) - var(--scheduler-dial-after)) 100% no-repeat,
+    var(--rux-layer);
   box-shadow: 0 2px 6px var(--rux-shadow);
   pointer-events: none;
   opacity: 0;
@@ -3845,7 +3864,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   scroll-snap-align: start;
   scroll-snap-stop: always;
   overflow: hidden;
-  text-align: start;
+  text-align: center;
 }
 @media (prefers-reduced-motion: no-preference) {
   .scheduler-page:not([data-motion="off"]) .scheduler-monthdial {
@@ -3887,16 +3906,14 @@ button.scheduler-row-head__num:focus { outline: none; }
     .scheduler-page:not([data-motion="off"]) .scheduler-monthdial__month > * { animation-name: scheduler-dial-falloff-scaled; }
   }
 }
-/* Each month's two names follow the button's: the long one, the short where
-   the toolbar is narrow, and the long again on the compact board. */
+/* Each month's two names follow the button's: the long one, and the short
+   where the toolbar is narrow. */
 .scheduler-monthdial__long { display: inline-block; }
 .scheduler-monthdial__short { display: none; }
 @container scheduler-toolbar (max-width: 41rem) {
   .scheduler-monthdial__short { display: inline-block; }
   .scheduler-monthdial__long { display: none; }
 }
-.scheduler-page[data-board="compact"] .scheduler-monthdial__short { display: none; }
-.scheduler-page[data-board="compact"] .scheduler-monthdial__long { display: inline-block; }
 /* Everything before this sits left, everything after it right. */
 .scheduler-toolbar__spacer { flex: 1; }
 /* The controls between the week and the menu, as one row: the toolbar's own
@@ -4466,7 +4483,8 @@ button.scheduler-row-head__num:focus { outline: none; }
   --scheduler-head-w: calc(var(--scheduler-rail-w) - var(--scheduler-side-clear) - 2 * var(--frame-edge-surface-width, 0px));
 }
 .scheduler-aside[data-week] .scheduler-avail__name { padding-inline-end: var(--scheduler-bar-pad-inline); }
-.scheduler-aside[data-week] .scheduler-avail__name::before { inset-inline-end: 0; }
+.scheduler-aside[data-week] .scheduler-avail__name::before,
+.scheduler-aside[data-week] .scheduler-avail__meter { inset-inline-end: 0; }
 .scheduler-aside .scheduler-week--avail {
   /* Takes what the head leaves of the height app.js gives the aside: a short
      list leaves the rest of the card empty, and a long one scrolls in it. `max-block-size: none` lifts the base `.scheduler-week`
@@ -4568,17 +4586,12 @@ button.scheduler-row-head__num:focus { outline: none; }
   background: var(--scheduler-tile-state, var(--scheduler-tile-fill));
   box-shadow: inset 0 0 0 1px var(--frame-hairline, transparent);
 }
-/* In the rail the tiles stand 16px from its sides, its band and its foot,
-   as the to do list's and Departures' tiles stand in theirs, two of them 8px
-   apart as ever, and a scroll at rest leaves the top tile 16px under the
-   band too. The name keeps the bar's 8px inside its tile. */
-.scheduler-aside { --scheduler-rail-inset: var(--rux-spacing-05); }
-.scheduler-aside .scheduler-avail__grid { padding-block: calc(var(--scheduler-rail-inset) - var(--scheduler-row-clear)); }
-.scheduler-aside .scheduler-avail__name {
-  padding-inline: calc(var(--scheduler-rail-inset) + var(--scheduler-bar-pad-inline));
-  scroll-margin-block-start: calc(var(--scheduler-rail-inset) - var(--scheduler-row-clear));
-}
-.scheduler-aside .scheduler-avail__name::before { inset-inline: var(--scheduler-rail-inset); }
+/* In the rail the tiles stand `--scheduler-surface-inset` from its sides, as
+   the grid's padding holds them from its band and its foot. The name keeps
+   the bar's 8px inside its tile. */
+.scheduler-aside .scheduler-avail__name { padding-inline: calc(var(--scheduler-surface-inset) + var(--scheduler-bar-pad-inline)); }
+.scheduler-aside .scheduler-avail__name::before,
+.scheduler-aside .scheduler-avail__meter { inset-inline: var(--scheduler-surface-inset); }
 .scheduler-avail__who {
   flex: 1 1 auto;
   min-inline-size: 0;
@@ -4613,7 +4626,8 @@ button.scheduler-row-head__num:focus { outline: none; }
    second layer's subtle border, and Carbon's selected one on a selected
    card, where the plain one is the card's own grey. It is a box the card's size and place whose
    background is the line, so the card's corners clip it, and presses go
-   through it to the card. */
+   through it to the card; wherever the card's sides are set, in the rail
+   and in its week, the line is named beside it so the two never part. */
 .scheduler-avail__meter {
   --scheduler-meter-ink: var(--scheduler-mark-success);
   --scheduler-meter-track: var(--rux-border-subtle-02);
@@ -4649,7 +4663,7 @@ button.scheduler-row-head__num:focus { outline: none; }
    bar's marks stand from its words: its own 4px and 4px the name keeps
    while the tile has an icon at all. */
 .scheduler-avail__name:has(> .scheduler-avail__doing:not([hidden]), > .scheduler-avail__mark:not([hidden])) > .scheduler-avail__who { margin-inline-end: var(--rux-spacing-02); }
-.scheduler-avail__mark { color: var(--scheduler-head-low); }
+.scheduler-avail__mark { color: var(--scheduler-mark-warning); }
 .scheduler-avail__mark[data-tone="error"] { color: var(--scheduler-head-critical); }
 /* What they are doing: driving in the trip bar's green, amber under two
    hours as its arrow is; on or off duty in the secondary icon grey, since
@@ -5043,11 +5057,10 @@ button.scheduler-row-head__num:focus { outline: none; }
    week, so opening a panel never turns it on. */
 /* ITS TOP IS THE MONTH AND TODAY, as the iPhone's Calendar names the
    month, with no arrows, a swipe being the step: the calendar's button
-   gives way, and the month is written in full. New trip is the header's,
+   gives way, and the month takes its short name, as on any narrow toolbar,
+   so the controls beside it fit a phone. New trip is the header's,
    where a thumb finds it, beside search, which is the header's everywhere. */
 .scheduler-page[data-board="compact"] .scheduler-toolbar__range { display: none; }
-.scheduler-page[data-board="compact"] .scheduler-weekbtn__short { display: none; }
-.scheduler-page[data-board="compact"] .scheduler-weekbtn__long { position: static; inline-size: auto; block-size: auto; clip-path: none; }
 :root:not([data-scheduler-board="compact"]) .scheduler-header-phone { display: none; }
 /* UNDER THEM THE WEEK, data.js's `drawWeekStrip`: seven days sharing the
    width on the toolbar's own surface, each its weekday's letter at the
@@ -5585,8 +5598,8 @@ button.scheduler-row-head__num:focus { outline: none; }
    it the companions leave the board's row, and the week stays a week that
    scrolls sideways under its sticky bus column. */
 /* `Today` is a toolbar button where the toolbar has room for it and a menu row
-   where it has not: below md, and where the schedule is too narrow for five
-   controls beside its week, which data.js marks with `data-room="tight"`. Each
+   where it has not: below md, and where the toolbar's controls do not all fit,
+   which data.js measures and marks on the toolbar with `data-room="tight"`. Each
    hides where the other is used. `display: none`, so the hidden one leaves the
    accessibility tree too, and Carbon's own display is untouched where each is
    shown. */
@@ -5595,7 +5608,7 @@ button.scheduler-row-head__num:focus { outline: none; }
 @media (min-width: 42rem) {
   :root:not([data-scheduler-room="tight"]) .scheduler-menu-item--sm-only { display: none; }
 }
-.scheduler-page[data-room="tight"]:not([data-board="compact"]) .scheduler-toolbar__lg-only { display: none; }
+.scheduler-page:not([data-board="compact"]) .scheduler-toolbar[data-room="tight"] .scheduler-toolbar__lg-only { display: none; }
 /* On the compact board a swipe changes the week, so the two chevrons come off
    and `Today` takes their place: a gesture replaces a step, and nothing
    replaces a jump home. The two chevrons are 40px each and the `Today` button
@@ -5603,16 +5616,21 @@ button.scheduler-row-head__num:focus { outline: none; }
    place rather than two, and the menu row that stood in for it goes. */
 .scheduler-page[data-board="compact"] .scheduler-toolbar__step { display: none; }
 :root[data-scheduler-board="compact"] .scheduler-menu-item--sm-only { display: none; }
-/* New trip is the menu's first row under the tight width, where the week
+/* Cancelled trips is a row of the menu on the compact board, where a
+   phone's toolbar has no room for its button, and the button everywhere
+   else. */
+.scheduler-page[data-board="compact"] .scheduler-toolbar__cancelled { display: none; }
+:root:not([data-scheduler-board="compact"]) .scheduler-menu-item--compact-only { display: none; }
+/* New trip is the menu's first row on a tight toolbar, where the week
    label needs the 40px; on a phone's compact board it is the header's. */
-.scheduler-page[data-room="tight"] .scheduler-toolbar__new,
+.scheduler-toolbar[data-room="tight"] .scheduler-toolbar__new,
 .scheduler-page[data-board="compact"] .scheduler-toolbar__new { display: none; }
 :root:is(:not([data-scheduler-room="tight"]), [data-scheduler-board="compact"]) .scheduler-menu-item--new { display: none; }
 /* In the same state, and on the compact board, the calendar's, the month's
    and the year's buttons give up two steps of inset, as the insets come down
    from 16px to 8px and the glyph's gap from 12px to 4px, so "Nov" and "2026"
    leave a 402px phone room for Today beside them. */
-.scheduler-page:is([data-room="tight"], [data-board="compact"]) .scheduler-weekbtn {
+:is(.scheduler-toolbar[data-room="tight"], .scheduler-page[data-board="compact"]) .scheduler-weekbtn {
   --scheduler-weekbtn-inset: var(--rux-spacing-03);
   --scheduler-weekbtn-gap: var(--rux-spacing-02);
 }
@@ -7518,7 +7536,7 @@ html[data-scheduler-takeover] {
 .scheduler-departures__head > .scheduler-to-do__what { margin: 0; }
 /* What is left: a driver tile's warning and the count, or the tick of a ready leg. */
 .scheduler-departures__left { display: inline-flex; align-items: center; gap: var(--rux-spacing-02); color: var(--rux-text-primary); font-size: var(--rux-heading-compact-01-font-size); font-weight: var(--rux-heading-compact-01-font-weight); line-height: var(--rux-heading-compact-01-line-height); font-variant-numeric: tabular-nums; }
-.scheduler-departures__left > svg { flex: none; color: var(--scheduler-head-low); }
+.scheduler-departures__left > svg { flex: none; color: var(--scheduler-mark-warning); }
 .scheduler-departures__leg--ready .scheduler-departures__left > svg { color: var(--scheduler-mark-success); }
 /* Who it is for, quiet at the label size under the place, two lines cut
    short as the place is: its customer and the trip's number, then the
@@ -8057,7 +8075,7 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 .scheduler-components__views { --scheduler-live-bus: 32px; display: grid; grid-template-columns: repeat(4, 32px); gap: var(--rux-spacing-04); padding-block-start: var(--rux-spacing-03); }
 .scheduler-components__foot {
   position: absolute;
-  inset-inline: var(--scheduler-side-clear) 0;
+  inset-inline: var(--scheduler-surface-inset) 0;
   /* Line 6's top, from the head's own: the bar's clear space and padding, and five lines. */
   inset-block-start: calc(var(--scheduler-row-clear) + var(--scheduler-bar-pad-block) + 5 * var(--scheduler-row-h));
   display: flex;

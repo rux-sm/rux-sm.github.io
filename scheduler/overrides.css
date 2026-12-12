@@ -940,13 +940,14 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    not the button's corner, where Carbon puts it for the header's 48px
    actions. It stands off the glyph's upper outer corner by the same step at
    either button size, the desktop's and the phone's. It marks what is still
-   to do, so it wears a trip's alert disc's warning colour and not Carbon's
-   red, which on the board means something is wrong. */
+   to do, so it wears the warning ink of the bus head's words and not Carbon's
+   red, which on the board means something is wrong: a dot has no dark mark
+   inside it, so a light theme's needs the deep yellow to show on white. */
 .scheduler-toolbar .rux--btn > .rux--badge-indicator {
   z-index: 1;
   inset: auto auto calc(50% + var(--rux-spacing-02)) calc(50% + var(--rux-spacing-03));
   margin: 0;
-  background: var(--scheduler-mark-warning);
+  background: var(--scheduler-head-low);
 }
 
 /* Today in the toolbar, Sort in the rail's corner and a list's dropdown are the board's worded

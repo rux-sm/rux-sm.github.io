@@ -14548,10 +14548,8 @@
      of the strip's days, wide enough to read a week's bars by, which leaves
      the rail and one list or the editor beside it on a 77rem board, a
      laptop's. The board itself asks it too: one that cannot show those three
-     days is compact. A toolbar under 30rem is one `Today` will not fit in
-     beside its week's months, measured in app.css's terms. */
+     days is compact. */
   const PANELS_MAX = 2;
-  const TOOLBAR_TIGHT = 30;
   const weekMin = () => (schEl ? toPx(getComputedStyle(schEl).getPropertyValue('--scheduler-week-min')) : 0);
   const boardEl = document.querySelector('.scheduler-board');
   const frameEl = document.querySelector('.scheduler-frame');
@@ -14598,12 +14596,12 @@
      would be lost. A document panel has no way back, since what it showed was
      an errand of its own. The trip editor is the exception: it stands right
      of the week and the board never closes it. */
-  const PANEL_NAMES = { roster: 'Drivers', 'to-do': 'the to do list', prep: 'Departures', waiting: 'Waiting', forms: 'Forms', calc: 'Quote calculator', doc: 'the document', editor: 'the trip editor' };
+  const PANEL_NAMES = { roster: "the drivers' week", 'to-do': 'the to do list', prep: 'Departures', waiting: 'Waiting', forms: 'Forms', calc: 'Quote calculator', doc: 'the document', editor: 'the trip editor' };
   const panels = () => [
     /* The rail is never closed for room and is not one of the two panels
        beside the week; where room runs short its week folds first. */
     { name: 'roster', el: asideSlot, open: railShown(), rail: true,
-      width: () => panelWidth(railWeek ? '--scheduler-rail-week-w' : '--scheduler-rail-w') },
+      width: (adding, folded) => panelWidth((railWeek && !folded) || adding === 'roster' ? '--scheduler-rail-week-w' : '--scheduler-rail-w') },
     { name: 'to-do', el: toDoPane, open: !!toDoPane && !toDoPane.hidden, width: () => panelWidth('--scheduler-list-w'),
       close: () => window.SchedulerToDoList?.close('tasks'), reopen: () => window.SchedulerToDoList?.reopen('tasks') },
     { name: 'prep', el: prepPane, open: !!prepPane && !prepPane.hidden, width: () => panelWidth('--scheduler-list-w'),
@@ -14615,23 +14613,28 @@
     { name: 'editor', el: tripEl, open: !!tripEl && !tripEl.hidden, width: () => panelWidth('--scheduler-editor-w'), editor: true },
   ];
 
-  // The room the open panels ask for, `adding` among them, against the board's width.
-  function overRoom(adding = null) {
+  /* The room the open panels ask for, `adding` among them, against the
+     board's width; with `keeps`, only the panels it keeps are counted, and
+     the rail's week as folded, since it folds before any panel closes.
+     `adding` the roster is its week opening, priced open. */
+  function overRoom(adding = null, keeps = null) {
     const board = boardEl?.getBoundingClientRect().width ?? 0;
     if (!board) return false;
-    const open = panels().filter(p => p.open || p.name === adding);
+    const open = panels().filter(p => (p.open || p.name === adding) && (!keeps || keeps(p)));
     if (matchMedia('(max-width: 41.98rem)').matches) return open.length > 1;
     if (open.filter(p => !p.rail).length > PANELS_MAX) return true;
     const gap = parseFloat(getComputedStyle(boardEl).columnGap) || 0;
-    return open.reduce((sum, p) => sum + p.width(), 0) + open.length * gap + weekMin() > board;
+    return open.reduce((sum, p) => sum + p.width(adding, !!keeps), 0) + open.length * gap + weekMin() > board;
   }
   /* Beside the editor one panel stays, over the week, from md up: `adding`,
      or for the editor itself the newest open. The rail is not counted. */
   const besideEditor = adding => !matchMedia('(max-width: 41.98rem)').matches
     && (adding === 'editor' || panels().find(p => p.editor)?.open)
     && panels().filter(p => (p.open || p.name === adding) && !p.editor && !p.rail).length <= 1;
-  // Whether `adding` can open with nothing else closing for it.
-  const hasRoomFor = adding => !overRoom(adding) || besideEditor(adding);
+  /* Whether `adding` can open with nothing else closing for it. The rail's
+     week is not a panel that may stand over the week beside the editor, so
+     it opens only where it fits. */
+  const hasRoomFor = adding => !overRoom(adding) || (adding !== 'roster' && besideEditor(adding));
   // The open list a control stands in, by name, or none.
   const listOf = el => (el?.isConnected ? panels().find(p => p.reopen && p.open && p.el?.contains(el))?.name ?? null : null);
 
@@ -14643,12 +14646,20 @@
      the week, the oldest panel closes, then the next, until the new one fits.
      One holding typed input asks first and stays on a no. The editor is never
      closed for room: where it is what stands in the way, the new panel does
-     not open and the board says why. The editor itself always opens. Below md
-     one panel is open at a time, so opening one closes the one open. It
-     answers whether the new panel may open. */
+     not open and the board says why. Where it would not fit even with every
+     panel that could close for it closed, none closes, and the board says the
+     window is too narrow. The editor itself always opens. Below md one panel
+     is open at a time, so opening one closes the one open. It answers
+     whether the new panel may open. */
   async function makeRoom(name, from = null) {
     placeRoom();
     replacing = null;
+    const editorOpen = panels().find(p => p.editor)?.open;
+    const mayCover = name !== 'roster' && editorOpen;
+    if (name !== 'editor' && !mayCover && overRoom(name, p => p.name === name || p.editor || p.rail)) {
+      toast('info', `No room for ${PANEL_NAMES[name]}`, 'Make the window wider.');
+      return false;
+    }
     const before = displaced;
     displaced = { by: name, closed: [], seen: false };
     // The list the panel is opened from, the one that comes back once it shuts.
@@ -14683,8 +14694,7 @@
     /* Where the editor alone stands in the way, the panel opens over the week
        beside it, which `placeRoom` lays out. A panel kept open on a no is
        named instead, since that was the answer just given. */
-    const editorOpen = panels().find(p => p.editor)?.open;
-    if (editorOpen && !kept.size) return true;
+    if (mayCover && !kept.size) return true;
     replacing = null;
     displaced = null;
     const inWay = [...kept].map(n => PANEL_NAMES[n]);
@@ -14708,9 +14718,35 @@
   }
   window.SchedulerPanels = { room: makeRoom, press: pressToggle };
 
+  /* THE TOOLBAR IS TIGHT where its controls do not all fit at their full
+     size: `Today` and New trip then give way to their rows in the ⋮, and the
+     week's buttons take less inset, in app.css. What fits depends on the
+     theme's buttons and the month's name as much as on the width, so it is
+     measured rather than set at a width: the toolbar is laid out loose and
+     read, then marked, in one pass, so no frame shows the loose row and the
+     decision never reads its own outcome. It runs whenever the room changes
+     and whenever a control's own size does, as a theme or a font changes it.
+     The mark is on the toolbar, so the pass restyles the toolbar alone, and
+     on the root for the ⋮'s rows, which stand outside the page. */
+  const toolbarEl = document.querySelector('.scheduler-toolbar');
+  const stripEl = document.getElementById('scheduler-toolbar-strip');
+  function fitToolbar() {
+    if (!toolbarEl || !stripEl) return;
+    toolbarEl.removeAttribute('data-room');
+    const tight = stripEl.scrollWidth > stripEl.clientWidth;
+    if (tight) toolbarEl.setAttribute('data-room', 'tight');
+    if (tight !== document.documentElement.hasAttribute('data-scheduler-room')) {
+      if (tight) document.documentElement.setAttribute('data-scheduler-room', 'tight');
+      else document.documentElement.removeAttribute('data-scheduler-room');
+    }
+  }
+  if (toolbarEl && 'ResizeObserver' in window) {
+    const sized = new ResizeObserver(() => fitToolbar());
+    for (const control of toolbarEl.querySelectorAll('button')) sized.observe(control);
+  }
+
   function placeRoom() {
     if (!boardEl || !frameEl || !pageEl) return;
-    const rem = remPx();
     const board = boardEl.getBoundingClientRect().width;
     // Nothing to measure while the board is hidden, as it is behind a notice.
     if (!board) return;
@@ -14813,12 +14849,7 @@
     // Over the week the panel gives its width up; the editor beside it keeps its own.
     const room = board - gaps - (cover ? open.find(p => p.editor).width() : front ? 0 : widths);
     frameEl.style.setProperty('--scheduler-room', `${Math.max(0, Math.round(room))}px`);
-    // Under the tight width `Today` gives way to its menu row, in app.css.
-
-    if (room < TOOLBAR_TIGHT * rem) pageEl.setAttribute('data-room', 'tight');
-    else pageEl.removeAttribute('data-room');
-    if (room < TOOLBAR_TIGHT * rem) document.documentElement.setAttribute('data-scheduler-room', 'tight');
-    else document.documentElement.removeAttribute('data-scheduler-room');
+    fitToolbar();
 
     /* Compact is the board's own answer, not a panel's: a board that cannot
        show three readable days at the strip's width shows two, which
@@ -15060,20 +15091,21 @@
   }
 
   /* Opens or shuts the rail's week for this page; `place` false is for
-     `makeRoom`, which is laying the board out already. */
+     `makeRoom`, which is laying the board out already. The rail's column
+     grows or shrinks by app.css's push, a change of width that no `hidden`
+     marks, so it is tracked here as a push, and the rail cuts its week at
+     its edge while it moves. */
   function setRailWeek(open, { place = true } = {}) {
     railWeek = open;
     if (place) placeAvailability();
     else dressRail();
+    if (asideSlot) trackPush(asideSlot);
   }
 
   // The chevron opens the week where there is room for it, as a panel opens.
   availWeekBtn?.addEventListener('click', async () => {
     if (railWeek) { setRailWeek(false); return; }
-    railWeek = true;
-    const room = await makeRoom('roster');
-    railWeek = false;
-    if (room) setRailWeek(true);
+    if (await makeRoom('roster')) setRailWeek(true);
   });
 
   /* ── View options ─────────────────────────────────────────────────────────
@@ -15127,11 +15159,17 @@
   }
 
   /* CANCELLED, the toolbar's toggle for the row of cancelled trips under No
-     bus, pressed while the row shows. Like every toggle in the bar it starts
+     bus, pressed while the row shows, and on the compact board the ⋮'s row,
+     whose words say what a press does. Like every toggle in the bar it starts
      off on each load and is not kept with the view. Turning it on reads the
      cancelled trips with the week, so the board is drawn afresh. */
   const cancelledToggle = document.getElementById('scheduler-cancelled-toggle');
-  const drawCancelledToggle = () => pressToggle(cancelledToggle, showCancelled);
+  const cancelledRow = document.getElementById('scheduler-menu-cancelled');
+  const drawCancelledToggle = () => {
+    pressToggle(cancelledToggle, showCancelled);
+    const label = cancelledRow?.querySelector('.rux--menu-item__label');
+    if (label) label.textContent = showCancelled ? 'Hide cancelled trips' : 'Show cancelled trips';
+  };
   function setShowCancelled(on) {
     showCancelled = on;
     drawCancelledToggle();
@@ -15139,6 +15177,7 @@
     show();
   }
   cancelledToggle?.addEventListener('click', () => setShowCancelled(!showCancelled));
+  cancelledRow?.addEventListener('click', () => { closeViewMenu(); setShowCancelled(!showCancelled); });
 
   const viewMenu = document.getElementById('scheduler-view-menu');
   const viewTrigger = document.getElementById('scheduler-view-trigger');
@@ -15266,7 +15305,9 @@
     trigger?.setAttribute('aria-expanded', 'false');
   });
 
-  viewMenu?.addEventListener('rux:menu-closed', () => {
+  // A submenu's closing bubbles here too, and leaves the ⋮'s menu open.
+  viewMenu?.addEventListener('rux:menu-closed', e => {
+    if (e.target !== viewMenu) return;
     viewMenu.hidden = true;
     viewTrigger?.setAttribute('aria-expanded', 'false');
   });
@@ -18112,16 +18153,10 @@
     }
     placeRoom();
     window.Rux?.schedule?.fit?.();
-    syncViewerButtons();
   }
-  /* Focus goes into the panel, onto its close, unless the panel's own
-     toolbar button opened it: a pressed button that shows and hides a pane
-     keeps the focus, as the to do list, Departures and Drivers do, so a second press
-     shuts it. Opened from a menu, a bar or a file, the focus would otherwise
-     be left on something that has gone. */
-  const focusViewer = opener => {
-    if (!opener?.hasAttribute('aria-pressed')) viewerClose?.focus();
-  };
+  /* Focus goes into the panel, onto its close: opened from a menu, a bar or
+     a file, the focus would otherwise be left on something that has gone. */
+  const focusViewer = () => viewerClose?.focus();
 
   /* What the panel was last opened on, whether a page in its frame has been
      typed into since, and the trip it shows, by id, for the head's number and
@@ -18316,7 +18351,6 @@
     viewerFrom = null;
     viewerAsked++;
     setTrip(null);
-    syncViewerButtons();
     // A fetch still running is dropped, and no PDF is held while the panel is shut.
     viewerSeq++;
     dropShown();
@@ -18428,40 +18462,29 @@
 
   const openGenerated = ({ kind, ...rest }) => (kind === 'Quote calculator' ? viewers.calc : viewers.forms).openGenerated({ kind, ...rest });
 
-  /* THE TOOLBAR'S FORMS AND CALCULATOR BUTTONS are pressed while their panel
-     is open. */
-  const formsOpen = document.getElementById('scheduler-forms-open');
-  const calcOpen = document.getElementById('scheduler-calc-open');
-  function syncViewerButtons() {
-    for (const [button, viewer] of [[formsOpen, viewers.forms], [calcOpen, viewers.calc]]) {
-      if (!button) continue;
-      pressToggle(button, !!viewer.el && !viewer.el.hidden);
-    }
-  }
-  /* Forms opens the selected trip's forms, or the trip's in the editor, and
-     with neither the forms list itself, every form blank. The calculator
-     opens filled from the selected trip, or from the editor's, as the bar
-     menu's Quote calculator does, and with neither, empty. A press on a
-     pressed one shuts its panel. */
-  // Each names the panel it opens, which is made above rather than written in the page.
-  formsOpen?.setAttribute('aria-controls', 'scheduler-forms-viewer-panel');
-  calcOpen?.setAttribute('aria-controls', 'scheduler-calc-viewer-panel');
-  formsOpen?.addEventListener('click', () => {
-    if (viewers.forms.el && !viewers.forms.el.hidden) { viewers.forms.close(); return; }
+  /* THE ⋮'S FORMS AND QUOTE CALCULATOR. Forms opens the selected trip's
+     forms, or the trip's in the editor, and with neither the forms list
+     itself, every form blank. The calculator opens filled from the selected
+     trip, or from the editor's, as the bar menu's Quote calculator does, and
+     with neither, empty. An open panel opens again on what is in focus now;
+     its own × shuts it, and the focus then goes back to the ⋮. */
+  const closeViewMenu = () => { if (viewMenu) { window.Rux?.menu?.close?.(viewMenu); viewMenu.hidden = true; } };
+  document.getElementById('scheduler-menu-forms')?.addEventListener('click', () => {
+    closeViewMenu();
     const bar = selectedBar();
-    if (bar) openForms(bar, bar.dataset.tripId, formsOpen);
-    else if (editing?.id) openForms(null, editing.id, formsOpen);
-    else openGenerated({ url: 'print.html', kind: 'Forms', note: '', opener: formsOpen });
+    if (bar) openForms(bar, bar.dataset.tripId, viewTrigger);
+    else if (editing?.id) openForms(null, editing.id, viewTrigger);
+    else openGenerated({ url: 'print.html', kind: 'Forms', note: '', opener: viewTrigger });
   });
-  calcOpen?.addEventListener('click', () => {
-    if (viewers.calc.el && !viewers.calc.el.hidden) { viewers.calc.close(); return; }
+  document.getElementById('scheduler-menu-calc')?.addEventListener('click', () => {
+    closeViewMenu();
     const id = tripInFocus();
     const bar = selectedBar();
-    if (id && editorOn(id)) openCalculator(null, calcOpen);
-    else if (id) openSavedCalculator(panelIndex.trips.get(id), bar?.dataset.tripId === id ? bar.dataset.legKey : null, calcOpen);
+    if (id && editorOn(id)) openCalculator(null, viewTrigger);
+    else if (id) openSavedCalculator(panelIndex.trips.get(id), bar?.dataset.tripId === id ? bar.dataset.legKey : null, viewTrigger);
     else {
       calcFor = null;
-      openGenerated({ url: 'quote.html', kind: 'Quote calculator', note: '', opener: calcOpen });
+      openGenerated({ url: 'quote.html', kind: 'Quote calculator', note: '', opener: viewTrigger });
     }
   });
 
@@ -20758,7 +20781,6 @@
     if (menu) { window.Rux?.menu?.close?.(menu); menu.hidden = true; }
     goToday();
   });
-  // The week on screen as the forms page's week schedule, in its own tab.
   // What the colours mean: the legend of the bus column's gauges, in a window of its own.
   document.getElementById('scheduler-menu-lights')?.addEventListener('click', () => {
     const menu = document.getElementById('scheduler-view-menu');
@@ -20766,6 +20788,7 @@
     const modal = document.getElementById('scheduler-lights-modal');
     if (modal) window.Rux?.modal?.open?.(modal);
   });
+  // The week on screen as the forms page's week schedule, in its own tab.
   document.getElementById('scheduler-menu-print-week')?.addEventListener('click', () => {
     const menu = document.getElementById('scheduler-view-menu');
     if (menu) { window.Rux?.menu?.close?.(menu); menu.hidden = true; }
@@ -21943,9 +21966,9 @@
     const cs = getComputedStyle(monthDial);
     return monthDial.getBoundingClientRect().width - parseFloat(cs.paddingInlineStart) - parseFloat(cs.paddingInlineEnd);
   };
-  /* The peek runs past the chevron over the control after the button, to
-     its far edge, so it covers that control whole rather than cutting its
-     words: Today, or the arrows where Today gives way. Measured whenever
+  /* The peek runs over the control after the button, to its far edge, so
+     it covers that control whole rather than cutting its words: Today, or
+     the arrows where Today gives way. Measured whenever
      the toolbar changes width, never while the dial turns. */
   function fitPeek() {
     const strip = document.getElementById('scheduler-toolbar-strip');
@@ -22154,6 +22177,32 @@
       }
       return items;
     };
+    /* The list hangs from the button at the button's width, as Carbon's
+       dropdown does from its field: the button's long name is never
+       narrower than the list's widest row less the button's insets,
+       measured in the list itself, shut, where `placeMenu` puts it, so the
+       theme's type and the years held decide it. app.css reads it as
+       `--scheduler-month-list`. It is measured again when the dial is built
+       for other years, the theme changes or a font arrives, and stands
+       still while the list is open. */
+    const fitMonthButton = () => {
+      if (!viewDay || !monthMenu.hidden) return;
+      monthMenu.replaceChildren(...months());
+      monthMenu.classList.add('rux--layer-two');
+      pageEl?.appendChild(monthMenu);
+      Object.assign(monthMenu.style, { position: 'absolute', visibility: 'hidden', minInlineSize: '', maxInlineSize: 'none' });
+      monthMenu.hidden = false;
+      const w = `${Math.ceil(monthMenu.getBoundingClientRect().width)}px`;
+      monthMenu.hidden = true;
+      monthMenu.style.visibility = '';
+      if (monthBtn.style.getPropertyValue('--scheduler-month-list') !== w) monthBtn.style.setProperty('--scheduler-month-list', w);
+    };
+    if (monthMenu && monthDial) {
+      new MutationObserver(fitMonthButton).observe(monthDial, { childList: true });
+      new MutationObserver(fitMonthButton).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      document.fonts?.addEventListener?.('loadingdone', fitMonthButton);
+      fitMonthButton();
+    }
     const lists = [[monthBtn, monthMenu, months, v => new Date(Math.floor(v / 12), v % 12, 1)]];
     for (const [btn, menu, items, dayOf] of lists) {
       if (!btn || !menu) continue;

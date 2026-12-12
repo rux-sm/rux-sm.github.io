@@ -74,9 +74,20 @@
   /* A live bar's band, the success green, Late the warning amber, each
      with its own hue near black for words, so they read on either. */
   --scheduler-band: var(--scheduler-mark-success);
-  --scheduler-band-fg: color-mix(in srgb, var(--scheduler-mark-success) 20%, #000);
+  --scheduler-band-fg: color-mix(in srgb, var(--scheduler-band) 20%, #000);
   --scheduler-band-late: var(--scheduler-mark-warning);
   --scheduler-band-late-fg: color-mix(in srgb, var(--scheduler-mark-warning) 20%, #000);
+}
+/* A light theme's status green, Carbon's Green 60, is too dark for a band
+   that crosses every live bar, so Carbon's light themes take Green 40, the
+   band the dark themes wear, and apple-light its own lighter system green;
+   both keep the dark words, about 6.5 to 1. */
+[data-theme="white"],
+[data-theme="g10"] {
+  --scheduler-band: var(--rux-green-40);
+}
+[data-theme="apple-light"] {
+  --scheduler-band: var(--rux-support-success);
 }
 /* Carbon's light themes fill a rest meter in Purple 50, #a56eff, the fill
    the dark ones take, where their status purple, Purple 60, would hold the
@@ -132,7 +143,9 @@
 }
 /* On a light pane the status yellow reads 1.6 to 1, so the light themes take
    Carbon's yellow 60, red 60 and green 60, each about 5 to 1 on white, for
-   the gauges and the words alike. */
+   the gauges, the words and every plain mark. A filled warning triangle is
+   not one of them: it keeps the status yellow with its dark mark inside, as
+   Carbon draws it in a light theme. */
 [data-theme="white"],
 [data-theme="g10"],
 [data-theme="apple-light"] {
@@ -436,6 +449,14 @@
    as the board. */
 :is([data-theme="white"], [data-theme="g10"]) .scheduler-bar {
   --scheduler-edge: color-mix(in srgb, var(--scheduler-fg) 30%, transparent);
+}
+/* The roster's marks are bars too, and wear the same edge in their own ink,
+   so a booked day reads as the same thing in the rail and on the board. */
+:is([data-theme="white"], [data-theme="g10"]) .scheduler-avail__cell--busy {
+  --scheduler-avail-edge: color-mix(in srgb, var(--rux-tag-color-blue) 30%, transparent);
+}
+:is([data-theme="white"], [data-theme="g10"]) .scheduler-avail__cell--off {
+  --scheduler-avail-edge: color-mix(in srgb, var(--rux-tag-color-red) 30%, transparent);
 }
 /* A BAR'S EDGE is four painted strips in `--scheduler-edge`, so the bar's
    border and shadow stay free for the week's run-on marks and the selection

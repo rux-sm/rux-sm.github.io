@@ -18,7 +18,7 @@
    row added by mistake, Deleted in red, which removes nothing. Close says
    so in a toast whose Undo opens it again. One row is open at a time.
 
-   The count on Waiting is its rows with a bus free, a dot on the button. A
+   Waiting is opened from a row of the toolbar's ⋮, which carries no count. A
    change to a row arrives on the `scheduler-waiting` channel, and a change to
    a trip, a bus or its days out on the board's own, so a cancelled trip
    lights a row at once.
@@ -77,7 +77,6 @@
   let staff = new Map();
   let openId = null;
   let editingId = null;     // the row whose form is open
-  let shown = false;
   let failure = '';
   let known = false;
 
@@ -363,10 +362,7 @@
     error.textContent = failure;
     error.hidden = !failure;
     // A redraw somebody else's change caused would empty a form being typed in, so it waits for the form to shut.
-    if (editingId && document.activeElement?.closest?.('.scheduler-to-do__form') && list.contains(document.activeElement)) {
-      document.dispatchEvent(new CustomEvent('scheduler:waiting-summary'));
-      return;
-    }
+    if (editingId && document.activeElement?.closest?.('.scheduler-to-do__form') && list.contains(document.activeElement)) return;
     if (!rows.length) list.replaceChildren(el('p', 'scheduler-to-do__none', known ? 'Nobody is waiting.' : 'Loading…'));
     else {
       const ul = el('ul', 'scheduler-to-do__rows');
@@ -374,7 +370,6 @@
       for (const row of rows) ul.appendChild(row.id === editingId ? editForm(row) : rowOf(row));
       list.replaceChildren(ul);
     }
-    document.dispatchEvent(new CustomEvent('scheduler:waiting-summary'));
   }
 
   // -- behaviour ------------------------------------------------------------
@@ -388,12 +383,12 @@
 
   // Opening reads again, since a tab left open all morning is hours behind; a pane closed for room comes back as it was.
   function open({ resume = false } = {}) {
-    shown = true;
     if (!resume) openId = null;
     editingId = null;
     load();
   }
-  function close() { shown = false; }
+  // Shutting lets go of nothing: the rows keep reading on their channel for the cancel toast.
+  function close() {}
 
   let channel = null;
   function listen() {
@@ -425,12 +420,10 @@
     listen();
   })();
 
-  /* How many have a bus free, for the button's dot; which rows wait on a
-     range of days, for the cancel dialog's toast; and how to show the pane
-     and shut it. */
+  /* Which rows wait on a range of days, for the cancel dialog's toast, and
+     how to show the pane and shut it. */
   window.SchedulerWaitingList = {
     open, close,
-    summary: () => ({ known, due: rows.filter(r => r.bus_free).length, shown }),
     on: (from, to) => Waiting.on(rows, from, to),
     reload: load,
   };

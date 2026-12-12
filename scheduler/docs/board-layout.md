@@ -20,7 +20,7 @@ and is what `scheduler/app.css` draws; what each part says is in
 | A row's parts | 8px apart: a time and its track, two drivers, a name and the mark that ends its line |
 | A mark's press | 24px across and its row's 18px, round the 16px glyph |
 | A bar | 8px clear of the next bar on every side, 4px from each edge of its day and its row |
-| A row | no line under it: the bars and tiles are the rows, 8px apart, and 8px from the day band and their surface's edge |
+| A row | no line under it: the bars and tiles are the rows, 8px apart, and 16px from the day band and their surface's edge, `--scheduler-surface-inset` |
 | A surface | one for each vehicle type with a row open, then the partners' and No bus's, 16px apart with the page between, each the week's own surface with no line round it. One with no row open takes no room |
 | A bus row | a lane for each stacked trip, the bar and 4px above and below it; on six lines 136px for one, 272px for two |
 | A driver row | 40px, Carbon's md: the 32px tile and 4px above and below it |
@@ -37,9 +37,9 @@ list's band stands above its list the same way.
 
 A scroll stops where the hand leaves it, between rows and days. Once the
 board has stood still for a second it glides to the nearest of each: the
-bus, or driver in the list, under the band as the first stands, its card 8px
+bus, or driver in the list, under the band as the first stands, its card 16px
 from it, and the day at the bus column's edge. At a list's foot the last
-card stands 8px from the foot instead. A press, a key or the wheel in that
+card stands 16px from the foot instead. A press, a key or the wheel in that
 second starts it again. While a menu or a list is open the rows neither fit
 nor glide, since any scroll closes it; once it shuts they fit, and the glide
 waits its second again. A phone's swipe moves the strip one day, and its
@@ -66,10 +66,10 @@ destination with a solid triangle pointing back, and the bus tiles cover the
 
 ## The bus tile, on six lines
 
-The column is 80px, with no rule beside it. In it each bus is a tile as a trip is
+The column is 88px, with no rule beside it. In it each bus is a tile as a trip is
 a bar: a card of the second layer the bar's size and place, 72px wide, as
-tall as the bar and level with it, 8px clear of the next bus's tile, the
-panel's side and the first day's bars, as a bar is of the next bar,
+tall as the bar and level with it, 8px clear of the next bus's tile and the
+first day's bars, as a bar is of the next bar, 16px from the panel's side,
 with the bar's corners.
 Its parts stand at the start, 8px in from the card's sides, 56px wide, in
 rows, sized below, from the bar's first line to its last, measured from

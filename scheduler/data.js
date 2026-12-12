@@ -19258,8 +19258,8 @@
 
   /* An itinerary's reading onto the Route tab, with the notice above it.
      The pickup and the place the group is let off fill the route only where
-     it has none; a different one on the paper is said, as is a first day
-     that is not the leg's, and the office decides. */
+     it has none; a different one on the paper is said, as are a first day
+     that is not the leg's and stops past its last day, and the office decides. */
   async function layItineraryReading(answer) {
     const r = editing.route;
     const fields = { ...answer.fields };
@@ -19285,9 +19285,14 @@
         said.push(`The itinerary ends at ${where(answer.end)}, and this route ends at ${where(had)}. Check which is right.`);
       }
     }
-    const from = legDaysNow(r?.leg)?.from;
+    const { from, to } = legDaysNow(r?.leg) ?? {};
     if (answer.day && from && answer.day !== from) {
       said.push(`The itinerary starts ${legDay(answer.day)}, and this leg starts ${legDay(from)}. Check the leg's days.`);
+    }
+    // A stop on a day after the leg's last would be saved on the wrong day, so a longer itinerary is said.
+    const last = (answer.fields.stops ?? []).flatMap(s => [s.date, s.leave_date]).filter(Boolean).sort().at(-1);
+    if (last && to && last > to) {
+      said.push(`The itinerary runs to ${legDay(last)}, and this leg ends ${legDay(to)}. Change the leg's days before saving.`);
     }
     const result = await applyDraft(fields, true);
     result.said.push(...said);

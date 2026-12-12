@@ -152,7 +152,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 /* Rows of Carbon's large height with a 16px gap, the chosen game's and the
    controllers'. */
 .games-library { --games-side: 17.5rem; display: flex; flex-direction: column; --games-row: var(--rux-layout-size-height-lg); --games-row-gap: var(--rux-spacing-05); --games-head: var(--rux-layout-size-height-lg); }
-.games-picker, .games-game, .games-games { background: var(--rux-layer-01); border: var(--games-tile-edge, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
+/* The Library's three tiles are panes: the theme's corner and edge for a
+   surface, Design's `--frame-radius-surface` and `--frame-edge-surface`. */
+.games-picker, .games-game, .games-games { background: var(--rux-layer-01); border: var(--frame-edge-surface, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
 /* STICKY HEADS USE DESIGN'S `frame-translucent` recipe. The games row keeps
    85% opacity for its small logo; side-pane headers use the shared 75% default.
    A toned console supplies its own theme-aware surface color below. */

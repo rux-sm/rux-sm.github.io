@@ -116,7 +116,9 @@ a theme that says none is square. An app's own parts read two of them:
 `--frame-radius-surface` for a box that stands on the page, such as a pane or
 a board, and `--frame-radius-item` for one that stands on a surface, such as
 a tile, a row, a cover or a picture. An app sets no corner of its own for a
-theme.
+theme. A pane's edge is the theme's too: `--frame-edge-surface`, read with
+`0 solid transparent` to fall back on, so an app sets no line of its own for
+a theme either.
 
 ## Fields — regular or fluid
 

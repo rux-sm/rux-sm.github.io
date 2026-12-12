@@ -146,7 +146,7 @@
   .games-pk-boxes { grid-template-columns: repeat(3, var(--games-pk-pane)); gap: var(--rux-spacing-04); }
 }
 .games-pk-boxes[hidden] { display: none; }
-.games-pk-pane { min-inline-size: 0; display: flex; flex-direction: column; --games-pk-pad: var(--rux-spacing-05); padding: 0 0 var(--games-pk-pad); background: var(--rux-layer-01); border: var(--games-tile-edge, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
+.games-pk-pane { min-inline-size: 0; display: flex; flex-direction: column; --games-pk-pad: var(--rux-spacing-05); padding: 0 0 var(--games-pk-pad); background: var(--rux-layer-01); border: var(--frame-edge-surface, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
 /* A pane is Carbon's table head over its box: the header, then the
    toolbar running from edge to edge, its buttons flush, and under them the
    box 16px in from the pane's sides and foot, in the pane's middle where
@@ -159,7 +159,7 @@
    boxes, one height whatever it holds so the boxes under it keep their
    place; from 87.5rem beside the profile, as tall as it is. What does not
    fit scrolls. */
-.games-pk-strip { grid-area: mon; min-inline-size: 0; block-size: 10rem; overflow-y: auto; overscroll-behavior-y: contain; background: var(--rux-layer-01); border: var(--games-tile-edge, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
+.games-pk-strip { grid-area: mon; min-inline-size: 0; block-size: 10rem; overflow-y: auto; overscroll-behavior-y: contain; background: var(--rux-layer-01); border: var(--frame-edge-surface, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
 @media (min-width: 87.5rem) { .games-pk-strip { block-size: auto; contain: size; } }
 .games-pk-strip__ask { display: grid; place-items: center; block-size: 100%; margin: 0; color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
 .games-pk-strip--mon .games-pk-strip__ask, .games-pk-strip--card .games-pk-strip__ask, .games-pk-strip:not(.games-pk-strip--mon) .games-pk-mon { display: none; }

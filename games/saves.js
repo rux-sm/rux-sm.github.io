@@ -45,12 +45,10 @@
   let saves = [];
 
   function tile(label, value, sub) {
-    const col = el('div', 'rux--css-grid-column rux--sm:col-span-2 rux--md:col-span-4 rux--lg:col-span-4');
     const t = el('div', 'rux--tile');
     t.append(el('p', '', label), el('p', 'rux--type-heading-03', value));
     if (sub) t.append(el('p', 'games-row__sub', sub));
-    col.append(t);
-    return col;
+    return t;
   }
 
   function copies(drive) {

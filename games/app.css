@@ -74,9 +74,12 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-mac:empty { display: none; }
 
 /* Tags that wrap, and an emulator's facts side by side. A profile brought into view clears the header. */
-.games-profile { scroll-margin-block-start: 3rem; }
+.games-profile { scroll-margin-block-start: var(--frame-header, 3rem); }
 .games-tags { display: flex; flex-wrap: wrap; gap: var(--rux-spacing-03); }
 .games-facts--row { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+/* The Saves page's copies, side by side as many as there are across the
+   page's width, each as tall as the row. */
+.games-copies { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--rux-spacing-05); }
 
 /* A Status row's state keeps its width, so its words are never cut. */
 .games-state { flex: none; }

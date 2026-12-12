@@ -48,10 +48,14 @@
     // to-delete is safe to empty once every converted game plays, and holds nothing unknown.
     const waiting = games.filter(g => g.originals?.length);
     const td = drive?.to_delete;
+    const files = n => `${n} ${n === 1 ? 'file' : 'files'}`;
     $('games-trash').textContent = td?.files
       ? (groups.get('waiting').length || td.unknown?.length
-        ? `to-delete holds ${td.files} files, ${R.size(td.size)}: ${groups.get('waiting').length} of ${waiting.length} converted games are not yet marked as playing${td.unknown?.length ? `, and ${td.unknown.length} files belong to no game` : ''}.`
-        : `to-delete holds ${td.files} files, ${R.size(td.size)}, and every game they were converted into plays: it is safe to empty.`)
+        ? `to-delete holds ${files(td.files)}, ${R.size(td.size)}: ${[
+            groups.get('waiting').length && `${groups.get('waiting').length} of ${waiting.length} converted ${waiting.length === 1 ? 'game is' : 'games are'} not yet marked as playing`,
+            td.unknown?.length && `${files(td.unknown.length)} ${td.unknown.length === 1 ? 'belongs' : 'belong'} to no game`,
+          ].filter(Boolean).join(', and ')}.`
+        : `to-delete holds ${files(td.files)}, ${R.size(td.size)}, and every game they were converted into plays: it is safe to empty.`)
       : '';
 
     const out = $('games-groups');

@@ -3,7 +3,8 @@
 # Refuse a commit that would publish something that must not be public.
 # This repository is public and a push deploys it, so the question is asked
 # here, over the STAGED bytes of every staged text file, before the commit
-# exists. Then the fast checks. Install once per clone:
+# exists. Then the fast checks, on the commit alone. `npm run check` and
+# `npm install` switch it on:
 #
 #   git config core.hooksPath .githooks
 #
@@ -17,6 +18,10 @@ cd "$(git rev-parse --show-toplevel)"
 # committed.
 unset GIT_DIR
 
+# What this hook makes, removed however it ends.
+tmp=""; box=""
+trap 'rm -rf "$tmp" "$box"' EXIT
+
 command -v node >/dev/null 2>&1 || {
   echo "pre-commit: node not found, so staged files were NOT checked. A refusal, not a pass." >&2
   exit 1
@@ -28,7 +33,6 @@ files=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.(html|md|j
 if [ -n "$files" ]; then
   tmp="$(git rev-parse --git-dir)/precommit-tmp"
   rm -rf "$tmp"; mkdir -p "$tmp"
-  trap 'rm -rf "$tmp"' EXIT
   all=""
   for p in $files; do
     flat=$(printf '%s' "$p" | tr '/' '_')
@@ -47,4 +51,34 @@ fi
 # A reminder, never a refusal: a page or script staged without its feature map.
 node tools/remind-feature-maps.mjs || true
 
-exec node tools/check.mjs
+# THE CHECK READS THE COMMIT, NOT THE FOLDER. Other sessions edit this
+# checkout at the same time, and their unfinished files are not in this
+# commit, so the check runs on a copy of what is staged: every tracked file
+# as the index holds it, written out under .git/. A `.git` file in the copy
+# points at this repository, so a check that asks git compares the copy with
+# the same index; GIT_OPTIONAL_LOCKS=0 keeps git from writing that index
+# back. Atlas and Design's packages are not tracked, so they are linked where
+# the checks look for them: atlas beside the copy, the others inside it.
+top=$(pwd)
+gitdir=$(git rev-parse --absolute-git-dir)
+index=${GIT_INDEX_FILE:-$gitdir/index}
+case "$index" in /*) ;; *) index="$top/$index" ;; esac
+box="$gitdir/check-copy-$$"
+rm -rf "$box"; mkdir -p "$box/site"
+GIT_INDEX_FILE="$index" git checkout-index --all --prefix="$box/site/"
+printf 'gitdir: %s\n' "$gitdir" > "$box/site/.git"
+[ -d "$top/../atlas" ] && ln -s "$(cd "$top/../atlas" && pwd)" "$box/atlas"
+# .gitignore names these as folders, and git counts a link as a file, so
+# each is a real folder in the copy whose entries are links.
+for d in design/node_modules design/carbon-website; do
+  [ -d "$top/$d" ] || continue
+  mkdir -p "$box/site/$d"
+  for e in "$top/$d"/* "$top/$d"/.[!.]*; do
+    if [ -e "$e" ]; then ln -s "$e" "$box/site/$d/"; fi
+  done
+done
+
+cd "$box/site"
+if GIT_INDEX_FILE="$index" GIT_OPTIONAL_LOCKS=0 node tools/check.mjs; then status=0; else status=$?; fi
+cd "$top"
+exit $status

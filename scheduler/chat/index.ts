@@ -217,6 +217,8 @@ async function ask(db: SupabaseClient, key: string, input: { question: string; h
         cache_creation_input_tokens: res.usage.cache_creation_input_tokens, cache_read_input_tokens: res.usage.cache_read_input_tokens,
       })
       if (res.stop_reason === 'refusal') return { error: 'declined', usage }
+      // A reply cut off at max_tokens, its thinking included, is logged as its own case.
+      if (res.stop_reason === 'max_tokens') console.warn(`scheduler-chat: cut off at max_tokens on round ${turn + 1}`)
       const calls = res.content.filter((b): b is Anthropic.Beta.Messages.BetaToolUseBlock => b.type === 'tool_use')
       if (res.stop_reason !== 'tool_use' || !calls.length) {
         const text = res.content.filter(b => b.type === 'text').map(b => (b as { text: string }).text).join('\n').trim()

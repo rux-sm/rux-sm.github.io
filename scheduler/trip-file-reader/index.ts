@@ -425,6 +425,8 @@ function depsOn(db: SupabaseClient, authorization: string): Deps {
         // What the reading used, which the handler writes as its cost.
         const usage = { model: answer.model, input_tokens: answer.usage.input_tokens, output_tokens: answer.usage.output_tokens }
         if (answer.stop_reason === 'refusal') return { error: 'declined', usage }
+        // A reading cut off at max_tokens, its thinking included, is logged as its own case.
+        if (answer.stop_reason === 'max_tokens') console.warn(`trip-file-reader: ${kind} reading cut off at max_tokens`)
         return answer.parsed_output ? { ok: answer.parsed_output, usage } : { error: 'unreadable', usage }
       } catch (err) {
         if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) return { error: 'key-refused' }

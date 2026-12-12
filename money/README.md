@@ -1,4 +1,4 @@
-# Coins
+# Money
 
 The household's money in one place: every member's income, spending,
 accounts, debts, bills and subscriptions — one app on
@@ -71,7 +71,7 @@ import's lines.
 ## How it works
 
 Nine tables named `coins_*` hold the household, its people, accounts,
-imports, lines, bills, rules, the suggestions turned down and the budget. Only an account that can open Coins **and**
+imports, lines, bills, rules, the suggestions turned down and the budget. Only an account that can open Money **and**
 is linked to a person in the household reads them; scheduler staff do not.
 `docs/database-access.md` is the rule. Nothing about the household is ever
 written here, because this repository is public.
@@ -82,8 +82,8 @@ written here, because this repository is public.
 | `app.js` | money as text, the month and member in the address, the switch, totals, where a bill stands |
 | `bank-file.js` | an export read by its column layout, its stated balance, and each line's kind and merchant |
 | `overview.js`, `transactions.js`, `rules.js`, `bills.js`, `bill.js`, `accounts.js`, `budget.js`, `import.js` | each page's own behaviour |
-| `app.css` | the title row, filters, two-line rows and step buttons, under `coins-` |
-| `overrides.css` | the side panel hidden when closed and full width on a phone |
+| `app.css` | the title row, filters, two-line rows and step buttons, under `money-` |
+| `overrides.css` | a note in the side panel as wide as its fields, and an amount column's head at its end |
 
 The local preview on :8640 has no log-in and reads nothing; use the cloud
 preview on :8641 or the published site.

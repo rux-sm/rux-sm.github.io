@@ -56,7 +56,7 @@ attribute is correct. That is the gap `check-a11y` cannot see.
 | coachmark | Open the floating one, Tab to "Drag", Enter, an arrow, Enter | the instruction after "Drag, button"; "Drag mode active."; "Moved right 8 pixels"; "Drag mode ended." |       |
 | tag overflow | Open "+13", then "View all tags" | the ten tags as a list on open, not before; then "dialog", and the search field with its name |       |
 
-**Toggle.** All six toggles are `role="switch"`. Their `toggle__text` span is
+**Toggle.** All seven toggles are `role="switch"`. Their `toggle__text` span is
 `aria-hidden`, which is what stops the name being read twice. If you hear "On On, on,
 switch", check that attribute in `sink/toggle.html`.
 

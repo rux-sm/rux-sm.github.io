@@ -15,7 +15,7 @@ deals when two or more are seated.
 
 `table.html?id=` is one game: every player's cards, the deck, the last move,
 and Flip and Stay on your turn. An action card you draw asks who gets it.
-Between rounds it shows the scores and Deal for the next; at 200 it names the
+Between rounds it shows the scores and Deal round N for the next; at 200 it names the
 winner. Whoever started the table can skip a player who has gone quiet, and
 a player can leave, which takes them out for the rest of the game. The chat
 is under every view.

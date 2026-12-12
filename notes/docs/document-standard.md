@@ -4,13 +4,13 @@ type: reference
 
 # The printed Document
 
-What every LN Guide Document puts on paper, in order, and the rules each part
+What every Notes Document puts on paper, in order, and the rules each part
 follows. A guide that misses a part is unfinished; the work to close it is in
 `docs/plans/` at the repository root.
 
 ## The parts, in order
 
-1. **Brand block**, on the first page only: the Rux mark and LN Notes, the
+1. **Brand block**, on the first page only: the Rux mark and Ruxio Notes, the
    module, the team's process code and the role where the guide has them,
    and Client and Prepared by lines.
    The page builds them empty, because the site is public. On the owner's
@@ -32,7 +32,7 @@ follows. A guide that misses a part is unfinished; the work to close it is in
    Approved by a process owner, each with name, signature and date lines.
    The owner's own copy fills the Prepared by name, as on the first page.
 
-Every page's footer gives the title, LN Notes, the Updated date, the day the
+Every page's footer gives the title, Ruxio Notes, the Updated date, the day the
 content last changed, and Page N of M. Paper is Letter at 10 point, divided by
 rules rather than fills. What comes next, Reference and Known gaps stay on
 screen, because a printed copy stands on its own and says only what is known.
@@ -55,7 +55,7 @@ screen, because a printed copy stands on its own and says only what is known.
 
 ## Screenshots
 
-Screenshots show only after log-in, to an account that can open LN Notes,
+Screenshots show only after log-in, to an account that can open Notes,
 because a public page cannot carry captures of a client's LN. They are kept
 in a private Supabase bucket, and Print waits for them, so paper carries them
 too.

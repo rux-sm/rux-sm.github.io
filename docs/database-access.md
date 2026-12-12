@@ -11,7 +11,7 @@ on a yes as a named migration:
 - **`ruxio-scheduler`**, `udnmqhayzhrbltxzzhjw`, holds the Scheduler, its
   staff and its link pages.
 - **`ruxio-apps`**, `ulhnzeebufqkeldmdxty`, holds Home, Account, Pixels,
-  Sevens, Coins, Emu, Sprites and LN Guide, and has no staff.
+  Sevens, Money, Games, Paint and Notes, and has no staff.
 
 Each project keeps its own `is_owner()`, `can_open_app()`,
 `platform.profiles` and `profile-photos`, because two projects share nothing.
@@ -30,19 +30,19 @@ The Sevens tables ask `sevens_is_player()` instead, in `player_read` and
 `player_chat`, because a game is its players' and a friend given only Sevens
 is not staff; a waiting table is also readable by anyone `can_open_app('sevens')`
 allows, so they can join it.
-The Coins tables ask `coins_is_member()` in `member_all` and `member_read`:
-the account can open Coins and is linked to a person in that household, so no
+The Money tables ask `coins_is_member()` in `member_all` and `member_read`:
+the account can open Money and is linked to a person in that household, so no
 staff member reaches a household's money. Only the owner adds a household or a
 person, in `owner_all`, because linking a login is what grants access.
-The LN Guide tables, `platform.ln_private` and `platform.ln_confirmations`,
+The Notes tables, `platform.ln_private` and `platform.ln_confirmations`,
 ask `is_owner()` in `owner_read` and `owner_all`, and so does their private
 bucket `ln-confirmations`: a screen's whole text rests on Infor's help, so no
 other account reads it.
 
-Emu's own rows, in `emu_saves`, `emu_macs`, `emu_cards`, `emu_playlists`,
+Games' own rows, in `emu_saves`, `emu_macs`, `emu_cards`, `emu_playlists`,
 `emu_pokemon_banks` and `emu_files`, carry the account they belong to and ask, in `own_all`, that it is the
 reader's and that `emu_is_member()` lets the reader in, which asks
-`can_open_app('emu')`, so an account the owner ticks Emu for on the Account
+`can_open_app('games')`, so an account the owner ticks Games for on the Account
 page keeps its own saves; `owner_add` lets the owner add a row for any
 account. A playlist's games, in `emu_playlist_games`, ask in `own_all` that
 their playlist is the reader's, and a bank's Pokémon, in `emu_pokemon`, that
@@ -57,9 +57,9 @@ every account's rows, says no row names them. On the `emu-backups` bucket
 a member reads and writes only the folder named for its own id, where its
 Macs' gathered saves are.
 
-Sprites has no table: every rule on its `sprites-library` bucket asks
+Paint has no table: every rule on its `sprites-library` bucket asks
 `is_owner()`, because the drawings are the owner's until another account is
-given Sprites.
+given Paint.
 
 The Pixels tables ask `is_owner()` in `owner_all`: only the owner makes
 puzzles and sees the players. A player,
@@ -79,7 +79,7 @@ function with a token, which runs as its owner and never
 consults these rules; a trip document goes through the `trip-document-link`
 Edge Function, and the maintenance link's bus status through
 `maintenance-status`, each checking its link before reading with the service
-role. Pixels' list and puzzle pages open to a guest the same way,
+role. Pixels' guest pages, which `pixels/docs/feature-map.md` lists, open to a guest the same way,
 through functions that take the guest's key. Copy that pattern; never grant
 a table to `anon`.
 
@@ -109,11 +109,11 @@ migration does.
 
 ## Files
 
-**`ruxio-apps` has six buckets,** Sprites', Emu's two, LN Guide's two and
+**`ruxio-apps` has six buckets,** Paint's, Games' two, Notes' two and
 `profile-photos`; **`ruxio-scheduler` has the Scheduler's four and its own
-`profile-photos`.** Sprites' one is the owner's, and Emu's two its members', as above. LN Guide's `ln-confirmations` is private and its rules ask
+`profile-photos`.** Paint's one is the owner's, and Games' two its members', as above. Notes' `ln-confirmations` is private and its rules ask
 for the owner. Its `ln-screens` is private and its one rule lets any account
-`can_open_app('ln')` allows read it, because every LN reader sees a task's
+`can_open_app('notes')` allows read it, because every Notes reader sees a task's
 screenshot; atlas writes it with the secret key, so no account does. `notes-tile-files` and `notes-walk-shots` are private and carry
 no rule, so no account reaches them.
 `trip-documents`, `driver-photos`, `driver-forms` and `company-documents` are private: staff

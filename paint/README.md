@@ -1,4 +1,4 @@
-# Sprites
+# Paint
 
 A pixel-art editor for icons and sprites that keeps its drawings in the
 account, so every browser that logs in opens the same ones. It's one app on
@@ -31,20 +31,20 @@ success clears itself after five seconds.
   selects the whole drawing, and Delete clears what the box holds. A press
   outside the box or Escape drops it. Crop, in the bar, trims the drawing
   to the box.
-- **Size,** under the drawing's name: presets for an Emu console or an icon, 32 × 32, and a small
-  icon, 16 × 16, or any size up to 256.
+- **Size,** under the drawing's name: presets for a games console or an icon, 32 × 32, and a small
+  icon, 16 × 16, or a free size up to 256.
   Resize keeps the drawing anchored to its bottom left.
-- **Palettes:** Sprites' own 122 colours, in `palette.json`, with any colour
-  beside them; Sprites P3, the same 122 made more vivid for a Display P3
+- **Palettes:** Paint's own 122 colours, in `palette.json`, with any colour
+  beside them; Paint P3, the same 122 made more vivid for a Display P3
   screen and worked out from `palette.json` as the page loads. Switching carries each colour to the
-  one of the same name, so a drawing moves between Sprites and Sprites P3
+  one of the same name, so a drawing moves between Paint and Paint P3
   and back unchanged.
 - **Saving:** Save keeps the drawing in the library as a 1× PNG under a
   name, such as star.png; a name another drawing holds is written over
   only on a second Save. A new drawing is offered a name no drawing has.
   Download, in the same window, hands the browser a PNG at 1×, 2×, 4× or
-  8×, or an SVG, and leaves the drawing's changes not saved. A Sprites P3
-  PNG carries a Display P3 profile, which Open reads to open it in Sprites
+  8×, or an SVG, and leaves the drawing's changes not saved. A Paint P3
+  PNG carries a Display P3 profile, which Browse reads to open it in Paint
   P3 again; its SVG paints each colour in P3 over an sRGB fill.
 - **The library** is the private `sprites-library` bucket in Supabase,
   which only the owner reads and writes: each drawing, and a record of
@@ -67,13 +67,14 @@ success clears itself after five seconds.
   keeps every version of a drawing, and writes each element's file as its
   drawing's 1× PNG, or takes it away where no drawing is assigned. Its
   tooltip lists the changes. A commit publishes them.
-- **Opening:** a PNG, or an SVG that Sprites saved, which comes back as
+- **Opening:** a PNG, or an SVG that Paint saved, which comes back as
   the drawing it was saved from. Any other SVG is turned away. Browse
   opens one from anywhere, and every picture in the gallery is drawn at
-  one size, 2× to 8× from the bar, so drawings compare at their true
-  sizes; 2× is Emu's Library.
-- **Emu's elements:** under the drawings no element shows, the gallery
-  lists Emu's four sets: one element for each of Emu's systems, its file
+  one size, 2× to 8× from the bar, 3× unless another is picked, so
+  drawings compare at their true sizes.
+- **The games' pictures:** under the drawings no element shows, the
+  gallery lists Consoles, Logos, Controllers and Saves: one element for each
+  of Games' systems, its file
   named for the system, in `games/brand/consoles/`, which
   `games/docs/drawing-consoles.md` says how to draw,
   `games/brand/logos/` and `games/brand/controllers/`; and one for each kind
@@ -96,8 +97,8 @@ last.
 | `index.html` | the page, from Design's header-only shell |
 | `app.js` | the gallery and the editor: the tiles, the canvas, the tools, undo, the colours, Size and Save |
 | `data.js` | the palettes and presets, the colour spaces, the draft kept in this browser, the elements, and the library |
-| `files.js` | opening a PNG or an SVG Sprites saved, the PNG and SVG writers, and writing the library into the checkout |
-| `palette.json` | Sprites' 122 colours, in ramps |
+| `files.js` | opening a PNG or an SVG Paint saved, the PNG and SVG writers, and writing the library into the checkout |
+| `palette.json` | Paint's 122 colours, in ramps |
 | `art/` | the library's copy, which Write to checkout keeps |
 | `app.css`, `theme.css`, `overrides.css` | its own components, and Design's two delta files, both empty |
 | `brand/` | `icon.svg` for the tile and `favicon.svg` for the tab |

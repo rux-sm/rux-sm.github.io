@@ -1,7 +1,7 @@
-# LN Guide
+# Notes
 
 **Infor LN tasks to follow, one step at a time**, at
-[ruxio.net/notes](https://ruxio.net/notes/). LN Guide draws; it does
+[ruxio.net/notes](https://ruxio.net/notes/). Notes draws; it does
 not author. The repository's `AGENTS.md` is the policy, and its `README.md`
 covers setup, the commands and how a push deploys.
 
@@ -24,7 +24,7 @@ A documentation site, one file per page, with a walked mode inside it:
 - **Search**, `search.html`, reads `search.json`, the one file that indexes
   every task, problem, process, session and idea.
 - **A task's screenshot** shows under its step, in the Document and Guided,
-  to an account that can open LN Guide; `data.js` reads it from the private
+  to an account that can open Notes; `data.js` reads it from the private
   `ln-screens` bucket, which atlas's `tools/sync.py` fills.
 - **Print**, on a task and a process, prints the Document from the browser's
   dialog, where Save as PDF is a destination. `docs/document-standard.md` is

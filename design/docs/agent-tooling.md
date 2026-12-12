@@ -5,7 +5,7 @@ type: reference
 # The maintenance instruments — what each one is, and when to reach for it
 
 This is about the *kinds* of instrument this repository runs, not any one of them.
-Which gate catches what is README's gate table and `tools/lib/gates.mjs`.
+Which gate catches what is `tools/lib/gates.mjs`, which README's Gates names.
 
 Documentation here is read on every run by an agent with no memory of yesterday, so a
 stale sentence acts like a wrong variable. Keep counts and lists in generated files, and
@@ -151,7 +151,7 @@ every session. `AGENTS.md` and the README record choices already made; the site'
 
 ## What this document does not cover
 
-- **The individual gates.** README's gate table and `tools/lib/gates.mjs`.
+- **The individual gates.** `tools/lib/gates.mjs`.
 - **What no instrument here does.** The screen-reader pass,
   `docs/screen-reader-pass.md`. Defects have shipped past every gate here; looking is not
   optional.

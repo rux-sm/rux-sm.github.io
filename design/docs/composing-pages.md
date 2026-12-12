@@ -25,7 +25,7 @@ what you do not need.
 | creating or editing one record | `templates/form-page.html` |
 | a list where a row opens one record | `templates/list-page.html`, then `templates/record-page.html` |
 | viewing one record | `templates/detail-page.html` |
-| reading one record top to bottom, in order | `templates/document-page.html` |
+| reading one document top to bottom, in order | `templates/document-page.html` |
 | a query, facets that narrow it, and the results | `templates/search-results-page.html` |
 | grouped preferences that save | `templates/settings-page.html` |
 | one step of a multi-step flow | `templates/wizard-page.html` |
@@ -297,7 +297,7 @@ toolbar. Position, gutter, z-index and a narrow-width rule are the app's.
 
 - **No content or writing guidance.** `docs/carbon-website.md` says why.
 - **Theming is one attribute.** `data-theme` on `<html>` is `white`, `g10`,
-  `g90`, `g100`, one of the three blocks `css/rux-theme.css` adds, or a theme
+  `g90`, `g100`, one of the nine blocks `css/rux-theme.css` adds, or a theme
   saved in the Theme Creator. The shell zone keeps g100 under Carbon's four and
   follows the page above them; `templates/app-shell.html`'s head says why. Every template links
   `css/rux-theme.css` and `css/rux-overrides.css` after `rux.css`, in that order;

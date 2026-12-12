@@ -37,12 +37,15 @@
 .games-manual .rux--modal-header { display: flex; align-items: center; min-block-size: 3rem; padding-block-start: 0; margin-block-end: 0; }
 .games-manual .rux--modal-close-button { display: flex; }
 
-/* Show's tags are Carbon's large selectable tag, filled: one not chosen,
-   or greyed, stands on Design's translucent layer with no line round it, so
-   the console's colour behind the row shows through it, where Carbon's is
-   the wall's own layer inside a line; the chosen one is Carbon's, the
-   inverse fill. A greyed one's label drops Carbon's solid fill, which
-   would stand as a box on the translucent one. */
+/* Show's tags are Carbon's large selectable tag, filled: one not chosen
+   stands on Design's translucent layer with no line round it, so the
+   console's colour behind the row shows through it, where Carbon's is the
+   wall's own layer inside a line; the chosen one is Carbon's, the inverse
+   fill. */
 .games-show .rux--tag--selectable:not(.rux--tag--selectable-selected) { border-color: transparent; background-color: var(--rux-layer-translucent); }
-.games-show .rux--tag--selectable:not(.rux--tag--selectable-selected, .rux--tag--disabled):hover { background-color: var(--rux-layer-translucent-hover); }
-.games-show .rux--tag--disabled .rux--tag__label { background-color: transparent; }
+.games-show .rux--tag--selectable:not(.rux--tag--selectable-selected):hover { background-color: var(--rux-layer-translucent-hover); }
+
+/* The Library panel holds the consoles' pane whole, whose labels and rows
+   keep their own inset, so its content takes no inset of its own, and the
+   labels stand under the panel's title. */
+.games-shelf.rux--side-panel__inner-content { padding-inline: 0; }

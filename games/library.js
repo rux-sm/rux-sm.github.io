@@ -159,7 +159,6 @@
   // games the wall stands on, the playlist's or the chosen console's.
   let playlist = null;
   const walled = () => (!playlist ? inOrder(chosen) : sortNow() === 'order' ? listOf(playlist) : listOf(playlist).sort(ORDERS[sortNow()]));
-  const lastPlayed = list => list.filter(playedAt).sort((a, b) => playedAt(b).localeCompare(playedAt(a)))[0] ?? null;
   // A console's first game, the one at the wall's top left.
   const firstOf = system => inOrder(system)[0];
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -574,11 +573,13 @@
   }
   const coverOf = g => $('games-games').querySelector(`.games-cover[data-game="${CSS.escape(keyOf(g))}"]`);
   // SHOW, a row of Design's large selectable tags over the wall, one each way to
-  // show the chosen console's games, the one in use pressed and one that
-  // would show none greyed. Another console shows all of its games
-  // again, and so does a wall its last game has left.
-  const SHOWS = [['all', 'All', () => true], ['here', 'Installed', g => isHere(g)],
-    ['favourite', 'Favorites', g => Boolean(g.notes?.favourite)]];
+  // show the chosen console's games, the one in use pressed. Every tag can
+  // be pressed, so the row is the same on every console, and one that shows
+  // no games says in the wall's place how one gets there. Another console
+  // shows all of its games again.
+  const SHOWS = [['all', 'All', () => true, ''],
+    ['here', 'Installed', g => isHere(g), 'Nothing installed yet. Download a game to play it on this Mac.'],
+    ['favourite', 'Favorites', g => Boolean(g.notes?.favourite), 'No favorites yet. Press the star beside a game\'s name to add one.']];
   let showing = 'all';
   // The wall drawn again from its top, the chosen game in view.
   function showAgain() {
@@ -602,12 +603,9 @@
     }));
     row.dataset.mac = String(Boolean(helper));
     for (const tag of row.children) {
-      const n = all.filter(SHOWS.find(([id]) => id === tag.dataset.show)[2]).length;
       const on = tag.dataset.show === showing;
       tag.classList.toggle('rux--tag--selectable-selected', on);
-      tag.classList.toggle('rux--tag--disabled', !n);
       tag.setAttribute('aria-pressed', String(on));
-      tag.disabled = !n;
     }
     $('games-next').hidden = !playlist || !helper || !all.length;
     renderSort();
@@ -828,12 +826,60 @@
       }), ...(naming === 'new' ? [newField()] : []));
     }
     for (const b of rows.querySelectorAll('[data-list]')) b.setAttribute('aria-pressed', String(b.dataset.list === playlist));
+    showChoice();
   }
+  // THE LIBRARY PANEL, under 56rem: the tile over the wall says what is
+  // chosen and opens Carbon's side panel from the left, the picker moved
+  // into it while it is open and back to its place once it has closed.
+  // It closes on Carbon's exit when a console or playlist is chosen, on its
+  // close button, its overlay or Escape, and at once where the window grows
+  // past 56rem, where the picker is a pane again. Its labels' sticky rows
+  // are Design's, told each time they change scroller.
+  const shelf = $('games-shelf');
+  const shelfFade = $('games-shelf-overlay');
+  const pickerHome = [$('games-picker').parentElement, $('games-picker').nextElementSibling];
+  function showChoice() {
+    const on = $('games-picker').querySelector('[data-console][aria-pressed="true"], [data-list][aria-pressed="true"]');
+    $('games-choice-name').textContent = $('games-games-h').textContent;
+    $('games-choice-icon').replaceChildren(...(on ? [...on.querySelector('.games-list__icon').children].map(n => n.cloneNode(true)) : []));
+  }
+  function openShelf() {
+    $('games-shelf-body').append($('games-picker'));
+    window.Rux?.frameSticky?.sync();
+    for (const n of [shelf, shelfFade]) { n.hidden = false; n.classList.remove('rux--side-panel--closing', 'rux--side-panel__overlay--closing'); }
+    shelf.classList.add('rux--side-panel--open');
+    $('games-choice').setAttribute('aria-expanded', 'true');
+    ($('games-picker').querySelector('[aria-pressed="true"]') ?? $('games-shelf-close')).focus({ preventScroll: true });
+    $('games-picker').querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
+  }
+  function shutShelf(atOnce = false) {
+    if (shelf.hidden) return;
+    const held = shelf.contains(document.activeElement);
+    const done = () => {
+      for (const n of [shelf, shelfFade]) { n.hidden = true; n.classList.remove('rux--side-panel--open', 'rux--side-panel--closing', 'rux--side-panel__overlay--closing'); }
+      pickerHome[0].insertBefore($('games-picker'), pickerHome[1]);
+      window.Rux?.frameSticky?.sync();
+    };
+    $('games-choice').setAttribute('aria-expanded', 'false');
+    if (held) $('games-choice').focus({ preventScroll: true });
+    if (atOnce || calm()) { done(); return; }
+    shelf.classList.add('rux--side-panel--closing');
+    shelfFade.classList.add('rux--side-panel__overlay--closing');
+    const ended = e => { if (e.target === shelf) { shelf.removeEventListener('animationend', ended); done(); } };
+    shelf.addEventListener('animationend', ended);
+  }
+  $('games-choice').addEventListener('click', openShelf);
+  $('games-shelf-close').addEventListener('click', () => shutShelf());
+  shelfFade.addEventListener('click', () => shutShelf());
+  shelf.addEventListener('click', e => { if (e.target.closest('[data-console], [data-list]')) shutShelf(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') shutShelf(); });
+  matchMedia('(max-width: 55.98rem)').addEventListener('change', e => { if (!e.matches) shutShelf(true); });
   let lastShown = null;
   function renderGames() {
     renderConsole();
     renderLists();
     $('games-games-h').textContent = playlist ? ownOf(playlist).name : R.systemName(chosen);
+    showChoice();
     // A playlist's line of words stands over its covers, and the field for
     // them in its place, left standing while it is typed in.
     const line = $('games-games-words');
@@ -847,10 +893,6 @@
     }
     line.textContent = list?.words ?? '';
     line.hidden = !line.textContent || wording === list?.id;
-    // A playlist holding no games says how one is put in, where its covers would be.
-    const none = $('games-games-none');
-    none.textContent = playlist ? `No games yet. Put one in from a game's menu, under In ${ownOf(playlist).name}.` : '';
-    none.hidden = !playlist || listOf(playlist).length > 0;
     const all = walled();
     const at = playlist ? `list ${playlist}` : chosen;
     const ul = $('games-games');
@@ -858,10 +900,16 @@
     // covers, of every console's shape, each stand on a square.
     ul.classList.toggle('games-games__list--wide', !playlist && R.BOX[chosen] > 1.2);
     ul.classList.toggle('games-games__list--mixed', Boolean(playlist));
-    const test = SHOWS.find(([id]) => id === showing)[2];
-    if (lastShown !== at || !all.some(test)) showing = 'all';
+    if (lastShown !== at) showing = 'all';
+    if (showing === 'here' && !helper) showing = 'all';
     renderShow(all);
-    const shown = showing === 'all' ? all : all.filter(test);
+    const [, , test, empty] = SHOWS.find(([id]) => id === showing);
+    const shown = all.filter(test);
+    // A wall with no games says how one gets there, where its covers would
+    // be: a playlist's how one is put in, a Show's how a game comes to it.
+    const none = $('games-games-none');
+    none.textContent = !shown.length ? (showing === 'all' && playlist ? `No games yet. Put one in from a game's menu, under In ${ownOf(playlist).name}.` : empty) : '';
+    none.hidden = !none.textContent;
     redraw(ul, ...shown.map(coverItem));
     oneStop();
     if (lastShown !== at) {
@@ -979,8 +1027,13 @@
   // nothing, and again in the bar's square; a game with no logo has its
   // picture alone and no square. On a dark theme, one whose words are
   // lighter than its fill, the logo's black is drawn white, and both are
-  // drawn again when the theme changes.
-  function drawLogos() {
+  // drawn again when the theme changes. A logo is a name, so when the game
+  // changes the last one's fades out at once on Carbon's fast-02 productive
+  // exit, or goes at once where motion is reduced, and its place stands empty
+  // at its size until the new one loads, where the fan art behind stays until
+  // the next game's has loaded; a theme change keeps the logo until it is
+  // drawn again.
+  function drawLogos(changed = false) {
     const g = game;
     if (!g) return;
     const probe = el('span');
@@ -989,10 +1042,16 @@
     const dark = lightOf(colourOf('var(--rux-text-primary)')) > lightOf(colourOf('var(--rux-layer-01)'));
     probe.remove();
     for (const place of [$('games-chosen-logo'), $('games-foot-logo')]) {
+      if (changed) {
+        for (const old of place.querySelectorAll('img')) {
+          if (calm()) old.style.opacity = '0';
+          else old.animate({ opacity: 0 }, { duration: 110, easing: 'cubic-bezier(0.2, 0, 1, 0.9)', fill: 'forwards' });
+        }
+      }
       showWhenLoaded(g, place, none => Object.assign(R.logo(g, none, dark), { alt: '' }), () => settle(place));
     }
   }
-  new MutationObserver(drawLogos).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(() => drawLogos()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   // A picture or clip for the game's picture, marked to be drawn with
   // square pixels, as a console's own screen is: always on a console whose
   // games are drawn in pixels, where a picture is often its screen made
@@ -1033,7 +1092,7 @@
       waitClip();
       const g = game;
       showWhenLoaded(g, art, none => pixelsWhenSmall(R.backdrop(g, none), g.system), () => settle(art));
-      drawLogos();
+      drawLogos(true);
       renderManual(g);
       $('games-chosen-name').textContent = $('games-chosen-name').title = nameOf(g);
       $('games-foot-name').textContent = $('games-foot-name').title = nameOf(g);
@@ -2997,8 +3056,8 @@
     R.data.info().then(rows => { info = new Map(rows.map(r => [keyOf(r), r])); infoRead = true; if (sortNow() === 'year') renderGames(); renderChosen(); }, error => console.error(error))
       .then(() => $('games-library').classList.remove('games-library--reading'));
     // The game ?game= names, taken off the address; else the first game of
-    // the console last played on here, so the page opens where it was left,
-    // at its wall's top left; else of the first console set up.
+    // the top console, at its wall's top left, so the page opens in the same
+    // place every time.
     const url = new URL(location.href);
     const key = url.searchParams.get('game');
     const asked = key ? games.find(g => keyOf(g) === key) : null;
@@ -3008,8 +3067,7 @@
       url.hash = '';
       history.replaceState(null, '', url);
     }
-    const last = lastPlayed(games.filter(g => stands(g).state === 'held' && plays(g.system)));
-    game = asked ?? firstOf(last?.system ?? consoles().find(plays) ?? consoles()[0]);
+    game = asked ?? firstOf(consoles()[0]);
     chosen = game.system;
     opened = game;
     try { localStorage.setItem(OPENS, R.BOX[chosen]); } catch { /* the skeleton keeps the usual shape */ }

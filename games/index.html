@@ -206,6 +206,14 @@
           <!-- The body: three panes. The consoles; the chosen game over the
                chosen console's games; and the chosen console. -->
           <div class="games-body">
+            <!-- Under 56rem the consoles and playlists are the Library
+                 panel's, and this tile over the games, the chosen one's
+                 picture and name, opens it. -->
+            <button type="button" class="rux--tile rux--tile--clickable games-choice" id="games-choice" aria-expanded="false" aria-controls="games-shelf">
+              <span class="games-list__icon" id="games-choice-icon"></span>
+              <span class="games-choice__name" id="games-choice-name"></span>
+              <svg class="games-choice__open" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg>
+            </button>
             <!-- What to play from: the consoles, then the handhelds, a row
                  each, its drawing in pixels beside its name and how many
                  games it has, the chosen one pressed; then the account's
@@ -619,6 +627,21 @@
     </div>
   </div>
 </div>
+
+<!-- The Library, under 56rem: Carbon's side panel from the left, which
+     library.js fills with the consoles and playlists while it is open. -->
+<aside class="rux--side-panel rux--side-panel--left-placement rux--side-panel--md" id="games-shelf" aria-labelledby="games-shelf-title" hidden>
+  <div class="rux--side-panel__header rux--side-panel__header--has-title rux--side-panel__header--no-title-animation">
+    <div class="rux--side-panel__title rux--side-panel__title--no-label"><h2 class="rux--side-panel__title-text" id="games-shelf-title">Library</h2></div>
+    <div class="rux--side-panel__decorator-and-close">
+      <button type="button" class="rux--side-panel__close-button rux--btn rux--btn--primary rux--btn--icon-only rux--btn--md" id="games-shelf-close" aria-label="Close">
+        <svg class="rux--side-panel--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="rux--side-panel__inner-content rux--side-panel--scrolls games-shelf" id="games-shelf-body"></div>
+</aside>
+<div class="rux--side-panel__overlay" id="games-shelf-overlay" hidden></div>
 
 <!-- The game opened, from game-panel.js: Carbon's side panel over the page.
      overrides.css hides it with [hidden] and lets it fill a phone. -->

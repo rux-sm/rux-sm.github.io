@@ -155,8 +155,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    stands under a label in a head 48px tall, Carbon's compact heading, 16px and semibold, in the
    text colour. */
 /* Rows of Carbon's large height with a 16px gap, the chosen game's and the
-   controllers'. */
-.games-library { --games-side: 17.5rem; display: flex; flex-direction: column; --games-row: var(--rux-layout-size-height-lg); --games-row-gap: var(--rux-spacing-05); --games-head: var(--rux-layout-size-height-lg); }
+   controllers', in the Library and in its panel. */
+.games-library { --games-side: 17.5rem; display: flex; flex-direction: column; }
+.games-library, .games-shelf { --games-row: var(--rux-layout-size-height-lg); --games-row-gap: var(--rux-spacing-05); --games-head: var(--rux-layout-size-height-lg); }
 /* The Library's three tiles are panes: the theme's corner and edge for a
    surface, Design's `--frame-radius-surface` and `--frame-edge-surface`. */
 .games-picker, .games-game, .games-games { background: var(--rux-layer-01); border: var(--frame-edge-surface, 0 solid transparent); border-radius: var(--frame-radius-surface, 0px); }
@@ -192,7 +193,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    taking the rest, until a pane is dragged wider; with the game's pane
    hidden, by its button in the bar, the wall takes its room. From 56rem
    the consoles stand beside the wall. Under 56rem they are one column,
-   the consoles over the wall, the wall at least 30rem tall, the page
+   the tile that opens the Library panel over the wall, the wall at least 30rem tall, the page
    scrolling where the window is shorter; under 42rem, Carbon's medium,
    the page scrolls whole, so the wall is never squeezed out. Under
    65.25rem the game's pane is no part of the layout: it is hidden until
@@ -201,7 +202,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    under Carbon's shadow with a line in the subtle border's colour at its
    left, so the covers keep the room. Without the helper,
    as on the phone, there is no game's pane: the consoles stand beside the
-   wall from 56rem, at its top, and over it under that. */
+   wall from 56rem, at its top, and the tile over it under that. */
 .games-body { flex: 1; min-block-size: 0; display: grid; gap: var(--rux-spacing-05); grid-template-columns: var(--games-left, var(--games-side)) minmax(0, 1fr) var(--games-right, var(--games-side)); grid-template-rows: minmax(0, 1fr); grid-template-areas: "picker games game"; }
 .games-library--no-game .games-game { display: none; }
 .games-library--no-game .games-body { grid-template-columns: var(--games-left, var(--games-side)) minmax(0, 1fr); grid-template-areas: "picker games"; }
@@ -256,13 +257,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    playlists' label last; a button a console: a row as a playlist's, below, with its
    corners the theme's for an item, its drawing in pixels, on a 32px
    canvas, at one and a half times its size in the row's picture, 48px
-   for one that fills the canvas, beside its name. Under 56rem, where the pane stands
-   over the games and a row each would push them out of sight, a console
-   is its drawing alone, at its own size in a 48px square,
-   as many a row as fit 12px apart, the room left over shared between
-   them, its name read aloud only. The chosen one stands on the selected
-   layer, as a chosen playlist does, and in the narrow pane its square also
-   takes Carbon's selected tile's 1px line, so it shows among the others. One
+   for one that fills the canvas, beside its name. The chosen one stands on
+   the selected layer, as a chosen playlist does. One
    not set up is faded, and one being set up or removed fades on and off,
    here and in the console's logo, the only sign the helper gives of
    either; Carbon has no motion for it, and it is still where motion is
@@ -284,14 +280,21 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-list__icon .games-picker__art { inline-size: auto; block-size: auto; }
 .games-picker__art { --games-art-zoom: 1.5; display: block; zoom: var(--games-art-zoom); image-rendering: pixelated; filter: drop-shadow(0 calc(.125rem / var(--games-art-zoom)) calc(.125rem / var(--games-art-zoom)) var(--rux-shadow)); }
 .games-picker__word { font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); text-align: center; overflow: hidden; }
+/* UNDER 56REM THE PANE IS THE LIBRARY PANEL'S, Carbon's side panel from
+   the left, which library.js moves it into while it is open, the list it
+   is on a wide screen with the panel's own scroll; over the wall in its
+   place stands Carbon's clickable tile, a row as one of the list's, the
+   chosen console's drawing or playlist's picture and its name, with a
+   chevron at its end saying it opens. */
+.games-choice { display: none; }
 @media (max-width: 55.98rem) {
-  .games-picker__list { display: grid; grid-template-columns: repeat(auto-fill, 3rem); justify-content: space-between; gap: var(--rux-spacing-04); }
-  .games-picker .games-picker__console { inline-size: 3rem; min-block-size: 3rem; padding: 0; }
-  .games-picker__console .games-list__icon { inline-size: 3rem; block-size: 3rem; }
-  .games-picker__console .games-picker__art { --games-art-zoom: 1; }
-  .games-picker__console[aria-pressed="true"] .games-list__icon { box-shadow: inset 0 0 0 1px var(--rux-layer-selected-inverse); }
-  .games-picker__console .games-row__main { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .games-body > .games-picker { display: none; }
+  .games-choice { grid-area: picker; display: flex; align-items: center; gap: var(--rux-spacing-04); inline-size: 100%; min-block-size: auto; padding: var(--rux-spacing-03); text-align: start; color: var(--rux-text-primary); }
 }
+.games-choice__name { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-heading-compact-02-font-size); font-weight: var(--rux-heading-compact-02-font-weight); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); }
+.games-choice__open { flex: none; margin-inline-end: var(--rux-spacing-03); color: var(--rux-icon-primary); }
+.games-choice .games-list__icon:has(> .games-picker__art) { background: none; overflow: visible; }
+.games-shelf .games-picker { overflow: visible; background: none; border: 0; border-radius: 0; }
 .games-picker__console.games-kit--away > * { opacity: .45; }
 /* A console being set up or kept blinks, one step on and one off. A blink
    that loops has no end, and Carbon gives a duration only for a move that
@@ -402,8 +405,10 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    its own height of the top, a bar in the tone whose foot is one still line
    until the row is stuck. The same fill is drawn again over what the row
    holds, a cover, so Show and the buttons pass under the bar as the player's
-   own buttons do. Once the row is stuck the cover fades away on Carbon's
-   productive entrance over slow-01, the nearest of Carbon's durations to the
+   own buttons do. Once the row is stuck the drawn bar gives way to Design's
+   glass in the tone, frame-translucent's fill and blur, and the cover fades
+   away on Carbon's productive entrance over slow-01, the nearest of Carbon's
+   durations to the
    half second the player's bar takes, so the small logo, Show and the buttons
    fade in together at their places; as the row leaves the top the cover comes
    back on the productive exit over moderate-02. A row holding the keyboard's
@@ -419,7 +424,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
     .games-console--toned .games-console__logo > * { animation: games-logo-out linear both, games-logo-slow linear both; animation-timeline: --games-wall; animation-range: calc(var(--games-way) * .22) var(--games-place), 0px var(--games-place); }
     .games-console--toned .games-games__head, .games-console--toned .games-games__head::after { background-image: linear-gradient(var(--games-tone), var(--games-tone)); background-repeat: no-repeat; background-size: 100% 0; animation: games-head-dock linear both; animation-timeline: --games-wall; animation-range: calc(var(--games-place) - var(--games-head)) var(--games-place); }
     .games-console--toned .games-games__head::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity 240ms cubic-bezier(0.2, 0, 1, 0.9); }
-    .games-console--toned .games-games__head[data-stuck] { background-color: transparent; background-image: linear-gradient(var(--frame-sticky-fill), var(--frame-sticky-fill)); }
+    .games-console--toned .games-games__head[data-stuck] { background-image: none; }
     .games-console--toned .games-games__head[data-stuck]::after { opacity: 0; transition: opacity 400ms cubic-bezier(0, 0, 0.38, 0.9); }
     .games-console--toned .games-games__head:has(:focus-visible)::after { opacity: 0; }
     .games-console--toned .games-games__head[data-stuck] :is(.games-console__badge, .games-show) { animation: none; }
@@ -555,11 +560,8 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-about__words[hidden] { display: none; }
 .games-game__name { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--rux-heading-compact-02-font-size); font-weight: var(--rux-heading-compact-02-font-weight); line-height: var(--rux-heading-compact-02-line-height); letter-spacing: var(--rux-heading-compact-02-letter-spacing); color: var(--rux-text-primary); }
 @container style(--rux-color-scheme: dark) { .games-game__name { color: var(--games-white); } }
-/* In one column, under 56rem, the consoles' pane is as tall as what it
-   holds and scrolls nothing, so its row is never squeezed. */
 @media (max-width: 55.98rem) {
   .games-games { --games-place: 5rem; }
-  .games-picker { min-block-size: auto; overflow: clip; }
 }
 .games-games__list { --games-cover: 7rem; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--games-cover) * var(--games-cover-by, 1)), 1fr)); gap: var(--rux-spacing-06); }
 .games-games__list--wide { --games-cover: 9.5rem; }
@@ -691,7 +693,6 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-skel-console { display: block; inline-size: 3rem; block-size: 3rem; margin: var(--rux-spacing-03) var(--rux-spacing-04); }
 .games-skel-list { display: block; inline-size: 3.5rem; block-size: 3rem; margin: var(--rux-spacing-03); }
 :is(.games-picker__list, .games-lists) > li[aria-hidden] { display: flow-root; }
-@media (max-width: 55.98rem) { .games-skel-console { inline-size: 2rem; block-size: 2rem; margin: var(--rux-spacing-03); } }
 .games-library--loading .games-games__scroll { overflow-y: hidden; }
 .games-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: var(--games-box, 3 / 4); border-radius: var(--frame-radius-item, 0px); }
 /* The backdrop holds no height of its own where there is no picture. It

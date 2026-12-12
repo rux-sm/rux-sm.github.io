@@ -39,8 +39,9 @@ games (⌘K) on every page.
 | Feature | Where | Needs | Files |
 | :--- | :--- | :--- | :--- |
 | Consoles, Handhelds | the left pane; a faded one is not set up | — | `library.js` |
+| Library panel | under 56rem, the tile over the games naming the chosen console or playlist; the consoles and playlists open from the left | — | `library.js`, `index.html` |
 | Playlists, New playlist | the left pane | adding a game is the game menu's | `library.js` |
-| Show: All, Installed, Favorites | the wall's head | Installed needs the helper | `library.js` |
+| Show: All, Installed, Favorites | the wall's head; one with no games says how one gets there | Installed needs the helper | `library.js` |
 | Sort | the wall's head: A to Z, Last played, Most played, Year, Playlist order | — | `library.js` |
 | Set up the <console> | the wall's head, an icon button | the helper; a console not set up | `library.js`, `this-mac.js` |
 | The console's ⋮ | the wall's head: <emulator> settings, The <console>'s own saves, Remove <emulator> from this Mac | the helper; the saves where the console keeps some, Remove where it is set up | `library.js` |

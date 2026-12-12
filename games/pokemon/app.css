@@ -36,12 +36,16 @@
     --games-pk-page: calc(3 * var(--games-pk-pane) + 2 * var(--rux-spacing-04));
   }
 }
-.games-library--mac.games-pk-library { block-size: auto; min-block-size: 0; }
-.games-library .games-body.games-pk-body { grid-template-columns: minmax(0, var(--games-pk-page)); grid-template-rows: auto; grid-template-areas: "picker" "mon" "games"; justify-content: center; align-content: start; }
+/* The page is at least the room the Library's panes have, and taller where
+   its panes need more, so the boxes and the field reach down to 16px over
+   the bar at the foot, as the Library's panes do, what they hold at their
+   tops. */
+.games-library--mac.games-pk-library { block-size: auto; min-block-size: var(--games-room); }
+.games-library .games-body.games-pk-body { grid-template-columns: minmax(0, var(--games-pk-page)); grid-template-rows: auto auto 1fr; grid-template-areas: "picker" "mon" "games"; justify-content: center; }
 /* From 87.5rem every gap and pane's edge is 12px rather than 16px, so the
    profile and both boxes stand above the bar at the foot of a 723px
    window. */
-@media (min-width: 87.5rem) { .games-library .games-body.games-pk-body { grid-template-columns: repeat(2, minmax(0, calc((var(--games-pk-page) - var(--rux-spacing-04)) / 2))); grid-template-areas: "picker mon" "games games"; gap: var(--rux-spacing-04); } }
+@media (min-width: 87.5rem) { .games-library .games-body.games-pk-body { grid-template-columns: repeat(2, minmax(0, calc((var(--games-pk-page) - var(--rux-spacing-04)) / 2))); grid-template-rows: auto 1fr; grid-template-areas: "picker mon" "games games"; gap: var(--rux-spacing-04); } }
 @media (max-width: 55.98rem) { .games-library .games-body.games-pk-body { grid-template-columns: minmax(0, 1fr); } }
 /* The bar at the foot stands across the window, its ends in line with the
    page's, as the Library's are with its panes. */
@@ -140,7 +144,7 @@
    exactly its box with 16px round it, and the field between them as wide
    and as tall, so the three stand as one row of matching tiles. Under 56rem the save's stands over the field over the bank's. */
 .games-games.games-pk-panes { background: none; border: 0; }
-.games-pk-panes .games-games__scroll { overflow: visible; padding: 0; }
+.games-pk-panes .games-games__scroll { display: grid; overflow: visible; padding: 0; }
 .games-pk-boxes { display: grid; grid-template-columns: repeat(2, minmax(0, var(--games-pk-pane))); gap: var(--rux-spacing-05); }
 @media (min-width: 87.5rem) {
   .games-pk-boxes { grid-template-columns: repeat(3, var(--games-pk-pane)); gap: var(--rux-spacing-04); }

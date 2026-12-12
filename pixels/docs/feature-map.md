@@ -31,7 +31,7 @@ own Exit. The account panel's Profile and Log out show for an account.
 | :--- | :--- | :--- | :--- |
 | Play, the front page | `index.html` | Play; `#add` opens Add to home screen on an iPhone | `puzzles.js`, `app.js` |
 | A rift | `category.html?at=<level>` (`&by=` a player's rift) | a rift tile | `category.js` |
-| A puzzle | `play.html?id=`, `?daily`, `?lesson` | Continue, Today, a rift's Play, Next | `play.js`, `app.js` |
+| A puzzle | `play.html?id=`, `?daily`, `?lesson` | Continue, Today's puzzle, a rift's Play, Next | `play.js`, `app.js` |
 | Create | `create.html`, `?view=game&rift=` | Create | `create.js`, `game.js` |
 | The Pixelator | `make.html`, with `?id=`, `?own`, `?me`, `?size=&gate=` | New puzzle, a picture, Draw your picture | `make.js`, `picture.js` |
 | Me | `me.html` | Me | `me.js` |
@@ -65,7 +65,7 @@ is kept in `pixels-progress`; a solve made offline waits in
 
 | Feature | Where | Needs | Files |
 | :--- | :--- | :--- | :--- |
-| Continue, Today, rift tiles | Play | — | `puzzles.js`, `app.js` |
+| Continue, Today's puzzle, rift tiles | Play | — | `puzzles.js`, `app.js` |
 | Beat your time, Make a puzzle for friends | Play, in place of Continue | every open rift found | `puzzles.js` |
 | Add to home screen | Play (`#add`) or Me | an iPhone not opened from the icon, or Chrome's install offer | `puzzles.js`, `me.js` |
 | Sprites, Play | a rift: squares A–O, the boss last; a square's Play, or Play again once found | the boss waits for the others in a rift of the course | `category.js` |
@@ -88,7 +88,7 @@ is kept in `pixels-progress`; a solve made offline waits in
 | A rift's menu | Mine: Rename, Publish, Hide, Delete; a picture edits, + adds | a rift publishes with three puzzles | `create.js`, `app.js` |
 | Select puzzles, Move, Delete, Clear | Game view | the owner | `game.js` |
 | A rift's published switch and menu | Game view: Who sees it, Rename, Delete | the owner | `game.js` |
-| Open a rift's panel | Game view → the rift's name: Move up, Move down, Edit, Play, Show to players | fifteen on at most | `game.js` |
+| Open a rift's panel | Game view → the rift's name: Move <rift> up, Move <rift> down, and each puzzle's Edit, Play and Show <puzzle> to players | fifteen on at most | `game.js` |
 | Name, Size, From a picture | the maker's top row | Size is fixed once saved; 20×20 is the owner's | `make.js`, `picture.js` |
 | Draw, Colour, Bucket, Eraser, inks | under the board | Colour for the tools and inks | `make.js` |
 | The check | the tag under the board: Empty, N to guess, Easy, Normal, Hard | — | `make.js` |

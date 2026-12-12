@@ -49,7 +49,7 @@ games (⌘K) on every page.
 | A cover | press to choose it, or open the side panel without a helper; right-click for the game menu | the menu needs the helper | `library.js` |
 | Drag a cover | onto its console to play or download, or within a playlist to order it | the helper; a mouse | `library.js` |
 | The game's pane | right: Favorite, art and clip, About, More | the helper | `library.js` |
-| The strip | over the game's pane: Update the helper, Needs sync, Home server not answering | the helper | `library.js`, `helper.js` |
+| The strip | the foot of the right pane, under the game's pane or Saves: Update the helper, Needs sync, Home server not answering | the helper | `library.js`, `helper.js` |
 | Play, Download <size> | the foot bar's main button; also Set up the <console>, Update the helper, Resume download, Try again, or what it is doing, such as Starting… | the helper; a sign-in to download | `library.js`, `helper.js`, `this-mac.js` |
 | Controllers | the foot bar; a row opens the controller map | the helper; a pad button pressed; setup needs helper 37 | `library.js`, `pads.js`, `gamepad.js` |
 | Saves | the foot bar: put one in, Start a new save, Add a save from a file, a save's ⋮ | the helper; a console whose saves can move | `library.js`, `saves-rules.js` |
@@ -69,12 +69,13 @@ do the same while a game is chosen and the helper runs.
 | All games, On this Mac | Collection's switcher | a helper that keeps a library | `collection.js` |
 | Filters and the table | Collection; a list under about 42rem | — | `collection.js` |
 | A row's panel | Collection, Saves, Problems | — | `game-panel.js` |
-| Copies, Restore, Note | Saves → a save | — | `saves.js` |
+| Copies | Saves, at the top: Server, Server's copy, Carried saves | — | `saves.js` |
+| Restore, Note, Save note | Saves → a save's panel | — | `saves.js` |
 | Set up this Mac | Status | the helper, and something to set up | `status.js` |
 | Rux Emu Helper: Download, Update, Copy install line | Status → The collection | — | `status.js`, `helper.js` |
 | Other Macs | Status, the fold at the foot | — | `status.js` |
 | Install, Remove from this Mac | Emulators → an emulator → Version | the helper | `emulators.js` |
-| Choices, Back up this Mac, Take preferred | Emulators → an emulator → Settings | choices are the owner's; backups need the helper | `emulators.js`, `carry.js` |
+| Choices, Back up this Mac, Keep as preferred, Take preferred, Put back the backup of <date> | Emulators → an emulator → Settings | choices are the owner's; backups need the helper | `emulators.js`, `carry.js` |
 
 ## Pokémon
 
@@ -82,7 +83,7 @@ do the same while a game is chosen and the helper runs.
 | :--- | :--- | :--- | :--- |
 | Pick a save | the foot bar's save picker | a Pokémon save carried | `pokemon/app.js` |
 | Save box, Field, Bank | three panes: Box before and after, Go to a box, each ⋮ | — | `pokemon/app.js` |
-| Move, Put in the field, Trade, Duplicate into the bank, Release, Find | the foot bar | a Pokémon chosen | `pokemon/app.js` |
+| Move to the other box, Put in the field, Trade with another save, Duplicate into the bank, Release from the bank, Find a Pokémon | the foot bar | a Pokémon chosen | `pokemon/app.js` |
 | A Pokémon's pane | Learn a move, Edit, Copy Showdown set, Save as a file | Edit only on a save's Pokémon | `pokemon/app.js` |
 | Save | the foot bar | the game's emulator quit | `pokemon/app.js`, `pokemon/data.js` |
 

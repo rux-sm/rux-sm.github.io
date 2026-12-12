@@ -115,13 +115,13 @@ When a session reports READY:
 4. `git commit -m "<subject>" -m "<body>" -- <paths>`, with the session's
    subject and body and the attribution lines the session's system reminder
    gives. The pathspec commits only those paths, whatever else is staged.
-   The pre-commit hook runs the fast check on them.
-5. **A hook that fails on another session's unfinished file,** rather than
-   on these paths, is waited out or asked about; the manager never edits a
-   session's file to get a commit through.
-6. `git show --stat HEAD` to confirm the paths, then `node --check` on every
+   The pre-commit hook runs the fast check on exactly what is committed,
+   so a failure is this commit's own: it goes back to the session that owns
+   the file, and the manager never edits a session's file to get a commit
+   through.
+5. `git show --stat HEAD` to confirm the paths, then `node --check` on every
    committed `.js` and `.mjs` file as `git show HEAD:<file>` holds it.
-7. Tell the session its commit, and set its row to Committed.
+6. Tell the session its commit, and set its row to Committed.
 
 A derived file a commit leaves stale, such as Design's README figures or a
 built stylesheet, is rebuilt with `npm run build` and committed by the
@@ -137,17 +137,12 @@ notes at its top.
 1. `git fetch`, then `git status -sb`. `main` should only be ahead of
    `origin/main`. If it is behind, someone pushed from elsewhere: stop and
    tell rux.
-2. **Check `HEAD` as CI will, apart from the unfinished edits.** In a
-   scratch worktree of `HEAD` (`git worktree add --detach <scratchpad>/ship
-   HEAD`), with `ATLAS` pointing at the atlas checkout beside this one, run
-   `npm run check -- --full`, then `npm run build` and
-   `git diff --exit-code`. The main checkout's working tree holds other
-   sessions' unfinished edits, so a check there proves nothing about what is
-   pushed.
-3. `git push`, then remove the worktree.
-4. Watch the run, `gh run watch --exit-status` on its id in the background,
+2. `git push`. The hook has already checked each commit apart from the
+   unfinished edits; CI adds the full check and the build comparison, and
+   deploys only when they pass.
+3. Watch the run, `gh run watch --exit-status` on its id in the background,
    and set the rows to Live only when the deploy job has passed.
-5. **A red run is the first thing fixed,** before any other commit, because
+4. **A red run is the first thing fixed,** before any other commit, because
    it holds back every change behind it. The fix goes to the session whose
    commit broke it, or to the manager for a derived file, and is pushed on
    its own.

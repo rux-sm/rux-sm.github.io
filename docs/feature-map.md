@@ -1,0 +1,74 @@
+---
+type: reference
+---
+
+# Feature map: Home
+
+Where each part of Home is on screen, how to reach it, what it needs first
+and which files own it, named as the screen names it. Home is the front
+door, the log-in, the account and the lock every app shares. How to check
+a page without saving is `checking-in-a-browser.md`.
+
+**Where a page is served decides the lock.** On :8640 there is no lock,
+no log-in and no cloud: every page opens, every app is listed, and the
+log-in page says the preview has none. On :8641 and ruxio.net `/funnel.js`
+hides each page until it knows who is looking. The Scheduler is its own
+Supabase project with its own log-in at `/scheduler/login/` and its own
+`/scheduler/account/`, on the same scripts.
+
+## Pages
+
+| Page | Address | Needs | Files |
+| :--- | :--- | :--- | :--- |
+| The front door | `/` | a log-in with an app, or :8640 | `index.html`, `switcher.js` |
+| Log in | `/login/?next=<path>` | open to anyone | `login/app.js`, `account.js` |
+| Account settings | `/account/` | a log-in | `account/app.js`, `account/data.js` |
+| Allow access | `/oauth/consent/?authorization_id=` | a Scheduler log-in; sent there by an app asking | `oauth/consent/app.js` |
+| Not found | any address with no file; old app folders forward | — | `404.html` |
+
+## The front door and the header
+
+| Feature | Where | Needs | Files |
+| :--- | :--- | :--- | :--- |
+| The app tiles | `/`, one per app the account may open, from `switcher.json` | the owner sees every app; anyone else Home and their ticked apps | `switcher.js` |
+| Account | every app's header, right; opens the account panel | — | `account.js`, `../design/js/profile.js` |
+| Profile | the account panel | a log-in | `account.js` |
+| Theme | the account panel's select, thirteen themes and any saved custom ones | not on a page that locks its theme, as Pixels does | `../design/js/profile.js`, `../design/js/theme.js` |
+| Log out | the account panel | a log-in | `../design/js/profile.js`, `account.js` |
+| Applications | the account panel's list, the current app marked | another app to show; not for a guest | `switcher.js` |
+
+## Log in
+
+Username, Password and Log in, with a Turnstile check that shows only when
+Cloudflare asks for a press. A username is turned into an address on
+`staff.invalid`. Back shows only when `?next=` is a Pixels guest page.
+After a log-in the page goes to `?next=` if the account may open it, else
+to its landing: `/`, or its one app. An account with no app is told so and
+logged out at once.
+
+## Account settings
+
+| Feature | Where | Needs | Files |
+| :--- | :--- | :--- | :--- |
+| Upload photo, Remove photo | Profile | an account on this project; on the Scheduler's, staff | `account.js` |
+| Display name | Profile | — | `account/app.js` |
+| Theme | seven radios, fewer than the panel's select | — | `account/app.js` |
+| Log out | Account | a log-in | `account/app.js` |
+| Access | a table of people and apps, Discard and Save, and a question before a tick is taken away | the owner | `account/data.js` |
+
+Access saves through `set_account_apps`; a test never presses its Save.
+
+## Who may open what
+
+`funnel.js` lets the owner open everything. Anyone else opens Home and the
+apps ticked for them on this project; a page they may not open sends them
+to their landing, and someone signed out goes to the log-in with `?next=`.
+Pixels alone has guest pages, which `../pixels/docs/feature-map.md` lists.
+The log-in pages and the Scheduler's driver pages, `/scheduler/share/`,
+open to anyone.
+
+## Settings kept in the browser
+
+`rux.profile` holds the name and theme and follows the account;
+`rux.custom-themes` holds the themes made in Design's theme creator. Each
+project's log-in is kept under its own `sb-…-auth-token`.

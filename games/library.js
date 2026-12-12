@@ -467,7 +467,7 @@
   // THE SIDE PANES ARE DRAGGED WIDER OR NARROWER, each by Design's handle at
   // its inner edge: between 280px and 420px, and never so wide that the
   // middle is under 420px. A dragged width lasts until the page reloads,
-  // which starts both panes at their own 280px; a double-click on the
+  // which starts the consoles at 280px and the game at 320px; a double-click on the
   // handle gives that back at once. A window made narrower holds a dragged
   // width to what it has room for, and gives it back as it widens. The
   // widths are set on the whole Library, so the bar's Controllers opens as

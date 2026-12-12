@@ -74,6 +74,11 @@ no Missive tools says so and stops.
   which does clear it.
 - A row has no owner unless rux names one, so anyone in the office can take
   it.
+- A row says what needs doing and never which customer gets a bus, because
+  that choice is rux's. Where fewer buses are free than the rows, trips and
+  Waiting list customers asking for them, each row names the free bus and
+  the others asking, such as "Only coach 506 free Mar 3–4; #263 asks too",
+  and the report says so without asking rux to choose.
 - A row is added straight in and reported after, since a wrong one costs one
   delete.
 - What a review learns goes on the row, because the office reads the rows
@@ -160,11 +165,12 @@ pane is narrow, so every part is short.
   with no new mail: a quote goes out, a bus frees up, a second request turns
   out to be the same job.
 - **A row that says whether a bus is free, or waits on one, has its day
-  checked with `find_availability`.** The free buses less
-  `buses_still_needed` are the ones to offer, since a trip short of a bus
-  takes a free one, and a need the email names, such as seats or a lift,
-  counts: `list_buses` gives each bus's. The line is changed when it no
-  longer reads true.
+  checked with `find_availability`.** The line names the free buses that
+  fit, by number, and a need the email names, such as seats or a lift,
+  counts: `list_buses` gives each bus's. A trip short of a bus
+  (`buses_still_needed`) and a Waiting list customer whose days overlap
+  want the same buses, so the line names them beside the free ones, as
+  rux's rules say. The line is changed when it no longer reads true.
 - **What the review learns about a row's work goes in its detail,** as a
   note written the way Writing a row says, such as "Same job as the Oct 3
   row" or "No free bus has 56 seats", in its place in the order and in

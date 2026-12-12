@@ -5,9 +5,8 @@ type: how-to
 # Checking a page in a browser
 
 How a session sees a change working without saving, logging in or changing
-rux's settings. `AGENTS.md` says where to check (Chrome on :8641, the
-Browser pane for pages behind no log-in). A Scheduler write is proved by
-`scheduler/docs/proving-a-save.md`; a Design page by
+rux's settings. Where to check is `AGENTS.md`'s Previewing. A Scheduler
+write is proved by `scheduler/docs/proving-a-save.md`; a Design page by
 `design/docs/checking-a-page.md`. Where a feature is on screen is
 `scheduler/docs/feature-map.md`.
 
@@ -56,9 +55,10 @@ Browser pane:
    `<script src="/funnel.js">` and the Turnstile script, and in place of
    `/account.js` set `window.Rux.account` to a stand-in: `client.from(table)`
    returns an object whose every method returns itself and whose `then`
-   gives `{ data: rows, error: null }`; `staffProfile`, `person`,
-   `onAuthChange`, `drawAvatar` and a `client.channel()` whose `on` and
-   `subscribe` return itself.
+   gives `{ data: rows, error: null }`; `client.rpc()` and
+   `client.functions.invoke()` that give `{ data: [], error: null }`;
+   `staffProfile`, `person`, `getSession`, `drawAvatar`; and a
+   `client.channel()` whose `on` and `subscribe` return itself.
 3. `history.replaceState` to the real address, then `document.open()`,
    `document.write(html)`, `document.close()`, and set `visibility:
    visible` on `<html>` and `<body>` after the write and again once the
@@ -73,9 +73,11 @@ correct page looks broken:
 - `trip_type` is `round_trip`, `trip_reqs` is an object keyed by need id,
   `trip_stops.spot` is a time, and a seat needs a `driver_id`. Find the key
   in `data.js` before inventing a value.
-- Honour `eq`, `ilike`, `is` and `or` as filters, return `structuredClone`
-  rows, let `single()` on an insert return the row, and push every write to
-  `window.__writes` to read back.
+- Honour every filter `data.js` calls, at least `eq`, `in`, `ilike`, `is`,
+  `not`, `or`, `lte` and `gte`, or a read returns rows it should not; return
+  `structuredClone` rows; let `single()` and `maybeSingle()` give the first
+  row, on a read as on an insert; and push every write to `window.__writes`
+  to read back.
 
 A trip opens by pressing its bar, then the first button of the selected
 trip's shortcut bar. A stand-in board redraws every time, so it cannot show

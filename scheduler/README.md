@@ -4,7 +4,7 @@ Fleet scheduling and dispatch — one app on [design](../design/),
 served at **ruxio.net/scheduler/**.
 
 The repository root's `AGENTS.md` is the policy. The site's `docs/status.md`
-lists what is unfinished here.
+lists what is unfinished here, and `docs/feature-map.md` where each feature is on screen.
 
 ## What it is
 

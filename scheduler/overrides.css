@@ -87,8 +87,8 @@
 .scheduler-page[data-takeover="editor"] .scheduler-trip .rux--side-panel,
 .scheduler-page[data-takeover="viewer"] .scheduler-viewer .rux--side-panel {
   position: fixed;
-  /* 16px under the shell's 3rem header, and clear of the phone's home bar. */
-  inset-block: calc(3rem + var(--rux-spacing-05))
+  /* Design's gap under the bar, and clear of the phone's home bar. */
+  inset-block: calc(var(--frame-header, 3rem) + var(--frame-header-gap, var(--rux-spacing-05)))
                calc(var(--rux-spacing-05) + var(--scheduler-safe-bottom));
   block-size: auto;
   /* Over the scrim at 1000, and under the shell's header and its panels (8000)
@@ -203,7 +203,7 @@
     inline-size: calc(100% - 2 * var(--rux-spacing-05));
   }
   .scheduler-page[data-takeover="editor"] .scheduler-trip .rux--side-panel {
-    inset: 3rem 0 0;
+    inset: var(--frame-header, 3rem) 0 0;
     inline-size: auto;
     padding-block-end: var(--scheduler-safe-bottom);
     border-radius: 0;
@@ -690,7 +690,8 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
 }
 
 
-/* 16px of page on all four sides, at every width. Carbon declares
+/* 16px of page on all four sides, at every width, the top Design's gap under
+   the bar, none where the bar holds it. Carbon declares
    `.rux--content` as a flat 2rem; this is the densest workspace on the site,
    so it takes the smallest inset that still reads as a margin and gives the
    board the other 32px. One number at every width, so the board is a card on a
@@ -704,6 +705,7 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    camera cutout is already well past 16px, so it takes over from it. */
 .rux--content {
   padding: var(--rux-spacing-05);
+  padding-block-start: var(--frame-header-gap, var(--rux-spacing-05));
   padding-inline: max(var(--rux-spacing-05), var(--scheduler-safe-left)) max(var(--rux-spacing-05), var(--scheduler-safe-right));
   padding-block-end: calc(var(--rux-spacing-05) + var(--scheduler-safe-bottom));
 }
@@ -733,7 +735,7 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    the table takes the height the title and the tabs leave. */
 .rux--content.scheduler-records {
   box-sizing: border-box;
-  block-size: calc(100dvh - 3rem);
+  block-size: calc(100dvh - var(--frame-header, 3rem));
   display: flex;
   gap: var(--rux-spacing-05);
 }

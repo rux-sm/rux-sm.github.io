@@ -536,12 +536,13 @@ a.rux--header__name,
   box-shadow: inset 0 0 0 1px var(--frame-hairline);
 }
 /* GRAY 110'S SHELL is the page's black, with no line under the top bar, so
-   the bar is one with the page and the panes below stand on both. Carbon's
-   line keeps its 1px, clear, so the bar's height does not move. */
+   the bar is one with the page and the panes below stand on both. Its 64px
+   (css/rux-theme.css) are all the bar's, so its 48px squares centre on
+   whole pixels, 8px clear of its top and foot. */
 [data-theme="g110"] .rux--header,
 .rux--header[data-theme="g110"] {
   background-color: var(--frame-shell);
-  border-block-end-color: transparent;
+  border-block-end: 0;
 }
 /* GRAY 110'S MENU is the shell too. Open, it runs from the bar to the
    window's foot, its right edge its last column, and casts its shadow onto
@@ -552,7 +553,7 @@ a.rux--header__name,
 }
 [data-theme="g110"] .rux--side-nav--hidden.rux--side-nav--expanded,
 .rux--side-nav--hidden.rux--side-nav--expanded[data-theme="g110"] {
-  inset-block: 3rem 0;
+  inset-block: var(--frame-header, 3rem) 0;
   block-size: auto;
   border: 0;
   box-shadow: inset -1px 0 0 var(--frame-hairline), 0 2px 6px var(--rux-shadow);
@@ -579,7 +580,7 @@ a.rux--header__name,
 }
 [data-theme="g110"] .rux--header-panel--expanded#rux-account-panel,
 .rux--header[data-theme="g110"] .rux--header-panel--expanded#rux-account-panel {
-  inset-block: 3rem 0;
+  inset-block: var(--frame-header, 3rem) 0;
   block-size: auto;
   border: 0;
   box-shadow: inset 1px 0 0 var(--frame-hairline), 0 2px 6px var(--rux-shadow);
@@ -886,10 +887,11 @@ a.rux--header__name,
    with it. */
 [data-theme="geist-dark"] .rux--header,
 .rux--header[data-theme="geist-dark"] {
-  block-size: calc(4rem + 1px);
   padding-inline: var(--rux-spacing-05);
 }
-:is([data-theme="geist-dark"] .rux--header, .rux--header[data-theme="geist-dark"]) :is(.rux--header__name, .rux--header__global) {
+/* In a bar taller than its parts, Geist dark's and Gray 110's, the name and
+   the right-hand group stand in the bar's middle. */
+:is([data-theme="geist-dark"] .rux--header, .rux--header[data-theme="geist-dark"], [data-theme="g110"] .rux--header, .rux--header[data-theme="g110"]) :is(.rux--header__name, .rux--header__global) {
   align-self: center;
 }
 :is([data-theme="geist-dark"] .rux--header, .rux--header[data-theme="geist-dark"]) .rux--header__global {
@@ -955,20 +957,30 @@ a.rux--header__name,
    it spans the full 48px its neighbours do. Here it is a button inset from
    the bar's edges, and the top is above the row the name and the other
    buttons sit on, so it takes that row's centre. */
-:is([data-theme="geist-dark"] .rux--header, .rux--header[data-theme="geist-dark"]) .rux--header__menu-toggle {
+:is([data-theme="geist-dark"] .rux--header, .rux--header[data-theme="geist-dark"], [data-theme="g110"] .rux--header, .rux--header[data-theme="g110"]) .rux--header__menu-toggle {
   align-self: center;
 }
-[data-theme="geist-dark"] :is(.rux--header ~ .rux--content, div:has(.rux--header) ~ .rux--content) {
-  margin-block-start: calc(4rem + 1px);
+/* THE BAR IS THE THEME'S HEIGHT, `--frame-header` (css/rux-theme.css),
+   Carbon's 3rem where a theme says none, and everything Carbon places under
+   it -- the page's content, the side nav and its overlay, the header's
+   panels and a side panel -- stands at that height. Each rule has Carbon's
+   own specificity, the theme in `:where()`, so it takes the place of
+   Carbon's 3rem and an app's own placing still wins over it. */
+:where([data-theme]) .rux--header,
+.rux--header:where([data-theme]) {
+  block-size: var(--frame-header, 3rem);
 }
-[data-theme="geist-dark"] :is(.rux--side-nav--ux, .rux--side-nav__overlay, .rux--header-panel, .rux--side-panel) {
-  inset-block-start: calc(4rem + 1px);
+:where([data-theme]) :is(.rux--header ~ .rux--content, div:has(.rux--header) ~ .rux--content) {
+  margin-block-start: var(--frame-header, 3rem);
 }
-[data-theme="geist-dark"] :is(.rux--header ~ .rux--side-nav, .rux--side-panel) {
-  block-size: calc(100% - 4rem - 1px);
+:where([data-theme]) :is(.rux--side-nav--ux, .rux--side-nav__overlay, .rux--header-panel, .rux--side-panel) {
+  inset-block-start: var(--frame-header, 3rem);
 }
-[data-theme="geist-dark"] .rux--header ~ .rux--side-nav {
-  inset-block-start: calc(4rem + 1px);
+:where([data-theme]) :is(.rux--header ~ .rux--side-nav, .rux--side-panel) {
+  block-size: calc(100% - var(--frame-header, 3rem));
+}
+:where([data-theme]) .rux--header ~ .rux--side-nav {
+  inset-block-start: var(--frame-header, 3rem);
 }
 /* THE PAGE STANDS IN ONE FRAME. A page's content, its header's contents,
    its side nav and the header's panels line up with the same two edges, in
@@ -3658,7 +3670,7 @@ a.rux--header__name,
 @media (min-width: 42rem) {
   :is(.rux--side-nav.rux--side-nav--hidden, .rux--header-panel) {
     block-size: auto;
-    max-block-size: calc(100dvh - 3rem);
+    max-block-size: calc(100dvh - var(--frame-header, 3rem));
     border-block-end: 1px solid var(--rux-border-subtle);
     inset-block-end: auto;
     overflow-y: auto;

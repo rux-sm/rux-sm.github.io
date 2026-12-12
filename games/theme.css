@@ -4,9 +4,6 @@
    app.css. Empty is the normal state. AGENTS.md, "What must not be
    invented". */
 
-/* Geist dark's header is 65px, where every other theme's is Carbon's 48px,
-   and the Library's tile is as tall as the window less the header. */
-[data-theme="geist-dark"] { --games-header: calc(4rem + 1px); }
 /* White, Spotify's ink for a title, which the game's name takes on a dark
    theme. */
 [data-theme] {

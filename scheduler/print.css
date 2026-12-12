@@ -48,7 +48,7 @@ html:not([data-rux-standalone]) .scheduler-print { background: var(--rux-layer-0
    `rux--content` gives every other page in this app. Neither applies while the
    page is framed, where there is no header and the panel is the room. */
 [data-rux-standalone] .scheduler-print {
-  margin-block-start: 3rem;
+  margin-block-start: var(--frame-header, 3rem);
   padding: var(--rux-spacing-07);
 }
 
@@ -59,7 +59,7 @@ html:not([data-rux-standalone]) .scheduler-print { background: var(--rux-layer-0
 @media screen {
   [data-rux-standalone] .scheduler-print {
     box-sizing: border-box;
-    block-size: calc(100dvh - 3rem);
+    block-size: calc(100dvh - var(--frame-header, 3rem));
     min-height: 0;
   }
 

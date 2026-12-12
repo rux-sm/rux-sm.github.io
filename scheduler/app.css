@@ -5353,7 +5353,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   z-index: 997;
   display: flex;
   flex-flow: column nowrap;
-  block-size: calc(100dvh - 3rem);
+  block-size: calc(100dvh - var(--frame-header, 3rem));
   box-sizing: border-box;
   padding: 0 0 var(--scheduler-safe-bottom, 0px);
   background: var(--rux-layer-01);
@@ -5653,7 +5653,7 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-page[data-takeover="roster"] .scheduler-aside,
 .scheduler-page[data-takeover="to-do"] .scheduler-to-do--pane {
   position: fixed;
-  inset-block: calc(3rem + var(--rux-spacing-05))
+  inset-block: calc(var(--frame-header, 3rem) + var(--frame-header-gap, var(--rux-spacing-05)))
                calc(var(--rux-spacing-05) + var(--scheduler-safe-bottom));
   inset-inline: var(--rux-spacing-05) auto;
   inline-size: min(var(--scheduler-pane-w), calc(100% - 2 * var(--rux-spacing-05)));
@@ -5688,7 +5688,7 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-page[data-takeover] .scheduler-scrim {
   display: block;
   position: fixed;
-  inset: 3rem 0 0;
+  inset: var(--frame-header, 3rem) 0 0;
   z-index: 1000;
   background: var(--rux-overlay);
 }
@@ -5959,7 +5959,7 @@ html[data-scheduler-takeover] {
    top while the buses scroll under it: a box that scrolls sideways scrolls
    up and down too, so the band can stick only inside it, never to the page.
    It hands the wheel on to the page at its top and foot. */
-.scheduler-week--static { max-block-size: max(24rem, calc(100dvh - 3rem - 2 * var(--rux-spacing-05))); overscroll-behavior-y: auto; }
+.scheduler-week--static { max-block-size: max(24rem, calc(100dvh - var(--frame-header, 3rem) - var(--frame-header-gap, var(--rux-spacing-05)) - var(--rux-spacing-05))); overscroll-behavior-y: auto; }
 /* No toolbar stands over this week to carry its top corners, so it rounds all
    four itself where the theme rounds its surfaces. */
 .scheduler-week--static { border-radius: var(--frame-radius-surface, 0); }
@@ -6278,7 +6278,7 @@ html[data-scheduler-takeover] {
 .scheduler-quote__body { padding: var(--rux-spacing-03); }
 .scheduler-quote__quote > .scheduler-quote__body {
   position: sticky;
-  inset-block-start: calc(3rem + var(--rux-spacing-07));
+  inset-block-start: calc(var(--frame-header, 3rem) + var(--rux-spacing-07));
 }
 
 .scheduler-quote__group { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
@@ -7788,7 +7788,7 @@ tbody > .scheduler-documents-group > th { padding: 0; }
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 20rem;
-  block-size: calc(100dvh - 3rem - 2 * var(--rux-spacing-05) - var(--scheduler-safe-bottom));
+  block-size: calc(100dvh - var(--frame-header, 3rem) - var(--frame-header-gap, var(--rux-spacing-05)) - var(--rux-spacing-05) - var(--scheduler-safe-bottom));
   min-block-size: 24rem;
   border: 1px solid var(--rux-border-subtle-01);
   background: var(--rux-layer-01);
@@ -8388,7 +8388,7 @@ tbody > .scheduler-documents-group > th { padding: 0; }
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  block-size: min(40rem, calc(100dvh - 3rem - var(--rux-spacing-07)));
+  block-size: min(40rem, calc(100dvh - var(--frame-header, 3rem) - var(--rux-spacing-07)));
   overflow: hidden;
   border-block-end: 1px solid var(--rux-border-subtle);
 }

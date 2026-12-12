@@ -16,8 +16,9 @@
    pixel to the CSS pixel, 4px on one of two, and 8/3px on one of three. */
 :root { --pixels-thumb: 30px; --pixels-clue-step: 8px; }
 /* THE HEADER'S HEIGHT, which the game and the maker leave out of the
-   window's: Carbon's 3rem from 66rem, once data.js shows it. */
-@media (min-width: 66rem) { :root:has(.game-header:not([hidden])) { --pixels-head: 3rem; } }
+   window's: the theme's bar, Design's `--frame-header`, from 66rem, once
+   data.js shows it. */
+@media (min-width: 66rem) { :root:has(.game-header:not([hidden])) { --pixels-head: var(--frame-header, 3rem); } }
 @media (min-resolution: 2dppx), (-webkit-min-device-pixel-ratio: 2) { :root { --pixels-clue-step: 4px; } }
 @media (min-resolution: 3dppx), (-webkit-min-device-pixel-ratio: 3) { :root { --pixels-clue-step: calc(8px / 3); } }
 
@@ -1082,7 +1083,7 @@ html:has(.pixels-game, .pixels-maker) { overscroll-behavior: none; }
   .pixels-create-main { --game-column: 48rem; }
   .pixels-create-main .pixels-list--desk { grid-template-columns: repeat(5, minmax(0, 1fr)); max-inline-size: none; }
   .pixels-create-main .pixels-block-pics { grid-template-columns: repeat(10, minmax(0, 1fr)); }
-  .pixels-ticked { inset-block-start: 3rem; }
+  .pixels-ticked { inset-block-start: var(--frame-header, 3rem); }
 }
 .pixels-place-open::before { content: '›'; display: inline-block; margin-inline-end: .5rem; }
 .pixels-place-open[aria-expanded="true"]::before { transform: rotate(90deg); }

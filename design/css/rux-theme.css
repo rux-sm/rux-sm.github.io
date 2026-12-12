@@ -111,6 +111,16 @@
   transparent` to fall back on, and the width with 0px, so a theme that says
   none spends no room on it.
 
+  THE TOP BAR'S HEIGHT. A theme whose bar is not Carbon's 48px says its
+  height here, once, as `--frame-header`, and the space between the bar and
+  a pane standing under it as `--frame-header-gap`. css/rux-overrides.css
+  sets the page's content, the side nav, the header's panels and a side
+  panel under the bar by it, and an app reads both, with 3rem and 16px to
+  fall back on, so nothing under the bar is placed by a copy. Geist dark's
+  bar is 65px, its 64 and its line. Gray 110's is 64px with no line, on the
+  page's black, so the bar holds the 16px a pane stands under it and the gap
+  is none: its buttons stand 16px from the window's top and from the panes.
+
   A THEME'S TYPE TOKENS ARE HERE TOO: geist-dark's, spotify-dark's,
   pixel-dark's and the one set the Apple pair share. The faces that go with them are rules on `body`
   and a handful of controls, so those are in css/rux-overrides.css, where
@@ -259,6 +269,7 @@
   /* edge (see THE HAIRLINE above) */
   --frame-edge-surface-width: 1px;
   --frame-edge-surface: var(--frame-edge-surface-width) solid var(--rux-border-subtle-01);
+  --frame-header: calc(4rem + 1px);
 
   /* color-scheme / brand */
   --rux-color-scheme: dark;
@@ -2652,6 +2663,10 @@
      and the account panel are one with the page, and the panes standing on
      it are what the eye meets. */
   --frame-shell: var(--rux-background);
+  /* The bar is 64px, its 48px squares centred, and holds in it the 16px a
+     pane would stand under it, so the gap under it is none. */
+  --frame-header: 4rem;
+  --frame-header-gap: 0px;
 }
 /* In forced colours, selected is the system's SelectedItem again, as Gray
    100's is, since the washes above come later and would otherwise win. */

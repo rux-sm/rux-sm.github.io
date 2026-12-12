@@ -1,0 +1,124 @@
+---
+type: reference
+---
+
+# Feature map
+
+Where each Scheduler feature is on screen, how to reach it, what it needs
+first and which files own it, named as the screen names it. What a feature
+does is `screen-inventory.md`; how to check one without saving is
+`../../docs/checking-in-a-browser.md` and `proving-a-save.md`.
+
+Every page needs a staff log-in: Chrome on :8641 is logged in, and the
+Browser pane needs a stand-in. "Claude key" means one linked in Settings →
+Office, for the person or the company. Files are in `scheduler/`; the
+board's behaviour is nearly all in `data.js`, and `billing.js` holds the
+billing rules every page shares.
+
+## Pages
+
+The ☰ side nav is the same on every page (`ui-shell.js`). A record opens
+at `?id=`, a blank one at `?new`.
+
+| Nav label | Page | Its parts | Files |
+| :--- | :--- | :--- | :--- |
+| Schedule | `index.html` | the board, its panes and the trip editor, below | `data.js`, `app.js`, `bar.js` |
+| Live map | `live.html`, `?bus=` | Show all; a bus opens its panel, All buses goes back | `live.js`, `live-map.js` |
+| Trips | `trips.html`, `?show=` | Show select, Follow-ups, paging; a row opens the trip on the board | `trips.js` |
+| Fleet | `fleet.html` | Vehicle types; tabs Details, Trips, Maintenance (Add inspection, Add repair) | `fleet.js`, `away.js`, `inspection-items.js` |
+| Drivers | `drivers.html` | page tabs Drivers and Forms to sign; record tabs Details, Trips (`#send`), Page, Documents | `drivers.js`, `driver-forms.js`, `driver-send.js` |
+| — | `drivers.html?form=` | one form: Ask every driver, Download all signed, Send to all | `driver-forms.js` |
+| Partners | `partners.html` | tabs Details, Contacts, Drivers, Trips, Documents | `partners.js` |
+| Contacts | `contacts.html` | Show All or Phone to fix; tabs Details, Trips | `contacts.js` |
+| Customers | `customers.html` | tabs Details (Merge customer), Contacts, Trips, Documents | `customers.js`, `customer-names.js` |
+| Locations | `locations.html` | one record panel | `locations.js`, `places.js` |
+| Quote calculator | `quote.html` | tabs Calculator, Rules; Add to quote lines only beside the editor | `quote.js` |
+| Maintenance schedule | `maintenance.html` | Create public link, Public link actions | `../share/maintenance.js` |
+| Forms | `print.html?form=…&trip=` | every printed form; `?trip=` alone lists a trip's forms | `print.js` |
+| Documents | `documents.html` | Kinds, Upload, Show old; `?trip=&kind=` is the driver-forms view | `documents.js`, `document-status.js` |
+| QuickBooks | `quickbooks.html` | report drop zone, Invoices to import, QuickBooks names | `quickbooks.js`, `quickbooks-match.js` |
+| History | `history.html`, `?trip=`, `?record=` | What, person and when filters, Show older | `history.js` |
+| Settings | `settings.html` | tabs Rates, Calendar, Trips, Office (QuickBooks, Claude, Open pages) | `quote.js`, `claude-connection.js`, `quickbooks-connection.js` |
+| — | `components.html` | bar and tip samples, by address only | `components.js` |
+
+Every record panel's Close, History, Send to chat, Save and the
+"Someone else changed this" question are `pair.js`. The driver's own
+pages, opened from a driver's Trips tab, are in `../share/`.
+
+## The board's header and toolbar
+
+| Label | Where | Needs | Files |
+| :--- | :--- | :--- | :--- |
+| Search trips | header, or ⌘K | — | `data.js` |
+| Team chat | header; Ask Rux in its head | Ask Rux needs a Claude key | `team-chat.js` |
+| Face pile | header | someone else on the page | `people.js` |
+| The week (calendar), Month | toolbar's first two buttons | — | `data.js` |
+| Today, Previous week, Next week | toolbar; T, ←/→ (Shift a week) | Today is wide screens only; the arrows hide on the compact board | `data.js` |
+| Tasks | toolbar; pane on the left | — | `to-do-list.js`, `to-do-rows.js` |
+| Departures | toolbar; day menu, Not ready or All | — | `departures-panel.js`, `departures.js` |
+| Waiting | toolbar | — | `waiting-list.js`, `waiting.js` |
+| Cancelled trips | toolbar; a band under No bus | — | `data.js` |
+| Forms | toolbar; panel framing `print.html` | opens on the selected trip, else the editor's, else the list | `data.js`, `print.js` |
+| Quote calculator | toolbar; panel framing `quote.html` | filled from the selected or editor trip | `data.js`, `quote.js` |
+| New trip | toolbar; header on a phone | — | `data.js` |
+| More ⋮ | toolbar's end: Suggest drivers…, Print week, the bar's rows, Time at the yard, Confirmed trips in gray, Week starts, Motion, What the colours mean, Activity | the row switches hide on the compact board | `data.js`, `view.js` |
+| Drivers rail | right of the week; sort, Show the week | not on a phone | `data.js`, `driver-head.js` |
+
+A driver tile's right-click: Pick out trips, Send trips, Add time off…,
+Call, Text, Open driver. Dragging a name onto a bar seats the driver,
+mouse or pen only (`carried.js`).
+
+## On the board
+
+| Feature | How to reach it | Needs | Files |
+| :--- | :--- | :--- | :--- |
+| Trip card | press a bar; its marks open Alerts, Updates, a driver, Route, the live card | — | `trip-tips.js`, `bar.js` |
+| Open the trip | press a bar to select it, then Enter or press it again; or Open trip in its menu | a double-click on a bar not yet selected opens nothing | `data.js` |
+| Bar menu | right-click a bar: Open trip, Quote, Invoice, Route, Itinerary, PO, Signed contract, Email, Add update, Call or text, Copy tracking link, Assign driver, Quote calculator, Estimate in QuickBooks, Mark hotel booked, Color, Forms, Send to chat, Show on map, History, Take off this bus, Cancel trip… | items hide by state, and for the trip open in the editor; a cancelled bar keeps only the read-only ones | `data.js` |
+| Seat menu | right-click a driver's name on a bar: Open driver, Call, Text, Remind or Tell, their answer, Move to seat, Take off this bus | — | `data.js` |
+| Bus menu | right-click a bus number: Open bus, Show on map, Mark out of service… | Show on map only for a bus Samsara reports | `bus-head.js`, `away.js` |
+| New trip here | right-click an empty day | — | `data.js` |
+| Move a trip | drag a bar to another bus row, or hold Space and ↑/↓; No bus takes it off | mouse; a stand-in page proves it, not the tools' drag | `data.js` |
+| Add a PDF | drop it on a bar or the open editor; "What is this file?" | — | `data.js` |
+| Contact list | Call or text, in the bar menu or a phone sheet | — | `data.js` |
+| Phone sheet | press a trip on a phone: Itinerary, Call or text, Route, Edit trip | compact board | `trip-sheet.js` |
+
+## The trip editor
+
+Opened from the board, Trips, a record's Trips tab or
+`index.html?trip=<id>` (with `&leg=`, `&tab=`). Its ⋮ holds History and
+Cancel trip…; the foot holds Reset and Save, or Close and Bring back on a
+cancelled trip.
+
+| Feature | Where | Needs | Files |
+| :--- | :--- | :--- | :--- |
+| Leg tags | under the tabs | a saved trip of more than one leg | `trip-shape.js` |
+| From a request | Details, top | an empty new trip and a Claude key | `claude-file.js` |
+| Add legs, Remove leg | Details → Trip information menu | Add on a saved trip, Remove on more than one leg | `data.js` |
+| Booking contact, email thread | Details → Booking contact | — | `data.js` |
+| Trip contacts | Details; Drop-off and Pickup contacts on a split | — | `data.js` |
+| Pickup, Drop-off, stops | Route tiles; right-click a stop to move or remove it | — | `data.js`, `route-figures.js` |
+| Route menu | Route → the ⋮ beside the day heading: Preview and print trip sheet, Measure drives again, Route times, Fuel card limits, Add route, Remove route | Measure, Add and Remove are off while Route complete is on | `data.js` |
+| Route complete | Route, the switch at the foot | the route lacks nothing | `data.js` |
+| Vehicles, drivers | Assign: Assign best, a vehicle tile, Add vehicle | — | `data.js` |
+| Estimate | Billing → Estimate: lines, Quoted price, Estimate sent, Signed quote, Approved to run unpaid | the approval is the owner's | `data.js`, `quote-lines.js` |
+| Purchase orders | Billing | the office asks for POs, or a PO is filed | `data.js`, `billing.js` |
+| Invoice | Billing: Create invoice in QuickBooks, Enter invoice number, Refresh from QuickBooks | QuickBooks connected for the QuickBooks ones | `data.js`, `invoice-copy.js` |
+| Payments, Miles, Driver pay | Billing | Miles from the trip's first day; Get from Samsara | `data.js`, `billing.js` |
+| Trip files | Files; a row's menu: Read…, Replace, Move to…, Delete | Read needs a Claude key | `data.js`, `claude-file.js`, `file-names.js` |
+| History | ⋮ → History, or `history.html?trip=` | — | `trip-history.js`, `history.js` |
+
+## Settings kept in the browser
+
+What a session finds changed on screen may be rux's own choice, kept per
+browser:
+
+- `scheduler.view`: the bar's rows, Time at the yard, gray confirmed
+  trips, Activity, the Cancelled band, Motion, Week starts and the rail's
+  sort. Read by the board, the Live map and `components.html`.
+- `scheduler.form-widths`: each form panel's dragged width.
+- `scheduler.chat.sound` and `scheduler.chat.notify`: the team chat's.
+- The theme, which follows the account.
+
+A test never writes these; `../../docs/checking-in-a-browser.md` says how
+to look past them.

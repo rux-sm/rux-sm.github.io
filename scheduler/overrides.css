@@ -59,11 +59,13 @@
    panel from the page it floats over, and this one floats over nothing. The
    board's regions are parted by its own 16px gap, which is what parts the
    editor on the other side, and a rule 16px from anything reads as an edge on
-   the panel rather than a boundary between two things. Carbon's own two-class
-   specificity. */
+   the panel rather than a boundary between two things. Its side takes the
+   theme's edge for a pane, Design's `--frame-edge-surface`, as its other
+   three do, so a theme that edges its panes draws all four and one that does
+   not draws none. Carbon's own two-class specificity. */
 @media (min-width: 42rem) {
 .rux--side-panel.rux--side-panel--left-placement {
-  border-inline-end: 0;
+  border-inline-end: var(--frame-edge-surface, 0 solid transparent);
 }
 }
 

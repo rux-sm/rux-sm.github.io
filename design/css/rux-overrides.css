@@ -2415,12 +2415,17 @@ a.rux--header__name,
 [data-theme="rux-dark"] .rux--menu--with-icons.rux--menu--with-selectable-items:not(:has(> .rux--menu-item[aria-checked] > .rux--menu-item__icon:not(:empty), > * > ul > .rux--menu-item[aria-checked] > .rux--menu-item__icon:not(:empty))) > * > ul > .rux--menu-item > :is(.rux--menu-item__selection-icon, .rux--menu-item__icon) {
   grid-area: 1 / 1;
 }
-/* The side panel takes a real border rather than that ring, because its own
-   header and action row paint opaque fills over its top and bottom edges and
-   would cover one. Carbon sizes every box from its border, so the 1px comes
-   out of the panel's width and nothing moves. The modal already carries the
-   same border in this theme. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .rux--side-panel {
+/* The side panel is a pane, so it wears the theme's edge for one,
+   `--frame-edge-surface` (css/rux-theme.css), as a real border rather than a
+   ring, because its own header and action row paint opaque fills over its
+   top and bottom edges and would cover one. Carbon sizes every box from its
+   border, so the 1px comes out of the panel's width and nothing moves. The
+   Apple themes edge no pane, but a panel slides over a page of its own
+   colour there, so theirs takes the subtle border. */
+[data-theme] .rux--side-panel {
+  border: var(--frame-edge-surface, 0 solid transparent);
+}
+[data-theme^="apple-"] .rux--side-panel {
   border: 1px solid var(--rux-border-subtle-01);
 }
 /* And a rule under its title. Carbon draws its header's divider only as the

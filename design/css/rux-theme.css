@@ -103,9 +103,11 @@
   A theme that edges an app's pane, the box `--frame-radius-surface` rounds,
   says the whole border here as `--frame-edge-surface`: Gray 110 its
   hairline, Geist dark and Rux dark their subtle border, since they tell a
-  pane from the page by a line. An app's pane reads it with `0 solid
-  transparent` to fall back on, so a theme that says none spends no room
-  on it.
+  pane from the page by a line, and its width alone as
+  `--frame-edge-surface-width`, for a part sized round it. A side panel
+  wears it (css/rux-overrides.css), and an app's pane reads it with `0 solid
+  transparent` to fall back on, and the width with 0px, so a theme that says
+  none spends no room on it.
 
   A THEME'S TYPE TOKENS ARE HERE TOO: geist-dark's, spotify-dark's,
   pixel-dark's and the one set the Apple pair share. The faces that go with them are rules on `body`
@@ -253,7 +255,8 @@
   --frame-radius-surface: 12px;
   --frame-radius-small: 4px;
   /* edge (see THE HAIRLINE above) */
-  --frame-edge-surface: 1px solid var(--rux-border-subtle-01);
+  --frame-edge-surface-width: 1px;
+  --frame-edge-surface: var(--frame-edge-surface-width) solid var(--rux-border-subtle-01);
 
   /* color-scheme / brand */
   --rux-color-scheme: dark;
@@ -693,7 +696,8 @@
   --frame-radius-surface: 0px;
   --frame-radius-small: 0px;
   /* edge (see THE HAIRLINE above) */
-  --frame-edge-surface: 1px solid var(--rux-border-subtle-01);
+  --frame-edge-surface-width: 1px;
+  --frame-edge-surface: var(--frame-edge-surface-width) solid var(--rux-border-subtle-01);
 
   /* color-scheme / brand */
   --rux-color-scheme: dark;
@@ -2637,7 +2641,8 @@
   --rux-layer-accent-active-02: #6f6f6f;
   --rux-layer-accent-active-03: #262626;
   --frame-hairline: rgb(255 255 255 / 8%);
-  --frame-edge-surface: 1px solid var(--frame-hairline);
+  --frame-edge-surface-width: 1px;
+  --frame-edge-surface: var(--frame-edge-surface-width) solid var(--frame-hairline);
   /* The shell's surface: the hairline's 8% white over the page's black, opaque,
      so the content that scrolls under the top bar does not show through it. */
   --frame-shell: #141414;

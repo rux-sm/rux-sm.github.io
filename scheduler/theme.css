@@ -895,11 +895,6 @@
 [data-theme="rux-dark"] {
   --scheduler-band-surface: var(--rux-layer);
   --scheduler-band-rule-w: 1px;
-  /* The same line around each region, so the schedule and the roster are told
-     apart the way the trip panel beside them already is. It is drawn at every
-     width, geist-dark's page keeping 16px around the board throughout. */
-  --scheduler-region-edge: 1px solid var(--rux-border-subtle-01);
-  --scheduler-region-edge-width: 1px;
 }
 /* RUX-DARK'S BOARD IS ONE SHEET UNDER THE HEADER, as GitHub lays out its
    panes: no page around it and no gutter between its regions, which meet on a
@@ -1062,16 +1057,6 @@
   [data-theme^="apple-"] .scheduler-page :is(.scheduler-toolbar, .scheduler-aside__head) .rux--btn { border-radius: 0; }
 }
 
-/* Design draws a box around every side panel in this theme, and overrides.css
-   takes one side off a left-placed one -- Carbon's own edge, which parts a
-   panel floating over a page from what it covers. That would leave the
-   document viewer the one region on the board missing a side while the
-   roster and the trip editor carry four, so its edge is put back here. overrides.css keeps
-   the rule for the themes where that edge is all Carbon draws and a lone line
-   beside an unruled week would be the odd one. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--side-panel.rux--side-panel--left-placement {
-  border-inline-end: 1px solid var(--rux-border-subtle-01);
-}
 /* The rounded themes round this app's own shapes to match Design's: 6px on a
    trip bar, like a button, 12px on the week, the largest box on the page, and 4px on a bar's
    marks, like a tag. Ant Design Pro and Geist were both measured at those
@@ -1377,8 +1362,8 @@
   --rux-layer-hover: var(--scheduler-region-hover);
   --scheduler-band-surface: var(--scheduler-region);
   --scheduler-band-rule-w: 1px;
-  --scheduler-region-edge: 1px solid var(--rux-border-subtle-01);
-  --scheduler-region-edge-width: 1px;
+  --frame-edge-surface-width: 1px;
+  --frame-edge-surface: var(--frame-edge-surface-width) solid var(--rux-border-subtle-01);
 }
 /* Its panels are the board's sheet too, the to-do list, the trip editor
    and the document panel, each inside the same line, and what is raised in

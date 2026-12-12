@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// copy-supabase.mjs -- the home server's copy of what Supabase holds for Emu.
+// copy-supabase.mjs -- the home server's copy of what Supabase holds for Games.
 // It reads every file Supabase lists and writes the newest copy of each under
 // its own name, in folders a person can read, so a save or a Mac's settings
 // goes back by hand with Supabase gone:
@@ -9,7 +9,7 @@
 //   <BACKUPS>/owner/bios/<system>/<file>
 //   <BACKUPS>/owner/emulators/<installer>
 //   <BACKUPS>/owner/art/<system>/<game>.png every picture folder the scan keeps, as art
-//   <BACKUPS>/owner/tables/<table>.json     every row of each Emu table
+//   <BACKUPS>/owner/tables/<table>.json     every row of each Games table
 //
 // A file already there with the fingerprint Supabase lists is left alone, one
 // that changed is fetched again, and one Supabase no longer lists is removed,
@@ -37,7 +37,7 @@ import { pathToFileURL } from 'node:url';
 // ruxio-apps' address, as /funnel.js has it.
 const SUPABASE_URL = 'https://ulhnzeebufqkeldmdxty.supabase.co';
 const BUCKET = 'emu-collection';
-// Each Emu table and the columns that order its rows, so a page never repeats one.
+// Each Games table and the columns that order its rows, so a page never repeats one.
 const TABLES = { emu_files: 'path,carried_at', emu_games: 'system,title', emu_saves: 'system,name,kind,location',
   emu_notes: 'system,title', emu_macs: 'name', emu_scan: 'id', emu_cards: 'id', emu_controllers: 'id', emu_info: 'system,title',
   emu_playlists: 'id', emu_playlist_games: 'playlist,system,title', emu_pokemon_banks: 'id', emu_pokemon: 'id' };

@@ -1,4 +1,4 @@
-// app.js -- the behaviour of LN Guide's pages. Each page is complete as
+// app.js -- the behaviour of Notes' pages. Each page is complete as
 // tools/build-views.mjs wrote it. This picks a task page's view and walks
 // Guided one step at a time, keeps where the reader stopped in this browser
 // and offers it back on Home, keeps the values a reader writes down, reads

@@ -15,7 +15,7 @@
 //
 //   PERSISTENT. The toggle carries `__menu-toggle__hidden` and the nav stands
 //   open beside the content above 66rem, so css/rux-overrides.css frames the
-//   header, nav and content in one centred column, as LN Guide's pages are.
+//   header, nav and content in one centred column, as Notes' pages are.
 //   Every page here takes it, so moving between them moves nothing.
 //
 //   THE NAV HOLDS PAGES. IBM's UI shell guidance puts the header at the

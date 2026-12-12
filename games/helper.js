@@ -8,7 +8,7 @@
    Supabase in Applications, by a link signed here, or is null from a helper
    too old to; `settings` is each settings file an emulator keeps here, as
    it is stored, `setting` one's bytes, `putSetting` one written, and
-   `manage` the settings Emu manages written over them, `settings` null from
+   `manage` the settings Games manages written over them, `settings` null from
    a helper too old; `macSaves` each save this Mac keeps itself and
    `macSave` one's bytes; `removal` what removing an emulator would move to
    the Trash, or null from a helper too old to, and `uninstall` that done;

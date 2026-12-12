@@ -6,7 +6,7 @@
 // to, so a rule that is written is a rule that is asked; a list had each new
 // rule waiting on someone to remember it.
 //
-// The site's check runs this for the Scheduler, as it runs LN Guide's.
+// The site's check runs this for the Scheduler, as it runs Notes'.
 //
 //   node scheduler/tools/check.mjs
 //

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   app.js — Sprites, a pixel-art editor
+   app.js — Paint, a pixel-art editor
    --------------------------------------------------------------------------
    THE DRAWING is files.js's { w, h, px }, drawn on one canvas at a whole
    zoom: each art pixel covers a whole number of screen pixels, worked out
@@ -33,8 +33,8 @@
    a hundred kept. A step holds the whole drawing and its name, which at 256
    a side at most is small.
 
-   COLOUR comes from the palette, which data.js loads. Sprites' own palette
-   and Sprites P3 leave the colour field open beside them, and the last
+   COLOUR comes from the palette, which data.js loads. Paint's own palette
+   and Paint P3 leave the colour field open beside them, and the last
    eight colours taken from outside the palette stand as swatches.
    Switching palettes carries each pixel
    to the colour of the same label, or into the new palette's colour space
@@ -48,8 +48,8 @@
    not hold, then every drawing in the library, the last changed first,
    less the drawings an element shows. Every picture is drawn at one scale,
    2× to 8× from the bar and 3× at first, so drawings show their true sizes
-   beside each other. Under them stands each of Emu's sets beneath its name,
-   a tile for each element in Emu's order: the drawing assigned to it, or an
+   beside each other. Under them stands each of Games' sets beneath its name,
+   a tile for each element in Games' order: the drawing assigned to it, or an
    empty tile that starts a new drawing for it. Browse is the file picker,
    for any other file. With no login there is no library, and the gallery
    is New drawing alone.
@@ -502,10 +502,10 @@
   }
   function drawSwatches() {
     const box = $('paint-ramps');
-    // A ramp shorter than the widest stands in its middle, so Sprites' eight
+    // A ramp shorter than the widest stands in its middle, so Paint's eight
     // tones sit under the eight greys between black and white.
     const widest = Math.max(...pal.ramps.map(r => r.colours.length));
-    // On a phone a ramp longer than the rest, Sprites' greys, is a row across
+    // On a phone a ramp longer than the rest, Paint's greys, is a row across
     // the top and the others are columns under it, as many as --paint-columns.
     const long = r => r.colours.length === widest && pal.ramps.some(o => o.colours.length < widest);
     box.style.setProperty('--paint-columns', String(pal.ramps.filter(r => !long(r)).length));
@@ -703,8 +703,8 @@
   async function load(got) {
     if (!got) return;
     const read = await S.files.open(got.file);
-    // A P3 file opens in Sprites P3. An sRGB file stays in the palette in
-    // use when that can draw it, and otherwise opens in Sprites' own.
+    // A P3 file opens in Paint P3. An sRGB file stays in the palette in
+    // use when that can draw it, and otherwise opens in Paint's own.
     const want = read.space === 'display-p3' ? (pal.space === 'display-p3' ? pal.id : 'sprites-p3')
       : pal.space === 'srgb' && read.px.every(v => pal.free || pal.has(v)) ? pal.id : 'sprites';
     begin();

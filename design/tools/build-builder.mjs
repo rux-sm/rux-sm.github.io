@@ -408,7 +408,7 @@ ${GRIDS.map(([v, l]) => `                      <div class="rux--radio-button-wra
                     <div class="bld-widths" role="group" aria-label="Preview width">
 ${WIDTHS.map(([v, l]) => `                      <button type="button" class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm" data-width="${v}" aria-pressed="${v === 'fit'}">${l}</button>`).join('\n')}
                     </div>
-                    <div class="rux--form__helper-text">The preview is the real page in a frame of its own. Try the four widths the grid breaks at, and Fit for the pane.</div>
+                    <div class="rux--form__helper-text">The preview is the real page in a frame of its own. Try a phone's width, the grid's md and lg, two laptop widths, and Fit for the pane.</div>
                   </div>
                   <p class="bld-status" id="bld-review"></p>
                   <div>

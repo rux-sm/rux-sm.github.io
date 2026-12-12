@@ -38,7 +38,7 @@
   }
   const nintendo = pad => /vendor: ?057e/i.test(pad.id);
   // Moves wait while a page learns which button a press is, so that press
-  // does not also choose or close something, and while a game Emu started
+  // does not also choose or close something, and while a game that Games started
   // is open, so its controllers play the game and move nothing here. Each
   // holder says why, and moves come back when none holds them.
   const holds = new Set();

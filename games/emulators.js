@@ -13,7 +13,7 @@
    what is worth knowing. On this Mac, through the helper, its settings are
    backed up, a backup put back, the set here kept as preferred, and the
    preferred set taken: what is here is backed up first, and the settings
-   Emu manages are written over what arrives.
+   Games manages are written over what arrives.
    A profile is addressed as #<name>, as Status links to it, and opens there.
    Each Mac is as its Status page last saved it, and this one live from Rux Emu
    Helper when it runs here. A version is the one the helper's receipt names
@@ -104,7 +104,7 @@
     return true;
   }
   // A copy written on this Mac: what is here backed up first, each file put
-  // in its place, then the settings Emu manages set over them. A file here
+  // in its place, then the settings Games manages set over them. A file here
   // that the copy lacks stays. The copy's bytes are read before that backup,
   // which as a sixth copy drops the oldest, and that may be the one put back.
   async function put(name, copy, mac) {

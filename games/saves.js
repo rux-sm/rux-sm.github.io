@@ -3,7 +3,7 @@
    --------------------------------------------------------------------------
    Where the copies stand: the server's last scan, the server's daily copy
    of Supabase, each Mac whose own saves were uploaded, and the carried saves.
-   Then every save, the server's, each Mac's and the ones Emu carries, which
+   Then every save, the server's, each Mac's and the ones Games carries, which
    Supabase holds, under one heading per system, each opening in the side
    panel with its files, dates, where it lives and how to restore it. A
    server's or a Mac's save has rux's note, which is saved from there. A
@@ -23,7 +23,7 @@
   const SUPABASE = 'Supabase';
   const where = s => (s.location === DRIVE ? 'the server' : s.location);
 
-  // The saves Emu carries, from the files Supabase lists under saves/: each
+  // The saves Games carries, from the files Supabase lists under saves/: each
   // system's folder read as the scan reads the server's, less what a system
   // says is not a save.
   function carried(files, games, emulators, titleIds) {
@@ -179,7 +179,7 @@
       return box;
     }
     if (s.location === SUPABASE) {
-      box.append(el('p', 'rux--type-body-01', `Play its game on a Mac and Emu puts it there. Each file can also be downloaded by hand, and the server's copy keeps it under saves/${s.system}/ in the account's folder.`));
+      box.append(el('p', 'rux--type-body-01', `Play its game on a Mac and Games puts it there. Each file can also be downloaded by hand, and the server's copy keeps it under saves/${s.system}/ in the account's folder.`));
       for (const f of s.files ?? []) {
         const b = el('button', 'rux--btn rux--btn--tertiary', `Download ${f.name.split('/').pop()}`);
         b.type = 'button';

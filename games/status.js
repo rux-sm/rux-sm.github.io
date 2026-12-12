@@ -22,7 +22,7 @@
    than the installer Supabase holds or never opened here, installs each from
    Supabase and makes it ready as a first Play does, with carry.js: its
    settings from the preferred set, its BIOS, keys and firmware, its saves and
-   the settings Emu manages.
+   the settings Games manages.
    ========================================================================== */
 (() => {
   'use strict';
@@ -160,7 +160,7 @@
       if (!e.app) {
         const left = (e.places ?? []).filter(p => p.files).map(p => `${files(p.files)} in ${p.dir}`);
         rows.push(left.length
-          ? { what, href, state: TODO, detail: `Not installed, and its old folder holds saves: install it and press Play, and Emu carries them\n${left.join('\n')}` }
+          ? { what, href, state: TODO, detail: `Not installed, and its old folder holds saves: install it and press Play, and Games carries them\n${left.join('\n')}` }
           : { what, href, state: ABSENT, detail: absent(held, e.emulator) });
         continue;
       }
@@ -169,7 +169,7 @@
         continue;
       }
       const version = e.app.version ?? 'Installed';
-      // An emulator whose saves Emu carries keeps them in its own folder.
+      // An emulator whose saves Games carries keeps them in its own folder.
       const carried = (emulators.macSaves?.[e.emulator]?.places ?? []).map((p, i) => p.stored ? e.places?.[i] : null).filter(Boolean);
       // A folder inside another app's sandbox, as Gopher64's is, which macOS
       // refuses the helper until it has Full Disk Access.
@@ -182,16 +182,16 @@
         const where = carried.map(p => `${files(p.files ?? 0)} in ${p.dir}`).join('\n');
         rows.push(e.data && carried.every(p => p.dir?.startsWith(`${e.data}/`))
           ? { what, href, state: DONE, detail: `${version} · saves carried through Supabase\n${where}` }
-          : { what, href, state: TODO, detail: `${version} · press Play once, and Emu points it at its own folder\n${where}` });
+          : { what, href, state: TODO, detail: `${version} · press Play once, and Games points it at its own folder\n${where}` });
         continue;
       }
       if (emulators.macSaves?.[e.emulator]?.inHardDisk) {
         rows.push({ what, href, state: DONE, detail: `${version} · saves inside its hard disk image` });
         continue;
       }
-      // One whose saves Emu does not carry yet keeps them on this Mac alone.
+      // One whose saves Games does not carry yet keeps them on this Mac alone.
       const where = (e.places ?? []).filter(p => p.dir).map(p => `${files(p.files ?? 0)} in ${p.dir}`).join('\n');
-      rows.push({ what, href, state: TODO, detail: `${version} · Emu does not carry its saves yet, so they stay on this Mac\n${where}` });
+      rows.push({ what, href, state: TODO, detail: `${version} · Games does not carry its saves yet, so they stay on this Mac\n${where}` });
     }
 
     for (const e of (mac.emulators ?? []).filter(x => x.retired)) {

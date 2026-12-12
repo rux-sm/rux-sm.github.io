@@ -166,7 +166,7 @@
 [data-theme="rux-dark"] .scheduler-card :is(.scheduler-card__asks, .scheduler-card__warn) > svg { color: var(--scheduler-mark-warning); }
 [data-theme="rux-dark"] .scheduler-card .scheduler-card__error > svg { color: var(--scheduler-mark-error); }
 /* rux-dark's standard trip is a raised grey, layer-02, a solid tile on the
-   board's page colour with no edge, the fill LN Notes' tiles and the panels'
+   board's page colour with no edge, the fill Notes' tiles and the panels'
    tiles take, so a tile is one grey wherever it stands, and colour on its
    board marks only a trip that is not confirmed or one someone gave a
    colour, and any edge a bar wears means something. */
@@ -395,7 +395,7 @@
    roster, the panes, the trip editor and the document panel all take the
    page's colour, parted only by their lines, and everything raised inside them
    stands where Carbon puts it on the page, so a tile is layer-02, as a trip
-   bar and LN Notes' tiles are, and its fields field-03. The card that opens
+   bar and Notes' tiles are, and its fields field-03. The card that opens
    over a trip keeps the raised surface, which parts it from the board. */
 [data-theme="rux-dark"] .scheduler-frame {
   --rux-layer: var(--rux-background);

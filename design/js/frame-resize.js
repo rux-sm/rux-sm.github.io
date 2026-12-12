@@ -37,7 +37,7 @@
 /* BEHAVIOUR: derived · rux's own — Carbon has no splitter to capture. It
    follows the window splitter of the ARIA Authoring Practices, and was
    driven by hand in Chrome, with the pointer, the arrow keys and a
-   double-click, on the scheduler's document panel and on Emu's side panes;
+   double-click, on the scheduler's document panel and on Games' side panes;
    no check drives it. */
 (() => {
   'use strict';

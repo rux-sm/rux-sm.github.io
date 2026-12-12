@@ -1,5 +1,5 @@
 /* ==========================================================================
-   data.js — LN Guide's reads and writes for the owner
+   data.js — Notes' reads and writes for the owner
    --------------------------------------------------------------------------
    Two things live in the database and not on the page, and both are the
    owner's alone; row security says so, and this file only asks.
@@ -15,7 +15,7 @@
    rows home as evidence; nothing here changes a step.
 
    THE SCREENSHOTS, the private bucket ln-screens: one picture a task, which
-   every account that can open LN Guide reads. Atlas sends them; a page asks
+   every account that can open Notes reads. Atlas sends them; a page asks
    for links that last ten minutes and draws them.
 
    The client is the account's, from /account.js. Without a log-in, as in a
@@ -37,7 +37,7 @@
         && window.Rux?.access?.accessOf(session.user).owner);
     },
 
-    // Whether this account can open LN Guide, which is who reads the screenshots.
+    // Whether this account can open Notes, which is who reads the screenshots.
     async reader() {
       const session = await account.getSession();
       if (!session?.user || session.user.is_anonymous) return false;

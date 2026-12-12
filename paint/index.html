@@ -21,7 +21,7 @@
 <script src="/design/js/theme.js"></script>
 </head>
 <body>
-<!-- Sprites, one page with two views. The gallery comes first: a tile to
+<!-- Paint, one page with two views. The gallery comes first: a tile to
      start a new drawing and one for every saved one. The editor is the
      drawing in the middle, its tools above it and its colours beside it. app.js draws and edits, data.js holds the palettes and
      the draft, files.js opens and saves. The shell is Home's: the header
@@ -114,17 +114,17 @@
 
         <!-- THE GALLERY. app.js adds a tile for the drawing not yet saved and
              one for each drawing in the library after the first, then each
-             of Emu's sets under its name. A right click on a drawing's tile
+             of Games' sets under its name. A right click on a drawing's tile
              opens the menu below the modals. -->
         <div class="paint-view" id="paint-gallery-view">
           <!-- The bar: linking or writing the checkout, Browse, and how many
-               screen pixels each drawing pixel takes; 3 is Emu's room. -->
+               screen pixels each drawing pixel takes; 3 unless another is picked. -->
           <div class="paint-bar">
             <button type="button" class="rux--btn rux--layout--size-md rux--btn--tertiary" id="paint-checkout" hidden>Link the checkout</button>
             <button type="button" class="rux--btn rux--layout--size-md rux--btn--ghost" id="paint-browse">Browse</button>
             <div class="rux--content-switcher rux--content-switcher--sm rux--layout--size-sm rux--layout-constraint--size__default-md rux--layout-constraint--size__min-sm rux--layout-constraint--size__max-lg paint-bar__end paint-scales" role="tablist" aria-label="Picture size" id="paint-scale">
               <button type="button" class="rux--content-switcher-btn" role="tab" aria-selected="false" tabindex="-1" data-scale="2" title="Each pixel 2 screen pixels"><span class="rux--content-switcher__label">2×</span></button>
-              <button type="button" class="rux--content-switcher-btn rux--content-switcher--selected" role="tab" aria-selected="true" tabindex="0" data-scale="3" title="Each pixel 3 screen pixels, as in Emu's room"><span class="rux--content-switcher__label">3×</span></button>
+              <button type="button" class="rux--content-switcher-btn rux--content-switcher--selected" role="tab" aria-selected="true" tabindex="0" data-scale="3" title="Each pixel 3 screen pixels"><span class="rux--content-switcher__label">3×</span></button>
               <button type="button" class="rux--content-switcher-btn" role="tab" aria-selected="false" tabindex="-1" data-scale="4" title="Each pixel 4 screen pixels"><span class="rux--content-switcher__label">4×</span></button>
               <button type="button" class="rux--content-switcher-btn" role="tab" aria-selected="false" tabindex="-1" data-scale="6" title="Each pixel 6 screen pixels"><span class="rux--content-switcher__label">6×</span></button>
               <button type="button" class="rux--content-switcher-btn" role="tab" aria-selected="false" tabindex="-1" data-scale="8" title="Each pixel 8 screen pixels"><span class="rux--content-switcher__label">8×</span></button>

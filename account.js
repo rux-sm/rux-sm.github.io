@@ -318,8 +318,8 @@
         panelButton.insertAdjacentElement('afterend', link);
       }
 
-      /* THE PANEL SAYS WHOSE ACCOUNT THIS IS. Until now only the missing Sign in
-         button said you were signed in at all, and the field below it asks for a
+      /* THE PANEL SAYS WHOSE ACCOUNT THIS IS. Otherwise only Log out would say
+         you were signed in at all, and the field below it asks for a
          "display name" that is this browser's alone -- so the panel offered a
          name that was not the account's and never gave the one that was. The
          photo is left out: the header's Account button is this person's face and

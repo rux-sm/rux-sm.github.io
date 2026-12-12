@@ -2,14 +2,14 @@
 //
 // The one check. Reads switcher.json -- the one list of apps -- and runs
 // Design's shared check on every app except Design, which has its own; an app
-// with a tools/check.mjs of its own (LN Guide, the Scheduler) runs that instead,
+// with a tools/check.mjs of its own (Notes, the Scheduler) runs that instead,
 // and it includes the shared check, then that app's own rules. Then the account panel rule for the pages that carry
 // Design's panel between markers, the sprite currency rule for the pages that paste the
 // sprite by hand, the same rule for the home screen icons drawn from a
 // favicon, the parse rule for every script, the names sweep over every text
 // file in the repository, the switcher rule, the lock rule, the print rule, the
 // selector rule and the Rux 100 rule.
-// `--full` adds Design's `npm run verify` and LN Guide's paper check, which
+// `--full` adds Design's `npm run verify` and Notes' paper check, which
 // prints every Document and warns of a near-empty last page. Exits 1 on any failure. The
 // pre-commit hook runs the fast form; CI runs --full.
 //
@@ -90,7 +90,7 @@ step('docs fixtures', process.execPath, ['tools/check-docs.test.mjs']);
 // every tracked file, and only those: the list comes from git, so an ignored
 // quarry or working folder under design/ is not swept (walking the tree
 // swept 949 files where git tracks 372, the day the quarry moved in). The
-// rule and the private list it reads live with LN Guide; this passes it
+// rule and the private list it reads live with Notes; this passes it
 // everything. Measured 2026-09-12: 12 entries, 0.08 s over the whole family.
 const EXT = new Set(['.html', '.md', '.js', '.mjs', '.json', '.css', '.svg', '.yml', '.yaml', '.toml', '.sh', '.txt']);
 const tracked = spawnSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' }).stdout ?? '';

@@ -1,6 +1,6 @@
-// shell.mjs -- the site header LN Guide carries: the menu button, the
+// shell.mjs -- the site header Notes carries: the menu button, the
 // name, the account action and its panel, and the side nav, whose links the
-// build passes in. It is Design's shell with LN Guide's name and
+// build passes in. It is Design's shell with Notes' name and
 // logo, and the action and the panel are Design's own, written once in
 // design/tools/lib/shell.mjs.
 //

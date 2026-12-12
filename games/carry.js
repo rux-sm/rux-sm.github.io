@@ -45,7 +45,7 @@
    the emulator and its folders to the
    Trash, so installing it again sets it up as it was. `give` brings the BIOS, key and firmware files Supabase holds for an
    emulator that this Mac lacks, one way. `before` is what Play does first:
-   those files and the saves brought, then the settings Emu manages written,
+   those files and the saves brought, then the settings Games manages written,
    so the emulator opens them. `after` waits for the emulator
    to quit, carries what it wrote and backs up this Mac's settings where they
    changed. Opening a page carries whatever waited from a game played with the

@@ -5,7 +5,7 @@
 // "is not a function" or, worse, runs something else. A function declared
 // twice in one scope is the same fault from the other side: the later one
 // takes the name everywhere in that scope, the earlier one's own calls
-// included, and nothing fails, as Emu's strip once drew every notice with
+// included, and nothing fails, as Games' strip once drew every notice with
 // its player boxes' indicator. Nothing else in the check runs either line,
 // so each reaches the site.
 //

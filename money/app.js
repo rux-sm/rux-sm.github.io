@@ -1,5 +1,5 @@
 /* ==========================================================================
-   app.js — what every Coins page shares
+   app.js — what every Money page shares
    --------------------------------------------------------------------------
    Money as text, the month and member a page shows (kept in the address, so
    a link or a reload keeps them), the Both / member switch, which accounts

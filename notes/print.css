@@ -111,7 +111,7 @@ h1, h2, h3, h4, .rux--accordion__heading, .notes-proc__meta, .notes-proc__lead {
    printed pages are measured with; the screen sets them at the text's own. */
 .notes-proc__value-k, .notes-proc__writes-k { font-size: .75rem; }
 
-/* The first page opens with the Rux mark, LN Notes and the kind of document
+/* The first page opens with the Rux mark, Ruxio Notes and the kind of document
    over a rule, then the version and a line to write Prepared by on. */
 .notes-brand { margin-block-end: 1.25rem; }
 /* The mark is Design's frame-mark, sized from the 14pt the name takes here. */

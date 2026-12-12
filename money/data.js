@@ -1,5 +1,5 @@
 /* ==========================================================================
-   data.js — Coins' reads and writes
+   data.js — Money's reads and writes
    --------------------------------------------------------------------------
    Every call goes to a coins_ table, which row security narrows to the
    household the signed-in account is a member of; an account that is not a

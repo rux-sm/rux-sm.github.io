@@ -108,7 +108,7 @@ const ICONS = [
   // THE UPDATES BUTTON on a scheduler trip bar, leading the row that opens
   // them, in the family of the crew's marks under it.
   'chat',
-  // A GAME CONTROLLER, the Controllers button in the foot of Emu's room.
+  // A GAME CONTROLLER, the Controllers button in the foot of the Library.
   'game--console',
 ];
 

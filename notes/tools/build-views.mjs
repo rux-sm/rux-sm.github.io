@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// build-views.mjs -- writes LN Guide's pages from data/atlas/, one file each:
+// build-views.mjs -- writes Notes' pages from data/atlas/, one file each:
 // index.html, Home, which asks what the reader is doing; do/<task>.html, a task as a
 // Document with Guided, one step at a time, inside it; follow/<process>.html,
 // a process as one Document of all its tasks; screens/<code>.html and ideas/<id>.html;

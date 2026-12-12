@@ -1,5 +1,5 @@
 /* ==========================================================================
-   library.js — the Library, Emu's front page
+   library.js — the Library, Games' front page
    --------------------------------------------------------------------------
    Three panes: the consoles and the handhelds, a tile each, over the
    account's playlists, a row each; the chosen game, its fan art,
@@ -80,7 +80,7 @@
   // of Rux Emu Helper Supabase holds, the one a Mac should run.
   let driveRow = null;
   let newestHelper = null;
-  // Whether the owner is signed in: a member uses Emu's settings, the
+  // Whether the owner is signed in: a member uses Games' settings, the
   // controllers and the notes on a game as the owner set them, and changes none.
   let owner = false;
   // Consoles whose emulator is being set up now.
@@ -1465,7 +1465,7 @@
     if (c.name) return c.name;
     for (let n = 1; ; n += 1) if (!all.some(o => o !== c && o.name === `Save ${n}`)) return `Save ${n}`;
   };
-  // A console's kind of save drawn in pixels, as Sprites writes it from the
+  // A console's kind of save drawn in pixels, as Paint writes it from the
   // word the console calls its save: brand/saves/cartridge-save.png.
   const cardSrc = system => {
     const word = emulators?.systems?.[system]?.saveWord;
@@ -2192,7 +2192,7 @@
     };
     // The controller's place in the order, kept with the account for every
     // console: choosing one keeps it, and the controllers that are on take
-    // players from 1 in that order. Set up then writes Emu's layout into the
+    // players from 1 in that order. Set up then writes Games' layout into the
     // emulator's own file for the player it is handed, through the helper,
     // with Undo while the map is open; Gopher64, which only it can bind, is
     // opened at its settings instead.

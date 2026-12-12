@@ -14,7 +14,7 @@
 // ORIGINS     the sites it answers, comma-separated
 //
 // An account may download when `emu_is_member()` says so: the owner, and
-// each account the owner gives Emu on the Account page.
+// each account the owner gives Games on the Account page.
 
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';

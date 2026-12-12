@@ -1,5 +1,5 @@
 /* ==========================================================================
-   app.js — what every Emu page shares
+   app.js — what every Games page shares
    --------------------------------------------------------------------------
    The systems by name, each one's preferred format, the emulator table and
    whether Supabase holds what each emulator needs, a game's problems and
@@ -358,7 +358,7 @@
   const tag = ([label, cls], small) => { const t = el('span', `rux--tag ${small ? 'rux--tag--sm ' : ''}${cls}`); t.append(el('span', 'rux--tag__label', label)); return t; };
   // A name as lowercase letters and digits: how an installer is matched to its app, and an emulator's profile is addressed.
   const slug = name => name.toLowerCase().replace(/[^a-z0-9]/g, '');
-  // The account's key for an emulator's choices, the settings Emu writes before each Play.
+  // The account's key for an emulator's choices, the settings Games writes before each Play.
   const choicesKey = name => `choices_${slug(name)}`;
   // An emulator's versions, by scan-save.js's rules for an installer's name.
   // `installerOf` is its installer among the files Supabase holds, by its

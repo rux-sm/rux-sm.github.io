@@ -29,7 +29,7 @@
   // in its notes, is a console of its own here, named for the console and
   // the type: 'gc-gba', Dolphin's integrated GBA, whose buttons are in
   // Config/GBA.ini; 'wii-remote', the Wii Remote alone held sideways, and
-  // 'wii-classic', the Classic Controller, each a profile Emu writes in
+  // 'wii-classic', the Classic Controller, each a profile Games writes in
   // Config/Profiles/Wiimote/ for each player; and 'wii-gc', the GameCube
   // controller in a Wii game, with the GameCube's buttons. Dolphin's file for
   // the game says which, before Play.
@@ -236,7 +236,7 @@
           if (kind === 'JoystickAxis' || kind === 'ControllerAxis') return [AXIS[v.id], SLOTS[i]];
           return null;
         }).filter(Boolean);
-        // A profile Emu wrote is named for its controller's maker and product.
+        // A profile Games wrote is named for its controller's maker and product.
         const named = /^Emu ([0-9a-f]{4}):([0-9a-f]{4})$/.exec(input.input_profile_binding[at] ?? '');
         return { bound: named ? { vendor: named[1], product: named[2] } : { index: at }, map: mapOf(pairs) };
       },
@@ -686,7 +686,7 @@
       + `<div class="games-original__foot">${tags ? `<div class="games-original__tags">${tags}</div>` : ''}<p class="games-original__credit">${credit}</p></div>`;
   }
 
-  // SETTING UP. Emu's layout for each console: which physical control, by
+  // SETTING UP. Games' layout for each console: which physical control, by
   // position, does each of its buttons, named as the map names them. A
   // Nintendo pad's labels and an Xbox pad's positions land on the same
   // places, so one layout serves both. A single button changed on the map
@@ -820,7 +820,7 @@
     },
     // Gopher64 binds a player to its controller's SDL 3 path, which the
     // helper reports; where it cannot, Gopher64 is opened to choose one. Its
-    // profile is Emu's own, by SDL 3's gamepad numbers so it fits any pad,
+    // profile is Games' own, by SDL 3's gamepad numbers so it fits any pad,
     // and named for the controller, so `beforePlay` can find it again.
     Gopher64: (f, system, player, pad, L) => {
       if (!pad.path) return { open: true };
@@ -989,8 +989,8 @@
   const NEEDS = { mGBA: 'sdl2', Azahar: 'sdl2', Ryujinx: 'sdl2', Cemu: 'sdl3', xemu: 'sdl3' };
 
   // The files Set up writes for one player of the chosen console, read now
-  // and changed, by `layout` or else Emu's: { emulator, open } for an
-  // emulator Emu opens instead, or { emulator, files: { rel: [bytes before,
+  // and changed, by `layout` or else Games': { emulator, open } for an
+  // emulator Games opens instead, or { emulator, files: { rel: [bytes before,
   // text after] } }, or { problem }.
   async function setUp(system, helper, player, pad, layout = LAYOUTS[system]) {
     const emulator = await emulatorFor(system);
@@ -1023,7 +1023,7 @@
   // entries, by place.
   const byPlace = (emulator, report) => ORDERED.has(emulator) || (emulator === 'DuckStation' && (report ?? []).some(c => !duckId(c)));
   const MESEN_PADS = 20;
-  // A console's layout as a map has it: Emu's, with each button the map
+  // A console's layout as a map has it: Games', with each button the map
   // moves where the map has it.
   function layoutFrom(system, map) {
     const L = LAYOUTS[system];
@@ -1148,7 +1148,7 @@
     }
     if (emulator === 'Gopher64') await pointGopher(helper, report);
   }
-  // Gopher64's players Emu set, each profile named for its controller,
+  // Gopher64's players Games set, each profile named for its controller,
   // pointed at that controller's SDL path now; two of one model take their
   // paths in turn.
   async function pointGopher(helper, report) {

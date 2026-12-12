@@ -10,7 +10,7 @@
    drawn on a P3 canvas, which writes the profile into the file; its SVG
    paints each rect in P3 over an sRGB fill for an app that has no P3. The 1× PNG is 8-bit RGBA, not
    interlaced, with every pixel opaque or clear, which is the picture
-   Emu's Library reads a console from, and the file the library keeps.
+   Games' Library reads a console from, and the file the library keeps.
    download() hands any of them to the browser to save.
 
    THE CHECKOUT is written from the library, in Chrome, whose File System

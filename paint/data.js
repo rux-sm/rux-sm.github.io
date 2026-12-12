@@ -1,23 +1,23 @@
 /* ==========================================================================
-   data.js — what Sprites draws with, the drawing kept in this browser, and
+   data.js — what Paint draws with, the drawing kept in this browser, and
    the library
    --------------------------------------------------------------------------
    PALETTES. Each palette has one home, a JSON file beside what it is for,
-   which this fetches and never copies. Sprites' own is paint/palette.json,
+   which this fetches and never copies. Paint's own is paint/palette.json,
    122 colours in ramps, and leaves free colour open beside it. Every
    palette comes back in one shape: ramps of
    { n, label }, a space, and css(n) to paint a colour with.
 
-   SPRITES P3 is Sprites' own palette made more vivid for a Display P3
+   SPRITES P3 is Paint's own palette made more vivid for a Display P3
    screen, worked out here from palette.json rather than kept beside it.
    Each colour keeps its OKLCH lightness and hue; its chroma grows toward
    P3's edge by the square of how near it stands to sRGB's, so the vivid
    steps gain all the room P3 adds and the muted ramps stay muted. A P3
    drawing's numbers are Display P3 coordinates, not sRGB ones, and its
-   colours share their labels with Sprites', which is how a drawing moves
+   colours share their labels with Paint's, which is how a drawing moves
    between the two.
 
-   PRESETS are the sizes the Size window offers: 32 by 32, an Emu console's
+   PRESETS are the sizes the Size window offers: 32 by 32, a games console's
    or an icon's, and 16 by 16, a small icon's.
 
    THE DRAFT is the drawing as it stands, kept on every step in two places.
@@ -38,8 +38,8 @@
    library and S.library is null.
 
    ELEMENTS are the places in an app that show a drawing, each a file the
-   app reads. Emu has four sets of them, a folder each: three hold one
-   picture for each of Emu's systems, named for the system, its console,
+   app reads. Games has four sets of them, a folder each: three hold one
+   picture for each of Games' systems, named for the system, its console,
    its logo and its controller;
    the fourth one for each kind of save, named for the word a system calls
    its save, such as cartridge-save, which Save's list shows beside each
@@ -93,7 +93,7 @@
     for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; if (fits(linOfOklch(L, mid, h))) lo = mid; else hi = mid; }
     return lo;
   }
-  // A Sprites colour, as Sprites P3's: its chroma grown toward P3's edge.
+  // A Paint colour, as Paint P3's: its chroma grown toward P3's edge.
   function vivid(n) {
     const [L, C, h] = oklch(linOf(n));
     const s = most(L, h, inSrgb), p = most(L, h, inP3);
@@ -154,14 +154,14 @@
     },
   };
 
-  // Emu's sets of elements, each a folder of the checkout.
+  // Games' sets of elements, each a folder of the checkout.
   const SETS = [
     { name: 'Consoles', folder: 'games/brand/consoles/', word: 'console' },
     { name: 'Logos', folder: 'games/brand/logos/', word: 'logo' },
     { name: 'Controllers', folder: 'games/brand/controllers/', word: 'controller' },
     { name: 'Saves', folder: 'games/brand/saves/', word: 'icon', of: 'saveWord' },
   ];
-  // Emu's systems as its emulators file names them, fetched once.
+  // Games' systems as its emulators file names them, fetched once.
   let named = null;
   const systems = () => (named ??= fetch('/games/emulators.json').then(r => {
     if (!r.ok) throw new Error(`/games/emulators.json: ${r.status}`);

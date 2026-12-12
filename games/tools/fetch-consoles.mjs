@@ -7,7 +7,7 @@
 //   brand/buttons/<system>/<button>.png           each of its buttons, by name:
 //                                                 a, start, up, stick-up, c-up ...
 //
-// The photos have their own folder because Sprites writes rux's drawings
+// The photos have their own folder because Paint writes rux's drawings
 // into brand/controllers/ and the folders beside it.
 //
 // Each is the USA picture where there are several, else World's, Europe's,

@@ -2,7 +2,7 @@
 //
 // Regenerate everything that is committed but derived: Design's compiled
 // stylesheet and generated pages (its own `npm run verify` does that and
-// checks it), LN Guide's page from data/atlas/, the account panel and the
+// checks it), Notes' page from data/atlas/, the account panel and the
 // sprite written into the apps' pages, the home screen icons drawn from an
 // installed app's favicon and Home's, and the Scheduler connector's rule file.
 // Publishing is `git push`; this only writes.

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   data.js — Emu's reads and writes
+   data.js — Games' reads and writes
    --------------------------------------------------------------------------
    Every call goes to a emu_ table or the emu-backups or emu-collection
    bucket as the signed-in account, whose rules, in docs/database-access.md,
@@ -210,7 +210,7 @@
     async setController(id, name, details) {
       fail((await client.from('emu_controllers').upsert({ id, name, details, updated_at: new Date().toISOString() })).error);
     },
-    // One of the account's Emu choices, such as full_screen, or undefined
+    // One of the account's Games choices, such as full_screen, or undefined
     // where it has none, and one set.
     pref: async key => (await client.from('emu_prefs').select('value').eq('key', key).maybeSingle()).data?.value,
     async setPref(key, value) {
@@ -265,7 +265,7 @@
     // How each Mac stood when its saves were last gathered.
     macs: () => all(() => client.from('emu_macs').select('*').order('name')),
     // Whether the signed-in account is the owner, as its log-in says, so a
-    // page leaves out what only the owner changes: Emu's settings, the
+    // page leaves out what only the owner changes: Games' settings, the
     // controllers, the notes on a game and the problems. The rules refuse a
     // member's write to them either way.
     async owner() {

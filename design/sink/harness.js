@@ -24,13 +24,12 @@
 // Their fragments live in sink/deferred/. Driving markup that is not on the
 // page is not harmless — it is code nobody can test and nobody will delete.
 //
-// Still here, and staying: the two demo conveniences that were never
+// Still here, and staying: the one demo convenience that was never
 // component behaviour — cancelling in-page anchor jumps so a clickable tile
-// does not throw the reader up the page, and the theme switcher. Neither
-// belongs to a component, so neither has a module to move to.
+// does not throw the reader up the page. It belongs to no component, so it
+// has no module to move to.
 //
 (() => {
-  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   // The Element guard is not defensive noise. A real click lands on an
   // Element, but an event DISPATCHED at document — which is how the Phase 5
   // modules are exercised, and how any test drives Escape — makes the target
@@ -60,10 +59,6 @@
   const index = document.querySelector('.ks-index');
   if (top && index && 'IntersectionObserver' in window)
     new IntersectionObserver(([entry]) => { top.hidden = entry.isIntersecting; }).observe(index);
-
-  // ---- theme -------------------------------------------------------------
-  $$('[data-set-theme]').forEach(b =>
-    b.addEventListener('click', () => document.documentElement.dataset.theme = b.dataset.setTheme));
 
   // ---- dismissal is not this file's job any more --------------------------
   // Escape and outside-press both lived here and both are gone. js/overlay.js

@@ -8099,6 +8099,19 @@
   /* What the Route tab writes to `trip_stops`: updates to the rows the leg
      has, and the rows it lacks, each in its place: the pickup
      first on its leg, the first stop just after it, the return last. */
+  /* The end of the route on screen that is named, as a reading or typing
+     fills one, but not chosen from its list, in words, or null. With no point
+     on the map its drive from the yard, and so the yard time the bar shows,
+     cannot be worked out. A round trip's drop-off is its pickup. */
+  function unplacedEnd() {
+    const r = editing?.route;
+    const typed = p => !!(p?.name || p?.address) && p.lat == null;
+    if (!r) return null;
+    if (typed(r.pickupPlace)) return 'the pickup';
+    if (!routeRound() && typed(r.dropPlace)) return 'the drop-off';
+    return null;
+  }
+
   function routePlan() {
     const r = editing?.route;
     const wanted = routeWanted();
@@ -15437,6 +15450,14 @@
       if (details && details.getAttribute('aria-selected') !== 'true') window.Rux?.tabs?.select?.(details.closest('[role="tablist"]'), details);
       wrongPhone.focus();
       toast('error', 'The trip was not saved.', 'A phone number needs fixing on Details.');
+      return false;
+    }
+    // A route written with an end not chosen would have no yard times, so the save waits for it.
+    const unplaced = routePlan().work ? unplacedEnd() : null;
+    if (unplaced) {
+      const route = document.getElementById('scheduler-tab-route');
+      if (route && route.getAttribute('aria-selected') !== 'true') window.Rux?.tabs?.select?.(route.closest('[role="tablist"]'), route);
+      toast('error', 'The trip was not saved.', `Choose ${unplaced} from its list on Route, so the yard times can be worked out.`);
       return false;
     }
     const patch = patchOf() || {};

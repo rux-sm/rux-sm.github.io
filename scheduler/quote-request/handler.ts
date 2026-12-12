@@ -2,13 +2,13 @@
 // rules.ts, so it runs the same in the Edge runtime and under Node, where
 // scheduler/tools/check-quote-request.mjs sends it sample requests. The company website's quote form posts here; a
 // request that passes is stored with a number of its own and a New quote row
-// on the board's Tasks, both or neither, and the number goes back to the page.
+// on the board's to do list, both or neither, and the number goes back to the page.
 //
 // IT STOPS THREE KINDS OF SPAM: a Turnstile token Cloudflare must vouch for, a
 // hidden field a person never fills, and a limit on requests from one address
 // in an hour. The address is kept only as a keyed hash, for that limit.
 //
-// THE OFFICE READS ENGLISH, so the Tasks row is in English whatever language
+// THE OFFICE READS ENGLISH, so the to do list row is in English whatever language
 // the request came in, and says which, so the office answers in it.
 
 // A phone number as the Scheduler's pages save it, from phone.js.
@@ -38,7 +38,7 @@ export type QuoteRequest = {
   sender: string | null
 }
 
-// The Tasks row; `{number}` in its detail becomes the request's number when
+// The to do list row; `{number}` in its detail becomes the request's number when
 // the database gives it one.
 export type Task = { who: string; body: string; detail: string; due_on: string }
 
@@ -49,7 +49,7 @@ export type Deps = {
   sender(ip: string | null): Promise<string | null>
   // How many requests that sender made in the last hour.
   recent(sender: string): Promise<number>
-  // Stores the request and its Tasks row together; returns the number.
+  // Stores the request and its to do list row together; returns the number.
   add(request: QuoteRequest, task: Task): Promise<number>
   // Today in McAllen, as YYYY-MM-DD.
   today(): string
@@ -160,7 +160,7 @@ const clock = (v: string): string => {
 }
 const short = (v: string, max: number): string => (v.length > max ? `${v.slice(0, max - 1)}…` : v)
 
-// The Tasks row for a request: who it is about, its trip in a line, and its
+// The to do list row for a request: who it is about, its trip in a line, and its
 // facts one to a line, as the office reads a New quote.
 export function taskFor(r: QuoteRequest, today: string): Task {
   const name = `${r.first_name} ${r.last_name}`

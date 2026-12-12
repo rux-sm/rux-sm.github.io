@@ -12283,7 +12283,7 @@
   let railWeek = false;
   // A phone's board has no rail: below md, or a board too narrow for three days.
   const railShown = () => !matchMedia('(max-width: 41.98rem)').matches && pageEl?.getAttribute('data-board') !== 'compact';
-  // The Tasks pane, which to-do-list.js shows and hides.
+  // The to do list's pane, which to-do-list.js shows and hides.
   const toDoPane = document.getElementById('scheduler-to-do-panel');
   /* The roster's rows for the board's whole range, a week, two or the strip,
      with the strip's payload they were read from, and which of its days the
@@ -14496,7 +14496,7 @@
   new MutationObserver(syncSelection).observe(gridEl, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
 
   /* ── Beside the week, two at most, the editor among them ───────────────────
-     Every panel has its own place beside the week: Tasks, Departures, Driver
+     Every panel has its own place beside the week: the to do list, Departures, Driver
      availability, Forms, the quote calculator and the stored file stand left
      of it, oldest farthest left, and the trip editor right of it. From md up
      nothing is drawn over the week, which would hide the toolbar's controls
@@ -14580,7 +14580,7 @@
      would be lost. A document panel has no way back, since what it showed was
      an errand of its own. The trip editor is the exception: it stands right
      of the week and the board never closes it. */
-  const PANEL_NAMES = { roster: 'Drivers', 'to-do': 'Tasks', prep: 'Departures', waiting: 'Waiting', forms: 'Forms', calc: 'Quote calculator', doc: 'the document', editor: 'the trip editor' };
+  const PANEL_NAMES = { roster: 'Drivers', 'to-do': 'the to do list', prep: 'Departures', waiting: 'Waiting', forms: 'Forms', calc: 'Quote calculator', doc: 'the document', editor: 'the trip editor' };
   const panels = () => [
     /* The rail is never closed for room and is not one of the two panels
        beside the week; where room runs short its week folds first. */
@@ -18081,7 +18081,7 @@
   }
   /* Focus goes into the panel, onto its close, unless the panel's own
      toolbar button opened it: a pressed button that shows and hides a pane
-     keeps the focus, as Tasks, Departures and Drivers do, so a second press
+     keeps the focus, as the to do list, Departures and Drivers do, so a second press
      shuts it. Opened from a menu, a bar or a file, the focus would otherwise
      be left on something that has gone. */
   const focusViewer = opener => {

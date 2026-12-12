@@ -1,18 +1,18 @@
 /* ==========================================================================
-   to-do-list.js — TASKS, AND THE PANES OF THE BOARD'S THREE LISTS
+   to-do-list.js — THE TO DO LIST, AND THE PANES OF THE BOARD'S THREE LISTS
    --------------------------------------------------------------------------
-   The board's toolbar has three buttons, Tasks, Departures and Waiting, each
-   opening its own pane left of the week. This shows and hides the panes, says
-   on each button how many are due, and fills Tasks. Departures is
-   departures-panel.js's and Waiting is waiting-list.js's.
+   The board's toolbar has three buttons, the to do list, Departures and
+   Waiting, each opening its own pane left of the week. This shows and hides
+   the panes, says on each button how many are due, and fills the to do
+   list. Departures is departures-panel.js's and Waiting is waiting-list.js's.
    A pane stays until its button or its close shuts it, or the board closes
    it for room as the oldest panel open, and brings it back as it was once
    the panel it made room for shuts.
 
-   Tasks is what people ask of the office, the `to_dos` rows. A Claude
-   session adds a row through the connector, made by Rux, and a person adds
-   one here with the toolbar's Add, where every row is done, edited and
-   deleted.
+   The to do list is what people ask of the office, the `to_dos` rows, each
+   a task. A Claude session adds a row through the connector, made by Rux,
+   and a person adds one here with the toolbar's Add, where every row is
+   done, edited and deleted.
 
    A toolbar heads the list and stays at its top, glass once the rows pass
    under it, as Departures' does: whose rows are listed, Everyone's, Mine or
@@ -38,8 +38,8 @@
    Only open rows are listed: Done closes a row and Delete closes it with
    the reason Deleted, removing nothing, and either says so in a toast whose
    Undo opens it again. Everyone on the staff sees every row. The count on
-   Tasks is its overdue and today rows; the counts on Departures and Waiting
-   are the ones departures-panel.js and waiting-list.js give.
+   the to do list is its overdue and today rows; the counts on Departures
+   and Waiting are the ones departures-panel.js and waiting-list.js give.
 
    A change to a row arrives on the `scheduler-to-do` channel and redraws.
 
@@ -60,7 +60,7 @@
      while the pane is open, each written whole so the page's sprite carries
      it, and its name on the button. */
   const LISTS = {
-    tasks: { pane: panel, room: 'to-do', button: document.getElementById('scheduler-tasks-toggle'), glyph: '#m-check_circle', filled: '#m-check_circle-fill', name: 'Tasks', due: 'due' },
+    tasks: { pane: panel, room: 'to-do', button: document.getElementById('scheduler-tasks-toggle'), glyph: '#m-check_circle', filled: '#m-check_circle-fill', name: 'To do list', due: 'due' },
     prep: { pane: document.getElementById('scheduler-prep-panel'), room: 'prep', button: document.getElementById('scheduler-prep-toggle'), glyph: '#m-directions_bus', filled: '#m-directions_bus-fill', name: 'Departures', due: 'not ready' },
     waiting: { pane: document.getElementById('scheduler-waiting-panel'), room: 'waiting', button: document.getElementById('scheduler-waiting-toggle'), glyph: '#m-event_busy', filled: '#m-event_busy-fill', name: 'Waiting', due: 'with a bus free' },
   };
@@ -512,6 +512,12 @@
     owner.append(option('', 'Anyone', !row.owner_id),
       ...[...staff.values()].filter(p => p.user_id).sort((a, b) => String(a.display_name).localeCompare(String(b.display_name)))
         .map(p => option(p.id, p.id === me?.id ? `${p.display_name} (me)` : p.display_name, p.id === row.owner_id)));
+    // The email thread it is about, a link its row's Email opens: a Missive conversation's, or any mail's.
+    const thread = el('input', 'rux--text-input rux--layout--size-sm');
+    thread.type = 'url';
+    thread.value = row.thread_url || '';
+    thread.maxLength = 500;
+    thread.placeholder = 'https://mail.missiveapp.com/…';
     const trip = el('select', 'rux--select-input');
     const today = iso(new Date());
     const choices = [...(Rows?.trips().values() ?? [])].filter(t => t.id === row.trip_id
@@ -530,7 +536,7 @@
     // Who added the row, and when: the closed row does not say.
     const added = adding ? '' : madeBy(row);
     form.append(field('Kind', kind, true), field('Who', who), field('To do', words), field('Detail', detail),
-      field('Due', due), field('Owner', owner, true), field('Trip', trip, true),
+      field('Due', due), field('Owner', owner, true), field('Trip', trip, true), field('Email thread', thread),
       added ? el('p', 'scheduler-to-do__meta', added) : '', bar);
 
     const shutForm = () => { editingId = null; draw(); };
@@ -546,6 +552,7 @@
         kind: kind.value || null, who: who.value.trim() || null, body,
         detail: detail.value.split('\n').map(s => s.trim()).filter(Boolean).join('\n') || null,
         due_on: due.value || null, owner_id: owner.value || null, trip_id: trip.value || null,
+        thread_url: thread.value.trim() || null,
       };
       if (adding) add(fields); else change(row, fields);
     });
@@ -657,7 +664,7 @@
   document.body.appendChild(menu);
 
   /* Whether any are due, on each list's button: Design's plain badge dot,
-     and how many the button's name and tooltip say. Tasks counts its
+     and how many the button's name and tooltip say. The to do list counts its
      Overdue and Today rows. */
   function drawCount(list, n) {
     const { button, name, due } = LISTS[list];
@@ -722,9 +729,9 @@
      pressed, its glyph filled, while its pane is open. Opening asks the board
      for room first, which may close the oldest panel or say why there is
      none; opening reads the list again, since a tab left open all morning is
-     hours behind, and shutting Tasks shuts its form. A pane the board closed
+     hours behind, and shutting the to do list shuts its form. A pane the board closed
      for room comes back `returning`, its room already found, as it was left:
-     Tasks on the row that was open and Departures on its leg, each scrolled
+     the to do list on the row that was open and Departures on its leg, each scrolled
      where it stood. Opened from its button, a pane starts with every row
      shut. The board, told by `scheduler:to-do-pane`, lays the panes out.
      Nothing keeps whether one was open, so the board always opens on the

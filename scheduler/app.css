@@ -24,7 +24,7 @@
   --scheduler-safe-right: env(safe-area-inset-right, 0px);
 }
 
-/* The roster, the lists' pane, Tasks and Departures, and the Forms and Quote
+/* The roster, the lists' pane, the to do list and Departures, and the Forms and Quote
    calculator panels open at Carbon's `sm`, 20rem, since what they hold reads
    the same narrower, and the week keeps the difference: the roster is a table
    edge to edge, a name beside a week of 32px squares. The document viewer
@@ -36,7 +36,7 @@
    `placeRoom` in data.js prices the panels by reading these back off them, so
    the arithmetic and the layout cannot drift. */
 :root {
-  /* The lists' pane, Tasks and Departures, and the Forms and Quote
+  /* The lists' pane, the to do list and Departures, and the Forms and Quote
      calculator panels: Carbon's `rux--side-panel--sm`. */
   --scheduler-list-w: 20rem;
   /* The driver rail: its tiles alone, 160px, Carbon's spacing 13, 128px
@@ -4568,7 +4568,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   box-shadow: inset 0 0 0 1px var(--frame-hairline, transparent);
 }
 /* In the rail the tiles stand 16px from its sides, its band and its foot,
-   as the Tasks and Departures panes' tiles stand in theirs, two of them 8px
+   as the to do list's and Departures' tiles stand in theirs, two of them 8px
    apart as ever, and a scroll at rest leaves the top tile 16px under the
    band too. The name keeps the bar's 8px inside its tile. */
 .scheduler-aside { --scheduler-rail-inset: var(--rux-spacing-05); }
@@ -5674,7 +5674,7 @@ button.scheduler-row-head__num:focus { outline: none; }
    head, and the roster's drivers under its head and its day band. */
 .scheduler-page[data-takeover="roster"] .scheduler-aside,
 .scheduler-page[data-takeover="to-do"] .scheduler-to-do--pane { display: flex; overflow: hidden; }
-/* Tasks and Departures are both the lists' pane to the rules above, which the board
+/* the to do list and Departures are both the lists' pane to the rules above, which the board
    names `to-do` whichever is in front, so the one shut stays shut rather than
    standing over the other. */
 .scheduler-page[data-takeover] .scheduler-to-do--pane[hidden] { display: none; }
@@ -7341,9 +7341,9 @@ html[data-scheduler-takeover] {
 .scheduler-suggest__now { color: var(--rux-text-secondary); }
 .scheduler-suggest__error { color: var(--rux-text-error); }
 
-/* ══ Tasks and Departures ══════════════════════════════════════════════
+/* ══ the to do list and Departures ══════════════════════════════════════════════
    The pane of each of the board's three lists, beside the week,
-   `--scheduler-list-w` wide. to-do-list.js shows it and fills Tasks,
+   `--scheduler-list-w` wide. to-do-list.js shows it and fills the to do list,
    departures-panel.js fills Departures and waiting-list.js Waiting. Every row of each
    list is a tile, as a bus and a driver are, and what opens in place, a
    task as a leg on Departures is, is an item of Design's accordion, holding Design's tag,
@@ -7363,7 +7363,7 @@ html[data-scheduler-takeover] {
   overflow-y: auto;
   overscroll-behavior: none;
 }
-/* Each list's pane, Tasks', Departures' and Waiting's: a region of the board like the
+/* Each list's pane, the to do list's, Departures' and Waiting's: a region of the board like the
    roster, left of the week where data.js orders it among the open panels, on
    the surface the schedule is on, under the roster's own head, a title and
    the close control. It never shrinks, the schedule giving way instead, and
@@ -7466,7 +7466,7 @@ html[data-scheduler-takeover] {
   line-height: var(--rux-heading-compact-02-line-height);
   letter-spacing: var(--rux-heading-compact-02-letter-spacing);
 }
-/* A LIST'S TOOLBAR, Departures' and Tasks': a band 2rem tall, the roster's
+/* A LIST'S TOOLBAR, Departures' and the to do list's: a band 2rem tall, the roster's
    Priority row's and the trip editor's tab bar's, on their surface and their
    glass once tiles pass under it; a worded dropdown at its start, 2rem,
    Carbon's sm, and a small toggle or a worded button at its end. A button at

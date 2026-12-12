@@ -503,7 +503,7 @@
   }
 
   /* RUX'S BUTTONS. Open goes to a filled-in change, new trip or time off on
-     this site for the person's own Save or Done; Add to Tasks adds the row
+     this site for the person's own Save or Done; Add to to do list adds the row
      Rux wrote; a reply is shown with Copy, for the person to send. */
   const TASK_FIELDS = ['kind', 'who', 'body', 'detail', 'due_on', 'trip_id'];
   const TASK_KINDS = new Set(['quote', 'itinerary', 'po', 'change', 'respond', 'form', 'invoice']);
@@ -532,8 +532,8 @@
     open = row.trip_id ? open.eq('trip_id', row.trip_id) : open.is('trip_id', null);
     const { data: already } = await open;
     if (already?.length) {
-      pressed.textContent = 'Added to Tasks';
-      window.SchedulerToast?.toast('info', 'Already in Tasks', row.body);
+      pressed.textContent = 'Added';
+      window.SchedulerToast?.toast('info', 'Already on the to do list', row.body);
       return;
     }
     const { error } = await client.from('to_dos').insert(row);
@@ -542,8 +542,8 @@
       window.SchedulerToast?.toast('error', 'The task was not added', error.message);
       return;
     }
-    pressed.textContent = 'Added to Tasks';
-    window.SchedulerToast?.toast('success', 'Added to Tasks', row.body);
+    pressed.textContent = 'Added';
+    window.SchedulerToast?.toast('success', 'Added to the to do list', row.body);
   }
   function actionsOf(msg) {
     const part = el('div', 'scheduler-team-msg__actions');

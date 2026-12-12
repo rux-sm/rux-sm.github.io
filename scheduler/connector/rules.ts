@@ -3435,7 +3435,7 @@ const window = {};
   const Availability = window.SchedulerAvailability;
 
   /* Why a row was closed, as the table keeps it, to its words. Deleted is a
-     row added by mistake: it is closed, removing nothing, as Tasks' Delete is. */
+     row added by mistake: it is closed, removing nothing, as the to do list's Delete is. */
   const REASONS = { booked: 'Booked', contacted: 'Contacted', 'not-needed': 'Not needed', deleted: 'Deleted' };
 
   const unwrap = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
@@ -3584,7 +3584,7 @@ const window = {};
     // Said only while it is true, as what the customer owes is: a leg with times has no line for them.
     if (!ToDo.hasTimes(trip, leg)) lines.push(line('times', 'warn', 'Times', { value: 'Missing' }));
     /* Times the office only estimated are times the leg can leave on, so the
-       line is done; it says how many while Tasks asks the customer for the
+       line is done; it says how many while the to do list asks the customer for the
        real ones, and its Not needed dismisses that ask for the trip. */
     const guessed = ToDo.estimatesOf(trip, leg);
     if (guessed) {

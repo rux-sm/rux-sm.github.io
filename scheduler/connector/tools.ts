@@ -687,11 +687,11 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
     },
   )
 
-  // The Tasks list. These four touch `to_dos` and nothing else. A row a
+  // The to do list. These four touch `to_dos` and nothing else. A row a
   // tool adds is an agent's: the database stamps it as Rux's, keeps
   // the signed-in person beside it, and refuses a tool's close on a row
   // a person wrote.
-  const OPEN_IT = 'It shows in Tasks on the scheduler\'s board, for everyone in the office.'
+  const OPEN_IT = 'It shows on the to do list on the scheduler\'s board, for everyone in the office.'
 
   /** A staff member's profile id by name, since a row's owner is a profile. */
   async function ownerId(name: string) {
@@ -720,7 +720,7 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
     {
       title: 'List the to-do rows',
       description:
-        'The rows stored in the office\'s Tasks list: what a person typed and what a review added, each with its number, which the list shows and people use to name a row ("task 112"), its kind, who it is about, its words and its detail. It does NOT list what the scheduler works out from the trips itself, such as a follow-up due or a trip short of a bus; needs_attention lists those, and get_trip gives one trip\'s. Open rows by default.',
+        'The rows stored in the office\'s to do list: what a person typed and what a review added, each with its number, which the list shows and people use to name a row ("task 112"), its kind, who it is about, its words and its detail. It does NOT list what the scheduler works out from the trips itself, such as a follow-up due or a trip short of a bus; needs_attention lists those, and get_trip gives one trip\'s. Open rows by default.',
       inputSchema: z.object({
         include_closed: z.boolean().default(false).describe('Also the rows already ticked or closed.'),
         trip_id: z.string().uuid().optional().describe('Only the rows about this trip.'),
@@ -768,7 +768,7 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
     {
       title: 'Add a to-do row',
       description:
-        'Add a row to the office\'s Tasks list after a review, in four parts: its kind, who it is about, what to do in a few words, and its detail. A closed row is three lines, each cut short where it runs long: who it is about and its due day, then what to do, then its kind and its number; the detail shows only once the row is opened, so what to do and who it is about stay short. Before adding a row about a trip, read get_trip: if its warnings or to_do already say it, do not add it, because the scheduler shows that itself. With a thread_key, a second call for the same thread changes the open row it made rather than adding a copy, and changes only the parts it gives: a part left out stays as the row has it.',
+        'Add a row to the office\'s to do list after a review, in four parts: its kind, who it is about, what to do in a few words, and its detail. A closed row is three lines, each cut short where it runs long: who it is about and its due day, then what to do, then its kind and its number; the detail shows only once the row is opened, so what to do and who it is about stay short. Before adding a row about a trip, read get_trip: if its warnings or to_do already say it, do not add it, because the scheduler shows that itself. With a thread_key, a second call for the same thread changes the open row it made rather than adding a copy, and changes only the parts it gives: a part left out stays as the row has it.',
       inputSchema: z.object(toDoShape),
     },
     async ({ kind, who, body, detail, due_on, owner, trip_id, thread_url, thread_key }) => {

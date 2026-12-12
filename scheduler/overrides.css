@@ -973,7 +973,7 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    panel's own surface and gives up the page's inset, and each tile is a
    section of that surface: no fill, ring or corner of its own, and Carbon's
    subtle border parting it from the one before, run to the panel's edges as
-   the Tasks pane's rows are. Its inset is 8px all round, which with its
+   the to do list's rows are. Its inset is 8px all round, which with its
    body's 8px sets what it holds 16px from its every edge, Carbon's side
    panel inset, under the panel's title. */
 .scheduler-quote-framed body { background: var(--rux-layer-01); }

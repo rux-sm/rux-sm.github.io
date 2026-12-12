@@ -54,7 +54,7 @@ pages, opened from a driver's Trips tab, are in `../share/`.
 | Face pile | header | someone else on the page | `people.js` |
 | The week (calendar), Month | toolbar's first two buttons | — | `data.js` |
 | Today, Previous week, Next week | toolbar; T, ←/→ (Shift a week) | Today is wide screens only; the arrows hide on the compact board | `data.js` |
-| Tasks | toolbar; pane on the left | — | `to-do-list.js`, `to-do-rows.js` |
+| To do list | toolbar; pane on the left | — | `to-do-list.js`, `to-do-rows.js` |
 | Departures | toolbar; day menu, Not ready or All | — | `departures-panel.js`, `departures.js` |
 | Waiting | toolbar | — | `waiting-list.js`, `waiting.js` |
 | Cancelled trips | toolbar; a band under No bus | — | `data.js` |

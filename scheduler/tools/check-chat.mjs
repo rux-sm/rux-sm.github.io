@@ -135,10 +135,10 @@ expect('only kinds the chat draws, each once, with an id and a label', cleanLink
 expect('a button opens only the scheduler, and a task or a reply needs its words', cleanActions([
   { type: 'open', label: 'Open the change', href: `${SCHEDULER}?draft=d1` }, { type: 'open', label: 'Elsewhere', href: 'https://evil.test/' },
   { type: 'copy', label: 'Copy the reply', text: ' Hello ' }, { type: 'copy', label: 'Empty', text: ' ' },
-  { type: 'task', label: 'Add to Tasks', task: { body: 'Send the PO' } }, { type: 'task', label: 'No words', task: {} },
+  { type: 'task', label: 'Add to to do list', task: { body: 'Send the PO' } }, { type: 'task', label: 'No words', task: {} },
   { type: 'send', label: 'Send it', text: 'x' },
 ], SCHEDULER), [{ type: 'open', label: 'Open the change', href: `${SCHEDULER}?draft=d1` },
-  { type: 'copy', label: 'Copy the reply', text: 'Hello' }, { type: 'task', label: 'Add to Tasks', task: { body: 'Send the PO' } }]);
+  { type: 'copy', label: 'Copy the reply', text: 'Hello' }, { type: 'task', label: 'Add to to do list', task: { body: 'Send the PO' } }]);
 expect('an answer that made no call costs nothing', spentOn([]), null);
 
 if (failed) { console.log(`\n  FAIL  chat  ${failed} case(s)`); process.exit(1); }

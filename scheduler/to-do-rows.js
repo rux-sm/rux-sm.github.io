@@ -1,7 +1,7 @@
 /* ==========================================================================
    to-do-rows.js — WHAT THE TRIPS ASK, READ
    --------------------------------------------------------------------------
-   Keeps the rows to-do.js's `read` gives: for a task's trip on the Tasks
+   Keeps the rows to-do.js's `read` gives: for a task's trip on the to do
    list, and for the Trips page's Show choices; and each driver's alerts, for
    the roster's marks. A change to a trip reads that
    trip again, and a change that cannot say its trip reads them all; each

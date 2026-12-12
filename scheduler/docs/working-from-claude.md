@@ -104,9 +104,9 @@ One link is one trip, so a fix across several trips is a link for each.
 Claude can press Save on such a link too, after you say yes in chat to
 that change, as for any Save it makes.
 
-## Keep the Tasks list
+## Keep the to do list
 
-Claude can read the office's Tasks list, the one the board's toolbar opens,
+Claude can read the office's to do list, the one the board's toolbar opens,
 and add to it. Ask in plain words:
 
 - what tasks are open
@@ -168,7 +168,7 @@ before a third party. A row past its first day leaves the list by itself.
 
 ## What it will not do
 
-- It never writes or changes a trip. Only Save in the editor does. The Tasks
+- It never writes or changes a trip. Only Save in the editor does. The to do
   list's rows and the waiting list's are the only things it writes itself.
 - A draft can fill only the trip fields the connector lists. Anything else is
   refused, with the list, rather than written. A new trip's draft can carry

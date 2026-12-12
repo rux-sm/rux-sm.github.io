@@ -53,7 +53,7 @@ const SYSTEM = [
   '  filled in, and the person checks it and presses Save. Say in one line what you filled in.',
   '- A driver\'s days off: call draft_time_off. Its button opens the time off filled in for the person\'s Done. Name',
   '  any trip the driver is on in those days.',
-  '- Something the office must remember to do: call offer_task, whose button adds it to Tasks.',
+  '- Something the office must remember to do: call offer_task, whose button adds it to the to do list.',
   '- A reply to a customer: call offer_reply with the text ready to send, and keep your own message to a line',
   '  about it. You never send an email or a text.',
   '',
@@ -100,8 +100,8 @@ const OWN_TOOLS = [
   },
   {
     name: 'offer_task',
-    description: 'Put a button on your message that adds a row to the office\'s Tasks list when pressed, with the parts given here. A message carries at most four buttons, counting drafts and replies.',
-    // Filled in from the connector's add_to_do, which describes a Tasks row's parts.
+    description: 'Put a button on your message that adds a row to the office\'s to do list when pressed, with the parts given here. A message carries at most four buttons, counting drafts and replies.',
+    // Filled in from the connector's add_to_do, which describes a to do list row's parts.
     input_schema: { type: 'object' as const },
   },
   {
@@ -132,7 +132,7 @@ function connectorTools(db: SupabaseClient) {
     const { $schema: _, ...input_schema } = z.toJSONSchema(found.get(name)!.schema, { io: 'input' }) as Record<string, unknown>
     return input_schema as { type: 'object'; properties: Record<string, unknown> }
   }
-  // offer_task takes a Tasks row's parts as add_to_do describes them, less its owner and email thread.
+  // offer_task takes a to do list row's parts as add_to_do describes them, less its owner and email thread.
   const row = schemaOf('add_to_do')
   const { owner: _o, thread_url: _u, thread_key: _k, ...parts } = row.properties
   return {
@@ -163,8 +163,8 @@ async function ask(db: SupabaseClient, key: string, input: { question: string; h
       return { text: 'Shown as links.' }
     }
     if (call.name === 'offer_task') {
-      actions.push({ type: 'task', label: 'Add to Tasks', task: args })
-      return { text: 'A button that adds it to Tasks is on your message.' }
+      actions.push({ type: 'task', label: 'Add to to do list', task: args })
+      return { text: 'A button that adds it to the to do list is on your message.' }
     }
     if (call.name === 'offer_reply') {
       actions.push({ type: 'copy', label: 'Copy the reply', text: String(args.text ?? '') })

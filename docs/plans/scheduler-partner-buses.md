@@ -19,7 +19,7 @@ certificate, and the trips it has covered, and the board warns before a
 partner whose insurance has run out covers a bus.
 
 Today the office writes "outsourced" in an update and leaves the vehicle
-empty, so the leg reads as short of a bus and the Tasks list keeps asking for
+empty, so the leg reads as short of a bus and the to do list keeps asking for
 one, or once made a driver record named for the company, which put it on the
 driver pickers, links and forms as if it were a person.
 
@@ -151,7 +151,7 @@ driver pickers, links and forms as if it were a person.
   itinerary, reminder, pay, hours of service, driver form, fuel card or
   driver's answer.
 - **An unconfirmed partner inside fourteen days is a problem on the board,**
-  as a seat with no driver is, and the Tasks list asks for it the same way.
+  as a seat with no driver is, and the to do list asks for it the same way.
 - **Only its partner's papers and status stand in a covered bus's way:** an
   insurance certificate that runs out before the leg ends, or a partner set
   Inactive, which `clashes.js`'s standing rule says beside a driver's card

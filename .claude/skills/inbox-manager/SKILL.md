@@ -61,9 +61,9 @@ the board, and the thread sessions it started report to that id. rux types
   subagent as "Reading threads" says, and gets a New row; mail that is not
   the office's work, such as a receipt, a newsletter or a vendor's notice,
   gets no row. New mail on a board thread goes to its session. It adds no
-  row to the scheduler's Tasks list, because rux keeps the pending list in
-  this session; the `inbox-review` skill, which writes Tasks rows, runs only
-  when he asks for the Tasks list.
+  row to the scheduler's to do list, because rux keeps the pending list in
+  this session; the `inbox-review` skill, which writes to do list rows, runs only
+  when he asks for the to do list.
 - **An hourly check refreshes the list without rux.** A scheduled task,
   `inbox-check`, runs on the hour from 8 to 5 on weekdays and writes the
   inbox's threads not on the board to a Markdown file named inbox-new in

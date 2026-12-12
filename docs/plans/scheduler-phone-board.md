@@ -55,9 +55,9 @@ local and unpublished, served on :8641.
   decided, in this plan: a driver's trips this week with their status and
   Call, and a customer's coming trips and contacts, each opening the half
   sheet for a trip.
-- **The bar at the foot holds Board, Drivers, Tasks and Live map,** built
+- **The bar at the foot holds Board, Drivers, To do list and Live map,** built
   from Design's `frame-bar`, rux having no preference: Drivers leads to the
-  driver's screen, Tasks carries its due mark as the toolbar does now,
+  driver's screen, the to do list carries its due mark as the toolbar does now,
   search is in the top bar, and the ☰ menu keeps every other page.
 - **Every task is measured before and after** in Chrome on :8641 on a real
   week, a scroll's and a sheet's frames, with the numbers in the commit

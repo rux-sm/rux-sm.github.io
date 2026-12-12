@@ -21,7 +21,7 @@ the board, the Trips page or the connector's `needs_attention`.
   owns its rule: `scheduler/to-do.js` through `scheduler/to-do-rows.js`'s
   read, `scheduler/follow-up.js`, `scheduler/close-out.js`,
   `scheduler/departures.js`, `scheduler/document-status.js`, and the
-  `to_dos` rows the Tasks pane draws, so a rule fixed once is fixed
+  `to_dos` rows the to do list draws, so a rule fixed once is fixed
   everywhere.
 - **No rule lives only on Today.** A judgment no module makes yet goes into
   the module that owns it and shows on that module's own page as well,
@@ -31,7 +31,7 @@ the board, the Trips page or the connector's `needs_attention`.
      for, each leg ready or not, then what breaks within a week: Short of
      buses, Clash, Driver declined, Tell the driver, No times, Missing and
      Leaving soon.
-  2. **Tasks:** the open rows by due day, overdue first, as the Tasks pane
+  2. **To do list:** the open rows by due day, overdue first, as the to do list
      orders them.
   3. **Waiting on customers:** the follow-ups, the due ones first, each
      named by what it waits on: confirmation, PO or deposit, or itinerary.
@@ -56,7 +56,7 @@ the board, the Trips page or the connector's `needs_attention`.
 - Does the Scheduler open on Today, or stay on the board with Today first
   in the side nav? Staying on the board is the default, since the office
   works there all day.
-- The screen inventory keeps Tasks and Departures the board's alone, and
+- The screen inventory keeps the to do list and Departures the board's alone, and
   the board opens with its panes shut. May a row on Today open the board
   with that pane open, by an address such as `./?pane=departures`, or does
   Today only count them and send people to the board?
@@ -85,7 +85,7 @@ the board, the Trips page or the connector's `needs_attention`.
   `elements-grid--subgrid` in `design/data/carbon-react-dom.json`.
 - [ ] Build `scheduler/today.html` and `scheduler/today.js` from that
   template: the five sections, each read through the modules above.
-- [ ] Give the board an address that opens a pane, if the Tasks and
+- [ ] Give the board an address that opens a pane, if the to do list and
   Departures question allows it, and correct that row of §2 of the screen
   inventory.
 - [ ] Add Today to the side nav of every Scheduler page, where the landing

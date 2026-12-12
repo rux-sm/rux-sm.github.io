@@ -68,7 +68,7 @@ section it belongs to; when one turns out wrong, the line is replaced.
 - Every coach has three-point seatbelts, so a customer or district that asks for it in writing is told yes whichever bus is assigned, because it never depends on the bus.
 - Coaches 763 and 218, the two newest, have leather seats and the rest have cloth, so a customer who asks for leather is offered one of those two, as long as one is free.
 - A bus gets as long at the yard between trips as the week allows, so it can be cleaned and fuelled: a bus back late at night goes out on a later departure the next day rather than an early one.
-- When a trip's drivers rest in the sleeper and one of its buses has none, the fixes are tried in this order, because a swap is the easiest and a co-driver is the last resort: swap the bus with a sleeper from a trip on the same days that needs none; install a sleeper in the bus, which the office can always do and is written as a Tasks row on the trip, kind change, due before the trip; and only when neither can be done, a co-driver.
+- When a trip's drivers rest in the sleeper and one of its buses has none, the fixes are tried in this order, because a swap is the easiest and a co-driver is the last resort: swap the bus with a sleeper from a trip on the same days that needs none; install a sleeper in the bus, which the office can always do and is written as a to do list row on the trip, kind change, due before the trip; and only when neither can be done, a co-driver.
 - Need hotel is on only when the office books the driver's room; when the customer provides it, as they usually do, it stays off.
 
 ## Customers and confirmation

@@ -8,7 +8,7 @@ type: plan
 
 escamillatourbuses.com opens over HTTPS on any phone, says what the company
 runs and where it goes, and takes a quote request straight into the
-scheduler, as a New quote on the board's Tasks list, which starts the trip with the
+scheduler, as a New quote on the board's to do list, which starts the trip with the
 request already filled in.
 
 The site stands as a public preview in its own repository,
@@ -103,9 +103,9 @@ the last one forwarded came in March 2026.
   takes a website row only with no one signed in, naming Website where a
   person or Ruxbot would be.
 - **A request goes to the scheduler alone, and no email is sent,** because
-  the office's quote work is already a New quote on Tasks, and a mail service
+  the office's quote work is already a New quote on the to do list, and a mail service
   would add domain records, a key and a spam filter between the form and the
-  office. The Tasks count shows it the day it lands, and the office answers by
+  office. The to do list's count shows it the day it lands, and the office answers by
   writing to the customer from Missive. A free mail service, such as Resend's
   free tier, can be added later if a request ever waits unseen.
 - **A request that fails to store is never lost in silence.** The page says

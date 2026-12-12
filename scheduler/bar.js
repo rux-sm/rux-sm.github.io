@@ -312,7 +312,7 @@
      a change or is short on hours, and a partner not confirmed. The
      paperwork the office works through on every trip -- the trip contact, a
      confirmation, itinerary, PO, deposit, payment or balance waited on, a
-     hotel or an HOS form -- is the card's to list and the Tasks list's to
+     hotel or an HOS form -- is the card's to list and the to do list's to
      ask for, and marks nothing here, or most bars would carry a warning.
      A partial PO is the exception, a warning: the trip reads as confirmed
      and paid for while part of its price has nothing behind it. */

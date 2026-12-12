@@ -25,7 +25,7 @@
   const Availability = window.SchedulerAvailability;
 
   /* Why a row was closed, as the table keeps it, to its words. Deleted is a
-     row added by mistake: it is closed, removing nothing, as Tasks' Delete is. */
+     row added by mistake: it is closed, removing nothing, as the to do list's Delete is. */
   const REASONS = { booked: 'Booked', contacted: 'Contacted', 'not-needed': 'Not needed', deleted: 'Deleted' };
 
   const unwrap = ({ data, error }) => { if (error) throw new Error(error.message); return data; };

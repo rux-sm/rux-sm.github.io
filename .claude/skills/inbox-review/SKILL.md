@@ -1,14 +1,14 @@
 ---
 name: inbox-review
-description: Review the team's email in Missive against the scheduler and keep the office's Tasks list. Read the team inbox, match each thread to its trip, and add a task for what an email asks of the office, change the row a thread already has, or close one whose work is done. Use when rux asks to review the inbox, check the email, see what came in, or update the tasks or to-do list from email. Reads Missive and never replies, archives, labels or snoozes there.
+description: Review the team's email in Missive against the scheduler and keep the office's to do list. Read the team inbox, match each thread to its trip, and add a task for what an email asks of the office, change the row a thread already has, or close one whose work is done. Use when rux asks to review the inbox, check the email, see what came in, or update the tasks or to-do list from email. Reads Missive and never replies, archives, labels or snoozes there.
 ---
 
 # Reviewing the team inbox
 
-A review turns the day's email into rows of the office's Tasks list, the
+A review turns the day's email into rows of the office's to do list, the
 one the scheduler's toolbar opens. `scheduler/docs/working-from-claude.md` is the list
 from rux's side, and the `trips` skill beside this one is how a single trip's
-thread is read in depth. This skill owns the team inbox and the Tasks
+thread is read in depth. This skill owns the team inbox and the to do
 list's rows; one trip or one customer's thread is that skill's. `rules.md`
 there is the office's policy.
 
@@ -89,7 +89,7 @@ no Missive tools says so and stops.
 
 ## Writing a row
 
-A closed row is two lines on the board's Tasks pane: the kind's tag, the
+A closed row is two lines on the board's to do list: the kind's tag, the
 due day, the row's number and the owner's face, then `body`, cut where it
 runs long. Opened, it shows `who`, the trip and `detail` as a list. The
 pane is narrow, so every part is short.

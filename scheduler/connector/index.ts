@@ -3,7 +3,7 @@
 // database's own staff rules decide what it sees. Nothing here writes a trip.
 // The two draft tools park a filled-in trip in `trip_drafts` and hand back a
 // link to the scheduler's editor, where the person checks it and presses Save.
-// The to-do tools write rows of the office's Tasks list, in `to_dos`, and
+// The to-do tools write rows of the office's to do list, in `to_dos`, and
 // nothing else: the database makes each one Rux's, with the signed-in
 // person beside it, and lets a tool close only a row a tool made. The
 // waiting-list tools write `waiting_requests` alone, stamped the same way.

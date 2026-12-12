@@ -271,7 +271,7 @@ expect('a recorded return cannot erase a decline', icon(Bar.crewEl(declinedDrive
 console.log('\n  Alerts');
 const alerts = ['A hotel to book', 'No one to call on the day', 'More passengers than seats', 'A driver said no', 'A driver to tell',
   'Hours of service', 'The wrong type of bus', 'A bus short of a need', 'Both', 'Nothing paid'];
-// Paperwork, the trip contact and the money among it, is the card's and the Tasks list's, never the badge's.
+// Paperwork, the trip contact and the money among it, is the card's and the to do list's, never the badge's.
 expect('a problem wears the alert badge in its colour, and paperwork none', alerts.map(n => mark(drawn('alerts', n)[0])), [
   null, null, 'amber More passengers than seats: 52 passengers and 49 seats',
   'amber Rosa declined', 'amber Tell Ben: New pickup: Lakeview High School (was Riverside Middle School)', null, 'red Coach needed', 'red Sleeper needed',

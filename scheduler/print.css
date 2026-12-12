@@ -2266,7 +2266,7 @@ html:not([data-rux-standalone]) .scheduler-print__grid {
 
 /* ── The hub ──────────────────────────────────────────────────────────────
    One list of forms, a row each, the form's icon and its short name, each
-   row running edge to edge under a rule, as the board's Tasks pane draws
+   row running edge to edge under a rule, as the board's to do list draws
    its rows, on the page's own surface. Its icon and words stand Carbon's
    16px from a row's every edge, level with the panel's title; standing
    alone, the list opens with a rule of its own. */

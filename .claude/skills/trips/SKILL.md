@@ -6,7 +6,7 @@ description: Review, enter or update charter trips in the scheduler with rux. Re
 # Working trips with rux
 
 This skill owns one trip, or one customer's thread. The team inbox and the
-Tasks list's rows are the `inbox-review` skill's.
+to do list's rows are the `inbox-review` skill's.
 
 **Read `rules.md` first.** It is rux's office policy, and it answers most
 questions before they need asking. `emails.md` is how a customer email is

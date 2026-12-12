@@ -426,11 +426,11 @@
                  width, so a wider week does not move the buttons, and DOM
                  order is reading order. -->
             <div class="scheduler-toolbar__spacer"></div>
-            <!-- Tasks, Departures and Waiting, the board's three lists: each
+            <!-- The to do list, Departures and Waiting, the board's three lists: each
                  shows and hides its own pane left of the week, so each is a
                  pressed toggle, its glyph filled while its pane is open, and
                  each carries how many are due. to-do-list.js works them. -->
-            <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="scheduler-tasks-toggle" aria-pressed="false" aria-controls="scheduler-to-do-panel" aria-label="Tasks" title="Tasks"><svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-check_circle"/></svg></button>
+            <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="scheduler-tasks-toggle" aria-pressed="false" aria-controls="scheduler-to-do-panel" aria-label="To do list" title="To do list"><svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-check_circle"/></svg></button>
             <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="scheduler-prep-toggle" aria-pressed="false" aria-controls="scheduler-prep-panel" aria-label="Departures" title="Departures"><svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-directions_bus"/></svg></button>
             <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="scheduler-waiting-toggle" aria-pressed="false" aria-controls="scheduler-waiting-panel" aria-label="Waiting" title="Waiting"><svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-event_busy"/></svg></button>
             <!-- Cancelled shows and hides the row of cancelled trips under No
@@ -633,16 +633,16 @@
               </div>
             </div>
           </div>
-          <!-- The panes of the board's three lists, Tasks, Departures and
+          <!-- The panes of the board's three lists, the to do list, Departures and
                Waiting, each left of the week where data.js orders it among the
                open panels. The toolbar's three buttons show and hide them,
                each head holds its list's name and its close control, as the
                roster's does, and to-do-list.js, departures-panel.js and
                waiting-list.js fill them. -->
-          <div class="scheduler-to-do scheduler-to-do--pane" id="scheduler-to-do-panel" role="region" aria-label="Tasks" hidden>
+          <div class="scheduler-to-do scheduler-to-do--pane" id="scheduler-to-do-panel" role="region" aria-label="To do list" hidden>
             <div class="scheduler-aside__head">
-              <span class="scheduler-aside__title">Tasks</span>
-              <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="scheduler-to-do-close" aria-label="Hide Tasks">
+              <span class="scheduler-aside__title">To do list</span>
+              <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="scheduler-to-do-close" aria-label="Hide the to do list">
                 <svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
               </button>
             </div>
@@ -881,7 +881,7 @@
   <!-- Departures' day, opened from its toolbar, filled by departures-panel.js: the days to prep for, then each day of the week ahead. -->
   <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-selectable-items" id="scheduler-departures-day-menu" role="menu" aria-label="Day" tabindex="-1" hidden></ul>
 
-  <!-- Whose tasks Tasks lists, opened from its toolbar, filled by to-do-list.js: everyone's, mine, or those nobody has taken. -->
+  <!-- Whose tasks the to do list lists, opened from its toolbar, filled by to-do-list.js: everyone's, mine, or those nobody has taken. -->
   <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-selectable-items" id="scheduler-to-do-whose-menu" role="menu" aria-label="Whose tasks" tabindex="-1" hidden></ul>
 
   <!-- The driver rail's Sort, opened from the rail's corner: one order at a time. -->

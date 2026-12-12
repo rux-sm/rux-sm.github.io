@@ -1,6 +1,6 @@
 // Runs quote-request's handler, the company website's quote form's door to
 // the scheduler, against sample requests: what it refuses and why, what it
-// stores, and the New quote task it gives Tasks; then a task's Start trip, on
+// stores, and the New quote task it gives the to do list; then a task's Start trip, on
 // requests as the database returns them. The handler is TypeScript whose one
 // import is its rules.ts; the types of both are taken off and they are run as
 // modules.

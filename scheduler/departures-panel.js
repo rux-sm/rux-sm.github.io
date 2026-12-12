@@ -40,7 +40,7 @@
    the trip can go without, the itinerary, the trip contact or the PO,
    deposit or payment before it leaves, has its warning for a button, which
    asks Not needed? the same way, with the words Not needed where no pointer
-   hovers; the board writes it on the trip, so the bar, the Tasks list and
+   hovers; the board writes it on the trip, so the bar, the to do list and
    the follow-ups stop asking too, and its tick puts it back.
 
    The list opens on the days' trips as the button's count last read them

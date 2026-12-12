@@ -114,8 +114,8 @@ A view of one row shows the name alone.
 
 The rail is 160px, Carbon's spacing 13, and in it each driver is a tile as
 a bus is: a card of the second layer with the bar's corners, 128px wide,
-16px clear of the rail's sides, its band and its foot, as the Tasks and
-Departures panes' tiles are of theirs. Its row is Carbon's md, 40px, and
+16px clear of the rail's sides, its band and its foot, as the to do list's and
+Departures' tiles are of theirs. Its row is Carbon's md, 40px, and
 the card Carbon's sm, 32px, from 4px to 36px of the row. It holds one 18px
 line, 7px inside it above and below and 8px in from its sides, 112px
 wide, and two cards stand 8px apart, as two bars do; a scroll at rest

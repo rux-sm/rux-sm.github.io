@@ -23,7 +23,7 @@ parts join it.
   rows.
 - **The sections after the bars, in order:** the trip's tips, Alerts,
   Updates, a driver's before the trip and on the road, and the route, with
-  the phone's half sheet and its card, and the live card and its map; the Tasks
+  the phone's half sheet and its card, and the live card and its map; the to do
   list's rows and the Departures panel;
   a bus's row head, its tip and the yard card; the editor's route stops,
   quote lines and billing tiles.

@@ -1,14 +1,14 @@
 /* ==========================================================================
    waiting-list.js — WAITING, THE BOARD'S LIST OF CUSTOMERS TOLD IT WAS FULL
    --------------------------------------------------------------------------
-   Fills the Waiting pane, which to-do-list.js shows and hides beside Tasks
+   Fills the Waiting pane, which to-do-list.js shows and hides beside the to do list
    and Departures. Its rows are `waiting_requests`, which a Claude session
    adds through the connector once a fully booked reply has gone out; waiting.js
    reads them and says, by availability.js's count, which now have their
    buses free, and in what order they get first call.
 
-   A row is an item of Design's accordion, as a task is, drawn with Tasks'
-   own row parts. Closed, it is two lines: a tag, Bus free in green on a row
+   A row is an item of Design's accordion, as a task is, drawn with the to do
+   list's own row parts. Closed, it is two lines: a tag, Bus free in green on a row
    whose days have its buses free and Full in grey on the rest, its days and
    its buses; then who, the customer and the person. Open, it holds the
    person's email and phone, the route, the passengers, its notes as a list
@@ -343,7 +343,7 @@
   body.append(error, list);
   panel.appendChild(body);
 
-  // Close's menu, one for the whole list, in the body as Tasks' is.
+  // Close's menu, one for the whole list, in the body as the to do list's is.
   const menu = el('ul', 'rux--menu rux--menu--sm rux--layer-two');
   menu.id = MENU_ID;
   menu.setAttribute('role', 'menu');

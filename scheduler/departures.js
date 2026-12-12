@@ -117,7 +117,7 @@
     // Said only while it is true, as what the customer owes is: a leg with times has no line for them.
     if (!ToDo.hasTimes(trip, leg)) lines.push(line('times', 'warn', 'Times', { value: 'Missing' }));
     /* Times the office only estimated are times the leg can leave on, so the
-       line is done; it says how many while Tasks asks the customer for the
+       line is done; it says how many while the to do list asks the customer for the
        real ones, and its Not needed dismisses that ask for the trip. */
     const guessed = ToDo.estimatesOf(trip, leg);
     if (guessed) {

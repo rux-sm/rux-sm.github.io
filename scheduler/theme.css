@@ -1637,31 +1637,11 @@
   pointer-events: none;
   box-shadow: inset 1px 0 0 var(--frame-hairline), inset 0 -1px 0 var(--frame-hairline);
 }
-/* Its trigger, open, takes the shell's surface and casts the panel's shadow
-   onto the bar either side, with Carbon's border and lift gone. */
+/* Its trigger, open, takes the shell's surface, with Carbon's border and
+   lift gone, as the account's does. */
 [data-theme="g110"] .scheduler-team-action[aria-expanded="true"] {
-  z-index: auto;
   border: 0;
   background-color: var(--frame-shell);
-  box-shadow: 0 2px 6px var(--rux-shadow);
-}
-/* The bar draws its lines solid on a layer over that shadow. The trigger is
-   second from the bar's end, the account's button last, so its edges are its
-   first column, 6rem in, and its last, 3rem in less 1px; the bar's bottom line
-   runs to the first and on from the column after the last, side by side with
-   each edge's foot in the same row. */
-[data-theme="g110"].rux--header:has(.scheduler-team-action[aria-expanded="true"]) { border-block-end-color: transparent; }
-[data-theme="g110"].rux--header:has(.scheduler-team-action[aria-expanded="true"])::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 -1px;
-  z-index: 1;
-  pointer-events: none;
-  background:
-    linear-gradient(var(--frame-hairline-solid), var(--frame-hairline-solid)) calc(100% - 6rem) 0 / 1px 100% no-repeat,
-    linear-gradient(var(--frame-hairline-solid), var(--frame-hairline-solid)) calc(100% - 3rem - 1px) 0 / 1px 100% no-repeat,
-    linear-gradient(var(--frame-hairline-solid), var(--frame-hairline-solid)) 0 100% / calc(100% - 6rem) 1px no-repeat,
-    linear-gradient(var(--frame-hairline-solid), var(--frame-hairline-solid)) 100% 100% / 3rem 1px no-repeat;
 }
 
 /* A LIST'S BAND. Geist-dark and rux-dark part the band's controls 8px apart,

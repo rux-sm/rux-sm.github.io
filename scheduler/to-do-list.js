@@ -563,8 +563,9 @@
 
   /* The frame, built once: the toolbar, a line for what went wrong, and the
      list under them, on the pane's own surface, so a row's hover and the
-     open row's fill are the pane's. */
-  const body = el('div', 'rux--stack-vertical rux--stack-scale-5 scheduler-to-do__body');
+     open row's fill are the pane's. Each part brings its own inset, so the
+     first row stands 16px under the toolbar, as Waiting's does under its head. */
+  const body = el('div', 'scheduler-to-do__body');
   const error = el('p', 'scheduler-to-do__error');
   error.setAttribute('role', 'alert');
   const list = el('div', 'scheduler-to-do__list');

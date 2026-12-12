@@ -3334,20 +3334,21 @@ button.scheduler-row-head__num:focus { outline: none; }
    its table. It is the region that shrinks; the roster and the editor beside
    it hold their width. */
 /* The schedule and the roster are each a head above a body, both of which
-   carry the surface's own corners; the column around them draws nothing. A
-   theme that tells its regions apart by a line rather than a gap puts that
-   line here, on the outside of the pair, so no rule is doubled where the two
-   meet. Every box is sized from its border, so the line costs no width. */
+   carry the surface's own corners; the column around them draws nothing.
+   Each region is a pane, so it wears the theme's edge for one, Design's
+   `--frame-edge-surface`, on the outside of the pair, so no rule is doubled
+   where the two meet. Every box is sized from its border, so the line costs
+   no width. */
 .scheduler-frame,
 .scheduler-aside,
 .scheduler-to-do--pane {
-  border: var(--scheduler-region-edge, 0 solid transparent);
+  border: var(--frame-edge-surface, 0 solid transparent);
   border-radius: var(--scheduler-surface-radius, 0);
 }
 /* What a region holds rounds inside its line: the region's corner less the
    line's width, so the curve of the head and the week meets the line's inner
    curve and no sliver of the page shows between them at the corners. */
-:root { --scheduler-inner-radius: max(0px, calc(var(--scheduler-surface-radius, 0px) - var(--scheduler-region-edge-width, 0px))); }
+:root { --scheduler-inner-radius: max(0px, calc(var(--scheduler-surface-radius, 0px) - var(--frame-edge-surface-width, 0px))); }
 /* The schedule gives way to the panels beside it, down to 19.5rem: the width the
    tight toolbar below is measured to read at, so the week never goes narrower
    than its own controls. It spends its days to get there and scrolls to fewer
@@ -4453,7 +4454,7 @@ button.scheduler-row-head__num:focus { outline: none; }
    the week fill the pane to the pixel and nothing scrolls sideways. The
    band above the pane counts the same columns. */
 .scheduler-aside :is(.scheduler-week--avail, .scheduler-avail__days) {
-  --scheduler-head-w: calc(var(--scheduler-rail-w) - 2 * var(--scheduler-region-edge-width, 0px));
+  --scheduler-head-w: calc(var(--scheduler-rail-w) - 2 * var(--frame-edge-surface-width, 0px));
   /* Each day column is Carbon's md, 40px, a 32px mark and the 4px either
      side of it; `--scheduler-rail-week-w`'s. */
   --scheduler-day-track: var(--rux-layout-size-height-md);
@@ -4462,7 +4463,7 @@ button.scheduler-row-head__num:focus { outline: none; }
    side and each tile stands on its edge, so a tile is 8px from its first
    day's mark as two marks are from each other. */
 .scheduler-aside[data-week] :is(.scheduler-week--avail, .scheduler-avail__days) {
-  --scheduler-head-w: calc(var(--scheduler-rail-w) - var(--scheduler-side-clear) - 2 * var(--scheduler-region-edge-width, 0px));
+  --scheduler-head-w: calc(var(--scheduler-rail-w) - var(--scheduler-side-clear) - 2 * var(--frame-edge-surface-width, 0px));
 }
 .scheduler-aside[data-week] .scheduler-avail__name { padding-inline-end: var(--scheduler-bar-pad-inline); }
 .scheduler-aside[data-week] .scheduler-avail__name::before { inset-inline-end: 0; }
@@ -5762,7 +5763,7 @@ html[data-scheduler-takeover] {
   /* What they hold is the pane's width inside the theme's region edge, so it
      never runs over that line. */
   .scheduler-page:not([data-takeover]) :is(.scheduler-aside, .scheduler-to-do--pane) > * {
-    min-inline-size: calc(var(--scheduler-pane-w) - 2 * var(--scheduler-region-edge-width, 0px));
+    min-inline-size: calc(var(--scheduler-pane-w) - 2 * var(--frame-edge-surface-width, 0px));
   }
   /* While a column moves, data.js's `data-pushing`, each column cuts its
      panel at its edges, and the week's frame stands on a layer of its own,
@@ -5964,7 +5965,7 @@ html[data-scheduler-takeover] {
 .scheduler-week--static { border-radius: var(--scheduler-surface-radius, 0); }
 /* No frame stands around this week to draw a theme's region edge, so it draws
    it on its own sides; its day band and its last row draw the top and bottom. */
-.scheduler-week--static { border-inline: var(--scheduler-region-edge, 0 solid transparent); }
+.scheduler-week--static { border-inline: var(--frame-edge-surface, 0 solid transparent); }
 .scheduler-week--static .scheduler-bar:hover { background-color: var(--scheduler-bg); }
 /* A list wider than a phone scrolls sideways inside its own box. */
 /* The page's list of changes is a region of the page as the week above it
@@ -5972,7 +5973,7 @@ html[data-scheduler-takeover] {
 .scheduler-share-scroll {
   overflow-x: auto;
   background: var(--rux-layer);
-  border: var(--scheduler-region-edge, 0 solid transparent);
+  border: var(--frame-edge-surface, 0 solid transparent);
   border-radius: var(--scheduler-surface-radius, 0);
 }
 .scheduler-share-scroll[hidden] { display: none; }
@@ -7352,9 +7353,12 @@ html[data-scheduler-takeover] {
    the list under it scrolls in what is left. */
 .scheduler-to-do { display: flex; flex-direction: column; overflow: hidden; }
 .scheduler-to-do[hidden] { display: none; }
-/* Each body is Design's vertical stack, a grid, which shares a tall pane's
-   spare height among its rows; here the rows keep their own height and the
-   spare is left under the last. */
+/* Each body scrolls in what the head leaves. The to do list's and Waiting's
+   parts each carry their own inset, the line for what went wrong and the
+   rows 16px, so they stand flush. Departures' is Design's vertical stack, a
+   grid, whose 16px gap stands its day headings, which have no inset, under
+   the toolbar; a grid shares a tall pane's spare height among its rows, so
+   the rows keep their own height and the spare is left under the last. */
 .scheduler-to-do__body,
 .scheduler-departures {
   flex: 1 1 auto;

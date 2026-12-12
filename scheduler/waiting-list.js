@@ -336,7 +336,7 @@
     return li;
   }
 
-  const body = el('div', 'rux--stack-vertical rux--stack-scale-5 scheduler-to-do__body');
+  const body = el('div', 'scheduler-to-do__body');
   const error = el('p', 'scheduler-to-do__error');
   error.setAttribute('role', 'alert');
   const list = el('div', 'scheduler-to-do__list');

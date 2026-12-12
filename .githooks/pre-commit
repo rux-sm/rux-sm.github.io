@@ -44,4 +44,7 @@ if [ -n "$files" ]; then
   fi
 fi
 
+# A reminder, never a refusal: a page or script staged without its feature map.
+node tools/remind-feature-maps.mjs || true
+
 exec node tools/check.mjs

@@ -1118,9 +1118,7 @@
      squares a side, so they look as the puzzle does in every theme. Each
      page carries the empty modal, `pixels-how`, which is filled as the page
      loads; `how()` returns it. Anything carrying data-rux-open="pixels-how"
-     opens it, as the row in Me's list does, and Design's script closes it.
-     Closing it is kept in this browser under `pixels-how`, and `how.seen()`
-     says so; no page asks it yet. */
+     opens it, as the row in Me's list does, and Design's script closes it. */
   const HOW = 'pixels-how';
   const how = () => {
     const modal = document.getElementById(HOW);
@@ -1171,10 +1169,8 @@
       return one;
     }));
     mistake.appendChild(left);
-    modal.addEventListener('rux:modal-closed', () => { try { localStorage.setItem(HOW, 'seen'); } catch { /* shown again next time */ } });
     return modal;
   };
-  how.seen = () => { try { return localStorage.getItem(HOW) === 'seen'; } catch { return true; } };
   how();
 
   // A Design content switcher. Design's own script moves the selection, by

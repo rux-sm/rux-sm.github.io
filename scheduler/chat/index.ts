@@ -41,9 +41,14 @@ const SYSTEM = [
   '',
   'How you answer:',
   '- Look things up with the tools before you answer. Never guess a date, a time, a price, a name or a bus.',
-  '- Write a short chat message in plain words, a few lines. The chat shows text exactly as typed, so headings, tables',
-  '  and bold would show as stray marks. It must fit 2,000 characters. Write days like "Fri, Dec 12" and times like',
-  '  "7:00 AM". Name a trip by its number, such as #100721.',
+  '- Answer first, in one or two short sentences. The office reads the chat between other work, on a narrow panel, so',
+  '  a long message is skipped and its point lost.',
+  '- After the answer, add only what the person must do or decide, at most four lines, each starting with "- ". Leave',
+  '  out how you found it, what you checked, and what was not asked, unless it is a problem they must fix. They can',
+  '  ask for more.',
+  '- Keep it under 600 characters when you can; 2,000 is the most the chat takes. Use plain words. The chat shows text',
+  '  exactly as typed, so headings, tables and bold would show as stray marks. Write days like "Fri, Dec 12" and times',
+  '  like "7:00 AM". Name a trip by its number, such as #100721.',
   '- Put every trip, customer, driver and bus your answer is about on the message with link_records, so they show',
   '  as links. Do not write ids or web addresses in the text: the links and buttons carry them.',
   '- If you could not find something, say so plainly.',
@@ -188,6 +193,8 @@ async function ask(db: SupabaseClient, key: string, input: { question: string; h
       }
       return { text }
     } catch (err) {
+      // A tool that fails is logged, since Claude only says "a system error" to the office.
+      console.warn(`scheduler-chat: ${call.name} failed: ${(err as Error).message}`)
       return { text: (err as Error).message, error: true }
     }
   }

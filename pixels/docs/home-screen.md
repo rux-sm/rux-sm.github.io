@@ -6,7 +6,7 @@ type: reference
 
 Pixels is added to a phone's home screen and opens from there as an app: its
 own icon and name, its own window with no browser bars, the same pages and the
-same database. It needs a connection, as the browser does.
+same database. It plays offline, as the browser does.
 
 ## Adding it
 
@@ -56,7 +56,7 @@ page was not opened from the icon.
   let the player in.
 - **Whoever opens that address first with no player is that player.** The
   owner can rename or remove a player.
-- **An account logs in once more inside the app,** from the Log in link under
+- **An account logs in once more inside the app,** from Log in with an account under
   the door, and its icon carries nothing. The log-in page has a way
   back to Pixels.
 

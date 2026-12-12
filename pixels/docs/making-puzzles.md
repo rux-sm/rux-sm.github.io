@@ -106,10 +106,11 @@ going back to a colour in use is one tap.
   Delete for a saved puzzle, each its icon over its word, as the game's.
 - **Draw and Colour are two switches** under the board. Press one, or Space,
   to change step, as often as it takes to compare the two pictures. In
-  Colour the same row holds Draw, to go back, then the paintbrush, the
-  bucket and the eraser, and the inks stand open under it, a tap each.
-- **Paintbrush, Bucket and Eraser** work in Colour. The paintbrush colours
-  the squares you tap or drag over. The bucket colours every square joined
+  Colour a row of its own holds Bucket and Eraser, and the inks stand open
+  under it, a tap each.
+- **Colour paints, and Bucket and Eraser** are its tools. With neither on,
+  Colour paints the squares you tap or drag over; a tool stays on until it
+  or Colour is tapped again. The bucket colours every square joined
   to the one you tap that has its colour. The eraser puts a square back
   plain: black if it is filled, white if it is not.
 - **Undo, Redo and Clear** work in both steps. Undo takes back a tap, a
@@ -126,7 +127,7 @@ going back to a colour in use is one tap.
 
 ## The puzzle of the day
 
-Save asks where the puzzle goes. Choose Puzzle of the day, the last choice,
+Save asks where the puzzle goes. Choose Puzzle of the day…, the last choice,
 and give it its day in the field that opens; it is that day's puzzle, in no
 rift.
 A day takes one puzzle, and after a save the day moves on by one, so a week
@@ -180,7 +181,7 @@ hardest, is its boss.
 - **No rift yet**, first in that list, keeps the puzzle in Unsorted: a
   section of Game after the rifts. No player is sent a puzzle
   there until it is moved into a rift.
-- **New rift**, in that list, starts one, and a field opens for its
+- **New rift…**, in that list, starts one, and a field opens for its
   name. It stands after the others and starts hidden, so only the owner
   sees it while its fifteen are drawn.
 - **Name it for what is in it**, such as Fruit, Animals or At home. The
@@ -197,14 +198,15 @@ Game, the switch at the top of Create, is where puzzles and rifts are put
 in order. It shows every rift on one page, in order, a block each with its
 place, its name, its boards' sizes and its pictures, then Unsorted. A
 picture opens it in the Pixelator, and the rift's name opens its panel,
-where the arrows and the ticks are. The front page shows only what the
+where Move up and Move down are. The front page shows only what the
 players are sent.
 
 - **The add tile**, after a rift's pictures, opens the Pixelator on a
   blank board of that rift's largest size, and Save offers that rift. The
   Size field changes the board and keeps the rift.
-- **Tick puzzles to move them.** Press a tile to tick it, or the box beside
-  a rift's name to tick all of it. Move, in the bar above, asks where
+- **Select puzzles to move them.** Press Select puzzles, then a tile to tick
+  it, or Select all of a rift beside its name. Move, in the bar above, beside
+  Delete and Clear, asks where
   they go: a rift, Unsorted, or a new rift, named there. They arrive on
   while the rift has fewer than fifteen on, and off after that.
 - **Delete works on the ticked ones too.** It asks once, and every player's

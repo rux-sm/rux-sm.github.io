@@ -105,5 +105,5 @@ files, and saves it each time it opens for every other Mac to see. Where an
 emulator's folder is not found, correct its `macSaves` entry in
 `games/emulators.json`, raise `let version` in `games/helper/main.swift` and
 commit, which builds the helper into the server's emulators folder, as
-`games/README.md` says; after the nightly scan, **Update the helper** on Status
-installs it.
+`games/README.md` says; after the nightly scan, **Update** in Status' Rux Emu Helper
+row installs it.

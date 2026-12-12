@@ -29,7 +29,7 @@ them, with its best time and Play, and a sprite just found turns into view.
 
 `me.html` is Me, the player alone: their picture, their username with a pencil that opens a window to
 change it, and fairies; four numbers; then a list: Friends, with how many, which opens `friends.html`; a
-guest's PIN, which brings them back on any phone, in a window; How to play, the Sound and Relaxed
+guest's PIN, which brings them back on any phone, in a window; How to play, the Sound and Relaxed, no hearts
 switches, Add to home screen and, for an account, the way to Rux Home. The owner's list, Owner, follows:
 Players and New players can join. A guest's Delete my player is at the foot. `friends.html` is the friend
 link and the friends, each with a menu to remove them. Every page is one phone-wide column on every
@@ -80,7 +80,7 @@ hold them to five rifts, and so do the owner's own at `make.html?own`, which hav
 player's picture, and `?wear=helmet` the helmet of the owner's character. It checks as you draw whether
 the numbers alone can solve the picture and how hard that is, outlines each square that would need a
 guess, and saves only a picture with one answer. Size starts a blank board of 5, 10 or 15 a side, 20 in
-the course, and Picture beside it draws one from a picture, as `docs/making-puzzles.md` says. Its Colour step paints the picture the puzzle finishes as, from 126 inks, a colour then its shade, and Save asks
+the course, and From a picture beside it draws one from a picture, as `docs/making-puzzles.md` says. Its Colour step paints the picture the puzzle finishes as, from 126 inks, a colour then its shade, and Save asks
 which rift it goes in, the last one saved to first; a rift shows fifteen, the list counts how many of
 each one's are on, and a puzzle saved into one with fifteen on is saved off. A rift just started is named
 there and hidden until it is published. A new puzzle in a rift already published waits, off: the owner's
@@ -89,9 +89,9 @@ Unsorted, and Puzzle of the day makes it a day's puzzle, in no rift; a day takes
 Create, to the view and rift it came from. `docs/making-puzzles.md` is the guide to a good picture and a
 good rift.
 
-`create.html` is Create. Mine is a heading, New puzzle, and a block for each of the
+`create.html` is Create: for the owner a switcher of Mine and Game, then New puzzle, and a block for each of the
 player's rifts with its count and sizes, Hidden or how many new puzzles wait, a menu of Rename, Publish
-or Hide and Delete, and its pictures, each opening it in the Pixelator, then an add tile, gone from a full rift. The owner has Mine and Game, a switch the browser keeps, and
+(or Publish and the count of new puzzles) or Hide, and Delete, and its pictures, each opening it in the Pixelator, then an add tile, gone from a full rift. The owner has Mine and Game, a switch the browser keeps, and
 `?view=game` is Game, the base game: a block to each rift, then Unsorted and Dailies, with its pictures,
 an add tile, its Published switch and a menu of Who sees it, Rename and Delete. A rift's name replaces
 its previews with a management grid; a second tap closes it, and `?rift=3` keeps it on reload. Arrows
@@ -136,7 +136,7 @@ move cannot stop half done, and each rift keeps its id. `pixels_delete_level` de
 way: its puzzles are left in no rift and the rifts after it move up. `pixels_name_level` and
 `pixels_hide_level` name and hide a rift, and make its row if it has none.
 
-`players.html` is the owner's: joining's line and its key, which shuts the door to anyone new; a row a
+`players.html` is the owner's: a row a
 player, their picture, name and stats, whose Edit renames them, clears their picture or removes them and
 their results from the leaderboard; and the rifts players have made, each to hide or delete.
 

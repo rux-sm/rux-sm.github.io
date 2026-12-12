@@ -64,7 +64,8 @@ What a player has besides the puzzles, and the rule for who is sent a rift.
 - **A guest with nothing found, nothing drawn and no friend 30 days after
   joining is deleted,** by `pixels_prune`, which runs each night and empties
   the log past a day.
-- **The owner can close the door to anyone new,** on Players.
+- **The owner can close the door to anyone new,** with New players can join
+  in Me's Owner list.
 
 ## Friends
 

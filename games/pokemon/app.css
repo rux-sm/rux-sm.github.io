@@ -58,7 +58,7 @@
 /* THE PROFILE of the save open, a band across the top: its field, the
    trainer, the party and the badges, side by side, onto a second row
    where the window is narrower. From 87.5rem it is one height for every
-   game, as tall as the trainer's five facts, so the boxes under it never
+   game, as tall as the trainer's three rows of facts, so the boxes under it never
    move as a save is chosen. Under 56rem it is the field over the party. */
 .games-pk-profile { flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--rux-spacing-05); padding: var(--rux-spacing-05); overflow: visible; }
 /* From 87.5rem it is half the page's width, the trainer beside the badges
@@ -70,8 +70,7 @@
   .games-pk-profile > .games-pk-profile__who { grid-area: who; }
   .games-pk-profile > #games-pk-badges { grid-area: badges; }
   .games-pk-profile > .games-pk-profile__who .games-pk-profile__player { inline-size: 5rem; block-size: 5rem; }
-  .games-pk-profile > #games-pk-badges .games-pk-card__badges { grid-template-columns: repeat(4, 1.75rem); }
-  .games-pk-profile > #games-pk-badges .games-pk-card__badges img { max-inline-size: 1.75rem; }
+  .games-pk-profile > #games-pk-badges { --games-pk-badge: 1.75rem; }
   .games-pk-profile > #games-pk-badges .games-pk-card__badges:has(> li:nth-child(9)) { grid-template-columns: repeat(8, 1.5rem); }
   .games-pk-profile > .games-pk-profile__who { justify-content: start; column-gap: var(--rux-spacing-05); }
   /* The trainer's facts in two columns read down, so they stand as tall
@@ -79,6 +78,7 @@
   .games-pk-profile > .games-pk-profile__who .games-pk-told { grid-template-columns: repeat(2, max-content max-content); grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: var(--rux-spacing-02) var(--rux-spacing-05); }
   .games-pk-profile > .games-pk-profile__who .games-pk-told > .games-about__row { grid-column: span 2; }
   .games-pk-profile > .games-pk-profile__who .games-pk-told > .games-about__row:nth-child(n+4) dt { margin-inline-start: var(--rux-spacing-05); }
+  .games-pk-profile > .games-pk-profile__who .games-pk-skel-facts { grid-template-columns: repeat(2, 6.5rem); grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: var(--rux-spacing-02) var(--rux-spacing-06); inline-size: auto; }
   .games-pk-profile .games-pk-profile__h { margin-block-end: var(--rux-spacing-02); }
 }
 .games-pk-profile__trainer { display: grid; gap: var(--rux-spacing-05); align-content: start; }
@@ -120,8 +120,11 @@
 .games-pk-profile .games-pk-told { font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); gap: var(--rux-spacing-02) var(--rux-spacing-05); }
 .games-pk-profile .games-pk-told dt { color: var(--rux-text-secondary); }
 .games-pk-profile__h { display: flex; justify-content: space-between; align-items: baseline; margin-block-end: var(--rux-spacing-04); font-size: var(--rux-heading-compact-01-font-size); line-height: var(--rux-heading-compact-01-line-height); letter-spacing: var(--rux-heading-compact-01-letter-spacing); font-weight: var(--rux-heading-compact-01-font-weight); }
-.games-pk-profile .games-pk-card__badges { grid-template-columns: repeat(4, 2.25rem); gap: var(--rux-spacing-02) var(--rux-spacing-03); }
-.games-pk-profile .games-pk-card__badges img { max-inline-size: 2.25rem; image-rendering: pixelated; }
+/* The badges four a row, each the size --games-pk-badge says, which their
+   skeletons take too. */
+.games-pk-profile { --games-pk-badge: 2.25rem; }
+.games-pk-profile .games-pk-card__badges { grid-template-columns: repeat(4, var(--games-pk-badge)); gap: var(--rux-spacing-02) var(--rux-spacing-03); }
+.games-pk-profile .games-pk-card__badges img { max-inline-size: var(--games-pk-badge); image-rendering: pixelated; }
 .games-pk-profile .games-pk-card__badges:has(> li:nth-child(9)) { grid-template-columns: repeat(8, 1.5rem); gap: var(--rux-spacing-03) var(--rux-spacing-02); }
 @media (prefers-reduced-motion: reduce) { .games-pk-pick, .games-pk-pick svg, .games-pk-owner svg { transition: none; } }
 /* The party: its six slots in a row, each a box's slot's size, so one
@@ -348,17 +351,21 @@ button.games-pk-slot--awaited { cursor: pointer; }
 .games-pk-roam__seen { position: absolute; inset-block-end: 100%; inset-inline-start: 50%; translate: -50% 0; display: grid; place-items: center; inline-size: 1rem; block-size: 1rem; border-radius: var(--frame-radius-item, 0px); background: var(--rux-background-inverse); color: var(--rux-text-inverse); font-size: var(--rux-label-01-font-size); line-height: 1; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .games-pk-field__grass { transition: none; } }
 
-/* LOADING: the field's cover and words, the player's well and five lines
-   of facts, eight badges, the boxes' heads and every slot empty, each in
-   its own place, Carbon's skeletons standing in for what is not read yet;
-   the pane under them says how far the reading is. */
+/* LOADING: the field's cover and words, the player's well and six lines
+   of facts laid out as the facts are, eight badges each its badge's size,
+   the boxes' heads and every slot empty, each in its own place, Carbon's
+   skeletons standing in for what is not read yet; the pane under them
+   says how far the reading is. */
 .games-pk-skel-cover { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 1; }
 .games-pk-skel-word { display: inline-block; inline-size: 6rem; block-size: 1lh; margin: 0; vertical-align: top; clip-path: inset(var(--rux-spacing-02) 0); }
 .games-pk-pick .games-foot__by .games-pk-skel-word { inline-size: 4rem; }
 .games-pk-box__name .games-pk-skel-word { inline-size: 3rem; }
 .games-pk-skel-facts { display: grid; gap: var(--rux-spacing-02); inline-size: 11rem; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); }
 .games-pk-skel-facts > * { inline-size: 100%; block-size: 1lh; margin: 0; clip-path: inset(var(--rux-spacing-01) 0); }
-.games-pk-skel-badge { display: block; inline-size: 2.25rem; block-size: 2.25rem; margin: 0; border-radius: 50%; }
+.games-pk-skel-badge { display: block; inline-size: var(--games-pk-badge); block-size: var(--games-pk-badge); margin: 0; border-radius: 50%; }
+/* Carbon's shimmer is a square under its skeleton, so a skeleton with
+   rounded corners clips it to them. */
+.games-pk-skel-badge, .games-pk-profile .rux--skeleton__placeholder.games-pk-profile__player { overflow: hidden; }
 
 /* What the page says in place of the boxes: how far the engine's download
    is, or that no save is carried. */

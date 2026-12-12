@@ -242,6 +242,22 @@ expect('its old word still finds it', table(legFigures(fromStops(shapedTrip, 'ou
 expect('a night without its times still parts where the bus leaves on a later day',
   stretches({ ...overnight, list: overnight.list.map((st, i) => (i === 2 ? { ...st, leave: null } : st)) }).map(c => c.drive), [303, 347]);
 
+/* A NIGHT BETWEEN TWO STOPS. Dinner left at 19:00, the next stop reached
+   at 9:44 the next morning after a 14-minute drive: the night is the hotel
+   night an overnight trip always has, so it parts two stretches with no
+   hotel row of its own. */
+const hotelNight = fromStops({ trip_type: 'round_trip', start_date: '2027-03-03', end_date: '2027-03-04' }, 'outbound', rows([
+  ['pickup', 'A', '08:43', '2027-03-03', null, null, 6.6, '0:17', 'on', '09:00'],
+  ['stop', 'B', '09:15', '2027-03-03', '12:15', '2027-03-03', 149.5, '2:54', 'off'],
+  ['stop', 'C', '17:00', '2027-03-03', '17:17', '2027-03-03', 10.3, '0:17', 'off'],
+  ['stop', 'D', '19:00', '2027-03-03', '09:44', '2027-03-04', 7.7, '0:14', 'off'],
+  ['stop', 'E', '13:00', '2027-03-04', '13:30', '2027-03-04', 6, '0:12', 'on'],
+  ['stop', 'A', '14:30', '2027-03-04', '17:30', '2027-03-04', 147.4, '2:48', 'on'],
+  ['return', 'Y', '17:30', '2027-03-04', '17:47', '2027-03-04', 6.6, '0:17', 'on'],
+]), times);
+expect('a night between two stops is a rest, so the trip needs no second driver',
+  [stretches(hotelNight).map(c => c.drive), legFigures(hotelNight).over], [[208, 211], null]);
+
 // What a wait counts as before anyone says.
 const on = { from: '2026-11-06' };
 expect('a night of 8 hours or more starts off duty; a long day wait, a short night and a wait with no times start on duty',

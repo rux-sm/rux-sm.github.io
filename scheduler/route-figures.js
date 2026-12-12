@@ -266,7 +266,10 @@
      too, split: the work before and after each of them is tested together,
      as the rule asks. A run through the night with no rest is one stretch
      over two dates, and a wait whose times are not in parts them where the
-     bus leaves it on a later day than it reached it.
+     bus leaves it on a later day than it reached it. A night between two
+     stops, the bus leaving one and reaching the next on a later day with 8
+     hours or more to spare past the drive, is a rest too, since an overnight
+     trip always has its hotel night.
 
      Each entry is a span of work the rule tests, { drive, span, rest }: its
      drive, on duty from its first time to its last, the pre-trip and
@@ -294,11 +297,19 @@
       return at;
     };
     const add = n => { if (n != null) cur.drive += n; };
+    // Whether the bus reaches a time on a later day than the last, with a night's rest to spare past its drive.
+    const nightBefore = (time, date, drive) => {
+      const n = toMin(time);
+      if (!many || prev == null || n == null || !date || !m.from) return false;
+      const day = daysFrom(m.from, date);
+      return day > Math.floor(prev / 1440) && day * 1440 + n - (drive ?? 0) - prev >= REST;
+    };
     open();
     add(m.out[0]);
     put(t.depart, m.from, -m.pre); put(t.spot, m.from); put(t.leave, m.from);
     if (!t.leave) cur.complete = false;
     m.list.forEach((st, i) => {
+      if (nightBefore(st.arrive, dayOf(m, st), isLocated(m, st) ? st.drive : null)) open();
       if (isLocated(m, st)) add(st.drive);
       put(st.arrive, dayOf(m, st));
       cur.stops.push(st);
@@ -312,6 +323,7 @@
       else if (resting) cur.rest += wait ?? 0;
       put(st.leave, leaveDayOf(st, m.from));
     });
+    if (nightBefore(t.endtrip, m.to, m.dropCounts ? m.drop[0] : null)) open();
     if (m.dropCounts) add(m.drop[0]);
     add(m.home[0]);
     put(t.endtrip, m.to); put(t.back, m.to, m.post);

@@ -49,7 +49,7 @@ of the page: Name, PIN, Play, and Log in with an account (`data.js`).
 | :--- | :--- | :--- | :--- |
 | Tap to start, How to play | the cover over the board | the clock starts on the tap | `play.js`, `app.js` |
 | Fill, Cross out | the tool switch; tap, drag along a line, right-click crosses | — | `app.js` |
-| Pinch zoom | two fingers on the board | wider than 10 and squares under 32px | `app.js` |
+| Pinch zoom | two fingers on the board, here and in the Pixelator | wider than 10 and squares under 32px | `app.js` |
 | Keys | arrows, Z or Space, X, H, U, R, P or Escape | a keyboard; listed in How to play only without touch | `play.js` |
 | Exit, Pause, Hint, Undo, Redo | the bar at the foot | Hint uses a fairy when there is one and a connection | `play.js` |
 | Hearts | the status row | not in Relaxed or the lesson | `play.js` |
@@ -68,7 +68,7 @@ is kept in `pixels-progress`; a solve made offline waits in
 | Continue, Today, rift tiles | Play | — | `puzzles.js`, `app.js` |
 | Beat your time, Make a puzzle for friends | Play, in place of Continue | every open rift found | `puzzles.js` |
 | Add to home screen | Play (`#add`) or Me | an iPhone not opened from the icon, or Chrome's install offer | `puzzles.js`, `me.js` |
-| Album and Play | a rift: squares A–O, the boss last | — | `category.js` |
+| Sprites, Play | a rift: squares A–O, the boss last; a square's Play, or Play again once found | the boss waits for the others in a rift of the course | `category.js` |
 | Change your username | Me → the pencil | — | `me.js` |
 | Draw your picture | Me | — | `me.js`, `make.js` |
 | PIN, Delete my player | Me | a guest | `me.js`, `data.js` |

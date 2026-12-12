@@ -42,15 +42,15 @@ games (⌘K) on every page.
 | Playlists, New playlist | the left pane | adding a game is the game menu's | `library.js` |
 | Show: All, Installed, Favorites | the wall's head | Installed needs the helper | `library.js` |
 | Sort | the wall's head: A to Z, Last played, Most played, Year, Playlist order | — | `library.js` |
-| Set up the console | the wall's head | the helper; a console not set up | `library.js`, `this-mac.js` |
-| The console's ⋮ | the wall's head: its emulator's settings, its own saves, Remove from this Mac | the helper | `library.js` |
+| Set up the <console> | the wall's head, an icon button | the helper; a console not set up | `library.js`, `this-mac.js` |
+| The console's ⋮ | the wall's head: <emulator> settings, The <console>'s own saves, Remove <emulator> from this Mac | the helper; the saves where the console keeps some, Remove where it is set up | `library.js` |
 | The playlist's ⋮ | Rename, words, picture, Delete | a playlist chosen | `library.js` |
 | Play next | the wall's head | a playlist and the helper | `library.js` |
 | A cover | press to choose it, or open the side panel without a helper; right-click for the game menu | the menu needs the helper | `library.js` |
 | Drag a cover | onto its console to play or download, or within a playlist to order it | the helper; a mouse | `library.js` |
 | The game's pane | right: Favorite, art and clip, About, More | the helper | `library.js` |
 | The strip | over the game's pane: Update the helper, Needs sync, Home server not answering | the helper | `library.js`, `helper.js` |
-| Play, Download | the foot bar's main button | the helper; a sign-in to download | `library.js`, `this-mac.js` |
+| Play, Download <size> | the foot bar's main button; also Set up the <console>, Update the helper, Resume download, Try again, or what it is doing, such as Starting… | the helper; a sign-in to download | `library.js`, `helper.js`, `this-mac.js` |
 | Controllers | the foot bar; a row opens the controller map | the helper; a pad button pressed; setup needs helper 37 | `library.js`, `pads.js`, `gamepad.js` |
 | Saves | the foot bar: put one in, Start a new save, Add a save from a file, a save's ⋮ | the helper; a console whose saves can move | `library.js`, `saves-rules.js` |
 | Manual | the foot bar | a game with a manual | `library.js` |

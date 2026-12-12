@@ -52,9 +52,11 @@ Display P3's edge.
 
 **Save**, **Rename**, **Duplicate**, **Delete**, **Assign** and
 **Unassign** change the library on every machine; **Write to checkout**
-writes and removes files in this checkout. A test of the editor draws
-freely and leaves by Discard changes. The draft is kept in the browser
-under `sprites-draft`, each tab its own; `sprites-gallery-scale` is the
-picture size; the linked folder is kept in IndexedDB `sprites`, and one
+writes and removes files in this checkout. The draft is kept under
+`sprites-draft` twice: in each tab's own storage, and in one copy for the
+whole browser that every new tab starts from, so a drawing in any tab
+replaces the one a new tab opens. A test of the editor therefore draws
+in the Browser pane, whose storage is its own, and leaves by Discard
+changes. `sprites-gallery-scale` is the picture size; the linked folder is kept in IndexedDB `sprites`, and one
 that does not answer in three seconds is forgotten, so Link the checkout
 asks for the folder again.

@@ -671,8 +671,8 @@ a.rux--header__name,
    with the size of the thing: Geist's button was measured at 4px, 6px and 8px
    as it grew from 32 to 40 tall. A side panel and a modal are the largest
    boxes on the page -- the panel is the full height of the window -- so 8px
-   reads tighter on them than on a tile. 12px is the next step up. The
-   scheduler's week takes it too, through its own `--scheduler-surface-radius`. */
+   reads tighter on them than on a tile. 12px is the next step up, and an
+   app's pane, such as the scheduler's week, takes the same corner. */
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--side-panel,
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--modal-container {
   border-radius: var(--frame-radius-surface);

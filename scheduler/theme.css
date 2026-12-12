@@ -947,7 +947,6 @@
 [data-theme^="apple-"] {
   --scheduler-band-surface: var(--rux-layer);
   --scheduler-band-rule-w: 1px;
-  --scheduler-shortcut-radius: 8px;
 }
 [data-theme="apple-light"] { --scheduler-lift: 0 8px 24px rgb(0 0 0 / .16); }
 /* Rux 100's lift is its own shadow token, Geist's backdrop black. */
@@ -983,7 +982,7 @@
   margin-block-start: var(--rux-spacing-05);
   padding: var(--rux-spacing-06);
   background: var(--rux-layer);
-  border-radius: var(--scheduler-surface-radius);
+  border-radius: var(--frame-radius-surface, 0);
 }
 /* A trip's forms, listed in the document panel, are tiles on the panel's own
    fill, so they keep the ring Design leaves off a tile on the page. */
@@ -1057,34 +1056,15 @@
   [data-theme^="apple-"] .scheduler-page :is(.scheduler-toolbar, .scheduler-aside__head) .rux--btn { border-radius: 0; }
 }
 
-/* The rounded themes round this app's own shapes to match Design's: 6px on a
-   trip bar, like a button, 12px on the week, the largest box on the page, and 4px on a bar's
-   marks, like a tag. Ant Design Pro and Geist were both measured at those
-   three, which is why one block serves both. Every other theme leaves them
-   square, as Carbon draws them, rux-dark among them, as Design squares every
-   corner in that theme. */
-[data-theme="ant-dark"],
-[data-theme="geist-dark"],
-[data-theme^="apple-"] {
-  --scheduler-bar-radius: 6px;
-  --scheduler-surface-radius: 12px;
-  --scheduler-mark-radius: 4px;
-  /* A track's and a meter's ends, round as the bar's corners are. */
-  --scheduler-meter-radius: 100vmax;
-  /* The roster's priority tiles take the 8px Design gives these themes' tiles. */
-  --scheduler-tile-radius: 8px;
-}
+/* This app's shapes take Design's corners, which each theme says once: a
+   trip bar and an update's hover an item's, the week and the panes a
+   surface's, a bar's marks a small one. A track's and a meter's ends are
+   round wherever the theme rounds at all, and square where it is square. */
+:root { --scheduler-meter-radius: clamp(0px, var(--frame-radius-small, 0px) * 1000, 100vmax); }
 /* rux-dark squares this app's pills too: a bar's tags, a carried name, a Departures need and the
    live meters. A dot, a ring and a numbered or counting badge stay round. */
 [data-theme="rux-dark"] :is(.scheduler-bar__tag, .scheduler-carried__name, .scheduler-departures__need, .scheduler-card__live-meter, .scheduler-road__track, .scheduler-bar__track) {
   border-radius: 0;
-}
-
-/* AN UPDATE'S HOVER IS A TILE OF THE THEME'S SMALL CORNER, as a row of
-   Geist's own Menu is: 6px in geist-dark. rux-dark's is square, as its
-   menus' rows are. */
-[data-theme="geist-dark"] {
-  --scheduler-shortcut-radius: 6px;
 }
 
 /* CALL, TEXT AND MAP WEAR THE SECONDARY BUTTON'S COLOURS (app.css), and three

@@ -1019,7 +1019,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   inset-block-start: var(--scheduler-row-clear);
   inset-inline: var(--scheduler-side-clear) 0;
   block-size: var(--scheduler-bar-h);
-  border-radius: var(--scheduler-bar-radius, 0);
+  border-radius: var(--frame-radius-item, 0);
   background: var(--scheduler-tile-state, var(--scheduler-tile-fill));
   box-shadow: inset 0 0 0 1px var(--frame-hairline, transparent);
 }
@@ -1351,7 +1351,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   gap: 2px;
   overflow: hidden;
   border: 1px solid var(--rux-border-strong-01);
-  border-radius: var(--scheduler-bar-radius, 0);
+  border-radius: var(--frame-radius-item, 0);
   background: var(--rux-layer-01);
   color: var(--rux-text-secondary);
   font-size: var(--scheduler-fs);
@@ -1467,7 +1467,7 @@ button.scheduler-row-head__num:focus { outline: none; }
     + var(--scheduler-cut-start, 0px) + var(--scheduler-cut-end, 0px))
     / var(--scheduler-span)));
   /* Square unless the theme rounds its controls, as ant-dark does. */
-  border-radius: var(--scheduler-bar-radius, 0);
+  border-radius: var(--frame-radius-item, 0);
   background: var(--scheduler-bg);
   color: var(--scheduler-fg);
   font-size: var(--scheduler-fs);
@@ -2113,7 +2113,7 @@ button.scheduler-row-head__num:focus { outline: none; }
 /* A light that loops while something waits or runs is a motion Carbon has
    no answer for: it has no duration or curve for a move that never ends,
    so this keeps its own slow, even beat; design/docs/motion.md lists it. */
-.scheduler-bar__open-ring rect { rx: var(--scheduler-bar-radius, 0); animation: scheduler-open-breathe 3s ease-in-out infinite; }
+.scheduler-bar__open-ring rect { rx: var(--frame-radius-item, 0); animation: scheduler-open-breathe 3s ease-in-out infinite; }
 :is([data-motion="calm"], [data-motion="off"]) .scheduler-bar__open-ring rect { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .scheduler-bar__open-ring rect { animation: none; }
@@ -2141,7 +2141,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   /* Rounded like the theme's surfaces, and square where it has none. The
      arrow stays at least 8px from either end, clear of the curve. A theme
      that holds the slots off the edge says by how much. */
-  border-radius: var(--scheduler-surface-radius, 0);
+  border-radius: var(--frame-radius-surface, 0);
   padding: var(--scheduler-shortcut-pad, 0);
 }
 /* The row's display rule beats the browser's own `[hidden]`. */
@@ -2731,7 +2731,7 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-bar-shortcuts[data-card] .scheduler-card__update-list { gap: 0; margin-inline: calc(-1 * var(--rux-spacing-05)); }
 .scheduler-bar-shortcuts[data-card] .scheduler-card__update[data-update-id] {
   padding: calc((var(--rux-layout-size-height-sm) - 1.125rem) / 2) var(--rux-spacing-05);
-  border-radius: var(--scheduler-shortcut-radius, 0);
+  border-radius: var(--frame-radius-item, 0);
   cursor: pointer;
 }
 .scheduler-bar-shortcuts[data-card] .scheduler-card__update[data-update-id]:hover { background: var(--card-hover); }
@@ -3208,7 +3208,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   block-size: calc(var(--scheduler-row-h) + var(--scheduler-bar-pad-block) - var(--rux-spacing-02));
   margin: calc(-1 * var(--scheduler-bar-pad-block)) calc(-1 * var(--scheduler-pad-end)) var(--rux-spacing-02) calc(-1 * var(--scheduler-pad-start));
   padding-inline: calc(var(--scheduler-pad-start) + var(--scheduler-band-at)) calc(var(--scheduler-pad-end) + max(0px, 100% - var(--scheduler-band-at) - var(--scheduler-band-day)));
-  border-radius: var(--scheduler-bar-radius, 0) var(--scheduler-bar-radius, 0) 0 0;
+  border-radius: var(--frame-radius-item, 0) var(--frame-radius-item, 0) 0 0;
   background: linear-gradient(to right, var(--scheduler-band-tail) var(--scheduler-head-start),
     transparent 0 var(--scheduler-head-end), var(--scheduler-band-tail) 0) var(--scheduler-band-now);
   color: var(--scheduler-band-fg);
@@ -3343,12 +3343,12 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-aside,
 .scheduler-to-do--pane {
   border: var(--frame-edge-surface, 0 solid transparent);
-  border-radius: var(--scheduler-surface-radius, 0);
+  border-radius: var(--frame-radius-surface, 0);
 }
 /* What a region holds rounds inside its line: the region's corner less the
    line's width, so the curve of the head and the week meets the line's inner
    curve and no sliver of the page shows between them at the corners. */
-:root { --scheduler-inner-radius: max(0px, calc(var(--scheduler-surface-radius, 0px) - var(--frame-edge-surface-width, 0px))); }
+:root { --scheduler-inner-radius: max(0px, calc(var(--frame-radius-surface, 0px) - var(--frame-edge-surface-width, 0px))); }
 /* The schedule gives way to the panels beside it, down to 19.5rem: the width the
    tight toolbar below is measured to read at, so the week never goes narrower
    than its own controls. It spends its days to get there and scrolls to fewer
@@ -3603,8 +3603,8 @@ button.scheduler-row-head__num:focus { outline: none; }
   inline-size: 100%;
   border: 0;
   /* The frame fills the panel's bottom corners, so it follows their curve. */
-  border-end-start-radius: var(--scheduler-surface-radius, 0);
-  border-end-end-radius: var(--scheduler-surface-radius, 0);
+  border-end-start-radius: var(--frame-radius-surface, 0);
+  border-end-end-radius: var(--frame-radius-surface, 0);
 }
 .scheduler-toolbar {
   display: flex;
@@ -4125,7 +4125,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   max-inline-size: none;
   padding-inline: var(--rux-spacing-05);
   border: 1px dashed var(--rux-border-strong-01);
-  border-radius: var(--scheduler-surface-radius, 0);
+  border-radius: var(--frame-radius-surface, 0);
   color: var(--rux-text-secondary);
 }
 .scheduler-list-additem .scheduler-list-add:hover {
@@ -4564,7 +4564,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   inset-block-start: var(--scheduler-row-clear);
   block-size: var(--scheduler-tile-card-h);
   inset-inline: var(--scheduler-side-clear);
-  border-radius: var(--scheduler-bar-radius, 0);
+  border-radius: var(--frame-radius-item, 0);
   background: var(--scheduler-tile-state, var(--scheduler-tile-fill));
   box-shadow: inset 0 0 0 1px var(--frame-hairline, transparent);
 }
@@ -4622,7 +4622,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   inset-block-start: var(--scheduler-row-clear);
   inset-inline: var(--scheduler-side-clear);
   block-size: var(--scheduler-tile-card-h);
-  border-radius: var(--scheduler-bar-radius, 0);
+  border-radius: var(--frame-radius-item, 0);
   pointer-events: none;
   background: linear-gradient(to right, var(--scheduler-meter-ink) 0 var(--scheduler-share, 0%), var(--scheduler-meter-track) 0)
     bottom / 100% var(--scheduler-meter-h) no-repeat;
@@ -4689,8 +4689,8 @@ button.scheduler-row-head__num:focus { outline: none; }
   background: linear-gradient(var(--rux-background-selected), var(--rux-background-selected)), var(--scheduler-band-surface);
   color: var(--rux-text-primary);
 }
-.scheduler-avail__days > :not(.scheduler-avail__day--on-day) + .scheduler-avail__day--on-day { border-start-start-radius: var(--scheduler-mark-radius, 0); }
-.scheduler-avail__days > .scheduler-avail__day--on-day:not(:has(+ .scheduler-avail__day--on-day)) { border-start-end-radius: var(--scheduler-mark-radius, 0); }
+.scheduler-avail__days > :not(.scheduler-avail__day--on-day) + .scheduler-avail__day--on-day { border-start-start-radius: var(--frame-radius-small, 0); }
+.scheduler-avail__days > .scheduler-avail__day--on-day:not(:has(+ .scheduler-avail__day--on-day)) { border-start-end-radius: var(--frame-radius-small, 0); }
 .scheduler-avail__days > .scheduler-avail__day--today { background: var(--rux-background-brand); color: var(--rux-text-on-color); }
 /* The roster's corner, holding the Sort button flush
    to its edge and the band's full height, as the toolbar's buttons stand,
@@ -4743,7 +4743,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   block-size: var(--scheduler-mark-h);
   box-sizing: border-box;
   border: 1px solid var(--scheduler-free-edge, var(--rux-support-success));
-  border-radius: var(--scheduler-mark-radius, 0);
+  border-radius: var(--frame-radius-small, 0);
   background: var(--scheduler-free-fill, color-mix(in oklab, var(--rux-support-success) 12%, transparent));
 }
 /* One slot over the days, as a booking is one bar: a day joined to the next
@@ -4785,7 +4785,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   block-size: var(--scheduler-mark-h);
   box-sizing: border-box;
   border: 1px solid var(--scheduler-avail-edge, transparent);
-  border-radius: var(--scheduler-mark-radius, 0);
+  border-radius: var(--frame-radius-small, 0);
   background: var(--scheduler-avail-fill);
 }
 .scheduler-avail__cell--busy {
@@ -5962,7 +5962,7 @@ html[data-scheduler-takeover] {
 .scheduler-week--static { max-block-size: max(24rem, calc(100dvh - 3rem - 2 * var(--rux-spacing-05))); overscroll-behavior-y: auto; }
 /* No toolbar stands over this week to carry its top corners, so it rounds all
    four itself where the theme rounds its surfaces. */
-.scheduler-week--static { border-radius: var(--scheduler-surface-radius, 0); }
+.scheduler-week--static { border-radius: var(--frame-radius-surface, 0); }
 /* No frame stands around this week to draw a theme's region edge, so it draws
    it on its own sides; its day band and its last row draw the top and bottom. */
 .scheduler-week--static { border-inline: var(--frame-edge-surface, 0 solid transparent); }
@@ -5974,7 +5974,7 @@ html[data-scheduler-takeover] {
   overflow-x: auto;
   background: var(--rux-layer);
   border: var(--frame-edge-surface, 0 solid transparent);
-  border-radius: var(--scheduler-surface-radius, 0);
+  border-radius: var(--frame-radius-surface, 0);
 }
 .scheduler-share-scroll[hidden] { display: none; }
 
@@ -7406,7 +7406,7 @@ html[data-scheduler-takeover] {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border-radius: var(--scheduler-bar-radius, 0);
+  border-radius: var(--frame-radius-item, 0);
   background: var(--scheduler-tile-fill);
   box-shadow: inset 0 0 0 1px var(--frame-hairline, transparent);
 }
@@ -7553,7 +7553,7 @@ html[data-scheduler-takeover] {
   align-items: center;
   gap: var(--rux-spacing-03);
   padding: var(--rux-spacing-03);
-  border-radius: var(--scheduler-bar-radius, 0);
+  border-radius: var(--frame-radius-item, 0);
   box-shadow: inset 0 0 0 1px var(--rux-border-subtle-01);
   color: var(--rux-text-primary);
   font-size: var(--rux-body-compact-01-font-size);

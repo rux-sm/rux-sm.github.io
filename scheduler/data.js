@@ -200,7 +200,7 @@
 
   const UNASSIGNED = ' unassigned';
   /* The row of the cancelled trips, under No bus, drawn only while the
-     toolbar's Cancelled is on, which `view.cancelled` keeps. */
+     toolbar's Cancelled is on. */
   const CANCELLED = ' cancelled';
   let showCancelled = false;
   // The row of the buses partners cover, between the fleet and the unassigned row.
@@ -4959,6 +4959,7 @@
     const picked = selectedBar();
     if (picked && isEditorBar(picked)) picked.setAttribute('aria-current', 'false');
     panelEl.hidden = true;
+    drawNewTripToggle();
     document.documentElement.removeAttribute('data-scheduler-panel');
     if (tripEl) tripEl.hidden = true;
     syncSelection();
@@ -12188,6 +12189,7 @@
     drawCancelled();
     if (!again) panelOpener = bar;
     panelEl.hidden = false;
+    drawNewTripToggle();
     // Said on the root for overrides.css, which lifts the toast over the panel's actions.
     document.documentElement.setAttribute('data-scheduler-panel', '');
     if (tripEl) tripEl.hidden = false;
@@ -14525,14 +14527,17 @@
      past the sum closes the oldest panels with nothing typed in them. Below md
      one panel is open at a time, in front of the board.
 
-     A list runs one errand at a time: a form or file opened from a list's
-     line takes the place of the one that list opened last, so Departures
-     stays beside the envelope that follows the itinerary. A list closed for
-     room is put away, not dismissed: once the panel it made room for shuts,
-     it comes back in its own place as it was left, where it fits, so a form
+     Opening a panel closes what it needs to and shutting one opens nothing,
+     with one exception, the errand. A list runs one errand at a time: a form
+     or file opened from a list's line takes the place of the one that list
+     opened last, so Departures stays beside the envelope that follows the
+     itinerary. Where that list itself has to close for the errand's room, it
+     is put away, not dismissed: once the errand's panel shuts, the list
+     comes back in its own place as it was left, where it fits, so a form
      printed from Departures leaves Departures on the same leg. The next
      errand from the same list carries that on; any other panel asking for
-     room first forgets it.
+     room first forgets it. A panel closed for room otherwise stays closed,
+     its button no longer pressed.
 
      The board's width is what this reads, never the schedule's: the board is
      the whole content column whichever panels are open, so it holds still when
@@ -14562,8 +14567,8 @@
   let leftOrder = [];
   let leftShown = new Set();
   let replacing = null;
-  /* The lists `makeRoom` put away for a panel: `by`, the panel it opened,
-     `closed`, the lists shut for it, oldest first, and `seen`, whether `by`
+  /* The list `makeRoom` put away for an errand it opened: `by`, the errand's
+     panel, `closed`, the list shut for it, and `seen`, whether `by`
      has shown since, so its shutting is told from its not having opened yet.
      `returning` holds a list coming back until its place is kept. */
   let displaced = null;
@@ -14646,6 +14651,8 @@
     replacing = null;
     const before = displaced;
     displaced = { by: name, closed: [], seen: false };
+    // The list the panel is opened from, the one that comes back once it shuts.
+    const fromList = listOf(from);
     const kept = new Set();
     // Closes one panel for `name`, asking first where something typed in it would be lost.
     const closeFor = async p => {
@@ -14668,7 +14675,7 @@
         .find(p => p && p.open && p.name !== name && !p.editor && !p.rail && !kept.has(p.name));
       if (!oldest) break;
       if (!(await closeFor(oldest))) continue;
-      if (oldest.reopen) displaced.closed.push(oldest.name);
+      if (oldest.name === fromList) displaced.closed.push(oldest.name);
       oldest.close();
     }
     if (!displaced.closed.length) displaced = null;
@@ -14685,7 +14692,21 @@
       inWay.length ? `Close ${inWay.join(' or ')} to make room for it.` : 'Close a panel to make room for it.');
     return false;
   }
-  window.SchedulerPanels = { room: makeRoom };
+  /* A TOGGLE IN THE TOOLBAR reads as pressed one way, whichever panel or
+     row it shows: `aria-pressed`, Carbon's selected fill, which rux.css
+     draws for `rux--btn--selected` and not for `aria-pressed`, and its glyph
+     swapped for the solid one its `data-glyph-on` names. to-do-list.js
+     presses the lists' with it. */
+  function pressToggle(button, on) {
+    if (!button) return;
+    button.setAttribute('aria-pressed', String(on));
+    button.classList.toggle('rux--btn--selected', on);
+    const use = button.querySelector('use');
+    if (!use || !button.dataset.glyphOn) return;
+    button.dataset.glyphOff ??= use.getAttribute('href');
+    use.setAttribute('href', on ? button.dataset.glyphOn : button.dataset.glyphOff);
+  }
+  window.SchedulerPanels = { room: makeRoom, press: pressToggle };
 
   function placeRoom() {
     if (!boardEl || !frameEl || !pageEl) return;
@@ -15071,7 +15092,7 @@
      `sunday` is the key it replaced, still written beside it so a tab running
      the older script reads a Sunday start. */
   const view = { client: true, contact: true, time: true, update: true, drivers: true, weekStart: 'monday', sunday: false,
-    yard: false, grayConfirmed: false, activity: false, cancelled: false, motion: reducedMotion.matches ? 'calm' : 'full', railSort: 'priority' };
+    yard: false, grayConfirmed: false, activity: false, motion: reducedMotion.matches ? 'calm' : 'full', railSort: 'priority' };
   const { VIEW_KEY } = window.SchedulerWeek;
   /* Compact is the rows' own switches set to view.js's compact set, the
      destination, the times and the drivers, about half a bar's height; it is
@@ -15085,7 +15106,7 @@
 
   try {
     const saved = JSON.parse(localStorage.getItem(VIEW_KEY) || '{}');
-    for (const k of [...VIEW_ROWS, 'yard', 'grayConfirmed', 'activity', 'cancelled']) if (typeof saved[k] === 'boolean') view[k] = saved[k];
+    for (const k of [...VIEW_ROWS, 'yard', 'grayConfirmed', 'activity']) if (typeof saved[k] === 'boolean') view[k] = saved[k];
     if (MOTIONS.includes(saved.motion)) view.motion = saved.motion;
     if (['priority', 'name', 'left'].includes(saved.railSort)) view.railSort = saved.railSort;
     view.weekStart = window.SchedulerWeek.weekStartOf(saved);
@@ -15093,7 +15114,6 @@
   // Set before `cursor` is first computed below, because `firstDayOf` reads it
   // and the first week drawn must honour a saved start.
   weekStart = view.weekStart;
-  showCancelled = view.cancelled;
 
   /* A TAB SAVES ONLY WHAT IS CHANGED IN IT, over what is stored: each tab
      holds the view as it read it at load, and writing that whole would put
@@ -15107,19 +15127,13 @@
   }
 
   /* CANCELLED, the toolbar's toggle for the row of cancelled trips under No
-     bus, off until pressed and kept with the view. It is pressed while the
-     row shows, its glyph filled, as the lists' toggles are. Turning it on
-     reads the cancelled trips with the week, so the board is drawn afresh. */
+     bus, pressed while the row shows. Like every toggle in the bar it starts
+     off on each load and is not kept with the view. Turning it on reads the
+     cancelled trips with the week, so the board is drawn afresh. */
   const cancelledToggle = document.getElementById('scheduler-cancelled-toggle');
-  function drawCancelledToggle() {
-    if (!cancelledToggle) return;
-    cancelledToggle.setAttribute('aria-pressed', String(showCancelled));
-    cancelledToggle.querySelector('use')?.setAttribute('href', showCancelled ? '#m-dangerous-fill' : '#m-dangerous');
-  }
-  drawCancelledToggle();
+  const drawCancelledToggle = () => pressToggle(cancelledToggle, showCancelled);
   function setShowCancelled(on) {
-    view.cancelled = showCancelled = on;
-    saveView('cancelled');
+    showCancelled = on;
     drawCancelledToggle();
     stripData = null;
     show();
@@ -18421,11 +18435,7 @@
   function syncViewerButtons() {
     for (const [button, viewer] of [[formsOpen, viewers.forms], [calcOpen, viewers.calc]]) {
       if (!button) continue;
-      const on = !!viewer.el && !viewer.el.hidden;
-      button.setAttribute('aria-pressed', String(on));
-      // rux.css styles nothing on `aria-pressed`; `rux--btn--selected` is
-      // Carbon's pressed look, as on the board's other pane toggles.
-      button.classList.toggle('rux--btn--selected', on);
+      pressToggle(button, !!viewer.el && !viewer.el.hidden);
     }
   }
   /* Forms opens the selected trip's forms, or the trip's in the editor, and
@@ -20767,7 +20777,16 @@
     if (menu) { window.Rux?.menu?.close?.(menu); menu.hidden = true; }
     whenSafe(() => openCreate());
   });
-  document.getElementById('scheduler-new-trip')?.addEventListener('click', () => whenSafe(() => openCreate()));
+  /* The toolbar's New trip is pressed while the editor holds a trip not yet
+     saved, and a press then shuts the editor, as every toggle in the bar
+     shuts what it opened. */
+  function drawNewTripToggle() {
+    pressToggle(document.getElementById('scheduler-new-trip'), !panelEl.hidden && !!editing?.creating);
+  }
+  document.getElementById('scheduler-new-trip')?.addEventListener('click', e => {
+    const shut = e.currentTarget.getAttribute('aria-pressed') === 'true';
+    whenSafe(() => (shut ? closePanel() : openCreate()));
+  });
   document.getElementById('scheduler-header-new')?.addEventListener('click', () => whenSafe(() => openCreate()));
   document.getElementById('scheduler-panel-close')?.addEventListener('click', () => whenSafe(() => closePanel()));
   // A cancelled trip's Close, in Reset's place, does what the head's close does.

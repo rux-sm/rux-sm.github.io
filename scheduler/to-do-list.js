@@ -56,13 +56,11 @@
   const Rows = window.SchedulerToDoRows;
   const panel = document.getElementById('scheduler-to-do-panel');
   /* The three lists, each in a pane of its own: the pane, its name to the
-     board's room, its button, the button's glyph and the filled one it shows
-     while the pane is open, each written whole so the page's sprite carries
-     it, and its name on the button. */
+     board's room, its button, and its name on the button. */
   const LISTS = {
-    tasks: { pane: panel, room: 'to-do', button: document.getElementById('scheduler-tasks-toggle'), glyph: '#m-check_circle', filled: '#m-check_circle-fill', name: 'To do list', due: 'due' },
-    prep: { pane: document.getElementById('scheduler-prep-panel'), room: 'prep', button: document.getElementById('scheduler-prep-toggle'), glyph: '#m-directions_bus', filled: '#m-directions_bus-fill', name: 'Departures', due: 'not ready' },
-    waiting: { pane: document.getElementById('scheduler-waiting-panel'), room: 'waiting', button: document.getElementById('scheduler-waiting-toggle'), glyph: '#m-event_busy', filled: '#m-event_busy-fill', name: 'Waiting', due: 'with a bus free' },
+    tasks: { pane: panel, room: 'to-do', button: document.getElementById('scheduler-tasks-toggle'), name: 'To do list', due: 'due' },
+    prep: { pane: document.getElementById('scheduler-prep-panel'), room: 'prep', button: document.getElementById('scheduler-prep-toggle'), name: 'Departures', due: 'not ready' },
+    waiting: { pane: document.getElementById('scheduler-waiting-panel'), room: 'waiting', button: document.getElementById('scheduler-waiting-toggle'), name: 'Waiting', due: 'with a bus free' },
   };
   // The lists another file draws, which this only shows and hides.
   const drawer = name => (name === 'prep' ? window.SchedulerDeparturesPanel : name === 'waiting' ? window.SchedulerWaitingList : null);
@@ -727,7 +725,7 @@
   document.addEventListener('scheduler:to-do-rows', () => draw());
 
   /* Each list is its own pane, open or shut, and a list's button reads as
-     pressed, its glyph filled, while its pane is open. Opening asks the board
+     pressed, as every toggle in the toolbar does, while its pane is open. Opening asks the board
      for room first, which may close the oldest panel or say why there is
      none; opening reads the list again, since a tab left open all morning is
      hours behind, and shutting the to do list shuts its form. A pane the board closed
@@ -746,9 +744,7 @@
     if (!on && name === 'tasks') tasksTop = body.scrollTop;
     shown[name] = on;
     list.pane.hidden = !on;
-    list.button?.setAttribute('aria-pressed', String(on));
-    list.button?.classList.toggle('rux--btn--selected', on);
-    list.button?.querySelector('use')?.setAttribute('href', on ? list.filled : list.glyph);
+    window.SchedulerPanels?.press(list.button, on);
     if (name === 'tasks') {
       editingId = null;
       if (on && !returning) openId = null;

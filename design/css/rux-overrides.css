@@ -64,16 +64,17 @@
    more class on the selector keeps it at Carbon's own specificity. */
 .rux--btn[hidden] { display: none; }
 
-/* A CLICKABLE TILE FILLS ITS GRID CELL. Two cells in one row both stretch
-   to the taller one's height, but a tile inside takes its content's height,
-   so a shorter card would stop above the taller one and leave the row a
-   ragged bottom edge. Carbon's grid stretches the
-   COLUMN; the tile is a block inside it and takes its content height, and
-   nothing in rux.css tells it otherwise. One compiled class, at Carbon's own
-   specificity, no !important. Scoped to the clickable variant because that
-   is what an app-directory or component-index card is; a plain tile in
-   prose should still be its own height. portal.html's own component grid
-   carries titles of uneven length and shows the same condition. */
+/* A TILE IN A ROW OF TILES FILLS ITS GRID CELL. Two cells in one row both
+   stretch to the taller one's height, but a tile inside takes its content's
+   height, so a shorter card would stop above the taller one and leave the
+   row a ragged bottom edge. Carbon's grid stretches the COLUMN; the tile is
+   a block inside it and takes its content height, and nothing in rux.css
+   tells it otherwise. A tile standing straight in a grid column is a card in
+   such a row, as a dashboard's figures and an app directory's cards are, so
+   it fills the column; a clickable tile fills whatever cell holds it; a
+   plain tile in prose keeps its own height. Carbon's own specificity, no
+   !important. */
+.rux--css-grid-column > .rux--tile,
 .rux--tile--clickable { block-size: 100%; }
 
 /* A CLICKABLE TILE IS ONE SURFACE, PRESSED AND FOCUSED AS WELL AS AT REST.

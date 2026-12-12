@@ -63,7 +63,8 @@ around, because every patch is one more thing the next change has to know.
 
 Publishing is `git push`. The pre-commit hook sweeps the staged bytes of
 every text file for names before the commit exists, then runs the fast
-check; arm it once per clone: `git config core.hooksPath .githooks`.
+check. `npm run check` and `npm install` switch it on in a clone where it is
+off, and a Claude session cannot skip it, as `.claude/settings.json` holds.
 
 ## Previewing
 

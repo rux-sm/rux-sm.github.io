@@ -22,6 +22,17 @@ import { extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(import.meta.url), '..', '..');
+// THE COMMIT HOOK SWITCHES ITSELF ON. A clone that never ran
+// `git config core.hooksPath .githooks` commits with no hook at all, and the
+// hook is the only place the names sweep reads atlas, so the check sets it
+// wherever it runs in a checkout outside CI; on one already set it does nothing.
+if (!process.env.CI && existsSync(join(ROOT, '.git'))) {
+  const set = spawnSync('git', ['config', 'core.hooksPath'], { cwd: ROOT, encoding: 'utf8' }).stdout?.trim();
+  if (set !== '.githooks') {
+    spawnSync('git', ['config', 'core.hooksPath', '.githooks'], { cwd: ROOT });
+    console.log('  commit hook: switched on, core.hooksPath is .githooks');
+  }
+}
 // Every check runs on the office's clock, so a day a page counts from is the
 // day its samples are dated in, wherever the check runs; CI's clock is UTC.
 process.env.TZ = 'America/Chicago';

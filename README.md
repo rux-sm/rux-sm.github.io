@@ -28,7 +28,7 @@ cloned beside this one; `404.html` forwards the addresses it had here.
 ```sh
 git clone https://github.com/rux-sm/rux-sm.github.io.git
 cd rux-sm.github.io
-git config core.hooksPath .githooks        # the privacy sweep and the fast check, before every commit
+git config core.hooksPath .githooks        # the privacy sweep and the fast check, before every commit; npm run check sets it too
 git config emu.share /Volumes/games        # where a new Rux Emu Helper is built after its commit, on a Mac that builds it
 (cd design && npm ci --ignore-scripts)     # Carbon and Sass, for Design's build and verify
 git clone --depth 1 https://github.com/carbon-design-system/carbon-website.git design/carbon-website

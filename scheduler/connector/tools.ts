@@ -462,9 +462,9 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
     'find_contacts',
     {
       title: 'Find contacts',
-      description: 'Find a customer contact by name, phone or email.',
+      description: 'Find the people the office deals with at its customers. Answers each contact\'s id, name, phone, email and client, the customer they belong to, sorted by name. Drivers and staff are not contacts: list_drivers has the drivers.',
       inputSchema: z.object({
-        search: z.string().min(1).max(80),
+        search: z.string().min(1).max(80).describe('Part of a contact\'s name, phone number or email, or of their customer\'s name.'),
         limit: z.number().int().min(1).max(50).default(10),
       }),
       annotations: { readOnlyHint: true },
@@ -523,8 +523,8 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
     'list_buses',
     {
       title: 'List the fleet',
-      description: 'Every bus, with its type, seats and next service.',
-      inputSchema: z.object({ include_inactive: z.boolean().default(false) }),
+      description: 'The active buses, in the board\'s order, each with its number, type, seats, whether it has an ADA lift or a sleeper, its next service and its notes.',
+      inputSchema: z.object({ include_inactive: z.boolean().default(false).describe('Also list the buses that are not active.') }),
       annotations: { readOnlyHint: true },
     },
     async ({ include_inactive }) => {
@@ -540,8 +540,8 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
     'list_drivers',
     {
       title: 'List the drivers',
-      description: 'Every driver, with their licence class and the dates that expire.',
-      inputSchema: z.object({ include_inactive: z.boolean().default(false) }),
+      description: 'The active drivers, in the board\'s order, each with their name, short name, phone, employment type, priority, licence class, and the days their licence and medical card expire.',
+      inputSchema: z.object({ include_inactive: z.boolean().default(false).describe('Also list the drivers no longer active.') }),
       annotations: { readOnlyHint: true },
     },
     async ({ include_inactive }) => {

@@ -226,9 +226,9 @@
      `--scheduler-edge`, a bar's own 4px clear space again, is added beside
      the bus column and, by app.js, at its right. Beside the
      column it is the column's own width, which the head cells leave
-     unpainted, so the day before shows its last 4px there: empty on the
-     Mac's board, whose tiles cover a trip running on into the days in
-     view, and that trip on a compact one. Under the band and at the foot
+     unpainted, so the day before shows its last 4px there on a compact
+     board, a trip running on into the days in view among it; on the Mac's
+     board the tiles' surface and the band's clip cover it. Under the band and at the foot
      each surface's padding holds its cards 16px clear, as `.scheduler-section`
      says. */
   --scheduler-edge: var(--scheduler-gap-clear);
@@ -394,13 +394,17 @@
 .scheduler-band > .scheduler-corner { position: relative; flex: none; z-index: 1; }
 .scheduler-band :is(.scheduler-corner, .scheduler-day) { block-size: 100%; border-block: 0; }
 /* The days travel inside a box that stands still beside the corner and
-   clips them there, as the corner is glass once bars scroll under the band
-   and no day may show through it. The box starts at the corner's edge, back
-   over the corner's margin, `--scheduler-edge`, where the day before shows
-   its last 4px. The clip is the box's and never the travelling days', so
-   the days' motion is a translate alone, which the browser runs beside the
-   week's own scroll; a clip-path in it would hold it to the page's script
-   thread and the band would trail the trips. */
+   clips them where the rows below clip their bars, as the corner is glass
+   once bars scroll under the band and no day may show through it. On a
+   compact board the box starts at the corner's edge, back over the
+   corner's margin, `--scheduler-edge`, where the day before shows its last
+   4px, as its bars do. On the Mac's board the tile's surface runs on over
+   that edge and the first day's clear space, as the tile says, so the box
+   starts there and the days stand back over it to their place. The clip is
+   the box's and never the travelling days', so the days' motion is a
+   translate alone, which the browser runs beside the week's own scroll; a
+   clip-path in it would hold it to the page's script thread and the band
+   would trail the trips. */
 .scheduler-band__strip {
   flex: 1 1 0;
   display: flex;
@@ -409,6 +413,11 @@
   padding-inline-start: var(--scheduler-edge);
   overflow: clip;
 }
+.scheduler-page:not([data-board="compact"]) .scheduler-band__strip {
+  margin-inline-start: var(--scheduler-gap-clear);
+  padding-inline-start: 0;
+}
+.scheduler-page:not([data-board="compact"]) .scheduler-band__strip > .scheduler-days { margin-inline-start: calc(-1 * var(--scheduler-gap-clear)); }
 .scheduler-band__strip > .scheduler-days { flex: none; }
 @keyframes scheduler-band-follow {
   to { translate: calc(-1 * var(--scheduler-strip-reach, 0px)) 0; }
@@ -8333,17 +8342,21 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 
 /* THE COMPANY'S LOGO, ESCAMILLA without TOUR BUSES, is 16px tall on
    Carbon's bar of edge-to-edge 48px squares, rux-dark's among them;
-   theme.css raises it in geist-dark. The file's own aspect sets its width. */
+   theme.css raises it in geist-dark. The file's own aspect sets its width.
+   On a phone too narrow for the whole bar it is what gives way, the drawing
+   scaled down from its left edge, so the buttons stay on the screen. */
 .scheduler-logo {
-  flex: none;
+  flex: 0 1 auto;
+  min-inline-size: 0;
   block-size: 1rem;
   inline-size: auto;
+  object-fit: contain;
+  object-position: left center;
 }
-/* Its width, from the file's aspect, rounded up to a whole pixel, the
-   drawing held to its aspect inside, so what follows it in the bar starts
-   on a whole pixel. */
+/* Its width, from the file's aspect, rounded up to a whole pixel, so what
+   follows it in the bar starts on a whole pixel. */
 @supports (inline-size: calc-size(auto, round(up, size, 1px))) {
-  .scheduler-logo { inline-size: calc-size(auto, round(up, size, 1px)); object-fit: contain; }
+  .scheduler-logo { inline-size: calc-size(auto, round(up, size, 1px)); }
 }
 
 /* WHO ELSE HAS THE SCHEDULER OPEN, in the header beside the Account action's
@@ -8356,12 +8369,12 @@ tbody > .scheduler-documents-group > th { padding: 0; }
   padding-inline: var(--rux-spacing-03);
 }
 .scheduler-header-people[hidden] { display: none; }
-/* A phone's bar holds the menu, the logo, the faces of whoever else is here
-   and the account. So the faces give up most of the room beside them, and
-   each action is 40px wide in place of 48, its glyph still centred and its
+/* A phone's bar holds the menu, the logo and the actions, with no room for
+   the faces of whoever else is here, so they are left off it, and each
+   action is 40px wide in place of 48, its glyph still centred and its
    height the bar's. */
 @media (max-width: 41.98rem) {
-  .scheduler-header-people { padding-inline: var(--rux-spacing-01); }
+  .scheduler-header-people { display: none; }
   .rux--header__global .rux--header__action {
     justify-content: center;
     inline-size: 2.5rem;

@@ -864,12 +864,12 @@ const docFacts = (facts) => `<dl class="notes-proc__facts">${facts.map(([k, v, c
 // The team's process code and who does a task, where the library names them:
 // a process carries its tasks' codes, and only a task a role.
 const codeFacts = (codes = [], roles = []) => [...(codes.length ? [['Code', esc(codes.join(', '))]] : []), ...(roles.length ? [['Role', esc(roles.join(', '))]] : [])];
-// Paper opens with the Ruxio mark and Ruxio Notes, the module, the code and role,
+// Paper opens with Ruxio Notes, the module, the code and role,
 // and lines for the client and Prepared by; the footer carries the date. They are empty here,
 // because no person's or client's name goes on a public page; app.js fills
 // them on the owner's own copy.
 const brandBlock = (modules, codes, roles) => `<div class="notes-paper-only notes-brand">
-<div class="notes-brand__top"><img class="frame-mark" src="/design/brand/logo-dark.svg" alt=""><span class="notes-brand__name">Ruxio Notes</span></div>
+<div class="notes-brand__top"><span class="notes-brand__name">Ruxio Notes</span></div>
 <dl class="notes-brand__facts"><div><dt>Module</dt><dd>${esc(modules.join(', '))}</dd></div>${codeFacts(codes, roles).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
 <dl class="notes-brand__facts"><div class="notes-brand__by"><dt>Client</dt><dd data-paper="client"></dd></div><div class="notes-brand__by"><dt>Prepared by</dt><dd data-paper="by"></dd></div></dl>
 </div>`;

@@ -77,8 +77,8 @@ export function exportPage(templateHtml, answers = {}) {
   lines = firstPerLine(lines, '"../css/rux-overrides.css"', '"/design/css/rux-overrides.css"');
   // A game template links the sheet of what every game shares.
   lines = firstPerLine(lines, '"../css/rux-game.css"', '"/design/css/rux-game.css"');
-  // brand/ is the PROJECT'S, not Design's: the script seeds logo.svg beside
-  // the page and never overwrites it, so the path must not point at
+  // brand/ is the PROJECT'S, not Design's: the app keeps its own favicon
+  // beside the page, so the path must not point at
   // /design/, which is never the project's to keep a file under. Placed here
   // because that is where the script's own -e sits, and this function
   // reproduces it line for line.

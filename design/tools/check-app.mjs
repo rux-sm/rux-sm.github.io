@@ -379,14 +379,14 @@ function selfTest() {
     w('theme.css', '/* empty */');
     w('overrides.css', '.rux--btn{color:var(--rux-y)}');
     w('app.js', '// rux--not-a-class in a comment is prose\ndocument.body.classList.add("rux--btn");\ndocument.querySelector(".game-key").className = "game-key app-game-over";');
-    w('brand/logo.svg', '<svg/>');
+    w('brand/icon.svg', '<svg/>');
     w('index.html', [
       '<!doctype html><html lang="en" data-theme="white"><head>',
       '<link rel="stylesheet" href="/design/css/rux.css">',
       '<link rel="stylesheet" href="overrides.css">',
       '<style>.x{color:var(--rux-x)}</style></head><body>',
       '<!-- rux--in-a-comment is prose, not a use -->',
-      '<img src="brand/logo.svg" alt="">',
+      '<img src="brand/icon.svg" alt="">',
       '<button class="rux--btn rux--btn--primary rux--lg:col-span-8 game-key app-game-over" aria-controls="panel" id="open">Open</button>',
       '<div id="panel"><label for="name">Name</label><input id="name"></div>',
       '<a href="#panel">Panel</a><a href="https://example.com/">Out</a><a href="/switcher.js">Root</a>',

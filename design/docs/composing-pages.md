@@ -52,10 +52,6 @@ controls clear of a phone's home bar, which an iPhone measures only when the
 page's viewport meta carries `viewport-fit=cover`; what the bar holds and how
 wide it stands are the app's.
 
-**The Rux mark beside a name is `frame-mark`,** from the same file. It sizes
-from the font size it sits in, so a printed header keeps the screen
-header's balance at whatever size it sets the name.
-
 **The handle that drags a pane wider is `frame-resize`,** from the same file,
 with `js/frame-resize.js` for its drag, its keys and its values. It stands
 in the gap beside the pane it sizes, past its end edge or, as

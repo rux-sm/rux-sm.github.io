@@ -30,20 +30,11 @@
    sits in, so the file's own colours do not matter. */
 .lgp-mark { display: block; flex: none; background: currentColor; -webkit-mask: var(--lgp-logo) center / 100% 100% no-repeat; mask: var(--lgp-logo) center / 100% 100% no-repeat; }
 .lgp-mark[data-place="tab"] { --lgp-logo: var(--lgp-logo-tab); }
-.lgp-mark[data-place="header"] { --lgp-logo: var(--lgp-logo-header); }
 /* A browser tab: a strip, the open tab on it, and the logo at the 16 pixels a
    tab gives it. */
 .lgp-tabs { background: var(--rux-layer-accent-01); padding: var(--rux-spacing-03) var(--rux-spacing-03) 0; max-inline-size: 16rem; }
 .lgp-tab { display: flex; align-items: center; gap: var(--rux-spacing-03); block-size: var(--rux-spacing-07); padding-inline: var(--rux-spacing-04); background: var(--rux-background); border-start-start-radius: var(--rux-spacing-03); border-start-end-radius: var(--rux-spacing-03); }
 .lgp-tab .lgp-mark { inline-size: 1rem; block-size: 1rem; }
-/* A stand-in for the header: its height, its ground, its line, and a name in
-   its weight, with the logo at the header's 24 pixels. Not .rux--header,
-   because js/theme.js takes every header on a page for the shell and moves
-   its theme with the page's. The gap is what leaves 6 pixels between the
-   logo's edge and the ink of the first letter, the space brand/logo.svg
-   sets out. */
-.lgp-bar { display: flex; align-items: center; gap: .29rem; block-size: var(--rux-spacing-09); padding-inline: var(--rux-spacing-05); background: var(--rux-background); border-block-end: 1px solid var(--rux-border-subtle-01); }
-.lgp-bar .lgp-mark { inline-size: 1.5rem; block-size: 1.5rem; }
 /* Pixel by pixel: the logo drawn on as many pixels as a plain screen gives
    it, then enlarged with hard edges, so a soft edge shows as grey. The script
    paints it in this colour. */
@@ -61,10 +52,9 @@
 <!--
   THE LOGO PREVIEW: a drawing made on the repository's
   docs/brand-logo-template.svg, shown where the logo shows: a browser tab at
-  16 pixels, the header at 24 and a phone's home screen. The file is read in
-  the page and never sent anywhere. Until one is chosen the page shows the
-  site's own: brand/favicon.svg in a tab and on a phone, brand/logo.svg in the
-  header, as the pages use them.
+  16 pixels and a phone's home screen. The file is read in the page and never
+  sent anywhere. Until one is chosen the page shows the site's own,
+  brand/favicon.svg.
 
   HAND-WRITTEN, as index.html is, so it carries the same two marker blocks:
   the sprite, which `npm run icons` rewrites, and the shell, which
@@ -97,7 +87,7 @@
 <header class="rux--header" data-theme="g110" aria-label="Ruxio Design">
   <a class="rux--skip-to-content" href="#main-content">Skip to main content</a>
   <button type="button" class="rux--header__action rux--header__menu-trigger rux--header__menu-toggle rux--header__menu-toggle__hidden" aria-label="Open menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-menu"/></svg></button>
-  <a class="rux--header__name" href="./"><img src="brand/logo.svg" alt="" style="height:1.5rem;width:auto;margin-right:.17rem;flex:none"><span class="rux--header__name--prefix">Ruxio</span>&nbsp;Design</a>
+  <a class="rux--header__name" href="./"><span class="rux--header__name--prefix">Ruxio</span>&nbsp;Design</a>
   <div class="rux--header__global">
     <button type="button" class="rux--header__action rux--btn rux--layout--size-lg rux--btn--ghost rux--btn--icon-only" aria-label="Account" aria-expanded="false" aria-controls="rux-account-panel"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><use href="#i-user--avatar"/></svg></button>
   </div>
@@ -181,14 +171,6 @@
                 <canvas class="lgp-px" width="16" height="16" data-place="tab" role="img" aria-label="The logo on 16 pixels, enlarged"></canvas>
                 <p class="rux--type-label-01 lgp-cap">Browser tab, 16 pixels, enlarged</p>
               </div>
-              <div>
-                <div class="lgp-bar"><span class="lgp-mark" data-place="header"></span><span class="rux--type-heading-compact-01">Ruxio</span></div>
-                <p class="rux--type-label-01 lgp-cap">Header</p>
-              </div>
-              <div>
-                <canvas class="lgp-px" width="24" height="24" data-place="header" role="img" aria-label="The logo on 24 pixels, enlarged"></canvas>
-                <p class="rux--type-label-01 lgp-cap">Header, 24 pixels, enlarged</p>
-              </div>
             </div>
           </section>
           <section class="lgp-panel" data-theme="g100" aria-labelledby="lgp-dark">
@@ -201,14 +183,6 @@
               <div>
                 <canvas class="lgp-px" width="16" height="16" data-place="tab" role="img" aria-label="The logo on 16 pixels, enlarged"></canvas>
                 <p class="rux--type-label-01 lgp-cap">Browser tab, 16 pixels, enlarged</p>
-              </div>
-              <div>
-                <div class="lgp-bar"><span class="lgp-mark" data-place="header"></span><span class="rux--type-heading-compact-01">Ruxio</span></div>
-                <p class="rux--type-label-01 lgp-cap">Header</p>
-              </div>
-              <div>
-                <canvas class="lgp-px" width="24" height="24" data-place="header" role="img" aria-label="The logo on 24 pixels, enlarged"></canvas>
-                <p class="rux--type-label-01 lgp-cap">Header, 24 pixels, enlarged</p>
               </div>
             </div>
           </section>

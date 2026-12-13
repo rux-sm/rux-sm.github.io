@@ -1032,7 +1032,6 @@ button.scheduler-row-head__num:focus { outline: none; }
   block-size: var(--scheduler-bar-h);
   border-radius: var(--frame-radius-item, 0);
   background: var(--scheduler-tile-state, var(--scheduler-tile-fill));
-  box-shadow: inset 0 0 0 1px var(--frame-hairline, transparent);
 }
 /* Cancelled's empty card runs the row's whole height, its last lane's foot
    included, so its bars scroll under a card however many lanes they take. */
@@ -1507,19 +1506,19 @@ button.scheduler-row-head__num:focus { outline: none; }
    layer over the other bars so its shadow falls on them, and under the bus
    column and day header it scrolls beneath. */
 .scheduler-bar[aria-current="true"] { box-shadow: var(--scheduler-lift); }
-/* THE BAR'S EDGE is drawn over its content, not under it: a live bar's green
-   band runs over the bar's top edge and would hide a line drawn beneath it.
-   The theme's hairline wears every bar at rest, as a control does, and a
-   selected bar's ring, the selection's own colour, replaces it; the selected
-   trip's other bars, its other buses and leg, wear the same ring, so the whole
-   trip reads as selected. The bar makes its own stacking context so the edge
-   stays in its stack. */
+/* THE SELECTED BAR'S RING is drawn over its content, not under it: a live
+   bar's green band runs over the bar's top edge and would hide a line drawn
+   beneath it. A bar at rest has no edge, its fill alone; a selected bar wears
+   the ring in the selection's own colour, and the selected trip's other bars,
+   its other buses and leg, wear the same ring, so the whole trip reads as
+   selected. The bar makes its own stacking context so the ring stays in its
+   stack. */
 .scheduler-bar { isolation: isolate; }
 .scheduler-bar::after {
   content: "";
   position: absolute;
   inset: 0;
-  border: 1px solid var(--frame-hairline, transparent);
+  border: 1px solid transparent;
   border-radius: inherit;
   pointer-events: none;
   z-index: 1;
@@ -4598,7 +4597,6 @@ button.scheduler-row-head__num:focus { outline: none; }
   inset-inline: var(--scheduler-side-clear);
   border-radius: var(--frame-radius-item, 0);
   background: var(--scheduler-tile-state, var(--scheduler-tile-fill));
-  box-shadow: inset 0 0 0 1px var(--frame-hairline, transparent);
 }
 /* In the rail the tiles stand `--scheduler-surface-inset` from its sides, as
    the grid's padding holds them from its band and its foot. The name keeps
@@ -7440,7 +7438,6 @@ html[data-scheduler-takeover] {
   overflow: hidden;
   border-radius: var(--frame-radius-item, 0);
   background: var(--scheduler-tile-fill);
-  box-shadow: inset 0 0 0 1px var(--frame-hairline, transparent);
 }
 .scheduler-to-do__meta { margin: 0; color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); letter-spacing: var(--rux-label-01-letter-spacing); line-height: var(--rux-label-01-line-height); overflow-wrap: anywhere; }
 /* A task's heading and a waiting row's are each the closed tile, two lines
@@ -8446,8 +8443,8 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 .scheduler-team__rux[aria-pressed="true"] .rux--user-avatar { box-shadow: 0 0 0 2px var(--rux-focus); }
 .scheduler-team__credit { inline-size: 3rem; margin-inline-end: var(--rux-spacing-02); }
 .scheduler-team__credit[hidden] { display: none; }
-/* Stuck, the head's surface is the panel's own, the shell's under Gray 110. */
-.scheduler-team__head.frame-translucent { --frame-translucent-color: var(--frame-shell, var(--rux-layer-01)); }
+/* Stuck, the head's surface is the panel's own, the floating one under Gray 110. */
+.scheduler-team__head.frame-translucent { --frame-translucent-color: var(--frame-float, var(--rux-layer-01)); }
 .scheduler-team__title {
   flex: 1;
   margin: 0;

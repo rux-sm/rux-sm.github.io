@@ -506,92 +506,74 @@ a.rux--header__name,
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme="rux-dark"], [data-theme="g110"], [data-theme^="apple-"]) .rux--number__control-btn:hover {
   box-shadow: none;
 }
-/* GRAY 110 EDGES ITS FIELDS in its `--frame-hairline`. A field that is one
-   box draws the line on three sides inside it, and its underline, which
-   keeps its 1px above, takes the colour as the fourth, so the line meets
-   the field's own foot. An inline select or dropdown has no fill and keeps
-   none. A field
-   built of parts, a dropdown or combo box, a number with its steppers and a
-   fluid text area, wears one line over the whole on a layer above its parts,
-   which steps aside while a focus or error outline shows inside it, as Rux
-   100's ring does. */
-[data-theme="g110"] :is(.rux--text-input, .rux--text-area, .rux--search-input, .rux--select-input, .rux--date-picker__input, .rux--time-picker__input-field):not(.rux--list-box *, .rux--text-area--fluid *, .rux--select--inline *) {
-  border-block-end-color: var(--frame-hairline);
-  box-shadow: inset 0 1px 0 var(--frame-hairline), inset 1px 0 0 var(--frame-hairline), inset -1px 0 0 var(--frame-hairline);
-}
-[data-theme="g110"] :is(.rux--list-box:not(.rux--dropdown--inline), .rux--number__input-wrapper, .rux--text-area--fluid .rux--text-area__wrapper)::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  box-shadow: inset 0 0 0 1px var(--frame-hairline);
-  pointer-events: none;
-}
-[data-theme="g110"] :is(.rux--list-box, .rux--number__input-wrapper, .rux--text-area--fluid .rux--text-area__wrapper):is(:focus-within, [data-invalid], :has([data-invalid]))::after {
-  box-shadow: none;
-}
-/* Its cards wear the same line as an inset ring, so nothing moves; a focus or
-   selected outline draws over it. What floats, a menu or a popover, keeps
-   Gray 100's shadow and no line. */
-[data-theme="g110"] .rux--tile {
-  box-shadow: inset 0 0 0 1px var(--frame-hairline);
-}
-/* GRAY 110'S SHELL is the page's black, with no line under the top bar, so
-   the bar is one with the page and the panes below stand on both. Its 64px
-   (css/rux-theme.css) are all the bar's, so its 48px squares centre on
-   whole pixels, 8px clear of its top and foot. */
+/* GRAY 110'S SHELL is Carbon's, its 48px squares flush to the window's
+   edges, on the page's black with no line under the top bar, so the bar is
+   one with the page and the panes below stand on both. */
 [data-theme="g110"] .rux--header,
 .rux--header[data-theme="g110"] {
   background-color: var(--frame-shell);
   border-block-end: 0;
 }
-/* GRAY 110'S MENU is the shell too. Open, it runs from the bar to the
-   window's foot, its right edge its last column, and casts its shadow onto
-   the content; the clip keeps that shadow off the bar above, the same plane. */
+/* GRAY 110'S MENU opens over the page in its floating surface,
+   `--frame-float` (css/rux-theme.css). Open, it runs from the bar to the
+   window's foot and casts its shadow onto the content; the clip keeps that
+   shadow off the bar above. */
 [data-theme="g110"] .rux--side-nav--hidden,
 .rux--side-nav--hidden[data-theme="g110"] {
-  background-color: var(--frame-shell);
+  background-color: var(--frame-float);
+}
+/* A side nav that stands open from 66rem opens over the page below it, so
+   there it takes the same floating surface. */
+@media (max-width: 65.98rem) {
+  [data-theme="g110"] .rux--side-nav--ux.rux--side-nav--expanded {
+    background-color: var(--frame-float);
+  }
 }
 [data-theme="g110"] .rux--side-nav--hidden.rux--side-nav--expanded,
 .rux--side-nav--hidden.rux--side-nav--expanded[data-theme="g110"] {
   inset-block: var(--frame-header, 3rem) 0;
   block-size: auto;
   border: 0;
-  box-shadow: inset -1px 0 0 var(--frame-hairline), 0 2px 6px var(--rux-shadow);
+  box-shadow: 0 2px 6px var(--rux-shadow);
   clip-path: inset(0 -1rem -1rem 0);
 }
-/* The X has no fill of its own, closed or open, and Carbon's border and lift
-   go when it is open, so it stays a plain part of the bar; its icon says the
-   menu is open. */
+/* THE ACCOUNT ACTION holds the person's picture and a plain person glyph
+   (account.js), and shows one: the picture, except in Gray 110, whose
+   other actions are glyphs, so its account is the glyph too. */
+.rux--header__action[aria-controls="rux-account-panel"]:has(> .rux--user-avatar) > svg { display: none; }
+[data-theme="g110"] .rux--header__action[aria-controls="rux-account-panel"]:has(> svg) > .rux--user-avatar,
+.rux--header[data-theme="g110"] .rux--header__action[aria-controls="rux-account-panel"]:has(> svg) > .rux--user-avatar { display: none; }
+[data-theme="g110"] .rux--header__action[aria-controls="rux-account-panel"]:has(> .rux--user-avatar) > svg,
+.rux--header[data-theme="g110"] .rux--header__action[aria-controls="rux-account-panel"]:has(> .rux--user-avatar) > svg { display: block; }
+/* The menu's button has no fill of its own while the menu is shut, so it is
+   a plain part of the bar. */
 [data-theme="g110"] .rux--header__menu-trigger,
 .rux--header[data-theme="g110"] .rux--header__menu-trigger {
   background-color: transparent;
 }
-[data-theme="g110"] .rux--header__menu-trigger[aria-expanded="true"],
-.rux--header[data-theme="g110"] .rux--header__menu-trigger[aria-expanded="true"] {
+/* AN OPEN BUTTON AND ITS PANEL ARE ONE SURFACE, as they are in Carbon: the
+   menu's button or a header action, open, takes the floating surface, and
+   its foot is the bar's, where the panel starts, so the two join on the edge
+   they share. Carbon's border goes, which would draw a line between them. */
+[data-theme="g110"] :is(.rux--header__menu-trigger, .rux--header__action)[aria-expanded="true"],
+.rux--header[data-theme="g110"] :is(.rux--header__menu-trigger, .rux--header__action)[aria-expanded="true"] {
   border: 0;
-  background-color: var(--frame-shell);
+  background-color: var(--frame-float);
 }
-/* THE ACCOUNT PANEL mirrors the menu at the bar's other end: the shell's
-   surface from the bar to the window's foot, its edge on its open side, its
-   first column, and its shadow cast onto the content, clipped off the bar. */
+/* THE ACCOUNT PANEL mirrors the menu at the bar's other end: the floating
+   surface from the bar to the window's foot, and its shadow cast onto the
+   content, clipped off the bar. */
 [data-theme="g110"] .rux--header-panel#rux-account-panel,
 .rux--header[data-theme="g110"] .rux--header-panel#rux-account-panel {
-  background-color: var(--frame-shell);
+  background-color: var(--frame-float);
 }
 [data-theme="g110"] .rux--header-panel--expanded#rux-account-panel,
 .rux--header[data-theme="g110"] .rux--header-panel--expanded#rux-account-panel {
   inset-block: var(--frame-header, 3rem) 0;
   block-size: auto;
   border: 0;
-  box-shadow: inset 1px 0 0 var(--frame-hairline), 0 2px 6px var(--rux-shadow);
+  box-shadow: 0 2px 6px var(--rux-shadow);
   clip-path: inset(0 0 -1rem -1rem);
-}
-/* Its trigger, open, is the X's mirror: the shell's surface, with Carbon's
-   border and lift gone. */
-[data-theme="g110"] .rux--header__action[aria-controls="rux-account-panel"][aria-expanded="true"],
-.rux--header[data-theme="g110"] .rux--header__action[aria-controls="rux-account-panel"][aria-expanded="true"] {
-  border: 0;
-  background-color: var(--frame-shell);
 }
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--tile,
 :is([data-theme="ant-dark"], [data-theme="geist-dark"], [data-theme="spotify-dark"], [data-theme^="apple-"], [data-theme="rux-dark"]) .rux--file__drop-container,
@@ -889,9 +871,9 @@ a.rux--header__name,
 .rux--header[data-theme="geist-dark"] {
   padding-inline: var(--rux-spacing-05);
 }
-/* In a bar taller than its parts, Geist dark's and Gray 110's, the name and
-   the right-hand group stand in the bar's middle. */
-:is([data-theme="geist-dark"] .rux--header, .rux--header[data-theme="geist-dark"], [data-theme="g110"] .rux--header, .rux--header[data-theme="g110"]) :is(.rux--header__name, .rux--header__global) {
+/* In Geist dark's bar, taller than its parts, the name and the right-hand
+   group stand in the bar's middle. */
+:is([data-theme="geist-dark"] .rux--header, .rux--header[data-theme="geist-dark"]) :is(.rux--header__name, .rux--header__global) {
   align-self: center;
 }
 :is([data-theme="geist-dark"] .rux--header, .rux--header[data-theme="geist-dark"]) .rux--header__global {
@@ -957,7 +939,7 @@ a.rux--header__name,
    it spans the full 48px its neighbours do. Here it is a button inset from
    the bar's edges, and the top is above the row the name and the other
    buttons sit on, so it takes that row's centre. */
-:is([data-theme="geist-dark"] .rux--header, .rux--header[data-theme="geist-dark"], [data-theme="g110"] .rux--header, .rux--header[data-theme="g110"]) .rux--header__menu-toggle {
+:is([data-theme="geist-dark"] .rux--header, .rux--header[data-theme="geist-dark"]) .rux--header__menu-toggle {
   align-self: center;
 }
 /* THE BAR IS THE THEME'S HEIGHT, `--frame-header` (css/rux-theme.css),

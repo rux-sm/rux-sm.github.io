@@ -1617,34 +1617,18 @@
 [data-theme="geist-dark"] .scheduler-logo { block-size: 1.25rem; }
 
 /* GRAY 110'S SHELL, AS ITS MENU AND ACCOUNT PANEL HAVE IT (design's
-   rux-overrides.css). The chat panel takes the shell's surface, its edges on
-   its own outermost pixels where it meets the board, its left and its foot,
-   and its shadow cast onto the board, clipped off the bar. */
-[data-theme="g110"] .scheduler-team.rux--header-panel { background-color: var(--frame-shell); }
-/* Its inner dividers, under the head and over the message box, are the
-   same hairline. */
-[data-theme="g110"] .scheduler-team__head { border-block-end-color: var(--frame-hairline); }
-[data-theme="g110"] .scheduler-team__compose { border-block-start-color: var(--frame-hairline); }
+   rux-overrides.css). The chat panel takes the floating surface and casts
+   its shadow onto the board, clipped off the bar. Inside it there are no
+   lines, as Gray 110 draws none: the head shows it is over the messages by
+   its glass and shadow once they scroll under it, and the message box by
+   its own fill. */
+[data-theme="g110"] .scheduler-team.rux--header-panel { background-color: var(--frame-float); }
+[data-theme="g110"] .scheduler-team__head { border-block-end: 0; }
+[data-theme="g110"] .scheduler-team__compose { border-block-start: 0; }
 [data-theme="g110"] .scheduler-team.rux--header-panel--expanded {
   border: 0;
   box-shadow: 0 2px 6px var(--rux-shadow);
   clip-path: inset(0 0 -1rem -1rem);
-}
-/* Its edges are drawn over what it holds, so its head's stuck surface does
-   not cover them. */
-[data-theme="g110"] .scheduler-team.rux--header-panel--expanded::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  box-shadow: inset 1px 0 0 var(--frame-hairline), inset 0 -1px 0 var(--frame-hairline);
-}
-/* Its trigger, open, takes the shell's surface, with Carbon's border and
-   lift gone, as the account's does. */
-[data-theme="g110"] .scheduler-team-action[aria-expanded="true"] {
-  border: 0;
-  background-color: var(--frame-shell);
 }
 
 /* A LIST'S BAND. Geist-dark and rux-dark part the band's controls 8px apart,

@@ -3742,10 +3742,10 @@ button.scheduler-row-head__num:focus { outline: none; }
    stacked in it, written in the page and again by data.js's
    `sizeMonthNames` for the year in view, all hidden but the one in view,
    so the cell is its widest month's width, and a screen reader hears only
-   the one shown. Each name is centred in the cell, as a button's label is,
-   so a short month stands where a long one does. */
+   the one shown. Each name sits at the cell's start, after the button's
+   inset, as a field's value does. */
 .scheduler-weekbtn__long,
-.scheduler-weekbtn__short { display: grid; justify-items: center; }
+.scheduler-weekbtn__short { display: grid; justify-items: start; }
 .scheduler-weekbtn__name { grid-area: 1 / 1; }
 .scheduler-weekbtn__sizer { visibility: hidden; }
 .scheduler-weekbtn__short { display: none; }
@@ -3796,7 +3796,18 @@ button.scheduler-row-head__num:focus { outline: none; }
    button moves. Shut, it is clipped at the name's edges, where a fade
    would show the next month's first letter; open, each end fades out. Opening is Carbon's small expansion,
    150ms on the productive entrance curve, and shutting the same on its
-   exit curve. */
+   exit curve.
+
+   ITS MONTHS' PLACE. At rest each month sits at the cell's start, as the
+   name under it does; while the dial turns, open or gliding after the
+   board (data.js's `data-turning`), each stands in the middle of its
+   cell, so the month passing through the slot is centred in it, and it
+   goes back to the start once the dial is shut and still. The move is
+   `--scheduler-dial-centre`, 0 at the start and 1 in the middle, a
+   month's names translated by that share of the room its cell has left
+   over, which each month measures as a container. It is Carbon's short
+   move, 150ms on the productive standard curve. */
+@property --scheduler-dial-centre { syntax: '<number>'; inherits: true; initial-value: 0; }
 @property --scheduler-dial-l { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --scheduler-dial-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --scheduler-dial-fade { syntax: '<length>'; inherits: false; initial-value: 0px; }
@@ -3853,6 +3864,7 @@ button.scheduler-row-head__num:focus { outline: none; }
     #000 calc(100% - var(--scheduler-dial-r) - var(--scheduler-dial-fade)),
     transparent calc(100% - var(--scheduler-dial-r)));
 }
+.scheduler-weekbtn:is([data-peek], [data-turning]) .scheduler-monthdial { --scheduler-dial-centre: 1; }
 .scheduler-weekbtn[data-peek] .scheduler-monthdial {
   --scheduler-dial-l: 0px;
   --scheduler-dial-r: 0px;
@@ -3864,16 +3876,18 @@ button.scheduler-row-head__num:focus { outline: none; }
   scroll-snap-align: start;
   scroll-snap-stop: always;
   overflow: hidden;
-  text-align: center;
+  text-align: start;
+  container-type: inline-size;
 }
+.scheduler-monthdial__month > * { translate: calc((100cqi - 100%) / 2 * var(--scheduler-dial-centre)); }
 @media (prefers-reduced-motion: no-preference) {
   .scheduler-page:not([data-motion="off"]) .scheduler-monthdial {
-    transition: --scheduler-dial-l 150ms cubic-bezier(0.2, 0, 1, 0.9), --scheduler-dial-r 150ms cubic-bezier(0.2, 0, 1, 0.9), --scheduler-dial-fade 150ms cubic-bezier(0.2, 0, 1, 0.9);
+    transition: --scheduler-dial-l 150ms cubic-bezier(0.2, 0, 1, 0.9), --scheduler-dial-r 150ms cubic-bezier(0.2, 0, 1, 0.9), --scheduler-dial-fade 150ms cubic-bezier(0.2, 0, 1, 0.9), --scheduler-dial-centre 150ms cubic-bezier(0.2, 0, 0.38, 0.9);
   }
   .scheduler-page:not([data-motion="off"]) .scheduler-weekbtn[data-dial]::before {
     transition: opacity 150ms cubic-bezier(0.2, 0, 1, 0.9), clip-path 150ms cubic-bezier(0.2, 0, 1, 0.9);
   }
-  .scheduler-page:not([data-motion="off"]) .scheduler-weekbtn[data-peek] .scheduler-monthdial,
+  .scheduler-page:not([data-motion="off"]) .scheduler-weekbtn[data-peek] .scheduler-monthdial { transition-timing-function: cubic-bezier(0, 0, 0.38, 0.9), cubic-bezier(0, 0, 0.38, 0.9), cubic-bezier(0, 0, 0.38, 0.9), cubic-bezier(0.2, 0, 0.38, 0.9); }
   .scheduler-page:not([data-motion="off"]) .scheduler-weekbtn[data-peek]::before { transition-timing-function: cubic-bezier(0, 0, 0.38, 0.9); }
 }
 /* ITS FALLOFF. The month in the name's cell stands in full ink, and each

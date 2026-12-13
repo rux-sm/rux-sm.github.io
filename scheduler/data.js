@@ -21952,7 +21952,9 @@
      While a hand or a key turns it, `data-peek` on the button opens it out
      over the toolbar to show the months either side, app.css's, and it
      shuts PEEK_REST_MS after the dial last rested, so where it landed
-     stays in sight a moment. */
+     stays in sight a moment. While it glides after the board,
+     `data-turning` on the button says so until it rests; app.css centres
+     the months while either is on. */
   const PEEK_REST_MS = 600;
   // `dialAim` is where a glide is going, so a label written again on the way does not start it over.
   let dialTouched = false, dialHand = false, dialTouchTimer = 0, dialAim = null;
@@ -22053,6 +22055,7 @@
     if (Math.abs(monthDial.scrollLeft - left) < 1 || (glide && dialAim === left)) return;
     const smooth = glide && !boardStill();
     dialAim = smooth ? left : null;
+    monthBtn.toggleAttribute('data-turning', smooth);
     monthDial.scrollTo({ left, behavior: smooth ? 'smooth' : 'instant' });
   }
   if (monthDial && monthBtn) {
@@ -22079,6 +22082,7 @@
     }, { passive: true });
     monthDial.addEventListener('scrollend', () => {
       dialAim = null;
+      monthBtn.removeAttribute('data-turning');
       if (monthBtn.hasAttribute('data-peek')) shutPeekSoon();
       if (!dialHand) return;
       dialHand = false;

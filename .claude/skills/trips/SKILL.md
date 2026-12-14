@@ -45,7 +45,7 @@ differs.
    for, and who to contact if the booking contact is away. A trip with no
    thread linked is searched for by its booking contact; a trip with neither
    says so.
-4. Open the trip: `/scheduler/?trip=<id>&date=<start_date>`. Read
+4. Open the trip: `/scheduler/?trip=<id>&date=<start_date>`, `<id>` being the uuid `get_trip` answers as `id`, since the six-digit reference opens no editor. Read
    Route, Assign, Billing, Details and Files, and the bar's card for what
    the trip still lacks: the card opens from the bar's alert count or
    update line, or Space on the bar, and never beside the trip's own

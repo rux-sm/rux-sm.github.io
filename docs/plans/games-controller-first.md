@@ -19,12 +19,6 @@ layout per controller and console that travels with the account, which
 
 Controllers:
 
-- **Set up asks for each button in turn,** "Press the bottom button", the
-  d-pad, the sticks and the triggers, through Chrome, so Games knows a
-  controller Chrome does not lay out as standard, finds a button that does
-  not answer, and learns the back buttons a model like the 8BitDo copies;
-  what it learns is kept in the controller's row in `emu_controllers` as
-  `details.buttons`.
 - **A controller is known by its model, so every one of a model shares its
   set-up,** a second DualSense playing at once as the first does; two of one
   model take neighbouring players.
@@ -36,20 +30,6 @@ Controllers:
 - **A controller that gives one model over a cable and another over
   Bluetooth is one controller,** its two models kept together in its row, so
   it is set up once.
-- **A controller seen for the first time is added at once** with Games' own
-  layouts, its seat saying New, with Set up a press away, so a new
-  controller plays before it is set up.
-- **Games' own layout for each console is the default everywhere,** the
-  `LAYOUTS` in `games/pads.js`, by position, so the bottom button does the
-  same on every console whatever each emulator had: Play writes the
-  account's layout for that controller and console, else Games' own, and no
-  longer keeps the one a Mac's emulator had, which is why the same
-  controller could differ between consoles today. The first Play after this
-  puts Games' layouts over what each emulator has, once, its settings
-  backed up first as every session's are.
-- **A layout is changed only in Games,** the controller's map per console,
-  as now; Set up's buttons and the console's layout together are what Play
-  writes into each emulator's file, through the writers `games/pads.js` has.
 
 Leaving a game:
 
@@ -73,8 +53,6 @@ None.
 
 ## Tasks
 
-- [ ] Set up: press each button in turn, kept as `details.buttons`, and a
-      new controller added at once with Games' layouts and a New seat.
 - [ ] Models that share an ID told apart by serial, and a controller's cable
       and Bluetooth models kept as one.
 - [ ] The helper watches the controllers while a game plays and quits the

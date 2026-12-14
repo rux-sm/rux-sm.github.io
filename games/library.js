@@ -1950,7 +1950,8 @@
   // map: each physical button and what it does on that console.
   let padInfo = null;
   const padInfoNow = () => (padInfo ??= (R.data?.controllers() ?? Promise.resolve([]))
-    .then(rows => new Map(rows.map(r => [r.id, { name: r.name, details: r.details ?? {} }]))).catch(() => new Map()));
+    .then(rows => new Map(rows.map(r => [r.id, { name: r.name, details: r.details ?? {} }]))).catch(() => new Map())
+    .then(info => { R.padButtons?.(new Map([...info].filter(([, r]) => r.details.buttons).map(([id, r]) => [id, r.details.buttons]))); return info; }));
   // The connected controllers as Chrome has them, and as matched to Rux Emu
   // Helper's report, asked again when one connects or goes.
   const padsNow = () => [...(navigator.getGamepads?.() ?? [])].filter(Boolean).map(R.pads.of);
@@ -2033,14 +2034,14 @@
         const dots = iconOf('#i-overflow-menu--vertical');
         dots.setAttribute('class', 'rux--btn__icon');
         more.append(dots);
-        more.addEventListener('click', () => padMenu(r, open, more));
+        more.addEventListener('click', () => padMenu(r, open, now?.c ?? null, more));
         li.append(more);
       }
       return li;
     }));
     if (!rows.length) list.replaceChildren(el('li', 'games-slot games-pads__none', 'No controller yet. Turn one on and press a button.'));
   }
-  function padMenu(r, open, trigger) {
+  function padMenu(r, open, on, trigger) {
     const menu = $('games-pad-menu');
     if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
     menu.setAttribute('aria-label', r.name);
@@ -2053,6 +2054,7 @@
     };
     menu.replaceChildren(
       ...(open ? [menuItem(menu, 'Buttons', open)] : []),
+      ...(on ? [menuItem(menu, 'Set up', () => learnPad(r, on))] : []),
       menuItem(menu, 'Rename', () => renamePad(r, keep)),
       Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' }),
       ...PLACES.map((name, i) => menuItem(menu, name, async () => {
@@ -2060,6 +2062,66 @@
         keep(r.name, { ...r.details, player: i + 1 }, `The ${r.name} is ${name.toLowerCase()} in the order.`);
       }, { checked: r.details.player === i + 1 })));
     window.Rux.menu.open(menu, trigger);
+  }
+  // SET UP asks for each of Chrome's standard buttons in turn, by where it is
+  // on the controller, and keeps the button Chrome numbers for each in the
+  // controller's row as `details.buttons`, so Games reads a controller Chrome
+  // does not lay out as standard and knows one with a button that does not
+  // answer. Games' own moves wait while it listens, and a button pressed for
+  // one place is not taken for another.
+  const ASKS = [['south', 'the bottom face button'], ['east', 'the right face button'], ['west', 'the left face button'], ['north', 'the top face button'],
+    ['l', 'the left bumper'], ['r', 'the right bumper'], ['zl', 'the left trigger'], ['zr', 'the right trigger'],
+    ['minus', 'Select, the small left button'], ['plus', 'Start, the small right button'], ['l3', 'the left stick, pressed in'], ['r3', 'the right stick, pressed in'],
+    ['up', 'up on the d-pad'], ['down', 'down on the d-pad'], ['left', 'left on the d-pad'], ['right', 'right on the d-pad']];
+  function learnPad(r, c) {
+    const learnt = {};
+    let step = 0, frame = 0, was = null;
+    const ask = $('games-learn-ask'), count = $('games-learn-count'), skip = $('games-learn-skip'), done = $('games-learn-done');
+    $('games-learn-label').textContent = r.name;
+    const show = () => {
+      if (step < ASKS.length) {
+        ask.textContent = `Press ${ASKS[step][1]}.`;
+        count.textContent = `${step + 1} of ${ASKS.length}`;
+        skip.hidden = false;
+        done.disabled = true;
+        return;
+      }
+      const none = ASKS.filter(([at]) => learnt[at] == null).map(([, words]) => words);
+      ask.textContent = none.length ? `Learnt. ${none.length === 1 ? 'One did' : 'These did'} not answer: ${list(none)}.` : 'Learnt every button.';
+      count.textContent = 'Done keeps them for every controller of this model.';
+      skip.hidden = true;
+      done.disabled = false;
+    };
+    const next = at => { learnt[ASKS[step][0]] = at; step += 1; show(); };
+    const listen = () => {
+      const pad = navigator.getGamepads?.()[c.index];
+      const down = pad ? pad.buttons.map(b => b.pressed) : [];
+      if (step < ASKS.length && was) {
+        const at = down.findIndex((on, i) => on && !was[i] && !Object.values(learnt).includes(i));
+        if (at >= 0) next(at);
+      }
+      was = down;
+      frame = requestAnimationFrame(listen);
+    };
+    skip.onclick = () => next(null);
+    done.onclick = async () => {
+      try { await R.data.setController(r.id, r.name, { ...r.details, buttons: learnt }); } catch (error) { sayNo(error.message); return; }
+      window.Rux.modal.close('games-learn-modal');
+      padInfo = null;
+      say(`The ${r.name} is set up.`);
+      renderPad();
+    };
+    const modal = $('games-learn-modal');
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      R.pauseMoves(false, 'learn');
+      modal.removeEventListener('rux:modal-closed', stop);
+    };
+    modal.addEventListener('rux:modal-closed', stop);
+    R.pauseMoves(true, 'learn');
+    show();
+    window.Rux.modal.open('games-learn-modal');
+    frame = requestAnimationFrame(listen);
   }
   // Rename: a field in the controller's row, Return keeping what was typed
   // and Escape or leaving it putting the row back.
@@ -2207,10 +2269,18 @@
   // The four boxes for a console, or a game's mode of it, each the player
   // a connected controller is handed, a controller past the console's
   // players left out: each null or { pad, state, name, read, status }.
+  const padsNew = new Set();
   async function padBoxes(system) {
     const pads = await padsKnown();
     const consoleName = padConsoleName(system);
     const [info, reads] = await Promise.all([padInfoNow(), readPads(system, pads.length ? pads : [{ family: 'xbox' }])]);
+    // A controller seen for the first time is kept at once, by its model,
+    // with Games' own layouts, and its seat says New until the page reloads.
+    for (const pad of pads) {
+      if (!owner || !pad.id || info.has(pad.id) || padsNew.has(pad.id)) continue;
+      padsNew.add(pad.id);
+      try { await R.data.setController(pad.id, pad.name, {}); info.set(pad.id, { name: pad.name, details: {} }); } catch (error) { console.error(error); }
+    }
     const most = Object.values(reads)[0]?.most ?? SLOTS;
     const held = Array(SLOTS).fill(null);
     for (const { c: pad, player } of padOrder(pads, info, most)) {
@@ -2289,7 +2359,7 @@
       if (!h) return [];
       // The seat says Ready or Fix, and its words under the pointer say whose
       // controller it is and why it needs a fix.
-      const li = padSeat(player, 'held', padIndicator(h.status.kind, h.status.fix ? 'Fix' : h.status.words), pic, () => openPadMap(h.pad, system, h.read, h.pad.place));
+      const li = padSeat(player, 'held', padsNew.has(h.pad.id) && !h.status.fix ? padIndicator('info', 'New') : padIndicator(h.status.kind, h.status.fix ? 'Fix' : h.status.words), pic, () => openPadMap(h.pad, system, h.read, h.pad.place));
       li.title = [h.name, h.status.words, h.status.why].filter(Boolean).join(': ');
       li.dataset.pad = String(h.pad.index);
       return li;

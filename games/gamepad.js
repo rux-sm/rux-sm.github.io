@@ -14,7 +14,10 @@
    press. The right stick is told as pixels to scroll, each frame it leans.
    Moves are told only while the page has focus, and not while
    `R.pauseMoves(true, why)` holds them for any reason. `R.onPad(fn)` hears
-   the moves and `R.onScroll(fn)` the scrolling.
+   the moves and `R.onScroll(fn)` the scrolling. A controller Set up has
+   learned is read by the buttons it learned, `R.padButtons(map)` giving
+   each model's, by its maker's and product's numbers, as the position each
+   of Chrome's standard buttons is, null for one that does not answer.
    ========================================================================== */
 (() => {
   'use strict';
@@ -38,7 +41,12 @@
       const far = (Math.abs(lean) - 0.2) / 0.8;
       scroll(Math.sign(lean) * far * far * 1.6 * since);
     }
-    const button = i => Boolean(pad.buttons[i]?.pressed);
+    // Chrome's standard order, by position, as pads.js names it.
+    const kept = learned.get(modelOf(pad));
+    const button = i => {
+      const at = kept && STANDARD[i] in kept ? kept[STANDARD[i]] : i;
+      return at != null && Boolean(pad.buttons[at]?.pressed);
+    };
     const axis = i => pad.axes[i] ?? 0;
     const state = {
       up: button(12) || axis(1) < -0.5, down: button(13) || axis(1) > 0.5,
@@ -56,6 +64,12 @@
     frame = requestAnimationFrame(read);
   }
   const nintendo = pad => /vendor: ?057e/i.test(pad.id);
+  const STANDARD = ['south', 'east', 'west', 'north', 'l', 'r', 'zl', 'zr', 'minus', 'plus', 'l3', 'r3', 'up', 'down', 'left', 'right', 'home', 'capture'];
+  const modelOf = pad => {
+    const m = pad.id.match(/Vendor:\s*([0-9a-f]{4})\s*Product:\s*([0-9a-f]{4})/i) ?? pad.id.match(/^([0-9a-f]{4})-([0-9a-f]{4})-/i);
+    return m ? `${m[1]}:${m[2]}`.toLowerCase() : '';
+  };
+  let learned = new Map();
   // Moves wait while a page learns which button a press is, so that press
   // does not also choose or close something, and while a game that Games started
   // is open, so its controllers play the game and move nothing here. Each
@@ -67,5 +81,5 @@
   window.addEventListener('gamepadconnected', listen);
   listen();
 
-  window.Emu = Object.assign(window.Emu || {}, { onPad: fn => { listeners.add(fn); listen(); }, onScroll: fn => { scrollers.add(fn); listen(); }, pauseMoves: (on, why = 'press') => { if (on) holds.add(why); else holds.delete(why); } });
+  window.Emu = Object.assign(window.Emu || {}, { onPad: fn => { listeners.add(fn); listen(); }, onScroll: fn => { scrollers.add(fn); listen(); }, pauseMoves: (on, why = 'press') => { if (on) holds.add(why); else holds.delete(why); }, padButtons: map => { learned = map; } });
 })();

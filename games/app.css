@@ -989,3 +989,5 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-key:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
 .games-key--space { grid-column: span 5; }
 .games-key--delete { grid-column: span 4; }
+/* SET UP's question, the button asked for, large over how far it has come. */
+.games-learn > .games-learn__ask { font-size: var(--rux-heading-03-font-size); line-height: var(--rux-heading-03-line-height); font-weight: var(--rux-heading-03-font-weight); margin-block-end: var(--rux-spacing-03); }

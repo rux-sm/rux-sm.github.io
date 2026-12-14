@@ -426,6 +426,29 @@
 <!-- A save's menu, from the end of its row in Saves, filled by library.js. -->
 <ul id="games-save-menu" class="rux--menu rux--layer-two" role="menu" aria-label="Save" tabindex="-1"></ul>
 <ul id="games-pad-menu" class="rux--menu rux--layer-two" role="menu" aria-label="Controller" tabindex="-1"></ul>
+<!-- Set up, from a controller's menu in Controllers: each button asked for
+     in turn, filled by library.js. -->
+<div class="rux--layer-one rux--modal" id="games-learn-modal" role="presentation">
+  <div role="dialog" aria-modal="true" aria-labelledby="games-learn-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm">
+    <div class="rux--modal-header">
+      <p class="rux--modal-header__label" id="games-learn-label"></p>
+      <h2 class="rux--modal-header__heading" id="games-learn-h">Set up</h2>
+      <div class="rux--modal-close-button">
+        <button type="button" class="rux--modal-close" aria-label="Close" data-rux-close>
+          <svg class="rux--modal-close__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="rux--modal-content games-learn">
+      <p class="games-learn__ask" id="games-learn-ask" role="status"></p>
+      <p class="rux--type-helper-text-01 games-row__sub" id="games-learn-count"></p>
+    </div>
+    <div class="rux--modal-footer">
+      <button type="button" class="rux--btn rux--btn--secondary" id="games-learn-skip">It has none</button>
+      <button type="button" class="rux--btn rux--btn--primary" id="games-learn-done" disabled>Done</button>
+    </div>
+  </div>
+</div>
 <!-- Delete, from a playlist's or a save's menu: Carbon's danger modal, which
      asks before it goes. library.js names it in the heading and the words. -->
 <div class="rux--layer-one rux--modal" id="games-drop-modal" role="presentation">

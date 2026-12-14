@@ -27,7 +27,7 @@
    or Ctrl with A to select the whole drawing, and Delete to clear what the
    box holds. Crop, in the bar while a box stands, makes the box the whole
    drawing, as one step. A press on the canvas gives it the keys, so an
-   arrow moves the box and not the tool switcher's choice.
+   arrow moves the box.
 
    UNDO. Each stroke, fill, resize, new drawing and opened file is one step,
    a hundred kept. A step holds the whole drawing and its name, which at 256
@@ -389,14 +389,22 @@
   }
   cropKey.addEventListener('click', crop);
 
+  // A row of toggles, one pressed: Carbon's selected fill on the one whose
+  // data value is picked.
+  function press(row, key, value) {
+    for (const b of row.querySelectorAll(`[data-${key}]`)) {
+      const on = b.dataset[key] === String(value);
+      b.setAttribute('aria-pressed', String(on));
+      b.classList.toggle('rux--btn--selected', on);
+    }
+  }
   function setTool(t) {
     tool = t;
     if (t !== 'select') sel = null;
-    const option = tools.querySelector(`[data-tool="${t}"]`);
-    window.Rux?.contentSwitcher?.select(tools, option, { focus: false, silent: true });
+    press(tools, 'tool', t);
     render();
   }
-  tools.addEventListener('rux:content-switcher-selected', e => { tool = e.detail.option.dataset.tool; if (tool !== 'select') sel = null; render(); });
+  tools.addEventListener('click', e => { const b = e.target.closest('[data-tool]'); if (b) setTool(b.dataset.tool); });
 
   function setMirror(on) {
     mirror = on;
@@ -859,10 +867,13 @@
   const SCALE = 'sprites-gallery-scale', scales = $('paint-scale');
   let scale = 3;
   try { scale = Number(localStorage.getItem(SCALE)) || 3; } catch {}
-  const saved = scales.querySelector(`[data-scale="${scale}"]`);
-  if (saved) window.Rux?.contentSwitcher?.select(scales, saved, { focus: false, silent: true }); else scale = 3;
-  scales.addEventListener('rux:content-switcher-selected', e => {
-    scale = Number(e.detail.option.dataset.scale);
+  if (!scales.querySelector(`[data-scale="${scale}"]`)) scale = 3;
+  press(scales, 'scale', scale);
+  scales.addEventListener('click', e => {
+    const b = e.target.closest('[data-scale]');
+    if (!b) return;
+    scale = Number(b.dataset.scale);
+    press(scales, 'scale', scale);
     try { localStorage.setItem(SCALE, String(scale)); } catch {}
     scaleGallery();
   });

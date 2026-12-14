@@ -18,10 +18,11 @@
 /* On a phone the content's own padding is the page's top, so the drawing keeps the height. */
 @media (max-width: 41.98rem) { .paint-page { padding-block-start: 0; } }
 
-/* THE BAR: the tool switcher, then groups of 36px buttons 8px apart, with
-   Crop and Save at its end. */
-.paint-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
-.paint-bar__group { display: flex; align-items: center; gap: .5rem; }
+/* THE BAR, the Scheduler's toolbar: a strip on the layer with its buttons
+   edge to edge, the tool and the picture size each a row of toggles whose
+   pressed one takes the selected fill, and Crop and Save at its end. */
+.paint-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0; background: var(--rux-layer); }
+.paint-bar__group { display: flex; align-items: center; }
 .paint-bar__end { margin-inline-start: auto; }
 /* On a phone the editor's bar is two rows, each one screen wide: Gallery,
    undo and redo, and Save; then the tools, mirror and Crop. The ::before
@@ -29,7 +30,6 @@
    every touch, so a drawing larger than the stage could not be moved, and
    the drawing always fits. */
 @media (max-width: 41.98rem) {
-  .paint-bar--editor { gap: .5rem; }
   .paint-bar--editor::before { content: ""; order: 4; flex-basis: 100%; }
   .paint-bar__back { order: 1; }
   .paint-bar__history { order: 2; }
@@ -154,7 +154,6 @@
    Each of Games' sets starts a row of its own under its name, and a tile
    whose picture is yet to be drawn is quieter than one that has it. */
 .paint-gallery { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; }
-.paint-scales { inline-size: auto; }
 .paint-tile {
   display: grid; gap: .5rem; align-content: end; text-align: start; flex: none;
   inline-size: auto; block-size: auto; min-inline-size: 7rem; max-inline-size: 100%; border: 0; cursor: pointer;

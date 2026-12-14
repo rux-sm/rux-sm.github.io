@@ -3063,7 +3063,7 @@
   const last = {};
   const shown = n => n.isConnected && n.getClientRects().length > 0 && !n.disabled && !n.closest('[hidden], [inert]');
   const placesIn = area => [...document.querySelectorAll(area.places)].filter(shown);
-  const areaOf = n => n && AREAS.find(a => n.matches(a.places));
+  const areaOf = n => (n instanceof Element ? AREAS.find(a => n.matches(a.places)) : undefined);
   document.addEventListener('focusin', e => { const a = areaOf(e.target); if (a) last[a.name] = e.target; });
   // The focus put somewhere, its ring showing and the place scrolled into view.
   // Chrome ignores a focus on the place that already has it, so that one is
@@ -3139,7 +3139,7 @@
   // A presses what has the focus, and on the chosen game's cover plays it;
   // a bumper goes to the next area and a trigger to the next console; Y
   // goes to Show, X opens the chosen game's settings and Select makes it a
-  // favourite or not;
+  // favourite or not; the right stick pressed in opens Find;
   // B goes back, closing what is open, Saves' view too, or else to the
   // chosen game's cover;
   // Start plays the chosen game. In a menu the moves are its own keys; in a
@@ -3151,6 +3151,7 @@
     if (!helper || !game || $('games-padmap-modal')?.classList.contains('is-visible')) return;
     const at = document.activeElement;
     const over = layer();
+    if (move === 'r3') { if (!over) openFind(); return; }
     if (over?.menu) {
       const key = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', b: 'Escape' }[move];
       if (move === 'a') press(at);
@@ -3186,6 +3187,36 @@
     }
     focusFrom(at, move);
   });
+  // FIND is the header's Search opened from a controller, with a keyboard of
+  // A to Z and 0 to 9 under its field: each key types into it, so Search
+  // lists what matches and A on a game chooses it; B closes it.
+  const KEYS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'];
+  function openFind() {
+    const modal = $('games-search-modal');
+    let keys = modal.querySelector('.games-keys');
+    if (!keys) {
+      const input = $('games-search-input');
+      const type = t => {
+        input.value = t === null ? input.value.slice(0, -1) : input.value + t;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      const key = (words, t, kind = '') => {
+        const b = el('button', `games-key${kind ? ` games-key--${kind}` : ''}`, words);
+        b.type = 'button';
+        b.addEventListener('click', () => type(t));
+        return b;
+      };
+      keys = el('div', 'games-keys');
+      keys.setAttribute('role', 'group');
+      keys.setAttribute('aria-label', 'Keyboard');
+      keys.append(...KEYS.map(k => key(k, k.toLowerCase())), key('Space', ' ', 'space'), key('Delete', null, 'delete'));
+      modal.querySelector('.rux--search').after(keys);
+      modal.addEventListener('rux:modal-closed', () => modal.classList.remove('games-find'));
+    }
+    modal.classList.add('games-find');
+    window.Rux.modal.open('games-search-modal', $('games-search-open'));
+    setTimeout(() => land(keys.querySelector('.games-key')), 60);
+  }
   // THE HINTS say what a controller's buttons do where the focus is, each
   // button drawn as the controller prints it: while one is on and was the
   // last thing used, until the pointer moves.

@@ -976,3 +976,13 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-hints[hidden] { display: none; }
 .games-hint { display: flex; align-items: center; gap: var(--rux-spacing-03); white-space: nowrap; color: var(--rux-text-primary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
 .games-hint__key { display: grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--rux-border-strong-01); font-weight: var(--rux-heading-compact-01-font-weight); }
+/* FIND's keyboard, under Search's field when a controller opens it: A to Z
+   and 0 to 9 in rows of nine, then Space and Delete, each key on the
+   modal's raised layer with Carbon's hover and focus. */
+.games-keys { display: none; }
+.games-find .games-keys { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: var(--rux-spacing-02); margin-block: var(--rux-spacing-05); }
+.games-key { block-size: 2.5rem; border: 0; border-radius: var(--frame-radius-item, 0px); background: var(--rux-layer-02); color: var(--rux-text-primary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-key:hover { background: var(--rux-layer-hover-02); }
+.games-key:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
+.games-key--space { grid-column: span 5; }
+.games-key--delete { grid-column: span 4; }

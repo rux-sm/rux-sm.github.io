@@ -72,7 +72,8 @@ scrolls what the focus is in, faster the further it leans. Y goes to Show,
 X opens Game settings and Select toggles Favorite. While a controller is in
 use, hints over the wall's foot show what A, B, X and Y do there, drawn as
 that controller prints them. A console comes back to the game last chosen
-on it. In a menu, a window or the side panel
+on it. The right stick pressed in opens Search with a keyboard of A to Z
+and 0 to 9 under its field. In a menu, a window or the side panel
 the moves stay inside it until B.
 
 ## The other pages

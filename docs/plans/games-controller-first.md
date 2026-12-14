@@ -71,17 +71,6 @@ Battery:
   from SDL, and a seat shows a battery icon under 20 percent, with the level
   in its words under the pointer; Chrome itself cannot read a battery.
 
-Getting to a game:
-
-- **A Recent row heads the consoles,** the last 12 games played on any
-  console, newest first, chosen like a playlist and kept by the play times
-  the notes already hold.
-- **One Find, for both searching and jumping by letter,** an on-screen
-  keyboard of A to Z and 0 to 9 over the wall, opened by pressing the right
-  stick in, which every controller with a stick has free, and closed with B: each letter narrows the wall as the header's search
-  does, and A on a game chooses it. Carbon has no on-screen keyboard, so it
-  is Games' own, under `games-`.
-
 ## Questions
 
 None.
@@ -99,4 +88,3 @@ None.
       emulator on Select and Start held; a new helper build, installed as
       `games/README.md` says.
 - [ ] Each controller's battery in `/controllers`, and the seat's icon.
-- [ ] Find, with its on-screen keyboard, opened from the controller.

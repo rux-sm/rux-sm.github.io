@@ -295,8 +295,9 @@
     };
     const result = (kind, text) => window.SchedulerToast.report(kind, text);
 
-    /* The record's History link, in its title row: the History page narrowed
-       to this record. A record not saved yet has no history, so no link. */
+    /* The record's History link, in its panel's head: the History page
+       narrowed to this record. A record not saved yet has no history, so no
+       link. */
     const historyLink = recordId => {
       const link = $(id(`${one}-history`));
       if (!link) return;
@@ -305,9 +306,9 @@
       chatButton(link, recordId);
     };
 
-    /* Send to chat, right after History, which alone is pushed to the row's
-       end, so the two stand as a pair there: the team chat opens with this
-       record as a link above its box. Shown for a saved record once the chat
+    /* Send to chat, right after History in the panel's head, an icon as
+       History is: the team chat opens with this record as a link above its
+       box. Shown for a saved record once the chat
        is on the page, which team-chat.js says when its person is read. */
     const CHAT_KINDS = ['customer', 'contact', 'driver', 'bus', 'location'];
     let chatFor = null;
@@ -315,9 +316,11 @@
       if (!CHAT_KINDS.includes(one)) return;
       let btn = $(id(`${one}-chat`));
       if (!btn) {
-        btn = el('button', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm', 'Send to chat');
+        btn = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md');
         btn.type = 'button';
         btn.id = id(`${one}-chat`);
+        btn.setAttribute('aria-label', 'Send to chat');
+        btn.title = 'Send to chat';
         btn.appendChild(svgUse('#m-chat', '16', '0 0 32 32', 'rux--btn__icon'));
         btn.addEventListener('click', () => window.SchedulerTeamChat?.share({ kind: one, id: chatFor }));
         history.after(btn);

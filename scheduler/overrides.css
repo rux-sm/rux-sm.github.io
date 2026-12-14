@@ -252,14 +252,14 @@
   min-inline-size: 0;
   border-block-end: 0;
 }
-/* The editor's head buttons, the size and close, sit in the
-   head's row rather than over its end, where Carbon places them, so a long
-   destination ends in its ellipsis before them however many there are.
-   Scoped to the editor, whose head is a row; the document panel stacks its
-   own. */
+/* The head buttons of the trip editor and a record's panel, as ⋮, History
+   and close, sit in the head's row rather than over its end, where Carbon
+   places them, so a long title ends in its ellipsis before them however many
+   there are. Scoped to those, whose head is a row; the document panel stacks
+   its own. */
 /* The row runs to the head's own end, past its 16px padding, so the close
    button keeps Carbon's corner, and is the head's full height. */
-.scheduler-trip .rux--side-panel .rux--side-panel__decorator-and-close {
+:is(.scheduler-trip, .scheduler-record) .rux--side-panel .rux--side-panel__decorator-and-close {
   position: static;
   flex: none;
   align-self: stretch;
@@ -287,7 +287,7 @@
     block-size: var(--rux-layout-size-height-lg);
     inline-size: var(--rux-layout-size-height-lg);
   }
-  #scheduler-panel-switch .rux--tabs {
+  :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs {
     --rux-layout-size-height-sm: var(--rux-layout-size-height-lg);
   }
   /* The menus on a heading, a day, a contact's tile and a row take the md
@@ -428,22 +428,23 @@
 #scheduler-panel-cancelled { grid-row: 5; }
 #scheduler-panel > .rux--side-panel__actions-container { grid-row: 6; }
 
-/* The tabs take `spacing-01` inline padding in place of `spacing-05`, so all
-   five fit the editor on a 375px phone without scrolling, and the list fills
+/* The tabs, the trip editor's and a record panel's, take `spacing-01`
+   inline padding in place of `spacing-05`, so all five fit the editor on a
+   375px phone without scrolling, and the list fills
    the strip so its tabs run to the panel's edge. Every tab takes an equal share of it, from a zero basis where
    Carbon grows each from its word, and its word is centred in it. */
-#scheduler-panel-switch .rux--tabs__nav-item {
+:is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs__nav-item {
   flex: 1 1 0;
 }
-#scheduler-panel-switch .rux--tabs__nav-link {
+:is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs__nav-link {
   padding-inline: var(--rux-spacing-01);
   justify-content: center;
   text-align: center;
 }
-#scheduler-panel-switch .rux--tabs__nav-item-label-wrapper {
+:is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs__nav-item-label-wrapper {
   justify-content: center;
 }
-#scheduler-panel-switch .rux--tab--list {
+:is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tab--list {
   flex: 1 1 auto;
 }
 /* THE TAB ROW IS THE BOARD'S DAY BAND: the tabs stand clear on the strip's
@@ -451,17 +452,17 @@
    one, both of which Carbon draws as the tab's shadow, and the tab you are
    on wears today's mark, `--scheduler-today-fill`, as the day you are on does.
    Carbon's hover still lights a tab under the pointer. */
-#scheduler-panel-switch .rux--tabs--contained .rux--tabs__nav-item {
+:is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs--contained .rux--tabs__nav-item {
   box-shadow: none;
 }
-#scheduler-panel-switch .rux--tabs--contained .rux--tabs__nav-item:not(.rux--tabs__nav-item--selected, :hover) {
+:is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs--contained .rux--tabs__nav-item:not(.rux--tabs__nav-item--selected, :hover) {
   background-color: transparent;
 }
-#scheduler-panel-switch .rux--tabs--contained .rux--tabs__nav-item.rux--tabs__nav-item--selected {
+:is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs--contained .rux--tabs__nav-item.rux--tabs__nav-item--selected {
   box-shadow: none;
   background-color: var(--scheduler-today-fill);
 }
-#scheduler-panel-switch .rux--tabs--contained .rux--tabs__nav-item--selected .rux--tabs__nav-item-label {
+:is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs--contained .rux--tabs__nav-item--selected .rux--tabs__nav-item-label {
   color: var(--scheduler-today-ink);
 }
 /* The week picker's input is never seen: the week label is its trigger, and
@@ -484,17 +485,17 @@
    with its shadow over the fields' top edge. The strip is the tabs' own
    height, the size class's, and no more, so it stands 2rem as the day band
    beside it does. */
-#scheduler-panel-switch {
+:is(#scheduler-panel-switch, .scheduler-record-switch) {
   --frame-translucent-color: var(--scheduler-band-surface);
 }
-#scheduler-panel-switch .rux--tabs {
+:is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tabs {
   block-size: var(--rux-layout-size-height);
   max-block-size: none;
 }
 /* The band's surface is the row's, behind the tabs and the leg tags, whose
    unselected tabs are clear over it. `:where` keeps it under Design's
    `frame-translucent`, which takes over once the form is scrolled. */
-:where(#scheduler-panel-switch) { background-color: var(--scheduler-band-surface); }
+:where(#scheduler-panel-switch, .scheduler-record-switch) { background-color: var(--scheduler-band-surface); }
 /* The leg tags are Carbon's large selectable tag, filled as Games' Show
    row is: one not pressed stands on Design's translucent layer with no line
    round it, so the band under the tabs shows through; the pressed one is Carbon's, the inverse fill. */
@@ -508,6 +509,21 @@
 #scheduler-panel-body .rux--tab-content {
   padding-block: var(--rux-spacing-05) var(--rux-spacing-07);
 }
+/* A record panel's strip is the editor's too, at the top of what scrolls and
+   across it edge to edge, out of the 16px Carbon pads the sides with; what is
+   under it starts 16px down, as the editor's tab does, the strip shown or
+   not, as a new record's is not. A panel with no tabs, a location's, starts
+   its fields 16px down itself. The strip sticks inside the scroller's
+   padding, so the panel's top keeps none. */
+.scheduler-record .rux--side-panel__inner-content:not(:has(.scheduler-record-switch)) { padding-block-start: var(--rux-spacing-05); }
+.scheduler-record-switch { margin-inline: calc(-1 * var(--rux-spacing-05)); }
+.scheduler-record-switch ~ .rux--tab-content { padding-block-start: var(--rux-spacing-05); }
+/* The driver's photo on their record is square, as an ID card's is, not
+   Carbon's round avatar, initials and picture alike. */
+.scheduler-driver-photo :is(.rux--user-avatar, .rux--user-avatar__photo) { border-radius: 0; }
+/* The record's status stands in the head after its name, as the trip's number
+   does in the editor's. */
+.scheduler-record .rux--side-panel__header > .rux--tag { flex: none; }
 /* The fields and the trip's name stand Carbon's 16px off the panel's edge at
    every width, while the head, the shortcut row, the tabs and the rules
    between sections run edge to edge. */
@@ -776,6 +792,32 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
 .scheduler-records .rux--data-table-content .rux--data-table thead :is(tr, th) { block-size: 2rem; }
 .scheduler-records .rux--data-table-content .rux--data-table th .rux--table-sort__flex { min-block-size: 2rem; }
 .scheduler-records .rux--data-table thead :is(th, .rux--table-sort:not(:hover)) { background-color: transparent; }
+/* On a phone the band has no room for a search field beside the Show choice
+   and New, so the search is Carbon's expandable toolbar
+   search there: its magnifier, a square at the band's height, until it is
+   tapped or holds words, and then a field across the whole band, over the
+   title and the buttons, until it is left empty. The input stays under the
+   magnifier, unseen, so a tap on the magnifier lands in it. Carbon's toolbar
+   content is transformed, so it is the box the open field fills. */
+@media (max-width: 41.98rem) {
+  .scheduler-records .rux--search.rux--toolbar-search-container-persistent:not(:focus-within, :has(.rux--search-input:not(:placeholder-shown))) {
+    flex: none;
+    inline-size: var(--rux-layout-size-height-local);
+  }
+  .scheduler-records .rux--toolbar-search-container-persistent:not(:focus-within, :has(.rux--search-input:not(:placeholder-shown))) .rux--search-input {
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .scheduler-records .rux--toolbar-search-container-persistent .rux--search-magnifier { pointer-events: none; }
+  .scheduler-records .rux--search.rux--toolbar-search-container-persistent:is(:focus-within, :has(.rux--search-input:not(:placeholder-shown))) {
+    position: absolute;
+    inset: 0;
+    /* Above a button's dot, which stands at 1. */
+    z-index: 2;
+    inline-size: auto;
+  }
+}
 /* The record panel is Carbon's md, 30rem, beside the list, so a record's
    tables fit it, and the whole screen below md, where Carbon's fixed panel
    stands over the list. */
@@ -1141,13 +1183,6 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    tip under it through itself and they read as one set wherever they stand. */
 use:is([href="#i-warning--alt--filled"], [href="#i-warning--filled"], [href="#i-checkmark--filled"], [href="#i-error--filled"], [href="#i-unknown--filled"]) { --rux-icon-inner: var(--scheduler-on-warning); }
 
-/* A driver's Trips table stands in the record panel, so its cells sit 8px
-   from each other, with Carbon's 16px left at the table's two edges, and its
-   headings keep to one line; three columns then fit its 30rem. */
-.scheduler-send__list .rux--data-table :is(th, td) { padding-inline: var(--rux-spacing-03); }
-.scheduler-send__list .rux--data-table th { white-space: nowrap; }
-.scheduler-send__list .rux--data-table :is(th, td):first-child { padding-inline-start: var(--rux-spacing-05); }
-.scheduler-send__list .rux--data-table :is(th, td):last-child { padding-inline-end: var(--rux-spacing-05); }
 
 /* Copy for invoice: each group is a structured list of its own, so the field
    names and the copy buttons take one width each, and the values the rest,

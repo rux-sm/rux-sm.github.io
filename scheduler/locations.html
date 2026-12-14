@@ -324,6 +324,9 @@
         <h2 class="rux--side-panel__title-text" id="scheduler-location-h">New location</h2>
       </div>
       <div class="rux--side-panel__decorator-and-close">
+        <!-- This record's changes, on the History page. pair.js sets where it goes,
+             and puts Send to chat after it. -->
+        <a class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" href="history.html" id="scheduler-location-history" aria-label="History" title="History" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-history"/></svg></a>
         <button type="button" class="rux--side-panel__close-button rux--btn rux--btn--primary rux--btn--icon-only rux--btn--md" id="scheduler-location-close" aria-label="Close">
           <svg class="rux--side-panel--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
         </button>
@@ -331,12 +334,6 @@
     </div>
     <div class="rux--side-panel__inner-content rux--side-panel--scrolls rux--layout--size-md">
       <div class="rux--stack-vertical rux--stack-scale-7">
-        <div class="scheduler-pair-title">
-          <!-- This record's changes, on the History page. pair.js sets where it goes. -->
-          <a class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm scheduler-pair-history" href="history.html" id="scheduler-location-history" hidden>History<svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-history"/></svg></a>
-        </div>
-
-
         <div class="rux--stack-vertical rux--stack-scale-7">
         <form class="rux--stack-vertical rux--stack-scale-7" id="scheduler-location-form" novalidate autocomplete="off">
 

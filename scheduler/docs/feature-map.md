@@ -41,8 +41,10 @@ at `?id=`, a blank one at `?new`.
 | Settings | `settings.html` | tabs Rates, Calendar, Trips, Office (QuickBooks, Claude, Open pages) | `quote.js`, `claude-connection.js`, `quickbooks-connection.js` |
 | — | `components.html` | bar and tip samples, by address only | `components.js` |
 
-Every record panel's Close, History, Send to chat, Save and the
-"Someone else changed this" question are `pair.js`. The driver's own
+Every record panel's head is the trip editor's: the name, the status, the
+History and Send to chat icons and Close, over the editor's tab strip. Its
+Close, History, Send to chat, Save and the "Someone else changed this"
+question are `pair.js`. The driver's own
 pages, opened from a driver's Trips tab, are in `../share/`.
 
 ## The board's header and toolbar

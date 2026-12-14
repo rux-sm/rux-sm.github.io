@@ -6077,13 +6077,24 @@ html[data-scheduler-takeover] {
   zoom: 0.8;
   inline-size: min(100%, 24.375rem);
 }
-/* The trips' table scrolls inside itself, sideways on a phone and down past
-   a screen's height, so the message stays in reach. */
+/* A trip's tile: its day and bus with the Show switch at the end, over
+   where, over its status tags, 4px apart as a vehicle's tile's lines are.
+   The list scrolls inside itself past a screen's height, so the message
+   stays in reach. */
 .scheduler-send__list { max-block-size: 28rem; overflow: auto; }
-/* A Trips row's cell holds two lines, its day or seat over the rest, as a
-   Documents row holds its holder over its status. */
-.scheduler-send__cell > :not(:first-child) { margin-block-start: var(--rux-spacing-02); }
-.scheduler-send__cell > span { display: block; }
+.scheduler-send__tile { display: grid; gap: var(--rux-spacing-02); }
+.scheduler-send__line { display: flex; align-items: center; gap: var(--rux-spacing-03); min-inline-size: 0; }
+.scheduler-send__when { flex: 1; min-inline-size: 0; }
+.scheduler-send__show { flex: none; }
+.scheduler-send__tags { margin-block-start: var(--rux-spacing-02); }
+/* Message opens under a rule across the panel, as the trip editor's sections
+   do, 16px over its heading. */
+.scheduler-send__part + .scheduler-send__part::before {
+  content: "";
+  margin-inline: calc(-1 * var(--rux-spacing-05));
+  margin-block-end: var(--rux-spacing-02);
+  border-block-start: 1px solid var(--rux-border-subtle-01);
+}
 .scheduler-send__date { font-weight: 600; white-space: nowrap; }
 .scheduler-send__tags { display: flex; flex-wrap: wrap; gap: var(--rux-spacing-02); }
 .scheduler-send__tags .rux--tag { margin: 0; }
@@ -6110,6 +6121,12 @@ html[data-scheduler-takeover] {
 .scheduler-driver-screen :is(h1, h2, p, address) { margin: 0; overflow-wrap: anywhere; }
 .scheduler-driver-screen address { font-style: normal; }
 /* A screen's heading takes focus when the screen changes, for a screen
+.scheduler-send__seat { color: var(--rux-text-secondary); }
+/* The message starts six lines tall and grows with what it says, so an empty
+   one is no tall box; the rows attribute holds six where a browser cannot. */
+@supports (field-sizing: content) {
+  #scheduler-send-text { field-sizing: content; min-block-size: calc(6lh + 1.375rem); }
+}
    reader; it is not a control, so it draws no ring. */
 .scheduler-driver-screen h1:focus { outline: none; }
 .scheduler-driver-screen .scheduler-driver-back {
@@ -6805,10 +6822,13 @@ html[data-scheduler-takeover] {
   .scheduler-pair-checks { grid-template-columns: minmax(0, 1fr); }
   .scheduler-pair-grid__wide { grid-column: auto; }
 }
-/* The record panel is a phone's width at every size, so its rows are one
-   column too. */
-.scheduler-record :is(.scheduler-pair-grid, .scheduler-pair-checks) { grid-template-columns: minmax(0, 1fr); }
-.scheduler-record .scheduler-pair-grid__wide { grid-column: auto; }
+/* The record panel is 30rem beside the list, so its rows are pairs, as the
+   trip editor's fields are, and a wide field takes its row alone. On a phone
+   it is one column, as every form is. */
+@media (min-width: 42rem) {
+  .scheduler-record :is(.scheduler-pair-grid, .scheduler-pair-checks) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scheduler-record .scheduler-pair-grid__wide { grid-column: 1 / -1; }
+}
 .scheduler-pair-checks > legend { grid-column: 1 / -1; }
 .scheduler-pair-item {
   display: flex;
@@ -7071,6 +7091,18 @@ html[data-scheduler-takeover] {
   gap: var(--rux-spacing-03);
 }
 .scheduler-customers-mark > svg { flex: none; }
+/* On a phone a table's band holds the search's magnifier, Show and New and
+   no title, so the title is read but not shown, as the board's own is. */
+@media (max-width: 41.98rem) {
+  .rux--data-table-container .scheduler-records__title {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
 .scheduler-customers-mark--linked > svg { color: var(--rux-support-success); }
 .scheduler-customers-mark--missing > svg { color: var(--rux-support-warning); }
 /* A phone shows the name and the QuickBooks name; the bill address waits on

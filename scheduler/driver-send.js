@@ -153,27 +153,25 @@
 
   // -- the list -------------------------------------------------------------------------
   const onPageLegs = () => legs.filter(l => onPage.has(l.key));
-  /* A table row a leg, three columns so it fits the record panel: its
-     switch; the trip, its day over where, which opens the trip on the board;
-     and the seat, the bus and role over its tags: the driver's answer and,
-     in red, Not confirmed while
-     the customer has not confirmed the trip, Time off then while time off
-     on the record covers it, and Set Inactive while the record says so. The
-     switch is Carbon's small one, whose check says On; its label is read by
-     a screen reader and hidden, as Carbon's hideLabel hides it. */
+  /* A tile a leg, as the trip editor's Assign tab draws a vehicle: its day,
+     and its bus and the seat's role where it is not the driver's, quieter,
+     with its Show switch at the end; where, which opens the trip on the
+     board; and its status, the tags: the driver's answer and, in red, Not
+     confirmed while the customer has not confirmed the trip, Time off then
+     while time off on the record covers it, and Set Inactive while the record
+     says so. The switch is Carbon's small one, whose check says On; its words
+     are Show, and a screen reader hears which trip it shows. */
   const CHECK = '<svg class="rux--toggle__check" width="6px" height="5px" viewBox="0 0 6 5"><path d="M2.2 2.7L5 0 6 1 2.2 5 0 2.7 1 1.5z"/></svg>';
   function drawList() {
     const list = $('scheduler-send-list');
     list.replaceChildren();
-    $('scheduler-send-table').hidden = !legs.length;
+    list.hidden = !legs.length;
     for (const l of legs) {
       const id = `scheduler-send-${l.key.replace(/[^a-z0-9]/gi, '-')}`;
       const date = messageDate(l.start, l.end);
       const where = clean(l.trip.destination) || 'Trip';
-      const row = el('tr');
-      const cell = (...kids) => { const td = el('td'); td.append(...kids); row.appendChild(td); return td; };
       const on = onPage.has(l.key);
-      const toggle = el('div', 'rux--toggle');
+      const toggle = el('div', 'rux--toggle scheduler-send__show');
       const button = el('button', 'rux--toggle__button');
       Object.assign(button, { id, type: 'button' });
       button.setAttribute('role', 'switch');
@@ -185,15 +183,21 @@
       const look = el('div', 'rux--toggle__appearance rux--toggle__appearance--sm');
       const knob = el('div', on ? 'rux--toggle__switch rux--toggle__switch--checked' : 'rux--toggle__switch');
       knob.innerHTML = CHECK;
-      look.appendChild(knob);
-      label.append(el('span', 'rux--toggle__label-text rux--visually-hidden', `On ${nameOf(driver)}'s page: ${date} · ${where}`), look);
+      // Show stands after the switch, where Carbon puts a switch's state words.
+      look.append(knob, el('span', 'rux--toggle__text', 'Show'));
+      label.append(el('span', 'rux--toggle__label-text rux--visually-hidden', `Show on ${nameOf(driver)}'s page: ${date} · ${where}`), look);
       toggle.append(button, label);
       // Design's form-controls.js flips the switch and says so; the save follows it.
       toggle.addEventListener('rux:toggle', e => switched(l, e.detail.on));
-      cell(toggle);
+
+      const line = el('div', 'scheduler-send__line');
+      const when = el('span', 'scheduler-send__when');
+      when.appendChild(el('span', 'scheduler-send__date', date));
+      const seat = [l.bus && `Bus ${l.bus}`, l.role !== 'driver' && roleLabel(l.role)].filter(Boolean).join(' · ');
+      if (seat) when.appendChild(el('span', 'scheduler-send__seat', ` · ${seat}`));
+      line.append(when, toggle);
       const trip = el('a', 'rux--link', where);
       trip.href = `./?trip=${encodeURIComponent(l.trip.id)}&date=${iso(l.start)}`;
-      cell(el('span', 'scheduler-send__date', date), trip).className = 'scheduler-send__cell';
       const tags = el('div', 'scheduler-send__tags');
       tags.appendChild(tag(...(STATUS_TAGS[statusOf(l)] || STATUS_TAGS.off)));
       if (l.trip.confirmed === false) tags.appendChild(tag('Not confirmed', 'rux--tag--red'));
@@ -201,8 +205,11 @@
       const from = iso(l.start), to = iso(l.end);
       if ((away.off || []).some(w => w.start_date <= to && w.end_date >= from)) tags.appendChild(tag('Time off then', 'rux--tag--red'));
       if (away.inactive) tags.appendChild(tag('Set Inactive', 'rux--tag--red'));
-      cell(el('span', '', `${l.bus || '—'} · ${roleLabel(l.role)}`), tags).className = 'scheduler-send__cell';
-      list.appendChild(row);
+      const tile = el('div', 'rux--tile scheduler-send__tile');
+      tile.append(line, trip, tags);
+      const item = el('li', 'rux--layer-two');
+      item.appendChild(tile);
+      list.appendChild(item);
     }
   }
 

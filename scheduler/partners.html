@@ -325,6 +325,9 @@
         <h2 class="rux--side-panel__title-text" id="scheduler-partner-h">New partner</h2>
       </div>
       <div class="rux--side-panel__decorator-and-close">
+        <!-- This record's changes, on the History page. pair.js sets where it goes,
+             and puts Send to chat after it. -->
+        <a class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" href="history.html" id="scheduler-partner-history" aria-label="History" title="History" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-history"/></svg></a>
         <button type="button" class="rux--side-panel__close-button rux--btn rux--btn--primary rux--btn--icon-only rux--btn--md" id="scheduler-partner-close" aria-label="Close">
           <svg class="rux--side-panel--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
         </button>
@@ -332,17 +335,12 @@
     </div>
     <div class="rux--side-panel__inner-content rux--side-panel--scrolls rux--layout--size-md">
       <div class="rux--stack-vertical rux--stack-scale-7">
-        <div class="scheduler-pair-title">
-          <!-- This record's changes, on the History page. pair.js sets where it goes. -->
-          <a class="rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm scheduler-pair-history" href="history.html" id="scheduler-partner-history" hidden>History<svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-history"/></svg></a>
-        </div>
-
-
-        <!-- The tab strip and its panels are one stack child, as the other
-             page pairs have them. A new partner has no trips or papers, so
-             no strip. -->
+        <!-- The tab strip and its panels are one stack child. The strip is the
+             trip editor's: it stands at the top of what scrolls, and the
+             fields pass under its glass. A new partner has no trips or papers, so no strip. -->
         <div>
-        <div class="rux--tabs" id="scheduler-partner-tabs" hidden>
+        <div class="scheduler-record-switch frame-sticky frame-translucent" id="scheduler-partner-tabs" hidden>
+        <div class="rux--tabs rux--tabs--contained rux--layout--size-sm">
           <button type="button" class="rux--tab--overflow-nav-button rux--tab--overflow-nav-button--previous rux--tab--overflow-nav-button--hidden" aria-hidden="true" tabindex="-1"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-keyboard_arrow_left"/></svg></button>
           <div class="rux--tab--list" role="tablist" aria-label="Partner">
             <button id="scheduler-partner-tab-details" class="rux--tabs__nav-item rux--tabs__nav-link rux--tabs__nav-item--selected" role="tab" type="button" aria-selected="true" aria-controls="scheduler-partner-panel-details" tabindex="0">
@@ -362,6 +360,7 @@
             </button>
           </div>
           <button type="button" class="rux--tab--overflow-nav-button rux--tab--overflow-nav-button--next rux--tab--overflow-nav-button--hidden" aria-hidden="true" tabindex="-1"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-keyboard_arrow_right"/></svg></button>
+        </div>
         </div>
 
         <div class="rux--tab-content" role="tabpanel" id="scheduler-partner-panel-details" aria-labelledby="scheduler-partner-tab-details" tabindex="0">

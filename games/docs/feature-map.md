@@ -66,7 +66,8 @@ game's pane and the bar. Past an area's edge the focus goes to the chosen
 console, the chosen game's cover, the pane's last place or Play. A presses,
 Enter too, and on the chosen game's cover plays it; B closes what is open or
 goes back to that cover; Start plays. A bumper jumps to the area on its
-side and a trigger chooses the console before or after. In a menu, a window or the side panel
+side and a trigger chooses the console before or after. The right stick
+scrolls what the focus is in, faster the further it leans. In a menu, a window or the side panel
 the moves stay inside it until B.
 
 ## The other pages

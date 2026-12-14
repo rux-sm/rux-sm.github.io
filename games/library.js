@@ -38,7 +38,8 @@
    plays too, and a word under the pointer says what letting go will do. A
    controller moves the focus through four areas, the consoles, the wall,
    the game's pane and the bar, A to press, B to go back and Start to play,
-   a bumper to the next area and a trigger to the next console;
+   a bumper to the next area, a trigger to the next console and the right
+   stick to scroll;
    the arrow keys and Enter do the same. Show, over the wall, chooses which of the console's games
    the wall shows, beside their count, and Sort the order they stand in.
 
@@ -3144,6 +3145,26 @@
       return;
     }
     focusFrom(at, move);
+  });
+  // THE RIGHT STICK scrolls what the focus is in: an open menu, window or
+  // side panel, else the area's own scroll, the wall's from the bar or from
+  // nowhere. The focus stays where it is.
+  const scrolls = n => { const y = getComputedStyle(n).overflowY; return (y === 'auto' || y === 'scroll') && n.scrollHeight > n.clientHeight; };
+  function scrollerOf() {
+    const at = document.activeElement;
+    const over = layer();
+    const inside = over?.menu ?? over?.box;
+    const from = inside ? (inside.contains(at) ? at : inside) : areaOf(at) && areaOf(at).name !== 'bar' ? at : null;
+    for (let n = from; n && n !== document.body; n = n.parentElement) {
+      if (scrolls(n)) return n;
+      if (n === inside) break;
+    }
+    if (inside) return [...inside.querySelectorAll('*')].find(scrolls) ?? null;
+    return document.querySelector('.games-games__scroll');
+  }
+  R.onScroll(by => {
+    if (!helper || $('games-padmap-modal')?.classList.contains('is-visible')) return;
+    scrollerOf()?.scrollBy({ top: by, behavior: 'instant' });
   });
   // THE KEYBOARD moves as a controller does wherever the focus is in one of
   // the four areas, and Enter on the chosen game's cover is its next move,

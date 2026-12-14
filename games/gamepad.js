@@ -10,19 +10,33 @@
    right button and B the bottom one; on any other, A is the bottom one.
    Chrome names a controller by its maker's number, Nintendo's 057e. A held
    direction repeats after 400ms, then every 120ms; a button counts once per
-   press. Moves are told only while the page has focus, and not while
-   `R.pauseMoves(true, why)` holds them for any reason. `R.onPad(fn)` hears them.
+   press. The right stick is told as pixels to scroll, each frame it leans.
+   Moves are told only while the page has focus, and not while
+   `R.pauseMoves(true, why)` holds them for any reason. `R.onPad(fn)` hears
+   the moves and `R.onScroll(fn)` the scrolling.
    ========================================================================== */
 (() => {
   'use strict';
 
   const listeners = new Set();
+  const scrollers = new Set();
   const held = {};
   let frame = 0;
+  let before = 0;
 
   function read(now) {
     const pad = [...(navigator.getGamepads?.() ?? [])].find(Boolean);
-    if (!pad) { frame = 0; return; }
+    if (!pad) { frame = 0; before = 0; return; }
+    // The right stick scrolls, faster the further it leans: past a fifth of
+    // its way, up to 1600px a second at its edge, on a curve so a small lean
+    // reads closely.
+    const lean = pad.axes[3] ?? 0;
+    const since = before ? Math.min(now - before, 50) : 0;
+    before = now;
+    if (Math.abs(lean) > 0.2 && since) {
+      const far = (Math.abs(lean) - 0.2) / 0.8;
+      scroll(Math.sign(lean) * far * far * 1.6 * since);
+    }
     const button = i => Boolean(pad.buttons[i]?.pressed);
     const axis = i => pad.axes[i] ?? 0;
     const state = {
@@ -46,9 +60,10 @@
   // holder says why, and moves come back when none holds them.
   const holds = new Set();
   const tell = move => { if (!holds.size && document.hasFocus()) for (const fn of listeners) fn(move); };
+  const scroll = by => { if (!holds.size && document.hasFocus()) for (const fn of scrollers) fn(by); };
   const listen = () => { if (!frame) frame = requestAnimationFrame(read); };
   window.addEventListener('gamepadconnected', listen);
   listen();
 
-  window.Emu = Object.assign(window.Emu || {}, { onPad: fn => { listeners.add(fn); listen(); }, pauseMoves: (on, why = 'press') => { if (on) holds.add(why); else holds.delete(why); } });
+  window.Emu = Object.assign(window.Emu || {}, { onPad: fn => { listeners.add(fn); listen(); }, onScroll: fn => { scrollers.add(fn); listen(); }, pauseMoves: (on, why = 'press') => { if (on) holds.add(why); else holds.delete(why); } });
 })();

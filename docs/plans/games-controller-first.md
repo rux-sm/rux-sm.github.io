@@ -29,6 +29,17 @@ Controllers:
   not answer, and learns the back buttons a model like the 8BitDo copies;
   what it learns is kept in the controller's row in `emu_controllers` as
   `details.buttons`.
+- **A controller is known by its model, so every one of a model shares its
+  set-up,** a second DualSense playing at once as the first does; two of one
+  model take neighbouring players.
+- **Where controllers of different models give Chrome the same model, Set
+  up asks which one is held,** as an 8BitDo Ultimate 2 in Switch mode gives
+  Nintendo's Pro Controller's, and Games tells them apart after by the
+  serial the helper reads, so each keeps its own picture, buttons and name;
+  one with no serial is asked once per Mac.
+- **A controller that gives one model over a cable and another over
+  Bluetooth is one controller,** its two models kept together in its row, so
+  it is set up once.
 - **A controller seen for the first time is added at once** with Games' own
   layouts, its seat saying New, with Set up a press away, so a new
   controller plays before it is set up.
@@ -37,7 +48,9 @@ Controllers:
   same on every console whatever each emulator had: Play writes the
   account's layout for that controller and console, else Games' own, and no
   longer keeps the one a Mac's emulator had, which is why the same
-  controller could differ between consoles today.
+  controller could differ between consoles today. The first Play after this
+  puts Games' layouts over what each emulator has, once, its settings
+  backed up first as every session's are.
 - **A layout is changed only in Games,** the controller's map per console,
   as now; Set up's buttons and the console's layout together are what Play
   writes into each emulator's file, through the writers `games/pads.js` has.
@@ -47,9 +60,10 @@ Leaving a game:
 - **The helper listens to the controllers while a game plays,** through the
   SDL it already loads for `/controllers`, because the page cannot: Chrome
   tells it nothing while the emulator is in front.
-- **Holding the chosen button for one second quits the emulator** the way
-  its own Quit does, so saves are carried up as after any game, and the
-  strip and the hints name it. Which button is the first question.
+- **Holding Select and Start together for one second quits the emulator**
+  the way its own Quit does, so saves are carried up as after any game, and
+  the strip and the hints name it; every controller has both, and Home may
+  be macOS's own.
 
 Battery:
 
@@ -63,22 +77,14 @@ Getting to a game:
   console, newest first, chosen like a playlist and kept by the play times
   the notes already hold.
 - **One Find, for both searching and jumping by letter,** an on-screen
-  keyboard of A to Z and 0 to 9 over the wall, opened from the controller
-  and closed with B: each letter narrows the wall as the header's search
+  keyboard of A to Z and 0 to 9 over the wall, opened by pressing the right
+  stick in, which every controller with a stick has free, and closed with B: each letter narrows the wall as the header's search
   does, and A on a game chooses it. Carbon has no on-screen keyboard, so it
   is Games' own, under `games-`.
 
 ## Questions
 
-- **Which button quits a game?** Holding Home for one second is what most
-  controllers have, but macOS may take Home for itself, which is not known
-  yet; holding Select and Start together works
-  on every controller. Recommended: Select and Start, held one second.
-- **Which button opens Find?** Pressing the right stick in is free on every
-  controller. Recommended: the right stick pressed in.
-- **Should the first Play after this change put Games' layouts over what
-  each emulator has now?** The settings are backed up first, as every
-  session's are. Recommended: yes, once, so every console starts the same.
+None.
 
 ## Tasks
 
@@ -87,11 +93,13 @@ Getting to a game:
       open it.
 - [ ] Set up: press each button in turn, kept as `details.buttons`, and a
       new controller added at once with Games' layouts and a New seat.
+- [ ] Models that share an ID told apart by serial, and a controller's cable
+      and Bluetooth models kept as one.
 - [ ] Play writes the account's layout, else Games' own, for every
       controller and console, in `games/pads.js`'s `beforePlay`, and
       `games/docs/controller-settings.md` says so.
 - [ ] The helper watches the controllers while a game plays and quits the
-      emulator on the chosen hold; a new helper build, installed as
+      emulator on Select and Start held; a new helper build, installed as
       `games/README.md` says.
 - [ ] Each controller's battery in `/controllers`, and the seat's icon.
 - [ ] The Recent row at the head of the consoles.

@@ -7,10 +7,11 @@ type: plan
 ## Goal
 
 The Library's wall can be shown as one row of covers that scrolls sideways,
-and the room it frees under the row holds the connected controllers, each
-drawn big enough that a press lights the very button pressed, as the
-controller's map in `games/library.js`'s `showOriginal` already does, in
-place of the seat's tiny picture that only flashes its border.
+and the room it frees under the row holds a Controllers section: the
+emulated console's controller, big enough that a press lights the very
+button it does there, and a Test button that shows the controller in hand
+lighting each raw press, so rux can see the app reads every input right.
+Both replace the seat's tiny picture that only flashes its border.
 
 ## Decisions
 
@@ -20,15 +21,20 @@ place of the seat's tiny picture that only flashes its border.
   as on the grid, scrolling sideways with scroll snap, the chosen cover
   kept in view; left and right on a controller or the keyboard move along
   it, as `games/library.js`'s `onPad` moves through the grid now.
-- **Under the row stands the Controllers tile:** a panel for each
-  connected controller, side by side, each the console's own controller
-  photo from `games/pads.js`'s `ORIGINALS`, its player and Ready or Needs a
-  fix.
+- **Under the row stands the Controllers section, drawing the emulated
+  controller:** a panel for each connected controller, side by side, each
+  the console's own controller photo from `games/pads.js`'s `ORIGINALS`,
+  its player and Ready or Needs a fix.
 - **A press lights the console's button it does,** through `pads.js`'s
   `lit`, so an Xbox pad's A on the NES lights the NES pad's A, exactly as
   the map modal shows it; every console in `ORIGINALS` has its photo and
   spots already. The watch that lights them is the map modal's, drawn out
   of `showOriginal` into one function both use.
+- **Test, a button in the section, shows the controller in hand:** its
+  drawing from `games/brand/controllers/`, each raw press filling the very
+  button pressed, a pushed stick moving its cap, before any emulator's
+  mapping, so a button the app does not read stays dark. One with no drawing
+  yet shows the plain drawing of `pads.js`'s `draw`.
 - **Each controller rux has is drawn, not photographed:** the 8BitDo
   Ultimate 2, front and back, the 8BitDo Micro and the Xbox Wireless
   Controller, each an SVG in `games/brand/controllers/` named for its model
@@ -62,12 +68,6 @@ place of the seat's tiny picture that only flashes its border.
   Row stay, or does the Library fall back to Grid? Suggested: Row stays,
   the tile under it as wide as the wall.
 
-- **Which controller does the tile draw?** Option A, the one in rux's hand,
-  its pressed button lit and what it does on the console beside it; option
-  B, the console's own, as the map modal does; option C, both, the one in
-  hand large and the console's small beside it. Suggested: A, with B where
-  a controller has no drawing yet.
-
 ## Tasks
 
 - [ ] rux answers the questions and says go.
@@ -75,6 +75,8 @@ place of the seat's tiny picture that only flashes its border.
 - [ ] Draw the press watch out of `showOriginal` into one function, for
       the map modal and the tile.
 - [ ] Add Grid and Row to the wall's head, and draw the row.
-- [ ] Add the Controllers tile under the row, one panel a controller.
+- [ ] Add the Controllers section under the row, the emulated controller
+      lit by each press.
+- [ ] Add Test, the controller in hand lit by each raw press.
 - [ ] Move along the row with a controller and the keyboard.
 - [ ] Update `games/README.md` and `games/docs/feature-map.md`.

@@ -29,6 +29,17 @@ place of the seat's tiny picture that only flashes its border.
   the map modal shows it; every console in `ORIGINALS` has its photo and
   spots already. The watch that lights them is the map modal's, drawn out
   of `showOriginal` into one function both use.
+- **Each controller rux has is drawn, not photographed:** the 8BitDo
+  Ultimate 2, front and back, the 8BitDo Micro and the Xbox Wireless
+  Controller, each an SVG in `games/brand/controllers/` named for its model
+  in `games/pads.js`'s `MODELS`, the Micro and the Xbox pad gaining a model
+  there. A maker's product photo is only a reference, since the site is
+  public.
+- **Every control is its own shape, named by `data-control`** with the
+  names `pads.js` gives them, such as `south`, `zl`, `ls` and `up`, so a
+  press fills and sinks that very button; the drawing has no colour of its
+  own, and `games/app.css` paints it with `--rux-*` tokens, so it follows
+  every theme.
 - **The foot bar keeps its seats** in both views, since they hold Turn on a
   controller and the players' lights; in Row the seat's border flash gives
   way to the tile's lit buttons.
@@ -51,9 +62,16 @@ place of the seat's tiny picture that only flashes its border.
   Row stay, or does the Library fall back to Grid? Suggested: Row stays,
   the tile under it as wide as the wall.
 
+- **Which controller does the tile draw?** Option A, the one in rux's hand,
+  its pressed button lit and what it does on the console beside it; option
+  B, the console's own, as the map modal does; option C, both, the one in
+  hand large and the console's small beside it. Suggested: A, with B where
+  a controller has no drawing yet.
+
 ## Tasks
 
 - [ ] rux answers the questions and says go.
+- [ ] Add the Micro's and the Xbox pad's models to `MODELS`.
 - [ ] Draw the press watch out of `showOriginal` into one function, for
       the map modal and the tile.
 - [ ] Add Grid and Row to the wall's head, and draw the row.

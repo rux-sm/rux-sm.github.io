@@ -931,6 +931,23 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-padmap__body { fill: var(--rux-layer-01); stroke: var(--rux-icon-secondary); stroke-width: 2; }
 .games-padmap__part { fill: var(--rux-layer-02); stroke: var(--rux-icon-primary); stroke-width: 1.5; }
 .games-padmap__part--unused { stroke: var(--rux-border-strong-01); stroke-dasharray: 3 3; }
+/* A controller rux has, drawn in brand/controllers/ with no colour of its own: each
+   control named by data-control, a held one filled and sunk, a pushed stick moved. */
+.games-pad { display: block; inline-size: 100%; block-size: auto; overflow: visible; }
+.games-pad__body { fill: var(--rux-layer-02); stroke: var(--rux-border-strong-01); stroke-width: 2; }
+.games-pad__detail { fill: none; stroke: var(--rux-border-subtle-01); stroke-width: 2; }
+.games-pad__well { fill: var(--rux-layer-01); stroke: var(--rux-border-subtle-01); stroke-width: 2; }
+.games-pad__light { fill: var(--rux-icon-secondary); }
+.games-pad__key > :is(circle, rect, path):not(.games-pad__glyph, .games-pad__grip), .games-pad__hub { fill: var(--rux-layer-accent-01); stroke: var(--rux-border-strong-01); stroke-width: 2; }
+.games-pad__grip { fill: none; stroke: var(--rux-border-subtle-01); stroke-width: 2; }
+.games-pad__glyph { fill: none; stroke: var(--rux-icon-primary); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.games-pad__mark { fill: var(--rux-text-secondary); font-weight: 600; font-size: 16px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.games-pad__key { transform-box: fill-box; transform-origin: center; transition: transform 70ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.games-pad__key.is-down { transform: scale(.9); }
+.games-pad__key.is-down > :is(circle, rect, path):not(.games-pad__glyph, .games-pad__grip) { fill: var(--rux-interactive); stroke: var(--rux-interactive); }
+.games-pad__key.is-down > .games-pad__glyph { stroke: var(--rux-icon-on-color); }
+.games-pad__key.is-down > .games-pad__mark { fill: var(--rux-text-on-color); }
+@media (prefers-reduced-motion: reduce) { .games-pad__key { transition: none; } }
 .games-padmap__glyph, .games-padmap__chip-text { fill: var(--rux-text-secondary); font-size: 10px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
 .games-padmap__symbol { fill: none; stroke: var(--rux-text-secondary); stroke-width: 1.5; stroke-linecap: round; }
 .games-padmap__lead { fill: none; stroke: var(--rux-border-strong-01); stroke-width: 1; }

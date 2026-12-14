@@ -30,15 +30,15 @@
 
    Save says which card the game will play, from carry.js; its list is the
    game's cards and Start a new save where the console's cards can move.
-   Controllers says each controller connected, as Chrome's Gamepad
+   The bar's seats say each controller connected, as Chrome's Gamepad
    API has it, and where its buttons are set.
 
    Play, the one way a game starts, lifts its cover into its tile as it
    starts. A cover dragged onto its console
    plays too, and a word under the pointer says what letting go will do. A
-   controller moves over the consoles and the covers, A to choose and then to
-   play, B to close what is open; the arrow keys and Enter do the same over
-   the covers. Show, over the wall, chooses which of the console's games
+   controller moves the focus through four areas, the consoles, the wall,
+   the game's pane and the bar, A to press, B to go back and Start to play;
+   the arrow keys and Enter do the same. Show, over the wall, chooses which of the console's games
    the wall shows, beside their count, and Sort the order they stand in.
 
    ?game=<system>/<title>, from Search, chooses that game; with &details,
@@ -2984,47 +2984,129 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && panelOpen()) { e.stopImmediatePropagation(); closeGame(); } }, true);
   $('games-panel-close').addEventListener('click', e => { e.stopImmediatePropagation(); closeGame(); }, true);
 
-  // A CONTROLLER moves the focus over the consoles and the covers to the
-  // nearest one that way. A presses it, and a cover already chosen is played
-  // or downloaded; B closes what is open. The first move only finds the place.
-  // While a controller's map is open its presses light the console's own
-  // controller instead, so they move and close nothing.
-  R.onPad(move => {
-    if (!helper || !game || $('games-padmap-modal')?.classList.contains('is-visible')) return;
-    const at = document.activeElement;
-    if (move === 'b') { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return; }
-    if (panelOpen() || document.querySelector('.rux--modal.is-visible')) { if (move === 'a' && at?.matches('button')) at.click(); return; }
-    const places = '#games-picker .games-picker__console, #games-lists .games-list, #games-games .games-cover';
-    if (!at?.matches(places)) { (coverOf(game) ?? $('games-games').querySelector('.games-cover'))?.focus(); return; }
-    if (move === 'a') { if (at.dataset.game === keyOf(game)) $('games-chosen-go').click(); else at.click(); return; }
-    step(at, move, places);
-  });
-  // The focus goes from one place to the nearest that way, among `places`.
-  function step(at, move, places) {
+  // A CONTROLLER MOVES THE FOCUS in four areas, the keyboard's arrows
+  // too: the consoles and playlists, the wall with its head, the game's pane,
+  // and the bar. A move goes to the nearest place that way in the same area;
+  // past an area's edge it goes to the next area's own place: the chosen
+  // console or playlist, the chosen game's cover, where the focus last was in
+  // the game's pane, and Play. Left and right cross the three panes, down
+  // goes to the bar from any of them, and up from the bar to the wall. The
+  // focus ring always shows, as Chrome shows it for the keyboard.
+  const AREAS = [
+    { name: 'picker', places: '#games-picker button', own: () => $('games-picker').querySelector('button[aria-pressed="true"]') },
+    { name: 'wall', places: '#games-games button', own: () => coverOf(game) ?? $('games-games').querySelector('.games-cover') },
+    { name: 'pane', places: '#games-game button', own: area => (last.pane && shown(last.pane) ? last.pane : placesIn(area)[0]) },
+    { name: 'bar', places: '#games-foot button', own: () => $('games-chosen-go') },
+  ];
+  const last = {};
+  const shown = n => n.isConnected && n.getClientRects().length > 0 && !n.disabled && !n.closest('[hidden], [inert]');
+  const placesIn = area => [...document.querySelectorAll(area.places)].filter(shown);
+  const areaOf = n => n && AREAS.find(a => n.matches(a.places));
+  document.addEventListener('focusin', e => { const a = areaOf(e.target); if (a) last[a.name] = e.target; });
+  // The focus put somewhere, its ring showing and the place scrolled into view.
+  // Chrome ignores a focus on the place that already has it, so that one is
+  // let go first, for its ring to show.
+  function land(n) {
+    if (!n) return null;
+    if (document.activeElement === n && !n.matches(':focus-visible')) n.blur();
+    n.focus({ focusVisible: true, preventScroll: true });
+    n.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    return n;
+  }
+  // The next area past an edge, or null where there is none that way.
+  function across(area, move) {
+    const panes = AREAS.slice(0, 3).filter(a => placesIn(a).length);
+    if (area.name === 'bar') return move === 'up' ? AREAS[1] : null;
+    if (move === 'down') return AREAS[3];
+    if (move === 'up') return null;
+    const i = panes.indexOf(area) + (move === 'left' ? -1 : 1);
+    return panes[i] ?? null;
+  }
+  function focusFrom(at, move) {
+    const area = areaOf(at);
+    if (!area) return land(AREAS[1].own());
+    const near = nearest(at, move, placesIn(area));
+    if (near) return land(near);
+    const next = across(area, move);
+    return next ? land(next.own(next) ?? placesIn(next)[0]) : null;
+  }
+  // The nearest of `places` from `at` in the way of `move`: left and right
+  // keep to its row.
+  function nearest(at, move, places) {
     const middle = n => { const r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
     const [x, y] = middle(at);
     const [dx, dy] = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[move];
     let best = null, least = Infinity;
-    for (const n of document.querySelectorAll(places)) {
+    for (const n of places) {
       const [nx, ny] = middle(n);
       const along = (nx - x) * dx + (ny - y) * dy;
-      const across = Math.abs((nx - x) * dy) + Math.abs((ny - y) * dx);
-      if (n === at || along < 8 || (dx && across > 40)) continue;
-      const far = along + 2 * across;
+      const side = Math.abs((nx - x) * dy) + Math.abs((ny - y) * dx);
+      if (n === at || along < 8 || (dx && side > 40)) continue;
+      const far = along + 2 * side;
       if (far < least) { least = far; best = n; }
     }
-    best?.focus();
-    best?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     return best;
   }
-  // THE KEYBOARD moves over the covers as a controller does: an arrow takes
-  // the focus to the nearest cover that way, Enter chooses it, and Enter on
-  // the chosen game is its next move, Play or Download.
-  $('games-games').addEventListener('keydown', e => {
-    const at = e.target.closest?.('.games-cover');
-    if (!at || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  // What is open over the page and takes the moves: a menu, which Carbon's
+  // own keys move through; a window; or the side panel. Null for the page.
+  function layer() {
+    const menu = document.querySelector('.rux--menu.rux--menu--open');
+    if (menu) return { menu };
+    const box = document.querySelector('.rux--modal.is-visible [role="dialog"]') ?? (panelOpen() ? $('games-panel') : null);
+    return box ? { box } : null;
+  }
+  const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+  const press = n => { if (n?.matches('button, a[href], input[type="checkbox"], input[type="radio"], [role^="menuitem"]')) n.click(); };
+  // A presses what has the focus, and on the chosen game's cover plays it;
+  // B goes back, closing what is open, Saves' view too, or else to the
+  // chosen game's cover;
+  // Start plays the chosen game. In a menu the moves are its own keys; in a
+  // window or the side panel they go between its places, and stay there
+  // until B. The first move only shows where the focus is. While a
+  // controller's map is open its presses light the console's own controller
+  // instead, so they move and close nothing.
+  R.onPad(move => {
+    if (!helper || !game || $('games-padmap-modal')?.classList.contains('is-visible')) return;
+    const at = document.activeElement;
+    const over = layer();
+    if (over?.menu) {
+      const key = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', b: 'Escape' }[move];
+      if (move === 'a') press(at);
+      else if (key) (over.menu.contains(at) ? at : over.menu).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      return;
+    }
+    // What B closed gives the focus back, its ring showing.
+    if (move === 'b' && over) {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      requestAnimationFrame(() => { const back = document.activeElement; if (back && back !== document.body) land(back); });
+      return;
+    }
+    if (over) {
+      const places = [...over.box.querySelectorAll(FOCUSABLE)].filter(shown);
+      if (!over.box.contains(at) || at === over.box) { land(places[0]); return; }
+      if (!at.matches(':focus-visible')) { land(at); return; }
+      if (move === 'a') press(at);
+      else if (move !== 'start') land(nearest(at, move, places));
+      return;
+    }
+    if (move === 'start') { if (!$('games-chosen-go').disabled) $('games-chosen-go').click(); return; }
+    if (!areaOf(at) || !at.matches(':focus-visible')) { land(areaOf(at) ? at : AREAS[1].own()); return; }
+    if (move === 'b') { if (view) { showView(null); land($('games-save-go')); } else land(AREAS[1].own()); return; }
+    if (move === 'a') {
+      if (at.dataset.game && at.dataset.game === keyOf(game)) { if (!$('games-chosen-go').disabled) $('games-chosen-go').click(); }
+      else at.click();
+      return;
+    }
+    focusFrom(at, move);
+  });
+  // THE KEYBOARD moves as a controller does wherever the focus is in one of
+  // the four areas, and Enter on the chosen game's cover is its next move,
+  // Play or Download.
+  document.addEventListener('keydown', e => {
     const move = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[e.key];
-    if (move) { e.preventDefault(); step(at, move, '#games-games .games-cover'); return; }
+    const at = e.target;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || layer() || !areaOf(at)) return;
+    if (move) { e.preventDefault(); focusFrom(at, move); return; }
     if (e.key === 'Enter' && helper && game && at.dataset.game === keyOf(game) && !$('games-chosen-go').disabled) { e.preventDefault(); $('games-chosen-go').click(); }
   });
 

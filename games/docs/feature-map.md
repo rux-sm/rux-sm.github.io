@@ -60,8 +60,13 @@ games (⌘K) on every page.
 | Side panel | a cover without a helper, More, About this copy, or `?game=&details` | Your notes are the owner's | `game-panel.js` |
 | Starting checklist | after Play: controllers, saves, setup, opening | the helper | `library.js`, `this-mac.js` |
 
-Arrow keys move over the covers and Enter plays; a gamepad's stick and A
-do the same while a game is chosen and the helper runs.
+A controller, while the helper runs, and the arrow keys move the focus,
+its ring always showing, through four areas: the consoles, the wall, the
+game's pane and the bar. Past an area's edge the focus goes to the chosen
+console, the chosen game's cover, the pane's last place or Play. A presses,
+Enter too, and on the chosen game's cover plays it; B closes what is open or
+goes back to that cover; Start plays. In a menu, a window or the side panel
+the moves stay inside it until B.
 
 ## The other pages
 

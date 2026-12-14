@@ -49,11 +49,13 @@ let w;
 
 w = await world({ files: { 'config.ini': mgba(CABLE, 1, 0) } });
 await w.pads.beforePlay('gba', w.helper, null);
-check('a layout this Mac has is kept with the account where it keeps none', JSON.stringify(w.row().details.layouts?.gb) === JSON.stringify(SWAPPED) && !w.written.length);
+const own = await w.pads.read('gba', w.helper, 'nintendo');
+check('where the account keeps no layout, Games\' own is written over this Mac\'s, and nothing is kept', w.written.join() === 'config.ini'
+  && !w.row().details.layouts && Object.entries(OWN).every(([k, c]) => own.players[0].map[c]?.split(' · ').includes(k)));
 
-w = await world({ files: { 'config.ini': mgba(CABLE, 1, 0) }, owner: false });
+w = await world({ files: { 'config.ini': mgba(CABLE, 0, 1) }, owner: false });
 await w.pads.beforePlay('gba', w.helper, null);
-check('a member\'s play keeps no layout with the owner\'s controller', !w.row().details.layouts && !w.written.length);
+check('nothing is written where this Mac already has Games\' own layout', !w.written.length && !w.row().details.layouts);
 
 w = await world({ files: { 'config.ini': mgba(CABLE, 0, 1) }, layouts: { gb: SWAPPED } });
 await w.pads.beforePlay('gba', w.helper, null);

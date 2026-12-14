@@ -1012,8 +1012,10 @@
   // `handOut` gives it, with the layout the account keeps for it on this
   // console, whichever player that is: a player bound to another
   // controller, or with other buttons, is set up again. Where the account
-  // keeps no layout yet, the one this Mac has for a bound player is kept,
-  // so it reaches the next Mac. Mesen 2 and PCSX2 count controllers in an order SDL itself does
+  // keeps no layout for it, Games' own for the console is written, so every
+  // controller plays every console the same way on every Mac, whatever an
+  // emulator had before; the session's settings backup keeps what it had.
+  // Mesen 2 and PCSX2 count controllers in an order SDL itself does
   // not keep from one start to the next, and DuckStation counts one with no
   // serial so, so there only the buttons are set and each player stays
   // bound by place. Gopher64 also binds by SDL path, which changes each
@@ -1046,21 +1048,16 @@
   // The account's row for a connected controller, by its maker and product.
   const keptRow = async c => (await (R.data?.controllers?.() ?? Promise.resolve([])).catch(() => []))
     .find(row => row.id === `${c.vendor}:${c.product}`) ?? null;
-  // A layout kept with the account for a controller's row.
-  async function keepLayout(row, system, layout) {
-    const details = { ...row.details, layouts: { ...row.details?.layouts, [keptAs(system)]: layout } };
-    await R.data.setController(row.id, row.name, details);
-    row.details = details;
-  }
   // A player set up now for controller `c`, a helper report entry with its
   // family, in the chosen console's emulator: with `layout`, else the one the
-  // account keeps for the controller, else the buttons the controller has
-  // where the emulator names it, or, in one that counts by place, the
-  // buttons that player has. Throws what stops it; { open } where only the
-  // emulator itself can bind it.
+  // account keeps for the controller, else Games' own for the console, else,
+  // on a console Games has none for, the buttons the controller has where
+  // the emulator names it, or, in one that counts by place, the buttons that
+  // player has. Throws what stops it; { open } where only the emulator
+  // itself can bind it.
   async function fix(system, helper, player, c, layout) {
     const emulator = await emulatorFor(system);
-    let wanted = layout ?? (await keptRow(c))?.details?.layouts?.[keptAs(system)];
+    let wanted = layout ?? (await keptRow(c))?.details?.layouts?.[keptAs(system)] ?? LAYOUTS[system];
     if (!wanted) {
       const now = await read(system, helper, c.family);
       const was = byPlace(emulator, [c]) ? now.players.find(x => x.player === player) : now.players.find(x => bindsTo(x.bound, c, -1));
@@ -1140,9 +1137,7 @@
         const x = now.players.find(x => x.player === p);
         const bound = Boolean(x?.bound) && (ordered || bindsTo(x.bound, c, -1));
         const here = bound ? layoutFrom(system, x.map) : undefined;
-        const wanted = row?.details?.layouts?.[keptAs(system)];
-        // A layout is kept with the controller's row only by the owner, whose row it is.
-        if (!wanted && here && row && R.data?.setController && await R.data.owner()) await keepLayout(row, system, here);
+        const wanted = row?.details?.layouts?.[keptAs(system)] ?? LAYOUTS[system];
         if (wanted ? !(here && sameLayout(system, here, wanted)) : !bound && !ordered) await fix(system, helper, p, { family, ...c }, wanted);
       }
     }

@@ -95,9 +95,6 @@ None.
       new controller added at once with Games' layouts and a New seat.
 - [ ] Models that share an ID told apart by serial, and a controller's cable
       and Bluetooth models kept as one.
-- [ ] Play writes the account's layout, else Games' own, for every
-      controller and console, in `games/pads.js`'s `beforePlay`, and
-      `games/docs/controller-settings.md` says so.
 - [ ] The helper watches the controllers while a game plays and quits the
       emulator on Select and Start held; a new helper build, installed as
       `games/README.md` says.

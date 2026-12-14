@@ -94,8 +94,8 @@ One rule for every emulator:
   Each controller keeps one layout per console in `emu_controllers`, which
   the controller map writes and Play writes into the emulator before each
   game, with the ID the controller has on that Mac, so the same layout
-  plays by cable and by Bluetooth; where the account keeps none yet, Play
-  keeps this Mac's. A layout changed in the emulator's own window is put
+  plays by cable and by Bluetooth; where the account keeps none, Play
+  writes Games' own layout for the console. A layout changed in the emulator's own window is put
   back at the next Play, so the map is the one place to set it.
   `games/pads.js` reads and writes each emulator's files, which
   `games/docs/controller-settings.md` lists.

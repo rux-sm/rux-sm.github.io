@@ -63,11 +63,13 @@
 .paint-settings { display: grid; gap: 1.5rem; align-content: start; padding-block-end: 1rem; }
 @media (min-width: 66rem) {
   .paint-editor {
-    grid-template-columns: minmax(0, 1fr) 19rem;
+    grid-template-columns: max-content minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
-    grid-template-areas: "bar bar" "stage side";
+    grid-template-areas: "bar bar" "side stage";
     column-gap: 1rem; row-gap: 1.5rem;
   }
+  /* The settings take the palette card's width rather than set it. */
+  .paint-settings { contain: inline-size; }
   .paint-bar--editor { grid-area: bar; }
   .paint-stage { grid-area: stage; }
   .paint-side { grid-area: side; grid-template-rows: auto auto; align-self: stretch; }
@@ -75,12 +77,11 @@
 
 /* THE STAGE holds the canvas at a whole zoom, centred, and scrolls when the
    zoom is larger than it; app.js fits the zoom to its size. */
-.paint-stage {
-  display: grid; place-items: center; overflow: auto; padding: .25rem;
-  min-block-size: 0;
-  background: var(--rux-layer-01);
-}
-@media (min-width: 66rem) { .paint-stage { padding: 1rem; } }
+.paint-stage { display: grid; place-items: center; overflow: auto; min-block-size: 0; }
+/* THE TWO CARDS, the stage and the palette, on the layer, 4px in on a
+   phone and 16px from 66rem. */
+.paint-stage, .paint-colours { padding: .25rem; background: var(--rux-layer-01); }
+@media (min-width: 66rem) { .paint-stage, .paint-colours { padding: 1rem; } }
 /* The canvas's own colours, which app.js reads to draw: the checks of a
    clear pixel, the grid, the mirror's axis and the pixel under the pointer. */
 .paint-canvas {
@@ -95,25 +96,35 @@
 .paint-canvas:focus { outline: none; }
 .paint-canvas:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: 2px; }
 
-/* THE COLOURS. From 66rem each ramp is a row of 28px swatches, and a ramp
-   starts --paint-indent swatches in, which app.js sets. Under 66rem the
-   long ramp, the greys, is a row across the top and every other ramp a
-   column under it; the columns share the width up to 32px, and every
-   swatch is square. There the swatch shows which colour is chosen, so the
-   heading and the chosen colour step aside. */
+/* THE COLOURS, packed as Aseprite packs its palette: the swatches touch,
+   and the chosen one's ring stands over its neighbours. From 66rem each
+   ramp is a row of 28px swatches, --paint-across of them wide, which
+   app.js sets to the length of every ramp but the long one; the long ramp,
+   the greys, keeps that width by putting its ends, black and white, on a
+   row of their own above it. Under 66rem the long ramp is a row across the
+   top in its own order and every other ramp a column under it; the columns
+   share the width up to 32px, and every swatch is square. There the swatch
+   shows which colour is chosen, so the heading and the chosen colour step
+   aside. */
 .paint-current { display: flex; align-items: center; gap: .75rem; }
-.paint-ramps { display: grid; gap: 2px; }
-.paint-ramp { display: flex; flex-wrap: wrap; gap: 2px; padding-inline-start: calc(var(--paint-indent, 0) * (1.75rem + 2px)); }
+.paint-ramps { display: grid; }
+.paint-ramp { display: flex; }
+@media (min-width: 66rem) {
+  .paint-ramp--long { flex-wrap: wrap; inline-size: calc(var(--paint-across, 8) * 1.75rem); }
+  .paint-ramp--long > :first-child { order: -3; }
+  .paint-ramp--long > :last-child { order: -2; }
+  .paint-ramp--long::before { content: ""; order: -1; flex-basis: 100%; }
+}
 @media (max-width: 65.98rem) {
   .paint-colours__head { display: none; }
   .paint-ramps { grid-template-columns: repeat(var(--paint-columns, 1), minmax(0, 2rem)); container-type: inline-size; }
-  .paint-ramps .paint-ramp { flex-direction: column; flex-wrap: nowrap; padding-inline-start: 0; }
+  .paint-ramps .paint-ramp { flex-direction: column; }
   .paint-ramps .paint-swatch { inline-size: 100%; block-size: auto; aspect-ratio: 1; }
   /* The long ramp is a row across the top, its swatches as high as a column's are wide. */
   .paint-ramps .paint-ramp--long { grid-column: 1 / -1; flex-direction: row; }
   .paint-ramps .paint-ramp--long .paint-swatch {
     flex: 1 1 0; aspect-ratio: auto;
-    block-size: min(2rem, calc((100cqi - (var(--paint-columns, 1) - 1) * 2px) / var(--paint-columns, 1)));
+    block-size: min(2rem, calc(100cqi / var(--paint-columns, 1)));
   }
 }
 .paint-swatch {

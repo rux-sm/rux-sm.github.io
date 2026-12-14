@@ -510,17 +510,18 @@
   }
   function drawSwatches() {
     const box = $('paint-ramps');
-    // A ramp shorter than the widest stands in its middle, so Paint's eight
-    // tones sit under the eight greys between black and white.
+    // A ramp longer than the rest, Paint's greys, is the long one: on a wide
+    // screen it keeps the others' width, --paint-across, by putting its ends
+    // on a row of their own; on a phone it is a row across the top and the
+    // others are columns under it, as many as --paint-columns.
     const widest = Math.max(...pal.ramps.map(r => r.colours.length));
-    // On a phone a ramp longer than the rest, Paint's greys, is a row across
-    // the top and the others are columns under it, as many as --paint-columns.
     const long = r => r.colours.length === widest && pal.ramps.some(o => o.colours.length < widest);
-    box.style.setProperty('--paint-columns', String(pal.ramps.filter(r => !long(r)).length));
+    const rest = pal.ramps.filter(r => !long(r));
+    box.style.setProperty('--paint-columns', String(rest.length));
+    box.style.setProperty('--paint-across', String(Math.max(...rest.map(r => r.colours.length))));
     box.replaceChildren(...pal.ramps.map(r => {
       const row = document.createElement('div');
       row.className = long(r) ? 'paint-ramp paint-ramp--long' : 'paint-ramp';
-      row.style.setProperty('--paint-indent', String(Math.floor((widest - r.colours.length) / 2)));
       row.setAttribute('role', 'group');
       row.setAttribute('aria-label', r.name);
       row.append(...r.colours.map(c => swatch(c.n, c.label)));

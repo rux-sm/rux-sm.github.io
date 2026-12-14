@@ -14,8 +14,10 @@ New drawing tile, then a tile for every drawing in the library, then the
 elements of an app that show one. A tile opens the
 editor, which is one screen high so the page never scrolls: the tools
 across the top, with Gallery to go back, the drawing on a stage at a whole
-zoom, and beside it a column that scrolls on its own, the palette over the
-settings: any colour, which palette, and the drawing's size, name and Size.
+zoom, and left of it a column that scrolls on its own: the palette in a
+card like the drawing's, its swatches touching, each ramp a row of eight
+with black and white on a row above the greys, and under it the settings:
+any colour, which palette, and the drawing's size, name and Size.
 On a narrow screen that column is under the drawing, as high as the
 palette, with the settings a scroll below it. On a phone the bar is two
 rows, the palette's greys are a row and every other ramp a column below,

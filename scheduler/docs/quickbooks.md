@@ -24,6 +24,10 @@ goes into a copy of the company file restored under another name.
    adds a new customer. One whose invoices no trip matched gets none; type
    it in the QuickBooks name field on its Customers page, exactly as
    QuickBooks spells it.
+3. In QuickBooks, save the Customer Contact List as Excel and choose it under
+   QuickBooks' customers. The Customers page then marks yellow each
+   QuickBooks name the list does not hold; add that customer in QuickBooks,
+   or correct the name, and choose the list again.
 
 ## Sending trips to the list
 

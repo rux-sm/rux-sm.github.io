@@ -1,8 +1,9 @@
 /* ==========================================================================
    customers.js — THE CUSTOMERS PAGE
    --------------------------------------------------------------------------
-   customers.html lists every customer by name, bill address and QuickBooks
-   name, each district followed by its schools. customers.html?id=<customer
+   customers.html lists every customer by name, what it is part of, bill
+   address and QuickBooks name, each district followed by its schools, and
+   Export saves the list shown as a CSV file. customers.html?id=<customer
    id> opens one in the record panel beside the list and customers.html?new
    a new one. They read and write `customers`.
 
@@ -70,15 +71,28 @@
   };
 
   /* ══ The list ═══════════════════════════════════════════════════════════
-     Name, bill address and QuickBooks name, what an invoice needs, so a gap
-     in either of the last two shows at a glance. A district's row opens onto
+     Name, what it is part of, bill address and QuickBooks name, what an
+     invoice needs, so a gap in either of the last two shows at a glance; a
+     QuickBooks name is marked green, yellow when QuickBooks' customer list
+     does not hold it, and red when there is none. A district's row opens onto
      its schools, which follow it, A to Z, a step in. */
   let customers = [];
   let places = new Map();   // location id → location
   let people = new Map();   // customer id → contacts
   const opened = new Set(); // the districts opened, kept while the list is not narrowed
 
+  // QuickBooks' customers, by name folded, from the Customer Contact List the
+  // QuickBooks page keeps; null when none is kept, and then a QuickBooks name
+  // is taken as QuickBooks' own.
+  let quickBooks = null;
+  let byId = new Map();     // customer id → customer, for Part of
+  let shownRows = [];       // the customers the list shows, in its order, for Export
+
   const pickupOf = c => places.get(c.usual_location_id) || null;
+  const partOf = c => (c.part_of_id && c.part_of_id !== c.id ? byId.get(c.part_of_id) || null : null);
+  /* Whether an invoice can go to it under its QuickBooks name: none typed,
+     one QuickBooks' list does not hold, or one it does. */
+  const qbState = c => (!c.qb_name ? 'none' : quickBooks && !quickBooks.has(folded(c.qb_name)) ? 'missing' : 'linked');
   const peopleOf = c => people.get(c.id) || [];
   const byName = (a, b) => folded(a.name).localeCompare(folded(b.name));
   // Where the invoice goes, on one line: the bill-to, else the usual pickup's
@@ -88,7 +102,7 @@
   // The Show choices: everyone, or those an invoice cannot yet go to.
   const SHOW = {
     all: () => true,
-    qb: c => !c.qb_name,
+    qb: c => qbState(c) !== 'linked',
     bill: c => !billOf(c),
   };
   const EMPTY = { all: 'No customers yet.', qb: 'Every customer is in QuickBooks.', bill: 'Every customer has a bill address.' };
@@ -128,6 +142,8 @@
     cell.appendChild(lines);
     who.appendChild(cell);
 
+    const part = el('td', null, partOf(c)?.name || '');
+
     const bill = el('td');
     const address = billOf(c);
     if (address) bill.textContent = address;
@@ -137,16 +153,18 @@
       bill.appendChild(missing);
     }
 
+    // Green, a name QuickBooks holds; yellow, one its list does not; red, none.
     const qb = el('td');
-    if (c.qb_name) {
-      const linked = el('span', 'scheduler-customers-mark scheduler-customers-mark--linked');
-      linked.append(svgUse('#m-check_circle-fill', '16', '0 0 32 32'), el('span', null, c.qb_name));
-      qb.appendChild(linked);
-    } else {
-      qb.appendChild(el('span', 'scheduler-pair-note', 'Not in QuickBooks'));
-    }
+    const state = qbState(c);
+    const mark = el('span', `scheduler-customers-mark scheduler-customers-mark--${state === 'linked' ? 'linked' : state === 'missing' ? 'missing' : 'none'}`);
+    const words = el('span', 'scheduler-pair-cell__lines');
+    if (state === 'none') words.appendChild(el('span', null, 'No QuickBooks name'));
+    else words.appendChild(el('span', null, c.qb_name));
+    if (state === 'missing') words.appendChild(el('span', 'scheduler-pair-cell__detail', "Not in QuickBooks' customer list"));
+    mark.append(svgUse(state === 'linked' ? '#m-check_circle-fill' : state === 'missing' ? '#m-warning' : '#m-error-fill', '16', '0 0 32 32'), words);
+    qb.appendChild(mark);
 
-    tr.append(expand, who, bill, qb);
+    tr.append(expand, who, part, bill, qb);
     return tr;
   }
 
@@ -182,12 +200,14 @@
     const shown = groups.reduce((n, g) => n + (g.own ? 1 : 0) + g.schools.length, 0);
     view.count(shown, counts[filter]);
 
+    shownRows = groups.flatMap(({ d, own, schools }) => [...(own ? [d] : []), ...schools]);
+
     const body = $('scheduler-customers-rows');
     body.replaceChildren();
     if (!groups.length) {
       const tr = el('tr');
       const td = el('td', null, query ? `No customers match “${query}”.` : EMPTY[filter]);
-      td.colSpan = 4;
+      td.colSpan = 5;
       tr.appendChild(td);
       body.appendChild(tr);
       return;
@@ -221,6 +241,22 @@
   // Search and a row's click, which opens its customer.
   const view = pair.table({ draw: drawList });
 
+  /* Export: the customers shown, after search and Show, a district's schools
+     after it whether open or not, as a CSV file Excel opens. The byte-order
+     mark keeps an ñ an ñ there. */
+  const csvCell = v => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+  $('scheduler-customers-export')?.addEventListener('click', () => {
+    const QB = { linked: 'Yes', missing: "Not in QuickBooks' list", none: 'No QuickBooks name' };
+    const lines = [['Name', 'Part of', 'Bill address', 'QuickBooks name', 'In QuickBooks'],
+      ...shownRows.map(c => [c.name, partOf(c)?.name || '', billOf(c), c.qb_name || '', QB[qbState(c)]])];
+    const text = '﻿' + lines.map(r => r.map(v => csvCell(String(v ?? ''))).join(',')).join('\r\n') + '\r\n';
+    const a = el('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+    a.download = `customers_${new Date().toLocaleDateString('en-CA')}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 0);
+  });
+
   // The Show choice picks which customers the table holds.
   $('scheduler-customers-filter')?.addEventListener('change', e => {
     filter = e.target.value;
@@ -234,13 +270,16 @@
       readContacts().catch(() => new Map()),
       // The office's needs and bus types, for a customer's usual ones. A
       // refused read keeps the lists the pages start with.
-      client.from('settings').select('key,value').in('key', ['requirements-v1', 'vehicle-types-v1']).then(r => {
+      client.from('settings').select('key,value').in('key', ['requirements-v1', 'vehicle-types-v1', 'quickbooks-customers-v1']).then(r => {
         const byKey = new Map((r.data || []).map(row => [row.key, row.value]));
         Facts.setRequirementList(byKey.get('requirements-v1'));
         Vehicles.set(byKey.get('vehicle-types-v1'));
+        const names = byKey.get('quickbooks-customers-v1')?.names;
+        quickBooks = Array.isArray(names) && names.length ? new Set(names.map(folded)) : null;
       }, () => {}),
     ]);
     customers = rows;
+    byId = new Map(rows.map(c => [c.id, c]));
     places = new Map(locs.map(l => [l.id, l]));
     people = ppl;
   }

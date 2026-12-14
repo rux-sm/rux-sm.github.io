@@ -6115,6 +6115,12 @@ html[data-scheduler-takeover] {
   border-block-start: 1px solid var(--rux-border-subtle-01);
 }
 .scheduler-send__date { font-weight: 600; white-space: nowrap; }
+.scheduler-send__seat { color: var(--rux-text-secondary); }
+/* The message starts six lines tall and grows with what it says, so an empty
+   one is no tall box; the rows attribute holds six where a browser cannot. */
+@supports (field-sizing: content) {
+  #scheduler-send-text { field-sizing: content; min-block-size: calc(6lh + 1.375rem); }
+}
 .scheduler-send__tags { display: flex; flex-wrap: wrap; gap: var(--rux-spacing-02); }
 .scheduler-send__tags .rux--tag { margin: 0; }
 .scheduler-send__note { color: var(--rux-text-secondary); }
@@ -6140,12 +6146,6 @@ html[data-scheduler-takeover] {
 .scheduler-driver-screen :is(h1, h2, p, address) { margin: 0; overflow-wrap: anywhere; }
 .scheduler-driver-screen address { font-style: normal; }
 /* A screen's heading takes focus when the screen changes, for a screen
-.scheduler-send__seat { color: var(--rux-text-secondary); }
-/* The message starts six lines tall and grows with what it says, so an empty
-   one is no tall box; the rows attribute holds six where a browser cannot. */
-@supports (field-sizing: content) {
-  #scheduler-send-text { field-sizing: content; min-block-size: calc(6lh + 1.375rem); }
-}
    reader; it is not a control, so it draws no ring. */
 .scheduler-driver-screen h1:focus { outline: none; }
 .scheduler-driver-screen .scheduler-driver-back {
@@ -7085,6 +7085,18 @@ html[data-scheduler-takeover] {
   padding-inline: var(--rux-spacing-05);
   white-space: nowrap;
 }
+/* On a phone a table's band holds the search's magnifier, Show and New and
+   no title, so the title is read but not shown, as the board's own is. */
+@media (max-width: 41.98rem) {
+  .rux--data-table-container .scheduler-records__title {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
 .scheduler-records__list {
   display: flex;
   flex-direction: column;
@@ -7110,25 +7122,16 @@ html[data-scheduler-takeover] {
   gap: var(--rux-spacing-03);
 }
 .scheduler-customers-mark > svg { flex: none; }
-/* On a phone a table's band holds the search's magnifier, Show and New and
-   no title, so the title is read but not shown, as the board's own is. */
-@media (max-width: 41.98rem) {
-  .rux--data-table-container .scheduler-records__title {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    padding: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-}
 .scheduler-customers-mark--linked > svg { color: var(--rux-support-success); }
 .scheduler-customers-mark--missing > svg { color: var(--rux-support-warning); }
-/* A phone shows the name and the QuickBooks name; the bill address waits on
-   the customer's own page. */
+.scheduler-customers-mark--none > svg { color: var(--rux-support-error); }
+/* A phone shows the name and the QuickBooks name; what it is part of and the
+   bill address wait on the customer's own page. */
 @media (max-width: 41.98rem) {
   #scheduler-customers-list th:nth-child(3),
-  #scheduler-customers-rows td:nth-child(3) { display: none; }
+  #scheduler-customers-rows td:nth-child(3),
+  #scheduler-customers-list th:nth-child(4),
+  #scheduler-customers-rows td:nth-child(4) { display: none; }
 }
 
 /* A Route tab note, 8px under what it speaks to, as the PO coverage line sits

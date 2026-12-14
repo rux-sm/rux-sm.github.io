@@ -28,6 +28,10 @@
    fits are listed to look up by hand. And each customer's QuickBooks name
    is the one its matched invoices carry, the most-used where there are
    several, which Save names keeps for Export.
+
+   CUSTOMERS: the office chooses QuickBooks' Customer Contact List, and its
+   names are kept in settings, which the Customers page checks each
+   QuickBooks name against.
    ========================================================================== */
 (() => {
   'use strict';
@@ -139,6 +143,51 @@
     e.preventDefault();
     drop.classList.remove('rux--file__drop-container--drag-over');
     choose(e.dataTransfer?.files);
+  });
+
+  /* ── QuickBooks' customers ──
+     The Customer Contact List's names, kept in `settings` for every computer,
+     so the Customers page can tell a QuickBooks name QuickBooks holds from
+     one it does not. Until the QuickBooks connection reads its customers,
+     this list is the office's copy of them. */
+  const CUSTOMERS_KEY = 'quickbooks-customers-v1';
+  const listDrop = $('scheduler-quickbooks-customers-drop');
+  const listInput = $('scheduler-quickbooks-customers-file');
+  function drawCustomerList(value) {
+    const note = $('scheduler-quickbooks-customers-summary');
+    note.hidden = !value?.names?.length;
+    if (note.hidden) return;
+    note.textContent = `${value.names.length.toLocaleString('en-US')} QuickBooks customers, from ${value.file}, chosen ${day(value.read_on)}.`;
+  }
+  async function readCustomerList() {
+    const { data, error } = await db.from('settings').select('value').eq('key', CUSTOMERS_KEY).maybeSingle();
+    if (error) throw new Error(error.message);
+    drawCustomerList(data?.value);
+  }
+  async function chooseCustomerList(files) {
+    const file = files?.[0];
+    if (!file || !db) return;
+    listDrop.textContent = `Reading ${file.name}…`;
+    try {
+      const names = await QB.readCustomerList(file);
+      const value = { names, file: file.name, read_on: new Date().toLocaleDateString('en-CA') };
+      const { error } = await db.from('settings').upsert({ key: CUSTOMERS_KEY, value }, { onConflict: 'key' });
+      if (error) throw new Error(error.message);
+      drawCustomerList(value);
+      pair.say(null);
+    } catch (err) {
+      pair.say('error', "The customer list wasn't kept", err.message);
+    }
+    listDrop.textContent = 'Drag and drop the customer list here or click to choose it';
+  }
+  listDrop.addEventListener('click', () => listInput.click());
+  listInput.addEventListener('change', () => { chooseCustomerList(listInput.files); listInput.value = ''; });
+  listDrop.addEventListener('dragover', e => { e.preventDefault(); listDrop.classList.add('rux--file__drop-container--drag-over'); });
+  listDrop.addEventListener('dragleave', () => listDrop.classList.remove('rux--file__drop-container--drag-over'));
+  listDrop.addEventListener('drop', e => {
+    e.preventDefault();
+    listDrop.classList.remove('rux--file__drop-container--drag-over');
+    chooseCustomerList(e.dataTransfer?.files);
   });
 
   /* ── Drawing ── */
@@ -606,6 +655,7 @@
     db = client;
     try { actor = (await window.Rux.account.staffProfile())?.display_name || null; } catch { actor = null; }
     try { await readNext(); } catch (err) { pair.say('error', "The next invoice number didn't load", err.message); }
+    try { await readCustomerList(); } catch (err) { pair.say('error', "The QuickBooks customer list didn't load", err.message); }
     drawExport();
   });
 })();

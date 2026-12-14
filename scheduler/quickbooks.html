@@ -272,6 +272,22 @@
           <p class="rux--type-body-01" id="scheduler-quickbooks-summary" hidden></p>
         </div>
 
+        <!-- QuickBooks' customers: in QuickBooks, the Customer Contact List
+             saved as Excel or CSV. Only its names are kept, in settings, for
+             the Customers page to show which QuickBooks names it holds. -->
+        <div class="rux--stack-vertical rux--stack-scale-3" id="scheduler-quickbooks-customers">
+          <h2 class="rux--type-productive-heading-03">QuickBooks' customers</h2>
+          <p class="rux--type-body-01">Choose the Customer Contact List QuickBooks saved, as Excel or CSV. Its customers' names are kept for every computer, and the Customers page marks each QuickBooks name it does not hold. Choose it again after adding customers in QuickBooks.</p>
+          <div class="rux--form-item">
+            <div class="rux--file">
+              <button type="button" class="rux--file__drop-container rux--file-browse-btn" id="scheduler-quickbooks-customers-drop">Drag and drop the customer list here or click to choose it</button>
+              <label class="rux--visually-hidden" for="scheduler-quickbooks-customers-file">Customer list</label>
+              <input id="scheduler-quickbooks-customers-file" type="file" class="rux--file-input rux--visually-hidden" tabindex="-1" accept=".xlsx,.csv,text/csv">
+            </div>
+          </div>
+          <p class="rux--type-body-01" id="scheduler-quickbooks-customers-summary" hidden></p>
+        </div>
+
         <!-- Export: the trips sent to the list from the board, in the order
              sent, each to be written or held back with why, and the file's
              two steps. The office's next invoice number, kept in settings,

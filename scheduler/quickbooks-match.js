@@ -292,5 +292,18 @@
     return out;
   }
 
-  window.SchedulerQuickBooksMatch = { read, match, nameScore, FROM };
+  /* QuickBooks' customer list, from its Customer Contact List saved as Excel
+     or CSV: each customer's full name, as an invoice must spell it, A to Z. */
+  async function readCustomerList(file) {
+    const rows = /\.xlsx$/i.test(file.name) ? await xlsxRows(await file.arrayBuffer()) : csvRows(await file.text());
+    const head = rows.find(r => r.includes('Customer full name'));
+    if (!head) throw new Error("This isn't the Customer Contact List: it has no Customer full name column.");
+    const at = head.indexOf('Customer full name');
+    const names = [...new Set(rows.slice(rows.indexOf(head) + 1)
+      .map(r => String(r[at] ?? '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    if (!names.length) throw new Error('The list holds no customers.');
+    return names;
+  }
+
+  window.SchedulerQuickBooksMatch = { read, readCustomerList, match, nameScore, FROM };
 })();

@@ -17,14 +17,13 @@
      problems are, and in the Alerts tip it opens.
    - The contact and update rows stay, as on any bar. What belongs to the bus,
      its speed, fuel and DEF, is the bus column's, bus-head.js's.
-   - The drivers, as a planned bar draws them, each name with its answer:
-     what a driver is doing, their hours and their rest, is their tile's in
-     the driver rail, and the tip their mark opens says it in full. The one
-     at the wheel stands first, behind the steering wheel, the driving mark
-     in green, amber when low. A driver Samsara has in another bus says
-     that bus in red; a co-driver in another of the buses they ride says it
-     in the row's ink. A driver at the wheel the bar does not name joins the
-     end of the row.
+   - The drivers, by name alone, as bar.js draws a bus that has left: what
+     a driver is doing, their hours and their rest, is their tile's in the
+     driver rail, and its card says it in full. The one at the wheel stands
+     first. A driver Samsara has in another bus says that bus in red; a
+     co-driver in another of the buses they ride says it in the row's ink.
+     A driver at the wheel the bar does not name joins the end of the row,
+     saying so in red.
    The band is the bar's one mark of being out: it wears no edge, border or
    light of its own, how the bus is doing being the bus column's, and a
    problem's words in the times row. With the time row off the board the
@@ -69,10 +68,7 @@
 
   const HOUR = 3600e3;
   const { LOW_LEFT: LOW } = Road;
-  const { DRIVER_STATUSES } = window.SchedulerLegFacts;
-  const NOT_SENT_ICON = DRIVER_STATUSES.find(s => s.value === 'off').icon;
-  /* EACH DUTY'S MARK, the one table a trip bar's crew and a driver's tile
-     in the rail both draw from: bare shapes, a play triangle on duty and
+  /* EACH DUTY'S MARK, the one table a trip bar's crew draws from: bare shapes, a play triangle on duty and
      pause bars off it, since a disc beside an hours ring reads as a second
      ring. */
   const DUTY = {
@@ -147,15 +143,6 @@
     }
     return m;
   };
-  /* The steering wheel on a bar, the driving mark of the driver at the
-     wheel, amber when low: a button, which `liveOpener` makes the
-     opener of their tip. */
-  const wheelMark = left => {
-    const m = mark('driving', null, true);
-    if (left != null && left < LOW) m.dataset.tone = 'warning';
-    m.setAttribute('aria-label', 'At the wheel');
-    return m;
-  };
   // How long since an instant, "12m", "3h" or "2d".
   const ago = at => {
     const min = Math.max(0, Math.floor((Date.now() - Date.parse(at)) / 60e3));
@@ -167,7 +154,6 @@
      red; a co-driver in another of the buses they ride says it in the
      row's ink. */
   function crewOn(item, d, elsewhere, riding = null) {
-    item.querySelector(':scope > .scheduler-crew__duty')?.remove();
     item.querySelector(':scope > .scheduler-crew__away')?.remove();
     item.classList.remove('scheduler-crew--wheel', 'scheduler-crew--away', 'scheduler-crew--riding');
     item.removeAttribute('title');
@@ -183,9 +169,7 @@
       item.title = `Samsara: in ${riding.bus}, another bus they ride on this trip`;
       return;
     }
-    if (!d?.wheel) return;
-    item.classList.add('scheduler-crew--wheel');
-    item.prepend(wheelMark(d.left_ms));
+    if (d?.wheel) item.classList.add('scheduler-crew--wheel');
   }
 
   // A full rest meter is a completed reference period, not a reset of every HOS clock.
@@ -272,7 +256,6 @@
         said?.riding?.find(r => r.driver === id) ?? null);
     }
     wheelOn(bar, bus, named);
-    liveOpener(bar, bus);
     times(bar, bus, next, said, live.at);
     badgeOn(bar, said?.warnings ?? []);
   }
@@ -285,15 +268,8 @@
     const wheel = bus?.drivers.find(d => d.wheel) ?? null;
     if (!row || !wheel || named.has(wheel.driver_id)) return;
     const who = el('span', 'scheduler-road__who scheduler-crew scheduler-crew--wheel');
-    // Whose tip the mark opens; not `data-driver-id`, which names a seat's driver.
-    if (wheel.driver_id != null) who.dataset.wheelDriver = wheel.driver_id;
-    // Not sent's circle in the slot every driver has, so the name lines
-    // up: this driver has no status on the trip to colour it.
-    const mark = el('button', 'scheduler-crew__mark scheduler-crew__mark--off scheduler-crew__mark--dot');
-    mark.type = 'button';
-    mark.appendChild(svgUse(NOT_SENT_ICON, '16', '0 0 32 32'));
-    who.append(mark, el('span', 'scheduler-crew__name', short(wheel.name)));
-    crewOn(who, wheel, null);
+    who.classList.add('scheduler-crew--away');
+    who.append(el('span', 'scheduler-crew__name', short(wheel.name)), el('span', 'scheduler-crew__away', 'not on trip'));
     who.title = `${wheel.name}, not on this trip\nSamsara: ${words(wheel)}`;
     row.insertBefore(who, row.querySelector(':scope > .scheduler-bar__order'));
   }
@@ -329,25 +305,6 @@
   // Movement is the fresh GPS speed, independent of engine and driver duty.
   const vehicleState = bus => bus.mph > 0 ? 'moving' : bus.engine === 'idle' ? 'idle'
     : bus.engine === 'on' ? 'on' : bus.engine === 'off' ? 'off' : 'unknown';
-
-  /* A trip in progress opens each driver's tip from their duty mark, and
-     from the mark of a driver at the wheel the bar does not name, as the
-     alert tag opens Alerts: the driving duty's arrow flashes, app.css's,
-     and what the bus is doing is the bus column's. The rest of the row is
-     the trip's, and a press on a name lifts that driver. A bus no longer out
-     takes the marks away with it. */
-  function liveOpener(bar, bus) {
-    const row = bar.querySelector(':scope > .scheduler-bar__drivers');
-    if (!row || !bus) return;
-    for (const m of row.querySelectorAll('button.scheduler-crew__duty, .scheduler-road__who > button.scheduler-crew__mark')) {
-      m.dataset.cardOpener = '';
-      m.setAttribute('aria-expanded', 'false');
-      const name = m.parentElement.querySelector('.scheduler-crew__name')?.textContent;
-      m.setAttribute('aria-label', [name, m.getAttribute('aria-label') ?? 'Not on this trip', 'details'].filter(Boolean).join(': '));
-      // No hover label of its own over the name's, since its tip says it.
-      m.title = '';
-    }
-  }
 
   // When the leg is due back at the yard, as an instant.
   const plannedBack = bar => Number(bar.dataset.roadTo) - Road.MARGIN;

@@ -72,6 +72,7 @@ export const ICONS = {
   'arrow--left': { material: 'arrow_back', rux: null },
   'arrow--right': { material: 'arrow_forward', rux: null },
   'arrow--up': { material: 'arrow_upward', rux: null },
+  'arrows--horizontal': { material: 'swap_horiz', rux: null },
   'arrows--vertical': { material: 'swap_vert', rux: null },
   'asleep': { material: 'bedtime', rux: null },  // A driver in the sleeper berth; the bed is hotel's.
   'attachment': { material: 'attachment', rux: null },
@@ -89,7 +90,6 @@ export const ICONS = {
   'caret--right': { material: 'arrow_right', rux: null },
   'caret--up': { material: 'arrow_drop_up', rux: null },
   'caution': { material: 'warning', rux: null },
-  'channels': { material: 'swap_horiz', rux: null },
   'chat': { material: 'chat', rux: null },
   'checkmark': { material: 'check', rux: null },
   'checkmark--filled': { material: 'check_circle-fill', rux: null },

@@ -932,22 +932,21 @@
   const liveDriverOf = id => roadAnswer?.drivers?.find(d => String(d.driver_id) === String(id)) ?? null;
   // A driver's legs to tell of a change or still to send, as to-do-rows.js last read them.
   const driverAlertsOf = id => window.SchedulerToDoRows?.drivers().get(String(id)) ?? [];
-  /* Whether a trip the driver sits on is under way now: from the bus's
-     yard-out, on the day it leaves at the leg's departure time, the evening
-     before its first day for a bus that leaves the night before, to its
-     return to the yard, on the day it is back at the return time. A leg
-     missing a time counts from the start of its first day or to the end of
-     its last. Null on none; on one, `{ away }`, the number of the bus
-     Samsara has them logged into when it is none of the buses they ride on
-     the legs under way, as a trip bar's Wrong bus says, or null. */
-  function tripNow(row, now = new Date()) {
-    const at = (day, t, end) => {
-      const m = window.SchedulerPastMidnight.minutesOf(t);
-      const d = parseISO(day);
-      return m == null ? (end ? addDays(d, 1) : d) : new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, m);
-    };
-    const under = (row?.legs ?? []).filter(l => at(iso(addDays(parseISO(l.from), -(l.departDays ?? 0))), l.depart) <= now
-      && now < at(iso(addDays(parseISO(l.to), l.backDays ?? 0)), l.back, true));
+  /* Whether a leg or route is under way now: from the bus's yard-out, on
+     the day it leaves at its departure time, to its return to the yard, the
+     week's own instants in the office's time, as a bar out on the road
+     counts them; a leg missing its return is out until the late-return
+     hour after its last day. */
+  const underWay = (leg, now = Date.now()) => {
+    const out = window.SchedulerWeek.departAt(leg);
+    return out <= now && now < Math.max(window.SchedulerWeek.backAt(leg), out);
+  };
+  /* Whether a trip the driver sits on is under way now. Null on none; on
+     one, `{ away }`, the number of the bus Samsara has them logged into when
+     it is none of the buses they ride on the legs under way, as a trip bar's
+     Wrong bus says, or null. */
+  function tripNow(row, now = Date.now()) {
+    const under = (row?.legs ?? []).filter(l => underWay(l, now));
     if (!under.length) return null;
     const theirs = new Set(under.flatMap(l => l.buses ?? []));
     const inBus = roadAnswer?.buses?.find(b => b.drivers?.some(d => String(d.driver_id) === String(row.driver.id)));
@@ -1018,10 +1017,26 @@
     if (!failed && roadUnasked()) askRoad();
   }
 
+  /* The buses out on a trip now, by id: every bus on a route of the strip's
+     trips that is under way, as a driver's tile is green on one. */
+  function busesOut(now = Date.now()) {
+    const out = new Set();
+    for (const trip of stripData?.trips ?? []) {
+      for (const route of rangesOf(trip)) {
+        if (!underWay(route, now)) continue;
+        for (const a of route.vehicles) if (a.bus_id != null) out.add(String(a.bus_id));
+      }
+    }
+    return out;
+  }
+
   function drawRoad() {
+    const out = busesOut();
     for (const head of gridEl.querySelectorAll('.scheduler-row-head[data-bus-id]')) {
       const bus = panelIndex.buses.get(head.dataset.busId);
       if (!bus) continue;
+      // The tile is green while a trip of the bus's is under way, as a driver's is.
+      head.toggleAttribute('data-on-trip', out.has(String(bus.id)));
       const live = roadAnswer?.buses?.find(b => b.bus_id === bus.id) ?? null;
       BusHead.draw(head, bus, live, { tip: head.querySelector('.scheduler-tip'), waiting: roadWaiting() });
     }
@@ -1424,6 +1439,8 @@
     const sectionOf = key => sections[key] ?? (sections[key] = gridEl.appendChild(el('div', 'scheduler-section')));
     const firstType = rows.find(r => r.bus)?.type;
 
+    // The buses out on a trip now, whose tiles are green.
+    const out = busesOut();
     for (const r of rows) {
       const bars = tracks.get(r.id) ?? [];
       if (bars.length) assignLanes(bars);
@@ -1497,7 +1514,10 @@
 
       // The days in view are marked once the strip is placed, in `markHeads`.
       const windows = windowsOf(r);
-      if (r.bus) BusHead.draw(head, r.bus, null, { waiting: roadWaiting() });
+      if (r.bus) {
+        BusHead.draw(head, r.bus, null, { waiting: roadWaiting() });
+        head.toggleAttribute('data-on-trip', out.has(String(r.bus.id)));
+      }
 
       const track = el('div', 'scheduler-track');
       if (r.bus) track.dataset.busId = r.bus.id;
@@ -13343,8 +13363,8 @@
 
     railOrder(rows).forEach(row => {
       const r = el('div', 'scheduler-avail__row');
-      /* The cell is the driver's head, driver-head.js's: the name, its one
-         icon and the driving time Samsara says they have left. */
+      /* The cell is the driver's head, driver-head.js's: the name, one
+         mark, and their status, their duty and driving time left. */
       const nameEl = el('div', 'scheduler-avail__name');
       DriverHead.draw(nameEl, row.driver, liveDriverOf(row.driver.id), driverAlertsOf(row.driver.id), tripNow(row), offToday(row));
       // The name is a toggle that picks out the driver's trips on the board; see `markDriverTrips`.
@@ -13539,9 +13559,8 @@
   // Asking again brings back a card put away by one of its actions.
   /* THE CARD IS ONE PART AT A TIME: Alerts, opened from a bar's alert
      badge, Updates, from its update line's chat mark, a driver's tip, from
-     their status mark, or their duty mark on a bus out on the road, the
-     route, from its times, line and ticks, and the live card, from a duty
-     mark Samsara names no driver for. Each draws only
+     their answer, the route, from its times, line and ticks, and the live
+     card, an out bar's own when it is selected. Each draws only
      its own part, sized to what it holds, with no head,
      since its trip is the bar beside it. The docked sheet keeps an out trip's
      parts as tabs. */
@@ -13555,11 +13574,10 @@
     if (cardTrigger?.isConnected && (cardTrigger === bar || cardTrigger.closest('.scheduler-bar') === bar)) return cardTrigger;
     // The bar drawn again: the same driver's mark of the same kind, or the first.
     const driver = cardTrigger?.closest('.scheduler-crew')?.dataset.driverId;
-    const kind = cardTrigger?.matches('.scheduler-crew__duty') ? '.scheduler-crew__duty' : '.scheduler-crew__mark';
     const selector = cardTrigger?.matches('.scheduler-bar__alert') ? '.scheduler-bar__alert'
       : cardTrigger?.matches('.scheduler-bar__close') ? '.scheduler-bar__close'
       : cardTrigger?.closest('.scheduler-bar__drivers')
-        ? `${driver ? `.scheduler-crew[data-driver-id="${CSS.escape(driver)}"] > ` : ''}${kind}[data-card-opener]`
+        ? `${driver ? `.scheduler-crew[data-driver-id="${CSS.escape(driver)}"] > ` : ''}.scheduler-crew__mark[data-card-opener]`
       : cardTrigger?.matches('.scheduler-bar__chat') ? '.scheduler-bar__chat' : null;
     // The one drawn: Updates' chat mark is on the update row or, with that row off, the destination's.
     const shown = el => el?.checkVisibility() ? el : null;

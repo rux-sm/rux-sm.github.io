@@ -24,11 +24,13 @@
    trip's card reads.
 
    `alertsOf(trip, facts)` is every alert the trip's card lists, which the
-   bar counts. `crewEl(c, due, back)` is one crew member as the drivers row draws
+   bar counts. `crewEl(c, due, left)` is one crew member as the drivers row draws
    them, `partnerEl(assign, partner, done)` the partner covering a bus in
-   their place, `crewGlyph(c, due, back)` the glyph it marks their seat with, which
-   the phone's half sheet marks its seats with too, and `glyphEl(glyph)` that
-   glyph drawn, and `crewText(c)` and `crewName(c)` the same in words. `hhmm(t, short)`,
+   their place, `crewGlyph(c, due, left)` the answer glyph before their name
+   and `seatGlyph(c)` the role glyph after it, `seatEl(c)` that drawn, which
+   the phone's half sheet marks its seats with too, `hasLeft(leg)` whether
+   the leg's bus has left the yard, `glyphEl(glyph)` a glyph drawn, and
+   `crewText(c)` and `crewName(c)` the same in words. `hhmm(t, short)`,
    `clockEl(short)`, `setAt(at)`, `dayWords(day)` and `updateStamp(u)` are
    times as the bar and its card say them, `tripDone(leg, now)` how much of a leg's time has
    gone, which its times' track is filled to, and `fillTracks(root)` fills
@@ -399,54 +401,70 @@
     return parts.join(' · ');
   }
 
-  /* Carbon status icons identify each driver; relief retains its role arrows.
-     A trip that is done has no answer left to wait for, so its drivers carry
-     no status icon, only their names, unless one declined. An empty seat
-     inside fourteen days of departure is a person in the error colour, a
-     declined driver's red, and turns the alert tag red, so a bus with
-     nobody to drive it is found at a glance. A seated driver's icon is
-     the button that opens their tip, as the alert tag opens Alerts, with
-     no hover label, since the tip says it; a
-     done trip's drivers have none to press, but one who declined. */
+  /* THE CREW LINE, one meaning to a place. Before a name is the seat's
+     answer, Carbon's status icon in its indicator's colour, for every seat,
+     a relief's too: the office's to send and chase. After it, a relief's
+     seat says so with Carbon's swap arrow in the name's ink, its role and
+     swap in its label. Once the bus has left the answers are spent, so a
+     trip under way or done names its drivers alone, but one who declined;
+     an empty seat inside fourteen days of departure is a person in the
+     error colour whatever the trip's time, a declined driver's red, and
+     turns the alert tag red, so a bus with nobody to drive it is found at a
+     glance. A seated driver's answer is the button that opens their tip,
+     as the alert tag opens Alerts, with no hover label, since the tip says
+     it. */
   const RELIEF_ROLES = new Set(['relief-start', 'relief-end']);
-  /* A seat's glyph: its status icon in its indicator's colour, a relief
-     seat's role arrow, a person for an empty seat that is due, or none,
-     for a distant empty seat and for a done trip's driver who did not
-     decline. `crewEl` draws it, and the phone's half sheet its seats. */
-  function crewGlyph(c, due, done) {
-    const dot = !RELIEF_ROLES.has(c.role);
-    if (done && dot && !c.needed && c.status?.value !== 'declined') return null;
-    if (!dot) return { href: c.icon, box: c.box, indicator: null };
-    if (c.needed) return due ? { href: '#m-person-fill', box: '0 0 32 32', indicator: 'rux--icon-indicator--failed' } : null;
+  const EMPTY_SEAT = { href: '#i-user', box: '0 0 16 16', indicator: 'rux--icon-indicator--failed' };
+  const RELIEF_SEAT = { href: '#i-arrows--horizontal', box: '0 0 32 32', indicator: null };
+  /* A seat's answer glyph: its status icon, a person for an empty seat
+     that is due, or none, for a distant empty seat and, once the bus has
+     left, for a driver who did not decline. `crewEl` draws it, and the
+     phone's half sheet its seats. */
+  function crewGlyph(c, due, left) {
+    if (c.needed) return due ? EMPTY_SEAT : null;
+    if (left && c.status?.value !== 'declined') return null;
     return { href: c.status.icon, box: '0 0 32 32', indicator: c.status.indicator };
   }
+  // A seat's role glyph after its name: the swap arrow for a relief, none for a driver.
+  const seatGlyph = c => (RELIEF_ROLES.has(c.role) ? RELIEF_SEAT : null);
   const glyphEl = g => {
     const svg = svgUse(g.href, '16', g.box);
     if (g.indicator) svg.setAttribute('class', g.indicator);
     return svg;
   };
-  function crewEl(c, due, done) {
+  // The role glyph drawn, named for a screen reader and the pointer.
+  function seatEl(c) {
+    const glyph = seatGlyph(c);
+    if (!glyph) return null;
+    const seat = el('span', 'scheduler-crew__seat');
+    seat.setAttribute('role', 'img');
+    seat.setAttribute('aria-label', c.label);
+    seat.title = c.label;
+    seat.appendChild(glyphEl(glyph));
+    return seat;
+  }
+  function crewEl(c, due, left) {
     const tone = c.needed ? (due ? 'error' : 'off') : c.status.tone;
     const item = el('span', ['scheduler-crew', c.status?.value === 'declined' && 'scheduler-crew--declined',
       c.needed && due && 'scheduler-crew--due'].filter(Boolean).join(' '));
-    const dot = !RELIEF_ROLES.has(c.role);
-    if (!(done && dot && !c.needed && c.status?.value !== 'declined')) {
-      const press = !c.needed && !(done && c.status?.value !== 'declined');
-      const mark = el(press ? 'button' : 'span', ['scheduler-crew__mark', tone && `scheduler-crew__mark--${tone}`, dot && 'scheduler-crew__mark--dot',
+    const glyph = crewGlyph(c, due, left);
+    if (glyph) {
+      const mark = el(c.needed ? 'span' : 'button', ['scheduler-crew__mark', tone && `scheduler-crew__mark--${tone}`,
         c.needed && 'scheduler-crew__mark--empty'].filter(Boolean).join(' '));
-      if (press) {
+      if (!c.needed) {
         mark.type = 'button';
         mark.dataset.cardOpener = '';
         mark.setAttribute('aria-expanded', 'false');
         mark.setAttribute('aria-label', `${crewText(c)}: details`);
         mark.title = '';
       }
-      const glyph = crewGlyph(c, due, done);
-      if (glyph) mark.appendChild(glyphEl(glyph));
+      mark.appendChild(glyphEl(glyph));
       item.appendChild(mark);
     }
     item.appendChild(el('span', c.needed ? 'scheduler-crew__name scheduler-bar__none' : 'scheduler-crew__name',
-      c.needed ? (dot ? `No ${c.label.toLowerCase()}` : 'No relief') : crewName(c)));
+      c.needed ? (RELIEF_ROLES.has(c.role) ? 'No relief' : `No ${c.label.toLowerCase()}`) : crewName(c)));
+    const seat = seatEl(c);
+    if (seat) item.appendChild(seat);
     if (c.driverId != null) item.dataset.driverId = c.driverId;
     // The seat it is: what a press pulls its driver out by, and where a carried one goes in.
     item.dataset.seat = c.role;
@@ -848,8 +866,10 @@
     /* A leg is due from today to the end of the stretch the office staffs:
        it has not finished, and it starts before that stretch ends. */
     const due = staffingDue(leg);
-    crewBox.append(...crew.map(c => crewEl(c, due, isDone)));
-    if (isCovered(assign)) crewBox.appendChild(partnerEl(assign, partner, isDone));
+    // Once the bus has left its yard the answers are spent, as on a trip that is back.
+    const left = isDone || hasLeft(leg);
+    crewBox.append(...crew.map(c => crewEl(c, due, left)));
+    if (isCovered(assign)) crewBox.appendChild(partnerEl(assign, partner, left));
     if (isSelfDrive(assign)) crewBox.appendChild(selfDriveEl());
     // Who drives this bar, for the driver grid to pick out.
     bar.dataset.drivers = crew.filter(c => c.driverId != null).map(c => c.driverId).join(' ');
@@ -879,19 +899,20 @@
      driver and the seat so each driver's icon opens their own, the seat
      `wheel` for a driver at the wheel the bar does not name, or Updates. A
      live bar's mark with no driver Samsara knows opens its live card. */
+  // Whether a leg's bus has left the yard: its departure, in the office's time, has passed.
+  const hasLeft = (leg, now = Date.now()) => window.SchedulerWeek.departAt(leg) <= now;
   const cardSectionOf = opener => {
     if (opener.matches('.scheduler-bar__alert')) return 'needs';
     if (opener.matches('.scheduler-bar__close')) return 'close';
     if (!opener.closest('.scheduler-bar__drivers')) return 'updates';
     const crew = opener.closest('.scheduler-crew');
     if (crew?.dataset.partnerId) return 'partner';
-    const id = crew?.dataset.driverId ?? crew?.dataset.wheelDriver;
-    return opener.matches('.scheduler-crew > :is(.scheduler-crew__mark, .scheduler-crew__duty)') && id
-      ? `driver:${id}:${crew.dataset.seat ?? 'wheel'}` : 'road';
+    const id = crew?.dataset.driverId;
+    return opener.matches('.scheduler-crew > .scheduler-crew__mark') && id ? `driver:${id}:${crew.dataset.seat}` : 'road';
   };
   const opensSection = (showing, current, requested) => !showing || current !== requested;
 
   window.SchedulerBar = {
-    draw, crewGlyph, glyphEl, glyphTo, alertMark, alertTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone, fillTracks,
+    draw, crewGlyph, seatGlyph, seatEl, hasLeft, glyphEl, glyphTo, alertMark, alertTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone, fillTracks,
   };
 })();

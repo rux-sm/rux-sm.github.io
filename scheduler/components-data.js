@@ -236,22 +236,25 @@
       ['Not sent', 'off'], ['Pending assignment', 'pending-assignment'], ['Pending response', 'pending-response'],
       ['Confirmed', 'confirmed'], ['Confirmed by dispatch', 'confirmed', { source: 'dispatch' }], ['Declined', 'declined'],
     ].map(([customer, status, more], i) => row(BUSES[i].number, bar(trip({
-      customer, buses: [{ bus: BUSES[i].id, crew: [[['d1', 'd2', 'd3', 'd4', 'd6', 'd7'][i], 'driver', status, more]] }],
+      customer, start_date: day(1), end_date: day(2), buses: [{ bus: BUSES[i].id, crew: [[['d1', 'd2', 'd3', 'd4', 'd6', 'd7'][i], 'driver', status, more]] }],
     }))));
     const crew = {
       id: 'crew', title: 'The crew',
-      intro: "Each seat in role order, its mark the driver's answer, each its own shape: Carbon's gray Not started for not sent, yellow Caution minor to assign, gray Pending awaiting response, green Succeeded confirmed, red Failed declined.",
+      intro: "Each seat in role order, the mark before its name the driver's answer, each its own shape: Carbon's gray Not started for not sent, yellow Caution minor to assign, gray Pending awaiting response, green Succeeded confirmed, red Failed declined. A relief's seat says so after the name, with Carbon's swap arrow. Once the bus has left, the answers are spent and the names stand alone.",
       samples: [
         { name: 'Each status', note: 'Each Carbon status has its own symbol; driver names retain their normal text.', days: 3, rows: statusRows },
-        { name: 'Co-driver and relief', note: 'A driver wears their answer; a relief driver at either end is two arrows.', days: 3,
-          rows: [row('101', bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', buses: [{ bus: 'b101',
+        { name: 'Co-driver and relief', note: 'Every seat wears its answer before its name; a relief at either end has the swap arrow after it.', days: 3,
+          rows: [row('101', bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', start_date: day(1), end_date: day(2), buses: [{ bus: 'b101',
             crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'pending-response'], ['d3', 'relief-start', 'confirmed'], ['d6', 'relief-end']] }] }), { span: 3 }))] },
         { name: 'Empty seats', note: 'Neutral outside fourteen days; inside the rolling fourteen-day departure window a person in the error colour, each seat counted in the alert tag, which turns red.', days: 3,
-          rows: [row('102', bar(trip({ customer: 'Due now', buses: [{ bus: 'b102', crew: [['d4', 'driver', 'confirmed']], roles: ['driver', 'co-driver', 'relief-end'] }] }))),
+          rows: [row('102', bar(trip({ customer: 'Due now', start_date: day(1), end_date: day(2), buses: [{ bus: 'b102', crew: [['d4', 'driver', 'confirmed']], roles: ['driver', 'co-driver', 'relief-end'] }] }))),
             row('103', bar(trip({ customer: 'Next month', start_date: day(30), end_date: day(31), buses: [{ bus: 'b103', roles: ['driver', 'co-driver'] }] })))] },
         { name: 'A crew that does not fit', note: 'Every name gives way in an ellipsis, so each seat and its mark still show.', days: 3,
-          rows: [row('105', bar(trip({ customer: 'Riverbend Seniors', start_date: day(0), end_date: day(0), back: '17:00', buses: [{ bus: 'b105',
+          rows: [row('105', bar(trip({ customer: 'Riverbend Seniors', start_date: day(1), end_date: day(1), back: '17:00', buses: [{ bus: 'b105',
             crew: [['d7', 'driver', 'confirmed'], ['d8', 'co-driver', 'pending-response'], ['d6', 'relief-end', 'confirmed']] }] }), { span: 1 }))] },
+        { name: 'Under way', note: 'The bus has left the yard: the answers are spent, so the names stand alone, a relief still marked, and only a driver who declined keeps a mark.', days: 3,
+          rows: [row('106', bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', buses: [{ bus: 'b106',
+            crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'declined'], ['d3', 'relief-end', 'confirmed']] }] })))] },
       ],
     };
 
@@ -356,7 +359,7 @@
       samples: [
         one('At highway speed', 'The speed, and a green bar lit for every 16 mph, rising like a phone\'s signal.', live('Lakeview High School')),
         one('One day wide', 'The narrowest a bar gets: the rows are laid out for it.', live('Northside Band', { span: 1 })),
-        one('Two drivers', 'Both in the row with their answers, the one at the wheel first behind the steering wheel, amber under an hour; their hours and rest are their tiles\' in the driver rail.', live('Riverbend Seniors', {
+        one('Two drivers', 'Both in the row by name, the one at the wheel first; what each is doing, their hours and rest, are their tiles\' in the driver rail.', live('Riverbend Seniors', {
           span: 1, crew: [['d2', 'driver', 'confirmed'], ['d3', 'co-driver', 'confirmed']],
           bus: { drivers: [driver('d2', { left_ms: 48 * MIN }), driver('d3', { duty: 'sleeper', wheel: false, left_ms: 9 * HOUR, rest_since: new Date(now - 3 * HOUR - 15 * MIN).toISOString() })] },
           next: toStop({ arrival: now + 2 * HOUR + 22 * MIN }) })),
@@ -366,15 +369,13 @@
         one('On its second day', 'A trip longer than a day stands its rows in today\'s column while the bus is out, and on its first day before and after.', live('Coastal Youth Choir', { span: 3, day: 1 })),
         one('At a crawl', 'No bar lit yet.', live('Northside Band', { bus: { mph: 6, place: 'Downtown San Antonio' } })),
         one('Idling', 'The bus column says Idle and how long; the bar\'s bus icon says it on its tooltip.', live('Coastal Youth Choir', { bus: { engine: 'idle', mph: 0, engine_at: new Date(now - 16 * MIN).toISOString() }, next: atStop() })),
-        one('Resting', 'Neither driver at the wheel, so each seat keeps its answer; their rest is their tile\'s in the driver rail.', live('Riverbend Seniors', {
+        one('Resting', 'Neither driver at the wheel; their rest is their tile\'s in the driver rail.', live('Riverbend Seniors', {
           bus: { engine: 'idle', mph: 0, engine_at: new Date(now - 40 * MIN).toISOString(), drivers: [driver('d1', { duty: 'sleeper', wheel: false, left_ms: 2 * HOUR }), driver('d2', { duty: 'on', wheel: false })] },
           crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'confirmed']], next: atStop() })),
         one('Idling a long time', 'Past 30 minutes the bus column\'s Idle turns amber; the bus icon\'s tooltip gives the idle duration.', live('Mesa Robotics Club', { bus: { engine: 'idle', mph: 0, engine_at: new Date(now - 45 * MIN).toISOString() }, next: atStop() })),
         one('Engine off', 'The bus column says Off and how long; the bus icon\'s tooltip says Engine off.', live('Harbor Tours', { bus: { engine: 'off', mph: 0, engine_at: new Date(now - 70 * MIN).toISOString(), drivers: [driver('d1', { duty: 'off', wheel: false })] }, next: atStop() })),
         one('Stopped', 'Engine on with a fresh zero-speed reading: the bus icon\'s tooltip says Engine on.', live('Harbor Tours', { bus: { engine: 'on', mph: 0 }, next: atStop() })),
         one('Running without a speed reading', 'Engine on without a speed reading: the bus icon\'s tooltip says Engine on.', live('Riverbend Seniors', { bus: { engine: 'on', mph: null } })),
-        one('At the wheel', 'The steering wheel before the name of the driver at the wheel, in green, amber under an hour left; it opens their tip.', live('Lakeview High School', {
-          bus: { engine: 'on', mph: 64, drivers: [driver('d1', { duty: 'driving', wheel: true })] }, next: atStop() })),
         one('No signal', 'Samsara has not heard from the bus: a grey dash, and No signal in place of the times.', live('Mesa Robotics Club', { bus: { engine: null, mph: null, heading: null, fuel: null, seen: new Date(now - 25 * MIN).toISOString(), drivers: [] } })),
         one('Starting', 'Coming on the road, the bar shudders while its engine cranks, once a page load, at Full motion.', live('Lakeview High School'), { replay: true }),
         one('Not rolling', 'Red: the engine still off at the yard from ten minutes before yard-out. A red warning\'s badge blinks for its first minute.', live('Northside Band', {
@@ -387,14 +388,14 @@
           others: [{ bus_id: 'b119', drivers: [driver('d2', { wheel: false, duty: 'on' })] }], buses: new Map([['d2', ['b119']]]) })),
         one('Late to spot', 'Amber: the pickup is next and the bus will reach it after its spot.', live('Riverbend Seniors', {
           next: (() => { const stops = liveStops(); stops[0].due = now + 6 * MIN; return { stops, where: { reached: -1, at: false, next: 0 }, stop: stops[0], at: false, arrival: now + 25 * MIN, late: 19 }; })() })),
-        one('Short on hours', 'Amber: the hours left in the bus fall short of the drive before the next rest; the steering wheel is amber under two hours.', live('Harbor Tours', {
+        one('Short on hours', 'Amber: the hours left in the bus fall short of the drive before the next rest; the driver\'s tile says their hours in amber.', live('Harbor Tours', {
           crew: [['d3', 'driver', 'confirmed']], bus: { drivers: [driver('d3', { left_ms: 50 * MIN })] }, drives: [{}, { min: 270 }, { min: 300 }] })),
         one('Low fuel', 'Under a quarter of a tank, the tank amber.', live('Northside Band', { bus: { fuel: 18 } })),
         one('Engine warning lamp', 'Said only on the tooltip and the live card, since a warning lamp can stay lit for days.', live('Coastal Youth Choir', { bus: { fault: 'check', faults: ['Check engine lamp'] } })),
         one('Stop lamp', 'Red: the engine\'s stop lamp is a warning, its codes on the tooltip.', live('Riverbend Seniors', { bus: { fault: 'stop', faults: ['Coolant temperature high'], mph: 0, engine: 'idle' }, next: atStop() }), { replay: true }),
-        one('In the bus, not yet confirmed', 'Samsara has the driver in the bus; the seat keeps their answer, and near yard-out the board saves them Confirmed by Samsara.', live('Northside Band', {
+        one('In the bus, not yet confirmed', 'Samsara has the driver in the bus, and near yard-out the board saves them Confirmed by Samsara; once it has left the bar names them alone.', live('Northside Band', {
           crew: [['d1', 'driver', 'pending-response']] })),
-        one('Someone else at the wheel', 'A driver the bar does not name joins the end of the drivers row.', live('Harbor Tours', { bus: { drivers: [driver('d9', { name: 'Omar Diaz', left_ms: 6 * HOUR })] } })),
+        one('Someone else at the wheel', 'A driver the bar does not name joins the drivers row, saying in red that they are not on the trip.', live('Harbor Tours', { bus: { drivers: [driver('d9', { name: 'Omar Diaz', left_ms: 6 * HOUR })] } })),
       ],
     };
 
@@ -483,7 +484,7 @@
     const sample = (section, name) => section.samples.find(s => s.name === name);
     const icons = {
       id: 'icons', title: 'Icons and pills',
-      intro: 'The bus icon, driver duty icons, assignment statuses and alerts, each on a real sample bar; duties, statuses and alerts share Design’s semantic status colours. Hover a mark for its meaning. Equipment needs belong to the trip card; the bar counts problems in its alert tag.',
+      intro: 'The bus icon, assignment statuses, the relief arrow and alerts, each on a real sample bar; statuses and alerts share Design’s semantic status colours. Hover a mark for its meaning. Equipment needs belong to the trip card; the bar counts problems in its alert tag.',
       samples: [
         sample(tripBar, 'One way'), sample(tripBar, 'Drop-off and pickup'),
         sample(tripBar, 'More than one bus'), sample(tripBar, 'More than one route'), sample(tripBar, 'A bus a partner covers'), sample(tripBar, 'Back at the yard'),
@@ -492,14 +493,14 @@
           rows: [statusRows.find(r => r.bars[0].trip.customer === label)],
         })),
         ...window.SchedulerLegFacts.ROLES.filter(r => r.role.startsWith('relief-')).map(({ role, label }) => ({
-          name: `${label} icon`, note: 'Relief uses the role arrows in place of the driver status symbol.', days: 3,
-          rows: [row('101', bar(trip({ buses: [{ bus: 'b101', roles: [role], crew: [['d3', role, 'confirmed']] }] })))],
+          name: `${label} icon`, note: 'A relief wears its answer before its name and the swap arrow after it.', days: 3,
+          rows: [row('101', bar(trip({ start_date: day(1), end_date: day(2), buses: [{ bus: 'b101', roles: [role], crew: [['d3', role, 'confirmed']] }] })))],
         })),
         sample(crew, 'Empty seats'), sample(crew, 'A crew that does not fit'),
         { ...sample(alerts, 'No one to call on the day'), name: 'Amber warning and count' },
         { ...sample(alerts, 'The wrong type of bus'), name: 'Red error and count' },
         ...['At highway speed', 'Idling', 'Engine off', 'Stopped', 'No signal'].map(name => sample(road, name)),
-        sample(road, 'At the wheel'),
+        sample(crew, 'Under way'),
         sample(road, 'Wrong bus'), sample(road, 'Low fuel'), sample(road, 'Short on hours'),
         sample(road, 'Two drivers'),
       ],

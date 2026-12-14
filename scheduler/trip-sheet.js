@@ -149,11 +149,14 @@
   const assignOf = (trip, bar) => (trip.trip_assignments || []).find(a => String(a.id) === bar.dataset.assignmentId);
   const partnerOf = (assign, board) => (assign?.partner_id != null ? board.partnersById?.get(assign.partner_id) ?? { name: 'A partner' } : null);
   /* The bar's bus and its seats, each driver by name with the bar's own
-     mark, or the partner covering it with its answer's mark. */
+     answer before it and a relief's arrow after, or the partner covering it
+     with its answer's mark. */
   function sheetCrew(trip, bar, board) {
     const assign = assignOf(trip, bar);
-    const due = Bar.staffingDue(legByKey(trip, bar.dataset.legKey || bar.dataset.leg, bar.dataset.routeId || null) ?? { from: trip.start_date, to: trip.end_date });
-    const done = window.SchedulerCloseOut.isBack(trip) && !window.SchedulerBilling.placeholder(trip);
+    const leg = legByKey(trip, bar.dataset.legKey || bar.dataset.leg, bar.dataset.routeId || null) ?? { from: trip.start_date, to: trip.end_date };
+    const due = Bar.staffingDue(leg);
+    // The answers are spent once the bus has left, as on a trip that is back.
+    const done = (window.SchedulerCloseOut.isBack(trip) && !window.SchedulerBilling.placeholder(trip)) || Bar.hasLeft(leg);
     const partner = partnerOf(assign, board);
     if (partner) {
       const seat = el('span', 'scheduler-sheet__seat');
@@ -166,7 +169,9 @@
       const seat = el('span', 'scheduler-sheet__seat');
       const glyph = Bar.crewGlyph(c, due, done);
       if (glyph) seat.append(Bar.glyphEl(glyph));
-      seat.append(el('span', null, c.needed ? `No ${c.label.toLowerCase()}` : Bar.crewName(c)));
+      seat.append(el('span', null, c.needed ? (Bar.seatGlyph(c) ? 'No relief' : `No ${c.label.toLowerCase()}`) : Bar.crewName(c)));
+      const role = Bar.seatEl(c);
+      if (role) seat.append(role);
       return seat;
     });
   }

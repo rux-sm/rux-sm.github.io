@@ -11,7 +11,8 @@
 // every bar is a whole number of 16px and every open bus row of 8px,
 // Carbon's grid, whether every box a bus's head or a bar in view paints
 // stands on whole pixels, and at six lines whether every driver rail row
-// is 40px, Carbon's md row, its tile 32px and 4px clear.
+// is 56px with its tile Carbon's lg, 48px, while the rail's week is shut,
+// or 40px, Carbon's md row, with its tile 32px while it is open, 4px clear.
 // Needs Chrome on this Mac, or `CHROME` naming one; says so and passes
 // when there is none, since the whole check runs where Chrome may not be.
 import { existsSync } from 'node:fs';
@@ -232,7 +233,8 @@ const VIEWS = `(async () => {
       if (h % 8) v.rows.push({ bus, h: +h.toFixed(2) });
       measure(head, bus, v);
     }
-    /* The rail beside six lines: every row 40px, its tile 32px from 4px. */
+    /* The rail beside six lines: every row 56px, its two-line tile 48px from
+       4px, with the week shut; 40px and 32px with it open. */
     if (lines === 6) {
       let rail = 0;
       for (const n of document.querySelectorAll('.scheduler-avail__name')) {
@@ -240,8 +242,9 @@ const VIEWS = `(async () => {
         if (!b.height) continue;
         rail++;
         const tile = getComputedStyle(n, '::before');
-        if (b.height !== 40) v.rows.push({ bus: 'a driver', h: b.height });
-        if (tile.top !== '4px' || tile.height !== '32px') v.rows.push({ bus: 'a driver tile', h: tile.height + ' from ' + tile.top });
+        const [row, card] = n.closest('.scheduler-aside:not([data-week])') ? [56, '48px'] : [40, '32px'];
+        if (b.height !== row) v.rows.push({ bus: 'a driver', h: b.height });
+        if (tile.top !== '4px' || tile.height !== card) v.rows.push({ bus: 'a driver tile', h: tile.height + ' from ' + tile.top });
       }
       v.rail = rail;
     }
@@ -316,7 +319,7 @@ async function main() {
     for (const v of views) {
       const bad = [...v.bars.map(h => `a bar ${h}px tall`), ...v.rows.map(r => `${r.bus}'s row ${r.h}px tall`), ...v.boxes.map(x => `${x.bus}: ${x.part} at ${x.box}`)];
       if (bad.length) { fail('tile', `${v.lines} line${v.lines > 1 ? 's' : ''}: ${bad.length} off the grid or off whole pixels`); for (const w of bad.slice(0, 6)) console.log(`          ${w}`); }
-      else ok('tile', `${v.lines} line${v.lines > 1 ? 's' : ''}: ${v.heads} rows of ${v.height}px and their bars on the grid, ${v.painted} painted boxes in the heads and the ${v.inView} bars in view on whole pixels${v.rail ? `, ${v.rail} driver rows of 40px with 32px tiles` : ''}`);
+      else ok('tile', `${v.lines} line${v.lines > 1 ? 's' : ''}: ${v.heads} rows of ${v.height}px and their bars on the grid, ${v.painted} painted boxes in the heads and the ${v.inView} bars in view on whole pixels${v.rail ? `, ${v.rail} driver rows on Carbon's sizes` : ''}`);
     }
     const noise = errors.filter(e => e && !/Samsara|presence|turnstile|favicon/i.test(e));
     if (noise.length) { fail('strip', `${noise.length} page errors`); for (const e of noise.slice(0, 6)) console.log(`          ${e}`); }

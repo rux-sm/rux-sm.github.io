@@ -70,7 +70,10 @@ The column is 88px, with no rule beside it. In it each bus is a tile as a trip i
 a bar: a card of the second layer the bar's size and place, 72px wide, as
 tall as the bar and level with it, 8px clear of the next bus's tile and the
 first day's bars, as a bar is of the next bar, 16px from the panel's side,
-with the bar's corners.
+with the bar's corners. A bus out on a trip, from its leg's yard-out to its
+return, has Carbon's green tag fill for its card, the step the red and blue
+trips' bars are, as a driver on one has, its moving speed in the primary
+ink there.
 Its parts stand at the start, 8px in from the card's sides, 56px wide, in
 rows, sized below, from the bar's first line to its last, measured from
 the top, so a row of stacked trips keeps it on the
@@ -115,21 +118,24 @@ A view of one row shows the name alone.
 The rail is 160px, Carbon's spacing 13, and in it each driver is a tile as
 a bus is: a card of the second layer with the bar's corners, 128px wide,
 16px clear of the rail's sides, its band and its foot, as the to do list's and
-Departures' tiles are of theirs. Its row is Carbon's md, 40px, and
-the card Carbon's sm, 32px, from 4px to 36px of the row. It holds one 18px
-line, 7px inside it above and below and 8px in from its sides, 112px
-wide, and two cards stand 8px apart, as two bars do; a scroll at rest
-leaves the top card 16px under the band. A theme that draws
-a line round each pane draws it inside the rail's 160px, so there the card
-and its line are 2px narrower. The Apple themes, whose Layer 02 is their
-Layer 01, fill the bus and driver tiles with the layer's accent.
+Departures' tiles are of theirs. With the rail's week shut the tile is two
+lines, as a bus tile stacks its number over its state: its row is 56px and
+the card Carbon's lg, 48px, from 4px to 52px of the row, holding the name's
+18px line over the status's 16px line, 7px inside it above and below and
+8px in from its sides, 112px wide. With the week open it is one line level
+with its days: the row Carbon's md, 40px, the card Carbon's sm, 32px, from
+4px to 36px, and its 18px line 7px inside it. Two cards stand 8px apart, as
+two bars do; a scroll at rest leaves the top card 16px under the band. A
+theme that draws a line round each pane draws it inside the rail's 160px,
+so there the card and its line are 2px narrower. The Apple themes, whose
+Layer 02 is their Layer 01, fill the bus and driver tiles with the layer's
+accent.
 
 | Part | Holds |
 | :--- | :--- |
-| Name | As far as the first icon drawn: the whole 128px on a tile with none, and 84px beside both. An icon not drawn takes no room, so the last drawn ends the line as a bar's alert ends its row, and the first one drawn stands 8px after the name, as a bar's marks stand from its words |
-| Hours | On a trip, a 2px line along the card's foot, clipped to its corners, filled from the start of the ten hours in green, amber under two; none until Samsara gives a clock |
-| Doing | 16px, what they are doing on a trip, at the line's end or 4px before the mark |
-| Mark | 16px, at the line's end, 4px after the doing icon where there is one |
+| Name | 14px semibold, the first line as far as the mark: the whole 112px on a tile with none. On one line it runs to the status, which stands 8px after it |
+| Status | Week shut: the second line whole, in Carbon's 12px label type, at its regular weight, the duty and the time 4px after it, "Driving 3h", or a red mark's words, "Time off to Thu" or "Logged out". Week open: the time alone at the line's end, 4px before the mark |
+| Mark | 16px, at the first line's end |
 
 ## The driver's week
 

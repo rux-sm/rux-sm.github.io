@@ -24,6 +24,7 @@ section it belongs to; when one turns out wrong, the line is replaced.
 - A PO fixes the price; a cost the office takes on after it, such as a second driver, goes in as its own line with an equal Discount, and an update says the decision is still open.
 - A crew change on a signed trip, such as a co-driver taken off, leaves the price as signed: its Discount is set equal to the Addt'l Driver line that is left, because the signed contract fixes the price.
 - A quote can go out with a leg's times as TBD, because the times are settled with the customer later and never hold a quote back.
+- A quote reply says nothing of the driver's meals, even when the customer asks about them, because rux leaves them out of his replies.
 - A quote names the departing city and the farthest destination city only, even when the trip stops in more, because one pair of cities keeps the quote simple.
 - When a customer changes a quoted trip's days or route, the trip is priced again by the calculator on the new route and days, as its Bus rental line, never as the old price with a line added, because the calculator's figure is what the office quotes that trip new.
 - When a customer changes a signed trip's days or route, only the route and days are changed and the price stays as signed, because the signed contract fixes it; a new price the office quotes for the change replaces it, as the latest quote sent. The customer is not asked to sign the quote again for the new days, because the scheduler holds the trip as it now runs.

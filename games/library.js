@@ -1169,32 +1169,27 @@
   document.addEventListener('visibilitychange', waitClip);
   still.addEventListener('change', waitClip);
 
-  // THE GAME'S PANE IS HIDDEN AND SHOWN by its button in the bar, pressed
-  // and its icon filled while the pane shows. Where the three panes stand
-  // side by side, from 65.25rem, the pane shows until it is hidden, which
-  // this browser keeps, and the wall takes its room. In a narrower window
-  // it is hidden until the button is pressed, and then stands over the
-  // wall's right side until pressed again. A question in the strip shows
-  // the pane until it is answered, since its answers are there; while the
-  // pane is hidden, what a move says stands under the game's name in the
-  // bar.
-  const PANE = 'emu-game-pane';
+  // THE GAME'S PANE always shows where the three panes stand side by side,
+  // from 65.25rem. In a narrower window it is hidden until the game in the
+  // bar is pressed, as Spotify's playing song opens its view, and then
+  // stands over the wall's right side until pressed again; there the game
+  // in the bar is a button, and elsewhere it is only the game. A question
+  // in the strip shows the pane until it is answered, since its answers are
+  // there; while the pane is hidden, what a move says stands under the
+  // game's name in the bar.
   const roomy = window.matchMedia('(min-width: 65.25rem)');
-  let paneShut = false;
-  try { paneShut = localStorage.getItem(PANE) === 'shut'; } catch { /* a browser that keeps nothing starts with the pane shown */ }
   let paneOver = false;
   let asking = false;
   let barSaid = '';
-  // THE PANE'S VIEWS, as Spotify's Queue and Connect take its pane:
-  // Controllers and Saves each stand in the game's place, shown by its
-  // button in the bar, which stays pressed while it shows, and closed by
-  // its ✕ or that button again. A view open shows the pane wherever it was
-  // hidden, and the pane hidden again closes it.
+  // THE PANE'S VIEW, as Spotify's Queue takes its pane: Saves stands in
+  // the game's place, shown by its button under the game's logo and closed
+  // by its ✕. A view open shows the pane wherever it was hidden, and the
+  // pane hidden again closes it.
   let view = null;
   function showView(id) {
     view = id;
     $('games-game').classList.toggle('games-game--view', Boolean(view));
-    for (const v of ['games-pad', 'games-saves']) $(v).hidden = v !== view;
+    for (const v of ['games-saves']) $(v).hidden = v !== view;
     for (const b of document.querySelectorAll('[data-view]')) {
       const on = b.dataset.view === view;
       b.setAttribute('aria-pressed', String(on));
@@ -1204,26 +1199,22 @@
   }
   for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => showView(view === b.dataset.view ? null : b.dataset.view));
   for (const b of document.querySelectorAll('.games-view__close')) b.addEventListener('click', () => showView(null));
-  const paneShown = () => asking || Boolean(view) || (roomy.matches ? !paneShut : paneOver);
+  const paneShown = () => asking || Boolean(view) || roomy.matches || paneOver;
   function showPane() {
     const shown = paneShown();
     $('games-library').classList.toggle('games-library--no-game', !shown);
     const b = $('games-pane');
-    b.setAttribute('aria-pressed', String(shown));
-    b.title = shown ? "Hide the game's pane" : "Show the game's pane";
-    b.querySelector('use').setAttribute('href', shown ? '#m-dock_to_right-fill' : '#m-dock_to_right');
+    b.disabled = roomy.matches;
+    b.setAttribute('aria-expanded', String(shown));
+    b.title = roomy.matches ? '' : shown ? "Hide the game's pane" : "Show the game's pane";
     holdPanes();
     for (const h of handles) h.sync();
     waitClip();
     writeFacts();
   }
   $('games-pane').addEventListener('click', () => {
-    const was = paneShown();
-    view = null;
-    if (roomy.matches) {
-      paneShut = was;
-      try { localStorage.setItem(PANE, paneShut ? 'shut' : 'open'); } catch { /* it lasts until the page closes */ }
-    } else paneOver = !was;
+    if (roomy.matches) return;
+    paneOver = !paneShown();
     showView(null);
   });
   roomy.addEventListener('change', () => { paneOver = false; showPane(); });
@@ -1461,7 +1452,7 @@
   }
   $('games-chosen-settings').addEventListener('click', e => { if (game) openGameMenu(game, e.currentTarget, { settings: true }); });
   $('games-chosen-fav').addEventListener('click', () => { if (game) mark(game, 'favourite'); });
-  // MANUAL, in the bar: the chosen game's manual in a window headed by the
+  // MANUAL, under the game's logo: the chosen game's manual in a window headed by the
   // game's name, a page at a time, in Chrome's own PDF viewer without its
   // toolbar, which a button beside the close opens in a tab of its own
   // with it; its address let go when the window closes;
@@ -1607,8 +1598,8 @@
   }
   function writeSave() {
     const g = game;
-    // Saves stands in the bar for every game, so the bar's buttons keep
-    // their places: greyed where there is no save to
+    // Saves stands under every game's logo, beside Manual: greyed where
+    // there is no save to
     // choose, `none`, while one is moving, `off`, and where there is nothing
     // to say of one, `hidden`, as for a console not set up. Its words under
     // the pointer say why, but for `hidden`.
@@ -1931,10 +1922,17 @@
     return R.pads.identify(pads, await (padReport ??= (R.helper?.controllers?.() ?? Promise.resolve(null)).catch(() => null)));
   };
   // The chosen console's emulator, read once for each controller family and
-  // kept until the console, a controller or the window's focus changes.
+  // kept until the console, a controller or the window's focus changes, and
+  // read again for a family it was not read for, as when a controller of
+  // another kind connects while it is being read.
   let padReading = null;
-  const readPads = (system, pads) => (padReading?.system === system ? padReading
-    : (padReading = { system, read: Promise.all([...new Set(pads.map(p => p.family))].map(async family => [family, await R.pads.read(system, R.helper, family)])).then(Object.fromEntries) })).read;
+  const readPads = (system, pads) => {
+    const families = [...new Set(pads.map(p => p.family))].sort();
+    if (padReading?.system !== system || padReading.families !== families.join()) {
+      padReading = { system, families: families.join(), read: Promise.all(families.map(async family => [family, await R.pads.read(system, R.helper, family)])).then(Object.fromEntries) };
+    }
+    return padReading.read;
+  };
   // The players the connected controllers get, [{ c, row, player }], as
   // Play hands them out: pads.js's `handOut` over them in the helper's
   // order and the order the account keeps.
@@ -1951,35 +1949,33 @@
     line.append(icon, text);
     return line;
   }
-  // A player's row: the picture of the controller the game is played with,
-  // beside the controller playing over its status, or the player's number
-  // over how to join; one with a controller is a button opening its map,
-  // and `action`, such as Fix it, sits beside it. Where there is no
-  // picture, or it does not load, the plain gamepad icon stands in its
-  // place.
-  function padSlot(player, first, sub, kind, open, action, pic = null) {
-    const li = el('li', `games-slot games-slot--${kind}`);
-    const mark = el('span', 'games-slot__mark');
-    // Its place in the row says which player it is; the number is read aloud.
-    const number = el('span', 'rux--visually-hidden', `Player ${player}`);
+  // A player's seat in the bar: the picture of the controller the game is
+  // played with over its number and `sub`, its status or how to join; one
+  // with a controller is a button opening its map. Where there is no
+  // picture, or it does not load, the plain gamepad icon stands in its place.
+  function padSeat(player, kind, sub, pic, open = null) {
+    const li = el('li', `games-seat games-seat--${kind}`);
+    const box = open ? el('button', 'games-seat__box') : el('span', 'games-seat__box');
+    if (open) { box.type = 'button'; box.addEventListener('click', open); }
     const plain = () => {
       const icon = iconOf('#i-game--console');
-      icon.setAttribute('class', 'games-slot__icon');
+      icon.setAttribute('class', 'games-seat__icon');
       return icon;
     };
+    let mark = plain();
     if (pic) {
-      const img = el('img', 'games-slot__pic');
-      Object.assign(img, { src: pic, alt: '', decoding: 'async' });
-      img.addEventListener('error', () => img.replaceWith(plain()));
-      mark.append(img, number);
-    } else mark.append(plain(), number);
-    const main = el('span', 'games-row__main');
-    main.append(el('span', 'games-slot__player', first), sub);
-    const box = open ? el('button', 'games-slot__box') : el('span', 'games-slot__box');
-    if (open) { box.type = 'button'; box.title = first; box.addEventListener('click', open); }
-    box.append(mark, main);
+      mark = el('img', 'games-seat__pic');
+      Object.assign(mark, { src: pic, alt: '', decoding: 'async' });
+      mark.addEventListener('error', () => mark.replaceWith(plain()));
+    }
+    const words = el('span', 'games-seat__words');
+    const status = typeof sub === 'string' ? el('span', null, sub) : sub;
+    status.classList.add('games-seat__status');
+    const number = el('span', 'games-seat__player');
+    number.append(el('span', 'games-seat__word', 'Player '), String(player));
+    words.append(number, status);
+    box.append(mark, words);
     li.append(box);
-    if (action) li.append(action);
     return li;
   }
   // What the chosen console's emulator has for a controller handed
@@ -2089,39 +2085,39 @@
   // are chosen quickly, draws nothing.
   let padTurn = 0;
   async function renderPad() {
-    if (!helper) return;
+    // Seats need the helper, which reads each emulator's controllers.
+    if (!helper) { $('games-seats').replaceChildren(); return; }
     const turn = ++padTurn;
     const system = R.pads.modeOf(game?.system ?? chosen, game);
     if (!system) return;
+    const pic = padPicture(system);
+    // Chrome knows a controller at once, and the helper only once it has read
+    // the emulators' controller library, which takes seconds: so a controller
+    // takes a seat straight away, Checking, until its place and status are known.
+    const seats = $('games-seats');
+    const now = padsNow().length;
+    if (now !== seats.querySelectorAll('.games-seat--held').length) {
+      const count = Math.max(seats.children.length, now) || SLOTS;
+      seats.replaceChildren(...Array.from({ length: count }, (_, i) => i < now ? padSeat(i + 1, 'held', 'Checking…', pic)
+        : padSeat(i + 1, i === now ? 'join' : 'free', i === now ? 'Join' : 'Free', pic)));
+    }
     const { held, most } = await padBoxes(system);
     if (turn !== padTurn) return;
-    // Controllers in the bar: its count the controllers Chrome shows the
-    // page, the icon alone while there are none.
-    const count = padsNow().length;
-    const go = $('games-pads-go');
-    $('games-pads-count').textContent = count ? String(count) : '';
-    go.setAttribute('aria-label', count ? `Controllers, ${count} connected` : 'Controllers');
-    go.title = count ? `${count} controller${count === 1 ? '' : 's'} connected` : 'Controllers';
-    // A place for each controller playing, in their order, which opens its
-    // map, where Set up fixes it; then one free place, which says how to
-    // join, where the console has room for another player.
-    const pic = padPicture(system);
+    // A seat in the bar for each player the console has, in their order:
+    // the controller playing there, which opens its map, where Set up fixes
+    // it; the first free seat, which says how to join; and the rest free.
     const places = held.slice(0, most);
     const free = places.findIndex(h => !h);
-    $('games-pad-list').replaceChildren(...places.map((h, i) => {
+    seats.replaceChildren(...places.map((h, i) => {
       const player = i + 1;
-      if (!h && i !== free) return null;
-      if (!h) {
-        const li = padSlot(player, `Player ${player}`, el('span', 'games-row__sub', 'Press a button to join'), 'none');
-        li.title = 'Press a button to join';
-        return li;
-      }
-      const status = padIndicator(h.status.kind, h.status.words);
-      status.classList.add('games-row__sub');
-      const li = padSlot(player, h.name, status, 'held', () => openPadMap(h.pad, system, h.read, h.pad.place), null, pic);
+      if (!h) return padSeat(player, i === free ? 'join' : 'free', i === free ? 'Join' : 'Free', pic);
+      // The seat says Ready or Fix, and its words under the pointer say whose
+      // controller it is and why it needs a fix.
+      const li = padSeat(player, 'held', padIndicator(h.status.kind, h.status.fix ? 'Fix' : h.status.words), pic, () => openPadMap(h.pad, system, h.read, h.pad.place));
+      li.title = [h.name, h.status.words, h.status.why].filter(Boolean).join(': ');
       li.dataset.pad = String(h.pad.index);
       return li;
-    }).filter(Boolean));
+    }));
     watchPresses();
   }
   // Fix it: each [player, box] set up now in the console's emulator, and the
@@ -2159,11 +2155,11 @@
   }
   const flashing = new Map();
   function flashSlot(index) {
-    const li = $('games-pad-list').querySelector(`[data-pad="${index}"]`);
+    const li = $('games-seats').querySelector(`[data-pad="${index}"]`);
     if (!li) return;
-    li.classList.add('games-slot--lit');
+    li.classList.add('games-seat--lit');
     clearTimeout(flashing.get(index));
-    flashing.set(index, setTimeout(() => li.classList.remove('games-slot--lit'), 700));
+    flashing.set(index, setTimeout(() => li.classList.remove('games-seat--lit'), 700));
   }
   for (const type of ['gamepadconnected', 'gamepaddisconnected']) window.addEventListener(type, () => { padReading = null; padReport = null; renderPad(); });
   // Buttons are changed in the emulator, so they are read again on coming back.

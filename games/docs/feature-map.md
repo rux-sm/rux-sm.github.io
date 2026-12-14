@@ -49,14 +49,14 @@ games (⌘K) on every page.
 | Play next | the wall's head | a playlist and the helper | `library.js` |
 | A cover | press to choose it, or open the side panel without a helper; right-click for the game menu | the menu needs the helper | `library.js` |
 | Drag a cover | onto its console to play or download, or within a playlist to order it | the helper; a mouse | `library.js` |
-| The game's pane | right: Favorite, art and clip, About, More | the helper | `library.js` |
+| The game's pane | right: Favorite, Game settings ⋮, art and clip, Saves and Manual, About, More | the helper | `library.js` |
 | The strip | the foot of the right pane, under the game's pane or Saves: Update the helper, Needs sync, Home server not answering | the helper | `library.js`, `helper.js` |
 | Play, Download <size> | the foot bar's main button; also Set up the <console>, Update the helper, Resume download, Try again, or what it is doing, such as Starting… | the helper; a sign-in to download | `library.js`, `helper.js`, `this-mac.js` |
-| Controllers | the foot bar; a row opens the controller map | the helper; a pad button pressed; setup needs helper 37 | `library.js`, `pads.js`, `gamepad.js` |
-| Saves | the foot bar: put one in, Start a new save, Add a save from a file, a save's ⋮ | the helper; a console whose saves can move | `library.js`, `saves-rules.js` |
-| Manual | the foot bar | a game with a manual | `library.js` |
-| Game settings ⋮ | the foot bar: patches, Favorite, Finished, About this copy, In a playlist, Sound, Full screen, Remove from this Mac | patches, Favorite, Finished and Full screen are the owner's | `library.js`, `patches.js` |
-| Game's pane | the foot bar's last button | — | `library.js` |
+| Controllers | the foot bar under the game's pane: a seat for each player, Ready, Fix, Join or Free; a controller's seat opens its map | the helper; a pad button pressed; setup needs helper 37 | `library.js`, `pads.js`, `gamepad.js` |
+| Saves | the game's pane, under the logo: put one in, Start a new save, Add a save from a file, a save's ⋮ | the helper; a console whose saves can move | `library.js`, `saves-rules.js` |
+| Manual | the game's pane, under the logo | a game with a manual | `library.js` |
+| Game settings ⋮ | the game's pane, beside Favorite: patches, Favorite, Finished, About this copy, In a playlist, Sound, Full screen, Remove from this Mac | patches, Favorite, Finished and Full screen are the owner's | `library.js`, `patches.js` |
+| Game's pane | the game in the foot bar, which shows and hides it | a window under 65.25rem wide, where the pane does not show beside the wall | `library.js` |
 | Side panel | a cover without a helper, More, About this copy, or `?game=&details` | Your notes are the owner's | `game-panel.js` |
 | Starting checklist | after Play: controllers, saves, setup, opening | the helper | `library.js`, `this-mac.js` |
 

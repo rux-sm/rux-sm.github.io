@@ -550,9 +550,8 @@ a.rux--header__name,
   background-color: var(--frame-shell);
 }
 /* GRAY 110'S MENU opens over the page in its floating surface,
-   `--frame-float` (css/rux-theme.css). Open, it runs from the bar to the
-   window's foot and casts its shadow onto the content; the clip keeps that
-   shadow off the bar above. */
+   `--frame-float` (css/rux-theme.css), placed and edged as Carbon's four
+   place theirs. */
 [data-theme="g110"] .rux--side-nav--hidden,
 .rux--side-nav--hidden[data-theme="g110"] {
   background-color: var(--frame-float);
@@ -563,14 +562,6 @@ a.rux--header__name,
   [data-theme="g110"] .rux--side-nav--ux.rux--side-nav--expanded {
     background-color: var(--frame-float);
   }
-}
-[data-theme="g110"] .rux--side-nav--hidden.rux--side-nav--expanded,
-.rux--side-nav--hidden.rux--side-nav--expanded[data-theme="g110"] {
-  inset-block: var(--frame-header, 3rem) 0;
-  block-size: auto;
-  border: 0;
-  box-shadow: 0 2px 6px var(--rux-shadow);
-  clip-path: inset(0 -1rem -1rem 0);
 }
 /* THE ACCOUNT ACTION holds the person's picture and a plain person glyph
    (account.js), and shows one: the picture, except in Gray 110, whose

@@ -133,7 +133,7 @@
   // rux-dark one, or a saved theme built on either, is left on the page's
   // background, and so is rux-100's, which begins as g100's bar,
   // spotify-dark's, whose bar is its black page with no line under it, and
-  // g110's, which draws its bar as Gray 100 does, on the page with a line. Set
+  // g110's, whose bar is its black page with Carbon's line under it. Set
   // inline because a saved theme writes its own `background` inline too, and this has
   // to beat it; clearOverrides() takes it off again on the next apply().
   const FLAT = new Set(['geist-dark', 'rux-dark', 'rux-100', 'spotify-dark', 'g110']);

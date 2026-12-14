@@ -544,12 +544,10 @@ a.rux--header__name,
   box-shadow: none;
 }
 /* GRAY 110'S SHELL is Carbon's, its 48px squares flush to the window's
-   edges, on the page's black with no line under the top bar, so the bar is
-   one with the page and the panes below stand on both. */
+   edges and Carbon's line under the top bar, on the page's black. */
 [data-theme="g110"] .rux--header,
 .rux--header[data-theme="g110"] {
   background-color: var(--frame-shell);
-  border-block-end: 0;
 }
 /* GRAY 110'S MENU opens over the page in its floating surface,
    `--frame-float` (css/rux-theme.css). Open, it runs from the bar to the

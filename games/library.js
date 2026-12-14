@@ -2425,6 +2425,8 @@
     }), ...[padWait(places.map(Boolean), pic)].filter(Boolean));
     watchPresses();
     if (view === 'games-pads') fillPads();
+    padNow = { system, places, consoleName: padConsoleName(system) };
+    renderPlayers();
   }
   // Fix it: each [player, box] set up now in the console's emulator, and the
   // tile read again. Says what stopped it; true when every one was set up.
@@ -2467,6 +2469,180 @@
     clearTimeout(flashing.get(index));
     flashing.set(index, setTimeout(() => li.classList.remove('games-seat--lit'), 700));
   }
+  // THE WALL'S VIEW: Grid, the wall of covers, or Row, one line of them with
+  // the players' controllers under it, kept in this browser.
+  const VIEWED = 'emu-wall';
+  let row = false;
+  try { row = localStorage.getItem(VIEWED) === 'row'; } catch { /* Grid, until the page closes */ }
+  function showRow(on) {
+    row = on;
+    $('games-wall').classList.toggle('games-games--row', on);
+    const pick = $('games-wall-view');
+    window.Rux.contentSwitcher?.select(pick, pick.querySelector(`[data-wall="${on ? 'row' : 'grid'}"]`), { focus: false, silent: true });
+    renderPlayers();
+    if (on && game) coverOf(game)?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  }
+  $('games-wall-view').addEventListener('rux:content-switcher-selected', e => {
+    showRow(e.detail.option.dataset.wall === 'row');
+    try { localStorage.setItem(VIEWED, row ? 'row' : 'grid'); } catch { /* it lasts until the page closes */ }
+  });
+
+  // THE PLAYERS, under the row: a panel for each controller playing, the
+  // console's own controller in it lit by each press, as the game will take
+  // it, and what that press is there. Test sets the controller in hand beside
+  // it, lit by each raw press before any emulator's mapping, so a button
+  // Games does not read stays dark, and says what was read. renderPad hands
+  // over the boxes it reads, so the emulators are read once for both.
+  let padNow = null, testing = false, playersTurn = 0;
+  // Each drawing in brand/controllers/, fetched once.
+  const drawings = new Map();
+  const drawing = name => {
+    if (!drawings.has(name)) drawings.set(name, fetch(`brand/controllers/${name}.svg`).then(r => (r.ok ? r.text() : '')).catch(() => ''));
+    return drawings.get(name);
+  };
+  // The console's own controller: its drawing, else its photo with a spot on
+  // each button, else ScreenScraper's picture, which nothing lights.
+  async function consoleArt(system) {
+    const art = el('div', 'games-player__art');
+    const drawn = R.pads.DRAWN.has(system) ? await drawing(system) : '';
+    if (drawn) art.innerHTML = drawn;
+    else if (R.pads.drawOriginal(system)) art.innerHTML = R.pads.drawOriginal(system);
+    else if (padPicture(system)) art.append(Object.assign(el('img', 'games-player__picture'), { src: padPicture(system), alt: '', decoding: 'async' }));
+    return art;
+  }
+  // The controller in hand: its own drawing, else the plain one of its family.
+  async function handArt(h, map, system) {
+    const art = el('div', 'games-player__art');
+    const model = R.pads.modelOf(h.pad, (await padInfoNow()).get(h.pad.id)?.details);
+    const name = R.pads.MODELS[model]?.drawing;
+    art.innerHTML = (name && await drawing(name)) || R.pads.draw(h.pad.family, map, model, system);
+    return art;
+  }
+  const mapOf = h => (h.state?.[0] === 'ok' ? h.state[2].map : {});
+  async function renderPlayers() {
+    const box = $('games-players');
+    box.hidden = !(row && helper && padNow);
+    if (box.hidden) return;
+    const turn = ++playersTurn;
+    const { system, places, consoleName } = padNow;
+    $('games-players-test').setAttribute('aria-pressed', String(testing));
+    $('games-players-sub').textContent = testing ? `Each press as Games reads it, and the ${consoleName}'s button it becomes` : `Playing as the ${consoleName}`;
+    const panels = [];
+    for (const [i, h] of places.entries()) {
+      if (!h) continue;
+      const li = el('li', 'games-player');
+      li.dataset.pad = String(h.pad.index);
+      li.dataset.player = String(i + 1);
+      li.dataset.model = R.pads.modelOf(h.pad, (await padInfoNow()).get(h.pad.id)?.details) ?? '';
+      const top = el('div', 'games-player__top');
+      top.append(el('span', 'games-player__who', `Player ${i + 1}`), el('span', 'games-player__name', h.name), padIndicator(h.status.kind, h.status.fix ? 'Fix' : h.status.words));
+      const own = await consoleArt(system);
+      own.classList.add('games-player__console');
+      let art = own;
+      if (testing) {
+        art = el('div', 'games-player__pair');
+        const hand = await handArt(h, mapOf(h), system);
+        hand.classList.add('games-player__hand');
+        const side = (inner, words) => { const f = el('figure', 'games-player__side'); f.append(inner, el('figcaption', 'games-player__caption', words)); return f; };
+        const to = el('span', 'games-player__to', '→');
+        to.setAttribute('aria-hidden', 'true');
+        art.append(side(hand, 'In hand'), to, side(own, `As the ${consoleName}`));
+      }
+      li.append(top, art, el('p', 'games-player__said', 'Press a button on your controller.'));
+      panels.push(li);
+    }
+    // The next seat, while the console has one free and Test is off.
+    const free = places.findIndex(h => !h);
+    if (!testing && free >= 0) {
+      const li = el('li', 'games-player games-player--wait');
+      const top = el('div', 'games-player__top');
+      top.append(el('span', 'games-player__who', `Player ${free + 1}`));
+      li.append(top, await consoleArt(system), el('p', 'games-player__said', `Turn on a controller to join as player ${free + 1}`));
+      panels.push(li);
+    }
+    if (turn !== playersTurn) return;
+    $('games-players-list').replaceChildren(...panels);
+    playersWas.clear();
+    watchPlayers();
+  }
+  $('games-players-test').addEventListener('click', () => { testing = !testing; renderPlayers(); });
+  // Each press lights the panel of the controller it came from, read once a
+  // frame while the panels show and a controller is connected.
+  let playersFrame = 0;
+  const playersWas = new Map();
+  const DIRECTIONS = ['up', 'down', 'left', 'right'];
+  function watchPlayers() {
+    if (playersFrame) return;
+    const look = () => {
+      const pads = navigator.getGamepads?.() ?? [];
+      if ($('games-players').hidden || ![...pads].some(Boolean)) { playersFrame = 0; return; }
+      for (const li of $('games-players-list').querySelectorAll('.games-player[data-pad]')) lightPlayer(li, pads[Number(li.dataset.pad)]);
+      playersFrame = requestAnimationFrame(look);
+    };
+    playersFrame = requestAnimationFrame(look);
+  }
+  const stickWords = ([x, y]) => `${x.toFixed(2)}, ${y.toFixed(2)}`.replace(/-/g, '−');
+  function lightPlayer(li, gp) {
+    const { system, places, consoleName } = padNow;
+    const h = places[Number(li.dataset.player) - 1];
+    if (!h) return;
+    const { down, sticks } = R.pads.held(gp);
+    const key = `${down.join()}|${testing ? sticks.ls.concat(sticks.rs).map(v => v.toFixed(2)).join() : ''}`;
+    const was = playersWas.get(li);
+    if (was?.key === key) return;
+    const before = was?.down ?? [];
+    playersWas.set(li, { key, down });
+    const map = mapOf(h);
+    const does = [...new Set(down.flatMap(c => R.pads.lit(system, map, c)))];
+    // The console's controller: a drawn button sinks, a photo's spot lights;
+    // its D-pad by the direction held, on the D-pad or on a stick.
+    const own = li.querySelector('.games-player__console');
+    const ways = down.filter(c => DIRECTIONS.includes(c));
+    if (does.includes('D-pad') && !ways.length) {
+      const [x, y] = sticks.ls;
+      if (Math.abs(x) > 0.5) ways.push(x < 0 ? 'left' : 'right');
+      if (Math.abs(y) > 0.5) ways.push(y < 0 ? 'up' : 'down');
+    }
+    for (const n of own.querySelectorAll('[data-does]')) {
+      const on = does.includes(n.dataset.does);
+      if (n.classList.contains('games-gamepad__dpad')) {
+        for (const k of n.querySelectorAll('[data-control]')) k.classList.toggle('is-down', on && ways.includes(k.dataset.control));
+        continue;
+      }
+      n.classList.toggle(n.classList.contains('games-gamepad__key') ? 'is-down' : 'is-lit', on);
+      if (n.classList.contains('rux--tag')) { n.classList.toggle('rux--tag--blue', on); n.classList.toggle('rux--tag--gray', !on); }
+    }
+    // The controller in hand: each control as pressed, a stick moved as far
+    // as it is pushed.
+    const hand = li.querySelector('.games-player__hand');
+    if (hand) {
+      for (const n of hand.querySelectorAll('[data-control]')) {
+        const c = n.dataset.control;
+        if (c === 'ls' || c === 'rs') {
+          const [x, y] = sticks[c], reach = Number(n.dataset.reach) || 0;
+          n.style.transform = reach ? `translate(${(x * reach).toFixed(1)}px, ${(y * reach).toFixed(1)}px)` : '';
+          if (!reach) n.classList.toggle('is-down', down.includes(c));
+          continue;
+        }
+        n.classList.toggle('is-down', c === 'dpad' ? down.some(d => DIRECTIONS.includes(d)) : down.includes(c));
+      }
+    }
+    // What the press is: on the console, or in Test what was read and what it became.
+    const model = R.pads.MODELS[li.dataset.model];
+    const named = { ...R.pads.PRINTED[h.pad.family], ...(model?.printed ?? {}), up: 'D-pad up', down: 'D-pad down', left: 'D-pad left', right: 'D-pad right', ls: 'left stick', rs: 'right stick' };
+    const said = li.querySelector('.games-player__said');
+    if (testing) {
+      const read = down.map(c => (c === 'ls' || c === 'rs' ? `${named[c]} ${stickWords(sticks[c])}` : named[c] ?? c));
+      if (read.length) said.textContent = `Reading ${read.join(' · ')} → ${does.length ? `${consoleName} ${does.join(' and ')}` : 'nothing'}`;
+      return;
+    }
+    const fresh = down.find(c => !before.includes(c));
+    if (!fresh) return;
+    const now = R.pads.lit(system, map, fresh);
+    said.textContent = now.length ? `Your ${named[fresh] ?? fresh} is the ${consoleName}'s ${now.join(' and ')}.` : `Your ${named[fresh] ?? fresh} does nothing on the ${consoleName}.`;
+  }
+  window.addEventListener('gamepadconnected', watchPlayers);
+  showRow(row);
   for (const type of ['gamepadconnected', 'gamepaddisconnected']) window.addEventListener(type, () => { padReading = null; padReport = null; renderPad(); });
   // Buttons are changed in the emulator, so they are read again on coming back.
   window.addEventListener('focus', () => { padReading = null; renderPad(); });
@@ -2722,11 +2898,7 @@
     let was = [];
     const watch = () => {
       if (turn !== originalTurn || !modal.classList.contains('is-visible')) return;
-      const gp = navigator.getGamepads?.()[pad.index];
-      const held = [];
-      gp?.buttons.forEach((b, i) => { if (b.pressed && R.pads.CHROME[i]) held.push(R.pads.CHROME[i]); });
-      if (Math.hypot(gp?.axes[0] ?? 0, gp?.axes[1] ?? 0) > 0.5) held.push('ls');
-      if (Math.hypot(gp?.axes[2] ?? 0, gp?.axes[3] ?? 0) > 0.5) held.push('rs');
+      const held = R.pads.held(navigator.getGamepads?.()[pad.index]).down;
       if (held.join() !== was.join()) {
         const on = new Set(held.flatMap(c => R.pads.lit(system, map, c)));
         for (const n of art.querySelectorAll('[data-does]')) {

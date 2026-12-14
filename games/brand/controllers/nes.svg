@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="games-gamepad" viewBox="0 0 480 200" role="img" aria-label="The NES controller, its front">
+<rect class="games-gamepad__body" x="4" y="4" width="472" height="192" rx="8"/>
+<rect class="games-gamepad__well" x="22" y="40" width="436" height="140" rx="4"/>
+<path class="games-gamepad__detail" d="M170 64 H310 M170 80 H310 M170 96 H310"/>
+<g class="games-gamepad__dpad" data-does="D-pad">
+<g class="games-gamepad__key" data-control="up"><rect x="81" y="70" width="28" height="34" rx="3"/></g>
+<g class="games-gamepad__key" data-control="down"><rect x="81" y="122" width="28" height="34" rx="3"/></g>
+<g class="games-gamepad__key" data-control="left"><rect x="44" y="99" width="34" height="28" rx="3"/></g>
+<g class="games-gamepad__key" data-control="right"><rect x="112" y="99" width="34" height="28" rx="3"/></g>
+<rect class="games-gamepad__hub" x="81" y="99" width="28" height="28"/>
+</g>
+<rect class="games-gamepad__detail" x="170" y="112" width="140" height="52" rx="6"/>
+<text class="games-gamepad__mark" x="208" y="126" font-size="10">SELECT</text>
+<text class="games-gamepad__mark" x="272" y="126" font-size="10">START</text>
+<g class="games-gamepad__key" data-control="minus" data-does="Select"><rect x="189" y="140" width="38" height="13" rx="6.5"/></g>
+<g class="games-gamepad__key" data-control="plus" data-does="Start"><rect x="253" y="140" width="38" height="13" rx="6.5"/></g>
+<rect class="games-gamepad__detail" x="332" y="110" width="52" height="52" rx="5"/>
+<rect class="games-gamepad__detail" x="396" y="110" width="52" height="52" rx="5"/>
+<g class="games-gamepad__key" data-control="west" data-does="B"><circle cx="358" cy="136" r="20"/></g>
+<g class="games-gamepad__key" data-control="south" data-does="A"><circle cx="422" cy="136" r="20"/></g>
+<text class="games-gamepad__mark" x="378" y="172" font-size="14">B</text>
+<text class="games-gamepad__mark" x="442" y="172" font-size="14">A</text>
+</svg>

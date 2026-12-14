@@ -331,6 +331,10 @@
                   <div class="games-console__badge" id="games-console-badge" aria-hidden="true"></div>
                   <div class="games-show" role="group" aria-label="Show" id="games-shows"><span class="rux--tag rux--skeleton rux--layout--size-lg games-skel-tag" aria-hidden="true"></span><span class="rux--tag rux--skeleton rux--layout--size-lg games-skel-tag" aria-hidden="true"></span><span class="rux--tag rux--skeleton rux--layout--size-lg games-skel-tag" aria-hidden="true"></span></div>
                   <div class="games-games__end">
+                    <div class="rux--content-switcher rux--content-switcher--sm rux--layout--size-sm games-wall-view" role="tablist" aria-label="View" id="games-wall-view">
+                      <button type="button" class="rux--content-switcher-btn rux--content-switcher--selected" role="tab" aria-selected="true" tabindex="0" data-wall="grid"><span class="rux--content-switcher__label">Grid</span></button>
+                      <button type="button" class="rux--content-switcher-btn" role="tab" aria-selected="false" tabindex="-1" data-wall="row"><span class="rux--content-switcher__label">Row</span></button>
+                    </div>
                     <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
                     <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
                     <span class="games-console__ask" id="games-console-ask" hidden></span>
@@ -378,6 +382,17 @@
                 </ul>
                 <script src="skeleton.js"></script>
               </div>
+              <!-- In Row, under the covers: a panel for each player, the
+                   console's own controller lit by each press; Test sets the
+                   controller in hand beside it. library.js fills them. -->
+              <section class="games-players" id="games-players" aria-labelledby="games-players-h" hidden>
+                <div class="games-players__head">
+                  <h3 class="games-players__title" id="games-players-h">Controllers</h3>
+                  <span class="games-players__sub" id="games-players-sub"></span>
+                  <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm games-players__test" id="games-players-test" aria-pressed="false">Test</button>
+                </div>
+                <ul class="games-players__list" role="list" id="games-players-list"></ul>
+              </section>
               <!-- What a controller's buttons do here, while one is in use. -->
               <div class="games-hints" id="games-hints" hidden></div>
             </section>

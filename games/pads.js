@@ -62,18 +62,42 @@
   };
   // Controllers drawn as themselves, chosen in the map: their own labels, the
   // back buttons that copy another button, which only a press can tell, and
-  // the buttons the controller keeps for itself. The Ultimate 2 Bluetooth's
-  // are its manual's.
+  // the buttons the controller keeps for itself; `drawing` names its picture
+  // in brand/controllers/, and `ids` the makers' numbers that are only ever
+  // that model. The Ultimate 2 Bluetooth's are its manual's.
   const MODELS = {
     ultimate2: {
-      name: '8BitDo Ultimate 2 Bluetooth', family: 'nintendo', looksLike: '057e:2009',
+      name: '8BitDo Ultimate 2 Bluetooth', family: 'nintendo', looksLike: '057e:2009', drawing: 'ultimate2',
       printed: { l: 'L1', r: 'R1', zl: 'L2', zr: 'R2', capture: 'Square', l3: 'LSB', r3: 'RSB' },
       back: { l4: 'L4', r4: 'R4', pl: 'PL', pr: 'PR' },
       own: { star: ['Star', 'turbo and lights'], profile: ['Profile', 'its profiles'] },
     },
+    micro: {
+      name: '8BitDo Micro', family: 'nintendo', looksLike: '057e:2009', drawing: 'micro',
+      printed: { zl: 'L2', zr: 'R2', home: 'Heart' },
+      own: { star: ['Star', 'its own'] },
+    },
+    xboxwireless: { name: 'Xbox Wireless Controller', family: 'xbox', ids: ['045e:0b13'], drawing: 'xbox-wireless' },
   };
+  // A controller's model: the one kept with it, else the one its maker's
+  // numbers can only be.
+  const modelOf = (pad, details) => details?.model ?? Object.keys(MODELS).find(k => MODELS[k].ids?.includes(pad?.id)) ?? null;
+  // The consoles whose own controller is drawn in brand/controllers/, face on;
+  // every other still has only its photo in ORIGINALS.
+  const DRAWN = new Set(['nes']);
   // A press as Chrome's standard layout numbers it, by position.
   const CHROME = ['south', 'east', 'west', 'north', 'l', 'r', 'zl', 'zr', 'minus', 'plus', 'l3', 'r3', 'up', 'down', 'left', 'right', 'home', 'capture'];
+  // What a controller holds now, as Chrome reads it: each control pressed, by
+  // its name, a stick pushed past half way among them, and where each stick
+  // points, x and y from -1 to 1.
+  function held(gamepad) {
+    const down = [];
+    gamepad?.buttons.forEach((b, i) => { if (b.pressed && CHROME[i]) down.push(CHROME[i]); });
+    const [lx = 0, ly = 0, rx = 0, ry = 0] = gamepad?.axes ?? [];
+    if (Math.hypot(lx, ly) > 0.5) down.push('ls');
+    if (Math.hypot(rx, ry) > 0.5) down.push('rs');
+    return { down, sticks: { ls: [lx, ly], rs: [rx, ry] } };
+  }
 
   // SDL's button order, which SDL 3 and SDL 2's controller drivers share,
   // 15 being Capture: by position, except that SDL 2 numbers a Nintendo pad's face buttons by
@@ -526,17 +550,18 @@
     return [...spread(left, 'L'), ...spread(right, 'R')];
   }
   function part(c, used, family) {
-    const cls = `games-padmap__part${used ? '' : ' games-padmap__part--unused'}`;
+    // Each part is named by its control, so a press can fill it.
+    const at = `class="games-padmap__part${used ? '' : ' games-padmap__part--unused'}" data-control="${c.k}"`;
     const { x, y } = c;
     switch (c.shape) {
-      case 'trig': return `<rect class="${cls}" x="${x - 34}" y="${y - 10}" width="68" height="20" rx="10"/>`;
-      case 'bump': return `<rect class="${cls}" x="${x - 40}" y="${y - 7}" width="80" height="14" rx="7"/>`;
-      case 'stick': return `<circle class="${cls}" cx="${x}" cy="${y}" r="22"/>`;
-      case 'press': return `<circle class="${cls}" cx="${x}" cy="${y}" r="9"/>`;
-      case 'dpad': return `<path class="${cls}" d="M${x - 8} ${y - 26} h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z"/>`;
-      case 'pill': return `<rect class="${cls}" x="${x - 10}" y="${y - 6}" width="20" height="12" rx="6"/>`;
-      case 'small': return `<circle class="${cls}" cx="${x}" cy="${y}" r="10"/>${symbol(c, family)}`;
-      default: return `<circle class="${cls}" cx="${x}" cy="${y}" r="12"/><text class="games-padmap__glyph" x="${x}" y="${y}">${c.p}</text>`;
+      case 'trig': return `<rect ${at} x="${x - 34}" y="${y - 10}" width="68" height="20" rx="10"/>`;
+      case 'bump': return `<rect ${at} x="${x - 40}" y="${y - 7}" width="80" height="14" rx="7"/>`;
+      case 'stick': return `<circle ${at} cx="${x}" cy="${y}" r="22"/>`;
+      case 'press': return `<circle ${at} cx="${x}" cy="${y}" r="9"/>`;
+      case 'dpad': return `<path ${at} d="M${x - 8} ${y - 26} h16 v18 h18 v16 h-18 v18 h-16 v-18 h-18 v-16 h18 z"/>`;
+      case 'pill': return `<rect ${at} x="${x - 10}" y="${y - 6}" width="20" height="12" rx="6"/>`;
+      case 'small': return `<circle ${at} cx="${x}" cy="${y}" r="10"/>${symbol(c, family)}`;
+      default: return `<circle ${at} cx="${x}" cy="${y}" r="12"/><text class="games-padmap__glyph" x="${x}" y="${y}">${c.p}</text>`;
     }
   }
   // The small buttons' symbols, as each family prints them.
@@ -1178,5 +1203,5 @@
     if (changed) await helper.putSetting('Gopher64', 'config.json', new TextEncoder().encode(JSON.stringify(c, null, 2)));
   }
 
-  R.pads = { of, identify, rowKey, read, playerOf, handOut, beforePlay, fix, keptAs, modeOf, GBA_MODE, byPlace, draw, drawBack, drawOriginal, lit, ORIGINALS, MODELS, CHROME, PRINTED, setUp, LAYOUTS, usable, _readers: READERS, _writers: WRITERS };
+  R.pads = { of, identify, rowKey, read, playerOf, handOut, beforePlay, fix, keptAs, modeOf, GBA_MODE, byPlace, draw, drawBack, drawOriginal, lit, held, modelOf, ORIGINALS, MODELS, DRAWN, CHROME, PRINTED, setUp, LAYOUTS, usable, _readers: READERS, _writers: WRITERS };
 })();

@@ -42,8 +42,8 @@ the draft, and `files.js` reading, writing and the checkout. Files are in
 | Crop | the bar | a selection | `app.js` |
 | Save, ⌘S | the bar; Name, Download as, Download, Save | Save needs the library | `app.js`, `files.js` |
 | Colour | the palette beside the drawing | — | `app.js` |
-| Any colour, Recent colours, Palette | Settings: Paint or Paint P3 | — | `app.js`, `data.js` |
-| Size | under Drawing: Preset, Width, Height, Resize, New drawing | — | `app.js` |
+| Any colour, Recent colours, Palette | the bar's Settings: Paint or Paint P3 | — | `app.js`, `data.js` |
+| Size | the bar's Settings, under Drawing: Preset, Width, Height, Resize, New drawing | — | `app.js` |
 
 The palette is `palette.json`; Paint P3 is the same palette pushed out to
 Display P3's edge.

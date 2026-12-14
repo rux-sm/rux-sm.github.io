@@ -14,13 +14,12 @@ New drawing tile, then a tile for every drawing in the library, then the
 elements of an app that show one. A tile opens the
 editor, which fills the window 16px in, as Games' Library and the
 Scheduler's board do, so the page never scrolls. It is two panes: the
-work, the tools along its top, with Gallery to go back, over the drawing
-at a whole zoom; and left of it a pane that scrolls on its own, the
-palette, its swatches touching, each ramp a row of eight with black and
-white on a row above the greys, and under it the settings: any colour,
-which palette, and the drawing's size, name and Size.
-On a narrow screen that column is under the drawing, as high as the
-palette, with the settings a scroll below it. On a phone the bar is two
+work, the tools along its top, with Gallery to go back and Settings
+before Save, over the drawing at a whole zoom; and left of it a pane that
+scrolls on its own, the palette, its swatches touching, each ramp a row of
+eight with black and white on a row above the greys. Settings opens a
+popover: any colour, which palette, and the drawing's size, name and Size.
+On a narrow screen the palette is under the drawing. On a phone the bar is two
 rows, the palette's greys are a row and every other ramp a column below,
 the drawing always fits, and zoom steps aside.
 A note, such as a save or an error, stands over the page at the bottom

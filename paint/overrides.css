@@ -10,4 +10,8 @@
    worded one writes in the text colour its icon neighbours draw in, not
    Carbon's link colour. */
 .paint-bar .rux--btn { border-radius: 0; }
+/* The editor's bar is the top of its pane, so the buttons at its two top
+   corners take the pane's corners. */
+.paint-bar--editor .paint-bar__back .rux--btn { border-start-start-radius: var(--frame-radius-surface, 0px); }
+.paint-bar--editor .paint-bar__save .rux--btn { border-start-end-radius: var(--frame-radius-surface, 0px); }
 .paint-bar .rux--btn--ghost:not(.rux--btn--icon-only) { color: var(--rux-text-primary); }

@@ -37,7 +37,8 @@
    starts. A cover dragged onto its console
    plays too, and a word under the pointer says what letting go will do. A
    controller moves the focus through four areas, the consoles, the wall,
-   the game's pane and the bar, A to press, B to go back and Start to play;
+   the game's pane and the bar, A to press, B to go back and Start to play,
+   a bumper to the next area and a trigger to the next console;
    the arrow keys and Enter do the same. Show, over the wall, chooses which of the console's games
    the wall shows, beside their count, and Sort the order they stand in.
 
@@ -3022,6 +3023,23 @@
     const i = panes.indexOf(area) + (move === 'left' ? -1 : 1);
     return panes[i] ?? null;
   }
+  // A bumper goes to the area on its side, round from the bar to the
+  // consoles and back, landing on that area's own place.
+  function jump(area, way) {
+    const live = AREAS.filter(a => placesIn(a).length);
+    const next = live[(live.indexOf(area) + way + live.length) % live.length];
+    if (next) land(next.own(next) ?? placesIn(next)[0]);
+  }
+  // A trigger chooses the console before or after the chosen one, round the
+  // ends, from a playlist the first or last, and the focus stays on the wall.
+  function nextConsole(way) {
+    const all = [...$('games-picker').querySelectorAll('.games-picker__console')];
+    if (!all.length) return;
+    const at = all.findIndex(b => b.getAttribute('aria-pressed') === 'true');
+    const next = at < 0 ? all[way > 0 ? 0 : all.length - 1] : all[(at + way + all.length) % all.length];
+    next.click();
+    requestAnimationFrame(() => land(AREAS[1].own()));
+  }
   function focusFrom(at, move) {
     const area = areaOf(at);
     if (!area) return land(AREAS[1].own());
@@ -3058,6 +3076,7 @@
   const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
   const press = n => { if (n?.matches('button, a[href], input[type="checkbox"], input[type="radio"], [role^="menuitem"]')) n.click(); };
   // A presses what has the focus, and on the chosen game's cover plays it;
+  // a bumper goes to the next area and a trigger to the next console;
   // B goes back, closing what is open, Saves' view too, or else to the
   // chosen game's cover;
   // Start plays the chosen game. In a menu the moves are its own keys; in a
@@ -3086,10 +3105,12 @@
       if (!over.box.contains(at) || at === over.box) { land(places[0]); return; }
       if (!at.matches(':focus-visible')) { land(at); return; }
       if (move === 'a') press(at);
-      else if (move !== 'start') land(nearest(at, move, places));
+      else if (['up', 'down', 'left', 'right'].includes(move)) land(nearest(at, move, places));
       return;
     }
     if (move === 'start') { if (!$('games-chosen-go').disabled) $('games-chosen-go').click(); return; }
+    if (move === 'lb' || move === 'rb') { jump(areaOf(at) ?? AREAS[1], move === 'rb' ? 1 : -1); return; }
+    if (move === 'lt' || move === 'rt') { nextConsole(move === 'rt' ? 1 : -1); return; }
     if (!areaOf(at) || !at.matches(':focus-visible')) { land(areaOf(at) ? at : AREAS[1].own()); return; }
     if (move === 'b') { if (view) { showView(null); land($('games-save-go')); } else land(AREAS[1].own()); return; }
     if (move === 'a') {

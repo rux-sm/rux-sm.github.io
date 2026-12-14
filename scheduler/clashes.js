@@ -110,8 +110,9 @@
      start from the yard departure to the swap, on the day the bus leaves,
      and relief at end from the swap to the yard return, on the day it is
      back, so they are free on the leg's other days. The swap is the seat's
-     `report_time`, or RELIEF_HOURS from the leg's own time when it has none;
-     a leg with no time at that end gives the relief its day with no times,
+     `report_time`, or RELIEF_HOURS from the leg's own time when it has none,
+     its yard departure at the start, else its spot; a leg with no time at
+     that end gives the relief its day with no times,
      which clashes with a trip that shares the day, because unknown is not
      fine. `range` is a route as `rangesOf` gives it, and comes back whole
      for any seat but a relief's. */
@@ -122,9 +123,11 @@
     const at = clockHours(swap);
     if (role === 'relief-start') {
       const day = iso(departDay(range));
-      const start = clockHours(range.depart);
+      // The bus is out of the yard by its spot, so a leg with no yard departure starts its relief there.
+      const start = clockHours(range.depart) ?? clockHours(range.spot);
       const end = at ?? (start == null ? null : start + RELIEF_HOURS);
       return { ...range, from: day, to: day, ends: day, departDays: 0, outDays: 0,
+        depart: start == null ? null : clockOf(start),
         back: end == null ? null : clockOf(end), backDays: start != null && end != null && (end >= 24 || end < start) ? 1 : 0 };
     }
     const day = iso(addDays(parseISO(range.to), daysBack(range)));

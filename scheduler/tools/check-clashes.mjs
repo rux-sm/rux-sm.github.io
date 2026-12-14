@@ -3,7 +3,8 @@
 // trip the day before or after and the rest between, the order drivers are
 // asked in and picked in, a licence or medical card that runs out, two
 // drivers kept apart on one trip, and allowed on one, and a bus a partner
-// covers whose partner is Inactive or lacks a paper it must hold.
+// covers whose partner is Inactive or lacks a paper it must hold, and the
+// part of a leg a relief driver works.
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
@@ -11,7 +12,7 @@ const window = {};
 for (const f of ['../billing.js', '../requirements.js', '../leg-facts.js', '../trip-shape.js', '../past-midnight.js', '../week.js', '../clashes.js']) {
   runInNewContext(readFileSync(new URL(f, import.meta.url), 'utf8'), { window, Intl, Date });
 }
-const { REST_HOURS, restBetween, fitFor, rankDrivers, autoPicks, cardLapse, paperLapse, standing, apartPairs } = window.SchedulerClashes;
+const { REST_HOURS, restBetween, seatRange, fitFor, rankDrivers, autoPicks, cardLapse, paperLapse, standing, apartPairs } = window.SchedulerClashes;
 const { legsOf } = window.SchedulerWeek;
 
 let failed = 0;
@@ -225,6 +226,19 @@ const split = {
 };
 expect('legs of one trip days apart never meet, so they warn of nothing',
   standing(split, 'l-out', { trips: [split], off: [], oos: [] }, apartRead).map(c => c.words), []);
+
+// ── a relief's part ─────────────────────────────────────────────────────────
+const part = r => [r.from, r.to, r.depart, r.back, r.backDays];
+const long = legOf(trip({ from: '2026-12-14', to: '2026-12-16', out: '03:30', back: '21:00' }));
+expect('a relief at start drives two hours from the yard departure, on its first day',
+  part(seatRange(long, 'relief-start')), ['2026-12-14', '2026-12-14', '03:30', '05:30', 0]);
+expect('a relief at start with a swap time drives to it', part(seatRange(long, 'relief-start', '07:00')), ['2026-12-14', '2026-12-14', '03:30', '07:00', 0]);
+expect('a relief at end drives the two hours before the yard return, on its last day',
+  part(seatRange(long, 'relief-end')), ['2026-12-16', '2026-12-16', '19:00', '21:00', 0]);
+const yardPickup = trip({ from: '2026-12-14', to: '2026-12-16', back: '21:00' });
+yardPickup.trip_stops[0] = { leg: 'outbound', position: 0, type: 'pickup', depart_prev: null, spot: '03:15' };
+expect('a leg whose pickup has no yard departure starts its relief at the spot',
+  part(seatRange(legOf(yardPickup), 'relief-start')), ['2026-12-14', '2026-12-14', '03:15', '05:15', 0]);
 
 console.log(failed ? `\n  ${failed} fault(s) in clashes` : '\n  clashes: every case passed');
 process.exit(failed ? 1 : 0);

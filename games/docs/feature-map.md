@@ -40,6 +40,7 @@ games (⌘K) on every page.
 | :--- | :--- | :--- | :--- |
 | Consoles, Handhelds | the left pane; a faded one is not set up | — | `library.js` |
 | Library panel | under 56rem, the tile over the games naming the chosen console or playlist; the consoles and playlists open from the left | — | `library.js`, `index.html` |
+| Recent | the left pane's top: the last 12 games played, newest first | a game played | `library.js` |
 | Playlists, New playlist | the left pane | adding a game is the game menu's | `library.js` |
 | Show: All, Installed, Favorites | the wall's head; one with no games says how one gets there | Installed needs the helper | `library.js` |
 | Sort | the wall's head: A to Z, Last played, Most played, Year, Playlist order | — | `library.js` |

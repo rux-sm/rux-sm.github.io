@@ -99,5 +99,4 @@ None.
       emulator on Select and Start held; a new helper build, installed as
       `games/README.md` says.
 - [ ] Each controller's battery in `/controllers`, and the seat's icon.
-- [ ] The Recent row at the head of the consoles.
 - [ ] Find, with its on-screen keyboard, opened from the controller.

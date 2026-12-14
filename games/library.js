@@ -155,8 +155,14 @@
   // Each playlist's own picture, uploaded, by the playlist's id: its bytes' SHA-1.
   let ownArt = new Map();
   const ownOf = id => own.find(p => p.id === id);
+  // RECENT is a list of Games' own, chosen as a playlist is: the last 12
+  // games played on any console, newest first, by the play times the notes
+  // hold. It has no menu and takes no game put in.
+  const RECENT = 'recent';
+  const recentList = () => ({ id: RECENT, name: 'Recent', games: games.filter(playedAt).sort((a, b) => playedAt(b).localeCompare(playedAt(a))).slice(0, 12) });
+  const listNamed = id => (id === RECENT ? recentList() : ownOf(id));
   const gamesIn = p => p.games.map(r => games.find(g => g.system === r.system && g.title === r.title)).filter(Boolean);
-  const listOf = id => { const p = ownOf(id); return p ? gamesIn(p) : []; };
+  const listOf = id => { const p = listNamed(id); return p ? gamesIn(p) : []; };
   // The playlist chosen, by its id, or null while a console is; and the
   // games the wall stands on, the playlist's or the chosen console's.
   let playlist = null;
@@ -397,7 +403,7 @@
     for (const b of $('games-picker').querySelectorAll('[data-console]')) b.setAttribute('aria-pressed', String(!playlist && b.dataset.console === chosen));
     const label = $('games-console-logo');
     const badge = $('games-console-badge');
-    const list = ownOf(playlist);
+    const list = listNamed(playlist);
     if (list) {
       delete label.dataset.console;
       label.className = 'games-console__logo games-console__logo--list';
@@ -432,7 +438,7 @@
     // icon named for the console, and one being set up or removed says that
     // in words.
     const more = $('games-wall-more');
-    more.hidden = !list && !helper;
+    more.hidden = list ? !ownOf(playlist) : !helper;
     more.title = `${list ? list.name : name}, options`;
     more.setAttribute('aria-label', more.title);
     more.setAttribute('aria-controls', list ? 'games-list-menu' : 'games-console-menu');
@@ -451,7 +457,7 @@
   // any, and Remove, which takes its emulator off this Mac. In a playlist
   // the same button opens the playlist's own menu.
   function openConsoleMenu(trigger) {
-    if (playlist) { openListMenu(ownOf(playlist), trigger); return; }
+    if (playlist) { if (ownOf(playlist)) openListMenu(ownOf(playlist), trigger); return; }
     const menu = $('games-console-menu');
     if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
     const system = chosen, state = stateOf(system), emulator = emulatorOf(system), name = R.systemName(system);
@@ -609,7 +615,7 @@
       tag.classList.toggle('rux--tag--selectable-selected', on);
       tag.setAttribute('aria-pressed', String(on));
     }
-    $('games-next').hidden = !playlist || !helper || !all.length;
+    $('games-next').hidden = !ownOf(playlist) || !helper || !all.length;
     renderSort();
   }
   // PLAY NEXT, beside Sort in a playlist of the account's own where the
@@ -788,6 +794,28 @@
     });
   }
   let listsSaid = '';
+  // The Recent row, its picture its newest game's fan art, there once a
+  // game has been played.
+  let recentSaid = '';
+  function renderRecent() {
+    const r = recentList();
+    const said = r.games.map(keyOf).join();
+    if (said === recentSaid) return;
+    recentSaid = said;
+    const row = $('games-recent');
+    row.hidden = !r.games.length;
+    if (!r.games.length) { row.replaceChildren(); if (playlist === RECENT) choose(game.system, game); return; }
+    const li = el('li', 'games-lists__row');
+    const b = el('button', 'games-list');
+    b.type = 'button';
+    b.dataset.list = RECENT;
+    const main = el('span', 'games-row__main');
+    main.append(el('span', 'games-list__name', r.name));
+    b.append(listPicture(r), main);
+    b.addEventListener('click', () => chooseList(RECENT));
+    li.append(b);
+    row.replaceChildren(li);
+  }
   // A playlist's picture: its own where it has one, else its chosen game's
   // fan art or its first game's, else the list's icon.
   function listPicture(p) {
@@ -827,7 +855,8 @@
         return li;
       }), ...(naming === 'new' ? [newField()] : []));
     }
-    for (const b of rows.querySelectorAll('[data-list]')) b.setAttribute('aria-pressed', String(b.dataset.list === playlist));
+    renderRecent();
+    for (const b of $('games-picker').querySelectorAll('[data-list]')) b.setAttribute('aria-pressed', String(b.dataset.list === playlist));
     showChoice();
   }
   // THE LIBRARY PANEL, under 56rem: the tile over the wall says what is
@@ -880,7 +909,7 @@
   function renderGames() {
     renderConsole();
     renderLists();
-    $('games-games-h').textContent = playlist ? ownOf(playlist).name : R.systemName(chosen);
+    $('games-games-h').textContent = playlist ? listNamed(playlist).name : R.systemName(chosen);
     showChoice();
     // A playlist's line of words stands over its covers, and the field for
     // them in its place, left standing while it is typed in.
@@ -910,7 +939,7 @@
     // A wall with no games says how one gets there, where its covers would
     // be: a playlist's how one is put in, a Show's how a game comes to it.
     const none = $('games-games-none');
-    none.textContent = !shown.length ? (showing === 'all' && playlist ? `No games yet. Put one in from a game's menu, under In ${ownOf(playlist).name}.` : empty) : '';
+    none.textContent = !shown.length ? (showing === 'all' && playlist ? (ownOf(playlist) ? `No games yet. Put one in from a game's menu, under In ${ownOf(playlist).name}.` : 'No games played yet.') : empty) : '';
     none.hidden = !none.textContent;
     redraw(ul, ...shown.map(coverItem));
     oneStop();
@@ -1444,7 +1473,7 @@
       menuItem(menu, 'About this copy', () => openGame(g, trigger, { about: true })),
       ...(own.length ? [divider(), ...own.map(p => menuItem(menu, `In ${p.name}`, () => inList(p, g),
         { checked: p.games.some(r => r.system === g.system && r.title === g.title) })),
-      ...(playlist && listOf(playlist).includes(g)
+      ...(ownOf(playlist) && listOf(playlist).includes(g)
         ? [menuItem(menu, `Picture of ${ownOf(playlist).name}`, () => pictureList(ownOf(playlist), g), { checked: pictureOf(ownOf(playlist)) === g })] : [])] : []),
       );
     // Sound and Full screen are for every game, so they stand apart: Sound

@@ -316,6 +316,9 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    chosen as any other, and says over the wall how a game is put in. A playlist's menu is the wall's, at the end of the row over
    its covers while it is chosen, where there is the room. */
 .games-lists { list-style: none; padding-inline: var(--rux-spacing-03); }
+/* Recent stands alone at the picker's top, above the consoles' label. */
+.games-recent { padding-block-start: var(--rux-spacing-03); }
+.games-recent[hidden] { display: none; }
 /* A row cuts its fill at its corners. A picture uploaded for a playlist
    shows whole in its square with no fill behind it, so what is clear in it
    shows the pane, as a console's drawing does; a game's fan art standing

@@ -471,6 +471,30 @@ a.rux--header__name,
 [data-theme="rux-dark"] .rux--user-avatar--order-11-purple { background-color: oklch(0.82 0.111 300); }
 [data-theme="rux-dark"] .rux--user-avatar--order-12-teal { background-color: oklch(0.82 0.186 185); }
 
+/* A CONTENT SWITCHER TAKES THE THEME'S CORNERS. Carbon rounds its content
+   switcher 4px, the one control it rounds beside square buttons, fields
+   and tiles. Here the switcher and its two end options read the theme's
+   control corner, and the fill under an option its small corner, so a
+   theme that says none, as Carbon's own say none, draws it square. A
+   rounded theme's own switcher rules below still win. */
+.rux--content-switcher { border-radius: var(--frame-radius-control, 0px); }
+.rux--content-switcher:not(.rux--content-switcher--icon-only) .rux--content-switcher-btn:first-child,
+.rux--content-switcher--icon-only .rux--content-switcher-popover__wrapper:first-child .rux--content-switcher-btn {
+  border-start-start-radius: var(--frame-radius-control, 0px);
+  border-end-start-radius: var(--frame-radius-control, 0px);
+}
+.rux--content-switcher:not(.rux--content-switcher--icon-only) .rux--content-switcher-btn:last-child,
+.rux--content-switcher--icon-only .rux--content-switcher-popover__wrapper:last-child .rux--content-switcher-btn {
+  border-start-end-radius: var(--frame-radius-control, 0px);
+  border-end-end-radius: var(--frame-radius-control, 0px);
+}
+.rux--content-switcher-btn::after,
+.rux--content-switcher-btn:focus-visible::after,
+.rux--content-switcher-btn:not(.rux--content-switcher--selected):focus-visible::before,
+.rux--content-switcher-btn.rux--content-switcher--selected:disabled,
+.rux--content-switcher--low-contrast .rux--content-switcher-btn.rux--content-switcher--selected::after,
+.rux--content-switcher--low-contrast .rux--content-switcher-btn.rux--content-switcher--selected:disabled { border-radius: var(--frame-radius-small, 0px); }
+
 /* ROUNDED THEMES. Ant Design Pro and Geist were both measured at the same
    three radii -- a tag 4px, a control 6px, a surface 8px -- and both draw a
    field as a filled box with no underline, so one set of rules serves both and

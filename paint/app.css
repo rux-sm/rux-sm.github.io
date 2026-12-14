@@ -94,8 +94,22 @@
    zoom is larger than it; app.js fits the zoom to its size. It and the side
    hold what they show 4px in on a phone and 16px from 66rem. */
 .paint-stage { display: grid; place-items: center; overflow: auto; flex: 1 1 0; min-block-size: 0; }
-.paint-stage, .paint-side { padding: .25rem; }
-@media (min-width: 66rem) { .paint-stage, .paint-side { padding: 1rem; } }
+.paint-stage, .paint-colours { padding: .25rem; }
+@media (min-width: 66rem) {
+  .paint-stage { padding: 1rem; }
+  .paint-colours { padding: 0 1rem 1rem; }
+}
+/* THE PANE'S HEAD, as Games' panes have: 48px, its name in Carbon's
+   compact heading 16px in, sticky at the top of the pane's scroll and glass
+   once something scrolls under it, by Design's frame-sticky and
+   frame-translucent. On a narrow screen the palette is short and shows
+   which colour is chosen, so the head steps aside. */
+.paint-pane__head { display: flex; align-items: center; block-size: var(--rux-layout-size-height-lg); padding-inline: var(--rux-spacing-05); }
+.paint-pane__label {
+  font-size: var(--rux-heading-compact-02-font-size); line-height: var(--rux-heading-compact-02-line-height);
+  letter-spacing: var(--rux-heading-compact-02-letter-spacing); font-weight: var(--rux-heading-compact-02-font-weight);
+  color: var(--rux-text-primary);
+}
 /* The canvas's own colours, which app.js reads to draw: the checks of a
    clear pixel, the grid, the mirror's axis and the pixel under the pointer. */
 .paint-canvas {
@@ -130,7 +144,7 @@
   .paint-ramp--long::before { content: ""; order: -1; flex-basis: 100%; }
 }
 @media (max-width: 65.98rem) {
-  .paint-colours__head { display: none; }
+  .paint-pane__head, .paint-current { display: none; }
   .paint-ramps { grid-template-columns: repeat(var(--paint-columns, 1), minmax(0, 2rem)); container-type: inline-size; }
   .paint-ramps .paint-ramp { flex-direction: column; }
   .paint-ramps .paint-swatch { inline-size: 100%; block-size: auto; aspect-ratio: 1; }

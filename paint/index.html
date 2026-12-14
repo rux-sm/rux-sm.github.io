@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="/design/css/rux.css">
 <link rel="stylesheet" href="/design/css/rux-theme.css">
 <link rel="stylesheet" href="/design/css/rux-overrides.css">
+<link rel="stylesheet" href="/design/css/rux-frame.css">
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="overrides.css">
 <link rel="stylesheet" href="app.css">
@@ -221,13 +222,13 @@
         </div>
         </div>
         <div class="paint-pane paint-side">
+          <!-- The pane's head, as Games' panes have: it stays at the top as the
+               palette scrolls, and turns to glass once colours pass under it. -->
+          <div class="paint-pane__head frame-sticky frame-translucent"><h2 class="paint-pane__label" id="paint-h-colour">Colour</h2></div>
           <section class="paint-colours rux--stack-vertical rux--stack-scale-3" aria-labelledby="paint-h-colour">
-            <div class="paint-colours__head rux--stack-vertical rux--stack-scale-3">
-              <h2 class="rux--type-heading-compact-01" id="paint-h-colour">Colour</h2>
-              <div class="paint-current">
-                <span class="paint-swatch paint-swatch--current" id="paint-current" aria-hidden="true"></span>
-                <span class="rux--type-body-compact-01" id="paint-current-name"></span>
-              </div>
+            <div class="paint-current">
+              <span class="paint-swatch paint-swatch--current" id="paint-current" aria-hidden="true"></span>
+              <span class="rux--type-body-compact-01" id="paint-current-name"></span>
             </div>
             <div class="paint-ramps" id="paint-ramps" role="group" aria-label="Palette colours"></div>
           </section>
@@ -485,6 +486,7 @@
 <script src="/design/js/form-controls.js"></script>
 <script src="/design/js/ui-shell.js"></script>
 <script src="/design/js/dismiss.js"></script>
+<script src="/design/js/frame-sticky.js"></script>
 <script src="/design/js/modal.js"></script>
 <script src="/design/js/profile.js"></script>
 <script src="/switcher.js"></script>

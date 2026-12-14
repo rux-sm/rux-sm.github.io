@@ -438,8 +438,19 @@
     $('scheduler-driver-photo-remove').hidden = !loaded?.photo_path;
     $('scheduler-driver-photo-help').hidden = !!loaded;
     $('scheduler-driver-photo-add').disabled = !loaded;
-    // A driver not yet saved has no trips or documents, so no tabs.
-    $('scheduler-driver-tabs').hidden = !loaded;
+    /* A driver not yet saved has no trips, page or documents, so those tabs
+       are Carbon's disabled ones until the first Save; Details and
+       Availability are there from the start. A new driver opened while one
+       of them was selected goes back to Details. */
+    const later = ['send', 'page', 'documents'].map(k => $(`scheduler-driver-tab-${k}`));
+    for (const tab of later) {
+      tab.disabled = !loaded;
+      tab.classList.toggle('rux--tabs__nav-item--disabled', !loaded);
+    }
+    if (!loaded && later.some(tab => tab.getAttribute('aria-selected') === 'true')) {
+      const details = $('scheduler-driver-tab-details');
+      window.Rux?.tabs?.select?.(details.closest('[role="tablist"]'), details);
+    }
   }
 
   /* A warning under an expiry that has passed or is close, with the list's

@@ -83,4 +83,13 @@ await w.pads.beforePlay('nes', w.helper, null);
 const port = JSON.parse(w.disk.get('settings.json')).Nes.Port1.Mapping1;
 check('Mesen 2 takes the account\'s buttons in its player\'s place', port.A === 0x1000 && port.B === 0x1001);
 
+// A controller's row: its own by serial where it has one, else its model's,
+// else the row its model's row says it is the same controller as.
+const key = w.pads.rowKey;
+const ROWS = [{ id: '057e:2009', details: {} }, { id: '057e:2009@aa', details: {} }, { id: '045e:0b12', details: { sameAs: '045e:0b13' } }, { id: '045e:0b13', details: {} }];
+check('a controller told apart by its serial has its own row', key({ vendor: '057e', product: '2009', serial: 'aa' }, ROWS) === '057e:2009@aa'
+  && key({ vendor: '057e', product: '2009', found: { serial: 'aa' } }, ROWS) === '057e:2009@aa');
+check('one with another serial has its model\'s row', key({ vendor: '057e', product: '2009', serial: 'bb' }, ROWS) === '057e:2009');
+check('one controller over a cable plays as its Bluetooth row', key({ vendor: '045e', product: '0b12' }, ROWS) === '045e:0b13');
+
 if (fails) { console.log(`\n${fails} failed`); process.exit(1); }

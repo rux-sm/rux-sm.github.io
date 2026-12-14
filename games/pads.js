@@ -66,7 +66,7 @@
   // are its manual's.
   const MODELS = {
     ultimate2: {
-      name: '8BitDo Ultimate 2 Bluetooth', family: 'nintendo',
+      name: '8BitDo Ultimate 2 Bluetooth', family: 'nintendo', looksLike: '057e:2009',
       printed: { l: 'L1', r: 'R1', zl: 'L2', zr: 'R2', capture: 'Square', l3: 'LSB', r3: 'RSB' },
       back: { l4: 'L4', r4: 'R4', pl: 'PL', pr: 'PR' },
       own: { star: ['Star', 'turbo and lights'], profile: ['Profile', 'its profiles'] },
@@ -462,6 +462,20 @@
     ?? read?.players.find(p => (p.bound?.vendor || p.bound?.sdl) && bindsTo(p.bound, pad, place))
     ?? read?.players.find(p => bindsTo(p.bound, pad, place)) ?? null;
 
+  // A CONTROLLER'S ROW in emu_controllers, by its maker's and product's
+  // numbers, `vendor:product`, which every controller of a model shares;
+  // but a row of its own, `vendor:product@serial`, where one has been told
+  // apart from the model it looks like, by the serial the helper reads; and
+  // the row it is the same controller as, where its own says `sameAs`, as
+  // one controller over a cable and over Bluetooth gives two models. `c` is
+  // a helper report entry or a controller identified from one.
+  function rowKey(c, rows) {
+    const base = `${c.vendor}:${c.product}`;
+    const serial = c.serial ?? c.found?.serial;
+    if (serial && rows.some(r => r.id === `${base}@${serial}`)) return `${base}@${serial}`;
+    const same = rows.find(r => r.id === base)?.details?.sameAs;
+    return same && rows.some(r => r.id === same) ? same : base;
+  }
   // THE PLAYERS: which player each connected controller is, from the
   // controllers in the order Rux Emu Helper lists them and the order the
   // account keeps, each row's place in it as `details.player` in
@@ -473,7 +487,7 @@
   // order, `row` the account's row or null. Play and the controllers tile
   // both hand players out here, so what the tile says is what Play sets up.
   function handOut(connected, rows, most = Infinity) {
-    const rowOf = c => rows.find(r => r.id === `${c.vendor}:${c.product}`) ?? null;
+    const rowOf = c => rows.find(r => r.id === rowKey(c, rows)) ?? null;
     const placeOf = row => row?.details?.player ?? Infinity;
     return connected.map((c, i) => ({ c, row: rowOf(c), i }))
       .sort((a, b) => (placeOf(a.row) - placeOf(b.row)) || a.i - b.i)
@@ -1046,8 +1060,10 @@
   // Whether two layouts put every button of a console in the same place.
   const sameLayout = (system, a, b) => Object.keys(LAYOUTS[system] ?? {}).every(k => a?.[k] === b?.[k]);
   // The account's row for a connected controller, by its maker and product.
-  const keptRow = async c => (await (R.data?.controllers?.() ?? Promise.resolve([])).catch(() => []))
-    .find(row => row.id === `${c.vendor}:${c.product}`) ?? null;
+  const keptRow = async c => {
+    const rows = await (R.data?.controllers?.() ?? Promise.resolve([])).catch(() => []);
+    return rows.find(row => row.id === rowKey(c, rows)) ?? null;
+  };
   // A player set up now for controller `c`, a helper report entry with its
   // family, in the chosen console's emulator: with `layout`, else the one the
   // account keeps for the controller, else Games' own for the console, else,
@@ -1162,5 +1178,5 @@
     if (changed) await helper.putSetting('Gopher64', 'config.json', new TextEncoder().encode(JSON.stringify(c, null, 2)));
   }
 
-  R.pads = { of, identify, read, playerOf, handOut, beforePlay, fix, keptAs, modeOf, GBA_MODE, byPlace, draw, drawBack, drawOriginal, lit, ORIGINALS, MODELS, CHROME, PRINTED, setUp, LAYOUTS, usable, _readers: READERS, _writers: WRITERS };
+  R.pads = { of, identify, rowKey, read, playerOf, handOut, beforePlay, fix, keptAs, modeOf, GBA_MODE, byPlace, draw, drawBack, drawOriginal, lit, ORIGINALS, MODELS, CHROME, PRINTED, setUp, LAYOUTS, usable, _readers: READERS, _writers: WRITERS };
 })();

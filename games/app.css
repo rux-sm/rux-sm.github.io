@@ -993,3 +993,6 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-key--delete { grid-column: span 4; }
 /* SET UP's question, the button asked for, large over how far it has come. */
 .games-learn > .games-learn__ask { font-size: var(--rux-heading-03-font-size); line-height: var(--rux-heading-03-line-height); font-weight: var(--rux-heading-03-font-weight); margin-block-end: var(--rux-spacing-03); }
+.games-learn__pick { display: flex; flex-direction: column; gap: var(--rux-spacing-03); margin-block-end: var(--rux-spacing-05); }
+.games-learn__pick:empty { display: none; }
+.games-learn__choice { max-inline-size: none; inline-size: 100%; }

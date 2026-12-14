@@ -1956,10 +1956,14 @@
   // Helper's report, asked again when one connects or goes.
   const padsNow = () => [...(navigator.getGamepads?.() ?? [])].filter(Boolean).map(R.pads.of);
   let padReport = null;
+  // Each is known by its row's id, its model's or its own, and keeps its
+  // model's as `model`.
   const padsKnown = async () => {
     const pads = padsNow();
     if (!pads.length) return [];
-    return R.pads.identify(pads, await (padReport ??= (R.helper?.controllers?.() ?? Promise.resolve(null)).catch(() => null)));
+    const [found, info] = await Promise.all([padReport ??= (R.helper?.controllers?.() ?? Promise.resolve(null)).catch(() => null), padInfoNow()]);
+    const rows = [...info].map(([id, row]) => ({ id, ...row }));
+    return R.pads.identify(pads, found).map(p => ({ ...p, model: p.id, id: p.id && R.pads.rowKey(p, rows) }));
   };
   // The chosen console's emulator, read once for each controller family and
   // kept until the console, a controller or the window's focus changes, and
@@ -2019,7 +2023,8 @@
       mark.append(icon);
       const words = el('span', 'games-row__main games-save__words');
       const place = PLACES[(r.details.player ?? 0) - 1];
-      const said = [place, !now ? 'Off' : now.player ? `On as player ${now.player}` : 'On', now && batteryOf(now.c)].filter(Boolean).join(' · ');
+      const same = rows.find(o => o.id === r.details.sameAs);
+      const said = same ? `Same as ${same.name}` : [place, !now ? 'Off' : now.player ? `On as player ${now.player}` : 'On', now && batteryOf(now.c)].filter(Boolean).join(' · ');
       words.append(el('span', 'games-slot__player', r.name), el('span', 'games-save__note', said));
       box.append(mark, words);
       li.append(box);
@@ -2034,14 +2039,14 @@
         const dots = iconOf('#i-overflow-menu--vertical');
         dots.setAttribute('class', 'rux--btn__icon');
         more.append(dots);
-        more.addEventListener('click', () => padMenu(r, open, now?.c ?? null, more));
+        more.addEventListener('click', () => padMenu(r, open, now?.c ?? null, rows.filter(o => o.id !== r.id && !o.details.sameAs && o.id.split('@')[0] !== r.id.split('@')[0]), more));
         li.append(more);
       }
       return li;
     }));
     if (!rows.length) list.replaceChildren(el('li', 'games-slot games-pads__none', 'No controller yet. Turn one on and press a button.'));
   }
-  function padMenu(r, open, on, trigger) {
+  function padMenu(r, open, on, others, trigger) {
     const menu = $('games-pad-menu');
     if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
     menu.setAttribute('aria-label', r.name);
@@ -2060,7 +2065,13 @@
       ...PLACES.map((name, i) => menuItem(menu, name, async () => {
         try { await swapPlaces(r.id, r.details.player, i + 1); } catch (error) { sayNo(error.message); return; }
         keep(r.name, { ...r.details, player: i + 1 }, `The ${r.name} is ${name.toLowerCase()} in the order.`);
-      }, { checked: r.details.player === i + 1 })));
+      }, { checked: r.details.player === i + 1 })),
+      // One controller that gives another model over a cable than over
+      // Bluetooth is joined to its other row, which it then plays as.
+      ...(r.details.sameAs ? [Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' }),
+        menuItem(menu, 'Its own controller', () => { const { sameAs, ...rest } = r.details; keep(r.name, rest, `The ${r.name} is its own controller.`); })]
+        : others.length ? [Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' }),
+          ...others.map(o => menuItem(menu, `Same as ${o.name}`, () => keep(r.name, { ...r.details, sameAs: o.id }, `The ${r.name} plays as the ${o.name}.`)))] : []));
     window.Rux.menu.open(menu, trigger);
   }
   // SET UP asks for each of Chrome's standard buttons in turn, by where it is
@@ -2073,7 +2084,43 @@
     ['l', 'the left bumper'], ['r', 'the right bumper'], ['zl', 'the left trigger'], ['zr', 'the right trigger'],
     ['minus', 'Select, the small left button'], ['plus', 'Start, the small right button'], ['l3', 'the left stick, pressed in'], ['r3', 'the right stick, pressed in'],
     ['up', 'up on the d-pad'], ['down', 'down on the d-pad'], ['left', 'left on the d-pad'], ['right', 'right on the d-pad']];
-  function learnPad(r, c) {
+  // Where the controller's model is one another model gives Chrome too, as
+  // an 8BitDo Ultimate 2 in Switch mode gives a Pro Controller's, Set up
+  // first asks which one is held; one that is not what the model's row says
+  // gets a row of its own by its serial, which the rest of Set up fills.
+  function whichPad(r, c) {
+    const alike = Object.entries(R.pads.MODELS).filter(([, m]) => m.looksLike === c.model);
+    const serial = c.found?.serial;
+    if (!alike.length || !serial || r.id.includes('@')) return Promise.resolve(r);
+    const ask = $('games-learn-ask'), count = $('games-learn-count'), pick = $('games-learn-pick');
+    $('games-learn-label').textContent = r.name;
+    ask.textContent = 'Which controller is this?';
+    count.textContent = 'Controllers of these kinds look the same to Chrome.';
+    $('games-learn-skip').hidden = true;
+    $('games-learn-done').disabled = true;
+    return new Promise(done => {
+      const choice = (name, model) => {
+        const b = el('button', 'rux--btn rux--btn--tertiary rux--layout--size-lg games-learn__choice', name);
+        b.type = 'button';
+        b.addEventListener('click', async () => {
+          pick.replaceChildren();
+          if ((r.details.model ?? null) === model) { done(r); return; }
+          const own = { id: `${c.model}@${serial}`, name, details: model ? { model } : {} };
+          try { await R.data.setController(own.id, own.name, own.details); } catch (error) { sayNo(error.message); done(null); return; }
+          padInfo = null;
+          done(own);
+        });
+        return b;
+      };
+      pick.replaceChildren(...alike.map(([key, m]) => choice(m.name, key)), choice(c.found.name ?? c.name, null));
+      window.Rux.modal.open('games-learn-modal');
+      setTimeout(() => land(pick.querySelector('button')), 60);
+    });
+  }
+  async function learnPad(asked, c) {
+    $('games-learn-pick').replaceChildren();
+    const r = await whichPad(asked, c);
+    if (!r) return;
     const learnt = {};
     let step = 0, frame = 0, was = null;
     const ask = $('games-learn-ask'), count = $('games-learn-count'), skip = $('games-learn-skip'), done = $('games-learn-done');
@@ -2120,7 +2167,8 @@
     modal.addEventListener('rux:modal-closed', stop);
     R.pauseMoves(true, 'learn');
     show();
-    window.Rux.modal.open('games-learn-modal');
+    $('games-learn-label').textContent = r.name;
+    if (!modal.classList.contains('is-visible')) window.Rux.modal.open('games-learn-modal');
     frame = requestAnimationFrame(listen);
   }
   // Rename: a field in the controller's row, Return keeping what was typed

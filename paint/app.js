@@ -1134,6 +1134,38 @@
   }
   downloadKey.addEventListener('click', download);
 
+  // ---- the bars' keys, as Carbon's text toolbar takes them ----
+  // A bar is one stop for Tab: the button last focused in it, else its
+  // first that is not disabled. Left and Right move along the buttons that
+  // show and are not disabled, Home and End go to either end, and the keys
+  // go no further, so an arrow here never moves a selection on the canvas.
+  // A popover's own controls, the settings, are not the bar's.
+  for (const bar of document.querySelectorAll('.paint-bar[role="toolbar"]')) {
+    const items = () => [...bar.querySelectorAll('button')].filter(b => !b.closest('.rux--popover') && !b.disabled && b.offsetParent);
+    let last = null;
+    // While the bar's view is hidden nothing in it shows, so its first
+    // button that is not disabled keeps the stop.
+    const placeStop = () => {
+      const own = [...bar.querySelectorAll('button')].filter(b => !b.closest('.rux--popover'));
+      const all = items();
+      const stop = all.includes(last) ? last : all[0] ?? own.find(b => !b.disabled);
+      for (const b of own) b.tabIndex = b === stop ? 0 : -1;
+    };
+    bar.addEventListener('focusin', e => { if (items().includes(e.target)) { last = e.target; placeStop(); } });
+    bar.addEventListener('keydown', e => {
+      const all = items(), at = all.indexOf(e.target);
+      if (at < 0) return;
+      const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: all.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault(); e.stopPropagation();
+      all[(to + all.length) % all.length].focus();
+    });
+    // A button turning disabled or hidden must not take the bar's one stop with it.
+    new MutationObserver(placeStop).observe(bar, { subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden'] });
+    window.addEventListener('resize', placeStop);
+    placeStop();
+  }
+
   // ---- keys ----
   const typing = t => t instanceof Element && t.closest('input, select, textarea, [contenteditable]');
   document.addEventListener('keydown', e => {

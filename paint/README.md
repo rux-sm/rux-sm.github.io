@@ -19,6 +19,9 @@ before Save, over the drawing at a whole zoom; and left of it a pane that
 scrolls on its own, the palette, its swatches 1px apart, each ramp a row of
 eight with black and white on a row above the greys. Settings opens a
 popover: any colour, which palette, and the drawing's size, name and Size.
+Both bars are Carbon's text toolbar: their groups ruled apart, a Carbon
+tooltip on each button that needs a name, one Tab stop, and Left, Right,
+Home and End to move along the buttons.
 On a narrow screen the palette is under the drawing. On a phone the bar is two
 rows, the palette's greys are a row and every other ramp a column below,
 the drawing always fits, and zoom steps aside.

@@ -247,7 +247,6 @@
 
   async function loadList() {
     await readAllLists();
-    $('scheduler-customers-h').hidden = false;
     $('scheduler-customers-table').hidden = false;
     drawList();
   }

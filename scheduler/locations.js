@@ -112,7 +112,6 @@
     const [rows, used] = await Promise.all([readLocations(), readUses().catch(() => new Map())]);
     places = rows;
     uses = used;
-    $('scheduler-locations-h').hidden = false;
     $('scheduler-locations-table').hidden = false;
     drawList();
   }

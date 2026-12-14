@@ -251,7 +251,6 @@
     partners = firms;
     // Trips that would not load leave the list readable, with no counts.
     tripsBy = indexTrips(trips || []);
-    $('scheduler-contacts-h').hidden = false;
     $('scheduler-contacts-table').hidden = false;
     drawList();
   }

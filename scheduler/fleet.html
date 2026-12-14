@@ -248,9 +248,6 @@
 </header>
 
 <main id="main-content" class="rux--content scheduler-pair-page scheduler-records">
-  <!-- The page's title, in a row across the list and the record panel,
-       so the two start level under it. -->
-  <h1 class="rux--type-productive-heading-04 scheduler-records__title" id="scheduler-buses-h">Fleet</h1>
   <!-- ── The list ─────────────────────────────────────────────────────────
        The page beside the record panel, its rows scrolling in their own box under the search and the column heads, as every record list's do.
        The table has no header block: the page's h1 names it. fleet.js draws
@@ -277,6 +274,8 @@
         <section class="rux--data-table-container" id="scheduler-buses-table" aria-labelledby="scheduler-buses-h" hidden>
           <section class="rux--table-toolbar" role="group" aria-label="Table actions">
             <div class="rux--toolbar-content">
+              <!-- The page's title leads the band, as the week leads the board's. -->
+              <h1 class="rux--type-heading-compact-02 scheduler-records__title" id="scheduler-buses-h">Fleet</h1>
               <div class="rux--search rux--layout--size-md rux--toolbar-search-container-persistent" role="search">
                 <div class="rux--search-magnifier"><svg class="rux--search-magnifier-icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-search"/></svg></div>
                 <label class="rux--label" for="scheduler-buses-search">Search the fleet</label>

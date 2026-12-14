@@ -32,7 +32,6 @@
   // A form's own view, which driver-forms.js draws, shows the list's column
   // only for its notice.
   const formView = new URLSearchParams(location.search).has('form');
-  if (formView) $('scheduler-drivers-h').hidden = true;
   // The driver the panel holds, null for a new one.
   let driverId = null;
 
@@ -309,7 +308,6 @@
       mine[column] = doc;
       filed.set(doc.driver_id, mine);
     }
-    $('scheduler-drivers-h').hidden = false;
     $('scheduler-drivers-table').hidden = false;
     drawList();
   }

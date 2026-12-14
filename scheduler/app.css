@@ -7031,10 +7031,19 @@ html[data-scheduler-takeover] {
 }
 
 /* ── Record lists ──
-   Customers, Contacts, Drivers, Partners, Locations and Fleet: the page's
-   title across the top, then the list beside its record panel, in the grid
-   overrides.css lays out. */
-.scheduler-records__title { grid-column: 1 / -1; }
+   Customers, Contacts, Drivers, Partners, Locations and Fleet: the list
+   beside its record panel, in the grid overrides.css lays out. The page's
+   title leads the table's band, in the heading type the week leads the
+   board's band in, 16px in as the week's button is; Carbon's toolbar has no
+   title, so it is the app's own. */
+.scheduler-records__title {
+  flex: none;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding-inline: var(--rux-spacing-05);
+  white-space: nowrap;
+}
 .scheduler-records__list {
   display: flex;
   flex-direction: column;

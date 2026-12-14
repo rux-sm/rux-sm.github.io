@@ -372,7 +372,6 @@
     // A window that would not load leaves the list readable: every bus then
     // reads by its stored status alone, which is what it is.
     outByBus = indexOut(windows.error ? [] : windows.data);
-    $('scheduler-buses-h').hidden = false;
     $('scheduler-buses-table').hidden = false;
     drawList();
   }

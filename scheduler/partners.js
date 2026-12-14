@@ -162,7 +162,6 @@
 
   async function loadList() {
     await Promise.all([readPartners(), readPapers()]);
-    $('scheduler-partners-h').hidden = false;
     $('scheduler-partners-table').hidden = false;
     drawList();
   }

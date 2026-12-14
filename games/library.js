@@ -1979,6 +1979,31 @@
     li.append(box);
     return li;
   }
+  // The seats no controller holds, as one place after the held ones: a light
+  // for each player the console has, on for a held seat, the next one to join
+  // breathing; with no controller on at all, the console's controller beside
+  // Turn on a controller. Null when every seat is held.
+  function padWait(lights, pic) {
+    const next = lights.indexOf(false);
+    if (next < 0) return null;
+    const li = el('li', 'games-seat games-seat--wait');
+    const words = `Turn on a controller${lights.some(Boolean) ? ` to join as player ${next + 1}` : ''}`;
+    li.title = words;
+    const box = el('span', 'games-seat__wait');
+    if (!lights.some(Boolean) && pic) {
+      const art = el('img', 'games-seat__pic');
+      Object.assign(art, { src: pic, alt: '', decoding: 'async' });
+      art.addEventListener('error', () => art.remove());
+      box.append(art);
+    }
+    box.append(el('span', lights.some(Boolean) ? 'rux--visually-hidden' : 'games-seat__ask', words));
+    const row = el('span', 'games-lights');
+    row.setAttribute('aria-hidden', 'true');
+    row.append(...lights.map((on, i) => el('span', `games-light${on ? ' games-light--on' : i === next ? ' games-light--next' : ''}`)));
+    box.append(row);
+    li.append(box);
+    return li;
+  }
   // What the chosen console's emulator has for a controller handed
   // `player`, at its place among the connected controllers, and what to
   // say: [kind, words, the emulator's player]. In an emulator that counts
@@ -2097,28 +2122,28 @@
     // takes a seat straight away, Checking, until its place and status are known.
     const seats = $('games-seats');
     const now = padsNow().length;
-    if (now !== seats.querySelectorAll('.games-seat--held').length) {
-      const count = Math.max(seats.children.length, now) || SLOTS;
-      seats.replaceChildren(...Array.from({ length: count }, (_, i) => i < now ? padSeat(i + 1, 'held', 'Checking…', pic)
-        : padSeat(i + 1, i === now ? 'join' : 'free', i === now ? 'Join' : 'Free', pic)));
+    if (!seats.children.length || now !== seats.querySelectorAll('.games-seat--held').length) {
+      const count = Math.max(Number(seats.dataset.most) || SLOTS, now);
+      const lights = Array.from({ length: count }, (_, i) => i < now);
+      seats.replaceChildren(...lights.filter(Boolean).map((_, i) => padSeat(i + 1, 'held', 'Checking…', pic)), ...[padWait(lights, pic)].filter(Boolean));
     }
     const { held, most } = await padBoxes(system);
     if (turn !== padTurn) return;
-    // A seat in the bar for each player the console has, in their order:
-    // the controller playing there, which opens its map, where Set up fixes
-    // it; the first free seat, which says how to join; and the rest free.
+    // A seat in the bar for each controller playing, in the players' order,
+    // which opens its map, where Set up fixes it; then the lights of every
+    // player the console has, saying who joins next.
     const places = held.slice(0, most);
-    const free = places.findIndex(h => !h);
-    seats.replaceChildren(...places.map((h, i) => {
+    seats.dataset.most = String(most);
+    seats.replaceChildren(...places.flatMap((h, i) => {
       const player = i + 1;
-      if (!h) return padSeat(player, i === free ? 'join' : 'free', i === free ? 'Join' : 'Free', pic);
+      if (!h) return [];
       // The seat says Ready or Fix, and its words under the pointer say whose
       // controller it is and why it needs a fix.
       const li = padSeat(player, 'held', padIndicator(h.status.kind, h.status.fix ? 'Fix' : h.status.words), pic, () => openPadMap(h.pad, system, h.read, h.pad.place));
       li.title = [h.name, h.status.words, h.status.why].filter(Boolean).join(': ');
       li.dataset.pad = String(h.pad.index);
       return li;
-    }));
+    }), ...[padWait(places.map(Boolean), pic)].filter(Boolean));
     watchPresses();
   }
   // Fix it: each [player, box] set up now in the console's emulator, and the

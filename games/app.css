@@ -775,38 +775,50 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
 .games-start__note:not(:empty) { margin-block-start: var(--rux-spacing-05); }
 .games-start__note > .rux--inline-notification { max-inline-size: none; }
 .games-start__answers[hidden] { display: none; }
-/* CONTROLLERS, the bar's end, as wide as the game's pane over it where
-   the three panes stand side by side: a seat for each player the chosen
-   console has, sharing the room, its controller's picture beside Player
-   and its status. A seat a controller plays in is on the layer's fill, as
-   the game's logo beside Play is, and opens its map; the first free seat is a dashed outline to join; the rest
-   are free, in the disabled colours. A press on a seat's controller rings
-   it for a moment. A seat too narrow for its words side by side stands its
-   picture over its number and status. */
+/* THE CONTROLLERS, the bar's end under the game's pane: a seat for each
+   controller playing, in the players' order, its controller's picture in
+   colour beside Player and its status, on the layer's fill as the game's
+   logo beside Play is, opening its map; then the lights, one for each player
+   the console has, filled for a held seat, the next to join breathing. With
+   no controller on, the console's controller stands beside Turn on a
+   controller and the lights. A press on a seat's controller rings it for a
+   moment. A seat too narrow for its words side by side stands its picture
+   over its number and status. */
 .games-seats { display: flex; align-items: center; gap: var(--rux-spacing-03); min-inline-size: 0; margin: 0; padding: 0; list-style: none; }
 @media (min-width: 65.25rem) {
   .games-seats { justify-self: end; inline-size: var(--games-right, var(--games-side-game)); }
 }
 .games-seat { flex: 1 1 0; min-inline-size: 0; display: flex; container-type: inline-size; }
-.games-seat__box { flex: 1; min-inline-size: 0; box-sizing: border-box; display: flex; align-items: center; gap: var(--rux-spacing-03); block-size: var(--games-foot-art); padding-inline: var(--rux-spacing-03); background: transparent; border: 1px solid transparent; border-radius: var(--frame-radius-item, 0px); color: inherit; font: inherit; text-align: start; }
-.games-seat--held .games-seat__box { background: var(--rux-layer-01); }
-.games-seat--join .games-seat__box { border-style: dashed; border-color: var(--rux-border-strong-01); }
+.games-seat__box { flex: 1; min-inline-size: 0; box-sizing: border-box; display: flex; align-items: center; gap: var(--rux-spacing-03); block-size: var(--games-foot-art); padding-inline: var(--rux-spacing-03); background: var(--rux-layer-01); border: 0; border-radius: var(--frame-radius-item, 0px); color: inherit; font: inherit; text-align: start; }
 button.games-seat__box { cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 button.games-seat__box:hover { background: var(--rux-layer-hover-01); }
 button.games-seat__box:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
 .games-seat--lit .games-seat__box { box-shadow: inset 0 0 0 2px var(--rux-border-interactive); }
-.games-seat__pic, .games-seat__icon { flex: none; inline-size: 2.25rem; block-size: 2.25rem; object-fit: contain; }
-.games-seat__icon { inline-size: 1.25rem; padding: .5rem; color: var(--rux-icon-primary); }
-.games-seat:not(.games-seat--held) :is(.games-seat__pic, .games-seat__icon) { filter: grayscale(1); opacity: .5; }
+.games-seat__pic, .games-seat__icon { flex: none; inline-size: 2.75rem; block-size: 2.75rem; object-fit: contain; }
+.games-seat__icon { inline-size: 1.5rem; padding: .625rem; color: var(--rux-icon-primary); }
 .games-seat__words { display: grid; min-inline-size: 0; font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); white-space: nowrap; }
 .games-seat__player { color: var(--rux-text-primary); font-weight: var(--rux-heading-compact-01-font-weight); }
 .games-seat__status { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; color: var(--rux-text-secondary); font-size: inherit; line-height: inherit; letter-spacing: inherit; }
-.games-seat--free :is(.games-seat__player, .games-seat__status) { color: var(--rux-text-disabled); }
 .games-seat__status > svg { flex: none; }
+/* The lights' place takes its own width beside held seats, so it measures
+   its content rather than the room, as a seat does. */
+.games-seat--wait { container-type: normal; }
+.games-seat--wait:not(:only-child) { flex: none; }
+.games-seat__wait { flex: 1; min-inline-size: 0; display: flex; align-items: center; gap: var(--rux-spacing-04); block-size: var(--games-foot-art); padding-inline: var(--rux-spacing-03); }
+.games-seat__ask { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--rux-text-secondary); font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); }
+.games-lights { display: flex; flex: none; gap: var(--rux-spacing-03); }
+.games-light { inline-size: .5rem; block-size: .5rem; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--rux-border-strong-01); }
+.games-light--on { background: var(--rux-icon-primary); box-shadow: none; }
+/* The next light breathes for as long as a seat waits. Carbon has no motion
+   that repeats, so it uses Carbon's expressive standard curve over its
+   slowest duration, 700ms, each way. */
+.games-light--next { box-shadow: inset 0 0 0 1.5px var(--rux-icon-primary); animation: games-light-wait 700ms cubic-bezier(0.4, 0.14, 0.3, 1) infinite alternate; }
+@keyframes games-light-wait { to { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .games-light--next { animation: none; } }
 @container (max-width: 8rem) {
   .games-seat__box { flex-direction: column; justify-content: center; gap: var(--rux-spacing-01); padding-inline: var(--rux-spacing-02); }
-  .games-seat__pic, .games-seat__icon { inline-size: 1.75rem; block-size: 1.75rem; }
-  .games-seat__icon { inline-size: 1rem; padding: .375rem; }
+  .games-seat__pic, .games-seat__icon { inline-size: 2rem; block-size: 2rem; }
+  .games-seat__icon { inline-size: 1.25rem; padding: .375rem; }
   .games-seat__words { display: flex; justify-content: center; gap: var(--rux-spacing-02); max-inline-size: 100%; }
   .games-seat__word { display: none; }
 }

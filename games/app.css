@@ -353,7 +353,7 @@ th.games-size .rux--table-header-label { justify-content: flex-end; }
    scroll area is the whole pane, the covers 16px in from its sides: what
    the wall holds, the console's logo or the playlist, stands at its top
    and scrolls away with the covers, and the row under it stays. */
-.games-games { --games-place: 7rem; grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; container: wall / inline-size; }
+.games-games { --games-place: 7rem; position: relative; grid-area: games; min-inline-size: 0; min-block-size: 0; display: flex; flex-direction: column; container: wall / inline-size; }
 /* Over the covers stands one row: Show, Design's selectable tags, from the
    wall's left edge, wrapping where they do not fit; then how many games the
    wall shows, in the secondary text colour, and Sort, Design's small inline
@@ -966,3 +966,10 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-kit--shakes .games-option--logo { animation: games-shake 400ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 @keyframes games-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-8px) rotate(-4deg); } 45% { transform: translateX(7px) rotate(3deg); } 70% { transform: translateX(-4px) rotate(-1deg); } }
 @media (prefers-reduced-motion: reduce) { .games-kit--shakes .games-option--logo { animation: none; } }
+/* THE HINTS, over the foot of the wall while a controller is in use: each
+   button as the controller prints it, in a ring, beside what it does here,
+   on the raised layer as a menu is. */
+.games-hints { position: absolute; inset-block-end: var(--rux-spacing-05); inset-inline: 0; margin-inline: auto; inline-size: max-content; max-inline-size: calc(100% - 2 * var(--rux-spacing-05)); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--rux-spacing-03) var(--rux-spacing-05); padding: var(--rux-spacing-03) var(--rux-spacing-05); background: var(--rux-layer-02); border-radius: var(--frame-radius-item, 0px); box-shadow: 0 2px 6px var(--rux-shadow); z-index: 2; pointer-events: none; }
+.games-hints[hidden] { display: none; }
+.games-hint { display: flex; align-items: center; gap: var(--rux-spacing-03); white-space: nowrap; color: var(--rux-text-primary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
+.games-hint__key { display: grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--rux-border-strong-01); font-weight: var(--rux-heading-compact-01-font-weight); }

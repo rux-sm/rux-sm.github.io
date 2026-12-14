@@ -67,7 +67,11 @@ console, the chosen game's cover, the pane's last place or Play. A presses,
 Enter too, and on the chosen game's cover plays it; B closes what is open or
 goes back to that cover; Start plays. A bumper jumps to the area on its
 side and a trigger chooses the console before or after. The right stick
-scrolls what the focus is in, faster the further it leans. In a menu, a window or the side panel
+scrolls what the focus is in, faster the further it leans. Y goes to Show,
+X opens Game settings and Select toggles Favorite. While a controller is in
+use, hints over the wall's foot show what A, B, X and Y do there, drawn as
+that controller prints them. A console comes back to the game last chosen
+on it. In a menu, a window or the side panel
 the moves stay inside it until B.
 
 ## The other pages

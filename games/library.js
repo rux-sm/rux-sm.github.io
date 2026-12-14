@@ -938,13 +938,18 @@
     renderGo();
   }
 
-  // CHOOSING. A console chosen chooses its first game, the wall's top left,
-  // or the one it is chosen with, and no playlist is chosen then.
+  // CHOOSING. A console chosen chooses the game last chosen on it while the
+  // page is open, where the wall still shows it, else its first game, the
+  // wall's top left, or the one it is chosen with, and no playlist is chosen
+  // then.
+  const lastOn = new Map();
   function choose(system, g = null) {
     if (system === chosen && !g && !playlist) return;
     playlist = null;
     chosen = system;
-    game = g ?? firstOf(system);
+    const was = inOrder(system).find(x => keyOf(x) === lastOn.get(system));
+    game = g ?? was ?? firstOf(system);
+    lastOn.set(system, keyOf(game));
     renderGames();
     showChosen();
     renderChosen();
@@ -983,6 +988,7 @@
   // A game picked in a playlist brings its console with it.
   function pick(g) {
     game = g;
+    lastOn.set(g.system, keyOf(g));
     if (g.system !== chosen) { chosen = g.system; renderConsole(); }
     for (const b of $('games-games').querySelectorAll('.games-cover')) b.setAttribute('aria-pressed', String(b.dataset.game === keyOf(g)));
     oneStop();
@@ -3021,7 +3027,7 @@
   // focus ring always shows, as Chrome shows it for the keyboard.
   const AREAS = [
     { name: 'picker', places: '#games-picker button', own: () => $('games-picker').querySelector('button[aria-pressed="true"]') },
-    { name: 'wall', places: '#games-games button', own: () => coverOf(game) ?? $('games-games').querySelector('.games-cover') },
+    { name: 'wall', places: '#games-wall button', own: () => coverOf(game) ?? $('games-games').querySelector('.games-cover') },
     { name: 'pane', places: '#games-game button', own: area => (last.pane && shown(last.pane) ? last.pane : placesIn(area)[0]) },
     { name: 'bar', places: '#games-foot button', own: () => $('games-chosen-go') },
   ];
@@ -3102,7 +3108,9 @@
   const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
   const press = n => { if (n?.matches('button, a[href], input[type="checkbox"], input[type="radio"], [role^="menuitem"]')) n.click(); };
   // A presses what has the focus, and on the chosen game's cover plays it;
-  // a bumper goes to the next area and a trigger to the next console;
+  // a bumper goes to the next area and a trigger to the next console; Y
+  // goes to Show, X opens the chosen game's settings and Select makes it a
+  // favourite or not;
   // B goes back, closing what is open, Saves' view too, or else to the
   // chosen game's cover;
   // Start plays the chosen game. In a menu the moves are its own keys; in a
@@ -3137,6 +3145,9 @@
     if (move === 'start') { if (!$('games-chosen-go').disabled) $('games-chosen-go').click(); return; }
     if (move === 'lb' || move === 'rb') { jump(areaOf(at) ?? AREAS[1], move === 'rb' ? 1 : -1); return; }
     if (move === 'lt' || move === 'rt') { nextConsole(move === 'rt' ? 1 : -1); return; }
+    if (move === 'y') { land($('games-shows').querySelector('.rux--tag--selectable-selected') ?? $('games-shows').querySelector('button')); return; }
+    if (move === 'x') { if (shown($('games-chosen-settings'))) $('games-chosen-settings').click(); return; }
+    if (move === 'select') { if (shown($('games-chosen-fav'))) $('games-chosen-fav').click(); return; }
     if (!areaOf(at) || !at.matches(':focus-visible')) { land(areaOf(at) ? at : AREAS[1].own()); return; }
     if (move === 'b') { if (view) { showView(null); land($('games-save-go')); } else land(AREAS[1].own()); return; }
     if (move === 'a') {
@@ -3146,6 +3157,38 @@
     }
     focusFrom(at, move);
   });
+  // THE HINTS say what a controller's buttons do where the focus is, each
+  // button drawn as the controller prints it: while one is on and was the
+  // last thing used, until the pointer moves.
+  let padUsed = false;
+  const glyph = move => {
+    const pad = [...(navigator.getGamepads?.() ?? [])].find(Boolean);
+    const { family } = R.pads.of(pad);
+    const nintendo = family === 'nintendo';
+    const at = { a: nintendo ? 'east' : 'south', b: nintendo ? 'south' : 'east', x: nintendo ? 'north' : 'west', y: nintendo ? 'west' : 'north' }[move];
+    return R.pads.PRINTED[family][at];
+  };
+  function renderHints() {
+    const bar = $('games-hints');
+    const on = padUsed && helper && game && [...(navigator.getGamepads?.() ?? [])].some(Boolean);
+    bar.hidden = !on;
+    if (!on) return;
+    const at = document.activeElement;
+    const over = layer();
+    const go = $('games-chosen-go');
+    const onChosen = at?.dataset?.game && at.dataset.game === keyOf(game);
+    const hints = over ? [['a', 'Select'], ['b', 'Close']]
+      : [['a', onChosen ? (go.disabled ? 'Choose' : go.textContent.trim().replace(/\s+\d.*$/, '')) : at?.dataset?.game ? 'Choose' : 'Select'], ['b', 'Back'], ['x', 'Options'], ['y', 'Show and sort']];
+    bar.replaceChildren(...hints.map(([move, words]) => {
+      const hint = el('span', 'games-hint');
+      hint.append(el('span', 'games-hint__key', glyph(move)), el('span', 'games-hint__words', words));
+      return hint;
+    }));
+  }
+  R.onPad(() => { padUsed = true; requestAnimationFrame(renderHints); });
+  document.addEventListener('focusin', () => { if (padUsed) renderHints(); });
+  document.addEventListener('pointermove', () => { if (padUsed) { padUsed = false; renderHints(); } });
+  for (const type of ['gamepadconnected', 'gamepaddisconnected']) window.addEventListener(type, renderHints);
   // THE RIGHT STICK scrolls what the focus is in: an open menu, window or
   // side panel, else the area's own scroll, the wall's from the bar or from
   // nowhere. The focus stays where it is.

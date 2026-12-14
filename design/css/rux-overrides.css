@@ -471,6 +471,12 @@ a.rux--header__name,
 [data-theme="rux-dark"] .rux--user-avatar--order-11-purple { background-color: oklch(0.82 0.111 300); }
 [data-theme="rux-dark"] .rux--user-avatar--order-12-teal { background-color: oklch(0.82 0.186 185); }
 
+/* A SELECTED WORDED BUTTON TAKES THE SELECTED FILL. Carbon fills a pressed
+   icon-only button with the selected background and leaves a worded one as
+   it was, so a row of worded toggles showed no choice. Both read the one
+   token, so a worded toggle beside an icon one is pressed the same way. */
+.rux--btn.rux--btn--selected { background: var(--rux-background-selected, rgba(141, 141, 141, 0.2)); }
+
 /* A CONTENT SWITCHER TAKES THE THEME'S CORNERS. Carbon rounds its content
    switcher 4px, the one control it rounds beside square buttons, fields
    and tiles. Here the switcher and its two end options read the theme's

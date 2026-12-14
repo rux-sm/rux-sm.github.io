@@ -17,6 +17,11 @@
   padding-inline: 0;
   padding-block: var(--rux-spacing-07) 0;
 }
+/* A record list's own tabs, such as Drivers' Forms to sign, open their panel
+   16px under the strip, the gap the list keeps under its title, so the table
+   stands no lower than it must; while the strip is hidden the panel adds none. */
+.scheduler-records__list .rux--tab-content { padding-block-start: var(--rux-spacing-05); }
+.scheduler-records__list .rux--tabs[hidden] + .rux--tab-content { padding-block-start: 0; }
 
 /* `.rux--text-area` sets no width, so inside its flex wrapper it sits at the
    browser's default `cols` width; in a panel or a modal it grows to fill the

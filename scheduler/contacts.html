@@ -234,13 +234,14 @@
 </header>
 
 <main id="main-content" class="rux--content scheduler-pair-page scheduler-records">
+  <!-- The page's title, in a row across the list and the record panel,
+       so the two start level under it. -->
+  <h1 class="rux--type-productive-heading-04 scheduler-records__title" id="scheduler-contacts-h">Contacts</h1>
   <!-- ── The list ─────────────────────────────────────────────────────────
        The page beside the record panel, its rows scrolling in their own box under the search and the column heads, as every record list's do. contacts.js draws the rows and owns the
        sort, because Next trip sorts by the date it describes. -->
   <div class="scheduler-records__list" id="scheduler-contacts-list">
       <div class="rux--stack-vertical rux--stack-scale-5">
-        <h1 class="rux--type-productive-heading-04" id="scheduler-contacts-h">Contacts</h1>
-
         <!-- The page's notice: no log-in, not staff, or a read that failed.
              It sits under the title in the list's own column, and the list
              hides its parts rather than its grid, so a notice is seen

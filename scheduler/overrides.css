@@ -733,16 +733,21 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    Drivers page's Forms to sign table does under its tabs. */
 .scheduler-pair-page .rux--css-grid-column,
 .scheduler-pair-page .rux--stack-vertical > * { min-inline-size: 0; }
-/* A record list fills the window under the header, as the board does: its
-   rows scroll in their own box, under the search and the column heads, and
-   the record panel stands the window's height beside them. Every box from
-   the list down to its table, a stack, a tab panel, lays out as a column so
-   the table takes the height the title and the tabs leave. */
+/* A record list fills the window under the header, as the board does: the
+   page's title is a row across the top, and under it the list and the record
+   panel start level, the list's rows scrolling in their own box under the
+   search and the column heads and the panel taking the rest of the window's
+   height beside them. Every box from the list down to its table, a stack, a
+   tab panel, lays out as a column so the table takes the height the tabs
+   leave. The panel's column keeps its own 16px from the list, in app.css,
+   so a list with no record open runs the page's full width. */
 .rux--content.scheduler-records {
   box-sizing: border-box;
   block-size: calc(100dvh - var(--frame-header, 3rem));
-  display: flex;
-  gap: var(--rux-spacing-05);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  row-gap: var(--rux-spacing-05);
 }
 /* A view of the page's own in place of the list, such as a driver form's,
    is a page of its own length. */

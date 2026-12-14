@@ -236,12 +236,13 @@
 </header>
 
 <main id="main-content" class="rux--content scheduler-pair-page scheduler-records">
+  <!-- The page's title, in a row across the list and the record panel,
+       so the two start level under it. -->
+  <h1 class="rux--type-productive-heading-04 scheduler-records__title" id="scheduler-partners-h">Partners</h1>
   <!-- ── The list ─────────────────────────────────────────────────────────
        The page beside the record panel, its rows scrolling in their own box under the search and the column heads, as every record list's do. partners.js draws the rows and owns the sort. -->
   <div class="scheduler-records__list" id="scheduler-partners-list">
       <div class="rux--stack-vertical rux--stack-scale-5">
-        <h1 class="rux--type-productive-heading-04" id="scheduler-partners-h">Partners</h1>
-
         <!-- The page's notice: no log-in, not staff, or a read that failed. -->
         <div id="scheduler-partners-notice" hidden>
           <div class="rux--inline-notification rux--inline-notification--info" role="status" id="scheduler-partners-notice-box">

@@ -7031,21 +7031,22 @@ html[data-scheduler-takeover] {
 }
 
 /* ── Record lists ──
-   Customers, Contacts, Drivers, Partners, Locations and Fleet: the list
-   beside its record panel, which overrides.css sizes. */
+   Customers, Contacts, Drivers, Partners, Locations and Fleet: the page's
+   title across the top, then the list beside its record panel, in the grid
+   overrides.css lays out. */
+.scheduler-records__title { grid-column: 1 / -1; }
 .scheduler-records__list {
   display: flex;
   flex-direction: column;
-  flex: 1;
   min-inline-size: 0;
 }
-.scheduler-record:not([hidden]) { display: flex; flex: none; }
-/* From md up the column is the panel's 30rem, Carbon's md: the panel's own
-   width is a clamp up to 100%, which a column sized by its content would
-   read as the content's widest line. Below md the panel stands fixed over
-   the list and the column holds nothing. */
+.scheduler-record:not([hidden]) { display: flex; }
+/* From md up the column is the panel's 30rem, Carbon's md, 16px from the
+   list: the panel's own width is a clamp up to 100%, which a column sized by
+   its content would read as the content's widest line. Below md the panel
+   stands fixed over the list and the column holds nothing. */
 @media (min-width: 42rem) {
-  .scheduler-record:not([hidden]) { inline-size: 30rem; }
+  .scheduler-record:not([hidden]) { inline-size: 30rem; margin-inline-start: var(--rux-spacing-05); }
 }
 
 /* ── Customers only ── */

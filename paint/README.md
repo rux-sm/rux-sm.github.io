@@ -12,12 +12,14 @@ lists what is unfinished here.
 `index.html` is the whole app, in two views. It opens on the gallery: a
 New drawing tile, then a tile for every drawing in the library, then the
 elements of an app that show one. A tile opens the
-editor: the drawing on a stage at a whole zoom, the tools above it and the
-palette beside it, with Gallery to go back, and under the palette the
+editor, which is one screen high so the page never scrolls: the tools
+across the top, with Gallery to go back, the drawing on a stage at a whole
+zoom, and beside it a column that scrolls on its own, the palette over the
 settings: any colour, which palette, and the drawing's size, name and Size.
-On a phone the bar is two rows, the palette is under the drawing, its
-greys in a row and every other ramp a column below, and the three fill one screen, with the settings a scroll below;
-there the drawing always fits, and zoom steps aside.
+On a narrow screen that column is under the drawing, as high as the
+palette, with the settings a scroll below it. On a phone the bar is two
+rows, the palette's greys are a row and every other ramp a column below,
+the drawing always fits, and zoom steps aside.
 A note, such as a save or an error, stands over the page at the bottom
 right, or across the bottom on a phone, so it never moves the drawing; a
 success clears itself after five seconds.

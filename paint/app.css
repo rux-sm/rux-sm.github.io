@@ -41,39 +41,46 @@
 }
 .paint-zoom { min-inline-size: 2.5rem; text-align: center; font-variant-numeric: tabular-nums; color: var(--rux-text-secondary); }
 
-/* THE EDITOR. Under 66rem the desk, the bar over the drawing over the
-   palette, is one screen high less where it starts, which app.js measures
-   as --paint-desk-top, 8px and the home bar, and the drawing takes what the other two leave; the
-   settings follow it. From 66rem the desk and the work step aside and their
-   parts take one grid: the bar across, the drawing on the left, and the
-   palette over the settings on the right. */
-.paint-desk, .paint-work { display: flex; flex-direction: column; gap: .5rem; min-block-size: 0; }
-.paint-desk { block-size: calc(100dvh - var(--paint-desk-top, 6rem) - var(--rux-spacing-03) - env(safe-area-inset-bottom, 0px)); }
-.paint-work { flex: 1 1 0; }
-.paint-settings { display: grid; gap: 1.5rem; align-content: start; }
+/* THE EDITOR is one screen high less the room above and below it, which
+   app.js measures as --paint-top and --paint-below, and less the home bar,
+   so the page never scrolls and the bar never leaves the top. The drawing takes the room
+   the bar and the side leave, and the side, the palette over the
+   settings, scrolls on its own. Under 66rem the side is under the
+   drawing and as high as the palette: the settings' row is 0 high, so
+   they sit under the palette inside the side's scroll. From 66rem the
+   side is a column beside the drawing, as high as the drawing. */
+.paint-editor {
+  block-size: calc(100dvh - var(--paint-top, 6rem) - var(--paint-below, 3rem) - env(safe-area-inset-bottom, 0px));
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: .5rem;
+}
+.paint-side {
+  display: grid; grid-template-rows: auto 0; row-gap: 1.5rem; align-items: start;
+  min-block-size: 0; overflow-y: auto;
+  /* Room inside the scroll for a swatch's ring. */
+  padding: 3px;
+}
+.paint-settings { display: grid; gap: 1.5rem; align-content: start; padding-block-end: 1rem; }
 @media (min-width: 66rem) {
-  .paint-desk, .paint-work { display: contents; }
   .paint-editor {
     grid-template-columns: minmax(0, 1fr) 19rem;
-    grid-template-rows: auto auto 1fr;
-    grid-template-areas: "bar bar" "stage colours" "stage settings";
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "bar bar" "stage side";
     column-gap: 1rem; row-gap: 1.5rem;
   }
   .paint-bar--editor { grid-area: bar; }
   .paint-stage { grid-area: stage; }
-  .paint-colours { grid-area: colours; }
-  .paint-settings { grid-area: settings; }
+  .paint-side { grid-area: side; grid-template-rows: auto auto; align-self: stretch; }
 }
 
 /* THE STAGE holds the canvas at a whole zoom, centred, and scrolls when the
-   zoom is larger than it; app.js fits the zoom to its size. Under 66rem it
-   takes the desk's height that is left; from 66rem it has its own. */
+   zoom is larger than it; app.js fits the zoom to its size. */
 .paint-stage {
   display: grid; place-items: center; overflow: auto; padding: .25rem;
-  flex: 1 1 0; min-block-size: 0;
+  min-block-size: 0;
   background: var(--rux-layer-01);
 }
-@media (min-width: 66rem) { .paint-stage { padding: 1rem; block-size: min(70vh, 48rem); min-block-size: 16rem; } }
+@media (min-width: 66rem) { .paint-stage { padding: 1rem; } }
 /* The canvas's own colours, which app.js reads to draw: the checks of a
    clear pixel, the grid, the mirror's axis and the pixel under the pointer. */
 .paint-canvas {

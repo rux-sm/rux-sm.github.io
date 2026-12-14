@@ -116,7 +116,9 @@ follows the theme: Carbon's themes keep Carbon's full-width header, a wide
 page's header contents and menus stand on the window's edges where its frame
 reaches them, and a
 page with a nav standing open stands at the window's left with the nav on the
-window's edge, as Carbon's product and docs pages do; Geist dark, Rux dark and
+window's edge, as Carbon's product and docs pages do; Gray 110 keeps its
+header's contents, menu and panels on the window's edges on every page,
+narrow or wide, so its bar reads the same in every app; Geist dark, Rux dark and
 Rux 100 put the header and the nav inside the frame and rule its edges with
 two hairlines, as Geist's pages do. Attested by `elements-grid--full-width` and `sink/grid.html`.
 Suggestion: narrow unless the page's main thing is wider than a paragraph.

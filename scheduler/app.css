@@ -8280,13 +8280,13 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 .scheduler-print__pick:hover { background: var(--rux-layer-hover); }
 .scheduler-viewer__toolbar > .scheduler-print__cell--action:hover,
 .scheduler-viewer__toolbar > .scheduler-print__pick:hover { background: var(--rux-background-hover); }
+/* An open pick is one surface with its menu, as Design's js/menu.js joins
+   them, so its hover keeps the menu's surface. */
 .scheduler-viewer__toolbar > .scheduler-print__pick[data-attached]:hover { background-color: var(--rux-layer); }
 
 /* A labelled action, Print all, is as wide as its words with the cell's own
    inset either side, where an icon cell is square. */
 .scheduler-print__cell--label {
-/* An open pick is one surface with its menu, as Design's js/menu.js joins
-   them, so its hover keeps the menu's surface. */
   inline-size: auto;
   padding-inline: var(--rux-spacing-05);
 }

@@ -124,8 +124,8 @@
 .paint-canvas:focus { outline: none; }
 .paint-canvas:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: 2px; }
 
-/* THE COLOURS, packed as Aseprite packs its palette: the swatches touch,
-   and the chosen one's ring stands over its neighbours. From 66rem each
+/* THE COLOURS, packed as Aseprite packs its palette: the swatches 1px apart
+   and the chosen one ringed inside its own square. From 66rem each
    ramp is a row of 28px swatches, --paint-across of them wide, which
    app.js sets to the length of every ramp but the long one; the long ramp,
    the greys, keeps that width by putting its ends, black and white, on a
@@ -135,10 +135,11 @@
    shows which colour is chosen, so the heading and the chosen colour step
    aside. */
 .paint-current { display: flex; align-items: center; gap: .75rem; }
-.paint-ramps { display: grid; }
-.paint-ramp { display: flex; }
+/* The swatches stand 1px apart, the pane showing between them. */
+.paint-ramps { display: grid; gap: 1px; }
+.paint-ramp { display: flex; gap: 1px; }
 @media (min-width: 66rem) {
-  .paint-ramp--long { flex-wrap: wrap; inline-size: calc(var(--paint-across, 8) * 1.75rem); }
+  .paint-ramp--long { flex-wrap: wrap; inline-size: calc(var(--paint-across, 8) * 1.75rem + (var(--paint-across, 8) - 1) * 1px); }
   .paint-ramp--long > :first-child { order: -3; }
   .paint-ramp--long > :last-child { order: -2; }
   .paint-ramp--long::before { content: ""; order: -1; flex-basis: 100%; }
@@ -152,7 +153,7 @@
   .paint-ramps .paint-ramp--long { grid-column: 1 / -1; flex-direction: row; }
   .paint-ramps .paint-ramp--long .paint-swatch {
     flex: 1 1 0; aspect-ratio: auto;
-    block-size: min(2rem, calc(100cqi / var(--paint-columns, 1)));
+    block-size: min(2rem, calc((100cqi - (var(--paint-columns, 1) - 1) * 1px) / var(--paint-columns, 1)));
   }
 }
 .paint-swatch {

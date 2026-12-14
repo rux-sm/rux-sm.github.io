@@ -88,6 +88,11 @@ the DEFAULT, on `<html>`. Suggestion: `white` or `g10` for a page read at
 length, `g10` when cards should stand off the page, `g90` or `g100` for a
 dark tool.
 
+Gray 110 is Gray 100's layers one step down on a black page, its selected
+layers too, so a sorted column or a selected row is one quiet step over its
+layer, as in Gray 100, and not the bright block Gray 100's own values make on
+it.
+
 ## Page width — narrow or wide
 
 Every page stands in one frame: its content, its header's contents, its side

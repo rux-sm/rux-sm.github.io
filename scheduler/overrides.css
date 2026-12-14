@@ -714,14 +714,16 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
   padding-inline: max(var(--rux-spacing-05), var(--scheduler-safe-left)) max(var(--rux-spacing-05), var(--scheduler-safe-right));
   padding-block-end: calc(var(--rux-spacing-05) + var(--scheduler-safe-bottom));
 }
-/* A page pair's page, from md up, takes the template's 2rem inset above and
-   below, as design/templates/list-page.html sets on its own page class, and
-   the frame's 16px at its sides, where the board and the header stand. The
-   pair's class beside Carbon's beats the flat 16px above; a phone keeps that
-   narrower gutter, and a landscape phone's cutout still wins. */
+/* A page pair's page, from md up, starts the frame's gap under the header,
+   as the board does, so every page of the Scheduler opens at one height; it
+   keeps the template's 2rem below, as design/templates/list-page.html sets
+   on its own page class, and the frame's 16px at its sides. The pair's class
+   beside Carbon's beats the flat 16px above; a phone keeps that narrower
+   gutter, and a landscape phone's cutout still wins. */
 @media (min-width: 42rem) {
   .rux--content.scheduler-pair-page {
     padding: var(--rux-spacing-07);
+    padding-block-start: var(--frame-header-gap, var(--rux-spacing-05));
     padding-inline: max(var(--rux-spacing-05), var(--scheduler-safe-left)) max(var(--rux-spacing-05), var(--scheduler-safe-right));
     padding-block-end: calc(var(--rux-spacing-07) + var(--scheduler-safe-bottom));
   }

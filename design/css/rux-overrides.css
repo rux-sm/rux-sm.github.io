@@ -578,12 +578,10 @@ a.rux--header__name,
   background-color: transparent;
 }
 /* AN OPEN BUTTON AND ITS PANEL ARE ONE SURFACE, as they are in Carbon: the
-   menu's button or a header action, open, takes the floating surface, and
-   its foot is the bar's, where the panel starts, so the two join on the edge
-   they share. Carbon's border goes, which would draw a line between them. */
+   menu's button or a header action, open, takes the panel's floating
+   surface, with Carbon's borders as Carbon's four have them. */
 [data-theme="g110"] :is(.rux--header__menu-trigger, .rux--header__action)[aria-expanded="true"],
 .rux--header[data-theme="g110"] :is(.rux--header__menu-trigger, .rux--header__action)[aria-expanded="true"] {
-  border: 0;
   background-color: var(--frame-float);
 }
 /* THE ACCOUNT PANEL takes the floating surface too, and Carbon's size and

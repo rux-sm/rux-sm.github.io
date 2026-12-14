@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="g110">
+<html lang="en" data-theme="g110" data-frame="wide fill">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
@@ -105,8 +105,8 @@
   <!-- ACCOUNT:END -->
 </header>
 
-<main id="main-content" class="rux--content">
-  <div class="rux--css-grid">
+<main id="main-content" class="rux--content paint-main">
+  <div class="rux--css-grid rux--css-grid--full-width">
     <div class="rux--css-grid-column rux--col-span-100">
       <div class="paint-page">
         <h1 class="rux--visually-hidden">Paint</h1>
@@ -139,11 +139,13 @@
           </div>
         </div>
 
-        <!-- THE EDITOR is one screen high, so the page never scrolls: the bar
-             over the drawing, and the side, the palette over the settings,
-             which scrolls on its own. On a narrow screen the side is under
-             the drawing; on a wide one it is beside it. -->
+        <!-- THE EDITOR is one screen high, so the page never scrolls: two
+             panes, the work, the bar over the drawing, and the side, the
+             palette over the settings, which scrolls on its own. On a
+             narrow screen the side is under the work; on a wide one it is
+             left of it. -->
         <div class="paint-view paint-editor" id="paint-editor" hidden>
+        <div class="paint-pane paint-work">
         <div class="paint-bar paint-bar--editor" role="toolbar" aria-label="Tools">
           <div class="paint-bar__group paint-bar__back">
             <button type="button" class="rux--btn rux--layout--size-md rux--btn--ghost" id="paint-to-gallery">Gallery</button>
@@ -178,7 +180,8 @@
         <div class="paint-stage" id="paint-stage">
           <canvas class="paint-canvas" id="paint-canvas" aria-label="The drawing" role="img" tabindex="0"></canvas>
         </div>
-        <div class="paint-side">
+        </div>
+        <div class="paint-pane paint-side">
           <section class="paint-colours rux--stack-vertical rux--stack-scale-3" aria-labelledby="paint-h-colour">
             <div class="paint-colours__head rux--stack-vertical rux--stack-scale-3">
               <h2 class="rux--type-heading-compact-01" id="paint-h-colour">Colour</h2>

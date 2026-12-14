@@ -159,14 +159,14 @@
   position: relative; inline-size: 1.75rem; block-size: 1.75rem; flex: none;
   padding: 0; border: 0; cursor: pointer;
   background: var(--paint-swatch, transparent);
-  /* A hairline inside, so a swatch the colour of the page, black on a dark
-     theme or white on a light one, still shows. */
-  box-shadow: inset 0 0 0 1px var(--rux-border-subtle-01);
 }
-.paint-swatch:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: 1px; z-index: 1; }
-/* The chosen colour, ringed in the focus colour with the page's own colour
-   between, so the ring shows on a swatch of any colour. */
-.paint-swatch[aria-pressed="true"] { outline: 2px solid var(--rux-focus); outline-offset: 1px; z-index: 1; }
+/* The keyboard's focus and the chosen colour are drawn inside the swatch,
+   so they never cover a neighbour: focus as Carbon's 2px inset outline,
+   the chosen colour as a 2px ring in the focus colour with a 1px line of
+   the page's own colour inside it, so the ring shows on a swatch of any
+   colour, its own included. */
+.paint-swatch:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
+.paint-swatch[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--rux-focus), inset 0 0 0 3px var(--rux-background); }
 .paint-swatch--current { inline-size: 2.5rem; block-size: 2.5rem; cursor: default; border: 1px solid var(--rux-border-strong-01); }
 .paint-free { display: grid; gap: .5rem; }
 .paint-free[hidden] { display: none; }

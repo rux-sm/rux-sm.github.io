@@ -6,7 +6,7 @@
    three places the office sets that and reads where each form stands, all
    from get_driver_forms_overview, the rule the link itself keeps:
 
-     drivers.html, the Forms to sign tab   one row a form: how many drivers are
+     drivers.html#forms, Forms to sign    one row a form: how many drivers are
                                    asked, how many of those signed, and how
                                    many still have it to sign
      drivers.html?form=<id>        one form: Ask every driver, Download all
@@ -28,7 +28,7 @@
    language; Copy the text records the send through send_driver_forms, which
    asks for the form, keeps their link live and copies the text with that
    link in it, then opens the driver's conversation, when they have one:
-   Google Messages to paste it into, or WhatsApp with it typed in. A flagged signing heads the Forms to sign tab
+   Google Messages to paste it into, or WhatsApp with it typed in. A flagged signing heads Forms to sign
    until Mark as read, so the office reads it before a school gets it.
    ========================================================================== */
 (() => {
@@ -153,7 +153,7 @@
     return box;
   };
 
-  // -- the Forms to sign tab: one row a form --------------------------------------------------
+  // -- Forms to sign: one row a form ------------------------------------------------------------
   /* How many drivers a form asks, how many of those signed, and how many
      still owe it. */
   function tally(f) {
@@ -193,7 +193,7 @@
     li.appendChild(a);
     return li;
   }
-  function drawTab() {
+  function drawList() {
     $('scheduler-forms-list').replaceChildren(...forms.map(formRow));
     const owing = drivers.filter(d => owedBy(d).length);
     $('scheduler-forms-count').textContent = owing.length
@@ -205,14 +205,31 @@
     $('scheduler-forms-box').hidden = !forms.length;
     $('scheduler-forms-bar').hidden = !forms.length;
     drawFlags();
-    $('scheduler-drivers-tabs').hidden = false;
+    // The band's button, with Design's dot while a driver has a form to sign.
+    const open = $('scheduler-drivers-forms-open');
+    open.title = `Forms to sign: ${$('scheduler-forms-count').textContent}`;
+    open.querySelector('.rux--badge-indicator')?.remove();
+    if (owing.length) open.appendChild(el('div', 'rux--badge-indicator'));
+    open.hidden = false;
   }
+
+  /* Forms to sign stands in the list's place, as one of the board's lists
+     stands in the week's, and the address keeps #forms while it does, so a
+     reload and a form's breadcrumb come back to it. */
+  function showForms(on, focus) {
+    $('scheduler-drivers-view-list').hidden = on;
+    $('scheduler-drivers-view-forms').hidden = !on;
+    history.replaceState(history.state, '', location.pathname + location.search + (on ? '#forms' : ''));
+    if (focus) $(on ? 'scheduler-forms-back' : 'scheduler-drivers-forms-open').focus();
+  }
+  $('scheduler-drivers-forms-open')?.addEventListener('click', () => showForms(true, true));
+  $('scheduler-forms-back')?.addEventListener('click', () => showForms(false, true));
 
   // -- one form ------------------------------------------------------------------------
   const GROUPS = [['sign', 'To sign'], ['ends', 'Ends soon'], ['signed', 'Signed'], ['off', 'Not asked']];
   function drawForm() {
     const f = forms.find(x => x.id === formId);
-    // A form retired or mistyped has no view; the tab lists the current ones.
+    // A form retired or mistyped has no view; Forms to sign lists the current ones.
     if (!f) { location.replace('drivers.html#forms'); return; }
     const t = tally(f);
     $('scheduler-form-h').textContent = f.title;
@@ -328,7 +345,7 @@
   $('scheduler-form-send').setAttribute('data-rux-open', 'scheduler-forms-send');
 
   // -- loading ------------------------------------------------------------------------
-  const draw = () => (formId ? drawForm() : onProfile ? drawProfile() : drawTab());
+  const draw = () => (formId ? drawForm() : onProfile ? drawProfile() : drawList());
   async function load() {
     const [overview, people, current, flagged] = await Promise.all([
       client.rpc('get_driver_forms_overview'),
@@ -363,13 +380,10 @@
     if (onProfile && !profile) return;
     try {
       await load();
-      // The breadcrumb of a form's view comes back to the tab it was opened from.
-      if (!formId && !onProfile && location.hash === '#forms') {
-        const tab = $('scheduler-drivers-tab-forms');
-        window.Rux?.tabs?.select?.(tab.closest('[role="tablist"]'), tab);
-      }
+      // The breadcrumb of a form's view comes back to the forms it was opened from.
+      if (!formId && !onProfile && location.hash === '#forms') showForms(true, false);
     } catch {
-      // The Forms to sign tab stays hidden, and the list says what failed; a form's own view says so itself.
+      // The Forms to sign button stays hidden, and the list says what failed; a form's own view says so itself.
       if (formId) report("The form didn't load. Reload the page to try again.");
     }
   })();

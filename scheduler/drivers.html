@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="/design/css/rux.css">
 <link rel="stylesheet" href="/design/css/rux-theme.css">
 <link rel="stylesheet" href="/design/css/rux-overrides.css">
+<link rel="stylesheet" href="/design/css/rux-frame.css">
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="overrides.css">
 <link rel="stylesheet" href="app.css">
@@ -273,20 +274,11 @@
           </div>
         </div>
 
-        <!-- The list and the forms, as two tabs over the page, shown once
-             driver-forms.js has read the forms as staff. -->
+        <!-- The list and the forms to sign, one at a time: the band's Forms to
+             sign button swaps the list for the forms, as the board's lists
+             open from its band, and the forms' Back swaps it back. -->
         <div>
-        <div class="rux--tabs" id="scheduler-drivers-tabs" hidden>
-          <div class="rux--tab--list" role="tablist" aria-label="Drivers">
-            <button id="scheduler-drivers-tab-list" class="rux--tabs__nav-item rux--tabs__nav-link rux--tabs__nav-item--selected" role="tab" type="button" aria-selected="true" aria-controls="scheduler-drivers-panel-list" tabindex="0">
-              <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Drivers</span></div>
-            </button>
-            <button id="scheduler-drivers-tab-forms" class="rux--tabs__nav-item rux--tabs__nav-link" role="tab" type="button" aria-selected="false" aria-controls="scheduler-drivers-panel-forms" tabindex="-1">
-              <div class="rux--tabs__nav-item-label-wrapper"><span class="rux--tabs__nav-item-label">Forms to sign</span></div>
-            </button>
-          </div>
-        </div>
-        <div class="rux--tab-content" role="tabpanel" id="scheduler-drivers-panel-list" aria-labelledby="scheduler-drivers-tab-list">
+        <div id="scheduler-drivers-view-list">
         <section class="rux--data-table-container" id="scheduler-drivers-table" aria-labelledby="scheduler-drivers-h" hidden>
           <section class="rux--table-toolbar" role="group" aria-label="Table actions">
             <div class="rux--toolbar-content">
@@ -303,6 +295,9 @@
               <!-- What a search came to, beside the thing that changes it.
                    Empty it takes no room, so the button does not move. -->
               <span class="scheduler-table-note" id="scheduler-drivers-count" role="status"></span>
+              <!-- The forms drivers sign on their link, shown once driver-forms.js has
+                   read them as staff; its dot says a driver still has one to sign. -->
+              <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="scheduler-drivers-forms-open" aria-label="Forms to sign" title="Forms to sign" hidden><svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-description"/></svg></button>
               <!-- Which drivers the table holds, a choice beside New rather than a
                    row of tabs over the table: the band stays one line, and the
                    choice still reads at rest. Each option carries its count. -->
@@ -329,12 +324,12 @@
 
           <div class="rux--data-table-content">
             <table class="rux--data-table rux--data-table--lg rux--data-table--sort" aria-labelledby="scheduler-drivers-h">
-              <thead>
+              <thead class="frame-sticky frame-translucent">
                 <tr>
                   <th scope="col" class="rux--table-sort__header" aria-sort="none" data-sort="name">
                     <button type="button" class="rux--table-sort">
                       <span class="rux--table-sort__flex">
-                        <div class="rux--table-header-label">Driver</div>
+                        <div class="rux--table-header-label">Name</div>
                         <svg class="rux--table-sort__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-arrow_upward"/></svg>
                         <svg class="rux--table-sort__icon-unsorted" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-swap_vert"/></svg>
                       </span>
@@ -379,7 +374,13 @@
         <!-- The forms drivers sign on their link, one row a form, drawn by
              driver-forms.js: a Yes to read first, who still has a form to
              sign, then the list. A row opens its form, drivers.html?form=. -->
-        <div class="rux--tab-content" role="tabpanel" id="scheduler-drivers-panel-forms" aria-labelledby="scheduler-drivers-tab-forms" hidden>
+        <section class="rux--stack-vertical rux--stack-scale-5" id="scheduler-drivers-view-forms" aria-labelledby="scheduler-forms-h" hidden>
+          <div class="rux--table-toolbar" role="group" aria-label="Forms actions">
+            <div class="rux--toolbar-content">
+              <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md" id="scheduler-forms-back" aria-label="Back to drivers" title="Back to drivers"><svg width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-arrow_back"/></svg></button>
+              <h2 class="rux--type-heading-compact-02 scheduler-records__title" id="scheduler-forms-h">Forms to sign</h2>
+            </div>
+          </div>
           <div class="rux--stack-vertical rux--stack-scale-5">
             <div class="rux--stack-vertical rux--stack-scale-3" id="scheduler-forms-flags"></div>
             <p class="rux--type-body-01" id="scheduler-forms-empty" hidden>No forms are set up yet. A form is set up from its PDF in a session with Claude.</p>
@@ -393,7 +394,7 @@
               <ul role="list" id="scheduler-forms-list"></ul>
             </div>
           </div>
-        </div>
+        </section>
         </div>
       </div>
   </div>
@@ -1127,6 +1128,7 @@
 <script src="document-status.js"></script>
 <script src="driver-text.js"></script>
 <script src="trip-shape.js"></script>
+<script src="/design/js/frame-sticky.js"></script>
 <script src="drivers.js"></script>
 <script src="driver-forms.js"></script>
 <script src="share/driver-words.js"></script>

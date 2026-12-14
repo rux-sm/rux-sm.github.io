@@ -17,11 +17,6 @@
   padding-inline: 0;
   padding-block: var(--rux-spacing-07) 0;
 }
-/* A record list's own tabs, such as Drivers' Forms to sign, open their panel
-   16px under the strip, the gap the list keeps under its title, so the table
-   stands no lower than it must; while the strip is hidden the panel adds none. */
-.scheduler-records__list .rux--tab-content { padding-block-start: var(--rux-spacing-05); }
-.scheduler-records__list .rux--tabs[hidden] + .rux--tab-content { padding-block-start: 0; }
 
 /* `.rux--text-area` sets no width, so inside its flex wrapper it sits at the
    browser's default `cols` width; in a panel or a modal it grows to fill the
@@ -768,11 +763,19 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
   min-block-size: 0;
   overflow: auto;
 }
-.scheduler-records .rux--data-table thead th {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 1;
+/* The column heads are the board's day band: 2rem, Carbon's sm row, on the
+   band's surface, turning to Design's glass once rows scroll under them, as
+   the day band does. Design's frame-sticky on the head keeps it at the top
+   of the rows' box. The scrolling box in the selector meets the dense themes'
+   own head height in rux-overrides.css at its specificity, after it. */
+.scheduler-records .rux--data-table thead {
+  background-color: var(--scheduler-band-surface);
+  --frame-sticky-fill: var(--scheduler-band-surface);
+  --frame-translucent-color: var(--scheduler-band-surface);
 }
+.scheduler-records .rux--data-table-content .rux--data-table thead :is(tr, th) { block-size: 2rem; }
+.scheduler-records .rux--data-table-content .rux--data-table th .rux--table-sort__flex { min-block-size: 2rem; }
+.scheduler-records .rux--data-table thead :is(th, .rux--table-sort:not(:hover)) { background-color: transparent; }
 /* The record panel is Carbon's md, 30rem, beside the list, so a record's
    tables fit it, and the whole screen below md, where Carbon's fixed panel
    stands over the list. */
@@ -946,7 +949,8 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
 .scheduler-toolbar > .rux--btn:last-child,
 .scheduler-aside__head > .rux--btn:last-child { border-start-end-radius: var(--scheduler-inner-radius); }
 
-/* A list's due work on its toolbar button: Design's plain badge dot, the
+/* A list's due work on its toolbar button, the board's or a record list's
+   band's: Design's plain badge dot, the
    count left to the button's tooltip and name, set against the glyph and
    not the button's corner, where Carbon puts it for the header's 48px
    actions. It stands off the glyph's upper outer corner by the same step at
@@ -954,7 +958,7 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    to do, so it wears the warning ink of the bus head's words and not Carbon's
    red, which on the board means something is wrong: a dot has no dark mark
    inside it, so a light theme's needs the deep yellow to show on white. */
-.scheduler-toolbar .rux--btn > .rux--badge-indicator {
+:is(.scheduler-toolbar, .scheduler-records .rux--toolbar-content) .rux--btn > .rux--badge-indicator {
   z-index: 1;
   inset: auto auto calc(50% + var(--rux-spacing-02)) calc(50% + var(--rux-spacing-03));
   margin: 0;

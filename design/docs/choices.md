@@ -71,9 +71,10 @@ expanded, fixed. One thing is a choice and five are not:
   Carbon's four. A theme above those four is the page's own, so the shell
   takes it too, on that theme's `layer-01`, or on the page's own background
   for the themes `js/theme.js` names flat. Gray 110's bar is its page's
-  black, with Carbon's line under it and Carbon's 16px between it and a pane,
-  and its panels fit what they hold with Carbon's border, as Carbon's four
-  have.
+  black, with a line under it and Carbon's 16px between it and a pane, and
+  its panels fit what they hold with Carbon's border, as Carbon's four have.
+  Its bar is black glass, which Carbon has not: what scrolls under it blurs
+  as it passes, and its line is #262626, a step softer than Carbon's.
 - The mark: it is the brand, not a choice.
 
 ## Theme — thirteen, all offered, one the default

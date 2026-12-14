@@ -544,10 +544,36 @@ a.rux--header__name,
   box-shadow: none;
 }
 /* GRAY 110'S SHELL is Carbon's, its 48px squares flush to the window's
-   edges and Carbon's line under the top bar, on the page's black. */
+   edges and Carbon's line under the top bar, on the page's black. The bar
+   is black glass, `frame-translucent`'s recipe (css/rux-frame.css) over
+   `--frame-shell` with its softer line, `--frame-shell-line`: where nothing
+   is under it, it is the page's black, and what scrolls under it blurs as it
+   passes. The glass is drawn on a layer behind the bar's contents, because a
+   backdrop filter on the bar itself would make it the box its fixed menu
+   and panels are placed in. A reader who asks for less transparency gets
+   the bar solid. */
 [data-theme="g110"] .rux--header,
 .rux--header[data-theme="g110"] {
-  background-color: var(--frame-shell);
+  background-color: transparent;
+  border-block-end-color: var(--frame-shell-line);
+}
+[data-theme="g110"] .rux--header::before,
+.rux--header[data-theme="g110"]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: color-mix(in srgb, var(--frame-shell) var(--rux-surface-translucent-opacity-01), transparent);
+  -webkit-backdrop-filter: blur(1rem) saturate(160%);
+  backdrop-filter: blur(1rem) saturate(160%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-theme="g110"] .rux--header::before,
+  .rux--header[data-theme="g110"]::before {
+    background-color: var(--frame-shell);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 /* GRAY 110'S MENU opens over the page in its floating surface,
    `--frame-float` (css/rux-theme.css), placed and edged as Carbon's four
@@ -571,12 +597,6 @@ a.rux--header__name,
 .rux--header[data-theme="g110"] .rux--header__action[aria-controls="rux-account-panel"]:has(> svg) > .rux--user-avatar { display: none; }
 [data-theme="g110"] .rux--header__action[aria-controls="rux-account-panel"]:has(> .rux--user-avatar) > svg,
 .rux--header[data-theme="g110"] .rux--header__action[aria-controls="rux-account-panel"]:has(> .rux--user-avatar) > svg { display: block; }
-/* The menu's button has no fill of its own while the menu is shut, so it is
-   a plain part of the bar. */
-[data-theme="g110"] .rux--header__menu-trigger,
-.rux--header[data-theme="g110"] .rux--header__menu-trigger {
-  background-color: transparent;
-}
 /* AN OPEN BUTTON AND ITS PANEL ARE ONE SURFACE, as they are in Carbon: the
    menu's button or a header action, open, takes the panel's floating
    surface, with Carbon's borders as Carbon's four have them. */

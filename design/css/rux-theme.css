@@ -2613,7 +2613,8 @@
    is. Hover, selected, the lines and the page's washes are Gray 100's.
    Its panes, fields, cards and an app's tiles stand apart by their fill
    alone, and its shell, the top bar and the menu, is the page's black, the
-   bar parted from the page by Carbon's line as Carbon's four part theirs.
+   bar parted from the page by a line as Carbon's four part theirs, and the
+   bar is glass, so what scrolls under it blurs as it passes.
    ========================================================================== */
 [data-theme="g110"] {
   --rux-background: #000000;
@@ -2649,6 +2650,9 @@
   /* The shell's surface is the page's black, opaque, so the top bar is one
      with the page, and the panes standing on it are what the eye meets. */
   --frame-shell: var(--rux-background);
+  /* The line under it is #262626, one step softer than Carbon's #393939, as
+     the page it parts the bar from is a step darker than Gray 100's. */
+  --frame-shell-line: var(--rux-layer-02);
   /* What opens over the page, the menu, the account panel and an app's
      panel beside them, is a layer above the panes it covers, #262626, so it
      stands clear of them as Carbon's floating surfaces do. */

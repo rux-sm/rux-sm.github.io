@@ -19,10 +19,6 @@ layout per controller and console that travels with the account, which
 
 Controllers:
 
-- **Every controller the account has used is listed, on or off, in a
-  Controllers view,** opened from the bar's seats and from the consoles'
-  menu, each with its picture, the name rux gives it, its place as First to
-  Fourth, and Set up; today a controller is seen only while it is on.
 - **Set up asks for each button in turn,** "Press the bottom button", the
   d-pad, the sticks and the triggers, through Chrome, so Games knows a
   controller Chrome does not lay out as standard, finds a button that does
@@ -77,9 +73,6 @@ None.
 
 ## Tasks
 
-- [ ] The Controllers view: every row in `emu_controllers`, on or off, with
-      its name, picture, place and Set up; the seats and the consoles' menu
-      open it.
 - [ ] Set up: press each button in turn, kept as `details.buttons`, and a
       new controller added at once with Games' layouts and a New seat.
 - [ ] Models that share an ID told apart by serial, and a controller's cable

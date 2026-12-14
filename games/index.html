@@ -293,6 +293,12 @@
                 <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-saves-h">Saves</h2><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-view__close" aria-label="Close Saves" title="Close"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg></button></div>
                 <ul class="games-pad__list" role="list" id="games-saves-list"></ul>
               </section>
+              <!-- Every controller the account keeps, on or off, from the
+                   bar's lights and the consoles' menu. -->
+              <section class="games-view" id="games-pads" aria-labelledby="games-pads-h" hidden>
+                <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-pads-h">Controllers</h2><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-view__close" aria-label="Close Controllers" title="Close"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+                <ul class="games-pad__list" role="list" id="games-pads-list"></ul>
+              </section>
               <div class="games-strip" id="games-strip" hidden>
                 <ul class="games-strip__facts" role="list" id="games-strip-facts" aria-label="This Mac"></ul>
                 <div class="games-strip__said">
@@ -419,6 +425,7 @@
 <ul id="games-list-menu" class="rux--menu rux--layer-two" role="menu" aria-label="Playlist" tabindex="-1"></ul>
 <!-- A save's menu, from the end of its row in Saves, filled by library.js. -->
 <ul id="games-save-menu" class="rux--menu rux--layer-two" role="menu" aria-label="Save" tabindex="-1"></ul>
+<ul id="games-pad-menu" class="rux--menu rux--layer-two" role="menu" aria-label="Controller" tabindex="-1"></ul>
 <!-- Delete, from a playlist's or a save's menu: Carbon's danger modal, which
      asks before it goes. library.js names it in the heading and the words. -->
 <div class="rux--layer-one rux--modal" id="games-drop-modal" role="presentation">

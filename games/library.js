@@ -464,6 +464,7 @@
     const kept = saves.find(s => s.system === system && !s.game);
     menu.setAttribute('aria-label', name);
     menu.replaceChildren(
+      menuItem(menu, 'Controllers', () => showView('games-pads')),
       ...(emulator ? [menuItem(menu, `${emulator} settings`, () => { location.href = `emulators.html#${R.slug(emulator)}`; })] : []),
       ...(kept ? [menuItem(menu, `The ${name}'s own saves`, () => { location.href = `saves.html?save=${encodeURIComponent(`${kept.system}/${kept.name}`)}`; })] : []),
       ...(state === 'on' ? [Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' }),
@@ -1226,7 +1227,8 @@
   function showView(id) {
     view = id;
     $('games-game').classList.toggle('games-game--view', Boolean(view));
-    for (const v of ['games-saves']) $(v).hidden = v !== view;
+    for (const v of ['games-saves', 'games-pads']) $(v).hidden = v !== view;
+    if (view === 'games-pads') fillPads();
     for (const b of document.querySelectorAll('[data-view]')) {
       const on = b.dataset.view === view;
       b.setAttribute('aria-pressed', String(on));
@@ -1975,6 +1977,116 @@
   // order and the order the account keeps.
   const padOrder = (pads, info, most) => R.pads.handOut([...pads].sort((a, b) => a.place - b.place),
     [...info].map(([id, row]) => ({ id, ...row })), most);
+  // A controller's place in the order, First to Fourth, kept in its row as
+  // `details.player`: one that held the place it takes is given its old one.
+  const PLACES = ['First', 'Second', 'Third', 'Fourth'];
+  async function swapPlaces(id, before, at) {
+    for (const [other, row] of await padInfoNow()) {
+      if (other !== id && row.details.player === at) {
+        await R.data.setController(other, row.name, { ...row.details, player: before });
+        row.details.player = before;
+      }
+    }
+  }
+  // THE CONTROLLERS VIEW, in the game's pane as Saves is: every controller
+  // the account keeps, on or off, and any on that it does not keep yet, in
+  // the order of their places, each with its name, its place and the player
+  // it plays as now. One that is on opens its Buttons window; the owner's
+  // menu on each renames it or gives it another place.
+  async function fillPads() {
+    const list = $('games-pads-list');
+    const [info, pads] = await Promise.all([padInfoNow(), padsKnown()]);
+    if (view !== 'games-pads') return;
+    const system = R.pads.modeOf(game?.system ?? chosen, game);
+    const playing = new Map(padOrder(pads, info, SLOTS).map(({ c, player }) => [c.id, { c, player }]));
+    const rows = [...info].map(([id, row]) => ({ id, name: row.name, details: row.details }));
+    for (const p of pads) if (!info.has(p.id) && !rows.some(r => r.id === p.id)) rows.push({ id: p.id, name: p.name, details: {} });
+    rows.sort((a, b) => (a.details.player ?? 9) - (b.details.player ?? 9) || a.name.localeCompare(b.name));
+    list.replaceChildren(...rows.map(r => {
+      const now = playing.get(r.id) ?? (pads.some(p => p.id === r.id) ? { c: pads.find(p => p.id === r.id) } : null);
+      const li = el('li', 'games-slot');
+      li.dataset.pad = r.id;
+      const open = now && helper && system ? async () => {
+        const reads = await readPads(system, pads);
+        openPadMap(now.c, system, reads[now.c.family], now.c.place);
+      } : null;
+      const box = el(open ? 'button' : 'span', 'games-slot__box');
+      if (open) { box.type = 'button'; box.addEventListener('click', open); }
+      const mark = el('span', 'games-slot__mark');
+      const icon = iconOf('#i-game--console');
+      icon.setAttribute('class', 'games-slot__icon');
+      mark.append(icon);
+      const words = el('span', 'games-row__main games-save__words');
+      const place = PLACES[(r.details.player ?? 0) - 1];
+      const said = [place, !now ? 'Off' : now.player ? `On as player ${now.player}` : 'On'].filter(Boolean).join(' · ');
+      words.append(el('span', 'games-slot__player', r.name), el('span', 'games-save__note', said));
+      box.append(mark, words);
+      li.append(box);
+      if (owner) {
+        const more = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-slot__more');
+        more.type = 'button';
+        more.title = `${r.name}, options`;
+        more.setAttribute('aria-label', more.title);
+        more.setAttribute('aria-haspopup', 'true');
+        more.setAttribute('aria-expanded', 'false');
+        more.setAttribute('aria-controls', 'games-pad-menu');
+        const dots = iconOf('#i-overflow-menu--vertical');
+        dots.setAttribute('class', 'rux--btn__icon');
+        more.append(dots);
+        more.addEventListener('click', () => padMenu(r, open, more));
+        li.append(more);
+      }
+      return li;
+    }));
+    if (!rows.length) list.replaceChildren(el('li', 'games-slot games-pads__none', 'No controller yet. Turn one on and press a button.'));
+  }
+  function padMenu(r, open, trigger) {
+    const menu = $('games-pad-menu');
+    if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
+    menu.setAttribute('aria-label', r.name);
+    const keep = async (name, details, words) => {
+      try { await R.data.setController(r.id, name, details); } catch (error) { sayNo(error.message); return; }
+      padInfo = null;
+      padReading = null;
+      say(words);
+      renderPad();
+    };
+    menu.replaceChildren(
+      ...(open ? [menuItem(menu, 'Buttons', open)] : []),
+      menuItem(menu, 'Rename', () => renamePad(r, keep)),
+      Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' }),
+      ...PLACES.map((name, i) => menuItem(menu, name, async () => {
+        try { await swapPlaces(r.id, r.details.player, i + 1); } catch (error) { sayNo(error.message); return; }
+        keep(r.name, { ...r.details, player: i + 1 }, `The ${r.name} is ${name.toLowerCase()} in the order.`);
+      }, { checked: r.details.player === i + 1 })));
+    window.Rux.menu.open(menu, trigger);
+  }
+  // Rename: a field in the controller's row, Return keeping what was typed
+  // and Escape or leaving it putting the row back.
+  function renamePad(r, keep) {
+    const place = $('games-pads-list').querySelector(`[data-pad="${CSS.escape(r.id)}"]`);
+    if (!place) return;
+    const field = el('input', 'rux--text-input rux--layout--size-lg games-save__rename');
+    Object.assign(field, { type: 'text', maxLength: 60, value: r.name });
+    field.setAttribute('aria-label', 'Name of this controller');
+    const shown = [...place.children];
+    for (const child of shown) child.hidden = true;
+    place.append(field);
+    let over = false;
+    const end = kept => {
+      if (over) return;
+      over = true;
+      const typed = field.value.trim();
+      field.remove();
+      for (const child of shown) child.hidden = false;
+      if (kept && typed && typed !== r.name) keep(typed, r.details, `Named ${typed}.`);
+      else place.querySelector('.games-slot__more')?.focus({ preventScroll: true });
+    };
+    field.addEventListener('keydown', e => { if (e.key === 'Enter') end(true); else if (e.key === 'Escape') { e.stopPropagation(); end(false); } });
+    field.addEventListener('blur', () => end(false));
+    field.focus();
+    field.select();
+  }
   // A player's status as Carbon's icon indicator, apart from the strip's,
   // which are links to Status.
   function padIndicator(kind, text) {
@@ -2025,7 +2137,9 @@
     const li = el('li', 'games-seat games-seat--wait');
     const words = `Turn on a controller${lights.some(Boolean) ? ` to join as player ${next + 1}` : ''}`;
     li.title = words;
-    const box = el('span', 'games-seat__wait');
+    const box = el('button', 'games-seat__wait');
+    box.type = 'button';
+    box.addEventListener('click', () => showView(view === 'games-pads' ? null : 'games-pads'));
     if (!lights.some(Boolean) && pic) {
       const art = el('img', 'games-seat__pic');
       Object.assign(art, { src: pic, alt: '', decoding: 'async' });
@@ -2181,6 +2295,7 @@
       return li;
     }), ...[padWait(places.map(Boolean), pic)].filter(Boolean));
     watchPresses();
+    if (view === 'games-pads') fillPads();
   }
   // Fix it: each [player, box] set up now in the console's emulator, and the
   // tile read again. Says what stopped it; true when every one was set up.
@@ -2319,7 +2434,6 @@
     // opened at its settings instead.
     const orderPick = $('games-padmap-order');
     const most = read.most ?? 1;
-    const PLACES = ['First', 'Second', 'Third', 'Fourth'];
     orderPick.replaceChildren(...PLACES.map((name, i) => Object.assign(el('option', null, name), { value: String(i + 1) })));
     orderPick.value = String(mine.details.player ?? player);
     orderPick.disabled = !owner;
@@ -2327,12 +2441,8 @@
     // A controller that kept the chosen place swaps to this one's old one.
     orderPick.onchange = async () => {
       const at = Number(orderPick.value);
-      const before = mine.details.player;
-      const others = [...(await padInfoNow())].filter(([id, row]) => id !== pad.id && row.details.player === at);
+      try { await swapPlaces(pad.id, mine.details.player, at); } catch (error) { say(error.message, { bad: true }); return; }
       mine.details.player = at;
-      try {
-        for (const [id, row] of others) await R.data.setController(id, row.name, { ...row.details, player: before });
-      } catch (error) { say(error.message, { bad: true }); return; }
       if (!(await save())) return;
       player = await playerNow();
       setupNote.textContent = `${PLACES[at - 1]} in the order, so player ${player} now.${player > most ? ` ${consoleName} has ${most === 1 ? 'one player' : `${most} players`}.`

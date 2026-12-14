@@ -1616,20 +1616,10 @@
    16px it is on Carbon's bar of edge-to-edge squares. */
 [data-theme="geist-dark"] .scheduler-logo { block-size: 1.25rem; }
 
-/* GRAY 110'S SHELL, AS ITS MENU AND ACCOUNT PANEL HAVE IT (design's
-   rux-overrides.css). The chat panel takes the floating surface and casts
-   its shadow onto the board, clipped off the bar. Inside it there are no
-   lines, as Gray 110 draws none: the head shows it is over the messages by
-   its glass and shadow once they scroll under it, and the message box by
-   its own fill. */
+/* GRAY 110'S CHAT PANEL takes the floating surface its account panel has
+   (design's rux-overrides.css), with Carbon's border and lines as in
+   Carbon's four. */
 [data-theme="g110"] .scheduler-team.rux--header-panel { background-color: var(--frame-float); }
-[data-theme="g110"] .scheduler-team__head { border-block-end: 0; }
-[data-theme="g110"] .scheduler-team__compose { border-block-start: 0; }
-[data-theme="g110"] .scheduler-team.rux--header-panel--expanded {
-  border: 0;
-  box-shadow: 0 2px 6px var(--rux-shadow);
-  clip-path: inset(0 0 -1rem -1rem);
-}
 
 /* A LIST'S BAND. Geist-dark and rux-dark part the band's controls 8px apart,
    so the row count keeps no margin of its own there, where the other

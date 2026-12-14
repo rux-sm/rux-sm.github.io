@@ -374,6 +374,14 @@
     const kept = keptVersion(installerOf(files, name));
     return rule?.feed && !rule.feed.rolling && kept && plainVersion(v) !== kept ? { name, kept, newest: plainVersion(v) } : null;
   }).filter(Boolean);
+  // The version a Mac's app is known to be, from the helper's receipt or
+  // from an app that says its own, or null; `behind` is whether that is
+  // another version than the installer Supabase keeps, `kept`.
+  const knownVersion = (app, rule) => (app && (app.receipt || rule?.reportsVersion !== false) ? app.version ?? null : null);
+  const behind = (app, rule, kept) => { const known = knownVersion(app, rule); return Boolean(known && kept && plainVersion(known) !== kept); };
+  // Whether the server's copy of Supabase wants a look: none has finished in
+  // two days, as one runs each day, or the last left files uncopied.
+  const copyLate = drive => !drive?.copied_at || Date.now() - Date.parse(drive.copied_at) > 2 * 864e5 || Boolean(drive.copied?.failed);
   const option = (value, text) => { const o = document.createElement('option'); o.value = value; o.textContent = text; return o; };
 
   // Folds of Design's accordion, whose script opens and shuts them: `fold` is
@@ -423,6 +431,6 @@
 
   window.Emu = Object.assign(window.Emu || {}, {
     SYSTEMS, HANDHELDS, systemName, PREFERRED, BOX, nameOf, cover, backdrop, logo, keeps, clip, manual, saveKind, emulators, versions, versionName, needsOf, problemsOf, STATUS, statusOf, withNotes,
-    size, playersOf, date, when, el, tag, trim, option, slug, choicesKey, plainVersion, installs, installerOf, keptVersion, newerOut, fold, folds, notice,
+    size, playersOf, date, when, el, tag, trim, option, slug, choicesKey, plainVersion, installs, installerOf, keptVersion, knownVersion, behind, newerOut, copyLate, fold, folds, notice,
   });
 })();

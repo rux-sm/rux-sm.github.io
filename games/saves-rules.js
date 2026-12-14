@@ -23,6 +23,9 @@
     if (/\.ps2(\/|$)/i.test(rel) || /\.(mcd|mcr|gci)$/i.test(rel)) return 'card';
     return 'save';
   };
+  // A PCSX2 card kept as one `.ps2` file holds every game's saves in a single
+  // image, so it is no one game's and its name names none.
+  const sharedCard = save => (save.files ?? []).length > 0 && save.files.every(f => /\.ps2$/i.test(f.name ?? ''));
   // A save's own name: its file name less its extension, and a state's `.state`.
   const saveName = rel => rel.split('/').pop().replace(/\.[^.]+$/, '').replace(/\.state\d*$/i, '');
 
@@ -142,7 +145,7 @@
     return m.game ? m : null;
   };
 
-  const api = { SAVE_FILE, kindOf, saveName, saveDataOf, isExtraData, holdsProgress, titleIdOf, RULES, SAYS_ORPHANS, match, group, systemsOf, at };
+  const api = { SAVE_FILE, kindOf, sharedCard, saveName, saveDataOf, isExtraData, holdsProgress, titleIdOf, RULES, SAYS_ORPHANS, match, group, systemsOf, at };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.Emu = Object.assign(root.Emu || {}, { saveRules: api });
 })(typeof window === 'object' ? window : globalThis);

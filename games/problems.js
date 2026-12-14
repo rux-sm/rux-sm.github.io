@@ -5,7 +5,8 @@
    kind first; a game with two problems is under both. Each row says what is
    wrong and opens the game in the Library. Two kinds belong to no game: a
    file an emulator needs that Supabase lacks, which opens Emulators, and a
-   save whose game is not on the server, which opens Saves.
+   save whose game is not on the server, which opens Saves; a card that
+   holds every game's saves is no one game's, and no problem.
    ========================================================================== */
 (() => {
   'use strict';
@@ -39,7 +40,7 @@
           href: 'emulators.html' });
       }
     }
-    for (const s of saves.filter(x => !x.game)) {
+    for (const s of saves.filter(x => !x.game && !R.saveRules.sharedCard(x))) {
       groups.get('orphan').push({ title: s.name, system: s.system, words: 'No game on the server by this name', href: `saves.html?save=${encodeURIComponent(`${s.system}/${s.name}`)}` });
     }
     $('games-sum').textContent = withProblems.size

@@ -55,7 +55,8 @@
     const out = $('games-copies');
     out.replaceChildren();
     out.append(tile('Server', drive?.scanned_at ? R.date(drive.scanned_at) : 'Not scanned', 'Its last nightly scan'));
-    out.append(tile("Server's copy", 'Every day', "Supabase's saves, settings and rows, with 30 days of snapshots"));
+    out.append(tile("Server's copy", drive?.copied_at ? R.date(drive.copied_at) : 'Not yet',
+      R.copyLate(drive) ? 'Late or incomplete: Status says what to do' : "Supabase's saves, settings and rows, with 30 days of snapshots"));
     // Each Mac whose own saves were uploaded, and when last.
     const uploaded = new Map();
     for (const s of saves.filter(x => x.location !== DRIVE && x.location !== SUPABASE)) {
@@ -86,7 +87,7 @@
         b.type = 'button';
         const main = el('span', 'games-row__main');
         main.append(el('span', '', s.name), el('span', 'games-row__sub',
-          [KIND[s.kind], s.location === SUPABASE ? 'in Supabase' : `on ${where(s)}`, `last saved ${R.date(s.saved_at)}`, s.game ? '' : 'no game on the server', s.note].filter(Boolean).join(' · ')));
+          [KIND[s.kind], s.location === SUPABASE ? 'in Supabase' : `on ${where(s)}`, `last saved ${R.date(s.saved_at)}`, s.game ? '' : R.saveRules.sharedCard(s) ? 'every game\'s saves' : 'no game on the server', s.note].filter(Boolean).join(' · ')));
         b.append(main);
         b.addEventListener('click', () => openSave(s));
         li.append(b);
@@ -104,7 +105,7 @@
     body.replaceChildren();
     const dl = el('dl', 'games-facts');
     const kept = s.location === SUPABASE;
-    for (const [k, v] of [['Game', s.game ?? 'None on the server by this name'],
+    for (const [k, v] of [['Game', s.game ?? (R.saveRules.sharedCard(s) ? 'Every game it holds a save for' : 'None on the server by this name')],
       ['Lives on', kept ? `Supabase, and each Mac that plays it${s.mac ? `; last carried from ${s.mac}` : ''}` : where(s)],
       ...(kept ? [] : [['Created', R.when(s.created_at)]]), ['Last saved', R.when(s.saved_at)],
       ...(kept || s.location === DRIVE ? [] : [['Backed up', R.when(s.backed_up_at)]]),

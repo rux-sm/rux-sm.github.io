@@ -4,7 +4,8 @@
    What is done and what is left. The collection: each BIOS a system's
    emulator needs and each emulator's installer, which Supabase holds for
    every Mac, Rux Emu Helper's zip there to download on a new Mac, whether
-   its project has a newer one out, and from the server's last scan, saves
+   its project has a newer one out, when the server's copy of Supabase last
+   finished, and from the server's last scan, saves
    still in a folder from before each emulator had its own. Then this Mac,
    live from Rux Emu Helper, helper.js, when it is running here, and every
    other Mac as it was last saved there, folded shut below it so the page
@@ -135,6 +136,14 @@
           : 'Each installer is the newest its project has out' });
     }
 
+    // The server's copy of Supabase, from what its last finished run wrote.
+    const failed = drive.copied?.failed ?? 0;
+    rows.push({ what: "The server's copy of Supabase", state: R.copyLate(drive) ? TODO : DONE,
+      detail: !drive.copied_at ? "No copy has finished yet: the backup's line in the games app's Logs, in TrueNAS, says why"
+        : failed ? `Last copied ${R.when(drive.copied_at)}, with ${files(failed)} that failed: the backup's Logs, in TrueNAS, name them, and the next day's copy tries them again`
+        : R.copyLate(drive) ? `Last copied ${R.when(drive.copied_at)}, and none since: the backup's line in the games app's Logs, in TrueNAS, says why`
+        : `Last copied ${R.when(drive.copied_at)}, with 30 days of snapshots` });
+
     // A save's folder is its emulator's when it is named for a system.
     const old = new Map();
     for (const s of saves.filter(x => x.location === 'drive')) {
@@ -176,6 +185,12 @@
       if (carried.length && e.readable === false) {
         rows.push({ what, href, state: TODO, button: { label: 'Open Full Disk Access', run: () => { location.href = 'x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles'; } },
           detail: `${version} · macOS keeps its folder from Rux Emu Helper: in Full Disk Access, press +, add Rux Emu Helper from Applications and turn it on` });
+        continue;
+      }
+      // An app of another version than the installer Supabase holds, which Set up this Mac installs.
+      const kept = R.keptVersion(R.installerOf(held, e.emulator));
+      if (R.behind(e.app, emulators.macSaves?.[e.emulator], kept)) {
+        rows.push({ what, href, state: TODO, detail: `${version} · Supabase holds ${kept}: Set up this Mac installs it${mac.live ? '' : ' on that Mac'}` });
         continue;
       }
       if (carried.length) {
@@ -336,7 +351,7 @@
       const e = mac.emulators?.find(x => x.emulator === name);
       const installer = R.installerOf(held, name);
       const version = R.keptVersion(installer);
-      const known = e?.app && (e.app.receipt || rule.reportsVersion !== false) ? e.app.version ?? null : null;
+      const known = R.knownVersion(e?.app, rule);
       const install = Boolean(installer && version && (!e?.app || !known || R.plainVersion(known) !== version));
       if (install || !e?.data) todo.push({ name, installer, version, install });
     }

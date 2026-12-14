@@ -229,7 +229,9 @@ container runs it once a day; no forwarded port reaches it.
 ```
 
 The app's **Logs** print one line a run: how many files it copied, how many
-were the same, how many it removed and how many failed. A first run copies
+were the same, how many it removed and how many failed. A run that finishes
+writes its time and those counts to `emu_scan`, and Saves and Status say
+when the copy is more than two days old or left a file uncopied. A first run copies
 about 9,000 files, 8 GB, most of them the scan's pictures.
 
 ### Putting a save back from the copy

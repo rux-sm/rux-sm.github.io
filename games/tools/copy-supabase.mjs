@@ -16,7 +16,8 @@
 // but only a file this tool wrote, which copied.json beside them records.
 // Dated copies are the snapshots TrueNAS keeps of the folder. Each file is
 // checked against its SHA-1 before it takes its name. It runs with Node
-// alone, no packages, once, and says what it did in one line.
+// alone, no packages, once, says what it did in one line, and writes when
+// it finished and those counts to emu_scan's `copied_at` and `copied`.
 //
 //   BACKUPS=/backups SUPABASE_KEY=<secret key> node games/tools/copy-supabase.mjs
 //
@@ -143,6 +144,14 @@ export async function copy({ root, key, url = SUPABASE_URL, fetch = globalThis.f
     const all = await rows(table, order);
     await writeFile(join(root, OWNER, 'tables', `${table}.json`), `${JSON.stringify(all, null, 1)}\n`);
   }
+  // When this copy finished and what it did, on the scan's row, where the
+  // Saves and Status pages read it; a copy that cannot say so still stands.
+  const said = await fetch(`${url}/rest/v1/emu_scan?on_conflict=id`, {
+    method: 'POST',
+    headers: { ...headers, 'content-type': 'application/json', prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify([{ id: 1, copied_at: new Date().toISOString(), copied: { ...done } }]),
+  }).catch(error => ({ ok: false, status: error.message }));
+  if (!said.ok) log(`not recorded: ${said.status}`);
   return done;
 }
 

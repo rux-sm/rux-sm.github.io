@@ -29,12 +29,17 @@ function world(files, { bytesOf = {}, tables = {} } = {}) {
   const blobs = new Map(files.filter(f => f.text != null).map(f => [sha(f.text), f.text]));
   for (const [k, v] of Object.entries(bytesOf)) blobs.set(k, v);
   const asked = [];
+  const written = [];
   const fetch = async (to, init) => {
     asked.push(to);
     if (init?.headers?.apikey !== KEY || init?.headers?.authorization !== `Bearer ${KEY}`) return { ok: false, status: 401 };
     const u = new URL(to);
     if (u.pathname === '/rest/v1/rpc/emu_owner') return { ok: true, status: 200, json: async () => OWNER_ID };
     if (u.pathname === '/auth/v1/admin/users') return { ok: true, status: 200, json: async () => ({ users: u.searchParams.get('page') === '1' ? users : [] }) };
+    if (init?.method === 'POST' && u.pathname.startsWith('/rest/v1/')) {
+      written.push({ table: u.pathname.split('/').pop(), conflict: u.searchParams.get('on_conflict'), prefer: init.headers.prefer, rows: JSON.parse(init.body) });
+      return { ok: true, status: 201 };
+    }
     if (u.pathname.startsWith('/rest/v1/')) {
       const table = u.pathname.split('/').pop();
       const all = table === 'emu_files_now' ? now : tables[table] ?? [];
@@ -44,7 +49,7 @@ function world(files, { bytesOf = {}, tables = {} } = {}) {
     const text = blobs.get(u.pathname.split('/').pop());
     return text == null ? { ok: false, status: 404 } : { ok: true, status: 200, arrayBuffer: async () => Buffer.from(text) };
   };
-  return { fetch, asked };
+  return { fetch, asked, written };
 }
 const fetched = w => w.asked.filter(a => a.includes('/storage/')).length;
 const read = (root, path) => readFile(join(root, 'owner', path), 'utf8').catch(() => null);
@@ -64,6 +69,11 @@ try {
   check('a file keeps the moment it was saved', (await stat(join(root, 'owner', 'saves/gb/A Game (USA).sav'))).mtime.toISOString() === '2026-03-04T05:06:07.000Z');
   check('every table is written', (await readdir(join(root, 'owner', 'tables'))).length === 13);
   check('rux\'s notes are among them', JSON.parse(await read(root, 'tables/emu_notes.json'))[0].note === 'at the gym');
+  const said = w.written.find(x => x.table === 'emu_scan');
+  check('a run writes when it finished and what it did to the scan\'s row, and only those',
+    said?.conflict === 'id' && said.prefer.includes('merge-duplicates') && said.rows.length === 1
+    && Object.keys(said.rows[0]).join() === 'id,copied_at,copied' && said.rows[0].copied.copied === 3
+    && Math.abs(Date.parse(said.rows[0].copied_at) - Date.now()) < 60000, said);
 
   w = world(first);
   d = await copy({ root, key: KEY, url, fetch: w.fetch });

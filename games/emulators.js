@@ -406,13 +406,8 @@
     const out = drive?.newest?.[name] ? R.plainVersion(drive.newest[name]) : null;
     const newer = out && kept && out !== kept && !rule.feed?.rolling;
     const says = rule.reportsVersion !== false;
-    // A Mac's version is known from the helper's receipt, or from an app that says its own.
-    const stands = macs.map(mac => {
-      const app = on(mac);
-      const known = app && (app.receipt || says) ? app.version ?? null : null;
-      return { mac, app, known };
-    });
-    const behind = s => Boolean(s.known && kept && R.plainVersion(s.known) !== kept);
+    const stands = macs.map(mac => { const app = on(mac); return { mac, app, known: R.knownVersion(app, rule) }; });
+    const behind = s => R.behind(s.app, rule, kept);
     const differs = stands.filter(behind).length;
 
     const title = el('span', 'games-row__main');

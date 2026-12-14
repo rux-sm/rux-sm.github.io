@@ -733,26 +733,28 @@ a.rux--header__name,
    in the page's own text, measured on its Button page -- so the tertiary
    takes the secondary's ring, label and fills in every state. Focus keeps
    Carbon's inset ring and gives up its fill, which would put the label's own
-   colour behind it. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled) {
+   colour behind it. Rux dark and Gray 110 ring it in the strong border, the
+   grey their fields' edges are drawn in, as a white ring on their black page
+   read as an empty field. */
+:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled) {
   border-color: var(--rux-border-subtle-02);
   color: var(--rux-text-primary, #161616);
 }
-[data-theme="rux-dark"] .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled) {
+:is([data-theme="rux-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled) {
   border-color: var(--rux-border-strong-01);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):hover {
+:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):hover {
   background-color: var(--rux-button-secondary-hover);
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):focus-visible {
+:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):focus-visible {
   border-color: var(--rux-button-focus-color, var(--rux-focus));
   background-color: transparent;
 }
-:is([data-theme="geist-dark"], [data-theme="rux-dark"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):active {
+:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):active {
   border-color: var(--rux-border-subtle-02);
   background-color: var(--rux-button-secondary-active);
 }
-[data-theme="rux-dark"] .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):active {
+:is([data-theme="rux-dark"], [data-theme="g110"]) .rux--btn--tertiary:not(:disabled):not(.rux--btn--disabled):active {
   border-color: var(--rux-border-strong-01);
 }
 

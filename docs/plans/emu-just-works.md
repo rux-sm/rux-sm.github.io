@@ -54,6 +54,9 @@ server `games/docs/home-server.md`.
 - **A Mac takes the new installers when Games opens and no game is
   playing,** doing what Set up this Mac does, with its progress in the
   strip. Set up this Mac stays for a Mac that has never been set up.
+- **An update waiting shows on its console:** a dot on the console's tile
+  in the picker, and in the row over its games, where Set up shows, the
+  version ready with Update, for when a game was playing as Games opened.
 - **The helper updates itself the same way,** when Games opens and no game
   is playing, in place of the Update button.
 - **Status warns about an emulator that runs only on Intel Macs,** PCSX2
@@ -72,7 +75,10 @@ server `games/docs/home-server.md`.
 
 - **The helper is signed with an Apple Developer ID and checked by Apple,**
   so it downloads from Status like any app and opens with one "downloaded
-  from the internet" question. The Terminal line goes.
+  from the internet" question. The Terminal line goes. rux is joining
+  Apple's Developer Program, and this part waits for the account.
+- **Each Mac turns Full Disk Access on once more** after the first signed
+  build, because macOS ties it to the app's signature.
 - **On first open it moves itself into Applications** and opens Games.
 - **Games then walks the Mac through what only the person can allow, one
   step on the screen at a time:** Chrome's question about reaching this
@@ -86,16 +92,14 @@ server `games/docs/home-server.md`.
 - **The organize tool runs each night after the scan,** in its own
   container with the games folder writable, doing what it does today:
   converts, renames, and moves originals to `to-delete`, never deleting.
+- **A rename carries everything with it:** the saves kept in Supabase and
+  a Mac's downloaded copy follow the game's new name, as its notes,
+  playlists and the server's saves already do, so no game loses its saves.
 - **Problems keeps what needs a person:** a newer revision to download, a
   copy not on the list, and emptying `to-delete`.
 
 ## Questions
 
-- **Pay $99 a year for Apple's Developer Program?** It is the only way to
-  drop the Terminal line and the System Settings step for a new Mac.
-  Without it, the Terminal line stays, and everything else in this plan
-  still works. Recommended: yes, since the accounts plan brings Macs at work
-  and at family's.
 - **Let the organize tool run every night by itself?** It never deletes,
   but it renames and converts with no one reading its list first.
   Recommended: yes, renames and conversions both.
@@ -114,15 +118,19 @@ server `games/docs/home-server.md`.
 - [ ] Have the scan fetch each newest installer into Supabase, keep the one
       before it, delete `games/tools/build-kit.mjs`, and update
       `games/docs/emulator-setup.md` and `games/docs/home-server.md`.
-- [ ] Add Go back on the Emulators page, and the Intel-only warning on
-      Status.
+- [ ] Add Go back on the Emulators page, the Intel-only warning on
+      Status, and an update's dot and Update on its console in
+      `games/library.js`.
 - [ ] Take new installers and the helper's update when Games opens with no
       game playing, in `games/status.js`, `games/library.js` and
       `games/helper.js`.
 - [ ] Add the watcher: a Supabase timer and ntfy, shown to rux as SQL
       first; and put what is broken first on Status.
+- [ ] Make a rename move the game's saves in Supabase and each Mac's
+      downloaded copy, after checking in `games/carry.js` and
+      `games/scan-save.js` what a rename leaves behind today.
 - [ ] Run the organize tool nightly, as `games/docs/home-server.md` says.
-- [ ] If rux joins Apple's program: sign and notarize the helper in
+- [ ] Once rux has the Apple account: sign and notarize the helper in
       `games/tools/build-helper.mjs`, make it move itself into
       Applications in `games/helper/main.swift`, add the first-run steps,
       and replace the install line in `games/README.md`,

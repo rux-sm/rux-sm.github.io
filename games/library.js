@@ -2019,7 +2019,7 @@
       mark.append(icon);
       const words = el('span', 'games-row__main games-save__words');
       const place = PLACES[(r.details.player ?? 0) - 1];
-      const said = [place, !now ? 'Off' : now.player ? `On as player ${now.player}` : 'On'].filter(Boolean).join(' · ');
+      const said = [place, !now ? 'Off' : now.player ? `On as player ${now.player}` : 'On', now && batteryOf(now.c)].filter(Boolean).join(' · ');
       words.append(el('span', 'games-slot__player', r.name), el('span', 'games-save__note', said));
       box.append(mark, words);
       li.append(box);
@@ -2149,6 +2149,8 @@
     field.focus();
     field.select();
   }
+  // A wireless controller's battery as the helper reads it, in words.
+  const batteryOf = pad => (pad?.found?.battery == null ? '' : `Battery ${pad.found.battery}%${pad.found.charging ? ', charging' : ''}`);
   // A player's status as Carbon's icon indicator, apart from the strip's,
   // which are links to Status.
   function padIndicator(kind, text) {
@@ -2360,8 +2362,17 @@
       // The seat says Ready or Fix, and its words under the pointer say whose
       // controller it is and why it needs a fix.
       const li = padSeat(player, 'held', padsNew.has(h.pad.id) && !h.status.fix ? padIndicator('info', 'New') : padIndicator(h.status.kind, h.status.fix ? 'Fix' : h.status.words), pic, () => openPadMap(h.pad, system, h.read, h.pad.place));
-      li.title = [h.name, h.status.words, h.status.why].filter(Boolean).join(': ');
+      li.title = [h.name, h.status.words, h.status.why].filter(Boolean).join(': ') + (batteryOf(h.pad) ? `. ${batteryOf(h.pad)}` : '');
       li.dataset.pad = String(h.pad.index);
+      // A battery under a fifth, and not charging, shows beside the seat's words.
+      if (h.pad.found?.battery < 20 && !h.pad.found.charging) {
+        const low = iconOf('#i-battery--low');
+        low.setAttribute('class', 'games-seat__battery');
+        low.removeAttribute('aria-hidden');
+        low.setAttribute('role', 'img');
+        low.setAttribute('aria-label', batteryOf(h.pad));
+        li.querySelector('.games-seat__box').append(low);
+      }
       return li;
     }), ...[padWait(places.map(Boolean), pic)].filter(Boolean));
     watchPresses();
@@ -2927,9 +2938,18 @@
     const g = now?.system ? games.find(x => x.system === now.system && R.helper.fileOf(x) === now.file) : null;
     return g ? nameOf(g) : null;
   };
+  // While a game plays, the strip says how a controller quits it: the
+  // helper's quit, Start held and Select pressed, named as the controller on
+  // prints them.
+  function quitWords() {
+    const pad = padsNow()[0];
+    if (!pad) return '';
+    const printed = R.pads.PRINTED[pad.family] ?? R.pads.PRINTED.xbox;
+    return ` To quit, hold ${printed.plus} and press ${printed.minus}.`;
+  }
   function sayPlaying(now, extra = '', ms = null) {
     const name = playName(now);
-    playSaid = `${name ? `Playing ${name}` : `${now.emulator} is open`}.${extra}`;
+    playSaid = `${name ? `Playing ${name}` : `${now.emulator} is open`}.${extra || quitWords()}`;
     say(playSaid, { ms, plain: true, answers: [['Stop', () => stopPlaying(now.emulator)]] });
   }
   async function stopPlaying(emulator) {

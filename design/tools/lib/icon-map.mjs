@@ -75,6 +75,7 @@ export const ICONS = {
   'arrows--vertical': { material: 'swap_vert', rux: null },
   'asleep': { material: 'bedtime', rux: null },  // A driver in the sleeper berth; the bed is hotel's.
   'attachment': { material: 'attachment', rux: null },
+  'battery--low': { material: 'battery_1_bar', rux: null },  // A controller's battery under a fifth.
   'book': { material: 'menu_book', rux: null },  // A game's manual, an open book.
   'building': { material: 'apartment', rux: null },
   'bus': { material: 'directions_bus', rux: null },

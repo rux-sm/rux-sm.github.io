@@ -110,6 +110,8 @@ const ICONS = [
   'chat',
   // A GAME CONTROLLER, the Controllers button in the foot of the Library.
   'game--console',
+  // A LOW BATTERY, on a game controller's seat in the Library's foot.
+  'battery--low',
 ];
 
 /* CARBON COLOURS ONE PATH OF AN ICON, AND A SYMBOL'S PATHS ARE OUT OF REACH.

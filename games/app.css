@@ -807,6 +807,8 @@ button.games-seat__box:focus-visible { outline: 2px solid var(--rux-focus); outl
    its content rather than the room, as a seat does. */
 .games-seat--wait { container-type: normal; }
 .games-seat--wait:not(:only-child) { flex: none; }
+/* A low battery, at the seat's end, in the colour Carbon gives a caution. */
+.games-seat__battery { flex: none; inline-size: 1rem; block-size: 1rem; margin-inline-start: auto; fill: var(--rux-support-caution-major); }
 .games-seat__wait { flex: 1; min-inline-size: 0; display: flex; align-items: center; gap: var(--rux-spacing-04); block-size: var(--games-foot-art); padding-inline: var(--rux-spacing-03); border: 0; border-radius: var(--frame-radius-item, 0px); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-seat__wait:hover { background: var(--rux-background-hover); }
 .games-seat__wait:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }

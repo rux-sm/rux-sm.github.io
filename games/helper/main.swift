@@ -65,7 +65,7 @@
 //   GET    /controllers    each connected controller as the emulators' SDL
 //                          sees it: its name, maker, product, SDL 2 and
 //                          SDL 3 GUIDs, its place in each SDL's count, its
-//                          SDL 3 path and serial, read in a process of its
+//                          SDL 3 path, serial and battery, read in a process of its
 //                          own run as `--controllers`; 409 with why where
 //                          this Mac has none of the emulators it reads
 //                          them through
@@ -135,7 +135,7 @@ import ServiceManagement
 import SystemConfiguration
 import zlib
 
-let version = "61"
+let version = "62"
 let port: NWEndpoint.Port = 47647
 let site = URL(string: "https://ruxio.net/games/")!
 let allowedOrigins: Set<String> = ["https://ruxio.net", "https://rux-sm.github.io", "http://localhost:8641"]
@@ -2527,6 +2527,7 @@ func sdlRead(_ paths: [String], three: Bool) -> [[String: Any]] {
     typealias Number = @convention(c) (UInt32) -> UInt16
     typealias Open = @convention(c) (UInt32) -> OpaquePointer?
     typealias Serial = @convention(c) (OpaquePointer?) -> UnsafePointer<CChar>?
+    typealias Power = @convention(c) (OpaquePointer?, UnsafeMutablePointer<Int32>?) -> Int32
     guard let start = fn("SDL_Init", Init.self), let update = fn("SDL_UpdateJoysticks", Void0.self),
           let list = fn("SDL_GetJoysticks", List.self), let name = fn("SDL_GetJoystickNameForID", Text.self),
           let path = fn("SDL_GetJoystickPathForID", Text.self), let mapping = fn("SDL_GetGamepadMappingForID", Mapping.self),
@@ -2534,15 +2535,28 @@ func sdlRead(_ paths: [String], three: Bool) -> [[String: Any]] {
           let open = fn("SDL_OpenJoystick", Open.self), let serial = fn("SDL_GetJoystickSerial", Serial.self),
           start(0x200 | 0x2000) else { return [] }
     for _ in 0..<15 { update(); usleep(100_000) }
+    let power = fn("SDL_GetJoystickPowerInfo", Power.self)
     var count: Int32 = 0
     if let ids = list(&count) {
+      // Each is opened, then read after a few updates, since SDL learns a
+      // wireless controller's battery only once it is open.
+      let opened = (0..<Int(count)).map { open(ids[$0]) }
+      for _ in 0..<5 { update(); usleep(100_000) }
       for i in 0..<Int(count) {
         let id = ids[i]
         // Its serial is read from the opened controller, as DuckStation reads it to name one.
-        let said = serial(open(id)).map { String(cString: $0) }.flatMap { $0.isEmpty ? nil : $0 }
-        out.append(["name": orNull(name(id).map { String(cString: $0) }), "vendor": String(format: "%04x", vendor(id)),
+        let said = serial(opened[i]).map { String(cString: $0) }.flatMap { $0.isEmpty ? nil : $0 }
+        var c: [String: Any] = ["name": orNull(name(id).map { String(cString: $0) }), "vendor": String(format: "%04x", vendor(id)),
                     "product": String(format: "%04x", product(id)), "sdl3": orNull(guid(mapping(id))), "sdl3Index": i,
-                    "path": orNull(path(id).map { String(cString: $0) }), "serial": orNull(said)])
+                    "path": orNull(path(id).map { String(cString: $0) }), "serial": orNull(said)]
+        // Its battery, in percent, where it runs on one SDL can read; SDL's
+        // states are 1 on battery, 3 charging and 4 charged.
+        var percent: Int32 = -1
+        if let power, let state = Optional(power(opened[i], &percent)), [1, 3, 4].contains(state) {
+          if percent >= 0 { c["battery"] = Int(percent) }
+          c["charging"] = state != 1
+        }
+        out.append(c)
       }
       free(ids)
     }

@@ -79,7 +79,9 @@ the top, so a row of stacked trips keeps it on the
 first trip's lines. Hover, an open tip and keyboard focus mark the card
 alone, as a bar's mark the bar, in Layer 02's hover and selected, or the
 Apple themes' accent hover and active; the column around it keeps its
-surface.
+surface. Off a trip, the state and fuel rows show only while the engine runs
+or one of them warns, and are empty space otherwise, so a bus at rest is
+its number and its mark.
 
 | Row | Holds | Height |
 | :--- | :--- | :--- |

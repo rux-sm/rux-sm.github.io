@@ -11,7 +11,9 @@
      blocks, over its percent on the phone's column and behind a pump on
      the full tile. Fuel is grey until low, orange, or critical, red. The
      full tile labels lost signal with the age under it when there is room,
-     and on six lines boxes the state while the engine runs.
+     and on six lines boxes the state while the engine runs. On the Mac's
+     board a bus off a trip shows its readings only while its engine runs
+     or one warns, so a bus at rest is its number alone.
      Where the bus is, when it was last seen and its inspection are the
      number's toggletip's.
    - For a bus Samsara does not answer for: its inspection expiry, in the
@@ -267,6 +269,13 @@
     // What the engine is doing, for a theme that quiets a bus at rest.
     if (state) head.dataset.engine = state.engine; else delete head.dataset.engine;
     const levels = shown ? [levelOf(shown.fuel, FUEL), levelOf(shown.def, DEF)] : [];
+    const insp = shown ? null : inspection(bus);
+    /* Whether the readings say something off a trip: the engine running, or
+       a reading that warns, the state, the fuel or an inspection due. Off a
+       trip and without it, app.css draws the tile as its number alone, as an
+       idle driver's tile is their name. */
+    head.toggleAttribute('data-tells', running(shown) || state?.tone === 'warning'
+      || levels[0] === 'low' || levels[0] === 'critical' || !!insp?.soon);
 
     // The one state dot a one-row head draws: the worst tone the head shows.
     const tone = lamp?.tone === 'error' || levels.includes('critical') ? 'error'
@@ -292,15 +301,12 @@
       gauges.append(box, dial(shown, state));
       if (shown.fuel != null || shown.waiting) gauges.appendChild(fuelLevel(shown.fuel, state.engine === 'none'));
       body.appendChild(gauges);
-    } else {
-      const insp = inspection(bus);
-      if (insp) {
-        const line = el('span', `scheduler-row-head__line scheduler-row-head__insp${insp.soon ? ' scheduler-row-head__insp--soon' : ''}`);
-        // The word goes where the inspection has one row, and the date stays.
-        line.append(el('span', 'scheduler-row-head__insp-word', 'Insp'), el('span', null, insp.short));
-        line.setAttribute('aria-label', insp.words);
-        body.appendChild(line);
-      }
+    } else if (insp) {
+      const line = el('span', `scheduler-row-head__line scheduler-row-head__insp${insp.soon ? ' scheduler-row-head__insp--soon' : ''}`);
+      // The word goes where the inspection has one row, and the date stays.
+      line.append(el('span', 'scheduler-row-head__insp-word', 'Insp'), el('span', null, insp.short));
+      line.setAttribute('aria-label', insp.words);
+      body.appendChild(line);
     }
     if (body.childElementCount) head.appendChild(body);
 

@@ -1052,6 +1052,11 @@ button.scheduler-row-head__num:focus { outline: none; }
   --scheduler-tile-selected: var(--scheduler-tile-on-hover);
 }
 .scheduler-row-head[data-on-trip] .scheduler-row-head__dial--running.scheduler-row-head__dial--moving { color: var(--rux-text-primary); }
+/* A BUS AT REST OFF A TRIP is its number alone, as an idle driver is their
+   name: its readings show only while it is out on a trip, its engine runs,
+   or one of them warns, which bus-head.js marks `data-tells`. Its marks stay
+   beside the number, and the space stays so every tile keeps its rows. */
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id]:not([data-on-trip], [data-tells]) > .scheduler-row-head__body { visibility: hidden; }
 /* Cancelled's empty card runs the row's whole height, its last lane's foot
    included, so its bars scroll under a card however many lanes they take. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-cancelled]::before {

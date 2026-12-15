@@ -660,6 +660,11 @@ const dayIn = n => {
   d.setDate(d.getDate() + n);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
+expect('a bus off a trip tells its readings only while its engine runs or one warns: at rest with fuel it is its number alone',
+  [busHead({ engine: 'off', mph: 0, fuel: 80, engine_at: ago(300) }), busHead({ engine: 'idle', mph: 0, fuel: 80, engine_at: ago(5) }),
+    busHead({ engine: 'on', mph: 52, fuel: 80 }), busHead({ engine: 'off', mph: 0, fuel: 20, engine_at: ago(300) }),
+    busHead(null, { id: 'b2', inspection_exp: dayIn(200) }), busHead(null, { id: 'b2', inspection_exp: dayIn(10) })].map(h => h.hasAttribute('data-tells')),
+  [false, true, true, true, false, true]);
 {
   const unsafe = { id: 'r9', kind: 'post', at: ago(90), status: 'unsafe', driver_id: null, defects: 2 };
   const head = busHead({ engine: 'off', mph: 0, inspections: [{ ...unsafe, id: 'r10', kind: 'pre', status: 'safe', at: ago(30) }, unsafe] });

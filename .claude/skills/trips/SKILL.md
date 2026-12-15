@@ -326,6 +326,7 @@ reads only the ones before it. Nothing is written until step 10.
 - On a drop-off and pickup trip just opened by its link, the first press of the Pickup switch asks to save changes with nothing edited: answer Discard, which switches to the pickup leg and drops nothing, since a Save there writes an empty update.
 - Add leg makes the day after the last leg: change that leg's start date to the real day on its Details tab, then set its times and bus, and save.
 - Add leg saves the moment its update box is answered, a copy of every bus on the day after the trip, and the leg list under the tabs asks to save before it switches: ask rux before pressing it, and plan one Save a leg.
+- Add legs raises the Bus Rental line's Qty but leaves the quoted price at one day's, with The lines and the quoted price differ on Billing: change the line's Cost by a dollar and back, Done each time, Save, and read `quoted_price` back.
 - A Bus rental line counts the first leg's buses, and the calculator opened on a later leg reads the first leg's route: a later leg's own rental goes in as an Add line of kind Bus rental, quantity 1, its cost typed, because the quote prints a Bus Rental row for each day; only when rux asks for one line per vehicle across the days is it an Other line, as `rules.md` says.
 
 ## When rux teaches something new

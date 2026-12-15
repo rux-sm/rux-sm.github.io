@@ -782,17 +782,17 @@ expect('a card further off than 45 days, or none on file, marks nothing',
   DriverHead.marksOf({ license_exp: dayIn(46), med_card_expiry: null }, [], null, today), []);
 const cell = document.createElement('div');
 DriverHead.draw(cell, { id: 'd1', name: 'Rigoberto Soto', short_name: 'Rigo', priority: 2, license_exp: dayIn(5) }, { duty: 'driving', left_ms: 2 * H }, []);
-expect('the tile draws the short name, its most urgent mark and its status, the lighter card while driving off a trip, and no check of its own for a trip it is free for',
+expect('the tile draws the short name, its most urgent mark and its words for the status, the lighter card while driving off a trip, and no check of its own for a trip it is free for',
   [text(cell, '.scheduler-avail__who'), cell.querySelector('.scheduler-avail__mark').dataset.tone,
     text(cell, '.scheduler-avail__duty'), text(cell, '.scheduler-avail__left'), cell.hasAttribute('data-on-job'), cell.querySelectorAll('svg').length, cell.hasAttribute('data-cannot')],
-  ['Rigo', 'warning', 'Driving', '2h', true, 1, false]);
+  ['Rigo', 'warning', 'Licence 5d', '2h', true, 1, false]);
 expect('the tile\'s one button is the toggletip button of the driver\'s card, labelled with the name, the clock and the marks; the name and mark are words, and the hover is the driver\'s own',
   [cell.querySelectorAll('button').length, cell.querySelector('.scheduler-avail__card > button.rux--toggletip-button.scheduler-avail__line') != null,
     cell.querySelector('.scheduler-avail__card .rux--popover-content') != null, cell.querySelector('.scheduler-avail__line').getAttribute('aria-label'), cell.title],
   [1, true, true, 'Rigoberto Soto\'s card. Driving · 2:00 driving left. Licence expires in 5 days', 'Rigoberto Soto · Priority 2']);
 DriverHead.draw(cell, { id: 'd1', name: 'Rigoberto Soto', short_name: 'Rigo', priority: 2, license_exp: dayIn(5) }, { duty: 'off', left_ms: 1.5 * H, rest_since: ago(90) }, [], true);
 expect('a live answer changes the tile\'s status in place, so a card open from it stays open',
-  [text(cell, '.scheduler-avail__duty'), text(cell, '.scheduler-avail__left'), cell.querySelectorAll('.scheduler-avail__line').length], ['Off duty', '1h', 1]);
+  [text(cell, '.scheduler-avail__duty'), text(cell, '.scheduler-avail__left'), cell.querySelectorAll('.scheduler-avail__line').length], ['Licence 5d', '1h', 1]);
 const tripCell = document.createElement('div');
 const tripTile = (live, onTrip, driver = { id: 'd2', name: 'Ana Ruiz' }, off = null) => {
   DriverHead.draw(tripCell, driver, live, [], onTrip, off);
@@ -810,7 +810,7 @@ expect('the status is Samsara\'s duty and the time left, at the wheel driving, a
   [[null, 'Driving', '6h', 'normal', true], [null, 'Sleeper', '8h', 'normal', true], [null, 'On duty', '1h', 'warning', true],
     [null, 'Off duty', '45m', 'warning', true], [null, null, null, null, false], [null, null, null, null, false], [null, 'On duty', '5h', 'normal', true],
     [null, 'Off duty', '1h', 'warning', false]]);
-expect('a red mark\'s few words stand for the status with no time: out of hours, another bus, an expired paper, over hours, the wrong hours rules; a paper\'s amber mark keeps the duty and time',
+expect('a mark\'s few words stand for the duty, a red one\'s with no time: out of hours, another bus, an expired paper, over hours, the wrong hours rules; a paper\'s amber mark keeps the time',
   [tripTile({ duty: 'on', left_ms: 0 }, true), tripTile({ duty: 'driving', left_ms: 5 * H }, { away: '133' }),
     tripTile({ duty: 'off', left_ms: 10 * H }, false, { id: 'd2', name: 'Ana Ruiz', med_card_expiry: dayIn(-3) }), tripCell.hasAttribute('data-cannot'),
     tripTile({ duty: 'off', left_ms: 5 * H }, true, { id: 'd2', name: 'Ana Ruiz', license_exp: dayIn(5) }),
@@ -819,8 +819,14 @@ expect('a red mark\'s few words stand for the status with no time: out of hours,
     tripCell.querySelector('.scheduler-avail__status').dataset.duty],
   [['#i-warning--filled', 'Out of hours', null, null, true], ['#i-warning--filled', 'In bus 133', null, null, true],
     ['#i-warning--filled', 'Medical expired', null, null, false], true,
-    ['#i-warning--alt--filled', 'Off duty', '5h', 'normal', true], ['#i-warning--filled', 'In bus 133', null, null, true],
-    ['#i-warning--filled', 'Over hours', null, null, true], ['#i-warning--filled', 'Wrong hours rules', null, null, false], 'problem']);
+    ['#i-warning--alt--filled', 'Licence 5d', '5h', 'normal', true], ['#i-warning--filled', 'In bus 133', null, null, true],
+    ['#i-warning--filled', 'Over hours', null, null, true], ['#i-warning--filled', 'Wrong rules', null, null, false], 'alert']);
+expect('off the job an amber mark is the tile\'s words, with no time unless the time is low; each mark has its few words',
+  [tripTile({ duty: 'off', left_ms: 10 * H }, false, { id: 'd2', name: 'Ana Ruiz', license_exp: dayIn(20) }),
+    tripTile({ duty: 'off', left_ms: 1.5 * H }, false, { id: 'd2', name: 'Ana Ruiz', med_card_expiry: dayIn(0) }),
+    DriverHead.marksOf({ license_exp: dayIn(-1) }, [{ kind: 'unsent', trip: { destination: 'McAllen' } }, { kind: 'tell', trip: { destination: 'Austin' } }], null, today).map(m => m.short)],
+  [['#i-warning--alt--filled', 'Licence 20d', null, null, false], ['#i-warning--alt--filled', 'Medical today', '1h', 'warning', false],
+    ['Licence expired', 'Tell of change', 'Not sent']]);
 expect('Logged out on a trip, with the amber mark, and nothing off one; nothing before Samsara answers',
   [tripTile({ duty: null, left_ms: 4 * H }, false), tripTile({ duty: null, left_ms: 4 * H }, true), tripTile(null, true)],
   [[null, null, null, null, false], ['#i-warning--alt--filled', 'Logged out', null, null, true], [null, null, null, null, true]]);

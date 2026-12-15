@@ -4658,7 +4658,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   --scheduler-tile-hover: var(--scheduler-tile-on-hover);
   --scheduler-tile-selected: var(--scheduler-tile-on-hover);
 }
-.scheduler-avail__name[data-on-job] > .scheduler-avail__status:not([data-duty="problem"]) { color: var(--rux-text-primary); }
+.scheduler-avail__name[data-on-job] > .scheduler-avail__status { color: var(--rux-text-primary); }
 /* A DRIVER ON TIME OFF, on no trip, has their name and status in the
    placeholder ink, so they read as away and the drivers free to send stand
    out; their mark keeps its colour. */
@@ -4692,38 +4692,43 @@ button.scheduler-row-head__num:focus { outline: none; }
    while the tile has one at all. */
 .scheduler-avail__name:has(> .scheduler-avail__status:not([hidden]), > .scheduler-avail__mark:not([hidden])) > .scheduler-avail__who { margin-inline-end: var(--rux-spacing-02); }
 /* WITH THE RAIL'S WEEK SHUT THE TILE IS TWO LINES, as a bus tile stacks its
-   number over its state: the name and the mark, then the status whole in
-   Carbon's 12px label type at its regular weight, its time 4px after its
-   duty, or its other words. The card
-   is Carbon's lg, 48px, its 18px and 16px lines 7px inside it. */
+   number over its state: the name and the time left at its line's end, 8px
+   clear of it; then the status line, the mark's icon first and 4px after it
+   its words, else the duty or the other words, in Carbon's 12px label type
+   at its regular weight, as docs/board-layout.md's alert rule spells an
+   alert out where there is a line for it. The status box gives its time
+   and its words to the grid. The card is Carbon's lg, 48px, its 18px and
+   16px lines 7px inside it. */
 .scheduler-aside:not([data-week]) .scheduler-week--avail { --scheduler-tile-card-h: var(--rux-layout-size-height-lg); }
 .scheduler-aside:not([data-week]) .scheduler-avail__name {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   grid-template-rows: var(--scheduler-row-h) auto;
   align-content: start;
   padding-block-start: calc(var(--scheduler-row-clear) + (var(--scheduler-tile-card-h) - var(--scheduler-row-h) - var(--rux-label-01-font-size) * var(--rux-label-01-line-height)) / 2);
 }
-.scheduler-aside:not([data-week]) .scheduler-avail__who { grid-area: 1 / 1; margin-inline-end: 0; }
-.scheduler-aside:not([data-week]) .scheduler-avail__card { grid-area: 1 / 2; }
-.scheduler-aside:not([data-week]) .scheduler-avail__mark { grid-area: 1 / 3; }
-.scheduler-aside:not([data-week]) .scheduler-avail__status {
-  grid-area: 2 / 1 / 3 / -1;
-  display: flex;
-  margin-inline-start: 0;
-  block-size: auto;
+.scheduler-aside:not([data-week]) .scheduler-avail__who { grid-area: 1 / 1 / 2 / 3; margin-inline-end: 0; }
+.scheduler-aside:not([data-week]) .scheduler-avail__card { grid-area: 1 / 3; }
+.scheduler-aside:not([data-week]) .scheduler-avail__status { display: contents; }
+.scheduler-aside:not([data-week]) .scheduler-avail__status[hidden] { display: none; }
+.scheduler-aside:not([data-week]) :is(.scheduler-avail__duty, .scheduler-avail__left) {
   font-size: var(--rux-label-01-font-size);
   line-height: var(--rux-label-01-line-height);
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
-.scheduler-aside:not([data-week]) .scheduler-avail__status[hidden] { display: none; }
-.scheduler-aside:not([data-week]) .scheduler-avail__duty { display: inline; }
-.scheduler-aside:not([data-week]) .scheduler-avail__left { margin-inline-start: var(--rux-spacing-02); }
+.scheduler-aside:not([data-week]) .scheduler-avail__left { grid-area: 1 / 4; align-self: center; margin-inline-start: var(--rux-spacing-03); }
+.scheduler-aside:not([data-week]) .scheduler-avail__mark { grid-area: 2 / 1; margin-inline: 0 var(--rux-spacing-02); block-size: var(--scheduler-mark-glyph); align-self: center; }
+.scheduler-aside:not([data-week]) .scheduler-avail__duty {
+  grid-area: 2 / 2 / 3 / -1;
+  display: block;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 /* EVERY STATUS IS THE ONE HELPER GREY, Carbon's for the 12px line under a
    label, a step under the names, the lighter card saying the job and the
    words what the driver is doing, so colour on the line means look here:
-   a red mark's words in its red, and the time amber when low. */
-.scheduler-aside:not([data-week]) .scheduler-avail__status[data-duty="problem"] { color: var(--scheduler-head-critical); }
+   the mark's icon in its colour, and the time amber when low. */
 .scheduler-avail__mark { color: var(--scheduler-mark-warning); }
 .scheduler-avail__mark[data-tone="error"] { color: var(--scheduler-head-critical); }
 

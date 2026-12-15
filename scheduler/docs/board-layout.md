@@ -9,6 +9,24 @@ one grid of 18px lines. Every measure here is taken in Chrome on the board
 and is what `scheduler/app.css` draws; what each part says is in
 `scheduler/docs/screen-inventory.md`.
 
+## Alerts
+
+One rule for every alert on the board, after Carbon's status indicator
+pattern and the alarm practice of control rooms, where colour means
+something needs doing:
+
+- **Two levels.** Carbon's error circle in red means it cannot go; its
+  warning triangle in amber means act soon. Information is not an alert.
+- **One per thing,** its worst, shown once.
+- **Spelled out where there is a line for it:** the 16px icon first, 4px
+  before a few words in the line's own grey, at the start of the status
+  line, as a driver tile's second line has it.
+- **The icon alone where there is not,** at the end of the first line: a
+  bus tile, a trip bar, a driver tile with the rail's week open. Its words
+  are then the tooltip's and the card's.
+- **The colour is the icon's alone,** so the shape and the words say it
+  without the colour.
+
 ## The grid
 
 | Part | Size |
@@ -134,9 +152,9 @@ accent.
 
 | Part | Holds |
 | :--- | :--- |
-| Name | 14px semibold, the first line as far as the mark: the whole 112px on a tile with none. On one line it runs to the status, which stands 8px after it |
-| Status | Week shut: the second line whole, in Carbon's 12px label type, at its regular weight, the duty and the time 4px after it, "Driving 3h", or a red mark's words, "Time off to Thu" or "Logged out"; off the job only when it warns, and else no line. Week open: the time alone at the line's end, 4px before the mark |
-| Mark | 16px, at the first line's end |
+| Name | 14px semibold, the first line as far as the time: the whole 112px on a tile with none. On one line it runs to the time, which stands 8px after it |
+| Time | The driving time left in Carbon's 12px label type, "3h", at the first line's end 8px after the name, on the job or when low |
+| Status | Week shut: the second line whole, in Carbon's 12px label type, at its regular weight: the mark's 16px icon and 4px after it its words, "Medical 25d", else the duty, "Driving", "Time off to Thu" or "Logged out"; off the job only when it warns, and else no line. Week open: none, the mark's icon at the line's end 4px after the time |
 
 ## The driver's week
 

@@ -9,23 +9,23 @@
      duty, or driving or on duty in Samsara, so a dispatcher sees at a
      glance whom not to call.
    - Their status, what Samsara says of them now, as a bus tile says its
-     state: their duty and the driving time left, the least of the drive,
-     shift and cycle clocks, as "Driving 3h" or "Off duty 45m", the time
-     amber under RoadBar's LOW, every word else in one grey.
-     Where a red mark says they cannot drive its few words stand instead,
-     in red: "Medical expired", "In bus 133", "Over hours", "Out of
-     hours", "Wrong hours rules". A
-     driver on no trip and on time off today has "Time off to Thu", the
-     whole tile dimmed, and
+     state: their duty, as "Driving" or "Off duty", and apart from it the
+     driving time left, the least of the drive, shift and cycle clocks, as
+     "3h" or "45m", amber under RoadBar's LOW. Where they have a mark, its
+     few words stand for the duty, after its icon: "Medical 25d", "Not
+     sent", "Medical expired", "In bus 133", "Wrong rules", and a red one
+     shows no time, since then they cannot drive. A driver on no trip and
+     on time off today has "Time off to Thu", the whole tile dimmed, and
      one Samsara has not logged in "Logged out". Off the job it is drawn
-     only when it warns, a red mark's words, time off or the time left
-     low, so an idle driver's tile is their name alone. app.css sets it as a
-     second line under the name in the rail with its week shut, and with
-     the week open, where the tile is one line level with its days, keeps
-     the time alone at the line's end, since the days show time off.
-   - At the name's line's end the driver's most urgent mark, the warning
-     triangle for an amber one and the error circle for a red one, the two
-     every trip bar and bus tile wear:
+     only when it warns, a mark, time off or the time left low, so an idle
+     driver's tile is their name alone. app.css sets the words as a second
+     line under the name and the time at the name's line's end in the rail
+     with its week shut, and with the week open, where the tile is one line
+     level with its days, keeps the time alone and the mark's icon at the
+     line's end, since the days show time off.
+   - The driver's most urgent mark, the warning triangle for an amber one
+     and the error circle for a red one, the two every trip bar and bus
+     tile wear, its colour on the icon alone:
        rules   Samsara keeping them to hours rules that are not a
                passenger carrier's, red
        papers  the licence or medical card running out within WARN_DAYS,
@@ -65,10 +65,10 @@
   const WARN_DAYS = 45;
   const DAY = 864e5;
   /* The marks what Samsara says now earns a driver, in the same place as
-     the marks of their papers and legs; a red one's `short` is the words
-     that stand in for the tile's status, another bus's its own. */
+     the marks of their papers and legs; each one's `short` is its few words
+     on the tile's status line, another bus's its own. */
   const NOW_MARKS = {
-    unlogged: { kind: 'unlogged', tone: 'warning', icon: '#i-warning--alt--filled' },
+    unlogged: { kind: 'unlogged', tone: 'warning', icon: '#i-warning--alt--filled', short: 'Logged out' },
     away: { kind: 'away', tone: 'error', icon: '#i-warning--filled' },
     over: { kind: 'over', tone: 'error', icon: '#i-warning--filled', short: 'Over hours' },
     out: { kind: 'out', tone: 'error', icon: '#i-warning--filled', short: 'Out of hours' },
@@ -130,8 +130,8 @@
   const PAPERS = [['license_exp', 'Licence', 'Licence'], ['med_card_expiry', 'Medical card', 'Medical']];
 
   /* The driver's marks, the most urgent first: `{ kind, tone, icon, words,
-     short }`, tone `error` or `warning`, `short` a red one's few words for
-     the tile; an expired paper's is `papers` in `error`.
+     short }`, tone `error` or `warning`, `short` its few words for the
+     tile's status line; an expired paper's is `papers` in `error`.
      `live` is their entry in samsara-now's
      `drivers`, for the hours rules Samsara keeps them to, and `today` a
      Date at the office's midnight. */
@@ -141,7 +141,7 @@
        gives for them wrong; the fix is the driver's settings in Samsara. */
     const rules = live?.rules ?? [];
     if (rules.length && !rules.every(r => /passenger/i.test(r))) {
-      marks.push({ kind: 'rules', tone: 'error', icon: '#i-warning--filled', words: `Samsara keeps them to ${rules.join('; ')}, not a bus driver's hours rules`, short: 'Wrong hours rules' });
+      marks.push({ kind: 'rules', tone: 'error', icon: '#i-warning--filled', words: `Samsara keeps them to ${rules.join('; ')}, not a bus driver's hours rules`, short: 'Wrong rules' });
     }
     for (const [field, word, brief] of PAPERS) {
       const when = dayOf(driver?.[field]);
@@ -151,14 +151,15 @@
       // The Drivers page's words.
       const words = n < 0 ? `${word} expired ${plural(-n, 'day')} ago`
         : n === 0 ? `${word} expires today` : `${word} expires in ${plural(n, 'day')}`;
-      marks.push({ kind: 'papers', tone: n < 0 ? 'error' : 'warning', icon: n < 0 ? '#i-warning--filled' : '#i-warning--alt--filled', words, short: `${brief} expired` });
+      const short = n < 0 ? `${brief} expired` : n === 0 ? `${brief} today` : `${brief} ${n}d`;
+      marks.push({ kind: 'papers', tone: n < 0 ? 'error' : 'warning', icon: n < 0 ? '#i-warning--filled' : '#i-warning--alt--filled', words, short });
     }
     const of = kind => alerts.filter(a => a.kind === kind);
     const legs = list => list.map(a => [a.trip?.destination || a.trip?.trip_ref || 'A trip', a.legName].filter(Boolean).join(', ')).join('; ');
     const tell = of('tell');
-    if (tell.length) marks.push({ kind: 'tell', tone: 'warning', icon: '#i-warning--alt--filled', words: `Tell of a change: ${legs(tell)}` });
+    if (tell.length) marks.push({ kind: 'tell', tone: 'warning', icon: '#i-warning--alt--filled', words: `Tell of a change: ${legs(tell)}`, short: 'Tell of change' });
     const unsent = of('unsent');
-    if (unsent.length) marks.push({ kind: 'unsent', tone: 'warning', icon: '#i-warning--alt--filled', words: `Not sent: ${legs(unsent)}` });
+    if (unsent.length) marks.push({ kind: 'unsent', tone: 'warning', icon: '#i-warning--alt--filled', words: `Not sent: ${legs(unsent)}`, short: 'Not sent' });
     return marks.sort((a, b) => (a.tone === b.tone ? 0 : a.tone === 'error' ? -1 : 1));
   }
 
@@ -226,7 +227,7 @@
     const name = driver.short_name || driver.name || 'Driver';
     const away = off ? offWords(off) : null;
     const duty = live?.duty ? DUTY_WORD[live.wheel ? 'driving' : live.duty] ?? 'On duty' : null;
-    const key = JSON.stringify([name, driver.name, driver.priority, driver.employment_type, driver.language, state.tone, state.left, state.bare, state.free, state.mark?.kind, state.mark?.short, !!trip, away, duty, !!live, marks.map(m => [m.kind, m.tone, m.words])]);
+    const key = JSON.stringify([name, driver.name, driver.priority, driver.employment_type, driver.language, state.tone, state.left, state.bare, state.free, state.mark?.kind, state.mark?.short, !!trip, away, duty, !!live, marks.map(m => [m.kind, m.tone, m.words, m.short])]);
     if (cell.dataset.head === key) return;
     cell.dataset.head = key;
     if (!cell.querySelector(':scope > .scheduler-avail__who')) build(cell);
@@ -238,29 +239,32 @@
     const mark = cell.querySelector('.scheduler-avail__mark');
     const rank = m => (!m ? 0 : m.tone === 'error' ? 2 : 1);
     const shown = rank(state.mark) >= rank(marks[0]) ? state.mark : marks[0];
-    /* The status: a red mark's few words, in red, since then they cannot
-       drive; time off on no trip; else their duty and the time left; else
-       Logged out; nothing before Samsara answers, or for a driver it does
-       not know. The card is lighter while they are on the job: a trip of
-       theirs under way, or Samsara has them driving or on duty. Off the job
-       the tile is the name alone, unless the status warns: a red mark's
-       words, time off, or the time left running low. */
+    /* The status: the mark's few words, after its icon, as every alert on
+       a line with room says it, docs/board-layout.md's alert rule; time off
+       on no trip; else their duty; else Logged out; nothing before Samsara
+       answers, or for a driver it does not know. The time left is apart,
+       app.css setting it at the name's line's end, and a red mark has none,
+       since then they cannot drive. The card is lighter while they are on
+       the job: a trip of theirs under way, or Samsara has them driving or on
+       duty. Off the job the tile is the name alone, unless the status warns:
+       a mark, time off, or the time left running low. */
     const onJob = !!trip || ['driving', 'on', 'yard'].includes(live?.duty);
     cell.toggleAttribute('data-on-job', onJob);
     // Time off on no trip dims the tile, since the driver cannot be sent.
     cell.toggleAttribute('data-away', !!away && !trip);
     const status = cell.querySelector('.scheduler-avail__status');
-    const red = shown?.tone === 'error' ? shown.short : null;
+    const red = shown?.tone === 'error';
     const low = state.tone === 'warning' && state.left != null && !state.bare;
-    const speaks = onJob || red || away || low;
-    const time = speaks && !red && !state.bare && state.left != null && !(away && !trip);
-    const words = !speaks ? null : red ?? (away && !trip ? offShort(off) : duty ?? (live ? 'Logged out' : null));
+    const speaks = onJob || shown || away || low;
+    // The time left shows on the job, or off it when low, never on a red mark.
+    const time = (onJob || low) && !red && !state.bare && state.left != null && !(away && !trip);
+    const words = !speaks ? null : shown?.short ?? (away && !trip ? offShort(off) : duty ?? (live ? 'Logged out' : null));
     status.hidden = !words;
     const [said, left] = status.children;
     said.textContent = words ?? '';
     left.hidden = !time;
     left.textContent = time ? leftText(state.left) : '';
-    status.dataset.duty = red ? 'problem' : away && !trip ? 'away' : duty ? (live.wheel ? 'driving' : live.duty) : 'none';
+    status.dataset.duty = shown ? 'alert' : away && !trip ? 'away' : duty ? (live.wheel ? 'driving' : live.duty) : 'none';
     left.dataset.tone = time ? state.tone : 'quiet';
     mark.hidden = !shown;
     if (shown) {

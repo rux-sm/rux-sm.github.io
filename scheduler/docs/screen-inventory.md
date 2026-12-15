@@ -333,30 +333,34 @@ the rail's week shut and one with it open, its sizes in
 driver and keyboard focus mark the card alone, as a trip bar's are, and the
 row around it keeps the rail's surface; a bus tile is marked the same way.
 It holds the
-name at 14px semibold, its worst mark at the line's end, and under it
-their status, so every tile says the same kind of thing. A driver on the
+name at 14px semibold with the driving time left at the line's end, and
+under it their status, its worst mark's icon first where they have one,
+as the board's alert rule in `scheduler/docs/board-layout.md` spells an
+alert out, so every tile says the same kind of thing. A driver on the
 job has the lighter card, one accent step up: on a trip under way, from
 its yard-out to its return, whatever their duty, or driving or on duty in
 Samsara, so whom not to call reads at a glance, their status there in the
 primary ink. The
 status is what Samsara says of them now, as a bus tile says its state:
-their duty and the driving time left 4px after it, in Carbon's 12px label
-type at its regular weight, the least
-of the drive, shift and cycle clocks, as "Driving 2h" or "Off duty 45m", a
-yard move counted on duty and personal conveyance off duty, the time amber
-under two hours. Every other word is the one helper grey, a step under
-the names, the lighter card saying the job and the words what the driver
-is doing, so colour on the line means look here. Where a red mark says
-they cannot drive, its few words stand instead, in red: "Medical
-expired" or "Licence expired", "In bus 133", "Over hours", "Out of hours",
-"Wrong hours rules". A driver on no trip and on time off today has "Time
+their duty, in Carbon's 12px label type at its regular weight, as
+"Driving" or "Off duty", a yard move counted on duty and personal
+conveyance off duty, and on the name's line the time left, the least of
+the drive, shift and cycle clocks, as "2h" or "45m", amber under two
+hours. Every word is the one helper grey, a step under the names, the
+lighter card saying the job and the words what the driver is doing, so
+colour on the tile means look here: the time when low and the mark's icon.
+Where they have a mark, its few words stand for the duty after its icon:
+"Medical 25d", "Licence today", "Tell of change", "Not sent", "Logged out",
+and the red ones, which show no time since they cannot drive, "Medical
+expired", "In bus 133", "Over hours", "Out of hours", "Wrong rules". A
+driver on no trip and on time off today has "Time
 off to Thu" instead, or the date beyond the week, their name and status dimmed to the placeholder ink, and one Samsara has with
 no duty "Logged out", with the amber mark on a trip. Off the job the
-status shows only when it warns: a red mark's words, time off, or the time
-left amber, so an idle driver's tile is their name alone.
+status shows only when it warns: a mark, time off, or the time left
+amber, so an idle driver's tile is their name alone.
 Nothing shows before Samsara answers. With the rail's week open the tile
-is one line level with its days, and the status keeps its time alone at
-the line's end, since the days show time off. The marks: Samsara keeping
+is one line level with its days, and keeps the time and the mark's icon
+alone at the line's end, since the days show time off. The marks: Samsara keeping
 them to hours rules that are not a passenger carrier's, red, since every
 clock it gives is then wrong; a licence or medical card expiring within 45
 days, amber, or expired, red; a leg within 30 days that changed since they

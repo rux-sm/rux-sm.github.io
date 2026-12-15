@@ -95,15 +95,9 @@ None open.
 
 ## Tasks
 
-- [ ] Write the second migration, applied right after the push: the old
-      relief seats (one future, 44 past) become numbered reliefs, their
-      statuses follow, `relief-start` and `relief-end` leave `active_roles`
-      and every check and function, and `get_driver_share_trips` returns
-      each relief row's id and number, the stops' marks and arrivals, and
-      the trip's vehicles, which `driver-job.js` reads the swaps from.
 - [ ] Give the pickup's and drop-off's windows the Relief driver select.
 - [ ] Let `draft_trip` and `draft-fields.js` mark a relief, and deploy the
-      connector with the push.
+      connector.
 - [ ] Check it in Chrome on :8641 on copies of the Marksville trip: Relief 1
       off at Raymondville on Day 1 and on at Raymondville on Day 3; then two
       buses with Relief 1 off 101 and on 102; see the drive lines, the

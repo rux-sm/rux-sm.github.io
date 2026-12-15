@@ -1002,9 +1002,8 @@ button.scheduler-row-head__num:focus { outline: none; }
   --scheduler-state-h: calc(var(--scheduler-row-h) + var(--rux-spacing-02));
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  --scheduler-box-clear: calc(var(--rux-spacing-02) + 1px);
   /* Six lines' 108px: the number on the bar's first line, the fuel on its
-     last, and the state centred between them, with its box, so the card's
+     last, and the state centred between them, so the card's
      foot is the bar's 10px. */
   --scheduler-state-clear: calc((4 * var(--scheduler-row-h) - var(--scheduler-row-h) - var(--scheduler-label-h)) / 2);
   grid-template-rows:
@@ -1150,30 +1149,13 @@ button.scheduler-row-head__num:focus { outline: none; }
   font-weight: var(--rux-heading-compact-01-font-weight);
   letter-spacing: var(--rux-heading-compact-01-letter-spacing);
 }
-/* THE STATE'S BOX, on six lines: round the state and the fuel, its sides on
-   the card's 8px inset, in line with the number, 4px clear of the number and
-   the foot and 4px from its words all round, the unit or elapsed time under
-   its reading. It says whether the engine runs: off or with no signal it is
-   not drawn, the words on the card; while the engine runs, idle or moving,
-   it is the column's own surface, a step below the card as a bar's tail is
-   below the bar, and its words are the green, or the warning tone past
-   SPEEDING or idling past IDLE_MS. The fuel keeps its own colours. Shorter
-   views have no room and keep the state on one row. */
-.scheduler-row-head__box { display: none; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="6"] .scheduler-row-head__box {
-  display: block;
-  grid-row: 3;
-  justify-self: stretch;
-  margin-block: calc(-1 * var(--scheduler-box-clear));
-}
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="6"] .scheduler-row-head:is([data-engine="moving"], [data-engine="idle"]) .scheduler-row-head__box { background: var(--rux-layer); }
+/* THE STATE, on six lines, on the card with no box of its own, on the
+   number's left edge: while the engine runs, idle or moving, its words are
+   the green, or the warning tone past SPEEDING or idling past IDLE_MS. The
+   fuel keeps its own colours. Shorter views keep the state on one row. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="6"] .scheduler-row-head:is([data-engine="moving"], [data-engine="idle"]) :is(.scheduler-row-head__dial, .scheduler-row-head__under) { color: var(--scheduler-head-moving); }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="6"] .scheduler-row-head:is([data-engine="moving"], [data-engine="idle"]) :is(.scheduler-row-head__dial--warning, .scheduler-row-head__dial--warning .scheduler-row-head__under) { color: var(--scheduler-head-low); }
-/* The state stands on the number's left edge with no box, and 4px inside
-   the box's edge with one. */
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="6"] .scheduler-row-head:has(.scheduler-row-head__box) .scheduler-row-head__dial { margin-inline: 0; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="6"] .scheduler-row-head:is([data-engine="moving"], [data-engine="idle"]) .scheduler-row-head__dial { margin-inline: var(--scheduler-box-clear); }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="6"] .scheduler-row-head__dial { align-self: start; align-items: flex-start; block-size: auto; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="6"] .scheduler-row-head__dial { align-self: start; align-items: flex-start; block-size: auto; margin-inline: 0; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="6"] .scheduler-row-head__speed { flex-direction: column; align-items: flex-start; gap: 0; max-inline-size: 100%; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head :is(.scheduler-row-head__under, .scheduler-row-head__fuel-unit, .scheduler-row-head__no-signal, .scheduler-row-head__seen) {
   font-size: var(--rux-label-01-font-size);

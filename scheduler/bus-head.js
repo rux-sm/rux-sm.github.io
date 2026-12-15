@@ -11,7 +11,7 @@
      blocks, over its percent on the phone's column and behind a pump on
      the full tile. Fuel is grey until low, orange, or critical, red. The
      full tile labels lost signal with the age under it when there is room,
-     and on six lines boxes the state while the engine runs. On the Mac's
+     and on six lines writes the state in green while the engine runs. On the Mac's
      board a bus off a trip shows its readings only while its engine runs
      or one warns, so a bus at rest is its number alone.
      Where the bus is, when it was last seen and its inspection are the
@@ -296,11 +296,7 @@
     if (shown) {
       body.classList.add('scheduler-row-head__body--live');
       const gauges = el('div', 'scheduler-row-head__gauges');
-      /* The box the full tile draws around the state, first so it lies
-         under it; app.css's, and nothing elsewhere. */
-      const box = el('span', 'scheduler-row-head__box');
-      box.setAttribute('aria-hidden', 'true');
-      gauges.append(box, dial(shown, state));
+      gauges.append(dial(shown, state));
       if (shown.fuel != null || shown.waiting) gauges.appendChild(fuelLevel(shown.fuel, state.engine === 'none'));
       body.appendChild(gauges);
     } else if (insp) {

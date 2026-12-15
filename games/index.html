@@ -250,15 +250,6 @@
               <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-lists-h">Playlists</h2><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-pane__move" id="games-list-new" aria-label="New playlist" title="New playlist"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-add"/></svg></button></div>
               <ul class="games-lists" role="list" id="games-lists" aria-labelledby="games-lists-h"></ul>
               </section>
-              <!-- The controllers, held at the column's foot while the
-                   consoles scroll over them: the player who pressed last as a
-                   card, the controller in hand over the console's own, both
-                   lit by each press, and the other players a line each, then
-                   how the next one joins. library.js fills it. -->
-              <section class="games-players" id="games-players" aria-labelledby="games-players-h" hidden>
-                <div class="games-pane__head"><h2 class="games-pane__label" id="games-players-h">Controllers</h2></div>
-                <ul class="games-players__list" role="list" id="games-players-list"></ul>
-              </section>
             </nav>
             <!-- The chosen game: a row at its top, staying as the pane
                  scrolls, with its name in words beside Favorite and Game
@@ -402,8 +393,17 @@
                 </ul>
                 <script src="skeleton.js"></script>
               </div>
-              <!-- What a controller's buttons do here, while one is in use. -->
-              <div class="games-hints" id="games-hints" hidden></div>
+              <!-- The controllers, across the wall's foot under the covers: a
+                   card for each player, the controller in hand beside the
+                   console's own, both lit by each press, then how the next
+                   one joins; with none on, that line alone. Over it, what a
+                   controller's buttons do here, while one is in use.
+                   library.js fills them. -->
+              <section class="games-players" id="games-players" aria-labelledby="games-players-h" hidden>
+                <div class="games-hints" id="games-hints" hidden></div>
+                <h2 class="games-players__title" id="games-players-h">Controllers</h2>
+                <ul class="games-players__list" role="list" id="games-players-list"></ul>
+              </section>
             </section>
           </div>
         </div>

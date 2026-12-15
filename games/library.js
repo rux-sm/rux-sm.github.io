@@ -2344,14 +2344,15 @@
     say(fixes.length > 1 ? 'Fixed.' : `The ${fixes[0][1].name} is ready as player ${fixes[0][0]}.`);
     return true;
   }
-  // THE CONTROLLER PANEL, at the consoles' foot: the player who pressed
-  // last as a card, the controller in hand over the console's own, both lit
-  // by each press, and what that press is on the console; the other players
-  // a line each, Player, its controller and Ready or Fix; then the next seat,
-  // its lights and how one joins, which opens the Controllers view. A card
-  // or a line opens its controller's map, where Set up fixes it. renderPad
-  // hands over the boxes it reads, so the emulators are read once for both.
-  let padNow = null, playersTurn = 0, front = null;
+  // THE CONTROLLER PANEL, across the wall's foot under the covers: a card
+  // for each player, its top Player, the controller's name and Ready, Fix
+  // or New, then the controller in hand beside the console's own, both lit
+  // by each press, and what the last press is on the console; then the next
+  // seat, how one joins beside a light for each player, which opens the
+  // Controllers view. A card opens its controller's map, where Set up fixes
+  // it. With no controller on, the panel is that line alone. renderPad hands
+  // over the boxes it reads, so the emulators are read once for both.
+  let padNow = null, playersTurn = 0;
   // Each drawing in brand/controllers/, fetched once.
   const drawings = new Map();
   const drawing = name => {
@@ -2384,12 +2385,12 @@
     const turn = ++playersTurn;
     const { system, places, consoleName } = padNow;
     const held = places.filter(Boolean);
-    const lead = held.find(h => h.pad.index === front) ?? held[0];
+    box.classList.toggle('games-players--none', !held.length);
     const known = await padInfoNow();
     const rows = [];
     for (const [i, h] of places.entries()) {
       if (!h) continue;
-      const li = el('li', h === lead ? 'games-player' : 'games-player games-player--line');
+      const li = el('li', 'games-player');
       li.dataset.pad = String(h.pad.index);
       li.dataset.player = String(i + 1);
       li.dataset.model = R.pads.modelOf(h.pad, known.get(h.pad.id)?.details) ?? '';
@@ -2410,15 +2411,17 @@
         open.append(low);
       }
       li.append(open);
-      if (h === lead) {
-        const hand = await handArt(h, mapOf(h), system);
-        hand.classList.add('games-player__hand');
-        const own = await consoleArt(system);
-        own.classList.add('games-player__console');
-        const side = (art, words) => { const f = el('figure', 'games-player__side'); f.append(art, el('figcaption', 'games-player__caption', words)); return f; };
-        li.append(side(hand, 'In hand'), side(own, `As the ${consoleName}`), el('p', 'games-player__said', 'Press a button on your controller.'));
-        li.addEventListener('click', e => { if (!e.target.closest('button')) open.click(); });
-      }
+      const hand = await handArt(h, mapOf(h), system);
+      hand.classList.add('games-player__hand');
+      const own = await consoleArt(system);
+      own.classList.add('games-player__console');
+      const side = (art, words) => { const f = el('figure', 'games-player__side'); f.append(art, el('figcaption', 'games-player__caption', words)); return f; };
+      const to = el('span', 'games-player__to', '→');
+      to.setAttribute('aria-hidden', 'true');
+      const pair = el('div', 'games-player__pair');
+      pair.append(side(hand, 'In hand'), to, side(own, `As the ${consoleName}`));
+      li.append(pair, el('p', 'games-player__said', 'Press a button on your controller.'));
+      li.addEventListener('click', e => { if (!e.target.closest('button')) open.click(); });
       rows.push(li);
     }
     // The next seat, while the console has one free: a light for each
@@ -2444,27 +2447,16 @@
     watchPlayers();
   }
   // Each press lights the card of the controller it came from, read once a
-  // frame while the panel shows and a controller is connected; a press on
-  // another player's controller makes its card the one shown.
+  // frame while the panel shows and a controller is connected.
   let playersFrame = 0;
   const playersWas = new Map();
-  const pressedWas = [];
   const DIRECTIONS = ['up', 'down', 'left', 'right'];
   function watchPlayers() {
     if (playersFrame) return;
     const look = () => {
       const pads = navigator.getGamepads?.() ?? [];
       if ($('games-players').hidden || ![...pads].some(Boolean)) { playersFrame = 0; return; }
-      for (const gp of pads) {
-        if (!gp) continue;
-        const on = gp.buttons.some(b => b.pressed);
-        if (on && !pressedWas[gp.index] && gp.index !== front && $('games-players-list').querySelector(`.games-player--line[data-pad="${gp.index}"]`)) {
-          front = gp.index;
-          renderPlayers();
-        }
-        pressedWas[gp.index] = on;
-      }
-      for (const li of $('games-players-list').querySelectorAll('.games-player:not(.games-player--line)[data-pad]')) lightPlayer(li, pads[Number(li.dataset.pad)]);
+      for (const li of $('games-players-list').querySelectorAll('.games-player[data-pad]')) lightPlayer(li, pads[Number(li.dataset.pad)]);
       playersFrame = requestAnimationFrame(look);
     };
     playersFrame = requestAnimationFrame(look);
@@ -3346,8 +3338,8 @@
   $('games-panel-close').addEventListener('click', e => { e.stopImmediatePropagation(); closeGame(); }, true);
 
   // A CONTROLLER MOVES THE FOCUS in three areas, the keyboard's arrows
-  // too: the consoles, playlists and controllers, the wall with its head,
-  // and the game's pane. A move goes to the nearest place that way in the
+  // too: the consoles and playlists, the wall with its head and the
+  // controllers under it, and the game's pane. A move goes to the nearest place that way in the
   // same area; past an area's edge left or right it goes to the next area's
   // own place: the chosen console or playlist, the chosen game's cover, and
   // where the focus last was in the game's pane, else Play. The focus ring

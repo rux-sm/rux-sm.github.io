@@ -1923,21 +1923,6 @@ button.scheduler-row-head__num:focus { outline: none; }
   --scheduler-arrow-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='m3,2.9806c0-.5692.4772-.979,1-.9806.1628-.0005.3299.0388.4885.1249l23.9867,13.0196c.3435.1865.5248.521.5248.8555s-.1812.6694-.5248.8559L4.4885,29.8754c-.1586.0861-.3257.1251-.4885.1246-.5228-.0016-1-.4111-1-.9803V2.9806Z'/%3E%3C/svg%3E") right center / 8px 8px no-repeat;
   --scheduler-arrow-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='m29,29.0194c0,.5692-.4772.979-1,.9806-.1628.0005-.3299-.0388-.4885-.1249L3.5248,16.8556c-.3435-.1865-.5248-.521-.5248-.8555s.1812-.6694.5248-.8559L27.5115,2.1246c.1586-.0861.3257-.1251.4885-.1246.5228.0016,1,.4111,1,.9803v26.0391Z'/%3E%3C/svg%3E") left center / 8px 8px no-repeat;
 }
-/* A TRIP IN A LATER DAY: a live bar whose rows stand on today, its first day
-   behind them, leads its destination with the triangle that points back,
-   in the bar's own ink. It stays as the
-   board scrolls, since it says where the trip is in its days and not what is
-   in view. road-bar.js sets the class. */
-.scheduler-bar--from-earlier > .scheduler-bar__dest::before {
-  content: '';
-  flex: none;
-  align-self: center;
-  inline-size: 8px;
-  block-size: 8px;
-  margin-inline-end: calc(var(--rux-spacing-02) - var(--rux-spacing-03));
-  background: currentColor;
-  mask: var(--scheduler-arrow-back);
-}
 /* Two levels of brightness, and the split is what the row is for: bright is
    what the trip does -- where it goes, when, what to know on the day and who
    drives it -- and dim is who it is for. THE BAR'S ONE QUIET STEP is

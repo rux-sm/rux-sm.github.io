@@ -73,9 +73,8 @@ rows stop by the browser's own snap.
 that spans days is a one-day bar's width in its colour under its words, its
 head, on its first day or a live bar's today, and its palette's next darker
 step either side, its tail, so the head lines up with the one-day bars
-above and below it. A live bar whose head is past its first day leads its
-destination with a solid triangle pointing back, and the bus tiles cover the
-8px beside them, so its head starts on the edge a bar starting that day does.
+above and below it. A live bar whose head is past its first day starts its
+words on today's edge, as a bar starting that day does.
 The view menu turns lines 2 and 3 off, and a phone's bar is lines 1 and 4
 with the times on a line of their own between them.
 

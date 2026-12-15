@@ -1,8 +1,8 @@
 /* ==========================================================================
    Rux Scheduler — TRIP TIPS, what a press on a trip's bar opens over the board
    --------------------------------------------------------------------------
-   The route tip, Alerts and Updates, a driver's tip, and the live card of a
-   bus out on its trip, with its map. data.js draws the selected trip's with
+   The route tip, Alerts, Updates and Close-out, the driver card a rail
+   tile opens, and the live card of a bus out on its trip, with its map. data.js draws the selected trip's with
    them, the phone's half sheet in trip-sheet.js draws the route and the live
    card with them, and components.html draws its samples with them, so none
    can differ.
@@ -48,8 +48,8 @@
   'use strict';
 
   const { alertsOf, hhmm, setAt, dayWords, updateStamp } = window.SchedulerBar;
-  const { crewOf, requirementLabel, ALERT_ICON } = window.SchedulerLegFacts;
-  const { hueFor, legKeyOfVehicle } = window.SchedulerWeek;
+  const { ALERT_ICON } = window.SchedulerLegFacts;
+  const { hueFor } = window.SchedulerWeek;
   const { updatesOf, due: dueFollowUp, daysToGo } = window.SchedulerFollowUp;
   const Road = window.SchedulerRoad;
   const LiveMap = window.SchedulerLiveMap;
@@ -73,7 +73,6 @@
     svg.appendChild(use);
     return svg;
   };
-  const usd = n => `$${Math.round(n).toLocaleString('en-US')}`;
   // Minutes as the editor writes a drive, "45 min" or "1 h 5 min".
   const minutes = min => (min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`);
   // The Add box's Save is primary while there are words to save, and ghost until then.
@@ -342,30 +341,9 @@
 
   // A driver's three clocks, each against the most its rule allows.
   const LIVE_CLOCKS = [['Drive', 'drive_ms', 10 * ROAD_HOUR], ['Shift', 'shift_ms', 15 * ROAD_HOUR], ['Cycle', 'cycle_ms', 70 * ROAD_HOUR]];
-  /* A DRIVER'S TIP has one head at every stage: their photo, or their
-     initials until it comes, their name, and a 12px line under it. `section` is
-     `driver:<id>:<seat>`, the seat `wheel` for a driver at the wheel the bar
-     does not name. The photo is signed from the Drivers page's bucket; every
-     other line is read from what the board holds.
-
-     BEFORE THE TRIP it says whether the driver is set: their seat under the
-     name, with Part-time where they are; their answer, who gave it and when;
-     a lamp row for each thing in the way, a leg that changed since they said
-     yes in amber and what stands in the way of the seat, clashes.js's, in
-     red; a back-to-back trip either side with the rest between, in amber
-     where the rest is short; and in its footer Call with their phone, a link.
-
-     ON THE ROAD, for a driver Samsara has in the bus, it says how they are
-     doing, the live card's driver with the driver as its head: their duty
-     under the name; their Drive, Shift and Cycle time left, each over its
-     meter, amber when low; their rest while off or in the sleeper; a
-     lamp row for each of the road's warnings; the rest either side, as before
-     the trip, since it is about their next trip; the small map of the leg;
-     the next stop and when the bus gets there; and in its footer Call at the
-     start, since the office calls a driver most while they are out, and Live
-     map at the end, links, Google Maps left to the live card since three
-     links do not fit the footer's one line. The bus's own state, its engine,
-     fuel and place, is the bus tip's. */
+  /* A DRIVER'S HEAD, the rail card's: their photo, signed from the Drivers
+     page's bucket, or their initials until it comes. Their Drive, Shift and
+     Cycle clocks and their rest are the rail card's and the live card's. */
 
   const initialsOf = name => String(name || '').trim().split(/\s+/).filter(Boolean)
     .map(w => w[0]).slice(0, 2).join('').toUpperCase() || '?';
@@ -402,162 +380,6 @@
   // A resting driver's rest so far of the eight hours, or null while they work.
   const restRowOf = d => (['sleeper', 'off'].includes(d.duty)
     ? el('div', 'scheduler-tip__row', roadRest(d) ? `${roadRest(d)} of 8h` : 'Continuous rest unknown') : null);
-  function driverTip(trip, bar, section, board) {
-    const [, driverId, role] = section.split(':');
-    const tip = el('div', 'scheduler-tip scheduler-tip--card');
-    tip.dataset.tripId = trip.id;
-    const road = bar.dataset.road ? board.road(bar) : null;
-    const bus = road?.bus ?? null;
-    const d = bus?.drivers.find(x => x.driver_id != null && String(x.driver_id) === driverId) ?? null;
-    const found = board.seat(bar, role);
-    const c = found && crewOf(found.trip, found.assign, board.driversById, board.statuses)
-      .find(x => x.role === role && String(x.driverId) === driverId);
-    const who = c?.who ?? [...board.driversById.values()].find(x => String(x.id) === driverId) ?? null;
-    const head = el('div', 'scheduler-tip__head');
-    tip.appendChild(head);
-    if (!d && !c?.who) {
-      head.appendChild(el('strong', 'scheduler-tip__name', 'Driver'));
-      tip.appendChild(el('p', 'scheduler-tip__none', 'Nobody is in this seat now.'));
-      return tip;
-    }
-    const name = who?.name || d?.name || who?.short_name || 'Unnamed driver';
-    const face = faceOf(name, who?.photo_path, board);
-    const said = el('div', 'scheduler-tip__text');
-    said.append(el('strong', 'scheduler-tip__name', name), el('span', 'scheduler-tip__by', d
-      ? [(ROAD_DUTY[d.duty] ?? ROAD_DUTY.unknown).word, d.wheel ? 'at the wheel' : null].filter(Boolean).join(' · ')
-      : [c.label, who?.employment_type === 'part-time' ? 'Part-time' : null].filter(Boolean).join(' · ')));
-    head.append(face, said);
-    const lamp = (tone, words, why) => {
-      const row = el('div', `scheduler-tip__row scheduler-tip__lamp scheduler-tip__lamp--${tone}`);
-      const text = el('span', 'scheduler-tip__words', words);
-      if (why) text.append(' ', el('span', 'scheduler-tip__why', why));
-      row.append(svgUse(ALERT_ICON[tone], '16', '0 0 32 32'), text);
-      tip.appendChild(row);
-    };
-    // A back-to-back trip either side with the rest between, amber where the rest is short.
-    const restEitherSide = () => {
-      const fit = found?.range ? board.near(found.range, trip.id) : null;
-      const nearKey = fit && [...fit.near.keys()].find(k => String(k) === driverId);
-      for (const words of nearKey != null ? fit.near.get(nearKey) : []) {
-        if (fit.tight.has(nearKey)) lamp('warning', words);
-        else tip.appendChild(el('div', 'scheduler-tip__row', words));
-      }
-    };
-    const callLink = () => {
-      if (!who?.phone) return null;
-      const call = footLink(`Call ${showPhone(who.phone)}`, `tel:${dial(who.phone)}`);
-      call.setAttribute('aria-label', `Call ${name}, ${showPhone(who.phone)}`);
-      return call;
-    };
-    if (d) {
-      const clocks = clocksOf(d);
-      if (clocks) tip.appendChild(clocks);
-      const rest = restRowOf(d);
-      if (rest) tip.appendChild(rest);
-      const { next, said: told } = road;
-      for (const w of told.warnings) lamp(w.tone === 'error' ? 'error' : 'warning', w.title, w.sentence);
-      restEitherSide();
-      const mapRow = el('div', 'scheduler-tip__row scheduler-tip__map');
-      const holder = el('div', 'scheduler-card__live-map-box');
-      mapRow.appendChild(holder);
-      tip.appendChild(mapRow);
-      mapInto(holder, bar.dataset.busId, bus, next, hueFor(trip), board);
-      if (next?.stop) {
-        const words = next.at ? 'Here now' : [next.stop.due != null ? `due ${hhmm(Road.clockOf(next.stop.due), true)}` : null,
-          next.arrival != null ? `arrives ${hhmm(Road.clockOf(next.arrival), true)}` : null, next.late ? `${next.late} min late` : null].filter(Boolean).join(' · ');
-        const row = el('div', `scheduler-tip__row scheduler-tip__next${next.late ? ' scheduler-tip__next--late' : ''}`);
-        row.append(el('span', 'scheduler-tip__words', `Next: ${next.stop.name || 'Stop'}`), el('span', 'scheduler-tip__when', words || 'No time'));
-        tip.appendChild(row);
-      }
-      const foot = footer();
-      const call = callLink();
-      if (call) foot.appendChild(call);
-      foot.appendChild(footLink('Live map', `live.html?bus=${encodeURIComponent(bar.dataset.busId)}`));
-      tip.appendChild(foot);
-      return tip;
-    }
-    // Their answer: who gave it and when, as the bar's own words say it.
-    const { value, label } = c.status;
-    const answer = el('div', 'scheduler-tip__row scheduler-tip__answer');
-    const icon = svgUse(c.status.icon, '16', '0 0 32 32');
-    icon.setAttribute('class', c.status.indicator);
-    const by = value === 'off' ? label : [c.row?.source === 'driver' ? `${label} by the driver` : c.row?.source === 'samsara' ? `${label} by Samsara` : `${label}, set by dispatch`,
-      setAt((value === 'confirmed' && c.row?.acceptedAt) || (value === 'declined' && c.row?.declinedAt) || c.row?.updatedAt)].filter(Boolean).join(' · ');
-    answer.append(icon, el('span', 'scheduler-tip__words', by));
-    tip.appendChild(answer);
-    const leg = legKeyOfVehicle(trip, found.assign);
-    const changed = value === 'declined' ? [] : window.SchedulerDriverJob?.changesSince(trip, leg, c.driverId, c.row,
-      { busesById: board.busesById, driversById: board.driversById, nameOf: requirementLabel }) ?? [];
-    if (changed.length) lamp('warning', `Changed since they said yes: ${changed.join('; ')}`);
-    for (const x of board.standing(trip, leg)) {
-      if (String(x.assignmentId) === String(found.assign.id) && String(x.driverId) === driverId) lamp('error', x.what);
-    }
-    restEitherSide();
-    const call = callLink();
-    if (call) {
-      const foot = footer();
-      foot.appendChild(call);
-      tip.appendChild(foot);
-    }
-    return tip;
-  }
-  /* THE PARTNER'S TIP, for a bus a partner covers with its own coach and
-     driver: who the partner is and whether it confirmed, and when; the
-     coach and driver it gave, the driver's phone dialling; what the office
-     pays it; and what stands in its way, a partner set Inactive or a paper
-     it lacks. Its footer calls the partner. */
-  function partnerTip(trip, bar, board) {
-    const tip = el('div', 'scheduler-tip scheduler-tip--card');
-    tip.dataset.tripId = trip.id;
-    const found = board.seat(bar);
-    const assign = found?.assign ?? null;
-    const partner = assign?.partner_id != null ? board.partnersById?.get(assign.partner_id) ?? null : null;
-    const head = el('div', 'scheduler-tip__head');
-    const said = el('div', 'scheduler-tip__text');
-    said.append(el('strong', 'scheduler-tip__name', partner?.name || 'Partner'), el('span', 'scheduler-tip__by', 'Partner, their coach and driver'));
-    head.appendChild(said);
-    tip.appendChild(head);
-    if (!assign) {
-      tip.appendChild(el('p', 'scheduler-tip__none', 'No partner covers this bus now.'));
-      return tip;
-    }
-    const status = window.SchedulerLegFacts.DRIVER_STATUSES.find(s => s.value === (assign.partner_confirmed ? 'confirmed' : 'pending-response'));
-    const answer = el('div', 'scheduler-tip__row scheduler-tip__answer');
-    const icon = svgUse(status.icon, '16', '0 0 32 32');
-    icon.setAttribute('class', status.indicator);
-    answer.append(icon, el('span', 'scheduler-tip__words',
-      assign.partner_confirmed ? ['Confirmed', setAt(assign.partner_confirmed_at)].filter(Boolean).join(' · ') : 'Not confirmed'));
-    tip.appendChild(answer);
-    // The coach and driver as the partner gave them, typed as they came.
-    if (assign.partner_vehicle) tip.appendChild(el('div', 'scheduler-tip__row', `Coach: ${assign.partner_vehicle}`));
-    // Their driver, one of the partner's own, the phone a press that calls.
-    const driver = window.SchedulerLegFacts.partnerDriverOf(assign, partner);
-    if (driver) {
-      const row = el('div', 'scheduler-tip__row');
-      row.append(`Driver: ${driver.name}`);
-      if (driver.phone) {
-        row.append(' · ');
-        row.appendChild(footLink(showPhone(driver.phone), `tel:${dial(driver.phone)}`));
-      }
-      tip.appendChild(row);
-    }
-    tip.appendChild(el('div', 'scheduler-tip__row', assign.partner_price != null && assign.partner_price !== ''
-      ? `Price: ${usd(Number(assign.partner_price))}` : 'No price entered'));
-    for (const x of board.standing(trip, legKeyOfVehicle(trip, assign))) {
-      if (String(x.assignmentId) !== String(assign.id)) continue;
-      const row = el('div', 'scheduler-tip__row scheduler-tip__lamp scheduler-tip__lamp--error');
-      row.append(svgUse(ALERT_ICON.error, '16', '0 0 32 32'), el('span', 'scheduler-tip__words', x.what));
-      tip.appendChild(row);
-    }
-    if (partner?.phone) {
-      const foot = footer();
-      const call = footLink(`Call ${showPhone(partner.phone)}`, `tel:${dial(partner.phone)}`);
-      call.setAttribute('aria-label', `Call ${partner.name}, ${showPhone(partner.phone)}`);
-      foot.appendChild(call);
-      tip.appendChild(foot);
-    }
-    return tip;
-  }
 
   // A tip's footer, Carbon's toggletip actions, and a Carbon link in it.
   const footer = () => el('div', 'rux--toggletip-actions scheduler-tip__foot');
@@ -1063,7 +885,7 @@
   }
 
   window.SchedulerTripTips = {
-    route: routeTip, driver: driverTip, driverCard, partner: partnerTip, live: liveCard, liveOn, card: cardTip, CONTAINER, surface,
+    route: routeTip, driverCard, live: liveCard, liveOn, card: cardTip, CONTAINER, surface,
     updateFace, ageShort, cardTitle, postTripOf, postTripRows, markSave, WARN_GO,
   };
 })();

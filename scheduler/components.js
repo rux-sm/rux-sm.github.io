@@ -150,10 +150,9 @@
     const { trip } = drawnBars.get(bar).spec;
     const { kind, section = '' } = sample.tip;
     const said = tipBoard(sample, data);
-    if (kind === 'card' || kind === 'driver' || kind === 'partner' || kind === 'route') {
+    if (kind === 'card' || kind === 'route') {
       const frame = el('div', `${Tips.CONTAINER} scheduler-components__tip`);
-      const tip = kind === 'card' ? Tips.card(trip, bar, section, said) : kind === 'driver' ? Tips.driver(trip, bar, section, said)
-        : kind === 'partner' ? Tips.partner(trip, bar, said) : Tips.route(trip, bar, said);
+      const tip = kind === 'card' ? Tips.card(trip, bar, section, said) : Tips.route(trip, bar, said);
       frame.appendChild(Tips.surface(tip));
       return frame;
     }

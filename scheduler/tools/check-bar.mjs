@@ -285,12 +285,11 @@ expect('each empty seat inside fourteen days is an alert the badge counts, and n
   drawn('crew', 'Empty seats').map(b => mark(b)), ['red Co-driver missing · Relief end missing', null]);
 expect('the alert badge ends the drivers row', alerts.filter(n => mark(drawn('alerts', n)[0])).map(n => drawn('alerts', n)[0].querySelector('.scheduler-bar__drivers > .scheduler-bar__end').children.at(-1)?.classList.contains('scheduler-bar__alert')),
   alerts.filter(n => mark(drawn('alerts', n)[0])).map(() => true));
-expect('a seated driver\'s icon opens their own tip, an empty seat\'s opens nothing, and a done trip\'s drivers have none to press',
-  [drawn('crew', 'Empty seats').flatMap(b => [...b.querySelectorAll('.scheduler-crew')]).map(c => [!!c.querySelector(':scope > button.scheduler-crew__mark[data-card-opener]'), !!c.querySelector('.scheduler-bar__none')])
-    .every(([press, empty]) => press !== empty || (!press && !empty)),
-    drawn('trip-bar', 'Back at the yard').every(b => !b.querySelector('.scheduler-crew__mark[data-card-opener]') || b.querySelector('.scheduler-crew--declined')),
-    (() => { const m = drawn('trip-bar', 'Update ages')[0].querySelector('.scheduler-crew > .scheduler-crew__mark[data-card-opener]'); return m ? [m.parentElement.dataset.driverId != null && m.parentElement.dataset.seat != null, m.title, m.getAttribute('aria-expanded')] : null; })()],
-  [true, true, [true, '', 'false']]);
+expect('a driver\'s and a partner\'s icon is their status, named for a screen reader, and not a button: the only presses on a bar are its chat mark, alert and close-out mark',
+  [drawn('crew', 'Empty seats').flatMap(b => [...b.querySelectorAll('.scheduler-crew__mark')]).every(m => m.tagName === 'SPAN' && m.dataset.cardOpener == null),
+    (() => { const m = drawn('trip-bar', 'Update ages')[0].querySelector('.scheduler-crew > .scheduler-crew__mark'); return [m.getAttribute('role'), !!m.getAttribute('aria-label')]; })(),
+    drawn('trip-bar', 'Update ages').flatMap(b => [...b.querySelectorAll('[data-card-opener]')]).every(o => ['scheduler-bar__chat', 'scheduler-bar__alert', 'scheduler-bar__close'].some(c => o.classList.contains(c)))],
+  [true, ['img', true], true]);
 expect('every update row leads with its chat mark as the button, including a settled trip, and the age has no clock',
   drawn('trip-bar', 'Update ages').map(b => {
     const row = b.querySelector('.scheduler-bar__update');
@@ -390,7 +389,7 @@ function tipDrawn(name, more) {
     box.append(...Sheet.draw(spec.trip, b, board));
     return box;
   }
-  return kind === 'card' ? Tips.card(spec.trip, b, section, board) : kind === 'driver' ? Tips.driver(spec.trip, b, section, board) : Tips[kind](spec.trip, b, board);
+  return kind === 'card' ? Tips.card(spec.trip, b, section, board) : Tips[kind](spec.trip, b, board);
 }
 const tipHead = tip => [tip.querySelector('.scheduler-tip__name')?.childNodes[0]?.textContent, tip.querySelector('.scheduler-tip__count')?.textContent ?? null];
 const tipRows = tip => [...tip.querySelectorAll('.scheduler-tip__row')].map(r => [r.classes().find(c => /^scheduler-tip__(lamp--\w+|answer|call|clocks|map|next|links|need|update|add|box|more|none|post|close)$/.test(c))?.slice(15) ?? 'row', r.textContent]);
@@ -454,30 +453,6 @@ const afterUpdates = Tips.card(afterSample.rows[0].bars[0].trip, drawn('tips', '
 expect('the same trip\'s Updates holds its updates alone, no post-trip entry or close-out links',
   [tipHead(afterUpdates)[0], afterUpdates.querySelector('.scheduler-tip__post'), afterUpdates.querySelectorAll('.scheduler-tip__close').length], ['Updates', null, 0]);
 
-// A driver's tip before the trip, with the board saying what stands in the way of the seat and the rest either side.
-const seatTrip = tipSample("A driver's tip").rows[0].bars[0].trip;
-const seatAssign = seatTrip.trip_assignments[0].id;
-const before = tipDrawn("A driver's tip", {
-  standing: () => [{ assignmentId: seatAssign, driverId: 'd1', what: 'Time off' }],
-  near: () => ({ near: new Map([['d1', ['Back-to-back with Laredo, 6.5h rest']]]), tight: new Set(['d1']) }),
-});
-const footLinks = tip => tip.querySelectorAll(':scope > .rux--toggletip-actions > a.rux--link').map(a => [a.textContent, a.href, a.target ?? null]);
-expect('a driver\'s tip before the trip: their face and seat, their answer, what stands in the way, the rest either side, and Call in its footer, a link',
-  [text(before, '.scheduler-tip__name'), text(before, '.scheduler-tip__text > .scheduler-tip__by'), !!before.querySelector('.scheduler-tip__face'),
-    tipRows(before).map(([kind, words]) => [kind, words.replace(/ · .*$/, '')]), footLinks(before)],
-  ['Marco Ruiz', 'Driver', true, [['answer', 'Confirmed by the driver'], ['lamp--error', 'Time off'], ['lamp--warning', 'Back-to-back with Laredo, 6.5h rest']],
-    [['Call (956) 555-0188', 'tel:9565550188', null]]]);
-expect('a driver whose leg changed since they said yes is told so in amber',
-  tipRows(tipDrawn('A driver to tell')).filter(([kind]) => kind === 'lamp--warning').map(([, words]) => words.startsWith('Changed since they said yes: ')), [true]);
-const onRoad = tipDrawn("A driver's tip on the road", {
-  near: () => ({ near: new Map([['d3', ['Back-to-back with Laredo, 6.5h rest']]]), tight: new Set(['d3']) }),
-});
-expect('a driver\'s tip on the road: their duty, the three clocks amber under two hours, the road\'s warnings, the rest either side, the map, the next stop, and Call and Live map in its footer',
-  [text(onRoad, '.scheduler-tip__text > .scheduler-tip__by'), onRoad.querySelectorAll('.scheduler-tip__clock').length, onRoad.querySelectorAll('.scheduler-tip__clock--low').length,
-    tipRows(onRoad).map(([kind]) => kind), !!onRoad.querySelector('.scheduler-tip__map .scheduler-card__live-map-box'),
-    text(onRoad, '.scheduler-tip__next .scheduler-tip__words'), footLinks(onRoad).map(([words, , target]) => [words, target]), onRoad.querySelector('.scheduler-tip__answer')],
-  ['Driving · at the wheel', 3, 1, ['clocks', 'lamp--warning', 'lamp--warning', 'map', 'next'], true, 'Next: Alamodome',
-    [['Call (956) 555-0142', null], ['Live map', null]], null]);
 const roadAlerts = tipDrawn('Alerts on the road');
 expect('a bus out\'s warning leads its Alerts, in its colour and its sentence',
   [roadAlerts.querySelector('.scheduler-tip__alert')?.classes().find(c => c.startsWith('scheduler-tip__lamp--')), text(roadAlerts, '.scheduler-tip__alert .scheduler-tip__words')?.startsWith('Late to spot: The bus gets to')],

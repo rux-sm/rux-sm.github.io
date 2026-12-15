@@ -364,14 +364,12 @@
       c.needed && due && 'scheduler-crew--due'].filter(Boolean).join(' '));
     const glyph = crewGlyph(c, due, left);
     if (glyph) {
-      const mark = el(c.needed ? 'span' : 'button', ['scheduler-crew__mark', tone && `scheduler-crew__mark--${tone}`,
+      // A status, not a button: the driver's own card is their tile's in the rail.
+      const mark = el('span', ['scheduler-crew__mark', tone && `scheduler-crew__mark--${tone}`,
         c.needed && 'scheduler-crew__mark--empty'].filter(Boolean).join(' '));
       if (!c.needed) {
-        mark.type = 'button';
-        mark.dataset.cardOpener = '';
-        mark.setAttribute('aria-expanded', 'false');
-        mark.setAttribute('aria-label', `${crewText(c)}: details`);
-        mark.title = '';
+        mark.setAttribute('role', 'img');
+        mark.setAttribute('aria-label', crewText(c));
       }
       mark.appendChild(glyphEl(glyph));
       item.appendChild(mark);
@@ -388,8 +386,8 @@
 
   /* A BUS A PARTNER COVERS has no seat of ours: the drivers row names the
      partner, its mark the partner's answer, confirmed or waited on, drawn as
-     a driver's is, and a press on it opens the partner's tip. A done trip's
-     partner is its name alone. */
+     a driver's is, a status and not a button. A done trip's partner is its
+     name alone. */
   const partnerName = partner => partner?.name || 'A partner';
   const partnerStatus = assign => DRIVER_STATUSES.find(s => s.value === (assign.partner_confirmed ? 'confirmed' : 'pending-response'));
   const partnerText = (assign, partner) => `Partner ${partnerName(partner)} · ${assign.partner_confirmed ? 'Confirmed' : 'Not confirmed'}`;
@@ -398,12 +396,9 @@
     item.dataset.partnerId = assign.partner_id;
     if (!done) {
       const status = partnerStatus(assign);
-      const mark = el('button', `scheduler-crew__mark scheduler-crew__mark--${status.tone} scheduler-crew__mark--dot`);
-      mark.type = 'button';
-      mark.dataset.cardOpener = '';
-      mark.setAttribute('aria-expanded', 'false');
-      mark.setAttribute('aria-label', `${partnerText(assign, partner)}: details`);
-      mark.title = '';
+      const mark = el('span', `scheduler-crew__mark scheduler-crew__mark--${status.tone} scheduler-crew__mark--dot`);
+      mark.setAttribute('role', 'img');
+      mark.setAttribute('aria-label', partnerText(assign, partner));
       mark.appendChild(glyphEl({ href: status.icon, box: '0 0 32 32', indicator: status.indicator }));
       item.appendChild(mark);
     }
@@ -782,21 +777,14 @@
     return { bar, facts };
   }
 
-  /* The part a card opener opens: Alerts, the partner's tip for a bus a
-     partner covers, a driver's tip, named by the
-     driver and the seat so each driver's icon opens their own, the seat
-     `wheel` for a driver at the wheel the bar does not name, or Updates. A
-     live bar's mark with no driver Samsara knows opens its live card. */
+  /* The part a card opener opens: Alerts from the alert, Close-out from a
+     trip that is back's mark, or Updates from the chat mark or pill. */
   // Whether a leg's bus has left the yard: its departure, in the office's time, has passed.
   const hasLeft = (leg, now = Date.now()) => window.SchedulerWeek.departAt(leg) <= now;
   const cardSectionOf = opener => {
     if (opener.matches('.scheduler-bar__alert')) return 'needs';
     if (opener.matches('.scheduler-bar__close')) return 'close';
-    if (!opener.closest('.scheduler-bar__drivers')) return 'updates';
-    const crew = opener.closest('.scheduler-crew');
-    if (crew?.dataset.partnerId) return 'partner';
-    const id = crew?.dataset.driverId;
-    return opener.matches('.scheduler-crew > .scheduler-crew__mark') && id ? `driver:${id}:${crew.dataset.seat}` : 'road';
+    return 'updates';
   };
   const opensSection = (showing, current, requested) => !showing || current !== requested;
 

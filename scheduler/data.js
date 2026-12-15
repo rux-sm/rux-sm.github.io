@@ -261,7 +261,7 @@
     const tip = el('div', 'rux--toggletip-content scheduler-tip');
     const head = el('div', 'scheduler-tip__head');
     const disc = busDisc(bus);
-    // Its name over its seats and model, as a driver's tip has theirs over their seat.
+    // Its name over its seats and model, as a driver's card has theirs over their priority.
     const said = el('div', 'scheduler-tip__text');
     said.appendChild(el('strong', 'scheduler-tip__name', vehicleName(bus)));
     const spec = [bus.capacity ? `${bus.capacity} pax` : null,
@@ -12976,7 +12976,7 @@
      `installDrag` asks this first and stands down, so the press pulls the
      driver and not the trip. */
   const liftsFrom = down => {
-    // A press on a driver's mark opens the card instead.
+    // A press on one of the bar's marks opens its tip instead.
     if (!carries(down) || down.target.closest?.('[data-card-opener]')) return null;
     const crew = down.target.closest?.('.scheduler-bar__crew > .scheduler-crew[data-seat][data-driver-id]');
     const bar = crew?.closest('.scheduler-bar');
@@ -13537,9 +13537,9 @@
   const cardShowing = bar => bar === selectedBar() && cardAsked(bar) && !barShortcuts?.hidden;
   // Asking again brings back a card put away by one of its actions.
   /* THE CARD IS ONE PART AT A TIME: Alerts, opened from a bar's alert
-     badge, Updates, from its update line's chat mark, a driver's tip, from
-     their answer, the route, from its times, line and ticks, and the live
-     card, an out bar's own when it is selected. Each draws only
+     badge, Updates, from its update line's chat mark, Close-out, from a trip
+     that is back's mark, the route, from the bar's menu, and the live card,
+     an out bar's own when it is selected. Each draws only
      its own part, sized to what it holds, with no head,
      since its trip is the bar beside it. The docked sheet keeps an out trip's
      parts as tabs. */
@@ -13551,12 +13551,9 @@
   let cardTrigger = null;
   function cardOrigin(bar) {
     if (cardTrigger?.isConnected && (cardTrigger === bar || cardTrigger.closest('.scheduler-bar') === bar)) return cardTrigger;
-    // The bar drawn again: the same driver's mark of the same kind, or the first.
-    const driver = cardTrigger?.closest('.scheduler-crew')?.dataset.driverId;
+    // The bar drawn again: the mark of the same kind.
     const selector = cardTrigger?.matches('.scheduler-bar__alert') ? '.scheduler-bar__alert'
       : cardTrigger?.matches('.scheduler-bar__close') ? '.scheduler-bar__close'
-      : cardTrigger?.closest('.scheduler-bar__drivers')
-        ? `${driver ? `.scheduler-crew[data-driver-id="${CSS.escape(driver)}"] > ` : ''}.scheduler-crew__mark[data-card-opener]`
       : cardTrigger?.matches('.scheduler-bar__chat') ? '.scheduler-bar__chat' : null;
     // The one drawn: Updates' chat mark is on the update row or, with that row off, the destination's.
     const shown = el => el?.checkVisibility() ? el : null;
@@ -14491,8 +14488,6 @@
     const bar = opener?.closest('.scheduler-bar[data-trip-id]');
     if (!bar || e.detail > 1) return;
     const section = window.SchedulerBar.cardSectionOf(opener);
-    // The docked sheet has no driver's tip and no route, so a driver's mark or the clock there only selects the trip.
-    if (!floatingCard() && /^(driver|route):/.test(section)) return;
     cardTrigger = opener;
     askCard(bar, window.SchedulerBar.opensSection(cardShowing(bar), bar.dataset.road ? roadPartOf(bar) : cardSection, section), section);
   });
@@ -19748,15 +19743,14 @@
     // The sheet drawn again for the same trip keeps where its rest was scrolled to.
     const scrolled = same ? barShortcuts.querySelector('.scheduler-sheet__rest')?.scrollTop ?? 0 : 0;
     const board = carded ? tipBoard() : null;
-    /* Floating, Alerts, Updates, a driver's and the route are tips, Carbon's
+    /* Floating, Alerts, Updates, Close-out and the route are tips, Carbon's
        toggletip: the element takes the container's classes in place of its
        own, so none of the card's frame applies, and holds the tip's popover.
        The live card and the phone's sheet keep the card's frame. */
     const tipped = carded && !docked && !(bar.dataset.road && roadPartOf(bar) === 'road');
     barShortcuts.className = tipped ? Tips.CONTAINER : 'scheduler-bar-shortcuts';
     const tip = !tipped ? null : cardSection.startsWith('route:') ? Tips.route(trip, bar, board)
-      : cardSection.startsWith('driver:') ? Tips.driver(trip, bar, cardSection, board)
-        : cardSection === 'partner' ? Tips.partner(trip, bar, board) : Tips.card(trip, bar, cardSection, board);
+      : Tips.card(trip, bar, cardSection, board);
     barShortcuts.replaceChildren(...(!carded ? [] : tipped ? [Tips.surface(tip)] : docked ? Sheet.draw(trip, bar, board) : [Tips.live(trip, bar, board)]));
     if (scrolled) barShortcuts.querySelector('.scheduler-sheet__rest')?.scrollTo(0, scrolled);
     barShortcuts.toggleAttribute('data-card', carded);

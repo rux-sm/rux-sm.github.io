@@ -102,13 +102,13 @@
     return !(back > out) ? (now >= back ? 100 : 0)
       : Math.round(Math.min(1, Math.max(0, (now - out) / (back - out))) * 1000) / 10;
   };
-  /* THE LEG'S TAGS, at the customer row's end, Carbon's small tags, say
-     how the leg runs: its arrow, the way the bus goes, on a one-way trip and
-     each leg of a split; and which leg it is, as `2 of 3`, on a trip of more
-     than one leg that is not a split, whose arrow already says it. They
-     stand at the drivers row's end with the bar's other marks. Each names itself in its tooltip and its label,
-     and none opens anything. Which bus of the leg a bar is, is the drivers
-     row's, `orderTag`. */
+  /* THE BAR'S TAGS, Carbon's small tags right after the destination's
+     name, since they say which part of the trip the bar is: which bus of the
+     leg, `orderTag`, then how the leg runs, its arrow, the way the bus goes,
+     on a one-way trip and each leg of a split, and which leg it is, as
+     `2 of 3`, on a trip of more than one leg that is not a split, whose
+     arrow already says it. Each names itself in its tooltip and its label,
+     and none opens anything. */
   const KINDS = {
     'one way': { icon: '#m-arrow_forward', word: 'One way' },
     'drop-off': { icon: '#m-download', word: 'Drop-off' },
@@ -123,10 +123,10 @@
     if (words) tag.append(el('span', 'scheduler-bar__tag-word', words));
     return tag;
   };
-  const tagsEl = ({ kind, number, legs, split }) => {
+  const tagsEl = ({ kind, number, legs, split }, busTag) => {
     const { icon, word } = kind ? KINDS[kind] : { icon: null, word: null };
     const which = legs > 1 && !split ? `${number} of ${legs}` : null;
-    const tags = [
+    const tags = [busTag,
       icon || which ? tagEl('scheduler-bar__kind', icon, which, [which && `Leg ${which}`, word].filter(Boolean).join(' · ')) : null,
     ].filter(Boolean);
     if (!tags.length) return null;
@@ -134,7 +134,7 @@
     box.append(...tags);
     return box;
   };
-  /* WHICH BUS OF THE LEG A BAR IS, at the drivers row's end on a leg of
+  /* WHICH BUS OF THE LEG A BAR IS, the first of its tags on a leg of
      more than one bus: the bus icon and `1/3`, its place in the order the
      Assign tab lists the leg's vehicles, route by route, so the first is the
      lead and reordering them there renumbers the bars. A seat still wanting
@@ -645,7 +645,7 @@
     const destName = el('span', null, placeName(trip.destination) || 'No destination');
     const legs = window.SchedulerWeek.legsOf(trip).length;
     /* Updates' chat mark, which the update row leads. While the view menu
-       turns that row off, the same mark stands in a pill among the marks at
+       turns that row off, the same mark stands in a pill before the times at
        the drivers row's end, on every bar, since it is also how an update is
        added, its glyph 12px as the leg's tags' are, and after it the newest
        update's age, the row's own words for it; app.css shows one of the two. */
@@ -663,9 +663,9 @@
       return chat;
     };
 
-    /* THE TIMES, at the destination row's end: out and back in the short
-       form, "2:10p – 12:30a", on every bar, so bars read alike and a day
-       holds them beside the name. One time missing is Carbon's empty value,
+    /* THE TIMES, at the drivers row's end: out and back in the short
+       form, "2:10p – 12:30a", on every bar, so bars read alike and line up
+       down a day. One time missing is Carbon's empty value,
        a dimmed dash, in its place. A departure the evening before the leg's
        first day is marked −1 and a return after its last +1. The tooltip
        names both with their days, which a leg running off the week needs. */
@@ -696,7 +696,14 @@
       // The yard out and back, which the route tip reads its times from.
       if (dep && back) [times.dataset.out, times.dataset.back] = legSpan(leg).map(String);
     }
-    addRow(bar, 'scheduler-bar__dest', destName, times);
+    /* THE DESTINATION ROW: the name, its tags right after it, and at the
+       row's end the alert, or how a trip that is back closed, so a problem
+       is read with the trip's name, where the bus and driver tiles put
+       theirs. The end stands on every bar, so a live warning has a place. */
+    const busTag = cancelled ? null : orderTag(trip, leg, assign, slot);
+    const destEnd = el('span', 'scheduler-bar__end');
+    if (alert ?? closed) destEnd.appendChild(alert ?? closed);
+    addRow(bar, 'scheduler-bar__dest', destName, tagsEl({ kind, number: leg.number ?? 1, legs, split }, busTag), destEnd);
 
     // The words in a run, which spans the trip's length; see app.css's row widths.
     const runOf = (...parts) => {
@@ -750,16 +757,13 @@
     bar.dataset.drivers = crew.filter(c => c.driverId != null).map(c => c.driverId).join(' ');
     // An empty seat, which app.css outlines while a driver is carried.
     if (crew.some(c => c.needed)) bar.dataset.wantsCrew = 'true';
-    /* THE BAR'S MARKS at the drivers row's end, after whoever drives it:
-       which bus of the leg it is, the leg's tags, Updates' pill while the
-       update row is off, and last, at the bar's right edge, the alert, or
-       how a trip that is back closed. */
-    const busTag = cancelled ? null : orderTag(trip, leg, assign, slot);
+    /* THE DRIVERS ROW: whoever drives it, then at the row's end Updates'
+       pill while the update row is off, and last, at the bar's right edge,
+       the times. */
     const end = el('span', 'scheduler-bar__end');
-    end.append(...[busTag, tagsEl({ kind, number: leg.number ?? 1, legs, split }),
-      chatMark('rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__chat scheduler-bar__chat--tag', '12',
-        latest ? ageWords(latest.created_at) : null), alert ?? closed].filter(Boolean));
-    addRow(bar, 'scheduler-bar__drivers', crewBox, end);
+    end.append(chatMark('rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__chat scheduler-bar__chat--tag', '12',
+      latest ? ageWords(latest.created_at) : null));
+    addRow(bar, 'scheduler-bar__drivers', crewBox, end, times);
 
     bar.setAttribute('aria-label', [
       trip.destination || 'No destination', trip.customer, kind, busTag?.getAttribute('aria-label') ?? null,

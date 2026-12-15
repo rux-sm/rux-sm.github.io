@@ -1671,13 +1671,11 @@ button.scheduler-row-head__num:focus { outline: none; }
 }
 .scheduler-bar--from-prev.scheduler-bar--to-next { inline-size: auto; }
 
-/* THE LEG'S TAGS, at the customer row's end: Carbon's small tags in the
-   trip's strong ink on a fill of it, the recipe a mark's pressed fill uses,
-   so they read on every trip colour and in every theme. They never give
-   way; the customer before them does. */
+/* THE BAR'S TAGS, right after the destination's name, 4px apart: Carbon's
+   small tags in the trip's strong ink on a fill of it, the recipe a mark's
+   pressed fill uses, so they read on every trip colour and in every theme.
+   They never give way; the name before them does. */
 .scheduler-bar__tags { flex: none; display: inline-flex; align-items: center; gap: var(--rux-spacing-02); }
-/* Which bus of the leg a bar is, at the drivers row's end, never gives
-   way; the crew before it does. */
 .scheduler-bar__order { flex: none; }
 .scheduler-bar__tag {
   gap: var(--rux-spacing-01);
@@ -1710,11 +1708,11 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-bar__row > * { overflow: hidden; text-overflow: ellipsis; }
 /* The first part of a row gives way; whatever sits right of it keeps its width. */
 .scheduler-bar__row > :first-child { flex: 0 1 auto; min-inline-size: 0; }
-/* THE MARKS AT THE DRIVERS LINE'S END, bar.js's `scheduler-bar__end`: the
-   bus's place in the leg, the leg's tags, Updates' pill and last the alert,
-   4px apart. They never give way and never clip, so each keeps its press;
-   the crew before them gives way instead. */
-.scheduler-bar__row > .scheduler-bar__end { flex: none; display: inline-flex; align-items: center; gap: var(--rux-spacing-02); overflow: visible; }
+/* THE MARKS AT A ROW'S END, bar.js's `scheduler-bar__end`: the alert or
+   close-out mark on the destination row, Updates' pill before the times on
+   the drivers row. They stand at the row's right, never give way and never
+   clip, so each keeps its press; the name or crew before them gives way. */
+.scheduler-bar__row > .scheduler-bar__end { flex: none; display: inline-flex; align-items: center; gap: var(--rux-spacing-02); margin-inline-start: auto; overflow: visible; }
 .scheduler-bar__dest { font-weight: var(--rux-heading-compact-01-font-weight); letter-spacing: var(--rux-heading-compact-01-letter-spacing); }
 .scheduler-bar__phone { font-variant-numeric: tabular-nums; }
 /* Times in figures of one width, so down the board they line up, their
@@ -2664,10 +2662,9 @@ button.scheduler-row-head__num:focus { outline: none; }
   .scheduler-bar .scheduler-bar__chat--tag { inline-size: calc-size(max-content, round(up, size, 1px)); }
 }
 .scheduler-bar__chat--tag > svg { flex: none; inline-size: 12px; block-size: 12px; }
-/* The name takes the row's spare room, so the faces and the times sit at
-   the end. */
+/* The name and its tags start the row, and the faces and the alert sit at
+   its end. */
 .scheduler-bar__dest { justify-content: flex-start; }
-.scheduler-bar__dest > :first-child { margin-inline-end: auto; }
 /* The name is its words' width rounded up to a whole pixel, shrinking under
    it when the row is short, so the chip after it starts on a whole pixel. */
 @supports (inline-size: calc-size(max-content, round(up, size, 1px))) {
@@ -2694,16 +2691,18 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-bar__crew { display: flex; align-items: center; gap: var(--rux-spacing-03); min-inline-size: 0; overflow: hidden; }
 
 /* WHO ELSE IS ON THIS TRIP: a 16px face for each person at the end of the
-   destination row, before the chat pill, the live dot and the alert count, the count's own
-   size, so a face never covers a corner mark. It takes no clicks, so the bar
-   beneath still selects, opens and drags. */
+   destination row, before the alert, the alert's own size, so a face never
+   covers a mark. It takes no clicks, so the bar beneath still selects,
+   opens and drags. */
 .scheduler-presence {
   display: flex;
   flex: none;
   align-self: center;
   gap: var(--rux-spacing-01);
+  margin-inline-start: auto;
   pointer-events: none;
 }
+.scheduler-presence + .scheduler-bar__end { margin-inline-start: 0; }
 .scheduler-presence + .scheduler-bar__lead { margin-inline-start: var(--rux-spacing-02); }
 /* OPEN IS MORE, NOT DIFFERENT. A trip somebody has merely selected wears
    their face alone; one they have open wears the face and this rule round
@@ -2860,12 +2859,12 @@ button.scheduler-row-head__num:focus { outline: none; }
 /* A light that loops while something waits or runs is a motion Carbon has
    no answer for: it has no duration or curve for a move that never ends,
    so this keeps its own slow, even beat; design/docs/motion.md lists it. */
-.scheduler-bar--road[data-alarm] > .scheduler-bar__drivers > .scheduler-bar__end > .scheduler-bar__alert > svg { animation: scheduler-road-alarm 1.4s linear infinite; }
+.scheduler-bar--road[data-alarm] > .scheduler-bar__dest > .scheduler-bar__end > .scheduler-bar__alert > svg { animation: scheduler-road-alarm 1.4s linear infinite; }
 /* The alarm holds still, fully visible, when Motion is calm or off or the
    computer asks for less motion. */
-:is([data-motion="calm"], [data-motion="off"]) .scheduler-bar--road > .scheduler-bar__drivers > .scheduler-bar__end > .scheduler-bar__alert > svg { animation: none; }
+:is([data-motion="calm"], [data-motion="off"]) .scheduler-bar--road > .scheduler-bar__dest > .scheduler-bar__end > .scheduler-bar__alert > svg { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .scheduler-bar--road > .scheduler-bar__drivers > .scheduler-bar__end > .scheduler-bar__alert > svg { animation: none; }
+  .scheduler-bar--road > .scheduler-bar__dest > .scheduler-bar__end > .scheduler-bar__alert > svg { animation: none; }
 }
 
 /* THE LEGEND, the view menu's What the colours mean: a bus head's level bar
@@ -2906,12 +2905,12 @@ button.scheduler-row-head__num:focus { outline: none; }
    own, played at a steady rate over Carbon's slow-02, and the times come up
    behind it on the productive entrance curve. */
 .scheduler-bar.scheduler-bar--starting { animation: scheduler-road-crank 700ms linear; }
-.scheduler-bar--starting > .scheduler-bar__dest > .scheduler-road__times { animation: scheduler-road-gauges 700ms cubic-bezier(0, 0, 0.38, 0.9); }
-.scheduler-bar--lit > .scheduler-bar__dest > .scheduler-road__times { animation: scheduler-road-lit 400ms cubic-bezier(0, 0, 0.38, 0.9); }
+.scheduler-bar--starting > .scheduler-bar__drivers > .scheduler-road__times { animation: scheduler-road-gauges 700ms cubic-bezier(0, 0, 0.38, 0.9); }
+.scheduler-bar--lit > .scheduler-bar__drivers > .scheduler-road__times { animation: scheduler-road-lit 400ms cubic-bezier(0, 0, 0.38, 0.9); }
 :is([data-motion="calm"], [data-motion="off"]) .scheduler-bar.scheduler-bar--starting { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .scheduler-bar.scheduler-bar--starting { animation: none; }
-  .scheduler-bar--starting > .scheduler-bar__dest > .scheduler-road__times { animation: scheduler-road-lit 400ms cubic-bezier(0, 0, 0.38, 0.9); }
+  .scheduler-bar--starting > .scheduler-bar__drivers > .scheduler-road__times { animation: scheduler-road-lit 400ms cubic-bezier(0, 0, 0.38, 0.9); }
 }
 /* A LIVE BAR, road-bar.js's: the rows of any bar, with its own times in
    the planned times' place and the drivers row as seats. */
@@ -2933,10 +2932,10 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-bar--road > .scheduler-bar__row {
   margin-inline-start: max(0px, calc(var(--scheduler-today, 0) * var(--scheduler-live-day) - var(--scheduler-cut-start, 0px)));
 }
-/* THE TIMES at the destination row's end, out and back, "5:56a – 7:19a":
+/* THE TIMES at the drivers row's end, out and back, "5:56a – 7:19a":
    Carbon's label-01, 12px at its regular weight, so the destination is the
    bar's one bold word, the figures of one width so they line up down the
-   board, never cut short, the name giving way to them. A live bar's,
+   board, never cut short, the crew giving way to them. A live bar's,
    road-bar.js's, stand in the planned times' place while the bus is out. */
 :is(.scheduler-bar__at, .scheduler-road__times) {
   flex: none;
@@ -2948,7 +2947,12 @@ button.scheduler-row-head__num:focus { outline: none; }
   font-variant-numeric: tabular-nums;
   overflow: visible;
 }
-.scheduler-bar__dest:has(> .scheduler-road__times) > .scheduler-bar__at { display: none; }
+/* Their words' width rounded up to a whole pixel, so the pill before them
+   starts on a whole pixel. */
+@supports (inline-size: calc-size(max-content, round(up, size, 1px))) {
+  :is(.scheduler-bar__at, .scheduler-road__times) { inline-size: calc-size(max-content, round(up, size, 1px)); }
+}
+.scheduler-bar__drivers:has(> .scheduler-road__times) > .scheduler-bar__at { display: none; }
 /* Unclipped, so the next-day mark above the figures shows whole. */
 .scheduler-bar__when { flex: none; overflow: visible; }
 /* Running late back: the expected return, or the time past the plan, amber,
@@ -4917,15 +4921,19 @@ button.scheduler-row-head__num:focus { outline: none; }
    does, and only a one-day trip's long name is cut, which its sheet gives
    whole. */
 .scheduler-page[data-board="compact"] .scheduler-bar > .scheduler-bar__dest { max-inline-size: none; }
-/* Its times stand on a line of their own under the destination, which
-   wraps to hold them. */
-.scheduler-page[data-board="compact"] .scheduler-bar > .scheduler-bar__dest {
+/* So its alert follows the name and tags there, where the first day shows it,
+   rather than standing at the trip's far end. */
+.scheduler-page[data-board="compact"] .scheduler-bar__dest > .scheduler-bar__end { margin-inline-start: 0; }
+/* Its times stand on a line of their own over the drivers, under the
+   destination, the drivers row wrapping to hold them. */
+.scheduler-page[data-board="compact"] .scheduler-bar > .scheduler-bar__drivers {
   flex-wrap: wrap;
   align-content: flex-start;
   row-gap: 0;
   block-size: calc(2 * var(--scheduler-row-h));
 }
-.scheduler-page[data-board="compact"] .scheduler-bar__dest > :is(.scheduler-bar__at, .scheduler-road__times) {
+.scheduler-page[data-board="compact"] .scheduler-bar__drivers > :is(.scheduler-bar__at, .scheduler-road__times) {
+  order: -1;
   flex-basis: 100%;
 }
 /* A BUS'S SHEET, data.js's, across the foot of the screen as a trip's card

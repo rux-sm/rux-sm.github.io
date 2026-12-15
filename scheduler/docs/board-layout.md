@@ -24,9 +24,8 @@ something needs doing:
   before a few words in the line's own grey, at the start of the status
   line, as a driver tile's second line has it.
 - **The icon alone where there is not:** at the end of the first line on a
-  bus tile and a driver tile with the rail's week open, and at the end of
-  the drivers line on a trip bar, after its other marks. Its words are then
-  the tooltip's and the card's.
+  bus tile, a driver tile with the rail's week open and a trip bar. Its
+  words are then the tooltip's and the card's.
 - **The colour is the icon's alone,** so the shape and the words say it
   without the colour.
 
@@ -80,10 +79,10 @@ with the times on a line of their own between them.
 
 | Line | Holds |
 | :--- | :--- |
-| 1 | The destination, and at the end of its first day the times, out and back, `5:56a – 7:19a`, Carbon's label-01, 12px regular, a time missing a dimmed dash and both missing nothing; a live bar's are amber when the bus is late back, or No signal and how long |
+| 1 | The destination, then right after it, 8px on and 4px apart, the bar's tags: which bus of the leg it is, `1/3`, and the leg's kind and which leg it is; the name gives way to them. At the end of the first day the alert, its 16px icon alone in a 1px ring of the tags' fill, or, on a trip that is back, the same ring round what close-out still asks, until it is closed out |
 | 2 | The customer and who booked, `McAllen High School · Deborah Arney`, at 85% of the bar's ink, cut once at the line's end; who booked is left out where it repeats the customer |
 | 3 | The newest update |
-| 4 | The drivers, and at the end of the first day the bar's marks, 4px apart: which bus of the leg it is, `1/3`, the leg's kind and which leg it is, in the leg's tags, Updates' chat pill while line 3 is off, and last the alert, its 16px icon alone in a 1px ring of the leg's tags' fill, or, on a trip that is back, the same ring round what close-out still asks, until it is closed out |
+| 4 | The drivers, and at the end of the first day Updates' chat pill while line 3 is off, then the times, out and back, `5:56a – 7:19a`, Carbon's label-01, 12px regular, a time missing a dimmed dash and both missing nothing; a live bar's are amber when the bus is late back, or No signal and how long. The drivers give way to them |
 
 ## The bus tile, on four lines
 

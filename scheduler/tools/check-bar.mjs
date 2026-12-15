@@ -189,13 +189,13 @@ expect('a bar\'s track is empty before the trip leaves, filled as its time goes,
     // Out the evening before its day, the bar's −1, and back past midnight after it.
     .concat(Bar.tripDone({ from: '2026-10-30', to: '2026-10-30', depart: '23:00:00', departDays: 1, back: '01:00:00', backDays: 1 }, Date.parse('2026-10-30T12:00'))),
   [0, 50, 100, 100, 50, 50]);
-const kindOf = b => { const k = b.querySelector('.scheduler-bar__drivers > .scheduler-bar__end > .scheduler-bar__tags > .scheduler-bar__kind'); return k ? [k.querySelector('use')?.getAttribute('href') ?? null, k.getAttribute('aria-label')] : null; };
-expect('one way wears its arrow in a tag among the marks at the drivers row\'s end, none on the destination row', drawn('trip-bar', 'One way').map(b => b.querySelector('.scheduler-bar__dest .scheduler-bar__tags') ? 'on the destination' : kindOf(b)), [['#m-arrow_forward', 'One way']]);
+const kindOf = b => { const k = b.querySelector('.scheduler-bar__dest > .scheduler-bar__tags > .scheduler-bar__kind'); return k ? [k.querySelector('use')?.getAttribute('href') ?? null, k.getAttribute('aria-label')] : null; };
+expect('one way wears its arrow in a tag right after the destination\'s name, none on the drivers row', drawn('trip-bar', 'One way').map(b => b.querySelector('.scheduler-bar__drivers .scheduler-bar__tags') ? 'on the drivers row' : [kindOf(b), b.querySelector('.scheduler-bar__dest').children[1]?.classList.contains('scheduler-bar__tags')]), [[['#m-arrow_forward', 'One way'], true]]);
 expect('a split\'s drop-off points down and its pickup up, its arrows saying which leg without a number; a round trip of one leg wears none',
   [...drawn('trip-bar', 'Drop-off and pickup'), ...drawn('trip-bar', 'Colours').slice(0, 1)].map(b => [kindOf(b), text(b, '.scheduler-bar__tag-word')]),
   [[['#m-download', 'Drop-off'], null], [['#m-upload', 'Pickup'], null], [null, null]]);
-expect('three buses: each says which it is at the drivers row\'s end, in the Assign tab\'s order, and the third needs a bus',
-  drawn('trip-bar', 'More than one bus').map(b => [text(b, '.scheduler-bar__drivers > .scheduler-bar__end > .scheduler-bar__order'), b.querySelector('.scheduler-bar__order')?.getAttribute('aria-label'), text(b, '.scheduler-bar__crew'), !!b.querySelector('.scheduler-bar__dest .scheduler-bar__order')]),
+expect('three buses: each says which it is in its first tag after the destination\'s name, in the Assign tab\'s order, and the third needs a bus',
+  drawn('trip-bar', 'More than one bus').map(b => [text(b, '.scheduler-bar__dest > .scheduler-bar__tags > .scheduler-bar__order:first-child'), b.querySelector('.scheduler-bar__order')?.getAttribute('aria-label'), text(b, '.scheduler-bar__crew'), !!b.querySelector('.scheduler-bar__drivers .scheduler-bar__order')]),
   [['1/3', 'Bus 1 of 3, the lead', 'Marco', false], ['2/3', 'Bus 2 of 3', 'Lena', false], ['3/3', 'Bus 3 of 3', 'Needs a bus', false]]);
 expect('three routes: each bar\'s route name follows the customer\'s, and who booked after them, the destination stands alone',
   drawn('trip-bar', 'More than one route').map(b => [text(b, '.scheduler-bar__dest > :first-child'), [...b.querySelector('.scheduler-bar__client .scheduler-bar__run').childNodes].map(n => n.textContent)]),
@@ -226,7 +226,7 @@ expect('a trip back wears one close-out mark in the alert\'s ring, a card opener
 expect('a trip back keeps the regular update row and carries no driver status icon',
   drawn('trip-bar', 'Back at the yard').map(b => [has(b, '.scheduler-bar__update > .scheduler-bar__run > .scheduler-bar__age'), has(b, '.scheduler-bar__complete'), b.querySelectorAll('.scheduler-crew__mark use').length]),
   [[true, false, 0], [true, false, 0], [true, false, 0], [true, false, 0]]);
-expect('the times at the destination row\'s end', drawn('trip-bar', 'Times').map(b => text(b, '.scheduler-bar__dest > .scheduler-bar__at')),
+expect('the times at the drivers row\'s end, after its marks', drawn('trip-bar', 'Times').map(b => { const last = b.querySelector('.scheduler-bar__drivers').children.at(-1); return last?.classList.contains('scheduler-bar__at') ? last.textContent : null; }),
   ['7:30a\u2009\u2013\u20096:00p', '2:10p\u2009\u2013\u200912:30a+1', '7:30a\u2009\u2013\u2009\u2014', '\u2014\u2009\u2013\u20096:00p', null]);
 expect('update age stays neutral regardless of open work',
   drawn('trip-bar', 'Update ages').map(b => b.querySelector('.scheduler-bar__update').classes().find(c => c.startsWith('scheduler-bar__update--')) ?? null),
@@ -283,7 +283,7 @@ expect('a later bus of a leg wears only its own problems: a misfit or a driver, 
   null, null, null, 'amber Rosa declined', 'amber Tell Ben: New pickup: Lakeview High School (was Riverside Middle School)', null, 'red Coach needed', 'red Sleeper needed', 'red Sleeper needed', null]);
 expect('each empty seat inside fourteen days is an alert the badge counts, and none further off',
   drawn('crew', 'Empty seats').map(b => mark(b)), ['red Co-driver missing · Relief end missing', null]);
-expect('the alert badge ends the drivers row', alerts.filter(n => mark(drawn('alerts', n)[0])).map(n => drawn('alerts', n)[0].querySelector('.scheduler-bar__drivers > .scheduler-bar__end').children.at(-1)?.classList.contains('scheduler-bar__alert')),
+expect('the alert badge ends the destination row', alerts.filter(n => mark(drawn('alerts', n)[0])).map(n => drawn('alerts', n)[0].querySelector('.scheduler-bar__dest > .scheduler-bar__end:last-child').children.at(-1)?.classList.contains('scheduler-bar__alert')),
   alerts.filter(n => mark(drawn('alerts', n)[0])).map(() => true));
 expect('a driver\'s and a partner\'s icon is their status, named for a screen reader, and not a button: the only presses on a bar are its chat mark, alert and close-out mark',
   [drawn('crew', 'Empty seats').flatMap(b => [...b.querySelectorAll('.scheduler-crew__mark')]).every(m => m.tagName === 'SPAN' && m.dataset.cardOpener == null),
@@ -508,9 +508,9 @@ expect('each light', ['At highway speed', 'At a crawl', 'Idling', 'Resting', 'En
   ['run', 'run', 'idle', 'idle', 'off', 'scan']);
 const row = b => b.querySelector('.scheduler-road__times');
 const say = b => { const x = row(b).querySelector(':scope > .scheduler-road__say'); return x ? [x.classes().find(c => c.startsWith('scheduler-road__say--'))?.slice(21), x.textContent] : null; };
-expect('the times stand at the destination row\'s end in the planned times\' place, so the rows keep a planned bar\'s order',
+expect('the times stand at the drivers row\'s end in the planned times\' place, so the rows keep a planned bar\'s order',
   [lit('At highway speed').children.map(c => c.classes().find(x => /__(dest|client|update|drivers)$/.test(x))).filter(Boolean),
-    row(lit('At highway speed'))?.parentNode?.classList.contains('scheduler-bar__dest'), has(lit('At highway speed'), '.scheduler-bar__dest > .scheduler-bar__at')],
+    row(lit('At highway speed'))?.parentNode?.classList.contains('scheduler-bar__drivers'), has(lit('At highway speed'), '.scheduler-bar__drivers > .scheduler-bar__at')],
   [['scheduler-bar__dest', 'scheduler-bar__client', 'scheduler-bar__update', 'scheduler-bar__drivers'], true, true]);
 expect('the times are late only when late and quiet with no signal',
   [row(lit('At highway speed')).hasAttribute('data-late'), row(lit('No signal')).hasAttribute('data-quiet'), row(lit('At highway speed')).hasAttribute('data-quiet')],
@@ -543,7 +543,7 @@ expect('a bar out draws no hours, meters or rest of its drivers: those are their
   ['At highway speed', 'Two drivers', 'Resting', 'Engine off', 'Short on hours', 'Wrong bus'].map(n =>
     has(lit(n), '.scheduler-crew__hours, .scheduler-crew__left, .scheduler-crew__rest, .scheduler-crew__rest-time')), [false, false, false, false, false, false]);
 expect('where the bus is goes on the times\' tooltip', row(lit('At highway speed')).title.includes('I-37 N near Three Rivers'), true);
-const badge = b => { const m = b.querySelector(':scope > .scheduler-bar__drivers > .scheduler-bar__end > .scheduler-bar__alert'); return m ? [m.classes().find(c => c.startsWith('scheduler-bar__alert--'))?.slice(22), m.getAttribute('aria-label').split(':')[1]?.trim(), m.querySelector('use')?.getAttribute('href')] : null; };
+const badge = b => { const m = b.querySelector(':scope > .scheduler-bar__dest > .scheduler-bar__end > .scheduler-bar__alert'); return m ? [m.classes().find(c => c.startsWith('scheduler-bar__alert--'))?.slice(22), m.getAttribute('aria-label').split(':')[1]?.trim(), m.querySelector('use')?.getAttribute('href')] : null; };
 expect('each warning is the alert badge in its colour, its name leading the badge\'s words, and the times stay',
   ['Stop lamp', 'Not rolling', 'Wrong bus', 'Late to spot', 'Short on hours'].map(n => [badge(lit(n)), say(lit(n)), row(lit(n)).querySelectorAll('.scheduler-bar__when').length]), [
     [['error', 'Stop lamp', '#i-error--filled'], null, 2], [['error', 'Not rolling', '#i-error--filled'], null, 2], [['error', 'Wrong bus', '#i-error--filled'], null, 2],

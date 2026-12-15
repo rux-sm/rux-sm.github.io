@@ -364,7 +364,7 @@
     for (const { el: bar } of items) {
       const go = el('button', 'scheduler-tip__trip');
       go.type = 'button';
-      const times = bar.querySelector(':scope > .scheduler-bar__dest > .scheduler-bar__at')?.textContent.trim();
+      const times = bar.querySelector(':scope > .scheduler-bar__drivers > .scheduler-bar__at')?.textContent.trim();
       // The drivers by name alone: a live seat also writes its hours.
       const drivers = bar.querySelector(':scope > .scheduler-bar__drivers');
       const names = [...drivers?.querySelectorAll('.scheduler-crew__name') ?? []].map(n => n.textContent.trim()).join(', ')
@@ -21738,7 +21738,7 @@
         box.appendChild(face);
       }
       if (here.length > shown) box.appendChild(el('span', 'scheduler-presence__more', `+${here.length - shown}`));
-      row.insertBefore(box, row.querySelector(':scope > .scheduler-bar__at'));
+      row.insertBefore(box, row.querySelector(':scope > .scheduler-bar__end'));
     }
   }
 
@@ -22969,7 +22969,7 @@
     for (const bar of gridEl.querySelectorAll('.scheduler-track > .scheduler-bar')) {
       const start = +bar.dataset.start, end = start + +bar.dataset.span;
       if (end <= from || start >= from + 7) continue;
-      const alert = bar.querySelector(':scope > .scheduler-bar__drivers .scheduler-bar__alert');
+      const alert = bar.querySelector(':scope > .scheduler-bar__dest .scheduler-bar__alert');
       if (!alert) continue;
       const tone = alert.classList.contains('scheduler-bar__alert--error') ? 2 : 1;
       for (let d = Math.max(start, from); d < Math.min(end, from + 7); d++) marks[d - from] = Math.max(marks[d - from], tone);

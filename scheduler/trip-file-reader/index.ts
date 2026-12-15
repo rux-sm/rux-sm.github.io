@@ -109,6 +109,7 @@ const ITINERARY_SHAPE = jsonSchemaOutputFormat({
     pickup_name: text,
     pickup_address: text,
     departure_time: text,
+    spot_time: text,
     stops: {
       type: 'array',
       items: {
@@ -133,7 +134,7 @@ const ITINERARY_SHAPE = jsonSchemaOutputFormat({
     },
     notes: text,
   },
-  required: ['day', 'pickup_name', 'pickup_address', 'departure_time', 'stops', 'end_name', 'end_address',
+  required: ['day', 'pickup_name', 'pickup_address', 'departure_time', 'spot_time', 'stops', 'end_name', 'end_address',
     'return_time', 'passengers', 'contacts', 'notes'],
   additionalProperties: false,
 } as const)
@@ -146,7 +147,8 @@ const ITINERARY_ASK = [
   'an address or a time. Dates on these papers are written month first, as in the US. Give days as YYYY-MM-DD and times as HH:MM on a 24-hour clock.',
   'day: the day the trip starts.',
   'pickup_name, pickup_address: where the group first boards the bus, such as a school, as printed.',
-  'departure_time: when the bus leaves the pickup with the group. An earlier time to report, load or line up is not it.',
+  'departure_time: when the bus leaves the pickup with the group. An earlier time to meet, report, load or line up is not it.',
+  'spot_time: that earlier time, when the group is to meet, report or load at the pickup, or empty when the paper gives none.',
   'stops: each place the bus takes the group between the pickup and the end, in the order the bus reaches them. A place is a',
   'stop only where the bus drives to it: what the group does where it already is, such as a practice, a meal at the hotel or',
   'a game at the arena, is not another stop. A meal or rest stop in a town with no place named is a stop named for the town,',
@@ -265,7 +267,7 @@ const REQUEST_SHAPE = jsonSchemaOutputFormat({
   properties: {
     customer: text, contact_name: text, contact_phone: text, contact_email: text,
     trip_type: { type: 'string', enum: ['round_trip', 'one_way', ''] },
-    start_date: text, end_date: text, departure_time: text, return_time: text,
+    start_date: text, end_date: text, departure_time: text, spot_time: text, return_time: text,
     pickup_name: text, pickup_address: text, destination: text, dropoff_name: text, dropoff_address: text,
     stops: {
       type: 'array',
@@ -279,7 +281,7 @@ const REQUEST_SHAPE = jsonSchemaOutputFormat({
     passengers: { type: 'integer' }, buses: { type: 'integer' }, wheelchair: { type: 'boolean' }, notes: text,
   },
   required: ['customer', 'contact_name', 'contact_phone', 'contact_email', 'trip_type', 'start_date', 'end_date',
-    'departure_time', 'return_time', 'pickup_name', 'pickup_address', 'destination', 'dropoff_name', 'dropoff_address',
+    'departure_time', 'spot_time', 'return_time', 'pickup_name', 'pickup_address', 'destination', 'dropoff_name', 'dropoff_address',
     'stops', 'passengers', 'buses', 'wheelchair', 'notes'],
   additionalProperties: false,
 } as const)
@@ -296,8 +298,10 @@ const requestAsk = (today: string, words: string) => [
   'trip_type: round_trip when the bus brings the group back, one_way when it only takes them, or empty when it does not say.',
   'start_date: the day the trip leaves. end_date: the day it comes back, the same as start_date for a day trip.',
   'departure_time: when the group leaves the pickup, not when the bus should arrive there. return_time: when it is back.',
+  'spot_time: when the bus should be at the pickup, or the group is to meet, report or load there, where the request says.',
   'pickup_name and pickup_address: where the group is picked up, by its name, such as a school, and its street address.',
-  'destination: where the trip is going, in a few words, such as "San Antonio" or "Six Flags Fiesta Texas".',
+  'destination: the one town the trip goes to that is farthest from the pickup, with its state, such as "San Antonio, TX",',
+  'even when the trip stops in more than one; a venue\'s name, such as "Six Flags Fiesta Texas", only where no town can be told.',
   'dropoff_name and dropoff_address: on a one-way trip, where the group is let off.',
   'stops: on a round trip, each place the bus takes the group between the pickup and the return, in order, with its day',
   'and times where the request gives them; the destination is one. Leave out the pickup itself.',

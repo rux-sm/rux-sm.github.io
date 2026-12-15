@@ -25,6 +25,19 @@ const good = {
   trip_contacts: [{ name: 'Sam Example', phone: '555-014-2001' }, { name: 'Lee Example', leg: 'return' }],
 };
 expect('a draft of good values has nothing wrong', problems(good), []);
+expect('a spot time is a clock time, typed after the departure that would work one out',
+  [problems({ spot_time: '04:30' }), problems({ spot_time: 'early' }),
+    FIELDS.findIndex(f => f.key === 'spot_time') > FIELDS.findIndex(f => f.key === 'departure_time')],
+  [[], ['spot_time is a time as HH:MM.'], true]);
+runInNewContext(readFileSync(new URL('../places.js', import.meta.url), 'utf8'), { window });
+const fits = window.SchedulerPlaces.addressFits;
+expect('a place found is the street address asked by its house number and ZIP, or else by every word',
+  [fits('1234 N Example Rd. Sample Tx. 79999', '1234 North Example Road, Sample, TX 79999'),
+    fits('100 Example Ave, Donna TX', '100 Example Avenue, Donna, TX 78537'),
+    fits('100 Example Ave, Donna TX', '100 Example Avenue, Alamo, TX 78516'),
+    fits('1234 N Example Rd, Sample, TX 79999', '1236 North Example Road, Sample, TX 79999'),
+    fits('Three Rivers, TX 78071', 'Three Rivers, TX 78071'), fits('Example Arena', 'Example Arena'), fits('100', '100 Example Avenue')],
+  [true, true, false, false, false, false, false]);
 expect('each value of the wrong kind is said, by its field and what it must be',
   problems({ start_date: '2026-02-30', departure_time: '25:00', bus_count: 0, trip_type: 'shuttle', req_ada: 'yes', booking_contact_email: 'pat' }),
   ['start_date is a date as YYYY-MM-DD.', 'departure_time is a time as HH:MM.', 'bus_count is a whole number from 1 to 50.',

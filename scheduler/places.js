@@ -19,7 +19,8 @@
    and closes the menu. `.nameIsAddress(name, address)` says a saved
    location's name is missing or only a street address, and `.NAME_HELP`
    asks for a real one. `.addressKey(address)` is an address as one key, for
-   every page that asks whether two places are the same.
+   every page that asks whether two places are the same, and
+   `.addressFits(asked, found)` whether a result is the street address asked.
    ========================================================================== */
 (() => {
   'use strict';
@@ -368,5 +369,16 @@
     .replace(/[.,#-]/g, ' ')
     .split(/\s+/).filter(Boolean).map(w => ADDRESS_WORDS[w] ?? w).join(' ');
 
-  window.SchedulerPlaces = { init, use, search, drive, baseMap, map, field, credit, creditRow, unavailable, nameIsAddress, NAME_HELP, addressKey };
+  /* Whether a place found is the street address asked for, surely enough to
+     choose it with nobody looking: the same house number, and the same ZIP
+     where one was asked, or else every word asked. */
+  function addressFits(asked, found) {
+    const want = addressKey(asked).split(' ');
+    const got = addressKey(found).split(' ');
+    if (!/^\d+[a-z]?$/.test(want[0]) || want.length < 2 || want[0] !== got[0]) return false;
+    const zip = want.slice(1).findLast(w => /^\d{5}$/.test(w));
+    return zip ? got.includes(zip) : want.every(w => got.includes(w));
+  }
+
+  window.SchedulerPlaces = { init, use, search, drive, baseMap, map, field, credit, creditRow, unavailable, nameIsAddress, NAME_HELP, addressKey, addressFits };
 })();

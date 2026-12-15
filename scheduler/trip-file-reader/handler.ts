@@ -125,6 +125,7 @@ export type StopRead = { name: string | null; address: string | null; arrive: st
 // What an itinerary says, as the Claude API answers it, with an empty string or 0 for what it does not say.
 export type ItineraryRead = {
   day: string | null; pickup_name: string | null; pickup_address: string | null; departure_time: string | null
+  spot_time: string | null
   stops: StopRead[]; end_name: string | null; end_address: string | null; return_time: string | null
   passengers: number | null; contacts: { name: string | null; phone: string | null }[]; notes: string | null
 }
@@ -143,7 +144,7 @@ export type LicenceRead = {
 // What a quote request asks for, as the Claude API answers it, with an empty string, 0 or false for what it does not say.
 export type RequestRead = {
   customer: string; contact_name: string; contact_phone: string; contact_email: string; trip_type: string
-  start_date: string; end_date: string; departure_time: string; return_time: string
+  start_date: string; end_date: string; spot_time: string; departure_time: string; return_time: string
   pickup_name: string; pickup_address: string; destination: string; dropoff_name: string; dropoff_address: string
   stops: { name: string; address: string; date: string; arrive: string; leave: string }[]
   passengers: number; buses: number; wheelchair: boolean; notes: string
@@ -326,6 +327,7 @@ export function cleanItinerary(read: ItineraryRead) {
     && read.passengers >= 1 && read.passengers <= 1000 ? read.passengers : null
   const fields: Record<string, unknown> = {}
   if (clock(read.departure_time)) fields.departure_time = clock(read.departure_time)
+  if (clock(read.spot_time)) fields.spot_time = clock(read.spot_time)
   if (clock(read.return_time)) fields.return_time = clock(read.return_time)
   if (people) fields.passengers = people
   if (contacts.length) fields.trip_contacts = contacts.map(c => (c.phone ? { name: c.name, phone: c.phone } : { name: c.name }))
@@ -408,6 +410,7 @@ export function cleanRequest(read: RequestRead) {
   put('start_date', start)
   if (start && end && end >= start) put('end_date', end)
   put('departure_time', clock(read.departure_time))
+  put('spot_time', clock(read.spot_time))
   if (type !== 'one_way') put('return_time', clock(read.return_time))
   put('pickup_location', words(read.pickup_name, 200))
   put('pickup_address', words(read.pickup_address, 200))

@@ -260,6 +260,9 @@ expect('an itinerary with nothing in it fills nothing',
 expect('empty strings and a headcount of 0 are what the paper does not say', cleanItinerary({ ...TRIP, day: '', departure_time: '', return_time: '',
   passengers: 0, stops: [{ name: '', address: '', arrive: '', leave: '', date: '', leave_date: '' }], contacts: [{ name: '', phone: '' }],
   pickup_name: '', pickup_address: '', end_name: '', end_address: '', notes: '' }), { fields: {}, day: null, pickup: null, end: null, notes: null });
+expect('a time to meet at the pickup is the spot, apart from the departure, and one that is no time is left out',
+  [cleanItinerary({ ...TRIP, spot_time: '04:30' }).fields.spot_time, cleanItinerary({ ...TRIP, spot_time: 'early' }).fields.spot_time], ['04:30', undefined]);
+expect('a request\'s spot time is kept the same way', [cleanRequest({ ...ASKED, spot_time: '6:15' }).fields.spot_time, cleanRequest({ ...ASKED, spot_time: '' }).fields.spot_time], ['06:15', undefined]);
 expect('stops past thirty are left off', cleanItinerary({ ...TRIP, stops: Array.from({ length: 40 }, (_, i) => ({ name: `Stop ${i}` })) }).fields.stops.length, 30);
 expect('a place let off elsewhere is kept apart', cleanItinerary({ ...TRIP, end_name: 'Example Airport', end_address: null }).end, { name: 'Example Airport', address: null });
 expect('a PDF is known by its first bytes', [isPdf(PDF), isPdf(FILES[PNG_ID].bytes)], [true, false]);

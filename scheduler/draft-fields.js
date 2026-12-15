@@ -147,8 +147,11 @@
     { key: 'pickup_address', value: 'text', id: 'scheduler-f-pickup', kind: 'place' },
     { key: 'dropoff_location', value: 'text', id: 'scheduler-f-dropname', kind: 'text' },
     { key: 'dropoff_address', value: 'text', id: 'scheduler-f-dropoff', kind: 'place' },
-    // The group's two times; the bus's own are worked out from them.
+    /* The group's two times; the bus's own are worked out from them. A Spot
+       the paper gives comes after Departs, which would otherwise work one out
+       over it. */
     { key: 'departure_time', value: 'time', id: 'scheduler-f-leave', kind: 'time' },
+    { key: 'spot_time', value: 'time', id: 'scheduler-f-spot', kind: 'time' },
     { key: 'return_time', value: 'time', id: 'scheduler-f-endtrip', kind: 'time' },
     // A purchase order and a signed contract, rows of the Billing tile.
     { key: 'purchase_order', value: 'purchaseOrder', kind: 'billing' },

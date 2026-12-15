@@ -11593,8 +11593,22 @@
       const linesBody = el('div', 'rux--stack-vertical rux--stack-scale-3');
       // What the lines still lack, under the quoted price, gone once nothing is.
       const needsLine = el('p', 'rux--form__helper-text scheduler-billing-needs');
-      linesBody.append(deadBox, lineLayer, lineList.list, linesParted, quotedRow, needsLine);
+      /* A stop with no place on the map is passed over when the drives are
+         measured, so a rental priced from the miles can come out short, and
+         the price says so while one is. */
+      const shortMiles = el('div');
+      let shortDrawn = 0;
+      const drawShortMiles = () => {
+        const priced = !linePending.length || linePending.some(line => line.kind === 'rental');
+        const n = priced ? routeMissing().reduce((t, need) => t + (need.what === 'place' ? need.n : 0), 0) : 0;
+        if (n === shortDrawn) return;
+        shortDrawn = n;
+        shortMiles.replaceChildren(...(n ? [note('warning', `${n} ${n === 1 ? 'stop has' : 'stops have'} no place on the map`,
+          `The miles skip ${n === 1 ? 'it' : 'them'}, so the price can come out short. Choose ${n === 1 ? 'its place' : 'their places'} on Route.`)] : []));
+      };
+      linesBody.append(deadBox, lineLayer, lineList.list, linesParted, shortMiles, quotedRow, needsLine);
       billingNeedsDrawn = () => {
+        drawShortMiles();
         const missing = billingMissing();
         needsLine.hidden = !missing.length;
         needsLine.textContent = missing.length ? `Still needed: ${missing.join(', ')}.` : '';
@@ -19345,11 +19359,18 @@
       }
     }
     const { from, to } = legDaysNow(r?.leg) ?? {};
-    if (answer.day && from && answer.day !== from) {
+    /* A paper that gives the leg's own day in another year has the year
+       wrong, so its stops' days are read in the leg's. */
+    const years = answer.day && from && answer.day.slice(4) === from.slice(4) ? from.slice(0, 4) - answer.day.slice(0, 4) : 0;
+    const inLegYear = d => (d && years ? `${Number(d.slice(0, 4)) + years}${d.slice(4)}` : d);
+    if (years && fields.stops) fields.stops = fields.stops.map(s => ({ ...s, date: inLegYear(s.date), leave_date: inLegYear(s.leave_date) }));
+    if (years) {
+      said.push(`The itinerary says ${answer.day.slice(0, 4)}, and this trip is in ${from.slice(0, 4)}. Its days are read as ${from.slice(0, 4)}. Check the year with the customer.`);
+    } else if (answer.day && from && answer.day !== from) {
       said.push(`The itinerary starts ${legDay(answer.day)}, and this leg starts ${legDay(from)}. Check the leg's days.`);
     }
     // A stop on a day after the leg's last would be saved on the wrong day, so a longer itinerary is said.
-    const last = (answer.fields.stops ?? []).flatMap(s => [s.date, s.leave_date]).filter(Boolean).sort().at(-1);
+    const last = (fields.stops ?? []).flatMap(s => [s.date, s.leave_date]).filter(Boolean).sort().at(-1);
     if (last && to && last > to) {
       said.push(`The itinerary runs to ${legDay(last)}, and this leg ends ${legDay(to)}. Change the leg's days before saving.`);
     }
@@ -22441,9 +22462,39 @@
     (node.closest('.rux--form-item') ?? node).classList.add('scheduler-drafted');
   }
 
+  /* The place a draft's name and address are, where it is sure: a saved
+     location by its address or its whole name, else the map's answer to a
+     street address when it is that address. Anything else is null, and waits
+     for a person to choose it from the list. */
+  async function draftedPlace(name, address) {
+    const loc = savedLocationOf({ address })
+      ?? (name ? (panelIndex.locations || []).find(l => folded(l.name) === folded(name)) : null);
+    if (loc) return savedAsPlace(loc);
+    if (!address) return null;
+    let found = [];
+    try { found = await searchPlaces(address); } catch { return null; }
+    const hit = found.find(p => window.SchedulerPlaces.addressFits(address, p.address));
+    return hit ? { ...hit, name: name || hit.name } : null;
+  }
+  /* The customer a draft's people book for: the one customer whose saved
+     contacts hold its booking or trip contacts' email or phone, or null where
+     none or more than one does. */
+  function draftedContactCustomer(given) {
+    const digits = v => String(v ?? '').replace(/\D/g, '').slice(-10);
+    const email = folded(given.booking_contact_email);
+    const phones = new Set([given.booking_contact_phone, ...(Array.isArray(given.trip_contacts) ? given.trip_contacts.map(c => c?.phone) : [])]
+      .map(digits).filter(p => p.length === 10));
+    const ids = new Set((panelIndex.contacts || [])
+      .filter(c => c.customer_id != null && ((email && folded(c.email) === email) || phones.has(digits(c.phone))))
+      .map(c => c.customer_id));
+    if (ids.size !== 1) return null;
+    return (panelIndex.customers || []).find(c => ids.has(c.id)) ?? null;
+  }
+
   /* `change` is a draft of a saved trip, whose stops replace the leg's after
      the person says yes. */
   async function applyDraft(fields, change = false) {
+    const opened = editing;
     const missed = [];
     const unpicked = [];
     const held = [];
@@ -22453,7 +22504,18 @@
     // Stop changes the Route tab could not make here, each [where, what].
     const unchanged = [];
     let newCustomer = null;
-    const given = fields || {};
+    let given = fields || {};
+    /* A new trip's draft that names no customer is for the one its contact
+       books for, ahead of the pickup, which may be that customer's usual one. */
+    if (!change && !given.customer) {
+      const theirs = draftedContactCustomer(given);
+      if (theirs) {
+        given = { ...given, customer: theirs.name };
+        said.push(`The customer is ${theirs.name}, whose saved contact this is.`);
+      }
+    }
+    // The pickup and the drop-off are each tried once as a whole place, by the first of their two fields.
+    const endsTried = new Set();
     // The table's order first, then what the table does not list, the stops among them.
     const keys = [...Object.keys(DRAFT_CONTROLS).filter(k => k in given), ...Object.keys(given).filter(k => !(k in DRAFT_CONTROLS))];
     for (const key of keys) {
@@ -22474,7 +22536,14 @@
           unchanged.push([`the leg's ${had === 1 ? 'stop, kept' : 'stops, kept'} on your answer`, `${value.length} stops: ${names}`]);
           continue;
         }
-        const took = routeTakesStops(value, change);
+        const stops = await Promise.all(value.map(async v => {
+          if (v?.place?.lat != null) return v;
+          const place = await draftedPlace(String(v?.name ?? '').trim(), String(v?.address ?? '').trim());
+          return place ? { ...v, place } : v;
+        }));
+        // The map is asked above, and the trip may have closed or changed under it.
+        if (editing !== opened || !routeTakesStops) { missed.push([key, names]); continue; }
+        const took = routeTakesStops(stops, change);
         if (took.refused) unchanged.push(['the stops, since this leg has no pickup or yard row', `${value.length} stops: ${names}`]);
         unpicked.push(...took.unpicked);
         continue;
@@ -22594,6 +22663,35 @@
         unmarked.push(UNMARKED_LABEL[key](value));
         continue;
       }
+      /* A pickup or drop-off that is a place for sure goes in whole, as a
+         pick from the search would. A pickup the draft gives no street
+         address for is otherwise its customer's usual one, and says so. */
+      const end = /^(pickup|dropoff)_(location|address)$/.exec(key)?.[1];
+      if (end && routeTakesPlaces) {
+        const which = end === 'pickup' ? 'pickup' : 'drop';
+        if (!endsTried.has(which)) {
+          endsTried.add(which);
+          const name = String(given[`${end}_location`] ?? '').trim(), address = String(given[`${end}_address`] ?? '').trim();
+          let place = await draftedPlace(name, address);
+          if (!place && which === 'pickup' && !/^\d/.test(address)) {
+            const id = document.getElementById(DRAFT_CONTROLS.customer.id)?.dataset.customerId;
+            const customer = (panelIndex.customers || []).find(c => String(c.id) === String(id));
+            const usual = (panelIndex.locations || []).find(l => l.id === customer?.usual_location_id);
+            if (usual) {
+              place = savedAsPlace(usual);
+              said.push(`The pickup is ${usual.name}, ${customer.name}'s usual one${name || address ? `. It was given as ${name || address}` : ''}.`);
+            }
+          }
+          if (editing !== opened || !routeTakesPlaces) { missed.push([key, value]); continue; }
+          if (place) {
+            endsTried.add(`${which} placed`);
+            await routeTakesPlaces({ [which]: place });
+            const box = document.getElementById(DRAFT_CONTROLS[`${end}_address`].id);
+            if (box) markDrafted(box);
+          }
+        }
+        if (endsTried.has(`${which} placed`)) continue;
+      }
       const node = control ? document.getElementById(control.id) : null;
       if (!node) { missed.push([key, value]); continue; }
       /* A price the editor keeps locked is the total of the trip's quote
@@ -22606,7 +22704,16 @@
          one. The draft's is matched now, so the field says Saved customer
          and shows that customer's notes, or the notice says it is new. */
       if (key === 'customer' && String(value ?? '').trim()) {
-        const known = (panelIndex.customers || []).find(c => folded(c.name) === folded(value));
+        let known = (panelIndex.customers || []).find(c => folded(c.name) === folded(value));
+        /* A name that is not a customer's to the letter, such as a school's
+           theater, is the customer its contact books for when the two share
+           a naming word. */
+        const theirs = known ? null : draftedContactCustomer(given);
+        if (theirs && namesAgree(value, theirs.name)) {
+          known = theirs;
+          typeInto(node, control.kind, theirs.name);
+          said.push(`The customer is ${theirs.name}, whose saved contact this is. It was given as ${String(value).trim()}.`);
+        }
         if (known) { node.dataset.customerId = known.id; syncSaved(); } else newCustomer = String(value).trim();
       }
       /* A place search commits nothing until a result is chosen from its

@@ -21954,17 +21954,20 @@
      motion off. A finger on it holds it from the board until it lifts.
      Y held with ← or → steps a year the same way.
 
-     While a hand or a key turns it, `data-peek` on the button opens it out
-     over the toolbar to show the months either side, app.css's, and it
-     shuts PEEK_REST_MS after the dial last rested, so where it landed
-     stays in sight a moment. While it glides after the board,
-     `data-turning` on the button says so until it rests; app.css centres
-     the months while either is on. */
-  const PEEK_REST_MS = 600;
+     While it glides or a finger drags it, `data-turning` on the button says
+     so until it rests; app.css slides the months inside the button's own
+     box, centred, and fades them out at its edges. */
   // `dialAim` is where a glide is going, so a label written again on the way does not start it over; `dialHand` is a finger on it.
   let dialHand = false, dialAim = null;
-  // `keyMonth` is the month the keys last asked for, which the next press steps from while the board is still on its way.
-  let peekTimer = 0, keyMonth = null;
+  /* `keyMonth` is the month a swipe or a key last asked for, which the next
+     steps from while the board is still on its way, until KEY_REST_MS
+     after the dial last rested. */
+  const KEY_REST_MS = 600;
+  let keyTimer = 0, keyMonth = null;
+  function forgetKeyMonthSoon() {
+    clearTimeout(keyTimer);
+    keyTimer = setTimeout(() => { keyMonth = null; }, KEY_REST_MS);
+  }
   const monthIndex = d => d.getFullYear() * 12 + d.getMonth();
   /* A month's width on the dial, to the fraction, as the name's cell is:
      the box less the room it runs either side of the cell, measured on the
@@ -21973,32 +21976,20 @@
     const cs = getComputedStyle(monthDial);
     return monthDial.getBoundingClientRect().width - parseFloat(cs.paddingInlineStart) - parseFloat(cs.paddingInlineEnd);
   };
-  /* The peek runs over the control after the button, to its far edge, so
-     it covers that control whole rather than cutting its words: Today, or
-     the arrows where Today gives way. Measured whenever
-     the toolbar changes width, never while the dial turns. */
-  function fitPeek() {
-    const strip = document.getElementById('scheduler-toolbar-strip');
-    const next = strip && [...strip.children].find(c => c.getBoundingClientRect().width > 0);
-    if (!next) { monthBtn.style.removeProperty('--scheduler-dial-after'); return; }
-    const after = `${Math.max(0, Math.ceil(next.getBoundingClientRect().right - monthBtn.getBoundingClientRect().right))}px`;
-    if (monthBtn.style.getPropertyValue('--scheduler-dial-after') !== after) monthBtn.style.setProperty('--scheduler-dial-after', after);
-  }
   /* Moves the board `by` months from the month in view, or from the one the
      keys last asked for while the board is on its way, to its first day,
-     within the months the list holds; the dial opens out and turns to it
-     before the board moves. */
+     within the months the list holds; the dial turns to it before the
+     board moves. */
   const dialMonth = () => keyMonth ?? monthIndex(viewDay);
   function stepMonths(by) {
     if (!viewDay || !monthDial || dialFrom == null) return;
     const v = Math.max(dialFrom, Math.min(dialFrom + dialCount - 1, dialMonth() + by));
     keyMonth = v;
     holdDialOn(v);
-    openPeek();
     turnDial(v);
     goToDay(new Date(Math.floor(v / 12), v % 12, 1));
     // A board already there, or moved at once, gives the dial no scroll to rest from.
-    shutPeekSoon();
+    forgetKeyMonthSoon();
   }
   /* Holds the dial on the month the board is sent to until it is there, a
      hand moves the board, or GOAL_MS has gone by, for a board that cannot
@@ -22021,15 +22012,6 @@
     dialGoal = null;
     clearTimeout(dialGoalTimer);
     placeDial();
-  }
-  function openPeek() {
-    clearTimeout(peekTimer);
-    peekTimer = 0;
-    monthBtn.toggleAttribute('data-peek', true);
-  }
-  function shutPeekSoon() {
-    clearTimeout(peekTimer);
-    peekTimer = setTimeout(() => { peekTimer = 0; keyMonth = null; monthBtn.removeAttribute('data-peek'); }, PEEK_REST_MS);
   }
   function buildDial(at) {
     const [from, to] = monthYears(at);
@@ -22064,7 +22046,12 @@
     const w = dialWidth();
     if (!w || dialFrom == null) return;
     const left = (v - dialFrom) * w;
-    if (Math.abs(monthDial.scrollLeft - left) < 1 || (glide && dialAim === left)) return;
+    if (Math.abs(monthDial.scrollLeft - left) < 1) {
+      // Already there, with no scroll to rest from: a drag that came back, or a board that did not move.
+      if (!dialHand && dialAim == null) monthBtn.removeAttribute('data-turning');
+      return;
+    }
+    if (glide && dialAim === left) return;
     const smooth = glide && !boardStill();
     dialAim = smooth ? left : null;
     monthBtn.toggleAttribute('data-turning', smooth);
@@ -22124,7 +22111,7 @@
       dialHand = true;
       dialAim = null;
       monthDial.setPointerCapture(e.pointerId);
-      openPeek();
+      monthBtn.toggleAttribute('data-turning', true);
     }
     const dt = e.timeStamp - drag.t;
     if (dt > 0) drag.vx = (e.clientX - drag.px) / dt;
@@ -22144,7 +22131,7 @@
       : Math.abs(dx) >= w / 4 ? -Math.sign(dx)
       : Math.abs(vx) >= DIAL_FLICK ? -Math.sign(vx) : 0;
     if (dir) stepMonths(dir);
-    else { turnDial(dialMonth()); shutPeekSoon(); }
+    else turnDial(dialMonth());
   }
   if (monthDial && monthBtn) {
     monthDial.addEventListener('wheel', dialWheel, { passive: false });
@@ -22163,12 +22150,10 @@
       if (dialHand) return;
       dialAim = null;
       monthBtn.removeAttribute('data-turning');
-      if (monthBtn.hasAttribute('data-peek')) shutPeekSoon();
+      forgetKeyMonthSoon();
     });
     // A name's cell that changes width, long to short or a theme's type, puts the dial back on its month at once.
     new ResizeObserver(() => placeDial({ glide: false })).observe(monthDial);
-    const toolbar = monthBtn.closest('.scheduler-toolbar');
-    if (toolbar) new ResizeObserver(fitPeek).observe(toolbar);
     dialReady = true;
     placeDial({ glide: false });
   }

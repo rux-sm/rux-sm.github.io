@@ -214,9 +214,9 @@ Three homes, and one rule for choosing.
   shift-wheel's notch or a finger's, turns it one month, however far it goes, and where it rests the
   board goes to that month's first day as a pick does; M held with ← or → steps a month the
   same way and Y held with them a year, ← and → alone moving a day, and the board's own scroll
-  turns it back to the month in view. While it turns it
-  opens out over the toolbar on a menu's surface, the months either side fading and shrinking
-  away from the one in the name's place, and shuts a moment after it rests. At rest the name
+  turns it back to the month in view. While it turns, the months slide inside the button's own
+  box, fading out at its edges and fainter and smaller away from the name's place, so nothing
+  beside the button is covered: each swipe being one month, there is no landing to aim. At rest the name
   sits at the button's start, as a field's value does; while the dial turns, after a hand or the
   board, each month stands in the middle of its place, and settles back once it rests. A pointer
   resting on it centres the name the same way, and its tooltip names the swipe and M with ← →. The arrows step a

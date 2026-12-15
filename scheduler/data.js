@@ -21941,16 +21941,17 @@
   }
   /* ── The month dial ──
      Every month the list holds, in a row over the month's name, one the
-     name's width, which the browser scrolls sideways and stops at the next
-     month, app.css's: a trackpad, a shift-wheel or a finger. Where it comes to rest a
-     person turned it, the board goes to that month's first day, as a pick
-     from the list does; the button's press still opens the list. The board
-     turns it back: every label `setRange` writes places it on the month in
-     view, gliding by the browser's smooth scroll, as the board's own scroll
-     does (design/docs/motion.md), and at once with motion off. A hand on
-     it, a wheel or a touch that scrolls it, holds it from the board until
-     it rests. M or Y held with ← or → steps a month or a year, as a pick
-     does: `stepMonths`.
+     name's width, which only this script scrolls. Each swipe sideways on
+     it, a trackpad's, a shift-wheel's notch or a finger's, is one step of
+     a month, however far or hard it goes, through `stepMonths`, as M held
+     with ← or → is: the browser's own scroll and snap would carry a hard
+     swipe past the next month. The board goes to that month's first day,
+     as a pick from the list does; the button's press still opens the list.
+     The board turns it back: every label `setRange` writes places it on
+     the month in view, gliding by the browser's smooth scroll, as the
+     board's own scroll does (design/docs/motion.md), and at once with
+     motion off. A finger on it holds it from the board until it lifts.
+     Y held with ← or → steps a year the same way.
 
      While a hand or a key turns it, `data-peek` on the button opens it out
      over the toolbar to show the months either side, app.css's, and it
@@ -21959,14 +21960,14 @@
      `data-turning` on the button says so until it rests; app.css centres
      the months while either is on. */
   const PEEK_REST_MS = 600;
-  // `dialAim` is where a glide is going, so a label written again on the way does not start it over.
-  let dialTouched = false, dialHand = false, dialTouchTimer = 0, dialAim = null;
+  // `dialAim` is where a glide is going, so a label written again on the way does not start it over; `dialHand` is a finger on it.
+  let dialHand = false, dialAim = null;
   // `keyMonth` is the month the keys last asked for, which the next press steps from while the board is still on its way.
   let peekTimer = 0, keyMonth = null;
   const monthIndex = d => d.getFullYear() * 12 + d.getMonth();
-  /* A month's width on the dial, to the fraction, as the name's cell is and
-     the snap points are: the box less the room it runs either side of the
-     cell, measured on the box, since each month's falloff scales it. */
+  /* A month's width on the dial, to the fraction, as the name's cell is:
+     the box less the room it runs either side of the cell, measured on the
+     box, since each month's falloff scales it. */
   const dialWidth = () => {
     const cs = getComputedStyle(monthDial);
     return monthDial.getBoundingClientRect().width - parseFloat(cs.paddingInlineStart) - parseFloat(cs.paddingInlineEnd);
@@ -21984,13 +21985,16 @@
   }
   /* Moves the board `by` months from the month in view, or from the one the
      keys last asked for while the board is on its way, to its first day,
-     within the months the list holds; the dial opens out to show it. */
+     within the months the list holds; the dial opens out and turns to it
+     before the board moves. */
+  const dialMonth = () => keyMonth ?? monthIndex(viewDay);
   function stepMonths(by) {
     if (!viewDay || !monthDial || dialFrom == null) return;
-    const v = Math.max(dialFrom, Math.min(dialFrom + dialCount - 1, (keyMonth ?? monthIndex(viewDay)) + by));
+    const v = Math.max(dialFrom, Math.min(dialFrom + dialCount - 1, dialMonth() + by));
     keyMonth = v;
     holdDialOn(v);
     openPeek();
+    turnDial(v);
     goToDay(new Date(Math.floor(v / 12), v % 12, 1));
     // A board already there, or moved at once, gives the dial no scroll to rest from.
     shutPeekSoon();
@@ -22052,49 +22056,113 @@
       clearTimeout(dialGoalTimer);
     }
     buildDial(viewDay.getFullYear());
+    turnDial(monthIndex(viewDay), { glide });
+  }
+  // Scrolls the dial to month `v`, gliding unless told not to or motion is off.
+  function turnDial(v, { glide = true } = {}) {
     const w = dialWidth();
-    if (!w) return;
-    const left = (monthIndex(viewDay) - dialFrom) * w;
+    if (!w || dialFrom == null) return;
+    const left = (v - dialFrom) * w;
     if (Math.abs(monthDial.scrollLeft - left) < 1 || (glide && dialAim === left)) return;
     const smooth = glide && !boardStill();
     dialAim = smooth ? left : null;
     monthBtn.toggleAttribute('data-turning', smooth);
     monthDial.scrollTo({ left, behavior: smooth ? 'smooth' : 'instant' });
   }
+  /* ONE SWIPE, ONE MONTH. A swipe on a trackpad is a run of wheel events,
+     its fingers' and then its glide's after they lift, which can go on for a
+     second; a mouse's notch is one event. Once the run has gone DIAL_STEP_PX
+     one way it steps a month, and the rest of the run steps nothing. A run
+     ends at a pause of DIAL_RUN_GAP_MS, at a turn the other way, or at a
+     fresh push in a fading glide: once the deltas have fallen DIAL_FADE
+     times running, one DIAL_PUSH times the least since, and 4px more, is new
+     fingers, since a glide only fades. A wheel turned up and down without
+     shift is the page's and passes by. */
+  const DIAL_STEP_PX = 24, DIAL_RUN_GAP_MS = 150, DIAL_FADE = 4, DIAL_PUSH = 2;
+  const run = { sum: 0, spent: false, at: -Infinity, last: 0, falls: 0, least: Infinity };
+  function dialWheel(e) {
+    const across = Math.abs(e.deltaX) >= Math.abs(e.deltaY);
+    if (!across && !e.shiftKey) return;
+    const raw = across ? e.deltaX : e.deltaY;
+    e.preventDefault();
+    if (!raw) return;
+    const d = e.deltaMode === 1 ? raw * 16 : e.deltaMode === 2 ? raw * (dialWidth() || 100) : raw;
+    const size = Math.abs(d);
+    const fresh = e.timeStamp - run.at > DIAL_RUN_GAP_MS
+      || (run.sum && Math.sign(d) !== Math.sign(run.sum))
+      || (run.falls >= DIAL_FADE && size >= run.least * DIAL_PUSH && size - run.least >= 4);
+    if (fresh) Object.assign(run, { sum: 0, spent: false, falls: 0, least: Infinity });
+    else if (size < run.last) { run.falls++; run.least = Math.min(run.least, size); }
+    // Fingers still speeding up have not begun to glide: the falls start over.
+    else if (run.falls < DIAL_FADE && size > run.last * 1.05) Object.assign(run, { falls: 0, least: Infinity });
+    run.at = e.timeStamp;
+    run.last = size;
+    run.sum += d;
+    if (run.spent || Math.abs(run.sum) < DIAL_STEP_PX) return;
+    run.spent = true;
+    stepMonths(Math.sign(run.sum));
+  }
+  /* A finger drags the dial, at most a month either way, and on lifting
+     steps a month if it went a quarter of one or was flicked, else the dial
+     springs back. A drag is no press, so the click after it is swallowed. */
+  const DIAL_FLICK = 0.3; // px per ms
+  let drag = null, dragged = false;
+  function dialDown(e) {
+    if (e.pointerType !== 'touch' || !e.isPrimary || dialFrom == null) return;
+    const w = dialWidth();
+    if (!w) return;
+    drag = { id: e.pointerId, x: e.clientX, base: (dialMonth() - dialFrom) * w, w, moved: false, vx: 0, t: e.timeStamp, px: e.clientX };
+    dragged = false;
+  }
+  function dialMove(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved) {
+      if (Math.abs(dx) < 6) return;
+      drag.moved = true;
+      dialHand = true;
+      dialAim = null;
+      monthDial.setPointerCapture(e.pointerId);
+      openPeek();
+    }
+    const dt = e.timeStamp - drag.t;
+    if (dt > 0) drag.vx = (e.clientX - drag.px) / dt;
+    drag.t = e.timeStamp;
+    drag.px = e.clientX;
+    monthDial.scrollTo({ left: drag.base - Math.max(-drag.w, Math.min(drag.w, dx)), behavior: 'instant' });
+  }
+  function dialUp(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { moved, x, w, vx } = drag;
+    drag = null;
+    if (!moved) return;
+    dragged = true;
+    dialHand = false;
+    const dx = e.clientX - x;
+    const dir = e.type === 'pointercancel' ? 0
+      : Math.abs(dx) >= w / 4 ? -Math.sign(dx)
+      : Math.abs(vx) >= DIAL_FLICK ? -Math.sign(vx) : 0;
+    if (dir) stepMonths(dir);
+    else { turnDial(dialMonth()); shutPeekSoon(); }
+  }
   if (monthDial && monthBtn) {
-    const touched = () => {
-      dialTouched = true;
-      clearTimeout(dialTouchTimer);
-      // A wheel's touch lasts while its events come; a finger's until it lifts.
-      dialTouchTimer = setTimeout(() => { dialTouched = false; }, 200);
-    };
-    /* A finger on the dial takes it from a glide of this script's; a wheel
-       does not, since a flick's last events come after the fingers lift. */
-    monthDial.addEventListener('wheel', e => { if (e.deltaX || e.shiftKey) touched(); }, { passive: true });
-    monthDial.addEventListener('touchstart', () => { clearTimeout(dialTouchTimer); dialTouched = true; dialAim = null; }, { passive: true });
+    monthDial.addEventListener('wheel', dialWheel, { passive: false });
+    monthDial.addEventListener('pointerdown', dialDown);
+    monthDial.addEventListener('pointermove', dialMove);
+    for (const type of ['pointerup', 'pointercancel']) monthDial.addEventListener(type, dialUp);
+    monthDial.addEventListener('click', e => {
+      if (!dragged) return;
+      dragged = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
     // A hand on the board lets the dial follow it again.
     for (const type of ['wheel', 'pointerdown', 'touchstart']) schEl?.addEventListener(type, releaseDialGoal, { passive: true });
-    monthDial.addEventListener('touchend', () => { dialTouched = false; }, { passive: true });
-    /* A scroll is the hand's while a wheel or a touch is on the dial, unless
-       it is this script's own glide: a trackpad's flick keeps sending wheel
-       events after the fingers lift. */
-    monthDial.addEventListener('scroll', () => {
-      if (!dialTouched || dialAim != null) return;
-      dialHand = true;
-      openPeek();
-    }, { passive: true });
     monthDial.addEventListener('scrollend', () => {
+      if (dialHand) return;
       dialAim = null;
       monthBtn.removeAttribute('data-turning');
       if (monthBtn.hasAttribute('data-peek')) shutPeekSoon();
-      if (!dialHand) return;
-      dialHand = false;
-      const w = dialWidth();
-      if (!w || dialFrom == null) return;
-      const v = dialFrom + Math.round(monthDial.scrollLeft / w);
-      if (viewDay && v === monthIndex(viewDay)) return;
-      holdDialOn(v);
-      goToDay(new Date(Math.floor(v / 12), v % 12, 1));
     });
     // A name's cell that changes width, long to short or a theme's type, puts the dial back on its month at once.
     new ResizeObserver(() => placeDial({ glide: false })).observe(monthDial);

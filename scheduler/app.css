@@ -3449,8 +3449,9 @@ button.scheduler-row-head__num:focus { outline: none; }
 /* THE MONTH DIAL, data.js's: every month the list holds in a row, one the
    name's width, scrolled sideways over the name shown, so a swipe, a
    trackpad's or a finger's, or a shift-wheel's notch turns the month one
-   at a time: the dial is narrow, so a swipe's distance would carry it on
-   past several, and every month is a stop it cannot pass. The name's cell is its width, the long names' or the
+   at a time: data.js counts each swipe as one step and scrolls it, since
+   the dial is narrow and a swipe's distance, or the browser's snap, would
+   carry it on past several. The name's cell is its width, the long names' or the
    short's, whichever shows; `contain` keeps the row of months from widening
    it. Once data.js has filled it the name under it is hidden from sight
    alone, so a screen reader still hears the button's name, and the dial is
@@ -3459,7 +3460,7 @@ button.scheduler-row-head__num:focus { outline: none; }
    ITS PEEK. The dial's box runs past the name over the calendar's button
    before it, `--scheduler-dial-before`, and over the control after it,
    `--scheduler-dial-after`, which data.js's `fitPeek`
-   measures, with the name's cell its snap port, and is
+   measures, with the name's cell its padding box, and is
    clipped to the name until a hand turns it: then data.js's `data-peek`
    opens the clip to the whole box over a surface like a menu's, so the
    months either side show, and shuts it once the dial has rested. The
@@ -3524,12 +3525,10 @@ button.scheduler-row-head__num:focus { outline: none; }
   display: flex;
   margin-inline: calc(-1 * var(--scheduler-dial-start)) calc(-1 * var(--scheduler-dial-end));
   padding-inline: var(--scheduler-dial-start) var(--scheduler-dial-end);
-  scroll-padding-inline: var(--scheduler-dial-start) var(--scheduler-dial-end);
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
+  /* Only data.js scrolls it, a month a swipe; a finger's sideways drag
+     comes to it as pointer events. */
+  overflow: hidden;
+  touch-action: pan-y;
   clip-path: inset(0 var(--scheduler-dial-r) 0 var(--scheduler-dial-l));
   mask: linear-gradient(to right,
     transparent var(--scheduler-dial-l),
@@ -3546,8 +3545,6 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-monthdial:empty { display: none; }
 .scheduler-monthdial__month {
   flex: 0 0 100%;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
   overflow: hidden;
   text-align: start;
   container-type: inline-size;
@@ -3565,11 +3562,10 @@ button.scheduler-row-head__num:focus { outline: none; }
 }
 /* ITS FALLOFF. The month in the name's cell stands in full ink, and each
    month further from it fainter, and smaller where motion is allowed, as a
-   picker's wheel has them, by a scroll timeline on each month: the snap
-   port's insets make the timeline's middle the name's cell, whichever end
-   of the box is longer. The month is the timeline and the snap point and
-   its names fade and shrink, since the browser snaps to a month's box as
-   drawn, and a shrunken box would land a glide off the name's cell. It
+   picker's wheel has them, by a scroll timeline on each month: the
+   timeline's insets make its middle the name's cell, whichever end of the
+   box is longer. The month is the timeline and its names fade and shrink,
+   so the box data.js measures a month by keeps its width. It
    follows the scroll, which Carbon gives no curve for, as
    design/docs/motion.md says. */
 @keyframes scheduler-dial-falloff {

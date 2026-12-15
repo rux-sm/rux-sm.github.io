@@ -2352,14 +2352,14 @@ a.scheduler-print__row:focus-visible { outline: 2px solid var(--rux-focus); outl
    the grid and the rules inside the trips alike, so no line reads heavier
    than another. The theme's darker subtle grey still shows where a line
    runs along a trip's fill. */
-.scheduler-week {
+.scheduler-weekform {
   --scheduler-week-line: var(--rux-border-subtle-00);
   block-size: var(--scheduler-paper-height);
   font-size: 7.5pt;
   line-height: 1.12;
   gap: 3pt;
 }
-.scheduler-week__head {
+.scheduler-weekform__head {
   flex: none;
   block-size: 27pt;
   display: flex;
@@ -2367,14 +2367,14 @@ a.scheduler-print__row:focus-visible { outline: 2px solid var(--rux-focus); outl
   justify-content: space-between;
   gap: 12pt;
 }
-.scheduler-week__logo { block-size: 22pt; inline-size: auto; }
-.scheduler-week__title {
+.scheduler-weekform__logo { block-size: 22pt; inline-size: auto; }
+.scheduler-weekform__title {
   margin: 0;
   font-size: 10pt;
   font-weight: 600;
 }
-.scheduler-week__stamp { text-align: end; }
-.scheduler-week__printed {
+.scheduler-weekform__stamp { text-align: end; }
+.scheduler-weekform__printed {
   margin: 0;
   font-size: 7pt;
   color: var(--rux-text-secondary);
@@ -2391,33 +2391,33 @@ a.scheduler-print__row:focus-visible { outline: 2px solid var(--rux-focus); outl
    are both 27 pixels, so the corner is square; the bus column takes
    whatever the days leave of the width, none on Legal, and the paper below
    the last row what the rows leave of the height. */
-.scheduler-week__grid {
+.scheduler-weekform__grid {
   flex: 1 1 0;
   min-block-size: 0;
   display: grid;
   grid-template-rows: 27px;
   grid-auto-rows: round(down, calc((100% - 27px) / var(--scheduler-week-rows, 5) + 0.01px), 1px);
 }
-.scheduler-week__days,
-.scheduler-week__row {
+.scheduler-weekform__days,
+.scheduler-weekform__row {
   display: grid;
   grid-template-columns: minmax(27px, 1fr) repeat(7, round(down, calc((100% - 27px) / 7 + 0.01px), 1px));
 }
-.scheduler-week__days {
+.scheduler-weekform__days {
   border-block: 0.75pt solid var(--scheduler-week-line);
 }
-.scheduler-week__corner,
-.scheduler-week__day,
-.scheduler-week__bus {
+.scheduler-weekform__corner,
+.scheduler-weekform__day,
+.scheduler-weekform__bus {
   background: var(--rux-layer-accent-01);
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
-.scheduler-week__corner,
-.scheduler-week__bus {
+.scheduler-weekform__corner,
+.scheduler-weekform__bus {
   border-inline: 0.75pt solid var(--scheduler-week-line);
 }
-.scheduler-week__day {
+.scheduler-weekform__day {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2426,8 +2426,8 @@ a.scheduler-print__row:focus-visible { outline: 2px solid var(--rux-focus); outl
   font-weight: 600;
   border-inline-end: 0.75pt solid var(--scheduler-week-line);
 }
-.scheduler-week__row { min-block-size: 0; }
-.scheduler-week__bus {
+.scheduler-weekform__row { min-block-size: 0; }
+.scheduler-weekform__bus {
   grid-column: 1;
   grid-row: 1;
   display: flex;
@@ -2437,18 +2437,18 @@ a.scheduler-print__row:focus-visible { outline: 2px solid var(--rux-focus); outl
   font-weight: 600;
 }
 /* A van's drawing in its number's place, as on the board. */
-.scheduler-week__bus > svg { display: block; flex: none; }
-.scheduler-week__cell {
+.scheduler-weekform__bus > svg { display: block; flex: none; }
+.scheduler-weekform__cell {
   grid-row: 1;
   position: relative;
   z-index: 1;
   border-inline-end: 0.75pt solid var(--scheduler-week-line);
 }
-.scheduler-week__bus,
-.scheduler-week__cell { border-block-end: 0.75pt solid var(--scheduler-week-line); }
+.scheduler-weekform__bus,
+.scheduler-weekform__cell { border-block-end: 0.75pt solid var(--scheduler-week-line); }
 /* A day line a trip runs across, in every lane of its row, is not drawn:
    print.js marks the cell, and the trip's colour runs on unbroken. */
-.scheduler-week__cell[data-inside] { border-inline-end-color: transparent; }
+.scheduler-weekform__cell[data-inside] { border-inline-end-color: transparent; }
 
 /* THE CARDS LIE UNDER THE GRID. The cells sit a layer above the cards,
    which are positioned to hold the marks on their edges, and the lanes paint
@@ -2457,7 +2457,7 @@ a.scheduler-print__row:focus-visible { outline: 2px solid var(--rux-focus); outl
    the same seven columns with no gap, so a card across three days is exactly
    three days wide. What will not fit the row is hidden here and named above
    the sheet. */
-.scheduler-week__lanes {
+.scheduler-weekform__lanes {
   order: -1;
   grid-column: 2 / -1;
   grid-row: 1;
@@ -2473,11 +2473,11 @@ a.scheduler-print__row:focus-visible { outline: 2px solid var(--rux-focus); outl
 }
 /* A row with one lane gives its cards the whole height, so a card is centred
    in its row and its write-in lines get the room. */
-.scheduler-week__lanes[data-lanes="1"] { grid-template-rows: minmax(0, 1fr); }
+.scheduler-weekform__lanes[data-lanes="1"] { grid-template-rows: minmax(0, 1fr); }
 /* Cards stacked in a crowded row have no gridline between them, so each
    draws its own foot line, straight under its last
    write-in line. */
-.scheduler-week__lanes:not([data-lanes="1"]) > .scheduler-week__trip {
+.scheduler-weekform__lanes:not([data-lanes="1"]) > .scheduler-weekform__trip {
   align-self: start;
   padding-block-end: 0;
   border-block-end: 0.75pt solid var(--scheduler-week-line);
@@ -2486,7 +2486,7 @@ a.scheduler-print__row:focus-visible { outline: 2px solid var(--rux-focus); outl
 /* A card draws no line of its own round its edge; the grid's lines lie over
    its end and its foot, and the space under them is kept clear of its
    content by the padding, so its rules and text stop at the line. */
-.scheduler-week__trip {
+.scheduler-weekform__trip {
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
@@ -2504,19 +2504,19 @@ a.scheduler-print__row:focus-visible { outline: 2px solid var(--rux-focus); outl
 }
 /* The board's own trip colours, from the same tag tokens it paints with: the
    fill, and the darker edge a trip that runs past the week is marked in. */
-.scheduler-week__trip--blue    { --scheduler-week-bg: var(--rux-tag-background-blue);        --scheduler-week-edge: var(--rux-tag-border-blue); }
-.scheduler-week__trip--teal    { --scheduler-week-bg: var(--rux-tag-background-teal);        --scheduler-week-edge: var(--rux-tag-border-teal); }
-.scheduler-week__trip--green   { --scheduler-week-bg: var(--rux-tag-background-green);       --scheduler-week-edge: var(--rux-tag-border-green); }
-.scheduler-week__trip--purple  { --scheduler-week-bg: var(--rux-tag-background-purple);      --scheduler-week-edge: var(--rux-tag-border-purple); }
-.scheduler-week__trip--red     { --scheduler-week-bg: var(--rux-tag-background-red);         --scheduler-week-edge: var(--rux-tag-border-red); }
-.scheduler-week__trip--amber   { --scheduler-week-bg: var(--scheduler-amber-bg);             --scheduler-week-edge: var(--scheduler-amber-border); }
+.scheduler-weekform__trip--blue    { --scheduler-week-bg: var(--rux-tag-background-blue);        --scheduler-week-edge: var(--rux-tag-border-blue); }
+.scheduler-weekform__trip--teal    { --scheduler-week-bg: var(--rux-tag-background-teal);        --scheduler-week-edge: var(--rux-tag-border-teal); }
+.scheduler-weekform__trip--green   { --scheduler-week-bg: var(--rux-tag-background-green);       --scheduler-week-edge: var(--rux-tag-border-green); }
+.scheduler-weekform__trip--purple  { --scheduler-week-bg: var(--rux-tag-background-purple);      --scheduler-week-edge: var(--rux-tag-border-purple); }
+.scheduler-weekform__trip--red     { --scheduler-week-bg: var(--rux-tag-background-red);         --scheduler-week-edge: var(--rux-tag-border-red); }
+.scheduler-weekform__trip--amber   { --scheduler-week-bg: var(--scheduler-amber-bg);             --scheduler-week-edge: var(--scheduler-amber-border); }
 /* A TRIP THAT RUNS PAST THE WEEK is marked on that edge as the board marks
    it: a column of 3-pixel squares 3 pixels apart in the trip's darker colour,
    each a real box on whole pixels, starting a gap below the card's top, so
    every square prints sharp. It is drawn over the card's contents, so the
    white write-in lines do not hide it, and the end one sits clear of the day
    line over the card's last pixel. */
-.scheduler-week__edge {
+.scheduler-weekform__edge {
   position: absolute;
   inset-block: 0;
   inline-size: 3px;
@@ -2527,16 +2527,16 @@ a.scheduler-print__row:focus-visible { outline: 2px solid var(--rux-focus); outl
   overflow: hidden;
   pointer-events: none;
 }
-.scheduler-week__edge > i { flex: none; block-size: 3px; background: var(--scheduler-week-edge); }
-.scheduler-week__edge--start { inset-inline-start: 0; }
-.scheduler-week__edge--end { inset-inline-end: 0.75pt; }
+.scheduler-weekform__edge > i { flex: none; block-size: 3px; background: var(--scheduler-week-edge); }
+.scheduler-weekform__edge--start { inset-inline-start: 0; }
+.scheduler-weekform__edge--end { inset-inline-end: 0.75pt; }
 /* A LEG THAT LEAVES THE GROUP, OR FETCHES IT, is striped at one end as the
    board stripes it: 8px of 45° bands in the text colour faded, which print.js
    draws. The card's lines move in by the strip, and a strip on a continuing
    edge lies inside its squares. */
-.scheduler-week__trip--stripe-start { --scheduler-week-stripe-start: calc(8px + var(--scheduler-week-stripe-inset, 0px)); }
-.scheduler-week__trip--stripe-end { --scheduler-week-stripe-end: calc(8px + var(--scheduler-week-stripe-inset, 0px)); }
-.scheduler-week__stripe {
+.scheduler-weekform__trip--stripe-start { --scheduler-week-stripe-start: calc(8px + var(--scheduler-week-stripe-inset, 0px)); }
+.scheduler-weekform__trip--stripe-end { --scheduler-week-stripe-end: calc(8px + var(--scheduler-week-stripe-inset, 0px)); }
+.scheduler-weekform__stripe {
   position: absolute;
   inset-block: 0;
   inline-size: 8px;
@@ -2544,15 +2544,15 @@ a.scheduler-print__row:focus-visible { outline: 2px solid var(--rux-focus); outl
   pointer-events: none;
   color: color-mix(in srgb, var(--rux-text-primary) 45%, transparent);
 }
-.scheduler-week__stripe > svg { display: block; fill: currentColor; }
-.scheduler-week__stripe--start { inset-inline-start: var(--scheduler-week-stripe-inset, 0px); }
-.scheduler-week__stripe--end { inset-inline-end: calc(0.75pt + var(--scheduler-week-stripe-inset, 0px)); }
+.scheduler-weekform__stripe > svg { display: block; fill: currentColor; }
+.scheduler-weekform__stripe--start { inset-inline-start: var(--scheduler-week-stripe-inset, 0px); }
+.scheduler-weekform__stripe--end { inset-inline-end: calc(0.75pt + var(--scheduler-week-stripe-inset, 0px)); }
 /* A card across several days keeps its lines to one day's width: the card
    divided by its days, less the share of the room under its end line that a
    one-day card has and this one spends only once, and less a stripe that
    falls in that day. The start's always does; the end's only on a one-day
    card, since a longer card's lines stop before its last day. */
-.scheduler-week__trip > * {
+.scheduler-weekform__trip > * {
   max-inline-size: calc((100% + var(--scheduler-week-stripe-start) + var(--scheduler-week-stripe-end))
     / var(--scheduler-week-span, 1)
     - (var(--scheduler-week-span, 1) - 1) * 0.75pt / var(--scheduler-week-span, 1)
@@ -2560,24 +2560,24 @@ a.scheduler-print__row:focus-visible { outline: 2px solid var(--rux-focus); outl
     - var(--scheduler-week-stripe-end) * max(0, 2 - var(--scheduler-week-span, 1)));
 }
 /* A trip that began last week is its colour and nothing else here. */
-.scheduler-week__trip--continued { min-block-size: 12pt; }
+.scheduler-weekform__trip--continued { min-block-size: 12pt; }
 
 /* What the database knows sits on the trip's colour, each line inset from
    the card's edge; the crew's rules run to the edges. EVERY ROW OF THE CARD
    IS A WHOLE NUMBER OF PIXELS TALL, so the lines under them start on a whole
    pixel and Chrome prints each where the layout puts it. */
-.scheduler-week__facts {
+.scheduler-weekform__facts {
   padding-block-start: 3px;
   line-height: 11px;
 }
-.scheduler-week__facts > :not(.scheduler-week__crew) { padding-inline: 4pt; }
-.scheduler-week__trip-top {
+.scheduler-weekform__facts > :not(.scheduler-weekform__crew) { padding-inline: 4pt; }
+.scheduler-weekform__trip-top {
   display: flex;
   align-items: center;
   gap: 3pt;
   line-height: 12px;
 }
-.scheduler-week__destination {
+.scheduler-weekform__destination {
   font-size: 8.5pt;
   font-weight: 600;
   white-space: nowrap;
@@ -2588,7 +2588,7 @@ a.scheduler-print__row:focus-visible { outline: 2px solid var(--rux-focus); outl
    real border, since a line printed as an outline lands on no whole pixel,
    one pixel under the row's height so the row keeps its 12px. A paid mark
    follows it. */
-.scheduler-week__of {
+.scheduler-weekform__of {
   margin-inline-start: auto;
   display: inline-flex;
   align-items: center;
@@ -2601,45 +2601,45 @@ a.scheduler-print__row:focus-visible { outline: 2px solid var(--rux-focus); outl
   line-height: 9px;
   white-space: nowrap;
 }
-.scheduler-week__paid { font-weight: 600; white-space: nowrap; }
-.scheduler-week__paid-date { font-weight: 400; }
-.scheduler-week__line {
+.scheduler-weekform__paid { font-weight: 600; white-space: nowrap; }
+.scheduler-weekform__paid-date { font-weight: 400; }
+.scheduler-weekform__line {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.scheduler-week__contact { color: var(--rux-text-secondary); }
+.scheduler-weekform__contact { color: var(--rux-text-secondary); }
 /* Out at the card's left edge, spot in the middle and back at the right,
    each time after its label. */
-.scheduler-week__times {
+.scheduler-weekform__times {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   block-size: 11px;
   margin-block-start: 2px;
   white-space: nowrap;
 }
-.scheduler-week__time { display: flex; align-items: baseline; gap: 2pt; }
-.scheduler-week__times > :nth-child(2) { justify-content: center; }
-.scheduler-week__times > :last-child { justify-content: end; }
-.scheduler-week__time .scheduler-week__label { font-size: 6pt; }
-.scheduler-week__time .scheduler-week__value { font-weight: 600; }
+.scheduler-weekform__time { display: flex; align-items: baseline; gap: 2pt; }
+.scheduler-weekform__times > :nth-child(2) { justify-content: center; }
+.scheduler-weekform__times > :last-child { justify-content: end; }
+.scheduler-weekform__time .scheduler-weekform__label { font-size: 6pt; }
+.scheduler-weekform__time .scheduler-weekform__value { font-weight: 600; }
 
 /* THE CREW AND THE PAY LINE UNDER IT share their columns: a column per
    driver, ruled apart, the rules running from the line above the names to
    the pay line's foot. A line of two fields splits at the middle too, so two
    drivers, Act and Inv all start on one vertical, and every column's text
    sits 4pt inside its edge or rule, as the card's other lines do. */
-.scheduler-week__crew,
-.scheduler-week__detail {
+.scheduler-weekform__crew,
+.scheduler-weekform__detail {
   display: grid;
   grid-template-columns: repeat(var(--scheduler-week-fields, 2), minmax(0, 1fr));
 }
-.scheduler-week__crew {
+.scheduler-weekform__crew {
   margin-block-start: 2px;
   border-block-start: 0.75pt solid var(--scheduler-week-line);
   font-weight: 600;
 }
-.scheduler-week__driver {
+.scheduler-weekform__driver {
   display: flex;
   align-items: center;
   gap: 2pt;
@@ -2648,31 +2648,31 @@ a.scheduler-print__row:focus-visible { outline: 2px solid var(--rux-focus); outl
   white-space: nowrap;
   overflow: hidden;
 }
-.scheduler-week__role { flex: none; inline-size: 8pt; block-size: 8pt; }
+.scheduler-weekform__role { flex: none; inline-size: 8pt; block-size: 8pt; }
 /* Every second column starts after a 0.75pt rule, drawn only between the
    drivers and their pay, so all second columns start on one vertical. */
-:is(.scheduler-week__driver, .scheduler-week__field) + * {
+:is(.scheduler-weekform__driver, .scheduler-weekform__field) + * {
   border-inline-start: 0.75pt solid transparent;
 }
-:is(.scheduler-week__driver, .scheduler-week__pay > .scheduler-week__field) + * {
+:is(.scheduler-weekform__driver, .scheduler-weekform__pay > .scheduler-weekform__field) + * {
   border-inline-start-color: var(--scheduler-week-line);
 }
 /* The pay line's boxes fill its height, so their rules meet the lines above
    and below, with the text still sitting on the foot. */
-.scheduler-week__detail.scheduler-week__pay { align-items: stretch; }
-.scheduler-week__pay > .scheduler-week__field { align-items: flex-end; }
+.scheduler-weekform__detail.scheduler-weekform__pay { align-items: stretch; }
+.scheduler-weekform__pay > .scheduler-weekform__field { align-items: flex-end; }
 
 /* The write-in lines, on white, share the card's remaining height evenly,
    each ruled at its head and its text sitting on the next rule; the last
    sits on the row's own gridline under the card. */
-.scheduler-week__write {
+.scheduler-weekform__write {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   min-block-size: 0;
 }
-.scheduler-week__lines {
+.scheduler-weekform__lines {
   box-sizing: content-box;
   display: grid;
   grid-auto-rows: minmax(min-content, 1fr);
@@ -2681,20 +2681,20 @@ a.scheduler-print__row:focus-visible { outline: 2px solid var(--rux-focus); outl
 /* IN A CARD THE ROW'S HEIGHT, EVERY LINE IS THE SAME WHOLE NUMBER OF PIXELS:
    the lines take the largest multiple of their count that fits, and what is
    left over stays on the trip's colour above them, under the drivers. */
-.scheduler-week__lanes[data-lanes="1"] .scheduler-week__lines {
+.scheduler-weekform__lanes[data-lanes="1"] .scheduler-weekform__lines {
   block-size: round(down, 100%, calc(var(--scheduler-week-lines, 5) * 1px));
 }
-.scheduler-week__detail {
+.scheduler-weekform__detail {
   align-items: end;
   border-block-start: 0.75pt solid var(--scheduler-week-line);
   background: var(--rux-layer-01);
   background-clip: padding-box;
 }
-:is(.scheduler-week__detail, .scheduler-week__crew)[data-fields="1"] { --scheduler-week-fields: 1; }
-:is(.scheduler-week__detail, .scheduler-week__crew)[data-fields="2"] { --scheduler-week-fields: 2; }
-:is(.scheduler-week__detail, .scheduler-week__crew)[data-fields="3"] { --scheduler-week-fields: 3; }
-:is(.scheduler-week__detail, .scheduler-week__crew)[data-fields="4"] { --scheduler-week-fields: 4; }
-.scheduler-week__field {
+:is(.scheduler-weekform__detail, .scheduler-weekform__crew)[data-fields="1"] { --scheduler-week-fields: 1; }
+:is(.scheduler-weekform__detail, .scheduler-weekform__crew)[data-fields="2"] { --scheduler-week-fields: 2; }
+:is(.scheduler-weekform__detail, .scheduler-weekform__crew)[data-fields="3"] { --scheduler-week-fields: 3; }
+:is(.scheduler-weekform__detail, .scheduler-weekform__crew)[data-fields="4"] { --scheduler-week-fields: 4; }
+.scheduler-weekform__field {
   display: flex;
   gap: 2pt;
   min-inline-size: 0;
@@ -2703,13 +2703,13 @@ a.scheduler-print__row:focus-visible { outline: 2px solid var(--rux-focus); outl
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.scheduler-week__label { color: var(--rux-text-secondary); }
-.scheduler-week__value { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.scheduler-weekform__label { color: var(--rux-text-secondary); }
+.scheduler-weekform__value { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 
 /* The note naming the trips that do not fit sits above the sheet on screen
    and is never printed. */
-.scheduler-week__cut { margin-block-end: var(--rux-spacing-05); }
-@media print { .scheduler-week__cut { display: none; } }
+.scheduler-weekform__cut { margin-block-end: var(--rux-spacing-05); }
+@media print { .scheduler-weekform__cut { display: none; } }
 
 
 /* ── The binder: its cover, its spine and its month dividers ──────────────

@@ -2442,12 +2442,12 @@
   // A ruled line of labelled fields, one to four across, each label printed
   // whether or not it has a value, so every card rules the same lines.
   function detailLine(fields) {
-    const line = el('div', 'scheduler-week__detail');
+    const line = el('div', 'scheduler-weekform__detail');
     line.dataset.fields = String(fields.length);
     for (const [label, value] of fields) {
-      const field = el('span', 'scheduler-week__field');
-      field.append(el('span', 'scheduler-week__label', label),
-        el('span', 'scheduler-week__value', detailText(value)));
+      const field = el('span', 'scheduler-weekform__field');
+      field.append(el('span', 'scheduler-weekform__label', label),
+        el('span', 'scheduler-weekform__value', detailText(value)));
       line.appendChild(field);
     }
     return line;
@@ -2472,7 +2472,7 @@
     const path = document.createElementNS(ns, 'path');
     path.setAttribute('d', d.join(''));
     svg.appendChild(path);
-    const strip = el('span', `scheduler-week__stripe scheduler-week__stripe--${side}`);
+    const strip = el('span', `scheduler-weekform__stripe scheduler-weekform__stripe--${side}`);
     strip.setAttribute('aria-hidden', 'true');
     strip.appendChild(svg);
     return strip;
@@ -2481,7 +2481,7 @@
   function weekCard(bar) {
     const { trip, assignment, place, lane, of } = bar;
     const hue = WEEK.hueFor(trip);
-    const card = el('div', `scheduler-week__trip scheduler-week__trip--${hue}`);
+    const card = el('div', `scheduler-weekform__trip scheduler-weekform__trip--${hue}`);
     card.style.gridColumn = `${place.start + 1} / span ${place.span}`;
     card.style.gridRow = String(lane + 1);
     // Its lines keep to the first day's width, however many
@@ -2493,7 +2493,7 @@
     // soft. More than a row's height of them; the edge cuts the rest.
     for (const [on, side] of [[place.fromPrev, 'start'], [place.toNext, 'end']]) {
       if (!on) continue;
-      const edge = el('span', `scheduler-week__edge scheduler-week__edge--${side}`);
+      const edge = el('span', `scheduler-weekform__edge scheduler-weekform__edge--${side}`);
       edge.setAttribute('aria-hidden', 'true');
       for (let i = 0; i < 32; i++) edge.appendChild(el('i'));
       card.appendChild(edge);
@@ -2505,7 +2505,7 @@
     const oneWay = !split && SHAPE.legOf(trip, bar.leg.key)?.kind === 'one_way';
     const stripe = oneWay || (split && !pickup) ? 'end' : pickup ? 'start' : null;
     if (stripe) {
-      card.classList.add(`scheduler-week__trip--stripe-${stripe}`);
+      card.classList.add(`scheduler-weekform__trip--stripe-${stripe}`);
       const inside = stripe === 'start' ? place.fromPrev : place.toNext;
       card.style.setProperty('--scheduler-week-stripe-inset', inside ? '3px' : '0px');
       card.appendChild(weekStripe(stripe));
@@ -2513,38 +2513,38 @@
     // A trip that began last week is only its continuation here, as on the
     // board: repeating its lines on Monday reads as the trip starting again.
     if (place.fromPrev) {
-      card.classList.add('scheduler-week__trip--continued');
+      card.classList.add('scheduler-weekform__trip--continued');
       return card;
     }
 
     /* WHAT THE DATABASE KNOWS, on the trip's colour: where, for whom, the
        three times and the crew. */
-    const facts = el('div', 'scheduler-week__facts');
-    const top = el('div', 'scheduler-week__trip-top');
-    top.appendChild(el('span', 'scheduler-week__destination', trip.destination || 'Trip'));
-    if (of) top.appendChild(el('span', 'scheduler-week__of', of));
+    const facts = el('div', 'scheduler-weekform__facts');
+    const top = el('div', 'scheduler-weekform__trip-top');
+    top.appendChild(el('span', 'scheduler-weekform__destination', trip.destination || 'Trip'));
+    if (of) top.appendChild(el('span', 'scheduler-weekform__of', of));
     const billing = window.SchedulerBilling?.of(trip);
     if (billing && (billing.rung === 'paid_full' || billing.rung === 'overpaid')) {
-      const paid = el('span', 'scheduler-week__paid', billing.rung === 'overpaid' ? 'OVERPAID' : 'PAID');
+      const paid = el('span', 'scheduler-weekform__paid', billing.rung === 'overpaid' ? 'OVERPAID' : 'PAID');
       const on = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(billing.datePaid || ''));
-      if (on) paid.appendChild(el('span', 'scheduler-week__paid-date', ` ${Number(on[2])}/${Number(on[3])}`));
+      if (on) paid.appendChild(el('span', 'scheduler-weekform__paid-date', ` ${Number(on[2])}/${Number(on[3])}`));
       top.appendChild(paid);
     }
     facts.appendChild(top);
 
-    facts.appendChild(el('div', 'scheduler-week__line', trip.customer || BLANK));
+    facts.appendChild(el('div', 'scheduler-weekform__line', trip.customer || BLANK));
     // The booking contact, or else the trip's first day-of contact.
     const first = Array.isArray(trip.trip_contacts) ? SHAPE.allContacts(trip)[0] : null;
     const who = trip.booking_contact_name || trip.booking_contact_phone
       ? [trip.booking_contact_name, trip.booking_contact_phone]
       : first ? [first.name, first.phone] : [trip.trip_contact_1_name, trip.trip_contact_1_phone];
-    facts.appendChild(el('div', 'scheduler-week__line scheduler-week__contact',
+    facts.appendChild(el('div', 'scheduler-weekform__line scheduler-weekform__contact',
       [who[0], who[1] ? showPhone(who[1]) : ''].filter(Boolean).join(' ') || BLANK));
 
-    const times = el('div', 'scheduler-week__times');
+    const times = el('div', 'scheduler-weekform__times');
     for (const [label, t] of [['Out', bar.leg.depart], ['Spot', bar.leg.spot], ['Back', bar.leg.back]]) {
-      const time = el('span', 'scheduler-week__time');
-      time.append(el('span', 'scheduler-week__label', label), el('span', 'scheduler-week__value', weekClock(t)));
+      const time = el('span', 'scheduler-weekform__time');
+      time.append(el('span', 'scheduler-weekform__label', label), el('span', 'scheduler-weekform__value', weekClock(t)));
       times.appendChild(time);
     }
     facts.appendChild(times);
@@ -2553,16 +2553,16 @@
     // name. Only a relief driver is marked, with the board's handover arrows.
     const crew = crewOnBus(assignment);
     const columns = String(Math.max(1, crew.length));
-    const crewLine = el('div', 'scheduler-week__crew');
+    const crewLine = el('div', 'scheduler-weekform__crew');
     crewLine.dataset.fields = columns;
     // A partner's bus names its driver, its partner's own, where ours name theirs.
     if (assignment.partner_id && assignment.partner_driver) {
-      crewLine.appendChild(el('span', 'scheduler-week__driver', assignment.partner_driver.name));
+      crewLine.appendChild(el('span', 'scheduler-weekform__driver', assignment.partner_driver.name));
     }
     for (const d of crew) {
-      const person = el('span', 'scheduler-week__driver');
+      const person = el('span', 'scheduler-weekform__driver');
       if (String(d.role).startsWith('relief')) {
-        const mark = weekIcon(RELIEF_ICON, 'scheduler-week__role');
+        const mark = weekIcon(RELIEF_ICON, 'scheduler-weekform__role');
         mark.setAttribute('aria-label', 'Relief');
         person.appendChild(mark);
       }
@@ -2570,18 +2570,18 @@
       crewLine.appendChild(person);
     }
     // A vehicle the customer drives says so, where a seat left empty is a line for the pen.
-    if (!crewLine.children.length) crewLine.appendChild(el('span', 'scheduler-week__driver', assignment.self_drive ? 'Customer drives' : BLANK));
+    if (!crewLine.children.length) crewLine.appendChild(el('span', 'scheduler-weekform__driver', assignment.self_drive ? 'Customer drives' : BLANK));
     facts.appendChild(crewLine);
     card.appendChild(facts);
 
     /* THE LINES WRITTEN IN BY HAND, on white, where the database has nothing
        yet. They share whatever height the card has left, each ruled at its
        foot to write on; print.css sizes them from how many there are. */
-    const write = el('div', 'scheduler-week__write');
-    const lines = el('div', 'scheduler-week__lines');
+    const write = el('div', 'scheduler-weekform__write');
+    const lines = el('div', 'scheduler-weekform__lines');
     const po = firstAndMore(trip.po_ref, (trip.trip_pos || []).length);
     const pay = detailLine(crew.length ? crew.map(d => ['$', payText(d.pay)]) : [['$', '']]);
-    pay.classList.add('scheduler-week__pay');
+    pay.classList.add('scheduler-weekform__pay');
     lines.appendChild(pay);
     lines.appendChild(detailLine([['Mi:', milesText(milesOf(trip))], ['Act:', milesText(trip.actual_miles)]]));
     lines.appendChild(detailLine([['Qt:', weekMoney(trip.quoted_price)],
@@ -2630,7 +2630,7 @@
   /* A row's head: the bus number or partner's name, or a later type's
      drawing in the number's place, named for a reader as "Van 001". */
   function weekHead(bus) {
-    const head = el('div', 'scheduler-week__bus', bus && !bus.icon ? bus.head : '');
+    const head = el('div', 'scheduler-weekform__bus', bus && !bus.icon ? bus.head : '');
     if (bus?.icon) {
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       for (const [k, v] of [['width', '16'], ['height', '16'], ['viewBox', '0 0 32 32'], ['fill', 'currentColor'], ['role', 'img'],
@@ -2668,25 +2668,25 @@
     const printedOn = `${MONTHS[today.getMonth()].slice(0, 3)} ${today.getDate()}, ${today.getFullYear()}`;
     const sheets = [];
     for (let p = 0; p < pages; p++) {
-      const card = el('article', 'scheduler-form scheduler-week');
-      const head = el('header', 'scheduler-week__head');
-      const logo = el('img', 'scheduler-week__logo');
+      const card = el('article', 'scheduler-form scheduler-weekform');
+      const head = el('header', 'scheduler-weekform__head');
+      const logo = el('img', 'scheduler-weekform__logo');
       logo.src = 'brand/logo.svg';
       logo.alt = 'Escamilla Tour Buses';
       // The day it was printed, so a sheet on the wall says how current it is.
-      const stamp = el('div', 'scheduler-week__stamp');
-      stamp.append(el('p', 'scheduler-week__printed', `Printed ${printedOn}`),
-        el('p', 'scheduler-week__title', pages > 1 ? `${title} — Page ${p + 1} of ${pages}` : title));
+      const stamp = el('div', 'scheduler-weekform__stamp');
+      stamp.append(el('p', 'scheduler-weekform__printed', `Printed ${printedOn}`),
+        el('p', 'scheduler-weekform__title', pages > 1 ? `${title} — Page ${p + 1} of ${pages}` : title));
       head.append(logo, stamp);
       card.appendChild(head);
 
-      const grid = el('div', 'scheduler-week__grid');
+      const grid = el('div', 'scheduler-weekform__grid');
       grid.style.setProperty('--scheduler-week-rows', String(BUSES_PER_SHEET));
-      const days = el('div', 'scheduler-week__days');
-      days.appendChild(el('div', 'scheduler-week__corner'));
+      const days = el('div', 'scheduler-weekform__days');
+      days.appendChild(el('div', 'scheduler-weekform__corner'));
       for (let d = 0; d < 7; d++) {
         const date = plusDays(first, d);
-        const day = el('div', 'scheduler-week__day');
+        const day = el('div', 'scheduler-weekform__day');
         day.append(el('span', null, WEEKDAYS[date.getDay()]), el('span', null, String(date.getDate())));
         days.appendChild(day);
       }
@@ -2695,16 +2695,16 @@
       // The last sheet keeps its empty rows, so every sheet is ruled the same.
       for (let r = 0; r < BUSES_PER_SHEET; r++) {
         const bus = buses[p * BUSES_PER_SHEET + r];
-        const row = el('div', 'scheduler-week__row');
+        const row = el('div', 'scheduler-weekform__row');
         row.appendChild(weekHead(bus));
         for (let d = 0; d < 7; d++) {
           // Placed by hand: the lanes already hold these columns in the same
           // row, and a cell left to find its own place is pushed past them.
-          const cell = el('div', 'scheduler-week__cell');
+          const cell = el('div', 'scheduler-weekform__cell');
           cell.style.gridColumn = String(d + 2);
           row.appendChild(cell);
         }
-        const lanes = el('div', 'scheduler-week__lanes');
+        const lanes = el('div', 'scheduler-weekform__lanes');
         const bars = bus ? byBus.get(bus.key) || [] : [];
         // One lane stretches its cards to the row's height; two or more stack.
         const laneCount = bars.length ? WEEK.assignLanes(bars) : 0;
@@ -2730,9 +2730,9 @@
      crowded day is seen before it is printed rather than after. */
   function weekOverflow(card) {
     const cut = [];
-    for (const lanes of card.querySelectorAll('.scheduler-week__lanes')) {
+    for (const lanes of card.querySelectorAll('.scheduler-weekform__lanes')) {
       const bottom = lanes.getBoundingClientRect().bottom + 1;
-      for (const trip of lanes.querySelectorAll('.scheduler-week__trip')) {
+      for (const trip of lanes.querySelectorAll('.scheduler-weekform__trip')) {
         if (trip.getBoundingClientRect().bottom > bottom) cut.push(trip.dataset.trip);
       }
     }
@@ -2740,10 +2740,10 @@
   }
 
   function showWeekCut(sheetEl) {
-    sheetEl.querySelector(':scope > .scheduler-week__cut')?.remove();
-    const cut = [...sheetEl.querySelectorAll(':scope > .scheduler-week')].flatMap(weekOverflow);
+    sheetEl.querySelector(':scope > .scheduler-weekform__cut')?.remove();
+    const cut = [...sheetEl.querySelectorAll(':scope > .scheduler-weekform')].flatMap(weekOverflow);
     if (!cut.length) return;
-    const box = el('div', 'rux--inline-notification rux--inline-notification--warning scheduler-week__cut');
+    const box = el('div', 'rux--inline-notification rux--inline-notification--warning scheduler-weekform__cut');
     const inner = el('div', 'rux--inline-notification__details');
     const text = el('div', 'rux--inline-notification__text-wrapper');
     text.append(el('p', 'rux--inline-notification__title', 'Some trips do not fit their row.'),

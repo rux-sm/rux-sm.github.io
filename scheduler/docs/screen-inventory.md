@@ -218,7 +218,8 @@ Three homes, and one rule for choosing.
   opens out over the toolbar on a menu's surface, the months either side fading and shrinking
   away from the one in the name's place, and shuts a moment after it rests. At rest the name
   sits at the button's start, as a field's value does; while the dial turns, after a hand or the
-  board, each month stands in the middle of its place, and settles back once it rests. The arrows step a
+  board, each month stands in the middle of its place, and settles back once it rests. A pointer
+  resting on it centres the name the same way, and its tooltip names the swipe and M with ← →. The arrows step a
   week, and T goes to today as Today does, wherever focus is not taking the keys. The compact board has no arrows, a swipe being its step, and
   Today goes to today itself; its week row is the Compact board's in the table above.
 - **A trip's file reads in its own panel left of the board,** beside the trip

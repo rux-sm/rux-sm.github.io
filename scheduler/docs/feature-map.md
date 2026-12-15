@@ -54,7 +54,7 @@ pages, opened from a driver's Trips tab, are in `../share/`.
 | Search trips | header, or ⌘K | — | `data.js` |
 | Team chat | header; Ask Rux in its head | Ask Rux needs a Claude key | `team-chat.js` |
 | Face pile | header, wide screens only | someone else on the page | `people.js`, `app.css` |
-| The week (calendar), Month | toolbar's first two buttons | — | `data.js` |
+| The week (calendar), Month | toolbar's first two buttons; Month also turns a month a swipe, or M or Y held with ←/→, its tooltip saying so | — | `data.js`, `app.css` |
 | Today, Previous week, Next week | toolbar; T, ←/→ (Shift a week) | Today is wide screens only; the arrows hide on the compact board | `data.js` |
 | To do list | toolbar; pane on the left | — | `to-do-list.js`, `to-do-rows.js` |
 | Departures | toolbar; day menu, Not ready or All | — | `departures-panel.js`, `departures.js` |

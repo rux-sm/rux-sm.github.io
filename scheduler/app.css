@@ -3476,7 +3476,9 @@ button.scheduler-row-head__num:focus { outline: none; }
    name under it does; while the dial turns, open or gliding after the
    board (data.js's `data-turning`), each stands in the middle of its
    cell, so the month passing through the slot is centred in it, and it
-   goes back to the start once the dial is shut and still. The move is
+   goes back to the start once the dial is shut and still. A pointer
+   resting on the button centres it too, where a screen has hover, so the
+   move a swipe makes shows before the swipe. The move is
    `--scheduler-dial-centre`, 0 at the start and 1 in the middle, a
    month's names translated by that share of the room its cell has left
    over, which each month measures as a container. It is Carbon's short
@@ -3537,6 +3539,9 @@ button.scheduler-row-head__num:focus { outline: none; }
     transparent calc(100% - var(--scheduler-dial-r)));
 }
 .scheduler-weekbtn:is([data-peek], [data-turning]) .scheduler-monthdial { --scheduler-dial-centre: 1; }
+@media (hover: hover) {
+  .scheduler-weekbtn[data-dial]:hover .scheduler-monthdial { --scheduler-dial-centre: 1; }
+}
 .scheduler-weekbtn[data-peek] .scheduler-monthdial {
   --scheduler-dial-l: 0px;
   --scheduler-dial-r: 0px;

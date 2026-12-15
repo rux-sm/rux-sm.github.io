@@ -4653,6 +4653,10 @@ button.scheduler-row-head__num:focus { outline: none; }
   --scheduler-tile-selected: var(--scheduler-tile-on-hover);
 }
 .scheduler-avail__name[data-on-job] > .scheduler-avail__status:not([data-duty="problem"]) { color: var(--rux-text-primary); }
+/* A DRIVER ON TIME OFF, on no trip, has their name and status in the
+   placeholder ink, so they read as away and the drivers free to send stand
+   out; their mark keeps its colour. */
+.scheduler-avail__name[data-away] > :is(.scheduler-avail__who, .scheduler-avail__status) { color: var(--rux-text-placeholder); }
 /* The status, then the worst mark, each 4px after the one before, the
    last drawn ending the line as a bar's alert ends its row. One not drawn
    takes no room, so THE NAME RUNS TO THE FIRST PART DRAWN and a tile with

@@ -821,10 +821,11 @@ expect('Logged out on a trip, with the amber mark, and nothing off one; nothing 
   [[null, null, null, null, false], ['#i-warning--alt--filled', 'Logged out', null, null, true], [null, null, null, null, true]]);
 // Time off under way is the status on no trip, and a trip under way keeps its own.
 const offNow = { start_date: dayIn(-1), end_date: dayIn(2), reason: 'personal' };
-expect('a driver on time off today says until when on the tile and in full on its label; on a trip under way the duty stands',
+expect('a driver on time off today says until when on the dimmed tile and in full on its label; on a trip under way the duty stands, undimmed',
   [tripTile({ duty: 'off', left_ms: 10 * H }, null, { id: 'd3', name: 'Ana Ruiz' }, offNow), /Time off through /.test(tripCell.querySelector('.scheduler-avail__line').getAttribute('aria-label')),
-    tripTile({ duty: 'driving', left_ms: 6 * H, wheel: true }, true, { id: 'd3', name: 'Ana Ruiz' }, offNow)],
-  [[null, `Time off to ${new Date(new Date(dayIn(2)).getTime() + 12 * H).toLocaleDateString(undefined, { weekday: 'short' })}`, null, null, false], true, [null, 'Driving', '6h', 'normal', true]]);
+    tripCell.hasAttribute('data-away'),
+    tripTile({ duty: 'driving', left_ms: 6 * H, wheel: true }, true, { id: 'd3', name: 'Ana Ruiz' }, offNow), tripCell.hasAttribute('data-away')],
+  [[null, `Time off to ${new Date(new Date(dayIn(2)).getTime() + 12 * H).toLocaleDateString(undefined, { weekday: 'short' })}`, null, null, false], true, true, [null, 'Driving', '6h', 'normal', true], false]);
 expect('time off in the tile\'s words: today on its last day, the weekday within the week, the date beyond',
   [DriverHead.offShort({ start_date: dayIn(-3), end_date: dayIn(0) }, today), /^Time off to \w{3}$/.test(DriverHead.offShort({ end_date: dayIn(3) }, today)),
     /^Time off to \w{3} \d{1,2}$/.test(DriverHead.offShort({ end_date: dayIn(20) }, today))],

@@ -114,17 +114,24 @@
   --scheduler-tile-hover: var(--rux-layer-accent-hover-01);
   --scheduler-tile-selected: var(--rux-layer-accent-active-01);
 }
-/* A DRIVER OR BUS ON THE JOB has the lighter card, the third accent layer,
-   so who and what is out reads at a glance without a colour, its hover
-   and selected that layer's hover. The Apple themes' cards already stand
-   on the accent layer, so theirs is its active step, as Rux 100's is,
-   whose third step is too near its card; Rux 100 keeps it under the
-   pointer, its hover the card's own step down. */
+/* A DRIVER OR BUS ON THE JOB has the lighter card, one accent step above
+   its card, so who and what is out reads at a glance without a colour and
+   the board stays calm, its hover and selected that step's hover. Where
+   that step is too near the card to read, the card takes the nearest one
+   that does: Ant's and Pixel's third accent layer, and the Apple themes'
+   and Rux 100's active step, Rux 100 keeping it under the pointer. */
 [data-theme] {
+  --scheduler-tile-on: var(--rux-layer-accent-02);
+  --scheduler-tile-on-hover: var(--rux-layer-accent-hover-02);
+}
+:is([data-theme="ant-dark"], [data-theme="pixel-dark"]) {
   --scheduler-tile-on: var(--rux-layer-accent-03);
   --scheduler-tile-on-hover: var(--rux-layer-accent-hover-03);
 }
-[data-theme^="apple-"] { --scheduler-tile-on: var(--rux-layer-accent-active-03); }
+[data-theme^="apple-"] {
+  --scheduler-tile-on: var(--rux-layer-accent-active-03);
+  --scheduler-tile-on-hover: var(--rux-layer-accent-hover-03);
+}
 [data-theme="rux-100"] {
   --scheduler-tile-on: var(--rux-layer-accent-active-03);
   --scheduler-tile-on-hover: var(--rux-layer-accent-active-03);

@@ -15,7 +15,8 @@
      Where a red mark says they cannot drive its few words stand instead,
      in red: "Medical expired", "In bus 133", "Over hours", "Out of
      hours", "Wrong hours rules". A
-     driver on no trip and on time off today has "Time off to Thu", and
+     driver on no trip and on time off today has "Time off to Thu", the
+     whole tile dimmed, and
      one Samsara has not logged in "Logged out". Off the job it is drawn
      only when it warns, a red mark's words, time off or the time left
      low, so an idle driver's tile is their name alone. app.css sets it as a
@@ -246,6 +247,8 @@
        words, time off, or the time left running low. */
     const onJob = !!trip || ['driving', 'on', 'yard'].includes(live?.duty);
     cell.toggleAttribute('data-on-job', onJob);
+    // Time off on no trip dims the tile, since the driver cannot be sent.
+    cell.toggleAttribute('data-away', !!away && !trip);
     const status = cell.querySelector('.scheduler-avail__status');
     const red = shown?.tone === 'error' ? shown.short : null;
     const low = state.tone === 'warning' && state.left != null && !state.bare;

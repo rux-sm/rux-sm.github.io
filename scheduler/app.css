@@ -301,15 +301,6 @@
    Unassigned row would still take a slot in the grid without this. */
 .scheduler-row[hidden] { display: none; }
 
-/* A TRIP THAT RUNS IN FROM THE LEFT, on any board: one that began before the
-   first day on screen, which data.js marks `data-lead`, keeps its words at
-   the days' left edge, as far as the trip's last day, so a long bar never
-   shows its colour alone. */
-.scheduler-bar[data-lead] > .scheduler-bar__row {
-  position: sticky;
-  inset-inline-start: calc(var(--scheduler-head-w) + var(--scheduler-gap-clear) + var(--scheduler-bar-pad-inline));
-}
-
 /* THE CANCELLED TRIPS' BAND heads their section across the board: its
    name, how many are in the days on screen, and the button that hides the
    row, the toolbar's Cancelled pressed again. Its words stand at the
@@ -4970,12 +4961,6 @@ button.scheduler-row-head__num:focus { outline: none; }
    does, and only a one-day trip's long name is cut, which its sheet gives
    whole. */
 .scheduler-page[data-board="compact"] .scheduler-bar > .scheduler-bar__dest { max-inline-size: none; }
-/* A trip that runs in from the left keeps its destination to a day, as on
-   the Mac's board, so the row is narrower than the bar and can stand at the
-   days' edge. */
-.scheduler-page[data-board="compact"] .scheduler-bar[data-lead] > .scheduler-bar__dest {
-  max-inline-size: calc(var(--scheduler-live-day) - var(--scheduler-gap) - var(--scheduler-gap-clear) - 2 * var(--scheduler-bar-pad-inline));
-}
 /* Its times stand on a line of their own under the destination, which
    wraps to hold them. */
 .scheduler-page[data-board="compact"] .scheduler-bar > .scheduler-bar__dest {

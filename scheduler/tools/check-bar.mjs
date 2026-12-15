@@ -538,13 +538,13 @@ expect('each light', ['At highway speed', 'At a crawl', 'Idling', 'Resting', 'En
   ['run', 'run', 'idle', 'idle', 'off', 'scan']);
 const row = b => b.querySelector('.scheduler-road__times');
 const say = b => { const x = row(b).querySelector(':scope > .scheduler-road__say'); return x ? [x.classes().find(c => c.startsWith('scheduler-road__say--'))?.slice(21), x.textContent] : null; };
-expect('the times lead the bar as its band, above the destination and the rows that stay',
+expect('the times stand on the time row\'s line, so the rows keep a planned bar\'s order',
   lit('At highway speed').children.map(c => c.classes().find(x => /__(dest|client|contact|time|update|drivers)$|road__times$/.test(x))).filter(Boolean),
-  ['scheduler-road__times', 'scheduler-bar__dest', 'scheduler-bar__client', 'scheduler-bar__contact', 'scheduler-bar__time', 'scheduler-bar__update', 'scheduler-bar__drivers']);
-expect('a bus stands on the track, and the band is amber only when late and dark with no signal',
+  ['scheduler-bar__dest', 'scheduler-bar__client', 'scheduler-bar__contact', 'scheduler-road__times', 'scheduler-bar__time', 'scheduler-bar__update', 'scheduler-bar__drivers']);
+expect('no bus stands on the track, and the row is late only when late and quiet with no signal',
   [has(row(lit('At highway speed')), '.scheduler-road__track > .scheduler-road__bus'), row(lit('At highway speed')).hasAttribute('data-late'),
     row(lit('No signal')).hasAttribute('data-quiet'), row(lit('At highway speed')).hasAttribute('data-quiet')],
-  [true, false, true, false]);
+  [false, false, true, false]);
 expect('the times: out and back either end of a track filled as far as the trip has gone',
   [row(lit('At highway speed')).querySelectorAll('.scheduler-road__when').length, /^\d+(\.\d)?%$/.test(row(lit('At highway speed')).querySelector('.scheduler-road__track')?.style.getPropertyValue('--scheduler-done') ?? '')],
   [2, true]);

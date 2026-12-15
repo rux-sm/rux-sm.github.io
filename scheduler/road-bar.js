@@ -5,13 +5,12 @@
    customer, and the rows under them say what Samsara says, laid out for the
    narrowest bar, a one-day trip on the board's 10rem day, and kept to one
    day's width on a longer bar, in today's column, every row moving there
-   but the times, whose band and track run the bar's whole length on the
-   Mac's board, so the bus on it stands on the day it has got to.
-   - The times, in the time row's place, as a band across the bar's top,
-     green, amber when the bus is late back, the bar's darker step with No
-     signal and how long: out and back either end of a track filled to now, with a bus on
-     it where the trip has got to. Its tooltip says what
-     Samsara says of the bus and its drivers, each warning in a sentence.
+   but the times, which run the bar's whole length on the Mac's board as a
+   planned bar's do. Its rows stand in a planned bar's order.
+   - The times, on the time row's line and in its look: out and back either
+     end of a track filled to now, the return amber when the bus is late
+     back, or No signal and how long. Its tooltip says what Samsara says of
+     the bus and its drivers, each warning in a sentence.
    - live-trip.js's warnings, Late to spot among them, on the alert tag
      at the destination row's end, in its colour, as the trip's other
      problems are, and in the Alerts tip it opens.
@@ -24,10 +23,10 @@
      co-driver in another of the buses they ride says it in the row's ink.
      A driver at the wheel the bar does not name joins the end of the row,
      saying so in red.
-   The band is the bar's one mark of being out: it wears no edge, border or
-   light of its own, how the bus is doing being the bus column's, and a
-   problem's words in the times row. With the time row off the board the
-   times go too; app.css does that from the view's toggles.
+   The bar wears no band, edge, border or light of its own: how the bus is
+   doing is the bus column's, and a problem's words the times row's. With
+   the time row off the board the times go too; app.css does that from the
+   view's toggles.
 
    `draw(bar, bus, live)` draws it on a bar bar.js drew, or takes it off
    with no `bus`. `bus` is one bus of samsara-now's answer, and `live` what
@@ -333,23 +332,24 @@
     return mark;
   }
 
-  /* THE TIMES ROW, in the time row's place as the band across the bar's
-     top, app.css's, `data-late` amber and `data-quiet` dark: when the leg left the yard
+  /* THE TIMES ROW, in the time row's place, which bar.js's row gives up
+     while the bus is out, `data-late` when late and `data-quiet` with no
+     signal: when the leg left the yard
      and when it is due back, with its next-day mark, at either end of a
      track filled as far as the time between them has gone, carrying the
      stops' ticks. A bus running late back
      says so in amber: when it is now expected, in place of the planned
      return, while it is heading for the yard, or else, once the planned
      return has passed, the planned return itself, with how long past it on
-     its tooltip, so lateness takes no room on the row. A bus stands on the
-     track where its fill ends. A problem takes the row instead, its words
-     in its colour. */
+     its tooltip, so lateness takes no room on the row. A problem takes the
+     row instead, its words in its colour. */
   function times(bar, bus, next, said, at) {
     let row = bar.querySelector(':scope > .scheduler-road__times');
     if (!bus) { row?.remove(); return; }
     if (!row) {
       row = el('div', 'scheduler-bar__row scheduler-road__times');
-      bar.prepend(row);
+      // On the time row's line, so the bar's rows keep their order while it is out.
+      bar.insertBefore(row, bar.querySelector(':scope > :is(.scheduler-bar__time, .scheduler-bar__update, .scheduler-bar__drivers)'));
     }
     row.title = tipOf(bar, bus, next, said, at);
     const say = sayOf(bus);
@@ -382,12 +382,6 @@
         dot.style.setProperty('--scheduler-at', `${Math.round(at * 10) / 10}%`);
         dot.classList.toggle('scheduler-bar__stop--ahead', !drawn.dataset.stops.split(' ').every(k => reached.has(k)));
         track.append(dot);
-      }
-      // The bus only where the track can say how far it has got, with both times.
-      if (back > out) {
-        const ride = el('span', 'scheduler-road__bus');
-        ride.append(svgUse('#m-directions_bus', '16', '0 0 16 16'));
-        track.append(ride);
       }
       parts.push(track);
     }

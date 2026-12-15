@@ -6,7 +6,7 @@ type: plan
 
 ## Goal
 
-The Library's Controllers section, under the covers in Row, shows each
+The controller panel, at the foot of the Library's consoles, shows each
 console's own controller drawn face on, centred and with no backdrop, a
 press filling the very button it is there. The NES has its drawing; the
 other fourteen consoles in `games/pads.js`'s `ORIGINALS` still show their

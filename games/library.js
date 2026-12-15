@@ -36,8 +36,8 @@
    Play, the one way a game starts, lifts its cover into its tile as it
    starts. A cover dragged onto its console
    plays too, and a word under the pointer says what letting go will do. A
-   controller moves the focus through four areas, the consoles, the wall,
-   the game's pane and the bar, A to press, B to go back and Start to play,
+   controller moves the focus through three areas, the consoles, the wall
+   and the game's pane, A to press, B to go back and Start to play,
    a bumper to the next area, a trigger to the next console and the right
    stick to scroll;
    the arrow keys and Enter do the same. Show, over the wall, chooses which of the console's games
@@ -479,8 +479,8 @@
   // which starts the consoles at 280px and the game at 320px; a double-click on the
   // handle gives that back at once. A window made narrower holds a dragged
   // width to what it has room for, and gives it back as it widens. The
-  // widths are set on the whole Library, so the bar's Controllers opens as
-  // wide as the game's pane.
+  // widths are set on the whole Library, so the game's pane keeps its width
+  // through its views.
   const body = $('games-picker').closest('.games-body');
   const paneWidths = {};
   const paneOf = side => $(side === 'left' ? 'games-picker' : 'games-game');
@@ -575,7 +575,7 @@
       art.append(veil);
     }
     b.append(art);
-    b.addEventListener('click', () => (helper ? pick(g) : openGame(g, b)));
+    b.addEventListener('click', () => { if (!helper) { openGame(g, b); return; } pick(g); openPane(); });
     b.addEventListener('contextmenu', e => { if (!helper) return; e.preventDefault(); pick(g); openGameMenu(g, b); });
     li.append(b);
     return li;
@@ -1030,8 +1030,8 @@
   // it, and each fetched again only when the game changes, staying as
   // it was until the next game's has loaded; under them its name in words
   // over who made it. When it was last played, its
-  // genre, players, year and version are in About this game. Its bar at the window's foot has its logo again in a
-  // square, its name over who made it, the one next move and its save.
+  // genre, players, year and version are in About this game; under the
+  // picture is Play, the one next move.
   const playedOf = g => {
     if (!playedAt(g)) return 'Not played yet';
     const day = d => new Date(d).toDateString();
@@ -1062,10 +1062,9 @@
     next.addEventListener('load', () => { if (game === g && !next.isConnected) settle(place, next); }, { once: true });
   }
   // The chosen game's logo under its name in words, so it is named for
-  // nothing, and again in the bar's square; a game with no logo has its
-  // picture alone and no square. On a dark theme, one whose words are
-  // lighter than its fill, the logo's black is drawn white, and both are
-  // drawn again when the theme changes. A logo is a name, so when the game
+  // nothing; a game with no logo has its picture alone. On a dark theme,
+  // one whose words are lighter than its fill, the logo's black is drawn
+  // white, and drawn again when the theme changes. A logo is a name, so when the game
   // changes the last one's fades out at once on Carbon's fast-02 productive
   // exit, or goes at once where motion is reduced, and its place stands empty
   // at its size until the new one loads, where the fan art behind stays until
@@ -1079,15 +1078,14 @@
     const colourOf = value => { probe.style.color = value; return (getComputedStyle(probe).color.match(/[\d.]+/g) ?? [0, 0, 0]).slice(0, 3).map(Number); };
     const dark = lightOf(colourOf('var(--rux-text-primary)')) > lightOf(colourOf('var(--rux-layer-01)'));
     probe.remove();
-    for (const place of [$('games-chosen-logo'), $('games-foot-logo')]) {
-      if (changed) {
-        for (const old of place.querySelectorAll('img')) {
-          if (calm()) old.style.opacity = '0';
-          else old.animate({ opacity: 0 }, { duration: 110, easing: 'cubic-bezier(0.2, 0, 1, 0.9)', fill: 'forwards' });
-        }
+    const place = $('games-chosen-logo');
+    if (changed) {
+      for (const old of place.querySelectorAll('img')) {
+        if (calm()) old.style.opacity = '0';
+        else old.animate({ opacity: 0 }, { duration: 110, easing: 'cubic-bezier(0.2, 0, 1, 0.9)', fill: 'forwards' });
       }
-      showWhenLoaded(g, place, none => Object.assign(R.logo(g, none, dark), { alt: '' }), () => settle(place));
     }
+    showWhenLoaded(g, place, none => Object.assign(R.logo(g, none, dark), { alt: '' }), () => settle(place));
   }
   new MutationObserver(() => drawLogos()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   // A picture or clip for the game's picture, marked to be drawn with
@@ -1117,7 +1115,7 @@
   }
   // Each game's facts and description by its key, as the scan looked them up,
   // read once after the page shows; until they are, the Library is marked
-  // as reading, and About and the bar keep their loading shapes.
+  // as reading, and About keeps its loading shapes.
   let info = new Map();
   let infoRead = false;
   // The game the page opened on, whose About skeleton.js shapes the next load's by.
@@ -1133,7 +1131,6 @@
       drawLogos(true);
       renderManual(g);
       $('games-chosen-name').textContent = $('games-chosen-name').title = nameOf(g);
-      $('games-foot-name').textContent = $('games-foot-name').title = nameOf(g);
     }
     writeFacts();
     // Favorite, the owner's mark beside the game's name, its star filled
@@ -1208,17 +1205,13 @@
   still.addEventListener('change', waitClip);
 
   // THE GAME'S PANE always shows where the three panes stand side by side,
-  // from 65.25rem. In a narrower window it is hidden until the game in the
-  // bar is pressed, as Spotify's playing song opens its view, and then
-  // stands over the wall's right side until pressed again; there the game
-  // in the bar is a button, and elsewhere it is only the game. A question
-  // in the strip shows the pane until it is answered, since its answers are
-  // there; while the pane is hidden, what a move says stands under the
-  // game's name in the bar.
+  // from 65.25rem. In a narrower window it is hidden until a game is
+  // chosen, and then stands over the wall's right side until its ✕ closes
+  // it. A question in the strip shows the pane until it is answered, since
+  // its answers are there.
   const roomy = window.matchMedia('(min-width: 65.25rem)');
   let paneOver = false;
   let asking = false;
-  let barSaid = '';
   // THE PANE'S VIEW, as Spotify's Queue takes its pane: Saves stands in
   // the game's place, shown by its button under the game's logo and closed
   // by its ✕. A view open shows the pane wherever it was hidden, and the
@@ -1242,19 +1235,20 @@
   function showPane() {
     const shown = paneShown();
     $('games-library').classList.toggle('games-library--no-game', !shown);
-    const b = $('games-pane');
-    b.disabled = roomy.matches;
-    b.setAttribute('aria-expanded', String(shown));
-    b.title = roomy.matches ? '' : shown ? "Hide the game's pane" : "Show the game's pane";
     holdPanes();
     for (const h of handles) h.sync();
     waitClip();
     writeFacts();
   }
-  $('games-pane').addEventListener('click', () => {
-    if (roomy.matches) return;
-    paneOver = !paneShown();
+  function openPane() {
+    if (roomy.matches || paneOver) return;
+    paneOver = true;
+    showPane();
+  }
+  $('games-game-close').addEventListener('click', () => {
+    paneOver = false;
     showView(null);
+    land(AREAS[1].own());
   });
   roomy.addEventListener('change', () => { paneOver = false; showPane(); });
   showPane();
@@ -1286,7 +1280,7 @@
   // stopped, with why in Carbon's inline notification and the answers in the
   // footer. Once the game runs every row is ticked for a moment and the
   // modal closes itself. Closed while Play goes on, Play's inline loading
-  // stands in the bar in the button's place and says the step under way.
+  // stands in the game's pane in the button's place and says the step under way.
   // `launch` is the game starting: its key, name and emulator, the step at,
   // how that step stands ('going', 'ask', 'failed' or 'done'), the words
   // that stopped it, a notice's kind and the answers.
@@ -1305,7 +1299,7 @@
     return how === 'done' ? step.done(at.emulator) : how === 'going' ? `${step.going(at.emulator)}…` : step.going(at.emulator);
   }
   function renderStart() {
-    // The bar, while the modal is closed or behind it.
+    // The pane, while the modal is closed or behind it.
     const at = launch && launch.key === keyOf(game) ? launch : null;
     $('games-chosen-go').hidden = Boolean(at);
     $('games-chosen-starting').hidden = !at;
@@ -1412,7 +1406,7 @@
     renderGo();
     launchEnds = setTimeout(() => window.Rux.modal.close('games-start-modal'), ms);
   }
-  // Closing the modal while Play goes on leaves the bar's loading; closing it
+  // Closing the modal while Play goes on leaves the pane's loading; closing it
   // once Play has asked or stopped ends it, and a wait on rux with it.
   $('games-start-modal').addEventListener('rux:modal-closed', () => {
     clearTimeout(launchEnds);
@@ -1580,16 +1574,15 @@
     const last = saves.filter(s => s.system === g.system && s.game === g.title).map(s => s.saved_at ?? '').sort().at(-1);
     return last ? `Saved ${R.date(last)}` : `Save kept in ${emulatorOf(g.system)}`;
   };
-  // UNDER THE CHOSEN GAME'S NAME: in its pane who made it; in the bar what
-  // a move is saying while the pane is hidden, else what stands in the way
-  // of its move, that Download sets its console up too or why a download
-  // failed, else who made it.
+  // UNDER PLAY: what stands in the way of its move, that Download sets its
+  // console up too or why a download failed.
   function writeFacts() {
     if (!game) return;
     const inWay = stateOf(game.system) === 'away' && !isHere(game) ? `Download sets up the ${R.systemName(game.system)} too`
       : stands(game).state === 'failed' ? stands(game).error : '';
     const { facts, description } = info.get(keyOf(game)) ?? {};
-    $('games-foot-by').textContent = $('games-foot-by').title = (paneShown() ? '' : barSaid) || inWay || (facts?.developer ?? '');
+    $('games-go-note').textContent = inWay;
+    $('games-go-note').hidden = !inWay;
     // ABOUT, in the game's pane: when it was last played and for how long
     // in all, how many saves it has, its version, genre, year and players, a
     // line each and only those there is something to say of, so a game never
@@ -2210,62 +2203,6 @@
     line.append(icon, text);
     return line;
   }
-  // A player's seat in the bar: the picture of the controller the game is
-  // played with over its number and `sub`, its status or how to join; one
-  // with a controller is a button opening its map. Where there is no
-  // picture, or it does not load, the plain gamepad icon stands in its place.
-  function padSeat(player, kind, sub, pic, open = null) {
-    const li = el('li', `games-seat games-seat--${kind}`);
-    const box = open ? el('button', 'games-seat__box') : el('span', 'games-seat__box');
-    if (open) { box.type = 'button'; box.addEventListener('click', open); }
-    const plain = () => {
-      const icon = iconOf('#i-game--console');
-      icon.setAttribute('class', 'games-seat__icon');
-      return icon;
-    };
-    let mark = plain();
-    if (pic) {
-      mark = el('img', 'games-seat__pic');
-      Object.assign(mark, { src: pic, alt: '', decoding: 'async' });
-      mark.addEventListener('error', () => mark.replaceWith(plain()));
-    }
-    const words = el('span', 'games-seat__words');
-    const status = typeof sub === 'string' ? el('span', null, sub) : sub;
-    status.classList.add('games-seat__status');
-    const number = el('span', 'games-seat__player');
-    number.append(el('span', 'games-seat__word', 'Player '), String(player));
-    words.append(number, status);
-    box.append(mark, words);
-    li.append(box);
-    return li;
-  }
-  // The seats no controller holds, as one place after the held ones: a light
-  // for each player the console has, on for a held seat, the next one to join
-  // breathing; with no controller on at all, the console's controller beside
-  // Turn on a controller. Null when every seat is held.
-  function padWait(lights, pic) {
-    const next = lights.indexOf(false);
-    if (next < 0) return null;
-    const li = el('li', 'games-seat games-seat--wait');
-    const words = `Turn on a controller${lights.some(Boolean) ? ` to join as player ${next + 1}` : ''}`;
-    li.title = words;
-    const box = el('button', 'games-seat__wait');
-    box.type = 'button';
-    box.addEventListener('click', () => showView(view === 'games-pads' ? null : 'games-pads'));
-    if (!lights.some(Boolean) && pic) {
-      const art = el('img', 'games-seat__pic');
-      Object.assign(art, { src: pic, alt: '', decoding: 'async' });
-      art.addEventListener('error', () => art.remove());
-      box.append(art);
-    }
-    box.append(el('span', lights.some(Boolean) ? 'rux--visually-hidden' : 'games-seat__ask', words));
-    const row = el('span', 'games-lights');
-    row.setAttribute('aria-hidden', 'true');
-    row.append(...lights.map((on, i) => el('span', `games-light${on ? ' games-light--on' : i === next ? ' games-light--next' : ''}`)));
-    box.append(row);
-    li.append(box);
-    return li;
-  }
   // What the chosen console's emulator has for a controller handed
   // `player`, at its place among the connected controllers, and what to
   // say: [kind, words, the emulator's player]. In an emulator that counts
@@ -2381,51 +2318,15 @@
   // are chosen quickly, draws nothing.
   let padTurn = 0;
   async function renderPad() {
-    // Seats need the helper, which reads each emulator's controllers.
-    if (!helper) { $('games-seats').replaceChildren(); return; }
+    // The panel needs the helper, which reads each emulator's controllers.
+    if (!helper) { padNow = null; renderPlayers(); return; }
     const turn = ++padTurn;
     const system = R.pads.modeOf(game?.system ?? chosen, game);
     if (!system) return;
-    const pic = padPicture(system);
-    // Chrome knows a controller at once, and the helper only once it has read
-    // the emulators' controller library, which takes seconds: so a controller
-    // takes a seat straight away, Checking, until its place and status are known.
-    const seats = $('games-seats');
-    const now = padsNow().length;
-    if (!seats.children.length || now !== seats.querySelectorAll('.games-seat--held').length) {
-      const count = Math.max(Number(seats.dataset.most) || SLOTS, now);
-      const lights = Array.from({ length: count }, (_, i) => i < now);
-      seats.replaceChildren(...lights.filter(Boolean).map((_, i) => padSeat(i + 1, 'held', 'Checking…', pic)), ...[padWait(lights, pic)].filter(Boolean));
-    }
     const { held, most } = await padBoxes(system);
     if (turn !== padTurn) return;
-    // A seat in the bar for each controller playing, in the players' order,
-    // which opens its map, where Set up fixes it; then the lights of every
-    // player the console has, saying who joins next.
-    const places = held.slice(0, most);
-    seats.dataset.most = String(most);
-    seats.replaceChildren(...places.flatMap((h, i) => {
-      const player = i + 1;
-      if (!h) return [];
-      // The seat says Ready or Fix, and its words under the pointer say whose
-      // controller it is and why it needs a fix.
-      const li = padSeat(player, 'held', padsNew.has(h.pad.id) && !h.status.fix ? padIndicator('info', 'New') : padIndicator(h.status.kind, h.status.fix ? 'Fix' : h.status.words), pic, () => openPadMap(h.pad, system, h.read, h.pad.place));
-      li.title = [h.name, h.status.words, h.status.why].filter(Boolean).join(': ') + (batteryOf(h.pad) ? `. ${batteryOf(h.pad)}` : '');
-      li.dataset.pad = String(h.pad.index);
-      // A battery under a fifth, and not charging, shows beside the seat's words.
-      if (h.pad.found?.battery < 20 && !h.pad.found.charging) {
-        const low = iconOf('#i-battery--low');
-        low.setAttribute('class', 'games-seat__battery');
-        low.removeAttribute('aria-hidden');
-        low.setAttribute('role', 'img');
-        low.setAttribute('aria-label', batteryOf(h.pad));
-        li.querySelector('.games-seat__box').append(low);
-      }
-      return li;
-    }), ...[padWait(places.map(Boolean), pic)].filter(Boolean));
-    watchPresses();
     if (view === 'games-pads') fillPads();
-    padNow = { system, places, consoleName: padConsoleName(system) };
+    padNow = { system, places: held.slice(0, most), consoleName: padConsoleName(system) };
     renderPlayers();
   }
   // Fix it: each [player, box] set up now in the console's emulator, and the
@@ -2443,57 +2344,14 @@
     say(fixes.length > 1 ? 'Fixed.' : `The ${fixes[0][1].name} is ready as player ${fixes[0][0]}.`);
     return true;
   }
-  // A press on a controller lights its box for a moment, so rux can see
-  // which controller is which. Read once a frame while any is connected.
-  let pressFrame = 0;
-  const pressWas = [];
-  function watchPresses() {
-    if (pressFrame) return;
-    const look = () => {
-      const now = [...(navigator.getGamepads?.() ?? [])];
-      if (!now.some(Boolean)) { pressFrame = 0; return; }
-      now.forEach((gp, i) => {
-        const on = Boolean(gp?.buttons.some(b => b.pressed));
-        if (on && !pressWas[i]) flashSlot(gp.index);
-        pressWas[i] = on;
-      });
-      pressFrame = requestAnimationFrame(look);
-    };
-    pressFrame = requestAnimationFrame(look);
-  }
-  const flashing = new Map();
-  function flashSlot(index) {
-    const li = $('games-seats').querySelector(`[data-pad="${index}"]`);
-    if (!li) return;
-    li.classList.add('games-seat--lit');
-    clearTimeout(flashing.get(index));
-    flashing.set(index, setTimeout(() => li.classList.remove('games-seat--lit'), 700));
-  }
-  // THE WALL'S VIEW: Grid, the wall of covers, or Row, one line of them with
-  // the players' controllers under it, kept in this browser.
-  const VIEWED = 'emu-wall';
-  let row = false;
-  try { row = localStorage.getItem(VIEWED) === 'row'; } catch { /* Grid, until the page closes */ }
-  function showRow(on) {
-    row = on;
-    $('games-wall').classList.toggle('games-games--row', on);
-    const pick = $('games-wall-view');
-    window.Rux.contentSwitcher?.select(pick, pick.querySelector(`[data-wall="${on ? 'row' : 'grid'}"]`), { focus: false, silent: true });
-    renderPlayers();
-    if (on && game) coverOf(game)?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
-  }
-  $('games-wall-view').addEventListener('rux:content-switcher-selected', e => {
-    showRow(e.detail.option.dataset.wall === 'row');
-    try { localStorage.setItem(VIEWED, row ? 'row' : 'grid'); } catch { /* it lasts until the page closes */ }
-  });
-
-  // THE PLAYERS, under the row: a panel for each controller playing, the
-  // console's own controller in it lit by each press, as the game will take
-  // it, and what that press is there. Test sets the controller in hand beside
-  // it, lit by each raw press before any emulator's mapping, so a button
-  // Games does not read stays dark, and says what was read. renderPad hands
-  // over the boxes it reads, so the emulators are read once for both.
-  let padNow = null, testing = false, playersTurn = 0;
+  // THE CONTROLLER PANEL, at the consoles' foot: the player who pressed
+  // last as a card, the controller in hand over the console's own, both lit
+  // by each press, and what that press is on the console; the other players
+  // a line each, Player, its controller and Ready or Fix; then the next seat,
+  // its lights and how one joins, which opens the Controllers view. A card
+  // or a line opens its controller's map, where Set up fixes it. renderPad
+  // hands over the boxes it reads, so the emulators are read once for both.
+  let padNow = null, playersTurn = 0, front = null;
   // Each drawing in brand/controllers/, fetched once.
   const drawings = new Map();
   const drawing = name => {
@@ -2521,73 +2379,102 @@
   const mapOf = h => (h.state?.[0] === 'ok' ? h.state[2].map : {});
   async function renderPlayers() {
     const box = $('games-players');
-    box.hidden = !(row && helper && padNow);
+    box.hidden = !padNow;
     if (box.hidden) return;
     const turn = ++playersTurn;
     const { system, places, consoleName } = padNow;
-    $('games-players-test').setAttribute('aria-pressed', String(testing));
-    $('games-players-sub').textContent = testing ? `Each press as Games reads it, and the ${consoleName}'s button it becomes` : `Playing as the ${consoleName}`;
-    const panels = [];
+    const held = places.filter(Boolean);
+    const lead = held.find(h => h.pad.index === front) ?? held[0];
+    const known = await padInfoNow();
+    const rows = [];
     for (const [i, h] of places.entries()) {
       if (!h) continue;
-      const li = el('li', 'games-player');
+      const li = el('li', h === lead ? 'games-player' : 'games-player games-player--line');
       li.dataset.pad = String(h.pad.index);
       li.dataset.player = String(i + 1);
-      li.dataset.model = R.pads.modelOf(h.pad, (await padInfoNow()).get(h.pad.id)?.details) ?? '';
-      const top = el('div', 'games-player__top');
-      top.append(el('span', 'games-player__who', `Player ${i + 1}`), el('span', 'games-player__name', h.name), padIndicator(h.status.kind, h.status.fix ? 'Fix' : h.status.words));
-      const own = await consoleArt(system);
-      own.classList.add('games-player__console');
-      let art = own;
-      if (testing) {
-        art = el('div', 'games-player__pair');
+      li.dataset.model = R.pads.modelOf(h.pad, known.get(h.pad.id)?.details) ?? '';
+      // Its top is a button opening the map: Player, the controller's name,
+      // and Ready, Fix or New, with a battery under a fifth, not charging.
+      const open = el('button', 'games-player__top');
+      open.type = 'button';
+      open.title = [h.name, h.status.words, h.status.why].filter(Boolean).join(': ') + (batteryOf(h.pad) ? `. ${batteryOf(h.pad)}` : '');
+      open.addEventListener('click', () => openPadMap(h.pad, system, h.read, h.pad.place));
+      open.append(el('span', 'games-player__who', `Player ${i + 1}`), el('span', 'games-player__name', h.name),
+        padsNew.has(h.pad.id) && !h.status.fix ? padIndicator('info', 'New') : padIndicator(h.status.kind, h.status.fix ? 'Fix' : h.status.words));
+      if (h.pad.found?.battery < 20 && !h.pad.found.charging) {
+        const low = iconOf('#i-battery--low');
+        low.setAttribute('class', 'games-player__battery');
+        low.removeAttribute('aria-hidden');
+        low.setAttribute('role', 'img');
+        low.setAttribute('aria-label', batteryOf(h.pad));
+        open.append(low);
+      }
+      li.append(open);
+      if (h === lead) {
         const hand = await handArt(h, mapOf(h), system);
         hand.classList.add('games-player__hand');
-        const side = (inner, words) => { const f = el('figure', 'games-player__side'); f.append(inner, el('figcaption', 'games-player__caption', words)); return f; };
-        const to = el('span', 'games-player__to', '→');
-        to.setAttribute('aria-hidden', 'true');
-        art.append(side(hand, 'In hand'), to, side(own, `As the ${consoleName}`));
+        const own = await consoleArt(system);
+        own.classList.add('games-player__console');
+        const side = (art, words) => { const f = el('figure', 'games-player__side'); f.append(art, el('figcaption', 'games-player__caption', words)); return f; };
+        li.append(side(hand, 'In hand'), side(own, `As the ${consoleName}`), el('p', 'games-player__said', 'Press a button on your controller.'));
+        li.addEventListener('click', e => { if (!e.target.closest('button')) open.click(); });
       }
-      li.append(top, art, el('p', 'games-player__said', 'Press a button on your controller.'));
-      panels.push(li);
+      rows.push(li);
     }
-    // The next seat, while the console has one free and Test is off.
+    // The next seat, while the console has one free: a light for each
+    // player, on for a held seat, the next to join breathing.
     const free = places.findIndex(h => !h);
-    if (!testing && free >= 0) {
+    if (free >= 0) {
       const li = el('li', 'games-player games-player--wait');
-      const top = el('div', 'games-player__top');
-      top.append(el('span', 'games-player__who', `Player ${free + 1}`));
-      li.append(top, await consoleArt(system), el('p', 'games-player__said', `Turn on a controller to join as player ${free + 1}`));
-      panels.push(li);
+      const join = el('button', 'games-player__top');
+      join.type = 'button';
+      join.addEventListener('click', () => showView(view === 'games-pads' ? null : 'games-pads'));
+      const lights = el('span', 'games-lights');
+      lights.setAttribute('aria-hidden', 'true');
+      lights.append(...places.map((h, i) => el('span', `games-light${h ? ' games-light--on' : i === free ? ' games-light--next' : ''}`)));
+      const words = held.length ? `Turn on a controller to join as player ${free + 1}` : 'Turn on a controller';
+      join.title = words;
+      join.append(el('span', 'games-player__name', words), lights);
+      li.append(join);
+      rows.push(li);
     }
     if (turn !== playersTurn) return;
-    $('games-players-list').replaceChildren(...panels);
+    $('games-players-list').replaceChildren(...rows);
     playersWas.clear();
     watchPlayers();
   }
-  $('games-players-test').addEventListener('click', () => { testing = !testing; renderPlayers(); });
-  // Each press lights the panel of the controller it came from, read once a
-  // frame while the panels show and a controller is connected.
+  // Each press lights the card of the controller it came from, read once a
+  // frame while the panel shows and a controller is connected; a press on
+  // another player's controller makes its card the one shown.
   let playersFrame = 0;
   const playersWas = new Map();
+  const pressedWas = [];
   const DIRECTIONS = ['up', 'down', 'left', 'right'];
   function watchPlayers() {
     if (playersFrame) return;
     const look = () => {
       const pads = navigator.getGamepads?.() ?? [];
       if ($('games-players').hidden || ![...pads].some(Boolean)) { playersFrame = 0; return; }
-      for (const li of $('games-players-list').querySelectorAll('.games-player[data-pad]')) lightPlayer(li, pads[Number(li.dataset.pad)]);
+      for (const gp of pads) {
+        if (!gp) continue;
+        const on = gp.buttons.some(b => b.pressed);
+        if (on && !pressedWas[gp.index] && gp.index !== front && $('games-players-list').querySelector(`.games-player--line[data-pad="${gp.index}"]`)) {
+          front = gp.index;
+          renderPlayers();
+        }
+        pressedWas[gp.index] = on;
+      }
+      for (const li of $('games-players-list').querySelectorAll('.games-player:not(.games-player--line)[data-pad]')) lightPlayer(li, pads[Number(li.dataset.pad)]);
       playersFrame = requestAnimationFrame(look);
     };
     playersFrame = requestAnimationFrame(look);
   }
-  const stickWords = ([x, y]) => `${x.toFixed(2)}, ${y.toFixed(2)}`.replace(/-/g, '−');
   function lightPlayer(li, gp) {
     const { system, places, consoleName } = padNow;
     const h = places[Number(li.dataset.player) - 1];
     if (!h) return;
     const { down, sticks } = R.pads.held(gp);
-    const key = `${down.join()}|${testing ? sticks.ls.concat(sticks.rs).map(v => v.toFixed(2)).join() : ''}`;
+    const key = `${down.join()}|${sticks.ls.concat(sticks.rs).map(v => v.toFixed(2)).join()}`;
     const was = playersWas.get(li);
     if (was?.key === key) return;
     const before = was?.down ?? [];
@@ -2627,22 +2514,16 @@
         n.classList.toggle('is-down', c === 'dpad' ? down.some(d => DIRECTIONS.includes(d)) : down.includes(c));
       }
     }
-    // What the press is: on the console, or in Test what was read and what it became.
+    // What the press is on the console.
     const model = R.pads.MODELS[li.dataset.model];
     const named = { ...R.pads.PRINTED[h.pad.family], ...(model?.printed ?? {}), up: 'D-pad up', down: 'D-pad down', left: 'D-pad left', right: 'D-pad right', ls: 'left stick', rs: 'right stick' };
     const said = li.querySelector('.games-player__said');
-    if (testing) {
-      const read = down.map(c => (c === 'ls' || c === 'rs' ? `${named[c]} ${stickWords(sticks[c])}` : named[c] ?? c));
-      if (read.length) said.textContent = `Reading ${read.join(' · ')} → ${does.length ? `${consoleName} ${does.join(' and ')}` : 'nothing'}`;
-      return;
-    }
     const fresh = down.find(c => !before.includes(c));
     if (!fresh) return;
     const now = R.pads.lit(system, map, fresh);
     said.textContent = now.length ? `Your ${named[fresh] ?? fresh} is the ${consoleName}'s ${now.join(' and ')}.` : `Your ${named[fresh] ?? fresh} does nothing on the ${consoleName}.`;
   }
   window.addEventListener('gamepadconnected', watchPlayers);
-  showRow(row);
   for (const type of ['gamepadconnected', 'gamepaddisconnected']) window.addEventListener(type, () => { padReading = null; padReport = null; renderPad(); });
   // Buttons are changed in the emulator, so they are read again on coming back.
   window.addEventListener('focus', () => { padReading = null; renderPad(); });
@@ -2917,7 +2798,7 @@
 
   function render() {
     const mac = Boolean(helper);
-    for (const id of ['games-strip', 'games-foot', 'games-about']) $(id).hidden = !mac;
+    for (const id of ['games-strip', 'games-about']) $(id).hidden = !mac;
     $('games-library').classList.toggle('games-library--mac', mac);
     // A Mac at a desk with no helper answering, or one too old for this
     // page, is told so over the library, with the move that brings one.
@@ -3005,11 +2886,9 @@
       b.addEventListener('click', () => { say(); run?.(); });
       return b;
     }));
-    // A question shows the game's pane, where its answers are; what a move
-    // says with no question also stands in the bar while the pane is hidden.
+    // A question shows the game's pane, where its answers are.
     const was = paneShown();
     asking = Boolean(text) && answers.length > 0;
-    barSaid = asking ? '' : text;
     if (paneShown() !== was) showPane(); else writeFacts();
     holding = answers.length > 0 || ms === LONG;
     if (text && ms != null) saidFor = setTimeout(say, ms);
@@ -3466,19 +3345,17 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && panelOpen()) { e.stopImmediatePropagation(); closeGame(); } }, true);
   $('games-panel-close').addEventListener('click', e => { e.stopImmediatePropagation(); closeGame(); }, true);
 
-  // A CONTROLLER MOVES THE FOCUS in four areas, the keyboard's arrows
-  // too: the consoles and playlists, the wall with its head, the game's pane,
-  // and the bar. A move goes to the nearest place that way in the same area;
-  // past an area's edge it goes to the next area's own place: the chosen
-  // console or playlist, the chosen game's cover, where the focus last was in
-  // the game's pane, and Play. Left and right cross the three panes, down
-  // goes to the bar from any of them, and up from the bar to the wall. The
-  // focus ring always shows, as Chrome shows it for the keyboard.
+  // A CONTROLLER MOVES THE FOCUS in three areas, the keyboard's arrows
+  // too: the consoles, playlists and controllers, the wall with its head,
+  // and the game's pane. A move goes to the nearest place that way in the
+  // same area; past an area's edge left or right it goes to the next area's
+  // own place: the chosen console or playlist, the chosen game's cover, and
+  // where the focus last was in the game's pane, else Play. The focus ring
+  // always shows, as Chrome shows it for the keyboard.
   const AREAS = [
     { name: 'picker', places: '#games-picker button', own: () => $('games-picker').querySelector('button[aria-pressed="true"]') },
     { name: 'wall', places: '#games-wall button', own: () => coverOf(game) ?? $('games-games').querySelector('.games-cover') },
-    { name: 'pane', places: '#games-game button', own: area => (last.pane && shown(last.pane) ? last.pane : placesIn(area)[0]) },
-    { name: 'bar', places: '#games-foot button', own: () => $('games-chosen-go') },
+    { name: 'pane', places: '#games-game button', own: area => (last.pane && shown(last.pane) ? last.pane : shown($('games-chosen-go')) ? $('games-chosen-go') : placesIn(area)[0]) },
   ];
   const last = {};
   const shown = n => n.isConnected && n.getClientRects().length > 0 && !n.disabled && !n.closest('[hidden], [inert]');
@@ -3497,15 +3374,13 @@
   }
   // The next area past an edge, or null where there is none that way.
   function across(area, move) {
-    const panes = AREAS.slice(0, 3).filter(a => placesIn(a).length);
-    if (area.name === 'bar') return move === 'up' ? AREAS[1] : null;
-    if (move === 'down') return AREAS[3];
-    if (move === 'up') return null;
+    const panes = AREAS.filter(a => placesIn(a).length);
+    if (move === 'up' || move === 'down') return null;
     const i = panes.indexOf(area) + (move === 'left' ? -1 : 1);
     return panes[i] ?? null;
   }
-  // A bumper goes to the area on its side, round from the bar to the
-  // consoles and back, landing on that area's own place.
+  // A bumper goes to the area on its side, round from the game's pane to
+  // the consoles and back, landing on that area's own place.
   function jump(area, way) {
     const live = AREAS.filter(a => placesIn(a).length);
     const next = live[(live.indexOf(area) + way + live.length) % live.length];
@@ -3670,14 +3545,14 @@
   document.addEventListener('pointermove', () => { if (padUsed) { padUsed = false; renderHints(); } });
   for (const type of ['gamepadconnected', 'gamepaddisconnected']) window.addEventListener(type, renderHints);
   // THE RIGHT STICK scrolls what the focus is in: an open menu, window or
-  // side panel, else the area's own scroll, the wall's from the bar or from
+  // side panel, else the area's own scroll, the wall's from
   // nowhere. The focus stays where it is.
   const scrolls = n => { const y = getComputedStyle(n).overflowY; return (y === 'auto' || y === 'scroll') && n.scrollHeight > n.clientHeight; };
   function scrollerOf() {
     const at = document.activeElement;
     const over = layer();
     const inside = over?.menu ?? over?.box;
-    const from = inside ? (inside.contains(at) ? at : inside) : areaOf(at) && areaOf(at).name !== 'bar' ? at : null;
+    const from = inside ? (inside.contains(at) ? at : inside) : areaOf(at) ? at : null;
     for (let n = from; n && n !== document.body; n = n.parentElement) {
       if (scrolls(n)) return n;
       if (n === inside) break;

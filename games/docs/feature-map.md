@@ -14,7 +14,7 @@ helper decides most of the Library.** Rux Emu Helper answers on
 127.0.0.1:47647, only to ruxio.net and :8641, and a page asks it only on a
 Mac with no touch screen (`helper.js`, `this-mac.js`). With no helper, or
 on a phone or iPad, the Library is the consoles, the wall and the side
-panel; the strip, the game's pane, the foot bar, the game menu, drag,
+panel; the strip, the game's pane, the controller panel, the game menu, drag,
 gamepad and sound are gone. *Owner* is an account flag
 (`app_metadata.owner`); Problems, Favorite, Finished, patches and the
 emulators' choices are the owner's. Files are in `games/`.
@@ -44,8 +44,6 @@ games (⌘K) on every page.
 | Playlists, New playlist | the left pane | adding a game is the game menu's | `library.js` |
 | Show: All, Installed, Favorites | the wall's head; one with no games says how one gets there | Installed needs the helper | `library.js` |
 | Sort | the wall's head: A to Z, Last played, Most played, Year, Playlist order | — | `library.js` |
-| Grid, Row | the wall's head, beside Sort; kept in this browser | — | `library.js`, `index.html` |
-| Controllers section, Test | under the covers in Row: a panel for each player, the console's controller lit by each press; Test sets the controller in hand beside it | the helper; a controller on | `library.js`, `pads.js`, `brand/controllers/` |
 | Set up the <console> | the wall's head, an icon button | the helper; a console not set up | `library.js`, `this-mac.js` |
 | The console's ⋮ | the wall's head: <emulator> settings, The <console>'s own saves, Remove <emulator> from this Mac | the helper; the saves where the console keeps some, Remove where it is set up | `library.js` |
 | The playlist's ⋮ | Rename, words, picture, Delete | a playlist chosen | `library.js` |
@@ -54,20 +52,21 @@ games (⌘K) on every page.
 | Drag a cover | onto its console to play or download, or within a playlist to order it | the helper; a mouse | `library.js` |
 | The game's pane | right: Favorite, Game settings ⋮, art and clip, Saves and Manual, About, More | the helper | `library.js` |
 | The strip | the foot of the right pane, under the game's pane or Saves: Update the helper, Needs sync, Home server not answering | the helper | `library.js`, `helper.js` |
-| Play, Download <size> | the foot bar's main button; also Set up the <console>, Update the helper, Resume download, Try again, or what it is doing, such as Starting… | the helper; a sign-in to download | `library.js`, `helper.js`, `this-mac.js` |
-| Controllers | the foot bar under the game's pane: a seat for each controller on, Ready or Fix, then a light for each player, the next to join breathing; with none on, Turn on a controller; a controller new to the account says New; a battery under 20% shows its icon; a controller's seat opens its map, the lights the Controllers view | the helper; a pad button pressed; setup needs helper 37 | `library.js`, `pads.js`, `gamepad.js` |
-| The Controllers view | the game's pane, from the bar's lights or the consoles' ⋮: every controller kept, on or off, its place and the player it plays as; one on opens its map; its ⋮ Set up, Rename, First to Fourth, and Same as another or Its own controller; Set up asks which controller it is where two models look alike, then for each button in turn | the helper to open a map; the owner for the ⋮ | `library.js` |
+| Play, Download <size> | the game's pane, under the game's logo, with what stands in its way under it; also Set up the <console>, Update the helper, Resume download, Try again, or what it is doing, such as Starting… | the helper; a sign-in to download | `library.js`, `helper.js`, `this-mac.js` |
+| Controller panel | the foot of the consoles' column, or of the Library panel under 56rem: the player who pressed last as a card, the controller in hand over the console's own, both lit by each press, and what the press is on the console; other players a line each, Ready, Fix or New, a battery under 20% its icon; a card or line opens its map; Turn on a controller, with a light for each player, opens the Controllers view | the helper; a pad button pressed; setup needs helper 37 | `library.js`, `pads.js`, `gamepad.js`, `brand/controllers/` |
+| The Controllers view | the game's pane, from the controller panel's Turn on a controller or the consoles' ⋮: every controller kept, on or off, its place and the player it plays as; one on opens its map; its ⋮ Set up, Rename, First to Fourth, and Same as another or Its own controller; Set up asks which controller it is where two models look alike, then for each button in turn | the helper to open a map; the owner for the ⋮ | `library.js` |
 | Saves | the game's pane, under the logo: put one in, Start a new save, Add a save from a file, a save's ⋮ | the helper; a console whose saves can move | `library.js`, `saves-rules.js` |
 | Manual | the game's pane, under the logo | a game with a manual | `library.js` |
 | Game settings ⋮ | the game's pane, beside Favorite: patches, Favorite, Finished, About this copy, In a playlist, Sound, Full screen, Remove from this Mac | patches, Favorite, Finished and Full screen are the owner's | `library.js`, `patches.js` |
-| Game's pane | the game in the foot bar, which shows and hides it | a window under 65.25rem wide, where the pane does not show beside the wall | `library.js` |
+| Game's pane over the wall | choosing a game opens it, its ✕ closes it | a window under 65.25rem wide, where the pane does not show beside the wall | `library.js` |
 | Side panel | a cover without a helper, More, About this copy, or `?game=&details` | Your notes are the owner's | `game-panel.js` |
 | Starting checklist | after Play: controllers, saves, setup, opening | the helper | `library.js`, `this-mac.js` |
 
 A controller, while the helper runs, and the arrow keys move the focus,
-its ring always showing, through four areas: the consoles, the wall, the
-game's pane and the bar. Past an area's edge the focus goes to the chosen
-console, the chosen game's cover, the pane's last place or Play. A presses,
+its ring always showing, through three areas: the consoles with the
+controller panel, the wall and the game's pane. Past an area's edge the
+focus goes to the chosen console, the chosen game's cover, or the pane's
+last place, else Play. A presses,
 Enter too, and on the chosen game's cover plays it; B closes what is open or
 goes back to that cover; Start plays. A bumper jumps to the area on its
 side and a trigger chooses the console before or after. The right stick

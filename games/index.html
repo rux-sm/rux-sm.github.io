@@ -250,23 +250,47 @@
               <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-lists-h">Playlists</h2><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-pane__move" id="games-list-new" aria-label="New playlist" title="New playlist"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-add"/></svg></button></div>
               <ul class="games-lists" role="list" id="games-lists" aria-labelledby="games-lists-h"></ul>
               </section>
+              <!-- The controllers, held at the column's foot while the
+                   consoles scroll over them: the player who pressed last as a
+                   card, the controller in hand over the console's own, both
+                   lit by each press, and the other players a line each, then
+                   how the next one joins. library.js fills it. -->
+              <section class="games-players" id="games-players" aria-labelledby="games-players-h" hidden>
+                <div class="games-pane__head"><h2 class="games-pane__label" id="games-players-h">Controllers</h2></div>
+                <ul class="games-players__list" role="list" id="games-players-list"></ul>
+              </section>
             </nav>
             <!-- The chosen game: a row at its top, staying as the pane
                  scrolls, with its name in words beside Favorite and Game
                  settings; under it its fan art, tall, framed where the owner
-                 dragged it, and its logo on the picture's foot; Saves and
-                 Manual; About; then the strip, the page's one place for
-                 words. Play is in the bar at the window's foot. -->
+                 dragged it, and its logo on the picture's foot; Play, the
+                 one next move; Saves and Manual; About; then the strip, the
+                 page's one place for words. Under 65.25rem it stands over
+                 the wall, opened by choosing a game and closed by its ✕. -->
             <div class="games-game" id="games-game" role="group" aria-labelledby="games-chosen-name">
               <div class="games-game__title frame-sticky frame-translucent frame-translucent--over">
                 <h2 class="games-game__name" id="games-chosen-name"><span class="rux--skeleton__text games-skel-name" aria-hidden="true"></span></h2>
                 <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-game__fav" id="games-chosen-fav" aria-label="Favorite" title="Favorite" aria-pressed="false" hidden><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-star"/></svg></button>
                 <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-game__settings" id="games-chosen-settings" data-rux-end aria-label="Game settings" title="Game settings" aria-haspopup="true" aria-expanded="false" aria-controls="games-game-menu"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-overflow-menu--vertical"/></svg></button>
+                <button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-game__close" id="games-game-close" aria-label="Close the game's pane" title="Close"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg></button>
                 <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
               </div>
               <div class="games-chosen" id="games-chosen">
                 <div class="games-chosen__frame"><div class="games-chosen__art" id="games-chosen-art"><span class="rux--skeleton__placeholder games-skel-screen" aria-hidden="true"></span></div></div>
                 <div class="games-chosen__logo" id="games-chosen-logo"><span class="rux--skeleton__placeholder games-skel-logo" aria-hidden="true"></span></div>
+              </div>
+              <!-- Play, the one next move, and what stands in its way. While
+                   Play starts a game, Carbon's inline loading stands in the
+                   button's place: the step under way, then Playing or why it
+                   did not start. -->
+              <div class="games-game__go">
+                <span class="rux--skeleton__placeholder games-skel-pick games-skel-pick--word" aria-hidden="true"></span>
+                <button type="button" class="rux--btn rux--btn--primary rux--layout--size-lg" id="games-chosen-go">Play</button>
+                <div class="rux--inline-loading games-game__starting" id="games-chosen-starting" role="status" aria-live="polite" hidden>
+                  <div class="rux--inline-loading__animation" id="games-chosen-spin"><div class="rux--loading rux--loading--small"><svg class="rux--loading__svg" viewBox="0 0 100 100"><circle class="rux--loading__background" cx="50%" cy="50%" r="42"></circle><circle class="rux--loading__stroke" cx="50%" cy="50%" r="42"></circle></svg></div></div>
+                  <div class="rux--inline-loading__text games-game__step" id="games-chosen-step"></div>
+                </div>
+                <p class="games-game__note" id="games-go-note" hidden></p>
               </div>
               <!-- Saves, which shows its view in the game's place, and Manual. -->
               <div class="games-game__moves" id="games-moves">
@@ -295,7 +319,7 @@
                 <ul class="games-pad__list" role="list" id="games-saves-list"></ul>
               </section>
               <!-- Every controller the account keeps, on or off, from the
-                   bar's lights and the consoles' menu. -->
+                   controller panel and the consoles' menu. -->
               <section class="games-view" id="games-pads" aria-labelledby="games-pads-h" hidden>
                 <div class="games-pane__head frame-sticky frame-translucent"><h2 class="games-pane__label" id="games-pads-h">Controllers</h2><button type="button" class="rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg games-view__close" aria-label="Close Controllers" title="Close"><svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg></button></div>
                 <ul class="games-pad__list" role="list" id="games-pads-list"></ul>
@@ -331,10 +355,6 @@
                   <div class="games-console__badge" id="games-console-badge" aria-hidden="true"></div>
                   <div class="games-show" role="group" aria-label="Show" id="games-shows"><span class="rux--tag rux--skeleton rux--layout--size-lg games-skel-tag" aria-hidden="true"></span><span class="rux--tag rux--skeleton rux--layout--size-lg games-skel-tag" aria-hidden="true"></span><span class="rux--tag rux--skeleton rux--layout--size-lg games-skel-tag" aria-hidden="true"></span></div>
                   <div class="games-games__end">
-                    <div class="rux--content-switcher rux--content-switcher--sm rux--layout--size-sm games-wall-view" role="tablist" aria-label="View" id="games-wall-view">
-                      <button type="button" class="rux--content-switcher-btn rux--content-switcher--selected" role="tab" aria-selected="true" tabindex="0" data-wall="grid"><span class="rux--content-switcher__label">Grid</span></button>
-                      <button type="button" class="rux--content-switcher-btn" role="tab" aria-selected="false" tabindex="-1" data-wall="row"><span class="rux--content-switcher__label">Row</span></button>
-                    </div>
                     <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
                     <span class="games-skel-pick games-skel-pick--tool" aria-hidden="true"><span class="rux--icon--skeleton"></span></span>
                     <span class="games-console__ask" id="games-console-ask" hidden></span>
@@ -382,49 +402,9 @@
                 </ul>
                 <script src="skeleton.js"></script>
               </div>
-              <!-- In Row, under the covers: a panel for each player, the
-                   console's own controller lit by each press; Test sets the
-                   controller in hand beside it. library.js fills them. -->
-              <section class="games-players" id="games-players" aria-labelledby="games-players-h" hidden>
-                <div class="games-players__head">
-                  <h3 class="games-players__title" id="games-players-h">Controllers</h3>
-                  <span class="games-players__sub" id="games-players-sub"></span>
-                  <button type="button" class="rux--btn rux--btn--ghost rux--layout--size-sm games-players__test" id="games-players-test" aria-pressed="false">Test</button>
-                </div>
-                <ul class="games-players__list" role="list" id="games-players-list"></ul>
-              </section>
               <!-- What a controller's buttons do here, while one is in use. -->
               <div class="games-hints" id="games-hints" hidden></div>
             </section>
-          </div>
-          <!-- The chosen game's bar, Design's bar at the window's foot: at its
-               start the game's logo in a square beside its name over who made
-               it, which shows the game's pane where the window is too narrow
-               for it; in its middle the one next move; and under the game's
-               pane the controllers, a seat for each player. -->
-          <div class="frame-bar games-foot" id="games-foot" role="group" aria-labelledby="games-foot-name">
-            <button type="button" class="games-foot__game" id="games-pane" aria-controls="games-game" aria-expanded="true" title="Show the game's pane">
-              <span class="games-foot__logo" id="games-foot-logo"><span class="rux--skeleton__placeholder games-skel-pick" aria-hidden="true"></span></span>
-              <span class="games-foot__words">
-                <span class="games-foot__name" id="games-foot-name"></span>
-                <span class="games-foot__by" id="games-foot-by"></span>
-              </span>
-            </button>
-            <div class="games-foot__go">
-              <span class="rux--skeleton__placeholder games-skel-pick games-skel-pick--word" aria-hidden="true"></span>
-              <button type="button" class="rux--btn rux--btn--primary rux--layout--size-lg" id="games-chosen-go">Play</button>
-              <!-- While Play starts a game, Carbon's inline loading in the
-                   button's place: the step under way, then Playing or why
-                   it did not start. -->
-              <div class="rux--inline-loading games-foot__starting" id="games-chosen-starting" role="status" aria-live="polite" hidden>
-                <div class="rux--inline-loading__animation" id="games-chosen-spin"><div class="rux--loading rux--loading--small"><svg class="rux--loading__svg" viewBox="0 0 100 100"><circle class="rux--loading__background" cx="50%" cy="50%" r="42"></circle><circle class="rux--loading__stroke" cx="50%" cy="50%" r="42"></circle></svg></div></div>
-                <div class="rux--inline-loading__text games-foot__step" id="games-chosen-step"></div>
-              </div>
-            </div>
-            <!-- A seat for each player the chosen console has: the controller
-                 playing there, which opens its map, or the first free seat
-                 to join by pressing a button, the rest free. -->
-            <ul class="games-seats" role="list" id="games-seats" aria-label="Controllers"></ul>
           </div>
         </div>
       </div>

@@ -1029,10 +1029,10 @@ button.scheduler-row-head__num:focus { outline: none; }
    bus's tile and the first day's bars, as a bar is from the next bar, 16px
    from the panel's side, as every card is from its surface's edge,
    and the bar's corners, so the bus and its trips read as one kind of
-   thing across the row. A partner's row, No bus and Cancelled have the
-   same card, Cancelled's empty, since the band over it names it.
-   A shut row draws none. */
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head:is([data-bus-id], [data-partner], [data-unassigned], [data-cancelled])::before {
+   thing across the row. A partner's row, No bus, Cancelled and a loading
+   row's skeleton have the same card, Cancelled's empty, since the band
+   over it names it. A shut row draws none. */
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head:is([data-bus-id], [data-partner], [data-unassigned], [data-cancelled], [data-skeleton])::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -1247,9 +1247,10 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-skeleton-fuel { inline-size: var(--scheduler-kit-w); block-size: 17px; margin: 0 auto; }
 .scheduler-skeleton-kit { inline-size: 16px; block-size: 16px; margin-block-end: 0; }
 /* On the Mac's tile, each in its row at the start, Carbon's 16px skeleton
-   line: the number's, the speed's and the fuel's. */
+   line: the number's, the speed's and the fuel's. The speed's holds its
+   height on six lines too, where the real reading's words size its row. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-skeleton-num { block-size: var(--rux-spacing-05); }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-skeleton-dial { inline-size: 3rem; block-size: var(--rux-spacing-05); justify-self: start; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__dial.scheduler-skeleton-dial { inline-size: 3rem; block-size: var(--rux-spacing-05); justify-self: start; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-skeleton-fuel { inline-size: 2.5rem; block-size: var(--rux-spacing-05); margin: 1px 0 0; }
 /* Placed and sized like a trip bar in the first lane. */
 .scheduler-skeleton-bar {

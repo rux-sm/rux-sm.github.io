@@ -74,7 +74,7 @@ mouse or pen only (`carried.js`).
 
 | Feature | How to reach it | Needs | Files |
 | :--- | :--- | :--- | :--- |
-| Trip card | press a bar; its marks open Alerts, Updates and Close-out; Route from its menu; the live card on a bus out | — | `trip-tips.js`, `bar.js` |
+| Trip card | press a bar; its marks open Alerts, Updates and Close-out, a cancelled bar's Updates alone; Route from its menu; the live card on a bus out | — | `trip-tips.js`, `bar.js` |
 | Open the trip | press a bar to select it, then Enter; or double-click it; or Open trip in its menu | a second single press clears the selection; a double-click on one of the bar's marks opens its card, not the trip | `app.js`, `data.js` |
 | Bar menu | right-click a bar: Open trip, Quote, Invoice, Route, Itinerary, PO, Signed contract, Email, Add update, Call or text, Copy tracking link, Assign driver, Quote calculator, Estimate in QuickBooks, Mark hotel booked, Color, Forms, Send to chat, Show on map, History, Copy trip…, Take off this bus, Cancel trip… | items hide by state, and for the trip open in the editor; a cancelled bar keeps only the read-only ones | `data.js` |
 | Seat menu | right-click a driver's name on a bar: Open driver, Call, Text, Remind or Tell, their answer, Move to seat, Take off this bus | — | `data.js` |

@@ -1638,7 +1638,6 @@ button.scheduler-row-head__num:focus { outline: none; }
    pressed fill uses, so they read on every trip colour and in every theme.
    They never give way; the name before them does. */
 .scheduler-bar__tags { flex: none; display: inline-flex; align-items: center; gap: var(--rux-spacing-02); }
-.scheduler-bar__order { flex: none; }
 .scheduler-bar__tag {
   gap: var(--rux-spacing-02);
   min-inline-size: 0;
@@ -1693,8 +1692,7 @@ button.scheduler-row-head__num:focus { outline: none; }
    between them keeps its own width. */
 .scheduler-bar__client > .scheduler-bar__run { display: block; overflow: hidden; text-overflow: ellipsis; }
 .scheduler-bar__client > .scheduler-bar__run > * { overflow: visible; }
-.scheduler-bar__client > .scheduler-bar__run > .scheduler-bar__group { margin-inline-start: var(--rux-spacing-03); }
-.scheduler-bar__client > .scheduler-bar__run > :not(:empty) ~ .scheduler-bar__booker::before { content: "\00a0\00b7\00a0"; }
+.scheduler-bar__client > .scheduler-bar__run > :not(:empty) ~ :not(:empty)::before { content: "\00a0\00b7\00a0"; }
 /* THE TRIP'S STRONGEST INK: the theme's own for the bar's colour,
    `--scheduler-strong`, where it gives one, or else black or white, whichever
    stands further from the bar's fill, which the footer shares. The kind chip
@@ -1800,8 +1798,8 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-bar__run { display: flex; gap: inherit; min-inline-size: 0; }
 .scheduler-bar__run > * { overflow: hidden; text-overflow: ellipsis; }
 .scheduler-bar__run > :last-child { flex: 0 1 auto; min-inline-size: 0; }
-/* The route's name, after the customer's on a leg of more than one route,
-   in the destination's weight; it never gives way, so the customer does. */
+/* The route's name, ahead of the customer's on a leg of more than one
+   route, in the destination's weight, so the line's end cuts the rest first. */
 .scheduler-bar__run > .scheduler-bar__group { flex: none; font-weight: var(--rux-heading-compact-01-font-weight); }
 /* MARKS OPEN, WORDS DO NOT. Only a bar's marks are pressed for something
    of their own -- its icons -- and each says so under the pointer with
@@ -2909,6 +2907,18 @@ button.scheduler-row-head__num:focus { outline: none; }
   flex-basis: 100%;
 }
 .scheduler-bar__drivers > .scheduler-bar__crew { flex: 1 1 0; min-inline-size: 0; }
+/* EVERY BAR'S FIRST NAME STARTS IN ONE PLACE: a first seat with no status
+   icon, and a line of words with no seats, keep the icon's room. A live
+   bar's wheel leads its row instead. */
+.scheduler-bar__drivers:not(:has(> .scheduler-road__who)) > .scheduler-bar__crew > .scheduler-crew:first-child:not(:has(> .scheduler-crew__mark:first-child)),
+.scheduler-bar__drivers:not(:has(> .scheduler-road__who)) > .scheduler-bar__crew:not(:has(> *)) {
+  padding-inline-start: calc(var(--scheduler-mark-glyph) + var(--rux-spacing-02));
+}
+/* A phone's bar is one tone over all its days, so a pill at the end of its
+   first day would float in the middle of it: there the pill follows the names. */
+.scheduler-page[data-board="compact"] .scheduler-bar > .scheduler-bar__drivers { justify-content: flex-start; }
+.scheduler-page[data-board="compact"] .scheduler-bar__drivers > .scheduler-bar__crew { max-inline-size: max-content; }
+.scheduler-page[data-board="compact"] .scheduler-bar__drivers > .scheduler-bar__end { margin-inline-start: 0; }
 /* Unclipped, so the next-day mark above the figures shows whole. */
 .scheduler-bar__when { flex: none; overflow: visible; }
 /* Running late back: the expected return, or the time past the plan, amber,

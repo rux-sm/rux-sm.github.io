@@ -661,7 +661,8 @@
     const { opened, editing, quick } = board.editor(trip);
     tip.classList.add('scheduler-tip--updates');
     const facts = bar ? board.facts(bar) : null;
-    const needs = alertsOf(trip, facts).filter(a => !(facts?.problems ?? []).some(p => p.words === a.words && p.go === a.go));
+    // A cancelled trip needs nothing, so its Updates stand alone.
+    const needs = trip.cancelled_at ? [] : alertsOf(trip, facts).filter(a => !(facts?.problems ?? []).some(p => p.words === a.words && p.go === a.go));
     if (needs.length) {
       tip.appendChild(head('Other needs', needs.length));
       for (const a of needs) {

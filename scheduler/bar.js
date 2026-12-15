@@ -102,13 +102,13 @@
     return !(back > out) ? (now >= back ? 100 : 0)
       : Math.round(Math.min(1, Math.max(0, (now - out) / (back - out))) * 1000) / 10;
   };
-  /* THE BAR'S TAGS, Carbon's small tags right after the destination's
-     name, since they say which part of the trip the bar is: which bus of the
-     leg, `orderTag`, then how the leg runs, its arrow, the way the bus goes,
-     on a one-way trip and each leg of a split, and which leg it is, as
-     `2 of 3`, on a trip of more than one leg that is not a split, whose
-     arrow already says it. Each names itself in its tooltip and its label,
-     and none opens anything. */
+  /* THE LEG'S TAG, Carbon's small tag right after the destination's name,
+     since it says which part of the trip the bar is: how the leg runs, its
+     arrow, the way the bus goes, on a one-way trip and each leg of a split,
+     and which leg it is, as `2 of 3`, on a trip of more than one leg that is
+     not a split, whose arrow already says it. It names itself in its tooltip
+     and its label, and opens nothing. A trip's other buses have no tag:
+     selecting one of them rings the rest. */
   const KINDS = {
     'one way': { icon: '#m-arrow_forward', word: 'One way' },
     'drop-off': { icon: '#m-download', word: 'Drop-off' },
@@ -123,33 +123,14 @@
     if (words) tag.append(el('span', 'scheduler-bar__tag-word', words));
     return tag;
   };
-  const tagsEl = ({ kind, number, legs, split }, busTag) => {
+  const tagsEl = ({ kind, number, legs, split }) => {
     const { icon, word } = kind ? KINDS[kind] : { icon: null, word: null };
     const which = legs > 1 && !split ? `${number} of ${legs}` : null;
-    const tags = [busTag,
-      icon || which ? tagEl('scheduler-bar__kind', icon, which, [which && `Leg ${which}`, word].filter(Boolean).join(' · ')) : null,
-    ].filter(Boolean);
-    if (!tags.length) return null;
+    if (!icon && !which) return null;
     const box = el('span', 'scheduler-bar__tags');
-    box.append(...tags);
+    box.append(tagEl('scheduler-bar__kind', icon, which, [which && `Leg ${which}`, word].filter(Boolean).join(' · ')));
     return box;
   };
-  /* WHICH BUS OF THE LEG A BAR IS, the first of its tags on a leg of
-     more than one bus: the bus icon and `1/3`, its place in the order the
-     Assign tab lists the leg's vehicles, route by route, so the first is the
-     lead and reordering them there renumbers the bars. A seat still wanting
-     a bus counts after the vehicles there are, by its slot. The leg's count
-     is the whole, or how many vehicles it has where that is more. */
-  const orderTag = (trip, leg, assign, slot) => {
-    const count = leg.count || 1;
-    const vehicles = window.SchedulerWeek.rangesOf(trip).filter(r => r.key === leg.key).flatMap(r => r.vehicles);
-    const of = Math.max(count, vehicles.length);
-    if (of < 2) return null;
-    const at = assign ? vehicles.findIndex(a => a === assign || (a.id != null && a.id === assign.id)) : -1;
-    const n = at >= 0 ? at + 1 : Math.min((slot ?? 0) + 1, of);
-    return tagEl('scheduler-bar__order', '#m-directions_bus', `${n}/${of}`, n === 1 ? `Bus 1 of ${of}, the lead` : `Bus ${n} of ${of}`);
-  };
-
   /* THE ALERT TAG, at the end of the destination row: a Carbon small tag
      with the status icon and how many problems the trip has, leg-facts.js's
      ALERT_ICON: Carbon's slashed error circle for an error, as a bus that
@@ -267,19 +248,15 @@
   };
   /* A short time as the bar draws it, compact: the figures, with a whole
      hour's :00 left off, then the a or p in a span app.css sets smaller and
-     dimmer, so the figures are what reads. `bare` leaves the a or p off,
-     for the first of two times in the same half of the day, "9–11a". */
-  const clockEl = (short, bare = false) => {
+     dimmer, so the figures are what reads: "7:30 AM". */
+  const clockEl = short => {
     const f = document.createDocumentFragment();
     // A time `hhmm` could not read comes back as typed, with nothing to split.
     if (/[ap]$/.test(short)) {
-      f.append(short.slice(0, -1).replace(/:00$/, ''));
-      if (!bare) f.append(el('span', 'scheduler-bar__ampm', short.slice(-1)));
+      f.append(`${short.slice(0, -1)}\u00a0`, el('span', 'scheduler-bar__ampm', short.slice(-1) === 'a' ? 'AM' : 'PM'));
     } else f.append(short);
     return f;
   };
-  // Whether two short times are in the same half of the day, so one a or p serves.
-  const sameHalf = (a, b) => /[ap]$/.test(a) && /[ap]$/.test(b) && a.slice(-1) === b.slice(-1);
 
   const crewName = c => (c.who ? (c.who.short_name || c.who.name) : 'Unknown driver');
 
@@ -651,39 +628,33 @@
     const legs = window.SchedulerWeek.legsOf(trip).length;
     /* Updates' chat mark, a pill at the drivers row's end on every bar: the
        newest update's age beside the glyph, which is also how an update is
-       added, 16px as the leg's tags' are. The update's words are its tip. */
+       added, 16px as the leg's tags' are. It has no hover label: the card it
+       opens has the update's words, on a cancelled trip too. */
     const latest = updatesOf(trip)[0] ?? null;
     const chatSaid = `Updates: ${latest ? `${updateStamp(latest)}. ${latest.body}` : 'No updates yet'}`;
     const chat = el('button', 'rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__chat scheduler-bar__chat--tag');
     chat.type = 'button';
-    // A cancelled trip's card does not open: its editor has what it says.
-    if (!cancelled) chat.dataset.cardOpener = '';
+    chat.dataset.cardOpener = '';
     chat.setAttribute('aria-expanded', 'false');
     chat.setAttribute('aria-label', chatSaid);
-    chat.title = chatSaid;
     chat.append(svgUse('#m-chat', '16', '0 0 32 32'));
     if (latest) chat.append(el('span', 'scheduler-bar__tag-word', ageWords(latest.created_at)));
 
     /* THE TIMES, on a line of their own over the drivers: out and back in the short
-       form, "2:10p–12:30a", on every bar, so bars read alike and line up
-       down a day: a whole hour without its :00, an en dash with no spaces,
-       and one a or p where both times are in the same half of the day and
-       neither is on another day, "7–11a". A return not set yet is left off, the departure standing
-       alone; a departure missing is Carbon's empty value, a dimmed dash,
-       in its place. A departure the evening before the leg's
+       form, "2:10 PM – 12:30 AM", on every bar, so bars read alike and line up
+       down a day. A time not set is a dimmed "--:--" in its place, both on a
+       leg with neither, so the line is never blank. A departure the evening before the leg's
        first day is marked −1 and a return after its last +1. The tooltip
        names both with their days, which a leg running off the week needs. */
     const dep = hhmm(leg.depart, true), back = hhmm(leg.back, true);
-    const blank = () => el('span', 'scheduler-bar__none', '—');
+    const blank = () => el('span', 'scheduler-bar__none', '--:--');
     const backDay = addDays(parseDay(leg.to), daysBack(leg));
     const departDay = addDays(parseDay(leg.from), -daysOut(leg));
-    const said = (t, day) => (t ? `${weekday(day)} ${t}` : '—');
-    // A leg with neither time, a placeholder's, leaves the destination alone on its line.
-    const times = dep || back ? el('span', 'scheduler-bar__at') : null;
+    const said = (t, day) => (t ? `${weekday(day)} ${t}` : 'not set');
+    const times = el('span', 'scheduler-bar__at');
+    if (!dep && !back) times.dataset.empty = '';
     const outAt = el('span', 'scheduler-bar__when');
-    // One a or p serves both times that share a half of the day, unless a day mark sits between.
-    const shared = sameHalf(dep, back) && !daysOut(leg) && !daysBack(leg);
-    outAt.append(dep ? clockEl(dep, shared) : blank());
+    outAt.append(dep ? clockEl(dep) : blank());
     if (daysOut(leg) && dep) {
       const mark = el('sup', 'scheduler-bar__day-before', `−${daysOut(leg)}`);
       mark.title = 'Leaves the evening before';
@@ -696,21 +667,17 @@
       mark.title = daysBack(leg) > 1 ? `Returns ${daysBack(leg)} days later` : 'Returns the next day';
       backAt.append(mark);
     }
-    if (times) {
-      if (back) times.append(outAt, el('span', 'scheduler-bar__dash', '\u2013'), backAt);
-      else times.append(outAt);
-      times.title = back ? `${said(dep, departDay)} – ${said(back, backDay)}` : `${said(dep, departDay)}, return not set`;
-      // The yard out and back, which the route tip reads its times from.
-      if (dep && back) [times.dataset.out, times.dataset.back] = legSpan(leg).map(String);
-    }
+    times.append(outAt, el('span', 'scheduler-bar__dash', '\u00a0\u2013\u00a0'), backAt);
+    times.title = dep || back ? `Out ${said(dep, departDay)}, back ${said(back, backDay)}` : 'Times not set';
+    // The yard out and back, which the route tip reads its times from.
+    if (dep && back) [times.dataset.out, times.dataset.back] = legSpan(leg).map(String);
     /* THE DESTINATION ROW: the name, its tags right after it, and at the
        row's end the alert, or how a trip that is back closed, so a problem
        is read with the trip's name, where the bus and driver tiles put
        theirs. The end stands on every bar, so a live warning has a place. */
-    const busTag = cancelled ? null : orderTag(trip, leg, assign, slot);
     const destEnd = el('span', 'scheduler-bar__end');
     if (alert ?? closed) destEnd.appendChild(alert ?? closed);
-    addRow(bar, 'scheduler-bar__dest', destName, tagsEl({ kind, number: leg.number ?? 1, legs, split }, busTag), destEnd);
+    addRow(bar, 'scheduler-bar__dest', destName, tagsEl({ kind, number: leg.number ?? 1, legs, split }), destEnd);
 
     // The words in a run, which spans the trip's length; see app.css's row widths.
     const runOf = (...parts) => {
@@ -721,8 +688,8 @@
     /* THE CUSTOMER AND WHO BOOKED, "McAllen High School · Deborah Arney",
        the contact left out where it repeats the customer. The customer's short
        name stands for its name where it has one, the name in its tip. The route's name
-       follows the customer's on a leg of more than one route, so its
-       groups' bars are told apart. The docked sheet has the contact's phone. */
+       leads the line on a leg of more than one route, since it is what
+       tells its groups' bars apart and the line is cut at its end. The docked sheet has the contact's phone. */
     const group = (leg.routeCount ?? 1) > 1 ? el('span', 'scheduler-bar__group', leg.routeName || `Route ${leg.routeNumber}`) : null;
     const contact = tripContact(trip, 0);
     const shortName = board.shortNameOf?.(trip) || null;
@@ -730,7 +697,7 @@
     if (shortName) clientName.title = trip.customer || '';
     const booker = contact?.name && contact.name !== trip.customer && contact.name !== shortName ? el('span', 'scheduler-bar__booker', contact.name) : null;
     if (booker) booker.title = [contact.name, showPhone(contact.phone)].filter(Boolean).join(' · ');
-    addRow(bar, 'scheduler-bar__client', runOf(clientName, group, booker));
+    addRow(bar, 'scheduler-bar__client', runOf(group, clientName, booker));
 
     const road = bar.dataset.busId ? window.SchedulerRoad.span(leg) : null;
     if (road) [bar.dataset.roadFrom, bar.dataset.roadTo] = road;
@@ -765,7 +732,7 @@
     addRow(bar, 'scheduler-bar__drivers', crewBox, end, times);
 
     bar.setAttribute('aria-label', [
-      trip.destination || 'No destination', trip.customer, kind, busTag?.getAttribute('aria-label') ?? null,
+      trip.destination || 'No destination', trip.customer, kind,
       place.fromPrev ? 'continues from the previous week' : null,
       place.toNext ? 'continues into the next week' : null,
       cancelled ? `cancelled: ${trip.cancellation_reason || 'no reason was written'}` : null,
@@ -792,6 +759,6 @@
   const opensSection = (showing, current, requested) => !showing || current !== requested;
 
   window.SchedulerBar = {
-    draw, crewGlyph, seatGlyph, seatEl, hasLeft, glyphEl, glyphTo, alertMark, alertTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, sameHalf, crewEl, crewText, crewName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone,
+    draw, crewGlyph, seatGlyph, seatEl, hasLeft, glyphEl, glyphTo, alertMark, alertTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone,
   };
 })();

@@ -364,7 +364,7 @@
     for (const { el: bar } of items) {
       const go = el('button', 'scheduler-tip__trip');
       go.type = 'button';
-      const times = bar.querySelector(':scope > .scheduler-bar__drivers > .scheduler-bar__at')?.textContent.trim();
+      const times = bar.querySelector(':scope > .scheduler-bar__drivers > .scheduler-bar__at:not([data-empty])')?.textContent.trim();
       // The drivers by name alone: a live seat also writes its hours.
       const drivers = bar.querySelector(':scope > .scheduler-bar__drivers');
       const names = [...drivers?.querySelectorAll('.scheduler-crew__name') ?? []].map(n => n.textContent.trim()).join(', ')
@@ -13777,7 +13777,8 @@
     if (!barShortcuts) return;
     const docked = !floatingCard();
     // A board set aside behind a panel in front of it has no trip to point at.
-    const none = !bar?.dataset.tripId || bar.dataset.cancelled != null || menuHidesCard || gridEl.querySelector('.scheduler-bar--dragging')
+    // A cancelled trip's card is its Updates alone, from its bar's pill.
+    const none = !bar?.dataset.tripId || (bar.dataset.cancelled != null && cardSection !== 'updates') || menuHidesCard || gridEl.querySelector('.scheduler-bar--dragging')
       || !!schEl.closest('[inert]') || barKey(bar) === cardAwayFor
       || (!docked && !cardAsked(bar));
     barShortcuts.hidden = none;

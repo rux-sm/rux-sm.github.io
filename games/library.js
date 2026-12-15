@@ -2345,14 +2345,16 @@
     return true;
   }
   // THE CONTROLLER PANEL, across the wall's foot under the covers: a card
-  // for each player, its top Player, the controller's name and Ready, Fix
-  // or New, then the controller in hand beside the console's own, both lit
-  // by each press, and what the last press is on the console; then the next
-  // seat, how one joins beside a light for each player, which opens the
-  // Controllers view. A card opens its controller's map, where Set up fixes
-  // it. With no controller on, the panel is that line alone. renderPad hands
+  // for each controller on, its top Player, the controller's name and
+  // Ready, Fix or New, then the controller in hand beside the console's own,
+  // both lit by each press, and what the last press is on the console. A
+  // card opens its controller's map, where Set up fixes it. Beside the
+  // panel's label a light for each player the console has, the next to join
+  // breathing, opens the Controllers view; with no controller on, Turn on a
+  // controller stands beside them in the cards' place. renderPad hands
   // over the boxes it reads, so the emulators are read once for both.
   let padNow = null, playersTurn = 0;
+  $('games-players-join').addEventListener('click', () => showView(view === 'games-pads' ? null : 'games-pads'));
   // Each drawing in brand/controllers/, fetched once.
   const drawings = new Map();
   const drawing = name => {
@@ -2424,25 +2426,24 @@
       li.addEventListener('click', e => { if (!e.target.closest('button')) open.click(); });
       rows.push(li);
     }
-    // The next seat, while the console has one free: a light for each
-    // player, on for a held seat, the next to join breathing.
+    // The seats: a light for each player, on for a held seat, the next to
+    // join breathing, its words read aloud, or shown while none is held.
     const free = places.findIndex(h => !h);
-    if (free >= 0) {
-      const li = el('li', 'games-player games-player--wait');
-      const join = el('button', 'games-player__top');
-      join.type = 'button';
-      join.addEventListener('click', () => showView(view === 'games-pads' ? null : 'games-pads'));
-      const lights = el('span', 'games-lights');
-      lights.setAttribute('aria-hidden', 'true');
-      lights.append(...places.map((h, i) => el('span', `games-light${h ? ' games-light--on' : i === free ? ' games-light--next' : ''}`)));
-      const words = held.length ? `Turn on a controller to join as player ${free + 1}` : 'Turn on a controller';
-      join.title = words;
-      join.append(el('span', 'games-player__name', words), lights);
-      li.append(join);
-      rows.push(li);
-    }
+    const join = $('games-players-join');
+    const words = free < 0 ? `Every player has a controller` : held.length ? `Turn on a controller to join as player ${free + 1}` : 'Turn on a controller';
+    join.title = words;
+    const lights = el('span', 'games-lights');
+    lights.setAttribute('aria-hidden', 'true');
+    lights.append(...places.map((h, i) => el('span', `games-light${h ? ' games-light--on' : i === free ? ' games-light--next' : ''}`)));
     if (turn !== playersTurn) return;
+    join.replaceChildren(el('span', held.length ? 'rux--visually-hidden' : null, words), lights);
     $('games-players-list').replaceChildren(...rows);
+    // The plain drawing of a controller in hand is its map: the card shows
+    // its body alone, cropped to it, without the labels.
+    for (const svg of $('games-players-list').querySelectorAll('.games-player__hand > .games-padmap')) {
+      const b = svg.getBBox();
+      if (b.width) svg.setAttribute('viewBox', `${b.x - 4} ${b.y - 4} ${b.width + 8} ${b.height + 8}`);
+    }
     playersWas.clear();
     watchPlayers();
   }

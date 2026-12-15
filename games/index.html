@@ -394,14 +394,17 @@
                 <script src="skeleton.js"></script>
               </div>
               <!-- The controllers, across the wall's foot under the covers: a
-                   card for each player, the controller in hand beside the
-                   console's own, both lit by each press, then how the next
-                   one joins; with none on, that line alone. Over it, what a
+                   card for each controller on, centred, the controller in hand
+                   beside the console's own, both lit by each press; by the
+                   label the players' lights, and with none on, how one joins. Over it, what a
                    controller's buttons do here, while one is in use.
                    library.js fills them. -->
               <section class="games-players" id="games-players" aria-labelledby="games-players-h" hidden>
                 <div class="games-hints" id="games-hints" hidden></div>
-                <h2 class="games-players__title" id="games-players-h">Controllers</h2>
+                <div class="games-players__head">
+                  <h2 class="games-players__title" id="games-players-h">Controllers</h2>
+                  <button type="button" class="games-players__join" id="games-players-join" aria-controls="games-pads"></button>
+                </div>
                 <ul class="games-players__list" role="list" id="games-players-list"></ul>
               </section>
             </section>

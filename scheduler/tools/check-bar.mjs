@@ -777,10 +777,10 @@ expect('a card further off than 45 days, or none on file, marks nothing',
   DriverHead.marksOf({ license_exp: dayIn(46), med_card_expiry: null }, [], null, today), []);
 const cell = document.createElement('div');
 DriverHead.draw(cell, { id: 'd1', name: 'Rigoberto Soto', short_name: 'Rigo', priority: 2, license_exp: dayIn(5) }, { duty: 'driving', left_ms: 2 * H }, []);
-expect('the tile draws the short name, its most urgent mark and its status, no green off a trip, and no check of its own for a trip it is free for',
+expect('the tile draws the short name, its most urgent mark and its status, the lighter card while driving off a trip, and no check of its own for a trip it is free for',
   [text(cell, '.scheduler-avail__who'), cell.querySelector('.scheduler-avail__mark').dataset.tone,
-    text(cell, '.scheduler-avail__duty'), text(cell, '.scheduler-avail__left'), cell.hasAttribute('data-on-trip'), cell.querySelectorAll('svg').length, cell.hasAttribute('data-cannot')],
-  ['Rigo', 'warning', 'Driving', '2h', false, 1, false]);
+    text(cell, '.scheduler-avail__duty'), text(cell, '.scheduler-avail__left'), cell.hasAttribute('data-on-job'), cell.querySelectorAll('svg').length, cell.hasAttribute('data-cannot')],
+  ['Rigo', 'warning', 'Driving', '2h', true, 1, false]);
 expect('the tile\'s one button is the toggletip button of the driver\'s card, labelled with the name, the clock and the marks; the name and mark are words, and the hover is the driver\'s own',
   [cell.querySelectorAll('button').length, cell.querySelector('.scheduler-avail__card > button.rux--toggletip-button.scheduler-avail__line') != null,
     cell.querySelector('.scheduler-avail__card .rux--popover-content') != null, cell.querySelector('.scheduler-avail__line').getAttribute('aria-label'), cell.title],
@@ -795,14 +795,14 @@ const tripTile = (live, onTrip, driver = { id: 'd2', name: 'Ana Ruiz' }, off = n
   const left = tripCell.querySelector('.scheduler-avail__left');
   const mark = tripCell.querySelector('.scheduler-avail__mark');
   return [mark.hidden ? null : mark.querySelector('use').getAttribute('href'), status.hidden ? null : text(tripCell, '.scheduler-avail__duty'),
-    left.hidden ? null : left.textContent, left.hidden ? null : left.dataset.tone, tripCell.hasAttribute('data-on-trip')];
+    left.hidden ? null : left.textContent, left.hidden ? null : left.dataset.tone, tripCell.hasAttribute('data-on-job')];
 };
-expect('the status is Samsara\'s duty and the time left, at the wheel driving, a yard move on duty and personal conveyance off, amber under two hours and minutes under one; green on a trip under way whatever the duty, and not off one',
+expect('the status is Samsara\'s duty and the time left, at the wheel driving, a yard move on duty and personal conveyance off, amber under two hours and minutes under one; the lighter card on a trip under way whatever the duty, and off one only on duty',
   [tripTile({ duty: 'on', left_ms: 6.5 * H, wheel: true }, true), tripTile({ duty: 'sleeper', left_ms: 8 * H }, true),
     tripTile({ duty: 'yard', left_ms: 1.5 * H }, true), tripTile({ duty: 'personal', left_ms: 0.75 * H }, true),
-    tripTile({ duty: 'off', left_ms: 10 * H }, false), tripTile({ duty: 'off', left_ms: 4 * H }, false)],
+    tripTile({ duty: 'off', left_ms: 10 * H }, false), tripTile({ duty: 'off', left_ms: 4 * H }, false), tripTile({ duty: 'on', left_ms: 5 * H }, false)],
   [[null, 'Driving', '6h', 'normal', true], [null, 'Sleeper', '8h', 'normal', true], [null, 'On duty', '1h', 'warning', true],
-    [null, 'Off duty', '45m', 'warning', true], [null, 'Off duty', '10h', 'quiet', false], [null, 'Off duty', '4h', 'normal', false]]);
+    [null, 'Off duty', '45m', 'warning', true], [null, 'Off duty', '10h', 'quiet', false], [null, 'Off duty', '4h', 'normal', false], [null, 'On duty', '5h', 'normal', true]]);
 expect('a red mark\'s few words stand for the status with no time: out of hours, another bus, an expired paper, over hours, the wrong hours rules; a paper\'s amber mark keeps the duty and time',
   [tripTile({ duty: 'on', left_ms: 0 }, true), tripTile({ duty: 'driving', left_ms: 5 * H }, { away: '133' }),
     tripTile({ duty: 'off', left_ms: 10 * H }, false, { id: 'd2', name: 'Ana Ruiz', med_card_expiry: dayIn(-3) }), tripCell.hasAttribute('data-cannot'),

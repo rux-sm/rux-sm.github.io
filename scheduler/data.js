@@ -1018,7 +1018,7 @@
   }
 
   /* The buses out on a trip now, by id: every bus on a route of the strip's
-     trips that is under way, as a driver's tile is green on one. */
+     trips that is under way, as a driver's card is lighter on one. */
   function busesOut(now = Date.now()) {
     const out = new Set();
     for (const trip of stripData?.trips ?? []) {
@@ -1035,7 +1035,7 @@
     for (const head of gridEl.querySelectorAll('.scheduler-row-head[data-bus-id]')) {
       const bus = panelIndex.buses.get(head.dataset.busId);
       if (!bus) continue;
-      // The tile is green while a trip of the bus's is under way, as a driver's is.
+      // The card is lighter while a trip of the bus's is under way, as a driver's is.
       head.toggleAttribute('data-on-trip', out.has(String(bus.id)));
       const live = roadAnswer?.buses?.find(b => b.bus_id === bus.id) ?? null;
       BusHead.draw(head, bus, live, { tip: head.querySelector('.scheduler-tip'), waiting: roadWaiting() });
@@ -1439,7 +1439,7 @@
     const sectionOf = key => sections[key] ?? (sections[key] = gridEl.appendChild(el('div', 'scheduler-section')));
     const firstType = rows.find(r => r.bus)?.type;
 
-    // The buses out on a trip now, whose tiles are green.
+    // The buses out on a trip now, whose cards are lighter.
     const out = busesOut();
     for (const r of rows) {
       const bars = tracks.get(r.id) ?? [];

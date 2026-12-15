@@ -114,6 +114,21 @@
   --scheduler-tile-hover: var(--rux-layer-accent-hover-01);
   --scheduler-tile-selected: var(--rux-layer-accent-active-01);
 }
+/* A DRIVER OR BUS ON THE JOB has the lighter card, the third accent layer,
+   so who and what is out reads at a glance without a colour, its hover
+   and selected that layer's hover. The Apple themes' cards already stand
+   on the accent layer, so theirs is its active step, as Rux 100's is,
+   whose third step is too near its card; Rux 100 keeps it under the
+   pointer, its hover the card's own step down. */
+[data-theme] {
+  --scheduler-tile-on: var(--rux-layer-accent-03);
+  --scheduler-tile-on-hover: var(--rux-layer-accent-hover-03);
+}
+[data-theme^="apple-"] { --scheduler-tile-on: var(--rux-layer-accent-active-03); }
+[data-theme="rux-100"] {
+  --scheduler-tile-on: var(--rux-layer-accent-active-03);
+  --scheduler-tile-on-hover: var(--rux-layer-accent-active-03);
+}
 /* TODAY'S MARK, a fill and the ink on it: the brand blue in its on-colour
    words, and the primary text in the page's own ink where a theme keeps
    colour for statuses. The board's today and the editor's open tab both wear

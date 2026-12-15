@@ -1042,15 +1042,14 @@ button.scheduler-row-head__num:focus { outline: none; }
   border-radius: var(--frame-radius-item, 0);
   background: var(--scheduler-tile-state, var(--scheduler-tile-fill));
 }
-/* A BUS OUT ON A TRIP has a green tile, as a driver on one has: Carbon's
-   green tag fill, the step the red and blue trips' bars are, its hover a step
-   lighter, from the leg's yard-out to its return. Its moving speed is the
-   primary ink there, since the tile already says green. */
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-on-trip]::before {
-  background: var(--rux-tag-background-green);
-}
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-on-trip]:hover::before {
-  background: var(--rux-tag-hover-green);
+/* A BUS OUT ON A TRIP has the lighter card, as a driver on the job has,
+   from the leg's yard-out to its return, hovered or selected in that
+   card's hover. Its moving speed is the primary ink there, since the card
+   already says the bus is out. */
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-on-trip] {
+  --scheduler-tile-fill: var(--scheduler-tile-on);
+  --scheduler-tile-hover: var(--scheduler-tile-on-hover);
+  --scheduler-tile-selected: var(--scheduler-tile-on-hover);
 }
 .scheduler-row-head[data-on-trip] .scheduler-row-head__dial--running.scheduler-row-head__dial--moving { color: var(--rux-text-primary); }
 /* Cancelled's empty card runs the row's whole height, its last lane's foot
@@ -4645,13 +4644,15 @@ button.scheduler-row-head__num:focus { outline: none; }
   position: absolute;
   inset: 0;
 }
-/* A DRIVER ON A TRIP UNDER WAY has a green tile, so whom not to call reads
-   at a glance: Carbon's green tag fill, the step the red and blue trips'
-   bars are, its hover and selected a step lighter, and its status in the
-   tag's own green ink. */
-.scheduler-avail__name[data-on-trip]::before { background: var(--rux-tag-background-green); }
-.scheduler-avail__name[data-on-trip]:is(:hover, [data-picked], :has(.rux--popover--open))::before { background: var(--rux-tag-hover-green); }
-.scheduler-avail__name[data-on-trip] > .scheduler-avail__status:not([data-duty="problem"]) { color: var(--rux-tag-color-green); }
+/* A DRIVER ON THE JOB, on a trip under way or on duty, has the lighter
+   card, so whom not to call reads at a glance, hovered or selected in that
+   card's hover, and its status in the primary ink. */
+.scheduler-avail__name[data-on-job] {
+  --scheduler-tile-fill: var(--scheduler-tile-on);
+  --scheduler-tile-hover: var(--scheduler-tile-on-hover);
+  --scheduler-tile-selected: var(--scheduler-tile-on-hover);
+}
+.scheduler-avail__name[data-on-job] > .scheduler-avail__status:not([data-duty="problem"]) { color: var(--rux-text-primary); }
 /* The status, then the worst mark, each 4px after the one before, the
    last drawn ending the line as a bar's alert ends its row. One not drawn
    takes no room, so THE NAME RUNS TO THE FIRST PART DRAWN and a tile with
@@ -4709,7 +4710,7 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-aside:not([data-week]) .scheduler-avail__duty { display: inline; }
 .scheduler-aside:not([data-week]) .scheduler-avail__left { margin-inline-start: var(--rux-spacing-02); }
 /* EVERY STATUS IS THE ONE HELPER GREY, Carbon's for the 12px line under a
-   label, a step under the names, the green tile saying the trip and the
+   label, a step under the names, the lighter card saying the job and the
    words what the driver is doing, so colour on the line means look here:
    a red mark's words in its red, and the time amber when low. */
 .scheduler-aside:not([data-week]) .scheduler-avail__status[data-duty="problem"] { color: var(--scheduler-head-critical); }

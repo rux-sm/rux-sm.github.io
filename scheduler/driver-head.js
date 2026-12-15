@@ -4,9 +4,10 @@
    A driver's name cell in the rail is their tile, a card as a bus's is in
    the bus column and a trip's bar is on the board, which app.css draws
    under the parts this draws inside the cell data.js makes:
-   - The name at 14px semibold. A driver on a trip under way, from its
-     yard-out to its return, has a green tile whatever their duty, so a
-     dispatcher sees at a glance whom not to call.
+   - The name at 14px semibold. A driver on the job has the lighter card:
+     on a trip under way, from its yard-out to its return, whatever their
+     duty, or driving or on duty in Samsara, so a dispatcher sees at a
+     glance whom not to call.
    - Their status, what Samsara says of them now, as a bus tile says its
      state: their duty and the driving time left, the least of the drive,
      shift and cycle clocks, as "Driving 3h" or "Off duty 45m", the time
@@ -237,8 +238,9 @@
     /* The status: a red mark's few words, in red, since then they cannot
        drive; time off on no trip; else their duty and the time left; else
        Logged out; nothing before Samsara answers, or for a driver it does
-       not know. The tile is green while a trip of theirs is under way. */
-    cell.toggleAttribute('data-on-trip', !!trip);
+       not know. The card is lighter while they are on the job: a trip of
+       theirs under way, or Samsara has them driving or on duty. */
+    cell.toggleAttribute('data-on-job', !!trip || ['driving', 'on', 'yard'].includes(live?.duty));
     const status = cell.querySelector('.scheduler-avail__status');
     const red = shown?.tone === 'error' ? shown.short : null;
     const time = !red && !state.bare && state.left != null && !(away && !trip);

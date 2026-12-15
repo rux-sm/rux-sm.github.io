@@ -63,7 +63,7 @@ pages, opened from a driver's Trips tab, are in `../share/`.
 | Forms | ⋮ → Forms; panel framing `print.html` | opens on the selected trip, else the editor's, else the list | `data.js`, `print.js` |
 | Quote calculator | ⋮ → Quote calculator; panel framing `quote.html` | filled from the selected or editor trip | `data.js`, `quote.js` |
 | New trip | toolbar; header on a phone | — | `data.js` |
-| More ⋮ | toolbar's end: New trip and Today where the bar has no room, Waiting, Forms, Quote calculator, Suggest drivers…, Print week, What the colours mean, the bar's Customer and Newest update lines, Time at the yard, Confirmed trips in gray, Week starts, Motion, Activity | the row switches hide on the compact board | `data.js`, `view.js` |
+| More ⋮ | toolbar's end: New trip and Today where the bar has no room, Waiting, Forms, Quote calculator, Suggest drivers…, Print week, What the colours mean, Time at the yard, Confirmed trips in gray, Week starts, Motion, Activity | the row switches hide on the compact board | `data.js`, `view.js` |
 | Drivers rail | left of the week; sort, Show the week | not on a phone; the week, room beside the board | `data.js`, `driver-head.js` |
 
 A driver tile's right-click: Pick out trips, Send trips, Add time off…,

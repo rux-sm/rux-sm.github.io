@@ -674,7 +674,7 @@
     contacts: () => client.from('contacts').select('id,name,title,phone,email,client,customer_id').order('name').then(rowsOf),
     // The customers and the saved places, for the Customer field, the fill
     // it makes into an empty pickup, and the Route tab's address search.
-    customers: () => client.from('customers').select('id,name,usual_location_id,notes,usual_reqs,usual_vehicle_type').order('name').then(rowsOf),
+    customers: () => client.from('customers').select('id,name,short_name,usual_location_id,notes,usual_reqs,usual_vehicle_type').order('name').then(rowsOf),
     locations: () => client.from('locations').select('id,name,address,lat,lng,mapbox_id').order('name').then(rowsOf),
     /* The office's settings this app follows: the billing workflow, the yard,
        the Geoapify key the Route tab finds places and drives with, and the
@@ -1211,6 +1211,8 @@
     standing: (trip, key) => standingFor(trip, key, driversById, busesById),
     saving: id => !!heldMoves.get(String(id))?.saving,
     itineraryOf: legItinerary,
+    // What the bar says for the trip's customer in place of its name, or null.
+    shortNameOf: trip => (lists.customers || []).find(c => c.id === trip.customer_id)?.short_name ?? null,
     staffedUntil: iso(addDays(firstDayOf(new Date()), 14)),
   });
   function barEl(b, driversById, busesById, statuses) {
@@ -13555,7 +13557,7 @@
     const selector = cardTrigger?.matches('.scheduler-bar__alert') ? '.scheduler-bar__alert'
       : cardTrigger?.matches('.scheduler-bar__close') ? '.scheduler-bar__close'
       : cardTrigger?.matches('.scheduler-bar__chat') ? '.scheduler-bar__chat' : null;
-    // The one drawn: Updates' chat mark is on the update row or, with that row off, the destination's.
+    // The one drawn: Updates' chat mark is on the update row or, on a compact board, which has no update row, the drivers row's.
     const shown = el => el?.checkVisibility() ? el : null;
     return (selector && (shown(bar.querySelector(`:scope > .scheduler-bar__drivers ${selector}`))
       ?? [...bar.querySelectorAll(selector)].find(shown))) || bar;
@@ -15101,13 +15103,11 @@
   });
 
   /* ── View options ─────────────────────────────────────────────────────────
-     Start on Sunday, two weeks at a time, time at the yard between trips,
-     and the bar-row toggles. Turning a row off removes it
-     rather than blanking it: `--scheduler-bar-rows` is the count, so the bar
-     shrinks and more buses fit. Saved in `localStorage` and read with a
-     try-catch, so a browser that refuses storage gets the defaults. */
-  // The bar's rows, which view.js names and sets on the week before the first paint.
-  const { ROWS: VIEW_ROWS, COMPACT, dress: dressRows } = window.SchedulerView;
+     Start on Sunday, two weeks at a time and time at the yard between trips.
+     Saved in `localStorage` and read with a try-catch, so a browser that
+     refuses storage gets the defaults. */
+  // The bar's height, which view.js sets on the week before the first paint.
+  const { dress: dressRows } = window.SchedulerView;
   /* `motion` is how much a bus out on its trip moves on its bar: full,
      calm, every light held still, or off, the edge alone. It starts calm
      for a computer set to reduce motion. */
@@ -15115,22 +15115,12 @@
   /* `weekStart` is the week's first day, one of week.js's WEEK_STARTS.
      `sunday` is the key it replaced, still written beside it so a tab running
      the older script reads a Sunday start. */
-  const view = { client: true, update: true, weekStart: 'monday', sunday: false,
+  const view = { weekStart: 'monday', sunday: false,
     yard: false, grayConfirmed: false, activity: false, motion: reducedMotion.matches ? 'calm' : 'full', railSort: 'priority' };
   const { VIEW_KEY } = window.SchedulerWeek;
-  /* Compact is the rows' own switches set to view.js's compact set, the
-     destination and the drivers, half a bar's height; it is
-     not saved on its own, but ticked while the rows stand so, and pressed
-     again it turns every row back on. */
-  const isCompact = () => VIEW_ROWS.every(r => view[r] === COMPACT[r]);
-  /* A compact board, a phone's, draws those rows whatever the view
-     holds, since the rest of what a trip says is its sheet's: the view keeps
-     its rows for a wider board, and app.css hides their switches here. */
-  const rowShown = r => (pageEl?.getAttribute('data-board') === 'compact' ? COMPACT[r] : view[r]);
-
   try {
     const saved = JSON.parse(localStorage.getItem(VIEW_KEY) || '{}');
-    for (const k of [...VIEW_ROWS, 'yard', 'grayConfirmed', 'activity']) if (typeof saved[k] === 'boolean') view[k] = saved[k];
+    for (const k of ['yard', 'grayConfirmed', 'activity']) if (typeof saved[k] === 'boolean') view[k] = saved[k];
     if (MOTIONS.includes(saved.motion)) view.motion = saved.motion;
     if (['priority', 'name', 'left'].includes(saved.railSort)) view.railSort = saved.railSort;
     view.weekStart = window.SchedulerWeek.weekStartOf(saved);
@@ -15189,9 +15179,8 @@
     dressWeekPicker();
     // Time at the yard: the cards between trips, and the bar ends that part for them.
     schEl.classList.toggle('scheduler-week--yard', view.yard);
-    // One for the destination, which never goes, plus whatever is left on;
-    // the bus heads lay out their parts by the count, from app.css.
-    dressRows(schEl, rowShown, pageEl?.getAttribute('data-board') === 'compact');
+    // Four lines, or on a compact board three; the bus heads lay out their parts by the count, from app.css.
+    dressRows(schEl, pageEl?.getAttribute('data-board') === 'compact');
     // The bars change height and lane, which the scroll pane may not report as
     // a resize, so the trip tabs follow here.
     placeBarOpen();
@@ -15203,10 +15192,10 @@
     // Activity: what the page loads and holds, in the header.
     window.SchedulerActivity?.show(view.activity);
     for (const item of viewMenu?.querySelectorAll('[role="menuitemcheckbox"], [role="menuitemradio"]') || []) {
-      const key = item.dataset.row || item.dataset.view;
+      const key = item.dataset.view;
       const on = item.dataset.motion ? view.motion === item.dataset.motion
         : item.dataset.weekStart ? view.weekStart === item.dataset.weekStart
-        : key === 'compact' ? isCompact() : !!view[key];
+        : !!view[key];
       item.setAttribute('aria-checked', String(on));
       const slot = item.querySelector('.rux--menu-item__selection-icon');
       if (slot) { if (on) slot.replaceChildren(svgUse('#m-check', '16', '0 0 20 20')); else slot.replaceChildren(); }
@@ -15247,14 +15236,7 @@
     }
     const item = e.target.closest('[role="menuitemcheckbox"]');
     if (!item) return;
-    const key = item.dataset.row || item.dataset.view;
-    if (key === 'compact') {
-      const on = !isCompact();
-      for (const r of VIEW_ROWS) view[r] = on ? COMPACT[r] : true;
-      applyView();
-      saveView(...VIEW_ROWS);
-      return;
-    }
+    const key = item.dataset.view;
     if (!(key in view)) return;
     view[key] = !view[key];
     // The view's toggles are drawing only and need no fetch; a trip's
@@ -15312,8 +15294,8 @@
     markUnread(days);
   });
 
-  // Once at start, so the saved rows are off before the first week is drawn
-  // rather than blinking off after it.
+  // Once at start, so the saved view is drawn with the first week
+  // rather than blinking in after it.
   applyView();
 
 

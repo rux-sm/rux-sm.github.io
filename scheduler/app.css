@@ -531,13 +531,11 @@
 /* Its last row takes what the track's height leaves, so a part that spans
    to the foot, the gauges, reaches the head's own. */
 .scheduler-row-head { grid-template-rows: repeat(calc(var(--scheduler-bar-rows) - 1), var(--scheduler-row-h)) minmax(var(--scheduler-row-h), 1fr); }
-/* WHAT THE HEAD SHOWS IN HOW MANY ROWS, `data-bar-rows` on the board, which
-   data.js sets with the bar's: the number level with the destination,
-   then the gauges, the state over its fuel as one block, centred between
-   the number and the equipment at the foot. On six the state stands over
-   its unit; on five or fewer it is one row; five and six add a low DEF;
-   three drops the equipment, two the fuel, and one is the number and its
-   dot. A bus with no tracker has its inspection in the state's place. */
+/* WHAT THE HEAD SHOWS, in the rows `data-bar-rows` on the board counts, which
+   view.js sets with the bar's: the number level with the destination, then
+   the gauges, the state over its fuel as one block, centred between the
+   number and the equipment at the foot. A bus with no tracker has its
+   inspection in the state's place. */
 .scheduler-row-head { grid-template-columns: minmax(0, 1fr); }
 .scheduler-row-head :is(.scheduler-row-head__top, .scheduler-row-head__num, .scheduler-row-head__gauges, .scheduler-row-head__insp) { grid-column: 1; }
 /* The number on the first row, level with the destination, a partner's
@@ -546,24 +544,14 @@
 .scheduler-row-head__top,
 .scheduler-row-head > .scheduler-row-head__num { grid-row: 1; align-self: start; }
 .scheduler-row-head__insp { grid-row: 2; }
-.scheduler-week[data-bar-rows="6"] .scheduler-row-head__insp { grid-row: 2 / span 3; }
-.scheduler-week[data-bar-rows="5"] .scheduler-row-head__insp { grid-row: 2 / span 2; }
 /* The gauges take every row under the number and centre in them. */
 .scheduler-row-head__gauges { grid-row: 2 / -1; display: flex; flex-direction: column; justify-content: center; min-block-size: 0; }
-.scheduler-week[data-bar-rows="2"] .scheduler-row-head .scheduler-row-head__level,
-.scheduler-week[data-bar-rows="1"] .scheduler-row-head :is(.scheduler-row-head__dial, .scheduler-row-head__level, .scheduler-row-head__insp),
-/* The state on one row: its reading beside its unit. Idle's and Off's time
-   beside the word is wider than the column, so on one row it is the tip's,
-   and the inspection is its date alone. */
-/* A view shorter than six lines has the state's word or figure alone: a
-   figure in the moving green is a speed, and its unit, as an idle or parked
-   bus's elapsed time, is the tip's and the sheet's, since "65 mph" in
-   label-01 is 43px in the narrow column's 35px. */
-.scheduler-week:not([data-bar-rows="6"]) .scheduler-row-head__under { display: none; }
-.scheduler-week:not([data-bar-rows="6"]) .scheduler-row-head__insp-word { display: none; }
-/* On one row the number and its dot, and "No bus" on one line. */
-.scheduler-week[data-bar-rows="1"] .scheduler-row-head__dot { display: block; }
-.scheduler-week[data-bar-rows="1"] .scheduler-row--unassigned .scheduler-row-head__num { white-space: nowrap; }
+/* The state is its word or figure alone: a figure in the moving green is a
+   speed, and its unit, as an idle or parked bus's elapsed time, is the
+   tip's and the sheet's, since "65 mph" in label-01 is 43px in the narrow
+   column's 35px. */
+.scheduler-row-head__under { display: none; }
+.scheduler-row-head__insp-word { display: none; }
 /* Below the last row the board's own sheet carries the column's rule on to its foot,
    on the head's own pixel, inside the strip's edge the heads leave
    unpainted, drawn in the pane's background so it stays put as the board
@@ -773,10 +761,6 @@ button.scheduler-row-head__num::after {
 .scheduler-row-head__papers { color: var(--scheduler-mark-warning); display: inline-flex; }
 .scheduler-row-head__papers[data-tone="error"] { color: var(--scheduler-head-critical); }
 /* The compact board's one dot, drawn only there. */
-.scheduler-row-head__dot { display: none; box-sizing: border-box; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--rux-icon-secondary); }
-.scheduler-row-head__dot[data-tone="quiet"] { background: none; border: 1px dashed var(--scheduler-road-scan); }
-.scheduler-row-head__dot[data-tone="warning"] { background: var(--scheduler-head-low); }
-.scheduler-row-head__dot[data-tone="error"] { background: var(--scheduler-head-critical); }
 /* For a bus Samsara answers for, the dial and the fuel in every week; for
    any other, the inspection in the dial's place. */
 /* The body and its gauges add no box, so their parts stand on the head's
@@ -962,7 +946,7 @@ button.scheduler-row-head__num:focus { outline: none; }
    are the tip's. A phone's board keeps the narrow column above, so the
    parts only the tile shows are drawn here alone. */
 .scheduler-row-head :is(.scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def) { display: none; }
-.scheduler-row-head :is(.scheduler-row-head__fuel-icon, .scheduler-row-head__no-signal, .scheduler-row-head__seen) { display: none; }
+.scheduler-row-head :is(.scheduler-row-head__fuel-icon, .scheduler-row-head__no-signal) { display: none; }
 /* The tile, with no rule beside it: the tiles are the column's edge, and the
    board comes to rest on a day, so no trip stands cut by it. */
 .scheduler-page:not([data-board="compact"]) :is(.scheduler-week--scroll, .scheduler-band) { --scheduler-head-min: var(--scheduler-tile-head); }
@@ -1068,7 +1052,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   line-height: var(--scheduler-row-h);
   letter-spacing: var(--rux-heading-compact-01-letter-spacing);
 }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll:is([data-bar-rows="6"], [data-bar-rows="5"], [data-bar-rows="4"]) .scheduler-row--partner .scheduler-row-head__num { -webkit-line-clamp: 3; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="4"] .scheduler-row--partner .scheduler-row-head__num { -webkit-line-clamp: 3; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__partner { grid-row: -2; align-self: end; display: block; color: var(--rux-text-secondary); }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__partner svg { display: block; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__open:not([hidden]) { grid-row: -2; align-self: end; display: flex; align-items: center; gap: var(--rux-spacing-01); color: var(--scheduler-head-low); }
@@ -1079,8 +1063,6 @@ button.scheduler-row-head__num:focus { outline: none; }
   line-height: var(--scheduler-row-h);
   letter-spacing: var(--rux-heading-compact-01-letter-spacing);
 }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="1"] :is(.scheduler-row--partner, .scheduler-row--unassigned) .scheduler-row-head__top { grid-row: 1; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="1"] :is(.scheduler-row-head__partner, .scheduler-row-head__open:not([hidden])) { display: none; }
 /* WHILE THE BUS HAS A MARK, ITS ALERT ENDS THE NUMBER'S LINE, at least 8px
    after the number, as a bar's alert ends its destination's line and a
    driver's icon their tile's: the warning circle in amber, or the slashed
@@ -1108,7 +1090,6 @@ button.scheduler-row-head__num:focus { outline: none; }
   white-space: nowrap;
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head :is(.scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def) { display: inline-flex; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__dot { display: none; }
 /* The speed is heading-compact-02 and Idle and Off heading-compact-01, on
    the row's height so the tile's rows stay put: a word with its minutes is
    wider than the tile at the larger size. Every unit and elapsed time is
@@ -1132,22 +1113,13 @@ button.scheduler-row-head__num:focus { outline: none; }
   font-weight: var(--rux-heading-compact-01-font-weight);
   letter-spacing: var(--rux-heading-compact-01-letter-spacing);
 }
-/* THE STATE, on six lines, on the card with no box of its own, on the
-   number's left edge: while the engine runs, idle or moving, its words are
-   the green, or the warning tone past SPEEDING or idling past IDLE_MS. The
-   fuel keeps its own colours. Shorter views keep the state on one row. */
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="6"] .scheduler-row-head:is([data-engine="moving"], [data-engine="idle"]) :is(.scheduler-row-head__dial, .scheduler-row-head__under) { color: var(--scheduler-head-moving); }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="6"] .scheduler-row-head:is([data-engine="moving"], [data-engine="idle"]) :is(.scheduler-row-head__dial--warning, .scheduler-row-head__dial--warning .scheduler-row-head__under) { color: var(--scheduler-head-low); }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="6"] .scheduler-row-head__dial { align-self: start; align-items: flex-start; block-size: auto; margin-inline: 0; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="6"] .scheduler-row-head__speed { flex-direction: column; align-items: flex-start; gap: 0; max-inline-size: 100%; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head :is(.scheduler-row-head__under, .scheduler-row-head__fuel-unit, .scheduler-row-head__no-signal, .scheduler-row-head__seen) {
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head :is(.scheduler-row-head__under, .scheduler-row-head__fuel-unit, .scheduler-row-head__no-signal) {
   font-size: var(--rux-label-01-font-size);
   font-weight: var(--rux-label-01-font-weight);
   line-height: var(--rux-label-01-line-height);
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head .scheduler-row-head__under { display: inline; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="6"] .scheduler-row-head .scheduler-row-head__under { display: block; max-inline-size: 100%; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head[data-signal-lost] .scheduler-row-head__speed { display: none; }
 /* "No signal" is 53px on one line and the box holds 46px, so it stands on
    the state's two label lines, "No" over "signal". */
@@ -1178,21 +1150,9 @@ button.scheduler-row-head__num:focus { outline: none; }
   inline-size: calc(4 * 7px + 3 * var(--rux-spacing-01));
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__fuel[data-level="critical"] { --scheduler-tank-ink: var(--rux-text-error); }
-/* A lost signal's age, under No signal as Off has its time, where the
-   view has the line. */
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="6"] .scheduler-row-head__seen { display: block; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; color: var(--rux-text-secondary); white-space: nowrap; }
-/* A SHORTER VIEW DROPS FROM THE FOOT UP: five lines omit the foot, four
-   close the gaps to 8px, three omit fuel, two put the state on line 2,
-   the inspection its date alone, and one is the number and its alert. */
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="5"] .scheduler-row-head { grid-template-rows: var(--scheduler-row-h) var(--rux-spacing-04) var(--scheduler-state-h) var(--rux-spacing-04) var(--scheduler-row-h); }
+/* THE TILE'S FOUR ROWS: the number, the state, the fuel and the equipment at
+   the foot, 8px apart. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="4"] .scheduler-row-head { grid-template-rows: var(--scheduler-row-h) var(--rux-spacing-02) var(--scheduler-state-h) var(--rux-spacing-02) var(--scheduler-row-h); }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="3"] .scheduler-row-head { grid-template-rows: var(--scheduler-row-h) var(--rux-spacing-03) var(--scheduler-state-h); }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="2"] .scheduler-row-head { grid-template-rows: var(--scheduler-row-h) var(--scheduler-row-h); }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="1"] .scheduler-row-head { grid-template-rows: var(--scheduler-row-h); }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll:is([data-bar-rows="3"], [data-bar-rows="2"], [data-bar-rows="1"]) .scheduler-row-head__level { display: none; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="2"] .scheduler-row-head :is(.scheduler-row-head__dial, .scheduler-row-head__insp) { grid-row: 2; block-size: var(--scheduler-row-h); }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="2"] .scheduler-row-head .scheduler-row-head__insp-word { display: none; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="1"] .scheduler-row-head :is(.scheduler-row-head__dial, .scheduler-row-head__insp) { display: none; }
 /* The loading skeleton. index.html ships it inside the grid and render()
    replaces it, so it uses the real row, head and track rules and the week
    arrives without anything moving. The grey and the shimmer are Carbon's
@@ -1537,7 +1497,7 @@ button.scheduler-row-head__num:focus { outline: none; }
    secondary on its own 20% fill over Layer 02 falls under 4.5 to 1. */
 .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled):not(.scheduler-bar--road) .scheduler-bar__tag { --scheduler-ink-strong: var(--rux-text-primary); }
 .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled):not(.scheduler-bar--road) :is(.scheduler-bar__client,
-  .scheduler-bar__age, .scheduler-bar__ref, .scheduler-bar__ampm, .scheduler-bar__none) {
+  .scheduler-bar__age, .scheduler-bar__ref, .scheduler-bar__ampm, .scheduler-bar__dash, .scheduler-bar__none) {
   color: var(--rux-text-secondary);
   opacity: 1;
 }
@@ -1693,16 +1653,13 @@ button.scheduler-row-head__num:focus { outline: none; }
   .scheduler-bar__tag { inline-size: calc-size(max-content, round(up, size, 1px)); }
 }
 
-/* The rows the view menu can turn off. `display: none` rather than
-   `visibility: hidden`, so the height comes back: `--scheduler-bar-rows` drops
-   with it and the bar shrinks. The destination has no toggle, because a bar
-   with no name on it is unreadable. */
-.scheduler-week--no-client .scheduler-bar__client,
-.scheduler-week--no-update .scheduler-bar__update { display: none; }
-/* Updates' chat mark is the update row's lead while the row shows, and a
-   pill among the marks at the drivers row's end while it is off; bar.js
-   draws both. */
-.scheduler-week:not(.scheduler-week--no-update) .scheduler-bar__chat--tag { display: none; }
+/* A compact board, a phone's, is the destination and the drivers alone:
+   `display: none` rather than `visibility: hidden`, so the height comes
+   back, `--scheduler-bar-rows` dropping with it. Updates' chat mark leads the
+   update row on a full board, and is a pill among the marks at the drivers
+   row's end on a compact one; bar.js draws both. */
+.scheduler-week--compact :is(.scheduler-bar__client, .scheduler-bar__update) { display: none; }
+.scheduler-week:not(.scheduler-week--compact) .scheduler-bar__chat--tag { display: none; }
 
 .scheduler-bar__row { display: flex; justify-content: space-between; gap: var(--rux-spacing-03); block-size: var(--scheduler-row-h); line-height: var(--scheduler-row-h); white-space: nowrap; overflow: hidden; }
 .scheduler-bar__row > * { overflow: hidden; text-overflow: ellipsis; }
@@ -1713,6 +1670,12 @@ button.scheduler-row-head__num:focus { outline: none; }
    the drivers row. They stand at the row's right, never give way and never
    clip, so each keeps its press; the name or crew before them gives way. */
 .scheduler-bar__row > .scheduler-bar__end { flex: none; display: inline-flex; align-items: center; gap: var(--rux-spacing-02); margin-inline-start: auto; overflow: visible; }
+/* On a full board the drivers row's end holds only the update pill, which the
+   update row's own chat mark stands in for, so it takes no place in the row:
+   left in, it is an empty part between the crew and the times and doubles
+   the 8px gap between them. */
+.scheduler-week:not(.scheduler-week--compact) .scheduler-bar__drivers > .scheduler-bar__end { display: none; }
+.scheduler-week:not(.scheduler-week--compact) .scheduler-bar__drivers > :is(.scheduler-bar__at, .scheduler-road__times) { margin-inline-start: auto; }
 .scheduler-bar__dest { font-weight: var(--rux-heading-compact-01-font-weight); letter-spacing: var(--rux-heading-compact-01-letter-spacing); }
 .scheduler-bar__phone { font-variant-numeric: tabular-nums; }
 /* Times in figures of one width, so down the board they line up, their
@@ -1724,6 +1687,8 @@ button.scheduler-row-head__num:focus { outline: none; }
 /* Maintenance's times are semibold, as the board's are. */
 .scheduler-bar__time { font-weight: var(--rux-heading-compact-01-font-weight); }
 .scheduler-bar__ampm { font-size: max(.85em, var(--rux-label-01-font-size)); opacity: var(--scheduler-quiet, .85); }
+/* The dash between the two times stands back at the same quiet step as the a or p, so the figures are what reads. */
+.scheduler-bar__dash { opacity: var(--scheduler-quiet, .85); }
 /* THE CUSTOMER AND WHO BOOKED read as one line of words, cut once at its
    end: who booked follows the customer after a middle dot. A route's name
    between them keeps its own width. */
@@ -2632,7 +2597,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   background-color: color-mix(in srgb, var(--scheduler-ink-strong) 20%, transparent);
   color: var(--scheduler-ink-strong);
 }
-/* THE CHAT PILL, on the destination row while the update row is off: a
+/* THE CHAT PILL, on a compact board's drivers row, which has no update row: a
    pill in the alert's ring's fill round the chat glyph at 12px, the leg's tags'
    icon size, since an outline glyph at 16px would touch the pill's edge,
    then the newest update's age as the update row says it, 2px after it;
@@ -4995,8 +4960,6 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-tip__trip:hover { background: var(--rux-layer-hover-02); }
 .scheduler-tip__trip:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
 .scheduler-tip__trip > span { color: var(--rux-text-secondary); }
-/* The view's rows are a wider board's, so their switches are not offered here. */
-:root[data-scheduler-board="compact"] .scheduler-menu-item--rows { display: none; }
 
 /* ── The Contacts window ────────────────────────────────────────────────────
    A Carbon modal from the Contacts slot holding one contained list: the

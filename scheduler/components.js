@@ -7,10 +7,9 @@
 
    Each sample is a board of its own a few days wide, a bus to a row, under
    its name and a sentence saying what it shows. Above them, Motion, the
-   board and the rows are the view menu's, opening as the board was last
-   left and changing only this page: Motion is `data-motion` on the page,
-   the compact board `data-board`, and a row the board's own class on each
-   sample. The theme is the account's, from the header, as on the board.
+   board are the view menu's, opening as the board was last left and
+   changing only this page: Motion is `data-motion` on the page and the
+   compact board `data-board`. The theme is the account's, from the header, as on the board.
    A sample that plays once has a button to play it again, drawn afresh.
    A sample with a tip draws, under its bar, what a press on the bar opens,
    by trip-tips.js or the phone's half sheet by trip-sheet.js, each handed
@@ -53,17 +52,16 @@
     return n;
   };
 
-  // The view menu's rows and the class that hides each, as data.js names them.
-  const { ROWS, COMPACT, dress } = window.SchedulerView;
+  // Each sample board's lines, as data.js dresses the board's.
+  const { dress } = window.SchedulerView;
   const MOTIONS = ['full', 'calm', 'off'];
   /* The board's view as it was last left, read and never written, so the
      page opens as the board looks and changing it here changes nothing
      there. */
-  const view = { client: true, update: true, compact: false,
+  const view = { compact: false,
     motion: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'calm' : 'full' };
   try {
     const saved = JSON.parse(localStorage.getItem('scheduler.view') || '{}');
-    for (const k of ROWS) if (typeof saved[k] === 'boolean') view[k] = saved[k];
     if (MOTIONS.includes(saved.motion)) view.motion = saved.motion;
   } catch { /* no storage: the defaults stand */ }
 
@@ -166,10 +164,8 @@
     return frame;
   }
 
-  // The rows the view shows, on one sample's board, dressed as data.js dresses the board's.
-  // A compact board draws the destination, the times and the drivers whatever the view holds, as data.js's `rowShown` does.
-  const shows = r => (view.compact ? COMPACT[r] : view[r]);
-  const showRows = board => dress(board, shows, view.compact);
+  // A sample's board, dressed for a full board or a compact one as data.js dresses the board's.
+  const showRows = board => dress(board, view.compact);
 
   /* A bus's tile as the board draws it, its number and alert on line 1,
      bus-head.js's readings and its kit. */
@@ -376,12 +372,6 @@
     view.compact = e.detail?.option?.dataset.board === 'compact';
     applyView();
   });
-  for (const r of ROWS) {
-    const box = document.getElementById(`scheduler-components-row-${r}`);
-    if (!box) continue;
-    box.checked = view[r];
-    box.addEventListener('change', () => { view[r] = box.checked; applyView(); });
-  }
 
   /* The live card's map draws Geoapify's streets with the key the office
      keeps, so the page is drawn once it is read, or refused. */

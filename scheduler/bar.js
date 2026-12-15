@@ -266,15 +266,21 @@
     if (!Number.isFinite(hr) || m === undefined) return String(t).slice(0, 5);
     return `${hr % 12 || 12}:${m}${hr < 12 ? 'a' : 'p'}${short ? '' : 'm'}`;
   };
-  /* A short time as the bar draws it: the figures, then the a or p in a
-     span app.css sets smaller and dimmer, so the figures are what reads. */
-  const clockEl = short => {
+  /* A short time as the bar draws it, compact: the figures, with a whole
+     hour's :00 left off, then the a or p in a span app.css sets smaller and
+     dimmer, so the figures are what reads. `bare` leaves the a or p off,
+     for the first of two times in the same half of the day, "9–11a". */
+  const clockEl = (short, bare = false) => {
     const f = document.createDocumentFragment();
     // A time `hhmm` could not read comes back as typed, with nothing to split.
-    if (/[ap]$/.test(short)) f.append(short.slice(0, -1), el('span', 'scheduler-bar__ampm', short.slice(-1)));
-    else f.append(short);
+    if (/[ap]$/.test(short)) {
+      f.append(short.slice(0, -1).replace(/:00$/, ''));
+      if (!bare) f.append(el('span', 'scheduler-bar__ampm', short.slice(-1)));
+    } else f.append(short);
     return f;
   };
+  // Whether two short times are in the same half of the day, so one a or p serves.
+  const sameHalf = (a, b) => /[ap]$/.test(a) && /[ap]$/.test(b) && a.slice(-1) === b.slice(-1);
 
   const crewName = c => (c.who ? (c.who.short_name || c.who.name) : 'Unknown driver');
 
@@ -644,8 +650,8 @@
     const closed = cancelled ? cancelledTag() : alert ? null : closeMarks(window.SchedulerCloseOut.report(trip));
     const destName = el('span', null, placeName(trip.destination) || 'No destination');
     const legs = window.SchedulerWeek.legsOf(trip).length;
-    /* Updates' chat mark, which the update row leads. While the view menu
-       turns that row off, the same mark stands in a pill before the times at
+    /* Updates' chat mark, which the update row leads. On a compact board,
+       which has no update row, the same mark stands in a pill before the times at
        the drivers row's end, on every bar, since it is also how an update is
        added, its glyph 12px as the leg's tags' are, and after it the newest
        update's age, the row's own words for it; app.css shows one of the two. */
@@ -664,9 +670,12 @@
     };
 
     /* THE TIMES, at the drivers row's end: out and back in the short
-       form, "2:10p – 12:30a", on every bar, so bars read alike and line up
-       down a day. One time missing is Carbon's empty value,
-       a dimmed dash, in its place. A departure the evening before the leg's
+       form, "2:10p–12:30a", on every bar, so bars read alike and line up
+       down a day: a whole hour without its :00, an en dash with no spaces,
+       and one a or p where both times are in the same half of the day and
+       neither is on another day, "7–11a". A return not set yet is left off, the departure standing
+       alone; a departure missing is Carbon's empty value, a dimmed dash,
+       in its place. A departure the evening before the leg's
        first day is marked −1 and a return after its last +1. The tooltip
        names both with their days, which a leg running off the week needs. */
     const dep = hhmm(leg.depart, true), back = hhmm(leg.back, true);
@@ -677,7 +686,9 @@
     // A leg with neither time, a placeholder's, leaves the destination alone on its line.
     const times = dep || back ? el('span', 'scheduler-bar__at') : null;
     const outAt = el('span', 'scheduler-bar__when');
-    outAt.append(dep ? clockEl(dep) : blank());
+    // One a or p serves both times that share a half of the day, unless a day mark sits between.
+    const shared = sameHalf(dep, back) && !daysOut(leg) && !daysBack(leg);
+    outAt.append(dep ? clockEl(dep, shared) : blank());
     if (daysOut(leg) && dep) {
       const mark = el('sup', 'scheduler-bar__day-before', `−${daysOut(leg)}`);
       mark.title = 'Leaves the evening before';
@@ -691,8 +702,9 @@
       backAt.append(mark);
     }
     if (times) {
-      times.append(outAt, el('span', 'scheduler-bar__dash', ' – '), backAt);
-      times.title = `${said(dep, departDay)} – ${said(back, backDay)}`;
+      if (back) times.append(outAt, el('span', 'scheduler-bar__dash', '\u2013'), backAt);
+      else times.append(outAt);
+      times.title = back ? `${said(dep, departDay)} – ${said(back, backDay)}` : `${said(dep, departDay)}, return not set`;
       // The yard out and back, which the route tip reads its times from.
       if (dep && back) [times.dataset.out, times.dataset.back] = legSpan(leg).map(String);
     }
@@ -712,14 +724,18 @@
       return run;
     };
     /* THE CUSTOMER AND WHO BOOKED, "McAllen High School · Deborah Arney",
-       the contact left out where it repeats the customer. The route's name
+       the contact left out where it repeats the customer. The customer's short
+       name stands for its name where it has one, the name in its tip. The route's name
        follows the customer's on a leg of more than one route, so its
        groups' bars are told apart. The docked sheet has the contact's phone. */
     const group = (leg.routeCount ?? 1) > 1 ? el('span', 'scheduler-bar__group', leg.routeName || `Route ${leg.routeNumber}`) : null;
     const contact = tripContact(trip, 0);
-    const booker = contact?.name && contact.name !== trip.customer ? el('span', 'scheduler-bar__booker', contact.name) : null;
+    const shortName = board.shortNameOf?.(trip) || null;
+    const clientName = el('span', null, shortName || trip.customer || '');
+    if (shortName) clientName.title = trip.customer || '';
+    const booker = contact?.name && contact.name !== trip.customer && contact.name !== shortName ? el('span', 'scheduler-bar__booker', contact.name) : null;
     if (booker) booker.title = [contact.name, showPhone(contact.phone)].filter(Boolean).join(' · ');
-    addRow(bar, 'scheduler-bar__client', runOf(el('span', null, trip.customer || ''), group, booker));
+    addRow(bar, 'scheduler-bar__client', runOf(clientName, group, booker));
 
     // The update and crew share a footer.
     // The update's words have no hover label: Updates, which the chat mark opens, has them whole.
@@ -758,7 +774,7 @@
     // An empty seat, which app.css outlines while a driver is carried.
     if (crew.some(c => c.needed)) bar.dataset.wantsCrew = 'true';
     /* THE DRIVERS ROW: whoever drives it, then at the row's end Updates'
-       pill while the update row is off, and last, at the bar's right edge,
+       pill on a compact board, which has no update row, and last, at the bar's right edge,
        the times. */
     const end = el('span', 'scheduler-bar__end');
     end.append(chatMark('rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__chat scheduler-bar__chat--tag', '12',
@@ -793,6 +809,6 @@
   const opensSection = (showing, current, requested) => !showing || current !== requested;
 
   window.SchedulerBar = {
-    draw, crewGlyph, seatGlyph, seatEl, hasLeft, glyphEl, glyphTo, alertMark, alertTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone,
+    draw, crewGlyph, seatGlyph, seatEl, hasLeft, glyphEl, glyphTo, alertMark, alertTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, sameHalf, crewEl, crewText, crewName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone,
   };
 })();

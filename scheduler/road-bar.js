@@ -43,7 +43,7 @@
   'use strict';
 
   const Road = window.SchedulerRoad;
-  const { clockEl, hhmm, alertMark, alertTo } = window.SchedulerBar;
+  const { clockEl, hhmm, sameHalf, alertMark, alertTo } = window.SchedulerBar;
 
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -343,25 +343,29 @@
     const say = sayOf(bus);
     box.toggleAttribute('data-quiet', !!say);
     if (say) { box.removeAttribute('data-late'); box.replaceChildren(el('span', 'scheduler-road__say scheduler-road__say--quiet', say)); return; }
-    const clock = (t, cls = 'scheduler-bar__when') => { const w = el('span', cls); w.append(clockEl(t)); return w; };
+    const clock = (t, cls = 'scheduler-bar__when', bare = false) => { const w = el('span', cls); w.append(clockEl(t, bare)); return w; };
     const expected = bar.dataset.roadTo ? expectedBack(bar, next) : null;
     // A leg with neither time stands with none, as a planned bar does.
     if (!bar.dataset.depart && !bar.dataset.back && expected == null) { box.remove(); return; }
-    // One time missing is a dimmed dash, as on a planned bar.
+    // A departure missing is a dimmed dash, as on a planned bar.
     const blank = () => el('span', 'scheduler-bar__when scheduler-bar__none', '—');
-    const parts = [bar.dataset.depart ? clock(bar.dataset.depart) : blank(), el('span', 'scheduler-bar__dash', ' – ')];
+    // The return as it stands, expected or planned, and its next-day mark; one a or p serves both times in the same half of the day.
+    const backAt = expected != null ? hhmm(Road.clockOf(expected), true) : bar.dataset.back || '';
+    const nextMark = backAt ? nextDay(bar, expected) : null;
+    const shared = !nextMark && sameHalf(bar.dataset.depart || '', backAt);
+    const parts = [bar.dataset.depart ? clock(bar.dataset.depart, undefined, shared) : blank(), el('span', 'scheduler-bar__dash', '\u2013')];
     const over = overBy(bar, Date.now());
     if (expected != null) {
-      const when = clock(hhmm(Road.clockOf(expected), true), 'scheduler-bar__when scheduler-road__when--late');
-      when.title = bar.dataset.back ? `Expected back ${hhmm(Road.clockOf(expected), true)}, planned ${bar.dataset.back}` : '';
-      when.append(...[nextDay(bar, expected)].filter(Boolean));
+      const when = clock(backAt, 'scheduler-bar__when scheduler-road__when--late');
+      when.title = bar.dataset.back ? `Expected back ${backAt}, planned ${bar.dataset.back}` : '';
+      when.append(...[nextMark].filter(Boolean));
       parts.push(when);
     } else if (bar.dataset.back) {
       const when = clock(bar.dataset.back, over > 0 ? 'scheduler-bar__when scheduler-road__when--late' : undefined);
       if (over > 0) when.title = `Due back ${bar.dataset.back}, ${over} min past it`;
-      when.append(...[nextDay(bar, null)].filter(Boolean));
+      when.append(...[nextMark].filter(Boolean));
       parts.push(when);
-    } else parts.push(blank());
+    } else parts.pop(); // a return not set is left off, as on a planned bar
     box.toggleAttribute('data-late', expected != null || over > 0);
     box.replaceChildren(...parts);
   }

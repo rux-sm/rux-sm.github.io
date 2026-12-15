@@ -142,10 +142,7 @@
     if (under) speed.appendChild(el('span', 'scheduler-row-head__under', under));
     box.appendChild(speed);
     if (state.engine === 'none') {
-      // The label and, under it as Off has its time, how long since the bus was seen.
-      const lost = el('span', 'scheduler-row-head__no-signal', 'No signal');
-      if (state.under) lost.appendChild(el('span', 'scheduler-row-head__seen', `${state.under} ago`));
-      box.appendChild(lost);
+      box.appendChild(el('span', 'scheduler-row-head__no-signal', 'No signal'));
     }
     return box;
   }
@@ -262,8 +259,6 @@
     if (head.dataset.live === key) return;
     head.dataset.live = key;
     head.toggleAttribute('data-signal-lost', !!noSignal(shown));
-    const top = head.querySelector('.scheduler-row-head__top');
-
     const lamp = lampOf(shown);
     drawMarks(head, papers, lamp, shown, unsafeOf(shown));
 
@@ -278,18 +273,6 @@
        idle driver's tile is their name. */
     head.toggleAttribute('data-tells', running(shown) || state?.tone === 'warning'
       || levels[0] === 'low' || levels[0] === 'critical' || !!insp?.soon);
-
-    // The one state dot a one-row head draws: the worst tone the head shows.
-    const tone = lamp?.tone === 'error' || levels.includes('critical') ? 'error'
-      : lamp || state?.tone === 'warning' || levels.includes('low') ? 'warning'
-      : state?.tone === 'quiet' && noSignal(shown) ? 'quiet' : live ? 'normal' : null;
-    top?.querySelector('.scheduler-row-head__dot')?.remove();
-    if (tone && top) {
-      const dot = el('span', 'scheduler-row-head__dot');
-      dot.dataset.tone = tone;
-      dot.setAttribute('aria-hidden', 'true');
-      top.appendChild(dot);
-    }
 
     head.querySelector('.scheduler-row-head__body')?.remove();
     const body = el('div', 'scheduler-row-head__body');

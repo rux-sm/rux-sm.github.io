@@ -38,7 +38,7 @@
   // The customer the panel holds, null for a new one.
   let customerId = null;
 
-  const COLUMNS = 'id,name,qb_name,usual_location_id,part_of_id,bill_to,notes,usual_reqs,usual_vehicle_type,updated_at';
+  const COLUMNS = 'id,name,short_name,qb_name,usual_location_id,part_of_id,bill_to,notes,usual_reqs,usual_vehicle_type,updated_at';
   const Facts = window.SchedulerLegFacts;
   const Vehicles = window.SchedulerVehicles;
   const usd = n => Number(n).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
@@ -115,7 +115,7 @@
   const matches = (c, q) => {
     if (!q) return true;
     const p = pickupOf(c);
-    const words = [c.name, c.qb_name, c.bill_to, p?.name, p?.address,
+    const words = [c.name, c.short_name, c.qb_name, c.bill_to, p?.name, p?.address,
       ...peopleOf(c).flatMap(x => [x.name, x.title, x.email])].filter(Boolean).join(' ').toLowerCase();
     if (words.includes(q.toLowerCase())) return true;
     const d = digits(q);
@@ -295,6 +295,7 @@
   const nameField = $('scheduler-cu-name');
   const billField = $('scheduler-cu-bill');
   const qbNameField = $('scheduler-cu-qbname');
+  const shortField = $('scheduler-cu-short');
   const notesField = $('scheduler-cu-notes');
   const vehicleField = $('scheduler-cu-vehicle');
 
@@ -312,6 +313,7 @@
   const readForm = () => ({
     name: nameField.value.trim() || null,
     qb_name: qbNameField.value.trim() || null,
+    short_name: shortField.value.trim() || null,
     usual_location_id: pickupId,
     part_of_id: partOfId,
     bill_to: billField.value.trim() || null,
@@ -546,6 +548,7 @@
   function fillForm(c) {
     nameField.value = c.name ?? '';
     qbNameField.value = c.qb_name ?? '';
+    shortField.value = c.short_name ?? '';
     pickupId = c.usual_location_id ?? null;
     pickupText = places.get(pickupId)?.name ?? '';
     partOfId = c.part_of_id ?? null;

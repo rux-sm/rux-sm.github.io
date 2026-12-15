@@ -819,7 +819,6 @@
 /* Rux 100 dims the one-line board's state dot when the engine is off or
    unheard from. The state and the fuel beside it stay in secondary text,
    the faintest a word reads at 4.5 to 1. */
-[data-theme="rux-100"] .scheduler-row-head:is([data-engine="off"], [data-engine="none"]) .scheduler-row-head__dot { opacity: .35; }
 /* A RUX 100 TRIP READS IN LAYERS: the destination, the line that names
    the trip, in its Geist 1000 and bold, as a Geist banner's action is; the
    customer and the contact quiet in Geist's gray 900, whatever the

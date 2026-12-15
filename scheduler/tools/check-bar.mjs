@@ -207,7 +207,7 @@ expect('every one of them carries the trip\'s update and its age',
 expect('a leg crossing the week\'s edge shows both its times and names both days on its tooltip, with no +1',
   drawn('trip-bar', 'Either side of the week').map(b => [[...b.querySelectorAll('.scheduler-bar__at .scheduler-bar__when')].map(w => w.textContent),
     /^[A-Z][a-z]{2} \d{1,2}:\d\d[ap] \u2013 [A-Z][a-z]{2} \d{1,2}:\d\d[ap]$/.test(b.querySelector('.scheduler-bar__at')?.title ?? ''), has(b, '.scheduler-bar__next-day')]),
-  [[['7:30a', '6:00p'], true, false], [['7:30a', '6:00p'], true, false]]);
+  [[['7:30a', '6p'], true, false], [['7:30a', '6p'], true, false]]);
 expect('either side of the week', drawn('trip-bar', 'Either side of the week').map(b => [b.classList.contains('scheduler-bar--from-prev'), b.classList.contains('scheduler-bar--to-next')]),
   [[true, false], [false, true]]);
 const [back] = drawn('trip-bar', 'Back at the yard');
@@ -227,7 +227,7 @@ expect('a trip back keeps the regular update row and carries no driver status ic
   drawn('trip-bar', 'Back at the yard').map(b => [has(b, '.scheduler-bar__update > .scheduler-bar__run > .scheduler-bar__age'), has(b, '.scheduler-bar__complete'), b.querySelectorAll('.scheduler-crew__mark use').length]),
   [[true, false, 0], [true, false, 0], [true, false, 0], [true, false, 0]]);
 expect('the times at the drivers row\'s end, after its marks', drawn('trip-bar', 'Times').map(b => { const last = b.querySelector('.scheduler-bar__drivers').children.at(-1); return last?.classList.contains('scheduler-bar__at') ? last.textContent : null; }),
-  ['7:30a\u2009\u2013\u20096:00p', '2:10p\u2009\u2013\u200912:30a+1', '7:30a\u2009\u2013\u2009\u2014', '\u2014\u2009\u2013\u20096:00p', null]);
+  ['7:30a\u20136p', '2:10p\u201312:30a+1', '7:30a', '\u2014\u20136p', null, '7\u201311:30a']);
 expect('update age stays neutral regardless of open work',
   drawn('trip-bar', 'Update ages').map(b => b.querySelector('.scheduler-bar__update').classes().find(c => c.startsWith('scheduler-bar__update--')) ?? null),
   [null, null, null, null]);
@@ -656,8 +656,6 @@ expect('moving: the speed over mph in a filled green display, the fuel\'s percen
 expect('fuel is low at 25% and critical at 10%; DEF is a mark on the bus only while low, at 15%, amber, and critical at 5%, red',
   [[25, 15], [10, 5], [26, 16]].map(([fuel, def]) => (h => [levels(h), (m => m && [m.dataset.tone, m.getAttribute('aria-label')])(h.querySelector('.scheduler-row-head__def'))])(busHead({ engine: 'off', mph: 0, fuel, def, place: 'McAllen, TX, 78504' }))),
   [[[['F', 'low']], ['warning', 'DEF 15%, low']], [[['F', 'critical']], ['error', 'DEF 5%, critical']], [[['F', 'normal']], null]]);
-expect('no signal: how long since it was seen stands under the label',
-  text(busHead({ engine: null, mph: null, fuel: 55, place: null, seen: ago(180) }), '.scheduler-row-head__no-signal'), 'No signal3h ago');
 expect('a bus that reports no DEF draws the fuel alone', levels(busHead({ engine: 'off', mph: 0, fuel: 50, def: null })), [['F', 'normal']]);
 expect('over 75 mph the display turns amber', dial(busHead({ engine: 'on', mph: 79, fuel: 50 })), ['79mph', 'warning', true]);
 expect('a bus standing with its engine on past 30 minutes is as long idle as one Samsara calls idle',
@@ -697,10 +695,6 @@ expect('the fuel: its percent and a gauge lit to the nearest quarter, one block 
   [{ engine: 'on', mph: 52, fuel: 68 }, { engine: 'on', mph: 52, fuel: 20 }, { engine: 'idle', engine_at: ago(5), mph: 0, fuel: 8 }].map(l => fuel(busHead(l))),
   [['68%', 'normal', '3'], ['20%', 'low', '1'], ['8%', 'critical', '1']]);
 expect('a bus that reports no fuel draws no fuel', fuel(busHead({ engine: 'on', mph: 30, fuel: null })), null);
-expect('the compact board\'s one dot takes the worst tone',
-  [{ engine: 'on', mph: 64, fuel: 72 }, { engine: 'on', mph: 64, fuel: 20 }, { engine: 'on', mph: 64, fuel: 5 }, { engine: null, fuel: 50 }]
-    .map(l => busHead(l).querySelector('.scheduler-row-head__dot').dataset.tone),
-  ['normal', 'warning', 'error', 'quiet']);
 expect('the tip words what the head shows',
   BusHead.tipOf({}, { engine: 'on', mph: 64, place: 'San Marcos, TX', fuel: 72, def: 60, odometer: 292044, seen: new Date().toISOString(), fault: 'check', faults: ['Coolant level: Low'] }),
   ['Engine warning lamp on · Coolant level: Low', 'Now: Moving, 64 mph · seen 0m ago', 'Where: San Marcos, TX', 'Fuel: 72% · DEF 60%', 'Miles: 292,044']);

@@ -1469,6 +1469,12 @@
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-history"/></svg></div>
       <div class="rux--menu-item__label">History</div>
     </li>
+    <!-- A new trip made from this one, on a first day the office gives. -->
+    <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-copy">
+      <div class="rux--menu-item__selection-icon"></div>
+      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-content_copy"/></svg></div>
+      <div class="rux--menu-item__label">Copy trip…</div>
+    </li>
     <li class="rux--menu-item-divider" role="separator"></li>
     <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-bar-menu-unassign">
       <div class="rux--menu-item__selection-icon"></div>
@@ -1706,6 +1712,25 @@
       <div class="rux--modal-footer">
         <button type="button" class="rux--btn rux--btn--secondary" data-rux-close>Cancel</button>
         <button type="button" class="rux--btn rux--btn--primary" id="scheduler-quotesent-done">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Copy trip: the first day of the new trip, which data.js lays out. -->
+  <div class="rux--layer-one rux--modal scheduler-modal--has-calendar" id="scheduler-copytrip-modal" role="presentation">
+    <div role="dialog" aria-modal="true" aria-labelledby="scheduler-copytrip-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm">
+      <div class="rux--modal-header">
+        <h2 class="rux--modal-header__heading" id="scheduler-copytrip-h">Copy trip</h2>
+        <div class="rux--modal-close-button">
+          <button type="button" class="rux--modal-close" aria-label="Close" data-rux-close>
+            <svg class="rux--modal-close__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="rux--modal-content" id="scheduler-copytrip-fields"></div>
+      <div class="rux--modal-footer">
+        <button type="button" class="rux--btn rux--btn--secondary" data-rux-close>Cancel</button>
+        <button type="button" class="rux--btn rux--btn--primary" id="scheduler-copytrip-done">Copy</button>
       </div>
     </div>
   </div>

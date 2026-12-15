@@ -7929,6 +7929,8 @@
   let busCountDrawn = null;
   // The open Route tab's taking of a draft's stops; it returns those still to choose.
   let routeTakesStops = null;
+  // Its taking of a pickup and a drop-off as whole places, which a copied trip carries.
+  let routeTakesPlaces = null;
   // The open Details tab's taking of a draft's trip contacts; it returns those held off screen and those with no slot.
   let detailsTakeContacts = null;
   // How many stops the open Route tab's leg has between its ends, which a draft's stops would replace.
@@ -8831,6 +8833,8 @@
       // The id the trip is inserted with, fixed for the panel's life, so a
       // second press of Save cannot make a second trip.
       newId: crypto.randomUUID(),
+      // The quote lines a copied trip starts with, which the Billing tab lays out.
+      seedLines: opts.lines ?? null,
     });
     offerRequest();
   }
@@ -9546,6 +9550,7 @@
 
     // A new trip's id comes with its draft, so Reset keeps it too.
     editing.newId = creating ? draft.newId : null;
+    editing.seedLines = creating ? draft.seedLines ?? null : null;
 
     // The payment rows as the trip opened, for `paymentsPatch` to diff against.
     editing.payments = creating ? [] : ((trip.trip_payments || [])
@@ -10212,6 +10217,15 @@
         if (r.list?.length) touch(); else measureStops();
       }
 
+      async function pickDrop(place) {
+        setVal('scheduler-f-dropname', place.name ?? '');
+        r.dropPlace = named(place, place.name || null);
+        drawTimeline();
+        await driveBackFrom(r.dropPlace);
+        drawTimeline();
+        refreshDirty();
+        remeasure();
+      }
       const dropField = placeSearch('scheduler-f-dropoff', 'Drop-off', r.dropPlace, async (place, typed) => {
         if (!place) {
           setVal('scheduler-f-dropname', typed ?? '');
@@ -10221,13 +10235,7 @@
           drawTimeline();
           return;
         }
-        setVal('scheduler-f-dropname', place.name ?? '');
-        r.dropPlace = named(place, place.name || null);
-        drawTimeline();
-        await driveBackFrom(r.dropPlace);
-        drawTimeline();
-        refreshDirty();
-        remeasure();
+        await pickDrop(place);
       });
 
       /* The pickup and the drop-off are tiles at the two ends of the Route
@@ -10398,20 +10406,36 @@
         for (const s of stops) {
           const name = String(s?.name ?? '').trim(), address = String(s?.address ?? '').trim();
           if (!name && !address) continue;
-          const loc = savedLocationOf({ address })
+          // A copied trip's stop carries its place whole, point on the map and all.
+          const kept = s.place?.lat != null ? s.place : null;
+          const loc = kept ? null : savedLocationOf({ address })
             ?? (name ? (panelIndex.locations || []).find(l => folded(l.name) === folded(name)) : null) ?? null;
-          if (!loc) unpicked.push(`stop ${r.list.length + 1}${name ? `, ${name}` : ''}`);
+          if (!loc && !kept) unpicked.push(`stop ${r.list.length + 1}${name ? `, ${name}` : ''}`);
           const stop = { id: null, open: null, placeChanged: true,
-            place: loc ? savedAsPlace(loc) : { ...placeOf({}), name: name || address, address: address || null },
+            place: kept ? { ...kept } : loc ? savedAsPlace(loc) : { ...placeOf({}), name: name || address, address: address || null },
             arrive: time(s.arrive), leave: time(s.leave), date: isoOrNull(s.date ?? '') ?? from,
             leaveDate: isoOrNull(s.leave_date ?? '') ?? null,
             dwell: 'on', drive: null, miles: null, driveChanged: false, drafted: true };
-          // A night at the stop starts off duty, as route-figures.js reads one.
-          stop.dwell = RF.nightDwell({ from }, stop);
+          // A night at the stop starts off duty, as route-figures.js reads one; a copied stop keeps its own wait.
+          stop.dwell = ['on', 'off', 'sleeper'].includes(s.dwell) ? s.dwell : RF.nightDwell({ from }, stop);
           r.list.push(stop);
         }
         touch();
         return { refused: false, unpicked };
+      };
+      /* A COPIED TRIP'S PLACES go in as whole places, as a pick from the
+         search would set them: the pickup, and the drop-off when it is not
+         the pickup, which a round trip's follows. */
+      routeTakesPlaces = async ({ pickup, drop }) => {
+        if (pickup) {
+          setVal('scheduler-f-pickup', pickup.address ?? '');
+          await pickPickup(pickup);
+        }
+        if (drop) {
+          showDrop(true);
+          setVal('scheduler-f-dropoff', drop.address ?? '');
+          await pickDrop(drop);
+        }
       };
       /* A DRAFT'S STOP CHANGES go onto the saved stops they name by id, each
          a change a person could make in the stop's window: its times, its
@@ -11370,7 +11394,8 @@
          from it. The price is written
          only when the total moves, so opening a trip whose price differs
          from its lines shows the difference instead of arming Save to undo it. */
-      linePending = editing.linesLoaded && !editing.creating
+      linePending = editing.creating ? (editing.seedLines ?? []).map(l => ({ ...l }))
+        : editing.linesLoaded
         ? editing.lines.map(l => ({
           id: String(l.id), kind: l.kind || 'other', leg: l.leg ?? null, route: l.route_id ?? null,
           item: l.item ?? null, description: l.description ?? null,
@@ -11423,8 +11448,9 @@
       showQuoted();
       quotedInput.addEventListener('change', showQuoted);
       // The total at the last draw; the first draw, as the trip opens, only
-      // records it.
-      let totalBefore = null;
+      // records it. A copied trip opens with lines and no price, so its first
+      // draw is a change from nothing, which sets the price to their total.
+      let totalBefore = editing.creating && editing.seedLines?.length ? 0 : null;
       /* A split trip starts with a rental per leg, anything else with one,
          sharing the typed price between them to the cent, and a leg of more
          than one route with a rental per route at the leg's price a bus. The
@@ -16080,6 +16106,11 @@
     if (item.id === 'scheduler-bar-menu-history') {
       const href = `history.html?trip=${encodeURIComponent(bar.dataset.tripId)}`;
       whenSafe(() => { window.location.href = href; });
+      return;
+    }
+
+    if (item.id === 'scheduler-bar-menu-copy') {
+      openCopyDialog(bar.dataset.tripId);
       return;
     }
 
@@ -22248,7 +22279,10 @@
      the panel counts them as unsaved changes and Reset takes them back out.
      Every field it touched is marked. Nothing reaches the database until
      Save. The draft is deleted when the panel closes, saved or not, because
-     it has been read either way. */
+     it has been read either way. A copied trip is filled the same way, and
+     adds two things a connector draft does not carry: `route_places`, the
+     pickup and drop-off as whole places, and a stop's own `place` and
+     `dwell`, so a copy keeps the points on the map its stops had. */
 
   /* Each field a draft may fill, and the control it is typed into, in the
      order they are typed: draft-fields.js's list, which the connector reads
@@ -22370,6 +22404,12 @@
     const keys = [...Object.keys(DRAFT_CONTROLS).filter(k => k in given), ...Object.keys(given).filter(k => !(k in DRAFT_CONTROLS))];
     for (const key of keys) {
       const value = given[key];
+      // A copied trip's pickup and drop-off, whole places, before its stops are measured from them.
+      if (key === 'route_places') {
+        if (!routeTakesPlaces) { missed.push([key, 'the pickup and the drop-off']); continue; }
+        await routeTakesPlaces(value);
+        continue;
+      }
       // The stops between the pickup and the drop-off, laid out on the Route tab.
       if (key === 'stops') {
         if (!Array.isArray(value) || !routeTakesStops) { missed.push([key, JSON.stringify(value)]); continue; }
@@ -22528,7 +22568,7 @@
      website request said beyond its fields, and anything filled that this
      panel has no field for, written out so it can be typed in by hand rather
      than lost. */
-  function draftNotice(notes, { missed, unpicked, held = [], unmarked = [], unchanged = [], said = [], newCustomer = null }, website = false, into = panelDetails) {
+  function draftNotice(notes, { missed, unpicked, held = [], unmarked = [], unchanged = [], said = [], newCustomer = null }, website = false, into = panelDetails, title = null) {
     if (!notes && !missed.length && !unpicked.length && !held.length && !unmarked.length && !unchanged.length && !said.length && !newCustomer) return;
     const wrap = el('div', 'scheduler-drafted-notice');
     const note = el('div', 'rux--inline-notification rux--inline-notification--info');
@@ -22543,7 +22583,7 @@
     icon.appendChild(use);
     const texts = el('div', 'rux--inline-notification__text-wrapper');
     texts.appendChild(el('div', 'rux--inline-notification__title',
-      `Filled in ${website ? 'from a website request' : 'by Claude'}. Check the marked fields.`));
+      title ?? `Filled in ${website ? 'from a website request' : 'by Claude'}. Check the marked fields.`));
     if (notes) texts.appendChild(el('div', 'rux--inline-notification__subtitle', notes));
     if (unpicked.length) {
       texts.appendChild(el('div', 'rux--inline-notification__subtitle',
@@ -22619,6 +22659,168 @@
     openDraftRequest = row.quote_request_id ?? null;
     draftNotice(row.notes, await applyDraft(row.fields, !!row.trip_id), !!openDraftRequest);
   }
+
+  /* ── Copy trip ──
+     The bar menu's Copy trip makes a new trip from a saved one: the same
+     charter on another day. It asks the first day, then opens the New trip
+     panel and fills it as a draft is filled, so each field counts as an
+     unsaved change, Reset takes them back out, and nothing is written until
+     Save. Every day moves with the first, keeping its distance from it.
+     The new trip starts with no bus, driver, confirmation, email thread,
+     purchase order, contract, invoice, payment, update or file, which belong
+     to the old trip's own day. Its quote lines come with their prices as the
+     old trip had them, typed, so a different route does not reprice them. */
+  const COPY_LEFT = 'The driver and bus, confirmation, email thread, purchase orders, contract, invoices, payments, updates and files stay with the old trip.';
+
+  /* The draft fields, the route's places, the stops and the quote lines a
+     saved trip gives for a new one starting on `firstDay`, with words for what
+     it could not carry; null for a trip with no first day. */
+  function copyOf(trip, firstDay) {
+    const legs = shaped(trip) ? SHAPE.legsOf(trip) : [];
+    const out = legs[0];
+    if (!out?.start) return null;
+    const shift = daysBetween(parseISO(out.start), parseISO(firstDay));
+    const move = d => (d ? dayAfter(d, shift) : null);
+    const DF = window.SchedulerDraftFields;
+    const fields = {};
+    const said = [];
+    // A value goes in only when the control would take it; anything else is said.
+    const put = (key, value) => {
+      if (value == null || String(value).trim() === '') return;
+      const wrong = DF.KINDS[DF.byKey.get(key).value](value);
+      if (wrong) said.push(`Not copied: ${key} = ${value}, which is not ${wrong}.`);
+      else fields[key] = value;
+    };
+
+    put('destination', trip.destination);
+    put('customer', trip.customer);
+    const split = SHAPE.isSplit(trip);
+    const back = split ? legs[1] : null;
+    fields.trip_type = split ? SPLIT : out.kind;
+    fields.start_date = firstDay;
+    if (out.end && out.end !== out.start) fields.end_date = move(out.end);
+    if (back?.start) {
+      fields.return_start_date = move(back.start);
+      if (back.end && back.end !== back.start) fields.return_end_date = move(back.end);
+    }
+    const more = legs.length - 1 - (back ? 1 : 0);
+    if (more > 0) said.push(`The trip has ${more} more ${more === 1 ? 'leg' : 'legs'}, which are not copied. Add ${more === 1 ? 'it' : 'them'} with Add legs once this is saved.`);
+    put('passengers', trip.passengers);
+    put('booking_contact_name', trip.booking_contact_name);
+    put('booking_contact_phone', trip.booking_contact_phone);
+    put('booking_contact_email', trip.booking_contact_email);
+
+    // The first vehicle's type and needs, and how many vehicles each leg has.
+    const first = (trip.trip_assignments || []).filter(a => keyOfRow(trip, a) === out.id)
+      .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))[0];
+    put('vehicle_type', first?.vehicle_type ?? trip.vehicle_type);
+    const needs = new Set(needIds(first?.needs));
+    const NEEDS = { sleeper: 'req_sleeper', adaLift: 'req_ada', pax56: 'req_56pax' };
+    for (const [id, key] of Object.entries(NEEDS)) if (needs.has(id)) fields[key] = true;
+    const other = [...needs].filter(id => !NEEDS[id]);
+    if (other.length) said.push(`The first vehicle also needs ${other.map(requirementLabel).join(', ')}; set that on the Assign tab.`);
+    if (first?.self_drive) fields.self_drive = true;
+    if (first?.partner_id) said.push('The first vehicle is covered by a partner, which is not copied.');
+    if (out.busCount > 1) fields.bus_count = out.busCount;
+    if (back?.busCount > 1) fields.return_bus_count = back.busCount;
+    if (trip.trip_reqs?.hotel === true) fields.need_hotel = true;
+    if (trip.trip_reqs?.fuelCard === true) fields.need_fuel_card = true;
+
+    const contacts = [1, 2, 3, 4, 5].map(n => slotOf(trip, n)).filter(c => c?.name?.trim()).map(c => ({
+      name: c.name.trim(),
+      ...(c.phone && !DF.KINDS.phone(c.phone) ? { phone: c.phone } : {}),
+      ...(split && DF.LEGS.includes(c.leg) ? { leg: c.leg } : {}),
+    }));
+    if (contacts.length) fields.trip_contacts = contacts;
+
+    /* The route of the first leg: the pickup, the stops between, and the
+       drop-off, each a whole place, with the times and days of each. */
+    const rows = stopsOfLeg(trip, out.id, out.routes[0]?.id ?? null).stops;
+    const pickupRow = rows.find(x => x.type === 'pickup') ?? null;
+    const backAt = rows.map(x => x.type).lastIndexOf('return');
+    const backRow = backAt >= 0 ? rows[backAt] : null;
+    const inner = rows.slice(pickupRow ? rows.indexOf(pickupRow) + 1 : 0, backAt >= 0 ? backAt : rows.length)
+      .filter(x => x.type === 'stop');
+    const dropRow = inner.at(-1) ?? null;
+    const middle = dropRow ? inner.slice(0, -1) : [];
+    const pickup = pickupRow ? placeOf(pickupRow) : null;
+    const drop = dropRow ? placeOf(dropRow) : null;
+    const places = {};
+    if (pickup?.address || pickup?.name) places.pickup = pickup;
+    // A drop-off at the pickup is what the pickup's own place already gives.
+    if ((drop?.address || drop?.name) && !samePlace(drop, pickup)) places.drop = drop;
+    if (Object.keys(places).length) fields.route_places = places;
+    put('departure_time', hhmmOrNull(inner[0]?.depart_prev));
+    put('return_time', hhmmOrNull(backRow?.depart_prev));
+    if (middle.length) {
+      fields.stops = middle.map((st, i) => {
+        const next = middle[i + 1] ?? dropRow;
+        return { name: st.name ?? null, address: st.address ?? null, place: placeOf(st),
+          arrive: hhmmOrNull(st.arrive), leave: hhmmOrNull(next?.depart_prev),
+          date: move(st.arrive_date ?? st.depart_prev_date), leave_date: move(next?.depart_prev_date),
+          dwell: st.dwell_status ?? null };
+      });
+    }
+
+    /* The quote's lines at the prices they were saved with: a line priced by
+       its route has its saved cost typed in, so the price stays the old one. */
+    const lines = (trip.trip_quote_lines || []).slice().sort((a, b) => (a.position ?? 0) - (b.position ?? 0)).map(l => ({
+      kind: l.kind || 'other', leg: l.leg ?? null, route: null,
+      item: l.item ?? null, description: l.description ?? null, quantity: l.quantity ?? null,
+      cost: money(String(l.cost ?? '')) ?? (l.amount == null ? null : round2(Number(l.amount) / (Number(l.quantity) || 1))),
+      cost_typed: true, miles: l.miles ?? null, dead_miles: l.dead_miles ?? null,
+      rate: l.rate == null ? null : Number(l.rate),
+    }));
+    // A trip priced with no lines keeps its price as typed.
+    if (!lines.length) put('quoted_price', trip.quoted_price);
+
+    return { fields, lines, said: [...said, COPY_LEFT],
+      notes: `Its first day, ${legDay(out.start)}, is now ${legDay(firstDay)}, and every day moved with it. `
+        + 'The price is the old trip\'s.' };
+  }
+
+  async function openCopyTrip(tripId, firstDay) {
+    const trip = panelIndex.trips.get(tripId);
+    const copy = trip ? copyOf(trip, firstDay) : null;
+    if (!copy) { toast('error', 'That trip cannot be copied', 'It has no first day.'); return; }
+    openCreate({ startDate: firstDay, lines: copy.lines });
+    const result = await applyDraft(copy.fields, false);
+    result.said.push(...copy.said);
+    draftNotice(copy.notes, result, false, panelDetails,
+      `Copied from ${trip.trip_ref ? `trip #${trip.trip_ref}` : 'a trip'}. Check the marked fields.`);
+  }
+
+  // The first day is asked in a window, blank, since a copy is always for a day the office names.
+  let copyFor = null;
+  function openCopyDialog(tripId) {
+    const trip = panelIndex.trips.get(tripId);
+    const host = document.getElementById('scheduler-copytrip-fields');
+    if (!trip || !host) return;
+    copyFor = tripId;
+    const days = SHAPE.daysOf(trip);
+    const grid = el('div', 'scheduler-dialog-grid');
+    grid.append(
+      el('p', 'rux--type-body-compact-01',
+        `${[trip.trip_ref ? `Trip #${trip.trip_ref}` : 'This trip', trip.customer].filter(Boolean).join(', ')}`
+        + `${days ? `, ${legDay(days.first)}${days.last !== days.first ? ` to ${legDay(days.last)}` : ''}` : ''}. `
+        + 'The copy starts on the day you give, and every day of the trip moves with it.'),
+      dateOne('scheduler-f-copyon', 'First day', ''),
+    );
+    host.replaceChildren(grid);
+    window.Rux?.datePicker?.init?.(host);
+    window.Rux?.modal?.open?.('scheduler-copytrip-modal');
+  }
+
+  document.getElementById('scheduler-copytrip-done')?.addEventListener('click', () => {
+    const day = isoOrNull(document.getElementById('scheduler-f-copyon')?.value.trim() ?? '');
+    if (!day) {
+      toast('error', 'Give the first day', 'The copy needs the day its trip starts.');
+      return;
+    }
+    window.Rux?.modal?.close?.('scheduler-copytrip-modal');
+    const id = copyFor;
+    whenSafe(() => openCopyTrip(id, day));
+  });
 
   /* Shows a trip's week with its bar selected and in view, and opens the
      trip unless `open` is false, as a pick from Search trips asks. A link

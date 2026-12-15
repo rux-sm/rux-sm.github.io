@@ -103,6 +103,7 @@ cancelled trip.
 | Route menu | Route → the ⋮ beside the day heading: Preview and print trip sheet, Measure drives again, Route times, Fuel card limits, Add route, Remove route | Measure, Add and Remove are off while Route complete is on | `data.js` |
 | Route complete | Route, the switch at the foot | the route lacks nothing | `data.js` |
 | Vehicles, drivers | Assign: Assign best, a vehicle tile, Add vehicle | — | `data.js` |
+| Relief driver | Route: a stop's window, Relief driver and Vehicle; Assign: Reliefs, a relief's tile | a vehicle saved, for the Vehicle select | `data.js`, `leg-facts.js` |
 | Estimate | Billing → Estimate: lines, Quoted price, Estimate sent, Signed quote, Approved to run unpaid | the approval is the owner's; a warning shows while a stop has no place on the map | `data.js`, `quote-lines.js` |
 | Purchase orders | Billing | the office asks for POs, or a PO is filed | `data.js`, `billing.js` |
 | Invoice | Billing: Create invoice in QuickBooks, Enter invoice number, Refresh from QuickBooks | QuickBooks connected for the QuickBooks ones | `data.js`, `invoice-copy.js` |

@@ -72,6 +72,7 @@
 
     // A leg's two stops: the pickup, which carries the departure, and the
     // return to the yard, which carries the time the bus is back.
+    const RELIEF_ROLES = new Set(['relief-start', 'relief-end']);
     const stopsFor = (leg, depart, back) => [
       { id: `s${++ids}`, leg, position: 0, type: 'pickup', name: 'Lakeview High School', depart_prev: depart },
       { id: `s${++ids}`, leg, position: 1, type: 'return', name: 'Yard', arrive: back },
@@ -124,13 +125,44 @@
         partner_price: b.partner?.price ?? null, partner_vehicle: b.partner?.vehicle ?? null,
         partner_driver_id: b.partner?.driver ?? null,
       }));
+      /* A relief in `crew` or `roles`, relief-start or relief-end, is a
+         numbered relief, as the Route tab marks one: a `relief` row for its
+         driver, one number a person on the leg, and its mark at a stop
+         halfway on the bus's route, off for the start and on for the end. */
+      const reliefs = new Map();
+      t.trip_assignments.forEach((a, i) => {
+        const b = buses[i];
+        const wanted = [...(b.crew ?? []).filter(([, role]) => RELIEF_ROLES.has(role)).map(([driver, role]) => [driver, role]),
+          ...(b.roles ?? []).filter(role => RELIEF_ROLES.has(role) && !(b.crew ?? []).some(([, r]) => r === role)).map(role => [null, role])];
+        a.trip_drivers = a.trip_drivers.filter(d => !RELIEF_ROLES.has(d.role));
+        if (Array.isArray(a.active_roles)) a.active_roles = a.active_roles.filter(role => !RELIEF_ROLES.has(role));
+        if (!wanted.length) return;
+        let swap = t.trip_stops.find(st => st.route_id === a.route_id && st.type === 'stop');
+        if (!swap) {
+          const back = t.trip_stops.find(st => st.route_id === a.route_id && st.type === 'return');
+          swap = { id: `s${++ids}`, leg: a.leg, route_id: a.route_id, position: 1, type: 'stop', name: 'Midway Travel Center',
+            depart_prev: depart, arrive: depart, relief_swaps: [] };
+          if (back) back.position = 2;
+          t.trip_stops.push(swap);
+        }
+        for (const [driver, role] of wanted) {
+          const numbers = reliefs.get(a.leg) ?? new Map();
+          reliefs.set(a.leg, numbers);
+          const key = driver ?? `${a.id}:${role}`;
+          const fresh = !numbers.has(key);
+          if (fresh) numbers.set(key, numbers.size + 1);
+          const n = numbers.get(key);
+          if (driver && fresh) a.trip_drivers.push({ driver_id: driver, role: 'relief', relief_number: n, pay: 180 });
+          swap.relief_swaps.push({ relief: n, swap: role === 'relief-start' ? 'off' : 'on', vehicle: a.id });
+        }
+      });
       t.trip_assignments.forEach((a, i) => {
         for (const [driverId, role = 'driver', status, more] of buses[i].crew ?? []) {
           if (!status || status === 'off') continue;
           const row = { status, source: more?.source ?? 'driver', updatedAt: new Date(now - 2 * DAY).toISOString() };
           if (status === 'confirmed') row.acceptedAt = row.updatedAt;
           if (status === 'declined') row.declinedAt = row.updatedAt;
-          statuses.set(statusKey(t.id, driverId, legId(a.leg), role), row);
+          statuses.set(statusKey(t.id, driverId, legId(a.leg), RELIEF_ROLES.has(role) ? 'relief' : role), row);
         }
       });
       return t;

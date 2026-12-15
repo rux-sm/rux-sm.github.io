@@ -142,7 +142,7 @@
   const TRIP_TYPES = { round_trip: 'Round trip', one_way: 'One-way', dropoff_pickup: 'Split trip' };
   const ROLES = {
     driver: 'Driver', coDriver: 'Co-driver', 'co-driver': 'Co-driver', relief1: 'Relief driver',
-    relief2: 'Relief driver', 'relief-start': 'Relief driver', 'relief-end': 'Relief driver',
+    relief2: 'Relief driver', 'relief-start': 'Relief driver', 'relief-end': 'Relief driver', relief: 'Relief driver',
   };
   const LEGS = { outbound: 'Drop-off', return: 'Pickup' };
 
@@ -294,8 +294,8 @@
       name: (a, ctx) => `${a.bus_id ? say(a.bus_id, 'bus', ctx.names) : a.partner_id ? say(a.partner_id, 'partner', ctx.names) : 'no bus'}${dayOf(a, ctx)}`,
       holds: ['vehicle_type', 'needs', 'active_roles', 'partner_id', 'partner_price'] },
     { field: 'seats', label: 'Seat', rows: t => (t.trip_assignments || []).flatMap(a => (a.trip_drivers || []).map(d => ({ ...d, $vehicle: a }))),
-      name: (d, ctx) => `${say(d.role || 'driver', 'role')} on ${d.$vehicle.bus_id ? say(d.$vehicle.bus_id, 'bus', ctx.names) : 'no bus'}${dayOf(d.$vehicle, ctx)}`,
-      holds: ['driver_id', 'pay', 'report_time'] },
+      name: (d, ctx) => `${d.role === 'relief' ? `Relief ${d.relief_number}` : say(d.role || 'driver', 'role')} on ${d.$vehicle.bus_id ? say(d.$vehicle.bus_id, 'bus', ctx.names) : 'no bus'}${dayOf(d.$vehicle, ctx)}`,
+      holds: ['driver_id', 'pay'] },
     { field: 'quote_lines', label: 'Quote line', rows: t => t.trip_quote_lines,
       name: (q, ctx) => `${q.item || q.kind || 'Line'}${dayOf(q, ctx)}`, holds: ['quantity', 'cost', 'amount'] },
     { field: 'payments', label: 'Payment', rows: t => t.trip_payments, name: p => p.ref || p.method || 'payment', holds: ['amount', 'date', 'method'] },

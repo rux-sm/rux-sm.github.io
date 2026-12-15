@@ -230,6 +230,83 @@
   const busesOfRow = (trip, assign, d) => [assign.bus_id, ...alsoOnOf(d)
     .map(id => (trip.trip_assignments || []).find(a => String(a.id) === id)?.bus_id)].filter(id => id != null);
 
+  /* A NUMBERED RELIEF is one person who drives one end of a leg, or both:
+     Relief 1, Relief 2. Their one `trip_drivers` row, role `relief` with its
+     `relief_number`, holds the driver, pay, note, steps and status, and sits
+     on the vehicle of their first mark. Where and on which bus they work is
+     only the marks, each a stop's `relief_swaps` entry `{ relief, swap,
+     vehicle }`: `off` where they get off a bus they drove from the yard,
+     relief at start, and `on` where they get on one to drive it back,
+     relief at end. A mark with no vehicle is the one vehicle of ours on the
+     stop's route, and names none while the route has more than one.
+     `reliefPartsOf` is every mark worked out: the relief, its role on the
+     bus, the stop, the swap time, which is the stop's arrival, the vehicle
+     and the row. `seatRowsOf` is a vehicle's seat rows as every reader
+     takes them, each relief part a row of its own in the role it has on
+     that bus, with `swap_at` its swap time, the stop's arrival; every part but the row's
+     first on its own vehicle carries `part_of`, the row's id, and no pay,
+     miles or steps, so the person is counted once. */
+  const RELIEF_ROLE = { off: 'relief-start', on: 'relief-end' };
+  const RELIEF = new Set(Object.values(RELIEF_ROLE));
+  const reliefMarksOf = row => (Array.isArray(row?.relief_swaps) ? row.relief_swaps : [])
+    .filter(m => m && Number.isInteger(m.relief) && m.relief >= 1 && RELIEF_ROLE[m.swap]);
+  const crewed = a => !isCovered(a) && !isSelfDrive(a);
+  // Whether a vehicle runs a stop's route: by its id, or on a trip read without routes by the leg's old word.
+  const onStopRoute = (stop, a) => (stop?.route_id != null && a?.route_id != null
+    ? String(stop.route_id) === String(a.route_id) : (stop?.leg || 'outbound') === (a?.leg || 'outbound'));
+  const routeVehicles = (trip, stop) => (trip.trip_assignments || []).filter(a => crewed(a) && onStopRoute(stop, a));
+  function markVehicle(trip, stop, mark) {
+    const ours = routeVehicles(trip, stop);
+    if (mark.vehicle != null) return ours.find(a => String(a.id) === String(mark.vehicle)) ?? null;
+    return ours.length === 1 ? ours[0] : null;
+  }
+  const legKeyOf = (trip, a) => window.SchedulerWeek?.legKeyOfVehicle(trip, a) ?? (a?.leg || 'outbound');
+  // A leg's relief rows, each `{ d, holder }`, the row and the vehicle it sits on.
+  const reliefRowsOf = (trip, legKey) => (trip.trip_assignments || [])
+    .filter(a => legKeyOf(trip, a) === legKey)
+    .flatMap(a => (a.trip_drivers || []).filter(d => d.role === 'relief').map(d => ({ d, holder: a })));
+  const hhmm = t => (t ? String(t).slice(0, 5) : null);
+  function reliefPartsOf(trip) {
+    const parts = [];
+    for (const stop of trip.trip_stops || []) {
+      for (const mark of reliefMarksOf(stop)) {
+        const assign = markVehicle(trip, stop, mark);
+        const legKey = assign ? legKeyOf(trip, assign) : (stop.leg || 'outbound');
+        const held = assign ? reliefRowsOf(trip, legKey).find(x => x.d.relief_number === mark.relief) ?? null : null;
+        parts.push({ relief: mark.relief, swap: mark.swap, role: RELIEF_ROLE[mark.swap], stop, at: hhmm(stop.arrive),
+          assign, legKey, d: held?.d ?? null, holder: held?.holder ?? null });
+      }
+    }
+    parts.sort((a, b) => a.relief - b.relief || (a.swap === 'off' ? -1 : 1));
+    // The row is counted on one part: its first on the vehicle it sits on, or its first.
+    for (const p of parts) {
+      if (!p.d) continue;
+      const mine = parts.filter(x => x.d === p.d);
+      p.primary = p === (mine.find(x => x.holder && x.assign && String(x.assign.id) === String(x.holder.id)) ?? mine[0]);
+    }
+    return parts;
+  }
+  function seatRowsOf(trip, assign) {
+    const own = (assign.trip_drivers || []).filter(d => d.role !== 'relief');
+    const parts = reliefPartsOf(trip).filter(p => p.assign && String(p.assign.id) === String(assign.id));
+    return [...own, ...parts.map(p => {
+      const home = !p.d || p.primary;
+      const row = p.d ?? {};
+      return { ...(home ? row : { id: row.id ?? null, driver_id: row.driver_id ?? null, instructions: row.instructions ?? null, part_of: row.id ?? null }),
+        driver_id: row.driver_id ?? null, role: p.role, relief_number: p.relief, swap_at: p.at,
+        swap_place: p.stop?.name || p.stop?.address || null };
+    })];
+  }
+
+  // A relief row's parts, off before on: each `{ swap, at, place, assign }`, the stop's arrival and name and the vehicle.
+  const reliefSwapsOf = (trip, rowId) => reliefPartsOf(trip).filter(p => p.d && String(p.d.id) === String(rowId))
+    .map(p => ({ swap: p.swap, at: p.at, place: p.stop?.name || p.stop?.address || null, assign: p.assign }));
+  // How many numbered reliefs a leg has, by its rows and its marks: each one person, paid and charged once.
+  const reliefCountOf = (trip, legKey) => new Set([
+    ...reliefPartsOf(trip).filter(p => p.legKey === legKey).map(p => p.relief),
+    ...reliefRowsOf(trip, legKey).map(x => x.d.relief_number),
+  ]).size;
+
   /* An assignment's crew in role order: each driver in a role that is on, with
      their status, and each role that is on with nobody in it. Each carries
      its leg's key in `legKey`, the old word in `leg`, and `buses`, the bus ids
@@ -245,17 +322,27 @@
     const leg = assign.leg || 'outbound';
     const legKey = window.SchedulerWeek?.legKeyOfVehicle(trip, assign) ?? leg;
     const riding = ridersOf(trip, assign);
+    // A relief's status is the person's, under role `relief`, whichever end the seat is.
     const seatOf = (r, d, rides = null) => {
-      const row = statuses?.get(statusKey(trip.id, d.driver_id, legKey, r.role)) ?? null;
-      const value = row ? row.status : (rides ? activeRolesOf(rides) : on).get(r.role);
+      const relief = RELIEF.has(r.role);
+      const row = statuses?.get(statusKey(trip.id, d.driver_id, legKey, relief ? 'relief' : r.role)) ?? null;
+      const value = row ? row.status : relief ? 'off' : (rides ? activeRolesOf(rides) : on).get(r.role);
       return {
-        ...r, leg, legKey, row, driverId: d.driver_id, who: driversById.get(d.driver_id), reportTime: d.report_time ?? null,
+        ...r, leg, legKey, row, driverId: d.driver_id, who: driversById.get(d.driver_id), swapAt: d.swap_at ?? null,
         status: DRIVER_STATUSES.find(x => x.value === value) ?? DRIVER_STATUSES[0],
         buses: busesOfRow(trip, rides ?? assign, d), ...(rides ? { rides } : {}),
+        ...(relief ? { relief: d.relief_number, reliefRow: d.id ?? null, swapPlace: d.swap_place ?? null, ...(d.part_of ? { partOf: d.part_of } : {}) } : {}),
       };
     };
+    const seats = seatRowsOf(trip, assign);
     const crew = [];
     for (const r of ROLES) {
+      if (RELIEF.has(r.role)) {
+        for (const d of seats.filter(x => x.role === r.role)) {
+          crew.push(d.driver_id ? seatOf(r, d) : { ...r, leg, legKey, needed: true, relief: d.relief_number, swapAt: d.swap_at ?? null, swapPlace: d.swap_place ?? null });
+        }
+        continue;
+      }
       const rides = r.role === 'co-driver' ? riding : [];
       if (riders) crew.push(...rides.map(({ d, from }) => seatOf(r, d, from)));
       if (!on.has(r.role)) continue;
@@ -512,9 +599,10 @@
           : [];
         if (lines.length) facts.toTell.push({ assignmentId: a.id, driverId: c.driverId, role: c.role, name, lines });
       }
+      // Each row counted once: a numbered relief's on the bus it sits on, whichever ends they drive.
       const roles = activeRolesOf(a);
       for (const d of a.trip_drivers || []) {
-        if (!d.driver_id || !roles.has(d.role || 'driver')) continue;
+        if (!d.driver_id || !(d.role === 'relief' || roles.has(d.role || 'driver'))) continue;
         if (!d.envelope_printed) facts.envelopesLeft++;
         if (d.pay == null || d.pay === '') facts.payLeft++;
         if (!d.itinerary_printed) facts.itinerariesLeft++;
@@ -536,7 +624,7 @@
   window.SchedulerLegFacts = {
     REQUIREMENTS, setRequirementList, requirementLabel, requirementIcon, editableNeeds, isVehicleNeed,
     needIds, requirementsOf, shortfall, needsFor, wrongType, seatsTotal, seatsOf, overSeats,
-    ALERT_ICON, ROLES, DRIVER_STATUSES, statusKey, statusMap, activeRolesOf, isCovered, isSelfDrive, partnerDriverOf, alsoOnOf, ridersOf, busesOfRow, crewOf, tripContact, dayContactsOf, dayOfContact, factsOf,
+    ALERT_ICON, ROLES, DRIVER_STATUSES, statusKey, statusMap, activeRolesOf, isCovered, isSelfDrive, RELIEF_ROLE, reliefMarksOf, routeVehicles, reliefRowsOf, reliefPartsOf, seatRowsOf, reliefSwapsOf, reliefCountOf, partnerDriverOf, alsoOnOf, ridersOf, busesOfRow, crewOf, tripContact, dayContactsOf, dayOfContact, factsOf,
     setDriverForms, readDriverForms, readPartners, readBasics, formKindsOf, driverFormsOf, formCopiesOf, readFormCopies,
   };
 })();

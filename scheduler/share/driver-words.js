@@ -64,6 +64,8 @@
     handoffAt: time => `Handoff at ${time}`,
     agreeHandoff: name => `Agree the handoff time with ${name}`,
     handoffComing: 'Dispatch will send the handoff time',
+    // A numbered relief's swap: off where they hand the bus over, on where they take it back.
+    swapLine: (swap, bus, place, time) => `${swap === 'off' ? 'Hand off' : 'Take over'}${bus ? ` bus ${bus}` : ''}${place ? ` at ${place}` : ''}${time ? `, ${time}` : ''}`,
     spotAt: time => `Spot at ${time}`,
     about: time => `about ${time}`,
     tripPickup: place => `Trip pickup: ${place}`,
@@ -192,6 +194,7 @@
     handoffAt: time => `Relevo a las ${time}`,
     agreeHandoff: name => `Acuerda la hora del relevo con ${name}`,
     handoffComing: 'Despacho te enviará la hora del relevo',
+    swapLine: (swap, bus, place, time) => `${swap === 'off' ? 'Entregas' : 'Recibes'}${bus ? ` el autobús ${bus}` : ''}${place ? ` en ${place}` : ''}${time ? ` a las ${time}` : ''}`,
     spotAt: time => `Llegar a las ${time}`,
     about: time => `${time} aprox.`,
     tripPickup: place => `Recogida del viaje: ${place}`,

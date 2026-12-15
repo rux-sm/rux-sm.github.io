@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 const window = {};
-for (const f of ['../trip-shape.js', '../share/driver-words.js', '../driver-job.js', '../driver-text.js']) runInNewContext(readFileSync(new URL(f, import.meta.url), 'utf8'), { window, Intl, Date });
+for (const f of ['../trip-shape.js', '../leg-facts.js', '../share/driver-words.js', '../driver-job.js', '../driver-text.js']) runInNewContext(readFileSync(new URL(f, import.meta.url), 'utf8'), { window, Intl, Date });
 const { legOf, jobView, changesBetween, stateOf, keyOf, sayIn, rangeText } = window.SchedulerDriverJob;
 // The English page's words, as share/driver.js hands them in.
 const say = sayIn('en');
@@ -116,15 +116,20 @@ expect('a time taken back to TBD asks nothing', changesBetween(view, viewOf(pick
 expect('in Spanish, as the driver\'s page or text writes it',
   changesBetween(view, viewOf(pickupWith({ spot: '07:00' })), l, sayIn('es')), ['Nueva hora de llegada: 7:00 AM (antes 6:30 AM)']);
 
-// A relief driver's time is their handoff, not the bus's spot.
-const reliefTrip = changes => ({ ...trip, ...changes, trip_assignments: [{ ...trip.trip_assignments[0], trip_drivers: [
-  ...trip.trip_assignments[0].trip_drivers, { driver_id: 'd5', role: 'relief-end', report_time: changes.handoff ?? '14:00', drivers: { short_name: 'Luz' } }] }] });
+// A relief driver's time is their handoff, not the bus's spot: the arrival of the stop the Route tab marks them getting on at.
+const reliefTrip = changes => ({ ...trip, ...changes,
+  trip_stops: (changes.trip_stops ?? trip.trip_stops).map(st => (st.name === 'Arena'
+    ? { ...st, arrive: changes.handoff ?? '14:00', relief_swaps: [{ relief: 1, swap: 'on' }] } : st)),
+  trip_assignments: [{ ...trip.trip_assignments[0], trip_drivers: [
+    ...trip.trip_assignments[0].trip_drivers, { id: 'r5', driver_id: 'd5', role: 'relief', relief_number: 1, drivers: { short_name: 'Luz' } }] }] });
 const relief = legOf(ref, reliefTrip({}), 'd5', new Map());
 const reliefView = jobView(relief);
 expect('a relief driver is told a new handoff time, and not a new spot',
   [changesBetween(reliefView, jobView(legOf(ref, reliefTrip({ handoff: '15:00' }), 'd5', new Map())), relief, say),
     changesBetween(reliefView, jobView(legOf(ref, reliefTrip(pickupWith({ spot: '07:00' })), 'd5', new Map())), relief, say)],
   [['New handoff time: 3:00 PM (was 2:00 PM)'], []]);
+expect('a relief driver\'s page names where they take over, with the bus',
+  relief.relief.swaps, [{ swap: 'on', at: '14:00', place: 'Arena', bus: '763' }]);
 
 const statuses = new Map([[keyOf('t1', 'outbound', 'driver'), { status: 'confirmed', confirmedAt: '2026-10-02T00:00:00Z' }]]);
 const kept = v => new Map([[keyOf('t1', 'outbound', 'driver'), v]]);

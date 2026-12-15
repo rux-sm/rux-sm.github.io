@@ -219,12 +219,20 @@
           lines: [line('rides', 'done', from ? `Rides from bus ${from}` : 'Rides from another bus')] });
         continue;
       }
+      /* A relief working two buses is named on each, and their lines are on
+         the bus their row is on, so each step is done once. */
+      if (c.partOf) {
+        crew.push({ key: `${assign.id}:${c.role}:${c.driverId}`, name: c.who ? (c.who.short_name || c.who.name) : 'Unknown driver',
+          role: c.label, partTime: false, seat: null, driverId: c.driverId,
+          lines: [line('rides', 'done', `Relief ${c.relief}, its steps on their other bus`)] });
+        continue;
+      }
       if (c.needed) {
         crew.push({ key: `${assign.id}:${c.role}`, name: null, role: c.label, partTime: false, seat: null,
           lines: [line('seat', 'warn', `${c.label} needed`)] });
         continue;
       }
-      const seat = (assign.trip_drivers || []).find(d => d.driver_id === c.driverId && (d.role || 'driver') === c.role) ?? null;
+      const seat = Facts.seatRowsOf(trip, assign).find(d => d.driver_id === c.driverId && (d.role || 'driver') === c.role) ?? null;
       const partTime = c.who?.employment_type === 'part-time';
       const confirmed = c.status?.value === 'confirmed';
       const lines = [
@@ -315,13 +323,13 @@
     // The legs, their routes and the day-of contacts, as trip-shape.js reads them.
     ToDo.TRIP_LEGS, 'trip_contacts(id,position,leg_id,contact_id,name,phone)',
     'trip_prep(driver_info_sent,driver_info_sent_at,driver_info_sent_by)',
-    `trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,partner_confirmed_at,partner_vehicle,partner_driver_id,position,leg,route_id,active_roles,self_drive,needs,vehicle_type,fuel_card_number,trip_drivers(id,driver_id,role,also_on,report_time,instructions,${STEPS.flatMap(s => [s, `${s}_at`, `${s}_by`]).join(',')}))`,
+    `trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,partner_confirmed_at,partner_vehicle,partner_driver_id,position,leg,route_id,active_roles,self_drive,needs,vehicle_type,fuel_card_number,trip_drivers(id,driver_id,role,relief_number,also_on,instructions,${STEPS.flatMap(s => [s, `${s}_at`, `${s}_by`]).join(',')}))`,
     // What a driver's job reads as, for a change they have not been told of.
     'spot_time', 'trip_documents(id,label,created_at,file_path,leg,leg_id,route_id)',
     // The group's two times, which the to-do rules read for a trip read here.
     'departure_time', 'return_time',
     'trip_stops(position,leg,route_id,type,label,name,address,arrive,spot,depart_prev,arrive_date,spot_date,depart_prev_date,'
-      + 'arrive_estimated,depart_prev_estimated,spot_estimated)'].join(',');
+      + 'arrive_estimated,depart_prev_estimated,spot_estimated,relief_swaps)'].join(',');
 
   const unwrap = r => { if (r.error) throw new Error(r.error.message); return r.data ?? []; };
   // The last day any of the legs takes, so what is read around them reaches its end.

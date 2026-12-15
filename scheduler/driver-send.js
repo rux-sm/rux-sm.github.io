@@ -57,19 +57,23 @@
   const nameOf = d => clean(d?.short_name || d?.name) || 'Driver';
   const activeSeats = a => {
     const roles = Array.isArray(a.active_roles) ? new Set(a.active_roles.map(e => String(e).split(':', 1)[0])) : null;
-    return (a.trip_drivers || []).filter(d => d.driver_id && ((d.role || 'driver') === 'driver' || roles === null || roles.has(d.role)));
+    return (a.trip_drivers || []).filter(d => d.driver_id && (['driver', 'relief'].includes(d.role || 'driver') || roles === null || roles.has(d.role)));
   };
 
   // -- the driver's legs --------------------------------------------------------------
   /* Each trip is read with its legs, routes and papers, as trip-shape.js
      reads them, and a leg is named by its id; `leg` keeps the old word the
-     message's words are still chosen by. */
-  const LEG_QUERY = 'id,role,report_time,instructions,trip_assignments(id,leg,route_id,active_roles,self_drive,buses(number),'
-    + 'trip_drivers(driver_id,role,drivers(name,short_name)),'
+     message's words are still chosen by. A relief's swaps are read from
+     the trip's stops and vehicles, as leg-facts.js reads the Route tab's
+     marks. */
+  const LEG_QUERY = 'id,role,relief_number,instructions,trip_assignments(id,leg,route_id,active_roles,self_drive,buses(number),'
+    + 'trip_drivers(id,driver_id,role,relief_number,drivers(name,short_name)),'
     + 'trips(id,destination,confirmed,trip_type,start_date,end_date,return_start_date,return_end_date,spot_time,cancelled_at,'
     + 'trip_legs(id,leg,kind,start_date,end_date,bus_count,created_at,trip_routes(id,position,name)),'
     + 'trip_contacts(id,position,leg_id,contact_id,name,phone),'
-    + 'trip_stops(leg,route_id,type,name,address,spot,depart_prev,spot_estimated,depart_prev_estimated,position),trip_documents(id,label,created_at,leg,leg_id,route_id)))';
+    + 'trip_stops(leg,route_id,type,name,address,spot,arrive,depart_prev,spot_estimated,depart_prev_estimated,position,relief_swaps),'
+    + 'trip_assignments(id,leg,route_id,partner_id,self_drive,buses(number),trip_drivers(id,driver_id,role,relief_number)),'
+    + 'trip_documents(id,label,created_at,leg,leg_id,route_id)))';
   const Shape = window.SchedulerTripShape;
 
   let driver = null;
@@ -104,11 +108,13 @@
       // The itinerary the driver's own route is handed.
       const itinerary = Shape.itineraryFor(trip, a.route_id || shaped.id);
       const partner = activeSeats(a).find(d => (d.role || 'driver') === 'driver' && String(d.driver_id) !== String(driver.id));
+      const swaps = row.role === 'relief' ? window.SchedulerLegFacts.reliefSwapsOf(trip, row.id)
+        .map(s => ({ swap: s.swap, at: s.at, place: s.place, bus: s.assign?.buses?.number != null ? String(s.assign.buses.number) : '' })) : [];
       return {
         key: `${trip.id}:${shaped.id}`, assignmentId: a.id, trip, legId: shaped.id, leg, inbound, role: row.role || 'driver',
         start: dateOf(start), end: dateOf(end) || dateOf(start),
         bus: a.buses?.number != null ? String(a.buses.number) : '',
-        spot: pickup.spot || trip.spot_time, dropoff: back.depart_prev, swap: row.report_time, instructions: clean(row.instructions),
+        spot: pickup.spot || trip.spot_time, dropoff: back.depart_prev, swaps, instructions: clean(row.instructions),
         spotEst: !!(pickup.spot && pickup.spot_estimated), dropoffEst: !!back.depart_prev_estimated,
         partner: partner ? nameOf(partner.drivers) : '',
         from: pickup.address || pickup.name, to: inbound ? (back.address || back.name || '') : trip.destination, toYard: inbound,

@@ -223,15 +223,21 @@
   const ROLE_NAMES = {
     'driver': 'Driver',
     'co-driver': 'Co-driver',
+    'relief': 'Relief driver',
     'relief-start': 'Relief driver',
     'relief-end': 'Relief driver',
   };
   const roleName = role => ROLE_NAMES[role] || 'Driver';
-  const isRelief = role => role === 'relief-start' || role === 'relief-end';
+  const isRelief = role => role === 'relief' || role === 'relief-start' || role === 'relief-end';
+  /* A numbered relief's swaps, off before on, where the Route tab marks
+     them, each "5:50 AM at Raymondville": leg-facts.js reads the marks on a
+     page that loads it, and a page that does not says none. */
+  const swapsOf = (trip, seat) => (window.SchedulerLegFacts?.reliefSwapsOf(trip, seat.id) ?? [])
+    .map(s => [clock(s.at), s.place && `at ${s.place}`].filter(Boolean).join(' '));
 
   // Carbon's own order for a bus's seats, which is the order the board's
   // drivers row and the Assign tab's tiles already use.
-  const SEAT_ORDER = ['driver', 'co-driver', 'relief-start', 'relief-end'];
+  const SEAT_ORDER = ['driver', 'co-driver', 'relief'];
   const seatsOf = assignment => [...(assignment.trip_drivers || [])]
     .filter(seat => seat.driver_id && nameOf(seat))
     .sort((a, b) => SEAT_ORDER.indexOf(a.role || 'driver') - SEAT_ORDER.indexOf(b.role || 'driver'));
@@ -396,8 +402,8 @@
   }
 
   /* Bus, then the seat this copy is for beside the trip's own driver. A
-     relief's copy shows the swap time it reports at, where a driver's shows
-     the bus's spot time. */
+     relief's copy shows each swap, its time and place, where a driver's
+     shows the bus's spot time. */
   function envelopeSchedule(trip, assignment, leg, seat) {
     const frag = document.createDocumentFragment();
     const seats = seatsOf(assignment);
@@ -435,7 +441,7 @@
       cell('Trip date', mdy(start)),
       ...(multiDay ? [cell('Return', mdy(end))] : []),
       relieving
-        ? cell('Swap time', clock(seat.report_time))
+        ? cell('Swap', swapsOf(trip, seat).join(' · '))
         : cell('Spot time', clock(stop?.spot || trip.spot_time || trip.departure_time)),
     ));
 
@@ -2358,8 +2364,9 @@
     'August', 'September', 'October', 'November', 'December'];
   // The crew in the order a card lists them. After the trip the one thing a
   // role still says is whether a relief driver took over, so only a relief
-  // driver carries a mark, the board's handover arrows.
-  const CREW_ORDER = ['driver', 'co-driver', 'relief-start', 'relief-end'];
+  // driver carries a mark, the board's handover arrows. A numbered relief is
+  // on the bus their row sits on, paid once.
+  const CREW_ORDER = ['driver', 'co-driver', 'relief'];
   const RELIEF_ICON = '#m-swap_horiz-fill';
 
   const dayOf = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
@@ -2423,7 +2430,7 @@
     const saved = Array.isArray(assignment.active_roles)
       ? assignment.active_roles.map(r => String(r).split(':')[0]) : null;
     return (assignment.trip_drivers || [])
-      .filter(d => d.drivers && (!saved || saved.includes(d.role || 'driver')))
+      .filter(d => d.drivers && (!saved || d.role === 'relief' || saved.includes(d.role || 'driver')))
       .sort((a, b) => CREW_ORDER.indexOf(a.role || 'driver') - CREW_ORDER.indexOf(b.role || 'driver'));
   }
 
@@ -3307,7 +3314,7 @@
   const BUS_SEATS_QUERY = [
     'id', 'leg', 'route_id', 'position', 'bus_id', 'fuel_card_number',
     'buses:bus_id(number,type)', 'partner_id', 'partner:partner_id(name)',
-    'trip_drivers(id,driver_id,role,also_on,report_time,instructions,envelope_printed,itinerary_printed,hos_form_printed,drivers:driver_id(name,short_name,employment_type))',
+    'trip_drivers(id,driver_id,role,relief_number,also_on,instructions,envelope_printed,itinerary_printed,hos_form_printed,drivers:driver_id(name,short_name,employment_type))',
   ].join(',');
 
   /* Outbound before return, then along the trip: the order the hub lists a
@@ -3333,9 +3340,10 @@
       'trip_contact_1_leg', 'trip_contact_2_leg', 'trip_contact_3_leg', 'trip_contact_4_leg', 'trip_contact_5_leg',
       'trip_legs(id,leg,kind,start_date,end_date,bus_count,created_at,trip_routes(id,position,name))',
       'trip_contacts(id,position,leg_id,contact_id,name,phone)',
-      'trip_stops(id,leg,route_id,position,type,name,address,spot)',
-      // The trip's buses, for a co-driver who moves between them: the ones they ride, and who rides this one.
-      'trip_assignments(id,buses:bus_id(number,type),trip_drivers(role,also_on,drivers:driver_id(name,short_name)))',
+      'trip_stops(id,leg,route_id,position,type,name,address,spot,arrive,relief_swaps)',
+      /* The trip's buses, for a co-driver who moves between them, the ones
+         they ride and who rides this one, and for a relief's swaps. */
+      'trip_assignments(id,leg,route_id,partner_id,self_drive,buses:bus_id(number,type),trip_drivers(id,role,relief_number,also_on,drivers:driver_id(name,short_name)))',
       ...(form.marks?.by === 'leg' ? LEGS.map(leg => `${form.marks.column}_${leg}`) : []),
     ].join(',') + ')',
   ].join(',');

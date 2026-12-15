@@ -1610,6 +1610,27 @@
     </div>
   </div>
 
+  <!-- One numbered relief of the Assign tab: their driver, status and note.
+       Where they get off or on is the Route tab's; data.js draws the fields
+       on a copy and keeps it on Done; Save writes it with the trip. -->
+  <div class="rux--layer-one rux--modal" id="scheduler-relief-modal" role="presentation">
+    <div role="dialog" aria-modal="true" aria-labelledby="scheduler-relief-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm">
+      <div class="rux--modal-header">
+        <h2 class="rux--modal-header__heading" id="scheduler-relief-h">Relief</h2>
+        <div class="rux--modal-close-button">
+          <button type="button" class="rux--modal-close" aria-label="Close" data-rux-close>
+            <svg class="rux--modal-close__icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-close"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="rux--modal-content" id="scheduler-relief-fields"></div>
+      <div class="rux--modal-footer">
+        <button type="button" class="rux--btn rux--btn--secondary" data-rux-close>Cancel</button>
+        <button type="button" class="rux--btn rux--btn--primary" id="scheduler-relief-done">Done</button>
+      </div>
+    </div>
+  </div>
+
   <!-- The Route tab's pickup: its place and when the group departs. data.js moves the fields in; they edit as they are typed, so Done only closes. -->
   <div class="rux--layer-one rux--modal" id="scheduler-pickup-modal" role="presentation">
     <div role="dialog" aria-modal="true" aria-labelledby="scheduler-pickup-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm">

@@ -55,10 +55,10 @@ figure.
 
 The mileage and a second driver are one bus's, times the Buses field; each
 relief driver is the rates page's flat charge, so the total is the trip's.
-Opened from a trip, Buses is the leg's buses and Relief drivers its relief
-seats, at the start or the end on any bus, each a charge of its own. The
-Billing tab's Relief driver line, an Addt'l Driver described as a relief
-driver, counts those seats as the Second driver line counts co-drivers.
+Opened from a trip, Buses is the leg's buses and Relief drivers its
+numbered reliefs, Relief 1 and Relief 2, each one charge whichever ends they
+drive. The Billing tab's Relief driver line, an Addt'l Driver described as a
+relief driver, counts them as the Second driver line counts co-drivers.
 
 Drivers starts at 2 when the leg has a co-driver seat on. The Assign tab's
 co-driver seats decide the Second driver line, one a seat, and the Route tab
@@ -72,7 +72,7 @@ fill them again; the editor's Reset is the way back for the trip.
 Add to quote lines replaces the leg's lines, all but its hotel, with the
 calculator's quote: a Bus rental at its rate, a Second driver for two drivers,
 a Relief driver line, and a Discount and an Other line for those fields.
-Buses and relief seats stay the Assign tab's to change, and a count that
+Buses and reliefs stay the Assign and Route tabs' to change, and a count that
 differs from the calculator's is said. It turns the leg's co-driver
 seats on for two drivers and off for one, except a seat with a driver in it,
 which stays with its line. Show dead miles as a discount prices the rental at

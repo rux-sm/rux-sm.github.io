@@ -228,9 +228,9 @@
     'departure_time', 'return_time', 'spot_time', 'trip_documents(id,label,created_at,file_path,leg,leg_id,route_id)',
     // The legs, their routes and the day-of contacts, as trip-shape.js reads them.
     TRIP_LEGS, 'trip_contacts(id,position,leg_id,contact_id,name,phone)',
-    'trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,leg,route_id,active_roles,self_drive,needs,vehicle_type,trip_drivers(id,driver_id,role,also_on,envelope_printed,report_time,instructions))',
+    'trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,leg,route_id,active_roles,self_drive,needs,vehicle_type,trip_drivers(id,driver_id,role,relief_number,also_on,envelope_printed,instructions))',
     'trip_stops(position,leg,route_id,type,label,name,address,arrive,arrive_date,spot,spot_date,depart_prev,depart_prev_date,'
-      + 'arrive_estimated,depart_prev_estimated,spot_estimated)'].join(',');
+      + 'arrive_estimated,depart_prev_estimated,spot_estimated,relief_swaps)'].join(',');
 
   // What the rules are handed from a read's buses, drivers, statuses and what is around.
   const handed = read => ({

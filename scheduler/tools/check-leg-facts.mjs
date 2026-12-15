@@ -79,5 +79,38 @@ const shared = factsOf(sharedTrip, 'outbound', { busesById: buses });
 expect('the leg counts the co-driver once: one seat, one pay to set, one envelope',
   [shared.seats, shared.seatsOpen, shared.payLeft, shared.envelopesLeft], [4, 0, 1, 4]);
 
+// Numbered reliefs, from the marks on the stops: Relief 1 off at Raymondville on the way out and on there on the way back.
+{
+  const { reliefPartsOf, seatRowsOf } = window.SchedulerLegFacts;
+  const stops = (marks1, marks3) => [
+    { id: 'p', route_id: 'r1', type: 'pickup', name: 'Yard', position: 0, relief_swaps: [] },
+    { id: 's1', route_id: 'r1', type: 'stop', name: 'Raymondville, TX', arrive: '05:50:00', position: 1, relief_swaps: marks1 },
+    { id: 's2', route_id: 'r1', type: 'stop', name: 'Paragon Casino Resort', arrive: '17:30:00', position: 2, relief_swaps: [] },
+    { id: 's3', route_id: 'r1', type: 'stop', name: 'Raymondville, TX', arrive: '19:20:00', position: 3, relief_swaps: marks3 }];
+  const one = { id: 't1', trip_stops: stops([{ relief: 1, swap: 'off' }], [{ relief: 1, swap: 'on' }]),
+    trip_assignments: [{ id: 'a1', route_id: 'r1', leg: 'outbound', bus_id: 'b56', active_roles: ['driver'],
+      trip_drivers: [{ id: 'x1', driver_id: 'd1', role: 'driver' }, { id: 'x2', driver_id: 'd7', role: 'relief', relief_number: 1, pay: 150 }] }] };
+  expect('a mark with no vehicle is the route\'s one bus, and the swap time is the stop\'s arrival',
+    reliefPartsOf(one).map(p => [p.relief, p.role, p.assign?.id, p.at, p.d?.id]),
+    [[1, 'relief-start', 'a1', '05:50', 'x2'], [1, 'relief-end', 'a1', '19:20', 'x2']]);
+  expect('the bus\'s seats show the relief at both ends, the row\'s own pay once',
+    seatRowsOf(one, one.trip_assignments[0]).map(d => [d.role, d.driver_id, d.swap_at, d.swap_place, d.pay ?? null]),
+    [['driver', 'd1', undefined, undefined, null], ['relief-start', 'd7', '05:50', 'Raymondville, TX', 150], ['relief-end', 'd7', '19:20', 'Raymondville, TX', null]]);
+  expect('the crew shows Relief 1 at each end with the swap time',
+    crewOf(one, one.trip_assignments[0], new Map()).map(c => [c.role, c.driverId, c.relief ?? null, c.swapAt ?? null]),
+    [['driver', 'd1', null, null], ['relief-start', 'd7', 1, '05:50'], ['relief-end', 'd7', 1, '19:20']]);
+  const two = { id: 't2', trip_stops: stops([{ relief: 1, swap: 'off', vehicle: 'a1' }], [{ relief: 1, swap: 'on', vehicle: 'a2' }, { relief: 2, swap: 'on' }]),
+    trip_assignments: [
+      { id: 'a1', route_id: 'r1', leg: 'outbound', bus_id: 'b56', trip_drivers: [{ id: 'x2', driver_id: 'd7', role: 'relief', relief_number: 1, pay: 150 }] },
+      { id: 'a2', route_id: 'r1', leg: 'outbound', bus_id: 'b36', trip_drivers: [] }] };
+  expect('on a route of two buses the relief gets off one and on the other, and a mark naming no bus names none',
+    reliefPartsOf(two).map(p => [p.relief, p.role, p.assign?.id ?? null]), [[1, 'relief-start', 'a1'], [1, 'relief-end', 'a2'], [2, 'relief-end', null]]);
+  expect('the second bus carries the part with no pay, pointing at the row',
+    seatRowsOf(two, two.trip_assignments[1]).map(d => [d.role, d.driver_id, d.part_of ?? null, d.pay ?? null]), [['relief-end', 'd7', 'x2', null]]);
+  const empty = { ...one, trip_assignments: [{ ...one.trip_assignments[0], trip_drivers: [{ id: 'x1', driver_id: 'd1', role: 'driver' }] }] };
+  expect('a marked relief with nobody in it is a seat open',
+    crewOf(empty, empty.trip_assignments[0], new Map()).filter(c => c.needed).map(c => [c.role, c.relief]), [['relief-start', 1], ['relief-end', 1]]);
+}
+
 console.log(failed ? `\n  ${failed} fault(s) in leg facts` : '\n  leg facts: every case passed');
 process.exit(failed ? 1 : 0);

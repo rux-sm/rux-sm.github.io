@@ -440,6 +440,83 @@ const window = {};
   const busesOfRow = (trip, assign, d) => [assign.bus_id, ...alsoOnOf(d)
     .map(id => (trip.trip_assignments || []).find(a => String(a.id) === id)?.bus_id)].filter(id => id != null);
 
+  /* A NUMBERED RELIEF is one person who drives one end of a leg, or both:
+     Relief 1, Relief 2. Their one `trip_drivers` row, role `relief` with its
+     `relief_number`, holds the driver, pay, note, steps and status, and sits
+     on the vehicle of their first mark. Where and on which bus they work is
+     only the marks, each a stop's `relief_swaps` entry `{ relief, swap,
+     vehicle }`: `off` where they get off a bus they drove from the yard,
+     relief at start, and `on` where they get on one to drive it back,
+     relief at end. A mark with no vehicle is the one vehicle of ours on the
+     stop's route, and names none while the route has more than one.
+     `reliefPartsOf` is every mark worked out: the relief, its role on the
+     bus, the stop, the swap time, which is the stop's arrival, the vehicle
+     and the row. `seatRowsOf` is a vehicle's seat rows as every reader
+     takes them, each relief part a row of its own in the role it has on
+     that bus, with `swap_at` its swap time, the stop's arrival; every part but the row's
+     first on its own vehicle carries `part_of`, the row's id, and no pay,
+     miles or steps, so the person is counted once. */
+  const RELIEF_ROLE = { off: 'relief-start', on: 'relief-end' };
+  const RELIEF = new Set(Object.values(RELIEF_ROLE));
+  const reliefMarksOf = row => (Array.isArray(row?.relief_swaps) ? row.relief_swaps : [])
+    .filter(m => m && Number.isInteger(m.relief) && m.relief >= 1 && RELIEF_ROLE[m.swap]);
+  const crewed = a => !isCovered(a) && !isSelfDrive(a);
+  // Whether a vehicle runs a stop's route: by its id, or on a trip read without routes by the leg's old word.
+  const onStopRoute = (stop, a) => (stop?.route_id != null && a?.route_id != null
+    ? String(stop.route_id) === String(a.route_id) : (stop?.leg || 'outbound') === (a?.leg || 'outbound'));
+  const routeVehicles = (trip, stop) => (trip.trip_assignments || []).filter(a => crewed(a) && onStopRoute(stop, a));
+  function markVehicle(trip, stop, mark) {
+    const ours = routeVehicles(trip, stop);
+    if (mark.vehicle != null) return ours.find(a => String(a.id) === String(mark.vehicle)) ?? null;
+    return ours.length === 1 ? ours[0] : null;
+  }
+  const legKeyOf = (trip, a) => window.SchedulerWeek?.legKeyOfVehicle(trip, a) ?? (a?.leg || 'outbound');
+  // A leg's relief rows, each `{ d, holder }`, the row and the vehicle it sits on.
+  const reliefRowsOf = (trip, legKey) => (trip.trip_assignments || [])
+    .filter(a => legKeyOf(trip, a) === legKey)
+    .flatMap(a => (a.trip_drivers || []).filter(d => d.role === 'relief').map(d => ({ d, holder: a })));
+  const hhmm = t => (t ? String(t).slice(0, 5) : null);
+  function reliefPartsOf(trip) {
+    const parts = [];
+    for (const stop of trip.trip_stops || []) {
+      for (const mark of reliefMarksOf(stop)) {
+        const assign = markVehicle(trip, stop, mark);
+        const legKey = assign ? legKeyOf(trip, assign) : (stop.leg || 'outbound');
+        const held = assign ? reliefRowsOf(trip, legKey).find(x => x.d.relief_number === mark.relief) ?? null : null;
+        parts.push({ relief: mark.relief, swap: mark.swap, role: RELIEF_ROLE[mark.swap], stop, at: hhmm(stop.arrive),
+          assign, legKey, d: held?.d ?? null, holder: held?.holder ?? null });
+      }
+    }
+    parts.sort((a, b) => a.relief - b.relief || (a.swap === 'off' ? -1 : 1));
+    // The row is counted on one part: its first on the vehicle it sits on, or its first.
+    for (const p of parts) {
+      if (!p.d) continue;
+      const mine = parts.filter(x => x.d === p.d);
+      p.primary = p === (mine.find(x => x.holder && x.assign && String(x.assign.id) === String(x.holder.id)) ?? mine[0]);
+    }
+    return parts;
+  }
+  function seatRowsOf(trip, assign) {
+    const own = (assign.trip_drivers || []).filter(d => d.role !== 'relief');
+    const parts = reliefPartsOf(trip).filter(p => p.assign && String(p.assign.id) === String(assign.id));
+    return [...own, ...parts.map(p => {
+      const home = !p.d || p.primary;
+      const row = p.d ?? {};
+      return { ...(home ? row : { id: row.id ?? null, driver_id: row.driver_id ?? null, instructions: row.instructions ?? null, part_of: row.id ?? null }),
+        driver_id: row.driver_id ?? null, role: p.role, relief_number: p.relief, swap_at: p.at,
+        swap_place: p.stop?.name || p.stop?.address || null };
+    })];
+  }
+
+  // A relief row's parts, off before on: each `{ swap, at, place, assign }`, the stop's arrival and name and the vehicle.
+  const reliefSwapsOf = (trip, rowId) => reliefPartsOf(trip).filter(p => p.d && String(p.d.id) === String(rowId))
+    .map(p => ({ swap: p.swap, at: p.at, place: p.stop?.name || p.stop?.address || null, assign: p.assign }));
+  // How many numbered reliefs a leg has, by its rows and its marks: each one person, paid and charged once.
+  const reliefCountOf = (trip, legKey) => new Set([
+    ...reliefPartsOf(trip).filter(p => p.legKey === legKey).map(p => p.relief),
+    ...reliefRowsOf(trip, legKey).map(x => x.d.relief_number),
+  ]).size;
+
   /* An assignment's crew in role order: each driver in a role that is on, with
      their status, and each role that is on with nobody in it. Each carries
      its leg's key in `legKey`, the old word in `leg`, and `buses`, the bus ids
@@ -455,17 +532,27 @@ const window = {};
     const leg = assign.leg || 'outbound';
     const legKey = window.SchedulerWeek?.legKeyOfVehicle(trip, assign) ?? leg;
     const riding = ridersOf(trip, assign);
+    // A relief's status is the person's, under role `relief`, whichever end the seat is.
     const seatOf = (r, d, rides = null) => {
-      const row = statuses?.get(statusKey(trip.id, d.driver_id, legKey, r.role)) ?? null;
-      const value = row ? row.status : (rides ? activeRolesOf(rides) : on).get(r.role);
+      const relief = RELIEF.has(r.role);
+      const row = statuses?.get(statusKey(trip.id, d.driver_id, legKey, relief ? 'relief' : r.role)) ?? null;
+      const value = row ? row.status : relief ? 'off' : (rides ? activeRolesOf(rides) : on).get(r.role);
       return {
-        ...r, leg, legKey, row, driverId: d.driver_id, who: driversById.get(d.driver_id), reportTime: d.report_time ?? null,
+        ...r, leg, legKey, row, driverId: d.driver_id, who: driversById.get(d.driver_id), swapAt: d.swap_at ?? null,
         status: DRIVER_STATUSES.find(x => x.value === value) ?? DRIVER_STATUSES[0],
         buses: busesOfRow(trip, rides ?? assign, d), ...(rides ? { rides } : {}),
+        ...(relief ? { relief: d.relief_number, reliefRow: d.id ?? null, swapPlace: d.swap_place ?? null, ...(d.part_of ? { partOf: d.part_of } : {}) } : {}),
       };
     };
+    const seats = seatRowsOf(trip, assign);
     const crew = [];
     for (const r of ROLES) {
+      if (RELIEF.has(r.role)) {
+        for (const d of seats.filter(x => x.role === r.role)) {
+          crew.push(d.driver_id ? seatOf(r, d) : { ...r, leg, legKey, needed: true, relief: d.relief_number, swapAt: d.swap_at ?? null, swapPlace: d.swap_place ?? null });
+        }
+        continue;
+      }
       const rides = r.role === 'co-driver' ? riding : [];
       if (riders) crew.push(...rides.map(({ d, from }) => seatOf(r, d, from)));
       if (!on.has(r.role)) continue;
@@ -722,9 +809,10 @@ const window = {};
           : [];
         if (lines.length) facts.toTell.push({ assignmentId: a.id, driverId: c.driverId, role: c.role, name, lines });
       }
+      // Each row counted once: a numbered relief's on the bus it sits on, whichever ends they drive.
       const roles = activeRolesOf(a);
       for (const d of a.trip_drivers || []) {
-        if (!d.driver_id || !roles.has(d.role || 'driver')) continue;
+        if (!d.driver_id || !(d.role === 'relief' || roles.has(d.role || 'driver'))) continue;
         if (!d.envelope_printed) facts.envelopesLeft++;
         if (d.pay == null || d.pay === '') facts.payLeft++;
         if (!d.itinerary_printed) facts.itinerariesLeft++;
@@ -746,7 +834,7 @@ const window = {};
   window.SchedulerLegFacts = {
     REQUIREMENTS, setRequirementList, requirementLabel, requirementIcon, editableNeeds, isVehicleNeed,
     needIds, requirementsOf, shortfall, needsFor, wrongType, seatsTotal, seatsOf, overSeats,
-    ALERT_ICON, ROLES, DRIVER_STATUSES, statusKey, statusMap, activeRolesOf, isCovered, isSelfDrive, partnerDriverOf, alsoOnOf, ridersOf, busesOfRow, crewOf, tripContact, dayContactsOf, dayOfContact, factsOf,
+    ALERT_ICON, ROLES, DRIVER_STATUSES, statusKey, statusMap, activeRolesOf, isCovered, isSelfDrive, RELIEF_ROLE, reliefMarksOf, routeVehicles, reliefRowsOf, reliefPartsOf, seatRowsOf, reliefSwapsOf, reliefCountOf, partnerDriverOf, alsoOnOf, ridersOf, busesOfRow, crewOf, tripContact, dayContactsOf, dayOfContact, factsOf,
     setDriverForms, readDriverForms, readPartners, readBasics, formKindsOf, driverFormsOf, formCopiesOf, readFormCopies,
   };
 })();
@@ -1884,6 +1972,8 @@ const window = {};
     handoffAt: time => `Handoff at ${time}`,
     agreeHandoff: name => `Agree the handoff time with ${name}`,
     handoffComing: 'Dispatch will send the handoff time',
+    // A numbered relief's swap: off where they hand the bus over, on where they take it back.
+    swapLine: (swap, bus, place, time) => `${swap === 'off' ? 'Hand off' : 'Take over'}${bus ? ` bus ${bus}` : ''}${place ? ` at ${place}` : ''}${time ? `, ${time}` : ''}`,
     spotAt: time => `Spot at ${time}`,
     about: time => `about ${time}`,
     tripPickup: place => `Trip pickup: ${place}`,
@@ -2012,6 +2102,7 @@ const window = {};
     handoffAt: time => `Relevo a las ${time}`,
     agreeHandoff: name => `Acuerda la hora del relevo con ${name}`,
     handoffComing: 'Despacho te enviará la hora del relevo',
+    swapLine: (swap, bus, place, time) => `${swap === 'off' ? 'Entregas' : 'Recibes'}${bus ? ` el autobús ${bus}` : ''}${place ? ` en ${place}` : ''}${time ? ` a las ${time}` : ''}`,
     spotAt: time => `Llegar a las ${time}`,
     about: time => `${time} aprox.`,
     tripPickup: place => `Recogida del viaje: ${place}`,
@@ -2172,14 +2263,16 @@ const window = {};
   // -- the trip ---------------------------------------------------------------
   // A seat's kind, which the page writes in its language, and its English
   // label, which is what Accept keeps.
-  const ROLE_KEY = { 'driver': 'driver', 'co-driver': 'co-driver', 'relief-start': 'relief', 'relief-end': 'relief', 'relief_driver': 'relief' };
+  const ROLE_KEY = { 'driver': 'driver', 'co-driver': 'co-driver', 'relief': 'relief', 'relief-start': 'relief', 'relief-end': 'relief', 'relief_driver': 'relief' };
   const roleKey = r => ROLE_KEY[r] || 'driver';
   const roleLabel = r => WORDS.en.role[roleKey(r)];
   const isRelief = r => roleKey(r) === 'relief';
-  // A seat other than the driver counts only while the bus lists its role.
+  /* A seat other than the driver counts only while the bus lists its role;
+     a numbered relief's row counts while it has a driver, since the Route
+     tab's marks say where they work. */
   const activeSeats = a => {
     const roles = Array.isArray(a.active_roles) ? new Set(a.active_roles.map(e => String(e).split(':', 1)[0])) : null;
-    return (a.trip_drivers || []).filter(d => (d.role || 'driver') === 'driver' || roles === null || roles.has(d.role));
+    return (a.trip_drivers || []).filter(d => ['driver', 'relief'].includes(d.role || 'driver') || roles === null || roles.has(d.role));
   };
 
   // A drop-off-and-pickup trip saved as one list splits at its second pickup.
@@ -2248,6 +2341,11 @@ const window = {};
     const aboard = a => [...activeSeats(a), ...assignments.filter(b => b !== a).flatMap(b => activeSeats(b))
       .filter(d => alsoOn(d).includes(String(a.id)))];
     const numberOf = a => (a.buses?.number != null ? String(a.buses.number) : '');
+    /* A numbered relief's swaps, off before on, each `{ swap, at, place, bus }`:
+       where they get off a bus they drove from the yard, and where they get
+       on one to drive it back, as leg-facts.js reads the Route tab's marks. */
+    const swaps = isRelief(role) ? (window.SchedulerLegFacts?.reliefSwapsOf(trip, seat.id) ?? [])
+      .map(s => ({ swap: s.swap, at: clean(s.at), place: clean(s.place), bus: s.assign ? numberOf(s.assign) : '' })) : [];
     const inbound = SHAPE.isPickup(trip, shaped?.id);
     // The stops of the route their own bus runs, the leg's first where it names none of the leg's.
     const route = routes.has(mine.route_id) ? mine.route_id : shaped?.routes[0]?.id;
@@ -2272,14 +2370,15 @@ const window = {};
       // Which of the two the page wrote, where the office named no place.
       destinationWord: inbound ? (back.name || back.address ? null : 'yard') : (trip.destination ? null : 'destination'),
       customer: clean(trip.customer),
-      bus: [mine, ...rides].map(numberOf).filter(Boolean).join(' · '),
-      time: isRelief(role) ? (seat.report_time || pickup.spot || trip.spot_time) : (pickup.spot || trip.spot_time),
+      bus: [...new Set([...[mine, ...rides].map(numberOf), ...swaps.map(s => s.bus)])].filter(Boolean).join(' · '),
+      time: isRelief(role) ? (swaps[0]?.at || pickup.spot || trip.spot_time) : (pickup.spot || trip.spot_time),
       // Whether that spot time is the office's estimate, which the page says as "about".
       timeEst: !!(pickup.spot && pickup.spot_estimated),
       place: { name: clean(pickup.name), address: clean(pickup.address) },
       stops,
       relief: isRelief(role) ? {
-        at: clean(seat.report_time),
+        at: swaps[0]?.at ?? '',
+        swaps,
         instructions: clean(seat.instructions),
         // Who they take over from, to agree the handoff with when no time is set.
         from: clean(activeSeats(mine).find(d => (d.role || 'driver') === 'driver' && String(d.driver_id) !== String(driverId))?.drivers?.short_name
@@ -2485,7 +2584,13 @@ const window = {};
   'use strict';
 
   const { legsOf, rangesOf, legByKey, legKeyOfVehicle } = window.SchedulerWeek;
-  const { activeRolesOf } = window.SchedulerLegFacts;
+  const { activeRolesOf, seatRowsOf } = window.SchedulerLegFacts;
+  /* A vehicle's seats with a driver in a role that is on, each relief part
+     its own, with `swap_at` the arrival of the stop the Route tab marks. */
+  const seatedOf = (trip, a) => {
+    const on = activeRolesOf(a);
+    return seatRowsOf(trip, a).filter(d => d.driver_id != null && (d.relief_number != null || on.has(d.role || 'driver')));
+  };
 
   const DAY = 864e5;
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -2554,8 +2659,8 @@ const window = {};
      leg. A relief driver drives RELIEF_HOURS or less at one end: relief at
      start from the yard departure to the swap, on the day the bus leaves,
      and relief at end from the swap to the yard return, on the day it is
-     back, so they are free on the leg's other days. The swap is the seat's
-     `report_time`, or RELIEF_HOURS from the leg's own time when it has none,
+     back, so they are free on the leg's other days. The swap is the arrival
+     at the stop the Route tab marks, or RELIEF_HOURS from the leg's own time when it has none,
      its yard departure at the start, else its spot; a leg with no time at
      that end gives the relief its day with no times,
      which clashes with a trip that shares the day, because unknown is not
@@ -2651,10 +2756,8 @@ const window = {};
       for (const a of l.vehicles) {
         if (skip.assignmentId != null && String(a.id) === String(skip.assignmentId)) continue;
         if (busClash) add(buses, a.bus_id, text);
-        const on = activeRolesOf(a);
-        for (const d of a.trip_drivers || []) {
-          if (d.driver_id == null || !on.has(d.role || 'driver')) continue;
-          const part = seatRange(l, d.role || 'driver', d.report_time);
+        for (const d of seatedOf(t, a)) {
+          const part = seatRange(l, d.role || 'driver', d.swap_at);
           const beside = besideOf(range, part);
           if (beside?.kind === 'clash') add(drivers, d.driver_id, text);
           else if (beside?.kind === 'near') {
@@ -2770,11 +2873,8 @@ const window = {};
      that leg works beside, on their bus or another. */
   function tripCrew(trip, range) {
     const keys = new Set(legsOf(trip).filter(l => datesOverlap(range, l)).map(l => l.key));
-    return (trip.trip_assignments || []).filter(a => keys.has(legKeyOfVehicle(trip, a))).flatMap(a => {
-      const on = activeRolesOf(a);
-      return (a.trip_drivers || []).filter(d => d.driver_id != null && on.has(d.role || 'driver'))
-        .map(d => ({ assignmentId: a.id, role: d.role || 'driver', driverId: d.driver_id }));
-    });
+    return (trip.trip_assignments || []).filter(a => keys.has(legKeyOfVehicle(trip, a))).flatMap(a => seatedOf(trip, a)
+      .map(d => ({ assignmentId: a.id, role: d.role || 'driver', driverId: d.driver_id })));
   }
 
   /* What stands in a saved leg's way, one entry for each thing: the
@@ -2811,13 +2911,11 @@ const window = {};
           const bus = busesById.get(a.bus_id);
           for (const what of fit.buses.get(a.bus_id) ?? []) put(a, null, bus?.number != null ? `Bus ${bus.number}` : 'The bus', what);
         }
-        const on = activeRolesOf(a);
-        for (const d of a.trip_drivers || []) {
-          if (d.driver_id == null || !on.has(d.role || 'driver')) continue;
+        for (const d of seatedOf(trip, a)) {
           const who = driversById.get(d.driver_id);
           const name = who?.short_name || who?.name || 'A driver';
           // A relief is in the way of nothing off their own part of the leg.
-          const part = seatRange(range, d.role || 'driver', d.report_time);
+          const part = seatRange(range, d.role || 'driver', d.swap_at);
           const seatFit = part === range ? fit : fitFor(nearby, part, { tripId: trip.id });
           for (const what of seatFit.drivers.get(d.driver_id) ?? []) put(a, d.driver_id, name, what);
           if (who?.status && who.status !== 'active') put(a, d.driver_id, name, 'Inactive');
@@ -2850,7 +2948,8 @@ const window = {};
       client.from('trips')
         .select('id,destination,start_date,end_date,return_start_date,return_end_date,departure_time,return_time,bus_count,return_bus_count,trip_type,'
           + 'trip_legs(id,leg,kind,start_date,end_date,bus_count,created_at,trip_routes(id,position,name)),'
-          + 'trip_stops(position,leg,route_id,type,depart_prev,depart_prev_date,arrive,arrive_date,spot,spot_date),trip_assignments(id,bus_id,leg,route_id,active_roles,self_drive,trip_drivers(driver_id,role,report_time)),'
+          + 'trip_stops(position,leg,route_id,type,name,depart_prev,depart_prev_date,arrive,arrive_date,spot,spot_date,relief_swaps),'
+          + 'trip_assignments(id,bus_id,leg,route_id,partner_id,active_roles,self_drive,trip_drivers(id,driver_id,role,relief_number)),'
           + 'ends:trip_legs!inner()')
         .is('cancelled_at', null).lte('start_date', past)
         .or(`end_date.gte.${ended},start_date.gte.${ended}`, { referencedTable: 'ends' })
@@ -3098,9 +3197,9 @@ const window = {};
     'departure_time', 'return_time', 'spot_time', 'trip_documents(id,label,created_at,file_path,leg,leg_id,route_id)',
     // The legs, their routes and the day-of contacts, as trip-shape.js reads them.
     TRIP_LEGS, 'trip_contacts(id,position,leg_id,contact_id,name,phone)',
-    'trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,leg,route_id,active_roles,self_drive,needs,vehicle_type,trip_drivers(id,driver_id,role,also_on,envelope_printed,report_time,instructions))',
+    'trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,leg,route_id,active_roles,self_drive,needs,vehicle_type,trip_drivers(id,driver_id,role,relief_number,also_on,envelope_printed,instructions))',
     'trip_stops(position,leg,route_id,type,label,name,address,arrive,arrive_date,spot,spot_date,depart_prev,depart_prev_date,'
-      + 'arrive_estimated,depart_prev_estimated,spot_estimated)'].join(',');
+      + 'arrive_estimated,depart_prev_estimated,spot_estimated,relief_swaps)'].join(',');
 
   // What the rules are handed from a read's buses, drivers, statuses and what is around.
   const handed = read => ({
@@ -3286,7 +3385,7 @@ const window = {};
       busQuery.then(unwrap),
       client.from('drivers').select('id, name, short_name, phone, priority').eq('status', 'active').order('sort_order').then(unwrap),
       // A trip with a leg that ends, or with no end starts, on or after the day before, by `ends`.
-      client.from('trips').select(`id, trip_ref, customer, destination, trip_type, confirmed, trip_bar_color, quote_sent_price, quote_sent_on, start_date, end_date, departure_time, return_time, vehicle_type, trip_reqs, ${TRIP_LEGS}, trip_stops(leg, route_id, position, type, depart_prev, depart_prev_date, arrive, arrive_date, spot, spot_date), ends:trip_legs!inner()`)
+      client.from('trips').select(`id, trip_ref, customer, destination, trip_type, confirmed, trip_bar_color, quote_sent_price, quote_sent_on, start_date, end_date, departure_time, return_time, vehicle_type, trip_reqs, ${TRIP_LEGS}, trip_stops(leg, route_id, position, type, name, depart_prev, depart_prev_date, arrive, arrive_date, spot, spot_date, relief_swaps), ends:trip_legs!inner()`)
         .is('cancelled_at', null).lte('start_date', ahead)
         .or(`end_date.gte.${since},start_date.gte.${since}`, { referencedTable: 'ends' }).then(unwrap),
       client.from('bus_out_of_service').select('bus_id, start_date, end_date, reason').then(unwrap),
@@ -3312,13 +3411,15 @@ const window = {};
     const wanted = [...new Set([...running, ...lateTrips.map(t => t.id), ...nightTrips.map(t => t.id)])];
     const assignments = wanted.length
       ? unwrap(await client.from('trip_assignments')
-        .select('id, bus_id, trip_id, leg, route_id, self_drive, trip_drivers(driver_id, role, report_time)').in('trip_id', wanted))
+        .select('id, bus_id, trip_id, leg, route_id, partner_id, self_drive, trip_drivers(id, driver_id, role, relief_number)').in('trip_id', wanted))
       : [];
 
     /* A bus and its crew are busy only on their own leg's days, and a relief
-       driver only on the day of their part of it. A row whose leg the trip
-       does not have is counted busy. */
+       driver only on the day of their part of it, each part where the Route
+       tab marks it, as leg-facts.js reads it. A row whose leg the trip does
+       not have is counted busy. */
     const tripOf = new Map(trips.map(t => [t.id, t]));
+    const withVehicles = new Map(trips.map(t => [t.id, { ...t, trip_assignments: assignments.filter(a => a.trip_id === t.id) }]));
     // The key of the leg a vehicle is on, by its route, as week.js reads it.
     const keyOf = a => Week.legKeyOfVehicle(tripOf.get(a.trip_id), a);
     const legOf = new Map(runningTrips.map(t => [t.id, new Map(takenBy(t).map(l => [l.key, l]))]));
@@ -3330,9 +3431,9 @@ const window = {};
       if (leg && !legRuns(leg)) continue;
       if (a.bus_id) busyBuses.add(a.bus_id);
       const week = leg ? Week.legByKey(tripOf.get(a.trip_id), leg.key, a.route_id ?? null) : null;
-      for (const d of a.trip_drivers ?? []) {
+      for (const d of window.SchedulerLegFacts.seatRowsOf(withVehicles.get(a.trip_id) ?? { trip_assignments: [a] }, a)) {
         if (!d.driver_id) continue;
-        const part = week ? Clashes.seatRange(week, d.role ?? 'driver', d.report_time) : null;
+        const part = week ? Clashes.seatRange(week, d.role ?? 'driver', d.swap_at) : null;
         if (!part || (part.from <= until && part.to >= from)) busyDrivers.add(d.driver_id);
       }
     }
@@ -3693,12 +3794,20 @@ const window = {};
           lines: [line('rides', 'done', from ? `Rides from bus ${from}` : 'Rides from another bus')] });
         continue;
       }
+      /* A relief working two buses is named on each, and their lines are on
+         the bus their row is on, so each step is done once. */
+      if (c.partOf) {
+        crew.push({ key: `${assign.id}:${c.role}:${c.driverId}`, name: c.who ? (c.who.short_name || c.who.name) : 'Unknown driver',
+          role: c.label, partTime: false, seat: null, driverId: c.driverId,
+          lines: [line('rides', 'done', `Relief ${c.relief}, its steps on their other bus`)] });
+        continue;
+      }
       if (c.needed) {
         crew.push({ key: `${assign.id}:${c.role}`, name: null, role: c.label, partTime: false, seat: null,
           lines: [line('seat', 'warn', `${c.label} needed`)] });
         continue;
       }
-      const seat = (assign.trip_drivers || []).find(d => d.driver_id === c.driverId && (d.role || 'driver') === c.role) ?? null;
+      const seat = Facts.seatRowsOf(trip, assign).find(d => d.driver_id === c.driverId && (d.role || 'driver') === c.role) ?? null;
       const partTime = c.who?.employment_type === 'part-time';
       const confirmed = c.status?.value === 'confirmed';
       const lines = [
@@ -3789,13 +3898,13 @@ const window = {};
     // The legs, their routes and the day-of contacts, as trip-shape.js reads them.
     ToDo.TRIP_LEGS, 'trip_contacts(id,position,leg_id,contact_id,name,phone)',
     'trip_prep(driver_info_sent,driver_info_sent_at,driver_info_sent_by)',
-    `trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,partner_confirmed_at,partner_vehicle,partner_driver_id,position,leg,route_id,active_roles,self_drive,needs,vehicle_type,fuel_card_number,trip_drivers(id,driver_id,role,also_on,report_time,instructions,${STEPS.flatMap(s => [s, `${s}_at`, `${s}_by`]).join(',')}))`,
+    `trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,partner_confirmed_at,partner_vehicle,partner_driver_id,position,leg,route_id,active_roles,self_drive,needs,vehicle_type,fuel_card_number,trip_drivers(id,driver_id,role,relief_number,also_on,instructions,${STEPS.flatMap(s => [s, `${s}_at`, `${s}_by`]).join(',')}))`,
     // What a driver's job reads as, for a change they have not been told of.
     'spot_time', 'trip_documents(id,label,created_at,file_path,leg,leg_id,route_id)',
     // The group's two times, which the to-do rules read for a trip read here.
     'departure_time', 'return_time',
     'trip_stops(position,leg,route_id,type,label,name,address,arrive,spot,depart_prev,arrive_date,spot_date,depart_prev_date,'
-      + 'arrive_estimated,depart_prev_estimated,spot_estimated)'].join(',');
+      + 'arrive_estimated,depart_prev_estimated,spot_estimated,relief_swaps)'].join(',');
 
   const unwrap = r => { if (r.error) throw new Error(r.error.message); return r.data ?? []; };
   // The last day any of the legs takes, so what is read around them reaches its end.

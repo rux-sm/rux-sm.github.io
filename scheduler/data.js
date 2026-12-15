@@ -32,7 +32,7 @@
   const {
     setRequirementList, requirementLabel, requirementIcon, editableNeeds, isVehicleNeed,
     needIds, requirementsOf, shortfall, wrongType, seatsTotal, overSeats,
-    ALERT_ICON, ROLES, DRIVER_STATUSES, statusKey, statusMap, activeRolesOf, isCovered, partnerDriverOf, ridersOf, alsoOnOf, busesOfRow, crewOf, tripContact, dayContactsOf, dayOfContact,
+    ALERT_ICON, ROLES, DRIVER_STATUSES, statusKey, statusMap, activeRolesOf, isCovered, partnerDriverOf, reliefMarksOf, seatRowsOf, reliefCountOf, ridersOf, alsoOnOf, busesOfRow, crewOf, tripContact, dayContactsOf, dayOfContact,
   } = window.SchedulerLegFacts;
 
   /* A SAVED TRIP IS READ THROUGH trip-shape.js: its legs, each leg's routes,
@@ -440,7 +440,7 @@
     // hours-of-service form and the forms the customer asks for, each
     // printed or not, and how far its driver drove, which the Billing tab's
     // Miles edits.
-    'trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,partner_confirmed_at,partner_vehicle,partner_driver_id,position,leg,route_id,active_roles,self_drive,needs,vehicle_type,fuel_card_number,pickup_at,stop_arrivals,actual_yard_depart_at,actual_yard_return_at,trip_drivers(id,driver_id,role,also_on,report_time,instructions,miles,pay,envelope_printed,itinerary_printed,hos_form_printed,driver_forms_printed,trip_reminder_sent,trip_reminder_sent_at))',
+    'trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,partner_confirmed_at,partner_vehicle,partner_driver_id,position,leg,route_id,active_roles,self_drive,needs,vehicle_type,fuel_card_number,pickup_at,stop_arrivals,actual_yard_depart_at,actual_yard_return_at,trip_drivers(id,driver_id,role,relief_number,also_on,instructions,miles,pay,envelope_printed,itinerary_printed,hos_form_printed,driver_forms_printed,trip_reminder_sent,trip_reminder_sent_at))',
     // The driver details sent to the booking contact, or not, which the Contact list says and marks,
     // and the QuickBooks estimate, which the bar menu marks.
     'trip_prep(driver_info_sent,driver_info_sent_at,qb_estimate,qb_export)',
@@ -499,7 +499,7 @@
     // what the Route tab edits on a leg's pickup, drop-off and return rows.
     'trip_stops(id,position,leg,route_id,type,label,name,address,lat,lng,mapbox_id,depart_prev,arrive,spot,'
       + 'depart_prev_date,arrive_date,spot_date,arrive_estimated,depart_prev_estimated,spot_estimated,'
-      + 'miles,drive,miles_source,drive_source,dwell_status)',
+      + 'miles,drive,miles_source,drive_source,dwell_status,relief_swaps)',
     // The trip's legs and their routes, which week.js reads the bars from through trip-shape.js,
     // with each leg's hotel marks.
     'trip_legs(id,leg,kind,start_date,end_date,bus_count,hotel_booked,hotel_itinerary_number,created_at,trip_routes(id,position,name))',
@@ -3003,14 +3003,18 @@
     'relief-start': 'Relief at start', 'relief-end': 'Relief at end',
   };
   const RELIEF = new Set(['relief-start', 'relief-end']);
+  /* A vehicle's own seats: the driver and the co-driver. A relief is one
+     person for the leg, `editing.reliefs`, whose part of each bus the
+     Route tab's marks say. */
+  const SEATS = ROLES.filter(r => !RELIEF.has(r.role));
   let fleetSeq = 0;
 
-  const blankSeat = () => ({ on: false, rowId: null, driverId: null, reportTime: null, note: null, miles: null, pay: null, status: 'off', statusDirty: false, alsoOn: [] });
+  const blankSeat = () => ({ on: false, rowId: null, driverId: null, note: null, miles: null, pay: null, status: 'off', statusDirty: false, alsoOn: [] });
   /* A vehicle not yet on a row. `seed` is the needs and type it starts with:
      an empty slot of a trip takes the trip's, so it still asks for them, and
      only a change from them makes it worth a row. */
   const blankBus = (seed = {}) => {
-    const seats = Object.fromEntries(ROLES.map(r => [r.role, blankSeat()]));
+    const seats = Object.fromEntries(SEATS.map(r => [r.role, blankSeat()]));
     seats.driver.on = true;
     const needs = needsObject(needIds(seed.needs));
     const vehicleType = seed.vehicleType ?? null;
@@ -3072,14 +3076,13 @@
     bus.vehicleType = a.vehicle_type ?? null;
     const on = activeRolesOf(a);
     const leg = legKeyOfVehicle(trip, a);
-    for (const r of ROLES) {
+    for (const r of SEATS) {
       const seat = bus.seats[r.role];
       seat.on = on.has(r.role);
       const row = (a.trip_drivers || []).find(d => (d.role || 'driver') === r.role);
       if (!row) continue;
       seat.rowId = row.id ?? null;
       seat.driverId = row.driver_id ?? null;
-      seat.reportTime = hhmmOrNull(row.report_time);
       seat.note = row.instructions ?? null;
       seat.miles = row.miles ?? null;
       seat.pay = row.pay ?? null;
@@ -3129,7 +3132,7 @@
   const sameNeeds = (a, b) => needIds(a).join() === needIds(b).join();
   // A bus with nothing on it is only a count, so it gets no row until it has:
   // no bus, no driver, no other seat, and the needs and type it started with.
-  const busEmpty = b => !b.busId && !b.partner && !b.selfDrive && ROLES.every(r => r.role === 'driver' || !b.seats[r.role].on)
+  const busEmpty = b => !b.busId && !b.partner && !b.selfDrive && SEATS.every(r => r.role === 'driver' || !b.seats[r.role].on)
     && !seatFilled(b.seats.driver)
     && sameNeeds(b.needs, b.seed?.needs) && (b.vehicleType ?? null) === (b.seed?.vehicleType ?? null)
     // A vehicle wanted on a route other than the leg's first is worth a row, so its route can be given a bus.
@@ -3138,7 +3141,7 @@
   // `active_roles` as it is stored: the driver first, then each seat that
   // is on, with its status after a colon unless it is Not sent; none for a
   // vehicle the customer drives.
-  const activeRolesValue = bus => ROLES
+  const activeRolesValue = bus => SEATS
     .filter(r => seatOn(bus, r.role))
     .map(r => (bus.seats[r.role].status !== 'off' ? `${r.role}:${bus.seats[r.role].status}` : r.role));
 
@@ -3328,12 +3331,11 @@
         if (renumber && prev.position !== i) patch.position = i;
         if (JSON.stringify(roles) !== JSON.stringify(activeRolesValue(prev))) patch.active_roles = roles;
         const seats = [];
-        for (const r of ROLES) {
+        for (const r of SEATS) {
           const s = b.seats[r.role], p = prev.seats[r.role];
           if (seatFilled(s) && s.rowId) {
             const sp = {};
             if (!same(s.driverId, p.driverId)) sp.driver_id = s.driverId;
-            if (!same(s.reportTime, p.reportTime)) sp.report_time = s.reportTime;
             if (!same(s.note, p.note)) sp.instructions = s.note;
             if (!same(s.miles, p.miles)) sp.miles = s.miles;
             if (!same(s.pay, p.pay)) sp.pay = s.pay;
@@ -3352,7 +3354,7 @@
        A seat's miles and pay and a bus's pickup arrival and yard times are
        the close-out filling in, and send nothing. */
     const SAMSARA_TIMES = new Set(['pickup_at', 'stop_arrivals', 'actual_yard_depart_at', 'actual_yard_return_at']);
-    const statusPicked = fleetLegs().some(leg => now[leg].some(b => ROLES.some(r => b.seats[r.role].statusDirty)));
+    const statusPicked = fleetLegs().some(leg => now[leg].some(b => SEATS.some(r => b.seats[r.role].statusDirty)));
     const onlyMiles = s => s.op === 'update' && Object.keys(s.patch).every(k => k === 'miles' || k === 'pay');
     const moved = work.legs.some(ops => ops.inserts.length || ops.deletes.length
       || ops.updates.some(u => Object.keys(u.patch).some(k => !SAMSARA_TIMES.has(k)) || !u.seats.every(onlyMiles)));
@@ -3368,11 +3370,122 @@
     // The drivers typed new in a vehicle's window, which Save adds to their partners first.
     work.newDrivers = fleetLegs().flatMap(leg => now[leg]).map(b => b.partner?.newDriver && { ...b.partner.newDriver, partner_id: b.partner.id })
       .filter(Boolean);
-    work.work = Object.keys(work.trip).length > 0 || work.legs.length > 0 || work.statuses || work.alsoOn.length > 0;
+    work.reliefs = reliefWork();
+    work.statuses ||= work.reliefs.statuses;
+    work.work = Object.keys(work.trip).length > 0 || work.legs.length > 0 || work.statuses || work.alsoOn.length > 0 || work.reliefs.work;
     return work;
   }
 
-  const seatRow = (role, s) => ({ driver_id: s.driverId, role, report_time: s.reportTime, instructions: s.note, miles: s.miles ?? null, pay: s.pay ?? null });
+  /* ══ Numbered reliefs ══
+     A relief is one person for a leg, Relief 1 or Relief 2, who drives one
+     end of it or both, as leg-facts.js reads them. `editing.reliefs` holds
+     each leg's, `{ number, rowId, driverId, note, pay, miles, status,
+     statusDirty, holderId }`, from its `trip_drivers` row, role `relief`;
+     where and on which bus they work is the Route tab's marks, which
+     `reliefMarksAt` gathers for a leg: the route on screen's as the tab
+     holds them, every other route's as saved. A relief marked and not yet
+     given a driver has no row, and Save writes one once it has. */
+  const blankRelief = number => ({ number, rowId: null, driverId: null, note: null, pay: null, miles: null,
+    status: 'off', statusDirty: false, holderId: null });
+  function reliefsOf(trip, creating) {
+    const out = Object.fromEntries(fleetLegs().map(leg => [leg, []]));
+    if (creating) return out;
+    for (const a of trip.trip_assignments || []) {
+      const leg = legKeyOfVehicle(trip, a);
+      for (const d of (a.trip_drivers || []).filter(x => x.role === 'relief')) {
+        const saved = d.driver_id ? panelIndex.statuses?.get(statusKey(trip.id, d.driver_id, leg, 'relief')) : null;
+        (out[leg] ??= []).push({ ...blankRelief(d.relief_number), rowId: d.id ?? null, driverId: d.driver_id ?? null,
+          note: d.instructions ?? null, pay: d.pay ?? null, miles: d.miles ?? null, holderId: a.id,
+          status: DRIVER_STATUSES.some(x => x.value === saved?.status) ? saved.status : 'off' });
+      }
+    }
+    for (const leg of Object.keys(out)) out[leg].sort((x, y) => x.number - y.number);
+    return out;
+  }
+  // A leg's marks, each `{ relief, swap, vehicle, routeId, name, at }`, the stop's name and arrival.
+  function reliefMarksAt(leg) {
+    const r = editing?.route;
+    const shown = r && r.leg === leg ? r : null;
+    const out = [];
+    for (const x of editing?.trip?.trip_stops || []) {
+      if (keyOfRow(editing.trip, x) !== leg) continue;
+      if (shown && onShownRoute(shown, { leg, route: x.route_id ?? null })) continue;
+      for (const m of reliefMarksOf(x)) out.push({ ...m, routeId: x.route_id ?? null, name: x.name || x.address || null, at: hhmmOrNull(x.arrive) });
+    }
+    if (shown) {
+      const routeId = shown.routeId ?? legIdsOf(leg)?.routeId ?? null;
+      for (const st of shown.list || []) {
+        for (const m of st.reliefs ?? []) out.push({ ...m, routeId, name: st.place?.name || st.place?.address || null, at: st.arrive ?? null });
+      }
+    }
+    return out;
+  }
+  // The vehicle a mark names: its own by id, or the one vehicle of ours on its route.
+  function markBus(leg, mark) {
+    const ours = (editing.fleet?.[leg] ?? []).filter(b => !b.partner && !b.selfDrive
+      && (mark.routeId == null || busRoute(leg, b) === mark.routeId));
+    if (mark.vehicle != null) return ours.find(b => String(b.id) === String(mark.vehicle)) ?? null;
+    return ours.length === 1 ? ours[0] : null;
+  }
+  // Each relief the leg has, by its row or its marks, in number order, a marked one with no row as a blank.
+  function legReliefs(leg) {
+    const held = editing?.reliefs?.[leg] ?? [];
+    const numbers = new Set([...held.map(x => x.number), ...reliefMarksAt(leg).map(m => m.relief)]);
+    return [...numbers].sort((a, b) => a - b).map(n => held.find(x => x.number === n) ?? blankRelief(n));
+  }
+  // A relief's parts, each `{ role, swap, at, name, bus }`, off before on.
+  const reliefParts = (leg, number) => reliefMarksAt(leg).filter(m => m.relief === number)
+    .sort((a, b) => (a.swap === 'off' ? -1 : 1) - (b.swap === 'off' ? -1 : 1))
+    .map(m => ({ role: m.swap === 'off' ? 'relief-start' : 'relief-end', swap: m.swap, at: m.at, name: m.name, bus: markBus(leg, m) }));
+  // A relief's parts in words: "off 101 at Raymondville, TX 5:50 AM · on 102 at …".
+  const partWords = (leg, parts) => parts.map(p => {
+    const number = p.bus?.busId != null ? panelIndex.buses.get(p.bus.busId)?.number : null;
+    const many = (editing.fleet?.[leg] ?? []).filter(b => !b.partner && !b.selfDrive).length > 1;
+    const which = many ? (number ?? (p.bus ? vehicleWord(editing.fleet[leg], p.bus) : null)) : null;
+    return [p.swap, which, p.name ? `at ${p.name}` : null, p.at ? hhmm(p.at) : null].filter(Boolean).join(' ');
+  }).join(' · ');
+  // What stands in the way of a relief's driver, each part read on its own stretch of the leg.
+  const reliefClash = (leg, relief, kind = 'drivers') => (relief.driverId == null ? ''
+    : [...new Set(reliefParts(leg, relief.number).flatMap(p => (seatFit(leg, p.role, p.at)?.[kind].get(relief.driverId) ?? [])))].join(' · '));
+  // The vehicle a relief's row sits on: the one of its first part, or the one it has.
+  const reliefHolder = (leg, relief) => reliefParts(leg, relief.number).find(p => p.bus)?.bus
+    ?? (editing.fleet?.[leg] ?? []).find(b => b.id != null && String(b.id) === String(relief.holderId)) ?? null;
+
+  /* Save's work for the reliefs: each leg's rows to add, change or take
+     out, by number. A relief whose holder is a vehicle Save adds is written
+     after it, with the id the insert reads back. */
+  function reliefWork() {
+    const now = editing?.reliefs, before = editing?.reliefsBefore;
+    if (!now || !before) return { ops: [], statuses: false, work: false };
+    const ops = [];
+    let statuses = false;
+    for (const leg of fleetLegs()) {
+      const was = before[leg] ?? [];
+      for (const x of now[leg] ?? []) {
+        const p = was.find(y => y.number === x.number && y.rowId === x.rowId) ?? null;
+        const holder = x.driverId ? reliefHolder(leg, x) : null;
+        if (x.statusDirty) statuses = true;
+        if (!x.driverId) {
+          if (x.rowId) { ops.push({ op: 'delete', id: x.rowId }); statuses = true; }
+          continue;
+        }
+        if (!holder) continue;
+        const row = { driver_id: x.driverId, role: 'relief', relief_number: x.number, instructions: x.note, pay: x.pay ?? null, miles: x.miles ?? null };
+        if (!x.rowId) { ops.push({ op: 'insert', leg, holder, row }); statuses = true; continue; }
+        const patch = {};
+        if (!same(x.driverId, p?.driverId)) { patch.driver_id = x.driverId; statuses = true; }
+        if (!same(x.note, p?.note)) patch.instructions = x.note;
+        if (!same(x.pay, p?.pay)) patch.pay = x.pay ?? null;
+        if (!same(x.miles, p?.miles)) patch.miles = x.miles ?? null;
+        if (holder.id == null || !same(holder.id, x.holderId)) patch.assignment_id = holder;
+        if (Object.keys(patch).length) ops.push({ op: 'update', id: x.rowId, patch });
+      }
+      for (const y of was) if (y.rowId && !(now[leg] ?? []).some(x => x.rowId === y.rowId)) { ops.push({ op: 'delete', id: y.rowId }); statuses = true; }
+    }
+    return { ops, statuses, work: ops.length > 0 || statuses };
+  }
+
+  const seatRow = (role, s) => ({ driver_id: s.driverId, role, instructions: s.note, miles: s.miles ?? null, pay: s.pay ?? null });
 
   /* Whether the Assign tab holds changes someone made. A new trip's fleet is all
      work to Save, which writes its count and its cell's bus however untouched,
@@ -3393,12 +3506,17 @@
     for (const leg of fleetLegs()) {
       const seen = new Set();
       for (const b of fleet?.[leg] ?? []) {
-        for (const r of ROLES) {
+        for (const r of SEATS) {
           const s = b.seats[r.role];
           if (!seatFilled(s)) continue;
           if (seen.has(s.driverId)) dup.add(`${leg}:${s.driverId}`);
           seen.add(s.driverId);
         }
+      }
+      for (const x of editing?.reliefs?.[leg] ?? []) {
+        if (!x.driverId) continue;
+        if (seen.has(x.driverId)) dup.add(`${leg}:${x.driverId}`);
+        seen.add(x.driverId);
       }
     }
     return dup;
@@ -3445,7 +3563,7 @@
         const made = await write('its buses', client.from('trip_assignments')
           .insert({ trip_id: tripId, ...onRoute(ops.leg, ins.bus.routeId), ...ins.row }).select('id').single());
         madeIds.set(ins.bus.key, made.id);
-        const rows = ROLES.filter(r => seatFilled(ins.bus.seats[r.role]))
+        const rows = SEATS.filter(r => seatFilled(ins.bus.seats[r.role]))
           .map(r => ({ assignment_id: made.id, ...seatRow(r.role, ins.bus.seats[r.role]) }));
         if (rows.length) await write('its drivers', client.from('trip_drivers').insert(rows));
       }
@@ -3458,12 +3576,30 @@
         await write('its drivers', client.from('trip_drivers').update({ also_on: ids }).eq('assignment_id', own).eq('role', 'co-driver'));
       }
     }
+    /* The reliefs' rows, each on its holder: a vehicle this save added by
+       the id its insert read back. They are written before the statuses,
+       which the database keeps only for a driver in a row. */
+    const holderId = bus => (bus?.id ?? madeIds.get(bus?.key) ?? null);
+    for (const o of work.reliefs?.ops ?? []) {
+      if (o.op === 'delete') await write('its reliefs', client.from('trip_drivers').delete().eq('id', o.id));
+      else if (o.op === 'insert') {
+        const id = holderId(o.holder);
+        if (id) await write('its reliefs', client.from('trip_drivers').insert({ assignment_id: id, ...o.row }));
+      } else {
+        const { assignment_id: holder, ...rest } = o.patch;
+        const patch = { ...rest, ...(holder ? { assignment_id: holderId(holder) } : {}) };
+        if (patch.assignment_id === null) delete patch.assignment_id;
+        if (Object.keys(patch).length) await write('its reliefs', client.from('trip_drivers').update(patch).eq('id', o.id));
+      }
+    }
     if (!work.statuses) return;
-    const list = fleetLegs().flatMap(leg => editing.fleet[leg].flatMap(b => ROLES
+    const onLeg = leg => (legIdsOf(leg)?.legId ? { legId: legIdsOf(leg).legId } : { leg: wordOfLeg(leg) });
+    const list = fleetLegs().flatMap(leg => [...editing.fleet[leg].flatMap(b => SEATS
       .filter(r => seatFilled(b.seats[r.role]))
-      .map(r => ({ driverId: b.seats[r.role].driverId,
-                   ...(legIdsOf(leg)?.legId ? { legId: legIdsOf(leg).legId } : { leg: wordOfLeg(leg) }), role: r.role,
-                   status: b.seats[r.role].status, dirty: b.seats[r.role].statusDirty }))));
+      .map(r => ({ driverId: b.seats[r.role].driverId, ...onLeg(leg), role: r.role,
+                   status: b.seats[r.role].status, dirty: b.seats[r.role].statusDirty }))),
+      ...(editing.reliefs?.[leg] ?? []).filter(x => x.driverId)
+        .map(x => ({ driverId: x.driverId, ...onLeg(leg), role: 'relief', status: x.status, dirty: x.statusDirty }))]);
     await write('its driver statuses', client.rpc('sync_trip_driver_statuses', { p_trip_id: tripId, p_statuses: list }));
   }
 
@@ -3473,7 +3609,7 @@
   function allowedHeld() {
     const held = editing?.apartAllowed;
     if (!held?.size) return [];
-    const seated = new Set(fleetLegs().flatMap(l => (editing.fleet[l] ?? []).flatMap(b => ROLES
+    const seated = new Set(fleetLegs().flatMap(l => (editing.fleet[l] ?? []).flatMap(b => SEATS
       .filter(r => seatFilled(b.seats[r.role])).map(r => String(b.seats[r.role].driverId)))));
     const crew = [...seated].map(driverById).filter(Boolean);
     return crew.map(driver => ({ driver, pairs: apartPairs(driver, crew, editing.id).filter(p => held.has(p.pairId)) }))
@@ -3561,10 +3697,11 @@
       return list;
     };
     return fleetLegs().filter(l => { const r = fleetLegDates(l); return r && datesOverlap(range, r); })
-      .flatMap(l => busesOn(l).flatMap(b => ROLES
-        .map(r => (seatOn(b, r.role) ? b.seats[r.role] : null))
+      .flatMap(l => [...busesOn(l).flatMap(b => SEATS.map(r => (seatOn(b, r.role) ? b.seats[r.role] : null))),
+        ...(editing?.reliefs?.[l] ?? []).filter(x => !(reliefEdit && reliefEdit.leg === l && x.number === reliefEdit.relief.number)),
+        ...(reliefEdit && reliefEdit.leg === l ? [reliefEdit.relief] : [])]
         .filter(s => s && s !== except && s.driverId != null)
-        .map(s => panelIndex.driversById.get(s.driverId))))
+        .map(s => panelIndex.driversById.get(s.driverId)))
       .filter(Boolean);
   }
   /* Who on the trip a driver in `seat` is kept apart from, `apartPairs`'s
@@ -3677,7 +3814,7 @@
   };
 
   const fleetDriverOptions = (leg, seat, role) => rankDrivers([...panelIndex.driversById.values()]
-    .filter(d => !d.status || d.status === 'active' || String(d.id) === String(seat.driverId)), seatFit(leg, role, seat.reportTime),
+    .filter(d => !d.status || d.status === 'active' || String(d.id) === String(seat.driverId)), seatFit(leg, role, seat.swapAt),
   fleetCrew(leg, seat), editing?.id, editing?.apartAllowed)
     .map(r => ({
       id: r.d.id, name: r.d.name || r.d.short_name || 'Unnamed driver',
@@ -3733,7 +3870,7 @@
       options: fleetDriverOptions(leg, seat, role),
       current: seat.driverId,
       error: dup ? 'This driver is in another seat on this leg' : '',
-      warn: seat.on ? [clashText(leg, 'drivers', seat.driverId, role, seat.reportTime), seatLapse(leg, seat.driverId), seatApart(leg, seat), clashText(leg, 'near', seat.driverId, role, seat.reportTime)].filter(Boolean).join(' · ') : '',
+      warn: seat.on ? [clashText(leg, 'drivers', seat.driverId, role), seatLapse(leg, seat.driverId), seatApart(leg, seat), clashText(leg, 'near', seat.driverId, role)].filter(Boolean).join(' · ') : '',
       warnIcon: false,
     });
     picker.dataset.fleetLeg = leg;
@@ -3747,23 +3884,7 @@
     }
     const line = picker;
     if (role === 'co-driver') return alsoRides(leg, bus, line);
-    if (!RELIEF.has(role)) return line;
-    const box = el('div', 'rux--stack-vertical rux--stack-scale-5');
-    const time = timeField(`${id}-time`, 'Swap time', seat.reportTime);
-    const note = textField(`${id}-note`, 'Note', seat.note);
-    const noteInput = note.querySelector('input');
-    noteInput.maxLength = 160;
-    noteInput.placeholder = 'Where the drivers meet';
-    for (const f of [time, note]) {
-      const input = f.querySelector('input');
-      input.dataset.fleetLeg = leg;
-      input.dataset.fleetBus = bus.key;
-      input.dataset.fleetSeat = role;
-      input.dataset.fleetField = f === time ? 'reportTime' : 'note';
-    }
-    // Stacked, since the tile leaves each too narrow for a pair.
-    box.append(line, time, note);
-    return box;
+    return line;
   }
 
   /* The co-driver's seat, and under it, once it has a driver, the leg's
@@ -3850,17 +3971,16 @@
     who.appendChild(el('span', seat.driverId != null ? 'scheduler-fleet-seat__name' : 'scheduler-fleet-seat__name scheduler-fleet-seat__name--none',
       seat.driverId != null ? (driver?.name || driver?.short_name || 'Unnamed driver') : 'No driver yet'));
     if (role !== 'driver') {
-      const swap = seat.reportTime ? `, swap ${hhmm(seat.reportTime)}` : '';
       // A co-driver who also rides the leg's other vehicles names them by place.
       const legBuses = editing.fleet[leg];
       const also = role === 'co-driver' ? legBuses.filter(b => (seat.alsoOn ?? []).includes(b.key)).map(b => legBuses.indexOf(b) + 1) : [];
       const rides = also.length ? `, also on ${also.join(', ')}` : '';
-      who.appendChild(el('span', 'scheduler-fleet-seat__role', `${SEAT_LABEL[role].toLowerCase()}${swap}${rides}`));
+      who.appendChild(el('span', 'scheduler-fleet-seat__role', `${SEAT_LABEL[role].toLowerCase()}${rides}`));
     }
     line.append(mark, who);
     const dup = seat.driverId != null && dups.has(`${leg}:${seat.driverId}`);
     const warn = dup ? 'In another seat on this leg'
-      : [clashText(leg, 'drivers', seat.driverId, role, seat.reportTime), seatLapse(leg, seat.driverId), seatApart(leg, seat), clashText(leg, 'near', seat.driverId, role, seat.reportTime)].filter(Boolean).join(' · ');
+      : [clashText(leg, 'drivers', seat.driverId, role), seatLapse(leg, seat.driverId), seatApart(leg, seat), clashText(leg, 'near', seat.driverId, role)].filter(Boolean).join(' · ');
     if (warn) line.appendChild(fleetWarn(warn));
     return line;
   }
@@ -3894,7 +4014,7 @@
     if (wrong) tile.appendChild(fleetWarn(wrong));
     if (bus.partner) { tile.appendChild(partnerLine(bus.partner)); return li; }
     if (bus.selfDrive) { tile.appendChild(selfDriveLine()); return li; }
-    for (const r of ROLES) {
+    for (const r of SEATS) {
       if (seatOn(bus, r.role)) tile.appendChild(seatLine(leg, bus, r.role, dups));
     }
     const rider = riderOf(list, bus);
@@ -4017,7 +4137,7 @@
     crewRow.setAttribute('aria-labelledby', crewLabel.id);
     // A vehicle another's co-driver rides has that co-driver, and no seat of its own for one.
     const rider = riderOf(legNow, bus);
-    for (const r of ROLES.filter(x => x.role !== 'driver' && !(rider && x.role === 'co-driver'))) {
+    for (const r of SEATS.filter(x => x.role !== 'driver' && !(rider && x.role === 'co-driver'))) {
       const tag = tagField(`scheduler-fleet-seat-${r.role}`, SEAT_LABEL[r.role], bus.seats[r.role].on);
       tag.dataset.fleetSeatToggle = r.role;
       crewRow.appendChild(tag);
@@ -4030,8 +4150,7 @@
     }
 
     /* What the vehicle is and needs, then who drives it, 16px apart within
-       each, 24px between; each relief, with its swap time and note, is a
-       group of its own. ROLES lists the reliefs last. */
+       each, 24px between. */
     const what = el('div', 'rux--stack-vertical rux--stack-scale-5');
     /* A partner's bus asks for what it charges, whether it confirmed, and
        its coach and driver as it gives them, in place of our bus and seats;
@@ -4063,9 +4182,9 @@
     seats.append(seatBlock(leg, bus, 'driver', n, dups), crew);
     const stack = el('div', 'rux--stack-vertical rux--stack-scale-6');
     stack.append(what, seats);
-    for (const r of ROLES) {
+    for (const r of SEATS) {
       if (r.role === 'driver' || !bus.seats[r.role].on) continue;
-      (RELIEF.has(r.role) ? stack : seats).appendChild(seatBlock(leg, bus, r.role, n, dups));
+      seats.appendChild(seatBlock(leg, bus, r.role, n, dups));
     }
     vehicleHost.replaceChildren(stack);
     if (focusId) document.getElementById(focusId)?.focus();
@@ -4144,9 +4263,9 @@
       const id = self ? null : e.target.value || null;
       if ((id || self) && !bus.partner && !bus.selfDrive) {
         // The drivers seated now come off, each seat kept by its row so Save takes it out.
-        vehicleEdit.dropped = ROLES.filter(r => seatFilled(bus.seats[r.role]))
+        vehicleEdit.dropped = SEATS.filter(r => seatFilled(bus.seats[r.role]))
           .map(r => calledBy(panelIndex.driversById.get(bus.seats[r.role].driverId)));
-        for (const r of ROLES) Object.assign(bus.seats[r.role], { on: r.role === 'driver', driverId: null, status: 'off', statusDirty: false });
+        for (const r of SEATS) Object.assign(bus.seats[r.role], { on: r.role === 'driver', driverId: null, status: 'off', statusDirty: false });
       }
       // A partner brings its own coach; the customer drives a bus of ours.
       if (id) bus.busId = null;
@@ -4201,7 +4320,7 @@
      is left alone, since a driver is chosen for a bus. It only fills the
      form, so Save or Reset decides. It waits for the read of who is free,
      since a ranking without it would offer a driver who is away. */
-  const emptySeats = (leg, withBus = true) => ROLES.flatMap(r => (editing?.fleet?.[leg] ?? [])
+  const emptySeats = (leg, withBus = true) => SEATS.flatMap(r => (editing?.fleet?.[leg] ?? [])
     .filter(b => !b.partner && (b.busId != null) === withBus
       && seatOn(b, r.role) && !b.seats[r.role].driverId)
     .map(b => ({ seat: b.seats[r.role], role: r.role })));
@@ -4222,7 +4341,7 @@
   function assignBest(leg) {
     const seats = emptySeats(leg);
     if (!seats.length || !fleetClashes?.[leg]) return;
-    const taken = new Set((editing.fleet[leg] ?? []).flatMap(b => ROLES
+    const taken = new Set((editing.fleet[leg] ?? []).flatMap(b => SEATS
       .filter(r => seatOn(b, r.role))
       .map(r => b.seats[r.role].driverId).filter(id => id != null).map(String)));
     // The crew grows with each pick, so no two picks are a pair kept apart.
@@ -4231,7 +4350,7 @@
     let filled = 0;
     // Each seat is ranked on its own part of the leg, so a relief is free on the days they do not drive.
     for (const { seat, role } of seats) {
-      const next = autoPicks(rankDrivers(active, seatFit(leg, role, seat.reportTime), crew, editing.id, editing.apartAllowed))
+      const next = autoPicks(rankDrivers(active, seatFit(leg, role), crew, editing.id, editing.apartAllowed))
         .find(r => !taken.has(String(r.d.id)) && !apartPairs(r.d, crew, editing.id, editing.apartAllowed).length);
       if (!next) continue;
       Object.assign(seat, { driverId: next.d.id, status: 'off', statusDirty: false });
@@ -4304,6 +4423,17 @@
         sec.hidden = many && leg !== screenKey();
         panelFleet.appendChild(sec);
       });
+      // The leg's numbered reliefs, once the Route tab marks one.
+      const reliefs = legReliefs(leg);
+      if (reliefs.length) {
+        const { list, body } = rowList();
+        list.classList.add('scheduler-fleet-list');
+        for (const x of reliefs) body.appendChild(reliefTile(leg, x, dups));
+        const sec = section(many ? `${legTitle(leg)} reliefs` : 'Reliefs', list);
+        sec.dataset.fleetSection = leg;
+        sec.hidden = many && leg !== screenKey();
+        panelFleet.appendChild(sec);
+      }
     }
     /* The trip's fuel card is asked at the tab's foot, after the vehicles, as
        Route complete ends the Route tab: the card goes with the bus its driver
@@ -4320,6 +4450,152 @@
     seatMilesDrawn?.();
     busCountDrawn?.();
   }
+
+  /* ── The reliefs ──
+     A relief's tile: Relief 1, the driver with their status or No driver
+     yet, and where they get off and on, which the Route tab marks; pressing
+     it opens their window, which edits a copy that Done keeps. */
+  const reliefHost = document.getElementById('scheduler-relief-fields');
+  let reliefEdit = null;
+  function reliefTile(leg, relief, dups) {
+    const parts = reliefParts(leg, relief.number);
+    const open = () => openReliefDialog(leg, relief);
+    const name = `Relief ${relief.number}`;
+    // Where they get off and on stands under the name, each part in words.
+    const li = listRow({
+      name, meta: parts.map(p => partWords(leg, [p]).replace(/^./, c => c.toUpperCase())).join('\n'),
+      context: true, edit: open, title: name, openLabel: `Edit ${name}`,
+      items: [{ label: 'Edit', run: open },
+        { label: 'Remove', danger: true, run: () => removeRelief(leg, relief) }],
+    });
+    li.classList.add('scheduler-fleet-tile');
+    const tile = li.querySelector('.scheduler-item__open');
+    const line = el('span', 'scheduler-fleet-seat');
+    const driver = relief.driverId != null ? panelIndex.driversById.get(relief.driverId) : null;
+    const mark = relief.driverId != null ? statusIcon(DRIVER_STATUSES.some(x => x.value === relief.status) ? relief.status : 'off')
+      : svgUse('#m-swap_horiz-fill', '16', '0 0 32 32');
+    if (relief.driverId == null) mark.classList.add('scheduler-fleet-seat__nobody');
+    const who = el('span', 'scheduler-fleet-seat__who');
+    who.appendChild(el('span', relief.driverId != null ? 'scheduler-fleet-seat__name' : 'scheduler-fleet-seat__name scheduler-fleet-seat__name--none',
+      driver ? (driver.name || driver.short_name || 'Unnamed driver') : relief.driverId != null ? 'Unnamed driver' : 'No driver yet'));
+    line.append(mark, who);
+    const dup = relief.driverId != null && dups.has(`${leg}:${relief.driverId}`);
+    const warn = [!parts.length ? 'No stop on the Route tab' : null,
+      parts.some(p => !p.bus) ? 'Choose its vehicle on the Route tab' : null,
+      dup ? 'In another seat on this leg' : null,
+      reliefClash(leg, relief), seatLapse(leg, relief.driverId), reliefClash(leg, relief, 'near')].filter(Boolean).join(' · ');
+    if (warn) line.appendChild(fleetWarn(warn));
+    tile.appendChild(line);
+    return li;
+  }
+  // A relief comes off: their driver, and on the route on screen their marks.
+  function removeRelief(leg, relief) {
+    editing.reliefs[leg] = (editing.reliefs[leg] ?? []).filter(x => x.number !== relief.number);
+    const r = editing.route;
+    if (r?.leg === leg) {
+      for (const st of r.list || []) st.reliefs = (st.reliefs ?? []).filter(m => m.relief !== relief.number);
+      routeTouched?.();
+    }
+    drawFleet();
+    refreshDirty();
+  }
+  function openReliefDialog(leg, relief) {
+    if (!reliefHost) return;
+    reliefEdit = { leg, relief: JSON.parse(JSON.stringify(relief)) };
+    document.getElementById('scheduler-relief-h').textContent = `Relief ${relief.number}`;
+    drawReliefFields();
+    window.Rux?.modal?.open?.('scheduler-relief-modal');
+  }
+  function drawReliefFields(focusId) {
+    if (!reliefHost || !reliefEdit) return;
+    const { leg, relief } = reliefEdit;
+    const parts = reliefParts(leg, relief.number);
+    const first = parts[0];
+    // The picker ranks the drivers for the relief's first stretch, and names what stands in the way of each.
+    const seat = { driverId: relief.driverId, swapAt: first?.at ?? null };
+    const others = { ...editing.reliefs, [leg]: [...(editing.reliefs[leg] ?? []).filter(x => x.number !== relief.number), relief] };
+    const dups = (() => { const was = editing.reliefs; editing.reliefs = others; const d = fleetDuplicates(); editing.reliefs = was; return d; })();
+    const id = `scheduler-relief-${leg}-${relief.number}`;
+    const picker = fleetPicker({
+      id, label: 'Driver', placeholder: 'Choose a driver',
+      options: fleetDriverOptions(leg, seat, first?.role ?? 'relief-start'),
+      current: relief.driverId,
+      error: relief.driverId != null && dups.has(`${leg}:${relief.driverId}`) ? 'This driver is in another seat on this leg' : '',
+      warn: [reliefClash(leg, relief), seatLapse(leg, relief.driverId), reliefClash(leg, relief, 'near')].filter(Boolean).join(' · '),
+      warnIcon: false,
+    });
+    picker.dataset.reliefDriver = '';
+    if (relief.driverId != null) {
+      const status = DRIVER_STATUSES.find(x => x.value === relief.status) ?? DRIVER_STATUSES[0];
+      const btn = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md scheduler-fleet-status');
+      btn.type = 'button';
+      btn.id = `${id}-status`;
+      btn.setAttribute('aria-haspopup', 'true');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.setAttribute('aria-label', `Relief ${relief.number} status: ${status.label}`);
+      btn.title = `Status: ${status.label}`;
+      btn.appendChild(statusIcon(status.value));
+      btn.addEventListener('click', () => openItemsMenu(btn, DRIVER_STATUSES.map(x => ({
+        label: x.label, checked: x.value === relief.status, icon: statusIcon(x.value),
+        run: () => { if (relief.status === x.value) return; relief.status = x.value; relief.statusDirty = true; drawReliefFields(btn.id); },
+      })), `Relief ${relief.number} status`));
+      const root = picker.querySelector('.rux--combo-box');
+      root.classList.add('scheduler-fleet-status-host');
+      root.appendChild(btn);
+    }
+    const where = el('p', 'rux--form__helper-text', parts.length
+      ? `${partWords(leg, parts).replace(/^./, c => c.toUpperCase())}. The Route tab's stops say where.`
+      : "Mark where they get off or on in a stop's window on the Route tab.");
+    const note = textField(`${id}-note`, 'Note', relief.note);
+    const noteInput = note.querySelector('input');
+    noteInput.maxLength = 160;
+    noteInput.placeholder = 'Where the drivers meet';
+    noteInput.addEventListener('input', () => { relief.note = noteInput.value.trim() || null; });
+    const box = el('div', 'rux--stack-vertical rux--stack-scale-5');
+    box.append(picker, where, note);
+    reliefHost.replaceChildren(box);
+    if (focusId) document.getElementById(focusId)?.focus();
+  }
+  /* A pick sets the driver, who starts at Not sent; one kept apart from
+     someone on the trip asks first, as a vehicle's seat does. */
+  reliefHost?.addEventListener('rux:listbox-selected', async e => {
+    if (!reliefEdit) return;
+    const wrap = e.target.closest?.('.rux--list-box__wrapper');
+    const picked = e.detail?.option?.dataset.fleetId ?? null;
+    if (!wrap || picked == null) return;
+    const { leg, relief } = reliefEdit;
+    const next = [...panelIndex.driversById.keys()].find(k => String(k) === String(picked)) ?? null;
+    if (same(next, relief.driverId)) return;
+    const input = wrap.querySelector('input[role="combobox"]');
+    const pairs = fleetApart(leg, relief, panelIndex.driversById.get(next));
+    if (pairs.length) {
+      if (!(await askApart([{ driver: panelIndex.driversById.get(next), pairs }], input))) { drawReliefFields(input?.id); return; }
+      editing.apartAllowed ??= new Set();
+      for (const p of pairs) editing.apartAllowed.add(p.pairId);
+    }
+    Object.assign(relief, { driverId: next, miles: null, status: 'off', statusDirty: false });
+    drawReliefFields(input?.id);
+  });
+  // Text no option owns goes back to the pick, and an emptied field takes the driver off.
+  reliefHost?.addEventListener('focusout', e => {
+    const input = e.target;
+    if (!reliefEdit || !(input instanceof HTMLInputElement) || input.getAttribute('role') !== 'combobox') return;
+    if (!input.value.trim()) { Object.assign(reliefEdit.relief, { driverId: null, status: 'off', statusDirty: false }); drawReliefFields(); }
+    else if (input.value !== input.dataset.fleetText) input.value = input.dataset.fleetText ?? '';
+  });
+  document.getElementById('scheduler-relief-done')?.addEventListener('click', () => {
+    if (!reliefEdit) return;
+    const { leg, relief } = reliefEdit;
+    const list = (editing.reliefs[leg] ??= []);
+    const at = list.findIndex(x => x.number === relief.number);
+    if (at >= 0) list[at] = relief; else if (relief.driverId != null || relief.note) list.push(relief);
+    list.sort((a, b) => a.number - b.number);
+    reliefEdit = null;
+    window.Rux?.modal?.close?.('scheduler-relief-modal');
+    drawFleet();
+    refreshDirty();
+  });
+  document.getElementById('scheduler-relief-modal')?.addEventListener('rux:modal-closed', () => { reliefEdit = null; });
 
   // The vehicle a control edits: the window's copy inside the window, else the tab's.
   const fleetBus = node => {
@@ -4340,12 +4616,12 @@
       drawFleet();
       refreshDirty();
     };
-    const held = bus.busId || ROLES.some(r => seatFilled(bus.seats[r.role]));
+    const held = bus.busId || SEATS.some(r => seatFilled(bus.seats[r.role]));
     if (!held || !fleetRemoveModal) { apply(); return; }
     // What goes, in words: the bus by its number and each driver by name.
     const names = [
       bus.busId && panelIndex.buses.get(bus.busId) ? vehicleName(panelIndex.buses.get(bus.busId)) : null,
-      ...ROLES.filter(r => seatFilled(bus.seats[r.role]))
+      ...SEATS.filter(r => seatFilled(bus.seats[r.role]))
         .map(r => panelIndex.driversById.get(bus.seats[r.role].driverId)?.name),
     ].filter(Boolean);
     const said = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
@@ -4363,18 +4639,6 @@
   // Keeping the vehicle leaves it as it was.
   fleetRemoveModal?.addEventListener('rux:modal-closed', () => { fleetRemoveAfter = null; });
 
-  /* The seats' fields and pickers, in the vehicle's window. A relief's swap
-     time and note are typed into the copy; Done keeps them. */
-  const fleetTyped = e => {
-    const t = e.target;
-    const { bus } = fleetBus(t);
-    if (!bus || !t.dataset.fleetField) return;
-    bus.seats[t.dataset.fleetSeat][t.dataset.fleetField] =
-      t.dataset.fleetField === 'reportTime' ? (t.value || null) : (t.value.trim() || null);
-    refreshDirty();
-  };
-  vehicleHost?.addEventListener('change', fleetTyped);
-  vehicleHost?.addEventListener('input', fleetTyped);
   /* A pick sets the bus or the driver; a new driver starts at Not sent.
      Typing over a pick drops it with no option, and that is left to focusout
      below: redrawing here would replace the field under the first key typed. */
@@ -7197,10 +7461,8 @@
     refreshDirty();
     return kept;
   }
-  // A leg's relief seats that are on, at the start or the end, on any bus:
-  // each is a relief driver, charged on its own.
-  const reliefSeats = leg => fleetOfLeg(leg)
-    .reduce((n, b) => n + (b.seats?.['relief-start']?.on ? 1 : 0) + (b.seats?.['relief-end']?.on ? 1 : 0), 0);
+  // A leg's numbered reliefs, each a relief driver charged once, whichever ends they drive.
+  const reliefSeats = leg => (editing?.reliefs ? legReliefs(fleetKey(leg)).length : 0);
   const lineQty = l => (l.kind === 'rental' ? lineBuses(l)
     : l.kind === 'second_driver' && linesLive && coDrivers(l.leg) > 0 ? coDrivers(l.leg)
     : l.kind === 'relief' && linesLive && reliefSeats(l.leg) > 0 ? reliefSeats(l.leg)
@@ -7919,6 +8181,8 @@
   /* The open Route tab's notices and day headings redrawn, for a change to
      the route times, the fuel card limits, the vehicles, or the fuel card. */
   let routeDrawn = null;
+  // The Route tab's own change, which marks its list touched and redraws it; the Assign tab takes a relief's marks off through it.
+  let routeTouched = null;
   // The open Billing tab's Summary redraw, for a change to the vehicles, whose partners it adds up.
   let billingSummaryDrawn = null;
   // The open Billing tab's line of what its lines still lack, redrawn with every change.
@@ -8079,8 +8343,12 @@
   // and numbers compared as numbers.
   const TIME_KEYS = ['depart_prev', 'arrive', 'spot'];
   const NUM_KEYS = ['lat', 'lng', 'miles'];
+  // A stop's relief marks are a list, the same when it holds the same marks.
+  const LIST_KEYS = ['relief_swaps'];
   const sameValue = (key, a, b) => (TIME_KEYS.includes(key) ? same(hhmmOrNull(a), hhmmOrNull(b))
-    : NUM_KEYS.includes(key) ? same(numOrNull(a), numOrNull(b)) : same(a || null, b || null));
+    : NUM_KEYS.includes(key) ? same(numOrNull(a), numOrNull(b))
+    : LIST_KEYS.includes(key) ? JSON.stringify(a ?? []) === JSON.stringify(b ?? [])
+    : same(a || null, b || null));
   // A date is written only beside its own time, or when the leg's dates moved.
   const DATE_OF = { spot_date: 'spot', depart_prev_date: 'depart_prev', arrive_date: 'arrive' };
 
@@ -8198,6 +8466,7 @@
       arrive: st.arrive, arrive_date: st.date ?? from, arrive_estimated: !!(st.arrive && st.arriveEst),
       depart_prev: departs[i], depart_prev_date: departDays[i], depart_prev_estimated: departsEst[i],
       dwell_status: st.dwell || null,
+      relief_swaps: st.reliefs ?? [],
       ...(st.driveChanged || st.found || !st.id ? drives(st.drive, st.miles) : {}),
     });
     const dropWant = () => ({
@@ -8737,12 +9006,17 @@
       for (const b of editing.fleet[leg] ?? []) {
         const bus = b.busId != null ? clashText(leg, 'buses', b.busId) : '';
         if (bus) said.push(`Bus ${panelIndex.buses.get(b.busId)?.number ?? ''}: ${bus}`);
-        for (const r of ROLES) {
+        for (const r of SEATS) {
           const seat = b.seats[r.role];
-          const what = seatFilled(seat) ? clashText(leg, 'drivers', seat.driverId, r.role, seat.reportTime) : '';
+          const what = seatFilled(seat) ? clashText(leg, 'drivers', seat.driverId, r.role) : '';
           const who = what ? panelIndex.driversById.get(seat.driverId) : null;
           if (what) said.push(`${who?.short_name || who?.name || 'A driver'}: ${what}`);
         }
+      }
+      for (const x of editing.reliefs?.[leg] ?? []) {
+        const what = reliefClash(leg, x);
+        const who = what ? panelIndex.driversById.get(x.driverId) : null;
+        if (what) said.push(`${who?.short_name || who?.name || 'A driver'}: ${what}`);
       }
     }
     const all = [...new Set(said)];
@@ -9604,7 +9878,8 @@
         pickup, first, drop, back, inner, ...dates,
         between: inner.length,
         otherStops: creating || !other ? [] : stopsOfLeg(trip, other.key).stops,
-        all: (trip.trip_stops || []).map(x => ({ id: x.id, leg: keyOfRow(trip, x), route: x.route_id ?? null, type: x.type, position: x.position ?? 0 })),
+        all: (trip.trip_stops || []).map(x => ({ id: x.id, leg: keyOfRow(trip, x), route: x.route_id ?? null, type: x.type, position: x.position ?? 0,
+          marks: reliefMarksOf(x) })),
         driveOut: driveMin(pickup?.drive),
         driveMiles: numOrNull(pickup?.miles), driveSource: pickup?.drive_source ?? 'estimated',
         backDrive: driveMin(back?.drive), backMiles: numOrNull(back?.miles), backSource: back?.drive_source ?? 'estimated',
@@ -10310,6 +10585,7 @@
         // The day it is left is kept with the departure, on the row after it.
         leaveDate: (r.middleOpen[i + 1] ?? r.dropRow)?.depart_prev_date ?? null,
         dwell: st.dwell_status ?? null, drive: driveMin(st.drive), miles: numOrNull(st.miles), driveChanged: false,
+        reliefs: reliefMarksOf(st).map(m => ({ ...m })),
       }));
       r.listTouched = false;
       r.dropDrive = r.dropRow ? driveMin(r.dropRow.drive) : null;
@@ -10517,7 +10793,9 @@
         w.append(icon, el('span', null, text));
         return w;
       };
-      const touch = () => { r.listTouched = true; drawStops(); refreshDirty(); measureStops(); };
+      // A stop's relief mark changes the Assign tab's reliefs too.
+      const touch = () => { r.listTouched = true; drawStops(); drawFleet(); refreshDirty(); measureStops(); };
+      routeTouched = touch;
 
       /* A leg of more than one day lists its stops under a heading per day
          it counts, each with that day's own figures, and a stop dated after
@@ -10545,6 +10823,12 @@
         /* A drive between two places, `slot` the place in the list a stop
            added there takes and the day it starts on. Where stops can be added, the
            drive is a press that adds one there, its plus shown on hover. */
+        /* The reliefs who drive the drive into list place `pos`, the drop-off's
+           being the list's length: one who gets off at a stop drives every
+           drive up to it, from the yard, and one who gets on drives every
+           drive after it, to the yard. */
+        const reliefsOnDrive = pos => [...new Set(r.list.flatMap((st, k) => (st.reliefs ?? [])
+          .filter(m => (m.swap === 'off' ? pos <= k : pos > k)).map(m => m.relief)))].sort((a, b) => a - b);
         const legLine = (min, miles, room, slot) => {
           const li = el('li', 'scheduler-route-leg');
           const drive = min == null ? 'not measured' : hm(min);
@@ -10559,6 +10843,13 @@
             add.addEventListener('click', () => openStopDialog(null, slot));
             li.appendChild(add);
           } else li.appendChild(words);
+          const reliefs = slot ? reliefsOnDrive(slot.pos) : [];
+          if (reliefs.length) {
+            const mark = el('span', 'scheduler-route-relief');
+            mark.append(svgUse('#m-swap_horiz-fill', '16', '0 0 32 32'), reliefs.map(n => `Relief ${n}`).join(' · '));
+            mark.title = `${reliefs.map(n => `Relief ${n}`).join(' and ')} ${reliefs.length > 1 ? 'drive' : 'drives'} this`;
+            li.appendChild(mark);
+          }
           if (room != null && room < 0) li.appendChild(warnLine('arrives before it leaves'));
           else if (min != null && room != null && room < min) li.appendChild(warnLine(`${hm(min - room)} short`));
           return li;
@@ -10630,6 +10921,10 @@
           // What the wait counts as, overnight where the bus leaves on a later day, for the tooltip.
           const kind = wait ? `${DWELL[st.dwell ?? 'on']}${overnight ? ' overnight' : ''}` : null;
           const move = by => { r.list.splice(i + by, 0, r.list.splice(i, 1)[0]); touch(); };
+          // A relief who gets off or on here, with the swap time and, on a route of more than one bus, the bus.
+          const markHere = (st.reliefs ?? [])[0];
+          const markBus = markHere?.vehicle && reliefVehicles().length > 1
+            ? panelIndex.buses.get(reliefVehicles().find(b => String(b.id) === String(markHere.vehicle))?.busId)?.number : null;
           const row = listRow({
             name, much, lead: String(n), context: true, inTile: true, readOnly: locked,
             title: [`Stop ${n}`, name, much, drove ? `${drove} drive` : null, kind,
@@ -10644,6 +10939,13 @@
           });
           // A stop a draft laid out is marked to check until its window is Done.
           timesAcross(row, fromPart, wait ? waitPart(st.dwell, hm(wait)) : null, toPart);
+          // The relief's swap stands under the times, a blue tag as the drives it marks are blue.
+          if (markHere) {
+            const tag = el('span', 'rux--tag rux--tag--blue rux--layout--size-sm', [`Relief ${markHere.relief} ${markHere.swap}`,
+              st.arrive ? clock(st.arrive) : null, markBus].filter(Boolean).join(' '));
+            tag.title = `Relief ${markHere.relief} ${markHere.swap === 'off' ? 'gets off here, the end of their drive from the yard' : 'gets on here, to drive back to the yard'}`;
+            row.querySelector('.scheduler-item__meta')?.appendChild(tag);
+          }
           if (st.drafted || st.draftChanged) row.classList.add('scheduler-drafted');
           // No location is about the place, so it ends the name's line.
           if (!here) {
@@ -10835,9 +11137,23 @@
         if (got) drawStops();
       }
 
+      /* A NUMBERED RELIEF is marked on the stop where they get off a bus they
+         drove from the yard, or get on one to drive it back, as leg-facts.js
+         reads the marks. `reliefVehicles` is the route's vehicles of ours a
+         mark may name, saved ones, since a mark names its vehicle by id;
+         `reliefNumbers` every relief the leg has, by its marks on any of its
+         routes and its rows, so the window offers each and one more. */
+      const reliefVehicles = () => routeBuses(r.leg, r.routeId).filter(b => b.id && !b.partner && !b.selfDrive);
+      const reliefNumbers = () => [...new Set([
+        ...r.list.flatMap(x => x.reliefs ?? []).map(m => m.relief),
+        ...(r.all ?? []).filter(x => x.leg === r.leg && !onShownRoute(r, x)).flatMap(x => x.marks ?? []).map(m => m.relief),
+        ...(editing.reliefs?.[r.leg] ?? []).map(x => x.number),
+      ])].sort((a, b) => a - b);
+      const markValue = m => (m ? `${m.relief}:${m.swap}` : '');
+
       /* One stop, edited in a dialog as a quote line is: where, which day on a
-         trip of more than one, when the group gets there and leaves, and what
-         the wait counts as. */
+         trip of more than one, when the group gets there and leaves, what
+         the wait counts as, and a relief who gets off or on there. */
       /* Edits stop `index`, or with null adds one: at the end, or where `slot`
          says, the list position it takes and the day it starts on. */
       function openStopDialog(index, slot = null) {
@@ -10846,7 +11162,7 @@
         const { from, to } = routeDates(r.leg);
         const st = index === null
           ? { id: null, open: null, place: null, placeChanged: true, arrive: null, leave: null,
-              date: slot?.date ?? from, dwell: 'on', drive: null, miles: null, driveChanged: false }
+              date: slot?.date ?? from, dwell: 'on', drive: null, miles: null, driveChanged: false, reliefs: [] }
           : r.list[index];
         let picked = st.place;
         document.getElementById('scheduler-stop-h').textContent = index === null ? 'Add stop' : 'Edit stop';
@@ -10897,7 +11213,24 @@
         const dwell = selectField('scheduler-f-stopdwell', 'The wait counts as', st.dwell ?? 'on',
           [['on', 'On duty'], ['off', 'Off duty'], ['sleeper', 'Sleeper berth']]);
         dwell.classList.add('scheduler-dialog-grid__wide');
-        grid.append(where, name, ...(multi ? [arriveDay, arrive, leaveDay, leaveAt] : [arrive, leaveAt]), dwell);
+        /* The relief who gets off or on here: each relief the leg has and the
+           next, and on a route more than one of our vehicles runs, which. */
+        const markOpen = (st.reliefs ?? [])[0] ?? null;
+        const numbers = reliefNumbers();
+        const reliefChoices = [['', 'None']];
+        for (let n = 1; n <= Math.min(9, Math.max(0, ...numbers) + 1); n++) {
+          reliefChoices.push([`${n}:off`, `Relief ${n} gets off here`], [`${n}:on`, `Relief ${n} gets on here`]);
+        }
+        const relief = selectField('scheduler-f-stoprelief', 'Relief driver', markValue(markOpen), reliefChoices);
+        relief.classList.add('scheduler-dialog-grid__wide');
+        const ours = reliefVehicles();
+        const legBuses = editing.fleet?.[r.leg] ?? [];
+        const reliefBus = ours.length > 1
+          ? selectField('scheduler-f-stopreliefbus', 'Vehicle', markOpen?.vehicle ?? '',
+            [['', 'Choose a vehicle'], ...ours.map(b => [String(b.id), vehicleWord(legBuses, b)])]) : null;
+        reliefBus?.classList.add('scheduler-dialog-grid__wide');
+        grid.append(where, name, ...(multi ? [arriveDay, arrive, leaveDay, leaveAt] : [arrive, leaveAt]), dwell, relief,
+          ...(reliefBus ? [reliefBus] : []));
         host.replaceChildren(grid);
         /* A saved stop is taken off here, under its fields, as a payment is in
            its window; the row's right-click and hold offer it too. */
@@ -10954,6 +11287,26 @@
           input?.addEventListener('change', dwellFollows);
         }
 
+        const reliefSelect = document.getElementById('scheduler-f-stoprelief');
+        const reliefBusShown = () => { if (reliefBus) reliefBus.hidden = !reliefSelect.value; };
+        reliefSelect.addEventListener('change', reliefBusShown);
+        reliefBusShown();
+        /* The stop's marks as the window leaves them. Unchanged, they stand;
+           a relief picked here leaves any stop on the route where the same
+           relief got off, or got on, since a relief does each once. */
+        const reliefsDone = () => {
+          const value = reliefSelect.value;
+          const bus = reliefBus ? val('scheduler-f-stopreliefbus') || null : null;
+          if (value === markValue(markOpen) && (!reliefBus || bus === (markOpen?.vehicle ?? null))) return st.reliefs ?? [];
+          if (!value) return [];
+          const [n, swap] = value.split(':');
+          const mark = { relief: Number(n), swap, ...(bus ? { vehicle: bus } : {}) };
+          for (const other of r.list) {
+            if (other !== st) other.reliefs = (other.reliefs ?? []).filter(m => m.relief !== mark.relief || m.swap !== mark.swap);
+          }
+          return [mark];
+        };
+
         stopDone = () => {
           // Words left in the search and not picked name a stop with no location.
           const typedWhere = whereInput.value.trim();
@@ -10979,6 +11332,7 @@
             date: document.getElementById('scheduler-f-stopday')?.value || st.date || from,
             leaveDate: document.getElementById('scheduler-f-stopleaveday')?.value || null,
             dwell: document.getElementById('scheduler-f-stopdwell')?.value || null,
+            reliefs: reliefsDone(),
             drafted: false, draftChanged: false,
           };
           if (index !== null) r.list[index] = next;
@@ -11777,7 +12131,7 @@
         if (!editing?.fleet) return;
         const tripId = editing.id;
         const ids = [...new Set(fleetLegs().flatMap(leg => editing.fleet[leg])
-          .flatMap(b => ROLES.map(r => b.seats[r.role].driverId)).filter(Boolean))];
+          .flatMap(b => SEATS.map(r => b.seats[r.role].driverId)).filter(Boolean))];
         const dates = (editing.legs || []).flatMap(l => [l.start, l.end]).filter(Boolean).sort();
         if (!client || editing.creating || !ids.length || !dates.length) return;
         const { data, error } = await client.from('driver_duty_days').select('driver_id,day,on_duty_minutes,driving_minutes')
@@ -11794,7 +12148,10 @@
         const groups = [];
         for (const leg of fleetLegs()) {
           editing.fleet[leg].forEach((b, i) => {
-            const seats = ROLES.map(r => ({ role: r.role, seat: b.seats[r.role] })).filter(x => seatFilled(x.seat));
+            // A numbered relief is on the bus their row sits on, with their own miles and pay.
+            const seats = [...SEATS.map(r => ({ role: r.role, seat: b.seats[r.role] })).filter(x => seatFilled(x.seat)),
+              ...(editing.reliefs?.[leg] ?? []).filter(x => x.driverId != null && reliefHolder(leg, x) === b)
+                .map(x => ({ role: `relief${x.number}`, seat: x }))];
             const found = b.busId ? legFound(b.busId, leg) : null;
             const pickup = pickupOf(b, leg);
             if (!seats.length && !found && !pickup.line) return;
@@ -11910,7 +12267,7 @@
             if (found?.yard_return_at) { b.yardReturnAt = found.yard_return_at; filled = true; }
             const drove = b.busId ? droveOn(b.busId, leg) : null;
             if (!drove) continue;
-            for (const role of ROLES.map(x => x.role)) {
+            for (const role of SEATS.map(x => x.role)) {
               const seat = b.seats[role];
               const d = seatFilled(seat) && drove.find(x => same(x.driver_id, seat.driverId));
               if (d) { seat.miles = d.miles; filled = true; }
@@ -12119,6 +12476,8 @@
        cell starts on that cell's bus. */
     editing.fleet = fleetOf(trip, creating);
     editing.fleetBefore = cloneFleet(editing.fleet);
+    editing.reliefs = reliefsOf(trip, creating);
+    editing.reliefsBefore = cloneFleet(editing.reliefs);
     editing.fleetCounts = Object.fromEntries(fleetLegs().map(k => [k, editing.fleet[k].length]));
     fleetClashes = null;
     fleetClashKey = '';
@@ -13227,10 +13586,10 @@
           // Only the roles that are on, as the bar's crew counts them, so the
           // grid and the bar agree on who is driving.
           const on = activeRolesOf(a);
-          for (const td of a.trip_drivers || []) {
+          for (const td of seatRowsOf(trip, a)) {
             const row = byId.get(td.driver_id);
-            if (!row || !on.has(td.role || 'driver')) continue;
-            const leg = seatRange(route, td.role || 'driver', td.report_time);
+            if (!row || !(RELIEF.has(td.role) || on.has(td.role || 'driver'))) continue;
+            const leg = seatRange(route, td.role || 'driver', td.swap_at);
             const place = clip(leg.from, leg.to, weekStart, weekEnd);
             if (!place) continue;
             const what = trip.destination || 'Trip';
@@ -16726,7 +17085,8 @@
     const trip = panelIndex.trips.get(bar.dataset.tripId);
     const ridden = trip?.trip_assignments?.find(a => String(a.id) === bar.dataset.assignmentId);
     if (!ridden) return null;
-    const own = (ridden.trip_drivers || []).find(d => (d.role || 'driver') === role) ?? null;
+    // A relief's seat is its part of this bus, one a role, as `seatRowsOf` gives it, with or without a driver.
+    const own = seatRowsOf(trip, ridden).find(d => (d.role || 'driver') === role) ?? null;
     const rider = own ? null : ridersOf(trip, ridden).find(r => r.d.role === role) ?? null;
     const assign = rider?.from ?? ridden;
     const leg = assign.leg || 'outbound';
@@ -16743,11 +17103,11 @@
     .map(c => panelIndex.driversById.get(c.driverId)).filter(Boolean);
 
   /* What a seat's row holds besides who sits in it: the pay, the report time
-     and note, the miles its driver drove, and the five steps its driver has
+     the note, the miles its driver drove, and the five steps its driver has
      been handed. An undo gives them back with the driver. `seatKept` is the
      ones that say anything, a field that is filled and a step that is on. */
   const SEAT_STEPS = ['envelope_printed', 'trip_reminder_sent', 'itinerary_printed', 'hos_form_printed', 'driver_forms_printed'];
-  const SEAT_KEPT = ['pay', 'report_time', 'instructions', 'miles', ...SEAT_STEPS];
+  const SEAT_KEPT = ['pay', 'instructions', 'miles', ...SEAT_STEPS];
   const seatKept = (row, columns = SEAT_KEPT) => Object.fromEntries(columns
     .filter(k => row?.[k] != null && row[k] !== false).map(k => [k, row[k]]));
   /* Who a seat holds, with what an undo gives them back where the row stays
@@ -16892,13 +17252,17 @@
       return data;
     };
     const roleOf = p => p.role || 'driver';
-    const rowOf = (assign, role) => (assign.trip_drivers || []).find(d => (d.role || 'driver') === role) ?? null;
+    // A relief's seat is its part of the bus; its row, the relief's one, may sit on another, and its status is under `relief`.
+    const rowOf = (assign, role) => seatRowsOf(trip, assign).find(d => (d.role || 'driver') === role) ?? null;
+    const statusRole = role => (RELIEF.has(role) ? 'relief' : role);
     const mine = a => picks.filter(p => String(p.assign.id) === String(a.id));
-    // Every driver whose seat is not picked is sent with the status they have.
+    // Every driver whose seat is not picked is sent with the status they have, a relief at two ends once.
+    const sent = new Set();
     const statuses = (trip.trip_assignments || []).flatMap(a =>
       crewOf(trip, a, panelIndex.driversById, panelIndex.statuses)
         .filter(c => !c.needed && !mine(a).some(p => roleOf(p) === c.role && same(rowOf(a, c.role)?.driver_id, c.driverId)))
-        .map(c => ({ driverId: c.driverId, legId: c.legKey, leg: c.leg, role: c.role, status: c.status.value, dirty: false })));
+        .map(c => ({ driverId: c.driverId, legId: c.legKey, leg: c.leg, role: statusRole(c.role), status: c.status.value, dirty: false })))
+      .filter(x => { const k = `${x.driverId}:${x.legId}:${x.role}`; if (sent.has(k)) return false; sent.add(k); return true; });
     const changes = [];
     const held = [];
     for (const p of picks) {
@@ -16914,10 +17278,11 @@
         // The miles were the last driver's.
         await run(client.from('trip_drivers').update({ driver_id: driver.id, miles: null }).eq('id', seat.id));
         if (keep) await run(client.from('trip_drivers').update(keep).eq('id', seat.id));
-      } else await run(client.from('trip_drivers').insert({ assignment_id: assign.id, driver_id: driver.id, role, ...keep }));
+      } else await run(client.from('trip_drivers').insert({ assignment_id: assign.id, driver_id: driver.id,
+        ...(RELIEF.has(role) ? { role: 'relief', relief_number: seat?.relief_number ?? 1 } : { role }), ...keep }));
       // The row as the database gave it up, or as the board held it where it gave none back.
       held.push(driver ? null : seatKept(was ?? seat));
-      if (driver) statuses.push({ driverId: driver.id, leg, role, status: p.status || 'off', dirty: false });
+      if (driver) statuses.push({ driverId: driver.id, leg, role: statusRole(role), status: p.status || 'off', dirty: false });
       const who = `${leg === 'return' ? 'Inbound' : 'Outbound'} ${(HISTORY_ROLES[role] || 'Driver').toLowerCase()}`;
       changes.push({
         field: 'driver', label: 'Driver',
@@ -16991,8 +17356,6 @@
       old && `In place of ${old}`,
       caution,
       left && left.trip !== found.trip && `Moved from ${left.trip.destination || 'their other trip'}`,
-      // A relief's swap time is the Assign tab's to set, and a new seat has none.
-      RELIEF.has(found.role) && !found.seat?.report_time && 'No swap time yet',
     ].filter(Boolean).join(' · ');
     const plan = dropped && (was || left) ? [
       left && { ref: left.ref, role: left.role, expect: null, driverId: driver.id, status: had.status, keep: row },
@@ -17068,7 +17431,7 @@
     ...nearby,
     trips: nearby.trips.map(t => ({ ...t, trip_assignments: (t.trip_assignments || []).map(a =>
       (String(a.id) === String(assignId)
-        ? { ...a, trip_drivers: (a.trip_drivers || []).filter(d => (d.role || 'driver') !== role) } : a)) })),
+        ? { ...a, trip_drivers: (a.trip_drivers || []).filter(d => (RELIEF.has(role) ? d.role !== 'relief' : (d.role || 'driver') !== role)) } : a)) })),
   });
 
   /* A driver dropped on a bar is the menu's pick made by hand, for the seat
@@ -17107,7 +17470,7 @@
       return 'refused';
     };
     // A read since the seat was aimed at can have turned it off.
-    if (!activeRolesOf(found.assign).has(role)) return refuse('info', 'That seat is no longer on this bus.');
+    if (!(RELIEF.has(role) ? found.seat : activeRolesOf(found.assign).has(role))) return refuse('info', 'That seat is no longer on this bus.');
     // The seat a carried driver is leaving, which has to be theirs still.
     const source = from ? findBar(from) : null;
     const left = source ? barSeat(source, from.role) : null;
@@ -17125,7 +17488,7 @@
     try {
       const nearby = await nearbyFor(found.range);
       fit = fitFor(left ? withoutSeat(nearby, left.assign.id, left.role) : nearby,
-        seatRange(found.range, role, found.seat?.report_time), { assignmentId: found.assign.id });
+        seatRange(found.range, role, found.seat?.swap_at), { assignmentId: found.assign.id });
     } catch (err) {
       return refuse('error', `The driver was not assigned. ${err.message}`);
     }
@@ -17505,9 +17868,12 @@
 
     // The bus's other seats that are on, each with who is in it now.
     const writes = seatsDriver(bar);
-    const seats = writes ? ROLES.filter(r => r.role !== role && activeRolesOf(found.assign).has(r.role)) : [];
+    // A relief's seat is on where the Route tab marks one on this bus.
+    const rows = seatRowsOf(found.trip, found.assign);
+    const seats = writes ? ROLES.filter(r => r.role !== role
+      && (RELIEF.has(r.role) ? rows.some(d => d.role === r.role) : activeRolesOf(found.assign).has(r.role))) : [];
     byId('seats').replaceChildren(...seats.map(r => {
-      const now = (found.assign.trip_drivers || []).find(d => (d.role || 'driver') === r.role)?.driver_id;
+      const now = rows.find(d => (d.role || 'driver') === r.role)?.driver_id;
       const item = el('li', 'rux--menu-item');
       item.setAttribute('role', 'menuitem');
       item.tabIndex = -1;
@@ -18631,7 +18997,7 @@
       dead: round2((Number(pickup?.miles) || 0) + (Number(back?.miles) || 0)),
       drivers: seatsOn('co-driver') > 0 ? 2 : 1,
       buses: Math.max(buses.length, 1),
-      relief: seatsOn('relief-start') + seatsOn('relief-end'),
+      relief: reliefCountOf(trip, leg.key),
       date: leg.from,
     };
   }
@@ -20032,7 +20398,10 @@
     };
     const jobOf = (a, c) => {
       if (!driverText || !legStart) return null;
-      const seat = (a.trip_drivers || []).find(d => String(d.driver_id) === String(c.driverId) && (d.role || 'driver') === c.role);
+      const seat = seatRowsOf(trip, a).find(d => String(d.driver_id) === String(c.driverId) && (d.role || 'driver') === c.role);
+      // A numbered relief's swaps, each with its bus, where they hand over and where they take back.
+      const swaps = c.reliefRow != null ? window.SchedulerLegFacts.reliefSwapsOf(trip, c.reliefRow).map(x => ({ swap: x.swap, at: x.at, place: x.place,
+        bus: x.assign?.bus_id != null ? String(panelIndex.buses.get(x.assign.bus_id)?.number ?? '') : '' })) : [];
       const partnerSeat = (a.trip_drivers || []).find(d => d.driver_id && (d.role || 'driver') === 'driver'
         && String(d.driver_id) !== String(c.driverId));
       const partner = partnerSeat ? panelIndex.driversById.get(partnerSeat.driver_id) : null;
@@ -20041,7 +20410,7 @@
       return {
         trip, inbound, role: c.role, start: parseISO(legStart), end: parseISO(legEnd),
         bus: number != null ? String(number) : '',
-        spot: legPickup.spot, dropoff: legBack.depart_prev, swap: c.reportTime, instructions: String(seat?.instructions ?? '').trim(),
+        spot: legPickup.spot, dropoff: legBack.depart_prev, swaps, instructions: String(seat?.instructions ?? '').trim(),
         spotEst: !!(legPickup.spot && legPickup.spot_estimated), dropoffEst: !!legBack.depart_prev_estimated,
         partner: partner ? (partner.short_name || partner.name) : '',
         from: legPickup.address || legPickup.name,
@@ -20052,8 +20421,9 @@
     };
     const changesOf = (c, lang) => window.SchedulerDriverJob?.changesSince(trip, leg, c.driverId, c.row,
       { busesById: panelIndex.buses, driversById: panelIndex.driversById, nameOf: requirementLabel, lang }) ?? [];
+    // A relief working two buses is told once, on the bus their row sits on.
     const crewOfBus = a => crewOf(trip, a, panelIndex.driversById, panelIndex.statuses)
-      .filter(c => c.who)
+      .filter(c => c.who && !c.partOf)
       .map(c => {
         const job = jobOf(a, c);
         const first = String(c.who.short_name || c.who.name || 'there').trim().split(/\s+/)[0];
@@ -20063,7 +20433,7 @@
           bus: a.bus_id != null ? panelIndex.buses.get(a.bus_id)?.number ?? null : null,
           reminder: job && driverLinkOf(c.driverId, c.role).then(token => driverText.reminder(first, { ...job, driverToken: token }, officeToday, c.who.language)),
           // The driver's own row on this bus, which keeps whether they were reminded.
-          seat: (a.trip_drivers || []).find(d => String(d.driver_id) === String(c.driverId) && (d.role || 'driver') === c.role) ?? null,
+          seat: seatRowsOf(trip, a).find(d => String(d.driver_id) === String(c.driverId) && (d.role || 'driver') === c.role) ?? null,
           // What the driver said no to, or what changed since they said yes, as driver-job.js reads it.
           declined: c.status?.value === 'declined',
           tell,
@@ -22650,9 +23020,9 @@
         /* The customer driving takes no driver off: a vehicle with one seated
            is left as it is, for a person to change in its window. */
         if (control.selfDrive) {
-          if (first.partner || (value && ROLES.some(r => seatFilled(first.seats[r.role])))) { missed.push([key, value]); continue; }
+          if (first.partner || (value && SEATS.some(r => seatFilled(first.seats[r.role])))) { missed.push([key, value]); continue; }
           first.selfDrive = !!value;
-          if (value) for (const r of ROLES) first.seats[r.role].on = false;
+          if (value) for (const r of SEATS) first.seats[r.role].on = false;
           else first.seats.driver.on = true;
         } else if (control.need) {
           const next = new Set(needIds(first.needs));

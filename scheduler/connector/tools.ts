@@ -279,23 +279,32 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
       if (!trip) throw new Error('No such trip, or it is not one you can see.')
 
       const rows = orThrow(await supabase.from('trip_assignments')
-        .select('id, position, leg, route_id, active_roles, self_drive, buses(number, type, capacity, ada_lift, sleeper), trip_drivers(role, also_on, report_time, pay, instructions, drivers(name, short_name, phone)), partner:partner_id(name, phone), partner_price, partner_confirmed, partner_vehicle, partner_driver:partner_driver_id(name, phone)')
+        .select('id, position, leg, route_id, active_roles, self_drive, partner_id, buses(number, type, capacity, ada_lift, sleeper), trip_drivers(id, role, relief_number, also_on, pay, instructions, drivers(name, short_name, phone)), partner:partner_id(name, phone), partner_price, partner_confirmed, partner_vehicle, partner_driver:partner_driver_id(name, phone)')
+        .eq('trip_id', trip.id).order('leg').order('position'))
+      const stops = orThrow(await supabase.from('trip_stops')
+        .select('id, leg, route_id, position, type, label, name, address, depart_prev, depart_prev_date, arrive, arrive_date, spot, spot_date, arrive_estimated, depart_prev_estimated, spot_estimated, miles, drive, dwell_status, relief_swaps')
         .eq('trip_id', trip.id).order('leg').order('position'))
       /* A co-driver who moves between the leg's buses is listed once, on
          their own bus, with the numbers of the others they ride; their
-         pay is the one pay. */
+         pay is the one pay. A numbered relief is listed once, on the bus
+         their row sits on, with each swap the Route tab marks: where they
+         get off a bus they drove from the yard, and where they get on one
+         to drive it back. */
       const busNumber = new Map(rows.map((a: Row) => [String(a.id), a.buses?.number ?? null]))
-      const buses = rows.map(({ id: _id, ...a }: Row) => ({
+      const whole = { ...trip, trip_stops: stops, trip_assignments: rows }
+      const buses = rows.map(({ id: _id, partner_id: _partner, ...a }: Row) => ({
         ...a,
-        trip_drivers: (a.trip_drivers ?? []).map(({ also_on, ...d }: Row) => ({
+        trip_drivers: (a.trip_drivers ?? []).map(({ id, also_on, relief_number, ...d }: Row) => ({
           ...d,
           ...(also_on?.length ? { also_rides: also_on.map((x: string) => busNumber.get(String(x)) ?? 'a bus with no number yet') } : {}),
+          ...(d.role === 'relief' ? {
+            relief: relief_number,
+            swaps: LegFacts.reliefSwapsOf(whole, id).map((x: Row) => ({
+              swap: x.swap === 'off' ? 'gets off' : 'gets on', at: x.at, place: x.place, bus: x.assign?.buses?.number ?? null,
+            })),
+          } : {}),
         })),
       }))
-
-      const stops = orThrow(await supabase.from('trip_stops')
-        .select('id, leg, route_id, position, type, label, name, address, depart_prev, depart_prev_date, arrive, arrive_date, spot, spot_date, arrive_estimated, depart_prev_estimated, spot_estimated, miles, drive, dwell_status')
-        .eq('trip_id', trip.id).order('leg').order('position'))
 
       // The Billing tab's lines, which add up to `quoted_price`.
       const quote_lines = orThrow(await supabase.from('trip_quote_lines')
@@ -385,7 +394,7 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
     {
       title: 'Recommend drivers for a leg',
       description:
-        'The drivers to put on one leg of a trip, in the order the editor\'s Assign best takes them: every free driver with no trip right before or after, by priority and then fewest days driven lately, before one with a back-to-back trip and enough rest. recommended lists them with why; others are the drivers it would not pick, each with what stands in the way: another trip or time off, a licence or medical card that runs out first, being kept apart from someone already on the trip, or too little rest. Drivers already in a seat on the leg are left out. It says who should drive and seats nobody: a driver goes on a trip in the editor. leg is a trip_legs id from get_trip, the first leg when left out; role is the seat, a relief driver being free on the days they do not drive. Give either a trip id or a trip reference.',
+        'The drivers to put on one leg of a trip, in the order the editor\'s Assign best takes them: every free driver with no trip right before or after, by priority and then fewest days driven lately, before one with a back-to-back trip and enough rest. recommended lists them with why; others are the drivers it would not pick, each with what stands in the way: another trip or time off, a licence or medical card that runs out first, being kept apart from someone already on the trip, or too little rest. Drivers already in a seat on the leg are left out. It says who should drive and seats nobody: a driver goes on a trip in the editor. leg is a trip_legs id from get_trip, the first leg when left out; role is the seat: relief-start for a relief driving from the yard to where they get off, relief-end for one getting on to drive back, read on their own part of the leg as the Route tab marks it. Give either a trip id or a trip reference.',
       inputSchema: z.object({
         trip_id: z.string().uuid().optional(),
         trip_ref: z.string().max(40).optional(),
@@ -409,7 +418,9 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
       const theLeg = leg ? legs.find((l: Row) => l.key === leg) : legs[0]
       if (!theLeg) throw new Error('That trip has no such leg. Use a trip_legs id from get_trip.')
       const range = Week.rangesOf(trip).find((r: Row) => r.key === theLeg.key)
-      const part = Clashes.seatRange(range, role)
+      // A relief's part ends or starts at the swap the Route tab marks on the leg, where it marks one.
+      const swap = LegFacts.reliefPartsOf(trip).find((p: Row) => p.legKey === theLeg.key && p.role === role)?.at ?? null
+      const part = Clashes.seatRange(range, role, swap)
       const fit = Clashes.fitFor(nearby, part, { tripId: trip.id })
       const drivers = orThrow(await supabase.from('drivers')
         .select(`id, name, short_name, status, priority, phone, license_exp, med_card_expiry, ${Clashes.APART_COLUMNS}`))

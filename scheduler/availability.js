@@ -85,7 +85,7 @@
       busQuery.then(unwrap),
       client.from('drivers').select('id, name, short_name, phone, priority').eq('status', 'active').order('sort_order').then(unwrap),
       // A trip with a leg that ends, or with no end starts, on or after the day before, by `ends`.
-      client.from('trips').select(`id, trip_ref, customer, destination, trip_type, confirmed, trip_bar_color, quote_sent_price, quote_sent_on, start_date, end_date, departure_time, return_time, vehicle_type, trip_reqs, ${TRIP_LEGS}, trip_stops(leg, route_id, position, type, depart_prev, depart_prev_date, arrive, arrive_date, spot, spot_date), ends:trip_legs!inner()`)
+      client.from('trips').select(`id, trip_ref, customer, destination, trip_type, confirmed, trip_bar_color, quote_sent_price, quote_sent_on, start_date, end_date, departure_time, return_time, vehicle_type, trip_reqs, ${TRIP_LEGS}, trip_stops(leg, route_id, position, type, name, depart_prev, depart_prev_date, arrive, arrive_date, spot, spot_date, relief_swaps), ends:trip_legs!inner()`)
         .is('cancelled_at', null).lte('start_date', ahead)
         .or(`end_date.gte.${since},start_date.gte.${since}`, { referencedTable: 'ends' }).then(unwrap),
       client.from('bus_out_of_service').select('bus_id, start_date, end_date, reason').then(unwrap),
@@ -111,13 +111,15 @@
     const wanted = [...new Set([...running, ...lateTrips.map(t => t.id), ...nightTrips.map(t => t.id)])];
     const assignments = wanted.length
       ? unwrap(await client.from('trip_assignments')
-        .select('id, bus_id, trip_id, leg, route_id, self_drive, trip_drivers(driver_id, role, report_time)').in('trip_id', wanted))
+        .select('id, bus_id, trip_id, leg, route_id, partner_id, self_drive, trip_drivers(id, driver_id, role, relief_number)').in('trip_id', wanted))
       : [];
 
     /* A bus and its crew are busy only on their own leg's days, and a relief
-       driver only on the day of their part of it. A row whose leg the trip
-       does not have is counted busy. */
+       driver only on the day of their part of it, each part where the Route
+       tab marks it, as leg-facts.js reads it. A row whose leg the trip does
+       not have is counted busy. */
     const tripOf = new Map(trips.map(t => [t.id, t]));
+    const withVehicles = new Map(trips.map(t => [t.id, { ...t, trip_assignments: assignments.filter(a => a.trip_id === t.id) }]));
     // The key of the leg a vehicle is on, by its route, as week.js reads it.
     const keyOf = a => Week.legKeyOfVehicle(tripOf.get(a.trip_id), a);
     const legOf = new Map(runningTrips.map(t => [t.id, new Map(takenBy(t).map(l => [l.key, l]))]));
@@ -129,9 +131,9 @@
       if (leg && !legRuns(leg)) continue;
       if (a.bus_id) busyBuses.add(a.bus_id);
       const week = leg ? Week.legByKey(tripOf.get(a.trip_id), leg.key, a.route_id ?? null) : null;
-      for (const d of a.trip_drivers ?? []) {
+      for (const d of window.SchedulerLegFacts.seatRowsOf(withVehicles.get(a.trip_id) ?? { trip_assignments: [a] }, a)) {
         if (!d.driver_id) continue;
-        const part = week ? Clashes.seatRange(week, d.role ?? 'driver', d.report_time) : null;
+        const part = week ? Clashes.seatRange(week, d.role ?? 'driver', d.swap_at) : null;
         if (!part || (part.from <= until && part.to >= from)) busyDrivers.add(d.driver_id);
       }
     }

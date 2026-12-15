@@ -458,6 +458,8 @@
       const plan = el('div', 'rux--tile scheduler-driver-person');
       const lines = el('div', 'scheduler-driver-person__lines');
       if (when) lines.appendChild(el('p', 'rux--type-productive-heading-03', when));
+      // Each place a relief swaps, with its bus and time.
+      for (const s of l.relief?.swaps ?? []) lines.appendChild(el('p', 'rux--type-body-compact-01', w.swapLine(s.swap, s.bus, s.place, s.at ? timeText(s.at) : '')));
       if (l.relief?.instructions) lines.appendChild(el('p', 'rux--type-body-compact-01', l.relief.instructions));
       // The bus's pickup, which is not where a relief driver takes over, so
       // their screen says whose it is.

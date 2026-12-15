@@ -71,14 +71,16 @@
   // -- the trip ---------------------------------------------------------------
   // A seat's kind, which the page writes in its language, and its English
   // label, which is what Accept keeps.
-  const ROLE_KEY = { 'driver': 'driver', 'co-driver': 'co-driver', 'relief-start': 'relief', 'relief-end': 'relief', 'relief_driver': 'relief' };
+  const ROLE_KEY = { 'driver': 'driver', 'co-driver': 'co-driver', 'relief': 'relief', 'relief-start': 'relief', 'relief-end': 'relief', 'relief_driver': 'relief' };
   const roleKey = r => ROLE_KEY[r] || 'driver';
   const roleLabel = r => WORDS.en.role[roleKey(r)];
   const isRelief = r => roleKey(r) === 'relief';
-  // A seat other than the driver counts only while the bus lists its role.
+  /* A seat other than the driver counts only while the bus lists its role;
+     a numbered relief's row counts while it has a driver, since the Route
+     tab's marks say where they work. */
   const activeSeats = a => {
     const roles = Array.isArray(a.active_roles) ? new Set(a.active_roles.map(e => String(e).split(':', 1)[0])) : null;
-    return (a.trip_drivers || []).filter(d => (d.role || 'driver') === 'driver' || roles === null || roles.has(d.role));
+    return (a.trip_drivers || []).filter(d => ['driver', 'relief'].includes(d.role || 'driver') || roles === null || roles.has(d.role));
   };
 
   // A drop-off-and-pickup trip saved as one list splits at its second pickup.
@@ -147,6 +149,11 @@
     const aboard = a => [...activeSeats(a), ...assignments.filter(b => b !== a).flatMap(b => activeSeats(b))
       .filter(d => alsoOn(d).includes(String(a.id)))];
     const numberOf = a => (a.buses?.number != null ? String(a.buses.number) : '');
+    /* A numbered relief's swaps, off before on, each `{ swap, at, place, bus }`:
+       where they get off a bus they drove from the yard, and where they get
+       on one to drive it back, as leg-facts.js reads the Route tab's marks. */
+    const swaps = isRelief(role) ? (window.SchedulerLegFacts?.reliefSwapsOf(trip, seat.id) ?? [])
+      .map(s => ({ swap: s.swap, at: clean(s.at), place: clean(s.place), bus: s.assign ? numberOf(s.assign) : '' })) : [];
     const inbound = SHAPE.isPickup(trip, shaped?.id);
     // The stops of the route their own bus runs, the leg's first where it names none of the leg's.
     const route = routes.has(mine.route_id) ? mine.route_id : shaped?.routes[0]?.id;
@@ -171,14 +178,15 @@
       // Which of the two the page wrote, where the office named no place.
       destinationWord: inbound ? (back.name || back.address ? null : 'yard') : (trip.destination ? null : 'destination'),
       customer: clean(trip.customer),
-      bus: [mine, ...rides].map(numberOf).filter(Boolean).join(' · '),
-      time: isRelief(role) ? (seat.report_time || pickup.spot || trip.spot_time) : (pickup.spot || trip.spot_time),
+      bus: [...new Set([...[mine, ...rides].map(numberOf), ...swaps.map(s => s.bus)])].filter(Boolean).join(' · '),
+      time: isRelief(role) ? (swaps[0]?.at || pickup.spot || trip.spot_time) : (pickup.spot || trip.spot_time),
       // Whether that spot time is the office's estimate, which the page says as "about".
       timeEst: !!(pickup.spot && pickup.spot_estimated),
       place: { name: clean(pickup.name), address: clean(pickup.address) },
       stops,
       relief: isRelief(role) ? {
-        at: clean(seat.report_time),
+        at: swaps[0]?.at ?? '',
+        swaps,
         instructions: clean(seat.instructions),
         // Who they take over from, to agree the handoff with when no time is set.
         from: clean(activeSeats(mine).find(d => (d.role || 'driver') === 'driver' && String(d.driver_id) !== String(driverId))?.drivers?.short_name

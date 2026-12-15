@@ -80,7 +80,7 @@
       yard: 'Yard',
       inbound: 'Inbound',
       outbound: 'Outbound',
-      swapAt: time => `${time} swap`,
+      swapLine: (swap, bus, place, time) => `${time} ${swap === 'off' ? 'hand off' : 'take over'}${bus ? ` bus ${bus}` : ''}${place ? ` at ${place}` : ''}`,
       swapWith: name => `Swap: coordinate with ${name}`,
       swapNotSet: 'Swap time not set',
       spotAt: time => `${time} spot`,
@@ -109,7 +109,7 @@
       yard: 'Patio',
       inbound: 'Regreso',
       outbound: 'Ida',
-      swapAt: time => `Relevo a las ${time}`,
+      swapLine: (swap, bus, place, time) => `${swap === 'off' ? 'Entregas' : 'Recibes'}${bus ? ` el autobús ${bus}` : ''}${place ? ` en ${place}` : ''} a las ${time}`,
       swapWith: name => `Relevo: acuerda la hora con ${name}`,
       swapNotSet: 'Hora del relevo sin definir',
       spotAt: time => `Llegar a las ${time}`,
@@ -145,15 +145,15 @@
     return iso(a) === iso(b) ? short(a, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
       : `${short(a, { month: 'short', day: 'numeric' })} – ${short(b, { month: 'short', day: 'numeric', year: 'numeric' })}`;
   };
-  const ROLE_KEY = { 'driver': 'driver', 'co-driver': 'co-driver', 'relief-start': 'relief', 'relief-end': 'relief' };
+  const ROLE_KEY = { 'driver': 'driver', 'co-driver': 'co-driver', 'relief': 'relief', 'relief-start': 'relief', 'relief-end': 'relief' };
   const roleLabel = (r, lang) => wordsFor(lang).role[ROLE_KEY[r] || 'driver'];
-  const isRelief = r => r === 'relief-start' || r === 'relief-end';
+  const isRelief = r => ROLE_KEY[r] === 'relief';
 
   const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
   const driverDetails = token => `${DRIVER_LINK}${encodeURIComponent(token)}`;
 
   /* One leg's lines: the day, bus, role and which way a split trip's leg
-     runs; then a relief driver's swap, and their instructions, or everyone
+     runs; then a relief driver's swaps, each where and when, and their instructions, or everyone
      else's spot time and the time the group is let off, which says how long
      the day runs, with its day on a leg of more than one; then where the leg
      runs from and to. `itinerary` adds the driver's page, which carries the
@@ -164,7 +164,9 @@
     const legWord = window.SchedulerTripShape.isSplit(l.trip) ? (l.inbound ? w.inbound : w.outbound) : '';
     lines.push([messageDate(l.start, l.end, lang), l.bus ? w.bus(l.bus) : w.busNotSet, roleLabel(l.role, lang), legWord].filter(Boolean).join(' • '));
     if (isRelief(l.role)) {
-      lines.push(l.swap ? w.swapAt(timeText(l.swap)) : l.partner ? w.swapWith(l.partner) : w.swapNotSet);
+      const swaps = (l.swaps ?? []).filter(s => s.at);
+      if (swaps.length) lines.push(...swaps.map(s => w.swapLine(s.swap, s.bus, town(s.place) || s.place, timeText(s.at))));
+      else lines.push(l.partner ? w.swapWith(l.partner) : w.swapNotSet);
       if (l.instructions) lines.push(l.instructions);
     } else if (l.spot || l.dropoff) {
       // A leg of more than one day lets the group off on its last, which it names.

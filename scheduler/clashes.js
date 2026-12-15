@@ -40,7 +40,13 @@
   'use strict';
 
   const { legsOf, rangesOf, legByKey, legKeyOfVehicle } = window.SchedulerWeek;
-  const { activeRolesOf } = window.SchedulerLegFacts;
+  const { activeRolesOf, seatRowsOf } = window.SchedulerLegFacts;
+  /* A vehicle's seats with a driver in a role that is on, each relief part
+     its own, with `swap_at` the arrival of the stop the Route tab marks. */
+  const seatedOf = (trip, a) => {
+    const on = activeRolesOf(a);
+    return seatRowsOf(trip, a).filter(d => d.driver_id != null && (d.relief_number != null || on.has(d.role || 'driver')));
+  };
 
   const DAY = 864e5;
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -109,8 +115,8 @@
      leg. A relief driver drives RELIEF_HOURS or less at one end: relief at
      start from the yard departure to the swap, on the day the bus leaves,
      and relief at end from the swap to the yard return, on the day it is
-     back, so they are free on the leg's other days. The swap is the seat's
-     `report_time`, or RELIEF_HOURS from the leg's own time when it has none,
+     back, so they are free on the leg's other days. The swap is the arrival
+     at the stop the Route tab marks, or RELIEF_HOURS from the leg's own time when it has none,
      its yard departure at the start, else its spot; a leg with no time at
      that end gives the relief its day with no times,
      which clashes with a trip that shares the day, because unknown is not
@@ -206,10 +212,8 @@
       for (const a of l.vehicles) {
         if (skip.assignmentId != null && String(a.id) === String(skip.assignmentId)) continue;
         if (busClash) add(buses, a.bus_id, text);
-        const on = activeRolesOf(a);
-        for (const d of a.trip_drivers || []) {
-          if (d.driver_id == null || !on.has(d.role || 'driver')) continue;
-          const part = seatRange(l, d.role || 'driver', d.report_time);
+        for (const d of seatedOf(t, a)) {
+          const part = seatRange(l, d.role || 'driver', d.swap_at);
           const beside = besideOf(range, part);
           if (beside?.kind === 'clash') add(drivers, d.driver_id, text);
           else if (beside?.kind === 'near') {
@@ -325,11 +329,8 @@
      that leg works beside, on their bus or another. */
   function tripCrew(trip, range) {
     const keys = new Set(legsOf(trip).filter(l => datesOverlap(range, l)).map(l => l.key));
-    return (trip.trip_assignments || []).filter(a => keys.has(legKeyOfVehicle(trip, a))).flatMap(a => {
-      const on = activeRolesOf(a);
-      return (a.trip_drivers || []).filter(d => d.driver_id != null && on.has(d.role || 'driver'))
-        .map(d => ({ assignmentId: a.id, role: d.role || 'driver', driverId: d.driver_id }));
-    });
+    return (trip.trip_assignments || []).filter(a => keys.has(legKeyOfVehicle(trip, a))).flatMap(a => seatedOf(trip, a)
+      .map(d => ({ assignmentId: a.id, role: d.role || 'driver', driverId: d.driver_id })));
   }
 
   /* What stands in a saved leg's way, one entry for each thing: the
@@ -366,13 +367,11 @@
           const bus = busesById.get(a.bus_id);
           for (const what of fit.buses.get(a.bus_id) ?? []) put(a, null, bus?.number != null ? `Bus ${bus.number}` : 'The bus', what);
         }
-        const on = activeRolesOf(a);
-        for (const d of a.trip_drivers || []) {
-          if (d.driver_id == null || !on.has(d.role || 'driver')) continue;
+        for (const d of seatedOf(trip, a)) {
           const who = driversById.get(d.driver_id);
           const name = who?.short_name || who?.name || 'A driver';
           // A relief is in the way of nothing off their own part of the leg.
-          const part = seatRange(range, d.role || 'driver', d.report_time);
+          const part = seatRange(range, d.role || 'driver', d.swap_at);
           const seatFit = part === range ? fit : fitFor(nearby, part, { tripId: trip.id });
           for (const what of seatFit.drivers.get(d.driver_id) ?? []) put(a, d.driver_id, name, what);
           if (who?.status && who.status !== 'active') put(a, d.driver_id, name, 'Inactive');
@@ -405,7 +404,8 @@
       client.from('trips')
         .select('id,destination,start_date,end_date,return_start_date,return_end_date,departure_time,return_time,bus_count,return_bus_count,trip_type,'
           + 'trip_legs(id,leg,kind,start_date,end_date,bus_count,created_at,trip_routes(id,position,name)),'
-          + 'trip_stops(position,leg,route_id,type,depart_prev,depart_prev_date,arrive,arrive_date,spot,spot_date),trip_assignments(id,bus_id,leg,route_id,active_roles,self_drive,trip_drivers(driver_id,role,report_time)),'
+          + 'trip_stops(position,leg,route_id,type,name,depart_prev,depart_prev_date,arrive,arrive_date,spot,spot_date,relief_swaps),'
+          + 'trip_assignments(id,bus_id,leg,route_id,partner_id,active_roles,self_drive,trip_drivers(id,driver_id,role,relief_number)),'
           + 'ends:trip_legs!inner()')
         .is('cancelled_at', null).lte('start_date', past)
         .or(`end_date.gte.${ended},start_date.gte.${ended}`, { referencedTable: 'ends' })

@@ -6809,6 +6809,16 @@ html[data-scheduler-takeover] {
 /* The drive and its miles stay on one line, and a warning after them wraps its own words. */
 .scheduler-route-leg__drive { flex: none; white-space: nowrap; }
 .scheduler-route-leg > .scheduler-route-warn { margin-inline-start: auto; }
+/* A drive a numbered relief drives says so after it, Carbon's swap arrow
+   and the relief's name in the info colour the stop's blue tag carries. */
+.scheduler-route-relief {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--rux-spacing-02);
+  color: var(--rux-support-info);
+}
+.scheduler-route-relief > svg { fill: currentColor; }
 /* Where stops can be added, the drive is a press that adds one there: no
    frame of its own, so the list reads as before, and on hover or focus its
    words take the primary colour and a plus shows after them, faded in over
@@ -6907,7 +6917,9 @@ html[data-scheduler-takeover] {
 .scheduler-estimated-time { display: flex; flex-direction: column; gap: var(--rux-spacing-03); min-inline-size: 0; }
 .scheduler-route-wait__mark { display: inline-flex; margin-inline-end: var(--rux-spacing-02); vertical-align: text-bottom; }
 .scheduler-route-wait__mark > svg { fill: var(--rux-icon-secondary); }
-.scheduler-route-stops .scheduler-item__meta { display: none; }
+/* A stop's meta line holds only a relief's swap tag, and is gone without one. */
+.scheduler-route-stops .scheduler-item__meta:empty { display: none; }
+.scheduler-route-stops .scheduler-item__meta { grid-area: 3 / 2 / auto / -1; justify-self: start; margin-block-start: var(--rux-spacing-03); }
 /* Over the stops, the notices, gone while there are none. */
 .scheduler-route-notes:empty { display: none; }
 
@@ -6919,6 +6931,8 @@ html[data-scheduler-takeover] {
 /* More passengers than seats, over the leg's vehicles and a tile's gap above them. */
 .scheduler-fleet-seats { margin-block-end: var(--rux-spacing-05); }
 .scheduler-fleet-tile .scheduler-item__meta:empty { display: none; }
+/* A relief's parts, one a line, where they get off and where they get on. */
+.scheduler-fleet-tile .scheduler-item__meta { white-space: pre-line; }
 .scheduler-fleet-tile .scheduler-item__open > :not(.scheduler-item__line) {
   margin-inline-start: calc(1.25rem + var(--rux-spacing-03));
 }

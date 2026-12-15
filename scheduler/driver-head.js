@@ -16,7 +16,9 @@
      in red: "Medical expired", "In bus 133", "Over hours", "Out of
      hours", "Wrong hours rules". A
      driver on no trip and on time off today has "Time off to Thu", and
-     one Samsara has not logged in "Logged out". app.css sets it as a
+     one Samsara has not logged in "Logged out". Off the job it is drawn
+     only when it warns, a red mark's words, time off or the time left
+     low, so an idle driver's tile is their name alone. app.css sets it as a
      second line under the name in the rail with its week shut, and with
      the week open, where the tile is one line level with its days, keeps
      the time alone at the line's end, since the days show time off.
@@ -239,12 +241,17 @@
        drive; time off on no trip; else their duty and the time left; else
        Logged out; nothing before Samsara answers, or for a driver it does
        not know. The card is lighter while they are on the job: a trip of
-       theirs under way, or Samsara has them driving or on duty. */
-    cell.toggleAttribute('data-on-job', !!trip || ['driving', 'on', 'yard'].includes(live?.duty));
+       theirs under way, or Samsara has them driving or on duty. Off the job
+       the tile is the name alone, unless the status warns: a red mark's
+       words, time off, or the time left running low. */
+    const onJob = !!trip || ['driving', 'on', 'yard'].includes(live?.duty);
+    cell.toggleAttribute('data-on-job', onJob);
     const status = cell.querySelector('.scheduler-avail__status');
     const red = shown?.tone === 'error' ? shown.short : null;
-    const time = !red && !state.bare && state.left != null && !(away && !trip);
-    const words = red ?? (away && !trip ? offShort(off) : duty ?? (live ? 'Logged out' : null));
+    const low = state.tone === 'warning' && state.left != null && !state.bare;
+    const speaks = onJob || red || away || low;
+    const time = speaks && !red && !state.bare && state.left != null && !(away && !trip);
+    const words = !speaks ? null : red ?? (away && !trip ? offShort(off) : duty ?? (live ? 'Logged out' : null));
     status.hidden = !words;
     const [said, left] = status.children;
     said.textContent = words ?? '';

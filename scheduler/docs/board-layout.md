@@ -133,7 +133,7 @@ accent.
 | Part | Holds |
 | :--- | :--- |
 | Name | 14px semibold, the first line as far as the mark: the whole 112px on a tile with none. On one line it runs to the status, which stands 8px after it |
-| Status | Week shut: the second line whole, in Carbon's 12px label type, at its regular weight, the duty and the time 4px after it, "Driving 3h", or a red mark's words, "Time off to Thu" or "Logged out". Week open: the time alone at the line's end, 4px before the mark |
+| Status | Week shut: the second line whole, in Carbon's 12px label type, at its regular weight, the duty and the time 4px after it, "Driving 3h", or a red mark's words, "Time off to Thu" or "Logged out"; off the job only when it warns, and else no line. Week open: the time alone at the line's end, 4px before the mark |
 | Mark | 16px, at the first line's end |
 
 ## The driver's week

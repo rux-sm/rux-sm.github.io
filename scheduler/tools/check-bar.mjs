@@ -797,12 +797,14 @@ const tripTile = (live, onTrip, driver = { id: 'd2', name: 'Ana Ruiz' }, off = n
   return [mark.hidden ? null : mark.querySelector('use').getAttribute('href'), status.hidden ? null : text(tripCell, '.scheduler-avail__duty'),
     left.hidden ? null : left.textContent, left.hidden ? null : left.dataset.tone, tripCell.hasAttribute('data-on-job')];
 };
-expect('the status is Samsara\'s duty and the time left, at the wheel driving, a yard move on duty and personal conveyance off, amber under two hours and minutes under one; the lighter card on a trip under way whatever the duty, and off one only on duty',
+expect('the status is Samsara\'s duty and the time left, at the wheel driving, a yard move on duty and personal conveyance off, amber under two hours and minutes under one; the lighter card on a trip under way whatever the duty, and off one only on duty; off the job the name alone unless the time is low',
   [tripTile({ duty: 'on', left_ms: 6.5 * H, wheel: true }, true), tripTile({ duty: 'sleeper', left_ms: 8 * H }, true),
     tripTile({ duty: 'yard', left_ms: 1.5 * H }, true), tripTile({ duty: 'personal', left_ms: 0.75 * H }, true),
-    tripTile({ duty: 'off', left_ms: 10 * H }, false), tripTile({ duty: 'off', left_ms: 4 * H }, false), tripTile({ duty: 'on', left_ms: 5 * H }, false)],
+    tripTile({ duty: 'off', left_ms: 10 * H }, false), tripTile({ duty: 'off', left_ms: 4 * H }, false), tripTile({ duty: 'on', left_ms: 5 * H }, false),
+    tripTile({ duty: 'off', left_ms: 1.5 * H }, false)],
   [[null, 'Driving', '6h', 'normal', true], [null, 'Sleeper', '8h', 'normal', true], [null, 'On duty', '1h', 'warning', true],
-    [null, 'Off duty', '45m', 'warning', true], [null, 'Off duty', '10h', 'quiet', false], [null, 'Off duty', '4h', 'normal', false], [null, 'On duty', '5h', 'normal', true]]);
+    [null, 'Off duty', '45m', 'warning', true], [null, null, null, null, false], [null, null, null, null, false], [null, 'On duty', '5h', 'normal', true],
+    [null, 'Off duty', '1h', 'warning', false]]);
 expect('a red mark\'s few words stand for the status with no time: out of hours, another bus, an expired paper, over hours, the wrong hours rules; a paper\'s amber mark keeps the duty and time',
   [tripTile({ duty: 'on', left_ms: 0 }, true), tripTile({ duty: 'driving', left_ms: 5 * H }, { away: '133' }),
     tripTile({ duty: 'off', left_ms: 10 * H }, false, { id: 'd2', name: 'Ana Ruiz', med_card_expiry: dayIn(-3) }), tripCell.hasAttribute('data-cannot'),
@@ -814,9 +816,9 @@ expect('a red mark\'s few words stand for the status with no time: out of hours,
     ['#i-warning--filled', 'Medical expired', null, null, false], true,
     ['#i-warning--alt--filled', 'Off duty', '5h', 'normal', true], ['#i-warning--filled', 'In bus 133', null, null, true],
     ['#i-warning--filled', 'Over hours', null, null, true], ['#i-warning--filled', 'Wrong hours rules', null, null, false], 'problem']);
-expect('Logged out where Samsara has them with no duty, the amber mark on a trip; nothing before Samsara answers',
+expect('Logged out on a trip, with the amber mark, and nothing off one; nothing before Samsara answers',
   [tripTile({ duty: null, left_ms: 4 * H }, false), tripTile({ duty: null, left_ms: 4 * H }, true), tripTile(null, true)],
-  [[null, 'Logged out', null, null, false], ['#i-warning--alt--filled', 'Logged out', null, null, true], [null, null, null, null, true]]);
+  [[null, null, null, null, false], ['#i-warning--alt--filled', 'Logged out', null, null, true], [null, null, null, null, true]]);
 // Time off under way is the status on no trip, and a trip under way keeps its own.
 const offNow = { start_date: dayIn(-1), end_date: dayIn(2), reason: 'personal' };
 expect('a driver on time off today says until when on the tile and in full on its label; on a trip under way the duty stands',

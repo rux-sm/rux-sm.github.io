@@ -351,7 +351,9 @@ they cannot drive, its few words stand instead, in red: "Medical
 expired" or "Licence expired", "In bus 133", "Over hours", "Out of hours",
 "Wrong hours rules". A driver on no trip and on time off today has "Time
 off to Thu" instead, or the date beyond the week, and one Samsara has with
-no duty "Logged out", with the amber mark on a trip.
+no duty "Logged out", with the amber mark on a trip. Off the job the
+status shows only when it warns: a red mark's words, time off, or the time
+left amber, so an idle driver's tile is their name alone.
 Nothing shows before Samsara answers. With the rail's week open the tile
 is one line level with its days, and the status keeps its time alone at
 the line's end, since the days show time off. The marks: Samsara keeping

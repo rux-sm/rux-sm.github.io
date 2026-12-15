@@ -4,17 +4,16 @@
    While a bus is out on its trip, its bar keeps its destination and
    customer, and the rows under them say what Samsara says, laid out for the
    narrowest bar, a one-day trip on the board's 10rem day, and kept to one
-   day's width on a longer bar, in today's column, every row moving there
-   but the times, which run the bar's whole length on the Mac's board as a
-   planned bar's do. Its rows stand in a planned bar's order.
-   - The times, on the time row's line and in its look: out and back either
-     end of a track filled to now, the return amber when the bus is late
-     back, or No signal and how long. Its tooltip says what Samsara says of
-     the bus and its drivers, each warning in a sentence.
+   day's width on a longer bar, in today's column. Its rows stand in a
+   planned bar's order.
+   - The times, at the destination row's end in a planned bar's look, out
+     and back, the return amber when the bus is late back, or No signal and
+     how long. Their tooltip says what Samsara says of the bus and its
+     drivers, each warning in a sentence.
    - live-trip.js's warnings, Late to spot among them, on the alert tag
-     at the destination row's end, in its colour, as the trip's other
+     at the drivers row's end, in its colour, as the trip's other
      problems are, and in the Alerts tip it opens.
-   - The contact and update rows stay, as on any bar. What belongs to the bus,
+   - The customer and update rows stay, as on any bar. What belongs to the bus,
      its speed, fuel and DEF, is the bus column's, bus-head.js's.
    - The drivers, by name alone, as bar.js draws a bus that has left: what
      a driver is doing, their hours and their rest, is their tile's in the
@@ -24,9 +23,7 @@
      A driver at the wheel the bar does not name joins the end of the row,
      saying so in red.
    The bar wears no band, edge, border or light of its own: how the bus is
-   doing is the bus column's, and a problem's words the times row's. With
-   the time row off the board the times go too; app.css does that from the
-   view's toggles.
+   doing is the bus column's, and a problem's words the times'.
 
    `draw(bar, bus, live)` draws it on a bar bar.js drew, or takes it off
    with no `bus`. `bus` is one bus of samsara-now's answer, and `live` what
@@ -260,7 +257,7 @@
   }
 
   /* A driver at the wheel the bar does not name, a seat at the end of the
-     drivers row's crew, before which bus of the leg the bar is. */
+     drivers row's crew, before the bar's marks. */
   function wheelOn(bar, bus, named) {
     const row = bar.querySelector(':scope > .scheduler-bar__drivers');
     row?.querySelector(':scope > .scheduler-road__who')?.remove();
@@ -270,21 +267,21 @@
     who.classList.add('scheduler-crew--away');
     who.append(el('span', 'scheduler-crew__name', short(wheel.name)), el('span', 'scheduler-crew__away', 'not on trip'));
     who.title = `${wheel.name}, not on this trip\nSamsara: ${words(wheel)}`;
-    row.insertBefore(who, row.querySelector(':scope > .scheduler-bar__order'));
+    row.insertBefore(who, row.querySelector(':scope > .scheduler-bar__end'));
   }
 
-  // What the times row says in their place: No signal and how long, while Samsara hears nothing.
+  // What the times say in their place: No signal and how long, while Samsara hears nothing.
   const sayOf = bus => (bus.engine == null ? (bus.seen ? `No signal ${ago(bus.seen)}` : 'No signal') : null);
 
   /* A LIVE WARNING IS THE ALERT TAG'S, as the trip's other problems are,
-     so the times row always says the times: the tag at the destination
-     row's end takes the worse of the tone bar.js drew it in and the
+     so the times always say the times: the tag at the drivers row's end
+     takes the worse of the tone bar.js drew it in and the
      warnings', the warnings' names leading its words and counted with its
      problems, and goes back to how bar.js drew it once they have gone. A
-     bar with no tag of its own has one only while warned. The sentences are on the times row's tooltip and
+     bar with no tag of its own has one only while warned. The sentences are on the times' tooltip and
      in the Alerts tip the tag opens. */
   function badgeOn(bar, warnings) {
-    const row = bar.querySelector(':scope > .scheduler-bar__dest');
+    const row = bar.querySelector(':scope > .scheduler-bar__drivers > .scheduler-bar__end');
     let m = row?.querySelector(':scope > .scheduler-bar__alert') ?? null;
     if (!row || (!m && !warnings.length)) return;
     if (!m) { m = alertMark(null, '', 0); row.appendChild(m); }
@@ -318,13 +315,11 @@
   const OFFICE_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' });
   const dayOf = ms => OFFICE_DAY.format(new Date(ms));
   const midnights = (from, to) => Math.round((Date.parse(dayOf(to)) - Date.parse(dayOf(from))) / 864e5);
-  /* The return's next-day mark, bar.js's on the bar's own times row, one day
+  /* The return's next-day mark, bar.js's on the bar's own times, one day
      further for each midnight between the planned return and `expected`
-     when the bus is now due back later; none on a bar cut at the week's end,
-     as bar.js draws none there. */
+     when the bus is now due back later. */
   function nextDay(bar, expected) {
-    if (bar.classList.contains('scheduler-bar--to-next')) return null;
-    const planned = bar.querySelector(':scope > .scheduler-bar__time .scheduler-bar__next-day');
+    const planned = bar.querySelector(':scope > .scheduler-bar__dest > .scheduler-bar__at .scheduler-bar__next-day');
     const days = (planned ? Number(planned.textContent.slice(1)) : 0) + (expected == null ? 0 : midnights(plannedBack(bar), expected));
     if (!(days > 0)) return null;
     const mark = el('sup', 'scheduler-bar__next-day', `+${days}`);
@@ -332,77 +327,49 @@
     return mark;
   }
 
-  /* THE TIMES ROW, in the time row's place, which bar.js's row gives up
-     while the bus is out, `data-late` when late and `data-quiet` with no
-     signal: when the leg left the yard
-     and when it is due back, with its next-day mark, at either end of a
-     track filled as far as the time between them has gone, carrying the
-     stops' ticks. A bus running late back
-     says so in amber: when it is now expected, in place of the planned
-     return, while it is heading for the yard, or else, once the planned
-     return has passed, the planned return itself, with how long past it on
-     its tooltip, so lateness takes no room on the row. A problem takes the
-     row instead, its words in its colour. */
+  /* THE TIMES while the bus is out, in the planned times' place at the
+     destination row's end, which bar.js's give up while these stand,
+     `data-late` when late and `data-quiet` with no signal: when the leg
+     left the yard and when it is due back, with its next-day mark. A bus
+     running late back says so in amber: when it is now expected, in place
+     of the planned return, while it is heading for the yard, or else, once
+     the planned return has passed, the planned return itself, with how long
+     past it on its tooltip, so lateness takes no room on the row. A problem
+     takes their place, its words in its colour. */
   function times(bar, bus, next, said, at) {
-    let row = bar.querySelector(':scope > .scheduler-road__times');
-    if (!bus) { row?.remove(); return; }
-    if (!row) {
-      row = el('div', 'scheduler-bar__row scheduler-road__times');
-      // On the time row's line, so the bar's rows keep their order while it is out.
-      bar.insertBefore(row, bar.querySelector(':scope > :is(.scheduler-bar__time, .scheduler-bar__update, .scheduler-bar__drivers)'));
-    }
-    row.title = tipOf(bar, bus, next, said, at);
+    const row = bar.querySelector(':scope > .scheduler-bar__dest');
+    let box = row?.querySelector(':scope > .scheduler-road__times') ?? null;
+    if (!bus || !row) { box?.remove(); return; }
+    if (!box) box = row.appendChild(el('span', 'scheduler-road__times'));
+    box.title = tipOf(bar, bus, next, said, at);
     const say = sayOf(bus);
-    row.toggleAttribute('data-quiet', !!say);
-    if (say) { row.removeAttribute('data-late'); row.replaceChildren(el('span', 'scheduler-road__say scheduler-road__say--quiet', say)); return; }
-    /* The times and the track between them are the trip's, as a planned
-       bar's are. */
-    const clock = (at, cls = 'scheduler-road__when') => { const w = el('span', cls); w.append(clockEl(at)); return w; };
-    const parts = [];
+    box.toggleAttribute('data-quiet', !!say);
+    if (say) { box.removeAttribute('data-late'); box.replaceChildren(el('span', 'scheduler-road__say scheduler-road__say--quiet', say)); return; }
+    const clock = (t, cls = 'scheduler-bar__when') => { const w = el('span', cls); w.append(clockEl(t)); return w; };
     const expected = bar.dataset.roadTo ? expectedBack(bar, next) : null;
-    /* Every row has the planned bar's shape: a time missing is a dimmed
-       dash, and the track stays empty without both. */
-    const blank = () => el('span', 'scheduler-road__when scheduler-bar__none', '\u2014');
-    parts.push(bar.dataset.depart ? clock(bar.dataset.depart) : blank());
-    {
-      const timed = bar.dataset.depart && bar.dataset.back;
-      const out = Number(bar.dataset.roadFrom) + Road.MARGIN;
-      const back = timed ? plannedBack(bar) : 0;
-      const done = back > out ? Math.min(1, Math.max(0, (Date.now() - out) / (back - out))) : 0;
-      const track = el('span', 'scheduler-road__track');
-      track.style.setProperty('--scheduler-done', `${Math.round(done * 1000) / 10}%`);
-      /* The stops' ticks the time row drew, placed on this track and in the
-         strong ink once the bus has reached every stop a tick stands for, so
-         a dim tick the filled line has passed is a stop it is late to. */
-      const reached = new Set((next?.stops ?? []).slice(0, (next?.where?.reached ?? -1) + 1).map(s => s.key));
-      for (const drawn of bar.querySelectorAll(':scope > .scheduler-bar__time .scheduler-bar__stop')) {
-        const dot = drawn.cloneNode(false);
-        const at = back > out ? (Number(drawn.dataset.ms) - out) / (back - out) * 100 : -1;
-        if (!(at > 0 && at < 100)) continue;
-        dot.style.setProperty('--scheduler-at', `${Math.round(at * 10) / 10}%`);
-        dot.classList.toggle('scheduler-bar__stop--ahead', !drawn.dataset.stops.split(' ').every(k => reached.has(k)));
-        track.append(dot);
-      }
-      parts.push(track);
-    }
+    // A leg with neither time stands with none, as a planned bar does.
+    if (!bar.dataset.depart && !bar.dataset.back && expected == null) { box.remove(); return; }
+    // One time missing is a dimmed dash, as on a planned bar.
+    const blank = () => el('span', 'scheduler-bar__when scheduler-bar__none', '—');
+    const parts = [bar.dataset.depart ? clock(bar.dataset.depart) : blank(), el('span', 'scheduler-bar__dash', ' – ')];
     const over = overBy(bar, Date.now());
     if (expected != null) {
-      const when = clock(hhmm(Road.clockOf(expected), true), 'scheduler-road__when scheduler-road__when--late');
+      const when = clock(hhmm(Road.clockOf(expected), true), 'scheduler-bar__when scheduler-road__when--late');
       when.title = bar.dataset.back ? `Expected back ${hhmm(Road.clockOf(expected), true)}, planned ${bar.dataset.back}` : '';
       when.append(...[nextDay(bar, expected)].filter(Boolean));
       parts.push(when);
     } else if (bar.dataset.back) {
-      const when = clock(bar.dataset.back, over > 0 ? 'scheduler-road__when scheduler-road__when--late' : undefined);
+      const when = clock(bar.dataset.back, over > 0 ? 'scheduler-bar__when scheduler-road__when--late' : undefined);
       if (over > 0) when.title = `Due back ${bar.dataset.back}, ${over} min past it`;
       when.append(...[nextDay(bar, null)].filter(Boolean));
       parts.push(when);
     } else parts.push(blank());
-    row.toggleAttribute('data-late', expected != null || over > 0);
-    row.replaceChildren(...parts);
+    box.toggleAttribute('data-late', expected != null || over > 0);
+    box.replaceChildren(...parts);
   }
 
 
-  /* The times row's tooltip: every warning in a sentence, the engine lamp
+  /* The times' tooltip: every warning in a sentence, the engine lamp
      with its codes, what the bus is doing and where, the next stop, the
      leg's times and each driver, and when Samsara said it. An engine lamp
      is said here and on the live card only, since one can stay lit for days. */

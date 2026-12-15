@@ -54,19 +54,12 @@
   };
 
   // The view menu's rows and the class that hides each, as data.js names them.
-  const ROWS = ['client', 'contact', 'time', 'update', 'drivers'];
-  const HIDE_ROW = {
-    client: 'scheduler-week--no-client',
-    contact: 'scheduler-week--no-contact',
-    time: 'scheduler-week--no-time',
-    update: 'scheduler-week--no-update',
-    drivers: 'scheduler-week--no-drivers',
-  };
+  const { ROWS, COMPACT, dress } = window.SchedulerView;
   const MOTIONS = ['full', 'calm', 'off'];
   /* The board's view as it was last left, read and never written, so the
      page opens as the board looks and changing it here changes nothing
      there. */
-  const view = { client: true, contact: true, time: true, update: true, drivers: true, compact: false,
+  const view = { client: true, update: true, compact: false,
     motion: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'calm' : 'full' };
   try {
     const saved = JSON.parse(localStorage.getItem('scheduler.view') || '{}');
@@ -174,17 +167,10 @@
     return frame;
   }
 
-  // The rows the view shows, on one sample's board.
+  // The rows the view shows, on one sample's board, dressed as data.js dresses the board's.
   // A compact board draws the destination, the times and the drivers whatever the view holds, as data.js's `rowShown` does.
-  const COMPACT = { client: false, contact: false, time: true, update: false, drivers: true };
   const shows = r => (view.compact ? COMPACT[r] : view[r]);
-  function showRows(board) {
-    for (const r of ROWS) board.classList.toggle(HIDE_ROW[r], !shows(r));
-    // The count and the attribute app.css keys each view's parts to, as data.js sets both.
-    const rows = String(1 + ROWS.filter(shows).length);
-    board.style.setProperty('--scheduler-bar-rows', rows);
-    board.dataset.barRows = rows;
-  }
+  const showRows = board => dress(board, shows, view.compact);
 
   /* A bus's tile as the board draws it, its number and alert on line 1,
      bus-head.js's readings and its kit. */

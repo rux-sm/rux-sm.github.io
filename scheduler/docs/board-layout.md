@@ -23,9 +23,10 @@ something needs doing:
 - **Spelled out where there is a line for it:** the 16px icon first, 4px
   before a few words in the line's own grey, at the start of the status
   line, as a driver tile's second line has it.
-- **The icon alone where there is not,** at the end of the first line: a
-  bus tile, a trip bar, a driver tile with the rail's week open. Its words
-  are then the tooltip's and the card's.
+- **The icon alone where there is not:** at the end of the first line on a
+  bus tile and a driver tile with the rail's week open, and at the end of
+  the drivers line on a trip bar, after its other marks. Its words are then
+  the tooltip's and the card's.
 - **The colour is the icon's alone,** so the shape and the words say it
   without the colour.
 
@@ -33,16 +34,17 @@ something needs doing:
 
 | Part | Size |
 | :--- | :--- |
-| A line | 18px, `--scheduler-row-h`, Carbon's 14px compact line |
+| A line | 18px, `--scheduler-row-h`, Carbon's 14px compact line, so a mark's 18px press stays on its own line |
 | A name | 14px semibold, Carbon's heading-compact-01 with its 0.16px tracking, in the primary text, or on a coloured bar its strongest ink: a bus number, a destination, a driver's name |
 | Other words | 12px or 14px on the 18px line |
 | An icon | 16px, 4px from its words on every row |
-| A row's parts | 8px apart: a time and its track, two drivers, a name and the mark that ends its line |
+| A row's parts | 8px apart: two drivers, a name and the times or the mark that ends its line |
 | A mark's press | 24px across and its row's 18px, round the 16px glyph |
 | A bar | 8px clear of the next bar on every side, 4px from each edge of its day and its row |
 | A row | no line under it: the bars and tiles are the rows, 8px apart, and 16px from the day band and their surface's edge, `--scheduler-surface-inset` |
 | A surface | one for each vehicle type with a row open, then the partners' and No bus's, 16px apart with the page between, each the week's own surface with no line round it. One with no row open takes no room |
-| A bus row | a lane for each stacked trip, the bar and 4px above and below it; on six lines 136px for one, 272px for two |
+| A day | 240px, `--scheduler-strip-day`, where a destination and both times fit one line |
+| A bus row | a lane for each stacked trip, the bar and 4px above and below it; on four lines 96px for one, 192px for two |
 | A driver row | 40px, Carbon's md: the 32px tile and 4px above and below it |
 | Insets | 8px inside a card on the board: a bar, a bus tile or a driver tile |
 
@@ -65,26 +67,26 @@ nor glide, since any scroll closes it; once it shuts they fit, and the glide
 waits its second again. A phone's swipe moves the strip one day, and its
 rows stop by the browser's own snap.
 
-## The trip bar, on six lines
+## The trip bar, on four lines
 
-128px tall, 10px above and below its lines and 8px at its sides. A bar
+88px tall, 8px inside it on every side. A bar
 that spans days is a one-day bar's width in its colour under its words, its
 head, on its first day or a live bar's today, and its palette's next darker
 step either side, its tail, so the head lines up with the one-day bars
 above and below it. A live bar whose head is past its first day leads its
 destination with a solid triangle pointing back, and the bus tiles cover the
 8px beside them, so its head starts on the edge a bar starting that day does.
+The view menu turns lines 2 and 3 off, and a phone's bar is lines 1 and 4
+with the times on a line of their own between them.
 
 | Line | Holds |
 | :--- | :--- |
-| 1 | The destination, and at the end of its first day its alert or how a trip that is back closed, after Updates' chat pill, a 24px pill round a 12px glyph and the newest update's age, 8px before them, while line 5 is off. The alert is its 16px icon alone in a 1px ring of the leg's tags' fill |
-| 2 | The customer, at 85% of the bar's ink, and at the end of the first day the leg's kind and which leg it is, in the leg's tags at the full ink |
-| 3 | The booking contact, the same |
-| 4 | The times, 12px semibold as every time on the Mac's board is, a pair with its 2px track between them |
-| 5 | The newest update |
-| 6 | The drivers, and at the end of the first day, on a leg of more than one bus, which bus it is, `1/3`, in the leg's tag |
+| 1 | The destination, and at the end of its first day the times, out and back, `5:56a – 7:19a`, 12px semibold, a time missing a dimmed dash and both missing nothing; a live bar's are amber when the bus is late back, or No signal and how long |
+| 2 | The customer and who booked, `McAllen High School · Deborah Arney`, at 85% of the bar's ink, cut once at the line's end; who booked is left out where it repeats the customer |
+| 3 | The newest update |
+| 4 | The drivers, and at the end of the first day the bar's marks, 4px apart: which bus of the leg it is, `1/3`, the leg's kind and which leg it is, in the leg's tags, Updates' chat pill while line 3 is off, and last the alert, its 16px icon alone in a 1px ring of the leg's tags' fill, or how a trip that is back closed |
 
-## The bus tile, on six lines
+## The bus tile, on four lines
 
 The column is 88px, with no rule beside it. In it each bus is a tile as a trip is
 a bar: a card of the second layer the bar's size and place, 72px wide, as
@@ -106,14 +108,13 @@ its number and its mark.
 | Row | Holds | Height |
 | :--- | :--- | :--- |
 | Number | The number, 14px semibold, a longer one cut short, or on a vehicle of a later type than the first, a van among them, its type's 16px drawing in its place; and while the bus has a mark, its alert at the line's end, at least 8px after it | 18px, the bar's line 1 |
-| State | The speed in heading-compact-02 and Idle and Off in heading-compact-01, each on 18px, with mph or elapsed time under it in label-01. A lost signal has its own label, No signal over how long ago it was seen, and a bus without a tracker shows its inspection in label-01, amber within 45 days | 34px, centred between the number and the fuel, 19px from each |
-| Fuel | Carbon's gas station at 16px, then 4px on a gauge of four 7px blocks, 2px apart, filled from the left, lit to the nearest quarter of the tank and one while any is left. Grey, orange when low and red when critical, the pump with them. No percent; the phone's column and a screen reader keep it | 18px, the bar's line 6 |
+| State | The speed in heading-compact-02 and Idle and Off in heading-compact-01, on one row with mph or elapsed time beside it in label-01. A lost signal says No signal, and a bus without a tracker shows its inspection in label-01, amber within 45 days | 22px, 4px under the number |
+| Fuel | Carbon's gas station at 16px, then 4px on a gauge of four 7px blocks, 2px apart, filled from the left, lit to the nearest quarter of the tank and one while any is left. Grey, orange when low and red when critical, the pump with them. No percent; the phone's column and a screen reader keep it | 18px, 4px under the state, ending on the bar's last line |
 
 The state stands on the card on the number's edge, with no box. While the
 engine runs, idle or moving, its words are the green, amber past the
 speeding limit or idling too long. Low DEF is the bus's mark, and the lift
-and sleeper are in its tip. Views shorter than six lines keep the state on
-one row and the fuel on the row under it.
+and sleeper are in its tip.
 
 56px is the least that holds a number, 8px and its alert.
 
@@ -172,23 +173,21 @@ pointing the way it goes on, unless it carries its rest's hours.
 A view with fewer bar lines keeps the card the bar's size and drops the
 tile's parts from the foot up. The driver rows stay 40px in every view.
 
-| Lines | Bar, its padding | Bus row | Bus tile |
+| Lines | Bar | Bus row | Bus tile |
 | :--- | :--- | :--- | :--- |
-| 6 | 128px, 10px | 136px | Number, the state centred, and fuel on the last line |
-| 5 | 112px, 11px | 120px | Number, state and fuel, 12px apart |
-| 4 | 96px, 12px | 104px | Number, state and fuel, 8px apart |
-| 3 | 80px, 13px | 88px | Number and state |
-| 2 | 48px, 6px | 56px | Number, the state at 14px; an inspection's date alone |
-| 1 | 32px, 7px | 40px | The number and its alert |
+| 4 | 88px | 96px | Number, state and fuel, 4px apart |
+| 3 | 70px | 78px | Number and state |
+| 2 | 52px | 60px | Number, the state at 14px; an inspection's date alone |
+
+Every bar has 8px inside it on every side.
 
 ## The phone's board
 
 A phone's board is the compact view whatever the View menu holds: three
-lines, the destination, the times and the drivers. Its bar is those lines
-and 6px above and below them, 66px, in a row of 74px, and is not rounded to
-16px as the Mac's is. The bus column is the narrow one, 41px: the number on
+lines, the destination, the times under it and the drivers. Its bar is
+those lines and 8px inside it, 70px, in a row of 78px. The bus column is the narrow one, 41px: the number on
 line 1, level with the destination, and under it, from line 2, the state
 and fuel centred in what the row leaves, across every lane of a row of
 stacked trips: the state its word or its speed's figure alone, in label-01
 semibold, and the fuel the tile's four blocks, 34px wide, over its percent
-in label-01. A bar's times are 14px there, with a dash and no track.
+in label-01.

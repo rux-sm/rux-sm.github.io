@@ -495,7 +495,7 @@
                 <div class="scheduler-day"><div class="scheduler-skeleton-label"><p class="rux--skeleton__text"></p></div></div>
               </div></div>
             </div>
-            <div class="scheduler-week scheduler-week--scroll" id="scheduler-week" role="region" aria-label="Week schedule" aria-busy="true" data-bar-rows="6">
+            <div class="scheduler-week scheduler-week--scroll" id="scheduler-week" role="region" aria-label="Week schedule" aria-busy="true" data-bar-rows="4">
               <div class="scheduler-grid scheduler-grid--skeleton" id="scheduler-grid">
                 <div class="scheduler-row">
                   <div class="scheduler-row-head" data-skeleton><div class="scheduler-row-head__top"><span class="rux--skeleton__text scheduler-skeleton-num"></span></div><div class="scheduler-row-head__body scheduler-row-head__body--live"><div class="scheduler-row-head__gauges"><span class="rux--skeleton__placeholder scheduler-row-head__dial scheduler-skeleton-dial"></span><div class="scheduler-row-head__level" data-tank="F"><span class="rux--skeleton__text scheduler-skeleton-fuel"></span></div></div></div><div class="scheduler-row-head__equip"><span class="scheduler-row-head__tile"><span class="rux--skeleton__text scheduler-skeleton-kit"></span></span><span class="scheduler-row-head__tile"><span class="rux--skeleton__text scheduler-skeleton-kit"></span></span></div></div>
@@ -968,8 +968,8 @@
       <div class="rux--menu-item__label">Show cancelled trips</div>
     </li>
     <li class="rux--menu-item-divider" role="separator"></li>
-    <!-- Compact sets the rows below to the destination, the times and the
-         drivers in one press, and is ticked while they stand so; see data.js. -->
+    <!-- Compact turns the rows below off in one press, leaving the
+         destination and the drivers, and is ticked while they stand so; see data.js. -->
     <li class="rux--menu-item scheduler-menu-item--rows" role="menuitemcheckbox" aria-checked="false" tabindex="0" data-view="compact">
       <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"></div>
@@ -980,25 +980,10 @@
       <div class="rux--menu-item__icon"></div>
       <div class="rux--menu-item__label">Customer</div>
     </li>
-    <li class="rux--menu-item scheduler-menu-item--rows" role="menuitemcheckbox" aria-checked="true" tabindex="0" data-row="contact">
-      <div class="rux--menu-item__selection-icon"></div>
-      <div class="rux--menu-item__icon"></div>
-      <div class="rux--menu-item__label">Booking contact</div>
-    </li>
-    <li class="rux--menu-item scheduler-menu-item--rows" role="menuitemcheckbox" aria-checked="true" tabindex="0" data-row="time">
-      <div class="rux--menu-item__selection-icon"></div>
-      <div class="rux--menu-item__icon"></div>
-      <div class="rux--menu-item__label">Times</div>
-    </li>
     <li class="rux--menu-item scheduler-menu-item--rows" role="menuitemcheckbox" aria-checked="true" tabindex="0" data-row="update">
       <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"></div>
       <div class="rux--menu-item__label">Newest update</div>
-    </li>
-    <li class="rux--menu-item scheduler-menu-item--rows" role="menuitemcheckbox" aria-checked="true" tabindex="0" data-row="drivers">
-      <div class="rux--menu-item__selection-icon"></div>
-      <div class="rux--menu-item__icon"></div>
-      <div class="rux--menu-item__label">Drivers on the bar</div>
     </li>
     <li class="rux--menu-item-divider scheduler-menu-item--rows" role="separator"></li>
     <!-- A card between a bus's trips with its hours at the yard; see data.js. -->

@@ -828,7 +828,7 @@
    white, below. A trip with no colour, a grey, keeps the grey 900 for every
    line. A mark with its own colour inside them, a driver away or short on
    hours, keeps it. */
-[data-theme="rux-100"] .scheduler-bar :is(.scheduler-bar__client, .scheduler-bar__contact, .scheduler-bar__update, .scheduler-bar__drivers) {
+[data-theme="rux-100"] .scheduler-bar :is(.scheduler-bar__client, .scheduler-bar__update, .scheduler-bar__drivers) {
   opacity: 1;
   color: var(--geist-gray-900);
 }
@@ -1072,7 +1072,7 @@
 :root { --scheduler-meter-radius: clamp(0px, var(--frame-radius-small, 0px) * 1000, 100vmax); }
 /* rux-dark squares this app's pills too: a bar's tags, a carried name, a Departures need and the
    live meters. A dot, a ring and a numbered or counting badge stay round. */
-[data-theme="rux-dark"] :is(.scheduler-bar__tag, .scheduler-carried__name, .scheduler-departures__need, .scheduler-card__live-meter, .scheduler-road__track, .scheduler-bar__track) {
+[data-theme="rux-dark"] :is(.scheduler-bar__tag, .scheduler-carried__name, .scheduler-departures__need, .scheduler-card__live-meter) {
   border-radius: 0;
 }
 

@@ -364,7 +364,7 @@
     for (const { el: bar } of items) {
       const go = el('button', 'scheduler-tip__trip');
       go.type = 'button';
-      const times = bar.querySelector(':scope > .scheduler-bar__time')?.textContent.trim();
+      const times = bar.querySelector(':scope > .scheduler-bar__dest > .scheduler-bar__at')?.textContent.trim();
       // The drivers by name alone: a live seat also writes its hours.
       const drivers = bar.querySelector(':scope > .scheduler-bar__drivers');
       const names = [...drivers?.querySelectorAll('.scheduler-crew__name') ?? []].map(n => n.textContent.trim()).join(', ')
@@ -1139,10 +1139,6 @@
   }
 
   setInterval(askRoad, ROAD_EVERY);
-  // Each bar's times track keeps up with the clock between redraws.
-  // A tab nobody is looking at is filled when it is looked at again.
-  setInterval(() => { if (!document.hidden) window.SchedulerBar.fillTracks(gridEl); }, 60e3);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) window.SchedulerBar.fillTracks(gridEl); });
 
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && Date.now() - roadAsked > ROAD_EVERY) askRoad();
@@ -15141,15 +15137,15 @@
   /* `weekStart` is the week's first day, one of week.js's WEEK_STARTS.
      `sunday` is the key it replaced, still written beside it so a tab running
      the older script reads a Sunday start. */
-  const view = { client: true, contact: true, time: true, update: true, drivers: true, weekStart: 'monday', sunday: false,
+  const view = { client: true, update: true, weekStart: 'monday', sunday: false,
     yard: false, grayConfirmed: false, activity: false, motion: reducedMotion.matches ? 'calm' : 'full', railSort: 'priority' };
   const { VIEW_KEY } = window.SchedulerWeek;
   /* Compact is the rows' own switches set to view.js's compact set, the
-     destination, the times and the drivers, about half a bar's height; it is
+     destination and the drivers, half a bar's height; it is
      not saved on its own, but ticked while the rows stand so, and pressed
      again it turns every row back on. */
   const isCompact = () => VIEW_ROWS.every(r => view[r] === COMPACT[r]);
-  /* A compact board, a phone's, draws those three rows whatever the view
+  /* A compact board, a phone's, draws those rows whatever the view
      holds, since the rest of what a trip says is its sheet's: the view keeps
      its rows for a wider board, and app.css hides their switches here. */
   const rowShown = r => (pageEl?.getAttribute('data-board') === 'compact' ? COMPACT[r] : view[r]);
@@ -15217,7 +15213,7 @@
     schEl.classList.toggle('scheduler-week--yard', view.yard);
     // One for the destination, which never goes, plus whatever is left on;
     // the bus heads lay out their parts by the count, from app.css.
-    dressRows(schEl, rowShown);
+    dressRows(schEl, rowShown, pageEl?.getAttribute('data-board') === 'compact');
     markLeads();
     // The bars change height and lane, which the scroll pane may not report as
     // a resize, so the trip tabs follow here.
@@ -21766,7 +21762,7 @@
         box.appendChild(face);
       }
       if (here.length > shown) box.appendChild(el('span', 'scheduler-presence__more', `+${here.length - shown}`));
-      row.insertBefore(box, row.querySelector(':scope > :is(.scheduler-bar__chat, .scheduler-bar__alert)'));
+      row.insertBefore(box, row.querySelector(':scope > .scheduler-bar__at'));
     }
   }
 
@@ -22998,7 +22994,7 @@
     for (const bar of gridEl.querySelectorAll('.scheduler-track > .scheduler-bar')) {
       const start = +bar.dataset.start, end = start + +bar.dataset.span;
       if (end <= from || start >= from + 7) continue;
-      const alert = bar.querySelector(':scope > .scheduler-bar__dest .scheduler-bar__alert');
+      const alert = bar.querySelector(':scope > .scheduler-bar__drivers .scheduler-bar__alert');
       if (!alert) continue;
       const tone = alert.classList.contains('scheduler-bar__alert--error') ? 2 : 1;
       for (let d = Math.max(start, from); d < Math.min(end, from + 7); d++) marks[d - from] = Math.max(marks[d - from], tone);

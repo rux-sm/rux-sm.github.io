@@ -6,11 +6,12 @@
 // within two weeks of the view with those of the page loaded again and
 // brought to the same day: the bar's row, trip, leg, assignment, slot,
 // days, lane, classes and words, and the out-of-service marks and stripes.
-// Says too where a bar is drawn twice. Then turns the bar's rows off one by
-// one, six lines to one, as the view menu does, and in each says whether
-// every bar is a whole number of 16px and every open bus row of 8px,
-// Carbon's grid, whether every box a bus's head or a bar in view paints
-// stands on whole pixels, and at six lines whether every driver rail row
+// Says too where a bar is drawn twice. Then turns the bar's two switchable
+// lines off one by one, four lines to two, as the view menu does, and in
+// each says whether every bar is its 18px lines and 8px inside it top and
+// foot, and every open bus row a whole number of its bar and 8px, whether
+// every box a bus's head or a bar in view paints stands on whole pixels,
+// and at four lines whether every driver rail row
 // is 56px with its tile Carbon's lg, 48px, while the rail's week is shut,
 // or 40px, Carbon's md row, with its tile 32px while it is open, 4px clear.
 // Needs Chrome on this Mac, or `CHROME` naming one; says so and passes
@@ -192,7 +193,7 @@ function compare(name, scrolledTo, whole) {
 const VIEWS = `(async () => {
   const sch = document.getElementById('scheduler-week');
   const wait = ms => new Promise(r => setTimeout(r, ms));
-  const ROWS = ['update', 'contact', 'client', 'time', 'drivers'];
+  const ROWS = ['update', 'client'];
   const before = { cls: sch.className, rows: sch.style.getPropertyValue('--scheduler-bar-rows'), data: sch.dataset.barRows };
   const whole = v => Math.abs(v - Math.round(v)) < 0.01;
   const paints = (e, cs) => e.tagName.toLowerCase() === 'svg' || cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.backgroundImage !== 'none' || cs.boxShadow !== 'none'
@@ -212,7 +213,7 @@ const VIEWS = `(async () => {
   const inView = r => r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight;
   const out = [];
   for (let off = 0; off < ROWS.length + 1; off++) {
-    const lines = 6 - off;
+    const lines = 4 - off;
     for (const r of ROWS) sch.classList.toggle('scheduler-week--no-' + r, ROWS.indexOf(r) < off);
     sch.style.setProperty('--scheduler-bar-rows', String(lines));
     sch.dataset.barRows = String(lines);
@@ -220,7 +221,7 @@ const VIEWS = `(async () => {
     const v = { lines, bars: [], rows: [], boxes: [], heads: 0, inView: 0, painted: 0, height: null };
     for (const b of sch.querySelectorAll('.scheduler-bar')) {
       const r = b.getBoundingClientRect();
-      if (r.height && r.height % 16) v.bars.push(+r.height.toFixed(2));
+      if (r.height && r.height !== lines * 18 + 16) v.bars.push(+r.height.toFixed(2));
       if (r.height && inView(r)) { v.inView++; measure(b, 'the bar ' + (b.querySelector('.scheduler-bar__dest')?.textContent ?? '').replace(/\\s+/g, ' ').trim().slice(0, 24), v); }
     }
     for (const head of sch.querySelectorAll('.scheduler-row:not([data-shut]) > .scheduler-row-head')) {
@@ -230,12 +231,12 @@ const VIEWS = `(async () => {
       const h = box.height;
       v.heads++;
       v.height = v.height === null ? h : Math.min(v.height, h);
-      if (h % 8) v.rows.push({ bus, h: +h.toFixed(2) });
+      if (h % (lines * 18 + 24)) v.rows.push({ bus, h: +h.toFixed(2) });
       measure(head, bus, v);
     }
-    /* The rail beside six lines: every row 56px, its two-line tile 48px from
+    /* The rail beside four lines: every row 56px, its two-line tile 48px from
        4px, with the week shut; 40px and 32px with it open. */
-    if (lines === 6) {
+    if (lines === 4) {
       let rail = 0;
       for (const n of document.querySelectorAll('.scheduler-avail__name')) {
         const b = n.getBoundingClientRect();
@@ -288,8 +289,10 @@ async function main() {
     const at = await run('window.__strip.ready()');
     const before = await run('window.__strip.snap()');
     await run('window.__strip.framesOn()');
-    await swipe(at, 30, 110);
-    await swipe(at, -30, 200);
+    // Two weeks on and four back by the day's own width, so a wider day swipes as far in days.
+    const steps = n => Math.round(n * at.w / 200);
+    await swipe(at, 30, steps(110));
+    await swipe(at, -30, steps(200));
     const frames = await run('window.__strip.framesOff()');
     const first = { ...await run('window.__strip.snap()'), marksBefore: before.marks };
     const again = new Promise(r => page.on('Page.loadEventFired', r));

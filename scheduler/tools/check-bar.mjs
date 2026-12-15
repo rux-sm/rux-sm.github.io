@@ -200,8 +200,8 @@ expect('three buses: each says which it is in its first tag after the destinatio
 expect('three routes: each bar\'s route name follows the customer\'s, and who booked after them, the destination stands alone',
   drawn('trip-bar', 'More than one route').map(b => [text(b, '.scheduler-bar__dest > :first-child'), [...b.querySelector('.scheduler-bar__client .scheduler-bar__run').childNodes].map(n => n.textContent)]),
   [['San Antonio', ['Riverbend School District', 'Riverbend HS', 'Dana Flores']], ['San Antonio', ['Riverbend School District', 'Oakmont HS', 'Dana Flores']], ['San Antonio', ['Riverbend School District', 'Westlake HS', 'Dana Flores']]]);
-expect('every one of them carries the trip\'s update and its age',
-  drawn('trip-bar', 'More than one bus').map(b => [has(b, '.scheduler-bar__age'), /^Bus \d+ of/.test(text(b, '.scheduler-bar__update'))]),
+expect('every one of them carries Updates\' pill at the drivers row\'s end, and no bar has an update row',
+  drawn('trip-bar', 'More than one bus').map(b => [has(b, '.scheduler-bar__drivers > .scheduler-bar__end > .scheduler-bar__chat--tag'), has(b, '.scheduler-bar__update')]),
   [[true, false], [true, false], [true, false]]);
 // The samples are dated from today, so the weekdays are whichever they fall on.
 expect('a leg crossing the week\'s edge shows both its times and names both days on its tooltip, with no +1',
@@ -223,14 +223,11 @@ expect('a trip back wears one close-out mark in the alert\'s ring, a card opener
     [false, 'Close-out: Invoice missing', true, '#i-incomplete', null],
     [false, 'Close-out: Invoice missing · Balance due', true, '#i-warning--filled', 'warning'],
     [false, null, null, null, null]]);
-expect('a trip back keeps the regular update row and carries no driver status icon',
-  drawn('trip-bar', 'Back at the yard').map(b => [has(b, '.scheduler-bar__update > .scheduler-bar__run > .scheduler-bar__age'), has(b, '.scheduler-bar__complete'), b.querySelectorAll('.scheduler-crew__mark use').length]),
+expect('a trip back keeps Updates\' pill and carries no driver status icon',
+  drawn('trip-bar', 'Back at the yard').map(b => [has(b, '.scheduler-bar__drivers .scheduler-bar__chat--tag'), has(b, '.scheduler-bar__complete'), b.querySelectorAll('.scheduler-crew__mark use').length]),
   [[true, false, 0], [true, false, 0], [true, false, 0], [true, false, 0]]);
-expect('the times at the drivers row\'s end, after its marks', drawn('trip-bar', 'Times').map(b => { const last = b.querySelector('.scheduler-bar__drivers').children.at(-1); return last?.classList.contains('scheduler-bar__at') ? last.textContent : null; }),
+expect('the times last in the drivers row, which wraps them onto a line of their own', drawn('trip-bar', 'Times').map(b => { const last = b.querySelector('.scheduler-bar__drivers').children.at(-1); return last?.classList.contains('scheduler-bar__at') ? last.textContent : null; }),
   ['7:30a\u20136p', '2:10p\u201312:30a+1', '7:30a', '\u2014\u20136p', null, '7\u201311:30a']);
-expect('update age stays neutral regardless of open work',
-  drawn('trip-bar', 'Update ages').map(b => b.querySelector('.scheduler-bar__update').classes().find(c => c.startsWith('scheduler-bar__update--')) ?? null),
-  [null, null, null, null]);
 expect('a leg with no bus says so', drawn('trip-bar', 'Needs a bus').map(b => text(b, '.scheduler-bar__crew')), ['Needs a bus']);
 
 console.log('\n  The crew');
@@ -290,20 +287,18 @@ expect('a driver\'s and a partner\'s icon is their status, named for a screen re
     (() => { const m = drawn('trip-bar', 'Update ages')[0].querySelector('.scheduler-crew > .scheduler-crew__mark'); return [m.getAttribute('role'), !!m.getAttribute('aria-label')]; })(),
     drawn('trip-bar', 'Update ages').flatMap(b => [...b.querySelectorAll('[data-card-opener]')]).every(o => ['scheduler-bar__chat', 'scheduler-bar__alert', 'scheduler-bar__close'].some(c => o.classList.contains(c)))],
   [true, ['img', true], true]);
-expect('every update row leads with its chat mark as the button, including a settled trip, and the age has no clock',
+expect('every bar\'s Updates pill is the button at the drivers row\'s end, including a settled trip, its age with no clock',
   drawn('trip-bar', 'Update ages').map(b => {
-    const row = b.querySelector('.scheduler-bar__update');
-    const chat = row.querySelector('.scheduler-bar__chat');
-    return [row.tagName, row.hasAttribute('data-card-opener'), chat.tagName, chat.hasAttribute('data-card-opener'), chat.getAttribute('aria-expanded'),
-      b.querySelector('.scheduler-bar__age use') === null];
+    const chat = b.querySelector('.scheduler-bar__drivers > .scheduler-bar__end > .scheduler-bar__chat');
+    return [chat.tagName, chat.hasAttribute('data-card-opener'), chat.getAttribute('aria-expanded'), chat.querySelectorAll('use').length];
   }),
-  Array.from({ length: 4 }, () => ['DIV', false, 'BUTTON', true, 'false', true]));
-expect('empty updates remain a visible Updates entry point',
-  [holder.querySelector('.scheduler-bar__chat').tagName, text(holder, '.scheduler-bar__age')], ['BUTTON', 'No updates']);
-expect('no hover label repeats a tip: a crew member, the update\'s words and its age carry none',
+  Array.from({ length: 4 }, () => ['BUTTON', true, 'false', 1]));
+expect('empty updates remain a visible Updates entry point: the glyph alone',
+  [holder.querySelector('.scheduler-bar__chat').tagName, has(holder, '.scheduler-bar__chat .scheduler-bar__tag-word')], ['BUTTON', false]);
+expect('the update\'s words are the pill\'s tip, and a crew member carries no hover label',
   drawn('trip-bar', 'Update ages').map(b => [
     [...b.querySelectorAll('.scheduler-crew')].map(c => c.title === '').every(Boolean),
-    [...b.querySelectorAll('.scheduler-bar__update .scheduler-bar__run > *')].map(n => n.title === '').every(Boolean)]),
+    b.querySelector('.scheduler-bar__chat').title === b.querySelector('.scheduler-bar__chat').getAttribute('aria-label')]),
   Array.from({ length: 4 }, () => [true, true]));
 expect('alert buttons expose their purpose and expansion state',
   alerts.filter(n => mark(drawn('alerts', n)[0])).map(n => {
@@ -511,7 +506,7 @@ const say = b => { const x = row(b).querySelector(':scope > .scheduler-road__say
 expect('the times stand at the drivers row\'s end in the planned times\' place, so the rows keep a planned bar\'s order',
   [lit('At highway speed').children.map(c => c.classes().find(x => /__(dest|client|update|drivers)$/.test(x))).filter(Boolean),
     row(lit('At highway speed'))?.parentNode?.classList.contains('scheduler-bar__drivers'), has(lit('At highway speed'), '.scheduler-bar__drivers > .scheduler-bar__at')],
-  [['scheduler-bar__dest', 'scheduler-bar__client', 'scheduler-bar__update', 'scheduler-bar__drivers'], true, true]);
+  [['scheduler-bar__dest', 'scheduler-bar__client', 'scheduler-bar__drivers'], true, true]);
 expect('the times are late only when late and quiet with no signal',
   [row(lit('At highway speed')).hasAttribute('data-late'), row(lit('No signal')).hasAttribute('data-quiet'), row(lit('At highway speed')).hasAttribute('data-quiet')],
   [false, true, false]);

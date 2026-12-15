@@ -13,7 +13,7 @@
    - live-trip.js's warnings, Late to spot among them, on the alert tag
      at the drivers row's end, in its colour, as the trip's other
      problems are, and in the Alerts tip it opens.
-   - The customer and update rows stay, as on any bar. What belongs to the bus,
+   - The customer row and Updates' pill stay, as on any bar. What belongs to the bus,
      its speed, fuel and DEF, is the bus column's, bus-head.js's.
    - The drivers, by name alone, as bar.js draws a bus that has left: what
      a driver is doing, their hours and their rest, is their tile's in the

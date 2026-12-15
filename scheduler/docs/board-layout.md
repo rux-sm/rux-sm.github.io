@@ -74,15 +74,14 @@ head, on its first day or a live bar's today, and its palette's next darker
 step either side, its tail, so the head lines up with the one-day bars
 above and below it. A live bar whose head is past its first day starts its
 words on today's edge, as a bar starting that day does.
-The bar is always these four lines on a full board. A phone's bar is lines 1 and 4
-with the times on a line of their own between them.
+The bar is always these four lines on a full board. A phone's bar is lines 1, 3 and 4.
 
 | Line | Holds |
 | :--- | :--- |
-| 1 | The destination, then right after it, 8px on and 4px apart, the bar's tags: which bus of the leg it is, `1/3`, and the leg's kind and which leg it is; the name gives way to them. At the end of the first day the alert, its 16px icon alone in a 1px ring of the tags' fill, or, on a trip that is back, the same ring round what close-out still asks, until it is closed out |
+| 1 | The destination, then right after it, 8px on and 4px apart, the bar's tags, 18px pills with a 16px glyph, 4px at the glyph's side, 6px at the words' end and 4px between them, so a pill of a glyph alone is 24px wide: which bus of the leg it is, `1/3`, and the leg's kind and which leg it is; the name gives way to them. At the end of the first day the alert, its 16px icon alone in a 1px ring of the tags' fill, or, on a trip that is back, the same ring round what close-out still asks, until it is closed out |
 | 2 | The customer, by its short name where it has one and its name in the tip, and who booked, `McAllen High School · Deborah Arney`, at 85% of the bar's ink, cut once at the line's end; who booked is left out where it repeats the customer |
-| 3 | The newest update |
-| 4 | The drivers, and at the end of the first day Updates' chat pill on a phone's bar, then the times, out and back, `5:56a–7:19a`, Carbon's label-01, 12px regular, compact: an en dash with no spaces, a whole hour without its `:00`, one `a` or `p` for two times in the same half of the day, `7–11:30a`, and both kept across midnight; a return not set left off, a departure missing a dimmed dash, and both missing nothing; a live bar's are amber when the bus is late back, or No signal and how long. The drivers give way to them |
+| 3 | The times, out and back, `5:56a–7:19a`, Carbon's label-01, 12px regular, compact: an en dash with no spaces, a whole hour without its `:00`, one `a` or `p` for two times in the same half of the day, `7–11:30a`, and both kept across midnight; a return not set left off, a departure missing a dimmed dash, and both missing nothing; a live bar's are amber when the bus is late back, or No signal and how long |
+| 4 | The drivers, and at the end of the first day Updates' pill: the chat glyph in a tag's pill, the same sides, with the newest update's age after it, the glyph alone with none. The update's words are the pill's tip. The drivers give way to the pill |
 
 ## The bus tile, on four lines
 

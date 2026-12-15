@@ -149,6 +149,8 @@
      It fills the box, so the air between marks is the gap alone -- which is
      why that gap is a step wider than the row's own. */
   --scheduler-mark-glyph: 16px;
+  --scheduler-pill-glyph-pad: 4px;
+  --scheduler-pill-word-pad: 6px;
   /* A BAR'S LINES AND ITS OWN SPACE: every line Carbon's 18px compact
      line, so a mark on one line has its whole 18px press clear of the next,
      with 8px inside the bar on every side: four lines make an 88px bar. */
@@ -1497,7 +1499,7 @@ button.scheduler-row-head__num:focus { outline: none; }
    secondary on its own 20% fill over Layer 02 falls under 4.5 to 1. */
 .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled):not(.scheduler-bar--road) .scheduler-bar__tag { --scheduler-ink-strong: var(--rux-text-primary); }
 .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled):not(.scheduler-bar--road) :is(.scheduler-bar__client,
-  .scheduler-bar__age, .scheduler-bar__ref, .scheduler-bar__ampm, .scheduler-bar__dash, .scheduler-bar__none) {
+  .scheduler-bar__ref, .scheduler-bar__ampm, .scheduler-bar__dash, .scheduler-bar__none) {
   color: var(--rux-text-secondary);
   opacity: 1;
 }
@@ -1638,13 +1640,19 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-bar__tags { flex: none; display: inline-flex; align-items: center; gap: var(--rux-spacing-02); }
 .scheduler-bar__order { flex: none; }
 .scheduler-bar__tag {
-  gap: var(--rux-spacing-01);
+  gap: var(--rux-spacing-02);
   min-inline-size: 0;
+  padding-inline: var(--scheduler-pill-word-pad);
   background-color: color-mix(in srgb, var(--scheduler-ink-strong) 20%, transparent);
   color: var(--scheduler-ink-strong);
   font-variant-numeric: tabular-nums;
 }
-.scheduler-bar__tag > svg { flex: none; inline-size: 12px; block-size: 12px; }
+.scheduler-bar__tag > svg { flex: none; inline-size: var(--scheduler-mark-glyph); block-size: var(--scheduler-mark-glyph); }
+/* A pill's sides: 6px where words start or end it, 4px where its 16px glyph
+   does, so a glyph leaves the rounded end its own width of room and a pill
+   of a glyph alone is a stadium 24px wide. The tags and Updates' pill share these. */
+.scheduler-bar__tag:where(:has(> svg:first-child)) { padding-inline-start: var(--scheduler-pill-glyph-pad); }
+.scheduler-bar__tag:where(:not(:has(> .scheduler-bar__tag-word))) { padding-inline-end: var(--scheduler-pill-glyph-pad); }
 /* A tag is its words' width rounded up to a whole pixel, its contents from
    its start, so it and its icon stand on whole pixels as the bar's other
    boxes do. */
@@ -1655,27 +1663,18 @@ button.scheduler-row-head__num:focus { outline: none; }
 
 /* A compact board, a phone's, is the destination and the drivers alone:
    `display: none` rather than `visibility: hidden`, so the height comes
-   back, `--scheduler-bar-rows` dropping with it. Updates' chat mark leads the
-   update row on a full board, and is a pill among the marks at the drivers
-   row's end on a compact one; bar.js draws both. */
-.scheduler-week--compact :is(.scheduler-bar__client, .scheduler-bar__update) { display: none; }
-.scheduler-week:not(.scheduler-week--compact) .scheduler-bar__chat--tag { display: none; }
+   back, `--scheduler-bar-rows` dropping with it. */
+.scheduler-week--compact .scheduler-bar__client { display: none; }
 
 .scheduler-bar__row { display: flex; justify-content: space-between; gap: var(--rux-spacing-03); block-size: var(--scheduler-row-h); line-height: var(--scheduler-row-h); white-space: nowrap; overflow: hidden; }
 .scheduler-bar__row > * { overflow: hidden; text-overflow: ellipsis; }
 /* The first part of a row gives way; whatever sits right of it keeps its width. */
 .scheduler-bar__row > :first-child { flex: 0 1 auto; min-inline-size: 0; }
 /* THE MARKS AT A ROW'S END, bar.js's `scheduler-bar__end`: the alert or
-   close-out mark on the destination row, Updates' pill before the times on
-   the drivers row. They stand at the row's right, never give way and never
-   clip, so each keeps its press; the name or crew before them gives way. */
+   close-out mark on the destination row, Updates' pill on the drivers row.
+   They stand at the row's right, never give way and never clip, so each
+   keeps its press; the name or crew before them gives way. */
 .scheduler-bar__row > .scheduler-bar__end { flex: none; display: inline-flex; align-items: center; gap: var(--rux-spacing-02); margin-inline-start: auto; overflow: visible; }
-/* On a full board the drivers row's end holds only the update pill, which the
-   update row's own chat mark stands in for, so it takes no place in the row:
-   left in, it is an empty part between the crew and the times and doubles
-   the 8px gap between them. */
-.scheduler-week:not(.scheduler-week--compact) .scheduler-bar__drivers > .scheduler-bar__end { display: none; }
-.scheduler-week:not(.scheduler-week--compact) .scheduler-bar__drivers > :is(.scheduler-bar__at, .scheduler-road__times) { margin-inline-start: auto; }
 .scheduler-bar__dest { font-weight: var(--rux-heading-compact-01-font-weight); letter-spacing: var(--rux-heading-compact-01-letter-spacing); }
 .scheduler-bar__phone { font-variant-numeric: tabular-nums; }
 /* Times in figures of one width, so down the board they line up, their
@@ -1696,16 +1695,6 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-bar__client > .scheduler-bar__run > * { overflow: visible; }
 .scheduler-bar__client > .scheduler-bar__run > .scheduler-bar__group { margin-inline-start: var(--rux-spacing-03); }
 .scheduler-bar__client > .scheduler-bar__run > :not(:empty) ~ .scheduler-bar__booker::before { content: "\00a0\00b7\00a0"; }
-/* The neutral age leads the update; only the summary gives way. */
-.scheduler-bar__update { justify-content: flex-start; gap: var(--rux-spacing-02); }
-.scheduler-bar__lead {
-  display: inline-flex;
-  flex: none;
-  align-self: center;
-  inline-size: var(--scheduler-mark-glyph);
-  block-size: var(--scheduler-mark-glyph);
-}
-.scheduler-bar__lead > svg { inline-size: 100%; block-size: 100%; }
 /* THE TRIP'S STRONGEST INK: the theme's own for the bar's colour,
    `--scheduler-strong`, where it gives one, or else black or white, whichever
    stands further from the bar's fill, which the footer shares. The kind chip
@@ -1715,8 +1704,8 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-bar { --scheduler-ink-strong: var(--scheduler-strong, oklch(from var(--scheduler-bg) calc((0.59 - l) * 100) 0 0)); }
 .scheduler-bar .scheduler-bar__chat[data-card-opener] { color: var(--scheduler-ink-strong); }
 /* The footer spans the trip. */
-.scheduler-bar__update, .scheduler-bar__drivers { background: var(--scheduler-footer); color: var(--scheduler-footer-fg); }
-.scheduler-bar__update, .scheduler-bar__drivers {
+.scheduler-bar__drivers { background: var(--scheduler-footer); color: var(--scheduler-footer-fg); }
+.scheduler-bar__drivers {
   --scheduler-age-week: var(--scheduler-footer-warning);
   --scheduler-mark-warning: var(--scheduler-footer-warning);
 }
@@ -1745,7 +1734,6 @@ button.scheduler-row-head__num:focus { outline: none; }
 /* A phone's bar lays its lines across the whole trip, so it has no head
    and no tail. */
 .scheduler-page[data-board="compact"] .scheduler-bar { --scheduler-tail-paint: none; }
-.scheduler-bar__age { flex: none; font-size: var(--rux-label-01-font-size); opacity: var(--scheduler-quiet, .85); }
 /* The destination is a name, 14px, and the board's times beside it the
    bar's 12px, so a name and both times fit a day. Maintenance's times have
    a line of their own and set theirs at 14px, with that size's tracking. */
@@ -1760,7 +1748,7 @@ button.scheduler-row-head__num:focus { outline: none; }
    keeps inside its own square, so it touches the ink without covering it
    and never reaches the rows above and below. */
 .scheduler-bar [data-card-opener]:focus-visible { outline: 2px solid var(--scheduler-fg); outline-offset: -1px; }
-.scheduler-bar :is(.scheduler-bar__update, .scheduler-bar__drivers) [data-card-opener]:focus-visible { outline-color: var(--scheduler-footer-fg); }
+.scheduler-bar__drivers [data-card-opener]:focus-visible { outline-color: var(--scheduler-footer-fg); }
 /* THE MARKS THAT OPEN A TIP ARE CARBON'S GHOST ICON BUTTONS: nothing
    behind them at rest, and under the pointer, on keyboard focus and while
    their tip is open a square of the trip's strong ink at a fifth behind the
@@ -1801,18 +1789,13 @@ button.scheduler-row-head__num:focus { outline: none; }
   inset-block: calc((var(--scheduler-mark-glyph) - var(--scheduler-row-h)) / 2);
   inset-inline: calc(-1 * var(--rux-spacing-02));
 }
-.scheduler-bar > :is(.scheduler-bar__dest, .scheduler-bar__update, .scheduler-bar__drivers),
-.scheduler-bar__update > .scheduler-bar__run,
+.scheduler-bar > :is(.scheduler-bar__dest, .scheduler-bar__drivers),
 .scheduler-bar__drivers > :is(.scheduler-bar__crew, .scheduler-road__who) { overflow: clip; overflow-clip-margin: var(--rux-spacing-03); }
 :is(.scheduler-bar__alert, .scheduler-bar__close) > svg { flex: none; inline-size: 16px; block-size: 16px; }
 .scheduler-bar__alert--error > svg,
 .scheduler-bar__cancelled > svg { color: var(--rux-status-red); }
 :is(.scheduler-bar__alert--warning, .scheduler-bar__close[data-tone="warning"]) > svg { color: var(--scheduler-footer-warning); }
-/* The row's first part gives way by app.css's general rule; the icon never
-   does, so the words are what a long update cuts. */
-.scheduler-bar__update :is(.scheduler-bar__lead, .scheduler-bar__age) { flex: none; }
-.scheduler-bar__update :is(.scheduler-bar__lead, .scheduler-bar__age) + * { min-inline-size: 0; }
-/* A row's words, which the customer and update rows hold in one box that
+/* A row's words, which the customer row holds in one box that
    runs the trip's length; see the rows' widths below. */
 .scheduler-bar__run { display: flex; gap: inherit; min-inline-size: 0; }
 .scheduler-bar__run > * { overflow: hidden; text-overflow: ellipsis; }
@@ -2597,22 +2580,16 @@ button.scheduler-row-head__num:focus { outline: none; }
   background-color: color-mix(in srgb, var(--scheduler-ink-strong) 20%, transparent);
   color: var(--scheduler-ink-strong);
 }
-/* THE CHAT PILL, on a compact board's drivers row, which has no update row: a
-   pill in the alert's ring's fill round the chat glyph at 12px, the leg's tags'
-   icon size, since an outline glyph at 16px would touch the pill's edge,
-   then the newest update's age as the update row says it, 2px after it;
-   8px before the alert. The glyph sits concentric with the pill's start,
-   so with no update the pill is a circle its height round the glyph, and
-   the age stands 5px clear of the rounded end, in a Carbon tag's regular
-   label-01. */
+/* THE CHAT PILL, at the drivers row's end on every bar: a tag's pill in the
+   alert's ring's fill round the 16px chat glyph, then the newest update's
+   age, 4px after it, in a Carbon tag's regular label-01. Its sides are the
+   tags', above. */
 .scheduler-bar .scheduler-bar__chat--tag {
   --scheduler-mark-fill: color-mix(in srgb, var(--scheduler-ink-strong) 32%, transparent);
   box-sizing: border-box;
   inline-size: auto;
-  min-inline-size: var(--rux-layout-size-height-sm);
   block-size: var(--rux-layout-size-height-sm);
-  padding: 0 calc((var(--rux-layout-size-height-sm) - 12px) / 2);
-  gap: var(--rux-spacing-01);
+  padding-inline: var(--scheduler-pill-glyph-pad);
   justify-content: flex-start;
   border-radius: 1rem;
   background-color: color-mix(in srgb, var(--scheduler-ink-strong) 20%, transparent);
@@ -2622,11 +2599,10 @@ button.scheduler-row-head__num:focus { outline: none; }
   line-height: var(--rux-label-01-line-height);
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
-.scheduler-bar .scheduler-bar__chat--tag:has(> .scheduler-bar__tag-word) { padding-inline-end: 5px; }
+.scheduler-bar .scheduler-bar__chat--tag:has(> .scheduler-bar__tag-word) { padding-inline-end: var(--scheduler-pill-word-pad); }
 @supports (inline-size: calc-size(max-content, round(up, size, 1px))) {
   .scheduler-bar .scheduler-bar__chat--tag { inline-size: calc-size(max-content, round(up, size, 1px)); }
 }
-.scheduler-bar__chat--tag > svg { flex: none; inline-size: 12px; block-size: 12px; }
 /* The name and its tags start the row, and the faces and the alert sit at
    its end. */
 .scheduler-bar__dest { justify-content: flex-start; }
@@ -2668,7 +2644,6 @@ button.scheduler-row-head__num:focus { outline: none; }
   pointer-events: none;
 }
 .scheduler-presence + .scheduler-bar__end { margin-inline-start: 0; }
-.scheduler-presence + .scheduler-bar__lead { margin-inline-start: var(--rux-spacing-02); }
 /* OPEN IS MORE, NOT DIFFERENT. A trip somebody has merely selected wears
    their face alone; one they have open wears the face and this rule round
    the whole bar, in the selection ring's own colour, so the state that
@@ -2918,6 +2893,22 @@ button.scheduler-row-head__num:focus { outline: none; }
   :is(.scheduler-bar__at, .scheduler-road__times) { inline-size: calc-size(max-content, round(up, size, 1px)); }
 }
 .scheduler-bar__drivers:has(> .scheduler-road__times) > .scheduler-bar__at { display: none; }
+/* THE TIMES STAND ON A LINE OF THEIR OWN over the crew, on every board: the
+   drivers row wraps to hold them, two lines tall, the crew and Updates' pill
+   on the last. A bar with no times keeps its crew on the last line, where
+   every bar's is. The crew's width is the line's, less the pill, so it gives
+   way inside its own box and never pushes the pill to a line of its own. */
+.scheduler-bar > .scheduler-bar__drivers {
+  flex-wrap: wrap;
+  align-content: flex-end;
+  row-gap: 0;
+  block-size: calc(2 * var(--scheduler-row-h));
+}
+.scheduler-bar__drivers > :is(.scheduler-bar__at, .scheduler-road__times) {
+  order: -1;
+  flex-basis: 100%;
+}
+.scheduler-bar__drivers > .scheduler-bar__crew { flex: 1 1 0; min-inline-size: 0; }
 /* Unclipped, so the next-day mark above the figures shows whole. */
 .scheduler-bar__when { flex: none; overflow: visible; }
 /* Running late back: the expected return, or the time past the plan, amber,
@@ -4889,18 +4880,6 @@ button.scheduler-row-head__num:focus { outline: none; }
 /* So its alert follows the name and tags there, where the first day shows it,
    rather than standing at the trip's far end. */
 .scheduler-page[data-board="compact"] .scheduler-bar__dest > .scheduler-bar__end { margin-inline-start: 0; }
-/* Its times stand on a line of their own over the drivers, under the
-   destination, the drivers row wrapping to hold them. */
-.scheduler-page[data-board="compact"] .scheduler-bar > .scheduler-bar__drivers {
-  flex-wrap: wrap;
-  align-content: flex-start;
-  row-gap: 0;
-  block-size: calc(2 * var(--scheduler-row-h));
-}
-.scheduler-page[data-board="compact"] .scheduler-bar__drivers > :is(.scheduler-bar__at, .scheduler-road__times) {
-  order: -1;
-  flex-basis: 100%;
-}
 /* A BUS'S SHEET, data.js's, across the foot of the screen as a trip's card
    is: at most 60% of the screen and scrolling inside, over the home bar's
    inset, on the page's raised surface. It holds a copy of the bus number's

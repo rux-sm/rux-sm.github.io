@@ -119,7 +119,7 @@
     tag.title = said;
     tag.setAttribute('role', 'img');
     tag.setAttribute('aria-label', said);
-    if (icon) tag.append(svgUse(icon, '12', '0 0 12 12'));
+    if (icon) tag.append(svgUse(icon, '16', '0 0 16 16'));
     if (words) tag.append(el('span', 'scheduler-bar__tag-word', words));
     return tag;
   };
@@ -222,7 +222,6 @@
     if (min < 525600) return `${Math.floor(min / 1440)}d`;
     return `${Math.floor(min / 525600)}y`;
   };
-  const ageMark = at => el('span', 'scheduler-bar__age', at ? ageWords(at) : 'No updates');
   /* WHAT IS A PROBLEM ON THE BOARD: what can make the trip go wrong -- a bus
      that does not fit, more passengers than seats, a seat with no driver
      inside fourteen days of departure, a driver who said no, must be told of
@@ -650,26 +649,22 @@
     const closed = cancelled ? cancelledTag() : alert ? null : closeMarks(window.SchedulerCloseOut.report(trip));
     const destName = el('span', null, placeName(trip.destination) || 'No destination');
     const legs = window.SchedulerWeek.legsOf(trip).length;
-    /* Updates' chat mark, which the update row leads. On a compact board,
-       which has no update row, the same mark stands in a pill before the times at
-       the drivers row's end, on every bar, since it is also how an update is
-       added, its glyph 12px as the leg's tags' are, and after it the newest
-       update's age, the row's own words for it; app.css shows one of the two. */
+    /* Updates' chat mark, a pill at the drivers row's end on every bar: the
+       newest update's age beside the glyph, which is also how an update is
+       added, 16px as the leg's tags' are. The update's words are its tip. */
     const latest = updatesOf(trip)[0] ?? null;
     const chatSaid = `Updates: ${latest ? `${updateStamp(latest)}. ${latest.body}` : 'No updates yet'}`;
-    const chatMark = (cls, size, words) => {
-      const chat = el('button', cls);
-      chat.type = 'button';
-      // A cancelled trip's card does not open: its editor has what it says.
-      if (!cancelled) chat.dataset.cardOpener = '';
-      chat.setAttribute('aria-expanded', 'false');
-      chat.setAttribute('aria-label', chatSaid);
-      chat.append(svgUse('#m-chat', size, '0 0 32 32'));
-      if (words) chat.append(el('span', 'scheduler-bar__tag-word', words));
-      return chat;
-    };
+    const chat = el('button', 'rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__chat scheduler-bar__chat--tag');
+    chat.type = 'button';
+    // A cancelled trip's card does not open: its editor has what it says.
+    if (!cancelled) chat.dataset.cardOpener = '';
+    chat.setAttribute('aria-expanded', 'false');
+    chat.setAttribute('aria-label', chatSaid);
+    chat.title = chatSaid;
+    chat.append(svgUse('#m-chat', '16', '0 0 32 32'));
+    if (latest) chat.append(el('span', 'scheduler-bar__tag-word', ageWords(latest.created_at)));
 
-    /* THE TIMES, at the drivers row's end: out and back in the short
+    /* THE TIMES, on a line of their own over the drivers: out and back in the short
        form, "2:10p–12:30a", on every bar, so bars read alike and line up
        down a day: a whole hour without its :00, an en dash with no spaces,
        and one a or p where both times are in the same half of the day and
@@ -737,17 +732,6 @@
     if (booker) booker.title = [contact.name, showPhone(contact.phone)].filter(Boolean).join(' · ');
     addRow(bar, 'scheduler-bar__client', runOf(clientName, group, booker));
 
-    // The update and crew share a footer.
-    // The update's words have no hover label: Updates, which the chat mark opens, has them whole.
-    const news = el('span', null, latest?.body ?? '');
-    const age = ageMark(latest?.created_at);
-    const updateRow = el('div', 'scheduler-bar__row scheduler-bar__update');
-    /* A chat mark leads the row, in the column the crew's marks stand in
-       below it, and is the button that opens Updates, as the alert tag
-       opens Alerts. The rest of the row is the trip's, so a press there
-       selects it. */
-    updateRow.appendChild(runOf(chatMark('scheduler-bar__lead scheduler-bar__chat', '16'), age, news));
-    bar.appendChild(updateRow);
     const road = bar.dataset.busId ? window.SchedulerRoad.span(leg) : null;
     if (road) [bar.dataset.roadFrom, bar.dataset.roadTo] = road;
     // The two times the time row draws, for the live card's tooltip and its way back to the yard.
@@ -773,12 +757,11 @@
     bar.dataset.drivers = crew.filter(c => c.driverId != null).map(c => c.driverId).join(' ');
     // An empty seat, which app.css outlines while a driver is carried.
     if (crew.some(c => c.needed)) bar.dataset.wantsCrew = 'true';
-    /* THE DRIVERS ROW: whoever drives it, then at the row's end Updates'
-       pill on a compact board, which has no update row, and last, at the bar's right edge,
-       the times. */
+    /* THE DRIVERS ROW, the bar's footer: the times on a line of their own,
+       then whoever drives it, and at the row's end Updates' pill, which is
+       how an update is added and opens the card at them. */
     const end = el('span', 'scheduler-bar__end');
-    end.append(chatMark('rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__chat scheduler-bar__chat--tag', '12',
-      latest ? ageWords(latest.created_at) : null));
+    end.append(chat);
     addRow(bar, 'scheduler-bar__drivers', crewBox, end, times);
 
     bar.setAttribute('aria-label', [

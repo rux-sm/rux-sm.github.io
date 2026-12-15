@@ -32,7 +32,7 @@
   const {
     setRequirementList, requirementLabel, requirementIcon, editableNeeds, isVehicleNeed,
     needIds, requirementsOf, shortfall, wrongType, seatsTotal, overSeats,
-    ROLES, DRIVER_STATUSES, statusKey, statusMap, activeRolesOf, isCovered, partnerDriverOf, ridersOf, alsoOnOf, busesOfRow, crewOf, tripContact, dayContactsOf, dayOfContact,
+    ALERT_ICON, ROLES, DRIVER_STATUSES, statusKey, statusMap, activeRolesOf, isCovered, partnerDriverOf, ridersOf, alsoOnOf, busesOfRow, crewOf, tripContact, dayContactsOf, dayOfContact,
   } = window.SchedulerLegFacts;
 
   /* A SAVED TRIP IS READ THROUGH trip-shape.js: its legs, each leg's routes,
@@ -16771,7 +16771,7 @@
 
   // The red alert a lapsed card wears in the menu, coloured as a declined status.
   function lapseIcon() {
-    const svg = svgUse('#i-warning--filled', '16', '0 0 32 32');
+    const svg = svgUse(ALERT_ICON.error, '16', '0 0 32 32');
     svg.setAttribute('class', 'rux--icon-indicator--failed scheduler-status-icon');
     return svg;
   }

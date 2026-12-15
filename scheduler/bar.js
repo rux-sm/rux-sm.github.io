@@ -43,7 +43,7 @@
 
   const {
     REQUIREMENTS, requirementLabel, requirementIcon, shortfall, needsFor, wrongType, seatsOf, overSeats,
-    activeRolesOf, crewOf, isCovered, isSelfDrive, tripContact, dayOfContact, DRIVER_STATUSES,
+    activeRolesOf, crewOf, isCovered, isSelfDrive, tripContact, dayOfContact, DRIVER_STATUSES, ALERT_ICON,
   } = window.SchedulerLegFacts;
   const { tripColorOf, standardHueOf, hueFor } = window.SchedulerWeek;
   const { waitsOf, updatesOf, asks: asksFollowUp, WORDS: WAIT_WORDS } = window.SchedulerFollowUp;
@@ -212,9 +212,9 @@
   };
 
   /* THE ALERT TAG, at the end of the destination row: a Carbon small tag
-     with the status icon and how many problems the trip has, the red
-     circle with an exclamation mark for an error, as a bus that does not
-     fit is, and Carbon's Warning triangle for the rest, the problems'
+     with the status icon and how many problems the trip has, leg-facts.js's
+     ALERT_ICON: Carbon's slashed error circle for an error, as a bus that
+     does not fit is, and its warning circle for the rest, the problems'
      words in its accessible name and the Alerts tip it opens, with no hover
      label to repeat them. It stands in the same place on every bar, and a
      bar with no problem has none. A press on it opens the trip's Alerts tip,
@@ -222,20 +222,17 @@
      count it was drawn with on `data-tone`, `data-words` and `data-count`,
      which a live warning, road-bar.js's, adds to with `alertTo` and leaves
      again once it has gone. */
-  // Round marks, which sit in the pill as the triangle does not: Carbon's error circle, slashed, for red; its warning circle for amber.
-  const ALERT_ICON = { error: '#i-error--filled', warning: '#i-warning--filled' };
   const alertTo = (m, tone, words, count) => {
     m.classList.remove('scheduler-bar__alert--error', 'scheduler-bar__alert--warning');
     m.classList.add(`scheduler-bar__alert--${tone}`);
     m.querySelector('use')?.setAttribute('href', ALERT_ICON[tone]);
-    m.querySelector('.scheduler-bar__alert-count').textContent = String(count);
     m.setAttribute('aria-label', `Alerts: ${words}`);
   };
   const alertMark = (tone, words, count) => {
     const m = el('button', 'rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__alert');
     m.type = 'button';
     m.setAttribute('aria-expanded', 'false');
-    m.append(svgUse(ALERT_ICON[tone ?? 'warning'], '16', '0 0 32 32'), el('span', 'scheduler-bar__alert-count'));
+    m.append(svgUse(ALERT_ICON[tone ?? 'warning'], '16', '0 0 32 32'));
     m.dataset.cardOpener = '';
     if (tone) { m.dataset.tone = tone; m.dataset.words = words; m.dataset.count = String(count); }
     alertTo(m, tone ?? 'warning', words, count ?? 0);
@@ -273,7 +270,7 @@
       w.setAttribute('role', 'img');
       w.setAttribute('aria-label', WORDS.balance);
       w.title = WORDS.balance;
-      w.append(svgUse('#i-warning--alt--filled', '16', '0 0 32 32'));
+      w.append(svgUse(ALERT_ICON.warning, '16', '0 0 32 32'));
       marks.push(w);
     }
     if (report.invoice || report.asks.length) {

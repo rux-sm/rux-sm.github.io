@@ -643,10 +643,8 @@ button.scheduler-row-head__num::after {
 /* A TIP IS THE INVERSE SURFACE, so a status mark in it takes Carbon's
    inverse support colours, as its route marks do, where the page's status
    colours, tuned for the page, fell under 3 to 1 on it in every theme. The
-   not-sent grey is the tip's own ink, faded, and the warning triangle takes
-   an edge of its yellow halfway to that ink, Carbon's outline for yellow on
-   a light surface, which a dark tip shows only faintly. The docked sheet's
-   card is not inverse, and keeps the page's below. */
+   not-sent grey is the tip's own ink, faded. The docked sheet's card is
+   not inverse, and keeps the page's below. */
 .scheduler-tip {
   --rux-status-green: var(--rux-support-success-inverse);
   --rux-status-red: var(--rux-support-error-inverse);
@@ -663,10 +661,6 @@ button.scheduler-row-head__num::after {
      tip's ink, as Paid's green is taken, since the red alone is a mark's
      colour and under 4.5 to 1 on the tip in the light themes. */
   --scheduler-late: color-mix(in oklab, var(--rux-support-error-inverse) 70%, var(--rux-text-inverse));
-}
-.scheduler-tip svg:has(> use[href="#i-warning--alt--filled"]) {
-  fill: color-mix(in srgb, var(--rux-support-warning-inverse) 50%, var(--rux-icon-inverse));
-  --rux-icon-path-2: var(--rux-support-warning-inverse);
 }
 .scheduler-tip__head {
   display: flex;
@@ -1107,8 +1101,8 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="1"] :is(.scheduler-row-head__partner, .scheduler-row-head__open:not([hidden])) { display: none; }
 /* WHILE THE BUS HAS A MARK, ITS ALERT ENDS THE NUMBER'S LINE, at least 8px
    after the number, as a bar's alert ends its destination's line and a
-   driver's icon their tile's: the warning triangle in amber, or the error
-   circle in red where a mark is red, so one mark means one thing on the
+   driver's icon their tile's: the warning circle in amber, or the slashed
+   error circle in red where a mark is red, so one mark means one thing on the
    board. The marks themselves are not drawn on the tile but stay for a
    screen reader, each with its words, and the tip says them all. */
 .scheduler-row-head__alert { display: none; }
@@ -1810,7 +1804,7 @@ button.scheduler-row-head__num:focus { outline: none; }
 /* A TRIP THAT IS BACK'S MARKS, bar.js's `closeMarks`, stand where an alert
    would, 4px apart: Paid in the green Carbon gives a green tag's words,
    4.5 to 1 or more on Layer 02 in every theme, and in a tip the
-   green `.scheduler-tip` mixes for its surface; the warning triangle as the
+   green `.scheduler-tip` mixes for its surface; the warning circle as the
    alert draws it; and the close-out button, the invoice's number in the
    link's stronger step, `link-primary-hover`, 4.5 to 1 or more on Layer 02
    in every theme where plain `link-primary` is 3.3 in g90, at the label
@@ -2823,48 +2817,39 @@ button.scheduler-row-head__num:focus { outline: none; }
   .scheduler-bar-shortcuts[data-pop] { animation: scheduler-card-fade 110ms cubic-bezier(0.2, 0, 0.38, 0.9) both; }
 }
 
-/* THE ALERT TAG, at the destination row's end, so it is read with the
-   trip's name and stays put whatever rows the view menu turns off: a leg's
-   tag, its icon and its count, that opens the Alerts tip, on the leg's
-   tags' fill, since a red tag would vanish on a red trip; the icon says the
-   tone, the error's in the driver status red and the warning's in the
-   footer's yellow, above. It stops at the
-   end of the trip's first day, however many days the bar runs, so down a
-   week the tags line up; the row itself is not narrowed, so the name still
-   gives way across the whole bar. Its fill deepens under the pointer, open
-   or focused, as a pressed mark's does. Its count is a Carbon tag's
-   label-01, regular as the leg's tags' words are, not the row's semibold. */
+/* THE ALERT, at the destination row's end, so it is read with the trip's
+   name and stays put whatever rows the view menu turns off: the trip's
+   worst alert as the board's alert rule draws it where there is no line
+   for its words, the 16px icon alone, as a bus or driver tile's is, that
+   opens the Alerts tip. It stands in a 1px ring of the leg's tags' fill,
+   the 18px line's round, since a red icon would vanish on a red trip; the
+   icon says the tone, the error's in the driver status red and the
+   warning's in the footer's yellow, above. It stops at the end of the
+   trip's first day, however many days the bar runs, so down a week the
+   alerts line up; the row itself is not narrowed, so the name still gives
+   way across the whole bar. Its ring deepens under the pointer, open or
+   focused, as a pressed mark's does. */
 .scheduler-bar .scheduler-bar__alert {
   --scheduler-mark-fill: color-mix(in srgb, var(--scheduler-ink-strong) 32%, transparent);
   flex: none;
   align-self: center;
   box-sizing: border-box;
-  block-size: var(--rux-layout-size-height-sm);
-  /* The round mark sits concentric with the pill's start: as far from its edge as from its top and foot.
-     The count's figures stand about 5px clear of the rounded end, as they do of the top and foot.
-     Starting the row, not centring it, keeps the width's rounding off the mark's side. */
-  justify-content: flex-start;
-  padding-inline: calc((var(--rux-layout-size-height-sm) - 16px) / 2) 5px;
-  border-radius: 1rem;
+  inline-size: var(--scheduler-row-h);
+  block-size: var(--scheduler-row-h);
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
   background-color: color-mix(in srgb, var(--scheduler-ink-strong) 20%, transparent);
   color: var(--scheduler-ink-strong);
-  font: inherit;
-  font-size: var(--rux-label-01-font-size);
-  font-weight: var(--rux-label-01-font-weight);
-  line-height: var(--rux-label-01-line-height);
-  letter-spacing: var(--rux-label-01-letter-spacing);
 }
-@supports (inline-size: calc-size(max-content, round(up, size, 1px))) {
-  .scheduler-bar .scheduler-bar__alert { inline-size: calc-size(max-content, round(up, size, 1px)); }
-}
-/* THE CHAT PILL, on the destination row while the update row is off: the
-   alert tag's pill and fill round the chat glyph at 12px, the leg's tags'
+/* THE CHAT PILL, on the destination row while the update row is off: a
+   pill in the alert's ring's fill round the chat glyph at 12px, the leg's tags'
    icon size, since an outline glyph at 16px would touch the pill's edge,
    then the newest update's age as the update row says it, 2px after it;
    8px before the alert. The glyph sits concentric with the pill's start,
    so with no update the pill is a circle its height round the glyph, and
-   the age stands 5px clear of the rounded end, as the alert's count does,
-   in the same regular label-01. */
+   the age stands 5px clear of the rounded end, in a Carbon tag's regular
+   label-01. */
 .scheduler-bar .scheduler-bar__chat--tag {
   --scheduler-mark-fill: color-mix(in srgb, var(--scheduler-ink-strong) 32%, transparent);
   box-sizing: border-box;
@@ -5624,7 +5609,7 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-sheet__edit { display: flex; inline-size: calc(100% - 2 * var(--rux-spacing-05)); max-inline-size: none; margin: var(--rux-spacing-05) var(--rux-spacing-05) 0; }
 /* The route, Route's, stands in the rest's place, on the page's raised
    surface and in its inks rather than the floating tip's inverse ones, so
-   its marks keep the page's status colours and plain warning triangle. */
+   its marks keep the page's status colours. */
 .scheduler-sheet__rest > .scheduler-tip--card {
   background: var(--rux-layer-01);
   color: var(--rux-text-primary);
@@ -5636,10 +5621,6 @@ button.scheduler-row-head__num:focus { outline: none; }
   --rux-status-blue: inherit;
   --rux-status-yellow: inherit;
   --rux-status-gray: inherit;
-}
-.scheduler-sheet__rest > .scheduler-tip--card svg:has(> use[href="#i-warning--alt--filled"]) {
-  fill: currentColor;
-  --rux-icon-path-2: initial;
 }
 .scheduler-sheet__rest > .scheduler-tip--card .scheduler-route__judged > svg { color: var(--rux-support-success); }
 .scheduler-sheet__rest > .scheduler-tip--card .scheduler-route__bus { color: var(--rux-support-info); }

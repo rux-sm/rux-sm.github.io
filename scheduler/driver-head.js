@@ -23,9 +23,10 @@
      with its week shut, and with the week open, where the tile is one line
      level with its days, keeps the time alone and the mark's icon at the
      line's end, since the days show time off.
-   - The driver's most urgent mark, the warning triangle for an amber one
-     and the error circle for a red one, the two every trip bar and bus
-     tile wear, its colour on the icon alone:
+   - The driver's most urgent mark, leg-facts.js's ALERT_ICON, Carbon's
+     warning circle for an amber one and its error circle, slashed, for a
+     red one, the two every trip bar and bus tile wear, its colour on the
+     icon alone:
        rules   Samsara keeping them to hours rules that are not a
                passenger carrier's, red
        papers  the licence or medical card running out within WARN_DAYS,
@@ -57,6 +58,8 @@
    ========================================================================== */
 (() => {
   'use strict';
+  // Every alert's icon, the shared pair.
+  const { ALERT_ICON } = window.SchedulerLegFacts;
 
   const RoadBar = window.SchedulerRoadBar;
   const { LOW, DRIVE, HOUR, hours } = RoadBar;
@@ -68,10 +71,10 @@
      the marks of their papers and legs; each one's `short` is its few words
      on the tile's status line, another bus's its own. */
   const NOW_MARKS = {
-    unlogged: { kind: 'unlogged', tone: 'warning', icon: '#i-warning--alt--filled', short: 'Logged out' },
-    away: { kind: 'away', tone: 'error', icon: '#i-warning--filled' },
-    over: { kind: 'over', tone: 'error', icon: '#i-warning--filled', short: 'Over hours' },
-    out: { kind: 'out', tone: 'error', icon: '#i-warning--filled', short: 'Out of hours' },
+    unlogged: { kind: 'unlogged', tone: 'warning', icon: ALERT_ICON.warning, short: 'Logged out' },
+    away: { kind: 'away', tone: 'error', icon: ALERT_ICON.error },
+    over: { kind: 'over', tone: 'error', icon: ALERT_ICON.error, short: 'Over hours' },
+    out: { kind: 'out', tone: 'error', icon: ALERT_ICON.error, short: 'Out of hours' },
   };
 
   const el = (tag, cls, text) => {
@@ -141,7 +144,7 @@
        gives for them wrong; the fix is the driver's settings in Samsara. */
     const rules = live?.rules ?? [];
     if (rules.length && !rules.every(r => /passenger/i.test(r))) {
-      marks.push({ kind: 'rules', tone: 'error', icon: '#i-warning--filled', words: `Samsara keeps them to ${rules.join('; ')}, not a bus driver's hours rules`, short: 'Wrong rules' });
+      marks.push({ kind: 'rules', tone: 'error', icon: ALERT_ICON.error, words: `Samsara keeps them to ${rules.join('; ')}, not a bus driver's hours rules`, short: 'Wrong rules' });
     }
     for (const [field, word, brief] of PAPERS) {
       const when = dayOf(driver?.[field]);
@@ -152,14 +155,14 @@
       const words = n < 0 ? `${word} expired ${plural(-n, 'day')} ago`
         : n === 0 ? `${word} expires today` : `${word} expires in ${plural(n, 'day')}`;
       const short = n < 0 ? `${brief} expired` : n === 0 ? `${brief} today` : `${brief} ${n}d`;
-      marks.push({ kind: 'papers', tone: n < 0 ? 'error' : 'warning', icon: n < 0 ? '#i-warning--filled' : '#i-warning--alt--filled', words, short });
+      marks.push({ kind: 'papers', tone: n < 0 ? 'error' : 'warning', icon: ALERT_ICON[n < 0 ? 'error' : 'warning'], words, short });
     }
     const of = kind => alerts.filter(a => a.kind === kind);
     const legs = list => list.map(a => [a.trip?.destination || a.trip?.trip_ref || 'A trip', a.legName].filter(Boolean).join(', ')).join('; ');
     const tell = of('tell');
-    if (tell.length) marks.push({ kind: 'tell', tone: 'warning', icon: '#i-warning--alt--filled', words: `Tell of a change: ${legs(tell)}`, short: 'Tell of change' });
+    if (tell.length) marks.push({ kind: 'tell', tone: 'warning', icon: ALERT_ICON.warning, words: `Tell of a change: ${legs(tell)}`, short: 'Tell of change' });
     const unsent = of('unsent');
-    if (unsent.length) marks.push({ kind: 'unsent', tone: 'warning', icon: '#i-warning--alt--filled', words: `Not sent: ${legs(unsent)}`, short: 'Not sent' });
+    if (unsent.length) marks.push({ kind: 'unsent', tone: 'warning', icon: ALERT_ICON.warning, words: `Not sent: ${legs(unsent)}`, short: 'Not sent' });
     return marks.sort((a, b) => (a.tone === b.tone ? 0 : a.tone === 'error' ? -1 : 1));
   }
 

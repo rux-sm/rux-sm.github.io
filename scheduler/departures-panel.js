@@ -685,7 +685,7 @@
     }
     const what = el('span', 'scheduler-to-do__what scheduler-departures__place', placeName(page.trip.destination));
     const left = el('span', 'scheduler-departures__left');
-    left.append(svgUse(page.left ? '#i-warning--alt--filled' : MARKS.done));
+    left.append(svgUse(page.left ? Facts.ALERT_ICON.warning : MARKS.done));
     if (page.left) left.append(el('span', 'rux--visually-hidden', 'Left to prep: '), `${page.left}`);
     else left.append(el('span', 'rux--visually-hidden', 'Ready'));
     const whom = el('span', 'scheduler-departures__for', page.trip.customer || 'No customer');

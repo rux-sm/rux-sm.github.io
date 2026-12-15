@@ -363,6 +363,10 @@ const window = {};
     { role: 'relief-start', label: 'Relief start', icon: '#m-swap_horiz-fill', box: '0 0 32 32' },
     { role: 'relief-end', label: 'Relief end', icon: '#m-swap_horiz-fill', box: '0 0 32 32' },
   ];
+  /* THE ALERT ICONS, every alert's on every page, Carbon's notification
+     pair, both round: its warning circle for amber and its error circle,
+     slashed, for red, as docs/board-layout.md's alert rule has them. */
+  const ALERT_ICON = { warning: '#i-warning--filled', error: '#i-error--filled' };
   /* Stored driver states use Carbon's status icons, each the glyph Carbon's
      icon indicator draws for its kind, so Confirmed is succeeded's solid
      check. Display urgency for an
@@ -373,7 +377,7 @@ const window = {};
      Declined; Carbon's grey Pending is a hold for want of resources. */
   const DRIVER_STATUSES = [
     { value: 'off', label: 'Not sent', tone: 'off', icon: '#i-circle-dash', indicator: 'rux--icon-indicator--not-started' },
-    { value: 'pending-assignment', label: 'Pending assignment', tone: 'warning', icon: '#i-warning--alt--filled', indicator: 'rux--icon-indicator--caution-minor' },
+    { value: 'pending-assignment', label: 'Pending assignment', tone: 'warning', icon: ALERT_ICON.warning, indicator: 'rux--icon-indicator--caution-minor' },
     { value: 'pending-response', label: 'Pending response', tone: 'normal', icon: '#i-in-progress', indicator: 'rux--icon-indicator--in-progress' },
     { value: 'confirmed', label: 'Confirmed', tone: 'success', icon: '#i-checkmark--filled', indicator: 'rux--icon-indicator--succeeded' },
     { value: 'declined', label: 'Declined', tone: 'error', icon: '#i-error--filled', indicator: 'rux--icon-indicator--failed' },
@@ -742,7 +746,7 @@ const window = {};
   window.SchedulerLegFacts = {
     REQUIREMENTS, setRequirementList, requirementLabel, requirementIcon, editableNeeds, isVehicleNeed,
     needIds, requirementsOf, shortfall, needsFor, wrongType, seatsTotal, seatsOf, overSeats,
-    ROLES, DRIVER_STATUSES, statusKey, statusMap, activeRolesOf, isCovered, isSelfDrive, partnerDriverOf, alsoOnOf, ridersOf, busesOfRow, crewOf, tripContact, dayContactsOf, dayOfContact, factsOf,
+    ALERT_ICON, ROLES, DRIVER_STATUSES, statusKey, statusMap, activeRolesOf, isCovered, isSelfDrive, partnerDriverOf, alsoOnOf, ridersOf, busesOfRow, crewOf, tripContact, dayContactsOf, dayOfContact, factsOf,
     setDriverForms, readDriverForms, readPartners, readBasics, formKindsOf, driverFormsOf, formCopiesOf, readFormCopies,
   };
 })();

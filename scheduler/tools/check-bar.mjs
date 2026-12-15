@@ -244,7 +244,7 @@ const useOf = m => m ? [...m.walk()].find(n => n.tagName === 'USE')?.getAttribut
 const icon = c => useOf(c.querySelector('.scheduler-crew__mark'));
 expect('each driver state uses its Carbon icon and tone',
   drawn('crew', 'Each status').map(b => { const c = b.querySelector('.scheduler-crew'); return [c.querySelector('.scheduler-crew__mark').classes().find(x => /--(off|error|major|warning|normal|success)$/.test(x))?.split('--')[1], icon(c), c.classList.contains('scheduler-crew--declined')]; }),
-  [['off', '#i-circle-dash', false], ['warning', '#i-warning--alt--filled', false], ['normal', '#i-in-progress', false],
+  [['off', '#i-circle-dash', false], ['warning', '#i-warning--filled', false], ['normal', '#i-in-progress', false],
     ['success', '#i-checkmark--filled', false], ['success', '#i-checkmark--filled', false], ['error', '#i-error--filled', true]]);
 const [relief] = drawn('crew', 'Co-driver and relief');
 expect('every seat wears its answer before its name, and a relief the swap arrow after it',
@@ -344,13 +344,13 @@ expect('same section toggles closed, another switches, and closed cards open',
   [false, true, true]);
 expect('trip groups do not swallow their child button semantics',
   [holder.getAttribute('role'), holder.getAttribute('aria-current')], ['group', 'false']);
-expect('the alert tag is its icon and the count of problems, named for the exact problem list, with no hover label',
+expect('the alert is its icon alone, keeping the count of problems, named for the exact problem list, with no hover label',
   alerts.map(n => {
     const badge = drawn('alerts', n)[0].querySelector('.scheduler-bar__alert');
-    return badge ? [badge.textContent, badge.getAttribute('aria-label'), badge.title] : ['', '', ''];
+    return badge ? [badge.textContent, badge.querySelectorAll('svg').length, badge.dataset.count, badge.getAttribute('aria-label'), badge.title] : ['', 0, '', '', ''];
   }), alerts.map(n => {
     const problems = factsByBar.get(drawn('alerts', n)[0]).problems;
-    return problems.length ? [String(problems.length), `Alerts: ${problems.map(a=>a.words).join(' · ')}`, ''] : ['', '', ''];
+    return problems.length ? ['', 1, String(problems.length), `Alerts: ${problems.map(a=>a.words).join(' · ')}`, ''] : ['', 0, '', '', ''];
   }));
 
 expect('a bar being saved says so', drawn('handled', 'Saving').map(b => b.classList.contains('scheduler-bar--saving')), [true]);
@@ -817,19 +817,19 @@ expect('a mark\'s few words stand for the duty, a red one\'s with no time: out o
     tripTile({ duty: 'driving', left_ms: 5 * H }, { away: '133' }, { id: 'd2', name: 'Ana Ruiz', license_exp: dayIn(5) }),
     tripTile({ duty: 'driving', left_ms: 0, over_ms: 25 * 60e3 }, true), tripTile({ duty: 'off', left_ms: 8 * H, rules: ['US Interstate Property, USA 70 hour / 8 day'] }, false),
     tripCell.querySelector('.scheduler-avail__status').dataset.duty],
-  [['#i-warning--filled', 'Out of hours', null, null, true], ['#i-warning--filled', 'In bus 133', null, null, true],
-    ['#i-warning--filled', 'Medical expired', null, null, false], true,
-    ['#i-warning--alt--filled', 'Licence 5d', '5h', 'normal', true], ['#i-warning--filled', 'In bus 133', null, null, true],
-    ['#i-warning--filled', 'Over hours', null, null, true], ['#i-warning--filled', 'Wrong rules', null, null, false], 'alert']);
+  [['#i-error--filled', 'Out of hours', null, null, true], ['#i-error--filled', 'In bus 133', null, null, true],
+    ['#i-error--filled', 'Medical expired', null, null, false], true,
+    ['#i-warning--filled', 'Licence 5d', '5h', 'normal', true], ['#i-error--filled', 'In bus 133', null, null, true],
+    ['#i-error--filled', 'Over hours', null, null, true], ['#i-error--filled', 'Wrong rules', null, null, false], 'alert']);
 expect('off the job an amber mark is the tile\'s words, with no time unless the time is low; each mark has its few words',
   [tripTile({ duty: 'off', left_ms: 10 * H }, false, { id: 'd2', name: 'Ana Ruiz', license_exp: dayIn(20) }),
     tripTile({ duty: 'off', left_ms: 1.5 * H }, false, { id: 'd2', name: 'Ana Ruiz', med_card_expiry: dayIn(0) }),
     DriverHead.marksOf({ license_exp: dayIn(-1) }, [{ kind: 'unsent', trip: { destination: 'McAllen' } }, { kind: 'tell', trip: { destination: 'Austin' } }], null, today).map(m => m.short)],
-  [['#i-warning--alt--filled', 'Licence 20d', null, null, false], ['#i-warning--alt--filled', 'Medical today', '1h', 'warning', false],
+  [['#i-warning--filled', 'Licence 20d', null, null, false], ['#i-warning--filled', 'Medical today', '1h', 'warning', false],
     ['Licence expired', 'Tell of change', 'Not sent']]);
 expect('Logged out on a trip, with the amber mark, and nothing off one; nothing before Samsara answers',
   [tripTile({ duty: null, left_ms: 4 * H }, false), tripTile({ duty: null, left_ms: 4 * H }, true), tripTile(null, true)],
-  [[null, null, null, null, false], ['#i-warning--alt--filled', 'Logged out', null, null, true], [null, null, null, null, true]]);
+  [[null, null, null, null, false], ['#i-warning--filled', 'Logged out', null, null, true], [null, null, null, null, true]]);
 // Time off under way is the status on no trip, and a trip under way keeps its own.
 const offNow = { start_date: dayIn(-1), end_date: dayIn(2), reason: 'personal' };
 expect('a driver on time off today says until when on the dimmed tile and in full on its label; on a trip under way the duty stands, undimmed',

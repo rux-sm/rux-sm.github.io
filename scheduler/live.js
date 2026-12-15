@@ -259,7 +259,7 @@
 
   // ── the panel ───────────────────────────────────────────────────────────
   // A warning as a line of its tile: its sign in its colour, its title and its few words.
-  const ALERT_ICON = { error: '#i-warning--filled', warning: '#i-warning--alt--filled' };
+  const { ALERT_ICON } = window.SchedulerLegFacts;
   function warningLine(w) {
     const line = el('span', `scheduler-live__line scheduler-live__warning scheduler-live__warning--${w.tone}`);
     line.append(window.SchedulerPair.svgUse(ALERT_ICON[w.tone], '16', '0 0 32 32'), el('span', 'scheduler-live__warning-words', `${w.title} · ${w.detail}`));

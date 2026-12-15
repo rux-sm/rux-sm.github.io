@@ -45,6 +45,8 @@
    ========================================================================== */
 (() => {
   'use strict';
+  // Every alert's icon, the shared pair; needs leg-facts.js loaded first.
+  const { ALERT_ICON } = window.SchedulerLegFacts;
 
   const SVG = 'http://www.w3.org/2000/svg';
   const el = (tag, cls, text) => {
@@ -123,8 +125,8 @@
     const late = (live?.due ?? []).filter(d => d.status === 'overdue');
     return late.length ? { tone: 'warning', word: late.map(d => `${d.title}: ${d.words.toLowerCase()}`).join('. ') } : null;
   }
-  const lampOf = live => (live?.fault === 'stop' ? { tone: 'error', icon: '#i-warning--filled', word: 'Engine stop lamp on' }
-    : live?.fault === 'check' ? { tone: 'warning', icon: '#i-warning--alt--filled', word: 'Engine warning lamp on' } : null);
+  const lampOf = live => (live?.fault === 'stop' ? { tone: 'error', icon: ALERT_ICON.error, word: 'Engine stop lamp on' }
+    : live?.fault === 'check' ? { tone: 'warning', icon: ALERT_ICON.warning, word: 'Engine warning lamp on' } : null);
 
   // The state: its reading over its unit, mph or how long, or beside it on
   // one row, in the primary ink while the engine runs, green moving, amber
@@ -227,13 +229,13 @@
     const marks = [];
     if (papers.length) {
       const error = papers.some(p => p.tone === 'error');
-      marks.push(['scheduler-row-head__papers', error ? 'error' : 'warning', error ? '#i-warning--filled' : '#i-warning--alt--filled',
+      marks.push(['scheduler-row-head__papers', error ? 'error' : 'warning', ALERT_ICON[error ? 'error' : 'warning'],
         papers.map(p => p.words).join('. ')]);
     }
     if (lamp) marks.push(['scheduler-row-head__lamp', lamp.tone, '#m-car_repair-fill', [lamp.word, ...(live?.faults ?? [])].join('. ')]);
-    if (unsafe) marks.push(['scheduler-row-head__unsafe', unsafe.tone, '#i-warning--filled', unsafe.word]);
+    if (unsafe) marks.push(['scheduler-row-head__unsafe', unsafe.tone, ALERT_ICON.error, unsafe.word]);
     if (def === 'low' || def === 'critical') marks.push(['scheduler-row-head__def', def === 'critical' ? 'error' : 'warning',
-      def === 'critical' ? '#i-warning--filled' : '#i-warning--alt--filled', `DEF ${live.def}%, ${def}`]);
+      def === 'critical' ? ALERT_ICON.error : ALERT_ICON.warning, `DEF ${live.def}%, ${def}`]);
     if (!marks.length) {
       if (kit && !kit.childElementCount) kit.remove();
       return;
@@ -320,7 +322,7 @@
       const warnBox = warnings.length ? el('div', 'scheduler-tip__row scheduler-tip__live') : null;
       warnBox?.append(...warnings.map(({ words, tone }) => {
         const said = el('div', `scheduler-tip__lamp scheduler-tip__lamp--${tone}`, words);
-        said.prepend(svgUse(TONE_ICON[tone], '16', '0 0 32 32'));
+        said.prepend(svgUse(ALERT_ICON[tone], '16', '0 0 32 32'));
         return said;
       }));
       // Each fact is its label over a short value, the town a link to the bus on the Live map.
@@ -340,24 +342,21 @@
   }
 
   /* After the number, the one alert every bar and driver tile wears: the
-     warning triangle while the bus has a mark, the error circle while one is
-     red. app.css shows the one the kit's worst mark asks for at the end of
+     warning circle while the bus has a mark, the slashed error circle while
+     one is red. app.css shows the one the kit's worst mark asks for at the end of
      the number's line, and none while there is none; the kit's own marks
      carry the words. */
   function alertEl() {
     const alert = el('span', 'scheduler-row-head__alert');
     alert.setAttribute('aria-hidden', 'true');
-    const warning = svgUse('#i-warning--alt--filled', '16', '0 0 32 32');
+    const warning = svgUse(ALERT_ICON.warning, '16', '0 0 32 32');
     warning.dataset.tone = 'warning';
-    const error = svgUse('#i-warning--filled', '16', '0 0 32 32');
+    const error = svgUse(ALERT_ICON.error, '16', '0 0 32 32');
     error.dataset.tone = 'error';
     alert.append(warning, error);
     return alert;
   }
 
-
-  // The mark a line leads with: the warning triangle or the error circle, as the tile's alert is.
-  const TONE_ICON = { warning: '#i-warning--alt--filled', error: '#i-warning--filled' };
 
   // A place as its town and state: "4910 East Chase, Baytown, TX, 77521" is "Baytown, TX".
   const townOf = place => {

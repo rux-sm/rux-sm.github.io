@@ -15,8 +15,10 @@ One rule for every alert on the board, after Carbon's status indicator
 pattern and the alarm practice of control rooms, where colour means
 something needs doing:
 
-- **Two levels.** Carbon's error circle in red means it cannot go; its
-  warning triangle in amber means act soon. Information is not an alert.
+- **Two levels, both round,** Carbon's notification pair, `ALERT_ICON`
+  in `scheduler/leg-facts.js`: its error circle, slashed, in red means it
+  cannot go; its warning circle, with its "!", in amber means act soon.
+  Information is not an alert.
 - **One per thing,** its worst, shown once.
 - **Spelled out where there is a line for it:** the 16px icon first, 4px
   before a few words in the line's own grey, at the start of the status
@@ -75,7 +77,7 @@ destination with a solid triangle pointing back, and the bus tiles cover the
 
 | Line | Holds |
 | :--- | :--- |
-| 1 | The destination, and at the end of its first day its alert or how a trip that is back closed, after Updates' chat pill, the alert's 18px pill round a 12px glyph and the newest update's age, 8px before them, while line 5 is off |
+| 1 | The destination, and at the end of its first day its alert or how a trip that is back closed, after Updates' chat pill, a 24px pill round a 12px glyph and the newest update's age, 8px before them, while line 5 is off. The alert is its 16px icon alone in a 1px ring of the leg's tags' fill |
 | 2 | The customer, at 85% of the bar's ink, and at the end of the first day the leg's kind and which leg it is, in the leg's tags at the full ink |
 | 3 | The booking contact, the same |
 | 4 | The times, 12px semibold as every time on the Mac's board is, a pair with its 2px track between them |

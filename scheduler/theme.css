@@ -165,7 +165,7 @@
 }
 /* On a light pane the status yellow reads 1.6 to 1, so the light themes take
    Carbon's yellow 60, red 60 and green 60, each about 5 to 1 on white, for
-   the gauges, the words and every plain mark. A filled warning triangle is
+   the gauges, the words and every plain mark. A filled warning circle is
    not one of them: it keeps the status yellow with its dark mark inside, as
    Carbon draws it in a light theme. */
 [data-theme="white"],

@@ -2934,8 +2934,9 @@ button.scheduler-row-head__num:focus { outline: none; }
   margin-inline-start: max(0px, calc(var(--scheduler-today, 0) * var(--scheduler-live-day) - var(--scheduler-cut-start, 0px)));
 }
 /* THE TIMES at the destination row's end, out and back, "5:56a – 7:19a":
-   the label size in semibold, the figures of one width so they line up down
-   the board, never cut short, the name giving way to them. A live bar's,
+   Carbon's label-01, 12px at its regular weight, so the destination is the
+   bar's one bold word, the figures of one width so they line up down the
+   board, never cut short, the name giving way to them. A live bar's,
    road-bar.js's, stand in the planned times' place while the bus is out. */
 :is(.scheduler-bar__at, .scheduler-road__times) {
   flex: none;
@@ -2943,7 +2944,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   align-items: baseline;
   font-size: var(--rux-label-01-font-size);
   letter-spacing: var(--rux-label-01-letter-spacing);
-  font-weight: var(--rux-heading-compact-01-font-weight);
+  font-weight: var(--rux-label-01-font-weight);
   font-variant-numeric: tabular-nums;
   overflow: visible;
 }

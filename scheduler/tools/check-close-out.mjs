@@ -58,7 +58,8 @@ expect('it asks nothing it does not need: no miles, no pay, no bus or driver',
   asks({ ...done, actual_miles: null, bus_count: 2, trip_assignments: [] }, after), []);
 expect('no invoice', asks({ ...done, invoice_number: null }, after), ['invoice']);
 expect('neither a PO nor a payment', asks({ ...done, trip_payments: [] }, after), ['covered']);
-expect('a payment of part of the price is a payment', asks({ ...done, trip_payments: [{ amount: 400, date: '2026-10-21' }] }, after), []);
+expect('part of the price paid and no PO asks for the balance', asks({ ...done, trip_payments: [{ amount: 400, date: '2026-10-21' }] }, after), ['balance']);
+expect('part paid on a PO asks nothing', asks({ ...done, po_ref: 'PO-1', trip_payments: [{ amount: 400, date: '2026-10-21' }] }, after), []);
 expect('a PO with nothing paid', asks({ ...done, po_ref: 'PO-1', trip_payments: [] }, after), []);
 expect('a trip with no price asks for no PO or payment', asks({ ...done, quoted_price: null, trip_payments: [] }, after), []);
 expect('both at once, in the card\'s order', asks({ ...done, invoice_number: null, trip_payments: [] }, after), ['invoice', 'covered']);
@@ -75,7 +76,7 @@ expect('a bus with no Samsara times is counted and gives none',
   [came.timed, report(done, after).back, report(done, after).timed, report(done, after).buses], [1, null, 0, 1]);
 const money = t => { const r = report(t, after); return [r.paid, r.paidOn, r.po, r.invoice, r.owed, r.asks]; };
 expect('paid in full, on the day its last payment landed, with its invoice', money(done), [true, '2026-10-21', null, '15800', 0, []]);
-expect('a balance owed with no PO', money({ ...done, trip_payments: [{ amount: 400, date: '2026-10-21' }] }), [false, null, null, '15800', 600, []]);
+expect('a balance owed with no PO', money({ ...done, trip_payments: [{ amount: 400, date: '2026-10-21' }] }), [false, null, null, '15800', 600, ['balance']]);
 expect('the invoice is the first row with a number when the column has none',
   money({ ...done, invoice_number: null, invoiced: true, trip_invoices: [{ number: null }, { number: '15801' }] })[3], '15801');
 expect('a PO carries its reference and owes nothing', money({ ...done, po_ref: 'PO-1', trip_payments: [] }), [false, null, 'PO-1', '15800', 0, []]);

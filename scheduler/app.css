@@ -1751,33 +1751,6 @@ button.scheduler-row-head__num:focus { outline: none; }
    from their names. */
 .scheduler-bar { --scheduler-ink-strong: var(--scheduler-strong, oklch(from var(--scheduler-bg) calc((0.59 - l) * 100) 0 0)); }
 .scheduler-bar .scheduler-bar__chat[data-card-opener] { color: var(--scheduler-ink-strong); }
-/* A TRIP THAT IS BACK'S MARKS, bar.js's `closeMarks`, stand where an alert
-   would, 4px apart: Paid in the green Carbon gives a green tag's words,
-   4.5 to 1 or more on Layer 02 in every theme, and in a tip the
-   green `.scheduler-tip` mixes for its surface; the warning circle as the
-   alert draws it; and the close-out button, the invoice's number in the
-   link's stronger step, `link-primary-hover`, 4.5 to 1 or more on Layer 02
-   in every theme where plain `link-primary` is 3.3 in g90, at the label
-   size Paid takes, or Carbon's Incomplete in the status blue, a glyph alone
-   as the alert is. */
-.scheduler-bar__marks { flex: none; display: inline-flex; align-items: center; gap: var(--rux-spacing-02); block-size: var(--scheduler-row-h); overflow: visible; }
-.scheduler-bar__paid {
-  color: var(--scheduler-paid, var(--rux-tag-color-green));
-  font-size: var(--rux-label-01-font-size);
-  font-weight: var(--rux-heading-compact-01-font-weight);
-  letter-spacing: var(--rux-label-01-letter-spacing);
-}
-.scheduler-bar__owed { display: inline-flex; }
-.scheduler-bar__owed > svg { color: var(--scheduler-footer-warning); }
-.scheduler-bar .scheduler-bar__close { display: inline-flex; align-items: center; }
-.scheduler-bar :is(.scheduler-bar__owed, .scheduler-bar__close) > svg { flex: none; inline-size: 16px; block-size: 16px; }
-.scheduler-bar__close > svg { color: var(--rux-status-blue); }
-.scheduler-bar__invoice {
-  color: var(--rux-link-primary-hover);
-  font-size: var(--rux-label-01-font-size);
-  font-weight: var(--rux-heading-compact-01-font-weight);
-  letter-spacing: var(--rux-label-01-letter-spacing);
-}
 /* The footer spans the trip. */
 .scheduler-bar__update, .scheduler-bar__drivers { background: var(--scheduler-footer); color: var(--scheduler-footer-fg); }
 .scheduler-bar__update, .scheduler-bar__drivers {
@@ -1855,9 +1828,6 @@ button.scheduler-row-head__num:focus { outline: none; }
   transition: background-color 70ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 70ms cubic-bezier(0.2, 0, 0.38, 0.9);
   position: relative;
 }
-/* The close-out button that holds the invoice's number is as wide as the
-   number, with the glyph's height, so its fill and focus ring frame it. */
-.scheduler-bar .scheduler-bar__close--invoice { inline-size: auto; padding-inline: var(--rux-spacing-01); }
 /* A MARK TAKES A PRESS ON ITS ROW'S 18px BY 24px, Carbon's smallest target
    across and the row's own height, round the 16px glyph: 4px into the
    bar's inset or the gap either side, where no other mark stands, and never
@@ -1871,10 +1841,10 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-bar > :is(.scheduler-bar__dest, .scheduler-bar__update, .scheduler-bar__drivers),
 .scheduler-bar__update > .scheduler-bar__run,
 .scheduler-bar__drivers > :is(.scheduler-bar__crew, .scheduler-road__who) { overflow: clip; overflow-clip-margin: var(--rux-spacing-03); }
-.scheduler-bar__alert > svg { flex: none; inline-size: 16px; block-size: 16px; }
+:is(.scheduler-bar__alert, .scheduler-bar__close) > svg { flex: none; inline-size: 16px; block-size: 16px; }
 .scheduler-bar__alert--error > svg,
 .scheduler-bar__cancelled > svg { color: var(--rux-status-red); }
-.scheduler-bar__alert--warning > svg { color: var(--scheduler-footer-warning); }
+:is(.scheduler-bar__alert--warning, .scheduler-bar__close[data-tone="warning"]) > svg { color: var(--scheduler-footer-warning); }
 /* The row's first part gives way by app.css's general rule; the icon never
    does, so the words are what a long update cuts. */
 .scheduler-bar__update :is(.scheduler-bar__lead, .scheduler-bar__age) { flex: none; }
@@ -2639,8 +2609,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   .scheduler-bar-shortcuts[data-pop] { animation: scheduler-card-fade 110ms cubic-bezier(0.2, 0, 0.38, 0.9) both; }
 }
 
-/* THE ALERT, at the destination row's end, so it is read with the trip's
-   name and stays put whatever rows the view menu turns off: the trip's
+/* THE ALERT, last at the drivers line's end, which every view keeps: the trip's
    worst alert as the board's alert rule draws it where there is no line
    for its words, the 16px icon alone, as a bus or driver tile's is, that
    opens the Alerts tip. It stands in a 1px ring of the leg's tags' fill,
@@ -2650,8 +2619,9 @@ button.scheduler-row-head__num:focus { outline: none; }
    trip's first day, however many days the bar runs, so down a week the
    alerts line up; the row itself is not narrowed, so the name still gives
    way across the whole bar. Its ring deepens under the pointer, open or
-   focused, as a pressed mark's does. */
-.scheduler-bar .scheduler-bar__alert {
+   focused, as a pressed mark's does. A trip that is back wears its
+   close-out mark, bar.js's `closeMarks`, in the same ring. */
+.scheduler-bar :is(.scheduler-bar__alert, .scheduler-bar__close) {
   --scheduler-mark-fill: color-mix(in srgb, var(--scheduler-ink-strong) 32%, transparent);
   flex: none;
   align-self: center;
@@ -2890,12 +2860,12 @@ button.scheduler-row-head__num:focus { outline: none; }
 /* A light that loops while something waits or runs is a motion Carbon has
    no answer for: it has no duration or curve for a move that never ends,
    so this keeps its own slow, even beat; design/docs/motion.md lists it. */
-.scheduler-bar--road[data-alarm] > .scheduler-bar__dest > .scheduler-bar__alert > svg { animation: scheduler-road-alarm 1.4s linear infinite; }
+.scheduler-bar--road[data-alarm] > .scheduler-bar__drivers > .scheduler-bar__end > .scheduler-bar__alert > svg { animation: scheduler-road-alarm 1.4s linear infinite; }
 /* The alarm holds still, fully visible, when Motion is calm or off or the
    computer asks for less motion. */
-:is([data-motion="calm"], [data-motion="off"]) .scheduler-bar--road > .scheduler-bar__dest > .scheduler-bar__alert > svg { animation: none; }
+:is([data-motion="calm"], [data-motion="off"]) .scheduler-bar--road > .scheduler-bar__drivers > .scheduler-bar__end > .scheduler-bar__alert > svg { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .scheduler-bar--road > .scheduler-bar__dest > .scheduler-bar__alert > svg { animation: none; }
+  .scheduler-bar--road > .scheduler-bar__drivers > .scheduler-bar__end > .scheduler-bar__alert > svg { animation: none; }
 }
 
 /* THE LEGEND, the view menu's What the colours mean: a bus head's level bar

@@ -5,8 +5,8 @@
    page share. A trip is back once its last leg's yard-back has passed, as
    week.js reads it on the office's clock. A trip that is back stops moving
    on the board and is closed out once it is billed: it has an invoice,
-   where the billing workflow invoices, and a PO or a payment, so the money
-   is in hand or promised. It asks for whichever is missing, in the words
+   where the billing workflow invoices, and it is paid in full or on a PO,
+   so all its money is in hand or promised. It asks for whichever is missing, in the words
    every alert uses, and closes itself once neither is, so nothing is
    stored. Only a trip that ends on
    or after FROM asks anything, so the trips before close-out began raise
@@ -22,7 +22,7 @@
   const FROM = '2026-10-15';
   const WORDS = { invoice: 'Invoice missing', covered: 'PO or payment missing', balance: 'Balance due' };
   // Where the trip editor puts each one right.
-  const GO = { invoice: 'billing', covered: 'billing' };
+  const GO = { invoice: 'billing', covered: 'billing', balance: 'billing' };
 
   const placeholder = trip => window.SchedulerBilling.placeholder(trip);
   const legsOf = trip => window.SchedulerWeek.legsOf(trip);
@@ -49,8 +49,9 @@
     const list = [];
     const Billing = window.SchedulerBilling;
     if (Billing.stepOn('invoiced') && !Billing.invoicedOf(trip)) list.push('invoice');
-    const { price, paid, poReceived } = Billing.of(trip);
-    if (price > 0 && !poReceived && !(paid > 0)) list.push('covered');
+    // Money not all in hand: nothing paid and no PO, or part paid with no PO.
+    const { price, paid, remaining, poReceived } = Billing.of(trip);
+    if (price > 0 && !poReceived && remaining > 0) list.push(paid > 0 ? 'balance' : 'covered');
     return list;
   }
 

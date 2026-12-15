@@ -83,7 +83,7 @@ with the times on a line of their own between them.
 | 1 | The destination, and at the end of its first day the times, out and back, `5:56a – 7:19a`, 12px semibold, a time missing a dimmed dash and both missing nothing; a live bar's are amber when the bus is late back, or No signal and how long |
 | 2 | The customer and who booked, `McAllen High School · Deborah Arney`, at 85% of the bar's ink, cut once at the line's end; who booked is left out where it repeats the customer |
 | 3 | The newest update |
-| 4 | The drivers, and at the end of the first day the bar's marks, 4px apart: which bus of the leg it is, `1/3`, the leg's kind and which leg it is, in the leg's tags, Updates' chat pill while line 3 is off, and last the alert, its 16px icon alone in a 1px ring of the leg's tags' fill, or how a trip that is back closed |
+| 4 | The drivers, and at the end of the first day the bar's marks, 4px apart: which bus of the leg it is, `1/3`, the leg's kind and which leg it is, in the leg's tags, Updates' chat pill while line 3 is off, and last the alert, its 16px icon alone in a 1px ring of the leg's tags' fill, or, on a trip that is back, the same ring round what close-out still asks, until it is closed out |
 
 ## The bus tile, on four lines
 

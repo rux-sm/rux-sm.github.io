@@ -11653,7 +11653,7 @@
          left. */
       const closedBox = el('div', 'scheduler-done');
       const closedSection = section(null, closedBox);
-      const NEEDS = { invoice: 'an invoice', covered: 'a PO or a payment' };
+      const NEEDS = { invoice: 'an invoice', covered: 'a PO or its payment', balance: 'its balance paid' };
       const drawClosed = () => {
         const CloseOut = window.SchedulerCloseOut;
         closedSection.hidden = !CloseOut?.isBack(trip);

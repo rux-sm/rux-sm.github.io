@@ -21,7 +21,7 @@ and paged fifty at a time. A row opens the trip on the board through
 `./?trip=<id>&date=<day>`, and a cancelled one opens there in the editor,
 read-only, with its reason and Bring back. Its Follow-ups dialog sets the wait and the chase window; `follow-up.js`
 and `close-out.js` hold the rules the list and the board share, on `billing.js`;
-a trip that is back stops moving, and its bar and Updates say how it closed.
+a trip that is back stops moving, its bar marks what close-out still asks, and its Updates say how it closed.
 
 `history.html` lists what changed on trips and who changed it, newest first;
 `docs/screen-inventory.md` says what it shows and where it opens from.

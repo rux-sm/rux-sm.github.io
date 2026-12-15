@@ -187,45 +187,24 @@
     m.append(svgUse('#m-dangerous', '16', '0 0 32 32'));
     return m;
   };
-  /* A TRIP THAT IS BACK SAYS HOW IT CLOSED where a trip still to come wears
-     its alert, which it never does, each mark in Carbon's status form: its
-     money first, Paid in green once it is paid in full or Carbon's warning
-     while a balance is owed that no PO covers, and a trip on a PO wears
-     neither; then the button that opens its close-out, the invoice's
-     number in blue once it has one, and Carbon's Incomplete, its symbol for
-     a stepped process begun and not finished, while it has none and
-     close-out asks for it. A trip with no invoice and nothing left to close
-     wears its money alone, or nothing. */
+  /* A TRIP THAT IS BACK SAYS WHAT CLOSE-OUT STILL ASKS where a trip still
+     to come wears its alert, which it never does, and nothing once it is
+     done: invoiced, and paid in full or on a PO. One mark in the alert's
+     ring, the button that opens its close-out: the warning circle while its
+     money is not all in hand, else Carbon's Incomplete in the bar's ink
+     while it lacks only its invoice. */
   const closeMarks = report => {
-    if (!report) return null;
+    if (!report?.asks.length) return null;
     const { WORDS } = window.SchedulerCloseOut;
-    const marks = [];
-    if (report.paid) {
-      const p = el('span', 'scheduler-bar__paid', 'Paid');
-      p.title = report.paidOn ? `Paid in full ${dayWords(report.paidOn)}` : 'Paid in full';
-      marks.push(p);
-    } else if (report.owed > 0) {
-      const w = el('span', 'scheduler-bar__owed');
-      w.setAttribute('role', 'img');
-      w.setAttribute('aria-label', WORDS.balance);
-      w.title = WORDS.balance;
-      w.append(svgUse(ALERT_ICON.warning, '16', '0 0 32 32'));
-      marks.push(w);
-    }
-    if (report.invoice || report.asks.length) {
-      const b = el('button', report.invoice ? 'scheduler-bar__close scheduler-bar__close--invoice' : 'scheduler-bar__close');
-      b.type = 'button';
-      b.setAttribute('aria-expanded', 'false');
-      const asked = report.asks.length ? `Close-out: ${report.asks.map(a => WORDS[a]).join(' · ')}` : 'Closed out';
-      b.setAttribute('aria-label', report.invoice ? `Invoice ${report.invoice}. ${asked}` : asked);
-      b.dataset.cardOpener = '';
-      b.append(report.invoice ? el('span', 'scheduler-bar__invoice', report.invoice) : svgUse('#i-incomplete', '16', '0 0 32 32'));
-      marks.push(b);
-    }
-    if (!marks.length) return null;
-    const box = el('span', 'scheduler-bar__marks');
-    box.append(...marks);
-    return box;
+    const money = report.asks.some(a => a !== 'invoice');
+    const b = el('button', 'rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__close');
+    b.type = 'button';
+    if (money) b.dataset.tone = 'warning';
+    b.setAttribute('aria-expanded', 'false');
+    b.setAttribute('aria-label', `Close-out: ${report.asks.map(a => WORDS[a]).join(' · ')}`);
+    b.dataset.cardOpener = '';
+    b.append(svgUse(money ? ALERT_ICON.warning : '#i-incomplete', '16', '0 0 32 32'));
+    return b;
   };
   // A day as a mark says it, "Oct 31", from its YYYY-MM-DD.
   const dayWords = day => formatOf('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })

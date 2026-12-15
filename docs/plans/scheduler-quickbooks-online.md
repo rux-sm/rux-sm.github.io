@@ -15,10 +15,11 @@ payment is typed twice.
 
 ### Where things stand
 
-- **The books move to QuickBooks Online first.** The office has an Online
-  company that holds nothing yet and types every invoice into QuickBooks
-  Desktop for Mac, which has no way in but a file, so nothing here runs until
-  Online is the office's QuickBooks.
+- **The office invoices only in QuickBooks Online from now on,** and Desktop
+  for Mac, which has no way in but a file, is no longer the office's
+  QuickBooks. The scheduler is connected only to Intuit's practice company,
+  so nothing here reaches the office's books until the real Online company
+  is connected.
 - **The Online company is past Intuit's window for bringing a Desktop file
   in,** which is 90 days from sign-up, or 180 when an accountant does it, so
   the move needs one of the routes in Questions.
@@ -119,6 +120,11 @@ payment is typed twice.
 - **A customer is linked by QuickBooks' own id, `customers.qb_id`,** which
   takes the place of `qb_name`, because a name can be retyped in QuickBooks
   and an id cannot. The first fill finds each `qb_name` in QuickBooks.
+- **The Customers page's QuickBooks mark reads QuickBooks itself:** green
+  for a customer linked to one QuickBooks holds, red for none. The
+  Customer Contact List the QuickBooks page keeps today, in
+  `quickbooks-customers-v1`, and its yellow for a name QuickBooks lacks go
+  once `qb_id` is filled, because a link either holds or is missing.
 - **A trip whose customer has no link is held back and says so,** as the file
   export holds it back now. The Customers page links one by picking from
   QuickBooks' list, or adds it to QuickBooks on a press. QuickBooks refuses
@@ -301,7 +307,8 @@ payment is typed twice.
       custom fields' names and that Settings offers the PO's, and that each
       `qb_name` finds one customer.
 - [ ] Fill `qb_id` from `qb_name`, add the Customers page's link and Add to
-      QuickBooks, and drop `qb_name`.
+      QuickBooks, turn its QuickBooks mark to read the link, and drop
+      `qb_name`, the customer list upload and `quickbooks-customers-v1`.
 - [ ] Turn the QuickBooks page's Match to read QuickBooks, save `qb_id` on
       a match, and pick the matches the scores leave open.
 - [ ] Make the first real invoice on rux's yes, then take out the file route

@@ -107,7 +107,7 @@ cancelled trip.
 | Estimate | Billing → Estimate: lines, Quoted price, Estimate sent, Signed quote, Approved to run unpaid | the approval is the owner's; a warning shows while a stop has no place on the map | `data.js`, `quote-lines.js` |
 | Purchase orders | Billing | the office asks for POs, or a PO is filed | `data.js`, `billing.js` |
 | Invoice | Billing: Create invoice in QuickBooks, Enter invoice number, Refresh from QuickBooks | QuickBooks connected for the QuickBooks ones | `data.js`, `invoice-copy.js` |
-| Payments, Miles, Driver pay | Billing | Miles from the trip's first day; Get from Samsara | `data.js`, `billing.js` |
+| Payments, Miles, Driver pay | Billing | Miles from the trip's first day; Get from Samsara, which fills each driver's, co-driver's and relief's miles | `data.js`, `billing.js` |
 | Trip files | Files; a row's menu: Read…, Replace, Move to…, Delete | Read needs a Claude key | `data.js`, `claude-file.js`, `file-names.js` |
 | History | ⋮ → History, or `history.html?trip=` | — | `trip-history.js`, `history.js` |
 

@@ -12099,9 +12099,16 @@
          or logged into another bus, pulls apart. Then where Samsara and the
          seats differ: who drove the bus the trip does not seat, and who the
          trip seats that Samsara never saw in it. The Assign tab is where a
-         seat is put right. Under the bus's name, when it reached the leg's
+         seat is put right. A numbered relief's fields are in the tile of the
+         bus their row sits on, and their miles are what they drove on every
+         bus they are marked on, so a tile whose bus has a relief who drives
+         another too does not compare its total with the odometer. Under the bus's name, when it reached the leg's
          pickup, and whether that was on time, which earns the Driver seat
          its on-time pay. */
+      // The buses a relief drives on a leg: their marks', or the one their row sits on.
+      const reliefBuses = (leg, relief) => [...new Set([reliefHolder(leg, relief),
+        ...reliefParts(leg, relief.number).map(p => p.bus)])].filter(b => b?.busId);
+      const seatedReliefs = leg => (editing.reliefs?.[leg] ?? []).filter(x => x.driverId != null);
       const pickupOf = (b, leg) => {
         if (!b.pickupAt) return { line: null, tag: null };
         const at = Date.parse(b.pickupAt);
@@ -12135,7 +12142,8 @@
         if (!editing?.fleet) return;
         const tripId = editing.id;
         const ids = [...new Set(fleetLegs().flatMap(leg => editing.fleet[leg])
-          .flatMap(b => SEATS.map(r => b.seats[r.role].driverId)).filter(Boolean))];
+          .flatMap(b => SEATS.map(r => b.seats[r.role].driverId))
+          .concat(fleetLegs().flatMap(leg => seatedReliefs(leg).map(x => x.driverId))).filter(Boolean))];
         const dates = (editing.legs || []).flatMap(l => [l.start, l.end]).filter(Boolean).sort();
         if (!client || editing.creating || !ids.length || !dates.length) return;
         const { data, error } = await client.from('driver_duty_days').select('driver_id,day,on_duty_minutes,driving_minutes')
@@ -12152,10 +12160,12 @@
         const groups = [];
         for (const leg of fleetLegs()) {
           editing.fleet[leg].forEach((b, i) => {
-            // A numbered relief is on the bus their row sits on, with their own miles and pay.
-            const seats = [...SEATS.map(r => ({ role: r.role, seat: b.seats[r.role] })).filter(x => seatFilled(x.seat)),
-              ...(editing.reliefs?.[leg] ?? []).filter(x => x.driverId != null && reliefHolder(leg, x) === b)
-                .map(x => ({ role: `relief${x.number}`, seat: x }))];
+            const own = SEATS.map(r => ({ role: r.role, seat: b.seats[r.role] })).filter(x => seatFilled(x.seat));
+            const seats = [...own, ...seatedReliefs(leg).filter(x => reliefHolder(leg, x) === b)
+              .map(x => ({ role: `relief${x.number}`, seat: x }))];
+            // Who the trip has driving this bus: its seats, and every relief marked on it.
+            const riders = seatedReliefs(leg).filter(x => reliefBuses(leg, x).includes(b));
+            const crew = [...own.map(x => x.seat), ...riders];
             const found = b.busId ? legFound(b.busId, leg) : null;
             const pickup = pickupOf(b, leg);
             if (!seats.length && !found && !pickup.line) return;
@@ -12176,7 +12186,7 @@
               const figures = seats.map(x => x.seat.miles).filter(n => n != null);
               const shown = figures.length > 0 && (seats.length > 1 || odometer != null);
               const sum = figures.reduce((n, m) => n + m, 0);
-              const off = odometer == null ? '' : sum === odometer ? ', the same as the odometer'
+              const off = odometer == null || riders.some(x => reliefBuses(leg, x).length > 1) ? '' : sum === odometer ? ', the same as the odometer'
                 : `, ${Math.abs(sum - odometer).toLocaleString()} ${sum > odometer ? 'more' : 'fewer'} than the odometer`;
               total.textContent = `Drivers' total: ${mi(sum)}${off}`;
               if (shown) after.prepend(total);
@@ -12214,10 +12224,10 @@
             });
             const drove = b.busId ? droveOn(b.busId, leg) : null;
             if (drove) {
-              const seated = new Set(seats.map(x => String(x.seat.driverId)));
+              const seated = new Set(crew.map(x => String(x.driverId)));
               const extra = drove.filter(d => d.name && d.miles > 0 && !seated.has(String(d.driver_id)));
               const nobody = drove.find(d => !d.name && d.miles > 0);
-              const unseen = seats.filter(x => !drove.some(d => same(d.driver_id, x.seat.driverId))).map(x => seatName(x.seat.driverId));
+              const unseen = crew.filter(x => !drove.some(d => same(d.driver_id, x.driverId))).map(x => seatName(x.driverId));
               if (extra.length) notes.push(`Drove, not on the trip: ${extra.map(d => `${droveName(d)} ${mi(d.miles)}`).join(', ')}`);
               if (nobody) notes.push(`Nobody logged in: ${mi(nobody.miles)}`);
               if (unseen.length) notes.push(`On the trip, not seen in Samsara: ${unseen.join(', ')}`);
@@ -12257,7 +12267,9 @@
         samsaraOut.replaceChildren(...(samsaraFound.buses.length ? []
           : [el('p', 'rux--form__helper-text', 'No buses on this trip yet.')]));
         placeMilesParts();
-        /* Each seated driver Samsara saw drive the seat's bus on its leg, and
+        /* Each seated driver Samsara saw drive the seat's bus on its leg, each
+           relief's miles across the buses they are marked on, once Samsara can
+           say who drove every one of them, and
            when each bus reached the leg's pickup and each stop after it and
            left the yard and got back; a time Samsara cannot find leaves the
            one saved. */
@@ -12276,6 +12288,12 @@
               const d = seatFilled(seat) && drove.find(x => same(x.driver_id, seat.driverId));
               if (d) { seat.miles = d.miles; filled = true; }
             }
+          }
+          for (const relief of seatedReliefs(leg)) {
+            const droves = reliefBuses(leg, relief).map(b => droveOn(b.busId, leg));
+            if (droves.some(d => !d)) continue;
+            const seen = droves.flatMap(drove => drove.filter(x => same(x.driver_id, relief.driverId)));
+            if (seen.length) { relief.miles = seen.reduce((n, d) => n + d.miles, 0); filled = true; }
           }
         }
         drawSeatMiles();

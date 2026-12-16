@@ -244,9 +244,9 @@ expect('every seat wears its answer before its name, and a relief the swap arrow
     c.children.at(-1).classes().includes('scheduler-crew__seat')]),
   [['driver', '#i-checkmark--filled', null, false], ['co-driver', '#i-in-progress', null, false],
     ['relief-start', '#i-checkmark--filled', '#i-arrows--horizontal', true], ['relief-end', '#i-circle-dash', '#i-arrows--horizontal', true]]);
-expect('once the bus has left, every driver wears the filled person but one who declined, and a relief keeps its arrow',
+expect('once the bus has left, every driver wears the filled person but one who declined, and a relief the person with the swap arrows',
   [...drawn('crew', 'Under way')[0].querySelectorAll('.scheduler-crew')].map(c => [c.dataset.seat, icon(c), useOf(c.querySelector('.scheduler-crew__seat'))]),
-  [['driver', '#i-user--filled', null], ['co-driver', '#i-error--filled', null], ['relief-end', '#i-user--filled', '#i-arrows--horizontal']]);
+  [['driver', '#i-user--filled', null], ['co-driver', '#i-error--filled', null], ['relief-end', '#r-user--relief', null]]);
 expect('a bus has left from its departure in the office\'s time',
   [Bar.hasLeft({ from: '2026-10-27', to: '2026-10-27', depart: '07:30' }), Bar.hasLeft({ from: '2026-10-27', to: '2026-10-27', depart: '13:00' })], [true, false]);
 expect('an empty seat is in the error colour only while the leg is due',

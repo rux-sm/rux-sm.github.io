@@ -27,7 +27,7 @@
    bar counts. `crewEl(c, due, stage)` is one crew member as the drivers row draws
    them, `partnerEl(assign, partner, stage)` the partner covering a bus in
    their place, `crewGlyph(c, due, stage)` the glyph before their name
-   and `seatGlyph(c)` the role glyph after it, `seatEl(c)` that drawn, which
+   and `seatGlyph(c, due, stage)` the role glyph after it, `seatEl(c, due, stage)` that drawn, which
    the phone's half sheet marks its seats with too, `stageOf(trip, leg)` where
    the trip has got to for those glyphs, `hasLeft(leg)` whether
    the leg's bus has left the yard, `glyphEl(glyph)` a glyph drawn, and
@@ -309,12 +309,14 @@
      both in the name's ink; a driver who declined stays red throughout. An
      empty seat is a person, in the name's ink while it is far off and in the
      error colour inside fourteen days of departure, when it also turns the
-     alert red, so a bus with nobody to drive it is found at a glance. After a
-     name, a relief's seat says so with Carbon's swap arrow. */
+     alert red, so a bus with nobody to drive it is found at a glance. A
+     relief's person carries the swap arrows while the trip runs, and where
+     the place before the name says something else the arrow follows it. */
   const RELIEF_ROLES = new Set(['relief-start', 'relief-end']);
   const EMPTY_SEAT = { href: '#i-user', box: '0 0 16 16', indicator: null };
   const DUE_SEAT = { ...EMPTY_SEAT, indicator: 'rux--icon-indicator--failed' };
   const RELIEF_SEAT = { href: '#i-arrows--horizontal', box: '0 0 32 32', indicator: null };
+  const RELIEF_OUT = { href: '#r-user--relief', box: '0 0 32 32', indicator: null };
   const STAGES = {
     out: { glyph: { href: '#i-user--filled', box: '0 0 32 32', indicator: null }, words: 'On the trip' },
     back: { glyph: { href: '#i-checkmark--outline', box: '0 0 32 32', indicator: null }, words: 'Trip finished' },
@@ -328,19 +330,19 @@
   // A seat's glyph before its name. `crewEl` draws it, and the phone's half sheet its seats.
   function crewGlyph(c, due, stage) {
     if (c.needed) return due ? DUE_SEAT : EMPTY_SEAT;
-    if (stage && c.status?.value !== 'declined') return STAGES[stage].glyph;
+    if (stage && c.status?.value !== 'declined') return stage === 'out' && RELIEF_ROLES.has(c.role) ? RELIEF_OUT : STAGES[stage].glyph;
     return { href: c.status.icon, box: '0 0 32 32', indicator: c.status.indicator };
   }
-  // A seat's role glyph after its name: the swap arrow for a relief, none for a driver.
-  const seatGlyph = c => (RELIEF_ROLES.has(c.role) ? RELIEF_SEAT : null);
+  // A seat's role glyph after its name: the swap arrow for a relief whose mark does not say so, none for a driver.
+  const seatGlyph = (c, due, stage) => (RELIEF_ROLES.has(c.role) && crewGlyph(c, due, stage) !== RELIEF_OUT ? RELIEF_SEAT : null);
   const glyphEl = g => {
     const svg = svgUse(g.href, '16', g.box);
     if (g.indicator) svg.setAttribute('class', g.indicator);
     return svg;
   };
   // The role glyph drawn, named for a screen reader and the pointer.
-  function seatEl(c) {
-    const glyph = seatGlyph(c);
+  function seatEl(c, due, stage) {
+    const glyph = seatGlyph(c, due, stage);
     if (!glyph) return null;
     const seat = el('span', 'scheduler-crew__seat');
     seat.setAttribute('role', 'img');
@@ -365,8 +367,11 @@
     item.appendChild(mark);
     item.appendChild(el('span', c.needed ? 'scheduler-crew__name scheduler-bar__none' : 'scheduler-crew__name',
       c.needed ? (RELIEF_ROLES.has(c.role) ? 'No relief' : `No ${c.label.toLowerCase()}`) : crewName(c)));
-    const seat = seatEl(c);
+    const seat = seatEl(c, due, stage);
     if (seat) item.appendChild(seat);
+    // What crew-tip.js says of the seat where the row cuts it.
+    item.dataset.name = c.needed ? item.querySelector('.scheduler-crew__name').textContent : c.who ? (c.who.name || c.who.short_name) : 'Unknown driver';
+    item.dataset.said = c.needed ? 'Seat to fill' : `${c.label} · ${staged ? STAGES[stage].words : c.status.label}`;
     if (c.driverId != null) item.dataset.driverId = c.driverId;
     // The seat it is: what a press pulls its driver out by, and where a carried one goes in.
     item.dataset.seat = c.role;
@@ -388,6 +393,8 @@
     mark.setAttribute('aria-label', stage ? `Partner ${partnerName(partner)} · ${STAGES[stage].words}` : partnerText(assign, partner));
     mark.appendChild(glyphEl(stage ? STAGES[stage].glyph : { href: status.icon, box: '0 0 32 32', indicator: status.indicator }));
     item.append(mark, el('span', 'scheduler-crew__name', partnerName(partner)));
+    item.dataset.name = partnerName(partner);
+    item.dataset.said = `Partner · ${stage ? STAGES[stage].words : assign.partner_confirmed ? 'Confirmed' : 'Not confirmed'}`;
     return item;
   }
   /* A drivers row with words and no seat: a trip with no bus yet, a vehicle

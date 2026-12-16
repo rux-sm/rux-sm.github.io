@@ -203,6 +203,7 @@ export const ICONS = {
   'upload': { material: 'upload', rux: null },
   'user': { material: 'person', rux: null },
   'user--filled': { material: 'person-fill', rux: null },
+  'user--relief': { material: null, rux: 'user--relief' },  // A driver on for part of a trip: a person with the swap arrows.
   'user--avatar': { material: 'account_circle', rux: null },
   'user--multiple': { material: 'groups', rux: null },
   'view': { material: 'visibility', rux: null },

@@ -2711,6 +2711,39 @@ button.scheduler-row-head__num:focus { outline: none; }
   padding: var(--rux-spacing-03) var(--rux-spacing-05);
   margin: 0;
 }
+/* THE CREW TIP, crew-tip.js: everyone on a drivers row that is cut, in a tile
+   under it. It arrives on Carbon's productive entrance, at its fast duration. */
+.scheduler-crew-tip {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  overflow: visible;
+  border: 0;
+  padding: var(--rux-spacing-04);
+  display: grid;
+  gap: var(--rux-spacing-04);
+  min-inline-size: 12rem;
+  max-inline-size: 18rem;
+  pointer-events: none;
+  color: var(--rux-text-primary);
+  background: var(--rux-layer-02);
+  box-shadow: 0 2px 6px var(--rux-shadow);
+  transition: opacity 110ms cubic-bezier(0, 0, 0.38, 0.9);
+}
+@starting-style { .scheduler-crew-tip:popover-open { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .scheduler-crew-tip { transition: none; } }
+.scheduler-crew-tip__seat { display: flex; align-items: flex-start; gap: var(--rux-spacing-03); }
+.scheduler-crew-tip__name {
+  font-size: var(--rux-label-01-font-size);
+  line-height: var(--rux-label-01-line-height);
+  letter-spacing: var(--rux-label-01-letter-spacing);
+}
+.scheduler-crew-tip__said {
+  font-size: var(--rux-label-01-font-size);
+  line-height: var(--rux-label-01-line-height);
+  letter-spacing: var(--rux-label-01-letter-spacing);
+  color: var(--rux-text-secondary);
+}
 .scheduler-crew { display: flex; align-items: center; gap: var(--rux-spacing-02); min-inline-size: 0; }
 .scheduler-crew__name { overflow: hidden; text-overflow: ellipsis; }
 /* Driver names retain neutral ink; the icon alone communicates status. */

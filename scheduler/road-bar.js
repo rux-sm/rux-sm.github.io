@@ -267,6 +267,8 @@
     mark.appendChild(window.SchedulerBar.glyphEl({ href: '#i-user--filled', box: '0 0 32 32', indicator: null }));
     who.append(mark, el('span', 'scheduler-crew__name', short(wheel.name)), el('span', 'scheduler-crew__away', 'not on trip'));
     who.title = `${wheel.name}, not on this trip\nSamsara: ${words(wheel)}`;
+    who.dataset.name = wheel.name;
+    who.dataset.said = 'At the wheel · Not on this trip';
     row.insertBefore(who, row.querySelector(':scope > .scheduler-bar__end'));
   }
 

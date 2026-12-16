@@ -165,8 +165,8 @@
     return (assign ? crewOf(trip, assign, board.driversById, board.statuses, { riders: true }) : []).map(c => {
       const seat = el('span', 'scheduler-sheet__seat');
       seat.append(Bar.glyphEl(Bar.crewGlyph(c, due, stage)));
-      seat.append(el('span', null, c.needed ? (Bar.seatGlyph(c) ? 'No relief' : `No ${c.label.toLowerCase()}`) : Bar.crewName(c)));
-      const role = Bar.seatEl(c);
+      seat.append(el('span', null, c.needed ? (c.role.startsWith('relief-') ? 'No relief' : `No ${c.label.toLowerCase()}`) : Bar.crewName(c)));
+      const role = Bar.seatEl(c, due, stage);
       if (role) seat.append(role);
       return seat;
     });

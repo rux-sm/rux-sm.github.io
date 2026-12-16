@@ -85,14 +85,14 @@ The bar is always these four lines on a full board. A phone's bar is lines 1, 3 
 
 ## The bus tile, on four lines
 
-The column is 88px, with no rule beside it. In it each bus is a tile as a trip is
-a bar: a card of the second layer the bar's size and place, 72px wide, as
+The column is 104px, with no rule beside it. In it each bus is a tile as a trip is
+a bar: a card of the second layer the bar's size and place, 88px wide, as
 tall as the bar and level with it, 8px clear of the next bus's tile and the
 first day's bars, as a bar is of the next bar, 16px from the panel's side,
 with the bar's corners. A bus out on a trip, from its leg's yard-out to its
 return, has the lighter card, one accent step up, as a driver on the
 job has, its moving speed in the primary ink there.
-Its parts stand at the start, 8px in from the card's sides, 56px wide, in
+Its parts stand at the start, 8px in from the card's sides, 72px wide, in
 rows, sized below, from the bar's first line to its last, measured from
 the top, so a row of stacked trips keeps it on the
 first trip's lines. Hover, an open tip and keyboard focus mark the card

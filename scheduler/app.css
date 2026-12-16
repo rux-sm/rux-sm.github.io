@@ -227,17 +227,17 @@
      each surface's padding holds its cards 16px clear, as `.scheduler-section`
      says. */
   --scheduler-edge: var(--scheduler-gap-clear);
-  /* A DAY ON THE STRIP IS 240PX AND THE BUS COLUMN THE TILE'S 88PX, 41px on
+  /* A DAY ON THE STRIP IS 240PX AND THE BUS COLUMN THE TILE'S 104PX, 41px on
      a compact board, whatever the window or the panels beside the week, so a
      change of width shows more of the strip or less and moves no trip. 240px
      holds a destination and both times on one line. The
-     tile's 88px is its card's 16px clear of the panel's side and the card's
-     72px: its 8px inset either side and the 56px between, the least that
-     holds a number, 8px and its alert. Its other side stands on the edge,
+     tile's 104px is its card's 16px clear of the panel's side and the card's
+     88px: its 8px inset either side and the 72px between, which holds the
+     bus's drawing, 4px, a number, 8px and its alert. Its other side stands on the edge,
      so the card is 8px from the first day's bars as two bars are. It has
      no rule beside it, as a compact board's has. */
   --scheduler-strip-day: 240px;
-  --scheduler-tile-head: calc(var(--scheduler-surface-inset) + var(--rux-spacing-10) + var(--rux-spacing-03));
+  --scheduler-tile-head: calc(var(--scheduler-surface-inset) + var(--rux-spacing-11) + var(--rux-spacing-03));
   --scheduler-day-w: var(--scheduler-strip-day);
   --scheduler-day-track: var(--scheduler-day-w);
   --scheduler-head-w: calc(var(--scheduler-head-min) + var(--scheduler-edge));
@@ -937,7 +937,7 @@ button.scheduler-row-head__num:focus { outline: none; }
    are the board's. */
 
 /* ── The bus tile ───────────────────────────────────────────────────────────
-   ON THE MAC'S BOARD THE BUS COLUMN HOLDS THE BUS'S TILE, 80px, a 72px card
+   ON THE MAC'S BOARD THE BUS COLUMN HOLDS THE BUS'S TILE, 104px, an 88px card
    8px clear of the panel's side and on the column's edge, so it stands 8px
    from the first day's bars as a bar does from the next, its parts in rows at the
    start 8px inside it, 12px apart: the number on the bar's first line with
@@ -1034,6 +1034,10 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__top { grid-row: 1; justify-self: stretch; justify-content: flex-start; block-size: var(--scheduler-row-h); }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__top > .rux--popover-container { flex: 1 1 auto; min-inline-size: 0; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll button.scheduler-row-head__num { display: block; max-inline-size: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* A coach's drawing before its number, on the Mac's tile alone: the compact
+   column has no room for it. */
+.scheduler-row-head__num-icon { display: none; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll button.scheduler-row-head__num > svg.scheduler-row-head__num-icon { display: inline-block; vertical-align: -3px; margin: 0 var(--rux-spacing-02) 0 0; }
 /* A PARTNER'S TILE holds its name in full at the start, in the bus
    number's heading-compact-01 on up to three lines where the view has the rows, and on its last
    row the partner's mark, where a bus tile has its kit. NO BUS stands the

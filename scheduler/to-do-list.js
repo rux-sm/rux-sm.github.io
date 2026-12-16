@@ -375,7 +375,7 @@
       link.href = tripHref(trip);
       const words = el('span', 'scheduler-to-do__trip-words', trip.destination || trip.trip_ref || 'Trip');
       if (trip.customer) words.appendChild(el('span', 'scheduler-to-do__trip-customer', `${DOT}${trip.customer}`));
-      link.append(svgUse('#m-directions_bus'), words, svgUse('#m-arrow_forward'));
+      link.append(svgUse('#i-bus'), words, svgUse('#i-arrow--right'));
       more.appendChild(link);
     }
     // Then its detail, a fact to an item of Design's list.
@@ -415,7 +415,7 @@
     menuButton.setAttribute('aria-label', 'More');
     menuButton.setAttribute('aria-haspopup', 'menu');
     menuButton.setAttribute('data-rux-open', MENU_ID);
-    menuButton.appendChild(svgUse('#m-more_vert'));
+    menuButton.appendChild(svgUse('#i-overflow-menu--vertical'));
     bar.appendChild(menuButton);
     more.appendChild(bar);
     wrapper.appendChild(more);
@@ -449,7 +449,7 @@
     if (select) {
       const wrap = el('div', 'rux--select rux--layout--size-sm');
       const inner = el('div', 'rux--select-input__wrapper');
-      const arrow = svgUse('#m-keyboard_arrow_down');
+      const arrow = svgUse('#i-chevron--down');
       arrow.classList.add('rux--select__arrow');
       inner.append(control, arrow);
       wrap.append(label, inner);
@@ -580,13 +580,13 @@
   whoseButton.setAttribute('aria-haspopup', 'true');
   whoseButton.setAttribute('aria-expanded', 'false');
   const whoseShown = el('span');
-  const whoseIcon = svgUse('#m-keyboard_arrow_down');
+  const whoseIcon = svgUse('#i-chevron--down');
   whoseIcon.classList.add('rux--btn__icon');
   whoseButton.append(el('span', 'rux--visually-hidden', 'Whose tasks: '), whoseShown, whoseIcon);
   const whoseMenu = document.getElementById('scheduler-to-do-whose-menu');
   const addButton = el('button', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm scheduler-pane-tools__fixed');
   addButton.type = 'button';
-  const addIcon = svgUse('#m-add');
+  const addIcon = svgUse('#i-add');
   addIcon.classList.add('rux--btn__icon');
   addButton.append(el('span', null, 'Add'), addIcon);
   addButton.setAttribute('aria-label', 'Add a task');
@@ -604,7 +604,7 @@
       li.tabIndex = -1;
       li.dataset.whose = value;
       const slot = el('div', 'rux--menu-item__selection-icon');
-      if (value === whose) slot.appendChild(svgUse('#m-check'));
+      if (value === whose) slot.appendChild(svgUse('#i-checkmark'));
       li.append(slot, el('div', 'rux--menu-item__label', words));
       return li;
     }));

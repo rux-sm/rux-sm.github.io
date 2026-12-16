@@ -107,8 +107,8 @@
   const toRenew = doc => !isOld(doc) && !madeOut(doc) && ['ended', 'soon'].includes(statusOf(doc).state);
   // Each status icon written out whole, so the class sweep can read it.
   const INDICATOR = {
-    ended: { cls: 'rux--icon-indicator--failed', icon: '#m-error-fill' },
-    soon: { cls: 'rux--icon-indicator--caution-minor', icon: '#m-warning-fill' },
+    ended: { cls: 'rux--icon-indicator--failed', icon: '#i-error--filled' },
+    soon: { cls: 'rux--icon-indicator--caution-minor', icon: '#i-warning--alt--filled' },
   };
   /* A small gray tag with its words, and the status icon of its state when
      there is one: a row's state, or a kind's count to renew. */
@@ -522,7 +522,7 @@
         `${renew.length} ${renew.length === 1 ? 'document' : 'documents'} to renew`),
         el('div', 'rux--inline-notification__subtitle',
           [ended && `${ended} expired`, renew.length - ended && `${renew.length - ended} ending within 30 days`].filter(Boolean).join(', ')));
-      details.append(svgUse('#m-warning-fill', '20', '0 0 32 32', 'rux--inline-notification__icon'), text);
+      details.append(svgUse('#i-warning--alt--filled', '20', '0 0 32 32', 'rux--inline-notification__icon'), text);
       box.appendChild(details);
       warning.appendChild(box);
     }
@@ -557,7 +557,7 @@
       button.type = 'button';
       button.dataset.group = key;
       button.setAttribute('aria-expanded', String(open));
-      button.append(svgUse('#m-keyboard_arrow_right', '16', '0 0 16 16', 'scheduler-documents-group__chevron'),
+      button.append(svgUse('#i-chevron--right', '16', '0 0 16 16', 'scheduler-documents-group__chevron'),
         el('span', 'scheduler-documents-group__name', kindOf(docs[0])?.name || 'Document'),
         el('span', 'scheduler-documents-group__count', String(docs.length)));
       const due = docs.filter(toRenew);
@@ -916,7 +916,7 @@
     const close = el('button', 'rux--file-close');
     close.type = 'button';
     close.setAttribute('aria-label', `Remove ${file.name}`);
-    close.appendChild(svgUse('#m-close', '16', '0 0 32 32'));
+    close.appendChild(svgUse('#i-close', '16', '0 0 32 32'));
     close.addEventListener('click', () => pick(several.filter(f => f !== file)));
     state.appendChild(close);
     const stateBox = el('div');
@@ -965,7 +965,7 @@
       const close = el('button', 'rux--file-close');
       close.type = 'button';
       close.setAttribute('aria-label', `Remove ${name}`);
-      close.appendChild(svgUse('#m-close', '16', '0 0 32 32'));
+      close.appendChild(svgUse('#i-close', '16', '0 0 32 32'));
       close.addEventListener('click', () => pick([]));
       state.appendChild(close);
     }
@@ -1280,7 +1280,7 @@
     if (on) select.setAttribute('aria-invalid', 'true'); else select.removeAttribute('aria-invalid');
     select.setAttribute('aria-describedby', errorId);
     let icon = wrap.querySelector('.rux--select__invalid-icon');
-    if (on && !icon) wrap.appendChild(svgUse('#m-report-fill', '16', '0 0 32 32', 'rux--select__invalid-icon'));
+    if (on && !icon) wrap.appendChild(svgUse('#i-warning--filled', '16', '0 0 32 32', 'rux--select__invalid-icon'));
     if (!on) icon?.remove();
     $(errorId).textContent = message;
   }

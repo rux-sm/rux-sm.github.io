@@ -85,7 +85,7 @@
     if (kind === 'edit') { btn.textContent = why ?? 'Edit trip'; return btn; }
     if (kind === 'row') {
       btn.setAttribute('aria-label', `${label}: ${words.textContent}`);
-      btn.append(words, svgUse('#m-keyboard_arrow_right', '16', '0 0 16 16'));
+      btn.append(words, svgUse('#i-chevron--right', '16', '0 0 16 16'));
       return btn;
     }
     // Route is pressed while the route stands in the rest's place.
@@ -176,7 +176,7 @@
     const covered = bar.dataset.partnerId;
     const row = el('div', 'scheduler-sheet__kit');
     const which = el('span', 'scheduler-sheet__bus');
-    which.append(svgUse('#m-directions_bus', '16', '0 0 32 32'), bus ? `Bus ${bus.number}` : covered ? 'Partner' : 'No bus');
+    which.append(svgUse('#i-bus', '16', '0 0 32 32'), bus ? `Bus ${bus.number}` : covered ? 'Partner' : 'No bus');
     const crew = el('span', 'scheduler-sheet__crew');
     crew.append(...sheetCrew(trip, bar, board));
     row.append(which, crew);
@@ -411,7 +411,7 @@
       toggle.setAttribute('aria-expanded', String(open));
       const heading = title.firstChild;
       heading.replaceWith(toggle);
-      toggle.append(heading, svgUse('#m-keyboard_arrow_down', '16', '0 0 16 16'));
+      toggle.append(heading, svgUse('#i-chevron--down', '16', '0 0 16 16'));
     }
     updates.appendChild(title);
     /* A quick update is typed into the card itself, in a box that Add opens

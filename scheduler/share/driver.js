@@ -65,7 +65,7 @@
     return n;
   };
   // An icon from the page's sprite, named whole with its hash so the sprite
-  // tool finds it: icon('#m-call').
+  // tool finds it: icon('#i-phone').
   const icon = (id, size = 16) => {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('width', size);
@@ -124,9 +124,9 @@
 
   // -- the page's notice ------------------------------------------------------
   const NOTICE = {
-    info: ['rux--inline-notification rux--inline-notification--info', '#m-info-fill'],
-    error: ['rux--inline-notification rux--inline-notification--error', '#m-error-fill'],
-    warning: ['rux--inline-notification rux--inline-notification--warning', '#m-warning-fill'],
+    info: ['rux--inline-notification rux--inline-notification--info', '#i-information--filled'],
+    error: ['rux--inline-notification rux--inline-notification--error', '#i-error--filled'],
+    warning: ['rux--inline-notification rux--inline-notification--warning', '#i-warning--alt--filled'],
   };
   let retry = null;
   const say = (kind, title, text, again) => {
@@ -261,12 +261,12 @@
   };
   // A leg's one tag: what it waits for, or how it was answered.
   const STATUS_TAG = {
-    pending: () => tag(w.needsAnswer, 'blue', '#m-pending-fill'),
-    changed: () => tag(w.changedTag, 'warm', '#m-warning-fill'),
-    accepted: () => tag(w.accepted, 'green', '#m-check_circle-fill'),
-    declined: () => tag(w.declined, 'red', '#m-cancel-fill'),
+    pending: () => tag(w.needsAnswer, 'blue', '#i-pending--filled'),
+    changed: () => tag(w.changedTag, 'warm', '#i-warning--alt--filled'),
+    accepted: () => tag(w.accepted, 'green', '#i-checkmark--filled'),
+    declined: () => tag(w.declined, 'red', '#i-close--filled'),
   };
-  const statusTag = l => (l.cancelled ? tag(w.cancelled, 'red', '#m-cancel-fill') : (STATUS_TAG[stateOf(l).status] ?? STATUS_TAG.pending)());
+  const statusTag = l => (l.cancelled ? tag(w.cancelled, 'red', '#i-close--filled') : (STATUS_TAG[stateOf(l).status] ?? STATUS_TAG.pending)());
   /* Whether the customer has confirmed the trip, read with it each load, so
      a confirmation reaches the driver with nothing sent. A row says only Not
      confirmed yet, and so does the trip's own screen; a confirmed trip says
@@ -275,7 +275,7 @@
   const rowTags = l => {
     const tags = el('span', 'scheduler-driver-tags');
     tags.appendChild(statusTag(l));
-    if (unconfirmed(l)) tags.appendChild(tag(w.notConfirmed, 'magenta', '#m-schedule'));
+    if (unconfirmed(l)) tags.appendChild(tag(w.notConfirmed, 'magenta', '#i-time'));
     return tags;
   };
 
@@ -286,7 +286,7 @@
     const wrap = el('div', 'rux--stack-vertical rux--stack-scale-3');
     if (back) {
       const a = linkTo(el('a', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm scheduler-driver-back', back.label), back.hash);
-      const i = icon('#m-arrow_back'); i.setAttribute('class', 'rux--btn__icon'); a.prepend(i);
+      const i = icon('#i-arrow--left'); i.setAttribute('class', 'rux--btn__icon'); a.prepend(i);
       wrap.appendChild(el('div')).appendChild(a);
     }
     const h = el('h1', 'rux--type-productive-heading-04', title);
@@ -316,7 +316,7 @@
     if (under) words.appendChild(under);
     a.appendChild(words);
     if (end) a.appendChild(end);
-    if (!disabled) a.appendChild(icon(newTab ? '#m-open_in_new' : '#m-keyboard_arrow_right', 20));
+    if (!disabled) a.appendChild(icon(newTab ? '#i-launch' : '#i-chevron--right', 20));
     return a;
   }
   const rowIcon = id => { const s = el('span', 'scheduler-driver-row__icon'); s.appendChild(icon(id, 24)); return s; };
@@ -351,8 +351,8 @@
     if (tel) {
       const digits = v => v.replace(/[^\d+]/g, '');
       const actions = el('div', 'scheduler-driver-person__actions');
-      actions.append(callButton(w.call, `tel:${digits(tel)}`, '#m-call', w.callName(name)),
-        callButton(w.text, `sms:${digits(textTel)}`, '#m-chat', w.textName(name)));
+      actions.append(callButton(w.call, `tel:${digits(tel)}`, '#i-phone', w.callName(name)),
+        callButton(w.text, `sms:${digits(textTel)}`, '#i-chat', w.textName(name)));
       box.appendChild(actions);
     }
     return box;
@@ -401,7 +401,7 @@
 
     const toSign = forms.filter(f => f.waiting).length;
     if (forms.length) {
-      screen.appendChild(rows(row({ hash: 'documents', lead: rowIcon('#m-description'), title: w.myDocuments,
+      screen.appendChild(rows(row({ hash: 'documents', lead: rowIcon('#i-document'), title: w.myDocuments,
         line: toSign ? w.forms.waiting(toSign) : w.allSigned, end: toSign ? tag(String(toSign), 'blue') : null })));
     }
 
@@ -432,9 +432,9 @@
     const tags = el('div', 'scheduler-driver-tags');
     tags.appendChild(statusTag(l));
     // A confirmed trip is the usual one and says nothing; one still waiting says so.
-    if (unconfirmed(l)) tags.appendChild(tag(w.notConfirmed, 'magenta', '#m-schedule'));
+    if (unconfirmed(l)) tags.appendChild(tag(w.notConfirmed, 'magenta', '#i-time'));
     // The role only where it is not the usual one.
-    if (!l.cancelled && (l.role || 'driver') !== 'driver') tags.appendChild(tag(w.role[roleKey(l.role)], 'gray', '#m-person'));
+    if (!l.cancelled && (l.role || 'driver') !== 'driver') tags.appendChild(tag(w.role[roleKey(l.role)], 'gray', '#i-user'));
     top.appendChild(tags);
     if (unconfirmed(l)) top.appendChild(el('p', 'rux--type-body-compact-01', w.notConfirmedText));
     screen.appendChild(top);
@@ -477,7 +477,7 @@
       plan.appendChild(lines);
       if (where) {
         const actions = el('div', 'scheduler-driver-person__actions');
-        actions.appendChild(callButton(w.map, `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(where)}`, '#m-location_on', w.directionsTo(where)));
+        actions.appendChild(callButton(w.map, `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(where)}`, '#i-location', w.directionsTo(where)));
         plan.appendChild(actions);
       }
       screen.appendChild(plan);
@@ -524,9 +524,9 @@
     const files = l.itineraries.map(d => [d, fileUrl(d.id)]).filter(([, url]) => url);
     screen.appendChild(rows(
       ...(files.length
-        ? files.map(([d, url]) => row({ href: url, newTab: true, lead: rowIcon('#m-description'), title: w.itinerary, line: d.updated ? w.updated : '' }))
-        : [row({ disabled: true, lead: rowIcon('#m-description'), title: w.itinerary, line: w.noItinerary })]),
-      row({ href: sheetUrl(l, 'envelope'), lead: rowIcon('#m-mail'), title: w.envelope }),
+        ? files.map(([d, url]) => row({ href: url, newTab: true, lead: rowIcon('#i-document'), title: w.itinerary, line: d.updated ? w.updated : '' }))
+        : [row({ disabled: true, lead: rowIcon('#i-document'), title: w.itinerary, line: w.noItinerary })]),
+      row({ href: sheetUrl(l, 'envelope'), lead: rowIcon('#i-email'), title: w.envelope }),
     ));
 
     const response = responseOf(l, state);
@@ -539,7 +539,7 @@
     const box = el('div', 'rux--inline-notification rux--inline-notification--warning scheduler-driver-changed');
     box.setAttribute('role', 'status');
     const details = el('div', 'rux--inline-notification__details');
-    const i = icon('#m-warning-fill', 20); i.setAttribute('class', 'rux--inline-notification__icon');
+    const i = icon('#i-warning--alt--filled', 20); i.setAttribute('class', 'rux--inline-notification__icon');
     const text = el('div', 'rux--inline-notification__text-wrapper');
     text.appendChild(el('div', 'rux--inline-notification__title', w.changedTitle));
     const sub = el('div', 'rux--inline-notification__subtitle');
@@ -624,11 +624,11 @@
     // Each list's heading says its state, so a row carries its name alone, and a signed one its day.
     if (waiting.length) {
       screen.appendChild(section(f.toSign, rows(...waiting.map(form => row({
-        href: `sign.html?${new URLSearchParams({ s: token, form: form.id })}`, lead: rowIcon('#m-edit'), title: title(form) })))));
+        href: `sign.html?${new URLSearchParams({ s: token, form: form.id })}`, lead: rowIcon('#i-edit'), title: title(form) })))));
     }
     if (signed.length) {
       screen.appendChild(section(f.signed, rows(...signed.map(form => row({
-        disabled: true, lead: rowIcon('#m-check_circle'), title: title(form),
+        disabled: true, lead: rowIcon('#i-checkmark--outline'), title: title(form),
         line: [form.signedAt && day(form.signedAt), form.signedAt && form.endsOn && f.goodUntil(day(form.endsOn))].filter(Boolean).join(' · ') })))));
     }
     return screen;

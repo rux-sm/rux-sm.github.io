@@ -721,7 +721,7 @@
       remove.type = 'button';
       remove.className = 'rux--btn rux--btn--ghost rux--btn--icon-only rux--btn--sm rux--layout--size-sm';
       remove.setAttribute('aria-label', 'Remove rate');
-      remove.innerHTML = '<svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-delete"/></svg>';
+      remove.innerHTML = '<svg class="rux--btn__icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-trash-can"/></svg>';
       remove.addEventListener('click', () => row.remove());
 
       row.append(rate, note, radio, remove);
@@ -769,7 +769,7 @@
             value: m.id, textContent: `${money.format(m.rate)}${m.note ? ` · ${m.note}` : ''}` })));
         select.value = mileage.some(m => m.id === chosen[i + 1]) ? chosen[i + 1] : '';
         wrap.append(select);
-        wrap.insertAdjacentHTML('beforeend', '<svg class="rux--select__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-keyboard_arrow_down"/></svg>');
+        wrap.insertAdjacentHTML('beforeend', '<svg class="rux--select__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg>');
         box.append(label, wrap);
         item.append(box);
         return item;
@@ -852,7 +852,7 @@
       select.append(...NEED_TYPES.map(([value, text]) => Object.assign(document.createElement('option'), { value, textContent: text })));
       select.value = r.type === 'driver' ? 'driver' : 'vehicle';
       wrap.append(select);
-      wrap.insertAdjacentHTML('beforeend', '<svg class="rux--select__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-keyboard_arrow_down"/></svg>');
+      wrap.insertAdjacentHTML('beforeend', '<svg class="rux--select__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg>');
       box.append(label, wrap);
       item.append(box);
       row.append(name, item, checkField(`scheduler-settings-need-on-${n}`, 'In use', r.active !== false, true));

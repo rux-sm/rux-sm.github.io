@@ -66,13 +66,13 @@
      is read from the record as it is now. A Missive thread has no record
      here, so it keeps the label it was sent with. */
   const KINDS = {
-    trip: { icon: '#m-calendar_month', name: 'Trip' },
-    customer: { icon: '#m-apartment', name: 'Customer', page: 'customers.html' },
-    contact: { icon: '#m-account_circle', name: 'Contact', page: 'contacts.html' },
-    driver: { icon: '#m-person', name: 'Driver', page: 'drivers.html' },
-    bus: { icon: '#m-directions_bus', name: 'Bus', page: 'fleet.html' },
-    location: { icon: '#m-location_on', name: 'Location', page: 'locations.html' },
-    missive: { icon: '#m-mail', name: 'Email thread' },
+    trip: { icon: '#i-calendar', name: 'Trip' },
+    customer: { icon: '#i-building', name: 'Customer', page: 'customers.html' },
+    contact: { icon: '#i-user--avatar', name: 'Contact', page: 'contacts.html' },
+    driver: { icon: '#i-user', name: 'Driver', page: 'drivers.html' },
+    bus: { icon: '#i-bus', name: 'Bus', page: 'fleet.html' },
+    location: { icon: '#i-location', name: 'Location', page: 'locations.html' },
+    missive: { icon: '#i-email', name: 'Email thread' },
   };
   const DAY = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
   const tripLabel = t => [t.trip_ref, t.destination || 'Trip'].filter(Boolean).join(' ')
@@ -145,7 +145,7 @@
   action.setAttribute('aria-expanded', 'false');
   action.setAttribute('aria-controls', 'scheduler-team');
   action.title = 'Team chat';
-  action.appendChild(svgUse('#m-chat', '20'));
+  action.appendChild(svgUse('#i-chat', '20'));
   const dot = el('span', 'scheduler-team-action__dot');
   dot.hidden = true;
   action.appendChild(dot);
@@ -184,9 +184,9 @@
   creditTrack.appendChild(creditFill);
   credit.appendChild(creditTrack);
   credit.hidden = true;
-  const soundBtn = iconButton('#m-volume_up', 'Sound for urgent messages');
-  const notifyBtn = iconButton('#m-notifications', 'Notifications');
-  const closeBtn = iconButton('#m-close', 'Close team chat');
+  const soundBtn = iconButton('#i-volume--up', 'Sound for urgent messages');
+  const notifyBtn = iconButton('#i-notification', 'Notifications');
+  const closeBtn = iconButton('#i-close', 'Close team chat');
   head.append(title, credit, ruxBtn, soundBtn, notifyBtn, closeBtn);
 
   const list = el('ol', 'scheduler-team__list');
@@ -236,7 +236,7 @@
      the text grows they stay on its last line. Urgent is a switch that turns
      the box's edge the urgent colour; Send waits for something to send. */
   const fieldTools = el('div', 'scheduler-team__field-tools');
-  const urgent = iconButton('#m-warning', 'Urgent', 'scheduler-team__urgent');
+  const urgent = iconButton('#i-caution', 'Urgent', 'scheduler-team__urgent');
   urgent.setAttribute('aria-pressed', 'false');
   let urgentOn = false;
   const setUrgent = on => {
@@ -246,7 +246,7 @@
     boxWrap.toggleAttribute('data-urgent', on);
   };
   urgent.addEventListener('click', () => { setUrgent(!urgentOn); box.focus(); });
-  const send = iconButton('#m-send', 'Send', 'scheduler-team__send');
+  const send = iconButton('#i-send', 'Send', 'scheduler-team__send');
   send.type = 'submit';
   const drawSend = () => { send.disabled = sending || !box.value.trim(); };
   fieldTools.append(urgent, send);
@@ -293,12 +293,12 @@
   function drawSwitches() {
     const sound = soundOn();
     soundBtn.setAttribute('aria-pressed', String(sound));
-    soundBtn.querySelector('use').setAttribute('href', sound ? '#m-volume_up' : '#m-volume_off');
+    soundBtn.querySelector('use').setAttribute('href', sound ? '#i-volume--up' : '#i-volume--mute');
     soundBtn.title = sound ? 'Sound for urgent messages is on' : 'Sound for urgent messages is off';
     notifyBtn.hidden = !canNotify;
     const on = notifyOn();
     notifyBtn.setAttribute('aria-pressed', String(on));
-    notifyBtn.querySelector('use').setAttribute('href', on ? '#m-notifications_active' : '#m-notifications');
+    notifyBtn.querySelector('use').setAttribute('href', on ? '#i-notification--new' : '#i-notification');
     notifyBtn.title = on ? 'Notifications are on' : 'Notifications are off';
   }
   soundBtn.addEventListener('click', () => {
@@ -383,7 +383,7 @@
         call.href = `tel:${record.phone.replace(/[^\d+]/g, '')}`;
         call.setAttribute('aria-label', `Call ${label}`);
         call.title = `Call ${label}, ${record.phone}`;
-        call.appendChild(svgUse('#m-call'));
+        call.appendChild(svgUse('#i-phone'));
         wrap.appendChild(call);
       }
       const to = window.SchedulerDriverText.chat(record.texting_url);
@@ -394,7 +394,7 @@
         text.rel = 'noopener';
         text.setAttribute('aria-label', `Text ${label}`);
         text.title = `Text ${label}`;
-        text.appendChild(svgUse('#m-chat'));
+        text.appendChild(svgUse('#i-chat'));
         wrap.appendChild(text);
       }
     }
@@ -403,7 +403,7 @@
       x.type = 'button';
       x.setAttribute('aria-label', `Take off ${label}`);
       x.title = 'Take off';
-      x.appendChild(svgUse('#m-close'));
+      x.appendChild(svgUse('#i-close'));
       x.addEventListener('click', () => {
         draft.links = draft.links.filter(l => l !== link);
         drawChips();
@@ -622,11 +622,11 @@
     if ((mine || owner) && asking !== msg.id) {
       const tools = el('div', 'scheduler-team-msg__tools');
       if (mine) {
-        const edit = iconButton('#m-edit', 'Edit message');
+        const edit = iconButton('#i-edit', 'Edit message');
         edit.addEventListener('click', () => startEdit(msg));
         tools.appendChild(edit);
       }
-      const del = iconButton('#m-delete', 'Delete message');
+      const del = iconButton('#i-trash-can', 'Delete message');
       del.addEventListener('click', () => askDelete(msg));
       tools.appendChild(del);
       item.appendChild(tools);
@@ -1060,8 +1060,8 @@
       pick.items = [...people.values()]
         .filter(p => p.id !== me.id && p.name && p.name.toLowerCase().split(/\s+/).some(part => part.startsWith(w)))
         .slice(0, 6)
-        .map(p => ({ icon: '#m-person', label: p.name, person: p }));
-      if (rux && ruxKey && !draft.editing && 'rux'.startsWith(w)) pick.items.unshift({ icon: '#m-chat', label: 'Rux', detail: 'Ask Rux', rux: true });
+        .map(p => ({ icon: '#i-user', label: p.name, person: p }));
+      if (rux && ruxKey && !draft.editing && 'rux'.startsWith(w)) pick.items.unshift({ icon: '#i-chat', label: 'Rux', detail: 'Ask Rux', rux: true });
       drawPicker();
       return;
     }

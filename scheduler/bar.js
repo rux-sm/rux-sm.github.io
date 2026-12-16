@@ -111,9 +111,9 @@
      and its label, and opens nothing. A trip's other buses have no tag:
      selecting one of them rings the rest. */
   const KINDS = {
-    'one way': { icon: '#m-arrow_forward', word: 'One way' },
-    'drop-off': { icon: '#m-download', word: 'Drop-off' },
-    pickup: { icon: '#m-upload', word: 'Pickup' },
+    'one way': { icon: '#i-arrow--right', word: 'One way' },
+    'drop-off': { icon: '#i-download', word: 'Drop-off' },
+    pickup: { icon: '#i-upload', word: 'Pickup' },
   };
   const tagEl = (cls, icon, words, said) => {
     const tag = el('span', `rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag ${cls}`);
@@ -167,7 +167,7 @@
   const cancelledTag = () => {
     const m = el('span', 'rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__cancelled');
     m.title = 'Cancelled';
-    m.append(svgUse('#m-dangerous', '16', '0 0 32 32'));
+    m.append(svgUse('#i-misuse--outline', '16', '0 0 32 32'));
     return m;
   };
   /* A TRIP THAT IS BACK SAYS WHAT CLOSE-OUT STILL ASKS where a trip still
@@ -512,7 +512,7 @@
       && driversById.get(d.driver_id)?.employment_type === 'part-time');
     if (partTimers.length) {
       const printed = partTimers.every(d => d.hos_form_printed);
-      needs.push({ id: 'hos', href: '#m-schedule', name: 'Hours of service',
+      needs.push({ id: 'hos', href: '#i-time', name: 'Hours of service',
         label: printed ? 'Hours of service printed' : 'Hours of service not printed', done: printed });
     }
     /* WHAT STANDS IN THE WAY of this bus and its seats, by clashes.js's
@@ -642,7 +642,7 @@
     chat.dataset.cardOpener = '';
     chat.setAttribute('aria-expanded', 'false');
     chat.setAttribute('aria-label', chatSaid);
-    chat.append(svgUse('#m-chat', '16', '0 0 32 32'));
+    chat.append(svgUse('#i-chat', '16', '0 0 32 32'));
     if (latest) chat.append(el('span', 'scheduler-bar__tag-word', ageWords(latest.created_at)));
 
     /* THE TIMES, on a line of their own over the drivers: out and back in the short

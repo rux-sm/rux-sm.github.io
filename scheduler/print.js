@@ -47,7 +47,7 @@
     svg.setAttribute('fill', 'currentColor');
     svg.setAttribute('aria-hidden', 'true');
     const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    use.setAttribute('href', '#m-keyboard_arrow_down');
+    use.setAttribute('href', '#i-chevron--down');
     svg.appendChild(use);
     return svg;
   };
@@ -565,7 +565,7 @@
        seats' copies leave it off. */
     const needs = [...needsOf(trip).filter(n => n.id !== 'fuelCard' || !seat || carriesCard(trip, seat)),
       ...(seat?.drivers?.employment_type === 'part-time'
-      ? [{ id: 'hos', label: 'Hours of service', icon: '#m-schedule' }] : [])];
+      ? [{ id: 'hos', label: 'Hours of service', icon: '#i-time' }] : [])];
     // The label names what is under it. A requirement is something the driver
     // must do, and calling it a note demotes it; but an empty box headed
     // "requirements" reads as a form that ran out, and the hand that writes
@@ -2367,7 +2367,7 @@
   // driver carries a mark, the board's handover arrows. A numbered relief is
   // on the bus their row sits on, paid once.
   const CREW_ORDER = ['driver', 'co-driver', 'relief'];
-  const RELIEF_ICON = '#m-swap_horiz-fill';
+  const RELIEF_ICON = '#i-arrows--horizontal';
 
   const dayOf = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
   const plusDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -3019,7 +3019,7 @@
          the drivers' forms because the office prints it right after the
          quote. */
       short: 'Trip sheet',
-      icon: '#m-route',
+      icon: '#r-route',
       /* IT BINDS THE TRIP AND THE LEG, NOT THE BUS. The envelope binds a seat
          because it is personal, one name and one seat; the plan for the day is
          the same for every driver and every bus on the leg, and `trip_stops`
@@ -3082,7 +3082,7 @@
       name: 'Driver trip envelope',
       group: 'Drivers',
       short: 'Envelope',
-      icon: '#m-mail',
+      icon: '#i-email',
       binds: 'assignment+seat',
       /* It can also be opened on nothing: a blank envelope to fill in by hand
          or type into, which is what the Forms page is for when no trip sent
@@ -3126,7 +3126,7 @@
       name: 'Hours-of-service record',
       group: 'Drivers',
       short: 'Hours of service',
-      icon: '#m-schedule',
+      icon: '#i-time',
       /* ONE PER DRIVER, AS THE ENVELOPE IS: it is signed by one person, and the
          dates it prints count back from the day that driver's leg starts. */
       binds: 'assignment+seat',
@@ -3156,7 +3156,7 @@
       name: 'Customer quote',
       group: 'Customers',
       short: 'Quote',
-      icon: '#m-request_quote',
+      icon: '#i-request-quote',
       /* IT BINDS THE TRIP AND NOT A LEG. A quote is one price for the whole
          journey, where the itinerary is one sheet per leg and the envelope one
          per seat -- a round trip is quoted once. */
@@ -3199,7 +3199,7 @@
       name: 'Customer invoice',
       group: 'Customers',
       short: 'Invoice',
-      icon: '#m-request_quote',
+      icon: '#i-request-quote',
       binds: 'trip',
       columns: [
         'booking_contact_name', 'booking_contact_phone', 'booking_contact_email', 'po_ref',
@@ -3217,7 +3217,7 @@
       name: 'Credit card authorization',
       group: 'Customers',
       short: 'Card authorization',
-      icon: '#m-credit_card',
+      icon: '#r-credit-card',
       // One for the whole trip, as the quote is: it charges the trip's price.
       binds: 'trip',
       blank: true,
@@ -3244,7 +3244,7 @@
       name: 'Week schedule',
       group: 'Schedule',
       short: 'Week schedule',
-      icon: '#m-calendar_month',
+      icon: '#i-calendar',
       binds: 'week',
       // The margin is 18 CSS pixels, so the grid starts on a whole pixel.
       page: { name: 'Legal, landscape', size: '14in 8.5in', width: '14in', height: '8.5in', margin: '0.1875in', exact: true },
@@ -3262,7 +3262,7 @@
       name: 'Binder cover, spine and dividers',
       group: 'Office',
       short: 'Binder',
-      icon: '#m-folder',
+      icon: '#i-folder',
       /* IT BINDS NO TRIP. Every other form is drawn from a trip, a bus or a
          week; this one is drawn from a year, so it opens from the Forms page
          alone and a trip's list leaves it off. */
@@ -4123,7 +4123,7 @@
       row.tabIndex = -1;
       row.dataset.pick = String(i);
       const check = make('div', 'rux--menu-item__selection-icon');
-      if (i === chosen) check.appendChild(sprite('#m-check', '', doc));
+      if (i === chosen) check.appendChild(sprite('#i-checkmark', '', doc));
       row.append(check, make('div', 'rux--menu-item__label', text));
       return row;
     }));
@@ -4135,7 +4135,7 @@
     cell.setAttribute('aria-label', `${label}: ${names[chosen] ?? ''}`);
     cell.title = names[chosen] ?? '';
     // The choice in a span of its own, so a name longer than the cell ends in an ellipsis.
-    cell.append(make('span', 'scheduler-print__value', face ?? ''), sprite('#m-keyboard_arrow_down', 'scheduler-print__cell-arrow', doc));
+    cell.append(make('span', 'scheduler-print__value', face ?? ''), sprite('#i-chevron--down', 'scheduler-print__cell-arrow', doc));
 
     let picked = null;
     menu.addEventListener('click', e => {
@@ -4238,7 +4238,7 @@
       print.type = 'button';
       print.title = 'Print';
       print.setAttribute('aria-label', 'Print');
-      print.appendChild(sprite('#m-print', 'scheduler-print__cell-icon'));
+      print.appendChild(sprite('#i-printer', 'scheduler-print__cell-icon'));
       print.addEventListener('click', () => void printSheet());
       actions.push(print);
     }
@@ -4378,7 +4378,7 @@
       if (!done) return null;
       const all = done === ticks.length;
       const says = el('p', 'scheduler-print__row-done', all ? 'Printed' : `${done} of ${ticks.length} printed`);
-      if (all) says.prepend(sprite('#m-check', 'scheduler-print__row-check'));
+      if (all) says.prepend(sprite('#i-checkmark', 'scheduler-print__row-check'));
       return says;
     };
 
@@ -4463,7 +4463,7 @@
       for (const { kindId, kind, copies } of offered.kinds) {
         if (!copies.length) {
           const item = el('div', 'scheduler-print__row');
-          item.append(...face({ icon: '#m-description', short: kind },
+          item.append(...face({ icon: '#i-document', short: kind },
             el('p', 'scheduler-print__row-need', 'No active driver has a current one on file.')));
           rows.appendChild(item);
           continue;
@@ -4473,7 +4473,7 @@
         item.href = `documents.html?trip=${tripId}&kind=${encodeURIComponent(kindId)}`;
         item.target = '_blank';
         item.rel = 'noopener';
-        item.append(...face({ icon: '#m-description', short: picked
+        item.append(...face({ icon: '#i-document', short: picked
           ? `${kind}, ${picked} ${offered.seated ? 'seated' : 'available'} driver${picked === 1 ? '' : 's'}`
           : `${kind}, ${copies.length} on file` }));
         rows.appendChild(item);
@@ -4492,7 +4492,7 @@
             upload.target = '_blank';
             upload.rel = 'noopener';
             need.appendChild(upload);
-            item.append(...face({ icon: '#m-description', short: `${f.kind}, ${who}` }, need));
+            item.append(...face({ icon: '#i-document', short: `${f.kind}, ${who}` }, need));
             rows.appendChild(item);
           }
           if (!forms.length || !forms.every(f => f.ok)) continue;

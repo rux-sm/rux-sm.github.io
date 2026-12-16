@@ -37,19 +37,19 @@
   // the source and cannot see through an interpolation. A kind not here, such
   // as 'working' for something still being done, draws as info.
   const NOTE = {
-    error: { cls: 'rux--inline-notification rux--inline-notification--error', icon: '#m-error-fill' },
-    info: { cls: 'rux--inline-notification rux--inline-notification--info', icon: '#m-info-fill' },
-    success: { cls: 'rux--inline-notification rux--inline-notification--success', icon: '#m-check_circle-fill' },
-    warning: { cls: 'rux--inline-notification rux--inline-notification--warning', icon: '#m-report-fill' },
+    error: { cls: 'rux--inline-notification rux--inline-notification--error', icon: '#i-error--filled' },
+    info: { cls: 'rux--inline-notification rux--inline-notification--info', icon: '#i-information--filled' },
+    success: { cls: 'rux--inline-notification rux--inline-notification--success', icon: '#i-checkmark--filled' },
+    warning: { cls: 'rux--inline-notification rux--inline-notification--warning', icon: '#i-warning--filled' },
   };
 
   // The same kinds as Carbon's actionable notification, for a notice that
   // offers an action.
   const ACTION_NOTE = {
-    error: { cls: 'rux--actionable-notification rux--actionable-notification--error', icon: '#m-error-fill' },
-    info: { cls: 'rux--actionable-notification rux--actionable-notification--info', icon: '#m-info-fill' },
-    success: { cls: 'rux--actionable-notification rux--actionable-notification--success', icon: '#m-check_circle-fill' },
-    warning: { cls: 'rux--actionable-notification rux--actionable-notification--warning', icon: '#m-report-fill' },
+    error: { cls: 'rux--actionable-notification rux--actionable-notification--error', icon: '#i-error--filled' },
+    info: { cls: 'rux--actionable-notification rux--actionable-notification--info', icon: '#i-information--filled' },
+    success: { cls: 'rux--actionable-notification rux--actionable-notification--success', icon: '#i-checkmark--filled' },
+    warning: { cls: 'rux--actionable-notification rux--actionable-notification--warning', icon: '#i-warning--filled' },
   };
 
   /* One builder for every place a notice goes. `where` is 'toast' for the
@@ -138,7 +138,7 @@
     const b = el('button', spec.btn);
     b.type = 'button';
     b.setAttribute('aria-label', `Close notification: ${title}`);
-    const svg = svgUse('#m-close', '20', '0 0 32 32');
+    const svg = svgUse('#i-close', '20', '0 0 32 32');
     svg.setAttribute('class', spec.icon);
     b.appendChild(svg);
     b.addEventListener('click', () => toast(null));

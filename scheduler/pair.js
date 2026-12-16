@@ -176,7 +176,7 @@
       o.selected = v === value;
       sel.appendChild(o);
     }
-    wrap.append(sel, svgUse('#m-keyboard_arrow_down', '16', '0 0 16 16', 'rux--select__arrow'));
+    wrap.append(sel, svgUse('#i-chevron--down', '16', '0 0 16 16', 'rux--select__arrow'));
     box.append(lab, wrap);
     item.appendChild(box);
     return item;
@@ -202,7 +202,7 @@
     icon.type = 'button';
     icon.setAttribute('aria-label', 'Open calendar');
     icon.tabIndex = -1;
-    icon.appendChild(svgUse('#m-calendar_month', '16', '0 0 32 32'));
+    icon.appendChild(svgUse('#i-calendar', '16', '0 0 32 32'));
     span.append(input, icon);
     wrap.appendChild(span);
     c.append(lab, wrap);
@@ -218,10 +218,10 @@
     const month = el('div', 'rux--date-picker__month');
     const prev = el('button', 'rux--date-picker__month-nav');
     prev.type = 'button'; prev.setAttribute('aria-label', 'Previous month');
-    prev.appendChild(svgUse('#m-keyboard_arrow_left', '16', '0 0 16 16'));
+    prev.appendChild(svgUse('#i-chevron--left', '16', '0 0 16 16'));
     const next = el('button', 'rux--date-picker__month-nav');
     next.type = 'button'; next.setAttribute('aria-label', 'Next month');
-    next.appendChild(svgUse('#m-keyboard_arrow_right', '16', '0 0 16 16'));
+    next.appendChild(svgUse('#i-chevron--right', '16', '0 0 16 16'));
     month.append(prev, el('div', 'rux--date-picker__current-month'), next);
     const weekdays = el('div', 'rux--date-picker__weekdays');
     for (let i = 0; i < 7; i++) weekdays.appendChild(el('div', 'rux--date-picker__weekday'));
@@ -269,9 +269,9 @@
 
   // Every class is written out in full: the class sweep reads the source.
   const NOTE = {
-    info: { cls: 'rux--inline-notification rux--inline-notification--info', icon: '#m-info-fill' },
-    error: { cls: 'rux--inline-notification rux--inline-notification--error', icon: '#m-error-fill' },
-    success: { cls: 'rux--inline-notification rux--inline-notification--success', icon: '#m-check_circle-fill' },
+    info: { cls: 'rux--inline-notification rux--inline-notification--info', icon: '#i-information--filled' },
+    error: { cls: 'rux--inline-notification rux--inline-notification--error', icon: '#i-error--filled' },
+    success: { cls: 'rux--inline-notification rux--inline-notification--success', icon: '#i-checkmark--filled' },
   };
 
   // Carbon's three-step sort: ascending, descending, then back to the page's own order.
@@ -321,7 +321,7 @@
         btn.id = id(`${one}-chat`);
         btn.setAttribute('aria-label', 'Send to chat');
         btn.title = 'Send to chat';
-        btn.appendChild(svgUse('#m-chat', '16', '0 0 32 32', 'rux--btn__icon'));
+        btn.appendChild(svgUse('#i-chat', '16', '0 0 32 32', 'rux--btn__icon'));
         btn.addEventListener('click', () => window.SchedulerTeamChat?.share({ kind: one, id: chatFor }));
         history.after(btn);
         document.addEventListener('scheduler:team-chat-ready', () => { btn.hidden = !chatFor; });
@@ -406,7 +406,7 @@
       input.setAttribute('aria-describedby', on || !help ? errorId : help.id);
       let icon = wrap.querySelector('.rux--text-input__invalid-icon');
       if (on && !icon) {
-        icon = svgUse('#m-report-fill', '16', '0 0 32 32', 'rux--text-input__invalid-icon');
+        icon = svgUse('#i-warning--filled', '16', '0 0 32 32', 'rux--text-input__invalid-icon');
         wrap.prepend(icon);
       }
       if (!on) icon?.remove();
@@ -423,7 +423,7 @@
       input.setAttribute('aria-describedby', req.id);
       let icon = root.querySelector('.rux--list-box__invalid-icon');
       if (on && !icon) {
-        icon = svgUse('#m-report-fill', '16', '0 0 32 32', 'rux--list-box__invalid-icon');
+        icon = svgUse('#i-warning--filled', '16', '0 0 32 32', 'rux--list-box__invalid-icon');
         root.querySelector('.rux--list-box__field').appendChild(icon);
       }
       if (!on) icon?.remove();

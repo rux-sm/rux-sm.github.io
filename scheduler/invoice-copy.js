@@ -43,7 +43,7 @@
     svg.setAttribute('fill', 'currentColor');
     svg.setAttribute('aria-hidden', 'true');
     const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    use.setAttribute('href', '#m-content_copy');
+    use.setAttribute('href', '#i-copy');
     svg.appendChild(use);
     btn.appendChild(svg);
     trigger.appendChild(btn);

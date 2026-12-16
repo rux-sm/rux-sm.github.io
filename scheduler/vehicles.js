@@ -21,10 +21,10 @@
   // Solid, to match the weight of the semibold headers and the solid
   // equipment marks they sit beside.
   const ICONS = {
-    bus: { href: '#m-directions_bus-fill', label: 'Bus' },
-    shuttle: { href: '#m-airport_shuttle-fill', label: 'Shuttle' },
-    car: { href: '#m-directions_car-fill', label: 'Car' },
-    truck: { href: '#m-local_shipping-fill', label: 'Truck' },
+    bus: { href: '#i-bus', label: 'Bus' },
+    shuttle: { href: '#i-shuttle', label: 'Shuttle' },
+    car: { href: '#i-car', label: 'Car' },
+    truck: { href: '#i-delivery-truck', label: 'Truck' },
   };
 
   // What the list holds until it is read, so a page never names nothing.

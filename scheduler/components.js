@@ -105,9 +105,9 @@
   /* The bar menu's actions as the half sheet draws them, their words and
      icons as data.js's menu has them; on this page a press does nothing. */
   const ACTIONS = Object.fromEntries([
-    ['itinerary', 'Upload itinerary', 'Itinerary', '#m-upload'], ['contacts', 'Call or text', 'Call or text', '#m-call'],
-    ['route', 'Route', 'Route', '#m-route'], ['move', 'Move to bus', 'Bus', '#m-directions_bus'],
-    ['driver', 'Change driver', 'Driver', '#m-person'], ['open', 'Open trip', 'Open', '#m-open_in_new'],
+    ['itinerary', 'Upload itinerary', 'Itinerary', '#i-upload'], ['contacts', 'Call or text', 'Call or text', '#i-phone'],
+    ['route', 'Route', 'Route', '#r-route'], ['move', 'Move to bus', 'Bus', '#i-bus'],
+    ['driver', 'Change driver', 'Driver', '#i-user'], ['open', 'Open trip', 'Open', '#i-launch'],
   ].map(([id, label, short, icon]) => [id, { id, label, short, icon, blocked: () => null }]));
 
   /* What a tip reads from the board, trip-tips.js's `board`, answered from
@@ -203,7 +203,7 @@
         const open = el('span', 'scheduler-row-head__open');
         open.setAttribute('role', 'img');
         open.setAttribute('aria-label', `${r.bars.length} ${r.bars.length === 1 ? 'bus' : 'buses'} with no bus yet`);
-        open.append(icon('#m-bus_alert'), el('span', 'scheduler-row-head__open-count', String(r.bars.length)));
+        open.append(icon('#r-bus--alert'), el('span', 'scheduler-row-head__open-count', String(r.bars.length)));
         open.hidden = !r.bars.length;
         head.appendChild(open);
       }

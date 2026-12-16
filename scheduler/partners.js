@@ -73,8 +73,8 @@
   }
   // Each status icon written out whole, so the class sweep can read it.
   const INDICATOR = {
-    ended: { cls: 'rux--icon-indicator--failed', icon: '#m-error-fill' },
-    soon: { cls: 'rux--icon-indicator--caution-minor', icon: '#m-warning-fill' },
+    ended: { cls: 'rux--icon-indicator--failed', icon: '#i-error--filled' },
+    soon: { cls: 'rux--icon-indicator--caution-minor', icon: '#i-warning--alt--filled' },
   };
 
   /* ══ The list ═══════════════════════════════════════════════════════════ */

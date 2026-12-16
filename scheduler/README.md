@@ -108,7 +108,7 @@ Legal landscape, five buses a sheet in the board's order, each vehicle type afte
 week; `week.js` places its trips as it places the board's, and a trip that
 does not fit its row is named above the sheet. The binder is the office's one binder a year of confirmed trips, drawn from a year and no trip, this year's or the next, picked as a copy: a Letter cover, a spine strip in five ring sizes, their words typed over on the sheet, and a divider for each month, punched, listing that month's confirmed trips that are not cancelled, by estimate number, date, customer and destination, a month with none saying so and a long one going on to another sheet. `BINDER_START` in `print.js` is the month its year starts in, January. `print.js` holds the registry every form is an entry in; a
 new form names its group, its short name for the list, a
-Material icon from Design's sprite, what it binds to and its paper, and the
+Carbon icon from Design's sprite, or one drawn there where Carbon has none, what it binds to and its paper, and the
 page gives it the same row, frame and fit as the rest. A form leaves as paper
 or as Save as PDF in the print dialog, which keeps its type sharp, under the
 name `file-names.js` gives every file a trip has, uploaded or printed. The page

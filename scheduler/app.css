@@ -140,11 +140,9 @@
      box around it is a row high whatever this is, so it changes the ink and
      not the row.
 
-     16 BECAUSE IT IS THE CRISPEST. Material draws on a 24 unit grid, and 16
-     divides it far more cleanly than 14 does: rasterised and counted, the soft
-     fraction of a glyph's ink runs 45 to 61 per cent at 16 against 58 to 84 at
-     14, on every icon but one. 14 looked better than 12 for having more ink,
-     not for being sharper.
+     16 BECAUSE IT IS THE CRISPEST: Carbon draws on a 32 unit grid and hints
+     its small icons for 16, so a line lands on whole pixels there and not
+     at 14.
 
      It fills the box, so the air between marks is the gap alone -- which is
      why that gap is a step wider than the row's own. */
@@ -2579,10 +2577,9 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-done__head { display: flex; align-items: center; gap: var(--rux-spacing-03); margin: 0; }
 .scheduler-done__head svg { color: var(--rux-support-success); flex: none; }
 
-/* The drivers row's crew: each driver's role icon and short name, in role
-   order. Where the row is short every name gives way in "…", the longest
-   giving the most, so no seat is folded away and every seat's mark shows
-   whole. */
+/* The drivers row's crew: each driver's icon and short name, in role order.
+   Where the row is short the names give way in "…", the longest giving the
+   most, and where even that is not enough the row cuts at its end. */
 /* Crew members stand the row's 8px apart. */
 .scheduler-bar__crew { display: flex; align-items: center; gap: var(--rux-spacing-03); min-inline-size: 0; overflow: hidden; }
 
@@ -2887,7 +2884,17 @@ button.scheduler-row-head__num:focus { outline: none; }
 @supports (inline-size: calc-size(fit-content, round(up, size, 1px))) {
   .scheduler-crew__name { inline-size: calc-size(fit-content, round(up, size, 1px)); }
   /* Among several, a name gives way down to five letters' width and no
-     further, so a short name stays whole while the long ones shorten. */
+     further, so a short name stays whole while the long ones shorten, and a
+     seat gives way no further than its icons and that name, so none spills
+     onto the next driver. */
+  .scheduler-bar__crew > .scheduler-crew:not(:only-child) {
+    --scheduler-crew-icon: calc(var(--scheduler-mark-glyph) + var(--rux-spacing-02));
+    min-inline-size: calc-size(max-content, min(size, var(--scheduler-crew-icon) + 5ch));
+    overflow: clip;
+  }
+  .scheduler-bar__crew > .scheduler-crew:not(:only-child):has(> .scheduler-crew__seat) {
+    min-inline-size: calc-size(max-content, min(size, 2 * var(--scheduler-crew-icon) + 5ch));
+  }
   .scheduler-bar__crew > .scheduler-crew:not(:only-child) > .scheduler-crew__name { min-inline-size: calc-size(max-content, min(size, 5ch)); }
 }
 /* THE REST METER, which the live card draws: the rest so far toward eight

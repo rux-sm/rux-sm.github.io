@@ -14,6 +14,9 @@
 // afterwards so each page carries the symbols it now names; `npm run check`
 // fails until you do, which is the gate doing its job.
 //
+// CARBON KEEPS THE DRAWINGS MADE HERE. rux's own icons are drawn in Carbon's
+// style to fill its gaps, so going to Carbon leaves every `#r-` where it is.
+//
 // A REFERENCE IS `#<prefix><name>` and nothing else -- the sprite's own
 // `id="i-…"` carries no hash, so a page's inlined block is never touched.
 //
@@ -53,7 +56,7 @@ for (const path of files) {
   const before = readFileSync(path, 'utf8');
   const after = before.replace(ANY, (whole, prefix, name) => {
     const from = Object.keys(PREFIX).find(f => PREFIX[f] === prefix);
-    if (from === to) return whole;
+    if (from === to || (from === 'rux' && to === 'carbon')) return whole;
     const row = rowOf(from, name);
     if (!row) { unknown.add(`${prefix}${name}`); return whole; }
     const want = nameIn(to, row);

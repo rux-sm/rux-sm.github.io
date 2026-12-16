@@ -229,7 +229,7 @@
       marks.push(['scheduler-row-head__papers', error ? 'error' : 'warning', ALERT_ICON[error ? 'error' : 'warning'],
         papers.map(p => p.words).join('. ')]);
     }
-    if (lamp) marks.push(['scheduler-row-head__lamp', lamp.tone, '#m-car_repair-fill', [lamp.word, ...(live?.faults ?? [])].join('. ')]);
+    if (lamp) marks.push(['scheduler-row-head__lamp', lamp.tone, '#i-car--front', [lamp.word, ...(live?.faults ?? [])].join('. ')]);
     if (unsafe) marks.push(['scheduler-row-head__unsafe', unsafe.tone, ALERT_ICON.error, unsafe.word]);
     if (def === 'low' || def === 'critical') marks.push(['scheduler-row-head__def', def === 'critical' ? 'error' : 'warning',
       def === 'critical' ? ALERT_ICON.error : ALERT_ICON.warning, `DEF ${live.def}%, ${def}`]);

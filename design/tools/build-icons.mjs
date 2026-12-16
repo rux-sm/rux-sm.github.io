@@ -70,6 +70,13 @@ const ICONS = [
   // icon: a driver out on the trip, a trip with no bus, a vehicle the customer
   // drives and a cancelled trip's reason.
   'user--filled', 'bus', 'car', 'error--outline',
+  // THE REST OF WHAT THE SCHEDULER NAMES, which draws from Carbon and, where
+  // Carbon has no drawing, from assets/icons-rux/.
+  'accessibility', 'add-comment', 'arrow--left', 'attachment', 'building', 'calculator',
+  'car--front', 'delivery-truck', 'email', 'erase', 'hotel', 'launch', 'maximize', 'minimize',
+  'misuse', 'misuse--outline', 'notebook', 'notification--filled', 'notification--new',
+  'partnership', 'phone', 'printer', 'recently-viewed', 'request-quote', 'reset', 'send',
+  'upload', 'volume--mute', 'volume--up', 'wifi',
   // A SIDE PANEL'S TOGGLE, Carbon's open-panel at each side, outline while the
   // panel is shut and filled while it is open, for a head that opens a panel
   // from an icon button.

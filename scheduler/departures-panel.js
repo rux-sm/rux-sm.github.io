@@ -303,7 +303,7 @@
   dayButton.setAttribute('aria-haspopup', 'true');
   dayButton.setAttribute('aria-expanded', 'false');
   const dayShown = el('span');
-  const dayIcon = svgUse('#m-keyboard_arrow_down');
+  const dayIcon = svgUse('#i-chevron--down');
   dayIcon.classList.add('rux--btn__icon');
   dayButton.append(el('span', 'rux--visually-hidden', 'Day: '), dayShown, dayIcon);
   const dayMenu = document.getElementById('scheduler-departures-day-menu');
@@ -347,7 +347,7 @@
       li.tabIndex = -1;
       li.dataset.day = value;
       const slot = el('div', 'rux--menu-item__selection-icon');
-      if (value === on) slot.appendChild(svgUse('#m-check'));
+      if (value === on) slot.appendChild(svgUse('#i-checkmark'));
       li.append(slot, el('div', 'rux--menu-item__label', words));
       return li;
     }));
@@ -389,7 +389,7 @@
 
   // -- drawing --------------------------------------------------------------
   // A step still to do is an empty circle, the done one's tick not yet in it; the warning alone says a problem.
-  const MARKS = { done: '#m-check_circle-fill', todo: '#m-radio_button_unchecked', warn: '#m-warning-fill' };
+  const MARKS = { done: '#i-checkmark--filled', todo: '#i-radio-button', warn: '#i-warning--alt--filled' };
   const SAID = { done: 'Done', todo: 'To do', warn: 'Needs attention' };
   const keyOf = page => `${page.trip.id}:${page.leg}`;
   // The link names the page's leg, so the board opens that leg's bar and no other.
@@ -451,7 +451,7 @@
       tick.dataset.hold = `tick:${id}`;
       tick.title = turn;
       tick.setAttribute('aria-label', `${turn}: ${of}`);
-      const hint = svgUse(waived ? MARKS.warn : line.waive || line.state === 'todo' || line.state === 'warn' ? '#m-check_circle' : MARKS.todo, 16);
+      const hint = svgUse(waived ? MARKS.warn : line.waive || line.state === 'todo' || line.state === 'warn' ? '#i-checkmark--outline' : MARKS.todo, 16);
       hint.classList.add('scheduler-departures__hint');
       tick.append(mark, hint);
       row.append(tick, label);
@@ -556,7 +556,7 @@
       fold.setAttribute('aria-expanded', String(open));
       const mark = svgUse(MARKS.done, 16);
       mark.classList.add('scheduler-departures__mark');
-      const arrow = svgUse('#m-keyboard_arrow_down');
+      const arrow = svgUse('#i-chevron--down');
       arrow.classList.add('scheduler-departures__arrow');
       fold.append(mark, 'Trip ready', arrow);
       all.hidden = !open;
@@ -576,7 +576,7 @@
     const name = el('div', 'scheduler-departures__bus');
     const row = bus.bus ? buses.get(bus.bus.id) ?? bus.bus : null;
     // The vehicle's type's drawing, so a van's block never reads as a coach's.
-    const icon = svgUse((row && window.SchedulerVehicles?.iconOf(row.type)) || '#m-directions_bus-fill', 20);
+    const icon = svgUse((row && window.SchedulerVehicles?.iconOf(row.type)) || '#i-bus', 20);
     name.append(icon, el('strong', null, row ? String(row.number ?? 'Bus') : bus.partner ? bus.partner.name : 'No bus yet'));
     // The first driver's seat, whose envelope a missing fuel card is typed on.
     const lead = bus.crew.find(m => m.seat && (m.seat.role || 'driver') === 'driver');
@@ -592,7 +592,7 @@
         t.append(svgUse(icon));
         t.title = n.label;
       }
-      t.prepend(svgUse(n.met ? '#m-check' : '#m-warning-fill'));
+      t.prepend(svgUse(n.met ? '#i-checkmark' : '#i-warning--alt--filled'));
       t.setAttribute('role', 'img');
       t.setAttribute('aria-label', `${n.label}: ${n.met ? 'this bus has it' : 'this bus lacks it'}`);
       const act = !n.met && n.action ? actionOf({ action: n.action, key: n.id }, page, bus, lead) : null;
@@ -640,7 +640,7 @@
     const block = el('section', 'scheduler-departures__block');
     const top = el('div', 'scheduler-departures__top');
     const name = el('div', 'scheduler-departures__bus');
-    name.append(svgUse('#m-directions_bus-fill', 20),
+    name.append(svgUse('#i-bus', 20),
       el('strong', null, page.missing === 1 ? 'One more bus needed' : `${page.missing} more buses needed`));
     top.append(name, tag(`${page.missing} left`, 'rux--tag--gray'));
     block.appendChild(top);

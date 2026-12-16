@@ -143,15 +143,13 @@
      person, so it cannot be taken for a co-driver at 12px. */
   const ROLES = [
     /* The box is the one the <svg> around the <use> takes, and it is a plain
-       `0 0 n n` for every role. It is NOT the symbol's own viewBox: Material
-       draws on `0 -960 960 960`, and a <use> with no x or y sits at the outer
-       box's origin, so an outer box starting at -960 puts the glyph a whole
-       viewport below what is shown and nothing appears. The symbol scales its
-       own drawing into whatever box it is given. */
-    { role: 'driver', label: 'Driver', icon: '#m-person-fill', box: '0 0 32 32' },
-    { role: 'co-driver', label: 'Co-driver', icon: '#m-person-fill', box: '0 0 32 32' },
-    { role: 'relief-start', label: 'Relief start', icon: '#m-swap_horiz-fill', box: '0 0 32 32' },
-    { role: 'relief-end', label: 'Relief end', icon: '#m-swap_horiz-fill', box: '0 0 32 32' },
+       `0 0 n n` for every role: a <use> with no x or y sits at the outer box's
+       origin, and the symbol scales its own drawing into whatever box it is
+       given. */
+    { role: 'driver', label: 'Driver', icon: '#i-user--filled', box: '0 0 32 32' },
+    { role: 'co-driver', label: 'Co-driver', icon: '#i-user--filled', box: '0 0 32 32' },
+    { role: 'relief-start', label: 'Relief start', icon: '#i-arrows--horizontal', box: '0 0 32 32' },
+    { role: 'relief-end', label: 'Relief end', icon: '#i-arrows--horizontal', box: '0 0 32 32' },
   ];
   /* THE ALERT ICONS, every alert's on every page, Carbon's notification
      pair, both round: its warning circle for amber and its error circle,

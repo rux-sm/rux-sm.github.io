@@ -95,9 +95,9 @@
 
   // Each status icon written out whole, so the class sweep can read it.
   const INDICATOR = {
-    expired: { cls: 'rux--icon-indicator--failed', icon: '#m-error-fill' },
-    soon: { cls: 'rux--icon-indicator--caution-minor', icon: '#m-warning-fill' },
-    none: { cls: 'rux--icon-indicator--unknown', icon: '#m-help-fill' },
+    expired: { cls: 'rux--icon-indicator--failed', icon: '#i-error--filled' },
+    soon: { cls: 'rux--icon-indicator--caution-minor', icon: '#i-warning--alt--filled' },
+    none: { cls: 'rux--icon-indicator--unknown', icon: '#i-unknown--filled' },
   };
   // The status, its words a link when `href` is given; an expiry far off has
   // no icon.

@@ -149,7 +149,7 @@
     if (address) bill.textContent = address;
     else {
       const missing = el('span', 'scheduler-customers-mark scheduler-customers-mark--missing');
-      missing.append(svgUse('#m-warning', '16', '0 0 32 32'), el('span', null, 'No bill address'));
+      missing.append(svgUse('#i-caution', '16', '0 0 32 32'), el('span', null, 'No bill address'));
       bill.appendChild(missing);
     }
 
@@ -161,7 +161,7 @@
     if (state === 'none') words.appendChild(el('span', null, 'No QuickBooks name'));
     else words.appendChild(el('span', null, c.qb_name));
     if (state === 'missing') words.appendChild(el('span', 'scheduler-pair-cell__detail', "Not in QuickBooks' customer list"));
-    mark.append(svgUse(state === 'linked' ? '#m-check_circle-fill' : state === 'missing' ? '#m-warning' : '#m-error-fill', '16', '0 0 32 32'), words);
+    mark.append(svgUse(state === 'linked' ? '#i-checkmark--filled' : state === 'missing' ? '#i-caution' : '#i-error--filled', '16', '0 0 32 32'), words);
     qb.appendChild(mark);
 
     tr.append(expand, who, part, bill, qb);
@@ -223,7 +223,7 @@
       const button = el('button', 'rux--table-expand__button');
       button.type = 'button';
       button.setAttribute('aria-label', `${d.name}'s schools`);
-      button.appendChild(svgUse('#m-keyboard_arrow_right', '16', '0 0 32 32', 'rux--table-expand__svg'));
+      button.appendChild(svgUse('#i-chevron--right', '16', '0 0 32 32', 'rux--table-expand__svg'));
       tr.cells[0].appendChild(button);
       window.Rux.dataTable.expand(button, open || opened.has(d.id));
     }

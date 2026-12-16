@@ -103,7 +103,7 @@
        behind a note rather than an empty face. */
     if (u.kind === 'imported' && !u.actor_name) {
       const note = el('span', `scheduler-note-face scheduler-note-face--${size === 'sm' ? 'sm' : 'md'}`);
-      note.appendChild(svgUse('#m-sticky_note_2', '16', '0 0 32 32'));
+      note.appendChild(svgUse('#i-notebook', '16', '0 0 32 32'));
       note.title = 'From the old notes';
       note.setAttribute('role', 'img');
       note.setAttribute('aria-label', 'From the old notes');
@@ -268,7 +268,7 @@
       if (r.late === 0) word.append(' ', routeOnTime());
       point.append(r.planned != null ? routeClock(r.planned, on) : el('span', 'scheduler-route__clock', '--:--'), word);
       const actual = el('span', 'scheduler-route__actual');
-      if (r.here) actual.appendChild(routeMark('#m-directions_bus-fill', '0 0 32 32', 'scheduler-route__bus', 'Here now'));
+      if (r.here) actual.appendChild(routeMark('#i-bus', '0 0 32 32', 'scheduler-route__bus', 'Here now'));
       else if (r.actual != null) actual.appendChild(routeClock(r.actual, on));
       else if (r.reached) actual.appendChild(routeMark('#i-checkmark--filled', '0 0 16 16', 'scheduler-route__reached', 'Reached'));
       else if (r.estimate != null) { actual.classList.add('scheduler-route__actual--expected'); actual.append('~', routeClock(r.estimate, on)); }
@@ -404,7 +404,7 @@
     // Each warning in a band of its colour: its mark, its name and why.
     for (const w of said.warnings) {
       const band = tile(`scheduler-card__live-warn scheduler-card__live-warn--${w.tone}`);
-      band.append(svgUse(w.tone === 'error' ? '#m-report-fill' : '#m-warning-fill', '16', '0 0 16 16'),
+      band.append(svgUse(w.tone === 'error' ? '#i-warning--filled' : '#i-warning--alt--filled', '16', '0 0 16 16'),
         el('strong', 'scheduler-card__live-warn-name', w.title), el('span', 'scheduler-card__live-why', w.sentence));
       card.appendChild(band);
     }

@@ -241,10 +241,12 @@
     const L = window.L;
     /* The pin is the sprite's location glyph copied in, since Chrome paints
        no `<use>` of the hidden sprite inside Leaflet's layers. */
-    const glyph = document.getElementById('m-location_on')?.innerHTML ?? '';
+    const symbol = document.getElementById('i-location');
+    const glyph = symbol?.innerHTML ?? '';
+    const box = symbol?.getAttribute('viewBox') ?? '0 0 32 32';
     const icon = L.divIcon({
       className: 'scheduler-map-pin',
-      html: `<svg width="32" height="32" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true">${glyph}</svg>`,
+      html: `<svg width="32" height="32" viewBox="${box}" fill="currentColor" aria-hidden="true">${glyph}</svg>`,
       iconSize: [32, 32],
       iconAnchor: [16, 30],
     });

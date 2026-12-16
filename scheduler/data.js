@@ -224,7 +224,7 @@
   };
 
   /* `box` is the whole viewBox string, not its last number. Sprite symbols are
-     drawn in different boxes -- `#m-check` in 20, the chevrons in 16, most
+     drawn in different boxes -- `#i-checkmark` in 20, the chevrons in 16, most
      icons in 32 -- so a caller passes the symbol's own. */
   const svgUse = (href, size, box) => {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -244,8 +244,8 @@
      data, never markup. */
   // The equipment each bus has, as the icon and word the tip and the bus
   // column both draw.
-  const equipmentOf = bus => [bus.ada_lift && ['#m-accessible-fill', 'ADA lift'],
-    bus.sleeper && ['#m-airline_seat_flat-fill', 'Sleeper']].filter(Boolean);
+  const equipmentOf = bus => [bus.ada_lift && ['#i-accessibility', 'ADA lift'],
+    bus.sleeper && ['#r-seat--sleeper', 'Sleeper']].filter(Boolean);
   // The bus's disc: its type's drawing, or its letter, on the bus's own colour.
   function busDisc(bus) {
     const disc = el('div', 'scheduler-bus-disc');
@@ -1175,7 +1175,7 @@
     card.style.setProperty('--scheduler-lane', before.lane);
     const shown = hours == null ? '?' : hours < 0 ? '!' : `${Math.floor(hours)}h`;
     const mark = el('span', 'scheduler-yard__icon');
-    mark.appendChild(svgUse('#m-schedule', '16', '0 0 960 960'));
+    mark.appendChild(svgUse('#i-time', '16', '0 0 960 960'));
     card.append(mark, el('span', 'scheduler-yard__hours', shown));
     const back = hhmm(after.leg.back, true), leaves = hhmm(before.leg.depart, true);
     const said = hours == null ? 'Time at the yard unknown until both trips have times'
@@ -1312,7 +1312,7 @@
       const mark = el('span', 'scheduler-row-head__oos');
       mark.setAttribute('role', 'img');
       mark.setAttribute('aria-label', words);
-      mark.appendChild(svgUse('#m-report-fill', '16', '0 0 16 16'));
+      mark.appendChild(svgUse('#i-warning--filled', '16', '0 0 16 16'));
       kit.appendChild(mark);
       const said = el('div', 'scheduler-tip__row scheduler-tip__status', words);
       said.dataset.oos = '';
@@ -1986,7 +1986,7 @@
     hide.type = 'button';
     hide.setAttribute('aria-label', 'Hide cancelled trips');
     hide.title = 'Hide cancelled trips';
-    const glyph = svgUse('#m-close', '16', '0 0 32 32');
+    const glyph = svgUse('#i-close', '16', '0 0 32 32');
     glyph.classList.add('rux--btn__icon');
     hide.append(glyph);
     hide.addEventListener('click', () => setShowCancelled(false));
@@ -2009,7 +2009,7 @@
     const box = el('span', 'scheduler-row-head__open');
     box.setAttribute('role', 'img');
     box.hidden = true;
-    box.append(svgUse('#m-bus_alert', '16', '0 0 32 32'), el('span', 'scheduler-row-head__open-count'));
+    box.append(svgUse('#r-bus--alert', '16', '0 0 32 32'), el('span', 'scheduler-row-head__open-count'));
     return box;
   }
   function markOpen(head, count) {
@@ -2667,7 +2667,7 @@
     const btn = el('button', 'rux--btn rux--btn--ghost rux--layout--size-md scheduler-list-add');
     btn.type = 'button';
     if (id) btn.id = id;
-    const icon = svgUse('#m-add', '16', '0 0 32 32');
+    const icon = svgUse('#i-add', '16', '0 0 32 32');
     icon.setAttribute('class', 'rux--btn__icon');
     btn.append(icon, label);
     btn.addEventListener('click', onClick);
@@ -2851,7 +2851,7 @@
     more.setAttribute('aria-expanded', 'false');
     // The trigger's name is the record's, so two records' menus are told apart.
     more.setAttribute('aria-label', `Actions for ${title}`);
-    more.appendChild(svgUse('#m-more_vert', '16', '0 0 32 32'));
+    more.appendChild(svgUse('#i-overflow-menu--vertical', '16', '0 0 32 32'));
     more.lastChild.setAttribute('class', 'rux--btn__icon');
     more.addEventListener('click', () => (items
       ? openItemsMenu(more, items, `Actions for ${title}`)
@@ -2893,7 +2893,7 @@
     btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-label', label);
     btn.title = label;
-    btn.appendChild(svgUse('#m-more_vert', '16', '0 0 32 32'));
+    btn.appendChild(svgUse('#i-overflow-menu--vertical', '16', '0 0 32 32'));
     btn.lastChild.setAttribute('class', 'rux--btn__icon');
     return btn;
   };
@@ -2929,7 +2929,7 @@
       }
       if (radio) {
         const check = el('div', 'rux--menu-item__selection-icon');
-        if (it.checked) check.appendChild(svgUse('#m-check', '16', '0 0 20 20'));
+        if (it.checked) check.appendChild(svgUse('#i-checkmark', '16', '0 0 20 20'));
         li.appendChild(check);
       }
       /* A menu with icons gives every item the icon's column, empty where an
@@ -2944,7 +2944,7 @@
         li.setAttribute('aria-haspopup', 'true');
         li.setAttribute('aria-expanded', 'false');
         const caret = el('div', 'rux--menu-item__shortcut');
-        caret.appendChild(svgUse('#m-arrow_right', '16', '0 0 32 32'));
+        caret.appendChild(svgUse('#i-caret--right', '16', '0 0 32 32'));
         const sub = el('ul', 'rux--menu rux--menu--sm rux--menu--with-icons rux--menu--with-selectable-items');
         sub.setAttribute('role', 'menu');
         sub.setAttribute('aria-label', it.label);
@@ -3769,7 +3769,7 @@
       body.appendChild(el('span', 'scheduler-contact-option__name', o.name));
       const detail = [o.detail, o.clash].filter(Boolean).join(' · ');
       if (detail) body.appendChild(el('span', 'scheduler-contact-option__detail', detail));
-      const tick = svgUse('#m-check', '16', '0 0 20 20');
+      const tick = svgUse('#i-checkmark', '16', '0 0 20 20');
       tick.classList.add('rux--list-box__menu-item__selected-icon');
       body.appendChild(tick);
       option.appendChild(body);
@@ -3788,7 +3788,7 @@
          words under it alone, as the vehicle's tile says it, rather than as a
          second icon beside the status. */
       if (error || warnIcon) {
-        const icon = svgUse(error ? '#m-report-fill' : '#m-warning-fill', '16', '0 0 32 32');
+        const icon = svgUse(error ? '#i-warning--filled' : '#i-warning--alt--filled', '16', '0 0 32 32');
         icon.setAttribute('class', error
           ? 'rux--list-box__invalid-icon'
           : 'rux--list-box__invalid-icon rux--list-box__invalid-icon--warning');
@@ -3924,7 +3924,7 @@
      window; right-click or hold moves or removes it. */
   const fleetWarn = text => {
     const w = el('span', 'scheduler-route-warn scheduler-fleet-warn');
-    const icon = svgUse('#m-warning-fill', '16', '0 0 32 32');
+    const icon = svgUse('#i-warning--alt--filled', '16', '0 0 32 32');
     icon.setAttribute('aria-hidden', 'true');
     w.append(icon, el('span', null, text));
     return w;
@@ -3969,7 +3969,7 @@
     const line = el('span', 'scheduler-fleet-seat');
     const driver = seat.driverId != null ? panelIndex.driversById.get(seat.driverId) : null;
     const mark = seat.driverId != null ? statusIcon(DRIVER_STATUSES.some(st => st.value === seat.status) ? seat.status : 'off')
-      : svgUse('#m-person-fill', '16', '0 0 32 32');
+      : svgUse('#i-user--filled', '16', '0 0 32 32');
     if (seat.driverId == null) mark.classList.add('scheduler-fleet-seat__nobody');
     const who = el('span', 'scheduler-fleet-seat__who');
     who.appendChild(el('span', seat.driverId != null ? 'scheduler-fleet-seat__name' : 'scheduler-fleet-seat__name scheduler-fleet-seat__name--none',
@@ -4477,7 +4477,7 @@
     const line = el('span', 'scheduler-fleet-seat');
     const driver = relief.driverId != null ? panelIndex.driversById.get(relief.driverId) : null;
     const mark = relief.driverId != null ? statusIcon(DRIVER_STATUSES.some(x => x.value === relief.status) ? relief.status : 'off')
-      : svgUse('#m-swap_horiz-fill', '16', '0 0 32 32');
+      : svgUse('#i-arrows--horizontal', '16', '0 0 32 32');
     if (relief.driverId == null) mark.classList.add('scheduler-fleet-seat__nobody');
     const who = el('span', 'scheduler-fleet-seat__who');
     who.appendChild(el('span', relief.driverId != null ? 'scheduler-fleet-seat__name' : 'scheduler-fleet-seat__name scheduler-fleet-seat__name--none',
@@ -4961,12 +4961,12 @@
       fail: (title, text) => {
         box.classList.add('rux--file__selected-file--invalid');
         wrap.className = 'rux--file-filename-container-wrap-invalid';
-        const icon = svgUse('#m-report-fill', '16', '0 0 16 16');
+        const icon = svgUse('#i-warning--filled', '16', '0 0 16 16');
         icon.setAttribute('class', 'rux--file-invalid');
         const close = el('button', 'rux--file-close');
         close.type = 'button';
         close.setAttribute('aria-label', `Dismiss ${name}`);
-        close.appendChild(svgUse('#m-close', '16', '0 0 32 32'));
+        close.appendChild(svgUse('#i-close', '16', '0 0 32 32'));
         close.addEventListener('click', () => box.remove());
         state.replaceChildren(icon, close);
         const req = el('div', 'rux--form-requirement');
@@ -5396,7 +5396,7 @@
       body.appendChild(el('span', 'scheduler-contact-option__name', c.name ?? ''));
       const detail = [c.title, c.client, showPhone(c.phone)].filter(Boolean).join(' · ');
       if (detail) body.appendChild(el('span', 'scheduler-contact-option__detail', detail));
-      const tick = svgUse('#m-check', '16', '0 0 20 20');
+      const tick = svgUse('#i-checkmark', '16', '0 0 20 20');
       tick.classList.add('rux--list-box__menu-item__selected-icon');
       body.appendChild(tick);
       option.appendChild(body);
@@ -5448,7 +5448,7 @@
       option.dataset.customerId = c.id;
       option.dataset.ruxText = c.name ?? '';
       const body = el('div', 'rux--list-box__menu-item__option', c.name ?? '');
-      const tick = svgUse('#m-check', '16', '0 0 20 20');
+      const tick = svgUse('#i-checkmark', '16', '0 0 20 20');
       tick.classList.add('rux--list-box__menu-item__selected-icon');
       body.appendChild(tick);
       option.appendChild(body);
@@ -5537,7 +5537,7 @@
         const body = el('div', 'rux--list-box__menu-item__option scheduler-contact-option__body');
         const name = el('span', 'scheduler-contact-option__name', p.name);
         if (p.saved) {
-          const pin = svgUse('#m-location_on', '16', '0 0 32 32');
+          const pin = svgUse('#i-location', '16', '0 0 32 32');
           pin.setAttribute('class', 'scheduler-place-saved');
           name.prepend(pin);
           option.setAttribute('aria-label', `${p.name}, saved location`);
@@ -5625,7 +5625,7 @@
     }
     btn.tabIndex = -1;
     btn.setAttribute('aria-label', `${word} ${label.charAt(0).toLowerCase()}${label.slice(1)}`);
-    btn.appendChild(svgUse(open ? '#m-open_in_new' : '#m-content_copy', '16', '0 0 32 32'));
+    btn.appendChild(svgUse(open ? '#i-launch' : '#i-copy', '16', '0 0 32 32'));
     trigger.appendChild(btn);
     const pop = el('span', 'rux--popover');
     pop.append(el('span', 'rux--popover-content rux--tooltip-content', word), el('span', 'rux--popover-caret'));
@@ -5786,7 +5786,7 @@
     svg.setAttribute('viewBox', '0 0 32 32'); svg.setAttribute('fill', 'currentColor');
     svg.setAttribute('aria-hidden', 'true');
     const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    use.setAttribute('href', '#m-keyboard_arrow_down');
+    use.setAttribute('href', '#i-chevron--down');
     svg.appendChild(use);
     wrap.append(sel, svg);
     box.append(lab, wrap);
@@ -5867,7 +5867,7 @@
     field.setAttribute('aria-haspopup', 'listbox');
     const shown = el('span', 'rux--list-box__label');
     const caret = el('div', 'rux--list-box__menu-icon');
-    caret.appendChild(svgUse('#m-keyboard_arrow_down', '16', '0 0 16 16'));
+    caret.appendChild(svgUse('#i-chevron--down', '16', '0 0 16 16'));
     field.append(shown, caret);
     const paint = choice => shown.replaceChildren(chip(choice.hue), choice.label);
     const menu = el('ul', 'rux--list-box__menu');
@@ -5879,7 +5879,7 @@
       option.setAttribute('role', 'option');
       option.setAttribute('aria-selected', String(on));
       option.dataset.color = choice.value;
-      const tick = svgUse('#m-check', '16', '0 0 20 20');
+      const tick = svgUse('#i-checkmark', '16', '0 0 20 20');
       tick.classList.add('rux--list-box__menu-item__selected-icon');
       const body = el('div', 'rux--list-box__menu-item__option');
       body.append(chip(choice.hue), choice.label, tick);
@@ -6001,7 +6001,7 @@
     b.type = 'button';
     b.setAttribute('aria-label', 'Open calendar');
     b.tabIndex = -1;
-    b.appendChild(svgUse('#m-calendar_month', '16', '0 0 32 32'));
+    b.appendChild(svgUse('#i-calendar', '16', '0 0 32 32'));
     return b;
   };
 
@@ -6071,10 +6071,10 @@
     const month = el('div', 'rux--date-picker__month');
     const prev = el('button', 'rux--date-picker__month-nav');
     prev.type = 'button'; prev.setAttribute('aria-label', 'Previous month');
-    prev.appendChild(svgUse('#m-keyboard_arrow_left', '16', '0 0 16 16'));
+    prev.appendChild(svgUse('#i-chevron--left', '16', '0 0 16 16'));
     const next = el('button', 'rux--date-picker__month-nav');
     next.type = 'button'; next.setAttribute('aria-label', 'Next month');
-    next.appendChild(svgUse('#m-keyboard_arrow_right', '16', '0 0 16 16'));
+    next.appendChild(svgUse('#i-chevron--right', '16', '0 0 16 16'));
     month.append(prev, el('div', 'rux--date-picker__current-month'), next);
     const weekdays = el('div', 'rux--date-picker__weekdays');
     for (let i = 0; i < 7; i++) weekdays.appendChild(el('div', 'rux--date-picker__weekday'));
@@ -6399,7 +6399,7 @@
     input.setAttribute('aria-describedby', `${input.id}-error`);
     let icon = wrap.querySelector('.rux--text-input__invalid-icon');
     if (on && !icon) {
-      icon = svgUse('#m-report-fill', '16', '0 0 32 32');
+      icon = svgUse('#i-warning--filled', '16', '0 0 32 32');
       icon.setAttribute('class', 'rux--text-input__invalid-icon');
       wrap.prepend(icon);
     }
@@ -6963,7 +6963,7 @@
       const heading = el('button', 'rux--accordion__heading');
       heading.type = 'button';
       heading.setAttribute('aria-expanded', String(open.has(e.key)));
-      const arrow = svgUse('#m-keyboard_arrow_right');
+      const arrow = svgUse('#i-chevron--right');
       arrow.classList.add('rux--accordion__arrow');
       const title = el('div', 'rux--accordion__title scheduler-quote-line');
       const top = el('span', 'scheduler-item__line');
@@ -9169,7 +9169,7 @@
       const close = el('button', 'rux--file-close');
       close.type = 'button';
       close.setAttribute('aria-label', `Remove ${requestFile.name || 'the picture'}`);
-      close.appendChild(svgUse('#m-close', '16', '0 0 32 32'));
+      close.appendChild(svgUse('#i-close', '16', '0 0 32 32'));
       close.addEventListener('click', () => pickRequestFile(null));
       state.appendChild(close);
       const stateBox = el('div');
@@ -9392,7 +9392,7 @@
         close.type = 'button';
         close.setAttribute('aria-label', `Leave out ${legDay(d)}`);
         close.title = `Leave out ${legDay(d)}`;
-        close.appendChild(svgUse('#m-close', '16', '0 0 32 32'));
+        close.appendChild(svgUse('#i-close', '16', '0 0 32 32'));
         tag.appendChild(close);
         return tag;
       }));
@@ -9985,8 +9985,8 @@
       b.appendChild(svgUse(icon, '16', '0 0 32 32'));
       return b;
     };
-    const busDown = busStep('down', 'One bus fewer', '#m-remove');
-    const busUp = busStep('up', 'One bus more', '#m-add');
+    const busDown = busStep('down', 'One bus fewer', '#i-subtract');
+    const busUp = busStep('up', 'One bus more', '#i-add');
     busControls.append(busDown, el('div', 'rux--number__rule-divider'), busUp, el('div', 'rux--number__rule-divider'));
     busWrap.append(busInput, busControls);
     busNumber.append(busLabel, busWrap);
@@ -10079,7 +10079,7 @@
       bookingMenu.setAttribute('aria-expanded', 'false');
       bookingMenu.setAttribute('aria-label', 'Booking contact actions');
       bookingMenu.title = 'Booking contact actions';
-      bookingMenu.appendChild(svgUse('#m-more_vert', '16', '0 0 32 32'));
+      bookingMenu.appendChild(svgUse('#i-overflow-menu--vertical', '16', '0 0 32 32'));
       bookingMenu.lastChild.setAttribute('class', 'rux--btn__icon');
       // Only a web address opens, so anything else shows neither link.
       const setThread = value => {
@@ -10195,7 +10195,7 @@
           more.setAttribute('aria-expanded', 'false');
           more.setAttribute('aria-label', `Actions for contact ${i + 1}`);
           more.title = `Actions for contact ${i + 1}`;
-          more.appendChild(svgUse('#m-more_vert', '16', '0 0 32 32'));
+          more.appendChild(svgUse('#i-overflow-menu--vertical', '16', '0 0 32 32'));
           more.lastChild.setAttribute('class', 'rux--btn__icon');
           more.addEventListener('click', () => openItemsMenu(more, [{ label: 'Remove', run: () => {
             Object.assign(d, { open: false, removed: true, fresh: false });
@@ -10792,7 +10792,7 @@
       const roomInto = st => RF.roomInto(routeModel(), st);
       const warnLine = text => {
         const w = el('span', 'scheduler-route-warn');
-        const icon = svgUse('#m-warning-fill', '16', '0 0 32 32');
+        const icon = svgUse('#i-warning--alt--filled', '16', '0 0 32 32');
         icon.setAttribute('aria-hidden', 'true');
         w.append(icon, el('span', null, text));
         return w;
@@ -10843,14 +10843,14 @@
             add.type = 'button';
             add.title = 'Add stop here';
             add.setAttribute('aria-label', `${words.textContent}. Add stop here`);
-            add.append(words, svgUse('#m-add', '16', '0 0 32 32'));
+            add.append(words, svgUse('#i-add', '16', '0 0 32 32'));
             add.addEventListener('click', () => openStopDialog(null, slot));
             li.appendChild(add);
           } else li.appendChild(words);
           const reliefs = slot ? reliefsOnDrive(slot.pos) : [];
           if (reliefs.length) {
             const mark = el('span', 'scheduler-route-relief');
-            mark.append(svgUse('#m-swap_horiz-fill', '16', '0 0 32 32'), reliefs.map(n => `Relief ${n}`).join(' · '));
+            mark.append(svgUse('#i-arrows--horizontal', '16', '0 0 32 32'), reliefs.map(n => `Relief ${n}`).join(' · '));
             mark.title = `${reliefs.map(n => `Relief ${n}`).join(' and ')} ${reliefs.length > 1 ? 'drive' : 'drives'} this`;
             li.appendChild(mark);
           }
@@ -10876,7 +10876,7 @@
         /* A wait's length, after a mark for what it counts as: the pause for
            off duty and the bed, as a bus's sleeper is marked, for the sleeper
            berth; on duty has none. The mark is named for hover and a screen reader. */
-        const WAIT_MARKS = { off: '#m-pause_circle-fill', sleeper: '#m-airline_seat_flat-fill' };
+        const WAIT_MARKS = { off: '#i-pause--outline--filled', sleeper: '#r-seat--sleeper' };
         const waitPart = (dwell, length) => {
           const part = el('span', 'scheduler-route-wait');
           const mark = WAIT_MARKS[dwell];
@@ -11718,7 +11718,7 @@
            holds them, with what the price leaves after it. */
         const covered = editing?.fleet ? fleetLegs().flatMap(leg => editing.fleet[leg]).filter(b => b.partner) : [];
         const toPartners = covered.reduce((n, b) => n + (partnerPrice(b.partner) ?? 0), 0);
-        const mark = svgUse(confirmed ? '#m-check_circle-fill' : '#m-motion_photos_on', '16', '0 0 32 32');
+        const mark = svgUse(confirmed ? '#i-checkmark--filled' : '#i-circle-dash', '16', '0 0 32 32');
         mark.setAttribute('class', confirmed ? 'rux--icon-indicator--succeeded' : 'rux--icon-indicator--not-started');
         const money = [quoted === null ? null : `${usd(quoted)} quoted`, `${usd(paid)} paid`,
           covered.length ? `${usd(toPartners)} to partners` : null,
@@ -12065,7 +12065,7 @@
         closedBox.classList.toggle('scheduler-done--on', !asked.length);
         if (!asked.length) {
           const head = el('p', 'scheduler-done__head');
-          head.append(svgUse('#m-check_circle-fill', '16', '0 0 32 32'), el('span', null, 'Closed'));
+          head.append(svgUse('#i-checkmark--filled', '16', '0 0 32 32'), el('span', null, 'Closed'));
           closedBox.replaceChildren(head);
         } else {
           closedBox.replaceChildren(el('p', 'rux--form__helper-text',
@@ -12316,7 +12316,7 @@
         const row = el('button', `scheduler-billing-step scheduler-billing-step--marked${done ? ' scheduler-billing-step--done' : ''}${drafted ? ' scheduler-drafted' : ''}`);
         row.type = 'button';
         if (id) row.id = id;
-        const mark = svgUse(done ? '#m-check_circle-fill' : '#m-radio_button_unchecked', '16', '0 0 32 32');
+        const mark = svgUse(done ? '#i-checkmark--filled' : '#i-radio-button', '16', '0 0 32 32');
         mark.classList.add('scheduler-billing-step__mark');
         const top = el('span', 'scheduler-item__line');
         top.append(el('span', `scheduler-item__name${done ? '' : ' scheduler-fleet-tile__none'}`, name),
@@ -13842,7 +13842,7 @@
         c.title = all ? 'Free for the whole trip' : open.length === days ? 'Free, but a paper has expired' : 'Free for part of the trip';
       }
       if (all) {
-        const icon = svgUse('#m-check', '16', '0 0 32 32');
+        const icon = svgUse('#i-checkmark', '16', '0 0 32 32');
         icon.classList.add('scheduler-avail__free');
         icon.style.setProperty('--scheduler-free-days', open.length);
         open[0].appendChild(icon);
@@ -15602,7 +15602,7 @@
         : !!view[key];
       item.setAttribute('aria-checked', String(on));
       const slot = item.querySelector('.rux--menu-item__selection-icon');
-      if (slot) { if (on) slot.replaceChildren(svgUse('#m-check', '16', '0 0 20 20')); else slot.replaceChildren(); }
+      if (slot) { if (on) slot.replaceChildren(svgUse('#i-checkmark', '16', '0 0 20 20')); else slot.replaceChildren(); }
     }
     window.Rux?.schedule?.fit?.();
   }
@@ -15661,7 +15661,7 @@
     for (const item of railSortMenu.querySelectorAll('[data-rail-sort]')) {
       const on = item.dataset.railSort === view.railSort;
       item.setAttribute('aria-checked', String(on));
-      item.querySelector('.rux--menu-item__selection-icon')?.replaceChildren(...(on ? [svgUse('#m-check', '16', '0 0 20 20')] : []));
+      item.querySelector('.rux--menu-item__selection-icon')?.replaceChildren(...(on ? [svgUse('#i-checkmark', '16', '0 0 20 20')] : []));
     }
     const r = trigger.getBoundingClientRect();
     popMenuAt(railSortMenu, { clientX: r.left, clientY: r.bottom }, trigger);
@@ -16576,7 +16576,7 @@
       const on = item.dataset.color === (bar.dataset.tripColor || '');
       item.setAttribute('aria-checked', String(on));
       item.querySelector('.rux--menu-item__selection-icon')
-        .replaceChildren(...(on ? [svgUse('#m-check', '16', '0 0 20 20')] : []));
+        .replaceChildren(...(on ? [svgUse('#i-checkmark', '16', '0 0 20 20')] : []));
       if (!item.dataset.color) {
         item.querySelector('.scheduler-swatch').className = `scheduler-swatch scheduler-bar--${bar.dataset.standardHue || 'blue'}`;
       }
@@ -16683,7 +16683,7 @@
       const icon = el('div', 'rux--menu-item__icon');
       icon.appendChild(statusIcon(c.status.value));
       const caret = el('div', 'rux--menu-item__shortcut');
-      caret.appendChild(svgUse('#m-arrow_right', '16', '0 0 32 32'));
+      caret.appendChild(svgUse('#i-caret--right', '16', '0 0 32 32'));
       const sub = el('ul', 'rux--menu rux--menu--sm rux--menu--with-icons rux--menu--with-selectable-items');
       sub.setAttribute('role', 'menu');
       sub.setAttribute('aria-label', name);
@@ -16703,7 +16703,7 @@
         opt.dataset.crewRole = c.role;
         opt.dataset.driverStatus = st.value;
         const check = el('div', 'rux--menu-item__selection-icon');
-        if (on) check.appendChild(svgUse('#m-check', '16', '0 0 20 20'));
+        if (on) check.appendChild(svgUse('#i-checkmark', '16', '0 0 20 20'));
         const mark = el('div', 'rux--menu-item__icon');
         mark.appendChild(statusIcon(st.value));
         opt.append(check, mark, el('div', 'rux--menu-item__label', st.label));
@@ -16835,7 +16835,7 @@
     const on = !!prepOf(trip)?.qb_estimate;
     item.setAttribute('aria-checked', String(on));
     item.querySelector('.rux--menu-item__selection-icon')
-      .replaceChildren(...(on ? [svgUse('#m-check', '16', '0 0 20 20')] : []));
+      .replaceChildren(...(on ? [svgUse('#i-checkmark', '16', '0 0 20 20')] : []));
   }
   /* One of the first group's items with a note beside its word, such as
      Upload on a trip without an itinerary: `note` null shows none, and
@@ -16861,7 +16861,7 @@
   const paperIcons = Object.fromEntries(['itinerary', ...Object.keys(BAR_PAPERS)].map(name => {
     const box = document.querySelector(`#scheduler-bar-menu-${name} .rux--menu-item__icon`);
     return [name, { box, done: box?.firstElementChild, wanted: svgUse('#i-circle-dash', '16', '0 0 32 32'),
-                    upload: svgUse('#m-upload', '16', '0 0 32 32') }];
+                    upload: svgUse('#i-upload', '16', '0 0 32 32') }];
   }));
   function drawPaperItems(bar) {
     const trip = panelIndex.trips.get(bar.dataset.tripId);
@@ -16882,7 +16882,7 @@
      QuickBooks page's list, or else Make, which opens the QuickBooks invoice,
      with the upload icon. */
   const invoiceIcon = document.querySelector('#scheduler-bar-menu-invoice .rux--menu-item__icon');
-  const invoiceIcons = { done: invoiceIcon?.firstElementChild, export: svgUse('#m-upload', '16', '0 0 32 32') };
+  const invoiceIcons = { done: invoiceIcon?.firstElementChild, export: svgUse('#i-upload', '16', '0 0 32 32') };
   function drawInvoiceItem(bar) {
     const trip = panelIndex.trips.get(bar.dataset.tripId);
     const usable = !!client && !!trip && !window.SchedulerBilling.placeholder(trip);
@@ -17150,7 +17150,7 @@
     Object.assign(item.dataset, data);
     if (title) item.title = title;
     const check = el('div', 'rux--menu-item__selection-icon');
-    if (checked) check.appendChild(svgUse('#m-check', '16', '0 0 20 20'));
+    if (checked) check.appendChild(svgUse('#i-checkmark', '16', '0 0 20 20'));
     const mark = el('div', 'rux--menu-item__icon');
     if (icon) mark.appendChild(typeof icon === 'string' ? svgUse(icon, '16', '0 0 32 32') : icon);
     item.append(check, mark, el('div', 'rux--menu-item__label', label));
@@ -17191,7 +17191,7 @@
       el('div', 'rux--menu-item__label', 'More drivers…'));
     const rule = () => { const r = el('li', 'rux--menu-item-divider'); r.setAttribute('role', 'separator'); return r; };
     const remove = () => {
-      const item = assignItem('Remove driver', { icon: '#m-remove' });
+      const item = assignItem('Remove driver', { icon: '#i-subtract' });
       item.dataset.assignRemove = '';
       return item;
     };
@@ -17218,7 +17218,7 @@
       const lapse = r.lapse;
       return assignItem(r.d.name || r.d.short_name || 'Unnamed driver', {
         id: r.busy ? null : String(r.d.id),
-        icon: r.busy ? '#m-do_not_disturb_on-fill' : lapse ? lapseIcon() : r.apart || r.near ? '#m-warning-fill' : '#m-person-fill',
+        icon: r.busy ? '#i-warning--alt-inverted--filled' : lapse ? lapseIcon() : r.apart || r.near ? '#i-warning--alt--filled' : '#i-user--filled',
         note: [r.d.priority != null ? `P${r.d.priority}` : '', `${r.days}d`].filter(Boolean).join(' · '),
         title: [r.busy, lapse, r.apart, r.detail, r.near].filter(Boolean).join(' · '),
         disabled: !!r.busy,
@@ -17862,7 +17862,7 @@
       opt.tabIndex = -1;
       opt.dataset.driverStatus = st.value;
       const check = el('div', 'rux--menu-item__selection-icon');
-      if (on) check.appendChild(svgUse('#m-check', '16', '0 0 20 20'));
+      if (on) check.appendChild(svgUse('#i-checkmark', '16', '0 0 20 20'));
       const mark = el('div', 'rux--menu-item__icon');
       mark.appendChild(statusIcon(st.value));
       opt.append(check, mark, el('div', 'rux--menu-item__label', st.label));
@@ -18300,7 +18300,7 @@
     viewerTitle.setAttribute('role', 'button');
     viewerTitle.setAttribute('tabindex', '0');
     viewerTitle.setAttribute('aria-haspopup', 'menu');
-    viewerTitle.appendChild(svgUse('#m-keyboard_arrow_down', '16', '0 0 960 960'));
+    viewerTitle.appendChild(svgUse('#i-chevron--down', '16', '0 0 960 960'));
   }
 
   // The same rows the overflow draws, from the same table, so a list of
@@ -18321,7 +18321,7 @@
       );
       if (pick.checked) {
         row.querySelector('.rux--menu-item__selection-icon')
-          .replaceChildren(svgUse('#m-check', '16', '0 0 20 20'));
+          .replaceChildren(svgUse('#i-checkmark', '16', '0 0 20 20'));
       }
       return row;
     }));
@@ -19843,22 +19843,22 @@
      word under the slot on the docked sheet, where a phone has no hover to
      show the name. */
   const SHORTCUT_ACTIONS = [
-    { id: 'open', label: 'Open trip', icon: '#m-open_in_new', short: 'Open', keeps: true,
+    { id: 'open', label: 'Open trip', icon: '#i-launch', short: 'Open', keeps: true,
       blocked: bar => (isEditorBar(bar) ? 'Already open' : null), run: () => openSelected() },
     // The leg's stops and times in the sheet in place of its card, and the card back.
-    { id: 'route', label: 'Route', icon: '#m-route', short: 'Route', keeps: true,
+    { id: 'route', label: 'Route', icon: '#r-route', short: 'Route', keeps: true,
       blocked: () => null, run: bar => askCard(bar, !cardSection.startsWith('route:'), 'route:') },
     // A bus or a driver from a list, since a phone has no drag to spare and no right-click.
-    { id: 'move', label: 'Move to bus', icon: '#m-directions_bus', short: 'Bus', keeps: true,
+    { id: 'move', label: 'Move to bus', icon: '#i-bus', short: 'Bus', keeps: true,
       blocked: () => null, run: (bar, slot) => openPick('bus', bar, slot) },
-    { id: 'driver', label: 'Change driver', icon: '#m-person', short: 'Driver', keeps: true,
+    { id: 'driver', label: 'Change driver', icon: '#i-user', short: 'Driver', keeps: true,
       label_for: bar => (seatToFill(bar).seat?.driver_id ? 'Change driver' : 'Assign driver'),
       blocked: bar => (seatToFill(bar) ? null : 'No driver seat to fill here'), run: (bar, slot) => openPick('driver', bar, slot) },
     // Opens the itinerary, or uploads one on a trip that has none, as the
     // right-click menu swaps the two.
-    { id: 'itinerary', label: 'Open or upload itinerary', icon: '#m-attachment', short: 'Itinerary',
+    { id: 'itinerary', label: 'Open or upload itinerary', icon: '#i-attachment', short: 'Itinerary',
       label_for: bar => (bar.dataset.itineraryId ? 'Open itinerary' : 'Upload itinerary'),
-      icon_for: bar => (bar.dataset.itineraryId ? '#m-attachment' : '#m-upload'),
+      icon_for: bar => (bar.dataset.itineraryId ? '#i-attachment' : '#i-upload'),
       blocked: bar => (bar.dataset.itineraryId || client ? null : 'No itinerary yet'),
       run: bar => (bar.dataset.itineraryId ? openItinerary(bar)
         : pickFile(file => uploadFrom(bar.dataset.tripId, 'Itinerary', file, null, barLeg(bar), barRoute(bar)))) },
@@ -19903,7 +19903,7 @@
     const rows = stripRows.filter(r => r.bus && r.bus.status === 'active' && String(r.bus.id) !== (bar.dataset.busId || ''));
     const item = (row, busy) => menuItem(vehicleName(row.bus), {
       data: busy ? null : { moveBus: row.bus.id },
-      icon: busy ? '#m-do_not_disturb_on-fill' : window.SchedulerVehicles?.iconOf(row.bus.type) ?? '#m-directions_bus',
+      icon: busy ? '#i-warning--alt-inverted--filled' : window.SchedulerVehicles?.iconOf(row.bus.type) ?? '#i-bus',
       note: busy ?? ([row.bus.capacity ? `${row.bus.capacity} pax` : null, row.bus.type].filter(Boolean).join(' · ') || null),
       disabled: !!busy,
     });
@@ -20249,7 +20249,7 @@
   const contactsList = document.getElementById('scheduler-contacts-list');
   const contactsMenu = document.getElementById('scheduler-contacts-menu');
   const contactsOptions = document.getElementById('scheduler-contacts-options');
-  const CONTACTS = { id: 'contacts', label: 'Call or text', short: 'Call or text', icon: '#m-call', keeps: true, blocked: () => null,
+  const CONTACTS = { id: 'contacts', label: 'Call or text', short: 'Call or text', icon: '#i-phone', keeps: true, blocked: () => null,
     run: (bar, slot) => openContactsFrom(bar, slot) };
   const FIXED_SHORTCUTS = { contacts: CONTACTS };
   const { dial } = window.SchedulerPhone;
@@ -20569,13 +20569,13 @@
       // Something to put right with this person, in the warning colour.
       const alertLine = words => {
         const line = el('span', 'scheduler-contact__alert');
-        line.append(svgUse('#m-warning-fill', '16', '0 0 32 32'), el('span', null, words));
+        line.append(svgUse('#i-warning--alt--filled', '16', '0 0 32 32'), el('span', null, words));
         return line;
       };
       // What was marked as sent to this person, with when, and the way to take it back.
       const sentLine = (words, at, undo) => {
         const line = el('span', 'scheduler-contact__sent');
-        line.append(svgUse('#m-check_circle-fill', '16', '0 0 32 32'), el('span', null, [words, at ? setAt(at) : null].filter(Boolean).join(' · ')));
+        line.append(svgUse('#i-checkmark--filled', '16', '0 0 32 32'), el('span', null, [words, at ? setAt(at) : null].filter(Boolean).join(' · ')));
         const back = el('button', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm', 'Undo');
         back.type = 'button';
         back.setAttribute('aria-label', `Undo: ${words}, ${p.name}`);
@@ -20598,12 +20598,12 @@
       if (p === booker && prep?.driver_info_sent) who.appendChild(sentLine('Driver info sent', prep.driver_info_sent_at, () => setInfoSent(false)));
       const acts = el('div', 'scheduler-contact__actions');
       if (p.phone) {
-        const call = button('Call', '#m-call', `tel:${dial(p.phone)}`, false, p.customer ? offer('Called', p.name) : null);
+        const call = button('Call', '#i-phone', `tel:${dial(p.phone)}`, false, p.customer ? offer('Called', p.name) : null);
         call.classList.add('scheduler-contact__call');
         acts.appendChild(call);
       }
       if (p.chat || p.phone) {
-        const text = button('Text', '#m-chat', p.chat ? p.chat.link() : `sms:${dial(p.phone)}`, !!p.chat, p.customer ? offer('Texted', p.name) : null);
+        const text = button('Text', '#i-chat', p.chat ? p.chat.link() : `sms:${dial(p.phone)}`, !!p.chat, p.customer ? offer('Texted', p.name) : null);
         text.classList.add('scheduler-contact__text');
         acts.appendChild(text);
       }
@@ -20669,7 +20669,7 @@
       }
       /* Driver info copies the details and opens the trip's email thread,
          where it has one, in the window every thread reuses. */
-      const info = { label: 'Copy driver details', words: 'Driver info', say: 'Copy driver info', icon: '#m-content_copy', run: async () => {
+      const info = { label: 'Copy driver details', words: 'Driver info', say: 'Copy driver info', icon: '#i-copy', run: async () => {
         if (!(await copyText(await body()))) return;
         closeContacts();
         if (thread) window.open(thread, 'missive', 'noopener');
@@ -20680,7 +20680,7 @@
       hand(booker, toLetter, info);
     }
     for (const p of people) {
-      if (p.email) hand(p, toEmail, { label: `Email ${p.name}`, words: 'Email', icon: '#m-mail', run: goTo(`mailto:${p.email}`, offer('Emailed', p.name)) });
+      if (p.email) hand(p, toEmail, { label: `Email ${p.name}`, words: 'Email', icon: '#i-email', run: goTo(`mailto:${p.email}`, offer('Emailed', p.name)) });
     }
     /* Tell takes Remind's place while the leg changed for a driver since they
        accepted it: a text of what changed and the leg as it stands, with their
@@ -20699,7 +20699,7 @@
       if (p.tell?.length && p.seat?.id) sends.set(`dismiss:${p.seat.id}`, { run: () => askDismiss(p, show) });
       if (p.news) {
         const text = linkOf(p).then(p.news);
-        const asTell = { label: `Tell ${p.name}`, words: 'Tell', icon: '#m-notification_important' };
+        const asTell = { label: `Tell ${p.name}`, words: 'Tell', icon: '#r-notification--important' };
         if (p.chat) {
           send(p, { ...asTell, run: async () => {
             const words = await text;
@@ -20716,7 +20716,7 @@
       }
       if (!p.reminder) continue;
       if (p.chat) {
-        send(p, { label: `Remind ${p.name}`, words: 'Remind', icon: '#m-notifications', run: async () => {
+        send(p, { label: `Remind ${p.name}`, words: 'Remind', icon: '#i-notification', run: async () => {
           const reminder = await p.reminder;
           if (!p.chat.takesText && await copyText(reminder)) toast('success', 'Reminder copied', `Paste it in ${p.name}'s conversation.`);
           closeContacts();
@@ -20724,7 +20724,7 @@
           void askReminded(p);
         } });
       } else if (p.phone) {
-        send(p, { label: `Remind ${p.name}`, words: 'Remind', icon: '#m-notifications',
+        send(p, { label: `Remind ${p.name}`, words: 'Remind', icon: '#i-notification',
           run: async () => goTo(`sms:${dial(p.phone)}${apple ? '&' : '?'}body=${encodeURIComponent(await p.reminder)}`, () => void askReminded(p))() });
       }
     }
@@ -21243,7 +21243,7 @@
     const words = on ? 'Back to the panel' : 'Open larger';
     viewerExpandBtn.setAttribute('aria-label', words);
     viewerExpandBtn.title = words;
-    viewerExpandBtn.querySelector('use')?.setAttribute('href', on ? '#m-close_fullscreen' : '#m-open_in_full');
+    viewerExpandBtn.querySelector('use')?.setAttribute('href', on ? '#i-minimize' : '#i-maximize');
   }
   if (viewerColumn) new MutationObserver(syncViewerExpand).observe(viewerColumn, { attributes: true, attributeFilter: ['data-expanded'] });
   viewerExpandBtn?.addEventListener('click', () => setViewerExpanded(!viewerExpanded()));
@@ -22612,7 +22612,7 @@
       item.tabIndex = -1;
       item.dataset.value = String(value);
       const slot = el('div', 'rux--menu-item__selection-icon');
-      if (on) slot.appendChild(svgUse('#m-check', '16', '0 0 20 20'));
+      if (on) slot.appendChild(svgUse('#i-checkmark', '16', '0 0 20 20'));
       item.append(slot, el('div', 'rux--menu-item__label', month), el('div', 'rux--menu-item__shortcut', String(year)));
       return item;
     };
@@ -23114,7 +23114,7 @@
     icon.setAttribute('viewBox', '0 0 32 32'); icon.setAttribute('fill', 'currentColor');
     icon.setAttribute('aria-hidden', 'true');
     const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    use.setAttribute('href', '#m-info-fill');
+    use.setAttribute('href', '#i-information--filled');
     icon.appendChild(use);
     const texts = el('div', 'rux--inline-notification__text-wrapper');
     texts.appendChild(el('div', 'rux--inline-notification__title',

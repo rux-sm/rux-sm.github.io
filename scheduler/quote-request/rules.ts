@@ -122,7 +122,7 @@ const window = {};
       icon.setAttribute('viewBox', '0 0 32 32');
       icon.setAttribute('aria-hidden', 'true');
       const use = document.createElementNS(SVG, 'use');
-      use.setAttribute('href', '#m-report-fill');
+      use.setAttribute('href', '#i-warning--filled');
       icon.appendChild(use);
       wrap.prepend(icon);
     }

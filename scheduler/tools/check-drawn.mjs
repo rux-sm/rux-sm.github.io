@@ -154,18 +154,28 @@ const DRAWN = `(async theme => {
     counts.marks++;
     if (![[-11, 0], [11, 0], [0, -8], [0, 8]].every(([dx, dy]) => hit(dx, dy))) note('press', 'under 24px by 18px', e);
   }
-  /* A bar's crew ends where its row does: a member past the row's end is a
-     name that did not give way, and its mark is what the bar's edge cuts. */
+  /* A crew member keeps its icons inside its own box, so none is drawn over
+     the next driver: a row too short for its members cuts at its end. A lone
+     member has the row to itself and gives way inside it. */
   for (const e of root.querySelectorAll('.scheduler-bar .scheduler-bar__crew')) {
     if (!drawn(e) || !e.lastElementChild) continue;
     counts.crews++;
-    const past = Math.round(e.lastElementChild.getBoundingClientRect().right - e.getBoundingClientRect().right);
-    if (past > 0) note('cut', past + 'px past its row', e);
+    if (e.children.length === 1) {
+      const past = Math.round(e.firstElementChild.getBoundingClientRect().right - e.getBoundingClientRect().right);
+      if (past > 0) note('cut', past + 'px past its row', e);
+    }
+    for (const seat of e.children) {
+      const end = seat.getBoundingClientRect().right;
+      for (const icon of seat.querySelectorAll(':scope > .scheduler-crew__mark, :scope > .scheduler-crew__seat')) {
+        const past = Math.round(icon.getBoundingClientRect().right - end);
+        if (past > 0) note('cut', 'an icon ' + past + 'px past its driver', seat);
+      }
+    }
   }
   return { theme, counts, faults: Object.fromEntries(Object.entries(faults).map(([k, m]) => [k, [...m.values()].sort((a, b) => b.n - a.n)])) };
 })`;
 
-const SAID = { small: 'text under 12px', tracking: 'a size without its tracking', contrast: 'text under 4.5 to 1', gap: 'a gap off the scale', press: 'a mark with too small a press', cut: 'a crew running past its row' };
+const SAID = { small: 'text under 12px', tracking: 'a size without its tracking', contrast: 'text under 4.5 to 1', gap: 'a gap off the scale', press: 'a mark with too small a press', cut: 'a crew member or icon past its space' };
 
 async function main() {
   const chrome = CHROMES.find(p => existsSync(p));

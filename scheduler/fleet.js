@@ -117,9 +117,9 @@
 
   // Each status icon written out whole, so the class sweep can read it.
   const INDICATOR = {
-    expired: { cls: 'rux--icon-indicator--failed', icon: '#m-error-fill' },
-    soon: { cls: 'rux--icon-indicator--caution-minor', icon: '#m-warning-fill' },
-    none: { cls: 'rux--icon-indicator--unknown', icon: '#m-help-fill' },
+    expired: { cls: 'rux--icon-indicator--failed', icon: '#i-error--filled' },
+    soon: { cls: 'rux--icon-indicator--caution-minor', icon: '#i-warning--alt--filled' },
+    none: { cls: 'rux--icon-indicator--unknown', icon: '#i-unknown--filled' },
   };
   function indicator(c) {
     if (c.kind === 'ok') return el('span', null, c.text);
@@ -238,8 +238,8 @@
       svg.prepend(title);
       box.appendChild(svg);
     };
-    if (b.ada_lift) mark('#m-accessible-fill', 'ADA lift');
-    if (b.sleeper) mark('#m-airline_seat_flat-fill', 'Sleeper');
+    if (b.ada_lift) mark('#i-accessibility', 'ADA lift');
+    if (b.sleeper) mark('#r-seat--sleeper', 'Sleeper');
     // An entry with no drawing shows its initial, as a trip's card does.
     for (const r of requirementList.filter(r => heldBy(b).includes(r.id))) {
       if (entryIcon(r)) { mark(entryIcon(r), r.label); continue; }
@@ -1269,7 +1269,7 @@
       icon.value = t.icon || '';
       icon.addEventListener('change', () => { t.icon = icon.value || null; });
       const iconWrap = el('div', 'rux--select-input__wrapper');
-      iconWrap.append(icon, svgUse('#m-keyboard_arrow_down', '16', '0 0 32 32', 'rux--select__arrow'));
+      iconWrap.append(icon, svgUse('#i-chevron--down', '16', '0 0 32 32', 'rux--select__arrow'));
       const nameWrap = el('div', 'rux--text-input__field-wrapper');
       nameWrap.appendChild(name);
 
@@ -1288,9 +1288,9 @@
       const move = by => { typeRows.splice(i + by, 0, typeRows.splice(i, 1)[0]); drawTypes(); };
       const actions = el('div', 'scheduler-types__actions');
       actions.append(
-        button('#m-arrow_upward', `Move ${t.name || 'this type'} up`, i === 0, () => move(-1)),
-        button('#m-arrow_downward', `Move ${t.name || 'this type'} down`, i === typeRows.length - 1, () => move(1)),
-        button('#m-delete', held ? `${held} ${held === 1 ? 'unit is' : 'units are'} this type, so it stays`
+        button('#i-arrow--up', `Move ${t.name || 'this type'} up`, i === 0, () => move(-1)),
+        button('#i-arrow--down', `Move ${t.name || 'this type'} down`, i === typeRows.length - 1, () => move(1)),
+        button('#i-trash-can', held ? `${held} ${held === 1 ? 'unit is' : 'units are'} this type, so it stays`
           : `Remove ${t.name || 'this type'}`, held > 0, () => { typeRows.splice(i, 1); drawTypes(); }),
       );
       row.append(nameWrap, iconWrap, actions);

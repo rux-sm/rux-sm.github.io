@@ -69,7 +69,7 @@
     select.append(...options.map(([v, text]) => Object.assign(document.createElement('option'), { value: v, textContent: text })));
     select.value = value;
     wrap.append(select);
-    wrap.insertAdjacentHTML('beforeend', '<svg class="rux--select__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#m-keyboard_arrow_down"/></svg>');
+    wrap.insertAdjacentHTML('beforeend', '<svg class="rux--select__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg>');
     field.append(Object.assign(document.createElement('label'), { className: 'rux--label', htmlFor: id, textContent: label }), wrap);
     item.append(field);
     return { item, select };
@@ -161,7 +161,7 @@
       row.append(para(c.problem ? `${name} ${PROBLEMS[c.problem] || PROBLEMS.unavailable}`
         : `${name} is connected. Allow it again by ${day(c.allow_by)}.`));
       const actions = document.createElement('div');
-      actions.append(button('Disconnect', 'rux--btn--ghost', '#m-close', async event => {
+      actions.append(button('Disconnect', 'rux--btn--ghost', '#i-close', async event => {
         event.currentTarget.disabled = true;
         const got = await ask({ action: 'disconnect', realm: c.realm });
         if (got.error) report('error', "QuickBooks didn't disconnect. Try again in a moment.");
@@ -177,7 +177,7 @@
         : "The Intuit app has its practice keys, which reach only Intuit's practice companies, so nothing here writes a trip."
       : 'Connect sends you to Intuit to allow the office’s QuickBooks company, then back here.';
     const connect = document.createElement('div');
-    connect.append(button('Connect QuickBooks', 'rux--btn--tertiary', '#m-arrow_forward', async event => {
+    connect.append(button('Connect QuickBooks', 'rux--btn--tertiary', '#i-arrow--right', async event => {
       event.currentTarget.disabled = true;
       const got = await ask({ action: 'connect' });
       if (got.data?.url) { window.location.assign(got.data.url); return; }

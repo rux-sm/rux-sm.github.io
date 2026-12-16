@@ -10,8 +10,9 @@
 //   material  m-<name>    @material-symbols/svg-400/sharp, quarried the same way
 //   rux       r-<name>    design/assets/icons-rux/<name>.svg, drawn here
 //
-// AN APP DRAWS FROM ONE FAMILY. Moving it across -- or back -- is reading this
-// sheet rather than deciding 78 times, and a page never mixes them.
+// AN APP DRAWS FROM ONE FAMILY, and a Carbon app also draws the icons made
+// here, which are drawn in Carbon's style for what Carbon lacks. Moving an app
+// across -- or back -- is reading this sheet rather than deciding 78 times.
 //
 // ONE FILE PER ROW PER FAMILY, and no two rows share one, so the sheet runs
 // every direction exactly.
@@ -80,7 +81,7 @@ export const ICONS = {
   'book': { material: 'menu_book', rux: null },  // A game's manual, an open book.
   'building': { material: 'apartment', rux: null },
   'bus': { material: 'directions_bus', rux: null },
-  'bus--alert': { material: 'bus_alert', rux: null },  // A bus with something wrong, its warning on the bus itself; Carbon has no drawing of it.
+  'bus--alert': { material: 'bus_alert', rux: 'bus--alert' },  // A bus with something wrong, its warning on the bus itself; Carbon has no drawing of it.
   'bus--side': { material: null, rux: 'bus--side' },  // A bus from the side; Carbon and Material's sharp set draw it from the front.
   'calculator': { material: 'calculate', rux: null },
   'car': { material: 'directions_car', rux: null },
@@ -127,7 +128,7 @@ export const ICONS = {
   'erase': { material: 'ink_eraser', rux: null },
   'error--filled': { material: 'error-fill', rux: null },
   'error--outline': { material: 'block', rux: null },  // A ring with a bar across it, in both families: barred.
-  'event--busy': { material: 'event_busy', rux: null },  // Carbon draws no crossed-out day; Material's is a calendar with a cross.
+  'event--busy': { material: 'event_busy', rux: 'event--busy' },  // Carbon draws no crossed-out day; Material's is a calendar with a cross.
   'eyedropper': { material: 'colorize', rux: null },  // A dropper in both families: the tool that takes a colour from a drawing.
   'fit-to-width': { material: 'fit_screen', rux: null },
   'flag': { material: 'flag', rux: null },
@@ -158,7 +159,7 @@ export const ICONS = {
   'notebook': { material: 'sticky_note_2', rux: null },  // A written note; Material's notebook is a bound book.
   'notification': { material: 'notifications', rux: null },
   'notification--new': { material: 'notifications_active', rux: null },
-  'notification--important': { material: 'notification_important', rux: null },  // Carbon draws no bell with a warning; Material's carries an exclamation mark.
+  'notification--important': { material: 'notification_important', rux: 'notification--important' },  // Carbon draws no bell with a warning; Material's carries an exclamation mark.
   'overflow-menu--horizontal': { material: 'more_horiz', rux: null },
   'overflow-menu--vertical': { material: 'more_vert', rux: null },
   'paint-brush': { material: 'brush', rux: null },
@@ -181,7 +182,7 @@ export const ICONS = {
   'reflect--horizontal': { material: 'flip', rux: null },  // A shape and its mirror across a line, in both families: drawing mirrored left to right.
   'request-quote': { material: 'request_quote', rux: null },
   'reset': { material: 'restart_alt', rux: null },
-  'route': { material: 'route', rux: null },  // Carbon draws no route; Material's is a path between two pins.
+  'route': { material: 'route', rux: 'route' },  // Carbon draws no route; Material's is a path between two pins.
   'save': { material: 'save', rux: null },
   'seat--sleeper': { material: null, rux: 'seat--sleeper' },  // Someone lying in a berth; Carbon's hotel is the bed with nobody in it.
   'search': { material: 'search', rux: null },

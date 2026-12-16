@@ -113,7 +113,7 @@
     return true;
   }
   const SPINNER = '<div class="rux--loading rux--loading--small"><svg class="rux--loading__svg" viewBox="0 0 100 100"><circle class="rux--loading__background" cx="50%" cy="50%" r="42"></circle><circle class="rux--loading__stroke" cx="50%" cy="50%" r="42"></circle></svg></div>';
-  const CHECK = '<svg class="rux--inline-loading__checkmark-container" width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><use href="#m-check"/></svg>';
+  const CHECK = '<svg class="rux--inline-loading__checkmark-container" width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><use href="#i-checkmark"/></svg>';
   const ERROR = '<svg class="rux--inline-loading--error" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-error--filled"/></svg>';
 
   function paint() {

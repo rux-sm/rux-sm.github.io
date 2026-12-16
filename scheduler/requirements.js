@@ -14,19 +14,18 @@
 (() => {
   'use strict';
   window.SchedulerRequirements = {
-    pax56: { label: '56 passengers', icon: '#m-groups-fill' },
-    sleeper: { label: 'Sleeper', icon: '#m-airline_seat_flat-fill' },
-    adaLift: { label: 'Wheelchair lift', icon: '#m-accessible-fill' },
-    hotel: { label: 'Hotel', icon: '#m-apartment-fill' },
-    // Carbon's `purchase` is a credit card, which is what a fuel card is.
-    fuelCard: { label: 'Fuel card', icon: '#m-credit_card-fill' },
+    pax56: { label: '56 passengers', icon: '#i-user--multiple' },
+    sleeper: { label: 'Sleeper', icon: '#r-seat--sleeper' },
+    adaLift: { label: 'Wheelchair lift', icon: '#i-accessibility' },
+    hotel: { label: 'Hotel', icon: '#i-hotel' },
+    fuelCard: { label: 'Fuel card', icon: '#r-fuel-card' },
     // A leg that does not come back: the arrow its bar wears.
-    oneWay: { label: 'One-way', icon: '#m-arrow_forward' },
+    oneWay: { label: 'One-way', icon: '#i-arrow--right' },
   };
   /* The drawings for what the office adds, keyed by the Material name its list
      stores in `icon`. Written out in full, because a page carries only the
      symbols its scripts name. */
   window.SchedulerRequirementIcons = {
-    wifi: '#m-wifi-fill',
+    wifi: '#i-wifi',
   };
 })();

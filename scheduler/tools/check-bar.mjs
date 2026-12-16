@@ -190,10 +190,10 @@ expect('a bar\'s track is empty before the trip leaves, filled as its time goes,
     .concat(Bar.tripDone({ from: '2026-10-30', to: '2026-10-30', depart: '23:00:00', departDays: 1, back: '01:00:00', backDays: 1 }, Date.parse('2026-10-30T12:00'))),
   [0, 50, 100, 100, 50, 50]);
 const kindOf = b => { const k = b.querySelector('.scheduler-bar__dest > .scheduler-bar__tags > .scheduler-bar__kind'); return k ? [k.querySelector('use')?.getAttribute('href') ?? null, k.getAttribute('aria-label')] : null; };
-expect('one way wears its arrow in a tag right after the destination\'s name, none on the drivers row', drawn('trip-bar', 'One way').map(b => b.querySelector('.scheduler-bar__drivers .scheduler-bar__tags') ? 'on the drivers row' : [kindOf(b), b.querySelector('.scheduler-bar__dest').children[1]?.classList.contains('scheduler-bar__tags')]), [[['#m-arrow_forward', 'One way'], true]]);
+expect('one way wears its arrow in a tag right after the destination\'s name, none on the drivers row', drawn('trip-bar', 'One way').map(b => b.querySelector('.scheduler-bar__drivers .scheduler-bar__tags') ? 'on the drivers row' : [kindOf(b), b.querySelector('.scheduler-bar__dest').children[1]?.classList.contains('scheduler-bar__tags')]), [[['#i-arrow--right', 'One way'], true]]);
 expect('a split\'s drop-off points down and its pickup up, its arrows saying which leg without a number; a round trip of one leg wears none',
   [...drawn('trip-bar', 'Drop-off and pickup'), ...drawn('trip-bar', 'Colours').slice(0, 1)].map(b => [kindOf(b), text(b, '.scheduler-bar__tag-word')]),
-  [[['#m-download', 'Drop-off'], null], [['#m-upload', 'Pickup'], null], [null, null]]);
+  [[['#i-download', 'Drop-off'], null], [['#i-upload', 'Pickup'], null], [null, null]]);
 expect('three buses: no bar says which of them it is, and the third needs a bus',
   drawn('trip-bar', 'More than one bus').map(b => [has(b, '.scheduler-bar__tags'), text(b, '.scheduler-bar__crew')]),
   [[false, 'Marco'], [false, 'Lena'], [false, 'Needs a bus']]);
@@ -368,7 +368,7 @@ function tipBoard(sample, more = {}) {
     standing: () => [], near: () => null, photo: () => Promise.resolve(''), staff: () => null,
     editor: () => ({ opened: false, editing: null, quick: null, ...sample.tip.editor }),
     map: {}, section: sample.tip.section ?? '',
-    action: id => ({ id, label: id, short: id, icon: '#m-route', blocked: () => null }),
+    action: id => ({ id, label: id, short: id, icon: '#r-route', blocked: () => null }),
     ...more,
   };
 }

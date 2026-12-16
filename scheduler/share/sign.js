@@ -218,7 +218,7 @@
     const foot = el('div', 'scheduler-sign-pad-foot');
     const clear = el('button', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm', w.clear);
     clear.type = 'button';
-    clear.appendChild(icon('#m-ink_eraser', 'rux--btn__icon'));
+    clear.appendChild(icon('#i-erase', 'rux--btn__icon'));
     foot.append(el('span', 'rux--type-body-compact-01 scheduler-sign-muted', signedOn ? w.dateSigned(longDate(today())) : ''), clear);
     const error = el('p', 'scheduler-sign-error rux--type-body-compact-01', w.signInBox);
     error.hidden = true;
@@ -335,7 +335,7 @@
     const submit = el('button', 'rux--btn rux--btn--primary rux--layout--size-lg scheduler-sign-submit');
     submit.type = 'submit';
     submit.id = 'scheduler-sign-submit';
-    submit.append(el('span', null, w.submit), icon('#m-send', 'rux--btn__icon'));
+    submit.append(el('span', null, w.submit), icon('#i-send', 'rux--btn__icon'));
     foot.append(error, submit);
     foot.appendChild(el('div')).appendChild(switcher);
     page.appendChild(foot);

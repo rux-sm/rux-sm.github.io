@@ -97,12 +97,12 @@
       report('success', input.value.trim() ? 'The credit is set.' : 'The credit is cleared.');
       show(got);
     };
-    const setButton = button('Set credit', 'rux--btn--tertiary', '#m-arrow_forward', setCredit);
+    const setButton = button('Set credit', 'rux--btn--tertiary', '#i-arrow--right', setCredit);
     input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); setCredit(); } });
     const actions = document.createElement('div');
     actions.className = 'rux--stack-horizontal rux--stack-scale-3 scheduler-settings-claude__row';
     actions.append(setButton);
-    actions.append(button('Remove', 'rux--btn--ghost', '#m-close', async event => {
+    actions.append(button('Remove', 'rux--btn--ghost', '#i-close', async event => {
       event.currentTarget.disabled = true;
       const got = await ask({ action: 'remove', scope });
       if (got.error) { report('error', "The key wasn't removed. Try again in a moment."); load(); return; }
@@ -152,7 +152,7 @@
       report('success', scope === 'company' ? 'The key is linked for everyone at the company.' : 'Your key is linked.');
       show(got);
     };
-    const linkButton = button('Link key', 'rux--btn--tertiary', '#m-arrow_forward', link);
+    const linkButton = button('Link key', 'rux--btn--tertiary', '#i-arrow--right', link);
     // Enter links the key, and never submits the Settings form around it.
     input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); link(); } });
 
@@ -212,7 +212,7 @@
       report('success', "Rux's picture is changed.");
       window.Rux.account.drawAvatar(face, { id: rux.id, name: rux.display_name, photoPath: path, colour: rux.avatar_color }, 'lg');
     });
-    line.append(face, file, button('Change picture', 'rux--btn--tertiary', '#m-edit', () => file.click()));
+    line.append(face, file, button('Change picture', 'rux--btn--tertiary', '#i-edit', () => file.click()));
     part.append(line, para('It shows on every message from Rux in the team chat.', 'rux--form__helper-text'));
     if (!rux) part.hidden = true;
     return part;

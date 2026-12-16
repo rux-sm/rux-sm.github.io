@@ -128,7 +128,7 @@
     if (href) title.href = href;
     words.append(title, el('span', 'scheduler-pair-item__detail', s.words));
     const actions = el('div', 'scheduler-forms-pair__actions');
-    if (s.flag) actions.appendChild(tag('red', '#m-warning-fill', 'Answered Yes'));
+    if (s.flag) actions.appendChild(tag('red', '#i-warning--alt--filled', 'Answered Yes'));
     const copy = s.flag?.document_id ?? (s.c.signedAt ? s.c.documentId : null);
     if (copy) actions.appendChild(openLink(copy));
     if (s.group !== 'off') {
@@ -174,7 +174,7 @@
     words.append(el('span', 'scheduler-pair-item__main', f.title),
       el('span', 'scheduler-pair-item__detail', `${f.yearly ? 'Yearly' : 'Once'} · ${askedWords(f, t)}`));
     row.appendChild(words);
-    if (t.owed) { const owes = tag('blue', '#m-pending-fill', `${t.owed} to sign`); owes.classList.add('scheduler-forms-row__owed'); row.appendChild(owes); }
+    if (t.owed) { const owes = tag('blue', '#i-pending--filled', `${t.owed} to sign`); owes.classList.add('scheduler-forms-row__owed'); row.appendChild(owes); }
     if (t.asked) {
       // Carbon's small progress bar: its label, then how far along.
       const bar = el('div', 'rux--progress-bar rux--progress-bar--small scheduler-forms-row__count');
@@ -187,7 +187,7 @@
       bar.append(label, track);
       row.appendChild(bar);
     }
-    const go = svgUse('#m-keyboard_arrow_right', '20', '0 0 32 32', 'scheduler-forms-row__go');
+    const go = svgUse('#i-chevron--right', '20', '0 0 32 32', 'scheduler-forms-row__go');
     row.appendChild(go);
     a.appendChild(row);
     li.appendChild(a);
@@ -280,7 +280,7 @@
       const text = el('div', 'rux--inline-notification__text-wrapper');
       text.append(el('div', 'rux--inline-notification__title', `${d?.name ?? 'A driver'} answered Yes on the ${f?.title ?? 'form'}`),
         el('div', 'rux--inline-notification__subtitle', `Signed ${day(s.signed_at)}. Read it before it goes to a school.`));
-      details.append(svgUse('#m-warning-fill', '20', '0 0 32 32', 'rux--inline-notification__icon'), text);
+      details.append(svgUse('#i-warning--alt--filled', '20', '0 0 32 32', 'rux--inline-notification__icon'), text);
       const open = el('a', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm rux--inline-notification__action-button', 'Open the PDF');
       open.href = `documents.html?open=${encodeURIComponent(s.document_id)}`;
       open.target = '_blank';
@@ -289,7 +289,7 @@
       read.type = 'button';
       read.setAttribute('aria-label', 'Mark as read');
       read.title = 'Mark as read';
-      read.appendChild(svgUse('#m-close', '16', '0 0 32 32', 'rux--inline-notification__close-icon'));
+      read.appendChild(svgUse('#i-close', '16', '0 0 32 32', 'rux--inline-notification__close-icon'));
       read.addEventListener('click', async () => {
         const { error } = await client.rpc('read_driver_form_flag', { p_signing_id: s.id });
         if (error) { report("It wasn't marked as read. Try again."); return; }

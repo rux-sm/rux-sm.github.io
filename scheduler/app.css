@@ -3780,8 +3780,8 @@ button.scheduler-row-head__num:focus { outline: none; }
    words to the link colour over Carbon's ghost hover fill. It spans the
    list, past the 20rem Carbon caps a button at. */
 /* It stands 16px under the rows, twice their gap, so it reads as the list's
-   action rather than one more row. */
-.scheduler-list-additem:not(:first-child) { margin-block-start: var(--rux-spacing-03); }
+   action rather than one more row; two adds together keep the rows' gap. */
+:not(.scheduler-list-additem) + .scheduler-list-additem { margin-block-start: var(--rux-spacing-03); }
 .scheduler-list-additem .scheduler-list-add {
   align-items: center;
   justify-content: center;
@@ -3960,10 +3960,8 @@ button.scheduler-row-head__num:focus { outline: none; }
   outline: 2px solid var(--rux-focus);
   outline-offset: -2px;
 }
-/* The billing entries' window: each entry's heading reads as a tile's line
-   does, its actions in a row under its fields. The quote's total is the
-   Quote card's last row, its words lined up with the lines' above it. */
-.scheduler-quote-line { display: grid; gap: var(--rux-spacing-02); min-inline-size: 0; padding-block: var(--rux-spacing-03); }
+/* A billing window's actions are a row under its fields. The quote's total is
+   the Quote card's last row, its words lined up with the lines' above it. */
 .scheduler-quote-actions {
   display: flex;
   flex-wrap: wrap;

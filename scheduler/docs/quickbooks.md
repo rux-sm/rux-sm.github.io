@@ -72,7 +72,7 @@ is the order their invoices are numbered in; Remove on the page takes one off.
 
 ## Legacy invoices entered by hand
 
-Use this workflow for an invoice entered by hand, with Enter invoice number
+Use this workflow for an invoice entered by hand, with Manually enter invoice
 in the Billing tab's Invoice section. Its number, amount, date and uploaded
 PDF stay on the trip and can be changed until a QuickBooks Online invoice is
 linked. Once one is linked, the QuickBooks customer form is the active

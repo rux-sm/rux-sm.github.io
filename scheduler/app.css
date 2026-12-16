@@ -1033,9 +1033,10 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__top > .rux--popover-container { flex: 1 1 auto; min-inline-size: 0; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll button.scheduler-row-head__num { display: block; max-inline-size: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* A coach's drawing before its number, on the Mac's tile alone: the compact
-   column has no room for it. */
+   column has no room for it. It is filled with the number's colour, as an
+   icon beside text is, where Carbon's toggletip button greys its icon. */
 .scheduler-row-head__num-icon { display: none; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll button.scheduler-row-head__num > svg.scheduler-row-head__num-icon { display: inline-block; vertical-align: -3px; margin: 0 var(--rux-spacing-02) 0 0; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll button.scheduler-row-head__num > svg.scheduler-row-head__num-icon { display: inline-block; vertical-align: -3px; margin: 0 var(--rux-spacing-02) 0 0; fill: currentColor; }
 /* A PARTNER'S TILE holds its name in full at the start, in the bus
    number's heading-compact-01 on up to three lines where the view has the rows, and on its last
    row the partner's mark, where a bus tile has its kit. NO BUS stands the
@@ -4204,6 +4205,15 @@ button.scheduler-row-head__num:focus { outline: none; }
    the bar's 8px inside its tile. */
 .scheduler-aside .scheduler-avail__name { padding-inline: calc(var(--scheduler-surface-inset) + var(--scheduler-bar-pad-inline)); }
 .scheduler-aside .scheduler-avail__name::before { inset-inline: var(--scheduler-surface-inset); }
+/* The person before the name, solid or outline, in the name's ink and
+   centred on its line, 4px before it as a bus's drawing is before its number. */
+.scheduler-avail__kind {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  block-size: var(--scheduler-row-h);
+  margin-inline-end: var(--rux-spacing-02);
+}
 .scheduler-avail__who {
   flex: 1 1 auto;
   min-inline-size: 0;
@@ -4244,7 +4254,7 @@ button.scheduler-row-head__num:focus { outline: none; }
 /* A DRIVER ON TIME OFF, on no trip, has their name and status in the
    placeholder ink, so they read as away and the drivers free to send stand
    out; their mark keeps its colour. */
-.scheduler-avail__name[data-away] > :is(.scheduler-avail__who, .scheduler-avail__status) { color: var(--rux-text-placeholder); }
+.scheduler-avail__name[data-away] > :is(.scheduler-avail__kind, .scheduler-avail__who, .scheduler-avail__status) { color: var(--rux-text-placeholder); }
 /* The status, then the worst mark, each 4px after the one before, the
    last drawn ending the line as a bar's alert ends its row. One not drawn
    takes no room, so THE NAME RUNS TO THE FIRST PART DRAWN and a tile with
@@ -4274,9 +4284,10 @@ button.scheduler-row-head__num:focus { outline: none; }
    while the tile has one at all. */
 .scheduler-avail__name:has(> .scheduler-avail__status:not([hidden]), > .scheduler-avail__mark:not([hidden])) > .scheduler-avail__who { margin-inline-end: var(--rux-spacing-02); }
 /* WITH THE RAIL'S WEEK SHUT THE TILE IS TWO LINES, as a bus tile stacks its
-   number over its state: the name and the time left at its line's end, 8px
-   clear of it; then the status line, the mark's icon first and 4px after it
-   its words, else the duty or the other words, in Carbon's 12px label type
+   number over its state: the person, the name and the time left at its
+   line's end, 8px clear of it; then the status line, the mark's icon under
+   the person and its words under the name, or the duty or the other words
+   there, in Carbon's 12px label type
    at its regular weight, as docs/board-layout.md's alert rule spells an
    alert out where there is a line for it. The status box gives its time
    and its words to the grid. The card is Carbon's lg, 48px, its 18px and
@@ -4289,7 +4300,8 @@ button.scheduler-row-head__num:focus { outline: none; }
   align-content: start;
   padding-block-start: calc(var(--scheduler-row-clear) + (var(--scheduler-tile-card-h) - var(--scheduler-row-h) - var(--rux-label-01-font-size) * var(--rux-label-01-line-height)) / 2);
 }
-.scheduler-aside:not([data-week]) .scheduler-avail__who { grid-area: 1 / 1 / 2 / 3; margin-inline-end: 0; }
+.scheduler-aside:not([data-week]) .scheduler-avail__kind { grid-area: 1 / 1; }
+.scheduler-aside:not([data-week]) .scheduler-avail__who { grid-area: 1 / 2 / 2 / 3; margin-inline-end: 0; }
 .scheduler-aside:not([data-week]) .scheduler-avail__card { grid-area: 1 / 3; }
 .scheduler-aside:not([data-week]) .scheduler-avail__status { display: contents; }
 .scheduler-aside:not([data-week]) .scheduler-avail__status[hidden] { display: none; }

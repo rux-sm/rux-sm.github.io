@@ -4,6 +4,8 @@
    A driver's name cell in the rail is their tile, a card as a bus's is in
    the bus column and a trip's bar is on the board, which app.css draws
    under the parts this draws inside the cell data.js makes:
+   - A person before the name, at 16px in the name's ink: solid for a
+     full-time driver, outline for part-time, contract and seasonal.
    - The name at 14px semibold. A driver on the job has the lighter card:
      on a trip under way, from its yard-out to its return, whatever their
      duty, or driving or on duty in Samsara, so a dispatcher sees at a
@@ -191,8 +193,11 @@
     return `Time off to ${end.toLocaleDateString(undefined, end - today < 7 * DAY ? { weekday: 'short' } : { month: 'short', day: 'numeric' })}`;
   }
 
+  // Each employment type's word on the tile's hover.
+  const EMPLOYMENT = { 'full-time': 'Full-time', 'part-time': 'Part-time', contract: 'Contract', seasonal: 'Seasonal' };
+
   /* THE TILE'S PARTS, made once, so a live answer changes them in place and
-     a card open from the tile stays open: the name; the empty
+     a card open from the tile stays open: the person; the name; the empty
      button of the card's toggletip, with the structure from
      `carbon-ibm-products-dom.json` that js/popover.js opens, its content
      data.js's, filled as it opens; the status, its words and its time
@@ -201,6 +206,8 @@
      number's: app.css spreads its press over the tile, so the name, the
      words and the mark are in it and the button's label says them all. */
   function build(cell) {
+    const kind = el('span', 'scheduler-avail__kind');
+    kind.setAttribute('aria-hidden', 'true');
     const name = el('span', 'scheduler-avail__who');
     const [status, mark] = ['scheduler-avail__status', 'scheduler-avail__mark'].map(cls => {
       const part = el('span', cls);
@@ -216,7 +223,7 @@
     const pop = el('span', 'rux--popover');
     pop.append(el('span', 'rux--popover-content'), el('span', 'rux--popover-caret'));
     card.append(line, pop);
-    cell.replaceChildren(name, status, card, mark);
+    cell.replaceChildren(kind, name, status, card, mark);
   }
 
   function draw(cell, driver, live, alerts = [], trip = null, off = null) {
@@ -237,6 +244,10 @@
     const full = driver.name || name;
     const who = cell.querySelector('.scheduler-avail__who');
     who.textContent = name;
+    // A driver with no type saved is full-time, as the Drivers page's form has them.
+    const full_time = !driver.employment_type || driver.employment_type === 'full-time';
+    cell.querySelector('.scheduler-avail__kind').replaceChildren(full_time
+      ? svgUse('#i-user--filled', '16', '0 0 32 32') : svgUse('#i-user', '16', '0 0 16 16'));
     /* The mark, the worse of the one what Samsara says now earns and their
        worst, the first on a tie. */
     const mark = cell.querySelector('.scheduler-avail__mark');
@@ -278,10 +289,10 @@
     const line = cell.querySelector('.scheduler-avail__line');
     line.setAttribute('aria-label', [`${full}'s card`, trip ? 'On a trip' : null, away, state.words, ...marks.map(m => m.words)].filter(Boolean).join('. '));
     /* The tile's hover words are the driver's own, on one line as the bus
-       tile's are the bus's: the full name, their priority, Part-time and
-       their language. What the clock and the marks say is the card's. */
+       tile's are the bus's: the full name, their priority, their employment,
+       which the person's fill shows, and their language. What the clock and the marks say is the card's. */
     cell.title = [full, driver.priority == null ? 'No priority' : `Priority ${driver.priority}`,
-      driver.employment_type === 'part-time' ? 'Part-time' : null,
+      EMPLOYMENT[driver.employment_type] ?? null,
       driver.language ? ({ en: 'English', es: 'Spanish' })[driver.language] ?? driver.language : null].filter(Boolean).join(' · ');
   }
 

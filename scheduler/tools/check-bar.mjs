@@ -740,7 +740,15 @@ DriverHead.draw(cell, { id: 'd1', name: 'Rigoberto Soto', short_name: 'Rigo', pr
 expect('the tile draws the short name, its most urgent mark and its words for the status, the lighter card while driving off a trip, and no check of its own for a trip it is free for',
   [text(cell, '.scheduler-avail__who'), cell.querySelector('.scheduler-avail__mark').dataset.tone,
     text(cell, '.scheduler-avail__duty'), text(cell, '.scheduler-avail__left'), cell.hasAttribute('data-on-job'), cell.querySelectorAll('svg').length, cell.hasAttribute('data-cannot')],
-  ['Rigo', 'warning', 'Licence 5d', '2h', true, 1, false]);
+  ['Rigo', 'warning', 'Licence 5d', '2h', true, 2, false]);
+expect('the person before the name: solid for a full-time driver and one with no type saved, outline for the rest, the type on the hover',
+  [undefined, 'full-time', 'part-time', 'contract', 'seasonal'].map(t => {
+    const c = document.createElement('div');
+    DriverHead.draw(c, { id: 'd4', name: 'Ana Ruiz', employment_type: t }, null, []);
+    return [c.querySelector('.scheduler-avail__kind use').getAttribute('href'), c.title];
+  }),
+  [['#i-user--filled', 'Ana Ruiz · No priority'], ['#i-user--filled', 'Ana Ruiz · No priority · Full-time'], ['#i-user', 'Ana Ruiz · No priority · Part-time'],
+    ['#i-user', 'Ana Ruiz · No priority · Contract'], ['#i-user', 'Ana Ruiz · No priority · Seasonal']]);
 expect('the tile\'s one button is the toggletip button of the driver\'s card, labelled with the name, the clock and the marks; the name and mark are words, and the hover is the driver\'s own',
   [cell.querySelectorAll('button').length, cell.querySelector('.scheduler-avail__card > button.rux--toggletip-button.scheduler-avail__line') != null,
     cell.querySelector('.scheduler-avail__card .rux--popover-content') != null, cell.querySelector('.scheduler-avail__line').getAttribute('aria-label'), cell.title],

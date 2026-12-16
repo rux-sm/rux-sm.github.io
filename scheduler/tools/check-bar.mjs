@@ -223,9 +223,9 @@ expect('a trip back wears one close-out mark in the alert\'s ring, a card opener
     [false, 'Close-out: Invoice missing', true, '#i-incomplete', null],
     [false, 'Close-out: Invoice missing · Balance due', true, '#i-warning--filled', 'warning'],
     [false, null, null, null, null]]);
-expect('a trip back keeps Updates\' pill and carries no driver status icon',
-  drawn('trip-bar', 'Back at the yard').map(b => [has(b, '.scheduler-bar__drivers .scheduler-bar__chat--tag'), has(b, '.scheduler-bar__complete'), b.querySelectorAll('.scheduler-crew__mark use').length]),
-  [[true, false, 0], [true, false, 0], [true, false, 0], [true, false, 0]]);
+expect('a trip back keeps Updates and its drivers wear the outline check',
+  drawn('trip-bar', 'Back at the yard').map(b => [has(b, '.scheduler-bar__drivers .scheduler-bar__chat--tag'), has(b, '.scheduler-bar__complete'), [...b.querySelectorAll('.scheduler-crew__mark use')].map(u => u.getAttribute('href')).join()]),
+  Array.from({ length: 4 }, () => [true, false, '#i-checkmark--outline']));
 expect('the times last in the drivers row, which wraps them onto a line of their own', drawn('trip-bar', 'Times').map(b => { const last = b.querySelector('.scheduler-bar__drivers').children.at(-1); return last?.classList.contains('scheduler-bar__at') ? last.textContent : null; }),
   ['7:30 AM \u2013 6:00 PM', '2:10 PM \u2013 12:30 AM+1', '7:30 AM \u2013 --:--', '--:-- \u2013 6:00 PM', '--:-- \u2013 --:--', '7:00 AM \u2013 11:30 AM'].map(t => t.replace(/ /g, '\u00a0')));
 expect('a leg with no bus says so', drawn('trip-bar', 'Needs a bus').map(b => text(b, '.scheduler-bar__crew')), ['Needs a bus']);
@@ -244,9 +244,9 @@ expect('every seat wears its answer before its name, and a relief the swap arrow
     c.children.at(-1).classes().includes('scheduler-crew__seat')]),
   [['driver', '#i-checkmark--filled', null, false], ['co-driver', '#i-in-progress', null, false],
     ['relief-start', '#i-checkmark--filled', '#i-arrows--horizontal', true], ['relief-end', '#i-circle-dash', '#i-arrows--horizontal', true]]);
-expect('once the bus has left, the names stand alone, a relief still marked, and only a decline keeps its answer',
+expect('once the bus has left, every driver wears the filled person but one who declined, and a relief keeps its arrow',
   [...drawn('crew', 'Under way')[0].querySelectorAll('.scheduler-crew')].map(c => [c.dataset.seat, icon(c), useOf(c.querySelector('.scheduler-crew__seat'))]),
-  [['driver', null, null], ['co-driver', '#i-error--filled', null], ['relief-end', null, '#i-arrows--horizontal']]);
+  [['driver', '#i-user--filled', null], ['co-driver', '#i-error--filled', null], ['relief-end', '#i-user--filled', '#i-arrows--horizontal']]);
 expect('a bus has left from its departure in the office\'s time',
   [Bar.hasLeft({ from: '2026-10-27', to: '2026-10-27', depart: '07:30' }), Bar.hasLeft({ from: '2026-10-27', to: '2026-10-27', depart: '13:00' })], [true, false]);
 expect('an empty seat is in the error colour only while the leg is due',
@@ -262,10 +262,10 @@ expect('staffing warning includes day fourteen, excludes day fifteen and ended l
   }), [true,true,false,false]);
 const emptyDriver = {needed:true,role:'driver',label:'Driver'};
 expect('an empty seat shows a person in the error colour, not the alert badge\'s mark, only when due',
-  [true,false].map(due => { const c = Bar.crewEl(emptyDriver,due,false); return [icon(c), !!c.querySelector('.scheduler-crew__mark')?.classes().includes('scheduler-crew__mark--error')]; }),
-  [['#i-user',true],[null,false]]);
+  [true,false].map(due => { const c = Bar.crewEl(emptyDriver,due,null); return [icon(c), !!c.querySelector('.scheduler-crew__mark')?.classes().includes('scheduler-crew__mark--error')]; }),
+  [['#i-user',true],['#i-user',false]]);
 const declinedDriver = {role:'driver',label:'Driver',who:{name:'Alex'},status:window.SchedulerLegFacts.DRIVER_STATUSES.find(s=>s.value==='declined')};
-expect('a recorded return cannot erase a decline', icon(Bar.crewEl(declinedDriver,true,true)), '#i-error--filled');
+expect('a recorded return cannot erase a decline', icon(Bar.crewEl(declinedDriver,true,'back')), '#i-error--filled');
 
 console.log('\n  Alerts');
 const alerts = ['A hotel to book', 'No one to call on the day', 'More passengers than seats', 'A driver said no', 'A driver to tell',
@@ -333,13 +333,13 @@ expect('same section toggles closed, another switches, and closed cards open',
   [false, true, true]);
 expect('trip groups do not swallow their child button semantics',
   [holder.getAttribute('role'), holder.getAttribute('aria-current')], ['group', 'false']);
-expect('the alert is its icon alone, keeping the count of problems, named for the exact problem list, with no hover label',
+expect('the alert is its icon and the count of problems, named for the exact problem list, with no hover label',
   alerts.map(n => {
     const badge = drawn('alerts', n)[0].querySelector('.scheduler-bar__alert');
     return badge ? [badge.textContent, badge.querySelectorAll('svg').length, badge.dataset.count, badge.getAttribute('aria-label'), badge.title] : ['', 0, '', '', ''];
   }), alerts.map(n => {
     const problems = factsByBar.get(drawn('alerts', n)[0]).problems;
-    return problems.length ? ['', 1, String(problems.length), `Alerts: ${problems.map(a=>a.words).join(' · ')}`, ''] : ['', 0, '', '', ''];
+    return problems.length ? [String(problems.length), 1, String(problems.length), `Alerts: ${problems.map(a=>a.words).join(' · ')}`, ''] : ['', 0, '', '', ''];
   }));
 
 expect('a bar being saved says so', drawn('handled', 'Saving').map(b => b.classList.contains('scheduler-bar--saving')), [true]);
@@ -528,12 +528,12 @@ expect('the hour the clocks go back: a leg leaves at the first 1:30 and is back 
   ['2026-11-01T06:30:00.000Z', '2026-11-01T07:30:00.000Z', '2026-11-01T07:30:00.000Z', '2026-11-01T08:30:00.000Z']);
 expect('the bar carries no speed or fuel: those are the bus column\'s',
   ['.scheduler-road__card', '.scheduler-road__big', '.scheduler-road__pct'].map(q => has(lit('At highway speed'), q)), [false, false, false]);
-expect('a trip in progress wears no bus icon, no answers and no duty marks: its drivers by name',
+expect('a trip in progress wears no bus icon, no answers and no duty marks: its drivers each behind the filled person',
   ['At highway speed', 'Two drivers', 'Someone else at the wheel'].map(n => {
     const drivers = lit(n).querySelector(':scope > .scheduler-bar__drivers');
-    return [has(lit(n), '.scheduler-road__dot'), drivers.hasAttribute('data-card-opener'), has(drivers, '.scheduler-crew__duty, .scheduler-crew__mark')];
+    return [has(lit(n), '.scheduler-road__dot'), drivers.hasAttribute('data-card-opener'), has(drivers, '.scheduler-crew__duty'), [...drivers.querySelectorAll('.scheduler-crew')].every(c => icon(c) === '#i-user--filled')];
   }),
-  [[false, false, false], [false, false, false], [false, false, false]]);
+  [[false, false, false, true], [false, false, false, true], [false, false, false, true]]);
 expect('a bar out draws no hours, meters or rest of its drivers: those are their tiles\' in the driver rail',
   ['At highway speed', 'Two drivers', 'Resting', 'Engine off', 'Short on hours', 'Wrong bus'].map(n =>
     has(lit(n), '.scheduler-crew__hours, .scheduler-crew__left, .scheduler-crew__rest, .scheduler-crew__rest-time')), [false, false, false, false, false, false]);
@@ -551,8 +551,8 @@ const wrong = lit('Wrong bus').querySelector('.scheduler-crew');
 expect('wrong bus: the driver marked red, with the other bus', [wrong.classList.contains('scheduler-crew--away'), text(wrong, '.scheduler-crew__away')], [true, 'in 119']);
 const riding = [...lit('Co-driver in another bus they ride').querySelectorAll('.scheduler-crew')].find(c => c.dataset.driverId === 'd2');
 expect('a co-driver in another bus they ride: that bus said quietly, no warning',
-  [riding.classList.contains('scheduler-crew--riding'), text(riding, '.scheduler-crew__away'), has(riding, '.scheduler-crew__duty'), has(riding, '.scheduler-crew__mark'), say(lit('Co-driver in another bus they ride'))],
-  [true, 'in 119', false, false, null]);
+  [riding.classList.contains('scheduler-crew--riding'), text(riding, '.scheduler-crew__away'), has(riding, '.scheduler-crew__duty'), icon(riding), say(lit('Co-driver in another bus they ride'))],
+  [true, 'in 119', false, '#i-user--filled', null]);
 expect('two drivers: both in the row, the one at the wheel first',
   [...lit('Two drivers').querySelectorAll('.scheduler-crew')].map(c => c.classList.contains('scheduler-crew--wheel')), [true, false]);
 expect('driver rest is no problem of the bus\'s', say(lit('Resting')), null);

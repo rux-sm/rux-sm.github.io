@@ -235,18 +235,18 @@
         { name: 'A placeholder', note: 'Amber, not a trip yet: no times, no empty seats and no alerts, with a driver someone named still shown.', days: 3,
           rows: [row('104', bar(trip({ trip_bar_color: 'amber', confirmed: false, customer: 'Mesa Robotics Club', destination: 'Houston, TX', depart: null, back: null,
             start_date: day(40), end_date: day(41), buses: [{ bus: 'b104', crew: [['d4', 'driver']], roles: ['driver', 'co-driver'] }] })))] },
-        { name: 'One way', note: 'A one-way arrow in a tag at the end of the customer row.', days: 3,
+        { name: 'One way', note: 'A one-way arrow right after the destination\'s name.', days: 3,
           rows: [row('103', bar(trip({ trip_type: 'one_way', customer: 'Harbor Tours', destination: 'Galveston, TX', buses: [crewed('b103')] })))] },
         { name: 'Drop-off and pickup', note: 'A split trip: a drop-off arrow in a tag on the first leg, a pickup arrow on the second, whose arrows already say which leg each is.', days: 3,
           rows: [row('102', bar(split, { span: 1 }), bar(split, { leg: 'return', start: 2, span: 1 }))] },
-        { name: 'More than one bus', note: 'Each bus is a bar, its tag at the drivers row\'s end saying which of the leg\'s buses it is, 1/3, in the Assign tab\'s order, the first the lead. The first bus down the board carries the trip\'s alerts, every other only its own; one still without a bus waits in the No bus row.', days: 3,
+        { name: 'More than one bus', note: 'Each bus is a bar, in the Assign tab\'s order, the first the lead. The first bus down the board carries the trip\'s alerts, every other only its own; one still without a bus waits in the No bus row.', days: 3,
           rows: [row('101', bar(three)), row('102', bar(three, { slot: 1 })), row('No bus', bar(three, { slot: 2, assign: null }))] },
         { name: 'More than one route', note: 'A leg whose buses run separate routes: each bar\'s route name follows the customer\'s, and the customer gives way.', days: 3,
           rows: [row('101', bar(schools, { span: 1 })), row('102', bar(schools, { slot: 1, span: 1 })), row('103', bar(schools, { slot: 2, span: 1 }))] },
         { name: 'Either side of the week', note: 'A trip from last week runs off the start and says the day it left, one into next week runs off the end and says the day it is back.', days: 3,
           rows: [row('105', bar(trip({ customer: 'Riverbend Seniors', destination: 'Laredo, TX', buses: [crewed('b105')] }), { fromPrev: true })),
             row('106', bar(trip({ customer: 'Coastal Youth Choir', destination: 'Dallas, TX', buses: [crewed('b106')] }), { start: 1, toNext: true }))] },
-        { name: 'Back at the yard', note: 'A trip whose bus is back gives its colour up and stands a layer above the board, keeps its regular update row and its driver names without status icons, and says how it closed where an alert tag would stand: Paid in green once it is paid in full, or the warning while a balance is owed with no PO, then the Incomplete button while close-out still asks anything, which opens Updates at the post-trip entry.', days: 3,
+        { name: 'Back at the yard', note: 'A trip whose bus is back gives its colour up and stands a layer above the board, keeps its regular update row, its drivers behind an outline check, and says how it closed where an alert tag would stand: Paid in green once it is paid in full, or the warning while a balance is owed with no PO, then the Incomplete button while close-out still asks anything, which opens Updates at the post-trip entry.', days: 3,
           rows: [row('102', bar(trip({ customer: 'Northside Band', start_date: day(-2), end_date: day(-1), depart: '07:00', back: '17:00', actual_miles: null,
             buses: [{ bus: 'b102', crew: [['d2', 'driver', 'pending-response', { pay: null }]] }] }))),
             row('103', bar(trip({ customer: 'Harbor Tours', start_date: day(-2), end_date: day(-1), depart: '07:00', back: '17:00', quoted_price: 1850, actual_miles: 412,
@@ -273,7 +273,7 @@
     }))));
     const crew = {
       id: 'crew', title: 'The crew',
-      intro: "Each seat in role order, the mark before its name the driver's answer, each its own shape: Carbon's gray Not started for not sent, yellow Caution minor to assign, gray Pending awaiting response, green Succeeded confirmed, red Failed declined. A relief's seat says so after the name, with Carbon's swap arrow. Once the bus has left, the answers are spent and the names stand alone.",
+      intro: "Each seat in role order, the mark before its name the driver's answer, each its own shape: Carbon's gray Not started for not sent, yellow Caution minor to assign, gray Pending awaiting response, green Succeeded confirmed, red Failed declined. A relief's seat says so after the name, with Carbon's swap arrow. Once the bus has left, the answers are spent: a filled person while the trip runs and an outline check once it is back.",
       samples: [
         { name: 'Each status', note: 'Each Carbon status has its own symbol; driver names retain their normal text.', days: 3, rows: statusRows },
         { name: 'Co-driver and relief', note: 'Every seat wears its answer before its name; a relief at either end has the swap arrow after it.', days: 3,
@@ -285,7 +285,7 @@
         { name: 'A crew that does not fit', note: 'Every name gives way in an ellipsis, so each seat and its mark still show.', days: 3,
           rows: [row('105', bar(trip({ customer: 'Riverbend Seniors', start_date: day(1), end_date: day(1), back: '17:00', buses: [{ bus: 'b105',
             crew: [['d7', 'driver', 'confirmed'], ['d8', 'co-driver', 'pending-response'], ['d6', 'relief-end', 'confirmed']] }] }), { span: 1 }))] },
-        { name: 'Under way', note: 'The bus has left the yard: the answers are spent, so the names stand alone, a relief still marked, and only a driver who declined keeps a mark.', days: 3,
+        { name: 'Under way', note: 'The bus has left the yard: the answers are spent, so each driver is a filled person, a relief keeps its arrow, and only a driver who declined keeps their answer.', days: 3,
           rows: [row('106', bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', buses: [{ bus: 'b106',
             crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'declined'], ['d3', 'relief-end', 'confirmed']] }] })))] },
       ],
@@ -301,7 +301,7 @@
       { busesById, driversById, nameOf: window.SchedulerLegFacts.requirementLabel }) ?? null;
     const alerts = {
       id: 'alerts', title: 'Alerts',
-      intro: "A problem puts the warning badge at the destination row's end: red once a bus does not fit, amber for seats or a driver, for a confirmed trip with nothing paid, and for a trip contact or itinerary still missing two days before the leg leaves. Other paperwork, a hotel or an HOS form, marks nothing on the bar; the card lists it.",
+      intro: "A problem puts the alert at the destination row's end, its icon and how many problems the trip has: red once a bus does not fit or a due seat is empty, amber for more passengers than seats, a driver who said no or must be told, and a partial PO. Other paperwork, a missing contact or itinerary, a hotel or an HOS form, marks nothing on the bar; the card lists it.",
       samples: [
         { name: 'A hotel to book', note: 'A need that is a job, not equipment.', days: 3,
           rows: [row('101', bar(trip({ customer: 'Coastal Youth Choir', trip_reqs: { hotel: true }, buses: [crewed('b101')] })))] },

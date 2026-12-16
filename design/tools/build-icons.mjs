@@ -66,6 +66,10 @@ const ICONS = [
   // this sprite -- which is why check-icons counts it among the symbols nothing
   // points at rather than failing on it.
   'color-palette',
+  // A TRIP BAR'S DRIVERS LINE in the Scheduler, which always starts with an
+  // icon: a driver out on the trip, a trip with no bus, a vehicle the customer
+  // drives and a cancelled trip's reason.
+  'user--filled', 'bus', 'car', 'error--outline',
   // A SIDE PANEL'S TOGGLE, Carbon's open-panel at each side, outline while the
   // panel is shut and filled while it is open, for a head that opens a panel
   // from an icon button.

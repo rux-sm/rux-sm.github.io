@@ -134,6 +134,8 @@ export const ICONS = {
   'flag--filled': { material: 'flag-fill', rux: null },
   'folder': { material: 'folder', rux: null },
   'game--console': { material: 'sports_esports', rux: null },  // A game controller, held in two hands.
+  'fuel-card': { material: null, rux: 'fuel-card' },  // A card that buys fuel; a payment card is purchase's or credit-card's.
+  'credit-card': { material: null, rux: 'credit-card' },  // A payment card drawn as one; Carbon's purchase is its own take on it.
   'gas-station': { material: 'local_gas_station', rux: null },  // A bus's fuel in the bus column, at 16px.
   'gas-station--filled': { material: 'local_gas_station-fill', rux: null },  // A bus's tank on its live card.
   'grid': { material: 'grid_view', rux: null },
@@ -181,10 +183,12 @@ export const ICONS = {
   'reset': { material: 'restart_alt', rux: null },
   'route': { material: 'route', rux: null },  // Carbon draws no route; Material's is a path between two pins.
   'save': { material: 'save', rux: null },
+  'seat--sleeper': { material: null, rux: 'seat--sleeper' },  // Someone lying in a berth; Carbon's hotel is the bed with nobody in it.
   'search': { material: 'search', rux: null },
   'select--window': { material: 'select', rux: null },  // A dashed box in both families: the box that selects part of a drawing.
   'shuttle': { material: 'airport_shuttle', rux: null },
   'settings': { material: 'settings', rux: null },
+  'steering-wheel': { material: null, rux: 'steering-wheel' },  // The wheel alone, for whoever is driving; Carbon's driver-analysis puts a second mark on it.
   'star': { material: 'star', rux: null },
   'star--filled': { material: 'star-fill', rux: null },
   'subtract': { material: 'remove', rux: null },
@@ -197,6 +201,7 @@ export const ICONS = {
   'unknown--filled': { material: 'help-fill', rux: null },
   'upload': { material: 'upload', rux: null },
   'user': { material: 'person', rux: null },
+  'user--filled': { material: 'person-fill', rux: null },
   'user--avatar': { material: 'account_circle', rux: null },
   'user--multiple': { material: 'groups', rux: null },
   'view': { material: 'visibility', rux: null },

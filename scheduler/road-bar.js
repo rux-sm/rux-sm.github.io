@@ -263,7 +263,9 @@
     if (!row || !wheel || named.has(wheel.driver_id)) return;
     const who = el('span', 'scheduler-road__who scheduler-crew scheduler-crew--wheel');
     who.classList.add('scheduler-crew--away');
-    who.append(el('span', 'scheduler-crew__name', short(wheel.name)), el('span', 'scheduler-crew__away', 'not on trip'));
+    const mark = el('span', 'scheduler-crew__mark');
+    mark.appendChild(window.SchedulerBar.glyphEl({ href: '#i-user--filled', box: '0 0 32 32', indicator: null }));
+    who.append(mark, el('span', 'scheduler-crew__name', short(wheel.name)), el('span', 'scheduler-crew__away', 'not on trip'));
     who.title = `${wheel.name}, not on this trip\nSamsara: ${words(wheel)}`;
     row.insertBefore(who, row.querySelector(':scope > .scheduler-bar__end'));
   }

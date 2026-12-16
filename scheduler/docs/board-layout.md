@@ -24,8 +24,9 @@ something needs doing:
   before a few words in the line's own grey, at the start of the status
   line, as a driver tile's second line has it.
 - **The icon alone where there is not:** at the end of the first line on a
-  bus tile, a driver tile with the rail's week open and a trip bar. Its
-  words are then the tooltip's and the card's.
+  bus tile and a driver tile with the rail's week open. Its words are then
+  the tooltip's and the card's. A trip bar's has the count of its problems
+  after it, as Updates has its age.
 - **The colour is the icon's alone,** so the shape and the words say it
   without the colour.
 
@@ -78,10 +79,16 @@ The bar is always these four lines on a full board. A phone's bar is lines 1, 3 
 
 | Line | Holds |
 | :--- | :--- |
-| 1 | The destination, then right after it, 8px on and 4px apart, the leg's tag, an 18px pill with a 16px glyph, 4px at the glyph's side, 6px at the words' end and 4px between them, so a pill of a glyph alone is 24px wide: the leg's kind and which leg it is; the name gives way to it. At the end of the first day the alert, its 16px icon alone in a 1px ring of the tags' fill, or, on a trip that is back, the same ring round what close-out still asks, until it is closed out |
+| 1 | The destination, then 8px after it the leg's tag, a 16px glyph and its words with no fill: the leg's kind and which leg it is; the name gives way to it. At the end of the first day the alert, its 16px icon and 4px after it the count of problems, or, on a trip that is back, what close-out still asks, until it is closed out. Both are marks, below |
 | 2 | The route's name first, on a leg of more than one route, then the customer, by its short name where it has one and its name in the tip, and who booked, `McAllen High School · Deborah Arney`, at 85% of the bar's ink, cut once at the line's end; who booked is left out where it repeats the customer |
 | 3 | The times, out and back, `5:56 AM – 7:19 PM`, Carbon's label-01, 12px regular; a time not set is a dimmed `--:--` in its place, both on a leg with neither; a live bar's are amber when the bus is late back, or No signal and how long |
-| 4 | The drivers, and at the end of the first day Updates' pill: the chat glyph in a tag's pill, the same sides, with the newest update's age after it, the glyph alone with none. The pill opens Updates, on a cancelled trip too. A first name with no status icon keeps the icon's room, so names line up. On a phone the pill follows the names. The drivers give way to the pill |
+| 4 | The drivers, and at the end of the first day Updates: the chat glyph with the newest update's age after it, the glyph alone with none, a mark that opens Updates, on a cancelled trip too. The line always starts with a 16px icon: the driver's answer until the bus leaves, a filled person while the trip runs, an outline check once it is back, a person for an empty seat. On a phone Updates follows the names. The drivers give way to it |
+
+A mark, what opens a tip, is an 18px box at least 48px wide, so the alert's
+glyph and Updates' stand in one column, its glyph 4px in. It has no fill at
+rest, and a pill of the bar's strong ink at 8% under the pointer or on
+keyboard focus, 14% while its tip is open or under a press. On a phone it is
+as wide as what it says.
 
 ## The bus tile, on four lines
 

@@ -155,20 +155,16 @@
     const assign = assignOf(trip, bar);
     const leg = legByKey(trip, bar.dataset.legKey || bar.dataset.leg, bar.dataset.routeId || null) ?? { from: trip.start_date, to: trip.end_date };
     const due = Bar.staffingDue(leg);
-    // The answers are spent once the bus has left, as on a trip that is back.
-    const done = (window.SchedulerCloseOut.isBack(trip) && !window.SchedulerBilling.placeholder(trip)) || Bar.hasLeft(leg);
+    const stage = Bar.stageOf(trip, leg);
     const partner = partnerOf(assign, board);
     if (partner) {
       const seat = el('span', 'scheduler-sheet__seat');
-      const status = window.SchedulerLegFacts.DRIVER_STATUSES.find(s => s.value === (assign.partner_confirmed ? 'confirmed' : 'pending-response'));
-      if (!done) seat.append(Bar.glyphEl({ href: status.icon, box: '0 0 32 32', indicator: status.indicator }));
-      seat.append(el('span', null, partner.name));
+      seat.append(Bar.partnerEl(assign, partner, stage).querySelector('svg'), el('span', null, partner.name));
       return [seat];
     }
     return (assign ? crewOf(trip, assign, board.driversById, board.statuses, { riders: true }) : []).map(c => {
       const seat = el('span', 'scheduler-sheet__seat');
-      const glyph = Bar.crewGlyph(c, due, done);
-      if (glyph) seat.append(Bar.glyphEl(glyph));
+      seat.append(Bar.glyphEl(Bar.crewGlyph(c, due, stage)));
       seat.append(el('span', null, c.needed ? (Bar.seatGlyph(c) ? 'No relief' : `No ${c.label.toLowerCase()}`) : Bar.crewName(c)));
       const role = Bar.seatEl(c);
       if (role) seat.append(role);

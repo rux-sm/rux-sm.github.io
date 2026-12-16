@@ -246,6 +246,33 @@ expect('a night without its times still parts where the bus leaves on a later da
    at 9:44 the next morning after a 14-minute drive: the night is the hotel
    night an overnight trip always has, so it parts two stretches with no
    hotel row of its own. */
+// A relief takes their drives off the seated driver: off at B on the way
+// out, on at B on the way home.
+const relieved = (marks, assignments = [], [near, far, farHome] = ['1:08', '10:30', '10:34']) => {
+  const list = rows([
+    ['pickup', 'A', '03:15', '2026-11-16', null, null, 0, '0:00', 'on', '03:15'],
+    ['stop', 'B', '03:30', '2026-11-16', '04:40', '2026-11-16', 45, near, 'on'],
+    ['stop', 'C', '04:50', '2026-11-16', '15:30', '2026-11-16', 566, far, 'off'],
+    ['stop', 'B', '08:00', '2026-11-18', '18:40', '2026-11-18', 566, farHome, 'on'],
+    ['stop', 'A', '18:50', '2026-11-18', '20:00', '2026-11-18', 45, near, 'on'],
+    ['return', 'A', '20:00', '2026-11-18', '20:00', '2026-11-18', 0, '0:00', 'on'],
+  ]).map((row, i) => ({ ...row, relief_swaps: marks[i] ?? [] }));
+  return fromStops({ trip_type: 'round_trip', start_date: '2026-11-16', end_date: '2026-11-18', trip_assignments: assignments }, 'outbound', list, times);
+};
+const off1 = { relief: 1, swap: 'off' }, on2 = { relief: 2, swap: 'on' };
+expect('with no relief the seated driver drives it all', stretches(relieved({})).map(c => c.drive), [698, 702]);
+expect('a relief off at a stop and one on at a stop drive their ends',
+  stretches(relieved({ 1: [off1], 3: [on2] })).map(c => [c.drive, c.reliefs]), [[630, { 1: 68 }], [634, { 2: 68 }]]);
+expect('the seated driver still over 10 hours needs a second driver', legFigures(relieved({ 1: [off1], 3: [on2] })).over?.drive, 630);
+expect('reliefs who take enough of the drive clear the rule', legFigures(relieved({ 1: [off1], 3: [on2] }, [], ['1:45', '9:53', '9:57'])).over, null);
+expect('a relief who drives over 10 hours is the one named',
+  [legFigures(relieved({ 2: [off1] })).over?.relief, legFigures(relieved({ 2: [off1] })).over?.drive], [1, 698]);
+expect('a mark on the drop-off leaves that relief only the drive home',
+  stretches(relieved({ 4: [on2] })).map(c => [c.drive, c.reliefs]), [[698, {}], [702, { 2: 0 }]]);
+const two = relieved({ 1: [{ ...off1, vehicle: 'v1' }] }, [{ id: 'v1' }, { id: 'v2' }]);
+expect('a relief takes drives off their own bus alone',
+  ['v1', 'v2'].map(id => stretches(two, id)[0].drive), [630, 698]);
+
 const hotelNight = fromStops({ trip_type: 'round_trip', start_date: '2027-03-03', end_date: '2027-03-04' }, 'outbound', rows([
   ['pickup', 'A', '08:43', '2027-03-03', null, null, 6.6, '0:17', 'on', '09:00'],
   ['stop', 'B', '09:15', '2027-03-03', '12:15', '2027-03-03', 149.5, '2:54', 'off'],

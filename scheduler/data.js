@@ -3421,6 +3421,9 @@
       for (const st of shown.list || []) {
         for (const m of st.reliefs ?? []) out.push({ ...m, routeId, name: st.place?.name || st.place?.address || null, at: st.arrive ?? null });
       }
+      for (const { row, marks } of shown.endMarks?.values() ?? []) {
+        for (const m of marks) out.push({ ...m, routeId, name: row.name || row.address || null, at: hhmmOrNull(row.arrive) });
+      }
     }
     return out;
   }
@@ -4498,6 +4501,7 @@
     const r = editing.route;
     if (r?.leg === leg) {
       for (const st of r.list || []) st.reliefs = (st.reliefs ?? []).filter(m => m.relief !== relief.number);
+      for (const end of r.endMarks?.values() ?? []) end.marks = end.marks.filter(m => m.relief !== relief.number);
       routeTouched?.();
     }
     drawFleet();
@@ -8328,12 +8332,24 @@
     return null;
   }
 
+  // A plan with the marks taken off the pickup, the drop-off or the yard return, each on its row's update.
+  function withEndMarks(plan) {
+    for (const [id, { row, marks }] of editing.route.endMarks ?? []) {
+      if (sameValue('relief_swaps', row.relief_swaps, marks)) continue;
+      const update = plan.updates.find(u => String(u.id) === id);
+      if (update) update.patch.relief_swaps = marks;
+      else plan.updates.push({ id: row.id, patch: { relief_swaps: marks } });
+      plan.work = true;
+    }
+    return plan;
+  }
+
   function routePlan() {
     const r = editing?.route;
     const wanted = routeWanted();
     if (!r || !wanted) return { updates: [], inserts: [], work: false };
     const legEmpty = !r.all.some(x => x.leg === r.leg);
-    if (r.listTouched && ((r.pickup && r.back) || (legEmpty && r.list.length))) return listRoutePlan(wanted);
+    if (r.listTouched && ((r.pickup && r.back) || (legEmpty && r.list.length))) return withEndMarks(listRoutePlan(wanted));
     const { from, to } = routeDates(r.leg);
     const datesMoved = !same(from, r.from) || !same(to, r.to);
     const updates = [];
@@ -8370,7 +8386,7 @@
     const yard = r.back ? {} : { name: yardPlace?.name ?? 'Yard', address: yardPlace?.address ?? null,
                                   lat: yardPlace?.lat ?? null, lng: yardPlace?.lng ?? null };
     plan(r.back, wanted.ret, want => ({ at: 'end', row: { type: 'return', ...yard, ...want } }));
-    return { updates, inserts, work: !!(updates.length || inserts.length) };
+    return withEndMarks({ updates, inserts, work: !!(updates.length || inserts.length) });
   }
 
   /* ── The full itinerary ──
@@ -10531,6 +10547,12 @@
         dwell: st.dwell_status ?? null, drive: driveMin(st.drive), miles: numOrNull(st.miles), driveChanged: false,
         reliefs: reliefMarksOf(st).map(m => ({ ...m })),
       }));
+      /* The marks on the rows that are not in the list, the pickup, the
+         drop-off and the yard return, by row id, so a relief marked on one
+         is read, moved and taken off as one marked on a stop is. */
+      r.endMarks = new Map([r.pickup, r.dropRow, r.back].filter(Boolean)
+        .map(row => [String(row.id), { row, marks: reliefMarksOf(row).map(m => ({ ...m })) }]));
+      const endMarksOn = row => (row ? r.endMarks.get(String(row.id))?.marks : null) ?? [];
       r.listTouched = false;
       r.dropDrive = r.dropRow ? driveMin(r.dropRow.drive) : null;
       r.dropMiles = r.dropRow ? numOrNull(r.dropRow.miles) : null;
@@ -10715,6 +10737,8 @@
           out: [r.driveOut, r.driveMiles], home: [r.backDrive, r.backMiles],
           drop: [r.dropDrive, r.dropMiles], dropCounts: dropCounts(),
           list: r.list, located,
+          pickupReliefs: endMarksOn(r.pickup), dropReliefs: endMarksOn(r.dropRow),
+          vehicles: routeBuses(r.leg, r.routeId).filter(b => !b.partner && !b.selfDrive).map(b => b.id ?? b.key),
         };
       };
       // A wait runs from the arrival to the leave on the day each falls.
@@ -10771,7 +10795,9 @@
            being the list's length: one who gets off at a stop drives every
            drive up to it, from the yard, and one who gets on drives every
            drive after it, to the yard. */
-        const reliefsOnDrive = pos => [...new Set(r.list.flatMap((st, k) => (st.reliefs ?? [])
+        const reliefsOnDrive = pos => [...new Set([[-1, endMarksOn(r.pickup)],
+          ...r.list.map((st, k) => [k, st.reliefs ?? []]), [r.list.length, endMarksOn(r.dropRow)]]
+          .flatMap(([k, marks]) => marks
           .filter(m => (m.swap === 'off' ? pos <= k : pos > k)).map(m => m.relief)))].sort((a, b) => a - b);
         const legLine = (min, miles, room, slot) => {
           const li = el('li', 'scheduler-route-leg');
@@ -11090,6 +11116,7 @@
       const reliefVehicles = () => routeBuses(r.leg, r.routeId).filter(b => b.id && !b.partner && !b.selfDrive);
       const reliefNumbers = () => [...new Set([
         ...r.list.flatMap(x => x.reliefs ?? []).map(m => m.relief),
+        ...[...r.endMarks.values()].flatMap(e => e.marks).map(m => m.relief),
         ...(r.all ?? []).filter(x => x.leg === r.leg && !onShownRoute(r, x)).flatMap(x => x.marks ?? []).map(m => m.relief),
         ...(editing.reliefs?.[r.leg] ?? []).map(x => x.number),
       ])].sort((a, b) => a - b);
@@ -11245,9 +11272,11 @@
           if (!value) return [];
           const [n, swap] = value.split(':');
           const mark = { relief: Number(n), swap, ...(bus ? { vehicle: bus } : {}) };
+          const elsewhere = m => m.relief !== mark.relief || m.swap !== mark.swap;
           for (const other of r.list) {
-            if (other !== st) other.reliefs = (other.reliefs ?? []).filter(m => m.relief !== mark.relief || m.swap !== mark.swap);
+            if (other !== st) other.reliefs = (other.reliefs ?? []).filter(elsewhere);
           }
+          for (const end of r.endMarks.values()) end.marks = end.marks.filter(elsewhere);
           return [mark];
         };
 
@@ -11419,7 +11448,8 @@
         const some = coDrivers(r.leg, r.routeId) > 0
           ? ` ${without} of the ${r.routes.length > 1 ? 'route' : 'leg'}'s ${legFleet.length} buses ${without === 1 ? 'has' : 'have'} no co-driver seat.` : '';
         if (over && !allSelfDriven && (coDrivers(r.leg, r.routeId) === 0 || without > 0)) {
-          const why = over.drive > 600 ? `${hm(over.drive)} driving` : `${hm(over.span - over.rest)} on duty less rest`;
+          const why = over.drive > 600 ? `${hm(over.drive)} driving${over.relief ? ` for Relief ${over.relief}` : ''}`
+            : `${hm(over.span - over.rest)} on duty less rest`;
           /* A NIGHT OFF DUTY COMES FIRST, then the sleeper rest, where either
              is enough. Nights at a stop left on duty, counted as off duty as a
              hotel night is, are offered together; else the leg's longest wait

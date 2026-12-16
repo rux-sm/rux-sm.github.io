@@ -30,11 +30,10 @@ follows one.
   `data.js` gains "Arrive at 9:40", which sets the arrival to the leave time
   plus the drive and breaks, because a customer's itinerary often gives an
   arrival the drive cannot make.
-- **A relief seat counts as a second driver for the hours it drives.** Relief
-  at start drives from the yard to its Swap time, and relief at end from its
-  Swap time to the yard, or 2 hours where no Swap time is set, as
-  `rules.md` says. `stretches` in `route-figures.js` takes those hours off
-  the seated driver's driving.
+- **A relief's hours come off the seated driver's day.** `stretches` in
+  `route-figures.js` already gives a relief the drives up to the stop they
+  get off at and after the stop they get on at; their time on duty still
+  counts as the seated driver's.
 - **The second-driver notice offers Add relief seat,** at start or at end,
   whichever brings the leg under the rule, before Add co-driver. Today
   `data.js` counts only co-driver seats, so a trip that follows `rules.md`
@@ -67,8 +66,8 @@ follows one.
 - [ ] Fill a missing arrival on the Route tab, marked as worked out.
 - [ ] Give the times warning its "Arrive at" press, and "Leave at" if
       question 3 asks for it.
-- [ ] Count a relief seat's hours in `stretches`, once question 2 is
-      answered, and offer Add relief seat in the second-driver notice.
+- [ ] Take a relief's time off the seated driver's on-duty span, if question
+      2 says so, and offer Add relief seat in the second-driver notice.
 - [ ] Say in the notice how much more sleeper time would make a split rest.
 - [ ] Rebuild `connector/rules.ts` with `npm run build` so the connector's
       figures match the Route tab.

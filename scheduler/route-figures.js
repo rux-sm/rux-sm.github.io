@@ -21,8 +21,13 @@
      drop       [minutes, miles] of the drive on to where the group is let
                 off, and `dropCounts` whether that drive is part of the leg
      list       the stops between, in order: { arrive, leave, date,
-                leaveDate, dwell, drive, miles }; a stop's `drive` and
-                `miles` are the leg into it
+                leaveDate, dwell, drive, miles, reliefs }; a stop's `drive`
+                and `miles` are the leg into it, and `reliefs` its marks,
+                { relief, swap, vehicle }, where a relief gets off or on
+     pickupReliefs, dropReliefs
+                the same marks on the pickup and on the drop-off
+     vehicles   the ids of the route's vehicles our drivers take, which a
+                mark's `vehicle` names one of where there are several
      located    (stop) -> whether the stop has a point on the map; a stop
                 with none is passed over, its drive measured past it
    ========================================================================== */
@@ -271,19 +276,36 @@
      hours or more to spare past the drive, is a rest too, since an overnight
      trip always has its hotel night.
 
-     Each entry is a span of work the rule tests, { drive, span, rest }: its
-     drive, on duty from its first time to its last, the pre-trip and
-     post-trip on the leg's ends, or null where its times cannot say, and its
-     waits off duty or in the sleeper berth that are not a rest. */
+     One vehicle's stretches, since a relief takes drives of their own bus
+     off its driver. Each entry is a span of work the rule tests, { drive,
+     span, rest, reliefs }: the seated driver's drive, on duty from its first
+     time to its last, the pre-trip and post-trip on the leg's ends, or null
+     where its times cannot say, its waits off duty or in the sleeper berth
+     that are not a rest, and each relief's own drive by their number. A
+     relief who gets off at a place drives every drive up to it, and one who
+     gets on drives every drive after it. */
   const REST = 480;
   const SPLIT = 120;
-  function stretches(m) {
+  const addReliefs = (a, b) => {
+    const sum = { ...a };
+    for (const [n, min] of Object.entries(b)) sum[n] = (sum[n] ?? 0) + min;
+    return sum;
+  };
+  function stretches(m, vehicle = m.vehicles?.[0]) {
     const t = m.times;
     const many = manyDays(m);
+    const alone = (m.vehicles?.length ?? 0) < 2;
+    // The places are numbered as the list is: the pickup -1, the drop-off past the last stop.
+    const marks = [[-1, m.pickupReliefs], ...m.list.map((st, i) => [i, st.reliefs]), [m.list.length, m.dropReliefs]]
+      .flatMap(([at, here]) => (here ?? []).map(mark => ({ ...mark, at })))
+      .filter(mark => alone || String(mark.vehicle) === String(vehicle));
+    // Who drives the drive into place `pos`: a relief's number, or null for the seated driver.
+    const driverOf = pos => marks.filter(k => (k.swap === 'off' ? pos <= k.at : pos > k.at))
+      .map(k => k.relief).sort((a, b) => a - b)[0] ?? null;
     // Each stretch is pieces of work between sleeper waits of a split's length.
     const list = [];
     let stretch = null, cur = null, prev = null;
-    const piece = () => { cur = { drive: 0, rest: 0, first: null, last: null, complete: true, stops: [] }; stretch.pieces.push(cur); };
+    const piece = () => { cur = { drive: 0, reliefs: {}, rest: 0, first: null, last: null, complete: true, stops: [] }; stretch.pieces.push(cur); };
     const open = () => { stretch = { pieces: [], waits: [] }; list.push(stretch); piece(); };
     // A time as minutes from the leg's first day, rolled past midnight when it
     // reads earlier than the time before it.
@@ -296,7 +318,12 @@
       cur.last = at + Math.max(shift, 0);
       return at;
     };
-    const add = n => { if (n != null) cur.drive += n; };
+    const add = (n, pos) => {
+      if (n == null) return;
+      const who = driverOf(pos);
+      if (who == null) cur.drive += n;
+      else cur.reliefs[who] = (cur.reliefs[who] ?? 0) + n;
+    };
     // Whether the bus reaches a time on a later day than the last, with a night's rest to spare past its drive.
     const nightBefore = (time, date, drive) => {
       const n = toMin(time);
@@ -305,12 +332,12 @@
       return day > Math.floor(prev / 1440) && day * 1440 + n - (drive ?? 0) - prev >= REST;
     };
     open();
-    add(m.out[0]);
+    add(m.out[0], -1);
     put(t.depart, m.from, -m.pre); put(t.spot, m.from); put(t.leave, m.from);
     if (!t.leave) cur.complete = false;
     m.list.forEach((st, i) => {
       if (nightBefore(st.arrive, dayOf(m, st), isLocated(m, st) ? st.drive : null)) open();
-      if (isLocated(m, st)) add(st.drive);
+      if (isLocated(m, st)) add(st.drive, i);
       put(st.arrive, dayOf(m, st));
       cur.stops.push(st);
       if (isLocated(m, st) && (roomInto(m, st) ?? 0) < 0) cur.complete = false;
@@ -324,14 +351,14 @@
       put(st.leave, leaveDayOf(st, m.from));
     });
     if (nightBefore(t.endtrip, m.to, m.dropCounts ? m.drop[0] : null)) open();
-    if (m.dropCounts) add(m.drop[0]);
-    add(m.home[0]);
+    if (m.dropCounts) add(m.drop[0], m.list.length);
+    add(m.home[0], m.list.length + 1);
     put(t.endtrip, m.to); put(t.back, m.to, m.post);
     if (!t.endtrip) cur.complete = false;
 
     const spanOf = c => (c.complete && timesComplete(c.stops) && c.first != null && c.last != null && c.last > c.first ? c.last - c.first : null);
     return list.flatMap(({ pieces, waits }) => {
-      const work = pieces.map(c => ({ drive: c.drive, rest: c.rest, span: spanOf(c) }));
+      const work = pieces.map(c => ({ drive: c.drive, reliefs: c.reliefs, rest: c.rest, span: spanOf(c) }));
       /* A sleeper wait is half of a split rest when it and the wait before or
          after it come to 8 hours; any other is a wait off the clock inside
          the work around it, which joins that work. */
@@ -340,14 +367,28 @@
       waits.forEach((w, i) => {
         const g = groups.at(-1), next = work[i + 1];
         if (paired(i)) { groups.push(next); return; }
-        groups[groups.length - 1] = { drive: g.drive + next.drive, rest: g.rest + w + next.rest,
+        groups[groups.length - 1] = { drive: g.drive + next.drive, reliefs: addReliefs(g.reliefs, next.reliefs), rest: g.rest + w + next.rest,
           span: g.span != null && next.span != null ? g.span + w + next.span : null };
       });
       // Around each half of a split rest, the work before it and after it are one test.
       if (groups.length === 1) return groups;
-      return groups.slice(1).map((g, k) => ({ drive: groups[k].drive + g.drive, rest: groups[k].rest + g.rest,
+      return groups.slice(1).map((g, k) => ({ drive: groups[k].drive + g.drive, reliefs: addReliefs(groups[k].reliefs, g.reliefs), rest: groups[k].rest + g.rest,
         span: groups[k].span != null && g.span != null ? groups[k].span + g.span : null }));
     });
+  }
+
+  /* The first of a vehicle's stretches past the second-driver rule, or null:
+     over 10 hours driving for the seated driver or for one relief, whose
+     number is then `relief` and whose drive `drive`, or over 15 on duty less
+     rest. */
+  function overIn(run) {
+    for (const c of run) {
+      if (c.drive > 600) return c;
+      const long = Object.entries(c.reliefs).find(([, min]) => min > 600);
+      if (long) return { ...c, drive: long[1], relief: Number(long[0]) };
+      if (c.span != null && c.span - c.rest > 900) return c;
+    }
+    return null;
   }
 
   /* What a wait counts as before anyone says: off duty for a night of 8
@@ -410,7 +451,7 @@
       }
     }
     const days = !!each;
-    const run = stretches(m);
+    const runs = (m.vehicles?.length ? m.vehicles : [undefined]).map(id => stretches(m, id));
     const backDays = late.get('return') ?? 0;
     return {
       days,
@@ -426,8 +467,8 @@
       dayMiles: each ? each.map(c => c.miles) : [total.miles],
       legMiles: Math.round(legs.reduce((n, [, mi]) => n + (Number(mi) || 0), 0)),
       legDays: m.from && lastRow ? daysFrom(m.from, lastRow) + 1 : 1,
-      over: run.find(c => c.drive > 600 || (c.span != null && c.span - c.rest > 900)) ?? null,
-      stretches: run.length,
+      over: runs.map(overIn).find(Boolean) ?? null,
+      stretches: runs[0].length,
       status: days ? (each.find(c => c.status === 'Check times')?.status ?? each.find(c => c.status)?.status ?? null)
         : total.status,
       unmeasured: legs.some(([n]) => n == null),
@@ -490,11 +531,15 @@
         leaveDate: next?.depart_prev_date ?? null,
         dwell: st.dwell_status ?? null, drive: driveMin(st.drive), miles: numOrNull(st.miles),
         located: numOrNull(st.lat) != null,
+        reliefs: st.relief_swaps ?? [],
       };
     });
     const from = shaped ? shaped.start : leg === 'return' ? trip.return_start_date ?? null : trip.start_date ?? null;
     const to = shaped ? shaped.end ?? from : leg === 'return' ? trip.return_end_date ?? from : trip.end_date ?? from;
     return {
+      pickupReliefs: pickup?.relief_swaps ?? [], dropReliefs: dropRow?.relief_swaps ?? [],
+      vehicles: (trip.trip_assignments || [])
+        .filter(a => (shaped ? a.route_id === route : (a.leg || 'outbound') === leg) && !a.partner_id && !a.self_drive).map(a => a.id),
       from, to, pre: routeTimes.pre ?? 0, post: routeTimes.post ?? 0, late: routeTimes.late,
       times: { depart: hhmm(pickup?.depart_prev), spot: hhmm(pickup?.spot), leave: hhmm(inner[0]?.depart_prev),
         endtrip: hhmm(back?.depart_prev), back: hhmm(back?.arrive) },

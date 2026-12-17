@@ -196,6 +196,7 @@ export const ICONS = {
   'subtract': { material: 'remove', rux: null },
   'text--fill': { material: 'format_color_fill', rux: null },  // A tipped paint bucket over a bar, in both families: the tool that fills an area.
   'time': { material: 'schedule', rux: null },
+  'tram': { material: 'tram', rux: null },  // A trolley, as a vehicle type draws it.
   'trash-can': { material: 'delete', rux: null },
   'undefined--filled': { material: 'quiz-fill', rux: null },  // `help` is taken by unknown--filled.
   'task--user': { material: 'assignment_ind', rux: null },  // The person on duty, with their task clipboard.
@@ -221,6 +222,7 @@ export const ICONS = {
   'user--declined': { material: null, rux: 'user--declined' },  // A driver who said no: the person with a cross in a badge.
   'user--avatar': { material: 'account_circle', rux: null },
   'user--multiple': { material: 'groups', rux: null },
+  'van': { material: null, rux: null },  // A passenger van, as a vehicle type draws it; Material's van is the shuttle's.
   'view': { material: 'visibility', rux: null },
   'view--off': { material: 'visibility_off', rux: null },
   'volume--mute': { material: 'volume_off', rux: null },

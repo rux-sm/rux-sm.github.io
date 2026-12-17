@@ -104,6 +104,8 @@ const ICONS = [
   // the floating coachmark's drag handle
   'draggable',
   'task--user', 'shuttle',
+  // A vehicle type's drawing, where the scheduler has none of its own yet.
+  'van', 'tram',
   'BPMN-link--fill', 'time--filled', 'asleep--filled', 'subtract--filled',
   // Pixels' pause, its Material twin.
   'pause--outline--filled',

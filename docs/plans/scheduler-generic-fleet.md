@@ -35,14 +35,13 @@ None open.
 
 ## Tasks
 
-- [ ] Settings → Fleet: the word, and the types with their names, drawings,
-  seats, order and Shown; the Fleet page's Vehicle types dialog goes there.
-- [ ] Restroom on the vehicle profile and as a trip's need, through
-  `leg-facts.js`'s shortfall, availability and every equipment list.
-- [ ] Every page, form and message says the office's word or the vehicle's
-  name, Spanish included.
-- [ ] The connector's `list_buses`, `find_availability` and `get_trip` answer
-  each vehicle's type and equipment and say "vehicle".
-- [ ] The scheduler's docs and the trips skill's `rules.md` follow.
+- [ ] Prove the branch on :8641 in Chrome with live data: the board, the
+  Assign tab's Restroom shortfall, the Fleet page, Settings → Fleet, the
+  quote, route and envelope printouts, and the connector's three tools.
+- [ ] Deploy the edge functions whose words changed: `samsara-share`, `chat`,
+  `trip-file-reader`, and the connector.
 - [ ] On rux's yes once published: tie the office's four types by key in
   `vehicle-types-v1`, and add Restroom to `requirements-v1`.
+- [ ] The printed quote's seats follow the vehicle's type, not Van or 52.
+- [ ] The board draws each type's own drawing in its numbers' place, the
+  first type's included, so a sedan office sees no coach.

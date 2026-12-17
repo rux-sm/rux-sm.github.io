@@ -273,19 +273,19 @@
     }))));
     const crew = {
       id: 'crew', title: 'The crew',
-      intro: "Each seat in role order, the mark before its name the driver's answer, each its own shape: Carbon's gray Not started for not sent, yellow Caution minor to assign, gray Pending awaiting response, green Succeeded confirmed, red Failed declined. A relief's seat says so after the name, with Carbon's swap arrow. Once the bus has left, the answers are spent: a filled person while the trip runs and an outline check once it is back.",
+      intro: "Each seat in role order, the mark before its name the driver's answer: a person in outline to assign, solid once assigned and not sent, then with a yellow clock awaiting response, a green check confirmed and a red cross declined. A relief's seat says so in a word after the name. Once the bus has left, the answers are spent: a filled person while the trip runs and an outline check once it is back.",
       samples: [
         { name: 'Each status', note: 'Each Carbon status has its own symbol; driver names retain their normal text.', days: 3, rows: statusRows },
-        { name: 'Co-driver and relief', note: 'Every seat wears its answer before its name; a relief at either end has the swap arrow after it.', days: 3,
+        { name: 'Co-driver and relief', note: 'Every seat wears its answer before its name; a relief at either end says relief after it.', days: 3,
           rows: [row('101', bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', start_date: day(1), end_date: day(2), buses: [{ bus: 'b101',
             crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'pending-response'], ['d3', 'relief-start', 'confirmed'], ['d6', 'relief-end']] }] }), { span: 3 }))] },
-        { name: 'Empty seats', note: 'Neutral outside fourteen days; inside the rolling fourteen-day departure window a person in the error colour, each seat counted in the alert tag, which turns red.', days: 3,
+        { name: 'Empty seats', note: 'A person in outline. Outside fourteen days the seat is on the quiet mark; inside the rolling fourteen-day departure window each seat is counted in the alert tag, which turns red.', days: 3,
           rows: [row('102', bar(trip({ customer: 'Due now', start_date: day(1), end_date: day(2), buses: [{ bus: 'b102', crew: [['d4', 'driver', 'confirmed']], roles: ['driver', 'co-driver', 'relief-end'] }] }))),
             row('103', bar(trip({ customer: 'Next month', start_date: day(30), end_date: day(31), buses: [{ bus: 'b103', roles: ['driver', 'co-driver'] }] })))] },
         { name: 'A crew that does not fit', note: 'Every name gives way in an ellipsis, so each seat and its mark still show.', days: 3,
           rows: [row('105', bar(trip({ customer: 'Riverbend Seniors', start_date: day(1), end_date: day(1), back: '17:00', buses: [{ bus: 'b105',
             crew: [['d7', 'driver', 'confirmed'], ['d8', 'co-driver', 'pending-response'], ['d6', 'relief-end', 'confirmed']] }] }), { span: 1 }))] },
-        { name: 'Under way', note: 'The bus has left the yard: the answers are spent, so each driver is a filled person, a relief a person with the swap arrows, and only a driver who declined keeps their answer.', days: 3,
+        { name: 'Under way', note: 'The bus has left the yard: the answers are spent, so each driver is a filled person, and only a driver who declined keeps their answer.', days: 3,
           rows: [row('106', bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', buses: [{ bus: 'b106',
             crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'declined'], ['d3', 'relief-end', 'confirmed']] }] })))] },
       ],
@@ -510,7 +510,7 @@
     const sample = (section, name) => section.samples.find(s => s.name === name);
     const icons = {
       id: 'icons', title: 'Icons and pills',
-      intro: 'The bus icon, assignment statuses, the relief arrow and alerts, each on a real sample bar; statuses and alerts share Design’s semantic status colours. Hover a mark for its meaning. Equipment needs belong to the trip card; the bar counts problems in its alert tag.',
+      intro: 'The bus icon, assignment statuses, a relief and alerts, each on a real sample bar; statuses and alerts share Design’s semantic status colours. Hover a mark for its meaning. Equipment needs belong to the trip card; the bar counts problems in its alert tag.',
       samples: [
         sample(tripBar, 'One way'), sample(tripBar, 'Drop-off and pickup'),
         sample(tripBar, 'More than one bus'), sample(tripBar, 'More than one route'), sample(tripBar, 'A bus a partner covers'), sample(tripBar, 'Back at the yard'),
@@ -519,7 +519,7 @@
           rows: [statusRows.find(r => r.bars[0].trip.customer === label)],
         })),
         ...window.SchedulerLegFacts.ROLES.filter(r => r.role.startsWith('relief-')).map(({ role, label }) => ({
-          name: `${label} icon`, note: 'A relief wears its answer before its name and the swap arrow after it.', days: 3,
+          name: `${label} icon`, note: 'A relief wears its answer before its name and says relief after it.', days: 3,
           rows: [row('101', bar(trip({ start_date: day(1), end_date: day(2), buses: [{ bus: 'b101', roles: [role], crew: [['d3', role, 'confirmed']] }] })))],
         })),
         sample(crew, 'Empty seats'), sample(crew, 'A crew that does not fit'),

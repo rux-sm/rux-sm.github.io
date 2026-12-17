@@ -236,17 +236,17 @@ const useOf = m => m ? [...m.walk()].find(n => n.tagName === 'USE')?.getAttribut
 const icon = c => useOf(c.querySelector('.scheduler-crew__mark'));
 expect('each driver state is the person with its answer in a badge',
   drawn('crew', 'Each status').map(b => { const c = b.querySelector('.scheduler-crew'); return [icon(c), c.querySelector('.scheduler-crew__mark svg').dataset.badge ?? null, c.classList.contains('scheduler-crew--declined')]; }),
-  [['#r-user--not-sent', null, false], ['#r-user--waiting', null, false], ['#r-user--waiting', 'yellow', false],
+  [['#r-user--not-sent', null, false], ['#r-user--pending', null, false], ['#r-user--waiting', 'yellow', false],
     ['#r-user--confirmed', 'green', false], ['#r-user--confirmed', 'green', false], ['#r-user--declined', 'red', true]]);
 const [relief] = drawn('crew', 'Co-driver and relief');
-expect('every seat wears its answer before its name, and a relief the swap arrow after it',
-  [...relief.querySelectorAll('.scheduler-crew')].map(c => [c.dataset.seat, icon(c), useOf(c.querySelector('.scheduler-crew__seat')),
+expect('every seat wears its answer before its name, and a relief the word after it',
+  [...relief.querySelectorAll('.scheduler-crew')].map(c => [c.dataset.seat, icon(c), c.querySelector('.scheduler-crew__seat')?.textContent ?? null,
     c.children.at(-1).classes().includes('scheduler-crew__seat')]),
   [['driver', '#r-user--confirmed', null, false], ['co-driver', '#r-user--waiting', null, false],
-    ['relief-start', '#r-user--confirmed', '#i-arrows--horizontal', true], ['relief-end', '#r-user--not-sent', '#i-arrows--horizontal', true]]);
-expect('once the bus has left, every driver wears the filled person but one who declined, and a relief the person with the swap arrows',
-  [...drawn('crew', 'Under way')[0].querySelectorAll('.scheduler-crew')].map(c => [c.dataset.seat, icon(c), useOf(c.querySelector('.scheduler-crew__seat'))]),
-  [['driver', '#i-user--filled', null], ['co-driver', '#r-user--declined', null], ['relief-end', '#r-user--relief', null]]);
+    ['relief-start', '#r-user--confirmed', 'relief', true], ['relief-end', '#r-user--not-sent', 'relief', true]]);
+expect('once the bus has left, every driver wears the filled person but one who declined, a relief with its word',
+  [...drawn('crew', 'Under way')[0].querySelectorAll('.scheduler-crew')].map(c => [c.dataset.seat, icon(c), c.querySelector('.scheduler-crew__seat')?.textContent ?? null]),
+  [['driver', '#i-user--filled', null], ['co-driver', '#r-user--declined', null], ['relief-end', '#i-user--filled', 'relief']]);
 expect('a bus has left from its departure in the office\'s time',
   [Bar.hasLeft({ from: '2026-10-27', to: '2026-10-27', depart: '07:30' }), Bar.hasLeft({ from: '2026-10-27', to: '2026-10-27', depart: '13:00' })], [true, false]);
 expect('an empty seat is in the error colour only while the leg is due',
@@ -261,9 +261,9 @@ expect('staffing warning includes day fourteen, excludes day fifteen and ended l
     return Bar.staffingDue({from:date,to:date}, now);
   }), [true,true,false,false]);
 const emptyDriver = {needed:true,role:'driver',label:'Driver'};
-expect('an empty seat shows the person with a plus, its badge in the error colour only when due',
+expect('an empty seat is the outline person, due or not: the alert tag says how urgent',
   [true,false].map(due => { const c = Bar.crewEl(emptyDriver,due,null); return [icon(c), c.querySelector('.scheduler-crew__mark svg').dataset.badge ?? null]; }),
-  [['#r-user--unassigned','red'],['#r-user--unassigned',null]]);
+  [['#r-user--pending',null],['#r-user--pending',null]]);
 const declinedDriver = {role:'driver',label:'Driver',who:{name:'Alex'},status:window.SchedulerLegFacts.DRIVER_STATUSES.find(s=>s.value==='declined')};
 expect('a recorded return cannot erase a decline', icon(Bar.crewEl(declinedDriver,true,'back')), '#r-user--declined');
 
@@ -278,8 +278,10 @@ expect('a problem wears the alert badge in its colour, and paperwork none', aler
 expect('a later bus of a leg wears only its own problems: a misfit or a driver, not the trip\'s',
   alerts.map(n => mark(drawn('alerts', n, true)[0])), [
   null, null, null, 'amber Rosa declined', 'amber Tell Ben: New pickup: Lakeview High School (was Riverside Middle School)', null, 'red Coach needed', 'red Sleeper needed', 'red Sleeper needed', null]);
-expect('each empty seat inside fourteen days is an alert the badge counts, and none further off',
-  drawn('crew', 'Empty seats').map(b => mark(b)), ['red Co-driver missing · Relief end missing', null]);
+expect('each empty seat inside fourteen days is an alert the badge counts',
+  mark(drawn('crew', 'Empty seats')[0]), 'red Co-driver missing · Relief end missing');
+expect('an empty seat further off is on the quiet mark',
+  Bar.alertsOf({}, { openSeats: ['Driver missing'] }).filter(a => a.spot === 'seat-open').map(a => [a.row, a.words]), [['scheduler-card__asks', 'Driver missing']]);
 expect('the alert badge ends the destination row', alerts.filter(n => mark(drawn('alerts', n)[0])).map(n => drawn('alerts', n)[0].querySelector('.scheduler-bar__dest > .scheduler-bar__end:last-child').children.at(-1)?.classList.contains('scheduler-bar__alert')),
   alerts.filter(n => mark(drawn('alerts', n)[0])).map(() => true));
 expect('a partner is a company: a building with its answer in a badge, solid while the trip runs and the check once it is back',
@@ -607,9 +609,9 @@ expect('every state the bus icon says has a specimen',
   ['At highway speed', 'Idling', 'Engine off', 'Stopped', 'No signal']
     .map(name => RoadBar.vehicleState(data.sections.find(s => s.id === 'icons').samples.find(s => s.name === name).rows[0].bars[0].live.bus)),
   ['moving', 'idle', 'off', 'on', 'unknown']);
-expect('relief specimens show the swap arrow after the name', window.SchedulerLegFacts.ROLES.filter(r => r.role.startsWith('relief-')).map(({ label }) => {
+expect('relief specimens say relief after the name', window.SchedulerLegFacts.ROLES.filter(r => r.role.startsWith('relief-')).map(({ label }) => {
   const [b] = drawn('icons', `${label} icon`);
-  return has(b, '.scheduler-crew__seat use[href="#i-arrows--horizontal"]');
+  return b.querySelector('.scheduler-crew__seat')?.textContent === 'relief';
 }), [true, true]);
 
 console.log('\n  The bus column');

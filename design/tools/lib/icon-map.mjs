@@ -204,7 +204,6 @@ export const ICONS = {
   'upload': { material: 'upload', rux: null },
   'user': { material: 'person', rux: null },
   'user--filled': { material: 'person-fill', rux: null },
-  'user--relief': { material: null, rux: 'user--relief' },  // A driver on for part of a trip: a person with the swap arrows.
   'company--confirmed': { material: null, rux: 'company--confirmed' },  // A company that said yes: a building with a check in a badge.
   'company--filled': { material: null, rux: 'company--filled' },  // A company doing the job: a solid building.
   'company--waiting': { material: null, rux: 'company--waiting' },  // A company yet to answer: a building with a clock in a badge.
@@ -214,10 +213,10 @@ export const ICONS = {
   'duty--off': { material: null, rux: 'duty--off' },  // Samsara's off duty: Carbon's pause disc over dark ink.
   'duty--none': { material: null, rux: 'duty--none' },  // A driver Samsara has no duty status for: Carbon's subtract disc over dark ink.
   'user--not-sent': { material: null, rux: 'user--not-sent' },  // A driver not yet sent their trip: the person alone, where its badged twins draw them.
+  'user--pending': { material: null, rux: 'user--pending' },  // A driver still to be assigned: the person in outline.
   'user--waiting': { material: null, rux: 'user--waiting' },  // A driver whose answer is waited on: the person with a clock in a badge.
   'user--confirmed': { material: null, rux: 'user--confirmed' },  // A driver who said yes: the person with a check in a badge.
   'user--declined': { material: null, rux: 'user--declined' },  // A driver who said no: the person with a cross in a badge.
-  'user--unassigned': { material: null, rux: 'user--unassigned' },  // A seat with no driver: the person with a plus in a badge.
   'user--avatar': { material: 'account_circle', rux: null },
   'user--multiple': { material: 'groups', rux: null },
   'view': { material: 'visibility', rux: null },

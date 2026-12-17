@@ -2768,14 +2768,11 @@ svg[data-badge="green"] { --rux-icon-badge: var(--rux-status-green); }
 svg[data-badge="red"] { --rux-icon-badge: var(--rux-status-red); }
 svg[data-badge="purple"] { --rux-icon-badge: var(--rux-status-purple); }
 svg[data-badge="gray"] { --rux-icon-badge: var(--rux-status-gray); }
-/* A seat still to fill: a dashed empty ring, Carbon's circle dash, the size
-   of the filled circle a driver not yet sent wears, so only the dashes differ. */
 .scheduler-crew__dot { inline-size: 13px; block-size: 13px; border-radius: 50%; background: currentColor; }
 .scheduler-crew__mark--empty > .scheduler-crew__dot { box-sizing: border-box; background: none; border: 1.5px dashed currentColor; }
-/* A relief's seat after its name: the swap arrow at the answer's size, in
-   the name's ink, since it says a fact of the seat and asks nothing. */
-.scheduler-crew__seat { display: flex; flex: none; align-items: center; }
-.scheduler-crew__seat svg { display: block; inline-size: var(--scheduler-mark-glyph); block-size: var(--scheduler-mark-glyph); }
+/* A relief's role after its name, on the bar's quiet step, since it says a
+   fact of the seat and asks nothing. */
+.scheduler-crew__seat { flex: none; opacity: var(--scheduler-quiet, .85); }
 
 /* ON THE ROAD, from Samsara: while the bus is out, road-bar.js says so in
    the times row and the route pill. The bar wears no edge, border or light
@@ -2933,7 +2930,7 @@ svg[data-badge="gray"] { --rux-icon-badge: var(--rux-status-gray); }
     overflow: clip;
   }
   .scheduler-bar__crew > .scheduler-crew:not(:only-child):has(> .scheduler-crew__seat) {
-    min-inline-size: calc-size(max-content, min(size, 2 * var(--scheduler-crew-icon) + 5ch));
+    min-inline-size: calc-size(max-content, min(size, var(--scheduler-crew-icon) + 11ch));
   }
   .scheduler-bar__crew > .scheduler-crew:not(:only-child) > .scheduler-crew__name { min-inline-size: calc-size(max-content, min(size, 5ch)); }
 }

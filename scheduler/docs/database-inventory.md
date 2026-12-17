@@ -213,7 +213,7 @@ as in `screen-inventory.md`.
 | `company_documents` + bucket, `document_kinds` | Documents page | Documents page: an upload, a new copy, an edit of the facts, a delete, and the Kinds window |
 | `trip_history` (RPC) | History page | every save in the trip editor |
 | `record_history` (RPC) | History page | the database, on every change to a driver, a bus, a customer, a contact, a location or a partner |
-| `trip_driver_statuses` (RPC) | Schedule, to do list, Drivers | driver page accepts and declines; the bar menu's driver status items |
+| `trip_driver_statuses` (RPC) | Schedule, to do list, Drivers | driver page accepts and declines; the seat menu's answers |
 | `driver_schedule_shares` (RPC) | Driver editor | Driver editor; the Forms tab's Send keeps a link live |
 | `trip_tracking_links` (RPC), `trip_tracking_shares` | `share/track.html`, through `samsara-share` | the Contact list and the bar menu make a trip's link; `samsara-share` keeps and forgets a bus's Samsara link |
 | `driver_forms`, `driver_form_asks`, `driver_form_sends`, `driver_form_signings` + bucket `driver-forms` | Drivers page Forms tab, a form's view, a driver's Documents tab, `share/driver.html`, `share/sign.html` | a form is set up by SQL; a driver's switch and Ask every driver; Send and Mark as read; a signing by the `driver-form` Edge Function |

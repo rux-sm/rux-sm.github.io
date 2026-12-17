@@ -16478,11 +16478,6 @@
 
     if (await pickDriverItem(item, bar)) return;
 
-    if (item.dataset.driverStatus) {
-      await setDriverStatus(bar, item.dataset.driverId, item.dataset.crewRole, item.dataset.driverStatus);
-      return;
-    }
-
     // A colour saves at once, like Take off this bus: one column, no form.
     if (item.dataset.color != null) {
       const value = item.dataset.color || null;
@@ -16550,7 +16545,6 @@
         item.querySelector('.scheduler-swatch').className = `scheduler-swatch scheduler-bar--${bar.dataset.standardHue || 'blue'}`;
       }
     }
-    fillCrewItems(bar);
     const seatFor = seatToFill(bar);
     const assignParent = document.getElementById('scheduler-bar-menu-assign');
     assignParent.hidden = !seatFor;
@@ -16580,8 +16574,6 @@
     due.hidden = !tells.length;
     due.querySelector('.rux--visually-hidden').textContent = tells.length ? `, tell ${listed(tells)}` : '';
     tidyRules(barMenu);
-    // A driver's rule before Change driver goes where Change driver is hidden.
-    for (const sub of barMenu.querySelectorAll('[data-crew-part] > .rux--menu')) tidyRules(sub);
   }
 
   /* A CANCELLED TRIP'S MENU only reads: the trip, in its read-only editor, and
@@ -16625,71 +16617,6 @@
     const trip = panelIndex.trips.get(bar.dataset.tripId);
     const assign = trip?.trip_assignments?.find(a => String(a.id) === bar.dataset.assignmentId);
     return assign ? { trip, assign, crew: crewOf(trip, assign, panelIndex.driversById, panelIndex.statuses, opts) } : null;
-  }
-
-  /* One item per driver on the bar, after Assign driver and ahead of Call or text: the
-     icon of their status, the one the bar and the editor draw, their name and
-     status, and a submenu of the five statuses, each with its icon and theirs
-     checked. The Driver seat's submenu ends with Change driver, moved in from
-     ahead of Call or text, so a driver's status and who drives are one item. A
-     role nobody fills has no status. */
-  function fillCrewItems(bar) {
-    // Assign driver goes back ahead of Call or text before the old items go,
-    // since it may sit inside one of them.
-    const assign = document.getElementById('scheduler-bar-menu-assign');
-    const anchor = document.getElementById('scheduler-bar-menu-contacts');
-    anchor.before(assign);
-    for (const old of barMenu.querySelectorAll('[data-crew-part]')) old.remove();
-    const found = barCrew(bar);
-    const items = (found?.crew ?? []).filter(c => !c.needed).map(c => {
-      const name = crewName(c);
-      const item = el('li', 'rux--menu-item');
-      item.setAttribute('role', 'menuitem');
-      item.tabIndex = -1;
-      item.setAttribute('aria-haspopup', 'true');
-      item.setAttribute('aria-expanded', 'false');
-      item.dataset.crewPart = '';
-      const icon = el('div', 'rux--menu-item__icon');
-      icon.appendChild(statusIcon(c.status.value));
-      const caret = el('div', 'rux--menu-item__shortcut');
-      caret.appendChild(svgUse('#i-caret--right', '16', '0 0 32 32'));
-      const sub = el('ul', 'rux--menu rux--menu--sm rux--menu--with-icons rux--menu--with-selectable-items');
-      sub.setAttribute('role', 'menu');
-      sub.setAttribute('aria-label', name);
-      sub.tabIndex = -1;
-      const groupItem = el('li', 'rux--menu-item-radio-group');
-      groupItem.setAttribute('role', 'none');
-      const group = el('ul');
-      group.setAttribute('role', 'group');
-      group.setAttribute('aria-label', `${name}'s status`);
-      for (const st of DRIVER_STATUSES) {
-        const on = st.value === c.status.value;
-        const opt = el('li', 'rux--menu-item');
-        opt.setAttribute('role', 'menuitemradio');
-        opt.setAttribute('aria-checked', String(on));
-        opt.tabIndex = -1;
-        opt.dataset.driverId = c.driverId;
-        opt.dataset.crewRole = c.role;
-        opt.dataset.driverStatus = st.value;
-        const check = el('div', 'rux--menu-item__selection-icon');
-        if (on) check.appendChild(svgUse('#i-checkmark', '16', '0 0 20 20'));
-        const mark = el('div', 'rux--menu-item__icon');
-        mark.appendChild(statusIcon(st.value));
-        opt.append(check, mark, el('div', 'rux--menu-item__label', st.label));
-        group.appendChild(opt);
-      }
-      groupItem.appendChild(group);
-      sub.appendChild(groupItem);
-      if (c.role === 'driver') {
-        const rule = el('li', 'rux--menu-item-divider');
-        rule.setAttribute('role', 'separator');
-        sub.append(rule, assign);
-      }
-      item.append(el('div', 'rux--menu-item__selection-icon'), icon,
-        el('div', 'rux--menu-item__label', `${name} · ${c.status.label}`), caret, sub);
-      return item;
-    });
-    for (const item of items) anchor.before(item);
   }
 
   /* Saves one driver's status. `sync_trip_driver_statuses` takes the trip's
@@ -16834,23 +16761,17 @@
       box?.replaceChildren(on ? done : wants[name] ? wanted : upload);
     }
   }
-  /* Quote: with the check a confirmed driver wears and the price sent beside
-     the word once Quote sent on the Billing tab records it, or else its own
-     icon and no note. */
-  const quoteIcon = document.querySelector('#scheduler-bar-menu-quote .rux--menu-item__icon');
-  const quoteIcons = { own: quoteIcon?.firstElementChild, sent: svgUse('#i-checkmark--filled', '16', '0 0 32 32') };
-  quoteIcons.sent.setAttribute('class', 'rux--icon-indicator--succeeded scheduler-status-icon');
+  // Quote: the price sent beside the word once Quote sent on the Billing tab records it.
   function drawQuoteItem(bar) {
     const sent = panelIndex.trips.get(bar.dataset.tripId)?.quote_sent_price;
     noteItem('quote', sent == null ? null : usd(Number(sent)));
-    quoteIcon?.replaceChildren(sent == null ? quoteIcons.own : quoteIcons.sent);
   }
-  /* Invoice: with the check a confirmed driver wears and its number once the
-     trip has one; on a confirmed trip with none, In list once it is on the
-     QuickBooks page's list, or else Make, which opens the QuickBooks invoice,
-     with the upload icon. */
+  /* Invoice: its document icon and its number once the trip has one; on a
+     confirmed trip with none, In list once it is on the QuickBooks page's
+     list, or else Make, which opens the QuickBooks invoice, with the upload
+     icon. Only an uploaded paper wears a check. */
   const invoiceIcon = document.querySelector('#scheduler-bar-menu-invoice .rux--menu-item__icon');
-  const invoiceIcons = { done: invoiceIcon?.firstElementChild, export: svgUse('#i-upload', '16', '0 0 32 32') };
+  const invoiceIcons = { own: invoiceIcon?.firstElementChild, export: svgUse('#i-upload', '16', '0 0 32 32') };
   function drawInvoiceItem(bar) {
     const trip = panelIndex.trips.get(bar.dataset.tripId);
     const usable = !!client && !!trip && !window.SchedulerBilling.placeholder(trip);
@@ -16858,7 +16779,7 @@
     const exportable = usable && !invoice && trip.confirmed && !trip.cancelled_at;
     const listed = exportable && !!prepOf(trip)?.qb_export;
     noteItem('invoice', invoice ? invoice.number : listed ? 'In list' : exportable ? 'Make' : null, !invoice && !exportable);
-    invoiceIcon?.replaceChildren(invoice ? invoiceIcons.done : invoiceIcons.export);
+    invoiceIcon?.replaceChildren(invoice ? invoiceIcons.own : invoiceIcons.export);
   }
   /* The invoice's file when one is uploaded, or else the trip on Billing,
      where its number is recorded; with none, the trip's QuickBooks invoice,

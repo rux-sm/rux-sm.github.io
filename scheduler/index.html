@@ -1262,60 +1262,52 @@
   <!-- The bar's context menu, opened by right-clicking a bar. data.js places
        and opens it the same way as the board's menu. -->
   <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-icons rux--menu--with-selectable-items" id="scheduler-bar-menu" role="menu" tabindex="-1" hidden>
-    <!-- Six groups, parted by rules, the most used first: the trip and what
-         the office makes and sends for it (the trip, with its number beside
-         Open trip, its quote, its trip sheet, its invoice and its email
-         thread), the papers that come back and are uploaded (its itinerary,
-         signed contract and PO), the day on the road (its drivers, the people
-         to call or text, the tracking link and the map), what the office
-         marks on it, what opens elsewhere, and taking it away. Every item carries the
-         icon its shortcut carries, so the two read alike. data.js hides what
-         cannot act on the bar, and a rule left with nothing between it and
-         the next. -->
+    <!-- Seven groups, parted by rules, the most used first: the trip, with
+         its number beside Open trip; the papers the office makes (its trip
+         sheet, quote and invoice); the papers that come back and are
+         uploaded (its itinerary, signed contract and PO), the only items
+         that wear a check; the day on the road (its email thread, the people
+         to call or text, the tracking link, the map and its driver); what
+         the office marks on it; what opens elsewhere; and taking it away.
+         Every item carries the icon its shortcut carries, so the two read
+         alike. data.js hides what cannot act on the bar, and a rule left with
+         nothing between it and the next. -->
     <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-bar-menu-open">
       <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-launch"/></svg></div>
       <div class="rux--menu-item__label">Open trip</div>
       <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-open-note" hidden></div>
     </li>
+    <li class="rux--menu-item-divider" role="separator"></li>
+    <!-- The trip sheet the drivers are handed: the itinerary form's Detailed
+         layout of the bar's leg, as the Route tab's menu opens it. -->
+    <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-sheet">
+      <div class="rux--menu-item__selection-icon"></div>
+      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-printer"/></svg></div>
+      <div class="rux--menu-item__label">Trip sheet</div>
+    </li>
     <!-- The trip's Customer quote form, straight from its Forms list, whose
-         Back returns to that list. Once Quote sent on the Billing tab records
-         it, it wears the check a confirmed driver wears and the price sent
-         beside the word; data.js swaps the icon and the note. -->
+         Back returns to that list, with the price sent beside the word once
+         Quote sent on the Billing tab records it, which data.js sets. -->
     <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-quote">
       <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-request-quote"/></svg></div>
       <div class="rux--menu-item__label">Quote</div>
       <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-quote-note" hidden></div>
     </li>
-    <!-- The trip sheet the drivers are handed: the itinerary form's Detailed
-         layout of the bar's leg, as the Route tab's menu opens it. -->
-    <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-sheet">
-      <div class="rux--menu-item__selection-icon"></div>
-      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-document"/></svg></div>
-      <div class="rux--menu-item__label">Trip sheet</div>
-    </li>
-    <!-- The trip's invoice, with the check a confirmed driver wears once the
-         Billing tab or the QuickBooks page records one, and its number beside
-         the word: it opens the newest Invoice file, or the trip on Billing
-         without one. On a confirmed trip with none, Export beside the word
-         opens the QuickBooks page with the trip alone ticked for its Export.
-         data.js swaps the check for the upload icon on Export, and sets the
-         note and whether the item shows. -->
+    <!-- The trip's invoice, with its number beside the word once the Billing
+         tab or the QuickBooks page records one: it opens the newest Invoice
+         file, or the trip on Billing without one. On a confirmed trip with
+         none, Make beside the word opens the trip's QuickBooks invoice, or In
+         list once it is on the QuickBooks page's list. data.js swaps the
+         document icon for the upload icon on Make and In list, and sets the
+         note and whether the item shows. Only the uploaded papers below wear
+         a check. -->
     <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-invoice">
       <div class="rux--menu-item__selection-icon"></div>
-      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" class="rux--icon-indicator--succeeded scheduler-status-icon"><use href="#i-checkmark--filled"/></svg></div>
+      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-document"/></svg></div>
       <div class="rux--menu-item__label">Invoice</div>
       <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-invoice-note" hidden></div>
-    </li>
-    <!-- Opens the trip's email thread in Missive, in the window the editor's
-         Email thread link uses, or on a trip without one, with Add beside the
-         word, opens the trip on Details with the Email thread box asking. -->
-    <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-thread">
-      <div class="rux--menu-item__selection-icon"></div>
-      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-email"/></svg></div>
-      <div class="rux--menu-item__label">Email</div>
-      <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-thread-note" hidden></div>
     </li>
     <li class="rux--menu-item-divider" role="separator"></li>
     <!-- The trip's three papers, each with the check a confirmed driver
@@ -1343,22 +1335,15 @@
       <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-po-note" hidden></div>
     </li>
     <li class="rux--menu-item-divider" role="separator"></li>
-    <!-- Assign driver: every active driver data.js ranks for this bus's leg,
-         the busy ones greyed, and More drivers, which opens the trip's Buses
-         tab. On a bus whose Driver seat is filled, data.js moves it into that
-         driver's item, last, as Change driver, with the one on it now first.
-         Hidden on the trip open in the editor, which holds its own drivers. -->
-    <li class="rux--menu-item" role="menuitem" tabindex="-1" aria-haspopup="true" aria-expanded="false" id="scheduler-bar-menu-assign">
+    <!-- Opens the trip's email thread in Missive, in the window the editor's
+         Email thread link uses, or on a trip without one, with Add beside the
+         word, opens the trip on Details with the Email thread box asking. -->
+    <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-thread">
       <div class="rux--menu-item__selection-icon"></div>
-      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-user--filled"/></svg></div>
-      <div class="rux--menu-item__label">Assign driver</div>
-      <div class="rux--menu-item__shortcut"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-caret--right"/></svg></div>
-      <ul class="rux--menu rux--menu--sm rux--menu--with-icons rux--menu--with-selectable-items" role="menu" aria-label="Drivers" tabindex="-1" id="scheduler-bar-menu-assign-list"></ul>
+      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-email"/></svg></div>
+      <div class="rux--menu-item__label">Email</div>
+      <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-thread-note" hidden></div>
     </li>
-    <!-- Each driver: data.js adds one item per driver on the bar here,
-         ahead of Call or text, named with their status and wearing its icon,
-         whose submenu is a radio group of the five statuses. A pick saves at
-         once. -->
     <!-- Opens the Contacts window: everyone to call or text about this bar.
          The bell shows while a driver on the bus is to be told of a change. -->
     <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-bar-menu-contacts">
@@ -1380,6 +1365,19 @@
       <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#r-route"/></svg></div>
       <div class="rux--menu-item__label">Show on map</div>
+    </li>
+    <!-- Assign driver: every active driver data.js ranks for this bus's leg,
+         the busy ones greyed, and More drivers, which opens the trip's Buses
+         tab. On a bus whose Driver seat is filled, data.js names it Change
+         driver, with the one on it now first. A driver's status is the seat
+         menu's, on their mark on the bar. Hidden on the trip open in the
+         editor, which holds its own drivers. -->
+    <li class="rux--menu-item" role="menuitem" tabindex="-1" aria-haspopup="true" aria-expanded="false" id="scheduler-bar-menu-assign">
+      <div class="rux--menu-item__selection-icon"></div>
+      <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-user--filled"/></svg></div>
+      <div class="rux--menu-item__label">Assign driver</div>
+      <div class="rux--menu-item__shortcut"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-caret--right"/></svg></div>
+      <ul class="rux--menu rux--menu--sm rux--menu--with-icons rux--menu--with-selectable-items" role="menu" aria-label="Drivers" tabindex="-1" id="scheduler-bar-menu-assign-list"></ul>
     </li>
     <li class="rux--menu-item-divider" role="separator"></li>
     <!-- Shown by data.js on a trip that needs a hotel, and hidden for the trip

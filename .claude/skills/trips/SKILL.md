@@ -338,6 +338,9 @@ When rux states a rule, corrects you, or a trap costs a step:
 2. Quote the line to rux in your reply.
 3. Commit it with the session's work when he says to commit, scope
    `scheduler`. Do not keep it only in memory, which stays on one computer.
+   A change to `rules.md` is committed with `scheduler/chat/office-rules.ts`
+   built from the same staged copy, because the commit hook fails a
+   `rules.md` the chat's copy does not match.
 
 A rule that turns out wrong is replaced, never annotated.
 

@@ -187,7 +187,7 @@
       bar.append(label, track);
       row.appendChild(bar);
     }
-    const go = svgUse('#i-chevron--right', '20', '0 0 32 32', 'scheduler-forms-row__go');
+    const go = svgUse('#i-chevron--right', '16', '0 0 32 32', 'scheduler-forms-row__go');
     row.appendChild(go);
     a.appendChild(row);
     li.appendChild(a);
@@ -280,7 +280,7 @@
       const text = el('div', 'rux--inline-notification__text-wrapper');
       text.append(el('div', 'rux--inline-notification__title', `${d?.name ?? 'A driver'} answered Yes on the ${f?.title ?? 'form'}`),
         el('div', 'rux--inline-notification__subtitle', `Signed ${day(s.signed_at)}. Read it before it goes to a school.`));
-      details.append(svgUse('#i-warning--alt--filled', '20', '0 0 32 32', 'rux--inline-notification__icon'), text);
+      details.append(svgUse('#i-warning--alt--filled', '16', '0 0 32 32', 'rux--inline-notification__icon'), text);
       const open = el('a', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm rux--inline-notification__action-button', 'Open the PDF');
       open.href = `documents.html?open=${encodeURIComponent(s.document_id)}`;
       open.target = '_blank';

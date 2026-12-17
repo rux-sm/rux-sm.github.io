@@ -522,7 +522,7 @@
         `${renew.length} ${renew.length === 1 ? 'document' : 'documents'} to renew`),
         el('div', 'rux--inline-notification__subtitle',
           [ended && `${ended} expired`, renew.length - ended && `${renew.length - ended} ending within 30 days`].filter(Boolean).join(', ')));
-      details.append(svgUse('#i-warning--alt--filled', '20', '0 0 32 32', 'rux--inline-notification__icon'), text);
+      details.append(svgUse('#i-warning--alt--filled', '16', '0 0 32 32', 'rux--inline-notification__icon'), text);
       box.appendChild(details);
       warning.appendChild(box);
     }

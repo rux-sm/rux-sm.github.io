@@ -316,10 +316,10 @@
     if (under) words.appendChild(under);
     a.appendChild(words);
     if (end) a.appendChild(end);
-    if (!disabled) a.appendChild(icon(newTab ? '#i-launch' : '#i-chevron--right', 20));
+    if (!disabled) a.appendChild(icon(newTab ? '#i-launch' : '#i-chevron--right', 16));
     return a;
   }
-  const rowIcon = id => { const s = el('span', 'scheduler-driver-row__icon'); s.appendChild(icon(id, 24)); return s; };
+  const rowIcon = id => { const s = el('span', 'scheduler-driver-row__icon'); s.appendChild(icon(id, 16)); return s; };
   const rows = (...children) => { const list = el('div', 'scheduler-driver-rows'); list.append(...children.filter(Boolean)); return list; };
   const section = (title, ...children) => {
     const s = el('section', 'rux--stack-vertical rux--stack-scale-3');
@@ -338,7 +338,7 @@
     a.href = href;
     a.setAttribute('aria-label', label);
     if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
-    a.append(icon(iconId, 20), el('span', null, word));
+    a.append(icon(iconId, 16), el('span', null, word));
     return a;
   };
   const person = (label, name, detail, tel, textTel = tel) => {
@@ -539,7 +539,7 @@
     const box = el('div', 'rux--inline-notification rux--inline-notification--warning scheduler-driver-changed');
     box.setAttribute('role', 'status');
     const details = el('div', 'rux--inline-notification__details');
-    const i = icon('#i-warning--alt--filled', 20); i.setAttribute('class', 'rux--inline-notification__icon');
+    const i = icon('#i-warning--alt--filled', 16); i.setAttribute('class', 'rux--inline-notification__icon');
     const text = el('div', 'rux--inline-notification__text-wrapper');
     text.appendChild(el('div', 'rux--inline-notification__title', w.changedTitle));
     const sub = el('div', 'rux--inline-notification__subtitle');

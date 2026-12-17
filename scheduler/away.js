@@ -86,7 +86,7 @@
     close.type = 'button';
     close.setAttribute('aria-label', 'Close');
     close.setAttribute('data-rux-close', '');
-    close.appendChild(svgUse('#i-close', '20', '0 0 32 32', 'rux--modal-close__icon'));
+    close.appendChild(svgUse('#i-close', '16', '0 0 32 32', 'rux--modal-close__icon'));
     closeWrap.appendChild(close);
     head.append(h, closeWrap);
     const content = el('div', 'rux--modal-content');

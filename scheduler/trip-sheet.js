@@ -91,7 +91,7 @@
     // Route is pressed while the route stands in the rest's place.
     if (action.id === 'route') btn.setAttribute('aria-pressed', String(board.section.startsWith('route:')));
     btn.setAttribute('aria-label', label);
-    btn.append(svgUse(action.icon_for ? action.icon_for(bar) : action.icon, '20', '0 0 32 32'),
+    btn.append(svgUse(action.icon_for ? action.icon_for(bar) : action.icon, '16', '0 0 32 32'),
       el('span', 'scheduler-bar-shortcut__label', action.short));
     return btn;
   }

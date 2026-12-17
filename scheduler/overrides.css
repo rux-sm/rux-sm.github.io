@@ -1181,3 +1181,10 @@ use:is([href="#i-warning--filled"], [href="#i-checkmark--filled"], [href="#i-err
    so they line up from group to group. */
 .scheduler-invoice-copy .rux--structured-list :is(.rux--structured-list-th, .rux--structured-list-td):first-child { inline-size: 9rem; }
 .scheduler-invoice-copy .rux--structured-list :is(.rux--structured-list-th, .rux--structured-list-td):last-child { inline-size: 3rem; }
+
+/* EVERY ICON IS 16PX OFF THE UI SHELL, where a 32-unit drawing lands on whole
+   pixels. Carbon sizes a modal's × at 20px, and places a notification's icon
+   for a 20px one, so each moves 2px to keep its centre. */
+.rux--modal-close__icon { block-size: 1rem; inline-size: 1rem; }
+.rux--inline-notification__icon { margin-block-start: 1rem; }
+.rux--toast-notification__icon { margin-block-start: 1.125rem; }

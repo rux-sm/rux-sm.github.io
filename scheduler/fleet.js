@@ -219,7 +219,7 @@
     if (!name) return el('span', null, '—');
     const box = el('div', 'scheduler-bus-type');
     const icon = Vehicles.iconOf(type);
-    if (icon) box.appendChild(svgUse(icon, '20', '0 0 32 32'));
+    if (icon) box.appendChild(svgUse(icon, '16', '0 0 32 32'));
     box.appendChild(el('span', null, name));
     return box;
   }
@@ -230,7 +230,7 @@
   function equipment(b) {
     const box = el('div', 'scheduler-bus-equipment-marks');
     const mark = (icon, label) => {
-      const svg = svgUse(icon, '20', '0 0 32 32');
+      const svg = svgUse(icon, '16', '0 0 32 32');
       svg.removeAttribute('aria-hidden');
       svg.setAttribute('role', 'img');
       const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');

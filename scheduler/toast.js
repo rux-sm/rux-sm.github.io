@@ -81,7 +81,7 @@
       const box = el('div', spec.cls);
       box.setAttribute('role', 'status');
       const details = el('div', 'rux--inline-notification__details');
-      const icon = svgUse(spec.icon, '20', '0 0 32 32');
+      const icon = svgUse(spec.icon, '16', '0 0 32 32');
       icon.setAttribute('class', 'rux--inline-notification__icon');
       const wrap = el('div', 'rux--inline-notification__text-wrapper');
       wrap.append(
@@ -99,7 +99,7 @@
     box.setAttribute('role', 'status');
     const focus = el('div', 'rux--actionable-notification__focus-wrapper');
     const details = el('div', 'rux--actionable-notification__details');
-    const icon = svgUse(spec.icon, '20', '0 0 32 32');
+    const icon = svgUse(spec.icon, '16', '0 0 32 32');
     icon.setAttribute('class', 'rux--inline-notification__icon');
     const wrap = el('div', 'rux--actionable-notification__text-wrapper');
     const content = el('div', 'rux--actionable-notification__content');
@@ -138,7 +138,7 @@
     const b = el('button', spec.btn);
     b.type = 'button';
     b.setAttribute('aria-label', `Close notification: ${title}`);
-    const svg = svgUse('#i-close', '20', '0 0 32 32');
+    const svg = svgUse('#i-close', '16', '0 0 32 32');
     svg.setAttribute('class', spec.icon);
     b.appendChild(svg);
     b.addEventListener('click', () => toast(null));

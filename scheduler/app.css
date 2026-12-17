@@ -2406,7 +2406,6 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-note-face--sm { inline-size: 1rem; block-size: 1rem; }
 .scheduler-note-face--md { inline-size: 2rem; block-size: 2rem; }
 .scheduler-note-face > svg { inline-size: 1rem; block-size: 1rem; fill: currentColor; }
-.scheduler-note-face--md > svg { inline-size: 1.25rem; block-size: 1.25rem; }
 /* Docked and closed, the two newest updates show, each cut to one line. Open, every update shows whole, in a list that scrolls
    past four rows. Floating, every update shows whole and the card's height
    is the limit. */

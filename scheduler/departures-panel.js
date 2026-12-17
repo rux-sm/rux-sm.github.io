@@ -576,7 +576,7 @@
     const name = el('div', 'scheduler-departures__bus');
     const row = bus.bus ? buses.get(bus.bus.id) ?? bus.bus : null;
     // The vehicle's type's drawing, so a van's block never reads as a coach's.
-    const icon = svgUse((row && window.SchedulerVehicles?.iconOf(row.type)) || '#i-bus', 20);
+    const icon = svgUse((row && window.SchedulerVehicles?.iconOf(row.type)) || '#i-bus', 16);
     name.append(icon, el('strong', null, row ? String(row.number ?? 'Bus') : bus.partner ? bus.partner.name : 'No bus yet'));
     // The first driver's seat, whose envelope a missing fuel card is typed on.
     const lead = bus.crew.find(m => m.seat && (m.seat.role || 'driver') === 'driver');
@@ -640,7 +640,7 @@
     const block = el('section', 'scheduler-departures__block');
     const top = el('div', 'scheduler-departures__top');
     const name = el('div', 'scheduler-departures__bus');
-    name.append(svgUse('#i-bus', 20),
+    name.append(svgUse('#i-bus', 16),
       el('strong', null, page.missing === 1 ? 'One more bus needed' : `${page.missing} more buses needed`));
     top.append(name, tag(`${page.missing} left`, 'rux--tag--gray'));
     block.appendChild(top);

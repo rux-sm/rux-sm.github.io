@@ -23098,7 +23098,7 @@
     const details = el('div', 'rux--inline-notification__details');
     const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     icon.setAttribute('class', 'rux--inline-notification__icon');
-    icon.setAttribute('width', '20'); icon.setAttribute('height', '20');
+    icon.setAttribute('width', '16'); icon.setAttribute('height', '16');
     icon.setAttribute('viewBox', '0 0 32 32'); icon.setAttribute('fill', 'currentColor');
     icon.setAttribute('aria-hidden', 'true');
     const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');

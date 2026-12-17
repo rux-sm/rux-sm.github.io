@@ -103,7 +103,9 @@ The brief, with the link and any note filled in:
     your report instead.
     A rule rux gives you, or a trap that costs you a step, goes into the
     `trips` skill yourself, as its "When rux teaches something new" says,
-    committing that file alone.
+    and a `rules.md` line with `scheduler/chat/office-rules.ts` rebuilt.
+    Run no git add, commit or push: report READY with the files, and the
+    Dev Manager commits them.
     End every turn with the report shape in the `office-manager` skill.
 
 The `background` says the session is one thread handed off by a manager
@@ -121,7 +123,7 @@ holds only the first 400 characters:
     Drafts: each one, its recipient, and that it is not sent.
     Questions:
     1. ...
-    Skill: a line added to the `trips` skill or its `rules.md` and its commit, or the line proposed.
+    Skill: READY — the line added to the `trips` skill or its `rules.md`, and its files; or the line proposed.
 
 `STATE` is one of the board's states after New. A turn with no questions says
 `Questions: none`; the `Skill:` line is there only when there is one.
@@ -186,13 +188,16 @@ Rows stay in the board's order; a Done row stays until it is archived.
   board follows.
 - **A rule rux gives, or a trap that cost a step, is written into the
   `trips` skill by the session that met it,** as that skill's "When rux
-  teaches something new" says, committing that file alone. A rule rux gives
-  the manager is sent to the session it concerns to write. The manager
-  reads the `Skill:` line's commit and sends back a line that restates the
-  skill or misses the reason.
+  teaches something new" says, and the session reports it READY with its
+  files. A rule rux gives the manager is sent to the session it concerns to
+  write. The manager reads the line and sends back one that restates the
+  skill or misses the reason, then sends the files to the Dev Manager, who
+  alone commits and pushes in this checkout, as `AGENTS.md` says, because
+  the sessions share one index and one `main`.
 - **A session not allowed to edit `.claude/` proposes its line instead,**
-  with its section and rux's own words, and the manager writes and commits
-  it, because a session cannot be given what its permissions refuse.
+  with its section and rux's own words, and the manager writes it and sends
+  it to the Dev Manager, because a session cannot be given what its
+  permissions refuse.
 
 ## Follow-ups on quotes
 

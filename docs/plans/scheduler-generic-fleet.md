@@ -35,13 +35,6 @@ None open.
 
 ## Tasks
 
-- [ ] Prove the branch on :8641 in Chrome with live data: the board, the
-  Assign tab's Restroom shortfall, the Fleet page, Settings → Fleet, the
-  quote, route and envelope printouts, and the connector's three tools.
-- [ ] Deploy the edge functions whose words changed: `samsara-share`, `chat`,
-  `trip-file-reader`, and the connector.
-- [ ] On rux's yes once published: tie the office's four types by key in
-  `vehicle-types-v1`, and add Restroom to `requirements-v1`.
 - [ ] The printed quote's seats follow the vehicle's type, not Van or 52.
 - [ ] The board draws each type's own drawing in its numbers' place, the
   first type's included, so a sedan office sees no coach.

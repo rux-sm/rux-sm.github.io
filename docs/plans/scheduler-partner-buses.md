@@ -159,7 +159,7 @@ driver pickers, links and forms as if it were a person.
 - **The leg's itinerary prints for it, headed with the partner's name,** so
   it can be emailed to them as the office does now; it gets no envelope,
   hours-of-service record or driver's link.
-- **Departures lists it by the partner,** with their driver and phone and no
+- **Trip prep lists it by the partner,** with their driver and phone and no
   seat steps.
 - **The week schedule prints it in its partner's row,** and the maintenance
   schedule leaves it out, because the coach never comes to our yard.

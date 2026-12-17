@@ -77,7 +77,7 @@ them and nothing is entered twice.
   shared by every leg now.
 - **Everything that reads a contact reads the list:** the editor, the driver
   card, the envelope and itinerary sheet, which print a route's first two,
-  Departures, the driver's link and the connector.
+  Trip prep, the driver's link and the connector.
 
 ### A cancelled day
 

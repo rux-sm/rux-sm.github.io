@@ -64,7 +64,7 @@ which one it is.
   out from the marks instead of from `active_roles`. The pickers and
   roster read each end's part by `seatRange`, the driver's page lists one
   job with both swaps, `Handoff at Raymondville, 5:50 AM`, and print, the
-  trip sheet, Departures and the trips connector follow.
+  trip sheet, Trip prep and the trips connector follow.
 - **Billing counts reliefs, not ends.** The Billing tab's relief line and the
   quote calculator's Relief drivers count the leg's numbered reliefs, so a
   relief who works both ends is one charge and one pay, and two people are

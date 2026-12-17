@@ -673,7 +673,7 @@ const window = {};
      settings set in the rule files that keep them: the requirement list
      here, the follow-up wait and window in follow-up.js and the billing
      workflow in billing.js. `forms` reads the driver forms too, as
-     Departures does. */
+     Trip prep does. */
   async function readBasics(client, { forms = false } = {}) {
     const unwrap = r => { if (r.error) throw new Error(r.error.message); return r.data ?? []; };
     // The pairs kept apart, where clashes.js is loaded to read them.
@@ -1164,7 +1164,7 @@ const window = {};
 /* ==========================================================================
    checklist.js — WHAT A TRIP STILL NEEDS BEFORE EACH LEG LEAVES
    --------------------------------------------------------------------------
-   The one copy of the checklist's rules, read by the Departures list and
+   The one copy of the checklist's rules, read by the Trip prep list and
    the to-do rules. A leg's list is four groups
    in the order the work happens, and only the items the leg needs:
 
@@ -2322,7 +2322,7 @@ const window = {};
 
   /* A leg's papers, its day-of contacts and its files, as trip-shape.js
      hands them: the trip is read with its legs, `trip_contacts` and its
-     files, as the driver's link, Departures and the board read it. */
+     files, as the driver's link, Trip prep and the board read it. */
   const papersLeg = (trip, leg) => shapeLeg(trip, leg)?.id;
   /* The leg's day-of contacts, or with none whoever booked. */
   const contactsOf = (trip, leg) => {
@@ -2574,7 +2574,7 @@ const window = {};
    --------------------------------------------------------------------------
    The one reading of what a trip collides with, loaded by every page that
    picks a bus or a driver or says a trip is short of one, so a picker, a bar
-   and Departures give one answer. `fitFor` says what stands in each bus's and
+   and Trip prep give one answer. `fitFor` says what stands in each bus's and
    driver's way on one leg, and `driversInTheWay` in each driver's on a whole
    trip; `rankDrivers` puts drivers in the order to ask
    them and `autoPicks` in the order an automatic pick takes them;
@@ -2591,7 +2591,7 @@ const window = {};
    and for a bus a partner covers, the partner set Inactive or a paper it
    must hold that it lacks or that runs out before the leg ends.
    The leg is named by its key, week.js's, or by the old word a page still
-   names it by. The bar, the checklist, Departures and
+   names it by. The bar, the checklist, Trip prep and
    the Trips page all read it, so they cannot disagree. A placeholder raises
    nothing on itself, though it still stands in another trip's way.
 
@@ -3015,7 +3015,7 @@ const window = {};
      No times      a confirmed trip with a leg leaving within a week whose
                    stops have no times in
      Real times    a leg leaving within a week with a time the office only
-                   estimated, until Departures' Not needed dismisses it for
+                   estimated, until Trip prep's Not needed dismisses it for
                    the trip; a time marked an estimate after that asks again
      Clash         a leg leaving within 30 days with something in a bus's or
                    a driver's way, as clashes.js's standing rule says, where
@@ -3065,7 +3065,7 @@ const window = {};
   // early as a clash, since the bars leave them to this list.
   const MISSING_DAYS = 30;
   const MISSING_ITEMS = ['contact', 'itinerary'];
-  // The checklist groups a leaving-soon row reads; the rest is the Departures list's.
+  // The checklist groups a leaving-soon row reads; the rest is the Trip prep list's.
   const SOON_GROUPS = ['Customer', 'Assign'];
 
   // The office's word for a vehicle, `n` of them, read when it is said.
@@ -3095,7 +3095,7 @@ const window = {};
 
   const Week = () => window.SchedulerWeek;
   const legOf = (trip, leg) => Week().legByKey(trip, leg);
-  // The day a leg leaves, as the Departures list reads it.
+  // The day a leg leaves, as the Trip prep list reads it.
   const legDay = (trip, leg) => legOf(trip, leg)?.from ?? null;
   // A split trip's leg in the office's words, by trip-shape.js; any other trip names none.
   const legName = (trip, leg) => (window.SchedulerTripShape.isSplit(trip)
@@ -3892,7 +3892,7 @@ const window = {};
 /* ==========================================================================
    departures.js — WHAT A LEG LEAVING ON A DAY STILL NEEDS
    --------------------------------------------------------------------------
-   The one copy of the Departures panel's rules: which days a day preps for,
+   The one copy of the Trip prep panel's rules: which days a day preps for,
    which legs leave on a day, and for one leg its page, a block for the trip
    and a block for each bus, every status one line. A line is
 
@@ -3931,7 +3931,7 @@ const window = {};
    the drivers and the driver statuses it read, as leg-facts.js takes them.
    A leg is named by its key, week.js's, which is its id. `readDay` and
    `readTrip`, handed a client and leg-facts.js's `readBasics`, read all of
-   that, so Departures and the connector ask the same.
+   that, so Trip prep and the connector ask the same.
    Needs billing.js, follow-up.js, checklist.js, leg-facts.js, trip-shape.js,
    week.js and to-do.js, and for the reads clashes.js.
    ========================================================================== */

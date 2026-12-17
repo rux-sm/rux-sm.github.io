@@ -3052,7 +3052,7 @@
          yard at both ends, each wait and the leg's miles and hours from the
          Route tab. Detailed needs a trip's route, so a blank form is Simple.
          Detailed opens first, since the office opens the form from the
-         trip; a driver's way in, Departures or the driver's line, asks for
+         trip; a driver's way in, Trip prep or the driver's line, asks for
          Simple by name. */
       layouts: [
         { id: 'simple', name: 'Simple' },
@@ -3965,7 +3965,7 @@
     if (!client) return fail('Not connected, so the tick was not saved.');
     const { error } = await client.from(table).update({ [column]: want }).in('id', rows.map(row => row.id));
     if (error) return fail(`The tick did not save. ${error.message}`);
-    // Framed in the board, its Departures ticks the line at once and reads that trip alone.
+    // Framed in the board, its Trip prep ticks the line at once and reads that trip alone.
     try {
       if (window.parent !== window) {
         window.parent.document.dispatchEvent(new window.parent.CustomEvent('scheduler:step-marked',
@@ -3982,7 +3982,7 @@
      nothing, and Print and mark printed
      writes the tick, with the time and whose it was, as the print starts; a
      dialog cancelled after that is put right on the copy's mark in
-     Departures. Rows already marked are not asked about again, and a copy
+     Trip prep. Rows already marked are not asked about again, and a copy
      with nothing to mark prints at once. The question is the one place a
      form is marked, so no bar carries a box for it.
 
@@ -4851,7 +4851,7 @@
     return showBusForm(form);
   }
 
-  /* PRINTED ONCE DRAWN, where the address says `print=1`, as a Departures
+  /* PRINTED ONCE DRAWN, where the address says `print=1`, as a Trip prep
      line's Print asks: once the first copy is on the sheet and its fonts and
      pictures have loaded, it asks and prints as Print does. Only the first
      drawing prints. */

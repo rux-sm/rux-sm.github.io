@@ -2,9 +2,9 @@
    to-do-list.js — THE TO DO LIST, AND THE PANES OF THE BOARD'S THREE LISTS
    --------------------------------------------------------------------------
    The board has three lists, each opening its own pane left of the week:
-   the to do list and Departures from buttons in the toolbar, and Waiting,
+   the to do list and Trip prep from buttons in the toolbar, and Waiting,
    seldom used, from a row of the toolbar's ⋮. This shows and hides the
-   panes, says on each button how many are due, and fills the to do list. Departures is departures-panel.js's and Waiting is waiting-list.js's.
+   panes, says on each button how many are due, and fills the to do list. Trip prep is departures-panel.js's and Waiting is waiting-list.js's.
    A pane stays until its button or its close shuts it, or the board closes
    it for room as the oldest panel open, and brings it back as it was once
    the panel it made room for shuts.
@@ -15,12 +15,12 @@
    done, edited and deleted.
 
    A toolbar heads the list and stays at its top, glass once the rows pass
-   under it, as Departures' does: whose rows are listed, Everyone's, Mine or
+   under it, as Trip prep's does: whose rows are listed, Everyone's, Mine or
    Not taken, in a menu at its start, and Add at its end, which opens an
    empty form at the top of the list, owned by me while Mine is listed.
 
    A row is an item of Design's accordion, one to a row of the list, that
-   opens, as a leg is on Departures. Every row has a number the database
+   opens, as a leg is on Trip prep. Every row has a number the database
    gives it when it is added and it keeps, so a person can say "task 112".
    Closed, a row is two lines, each ended in an ellipsis where it runs long,
    so every closed row stands the same height: its kind in Design's tag, in
@@ -38,12 +38,12 @@
    Only open rows are listed: Done closes a row and Delete closes it with
    the reason Deleted, removing nothing, and either says so in a toast whose
    Undo opens it again. Everyone on the staff sees every row. The count on
-   the to do list is its overdue and today rows; the counts on Departures
+   the to do list is its overdue and today rows; the counts on Trip prep
    and Waiting are the ones departures-panel.js and waiting-list.js give.
 
    A change to a row arrives on the `scheduler-to-do` channel and redraws.
 
-   Needs to-do-rows.js for a row's trip, departures-panel.js for Departures,
+   Needs to-do-rows.js for a row's trip, departures-panel.js for Trip prep,
    waiting-list.js for Waiting,
    /account.js for the client, and Design's accordion.js and menu.js, which
    open a row and its menu.
@@ -303,7 +303,7 @@
   };
 
   /* A row of the list around a one-item accordion, as a leg's is on
-     Departures: the item's heading fills the row, so the whole closed row is
+     Trip prep: the item's heading fills the row, so the whole closed row is
      the press. */
   const rowOf = item => {
     const items = el('ul', 'rux--accordion rux--accordion--end');
@@ -359,7 +359,7 @@
     }
     const what = el('div', 'scheduler-to-do__what', sentence(row.body));
     title.append(context, what);
-    // The whole tile is the press that opens it, as a leg's is on Departures, with no arrow.
+    // The whole tile is the press that opens it, as a leg's is on Trip prep, with no arrow.
     heading.append(title);
 
     const wrapper = el('div', 'rux--accordion__wrapper');
@@ -569,10 +569,10 @@
   error.setAttribute('role', 'alert');
   const list = el('div', 'scheduler-to-do__list');
 
-  /* THE TOOLBAR, the list's first row, Departures' band, which stays at its
+  /* THE TOOLBAR, the list's first row, Trip prep's band, which stays at its
      top as the rows pass under it and turns to the band's glass once they
      do, Design's `frame-sticky`: whose rows are listed, a worded ghost
-     button and Design's small menu of radio items, as Departures' day is,
+     button and Design's small menu of radio items, as Trip prep's day is,
      and Add, a worded ghost button, at its end. */
   const tools = el('div', 'scheduler-pane-tools frame-sticky frame-translucent');
   const whoseButton = el('button', 'rux--btn rux--btn--ghost rux--btn--sm rux--layout--size-sm scheduler-pane-tools__fixed');
@@ -610,7 +610,7 @@
     }));
   }
   drawTools();
-  // A second press shuts the menu, as Departures' day's does.
+  // A second press shuts the menu, as Trip prep's day's does.
   whoseButton.addEventListener('click', () => {
     if (!whoseMenu) return;
     if (window.Rux?.menu?.isOpen?.(whoseMenu)) { window.Rux.menu.close(whoseMenu); return; }
@@ -712,7 +712,7 @@
   list.addEventListener('rux:accordion-closed', e => {
     if (e.target.dataset?.id === openId) openId = null;
   });
-  // A link to a trip, a task's, a Departures row's or line's, by a plain press.
+  // A link to a trip, a task's, a Trip prep row's or line's, by a plain press.
   for (const { pane } of Object.values(LISTS)) pane?.addEventListener('click', e => {
     const a = e.target.closest?.('a[href*="?trip="]');
     if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -729,7 +729,7 @@
      none; opening reads the list again, since a tab left open all morning is
      hours behind, and shutting the to do list shuts its form. A pane the board closed
      for room comes back `returning`, its room already found, as it was left:
-     the to do list on the row that was open and Departures on its leg, each scrolled
+     the to do list on the row that was open and Trip prep on its leg, each scrolled
      where it stood. Opened from its button, a pane starts with every row
      shut. The board, told by `scheduler:to-do-pane`, lays the panes out.
      Nothing keeps whether one was open, so the board always opens on the
@@ -763,7 +763,7 @@
     (LISTS[name].button ?? document.getElementById('scheduler-view-trigger'))?.focus();
   }
   for (const [name, { button, row }] of Object.entries(LISTS)) {
-    // Departures and Waiting are lists only where their files loaded to draw them.
+    // Trip prep and Waiting are lists only where their files loaded to draw them.
     if (name !== 'tasks' && !drawer(name)) continue;
     // A button shows and hides its pane; the ⋮'s row only opens it, the pane's own × shutting it.
     button?.addEventListener('click', () => setPane(name, !shown[name]));

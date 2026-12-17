@@ -1,7 +1,7 @@
 /* ==========================================================================
    departures.js — WHAT A LEG LEAVING ON A DAY STILL NEEDS
    --------------------------------------------------------------------------
-   The one copy of the Departures panel's rules: which days a day preps for,
+   The one copy of the Trip prep panel's rules: which days a day preps for,
    which legs leave on a day, and for one leg its page, a block for the trip
    and a block for each bus, every status one line. A line is
 
@@ -40,7 +40,7 @@
    the drivers and the driver statuses it read, as leg-facts.js takes them.
    A leg is named by its key, week.js's, which is its id. `readDay` and
    `readTrip`, handed a client and leg-facts.js's `readBasics`, read all of
-   that, so Departures and the connector ask the same.
+   that, so Trip prep and the connector ask the same.
    Needs billing.js, follow-up.js, checklist.js, leg-facts.js, trip-shape.js,
    week.js and to-do.js, and for the reads clashes.js.
    ========================================================================== */

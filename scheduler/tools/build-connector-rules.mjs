@@ -2,7 +2,7 @@
 //
 // Joins the Scheduler's rule files into scheduler/connector/rules.ts, so the
 // Claude app's connector answers with the pages' own rules: a draft's fields
-// as draft-fields.js checks them, a trip's gaps as Departures and the to-do
+// as draft-fields.js checks them, a trip's gaps as Trip prep and the to-do
 // list read them, and a phone number as phone.js writes it. It joins phone.js
 // alone into scheduler/quote-request/rules.ts the same way, for the website's
 // quote form, and the quote's lines into scheduler/quickbooks/rules.ts, so an

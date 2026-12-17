@@ -1,7 +1,7 @@
 /* ==========================================================================
    departures-panel.js — DEPARTURES, WHAT THE TRIPS STILL NEED
    --------------------------------------------------------------------------
-   The board's Departures list, in the pane to-do-list.js shows and hides: the
+   The board's Trip prep list, in the pane to-do-list.js shows and hides: the
    legs leaving on the days to prep for, and what each still needs.
 
    A day to prep for holds every leg leaving on it. That is tomorrow, and on a
@@ -48,7 +48,7 @@
    and when a step, a seat or a trip changes, on the `scheduler-departures`
    channel. A read draws again only the legs it changed. A step marked here
    takes its tick at once and reads its trip alone, and the change it sends
-   back on the channel is not read again. The count on the Departures button
+   back on the channel is not read again. The count on the Trip prep button
    is the legs not ready on the days to prep for, said in
    `scheduler:departures-summary`.
 
@@ -1039,7 +1039,7 @@
     listen();
   })();
 
-  /* The count, and `due` for the Departures button: the legs not ready on the days
+  /* The count, and `due` for the Trip prep button: the legs not ready on the days
      to prep for. */
   window.SchedulerDeparturesPanel = { open, close, summary: () => ({ ...ahead, due: ahead.known ? ahead.legs - ahead.ready : 0 }) };
 })();

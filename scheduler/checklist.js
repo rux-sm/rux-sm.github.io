@@ -1,7 +1,7 @@
 /* ==========================================================================
    checklist.js — WHAT A TRIP STILL NEEDS BEFORE EACH LEG LEAVES
    --------------------------------------------------------------------------
-   The one copy of the checklist's rules, read by the Departures list and
+   The one copy of the checklist's rules, read by the Trip prep list and
    the to-do rules. A leg's list is four groups
    in the order the work happens, and only the items the leg needs:
 

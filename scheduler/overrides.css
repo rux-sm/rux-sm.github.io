@@ -1076,7 +1076,7 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    notice is never wider than the column. */
 #scheduler-panel :is(.rux--inline-notification, .rux--actionable-notification) { min-inline-size: 0; }
 
-/* A task and a leg on Departures are each a one-item accordion in a row of
+/* A task and a leg on Trip prep are each a one-item accordion in a row of
    the lists' pane, and the row is the item's box.
    Carbon rules each item off from the next, insets the title 1rem and the
    open content up to a quarter of its width, for reading down a page; here

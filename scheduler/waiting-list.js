@@ -2,7 +2,7 @@
    waiting-list.js — WAITING, THE BOARD'S LIST OF CUSTOMERS TOLD IT WAS FULL
    --------------------------------------------------------------------------
    Fills the Waiting pane, which to-do-list.js shows and hides beside the to do list
-   and Departures. Its rows are `waiting_requests`, which a Claude session
+   and Trip prep. Its rows are `waiting_requests`, which a Claude session
    adds through the connector once a fully booked reply has gone out; waiting.js
    reads them and says, by availability.js's count, which now have their
    buses free, and in what order they get first call.
@@ -173,7 +173,7 @@
     context.append(tag(row), el('span', 'scheduler-to-do__when', `${daysWords(row)}${DOT}${busWords(row)}`));
     const who = [row.customer, row.contact_name].filter((v, i, all) => v && all.indexOf(v) === i).join(DOT);
     title.append(context, el('div', 'scheduler-to-do__what', who));
-    // The whole tile is the press that opens it, as a leg's is on Departures, with no arrow.
+    // The whole tile is the press that opens it, as a leg's is on Trip prep, with no arrow.
     heading.append(title);
 
     const wrapper = el('div', 'rux--accordion__wrapper');

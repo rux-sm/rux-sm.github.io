@@ -24,7 +24,7 @@ parts join it.
 - **The sections after the bars, in order:** the trip's tips, Alerts,
   Updates, a driver's before the trip and on the road, and the route, with
   the phone's half sheet and its card, and the live card and its map; the to do
-  list's rows and the Departures panel;
+  list's rows and the Trip prep panel;
   a bus's row head, its tip and the yard card; the editor's route stops,
   quote lines and billing tiles.
 - **`tools/check-bar.mjs` grows a case for each,** the classes and words
@@ -36,7 +36,7 @@ None open.
 
 ## Tasks
 
-- [ ] Add the section for the task rows and the Departures panel, whose
+- [ ] Add the section for the task rows and the Trip prep panel, whose
       drawing is already in files of their own.
 - [ ] Move the yard card out of `data.js`, and add the section for it and a
       bus's row head and tip, which `bus-head.js` already draws.

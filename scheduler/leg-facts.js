@@ -462,7 +462,7 @@
      settings set in the rule files that keep them: the requirement list
      here, the follow-up wait and window in follow-up.js and the billing
      workflow in billing.js. `forms` reads the driver forms too, as
-     Departures does. */
+     Trip prep does. */
   async function readBasics(client, { forms = false } = {}) {
     const unwrap = r => { if (r.error) throw new Error(r.error.message); return r.data ?? []; };
     // The pairs kept apart, where clashes.js is loaded to read them.

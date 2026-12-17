@@ -9,7 +9,7 @@ type: plan
 The office can rent a vehicle, mostly the van, to a customer who drives it
 themselves. On the trip, that vehicle has a bus of ours and no driver seat,
 so nothing in the Scheduler asks for a driver for it: the board, the
-checklist and to-dos, Departures, the driver reminders, the hours rule,
+checklist and to-dos, Trip prep, the driver reminders, the hours rule,
 availability, Forms and the connector all read it as complete.
 
 ## Decisions
@@ -33,5 +33,5 @@ availability, Forms and the connector all read it as complete.
       so `get_trip`, the drafts' `self_drive` and the invoice's Item reach
       them.
 - [ ] Once published, mark a real van trip self-drive and Save on
-      ruxio.net, and see the board, checklist and Departures ask for no
+      ruxio.net, and see the board, checklist and Trip prep ask for no
       driver.

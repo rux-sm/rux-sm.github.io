@@ -127,7 +127,7 @@ done and leaves Done to them.
 
 Claude sees the rows people and Claude wrote. What the scheduler works out by
 itself, such as a follow-up due or a trip short of a bus, is not a row;
-Claude reads those by the rules the board's Departures panel and the Trips
+Claude reads those by the rules the board's Trip prep panel and the Trips
 page use, and never adds a row for one.
 
 Ask Claude Code to review the inbox and it reads the team's email in Missive,

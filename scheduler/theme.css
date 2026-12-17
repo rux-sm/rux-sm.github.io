@@ -1069,7 +1069,7 @@
    surface's, a bar's marks a small one. A track's and a meter's ends are
    round wherever the theme rounds at all, and square where it is square. */
 :root { --scheduler-meter-radius: clamp(0px, var(--frame-radius-small, 0px) * 1000, 100vmax); }
-/* rux-dark squares this app's pills too: a bar's tags, a carried name, a Departures need and the
+/* rux-dark squares this app's pills too: a bar's tags, a carried name, a Trip prep need and the
    live meters. A dot, a ring and a numbered or counting badge stay round. */
 [data-theme="rux-dark"] :is(.scheduler-bar__tag, .scheduler-carried__name, .scheduler-departures__need, .scheduler-card__live-meter) {
   border-radius: 0;

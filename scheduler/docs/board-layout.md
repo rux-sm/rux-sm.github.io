@@ -143,7 +143,7 @@ A view of one row shows the name alone.
 The rail is 160px, Carbon's spacing 13, and in it each driver is a tile as
 a bus is: a card of the second layer with the bar's corners, 128px wide,
 16px clear of the rail's sides, its band and its foot, as the to do list's and
-Departures' tiles are of theirs. With the rail's week shut the tile is two
+Trip prep's tiles are of theirs. With the rail's week shut the tile is two
 lines, as a bus tile stacks its number over its state: its row is 56px and
 the card Carbon's lg, 48px, from 4px to 52px of the row, holding the name's
 18px line over the status's 16px line, 7px inside it above and below and

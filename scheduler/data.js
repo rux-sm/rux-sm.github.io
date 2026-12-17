@@ -12821,7 +12821,7 @@
     e.stopPropagation();
   }, true);
   availGrid?.addEventListener('click', e => {
-    /* The card's Tell is the board's own address, taken here as a Departures
+    /* The card's Tell is the board's own address, taken here as a Trip prep
        line's is, so the leg opens in place and the card shuts. */
     const tell = e.target.closest('.scheduler-avail__card a[data-tell-leg]');
     if (tell && !document.dispatchEvent(new CustomEvent('scheduler:open-trip', { detail: { href: tell.href }, cancelable: true }))) {
@@ -14150,7 +14150,7 @@
   }
   /* A leg to tell a driver of, as its card offers it: its words, and the
      board's address for the leg with the Contact list's Tell pressed for the
-     driver's seat, as a Departures line asks for it; with no seat found, the
+     driver's seat, as a Trip prep line asks for it; with no seat found, the
      address opens the list. */
   function tellOf(id, a) {
     const seat = (a.trip.trip_assignments || []).filter(as => legKeyOfVehicle(a.trip, as) === a.leg)
@@ -14956,7 +14956,7 @@
   new MutationObserver(syncSelection).observe(gridEl, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
 
   /* ── Beside the week, two at most, the editor among them ───────────────────
-     Every panel has its own place beside the week: the to do list, Departures, Driver
+     Every panel has its own place beside the week: the to do list, Trip prep, Driver
      availability, Forms, the quote calculator and the stored file stand left
      of it, oldest farthest left, and the trip editor right of it. From md up
      nothing is drawn over the week, which would hide the toolbar's controls
@@ -14975,11 +14975,11 @@
      Opening a panel closes what it needs to and shutting one opens nothing,
      with one exception, the errand. A list runs one errand at a time: a form
      or file opened from a list's line takes the place of the one that list
-     opened last, so Departures stays beside the envelope that follows the
+     opened last, so Trip prep stays beside the envelope that follows the
      itinerary. Where that list itself has to close for the errand's room, it
      is put away, not dismissed: once the errand's panel shuts, the list
      comes back in its own place as it was left, where it fits, so a form
-     printed from Departures leaves Departures on the same leg. The next
+     printed from Trip prep leaves Trip prep on the same leg. The next
      errand from the same list carries that on; any other panel asking for
      room first forgets it. A panel closed for room otherwise stays closed,
      its button no longer pressed.
@@ -16276,7 +16276,7 @@
     placeMenu(menu, e, from, opts);
     window.Rux?.menu?.open?.(menu, from ?? null);
   }
-  // The board's panes place their menus the same way, as Departures' day does.
+  // The board's panes place their menus the same way, as Trip prep's day does.
   window.SchedulerMenus = { popAt: popMenuAt };
   /* The placing alone, which a menu that grows after it opens asks for again.
      `matchWidth` gives a list of values at least its trigger's width, as
@@ -16736,7 +16736,7 @@
     }
   }
 
-  /* A NEED THE TRIP GOES WITHOUT, as Departures asks: its itinerary, its
+  /* A NEED THE TRIP GOES WITHOUT, as Trip prep asks: its itinerary, its
      trip contact or the real times, set on the trip's own column or taken
      off it, with the trip's history of it. A trip already so is left. */
   const WAIVERS = { itinerary_not_needed: 'The itinerary', contact_not_needed: 'The trip contact',
@@ -17978,12 +17978,12 @@
 
 
 
-  /* WHAT A STORED ITINERARY MARKS. Opened from a Departures line or the
+  /* WHAT A STORED ITINERARY MARKS. Opened from a Trip prep line or the
      checklist it is the sheet a leg's drivers are handed, so before a print
      the board asks, as the itinerary this app draws asks, and Print and mark
      printed writes
      `itinerary_printed` on every seat of the leg's routes handed that file, which the trip's checklist
-     and Departures read. The toolbar carries no box for it, because the
+     and Trip prep read. The toolbar carries no box for it, because the
      question is the one place it is marked. A file opened any other way
      marks nothing. */
   function itineraryMarkOf(trip, leg, doc) {
@@ -18013,7 +18013,7 @@
   }
   const isMarked = mark => mark.rows.every(seat => seat.itinerary_printed);
 
-  /* A step marked on the board says so to Departures, which ticks its line
+  /* A step marked on the board says so to Trip prep, which ticks its line
      at once and reads that trip alone, rather than waiting for the change to
      come back on its channel and reading every leg. */
   const stepMarked = detail => document.dispatchEvent(new CustomEvent('scheduler:step-marked', { detail }));
@@ -18093,9 +18093,9 @@
   let viewerDocId = null;
   // The download running: its document id, and the controller that stops it.
   let viewerLoading = null;
-  // The seats the itinerary showing is printed for, where a Departures line opened it.
+  // The seats the itinerary showing is printed for, where a Trip prep line opened it.
   let viewerMark = null;
-  // Whether the file on its way prints once it shows, as a Departures line's Print asks.
+  // Whether the file on its way prints once it shows, as a Trip prep line's Print asks.
   let printOnShow = false;
   // The stored file's type, lowercase, so following another trip shows that trip's of the same kind.
   let viewerType = null;
@@ -18569,7 +18569,7 @@
 
   /* `trip` names the file as file-names.js names every file, so a copy saved
      or printed from here is offered under the name, whatever it was stored as.
-     `mark` is the leg's seats an itinerary is printed for, where a Departures
+     `mark` is the leg's seats an itinerary is printed for, where a Trip prep
      line opened it, and `print` starts the print dialog as soon as the file
      shows, where that line's Print asked for it. */
   async function openDocument(doc, opener, trip, mark = null, { print = false } = {}) {
@@ -18654,7 +18654,7 @@
      waits for the dialog to close gives it back at once, and one that does not
      gives it back when the page next has the focus. A form sets the title from
      its own page, print.js, when it prints, and asks first itself. The
-     panel's Print presses it, and a Departures line's Print once the file
+     panel's Print presses it, and a Trip prep line's Print once the file
      shows. */
   async function printShown() {
     printOnShow = false;
@@ -18776,7 +18776,7 @@
       const dest = trip?.destination || 'this trip';
       const asks = async (viewer, what) => !viewer.dirty || ask(`Show ${what} for ${dest}?`, 'What was typed in the panel is not kept.');
       /* Each panel is looked at again after its ask, since a link such as a
-         Departures line's may have opened it on this trip in the meantime,
+         Trip prep line's may have opened it on this trip in the meantime,
          and what the link asked for stays. */
       const forms = viewers.forms;
       const formsAway = () => forms?.el && !forms.el.hidden && forms.trip !== id;
@@ -18847,11 +18847,11 @@
   }
 
   /* One of a trip's forms, on one bus and one driver's seat, as the address a
-     Departures line carries asks for it, or a leg's, as the Route tab's trip
+     Trip prep line carries asks for it, or a leg's, as the Route tab's trip
      sheet asks for its own. It says it came from the trip's
      Forms, so the panel's Back reaches the trip's other forms. The head says
      Form until the form has drawn and names its own copy. `print`, a
-     Departures line's Print, has the form print itself once it is drawn. */
+     Trip prep line's Print, has the form print itself once it is drawn. */
   function openTripForm({ form, layout, trip, leg, assignment, driver, print = false } = {}, opener = null) {
     if (!/^[a-z-]+$/.test(form ?? '')) return;
     const asks = new URLSearchParams({ form });
@@ -18864,7 +18864,7 @@
     openGenerated({ url: `print.html?${asks}`, kind: 'Form', note: '', opener, trip: trip ?? null });
   }
 
-  /* The itinerary a driver is handed, as a Departures line asks for it: the
+  /* The itinerary a driver is handed, as a Trip prep line asks for it: the
      file the customer sent for their bus's route, or with none for its leg,
      which is the sheet the office prints, with the seats handed it to mark.
      A trip that has lost its file since the line was drawn gets the
@@ -18872,7 +18872,7 @@
      word an older link names it by, and none is the first leg; the route by
      the bus, `assignment`, or by `route`, a route on that leg, and with
      neither the leg's first route is read. `print` prints it as soon as it
-     shows, for a Departures line's Print. */
+     shows, for a Trip prep line's Print. */
   function openLegItinerary({ trip: id, leg, route = null, assignment, driver, print = false } = {}, opener = null) {
     // The trip in the editor may be off the week showing.
     const trip = panelIndex.trips.get(id) ?? (id && String(editing?.id) === String(id) ? editing.trip : null);
@@ -20288,7 +20288,7 @@
     window.Rux?.modal?.close?.(contactsModal);
   }
   contactsModal?.addEventListener('rux:modal-closed', () => { contactsOpen = null; });
-  /* `press` presses one button without the window, as a Departures line
+  /* `press` presses one button without the window, as a Trip prep line
      asks: `driver-info`, or a driver's trip_drivers row for their Remind, or
      Tell in its place. With no such button the window opens. */
   function openContactsFrom(bar, slot, press = null) {
@@ -20415,7 +20415,7 @@
     /* WHAT WAS SENT IS MARKED HERE, WHERE IT IS SENT, and only on a yes: a
        text opened is not a text sent, so after Remind and after the driver
        details the board asks, by name. Yes writes the mark, and the database
-       keeps when and whose it was; No writes nothing. Departures reads both
+       keeps when and whose it was; No writes nothing. Trip prep reads both
        marks. Each can be taken back from its own line in the person's row. */
     const firstName = name => String(name || '').trim().split(/\s+/)[0] || 'them';
     const prep = Array.isArray(trip.trip_prep) ? trip.trip_prep[0] ?? null : trip.trip_prep ?? null;
@@ -20597,7 +20597,7 @@
     if (numbers.length > 1) {
       toAll.push({ label: `Text all drivers (${numbers.length})`, run: goTo(`sms:/open?addresses=${numbers.join(',')}`) });
     }
-    /* What a Departures line can press without the window: the driver
+    /* What a Trip prep line can press without the window: the driver
        details, and each driver's Remind or Tell, by their seat. */
     const sends = new Map();
     const letter = driverLetter(trip);
@@ -20647,7 +20647,7 @@
        reminder first to paste. Tell does the same with the changes. */
     const send = (p, it) => { if (p.seat?.id) sends.set(String(p.seat.id), it); hand(p, toRemind, it); };
     for (const p of drivers) {
-      // Departures' Dismiss, which clears the changes with the list shut.
+      // Trip prep's Dismiss, which clears the changes with the list shut.
       if (p.tell?.length && p.seat?.id) sends.set(`dismiss:${p.seat.id}`, { run: () => askDismiss(p, show) });
       if (p.news) {
         const text = linkOf(p).then(p.news);
@@ -21854,7 +21854,7 @@
     'driver_time_off', 'bus_out_of_service', 'settings', 'trip_driver_statuses',
     'trip_documents', 'trip_prep', 'trip_legs', 'trip_routes', 'trip_contacts', 'driver_kept_apart', 'driver_kept_apart_allowed', 'partners', 'partner_drivers'];
 
-  /* The to-do list and Departures hear their changes on this channel too,
+  /* The to-do list and Trip prep hear their changes on this channel too,
      rather than each opening one of its own: every change is handed to them
      as it arrives, and `{ full: true }` says the channel joined again and may
      have missed some. */
@@ -23313,7 +23313,7 @@
 
   /* Shows a trip's week with its bar selected and in view, and opens the
      trip unless `open` is false, as a pick from Search trips asks. A link
-     that names a leg takes that leg's bar, so a pickup's line in Departures
+     that names a leg takes that leg's bar, so a pickup's line in Trip prep
      never opens the drop-off; one that names none takes
      the trip's first bar on the week.
      A bar whole in view is taken where it is, and the week stays put. Any
@@ -23356,8 +23356,8 @@
     if (open && !isEditorBar(bar)) whenSafe(() => openRef(ref));
   }
 
-  /* A LINK TO ONE TRIP, as the address or a row of Departures gives it. A
-     Departures line opens the trip where its step is done: the Contact list,
+  /* A LINK TO ONE TRIP, as the address or a row of Trip prep gives it. A
+     Trip prep line opens the trip where its step is done: the Contact list,
      or a form or the customer's itinerary in the document panel, with the
      trip selected and its editor left shut, or one tab of the editor. A
      step's Print, `print=1`, asks to print that form or itinerary as soon as
@@ -23371,7 +23371,7 @@
       goToTrip(asked.get('trip'), asked.get('date'), { open: false, leg })
         .then(() => { const bar = selectedBar(); if (bar) openContactsFrom(bar, undefined, asked.get('press')); });
     } else if (asked.has('hotel')) {
-      // Departures marks a leg's hotel `booked` or `open`; a bar that already says so is left.
+      // Trip prep marks a leg's hotel `booked` or `open`; a bar that already says so is left.
       const booked = asked.get('hotel') === 'booked';
       goToTrip(asked.get('trip'), asked.get('date'), { open: false, leg })
         .then(() => { const bar = selectedBar(); if (bar && !!bar.dataset.hotelBooked !== booked) markHotel(bar); });

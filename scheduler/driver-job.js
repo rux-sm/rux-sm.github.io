@@ -103,7 +103,7 @@
 
   /* A leg's papers, its day-of contacts and its files, as trip-shape.js
      hands them: the trip is read with its legs, `trip_contacts` and its
-     files, as the driver's link, Departures and the board read it. */
+     files, as the driver's link, Trip prep and the board read it. */
   const papersLeg = (trip, leg) => shapeLeg(trip, leg)?.id;
   /* The leg's day-of contacts, or with none whoever booked. */
   const contactsOf = (trip, leg) => {

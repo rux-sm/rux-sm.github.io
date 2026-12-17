@@ -54,7 +54,7 @@ Customer page, and `scheduler/docs/database-inventory.md`.
       then call `find_documents` through the Scheduler connector with a
       school's name and open the link it answers with.
 - [ ] Check on a real trip in Chrome on :8641, for a customer that asks for
-      a driver form: the Departures line under each driver, and the Printed
+      a driver form: the Trip prep line under each driver, and the Printed
       tick, read back from `trip_drivers.driver_forms_printed`.
 - [ ] List the names on trips still to come that match no customer, and link
       those trips by SQL shown to rux, once each name has its customer.

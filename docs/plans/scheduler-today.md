@@ -27,7 +27,7 @@ the board, the Trips page or the connector's `needs_attention`.
   the module that owns it and shows on that module's own page as well,
   because a fact with two homes drifts.
 - **Five sections, in the order the work bites:**
-  1. **Leaving next,** the page's focal point: the days Departures preps
+  1. **Leaving next,** the page's focal point: the days Trip prep preps
      for, each leg ready or not, then what breaks within a week: Short of
      buses, Clash, Driver declined, Tell the driver, No times, Missing and
      Leaving soon.
@@ -56,7 +56,7 @@ the board, the Trips page or the connector's `needs_attention`.
 - Does the Scheduler open on Today, or stay on the board with Today first
   in the side nav? Staying on the board is the default, since the office
   works there all day.
-- The screen inventory keeps the to do list and Departures the board's alone, and
+- The screen inventory keeps the to do list and Trip prep the board's alone, and
   the board opens with its panes shut. May a row on Today open the board
   with that pane open, by an address such as `./?pane=departures`, or does
   Today only count them and send people to the board?
@@ -86,7 +86,7 @@ the board, the Trips page or the connector's `needs_attention`.
 - [ ] Build `scheduler/today.html` and `scheduler/today.js` from that
   template: the five sections, each read through the modules above.
 - [ ] Give the board an address that opens a pane, if the to do list and
-  Departures question allows it, and correct that row of §2 of the screen
+  Trip prep question allows it, and correct that row of §2 of the screen
   inventory.
 - [ ] Add Today to the side nav of every Scheduler page, where the landing
   question puts it.

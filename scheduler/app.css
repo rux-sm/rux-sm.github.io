@@ -24,7 +24,7 @@
   --scheduler-safe-right: env(safe-area-inset-right, 0px);
 }
 
-/* The roster, the lists' pane, the to do list and Departures, and the Forms and Quote
+/* The roster, the lists' pane, the to do list and Trip prep, and the Forms and Quote
    calculator panels open at Carbon's `sm`, 20rem, since what they hold reads
    the same narrower, and the week keeps the difference: the roster is a table
    edge to edge, a name beside a week of 32px squares. The document viewer
@@ -39,7 +39,7 @@
    others are plain lengths already. */
 @property --scheduler-rail-week-w { syntax: '<length>'; inherits: true; initial-value: 0px; }
 :root {
-  /* The lists' pane, the to do list and Departures, and the Forms and Quote
+  /* The lists' pane, the to do list and Trip prep, and the Forms and Quote
      calculator panels: Carbon's `rux--side-panel--sm`. */
   --scheduler-list-w: 20rem;
   /* The driver rail: its tiles alone, 160px, Carbon's spacing 13, 128px
@@ -3197,7 +3197,7 @@ svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
   flex-direction: column;
   min-block-size: 0;
 }
-/* THE TOOLBAR IS A PANE'S TOOLBAR, as Departures' and the roster's are: the
+/* THE TOOLBAR IS A PANE'S TOOLBAR, as Trip prep's and the roster's are: the
    2rem band on the band's surface, meeting the head with no rule, Design's
    `frame-sticky` named for the frame, so once the page in the frame has
    scrolled it turns to the band's glass, which js/frame-sticky.js reads in a
@@ -3237,7 +3237,7 @@ svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
    row's own buttons butt against one another, each the band's height; a gap
    between the form's put them in a strip of their own inside the row. */
 .scheduler-viewer__toolbar > [data-viewer-form] { flex: none; }
-/* A PICK IS AS WIDE AS WHAT IT NAMES, as Departures' day is, a name too long
+/* A PICK IS AS WIDE AS WHAT IT NAMES, as Trip prep's day is, a name too long
    for the row ending in an ellipsis, and the row's line of text takes the
    room after the picks. */
 .scheduler-viewer__toolbar > [data-viewer-form].scheduler-print__pick { flex: 0 1 auto; min-inline-size: 0; }
@@ -5346,7 +5346,7 @@ svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
    head, and the roster's drivers under its head and its day band. */
 .scheduler-page[data-takeover="roster"] .scheduler-aside,
 .scheduler-page[data-takeover="to-do"] .scheduler-to-do--pane { display: flex; overflow: hidden; }
-/* the to do list and Departures are both the lists' pane to the rules above, which the board
+/* the to do list and Trip prep are both the lists' pane to the rules above, which the board
    names `to-do` whichever is in front, so the one shut stays shut rather than
    standing over the other. */
 .scheduler-page[data-takeover] .scheduler-to-do--pane[hidden] { display: none; }
@@ -7111,12 +7111,12 @@ html[data-scheduler-takeover] {
 .scheduler-suggest__now { color: var(--rux-text-secondary); }
 .scheduler-suggest__error { color: var(--rux-text-error); }
 
-/* ══ the to do list and Departures ══════════════════════════════════════════════
+/* ══ the to do list and Trip prep ══════════════════════════════════════════════
    The pane of each of the board's three lists, beside the week,
    `--scheduler-list-w` wide. to-do-list.js shows it and fills the to do list,
-   departures-panel.js fills Departures and waiting-list.js Waiting. Every row of each
+   departures-panel.js fills Trip prep and waiting-list.js Waiting. Every row of each
    list is a tile, as a bus and a driver are, and what opens in place, a
-   task as a leg on Departures is, is an item of Design's accordion, holding Design's tag,
+   task as a leg on Trip prep is, is an item of Design's accordion, holding Design's tag,
    buttons and menu; a task's form stands in its row. */
 /* The pane is a column that does not scroll: its head keeps its place, and
    the list under it scrolls in what is left. */
@@ -7124,7 +7124,7 @@ html[data-scheduler-takeover] {
 .scheduler-to-do[hidden] { display: none; }
 /* Each body scrolls in what the head leaves. The to do list's and Waiting's
    parts each carry their own inset, the line for what went wrong and the
-   rows 16px, so they stand flush. Departures' is Design's vertical stack, a
+   rows 16px, so they stand flush. Trip prep's is Design's vertical stack, a
    grid, whose 16px gap stands its day headings, which have no inset, under
    the toolbar; a grid shares a tall pane's spare height among its rows, so
    the rows keep their own height and the spare is left under the last. */
@@ -7136,7 +7136,7 @@ html[data-scheduler-takeover] {
   overflow-y: auto;
   overscroll-behavior: none;
 }
-/* Each list's pane, the to do list's, Departures' and Waiting's: a region of the board like the
+/* Each list's pane, the to do list's, Trip prep's and Waiting's: a region of the board like the
    roster, left of the week where data.js orders it among the open panels, on
    the surface the schedule is on, under the roster's own head, a title and
    the close control. It never shrinks, the schedule giving way instead, and
@@ -7161,7 +7161,7 @@ html[data-scheduler-takeover] {
    line unless it may shrink; a closed row's line must end in an ellipsis
    at the panel's edge instead. */
 .scheduler-to-do__list { min-inline-size: 0; }
-/* A list's tiles, and a Departures day's, 8px apart, as two bars stand on
+/* A list's tiles, and a Trip prep day's, 8px apart, as two bars stand on
    the board, and 16px inside the pane, as the trip editor's tiles stand in
    its panel, so a day's heading starts where its tiles do. */
 :is(.scheduler-to-do__rows, .scheduler-departures__legs) { display: flex; flex-direction: column; gap: var(--rux-spacing-03); margin: 0; padding: var(--rux-spacing-05); list-style: none; }
@@ -7202,7 +7202,7 @@ html[data-scheduler-takeover] {
 .scheduler-to-do__when--late { color: var(--rux-text-error); }
 /* A task's or a trip's number, after the day, in the line's quiet colour. */
 .scheduler-to-do__number { flex: none; font-variant-numeric: tabular-nums; }
-/* The owner's face ends the line, as a step's does on Departures. It is
+/* The owner's face ends the line, as a step's does on Trip prep. It is
    1.5rem in the 1.25rem line and overhangs it evenly, so a row with an
    owner stands as tall as one without. */
 .scheduler-to-do__face { flex: none; margin-block: -0.125rem; margin-inline-start: auto; }
@@ -7238,7 +7238,7 @@ html[data-scheduler-takeover] {
   line-height: var(--rux-heading-compact-02-line-height);
   letter-spacing: var(--rux-heading-compact-02-letter-spacing);
 }
-/* A LIST'S TOOLBAR, Departures' and the to do list's: a band 2rem tall, the roster's
+/* A LIST'S TOOLBAR, Trip prep's and the to do list's: a band 2rem tall, the roster's
    Priority row's and the trip editor's tab bar's, on their surface and their
    glass once tiles pass under it; a worded dropdown at its start, 2rem,
    Carbon's sm, and on the to do list a worded button at its end. A button at
@@ -7345,8 +7345,8 @@ html[data-scheduler-takeover] {
 .scheduler-to-do__buttons { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-03); }
 .scheduler-to-do__end { margin-inline-start: auto; }
 
-/* ══ Departures ═══════════════════════════════════════════════════════════
-   The Departures list, drawn by departures-panel.js: the legs leaving on the days
+/* ══ Trip prep ═══════════════════════════════════════════════════════════
+   The Trip prep list, drawn by departures-panel.js: the legs leaving on the days
    to prep for, each a tile that opens, an item of Design's accordion,
    under its day. Closed, a leg is two lines, drawn by the tile's rules
    above; open, it holds a block
@@ -7981,7 +7981,7 @@ tbody > .scheduler-documents-group > th { padding: 0; }
    the rule down each leading edge is what makes the row read as one divided
    thing rather than controls standing in a strip. Framed in the board's panel
    they are guests in a pane's toolbar of Carbon's ghost buttons, which carry
-   no rules, so a pick is a worded button with its chevron, as Departures'
+   no rules, so a pick is a worded button with its chevron, as Trip prep's
    day is, and an action cell is the band's square, as an icon button is. */
 .scheduler-viewer__toolbar > .scheduler-print__cell {
   border-inline-start: 0;

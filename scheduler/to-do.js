@@ -15,7 +15,7 @@
      No times      a confirmed trip with a leg leaving within a week whose
                    stops have no times in
      Real times    a leg leaving within a week with a time the office only
-                   estimated, until Departures' Not needed dismisses it for
+                   estimated, until Trip prep's Not needed dismisses it for
                    the trip; a time marked an estimate after that asks again
      Clash         a leg leaving within 30 days with something in a bus's or
                    a driver's way, as clashes.js's standing rule says, where
@@ -65,7 +65,7 @@
   // early as a clash, since the bars leave them to this list.
   const MISSING_DAYS = 30;
   const MISSING_ITEMS = ['contact', 'itinerary'];
-  // The checklist groups a leaving-soon row reads; the rest is the Departures list's.
+  // The checklist groups a leaving-soon row reads; the rest is the Trip prep list's.
   const SOON_GROUPS = ['Customer', 'Assign'];
 
   // The office's word for a vehicle, `n` of them, read when it is said.
@@ -95,7 +95,7 @@
 
   const Week = () => window.SchedulerWeek;
   const legOf = (trip, leg) => Week().legByKey(trip, leg);
-  // The day a leg leaves, as the Departures list reads it.
+  // The day a leg leaves, as the Trip prep list reads it.
   const legDay = (trip, leg) => legOf(trip, leg)?.from ?? null;
   // A split trip's leg in the office's words, by trip-shape.js; any other trip names none.
   const legName = (trip, leg) => (window.SchedulerTripShape.isSplit(trip)

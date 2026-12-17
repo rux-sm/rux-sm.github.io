@@ -3,7 +3,7 @@
    --------------------------------------------------------------------------
    The one reading of what a trip collides with, loaded by every page that
    picks a bus or a driver or says a trip is short of one, so a picker, a bar
-   and Departures give one answer. `fitFor` says what stands in each bus's and
+   and Trip prep give one answer. `fitFor` says what stands in each bus's and
    driver's way on one leg, and `driversInTheWay` in each driver's on a whole
    trip; `rankDrivers` puts drivers in the order to ask
    them and `autoPicks` in the order an automatic pick takes them;
@@ -20,7 +20,7 @@
    and for a bus a partner covers, the partner set Inactive or a paper it
    must hold that it lacks or that runs out before the leg ends.
    The leg is named by its key, week.js's, or by the old word a page still
-   names it by. The bar, the checklist, Departures and
+   names it by. The bar, the checklist, Trip prep and
    the Trips page all read it, so they cannot disagree. A placeholder raises
    nothing on itself, though it still stands in another trip's way.
 

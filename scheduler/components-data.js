@@ -246,7 +246,7 @@
         { name: 'Either side of the week', note: 'A trip from last week runs off the start and says the day it left, one into next week runs off the end and says the day it is back.', days: 3,
           rows: [row('105', bar(trip({ customer: 'Riverbend Seniors', destination: 'Laredo, TX', buses: [crewed('b105')] }), { fromPrev: true })),
             row('106', bar(trip({ customer: 'Coastal Youth Choir', destination: 'Dallas, TX', buses: [crewed('b106')] }), { start: 1, toNext: true }))] },
-        { name: 'Back at the yard', note: 'A trip whose bus is back gives its colour up and stands a layer above the board, keeps its regular update row, its drivers behind an outline check, and says how it closed where an alert tag would stand: Paid in green once it is paid in full, or the warning while a balance is owed with no PO, then the Incomplete button while close-out still asks anything, which opens Updates at the post-trip entry.', days: 3,
+        { name: 'Back at the yard', note: 'A trip whose bus is back gives its colour up and stands a layer above the board, keeps its regular update row, its drivers each behind a person in outline, and says how it closed where an alert tag would stand: Paid in green once it is paid in full, or the warning while a balance is owed with no PO, then the Incomplete button while close-out still asks anything, which opens Updates at the post-trip entry.', days: 3,
           rows: [row('102', bar(trip({ customer: 'Northside Band', start_date: day(-2), end_date: day(-1), depart: '07:00', back: '17:00', actual_miles: null,
             buses: [{ bus: 'b102', crew: [['d2', 'driver', 'pending-response', { pay: null }]] }] }))),
             row('103', bar(trip({ customer: 'Harbor Tours', start_date: day(-2), end_date: day(-1), depart: '07:00', back: '17:00', quoted_price: 1850, actual_miles: 412,
@@ -273,7 +273,7 @@
     }))));
     const crew = {
       id: 'crew', title: 'The crew',
-      intro: "Each seat in role order, the mark before its name the driver's answer: a person in outline to assign, solid once assigned and not sent, then with a yellow clock awaiting response, a green check confirmed and a red cross declined. A relief's seat says so in a word after the name. Once the bus has left, the answers are spent: a filled person while the trip runs and an outline check once it is back.",
+      intro: "Each seat in role order, the mark before its name the driver's answer: a person in outline to assign, solid once assigned and not sent, then with a yellow clock awaiting response, a green check confirmed and a red cross declined. A relief's seat says so in a word after the name. Once the bus has left, the answers are spent: a filled person while the trip runs and a person in outline once it is back.",
       samples: [
         { name: 'Each status', note: 'Each Carbon status has its own symbol; driver names retain their normal text.', days: 3, rows: statusRows },
         { name: 'Co-driver and relief', note: 'Every seat wears its answer before its name; a relief at either end says relief after it.', days: 3,

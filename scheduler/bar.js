@@ -318,15 +318,15 @@
      person in outline while still to be assigned, solid once assigned, and
      then with the answer in a badge on them, in its status colour; once it
      has left the answers are spent, so a person, filled, while the trip runs
-     and an outline check once it is back, both in the name's ink; a driver
-     who declined stays red throughout. An empty seat is the outline person,
+     and in outline again once it is back, whatever they had answered, both
+     in the name's ink; a driver who declined stays red until then. An empty seat is the outline person,
      and the alert tag says how urgent it is. A relief says so in a word
      after the name. */
   const RELIEF_ROLES = new Set(['relief-start', 'relief-end']);
   const EMPTY_SEAT = { href: '#r-user--pending', box: '0 0 32 32', indicator: null, badge: null };
   const STAGES = {
     out: { glyph: { href: '#i-user--filled', box: '0 0 32 32', indicator: null }, words: 'On the trip' },
-    back: { glyph: { href: '#i-checkmark--outline', box: '0 0 32 32', indicator: null }, words: 'Trip finished' },
+    back: { glyph: { href: '#r-user--pending', box: '0 0 32 32', indicator: null }, words: 'Trip finished' },
   };
   // Where a trip's leg has got to: `back` once the trip is, `out` once its bus has left, else null.
   const stageOf = (trip, leg) => {
@@ -337,7 +337,7 @@
   // A seat's glyph before its name. `crewEl` draws it, and the phone's half sheet its seats.
   function crewGlyph(c, stage) {
     if (c.needed) return EMPTY_SEAT;
-    if (stage && c.status?.value !== 'declined') return STAGES[stage].glyph;
+    if (stage === 'back' || (stage && c.status?.value !== 'declined')) return STAGES[stage].glyph;
     return { ...c.status.seat, box: '0 0 32 32', indicator: null };
   }
   const glyphEl = g => {
@@ -349,8 +349,8 @@
   // A relief's role after its name; a driver's needs no word, and an empty seat's name says it.
   const seatEl = c => (RELIEF_ROLES.has(c.role) && !c.needed ? el('span', 'scheduler-crew__seat', 'relief') : null);
   function crewEl(c, due, stage) {
-    const staged = !c.needed && stage && c.status?.value !== 'declined';
-    const item = el('span', ['scheduler-crew', c.status?.value === 'declined' && 'scheduler-crew--declined',
+    const staged = !c.needed && stage && (stage === 'back' || c.status?.value !== 'declined');
+    const item = el('span', ['scheduler-crew', c.status?.value === 'declined' && stage !== 'back' && 'scheduler-crew--declined',
       c.needed && due && 'scheduler-crew--due'].filter(Boolean).join(' '));
     // A status, not a button: the driver's own card is their tile's in the rail.
     // The person keeps the name's ink; a status colour is the badge's alone.
@@ -380,7 +380,7 @@
   const partnerName = partner => partner?.name || 'A partner';
   // A partner's seat glyph: the company's building, with its answer in a badge until the bus leaves.
   const partnerGlyph = (assign, stage) => ({ box: '0 0 32 32', indicator: null, ...(
-    stage === 'back' ? STAGES.back.glyph : stage ? { href: '#r-company--filled' }
+    stage === 'back' ? { href: '#r-company' } : stage ? { href: '#r-company--filled' }
       : assign.partner_confirmed ? { href: '#r-company--confirmed', badge: 'green' } : { href: '#r-company--waiting', badge: 'yellow' }) });
   const partnerText = (assign, partner) => `Partner ${partnerName(partner)} · ${assign.partner_confirmed ? 'Confirmed' : 'Not confirmed'}`;
   function partnerEl(assign, partner, stage) {

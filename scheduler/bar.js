@@ -146,12 +146,14 @@
      on `data-tone`, `data-words` and `data-count`, which a live warning,
      road-bar.js's, adds to with `alertTo` and leaves again once it has
      gone. A trip with no problem that is still missing its itinerary, its
-     trip contact or a driver further off has the mark quiet: the dashed circle its tip lists them
-     with, in the bar's ink, and how many. */
+     trip contact or a driver further off has the mark quiet: its tip heads
+     them Other needs rather than Alerts, and the mark is the warning
+     circle and how many, since every alert on the bar is a filled
+     round mark. */
   const alertTo = (m, tone, words, count) => {
     m.classList.remove('scheduler-bar__alert--error', 'scheduler-bar__alert--warning', 'scheduler-bar__alert--quiet');
     m.classList.add(`scheduler-bar__alert--${tone}`);
-    m.querySelector('use')?.setAttribute('href', tone === 'quiet' ? '#i-circle-dash' : ALERT_ICON[tone]);
+    m.querySelector('use')?.setAttribute('href', ALERT_ICON[tone === 'quiet' ? 'warning' : tone]);
     m.querySelector('.scheduler-bar__tag-word').textContent = count ? String(count) : '';
     m.setAttribute('aria-label', `${tone === 'quiet' ? 'Other needs' : 'Alerts'}: ${words}`);
   };
@@ -320,7 +322,7 @@
      is where that seat stands: until the bus leaves, the driver's answer, a
      person in outline while still to be assigned, solid once assigned, and
      then with the answer in a badge on them, in its status colour; once it
-     has left the answers are spent, whatever they were: a grey dash while the
+     has left the answers are spent, whatever they were: a grey question mark while the
      trip runs, which road-bar.js turns to the driver's duty where Samsara
      says it, and the person in outline again once it is back. An empty seat is the outline person,
      and the alert tag says how urgent it is. A relief says so in a word

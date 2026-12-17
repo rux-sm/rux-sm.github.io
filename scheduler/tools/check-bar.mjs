@@ -244,7 +244,7 @@ expect('every seat wears its answer before its name, and a relief the word after
     c.children.at(-1).classes().includes('scheduler-crew__seat')]),
   [['driver', '#r-user--confirmed', null, false], ['co-driver', '#r-user--waiting', null, false],
     ['relief-start', '#r-user--confirmed', 'relief', true], ['relief-end', '#r-user--not-sent', 'relief', true]]);
-expect('once the vehicle has left, every driver wears the grey dash until Samsara says their duty, one who had declined too, a relief with its word',
+expect('once the vehicle has left, every driver wears the grey question mark until Samsara says their duty, one who had declined too, a relief with its word',
   [...drawn('crew', 'Under way')[0].querySelectorAll('.scheduler-crew')].map(c => [c.dataset.seat, icon(c), c.querySelector('.scheduler-crew__seat')?.textContent ?? null]),
   [['driver', '#r-duty--none', null], ['co-driver', '#r-duty--none', null], ['relief-end', '#r-duty--none', 'relief']]);
 expect('a vehicle has left from its departure in the office\'s time',

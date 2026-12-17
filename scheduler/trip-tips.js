@@ -622,9 +622,8 @@
       for (const a of [...problems, ...other]) {
         const need = other.includes(a);
         const tone = a.row === 'scheduler-card__error' ? 'error' : 'warning';
-        const row = el('div', need ? 'scheduler-tip__alert scheduler-tip__need'
-          : `scheduler-tip__alert scheduler-tip__lamp scheduler-tip__lamp--${tone}`);
-        row.append(svgUse(need && tone !== 'error' ? '#i-circle-dash' : ALERT_ICON[tone], '16', '0 0 32 32'),
+        const row = el('div', `scheduler-tip__alert scheduler-tip__lamp scheduler-tip__lamp--${tone}${need ? ' scheduler-tip__need' : ''}`);
+        row.append(svgUse(ALERT_ICON[tone], '16', '0 0 32 32'),
           goLink(a.words, a.go, a.spot));
         /* A driver kept apart from one on the trip ends in Allow, which asks
            first, as Assign anyway does, and allows the pair on this trip. */
@@ -669,8 +668,8 @@
     if (needs.length) {
       tip.appendChild(head('Other needs', needs.length));
       for (const a of needs) {
-        const row = el('div', 'scheduler-tip__alert scheduler-tip__need');
-        row.append(svgUse('#i-circle-dash', '16', '0 0 32 32'), goLink(a.words, a.go, a.spot));
+        const row = el('div', 'scheduler-tip__alert scheduler-tip__lamp scheduler-tip__lamp--warning scheduler-tip__need');
+        row.append(svgUse(ALERT_ICON.warning, '16', '0 0 32 32'), goLink(a.words, a.go, a.spot));
         tip.appendChild(row);
       }
     }

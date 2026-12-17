@@ -286,7 +286,7 @@
     }))));
     const crew = {
       id: 'crew', title: 'The crew',
-      intro: "Each seat in role order, the mark before its name the driver's answer: a person in outline to assign, solid once assigned and not sent, then with a yellow clock awaiting response, a green check confirmed and a red cross declined. A relief's seat says so in a word after the name. Once the vehicle has left, the answers are spent: what Samsara has the driver doing, or a grey dash, while the trip runs and a person in outline once it is back.",
+      intro: "Each seat in role order, the mark before its name the driver's answer: a person in outline to assign, solid once assigned and not sent, then with a yellow clock awaiting response, a green check confirmed and a red cross declined. A relief's seat says so in a word after the name. Once the vehicle has left, the answers are spent: what Samsara has the driver doing, or a grey question mark, while the trip runs and a person in outline once it is back.",
       samples: [
         { name: 'Each status', note: 'Each Carbon status has its own symbol; driver names retain their normal text.', days: 3, rows: statusRows },
         { name: 'Co-driver and relief', note: 'Every seat wears its answer before its name; a relief at either end says relief after it.', days: 3,
@@ -298,7 +298,7 @@
         { name: 'A crew that does not fit', note: 'Every name gives way in an ellipsis, so each seat and its mark still show.', days: 3,
           rows: [row('105', bar(trip({ customer: 'Riverbend Seniors', start_date: day(1), end_date: day(1), back: '17:00', buses: [{ bus: 'b105',
             crew: [['d7', 'driver', 'confirmed'], ['d8', 'co-driver', 'pending-response'], ['d6', 'relief-end', 'confirmed']] }] }), { span: 1 }))] },
-        { name: 'Under way', note: 'The vehicle has left the yard: the answers are spent, so each driver is a grey dash until Samsara says what they are doing, one who had declined too.', days: 3,
+        { name: 'Under way', note: 'The vehicle has left the yard: the answers are spent, so each driver is a grey question mark until Samsara says what they are doing, one who had declined too.', days: 3,
           rows: [row('106', bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', buses: [{ bus: 'b106',
             crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'declined'], ['d3', 'relief-end', 'confirmed']] }] })))] },
       ],
@@ -422,7 +422,7 @@
         one('Engine off', 'The vehicle column says Off and how long; the vehicle icon\'s tooltip says Engine off.', live('Harbor Tours', { bus: { engine: 'off', mph: 0, engine_at: new Date(now - 70 * MIN).toISOString(), drivers: [driver('d1', { duty: 'off', wheel: false })] }, next: atStop() })),
         one('Stopped', 'Engine on with a fresh zero-speed reading: the vehicle icon\'s tooltip says Engine on.', live('Harbor Tours', { bus: { engine: 'on', mph: 0 }, next: atStop() })),
         one('Running without a speed reading', 'Engine on without a speed reading: the vehicle icon\'s tooltip says Engine on.', live('Riverbend Seniors', { bus: { engine: 'on', mph: null } })),
-        one('No signal', 'Samsara has not heard from the bus: a grey dash, and No signal in place of the times.', live('Mesa Robotics Club', { bus: { engine: null, mph: null, heading: null, fuel: null, seen: new Date(now - 25 * MIN).toISOString(), drivers: [] } })),
+        one('No signal', 'Samsara has not heard from the bus: a grey question mark, and No signal in place of the times.', live('Mesa Robotics Club', { bus: { engine: null, mph: null, heading: null, fuel: null, seen: new Date(now - 25 * MIN).toISOString(), drivers: [] } })),
         one('Starting', 'Coming on the road, the bar shudders while its engine cranks, once a page load, at Full motion.', live('Lakeview High School'), { replay: true }),
         one('Not rolling', 'Red: the engine still off at the yard from ten minutes before yard-out. A red warning\'s badge blinks for its first minute.', live('Northside Band', {
           yardOut: now + 5 * MIN, bus: { engine: 'off', mph: 0, engine_at: new Date(now - 70 * MIN).toISOString(), lat: yard[0], lng: yard[1], drivers: [] },

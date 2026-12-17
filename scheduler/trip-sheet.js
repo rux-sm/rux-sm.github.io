@@ -298,8 +298,8 @@
     const part = cls => row(cls);
     /* One plain list under one heading: the bar's count heads Alerts, and the
        broader needs follow in the same list, each its own icon: a mistake on
-       the board is the red slashed circle, an alert the amber circle and a
-       need the dashed circle. A trip with needs only is headed Other needs. Each row
+       the board is the red slashed circle, and an alert or a need further
+       off the warning circle. A trip with needs only is headed Other needs. Each row
        says where a press on it goes. */
     const needsLists = new Map();
     if (alerts.length) {
@@ -316,7 +316,7 @@
       if (a.spot) band.dataset.spot = a.spot;
       const need = other.includes(a);
       if (need) band.classList.add('scheduler-card__row--need');
-      band.append(svgUse(a.row === 'scheduler-card__error' ? ALERT_ICON.error : need ? '#i-circle-dash' : ALERT_ICON.warning, '16', '0 0 32 32'),
+      band.append(svgUse(a.row === 'scheduler-card__error' ? ALERT_ICON.error : ALERT_ICON.warning, '16', '0 0 32 32'),
         el('strong', null, a.words));
       if (a.row === 'scheduler-card__asks' && !reminded) {
         reminded = true;

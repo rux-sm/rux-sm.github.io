@@ -186,7 +186,7 @@
      red; a co-driver in another of the buses they ride says it in the
      row's ink. */
   function crewOn(item, bus, d, elsewhere, riding = null) {
-    /* A seat with someone in it wears its duty, or the dash while Samsara
+    /* A seat with someone in it wears its duty, or the question mark while Samsara
        has them signed out; a driver in the wrong bus the person with a red
        !, and one in another of the buses they ride the filled person. */
     const seat = !bus || !item.dataset.driverId ? null

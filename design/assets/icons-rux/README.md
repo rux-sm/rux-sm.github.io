@@ -21,6 +21,8 @@ badge comes or goes: the person from 2 to 22, the building from 4 to 20, and
 the badge a disc of 9 round 23, 21, cut from the figure by a ring of 11. A
 status disc with no figure is two: `--rux-icon-inner` or the background
 colour, then the disc in `--rux-icon-badge` with its symbol cut out of it.
+A duty nobody knows, `duty--none`, cuts Carbon's help question mark out of
+its disc, so it never reads as off duty's pause.
 
 `npm run icons` picks up whatever is here. Nothing checks a drawing against a
 publisher, because there is none — these are ours.

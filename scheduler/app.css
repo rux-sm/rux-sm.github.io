@@ -1797,7 +1797,7 @@ button.scheduler-row-head__num:focus { outline: none; }
 :is(.scheduler-bar__alert, .scheduler-bar__close) > svg { flex: none; inline-size: 16px; block-size: 16px; }
 .scheduler-bar__alert--error > svg,
 .scheduler-bar__cancelled > svg { color: var(--rux-status-red); }
-:is(.scheduler-bar__alert--warning, .scheduler-bar__close[data-tone="warning"]) > svg { color: var(--scheduler-footer-warning); }
+:is(.scheduler-bar__alert--warning, .scheduler-bar__alert--quiet, .scheduler-bar__close[data-tone="warning"]) > svg { color: var(--scheduler-footer-warning); }
 /* A row's words, which the customer row holds in one box that
    runs the trip's length; see the rows' widths below. */
 .scheduler-bar__run { display: flex; gap: inherit; min-inline-size: 0; }
@@ -2555,14 +2555,9 @@ button.scheduler-row-head__num:focus { outline: none; }
    many problems the trip has, the icon alone saying the tone. It stops at
    the end of the trip's first day, however many days the bar runs, so down
    a week the alerts line up; the row itself is not narrowed, so the name
-   still gives way across the whole bar. On a red trip a red icon, and on an
-   amber trip an amber one, would sink into the bar, so there it has a 1px
-   edge of the strong ink. */
-.scheduler-bar--red:not(.scheduler-bar--back, .scheduler-bar--cancelled) .scheduler-bar__alert--error > svg,
-.scheduler-bar--amber:not(.scheduler-bar--back, .scheduler-bar--cancelled) :is(.scheduler-bar__alert--warning, .scheduler-bar__close[data-tone="warning"]) > svg {
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--scheduler-ink-strong);
-}
+   still gives way across the whole bar. It is the same mark on every
+   bar colour, with no edge round it: Carbon's status colours already stand
+   off every bar's fill, a red trip's and an amber trip's too. */
 /* The name and its tags start the row, and the faces and the alert sit at
    its end. */
 .scheduler-bar__dest { justify-content: flex-start; }
@@ -7246,22 +7241,19 @@ html[data-scheduler-takeover] {
 /* A LIST'S TOOLBAR, Departures' and the to do list's: a band 2rem tall, the roster's
    Priority row's and the trip editor's tab bar's, on their surface and their
    glass once tiles pass under it; a worded dropdown at its start, 2rem,
-   Carbon's sm, and a small toggle or a worded button at its end. A button at
+   Carbon's sm, and on the to do list a worded button at its end. A button at
    either end stands flush to the pane's side, as the roster's Sort does, its
-   own inset putting its words 16px in; a toggle, which has none, keeps the
-   list's inset. */
+   own inset putting its words 16px in. */
 .scheduler-pane-tools {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--rux-spacing-03);
   block-size: 2rem;
-  padding-inline: 0 var(--scheduler-list-inset);
   background: var(--scheduler-band-surface);
   --frame-sticky-fill: var(--scheduler-band-surface);
   --frame-translucent-color: var(--scheduler-band-surface);
 }
-.scheduler-pane-tools:has(> .rux--btn:last-child) { padding-inline-end: 0; }
 .scheduler-pane-tools__fixed { flex: none; }
 .scheduler-departures__row { --scheduler-meter-ink: var(--scheduler-head-low); }
 .scheduler-departures__row:has(.scheduler-departures__leg--ready) { --scheduler-meter-ink: var(--scheduler-mark-success); }
@@ -7881,9 +7873,9 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 .scheduler-card__edit-ask { white-space: nowrap; }
 .scheduler-card__edit-actions > .rux--btn { flex: none; inline-size: auto; min-inline-size: 0; max-inline-size: none;  padding-inline: var(--rux-spacing-05); }
 
-/* Each needs row says where a press on it goes at its end, in secondary text, after the day a due reminder names; a need is the neutral
-   dashed circle, so a sign means an alert only. */
-.scheduler-card__needs-list > .scheduler-card__row--need > svg { color: var(--rux-status-gray); }
+/* Each needs row says where a press on it goes at its end, in secondary text, after the day a due reminder names; a need further off
+   wears the warning circle, as the bar's mark for it does. */
+.scheduler-card__needs-list > .scheduler-card__row--need > svg { color: var(--scheduler-footer-warning); }
 .scheduler-card__go { flex: none; margin-inline-start: auto; padding-inline-start: var(--rux-spacing-04); color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-body-compact-01-line-height); }
 .scheduler-card__asks-when + .scheduler-card__go { margin-inline-start: 0; }
 

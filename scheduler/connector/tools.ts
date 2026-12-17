@@ -24,6 +24,7 @@ const Availability = rules.SchedulerAvailability
 const Waiting = rules.SchedulerWaiting
 const Phone = rules.SchedulerPhone
 const Clashes = rules.SchedulerClashes
+const Vehicles = rules.SchedulerVehicles
 
 // Where a draft link points. The scheduler's trip editor reads `?draft=<id>`.
 const SCHEDULER_URL = Deno.env.get('SCHEDULER_URL') ?? 'https://ruxio.net/scheduler/'
@@ -60,7 +61,7 @@ const TRIP_DETAIL = [
   // The leg of a split trip each trip contact is for, null being the drop-off's.
   'trip_contact_1_leg', 'trip_contact_2_leg', 'trip_contact_3_leg',
   'trip_contact_4_leg', 'trip_contact_5_leg',
-  // The trip's legs in date order, each with its days, buses and routes, and
+  // The trip's legs in date order, each with its days, vehicles and routes, and
   // its day-of contacts as a list, each naming the leg it is for, or none.
   TRIP_LEGS, 'trip_contacts(position, leg_id, name, phone)',
   'trip_reqs',
@@ -110,7 +111,7 @@ function dayFrom(day: string, n: number) {
   return d.toISOString().slice(0, 10)
 }
 
-/** A placeholder is not a trip yet, as billing.js reads one. The board asks no bus of it. */
+/** A placeholder is not a trip yet, as billing.js reads one. The board asks no vehicle of it. */
 const isPlaceholder = (trip: Record<string, unknown>): boolean => Billing.placeholder(trip)
 
 /** A leg in words: its old word where it has one, or its place on the trip. */
@@ -118,7 +119,7 @@ const legWords = (l: { leg: string | null; number: number }) => (l.leg ? `the ${
 
 /**
  * A stop dated more than a day outside its leg's days, which is a date typed
- * wrong. One day either side is a real stop: the bus spotted the evening
+ * wrong. One day either side is a real stop: the vehicle spotted the evening
  * before, and the group let off past midnight.
  */
 function stopDateWarnings(
@@ -157,7 +158,7 @@ function toDoWords(r: Row) {
   }
 }
 
-/** A waiting-list row in words: who, their days and buses, the thread, and whether a bus is free for it now. */
+/** A waiting-list row in words: who, their days and vehicles, the thread, and whether a vehicle is free for it now. */
 function waitingWords(w: Row) {
   return {
     id: w.id, customer: w.customer ?? null, contact: w.contact_name, email: w.contact_email ?? null, phone: w.contact_phone ?? null,
@@ -180,7 +181,7 @@ function prepWords(p: Row) {
 /**
  * A time past midnight keeps its day's date on its row. This counts the day
  * by past-midnight.js's rule, as the Route tab does, for each of the leg's
- * routes on its own, since each is its own bus's timeline: down the route's
+ * routes on its own, since each is its own vehicle's timeline: down the route's
  * times in order, one earlier than the one before it is the next day's. On a
  * one-day leg that is every time, and the day the group leaves the route's
  * pickup is the leg's; on a longer leg it is the times from the first dated
@@ -263,7 +264,7 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
     {
       title: 'Get one trip',
       description:
-        'One trip in full, with the buses and drivers on it, its stops, its quote lines, and what it lacks. warnings are each leg\'s gaps as the board\'s Departures panel lists them, such as a bus not assigned, a driver not confirmed or an itinerary missing, each a line, and a stop dated more than a day outside its leg. to_do is what the scheduler\'s to-do rules say of the trip, such as a follow-up due or a driver to tell of a change; neither is a stored row, and each goes once the trip is fixed. A placeholder and a cancelled trip lack nothing. An amber trip_bar_color on a trip not confirmed and with no quote_sent_price or quote_sent_on is a placeholder, not quoted yet, and needs no bus. booking_contact_missive_url, when filled, is the trip\'s email thread in Missive. updates are what has been said about the trip, newest first, as its card lists them. quote_lines are the Billing tab\'s lines, which add up to quoted_price; route_done_at says when the Route tab was marked Done, and quote_sent_price and quote_sent_on what the customer was sent. A stop\'s time past midnight, on a one-day leg or the last day of a longer one, also has depart_prev_on, spot_on or arrive_on, the day it falls on, counted along its own route. documents are the files on its Files tab, newest first, each with its label, such as Itinerary, PO or Contract, the day it was added, its leg, and its route where it is one route\'s. The trip\'s start_date and end_date are its first and last day across its legs. trip_legs are the trip\'s legs, each one time a bus leaves the yard and comes back, with its id, its old word (outbound, return, or null for a leg that has none), its kind (round_trip or one_way), its days, its bus_count and its routes; legs run in date order, and a split is a first leg one way with a later one, the pickup. Each stop and bus names its route_id, and is on the leg whose trip_routes hold it. trip_contacts are the day-of contacts in order, each with the leg_id it is for, or null for the whole trip. A bus a partner covers, another company with its own coach and driver, has partner (its name and phone), partner_price (what the office pays it), partner_confirmed, partner_vehicle (their coach as typed) and partner_driver (one of the partner\'s own, with phone) in place of a bus and drivers; it counts as one of the leg\'s buses assigned, and asks only that the partner confirm and its price be entered. A document\'s leg_id is the leg it is for, on a trip of more than one; a null leg_id is the first leg\'s, and a later leg with no itinerary of its own is handed the first leg\'s. A document\'s route_id, on a leg of more than one route, makes it that route\'s alone, one group\'s own itinerary; each route\'s drivers are handed the newest itinerary naming their route, or with none the newest of their leg\'s naming no route. On a split trip (trip_type dropoff_pickup) each trip_contact_<n>_leg says which day it is for: return is the pickup\'s, and outbound or null the drop-off\'s, which the pickup is handed too while it has none of its own; on any other trip they mean nothing. read_trip_document reads one. Give either a trip id or a trip reference.',
+        'One trip in full, with the vehicles and drivers on it (each vehicle under buses with its number, type, full name such as Coach 218, seats and equipment, everything it has by the office\'s names, Restroom included), its stops, its quote lines, and what it lacks. warnings are each leg\'s gaps as the board\'s Departures panel lists them, such as a vehicle not assigned, a driver not confirmed or an itinerary missing, each a line, and a stop dated more than a day outside its leg. to_do is what the scheduler\'s to-do rules say of the trip, such as a follow-up due or a driver to tell of a change; neither is a stored row, and each goes once the trip is fixed. A placeholder and a cancelled trip lack nothing. An amber trip_bar_color on a trip not confirmed and with no quote_sent_price or quote_sent_on is a placeholder, not quoted yet, and needs no vehicle. booking_contact_missive_url, when filled, is the trip\'s email thread in Missive. updates are what has been said about the trip, newest first, as its card lists them. quote_lines are the Billing tab\'s lines, which add up to quoted_price; route_done_at says when the Route tab was marked Done, and quote_sent_price and quote_sent_on what the customer was sent. A stop\'s time past midnight, on a one-day leg or the last day of a longer one, also has depart_prev_on, spot_on or arrive_on, the day it falls on, counted along its own route. documents are the files on its Files tab, newest first, each with its label, such as Itinerary, PO or Contract, the day it was added, its leg, and its route where it is one route\'s. The trip\'s start_date and end_date are its first and last day across its legs. trip_legs are the trip\'s legs, each one time a vehicle leaves the yard and comes back, with its id, its old word (outbound, return, or null for a leg that has none), its kind (round_trip or one_way), its days, its bus_count and its routes; legs run in date order, and a split is a first leg one way with a later one, the pickup. Each stop and vehicle names its route_id, and is on the leg whose trip_routes hold it. trip_contacts are the day-of contacts in order, each with the leg_id it is for, or null for the whole trip. A vehicle a partner covers, another company with its own coach and driver, has partner (its name and phone), partner_price (what the office pays it), partner_confirmed, partner_vehicle (their coach as typed) and partner_driver (one of the partner\'s own, with phone) in place of a vehicle and drivers; it counts as one of the leg\'s vehicles assigned, and asks only that the partner confirm and its price be entered. A document\'s leg_id is the leg it is for, on a trip of more than one; a null leg_id is the first leg\'s, and a later leg with no itinerary of its own is handed the first leg\'s. A document\'s route_id, on a leg of more than one route, makes it that route\'s alone, one group\'s own itinerary; each route\'s drivers are handed the newest itinerary naming their route, or with none the newest of their leg\'s naming no route. On a split trip (trip_type dropoff_pickup) each trip_contact_<n>_leg says which day it is for: return is the pickup\'s, and outbound or null the drop-off\'s, which the pickup is handed too while it has none of its own; on any other trip they mean nothing. read_trip_document reads one. Give either a trip id or a trip reference.',
       inputSchema: z.object({
         trip_id: z.string().uuid().optional(),
         trip_ref: z.string().max(40).optional(),
@@ -279,24 +280,28 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
       if (!trip) throw new Error('No such trip, or it is not one you can see.')
 
       const rows = orThrow(await supabase.from('trip_assignments')
-        .select('id, position, leg, route_id, active_roles, self_drive, partner_id, buses(number, type, capacity, ada_lift, sleeper), trip_drivers(id, role, relief_number, also_on, pay, instructions, drivers(name, short_name, phone)), partner:partner_id(name, phone), partner_price, partner_confirmed, partner_vehicle, partner_driver:partner_driver_id(name, phone)')
+        .select('id, position, leg, route_id, active_roles, self_drive, partner_id, buses(number, type, capacity, ada_lift, sleeper, equipment), trip_drivers(id, role, relief_number, also_on, pay, instructions, drivers(name, short_name, phone)), partner:partner_id(name, phone), partner_price, partner_confirmed, partner_vehicle, partner_driver:partner_driver_id(name, phone)')
         .eq('trip_id', trip.id).order('leg').order('position'))
       const stops = orThrow(await supabase.from('trip_stops')
         .select('id, leg, route_id, position, type, label, name, address, depart_prev, depart_prev_date, arrive, arrive_date, spot, spot_date, arrive_estimated, depart_prev_estimated, spot_estimated, miles, drive, dwell_status, relief_swaps')
         .eq('trip_id', trip.id).order('leg').order('position'))
-      /* A co-driver who moves between the leg's buses is listed once, on
-         their own bus, with the numbers of the others they ride; their
-         pay is the one pay. A numbered relief is listed once, on the bus
+      /* A co-driver who moves between the leg's vehicles is listed once, on
+         their own vehicle, with the numbers of the others they ride; their
+         pay is the one pay. A numbered relief is listed once, on the vehicle
          their row sits on, with each swap the Route tab marks: where they
-         get off a bus they drove from the yard, and where they get on one
+         get off a vehicle they drove from the yard, and where they get on one
          to drive it back. */
       const busNumber = new Map(rows.map((a: Row) => [String(a.id), a.buses?.number ?? null]))
       const whole = { ...trip, trip_stops: stops, trip_assignments: rows }
+      // The office's needs, which name each vehicle's equipment, read before the vehicles are.
+      const basics = await LegFacts.readBasics(supabase, { forms: true })
       const buses = rows.map(({ id: _id, partner_id: _partner, ...a }: Row) => ({
         ...a,
+        // Each vehicle's type and full name, and everything it has by name, Restroom among them.
+        ...(a.buses ? { buses: { ...a.buses, name: Vehicles.name(a.buses), equipment: LegFacts.equipmentOf(a.buses).map((e: Row) => e.label) } } : {}),
         trip_drivers: (a.trip_drivers ?? []).map(({ id, also_on, relief_number, ...d }: Row) => ({
           ...d,
-          ...(also_on?.length ? { also_rides: also_on.map((x: string) => busNumber.get(String(x)) ?? 'a bus with no number yet') } : {}),
+          ...(also_on?.length ? { also_rides: also_on.map((x: string) => busNumber.get(String(x)) ?? 'a vehicle with no number yet') } : {}),
           ...(d.role === 'relief' ? {
             relief: relief_number,
             swaps: LegFacts.reliefSwapsOf(whole, id).map((x: Row) => ({
@@ -319,7 +324,7 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
         .eq('trip_id', trip.id).neq('kind', 'nothing').order('created_at', { ascending: false }))
 
       // What Departures and the to-do rules say the trip lacks, by the pages' own rules.
-      const prep = await Departures.readTrip(supabase, trip.id, await LegFacts.readBasics(supabase, { forms: true }))
+      const prep = await Departures.readTrip(supabase, trip.id, basics)
       const live = !!prep && !trip.cancelled_at && !isPlaceholder(prep.trip)
       const gaps = live ? prep.pages.flatMap((p: Row) => Departures.gapWords(p).map((w: string) => (p.legName ? `${p.legName}: ${w}` : w))) : []
       const to_do = prep ? ToDo.rows([prep.trip], ToDo.handed(prep.read)).map(toDoWords) : []
@@ -365,7 +370,7 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
     {
       title: 'What needs attention',
       description:
-        'What the scheduler itself says needs doing, by the board\'s own rules. to_do is every row its to-do rules work out from the trips: a follow-up due, a trip short of buses, no times, a clash, a driver who declined or has a change to be told, a leg leaving soon with something open. A bus a partner covers counts as assigned and is named by its partner, asking only that the partner confirm and its price be entered. departures is each day the office preps for, tomorrow and on to the next working day, or the day asked, with every leg leaving that day, whether it is ready, and its gaps as the Departures panel lists them. None of this is a stored row: each goes once its trip is fixed, so never add a task for it. waiting_bus_free is every customer on the waiting list whose days now have their buses free, in first-call order: rux decides whether to offer them the bus. today is the office\'s day.',
+        'What the scheduler itself says needs doing, by the board\'s own rules. to_do is every row its to-do rules work out from the trips: a follow-up due, a trip short of vehicles, no times, a clash, a driver who declined or has a change to be told, a leg leaving soon with something open. A vehicle a partner covers counts as assigned and is named by its partner, asking only that the partner confirm and its price be entered. departures is each day the office preps for, tomorrow and on to the next working day, or the day asked, with every leg leaving that day, whether it is ready, and its gaps as the Departures panel lists them. None of this is a stored row: each goes once its trip is fixed, so never add a task for it. waiting_bus_free is every customer on the waiting list whose days now have their vehicles free, in first-call order: rux decides whether to offer them the vehicle. today is the office\'s day.',
       inputSchema: z.object({
         day: ISO_DATE.optional().describe('List the legs leaving on this day. Left out, the days the office preps for today.'),
       }),
@@ -451,19 +456,19 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
   server.registerTool(
     'find_availability',
     {
-      title: 'Find free buses and drivers',
+      title: 'Find free vehicles and drivers',
       description:
-        'Which buses and drivers are free across a range of days, and every trip with a leg running then, with how many buses it needs and has. A bus is busy on the days its leg takes, or while out of service; a driver is busy on the days of the leg they drive, or on time off; a relief driver drives two hours or less at one end of a leg, so is busy only on the day the bus leaves (relief at start) or is back (relief at end). A bus that leaves the yard the day before its leg, to be at a far pickup by its spot, takes that day too. A bus back at the yard before the office\'s late-return hour (4:00 AM unless the Settings page says otherwise) came back the night before, so its leg does not take the day it is back on, and one back at or after that hour takes that day: a leg\'s takes_to is its last day counted so. back_after_midnight lists, for each route of a leg that took the day before and only reaches the yard on the morning of the first day asked, its buses and drivers with the time, naming the route when the leg has more than one: one that is free that day is not promised a departure before it, and the driver\'s rest is counted from it. A bus that leaves the yard the evening before its leg at or after the office\'s night hour (11:00 PM unless the Settings page says otherwise) left for that leg, so its leg does not take that evening\'s day either: leaves_that_night lists, for each route of a leg that starts the day after the last day asked and leaves the yard on its evening, its buses and drivers with the time, naming the route likewise: one that is free that day is not promised a return after it, and the driver\'s rest is counted to it. Between a drop-off and its pickup the trip holds neither. A trip still short of buses will take free ones: buses_still_needed is how many, and spare_buses is, for each vehicle type, the free ones of it left once those are taken, which is the number that can be promised: a trip short of a bus takes one of its own type, or of any type when it names none, so one type\'s spare never stands in for another\'s, as a van is never a coach. A placeholder (not quoted yet) is listed but asks for no bus. waiting is the customers on the waiting list whose days overlap the range, told those days were fully booked, in first-call order, each with spare and bus_free for its own days: one with bus_free gets first call on that bus, so put it to rux before quoting the day to a new request.',
+        'Which vehicles and drivers are free across a range of days, and every trip with a leg running then, with how many vehicles it needs and has. free_buses lists each free vehicle with its number, type, seats, ada_lift and sleeper, and equipment, everything it has by the office\'s names (Sleeper, ADA lift, Restroom, Wi-Fi and any other); a trip\'s needs are its vehicle type and every vehicle need it asks for, by the same names, so a trip that needs a restroom is offered only a vehicle whose equipment lists one. A vehicle is busy on the days its leg takes, or while out of service; a driver is busy on the days of the leg they drive, or on time off; a relief driver drives two hours or less at one end of a leg, so is busy only on the day the vehicle leaves (relief at start) or is back (relief at end). A vehicle that leaves the yard the day before its leg, to be at a far pickup by its spot, takes that day too. A vehicle back at the yard before the office\'s late-return hour (4:00 AM unless the Settings page says otherwise) came back the night before, so its leg does not take the day it is back on, and one back at or after that hour takes that day: a leg\'s takes_to is its last day counted so. back_after_midnight lists, for each route of a leg that took the day before and only reaches the yard on the morning of the first day asked, its vehicles and drivers with the time, naming the route when the leg has more than one: one that is free that day is not promised a departure before it, and the driver\'s rest is counted from it. A vehicle that leaves the yard the evening before its leg at or after the office\'s night hour (11:00 PM unless the Settings page says otherwise) left for that leg, so its leg does not take that evening\'s day either: leaves_that_night lists, for each route of a leg that starts the day after the last day asked and leaves the yard on its evening, its vehicles and drivers with the time, naming the route likewise: one that is free that day is not promised a return after it, and the driver\'s rest is counted to it. Between a drop-off and its pickup the trip holds neither. A trip still short of vehicles will take free ones: buses_still_needed is how many, and spare_buses is, for each vehicle type, the free ones of it left once those are taken, which is the number that can be promised: a trip short of a vehicle takes one of its own type, or of any type when it names none, so one type\'s spare never stands in for another\'s, as a van is never a coach. A placeholder (not quoted yet) is listed but asks for no vehicle. waiting is the customers on the waiting list whose days overlap the range, told those days were fully booked, in first-call order, each with spare and bus_free for its own days: one with bus_free gets first call on that vehicle, so put it to rux before quoting the day to a new request.',
       inputSchema: z.object({
         from: ISO_DATE,
         to: ISO_DATE.optional().describe('Defaults to the same day as from.'),
-        vehicle_type: z.string().max(20).optional().describe('Only buses of this type, such as Coach or Van.'),
+        vehicle_type: z.string().max(20).optional().describe('Only vehicles of this type, such as Coach or Van.'),
       }),
       annotations: { readOnlyHint: true },
     },
     async ({ from, to, vehicle_type }) => {
       const count = await Availability.read(supabase, { from, to, vehicleType: vehicle_type })
-      // The customers told those days were fully booked, in first-call order, each saying whether its buses are free now.
+      // The customers told those days were fully booked, in first-call order, each saying whether its vehicles are free now.
       const waiting = await Waiting.withSpare(supabase, Waiting.on(await Waiting.readOpen(supabase, FollowUp.today()), count.from, count.to))
       return answer({ ...count, waiting: Waiting.order(waiting).map(waitingWords) })
     },
@@ -494,7 +499,7 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
     'find_documents',
     {
       title: 'Find company documents',
-      description: 'Find the office\'s own paperwork, such as an insurance certificate, the W-9 or a driver\'s background check form, by its kind, the holder named on it, the customer it belongs to, the driver, the partner, a company that covers a bus for the office, its file name or its note. A customer that is part of another, as a school is of its district, finds that customer\'s documents too. Every word has to match. Answers with the current copies only, each with the day it ends and a link to the file that lasts ten minutes. Leave search out to list them all.',
+      description: 'Find the office\'s own paperwork, such as an insurance certificate, the W-9 or a driver\'s background check form, by its kind, the holder named on it, the customer it belongs to, the driver, the partner, a company that covers a vehicle for the office, its file name or its note. A customer that is part of another, as a school is of its district, finds that customer\'s documents too. Every word has to match. Answers with the current copies only, each with the day it ends and a link to the file that lasts ten minutes. Leave search out to list them all.',
       inputSchema: z.object({
         search: z.string().max(80).default(''),
         limit: z.number().int().min(1).max(50).default(10),
@@ -534,16 +539,23 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
     'list_buses',
     {
       title: 'List the fleet',
-      description: 'The active buses, in the board\'s order, each with its number, type, seats, whether it has an ADA lift or a sleeper, its next service and its notes.',
-      inputSchema: z.object({ include_inactive: z.boolean().default(false).describe('Also list the buses that are not active.') }),
+      description: 'The active vehicles, in the board\'s order, each with its number, its type and its full name (such as Coach 218 or Van 12), seats, whether it has an ADA lift or a sleeper, equipment (everything it has, by the office\'s names: Sleeper, ADA lift, Restroom, Wi-Fi and any other), its next service and its notes. The office\'s vehicle types are on the Settings page\'s Fleet tab.',
+      inputSchema: z.object({ include_inactive: z.boolean().default(false).describe('Also list the vehicles that are not active.') }),
       annotations: { readOnlyHint: true },
     },
     async ({ include_inactive }) => {
       let q = supabase.from('buses')
-        .select('id, number, type, capacity, ada_lift, sleeper, status, next_service, notes')
+        .select('id, number, type, capacity, ada_lift, sleeper, equipment, status, next_service, notes')
         .order('sort_order')
       if (!include_inactive) q = q.eq('status', 'active')
-      return answer(orThrow(await q))
+      const [rows, office] = await Promise.all([q, supabase.from('settings').select('key, value').in('key', ['requirements-v1', Vehicles.KEY, Vehicles.WORD_KEY])])
+      const setting = (key: string) => (orThrow(office) as Row[]).find((r: Row) => r.key === key)?.value
+      LegFacts.setRequirementList(setting('requirements-v1'))
+      Vehicles.set(setting(Vehicles.KEY) ?? [])
+      Vehicles.setWord(setting(Vehicles.WORD_KEY))
+      return answer((orThrow(rows) as Row[]).map((b: Row) => ({
+        ...b, name: Vehicles.name(b), equipment: LegFacts.equipmentOf(b).map((e: Row) => e.label),
+      })))
     },
   )
 
@@ -569,7 +581,7 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
   const draftShape = {
     fields: z.record(z.string(), z.unknown())
       .describe(`Only the trip fields you are sure of. Allowed: ${[...DRAFT_FIELDS].join(', ')}. ` +
-        'stops is the places between the pickup and the drop-off, in the order the bus reaches them, ' +
+        'stops is the places between the pickup and the drop-off, in the order the vehicle reaches them, ' +
         'each { name, address, arrive, leave, date, leave_date } with a name or an address, times as HH:MM, ' +
         'and on a leg of more than one day the day it is reached and the day it is left as YYYY-MM-DD; ' +
         'on a round trip the destination is one of them. The editor lays them out on the Route tab, ' +
@@ -731,7 +743,7 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
     {
       title: 'List the to-do rows',
       description:
-        'The rows stored in the office\'s to do list: what a person typed and what a review added, each with its number, which the list shows and people use to name a row ("task 112"), its kind, who it is about, its words and its detail. It does NOT list what the scheduler works out from the trips itself, such as a follow-up due or a trip short of a bus; needs_attention lists those, and get_trip gives one trip\'s. Open rows by default.',
+        'The rows stored in the office\'s to do list: what a person typed and what a review added, each with its number, which the list shows and people use to name a row ("task 112"), its kind, who it is about, its words and its detail. It does NOT list what the scheduler works out from the trips itself, such as a follow-up due or a trip short of a vehicle; needs_attention lists those, and get_trip gives one trip\'s. Open rows by default.',
       inputSchema: z.object({
         include_closed: z.boolean().default(false).describe('Also the rows already ticked or closed.'),
         trip_id: z.string().uuid().optional().describe('Only the rows about this trip.'),
@@ -864,14 +876,14 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
 
   // The waiting list. These three touch `waiting_requests` and nothing else. A row a tool adds is an
   // agent's, which the database stamps as Rux's with the signed-in person beside it.
-  const WAITING_SHOWS = 'It shows in Waiting on the scheduler\'s board, and leads it with Bus free once a bus frees up on its days.'
+  const WAITING_SHOWS = 'It shows in Waiting on the scheduler\'s board, and leads it with Vehicle free once a vehicle frees up on its days.'
 
   server.registerTool(
     'add_to_waiting_list',
     {
       title: 'Add a customer to the waiting list',
       description:
-        'Keep a customer the office told was fully booked, by their days, so when a bus frees up on them the office sees who to reach. Add one only once the fully booked reply has gone out. With a thread_key, a second call for the same thread changes the open row rather than adding a copy, and changes only the parts it gives. A group already waiting, asked for again through someone else such as a reseller, is not added again: change its row with change_waiting. find_availability lists the rows whose days it is asked about, and needs_attention the ones whose buses are free now.',
+        'Keep a customer the office told was fully booked, by their days, so when a vehicle frees up on them the office sees who to reach. Add one only once the fully booked reply has gone out. With a thread_key, a second call for the same thread changes the open row rather than adding a copy, and changes only the parts it gives. A group already waiting, asked for again through someone else such as a reseller, is not added again: change its row with change_waiting. find_availability lists the rows whose days it is asked about, and needs_attention the ones whose vehicles are free now.',
       inputSchema: z.object({
         contact_name: z.string().min(1).max(120).describe('The person who asked.'),
         customer: z.string().min(1).max(120).optional().describe('The school, company or group, as the scheduler names customers, such as "School Name (ECISD)".'),
@@ -880,7 +892,7 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
         first_day: ISO_DATE.describe('The trip\'s first day.'),
         last_day: ISO_DATE.optional().describe('Its last day. Defaults to the first.'),
         bus_count: z.number().int().min(1).max(20).default(1),
-        vehicle_type: z.string().max(40).optional().describe('A type from list_buses, such as Van. Left out, a coach.'),
+        vehicle_type: z.string().max(40).optional().describe('A type from list_buses, such as Van. Left out, the office\'s first type, such as Coach.'),
         passengers: z.number().int().min(1).max(1000).optional(),
         pickup: z.string().max(200).optional().describe('Where they leave from, as a city or a place.'),
         destination: z.string().max(200).optional(),
@@ -922,7 +934,7 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
     {
       title: 'Change a waiting-list row',
       description:
-        'Change an open waiting-list row by its id, from find_availability or needs_attention: its customer, person, email, phone, days, buses, vehicle type, passengers, route, whether it is a third party, its notes or its thread. Only what you give is changed; notes replace the row\'s notes, so give them whole. A request for a group already waiting, coming through someone else such as a reseller, changes that group\'s row rather than adding another.',
+        'Change an open waiting-list row by its id, from find_availability or needs_attention: its customer, person, email, phone, days, vehicles, vehicle type, passengers, route, whether it is a third party, its notes or its thread. Only what you give is changed; notes replace the row\'s notes, so give them whole. A request for a group already waiting, coming through someone else such as a reseller, changes that group\'s row rather than adding another.',
       inputSchema: z.object({
         id: z.string().uuid(),
         customer: z.string().min(1).max(120).nullable().optional(),
@@ -932,7 +944,7 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
         first_day: ISO_DATE.optional(),
         last_day: ISO_DATE.optional(),
         bus_count: z.number().int().min(1).max(20).optional(),
-        vehicle_type: z.string().max(40).nullable().optional().describe('A type from list_buses, or null for a coach.'),
+        vehicle_type: z.string().max(40).nullable().optional().describe('A type from list_buses, or null for the office\'s first type.'),
         passengers: z.number().int().min(1).max(1000).nullable().optional(),
         pickup: z.string().max(200).nullable().optional(),
         destination: z.string().max(200).nullable().optional(),
@@ -961,7 +973,7 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
     {
       title: 'Take a customer off the waiting list',
       description:
-        'Close a waiting-list row by its id, from find_availability or needs_attention, with why: booked, once their trip is entered; contacted, once they were offered the bus and it is up to them; not-needed, once they went elsewhere or no longer need it. A row past its first day leaves the list by itself.',
+        'Close a waiting-list row by its id, from find_availability or needs_attention, with why: booked, once their trip is entered; contacted, once they were offered the vehicle and it is up to them; not-needed, once they went elsewhere or no longer need it. A row past its first day leaves the list by itself.',
       inputSchema: z.object({
         id: z.string().uuid(),
         reason: z.enum(['booked', 'contacted', 'not-needed']),

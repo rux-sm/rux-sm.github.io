@@ -54,6 +54,11 @@ shortcuts the scheduler no longer offers, and nothing reads it.
 
 ## 2. Tables
 
+Every vehicle, a coach, a van or a sedan, is a `buses` row, and the names
+that say bus, `buses`, `bus_id`, `bus_count` and the rest, stay as
+AGENTS.md's Names says, since pages, edge functions and database functions
+read them by name; only the words on screen follow the office's types.
+
 Column lists are complete, apart from `created_at`, for the six tables the
 schedule grid depends on; the rest name the columns that matter to a screen. Enumerations are `check`
 constraints, not types; there are no views.
@@ -238,11 +243,11 @@ own page at `/oauth/consent/`; Supabase hosts none.
 
 **Ten tools read**, each on the tables above: `find_trips`, which also
 matches the booking contact's name and email, and answers how many trips match beside the ones its limit lets through, saying so when it cut the list; `get_trip`, on `trips` with its
-assignments, drivers, a covered bus's partner, price, confirmation, coach and driver, stops and quote lines, the Email thread link, its updates newest first, the passenger count, Quote sent and the three Done marks, the day a one-day leg's time past midnight falls on, `warnings`, each leg's
+assignments, each vehicle with its full name and `equipment`, drivers, a covered vehicle's partner, price, confirmation, coach and driver, stops and quote lines, the Email thread link, its updates newest first, the passenger count, Quote sent and the three Done marks, the day a one-day leg's time past midnight falls on, `warnings`, each leg's
 gaps as the Departures panel's `departures.js` reads them and a stop dated more than a day outside its leg, `to_do`, what `to-do.js` works out for the trip, neither for a placeholder or a cancelled trip, and `documents`, its `trip_documents` rows newest first; `read_trip_document`, which downloads one of those files from the `trip-documents` bucket as the caller and answers each page's text, drawn by `connector/pdf-text.ts` with `unpdf`, listing the pages with none and refusing a file that is not a PDF; `needs_attention`, every row `to-do.js` works out, each leg leaving on the days the office preps for, or a day asked, with its gaps, and the waiting-list rows whose buses are free now; `find_availability`, which
 counts by `scheduler/availability.js`, the count the board's Waiting pane makes too, and answers the waiting-list rows whose days overlap the range, as `scheduler/waiting.js` reads them; it reads the trips with a leg running across a range, each leg on the days it takes by `late-return-v1` as the board counts them, and subtracts the buses and drivers on those legs,
-then `bus_out_of_service` and `driver_time_off`, and lists each running trip
-with the buses it needs and has, and `customer_drives`, how many of them the customer drives, `spare_buses`, for each vehicle type the free ones left once the trips still waiting for one of that type, or of none named, have taken theirs, a placeholder taking none, `back_after_midnight`, for each route of a leg that took the day before and only reaches the yard on the morning of the first day asked, its buses and drivers with the time, and `leaves_that_night`, those of each route of a leg that takes the day after and leaves the yard on the evening of the last day asked, with the time, each route its own bus's timeline; `find_contacts`, `list_buses` and `list_drivers`; `recommend_drivers`, the free drivers for one leg's seat in the order the Assign tab's Assign best takes them, by `scheduler/clashes.js`'s `rankDrivers` and `autoPicks` over what `readNearby` reads, and those it would not pick with what stands in their way, seating nobody; and `find_documents`, which reads the current rows of `company_documents`, keeps those holding every word asked for in their kind, holder, customer, driver, partner, file name or note, or in the name of a customer that is part of theirs, and answers each with the day it ends and a link to its file signed for ten minutes as the person asking.
+then `bus_out_of_service` and `driver_time_off`, and lists `free_buses`, each free vehicle with its type and `equipment`, everything it has by the office's names from `leg-facts.js`'s `equipmentOf`, and each running trip
+with the vehicles it needs and has, its needs its type and every vehicle need it asks for by name, and `customer_drives`, how many of them the customer drives, `spare_buses`, for each vehicle type the free ones left once the trips still waiting for one of that type, or of none named, have taken theirs, a placeholder taking none, `back_after_midnight`, for each route of a leg that took the day before and only reaches the yard on the morning of the first day asked, its buses and drivers with the time, and `leaves_that_night`, those of each route of a leg that takes the day after and leaves the yard on the evening of the last day asked, with the time, each route its own bus's timeline; `find_contacts`; `list_buses`, each vehicle with its type, its full name by `vehicles.js`'s `name`, such as Coach 218, and its `equipment` as `free_buses` gives it; `list_drivers`; `recommend_drivers`, the free drivers for one leg's seat in the order the Assign tab's Assign best takes them, by `scheduler/clashes.js`'s `rankDrivers` and `autoPicks` over what `readNearby` reads, and those it would not pick with what stands in their way, seating nobody; and `find_documents`, which reads the current rows of `company_documents`, keeps those holding every word asked for in their kind, holder, customer, driver, partner, file name or note, or in the name of a customer that is part of theirs, and answers each with the day it ends and a link to its file signed for ten minutes as the person asking.
 
 The fields a draft may fill are mostly `trips` columns, but the route's four
 are the Route tab's own names, because the tab writes `trip_stops` rather than
@@ -394,7 +399,7 @@ the map starts, between two legs the same for the next, and after the last, or o
 that it has ended; a leg's yard-out and yard-back are read as `samsara-miles` reads them, in
 `miles.ts`, that function's handler as `scheduler/tools/build-samsara-share.mjs` copies it. While a
 leg is out, to an hour after its yard-back, it answers each of the company's buses on it with
-Samsara's live sharing link of the bus's vehicle, named for the bus and ending when the leg's
+Samsara's live sharing link of the vehicle, named for it by type and number, as Coach 218, and ending when the leg's
 showing does, a week on at most. A link is made on the first visit and kept in
 `trip_tracking_shares`, so a later visit gets the same one; a kept link whose bus is no longer on
 the leg, or whose trip is cancelled, is ended in Samsara and forgotten. It finds a vehicle with the

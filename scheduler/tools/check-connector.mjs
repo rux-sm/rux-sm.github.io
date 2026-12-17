@@ -143,7 +143,7 @@ let officeNow = '';
 try { officeNow = readFileSync(join(SCHEDULER, 'chat', 'office-rules.ts'), 'utf8'); } catch { /* said below */ }
 if (officeNow !== officeRules()) fail('scheduler/chat/office-rules.ts is not the trips skill\'s rules.md as it is; run npm run build');
 const wanted = { SchedulerPhone: ['format', 'problem'], SchedulerDraftFields: ['FIELDS', 'problems'], SchedulerBilling: ['placeholder'], SchedulerFollowUp: ['today'],
-  SchedulerLegFacts: ['readBasics'], SchedulerToDo: ['read', 'rows', 'handed', 'KINDS'], SchedulerDepartures: ['readDay', 'readTrip', 'gapWords', 'prepDays'] };
+  SchedulerLegFacts: ['readBasics', 'equipmentOf', 'setRequirementList'], SchedulerVehicles: ['name', 'set', 'setWord', 'KEY', 'WORD_KEY'], SchedulerToDo: ['read', 'rows', 'handed', 'KINDS'], SchedulerDepartures: ['readDay', 'readTrip', 'gapWords', 'prepDays'] };
 const rulesDir = mkdtempSync(join(tmpdir(), 'check-connector-rules-'));
 try {
   const out = join(rulesDir, 'rules.mjs');

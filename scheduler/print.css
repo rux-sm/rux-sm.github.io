@@ -1905,8 +1905,10 @@ html:not([data-rux-standalone]) .scheduler-print__grid {
   line-height: 10.5pt;
 }
 
+/* 3pt between policies leaves the sheet a line of room above the lines to
+   sign, so a policy that words one line longer stays on one page. */
 .scheduler-customer-quote__policy {
-  margin: 0 0 4pt;
+  margin: 0 0 3pt;
 }
 
 /* A policy's name is bold and nothing more, as every heading on the set

@@ -85,9 +85,8 @@ The bar is always these four lines on a full board. A phone's bar is lines 1, 3 
 | 3 | The times, out and back, `5:56 AM – 7:19 PM`, Carbon's label-01, 12px regular; a time not set is a dimmed `--:--` in its place, both on a leg with neither; a live bar's are amber when the bus is late back, or No signal and how long |
 | 4 | The drivers, and at the end of the first day Updates: the chat glyph with the newest update's age after it, the glyph alone with none, a mark that opens Updates, on a cancelled trip too. The line always starts with a 16px icon: the driver's answer until the bus leaves, a filled person while the trip runs, an outline check once it is back, a person for an empty seat; a relief's person carries the swap arrows while the trip runs. On a phone Updates follows the names. The drivers give way to it |
 
-A mark, what opens a tip, is an 18px box, its glyph 4px in: at least 48px wide
-with a count or an age after the glyph, so the alert's glyph and Updates'
-stand in one column, and as wide as its glyph without one. It has no fill at
+A mark, what opens a tip, is an 18px box as wide as what it says, its glyph
+4px in, so the alert's count and Updates' age end at the same place. It has no fill at
 rest, and a pill of the bar's strong ink at 8% under the pointer or on
 keyboard focus, 14% while its tip is open or under a press. On a phone it is
 as wide as what it says.

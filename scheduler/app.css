@@ -1752,9 +1752,9 @@ button.scheduler-row-head__num:focus { outline: none; }
    4px after it in a Carbon tag's regular label-01, with nothing behind them
    at rest, and under the pointer, on keyboard focus and while its tip is
    open a pill of the trip's strong ink, the strengths of Design's
-   translucent layer: 8%, and 14% when open or pressed. They are one width,
-   so the glyph at the destination row's end and the one at the drivers
-   row's stand in one column, and a longer age grows its own. */
+   translucent layer: 8%, and 14% when open or pressed. Each is as wide as
+   what it says, so a count, an age or a glyph alone ends at the same place
+   at its row's end. */
 .scheduler-bar [data-card-opener] {
   --scheduler-mark-fill: color-mix(in srgb, var(--scheduler-ink-strong) 8%, transparent);
   display: inline-flex;
@@ -1763,7 +1763,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   align-items: center;
   justify-content: flex-start;
   box-sizing: border-box;
-  min-inline-size: var(--rux-spacing-09);
+  min-inline-size: 0;
   block-size: var(--scheduler-row-h);
   border-radius: 1rem;
   overflow: visible;
@@ -1777,9 +1777,6 @@ button.scheduler-row-head__num:focus { outline: none; }
   transition: background-color 70ms cubic-bezier(0.2, 0, 0.38, 0.9);
   position: relative;
 }
-/* A mark of a glyph alone, Updates' with no update and close-out's, is as
-   wide as its glyph, so it stands at the row's end. */
-.scheduler-bar [data-card-opener]:where(:not(:has(> .scheduler-bar__tag-word))) { min-inline-size: 0; }
 /* A mark takes a press on its row's 18px and 4px past either side, where no
    other mark stands, and never into the rows above and below. */
 .scheduler-bar [data-card-opener]::after {
@@ -4852,9 +4849,6 @@ button.scheduler-row-head__num:focus { outline: none; }
 /* So its alert follows the name and tags there, where the first day shows it,
    rather than standing at the trip's far end. */
 .scheduler-page[data-board="compact"] .scheduler-bar__dest > .scheduler-bar__end { margin-inline-start: 0; }
-/* Its marks take no press of their own, so each is as wide as what it says,
-   and the name or the crew beside it keeps the room. */
-.scheduler-page[data-board="compact"] .scheduler-bar [data-card-opener] { min-inline-size: 0; }
 /* A BUS'S SHEET, data.js's, across the foot of the screen as a trip's card
    is: at most 60% of the screen and scrolling inside, over the home bar's
    inset, on the page's raised surface. It holds a copy of the bus number's

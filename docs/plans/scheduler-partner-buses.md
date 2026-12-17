@@ -197,10 +197,6 @@ None open.
 
 ## Tasks
 
-- [ ] Once no page reads them, write the SQL that drops
-      `partners.contact_name` and `trip_assignments.partner_driver_name` and
-      `partner_driver_phone` with their place in the partner fields check;
-      show it to rux and apply it on a yes.
 - [ ] Give trip 100783's outsourced bus to its partner, confirmed at its
       price, once rux has the partner's company name, and trip 100662's two
       outsourced buses once rux says who covers them.

@@ -102,7 +102,7 @@
     },
     partner: {
       word: 'Partner', page: 'partners.html',
-      words: { name: 'Name', phone: 'Phone', email: 'Email', contact_name: 'Dispatch contact', usdot_number: 'USDOT number', status: 'Status', notes: 'Notes',
+      words: { name: 'Name', phone: 'Phone', email: 'Email', usdot_number: 'USDOT number', status: 'Status', notes: 'Notes',
         main_contact_id: 'Main contact', drivers: 'Drivers' },
     },
   };

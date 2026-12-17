@@ -205,6 +205,11 @@ export const ICONS = {
   'user': { material: 'person', rux: null },
   'user--filled': { material: 'person-fill', rux: null },
   'user--relief': { material: null, rux: 'user--relief' },  // A driver on for part of a trip: a person with the swap arrows.
+  'user--not-sent': { material: null, rux: 'user--not-sent' },  // A driver not yet sent their trip: the person alone, where its badged twins draw them.
+  'user--waiting': { material: null, rux: 'user--waiting' },  // A driver whose answer is waited on: the person with a clock in a badge.
+  'user--confirmed': { material: null, rux: 'user--confirmed' },  // A driver who said yes: the person with a check in a badge.
+  'user--declined': { material: null, rux: 'user--declined' },  // A driver who said no: the person with a cross in a badge.
+  'user--unassigned': { material: null, rux: 'user--unassigned' },  // A seat with no driver: the person with a plus in a badge.
   'user--avatar': { material: 'account_circle', rux: null },
   'user--multiple': { material: 'groups', rux: null },
   'view': { material: 'visibility', rux: null },

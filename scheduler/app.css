@@ -2761,6 +2761,11 @@ button.scheduler-row-head__num:focus { outline: none; }
   inline-size: var(--scheduler-mark-glyph);
   block-size: var(--scheduler-mark-glyph);
 }
+/* The badge on a driver's mark, in the status colour of their answer, on a
+   trip bar and on a phone's sheet. */
+svg[data-badge="blue"] { --rux-icon-badge: var(--rux-status-blue); }
+svg[data-badge="green"] { --rux-icon-badge: var(--rux-status-green); }
+svg[data-badge="red"] { --rux-icon-badge: var(--rux-status-red); }
 /* A seat still to fill: a dashed empty ring, Carbon's circle dash, the size
    of the filled circle a driver not yet sent wears, so only the dashes differ. */
 .scheduler-crew__dot { inline-size: 13px; block-size: 13px; border-radius: 50%; background: currentColor; }

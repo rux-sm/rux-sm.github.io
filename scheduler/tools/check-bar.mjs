@@ -234,19 +234,19 @@ console.log('\n  The crew');
 // The href of the symbol a mark draws: its svg's one <use>.
 const useOf = m => m ? [...m.walk()].find(n => n.tagName === 'USE')?.getAttribute('href') ?? null : null;
 const icon = c => useOf(c.querySelector('.scheduler-crew__mark'));
-expect('each driver state uses its Carbon icon and tone',
-  drawn('crew', 'Each status').map(b => { const c = b.querySelector('.scheduler-crew'); return [c.querySelector('.scheduler-crew__mark').classes().find(x => /--(off|error|major|warning|normal|success)$/.test(x))?.split('--')[1], icon(c), c.classList.contains('scheduler-crew--declined')]; }),
-  [['off', '#i-circle-dash', false], ['warning', '#i-warning--filled', false], ['normal', '#i-in-progress', false],
-    ['success', '#i-checkmark--filled', false], ['success', '#i-checkmark--filled', false], ['error', '#i-error--filled', true]]);
+expect('each driver state is the person with its answer in a badge',
+  drawn('crew', 'Each status').map(b => { const c = b.querySelector('.scheduler-crew'); return [icon(c), c.querySelector('.scheduler-crew__mark svg').dataset.badge ?? null, c.classList.contains('scheduler-crew--declined')]; }),
+  [['#r-user--not-sent', null, false], ['#r-user--waiting', null, false], ['#r-user--waiting', 'blue', false],
+    ['#r-user--confirmed', 'green', false], ['#r-user--confirmed', 'green', false], ['#r-user--declined', 'red', true]]);
 const [relief] = drawn('crew', 'Co-driver and relief');
 expect('every seat wears its answer before its name, and a relief the swap arrow after it',
   [...relief.querySelectorAll('.scheduler-crew')].map(c => [c.dataset.seat, icon(c), useOf(c.querySelector('.scheduler-crew__seat')),
     c.children.at(-1).classes().includes('scheduler-crew__seat')]),
-  [['driver', '#i-checkmark--filled', null, false], ['co-driver', '#i-in-progress', null, false],
-    ['relief-start', '#i-checkmark--filled', '#i-arrows--horizontal', true], ['relief-end', '#i-circle-dash', '#i-arrows--horizontal', true]]);
+  [['driver', '#r-user--confirmed', null, false], ['co-driver', '#r-user--waiting', null, false],
+    ['relief-start', '#r-user--confirmed', '#i-arrows--horizontal', true], ['relief-end', '#r-user--not-sent', '#i-arrows--horizontal', true]]);
 expect('once the bus has left, every driver wears the filled person but one who declined, and a relief the person with the swap arrows',
   [...drawn('crew', 'Under way')[0].querySelectorAll('.scheduler-crew')].map(c => [c.dataset.seat, icon(c), useOf(c.querySelector('.scheduler-crew__seat'))]),
-  [['driver', '#i-user--filled', null], ['co-driver', '#i-error--filled', null], ['relief-end', '#r-user--relief', null]]);
+  [['driver', '#i-user--filled', null], ['co-driver', '#r-user--declined', null], ['relief-end', '#r-user--relief', null]]);
 expect('a bus has left from its departure in the office\'s time',
   [Bar.hasLeft({ from: '2026-10-27', to: '2026-10-27', depart: '07:30' }), Bar.hasLeft({ from: '2026-10-27', to: '2026-10-27', depart: '13:00' })], [true, false]);
 expect('an empty seat is in the error colour only while the leg is due',
@@ -261,11 +261,11 @@ expect('staffing warning includes day fourteen, excludes day fifteen and ended l
     return Bar.staffingDue({from:date,to:date}, now);
   }), [true,true,false,false]);
 const emptyDriver = {needed:true,role:'driver',label:'Driver'};
-expect('an empty seat shows a person in the error colour, not the alert badge\'s mark, only when due',
-  [true,false].map(due => { const c = Bar.crewEl(emptyDriver,due,null); return [icon(c), !!c.querySelector('.scheduler-crew__mark')?.classes().includes('scheduler-crew__mark--error')]; }),
-  [['#i-user',true],['#i-user',false]]);
+expect('an empty seat shows the person with a plus, its badge in the error colour only when due',
+  [true,false].map(due => { const c = Bar.crewEl(emptyDriver,due,null); return [icon(c), c.querySelector('.scheduler-crew__mark svg').dataset.badge ?? null]; }),
+  [['#r-user--unassigned','red'],['#r-user--unassigned',null]]);
 const declinedDriver = {role:'driver',label:'Driver',who:{name:'Alex'},status:window.SchedulerLegFacts.DRIVER_STATUSES.find(s=>s.value==='declined')};
-expect('a recorded return cannot erase a decline', icon(Bar.crewEl(declinedDriver,true,'back')), '#i-error--filled');
+expect('a recorded return cannot erase a decline', icon(Bar.crewEl(declinedDriver,true,'back')), '#r-user--declined');
 
 console.log('\n  Alerts');
 const alerts = ['A hotel to book', 'No one to call on the day', 'More passengers than seats', 'A driver said no', 'A driver to tell',
@@ -591,7 +591,7 @@ expect('the board and components pages embed every duty drawing they render',
   }), [[], []]);
 
 console.log('\n  Icons and pills');
-expect('every status icon has a labeled specimen', window.SchedulerLegFacts.DRIVER_STATUSES.map(({ label, icon: href }) =>
+expect('every status icon has a labeled specimen', window.SchedulerLegFacts.DRIVER_STATUSES.map(({ label, seat: { href } }) =>
   drawn('icons', `${label} icon`).some(b => has(b, `.scheduler-crew use[href="${href}"]`))),
   window.SchedulerLegFacts.DRIVER_STATUSES.map(() => true));
 expect('every state the bus icon says has a specimen',

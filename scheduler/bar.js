@@ -315,18 +315,18 @@
   /* THE CREW LINE, one meaning to a place, and it always starts with an icon,
      so names line up down the board and none looks unfinished. Before a name
      is where that seat stands: until the bus leaves, the driver's answer,
-     Carbon's status icon in its indicator's colour, a relief's too, the
-     office's to send and chase; once it has left the answers are spent, so a
+     a relief's too, the office's to send and chase, as the person with the
+     answer in a badge on them, in its status colour; once it has left the answers are spent, so a
      person, filled, while the trip runs and an outline check once it is back,
      both in the name's ink; a driver who declined stays red throughout. An
-     empty seat is a person, in the name's ink while it is far off and in the
-     error colour inside fourteen days of departure, when it also turns the
+     empty seat is the person with a plus, its badge in the name's ink while
+     it is far off and in the error colour inside fourteen days of departure, when it also turns the
      alert red, so a bus with nobody to drive it is found at a glance. A
      relief's person carries the swap arrows while the trip runs, and where
      the place before the name says something else the arrow follows it. */
   const RELIEF_ROLES = new Set(['relief-start', 'relief-end']);
-  const EMPTY_SEAT = { href: '#i-user', box: '0 0 16 16', indicator: null };
-  const DUE_SEAT = { ...EMPTY_SEAT, indicator: 'rux--icon-indicator--failed' };
+  const EMPTY_SEAT = { href: '#r-user--unassigned', box: '0 0 32 32', indicator: null, badge: null };
+  const DUE_SEAT = { ...EMPTY_SEAT, badge: 'red' };
   const RELIEF_SEAT = { href: '#i-arrows--horizontal', box: '0 0 32 32', indicator: null };
   const RELIEF_OUT = { href: '#r-user--relief', box: '0 0 32 32', indicator: null };
   const STAGES = {
@@ -343,13 +343,14 @@
   function crewGlyph(c, due, stage) {
     if (c.needed) return due ? DUE_SEAT : EMPTY_SEAT;
     if (stage && c.status?.value !== 'declined') return stage === 'out' && RELIEF_ROLES.has(c.role) ? RELIEF_OUT : STAGES[stage].glyph;
-    return { href: c.status.icon, box: '0 0 32 32', indicator: c.status.indicator };
+    return { ...c.status.seat, box: '0 0 32 32', indicator: null };
   }
   // A seat's role glyph after its name: the swap arrow for a relief whose mark does not say so, none for a driver.
   const seatGlyph = (c, due, stage) => (RELIEF_ROLES.has(c.role) && crewGlyph(c, due, stage) !== RELIEF_OUT ? RELIEF_SEAT : null);
   const glyphEl = g => {
     const svg = svgUse(g.href, '16', g.box);
     if (g.indicator) svg.setAttribute('class', g.indicator);
+    if (g.badge) svg.dataset.badge = g.badge;
     return svg;
   };
   // The role glyph drawn, named for a screen reader and the pointer.
@@ -365,12 +366,11 @@
   }
   function crewEl(c, due, stage) {
     const staged = !c.needed && stage && c.status?.value !== 'declined';
-    const tone = c.needed ? (due ? 'error' : null) : staged ? null : c.status.tone;
     const item = el('span', ['scheduler-crew', c.status?.value === 'declined' && 'scheduler-crew--declined',
       c.needed && due && 'scheduler-crew--due'].filter(Boolean).join(' '));
     // A status, not a button: the driver's own card is their tile's in the rail.
-    const mark = el('span', ['scheduler-crew__mark', tone && `scheduler-crew__mark--${tone}`,
-      c.needed && 'scheduler-crew__mark--empty'].filter(Boolean).join(' '));
+    // The person keeps the name's ink; a status colour is the badge's alone.
+    const mark = el('span', c.needed ? 'scheduler-crew__mark scheduler-crew__mark--empty' : 'scheduler-crew__mark');
     if (!c.needed) {
       mark.setAttribute('role', 'img');
       mark.setAttribute('aria-label', staged ? [c.label, c.who ? (c.who.name || c.who.short_name) : 'Unknown driver', STAGES[stage].words].join(' · ') : crewText(c));

@@ -76,6 +76,7 @@ section it belongs to; when one turns out wrong, the line is replaced.
 ## Customers and confirmation
 
 - A trip is confirmed by a signed contract, a PO, a payment, or rux's approval on its Billing tab to run before it is paid, Pay after the trip or Billed to a third party with who pays, which only rux gives; until then an update says what it is waiting on.
+- A broker's booking that rux has accepted on the broker's own platform, such as Bus Bank's, is confirmed as Billed to a third party with the broker as payer and its payment terms in the note, because the platform acceptance is the broker's booking and the broker pays on its terms.
 - Claude drafts a trip's pay terms only when rux says to, or when `find_trips` shows the customer's earlier trips ran on the same terms, and the note says which, because the approval is rux's word that the trip runs unpaid and his Save is what gives it.
 - "Bus (52 passengers)" on a PO or signed quote repeats the office's own quote line, the bus's size, so it is never entered as Passengers; only a count of the people riding is.
 - When an itinerary gives no headcount, the last count the customer gave stands as Passengers, because it is still their word and a blank only keeps the board flagging it.

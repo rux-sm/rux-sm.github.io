@@ -140,9 +140,10 @@ The manager reprints the board whenever a state changes, newest thread last:
 - **Needs rux** — a question only he can answer, or an unsent draft. A
   session with any draft not yet sent is Needs rux, whatever it reports,
   because sending is his.
-- **Waiting on customer** — the office has replied and waits on their
-  answer, which comes in as a new link on the same thread.
-- **Done** — nothing is left for the office.
+- **Done** — the task is finished: its emails are sent and its trip is
+  saved. Waiting for the customer is no state of its own, because the trip
+  and its updates already hold where it stands: the finished task is closed,
+  and the customer's reply starts a new one.
 
 Each Session cell links the session as `[its title](#<session id>)`. Under
 the board, every open question from every session is one numbered list,
@@ -166,7 +167,7 @@ writes it back whole, so no row loses its ids:
           "session": "<full session id, or null>",
           "conversation": "<full conversation id, or null>",
           "trip": "<trip number, or null>",
-          "state": "New | Working | Needs rux | Waiting on customer | Done",
+          "state": "New | Working | Needs rux | Done",
           "next": "<one line, as the board's Next cell>" }
       ],
       "questions": ["<requester>: <the question, as numbered under the board>"],
@@ -242,17 +243,17 @@ itself only when the summary leaves the board's next step unclear.
 - **Archive in a batch,** when rux says clean up or the day ends, and only
   the sessions on the board as Done. At the end of the day the manager
   cleans up without being asked when no session waits on rux, and says so
-  in one line. Archiving one session archives its
-  finished siblings that share this checkout, so a Waiting on customer
-  session is archived with them more often than not.
-- **An archived session is not a closed thread.** When new mail comes in on
-  a thread whose session is archived, or a send to it fails, the manager
-  unarchives it with `unarchive_session` and sends again; its row stays on
-  the board in its own state meanwhile.
+  in one line. Archiving one session can archive its finished siblings
+  that share this checkout.
+- **A reply on a closed task starts a new session.** Its row has left the
+  board, so the inbox check sees the thread as new and gives it a New row,
+  and its session reads the trip and the thread afresh. Only a send to a
+  session archived while its row is still open unarchives it, with
+  `unarchive_session`, and sends again.
 - **rux never has to say a draft went out.** At clean up, each Needs rux
   row waiting on a send has its thread read again, as "Reading threads"
   says: an outbound message after the draft was made means it went, by his
   draft or his own reply. Its session is told, so it finishes any step it
-  held for the send, and the row becomes Waiting on customer or Done.
+  held for the send, and the row becomes Done once nothing else is left.
 - **The archive call is retried once with the `session` label** the hook
   adds, which the first call's refusal quotes.

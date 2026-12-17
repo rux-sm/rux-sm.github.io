@@ -83,6 +83,7 @@ export const ICONS = {
   'bus': { material: 'directions_bus', rux: null },
   'bus--alert': { material: 'bus_alert', rux: 'bus--alert' },  // A bus with something wrong, its warning on the bus itself; Carbon has no drawing of it.
   'bus--side': { material: null, rux: 'bus--side' },  // A bus from the side; Carbon and Material's sharp set draw it from the front.
+  'bus--side--filled': { material: null, rux: 'bus--side--filled' },  // Its filled twin.
   'calculator': { material: 'calculate', rux: null },
   'car': { material: 'directions_car', rux: null },
   'car--front': { material: 'car_repair-fill', rux: null },  // An engine reporting a fault: the car under a wrench.

@@ -216,6 +216,7 @@ export const ICONS = {
   'user--not-sent': { material: null, rux: 'user--not-sent' },  // A driver not yet sent their trip: the person alone, where its badged twins draw them.
   'user--pending': { material: null, rux: 'user--pending' },  // A driver still to be assigned: the person in outline.
   'user--waiting': { material: null, rux: 'user--waiting' },  // A driver whose answer is waited on: the person with a clock in a badge.
+  'user--alert': { material: null, rux: 'user--alert' },  // A driver with something wrong: the person with a ! in a badge.
   'user--confirmed': { material: null, rux: 'user--confirmed' },  // A driver who said yes: the person with a check in a badge.
   'user--declined': { material: null, rux: 'user--declined' },  // A driver who said no: the person with a cross in a badge.
   'user--avatar': { material: 'account_circle', rux: null },

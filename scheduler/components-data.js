@@ -273,7 +273,7 @@
     }))));
     const crew = {
       id: 'crew', title: 'The crew',
-      intro: "Each seat in role order, the mark before its name the driver's answer: a person in outline to assign, solid once assigned and not sent, then with a yellow clock awaiting response, a green check confirmed and a red cross declined. A relief's seat says so in a word after the name. Once the bus has left, the answers are spent: a filled person while the trip runs and a person in outline once it is back.",
+      intro: "Each seat in role order, the mark before its name the driver's answer: a person in outline to assign, solid once assigned and not sent, then with a yellow clock awaiting response, a green check confirmed and a red cross declined. A relief's seat says so in a word after the name. Once the bus has left, the answers are spent: what Samsara has the driver doing, or a grey dash, while the trip runs and a person in outline once it is back.",
       samples: [
         { name: 'Each status', note: 'Each Carbon status has its own symbol; driver names retain their normal text.', days: 3, rows: statusRows },
         { name: 'Co-driver and relief', note: 'Every seat wears its answer before its name; a relief at either end says relief after it.', days: 3,
@@ -285,7 +285,7 @@
         { name: 'A crew that does not fit', note: 'Every name gives way in an ellipsis, so each seat and its mark still show.', days: 3,
           rows: [row('105', bar(trip({ customer: 'Riverbend Seniors', start_date: day(1), end_date: day(1), back: '17:00', buses: [{ bus: 'b105',
             crew: [['d7', 'driver', 'confirmed'], ['d8', 'co-driver', 'pending-response'], ['d6', 'relief-end', 'confirmed']] }] }), { span: 1 }))] },
-        { name: 'Under way', note: 'The bus has left the yard: the answers are spent, so each driver is a filled person, and only a driver who declined keeps their answer.', days: 3,
+        { name: 'Under way', note: 'The bus has left the yard: the answers are spent, so each driver is a grey dash until Samsara says what they are doing, one who had declined too.', days: 3,
           rows: [row('106', bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', buses: [{ bus: 'b106',
             crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'declined'], ['d3', 'relief-end', 'confirmed']] }] })))] },
       ],

@@ -244,9 +244,9 @@ expect('every seat wears its answer before its name, and a relief the word after
     c.children.at(-1).classes().includes('scheduler-crew__seat')]),
   [['driver', '#r-user--confirmed', null, false], ['co-driver', '#r-user--waiting', null, false],
     ['relief-start', '#r-user--confirmed', 'relief', true], ['relief-end', '#r-user--not-sent', 'relief', true]]);
-expect('once the bus has left, every driver wears the filled person but one who declined, a relief with its word',
+expect('once the bus has left, every driver wears the grey dash until Samsara says their duty, one who had declined too, a relief with its word',
   [...drawn('crew', 'Under way')[0].querySelectorAll('.scheduler-crew')].map(c => [c.dataset.seat, icon(c), c.querySelector('.scheduler-crew__seat')?.textContent ?? null]),
-  [['driver', '#i-user--filled', null], ['co-driver', '#r-user--declined', null], ['relief-end', '#i-user--filled', 'relief']]);
+  [['driver', '#r-duty--none', null], ['co-driver', '#r-duty--none', null], ['relief-end', '#r-duty--none', 'relief']]);
 expect('a bus has left from its departure in the office\'s time',
   [Bar.hasLeft({ from: '2026-10-27', to: '2026-10-27', depart: '07:30' }), Bar.hasLeft({ from: '2026-10-27', to: '2026-10-27', depart: '13:00' })], [true, false]);
 expect('an empty seat is in the error colour only while the leg is due',
@@ -265,8 +265,8 @@ expect('an empty seat is the outline person, due or not: the alert tag says how 
   [true,false].map(due => { const c = Bar.crewEl(emptyDriver,due,null); return [icon(c), c.querySelector('.scheduler-crew__mark svg').dataset.badge ?? null]; }),
   [['#r-user--pending',null],['#r-user--pending',null]]);
 const declinedDriver = {role:'driver',label:'Driver',who:{name:'Alex'},status:window.SchedulerLegFacts.DRIVER_STATUSES.find(s=>s.value==='declined')};
-expect('a decline stays red until the trip is back, then is the outline person',
-  ['out', 'back'].map(stage => icon(Bar.crewEl(declinedDriver,true,stage))), ['#r-user--declined', '#r-user--pending']);
+expect('a decline is red until the bus leaves, then is any driver\'s mark',
+  [null, 'out', 'back'].map(stage => icon(Bar.crewEl(declinedDriver,true,stage))), ['#r-user--declined', '#r-duty--none', '#r-user--pending']);
 
 console.log('\n  Alerts');
 const alerts = ['A hotel to book', 'No one to call on the day', 'More passengers than seats', 'A driver said no', 'A driver to tell',

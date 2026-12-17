@@ -187,11 +187,13 @@
      row's ink. */
   function crewOn(item, bus, d, elsewhere, riding = null) {
     /* A seat with someone in it wears its duty, or the dash while Samsara
-       has them signed out; one who declined, a relief not yet signed in and
-       a driver in another bus keep bar.js's mark. */
-    const seated = bus && item.dataset.driverId && !item.classList.contains('scheduler-crew--declined')
-      && !elsewhere && !riding && (d || !item.dataset.seat?.startsWith('relief'));
-    markTo(item, seated ? { ...seatOf(d), word: d ? (d.wheel ? DUTY.driving : DUTY[d.duty] ?? DUTY.unknown).word : 'Not logged in' } : null);
+       has them signed out; a driver in the wrong bus the person with a red
+       !, and one in another of the buses they ride the filled person. */
+    const seat = !bus || !item.dataset.driverId ? null
+      : elsewhere ? { href: '#r-user--alert', badge: 'red', word: `In ${elsewhere.bus}` }
+      : riding ? { href: '#i-user--filled', badge: null, word: `In ${riding.bus}` }
+      : { ...seatOf(d), word: d ? (d.wheel ? DUTY.driving : DUTY[d.duty] ?? DUTY.unknown).word : 'Not logged in' };
+    markTo(item, seat);
     item.querySelector(':scope > .scheduler-crew__away')?.remove();
     item.classList.remove('scheduler-crew--wheel', 'scheduler-crew--away', 'scheduler-crew--riding');
     item.removeAttribute('title');

@@ -82,8 +82,6 @@ export const ICONS = {
   'building': { material: 'apartment', rux: null },
   'bus': { material: 'directions_bus', rux: null },
   'bus--alert': { material: 'bus_alert', rux: 'bus--alert' },  // A bus with something wrong, its warning on the bus itself; Carbon has no drawing of it.
-  'bus--side': { material: null, rux: 'bus--side' },  // A bus from the side; Carbon and Material's sharp set draw it from the front.
-  'bus--side--filled': { material: null, rux: 'bus--side--filled' },  // Its filled twin.
   'calculator': { material: 'calculate', rux: null },
   'car': { material: 'directions_car', rux: null },
   'car--front': { material: 'car_repair-fill', rux: null },  // An engine reporting a fault: the car under a wrench.
@@ -109,6 +107,8 @@ export const ICONS = {
   'circle-stroke': { material: 'trip_origin', rux: null },  // A plain ring; `radio_button_unchecked` is taken by radio-button.
   'close': { material: 'close', rux: null },
   'close--filled': { material: 'cancel-fill', rux: null },
+  'coach--side': { material: null, rux: 'coach--side' },  // A charter coach from the side; Carbon and Material's sharp set draw a bus from the front.
+  'coach--side--filled': { material: null, rux: 'coach--side--filled' },  // Its filled twin.
   'collaborate': { material: 'partner_exchange', rux: null },  // A company that covers a bus with its own coach and driver: two people, and the exchange between them.
   'color-palette': { material: 'palette', rux: null },
   'copy': { material: 'content_copy', rux: null },

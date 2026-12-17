@@ -1472,7 +1472,7 @@
         const typeIcon = r.type !== firstType ? window.SchedulerVehicles?.iconOf(r.bus.type) : null;
         if (typeIcon) trigger.appendChild(svgUse(typeIcon, '16', '0 0 32 32'));
         else {
-          const mark = svgUse('#r-bus--side--filled', '16', '0 0 32 32');
+          const mark = svgUse('#r-coach--side--filled', '16', '0 0 32 32');
           mark.classList.add('scheduler-row-head__num-icon');
           trigger.append(mark, String(r.bus.number));
         }

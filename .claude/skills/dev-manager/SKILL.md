@@ -68,8 +68,9 @@ that the manager commits and pushes.
 Kept in `~/.claude/manager-boards/dev.json`, rewritten whenever a state
 changes, and reprinted to rux when he asks or when a turn changes it. The
 Manager boards pane beside the chat draws the file live, so a state is
-written the moment it changes, Pushing before the push and Live once CI
-finishes:
+written the moment it changes, Pushing before the push. The board shows
+only work in progress: a row leaves it once its deploy has passed, because
+rux reads it for what still needs him or the manager:
 
 | Session | Work | Files | State | Next |
 | :--- | :--- | :--- | :--- | :--- |
@@ -82,8 +83,6 @@ finishes:
 - **Committed:** on `main` locally, with its commit, not pushed.
 - **Pushing:** pushed, with CI's check and deploy still running.
 - **Failed:** CI failed on its push; fixing it comes before any commit.
-- **Live:** pushed, and CI's deploy finished.
-- **Done:** rux has nothing more for it.
 
 The Files column is what each session holds unfinished, from its last
 report. Each row also holds the session's full id, because a long
@@ -99,7 +98,7 @@ changes it and writes it back whole:
           "session": "<full session id>",
           "work": "<the piece of work, a few words>",
           "files": ["<path it holds unfinished>"],
-          "state": "Working | Needs rux | Ready | Committed | Pushing | Failed | Live | Done",
+          "state": "Working | Needs rux | Ready | Committed | Pushing | Failed",
           "commit": "<short hash, or null>",
           "next": "<one line, as the board's Next cell>" }
       ],
@@ -163,7 +162,9 @@ notes at its top.
    unfinished edits; CI adds the full check and the build comparison, and
    deploys only when they pass.
 3. Watch the run, `gh run watch --exit-status` on its id in the background,
-   and set the rows to Live only when the deploy job has passed.
+   and only when the deploy job has passed, take the pushed rows off the
+   board and tell rux in one line what went live. A session rux gives more
+   work later gets a row again.
 4. **A red run is the first thing fixed,** before any other commit, because
    it holds back every change behind it. The fix goes to the session whose
    commit broke it, or to the manager for a derived file, and is pushed on
@@ -182,9 +183,12 @@ notes at its top.
   and can write stale settings back.
 - **Work that spans more than one session gets a plan first,** in
   `docs/plans/`, answered by rux before building, as AGENTS.md says.
-- **A session renamed or archived is still on the board** by its id. Archive
-  only in a batch, when rux says clean up and no session waits, because
-  archiving one archives its idle siblings in this checkout. At the end of
+- **A session renamed or archived is still on the board** by its id while
+  its work is in progress. A session whose row has left the board is
+  archived at the next clean up, found by `list_sessions` with `linked` as
+  one of the manager's own sessions with no row. Archive only in a batch,
+  when rux says clean up and no session waits, because archiving one
+  archives its idle siblings in this checkout. At the end of
   the day the manager cleans up without being asked when no session waits
   and nothing is Working, and says so in one line.
 - **The manager writes no feature code.** When it finds a fault, it

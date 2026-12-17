@@ -68,6 +68,7 @@ export const PAGES = [
   { id: 'kitchen-sink', file: 'kitchen-sink.html', label: 'Kitchen sink' },
   { id: 'builder', file: 'builder.html', label: 'Page builder' },
   { id: 'theme-creator', file: 'theme-creator.html', label: 'Theme creator' },
+  { id: 'icons', file: 'icons.html', label: 'Icons' },
   { id: 'logo-preview', file: 'logo-preview.html', label: 'Logo preview' },
 ];
 

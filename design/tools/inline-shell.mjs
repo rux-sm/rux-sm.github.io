@@ -27,7 +27,7 @@ import { shell, PAGES } from './lib/shell.mjs';
 const BEGIN = /<!-- SHELL:BEGIN ([a-z-]+)[^>]*-->/;
 const END = '<!-- SHELL:END -->';
 
-const TARGETS = ['index.html', 'logo-preview.html'];
+const TARGETS = ['index.html', 'icons.html', 'logo-preview.html'];
 let wrote = 0;
 
 for (const file of TARGETS) {

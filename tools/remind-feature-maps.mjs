@@ -25,7 +25,7 @@ const mapOf = file => {
   const [app, ...rest] = file.split('/');
   if (!rest.length || rest[0] === 'docs' || rest[0] === 'tools') return null;
   if (app === 'notes' && rest.length > 1) return null;
-  if (app === 'design' && !/^(index|builder|theme-creator|logo-preview)\.html$|^(builder|theme-creator|logo-preview)\//.test(rest.join('/'))) return null;
+  if (app === 'design' && !/^(index|builder|theme-creator|icons|logo-preview)\.html$|^(builder|theme-creator|icons|logo-preview)\//.test(rest.join('/'))) return null;
   const map = `${app}/docs/feature-map.md`;
   return fs.existsSync(map) ? map : null;
 };

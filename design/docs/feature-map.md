@@ -11,7 +11,7 @@ is `../../docs/checking-in-a-browser.md`.
 
 **Every page needs a log-in with Design on :8641 and ruxio.net;** :8640
 has no lock. The side nav, Pages, holds Home, Kitchen sink, Page builder,
-Theme creator and Logo preview; below 66rem it opens from ☰. Generated
+Theme creator, Icons and Logo preview; below 66rem it opens from ☰. Generated
 pages are written by the tool named in their row and never hand-edited.
 Files are in `design/`.
 
@@ -23,6 +23,7 @@ Files are in `design/`.
 | Kitchen sink | `kitchen-sink.html#<section>` | `tools/build-sink.mjs` from `sink/`, in `sink/ORDER` |
 | Page builder | `builder.html` | `tools/build-builder.mjs`, `builder/builder.js` |
 | Theme creator | `theme-creator.html` | `tools/build-theme-creator.mjs`, `theme-creator/theme-creator.js` |
+| Icons: Search icons, My icons, Carbon, Material | `icons.html` | `icons/icons.js`, from `assets/icons.svg` |
 | Logo preview | `logo-preview.html` | `logo-preview/logo-preview.js` |
 | A template | `templates/<name>.html`, seventeen, as Home's Templates lists them | `templates/` |
 

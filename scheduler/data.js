@@ -242,10 +242,8 @@
      its name and make, then a ruled row each for its equipment, VIN and any
      status but active. Every value with textContent: a bus's details are
      data, never markup. */
-  // The equipment each bus has, as the icon and word the tip and the bus
-  // column both draw.
-  const equipmentOf = bus => [bus.ada_lift && ['#i-accessibility', 'ADA lift'],
-    bus.sleeper && ['#r-seat--sleeper', 'Sleeper']].filter(Boolean);
+  // The equipment each vehicle has, as the drawing and word the tip draws,
+  // leg-facts.js's list: its sleeper and lift, then the rest it holds.
   // The bus's disc: its type's drawing, or its letter, on the bus's own colour.
   function busDisc(bus) {
     const disc = el('div', 'scheduler-bus-disc');
@@ -270,12 +268,14 @@
     head.append(disc, said);
     tip.appendChild(head);
 
-    const marks = equipmentOf(bus);
+    const marks = window.SchedulerLegFacts.equipmentOf(bus);
     if (marks.length) {
       const row = el('div', 'scheduler-tip__row scheduler-tip__kit');
-      for (const [href, label] of marks) {
+      // An entry with no drawing shows its initial, as a trip's card does.
+      for (const { icon, label } of marks) {
         const mark = el('span', 'scheduler-tip__mark');
-        mark.append(svgUse(href, '16', '0 0 32 32'), el('span', null, label));
+        mark.append(icon ? svgUse(icon, '16', '0 0 32 32')
+          : el('span', 'scheduler-tip__letter', label.trim().charAt(0).toUpperCase()), el('span', null, label));
         row.appendChild(mark);
       }
       tip.appendChild(row);
@@ -1510,8 +1510,7 @@
           vehicleName(r.bus),
           r.bus.capacity ? `${r.bus.capacity} pax` : null,
           r.bus.type,
-          r.bus.ada_lift ? 'ADA lift' : null,
-          r.bus.sleeper ? 'Sleeper' : null,
+          ...window.SchedulerLegFacts.equipmentOf(r.bus).map(e => e.label),
           r.bus.status !== 'active' ? r.bus.status : null,
         ].filter(Boolean).join(' · ');
       }

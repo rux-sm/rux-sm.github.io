@@ -55,7 +55,7 @@
      driver and each in its own order. Before that list has been read the
      five this app names itself stand, so the row is never empty and the
      connector always has a tag to type into. */
-  const FALLBACK_NEEDS = ['sleeper', 'pax56', 'adaLift', 'hotel', 'fuelCard'];
+  const FALLBACK_NEEDS = ['sleeper', 'pax56', 'adaLift', 'restroom', 'hotel', 'fuelCard'];
   function editableNeeds() {
     const active = requirementList.filter(r => r.active !== false);
     if (!active.length) return FALLBACK_NEEDS.map(id => ({ id, label: REQUIREMENTS[id].label }));
@@ -64,12 +64,15 @@
     return [...byType('vehicle'), ...byType('driver')];
   }
 
-  /* A need is the vehicle's or the trip's. Sleeper, 56 passengers, ADA lift and
-     anything else the office lists as vehicle equipment are asked of each
-     vehicle, on its own `trip_assignments` row; Hotel and Fuel card are the
-     trip's. Before the office's list is read, the three this app knows are the
-     vehicle's. */
-  const VEHICLE_FALLBACK = new Set(['sleeper', 'pax56', 'adaLift']);
+  /* A need is the vehicle's or the trip's. Sleeper, 56 passengers, ADA lift,
+     Restroom and anything else the office lists as vehicle equipment are
+     asked of each vehicle, on its own `trip_assignments` row; Hotel and Fuel
+     card are the trip's. Before the office's list is read, the four this app
+     knows are the vehicle's. Sleeper and ADA lift are columns of their own on
+     `buses` and 56 passengers is its seats, `OWN_COLUMNS`; every other vehicle
+     need is equipment, held in `buses.equipment` as `{ id: true }`. */
+  const VEHICLE_FALLBACK = new Set(['sleeper', 'pax56', 'adaLift', 'restroom']);
+  const OWN_COLUMNS = new Set(['sleeper', 'pax56', 'adaLift']);
   const isVehicleNeed = id => {
     const r = requirementList.find(x => x.id === id);
     return r ? (r.type || 'vehicle') === 'vehicle' : VEHICLE_FALLBACK.has(id);
@@ -114,10 +117,25 @@
     if (id === 'adaLift' && !bus.ada_lift) return 'ADA lift needed';
     if (id === 'pax56' && bus.capacity != null && bus.capacity < 56) return '56 seats needed';
     // Any other equipment is the unit's `equipment`, set on the Fleet page.
-    if (!VEHICLE_FALLBACK.has(id) && isVehicleNeed(id) && !bus.equipment?.[id]) {
+    if (!OWN_COLUMNS.has(id) && isVehicleNeed(id) && !bus.equipment?.[id]) {
       return `${requirementLabel(id)} needed`;
     }
     return null;
+  }
+
+  /* WHAT A VEHICLE HAS, `{ id, label, icon }`: a sleeper and an ADA lift
+     from their own columns, then each `equipment` entry it holds, in the
+     office's order and named from its list, and any the list has lost after
+     them. `icon` is null where the entry has no drawing, which shows its
+     initial. The Fleet list, the vehicle's tip and the connector read it. */
+  function equipmentOf(bus) {
+    if (!bus) return [];
+    const order = [...new Set([...editableNeeds().map(r => r.id),
+      ...[...requirementList].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)).map(r => r.id)])];
+    const rank = id => (order.includes(id) ? order.indexOf(id) : order.length);
+    const held = needIds(bus.equipment).filter(id => !OWN_COLUMNS.has(id)).sort((a, b) => rank(a) - rank(b));
+    return [...(bus.sleeper ? ['sleeper'] : []), ...(bus.ada_lift ? ['adaLift'] : []), ...held]
+      .map(id => ({ id, label: requirementLabel(id), icon: requirementIcon(id) }));
   }
 
   /* A bar's needs: its vehicle's own, which its row holds, then the trip's;
@@ -623,8 +641,8 @@
   }
 
   window.SchedulerLegFacts = {
-    REQUIREMENTS, setRequirementList, requirementLabel, requirementIcon, editableNeeds, isVehicleNeed,
-    needIds, requirementsOf, shortfall, needsFor, wrongType, seatsTotal, seatsOf, overSeats,
+    REQUIREMENTS, OWN_COLUMNS, setRequirementList, requirementLabel, requirementIcon, editableNeeds, isVehicleNeed,
+    needIds, equipmentOf, requirementsOf, shortfall, needsFor, wrongType, seatsTotal, seatsOf, overSeats,
     ALERT_ICON, ROLES, DRIVER_STATUSES, statusKey, statusMap, activeRolesOf, isCovered, isSelfDrive, RELIEF_ROLE, reliefMarksOf, routeVehicles, reliefRowsOf, reliefPartsOf, seatRowsOf, reliefSwapsOf, reliefCountOf, partnerDriverOf, alsoOnOf, ridersOf, busesOfRow, crewOf, tripContact, dayContactsOf, dayOfContact, factsOf,
     setDriverForms, readDriverForms, readPartners, readBasics, formKindsOf, driverFormsOf, formCopiesOf, readFormCopies,
   };

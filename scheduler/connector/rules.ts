@@ -182,7 +182,7 @@ const window = {};
    them on paper, and a requirement that is one thing in one place and another
    in the other is a fault nobody sees until it is in a driver's hand.
 
-   THE SIX BELOW CARRY A NAME THIS APP KNOWS. The office's own list, in
+   THE SEVEN BELOW CARRY A NAME THIS APP KNOWS. The office's own list, in
    Settings, names anything it adds and overrides these. What it adds is drawn
    from `SchedulerRequirementIcons` by the Material name the list gives it, and
    one this app carries no drawing for shows its initial in the same square.
@@ -193,6 +193,8 @@ const window = {};
     pax56: { label: '56 passengers', icon: '#i-user--multiple' },
     sleeper: { label: 'Sleeper', icon: '#r-seat--sleeper' },
     adaLift: { label: 'Wheelchair lift', icon: '#i-accessibility' },
+    // A restroom on board, kept in `buses.equipment` as Wi-Fi is; its initial until it is drawn.
+    restroom: { label: 'Restroom', icon: null },
     hotel: { label: 'Hotel', icon: '#i-hotel' },
     fuelCard: { label: 'Fuel card', icon: '#r-fuel-card' },
     // A leg that does not come back: the arrow its bar wears.
@@ -264,7 +266,7 @@ const window = {};
      driver and each in its own order. Before that list has been read the
      five this app names itself stand, so the row is never empty and the
      connector always has a tag to type into. */
-  const FALLBACK_NEEDS = ['sleeper', 'pax56', 'adaLift', 'hotel', 'fuelCard'];
+  const FALLBACK_NEEDS = ['sleeper', 'pax56', 'adaLift', 'restroom', 'hotel', 'fuelCard'];
   function editableNeeds() {
     const active = requirementList.filter(r => r.active !== false);
     if (!active.length) return FALLBACK_NEEDS.map(id => ({ id, label: REQUIREMENTS[id].label }));
@@ -273,12 +275,15 @@ const window = {};
     return [...byType('vehicle'), ...byType('driver')];
   }
 
-  /* A need is the vehicle's or the trip's. Sleeper, 56 passengers, ADA lift and
-     anything else the office lists as vehicle equipment are asked of each
-     vehicle, on its own `trip_assignments` row; Hotel and Fuel card are the
-     trip's. Before the office's list is read, the three this app knows are the
-     vehicle's. */
-  const VEHICLE_FALLBACK = new Set(['sleeper', 'pax56', 'adaLift']);
+  /* A need is the vehicle's or the trip's. Sleeper, 56 passengers, ADA lift,
+     Restroom and anything else the office lists as vehicle equipment are
+     asked of each vehicle, on its own `trip_assignments` row; Hotel and Fuel
+     card are the trip's. Before the office's list is read, the four this app
+     knows are the vehicle's. Sleeper and ADA lift are columns of their own on
+     `buses` and 56 passengers is its seats, `OWN_COLUMNS`; every other vehicle
+     need is equipment, held in `buses.equipment` as `{ id: true }`. */
+  const VEHICLE_FALLBACK = new Set(['sleeper', 'pax56', 'adaLift', 'restroom']);
+  const OWN_COLUMNS = new Set(['sleeper', 'pax56', 'adaLift']);
   const isVehicleNeed = id => {
     const r = requirementList.find(x => x.id === id);
     return r ? (r.type || 'vehicle') === 'vehicle' : VEHICLE_FALLBACK.has(id);
@@ -323,10 +328,25 @@ const window = {};
     if (id === 'adaLift' && !bus.ada_lift) return 'ADA lift needed';
     if (id === 'pax56' && bus.capacity != null && bus.capacity < 56) return '56 seats needed';
     // Any other equipment is the unit's `equipment`, set on the Fleet page.
-    if (!VEHICLE_FALLBACK.has(id) && isVehicleNeed(id) && !bus.equipment?.[id]) {
+    if (!OWN_COLUMNS.has(id) && isVehicleNeed(id) && !bus.equipment?.[id]) {
       return `${requirementLabel(id)} needed`;
     }
     return null;
+  }
+
+  /* WHAT A VEHICLE HAS, `{ id, label, icon }`: a sleeper and an ADA lift
+     from their own columns, then each `equipment` entry it holds, in the
+     office's order and named from its list, and any the list has lost after
+     them. `icon` is null where the entry has no drawing, which shows its
+     initial. The Fleet list, the vehicle's tip and the connector read it. */
+  function equipmentOf(bus) {
+    if (!bus) return [];
+    const order = [...new Set([...editableNeeds().map(r => r.id),
+      ...[...requirementList].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)).map(r => r.id)])];
+    const rank = id => (order.includes(id) ? order.indexOf(id) : order.length);
+    const held = needIds(bus.equipment).filter(id => !OWN_COLUMNS.has(id)).sort((a, b) => rank(a) - rank(b));
+    return [...(bus.sleeper ? ['sleeper'] : []), ...(bus.ada_lift ? ['adaLift'] : []), ...held]
+      .map(id => ({ id, label: requirementLabel(id), icon: requirementIcon(id) }));
   }
 
   /* A bar's needs: its vehicle's own, which its row holds, then the trip's;
@@ -832,8 +852,8 @@ const window = {};
   }
 
   window.SchedulerLegFacts = {
-    REQUIREMENTS, setRequirementList, requirementLabel, requirementIcon, editableNeeds, isVehicleNeed,
-    needIds, requirementsOf, shortfall, needsFor, wrongType, seatsTotal, seatsOf, overSeats,
+    REQUIREMENTS, OWN_COLUMNS, setRequirementList, requirementLabel, requirementIcon, editableNeeds, isVehicleNeed,
+    needIds, equipmentOf, requirementsOf, shortfall, needsFor, wrongType, seatsTotal, seatsOf, overSeats,
     ALERT_ICON, ROLES, DRIVER_STATUSES, statusKey, statusMap, activeRolesOf, isCovered, isSelfDrive, RELIEF_ROLE, reliefMarksOf, routeVehicles, reliefRowsOf, reliefPartsOf, seatRowsOf, reliefSwapsOf, reliefCountOf, partnerDriverOf, alsoOnOf, ridersOf, busesOfRow, crewOf, tripContact, dayContactsOf, dayOfContact, factsOf,
     setDriverForms, readDriverForms, readPartners, readBasics, formKindsOf, driverFormsOf, formCopiesOf, readFormCopies,
   };
@@ -3637,17 +3657,20 @@ const window = {};
     });
   }
 
-  // What the trip needs from a bus, in words, as the editor's Assign tab asks.
+  /* What the trip needs from a vehicle, in words: its type, then each vehicle
+     need it asks for by the office's name for it, Restroom and Wi-Fi as much
+     as Sleeper, as the editor's Assign tab asks. */
   const busNeeds = trip => {
-    const reqs = trip.trip_reqs ?? {};
-    return [trip.vehicle_type, reqs.pax56 && '56 seats', reqs.adaLift && 'lift', reqs.sleeper && 'sleeper'].filter(Boolean);
+    const LegFacts = window.SchedulerLegFacts;
+    const asked = LegFacts.requirementsOf(trip).filter(LegFacts.isVehicleNeed).map(LegFacts.requirementLabel);
+    return [trip.vehicle_type, ...asked].filter(Boolean);
   };
 
   async function read(client, { from, to, vehicleType } = {}) {
     const until = to ?? from;
     if (until < from) throw new Error('to is before from.');
 
-    let busQuery = client.from('buses').select('id, number, type, capacity, ada_lift, sleeper').eq('status', 'active').order('sort_order');
+    let busQuery = client.from('buses').select('id, number, type, capacity, ada_lift, sleeper, equipment').eq('status', 'active').order('sort_order');
     if (vehicleType) busQuery = busQuery.eq('type', vehicleType);
 
     // A leg that ended the day before may take the first day asked, or be back on it past midnight,
@@ -3662,7 +3685,7 @@ const window = {};
         .or(`end_date.gte.${since},start_date.gte.${since}`, { referencedTable: 'ends' }).then(unwrap),
       client.from('bus_out_of_service').select('bus_id, start_date, end_date, reason').then(unwrap),
       client.from('driver_time_off').select('driver_id, start_date, end_date, reason').then(unwrap),
-      client.from('settings').select('key,value').in('key', ['late-return-v1', Vehicles.KEY]).then(unwrap),
+      client.from('settings').select('key,value').in('key', ['late-return-v1', 'requirements-v1', Vehicles.KEY]).then(unwrap),
     ]);
 
     // Each leg with the days it takes: `end` its last day counted, `back` when it is back after that.
@@ -3670,6 +3693,8 @@ const window = {};
     Week.setLateReturn(setting('late-return-v1'));
     // The office's types, which say the type a count assumes where none is named.
     Vehicles.set(setting(Vehicles.KEY) ?? []);
+    // The office's needs, which name what a trip asks of a vehicle and what each one has.
+    window.SchedulerLegFacts.setRequirementList(setting('requirements-v1'));
     const takenOf = new Map(trips.map(t => [t.id, legsTaken(t)]));
     const takenBy = t => takenOf.get(t.id) ?? [];
 
@@ -3761,7 +3786,9 @@ const window = {};
       .flatMap(l => l.routes.filter(r => r.out).map(r => ({ ...routeLine(t, l, r), out: r.out }))));
 
     const missingOn = line => line.legs.reduce((m, l) => m + l.missing, 0);
-    const free = buses.filter(b => !busyBuses.has(b.id));
+    // Each free vehicle with its type and everything it has, by name, Restroom among them.
+    const free = buses.filter(b => !busyBuses.has(b.id)).map(({ equipment, ...b }) =>
+      ({ ...b, equipment: window.SchedulerLegFacts.equipmentOf({ ...b, equipment }).map(e => e.label) }));
     /* Each type's spare is its free buses less what the trips that could take
        that type still need: a trip of that type, or one naming none. One
        type's spare is never counted toward another's. */

@@ -112,5 +112,27 @@ expect('the leg counts the co-driver once: one seat, one pay to set, one envelop
     crewOf(empty, empty.trip_assignments[0], new Map()).filter(c => c.needed).map(c => [c.role, c.relief]), [['relief-start', 1], ['relief-end', 1]]);
 }
 
+// Restroom is equipment, asked of a vehicle and held in `buses.equipment`,
+// with no list saved as with one that names it.
+{
+  const { setRequirementList, isVehicleNeed, editableNeeds, shortfall, equipmentOf } = window.SchedulerLegFacts;
+  setRequirementList([]);
+  expect('restroom is a vehicle need with no list saved, and a new office is offered it',
+    [isVehicleNeed('restroom'), editableNeeds().some(r => r.id === 'restroom')], [true, true]);
+  expect('a vehicle without a restroom falls short of one, and one with it does not',
+    [shortfall('restroom', { equipment: {} }), shortfall('restroom', { equipment: { restroom: true } })], ['Restroom needed', null]);
+  setRequirementList([
+    { id: 'sleeper', label: 'Sleeper', type: 'vehicle', sortOrder: 0 },
+    { id: 'adaLift', label: 'ADA Lift', type: 'vehicle', sortOrder: 1 },
+    { id: 'wifi', label: 'Wi-Fi', type: 'vehicle', icon: 'wifi', sortOrder: 3 },
+    { id: 'restroom', label: 'Restroom', type: 'vehicle', sortOrder: 2 },
+  ]);
+  expect('a vehicle lists its sleeper and lift, then its equipment in the office\'s order, and one the list lost last',
+    equipmentOf({ sleeper: true, ada_lift: true, equipment: { wifi: true, restroom: true, gone: true } }).map(e => e.label),
+    ['Sleeper', 'ADA Lift', 'Restroom', 'Wi-Fi', 'gone']);
+  expect('equipment with no drawing has none, so it shows its initial, and a vehicle with nothing lists nothing',
+    [equipmentOf({ equipment: { restroom: true } })[0].icon, equipmentOf({ equipment: {} })], [null, []]);
+}
+
 console.log(failed ? `\n  ${failed} fault(s) in leg facts` : '\n  leg facts: every case passed');
 process.exit(failed ? 1 : 0);

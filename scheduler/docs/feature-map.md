@@ -25,7 +25,7 @@ at `?id=`, a blank one at `?new`.
 | Schedule | `index.html` | the board, its panes and the trip editor, below | `data.js`, `app.js`, `bar.js` |
 | Live map | `live.html`, `?bus=` | Show all; a bus opens its panel, All buses goes back | `live.js`, `live-map.js` |
 | Trips | `trips.html`, `?show=` | Show select, Follow-ups, paging; a row opens the trip on the board | `trips.js` |
-| Fleet | `fleet.html` | Vehicle types, which opens Settings → Fleet; tabs Details, Trips, Maintenance (Add inspection, Add repair) | `fleet.js`, `away.js`, `inspection-items.js`, `vehicles.js` |
+| Fleet | `fleet.html` | Vehicle types, which opens Settings → Fleet; tabs Details, Trips, Maintenance (Add inspection, Add repair) | `fleet.js`, `away.js`, `inspection-items.js`, `vehicles.js`, `leg-facts.js` (its equipment) |
 | Drivers | `drivers.html` | Forms to sign (`#forms`), a button in the band, and its Back; record tabs Details, Availability (Add time off, Add driver to keep apart), Trips (`#send`), Page, Documents, the last three once the driver is saved | `drivers.js`, `driver-forms.js`, `driver-send.js` |
 | — | `drivers.html?form=` | one form: Ask every driver, Download all signed, Send to all | `driver-forms.js` |
 | Partners | `partners.html` | tabs Details, Contacts, Drivers, Trips, Documents | `partners.js` |

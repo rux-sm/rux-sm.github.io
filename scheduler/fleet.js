@@ -166,21 +166,19 @@
      read, and 56 passengers is the unit's seats, so `buses.equipment` holds
      every other entry by its id, `{ id: true }`. An entry the office has since
      switched off stays on a unit that has it, drawn and saved as it was. */
-  const OWN_COLUMNS = new Set(['sleeper', 'adaLift', 'pax56']);
-  const REQUIREMENTS = window.SchedulerRequirements || {};
-  const REQUIREMENT_ICONS = window.SchedulerRequirementIcons || {};
-  let requirementList = [];
+  const LegFacts = window.SchedulerLegFacts;
   async function readRequirements() {
     const { data, error } = await client.from('settings').select('value').eq('key', 'requirements-v1').maybeSingle();
-    if (error || !Array.isArray(data?.value)) return;
-    requirementList = data.value.filter(r => r && typeof r.id === 'string' && r.label
-      && (r.type || 'vehicle') === 'vehicle' && !OWN_COLUMNS.has(r.id))
-      .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+    if (!error) LegFacts.setRequirementList(data?.value);
   }
-  const heldBy = b => Object.keys(b?.equipment || {}).filter(id => b.equipment[id] === true);
-  // The entries a unit's form offers: every active one, and any it holds.
-  const offered = b => requirementList.filter(r => r.active !== false || heldBy(b).includes(r.id));
-  const entryIcon = r => REQUIREMENTS[r.id]?.icon || REQUIREMENT_ICONS[r.icon] || null;
+  const heldBy = b => LegFacts.needIds(b?.equipment).filter(id => !LegFacts.OWN_COLUMNS.has(id));
+  /* The entries a unit's form offers: the vehicle needs the office offers,
+     Restroom among them until it has a list of its own, and any it holds. */
+  const offered = b => {
+    const on = LegFacts.editableNeeds().filter(r => LegFacts.isVehicleNeed(r.id) && !LegFacts.OWN_COLUMNS.has(r.id));
+    const kept = heldBy(b).filter(id => !on.some(r => r.id === id)).map(id => ({ id, label: LegFacts.requirementLabel(id) }));
+    return [...on, ...kept];
+  };
 
   const equipmentRank = b => (b.ada_lift ? 2 : 0) + (b.sleeper ? 1 : 0) + heldBy(b).length / 100;
   const STATE_ORDER = { active: 0, out: 1, inactive: 2 };
@@ -222,11 +220,9 @@
       svg.prepend(title);
       box.appendChild(svg);
     };
-    if (b.ada_lift) mark('#i-accessibility', 'ADA lift');
-    if (b.sleeper) mark('#r-seat--sleeper', 'Sleeper');
     // An entry with no drawing shows its initial, as a trip's card does.
-    for (const r of requirementList.filter(r => heldBy(b).includes(r.id))) {
-      if (entryIcon(r)) { mark(entryIcon(r), r.label); continue; }
+    for (const r of LegFacts.equipmentOf(b)) {
+      if (r.icon) { mark(r.icon, r.label); continue; }
       const letter = el('span', 'scheduler-bus-equipment-letter', r.label.trim().charAt(0).toUpperCase());
       letter.title = r.label;
       letter.setAttribute('role', 'img');

@@ -67,17 +67,20 @@
     });
   }
 
-  // What the trip needs from a bus, in words, as the editor's Assign tab asks.
+  /* What the trip needs from a vehicle, in words: its type, then each vehicle
+     need it asks for by the office's name for it, Restroom and Wi-Fi as much
+     as Sleeper, as the editor's Assign tab asks. */
   const busNeeds = trip => {
-    const reqs = trip.trip_reqs ?? {};
-    return [trip.vehicle_type, reqs.pax56 && '56 seats', reqs.adaLift && 'lift', reqs.sleeper && 'sleeper'].filter(Boolean);
+    const LegFacts = window.SchedulerLegFacts;
+    const asked = LegFacts.requirementsOf(trip).filter(LegFacts.isVehicleNeed).map(LegFacts.requirementLabel);
+    return [trip.vehicle_type, ...asked].filter(Boolean);
   };
 
   async function read(client, { from, to, vehicleType } = {}) {
     const until = to ?? from;
     if (until < from) throw new Error('to is before from.');
 
-    let busQuery = client.from('buses').select('id, number, type, capacity, ada_lift, sleeper').eq('status', 'active').order('sort_order');
+    let busQuery = client.from('buses').select('id, number, type, capacity, ada_lift, sleeper, equipment').eq('status', 'active').order('sort_order');
     if (vehicleType) busQuery = busQuery.eq('type', vehicleType);
 
     // A leg that ended the day before may take the first day asked, or be back on it past midnight,
@@ -92,7 +95,7 @@
         .or(`end_date.gte.${since},start_date.gte.${since}`, { referencedTable: 'ends' }).then(unwrap),
       client.from('bus_out_of_service').select('bus_id, start_date, end_date, reason').then(unwrap),
       client.from('driver_time_off').select('driver_id, start_date, end_date, reason').then(unwrap),
-      client.from('settings').select('key,value').in('key', ['late-return-v1', Vehicles.KEY]).then(unwrap),
+      client.from('settings').select('key,value').in('key', ['late-return-v1', 'requirements-v1', Vehicles.KEY]).then(unwrap),
     ]);
 
     // Each leg with the days it takes: `end` its last day counted, `back` when it is back after that.
@@ -100,6 +103,8 @@
     Week.setLateReturn(setting('late-return-v1'));
     // The office's types, which say the type a count assumes where none is named.
     Vehicles.set(setting(Vehicles.KEY) ?? []);
+    // The office's needs, which name what a trip asks of a vehicle and what each one has.
+    window.SchedulerLegFacts.setRequirementList(setting('requirements-v1'));
     const takenOf = new Map(trips.map(t => [t.id, legsTaken(t)]));
     const takenBy = t => takenOf.get(t.id) ?? [];
 
@@ -191,7 +196,9 @@
       .flatMap(l => l.routes.filter(r => r.out).map(r => ({ ...routeLine(t, l, r), out: r.out }))));
 
     const missingOn = line => line.legs.reduce((m, l) => m + l.missing, 0);
-    const free = buses.filter(b => !busyBuses.has(b.id));
+    // Each free vehicle with its type and everything it has, by name, Restroom among them.
+    const free = buses.filter(b => !busyBuses.has(b.id)).map(({ equipment, ...b }) =>
+      ({ ...b, equipment: window.SchedulerLegFacts.equipmentOf({ ...b, equipment }).map(e => e.label) }));
     /* Each type's spare is its free buses less what the trips that could take
        that type still need: a trip of that type, or one naming none. One
        type's spare is never counted toward another's. */

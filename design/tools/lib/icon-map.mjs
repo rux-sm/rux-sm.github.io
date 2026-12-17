@@ -200,6 +200,7 @@ export const ICONS = {
   'trash-can': { material: 'delete', rux: null },
   'undefined--filled': { material: 'quiz-fill', rux: null },  // `help` is taken by unknown--filled.
   'task--user': { material: 'assignment_ind', rux: null },  // The person on duty, with their task clipboard.
+  'task--complete': { material: 'assignment_turned_in', rux: null },  // A clipboard with a tick: Trip prep, what a trip still needs before it leaves.
   'undo': { material: 'undo', rux: null },
   'unknown--filled': { material: 'help-fill', rux: null },
   'upload': { material: 'upload', rux: null },

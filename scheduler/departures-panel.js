@@ -181,7 +181,7 @@
         failure = '';
         refusal = '';
       } catch (e) {
-        failure = `Departures did not load. ${e?.message || e}`;
+        failure = `Trip prep did not load. ${e?.message || e}`;
       }
       reading = false;
       if (prepping()) said(countOf(pages));

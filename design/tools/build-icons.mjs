@@ -104,6 +104,8 @@ const ICONS = [
   // the floating coachmark's drag handle
   'draggable',
   'task--user', 'shuttle',
+  // The scheduler's Trip prep button: a clipboard with a tick.
+  'task--complete',
   // A vehicle type's drawing, where the scheduler has none of its own yet.
   'van', 'tram',
   'BPMN-link--fill', 'time--filled', 'asleep--filled', 'subtract--filled',

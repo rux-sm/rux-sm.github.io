@@ -60,7 +60,7 @@
      its count is of, or Waiting's row in the ⋮, which carries no count. */
   const LISTS = {
     tasks: { pane: panel, room: 'to-do', button: document.getElementById('scheduler-tasks-toggle'), name: 'To do list', due: 'due' },
-    prep: { pane: document.getElementById('scheduler-prep-panel'), room: 'prep', button: document.getElementById('scheduler-prep-toggle'), name: 'Departures', due: 'not ready' },
+    prep: { pane: document.getElementById('scheduler-prep-panel'), room: 'prep', button: document.getElementById('scheduler-prep-toggle'), name: 'Trip prep', due: 'not ready' },
     waiting: { pane: document.getElementById('scheduler-waiting-panel'), room: 'waiting', row: document.getElementById('scheduler-menu-waiting') },
   };
   // The lists another file draws, which this only shows and hides.

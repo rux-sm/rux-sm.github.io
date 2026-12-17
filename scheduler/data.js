@@ -15041,7 +15041,7 @@
      would be lost. A document panel has no way back, since what it showed was
      an errand of its own. The trip editor is the exception: it stands right
      of the week and the board never closes it. */
-  const PANEL_NAMES = { roster: "the drivers' week", 'to-do': 'the to do list', prep: 'Departures', waiting: 'Waiting', forms: 'Forms', calc: 'Quote calculator', doc: 'the document', editor: 'the trip editor' };
+  const PANEL_NAMES = { roster: "the drivers' week", 'to-do': 'the to do list', prep: 'Trip prep', waiting: 'Waiting', forms: 'Forms', calc: 'Quote calculator', doc: 'the document', editor: 'the trip editor' };
   const panels = () => [
     /* The rail is never closed for room and is not one of the two panels
        beside the week; where room runs short its week folds first. */

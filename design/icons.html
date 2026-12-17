@@ -38,7 +38,13 @@
 .ics-item[aria-pressed="true"] { background: var(--rux-layer-selected-01); }
 .ics-item:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
 .ics-name { position: absolute; inset: var(--rux-spacing-05) var(--rux-spacing-05) auto; color: var(--rux-text-primary); text-align: start; overflow-wrap: anywhere; }
-.ics-item[hidden], .ics-none[hidden] { display: none; }
+.ics-cell { position: relative; display: grid; min-inline-size: 0; }
+.ics-save { position: absolute; inset-block-end: 1px; inset-inline-end: 1px; display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; padding: 0; border: 0; background: transparent; color: var(--rux-icon-primary); cursor: pointer; opacity: 0; transition: opacity 70ms cubic-bezier(0.2, 0, 0.38, 0.9), background-color 70ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.ics-cell:hover .ics-save, .ics-cell:focus-within .ics-save { opacity: 1; }
+@media (hover: none) { .ics-save { opacity: 1; } }
+.ics-save:hover { background: var(--rux-layer-hover-01); }
+.ics-save:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
+.ics-cell[hidden], .ics-none[hidden] { display: none; }
 </style>
 </head>
 <body>

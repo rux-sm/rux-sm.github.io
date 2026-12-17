@@ -13,6 +13,24 @@
   const symbols = [...sprite.querySelectorAll('symbol')]
     .filter(s => order.includes(s.id[0]))
     .sort((a, b) => order.indexOf(a.id[0]) - order.indexOf(b.id[0]));
+  // The symbol as a file of its own: black, with a badge's symbol in white,
+  // since a file outside the page has no theme to read its colours from.
+  const download = (id, px) => {
+    const symbol = holder.querySelector(`[id="ics-${id}"]`);
+    const inner = [...symbol.childNodes].map(n => new XMLSerializer().serializeToString(n)).join('')
+      .replace(/ xmlns="[^"]*"/g, '')
+      .replace(/var\(--rux-icon-badge,\s*currentColor\)/g, '#000')
+      .replace(/var\(--rux-background\)/g, '#fff')
+      .replace(/var\(--rux-icon-path-\d,\s*(?:var\(--rux-icon-inner,\s*none\)|none)\)/g, 'none')
+      .replace(/var\(--rux-icon-path-\d\)/g, 'inherit')
+      .replace(/currentColor/g, '#000');
+    const file = `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="${symbol.getAttribute('viewBox') || '0 0 32 32'}">${inner}</svg>\n`;
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([file], { type: 'image/svg+xml' }));
+    link.download = `${id.slice(2)}.svg`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href));
+  };
   for (const symbol of symbols) {
     const id = symbol.id;
     const words = id.slice(2).replace(/[-_]+/g, ' ');
@@ -30,7 +48,17 @@
       + '<svg width="32" height="32" fill="currentColor" aria-hidden="true"><use/></svg>';
     item.querySelector('use').setAttribute('href', `#ics-${id}`);
     item.querySelector('span').textContent = words[0].toUpperCase() + words.slice(1);
-    grid.append(item);
+    const cell = document.createElement('div');
+    cell.className = 'ics-cell';
+    const save = document.createElement('button');
+    save.type = 'button';
+    save.className = 'ics-save';
+    save.title = 'Download SVG';
+    save.setAttribute('aria-label', `Download ${words} as SVG`);
+    save.innerHTML = '<svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#ics-i-download"/></svg>';
+    save.addEventListener('click', () => download(id, 32));
+    cell.append(item, save);
+    grid.append(cell);
   }
   document.body.append(holder);
 
@@ -64,17 +92,19 @@
   sizes.addEventListener('rux:content-switcher-selected', () =>
     size(Number(sizes.querySelector('.rux--content-switcher--selected').dataset.size)));
   size(32);
-  if (grid.firstElementChild) select(grid.firstElementChild);
+  const first = grid.querySelector('.ics-item');
+  if (first) select(first);
 
   const input = document.getElementById('ics-search');
   const family = document.getElementById('ics-family');
   const filter = () => {
     const words = input.value.toLowerCase().split(/[\s_-]+/).filter(Boolean);
     let any = false;
-    for (const item of grid.children) {
-      item.hidden = (family.value && item.dataset.id[0] !== family.value)
+    for (const cell of grid.children) {
+      const item = cell.firstElementChild;
+      cell.hidden = (family.value && item.dataset.id[0] !== family.value)
         || !words.every(w => item.dataset.name.includes(w));
-      any ||= !item.hidden;
+      any ||= !cell.hidden;
     }
     document.querySelector('.ics-none').hidden = any;
   };

@@ -268,12 +268,13 @@
       readCustomers(),
       readLocations().catch(() => []),
       readContacts().catch(() => new Map()),
-      // The office's needs and bus types, for a customer's usual ones. A
+      // The office's needs and vehicle types, for a customer's usual ones. A
       // refused read keeps the lists the pages start with.
-      client.from('settings').select('key,value').in('key', ['requirements-v1', 'vehicle-types-v1', 'quickbooks-customers-v1']).then(r => {
+      client.from('settings').select('key,value').in('key', ['requirements-v1', Vehicles.KEY, Vehicles.WORD_KEY, 'quickbooks-customers-v1']).then(r => {
         const byKey = new Map((r.data || []).map(row => [row.key, row.value]));
         Facts.setRequirementList(byKey.get('requirements-v1'));
-        Vehicles.set(byKey.get('vehicle-types-v1'));
+        Vehicles.set(byKey.get(Vehicles.KEY));
+        Vehicles.setWord(byKey.get(Vehicles.WORD_KEY));
         const names = byKey.get('quickbooks-customers-v1')?.names;
         quickBooks = Array.isArray(names) && names.length ? new Set(names.map(folded)) : null;
       }, () => {}),
@@ -378,7 +379,7 @@
   /* The needs a new trip for this customer starts with: the office's own
      vehicle needs, the ones a trip's Assign tab asks of each vehicle, and any
      the customer already holds that the office has since taken off its list.
-     Then the bus type, from the office's types, Any when none is picked. */
+     Then the vehicle type, from the office's types, Any when none is picked. */
   let needs = new Set();
   function drawNeeds(vehicle) {
     const offered = Facts.editableNeeds().filter(n => Facts.isVehicleNeed(n.id));
@@ -386,11 +387,9 @@
       .map(id => ({ id, label: Facts.requirementLabel(id) }));
     fill($('scheduler-cu-needs'), [...offered, ...extra]
       .map(n => tick(`scheduler-cu-need-${n.id}`, n.label, needs, n.id)));
-    const types = Vehicles.types;
-    // A type the customer holds that the office no longer lists stays offered.
-    if (vehicle && !types.some(t => t.name === vehicle)) types.push({ name: vehicle });
-    vehicleField.replaceChildren(...[{ name: '', label: 'Any' }, ...types].map(t => {
-      const option = el('option', 'rux--select-option', t.label || t.name);
+    // The types on offer, and one the customer holds that the office has since hidden or lost.
+    vehicleField.replaceChildren(...[{ name: '', text: 'Any' }, ...Vehicles.choices(vehicle)].map(t => {
+      const option = el('option', 'rux--select-option', t.text);
       option.value = t.name;
       return option;
     }));

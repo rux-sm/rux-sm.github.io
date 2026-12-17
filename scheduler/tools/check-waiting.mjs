@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 const window = {};
-for (const file of ['../availability.js', '../waiting.js']) {
+for (const file of ['../vehicles.js', '../availability.js', '../waiting.js']) {
   runInNewContext(readFileSync(new URL(file, import.meta.url), 'utf8'), { window });
 }
 const { spareFor } = window.SchedulerAvailability;
@@ -18,8 +18,10 @@ function expect(name, got, want) {
   console.log(`   ${ok ? 'ok  ' : 'FAIL'}  ${name}${ok ? '' : `\n         got  ${JSON.stringify(got)}\n         want ${JSON.stringify(want)}`}`);
 }
 
+// The office's types, its first the one a row naming none is promised.
+window.SchedulerVehicles.set([{ key: 'motorcoach', name: 'Coach' }, { key: 'passenger-van', name: 'Van' }]);
 const count = { spare_buses: { Coach: 2, Van: 1 } };
-expect('a row naming no type is promised coaches, never the van', spareFor(count, null), 2);
+expect('a row naming no type is promised the office\'s first type, never the van', spareFor(count, null), 2);
 expect('a row naming a type is promised that type alone', [spareFor(count, 'Van'), spareFor(count, 'Minibus')], [1, 0]);
 
 const row = (id, first, last, extra = {}) => ({ id, first_day: first, last_day: last, bus_count: 1, third_party: false, created_at: `2026-12-0${id.length}T00:00:00Z`, ...extra });

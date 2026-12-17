@@ -67,10 +67,9 @@
     const sameYear = a.getFullYear() === b.getFullYear();
     return `${(sameYear ? monthDay : monthDayYear).format(a)} to ${dayWords(row.last_day)}`;
   };
-  const busWords = row => {
-    const type = row.vehicle_type && row.vehicle_type !== window.SchedulerAvailability?.BUS ? row.vehicle_type.toLowerCase() : 'bus';
-    return `${row.bus_count} ${type}${row.bus_count === 1 ? '' : (type.endsWith('s') ? 'es' : 's')}`;
-  };
+  // "2 coaches": a row's vehicles in its type, the office's first type where it names none.
+  const busWords = row => window.SchedulerVehicles.count(row.bus_count,
+    row.vehicle_type || window.SchedulerVehicles.defaultType());
 
   // -- what is known --------------------------------------------------------
   let rows = [];

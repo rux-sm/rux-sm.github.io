@@ -13,13 +13,15 @@
    taken: the number that can be promised. A placeholder asks for no bus.
 
    `read(client, { from, to, vehicleType })` reads what it needs and answers
-   the whole count; `spareFor(count, vehicleType)` is how many buses of a
-   type it can promise, a coach where none is named.
+   the whole count; `spareFor(count, vehicleType)` is how many vehicles of a
+   type it can promise, of the office's first type, vehicles.js's
+   `defaultType`, where none is named.
    ========================================================================== */
 (() => {
   'use strict';
 
   const Week = window.SchedulerWeek;
+  const Vehicles = window.SchedulerVehicles;
   const Clashes = window.SchedulerClashes;
   const Billing = window.SchedulerBilling;
   const TRIP_LEGS = window.SchedulerToDo?.TRIP_LEGS
@@ -81,7 +83,7 @@
     // A leg that ended the day before may take the first day asked, or be back on it past midnight,
     // and one that starts after the last day asked may leave the yard on it.
     const since = dayFrom(from, -1), ahead = dayFrom(until, Week.AHEAD_DAYS);
-    const [buses, drivers, trips, offRoad, timeOff, late] = await Promise.all([
+    const [buses, drivers, trips, offRoad, timeOff, office] = await Promise.all([
       busQuery.then(unwrap),
       client.from('drivers').select('id, name, short_name, phone, priority').eq('status', 'active').order('sort_order').then(unwrap),
       // A trip with a leg that ends, or with no end starts, on or after the day before, by `ends`.
@@ -90,11 +92,14 @@
         .or(`end_date.gte.${since},start_date.gte.${since}`, { referencedTable: 'ends' }).then(unwrap),
       client.from('bus_out_of_service').select('bus_id, start_date, end_date, reason').then(unwrap),
       client.from('driver_time_off').select('driver_id, start_date, end_date, reason').then(unwrap),
-      client.from('settings').select('value').eq('key', 'late-return-v1').maybeSingle().then(unwrap),
+      client.from('settings').select('key,value').in('key', ['late-return-v1', Vehicles.KEY]).then(unwrap),
     ]);
 
     // Each leg with the days it takes: `end` its last day counted, `back` when it is back after that.
-    Week.setLateReturn(late?.value);
+    const setting = key => office.find(r => r.key === key)?.value;
+    Week.setLateReturn(setting('late-return-v1'));
+    // The office's types, which say the type a count assumes where none is named.
+    Vehicles.set(setting(Vehicles.KEY) ?? []);
     const takenOf = new Map(trips.map(t => [t.id, legsTaken(t)]));
     const takenBy = t => takenOf.get(t.id) ?? [];
 
@@ -207,10 +212,9 @@
     };
   }
 
-  /* How many buses a count can promise of a type, a coach where none is
-     named, since a van is never offered in place of a bus. */
-  const BUS = 'Coach';
-  const spareFor = (count, vehicleType) => count?.spare_buses?.[vehicleType || BUS] ?? 0;
+  /* How many vehicles a count can promise of a type, the office's first type
+     where none is named, since one type is never offered in place of another. */
+  const spareFor = (count, vehicleType) => count?.spare_buses?.[vehicleType || Vehicles.defaultType()] ?? 0;
 
-  window.SchedulerAvailability = { read, spareFor, BUS, dayFrom };
+  window.SchedulerAvailability = { read, spareFor, dayFrom };
 })();

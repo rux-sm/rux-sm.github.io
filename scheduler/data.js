@@ -697,6 +697,7 @@
         deadMilesLimit = Number(byKey.get('dead-miles-v1')?.miles) > 0 ? Number(byKey.get('dead-miles-v1').miles) : null;
         setRequirementList(byKey.get('requirements-v1'));
         window.SchedulerVehicles?.set(byKey.get('vehicle-types-v1'));
+        window.SchedulerVehicles?.setWord(byKey.get('vehicle-word-v1'));
         setFollowUp(byKey.get('follow-up-v1'));
         window.SchedulerBar.setMissingDays(byKey.get('missing-alert-v1'));
         window.SchedulerDriverText?.use(byKey.get('texting-v1'));

@@ -1266,8 +1266,8 @@
        and opens it the same way as the board's menu. -->
   <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-icons rux--menu--with-selectable-items" id="scheduler-bar-menu" role="menu" tabindex="-1" hidden>
     <!-- Seven groups, parted by rules, the most used first: the trip, with
-         its number beside Open trip; the papers the office makes (its trip
-         sheet, quote and invoice); the papers that come back and are
+         its number beside Open trip; the papers the office makes (its
+         worksheet, quote and invoice); the papers that come back and are
          uploaded (its itinerary, signed contract and PO), the only items
          that wear a check; the day on the road (its email thread, the people
          to call or text, the tracking link, the map and its driver); what
@@ -1282,12 +1282,15 @@
       <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-open-note" hidden></div>
     </li>
     <li class="rux--menu-item-divider" role="separator"></li>
-    <!-- The trip sheet the drivers are handed: the itinerary form's Detailed
-         layout of the bar's leg, as the Route tab's menu opens it. -->
+    <!-- The worksheet that shows the price is right: the itinerary form's
+         Detailed layout of the bar's leg, its miles a day, hours and price,
+         as the Route tab's menu opens it, with the miles its bus rental is
+         priced on beside the word, which data.js sets. -->
     <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-sheet">
       <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-printer"/></svg></div>
-      <div class="rux--menu-item__label">Trip sheet</div>
+      <div class="rux--menu-item__label">Worksheet</div>
+      <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-sheet-note" hidden></div>
     </li>
     <!-- The trip's Customer quote form, straight from its Forms list, whose
          Back returns to that list, with the price sent beside the word once
@@ -1328,7 +1331,7 @@
     <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-contract">
       <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true" class="rux--icon-indicator--succeeded scheduler-status-icon"><use href="#i-checkmark--filled"/></svg></div>
-      <div class="rux--menu-item__label">Signed contract</div>
+      <div class="rux--menu-item__label">Contract</div>
       <div class="rux--menu-item__shortcut scheduler-bar-menu__note" id="scheduler-bar-menu-contract-note" hidden></div>
     </li>
     <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bar-menu-po">

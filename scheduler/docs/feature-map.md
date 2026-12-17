@@ -77,7 +77,7 @@ mouse or pen only (`carried.js`).
 | Crew tip | rest the mouse on a bar's drivers row | a name shortened or cut in that row | `crew-tip.js`, `bar.js` |
 | Trip card | press a bar; its marks open Alerts, Updates and Close-out, a cancelled bar's Updates alone; Route from its menu; the live card on a bus out | — | `trip-tips.js`, `bar.js` |
 | Open the trip | press a bar to select it, then Enter; or double-click it; or Open trip in its menu | a second single press clears the selection; a double-click on one of the bar's marks opens its card, not the trip | `app.js`, `data.js` |
-| Bar menu | right-click a bar: Open trip, Trip sheet, Quote, Invoice, Itinerary, Signed contract, PO, Email, Call or text, Copy tracking link, Show on map, Assign driver, Mark hotel booked, Color, Send to chat, History, Copy trip…, Take off this bus, Cancel trip… | items hide by state, and for the trip open in the editor; a cancelled bar keeps only the read-only ones | `data.js` |
+| Bar menu | right-click a bar: Open trip, Worksheet, Quote, Invoice, Itinerary, Contract, PO, Email, Call or text, Copy tracking link, Show on map, Assign driver, Mark hotel booked, Color, Send to chat, History, Copy trip…, Take off this vehicle, Cancel trip… | items hide by state, and for the trip open in the editor; a cancelled bar keeps only the read-only ones | `data.js` |
 | Seat menu | right-click a driver's name on a bar: Open driver, Call, Text, Remind or Tell, their answer, Move to seat, Take off this vehicle | — | `data.js` |
 | Vehicle menu | right-click a vehicle number: Open vehicle, Show on map, Mark out of service… | Show on map only for a vehicle Samsara reports | `bus-head.js`, `away.js` |
 | New trip here | right-click an empty day | — | `data.js` |
@@ -101,7 +101,7 @@ cancelled trip.
 | Booking contact, email thread | Details → Booking contact | — | `data.js` |
 | Trip contacts | Details; Drop-off and Pickup contacts on a split | — | `data.js` |
 | Pickup, Drop-off, stops | Route tiles; right-click a stop to move or remove it | — | `data.js`, `route-figures.js` |
-| Route menu | Route → the ⋮ beside the day heading: Preview and print trip sheet, Measure drives again, Route times, Fuel card limits, Add route, Remove route | Measure, Add and Remove are off while Route complete is on | `data.js` |
+| Route menu | Route → the ⋮ beside the day heading: Preview and print worksheet, Measure drives again, Route times, Fuel card limits, Add route, Remove route | Measure, Add and Remove are off while Route complete is on | `data.js` |
 | Route complete | Route, the switch at the foot | the route lacks nothing | `data.js` |
 | Vehicles, drivers | Assign: Assign best, a vehicle tile, Add vehicle | — | `data.js` |
 | Relief driver | Route: a stop's window, Relief driver and Vehicle; Assign: Reliefs, a relief's tile | a vehicle saved, for the Vehicle select | `data.js`, `leg-facts.js` |

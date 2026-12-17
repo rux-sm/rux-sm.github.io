@@ -846,19 +846,21 @@
 
   const LEGS = ['outbound', 'return'];
   const legName = (trip, leg) => (isReturn(trip, leg) ? 'Return' : 'Outbound');
-  /* The trip sheet's name in its head, saying whose sheet it is where a
-     trip prints more than one on a day or a split: a split of two legs names
-     its Drop-off and Pickup, as the Files tab names the two, and a leg of
-     more than one route names the route, as the list of copies does, so
-     "Route 2 trip sheet" or "Pickup Route 2 trip sheet", the route's name
-     as the office typed it. Any other leg's sheet is a Trip sheet, told
-     apart by its date. */
-  const sheetName = (trip, leg) => {
+  /* The sheet's name in its head, a Trip sheet for the drivers and a
+     Worksheet for the Detailed layout, the office's proof of the miles and
+     hours the price stands on, saying whose sheet it is where a trip prints
+     more than one on a day or a split: a split of two legs names its
+     Drop-off and Pickup, as the Files tab names the two, and a leg of more
+     than one route names the route, as the list of copies does, so "Route 2
+     trip sheet" or "Pickup Route 2 worksheet", the route's name as the
+     office typed it. Any other leg's sheet is told apart by its date. */
+  const sheetName = (trip, leg, detailed = false) => {
     const row = legRow(trip, leg);
     const split = !!row && SHAPE.isSplit(trip) && SHAPE.legsOf(trip).length === 2
       ? (SHAPE.isPickup(trip, row.id) ? 'Pickup' : 'Drop-off') : null;
     const route = routeName(trip, leg);
-    return [split, route, split || route ? 'trip sheet' : 'Trip sheet'].filter(Boolean).join(' ');
+    const word = detailed ? 'worksheet' : 'trip sheet';
+    return [split, route, split || route ? word : word[0].toUpperCase() + word.slice(1)].filter(Boolean).join(' ');
   };
 
   /* A leg by its days, "Mon, Nov 2" or "Fri, Nov 20 – Sun, Nov 22", which is
@@ -1113,13 +1115,14 @@
     // A rental the customer drives has no calculator figure, since no rate prices it.
     const crewHere = (trip.crew || []).filter(a => onLeg(trip, leg, a));
     const selfDrive = crewHere.length > 0 && crewHere.every(a => a.self_drive === true);
+    const pricedHere = l => l.kind === 'relief' || (split ? l.leg === wordOf(trip, leg) : wordOf(trip, leg) === 'outbound');
     const calculated = l => {
       // A typed card fee beside the fee on the other lines printed.
       if (l.kind === 'card_fee') {
         const base = lines.reduce((n, o) => (o.kind === 'card_fee' ? n : n + (num(o.amount) ?? (num(o.cost) ?? 0) * (num(o.quantity) ?? 1))), 0);
         return QL && l.cost_typed ? QL.calculated('card_fee', { base: Math.round(base * 100) / 100 }) : null;
       }
-      if (!QL?.priced(l.kind) || !l.cost_typed || (l.kind !== 'relief' && (split ? l.leg !== wordOf(trip, leg) : wordOf(trip, leg) !== 'outbound'))) return null;
+      if (!QL?.priced(l.kind) || !l.cost_typed || !pricedHere(l)) return null;
       const saved = num(l.dead_miles) ?? 0;
       const dead = saved > 0 ? (Math.round(saved) !== Math.round(routeDead) ? saved : routeDead) : 0;
       return QL.calculated(l.kind, { perDay, days: dayCount, dead, rate: num(l.rate) ?? startingRate(trip), selfDrive }, quoteRules.named);
@@ -1135,7 +1138,9 @@
       const note = split && !l.leg ? 'Whole trip' : kind === 'other' ? l.description || '' : '';
       let basis = '';
       if (kind === 'rental') {
-        const m = num(l.miles);
+        /* A typed price saved before its line kept miles names the miles the
+           calculator prices it on, the ones its figure beside it is worked out from. */
+        const m = num(l.miles) ?? (l.cost_typed && pricedHere(l) && whole > 0 ? whole : null);
         const rate = num(l.rate);
         const dead = num(l.dead_miles) ?? 0;
         // A typed price came from neither rate, so it names neither.
@@ -1284,7 +1289,7 @@
      partner, in a box across both. */
   function detailedHead(subject) {
     const { trip, leg } = subject;
-    return quoteHead(sheetName(trip, leg).toUpperCase(), {
+    return quoteHead(sheetName(trip, leg, true).toUpperCase(), {
       lines: QUOTE_LETTERHEAD,
       refs: [
         [QUOTE_REF, trip.trip_ref || ''],
@@ -1349,7 +1354,7 @@
     const card = el('article', 'scheduler-form scheduler-driver-itinerary');
     if (trip?.id) {
       const start = legStart(trip, leg);
-      nameSheet(card, sheetName(trip, leg), trip,
+      nameSheet(card, sheetName(trip, leg, detailed), trip,
         detailed ? detailedDays(trip, leg) : start ? dateWords(start, legEnd(trip, leg)) : '');
     }
     if (detailed) {

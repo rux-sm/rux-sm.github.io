@@ -8016,8 +8016,19 @@
     item: l.item ?? null, description: l.description ?? null,
     quantity: lineQty(l), cost: money(String(l.cost ?? '')), amount: lineAmount(l),
     cost_typed: !!l.cost_typed,
-    miles: l.miles ?? null, dead_miles: l.dead_miles ?? null, rate: l.rate ?? null,
+    miles: lineMiles(l), dead_miles: l.dead_miles ?? null, rate: l.rate ?? null,
   }));
+
+  /* The miles a line is saved with. A price the calculator works out keeps
+     the miles it was worked out on; a typed rental or second driver line
+     takes its route's miles as they stand, the ones the calculator would
+     price it on, so the worksheet and the bar's menu always set the typed
+     price beside its miles and the calculator's figure. */
+  function lineMiles(l) {
+    if (!l.cost_typed || (l.kind !== 'rental' && l.kind !== 'second_driver')) return l.miles ?? null;
+    const miles = lineBasis(l).miles;
+    return miles > 0 ? miles : l.miles ?? null;
+  }
 
   /* The lines as writes, by id like `listPatch`. A trip opened without its
      lines writes none. */
@@ -8033,12 +8044,16 @@
       const before = id ? was.find(w => String(w.id) === String(id)) : null;
       if (!before) { inserts.push(row); return; }
       seen.add(String(id));
-      const moved = keys.some(k => !same(row[k],
+      const moved = keys.filter(k => !same(row[k],
         NUMBERS.includes(k) ? money(String(before[k] ?? '')) : (before[k] ?? null)));
-      if (moved) updates.push({ id: String(id), patch: row });
+      if (moved.length) updates.push({ id: String(id), patch: row, milesOnly: row.cost_typed && moved.every(k => k === 'miles') });
     });
     const deletes = was.filter(w => !seen.has(String(w.id))).map(w => String(w.id));
-    return { inserts, updates, deletes, work: !!(inserts.length || updates.length || deletes.length) };
+    /* A typed line whose route's miles moved is no change by itself, as a
+       followed estimate is not: an untouched trip stays untouched, and the
+       miles go with the next save. */
+    return { inserts, updates, deletes,
+      work: !!(inserts.length || deletes.length || updates.some(u => !u.milesOnly)) };
   }
 
   /* The rows Save writes for one list, the pending rows in order. A PO
@@ -10594,12 +10609,12 @@
          route times, which apply to every trip, the fuel card, and on a saved
          leg a route added or taken off. */
       const routeMenu = menuTrigger('scheduler-f-routemenu', 'Route actions');
-      /* The trip sheet, the itinerary form's Detailed layout of this leg,
+      /* The worksheet, the itinerary form's Detailed layout of this leg,
          opens from the saved trip, as the customer quote opens from Billing's
          Estimate. */
-      const openTripSheet = () => {
+      const openWorksheet = () => {
         if (editing?.creating || changed()) {
-          toast('info', 'Save the trip first', 'The trip sheet opens from the saved trip.');
+          toast('info', 'Save the trip first', 'The worksheet opens from the saved trip.');
           return;
         }
         openTripForm({ form: 'driver-itinerary', layout: 'detailed', trip: editing.id, leg: r.routeId || r.leg }, routeMenu);
@@ -10621,7 +10636,7 @@
       routeMenu.addEventListener('click', () => {
         const locked = routeLocked();
         openItemsMenu(routeMenu, [
-          { label: 'Preview and print trip sheet', run: openTripSheet },
+          { label: 'Preview and print worksheet', run: openWorksheet },
           { label: 'Measure drives again', disabled: locked, run: measureAgain },
           { label: 'Route times', run: openRouteTimes },
           { label: 'Fuel card limits', run: openFuelLimits },
@@ -16099,11 +16114,12 @@
 
       /* Purchase orders, invoices and quote lines, by id like the payments.
          Their summary columns on the trip, and `quoted_price`, which is the
-         lines' sum, went out with the trip patch (`EDITS`). */
+         lines' sum, went out with the trip patch (`EDITS`). A typed quote
+         line's new miles, no work by themselves, go with any save. */
       for (const [table, what, listWork] of [['trip_pos', 'its purchase orders', posPatch()],
                                              ['trip_invoices', 'its invoices', invoicesPatch()],
                                              ['trip_quote_lines', 'its quote lines', linesPatch()]]) {
-        if (!listWork?.work) continue;
+        if (!listWork?.work && !listWork?.updates.length) continue;
         const placed = row => (table === 'trip_quote_lines' ? lineOnLeg(row) : row);
         for (const item of listWork.inserts) {
           await write(what, client.from(table).insert({ trip_id: tripId, ...placed(item) }));
@@ -16408,7 +16424,7 @@
       return;
     }
 
-    /* The trip sheet of the bar's leg, or of its route on a leg of more than
+    /* The worksheet of the bar's leg, or of its route on a leg of more than
        one, read from the saved trip; the trip open in the editor asks about
        its changes first, as the Route tab's menu does. */
     if (item.id === 'scheduler-bar-menu-sheet') {
@@ -16581,6 +16597,7 @@
     hotelItem.hidden = !bar.dataset.needHotel || locked;
     hotelItem.querySelector('.rux--menu-item__label').textContent =
       bar.dataset.hotelBooked ? 'Mark hotel not booked' : 'Mark hotel booked';
+    drawSheetItem(bar);
     drawQuoteItem(bar);
     drawInvoiceItem(bar);
     if (bar.dataset.cancelled != null) readOnlyMenu(bar);
@@ -16776,6 +16793,26 @@
       const { box, done, wanted, upload } = paperIcons[name];
       box?.replaceChildren(on ? done : wants[name] ? wanted : upload);
     }
+  }
+  /* Worksheet: the miles the bus rental is priced on beside the word, so
+     the price can be checked against them, the bar showing its days: the
+     rental line of the bar's route or leg, or else the trip's own, a typed
+     price's as much as a worked-out one's. */
+  function drawSheetItem(bar) {
+    const trip = panelIndex.trips.get(bar.dataset.tripId);
+    const leg = trip ? legByKey(trip, barLeg(bar)) : null;
+    const split = !!trip && SHAPE.isSplit(trip);
+    const rentals = (trip?.trip_quote_lines || []).filter(l => l.kind === 'rental');
+    const mine = l => (l.route_id ? l.route_id === barRoute(bar)
+      : l.leg_id ? l.leg_id === leg?.legId : split && !!l.leg && l.leg === leg?.leg);
+    const line = rentals.find(mine) ?? rentals.find(l => !l.route_id && !l.leg_id && !(split && l.leg)) ?? null;
+    /* A typed price saved before its line kept miles stands on the trip's
+       estimated miles, which are its one route's on a trip of one leg and
+       one route. */
+    const one = trip?.trip_legs?.length === 1 && (trip.trip_legs[0].trip_routes?.length ?? 1) === 1;
+    const miles = Number(line?.miles) > 0 ? Number(line.miles)
+      : line?.cost_typed && one && Number(trip.est_miles) > 0 ? Number(trip.est_miles) : null;
+    noteItem('sheet', miles ? `${Math.round(miles).toLocaleString('en-US')} mi` : null);
   }
   // Quote: the price sent beside the word once Quote sent on the Billing tab records it.
   function drawQuoteItem(bar) {

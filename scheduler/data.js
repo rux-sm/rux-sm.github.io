@@ -8876,7 +8876,6 @@
     refreshDirty();
   }
 
-  const SWITCH_CHECK = '<svg class="rux--toggle__check" width="6px" height="5px" viewBox="0 0 6 5"><path d="M2.2 2.7L5 0 6 1 2.2 5 0 2.7 1 1.5z"/></svg>';
   /* A yes-or-no question and its switch on one line, as a section heading and
      its control are, the switch answering Yes or No. The question is a label
      too, so a press on its words flips it; Design's form-controls.js flips
@@ -8895,7 +8894,6 @@
     lab.htmlFor = id;
     const look = el('div', 'rux--toggle__appearance');
     const knob = el('div', on ? 'rux--toggle__switch rux--toggle__switch--checked' : 'rux--toggle__switch');
-    knob.innerHTML = SWITCH_CHECK;
     const text = el('span', 'rux--toggle__text', on ? 'Yes' : 'No');
     Object.assign(text.dataset, { ruxOn: 'Yes', ruxOff: 'No' });
     text.setAttribute('aria-hidden', 'true');

@@ -172,6 +172,7 @@
     'fuel-card-v1': { miles: 600, days: 2 },
     'dead-miles-v1': { miles: null },
     'late-return-v1': { hour: 4, night_hour: 11 },
+    'missing-alert-v1': { days: 14 },
     'yard-location-v1': { name: '', address: '', lat: null, lng: null },
     'texting-v1': { messages_account: '' },
     'quickbooks-invoice-v1': { realm: null, items: {}, po_field: null, contact_field: null },
@@ -799,6 +800,9 @@
         { id: 'late-hour', key: 'hour', label: 'The night before, when back before (AM hour)' },
         { id: 'night-hour', key: 'night_hour', label: 'The next day, when out at or after (PM hour)' },
       ],
+      'missing-alert': [
+        { id: 'missing-days', key: 'days', label: 'Show as an alert within (days of the trip)' },
+      ],
     };
     const drawTrips = () => {
       for (const [group, fields] of Object.entries(TRIP_FIELDS)) {
@@ -973,7 +977,8 @@
         ?? take('fuel-card-v1', 'days', whole('fuel-days', 'Fuel card days', { min: 1 }))
         ?? take('dead-miles-v1', 'miles', whole('dead-over', 'Dead miles', { min: 1, blank: true }))
         ?? take('late-return-v1', 'hour', whole('late-hour', 'Late return', { max: 12 }))
-        ?? take('late-return-v1', 'night_hour', whole('night-hour', 'Night departure', { min: 1, max: 12 }));
+        ?? take('late-return-v1', 'night_hour', whole('night-hour', 'Night departure', { min: 1, max: 12 }))
+        ?? take('missing-alert-v1', 'days', whole('missing-days', 'Missing itinerary or trip contact', { max: 365 }));
       if (problem) return { problem };
       // A month keeps its rate only while that rate is still in the list.
       const months = {};

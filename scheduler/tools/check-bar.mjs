@@ -270,11 +270,11 @@ expect('a recorded return cannot erase a decline', icon(Bar.crewEl(declinedDrive
 console.log('\n  Alerts');
 const alerts = ['A hotel to book', 'No one to call on the day', 'More passengers than seats', 'A driver said no', 'A driver to tell',
   'Hours of service', 'The wrong type of bus', 'A bus short of a need', 'Both', 'Nothing paid'];
-// Paperwork, the trip contact and the money among it, is the card's and the to do list's, never the badge's.
+// Paperwork, the money among it, is the card's and the to do list's; a missing trip contact is the badge's once the trip is close, as these samples are.
 expect('a problem wears the alert badge in its colour, and paperwork none', alerts.map(n => mark(drawn('alerts', n)[0])), [
-  null, null, 'amber More passengers than seats: 52 passengers and 49 seats',
+  null, 'amber Trip contact missing', 'amber More passengers than seats: 52 passengers and 49 seats',
   'amber Rosa declined', 'amber Tell Ben: New pickup: Lakeview High School (was Riverside Middle School)', null, 'red Coach needed', 'red Sleeper needed',
-  'red Sleeper needed', null]);
+  'red Sleeper needed · Trip contact missing', null]);
 expect('a later bus of a leg wears only its own problems: a misfit or a driver, not the trip\'s',
   alerts.map(n => mark(drawn('alerts', n, true)[0])), [
   null, null, null, 'amber Rosa declined', 'amber Tell Ben: New pickup: Lakeview High School (was Riverside Middle School)', null, 'red Coach needed', 'red Sleeper needed', 'red Sleeper needed', null]);
@@ -304,7 +304,7 @@ expect('alert buttons expose their purpose and expansion state',
   alerts.filter(n => mark(drawn('alerts', n)[0])).map(n => {
     const badge = drawn('alerts', n)[0].querySelector('.scheduler-bar__alert');
     return [badge.tagName, badge.getAttribute('aria-label').startsWith('Alerts:'), badge.getAttribute('aria-expanded')];
-  }), Array.from({ length: 6 }, () => ['BUTTON', true, 'false']));
+  }), Array.from({ length: 7 }, () => ['BUTTON', true, 'false']));
 // Four months off, with an update written today: the follow-up does not ask, and the money still does.
 const far = new Date(Date.now() + 120 * 864e5).toISOString().slice(0, 10);
 const unpaidTrip = (more = {}) => ({ id: 'np', confirmed: true, quoted_price: 4885, contract_status: 'Signed', start_date: far, end_date: far,
@@ -324,7 +324,12 @@ expect('a partial PO is a problem the bar counts however far off it leaves, unti
 // Four months off, with no trip contact and no itinerary.
 const bare = (more = {}) => unpaidTrip({ trip_contacts: [], itinerary_not_needed: false, po_received: true, po_amount: 4885, ...more });
 const missing = t => Bar.alertsOf(t, {}).map(a => a.words).filter(w => /contact|tinerary/.test(w));
-expect('a trip\'s missing contact and itinerary are needs on its card however far off it leaves, confirmed or not, until marked not needed, and never problems',
+const soonDay = new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10);
+expect('a missing contact and itinerary become problems once the trip leaves within the office\'s days',
+  [Bar.problemsOf(bare({ start_date: soonDay }), {}).map(a => a.spot).sort(), (Bar.setMissingDays({ days: 3 }), Bar.problemsOf(bare({ start_date: soonDay }), {}).length)],
+  [['contact', 'itinerary'], 0]);
+Bar.setMissingDays(null);
+expect('a trip\'s missing contact and itinerary are needs on its card however far off it leaves, confirmed or not, until marked not needed, and no problems that far off',
   [missing(bare()).length, missing(bare({ confirmed: false })).length, missing(bare({ contact_not_needed: true, itinerary_not_needed: true })),
     Bar.problemsOf(bare(), {}).length],
   [2, 2, [], 0]);

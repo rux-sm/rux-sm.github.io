@@ -682,7 +682,7 @@
        refused read keeps what was there. */
     settings: () => client.from('settings').select('key,value')
       .in('key', ['billing-workflow-v1', 'yard-location-v1', 'geoapify-key-v1', 'route-times-v1', 'requirements-v1', 'vehicle-types-v1',
-        'follow-up-v1', 'fuel-card-v1', 'rate-calendar-v1', 'dead-miles-v1', 'late-return-v1', 'texting-v1'])
+        'follow-up-v1', 'fuel-card-v1', 'rate-calendar-v1', 'dead-miles-v1', 'late-return-v1', 'missing-alert-v1', 'texting-v1'])
       .then(r => {
         if (r.error) return;
         const byKey = new Map((r.data || []).map(row => [row.key, row.value]));
@@ -698,6 +698,7 @@
         setRequirementList(byKey.get('requirements-v1'));
         window.SchedulerVehicles?.set(byKey.get('vehicle-types-v1'));
         setFollowUp(byKey.get('follow-up-v1'));
+        window.SchedulerBar.setMissingDays(byKey.get('missing-alert-v1'));
         window.SchedulerDriverText?.use(byKey.get('texting-v1'));
       }),
     // The driver forms customers ask for, which the checklist reads. A
@@ -23677,7 +23678,7 @@
       const start = +bar.dataset.start, end = start + +bar.dataset.span;
       if (end <= from || start >= from + 7) continue;
       const alert = bar.querySelector(':scope > .scheduler-bar__dest .scheduler-bar__alert');
-      if (!alert) continue;
+      if (!alert || alert.classList.contains('scheduler-bar__alert--quiet')) continue;
       const tone = alert.classList.contains('scheduler-bar__alert--error') ? 2 : 1;
       for (let d = Math.max(start, from); d < Math.min(end, from + 7); d++) marks[d - from] = Math.max(marks[d - from], tone);
     }

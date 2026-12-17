@@ -142,13 +142,15 @@
      bar's card openers. It keeps the tone, words and count it was drawn with
      on `data-tone`, `data-words` and `data-count`, which a live warning,
      road-bar.js's, adds to with `alertTo` and leaves again once it has
-     gone. */
+     gone. A trip with no problem that is still missing its itinerary or its
+     trip contact has the mark quiet: the dashed circle its tip lists them
+     with, in the bar's ink, and how many. */
   const alertTo = (m, tone, words, count) => {
-    m.classList.remove('scheduler-bar__alert--error', 'scheduler-bar__alert--warning');
+    m.classList.remove('scheduler-bar__alert--error', 'scheduler-bar__alert--warning', 'scheduler-bar__alert--quiet');
     m.classList.add(`scheduler-bar__alert--${tone}`);
-    m.querySelector('use')?.setAttribute('href', ALERT_ICON[tone]);
+    m.querySelector('use')?.setAttribute('href', tone === 'quiet' ? '#i-circle-dash' : ALERT_ICON[tone]);
     m.querySelector('.scheduler-bar__tag-word').textContent = count ? String(count) : '';
-    m.setAttribute('aria-label', `Alerts: ${words}`);
+    m.setAttribute('aria-label', `${tone === 'quiet' ? 'Other needs' : 'Alerts'}: ${words}`);
   };
   const alertMark = (tone, words, count) => {
     const m = el('button', 'rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__alert');
@@ -214,9 +216,19 @@
      hotel or an HOS form -- is the card's to list and the to do list's to
      ask for, and marks nothing here, or most bars would carry a warning.
      A partial PO is the exception, a warning: the trip reads as confirmed
-     and paid for while part of its price has nothing behind it. */
+     and paid for while part of its price has nothing behind it. So are a
+     missing itinerary and a missing trip contact once the trip leaves
+     within the office's `missing-alert-v1` days; before that they are the
+     bar's quiet mark. */
   const PROBLEM_SPOTS = new Set(['seats', 'driver', 'uncovered']);
-  const isProblem = a => a.row === 'scheduler-card__error' || PROBLEM_SPOTS.has(a.spot);
+  const MISSING = new Set(['itinerary', 'contact']);
+  const MISSING_DAYS = 14;
+  let missingDays = MISSING_DAYS;
+  const setMissingDays = value => {
+    const days = Number(value?.days);
+    missingDays = value?.days != null && Number.isInteger(days) && days >= 0 ? days : MISSING_DAYS;
+  };
+  const isProblem = a => a.row === 'scheduler-card__error' || PROBLEM_SPOTS.has(a.spot) || !!a.due;
   /* A confirmed trip with a price and nothing in hand: no PO, no deposit and
      no payment, as billing.js reads it, where a trip approved to run before
      it is paid has a rung of its own. A placeholder and a cancelled trip are
@@ -455,6 +467,8 @@
     if (!dayOfContact(trip, facts?.leg) && !trip.contact_not_needed) {
       list.push({ row: 'scheduler-card__warn', go: 'details', spot: 'contact', words: 'Trip contact missing' });
     }
+    const days = window.SchedulerFollowUp.daysToGo(trip);
+    if (days != null && days <= missingDays) for (const a of list) if (MISSING.has(a.spot)) a.due = true;
     if (facts?.overSeated) list.push({ row: 'scheduler-card__warn', go: 'fleet', spot: 'seats', words: `More passengers than seats: ${facts.overSeated}` });
     for (const words of facts?.driverAlerts ?? []) list.push({ row: 'scheduler-card__warn', go: 'contacts', spot: 'driver', words });
     for (const n of facts?.needs ?? []) {
@@ -565,7 +579,9 @@
        bus, and every bus's card lists them all. */
     const own = later ? facts.problems.filter(a => a.row === 'scheduler-card__error' || a.spot === 'driver')
       : facts.problems;
-    return { facts, problems: own, tone: own.length ? (own.some(a => a.row === 'scheduler-card__error') ? 'error' : 'warning') : null };
+    if (own.length) return { facts, problems: own, tone: own.some(a => a.row === 'scheduler-card__error') ? 'error' : 'warning' };
+    const quiet = placeholder || trip.cancelled_at || later ? [] : alertsOf(trip, facts).filter(a => MISSING.has(a.spot));
+    return { facts, problems: quiet, tone: quiet.length ? 'quiet' : null };
   }
 
   function draw(b, board) {
@@ -771,6 +787,6 @@
   const opensSection = (showing, current, requested) => !showing || current !== requested;
 
   window.SchedulerBar = {
-    draw, crewGlyph, seatGlyph, seatEl, stageOf, hasLeft, glyphEl, glyphTo, alertMark, alertTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone,
+    draw, setMissingDays, crewGlyph, seatGlyph, seatEl, stageOf, hasLeft, glyphEl, glyphTo, alertMark, alertTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone,
   };
 })();

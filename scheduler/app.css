@@ -1777,6 +1777,9 @@ button.scheduler-row-head__num:focus { outline: none; }
   transition: background-color 70ms cubic-bezier(0.2, 0, 0.38, 0.9);
   position: relative;
 }
+/* A mark of a glyph alone, Updates' with no update and close-out's, is as
+   wide as its glyph, so it stands at the row's end. */
+.scheduler-bar [data-card-opener]:where(:not(:has(> .scheduler-bar__tag-word))) { min-inline-size: 0; }
 /* A mark takes a press on its row's 18px and 4px past either side, where no
    other mark stands, and never into the rows above and below. */
 .scheduler-bar [data-card-opener]::after {

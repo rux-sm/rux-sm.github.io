@@ -290,7 +290,8 @@
     const own = m.dataset.tone ? { tone: m.dataset.tone, words: m.dataset.words, count: Number(m.dataset.count) } : null;
     if (!warnings.length) { if (own) alertTo(m, own.tone, own.words, own.count); else m.remove(); return; }
     const tone = own?.tone === 'error' || warnings.some(w => w.tone === 'error') ? 'error' : 'warning';
-    alertTo(m, tone, [...warnings.map(w => `${w.title}: ${w.detail}`), own?.words].filter(Boolean).join(' · '), warnings.length + (own?.count ?? 0));
+    const raised = own?.tone === 'quiet' ? null : own;
+    alertTo(m, tone, [...warnings.map(w => `${w.title}: ${w.detail}`), raised?.words].filter(Boolean).join(' · '), warnings.length + (raised?.count ?? 0));
   }
 
   const VEHICLE_STATES = {

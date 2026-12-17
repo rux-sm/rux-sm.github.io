@@ -18,7 +18,8 @@ something needs doing:
 - **Two levels, both round,** Carbon's notification pair, `ALERT_ICON`
   in `scheduler/leg-facts.js`: its error circle, slashed, in red means it
   cannot go; its warning circle, with its "!", in amber means act soon.
-  Information is not an alert.
+  Information is not an alert. A missing itinerary or trip contact is amber
+  once the trip leaves within the days Settings sets, 14 unless changed.
 - **One per thing,** its worst, shown once.
 - **Spelled out where there is a line for it:** the 16px icon first, 4px
   before a few words in the line's own grey, at the start of the status
@@ -79,13 +80,14 @@ The bar is always these four lines on a full board. A phone's bar is lines 1, 3 
 
 | Line | Holds |
 | :--- | :--- |
-| 1 | The destination, then 8px after it the leg's tag, a 16px glyph and its words with no fill: the leg's kind and which leg it is; the name gives way to it. At the end of the first day the alert, its 16px icon and 4px after it the count of problems, or, on a trip that is back, what close-out still asks, until it is closed out. Both are marks, below |
+| 1 | The destination, then 8px after it the leg's tag, a 16px glyph and its words with no fill: the leg's kind and which leg it is; the name gives way to it. At the end of the first day the alert, its 16px icon and 4px after it the count of problems, or, with no problem and the itinerary or trip contact still missing, a dashed circle in the bar's ink and how many, or, on a trip that is back, what close-out still asks, until it is closed out. Both are marks, below |
 | 2 | The route's name first, on a leg of more than one route, then the customer, by its short name where it has one and its name in the tip, and who booked, `McAllen High School · Deborah Arney`, at 85% of the bar's ink, cut once at the line's end; who booked is left out where it repeats the customer |
 | 3 | The times, out and back, `5:56 AM – 7:19 PM`, Carbon's label-01, 12px regular; a time not set is a dimmed `--:--` in its place, both on a leg with neither; a live bar's are amber when the bus is late back, or No signal and how long |
 | 4 | The drivers, and at the end of the first day Updates: the chat glyph with the newest update's age after it, the glyph alone with none, a mark that opens Updates, on a cancelled trip too. The line always starts with a 16px icon: the driver's answer until the bus leaves, a filled person while the trip runs, an outline check once it is back, a person for an empty seat; a relief's person carries the swap arrows while the trip runs. On a phone Updates follows the names. The drivers give way to it |
 
-A mark, what opens a tip, is an 18px box at least 48px wide, so the alert's
-glyph and Updates' stand in one column, its glyph 4px in. It has no fill at
+A mark, what opens a tip, is an 18px box, its glyph 4px in: at least 48px wide
+with a count or an age after the glyph, so the alert's glyph and Updates'
+stand in one column, and as wide as its glyph without one. It has no fill at
 rest, and a pill of the bar's strong ink at 8% under the pointer or on
 keyboard focus, 14% while its tip is open or under a press. On a phone it is
 as wide as what it says.

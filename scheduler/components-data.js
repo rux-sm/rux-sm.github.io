@@ -301,7 +301,7 @@
       { busesById, driversById, nameOf: window.SchedulerLegFacts.requirementLabel }) ?? null;
     const alerts = {
       id: 'alerts', title: 'Alerts',
-      intro: "A problem puts the alert at the destination row's end, its icon and how many problems the trip has: red once a bus does not fit or a due seat is empty, amber for more passengers than seats, a driver who said no or must be told, and a partial PO. Other paperwork, a missing contact or itinerary, a hotel or an HOS form, marks nothing on the bar; the card lists it.",
+      intro: "A problem puts the alert at the destination row's end, its icon and how many problems the trip has: red once a bus does not fit or a due seat is empty, amber for more passengers than seats, a driver who said no or must be told, and a partial PO. A missing itinerary or trip contact is amber once the trip is close, and before that, on a bar with no problem, a dashed circle and how many. Other paperwork, a hotel or an HOS form, marks nothing on the bar; the card lists it.",
       samples: [
         { name: 'A hotel to book', note: 'A need that is a job, not equipment.', days: 3,
           rows: [row('101', bar(trip({ customer: 'Coastal Youth Choir', trip_reqs: { hotel: true }, buses: [crewed('b101')] })))] },

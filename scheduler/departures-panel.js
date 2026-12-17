@@ -19,9 +19,9 @@
 
    A toolbar heads the list and stays at its top, glass once the tiles pass
    under it: the day listed, the days to prep for or one day of the week
-   ahead, and Not ready, the legs with something left, or All. The legs
-   stand under their days' headings; with nothing leaving, or nothing left
-   to prep, a line says so where the legs would be. What a trip leaving
+   ahead. Every leg leaving on the days listed stands under its day's
+   heading, ready or not; with nothing leaving, a line says so where the
+   legs would be. What a trip leaving
    past the week ahead still needs is on its card and the Trips page.
 
    Every line of a leg is one line: a mark, a short name, then the word or
@@ -115,7 +115,6 @@
   const prepDays = () => Departures.prepDays(dayFrom(0));
   const prepping = () => days.join() === prepDays().join();
   let days = prepDays();    // the days listed: the days to prep for, or the one day picked on the toolbar
-  let readyToo = false;     // whether the toolbar's switch shows the ready legs too, All, or only those not ready
   let pages = [];           // the days' legs, as departures.js's pages
   let buses = new Map();    // id -> bus, with its number
   let staff = new Map();    // profile id -> profile, for a step's face
@@ -295,7 +294,7 @@
   /* THE TOOLBAR, the list's first row, which stays at its top as the tiles
      pass under it and turns to the band's glass once they do, Design's
      `frame-sticky`, as the trip editor's tab bar does: the day listed, in a
-     menu, and Not ready or All, in Design's small toggle. */
+     menu. */
   const tools = el('div', 'scheduler-pane-tools frame-sticky frame-translucent');
   /* The day is a worded ghost button and its menu, as the toolbar's month
      and the roster's Sort are: Design's small menu of radio items, a tick
@@ -310,29 +309,11 @@
   dayIcon.classList.add('rux--btn__icon');
   dayButton.append(el('span', 'rux--visually-hidden', 'Day: '), dayShown, dayIcon);
   const dayMenu = document.getElementById('scheduler-departures-day-menu');
-  // The switch is Carbon's small toggle, its label hidden and its words the legs it shows.
-  const which = el('div', 'rux--toggle scheduler-pane-tools__fixed');
-  const whichButton = el('button', 'rux--toggle__button');
-  whichButton.type = 'button';
-  whichButton.id = 'scheduler-departures-ready';
-  for (const [k, v] of [['role', 'switch'], ['aria-checked', 'false'], ['aria-labelledby', 'scheduler-departures-ready-label']]) whichButton.setAttribute(k, v);
-  const whichLabel = el('label', 'rux--toggle__label');
-  whichLabel.htmlFor = whichButton.id;
-  whichLabel.id = 'scheduler-departures-ready-label';
-  const whichLook = el('div', 'rux--toggle__appearance rux--toggle__appearance--sm');
-  const whichSwitch = el('div', 'rux--toggle__switch');
-  const whichWords = el('span', 'rux--toggle__text', 'Not ready');
-  whichWords.setAttribute('aria-hidden', 'true');
-  whichWords.dataset.ruxOn = 'All';
-  whichWords.dataset.ruxOff = 'Not ready';
-  whichLook.append(whichSwitch, whichWords);
-  whichLabel.append(el('span', 'rux--toggle__label-text rux--visually-hidden', 'Show ready legs too'), whichLook);
-  which.append(whichButton, whichLabel);
-  tools.append(dayButton, which);
+  tools.append(dayButton);
   body.append(tools, error, list);
   panel.appendChild(body);
 
-  /* The toolbar drawn to the days listed and the switch: its days are the
+  /* The toolbar drawn to the days listed: its days are the
      days to prep for, then each of the week ahead from today; the days to
      prep for are one choice, named as one day is where they are one,
      Tomorrow, or else by their first and last, Sat–Mon. */
@@ -355,9 +336,6 @@
       return li;
     }));
     dayShown.textContent = picks.find(([value]) => value === on)?.[1] ?? dayWord(on);
-    whichButton.setAttribute('aria-checked', String(readyToo));
-    whichSwitch.classList.toggle('rux--toggle__switch--checked', readyToo);
-    whichWords.textContent = readyToo ? 'All' : 'Not ready';
   }
   // A second press shuts the menu, as the month's does.
   dayButton.addEventListener('click', () => {
@@ -384,10 +362,6 @@
     draw();
     body.scrollTop = 0;
     load();
-  });
-  which.addEventListener('rux:toggle', e => {
-    readyToo = !!e.detail?.on;
-    draw();
   });
 
   // -- drawing --------------------------------------------------------------
@@ -749,7 +723,7 @@
   const nothing = () => {
     if (reading) return none('Loading…');
     const when = days.length > 1 ? 'this weekend or Monday' : days[0] === dayFrom(0) ? 'today' : days[0] === dayFrom(1) ? 'tomorrow' : dayWord(days[0]);
-    return none(pages.some(p => days.includes(p.day)) ? `Every trip leaving ${when} is ready.` : `No trips leaving ${when}.`);
+    return none(`No trips leaving ${when}.`);
   };
 
   /* What each leg on screen was drawn from, by its key in list order, so a
@@ -757,10 +731,8 @@
      that leg alone. The day is in it, since a day is headed Today or Tomorrow. */
   let drawn = new Map();
   const printOf = page => `${dayFrom(0)}|${JSON.stringify(page)}`;
-  /* The legs listed, the days' in order: with Not ready, the legs with
-     something left, and the open leg too, so one made ready while open
-     stays where it is until it is shut. */
-  const listed = () => days.flatMap(d => pages.filter(p => p.day === d && (readyToo || p.left > 0 || keyOf(p) === openKey)));
+  // The legs listed: every leg leaving on the days listed, the days' in order.
+  const listed = () => days.flatMap(d => pages.filter(p => p.day === d));
   const stepLeg = id => String(id ?? '').split('|')[0];
 
   /* A node brought to what `to` draws, in place: what differs changes and
@@ -889,11 +861,9 @@
     }
     setTimeout(() => item.querySelector('.rux--accordion__heading')?.scrollIntoView({ block: 'nearest' }), 150);
   });
-  // A ready leg kept while open goes once it is shut, where only the legs not ready are listed.
+  // The open leg shut is forgotten, so a redraw leaves it shut.
   list.addEventListener('rux:accordion-closed', e => {
-    if (e.target.dataset?.key !== openKey) return;
-    openKey = null;
-    if (!readyToo && listed().length !== drawn.size) setTimeout(draw, 150);
+    if (e.target.dataset?.key === openKey) openKey = null;
   });
   /* A step marked by hand, done or back to not done. Its mark asks in the
      line; Yes writes what the place the step is done writes, on the driver's

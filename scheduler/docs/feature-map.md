@@ -57,7 +57,7 @@ pages, opened from a driver's Trips tab, are in `../share/`.
 | The week (calendar), Month | toolbar's first two buttons; Month also turns a month a swipe, or M or Y held with ←/→, its tooltip saying so | — | `data.js`, `app.css` |
 | Today, Previous week, Next week | toolbar; T, ←/→ (Shift a week) | Today is wide screens only; the arrows hide on the compact board | `data.js` |
 | To do list | toolbar; pane on the left | — | `to-do-list.js`, `to-do-rows.js` |
-| Departures | toolbar; day menu, Not ready or All | — | `departures-panel.js`, `departures.js` |
+| Departures | toolbar; day menu, every leg leaving that day | — | `departures-panel.js`, `departures.js` |
 | Waiting | ⋮ → Waiting; pane on the left, shut by its × | — | `waiting-list.js`, `waiting.js` |
 | Cancelled trips | toolbar; ⋮ → Show cancelled trips on a phone; a band under No bus | — | `data.js` |
 | Forms | ⋮ → Forms; panel framing `print.html` | opens on the selected trip, else the editor's, else the list | `data.js`, `print.js` |

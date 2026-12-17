@@ -12,7 +12,9 @@ wide glyph, which is the room to aim for.
 
 A drawing with a status badge is three paths: the figure in the ink it is
 given, the badge in `--rux-icon-badge`, or that same ink where it is unset,
-and the badge's symbol in the page's background colour.
+and the badge's symbol in the page's background colour. A status disc with
+no figure is two: the background colour, then the disc in
+`--rux-icon-badge` with its symbol cut out of it.
 
 `npm run icons` picks up whatever is here. Nothing checks a drawing against a
 publisher, because there is none — these are ours.

@@ -533,12 +533,15 @@ expect('the hour the clocks go back: a leg leaves at the first 1:30 and is back 
   ['2026-11-01T06:30:00.000Z', '2026-11-01T07:30:00.000Z', '2026-11-01T07:30:00.000Z', '2026-11-01T08:30:00.000Z']);
 expect('the bar carries no speed or fuel: those are the bus column\'s',
   ['.scheduler-road__card', '.scheduler-road__big', '.scheduler-road__pct'].map(q => has(lit('At highway speed'), q)), [false, false, false]);
-expect('a trip in progress wears no bus icon, no answers and no duty marks: its drivers each behind the filled person',
+expect('a trip in progress wears no bus icon and no duty buttons: each driver behind what Samsara has them doing',
   ['At highway speed', 'Two drivers', 'Someone else at the wheel'].map(n => {
     const drivers = lit(n).querySelector(':scope > .scheduler-bar__drivers');
-    return [has(lit(n), '.scheduler-road__dot'), drivers.hasAttribute('data-card-opener'), has(drivers, '.scheduler-crew__duty'), [...drivers.querySelectorAll('.scheduler-crew')].every(c => icon(c) === '#i-user--filled')];
+    return [has(lit(n), '.scheduler-road__dot'), drivers.hasAttribute('data-card-opener'), has(drivers, '.scheduler-crew__duty'), [...drivers.querySelectorAll('.scheduler-crew')].every(c => icon(c).startsWith('#r-duty--'))];
   }),
   [[false, false, false, true], [false, false, false, true], [false, false, false, true]]);
+expect('a driver\'s mark out is their duty, at the wheel the steering wheel',
+  ['Two drivers', 'Resting', 'Engine off'].map(n => [...lit(n).querySelectorAll('.scheduler-bar__drivers .scheduler-crew')].map(icon)),
+  [['#r-duty--driving', '#r-duty--sleeper'], ['#r-duty--sleeper', '#r-duty--on'], ['#r-duty--off']]);
 expect('a bar out draws no hours, meters or rest of its drivers: those are their tiles\' in the driver rail',
   ['At highway speed', 'Two drivers', 'Resting', 'Engine off', 'Short on hours', 'Wrong bus'].map(n =>
     has(lit(n), '.scheduler-crew__hours, .scheduler-crew__left, .scheduler-crew__rest, .scheduler-crew__rest-time')), [false, false, false, false, false, false]);

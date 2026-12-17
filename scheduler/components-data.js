@@ -388,7 +388,7 @@
     const one = (name, note, b, more = {}) => ({ name, note, days: 3, rows: [row('101', b)], ...more });
     const road = {
       id: 'road', title: 'Out on the road',
-      intro: 'While its bus is out, a bar lights from Samsara: its times and its warnings, its drivers drawn as a planned bar draws them, the one at the wheel first behind the steering wheel. What the bus and each driver are doing is the bus column\'s and the driver rail\'s. Motion above sets how much it moves.',
+      intro: 'While its bus is out, a bar lights from Samsara: its times and its warnings, each driver behind what Samsara has them doing, the one at the wheel first. What the bus is doing is the bus column\'s, and each driver\'s hours the driver rail\'s. Motion above sets how much it moves.',
       samples: [
         one('At highway speed', 'The speed, and a green bar lit for every 16 mph, rising like a phone\'s signal.', live('Lakeview High School')),
         one('One day wide', 'The narrowest a bar gets: the rows are laid out for it.', live('Northside Band', { span: 1 })),

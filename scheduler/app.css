@@ -2766,6 +2766,8 @@ button.scheduler-row-head__num:focus { outline: none; }
 svg[data-badge="blue"] { --rux-icon-badge: var(--rux-status-blue); }
 svg[data-badge="green"] { --rux-icon-badge: var(--rux-status-green); }
 svg[data-badge="red"] { --rux-icon-badge: var(--rux-status-red); }
+svg[data-badge="purple"] { --rux-icon-badge: var(--rux-status-purple); }
+svg[data-badge="gray"] { --rux-icon-badge: var(--rux-status-gray); }
 /* A seat still to fill: a dashed empty ring, Carbon's circle dash, the size
    of the filled circle a driver not yet sent wears, so only the dashes differ. */
 .scheduler-crew__dot { inline-size: 13px; block-size: 13px; border-radius: 50%; background: currentColor; }

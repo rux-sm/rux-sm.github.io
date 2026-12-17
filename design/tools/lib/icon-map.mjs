@@ -205,6 +205,11 @@ export const ICONS = {
   'user': { material: 'person', rux: null },
   'user--filled': { material: 'person-fill', rux: null },
   'user--relief': { material: null, rux: 'user--relief' },  // A driver on for part of a trip: a person with the swap arrows.
+  'duty--driving': { material: null, rux: 'duty--driving' },  // Samsara's driving: a steering wheel cut out of a disc.
+  'duty--on': { material: null, rux: 'duty--on' },  // Samsara's on duty, not driving: Carbon's play disc over dark ink.
+  'duty--sleeper': { material: null, rux: 'duty--sleeper' },  // Samsara's sleeper berth: a moon cut out of a disc.
+  'duty--off': { material: null, rux: 'duty--off' },  // Samsara's off duty: Carbon's pause disc over dark ink.
+  'duty--none': { material: null, rux: 'duty--none' },  // A driver Samsara has no duty status for: Carbon's subtract disc over dark ink.
   'user--not-sent': { material: null, rux: 'user--not-sent' },  // A driver not yet sent their trip: the person alone, where its badged twins draw them.
   'user--waiting': { material: null, rux: 'user--waiting' },  // A driver whose answer is waited on: the person with a clock in a badge.
   'user--confirmed': { material: null, rux: 'user--confirmed' },  // A driver who said yes: the person with a check in a badge.

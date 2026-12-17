@@ -15,8 +15,8 @@
      problems are, and in the Alerts tip it opens.
    - The customer row and Updates' pill stay, as on any bar. What belongs to the bus,
      its speed, fuel and DEF, is the bus column's, bus-head.js's.
-   - The drivers, by name alone, as bar.js draws a bus that has left: what
-     a driver is doing, their hours and their rest, is their tile's in the
+   - The drivers, each name behind what Samsara has them doing, a symbol in
+     a status disc; their hours and their rest are their tile's in the
      driver rail, and its card says it in full. The one at the wheel stands
      first. A driver Samsara has in another bus says that bus in red; a
      co-driver in another of the buses they ride says it in the row's ink.
@@ -144,12 +144,54 @@
     const min = Math.max(0, Math.floor((Date.now() - Date.parse(at)) / 60e3));
     return min < 60 ? `${min}m` : min < 48 * 60 ? `${Math.floor(min / 60)}h` : `${Math.floor(min / 1440)}d`;
   };
-  /* Each seat is a planned bar's, its name with its answer. The driver at
-     the wheel stands first behind the steering wheel, which stands in their
-     answer's place. A driver Samsara has in another bus says that bus in
+  /* EACH DUTY'S SEAT GLYPH, which stands in the answer's place while the bus
+     is out: a yard move is work and personal conveyance is off the job. */
+  const SEATS = {
+    driving: { href: '#r-duty--driving', badge: 'green' },
+    on: { href: '#r-duty--on', badge: null },
+    yard: { href: '#r-duty--on', badge: null },
+    sleeper: { href: '#r-duty--sleeper', badge: 'purple' },
+    off: { href: '#r-duty--off', badge: 'gray' },
+    personal: { href: '#r-duty--off', badge: 'gray' },
+    none: { href: '#r-duty--none', badge: 'gray' },
+  };
+  const seatOf = d => SEATS[d?.wheel ? 'driving' : d?.duty] ?? SEATS.none;
+  /* A seat's mark as `seat` draws it, or with none as bar.js drew it, which
+     is kept on the mark meanwhile. */
+  function markTo(item, seat) {
+    const m = item.querySelector(':scope > .scheduler-crew__mark');
+    const svg = m?.querySelector('svg');
+    if (!svg) return;
+    const was = m.dataset.was ? JSON.parse(m.dataset.was) : null;
+    if (!seat) {
+      if (!was) return;
+      window.SchedulerBar.glyphTo(svg, was.href);
+      delete svg.dataset.badge;
+      if (was.badge) svg.dataset.badge = was.badge;
+      m.setAttribute('aria-label', was.label);
+      item.dataset.said = was.said;
+      delete m.dataset.was;
+      return;
+    }
+    const kept = was ?? { href: svg.querySelector('use').getAttribute('href'), badge: svg.dataset.badge ?? null,
+      label: m.getAttribute('aria-label') ?? '', said: item.dataset.said ?? '' };
+    if (!was) m.dataset.was = JSON.stringify(kept);
+    window.SchedulerBar.glyphTo(svg, seat.href);
+    delete svg.dataset.badge;
+    if (seat.badge) svg.dataset.badge = seat.badge;
+    m.setAttribute('aria-label', [kept.label, seat.word].join(' · '));
+    item.dataset.said = [kept.said, seat.word].join(' · ');
+  }
+  /* The driver at the wheel stands first. A driver Samsara has in another bus says that bus in
      red; a co-driver in another of the buses they ride says it in the
      row's ink. */
-  function crewOn(item, d, elsewhere, riding = null) {
+  function crewOn(item, bus, d, elsewhere, riding = null) {
+    /* A seat with someone in it wears its duty, or the dash while Samsara
+       has them signed out; one who declined, a relief not yet signed in and
+       a driver in another bus keep bar.js's mark. */
+    const seated = bus && item.dataset.driverId && !item.classList.contains('scheduler-crew--declined')
+      && !elsewhere && !riding && (d || !item.dataset.seat?.startsWith('relief'));
+    markTo(item, seated ? { ...seatOf(d), word: d ? (d.wheel ? DUTY.driving : DUTY[d.duty] ?? DUTY.unknown).word : 'Not logged in' } : null);
     item.querySelector(':scope > .scheduler-crew__away')?.remove();
     item.classList.remove('scheduler-crew--wheel', 'scheduler-crew--away', 'scheduler-crew--riding');
     item.removeAttribute('title');
@@ -246,7 +288,7 @@
     const away = said?.warnings.find(w => w.kind === 'wrongBus') ?? null;
     for (const item of crew) {
       const id = item.dataset.driverId;
-      crewOn(item, bus?.drivers.find(d => d.driver_id && d.driver_id === id) ?? null, away && away.driver === id ? away : null,
+      crewOn(item, bus, bus?.drivers.find(d => d.driver_id && d.driver_id === id) ?? null, away && away.driver === id ? away : null,
         said?.riding?.find(r => r.driver === id) ?? null);
     }
     wheelOn(bar, bus, named);
@@ -264,7 +306,7 @@
     const who = el('span', 'scheduler-road__who scheduler-crew scheduler-crew--wheel');
     who.classList.add('scheduler-crew--away');
     const mark = el('span', 'scheduler-crew__mark');
-    mark.appendChild(window.SchedulerBar.glyphEl({ href: '#i-user--filled', box: '0 0 32 32', indicator: null }));
+    mark.appendChild(window.SchedulerBar.glyphEl({ ...SEATS.driving, box: '0 0 32 32', indicator: null }));
     who.append(mark, el('span', 'scheduler-crew__name', short(wheel.name)), el('span', 'scheduler-crew__away', 'not on trip'));
     who.title = `${wheel.name}, not on this trip\nSamsara: ${words(wheel)}`;
     who.dataset.name = wheel.name;

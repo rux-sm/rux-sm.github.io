@@ -282,6 +282,12 @@ expect('each empty seat inside fourteen days is an alert the badge counts, and n
   drawn('crew', 'Empty seats').map(b => mark(b)), ['red Co-driver missing · Relief end missing', null]);
 expect('the alert badge ends the destination row', alerts.filter(n => mark(drawn('alerts', n)[0])).map(n => drawn('alerts', n)[0].querySelector('.scheduler-bar__dest > .scheduler-bar__end:last-child').children.at(-1)?.classList.contains('scheduler-bar__alert')),
   alerts.filter(n => mark(drawn('alerts', n)[0])).map(() => true));
+expect('a partner is a company: a building with its answer in a badge, solid while the trip runs and the check once it is back',
+  [[false, null], [true, null], [true, 'out'], [true, 'back']].map(([ok, stage]) => {
+    const m = Bar.partnerEl({ partner_id: 'p1', partner_confirmed: ok }, { name: 'Valley Coach' }, stage).querySelector('.scheduler-crew__mark');
+    return [useOf(m), m.querySelector('svg').dataset.badge ?? null];
+  }),
+  [['#r-company--waiting', 'yellow'], ['#r-company--confirmed', 'green'], ['#r-company--filled', null], ['#i-checkmark--outline', null]]);
 expect('a driver\'s and a partner\'s icon is their status, named for a screen reader, and not a button: the only presses on a bar are its chat mark, alert and close-out mark',
   [drawn('crew', 'Empty seats').flatMap(b => [...b.querySelectorAll('.scheduler-crew__mark')]).every(m => m.tagName === 'SPAN' && m.dataset.cardOpener == null),
     (() => { const m = drawn('trip-bar', 'Update ages')[0].querySelector('.scheduler-crew > .scheduler-crew__mark'); return [m.getAttribute('role'), !!m.getAttribute('aria-label')]; })(),

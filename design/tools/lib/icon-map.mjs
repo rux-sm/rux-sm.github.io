@@ -205,6 +205,9 @@ export const ICONS = {
   'user': { material: 'person', rux: null },
   'user--filled': { material: 'person-fill', rux: null },
   'user--relief': { material: null, rux: 'user--relief' },  // A driver on for part of a trip: a person with the swap arrows.
+  'company--confirmed': { material: null, rux: 'company--confirmed' },  // A company that said yes: a building with a check in a badge.
+  'company--filled': { material: null, rux: 'company--filled' },  // A company doing the job: a solid building.
+  'company--waiting': { material: null, rux: 'company--waiting' },  // A company yet to answer: a building with a clock in a badge.
   'duty--driving': { material: null, rux: 'duty--driving' },  // Samsara's driving: a steering wheel cut out of a disc.
   'duty--on': { material: null, rux: 'duty--on' },  // Samsara's on duty, not driving: Carbon's play disc over dark ink.
   'duty--sleeper': { material: null, rux: 'duty--sleeper' },  // Samsara's sleeper berth: a moon cut out of a disc.

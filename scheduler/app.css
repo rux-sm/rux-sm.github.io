@@ -3004,13 +3004,6 @@ svg[data-badge="gray"] { --rux-icon-badge: var(--rux-status-gray); }
 .scheduler-bar:not(.scheduler-bar--open, .scheduler-bar--back) .scheduler-bar__crew > .scheduler-crew[data-seat][data-driver-id] { cursor: grab; }
 .scheduler-crew.scheduler-crew--carried { opacity: .4; }
 .scheduler-crew.scheduler-crew--carried :is(.scheduler-crew__dot, .scheduler-crew__mark svg) { visibility: hidden; }
-.scheduler-crew__mark--success { color: var(--rux-status-green); }
-.scheduler-crew__mark--error { color: var(--rux-status-red); }
-.scheduler-crew__mark--warning { color: var(--scheduler-mark-warning); }
-/* A request still out to its driver is blue, Carbon's In progress; neutral
-   workflow states stay gray; missing assignment takes the warning yellow. */
-.scheduler-crew__mark--normal { color: var(--rux-status-blue); }
-.scheduler-crew__mark--off { color: var(--rux-status-gray); }
 /* The bar menu's Call or text carries the card's Needs bell, in its warning
    colour, while a driver on the bus is to be told of a change; its Open trip,
    Invoice, Itinerary and Email carry a note beside the word, such as the

@@ -394,16 +394,18 @@
      partner, its mark the partner's answer, confirmed or waited on, until the
      bus leaves and then the stage's, as a driver's is. */
   const partnerName = partner => partner?.name || 'A partner';
-  const partnerStatus = assign => DRIVER_STATUSES.find(s => s.value === (assign.partner_confirmed ? 'confirmed' : 'pending-response'));
+  // A partner's seat glyph: the company's building, with its answer in a badge until the bus leaves.
+  const partnerGlyph = (assign, stage) => ({ box: '0 0 32 32', indicator: null, ...(
+    stage === 'back' ? STAGES.back.glyph : stage ? { href: '#r-company--filled' }
+      : assign.partner_confirmed ? { href: '#r-company--confirmed', badge: 'green' } : { href: '#r-company--waiting', badge: 'yellow' }) });
   const partnerText = (assign, partner) => `Partner ${partnerName(partner)} · ${assign.partner_confirmed ? 'Confirmed' : 'Not confirmed'}`;
   function partnerEl(assign, partner, stage) {
     const item = el('span', 'scheduler-crew');
     item.dataset.partnerId = assign.partner_id;
-    const status = partnerStatus(assign);
-    const mark = el('span', stage ? 'scheduler-crew__mark' : `scheduler-crew__mark scheduler-crew__mark--${status.tone} scheduler-crew__mark--dot`);
+    const mark = el('span', 'scheduler-crew__mark');
     mark.setAttribute('role', 'img');
     mark.setAttribute('aria-label', stage ? `Partner ${partnerName(partner)} · ${STAGES[stage].words}` : partnerText(assign, partner));
-    mark.appendChild(glyphEl(stage ? STAGES[stage].glyph : { href: status.icon, box: '0 0 32 32', indicator: status.indicator }));
+    mark.appendChild(glyphEl(partnerGlyph(assign, stage)));
     item.append(mark, el('span', 'scheduler-crew__name', partnerName(partner)));
     item.dataset.name = partnerName(partner);
     item.dataset.said = `Partner · ${stage ? STAGES[stage].words : assign.partner_confirmed ? 'Confirmed' : 'Not confirmed'}`;

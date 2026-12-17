@@ -23,7 +23,7 @@ Files are in `design/`.
 | Kitchen sink | `kitchen-sink.html#<section>` | `tools/build-sink.mjs` from `sink/`, in `sink/ORDER` |
 | Page builder | `builder.html` | `tools/build-builder.mjs`, `builder/builder.js` |
 | Theme creator | `theme-creator.html` | `tools/build-theme-creator.mjs`, `theme-creator/theme-creator.js` |
-| Icons: Search icons, My icons, Carbon, Material | `icons.html` | `icons/icons.js`, from `assets/icons.svg` |
+| Icons: Search icons, the set picker (All icons, My icons, Carbon, Material), a square to show that icon on the template grid, sizes 16, 20, 24, 32 | `icons.html` | `icons/icons.js`, from `assets/icons.svg` |
 | Logo preview | `logo-preview.html` | `logo-preview/logo-preview.js` |
 | A template | `templates/<name>.html`, seventeen, as Home's Templates lists them | `templates/` |
 

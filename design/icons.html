@@ -19,16 +19,33 @@
 <style>
 /* The sheet's own layout, ics- so check-classes ignores it as it ignores the
    sink's ks-. Tokens only. */
-.ics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 1px; margin-block-start: var(--rux-spacing-05); }
-.ics-item { display: flex; flex-direction: column; align-items: center; gap: var(--rux-spacing-04); padding: var(--rux-spacing-06) var(--rux-spacing-03) var(--rux-spacing-04); background: var(--rux-layer-01); color: var(--rux-icon-primary); text-align: center; min-inline-size: 0; }
-.ics-name { color: var(--rux-text-secondary); overflow-wrap: anywhere; }
-.ics-item[hidden], .ics-section[hidden], .ics-none[hidden] { display: none; }
+.ics-preview { display: flex; flex-wrap: wrap; gap: var(--rux-spacing-07); align-items: flex-start; padding: var(--rux-spacing-06); background: var(--rux-layer-01); border: 1px solid var(--rux-border-subtle-01); }
+.ics-template { display: block; inline-size: min(20rem, 100%); aspect-ratio: 1; block-size: auto; color: var(--rux-icon-primary); background: var(--rux-background); }
+.ics-template * { vector-effect: non-scaling-stroke; }
+.ics-pad { fill: var(--rux-support-error); fill-opacity: 0.1; }
+.ics-pixels { fill: none; stroke: var(--rux-border-subtle-01); }
+.ics-keys { fill: none; stroke: var(--rux-link-primary); stroke-opacity: 0.6; }
+.ics-about { display: flex; flex-direction: column; gap: var(--rux-spacing-05); min-inline-size: 14rem; }
+.ics-about p { color: var(--rux-text-secondary); }
+.ics-real { display: grid; place-items: center; inline-size: 4rem; block-size: 4rem; border: 1px solid var(--rux-border-subtle-01); color: var(--rux-icon-primary); }
+.ics-bar { display: flex; position: sticky; inset-block-start: 3rem; z-index: 2; }
+.ics-bar > .rux--search { flex: 2 1 0; }
+.ics-bar > .rux--select { flex: 1 1 0; min-inline-size: 9rem; }
+.ics-bar .rux--select-input { block-size: 3rem; max-inline-size: none; }
+.ics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); border-inline-start: 1px solid var(--rux-border-subtle-01); }
+.ics-item { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-inline-size: 0; margin: 0; padding: 0; border: 0; border-inline-end: 1px solid var(--rux-border-subtle-01); border-block-end: 1px solid var(--rux-border-subtle-01); border-radius: 0; background: var(--rux-background); color: var(--rux-icon-primary); cursor: pointer; transition: background-color 70ms cubic-bezier(0.2, 0, 0.38, 0.9); }
+.ics-item:hover { background: var(--rux-layer-hover-01); }
+.ics-item[aria-pressed="true"] { background: var(--rux-layer-selected-01); }
+.ics-item:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
+.ics-name { position: absolute; inset: var(--rux-spacing-05) var(--rux-spacing-05) auto; color: var(--rux-text-primary); text-align: start; overflow-wrap: anywhere; }
+.ics-item[hidden], .ics-none[hidden] { display: none; }
 </style>
 </head>
 <body>
 <!--
-  THE ICONS PAGE: every symbol in assets/icons.svg, the ones drawn here first,
-  then Carbon's and Material's. icons/icons.js reads the sprite, so an icon
+  THE ICONS PAGE, laid out as Carbon's icon library: every symbol in
+  assets/icons.svg, the ones drawn here first, then Carbon's and Material's,
+  under the pressed one drawn on the template grid. icons/icons.js reads the sprite, so an icon
   added to it appears here with no edit to this page.
 
   HAND-WRITTEN, as index.html is, so it carries the same two marker blocks:
@@ -120,27 +137,60 @@
       <!-- KEEP THIS WRAPPER: nothing spaces a column's children but a stack. -->
       <div class="rux--stack-vertical rux--stack-scale-7">
         <h1>Icons</h1>
-        <div class="rux--search rux--layout--size-lg">
-          <div class="rux--search-magnifier"><svg class="rux--search-magnifier-icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-search"/></svg></div>
-          <label class="rux--label" for="ics-search">Search icons</label>
-          <input id="ics-search" class="rux--search-input" type="text" role="searchbox" placeholder="Search icons" autocomplete="off">
-          <button type="button" class="rux--search-close rux--search-close--hidden" aria-label="Clear">
-            <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg>
-          </button>
+        <section class="ics-preview" aria-label="Selected icon">
+          <svg class="ics-template" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+            <path class="ics-pad" fill-rule="evenodd" d="M0 0H32V32H0ZM2 2V30H30V2Z"/>
+            <path class="ics-pixels" id="ics-pixels"/>
+            <g class="ics-keys">
+              <circle cx="16" cy="16" r="16"/><circle cx="16" cy="16" r="8"/>
+              <path d="M16 0V32M0 16H32"/>
+              <path d="M0 0L32 32M32 0L0 32" stroke-dasharray="6 6"/>
+            </g>
+            <use id="ics-big" href="#i-search" width="32" height="32" fill="currentColor"/>
+          </svg>
+          <div class="ics-about">
+            <div>
+              <h2 id="ics-title" class="rux--type-productive-heading-03"></h2>
+              <p id="ics-id" class="rux--type-code-01"></p>
+            </div>
+            <div class="rux--content-switcher rux--layout--size-md rux--layout-constraint--size__default-md rux--layout-constraint--size__min-sm rux--layout-constraint--size__max-lg" role="tablist" aria-label="Icon size" id="ics-sizes">
+              <button type="button" class="rux--content-switcher-btn" role="tab" aria-selected="false" tabindex="-1" data-size="16"><span class="rux--content-switcher__label">16</span></button>
+              <button type="button" class="rux--content-switcher-btn" role="tab" aria-selected="false" tabindex="-1" data-size="20"><span class="rux--content-switcher__label">20</span></button>
+              <button type="button" class="rux--content-switcher-btn" role="tab" aria-selected="false" tabindex="-1" data-size="24"><span class="rux--content-switcher__label">24</span></button>
+              <button type="button" class="rux--content-switcher-btn rux--content-switcher--selected" role="tab" aria-selected="true" tabindex="0" data-size="32"><span class="rux--content-switcher__label">32</span></button>
+            </div>
+            <div>
+              <p class="rux--type-label-01">Actual size</p>
+              <div class="ics-real"><svg id="ics-actual" width="32" height="32" fill="currentColor" aria-hidden="true"><use href="#i-search"/></svg></div>
+            </div>
+          </div>
+        </section>
+        <div>
+          <div class="ics-bar">
+            <div class="rux--search rux--layout--size-lg">
+              <div class="rux--search-magnifier"><svg class="rux--search-magnifier-icon" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-search"/></svg></div>
+              <label class="rux--label" for="ics-search">Search icons</label>
+              <input id="ics-search" class="rux--search-input" type="text" role="searchbox" placeholder="Search icons" autocomplete="off">
+              <button type="button" class="rux--search-close rux--search-close--hidden" aria-label="Clear">
+                <svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-close"/></svg>
+              </button>
+            </div>
+            <div class="rux--select rux--layout--size-lg">
+              <label class="rux--label rux--visually-hidden" for="ics-family">Icon set</label>
+              <div class="rux--select-input__wrapper">
+                <select id="ics-family" class="rux--select-input">
+                  <option class="rux--select-option" value="">All icons</option>
+                  <option class="rux--select-option" value="r">My icons</option>
+                  <option class="rux--select-option" value="i">Carbon</option>
+                  <option class="rux--select-option" value="m">Material</option>
+                </select>
+                <svg class="rux--select__arrow" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-chevron--down"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="ics-grid"></div>
+          <p class="ics-none rux--type-body-01" role="status" hidden>No icons found</p>
         </div>
-        <p class="ics-none rux--type-body-01" role="status" hidden>No icons found</p>
-        <section class="ics-section" data-family="r" aria-labelledby="ics-r">
-          <h2 id="ics-r" class="rux--type-productive-heading-03">My icons</h2>
-          <div class="ics-grid"></div>
-        </section>
-        <section class="ics-section" data-family="i" aria-labelledby="ics-i">
-          <h2 id="ics-i" class="rux--type-productive-heading-03">Carbon</h2>
-          <div class="ics-grid"></div>
-        </section>
-        <section class="ics-section" data-family="m" aria-labelledby="ics-m">
-          <h2 id="ics-m" class="rux--type-productive-heading-03">Material</h2>
-          <div class="ics-grid"></div>
-        </section>
       </div>
     </div>
   </div>
@@ -160,6 +210,7 @@
 <script src="js/dismiss.js"></script>
 <script src="js/tile.js"></script>
 <script src="js/modal.js"></script>
+<script src="js/content-switcher.js"></script>
 <script src="js/profile.js"></script>
 
 <!-- ABSOLUTE, and belonging to the account root rather than to this repository.

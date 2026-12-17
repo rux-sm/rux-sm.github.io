@@ -4,8 +4,9 @@
    What the office calls a vehicle, and its vehicle types as vehicles.js lays
    them over the standard ones: a row a type with its name, marked inside
    the field as the board marks it, its drawing, the seats a new unit of it
-   starts with and Shown, which says whether pickers offer it, moved up or
-   down into the order the board groups the fleet in.
+   starts with, how many of the fleet are it, and Shown, which says whether
+   pickers offer it, moved up or down into the order the board groups the
+   fleet in. A phone keeps the name, Shown and the moves.
    A standard type is hidden, never removed, so its key keeps the office's
    changes; one of the office's own is removed only while no unit holds it.
 
@@ -138,8 +139,12 @@
         actions.append(button('#i-trash-can', count ? `${Vehicles.count(count, null)} ${count === 1 ? 'is' : 'are'} this type, so it stays`
           : `Remove ${shown || 'this type'}`, count > 0, () => { rows.splice(i, 1); drawRows(); }));
       }
-      row.append(name.item, drawing.item, seats.item, on.item, actions);
-      if (count) row.appendChild(el('span', 'scheduler-settings-types__held', `${Vehicles.count(count, null)}`));
+      drawing.item.classList.add('scheduler-settings-types__wide');
+      seats.item.classList.add('scheduler-settings-types__wide');
+      // The count is heard with its word, which the head says to the eye.
+      const units = el('span', 'scheduler-settings-types__count scheduler-settings-types__wide', count ? String(count) : '—');
+      units.append(el('span', 'rux--visually-hidden', count ? ` ${Vehicles.word(count)}` : ` no ${Vehicles.word(2)}`));
+      row.append(name.item, drawing.item, seats.item, units, on.item, actions);
       return row;
     }));
   }
@@ -157,6 +162,7 @@
     called.item.append(Object.assign(el('p', 'rux--form__helper-text'), {
       textContent: 'What every page, form and message calls one of the fleet, as "No vehicle yet" or "Unit 12".' }));
     $('scheduler-settings-word').replaceChildren(called.item);
+    $('scheduler-settings-types-count-head').textContent = Vehicles.word(2, { capital: true });
     drawRows();
   }
 

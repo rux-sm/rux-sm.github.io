@@ -259,8 +259,8 @@
      relief at end. A mark with no vehicle is the one vehicle of ours on the
      stop's route, and names none while the route has more than one.
      `reliefPartsOf` is every mark worked out: the relief, its role on the
-     bus, the stop, the swap time, which is the stop's arrival, the vehicle
-     and the row. `seatRowsOf` is a vehicle's seat rows as every reader
+     bus, the stop, the swap time, which is the stop's arrival, `arrivalOf`,
+     the vehicle and the row. `seatRowsOf` is a vehicle's seat rows as every reader
      takes them, each relief part a row of its own in the role it has on
      that bus, with `swap_at` its swap time, the stop's arrival; every part but the row's
      first on its own vehicle carries `part_of`, the row's id, and no pay,
@@ -285,6 +285,8 @@
     .filter(a => legKeyOf(trip, a) === legKey)
     .flatMap(a => (a.trip_drivers || []).filter(d => d.role === 'relief').map(d => ({ d, holder: a })));
   const hhmm = t => (t ? String(t).slice(0, 5) : null);
+  // When the bus gets to a stop: a pickup's spot, since the bus is there before the group leaves, or its arrival.
+  const arrivalOf = stop => hhmm(stop?.type === 'pickup' ? stop.spot : stop?.arrive);
   function reliefPartsOf(trip) {
     const parts = [];
     for (const stop of trip.trip_stops || []) {
@@ -292,7 +294,7 @@
         const assign = markVehicle(trip, stop, mark);
         const legKey = assign ? legKeyOf(trip, assign) : (stop.leg || 'outbound');
         const held = assign ? reliefRowsOf(trip, legKey).find(x => x.d.relief_number === mark.relief) ?? null : null;
-        parts.push({ relief: mark.relief, swap: mark.swap, role: RELIEF_ROLE[mark.swap], stop, at: hhmm(stop.arrive),
+        parts.push({ relief: mark.relief, swap: mark.swap, role: RELIEF_ROLE[mark.swap], stop, at: arrivalOf(stop),
           assign, legKey, d: held?.d ?? null, holder: held?.holder ?? null });
       }
     }
@@ -643,7 +645,7 @@
   window.SchedulerLegFacts = {
     REQUIREMENTS, OWN_COLUMNS, setRequirementList, requirementLabel, requirementIcon, editableNeeds, isVehicleNeed,
     needIds, equipmentOf, requirementsOf, shortfall, needsFor, wrongType, seatsTotal, seatsOf, overSeats,
-    ALERT_ICON, ROLES, DRIVER_STATUSES, statusKey, statusMap, activeRolesOf, isCovered, isSelfDrive, RELIEF_ROLE, reliefMarksOf, routeVehicles, reliefRowsOf, reliefPartsOf, seatRowsOf, reliefSwapsOf, reliefCountOf, partnerDriverOf, alsoOnOf, ridersOf, busesOfRow, crewOf, tripContact, dayContactsOf, dayOfContact, factsOf,
+    ALERT_ICON, ROLES, DRIVER_STATUSES, statusKey, statusMap, activeRolesOf, isCovered, isSelfDrive, RELIEF_ROLE, reliefMarksOf, arrivalOf, routeVehicles, reliefRowsOf, reliefPartsOf, seatRowsOf, reliefSwapsOf, reliefCountOf, partnerDriverOf, alsoOnOf, ridersOf, busesOfRow, crewOf, tripContact, dayContactsOf, dayOfContact, factsOf,
     setDriverForms, readDriverForms, readPartners, readBasics, formKindsOf, driverFormsOf, formCopiesOf, readFormCopies,
   };
 })();

@@ -48,8 +48,10 @@ which one it is.
   where the route has more than one.
 - **The swap time is the marked stop's arrival.** The relief at start gets
   off when the bus gets there, and the relief at end is waiting when it
-  gets there. A stop with no arrival leaves the relief with no swap time,
-  which warns as a missing time does today.
+  gets there. The pickup's arrival is its Spot, and the drop-off's is when
+  the group is let off, so a round trip's drop-off gets its row when marked.
+  A stop with no arrival leaves the relief with no swap time, which warns as
+  a missing time does today.
 - **The relief is one seat on the Assign tab.** Under the leg's vehicles,
   each relief is a tile of its own with one driver picker and status:
   `Relief 1 · off 101 at Raymondville 5:50 AM · on 102 at Raymondville
@@ -95,7 +97,6 @@ None open.
 
 ## Tasks
 
-- [ ] Give the pickup's and drop-off's windows the Relief driver select.
 - [ ] Let `draft_trip` and `draft-fields.js` mark a relief, and deploy the
       connector.
 - [ ] Check it in Chrome on :8641 on copies of the Marksville trip: Relief 1

@@ -32,7 +32,7 @@
   const {
     setRequirementList, requirementLabel, requirementIcon, editableNeeds, isVehicleNeed,
     needIds, requirementsOf, shortfall, wrongType, seatsTotal, overSeats,
-    ALERT_ICON, ROLES, DRIVER_STATUSES, statusKey, statusMap, activeRolesOf, isCovered, partnerDriverOf, reliefMarksOf, seatRowsOf, reliefCountOf, ridersOf, alsoOnOf, busesOfRow, crewOf, tripContact, dayContactsOf, dayOfContact,
+    ALERT_ICON, ROLES, DRIVER_STATUSES, statusKey, statusMap, activeRolesOf, isCovered, partnerDriverOf, reliefMarksOf, arrivalOf, seatRowsOf, reliefCountOf, ridersOf, alsoOnOf, busesOfRow, crewOf, tripContact, dayContactsOf, dayOfContact,
   } = window.SchedulerLegFacts;
 
   /* A SAVED TRIP IS READ THROUGH trip-shape.js: its legs, each leg's routes,
@@ -3425,15 +3425,19 @@
     for (const x of editing?.trip?.trip_stops || []) {
       if (keyOfRow(editing.trip, x) !== leg) continue;
       if (shown && onShownRoute(shown, { leg, route: x.route_id ?? null })) continue;
-      for (const m of reliefMarksOf(x)) out.push({ ...m, routeId: x.route_id ?? null, name: x.name || x.address || null, at: hhmmOrNull(x.arrive) });
+      for (const m of reliefMarksOf(x)) out.push({ ...m, routeId: x.route_id ?? null, name: x.name || x.address || null, at: arrivalOf(x) });
     }
     if (shown) {
       const routeId = shown.routeId ?? legIdsOf(leg)?.routeId ?? null;
       for (const st of shown.list || []) {
         for (const m of st.reliefs ?? []) out.push({ ...m, routeId, name: st.place?.name || st.place?.address || null, at: st.arrive ?? null });
       }
-      for (const { row, marks } of shown.endMarks?.values() ?? []) {
-        for (const m of marks) out.push({ ...m, routeId, name: row.name || row.address || null, at: hhmmOrNull(row.arrive) });
+      // The pickup's swap is when the bus is there, its spot, and the drop-off's when the group is let off.
+      const ends = [[shown.endMarks?.pickup, shown.pickupPlace, 'scheduler-f-spot'],
+        [shown.endMarks?.drop, shown.dropPlace ?? shown.pickupPlace, 'scheduler-f-endtrip']];
+      for (const [marks, place, time] of ends) {
+        const at = hhmmOrNull(document.getElementById(time)?.value.trim() || null);
+        for (const m of marks ?? []) out.push({ ...m, routeId, name: place?.name || place?.address || null, at });
       }
     }
     return out;
@@ -4512,7 +4516,7 @@
     const r = editing.route;
     if (r?.leg === leg) {
       for (const st of r.list || []) st.reliefs = (st.reliefs ?? []).filter(m => m.relief !== relief.number);
-      for (const end of r.endMarks?.values() ?? []) end.marks = end.marks.filter(m => m.relief !== relief.number);
+      for (const end of ['pickup', 'drop']) r.endMarks[end] = r.endMarks[end].filter(m => m.relief !== relief.number);
       routeTouched?.();
     }
     drawFleet();
@@ -8292,6 +8296,7 @@
       spot, spot_date: spotDate, spot_estimated: estimated('scheduler-f-spot'),
       depart_prev: yardOut, depart_prev_date: yardOut ? earlier(yardOut, spot, spotDate ?? from) : null,
       ...driveCols(r.pickup, drive, r.driveMiles, r.driveSource),
+      relief_swaps: r.endMarks.pickup,
     };
     const first = { depart_prev: leave, depart_prev_date: leave ? from : null,
       depart_prev_estimated: estimated('scheduler-f-leave') };
@@ -8302,6 +8307,7 @@
       /* The drive into it, measured when either end moves. One only looked up
          as the trip opened waits for `foundDrives`, so opening is no edit. */
       ...(r.dropFound ? {} : driveCols(r.drop, r.dropDrive, r.dropMiles, 'estimated')),
+      relief_swaps: r.endMarks.drop,
     };
     const ret = {
       depart_prev: end, depart_prev_date: end ? to : null,
@@ -8345,8 +8351,10 @@
     return patch;
   }
   /* Whether a wanted row holds anything to write. An estimate flag is false
-     on a time not filled in, so false is nothing, as an empty value is. */
-  const hasAny = o => Object.values(o).some(v => v !== null && v !== undefined && v !== '' && v !== false);
+     on a time not filled in, so false is nothing, as an empty value or an
+     empty list of relief marks is. */
+  const hasAny = o => Object.values(o).some(v => v !== null && v !== undefined && v !== '' && v !== false
+    && !(Array.isArray(v) && !v.length));
 
   /* What the Route tab writes to `trip_stops`: updates to the rows the leg
      has, and the rows it lacks, each in its place: the pickup
@@ -8364,24 +8372,12 @@
     return null;
   }
 
-  // A plan with the marks taken off the pickup, the drop-off or the yard return, each on its row's update.
-  function withEndMarks(plan) {
-    for (const [id, { row, marks }] of editing.route.endMarks ?? []) {
-      if (sameValue('relief_swaps', row.relief_swaps, marks)) continue;
-      const update = plan.updates.find(u => String(u.id) === id);
-      if (update) update.patch.relief_swaps = marks;
-      else plan.updates.push({ id: row.id, patch: { relief_swaps: marks } });
-      plan.work = true;
-    }
-    return plan;
-  }
-
   function routePlan() {
     const r = editing?.route;
     const wanted = routeWanted();
     if (!r || !wanted) return { updates: [], inserts: [], work: false };
     const legEmpty = !r.all.some(x => x.leg === r.leg);
-    if (r.listTouched && ((r.pickup && r.back) || (legEmpty && r.list.length))) return withEndMarks(listRoutePlan(wanted));
+    if (r.listTouched && ((r.pickup && r.back) || legEmpty)) return listRoutePlan(wanted);
     const { from, to } = routeDates(r.leg);
     const datesMoved = !same(from, r.from) || !same(to, r.to);
     const updates = [];
@@ -8405,7 +8401,7 @@
       // on a leg with no stops it is the first row, and holds both.
       const reached = r.dropRow
         ? { arrive: dropArrival(r.dropRow, wanted.ret.depart_prev), arrive_date: wanted.ret.depart_prev_date,
-            arrive_estimated: wanted.ret.depart_prev_estimated } : {};
+            arrive_estimated: wanted.ret.depart_prev_estimated, relief_swaps: r.endMarks.drop } : {};
       plan(r.first, { ...wanted.first, ...(r.dropRow === r.first ? reached : {}) },
         want => ({ at: 'after-pickup', row: { type: 'stop', name: destination(), ...want } }));
       if (r.dropRow && r.dropRow !== r.first) plan(r.dropRow, reached);
@@ -8418,7 +8414,7 @@
     const yard = r.back ? {} : { name: yardPlace?.name ?? 'Yard', address: yardPlace?.address ?? null,
                                   lat: yardPlace?.lat ?? null, lng: yardPlace?.lng ?? null };
     plan(r.back, wanted.ret, want => ({ at: 'end', row: { type: 'return', ...yard, ...want } }));
-    return withEndMarks({ updates, inserts, work: !!(updates.length || inserts.length) });
+    return { updates, inserts, work: !!(updates.length || inserts.length) };
   }
 
   /* ── The full itinerary ──
@@ -8470,6 +8466,7 @@
       depart_prev_estimated: departsEst[list.length],
       ...(r.dropDrive != null && !same(driveText(r.dropDrive), r.dropRow?.drive ?? null)
         ? drives(r.dropDrive, r.dropMiles) : {}),
+      relief_swaps: r.endMarks.drop,
     });
 
     const legRows = r.all.filter(x => onShownRoute(r, x)).sort((a, b) => a.position - b.position);
@@ -10577,12 +10574,12 @@
         dwell: st.dwell_status ?? null, drive: driveMin(st.drive), miles: numOrNull(st.miles), driveChanged: false,
         reliefs: reliefMarksOf(st).map(m => ({ ...m })),
       }));
-      /* The marks on the rows that are not in the list, the pickup, the
-         drop-off and the yard return, by row id, so a relief marked on one
-         is read, moved and taken off as one marked on a stop is. */
-      r.endMarks = new Map([r.pickup, r.dropRow, r.back].filter(Boolean)
-        .map(row => [String(row.id), { row, marks: reliefMarksOf(row).map(m => ({ ...m })) }]));
-      const endMarksOn = row => (row ? r.endMarks.get(String(row.id))?.marks : null) ?? [];
+      /* The marks on the two ends, which are not in the list: a relief who
+         gets off at the pickup, having brought the bus from the yard, and
+         one who gets on at the drop-off to take it back. Each is read, moved
+         and taken off as one marked on a stop is, and Save writes them on
+         the end's row, making a round trip's drop-off row where it has none. */
+      r.endMarks = { pickup: reliefMarksOf(r.pickup).map(m => ({ ...m })), drop: reliefMarksOf(r.dropRow).map(m => ({ ...m })) };
       r.listTouched = false;
       r.dropDrive = r.dropRow ? driveMin(r.dropRow.drive) : null;
       r.dropMiles = r.dropRow ? numOrNull(r.dropRow.miles) : null;
@@ -10767,7 +10764,7 @@
           out: [r.driveOut, r.driveMiles], home: [r.backDrive, r.backMiles],
           drop: [r.dropDrive, r.dropMiles], dropCounts: dropCounts(),
           list: r.list, located,
-          pickupReliefs: endMarksOn(r.pickup), dropReliefs: endMarksOn(r.dropRow),
+          pickupReliefs: r.endMarks.pickup, dropReliefs: r.endMarks.drop,
           vehicles: routeBuses(r.leg, r.routeId).filter(b => !b.partner && !b.selfDrive).map(b => b.id ?? b.key),
         };
       };
@@ -10825,8 +10822,8 @@
            being the list's length: one who gets off at a stop drives every
            drive up to it, from the yard, and one who gets on drives every
            drive after it, to the yard. */
-        const reliefsOnDrive = pos => [...new Set([[-1, endMarksOn(r.pickup)],
-          ...r.list.map((st, k) => [k, st.reliefs ?? []]), [r.list.length, endMarksOn(r.dropRow)]]
+        const reliefsOnDrive = pos => [...new Set([[-1, r.endMarks.pickup],
+          ...r.list.map((st, k) => [k, st.reliefs ?? []]), [r.list.length, r.endMarks.drop]]
           .flatMap(([k, marks]) => marks
           .filter(m => (m.swap === 'off' ? pos <= k : pos > k)).map(m => m.relief)))].sort((a, b) => a - b);
         const legLine = (min, miles, room, slot) => {
@@ -10862,6 +10859,19 @@
           const part = el('span', 'scheduler-route-estimate', text);
           part.title = 'Estimate';
           return part;
+        };
+        /* A relief who gets off or on at a place stands under its times, a
+           blue tag as the drives they drive are blue: the swap time, the
+           place's arrival, and on a route of more than one bus, the bus. */
+        const reliefTag = (row, marks, at) => {
+          const mark = (marks ?? [])[0];
+          if (!mark) return;
+          const bus = mark.vehicle && reliefVehicles().length > 1
+            ? panelIndex.buses.get(reliefVehicles().find(b => String(b.id) === String(mark.vehicle))?.busId)?.number : null;
+          const tag = el('span', 'rux--tag rux--tag--blue rux--layout--size-sm', [`Relief ${mark.relief} ${mark.swap}`,
+            at ? clock(at) : null, bus].filter(Boolean).join(' '));
+          tag.title = `Relief ${mark.relief} ${mark.swap === 'off' ? 'gets off here, the end of their drive from the yard' : 'gets on here, to drive back to the yard'}`;
+          row.querySelector('.scheduler-item__meta')?.appendChild(tag);
         };
         const timesAcross = (row, ...parts) => row.querySelector('.scheduler-item__much')?.replaceChildren(
           ...['from', 'mid', 'to'].map((side, k) => {
@@ -10921,10 +10931,6 @@
           // What the wait counts as, overnight where the bus leaves on a later day, for the tooltip.
           const kind = wait ? `${DWELL[st.dwell ?? 'on']}${overnight ? ' overnight' : ''}` : null;
           const move = by => { r.list.splice(i + by, 0, r.list.splice(i, 1)[0]); touch(); };
-          // A relief who gets off or on here, with the swap time and, on a route of more than one bus, the bus.
-          const markHere = (st.reliefs ?? [])[0];
-          const markBus = markHere?.vehicle && reliefVehicles().length > 1
-            ? panelIndex.buses.get(reliefVehicles().find(b => String(b.id) === String(markHere.vehicle))?.busId)?.number : null;
           const row = listRow({
             name, much, lead: String(n), context: true, inTile: true, readOnly: locked,
             title: [`Stop ${n}`, name, much, drove ? `${drove} drive` : null, kind,
@@ -10939,13 +10945,7 @@
           });
           // A stop a draft laid out is marked to check until its window is Done.
           timesAcross(row, fromPart, wait ? waitPart(st.dwell, hm(wait)) : null, toPart);
-          // The relief's swap stands under the times, a blue tag as the drives it marks are blue.
-          if (markHere) {
-            const tag = el('span', 'rux--tag rux--tag--blue rux--layout--size-sm', [`Relief ${markHere.relief} ${markHere.swap}`,
-              st.arrive ? clock(st.arrive) : null, markBus].filter(Boolean).join(' '));
-            tag.title = `Relief ${markHere.relief} ${markHere.swap === 'off' ? 'gets off here, the end of their drive from the yard' : 'gets on here, to drive back to the yard'}`;
-            row.querySelector('.scheduler-item__meta')?.appendChild(tag);
-          }
+          reliefTag(row, st.reliefs, st.arrive);
           if (st.drafted || st.draftChanged) row.classList.add('scheduler-drafted');
           // No location is about the place, so it ends the name's line.
           if (!here) {
@@ -10965,7 +10965,8 @@
            the group departs and, under it, when the bus is there, the drop-off
            with when it returns or arrives and when the bus is back at the
            yard. Each opens its own dialog. */
-        const openEnd = (modal, field) => {
+        const openEnd = (modal, field, end) => {
+          drawEndRelief(end);
           window.Rux?.modal?.open?.(modal);
           document.getElementById(field)?.focus();
         };
@@ -10973,12 +10974,13 @@
            Their times run as the bus's do, the earlier at the line's start
            and the later at its end; the one the day needs, missing, is named
            as a warning in its place. */
-        const endTile = (mark, word, place, empty, from, to, open) => {
+        const endTile = (mark, word, place, empty, from, to, open, marks, at) => {
           const name = place?.name || place?.address || empty;
           const said = [from, to].map(t => t.words ?? (t.needed ? `${t.needed} needed` : null)).filter(Boolean).join(' · ');
           const row = listRow({ name, much: said || ' ', meta: '', lead: mark, title: [word, name, said].filter(Boolean).join(' · '), edit: open, context: true, inTile: true, readOnly: locked });
           const shown = t => (t.words ? (t.est ? estimatePart(t.words) : t.words) : t.needed ? warnLine(t.needed) : null);
           timesAcross(row, shown(from), null, shown(to));
+          reliefTag(row, marks, at);
           return row;
         };
         // A time of the leg's last day, or the morning after where it falls past midnight.
@@ -10989,7 +10991,7 @@
           return endTile('P', 'Pickup', r.pickupPlace, 'Add pickup',
             { words: spot ? `Spot ${spotEst ? '~' : ''}${clock(spot)}` : null, est: spotEst },
             { words: leave ? `Departs ${leaveEst ? '~' : ''}${clock(leave)}` : null, needed: 'Departure time', est: leaveEst },
-            () => openEnd('scheduler-pickup-modal', 'scheduler-f-pickup'));
+            () => openEnd('scheduler-pickup-modal', 'scheduler-f-pickup', 'pickup'), r.endMarks.pickup, spot);
         };
         const dropTile = () => {
           const end = val('scheduler-f-endtrip'), home = val('scheduler-f-return');
@@ -10998,7 +11000,7 @@
             { words: end ? `${word} ${estimated('scheduler-f-endtrip') ? '~' : ''}${onLastDay(end, 'endtrip')}` : null,
               needed: `${word === 'Returns' ? 'Return' : 'Arrival'} time`, est: estimated('scheduler-f-endtrip') },
             { words: home ? `Yard ${onLastDay(home, 'return')}` : null },
-            () => openEnd('scheduler-dropoff-modal', 'scheduler-f-endtrip'));
+            () => openEnd('scheduler-dropoff-modal', 'scheduler-f-endtrip', 'drop'), r.endMarks.drop, end);
         };
         let num = 0;  // the stops numbered so far
         let daysDrawn = 0;  // so the pickup goes under the first day
@@ -11137,20 +11139,83 @@
         if (got) drawStops();
       }
 
-      /* A NUMBERED RELIEF is marked on the stop where they get off a bus they
-         drove from the yard, or get on one to drive it back, as leg-facts.js
-         reads the marks. `reliefVehicles` is the route's vehicles of ours a
-         mark may name, saved ones, since a mark names its vehicle by id;
-         `reliefNumbers` every relief the leg has, by its marks on any of its
-         routes and its rows, so the window offers each and one more. */
+      /* A NUMBERED RELIEF is marked on the place where they get off a bus
+         they drove from the yard, or get on one to drive it back, as
+         leg-facts.js reads the marks: a stop, the pickup or the drop-off.
+         `reliefVehicles` is the route's vehicles of ours a mark may name,
+         saved ones, since a mark names its vehicle by id; `reliefNumbers`
+         every relief the leg has, by its marks on any of its routes and its
+         rows, so a window offers each and one more. */
       const reliefVehicles = () => routeBuses(r.leg, r.routeId).filter(b => b.id && !b.partner && !b.selfDrive);
       const reliefNumbers = () => [...new Set([
         ...r.list.flatMap(x => x.reliefs ?? []).map(m => m.relief),
-        ...[...r.endMarks.values()].flatMap(e => e.marks).map(m => m.relief),
+        ...r.endMarks.pickup.map(m => m.relief), ...r.endMarks.drop.map(m => m.relief),
         ...(r.all ?? []).filter(x => x.leg === r.leg && !onShownRoute(r, x)).flatMap(x => x.marks ?? []).map(m => m.relief),
         ...(editing.reliefs?.[r.leg] ?? []).map(x => x.number),
       ])].sort((a, b) => a - b);
       const markValue = m => (m ? `${m.relief}:${m.swap}` : '');
+      /* The Relief driver select of a place's window, and on a route more
+         than one of our vehicles runs the Vehicle select after it, shown
+         while a relief is picked. `marks` are the place's marks as the window
+         opens, of which it shows the first; `swaps` the ends a relief may
+         have there, both at a stop, off at the pickup and on at the
+         drop-off; `here` the stop or the end, `'pickup'` or `'drop'`.
+         `read()` is the place's marks as the selects leave them: unchanged,
+         they stand; a relief picked leaves any other place on the route
+         where the same relief got off, or got on, since a relief does each
+         once. */
+      function reliefField(id, marks, swaps, here) {
+        const markOpen = marks[0] ?? null;
+        const choices = [['', 'None']];
+        for (let n = 1; n <= Math.min(9, Math.max(0, ...reliefNumbers()) + 1); n++) {
+          for (const swap of swaps) choices.push([`${n}:${swap}`, `Relief ${n} gets ${swap} here`]);
+        }
+        const relief = selectField(id, 'Relief driver', markValue(markOpen), choices);
+        const ours = reliefVehicles();
+        const legBuses = editing.fleet?.[r.leg] ?? [];
+        const bus = ours.length > 1
+          ? selectField(`${id}bus`, 'Vehicle', markOpen?.vehicle ?? '',
+            [['', 'Choose a vehicle'], ...ours.map(b => [String(b.id), vehicleWord(legBuses, b)])]) : null;
+        const reliefSelect = relief.querySelector('select');
+        const busSelect = bus?.querySelector('select') ?? null;
+        const busShown = () => { if (bus) bus.hidden = !reliefSelect.value; };
+        reliefSelect.addEventListener('change', busShown);
+        busShown();
+        const read = () => {
+          const value = reliefSelect.value;
+          const vehicle = busSelect?.value || null;
+          if (value === markValue(markOpen) && (!busSelect || vehicle === (markOpen?.vehicle ?? null))) return marks;
+          if (!value) return [];
+          const [n, swap] = value.split(':');
+          const mark = { relief: Number(n), swap, ...(vehicle ? { vehicle } : {}) };
+          const elsewhere = m => m.relief !== mark.relief || m.swap !== mark.swap;
+          for (const other of r.list) {
+            if (other !== here) other.reliefs = (other.reliefs ?? []).filter(elsewhere);
+          }
+          for (const end of ['pickup', 'drop']) {
+            if (end !== here) r.endMarks[end] = r.endMarks[end].filter(elsewhere);
+          }
+          return [mark];
+        };
+        return { fields: bus ? [relief, bus] : [relief], selects: [reliefSelect, busSelect].filter(Boolean), read };
+      }
+      /* The pickup's and the drop-off's windows edit as they are changed, so
+         their Relief driver is drawn afresh each time one opens, with the
+         reliefs the leg has then, and a pick is the end's mark at once. */
+      const endReliefHosts = {
+        pickup: el('div', 'rux--stack-vertical rux--stack-scale-5'),
+        drop: el('div', 'rux--stack-vertical rux--stack-scale-5'),
+      };
+      function drawEndRelief(end) {
+        const field = reliefField(end === 'pickup' ? 'scheduler-f-pickuprelief' : 'scheduler-f-droprelief',
+          r.endMarks[end], [end === 'pickup' ? 'off' : 'on'], end);
+        for (const select of field.selects) {
+          select.addEventListener('change', () => { r.endMarks[end] = field.read(); touch(); });
+        }
+        endReliefHosts[end].replaceChildren(...field.fields);
+      }
+      pickupFields.appendChild(endReliefHosts.pickup);
+      dropFields.appendChild(endReliefHosts.drop);
 
       /* One stop, edited in a dialog as a quote line is: where, which day on a
          trip of more than one, when the group gets there and leaves, what
@@ -11214,24 +11279,10 @@
         const dwell = selectField('scheduler-f-stopdwell', 'The wait counts as', st.dwell ?? 'on',
           [['on', 'On duty'], ['off', 'Off duty'], ['sleeper', 'Sleeper berth']]);
         dwell.classList.add('scheduler-dialog-grid__wide');
-        /* The relief who gets off or on here: each relief the leg has and the
-           next, and on a route more than one of our vehicles runs, which. */
-        const markOpen = (st.reliefs ?? [])[0] ?? null;
-        const numbers = reliefNumbers();
-        const reliefChoices = [['', 'None']];
-        for (let n = 1; n <= Math.min(9, Math.max(0, ...numbers) + 1); n++) {
-          reliefChoices.push([`${n}:off`, `Relief ${n} gets off here`], [`${n}:on`, `Relief ${n} gets on here`]);
-        }
-        const relief = selectField('scheduler-f-stoprelief', 'Relief driver', markValue(markOpen), reliefChoices);
-        relief.classList.add('scheduler-dialog-grid__wide');
-        const ours = reliefVehicles();
-        const legBuses = editing.fleet?.[r.leg] ?? [];
-        const reliefBus = ours.length > 1
-          ? selectField('scheduler-f-stopreliefbus', 'Vehicle', markOpen?.vehicle ?? '',
-            [['', 'Choose a vehicle'], ...ours.map(b => [String(b.id), vehicleWord(legBuses, b)])]) : null;
-        reliefBus?.classList.add('scheduler-dialog-grid__wide');
-        grid.append(where, name, ...(multi ? [arriveDay, arrive, leaveDay, leaveAt] : [arrive, leaveAt]), dwell, relief,
-          ...(reliefBus ? [reliefBus] : []));
+        // The relief who gets off or on here.
+        const relief = reliefField('scheduler-f-stoprelief', st.reliefs ?? [], ['off', 'on'], st);
+        for (const field of relief.fields) field.classList.add('scheduler-dialog-grid__wide');
+        grid.append(where, name, ...(multi ? [arriveDay, arrive, leaveDay, leaveAt] : [arrive, leaveAt]), dwell, ...relief.fields);
         host.replaceChildren(grid);
         /* A saved stop is taken off here, under its fields, as a payment is in
            its window; the row's right-click and hold offer it too. */
@@ -11288,28 +11339,6 @@
           input?.addEventListener('change', dwellFollows);
         }
 
-        const reliefSelect = document.getElementById('scheduler-f-stoprelief');
-        const reliefBusShown = () => { if (reliefBus) reliefBus.hidden = !reliefSelect.value; };
-        reliefSelect.addEventListener('change', reliefBusShown);
-        reliefBusShown();
-        /* The stop's marks as the window leaves them. Unchanged, they stand;
-           a relief picked here leaves any stop on the route where the same
-           relief got off, or got on, since a relief does each once. */
-        const reliefsDone = () => {
-          const value = reliefSelect.value;
-          const bus = reliefBus ? val('scheduler-f-stopreliefbus') || null : null;
-          if (value === markValue(markOpen) && (!reliefBus || bus === (markOpen?.vehicle ?? null))) return st.reliefs ?? [];
-          if (!value) return [];
-          const [n, swap] = value.split(':');
-          const mark = { relief: Number(n), swap, ...(bus ? { vehicle: bus } : {}) };
-          const elsewhere = m => m.relief !== mark.relief || m.swap !== mark.swap;
-          for (const other of r.list) {
-            if (other !== st) other.reliefs = (other.reliefs ?? []).filter(elsewhere);
-          }
-          for (const end of r.endMarks.values()) end.marks = end.marks.filter(elsewhere);
-          return [mark];
-        };
-
         stopDone = () => {
           // Words left in the search and not picked name a stop with no location.
           const typedWhere = whereInput.value.trim();
@@ -11335,7 +11364,7 @@
             date: document.getElementById('scheduler-f-stopday')?.value || st.date || from,
             leaveDate: document.getElementById('scheduler-f-stopleaveday')?.value || null,
             dwell: document.getElementById('scheduler-f-stopdwell')?.value || null,
-            reliefs: reliefsDone(),
+            reliefs: relief.read(),
             drafted: false, draftChanged: false,
           };
           if (index !== null) r.list[index] = next;
@@ -11559,8 +11588,8 @@
       // The summary and the time's label follow every field, after the handlers above.
       pickupFields.addEventListener('input', drawTimeline);
       dropFields.addEventListener('input', drawTimeline);
-      // The tiles at the two ends show what their dialogs now hold.
-      routeEndsClosed = () => { drawTimeline(); drawStops(); };
+      // The tiles at the two ends, and the reliefs' times on the Assign tab, show what their dialogs now hold.
+      routeEndsClosed = () => { drawTimeline(); drawStops(); drawFleet(); };
       // The days and their figures follow the trip's dates, picked or typed.
       for (const id of ['scheduler-f-start', 'scheduler-f-end']) {
         document.getElementById(id)?.addEventListener('change', () => { drawTimeline(); drawStops(); });

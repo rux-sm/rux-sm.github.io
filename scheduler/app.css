@@ -6585,16 +6585,23 @@ html[data-scheduler-takeover] {
   line-height: 1;
 }
 
-/* Settings' vehicle types: a row per type, its name, drawing, seats and
-   Shown side by side with the moves at the end, and how many units hold it
-   under them. The head names the columns, as the needs' head does. */
+/* Settings' vehicle types: a row per type, its name, drawing, seats, how
+   many units hold it and Shown side by side with the moves at the end. The
+   head names the columns, as the needs' head does. */
 .scheduler-settings-types { grid-column: 1 / -1; }
 .scheduler-settings-types__head,
 .scheduler-settings-types__row {
   display: grid;
-  grid-template-columns: minmax(8rem, 1fr) 8rem 4rem 3rem 6rem;
+  grid-template-columns: minmax(8rem, 1fr) 8rem 4rem 4rem 3rem 6rem;
   gap: var(--rux-spacing-03);
   align-items: center;
+}
+/* A phone keeps the name, which carries the drawing, Shown and the moves;
+   the drawing, seats and count are set on a wider screen. */
+@media (max-width: 41.98rem) {
+  .scheduler-settings-types__head,
+  .scheduler-settings-types__row { grid-template-columns: minmax(0, 1fr) 3rem 6rem; }
+  .scheduler-settings-types__wide { display: none; }
 }
 .scheduler-settings-types__rows {
   list-style: none;
@@ -6631,10 +6638,10 @@ html[data-scheduler-takeover] {
   padding-inline-start: calc(var(--rux-spacing-05) + 1rem + var(--rux-spacing-03));
 }
 .scheduler-settings-types__actions { display: flex; }
-.scheduler-settings-types__held {
-  grid-column: 1 / -1;
-  color: var(--rux-text-secondary);
-  font-size: var(--rux-label-01-font-size);
+.scheduler-settings-types__count {
+  font-size: var(--rux-body-compact-01-font-size);
+  line-height: var(--rux-body-compact-01-line-height);
+  font-variant-numeric: tabular-nums;
 }
 /* The Follow-ups box's error, hidden while it has nothing to say. */
 .scheduler-follow-error:empty { display: none; }

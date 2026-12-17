@@ -110,6 +110,12 @@ expect('the leg counts the co-driver once: one seat, one pay to set, one envelop
   const empty = { ...one, trip_assignments: [{ ...one.trip_assignments[0], trip_drivers: [{ id: 'x1', driver_id: 'd1', role: 'driver' }] }] };
   expect('a marked relief with nobody in it is a seat open',
     crewOf(empty, empty.trip_assignments[0], new Map()).filter(c => c.needed).map(c => [c.role, c.relief]), [['relief-start', 1], ['relief-end', 1]]);
+  // A relief who only brings the bus to the pickup gets off there at its spot, when the bus is there.
+  const atPickup = { ...one, trip_stops: [{ ...one.trip_stops[0], name: 'Lyford High School', spot: '06:15:00', relief_swaps: [{ relief: 1, swap: 'off' }] },
+    ...one.trip_stops.slice(1).map(s => ({ ...s, relief_swaps: [] }))] };
+  expect('a relief off at the pickup swaps at its spot',
+    seatRowsOf(atPickup, atPickup.trip_assignments[0]).filter(d => d.relief_number).map(d => [d.role, d.driver_id, d.swap_at, d.swap_place]),
+    [['relief-start', 'd7', '06:15', 'Lyford High School']]);
 }
 
 // Restroom is equipment, asked of a vehicle and held in `buses.equipment`,

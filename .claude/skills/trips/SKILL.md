@@ -166,9 +166,8 @@ reads only the ones before it. Nothing is written until step 10.
   drop-off's.
 - **Updates:** the trip has no notes; what has been said about it is its
   updates, newest first on its card, `updates` in `get_trip`. Add one with
-  the card's Add, which opens a box that adds what is typed on Enter, or in
-  the Updates window, opened from the bar's menu with Add update; pressing an
-  update opens its editor.
+  the card's Add update, which opens a box that adds what is typed on Enter;
+  pressing an update's pencil opens its editor.
 - **Route:** the fuel card and second-driver notices over the stops, the
   days with any times still needed, the stops with their waits, the first
   day's menu with Measure drives again for a leg saved with old drives, Route
@@ -216,7 +215,7 @@ reads only the ones before it. Nothing is written until step 10.
   again, so nothing is saved twice.
 - A save left on "Saving the trip…" can have written the trip but not its
   update or the lists prompt: read it with `get_trip`, and add a missing
-  update from the bar's Add update rather than saving again.
+  update from the card's Add update rather than saving again.
 
 ## Missive
 
@@ -293,7 +292,7 @@ reads only the ones before it. Nothing is written until step 10.
 - The lists prompt can close and save every place as first listed while its boxes and fields are changed from the page's script, so a place meant to be left out lands on Locations: untick and edit each by a click from a fresh screenshot, and read the Locations page back after.
 - Save's Updates box shows "Reading updates…" before it lists the trip's updates, and the list pushes the new-update field down as it lands, so a click made meanwhile opens an old update for editing: wait for the list, click the field under the line that says what changed, and read it back before Save with update.
 - An update added from the page's script can save even when the script reports a failure or "Detached", so a second try doubles it: read the card's newest update, or `get_trip`, before trying again, and remove a double from its Edit update, Delete, then Delete again to confirm.
-- After a save, Add update is on the bar's own menu, a right-click on the bar; Forms is on that menu too, and the bar's colour is Trip bar color in the ⋮ menu of Details' Trip information heading.
+- Add update is on the trip's card, opened by the speech-bubble mark at the bar's foot, never on the bar's right-click menu, which holds Forms; a link `?trip=<id>&date=<day>&open=contacts`, then Escape, brings the bar on screen with the editor shut. The bar's colour is Trip bar color in the ⋮ menu of Details' Trip information heading.
 - On a new trip the Files tab holds a file until Save sends it; on a saved trip the file goes up as soon as its type is chosen, with no Save, and an older file of the same type stays as an earlier version. The upload tool cannot read the Desktop: copy the PDF to the session's scratch folder, press the Add file button, `#scheduler-f-fileadd`, from the page's script so no file dialog opens, since a click on its list row arms no pick and the file is dropped, give the copy to the hidden file input, choose its type, then delete the copy.
 - Add route, and switching the Route tab between routes, asks to save the editor first and saves at once with its update box answered, so a two-route trip takes one Save a route: say so to rux before the first.
 - A second Itinerary for the same leg or route becomes the newer version of the first, under "1 earlier version". On a leg of more than one route, one group's own sheet is added with For set to its route, which the dialog starts on the route on screen, or moved there from the file's menu, Move to its route; it is then that route's drivers' alone and replaces no other route's, and a route with none is handed the leg's, entered with For: Every route. Departures, the driver's link and the reminder each hand a driver their own route's.

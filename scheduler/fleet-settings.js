@@ -2,10 +2,10 @@
    fleet-settings.js — THE SETTINGS PAGE'S FLEET TAB
    --------------------------------------------------------------------------
    What the office calls a vehicle, and its vehicle types as vehicles.js lays
-   them over the standard ones: a row a type with its name, marked as the
-   board marks it, its drawing, the seats a new unit of it starts with and
-   Shown, which says whether pickers offer it, moved up or down into the
-   order the board groups the fleet in.
+   them over the standard ones: a row a type with its name, marked inside
+   the field as the board marks it, its drawing, the seats a new unit of it
+   starts with and Shown, which says whether pickers offer it, moved up or
+   down into the order the board groups the fleet in.
    A standard type is hidden, never removed, so its key keeps the office's
    changes; one of the office's own is removed only while no unit holds it.
 
@@ -115,9 +115,10 @@
       const shown = t.label || t.name;
       const row = el('li', 'scheduler-settings-types__row');
       const name = input(`scheduler-settings-type-name-${n}`, `Type ${i + 1} name`, shown);
-      const named = el('div', 'scheduler-settings-types__name');
-      named.append(mark(t.icon, shown), name.item);
-      const remark = () => named.firstChild.replaceWith(mark(t.icon, t.text ?? shown));
+      name.field.classList.add('scheduler-settings-types__field');
+      let marked = mark(t.icon, shown);
+      name.field.before(marked);
+      const remark = () => { const next = mark(t.icon, t.text ?? shown); marked.replaceWith(next); marked = next; };
       name.field.addEventListener('input', () => { t.text = name.field.value; if (!t.icon) remark(); });
       const drawing = select(`scheduler-settings-type-icon-${n}`, `${shown || 'Type'} drawing`, DRAWINGS, t.icon || '');
       drawing.field.addEventListener('change', () => { t.icon = drawing.field.value || null; remark(); });
@@ -137,7 +138,7 @@
         actions.append(button('#i-trash-can', count ? `${Vehicles.count(count, null)} ${count === 1 ? 'is' : 'are'} this type, so it stays`
           : `Remove ${shown || 'this type'}`, count > 0, () => { rows.splice(i, 1); drawRows(); }));
       }
-      row.append(named, drawing.item, seats.item, on.item, actions);
+      row.append(name.item, drawing.item, seats.item, on.item, actions);
       if (count) row.appendChild(el('span', 'scheduler-settings-types__held', `${Vehicles.count(count, null)}`));
       return row;
     }));

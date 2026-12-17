@@ -6611,20 +6611,24 @@ html[data-scheduler-takeover] {
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
 .scheduler-settings-types__row > .rux--checkbox-wrapper { justify-content: center; }
-/* The type's mark before its name, as the board draws it: its drawing, or
-   its initial in a drawing's square. */
-.scheduler-settings-types__name {
-  display: flex;
-  align-items: center;
-  gap: var(--rux-spacing-03);
-  min-inline-size: 0;
-}
-.scheduler-settings-types__name > .rux--form-item { flex: 1; min-inline-size: 0; }
+/* The type's mark inside its name field, where Carbon's search keeps its
+   magnifier: its drawing, or its initial in a drawing's square, with the
+   name moved over to clear it. */
 .scheduler-settings-types__mark {
-  flex: none;
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 50%;
+  inset-inline-start: var(--rux-spacing-05);
   inline-size: 1rem;
-  text-align: center;
+  transform: translateY(-50%);
+  color: var(--rux-icon-primary);
   font-weight: var(--rux-heading-compact-01-font-weight);
+  line-height: 1;
+  text-align: center;
+  pointer-events: none;
+}
+.scheduler-settings-types__field {
+  padding-inline-start: calc(var(--rux-spacing-05) + 1rem + var(--rux-spacing-03));
 }
 .scheduler-settings-types__actions { display: flex; }
 .scheduler-settings-types__held {

@@ -6,7 +6,7 @@
    the field as the board marks it, its drawing, the seats a new unit of it
    starts with, how many of the fleet are it, and Shown, which says whether
    pickers offer it, moved up or down into the order the board groups the
-   fleet in. A phone keeps the name, Shown and the moves.
+   fleet in. A phone keeps the name, Shown and an own type's Remove.
    A standard type is hidden, never removed, so its key keeps the office's
    changes; one of the office's own is removed only while no unit holds it.
 
@@ -130,10 +130,12 @@
       const count = held(t.was);
       const move = by => { rows.splice(i + by, 0, rows.splice(i, 1)[0]); drawRows(); };
       const actions = el('div', 'scheduler-settings-types__actions');
-      actions.append(
+      const moves = [
         button('#i-arrow--up', `Move ${shown || 'this type'} up`, i === 0, () => move(-1)),
         button('#i-arrow--down', `Move ${shown || 'this type'} down`, i === rows.length - 1, () => move(1)),
-      );
+      ];
+      for (const b of moves) b.classList.add('scheduler-settings-types__wide');
+      actions.append(...moves);
       // A standard type is hidden, not removed; an own type goes only while nothing holds it.
       if (!t.key) {
         actions.append(button('#i-trash-can', count ? `${Vehicles.count(count, null)} ${count === 1 ? 'is' : 'are'} this type, so it stays`

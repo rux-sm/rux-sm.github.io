@@ -336,11 +336,13 @@ When rux states a rule, corrects you, or a trap costs a step:
    the traps above for how a tool behaves. Write it in the present tense, with
    its reason in the same line.
 2. Quote the line to rux in your reply.
-3. Commit it with the session's work when he says to commit, scope
-   `scheduler`. Do not keep it only in memory, which stays on one computer.
-   A change to `rules.md` is committed with `scheduler/chat/office-rules.ts`
-   built from the same staged copy, because the commit hook fails a
-   `rules.md` the chat's copy does not match.
+3. Report it READY with its files for the Dev Manager to commit, scope
+   `scheduler`, and run no git add, commit or push yourself, because the
+   sessions share one index and one `main` and `AGENTS.md` gives commits to
+   the Dev Manager alone. Do not keep it only in memory, which stays on one
+   computer. A change to `rules.md` goes with `scheduler/chat/office-rules.ts`
+   rebuilt from it, because the commit hook fails a `rules.md` the chat's
+   copy does not match.
 
 A rule that turns out wrong is replaced, never annotated.
 
@@ -360,7 +362,8 @@ emails turns up in the memory index:
    about, and a new one is added where it belongs. Leave out anything that
    names a customer, a person or a vendor document, since this repository is
    public; keep the rule, not the example.
-3. Show rux what changed and commit it on his say-so.
+3. Show rux what changed and, on his say-so, report it READY for the Dev
+   Manager to commit.
 4. Once it is committed, delete those memory files and their lines in the
    memory index, MEMORY.md, leaving one line there that points to this skill,
    so no second copy is left to drift.

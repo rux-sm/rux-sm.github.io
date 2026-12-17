@@ -334,8 +334,8 @@
   }
 
   /* What stands in a saved leg's way, one entry for each thing: the
-     assignment and the driver it is on, `what` it is, and `words`, the bus's
-     number, the driver's or the partner's name before it. `read` holds the
+     assignment and the driver it is on, `what` it is, and `words`, the
+     vehicle's name, the driver's or the partner's name before it. `read` holds the
      page's `driversById`, read with APART_COLUMNS, `busesById`, and
      `partnersById`, read with their papers by leg-facts.js's
      `readPartners`. */
@@ -365,7 +365,11 @@
         }
         if (a.bus_id != null) {
           const bus = busesById.get(a.bus_id);
-          for (const what of fit.buses.get(a.bus_id) ?? []) put(a, null, bus?.number != null ? `Bus ${bus.number}` : 'The bus', what);
+          const Vehicles = window.SchedulerVehicles;
+          const subject = bus?.number != null
+            ? Vehicles?.name(bus) ?? `Vehicle ${bus.number}`
+            : `The ${Vehicles?.word(1) ?? 'vehicle'}`;
+          for (const what of fit.buses.get(a.bus_id) ?? []) put(a, null, subject, what);
         }
         for (const d of seatedOf(trip, a)) {
           const who = driversById.get(d.driver_id);

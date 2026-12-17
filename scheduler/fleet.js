@@ -129,6 +129,24 @@
   }
 
   const Vehicles = window.SchedulerVehicles;
+  // The office's word for a vehicle, `n` of them: vehicle or unit, as Settings → Fleet chose.
+  const noun = (n = 1, opts) => Vehicles.word(n, opts);
+  const Noun = (n = 1) => Vehicles.word(n, { capital: true });
+  /* The page's own words for a vehicle, each element marked
+     data-scheduler-worded in fleet.html, said in the office's word: a
+     "vehicle" or "unit" in its text or its labels becomes the word, singular
+     or plural and capital or not as written. */
+  const WORDED_ATTRS = ['aria-label', 'title', 'data-scheduler-invalid-text'];
+  const worded = text => text.replace(/\b(vehicle|unit)(s?)\b/gi, (said, w, plural) => {
+    const word = noun(plural ? 2 : 1);
+    return said[0] === said[0].toUpperCase() ? word.charAt(0).toUpperCase() + word.slice(1) : word;
+  });
+  function sayWord() {
+    for (const node of document.querySelectorAll('[data-scheduler-worded]')) {
+      for (const t of node.childNodes) if (t.nodeType === Node.TEXT_NODE) t.textContent = worded(t.textContent);
+      for (const a of WORDED_ATTRS) if (node.hasAttribute(a)) node.setAttribute(a, worded(node.getAttribute(a)));
+    }
+  }
   const isActive = b => b.status !== 'inactive';
   // Both ends of a window count, so one day out is a window of that day twice.
   const outOn = (windows, when) => (windows || []).some(w => w.start_date <= when && w.end_date >= when);
@@ -270,7 +288,7 @@
     body.replaceChildren();
     if (!shown.length) {
       const tr = el('tr');
-      const td = el('td', null, query ? `No units match “${query}”.` : 'No units here.');
+      const td = el('td', null, query ? `No ${noun(2)} match “${query}”.` : `No ${noun(2)} here.`);
       td.colSpan = 7 + showService + showCompliance;
       tr.appendChild(td);
       body.appendChild(tr);
@@ -287,7 +305,7 @@
       const numbered = number && number.toLowerCase() !== String(b.type || '').trim().toLowerCase();
       const link = el('a', 'scheduler-pair-cell__name', numbered ? number : 'No number');
       link.href = `fleet.html?id=${encodeURIComponent(b.id)}`;
-      link.setAttribute('aria-label', b.number ? Vehicles.label(b) : 'Unnumbered unit');
+      link.setAttribute('aria-label', b.number ? Vehicles.label(b) : `Unnumbered ${noun(1)}`);
       which.appendChild(link);
       const kind = el('td');
       kind.appendChild(typeCell(b.type));
@@ -484,8 +502,8 @@
 
   function drawTitle() {
     const name = loaded?.number ? Vehicles.label(loaded) : null;
-    $('scheduler-bus-h').textContent = name || 'New unit';
-    document.title = `${name || 'New unit'} — Scheduler`;
+    $('scheduler-bus-h').textContent = name || `New ${noun(1)}`;
+    document.title = `${name || `New ${noun(1)}`} — Scheduler`;
     pair.historyLink(loaded?.id);
     const tag = $('scheduler-bus-status-tag');
     tag.hidden = !loaded;
@@ -547,11 +565,11 @@
   function validate() {
     clearErrors();
     let first = null;
-    if (!text('number')) { showError('number', 'Enter a unit number.'); first ??= field('number'); }
+    if (!text('number')) { showError('number', `Enter a ${noun(1)} number.`); first ??= field('number'); }
     // A bus number is what the board's row is called, so two buses may not
     // share one.
     else if (buses.some(b => b.id !== loaded?.id && String(b.number).toLowerCase() === text('number').toLowerCase())) {
-      showError('number', 'Another unit already has this number.');
+      showError('number', `Another ${noun(1)} already has this number.`);
       first ??= field('number');
     }
     const year = text('year');
@@ -683,8 +701,8 @@
         l.way,
         // What the page would leave the trip without, before Save: the bus
         // booked out while it runs, or set Inactive.
-        overlaps(out, l.from, l.to) ? 'Unit is out of service then' : null,
-        inactive ? 'Unit is set Inactive' : null,
+        overlaps(out, l.from, l.to) ? `${Noun(1)} is out of service then` : null,
+        inactive ? `${Noun(1)} is set Inactive` : null,
       ].filter(Boolean).join(' · ');
       lines.appendChild(el('span', 'scheduler-pair-item__detail', detail));
       a.appendChild(lines);
@@ -951,7 +969,7 @@
     let first = null;
     const exit = iField('kind').value === 'exit';
     if (!(exit && !odometer) && !/^\d{1,7}$/.test(odometer)) { iError('odometer', 'Enter the odometer reading in whole miles.'); first ??= iField('odometer'); }
-    if (!inspector) { iError('inspector', 'Enter who inspected the unit.'); first ??= iField('inspector'); }
+    if (!inspector) { iError('inspector', `Enter who inspected the ${noun(1)}.`); first ??= iField('inspector'); }
     if (!date) first ??= iField('date');
     if (first) { first.focus(); return; }
 
@@ -1106,7 +1124,7 @@
     const row = readForm();
     const saveBtn = $('scheduler-bus-save');
     saveBtn.disabled = true;
-    let part = 'the unit';     // what was being written or read when it stopped
+    let part = null;     // what was being written or read when it stopped, null for the vehicle itself
     try {
       let id = loaded?.id ?? newId;
       if (loaded && !force) {
@@ -1154,11 +1172,11 @@
       if (part === 'the read-back') {
         // Everything was written; only the read-back failed.
         baseline = snapshot();
-        result('error', "The unit saved, but the page didn't read it back. Reload the page to see it.");
+        result('error', `The ${noun(1)} saved, but the page didn't read it back. Reload the page to see it.`);
         return true;
       }
-      if (part === 'the unit') result('error', "The unit wasn't saved. Try again.");
-      else result('error', `The unit saved, but ${part} didn't. Save again to finish.`);
+      if (part == null) result('error', `The ${noun(1)} wasn't saved. Try again.`);
+      else result('error', `The ${noun(1)} saved, but ${part} didn't. Save again to finish.`);
       return false;
     } finally {
       saveBtn.disabled = false;
@@ -1176,7 +1194,7 @@
     buses = rows.data || [];
     outByBus = indexOut(windows.error ? [] : windows.data);
     const row = buses.find(b => b.id === id);
-    if (!row) throw new Error('Unit not found');
+    if (!row) throw new Error(`${Noun(1)} not found`);
     loaded = row;
     loadedOut = (mine.data || []).map(r => ({ ...r, start_date: day(r.start_date), end_date: day(r.end_date) }));
     out = loadedOut.map(r => ({ ...r }));
@@ -1220,6 +1238,7 @@
   pair.start(async signedIn => {
     client = signedIn;
     await Promise.all([Vehicles.read(client).catch(() => {}), readRequirements().catch(() => {})]);
+    sayWord();
     await loadList();
     await panel.begin();
   });

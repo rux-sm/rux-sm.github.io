@@ -194,14 +194,14 @@ expect('one way wears its arrow in a tag right after the destination\'s name, no
 expect('a split\'s drop-off points down and its pickup up, its arrows saying which leg without a number; a round trip of one leg wears none',
   [...drawn('trip-bar', 'Drop-off and pickup'), ...drawn('trip-bar', 'Colours').slice(0, 1)].map(b => [kindOf(b), text(b, '.scheduler-bar__tag-word')]),
   [[['#i-download', 'Drop-off'], null], [['#i-upload', 'Pickup'], null], [null, null]]);
-expect('three buses: no bar says which of them it is, and the third needs a bus',
-  drawn('trip-bar', 'More than one bus').map(b => [has(b, '.scheduler-bar__tags'), text(b, '.scheduler-bar__crew')]),
-  [[false, 'Marco'], [false, 'Lena'], [false, 'Needs a bus']]);
+expect('three buses: no bar says which of them it is, and the third needs a vehicle',
+  drawn('trip-bar', 'More than one vehicle').map(b => [has(b, '.scheduler-bar__tags'), text(b, '.scheduler-bar__crew')]),
+  [[false, 'Marco'], [false, 'Lena'], [false, 'Needs a vehicle']]);
 expect('three routes: each bar\'s route name leads the customer\'s, and who booked after them, the destination stands alone',
   drawn('trip-bar', 'More than one route').map(b => [text(b, '.scheduler-bar__dest > :first-child'), [...b.querySelector('.scheduler-bar__client .scheduler-bar__run').childNodes].map(n => n.textContent)]),
   [['San Antonio', ['Riverbend HS', 'Riverbend School District', 'Dana Flores']], ['San Antonio', ['Oakmont HS', 'Riverbend School District', 'Dana Flores']], ['San Antonio', ['Westlake HS', 'Riverbend School District', 'Dana Flores']]]);
 expect('every one of them carries Updates\' pill at the drivers row\'s end, and no bar has an update row',
-  drawn('trip-bar', 'More than one bus').map(b => [has(b, '.scheduler-bar__drivers > .scheduler-bar__end > .scheduler-bar__chat--tag'), has(b, '.scheduler-bar__update')]),
+  drawn('trip-bar', 'More than one vehicle').map(b => [has(b, '.scheduler-bar__drivers > .scheduler-bar__end > .scheduler-bar__chat--tag'), has(b, '.scheduler-bar__update')]),
   [[true, false], [true, false], [true, false]]);
 // The samples are dated from today, so the weekdays are whichever they fall on.
 expect('a leg crossing the week\'s edge shows both its times and names both days on its tooltip, with no +1',
@@ -228,7 +228,7 @@ expect('a trip back keeps Updates and its drivers wear the outline person',
   Array.from({ length: 4 }, () => [true, false, '#r-user--pending']));
 expect('the times last in the drivers row, which wraps them onto a line of their own', drawn('trip-bar', 'Times').map(b => { const last = b.querySelector('.scheduler-bar__drivers').children.at(-1); return last?.classList.contains('scheduler-bar__at') ? last.textContent : null; }),
   ['7:30 AM \u2013 6:00 PM', '2:10 PM \u2013 12:30 AM+1', '7:30 AM \u2013 --:--', '--:-- \u2013 6:00 PM', '--:-- \u2013 --:--', '7:00 AM \u2013 11:30 AM'].map(t => t.replace(/ /g, '\u00a0')));
-expect('a leg with no bus says so', drawn('trip-bar', 'Needs a bus').map(b => text(b, '.scheduler-bar__crew')), ['Needs a bus']);
+expect('a leg with no vehicle says so', drawn('trip-bar', 'Needs a vehicle').map(b => text(b, '.scheduler-bar__crew')), ['Needs a vehicle']);
 
 console.log('\n  The crew');
 // The href of the symbol a mark draws: its svg's one <use>.
@@ -244,10 +244,10 @@ expect('every seat wears its answer before its name, and a relief the word after
     c.children.at(-1).classes().includes('scheduler-crew__seat')]),
   [['driver', '#r-user--confirmed', null, false], ['co-driver', '#r-user--waiting', null, false],
     ['relief-start', '#r-user--confirmed', 'relief', true], ['relief-end', '#r-user--not-sent', 'relief', true]]);
-expect('once the bus has left, every driver wears the grey dash until Samsara says their duty, one who had declined too, a relief with its word',
+expect('once the vehicle has left, every driver wears the grey dash until Samsara says their duty, one who had declined too, a relief with its word',
   [...drawn('crew', 'Under way')[0].querySelectorAll('.scheduler-crew')].map(c => [c.dataset.seat, icon(c), c.querySelector('.scheduler-crew__seat')?.textContent ?? null]),
   [['driver', '#r-duty--none', null], ['co-driver', '#r-duty--none', null], ['relief-end', '#r-duty--none', 'relief']]);
-expect('a bus has left from its departure in the office\'s time',
+expect('a vehicle has left from its departure in the office\'s time',
   [Bar.hasLeft({ from: '2026-10-27', to: '2026-10-27', depart: '07:30' }), Bar.hasLeft({ from: '2026-10-27', to: '2026-10-27', depart: '13:00' })], [true, false]);
 expect('an empty seat is in the error colour only while the leg is due',
   drawn('crew', 'Empty seats').map(b => [...b.querySelectorAll('.scheduler-crew')].filter(c => c.querySelector('.scheduler-bar__none')).map(c => c.classList.contains('scheduler-crew--due'))),
@@ -265,18 +265,18 @@ expect('an empty seat is the outline person, due or not: the alert tag says how 
   [true,false].map(due => { const c = Bar.crewEl(emptyDriver,due,null); return [icon(c), c.querySelector('.scheduler-crew__mark svg').dataset.badge ?? null]; }),
   [['#r-user--pending',null],['#r-user--pending',null]]);
 const declinedDriver = {role:'driver',label:'Driver',who:{name:'Alex'},status:window.SchedulerLegFacts.DRIVER_STATUSES.find(s=>s.value==='declined')};
-expect('a decline is red until the bus leaves, then is any driver\'s mark',
+expect('a decline is red until the vehicle leaves, then is any driver\'s mark',
   [null, 'out', 'back'].map(stage => icon(Bar.crewEl(declinedDriver,true,stage))), ['#r-user--declined', '#r-duty--none', '#r-user--pending']);
 
 console.log('\n  Alerts');
 const alerts = ['A hotel to book', 'No one to call on the day', 'More passengers than seats', 'A driver said no', 'A driver to tell',
-  'Hours of service', 'The wrong type of bus', 'A bus short of a need', 'Both', 'Nothing paid'];
+  'Hours of service', 'The wrong type of vehicle', 'A vehicle short of a need', 'Both', 'Nothing paid'];
 // Paperwork, the money among it, is the card's and the to do list's; a missing trip contact is the badge's once the trip is close, as these samples are.
 expect('a problem wears the alert badge in its colour, and paperwork none', alerts.map(n => mark(drawn('alerts', n)[0])), [
   null, 'amber Trip contact missing', 'amber More passengers than seats: 52 passengers and 49 seats',
   'amber Rosa declined', 'amber Tell Ben: New pickup: Lakeview High School (was Riverside Middle School)', null, 'red Coach needed', 'red Sleeper needed',
   'red Sleeper needed · Trip contact missing', null]);
-expect('a later bus of a leg wears only its own problems: a misfit or a driver, not the trip\'s',
+expect('a later vehicle of a leg wears only its own problems: a misfit or a driver, not the trip\'s',
   alerts.map(n => mark(drawn('alerts', n, true)[0])), [
   null, null, null, 'amber Rosa declined', 'amber Tell Ben: New pickup: Lakeview High School (was Riverside Middle School)', null, 'red Coach needed', 'red Sleeper needed', 'red Sleeper needed', null]);
 expect('each empty seat inside fourteen days is an alert the badge counts',
@@ -467,8 +467,8 @@ expect('the same trip\'s Updates holds its updates alone, no post-trip entry or 
   [tipHead(afterUpdates)[0], afterUpdates.querySelector('.scheduler-tip__post'), afterUpdates.querySelectorAll('.scheduler-tip__close').length], ['Updates', null, 0]);
 
 const roadAlerts = tipDrawn('Alerts on the road');
-expect('a bus out\'s warning leads its Alerts, in its colour and its sentence',
-  [roadAlerts.querySelector('.scheduler-tip__alert')?.classes().find(c => c.startsWith('scheduler-tip__lamp--')), text(roadAlerts, '.scheduler-tip__alert .scheduler-tip__words')?.startsWith('Late to spot: The bus gets to')],
+expect('a vehicle out\'s warning leads its Alerts, in its colour and its sentence',
+  [roadAlerts.querySelector('.scheduler-tip__alert')?.classes().find(c => c.startsWith('scheduler-tip__lamp--')), text(roadAlerts, '.scheduler-tip__alert .scheduler-tip__words')?.startsWith('Late to spot: The vehicle gets to')],
   ['scheduler-tip__lamp--warning', true]);
 const routeTip = tipDrawn('The route');
 const routeNames = tip => tip.querySelectorAll('.scheduler-route__point').map(p => p.getAttribute('aria-label'));
@@ -495,19 +495,19 @@ expect('a long route on the road shows the five points from the last stop reache
     routeNames(Tips.route(longSample.rows[0].bars[0].trip, longBar, tipBoard(longSample), Infinity)).length],
   [['Arrives · Oak Park Diner', 'Arrives · Mission Plaza', 'Arrives · Lakeview Arena', 'Arrives · Bayfront Hotel', 'Yard back'], [], 3, 9]);
 const liveCard = tipDrawn('The live card');
-expect('the live card: the map of the leg, where the bus is and its links, the stops to come with the next in green, each driver\'s clocks and the engine lamp',
+expect('the live card: the map of the leg, where the vehicle is and its links, the stops to come with the next in green, each driver\'s clocks and the engine lamp',
   [liveCard.classList.contains('scheduler-card--live'), !!liveCard.querySelector('.scheduler-card__live-map .scheduler-card__live-map-box'),
     text(liveCard, '.scheduler-card__live-place'), liveCard.querySelectorAll('.scheduler-card__live-link').map(a => a.textContent),
     liveCard.querySelectorAll('.scheduler-card__road-stop').map(s => [text(s, '.scheduler-card__road-name'), s.classList.contains('scheduler-card__road-stop--next')]),
     liveCard.querySelectorAll('.scheduler-card__live-clock').length, text(liveCard, '.scheduler-card__road-lamp .scheduler-card__road-name')],
   [true, true, 'I-37 N near Three Rivers', ['Google Maps', 'Live map'], [['Alamodome', true], ['Yard', false]], 3, 'Engine warning lamp on']);
 const sheet = tipDrawn('The half sheet');
-expect('the half sheet: its head, its band, what is happening now, its bus and driver, three large buttons, and the rest with the card and Edit trip',
+expect('the half sheet: its head, its band, what is happening now, its vehicle and driver, three large buttons, and the rest with the card and Edit trip',
   [text(sheet, '.scheduler-sheet__dest'), has(sheet, '.scheduler-sheet__band'), has(sheet, '.scheduler-sheet__now'), text(sheet, '.scheduler-sheet__bus'),
     sheet.querySelectorAll('.scheduler-sheet__acts > .scheduler-bar-shortcut').map(b => b.dataset.shortcut),
     sheet.querySelectorAll('.scheduler-sheet__facts > dt').map(d => d.textContent), sheet.querySelectorAll('.scheduler-sheet__rest .scheduler-card__update').length,
     text(sheet, '.scheduler-sheet__edit')],
-  ['San Antonio, TX', true, true, 'Bus 101', ['itinerary', 'contacts', 'route'], ['Customer', 'Contacts', 'Pickup', 'Bus', 'Driver'], 2, 'Edit trip']);
+  ['San Antonio, TX', true, true, 'Vehicle 101', ['itinerary', 'contacts', 'route'], ['Customer', 'Contacts', 'Pickup', 'Vehicle', 'Driver'], 2, 'Edit trip']);
 expect('the half sheet\'s card keeps one Updates box across redraws and preserves the draft',
   [0, 1].map(() => tipDrawn('The half sheet', { editor: () => ({ opened: false, editing: null, quick: 'Draft still being written' }) })
     .querySelectorAll('[data-quick] input').map(n => n.value)), [['Draft still being written'], ['Draft still being written']]);
@@ -544,9 +544,9 @@ expect('the hour the clocks go back: a leg leaves at the first 1:30 and is back 
     Week.backAt({ from: '2026-10-31', to: '2026-10-31', back: '01:30', backDays: 1 }), Week.officeInstant('2026-11-01', '02:30', true)]
     .map(ms => new Date(ms).toISOString()),
   ['2026-11-01T06:30:00.000Z', '2026-11-01T07:30:00.000Z', '2026-11-01T07:30:00.000Z', '2026-11-01T08:30:00.000Z']);
-expect('the bar carries no speed or fuel: those are the bus column\'s',
+expect('the bar carries no speed or fuel: those are the vehicle column\'s',
   ['.scheduler-road__card', '.scheduler-road__big', '.scheduler-road__pct'].map(q => has(lit('At highway speed'), q)), [false, false, false]);
-expect('a trip in progress wears no bus icon and no duty buttons: each driver behind what Samsara has them doing',
+expect('a trip in progress wears no vehicle icon and no duty buttons: each driver behind what Samsara has them doing',
   ['At highway speed', 'Two drivers', 'Someone else at the wheel'].map(n => {
     const drivers = lit(n).querySelector(':scope > .scheduler-bar__drivers');
     return [has(lit(n), '.scheduler-road__dot'), drivers.hasAttribute('data-card-opener'), has(drivers, '.scheduler-crew__duty'), [...drivers.querySelectorAll('.scheduler-crew')].every(c => icon(c).startsWith('#r-duty--'))];
@@ -556,34 +556,34 @@ expect('a driver\'s mark out is their duty, at the wheel the steering wheel',
   ['Two drivers', 'Resting', 'Engine off'].map(n => [...lit(n).querySelectorAll('.scheduler-bar__drivers .scheduler-crew')].map(icon)),
   [['#r-duty--driving', '#r-duty--sleeper'], ['#r-duty--sleeper', '#r-duty--on'], ['#r-duty--off']]);
 expect('a bar out draws no hours, meters or rest of its drivers: those are their tiles\' in the driver rail',
-  ['At highway speed', 'Two drivers', 'Resting', 'Engine off', 'Short on hours', 'Wrong bus'].map(n =>
+  ['At highway speed', 'Two drivers', 'Resting', 'Engine off', 'Short on hours', 'Wrong vehicle'].map(n =>
     has(lit(n), '.scheduler-crew__hours, .scheduler-crew__left, .scheduler-crew__rest, .scheduler-crew__rest-time')), [false, false, false, false, false, false]);
-expect('where the bus is goes on the times\' tooltip', row(lit('At highway speed')).title.includes('I-37 N near Three Rivers'), true);
+expect('where the vehicle is goes on the times\' tooltip', row(lit('At highway speed')).title.includes('I-37 N near Three Rivers'), true);
 const badge = b => { const m = b.querySelector(':scope > .scheduler-bar__dest > .scheduler-bar__end > .scheduler-bar__alert'); return m ? [m.classes().find(c => c.startsWith('scheduler-bar__alert--'))?.slice(22), m.getAttribute('aria-label').split(':')[1]?.trim(), m.querySelector('use')?.getAttribute('href')] : null; };
 expect('each warning is the alert badge in its colour, its name leading the badge\'s words, and the times stay',
-  ['Stop lamp', 'Not rolling', 'Wrong bus', 'Late to spot', 'Short on hours'].map(n => [badge(lit(n)), say(lit(n)), row(lit(n)).querySelectorAll('.scheduler-bar__when').length]), [
-    [['error', 'Stop lamp', '#i-error--filled'], null, 2], [['error', 'Not rolling', '#i-error--filled'], null, 2], [['error', 'Wrong bus', '#i-error--filled'], null, 2],
+  ['Stop lamp', 'Not rolling', 'Wrong vehicle', 'Late to spot', 'Short on hours'].map(n => [badge(lit(n)), say(lit(n)), row(lit(n)).querySelectorAll('.scheduler-bar__when').length]), [
+    [['error', 'Stop lamp', '#i-error--filled'], null, 2], [['error', 'Not rolling', '#i-error--filled'], null, 2], [['error', 'Wrong vehicle', '#i-error--filled'], null, 2],
     [['warning', 'Late to spot', '#i-warning--filled'], null, 2], [['warning', 'Short on hours', '#i-warning--filled'], null, 2]]);
 expect('a bar with no warning and no problem of its own has no badge', badge(lit('At highway speed')), null);
 expect('an engine warning lamp is said on the tooltip only',
   [say(lit('Engine warning lamp')), row(lit('Engine warning lamp')).title.includes('Engine warning lamp on')], [null, true]);
 expect('a red warning blinks for its first minute', lit('Not rolling').hasAttribute('data-alarm'), true);
-const wrong = lit('Wrong bus').querySelector('.scheduler-crew');
-expect('wrong bus: the driver marked red, with the other bus', [wrong.classList.contains('scheduler-crew--away'), text(wrong, '.scheduler-crew__away')], [true, 'in 119']);
-const riding = [...lit('Co-driver in another bus they ride').querySelectorAll('.scheduler-crew')].find(c => c.dataset.driverId === 'd2');
-expect('a co-driver in another bus they ride: that bus said quietly, no warning',
-  [riding.classList.contains('scheduler-crew--riding'), text(riding, '.scheduler-crew__away'), has(riding, '.scheduler-crew__duty'), icon(riding), say(lit('Co-driver in another bus they ride'))],
+const wrong = lit('Wrong vehicle').querySelector('.scheduler-crew');
+expect('wrong bus: the driver marked red, with the other vehicle', [wrong.classList.contains('scheduler-crew--away'), text(wrong, '.scheduler-crew__away')], [true, 'in 119']);
+const riding = [...lit('Co-driver in another vehicle they ride').querySelectorAll('.scheduler-crew')].find(c => c.dataset.driverId === 'd2');
+expect('a co-driver in another vehicle they ride: that vehicle said quietly, no warning',
+  [riding.classList.contains('scheduler-crew--riding'), text(riding, '.scheduler-crew__away'), has(riding, '.scheduler-crew__duty'), icon(riding), say(lit('Co-driver in another vehicle they ride'))],
   [true, 'in 119', false, '#r-user--not-sent', null]);
 expect('two drivers: both in the row, the one at the wheel first',
   [...lit('Two drivers').querySelectorAll('.scheduler-crew')].map(c => c.classList.contains('scheduler-crew--wheel')), [true, false]);
-expect('driver rest is no problem of the bus\'s', say(lit('Resting')), null);
+expect('driver rest is no problem of the vehicle\'s', say(lit('Resting')), null);
 expect('no signal: how long since in place of the times', say(lit('No signal')), ['quiet', 'No signal 25m']);
 expect('a driver at the wheel the bar does not name joins the drivers row, saying in red they are not on it',
   [text(lit('Someone else at the wheel'), '.scheduler-road__who > .scheduler-crew__name'), text(lit('Someone else at the wheel'), '.scheduler-road__who > .scheduler-crew__away'),
     lit('Someone else at the wheel').querySelector('.scheduler-road__who').classList.contains('scheduler-crew--away')], ['Omar D.', 'not on trip', true]);
 expect('a longer bar out stands its rows in today\'s column, and a one-day one on its own',
   [lit('On its second day').style.getPropertyValue('--scheduler-today'), lit('At highway speed').style.getPropertyValue('--scheduler-today')], ['1', '']);
-expect('a bus no longer out takes its opener, times and instruments off', (() => { const b = lit('At highway speed'); RoadBar.draw(b, null); return [has(b, ':scope > .scheduler-bar__drivers .scheduler-crew__duty, :scope > .scheduler-bar__drivers .scheduler-road__who'), has(b, '.scheduler-road__card'), has(b, '.scheduler-road__times')]; })(), [false, false, false]);
+expect('a vehicle no longer out takes its opener, times and instruments off', (() => { const b = lit('At highway speed'); RoadBar.draw(b, null); return [has(b, ':scope > .scheduler-bar__drivers .scheduler-crew__duty, :scope > .scheduler-bar__drivers .scheduler-road__who'), has(b, '.scheduler-road__card'), has(b, '.scheduler-road__times')]; })(), [false, false, false]);
 
 expect('rest elapsed does not assert a reset of the HOS clocks',
   RoadBar.restWords({ duty: 'sleeper', rest_since: new Date(Date.now() - 3 * RoadBar.HOUR).toISOString() }), 'Rested 3h 00m');
@@ -610,7 +610,7 @@ console.log('\n  Icons and pills');
 expect('every status icon has a labeled specimen', window.SchedulerLegFacts.DRIVER_STATUSES.map(({ label, seat: { href } }) =>
   drawn('icons', `${label} icon`).some(b => has(b, `.scheduler-crew use[href="${href}"]`))),
   window.SchedulerLegFacts.DRIVER_STATUSES.map(() => true));
-expect('every state the bus icon says has a specimen',
+expect('every state the vehicle icon says has a specimen',
   ['At highway speed', 'Idling', 'Engine off', 'Stopped', 'No signal']
     .map(name => RoadBar.vehicleState(data.sections.find(s => s.id === 'icons').samples.find(s => s.name === name).rows[0].bars[0].live.bus)),
   ['moving', 'idle', 'off', 'on', 'unknown']);
@@ -619,7 +619,7 @@ expect('relief specimens say relief after the name', window.SchedulerLegFacts.RO
   return b.querySelector('.scheduler-crew__seat')?.textContent === 'relief';
 }), [true, true]);
 
-console.log('\n  The bus column');
+console.log('\n  The vehicle column');
 /* A head as data.js makes one, its number in the top row, drawn with a bus
    of samsara-now's answer. */
 const busHead = (live, bus = { id: 'b1', capacity: 52 }) => {
@@ -642,7 +642,7 @@ const dayIn = n => {
   d.setDate(d.getDate() + n);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
-expect('a bus off a trip tells its readings only while its engine runs or one warns: at rest with fuel it is its number alone',
+expect('a vehicle off a trip tells its readings only while its engine runs or one warns: at rest with fuel it is its number alone',
   [busHead({ engine: 'off', mph: 0, fuel: 80, engine_at: ago(300) }), busHead({ engine: 'idle', mph: 0, fuel: 80, engine_at: ago(5) }),
     busHead({ engine: 'on', mph: 52, fuel: 80 }), busHead({ engine: 'off', mph: 0, fuel: 20, engine_at: ago(300) }),
     busHead(null, { id: 'b2', inspection_exp: dayIn(200) }), busHead(null, { id: 'b2', inspection_exp: dayIn(10) })].map(h => h.hasAttribute('data-tells')),
@@ -651,7 +651,7 @@ expect('a bus off a trip tells its readings only while its engine runs or one wa
   const unsafe = { id: 'r9', kind: 'post', at: ago(90), status: 'unsafe', driver_id: null, defects: 2 };
   const head = busHead({ engine: 'off', mph: 0, inspections: [{ ...unsafe, id: 'r10', kind: 'pre', status: 'safe', at: ago(30) }, unsafe] });
   const mark = head.querySelector('.scheduler-row-head__unsafe');
-  expect('an inspection Samsara still counts unsafe is a red mark on the bus and a line of the tip; a resolved one is neither',
+  expect('an inspection Samsara still counts unsafe is a red mark on the vehicle and a line of the tip; a resolved one is neither',
     [mark?.dataset.tone, /^Unsafe on its post-trip inspection, .+, 2 defects$/.test(mark?.getAttribute('aria-label') ?? ''),
       BusHead.tipOf({}, { engine: 'off', mph: 0, inspections: [unsafe] }).some(l => l.startsWith('Unsafe on its post-trip inspection')),
       BusHead.unsafeOf({ inspections: [{ ...unsafe, status: 'resolved' }] })],
@@ -661,7 +661,7 @@ expect('a bus off a trip tells its readings only while its engine runs or one wa
   const due = [{ title: 'Oil change', status: 'overdue', words: 'Overdue by 2,533 mi' }, { title: 'Brakes', status: 'upcoming', words: 'Due in 900 mi' }];
   const head = busHead({ engine: 'off', mph: 0, due });
   const mark = head.querySelector('.scheduler-row-head__due');
-  expect('maintenance Samsara counts overdue is a warning of the tip and no mark on the bus; upcoming is neither',
+  expect('maintenance Samsara counts overdue is a warning of the tip and no mark on the vehicle; upcoming is neither',
     [mark, BusHead.tipOf({}, { engine: 'off', mph: 0, due }).includes('Oil change: overdue by 2,533 mi'),
       BusHead.overdueOf({ due: [due[1]] })],
     [null, true, null]);
@@ -669,12 +669,12 @@ expect('a bus off a trip tells its readings only while its engine runs or one wa
 expect('moving: the speed over mph in a filled green display, the fuel\'s percent and meter, alone while DEF is normal, no line under them, no marks',
   (() => { const h = busHead({ engine: 'on', mph: 64, fuel: 72, def: 60, place: '625 Gregsons Bend, San Marcos, TX, 78666' }); return [dial(h), levels(h), text(h, '.scheduler-row-head__fuel-pct'), line(h), marks(h)]; })(),
   [['64mph', 'moving', true], [['F', 'normal']], '72%', null, []]);
-expect('fuel is low at 25% and critical at 10%; DEF is a mark on the bus only while low, at 15%, amber, and critical at 5%, red',
+expect('fuel is low at 25% and critical at 10%; DEF is a mark on the vehicle only while low, at 15%, amber, and critical at 5%, red',
   [[25, 15], [10, 5], [26, 16]].map(([fuel, def]) => (h => [levels(h), (m => m && [m.dataset.tone, m.getAttribute('aria-label')])(h.querySelector('.scheduler-row-head__def'))])(busHead({ engine: 'off', mph: 0, fuel, def, place: 'McAllen, TX, 78504' }))),
   [[[['F', 'low']], ['warning', 'DEF 15%, low']], [[['F', 'critical']], ['error', 'DEF 5%, critical']], [[['F', 'normal']], null]]);
-expect('a bus that reports no DEF draws the fuel alone', levels(busHead({ engine: 'off', mph: 0, fuel: 50, def: null })), [['F', 'normal']]);
+expect('a vehicle that reports no DEF draws the fuel alone', levels(busHead({ engine: 'off', mph: 0, fuel: 50, def: null })), [['F', 'normal']]);
 expect('over 75 mph the display turns amber', dial(busHead({ engine: 'on', mph: 79, fuel: 50 })), ['79mph', 'warning', true]);
-expect('a bus standing with its engine on past 30 minutes is as long idle as one Samsara calls idle',
+expect('a vehicle standing with its engine on past 30 minutes is as long idle as one Samsara calls idle',
   [busHead({ engine: 'on', mph: 0, engine_at: ago(45), fuel: 50 }), busHead({ engine: 'idle', mph: 0, engine_at: ago(45), fuel: 50 }), busHead({ engine: 'on', mph: 0, engine_at: ago(10), fuel: 50 })].map(dial),
   [['Idle45m', 'warning', true], ['Idle45m', 'warning', true], ['Idle10m', 'quiet', true]]);
 expect('standing: Idle over how long, amber past 30 minutes, or Off over how long the engine has been off; the place left to the tip',
@@ -692,7 +692,7 @@ expect('the engine lamp is a mark in the kit, amber or red, with its codes on it
 expect('no signal: a dash over how long since it was seen, the gauges faded, and that said on its label',
   (() => { const h = busHead({ engine: null, mph: null, fuel: 55, place: null, seen: ago(180) }); return [text(h, '.scheduler-row-head__speed'), h.hasAttribute('data-signal-lost'), h.querySelector('.scheduler-row-head__dial').getAttribute('aria-label')]; })(),
   ['–3h', true, 'No signal, last seen 3h ago']);
-expect('a bus with its engine running writes its state in the primary ink, moving or idling; one off, or with no signal, is quiet',
+expect('a vehicle with its engine running writes its state in the primary ink, moving or idling; one off, or with no signal, is quiet',
   [{ engine: 'on', mph: 40, fuel: 50 }, { engine: 'idle', engine_at: ago(5), mph: 0, fuel: 50 }, { engine: 'off', mph: 0, fuel: 50 }, { engine: null, mph: null, fuel: 50 }]
     .map(l => has(busHead(l), '.scheduler-row-head__dial--running')),
   [true, true, false, false]);
@@ -701,7 +701,7 @@ expect('no answer for the bus: the inspection alone, amber within 45 days, and n
     has(busHead(null, { capacity: 56, inspection_exp: dayIn(20) }), '.scheduler-row-head__insp--soon'),
     has(busHead(null, { capacity: 56, inspection_exp: dayIn(90) }), '.scheduler-row-head__insp--soon')],
   [null, true, false]);
-expect('a live bus\'s tip puts its warnings first, the lamp then the inspection, and its state after them',
+expect('a live vehicle\'s tip puts its warnings first, the lamp then the inspection, and its state after them',
   BusHead.tipOf({ inspection_exp: dayIn(20) }, { engine: 'off', mph: 0, fault: 'check', faults: [] }),
   ['Engine warning lamp on', 'Inspection expires in 20 days', 'Now: Engine off']);
 expect('an inspection further off than 45 days is a fact of the tip, under its label',
@@ -710,11 +710,11 @@ const fuel = h => { const f = h.querySelector('.scheduler-row-head__fuel'); retu
 expect('the fuel: its percent and a gauge lit to the nearest quarter, one block while any is left, low at 25% and critical at 10%',
   [{ engine: 'on', mph: 52, fuel: 68 }, { engine: 'on', mph: 52, fuel: 20 }, { engine: 'idle', engine_at: ago(5), mph: 0, fuel: 8 }].map(l => fuel(busHead(l))),
   [['68%', 'normal', '3'], ['20%', 'low', '1'], ['8%', 'critical', '1']]);
-expect('a bus that reports no fuel draws no fuel', fuel(busHead({ engine: 'on', mph: 30, fuel: null })), null);
+expect('a vehicle that reports no fuel draws no fuel', fuel(busHead({ engine: 'on', mph: 30, fuel: null })), null);
 expect('the tip words what the head shows',
   BusHead.tipOf({}, { engine: 'on', mph: 64, place: 'San Marcos, TX', fuel: 72, def: 60, odometer: 292044, seen: new Date().toISOString(), fault: 'check', faults: ['Coolant level: Low'] }),
   ['Engine warning lamp on · Coolant level: Low', 'Now: Moving, 64 mph · seen 0m ago', 'Where: San Marcos, TX', 'Fuel: 72% · DEF 60%', 'Miles: 292,044']);
-expect('a standing bus\'s tip says its state, then its town, the street and ZIP left to the link\'s title',
+expect('a standing vehicle\'s tip says its state, then its town, the street and ZIP left to the link\'s title',
   BusHead.tipOf({}, { engine: 'idle', engine_at: ago(12), mph: 0, place: '4015 South Interstate 35, San Marcos, TX, 78666', seen: new Date().toISOString() }).slice(0, 2),
   ['Now: Idling 12m · seen 0m ago', 'Where: San Marcos, TX']);
 const papers = h => { const m = h.querySelector('.scheduler-row-head__papers'); return m ? [m.dataset.tone, m.getAttribute('aria-label')] : null; };
@@ -737,7 +737,7 @@ expect('a driver\'s time left in any duty, amber under two hours, none and red a
     .map(l => { const st = DriverHead.stateOf(l); return [st.tone, st.left, st.bare, st.free]; }),
   [['normal', 6.5 * H, false, false], ['warning', 1.5 * H, false, false], ['warning', 0.6 * H, false, false], ['error', null, true, false],
     ['normal', 4 * H, false, false], ['quiet', 10 * H, false, true], ['quiet', null, false, false], ['quiet', null, false, false]]);
-expect('what Samsara says now: not logged in on a trip and nothing off one, another bus on a trip, over hours, and out of hours, each its mark with no gauge',
+expect('what Samsara says now: not logged in on a trip and nothing off one, another vehicle on a trip, over hours, and out of hours, each its mark with no gauge',
   [[{ duty: null, left_ms: 4 * H }, true], [{ duty: null, left_ms: 4 * H }, null], [{ duty: 'driving', left_ms: 4 * H }, { away: '133' }],
     [{ duty: 'driving', left_ms: 0, over_ms: 25 * 60e3 }, true], [{ duty: 'on', left_ms: 0 }, true]]
     .map(([l, t]) => { const st = DriverHead.stateOf(l, t); return [st.tone, st.bare, st.mark?.kind ?? null]; }),
@@ -753,7 +753,7 @@ expect('a driver\'s marks, the most urgent first: an expired card, then a card e
 expect('hours rules that are not a passenger carrier\'s are a red mark first; passenger rules or none read mark nothing',
   [DriverHead.marksOf({}, [], { rules: ['US Interstate Property, USA 70 hour / 8 day'] }, today).map(m => [m.kind, m.tone, m.words]),
     DriverHead.marksOf({}, [], { rules: ['US Interstate Passenger, USA 70 hour / 8 day'] }, today), DriverHead.marksOf({}, [], { rules: null }, today)],
-  [[['rules', 'error', 'Samsara keeps them to US Interstate Property, USA 70 hour / 8 day, not a bus driver\'s hours rules']], [], []]);
+  [[['rules', 'error', 'Samsara keeps them to US Interstate Property, USA 70 hour / 8 day, not a passenger carrier\'s hours rules']], [], []]);
 expect('a card further off than 45 days, or none on file, marks nothing',
   DriverHead.marksOf({ license_exp: dayIn(46), med_card_expiry: null }, [], null, today), []);
 const cell = document.createElement('div');
@@ -794,16 +794,16 @@ expect('the status is Samsara\'s duty and the time left, at the wheel driving, a
   [[null, 'Driving', '6h', 'normal', true], [null, 'Sleeper', '8h', 'normal', true], [null, 'On duty', '1h', 'warning', true],
     [null, 'Off duty', '45m', 'warning', true], [null, null, null, null, false], [null, null, null, null, false], [null, 'On duty', '5h', 'normal', true],
     [null, 'Off duty', '1h', 'warning', false]]);
-expect('a mark\'s few words stand for the duty, a red one\'s with no time: out of hours, another bus, an expired paper, over hours, the wrong hours rules; a paper\'s amber mark keeps the time',
+expect('a mark\'s few words stand for the duty, a red one\'s with no time: out of hours, another vehicle, an expired paper, over hours, the wrong hours rules; a paper\'s amber mark keeps the time',
   [tripTile({ duty: 'on', left_ms: 0 }, true), tripTile({ duty: 'driving', left_ms: 5 * H }, { away: '133' }),
     tripTile({ duty: 'off', left_ms: 10 * H }, false, { id: 'd2', name: 'Ana Ruiz', med_card_expiry: dayIn(-3) }), tripCell.hasAttribute('data-cannot'),
     tripTile({ duty: 'off', left_ms: 5 * H }, true, { id: 'd2', name: 'Ana Ruiz', license_exp: dayIn(5) }),
     tripTile({ duty: 'driving', left_ms: 5 * H }, { away: '133' }, { id: 'd2', name: 'Ana Ruiz', license_exp: dayIn(5) }),
     tripTile({ duty: 'driving', left_ms: 0, over_ms: 25 * 60e3 }, true), tripTile({ duty: 'off', left_ms: 8 * H, rules: ['US Interstate Property, USA 70 hour / 8 day'] }, false),
     tripCell.querySelector('.scheduler-avail__status').dataset.duty],
-  [['#i-error--filled', 'Out of hours', null, null, true], ['#i-error--filled', 'In bus 133', null, null, true],
+  [['#i-error--filled', 'Out of hours', null, null, true], ['#i-error--filled', 'In vehicle 133', null, null, true],
     ['#i-error--filled', 'Medical expired', null, null, false], true,
-    ['#i-warning--filled', 'Licence 5d', '5h', 'normal', true], ['#i-error--filled', 'In bus 133', null, null, true],
+    ['#i-warning--filled', 'Licence 5d', '5h', 'normal', true], ['#i-error--filled', 'In vehicle 133', null, null, true],
     ['#i-error--filled', 'Over hours', null, null, true], ['#i-error--filled', 'Wrong rules', null, null, false], 'alert']);
 expect('off the job an amber mark is the tile\'s words, with no time unless the time is low; each mark has its few words',
   [tripTile({ duty: 'off', left_ms: 10 * H }, false, { id: 'd2', name: 'Ana Ruiz', license_exp: dayIn(20) }),
@@ -834,7 +834,7 @@ const card = Tips.driverCard({
   driver: { id: 'd1', name: 'Rigoberto Soto', short_name: 'Rigo', priority: 2, employment_type: 'part-time', phone: '9565550142', language: 'es', license_exp: dayIn(5), med_card_expiry: null },
   live: { duty: 'driving', left_ms: 2 * H, drive_ms: 2 * H, shift_ms: 5 * H, cycle_ms: 40 * H, wheel: true }, bus: '218',
   marks: DriverHead.marksOf({ license_exp: dayIn(5) }, [], null, today), next: 'Galveston, Sat, Nov 7' }, { photo: () => Promise.resolve('') });
-expect('a driver\'s card: their name over their priority, what they do now and in which bus, their clocks, their marks, their facts, their next trip, and Call, Send trips and Open driver',
+expect('a driver\'s card: their name over their priority, what they do now and in which vehicle, their clocks, their marks, their facts, their next trip, and Call, Send trips and Open driver',
   [text(card, '.scheduler-tip__name'), text(card, '.scheduler-tip__by'), text(card, '.scheduler-tip__now'), card.querySelectorAll('.scheduler-tip__clock').length,
     card.querySelectorAll('.scheduler-tip__lamp--warning').length, [...card.querySelectorAll('.scheduler-tip__row')].filter(r => !String(r.className).includes('scheduler-tip__lamp')).flatMap(r => [...r.children]).map(line => line.textContent).filter(t => /^(Speaks|Licence|\(956\))/.test(t)).length,
     text(card, '.scheduler-tip__next'), [...card.querySelectorAll('.scheduler-tip__foot a')].map(a => a.textContent)],

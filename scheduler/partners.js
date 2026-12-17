@@ -35,6 +35,7 @@
   const day = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
   const longDay = s => day(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   const Status = window.SchedulerDocumentStatus;
+  const Vehicles = window.SchedulerVehicles;
 
   let client = null;
 
@@ -298,12 +299,12 @@
     if (!covered) return only(failed ? "The trips didn't load. Reload the page to try again." : 'Reading the trips…');
     const live = covered.filter(a => !a.trips.cancelled_at);
     const priced = live.filter(a => a.partner_price != null);
-    for (const [label, value] of [['Buses covered', String(live.length)], ['Paid to this partner', usd(priced.reduce((n, a) => n + Number(a.partner_price), 0))]]) {
+    for (const [label, value] of [[`${Vehicles.word(2, { capital: true })} covered`, String(live.length)], ['Paid to this partner', usd(priced.reduce((n, a) => n + Number(a.partner_price), 0))]]) {
       const cell = el('div');
       cell.append(el('dt', null, label), el('dd', null, value));
       figures.appendChild(cell);
     }
-    if (!covered.length) return only('No buses covered yet.');
+    if (!covered.length) return only(`No ${Vehicles.word(2)} covered yet.`);
     const today = new Date().toLocaleDateString('en-CA');
     const coming = covered.filter(a => String(a.trips.start_date) >= today)
       .sort((a, b) => String(a.trips.start_date).localeCompare(String(b.trips.start_date)));
@@ -576,6 +577,9 @@
   /* ══ Start ══════════════════════════════════════════════════════════════ */
   pair.start(async signedIn => {
     client = signedIn;
+    await Vehicles.read(client).catch(() => {});
+    $('scheduler-partner-trips-h').textContent = `${Vehicles.word(2, { capital: true })} covered`;
+    $('scheduler-pa-status-help').textContent = `An Inactive partner covering a ${Vehicles.word(1)} is a problem on its bar.`;
     await loadList();
     await panel.begin();
   });

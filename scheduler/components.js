@@ -33,6 +33,7 @@
   const BusHead = window.SchedulerBusHead;
   const { legsOf, assignLanes, legByKey, legKeyOfVehicle } = window.SchedulerWeek;
   const page = root.closest('.scheduler-page') ?? root;
+  const Vehicles = window.SchedulerVehicles;
   // A sprite icon at 16px, as the board draws its marks.
   const icon = href => {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -103,12 +104,16 @@
   }
 
   /* The bar menu's actions as the half sheet draws them, their words and
-     icons as data.js's menu has them; on this page a press does nothing. */
+     icons as data.js's menu has them; on this page a press does nothing.
+     Move to vehicle says the office's word as it is when drawn. */
   const ACTIONS = Object.fromEntries([
     ['itinerary', 'Upload itinerary', 'Itinerary', '#i-upload'], ['contacts', 'Call or text', 'Call or text', '#i-phone'],
-    ['route', 'Route', 'Route', '#r-route'], ['move', 'Move to bus', 'Bus', '#i-bus'],
+    ['route', 'Route', 'Route', '#r-route'], ['move', () => `Move to ${Vehicles.word(1)}`, () => Vehicles.word(1, { capital: true }), '#i-bus'],
     ['driver', 'Change driver', 'Driver', '#i-user'], ['open', 'Open trip', 'Open', '#i-launch'],
-  ].map(([id, label, short, icon]) => [id, { id, label, short, icon, blocked: () => null }]));
+  ].map(([id, label, short, icon]) => [id, {
+    id, get label() { return typeof label === 'function' ? label() : label; },
+    get short() { return typeof short === 'function' ? short() : short; }, icon, blocked: () => null,
+  }]));
 
   /* What a tip reads from the board, trip-tips.js's `board`, answered from
      the sample: its drivers, buses and answers, its bar's facts, its bus out
@@ -182,33 +187,33 @@
   }
 
   function boardOf(sample, data) {
-    // A sample of the Mac's bus tile is drawn on a board of the Mac's own kind.
+    // A sample of the Mac's vehicle tile is drawn on a board of the Mac's own kind.
     const board = el('div', `scheduler-week scheduler-components__board${sample.tiles ? ' scheduler-week--scroll' : ''}`);
     board.style.setProperty('--scheduler-days', sample.days);
     const grid = el('div', 'scheduler-grid');
     for (const r of sample.rows) {
-      const none = r.head === 'No bus';
+      const none = r.head === 'No vehicle';
       const row = el('div', `scheduler-row${none ? ' scheduler-row--unassigned' : r.partner ? ' scheduler-row--partner' : ''}`);
       const head = el('div', 'scheduler-row-head');
       if (r.bus) tileOf(head, data.busesById.get(r.bus), r.live);
       else {
-        // A partner's and No bus's tiles, as data.js draws them: the name, and the partner's mark or the buses still wanting one.
+        // A partner's and the unassigned row's tiles, as data.js draws them: the name, and the partner's mark or the vehicles still wanting one.
         const top = el('div', 'scheduler-row-head__top');
-        top.appendChild(el('div', 'scheduler-row-head__num', none ? 'No\nbus' : r.head));
+        top.appendChild(el('div', 'scheduler-row-head__num', none ? `No\n${Vehicles.word(1)}` : r.head));
         head.appendChild(top);
       }
       if (none) {
-        head.title = 'Trips with no bus yet';
+        head.title = `Trips with no ${Vehicles.word(1)} yet`;
         head.dataset.unassigned = '';
         const open = el('span', 'scheduler-row-head__open');
         open.setAttribute('role', 'img');
-        open.setAttribute('aria-label', `${r.bars.length} ${r.bars.length === 1 ? 'bus' : 'buses'} with no bus yet`);
+        open.setAttribute('aria-label', `${r.bars.length} ${r.bars.length === 1 ? 'place' : 'places'} with no ${Vehicles.word(1)} yet`);
         open.append(icon('#r-bus--alert'), el('span', 'scheduler-row-head__open-count', String(r.bars.length)));
         open.hidden = !r.bars.length;
         head.appendChild(open);
       }
       if (r.partner) {
-        head.title = `${r.head}, a partner covering buses with its own coach and driver`;
+        head.title = `${r.head}, a partner covering ${Vehicles.word(2)} with its own ${Vehicles.word(1)} and driver`;
         head.dataset.partner = r.head;
         const mark = el('span', 'scheduler-row-head__partner');
         mark.appendChild(icon('#i-collaborate'));
@@ -291,7 +296,7 @@
     const data = { busesById: new Map(buses.map(b => [b.id, b])) };
     const box = el('section', 'scheduler-components__section');
     box.setAttribute('aria-labelledby', 'scheduler-components-buses');
-    const title = el('h2', 'rux--type-heading-03', 'Bus drawings');
+    const title = el('h2', 'rux--type-heading-03', `${Vehicles.word(1, { capital: true })} drawings`);
     title.id = 'scheduler-components-buses';
     const controls = document.getElementById('scheduler-components-paint').content.cloneNode(true);
     const inputs = [...controls.querySelectorAll('[data-look]')];
@@ -333,9 +338,9 @@
       paint();
     });
     box.append(title, el('p', 'rux--type-body-01 scheduler-components__intro',
-      'Every active bus in its own paint: its tile with the side view at its foot, and the Live map\'s eight directions. The figures change this page alone.'), controls, list);
+      `Every active ${Vehicles.word(1)} in its own paint: its tile with the side view at its foot, and the Live map's eight directions. The figures change this page alone.`), controls, list);
     root.appendChild(box);
-    const link = el('a', 'rux--link', 'Bus drawings');
+    const link = el('a', 'rux--link', `${Vehicles.word(1, { capital: true })} drawings`);
     link.href = '#scheduler-components-buses';
     root.querySelector('.scheduler-components__nav')?.appendChild(link);
     paint();
@@ -376,7 +381,7 @@
   /* The live card's map draws Geoapify's streets with the key the office
      keeps, so the page is drawn once it is read, or refused. */
   const client = window.Rux?.account?.client;
-  Promise.resolve(client && window.SchedulerPlaces.init(client)).finally(() => {
+  Promise.resolve(client && Promise.all([window.SchedulerPlaces.init(client), Vehicles.read(client)])).finally(() => {
     draw();
     select(motionSwitch, view.motion, 'motion');
     applyView();

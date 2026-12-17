@@ -97,7 +97,7 @@ const first = { id: 'L1', trip_id: 't', leg: 'outbound', kind: 'one_way', start_
 expect('a leg moved or given more buses is a line naming the leg by its place',
   said(changes(trip({ trip_type: 'dropoff_pickup', trip_legs: [first, legRow()] }),
     trip({ trip_type: 'dropoff_pickup', trip_legs: [first, legRow({ start_date: '2027-01-11', end_date: '2027-01-11', bus_count: 3 })] }), names)),
-  ['Leg: 2: Start 2027-01-10, End 2027-01-10, Buses 2 → Start 2027-01-11, End 2027-01-11, Buses 3']);
+  ['Leg: 2: Start 2027-01-10, End 2027-01-10, Vehicles 2 → Start 2027-01-11, End 2027-01-11, Vehicles 3']);
 // A second route on a leg is a line of its own, and a stop on it names its route.
 const oneLeg = { id: 'L1', trip_id: 't', leg: 'outbound', kind: 'round_trip', start_date: '2027-01-08', end_date: '2027-01-08', bus_count: 2,
   hotel_booked: false, hotel_itinerary_number: null, created_at: 'x', trip_routes: [{ id: 'R1', leg_id: 'L1', position: 1, name: 'Football' }] };
@@ -109,7 +109,7 @@ expect('a route added to a leg is said by its name, its stops on it naming it',
 expect('a pickup added and taken away each say what it holds',
   said(changes(trip({ trip_legs: [first] }), trip({ trip_legs: [first, legRow()] }), names)).concat(
     said(changes(trip({ trip_legs: [first, legRow()] }), trip({ trip_legs: [first] }), names))),
-  ['Leg: 2: ∅ → Start 2027-01-10, End 2027-01-10, Buses 2, Kind one_way', 'Leg: 2: Start 2027-01-10, End 2027-01-10, Buses 2, Kind one_way → ∅']);
+  ['Leg: 2: ∅ → Start 2027-01-10, End 2027-01-10, Vehicles 2, Kind one_way', 'Leg: 2: Start 2027-01-10, End 2027-01-10, Vehicles 2, Kind one_way → ∅']);
 
 const seatChanged = trip({ trip_assignments: [{ ...base.trip_assignments[0], bus_id: 'b2', needs: { adaLift: true },
   trip_drivers: [{ ...base.trip_assignments[0].trip_drivers[0], driver_id: 'd2', envelope_printed: true, envelope_printed_at: 'x', envelope_printed_by: 'Sam' }] }] });
@@ -119,7 +119,7 @@ expect('a vehicle\'s bus and needs, and its seat\'s driver and envelope, are sai
     'Seat: Driver on Bus 12: Driver Pat Example, Envelope printed No → Driver Lee Example, Envelope printed Yes']);
 expect('a quote line\'s rate and words are said, as columns no list names',
   said(changes(base, trip({ trip_quote_lines: [{ ...base.trip_quote_lines[0], rate: 4.6, description: 'Two days' }] }), names)),
-  ['Quote line: Bus Rental: Rate $4.40, Description – → Rate $4.60, Description Two days']);
+  ['Quote line: Vehicle rental: Rate $4.40, Description – → Rate $4.60, Description Two days']);
 expect('a payment added says what it holds',
   said(changes(base, trip({ trip_payments: [{ id: 'p1', trip_id: 't', position: 0, amount: 500, method: 'Check', date: '2027-01-05', ref: '1042' }] }), names)),
   ['Payment: 1042: ∅ → Amount $500.00, Date 2027-01-05, Method Check']);

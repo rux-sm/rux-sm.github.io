@@ -90,7 +90,7 @@ Deno.serve(req => handle(req, {
     if (error) throw error
   },
   async buses(ids) {
-    const { data, error } = await admin.from('buses').select('id,number').in('id', ids)
+    const { data, error } = await admin.from('buses').select('id,number,type').in('id', ids)
     if (error) throw error
     return data ?? []
   },

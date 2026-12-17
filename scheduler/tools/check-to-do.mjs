@@ -60,7 +60,7 @@ expect('a cancelled trip and a placeholder give no row',
 
 expect('a confirmed trip within 30 days with a leg short of a bus says so, and not past 30',
   said(rows([{ ...good, bus_count: 2 }, { ...good, id: 'b', bus_count: 2, start_date: day(31), end_date: day(31) }], facts)),
-  ['short:a:l1 Short of buses [1 of 2]']);
+  ['short:a:l1 Short of vehicles [1 of 2]']);
 
 expect('an unconfirmed trip short of a bus is not a Short row',
   said(rows([{ ...good, confirmed: false, trip_assignments: [] }], facts)), []);
@@ -125,9 +125,9 @@ expect('leaving soon leaves out what the follow-up and Short rows already say',
   said(rows([{ ...soon, confirmed: false, trip_assignments: [], trip_documents: [] },
     { ...soon, id: 'b', bus_count: 2 }],
   { factsOf: t => ({ ...full, busesNeeded: t.bus_count, busesAssigned: (t.trip_assignments || []).length, unconfirmed: 1 }), contactOf: () => true })),
-  ['leaving:a:l1 Bus not assigned (0 of 1) · 1 driver not confirmed',
+  ['leaving:a:l1 Vehicle not assigned (0 of 1) · 1 driver not confirmed',
     'follow-up:a Trip unconfirmed · Itinerary missing [1d]',
-    'short:b:l1 Short of buses [1 of 2]',
+    'short:b:l1 Short of vehicles [1 of 2]',
     'leaving:b:l1 1 driver not confirmed']);
 
 console.log(failed ? `\n  ${failed} to-do case(s) failed` : '\n  to-do: every case passed');

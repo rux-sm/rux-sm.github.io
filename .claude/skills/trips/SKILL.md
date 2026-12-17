@@ -109,7 +109,7 @@ reads only the ones before it. Nothing is written until step 10.
    partner, then their price, Confirmed once they have said yes, their coach, and their driver from
    the partner's list or New driver; the partner is made on the Partners page first.
 7. **Billing.** Press the Quote card's No quote lines yet row, which adds the
-   bus rental and opens its window, and Done. It prices the line at the rate
+   vehicle rental and opens its window, and Done. It prices the line at the rate
    the Settings page's Calendar gives the trip's month, and the line names
    the rate; set another rate on the line only when `rules.md` asks for one
    the Calendar does not give. Take the dead-mile discount when the tab
@@ -145,7 +145,7 @@ reads only the ones before it. Nothing is written until step 10.
 | :--- | :--- | :--- |
 | What each tab holds, and what its Done needs | `scheduler/docs/screen-inventory.md`, section 2 | each tab's Mark done line says what is still needed |
 | The quote lines follow the route's miles and the Assign tab's seats | `scheduler/docs/quote-calculator.md` | turning a co-driver seat on adds the Addt'l Driver line |
-| Add the bus rental and the calculator give one price | `scheduler/docs/quote-calculator.md`, Rounding | the same route shows the same total in both, for one driver and for two |
+| Add the vehicle rental and the calculator give one price | `scheduler/docs/quote-calculator.md`, Rounding | the same route shows the same total in both, for one driver and for two |
 | A second driver is needed over 10 hours driving or 15 on duty less rest | `scheduler/docs/quote-calculator.md` | the Route tab's Second driver notice, over the stops |
 | A saved location is listed first and carries a location icon | `scheduler/docs/screen-inventory.md`, the Route tab's row | the icon beside the result, and Saved location over the field |
 | A return after midnight stays on a one-day trip | `scheduler/docs/screen-inventory.md`, the Route tab's row | Returns with the next weekday, and +1 on the board's bar |
@@ -181,7 +181,7 @@ reads only the ones before it. Nothing is written until step 10.
 - **Billing:** a tile of Quoted, Paid and Balance over confirmed or not;
   Quote: one card, a row per line and their total, each row opening that line's
   window and its right-click menu holding Move, Use calculator price and
-  Remove: the bus rental (it shows the calculator's price), the Addt'l
+  Remove: the vehicle rental (it shows the calculator's price), the Addt'l
   Driver line a co-driver seat adds, Add line (Discount, Second driver,
   Hotel, Other); a trip saved with a price and no line shows it on one
   tile, and its rental starts from it; and Calculator and Copy for QuickBooks in its ⋮; Billing: Quote
@@ -303,13 +303,13 @@ reads only the ones before it. Nothing is written until step 10.
 - A click by `ref` on a tab that is not showing does nothing: take a screenshot to see which tab is open before pressing a button on it.
 - `draft_trip_change`'s `stops` replace only the leg the link opens, its first, after a Yes to the editor's question, so a drop-off and pickup trip's pickup leg is changed on its own bar. Its `stop_changes` changes saved stops only, and a stop on the leg the link does not open, or the drop-off, is named in the notice and left for the Route tab.
 - A draft's `stops` carry no wait status, so a saved stop they replace comes back on duty and the second-driver notice returns: press Rest in the sleeper or Count as off duty again, and read each wait's status in its window after changing its times.
-- A Bus rental line with no typed Cost follows the route and the days, so stops added to a signed trip, or its days moved, move its price and the quoted price with it, and a Billing notice says The quote changed: read `quote_lines` back, and type the agreed Cost on the line when the price is fixed.
+- A Vehicle rental line with no typed Cost follows the route and the days, so stops added to a signed trip, or its days moved, move its price and the quoted price with it, and a Billing notice says The quote changed: read `quote_lines` back, and type the agreed Cost on the line when the price is fixed.
 - The Route tab redraws its list as each drive is measured, so a `ref` read before a stop's Done is gone after it: scroll the tab to its end and press Add stop from a fresh screenshot.
 - Add stop pressed while the Route tab is still redrawing can open no window, and a click by coordinates then lands on the board, where it opens another trip's card and Escape asks to save or discard the whole editor: check the stop's window is showing before clicking or typing in it.
 - A stop's tile menu, Edit, Move up, Move down and Remove, takes a click by coordinates from a fresh screenshot of the open menu, because a click by `ref` can land on Move up and move the stop instead: read the Route tab's stops back after any of them.
 - A vehicle comes off a trip from its tile's own menu, a right-click on the tile, then Remove, which asks first: pressing the tile opens its window, which has no remove.
 - A co-driver seat taken off lowers the Addt'l Driver line but leaves the Discount that matched it, so the quoted price drops below the signed one with no prompt but a "The quote changed" notice on Billing: set the Discount's Amount off to the line that is left, and read Quoted back before Save.
-- The No quote lines yet row on a trip with a quoted price starts the bus rental at that price, spread over the buses now on it: after the bus count changes, open the line and type the Cost for one bus that the PO or the quote sent gives.
+- The No quote lines yet row on a trip with a quoted price starts the vehicle rental at that price, spread over the buses now on it: after the bus count changes, open the line and type the Cost for one bus that the PO or the quote sent gives.
 - A trip saved with its quoted price apart from its lines opens with The lines and the quoted price differ, and the price follows the lines only once one of them changes: in a line's window change a typed Cost by a dollar and back, or switch a following line's Mileage rate and back, pressing Done each time, then read Quoted back.
 - Changing a round trip's pickup or drop-off, such as a one-way trip turned round trip, leaves the old place behind as an extra stop before the return, and it shows only after the save: read the Route tab again once it is saved, remove the leftover stop from its tile's menu, and save once more.
 - `draft_trip_change` fills only the fields the panel shows as one input: `bus_count` is named in the note at the top and left for the Assign tab.
@@ -326,8 +326,8 @@ reads only the ones before it. Nothing is written until step 10.
 - On a drop-off and pickup trip just opened by its link, the first press of the Pickup switch asks to save changes with nothing edited: answer Discard, which switches to the pickup leg and drops nothing, since a Save there writes an empty update.
 - Add leg makes the day after the last leg: change that leg's start date to the real day on its Details tab, then set its times and bus, and save.
 - Add leg saves the moment its update box is answered, a copy of every bus on the day after the trip, and the leg list under the tabs asks to save before it switches: ask rux before pressing it, and plan one Save a leg.
-- Add legs raises the Bus Rental line's Qty but leaves the quoted price at one day's, with The lines and the quoted price differ on Billing: change the line's Cost by a dollar and back, Done each time, Save, and read `quoted_price` back.
-- A Bus rental line counts the first leg's buses, and the calculator opened on a later leg reads the first leg's route: a later leg's own rental goes in as an Add line of kind Bus rental, quantity 1, its cost typed, because the quote prints a Bus Rental row for each day; only when rux asks for one line per vehicle across the days is it an Other line, as `rules.md` says.
+- Add legs raises the Vehicle rental line's Qty but leaves the quoted price at one day's, with The lines and the quoted price differ on Billing: change the line's Cost by a dollar and back, Done each time, Save, and read `quoted_price` back.
+- A Vehicle rental line counts the first leg's buses, and the calculator opened on a later leg reads the first leg's route: a later leg's own rental goes in as an Add line of kind Vehicle rental, quantity 1, its cost typed, because the quote prints a rental row, such as Coach Rental, for each day; only when rux asks for one line per vehicle across the days is it an Other line, as `rules.md` says.
 
 ## When rux teaches something new
 

@@ -126,8 +126,8 @@ driver pickers, links and forms as if it were a person.
   the Partners page first, because its profile and papers are kept there.
 - **The Billing tab shows Paid to partners,** the sum of the trip's partner
   prices, and what is left of the trip's price after it.
-- **The trip's history names it:** which bus of how many, the partner, and
-  its price, as a Buses and drivers line.
+- **The trip's history names it:** which vehicle of how many, the partner, and
+  its price, as a Vehicles and drivers line.
 
 ### The board
 

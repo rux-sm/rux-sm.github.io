@@ -211,7 +211,7 @@
     const scroll = { left: weekEl.scrollLeft, top: weekEl.scrollTop };
     gridEl.replaceChildren();
     const corner = el('div', 'scheduler-corner frame-sticky', '#');
-    corner.title = 'Bus number';
+    corner.title = 'Vehicle number';
     gridEl.append(corner);
 
     const today = iso(new Date());
@@ -246,7 +246,7 @@
       const lanes = row.bars.length ? assignLanes(row.bars) : 1;
       const rowEl = el('div', 'scheduler-row');
       const head = el('div', 'scheduler-row-head');
-      head.title = `Bus ${row.number}`;
+      head.title = `Vehicle ${row.number}`;
       head.append(el('div', 'scheduler-row-head__num', row.number));
       const track = el('div', 'scheduler-track');
       track.style.setProperty('--scheduler-lanes', lanes);
@@ -255,7 +255,7 @@
         const span = el('div', 'scheduler-oos');
         span.style.setProperty('--scheduler-start', place.start);
         span.style.setProperty('--scheduler-span', place.span);
-        const words = `Out of service, Bus ${row.number}, ${days(place.from, place.to)}`;
+        const words = `Out of service, Vehicle ${row.number}, ${days(place.from, place.to)}`;
         span.setAttribute('aria-label', words);
         span.title = words;
         opens(span, () => showOut({ busNumber: row.number, from: place.from, to: place.to }, span));
@@ -398,17 +398,17 @@
       ? shortDates.formatRange(a, b)
       : `${shortDates.format(a)} – ${shortDates.format(b)}`;
   };
-  // A bus name never breaks inside itself, so a narrow column wraps only
-  // between buses: "Bus 133 →" over "Bus 506".
+  // A vehicle's name never breaks inside itself, so a narrow column wraps
+  // only between vehicles: "Vehicle 133 →" over "Vehicle 506".
   const keep = s => String(s).replace(/ /g, '\u00a0');
-  // "Bus 506"; a vehicle named rather than numbered, such as the van, keeps
-  // its name alone.
-  const busName = n => keep(/^\d/.test(String(n)) ? `Bus ${n}` : String(n));
+  // "Vehicle 506", since the link has its number and not its type; a vehicle
+  // named rather than numbered, such as the van, keeps its name alone.
+  const busName = n => keep(/^\d/.test(String(n)) ? `Vehicle ${n}` : String(n));
   const busesNow = (row, tripsById) => {
     const buses = [...new Set((tripsById.get(String(row.tripId))?.assignments || [])
       .filter(a => a.busNumber != null)
       .map(a => busName(a.busNumber)))];
-    return buses.length ? `${buses.join(', ')} now` : 'No bus yet';
+    return buses.length ? `${buses.join(', ')} now` : 'No vehicle yet';
   };
   const describe = (row, tripsById) => {
     const trip = row.destination || row.tripRef || 'Unnamed trip';
@@ -420,12 +420,12 @@
       case 'deleted': return { change: 'Trip removed', bus: 'Not recorded', dates, trip };
       case 'cancelled': {
         const n = Number(row.busesFreed) || 0;
-        return { change: 'Trip cancelled', bus: n === 1 ? '1 bus freed' : n ? `${n} buses freed` : 'Not recorded', dates, trip };
+        return { change: 'Trip cancelled', bus: n === 1 ? '1 vehicle freed' : n ? `${n} vehicles freed` : 'Not recorded', dates, trip };
       }
       case 'dates_changed':
         return { ...now, change: `Dates moved, was ${days(row.wasStartDate, row.wasEndDate)}` };
       case 'days_out': {
-        const bus = row.busNumber != null ? busName(row.busNumber) : 'A bus';
+        const bus = row.busNumber != null ? busName(row.busNumber) : 'A vehicle';
         const was = days(row.wasStartDate, row.wasEndDate);
         const out = days(row.outStartDate, row.outEndDate);
         const trip = 'Out of service';
@@ -435,9 +435,9 @@
       }
     }
     const bus = (row.changes || []).find(c => c.field === 'bus');
-    if (bus?.before && bus?.after) return { ...now, change: 'Bus changed', bus: `${busName(bus.before)} → ${busName(bus.after)}` };
-    if (bus?.after) return { ...now, change: 'Bus assigned', bus: busName(bus.after) };
-    if (bus?.before) return { ...now, change: 'Bus unassigned', bus: `${busName(bus.before)} → none` };
+    if (bus?.before && bus?.after) return { ...now, change: 'Vehicle changed', bus: `${busName(bus.before)} → ${busName(bus.after)}` };
+    if (bus?.after) return { ...now, change: 'Vehicle assigned', bus: busName(bus.after) };
+    if (bus?.before) return { ...now, change: 'Vehicle unassigned', bus: `${busName(bus.before)} → none` };
     return { ...now, change: 'Trip changed' };
   };
 

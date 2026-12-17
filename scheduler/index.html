@@ -1058,12 +1058,12 @@
       </div>
       <div class="rux--modal-content">
         <ul class="scheduler-lights">
-          <li><span class="scheduler-lights__swatch" data-light="normal" aria-hidden="true"></span>White: the bus's fuel or DEF is fine; green: it is moving</li>
+          <li><span class="scheduler-lights__swatch" data-light="normal" aria-hidden="true"></span>White: the vehicle's fuel or DEF is fine; green: it is moving</li>
           <li><span class="scheduler-lights__swatch" data-light="warning" aria-hidden="true"></span>Amber: low, or keep an eye on it</li>
           <li><span class="scheduler-lights__swatch" data-light="error" aria-hidden="true"></span>Red: act now; on a trip it blinks for its first minute</li>
-          <li><span class="scheduler-lights__swatch" data-light="scan" aria-hidden="true"></span>Faded: no signal from the bus</li>
+          <li><span class="scheduler-lights__swatch" data-light="scan" aria-hidden="true"></span>Faded: no signal from the vehicle</li>
         </ul>
-        <p class="scheduler-lights__note">Under each bus number, in every week, the dial is its speed, green while moving and amber over 75 mph, or how long it has idled, amber past 30 minutes, and F and D are its fuel and DEF, with a tick at the low mark: fuel is low at 25% and critical at 10%, DEF at 15% and 5%. The line under them says Moving, or where a standing bus is; an engine lamp shows at the top right. On a trip, the vehicle pill is green while moving, blue with the engine on or idling, and grey when off or unknown. Each driver has their own solid duty icon: green for Driving and On duty, yellow for Yard move, purple for Sleeper and Personal conveyance, and grey for Off duty or Unknown. Each driver has an availability meter; while resting they also have a purple rest meter toward an eight-hour reference, separate from HOS availability. Motion, in this menu, holds the start-up shake and the blinks still.</p>
+        <p class="scheduler-lights__note">Under each vehicle number, in every week, the dial is its speed, green while moving and amber over 75 mph, or how long it has idled, amber past 30 minutes, and F and D are its fuel and DEF, with a tick at the low mark: fuel is low at 25% and critical at 10%, DEF at 15% and 5%. The line under them says Moving, or where a standing bus is; an engine lamp shows at the top right. On a trip, the vehicle pill is green while moving, blue with the engine on or idling, and grey when off or unknown. Each driver has their own solid duty icon: green for Driving and On duty, yellow for Yard move, purple for Sleeper and Personal conveyance, and grey for Off duty or Unknown. Each driver has an availability meter; while resting they also have a purple rest meter toward an eight-hour reference, separate from HOS availability. Motion, in this menu, holds the start-up shake and the blinks still.</p>
       </div>
     </div>
   </div>
@@ -1180,7 +1180,7 @@
   <ul class="rux--menu rux--menu--sm rux--menu--open rux--menu--shown rux--menu--with-icons" id="scheduler-bus-menu" role="menu" tabindex="-1" hidden>
     <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-bus-menu-open">
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-bus"/></svg></div>
-      <div class="rux--menu-item__label">Open bus</div>
+      <div class="rux--menu-item__label">Open vehicle</div>
     </li>
     <li class="rux--menu-item-divider" role="separator" id="scheduler-bus-menu-reach"></li>
     <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-bus-menu-map">
@@ -1239,7 +1239,7 @@
     <li class="rux--menu-item" role="menuitem" tabindex="-1" id="scheduler-seat-menu-remove">
       <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-subtract"/></svg></div>
-      <div class="rux--menu-item__label">Take off this bus</div>
+      <div class="rux--menu-item__label">Take off this vehicle</div>
     </li>
   </ul>
 
@@ -1260,7 +1260,7 @@
   <!-- A bus's sheet, on a phone: what its number's tip says and its trips in
        view, across the foot of the screen. data.js fills it on a press on a
        bus. -->
-  <section class="scheduler-bus-sheet" id="scheduler-bus-sheet" aria-label="Bus" hidden></section>
+  <section class="scheduler-bus-sheet" id="scheduler-bus-sheet" aria-label="Vehicle" hidden></section>
 
   <!-- The bar's context menu, opened by right-clicking a bar. data.js places
        and opens it the same way as the board's menu. -->
@@ -1458,7 +1458,7 @@
     <li class="rux--menu-item" role="menuitem" tabindex="0" id="scheduler-bar-menu-unassign">
       <div class="rux--menu-item__selection-icon"></div>
       <div class="rux--menu-item__icon"><svg width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><use href="#i-subtract"/></svg></div>
-      <div class="rux--menu-item__label">Take off this bus</div>
+      <div class="rux--menu-item__label">Take off this vehicle</div>
     </li>
     <li class="rux--menu-item rux--menu-item--danger" role="menuitem" tabindex="0" id="scheduler-bar-menu-cancel">
       <div class="rux--menu-item__selection-icon"></div>
@@ -1929,7 +1929,7 @@
       <div class="rux--modal-content">
         <p id="scheduler-cancel-what"></p>
         <p id="scheduler-cancel-tell" hidden></p>
-        <p id="scheduler-cancel-off">It comes off the schedule, and its buses and drivers come off it. Search still finds it, and it can be brought back from there.</p>
+        <p id="scheduler-cancel-off">It comes off the schedule, and its vehicles and drivers come off it. Search still finds it, and it can be brought back from there.</p>
         <div class="rux--form-item">
           <div class="rux--text-area__label-wrapper">
             <label class="rux--label" for="scheduler-cancel-reason">Reason</label>

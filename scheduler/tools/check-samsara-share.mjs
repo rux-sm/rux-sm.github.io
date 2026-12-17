@@ -40,7 +40,7 @@ const NOW = Date.parse('2026-11-07T20:00:00Z');
 const H = 3600_000;
 const at = h => new Date(NOW + h * H).toISOString();
 const TOKEN = 'a'.repeat(32);
-const BUSES = [{ id: 'b1', number: '218' }, { id: 'b2', number: '999' }, { id: 'b3', number: '47' }];
+const BUSES = [{ id: 'b1', number: '218', type: 'Coach' }, { id: 'b2', number: '999' }, { id: 'b3', number: '47' }];
 // A drop-off out now, back in five hours, and its pickup two days on.
 const trip = (over = {}) => ({ id: 't1', cancelled: false,
   legs: [{ id: 'l1', start: NOW - H, end: NOW + 5 * H, buses: ['b1'] }, { id: 'l2', start: NOW + 48 * H, end: NOW + 54 * H, buses: ['b1'] }], ...over });
@@ -81,21 +81,21 @@ const ask = async (w, body = { token: TOKEN }) => {
 };
 
 let w = world();
-expect('a leg that is out shows its bus on its one vehicle\'s link, named for the bus, until an hour after its yard-back',
+expect('a leg that is out shows its bus on its one vehicle\'s link, named for the bus by its type and number, until an hour after its yard-back',
   [await ask(w), w.asked],
-  [[200, { state: 'live', until: at(6), buses: [{ number: '218', url: 'https://cloud.samsara.com/o/1/fleet/viewer/1' }] }],
-    [{ name: 'Bus 218', type: 'assetsLocation', assetsLocationLinkConfig: { assetId: 'v218' }, expiresAtTime: at(6) }]]);
+  [[200, { state: 'live', until: at(6), buses: [{ number: '218', type: 'Coach', url: 'https://cloud.samsara.com/o/1/fleet/viewer/1' }] }],
+    [{ name: 'Coach 218', type: 'assetsLocation', assetsLocationLinkConfig: { assetId: 'v218' }, expiresAtTime: at(6) }]]);
 expect('a second visit gets the same link and asks Samsara for none',
   [(await ask(w))[1].buses[0].url, w.asked.length, w.kept.length], ['https://cloud.samsara.com/o/1/fleet/viewer/1', 1, 1]);
 
 w.trip = trip({ legs: [{ id: 'l1', start: NOW - H, end: NOW + 5 * H, buses: ['b3'] }] });
-expect('a swapped bus gets a link of its own, and the old bus\'s is ended in Samsara and forgotten',
-  [(await ask(w))[1].buses, w.ended, w.kept.map(r => r.bus_id)],
-  [[{ number: '47', url: 'https://cloud.samsara.com/o/1/fleet/viewer/2' }], [['s1', new Date(NOW + END_MS).toISOString()]], ['b3']]);
+expect('a swapped bus gets a link of its own, named Vehicle with no type, and the old bus\'s is ended in Samsara and forgotten',
+  [(await ask(w))[1].buses, w.asked.at(-1).name, w.ended, w.kept.map(r => r.bus_id)],
+  [[{ number: '47', type: null, url: 'https://cloud.samsara.com/o/1/fleet/viewer/2' }], 'Vehicle 47', [['s1', new Date(NOW + END_MS).toISOString()]], ['b3']]);
 
 w = world({ trip: trip({ legs: [{ id: 'l1', start: NOW - H, end: NOW + 5 * H, buses: ['b2', 'b1'] }] }) });
 expect('two buses are listed by number, and one Samsara does not have has no link',
-  (await ask(w))[1].buses, [{ number: '218', url: 'https://cloud.samsara.com/o/1/fleet/viewer/1' }, { number: '999', url: null }]);
+  (await ask(w))[1].buses, [{ number: '218', type: 'Coach', url: 'https://cloud.samsara.com/o/1/fleet/viewer/1' }, { number: '999', type: null, url: null }]);
 
 w = world({ now: NOW - 2 * H });
 expect('before the yard-out it says when the map starts, and asks Samsara for nothing',

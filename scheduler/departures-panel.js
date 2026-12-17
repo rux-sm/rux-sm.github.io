@@ -62,6 +62,9 @@
   const client = account?.client;
   const Departures = window.SchedulerDepartures;
   const Facts = window.SchedulerLegFacts;
+  // The office's word for a vehicle, `n` of them, read when it is said.
+  const vehicleWord = (n = 1, { capital = false } = {}) => window.SchedulerVehicles?.word(n, { capital })
+    ?? `${capital ? 'V' : 'v'}ehicle${Number(n) === 1 ? '' : 's'}`;
   const panel = document.getElementById('scheduler-prep-panel');
   if (!client || !Departures || !Facts || !panel) return;
 
@@ -577,7 +580,7 @@
     const row = bus.bus ? buses.get(bus.bus.id) ?? bus.bus : null;
     // The vehicle's type's drawing, so a van's block never reads as a coach's.
     const icon = svgUse((row && window.SchedulerVehicles?.iconOf(row.type)) || '#i-bus', 16);
-    name.append(icon, el('strong', null, row ? String(row.number ?? 'Bus') : bus.partner ? bus.partner.name : 'No bus yet'));
+    name.append(icon, el('strong', null, row ? window.SchedulerVehicles?.label(row) ?? String(row.number ?? '') : bus.partner ? bus.partner.name : `No ${vehicleWord(1)} yet`));
     // The first driver's seat, whose envelope a missing fuel card is typed on.
     const lead = bus.crew.find(m => m.seat && (m.seat.role || 'driver') === 'driver');
     /* Each need is its check or warning and its own drawing, with no words,
@@ -594,7 +597,7 @@
       }
       t.prepend(svgUse(n.met ? '#i-checkmark' : '#i-warning--alt--filled'));
       t.setAttribute('role', 'img');
-      t.setAttribute('aria-label', `${n.label}: ${n.met ? 'this bus has it' : 'this bus lacks it'}`);
+      t.setAttribute('aria-label', `${n.label}: this ${vehicleWord(1)} ${n.met ? 'has' : 'lacks'} it`);
       const act = !n.met && n.action ? actionOf({ action: n.action, key: n.id }, page, bus, lead) : null;
       if (act) {
         const a = el('a', 'scheduler-departures__need');
@@ -635,13 +638,13 @@
     return block;
   }
 
-  // A bus the leg needs and has no row for.
+  // A vehicle the leg needs and has no row for.
   function missingBlock(page) {
     const block = el('section', 'scheduler-departures__block');
     const top = el('div', 'scheduler-departures__top');
     const name = el('div', 'scheduler-departures__bus');
     name.append(svgUse('#i-bus', 16),
-      el('strong', null, page.missing === 1 ? 'One more bus needed' : `${page.missing} more buses needed`));
+      el('strong', null, page.missing === 1 ? `One more ${vehicleWord(1)} needed` : `${page.missing} more ${vehicleWord(page.missing)} needed`));
     top.append(name, tag(`${page.missing} left`, 'rux--tag--gray'));
     block.appendChild(top);
     return block;

@@ -1,7 +1,8 @@
 // Runs saved-quote.js, the printed quote's lines, against sample trips and
 // fails when a rental stops naming what it rents: Van Rental and the van's own
 // seats where every vehicle on its leg is a van, or the trip asks for a van
-// and has none yet, and Bus Rental and 52 seats on a coach.
+// and has none yet, a leg's one type by name, as Coach Rental, and Vehicle
+// Rental on a line whose vehicles are of no one type.
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
@@ -38,13 +39,18 @@ expect('a van\'s rental is Van Rental and names the van\'s seats',
   ['Van Rental', '15 seats · Round trip']);
 expect('a trip asking for a van with none assigned yet is Van Rental with no seats',
   head({ ...trip, vehicle_type: 'Van', trip_assignments: [] }), ['Van Rental', 'Round trip']);
-expect('a coach\'s rental is Bus Rental at 52 seats',
+expect('a coach\'s rental is Coach Rental at 52 seats, by its vehicle\'s type',
   head({ ...trip, vehicle_type: null, trip_assignments: [{ route_id: 'route', vehicle_type: null, buses: { type: 'Coach', capacity: 56 } }] }),
-  ['Bus Rental', '52 seats · Round trip']);
-expect('a leg of a van and a coach is a Bus Rental',
+  ['Coach Rental', '52 seats · Round trip']);
+expect('a rental with no vehicle and no type is Vehicle Rental',
+  head({ ...trip, vehicle_type: null, trip_assignments: [] })[0], 'Vehicle Rental');
+expect('a leg of a van and a coach is a Vehicle Rental',
   head({ ...trip, vehicle_type: null, trip_legs: [{ ...trip.trip_legs[0], bus_count: 2 }], trip_assignments: [
     { route_id: 'route', buses: { type: 'Van', capacity: 15 } }, { route_id: 'route', buses: { type: 'Coach', capacity: 52 } }] })[0],
-  'Bus Rental');
+  'Vehicle Rental');
+expect('a rental given its type is named by it, and Self-Drive before it',
+  [window.SchedulerQuoteText.rentalItem(null, { type: 'Coach' }), window.SchedulerQuoteText.rentalItem(null, { selfDrive: true, type: 'SUV' })],
+  ['Coach Rental', 'Self-Drive SUV Rental']);
 expect('typed words are printed as typed, under the van\'s Item',
   (t => [rental(t).item, rental(t).desc])({ ...trip, vehicle_type: 'Van', trip_assignments: [{ route_id: 'route', buses: { type: 'Van', capacity: 15 } }],
     trip_quote_lines: [{ ...trip.trip_quote_lines[0], description: 'Dec 17 shuttle' }] }),

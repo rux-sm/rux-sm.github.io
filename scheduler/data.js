@@ -209,6 +209,11 @@
 
   // A vehicle as every screen names it, "Coach 218" or "Van 12"; vehicles.js.
   const vehicleName = bus => window.SchedulerVehicles?.label(bus) ?? (String(bus?.number ?? '').trim() || 'Unit');
+  // A vehicle named in full, its type and number, "Coach 218"; vehicles.js.
+  const vehicleFullName = (bus, opts) => window.SchedulerVehicles.name(bus, opts);
+  /* The office's word for `n` vehicles, "vehicle", "vehicles" or "units", as
+     the office set it on Settings; `capital` heads a line with it. */
+  const vehicleNoun = (n = 1, opts) => window.SchedulerVehicles.word(n, opts);
   const client = window.Rux?.account?.client
     ?? (window.supabase ? window.supabase.createClient(PROJECT, PUBLISHABLE, { auth: { persistSession: false } }) : null);
 
@@ -255,6 +260,12 @@
       : el('span', 'scheduler-bus-disc__letter', String(bus.type || 'U').trim().charAt(0).toUpperCase()));
     return disc;
   }
+  // A vehicle's type as a mark: its drawing, or its initial in a drawing's square.
+  const typeMark = bus => {
+    const icon = window.SchedulerVehicles?.iconOf(bus.type);
+    return icon ? svgUse(icon, '16', '0 0 32 32')
+      : el('span', 'scheduler-tip__letter', String(bus.type || vehicleNoun(1, { capital: true })).trim().charAt(0).toUpperCase());
+  };
   function busTip(bus) {
     const tip = el('div', 'rux--toggletip-content scheduler-tip');
     const head = el('div', 'scheduler-tip__head');
@@ -681,7 +692,7 @@
        Google account driver texts open in. A
        refused read keeps what was there. */
     settings: () => client.from('settings').select('key,value')
-      .in('key', ['billing-workflow-v1', 'yard-location-v1', 'geoapify-key-v1', 'route-times-v1', 'requirements-v1', 'vehicle-types-v1',
+      .in('key', ['billing-workflow-v1', 'yard-location-v1', 'geoapify-key-v1', 'route-times-v1', 'requirements-v1', 'vehicle-types-v1', 'vehicle-word-v1',
         'follow-up-v1', 'fuel-card-v1', 'rate-calendar-v1', 'dead-miles-v1', 'late-return-v1', 'missing-alert-v1', 'texting-v1'])
       .then(r => {
         if (r.error) return;
@@ -952,7 +963,7 @@
     if (!under.length) return null;
     const theirs = new Set(under.flatMap(l => l.buses ?? []));
     const inBus = roadAnswer?.buses?.find(b => b.drivers?.some(d => String(d.driver_id) === String(row.driver.id)));
-    return { away: inBus && !theirs.has(String(inBus.bus_id)) ? panelIndex.buses.get(inBus.bus_id)?.number ?? 'another bus' : null };
+    return { away: inBus && !theirs.has(String(inBus.bus_id)) ? panelIndex.buses.get(inBus.bus_id)?.number ?? `another ${vehicleNoun(1)}` : null };
   }
   /* The time off a driver is on today, their `driver_time_off` row, or
      null: read off the roster's days, so it is known while today is in the
@@ -1124,7 +1135,7 @@
     const list = (trip.trip_assignments || []).flatMap(a =>
       crewOf(trip, a, panelIndex.driversById, panelIndex.statuses).filter(c => !c.needed).map(c => (
         { driverId: c.driverId, legId: c.legKey, leg: c.leg, role: c.role, status: picked(c) ? 'confirmed' : c.status.value, dirty: picked(c), ...(picked(c) && { source: 'samsara' }) })));
-    const number = panelIndex.buses.get(bar.dataset.busId)?.number ?? 'the bus';
+    const number = panelIndex.buses.get(bar.dataset.busId)?.number ?? `the ${vehicleNoun(1)}`;
     try {
       const { error } = await withTimeout(client.rpc('sync_trip_driver_statuses', { p_trip_id: trip.id, p_statuses: list }).then(r => r));
       if (error) throw new Error(error.message);
@@ -1455,7 +1466,7 @@
       const top = el('div', 'scheduler-row-head__top');
       head.appendChild(top);
       if (r.bus) head.dataset.busId = r.bus.id;
-      // "No bus" wraps in the narrow column, and the head's title carries the sense.
+      // "No vehicle" wraps in the narrow column, and the head's title carries the sense.
       /* The number is a toggletip trigger, with the structure from
          `carbon-ibm-products-dom.json`; js/popover.js opens it from the markup
          alone. `right-start`, because this column is the board's left edge and
@@ -1488,7 +1499,7 @@
         top.append(tip, BusHead.alertEl());
       } else {
         // The Cancelled row's tile is empty: the band over the row names it.
-        if (!r.cancelled) top.append(el('div', 'scheduler-row-head__num', r.partner ? r.partner.name : 'No\nbus'));
+        if (!r.cancelled) top.append(el('div', 'scheduler-row-head__num', r.partner ? r.partner.name : `No\n${vehicleNoun(1)}`));
       }
       // A partner's tile carries the partner's mark at its foot, which the head's title says in words.
       if (r.partner) {
@@ -1502,8 +1513,8 @@
         head.dataset.unassigned = '';
         head.appendChild(openEl());
       }
-      if (!r.bus) head.title = r.partner ? `${r.partner.name}, a partner covering buses with its own coach and driver`
-        : r.cancelled ? 'Cancelled trips, which open to be read' : 'Trips with no bus yet';
+      if (!r.bus) head.title = r.partner ? `${r.partner.name}, a partner covering ${vehicleNoun(2)} with its own ${vehicleNoun(1)} and driver`
+        : r.cancelled ? 'Cancelled trips, which open to be read' : `Trips with no ${vehicleNoun(1)} yet`;
       if (r.cancelled) head.dataset.cancelled = '';
       if (r.bus) {
         head.title = [
@@ -1654,7 +1665,7 @@
     const { data, error } = await withTimeout(client.from('trip_assignments')
       .update({ bus_id: busId }).eq('id', assignmentId).select('id').then(r => r));
     if (error) throw new Error(error.message);
-    if (!data?.length) throw new Error('That bus assignment is no longer there.');
+    if (!data?.length) throw new Error(`That ${vehicleNoun(1)} assignment is no longer there.`);
   }
 
   /* An empty slot has no row to move, so dropping one on a bus writes the row:
@@ -2017,7 +2028,7 @@
     const box = head.querySelector('.scheduler-row-head__open');
     if (!box) return;
     box.hidden = !count;
-    box.setAttribute('aria-label', `${count} ${count === 1 ? 'bus' : 'buses'} with no bus yet`);
+    box.setAttribute('aria-label', `${count} ${count === 1 ? 'place' : 'places'} with no ${vehicleNoun(1)} yet`);
     box.querySelector('.scheduler-row-head__open-count').textContent = String(count);
   }
   /* THE DAYS NOT YET READ show the loading skeleton near the view: a
@@ -2151,14 +2162,13 @@
     return bar;
   }
 
-  /* What the row is called, for a message about a bus that may no longer be on
-     screen: its number from the bus the strip drew, since a van's tile wears
-     a drawing in its place. `null` is the unassigned row, which has none. */
+  /* What the row is called, for a message about a vehicle that may no longer
+     be on screen: its name from the vehicle the strip drew, "Coach 218".
+     `null` is the unassigned row, which has none. */
   function busLabel(busId) {
     if (!busId) return 'Unassigned';
     const bus = stripRows.find(r => r.bus && String(r.bus.id) === String(busId))?.bus;
-    const num = String(bus?.number ?? '').trim();
-    return num ? `bus ${num}` : 'its previous bus';
+    return String(bus?.number ?? '').trim() ? vehicleFullName(bus) : `its previous ${vehicleNoun(1)}`;
   }
 
   /* ── Undoing a move ──
@@ -3550,7 +3560,7 @@
     }
     for (const ops of work.legs) {
       for (const delId of ops.deletes) {
-        await write('its buses', client.from('trip_assignments').delete().eq('trip_id', tripId).eq('id', delId));
+        await write(`its ${vehicleNoun(2)}`, client.from('trip_assignments').delete().eq('trip_id', tripId).eq('id', delId));
       }
       for (const u of ops.updates) {
         /* A seat comes out before its bus is given a partner or the
@@ -3560,7 +3570,7 @@
           await write('its drivers', client.from('trip_drivers').delete().eq('id', s.id));
         }
         if (Object.keys(u.patch).length) {
-          await write('its buses', client.from('trip_assignments').update(u.patch).eq('trip_id', tripId).eq('id', u.id));
+          await write(`its ${vehicleNoun(2)}`, client.from('trip_assignments').update(u.patch).eq('trip_id', tripId).eq('id', u.id));
         }
         for (const s of u.seats.filter(x => x.op !== 'delete')) {
           if (s.op === 'update') await write('its drivers', client.from('trip_drivers').update(s.patch).eq('id', s.id));
@@ -3568,7 +3578,7 @@
         }
       }
       for (const ins of ops.inserts) {
-        const made = await write('its buses', client.from('trip_assignments')
+        const made = await write(`its ${vehicleNoun(2)}`, client.from('trip_assignments')
           .insert({ trip_id: tripId, ...onRoute(ops.leg, ins.bus.routeId), ...ins.row }).select('id').single());
         madeIds.set(ins.bus.key, made.id);
         const rows = SEATS.filter(r => seatFilled(ins.bus.seats[r.role]))
@@ -4097,7 +4107,7 @@
        one the vehicle has. */
     const offeredPartners = (lists.partners || []).filter(p => p.status === 'active' || String(p.id) === String(bus.partner?.id));
     const runs = selectField('scheduler-fleet-vpartner', 'Runs it', bus.partner?.id ?? (bus.selfDrive ? SELF_DRIVE : ''),
-      [['', 'Our bus and driver'], [SELF_DRIVE, 'Our bus, customer drives'], ...offeredPartners.map(p => [String(p.id), p.name])]);
+      [['', `Our ${vehicleNoun(1)} and driver`], [SELF_DRIVE, `Our ${vehicleNoun(1)}, customer drives`], ...offeredPartners.map(p => [String(p.id), p.name])]);
     runs.querySelector('select').dataset.fleetVehicle = 'partner';
     // The route it runs, chosen here on a leg of more than one.
     const routes = legRoutes(leg);
@@ -4169,10 +4179,10 @@
       what.append(...(routePick ? [full(routePick)] : []), full(runs), full(type), needs,
         pair(field(moneyField('scheduler-fleet-pprice', 'Their price', bus.partner.price), 'price'),
           field(checkField('scheduler-fleet-pconfirmed', 'Confirmed', bus.partner.confirmed), 'confirmed')),
-        full(field(textField('scheduler-fleet-pvehicle', 'Their coach', bus.partner.vehicle), 'vehicle')),
+        full(field(textField('scheduler-fleet-pvehicle', `Their ${vehicleNoun(1)}`, bus.partner.vehicle), 'vehicle')),
         driverPick(bus.partner, field));
       const dropped = vehicleEdit.dropped ?? [];
-      if (dropped.length) what.appendChild(fleetWarn(`${dropped.join(' and ')} ${dropped.length === 1 ? 'comes' : 'come'} off this bus when you press Done.`));
+      if (dropped.length) what.appendChild(fleetWarn(`${dropped.join(' and ')} ${dropped.length === 1 ? 'comes' : 'come'} off this ${vehicleNoun(1)} when you press Done.`));
       vehicleHost.replaceChildren(what);
       if (focusId) document.getElementById(focusId)?.focus();
       return;
@@ -4339,7 +4349,7 @@
     btn.id = `scheduler-fleet-${leg}-best`;
     btn.dataset.fleetBest = leg;
     const why = emptySeats(leg).length ? (fleetClashes ? null : 'Checking who is free…')
-      : emptySeats(leg, false).length ? 'Choose a vehicle first: the empty seats have no bus yet'
+      : emptySeats(leg, false).length ? `Choose a ${vehicleNoun(1)} first: the empty seats have no ${vehicleNoun(1)} yet`
       : 'Every seat has a driver';
     if (why) btn.disabled = true;
     btn.title = why ?? 'Fill the empty seats with the top free drivers';
@@ -7208,7 +7218,7 @@
      The item names and descriptions are the office's QuickBooks items, so a
      line reads the same on the printed quote and in the estimate. */
   const LINE_KINDS = [
-    { kind: 'rental', label: 'Bus rental', item: 'Bus Rental', description: '' },
+    { kind: 'rental', label: 'Vehicle rental', item: 'Bus Rental', description: '' },
     { kind: 'second_driver', label: 'Second driver', item: "Addt'l Driver",
       description: 'Additional driver required by law after exceeding 10 driving hrs or 15 on-duty hrs.' },
     { kind: 'relief', label: 'Relief driver', item: "Addt'l Driver", description: 'Relief driver.' },
@@ -7252,9 +7262,9 @@
     const grid = el('div', 'rux--stack-vertical rux--stack-scale-6');
     grid.append(
       selectField('scheduler-f-rtspot', 'Spot at the pickup before departure', String(routeTimes.spot), choices(routeTimes.spot)),
-      selectField('scheduler-f-rtpre', 'Pre-trip at the yard, before the bus leaves', String(routeTimes.pre), choices(routeTimes.pre)),
-      selectField('scheduler-f-rtpost', 'Post-trip at the yard, after the bus is back', String(routeTimes.post), choices(routeTimes.post)),
-      selectField('scheduler-f-rtslow', 'Bus drives slower than the map by', String(routeTimes.slow),
+      selectField('scheduler-f-rtpre', `Pre-trip at the yard, before the ${vehicleNoun(1)} leaves`, String(routeTimes.pre), choices(routeTimes.pre)),
+      selectField('scheduler-f-rtpost', `Post-trip at the yard, after the ${vehicleNoun(1)} is back`, String(routeTimes.post), choices(routeTimes.post)),
+      selectField('scheduler-f-rtslow', `${vehicleNoun(1, { capital: true })} drives slower than the map by`, String(routeTimes.slow),
         [...new Set([...PERCENT_CHOICES, routeTimes.slow])].sort((a, b) => a - b).map(n => [String(n), n ? `${n}%` : 'None'])),
     );
     host.replaceChildren(grid);
@@ -7364,6 +7374,12 @@
     const seats = Math.max(0, ...fleet.map(b => Number(bus(b)?.capacity) || 0));
     return { seats: seats || null };
   };
+  // The one type a leg's vehicles are, by each one's vehicle or else its Type, or null where they differ.
+  const legType = leg => {
+    const types = new Set(fleetOfLeg(leg).map(b =>
+      (b.busId != null ? panelIndex.buses.get(b.busId)?.type : null) || b.vehicleType || null));
+    return types.size === 1 ? [...types][0] : null;
+  };
   // Whether the customer drives every vehicle on a leg, as saved-quote.js reads a saved trip.
   const legSelfDrive = leg => ({ selfDrive: fleetOfLeg(leg).length > 0 && fleetOfLeg(leg).every(b => b.selfDrive) });
   /* Whether the customer drives every vehicle a line rents, its route's or
@@ -7373,7 +7389,7 @@
     return vehicles.length > 0 && vehicles.every(b => b.selfDrive);
   };
   // A line's Item: a rental names what it rents on its leg, any other line its own.
-  const lineItem = l => (l.kind === 'rental' ? window.SchedulerQuoteText.rentalItem(legVan(l.leg), legSelfDrive(l.leg)) : l.item);
+  const lineItem = l => (l.kind === 'rental' ? window.SchedulerQuoteText.rentalItem(legVan(l.leg), { ...legSelfDrive(l.leg), type: legType(l.leg) }) : l.item);
   /* A line's route: the one it names while its leg still has it, so a line
      of a route since taken off counts the whole leg again. */
   const lineRoute = l => (l?.route && legRoutes(fleetKey(l.leg)).some(r => r.id === l.route) ? l.route : null);
@@ -7394,7 +7410,7 @@
     const all = fleetOfLeg(leg);
     const buses = route == null ? all : all.filter(b => busRoute(leg, b) === route);
     if (on && !buses.length) {
-      toast('info', route == null ? 'No bus on this leg yet' : 'No bus on this route yet', 'Add one on the Assign tab, then its co-driver.');
+      toast('info', `No ${vehicleNoun(1)} on this ${route == null ? 'leg' : 'route'} yet`, 'Add one on the Assign tab, then its co-driver.');
       return 0;
     }
     let kept = 0;
@@ -8806,7 +8822,7 @@
       const word = splitNow() ? wordOfLeg(leg) : 'outbound';
       const onLeg = kind => lines.some(l => l.kind === kind && (splitNow() ? (l.leg ?? 'outbound') === word : true));
       // The trip's days on one line rent the bus for every leg.
-      if (!onLeg('rental') && !lines.some(daysLine)) out.push(`a Bus rental line${where}`);
+      if (!onLeg('rental') && !lines.some(daysLine)) out.push(`a Vehicle rental line${where}`);
       if (coDrivers(word) > 0 && !onLeg('second_driver')) out.push(`a Second driver line${where}`);
       if (reliefSeats(word) > 0 && !onLeg('relief')) out.push(`a Relief driver line${where}`);
     }
@@ -8964,7 +8980,7 @@
     for (const leg of fleetLegs()) {
       for (const b of editing.fleet[leg] ?? []) {
         const bus = b.busId != null ? clashText(leg, 'buses', b.busId) : '';
-        if (bus) said.push(`Bus ${panelIndex.buses.get(b.busId)?.number ?? ''}: ${bus}`);
+        if (bus) said.push(`${vehicleFullName(panelIndex.buses.get(b.busId))}: ${bus}`);
         for (const r of SEATS) {
           const seat = b.seats[r.role];
           const what = seatFilled(seat) ? clashText(leg, 'drivers', seat.driverId, r.role) : '';
@@ -9386,7 +9402,7 @@
     const perLeg = (trip.trip_quote_lines || []).some(l => l.kind === 'rental');
     document.getElementById('scheduler-legs-trip').textContent = tripName(trip);
     const intro = el('p', 'rux--type-body-compact-01',
-      `Each day gets a copy of the leg on screen, ${legDay(from.start)}: its routes, stops, times and buses, with no drivers.`);
+      `Each day gets a copy of the leg on screen, ${legDay(from.start)}: its routes, stops, times and ${vehicleNoun(2)}, with no drivers.`);
     const weekdays = el('fieldset', 'rux--checkbox-group rux--checkbox-group--horizontal');
     weekdays.appendChild(el('legend', 'rux--label', 'On these days'));
     WEEKDAYS.forEach((name, i) => {
@@ -9408,7 +9424,7 @@
     rate.querySelector('.rux--text-input__field-outer-wrapper').appendChild(words);
     if (perLeg) {
       rate.querySelector('.rux--text-input__field-outer-wrapper').appendChild(el('div', 'rux--form__helper-text',
-        'The trip also has a Bus rental line; take it off on the Billing tab if this line replaces it.'));
+        'The trip also has a Vehicle rental line; take it off on the Billing tab if this line replaces it.'));
     }
     const rateWrap = el('div');
     rateWrap.id = 'scheduler-legs-rate-wrap';
@@ -9924,7 +9940,7 @@
        as one yet. */
     const busCount = el('div', 'rux--form-item');
     const busNumber = el('div', 'rux--number rux--number--md');
-    const busLabel = el('label', 'rux--label', 'Buses');
+    const busLabel = el('label', 'rux--label', vehicleNoun(2, { capital: true }));
     busLabel.htmlFor = 'scheduler-f-buscount';
     const busWrap = el('div', 'rux--number__input-wrapper');
     const busInput = el('input');
@@ -9940,8 +9956,8 @@
       b.appendChild(svgUse(icon, '16', '0 0 32 32'));
       return b;
     };
-    const busDown = busStep('down', 'One bus fewer', '#i-subtract');
-    const busUp = busStep('up', 'One bus more', '#i-add');
+    const busDown = busStep('down', `One ${vehicleNoun(1)} fewer`, '#i-subtract');
+    const busUp = busStep('up', `One ${vehicleNoun(1)} more`, '#i-add');
     busControls.append(busDown, el('div', 'rux--number__rule-divider'), busUp, el('div', 'rux--number__rule-divider'));
     busWrap.append(busInput, busControls);
     busNumber.append(busLabel, busWrap);
@@ -11445,7 +11461,7 @@
         const legFleet = routeBuses(r.leg, r.routeId).filter(b => !b.selfDrive);
         const without = legFleet.filter(b => b.seats?.['co-driver'] && !b.seats['co-driver'].on).length;
         const some = coDrivers(r.leg, r.routeId) > 0
-          ? ` ${without} of the ${r.routes.length > 1 ? 'route' : 'leg'}'s ${legFleet.length} buses ${without === 1 ? 'has' : 'have'} no co-driver seat.` : '';
+          ? ` ${without} of the ${r.routes.length > 1 ? 'route' : 'leg'}'s ${legFleet.length} ${vehicleNoun(legFleet.length)} ${without === 1 ? 'has' : 'have'} no co-driver seat.` : '';
         if (over && !allSelfDriven && (coDrivers(r.leg, r.routeId) === 0 || without > 0)) {
           const why = over.drive > 600 ? `${hm(over.drive)} driving${over.relief ? ` for Relief ${over.relief}` : ''}`
             : `${hm(over.span - over.rest)} on duty less rest`;
@@ -11822,7 +11838,7 @@
         deadBox.replaceChildren(...deadOffers().map(o => notice('info', 'Dead miles',
           `At ${Math.round(o.dead)} dead miles${o.leg ? ` on the ${o.leg === 'return' ? 'pickup' : 'drop-off'}` : ''}, this trip is past the office's limit of ${deadMilesLimit}.`,
           // As a list, so the action stands under the words and leaves them the panel's width.
-          [{ label: `Add the discount, ${usdCents(o.off)} a bus`, onClick: () => {
+          [{ label: `Add the discount, ${usdCents(o.off)} a ${vehicleNoun(1)}`, onClick: () => {
             linePending.push({ kind: 'discount', leg: o.leg, item: lineKind('discount').item || null, description: DEAD_DISCOUNT,
               quantity: legBuses(o.leg), cost: -o.off, cost_typed: true, miles: null, dead_miles: null, rate: null });
             drawLines();
@@ -11847,7 +11863,7 @@
         if (!linePending.length) {
           // A trip saved with a price and no line shows the price, which its rental starts from.
           const price = money(quotedInput.value);
-          const from = splitNow() ? 'Starts from the drop-off and pickup' : 'Starts from the bus rental';
+          const from = splitNow() ? 'Starts from the drop-off and pickup' : 'Starts from the vehicle rental';
           const row = quoteRow({ name: 'No quote lines yet', none: true,
             meta: price === null ? from : `${from} at this price`, much: price === null ? '' : usdCents(price),
             title: ['No quote lines yet', price === null ? null : usdCents(price)].filter(Boolean).join(', ') });
@@ -12155,9 +12171,9 @@
             const pickup = pickupOf(b, leg);
             if (!seats.length && !found && !pickup.line) return;
             const bus = b.busId ? panelIndex?.buses?.get(b.busId) : null;
-            const name = `${bus ? vehicleName(bus) : 'No bus yet'}${many ? `, ${legTitle(leg).toLowerCase()}` : ''}`;
+            const name = `${bus ? vehicleName(bus) : `No ${vehicleNoun(1)} yet`}${many ? `, ${legTitle(leg).toLowerCase()}` : ''}`;
             const odometer = found?.miles ?? null;
-            // The tile's title line, as a Buses tile's: the bus, and its miles or why none.
+            // The tile's title line, as an Assign tile's: the vehicle, and its miles or why none.
             const head = el('div', 'scheduler-item__line');
             head.appendChild(el('span', 'scheduler-item__name', name));
             if (found) head.appendChild(el('span', 'scheduler-item__much',
@@ -12250,7 +12266,7 @@
         }
         samsaraFound = r.data;
         samsaraOut.replaceChildren(...(samsaraFound.buses.length ? []
-          : [el('p', 'rux--form__helper-text', 'No buses on this trip yet.')]));
+          : [el('p', 'rux--form__helper-text', `No ${vehicleNoun(2)} on this trip yet.`)]));
         placeMilesParts();
         /* Each seated driver Samsara saw drive the seat's bus on its leg, each
            relief's miles across the buses they are marked on, once Samsara can
@@ -13475,7 +13491,7 @@
     if (item.id === 'scheduler-bus-menu-open') follow(`fleet.html?id=${ref}`);
     else if (item.id === 'scheduler-bus-menu-map') location.href = `live.html?bus=${ref}`;
     else if (item.id === 'scheduler-bus-menu-away') {
-      addAway('bus', busMenuFor, panelIndex.buses?.get(busMenuFor)?.number ?? 'this bus');
+      addAway('bus', busMenuFor, panelIndex.buses?.get(busMenuFor)?.number ?? `this ${vehicleNoun(1)}`);
     }
   });
 
@@ -14640,7 +14656,7 @@
 
   /* BEFORE A PRINT THAT MARKS A STEP, the board asks, by name, with the
      print's heading, Print Maria's envelope, over `about`, the quiet line
-     of the trip it is for, San Antonio · Sat, Dec 12 · bus 470: Print only
+     of the trip it is for, San Antonio · Sat, Dec 12 · Coach 470: Print only
      and Print and mark printed, so nothing prints until one is pressed. It
      answers null for the close button, Escape and a press outside, and
      otherwise `{ mark, value }`, whether to mark and what
@@ -15859,7 +15875,7 @@
     const heldBy = saveHeldBy();
     if (heldBy) { toast('error', 'The trip was not saved.', heldBy); return false; }
     if (fleetDuplicates().size) {
-      toast('error', 'The trip was not saved.', 'One driver is in two seats. Fix it on Buses.');
+      toast('error', 'The trip was not saved.', 'One driver is in two seats. Fix it on the Assign tab.');
       return false;
     }
     // The contacts' phones are tidied before they are read, and one phone.js cannot read holds the save.
@@ -15910,7 +15926,7 @@
     if (backTrip && !answered && window.SchedulerCloseOut.isBack(backTrip)
       && (routePlan().work || fleetMoved() || DONE_ROUTE_KEYS.some(k => k in patch))
       && !await ask('This trip already happened. Save the change anyway?',
-        'It changes the buses, drivers, dates or stops of a trip that is back.')) return false;
+        `It changes the ${vehicleNoun(2)}, drivers, dates or stops of a trip that is back.`)) return false;
     // Every save asks for its update first; closing the window keeps editing.
     const change = creating ? null : customerChange(patch);
     const named = k => (k in patch ? patch[k] : editing.before?.[k]);
@@ -16115,7 +16131,7 @@
       else if (updateLost) toast('warning', 'Saved, but the update was not added.', 'Add it from the card.');
       else if (unlinked.length) toast('warning', creating ? 'Trip created.' : 'Saved.',
         `${unlinked.join(', ')} was not added to Contacts.`);
-      else if (creating) toast('success', onBus ? 'Trip created on its bus.' : 'Trip created. It is in the Unassigned row until it has a bus.');
+      else if (creating) toast('success', onBus ? `Trip created on its ${vehicleNoun(1)}.` : `Trip created. It is in the Unassigned row until it has a ${vehicleNoun(1)}.`);
       else toast('success', fields ? `Saved ${fields} change${fields === 1 ? '' : 's'}.` : 'Saved.');
       offerListUpdates(tripId, savedCustomerId, offers);
       return true;
@@ -16134,7 +16150,7 @@
          match the database, and sending them again would save some twice, so
          the board is read back and the editor lets them go. A new trip closes,
          since it exists now; an existing one reopens as it is saved. */
-      const check = part === 'its buses' ? 'See Buses.'
+      const check = part === `its ${vehicleNoun(2)}` ? 'See the Assign tab.'
         : part === 'the trip' ? 'Check it.'
         : `Check ${part}.`;
       const didNot = e.timedOut ? 'may not have saved' : 'did not save';
@@ -16427,7 +16443,7 @@
       if (!link) { toast('error', 'The tracking link was not made.', 'Check the connection and try again.'); return; }
       try {
         await navigator.clipboard.writeText(link);
-        toast('success', 'Tracking link copied', 'The map opens when the bus leaves the yard.');
+        toast('success', 'Tracking link copied', `The map opens when the ${vehicleNoun(1)} leaves the yard.`);
       } catch {
         toast('error', 'Could not copy that', 'The browser would not reach the clipboard.');
       }
@@ -17069,7 +17085,7 @@
       return item;
     };
     const current = seat?.driver_id != null
-      ? [assignItem(histDriverName(seat.driver_id), { checked: true, disabled: true, title: 'On this bus now' }), remove(), rule()] : [];
+      ? [assignItem(histDriverName(seat.driver_id), { checked: true, disabled: true, title: `On this ${vehicleNoun(1)} now` }), remove(), rule()] : [];
     const seq = ++assignSeq;
     list.replaceChildren(...current, assignItem('Finding free drivers…', { disabled: true }), rule(), more);
 
@@ -17239,9 +17255,9 @@
       { ref: found.ref, role: found.role, expect: driver.id, driverId: was?.driverId ?? null, status: was?.status, keep: was?.keep },
     ].filter(Boolean) : null;
     const back = old && left ? `${old} and ${name} are back where they were.`
-      : old ? `${old} is back on this bus.` : `${name} is back where they were.`;
+      : old ? `${old} is back on this ${vehicleNoun(1)}.` : `${name} is back where they were.`;
     toast(caution ? 'warning' : 'success',
-      `${name} is ${found.role === 'driver' ? 'driving this bus' : `the ${SEAT_LABEL[found.role].toLowerCase()} on this bus`}.`,
+      `${name} is ${found.role === 'driver' ? `driving this ${vehicleNoun(1)}` : `the ${SEAT_LABEL[found.role].toLowerCase()} on this ${vehicleNoun(1)}`}.`,
       said || undefined, plan ? { label: 'Undo', onClick: () => undoSeats(plan, back) } : undefined);
     return true;
   }
@@ -17347,17 +17363,17 @@
       return 'refused';
     };
     // A read since the seat was aimed at can have turned it off.
-    if (!(RELIEF.has(role) ? found.seat : activeRolesOf(found.assign).has(role))) return refuse('info', 'That seat is no longer on this bus.');
+    if (!(RELIEF.has(role) ? found.seat : activeRolesOf(found.assign).has(role))) return refuse('info', `That seat is no longer on this ${vehicleNoun(1)}.`);
     // The seat a carried driver is leaving, which has to be theirs still.
     const source = from ? findBar(from) : null;
     const left = source ? barSeat(source, from.role) : null;
     if (from && String(left?.seat?.driver_id ?? '') !== String(driver.id)) {
-      return refuse('info', `${name} is no longer on that bus.`);
+      return refuse('info', `${name} is no longer on that ${vehicleNoun(1)}.`);
     }
     const sameBus = !!left && same(left.assign.id, found.assign.id);
     if ((found.assign.trip_drivers || []).some(d => String(d.driver_id) === String(driver.id)
       && !(sameBus && (d.role || 'driver') === left.role))) {
-      return refuse('info', `${name} is already on this bus.`);
+      return refuse('info', `${name} is already on this ${vehicleNoun(1)}.`);
     }
     bar.classList.add('scheduler-bar--saving');
     toast('working', `Checking ${name} is free…`);
@@ -17388,7 +17404,7 @@
       document.getElementById('scheduler-unassign-text').textContent = [
         there && `${now} has ${there} this trip, and ${name} would take the seat.`,
         away && (left.trip === found.trip
-          ? `${name} has ${away} this trip, and would change ${sameBus ? 'seats' : 'buses'}.`
+          ? `${name} has ${away} this trip, and would change ${sameBus ? 'seats' : vehicleNoun(2)}.`
           : `${name} has ${away} ${left.trip.destination || 'the trip they are on'}, and would come off it.`),
         `${there && away ? 'Neither is told here' : there ? 'Removing them here does not tell them' : 'Moving them here does not tell them'}, so let them know yourself.`,
       ].filter(Boolean).join(' ');
@@ -17558,7 +17574,7 @@
     }
     const inEditor = editing?.id != null && [...panelIndex.trips.values()].some(t => String(t.id) === String(editing.id));
     suggestText.textContent = !suggest.rows.length
-      ? `Every bus here has a driver, or one who has been sent the trip.${inEditor ? ' The trip open in the editor is left out.' : ''}`
+      ? `Every ${vehicleNoun(1)} here has a driver, or one who has been sent the trip.${inEditor ? ' The trip open in the editor is left out.' : ''}`
       : keep ? 'These were not saved. Apply tries them again.'
       : 'Empty, declined and pending seats are ticked; a not-sent driver shows only when someone of better priority is free. '
         + `Applying saves at once and sends nothing to drivers.${inEditor ? ' The trip open in the editor is left out.' : ''}`;
@@ -17643,7 +17659,7 @@
     const { ref } = found;
     const driverId = found.seat.driver_id;
     if (thrown && String(thrown) !== String(driverId)) {
-      toast('info', `${histDriverName(thrown)} is no longer on that bus.`);
+      toast('info', `${histDriverName(thrown)} is no longer on that ${vehicleNoun(1)}.`);
       return;
     }
     const name = histDriverName(driverId);
@@ -17673,9 +17689,9 @@
     /* Every removal can be undone: the driver takes the seat again, with the
        status they had and what their row held, because a new seat starts at
        Not sent with nothing handed over. */
-    toast('success', `${name} is off this bus.`, said, {
+    toast('success', `${name} is off this ${vehicleNoun(1)}.`, said, {
       label: 'Undo',
-      onClick: () => undoSeats([{ ref, role, expect: null, driverId, status, keep: row }], `${name} is back on this bus.`),
+      onClick: () => undoSeats([{ ref, role, expect: null, driverId, status, keep: row }], `${name} is back on this ${vehicleNoun(1)}.`),
     });
   }
   document.getElementById('scheduler-unassign-ok')?.addEventListener('click', () => {
@@ -17854,14 +17870,14 @@
     // Held as values: the draw below replaces every bar.
     const { tripId } = bar.dataset;
     const fromBus = bar.dataset.busId || null;
-    toast('working', 'Taking the trip off its bus…');
+    toast('working', `Taking the trip off its ${vehicleNoun(1)}…`);
     try {
       // The same write the drag makes for a drop on the Unassigned row, drawn the same way.
       await moveToBus(assignmentId, null);
       recordBusChange(tripId, fromBus, null);
       await drawBusMove(tripId, assignmentId, null);
       refreshEditor(assignmentId);
-      toast('success', 'Taken off its bus. It is in the Unassigned row.');
+      toast('success', `Taken off its ${vehicleNoun(1)}. It is in the Unassigned row.`);
     } catch (err) {
       toast('error', `The trip was not moved. ${err.message}`);
     }
@@ -17914,21 +17930,19 @@
       const who = panelIndex.driversById.get(seat.driver_id);
       return who?.short_name || who?.name || '';
     }).filter(Boolean);
-    const numbers = handed.filter(a => a.trip_drivers?.some(seat => seat.driver_id))
-      .map(a => panelIndex.buses.get(a.bus_id)?.number).filter(n => n != null);
-    return { rows, names: [...new Set(names)], about: printAbout(trip, leg, numbers) };
+    const vehicles = handed.filter(a => a.trip_drivers?.some(seat => seat.driver_id))
+      .map(a => panelIndex.buses.get(a.bus_id)).filter(Boolean);
+    return { rows, names: [...new Set(names)], about: printAbout(trip, leg, vehicles) };
   }
   /* The print question's quiet line: the trip's place, the leg's first day
-     and its buses, San Antonio · Sat, Dec 12 · bus 470, each left out where
-     it is not known. */
-  function printAbout(trip, leg, numbers = []) {
+     and its vehicles by name, San Antonio · Sat, Dec 12 · Coach 470, each
+     left out where it is not known. */
+  function printAbout(trip, leg, vehicles = []) {
     const place = String(trip?.destination || '').replace(/,?\s+TX\s*$/i, '');
     const day = legByKey(trip, leg)?.starts || trip?.start_date;
     const [y, m, d] = String(day || '').split('-').map(Number);
     const when = y ? new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : '';
-    const buses = [...new Set(numbers.map(String))];
-    // A number is a bus's, bus 470; a van's is its word already, Van.
-    const named = buses.length && buses.every(n => /^\d+$/.test(n)) ? `bus${buses.length > 1 ? 'es' : ''} ${buses.join(' and ')}` : buses.join(' and ');
+    const named = [...new Set(vehicles.map(v => vehicleFullName(v)))].join(' and ');
     return [place, when, named].filter(Boolean).join(' \u00B7 ');
   }
   const isMarked = mark => mark.rows.every(seat => seat.itinerary_printed);
@@ -18925,7 +18939,7 @@
     const buses = editing.fleet?.[legKeyOf(leg === 'return' ? 'return' : 'outbound')] ?? [];
     // A rental the customer drives is priced by the cost typed on its line, not by the calculator.
     if (buses.length && buses.every(b => b.selfDrive)) {
-      toast('info', 'The customer drives this rental', 'Type its price in the Bus rental line on the Billing tab.');
+      toast('info', 'The customer drives this rental', 'Type its price in the Vehicle rental line on the Billing tab.');
       return false;
     }
     // The Assign tab's co-driver seats follow the calculator's drivers, but a
@@ -18978,8 +18992,8 @@
       const tab = document.getElementById('scheduler-tab-billing');
       if (tab && tab.getAttribute('aria-selected') !== 'true') window.Rux?.tabs?.select?.(tab.closest('[role="tablist"]'), tab);
       const count = legBuses(leg);
-      if (assigned > 0) toast('warning', 'A co-driver is still assigned', 'Take them off on Buses first.');
-      else if (q.buses !== count) toast('warning', `The Assign tab has ${count} ${count === 1 ? 'bus' : 'buses'}`, 'The rental counts those; match them there.');
+      if (assigned > 0) toast('warning', 'A co-driver is still assigned', 'Take them off on the Assign tab first.');
+      else if (q.buses !== count) toast('warning', `The Assign tab has ${count} ${vehicleNoun(count)}`, 'The rental counts those; match them there.');
       else if (relief > 0 && q.relief !== relief) toast('warning', `The Assign tab has ${relief} relief ${relief === 1 ? 'seat' : 'seats'}`, 'The relief line counts those.');
       else toast('success', 'Quote lines set from the calculator', 'Save to keep them.');
     };
@@ -19020,7 +19034,7 @@
       : [{ text: 'Quoted price, typed', amount: plan.quoted }];
     const after = rows(plan.made, qtyAfter, costOf);
     const add = list => round2(list.reduce((n, r) => n + r.amount, 0));
-    const seats = plan.seatsOn ? `Turns on the co-driver seat on ${plan.buses === 1 ? 'the bus' : `all ${plan.buses} buses`} on the Assign tab.`
+    const seats = plan.seatsOn ? `Turns on the co-driver seat on ${plan.buses === 1 ? `the ${vehicleNoun(1)}` : `all ${plan.buses} ${vehicleNoun(plan.buses)}`} on the Assign tab.`
       : plan.seatsOff ? `Turns off the co-driver seat on the Assign tab${plan.assigned ? `, except ${plan.assigned} with a driver in it` : ''}.`
       : null;
     const sent = editing?.quoteSent;
@@ -19168,9 +19182,9 @@
     }
   }
 
-  // A bus change from the board, recorded as a reassignment.
+  // A vehicle change from the board, recorded as a reassignment.
   const recordBusChange = (tripId, fromBus, toBus) => recordHistory(tripId, 'assignment_changed', [{
-    field: 'bus', label: 'Bus', before: fromBus ? histBusName(fromBus) : null, after: toBus ? histBusName(toBus) : null,
+    field: 'bus', label: vehicleNoun(1, { capital: true }), before: fromBus ? histBusName(fromBus) : null, after: toBus ? histBusName(toBus) : null,
   }]);
 
   // One column changed from the board, labelled and formatted as a save's.
@@ -19714,8 +19728,8 @@
     // The leg's stops and times in the sheet in place of its card, and the card back.
     { id: 'route', label: 'Route', icon: '#r-route', short: 'Route', keeps: true,
       blocked: () => null, run: bar => askCard(bar, !cardSection.startsWith('route:'), 'route:') },
-    // A bus or a driver from a list, since a phone has no drag to spare and no right-click.
-    { id: 'move', label: 'Move to bus', icon: '#i-bus', short: 'Bus', keeps: true,
+    // A vehicle or a driver from a list, since a phone has no drag to spare and no right-click.
+    { id: 'move', get label() { return `Move to ${vehicleNoun(1)}`; }, icon: '#i-bus', get short() { return vehicleNoun(1, { capital: true }); }, keeps: true,
       blocked: () => null, run: (bar, slot) => openPick('bus', bar, slot) },
     { id: 'driver', label: 'Change driver', icon: '#i-user', short: 'Driver', keeps: true,
       label_for: bar => (seatToFill(bar).seat?.driver_id ? 'Change driver' : 'Assign driver'),
@@ -19759,17 +19773,17 @@
     pickFor?.slot.setAttribute('aria-expanded', 'false');
     pickFor = null;
   });
-  /* The buses a trip can move to, in the board's order, so grouped by type:
-     the free ones, each with its type's drawing and its type beside its
-     seats, so a van never reads as one more coach, then those with a trip or
-     a day out of service on its days, greyed with what they are on, as the
-     driver list greys a busy driver. */
+  /* The vehicles a trip can move to, in the board's order, so grouped by
+     type: the free ones, each with its type's drawing or initial and its
+     type beside its seats, so a van never reads as one more coach, then
+     those with a trip or a day out of service on its days, greyed with what
+     they are on, as the driver list greys a busy driver. */
   function fillBusItems(bar, list) {
     const start = +bar.dataset.start, span = +bar.dataset.span;
     const rows = stripRows.filter(r => r.bus && r.bus.status === 'active' && String(r.bus.id) !== (bar.dataset.busId || ''));
     const item = (row, busy) => menuItem(vehicleName(row.bus), {
       data: busy ? null : { moveBus: row.bus.id },
-      icon: busy ? '#i-warning--alt-inverted--filled' : window.SchedulerVehicles?.iconOf(row.bus.type) ?? '#i-bus',
+      icon: busy ? '#i-warning--alt-inverted--filled' : typeMark(row.bus),
       note: busy ?? ([row.bus.capacity ? `${row.bus.capacity} pax` : null, row.bus.type].filter(Boolean).join(' · ') || null),
       disabled: !!busy,
     });
@@ -19782,7 +19796,7 @@
     const rule = () => { const r = el('li', 'rux--menu-item-divider'); r.setAttribute('role', 'separator'); return r; };
     const free = marked.filter(([, busy]) => !busy).map(([r]) => item(r, null));
     const busy = marked.filter(([, b]) => b).map(([r, b]) => item(r, b));
-    list.replaceChildren(...(free.length ? free : [assignItem('No free buses', { disabled: true })]), ...(busy.length ? [rule(), ...busy] : []));
+    list.replaceChildren(...(free.length ? free : [assignItem(`No free ${vehicleNoun(2)}`, { disabled: true })]), ...(busy.length ? [rule(), ...busy] : []));
   }
 
   // The trip whose card shows all its updates, kept until the card leaves it.
@@ -20120,18 +20134,19 @@
   const FIXED_SHORTCUTS = { contacts: CONTACTS };
   const { dial } = window.SchedulerPhone;
   /* The driver details letter for the customer, or null while no driver on
-     the trip has confirmed: every bus under its number, with its confirmed
-     drivers' names and numbers beneath, and a bus with none says its driver
-     is to be confirmed; then each route's spot time at its pickup. Legs with
-     the same crew list the buses once and the spot times one line a day;
-     legs that differ each go under their own day with their own spot time.
-     It opens on the days it covers, the same words whether or not a bus is
-     still waiting on its driver. It is addressed to the booking contact,
-     and only its subject names the destination, which is sometimes a
-     group's name, not a place. After the
-     buses it carries the trip's tracking link where it is given one; `own`
-     says whether the trip has a bus of the company's to follow, since a
-     partner's coach is not in Samsara. */
+     the trip has confirmed: every vehicle under its name, "Coach 218", with
+     its confirmed drivers' names and numbers beneath, and a vehicle with
+     none says its driver is to be confirmed; then each route's spot time at
+     its pickup. Legs with the same crew list the vehicles once and the spot
+     times one line a day; legs that differ each go under their own day with
+     their own spot time. It opens on the days it covers, the same words
+     whether or not a vehicle is still waiting on its driver. It is addressed
+     to the booking contact, and only its subject names the destination,
+     which is sometimes a group's name, not a place. After the vehicles it
+     carries the trip's tracking link where it is given one; `own` says
+     whether the trip has a vehicle of the company's to follow, since a
+     partner's is not in Samsara. The letter says "vehicle", not the
+     office's word, because it is the customer's. */
   const monthDay = s => parseISO(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   const longDay = s => parseISO(s).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   function driverLetter(trip, track = '') {
@@ -20141,24 +20156,24 @@
     const legs = rangesOf(trip).map(l => {
       const buses = l.vehicles
         .map(a => {
-          /* A bus a partner covers is theirs, so it is headed by the
+          /* A vehicle a partner covers is theirs, so it is headed by the
              partner's name, and their driver is named as ours are once the
              partner has confirmed. */
           if (isCovered(a)) {
             const partner = boardPartners.get(a.partner_id);
             const driver = a.partner_confirmed ? partnerDriverOf(a, partner) : null;
             if (driver) named.add(`partner:${driver.id}`);
-            const head = [`${partner?.name || 'Partner'} bus`, a.partner_vehicle].filter(Boolean).join(', ');
+            const head = [`${partner?.name || 'Partner'} vehicle`, a.partner_vehicle].filter(Boolean).join(', ');
             return [head, driver ? `${driver.name}${driver.phone ? `, ${showPhone(driver.phone)}` : ''}` : 'Driver to be confirmed'].join('\r\n');
           }
-          const number = a.bus_id != null ? panelIndex.buses.get(a.bus_id)?.number ?? null : null;
+          const ours = a.bus_id != null ? panelIndex.buses.get(a.bus_id) ?? null : null;
           if (a.bus_id != null) own = true;
           const crew = crewOf(trip, a, panelIndex.driversById, panelIndex.statuses)
             .filter(c => c.who && c.status.value === 'confirmed');
           crew.forEach(c => named.add(c.driverId));
           const lines = crew.length ? crew.map(c => `${c.who.name}${c.role === 'driver' ? '' : c.role === 'co-driver' ? ' (co-driver)' : ' (relief driver)'}`
             + (c.who.phone ? `, ${showPhone(c.who.phone)}` : '')) : ['Driver to be confirmed'];
-          return [number ? `Bus ${number}` : 'Bus to be confirmed', ...lines].join('\r\n');
+          return [ours?.number != null ? vehicleFullName(ours) : 'Vehicle to be confirmed', ...lines].join('\r\n');
         });
       const { stops } = stopsOfLeg(trip, l.key, l.routeId);
       const pickup = stops.find(s => s.type === 'pickup') ?? stops[0];
@@ -20189,7 +20204,7 @@
       to?.name ? `Hi ${to.name.trim().split(/\s+/)[0]},` : 'Hello,',
       `Below is the driver contact information for ${when}:`,
       ...parts,
-      track && own ? `Follow your bus on the day of the trip:\r\n${track}` : null,
+      track && own ? `Follow your vehicle on the day of the trip:\r\n${track}` : null,
       'If anything changes with your plans, please reply to this email or give us a call.',
       'Thank you,',
     ].filter(Boolean).join('\r\n\r\n');
@@ -20269,17 +20284,21 @@
     const jobOf = (a, c) => {
       if (!driverText || !legStart) return null;
       const seat = seatRowsOf(trip, a).find(d => String(d.driver_id) === String(c.driverId) && (d.role || 'driver') === c.role);
-      // A numbered relief's swaps, each with its bus, where they hand over and where they take back.
+      // A vehicle as driver-text.js names it, "Coach 218", by its type and number.
+      const vehicleOf = id => {
+        const v = id != null ? panelIndex.buses.get(id) : null;
+        return v ? { type: v.type ?? null, number: String(v.number ?? '') } : '';
+      };
+      // A numbered relief's swaps, each with its vehicle, where they hand over and where they take back.
       const swaps = c.reliefRow != null ? window.SchedulerLegFacts.reliefSwapsOf(trip, c.reliefRow).map(x => ({ swap: x.swap, at: x.at, place: x.place,
-        bus: x.assign?.bus_id != null ? String(panelIndex.buses.get(x.assign.bus_id)?.number ?? '') : '' })) : [];
+        bus: vehicleOf(x.assign?.bus_id) })) : [];
       const partnerSeat = (a.trip_drivers || []).find(d => d.driver_id && (d.role || 'driver') === 'driver'
         && String(d.driver_id) !== String(c.driverId));
       const partner = partnerSeat ? panelIndex.driversById.get(partnerSeat.driver_id) : null;
-      const number = a.bus_id != null ? panelIndex.buses.get(a.bus_id)?.number ?? null : null;
       const { pickup: legPickup, back: legBack } = endsOf(a);
       return {
         trip, inbound, role: c.role, start: parseISO(legStart), end: parseISO(legEnd),
-        bus: number != null ? String(number) : '',
+        bus: vehicleOf(a.bus_id),
         spot: legPickup.spot, dropoff: legBack.depart_prev, swaps, instructions: String(seat?.instructions ?? '').trim(),
         spotEst: !!(legPickup.spot && legPickup.spot_estimated), dropoffEst: !!legBack.depart_prev_estimated,
         partner: partner ? (partner.short_name || partner.name) : '',
@@ -20300,7 +20319,8 @@
         const tell = changesOf(c);
         return {
           name: c.who.name, role: c.label, driverId: c.driverId, phone: c.who.phone || null, chat: chatOf(c.who, docked),
-          bus: a.bus_id != null ? panelIndex.buses.get(a.bus_id)?.number ?? null : null,
+          // The vehicle they drive, by name, "Coach 218".
+          bus: a.bus_id != null && panelIndex.buses.get(a.bus_id)?.number != null ? vehicleFullName(panelIndex.buses.get(a.bus_id)) : null,
           reminder: job && driverLinkOf(c.driverId, c.role).then(token => driverText.reminder(first, { ...job, driverToken: token }, officeToday, c.who.language)),
           // The driver's own row on this bus, which keeps whether they were reminded.
           seat: seatRowsOf(trip, a).find(d => String(d.driver_id) === String(c.driverId) && (d.role || 'driver') === c.role) ?? null,
@@ -20422,14 +20442,14 @@
       return b;
     };
     /* A person is a row of Carbon's contained list: who they are to the trip,
-       a driver's bus before their role, over their name and number, with
+       a driver's vehicle before their role, over their name and number, with
        Call and Text at the row's end and their tasks before those. */
     const card = p => {
       const li = el('li', 'rux--contained-list-item');
       const c = el('div', 'rux--contained-list-item__content scheduler-contact');
       const who = el('div', 'scheduler-contact__who');
       who.append(
-        el('span', 'scheduler-contact__role', p.bus != null ? `Bus ${p.bus} ${p.role}` : p.role),
+        el('span', 'scheduler-contact__role', p.bus != null ? `${p.bus} ${p.role}` : p.role),
         el('strong', 'scheduler-contact__name', p.name),
         el('span', 'scheduler-contact__meta', p.phone ? showPhone(p.phone) : 'No number'));
       // Something to put right with this person, in the warning colour.
@@ -20828,12 +20848,14 @@
   }
 
   /* The cancel dialog asks for a reason to cancel, or, `rewording`, changes
-     a cancelled trip's reason: then it says nothing of buses and drivers, and
-     Save stands for Cancel trip. The box starts with `reason`, and the button
-     waits for one. */
+     a cancelled trip's reason: then it says nothing of vehicles and drivers,
+     and Save stands for Cancel trip. The box starts with `reason`, and the
+     button waits for one. */
   function wordCancelModal(rewording, reason) {
     document.getElementById('scheduler-cancel-h').textContent = rewording ? 'Edit the reason' : 'Cancel this trip?';
-    document.getElementById('scheduler-cancel-off').hidden = rewording;
+    const off = document.getElementById('scheduler-cancel-off');
+    off.hidden = rewording;
+    off.textContent = `It comes off the schedule, and its ${vehicleNoun(2)} and drivers come off it. Search still finds it, and it can be brought back from there.`;
     if (rewording) document.getElementById('scheduler-cancel-tell').hidden = true;
     document.getElementById('scheduler-cancel-keep').textContent = rewording ? 'Cancel' : 'Keep it';
     const go = document.getElementById('scheduler-cancel-confirm');
@@ -20934,14 +20956,14 @@
       }
       recordHistory(id, 'cancelled', [{
         field: 'trip', label: 'Trip', before: 'Active', after: `Cancelled — ${reason}`,
-      }, ...(buses ? [{ field: 'buses', label: 'Buses', before: `${buses} assigned`, after: 'Unassigned' }] : []),
+      }, ...(buses ? [{ field: 'buses', label: vehicleNoun(2, { capital: true }), before: `${buses} assigned`, after: 'Unassigned' }] : []),
       ...(drivers ? [{ field: 'drivers', label: 'Drivers', before: told.length ? `${listed(told)}, to tell` : `${drivers} assigned`, after: 'Unassigned' }] : [])]);
       // The reason is what the customer was told, so it is the trip's update too.
       writeUpdate(id, { kind: 'update', body: `Cancelled: ${reason}`, keys: ['cancellation'] });
       await show();
       // A cancelled trip leaves the board, and the editor with it.
       if (editing?.id === id && !panelEl.hidden) closePanel(false);
-      if (kept) toast('warning', 'Cancelled with its buses and drivers', 'Restore it, free them, cancel again.');
+      if (kept) toast('warning', `Cancelled with its ${vehicleNoun(2)} and drivers`, 'Restore it, free them, cancel again.');
       else {
         /* A cancelled trip may free a bus for a customer told those days were
            full, so the toast says how many wait on them, with Show to open
@@ -21021,7 +21043,7 @@
         before: trip.cancellation_reason ? `Cancelled — ${trip.cancellation_reason}` : 'Cancelled',
         after: 'Active',
       }]);
-      toast('success', 'Trip brought back. It is on the schedule again, with no buses or drivers.');
+      toast('success', `Trip brought back. It is on the schedule again, with no ${vehicleNoun(2)} or drivers.`);
       closePanel(false);
       await goToTrip(trip.id, trip.start_date);
     } catch (e) {
@@ -22665,7 +22687,7 @@
     vehicle_type: v => `the vehicle type, ${v}`,
     req_sleeper: v => `Sleeper ${v ? 'on' : 'off'}`, req_ada: v => `ADA Lift ${v ? 'on' : 'off'}`,
     req_56pax: v => `56 Pax ${v ? 'on' : 'off'}`,
-    self_drive: v => (v ? 'Runs it as our bus, customer drives' : 'Runs it as our bus and driver'),
+    self_drive: v => (v ? `Runs it as our ${vehicleNoun(1)}, customer drives` : `Runs it as our ${vehicleNoun(1)} and driver`),
     need_hotel: v => `the hotel reminder ${v ? 'on' : 'off'}`, need_fuel_card: v => `the fuel card ${v ? 'on' : 'off'}`,
   };
 
@@ -23071,7 +23093,7 @@
      purchase order, contract, invoice, payment, update or file, which belong
      to the old trip's own day. Its quote lines come with their prices as the
      old trip had them, typed, so a different route does not reprice them. */
-  const COPY_LEFT = 'The driver and bus, confirmation, email thread, purchase orders, contract, invoices, payments, updates and files stay with the old trip.';
+  const COPY_LEFT = () => `The driver and ${vehicleNoun(1)}, confirmation, email thread, purchase orders, contract, invoices, payments, updates and files stay with the old trip.`;
 
   /* The draft fields, the route's places, the stops and the quote lines a
      saved trip gives for a new one starting on `firstDay`, with words for what
@@ -23175,7 +23197,7 @@
     // A trip priced with no lines keeps its price as typed.
     if (!lines.length) put('quoted_price', trip.quoted_price);
 
-    return { fields, lines, said: [...said, COPY_LEFT],
+    return { fields, lines, said: [...said, COPY_LEFT()],
       notes: `Its first day, ${legDay(out.start)}, is now ${legDay(firstDay)}, and every day moved with it. `
         + 'The price is the old trip\'s.' };
   }
@@ -23258,7 +23280,7 @@
       const { data: trip } = await withTimeout(client.from('trips')
         .select('id,cancelled_at').eq('id', id).maybeSingle().then(r => r)).catch(() => ({ data: null }));
       if (trip?.cancelled_at && await openTripById(id)) return;
-      toast('info', 'That week is showing', 'The trip has no bar; it may have no bus yet.');
+      toast('info', 'That week is showing', `The trip has no bar; it may have no ${vehicleNoun(1)} yet.`);
       return;
     }
     // A bar whole in view stays where it is; any other is put in the first column, halfway down.

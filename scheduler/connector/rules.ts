@@ -1204,6 +1204,8 @@ const window = {};
   // A requirement the trip carries, from its tags, or the old column before it had them.
   const wants = (trip, id) => trip.trip_reqs?.[id] === true;
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  // The office's word for a vehicle, `n` of them, read when it is said.
+  const vehicleWord = n => window.SchedulerVehicles?.word(n) ?? (Number(n) === 1 ? 'vehicle' : 'vehicles');
 
   /* One leg's items. `facts` is the board's reading of the leg's buses:
      { busesNeeded, busesAssigned, busesShort, seatsOpen, seats, unconfirmed,
@@ -1232,10 +1234,11 @@ const window = {};
 
     const needed = facts.busesNeeded ?? 1;
     const assigned = facts.busesAssigned ?? 0;
-    add('Assign', 'buses', 'Every bus assigned', assigned >= needed, TABS.buses,
+    add('Assign', 'buses', `Every ${vehicleWord(1)} assigned`, assigned >= needed, TABS.buses,
       assigned >= needed ? null : `${assigned} of ${needed}`);
     if (facts.busesShort) {
-      add('Assign', 'fit', 'Every bus fits the trip', false, TABS.buses, `${plural(facts.busesShort, 'bus falls', 'buses fall')} short`);
+      add('Assign', 'fit', `Every ${vehicleWord(1)} fits the trip`, false, TABS.buses,
+        `${plural(facts.busesShort, `${vehicleWord(1)} falls`, `${vehicleWord(2)} fall`)} short`);
     }
     // What stands in the way, as clashes.js says it, where the page read it.
     if (facts.clashes?.length) add('Assign', 'clashes', 'No clashes', false, TABS.buses, facts.clashes.join(' · '));
@@ -1288,7 +1291,7 @@ const window = {};
     // A card is a bus's, its number typed on the first driver's envelope.
     if (wants(trip, 'fuelCard')) {
       add('Extras', 'fuel-card', 'Fuel card assigned', !facts.fuelCardsLeft, TABS.forms,
-        facts.fuelCardsLeft ? `${plural(facts.fuelCardsLeft, 'bus', 'buses')} without a card` : null);
+        facts.fuelCardsLeft ? `${plural(facts.fuelCardsLeft, vehicleWord(1), vehicleWord(2))} without a card` : null);
     }
     return items;
   }
@@ -1978,8 +1981,10 @@ const window = {};
     today: 'Today',
     tomorrow: 'Tomorrow',
     assignment: 'Assignment',
-    bus: number => `Bus ${number}`,
-    busNotSet: 'Bus not set',
+    // A vehicle by its number: the link is read with no office settings and
+    // without the vehicle's type, so it takes the general word.
+    bus: number => `Vehicle ${number}`,
+    busNotSet: 'Vehicle not set',
     accepted: 'Accepted',
     declined: 'Declined',
     yard: 'Yard',
@@ -1992,8 +1997,8 @@ const window = {};
     handoffAt: time => `Handoff at ${time}`,
     agreeHandoff: name => `Agree the handoff time with ${name}`,
     handoffComing: 'Dispatch will send the handoff time',
-    // A numbered relief's swap: off where they hand the bus over, on where they take it back.
-    swapLine: (swap, bus, place, time) => `${swap === 'off' ? 'Hand off' : 'Take over'}${bus ? ` bus ${bus}` : ''}${place ? ` at ${place}` : ''}${time ? `, ${time}` : ''}`,
+    // A numbered relief's swap: off where they hand the vehicle over, on where they take it back.
+    swapLine: (swap, bus, place, time) => `${swap === 'off' ? 'Hand off' : 'Take over'}${bus ? ` vehicle ${bus}` : ''}${place ? ` at ${place}` : ''}${time ? `, ${time}` : ''}`,
     spotAt: time => `Spot at ${time}`,
     about: time => `about ${time}`,
     tripPickup: place => `Trip pickup: ${place}`,
@@ -2074,7 +2079,7 @@ const window = {};
     },
 
     // Requirement names the page writes for a trip saved before the office kept a list.
-    legacy: { sleeper: 'Sleeper bus', pax56: '56-passenger bus', adaLift: 'Wheelchair lift', hotel: 'Hotel', fuelCard: 'Fuel card' },
+    legacy: { sleeper: 'Sleeper vehicle', pax56: '56-passenger vehicle', adaLift: 'Wheelchair lift', hotel: 'Hotel', fuelCard: 'Fuel card' },
   };
 
   const es = {
@@ -2108,8 +2113,8 @@ const window = {};
     today: 'Hoy',
     tomorrow: 'Mañana',
     assignment: 'Viaje',
-    bus: number => `Autobús ${number}`,
-    busNotSet: 'Autobús sin asignar',
+    bus: number => `Vehículo ${number}`,
+    busNotSet: 'Vehículo sin asignar',
     accepted: 'Aceptado',
     declined: 'Rechazado',
     yard: 'Patio',
@@ -2122,7 +2127,7 @@ const window = {};
     handoffAt: time => `Relevo a las ${time}`,
     agreeHandoff: name => `Acuerda la hora del relevo con ${name}`,
     handoffComing: 'Despacho te enviará la hora del relevo',
-    swapLine: (swap, bus, place, time) => `${swap === 'off' ? 'Entregas' : 'Recibes'}${bus ? ` el autobús ${bus}` : ''}${place ? ` en ${place}` : ''}${time ? ` a las ${time}` : ''}`,
+    swapLine: (swap, bus, place, time) => `${swap === 'off' ? 'Entregas' : 'Recibes'}${bus ? ` el vehículo ${bus}` : ''}${place ? ` en ${place}` : ''}${time ? ` a las ${time}` : ''}`,
     spotAt: time => `Llegar a las ${time}`,
     about: time => `${time} aprox.`,
     tripPickup: place => `Recogida del viaje: ${place}`,
@@ -2200,7 +2205,7 @@ const window = {};
       noFormText: 'Abre tus formularios desde el enlace de tu horario.',
     },
 
-    legacy: { sleeper: 'Autobús con litera', pax56: 'Autobús de 56 pasajeros', adaLift: 'Elevador para silla de ruedas', hotel: 'Hotel', fuelCard: 'Tarjeta de combustible' },
+    legacy: { sleeper: 'Vehículo con litera', pax56: 'Vehículo de 56 pasajeros', adaLift: 'Elevador para silla de ruedas', hotel: 'Hotel', fuelCard: 'Tarjeta de combustible' },
   };
 
   // How each language writes a date, through the browser's own formatting.
@@ -2898,8 +2903,8 @@ const window = {};
   }
 
   /* What stands in a saved leg's way, one entry for each thing: the
-     assignment and the driver it is on, `what` it is, and `words`, the bus's
-     number, the driver's or the partner's name before it. `read` holds the
+     assignment and the driver it is on, `what` it is, and `words`, the
+     vehicle's name, the driver's or the partner's name before it. `read` holds the
      page's `driversById`, read with APART_COLUMNS, `busesById`, and
      `partnersById`, read with their papers by leg-facts.js's
      `readPartners`. */
@@ -2929,7 +2934,11 @@ const window = {};
         }
         if (a.bus_id != null) {
           const bus = busesById.get(a.bus_id);
-          for (const what of fit.buses.get(a.bus_id) ?? []) put(a, null, bus?.number != null ? `Bus ${bus.number}` : 'The bus', what);
+          const Vehicles = window.SchedulerVehicles;
+          const subject = bus?.number != null
+            ? Vehicles?.name(bus) ?? `Vehicle ${bus.number}`
+            : `The ${Vehicles?.word(1) ?? 'vehicle'}`;
+          for (const what of fit.buses.get(a.bus_id) ?? []) put(a, null, subject, what);
         }
         for (const d of seatedOf(trip, a)) {
           const who = driversById.get(d.driver_id);
@@ -3057,9 +3066,13 @@ const window = {};
   // The checklist groups a leaving-soon row reads; the rest is the Departures list's.
   const SOON_GROUPS = ['Customer', 'Assign'];
 
-  // Each kind in the order a trip's row says them.
+  // The office's word for a vehicle, `n` of them, read when it is said.
+  const vehicleWord = (n = 1, { capital = false } = {}) => window.SchedulerVehicles?.word(n, { capital })
+    ?? `${capital ? 'V' : 'v'}ehicle${Number(n) === 1 ? '' : 's'}`;
+
+  // Each kind in the order a trip's row says them; short of vehicles in the office's word.
   const KINDS = {
-    'short': { label: 'Short of buses' },
+    'short': { get label() { return `Short of ${vehicleWord(2)}`; } },
     'times': { label: 'No times' },
     'estimates': { label: 'Ask for the real times' },
     'clash': { label: 'Clash' },
@@ -3106,7 +3119,7 @@ const window = {};
     confirmed: () => FollowUp.WORDS.confirmation,
     itinerary: () => FollowUp.WORDS.itinerary,
     contact: () => 'Trip contact missing',
-    buses: i => `Bus not assigned${i.detail ? ` (${i.detail})` : ''}`,
+    buses: i => `${vehicleWord(1, { capital: true })} not assigned${i.detail ? ` (${i.detail})` : ''}`,
   };
   const openWords = item => {
     const id = item.id.split(':')[0];
@@ -3930,6 +3943,10 @@ const window = {};
   const ToDo = window.SchedulerToDo;
   const Week = window.SchedulerWeek;
   const Shape = window.SchedulerTripShape;
+  // The office's word for a vehicle, `n` of them, and a vehicle named in full, read when they are said.
+  const vehicleWord = (n = 1, { capital = false } = {}) => window.SchedulerVehicles?.word(n, { capital })
+    ?? `${capital ? 'V' : 'v'}ehicle${Number(n) === 1 ? '' : 's'}`;
+  const vehicleName = bus => window.SchedulerVehicles?.name(bus) ?? `Vehicle ${bus?.number ?? ''}`.trim();
 
   const line = (key, state, label, more = {}) => ({ key, state, label, value: null, at: null, by: null, action: null, mark: null, waive: null, waived: false, ...more });
   const one = v => (Array.isArray(v) ? v[0] ?? null : v ?? null);
@@ -4089,10 +4106,10 @@ const window = {};
       /* A co-driver riding this bus from another is named here, and their
          lines are on the bus their row is on, so each step is done once. */
       if (c.rides) {
-        const from = c.rides.bus_id != null ? busesById.get(c.rides.bus_id)?.number : null;
+        const from = c.rides.bus_id != null ? busesById.get(c.rides.bus_id) ?? null : null;
         crew.push({ key: `${assign.id}:rides:${c.driverId}`, name: c.who ? (c.who.short_name || c.who.name) : 'Unknown driver',
           role: c.label, partTime: false, seat: null, driverId: c.driverId,
-          lines: [line('rides', 'done', from ? `Rides from bus ${from}` : 'Rides from another bus')] });
+          lines: [line('rides', 'done', from?.number != null ? `Rides from ${vehicleName(from)}` : `Rides from another ${vehicleWord(1)}`)] });
         continue;
       }
       /* A relief working two buses is named on each, and their lines are on
@@ -4100,7 +4117,7 @@ const window = {};
       if (c.partOf) {
         crew.push({ key: `${assign.id}:${c.role}:${c.driverId}`, name: c.who ? (c.who.short_name || c.who.name) : 'Unknown driver',
           role: c.label, partTime: false, seat: null, driverId: c.driverId,
-          lines: [line('rides', 'done', `Relief ${c.relief}, its steps on their other bus`)] });
+          lines: [line('rides', 'done', `Relief ${c.relief}, its steps on their other ${vehicleWord(1)}`)] });
         continue;
       }
       if (c.needed) {
@@ -4164,9 +4181,9 @@ const window = {};
   function gapWords(p) {
     const said = l => (l.value ? `${l.label}: ${l.value}` : l.state === 'todo' ? `${l.label}: to do` : l.label);
     const out = p.lines.filter(l => l.state !== 'done').map(said);
-    if (p.missing) out.push(`${p.missing} ${p.missing === 1 ? 'bus' : 'buses'} not assigned`);
+    if (p.missing) out.push(`${p.missing} ${vehicleWord(p.missing)} not assigned`);
     for (const b of p.buses) {
-      const name = b.bus ? `Bus ${b.bus.number ?? ''}`.trim() : b.partner ? b.partner.name : 'No bus yet';
+      const name = b.bus ? vehicleName(b.bus) : b.partner ? b.partner.name : `No ${vehicleWord(1)} yet`;
       if (!b.bus && !b.partner) out.push(name);
       for (const n of b.needs.filter(x => !x.met)) out.push(`${name}: ${n.label}`);
       for (const c of b.crew) {

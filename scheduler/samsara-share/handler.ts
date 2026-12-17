@@ -11,15 +11,17 @@
 // is `none`, since a partner's coach is not in Samsara.
 //
 // A BUS'S LINK IS SAMSARA'S LIVE SHARING LINK of its one vehicle, the vehicle
-// named with the bus's number, as in samsara-now, expiring when the leg's
-// showing ends. It is made on the first visit of the leg and kept, so every
+// named with the bus's number, as in samsara-now. The link is named with the
+// bus's type and number, as "Coach 218", or "Vehicle 218" with no type, and
+// expires when the leg's showing ends. It is made on the first visit of the
+// leg and kept, so every
 // later visit is answered with the same link. A kept link whose bus is no
 // longer on the leg that is out, or whose trip is cancelled, is ended in
 // Samsara and forgotten, so a swapped bus stops showing and the bus that
 // took its place gets a link of its own.
 //
 // The answer is `{ state }`, with `starts` when `before`, and when `live`
-// `until` and `buses`, each `{ number, url }`, the url null for a bus Samsara
+// `until` and `buses`, each `{ number, type, url }`, the url null for a bus Samsara
 // does not have. An unknown token is 404. Without both of its keys the
 // function answers `no-key` when a link has to be made, and a link key
 // Samsara refuses is answered `no-permission`.
@@ -36,7 +38,7 @@ export const END_MS = 60_000
 // yard-out and yard-back.
 export type Leg = { id: string; start: number; end: number; buses: string[] }
 export type Trip = { id: string; cancelled: boolean; legs: Leg[] }
-export type Bus = { id: string; number: string | null }
+export type Bus = { id: string; number: string | null; type?: string | null }
 export type Vehicle = { id: string; name: string }
 // A link made before, as `trip_tracking_shares` keeps it.
 export type Kept = { id: string; leg_id: string; bus_id: string; samsara_id: string; url: string; expires_at: string }
@@ -172,7 +174,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     if (!bus || !vehicle) continue
     try {
       const shared = await deps.share({
-        name: `Bus ${bus.number}`,
+        name: `${String(bus.type ?? '').trim() || 'Vehicle'} ${bus.number}`,
         type: 'assetsLocation',
         assetsLocationLinkConfig: { assetId: vehicle.id },
         expiresAtTime: expires,
@@ -193,7 +195,10 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
     state: 'live',
     until: iso(shows),
     buses: live.buses
-      .map(id => ({ number: buses.find(b => b.id === id)?.number ?? null, url: urls.get(id) ?? null }))
+      .map(id => {
+        const bus = buses.find(b => b.id === id)
+        return { number: bus?.number ?? null, type: String(bus?.type ?? '').trim() || null, url: urls.get(id) ?? null }
+      })
       .sort((a, b) => String(a.number ?? '').localeCompare(String(b.number ?? ''), 'en', { numeric: true })),
   })
 }

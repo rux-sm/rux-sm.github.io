@@ -14,7 +14,7 @@ availability, Forms and the connector all read it as complete.
 
 ## Decisions
 
-- **Self-drive is the vehicle's own setting,** Runs it's "Our bus, customer
+- **Self-drive is the vehicle's own setting,** Runs it's "Our vehicle, customer
   drives", saved as `trip_assignments.self_drive`, applied as the migration
   `trip_assignments_self_drive`; `screen-inventory.md` and
   `database-inventory.md` say what it does.

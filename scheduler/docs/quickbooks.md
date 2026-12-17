@@ -87,7 +87,7 @@ quote lines as its source:
    template's order, from the same fields the file writes.
 2. In QuickBooks, Customers, Create Invoices, on Standard Service Invoice 1,
    copy each field and paste it in its place: Customer:Job, Prepared for,
-   P.O. #, Contact, Bus #, then each line's Item, Description, Qty and Rate,
+   P.O. #, Contact, Vehicle #, then each line's Item, Description, Qty and Rate,
    and the Memo. QuickBooks fills the date, the number, the Amount and the
    customer's own Contact, Phone and Email.
 3. Check QuickBooks' total against the window's Total, save the invoice, and

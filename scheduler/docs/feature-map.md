@@ -78,8 +78,8 @@ mouse or pen only (`carried.js`).
 | Trip card | press a bar; its marks open Alerts, Updates and Close-out, a cancelled bar's Updates alone; Route from its menu; the live card on a bus out | — | `trip-tips.js`, `bar.js` |
 | Open the trip | press a bar to select it, then Enter; or double-click it; or Open trip in its menu | a second single press clears the selection; a double-click on one of the bar's marks opens its card, not the trip | `app.js`, `data.js` |
 | Bar menu | right-click a bar: Open trip, Trip sheet, Quote, Invoice, Itinerary, Signed contract, PO, Email, Call or text, Copy tracking link, Show on map, Assign driver, Mark hotel booked, Color, Send to chat, History, Copy trip…, Take off this bus, Cancel trip… | items hide by state, and for the trip open in the editor; a cancelled bar keeps only the read-only ones | `data.js` |
-| Seat menu | right-click a driver's name on a bar: Open driver, Call, Text, Remind or Tell, their answer, Move to seat, Take off this bus | — | `data.js` |
-| Bus menu | right-click a bus number: Open bus, Show on map, Mark out of service… | Show on map only for a bus Samsara reports | `bus-head.js`, `away.js` |
+| Seat menu | right-click a driver's name on a bar: Open driver, Call, Text, Remind or Tell, their answer, Move to seat, Take off this vehicle | — | `data.js` |
+| Vehicle menu | right-click a vehicle number: Open vehicle, Show on map, Mark out of service… | Show on map only for a vehicle Samsara reports | `bus-head.js`, `away.js` |
 | New trip here | right-click an empty day | — | `data.js` |
 | Move a trip | drag a bar to another bus row, or hold Space and ↑/↓; No bus takes it off | mouse; a stand-in page proves it, not the tools' drag | `data.js` |
 | Add a PDF | drop it on a bar or the open editor; "What is this file?" | — | `data.js` |

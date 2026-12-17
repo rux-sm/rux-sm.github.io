@@ -56,6 +56,9 @@
   const RoadBar = window.SchedulerRoadBar;
   const { HOUR: ROAD_HOUR, LOW: ROAD_LOW, DUTY: ROAD_DUTY, hours: roadHours, mark: roadMark, ago: roadAgo, restWords: roadRest } = RoadBar;
   const { format: showPhone, dial } = window.SchedulerPhone;
+  // The office's word for a vehicle, `n` of them, read when it is said.
+  const vehicleWord = (n = 1, { capital = false } = {}) => window.SchedulerVehicles?.word(n, { capital })
+    ?? `${capital ? 'V' : 'v'}ehicle${Number(n) === 1 ? '' : 's'}`;
 
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -399,7 +402,7 @@
     card.dataset.tripId = trip.id;
     // Each part of the live card is a tile of its own.
     const tile = cls => el('div', `rux--tile scheduler-card__live-tile ${cls}`);
-    if (!road?.bus) { card.appendChild(el('p', 'scheduler-card__row scheduler-card__live-none', 'Samsara has no reading for this bus now.')); return card; }
+    if (!road?.bus) { card.appendChild(el('p', 'scheduler-card__row scheduler-card__live-none', `Samsara has no reading for this ${vehicleWord(1)} now.`)); return card; }
     const { bus, next, said } = road;
     // Each warning in a band of its colour: its mark, its name and why.
     for (const w of said.warnings) {
@@ -531,7 +534,7 @@
     if (report.back != null) {
       const diff = report.plannedBack != null ? Math.round((report.back - report.plannedBack) / 60e3) : null;
       const by = diff == null ? '' : diff === 0 ? ', on time' : `, ${minutes(Math.abs(diff))} ${diff < 0 ? 'early' : 'late'}`;
-      const some = report.timed < report.buses ? ` · ${report.timed} of ${report.buses} buses` : '';
+      const some = report.timed < report.buses ? ` · ${report.timed} of ${report.buses} ${vehicleWord(report.buses)}` : '';
       lines.push(`Back at the yard ${setAt(report.back)}${by}${some}`);
     }
     if (report.out != null) lines.push(`Out ${setAt(report.out)}`);

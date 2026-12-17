@@ -52,6 +52,8 @@
   const Road = window.SchedulerRoad;
   const BEFORE_MS = 10 * 60e3;
   const HOUR = 3600e3;
+  // The office's word for a vehicle, read when it is said.
+  const vehicleWord = (opts) => window.SchedulerVehicles?.word(1, opts) ?? (opts?.capital ? 'Vehicle' : 'vehicle');
 
   const hours = ms => `${Math.floor(ms / HOUR)}:${String(Math.floor((ms % HOUR) / 60e3)).padStart(2, '0')}`;
   // An instant as the bar writes a time, "9:30a".
@@ -82,7 +84,7 @@
       detail: off ? `Engine off${bus.engine_at ? ` ${ago(bus.engine_at, now)}` : ''} · out ${out}` : `Still at the yard · out ${out}`,
       sentence: off
         ? `Yard-out ${before ? 'is' : 'was'} ${out}, and the engine is still off${atYard ? ' at the yard' : ''}.`
-        : `Yard-out was ${out}, and the bus is still at the yard.`,
+        : `Yard-out was ${out}, and the ${vehicleWord()} is still at the yard.`,
     };
   }
 
@@ -102,9 +104,9 @@
       const { other, rides } = elsewhere(look, id) ?? {};
       if (!other || rides) continue;
       const d = other.drivers.find(x => x.driver_id === id);
-      const number = numberOf(other.bus_id) ?? 'another bus';
+      const number = numberOf(other.bus_id) ?? `another ${vehicleWord()}`;
       return {
-        kind: 'wrongBus', tone: 'error', title: 'Wrong bus', driver: id, bus: number,
+        kind: 'wrongBus', tone: 'error', title: `Wrong ${vehicleWord()}`, driver: id, bus: number,
         detail: `${first(d.name)} is logged into ${number}`,
         sentence: `${d.name} drives this leg, but Samsara has them logged into ${number}.`,
       };
@@ -127,7 +129,7 @@
     return {
       kind: 'lateToSpot', tone: 'warning', title: 'Late to spot',
       detail: `~${next.late} min · spot ${clock(next.stop.due)}`,
-      sentence: `The bus gets to ${next.stop.name} about ${clock(next.arrival)}, ${next.late} minutes after its ${clock(next.stop.due)} spot.`,
+      sentence: `The ${vehicleWord()} gets to ${next.stop.name} about ${clock(next.arrival)}, ${next.late} minutes after its ${clock(next.stop.due)} spot.`,
     };
   }
 
@@ -151,7 +153,7 @@
       kind: 'shortOnHours', tone: 'warning', title: 'Short on hours',
       detail: `${first(wheel.name)} ${hours(left)} left · ${hours(drive)} to drive`,
       sentence: crew.length > 1
-        ? `The drivers in the bus have ${hours(left)} of driving left between them, and ${hours(drive)} of driving is planned before the next rest.`
+        ? `The drivers in the ${vehicleWord()} have ${hours(left)} of driving left between them, and ${hours(drive)} of driving is planned before the next rest.`
         : `${wheel.name} has ${hours(left)} of driving left, and ${hours(drive)} of driving is planned before the next rest.`,
     };
   }
@@ -173,7 +175,7 @@
     const inBus = new Set(bus.drivers.map(d => d.driver_id).filter(Boolean));
     return named.filter(id => id && !inBus.has(id)).flatMap(id => {
       const { other, rides } = elsewhere(look, id) ?? {};
-      return other && rides ? [{ driver: id, bus: numberOf(other.bus_id) ?? 'another bus' }] : [];
+      return other && rides ? [{ driver: id, bus: numberOf(other.bus_id) ?? `another ${vehicleWord()}` }] : [];
     });
   }
 

@@ -56,7 +56,7 @@
     deleted: 'Deleted',
     cancelled: 'Cancelled',
     reinstated: 'Brought back',
-    assignment_changed: 'Buses and drivers',
+    assignment_changed: 'Vehicles and drivers',
     driver_status_changed: 'Driver status',
     document_uploaded: 'File added',
     document_replaced: 'File replaced',
@@ -80,7 +80,7 @@
       },
     },
     bus: {
-      word: 'Bus', page: 'fleet.html', words: {
+      word: 'Vehicle', page: 'fleet.html', words: {
         number: 'Unit number', capacity: 'Capacity', type: 'Type', year: 'Model year', make: 'Make', model: 'Model',
         vin: 'VIN', color: 'Colour', status: 'Status', ada_lift: 'ADA lift', sleeper: 'Sleeper', equipment: 'Equipment',
         mileage: 'Odometer, miles', last_service: 'Last service', next_service: 'Next service',

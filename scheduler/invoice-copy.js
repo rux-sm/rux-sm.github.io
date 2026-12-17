@@ -112,7 +112,7 @@
       row('Prepared for', f.billTo),
       row('P.O. #', f.po),
       row('Contact', f.contact),
-      row('Bus #', f.buses),
+      row('Vehicle #', f.buses),
     ])];
     f.lines.forEach((l, i) => groups.push(group(`Line ${i + 1}`, [
       row('Item', l.item || l.words, l.item ? null : 'QuickBooks has no item for this kind of line'),

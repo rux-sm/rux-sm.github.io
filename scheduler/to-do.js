@@ -68,9 +68,13 @@
   // The checklist groups a leaving-soon row reads; the rest is the Departures list's.
   const SOON_GROUPS = ['Customer', 'Assign'];
 
-  // Each kind in the order a trip's row says them.
+  // The office's word for a vehicle, `n` of them, read when it is said.
+  const vehicleWord = (n = 1, { capital = false } = {}) => window.SchedulerVehicles?.word(n, { capital })
+    ?? `${capital ? 'V' : 'v'}ehicle${Number(n) === 1 ? '' : 's'}`;
+
+  // Each kind in the order a trip's row says them; short of vehicles in the office's word.
   const KINDS = {
-    'short': { label: 'Short of buses' },
+    'short': { get label() { return `Short of ${vehicleWord(2)}`; } },
     'times': { label: 'No times' },
     'estimates': { label: 'Ask for the real times' },
     'clash': { label: 'Clash' },
@@ -117,7 +121,7 @@
     confirmed: () => FollowUp.WORDS.confirmation,
     itinerary: () => FollowUp.WORDS.itinerary,
     contact: () => 'Trip contact missing',
-    buses: i => `Bus not assigned${i.detail ? ` (${i.detail})` : ''}`,
+    buses: i => `${vehicleWord(1, { capital: true })} not assigned${i.detail ? ` (${i.detail})` : ''}`,
   };
   const openWords = item => {
     const id = item.id.split(':')[0];

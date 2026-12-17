@@ -154,6 +154,9 @@
     return Number.isFinite(n) ? n : 0;
   };
   const plural = (n, one, many) => `${count.format(n)} ${n === 1 ? one : many}`;
+  // The office's word for a vehicle, `n` of them, vehicle or unit.
+  const vehicles = (n, { capital = false } = {}) => window.SchedulerVehicles?.word(n, { capital })
+    ?? `${capital ? 'V' : 'v'}ehicle${n === 1 ? '' : 's'}`;
 
   const rates = { ...Object.fromEntries([...RATE_FIELDS.trip, ...RATE_FIELDS.driver].map(f => [f.key, 0])), ...RULE_DEFAULTS };
   let mileage = [];          // [{ id, rate, note, is_default }] as saved
@@ -238,6 +241,8 @@
       office[key] = Array.isArray(OFFICE_DEFAULTS[key]) ? (Array.isArray(saved) ? saved : [])
         : { ...structuredClone(OFFICE_DEFAULTS[key]), ...(saved ?? {}) };
     }
+    // The office's word for a vehicle, which the calculator's count says.
+    window.SchedulerVehicles?.setWord(office['vehicle-word-v1']);
   };
 
   // A local preview keeps its rates in sessionStorage, which a browser may
@@ -439,7 +444,7 @@
       }, rates);
       const other = num($('scheduler-quote-other').value);
       const discount = Math.abs(num($('scheduler-quote-discount').value));
-      // The mileage and second driver are one bus's; each relief driver is
+      // The mileage and second driver are one vehicle's; each relief driver is
       // the flat charge.
       const buses = Math.max(1, Math.round(num($('scheduler-quote-buses').value)) || 1);
       const reliefs = Math.max(0, Math.round(num($('scheduler-quote-relief').value)));
@@ -486,9 +491,9 @@
       }
 
       $('scheduler-quote-buses-line').hidden = buses === 1;
-      $('scheduler-quote-buses-label').textContent = plural(buses, 'bus', 'buses');
+      $('scheduler-quote-buses-label').textContent = plural(buses, vehicles(1), vehicles(buses));
       $('scheduler-quote-buses-out').textContent = money.format(perBus * buses);
-      $('scheduler-quote-buses-math').textContent = `${money.format(perBus)} a bus × ${count.format(buses)}`;
+      $('scheduler-quote-buses-math').textContent = `${money.format(perBus)} a ${vehicles(1)} × ${count.format(buses)}`;
       $('scheduler-quote-relief-line').hidden = reliefs === 0;
       $('scheduler-quote-relief-out').textContent = money.format(relief);
       $('scheduler-quote-relief-math').textContent = times(reliefs, 'driver', 'drivers', rates.driver_relief_flat, false);
@@ -647,7 +652,7 @@
         parts.push(`Dead miles ${count.format(was.dead)} → ${count.format(facts.dead)} (Route tab)`);
       }
       const field = (id, dflt) => Math.round(num($(id).value)) || dflt;
-      if (was.buses !== facts.buses && field('scheduler-quote-buses', 1) !== facts.buses) parts.push(`Buses ${was.buses} → ${facts.buses} (Assign tab)`);
+      if (was.buses !== facts.buses && field('scheduler-quote-buses', 1) !== facts.buses) parts.push(`${vehicles(2, { capital: true })} ${was.buses} → ${facts.buses} (Assign tab)`);
       if (was.drivers !== facts.drivers && driversChosen() !== facts.drivers) parts.push(`Drivers ${was.drivers} → ${facts.drivers} (Assign tab)`);
       if (was.relief !== facts.relief && field('scheduler-quote-relief', 0) !== facts.relief) parts.push(`Relief drivers ${was.relief} → ${facts.relief} (Assign tab)`);
       pending = parts.length ? facts : null;
@@ -795,7 +800,7 @@
         { id: 'spot', key: 'spot_minutes', label: 'Spot before departure (min)' },
         { id: 'pre', key: 'pre_trip_minutes', label: 'Pre-trip at the yard (min)' },
         { id: 'post', key: 'post_trip_minutes', label: 'Post-trip at the yard (min)' },
-        { id: 'slow', key: 'drive_slowdown_percent', label: 'Bus slower than the map (%)' },
+        { id: 'slow', key: 'drive_slowdown_percent', label: 'Vehicle slower than the map (%)' },
       ],
       'fuel-card': [
         { id: 'fuel-miles', key: 'miles', label: 'Offer over (mi)' },
@@ -825,11 +830,11 @@
     /* THE OFFICE TAB: the yard every route starts and ends at, the needs a
        trip or its vehicles can ask for, the billing steps, and the Google
        account driver texts open in. A need has a
-       name, whether it is a bus's or the trip's, and whether it is in
+       name, whether it is a vehicle's or the trip's, and whether it is in
        use; one turned off stays in the list, since saved trips name it by
        its id. A step not in use counts as off everywhere, and a trip is
        confirmed when its billing reaches one of the statuses ticked. */
-    const NEED_TYPES = [['vehicle', 'Bus'], ['driver', 'Trip']];
+    const NEED_TYPES = [['vehicle', 'Vehicle'], ['driver', 'Trip']];
     const STEPS = ['contractSigned', 'poReceived', 'invoiced'];
     const CONFIRMS = [
       ['contract_signed', 'Contract signed'], ['po_partial', 'Part of the price on a PO'], ['po_received', 'PO received'],
@@ -982,7 +987,7 @@
       const problem = take('route-times-v1', 'spot_minutes', whole('spot', 'Spot before departure', { max: 240 }))
         ?? take('route-times-v1', 'pre_trip_minutes', whole('pre', 'Pre-trip at the yard', { max: 240 }))
         ?? take('route-times-v1', 'post_trip_minutes', whole('post', 'Post-trip at the yard', { max: 240 }))
-        ?? take('route-times-v1', 'drive_slowdown_percent', whole('slow', 'Bus slower than the map', { max: 100 }))
+        ?? take('route-times-v1', 'drive_slowdown_percent', whole('slow', 'Vehicle slower than the map', { max: 100 }))
         ?? take('fuel-card-v1', 'miles', whole('fuel-miles', 'Fuel card miles', { min: 1 }))
         ?? take('fuel-card-v1', 'days', whole('fuel-days', 'Fuel card days', { min: 1 }))
         ?? take('dead-miles-v1', 'miles', whole('dead-over', 'Dead miles', { min: 1, blank: true }))

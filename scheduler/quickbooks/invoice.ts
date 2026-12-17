@@ -38,7 +38,7 @@
 // The choices a company makes, each the kinds of quote line it covers and
 // the office's own item for it, found by name until a company picks another.
 export const CHOICES: { key: string; label: string; kinds: string[]; name: string }[] = [
-  { key: 'rental', label: 'Bus rental', kinds: ['rental'], name: 'Bus Rental' },
+  { key: 'rental', label: 'Vehicle rental', kinds: ['rental'], name: 'Bus Rental' },
   { key: 'driver', label: 'Additional driver', kinds: ['second_driver', 'relief'], name: "Addt'l Driver" },
   { key: 'hotel', label: 'Hotel', kinds: ['hotel'], name: 'Hotel' },
   { key: 'discount', label: 'Discount', kinds: ['discount'], name: 'Deductions' },

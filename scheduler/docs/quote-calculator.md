@@ -53,7 +53,7 @@ the drive from the yard and back, as a checkbox, ticked when the trip's rental
 already counts them; a rental line counts them once its Dead miles field has a
 figure.
 
-The mileage and a second driver are one bus's, times the Buses field; each
+The mileage and a second driver are one vehicle's, times the Vehicles field; each
 relief driver is the rates page's flat charge, so the total is the trip's.
 Opened from a trip, Buses is the leg's buses and Relief drivers its
 numbered reliefs, Relief 1 and Relief 2, each one charge whichever ends they

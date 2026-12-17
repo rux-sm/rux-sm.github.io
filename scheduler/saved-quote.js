@@ -58,6 +58,14 @@
     return { seats: seats || null };
   }
   // Whether the customer drives every vehicle on a leg, which has one.
+  /* The one type a leg's vehicles are, by each one's vehicle or else its
+     Type, the trip's Type while none is on it, or null where they differ. */
+  function typeOf(trip, leg) {
+    const rows = (trip.trip_assignments || []).filter(a => onLegKey(trip, leg, a));
+    if (!rows.length) return trip.vehicle_type || null;
+    const types = new Set(rows.map(a => a.buses?.type || a.vehicle_type || trip.vehicle_type || null));
+    return types.size === 1 ? [...types][0] : null;
+  }
   function selfDriveOf(trip, leg) {
     const rows = (trip.trip_assignments || []).filter(a => onLegKey(trip, leg, a));
     return { selfDrive: rows.length > 0 && rows.every(a => a.self_drive === true) };
@@ -146,7 +154,7 @@
     // A rental's Item names what it rents on its leg, a split's own or the trip's first.
     const rents = leg => {
       const on = split ? leg ?? 'outbound' : firstLegOf(trip);
-      return TEXT.rentalItem(vanOf(trip, on), selfDriveOf(trip, on));
+      return TEXT.rentalItem(vanOf(trip, on), { ...selfDriveOf(trip, on), type: typeOf(trip, on) });
     };
     const saved = (trip.trip_quote_lines || []).slice()
       .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));

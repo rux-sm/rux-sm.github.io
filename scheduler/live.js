@@ -48,6 +48,7 @@
   const LiveMap = window.SchedulerLiveMap;
   const Tips = window.SchedulerTripTips;
   const { format: showPhone, dial } = window.SchedulerPhone;
+  const Vehicles = window.SchedulerVehicles;
 
   const ASK_EVERY = 60e3;
   const TRIPS_EVERY = 5 * 60e3;
@@ -135,7 +136,7 @@
     } catch (error) {
       const status = error?.context?.status;
       if (status === 503) { stopped = true; say('info', 'Samsara is not connected', 'Its key has not been set.'); }
-      else if (status === 404) { stopped = true; say('info', 'No buses to show', 'This account cannot read the fleet.'); }
+      else if (status === 404) { stopped = true; say('info', `No ${Vehicles.word(2)} to show`, 'This account cannot read the fleet.'); }
       else say('error', "Samsara didn't answer", 'The map asks again in a minute.');
     } finally {
       asking = false;
@@ -340,13 +341,13 @@
     return box;
   }
 
-  /* A pressed bus has the panel to itself: All buses back to the list, then
+  /* A pressed bus has the panel to itself: All vehicles back to the list, then
      for a bus out its number, destination and what it is doing over the
      board's live card, trip-tips.js's, which says the rest, with Call for
      the driver at the wheel, Open trip and Google Maps where the board's
      card has its map; for a bus on no trip, its tile. */
   function drawChosen(s) {
-    const back = el('button', 'rux--btn rux--btn--ghost rux--layout--size-sm scheduler-live__back', 'All buses');
+    const back = el('button', 'rux--btn rux--btn--ghost rux--layout--size-sm scheduler-live__back', `All ${Vehicles.word(2)}`);
     back.type = 'button';
     back.addEventListener('click', () => choose(chosen));
     const parts = [back];
@@ -382,7 +383,7 @@
       const list = el('ul', 'scheduler-live__tiles');
       list.append(...out.map(roadTile));
       parts.push(list);
-    } else parts.push(el('p', 'rux--tile scheduler-to-do__none', 'No bus is out.'));
+    } else parts.push(el('p', 'rux--tile scheduler-to-do__none', `No ${Vehicles.word(1)} is out.`));
     if (parked.length) {
       const list = el('ul', 'scheduler-live__yard');
       list.append(...parked.map(parkedTile));
@@ -438,7 +439,7 @@
     client = signedIn;
     const [busRows, settings, driverRows] = await Promise.all([
       client.from('buses').select('id,number,color'),
-      client.from('settings').select('key,value').in('key', ['route-times-v1', 'yard-location-v1']),
+      client.from('settings').select('key,value').in('key', ['route-times-v1', 'yard-location-v1', Vehicles.WORD_KEY]),
       client.from('drivers').select('id,name,phone'),
       Places.init(client),
     ]);
@@ -447,6 +448,7 @@
     // Without the drivers the card has no Call, and the rest stands.
     driversById = new Map((driverRows.data || []).map(d => [d.id, d]));
     const setting = key => settings.data?.find(r => r.key === key)?.value;
+    Vehicles.setWord(setting(Vehicles.WORD_KEY));
     slow = Number(setting('route-times-v1')?.drive_slowdown_percent) || 0;
     const yardRow = setting('yard-location-v1');
     yard = yardRow?.lat != null && yardRow?.lng != null ? [Number(yardRow.lat), Number(yardRow.lng)] : null;

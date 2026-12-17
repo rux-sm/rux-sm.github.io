@@ -62,13 +62,13 @@
   ];
   const statusOf = t => STATUS.find(s => s.is(t));
 
-  // The buses by number where they are assigned, otherwise how many.
+  // The vehicles by number where they are assigned, otherwise how many, in the office's word.
   function buses(t) {
     const numbers = [...new Set((t.trip_assignments || [])
       .map(a => a.buses?.number).filter(n => n != null).map(String))];
     if (numbers.length) return numbers.join(', ');
     const n = Math.max(0, ...window.SchedulerTripShape.legsOf(t).map(l => l.busCount || 0)) || 1;
-    return `${n} ${n === 1 ? 'bus' : 'buses'}`;
+    return `${n} ${window.SchedulerVehicles.word(n)}`;
   }
 
   const matches = (t, q) => !q || [t.trip_ref, t.customer, t.destination, t.booking_contact_name,
@@ -259,10 +259,11 @@
   // Every trip, a thousand rows a read, which is the most one read returns.
   async function loadList(client) {
     db = client;
-    // The rules the follow-ups follow, read before the list is drawn.
+    // The rules the follow-ups follow, and the office's word for a vehicle, read before the list is drawn.
     const [{ data: flow }] = await Promise.all([
       client.from('settings').select('value').eq('key', 'billing-workflow-v1').maybeSingle(),
       FollowUp.read(client),
+      window.SchedulerVehicles.read(client),
     ]);
     window.SchedulerBilling.setWorkflow(flow?.value);
     const all = [];

@@ -15,7 +15,7 @@
      driving time left, the least of the drive, shift and cycle clocks, as
      "3h" or "45m", amber under RoadBar's LOW. Where they have a mark, its
      few words stand for the duty, after its icon: "Medical 25d", "Not
-     sent", "Medical expired", "In bus 133", "Wrong rules", and a red one
+     sent", "Medical expired", "In vehicle 133", "Wrong rules", and a red one
      shows no time, since then they cannot drive. A driver on no trip and
      on time off today has "Time off to Thu", the whole tile dimmed, and
      one Samsara has not logged in "Logged out". Off the job it is drawn
@@ -115,7 +115,10 @@
         : { ...quiet, words: 'Not logged in to Samsara' };
     }
     const words = RoadBar.words(live);
-    if (away) return { ...quiet, tone: 'error', bare: true, words: `Logged into ${away}, not their bus. ${words}`, mark: { ...NOW_MARKS.away, short: `In bus ${away}` } };
+    if (away) {
+      const vehicle = window.SchedulerVehicles?.word(1) ?? 'vehicle';
+      return { ...quiet, tone: 'error', bare: true, words: `Logged into ${away}, not their ${vehicle}. ${words}`, mark: { ...NOW_MARKS.away, short: `In ${vehicle} ${away}` } };
+    }
     if (live.over_ms > 0) return { ...quiet, tone: 'error', bare: true, words: `Over hours by ${hours(live.over_ms)}. ${words}`, mark: NOW_MARKS.over };
     const left = live.left_ms;
     if (left == null) return { ...quiet, words };
@@ -146,7 +149,7 @@
        gives for them wrong; the fix is the driver's settings in Samsara. */
     const rules = live?.rules ?? [];
     if (rules.length && !rules.every(r => /passenger/i.test(r))) {
-      marks.push({ kind: 'rules', tone: 'error', icon: ALERT_ICON.error, words: `Samsara keeps them to ${rules.join('; ')}, not a bus driver's hours rules`, short: 'Wrong rules' });
+      marks.push({ kind: 'rules', tone: 'error', icon: ALERT_ICON.error, words: `Samsara keeps them to ${rules.join('; ')}, not a passenger carrier's hours rules`, short: 'Wrong rules' });
     }
     for (const [field, word, brief] of PAPERS) {
       const when = dayOf(driver?.[field]);

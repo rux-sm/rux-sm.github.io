@@ -322,10 +322,17 @@ const window = {};
      `van.seats`, and none while no van is assigned. */
   const vehicle = (pax56, van = null) => (van ? (van.seats ? `${van.seats} seats` : '') : `${pax56 ? 56 : 52} seats`);
 
-  /* A rental line's Item: what it rents, a van or a bus, and Self-Drive
-     before it when the customer drives every vehicle of the line, `{ selfDrive }`
-     from the same reading as `van`. */
-  const rentalItem = (van, { selfDrive = false } = {}) => `${selfDrive ? 'Self-Drive ' : ''}${van ? 'Van' : 'Bus'} Rental`;
+  /* A rental line's Item: what it rents, by its vehicle type, Coach Rental
+     or Van Rental, and Vehicle Rental where the line names no one type; and
+     Self-Drive before it when the customer drives every vehicle of the line.
+     `van` says the line rents vans, and `{ selfDrive, type }` come from the
+     same reading. These are only the words a page prints: the line's saved
+     item stays Bus Rental, and QuickBooks takes the item of its kind. */
+  function rentalItem(van, { selfDrive = false, type = null } = {}) {
+    const named = String(type || '').trim();
+    const what = van ? 'Van' : named ? window.SchedulerVehicles?.typeOf(named)?.name ?? named : 'Vehicle';
+    return `${selfDrive ? 'Self-Drive ' : ''}${what} Rental`;
+  }
 
   /* The day a trip is back: its own last day, or the next on a one-day trip
      back at an earlier hour than it left, past midnight by past-midnight.js's
@@ -647,6 +654,14 @@ const window = {};
     return { seats: seats || null };
   }
   // Whether the customer drives every vehicle on a leg, which has one.
+  /* The one type a leg's vehicles are, by each one's vehicle or else its
+     Type, the trip's Type while none is on it, or null where they differ. */
+  function typeOf(trip, leg) {
+    const rows = (trip.trip_assignments || []).filter(a => onLegKey(trip, leg, a));
+    if (!rows.length) return trip.vehicle_type || null;
+    const types = new Set(rows.map(a => a.buses?.type || a.vehicle_type || trip.vehicle_type || null));
+    return types.size === 1 ? [...types][0] : null;
+  }
   function selfDriveOf(trip, leg) {
     const rows = (trip.trip_assignments || []).filter(a => onLegKey(trip, leg, a));
     return { selfDrive: rows.length > 0 && rows.every(a => a.self_drive === true) };
@@ -735,7 +750,7 @@ const window = {};
     // A rental's Item names what it rents on its leg, a split's own or the trip's first.
     const rents = leg => {
       const on = split ? leg ?? 'outbound' : firstLegOf(trip);
-      return TEXT.rentalItem(vanOf(trip, on), selfDriveOf(trip, on));
+      return TEXT.rentalItem(vanOf(trip, on), { ...selfDriveOf(trip, on), type: typeOf(trip, on) });
     };
     const saved = (trip.trip_quote_lines || []).slice()
       .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));

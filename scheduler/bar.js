@@ -47,6 +47,9 @@
   } = window.SchedulerLegFacts;
   const { tripColorOf, standardHueOf, hueFor } = window.SchedulerWeek;
   const { waitsOf, updatesOf, asks: asksFollowUp, WORDS: WAIT_WORDS } = window.SchedulerFollowUp;
+  // The office's word for a vehicle, `n` of them, read when it is said.
+  const vehicleWord = (n = 1, { capital = false } = {}) => window.SchedulerVehicles?.word(n, { capital })
+    ?? `${capital ? 'V' : 'v'}ehicle${Number(n) === 1 ? '' : 's'}`;
 
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -730,7 +733,7 @@
     const partner = isCovered(assign) ? board.partnersById?.get(assign.partner_id) ?? null : null;
     const crewBox = el('span', 'scheduler-bar__crew');
     if (cancelled) crewBox.appendChild(noteEl('#i-error--outline', trip.cancellation_reason || 'No reason was written.'));
-    else if (!assign && !placeholder) crewBox.appendChild(noteEl('#i-bus', 'Needs a bus'));
+    else if (!assign && !placeholder) crewBox.appendChild(noteEl('#i-bus', `Needs a ${vehicleWord(1)}`));
     /* A leg is due from today to the end of the stretch the office staffs:
        it has not finished, and it starts before that stretch ends. */
     const due = staffingDue(leg);

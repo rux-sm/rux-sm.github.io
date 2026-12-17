@@ -387,13 +387,17 @@
     return head;
   }
 
-  /* What the driver calls the vehicle: a coach is the Bus, any other type
-     goes by its own name, as Van, and a vehicle with no type is the Unit. */
-  function unitWord(type) {
-    const name = String(type || '').trim();
-    if (!name) return 'Unit';
-    return name.toLowerCase() === 'coach' ? 'Bus' : name;
+  /* A vehicle named in full, "Coach 218", and the office's word for one,
+     as vehicles.js says them. The driver's share page loads no vehicles.js,
+     so there a vehicle is its type and number, and the word is vehicle. */
+  function vehicleName(vehicle) {
+    if (window.SchedulerVehicles) return window.SchedulerVehicles.name(vehicle);
+    const type = String(vehicle?.type || '').trim();
+    const number = String(vehicle?.number ?? '').trim();
+    if (number && number.toLowerCase() !== type.toLowerCase()) return `${type || 'Vehicle'} ${number}`;
+    return type || 'Vehicle';
   }
+  const vehicleWord = (n = 1) => window.SchedulerVehicles?.word(n) ?? (Number(n) === 1 ? 'vehicle' : 'vehicles');
 
   // The vehicle's number, blank where the number is only its type's name.
   function unitNumber(bus) {
@@ -401,7 +405,7 @@
     return number.toLowerCase() === String(bus?.type || '').trim().toLowerCase() ? '' : number;
   }
 
-  /* Bus, then the seat this copy is for beside the trip's own driver. A
+  /* The vehicle, then the seat this copy is for beside the trip's own driver. A
      relief's copy shows each swap, its time and place, where a driver's
      shows the bus's spot time. */
   function envelopeSchedule(trip, assignment, leg, seat) {
@@ -426,7 +430,8 @@
       : { label: roleName(relief?.role || 'co-driver'), name: nameOf(relief) };
 
     frag.appendChild(row(
-      cell(unitWord(assignment.buses?.type), [unitNumber(assignment.buses), ...also].filter(Boolean).join(' · ')),
+      // The vehicle's type over its number, Coach over 218, and the office's word where it has no type.
+      cell(vehicleName({ type: assignment.buses?.type }), [unitNumber(assignment.buses), ...also].filter(Boolean).join(' · ')),
       cell(mine.label, mine.name),
       cell(other.label, other.name),
     ));
@@ -1037,10 +1042,12 @@
 
      A LINE IS NAMED AND FIGURED AS THE QUOTE PRINTS IT, the item the Billing
      tab saved and the amount in the quote's two places, so the sheet filed
-     behind the quote reads Bus Rental and -560.00 where the quote does; a
-     line saved with no item takes its kind's name. The totals stand under
+     behind the quote reads Coach Rental and -560.00 where the quote does: a
+     rental by what it rents, as `saved-quote.js` names it, and any other
+     line by the item the Billing tab saved; a line saved with no item takes
+     its kind's name. The totals stand under
      the lines in the quote's box, this sheet's on the grey. */
-  const LINE_NAMES = { rental: 'Bus rental', second_driver: 'Second driver', relief: 'Relief driver',
+  const LINE_NAMES = { rental: 'Vehicle rental', second_driver: 'Second driver', relief: 'Relief driver',
     discount: 'Discount', hotel: 'Hotel', card_fee: 'Card fee', other: 'Other' };
   const isDeadDiscount = l => l.kind === 'discount' && /dead miles/i.test(l.description || '');
   const usd = n => `${n < 0 ? '−' : ''}$${Math.abs(n).toLocaleString('en-US',
@@ -1122,7 +1129,9 @@
       const cost = num(l.cost);
       const amount = num(l.amount) ?? (cost === null ? null : (qty ?? 1) * cost);
       const kind = LINE_NAMES[l.kind] ? l.kind : 'other';
-      const name = isDeadDiscount(l) ? 'Dead miles discount' : l.item || LINE_NAMES[kind];
+      const name = isDeadDiscount(l) ? 'Dead miles discount'
+        : kind === 'rental' ? SAVED()?.lines(trip).find(q => q.id != null && q.id === l.id)?.item || LINE_NAMES.rental
+          : l.item || LINE_NAMES[kind];
       const note = split && !l.leg ? 'Whole trip' : kind === 'other' ? l.description || '' : '';
       let basis = '';
       if (kind === 'rental') {
@@ -1142,7 +1151,7 @@
             ? `route now ${miles(routeMiles)}` : null,
         ]) || 'Price typed';
       }
-      const unit = kind === 'rental' ? (qty === 1 ? 'bus' : 'buses')
+      const unit = kind === 'rental' ? vehicleWord(qty)
         : kind === 'second_driver' || kind === 'relief' ? (qty === 1 ? 'driver' : 'drivers') : null;
       const calc = calculated(l);
       const count = facts([cost === null ? 'No cost yet'
@@ -1570,7 +1579,7 @@
   const QUOTE_TERMS = [
     'Quotes are based on the itinerary provided. Prices are subject to change if the itinerary is updated.',
     'A fuel surcharge may be added if fuel prices rise between the quote date and the trip date.',
-    `A signed quote and a ${DEPOSIT_WORDS} deposit are required to reserve buses. School districts may provide a purchase order instead of the deposit.`,
+    `A signed quote and a ${DEPOSIT_WORDS} deposit are required to reserve vehicles. School districts may provide a purchase order instead of the deposit.`,
     ({ hotelQuoted }) => (hotelQuoted
       ? 'Escamilla Tour Buses provides the driver’s hotel room, as quoted above. The customer is not responsible for it.'
       : 'On overnight trips, the customer provides the driver’s hotel room, with two separate beds for two drivers (no sofa beds).'),
@@ -1578,7 +1587,7 @@
     'Customers pay parking fees and tolls where they apply. Damage caused by passengers is added to the invoice.',
     'Escamilla Tour Buses may stop or delay service when acts of God, accidents, bad weather or other conditions beyond its control make it unsafe to operate.',
     'Escamilla Tour Buses is not responsible for lost, stolen or damaged personal items during the service.',
-    'All buses are equipped with three-point seat belts.',
+    'All vehicles are equipped with three-point seat belts.',
   ];
 
   /* THE AGREEMENT'S POLICIES, as the office's Word form words them, but for
@@ -1594,23 +1603,23 @@
      quote's own term does. */
   const AGREEMENT_POLICIES = [
     { heading: 'Pricing Policy:', text: 'Quotes are based on the itinerary provided at the time. Prices are subject to change if itinerary is updated. Any changes to the itinerary resulting in additional mileage or affecting driver hours will result in price changes. A Fuel surcharge may be added to your final invoice at our discretion if fuel prices fluctuate between the quote date and trip date. The amount will be calculated based on the gallons of fuel used on the trip and the fuel price difference.' },
-    { heading: 'Trip Booking and Cancellation Policy:', text: `Escamilla Tour Buses will only reserve buses once signed Quote, Terms and Conditions form, and ${DEPOSIT_WORDS} deposit (or Purchase order for School Districts) are received. If these documents have not been submitted in a timely manner, we cannot guarantee bus availability.` },
+    { heading: 'Trip Booking and Cancellation Policy:', text: `Escamilla Tour Buses will only reserve vehicles once signed Quote, Terms and Conditions form, and ${DEPOSIT_WORDS} deposit (or Purchase order for School Districts) are received. If these documents have not been submitted in a timely manner, we cannot guarantee vehicle availability.` },
     { text: 'Cancellations one month prior to departure will incur a 20% cancellation fee. Cancellations 48 hours prior to departure will incur a 50% cancellation fee. Cancellations within 24 hours of departure, on the day of or during the trip will incur a 100% cancellation fee. All cancellations must be sent by email.' },
     { heading: 'Payment Policy:', text: () => `Invoices need to be paid in full at least a week prior to departure (Exception: School districts with issued Purchase Order). Payments or Purchase Orders must be mailed, hand delivered or emailed to the Escamilla Tour Buses office. Payments or other paperwork must NOT be handed to the driver. A credit card payment carries a ${window.SchedulerBilling.cardFeeWords} processing fee. If payment will be split between multiple parties, Escamilla Tour Buses must be notified when reaching out for the initial quote to ensure all parties are billed correctly. School Booster clubs must also pay their part prior to departure.` },
     { heading: 'Driver Lodging Policy:', text: ({ hotelQuoted }) => (hotelQuoted
-      ? 'Escamilla Tour Buses provides the hotel accommodations for its drivers on this trip, as shown on the quote. The customer is not responsible for the drivers’ hotel room. Bus drivers sleep in their own room separate from bus passengers.'
-      : 'Customers are responsible for providing reasonable hotel accommodations for drivers on overnight trips. Bus drivers must sleep in their own room separate from bus passengers. When there are two drivers, at minimum a single hotel room with two separate beds must be provided (Sofa beds are not acceptable).') },
-    { heading: 'NOTE:', warn: true, text: 'As per FMCSA regulations, our drivers can drive up to 10 hours and stay on duty for a total of 15hrs, which includes both driving and non-driving duties. Once either the 15 hours on duty or 10 hour driving limits are reached, the driver must have 8 consecutive hours of rest. For your safety, please do not interrupt the driver’s rest period via constant phone calls, etc. The driver cannot move the bus during the rest period.' },
-    { heading: 'Passenger Behavior Policy:', text: 'Passengers must always stay seated in the bus when in motion. Minors cannot board the bus without a supervising adult present. Passengers should avoid making excessive noise in the bus or distractions for the drivers. Microphone usage should be limited to trip coordinators or supervising adults. Foul language or inappropriate topics may result in microphone privileges being taken away.' },
-    { text: 'Alcohol and drug usage is forbidden on our buses. Drivers can refuse passengers from boarding if they are under the influence of drugs or alcohol.' },
+      ? 'Escamilla Tour Buses provides the hotel accommodations for its drivers on this trip, as shown on the quote. The customer is not responsible for the drivers’ hotel room. Drivers sleep in their own room separate from passengers.'
+      : 'Customers are responsible for providing reasonable hotel accommodations for drivers on overnight trips. Drivers must sleep in their own room separate from passengers. When there are two drivers, at minimum a single hotel room with two separate beds must be provided (Sofa beds are not acceptable).') },
+    { heading: 'NOTE:', warn: true, text: 'As per FMCSA regulations, our drivers can drive up to 10 hours and stay on duty for a total of 15hrs, which includes both driving and non-driving duties. Once either the 15 hours on duty or 10 hour driving limits are reached, the driver must have 8 consecutive hours of rest. For your safety, please do not interrupt the driver’s rest period via constant phone calls, etc. The driver cannot move the vehicle during the rest period.' },
+    { heading: 'Passenger Behavior Policy:', text: 'Passengers must always stay seated in the vehicle when in motion. Minors cannot board the vehicle without a supervising adult present. Passengers should avoid making excessive noise in the vehicle or distractions for the drivers. Microphone usage should be limited to trip coordinators or supervising adults. Foul language or inappropriate topics may result in microphone privileges being taken away.' },
+    { text: 'Alcohol and drug usage is forbidden in our vehicles. Drivers can refuse passengers from boarding if they are under the influence of drugs or alcohol.' },
     { text: 'The driver’s sleeping area must always be respected and is only to be used by our drivers. If there is a driver present in the sleeper, please do not disturb their rest. This is critical for your group’s safety!' },
-    { text: 'Damages to the bus interior caused by the chartering party will be billed separately. Examples: seat burns, stains, and rips, damaged monitors and electric plugs, and other equipment on the bus.' },
-    { heading: 'Bus Cleanliness Policy:', text: 'Please help keep our buses clean! We may assess a $250 fee for excessive amounts of trash left behind on the bus. To reduce the chances of spills, please only bring bottled drinks with caps on board. Avoid bringing sticky, gummy candies on board, as they are very difficult to clean.' },
-    { text: 'The restroom in the back of the bus is only to be used for emergencies. We strongly recommend avoiding #2 and keeping all bus restroom usage to a minimum to prevent unpleasant odors. Restroom breaks should be planned into your itinerary.' },
+    { text: 'Damages to the vehicle interior caused by the chartering party will be billed separately. Examples: seat burns, stains, and rips, damaged monitors and electric plugs, and other equipment in the vehicle.' },
+    { heading: 'Vehicle Cleanliness Policy:', text: 'Please help keep our vehicles clean! We may assess a $250 fee for excessive amounts of trash left behind in the vehicle. To reduce the chances of spills, please only bring bottled drinks with caps on board. Avoid bringing sticky, gummy candies on board, as they are very difficult to clean.' },
+    { text: 'The restroom in the back of the vehicle is only to be used for emergencies. We strongly recommend avoiding #2 and keeping all restroom usage to a minimum to prevent unpleasant odors. Restroom breaks should be planned into your itinerary.' },
     { heading: 'Other Company Policies:', text: 'Escamilla Tour Buses is not responsible for any lost, stolen or damaged items during provided service. Please double check that no personal belongings are left behind at the end of your trip.' },
-    { text: 'Our buses are equipped with power outlets, three-point seat belts, DVD player, microphone & Wi-Fi as a courtesy to our passengers. However, we cannot guarantee these functions will always be operational.' },
-    { text: 'Escamilla Tour Buses reserves the right to stop or delay service if any Act of God, accidents, bad weather, or other conditions beyond our control make it inadvisable or unsafe to operate the buses. While we strive for all trips to go smoothly and on time, sometimes unexpected delays can occur.' },
-    { text: 'All our buses are equipped with modern emissions reduction equipment, as mandated by federal regulations. This can cause unplanned 1 hour trip delays, as occasional stationary exhaust filter regenerations are necessary to keep the buses operational. We have no control over these systems; the pollution control computers decide when a regen must take place.' },
+    { text: 'Our vehicles are equipped with power outlets, three-point seat belts, DVD player, microphone & Wi-Fi as a courtesy to our passengers. However, we cannot guarantee these functions will always be operational.' },
+    { text: 'Escamilla Tour Buses reserves the right to stop or delay service if any Act of God, accidents, bad weather, or other conditions beyond our control make it inadvisable or unsafe to operate the vehicles. While we strive for all trips to go smoothly and on time, sometimes unexpected delays can occur.' },
+    { text: 'All our vehicles are equipped with modern emissions reduction equipment, as mandated by federal regulations. This can cause unplanned 1 hour trip delays, as occasional stationary exhaust filter regenerations are necessary to keep the vehicles operational. We have no control over these systems; the pollution control computers decide when a regen must take place.' },
   ];
 
   // Today, as the sheet's Date box writes it, 09/22/26. Built from the local
@@ -3963,7 +3972,7 @@
 
   /* BEFORE A PRINT, THE PAGE ASKS, by name, where the copy has a mark: Print
      Maria's envelope, over a quiet line of the trip it is for, San Antonio ·
-     Sat, Dec 12 · bus 470, with Print only and Print and mark printed. The
+     Sat, Dec 12 · Coach 470, with Print only and Print and mark printed. The
      print starts only on one of the two, the close button and Escape print
      nothing, and Print and mark printed
      writes the tick, with the time and whose it was, as the print starts; a
@@ -3982,7 +3991,7 @@
   const markAbout = document.getElementById('scheduler-print-mark-about');
   let asking = null;
   /* The question's quiet line: the trip's place, the leg's first day and the
-     copies' buses, each left out where it is not known. */
+     copies' vehicles by name, each left out where it is not known. */
   function aboutOf(copies) {
     const [copy] = copies;
     const place = String(copy?.trip?.destination || '').replace(/,?\s+TX\s*$/i, '');
@@ -3990,9 +3999,9 @@
     try { day = window.SchedulerWeek?.legByKey(copy.trip, copy.leg)?.starts || day; } catch { /* the trip's first day */ }
     const [y, m, d] = String(day || '').split('-').map(Number);
     const when = y ? new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : '';
-    const buses = [...new Set(copies.map(c => c?.assignment?.buses?.number).filter(n => n != null).map(String))];
-    // A number is a bus's, bus 470; a van's is its word already, Van.
-    const named = buses.length && buses.every(n => /^\d+$/.test(n)) ? `bus${buses.length > 1 ? 'es' : ''} ${buses.join(' and ')}` : buses.join(' and ');
+    const vehicles = [...new Map(copies.map(c => c?.assignment?.buses).filter(b => b?.number != null)
+      .map(b => [String(b.number), b])).values()];
+    const named = vehicles.map(vehicleName).join(' and ');
     return [place, when, named].filter(Boolean).join(' \u00B7 ');
   }
   const namesOf = rows => {
@@ -4312,8 +4321,11 @@
   async function tripBuses(tripId) {
     const client = window.Rux?.account?.client;
     if (!client) return { why: 'Not connected, so this trip could not be read.' };
-    const { data, error } = await client
-      .from('trips').select(TRIP_BUSES_QUERY).eq('id', tripId).maybeSingle();
+    // The office's word for a vehicle, which a form that cannot be opened says.
+    const [{ data, error }] = await Promise.all([
+      client.from('trips').select(TRIP_BUSES_QUERY).eq('id', tripId).maybeSingle(),
+      window.SchedulerVehicles?.read(client).catch(() => {}),
+    ]);
     if (error) return { why: `The schedule did not answer. ${error.message}` };
     if (!data) return { why: 'That trip is not on the schedule any more.' };
     const buses = (data.trip_assignments || [])
@@ -4411,7 +4423,7 @@
       } else if (found.why) need = found.why;
       else if (form.binds === 'trip+leg') href = `${tripHref}&leg=${encodeURIComponent(found.legs[0] || 'outbound')}`;
       else if (form.binds === 'trip') href = tripHref;
-      else if (!found.buses.length) need = 'No bus on this trip has a driver yet.';
+      else if (!found.buses.length) need = `No ${vehicleWord()} on this trip has a driver yet.`;
       else href = `print.html?form=${form.id}&assignment=${encodeURIComponent(found.buses[0].id)}&trip=${encodeURIComponent(trip)}&from=forms`;
 
       if (href) {
@@ -4677,7 +4689,7 @@
     const trip = assignmentId ? data?.trips : data;
     if (!trip) {
       return say('error', assignmentId
-        ? 'That bus is not on the schedule any more.'
+        ? `That ${vehicleWord()} is not on the schedule any more.`
         : 'That trip is not on the schedule any more.', '');
     }
 
@@ -4699,6 +4711,8 @@
     const other = formOf(form.office?.form);
     const [office] = await Promise.all([
       other ? officeCopies(client, other, trip.id) : null,
+      // The office's vehicle types and word, which name a vehicle and a rental.
+      window.SchedulerVehicles?.read(client).catch(() => {}),
       ...([form, other].some(f => f?.layouts?.some(l => l.trip))
         ? [readRouteTimes(client).catch(() => {}), readQuoteRules(client).catch(() => {})] : []),
     ]);
@@ -4729,8 +4743,8 @@
   async function showBusForm(form) {
     const assignmentId = params.get('assignment');
     if (!assignmentId) {
-      return say('info', `This ${form.name.toLowerCase()} needs a bus.`,
-        'Open it from a trip bar on the board, which is one bus on one leg.');
+      return say('info', `This ${form.name.toLowerCase()} needs a ${vehicleWord()}.`,
+        `Open it from a trip bar on the board, which is one ${vehicleWord()} on one leg.`);
     }
 
     const client = window.Rux?.account?.client;
@@ -4742,9 +4756,11 @@
     const [{ data, error }] = await Promise.all([
       client.from('trip_assignments').select(assignmentQuery(form)).eq('id', assignmentId).maybeSingle(),
       readRequirementNames(client).catch(() => {}),
+      // The office's vehicle types and word, which name the vehicle on the form.
+      window.SchedulerVehicles?.read(client).catch(() => {}),
     ]);
     if (error) return say('error', 'The schedule did not answer.', error.message);
-    if (!data?.trips) return say('error', 'That bus is not on the schedule any more.', '');
+    if (!data?.trips) return say('error', `That ${vehicleWord()} is not on the schedule any more.`, '');
 
     const subject = {
       trip: data.trips,
@@ -4755,11 +4771,11 @@
     const copies = form.copies(subject);
     // A bus a partner covers has its partner's driver, whom the office prints nothing personal for.
     if (!copies.length && data.partner_id) {
-      return say('info', `${data.partner?.name || 'A partner'} covers this bus.`,
+      return say('info', `${data.partner?.name || 'A partner'} covers this ${vehicleWord()}.`,
         `Its driver is the partner's own, so the office prints no ${form.name.toLowerCase()} for it. Its Route, headed with the partner, is on the trip's Forms.`);
     }
     if (!copies.length) {
-      return say('info', 'This bus has no driver yet.',
+      return say('info', `This ${vehicleWord()} has no driver yet.`,
         `Fill a seat on the trip's Assign tab, and the ${form.name.toLowerCase()} has someone to print for.`);
     }
     // What a form reads beyond the bus, such as the drivers' hours, before it is drawn.

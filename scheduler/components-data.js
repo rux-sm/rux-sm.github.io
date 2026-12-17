@@ -235,7 +235,7 @@
 
     const tripBar = {
       id: 'trip-bar', title: 'The trip bar',
-      intro: 'One bus on one leg of a trip: where, who booked it, their contact, the times, the newest update and the crew.',
+      intro: 'One vehicle on one leg of a trip: where, who booked it, their contact, the times, the newest update and the crew.',
       samples: [
         { name: 'Colours', note: 'Standard is blue, or red until the trip is confirmed; the office paints a trip one of three colours, or amber while it is a placeholder. A trip that is back gives its colour up and stands a layer above the board.', days: 3, rows: colours },
         { name: 'A placeholder', note: 'Amber, not a trip yet: no times, no empty seats and no alerts, with a driver someone named still shown.', days: 3,
@@ -245,14 +245,14 @@
           rows: [row('103', bar(trip({ trip_type: 'one_way', customer: 'Harbor Tours', destination: 'Galveston, TX', buses: [crewed('b103')] })))] },
         { name: 'Drop-off and pickup', note: 'A split trip: a drop-off arrow in a tag on the first leg, a pickup arrow on the second, whose arrows already say which leg each is.', days: 3,
           rows: [row('102', bar(split, { span: 1 }), bar(split, { leg: 'return', start: 2, span: 1 }))] },
-        { name: 'More than one bus', note: 'Each bus is a bar, in the Assign tab\'s order, the first the lead. The first bus down the board carries the trip\'s alerts, every other only its own; one still without a bus waits in the No bus row.', days: 3,
-          rows: [row('101', bar(three)), row('102', bar(three, { slot: 1 })), row('No bus', bar(three, { slot: 2, assign: null }))] },
-        { name: 'More than one route', note: 'A leg whose buses run separate routes: each bar\'s route name follows the customer\'s, and the customer gives way.', days: 3,
+        { name: 'More than one vehicle', note: 'Each vehicle is a bar, in the Assign tab\'s order, the first the lead. The first vehicle down the board carries the trip\'s alerts, every other only its own; one still without a vehicle waits in the No vehicle row.', days: 3,
+          rows: [row('101', bar(three)), row('102', bar(three, { slot: 1 })), row('No vehicle', bar(three, { slot: 2, assign: null }))] },
+        { name: 'More than one route', note: 'A leg whose vehicles run separate routes: each bar\'s route name follows the customer\'s, and the customer gives way.', days: 3,
           rows: [row('101', bar(schools, { span: 1 })), row('102', bar(schools, { slot: 1, span: 1 })), row('103', bar(schools, { slot: 2, span: 1 }))] },
         { name: 'Either side of the week', note: 'A trip from last week runs off the start and says the day it left, one into next week runs off the end and says the day it is back.', days: 3,
           rows: [row('105', bar(trip({ customer: 'Riverbend Seniors', destination: 'Laredo, TX', buses: [crewed('b105')] }), { fromPrev: true })),
             row('106', bar(trip({ customer: 'Coastal Youth Choir', destination: 'Dallas, TX', buses: [crewed('b106')] }), { start: 1, toNext: true }))] },
-        { name: 'Back at the yard', note: 'A trip whose bus is back gives its colour up and stands a layer above the board, keeps its regular update row, its drivers each behind a person in outline, and says how it closed where an alert tag would stand: Paid in green once it is paid in full, or the warning while a balance is owed with no PO, then the Incomplete button while close-out still asks anything, which opens Updates at the post-trip entry.', days: 3,
+        { name: 'Back at the yard', note: 'A trip whose vehicle is back gives its colour up and stands a layer above the board, keeps its regular update row, its drivers each behind a person in outline, and says how it closed where an alert tag would stand: Paid in green once it is paid in full, or the warning while a balance is owed with no PO, then the Incomplete button while close-out still asks anything, which opens Updates at the post-trip entry.', days: 3,
           rows: [row('102', bar(trip({ customer: 'Northside Band', start_date: day(-2), end_date: day(-1), depart: '07:00', back: '17:00', actual_miles: null,
             buses: [{ bus: 'b102', crew: [['d2', 'driver', 'pending-response', { pay: null }]] }] }))),
             row('103', bar(trip({ customer: 'Harbor Tours', start_date: day(-2), end_date: day(-1), depart: '07:00', back: '17:00', quoted_price: 1850, actual_miles: 412,
@@ -261,15 +261,15 @@
               trip_payments: [{ amount: 610, date: day(-9) }], buses: [{ bus: 'b104', backAt: [day(-1), '17:40'], crew: [['d6', 'driver', 'confirmed']] }] }))),
             row('105', bar(trip({ customer: 'Coastal Youth Choir', start_date: day(-2), end_date: day(-1), depart: '07:00', back: '17:00', quoted_price: 1850,
               trip_payments: [{ amount: 1850, date: day(-3) }], actual_miles: 388, invoice_number: '4108', buses: [{ bus: 'b105', spotAt: [day(-2), '06:52'], backAt: [day(-1), '16:52'], crew: [['d1', 'driver', 'confirmed']] }] })))] },
-        { name: 'Times', note: 'Departure and return, a whole hour without its :00 and one a or p for two times in the same half of the day; +1 for a bus back after midnight; a return not set left off, and a dimmed dash for a missing departure.', days: 3, rows: times },
+        { name: 'Times', note: 'Departure and return, a whole hour without its :00 and one a or p for two times in the same half of the day; +1 for a vehicle back after midnight; a return not set left off, and a dimmed dash for a missing departure.', days: 3, rows: times },
         { name: 'Update ages', note: "Age is neutral text before the newest update; the entire row opens Updates, including when none exist.", days: 3, rows: aged },
-        { name: 'A bus a partner covers', note: 'A partner\'s coach and driver in place of a bus of ours, in its partner\'s row, headed with the partner\'s name, between the fleet and No bus: the partner where the drivers go, its mark its answer. One not confirmed inside fourteen days of departure is an error, as an empty seat is, and so is a partner whose insurance runs out before the trip ends.', days: 3,
+        { name: 'A vehicle a partner covers', note: 'A partner\'s coach and driver in place of a vehicle of ours, in its partner\'s row, headed with the partner\'s name, between the fleet and No bus: the partner where the drivers go, its mark its answer. One not confirmed inside fourteen days of departure is an error, as an empty seat is, and so is a partner whose insurance runs out before the trip ends.', days: 3,
           rows: [row('101', bar(covered)), partnerRowOf('p1', bar(covered, { slot: 1 })), partnerRowOf('p2', bar(covered, { slot: 2 }))] },
-        { name: 'Needs a bus', note: 'A leg with no bus yet, in the No bus row.', days: 3,
-          rows: [row('No bus', bar(trip({ customer: 'Mesa Robotics Club', destination: 'Port Aransas, TX' }), { assign: null }))] },
-        { name: "A partner's answer and its trip back", note: 'Before the bus leaves a partner wears its answer in a badge on the building, a yellow clock until it confirms and a green check once it has; once the trip is back, the building in outline.', days: 3,
+        { name: 'Needs a vehicle', note: 'A leg with no vehicle yet, in the No vehicle row.', days: 3,
+          rows: [row('No vehicle', bar(trip({ customer: 'Mesa Robotics Club', destination: 'Port Aransas, TX' }), { assign: null }))] },
+        { name: "A partner's answer and its trip back", note: 'Before the vehicle leaves a partner wears its answer in a badge on the building, a yellow clock until it confirms and a green check once it has; once the trip is back, the building in outline.', days: 3,
           rows: [partnerRowOf('p1', bar(ahead)), partnerRowOf('p2', bar(ahead, { slot: 1 })), partnerRowOf('p1', bar(coveredBack))] },
-        { name: 'Customer drives', note: 'Our bus with the customer driving: no seat, and Customer drives where the crew goes.', days: 3,
+        { name: 'Customer drives', note: 'Our vehicle with the customer driving: no seat, and Customer drives where the crew goes.', days: 3,
           rows: [row('104', bar(trip({ customer: 'Mesa Robotics Club', destination: 'Corpus Christi, TX', buses: [{ bus: 'b104', selfDrive: true }] })))] },
         { name: 'Cancelled', note: 'The cancelled mark where the alert would stand, and the reason it was cancelled where the crew goes.', days: 3,
           rows: [row('105', bar(trip({ customer: 'Lakeview High School', cancelled_at: new Date(now - DAY).toISOString(),
@@ -286,7 +286,7 @@
     }))));
     const crew = {
       id: 'crew', title: 'The crew',
-      intro: "Each seat in role order, the mark before its name the driver's answer: a person in outline to assign, solid once assigned and not sent, then with a yellow clock awaiting response, a green check confirmed and a red cross declined. A relief's seat says so in a word after the name. Once the bus has left, the answers are spent: what Samsara has the driver doing, or a grey dash, while the trip runs and a person in outline once it is back.",
+      intro: "Each seat in role order, the mark before its name the driver's answer: a person in outline to assign, solid once assigned and not sent, then with a yellow clock awaiting response, a green check confirmed and a red cross declined. A relief's seat says so in a word after the name. Once the vehicle has left, the answers are spent: what Samsara has the driver doing, or a grey dash, while the trip runs and a person in outline once it is back.",
       samples: [
         { name: 'Each status', note: 'Each Carbon status has its own symbol; driver names retain their normal text.', days: 3, rows: statusRows },
         { name: 'Co-driver and relief', note: 'Every seat wears its answer before its name; a relief at either end says relief after it.', days: 3,
@@ -298,7 +298,7 @@
         { name: 'A crew that does not fit', note: 'Every name gives way in an ellipsis, so each seat and its mark still show.', days: 3,
           rows: [row('105', bar(trip({ customer: 'Riverbend Seniors', start_date: day(1), end_date: day(1), back: '17:00', buses: [{ bus: 'b105',
             crew: [['d7', 'driver', 'confirmed'], ['d8', 'co-driver', 'pending-response'], ['d6', 'relief-end', 'confirmed']] }] }), { span: 1 }))] },
-        { name: 'Under way', note: 'The bus has left the yard: the answers are spent, so each driver is a grey dash until Samsara says what they are doing, one who had declined too.', days: 3,
+        { name: 'Under way', note: 'The vehicle has left the yard: the answers are spent, so each driver is a grey dash until Samsara says what they are doing, one who had declined too.', days: 3,
           rows: [row('106', bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', buses: [{ bus: 'b106',
             crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'declined'], ['d3', 'relief-end', 'confirmed']] }] })))] },
       ],
@@ -314,7 +314,7 @@
       { busesById, driversById, nameOf: window.SchedulerLegFacts.requirementLabel }) ?? null;
     const alerts = {
       id: 'alerts', title: 'Alerts',
-      intro: "A problem puts the alert at the destination row's end, its icon and how many problems the trip has: red once a bus does not fit or a due seat is empty, amber for more passengers than seats, a driver who said no or must be told, and a partial PO. A missing itinerary or trip contact is amber once the trip is close, and before that, on a bar with no problem, a dashed circle and how many. Other paperwork, a hotel or an HOS form, marks nothing on the bar; the card lists it.",
+      intro: "A problem puts the alert at the destination row's end, its icon and how many problems the trip has: red once a vehicle does not fit or a due seat is empty, amber for more passengers than seats, a driver who said no or must be told, and a partial PO. A missing itinerary or trip contact is amber once the trip is close, and before that, on a bar with no problem, a dashed circle and how many. Other paperwork, a hotel or an HOS form, marks nothing on the bar; the card lists it.",
       samples: [
         { name: 'A hotel to book', note: 'A need that is a job, not equipment.', days: 3,
           rows: [row('101', bar(trip({ customer: 'Coastal Youth Choir', trip_reqs: { hotel: true }, buses: [crewed('b101')] })))] },
@@ -327,9 +327,9 @@
         { name: 'A driver to tell', note: 'The leg changed since they said yes.', days: 3, rows: [row('105', bar(told))] },
         { name: 'Hours of service', note: "A part-time driver's form not printed yet.", days: 3,
           rows: [row('106', bar(trip({ customer: 'Riverbend Seniors', buses: [{ bus: 'b106', crew: [['d5', 'driver', 'confirmed', { hos_form_printed: false }]] }] })))] },
-        { name: 'The wrong type of bus', note: 'A mistake on the board, so red.', days: 3,
+        { name: 'The wrong type of vehicle', note: 'A mistake on the board, so red.', days: 3,
           rows: [row('104', bar(trip({ customer: 'Lakeview High School', buses: [{ ...crewed('b104'), type: 'Coach' }] })))] },
-        { name: 'A bus short of a need', note: 'The trip asks for a sleeper this bus lacks.', days: 3,
+        { name: 'A vehicle short of a need', note: 'The trip asks for a sleeper this vehicle lacks.', days: 3,
           rows: [row('102', bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', buses: [{ ...crewed('b102'), needs: { sleeper: true } }] })))] },
         { name: 'Both', note: 'A trip with a mistake and a job shows red for the mistake; the card lists both.', days: 3,
           rows: [row('103', bar(trip({ customer: 'Harbor Tours', trip_contacts: [], buses: [{ ...crewed('b103'), needs: { sleeper: true } }] })))] },
@@ -346,10 +346,10 @@
       id: 'handled', title: 'Selected and moved',
       intro: 'What a bar wears while someone works with it.',
       samples: [
-        { name: 'Selected', note: "Pressed, with the trip's other buses lifted beside it.", days: 3,
+        { name: 'Selected', note: "Pressed, with the trip's other vehicles lifted beside it.", days: 3,
           rows: [row('101', bar(pair, { state: { pressed: true } })), row('102', bar(pair, { slot: 1, state: { classes: ['scheduler-bar--same-trip'] } }))] },
         { name: 'Card open', note: 'The trip whose card is showing.', days: 3, rows: [row('101', used('Coastal Youth Choir', { pressed: true, classes: ['scheduler-bar--open'] }))] },
-        { name: 'Lifted', note: 'Held, ready to move to another bus.', days: 3, rows: [row('101', used('Harbor Tours', { classes: ['scheduler-bar--pressed'] }))] },
+        { name: 'Lifted', note: 'Held, ready to move to another vehicle.', days: 3, rows: [row('101', used('Harbor Tours', { classes: ['scheduler-bar--pressed'] }))] },
         { name: 'Left behind', note: 'Where a bar being dragged came from.', days: 3, rows: [row('101', used('Mesa Robotics Club', { classes: ['scheduler-bar--dragging'] }))] },
         { name: 'Saving', note: 'Moved, and the database has not answered yet.', days: 3, rows: [row('102', used('Riverbend Seniors', { saving: true }, 'b102'))] },
         { name: 'Saved', note: 'A ring that grows and fades once the move is kept.', days: 3, replay: true,
@@ -401,7 +401,7 @@
     const one = (name, note, b, more = {}) => ({ name, note, days: 3, rows: [row('101', b)], ...more });
     const road = {
       id: 'road', title: 'Out on the road',
-      intro: 'While its bus is out, a bar lights from Samsara: its times and its warnings, each driver behind what Samsara has them doing, the one at the wheel first. What the bus is doing is the bus column\'s, and each driver\'s hours the driver rail\'s. Motion above sets how much it moves.',
+      intro: 'While its vehicle is out, a bar lights from Samsara: its times and its warnings, each driver behind what Samsara has them doing, the one at the wheel first. What the vehicle is doing is the vehicle column\'s, and each driver\'s hours the driver rail\'s. Motion above sets how much it moves.',
       samples: [
         one('At highway speed', 'The speed, and a green bar lit for every 16 mph, rising like a phone\'s signal.', live('Lakeview High School')),
         one('One day wide', 'The narrowest a bar gets: the rows are laid out for it.', live('Northside Band', { span: 1 })),
@@ -412,34 +412,34 @@
         one('Late back to the yard', 'Heading for the yard and due there more than ten minutes after the plan: when it is now expected, in amber, in place of the planned return.', live('Harbor Tours', {
           span: 1, back: now + 20 * MIN, next: (() => { const stops = liveStops(); return { stops, where: { reached: 1, at: false, next: 2 }, stop: stops[2], at: false, arrival: now + 65 * MIN, late: 0 }; })() })),
         one('Past its return', 'Still out after the planned return: the track full, and the return time in amber.', live('Mesa Robotics Club', { span: 1, yardOut: now - 9 * HOUR, back: now - 45 * MIN })),
-        one('On its second day', 'A trip longer than a day stands its rows in today\'s column while the bus is out, and on its first day before and after.', live('Coastal Youth Choir', { span: 3, day: 1 })),
+        one('On its second day', 'A trip longer than a day stands its rows in today\'s column while the vehicle is out, and on its first day before and after.', live('Coastal Youth Choir', { span: 3, day: 1 })),
         one('At a crawl', 'No bar lit yet.', live('Northside Band', { bus: { mph: 6, place: 'Downtown San Antonio' } })),
-        one('Idling', 'The bus column says Idle and how long; the bar\'s bus icon says it on its tooltip.', live('Coastal Youth Choir', { bus: { engine: 'idle', mph: 0, engine_at: new Date(now - 16 * MIN).toISOString() }, next: atStop() })),
+        one('Idling', 'The vehicle column says Idle and how long; the bar\'s vehicle icon says it on its tooltip.', live('Coastal Youth Choir', { bus: { engine: 'idle', mph: 0, engine_at: new Date(now - 16 * MIN).toISOString() }, next: atStop() })),
         one('Resting', 'Neither driver at the wheel; their rest is their tile\'s in the driver rail.', live('Riverbend Seniors', {
           bus: { engine: 'idle', mph: 0, engine_at: new Date(now - 40 * MIN).toISOString(), drivers: [driver('d1', { duty: 'sleeper', wheel: false, left_ms: 2 * HOUR }), driver('d2', { duty: 'on', wheel: false })] },
           crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'confirmed']], next: atStop() })),
-        one('Idling a long time', 'Past 30 minutes the bus column\'s Idle turns amber; the bus icon\'s tooltip gives the idle duration.', live('Mesa Robotics Club', { bus: { engine: 'idle', mph: 0, engine_at: new Date(now - 45 * MIN).toISOString() }, next: atStop() })),
-        one('Engine off', 'The bus column says Off and how long; the bus icon\'s tooltip says Engine off.', live('Harbor Tours', { bus: { engine: 'off', mph: 0, engine_at: new Date(now - 70 * MIN).toISOString(), drivers: [driver('d1', { duty: 'off', wheel: false })] }, next: atStop() })),
-        one('Stopped', 'Engine on with a fresh zero-speed reading: the bus icon\'s tooltip says Engine on.', live('Harbor Tours', { bus: { engine: 'on', mph: 0 }, next: atStop() })),
-        one('Running without a speed reading', 'Engine on without a speed reading: the bus icon\'s tooltip says Engine on.', live('Riverbend Seniors', { bus: { engine: 'on', mph: null } })),
+        one('Idling a long time', 'Past 30 minutes the vehicle column\'s Idle turns amber; the vehicle icon\'s tooltip gives the idle duration.', live('Mesa Robotics Club', { bus: { engine: 'idle', mph: 0, engine_at: new Date(now - 45 * MIN).toISOString() }, next: atStop() })),
+        one('Engine off', 'The vehicle column says Off and how long; the vehicle icon\'s tooltip says Engine off.', live('Harbor Tours', { bus: { engine: 'off', mph: 0, engine_at: new Date(now - 70 * MIN).toISOString(), drivers: [driver('d1', { duty: 'off', wheel: false })] }, next: atStop() })),
+        one('Stopped', 'Engine on with a fresh zero-speed reading: the vehicle icon\'s tooltip says Engine on.', live('Harbor Tours', { bus: { engine: 'on', mph: 0 }, next: atStop() })),
+        one('Running without a speed reading', 'Engine on without a speed reading: the vehicle icon\'s tooltip says Engine on.', live('Riverbend Seniors', { bus: { engine: 'on', mph: null } })),
         one('No signal', 'Samsara has not heard from the bus: a grey dash, and No signal in place of the times.', live('Mesa Robotics Club', { bus: { engine: null, mph: null, heading: null, fuel: null, seen: new Date(now - 25 * MIN).toISOString(), drivers: [] } })),
         one('Starting', 'Coming on the road, the bar shudders while its engine cranks, once a page load, at Full motion.', live('Lakeview High School'), { replay: true }),
         one('Not rolling', 'Red: the engine still off at the yard from ten minutes before yard-out. A red warning\'s badge blinks for its first minute.', live('Northside Band', {
           yardOut: now + 5 * MIN, bus: { engine: 'off', mph: 0, engine_at: new Date(now - 70 * MIN).toISOString(), lat: yard[0], lng: yard[1], drivers: [] },
           next: { stops: liveStops(), where: { reached: -1, at: false, next: 0 }, stop: liveStops()[0], at: false, arrival: null, late: 0 } }), { replay: true }),
-        one('Wrong bus', 'Red: a driver the bar names is logged into another bus, marked in the crew with that bus.', live('Coastal Youth Choir', {
+        one('Wrong vehicle', 'Red: a driver the bar names is logged into another vehicle, marked in the crew with that vehicle.', live('Coastal Youth Choir', {
           crew: [['d2', 'driver', 'confirmed']], bus: { drivers: [] }, others: [{ bus_id: 'b119', drivers: [driver('d2')] }] })),
-        one('Co-driver in another bus they ride', 'A co-driver who moves between the trip\'s buses, in one of the others: that bus in the row\'s ink, and no warning.', live('Coastal Youth Choir', {
+        one('Co-driver in another vehicle they ride', 'A co-driver who moves between the trip\'s vehicles, in one of the others: that vehicle in the row\'s ink, and no warning.', live('Coastal Youth Choir', {
           crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'confirmed']], bus: { drivers: [driver('d1')] },
           others: [{ bus_id: 'b119', drivers: [driver('d2', { wheel: false, duty: 'on' })] }], buses: new Map([['d2', ['b119']]]) })),
-        one('Late to spot', 'Amber: the pickup is next and the bus will reach it after its spot.', live('Riverbend Seniors', {
+        one('Late to spot', 'Amber: the pickup is next and the vehicle will reach it after its spot.', live('Riverbend Seniors', {
           next: (() => { const stops = liveStops(); stops[0].due = now + 6 * MIN; return { stops, where: { reached: -1, at: false, next: 0 }, stop: stops[0], at: false, arrival: now + 25 * MIN, late: 19 }; })() })),
-        one('Short on hours', 'Amber: the hours left in the bus fall short of the drive before the next rest; the driver\'s tile says their hours in amber.', live('Harbor Tours', {
+        one('Short on hours', 'Amber: the hours left in the vehicle fall short of the drive before the next rest; the driver\'s tile says their hours in amber.', live('Harbor Tours', {
           crew: [['d3', 'driver', 'confirmed']], bus: { drivers: [driver('d3', { left_ms: 50 * MIN })] }, drives: [{}, { min: 270 }, { min: 300 }] })),
         one('Low fuel', 'Under a quarter of a tank, the tank amber.', live('Northside Band', { bus: { fuel: 18 } })),
         one('Engine warning lamp', 'Said only on the tooltip and the live card, since a warning lamp can stay lit for days.', live('Coastal Youth Choir', { bus: { fault: 'check', faults: ['Check engine lamp'] } })),
         one('Stop lamp', 'Red: the engine\'s stop lamp is a warning, its codes on the tooltip.', live('Riverbend Seniors', { bus: { fault: 'stop', faults: ['Coolant temperature high'], mph: 0, engine: 'idle' }, next: atStop() }), { replay: true }),
-        one('In the bus, not yet confirmed', 'Samsara has the driver in the bus, and near yard-out the board saves them Confirmed by Samsara; once it has left the bar names them alone.', live('Northside Band', {
+        one('In the vehicle, not yet confirmed', 'Samsara has the driver in the vehicle, and near yard-out the board saves them Confirmed by Samsara; once it has left the bar names them alone.', live('Northside Band', {
           crew: [['d1', 'driver', 'pending-response']] })),
         one('Someone else at the wheel', 'A driver the bar does not name joins the drivers row, saying in red that they are not on the trip.', live('Harbor Tours', { bus: { drivers: [driver('d9', { name: 'Omar Diaz', left_ms: 6 * HOUR })] } })),
       ],
@@ -486,12 +486,12 @@
       stop: longStops[5], at: false, arrival: now + 34 * MIN, late: 4 };
     const tips = {
       id: 'tips', title: "The trip's tips",
-      intro: 'What a press on a bar opens over the board: Alerts from the alert tag, Updates from the update row, a driver\'s tip from their seat and the route from the times, and for a bus out the live card. On a phone the trip opens in the half sheet instead.',
+      intro: 'What a press on a bar opens over the board: Alerts from the alert tag, Updates from the update row, a driver\'s tip from their seat and the route from the times, and for a vehicle out the live card. On a phone the trip opens in the half sheet instead.',
       samples: [
         tipOf('Alerts', 'Each alert its icon and its words, a link to where it is put right: a mistake in red, an alert in amber, a need dashed.',
           bar(trip({ customer: 'Harbor Tours', trip_contacts: [], buses: [{ ...crewed('b103'), needs: { sleeper: true } }] })), { kind: 'card', section: 'needs' }),
         tipOf('No alerts', 'A trip with nothing to put right.', bar(trip({ customer: 'Lakeview High School', buses: [crewed('b101')] })), { kind: 'card', section: 'needs' }),
-        tipOf('Alerts on the road', 'A bus out\'s warnings lead the Alerts its badge opens, each in its sentence.', live('Riverbend Seniors', {
+        tipOf('Alerts on the road', 'A vehicle out\'s warnings lead the Alerts its badge opens, each in its sentence.', live('Riverbend Seniors', {
           next: (() => { const stops = liveStops(); stops[0].due = now + 6 * MIN; return { stops, where: { reached: -1, at: false, next: 0 }, stop: stops[0], at: false, arrival: now + 25 * MIN, late: 19 }; })() }),
           { kind: 'card', section: 'needs' }),
         tipOf('Updates', 'Each update its words over who wrote it and how long ago, newest first, then Add update.', bar(quiet), { kind: 'card', section: 'updates' }),
@@ -503,19 +503,19 @@
           { kind: 'card', section: 'updates', editor: { editing: { id: said[0].id, mode: 'edit', draft: null } } }),
         tipOf('Deleting an update', 'Delete asks first.', bar(quiet), { kind: 'card', section: 'updates', editor: { editing: { id: said[0].id, mode: 'delete' } } }),
         tipOf('Close-out', 'A trip that is back, from its close-out icon: what it came to, and each thing close-out still asks, a link as an alert\'s words are.', bar(shut), { kind: 'card', section: 'close' }),
-        tipOf("A partner's bus on the phone", 'The half sheet names the partner with its answer\'s mark, its coach, its driver and the partner, each phone a press that calls.',
+        tipOf("A partner's vehicle on the phone", 'The half sheet names the partner with its answer\'s mark, its coach, its driver and the partner, each phone a press that calls.',
           bar(covered, { slot: 1 }), { kind: 'sheet' }),
         tipOf('The route', 'The yard out, the pickup, each stop and the yard back, planned in grey beside what happened; the pickup alone says on time, or how late in red.', bar(routed), { kind: 'route', section: 'route:' }),
-        tipOf('The route on the road', 'A stop reached, a check and when the bus got there by Samsara\'s path, and the next one\'s estimate after the bus.', onRoute, { kind: 'route', section: 'route:' }),
+        tipOf('The route on the road', 'A stop reached, a check and when the vehicle got there by Samsara\'s path, and the next one\'s estimate after the vehicle.', onRoute, { kind: 'route', section: 'route:' }),
         tipOf('A long route', 'Five rows of a longer route, from the yard out, and Full route with the count of stops, which opens the editor\'s Route tab.',
           bar(longTrip), { kind: 'route', section: 'route:' }),
-        tipOf('A long route on the road', 'For a bus out, the five rows from the last stop it reached, so where it has been and where it goes next both show.',
+        tipOf('A long route on the road', 'For a vehicle out, the five rows from the last stop it reached, so where it has been and where it goes next both show.',
           longOut, { kind: 'route', section: 'route:' }),
-        tipOf('The live card', 'A bus out: its warnings, the map of the leg, the stops still to come, each driver\'s clocks and an engine lamp that is on.',
+        tipOf('The live card', 'A vehicle out: its warnings, the map of the leg, the stops still to come, each driver\'s clocks and an engine lamp that is on.',
           live('Coastal Youth Choir', { bus: { fault: 'check', faults: ['Check engine lamp'], drivers: [driver('d1', { drive_ms: 6 * HOUR, shift_ms: 9 * HOUR, cycle_ms: 40 * HOUR })] } }), { kind: 'live' }),
-        tipOf('The half sheet', 'On a phone: the trip over its customer and times, what is happening now, its bus and drivers and three large buttons; pulled up, the rest.',
+        tipOf('The half sheet', 'On a phone: the trip over its customer and times, what is happening now, its vehicle and drivers and three large buttons; pulled up, the rest.',
           bar(quiet), { kind: 'sheet' }),
-        tipOf('The half sheet on the road', 'A bus out says how it is doing, and its live card leads the rest.', live('Northside Band'), { kind: 'sheet' }),
+        tipOf('The half sheet on the road', 'A vehicle out says how it is doing, and its live card leads the rest.', live('Northside Band'), { kind: 'sheet' }),
       ],
     };
 
@@ -523,10 +523,10 @@
     const sample = (section, name) => section.samples.find(s => s.name === name);
     const icons = {
       id: 'icons', title: 'Icons and pills',
-      intro: 'The bus icon, assignment statuses, a relief and alerts, each on a real sample bar; statuses and alerts share Design’s semantic status colours. Hover a mark for its meaning. Equipment needs belong to the trip card; the bar counts problems in its alert tag.',
+      intro: 'The vehicle icon, assignment statuses, a relief and alerts, each on a real sample bar; statuses and alerts share Design’s semantic status colours. Hover a mark for its meaning. Equipment needs belong to the trip card; the bar counts problems in its alert tag.',
       samples: [
         sample(tripBar, 'One way'), sample(tripBar, 'Drop-off and pickup'),
-        sample(tripBar, 'More than one bus'), sample(tripBar, 'More than one route'), sample(tripBar, 'A bus a partner covers'), sample(tripBar, 'Back at the yard'),
+        sample(tripBar, 'More than one vehicle'), sample(tripBar, 'More than one route'), sample(tripBar, 'A vehicle a partner covers'), sample(tripBar, 'Back at the yard'),
         ...window.SchedulerLegFacts.DRIVER_STATUSES.map(({ label }) => ({
           name: `${label} icon`, note: `The driver's ${label.toLowerCase()} status mark.`, days: 3,
           rows: [statusRows.find(r => r.bars[0].trip.customer === label)],
@@ -537,10 +537,10 @@
         })),
         sample(crew, 'Empty seats'), sample(crew, 'A crew that does not fit'),
         { ...sample(alerts, 'No one to call on the day'), name: 'Amber warning and count' },
-        { ...sample(alerts, 'The wrong type of bus'), name: 'Red error and count' },
+        { ...sample(alerts, 'The wrong type of vehicle'), name: 'Red error and count' },
         ...['At highway speed', 'Idling', 'Engine off', 'Stopped', 'No signal'].map(name => sample(road, name)),
         sample(crew, 'Under way'),
-        sample(road, 'Wrong bus'), sample(road, 'Low fuel'), sample(road, 'Short on hours'),
+        sample(road, 'Wrong vehicle'), sample(road, 'Low fuel'), sample(road, 'Short on hours'),
         sample(road, 'Two drivers'),
       ],
     };
@@ -550,13 +550,13 @@
     const tile = (bus, live, ...bars) => ({ head: busesById.get(bus).number, bus, live, bars });
     const tileLive = o => ({ engine: 'off', engine_at: new Date(now - 6 * HOUR).toISOString(), fuel: 80, def: 60, fault: null, faults: [], ...o });
     const busTile = {
-      id: 'bus-tile', title: 'The bus tile',
-      intro: 'A bus tile aligns with its trip bar. The number and alert share the first line, the state stands centred under it, boxed while the engine runs, and the fuel stands on the last line behind its pump.',
+      id: 'bus-tile', title: 'The vehicle tile',
+      intro: 'A vehicle tile aligns with its trip bar. The number and alert share the first line, the state stands centred under it, boxed while the engine runs, and the fuel stands on the last line behind its pump.',
       samples: [
         { name: 'Moving', note: 'The speed in green in its box, and the fuel in quarters on line 6.', days: 3, tiles: true,
           rows: [tile('b101', tileLive({ engine: 'on', engine_at: new Date(now - 2 * HOUR).toISOString(), mph: 57, fuel: 78 }),
             bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', buses: [crewed('b101')] })))] },
-        { name: 'A low DEF', note: 'Idling past 30 minutes in amber, a low tank in orange, and a low DEF the bus\'s amber mark, its percent in the tip.', days: 3, tiles: true,
+        { name: 'A low DEF', note: 'Idling past 30 minutes in amber, a low tank in orange, and a low DEF the vehicle\'s amber mark, its percent in the tip.', days: 3, tiles: true,
           rows: [tile('b106', tileLive({ engine: 'idle', engine_at: new Date(now - 34 * MIN).toISOString(), fuel: 22, def: 9 }),
             bar(trip({ customer: 'Riverbend Seniors', destination: 'Laredo, TX', buses: [crewed('b106')] })))] },
         { name: 'No signal', note: 'The last reported fuel stays on its gauge, the age stands under No signal, and the inspection alert stays red.', days: 3, tiles: true,
@@ -565,10 +565,10 @@
             bar(trip({ customer: 'Harbor Tours', destination: 'Galveston, TX', buses: [crewed('b103')] })))] },
         { name: 'A long number', note: 'Cut short with an ellipsis on line 1, the whole of it in the tip and title.', days: 3, tiles: true,
           rows: [tile('b120', tileLive({ fuel: 100 }), bar(trip({ customer: 'Northside Band', destination: 'Austin, TX', buses: [crewed('b120')] })))] },
-        { name: 'An inspection date only', note: 'A bus Samsara does not answer for holds its inspection in the readings\' place, amber within 45 days.', days: 3, tiles: true,
+        { name: 'An inspection date only', note: 'A vehicle Samsara does not answer for holds its inspection in the readings\' place, amber within 45 days.', days: 3, tiles: true,
           rows: [tile('b121', null, bar(trip({ customer: 'Mesa Robotics Club', destination: 'Houston, TX', buses: [crewed('b121')] })))] },
-        { name: 'A partner\'s bus and No bus', note: 'Each has the bus tile\'s card: a partner\'s name over its mark, and No bus over how many buses still want one.', days: 3, tiles: true,
-          rows: [partnerRowOf('p1', bar(covered, { slot: 1 })), row('No bus', bar(trip({ customer: 'Mesa Robotics Club', destination: 'Port Aransas, TX' }), { assign: null }))] },
+        { name: 'A partner\'s vehicle and No vehicle', note: 'Each has the vehicle tile\'s card: a partner\'s name over its mark, and No vehicle over how many vehicles still want one.', days: 3, tiles: true,
+          rows: [partnerRowOf('p1', bar(covered, { slot: 1 })), row('No vehicle', bar(trip({ customer: 'Mesa Robotics Club', destination: 'Port Aransas, TX' }), { assign: null }))] },
         { name: 'Stacked trips', note: 'Two trips on one day make a 272px row, 8px between the bars, and the tile keeps to the first trip\'s lines.', days: 3, tiles: true,
           rows: [tile('b105', tileLive({}), bar(trip({ customer: 'Riverbend Seniors', destination: 'San Antonio, TX', buses: [crewed('b105')] }), { span: 2 }),
             bar(trip({ customer: 'Lakeview High School', destination: 'Corpus Christi, TX', buses: [crewed('b105')] }), { start: 1, span: 2 }))] },

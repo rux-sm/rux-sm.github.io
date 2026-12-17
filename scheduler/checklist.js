@@ -43,6 +43,8 @@
   // A requirement the trip carries, from its tags, or the old column before it had them.
   const wants = (trip, id) => trip.trip_reqs?.[id] === true;
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  // The office's word for a vehicle, `n` of them, read when it is said.
+  const vehicleWord = n => window.SchedulerVehicles?.word(n) ?? (Number(n) === 1 ? 'vehicle' : 'vehicles');
 
   /* One leg's items. `facts` is the board's reading of the leg's buses:
      { busesNeeded, busesAssigned, busesShort, seatsOpen, seats, unconfirmed,
@@ -71,10 +73,11 @@
 
     const needed = facts.busesNeeded ?? 1;
     const assigned = facts.busesAssigned ?? 0;
-    add('Assign', 'buses', 'Every bus assigned', assigned >= needed, TABS.buses,
+    add('Assign', 'buses', `Every ${vehicleWord(1)} assigned`, assigned >= needed, TABS.buses,
       assigned >= needed ? null : `${assigned} of ${needed}`);
     if (facts.busesShort) {
-      add('Assign', 'fit', 'Every bus fits the trip', false, TABS.buses, `${plural(facts.busesShort, 'bus falls', 'buses fall')} short`);
+      add('Assign', 'fit', `Every ${vehicleWord(1)} fits the trip`, false, TABS.buses,
+        `${plural(facts.busesShort, `${vehicleWord(1)} falls`, `${vehicleWord(2)} fall`)} short`);
     }
     // What stands in the way, as clashes.js says it, where the page read it.
     if (facts.clashes?.length) add('Assign', 'clashes', 'No clashes', false, TABS.buses, facts.clashes.join(' · '));
@@ -127,7 +130,7 @@
     // A card is a bus's, its number typed on the first driver's envelope.
     if (wants(trip, 'fuelCard')) {
       add('Extras', 'fuel-card', 'Fuel card assigned', !facts.fuelCardsLeft, TABS.forms,
-        facts.fuelCardsLeft ? `${plural(facts.fuelCardsLeft, 'bus', 'buses')} without a card` : null);
+        facts.fuelCardsLeft ? `${plural(facts.fuelCardsLeft, vehicleWord(1), vehicleWord(2))} without a card` : null);
     }
     return items;
   }

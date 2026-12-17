@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Follow your bus — Scheduler</title>
+<title>Follow your vehicle — Scheduler</title>
 <script src="/funnel.js"></script>
 <style>html:not([data-rux-unlocked]){visibility:hidden}</style>
 <link rel="icon" href="../brand/favicon.svg" type="image/svg+xml">
@@ -23,8 +23,8 @@
 <body>
 <!-- A customer's tracking link, which opens without a log-in: track.js asks
      where the trip of the token in the address stands. While a leg is out
-     the page goes on to Samsara's map of its bus, or lists the buses where
-     there is more than one; otherwise it says when the map starts or that
+     the page goes on to Samsara's map of its vehicle, or lists the vehicles
+     where there is more than one; otherwise it says when the map starts or that
      the trip has ended, laid out as Design's error state: what happened,
      then what to do. It names no driver, customer or stop. -->
 
@@ -36,7 +36,15 @@
      m- path data: Material Symbols, Copyright Google LLC.
      Both licensed under the Apache License, Version 2.0. r- is drawn here.
      The sprite wrapper and the symbol naming are Design. See NOTICE. -->
+<symbol id="i-bus" viewBox="0 0 32 32"><path d="M27 11H29V15H27z" style="fill:var(--rux-icon-path-1)"/><path d="M3 11H5V15H3z" style="fill:var(--rux-icon-path-2)"/><path d="M20 20H22V22H20z"/><path d="M10 20H12V22H10z"/><path d="M21,4H11A5.0059,5.0059,0,0,0,6,9V23a2.0023,2.0023,0,0,0,2,2v3h2V25H22v3h2V25a2.0027,2.0027,0,0,0,2-2V9A5.0059,5.0059,0,0,0,21,4Zm3,6,.0009,6H8V10ZM11,6H21a2.995,2.995,0,0,1,2.8157,2H8.1843A2.995,2.995,0,0,1,11,6ZM8,23V18H24.0012l.0008,5Z"/></symbol>
+<symbol id="i-car" viewBox="0 0 32 32"><path d="M29.3379,15.9336l-7.7324-2.7783L18.374,9.0967A2.99,2.99,0,0,0,16.0537,8H8.0576a2.9982,2.9982,0,0,0-2.48,1.3115L2.8662,13.2949A4.9884,4.9884,0,0,0,2,16.1074V24a1,1,0,0,0,1,1H5.1421a3.9806,3.9806,0,0,0,7.7158,0h6.2842a3.9806,3.9806,0,0,0,7.7158,0H29a1,1,0,0,0,1-1V16.875A1,1,0,0,0,29.3379,15.9336ZM9,26a2,2,0,1,1,2-2A2.0027,2.0027,0,0,1,9,26Zm14,0a2,2,0,1,1,2-2A2.0025,2.0025,0,0,1,23,26Zm5-3H26.8579a3.9806,3.9806,0,0,0-7.7158,0H12.8579a3.9806,3.9806,0,0,0-7.7158,0H4V16.1074A2.9977,2.9977,0,0,1,4.52,14.4189l2.711-3.9814A.9992.9992,0,0,1,8.0576,10h7.9961a.9928.9928,0,0,1,.7647.3545l3.3994,4.2685a1.0007,1.0007,0,0,0,.4443.3184L28,17.5781Z" style="fill:var(--rux-icon-path-1)"/></symbol>
+<symbol id="i-car--front" viewBox="0 0 32 32"><path d="M13 19H19V21H13z" style="fill:var(--rux-icon-path-1)"/><path d="M25.4409,14,24.1687,9.45A2.009,2.009,0,0,0,22.2456,8H9.7544A2.0089,2.0089,0,0,0,7.8313,9.4507L6.5315,14H4v2H6v7a2.0025,2.0025,0,0,0,2,2v3h2V25H22v3h2V25a2.0025,2.0025,0,0,0,2-2V16h2V14ZM9.7544,10H22.2458l1.4285,5H8.3257ZM24,21v2H8V21h2V19H8V17H24v2H22v2Z" style="fill:var(--rux-icon-path-2)"/></symbol>
+<symbol id="i-delivery-truck" viewBox="0 0 32 32"><path d="M29.92,16.61l-3-7A1,1,0,0,0,26,9H23V7a1,1,0,0,0-1-1H3A1,1,0,0,0,2,7V24a1,1,0,0,0,1,1H5.14a4,4,0,0,0,7.72,0h6.28a4,4,0,0,0,7.72,0H29a1,1,0,0,0,1-1V17A1,1,0,0,0,29.92,16.61ZM23,11h2.34l2.14,5H23ZM9,26a2,2,0,1,1,2-2A2,2,0,0,1,9,26Zm10.14-3H12.86a4,4,0,0,0-7.72,0H4V8H21V20.56A4,4,0,0,0,19.14,23ZM23,26a2,2,0,1,1,2-2A2,2,0,0,1,23,26Zm5-3H26.86A4,4,0,0,0,23,20V18h5Z" style="fill:var(--rux-icon-path-1)"/></symbol>
 <symbol id="i-user" viewBox="0 0 16 16"><path d="M8,2c1.4,0,2.5,1.1,2.5,2.5S9.4,7,8,7S5.5,5.9,5.5,4.5S6.6,2,8,2 M8,1C6.1,1,4.5,2.6,4.5,4.5S6.1,8,8,8s3.5-1.6,3.5-3.5	S9.9,1,8,1z" style="fill:var(--rux-icon-path-1)"/><path d="M13,15h-1v-2.5c0-1.4-1.1-2.5-2.5-2.5h-3C5.1,10,4,11.1,4,12.5V15H3v-2.5C3,10.6,4.6,9,6.5,9h3c1.9,0,3.5,1.6,3.5,3.5V15z" style="fill:var(--rux-icon-path-2)"/></symbol>
+<symbol id="i-shuttle" viewBox="0 0 32 32"><path d="M29.81,16l-7-9.56A1,1,0,0,0,22,6H3A1,1,0,0,0,2,7V24a1,1,0,0,0,1,1H5.14a4,4,0,0,0,7.72,0h6.28a4,4,0,0,0,7.72,0H29a1,1,0,0,0,1-1V16.56A1,1,0,0,0,29.81,16ZM20,8h1.49l5.13,7H20ZM4,8H18v7H4ZM9,26a2,2,0,1,1,2-2A2,2,0,0,1,9,26Zm14,0a2,2,0,1,1,2-2A2,2,0,0,1,23,26Zm5-3H26.86a4,4,0,0,0-7.72,0H12.86a4,4,0,0,0-7.72,0H4V17H28Z" style="fill:var(--rux-icon-path-1)"/></symbol>
+<symbol id="i-van" viewBox="0 0 32 32"><path d="M29.81,16l-7-9.56A1,1,0,0,0,22,6H3A1,1,0,0,0,2,7V24a1,1,0,0,0,1,1H5.14a4,4,0,0,0,7.72,0h6.28a4,4,0,0,0,7.72,0H29a1,1,0,0,0,1-1V16.56A1,1,0,0,0,29.81,16ZM20,8h1.49l5.13,7H20ZM9,26a2,2,0,1,1,2-2A2,2,0,0,1,9,26Zm14,0a2,2,0,1,1,2-2A2,2,0,0,1,23,26Zm5-3H26.86a4,4,0,0,0-7.72,0H12.86a4,4,0,0,0-7.72,0H4V8H18v9H28Z" style="fill:var(--rux-icon-path-1)"/></symbol>
+<symbol id="i-tram" viewBox="0 0 32 32"><path d="M21,6H17V4h6V2H9V4h6V6H11a5.0057,5.0057,0,0,0-5,5V22a4.99,4.99,0,0,0,3.582,4.77L8.1978,30h2.1757l1.2859-3h8.6812l1.2859,3h2.1757L22.418,26.77A4.99,4.99,0,0,0,26,22V11A5.0057,5.0057,0,0,0,21,6ZM11,8H21a2.9948,2.9948,0,0,1,2.8157,2H8.1843A2.9948,2.9948,0,0,1,11,8ZM24,21H21v2h2.8157A2.9948,2.9948,0,0,1,21,25H11a2.9948,2.9948,0,0,1-2.8157-2H11V21H8V19H24Zm0-4H8V12H24Z" style="fill:var(--rux-icon-path-1)"/></symbol>
+<symbol id="r-coach--side" viewBox="0 0 32 32"><path d="M23 6C26.866 6 30 9.13401 30 13V24C30 24.5523 29.5523 25 29 25H26.874C26.43 26.7252 24.8638 28 23 28C21.1362 28 19.57 26.7252 19.126 25H12.874C12.43 26.7252 10.8638 28 9 28C7.13616 28 5.57002 26.7252 5.12598 25H3C2.44772 25 2 24.5523 2 24V7C2 6.44772 2.44772 6 3 6H23ZM9 22C7.89543 22 7 22.8954 7 24C7 25.1046 7.89543 26 9 26C10.1046 26 11 25.1046 11 24C11 22.8954 10.1046 22 9 22ZM23 22C21.8954 22 21 22.8954 21 24C21 25.1046 21.8954 26 23 26C24.1046 26 25 25.1046 25 24C25 22.8954 24.1046 22 23 22ZM4 23H5.12598C5.57002 21.2748 7.13616 20 9 20C10.8638 20 12.43 21.2748 12.874 23H19.126C19.2851 22.3817 19.5905 21.8231 20 21.3584V16H4V23ZM22 20.126C22.3196 20.0437 22.6547 20 23 20C24.8638 20 26.43 21.2748 26.874 23H28V13C28 10.2386 25.7614 8 23 8H22V20.126ZM4 14H8V8H4V14ZM16 14H20V8H16V14ZM10 14H14V8H10V14Z"/></symbol>
 </svg>
 <!-- SPRITE:END -->
 
@@ -52,7 +60,7 @@
   <div class="rux--css-grid">
     <div class="rux--css-grid-column rux--sm:col-span-4 rux--md:col-span-6 rux--lg:col-span-8">
       <div class="rux--layer-two rux--stack-vertical rux--stack-scale-5" role="status" aria-live="polite">
-        <h1 id="scheduler-share-title">Finding your bus…</h1>
+        <h1 id="scheduler-share-title">Finding your vehicle…</h1>
         <p id="scheduler-share-text" hidden></p>
         <div id="scheduler-share-buses" class="rux--stack-vertical rux--stack-scale-3" hidden></div>
       </div>
@@ -62,6 +70,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js" integrity="sha384-iLddHTLokph6Omwoyid4XKxHaWa6w41BnoEj0q5oOrzmYPpHIKt1wyjReA7s//pP" crossorigin="anonymous"></script>
 <script src="/account.js"></script>
+<script src="../vehicles.js"></script>
 <script src="track.js"></script>
 </body>
 </html>

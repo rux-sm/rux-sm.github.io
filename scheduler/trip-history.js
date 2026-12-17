@@ -78,8 +78,8 @@
     ['on_duty_hours', 'On-duty hours', 'number'],
     ['invoice_status', 'Invoice status'],
     ['date_paid', 'Date paid'],
-    ['bus_count', 'Bus count', 'number'],
-    ['return_bus_count', 'Inbound bus count', 'number'],
+    ['bus_count', 'Vehicle count', 'number'],
+    ['return_bus_count', 'Inbound vehicle count', 'number'],
     ['confirmed', 'Confirmed', 'boolean'],
     ['contact_not_needed', 'Contact required', 'inverseBoolean'],
     ['itinerary_not_needed', 'Itinerary required', 'inverseBoolean'],
@@ -104,7 +104,7 @@
     ['hotel_itinerary_number_outbound', 'Outbound hotel confirmation'],
     ['hotel_itinerary_number_return', 'Inbound hotel confirmation'],
     ['route_done_by', 'Route done by'],
-    ['buses_done_by', 'Buses done by'],
+    ['buses_done_by', 'Vehicles done by'],
     ['billing_done_by', 'Billing done by'],
     ['po_ref', 'PO number'],
     ['po_amount', 'PO amount', 'money'],
@@ -117,7 +117,7 @@
   const fieldOf = new Map(FIELDS.map(([field, label, kind]) => [field, { label, kind }]));
 
   /* The words for a row's columns, where its name in words is not enough;
-     an empty one is a column whose value says itself, as Bus 12 does. */
+     an empty one is a column whose value says itself, as Coach 12 does. */
   const ROW_LABELS = {
     depart_prev: 'Leaves before', depart_prev_date: 'Leaves before on', arrive: 'Arrives', arrive_date: 'Arrives on',
     spot: 'Spot', spot_date: 'Spot on', dwell_status: 'Wait', drive: 'Drive', miles: 'Miles',
@@ -126,7 +126,7 @@
     partner_vehicle: "Partner's coach", partner_driver_id: "Partner's driver",
     report_time: 'Report time', pay: 'Pay', kind: 'Kind', item: 'Item', quantity: 'Quantity', cost: 'Cost',
     amount: 'Amount', ref: 'Number', number: 'Number', date: 'Date', method: 'Method', leg: 'Day',
-    start_date: 'Start', end_date: 'End', bus_count: 'Buses', hotel_booked: 'Hotel booked',
+    start_date: 'Start', end_date: 'End', bus_count: 'Vehicles', hotel_booked: 'Hotel booked',
     hotel_itinerary_number: 'Hotel confirmation',
     lat: 'Map point', lng: 'Map point', mapbox_id: 'Map place',
   };
@@ -280,6 +280,11 @@
     const n = ctx.reads.map(t => (SHAPE && Array.isArray(t?.trip_legs) ? SHAPE.legOf(t, leg.id)?.number : null)).find(Boolean);
     return n ? `${n}` : (LEGS[leg.leg] || 'new');
   }
+  // A slot with no vehicle in it, in the office's word where the page has vehicles.js.
+  const noVehicle = () => `no ${window.SchedulerVehicles?.word(1) ?? 'vehicle'}`;
+  // A rental line by what it is, since its saved item is the QuickBooks item's name.
+  const lineName = q => (q.kind === 'rental' ? 'Vehicle rental' : q.item || q.kind || 'Line');
+
   const LISTS = [
     { field: 'legs', label: 'Leg', rows: t => t.trip_legs, name: legName,
       holds: ['start_date', 'end_date', 'bus_count', 'kind'] },
@@ -291,13 +296,13 @@
       name: (s, ctx) => `${s.name || s.address || s.label || s.type || 'Stop'}${dayOf(s, ctx)}`,
       holds: ['type', 'address', 'arrive', 'spot', 'depart_prev'] },
     { field: 'assignments', label: 'Vehicle', rows: t => t.trip_assignments,
-      name: (a, ctx) => `${a.bus_id ? say(a.bus_id, 'bus', ctx.names) : a.partner_id ? say(a.partner_id, 'partner', ctx.names) : 'no bus'}${dayOf(a, ctx)}`,
+      name: (a, ctx) => `${a.bus_id ? say(a.bus_id, 'bus', ctx.names) : a.partner_id ? say(a.partner_id, 'partner', ctx.names) : noVehicle()}${dayOf(a, ctx)}`,
       holds: ['vehicle_type', 'needs', 'active_roles', 'partner_id', 'partner_price'] },
     { field: 'seats', label: 'Seat', rows: t => (t.trip_assignments || []).flatMap(a => (a.trip_drivers || []).map(d => ({ ...d, $vehicle: a }))),
-      name: (d, ctx) => `${d.role === 'relief' ? `Relief ${d.relief_number}` : say(d.role || 'driver', 'role')} on ${d.$vehicle.bus_id ? say(d.$vehicle.bus_id, 'bus', ctx.names) : 'no bus'}${dayOf(d.$vehicle, ctx)}`,
+      name: (d, ctx) => `${d.role === 'relief' ? `Relief ${d.relief_number}` : say(d.role || 'driver', 'role')} on ${d.$vehicle.bus_id ? say(d.$vehicle.bus_id, 'bus', ctx.names) : noVehicle()}${dayOf(d.$vehicle, ctx)}`,
       holds: ['driver_id', 'pay'] },
     { field: 'quote_lines', label: 'Quote line', rows: t => t.trip_quote_lines,
-      name: (q, ctx) => `${q.item || q.kind || 'Line'}${dayOf(q, ctx)}`, holds: ['quantity', 'cost', 'amount'] },
+      name: (q, ctx) => `${lineName(q)}${dayOf(q, ctx)}`, holds: ['quantity', 'cost', 'amount'] },
     { field: 'payments', label: 'Payment', rows: t => t.trip_payments, name: p => p.ref || p.method || 'payment', holds: ['amount', 'date', 'method'] },
     { field: 'purchase_orders', label: 'PO', rows: t => t.trip_pos, name: p => p.ref || 'with no number', holds: ['amount', 'date'] },
     { field: 'invoices', label: 'Invoice', rows: t => t.trip_invoices, name: i => i.number || 'with no number', holds: ['amount', 'date'] },

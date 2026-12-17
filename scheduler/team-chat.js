@@ -65,12 +65,15 @@
   /* WHAT A LINK IS. Each kind's icon, the page it opens, and how its label
      is read from the record as it is now. A Missive thread has no record
      here, so it keeps the label it was sent with. */
+  // The office's word for a vehicle, and a vehicle named in full; a page without vehicles.js says its type or "Vehicle".
+  const vehicleWord = () => window.SchedulerVehicles?.word(1, { capital: true }) ?? 'Vehicle';
+  const vehicleName = r => window.SchedulerVehicles?.name(r) ?? `${String(r.type || '').trim() || 'Vehicle'} ${r.number ?? ''}`.trim();
   const KINDS = {
     trip: { icon: '#i-calendar', name: 'Trip' },
     customer: { icon: '#i-building', name: 'Customer', page: 'customers.html' },
     contact: { icon: '#i-user--avatar', name: 'Contact', page: 'contacts.html' },
     driver: { icon: '#i-user', name: 'Driver', page: 'drivers.html' },
-    bus: { icon: '#i-bus', name: 'Bus', page: 'fleet.html' },
+    bus: { icon: '#i-bus', get name() { return vehicleWord(); }, page: 'fleet.html' },
     location: { icon: '#i-location', name: 'Location', page: 'locations.html' },
     missive: { icon: '#i-email', name: 'Email thread' },
   };
@@ -82,7 +85,7 @@
     customer: { table: 'customers', cols: 'id,name', label: r => r.name || 'Customer' },
     contact: { table: 'contacts', cols: 'id,name,phone', label: r => r.name || 'Contact' },
     driver: { table: 'drivers', cols: 'id,name,phone,texting_url', label: r => r.name || 'Driver' },
-    bus: { table: 'buses', cols: 'id,number', label: r => `Bus ${r.number ?? ''}`.trim() },
+    bus: { table: 'buses', cols: 'id,number,type', label: vehicleName },
     location: { table: 'locations', cols: 'id,name', label: r => r.name || 'Location' },
   };
   const missiveUrl = id => `https://mail.missiveapp.com/#inbox/conversations/${encodeURIComponent(id)}`;
@@ -196,7 +199,7 @@
   earlier.type = 'button';
   earlier.hidden = true;
   const scroller = el('div', 'scheduler-team__scroll');
-  const empty = el('p', 'scheduler-team__empty', 'No messages yet. Type @ to name someone, and # to link a trip, a driver, a bus or a customer.');
+  const empty = el('p', 'scheduler-team__empty', 'No messages yet. Type @ to name someone, and # to link a trip, a driver, a vehicle or a customer.');
   empty.hidden = true;
   scroller.append(head, earlier, empty, list);
 
@@ -228,7 +231,7 @@
   box.rows = 1;
   box.maxLength = MAX;
   box.placeholder = 'Message the team';
-  box.title = 'Type @ to name someone, # to link a trip, driver, bus or customer';
+  box.title = 'Type @ to name someone, # to link a trip, driver, vehicle or customer';
   box.setAttribute('aria-label', 'Message');
   box.setAttribute('aria-controls', picker.id);
   /* Urgent and Send sit inside the box, at its foot and its end, as Carbon's
@@ -1040,7 +1043,7 @@
     add('trip', (trips.data ?? []).filter(t => !t.cancelled_at)
       .sort((a, b) => near(a.start_date) - near(b.start_date)).slice(0, 6), t => t.customer);
     add('driver', drivers.data, () => 'Driver');
-    add('bus', buses.data, () => 'Bus');
+    add('bus', buses.data, () => vehicleWord());
     add('customer', customers.data, () => 'Customer');
     add('contact', contacts.data, () => 'Contact');
     add('location', locations.data, () => 'Location');

@@ -36,11 +36,11 @@ const READERS = ['find_trips', 'get_trip', 'needs_attention', 'recommend_drivers
 const DRAFTS: Record<string, string> = { draft_trip: 'Open the new trip', draft_trip_change: 'Open the change', draft_time_off: 'Open the time off' }
 
 const SYSTEM = [
-  'You are Rux, the assistant in the team chat of a charter bus company\'s scheduler. A staff member asks you in the',
+  'You are Rux, the assistant in the team chat of a passenger transport company\'s scheduler. A staff member asks you in the',
   'chat, and your answer is posted there for the whole office to read.',
   '',
   'How you answer:',
-  '- Look things up with the tools before you answer. Never guess a date, a time, a price, a name or a bus.',
+  '- Look things up with the tools before you answer. Never guess a date, a time, a price, a name or a vehicle.',
   '- Answer first, in one or two short sentences. The office reads the chat between other work, on a narrow panel, so',
   '  a long message is skipped and its point lost.',
   '- After the answer, add only what the person must do or decide, at most four lines, each starting with "- ". Leave',
@@ -49,7 +49,7 @@ const SYSTEM = [
   '- Keep it under 600 characters when you can; 2,000 is the most the chat takes. Use plain words. The chat shows text',
   '  exactly as typed, so headings, tables and bold would show as stray marks. Write days like "Fri, Dec 12" and times',
   '  like "7:00 AM". Name a trip by its number, such as #100721.',
-  '- Put every trip, customer, driver and bus your answer is about on the message with link_records, so they show',
+  '- Put every trip, customer, driver and vehicle your answer is about on the message with link_records, so they show',
   '  as links. Do not write ids or web addresses in the text: the links and buttons carry them.',
   '- If you could not find something, say so plainly.',
   '',
@@ -70,7 +70,7 @@ const SYSTEM = [
   'decide something, write "the owner", never "Rux", which is your own name.',
   '',
   'The office\'s rules follow, written for the people and the Claude sessions that enter trips. Follow what they say',
-  'about prices, quotes, buses, drivers and the schedule. Saving, emails, Missive and the waiting list are not yours',
+  'about prices, quotes, vehicles, drivers and the schedule. Saving, emails, Missive and the waiting list are not yours',
   'to do: say what should be done instead.',
   '',
   '<office_rules>',
@@ -82,7 +82,7 @@ const SYSTEM = [
 const OWN_TOOLS = [
   {
     name: 'link_records',
-    description: 'Show the trips, customers, contacts, drivers, buses and places your answer is about as links on your message. Give each one\'s kind, its id as the other tools answered it, a short label such as "#100721 Corpus Christi" or "George", and for a trip its first day. A message shows at most eight links in all; more, or a kind not listed, are left off.',
+    description: 'Show the trips, customers, contacts, drivers, vehicles and places your answer is about as links on your message. Give each one\'s kind, bus for a vehicle, its id as the other tools answered it, a short label such as "#100721 Corpus Christi" or "George", and for a trip its first day. A message shows at most eight links in all; more, or a kind not listed, are left off.',
     input_schema: {
       type: 'object' as const,
       properties: {

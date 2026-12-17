@@ -56,8 +56,13 @@
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const parseISO = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
   const daysBetween = (a, b) => Math.round((b - a) / 864e5);
-  // A vehicle as every screen names it, "Coach 218" or "Van 12"; vehicles.js.
-  const vehicleName = bus => window.SchedulerVehicles?.label(bus) ?? (String(bus?.number ?? '').trim() || 'Unit');
+  // The office's word for a vehicle, `n` of them, read when it is said.
+  const vehicleWord = (n = 1, { capital = false } = {}) => window.SchedulerVehicles?.word(n, { capital })
+    ?? `${capital ? 'V' : 'v'}ehicle${Number(n) === 1 ? '' : 's'}`;
+  // A vehicle by its number, as the board's heads write it; vehicles.js.
+  const vehicleName = bus => window.SchedulerVehicles?.label(bus) ?? (String(bus?.number ?? '').trim() || vehicleWord(1, { capital: true }));
+  // A vehicle named in full, "Coach 218" or "Van 12"; vehicles.js.
+  const vehicleFull = bus => window.SchedulerVehicles?.name(bus) ?? `${vehicleWord(1, { capital: true })} ${bus?.number ?? ''}`.trim();
 
   /* ── THE PHONE'S HALF SHEET ────────────────────────────────────────────────
      As rux decided: over the foot of the view, the view still showing above
@@ -175,7 +180,8 @@
     const covered = bar.dataset.partnerId;
     const row = el('div', 'scheduler-sheet__kit');
     const which = el('span', 'scheduler-sheet__bus');
-    which.append(svgUse('#i-bus', '16', '0 0 32 32'), bus ? `Bus ${bus.number}` : covered ? 'Partner' : 'No bus');
+    which.append(svgUse((bus && window.SchedulerVehicles?.iconOf(bus.type)) || '#i-bus', '16', '0 0 32 32'),
+      bus ? vehicleFull(bus) : covered ? 'Partner' : `No ${vehicleWord(1)}`);
     const crew = el('span', 'scheduler-sheet__crew');
     crew.append(...sheetCrew(trip, bar, board));
     row.append(which, crew);
@@ -220,13 +226,13 @@
       const crewWords = el('span', 'scheduler-sheet__crew');
       crewWords.append(...sheetCrew(trip, bar, board));
       fact('Partner', crewWords);
-      if (assign.partner_vehicle) fact('Coach', assign.partner_vehicle);
+      if (assign.partner_vehicle) fact(vehicleWord(1, { capital: true }), assign.partner_vehicle);
       const driver = window.SchedulerLegFacts.partnerDriverOf(assign, partner);
       if (driver) fact('Driver', sheetPerson({ name: driver.name, phone: driver.phone }));
       if (partner.phone) fact('Call', sheetPerson({ name: partner.name, phone: partner.phone }));
     } else {
-      const busWords = el('span', null, bus ? [vehicleName(bus), bus.capacity ? `${bus.capacity} seats` : null].filter(Boolean).join(' · ') : 'No bus');
-      fact('Bus', sheetAction('move', bar, 'row', busWords, board));
+      const busWords = el('span', null, bus ? [vehicleName(bus), bus.capacity ? `${bus.capacity} seats` : null].filter(Boolean).join(' · ') : `No ${vehicleWord(1)}`);
+      fact(vehicleWord(1, { capital: true }), sheetAction('move', bar, 'row', busWords, board));
       const crewWords = el('span', 'scheduler-sheet__crew');
       crewWords.append(...sheetCrew(trip, bar, board));
       if (!crewWords.childElementCount) crewWords.append(window.SchedulerLegFacts.isSelfDrive(assign) ? 'Customer drives' : 'No driver seat');

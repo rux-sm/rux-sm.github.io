@@ -54,11 +54,11 @@ expect('with no yard point, a running engine after yard-out says nothing', kinds
 expect('with no path for the bus yet, an engine off at the yard says nothing',
   kinds(look({ bus: offAtYard, now: at('14:45'), next: Road.whereOn(stops, undefined, offAtYard) })), []);
 
-console.log('\n  Wrong bus');
+console.log('\n  Wrong vehicle');
 const in746 = { bus_id: 'b746', drivers: [driver('d1', 'Lena Garza')] };
 const lena = bus({ drivers: [] });
 expect('a driver the bar names logged into another bus warns',
-  warningsOf(look({ bus: lena, others: [in746] })).map(w => [w.title, w.detail]), [['Wrong bus', 'Lena is logged into 746']]);
+  warningsOf(look({ bus: lena, others: [in746] })).map(w => [w.title, w.detail]), [['Wrong vehicle', 'Lena is logged into 746']]);
 expect('it names the driver and the other bus, for the crew\'s mark',
   warningsOf(look({ bus: lena, others: [in746] })).map(w => [w.driver, w.bus]), [['d1', '746']]);
 expect('the driver in this bus as well says nothing', kinds(look({ bus: bus(), others: [in746] })), []);

@@ -20,9 +20,10 @@
    IT TAKES A LEG, NOT A PAGE. Each page reads its own rows and hands in the
    same shape: { trip, inbound, role, start, end, bus, spot, dropoff, swap,
    instructions, partner, from, to, toYard, itinerary }, dates as Date and
-   times as stored, with `spotEst` and `dropoffEst` true where that time is
+   times as stored, `bus` and each swap's the vehicle as `{ type, number }`
+   or its number alone, and `spotEst` and `dropoffEst` true where that time is
    the office's estimate, which the text says as "about"; `dropoff` is when the group is let off, the time the
-   bus leaves its last place for the yard. `inbound` is a split trip's pickup, every leg after its
+   vehicle leaves its last place for the yard. `inbound` is a split trip's pickup, every leg after its
    first, as trip-shape.js orders them.
 
    IT WRITES IN THE DRIVER'S LANGUAGE, `en` or `es` from their profile, which
@@ -75,12 +76,11 @@
   const WORDS = {
     en: {
       role: { 'driver': 'Driver', 'co-driver': 'Co-driver', 'relief': 'Relief driver' },
-      bus: number => `Bus ${number}`,
-      busNotSet: 'Bus not set',
+      busNotSet: word => `${word} not set`,
       yard: 'Yard',
       inbound: 'Inbound',
       outbound: 'Outbound',
-      swapLine: (swap, bus, place, time) => `${time} ${swap === 'off' ? 'hand off' : 'take over'}${bus ? ` bus ${bus}` : ''}${place ? ` at ${place}` : ''}`,
+      swapLine: (swap, bus, place, time) => `${time} ${swap === 'off' ? 'hand off' : 'take over'}${bus ? ` ${bus}` : ''}${place ? ` at ${place}` : ''}`,
       swapWith: name => `Swap: coordinate with ${name}`,
       swapNotSet: 'Swap time not set',
       spotAt: time => `${time} spot`,
@@ -104,12 +104,11 @@
     },
     es: {
       role: { 'driver': 'Chofer', 'co-driver': 'Segundo chofer', 'relief': 'Chofer de relevo' },
-      bus: number => `Autobús ${number}`,
-      busNotSet: 'Autobús sin asignar',
+      busNotSet: word => `${word} sin asignar`,
       yard: 'Patio',
       inbound: 'Regreso',
       outbound: 'Ida',
-      swapLine: (swap, bus, place, time) => `${swap === 'off' ? 'Entregas' : 'Recibes'}${bus ? ` el autobús ${bus}` : ''}${place ? ` en ${place}` : ''} a las ${time}`,
+      swapLine: (swap, bus, place, time) => `${swap === 'off' ? 'Entregas' : 'Recibes'}${bus ? ` ${bus}` : ''}${place ? ` en ${place}` : ''} a las ${time}`,
       swapWith: name => `Relevo: acuerda la hora con ${name}`,
       swapNotSet: 'Hora del relevo sin definir',
       spotAt: time => `Llegar a las ${time}`,
@@ -150,9 +149,20 @@
   const isRelief = r => ROLE_KEY[r] === 'relief';
 
   const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
+  /* A leg's vehicle, given as `{ type, number }` or its number alone, named
+     as vehicles.js names it, "Coach 218", or by the office's word where it
+     has no type, "Vehicle 218", "Unidad 218". A page without vehicles.js
+     says the type or "Vehicle". */
+  const vehicleOf = bus => (bus && typeof bus === 'object' ? bus : { number: bus });
+  const hasVehicle = bus => clean(vehicleOf(bus).number) !== '';
+  const vehicleWord = lang => window.SchedulerVehicles?.word(1, { capital: true, lang }) ?? (lang === 'es' ? 'Vehículo' : 'Vehicle');
+  const vehicleName = (bus, lang) => {
+    const v = vehicleOf(bus);
+    return window.SchedulerVehicles?.name(v, { lang }) ?? `${clean(v.type) || vehicleWord(lang)} ${clean(v.number)}`;
+  };
   const driverDetails = token => `${DRIVER_LINK}${encodeURIComponent(token)}`;
 
-  /* One leg's lines: the day, bus, role and which way a split trip's leg
+  /* One leg's lines: the day, vehicle, role and which way a split trip's leg
      runs; then a relief driver's swaps, each where and when, and their instructions, or everyone
      else's spot time and the time the group is let off, which says how long
      the day runs, with its day on a leg of more than one; then where the leg
@@ -162,10 +172,10 @@
     const w = wordsFor(lang);
     const lines = [];
     const legWord = window.SchedulerTripShape.isSplit(l.trip) ? (l.inbound ? w.inbound : w.outbound) : '';
-    lines.push([messageDate(l.start, l.end, lang), l.bus ? w.bus(l.bus) : w.busNotSet, roleLabel(l.role, lang), legWord].filter(Boolean).join(' • '));
+    lines.push([messageDate(l.start, l.end, lang), hasVehicle(l.bus) ? vehicleName(l.bus, lang) : w.busNotSet(vehicleWord(lang)), roleLabel(l.role, lang), legWord].filter(Boolean).join(' • '));
     if (isRelief(l.role)) {
       const swaps = (l.swaps ?? []).filter(s => s.at);
-      if (swaps.length) lines.push(...swaps.map(s => w.swapLine(s.swap, s.bus, town(s.place) || s.place, timeText(s.at))));
+      if (swaps.length) lines.push(...swaps.map(s => w.swapLine(s.swap, hasVehicle(s.bus) ? vehicleName(s.bus, lang) : '', town(s.place) || s.place, timeText(s.at))));
       else lines.push(l.partner ? w.swapWith(l.partner) : w.swapNotSet);
       if (l.instructions) lines.push(l.instructions);
     } else if (l.spot || l.dropoff) {

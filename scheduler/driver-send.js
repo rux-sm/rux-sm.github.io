@@ -66,13 +66,13 @@
      message's words are still chosen by. A relief's swaps are read from
      the trip's stops and vehicles, as leg-facts.js reads the Route tab's
      marks. */
-  const LEG_QUERY = 'id,role,relief_number,instructions,trip_assignments(id,leg,route_id,active_roles,self_drive,buses(number),'
+  const LEG_QUERY = 'id,role,relief_number,instructions,trip_assignments(id,leg,route_id,active_roles,self_drive,buses(number,type),'
     + 'trip_drivers(id,driver_id,role,relief_number,drivers(name,short_name)),'
     + 'trips(id,destination,confirmed,trip_type,start_date,end_date,return_start_date,return_end_date,spot_time,cancelled_at,'
     + 'trip_legs(id,leg,kind,start_date,end_date,bus_count,created_at,trip_routes(id,position,name)),'
     + 'trip_contacts(id,position,leg_id,contact_id,name,phone),'
     + 'trip_stops(leg,route_id,type,name,address,spot,arrive,depart_prev,spot_estimated,depart_prev_estimated,position,relief_swaps),'
-    + 'trip_assignments(id,leg,route_id,partner_id,self_drive,buses(number),trip_drivers(id,driver_id,role,relief_number)),'
+    + 'trip_assignments(id,leg,route_id,partner_id,self_drive,buses(number,type),trip_drivers(id,driver_id,role,relief_number)),'
     + 'trip_documents(id,label,created_at,leg,leg_id,route_id)))';
   const Shape = window.SchedulerTripShape;
 
@@ -85,8 +85,15 @@
 
   const statusKey = (tripId, driverId, legId, role) => [tripId, driverId, legId, role || 'driver'].join(':');
 
+  // A leg's vehicle as driver-text.js and vehicles.js name it, or '' for none.
+  const vehicleOf = b => (b?.number != null ? { type: clean(b.type), number: String(b.number) } : '');
+
   async function loadLegs() {
-    const { data, error } = await client.from('trip_drivers').select(LEG_QUERY).eq('driver_id', driver.id);
+    // The office's vehicle types and word, which the tiles and the message name a vehicle by.
+    const [{ data, error }] = await Promise.all([
+      client.from('trip_drivers').select(LEG_QUERY).eq('driver_id', driver.id),
+      window.SchedulerVehicles?.read(client).catch(() => {}),
+    ]);
     if (error) throw error;
     const now = today();
     legs = (data || []).map(row => {
@@ -109,11 +116,11 @@
       const itinerary = Shape.itineraryFor(trip, a.route_id || shaped.id);
       const partner = activeSeats(a).find(d => (d.role || 'driver') === 'driver' && String(d.driver_id) !== String(driver.id));
       const swaps = row.role === 'relief' ? window.SchedulerLegFacts.reliefSwapsOf(trip, row.id)
-        .map(s => ({ swap: s.swap, at: s.at, place: s.place, bus: s.assign?.buses?.number != null ? String(s.assign.buses.number) : '' })) : [];
+        .map(s => ({ swap: s.swap, at: s.at, place: s.place, bus: vehicleOf(s.assign?.buses) })) : [];
       return {
         key: `${trip.id}:${shaped.id}`, assignmentId: a.id, trip, legId: shaped.id, leg, inbound, role: row.role || 'driver',
         start: dateOf(start), end: dateOf(end) || dateOf(start),
-        bus: a.buses?.number != null ? String(a.buses.number) : '',
+        bus: vehicleOf(a.buses),
         spot: pickup.spot || trip.spot_time, dropoff: back.depart_prev, swaps, instructions: clean(row.instructions),
         spotEst: !!(pickup.spot && pickup.spot_estimated), dropoffEst: !!back.depart_prev_estimated,
         partner: partner ? nameOf(partner.drivers) : '',
@@ -160,7 +167,7 @@
   // -- the list -------------------------------------------------------------------------
   const onPageLegs = () => legs.filter(l => onPage.has(l.key));
   /* A tile a leg, as the trip editor's Assign tab draws a vehicle: its day,
-     and its bus and the seat's role where it is not the driver's, quieter,
+     and its vehicle and the seat's role where it is not the driver's, quieter,
      with its Show switch at the end; where, which opens the trip on the
      board; and its status, the tags: the driver's answer and, in red, Not
      confirmed while the customer has not confirmed the trip, Time off then
@@ -199,7 +206,7 @@
       const line = el('div', 'scheduler-send__line');
       const when = el('span', 'scheduler-send__when');
       when.appendChild(el('span', 'scheduler-send__date', date));
-      const seat = [l.bus && `Bus ${l.bus}`, l.role !== 'driver' && roleLabel(l.role)].filter(Boolean).join(' · ');
+      const seat = [l.bus && window.SchedulerVehicles.name(l.bus), l.role !== 'driver' && roleLabel(l.role)].filter(Boolean).join(' · ');
       if (seat) when.appendChild(el('span', 'scheduler-send__seat', ` · ${seat}`));
       line.append(when, toggle);
       const trip = el('a', 'rux--link', where);

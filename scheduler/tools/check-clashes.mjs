@@ -152,12 +152,12 @@ const around = { trips: [saved, trip({ from: '2026-10-14', out: '12:00', back: '
   off: [{ driver_id: 'd1', start_date: '2026-10-14', end_date: '2026-10-14' }], oos: [] };
 expect('a saved leg says each thing in its way, by the bus\'s number and the driver\'s name',
   standing(saved, 'outbound', around, read).map(c => c.words),
-  ['Bus 897: On trip Lunch', 'Rigo: Time off', 'Rigo: Licence expired Oct 10, 2026', 'Ana Ruiz: Inactive']);
+  ['Vehicle 897: On trip Lunch', 'Rigo: Time off', 'Rigo: Licence expired Oct 10, 2026', 'Ana Ruiz: Inactive']);
 expect('each thing names its assignment and driver', standing(saved, 'outbound', around, read).map(c => [c.assignmentId, c.driverId]),
   [['s1', null], ['s1', 'd1'], ['s1', 'd1'], ['s1', 'd2']]);
 expect('a placeholder raises nothing on itself', standing({ ...saved, trip_bar_color: 'amber' }, 'outbound', around, read), []);
 const blocking = { ...around, trips: [saved, { ...trip({ from: '2026-10-14', dest: 'Hold', buses: [['h1', 'b1']] }), trip_bar_color: 'amber' }], off: [] };
-expect('and still stands in another trip\'s way', standing(saved, 'outbound', blocking, read).map(c => c.words)[0], 'Bus 897: On trip Hold');
+expect('and still stands in another trip\'s way', standing(saved, 'outbound', blocking, read).map(c => c.words)[0], 'Vehicle 897: On trip Hold');
 expect('its own trip is never in its way', standing(saved, 'outbound', { trips: [saved], off: [], oos: [] }, { driversById: new Map() }), []);
 
 // The same trips read with their legs: a leg is named by its id, and each vehicle is on its route's leg.
@@ -168,7 +168,7 @@ trip_assignments: t.trip_assignments.map(x => ({ ...x, route_id: `r-${t.id}`, le
 const shapedAround = { ...around, trips: around.trips.map(shaped) };
 expect('a leg read with its legs says the same by its id or its old word, its vehicles found by their route',
   [standing(shaped(saved), `l-${saved.id}`, shapedAround, read).map(c => c.words), standing(shaped(saved), 'outbound', shapedAround, read).length],
-  [['Bus 897: On trip Lunch', 'Rigo: Time off', 'Rigo: Licence expired Oct 10, 2026', 'Ana Ruiz: Inactive'], 4]);
+  [['Vehicle 897: On trip Lunch', 'Rigo: Time off', 'Rigo: Licence expired Oct 10, 2026', 'Ana Ruiz: Inactive'], 4]);
 expect('a leg the trip does not have stands in nothing\'s way', standing(shaped(saved), 'l-none', shapedAround, read), []);
 
 // ── a bus a partner covers ──────────────────────────────────────────────────

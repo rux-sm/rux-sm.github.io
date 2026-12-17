@@ -206,7 +206,7 @@
     if (riding) {
       item.classList.add('scheduler-crew--riding');
       item.append(el('span', 'scheduler-crew__away', `in ${riding.bus}`));
-      item.title = `Samsara: in ${riding.bus}, another bus they ride on this trip`;
+      item.title = `Samsara: in ${riding.bus}, another ${window.SchedulerVehicles?.word(1) ?? 'vehicle'} they ride on this trip`;
       return;
     }
     if (d?.wheel) item.classList.add('scheduler-crew--wheel');

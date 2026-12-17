@@ -54,6 +54,10 @@
   const ToDo = window.SchedulerToDo;
   const Week = window.SchedulerWeek;
   const Shape = window.SchedulerTripShape;
+  // The office's word for a vehicle, `n` of them, and a vehicle named in full, read when they are said.
+  const vehicleWord = (n = 1, { capital = false } = {}) => window.SchedulerVehicles?.word(n, { capital })
+    ?? `${capital ? 'V' : 'v'}ehicle${Number(n) === 1 ? '' : 's'}`;
+  const vehicleName = bus => window.SchedulerVehicles?.name(bus) ?? `Vehicle ${bus?.number ?? ''}`.trim();
 
   const line = (key, state, label, more = {}) => ({ key, state, label, value: null, at: null, by: null, action: null, mark: null, waive: null, waived: false, ...more });
   const one = v => (Array.isArray(v) ? v[0] ?? null : v ?? null);
@@ -213,10 +217,10 @@
       /* A co-driver riding this bus from another is named here, and their
          lines are on the bus their row is on, so each step is done once. */
       if (c.rides) {
-        const from = c.rides.bus_id != null ? busesById.get(c.rides.bus_id)?.number : null;
+        const from = c.rides.bus_id != null ? busesById.get(c.rides.bus_id) ?? null : null;
         crew.push({ key: `${assign.id}:rides:${c.driverId}`, name: c.who ? (c.who.short_name || c.who.name) : 'Unknown driver',
           role: c.label, partTime: false, seat: null, driverId: c.driverId,
-          lines: [line('rides', 'done', from ? `Rides from bus ${from}` : 'Rides from another bus')] });
+          lines: [line('rides', 'done', from?.number != null ? `Rides from ${vehicleName(from)}` : `Rides from another ${vehicleWord(1)}`)] });
         continue;
       }
       /* A relief working two buses is named on each, and their lines are on
@@ -224,7 +228,7 @@
       if (c.partOf) {
         crew.push({ key: `${assign.id}:${c.role}:${c.driverId}`, name: c.who ? (c.who.short_name || c.who.name) : 'Unknown driver',
           role: c.label, partTime: false, seat: null, driverId: c.driverId,
-          lines: [line('rides', 'done', `Relief ${c.relief}, its steps on their other bus`)] });
+          lines: [line('rides', 'done', `Relief ${c.relief}, its steps on their other ${vehicleWord(1)}`)] });
         continue;
       }
       if (c.needed) {
@@ -288,9 +292,9 @@
   function gapWords(p) {
     const said = l => (l.value ? `${l.label}: ${l.value}` : l.state === 'todo' ? `${l.label}: to do` : l.label);
     const out = p.lines.filter(l => l.state !== 'done').map(said);
-    if (p.missing) out.push(`${p.missing} ${p.missing === 1 ? 'bus' : 'buses'} not assigned`);
+    if (p.missing) out.push(`${p.missing} ${vehicleWord(p.missing)} not assigned`);
     for (const b of p.buses) {
-      const name = b.bus ? `Bus ${b.bus.number ?? ''}`.trim() : b.partner ? b.partner.name : 'No bus yet';
+      const name = b.bus ? vehicleName(b.bus) : b.partner ? b.partner.name : `No ${vehicleWord(1)} yet`;
       if (!b.bus && !b.partner) out.push(name);
       for (const n of b.needs.filter(x => !x.met)) out.push(`${name}: ${n.label}`);
       for (const c of b.crew) {

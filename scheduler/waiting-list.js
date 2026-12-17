@@ -8,7 +8,7 @@
    buses free, and in what order they get first call.
 
    A row is an item of Design's accordion, as a task is, drawn with the to do
-   list's own row parts. Closed, it is two lines: a tag, Bus free in green on a row
+   list's own row parts. Closed, it is two lines: a tag, Vehicle free in green on a row
    whose days have its buses free and Full in grey on the rest, its days and
    its buses; then who, the customer and the person. Open, it holds the
    person's email and phone, the route, the passengers, its notes as a list
@@ -150,7 +150,7 @@
   // -- drawing --------------------------------------------------------------
   const tag = row => {
     const t = el('div', `rux--tag ${row.bus_free ? 'rux--tag--green' : 'rux--tag--gray'} rux--tag--sm rux--layout--size-sm scheduler-to-do__tag`);
-    t.appendChild(el('span', 'rux--tag__label', row.bus_free ? 'Bus free' : 'Full'));
+    t.appendChild(el('span', 'rux--tag__label', row.bus_free ? `${window.SchedulerVehicles.word(1, { capital: true })} free` : 'Full'));
     return t;
   };
   const madeBy = row => {
@@ -303,7 +303,7 @@
     bar.append(cancel, save);
     form.append(field('Customer', f.customer), field('Person', f.contact_name), field('Email', f.contact_email),
       field('Phone', f.contact_phone), field('First day', f.first_day), field('Last day', f.last_day),
-      field('Buses', f.bus_count), field('Passengers', f.passengers), field('From', f.pickup), field('To', f.destination),
+      field(window.SchedulerVehicles.word(2, { capital: true }), f.bus_count), field('Passengers', f.passengers), field('From', f.pickup), field('To', f.destination),
       field('Third party, after direct customers', f.third_party), field('Notes', notes), bar);
 
     const shut = () => { editingId = null; draw(); };

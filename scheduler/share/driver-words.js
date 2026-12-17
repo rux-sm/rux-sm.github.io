@@ -50,8 +50,10 @@
     today: 'Today',
     tomorrow: 'Tomorrow',
     assignment: 'Assignment',
-    bus: number => `Bus ${number}`,
-    busNotSet: 'Bus not set',
+    // A vehicle by its number: the link is read with no office settings and
+    // without the vehicle's type, so it takes the general word.
+    bus: number => `Vehicle ${number}`,
+    busNotSet: 'Vehicle not set',
     accepted: 'Accepted',
     declined: 'Declined',
     yard: 'Yard',
@@ -64,8 +66,8 @@
     handoffAt: time => `Handoff at ${time}`,
     agreeHandoff: name => `Agree the handoff time with ${name}`,
     handoffComing: 'Dispatch will send the handoff time',
-    // A numbered relief's swap: off where they hand the bus over, on where they take it back.
-    swapLine: (swap, bus, place, time) => `${swap === 'off' ? 'Hand off' : 'Take over'}${bus ? ` bus ${bus}` : ''}${place ? ` at ${place}` : ''}${time ? `, ${time}` : ''}`,
+    // A numbered relief's swap: off where they hand the vehicle over, on where they take it back.
+    swapLine: (swap, bus, place, time) => `${swap === 'off' ? 'Hand off' : 'Take over'}${bus ? ` vehicle ${bus}` : ''}${place ? ` at ${place}` : ''}${time ? `, ${time}` : ''}`,
     spotAt: time => `Spot at ${time}`,
     about: time => `about ${time}`,
     tripPickup: place => `Trip pickup: ${place}`,
@@ -146,7 +148,7 @@
     },
 
     // Requirement names the page writes for a trip saved before the office kept a list.
-    legacy: { sleeper: 'Sleeper bus', pax56: '56-passenger bus', adaLift: 'Wheelchair lift', hotel: 'Hotel', fuelCard: 'Fuel card' },
+    legacy: { sleeper: 'Sleeper vehicle', pax56: '56-passenger vehicle', adaLift: 'Wheelchair lift', hotel: 'Hotel', fuelCard: 'Fuel card' },
   };
 
   const es = {
@@ -180,8 +182,8 @@
     today: 'Hoy',
     tomorrow: 'Mañana',
     assignment: 'Viaje',
-    bus: number => `Autobús ${number}`,
-    busNotSet: 'Autobús sin asignar',
+    bus: number => `Vehículo ${number}`,
+    busNotSet: 'Vehículo sin asignar',
     accepted: 'Aceptado',
     declined: 'Rechazado',
     yard: 'Patio',
@@ -194,7 +196,7 @@
     handoffAt: time => `Relevo a las ${time}`,
     agreeHandoff: name => `Acuerda la hora del relevo con ${name}`,
     handoffComing: 'Despacho te enviará la hora del relevo',
-    swapLine: (swap, bus, place, time) => `${swap === 'off' ? 'Entregas' : 'Recibes'}${bus ? ` el autobús ${bus}` : ''}${place ? ` en ${place}` : ''}${time ? ` a las ${time}` : ''}`,
+    swapLine: (swap, bus, place, time) => `${swap === 'off' ? 'Entregas' : 'Recibes'}${bus ? ` el vehículo ${bus}` : ''}${place ? ` en ${place}` : ''}${time ? ` a las ${time}` : ''}`,
     spotAt: time => `Llegar a las ${time}`,
     about: time => `${time} aprox.`,
     tripPickup: place => `Recogida del viaje: ${place}`,
@@ -272,7 +274,7 @@
       noFormText: 'Abre tus formularios desde el enlace de tu horario.',
     },
 
-    legacy: { sleeper: 'Autobús con litera', pax56: 'Autobús de 56 pasajeros', adaLift: 'Elevador para silla de ruedas', hotel: 'Hotel', fuelCard: 'Tarjeta de combustible' },
+    legacy: { sleeper: 'Vehículo con litera', pax56: 'Vehículo de 56 pasajeros', adaLift: 'Elevador para silla de ruedas', hotel: 'Hotel', fuelCard: 'Tarjeta de combustible' },
   };
 
   // How each language writes a date, through the browser's own formatting.

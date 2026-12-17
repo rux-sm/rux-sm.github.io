@@ -196,7 +196,7 @@ expect('a working day preps for tomorrow, and a Friday, a Saturday and a Sunday 
 expect('a page\'s gaps in words, for the connector: nothing on a ready leg, and each gap named by its bus and person',
   [gapWords(ready), gapWords(page(raw.trip, 'outbound', { ...read, busesById: new Map([[1, { id: 1, number: 763 }]]), statuses: new Map() }))],
   [[], ['Confirmation: Not yet', 'Itinerary: Missing', 'Contact: Missing', 'Driver info: to do',
-    'Bus 763, George: Trip not sent', 'Bus 763, George: Itinerary: to do', 'Bus 763, George: Envelope: to do', 'Bus 763, George: Reminder: to do']]);
+    'Vehicle 763, George: Trip not sent', 'Vehicle 763, George: Itinerary: to do', 'Vehicle 763, George: Envelope: to do', 'Vehicle 763, George: Reminder: to do']]);
 
 expect('the summary counts the day\'s legs and the ready ones',
   summary([trip, { ...trip, id: 'u', confirmed: false }], day(1), read), { legs: 2, ready: 1 });

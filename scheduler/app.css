@@ -2763,7 +2763,7 @@ button.scheduler-row-head__num:focus { outline: none; }
 }
 /* The badge on a driver's mark, in the status colour of their answer, on a
    trip bar and on a phone's sheet. */
-svg[data-badge="blue"] { --rux-icon-badge: var(--rux-status-blue); }
+svg[data-badge="yellow"] { --rux-icon-badge: var(--rux-status-yellow); }
 svg[data-badge="green"] { --rux-icon-badge: var(--rux-status-green); }
 svg[data-badge="red"] { --rux-icon-badge: var(--rux-status-red); }
 svg[data-badge="purple"] { --rux-icon-badge: var(--rux-status-purple); }

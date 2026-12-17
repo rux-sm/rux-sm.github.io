@@ -236,7 +236,7 @@ const useOf = m => m ? [...m.walk()].find(n => n.tagName === 'USE')?.getAttribut
 const icon = c => useOf(c.querySelector('.scheduler-crew__mark'));
 expect('each driver state is the person with its answer in a badge',
   drawn('crew', 'Each status').map(b => { const c = b.querySelector('.scheduler-crew'); return [icon(c), c.querySelector('.scheduler-crew__mark svg').dataset.badge ?? null, c.classList.contains('scheduler-crew--declined')]; }),
-  [['#r-user--not-sent', null, false], ['#r-user--waiting', null, false], ['#r-user--waiting', 'blue', false],
+  [['#r-user--not-sent', null, false], ['#r-user--waiting', null, false], ['#r-user--waiting', 'yellow', false],
     ['#r-user--confirmed', 'green', false], ['#r-user--confirmed', 'green', false], ['#r-user--declined', 'red', true]]);
 const [relief] = drawn('crew', 'Co-driver and relief');
 expect('every seat wears its answer before its name, and a relief the swap arrow after it',

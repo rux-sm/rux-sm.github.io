@@ -166,7 +166,7 @@
   const DRIVER_STATUSES = [
     { value: 'off', label: 'Not sent', tone: 'off', icon: '#i-circle-dash', indicator: 'rux--icon-indicator--not-started', seat: { href: '#r-user--not-sent', badge: null } },
     { value: 'pending-assignment', label: 'Pending assignment', tone: 'warning', icon: ALERT_ICON.warning, indicator: 'rux--icon-indicator--caution-minor', seat: { href: '#r-user--waiting', badge: null } },
-    { value: 'pending-response', label: 'Pending response', tone: 'normal', icon: '#i-in-progress', indicator: 'rux--icon-indicator--in-progress', seat: { href: '#r-user--waiting', badge: 'blue' } },
+    { value: 'pending-response', label: 'Pending response', tone: 'normal', icon: '#i-in-progress', indicator: 'rux--icon-indicator--in-progress', seat: { href: '#r-user--waiting', badge: 'yellow' } },
     { value: 'confirmed', label: 'Confirmed', tone: 'success', icon: '#i-checkmark--filled', indicator: 'rux--icon-indicator--succeeded', seat: { href: '#r-user--confirmed', badge: 'green' } },
     { value: 'declined', label: 'Declined', tone: 'error', icon: '#i-error--filled', indicator: 'rux--icon-indicator--failed', seat: { href: '#r-user--declined', badge: 'red' } },
   ];

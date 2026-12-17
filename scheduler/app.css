@@ -6578,28 +6578,38 @@ html[data-scheduler-takeover] {
   line-height: 1;
 }
 
-/* The Vehicle types dialog: a row per type, its name and drawing side by side
-   with the moves at the end, and how many units hold it under them. */
-.scheduler-types {
+/* Settings' vehicle types: a row per type, its name, drawing, seats and
+   Shown side by side with the moves at the end, and how many units hold it
+   under them. The head names the columns, as the needs' head does. */
+.scheduler-settings-types { grid-column: 1 / -1; }
+.scheduler-settings-types__head,
+.scheduler-settings-types__row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) 8rem 4rem 3rem 6rem;
+  gap: var(--rux-spacing-03);
+  align-items: center;
+}
+.scheduler-settings-types__rows {
   list-style: none;
-  margin: 0 0 var(--rux-spacing-03);
+  margin: 0;
   padding: 0;
   display: grid;
   gap: var(--rux-spacing-03);
 }
-.scheduler-types__row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 8rem auto;
-  align-items: center;
-  gap: var(--rux-spacing-03);
+.scheduler-settings-types__head {
+  margin-block-end: var(--rux-spacing-03);
+  color: var(--rux-text-secondary);
+  font-size: var(--rux-label-01-font-size);
+  line-height: var(--rux-label-01-line-height);
+  letter-spacing: var(--rux-label-01-letter-spacing);
 }
-.scheduler-types__actions { display: flex; }
-.scheduler-types__held {
+.scheduler-settings-types__row > .rux--checkbox-wrapper { justify-content: center; }
+.scheduler-settings-types__actions { display: flex; }
+.scheduler-settings-types__held {
   grid-column: 1 / -1;
   color: var(--rux-text-secondary);
   font-size: var(--rux-label-01-font-size);
 }
-.scheduler-types__error:empty { display: none; }
 /* The Follow-ups box's error, hidden while it has nothing to say. */
 .scheduler-follow-error:empty { display: none; }
 /* The Route times box's error, in the error's colour, hidden while empty. */

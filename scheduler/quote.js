@@ -177,6 +177,8 @@
     'texting-v1': { messages_account: '' },
     'quickbooks-invoice-v1': { realm: null, items: {}, po_field: null, contact_field: null },
     'requirements-v1': [],
+    'vehicle-types-v1': [],
+    'vehicle-word-v1': { word: 'vehicle' },
     'billing-workflow-v1': {
       workflow: { contractSigned: { label: 'Contract', active: true }, poReceived: { label: 'Purchase order', active: true },
         invoiced: { label: 'Invoice', active: true } },
@@ -184,6 +186,8 @@
     },
   };
   const office = structuredClone(OFFICE_DEFAULTS);
+  // The fleet, read only by the Settings page, whose Fleet tab counts and renumbers it.
+  let units = [];
   let client = null;
   let canSave = false;
 
@@ -223,6 +227,11 @@
     mileage = miles.data.map(m => ({ ...m, rate: Number(m.rate) })).sort((a, b) => a.rate - b.rate);
     const kept = await client.from('settings').select('key,value').in('key', Object.keys(OFFICE_DEFAULTS));
     if (kept.error) throw new Error(kept.error.message);
+    if (window.SchedulerFleetSettings) {
+      const fleet = await client.from('buses').select('id,type,year,number,sort_order');
+      if (fleet.error) throw new Error(fleet.error.message);
+      units = fleet.data;
+    }
     for (const key of Object.keys(OFFICE_DEFAULTS)) {
       const saved = kept.data.find(r => r.key === key)?.value;
       // The needs are a list, kept whole; every other row is an object the defaults fill in.
@@ -891,6 +900,7 @@
         textContent: "The Google account the office's phone is paired with. Every driver's Messages link opens in it." }));
       $('scheduler-settings-texting').replaceChildren(texting);
       window.SchedulerQuickBooksSettings?.draw(office['quickbooks-invoice-v1']);
+      window.SchedulerFleetSettings?.draw({ types: office['vehicle-types-v1'], word: office['vehicle-word-v1'], units });
     };
     $('scheduler-settings-add-need').addEventListener('click', () => addNeedRow().querySelector('input').focus());
     // Every other open Scheduler tab reloads, people.js's; the toast says how many it went to.
@@ -989,7 +999,9 @@
       out['rate-calendar-v1'] = { months };
       const tab = readOfficeTab();
       if (tab.problem) return tab;
-      return { rows: [...Object.entries(out).map(([key, value]) => ({ key, value })), ...tab.rows] };
+      const fleet = window.SchedulerFleetSettings?.read() ?? { rows: [], renames: [] };
+      if (fleet.problem) return fleet;
+      return { rows: [...Object.entries(out).map(([key, value]) => ({ key, value })), ...tab.rows, ...fleet.rows], renames: fleet.renames };
     };
 
     // The page's fields as rows to save, or a sentence saying what is wrong.
@@ -1054,6 +1066,9 @@
         const keep = new Set(list.map(m => m.id));
         const gone = mileage.filter(m => !keep.has(m.id)).map(m => m.id);
         const chosen = list.find(m => m.is_default).id;
+        // A renamed vehicle type is renamed where units, trips and customers hold it first.
+        const renamed = async ([was, to]) => { await window.SchedulerVehicles.rename(client, was, to); return { error: null }; };
+        const types = kept.rows.find(r => r.key === 'vehicle-types-v1')?.value;
         // The old default is cleared first: at most one row may be the default,
         // and the database checks that row by row.
         const steps = [
@@ -1061,7 +1076,10 @@
           () => client.from('quote_mileage_rates').update({ is_default: false }).eq('is_default', true).neq('id', chosen),
           () => gone.length ? client.from('quote_mileage_rates').delete().in('id', gone) : { error: null },
           () => client.from('quote_mileage_rates').upsert(list),
+          ...kept.renames.map(r => () => renamed(r)),
           () => client.from('settings').upsert(kept.rows, { onConflict: 'key' }),
+          // The fleet's saved order follows the types' order.
+          async () => { if (types) await window.SchedulerFleetSettings.renumber(client, types, kept.renames); return { error: null }; },
         ];
         for (const step of steps) {
           const { error } = await step();

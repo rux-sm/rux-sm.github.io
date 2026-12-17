@@ -186,6 +186,26 @@
       .map(x => x.v);
   }
 
+  /* THE FLEET'S SAVED ORDER, `sort_order`, which the Fleet page writes as a
+     vehicle is saved and the Settings page as the types move: by type in the
+     office's order, then newest first, then by number, read as a number so 9
+     comes before 10. `renumbering` is the writes that put a fleet in it. */
+  const numberOf = v => {
+    const digits = String(v?.number ?? '').replace(/\D/g, '');
+    return digits ? Number(digits) : Number.MAX_SAFE_INTEGER;
+  };
+  const typeRank = v => {
+    const at = types.findIndex(t => t.name.toLowerCase() === key(v));
+    return at < 0 ? types.length : at;
+  };
+  const fleetOrder = (a, b) => (typeRank(a) - typeRank(b))
+    || ((b.year ?? -Infinity) - (a.year ?? -Infinity) || 0)
+    || (numberOf(a) - numberOf(b))
+    || String(a.number || '').localeCompare(String(b.number || ''));
+  const renumbering = fleet => [...fleet].sort(fleetOrder)
+    .map((v, i) => ({ id: v.id, sort_order: i + 1, was: v.sort_order }))
+    .filter(r => r.sort_order !== r.was);
+
   // The drawing for a type, or null where it has none.
   const iconOf = typeName => ICONS[typeOf(typeName)?.icon]?.href ?? null;
 
@@ -240,7 +260,7 @@
 
   window.SchedulerVehicles = {
     ICONS, STANDARD, KEY, WORD_KEY, label, name, title, key, order, iconOf, inkOn, typeOf, offered, choices, defaultType,
-    seatsOf, count, word: wordFor, read, save, saveWord, rename, setWord,
+    seatsOf, count, numberOf, typeRank, fleetOrder, renumbering, word: wordFor, read, save, saveWord, rename, setWord,
     get types() { return types.map(t => ({ ...t })); },
     get wordSetting() { return word; },
     set: setTypes,

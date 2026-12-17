@@ -146,24 +146,8 @@
   };
 
 
-  /* ══ The fleet's order ══════════════════════════════════════════════════
-     One comparator, used by the list, by the renumbering and by the board
-     through the column it writes. A number is read as a number, so bus 9
-     comes before bus 10. */
-  const numberOf = b => {
-    const digits = String(b.number ?? '').replace(/\D/g, '');
-    return digits ? Number(digits) : Number.MAX_SAFE_INTEGER;
-  };
-  // A type the list lacks sorts after every type it has.
-  const typeRank = b => {
-    const at = Vehicles.types.findIndex(t => t.name === b.type);
-    return at < 0 ? Vehicles.types.length : at;
-  };
-  const fleetOrder = (a, b) =>
-    (typeRank(a) - typeRank(b))
-    || ((b.year ?? -Infinity) - (a.year ?? -Infinity) || 0)
-    || (numberOf(a) - numberOf(b))
-    || String(a.number || '').localeCompare(String(b.number || ''));
+  // The fleet's order, one comparator for the list and the board, is vehicles.js's.
+  const { numberOf, typeRank, fleetOrder, renumbering } = Vehicles;
 
   /* ══ The list ═══════════════════════════════════════════════════════════ */
   let buses = [];
@@ -480,7 +464,7 @@
     set('number', b.number);
     set('capacity', b.capacity == null ? '' : String(b.capacity));
     fillTypes(b.type);
-    set('type', b.type || Vehicles.types[0]?.name || '');
+    set('type', b.type || Vehicles.defaultType() || '');
     set('year', b.year == null ? '' : String(b.year));
     set('make', b.make);
     set('model', b.model);
@@ -1092,7 +1076,7 @@
       loaded = null;
       loadedOut = [];
       out = [];
-      fillForm({ status: 'active', type: Vehicles.types[0]?.name || null });
+      fillForm({ status: 'active', type: Vehicles.defaultType(), capacity: Vehicles.seatsOf(Vehicles.defaultType()) });
     } else {
       loaded = buses.find(b => b.id === busId) || null;
       if (!loaded) return false;
@@ -1116,17 +1100,6 @@
   }
   form?.addEventListener('input', changed);
   form?.addEventListener('change', changed);
-
-  /* THE FLEET'S NUMBERING. Every bus gets its place in the fleet's order,
-     1 upwards; only the rows whose number moved are written, so a save that
-     changes nothing about the order writes nothing. `fleet` is every bus as
-     it will be after this save, the one being saved included. */
-  function renumbering(fleet) {
-    const wanted = [...fleet].sort(fleetOrder);
-    return wanted
-      .map((b, i) => ({ id: b.id, sort_order: i + 1, was: b.sort_order }))
-      .filter(r => r.sort_order !== r.was);
-  }
 
   /* Writes the bus, then its days out if they changed, then the fleet's
      order. Each write that lands is kept as the page's saved state, so a
@@ -1228,118 +1201,22 @@
   // Leaving with unsaved changes, and a conflict found by Save.
   const panel = pair.records({ load: loadBus, dirty, save, reload });
 
-  /* The Type select lists the office's types, and the unit's own type too
-     where the list has lost it, so opening a unit never changes it. */
+  /* The Type select lists the types the office offers, and the unit's own
+     type too where the list has hidden or lost it, so opening a unit never
+     changes it. */
   function fillTypes(own) {
-    const select = field('type');
-    const names = Vehicles.types.map(t => [t.name, t.label || t.name]);
-    if (own && !names.some(([n]) => n === own)) names.push([own, own]);
-    select.replaceChildren(...names.map(([value, text]) => {
-      const option = el('option', 'rux--select-option', text);
-      option.value = value;
+    field('type').replaceChildren(...Vehicles.choices(own).map(c => {
+      const option = el('option', 'rux--select-option', c.text);
+      option.value = c.name;
       return option;
     }));
   }
-
-  /* ══ Vehicle types ══════════════════════════════════════════════════════
-     The office's own list, edited in a dialog opened from the list's
-     toolbar: a row per type with its name and its drawing, moved up or down,
-     and removed only while no unit holds it. Save writes the list, and a
-     renamed type is renamed on every unit and every trip that carries it. */
-  let typeRows = [];
-
-  function drawTypes() {
-    const host = $('scheduler-types-rows');
-    host.replaceChildren();
-    typeRows.forEach((t, i) => {
-      const row = el('li', 'scheduler-types__row');
-      const nameId = `scheduler-types-name-${i}`;
-      const name = el('input', 'rux--text-input');
-      name.id = nameId;
-      name.value = t.name;
-      name.setAttribute('aria-label', `Type ${i + 1} name`);
-      name.addEventListener('input', () => { t.name = name.value; });
-      const icon = el('select', 'rux--select-input');
-      icon.setAttribute('aria-label', `Type ${i + 1} drawing`);
-      for (const [key, value] of [['', 'Initial'], ...Object.entries(Vehicles.ICONS).map(([k, v]) => [k, v.label])]) {
-        const option = el('option', 'rux--select-option', value);
-        option.value = key;
-        icon.appendChild(option);
-      }
-      icon.value = t.icon || '';
-      icon.addEventListener('change', () => { t.icon = icon.value || null; });
-      const iconWrap = el('div', 'rux--select-input__wrapper');
-      iconWrap.append(icon, svgUse('#i-chevron--down', '16', '0 0 32 32', 'rux--select__arrow'));
-      const nameWrap = el('div', 'rux--text-input__field-wrapper');
-      nameWrap.appendChild(name);
-
-      const held = buses.filter(b => b.type === t.was).length;
-      const button = (href, label, off, run) => {
-        const b = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md');
-        b.type = 'button';
-        b.setAttribute('aria-label', label);
-        b.title = label;
-        b.disabled = off;
-        if (off) b.classList.add('rux--btn--disabled');
-        b.appendChild(svgUse(href, '16', '0 0 32 32'));
-        b.addEventListener('click', run);
-        return b;
-      };
-      const move = by => { typeRows.splice(i + by, 0, typeRows.splice(i, 1)[0]); drawTypes(); };
-      const actions = el('div', 'scheduler-types__actions');
-      actions.append(
-        button('#i-arrow--up', `Move ${t.name || 'this type'} up`, i === 0, () => move(-1)),
-        button('#i-arrow--down', `Move ${t.name || 'this type'} down`, i === typeRows.length - 1, () => move(1)),
-        button('#i-trash-can', held ? `${held} ${held === 1 ? 'unit is' : 'units are'} this type, so it stays`
-          : `Remove ${t.name || 'this type'}`, held > 0, () => { typeRows.splice(i, 1); drawTypes(); }),
-      );
-      row.append(nameWrap, iconWrap, actions);
-      if (held) row.appendChild(el('span', 'scheduler-types__held', `${held} ${held === 1 ? 'unit' : 'units'}`));
-      host.appendChild(row);
-    });
-    $('scheduler-types-error').textContent = '';
-  }
-
-  $('scheduler-types-open')?.addEventListener('click', () => {
-    typeRows = Vehicles.types.map(t => ({ ...t, was: t.name }));
-    drawTypes();
-    window.Rux?.modal?.open?.('scheduler-types-modal');
-  });
-  $('scheduler-types-add')?.addEventListener('click', () => {
-    typeRows.push({ name: '', icon: null, was: null });
-    drawTypes();
-    $(`scheduler-types-name-${typeRows.length - 1}`)?.focus();
-  });
-
-  $('scheduler-types-save')?.addEventListener('click', async () => {
-    const error = $('scheduler-types-error');
-    const rows = typeRows.map(t => ({ ...t, name: String(t.name || '').trim() })).filter(t => t.name);
-    const names = rows.map(t => t.name.toLowerCase());
-    if (!rows.length) { error.textContent = 'Keep at least one type.'; return; }
-    if (new Set(names).size !== names.length) { error.textContent = 'Two types have the same name.'; return; }
-    const save = $('scheduler-types-save');
-    save.disabled = true;
-    try {
-      // A renamed type is renamed where it is held first, so no unit, trip or
-      // customer is left holding a name the list has lost.
-      for (const t of rows.filter(r => r.was && r.was !== r.name)) {
-        await Vehicles.rename(client, t.was, t.name);
-        for (const b of buses) if (b.type === t.was) b.type = t.name;
-      }
-      await Vehicles.save(client, rows.map(({ was, ...t }) => t));
-      // The fleet's order follows the list's, in `sort_order` too.
-      for (const r of renumbering(buses)) {
-        const { error: e } = await client.from('buses').update({ sort_order: r.sort_order }).eq('id', r.id);
-        if (e) throw new Error(e.message);
-        buses.find(b => b.id === r.id).sort_order = r.sort_order;
-      }
-      window.Rux?.modal?.close?.('scheduler-types-modal');
-      drawList();
-      result('success', 'Vehicle types saved.');
-    } catch (e) {
-      error.textContent = `The types did not save. ${e.message}`;
-    } finally {
-      save.disabled = false;
+  // A type picked for a unit with no capacity yet fills in the type's seats.
+  field('type')?.addEventListener('change', () => {
+    const seats = Vehicles.seatsOf(field('type').value);
+    if (seats != null && !field('capacity').value.trim()) {
+      field('capacity').value = String(seats);
+      field('capacity').dispatchEvent(new Event('input', { bubbles: true }));
     }
   });
 

@@ -25,7 +25,7 @@ at `?id=`, a blank one at `?new`.
 | Schedule | `index.html` | the board, its panes and the trip editor, below | `data.js`, `app.js`, `bar.js` |
 | Live map | `live.html`, `?bus=` | Show all; a bus opens its panel, All buses goes back | `live.js`, `live-map.js` |
 | Trips | `trips.html`, `?show=` | Show select, Follow-ups, paging; a row opens the trip on the board | `trips.js` |
-| Fleet | `fleet.html` | Vehicle types; tabs Details, Trips, Maintenance (Add inspection, Add repair) | `fleet.js`, `away.js`, `inspection-items.js` |
+| Fleet | `fleet.html` | Vehicle types, which opens Settings → Fleet; tabs Details, Trips, Maintenance (Add inspection, Add repair) | `fleet.js`, `away.js`, `inspection-items.js`, `vehicles.js` |
 | Drivers | `drivers.html` | Forms to sign (`#forms`), a button in the band, and its Back; record tabs Details, Availability (Add time off, Add driver to keep apart), Trips (`#send`), Page, Documents, the last three once the driver is saved | `drivers.js`, `driver-forms.js`, `driver-send.js` |
 | — | `drivers.html?form=` | one form: Ask every driver, Download all signed, Send to all | `driver-forms.js` |
 | Partners | `partners.html` | tabs Details, Contacts, Drivers, Trips, Documents | `partners.js` |
@@ -38,7 +38,7 @@ at `?id=`, a blank one at `?new`.
 | Documents | `documents.html` | Kinds, Upload, Show old; `?trip=&kind=` is the driver-forms view | `documents.js`, `document-status.js` |
 | QuickBooks | `quickbooks.html` | report drop zone, customer list drop zone, Invoices to import, QuickBooks names | `quickbooks.js`, `quickbooks-match.js` |
 | History | `history.html`, `?trip=`, `?record=` | What, person and when filters, Show older | `history.js` |
-| Settings | `settings.html` | tabs Rates, Calendar, Trips, Office (QuickBooks, Claude, Open pages) | `quote.js`, `claude-connection.js`, `quickbooks-connection.js` |
+| Settings | `settings.html`, `#fleet` for the Fleet tab | tabs Rates, Calendar, Trips, Fleet (Called, Vehicle types, Add type), Office (QuickBooks, Claude, Open pages) | `quote.js`, `fleet-settings.js`, `vehicles.js`, `claude-connection.js`, `quickbooks-connection.js` |
 | — | `components.html` | bar and tip samples, by address only | `components.js` |
 
 Every record panel's head is the trip editor's: the name, the status, the

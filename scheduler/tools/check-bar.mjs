@@ -291,6 +291,10 @@ expect('a partner is a company: a building with its answer in a badge, solid whi
     return [useOf(m), m.querySelector('svg').dataset.badge ?? null];
   }),
   [['#r-company--waiting', 'yellow'], ['#r-company--confirmed', 'green'], ['#r-company--filled', null], ['#r-company', null]]);
+expect('the Components page draws a partner waited on, confirmed and back, a bus the customer drives and a cancelled trip, each icon in its place',
+  [...["A partner's answer and its trip back", 'Customer drives', 'Cancelled'].flatMap(n => drawn('trip-bar', n)).map(b => icon(b.querySelector('.scheduler-crew'))),
+    useOf(drawn('trip-bar', 'Cancelled')[0].querySelector('.scheduler-bar__cancelled'))],
+  [['#r-company--confirmed', '#r-company--waiting', '#r-company', '#i-car', '#i-error--outline'], '#i-misuse--outline'].flat());
 expect('a driver\'s and a partner\'s icon is their status, named for a screen reader, and not a button: the only presses on a bar are its chat mark, alert and close-out mark',
   [drawn('crew', 'Empty seats').flatMap(b => [...b.querySelectorAll('.scheduler-crew__mark')]).every(m => m.tagName === 'SPAN' && m.dataset.cardOpener == null),
     (() => { const m = drawn('trip-bar', 'Update ages')[0].querySelector('.scheduler-crew > .scheduler-crew__mark'); return [m.getAttribute('role'), !!m.getAttribute('aria-label')]; })(),
@@ -569,7 +573,7 @@ expect('wrong bus: the driver marked red, with the other bus', [wrong.classList.
 const riding = [...lit('Co-driver in another bus they ride').querySelectorAll('.scheduler-crew')].find(c => c.dataset.driverId === 'd2');
 expect('a co-driver in another bus they ride: that bus said quietly, no warning',
   [riding.classList.contains('scheduler-crew--riding'), text(riding, '.scheduler-crew__away'), has(riding, '.scheduler-crew__duty'), icon(riding), say(lit('Co-driver in another bus they ride'))],
-  [true, 'in 119', false, '#i-user--filled', null]);
+  [true, 'in 119', false, '#r-user--not-sent', null]);
 expect('two drivers: both in the row, the one at the wheel first',
   [...lit('Two drivers').querySelectorAll('.scheduler-crew')].map(c => c.classList.contains('scheduler-crew--wheel')), [true, false]);
 expect('driver rest is no problem of the bus\'s', say(lit('Resting')), null);

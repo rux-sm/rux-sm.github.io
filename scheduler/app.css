@@ -2768,6 +2768,10 @@ svg[data-badge="green"] { --rux-icon-badge: var(--rux-status-green); }
 svg[data-badge="red"] { --rux-icon-badge: var(--rux-status-red); }
 svg[data-badge="purple"] { --rux-icon-badge: var(--rux-status-purple); }
 svg[data-badge="gray"] { --rux-icon-badge: var(--rux-status-gray); }
+/* The symbol in a badge or a duty's disc is the mark inside every filled
+   status icon, the one dark ink overrides.css gives Carbon's, so a seat's
+   badge and the bar's alert read as one set in every theme. */
+svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
 .scheduler-crew__dot { inline-size: 13px; block-size: 13px; border-radius: 50%; background: currentColor; }
 .scheduler-crew__mark--empty > .scheduler-crew__dot { box-sizing: border-box; background: none; border: 1.5px dashed currentColor; }
 /* A relief's role after its name, on the bar's quiet step, since it says a

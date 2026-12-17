@@ -123,7 +123,7 @@
         partner_id: b.partner?.id ?? null, partner_confirmed: !!b.partner?.confirmed,
         partner_confirmed_at: b.partner?.confirmed ? new Date(now - 3 * DAY).toISOString() : null,
         partner_price: b.partner?.price ?? null, partner_vehicle: b.partner?.vehicle ?? null,
-        partner_driver_id: b.partner?.driver ?? null,
+        partner_driver_id: b.partner?.driver ?? null, self_drive: !!b.selfDrive,
       }));
       /* A relief in `crew` or `roles`, relief-start or relief-end, is a
          numbered relief, as the Route tab marks one: a `relief` row for its
@@ -178,6 +178,12 @@
     const covered = trip({ customer: 'Northside Band', destination: 'Austin, TX', bus_count: 3, buses: [crewed('b101'),
       { partner: { id: 'p1', confirmed: true, price: 2400, vehicle: 'Prevost H3-45, unit 52', driver: 'pd1' } },
       { partner: { id: 'p2' } }] });
+    // The same two partners on a trip still to leave, and one on a trip that is back.
+    const answered = { id: 'p1', confirmed: true, price: 2400, vehicle: 'Prevost H3-45, unit 52', driver: 'pd1' };
+    const ahead = trip({ customer: 'Riverbend Seniors', destination: 'Laredo, TX', start_date: day(5), end_date: day(6), bus_count: 2,
+      buses: [{ partner: answered }, { partner: { id: 'p2' } }] });
+    const coveredBack = trip({ customer: 'Harbor Tours', start_date: day(-2), end_date: day(-1), depart: '07:00', back: '17:00', quoted_price: 1850,
+      buses: [{ partner: answered }] });
 
     // ── The trip bar ────────────────────────────────────────────────────────
     const colours = [
@@ -261,6 +267,13 @@
           rows: [row('101', bar(covered)), partnerRowOf('p1', bar(covered, { slot: 1 })), partnerRowOf('p2', bar(covered, { slot: 2 }))] },
         { name: 'Needs a bus', note: 'A leg with no bus yet, in the No bus row.', days: 3,
           rows: [row('No bus', bar(trip({ customer: 'Mesa Robotics Club', destination: 'Port Aransas, TX' }), { assign: null }))] },
+        { name: "A partner's answer and its trip back", note: 'Before the bus leaves a partner wears its answer in a badge on the building, a yellow clock until it confirms and a green check once it has; once the trip is back, the building in outline.', days: 3,
+          rows: [partnerRowOf('p1', bar(ahead)), partnerRowOf('p2', bar(ahead, { slot: 1 })), partnerRowOf('p1', bar(coveredBack))] },
+        { name: 'Customer drives', note: 'Our bus with the customer driving: no seat, and Customer drives where the crew goes.', days: 3,
+          rows: [row('104', bar(trip({ customer: 'Mesa Robotics Club', destination: 'Corpus Christi, TX', buses: [{ bus: 'b104', selfDrive: true }] })))] },
+        { name: 'Cancelled', note: 'The cancelled mark where the alert would stand, and the reason it was cancelled where the crew goes.', days: 3,
+          rows: [row('105', bar(trip({ customer: 'Lakeview High School', cancelled_at: new Date(now - DAY).toISOString(),
+            cancellation_reason: 'The game moved to a home field.', buses: [crewed('b105')] })))] },
       ],
     };
 

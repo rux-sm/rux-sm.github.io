@@ -191,7 +191,7 @@
        !, and one in another of the buses they ride the filled person. */
     const seat = !bus || !item.dataset.driverId ? null
       : elsewhere ? { href: '#r-user--alert', badge: 'red', word: `In ${elsewhere.bus}` }
-      : riding ? { href: '#i-user--filled', badge: null, word: `In ${riding.bus}` }
+      : riding ? { href: '#r-user--not-sent', badge: null, word: `In ${riding.bus}` }
       : { ...seatOf(d), word: d ? (d.wheel ? DUTY.driving : DUTY[d.duty] ?? DUTY.unknown).word : 'Not logged in' };
     markTo(item, seat);
     item.querySelector(':scope > .scheduler-crew__away')?.remove();

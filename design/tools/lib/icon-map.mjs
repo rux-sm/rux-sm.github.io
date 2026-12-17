@@ -213,7 +213,7 @@ export const ICONS = {
   'duty--sleeper': { material: null, rux: 'duty--sleeper' },  // Samsara's sleeper berth: a moon cut out of a disc.
   'duty--off': { material: null, rux: 'duty--off' },  // Samsara's off duty: Carbon's pause disc over dark ink.
   'duty--none': { material: null, rux: 'duty--none' },  // A driver Samsara has no duty status for: a dash cut out of a disc.
-  'user--not-sent': { material: null, rux: 'user--not-sent' },  // A driver not yet sent their trip: the person alone, where its badged twins draw them.
+  'user--not-sent': { material: null, rux: 'user--not-sent' },  // A driver not yet sent their trip, or riding in another of the trip's buses: the person alone, where its badged twins draw them.
   'user--pending': { material: null, rux: 'user--pending' },  // A driver still to be assigned: the person in outline.
   'user--waiting': { material: null, rux: 'user--waiting' },  // A driver whose answer is waited on: the person with a clock in a badge.
   'user--alert': { material: null, rux: 'user--alert' },  // A driver with something wrong: the person with a ! in a badge.

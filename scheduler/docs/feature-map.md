@@ -38,7 +38,7 @@ at `?id=`, a blank one at `?new`.
 | Documents | `documents.html` | Kinds, Upload, Show old; `?trip=&kind=` is the driver-forms view | `documents.js`, `document-status.js` |
 | QuickBooks | `quickbooks.html` | report drop zone, customer list drop zone, Invoices to import, QuickBooks names | `quickbooks.js`, `quickbooks-match.js` |
 | History | `history.html`, `?trip=`, `?record=` | What, person and when filters, Show older | `history.js` |
-| Settings | `settings.html`, `#fleet` for the Fleet tab | tabs Rates, Calendar, Trips, Fleet (Called, Vehicle types, Add type), Office (QuickBooks, Claude, Open pages) | `quote.js`, `fleet-settings.js`, `vehicles.js`, `claude-connection.js`, `quickbooks-connection.js` |
+| Settings | `settings.html`, `#fleet` for the Fleet tab | tabs Rates, Calendar, Trips, Fleet (Called, Vehicle types with each type's drawing or initial before its name, Add type), Office (QuickBooks, Claude, Open pages) | `quote.js`, `fleet-settings.js`, `vehicles.js`, `claude-connection.js`, `quickbooks-connection.js` |
 | — | `components.html` | bar and tip samples, by address only | `components.js` |
 
 Every record panel's head is the trip editor's: the name, the status, the

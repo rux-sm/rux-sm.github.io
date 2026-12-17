@@ -2,9 +2,10 @@
    fleet-settings.js — THE SETTINGS PAGE'S FLEET TAB
    --------------------------------------------------------------------------
    What the office calls a vehicle, and its vehicle types as vehicles.js lays
-   them over the standard ones: a row a type with its name, its drawing, the
-   seats a new unit of it starts with and Shown, which says whether pickers
-   offer it, moved up or down into the order the board groups the fleet in.
+   them over the standard ones: a row a type with its name, marked as the
+   board marks it, its drawing, the seats a new unit of it starts with and
+   Shown, which says whether pickers offer it, moved up or down into the
+   order the board groups the fleet in.
    A standard type is hidden, never removed, so its key keeps the office's
    changes; one of the office's own is removed only while no unit holds it.
 
@@ -92,6 +93,21 @@
 
   const DRAWINGS = [['', 'Initial'], ...Object.entries(Vehicles.ICONS).map(([k, v]) => [k, v.label])];
 
+  /* The row's type as the board marks it, from what the row holds now: its
+     drawing, or the initial of its name, or of the word while it has none. */
+  function mark(drawing, name) {
+    const href = Vehicles.ICONS[drawing]?.href;
+    if (href) {
+      const svg = icon(href);
+      svg.setAttribute('class', 'scheduler-settings-types__mark');
+      return svg;
+    }
+    const said = String(name || '').trim() || Vehicles.word(1, { capital: true });
+    const letter = el('span', 'scheduler-settings-types__mark', said.charAt(0).toUpperCase());
+    letter.setAttribute('aria-hidden', 'true');
+    return letter;
+  }
+
   function drawRows() {
     const host = $('scheduler-settings-types');
     host.replaceChildren(...rows.map((t, i) => {
@@ -99,9 +115,12 @@
       const shown = t.label || t.name;
       const row = el('li', 'scheduler-settings-types__row');
       const name = input(`scheduler-settings-type-name-${n}`, `Type ${i + 1} name`, shown);
-      name.field.addEventListener('input', () => { t.text = name.field.value; });
+      const named = el('div', 'scheduler-settings-types__name');
+      named.append(mark(t.icon, shown), name.item);
+      const remark = () => named.firstChild.replaceWith(mark(t.icon, t.text ?? shown));
+      name.field.addEventListener('input', () => { t.text = name.field.value; if (!t.icon) remark(); });
       const drawing = select(`scheduler-settings-type-icon-${n}`, `${shown || 'Type'} drawing`, DRAWINGS, t.icon || '');
-      drawing.field.addEventListener('change', () => { t.icon = drawing.field.value || null; });
+      drawing.field.addEventListener('change', () => { t.icon = drawing.field.value || null; remark(); });
       const seats = input(`scheduler-settings-type-seats-${n}`, `${shown || 'Type'} seats`, t.seats == null ? '' : String(t.seats), 'numeric');
       seats.field.addEventListener('input', () => { t.seatsText = seats.field.value; });
       const on = check(`scheduler-settings-type-on-${n}`, `Offer ${shown || 'this type'}`, !t.hidden);
@@ -118,7 +137,7 @@
         actions.append(button('#i-trash-can', count ? `${Vehicles.count(count, null)} ${count === 1 ? 'is' : 'are'} this type, so it stays`
           : `Remove ${shown || 'this type'}`, count > 0, () => { rows.splice(i, 1); drawRows(); }));
       }
-      row.append(name.item, drawing.item, seats.item, on.item, actions);
+      row.append(named, drawing.item, seats.item, on.item, actions);
       if (count) row.appendChild(el('span', 'scheduler-settings-types__held', `${Vehicles.count(count, null)}`));
       return row;
     }));

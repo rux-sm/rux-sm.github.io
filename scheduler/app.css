@@ -6611,6 +6611,21 @@ html[data-scheduler-takeover] {
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
 .scheduler-settings-types__row > .rux--checkbox-wrapper { justify-content: center; }
+/* The type's mark before its name, as the board draws it: its drawing, or
+   its initial in a drawing's square. */
+.scheduler-settings-types__name {
+  display: flex;
+  align-items: center;
+  gap: var(--rux-spacing-03);
+  min-inline-size: 0;
+}
+.scheduler-settings-types__name > .rux--form-item { flex: 1; min-inline-size: 0; }
+.scheduler-settings-types__mark {
+  flex: none;
+  inline-size: 1rem;
+  text-align: center;
+  font-weight: var(--rux-heading-compact-01-font-weight);
+}
 .scheduler-settings-types__actions { display: flex; }
 .scheduler-settings-types__held {
   grid-column: 1 / -1;

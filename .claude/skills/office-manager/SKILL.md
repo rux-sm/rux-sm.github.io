@@ -1,6 +1,6 @@
 ---
-name: inbox-manager
-description: Run a task-manager session for the team inbox. rux pastes a Missive conversation link, or says check inbox, and this session starts one Claude Code session per thread, keeps a status board of them, routes rux's answers and new mail on a thread to that thread's session, and archives finished sessions in a batch. Use when rux says a session is a task manager or session manager, pastes a Missive link to work, asks where the inbox work stands, or says clean up.
+name: office-manager
+description: Run the Office Manager session for the team inbox. rux pastes a Missive conversation link, or says check inbox, and this session starts one Claude Code session per thread, keeps a status board of them, routes rux's answers and new mail on a thread to that thread's session, and archives finished sessions in a batch. Use when rux says a session is the office manager (or the task manager), says start the day or check inbox, pastes a Missive link to work, asks where the inbox work stands, or says clean up.
 ---
 
 # Managing the team inbox's sessions
@@ -13,18 +13,19 @@ reads and checks their reports, answers what the office rules already
 answer, and keeps one board of where every task stands; any change a task
 needs, a skill line included, goes back to its session.
 
-The manager's own session is titled `Task Manager`, so rux finds it in the
-sidebar under one name every day.
+The manager's own session is titled `Office Manager`, so rux finds it in the
+sidebar under one name every day. The `dev-manager` skill is the same job
+for code, in a session titled `Dev Manager`.
 
 ## Starting the day
 
-**One `Task Manager` session serves every day, cleared each morning rather
-than replaced,** because its session id names the notes folder that holds
-the board, and the thread sessions it started report to that id. rux types
+**One `Office Manager` session serves every day, cleared each morning rather
+than replaced,** because the thread sessions it started report to its id. rux types
 `/clear` in it, since a pinned session cannot be cleared by a tool, and then
 "start the day". The manager then:
 
-1. Loads this skill and reads the board file before anything else.
+1. Loads this skill, reads the board file before anything else, and opens
+   the Manager boards pane with the `open_boards` tool.
 2. Reads each Needs rux row waiting on a send, as clean up does in
    "Archiving", and moves the rows whose draft went out.
 3. Archives the Done rows, as "Archiving" says.
@@ -66,8 +67,8 @@ the board, and the thread sessions it started report to that id. rux types
   when he asks for the to do list.
 - **An hourly check refreshes the list without rux.** A scheduled task,
   `inbox-check`, runs on the hour from 8 to 5 on weekdays and writes the
-  inbox's threads not on the board to a Markdown file named inbox-new in
-  the manager's notes folder. The manager reads that file at the start of every turn, gives each
+  inbox's threads not on the board to
+  `~/.claude/manager-boards/office-inbox-new.md`. The manager reads that file at the start of every turn, gives each
   thread there a New row as above, and empties the file.
 - **A New row starts a session only on rux's word,** such as "start 2, 4",
   because a session costs a model's work and rux may be handling the thread
@@ -103,7 +104,7 @@ The brief, with the link and any note filled in:
     A rule rux gives you, or a trap that costs you a step, goes into the
     `trips` skill yourself, as its "When rux teaches something new" says,
     committing that file alone.
-    End every turn with the report shape in the `inbox-manager` skill.
+    End every turn with the report shape in the `office-manager` skill.
 
 The `background` says the session is one thread handed off by a manager
 that starts and archives sessions, that it makes the usual choices itself,
@@ -150,14 +151,29 @@ such as "1 keep, 2 relief seat". A trip a session found that needs work
 but belongs to no thread, such as one left without a bus, is its own row
 with no session.
 
-**The board is kept in a file as well,** a Markdown file named board in the
-manager's notes folder, which the app keeps under Application Support,
-Claude, side-session-notes, in a folder named for the manager's session id;
-it is rewritten whenever the board is reprinted. Each row there also holds
-the thread's full conversation id and the session's full id, because a long
-conversation is summarized and the summary keeps neither; after a summary,
-or after the morning's clear, the manager reads the file before anything
-else.
+**The board is kept in a file as well,** `~/.claude/manager-boards/office.json`,
+the one copy that outlives the chat: the Manager boards pane beside the chat
+draws it live, the hourly `inbox-check` reads its conversation ids, and after
+a summary, or after the morning's clear, the manager reads it before anything
+else. Whenever a state changes, the manager reads the file, changes it and
+writes it back whole, so no row loses its ids:
+
+    {
+      "manager": "office",
+      "updated": "<now, ISO 8601 with the offset>",
+      "rows": [
+        { "title": "<session title, or the thread's subject for a New row>",
+          "session": "<full session id, or null>",
+          "conversation": "<full conversation id, or null>",
+          "trip": "<trip number, or null>",
+          "state": "New | Working | Needs rux | Waiting on customer | Done",
+          "next": "<one line, as the board's Next cell>" }
+      ],
+      "questions": ["<requester>: <the question, as numbered under the board>"],
+      "notes": ["<a line rux should see, such as a commit not pushed>"]
+    }
+
+Rows stay in the board's order; a Done row stays until it is archived.
 
 ## Answers
 
@@ -176,6 +192,32 @@ else.
 - **A session not allowed to edit `.claude/` proposes its line instead,**
   with its section and rux's own words, and the manager writes and commits
   it, because a session cannot be given what its permissions refuse.
+
+## Follow-ups on quotes
+
+When rux asks for follow-ups, such as on the unconfirmed trips, each trip's
+session (or the manager, for a handful) works by these, because they are the
+office's defaults and only a date outside them goes to rux:
+
+- **Read the end of the thread first.** No draft when someone followed up in
+  the last few days, or the customer gave a date to wait for, such as "after
+  the break".
+- **Check the trip's bus is still free** with `get_trip` and
+  `find_availability` before chasing its quote; a bus gone since is flagged
+  to rux instead of followed up.
+- **The timing:** a first follow-up 7 days after the quote; a second 7 days
+  later, holding the bus until 4 days out; after that rux says whether the
+  bus is released. A school is asked for its PO before its break starts.
+- **Only proof confirms,** as the `trips` skill's `rules.md` says under
+  "Customers and confirmation": a customer's email yes, or the office's own
+  quote sent back with its Customer Signature blank, is not a signed quote,
+  so the trip stays unconfirmed and the follow-up asks for the signed quote
+  or the PO.
+- **Rux is asked before** a quote with no free bus, a price far from past
+  quotes for the same place and weekend, confirming, cancelling or releasing
+  a trip, and anything sent.
+- **No more than 3 or 4 sessions run at once,** a batch of trips going to one
+  session rather than one each when they are all follow-ups.
 
 ## Reading a report
 
@@ -198,7 +240,9 @@ itself only when the summary leaves the board's next step unclear.
 ## Archiving
 
 - **Archive in a batch,** when rux says clean up or the day ends, and only
-  the sessions on the board as Done. Archiving one session archives its
+  the sessions on the board as Done. At the end of the day the manager
+  cleans up without being asked when no session waits on rux, and says so
+  in one line. Archiving one session archives its
   finished siblings that share this checkout, so a Waiting on customer
   session is archived with them more often than not.
 - **An archived session is not a closed thread.** When new mail comes in on

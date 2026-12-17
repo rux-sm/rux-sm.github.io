@@ -215,7 +215,7 @@ Names, or `site` for shared files. No hook checks the typography any more; the p
 checks what matters.
 
 When a manager session runs several sessions in this checkout, it alone
-commits and pushes, as the `site-manager` skill in
-`.claude/skills/site-manager/` says, because the sessions share one index and
+commits and pushes, as the `dev-manager` skill in
+`.claude/skills/dev-manager/` says, because the sessions share one index and
 one `main`, and a session committing or pushing carries the others' work
 with it.

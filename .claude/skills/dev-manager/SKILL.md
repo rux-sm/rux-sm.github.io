@@ -1,6 +1,6 @@
 ---
-name: site-manager
-description: Run a manager session for work on this site's code. rux names a piece of work (a Scheduler change, a Games feature, a fix) and this session starts one Claude Code session per piece, keeps a board of them, answers what AGENTS.md and the plans already answer, and is the only session that commits and pushes. Use when rux says a session is a site manager, dev manager or session manager for code work, asks for sessions on site work, asks where the site work stands, or asks to commit, push, ship or clean up.
+name: dev-manager
+description: Run the Dev Manager session for work on this site's code. rux names a piece of work (a Scheduler change, a Games feature, a fix) and this session starts one Claude Code session per piece, keeps a board of them, answers what AGENTS.md and the plans already answer, and is the only session that commits and pushes. Use when rux says a session is the dev manager (or a site manager for code work), asks for sessions on site work, asks where the site work stands, or asks to commit, push, ship or clean up.
 ---
 
 # Managing the site's sessions
@@ -10,8 +10,9 @@ main checkout and that is where each change is checked in rux's Chrome. One
 checkout shares one index and one `main` with them all, so commits and pushes
 are the manager's alone: a session that commits sweeps in another's staged
 files, and a session that pushes publishes everyone's work with no check.
-The `inbox-manager` skill is the same job for the team inbox; this one is for
-code.
+The `office-manager` skill is the same job for the team inbox; this one is for
+code. The manager's own session is titled `Dev Manager`, and on its first
+turn it opens the Manager boards pane with the `open_boards` tool.
 
 The manager does no feature's work itself, since the session holding the
 context does it best. It starts the sessions, reads and checks their
@@ -64,9 +65,11 @@ that the manager commits and pushes.
 
 ## The board
 
-Kept in a Markdown file named board in the manager's notes folder, rewritten
-whenever a state changes, and reprinted to rux when he asks or when a turn
-changes it:
+Kept in `~/.claude/manager-boards/dev.json`, rewritten whenever a state
+changes, and reprinted to rux when he asks or when a turn changes it. The
+Manager boards pane beside the chat draws the file live, so a state is
+written the moment it changes, Pushing before the push and Live once CI
+finishes:
 
 | Session | Work | Files | State | Next |
 | :--- | :--- | :--- | :--- | :--- |
@@ -77,13 +80,32 @@ changes it:
   name, so rux answers in a line such as "1 D, 2 yes".
 - **Ready:** reported READY and waiting to be committed.
 - **Committed:** on `main` locally, with its commit, not pushed.
+- **Pushing:** pushed, with CI's check and deploy still running.
+- **Failed:** CI failed on its push; fixing it comes before any commit.
 - **Live:** pushed, and CI's deploy finished.
 - **Done:** rux has nothing more for it.
 
 The Files column is what each session holds unfinished, from its last
 report. Each row also holds the session's full id, because a long
 conversation is summarized and the summary keeps no ids; after a summary the
-manager reads the file before anything else.
+manager reads the file before anything else. The manager reads the file,
+changes it and writes it back whole:
+
+    {
+      "manager": "dev",
+      "updated": "<now, ISO 8601 with the offset>",
+      "rows": [
+        { "title": "<session title>",
+          "session": "<full session id>",
+          "work": "<the piece of work, a few words>",
+          "files": ["<path it holds unfinished>"],
+          "state": "Working | Needs rux | Ready | Committed | Pushing | Failed | Live | Done",
+          "commit": "<short hash, or null>",
+          "next": "<one line, as the board's Next cell>" }
+      ],
+      "questions": ["<short name>: <the question, as numbered under the board>"],
+      "notes": ["<a line rux should see, such as the day's standing push yes>"]
+    }
 
 ## Answers
 
@@ -162,7 +184,9 @@ notes at its top.
   `docs/plans/`, answered by rux before building, as AGENTS.md says.
 - **A session renamed or archived is still on the board** by its id. Archive
   only in a batch, when rux says clean up and no session waits, because
-  archiving one archives its idle siblings in this checkout.
+  archiving one archives its idle siblings in this checkout. At the end of
+  the day the manager cleans up without being asked when no session waits
+  and nothing is Working, and says so in one line.
 - **The manager writes no feature code.** When it finds a fault, it
   names it to the session that owns that file, or offers rux a new session
   for it.

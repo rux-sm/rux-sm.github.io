@@ -11913,7 +11913,7 @@
       };
       quoteMenu.addEventListener('click', () => openItemsMenu(quoteMenu, [
         { label: 'Preview and print customer quote', run: previewQuote },
-        { label: 'Calculator', run: () => openCalculator(null) },
+        { label: 'Calculator', run: () => openCalculator() },
         { label: 'Copy for QuickBooks', run: copyForQuickBooks },
         { label: 'Copy for invoice', run: copyForInvoice },
       ], 'Quote options'));
@@ -16392,13 +16392,12 @@
       return;
     }
 
-    if (item.id === 'scheduler-bar-menu-route') {
-      askCard(bar, true, 'route:');
-      return;
-    }
-
-    if (item.id === 'scheduler-bar-menu-forms') {
-      openForms(bar);
+    /* The trip sheet of the bar's leg, or of its route on a leg of more than
+       one, read from the saved trip; the trip open in the editor asks about
+       its changes first, as the Route tab's menu does. */
+    if (item.id === 'scheduler-bar-menu-sheet') {
+      const open = () => openTripForm({ form: 'driver-itinerary', layout: 'detailed', trip: bar.dataset.tripId, leg: barRoute(bar) || barLeg(bar) }, bar);
+      if (String(editing?.id) === bar.dataset.tripId) whenSafe(open); else open();
       return;
     }
 
@@ -16455,18 +16454,6 @@
       return;
     }
 
-    if (item.id === 'scheduler-bar-menu-calculator') {
-      openCalculator(bar);
-      return;
-    }
-
-    if (item.id === 'scheduler-bar-menu-update') {
-      // The card's Updates, with Add's box ready.
-      askCard(bar, true, 'updates');
-      openQuick(bar.dataset.tripId);
-      return;
-    }
-
     // The History page, narrowed to this trip, once unsaved work is settled.
     if (item.id === 'scheduler-bar-menu-history') {
       const href = `history.html?trip=${encodeURIComponent(bar.dataset.tripId)}`;
@@ -16486,11 +16473,6 @@
 
     if (item.id === 'scheduler-bar-menu-hotel') {
       markHotel(bar);
-      return;
-    }
-
-    if (item.id === 'scheduler-bar-menu-quickbooks') {
-      markEstimate(bar);
       return;
     }
 
@@ -16589,7 +16571,7 @@
     hotelItem.hidden = !bar.dataset.needHotel || locked;
     hotelItem.querySelector('.rux--menu-item__label').textContent =
       bar.dataset.hotelBooked ? 'Mark hotel not booked' : 'Mark hotel booked';
-    drawQuickBooksItem(bar);
+    drawQuoteItem(bar);
     drawInvoiceItem(bar);
     if (bar.dataset.cancelled != null) readOnlyMenu(bar);
     // Call or text rings the card's Needs bell while a driver on this bus is to be told of a change.
@@ -16604,9 +16586,9 @@
 
   /* A CANCELLED TRIP'S MENU only reads: the trip, in its read-only editor, and
      what it already has, its quote, its papers, its invoice and its email
-     thread, with the forms, the team chat and its history. Nothing that writes
+     thread, with the team chat and its history. Nothing that writes
      to it is shown, an upload or Add included; its editor brings it back. */
-  const CANCELLED_READS = ['open', 'quote', 'itinerary', 'po', 'contract', 'invoice', 'thread', 'forms', 'chat', 'history'];
+  const CANCELLED_READS = ['open', 'quote', 'itinerary', 'po', 'contract', 'invoice', 'thread', 'chat', 'history'];
   function readOnlyMenu(bar) {
     const trip = panelIndex.trips.get(bar.dataset.tripId);
     const has = {
@@ -16645,18 +16627,18 @@
     return assign ? { trip, assign, crew: crewOf(trip, assign, panelIndex.driversById, panelIndex.statuses, opts) } : null;
   }
 
-  /* One item per driver on the bar, after Call or text and Assign driver: the
+  /* One item per driver on the bar, after Assign driver and ahead of Call or text: the
      icon of their status, the one the bar and the editor draw, their name and
      status, and a submenu of the five statuses, each with its icon and theirs
      checked. The Driver seat's submenu ends with Change driver, moved in from
-     beside Call or text, so a driver's status and who drives are one item. A
+     ahead of Call or text, so a driver's status and who drives are one item. A
      role nobody fills has no status. */
   function fillCrewItems(bar) {
-    // Assign driver goes back beside Call or text before the old items go,
+    // Assign driver goes back ahead of Call or text before the old items go,
     // since it may sit inside one of them.
     const assign = document.getElementById('scheduler-bar-menu-assign');
     const anchor = document.getElementById('scheduler-bar-menu-contacts');
-    anchor.after(assign);
+    anchor.before(assign);
     for (const old of barMenu.querySelectorAll('[data-crew-part]')) old.remove();
     const found = barCrew(bar);
     const items = (found?.crew ?? []).filter(c => !c.needed).map(c => {
@@ -16707,8 +16689,7 @@
         el('div', 'rux--menu-item__label', `${name} · ${c.status.label}`), caret, sub);
       return item;
     });
-    let at = assign.parentElement === barMenu ? assign : anchor;
-    for (const item of items) { at.after(item); at = item; }
+    for (const item of items) anchor.before(item);
   }
 
   /* Saves one driver's status. `sync_trip_driver_statuses` takes the trip's
@@ -16813,17 +16794,6 @@
     const manualColumn = !rows.length && !!(trip?.invoice_number || trip?.invoiced);
     return number || file || manualColumn || (active && !!trip?.invoiced) ? { number, file } : null;
   }
-  // The estimate's mark, on a trip with no invoice yet.
-  function drawQuickBooksItem(bar) {
-    const item = document.getElementById('scheduler-bar-menu-quickbooks');
-    const trip = panelIndex.trips.get(bar.dataset.tripId);
-    item.hidden = !client || !trip || window.SchedulerBilling.placeholder(trip) || !!qbInvoiceOf(trip);
-    if (item.hidden) return;
-    const on = !!prepOf(trip)?.qb_estimate;
-    item.setAttribute('aria-checked', String(on));
-    item.querySelector('.rux--menu-item__selection-icon')
-      .replaceChildren(...(on ? [svgUse('#i-checkmark', '16', '0 0 20 20')] : []));
-  }
   /* One of the first group's items with a note beside its word, such as
      Upload on a trip without an itinerary: `note` null shows none, and
      `hide` hides the item. */
@@ -16863,6 +16833,17 @@
       const { box, done, wanted, upload } = paperIcons[name];
       box?.replaceChildren(on ? done : wants[name] ? wanted : upload);
     }
+  }
+  /* Quote: with the check a confirmed driver wears and the price sent beside
+     the word once Quote sent on the Billing tab records it, or else its own
+     icon and no note. */
+  const quoteIcon = document.querySelector('#scheduler-bar-menu-quote .rux--menu-item__icon');
+  const quoteIcons = { own: quoteIcon?.firstElementChild, sent: svgUse('#i-checkmark--filled', '16', '0 0 32 32') };
+  quoteIcons.sent.setAttribute('class', 'rux--icon-indicator--succeeded scheduler-status-icon');
+  function drawQuoteItem(bar) {
+    const sent = panelIndex.trips.get(bar.dataset.tripId)?.quote_sent_price;
+    noteItem('quote', sent == null ? null : usd(Number(sent)));
+    quoteIcon?.replaceChildren(sent == null ? quoteIcons.own : quoteIcons.sent);
   }
   /* Invoice: with the check a confirmed driver wears and its number once the
      trip has one; on a confirmed trip with none, In list once it is on the
@@ -17038,22 +17019,6 @@
       toast('success', 'On the QuickBooks list', 'Its invoice is numbered in the order it was sent.');
     } catch (err) {
       toast('error', `The trip was not added to the list. ${err.message}`);
-    }
-  }
-  async function markEstimate(bar) {
-    const trip = panelIndex.trips.get(bar.dataset.tripId);
-    if (!trip || qbInvoiceOf(trip)) return;
-    const was = !!prepOf(trip)?.qb_estimate;
-    toast('working', was ? 'Unmarking the QuickBooks estimate…' : 'Marking the estimate in QuickBooks…');
-    try {
-      const { error } = await withTimeout(client.from('trip_prep')
-        .upsert({ trip_id: trip.id, qb_estimate: !was }, { onConflict: 'trip_id' }).then(r => r));
-      if (error) throw new Error(error.message);
-      recordFieldChange(trip.id, 'qb_estimate', was, !was);
-      await show();
-      toast('success', was ? 'The estimate is not marked in QuickBooks.' : 'The estimate is in QuickBooks.');
-    } catch (err) {
-      toast('error', `The estimate was not marked. ${err.message}`);
     }
   }
 
@@ -18825,7 +18790,7 @@
       const calc = viewers.calc;
       const calcFromEditor = calcFor && String(calcFor.trip) === id;
       if (calc?.el && !calc.el.hidden && (calc.trip !== id || (editorOn(id) && !calcFromEditor)) && await asks(calc, 'the quote calculator')) {
-        if (editorOn(id)) openCalculator(null);
+        if (editorOn(id)) openCalculator();
         else openSavedCalculator(trip, selectedBar()?.dataset.tripId === id ? selectedBar().dataset.legKey : null);
       }
     } finally {
@@ -18856,7 +18821,7 @@
     closeViewMenu();
     const id = tripInFocus();
     const bar = selectedBar();
-    if (id && editorOn(id)) openCalculator(null, viewTrigger);
+    if (id && editorOn(id)) openCalculator(viewTrigger);
     else if (id) openSavedCalculator(panelIndex.trips.get(id), bar?.dataset.tripId === id ? bar.dataset.legKey : null, viewTrigger);
     else {
       calcFor = null;
@@ -18920,23 +18885,16 @@
 
   /* The quote calculator beside the week, filled with a leg's miles a day and
      its dead miles as the Route tab counts them, from what the
-     editor's fields say now, saved or not. A trip picked on the board opens in
-     the editor first, since the Route tab is where its days are counted. Until
-     the route has miles, typed estimated miles stand in, spread over the days
-     with the remainder on the first. `bar` is null from the editor's own row;
-     `opener` is what focus returns to, the toolbar's own button when that
-     opened it. */
-  async function openCalculator(bar, opener = bar ?? document.getElementById('scheduler-f-quotemenu')) {
-    if (bar && !isEditorTrip(bar)) {
-      const ref = barRef(bar);
-      whenSafe(() => { openRef(ref); if (String(editing?.id) === String(ref.tripId)) openCalculator(null); });
-      return;
-    }
+     editor's fields say now, saved or not, for the trip open in the editor.
+     Until the route has miles, typed estimated miles stand in, spread over
+     the days with the remainder on the first. `opener` is what focus returns
+     to, the toolbar's own button when that opened it. */
+  async function openCalculator(opener = document.getElementById('scheduler-f-quotemenu')) {
     // A trip just opened is still looking up the drives it has none for.
     const trip = editing?.id;
     await Promise.race([editing?.route?.drivesFound, new Promise(done => setTimeout(done, 3000))]);
     if (editing?.id !== trip) return;
-    const leg = bar ? bar.dataset.leg : (editing?.route ? wordOfLeg(editing.route.leg) : panelArgs?.ref?.leg);
+    const leg = editing?.route ? wordOfLeg(editing.route.leg) : panelArgs?.ref?.leg;
     const facts = calcFacts(leg);
     const params = new URLSearchParams();
     if (facts.miles) params.set('miles', facts.miles.join(','));

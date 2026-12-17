@@ -32,7 +32,7 @@
      they sit beside. Each href is written whole, because a page carries only
      the symbols its scripts name. */
   const ICONS = {
-    coach: { href: '#r-coach--side', label: 'Coach' },
+    coach: { href: '#r-coach--side--filled', label: 'Coach' },
     bus: { href: '#i-bus', label: 'Bus' },
     shuttle: { href: '#i-shuttle', label: 'Shuttle' },
     van: { href: '#i-van', label: 'Van' },

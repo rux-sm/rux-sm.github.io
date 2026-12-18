@@ -1757,12 +1757,14 @@ button.scheduler-row-head__num:focus { outline: none; }
 /* THE MARKS THAT OPEN A TIP ARE ONE BUTTON: the alert, a trip that is back's
    close-out mark and Updates. Each is its 16px glyph, then its count or age
    4px after it in a Carbon tag's regular label-01, with nothing behind them
-   at rest, and a pill of the trip's strong ink at the strengths of Design's
-   translucent layer, 8% and 14%, as the rule further down says when. Each
-   is as wide as what it says, so a count, an age or a glyph alone ends at
-   the same place at its row's end. */
+   at rest, and a pill of the trip's strong ink at the two strengths of
+   Design's translucent layer, as the rule further down says when. Each is
+   the small Carbon tag, its row's 18px, and one with a count or an age is
+   at least as wide as a glyph and three figures, so the alert's and
+   Updates' glyphs and words line up one over the other; a glyph alone is
+   as wide as its glyph. */
 .scheduler-bar [data-card-opener] {
-  --scheduler-mark-fill: color-mix(in srgb, var(--scheduler-ink-strong) 8%, transparent);
+  --scheduler-mark-fill: color-mix(in srgb, var(--scheduler-ink-strong) var(--rux-layer-translucent-strength), transparent);
   display: inline-flex;
   flex: none;
   align-self: center;
@@ -1783,8 +1785,11 @@ button.scheduler-row-head__num:focus { outline: none; }
   transition: background-color 70ms cubic-bezier(0.2, 0, 0.38, 0.9);
   position: relative;
 }
-/* A mark takes a press on its row's 18px and 4px past either side, where no
-   other mark stands, and never into the rows above and below. */
+.scheduler-bar [data-card-opener]:has(> .scheduler-bar__tag-word:not(:empty)) {
+  min-inline-size: calc(2 * var(--scheduler-pill-glyph-pad) + var(--scheduler-mark-glyph) + var(--rux-spacing-02) + 3ch);
+}
+/* A mark takes a press on its row's whole 18px and 4px past either side,
+   where no other mark stands, and never into the rows above and below. */
 .scheduler-bar [data-card-opener]::after {
   content: "";
   position: absolute;
@@ -1806,32 +1811,37 @@ button.scheduler-row-head__num:focus { outline: none; }
    route, in the destination's weight, so the line's end cuts the rest first. */
 .scheduler-bar__run > .scheduler-bar__group { flex: none; font-weight: var(--rux-heading-compact-01-font-weight); }
 /* MARKS OPEN, WORDS DO NOT. Only a bar's marks are pressed for something
-   of their own -- its icons -- and they say so with their fill: with the
-   pointer on the bar every mark shows its 8% pill, so what opens is seen
-   before it is aimed at, and the mark under the pointer, one on keyboard
-   focus, one whose tip is open and one being pressed fill to 14%. A press
-   on the bar's words, the times among them, only selects the trip, and a
-   driver's name is pulled to move them. A touch screen has no pointer to
+   of their own -- its icons -- and they say so with their fill, as a
+   Carbon ghost button does: the mark under the pointer shows its pill at
+   Design's translucent strength, and one on keyboard focus, one whose tip
+   is open and one being pressed fill to its hover strength. Only one mark
+   fills at a time, so two stacked pills never touch. The seats on the
+   drivers row and its "+1" fill the same way, and drop a list. A press
+   on the bar's other words, the times among them, only selects the trip. A touch screen has no pointer to
    wait for, so it shows no hover; the open and pressed states show on any
    screen. The compact board's and a static week's bars hold none that
    open. */
 @media (hover: hover) {
-  .scheduler-bar:hover [data-card-opener] { background-color: var(--scheduler-mark-fill); }
-  .scheduler-bar [data-card-opener]:hover { --scheduler-mark-fill: color-mix(in srgb, var(--scheduler-ink-strong) 14%, transparent); }
+  .scheduler-bar :is([data-card-opener], [data-menu-opener]):hover { background-color: var(--scheduler-mark-fill); }
 }
-.scheduler-bar [data-card-opener]:is([aria-expanded="true"], :focus-visible, :active) {
-  --scheduler-mark-fill: color-mix(in srgb, var(--scheduler-ink-strong) 14%, transparent);
+.scheduler-bar :is([data-card-opener], [data-menu-opener]):is([aria-expanded="true"], :focus-visible, :active) {
+  --scheduler-mark-fill: color-mix(in srgb, var(--scheduler-ink-strong) var(--rux-layer-translucent-hover-strength), transparent);
   background-color: var(--scheduler-mark-fill);
 }
-[data-motion="off"] .scheduler-week [data-card-opener] { transition: none; }
+[data-motion="off"] .scheduler-week :is([data-card-opener], [data-menu-opener]) { transition: none; }
 @media (prefers-reduced-motion: reduce) {
-  .scheduler-week [data-card-opener] { transition: none; }
+  .scheduler-week :is([data-card-opener], [data-menu-opener]) { transition: none; }
 }
 /* The +1 beside a return past midnight and the −1 beside a departure the
-   evening before, raised so the row keeps its height, and never under
-   Carbon's 12px, as the am and pm beside a time are not, in that size's own
-   tracking whatever the row's. */
-.scheduler-bar__next-day, .scheduler-bar__day-before { font-size: max(.75em, var(--rux-label-01-font-size)); letter-spacing: var(--rux-label-01-letter-spacing); line-height: 0; vertical-align: .4em; margin-inline-start: .1em; }
+   evening before stand on the time's own line, 4px after it, in the time's
+   own ink, which holds 4.5 to 1 where a late return is amber, never under
+   Carbon's 12px and in that size's own tracking whatever the row's, so
+   they never reach into the line above. */
+.scheduler-bar__next-day, .scheduler-bar__day-before {
+  font-size: max(.75em, var(--rux-label-01-font-size));
+  letter-spacing: var(--rux-label-01-letter-spacing);
+  margin-inline-start: var(--rux-spacing-02);
+}
 /* Carbon's two solid triangles, a bar's and a roster mark's, 8px wherever
    one is drawn. */
 .scheduler-bar,
@@ -2065,7 +2075,9 @@ button.scheduler-row-head__num:focus { outline: none; }
    trip's, trip-tips.js's `CONTAINER` laid over the icon pressed, which
    overrides.css places, keeps Carbon's body: its 14px type, its 16px inset,
    and each part 16px from the next with no rule between, the content's own
-   gap. Past the board's room a trip tip's body scrolls, the updates or the
+   gap, but a heading that starts a later group, as Alerts' Other needs,
+   24px from what is above it, so its group reads apart from the last. Past
+   the board's room a trip tip's body scrolls, the updates or the
    route's table, under the heading and over the footer. */
 .scheduler-tip.rux--toggletip-content {
   min-inline-size: 0;
@@ -2074,9 +2086,13 @@ button.scheduler-row-head__num:focus { outline: none; }
   letter-spacing: var(--rux-body-01-letter-spacing);
 }
 .scheduler-tip.rux--toggletip-content :is(.scheduler-tip__head, .scheduler-tip__row) { padding: 0; border: 0; }
+.scheduler-tip.rux--toggletip-content > * + .scheduler-tip__head { margin-block-start: var(--rux-spacing-03); }
 /* A tall tip's body scrolls with no scrollbar over its rows, as the board's
-   long lists do; the row cut at its edge shows there is more. */
+   long lists do; the row cut at its edge shows there is more. The updates'
+   list reaches the pencil's hang past its first and last rows and gives it
+   back, so a scroll box never cuts the first or last update's pencil. */
 .scheduler-trip-tip :is(.scheduler-tip__list, .scheduler-route) { overflow-y: auto; overscroll-behavior: none; scrollbar-width: none; }
+.scheduler-trip-tip .scheduler-tip__list { padding-block: var(--scheduler-pencil-hang); margin-block: calc(-1 * var(--scheduler-pencil-hang)); }
 /* A tip's count stands beside its name in the heading's own type. */
 .scheduler-tip--card { min-inline-size: 0; }
 .scheduler-tip__count { margin-inline-start: var(--rux-spacing-03); }
@@ -2136,8 +2152,10 @@ button.scheduler-row-head__num:focus { outline: none; }
   line-height: var(--rux-label-01-line-height);
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
-/* The 32px button stands 12px taller than the 20px line, so half of it hangs above and below. */
-.scheduler-tip__pencil { flex: none; margin-block: calc((var(--rux-body-01-font-size) * var(--rux-body-01-line-height) - var(--rux-layout-size-height-sm)) / 2); }
+/* The 32px button stands 12px taller than the 20px line, so half of it,
+   `--scheduler-pencil-hang`, hangs above and below. */
+.scheduler-tip { --scheduler-pencil-hang: calc((var(--rux-layout-size-height-sm) - var(--rux-body-01-font-size) * var(--rux-body-01-line-height)) / 2); }
+.scheduler-tip__pencil { flex: none; margin-block: calc(-1 * var(--scheduler-pencil-hang)); }
 .scheduler-tip__update > .scheduler-tip__edit { flex: 1 1 auto; }
 .scheduler-tip__foot > .rux--btn:only-child { margin-inline-start: auto; }
 /* THE POST-TRIP ENTRY, data.js's `postTripRows`, heads a trip's Updates
@@ -2893,22 +2911,51 @@ svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
 .scheduler-bar__times:has(> .scheduler-road__times) > .scheduler-bar__at { display: none; }
 /* THE DRIVERS have the last line to themselves, the crew its whole width. */
 .scheduler-bar__drivers > .scheduler-bar__crew { flex: 1 1 0; min-inline-size: 0; }
+/* EVERY SEAT IS A BUTTON on a full board, as the bar's marks are, and
+   drops that seat's list of drivers; the "+1" drops the seats it stands
+   for. At rest a seat reads as it always does, its mark and its name in the
+   row's own type and ink, and it fills as a mark does: Carbon's small tag,
+   the row's 18px, a pill whose sides are 4px where the mark starts it and
+   6px where the name or the count ends it. The seats stand side by side, so
+   the row's gap is their sides, and the row starts a side early, so the
+   first mark still stands under the times. */
+.scheduler-bar [data-menu-opener] {
+  --scheduler-mark-fill: color-mix(in srgb, var(--scheduler-ink-strong) var(--rux-layer-translucent-strength), transparent);
+  box-sizing: border-box;
+  block-size: var(--scheduler-row-h);
+  margin: 0;
+  border: 0;
+  border-radius: 1rem;
+  padding-block: 0;
+  padding-inline: var(--scheduler-pill-glyph-pad) var(--scheduler-pill-word-pad);
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 70ms cubic-bezier(0.2, 0, 0.38, 0.9);
+}
+.scheduler-bar__crew:has(> [data-menu-opener]) { gap: 0; margin-inline-start: calc(-1 * var(--scheduler-pill-glyph-pad)); }
+/* Carbon's 2px focus ring, inside the seat's 18px, in the footer's ink. */
+.scheduler-bar [data-menu-opener]:focus-visible { outline: 2px solid var(--scheduler-footer-fg); outline-offset: -1px; }
 /* Two seats show and the rest are a count after them, "+1", in the row's
    label-01, which crew-tip.js opens on. */
 .scheduler-bar__crew > :nth-child(n + 3 of .scheduler-crew) { display: none; }
-.scheduler-bar__more {
+.scheduler-bar__crew > .scheduler-bar__more {
   flex: none;
   font-size: var(--rux-label-01-font-size);
   letter-spacing: var(--rux-label-01-letter-spacing);
   font-weight: var(--rux-label-01-font-weight);
 }
+.scheduler-bar__crew > .scheduler-bar__more[data-menu-opener] { padding-inline: var(--scheduler-pill-word-pad); }
 /* A phone's bar is one tone over all its days, so a mark at the end of its
    first day would float in the middle of it: there Updates follows the
    times, and the crew is its names' width. */
 .scheduler-page[data-board="compact"] .scheduler-bar > .scheduler-bar__times { justify-content: flex-start; }
 .scheduler-page[data-board="compact"] .scheduler-bar__times > .scheduler-bar__end { margin-inline-start: 0; }
 .scheduler-page[data-board="compact"] .scheduler-bar__drivers > .scheduler-bar__crew { max-inline-size: max-content; }
-/* Unclipped, so the next-day mark above the figures shows whole. */
+/* A time and its next-day mark keep together, never cut. */
 .scheduler-bar__when { flex: none; overflow: visible; }
 /* Running late back: the expected return, or the time past the plan, amber,
    its a or p at full strength, since amber on a trip's colour has no room
@@ -2933,6 +2980,10 @@ svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
     --scheduler-crew-icon: calc(var(--scheduler-mark-glyph) + var(--rux-spacing-02));
     min-inline-size: calc-size(max-content, min(size, var(--scheduler-crew-icon) + 5ch));
     overflow: clip;
+  }
+  /* A seat button's sides are inside it too. */
+  .scheduler-bar__crew > .scheduler-crew[data-menu-opener]:not(:only-child) {
+    --scheduler-crew-icon: calc(var(--scheduler-mark-glyph) + var(--rux-spacing-02) + var(--scheduler-pill-glyph-pad) + var(--scheduler-pill-word-pad));
   }
   .scheduler-bar__crew > .scheduler-crew:not(:only-child):has(> .scheduler-crew__seat) {
     min-inline-size: calc-size(max-content, min(size, var(--scheduler-crew-icon) + 11ch));
@@ -2998,14 +3049,6 @@ svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
 .scheduler-bar__drivers:has(> .scheduler-road__who) > .scheduler-bar__crew { flex: 1 1 0; }
 .scheduler-bar__drivers:has(> .scheduler-road__who) > .scheduler-bar__crew:has(> .scheduler-crew:nth-child(2)) { flex-grow: 2; }
 
-/* A driver's name on a bar is what a press pulls the driver out by, whatever
-   seat they are in, so it shows the open hand; the trip in the editor and a
-   trip that is back give no driver up. While the figure is out the seat is dimmed, as a carried bar
-   is, and its mark is gone, the dot or a relief's arrows, because the mark is
-   the figure's head. */
-.scheduler-bar:not(.scheduler-bar--open, .scheduler-bar--back) .scheduler-bar__crew > .scheduler-crew[data-seat][data-driver-id] { cursor: grab; }
-.scheduler-crew.scheduler-crew--carried { opacity: .4; }
-.scheduler-crew.scheduler-crew--carried :is(.scheduler-crew__dot, .scheduler-crew__mark svg) { visibility: hidden; }
 /* The bar menu's Call or text carries the card's Needs bell, in its warning
    colour, while a driver on the bus is to be told of a change; its Open trip,
    Invoice, Itinerary and Email carry a note beside the word, such as the
@@ -4587,142 +4630,6 @@ svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
 .scheduler-avail__line:focus { outline: none; }
 .scheduler-avail__name:has(.scheduler-avail__line:focus-visible)::before { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
 .scheduler-avail__cell--busy { cursor: pointer; }
-
-/* A driver carried to a trip, from the roster or off another bar, is a figure
-   held at the pointer by the back of its shirt, where the closed-hand cursor
-   pinches it, both arms free, with the name beside it as Design's tag, lifted
-   as a carried bar is. The figure is drawn in the icon colour, white on a
-   dark theme and dark on a light one, until data.js gives one pulled out of
-   a bar its seat's own. Its pose is carried.js's: data.js writes each
-   frame's swing, stretch and limb angles as properties on the holder, and
-   each part turns by its own about its own joint. The holder takes no
-   pointer, so the bar under it is the one found.
-
-   While a name is carried, every bar with an empty seat is outlined
-   with a dashed line that breathes, so where a driver is wanted shows before
-   the pointer gets there. The bar under the pointer takes a solid ring
-   instead, outside its edge and over its neighbours, clear of the selected
-   trip's inset ring: the focus tone where the roster shows the driver free
-   on its days, and the warning tone where it shows them away or on another
-   bus. A warning, not a wall, because the drop is still asked. */
-.scheduler-carried {
-  position: fixed;
-  z-index: 1000;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--rux-spacing-02);
-  /* The pinch is 8px along the figure's top edge, set just under the pointer. */
-  margin-block-start: var(--rux-spacing-02);
-  margin-inline-start: -.5rem;
-  color: var(--rux-icon-primary);
-  pointer-events: none;
-}
-.scheduler-carried__name {
-  margin-block-start: var(--rux-spacing-03);
-  border-radius: 1rem;
-  box-shadow: var(--scheduler-lift);
-}
-.scheduler-carried__pull { flex: none; }
-.scheduler-carried__figure { display: block; overflow: visible; }
-/* Pulled out of a bar, the figure is set by data.js so its head sits on the
-   seat's dot and moves with the pointer, turned about its head to lean back
-   toward the dot, and hidden below the line the dot sat on, which data.js
-   moves down the figure as it comes out. Its name waits until it is free.
-   Free, it moves to the pointer on Carbon's expressive standard curve. */
-.scheduler-carried {
-  translate: var(--scheduler-carried-dx, 0) var(--scheduler-carried-dy, 0);
-  transition: translate 150ms cubic-bezier(0.4, 0.14, 0.3, 1);
-}
-.scheduler-carried--rooted .scheduler-carried__pull {
-  transform-origin: 13.5px 9.5px;
-  transform: rotate(var(--scheduler-carried-lean, 0deg));
-  clip-path: inset(-3rem -3rem calc(100% - var(--scheduler-carried-out, 100%)) -3rem);
-}
-.scheduler-carried--rooted .scheduler-carried__name { visibility: hidden; }
-/* Let go, nothing holds the figure, so the pinch of its shirt goes. Dropped
-   on a bar it lands, sits, lies, sits up and stands, bending at the hip and
-   swaying about its feet and not its pinch, and data.js keeps it with the bar. Seated, it goes
-   into the bar at its seat the way it came out, hidden below the dot's line. */
-.scheduler-carried--loose .scheduler-carried__pinch { visibility: hidden; }
-.scheduler-carried--standing .scheduler-carried__body { transform-origin: 9.75px 39.5px; }
-.scheduler-carried--planted .scheduler-carried__pull { transform-origin: 9px 27px; }
-/* The joints, in the drawing's own units: the pinch, the shoulder and the
-   hip, which the body is also moved by, from where it stands. The pinched shirt is a thinner line than a limb, so it is not read as
-   a raised arm. */
-.scheduler-carried__pinch { stroke-width: 1.25; }
-.scheduler-carried__body {
-  transform-origin: 8px 1px;
-  transform: translate(var(--scheduler-carried-hip-x, 0px), var(--scheduler-carried-hip-y, 0px))
-    rotate(var(--scheduler-carried-swing)) scaleY(var(--scheduler-carried-stretch));
-}
-/* Everything above the hip leans from it, apart from the legs: how a figure
-   sits, and lies with its legs along the ground. */
-.scheduler-carried__torso { transform-origin: 9px 27px; transform: rotate(var(--scheduler-carried-torso, 0deg)); }
-.scheduler-carried__arm { transform-origin: 9.5px 13.5px; transform: rotate(var(--scheduler-carried-arm)); }
-.scheduler-carried__arm--back { transform: rotate(var(--scheduler-carried-arm-back)); }
-.scheduler-carried__leg { transform-origin: 9px 27px; transform: rotate(var(--scheduler-carried-leg)); }
-.scheduler-carried__leg--back { transform: rotate(var(--scheduler-carried-leg-back)); }
-/* While its figure is out a name is dimmed, as a carried bar is where it sat.
-   Once the figure has fallen out of sight the name slides back in on its
-   tile in the selected fill, which fades, so it reads as there to pick up
-   again: Carbon's slow-01, 400ms, on the expressive entrance curve, since
-   the name arrives on screen. */
-.scheduler-avail__name--carried { cursor: grabbing; color: var(--rux-text-disabled); }
-@keyframes scheduler-avail-back { from { text-indent: -4rem; } }
-@keyframes scheduler-avail-back-tile { from { background-color: var(--scheduler-tile-selected); } }
-.scheduler-avail__name--back { animation: scheduler-avail-back 400ms cubic-bezier(0, 0, 0.3, 1); }
-.scheduler-avail__name--back::before { animation: scheduler-avail-back-tile 400ms cubic-bezier(0, 0, 0.3, 1); }
-.scheduler-bar.scheduler-bar--seat { outline: 2px solid var(--rux-focus); outline-offset: 1px; z-index: 2; }
-.scheduler-bar.scheduler-bar--seat-warn { outline: 2px solid var(--rux-support-warning); outline-offset: 1px; z-index: 2; }
-.scheduler-grid--carrying .scheduler-bar[data-wants-crew]:not(.scheduler-bar--open, .scheduler-bar--saving, .scheduler-bar--seat, .scheduler-bar--seat-warn) {
-  outline: 2px dashed var(--rux-focus);
-  outline-offset: 1px;
-  z-index: 1;
-  /* A light that loops is a motion Carbon has no answer for; see
-     design/docs/motion.md. */
-  animation: scheduler-bar-wants 1.1s ease-in-out infinite alternate;
-}
-@keyframes scheduler-bar-wants { to { outline-color: color-mix(in srgb, var(--rux-focus) 30%, transparent); } }
-@media (prefers-reduced-motion: reduce) {
-  .scheduler-grid--carrying .scheduler-bar[data-wants-crew] { animation: none; }
-}
-
-/* THE SEATS OF A BUS, WHILE A DRIVER IS CARRIED OVER ITS BAR. A bus with more
-   than one seat on lays them along the foot of its bar, over its update and
-   its crew, which the seats say again in full: a chip a seat, the seat's
-   name over who is in it. They share the bar's width, and where they do not
-   fit side by side, as four do not on one day, they take a second line. The
-   chip a release would take is ringed in the focus tone. One whose driver
-   would lose the seat is ringed in the warning tone and says Replace over
-   their name, so the colour is never the only signal. */
-.scheduler-seats {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--rux-spacing-01);
-  padding: var(--rux-spacing-01);
-  background: var(--rux-layer-01);
-}
-.scheduler-seats__seat {
-  display: flex;
-  flex: 1 1 3.5rem;
-  flex-direction: column;
-  min-inline-size: 0;
-  padding-inline: var(--rux-spacing-02);
-  color: var(--rux-text-primary);
-  background: var(--rux-layer-02);
-  outline: 1px solid var(--rux-border-subtle-02);
-  outline-offset: -1px;
-}
-.scheduler-seats__role,
-.scheduler-seats__who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.scheduler-seats__role { color: var(--rux-text-secondary); }
-.scheduler-seats__who--empty { color: var(--rux-text-helper); }
-.scheduler-seats__seat--aim { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
-.scheduler-seats__seat--replace { outline: 2px solid var(--rux-support-warning); outline-offset: -2px; }
-.scheduler-seats__seat--replace .scheduler-seats__role { color: var(--rux-text-primary); }
 
 /* On the board, every bar but the picked driver's steps back, so theirs stand
    out by contrast rather than by a shadow Carbon keeps for floating things,

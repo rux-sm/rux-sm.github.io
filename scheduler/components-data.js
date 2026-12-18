@@ -286,10 +286,10 @@
     }))));
     const crew = {
       id: 'crew', title: 'The crew',
-      intro: "Each seat in role order, the mark before its name the driver's answer: a person in outline to assign, solid once assigned and not sent, then with a yellow clock awaiting response, a green check confirmed and a red cross declined. A relief's seat says so in a word after the name. Once the vehicle has left, the answers are spent: what Samsara has the driver doing, or a grey question mark, while the trip runs and a person in outline once it is back.",
+      intro: "Each seat in role order, the mark before its name the driver's answer: a person in outline to assign, solid once assigned and not sent, then with a yellow square awaiting response, a green circle confirmed and a red triangle declined, each its own shape so colour is never the only sign. A relief is a clock in the person's place, with the same badges. Once the vehicle has left, the answers are spent: what Samsara has the driver doing, or a grey question mark, with a relief's word after the name, while the trip runs and a person in outline, or a relief's clock, once it is back.",
       samples: [
         { name: 'Each status', note: 'Each Carbon status has its own symbol; driver names retain their normal text.', days: 3, rows: statusRows },
-        { name: 'Co-driver and relief', note: 'Every seat wears its answer before its name; a relief at either end says relief after it.', days: 3,
+        { name: 'Co-driver and relief', note: 'Every seat wears its answer before its name; a relief at either end is the clock.', days: 3,
           rows: [row('101', bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', start_date: day(1), end_date: day(2), buses: [{ bus: 'b101',
             crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'pending-response'], ['d3', 'relief-start', 'confirmed'], ['d6', 'relief-end']] }] }), { span: 3 }))] },
         { name: 'Empty seats', note: 'A person in outline. Outside fourteen days the seat is on the quiet mark; inside the rolling fourteen-day departure window each seat is counted in the alert tag, which turns red.', days: 3,
@@ -298,7 +298,7 @@
         { name: 'A crew that does not fit', note: 'Every name gives way in an ellipsis, so each seat and its mark still show.', days: 3,
           rows: [row('105', bar(trip({ customer: 'Riverbend Seniors', start_date: day(1), end_date: day(1), back: '17:00', buses: [{ bus: 'b105',
             crew: [['d7', 'driver', 'confirmed'], ['d8', 'co-driver', 'pending-response'], ['d6', 'relief-end', 'confirmed']] }] }), { span: 1 }))] },
-        { name: 'Under way', note: 'The vehicle has left the yard: the answers are spent, so each driver is a grey question mark until Samsara says what they are doing, one who had declined too.', days: 3,
+        { name: 'Under way', note: 'The vehicle has left the yard: the answers are spent, so each driver is a grey question mark until Samsara says what they are doing, one who had declined too, and a relief says relief after the name.', days: 3,
           rows: [row('106', bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', buses: [{ bus: 'b106',
             crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'declined'], ['d3', 'relief-end', 'confirmed']] }] })))] },
       ],
@@ -354,11 +354,8 @@
         { name: 'Saving', note: 'Moved, and the database has not answered yet.', days: 3, rows: [row('102', used('Riverbend Seniors', { saving: true }, 'b102'))] },
         { name: 'Saved', note: 'A ring that grows and fades once the move is kept.', days: 3, replay: true,
           rows: [row('103', used('Lakeview High School', { classes: ['scheduler-bar--saved'] }, 'b103'))] },
-        { name: 'Refused', note: 'The same ring in red when a move or a dropped driver is turned away.', days: 3, replay: true,
+        { name: 'Refused', note: 'The same ring in red when a move or a change of seats is turned away.', days: 3, replay: true,
           rows: [row('104', used('Northside Band', { classes: ['scheduler-bar--refused'] }, 'b104'))] },
-        { name: 'Where a carried driver goes', note: 'The seat a dropped driver would take, and one the drop would warn about.', days: 3,
-          rows: [row('105', used('Coastal Youth Choir', { classes: ['scheduler-bar--seat'] }, 'b105')),
-            row('106', used('Harbor Tours', { classes: ['scheduler-bar--seat-warn'] }, 'b106'))] },
       ],
     };
 
@@ -532,7 +529,7 @@
           rows: [statusRows.find(r => r.bars[0].trip.customer === label)],
         })),
         ...window.SchedulerLegFacts.ROLES.filter(r => r.role.startsWith('relief-')).map(({ role, label }) => ({
-          name: `${label} icon`, note: 'A relief wears its answer before its name and says relief after it.', days: 3,
+          name: `${label} icon`, note: 'A relief is the clock, with its answer in a shape beside it.', days: 3,
           rows: [row('101', bar(trip({ start_date: day(1), end_date: day(2), buses: [{ bus: 'b101', roles: [role], crew: [['d3', role, 'confirmed']] }] })))],
         })),
         sample(crew, 'Empty seats'), sample(crew, 'A crew that does not fit'),

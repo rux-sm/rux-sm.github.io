@@ -27,7 +27,7 @@
    bar counts. `crewEl(c, due, stage)` is one crew member as the drivers row draws
    them, `partnerEl(assign, partner, stage)` the partner covering a bus in
    their place, `crewGlyph(c, stage)` the glyph before their name and
-   `seatEl(c)` the role word after it, which
+   `seatEl(c, stage)` the role word after it, which
    the phone's half sheet marks its seats with too, `stageOf(trip, leg)` where
    the trip has got to for those glyphs, `hasLeft(leg)` whether
    the leg's bus has left the yard, `glyphEl(glyph)` a glyph drawn, and
@@ -324,10 +324,16 @@
      has left the answers are spent, whatever they were: a grey question mark while the
      trip runs, which road-bar.js turns to the driver's duty where Samsara
      says it, and the person in outline again once it is back. An empty seat is the outline person,
-     and the alert tag says how urgent it is. A relief says so in a word
-     after the name. */
+     and the alert tag says how urgent it is. A relief is a clock where a
+     driver is the person, with the same badges; while the trip runs, when
+     every seat wears its duty, a relief says so in a word after the name. */
   const RELIEF_ROLES = new Set(['relief-start', 'relief-end']);
   const EMPTY_SEAT = { href: '#r-user--pending', box: '0 0 32 32', indicator: null, badge: null };
+  // Each person's relief twin, the clock, named whole so a page carries its symbol.
+  const RELIEF_GLYPHS = {
+    '#r-user--pending': '#r-relief--pending', '#r-user--not-sent': '#r-relief--not-sent', '#r-user--waiting': '#r-relief--waiting',
+    '#r-user--confirmed': '#r-relief--confirmed', '#r-user--declined': '#r-relief--declined',
+  };
   const STAGES = {
     out: { glyph: { href: '#r-duty--none', box: '0 0 32 32', indicator: null, badge: 'gray' }, words: 'On the trip' },
     back: { glyph: { href: '#r-user--pending', box: '0 0 32 32', indicator: null }, words: 'Trip finished' },
@@ -340,9 +346,9 @@
   };
   // A seat's glyph before its name. `crewEl` draws it, and the phone's half sheet its seats.
   function crewGlyph(c, stage) {
-    if (c.needed) return EMPTY_SEAT;
-    if (stage) return STAGES[stage].glyph;
-    return { ...c.status.seat, box: '0 0 32 32', indicator: null };
+    const glyph = c.needed ? EMPTY_SEAT : stage ? STAGES[stage].glyph : { ...c.status.seat, box: '0 0 32 32', indicator: null };
+    const twin = RELIEF_ROLES.has(c.role) && RELIEF_GLYPHS[glyph.href];
+    return twin ? { ...glyph, href: twin } : glyph;
   }
   const glyphEl = g => {
     const svg = svgUse(g.href, '16', g.box);
@@ -350,13 +356,19 @@
     if (g.badge) svg.dataset.badge = g.badge;
     return svg;
   };
-  // A relief's role after its name; a driver's needs no word, and an empty seat's name says it.
-  const seatEl = c => (RELIEF_ROLES.has(c.role) && !c.needed ? el('span', 'scheduler-crew__seat', 'relief') : null);
-  function crewEl(c, due, stage) {
+  /* A relief's role after its name while the trip runs, when its duty stands
+     where the clock was; a driver's needs no word, and an empty seat's name says it. */
+  const seatEl = (c, stage) => (RELIEF_ROLES.has(c.role) && !c.needed && stage === 'out' ? el('span', 'scheduler-crew__seat', 'relief') : null);
+  /* A SEAT, its answer's mark and who is in it. `press` makes it a button,
+     as the bar's alert and Updates are, which opens data.js's list of
+     drivers for this seat alone; one that is not is the seat read. The mark
+     says who and how they answered, so a seat button is named by it, and an
+     empty one by its words. */
+  function crewEl(c, due, stage, press = false) {
     const staged = !c.needed && stage;
-    const item = el('span', ['scheduler-crew', c.status?.value === 'declined' && !stage && 'scheduler-crew--declined',
+    const item = el(press ? 'button' : 'span', ['scheduler-crew', c.status?.value === 'declined' && !stage && 'scheduler-crew--declined',
       c.needed && due && 'scheduler-crew--due'].filter(Boolean).join(' '));
-    // A status, not a button: the driver's own card is their tile's in the rail.
+    if (press) menuOpener(item);
     // The person keeps the name's ink; a status colour is the badge's alone.
     const mark = el('span', c.needed ? 'scheduler-crew__mark scheduler-crew__mark--empty' : 'scheduler-crew__mark');
     if (!c.needed) {
@@ -365,17 +377,26 @@
     }
     mark.appendChild(glyphEl(crewGlyph(c, stage)));
     item.appendChild(mark);
-    item.appendChild(el('span', c.needed ? 'scheduler-crew__name scheduler-bar__none' : 'scheduler-crew__name',
-      c.needed ? (RELIEF_ROLES.has(c.role) ? 'No relief' : `No ${c.label.toLowerCase()}`) : crewName(c)));
-    const seat = seatEl(c);
+    const name = el('span', c.needed ? 'scheduler-crew__name scheduler-bar__none' : 'scheduler-crew__name',
+      c.needed ? (RELIEF_ROLES.has(c.role) ? 'No relief' : `No ${c.label.toLowerCase()}`) : crewName(c));
+    item.appendChild(name);
+    const seat = seatEl(c, stage);
     if (seat) item.appendChild(seat);
+    if (press && !c.needed) for (const said of [name, seat]) said?.setAttribute('aria-hidden', 'true');
     // What crew-tip.js says of the seat where the row cuts it.
-    item.dataset.name = c.needed ? item.querySelector('.scheduler-crew__name').textContent : c.who ? (c.who.name || c.who.short_name) : 'Unknown driver';
+    item.dataset.name = c.needed ? name.textContent : c.who ? (c.who.name || c.who.short_name) : 'Unknown driver';
     item.dataset.said = c.needed ? 'Seat to fill' : `${c.label} · ${staged ? STAGES[stage].words : c.status.label}`;
     if (c.driverId != null) item.dataset.driverId = c.driverId;
-    // The seat it is: what a press pulls its driver out by, and where a carried one goes in.
+    // The seat it is, which its list fills and its menu acts on.
     item.dataset.seat = c.role;
     return item;
+  }
+  // Marks a button as one that drops a menu from the bar, which data.js opens and app.css fills under the pointer.
+  function menuOpener(button) {
+    button.type = 'button';
+    button.dataset.menuOpener = '';
+    button.setAttribute('aria-haspopup', 'menu');
+    button.setAttribute('aria-expanded', 'false');
   }
 
   /* A BUS A PARTNER COVERS has no seat of ours: the drivers row names the
@@ -678,14 +699,14 @@
     const outAt = el('span', 'scheduler-bar__when');
     outAt.append(dep ? clockEl(dep) : blank());
     if (daysOut(leg) && dep) {
-      const mark = el('sup', 'scheduler-bar__day-before', `−${daysOut(leg)}`);
+      const mark = el('span', 'scheduler-bar__day-before', `−${daysOut(leg)}`);
       mark.title = 'Leaves the evening before';
       outAt.append(mark);
     }
     const backAt = el('span', 'scheduler-bar__when');
     backAt.append(back ? clockEl(back) : blank());
     if (daysBack(leg) && back) {
-      const mark = el('sup', 'scheduler-bar__next-day', `+${daysBack(leg)}`);
+      const mark = el('span', 'scheduler-bar__next-day', `+${daysBack(leg)}`);
       mark.title = daysBack(leg) > 1 ? `Returns ${daysBack(leg)} days later` : 'Returns the next day';
       backAt.append(mark);
     }
@@ -746,19 +767,28 @@
        it has not finished, and it starts before that stretch ends. */
     const due = staffingDue(leg);
     const stage = stageOf(trip, leg);
-    crewBox.append(...crew.map(c => crewEl(c, due, stage)));
+    /* Every seat is a button on a board that asks for them, `seatButtons`,
+       a trip out on the road too, and not on a cancelled trip or one back. */
+    const press = !!board.seatButtons && !cancelled && !bar.classList.contains('scheduler-bar--back');
+    crewBox.append(...crew.map(c => crewEl(c, due, stage, press)));
     if (isCovered(assign)) crewBox.appendChild(partnerEl(assign, partner, stage));
     if (isSelfDrive(assign)) crewBox.appendChild(noteEl('#i-car', SELF_DRIVE_TEXT));
     // Who drives this bar, for the driver grid to pick out.
     bar.dataset.drivers = crew.filter(c => c.driverId != null).map(c => c.driverId).join(' ');
-    // An empty seat, which app.css outlines while a driver is carried.
-    if (crew.some(c => c.needed)) bar.dataset.wantsCrew = 'true';
     /* THE DRIVERS ROW, the bar's footer: whoever drives it, across the whole
        line. Two seats show; past them the rest are a count, "+1", so two
        names read whole where three would each be cut, and crew-tip.js lists
-       every seat under the pointer. */
+       every seat under the pointer. Where the seats are buttons the count is
+       one too, which drops a list of the seats it stands for. */
     const more = crewBox.querySelectorAll(':scope > .scheduler-crew').length - 2;
-    if (more > 0) crewBox.appendChild(el('span', 'scheduler-bar__more', `+${more}`));
+    if (more > 0) {
+      const count = el(press ? 'button' : 'span', 'scheduler-bar__more', `+${more}`);
+      if (press) {
+        menuOpener(count);
+        count.setAttribute('aria-label', `${more} more ${more === 1 ? 'seat' : 'seats'}`);
+      }
+      crewBox.appendChild(count);
+    }
     addRow(bar, 'scheduler-bar__drivers', crewBox);
 
     bar.setAttribute('aria-label', [

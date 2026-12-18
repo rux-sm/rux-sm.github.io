@@ -170,7 +170,7 @@
       const seat = el('span', 'scheduler-sheet__seat');
       seat.append(Bar.glyphEl(Bar.crewGlyph(c, stage)));
       seat.append(el('span', null, c.needed ? (c.role.startsWith('relief-') ? 'No relief' : `No ${c.label.toLowerCase()}`) : Bar.crewName(c)));
-      const role = Bar.seatEl(c);
+      const role = Bar.seatEl(c, stage);
       if (role) seat.append(role);
       return seat;
     });

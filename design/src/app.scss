@@ -217,9 +217,18 @@ $dark-themes: "geist-dark", "rux-dark", "rux-100", "g110", "ant-dark", "spotify-
 // colour thinned to a wash, so the colour under it shows through and the
 // control reads one step up from it in every theme. Set on every themed
 // element as well as the root, so a nested theme mixes its own text colour.
+// Its two strengths are tokens of their own, so a control drawn in another
+// ink, such as a trip's on its coloured bar, mixes that ink at the same
+// strengths: 14% at rest and 24% under the pointer, open or pressed, so the
+// control shows on a saturated fill and the one under the pointer stands
+// clear of its neighbours.
+:root {
+  --rux-layer-translucent-strength: 14%;
+  --rux-layer-translucent-hover-strength: 24%;
+}
 :root, [data-theme] {
-  --rux-layer-translucent: color-mix(in srgb, var(--rux-text-primary) 8%, transparent);
-  --rux-layer-translucent-hover: color-mix(in srgb, var(--rux-text-primary) 14%, transparent);
+  --rux-layer-translucent: color-mix(in srgb, var(--rux-text-primary) var(--rux-layer-translucent-strength), transparent);
+  --rux-layer-translucent-hover: color-mix(in srgb, var(--rux-text-primary) var(--rux-layer-translucent-hover-strength), transparent);
 }
 
 // CARBON'S PALETTE AS TOKENS. A theme's tokens name roles; a step no role

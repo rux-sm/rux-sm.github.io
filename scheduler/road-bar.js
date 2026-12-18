@@ -369,7 +369,7 @@
     const planned = bar.querySelector(':scope > .scheduler-bar__times > .scheduler-bar__at .scheduler-bar__next-day');
     const days = (planned ? Number(planned.textContent.slice(1)) : 0) + (expected == null ? 0 : midnights(plannedBack(bar), expected));
     if (!(days > 0)) return null;
-    const mark = el('sup', 'scheduler-bar__next-day', `+${days}`);
+    const mark = el('span', 'scheduler-bar__next-day', `+${days}`);
     mark.title = days > 1 ? `Returns ${days} days later` : 'Returns the next day';
     return mark;
   }

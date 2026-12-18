@@ -90,6 +90,8 @@
     const { bar, facts } = Bar.draw(b, {
       driversById: data.driversById, busesById: data.busesById, statuses: data.statuses, partnersById: data.partnersById,
       saving: () => !!spec.state?.saving,
+      // Seats as the full board draws them, buttons that fill each one.
+      seatButtons: true,
     });
     if (spec.state?.pressed) bar.setAttribute('aria-current', 'true');
     for (const c of spec.state?.classes ?? []) bar.classList.add(c);

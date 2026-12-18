@@ -3,7 +3,8 @@
 //
 // A bar is a focusable group whose aria-current is the selection; no class mirrors
 // it. A click toggles it, except on a part of the selected bar marked
-// `data-card-opener`, which data.js takes as "show or put away its card".
+// `data-card-opener`, which data.js takes as "show or put away its card", or
+// `data-menu-opener`, a seat or its "+1", which data.js takes as "drop its list".
 // Space and Enter only select, because data.js takes Space on a selected bar
 // as its card and Enter as "open this trip", and so does a double-click, whose
 // second click leaves the bar selected rather than toggling it back off.
@@ -14,8 +15,8 @@
     const bar = e.target.closest('.scheduler-bar');
     if (!bar || e.detail > 1) return;
     const on = bar.getAttribute('aria-current') === 'true';
-    // A press that opens or switches a tip leaves a selected trip selected.
-    if (on && e.target.closest('[data-card-opener]')) return;
+    // A press that opens or switches a tip, or drops a seat's list, leaves a selected trip selected.
+    if (on && e.target.closest('[data-card-opener], [data-menu-opener]')) return;
     for (const b of document.querySelectorAll('.scheduler-bar[aria-current="true"]')) b.setAttribute('aria-current', 'false');
     bar.setAttribute('aria-current', on ? 'false' : 'true');
   });

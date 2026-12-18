@@ -1,9 +1,9 @@
 {
   "_meta": {
-    "generated": "2026-12-11",
+    "generated": "2026-12-18",
     "source": "css/rux.css",
     "contexts": 260,
-    "declarations": 3616,
+    "declarations": 3618,
     "note": "Declared values only. A value that changes through the cascade is invisible here; see the gate's blindTo.",
     "duplicatesFound": 15
   },
@@ -1683,6 +1683,8 @@
       "--rux-layer-selected-hover-02": "#d1d1d1",
       "--rux-layer-selected-hover-03": "#d1d1d1",
       "--rux-layer-selected-inverse": "#161616",
+      "--rux-layer-translucent-hover-strength": "24%",
+      "--rux-layer-translucent-strength": "14%",
       "--rux-layout-density-padding-inline-condensed": "0.5rem",
       "--rux-layout-density-padding-inline-max": "999999999px",
       "--rux-layout-density-padding-inline-min": "0px",
@@ -2080,8 +2082,8 @@
       "--rux-yellow-90-hover": "#3d2e00"
     },
     ":root, [data-theme]": {
-      "--rux-layer-translucent": "color-mix(in srgb, var(--rux-text-primary) 8%, transparent)",
-      "--rux-layer-translucent-hover": "color-mix(in srgb, var(--rux-text-primary) 14%, transparent)"
+      "--rux-layer-translucent": "color-mix(in srgb, var(--rux-text-primary) var(--rux-layer-translucent-strength), transparent)",
+      "--rux-layer-translucent-hover": "color-mix(in srgb, var(--rux-text-primary) var(--rux-layer-translucent-hover-strength), transparent)"
     },
     "@media (min-width: 42rem) › .rux--col-span-25": {
       "--rux-grid-columns": "2"

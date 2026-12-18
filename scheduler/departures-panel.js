@@ -651,7 +651,7 @@
       when.append(el('span', 'rux--visually-hidden', 'Spot '), clock(h, m));
       const early = page.day && at.day < page.day ? Math.round((parseISO(page.day) - parseISO(at.day)) / 86_400_000) : 0;
       if (early) {
-        const mark = el('sup', 'scheduler-bar__day-before', `\u2212${early}`);
+        const mark = el('span', 'scheduler-bar__day-before', `\u2212${early}`);
         mark.title = 'Leaves the evening before';
         when.appendChild(mark);
       }

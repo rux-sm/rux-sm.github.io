@@ -35622,9 +35622,14 @@ em {
   --rux-surface-translucent-opacity-01: 62%;
 }
 
+:root {
+  --rux-layer-translucent-strength: 14%;
+  --rux-layer-translucent-hover-strength: 24%;
+}
+
 :root, [data-theme] {
-  --rux-layer-translucent: color-mix(in srgb, var(--rux-text-primary) 8%, transparent);
-  --rux-layer-translucent-hover: color-mix(in srgb, var(--rux-text-primary) 14%, transparent);
+  --rux-layer-translucent: color-mix(in srgb, var(--rux-text-primary) var(--rux-layer-translucent-strength), transparent);
+  --rux-layer-translucent-hover: color-mix(in srgb, var(--rux-text-primary) var(--rux-layer-translucent-hover-strength), transparent);
 }
 
 :root {

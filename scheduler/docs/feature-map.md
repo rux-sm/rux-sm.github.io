@@ -67,17 +67,17 @@ pages, opened from a driver's Trips tab, are in `../share/`.
 | Drivers rail | left of the week; sort, Show the week; a solid person before a full-time driver, outline for the rest | not on a phone; the week, room beside the board | `data.js`, `driver-head.js` |
 
 A driver tile's right-click: Pick out trips, Send trips, Add time off…,
-Call, Text, Open driver. Dragging a name onto a bar seats the driver,
-mouse or pen only (`carried.js`).
+Call, Text, Open driver.
 
 ## On the board
 
 | Feature | How to reach it | Needs | Files |
 | :--- | :--- | :--- | :--- |
 | Crew tip | rest the mouse on a bar's drivers row, the last line | a name shortened or cut in that row, or a +1 count after two seats | `crew-tip.js`, `bar.js` |
+| Seat button | press a seat on a bar's drivers row, a name or No driver: on a filled seat its driver and Take off this seat first, then its drivers, ranked; +1 lists the seats past the second, each opening its own drivers | logged in; not on the trip open in the editor, a cancelled or finished trip, a partner's bus or a phone | `bar.js`, `data.js` |
 | Trip card | press a bar; its marks open Alerts, Updates and Close-out, a cancelled bar's Updates alone; Route from its menu; the live card on a bus out | — | `trip-tips.js`, `bar.js` |
 | Open the trip | press a bar to select it, then Enter; or double-click it; or Open trip in its menu | a second single press clears the selection; a double-click on one of the bar's marks opens its card, not the trip | `app.js`, `data.js` |
-| Bar menu | right-click a bar: Open trip, Worksheet, Quote, Invoice, Itinerary, Contract, PO, Email, Call or text, Copy tracking link, Show on map, Assign driver, Mark hotel booked, Color, Send to chat, History, Copy trip…, Take off this vehicle, Cancel trip… | items hide by state, and for the trip open in the editor; a cancelled bar keeps only the read-only ones | `data.js` |
+| Bar menu | right-click a bar: Open trip, Worksheet, Quote, Invoice, Itinerary, Contract, PO, Email, Call or text, Copy tracking link, Show on map, Mark hotel booked, Color, Send to chat, History, Copy trip…, Take off this vehicle, Cancel trip… | items hide by state, and for the trip open in the editor; a cancelled bar keeps only the read-only ones | `data.js` |
 | Seat menu | right-click a driver's name on a bar: Open driver, Call, Text, Remind or Tell, their answer, Move to seat, Take off this vehicle | — | `data.js` |
 | Vehicle menu | right-click a vehicle number: Open vehicle, Show on map, Mark out of service… | Show on map only for a vehicle Samsara reports | `bus-head.js`, `away.js` |
 | New trip here | right-click an empty day | — | `data.js` |

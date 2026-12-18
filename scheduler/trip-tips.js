@@ -574,14 +574,15 @@
   }
 
   /* THE TRIP'S TIPS. Floating, Alerts, Close-out and Updates are each
-     Carbon's toggletip: a heading naming its one subject with its count
-     beside it, then its body, each thing 16px from the next. An alert is its
+     Carbon's toggletip: a heading naming its subject with its count beside
+     it, then its body, each thing 16px from the next; Alerts heads its
+     paperwork apart, under Other needs and its own count, 24px below the
+     row above it, as app.css spaces a later group's heading. An alert is its
      icon and its words, the words a Carbon link to where it is put right; a
      reminder of a trip leaving soon says when at its end. Close-out, opened
      from a trip that is back, is the post-trip entry and then each thing
-     close-out still asks, a link as an alert's words are. Updates is led by
-     the trip's other needs, the paperwork the bar marks nothing for, so a
-     press anywhere on a bar shows what the trip still needs. An update
+     close-out still asks, a link as an alert's words are. Updates holds
+     the trip's updates alone; its needs are Alerts'. An update
      is its words over who wrote it and how long ago, with a pencil at its
      end that opens it in its place to change or delete. The footer acts:
      Show all and Add update, which opens a box in its place, where Save or
@@ -610,7 +611,10 @@
       // A bus out's warnings lead, live-trip.js's, as the alert tag counts them, each in its sentence.
       const live = bar?.dataset.road ? board.road(bar)?.said?.warnings ?? [] : [];
       const raised = live.length + problems.length;
-      tip.appendChild(head(raised || !other.length ? 'Alerts' : 'Other needs', raised || other.length));
+      /* Two groups, each headed with its own count: Alerts, what the bar's
+         mark counts, then Other needs, the paperwork. A trip with neither
+         says No alerts. */
+      if (raised || !other.length) tip.appendChild(head('Alerts', raised));
       if (!raised && !other.length) tip.appendChild(el('p', 'scheduler-tip__none', 'No alerts.'));
       for (const w of live) {
         const row = el('div', `scheduler-tip__alert scheduler-tip__lamp scheduler-tip__lamp--${w.tone}`);
@@ -621,6 +625,7 @@
       let reminded = false;
       for (const a of [...problems, ...other]) {
         const need = other.includes(a);
+        if (a === other[0]) tip.appendChild(head('Other needs', other.length));
         const tone = a.row === 'scheduler-card__error' ? 'error' : 'warning';
         const row = el('div', `scheduler-tip__alert scheduler-tip__lamp scheduler-tip__lamp--${tone}${need ? ' scheduler-tip__need' : ''}`);
         row.append(svgUse(ALERT_ICON[tone], '16', '0 0 32 32'),
@@ -662,17 +667,6 @@
     const all = updatesOf(trip);
     const { opened, editing, quick } = board.editor(trip);
     tip.classList.add('scheduler-tip--updates');
-    const facts = bar ? board.facts(bar) : null;
-    // A cancelled trip needs nothing, so its Updates stand alone.
-    const needs = trip.cancelled_at ? [] : alertsOf(trip, facts).filter(a => !(facts?.problems ?? []).some(p => p.words === a.words && p.go === a.go));
-    if (needs.length) {
-      tip.appendChild(head('Other needs', needs.length));
-      for (const a of needs) {
-        const row = el('div', 'scheduler-tip__alert scheduler-tip__lamp scheduler-tip__lamp--warning scheduler-tip__need');
-        row.append(svgUse(ALERT_ICON.warning, '16', '0 0 32 32'), goLink(a.words, a.go, a.spot));
-        tip.appendChild(row);
-      }
-    }
     tip.appendChild(head('Updates', all.length));
     if (!all.length) tip.appendChild(el('p', 'scheduler-tip__none', 'No updates yet.'));
     const by = u => [u.actor_name || (u.kind === 'imported' ? 'From the old notes' : 'Someone'), ageShort(u.created_at),

@@ -162,7 +162,10 @@ field tokens stay opaque and unchanged.
 A small control standing on art or a tinted surface, such as a chip over a
 coloured header, takes `--rux-layer-translucent`, with
 `--rux-layer-translucent-hover` under the pointer: the theme's primary text
-colour at 8% and 14%, so the colour under it shows through in every theme.
+colour at `--rux-layer-translucent-strength` (14%) and
+`--rux-layer-translucent-hover-strength` (24%), so the colour under it shows
+through in every theme. A control drawn in another ink mixes that ink at the
+same two strengths.
 
 A list-box control takes fluid on its wrapper, `rux--list-box__wrapper--fluid`,
 rather than a `--fluid` class of its own, which is why it reads as missing.

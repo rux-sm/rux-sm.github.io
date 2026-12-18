@@ -7,8 +7,9 @@
    nothing. The words are each seat's `data-name` and `data-said`, which
    bar.js and road-bar.js write.
 
-   It is for reading only and takes no pointer, so a driver is still dragged
-   and right-clicked on the bar. A touch opens nothing: the trip's own sheet
+   It is for reading only and takes no pointer, so a seat under it is still
+   pressed for its list and right-clicked for its menu, and it stays shut
+   while a seat's list is open. A touch opens nothing: the trip's own sheet
    lists its drivers.
    ========================================================================== */
 (() => {
@@ -31,7 +32,8 @@
   }
 
   function open() {
-    const seats = row?.isConnected && cut(row) ? seatsOf(row) : [];
+    const listed = row?.querySelector('[data-menu-opener][aria-expanded="true"]');
+    const seats = row?.isConnected && !listed && cut(row) ? seatsOf(row) : [];
     if (!seats.length) return;
     tip = document.createElement('div');
     tip.className = 'scheduler-crew-tip';

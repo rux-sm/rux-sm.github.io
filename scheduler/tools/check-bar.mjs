@@ -136,10 +136,10 @@ for (const file of ['requirements.js', 'trip-shape.js', 'leg-facts.js', 'phone.j
 const { SchedulerBar: Bar, SchedulerRoadBar: RoadBar, SchedulerBusHead: BusHead, SchedulerDriverHead: DriverHead, SchedulerLiveTrip: Live, SchedulerWeek: Week } = window;
 const data = window.SchedulerComponentsData.build();
 
-// Each sample's bars drawn as components.js draws them.
+// Each sample's bars drawn as components.js draws them, every seat a button as on the full board.
 const factsByBar = new WeakMap();
-// `later` draws each as the second of two buses on its leg.
-function drawn(sectionId, name, later = false) {
+// `later` draws each as the second of two buses on its leg; `phone` as the compact board does, its seats no buttons.
+function drawn(sectionId, name, later = false, phone = false) {
   const sample = data.sections.find(s => s.id === sectionId)?.samples.find(s => s.name === name);
   if (!sample) throw new Error(`no sample ${sectionId} / ${name}`);
   return sample.rows.flatMap(r => r.bars).map(spec => {
@@ -149,7 +149,7 @@ function drawn(sectionId, name, later = false) {
     const leg = later ? { ...found, count: 2 } : found;
     const b = { trip: spec.trip, leg, slot: spec.slot, nth: later ? 2 : (spec.slot ?? 0) + 1, lane: 0, assign,
       place: { start: spec.start, span: spec.span, fromPrev: !!spec.fromPrev, toNext: !!spec.toNext } };
-    const { bar, facts } = Bar.draw(b, { ...data, saving: () => !!spec.state?.saving });
+    const { bar, facts } = Bar.draw(b, { ...data, saving: () => !!spec.state?.saving, seatButtons: !phone });
     factsByBar.set(bar, facts);
     if (spec.live) {
       const { bus, look, before } = spec.live;
@@ -242,11 +242,11 @@ expect('each driver state is the person with its answer in a badge',
   [['#r-user--not-sent', null, false], ['#r-user--pending', null, false], ['#r-user--waiting', 'yellow', false],
     ['#r-user--confirmed', 'green', false], ['#r-user--confirmed', 'green', false], ['#r-user--declined', 'red', true]]);
 const [relief] = drawn('crew', 'Co-driver and relief');
-expect('every seat wears its answer before its name, and a relief the word after it',
+expect('every seat wears its answer before its name, a relief the clock and no word',
   [...relief.querySelectorAll('.scheduler-crew')].map(c => [c.dataset.seat, icon(c), c.querySelector('.scheduler-crew__seat')?.textContent ?? null,
     c.children.at(-1).classes().includes('scheduler-crew__seat')]),
   [['driver', '#r-user--confirmed', null, false], ['co-driver', '#r-user--waiting', null, false],
-    ['relief-start', '#r-user--confirmed', 'relief', true], ['relief-end', '#r-user--not-sent', 'relief', true]]);
+    ['relief-start', '#r-relief--confirmed', null, false], ['relief-end', '#r-relief--not-sent', null, false]]);
 expect('once the vehicle has left, every driver wears the grey question mark until Samsara says their duty, one who had declined too, a relief with its word',
   [...drawn('crew', 'Under way')[0].querySelectorAll('.scheduler-crew')].map(c => [c.dataset.seat, icon(c), c.querySelector('.scheduler-crew__seat')?.textContent ?? null]),
   [['driver', '#r-duty--none', null], ['co-driver', '#r-duty--none', null], ['relief-end', '#r-duty--none', 'relief']]);
@@ -270,6 +270,29 @@ expect('an empty seat is the outline person, due or not: the alert tag says how 
 const declinedDriver = {role:'driver',label:'Driver',who:{name:'Alex'},status:window.SchedulerLegFacts.DRIVER_STATUSES.find(s=>s.value==='declined')};
 expect('a decline is red until the vehicle leaves, then is any driver\'s mark',
   [null, 'out', 'back'].map(stage => icon(Bar.crewEl(declinedDriver,true,stage))), ['#r-user--declined', '#r-duty--none', '#r-user--pending']);
+
+// Each seat button and the "+1": what it is, the seat it fills, and how it says it drops a list.
+const seatButton = c => [c.tagName, c.dataset.seat ?? null, c.hasAttribute('data-menu-opener'), c.getAttribute('aria-haspopup'), c.getAttribute('aria-expanded'), c.type ?? null];
+expect('each seat is its own button, carrying the one seat its list fills, every seat once, filled or empty',
+  ['Co-driver and relief', 'Empty seats'].flatMap(n => drawn('crew', n)).map(b => [...b.querySelectorAll('.scheduler-bar__crew > .scheduler-crew')].map(seatButton)),
+  [[['BUTTON', 'driver', true, 'menu', 'false', 'button'], ['BUTTON', 'co-driver', true, 'menu', 'false', 'button'],
+    ['BUTTON', 'relief-start', true, 'menu', 'false', 'button'], ['BUTTON', 'relief-end', true, 'menu', 'false', 'button']],
+  [['BUTTON', 'driver', true, 'menu', 'false', 'button'], ['BUTTON', 'co-driver', true, 'menu', 'false', 'button'], ['BUTTON', 'relief-end', true, 'menu', 'false', 'button']],
+  [['BUTTON', 'driver', true, 'menu', 'false', 'button'], ['BUTTON', 'co-driver', true, 'menu', 'false', 'button']]]);
+expect('a filled seat is named by its mark, who and how they answered, and an empty one by its words',
+  [...relief.querySelectorAll('.scheduler-crew')].map(c => [c.querySelector('.scheduler-crew__name').getAttribute('aria-hidden'), !!c.querySelector('.scheduler-crew__mark').getAttribute('aria-label')])
+    .concat([...drawn('crew', 'Empty seats')[0].querySelectorAll('.scheduler-crew')].filter(c => c.querySelector('.scheduler-bar__none')).map(c => [c.querySelector('.scheduler-crew__name').getAttribute('aria-hidden'), c.querySelector('.scheduler-crew__name').textContent])),
+  [['true', true], ['true', true], ['true', true], ['true', true], [null, 'No co-driver'], [null, 'No relief']]);
+expect('the "+1" is a button too, named for how many seats it stands for',
+  ['Co-driver and relief', 'Empty seats'].flatMap(n => drawn('crew', n)).map(b => b.querySelector('.scheduler-bar__more')).filter(Boolean).map(m => [...seatButton(m), m.getAttribute('aria-label')]),
+  [['BUTTON', null, true, 'menu', 'false', 'button', '2 more seats'], ['BUTTON', null, true, 'menu', 'false', 'button', '1 more seat']]);
+expect('a trip out on the road keeps its seat buttons',
+  [...drawn('crew', 'Under way')[0].querySelectorAll('.scheduler-crew')].map(c => [c.tagName, c.dataset.seat]),
+  [['BUTTON', 'driver'], ['BUTTON', 'co-driver'], ['BUTTON', 'relief-end']]);
+expect('no button on a trip that is back, a cancelled trip, a partner\'s bus or the phone\'s board',
+  [...drawn('trip-bar', 'Back at the yard'), ...drawn('trip-bar', 'Cancelled'), ...drawn('trip-bar', "A partner's answer and its trip back"), ...drawn('crew', 'Co-driver and relief', false, true)]
+    .map(b => b.querySelectorAll('[data-menu-opener], button.scheduler-crew, button.scheduler-bar__more').length),
+  [0, 0, 0, 0, 0, 0, 0, 0, 0]);
 
 console.log('\n  Alerts');
 const alerts = ['A hotel to book', 'No one to call on the day', 'More passengers than seats', 'A driver said no', 'A driver to tell',
@@ -298,7 +321,7 @@ expect('the Components page draws a partner waited on, confirmed and back, a bus
   [...["A partner's answer and its trip back", 'Customer drives', 'Cancelled'].flatMap(n => drawn('trip-bar', n)).map(b => icon(b.querySelector('.scheduler-crew'))),
     useOf(drawn('trip-bar', 'Cancelled')[0].querySelector('.scheduler-bar__cancelled'))],
   [['#r-company--confirmed', '#r-company--waiting', '#r-company', '#i-car', '#i-error--outline'], '#i-misuse--outline'].flat());
-expect('a driver\'s and a partner\'s icon is their status, named for a screen reader, and not a button: the only presses on a bar are its chat mark, alert and close-out mark',
+expect('a driver\'s and a partner\'s icon is their status, named for a screen reader, and opens no tip: a bar\'s tips open from its chat mark, alert and close-out mark alone',
   [drawn('crew', 'Empty seats').flatMap(b => [...b.querySelectorAll('.scheduler-crew__mark')]).every(m => m.tagName === 'SPAN' && m.dataset.cardOpener == null),
     (() => { const m = drawn('trip-bar', 'Update ages')[0].querySelector('.scheduler-crew > .scheduler-crew__mark'); return [m.getAttribute('role'), !!m.getAttribute('aria-label')]; })(),
     drawn('trip-bar', 'Update ages').flatMap(b => [...b.querySelectorAll('[data-card-opener]')]).every(o => ['scheduler-bar__chat', 'scheduler-bar__alert', 'scheduler-bar__close'].some(c => o.classList.contains(c)))],
@@ -427,9 +450,13 @@ expect('a trip with nothing to put right says so, and Alerts holds no update or 
 const paperTrip = data.sections.find(s => s.id === 'alerts').samples.find(s => s.name === 'A hotel to book').rows[0].bars[0].trip;
 const [paperBar] = drawn('alerts', 'A hotel to book');
 expect('paperwork does not turn into a counted alert in the tip', tipHead(Tips.card(paperTrip, paperBar, 'needs', tipBoard({ tip: {} }))), ['Other needs', '1']);
-expect('Updates is led by the trip\'s other needs, so a bar with no alert still shows its paperwork',
-  (t => [...t.querySelectorAll('.scheduler-tip__head .scheduler-tip__name')].map(n => n.childNodes[0].textContent).slice(0, 2).concat(t.querySelectorAll('.scheduler-tip__need').length))(Tips.card(paperTrip, paperBar, 'updates', tipBoard({ tip: {} }))),
-  ['Other needs', 'Updates', 1]);
+expect('Updates holds the updates alone, the trip\'s needs being Alerts\'',
+  (t => [...t.querySelectorAll('.scheduler-tip__head .scheduler-tip__name')].map(n => n.childNodes[0].textContent).concat(t.querySelectorAll('.scheduler-tip__need').length))(Tips.card(paperTrip, paperBar, 'updates', tipBoard({ tip: {} }))),
+  ['Updates', 0]);
+expect('Alerts heads its problems and its paperwork apart, each group with its own count',
+  (t => [...t.querySelectorAll('.scheduler-tip__head .scheduler-tip__name')].map(n => [n.childNodes[0].textContent, n.querySelector('.scheduler-tip__count')?.textContent ?? null]))(Tips.card(alertsBar && tipSample('Alerts').rows[0].bars[0].trip, alertsBar, 'needs', tipBoard({ tip: {} }))),
+  (other => [['Alerts', String(factsByBar.get(alertsBar).problems.length)], ...(other ? [['Other needs', String(other)]] : [])])(
+    Bar.alertsOf(tipSample('Alerts').rows[0].bars[0].trip, factsByBar.get(alertsBar)).filter(a => !factsByBar.get(alertsBar).problems.some(p => p.words === a.words && p.go === a.go)).length));
 const updatesTip = tipDrawn('Updates');
 const footOf = tip => { const f = tip.children.at(-1); return [f.classList.contains('rux--toggletip-actions'), f.children.map(c => [c.tagName, c.textContent, c.dataset.cardAction ?? c.dataset.editAct])]; };
 expect('Updates heads with its count, each update its words over who wrote it and how long ago with a pencil at its end, and Carbon\'s footer with Add update',
@@ -617,10 +644,14 @@ expect('every state the vehicle icon says has a specimen',
   ['At highway speed', 'Idling', 'Engine off', 'Stopped', 'No signal']
     .map(name => RoadBar.vehicleState(data.sections.find(s => s.id === 'icons').samples.find(s => s.name === name).rows[0].bars[0].live.bus)),
   ['moving', 'idle', 'off', 'on', 'unknown']);
-expect('relief specimens say relief after the name', window.SchedulerLegFacts.ROLES.filter(r => r.role.startsWith('relief-')).map(({ label }) => {
+expect('relief specimens draw the clock with its answer and no word', window.SchedulerLegFacts.ROLES.filter(r => r.role.startsWith('relief-')).map(({ role, label }) => {
   const [b] = drawn('icons', `${label} icon`);
-  return b.querySelector('.scheduler-crew__seat')?.textContent === 'relief';
-}), [true, true]);
+  const seat = b.querySelector(`.scheduler-crew[data-seat="${role}"]`);
+  return [icon(seat), seat.querySelector('.scheduler-crew__seat')?.textContent ?? null];
+}), [['#r-relief--confirmed', null], ['#r-relief--confirmed', null]]);
+expect('an empty relief seat and a relief back at the yard are the clock in outline',
+  [{ role: 'relief-end', label: 'Relief end', needed: true }, { role: 'relief-end', label: 'Relief end', who: { name: 'Sam' }, status: window.SchedulerLegFacts.DRIVER_STATUSES[0] }]
+    .map((c, i) => icon(Bar.crewEl(c, false, i ? 'back' : null))), ['#r-relief--pending', '#r-relief--pending']);
 
 console.log('\n  The vehicle column');
 /* A head as data.js makes one, its number in the top row, drawn with a bus

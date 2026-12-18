@@ -827,11 +827,11 @@
    white, below. A trip with no colour, a grey, keeps the grey 900 for every
    line. A mark with its own colour inside them, a driver away or short on
    hours, keeps it. */
-[data-theme="rux-100"] .scheduler-bar :is(.scheduler-bar__client, .scheduler-bar__drivers) {
+[data-theme="rux-100"] .scheduler-bar :is(.scheduler-bar__client, .scheduler-bar__times, .scheduler-bar__drivers) {
   opacity: 1;
   color: var(--geist-gray-900);
 }
-[data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--purple, .scheduler-bar--green, .scheduler-bar--teal) .scheduler-bar__drivers {
+[data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--purple, .scheduler-bar--green, .scheduler-bar--teal) :is(.scheduler-bar__times, .scheduler-bar__drivers) {
   color: var(--scheduler-fg);
 }
 /* Its rest meter is Geist's purple 400, the step its edges take, so a
@@ -1265,7 +1265,7 @@
   --scheduler-footer: var(--scheduler-footer-base);
   --scheduler-footer-fg: var(--scheduler-fg);
 }
-[data-theme] .scheduler-bar__drivers { background: transparent; }
+[data-theme] :is(.scheduler-bar__times, .scheduler-bar__drivers) { background: transparent; }
 /* ONE STATUS STEP PER THEME, on a trip and off it. A status reads in one
    colour wherever it stands on the page, a driver's mark and an alert on a
    trip as in a menu or a panel, at the step that holds Carbon's 3 to 1 for a

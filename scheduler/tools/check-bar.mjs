@@ -200,14 +200,14 @@ expect('three buses: no bar says which of them it is, and the third needs a vehi
 expect('three routes: each bar\'s route name leads the customer\'s, and who booked after them, the destination stands alone',
   drawn('trip-bar', 'More than one route').map(b => [text(b, '.scheduler-bar__dest > :first-child'), [...b.querySelector('.scheduler-bar__client .scheduler-bar__run').childNodes].map(n => n.textContent)]),
   [['San Antonio', ['Riverbend HS', 'Riverbend School District', 'Dana Flores']], ['San Antonio', ['Oakmont HS', 'Riverbend School District', 'Dana Flores']], ['San Antonio', ['Westlake HS', 'Riverbend School District', 'Dana Flores']]]);
-expect('every one of them carries Updates\' pill at the drivers row\'s end, and no bar has an update row',
-  drawn('trip-bar', 'More than one vehicle').map(b => [has(b, '.scheduler-bar__drivers > .scheduler-bar__end > .scheduler-bar__chat--tag'), has(b, '.scheduler-bar__update')]),
+expect('every one of them carries Updates\' mark at the times row\'s end, and no bar has an update row',
+  drawn('trip-bar', 'More than one vehicle').map(b => [has(b, '.scheduler-bar__times > .scheduler-bar__end > .scheduler-bar__chat--tag'), has(b, '.scheduler-bar__update')]),
   [[true, false], [true, false], [true, false]]);
 // The samples are dated from today, so the weekdays are whichever they fall on.
 expect('a leg crossing the week\'s edge shows both its times and names both days on its tooltip, with no +1',
   drawn('trip-bar', 'Either side of the week').map(b => [[...b.querySelectorAll('.scheduler-bar__at .scheduler-bar__when')].map(w => w.textContent),
     /^Out [A-Z][a-z]{2} \d{1,2}:\d\d[ap], back [A-Z][a-z]{2} \d{1,2}:\d\d[ap]$/.test(b.querySelector('.scheduler-bar__at')?.title ?? ''), has(b, '.scheduler-bar__next-day')]),
-  [[['7:30\u00a0AM', '6:00\u00a0PM'], true, false], [['7:30\u00a0AM', '6:00\u00a0PM'], true, false]]);
+  [[['7:30a', '6:00p'], true, false], [['7:30a', '6:00p'], true, false]]);
 expect('either side of the week', drawn('trip-bar', 'Either side of the week').map(b => [b.classList.contains('scheduler-bar--from-prev'), b.classList.contains('scheduler-bar--to-next')]),
   [[true, false], [false, true]]);
 const [back] = drawn('trip-bar', 'Back at the yard');
@@ -224,10 +224,13 @@ expect('a trip back wears one close-out mark in the alert\'s ring, a card opener
     [false, 'Close-out: Invoice missing · Balance due', true, '#i-warning--filled', 'warning'],
     [false, null, null, null, null]]);
 expect('a trip back keeps Updates and its drivers wear the outline person',
-  drawn('trip-bar', 'Back at the yard').map(b => [has(b, '.scheduler-bar__drivers .scheduler-bar__chat--tag'), has(b, '.scheduler-bar__complete'), [...b.querySelectorAll('.scheduler-crew__mark use')].map(u => u.getAttribute('href')).join()]),
+  drawn('trip-bar', 'Back at the yard').map(b => [has(b, '.scheduler-bar__times .scheduler-bar__chat--tag'), has(b, '.scheduler-bar__complete'), [...b.querySelectorAll('.scheduler-crew__mark use')].map(u => u.getAttribute('href')).join()]),
   Array.from({ length: 4 }, () => [true, false, '#r-user--pending']));
-expect('the times last in the drivers row, which wraps them onto a line of their own', drawn('trip-bar', 'Times').map(b => { const last = b.querySelector('.scheduler-bar__drivers').children.at(-1); return last?.classList.contains('scheduler-bar__at') ? last.textContent : null; }),
-  ['7:30 AM \u2013 6:00 PM', '2:10 PM \u2013 12:30 AM+1', '7:30 AM \u2013 --:--', '--:-- \u2013 6:00 PM', '--:-- \u2013 --:--', '7:00 AM \u2013 11:30 AM'].map(t => t.replace(/ /g, '\u00a0')));
+expect('the times lead the second row, under the destination, the rows in the order destination, times, customer, drivers', drawn('trip-bar', 'Times').map(b => { const first = b.children[1].children[0]; return [b.children.map(c => c.classes().find(x => /__(dest|times|client|drivers)$/.test(x))).filter(Boolean).join(), first?.classList.contains('scheduler-bar__at') ? first.textContent : null]; }),
+  ['7:30a \u2013 6:00p', '2:10p \u2013 12:30a+1', '7:30a \u2013 --:--', '--:-- \u2013 6:00p', '--:-- \u2013 --:--', '7:00a \u2013 11:30a'].map(t => ['scheduler-bar__dest,scheduler-bar__times,scheduler-bar__client,scheduler-bar__drivers', t.replace(/ /g, '\u00a0')]));
+expect('two seats show and the rest are a count after them, so two names read whole',
+  ['Co-driver and relief', 'Empty seats'].flatMap(n => drawn('crew', n)).map(b => [b.querySelectorAll('.scheduler-bar__crew > .scheduler-crew').length, text(b, '.scheduler-bar__crew > .scheduler-bar__more')]),
+  [[4, '+2'], [3, '+1'], [2, null]]);
 expect('a leg with no vehicle says so', drawn('trip-bar', 'Needs a vehicle').map(b => text(b, '.scheduler-bar__crew')), ['Needs a vehicle']);
 
 console.log('\n  The crew');
@@ -300,9 +303,9 @@ expect('a driver\'s and a partner\'s icon is their status, named for a screen re
     (() => { const m = drawn('trip-bar', 'Update ages')[0].querySelector('.scheduler-crew > .scheduler-crew__mark'); return [m.getAttribute('role'), !!m.getAttribute('aria-label')]; })(),
     drawn('trip-bar', 'Update ages').flatMap(b => [...b.querySelectorAll('[data-card-opener]')]).every(o => ['scheduler-bar__chat', 'scheduler-bar__alert', 'scheduler-bar__close'].some(c => o.classList.contains(c)))],
   [true, ['img', true], true]);
-expect('every bar\'s Updates pill is the button at the drivers row\'s end, including a settled trip, its age with no clock',
+expect('every bar\'s Updates mark is the button at the times row\'s end, including a settled trip, its age with no clock',
   drawn('trip-bar', 'Update ages').map(b => {
-    const chat = b.querySelector('.scheduler-bar__drivers > .scheduler-bar__end > .scheduler-bar__chat');
+    const chat = b.querySelector('.scheduler-bar__times > .scheduler-bar__end > .scheduler-bar__chat');
     return [chat.tagName, chat.hasAttribute('data-card-opener'), chat.getAttribute('aria-expanded'), chat.querySelectorAll('use').length];
   }),
   Array.from({ length: 4 }, () => ['BUTTON', true, 'false', 1]));
@@ -521,10 +524,10 @@ expect('each light', ['At highway speed', 'At a crawl', 'Idling', 'Resting', 'En
   ['run', 'run', 'idle', 'idle', 'off', 'scan']);
 const row = b => b.querySelector('.scheduler-road__times');
 const say = b => { const x = row(b).querySelector(':scope > .scheduler-road__say'); return x ? [x.classes().find(c => c.startsWith('scheduler-road__say--'))?.slice(21), x.textContent] : null; };
-expect('the times stand at the drivers row\'s end in the planned times\' place, so the rows keep a planned bar\'s order',
-  [lit('At highway speed').children.map(c => c.classes().find(x => /__(dest|client|update|drivers)$/.test(x))).filter(Boolean),
-    row(lit('At highway speed'))?.parentNode?.classList.contains('scheduler-bar__drivers'), has(lit('At highway speed'), '.scheduler-bar__drivers > .scheduler-bar__at')],
-  [['scheduler-bar__dest', 'scheduler-bar__client', 'scheduler-bar__drivers'], true, true]);
+expect('the times stand on the times row in the planned times\' place, so the rows keep a planned bar\'s order',
+  [lit('At highway speed').children.map(c => c.classes().find(x => /__(dest|times|client|update|drivers)$/.test(x))).filter(Boolean),
+    row(lit('At highway speed'))?.parentNode?.classList.contains('scheduler-bar__times'), has(lit('At highway speed'), '.scheduler-bar__times > .scheduler-bar__at')],
+  [['scheduler-bar__dest', 'scheduler-bar__times', 'scheduler-bar__client', 'scheduler-bar__drivers'], true, true]);
 expect('the times are late only when late and quiet with no signal',
   [row(lit('At highway speed')).hasAttribute('data-late'), row(lit('No signal')).hasAttribute('data-quiet'), row(lit('At highway speed')).hasAttribute('data-quiet')],
   [false, true, false]);

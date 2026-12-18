@@ -375,7 +375,7 @@
     for (const { el: bar } of items) {
       const go = el('button', 'scheduler-tip__trip');
       go.type = 'button';
-      const times = bar.querySelector(':scope > .scheduler-bar__drivers > .scheduler-bar__at:not([data-empty])')?.textContent.trim();
+      const times = bar.querySelector(':scope > .scheduler-bar__times > .scheduler-bar__at:not([data-empty])')?.textContent.trim();
       // The drivers by name alone: a live seat also writes its hours.
       const drivers = bar.querySelector(':scope > .scheduler-bar__drivers');
       const names = [...drivers?.querySelectorAll('.scheduler-crew__name') ?? []].map(n => n.textContent.trim()).join(', ')
@@ -14007,10 +14007,8 @@
     const selector = cardTrigger?.matches('.scheduler-bar__alert') ? '.scheduler-bar__alert'
       : cardTrigger?.matches('.scheduler-bar__close') ? '.scheduler-bar__close'
       : cardTrigger?.matches('.scheduler-bar__chat') ? '.scheduler-bar__chat' : null;
-    // The one drawn: Updates' chat mark is on the update row or, on a compact board, which has no update row, the drivers row's.
-    const shown = el => el?.checkVisibility() ? el : null;
-    return (selector && (shown(bar.querySelector(`:scope > .scheduler-bar__drivers ${selector}`))
-      ?? [...bar.querySelectorAll(selector)].find(shown))) || bar;
+    // The one drawn, since a bar holds each mark once.
+    return (selector && [...bar.querySelectorAll(selector)].find(m => m.checkVisibility())) || bar;
   }
   // Every way in names its part; putting the card away names none.
   function askCard(bar, open, section = '') {

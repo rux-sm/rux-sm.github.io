@@ -3,7 +3,7 @@
    --------------------------------------------------------------------------
    One assignment's bar: the trip's colour, its rows, its crew, the alert that
    counts its problems at the end of the destination row and Updates, with
-   its newest update's age, at the end of the drivers row. data.js draws the board's bars with it and
+   its newest update's age, at the end of the times row. data.js draws the board's bars with it and
    components.html draws its samples with it, so the two cannot differ.
 
    `draw(b, board)` is one bar, `b` the board's `{ trip, leg, assign, place,
@@ -267,13 +267,12 @@
   };
   /* A short time as the bar draws it, compact: the figures, with a whole
      hour's :00 left off, then the a or p in a span app.css sets smaller and
-     dimmer, so the figures are what reads: "7:30 AM". */
+     dimmer, so the figures are what reads: "7:30a". */
   const clockEl = short => {
     const f = document.createDocumentFragment();
     // A time `hhmm` could not read comes back as typed, with nothing to split.
-    if (/[ap]$/.test(short)) {
-      f.append(`${short.slice(0, -1)}\u00a0`, el('span', 'scheduler-bar__ampm', short.slice(-1) === 'a' ? 'AM' : 'PM'));
-    } else f.append(short);
+    if (/[ap]$/.test(short)) f.append(short.slice(0, -1), el('span', 'scheduler-bar__ampm', short.slice(-1)));
+    else f.append(short);
     return f;
   };
 
@@ -649,7 +648,7 @@
     const closed = cancelled ? cancelledTag() : alert ? null : closeMarks(window.SchedulerCloseOut.report(trip));
     const destName = el('span', null, placeName(trip.destination) || 'No destination');
     const legs = window.SchedulerWeek.legsOf(trip).length;
-    /* Updates' chat mark, at the drivers row's end on every bar: the glyph,
+    /* Updates' chat mark, at the times row's end on every bar: the glyph,
        which is also how an update is added, and the newest update's age
        beside it. It has no hover label: the card it
        opens has the update's words, on a cancelled trip too. */
@@ -663,8 +662,8 @@
     chat.append(svgUse('#i-chat', '16', '0 0 32 32'));
     if (latest) chat.append(el('span', 'scheduler-bar__tag-word', ageWords(latest.created_at)));
 
-    /* THE TIMES, on a line of their own over the drivers: out and back in the short
-       form, "2:10 PM – 12:30 AM", on every bar, so bars read alike and line up
+    /* THE TIMES, on the line under the destination: out and back in the short
+       form, "2:10p – 12:30a", on every bar, so bars read alike and line up
        down a day. A time not set is a dimmed "--:--" in its place, both on a
        leg with neither, so the line is never blank. A departure the evening before the leg's
        first day is marked −1 and a return after its last +1. The tooltip
@@ -701,6 +700,13 @@
     const destEnd = el('span', 'scheduler-bar__end');
     if (alert ?? closed) destEnd.appendChild(alert ?? closed);
     addRow(bar, 'scheduler-bar__dest', destName, tagsEl({ kind, number: leg.number ?? 1, legs, split }), destEnd);
+    /* THE TIMES ROW: when the trip runs, and at the row's end Updates' mark,
+       which is how an update is added and opens the card at them, so the
+       bar's two marks stand one over the other at the first day's end and
+       the drivers have a line of their own. */
+    const end = el('span', 'scheduler-bar__end');
+    end.append(chat);
+    addRow(bar, 'scheduler-bar__times', times, end);
 
     // The words in a run, which spans the trip's length; see app.css's row widths.
     const runOf = (...parts) => {
@@ -747,12 +753,13 @@
     bar.dataset.drivers = crew.filter(c => c.driverId != null).map(c => c.driverId).join(' ');
     // An empty seat, which app.css outlines while a driver is carried.
     if (crew.some(c => c.needed)) bar.dataset.wantsCrew = 'true';
-    /* THE DRIVERS ROW, the bar's footer: the times on a line of their own,
-       then whoever drives it, and at the row's end Updates' pill, which is
-       how an update is added and opens the card at them. */
-    const end = el('span', 'scheduler-bar__end');
-    end.append(chat);
-    addRow(bar, 'scheduler-bar__drivers', crewBox, end, times);
+    /* THE DRIVERS ROW, the bar's footer: whoever drives it, across the whole
+       line. Two seats show; past them the rest are a count, "+1", so two
+       names read whole where three would each be cut, and crew-tip.js lists
+       every seat under the pointer. */
+    const more = crewBox.querySelectorAll(':scope > .scheduler-crew').length - 2;
+    if (more > 0) crewBox.appendChild(el('span', 'scheduler-bar__more', `+${more}`));
+    addRow(bar, 'scheduler-bar__drivers', crewBox);
 
     bar.setAttribute('aria-label', [
       trip.destination || 'No destination', trip.customer, kind,

@@ -1,11 +1,11 @@
 /* THE BOARD'S BAR HEIGHT, BEFORE THE PAGE DRAWS. A bar is four lines on a
-   full board: the destination, the customer, the newest update and the
-   drivers. A compact board, a phone's, is three: the destination, its
+   full board: the destination, the times, the customer and the drivers. A
+   compact board, a phone's, is three: the destination, its
    times and the drivers, the rest of what a trip says being its sheet's.
    The week is dressed in its count and class the moment the parser makes
    it, so the loading skeleton stands at the height the page will draw;
    data.js dresses it again as the board changes. The count, and the class
-   that hides the customer and update rows, are here, their one home, and
+   that hides the customer row, are here, their one home, and
    data.js and the components page read them from `window.SchedulerView`. */
 (() => {
   /* Dresses the week for a full board or a compact one: the count of lines

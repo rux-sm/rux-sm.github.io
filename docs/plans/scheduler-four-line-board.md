@@ -6,44 +6,16 @@ type: plan
 
 ## Goal
 
-The Mac's board gets shorter rows and says more in words. Each trip bar is
-four lines instead of six, on a day 240px wide, so about a third more buses
-fit on a screen and a trip's name and times read whole. The bus column
-becomes a wide tile that says what a bus is doing in words, on the same
-four lines as the bars beside it. A bus parked at the yard stays its number
-alone.
+The Mac's board says more in words on the bus column. The trip bar is
+already four lines on a 240px day, as `scheduler/docs/board-layout.md`
+says; the bus column becomes a wide tile that says what a bus is doing in
+words, on the same four lines as the bars beside it. A bus parked at the
+yard stays its number alone.
 
 ## Decisions
 
 - **Only the Mac's full board changes.** The compact board and the phone's
   board keep their own layouts.
-- **A day is 240px,** in place of 200px. With the wide bus column, seven
-  days show on the screen the scheduler is used on, in place of eight. `--scheduler-strip-day` and
-  `--scheduler-week-min` change with it.
-- **A trip bar is four lines:**
-  1. The destination, and at the line's end the times, out and back, such
-     as "5:56a – 7:19a".
-  2. The customer and the booking contact, "McAllen High School · Deborah
-     Arney", the contact left out where it repeats the customer.
-  3. The newest update.
-  4. The drivers, and at the line's end the bar's marks, the alert last at
-     the right edge.
-- **The track between the times goes.** The times say when the trip leaves
-  and gets back; how far along a trip is shows on its bus tile.
-- **A live trip's times stay on line 1** in the same look: the return in
-  amber when the bus is late back, or No signal and how long.
-- **The marks that ended lines 1, 2 and 6 end line 4:** which bus of the
-  leg it is, the leg's kind, the money tags and the alert.
-- **A problem stays an icon,** at line 4's end, as the alert rule's short
-  form, since the bar has no free line for words. Its words stay in the
-  Alerts tip.
-- **The spacing is one grid:** every line Carbon's 18px compact line, so
-  each mark keeps its 18px press clear of the line above, and 8px inside
-  the bar on every side. The bar is 88px and the row 96px, in place of
-  128px and 136px.
-- **The row switches in the view menu become two:** the customer line and
-  the update line. A saved switch for the contact or the times is dropped,
-  as neither has a line of its own.
 - **The bus card is 216px wide in a 232px column,** in place of 72px in
   88px.
 - **The tile's lines are the bar's lines,** 8px in from the top and 16px in
@@ -64,7 +36,7 @@ alone.
   in full stay in the number's toggletip.
 - **The alert rule in `scheduler/docs/board-layout.md` changes with it:**
   the bus tile moves to the full form, the trip bar keeps the short form at
-  line 4's end.
+  line 1's end.
 
 ## Questions
 

@@ -1,8 +1,8 @@
 /* ==========================================================================
    Rux Scheduler — THE CREW TIP, who is on a bar whose drivers row is cut
    --------------------------------------------------------------------------
-   A mouse resting on a drivers row that shortens or cuts a name opens a tile
-   under it: every seat's mark as the bar draws it, the full name, and the
+   A mouse resting on a drivers row that shortens or cuts a name, or counts
+   the seats past its second as "+1", opens a tile under it: every seat's mark as the bar draws it, the full name, and the
    role with where the seat stands. A row that shows everyone whole opens
    nothing. The words are each seat's `data-name` and `data-said`, which
    bar.js and road-bar.js write.
@@ -20,8 +20,9 @@
   const short = e => e.scrollWidth > e.clientWidth + 1;
   const seatsOf = r => [...r.querySelectorAll(':scope > .scheduler-bar__crew > .scheduler-crew[data-name], :scope > .scheduler-road__who[data-name]')]
     .sort((a, b) => b.classList.contains('scheduler-crew--wheel') - a.classList.contains('scheduler-crew--wheel'));
+  // A row cuts a name, or counts the seats past its second, "+1", in their place.
   const cut = r => [...r.querySelectorAll(AREA)].some(box =>
-    short(box) || [...box.querySelectorAll('.scheduler-crew__name')].some(short));
+    short(box) || box.querySelector(':scope > .scheduler-bar__more') || [...box.querySelectorAll('.scheduler-crew__name')].some(short));
 
   function close() {
     clearTimeout(timer);

@@ -80,19 +80,22 @@ head, on its first day or a live bar's today, and its palette's next darker
 step either side, its tail, so the head lines up with the one-day bars
 above and below it. A live bar whose head is past its first day starts its
 words on today's edge, as a bar starting that day does.
-The bar is always these four lines on a full board. A phone's bar is lines 1, 3 and 4.
+The bar is always these four lines on a full board, read as where, when,
+for whom and who drives, its two marks one over the other at the first
+day's end. A phone's bar is lines 1, 2 and 4.
 
 | Line | Holds |
 | :--- | :--- |
 | 1 | The destination, then 8px after it the leg's tag, a 16px glyph and its words with no fill: the leg's kind and which leg it is; the name gives way to it. At the end of the first day the alert, its 16px icon and 4px after it the count of problems, or, with no problem and the itinerary or trip contact still missing, the warning circle and how many, its tip headed Other needs, or, on a trip that is back, what close-out still asks, until it is closed out. Both are marks, below |
-| 2 | The route's name first, on a leg of more than one route, then the customer, by its short name where it has one and its name in the tip, and who booked, `McAllen High School · Deborah Arney`, at 85% of the bar's ink, cut once at the line's end; who booked is left out where it repeats the customer |
-| 3 | The times, out and back, `5:56 AM – 7:19 PM`, Carbon's label-01, 12px regular; a time not set is a dimmed `--:--` in its place, both on a leg with neither; a live bar's are amber when the bus is late back, or No signal and how long |
-| 4 | The drivers, and at the end of the first day Updates: the chat glyph with the newest update's age after it, the glyph alone with none, a mark that opens Updates, on a cancelled trip too. The line always starts with a 16px icon: until the bus leaves the person with the driver's answer (in outline for a seat empty or still to assign, solid once assigned and not sent, then a badge on them: a clock waited on, a check for yes, a cross for no), while the trip runs what Samsara has the driver doing, a symbol in a disc (a green steering wheel driving, play on duty, a purple moon in the sleeper, a grey pause off duty, a grey question mark not logged in or where Samsara is not read, the person with a red ! logged into another bus), the person in outline again once it is back; a relief says so in a word after the name. A partner covering the bus is a building in the person's place: a yellow clock until it confirms, then a green check, solid while the trip runs and in outline once it is back. On a phone Updates follows the names. The drivers give way to it |
+| 2 | The times, out and back, `5:56a – 7:19p`, Carbon's label-01, 12px regular, the a or p dimmed; a time not set is a dimmed `--:--` in its place, both on a leg with neither; a live bar's are amber when the bus is late back, or No signal and how long. At the end of the first day Updates: the chat glyph with the newest update's age after it, the glyph alone with none, a mark that opens Updates, on a cancelled trip too. On a phone Updates follows the times |
+| 3 | The route's name first, on a leg of more than one route, then the customer, by its short name where it has one and its name in the tip, and who booked, `McAllen High School · Deborah Arney`, at 85% of the bar's ink, cut once at the line's end; who booked is left out where it repeats the customer |
+| 4 | The drivers, across the whole line: two seats, and past them the rest as a count, `+1`, every seat named in the crew tip. The line always starts with a 16px icon: until the bus leaves the person with the driver's answer (in outline for a seat empty or still to assign, solid once assigned and not sent, then a badge on them: a clock waited on, a check for yes, a cross for no), while the trip runs what Samsara has the driver doing, a symbol in a disc (a green steering wheel driving, play on duty, a purple moon in the sleeper, a grey pause off duty, a grey question mark not logged in or where Samsara is not read, the person with a red ! logged into another bus), the person in outline again once it is back; a relief says so in a word after the name. A partner covering the bus is a building in the person's place: a yellow clock until it confirms, then a green check, solid while the trip runs and in outline once it is back |
 
 A mark, what opens a tip, is an 18px box as wide as what it says, its glyph
 4px in, so the alert's count and Updates' age end at the same place. It has no fill at
-rest, and a pill of the bar's strong ink at 8% under the pointer or on
-keyboard focus, 14% while its tip is open or under a press. On a phone it is
+rest; with the pointer on the bar every mark is a pill of the bar's strong
+ink at 8%, and the mark under the pointer, on keyboard focus, with its tip
+open or under a press at 14%. On a phone it is
 as wide as what it says.
 
 ## The bus tile, on four lines

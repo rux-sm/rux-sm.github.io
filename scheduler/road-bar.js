@@ -11,7 +11,7 @@
      how long. Their tooltip says what Samsara says of the bus and its
      drivers, each warning in a sentence.
    - live-trip.js's warnings, Late to spot among them, on the alert tag
-     at the drivers row's end, in its colour, as the trip's other
+     at the destination row's end, in its colour, as the trip's other
      problems are, and in the Alerts tip it opens.
    - The customer row and Updates' pill stay, as on any bar. What belongs to the bus,
      its speed, fuel and DEF, is the bus column's, bus-head.js's.
@@ -299,7 +299,7 @@
   }
 
   /* A driver at the wheel the bar does not name, a seat at the end of the
-     drivers row's crew, before the bar's marks. */
+     drivers row, after its crew. */
   function wheelOn(bar, bus, named) {
     const row = bar.querySelector(':scope > .scheduler-bar__drivers');
     row?.querySelector(':scope > .scheduler-road__who')?.remove();
@@ -313,7 +313,7 @@
     who.title = `${wheel.name}, not on this trip\nSamsara: ${words(wheel)}`;
     who.dataset.name = wheel.name;
     who.dataset.said = 'At the wheel · Not on this trip';
-    row.insertBefore(who, row.querySelector(':scope > .scheduler-bar__end'));
+    row.appendChild(who);
   }
 
   // What the times say in their place: No signal and how long, while Samsara hears nothing.
@@ -366,7 +366,7 @@
      further for each midnight between the planned return and `expected`
      when the bus is now due back later. */
   function nextDay(bar, expected) {
-    const planned = bar.querySelector(':scope > .scheduler-bar__drivers > .scheduler-bar__at .scheduler-bar__next-day');
+    const planned = bar.querySelector(':scope > .scheduler-bar__times > .scheduler-bar__at .scheduler-bar__next-day');
     const days = (planned ? Number(planned.textContent.slice(1)) : 0) + (expected == null ? 0 : midnights(plannedBack(bar), expected));
     if (!(days > 0)) return null;
     const mark = el('sup', 'scheduler-bar__next-day', `+${days}`);
@@ -375,7 +375,7 @@
   }
 
   /* THE TIMES while the bus is out, in the planned times' place at the
-     drivers row's end, which bar.js's give up while these stand,
+     times row's start, which bar.js's give up while these stand,
      `data-late` when late and `data-quiet` with no signal: when the leg
      left the yard and when it is due back, with its next-day mark. A bus
      running late back says so in amber: when it is now expected, in place
@@ -384,10 +384,10 @@
      past it on its tooltip, so lateness takes no room on the row. A problem
      takes their place, its words in its colour. */
   function times(bar, bus, next, said, at) {
-    const row = bar.querySelector(':scope > .scheduler-bar__drivers');
+    const row = bar.querySelector(':scope > .scheduler-bar__times');
     let box = row?.querySelector(':scope > .scheduler-road__times') ?? null;
     if (!bus || !row) { box?.remove(); return; }
-    if (!box) box = row.appendChild(el('span', 'scheduler-road__times'));
+    if (!box) box = row.insertBefore(el('span', 'scheduler-road__times'), row.querySelector(':scope > .scheduler-bar__end'));
     box.title = tipOf(bar, bus, next, said, at);
     const say = sayOf(bus);
     box.toggleAttribute('data-quiet', !!say);

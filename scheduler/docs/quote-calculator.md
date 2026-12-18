@@ -63,7 +63,8 @@ relief driver, counts them as the Second driver line counts co-drivers.
 Drivers starts at 2 when the leg has a co-driver seat on. The Assign tab's
 co-driver seats decide the Second driver line, one a seat, and the Route tab
 warns over its stops when a leg needs one: over 10 hours driving by any one
-driver, a relief's drives being theirs, or over 15 on duty less rest, on any
+driver, a relief's drives being theirs, or over 15 on duty less rest, the
+driver on duty from where a relief gets off to where one gets on, on any
 day, the rule the line's own words quote.
 
 While the calculator is open, a change on the trip's Route or Assign tab that

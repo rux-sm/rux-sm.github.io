@@ -380,11 +380,14 @@
 
      One vehicle's stretches, since a relief takes drives of their own bus
      off its driver. Each entry is a span of work the rule tests, { drive,
-     span, rest, reliefs }: the seated driver's drive, on duty from its first
-     time to its last, the pre-trip and post-trip on the leg's ends, or null
-     where its times cannot say, its waits off duty or in the sleeper berth
-     that are not a rest, and each relief's own drive by their number, as
-     `driverOfDrive` hands the drives out. */
+     span, rest, reliefs }: the seated driver's drive, their on duty from its
+     first time to its last, the pre-trip and post-trip on the leg's ends, or
+     null where its times cannot say, their waits off duty or in the sleeper
+     berth that are not a rest, and each relief's own drive by their number,
+     as `driverOfDrive` hands the drives out. The seated driver's on duty
+     starts where a relief who brought the bus from the yard gets off and
+     ends where one who takes it home gets on, as the Worksheet counts it, so
+     a stretch before or after it is no work of theirs. */
   const REST = 480;
   const SPLIT = 120;
   const addReliefs = (a, b) => {
@@ -396,10 +399,24 @@
     const t = m.times;
     const many = manyDays(m);
     const driverOf = driverOfDrive(m, vehicle);
-    // Each stretch is pieces of work between sleeper waits of a split's length.
+    /* The seated driver's window, in the minutes `put` gives: from the
+       latest swap where a relief gets off to the earliest where one gets
+       on, at the place's arrival. A marked place with no time leaves it
+       unknown, and the on duty with it. */
+    const marks = marksOf(m, vehicle);
+    let from = -Infinity, to = Infinity, unknown = false;
+    const swapAt = (place, at) => {
+      for (const k of marks.filter(x => x.at === place)) {
+        if (at == null) unknown = true;
+        else if (k.swap === 'off') from = Math.max(from, at);
+        else to = Math.min(to, at);
+      }
+    };
+    // Each stretch is pieces of work between sleeper waits of a split's
+    // length; a wait off the clock keeps where it falls, [start, end].
     const list = [];
     let stretch = null, cur = null, prev = null;
-    const piece = () => { cur = { drive: 0, reliefs: {}, rest: 0, first: null, last: null, complete: true, stops: [] }; stretch.pieces.push(cur); };
+    const piece = () => { cur = { drive: 0, reliefs: {}, waits: [], first: null, last: null, complete: true, stops: [] }; stretch.pieces.push(cur); };
     const open = () => { stretch = { pieces: [], waits: [] }; list.push(stretch); piece(); };
     // A time as minutes from the leg's first day, rolled past midnight when it
     // reads earlier than the time before it.
@@ -427,12 +444,13 @@
     };
     open();
     add(m.out[0], -1);
-    put(t.depart, m.from, -m.pre); put(t.spot, m.from); put(t.leave, m.from);
+    put(t.depart, m.from, -m.pre); swapAt(-1, put(t.spot, m.from)); put(t.leave, m.from);
     if (!t.leave) cur.complete = false;
     m.list.forEach((st, i) => {
       if (nightBefore(st.arrive, dayOf(m, st), isLocated(m, st) ? st.drive : null)) open();
       if (isLocated(m, st)) add(st.drive, i);
-      put(st.arrive, dayOf(m, st));
+      const reached = put(st.arrive, dayOf(m, st));
+      swapAt(i, reached);
       cur.stops.push(st);
       if (isLocated(m, st) && (roomInto(m, st) ?? 0) < 0) cur.complete = false;
       const wait = waitOf(m, st);
@@ -440,25 +458,31 @@
       const next = m.list[i + 1] ? dayOf(m, m.list[i + 1]) : m.to;
       if (wait == null && ((leaveDayOf(st, m.from) ?? '') > dayOf(m, st) || (next ?? '') > (dayOf(m, st) ?? ''))) { open(); prev = null; }
       else if (wait != null && resting && wait >= REST) open();
-      else if (wait != null && st.dwell === 'sleeper' && wait >= SPLIT) { stretch.waits.push(wait); piece(); }
-      else if (resting) cur.rest += wait ?? 0;
+      else if (wait != null && st.dwell === 'sleeper' && wait >= SPLIT) { stretch.waits.push([reached, reached + wait]); piece(); }
+      else if (resting && wait != null) cur.waits.push([reached, reached + wait]);
       put(st.leave, leaveDayOf(st, m.from));
     });
     if (nightBefore(t.endtrip, m.to, m.dropCounts ? m.drop[0] : null)) open();
     if (m.dropCounts) add(m.drop[0], m.list.length);
     add(m.home[0], m.list.length + 1);
-    put(t.endtrip, m.to); put(t.back, m.to, m.post);
+    swapAt(m.list.length, put(t.endtrip, m.to)); put(t.back, m.to, m.post);
     if (!t.endtrip) cur.complete = false;
 
-    const spanOf = c => (c.complete && timesComplete(c.stops) && c.first != null && c.last != null && c.last > c.first ? c.last - c.first : null);
-    return list.flatMap(({ pieces, waits }) => {
-      const work = pieces.map(c => ({ drive: c.drive, reliefs: c.reliefs, rest: c.rest, span: spanOf(c) }));
+    // A span's minutes inside the seated driver's window.
+    const inside = ([a, b]) => Math.max(0, Math.min(b, to) - Math.max(a, from));
+    const spanOf = c => (!unknown && c.complete && timesComplete(c.stops) && c.first != null && c.last != null && c.last > c.first
+      ? inside([c.first, c.last]) : null);
+    return list.flatMap(({ pieces, waits: split }) => {
+      const work = pieces.map(c => ({ drive: c.drive, reliefs: c.reliefs, rest: c.waits.reduce((n, w) => n + inside(w), 0), span: spanOf(c) }));
+      // A sleeper wait is the whole of its length to the rule's pairing, and its part in the window to the driver's on duty.
+      const waits = split.map(([a, b]) => b - a);
+      const theirs = split.map(inside);
       /* A sleeper wait is half of a split rest when it and the wait before or
          after it come to 8 hours; any other is a wait off the clock inside
          the work around it, which joins that work. */
       const paired = i => (i > 0 && waits[i - 1] + waits[i] >= REST) || (i < waits.length - 1 && waits[i] + waits[i + 1] >= REST);
       const groups = [work[0]];
-      waits.forEach((w, i) => {
+      theirs.forEach((w, i) => {
         const g = groups.at(-1), next = work[i + 1];
         if (paired(i)) { groups.push(next); return; }
         groups[groups.length - 1] = { drive: g.drive + next.drive, reliefs: addReliefs(g.reliefs, next.reliefs), rest: g.rest + w + next.rest,

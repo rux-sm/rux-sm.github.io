@@ -293,6 +293,19 @@ const relievedDay = fromStops({ trip_type: 'one_way', start_date: '2026-11-20', 
   ['stop', 'C', '13:30', '2026-11-20', '15:30', '2026-11-20', 120, '2:00', 'on'],
   ['return', 'Y', '15:30', '2026-11-20', '16:30', '2026-11-20', 60, '1:00', 'on'],
 ]).map((row, i) => ({ ...row, relief_swaps: i === 0 ? [{ relief: 1, swap: 'off' }] : i === 2 ? [{ relief: 1, swap: 'on' }] : [] })), times);
+// A long day on duty, 16 hours yard to yard, that the driver starts two hours in, where Relief 1 gets off.
+const longDay = marks => fromStops({ trip_type: 'one_way', start_date: '2026-11-21', end_date: '2026-11-21' }, 'outbound', rows([
+  ['pickup', 'A', '03:00', '2026-11-21', null, null, 0, '0:00', 'on', '03:00'],
+  ['stop', 'B', '03:10', '2026-11-21', '05:00', '2026-11-21', 100, '1:50', 'on'],
+  ['stop', 'C', '05:10', '2026-11-21', '12:00', '2026-11-21', 300, '5:00', 'on'],
+  ['stop', 'D', '16:00', '2026-11-21', '18:00', '2026-11-21', 120, '2:00', 'on'],
+  ['return', 'Y', '18:00', '2026-11-21', '19:00', '2026-11-21', 60, '1:00', 'on'],
+]).map((row, i) => ({ ...row, relief_swaps: i === 1 ? marks : [] })), times);
+expect('the second-driver rule counts the driver on duty from the swap, so 16 hours of the bus\'s are 14 of theirs',
+  [legFigures(longDay([])).over?.span, stretches(longDay([{ relief: 1, swap: 'off' }])).map(c => c.span), legFigures(longDay([{ relief: 1, swap: 'off' }])).over],
+  [960, [840], null]);
+expect('over two days the driver is tested from the swap out to the swap home',
+  stretches(relieved({ 1: [off1], 3: [on2] })).map(c => c.span), [650, 640]);
 expect('a relief at both ends of a day is on duty for both, and the driver for the rest less the wait off duty',
   legFigures(relievedDay).total.crews[0].crew.map(p => [p.relief, p.miles, p.drive, p.span, p.rest]),
   [[null, 240, 240, 495, 240], [1, 120, 120, 135, 0]]);

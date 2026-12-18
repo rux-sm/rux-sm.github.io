@@ -286,7 +286,7 @@
     }))));
     const crew = {
       id: 'crew', title: 'The crew',
-      intro: "Each seat in role order, the mark before its name the driver's answer: a person in outline to assign, solid once assigned and not sent, then with a yellow square awaiting response, a green circle confirmed and a red triangle declined, each its own shape so colour is never the only sign. A relief is a clock in the person's place, with the same badges. Once the vehicle has left, the answers are spent: what Samsara has the driver doing, or a grey question mark, with a relief's word after the name, while the trip runs and a person in outline, or a relief's clock, once it is back.",
+      intro: "Each seat in role order, the mark before its name the driver's answer: a person in outline to assign, solid once assigned and not sent, then with a yellow dotted disc awaiting response, a green circle confirmed and a red slashed circle declined, each its own shape so colour is never the only sign. A relief is a clock in the person's place, with the same badges. Once the vehicle has left, the answers are spent: what Samsara has the driver doing, or a grey question mark, with a relief's word after the name, while the trip runs and a person in outline, or a relief's clock, once it is back.",
       samples: [
         { name: 'Each status', note: 'Each Carbon status has its own symbol; driver names retain their normal text.', days: 3, rows: statusRows },
         { name: 'Co-driver and relief', note: 'Every seat wears its answer before its name; a relief at either end is the clock.', days: 3,

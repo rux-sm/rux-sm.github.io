@@ -259,6 +259,7 @@ reads only the ones before it. Nothing is written until step 10.
   its sender the office's address, and its recipients the customer's.
   `deliver_draft` sends it only when rux asks in chat for it to be sent, and
   only once all three are right, because a sent email cannot be taken back.
+- A reply rux has just sent can still read as `type="draft"` in `get_conversations` for a few minutes, so on his word that it went out read the thread again before asking him, and take his word once it shows as an outbound email.
 - `compose_draft` reads its body as Markdown, so lines meant to stand one
   under another, such as trips and their prices, each end in two spaces,
   because a plain line break joins them into one line.

@@ -37,7 +37,8 @@
    `HOUR`, `DUTY`, `IDLE_MS`, `hours(ms)`, `mark(duty, left)`,
    `ago(at)`, `short(name)`, `words(driver)`, `restWords(driver)` and
    `restProgress(driver)` are the duty marks, clocks and words the live card
-   draws as the bar does.
+   draws as the bar does. `SEATS`, `AWAY` and `RIDING` are every glyph a
+   seat wears while the bus is out, which components.html lays side by side.
    ========================================================================== */
 (() => {
   'use strict';
@@ -156,6 +157,10 @@
     none: { href: '#r-duty--none', badge: 'gray' },
   };
   const seatOf = d => SEATS[d?.wheel ? 'driving' : d?.duty] ?? SEATS.none;
+  /* A driver Samsara has in another bus, the person with a red !, and one
+     in another of the buses they ride, the filled person. */
+  const AWAY = { href: '#r-user--alert', badge: 'red' };
+  const RIDING = { href: '#r-user--not-sent', badge: null };
   /* A seat's mark as `seat` draws it, or with none as bar.js drew it, which
      is kept on the mark meanwhile. */
   function markTo(item, seat) {
@@ -190,8 +195,8 @@
        has them signed out; a driver in the wrong bus the person with a red
        !, and one in another of the buses they ride the filled person. */
     const seat = !bus || !item.dataset.driverId ? null
-      : elsewhere ? { href: '#r-user--alert', badge: 'red', word: `In ${elsewhere.bus}` }
-      : riding ? { href: '#r-user--not-sent', badge: null, word: `In ${riding.bus}` }
+      : elsewhere ? { ...AWAY, word: `In ${elsewhere.bus}` }
+      : riding ? { ...RIDING, word: `In ${riding.bus}` }
       : { ...seatOf(d), word: d ? (d.wheel ? DUTY.driving : DUTY[d.duty] ?? DUTY.unknown).word : 'Not logged in' };
     markTo(item, seat);
     item.querySelector(':scope > .scheduler-crew__away')?.remove();
@@ -440,5 +445,5 @@
     ].filter(Boolean).join('\n');
   }
 
-  window.SchedulerRoadBar = { draw, HOUR, LOW, DUTY, REST, DRIVE, restElapsed, restMeter, VEHICLE_STATES, vehicleState, IDLE_MS, hours, mark, ago, short, words, restWords, restProgress };
+  window.SchedulerRoadBar = { draw, SEATS, AWAY, RIDING, HOUR, LOW, DUTY, REST, DRIVE, restElapsed, restMeter, VEHICLE_STATES, vehicleState, IDLE_MS, hours, mark, ago, short, words, restWords, restProgress };
 })();

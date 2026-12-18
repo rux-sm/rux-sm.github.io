@@ -101,8 +101,54 @@
       if (before) RoadBar.draw(bar, before, { next: look.next, said: said({ ...look, bus: before }), at: look.now, motion: view.motion });
       RoadBar.draw(bar, bus, { next: look.next, said: said(look), at: look.now, motion: view.motion, day: look.day });
     }
+    if (spec.seats) seatsOn(bar);
     drawnBars.set(bar, { spec, facts });
     return bar;
+  }
+
+  /* EVERY SEAT GLYPH, laid on a bar in place of its four lines, each from
+     the code that draws it on the board, so a change there shows here:
+     line 1 a driver's seat before the vehicle leaves, bar.js's empty seat
+     and each answer, then a partner's two answers; line 2 a relief's, the
+     same answers on its clock; line 3 while the vehicle is out, the
+     stage's question mark, each duty road-bar.js draws, a driver in another
+     vehicle, one riding another of the trip's, then the partner; line 4
+     once it is back, the driver, the relief and the partner. A glyph two
+     states share is laid once. */
+  function seatsOn(bar) {
+    const { DRIVER_STATUSES } = window.SchedulerLegFacts;
+    const seat = (role, more = {}) => ({ role, label: '', ...more });
+    const before = role => [
+      [Bar.crewGlyph(seat(role, { needed: true }), null), 'Seat to fill'],
+      ...DRIVER_STATUSES.map(status => [Bar.crewGlyph(seat(role, { status }), null), status.label]),
+    ];
+    const partner = (stage, said) => [Bar.partnerGlyph({ partner_confirmed: said === 'Partner confirmed' }, stage), said];
+    const lines = [
+      [...before('driver'), partner(null, 'Partner not confirmed'), partner(null, 'Partner confirmed')],
+      before('relief-start'),
+      [[Bar.crewGlyph(seat('driver'), 'out'), 'On the trip, no reading'],
+        ...Object.entries(RoadBar.SEATS).map(([duty, g]) => [g, RoadBar.DUTY[duty]?.word ?? 'Not logged in']),
+        [RoadBar.AWAY, 'In another vehicle'], [RoadBar.RIDING, 'Riding another of the trip\'s vehicles'],
+        partner('out', 'Partner, on the trip')],
+      [[Bar.crewGlyph(seat('driver'), 'back'), 'Trip finished'], [Bar.crewGlyph(seat('relief-start'), 'back'), 'Trip finished, relief'],
+        partner('back', 'Partner, trip finished')],
+    ];
+    bar.replaceChildren(...lines.map(line => {
+      const row = el('div', 'scheduler-bar__row scheduler-components__seats');
+      const seen = new Set();
+      for (const [g, said] of line) {
+        const key = `${g.href}|${g.badge ?? ''}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const mark = el('span', 'scheduler-crew__mark');
+        mark.setAttribute('role', 'img');
+        mark.setAttribute('aria-label', said);
+        mark.title = said;
+        mark.appendChild(Bar.glyphEl({ box: '0 0 32 32', indicator: null, ...g }));
+        row.appendChild(mark);
+      }
+      return row;
+    }));
   }
 
   /* The bar menu's actions as the half sheet draws them, their words and

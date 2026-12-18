@@ -3001,9 +3001,12 @@ svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
   padding-block: 0;
   border-radius: 0;
 }
-/* The count is its words' width rounded up to a whole pixel, as a name is. */
+/* The count, and a driver at the wheel the bar does not name before the
+   seats, are their words' width rounded up to a whole pixel, as a name is,
+   so the seats after them start on one. */
 @supports (inline-size: calc-size(max-content, round(up, size, 1px))) {
-  .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > .scheduler-bar__more[data-menu-opener] { inline-size: calc-size(max-content, round(up, size, 1px)); }
+  .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > .scheduler-bar__more[data-menu-opener],
+  .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers:has([data-menu-opener]) > .scheduler-road__who { inline-size: calc-size(max-content, round(up, size, 1px)); }
 }
 /* The last seat that shows takes what the row has left: the second, unless
    the wheel put it first, or the only one. */
@@ -3013,11 +3016,11 @@ svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
   :first-child:has(+ .scheduler-crew--wheel:nth-child(2 of .scheduler-crew))) {
   flex-grow: 1;
 }
-/* The other seat never shrinks, its name cut instead at half the row,
-   rounded down to a whole pixel, so where two names do not fit the edge
-   between them still stands on one and each has half. */
+/* The other seat's name is cut at half the row, rounded down to a whole
+   pixel, so where two names do not fit the edge between them still stands
+   on one and each has half; only on a day too narrow for that and the
+   count does it give way further. */
 .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener]:not(.scheduler-bar__more, :nth-child(2 of .scheduler-crew):not(.scheduler-crew--wheel), :only-child, :first-child:has(+ .scheduler-crew--wheel:nth-child(2 of .scheduler-crew))) {
-  flex-shrink: 0;
   max-inline-size: round(down, 50%, 1px);
 }
 /* The first seat is the one at the wheel, which stands first, or else the
@@ -3026,6 +3029,16 @@ svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
   .scheduler-crew--wheel:nth-child(-n + 2 of .scheduler-crew),
   :first-child:not(:has(~ .scheduler-crew--wheel:nth-child(-n + 2 of .scheduler-crew)))) {
   --scheduler-seat-start: var(--scheduler-pad-start);
+}
+/* What ends the row, the count or else the last seat that shows, has the
+   bar's 8px after its words, so the row's words end on the bar's padding
+   as they start on it, and as the marks' over it do. */
+.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener]:is(
+  .scheduler-bar__more, :not(:has(~ .scheduler-bar__more)):is(
+    :nth-child(2 of .scheduler-crew):not(.scheduler-crew--wheel),
+    :only-child,
+    :first-child:has(+ .scheduler-crew--wheel:nth-child(2 of .scheduler-crew)))) {
+  --scheduler-seat-end: var(--scheduler-bar-pad-inline);
 }
 /* Carbon's 2px focus ring, inside the seat, clear of the bar's edges. */
 .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener]:focus-visible { outline-offset: -2px; }

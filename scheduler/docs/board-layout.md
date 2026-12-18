@@ -118,12 +118,14 @@ taking what is left up to the count, which is its own width, or to the end
 of the day the words stand in, every width rounded to a whole pixel, so a
 fill reaches the bar's sides and every edge between seats stands on a whole
 pixel; where two names do not fit, the first is cut at half the line. The
-first seat starts 8px before its icon, which stays under the times; every
-other side is the pill's, 4px before an icon and 6px past a name or the
-count. A driver at the wheel the bar does not name is no button and keeps
-the bar's 8px before it. A phone's board, a cancelled or finished trip, a
-partner's bus and the trip open in the editor have no seat buttons, and
-their line 4 keeps the bar's 8px at its sides.
+first seat starts 8px before its icon, which stays under the times, and what
+ends the row, the count or the last seat, ends 8px past its words, so the
+row's words start and end on the bar's padding; every other side is the
+pill's, 4px before an icon and 6px past a name. A driver at the wheel the
+bar does not name is no button and keeps the bar's 8px before it. A phone's
+board, a cancelled or finished trip, a partner's bus and the trip open in
+the editor have no seat buttons, and their line 4 keeps the bar's 8px at its
+sides.
 
 ## The bus tile, on four lines
 

@@ -8,13 +8,14 @@
 
    `build()` makes them afresh and hands back `{ busesById, driversById,
    partnersById, statuses, sections }`. A section is `{ id, title, intro, samples }`, and a
-   sample `{ name, note, days, rows, replay }`, where each row is `{ head,
+   sample `{ name, note, days, rows, replay, wide }`, where each row is `{ head,
    bars }` and each bar `{ trip, leg, slot, start, span, fromPrev, toNext,
    state, live }`: `state` the classes and attributes the board puts on a bar
    as it is used, and `live` a bus out on its trip, `{ bus, look, before }`,
    `look` what live-trip.js reads and `before` the answer before this one.
    A sample with `replay` plays once as drawn, and again from scratch on its
-   button. A sample with `tip` is one bar and what a press on it opens,
+   button. A `wide` sample takes the page's whole width rather than a
+   column of it. A sample with `tip` is one bar and what a press on it opens,
    `{ kind, section, editor }`: `kind` route, driver, partner, live, card or sheet,
    `section` the card's part, and `editor` the updates as open, as
    trip-tips.js reads them.
@@ -516,12 +517,38 @@
       ],
     };
 
+    /* EVERY MARK AT ONCE, on a bar of each colour: every flag one bar can
+       hold set together. The blue is confirmed and leaves in two days, so
+       its problems are due and its alert is the error; the red is
+       unconfirmed and a month off, so its alert is the warning and its empty
+       seat is not yet one. */
+    const everything = trip({
+      destination: 'Fort Davis, TX', customer: 'Cedar Ridge Marching Band', trip_type: 'one_way',
+      start_date: day(2), end_date: day(3), depart: '23:30', back: '01:30', passengers: 60,
+      routes: ['Varsity', 'Junior varsity'], trip_contacts: [], itinerary_not_needed: false,
+      trip_updates: [update('Gate 4 at the stadium, not the main doors', 3 * HOUR)],
+      buses: [{ bus: 'b104', type: 'Coach', needs: { sleeper: true }, route: 0,
+        crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'pending-response'], ['d3', 'relief-start', 'declined'], ['d6', 'relief-end']] }],
+    });
+    // Out of the yard at 11:30 the night before the group's 5:30 spot, so the departure is marked −1.
+    for (const s of everything.trip_stops) if (s.type === 'pickup') Object.assign(s, { depart_prev_date: day(1), spot: '05:30', spot_date: day(2) });
+    const unconfirmed = trip({
+      destination: 'Santa Fe, NM', customer: 'Pine Hollow Seniors', confirmed: false, passengers: 60,
+      start_date: day(30), end_date: day(31), return_start_date: day(33), return_end_date: day(34), returnDepart: '08:00', returnBack: '18:00',
+      trip_updates: [update('Asked for the rooming list', 4 * DAY)],
+      buses: [{ bus: 'b106', roles: ['driver', 'relief-start'], crew: [['d8', 'driver', 'declined'], ['d7', 'relief-end']] }],
+    });
+    const allMarks = { name: 'Every mark at once', days: 4, wide: true,
+      note: 'Blue, confirmed and leaving in two days: one way, out the night before and back after midnight, the first of two routes, red for the wrong vehicle, a need it lacks, too many passengers, a relief who said no and no itinerary or contact, the newest update\'s age, a seat confirmed and one awaiting an answer, and two more. Red, unconfirmed and a month off: leg 1 of 2, to another state, amber for a driver who said no and too many passengers, a relief seat still empty, and one more.',
+      rows: [row('104', bar(everything)), row('106', bar(unconfirmed))] };
+
     // Reuse the same specimens so the index and the full boards share their facts.
     const sample = (section, name) => section.samples.find(s => s.name === name);
     const icons = {
       id: 'icons', title: 'Icons and pills',
       intro: 'The vehicle icon, assignment statuses, a relief and alerts, each on a real sample bar; statuses and alerts share Design’s semantic status colours. Hover a mark for its meaning. Equipment needs belong to the trip card; the bar counts problems in its alert tag.',
       samples: [
+        allMarks,
         sample(tripBar, 'One way'), sample(tripBar, 'Drop-off and pickup'),
         sample(tripBar, 'More than one vehicle'), sample(tripBar, 'More than one route'), sample(tripBar, 'A vehicle a partner covers'), sample(tripBar, 'Back at the yard'),
         ...window.SchedulerLegFacts.DRIVER_STATUSES.map(({ label }) => ({

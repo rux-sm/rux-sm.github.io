@@ -234,7 +234,7 @@
   }
 
   function sampleOf(sample, data, where) {
-    const figure = el('figure', 'scheduler-components__sample');
+    const figure = el('figure', `scheduler-components__sample${sample.wide ? ' scheduler-components__sample--wide' : ''}`);
     const caption = el('figcaption', 'scheduler-components__caption');
     caption.append(el('span', 'scheduler-components__name rux--type-heading-compact-01', sample.name),
       el('span', 'scheduler-components__note rux--type-body-compact-01', sample.note));

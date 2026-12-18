@@ -339,19 +339,19 @@
   /* THE CREW LINE, one meaning to a place, and it always starts with an icon,
      so names line up down the board and none looks unfinished. Before a name
      is where that seat stands: until the bus leaves, the driver's answer, a
-     person in outline while still to be assigned, solid once assigned, and
+     person in outline with a plus while still to be assigned, solid once assigned, and
      then with the answer in a badge on them, in its status colour; once it
      has left the answers are spent, whatever they were: a grey question mark while the
      trip runs, which road-bar.js turns to the driver's duty where Samsara
-     says it, and the person in outline again once it is back. An empty seat is the outline person,
+     says it, and the person in outline, without the plus, once it is back. An empty seat is the outline person with a plus,
      and the alert tag says how urgent it is. A relief is a clock where a
      driver is the person, with the same badges; while the trip runs, when
      every seat wears its duty, a relief says so in a word after the name. */
   const RELIEF_ROLES = new Set(['relief-start', 'relief-end']);
-  const EMPTY_SEAT = { href: '#r-user--pending', box: '0 0 32 32', indicator: null, badge: null };
+  const EMPTY_SEAT = { href: '#r-user--add', box: '0 0 32 32', indicator: null, badge: null };
   // Each person's relief twin, the clock, named whole so a page carries its symbol.
   const RELIEF_GLYPHS = {
-    '#r-user--pending': '#r-relief--pending', '#r-user--not-sent': '#r-relief--not-sent', '#r-user--waiting': '#r-relief--waiting',
+    '#r-user--add': '#r-relief--add', '#r-user--pending': '#r-relief--pending', '#r-user--not-sent': '#r-relief--not-sent', '#r-user--waiting': '#r-relief--waiting',
     '#r-user--confirmed': '#r-relief--confirmed', '#r-user--declined': '#r-relief--declined',
   };
   const STAGES = {

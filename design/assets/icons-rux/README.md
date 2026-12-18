@@ -23,8 +23,10 @@ side instead of by the ring. A mark's strokes are 2 units, one pixel
 at 16px, with 2 units of disc left round them; the disc is centred on a
 pixel's centre so the clock's upright hand stands on whole pixels. The
 person is Carbon's user moved 4 units left, a head of 7 round 12, 9 over a
-body from 2 to 22 with shoulders of 7, filled or, still to be assigned, in
-outline 2 thick. The person and the relief's clock, a disc of 14 round 16,
+body from 2 to 22 with shoulders of 7, filled or in outline 2 thick. A seat
+still to be assigned is the outline person or clock cut by the same ring of
+9, with a plus 2 thick and 10 long on 23, 23 in the mark's place; back at
+the yard, the outline alone. The person and the relief's clock, a disc of 14 round 16,
 16 with its hands at twelve and half past seven, stand in the same place in
 every state, the triangle's cut aside. A
 company's mark is three paths: the building from 4 to 20, a badge disc of 9

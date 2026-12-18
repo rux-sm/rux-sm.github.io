@@ -239,7 +239,7 @@ const useOf = m => m ? [...m.walk()].find(n => n.tagName === 'USE')?.getAttribut
 const icon = c => useOf(c.querySelector('.scheduler-crew__mark'));
 expect('each driver state is the person with its answer in a badge',
   drawn('crew', 'Each status').map(b => { const c = b.querySelector('.scheduler-crew'); return [icon(c), c.querySelector('.scheduler-crew__mark svg').dataset.badge ?? null, c.classList.contains('scheduler-crew--declined')]; }),
-  [['#r-user--not-sent', null, false], ['#r-user--pending', null, false], ['#r-user--waiting', 'yellow', false],
+  [['#r-user--not-sent', null, false], ['#r-user--add', null, false], ['#r-user--waiting', 'yellow', false],
     ['#r-user--confirmed', 'green', false], ['#r-user--confirmed', 'green', false], ['#r-user--declined', 'red', true]]);
 const [relief] = drawn('crew', 'Co-driver and relief');
 expect('every seat wears its answer before its name, a relief the clock and no word',
@@ -264,9 +264,9 @@ expect('staffing warning includes day fourteen, excludes day fifteen and ended l
     return Bar.staffingDue({from:date,to:date}, now);
   }), [true,true,false,false]);
 const emptyDriver = {needed:true,role:'driver',label:'Driver'};
-expect('an empty seat is the outline person, due or not: the alert tag says how urgent',
+expect('an empty seat is the outline person with a plus, due or not: the alert tag says how urgent',
   [true,false].map(due => { const c = Bar.crewEl(emptyDriver,due,null); return [icon(c), c.querySelector('.scheduler-crew__mark svg').dataset.badge ?? null]; }),
-  [['#r-user--pending',null],['#r-user--pending',null]]);
+  [['#r-user--add',null],['#r-user--add',null]]);
 const declinedDriver = {role:'driver',label:'Driver',who:{name:'Alex'},status:window.SchedulerLegFacts.DRIVER_STATUSES.find(s=>s.value==='declined')};
 expect('a decline is red until the vehicle leaves, then is any driver\'s mark',
   [null, 'out', 'back'].map(stage => icon(Bar.crewEl(declinedDriver,true,stage))), ['#r-user--declined', '#r-duty--none', '#r-user--pending']);
@@ -612,9 +612,9 @@ expect('a relief confirmed is the clock with its answer and no word', window.Sch
   const seat = Bar.crewEl({ role, label, who: { name: 'Sam' }, status: confirmed }, false, null);
   return [icon(seat), seat.querySelector('.scheduler-crew__seat')?.textContent ?? null];
 }), [['#r-relief--confirmed', null], ['#r-relief--confirmed', null]]);
-expect('an empty relief seat and a relief back at the yard are the clock in outline',
+expect('an empty relief seat is the clock in outline with a plus, and a relief back at the yard the clock in outline',
   [{ role: 'relief-end', label: 'Relief end', needed: true }, { role: 'relief-end', label: 'Relief end', who: { name: 'Sam' }, status: window.SchedulerLegFacts.DRIVER_STATUSES[0] }]
-    .map((c, i) => icon(Bar.crewEl(c, false, i ? 'back' : null))), ['#r-relief--pending', '#r-relief--pending']);
+    .map((c, i) => icon(Bar.crewEl(c, false, i ? 'back' : null))), ['#r-relief--add', '#r-relief--pending']);
 
 console.log('\n  The vehicle column');
 /* A head as data.js makes one, its number in the top row, drawn with a bus

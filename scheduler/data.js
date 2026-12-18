@@ -17160,7 +17160,9 @@
     byId('remind').hidden = !reached || changed.length > 0;
     byId('tell').hidden = !reached || !changed.length;
 
-    // Their answer, a radio group of the five, theirs checked; it saves, so it needs the log-in.
+    /* Their answer, a radio group of the five, theirs checked, each with the
+       mark the seat wears for it on the bar, the person or a relief's clock;
+       it saves, so it needs the log-in. */
     const answers = byId('answers');
     answers.replaceChildren(...DRIVER_STATUSES.map(st => {
       const on = st.value === c.status.value;
@@ -17172,7 +17174,7 @@
       const check = el('div', 'rux--menu-item__selection-icon');
       if (on) check.appendChild(svgUse('#i-checkmark', '16', '0 0 20 20'));
       const mark = el('div', 'rux--menu-item__icon');
-      mark.appendChild(statusIcon(st.value));
+      mark.appendChild(Bar.glyphEl(Bar.crewGlyph({ ...c, status: st }, null)));
       opt.append(check, mark, el('div', 'rux--menu-item__label', st.label));
       return opt;
     }));

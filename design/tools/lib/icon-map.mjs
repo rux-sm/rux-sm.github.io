@@ -215,13 +215,15 @@ export const ICONS = {
   'duty--sleeper': { material: null, rux: 'duty--sleeper' },  // Samsara's sleeper berth: a moon cut out of a disc.
   'duty--off': { material: null, rux: 'duty--off' },  // Samsara's off duty: Carbon's pause disc over dark ink.
   'duty--none': { material: null, rux: 'duty--none' },  // A driver Samsara has no duty status for: Carbon's help question mark cut out of a disc, so it reads apart from off duty's pause.
+  'relief--add': { material: null, rux: 'relief--add' },  // A relief seat still to be assigned: the clock in outline with a plus.
   'relief--not-sent': { material: null, rux: 'relief--not-sent' },  // A relief driver not yet sent their trip: a solid clock, where its marked twins draw it.
-  'relief--pending': { material: null, rux: 'relief--pending' },  // A relief seat still to be assigned: the clock in outline.
+  'relief--pending': { material: null, rux: 'relief--pending' },  // A relief back at the yard: the clock in outline.
   'relief--waiting': { material: null, rux: 'relief--waiting' },  // A relief driver whose answer is waited on: the clock with a yellow disc that has a clock cut out of it.
   'relief--confirmed': { material: null, rux: 'relief--confirmed' },  // A relief driver who said yes: the clock with a green disc that has a check cut out of it.
   'relief--declined': { material: null, rux: 'relief--declined' },  // A relief driver who said no: the clock with a red slashed ring.
+  'user--add': { material: null, rux: 'user--add' },  // A driver still to be assigned: the person in outline with a plus.
   'user--not-sent': { material: null, rux: 'user--not-sent' },  // A driver not yet sent their trip, or riding in another of the trip's buses: the person alone, where its marked twins draw them.
-  'user--pending': { material: null, rux: 'user--pending' },  // A driver still to be assigned: the person in outline.
+  'user--pending': { material: null, rux: 'user--pending' },  // A driver back at the yard: the person in outline.
   'user--waiting': { material: null, rux: 'user--waiting' },  // A driver whose answer is waited on: the person with a yellow disc that has a clock cut out of it.
   'user--alert': { material: null, rux: 'user--alert' },  // A driver in another bus: the person with a yellow warning triangle.
   'user--confirmed': { material: null, rux: 'user--confirmed' },  // A driver who said yes: the person with a green disc that has a check cut out of it.

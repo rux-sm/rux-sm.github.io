@@ -6,39 +6,52 @@ type: plan
 
 ## Goal
 
-One page shows every scheduler component in every state, drawn by the
-board's own code from invented sample trips, so a change to the board shows
-there at once and the page cannot drift from it. `scheduler/components.html`
-has the trip bar and a bus out on its trip; the rest of the board's own
-parts join it.
+`scheduler/components.html` is one short page rux reads top to bottom to
+see every mark and state of the board's parts, drawn by the board's own
+code from invented trips, so it cannot drift from the board. It stays the
+page `tools/check-drawn.mjs` reads and `components-data.js` stays the
+samples `tools/check-bar.mjs` checks.
 
 ## Decisions
 
-- **Each part's drawing moves out of `data.js` into a file of its own,**
-  handed what it reads from the board instead of reaching into `data.js`'s
-  state, as `bar.js` and `road-bar.js` were. `data.js` calls it as before,
-  and the board looks and behaves exactly as it did.
-- **Its samples join `components-data.js`,** invented like the rest, and
-  `components.js` draws each as a section under the page's Motion, board and
-  rows.
-- **The sections after the bars, in order:** the trip's tips, Alerts,
-  Updates, a driver's before the trip and on the road, and the route, with
-  the phone's half sheet and its card, and the live card and its map; the to do
-  list's rows and the Trip prep panel;
-  a bus's row head, its tip and the yard card; the editor's route stops,
-  quote lines and billing tiles.
-- **`tools/check-bar.mjs` grows a case for each,** the classes and words
-  each sample should carry.
+- **Every mark at once leads the page and is its index.** Icons and pills
+  goes: all but one of its samples are copies of samples further down.
+- **A sample is a row, not a board of its own:** its name and one line of
+  note beside one bar, drawn at the board's own day width, so a bar is cut
+  only where the board would cut it. A sample of a vehicle and a partner
+  keeps its rows, each headed as the board heads it, wide enough for a
+  partner's name.
+- **A note is one sentence and a section's intro is one sentence.** The
+  rule behind a state is in the scheduler's docs, not on this page.
+- **A state that changes nothing drawn on the bar is not a sample:** one
+  that differs from another only in a tooltip goes, and the update editor's
+  adding, changing and deleting are one tip.
+- **The sections, in order:** Every mark at once, The trip bar, The crew,
+  Alerts, Selected and moved, Out on the road, The trip's tips, The vehicle
+  tile, Vehicle drawings.
+- **The checks follow the page in the same change:** `check-bar.mjs` finds
+  samples by section and name, and `check-drawn.mjs` waits for the page to
+  say it is drawn rather than for a count of bars.
 
 ## Questions
 
-None open.
+1. The page draws every state the checks test, so `check-drawn.mjs` can read
+   its contrast and spacing. Keep every state on the page in the shorter
+   form, or show only the states rux looks at and let the checks draw the
+   rest without the page?
+2. This plan used to add more of the board's parts to the page: the to do
+   list's rows, Trip prep, the yard card, a bus's row head and tip, and the
+   editor's route stops, quote lines and billing tiles. Add them after the
+   page is short, or drop them?
 
 ## Tasks
 
-- [ ] Add the section for the task rows and the Trip prep panel, whose
-      drawing is already in files of their own.
-- [ ] Move the yard card out of `data.js`, and add the section for it and a
-      bus's row head and tip, which `bus-head.js` already draws.
-- [ ] Move the editor's route stops, quote lines and billing tiles, and add
-      their section.
+- [ ] Take Icons and pills off the page; Every mark at once leads it.
+- [ ] Draw each sample as a row: its name and note beside its bar at the
+      board's day width, and partner rows headed in full.
+- [ ] Cut every note and section intro to one sentence.
+- [ ] Drop the samples that differ only in a tooltip, and fold the update
+      editor's three tips into one.
+- [ ] Change `check-bar.mjs`'s sample names and `check-drawn.mjs`'s wait in
+      the same change, and the page's row in `scheduler/README.md` and
+      `scheduler/docs/screen-inventory.md`.

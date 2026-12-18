@@ -19258,7 +19258,7 @@
     // The leg's stops and times in the sheet in place of its card, and the card back.
     { id: 'route', label: 'Route', icon: '#r-route', short: 'Route', keeps: true,
       blocked: () => null, run: bar => askCard(bar, !cardSection.startsWith('route:'), 'route:') },
-    // A vehicle or a driver from a list, since a phone has no drag to spare and no right-click.
+    // A vehicle or a driver from a list, since a phone cannot drag a bar or right-click, and the compact board has no seat buttons.
     { id: 'move', get label() { return `Move to ${vehicleNoun(1)}`; }, icon: '#i-bus', get short() { return vehicleNoun(1, { capital: true }); }, keeps: true,
       blocked: () => null, run: (bar, slot) => openPick('bus', bar, slot) },
     { id: 'driver', label: 'Change driver', icon: '#i-user', short: 'Driver', keeps: true,

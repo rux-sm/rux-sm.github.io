@@ -106,44 +106,45 @@
     return bar;
   }
 
-  /* EVERY SEAT GLYPH, laid on a bar in place of its four lines, each from
-     the code that draws it on the board, so a change there shows here:
-     line 1 a driver's seat before the vehicle leaves, bar.js's empty seat
-     and each answer, then a partner's two answers; line 2 a relief's, the
-     same answers on its clock; line 3 while the vehicle is out, the
-     stage's question mark, each duty road-bar.js draws, a driver in another
-     vehicle, one riding another of the trip's, then the partner; line 4
-     once it is back, the driver, the relief and the partner. A glyph two
-     states share is laid once. */
+  /* EVERY SEAT GLYPH, laid on a bar in place of its four lines, one line
+     to each kind of glyph, each from the code that draws it on the board,
+     so a change there shows here, in the order a trip goes through them:
+     the driver's person, bar.js's empty seat and each answer, then
+     road-bar.js's driver in another vehicle and one riding another of the
+     trip's, then the seat once it is back; the relief's clock, the same
+     answers and once back; each duty road-bar.js draws while the vehicle
+     is out, after the stage's question mark; and the partner's building,
+     its two answers, out and back. A glyph two states share is laid once,
+     its tooltip naming each. */
   function seatsOn(bar) {
     const { DRIVER_STATUSES } = window.SchedulerLegFacts;
     const seat = (role, more = {}) => ({ role, label: '', ...more });
-    const before = role => [
+    const answers = role => [
       [Bar.crewGlyph(seat(role, { needed: true }), null), 'Seat to fill'],
       ...DRIVER_STATUSES.map(status => [Bar.crewGlyph(seat(role, { status }), null), status.label]),
     ];
-    const partner = (stage, said) => [Bar.partnerGlyph({ partner_confirmed: said === 'Partner confirmed' }, stage), said];
+    const partner = (confirmed, stage, said) => [Bar.partnerGlyph({ partner_confirmed: confirmed }, stage), said];
     const lines = [
-      [...before('driver'), partner(null, 'Partner not confirmed'), partner(null, 'Partner confirmed')],
-      before('relief-start'),
+      [...answers('driver'), [RoadBar.AWAY, 'In another vehicle'], [RoadBar.RIDING, 'Riding another of the trip\'s vehicles'],
+        [Bar.crewGlyph(seat('driver'), 'back'), 'Trip finished']],
+      [...answers('relief-start'), [Bar.crewGlyph(seat('relief-start'), 'back'), 'Trip finished']],
       [[Bar.crewGlyph(seat('driver'), 'out'), 'On the trip, no reading'],
-        ...Object.entries(RoadBar.SEATS).map(([duty, g]) => [g, RoadBar.DUTY[duty]?.word ?? 'Not logged in']),
-        [RoadBar.AWAY, 'In another vehicle'], [RoadBar.RIDING, 'Riding another of the trip\'s vehicles'],
-        partner('out', 'Partner, on the trip')],
-      [[Bar.crewGlyph(seat('driver'), 'back'), 'Trip finished'], [Bar.crewGlyph(seat('relief-start'), 'back'), 'Trip finished, relief'],
-        partner('back', 'Partner, trip finished')],
+        ...Object.entries(RoadBar.SEATS).map(([duty, g]) => [g, RoadBar.DUTY[duty]?.word ?? 'Not logged in'])],
+      [partner(false, null, 'Partner not confirmed'), partner(true, null, 'Partner confirmed'),
+        partner(true, 'out', 'Partner, on the trip'), partner(true, 'back', 'Partner, trip finished')],
     ];
     bar.replaceChildren(...lines.map(line => {
       const row = el('div', 'scheduler-bar__row scheduler-components__seats');
-      const seen = new Set();
+      const laid = new Map();
       for (const [g, said] of line) {
         const key = `${g.href}|${g.badge ?? ''}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        const mark = el('span', 'scheduler-crew__mark');
+        const mark = laid.get(key) ?? el('span', 'scheduler-crew__mark');
+        const words = mark.title ? `${mark.title} · ${said}` : said;
+        mark.setAttribute('aria-label', words);
+        mark.title = words;
+        if (laid.has(key)) continue;
+        laid.set(key, mark);
         mark.setAttribute('role', 'img');
-        mark.setAttribute('aria-label', said);
-        mark.title = said;
         mark.appendChild(Bar.glyphEl({ box: '0 0 32 32', indicator: null, ...g }));
         row.appendChild(mark);
       }

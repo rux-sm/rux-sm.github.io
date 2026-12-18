@@ -560,7 +560,7 @@
        in place of its words. */
     const stateBar = (b, start) => ({ ...b, start, span: 1, seats: true });
     const seatMarks = { name: 'Every seat mark', days: 7, wide: true,
-      note: 'Unconfirmed, confirmed, out, back and cancelled, each with every seat mark: a driver\'s before the vehicle leaves, from no one assigned to accepted and declined, then a partner\'s; a relief\'s the same; while it is out; once it is back.',
+      note: 'Unconfirmed, confirmed, out, back and cancelled, each with every seat mark, a line to each kind in the order a trip goes through them: the driver, the relief, a duty while out, the partner. Hover a mark for the states it stands for.',
       rows: [row('101',
         stateBar(bar(trip({ customer: 'Unconfirmed', confirmed: false, start_date: day(30), end_date: day(30), buses: [crewed('b101')] })), 0),
         stateBar(bar(trip({ customer: 'Confirmed', start_date: day(3), end_date: day(3), buses: [crewed('b101')] })), 1),

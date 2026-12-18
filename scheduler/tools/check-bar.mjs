@@ -573,7 +573,7 @@ expect('wrong bus: the person with a yellow !, and no words added to the seat',
   ['#r-user--alert', 'yellow', ['scheduler-crew__mark', 'scheduler-crew__name'], true]);
 const riding = [...lit('Co-driver in another vehicle they ride').querySelectorAll('.scheduler-crew')].find(c => c.dataset.driverId === 'd2');
 expect('a co-driver in another vehicle they ride: the filled person, and no words added to the seat',
-  [icon(riding), riding.children.map(c => c.classes()[0])], ['#r-user--not-sent', ['scheduler-crew__mark', 'scheduler-crew__name']]);
+  [icon(riding), riding.children.map(c => c.classes()[0])], ['#r-user--riding', ['scheduler-crew__mark', 'scheduler-crew__name']]);
 expect('a vehicle no longer out gives each seat the mark bar.js drew it', (() => {
   const b = lit('Two drivers'); RoadBar.draw(b, null);
   return [b.classList.contains('scheduler-bar--road'), b.hasAttribute('data-road'), [...b.querySelectorAll('.scheduler-crew')].map(icon)];

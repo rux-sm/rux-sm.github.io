@@ -547,8 +547,8 @@
     const tagMarks = { name: 'Every tag', days: 7, wide: true, rows: [stateBars({ marks: 'tags' })],
       note: 'A line to each kind: the way a leg goes, which leg it is, and Updates with no update and with the newest one\'s age.' };
     const seatMarks = { name: 'Every seat mark', days: 7, wide: true,
-      note: 'A line to each kind, the driver, the relief, a duty while out and the partner, a mark two states share hovered for both.',
-      rows: [stateBars({ marks: 'seats' })] };
+      note: 'The marks each trip state shows: the driver, the relief and the partner before the vehicle leaves, the duties while it is out and the outline once back, a mark two states share hovered for both. A cancelled trip shows its reason instead.',
+      rows: [stateBars({ marks: 'seats' }, null, 4)] };
     const allMarks = { name: 'Every mark at once', days: 4, wide: true,
       note: 'Every flag set at once on a blue bar and a red one, then a partner\'s coach on a trip back and on one cancelled.',
       rows: [row('104', bar(everything)), row('106', bar(unconfirmed)), partnerRowOf('p1', bar(coveredHome)), partnerRowOf('p2', bar(coveredCancelled))] };

@@ -339,8 +339,8 @@
   /* THE CREW LINE, one meaning to a place, and it always starts with an icon,
      so names line up down the board and none looks unfinished. Before a name
      is where that seat stands: until the bus leaves, the driver's answer, a
-     person in outline with a plus while still to be assigned, solid once assigned, and
-     then with the answer in a badge on them, in its status colour; once it
+     person in outline with a plus while still to be assigned, solid with a plain disc once assigned, and
+     then with the answer in that disc's place, in its status colour; once it
      has left the answers are spent, whatever they were: a grey question mark while the
      trip runs, which road-bar.js turns to the driver's duty where Samsara
      says it, and the person in outline, without the plus, once it is back. An empty seat is the outline person with a plus,

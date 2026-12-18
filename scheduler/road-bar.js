@@ -141,7 +141,7 @@
   /* A driver Samsara has in another bus, the person with a yellow !, and one
      in another of the buses they ride, the filled person. */
   const AWAY = { href: '#r-user--alert', badge: 'yellow' };
-  const RIDING = { href: '#r-user--not-sent', badge: null };
+  const RIDING = { href: '#r-user--riding', badge: null };
   /* A seat's mark as `seat` draws it, or with none as bar.js drew it, which
      is kept on the mark meanwhile. */
   function markTo(item, seat) {

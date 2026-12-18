@@ -246,7 +246,8 @@ reads only the ones before it. Nothing is written until step 10.
 - A PDF is read with no download in rux's Chrome: open the conversation's
   `link`, press Open in browser if "Opening in Missive app" shows, and press
   the eye icon on the attachment. Opening a thread there clears its unread
-  mark.
+  mark. A Word file (.docx) has no preview there, "This file cannot be
+  previewed", so ask rux before downloading it rather than opening the viewer.
 - Link the thread while reviewing: Details, Booking contact ⋮, Add email
   thread. The dialog's field has the focus and takes the conversation's
   `link`.

@@ -86,7 +86,7 @@ section it belongs to; when one turns out wrong, the line is replaced.
 - A PO whose amount matches the signed quote confirms the trip even when its travel dates differ a little from the trip's, such as Jan 14–16 against a quote for Jan 14–17, because the amount is what the PO commits; the trip keeps the signed quote's days and the customer is not asked to correct the PO.
 - When an itinerary gives no headcount, the last count the customer gave stands as Passengers, because it is still their word and a blank only keeps the board flagging it.
 - When the booking contact is away, an update names who to reach instead, with their email.
-- The email thread is linked to the trip while reviewing it, so the next review opens it directly.
+- The email thread is linked to the trip while reviewing it, and the trip's other threads with its booking contact are merged into it in Missive first, because the trip links one thread and the next review reads only that one; a thread from someone else, such as a district's contracts office, or one about several trips stays apart, and the trip's update names it.
 - An itinerary sent as a link to the customer's own site, such as SharePoint or OneDrive, is never signed into: the reply asks them to download it and send it as a PDF attachment, because the office has no access to their site.
 - A customer's request that has not been answered in the thread, such as driver information or documents, goes in the report.
 - A customer whose profile gives the quote no address gets one before the quote is printed: its usual pickup set to its saved location, or a bill-to address typed when the bills go somewhere else, because the quote's Name/address box prints the profile's bill-to address, or else its usual pickup's.

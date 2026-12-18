@@ -251,6 +251,7 @@ reads only the ones before it. Nothing is written until step 10.
 - Link the thread while reviewing: Details, Booking contact ⋮, Add email
   thread. The dialog's field has the focus and takes the conversation's
   `link`.
+- Merge, in a conversation's ⋯ menu, keeps the conversation it is opened from, its id and its subject, and takes in the one whose link is pasted, whose old link then opens nothing: open the thread the trip links and paste the other's link, else link the trip again to the one that is left and read `booking_contact_missive_url` back.
 - Every customer email is drafted in Missive as rux, written by
   `emails.md`, because he reviews and sends it there. `compose_draft` in
   `reply` mode drafts it in the customer's thread, replying to their last

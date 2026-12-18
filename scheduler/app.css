@@ -1162,9 +1162,13 @@ button.scheduler-row-head__num:focus { outline: none; }
   inline-size: calc(4 * 7px + 3 * var(--rux-spacing-01));
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__fuel[data-level="critical"] { --scheduler-tank-ink: var(--rux-text-error); }
-/* THE TILE'S FOUR ROWS: the number, the state, the fuel and the equipment at
-   the foot, 8px apart. */
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="4"] .scheduler-row-head { grid-template-rows: var(--scheduler-row-h) var(--rux-spacing-02) var(--scheduler-state-h) var(--rux-spacing-02) var(--scheduler-row-h); }
+/* THE TILE'S FOUR ROWS: the number level with the destination, the fuel
+   and the equipment level with the drivers, and the state in the middle,
+   the same space over and under it. */
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="4"] .scheduler-row-head {
+  --scheduler-state-clear: calc((var(--scheduler-bar-lines-h) - 2 * var(--scheduler-row-h) - var(--scheduler-state-h)) / 2);
+  grid-template-rows: var(--scheduler-row-h) var(--scheduler-state-clear) var(--scheduler-state-h) var(--scheduler-state-clear) var(--scheduler-row-h);
+}
 /* The loading skeleton. index.html ships it inside the grid and render()
    replaces it, so it uses the real row, head and track rules and the week
    arrives without anything moving. The grey and the shimmer are Carbon's
@@ -1758,8 +1762,9 @@ button.scheduler-row-head__num:focus { outline: none; }
    close-out mark and Updates. Each is its 16px glyph, then its count or age
    4px after it in a Carbon tag's regular label-01, with nothing behind them
    at rest, and a pill of the trip's strong ink at the two strengths of
-   Design's translucent layer, as the rule further down says when. Each is
-   the small Carbon tag, its row's 18px, and one with a count or an age is
+   Design's translucent layer, as the rule further down says when, square on
+   a full board as its seats are. Each is the small Carbon tag, its row's
+   18px, and one with a count or an age is
    at least as wide as a glyph and three figures, so the alert's and
    Updates' glyphs and words line up one over the other; a glyph alone is
    as wide as its glyph. */
@@ -1785,8 +1790,22 @@ button.scheduler-row-head__num:focus { outline: none; }
   transition: background-color 70ms cubic-bezier(0.2, 0, 0.38, 0.9);
   position: relative;
 }
+.scheduler-page:not([data-board="compact"]) .scheduler-bar [data-card-opener] { border-radius: 0; }
+/* On a full board the last mark at a row's end runs to the edge of the day
+   it stands in, as the seats do, and the bar's 8px is inside it, so its
+   fill reaches the edge and its words end on the bar's padding, the line
+   the other rows' words end on. Its press stops at the edge too. Its
+   words have 3.5ch, room for an age of two figures and its letter, "59m"
+   or "20h", so the alert's and Updates' glyphs stay one over the other. */
+.scheduler-page:not([data-board="compact"]) .scheduler-bar__row > .scheduler-bar__end { margin-inline-end: calc(-1 * var(--scheduler-bar-pad-inline)); }
+.scheduler-page:not([data-board="compact"]) .scheduler-bar__end > [data-card-opener]:last-child { padding-inline-end: var(--scheduler-bar-pad-inline); }
+.scheduler-page:not([data-board="compact"]) .scheduler-bar__end > [data-card-opener]:last-child::after { inset-inline-end: 0; }
+.scheduler-page:not([data-board="compact"]) .scheduler-bar__end > [data-card-opener]:last-child:has(> .scheduler-bar__tag-word:not(:empty)) {
+  min-inline-size: round(up, calc(var(--scheduler-pill-glyph-pad) + var(--scheduler-bar-pad-inline) + var(--scheduler-mark-glyph) + var(--rux-spacing-02) + 3.5ch), 1px);
+}
 .scheduler-bar [data-card-opener]:has(> .scheduler-bar__tag-word:not(:empty)) {
-  min-inline-size: calc(2 * var(--scheduler-pill-glyph-pad) + var(--scheduler-mark-glyph) + var(--rux-spacing-02) + 3ch);
+  /* Rounded up to a whole pixel, so the mark's glyph stands on one. */
+  min-inline-size: round(up, calc(2 * var(--scheduler-pill-glyph-pad) + var(--scheduler-mark-glyph) + var(--rux-spacing-02) + 3ch), 1px);
 }
 /* A mark takes a press on its row's whole 18px and 4px past either side,
    where no other mark stands, and never into the rows above and below. */
@@ -2885,9 +2904,10 @@ svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
 .scheduler-bar > .scheduler-bar__row {
   max-inline-size: calc(var(--scheduler-live-day) - var(--scheduler-gap) - var(--scheduler-gap-clear) - 2 * var(--scheduler-bar-pad-inline));
 }
-.scheduler-bar--road > .scheduler-bar__row {
-  margin-inline-start: max(0px, calc(var(--scheduler-today, 0) * var(--scheduler-live-day) - var(--scheduler-cut-start, 0px)));
-}
+/* Rounded to a whole pixel, so a row that starts on a later day, and a
+   seat's fill there, stand on one where a day is not a whole pixel wide. */
+.scheduler-bar--road { --scheduler-row-start: max(0px, round(calc(var(--scheduler-today, 0) * var(--scheduler-live-day) - var(--scheduler-cut-start, 0px)), 1px)); }
+.scheduler-bar--road > .scheduler-bar__row { margin-inline-start: var(--scheduler-row-start); }
 /* THE TIMES, the second row, out and back, "5:56a – 7:19p": Carbon's
    label-01, 12px at its regular weight, so the destination is the bar's one
    bold word, the figures of one width so they line up down the board, never
@@ -2927,7 +2947,10 @@ svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
   border: 0;
   border-radius: 1rem;
   padding-block: 0;
-  padding-inline: var(--scheduler-pill-glyph-pad) var(--scheduler-pill-word-pad);
+  /* Its sides, which the drivers row's foot below widens at the bar's edges. */
+  --scheduler-seat-start: var(--scheduler-pill-glyph-pad);
+  --scheduler-seat-end: var(--scheduler-pill-word-pad);
+  padding-inline: var(--scheduler-seat-start) var(--scheduler-seat-end);
   background-color: transparent;
   color: inherit;
   font: inherit;
@@ -2948,7 +2971,64 @@ svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
   letter-spacing: var(--rux-label-01-letter-spacing);
   font-weight: var(--rux-label-01-font-weight);
 }
-.scheduler-bar__crew > .scheduler-bar__more[data-menu-opener] { padding-inline: var(--scheduler-pill-word-pad); }
+.scheduler-bar__crew > .scheduler-bar__more[data-menu-opener] { --scheduler-seat-start: var(--scheduler-pill-word-pad); }
+/* THE DRIVERS ROW OF SEAT BUTTONS: on a full board, where its seats are
+   buttons, the drivers line stays an 18px line like the three over it,
+   with the bar's 8px under it, so at rest the drivers stand 8px from the
+   bar's foot as the destination stands 8px from its top. Its seats are a
+   row of square buttons the line's height, and the row takes the bar's
+   padding at its sides, as Carbon's flush buttons take a tile's: the seats
+   stand side by side, each its icon and name's width, which is a whole
+   pixel's, and the last seat takes what is left up to the count, or to the
+   row's end, so every edge between them stands on a whole pixel and the
+   row is buttons from the bar's left edge to the end of the day the words
+   stand in, the bar's right edge on a one-day bar, and a fill reaches the
+   sides. The first seat's start is the bar's padding, so its icon stands
+   under the times; every other side is the pill's, which on the narrowest
+   day lets two seats and the count fit. A driver at the wheel the bar does
+   not name is no button, so a row it starts keeps its padding before it.
+   A phone's board has no seat buttons, so its row stays the line it was. */
+.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers:has([data-menu-opener]) {
+  margin-inline: calc(var(--scheduler-row-start, 0px) - var(--scheduler-pad-start)) calc(-1 * var(--scheduler-pad-end));
+  /* Rounded down to a whole pixel, so the last seat's fill ends on one. */
+  max-inline-size: round(down, calc(var(--scheduler-live-day) - var(--scheduler-gap) - var(--scheduler-gap-clear) - var(--scheduler-bar-pad-inline) + var(--scheduler-pad-start)), 1px);
+}
+.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers:has([data-menu-opener]):has(> .scheduler-road__who) { padding-inline-start: var(--scheduler-pad-start); }
+.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers:has([data-menu-opener]):not(:has(> .scheduler-road__who)) > .scheduler-bar__crew { margin-inline-start: 0; }
+.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew:has(> [data-menu-opener]) { align-self: stretch; align-items: stretch; }
+.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener] {
+  block-size: auto;
+  padding-block: 0;
+  border-radius: 0;
+}
+/* The count is its words' width rounded up to a whole pixel, as a name is. */
+@supports (inline-size: calc-size(max-content, round(up, size, 1px))) {
+  .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > .scheduler-bar__more[data-menu-opener] { inline-size: calc-size(max-content, round(up, size, 1px)); }
+}
+/* The last seat that shows takes what the row has left: the second, unless
+   the wheel put it first, or the only one. */
+.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener]:is(
+  :nth-child(2 of .scheduler-crew):not(.scheduler-crew--wheel),
+  :only-child,
+  :first-child:has(+ .scheduler-crew--wheel:nth-child(2 of .scheduler-crew))) {
+  flex-grow: 1;
+}
+/* The other seat never shrinks, its name cut instead at half the row,
+   rounded down to a whole pixel, so where two names do not fit the edge
+   between them still stands on one and each has half. */
+.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener]:not(.scheduler-bar__more, :nth-child(2 of .scheduler-crew):not(.scheduler-crew--wheel), :only-child, :first-child:has(+ .scheduler-crew--wheel:nth-child(2 of .scheduler-crew))) {
+  flex-shrink: 0;
+  max-inline-size: round(down, 50%, 1px);
+}
+/* The first seat is the one at the wheel, which stands first, or else the
+   first of the two that show. */
+.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers:not(:has(> .scheduler-road__who)) > .scheduler-bar__crew > [data-menu-opener]:is(
+  .scheduler-crew--wheel:nth-child(-n + 2 of .scheduler-crew),
+  :first-child:not(:has(~ .scheduler-crew--wheel:nth-child(-n + 2 of .scheduler-crew)))) {
+  --scheduler-seat-start: var(--scheduler-pad-start);
+}
+/* Carbon's 2px focus ring, inside the seat, clear of the bar's edges. */
+.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener]:focus-visible { outline-offset: -2px; }
 /* A phone's bar is one tone over all its days, so a mark at the end of its
    first day would float in the middle of it: there Updates follows the
    times, and the crew is its names' width. */
@@ -2983,7 +3063,7 @@ svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
   }
   /* A seat button's sides are inside it too. */
   .scheduler-bar__crew > .scheduler-crew[data-menu-opener]:not(:only-child) {
-    --scheduler-crew-icon: calc(var(--scheduler-mark-glyph) + var(--rux-spacing-02) + var(--scheduler-pill-glyph-pad) + var(--scheduler-pill-word-pad));
+    --scheduler-crew-icon: calc(var(--scheduler-mark-glyph) + var(--rux-spacing-02) + var(--scheduler-seat-start) + var(--scheduler-seat-end));
   }
   .scheduler-bar__crew > .scheduler-crew:not(:only-child):has(> .scheduler-crew__seat) {
     min-inline-size: calc-size(max-content, min(size, var(--scheduler-crew-icon) + 11ch));

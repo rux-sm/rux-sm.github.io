@@ -14,12 +14,17 @@ them; a badge's symbol is centred on a pixel's centre for the same reason.
 
 A driver's mark is two paths: the figure in the ink it is given, cut by a
 ring of 9 round 23, 23, and in that cut a status mark of 7 round it in
-`--rux-icon-badge`, or that same ink where it is unset. The shapes are
-Carbon's shape indicator's, so colour is never the only sign: a dotted disc,
-Carbon's pending, for waiting, a circle for yes, a slashed circle for no
-and a triangle for something wrong. The person, a head of 7 round 16, 9 over a body from 6 to
-22, and the relief's clock, a disc of 14 round 16, 16 with its hands at
-twelve and half past seven, stand in the same place in every state. A
+`--rux-icon-badge`, or that same ink where it is unset. Each status has its
+own shape, so colour is never the only sign: a disc with a clock cut out of
+it for waiting, a disc with a check cut out for yes, a slashed ring for no
+and a triangle for something wrong. A mark's strokes are 2 units, one pixel
+at 16px, with 2 units of disc left round them; the disc is centred on a
+pixel's centre so the clock's upright hand stands on whole pixels. The
+person is Carbon's user moved 4 units left, a head of 7 round 12, 9 over a
+body from 2 to 22 with shoulders of 7, filled or, still to be assigned, in
+outline 2 thick. The person and the relief's clock, a disc of 14 round 16,
+16 with its hands at twelve and half past seven, stand in the same place in
+every state. A
 company's mark is three paths: the building from 4 to 20, a badge disc of 9
 round 23, 21 in `--rux-icon-badge` cut from it by a ring of 11, and the
 badge's symbol in `--rux-icon-inner`, or the page's background colour where

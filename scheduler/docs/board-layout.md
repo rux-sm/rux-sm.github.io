@@ -44,7 +44,7 @@ something needs doing:
 | Other words | 12px or 14px on the 18px line |
 | An icon | 16px, 4px from its words on every row |
 | A row's parts | 8px apart: two drivers, a name and the times or the mark that ends its line |
-| A mark's pill | Carbon's small tag, its row's 18px; its press takes the same 18px and 4px past either side |
+| A mark's pill | Carbon's small tag, its row's 18px, square on a full board; its press takes the same 18px and 4px past either side |
 | A bar | 8px clear of the next bar on every side, 4px from each edge of its day and its row |
 | A row | no line under it: the bars and tiles are the rows, 8px apart, and 16px from the day band and their surface's edge, `--scheduler-surface-inset` |
 | A surface | one for each vehicle type with a row open, then the partners' and No bus's, 16px apart with the page between, each the week's own surface with no line round it. One with no row open takes no room |
@@ -89,7 +89,7 @@ day's end. A phone's bar is lines 1, 2 and 4.
 | 1 | The destination, then 8px after it the leg's tag, a 16px glyph and its words with no fill: the leg's kind and which leg it is; the name gives way to it. At the end of the first day the alert, its 16px icon and 4px after it the count of problems, or, with no problem and the itinerary or trip contact still missing, the warning circle and how many, its tip headed Other needs, or, on a trip that is back, what close-out still asks, until it is closed out. Both are marks, below |
 | 2 | The times, out and back, `5:56a – 7:19p`, Carbon's label-01, 12px regular, the a or p dimmed; a time not set is a dimmed `--:--` in its place, both on a leg with neither; a departure the evening before is marked −1 and a return after the last day +1, on the time's own line 4px after it, in the time's ink; a live bar's are amber when the bus is late back, or No signal and how long. At the end of the first day Updates: the chat glyph with the newest update's age after it, the glyph alone with none, a mark that opens Updates, on a cancelled trip too. On a phone Updates follows the times |
 | 3 | The route's name first, on a leg of more than one route, then the customer, by its short name where it has one and its name in the tip, and who booked, `McAllen High School · Deborah Arney`, at 85% of the bar's ink, cut once at the line's end; who booked is left out where it repeats the customer |
-| 4 | The drivers, across the whole line: two seats, and past them the rest as a count, `+1`, every seat named in the crew tip. The line always starts with a 16px icon: until the bus leaves the person with the driver's answer (in outline for a seat empty or still to assign, solid once assigned and not sent, then a status shape beside them, each its own shape so colour is never the only sign: a yellow dotted disc waited on, a green circle for yes, a red slashed circle for no; a relief is a clock in the person's place, with the same shapes), while the trip runs what Samsara has the driver doing, a symbol in a disc (a green steering wheel driving, play on duty, a purple moon in the sleeper, a grey pause off duty, a grey question mark not logged in or where Samsara is not read, the person with a red triangle logged into another bus), the person in outline again once it is back, a relief's clock in outline; while the trip runs a relief says so in a word after the name. A partner covering the bus is a building in the person's place: a yellow clock until it confirms, then a green check, solid while the trip runs and in outline once it is back |
+| 4 | The drivers, across the whole line: two seats, and past them the rest as a count, `+1`, every seat named in the crew tip. The line always starts with a 16px icon: until the bus leaves the person with the driver's answer (in outline for a seat empty or still to assign, solid once assigned and not sent, then a status shape beside them, each its own shape so colour is never the only sign: a yellow disc with a clock waited on, a green disc with a check for yes, a red slashed ring for no; a relief is a clock in the person's place, with the same shapes), while the trip runs what Samsara has the driver doing, a symbol in a disc (a green steering wheel driving, play on duty, a purple moon in the sleeper, a grey pause off duty, a grey question mark not logged in or where Samsara is not read, the person with a red triangle logged into another bus), the person in outline again once it is back, a relief's clock in outline; while the trip runs a relief says so in a word after the name. A partner covering the bus is a building in the person's place: a yellow clock until it confirms, then a green check, solid while the trip runs and in outline once it is back |
 
 A mark, what opens a tip, is an 18px pill, its glyph 4px in. With a count
 or an age it is at least as wide as the glyph and three figures, so the
@@ -97,18 +97,33 @@ alert's and Updates' glyphs and words line up one over the other; a glyph
 alone is as wide as its glyph. It has no fill at rest; the mark under the pointer is a pill of the bar's
 strong ink at Design's translucent strength, 14%, and one on keyboard focus,
 with its tip open or under a press at its hover strength, 24%, so only one
-pill shows at a time. On a phone it is
-as wide as what it says.
+pill shows at a time. On a full board its fill is square, as the seats'
+are, and the last mark at a row's end runs to the edge of the day it
+stands in with the bar's 8px inside it, so its fill reaches the edge and
+its words end on the bar's padding; its words have 3.5ch, room for "20h",
+so the alert's and Updates' glyphs stay one over the other. On a phone it
+is a pill as wide as what it says.
 
 Every seat on line 4, a name or an empty seat, and its `+1`, is a button
 that fills the same way and opens a list beside itself, level with it and
 slid up only as far as it must to fit: the seat's drivers, or the seats the
-count stands for. At rest a seat reads as its icon and name in the
-line's own type; its pill is 4px out from the icon and 6px past the name or
-the count, the seats side by side with their pills' sides between them, and
-the line starts 4px early so the first icon stays under the times. A phone's
-board, a cancelled or finished trip, a partner's bus and the trip open in
-the editor have no seat buttons.
+count stands for. At rest a seat reads as its icon and name in the line's
+own type. Line 4 stays an 18px line like the three over it, with the bar's
+8px under it, so the drivers stand 8px from the bar's foot as the
+destination stands 8px from its top. Where its seats are buttons, as
+Carbon's flush buttons are a tile's, it takes the bar's 8px at its sides:
+each seat is a square button the line's height, and the seats stand side by
+side from the bar's left edge, each its icon and name's width, the last
+taking what is left up to the count, which is its own width, or to the end
+of the day the words stand in, every width rounded to a whole pixel, so a
+fill reaches the bar's sides and every edge between seats stands on a whole
+pixel; where two names do not fit, the first is cut at half the line. The
+first seat starts 8px before its icon, which stays under the times; every
+other side is the pill's, 4px before an icon and 6px past a name or the
+count. A driver at the wheel the bar does not name is no button and keeps
+the bar's 8px before it. A phone's board, a cancelled or finished trip, a
+partner's bus and the trip open in the editor have no seat buttons, and
+their line 4 keeps the bar's 8px at its sides.
 
 ## The bus tile, on four lines
 
@@ -199,7 +214,7 @@ tile's parts from the foot up. The driver rows stay 40px in every view.
 
 | Lines | Bar | Bus row | Bus tile |
 | :--- | :--- | :--- | :--- |
-| 4 | 88px | 96px | Number, state and fuel, 4px apart |
+| 4 | 88px | 96px | Number level with the destination, fuel level with the drivers, the state in the middle |
 | 3 | 70px | 78px | Number and state |
 | 2 | 52px | 60px | Number, the state at 14px; an inspection's date alone |
 

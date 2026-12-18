@@ -1401,6 +1401,16 @@ html:not([data-rux-standalone]) .scheduler-print__grid {
   color: var(--rux-text-secondary);
 }
 
+/* Each person's share of the day's miles and drive, a line each under the
+   day's figures and set as they are. */
+.scheduler-driver-itinerary__day-crew {
+  display: block;
+  clear: both;
+  text-align: end;
+  font-weight: 400;
+  color: var(--rux-text-secondary);
+}
+
 /* The price after the stops, the parts' 12pt over it, kept whole, on
    screen too, where the preview reads it to place its folds. */
 .scheduler-driver-itinerary__summary { margin-block-start: 12pt; }

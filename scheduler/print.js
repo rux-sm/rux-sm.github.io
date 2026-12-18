@@ -1013,14 +1013,34 @@
      on that day's heading, the leg's own on a leg of one day. No total of
      the days is printed: hours are a day's, and the miles a trip is priced
      on are in its price. Nothing on the sheet is added up here. */
-  function dayWords(fig, day, headed) {
+  function dayRow(fig, day, headed) {
     /* A day after the last with a row is that row's: the bus came back the
        night before, and the morning's rows are the last day's drive home. It
        carries the figures only when the last day had no heading of its own
        to carry them. A leg of one day has one set of figures, its total. */
     const last = fig?.days ? fig.dates.at(-1) : null;
     const at = !last ? -1 : day > last ? (headed.has(last) ? -1 : fig.dates.length - 1) : fig.dates.indexOf(day);
-    const c = !fig ? null : !fig.days ? fig.total : at >= 0 ? fig.each[at] : null;
+    return !fig ? null : !fig.days ? fig.total : at >= 0 ? fig.each[at] : null;
+  }
+  /* WHO DRIVES WHAT THAT DAY, once a relief drives any of it: a line a
+     person under the day's figures, the driver first, `Driver · 565 mi ·
+     10 h 28 drive · 11 h 40 on duty`, then `Relief 1 · 46 mi · 1 h 10 drive
+     · 2 h 35 on duty`, as route-figures.js shares the day out by the Route
+     tab's marks, with less rest where it differs, as the day's own line
+     says it. On a route of more than one vehicle each line names its
+     vehicle first. */
+  function crewWords(c, vehicleOf, many) {
+    const hm = window.SchedulerRouteFigures.hm;
+    return (c?.crews ?? []).flatMap(({ vehicle, crew }) => crew.map(p => [
+      many ? vehicleOf(vehicle) : null,
+      p.relief == null ? 'Driver' : `Relief ${p.relief}`,
+      p.miles ? `${Math.round(p.miles)} mi` : null,
+      p.drive != null ? `${hm(p.drive)} drive` : null,
+      p.span ? `${hm(p.span)} on duty` : null,
+      p.span && p.rest ? `${hm(p.span - p.rest)} less rest` : null,
+    ].filter(Boolean).join(' · ')));
+  }
+  function dayWords(c) {
     if (!c) return '';
     const [miles, drive, onDuty, lessRest] = c;
     return [
@@ -1343,6 +1363,12 @@
     const model = detailed
       ? window.SchedulerRouteFigures.fromStops(trip, legKey(trip, leg), trip.trip_stops, routeTimes, routeOfKey(trip, leg)?.id ?? null) : null;
     const fig = model ? window.SchedulerRouteFigures.legFigures(model) : null;
+    // A vehicle of the route by its id, named where the route has more than one.
+    const vehicleOf = id => {
+      const a = (trip?.trip_assignments || []).find(x => String(x.id) === String(id));
+      return a?.buses ? vehicleName(a.buses) : null;
+    };
+    const manyVehicles = (model?.vehicles?.length ?? 0) > 1;
     const waitFor = stop => {
       const entry = model?.list.find(e => e.row === stop);
       return entry ? waitWords(window.SchedulerRouteFigures.waitOf(model, entry), entry.dwell) : null;
@@ -1437,10 +1463,13 @@
         const name = el('span', 'scheduler-driver-itinerary__typed', dayName(day));
         name.dataset.name = 'Day';
         th.appendChild(name);
-        // On the Detailed layout the day's own figures share its line.
-        const figures = detailed ? dayWords(fig, day, headed) : '';
+        /* On the Detailed layout the day's own figures share its line, and
+           each person's share of them, once a relief drives, stands under. */
+        const c = detailed ? dayRow(fig, day, headed) : null;
+        const figures = dayWords(c);
         headed.add(day);
         if (figures) th.appendChild(el('span', 'scheduler-driver-itinerary__day-figures', figures));
+        for (const line of crewWords(c, vehicleOf, manyVehicles)) th.appendChild(el('span', 'scheduler-driver-itinerary__day-crew', line));
         row.appendChild(th);
         head.appendChild(row);
       }
@@ -3062,10 +3091,12 @@
       // the estimated miles a typed price's calculator figure falls back on
       // where the route has none. The trip's files say whether the customer
       // sent the leg an itinerary, and its customer is the Detailed layout's
-      // bill-to, as the quote's.
+      // bill-to, as the quote's. Its vehicles are the ones a relief's marks
+      // name, whose drives each day's figures share out.
       columns: [
         'quoted_price', 'est_miles', 'booking_contact_email',
         'trip_quote_lines(position,kind,leg,item,description,quantity,cost,amount,cost_typed,miles,dead_miles,rate)',
+        'trip_assignments(id,leg,route_id,partner_id,self_drive,buses:bus_id(number,type))',
         'trip_documents(label,leg,leg_id,route_id,created_at)',
         'customers:customer_id(name,bill_to,usual:usual_location_id(address))',
       ],
@@ -4606,7 +4637,7 @@
     // The legs, their routes and the day-of contacts, as trip-shape.js reads them.
     'trip_legs(id,leg,kind,start_date,end_date,bus_count,created_at,trip_routes(id,position,name))',
     'trip_contacts(id,position,leg_id,contact_id,name,phone)',
-    'trip_stops(id,position,leg,route_id,type,name,address,depart_prev,depart_prev_date,arrive,arrive_date,spot,spot_date,arrive_estimated,depart_prev_estimated,spot_estimated,miles,drive,dwell_status,lat,mapbox_id)',
+    'trip_stops(id,position,leg,route_id,type,name,address,depart_prev,depart_prev_date,arrive,arrive_date,spot,spot_date,arrive_estimated,depart_prev_estimated,spot_estimated,miles,drive,dwell_status,lat,mapbox_id,relief_swaps)',
   ];
 
   const tripQuery = form => [

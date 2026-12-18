@@ -272,6 +272,30 @@ expect('a mark on the drop-off leaves that relief only the drive home',
 const two = relieved({ 1: [{ ...off1, vehicle: 'v1' }] }, [{ id: 'v1' }, { id: 'v2' }]);
 expect('a relief takes drives off their own bus alone',
   ['v1', 'v2'].map(id => stretches(two, id)[0].drive), [630, 698]);
+// Each day's miles and drive shared out between the driver and the reliefs, as the Detailed itinerary prints them.
+const crewDays = f => f.each.map(c => c.crews.map(({ vehicle, crew }) => [vehicle ?? null, crew.map(p => [p.relief, p.miles, p.drive])]));
+expect('each day shares its drives between the driver and the relief who drives them',
+  crewDays(legFigures(relieved({ 1: [off1], 3: [on2] }))),
+  [[[null, [[null, 566, 630], [1, 45, 68]]]], [], [[null, [[null, 566, 634], [2, 45, 68]]]]]);
+expect('a day no relief drives on has no share, the bus\'s figures being its driver\'s',
+  crewDays(legFigures(relieved({}))), [[], [], []]);
+expect('on a route of two buses the share is the relief\'s own bus alone',
+  crewDays(legFigures(two)), [[['v1', [[null, 566, 630], [1, 45, 68]]]], [], []]);
+// On duty: the relief from the yard to the swap, the driver from the swap on, and back the other way home.
+const dutyDays = f => f.each.map(c => c.crews.flatMap(({ crew }) => crew.map(p => [p.relief, p.span, p.rest])));
+expect('the driver is on duty from the swap, the relief up to it, and the other way round on the way home',
+  dutyDays(legFigures(relieved({ 1: [off1], 3: [on2] }))), [[[null, 650, 0], [1, 85, 0]], [], [[null, 640, 0], [2, 80, 0]]]);
+// One day, Relief 1 bringing the bus to the pickup and taking it home from
+// the drop-off, a wait off duty in the driver's part of the day.
+const relievedDay = fromStops({ trip_type: 'one_way', start_date: '2026-11-20', end_date: '2026-11-20' }, 'outbound', rows([
+  ['pickup', 'A', '06:00', '2026-11-20', null, null, 60, '1:00', 'on', '07:15'],
+  ['stop', 'B', '07:30', '2026-11-20', '09:30', '2026-11-20', 120, '2:00', 'off'],
+  ['stop', 'C', '13:30', '2026-11-20', '15:30', '2026-11-20', 120, '2:00', 'on'],
+  ['return', 'Y', '15:30', '2026-11-20', '16:30', '2026-11-20', 60, '1:00', 'on'],
+]).map((row, i) => ({ ...row, relief_swaps: i === 0 ? [{ relief: 1, swap: 'off' }] : i === 2 ? [{ relief: 1, swap: 'on' }] : [] })), times);
+expect('a relief at both ends of a day is on duty for both, and the driver for the rest less the wait off duty',
+  legFigures(relievedDay).total.crews[0].crew.map(p => [p.relief, p.miles, p.drive, p.span, p.rest]),
+  [[null, 240, 240, 495, 240], [1, 120, 120, 135, 0]]);
 
 const hotelNight = fromStops({ trip_type: 'round_trip', start_date: '2027-03-03', end_date: '2027-03-04' }, 'outbound', rows([
   ['pickup', 'A', '08:43', '2027-03-03', null, null, 6.6, '0:17', 'on', '09:00'],

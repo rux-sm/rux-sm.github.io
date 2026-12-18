@@ -224,6 +224,85 @@
     return Object.assign(cells, { span: status ? null : span, rest, status, miles, drive });
   }
 
+  /* WHO DRIVES EACH DRIVE of one vehicle: `(pos) -> relief number`, or null
+     for the seated driver. A drive is numbered by the place it goes into, as
+     the list is: the yard's drive out -1, a stop its index, the drive on to
+     the drop-off the list's length and the drive home one past it, so a
+     mark on the pickup is at -1 and one on the drop-off at the list's length.
+     A relief who gets off at a place drives every drive up to it, and one
+     who gets on drives every drive after it. On a route of more than one
+     vehicle a mark counts on the vehicle it names alone. */
+  // One vehicle's relief marks, each `{ relief, swap, at }` with `at` its place numbered as below.
+  function marksOf(m, vehicle) {
+    const alone = (m.vehicles?.length ?? 0) < 2;
+    return [[-1, m.pickupReliefs], ...m.list.map((st, i) => [i, st.reliefs]), [m.list.length, m.dropReliefs]]
+      .flatMap(([at, here]) => (here ?? []).map(mark => ({ ...mark, at })))
+      .filter(mark => alone || String(mark.vehicle) === String(vehicle));
+  }
+  function driverOfDrive(m, vehicle = m.vehicles?.[0]) {
+    const marks = marksOf(m, vehicle);
+    return pos => marks.filter(k => (k.swap === 'off' ? pos <= k.at : pos > k.at))
+      .map(k => k.relief).sort((a, b) => a - b)[0] ?? null;
+  }
+
+  /* THE DRIVES SHARED OUT BETWEEN THE PEOPLE WHO DRIVE THEM, for each of the
+     route's vehicles a relief drives any of: `{ vehicle, crew }`, the crew
+     the seated driver first, `relief` null, then each relief by number,
+     each `{ relief, miles, drive }`, drive null where one of their drives
+     is not measured. `legs` are [minutes, miles, place] as `driverOfDrive`
+     numbers the place. A vehicle no relief drives on them is left out, its
+     figures being its driver's. `duty`, where a day gives it, adds each
+     person's `span` and `rest`, as it works them out from the vehicle's
+     marks. */
+  function crewsOf(m, legs, duty = null) {
+    return (m.vehicles?.length ? m.vehicles : [undefined]).map(vehicle => {
+      const who = driverOfDrive(m, vehicle);
+      const by = new Map();
+      for (const [min, mi, pos] of legs) {
+        const k = who(pos);
+        const c = by.get(k) ?? { relief: k, miles: 0, drive: 0 };
+        c.miles += Number(mi) || 0;
+        c.drive = min == null || c.drive == null ? null : c.drive + min;
+        by.set(k, c);
+      }
+      const crew = [...by.values()].sort((a, b) => (a.relief ?? 0) - (b.relief ?? 0));
+      if (duty) {
+        const marks = marksOf(m, vehicle);
+        for (const c of crew) Object.assign(c, duty(marks, c.relief));
+      }
+      return { vehicle, crew };
+    }).filter(({ crew }) => crew.some(c => c.relief != null));
+  }
+
+  /* EACH PERSON'S TIME ON DUTY IN A DAY, from the bus's: the windows of the
+     day's run they are on the bus for, `[from, to]` in its minutes. The
+     driver starts where a relief who brought the bus from the yard gets off,
+     and stops where one who takes it home gets on; a relief is on from the
+     day's start, the yard's pre-trip on the first day, to where they get off,
+     and from where they get on to its end, the post-trip on the last. A swap
+     on an earlier or later day leaves the whole day to one side of it. A
+     relief's own way to and from the swap is not the bus's, and not counted.
+     `swapAt(at)` is the swap's minute in the run on this day, or undefined
+     when its place is on another day, `dayOf(at)` that day. */
+  function dutyWindows(marks, relief, run, d, swapAt, placeDay) {
+    const from = run[0], to = run.at(-1);
+    const own = [];
+    let start = from, end = to, gone = false;
+    for (const k of marks) {
+      const day = placeDay(k.at);
+      const at = day === d ? swapAt(k.at) : undefined;
+      if (day === d && at == null) return null;
+      if (relief == null) {
+        if (k.swap === 'off') { if (day > d) gone = true; else if (day === d) start = Math.max(start, at); }
+        else if (day < d) gone = true; else if (day === d) end = Math.min(end, at);
+      } else if (k.relief === relief) {
+        if (k.swap === 'off') { if (day > d) own.push([from, to]); else if (day === d) own.push([from, at]); }
+        else if (day < d) own.push([from, to]); else if (day === d) own.push([at, to]);
+      }
+    }
+    return relief == null ? (gone || end <= start ? [] : [[start, end]]) : own.filter(([a, b]) => b > a);
+  }
+
   /* One day's figures: the legs that end that day, the yard's leg out on the
      first and the legs home on the last, and on duty from the day's first
      time to its last, less its waits marked off duty or sleeper. A later day
@@ -234,23 +313,30 @@
     const rowOf = day => (day && day > last ? last : day);
     const reached = st => rowOf(dayOf(m, st)), left = st => rowOf(leaveDayOf(st, m.from));
     const mine = m.list.filter(st => reached(st) === d);
-    const legs = [...(d === first ? [m.out] : []), ...mine.filter(st => isLocated(m, st)).map(st => [st.drive, st.miles]),
-      ...(d === last ? [...(m.dropCounts ? [m.drop] : []), m.home] : [])];
-    const times = [];
-    const put = (time, less = 0) => { const n = toMin(time); if (n != null) times.push(n - less); };
+    const legs = [...(d === first ? [[...m.out, -1]] : []),
+      ...mine.filter(st => isLocated(m, st)).map(st => [st.drive, st.miles, m.list.indexOf(st)]),
+      ...(d === last ? [...(m.dropCounts ? [[...m.drop, m.list.length]] : []), [...m.home, m.list.length + 1]] : [])];
+    /* Each time keeps the place it is reached at, numbered as
+       `driverOfDrive` numbers it, where a relief may swap: the pickup's spot,
+       a stop's arrival, and the trip's end for the drop-off. */
+    const times = [], places = [];
+    const put = (time, less = 0, place = null) => {
+      const n = toMin(time);
+      if (n != null) { times.push(n - less); places.push(place); }
+    };
     /* A day starts with the yard on the first day, or with the bus leaving
        where it spent the night, or else the drive to its first stop. A stop
        left the next day ends its own day when it is reached. */
     const leftToday = m.list.filter(st => reached(st) !== d && st.leave && left(st) === d);
-    if (d === first) { put(t.depart, m.pre); put(t.spot); put(t.leave); }
+    if (d === first) { put(t.depart, m.pre); put(t.spot, 0, -1); put(t.leave); }
     else if (leftToday.length) put(leftToday.at(-1).leave);
     else {
       const timed = mine.find(st => st.arrive);
       if (timed) put(timed.arrive, timed.drive ?? 0);
       else if (d === last) put(t.endtrip, m.drop[0] ?? 0);
     }
-    for (const st of mine) { put(st.arrive); if (left(st) === d) put(st.leave); }
-    if (d === last) { put(t.endtrip); put(t.back, -m.post); }
+    for (const st of mine) { put(st.arrive, 0, m.list.indexOf(st)); if (left(st) === d) put(st.leave); }
+    if (d === last) { put(t.endtrip, 0, m.list.length); put(t.back, -m.post); }
     // A time earlier than the one before it is past midnight.
     const run = window.SchedulerPastMidnight.daysPast(times).map((days, i) => times[i] + 1440 * days);
     // A night's wait belongs to neither day, which each end or start at it.
@@ -260,7 +346,23 @@
     // A day with a stop reached before the bus left the last one has no
     // on-duty figure to give until its times are put right.
     const wrong = mine.some(st => isLocated(m, st) && (roomInto(m, st) ?? 0) < 0);
-    return figures(legs, span, rest, wrong ? 'check' : needs && (mine.length > 0 || d === first || d === last));
+    const cells = figures(legs, span, rest, wrong ? 'check' : needs && (mine.length > 0 || d === first || d === last));
+    /* Each person's on duty is their windows of the day's run, and their
+       rest the waits off the clock inside those windows. */
+    const placeDay = at => (at < 0 ? first : at >= m.list.length ? last : reached(m.list[at]));
+    const swapAt = at => { const i = places.indexOf(at); return i < 0 ? null : run[i]; };
+    const waits = mine.filter(st => left(st) === d && st.dwell && st.dwell !== 'on').map(st => {
+      const i = places.indexOf(m.list.indexOf(st));
+      return i < 0 ? null : [run[i], run[i] + (waitOf(m, st) ?? 0)];
+    }).filter(Boolean);
+    const overlap = (a, b) => Math.max(0, Math.min(a[1], b[1]) - Math.max(a[0], b[0]));
+    const duty = (marks, relief) => {
+      const windows = cells.span == null ? null : dutyWindows(marks, relief, run, d, swapAt, placeDay);
+      if (!windows) return { span: null, rest: 0 };
+      return { span: windows.reduce((n, [a, b]) => n + b - a, 0),
+        rest: windows.reduce((n, w) => n + waits.reduce((r, x) => r + overlap(w, x), 0), 0) };
+    };
+    return Object.assign(cells, { crews: crewsOf(m, legs, duty) });
   }
 
   /* THE SECOND-DRIVER TEST'S STRETCHES. A driver's day is the time between
@@ -281,9 +383,8 @@
      span, rest, reliefs }: the seated driver's drive, on duty from its first
      time to its last, the pre-trip and post-trip on the leg's ends, or null
      where its times cannot say, its waits off duty or in the sleeper berth
-     that are not a rest, and each relief's own drive by their number. A
-     relief who gets off at a place drives every drive up to it, and one who
-     gets on drives every drive after it. */
+     that are not a rest, and each relief's own drive by their number, as
+     `driverOfDrive` hands the drives out. */
   const REST = 480;
   const SPLIT = 120;
   const addReliefs = (a, b) => {
@@ -294,14 +395,7 @@
   function stretches(m, vehicle = m.vehicles?.[0]) {
     const t = m.times;
     const many = manyDays(m);
-    const alone = (m.vehicles?.length ?? 0) < 2;
-    // The places are numbered as the list is: the pickup -1, the drop-off past the last stop.
-    const marks = [[-1, m.pickupReliefs], ...m.list.map((st, i) => [i, st.reliefs]), [m.list.length, m.dropReliefs]]
-      .flatMap(([at, here]) => (here ?? []).map(mark => ({ ...mark, at })))
-      .filter(mark => alone || String(mark.vehicle) === String(vehicle));
-    // Who drives the drive into place `pos`: a relief's number, or null for the seated driver.
-    const driverOf = pos => marks.filter(k => (k.swap === 'off' ? pos <= k.at : pos > k.at))
-      .map(k => k.relief).sort((a, b) => a - b)[0] ?? null;
+    const driverOf = driverOfDrive(m, vehicle);
     // Each stretch is pieces of work between sleeper waits of a split's length.
     const list = [];
     let stretch = null, cur = null, prev = null;
@@ -412,11 +506,13 @@
      the day the bus is back when it is not the leg's first, `over` the first
      stretch past the second-driver rule (over 10 hours driving, or over 15
      on duty less rest), `stretches` how many the leg has, `status` Needs
-     times or Check times when the times cannot give on duty. */
+     times or Check times when the times cannot give on duty. Each row and
+     the total carry `crews`, their miles and drive shared out between the
+     driver and the reliefs, as `crewsOf` gives them. */
   function legFigures(m) {
     const t = m.times;
-    const legs = [m.out, ...m.list.filter(st => isLocated(m, st)).map(st => [st.drive, st.miles]),
-      ...(m.dropCounts ? [m.drop] : []), m.home];
+    const legs = [[...m.out, -1], ...m.list.filter(st => isLocated(m, st)).map(st => [st.drive, st.miles, m.list.indexOf(st)]),
+      ...(m.dropCounts ? [[...m.drop, m.list.length]] : []), [...m.home, m.list.length + 1]];
     /* Yard to yard, each end on the day `midnights` puts it, so a leg out
        past midnight and back after the hour it left is a day long. */
     const late = midnights(m);
@@ -432,6 +528,8 @@
     const needs = !many && !(t.leave && t.endtrip && timesComplete(m.list));
     const wrong = !many && m.list.some(st => isLocated(m, st) && (roomInto(m, st) ?? 0) < 0);
     let total = figures(legs, span, rest, wrong ? 'check' : needs);
+    // A leg of one day shares its on duty out as its day does; a longer one's total shares its miles and drive.
+    total.crews = manyDays(m) ? crewsOf(m, legs) : dayFigures(m, m.from, m.from, m.from).crews;
     const lastRow = countsTo(m);
     const dates = [];
     let each = null;

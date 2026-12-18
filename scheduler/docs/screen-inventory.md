@@ -278,6 +278,11 @@ Three homes, and one rule for choosing.
   driver's sheet, which says Rest in sleeper on a stop whose wait is sleeper berth and is what a driver's way in opens, or Detailed, the office's and the one it opens on otherwise, with Destination, Client and Contact on one line
   under the bar, the yard at both ends, each wait marked On duty, Off duty or Sleeper berth, and the Route tab's Miles, Drive, On
   duty and Less rest, each day's on its heading, a one-day leg's too,
+  and under them, once a relief drives part of the day, each person's
+  miles, drive and on duty, `Driver · 565 mi · 10 h 28 drive · 11 h 40 on duty`
+  then `Relief 1 · 46 mi · 1 h 10 drive · 2 h 35 on duty`, the driver on duty
+  from the swap and the relief up to it, and the other way on the way home,
+  naming the vehicle on a route of more than one,
   then the Billing tab's saved quote lines: the rental's miles, days,
   mileage rate and dead miles, flagged when the route's miles have moved
   since, a typed price's the route's miles it is saved with or, saved

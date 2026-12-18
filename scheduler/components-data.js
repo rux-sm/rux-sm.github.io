@@ -538,9 +538,24 @@
       trip_updates: [update('Asked for the rooming list', 4 * DAY)],
       buses: [{ bus: 'b106', roles: ['driver', 'relief-start'], crew: [['d8', 'driver', 'declined'], ['d7', 'relief-end']] }],
     });
+    /* A partner's coach on a trip that is back, paid in full and not yet
+       invoiced, so its close-out mark is Incomplete and its partner the
+       building in outline; and a partner's coach, not yet confirmed, on a
+       trip since cancelled. A cancelled trip is never back, so the two are
+       bars of their own. */
+    const coveredHome = trip({
+      destination: 'Big Spring, TX', customer: 'Juniper Creek Chorale', start_date: day(-3), end_date: day(-2), depart: '07:00', back: '17:00',
+      quoted_price: 2400, trip_payments: [{ amount: 2400, date: day(-5) }], trip_updates: [update('Back at the church, all accounted for', DAY)],
+      buses: [{ partner: answered }],
+    });
+    const coveredCancelled = trip({
+      destination: 'Abilene, TX', customer: 'Mesquite Valley Riders', start_date: day(4), end_date: day(5),
+      cancelled_at: new Date(now - DAY).toISOString(), cancellation_reason: 'The show moved to the spring.',
+      trip_updates: [update('Cancelled by phone; the partner is told', DAY)], buses: [{ partner: { id: 'p2' } }],
+    });
     const allMarks = { name: 'Every mark at once', days: 4, wide: true,
-      note: 'Blue, confirmed and leaving in two days: one way, out the night before and back after midnight, the first of two routes, red for the wrong vehicle, a need it lacks, too many passengers, a relief who said no and no itinerary or contact, the newest update\'s age, a seat confirmed and one awaiting an answer, and two more. Red, unconfirmed and a month off: leg 1 of 2, to another state, amber for a driver who said no and too many passengers, a relief seat still empty, and one more.',
-      rows: [row('104', bar(everything)), row('106', bar(unconfirmed))] };
+      note: 'Blue, confirmed and leaving in two days: one way, out the night before and back after midnight, the first of two routes, red for the wrong vehicle, a need it lacks, too many passengers, a relief who said no and no itinerary or contact, the newest update\'s age, a seat confirmed and one awaiting an answer, and two more. Red, unconfirmed and a month off: leg 1 of 2, to another state, amber for a driver who said no and too many passengers, a relief seat still empty, and one more. Then a partner\'s coach on a trip that is back, Incomplete for its invoice, the partner in outline; and, since a cancelled trip is never back, a partner\'s coach not yet confirmed on a trip since cancelled, its mark and its reason.',
+      rows: [row('104', bar(everything)), row('106', bar(unconfirmed)), partnerRowOf('p1', bar(coveredHome)), partnerRowOf('p2', bar(coveredCancelled))] };
 
     // Reuse the same specimens so the index and the full boards share their facts.
     const sample = (section, name) => section.samples.find(s => s.name === name);

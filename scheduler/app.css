@@ -7748,7 +7748,10 @@ tbody > .scheduler-documents-group > th { padding: 0; }
     drop-shadow(0 1px 0 var(--scheduler-components-outline)) drop-shadow(0 -1px 0 var(--scheduler-components-outline));
 }
 .scheduler-page[data-board="compact"] .scheduler-components__foot { display: none; }
-.scheduler-components__board { max-block-size: none; }
+/* A sample board stands at its full height in a page that scrolls, so it
+   hands the wheel on to the page, as the static week does: the board's own
+   stop at its edges would hold the page still under the pointer. */
+.scheduler-components__board { max-block-size: none; overscroll-behavior: auto; }
 /* A sample has no day band, so no corner sets its bus column, and the heads
    size to nothing: the column takes the corner's own floor instead, 69px,
    or the compact board's narrow column. */

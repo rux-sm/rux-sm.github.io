@@ -608,20 +608,12 @@
       const facts = bar ? board.facts(bar) : null;
       const problems = facts?.problems ?? [];
       const other = alertsOf(trip, facts).filter(a => !problems.some(p => p.words === a.words && p.go === a.go));
-      // A bus out's warnings lead, live-trip.js's, as the alert tag counts them, each in its sentence.
-      const live = bar?.dataset.road ? board.road(bar)?.said?.warnings ?? [] : [];
-      const raised = live.length + problems.length;
+      const raised = problems.length;
       /* Two groups, each headed with its own count: Alerts, what the bar's
          mark counts, then Other needs, the paperwork. A trip with neither
          says No alerts. */
       if (raised || !other.length) tip.appendChild(head('Alerts', raised));
       if (!raised && !other.length) tip.appendChild(el('p', 'scheduler-tip__none', 'No alerts.'));
-      for (const w of live) {
-        const row = el('div', `scheduler-tip__alert scheduler-tip__lamp scheduler-tip__lamp--${w.tone}`);
-        row.append(svgUse(ALERT_ICON[w.tone], '16', '0 0 32 32'),
-          el('span', 'scheduler-tip__words', `${w.title}: ${w.sentence}`));
-        tip.appendChild(row);
-      }
       let reminded = false;
       for (const a of [...problems, ...other]) {
         const need = other.includes(a);

@@ -223,7 +223,7 @@ export const ICONS = {
   'user--not-sent': { material: null, rux: 'user--not-sent' },  // A driver not yet sent their trip, or riding in another of the trip's buses: the person alone, where its marked twins draw them.
   'user--pending': { material: null, rux: 'user--pending' },  // A driver still to be assigned: the person in outline.
   'user--waiting': { material: null, rux: 'user--waiting' },  // A driver whose answer is waited on: the person with a yellow disc that has a clock cut out of it.
-  'user--alert': { material: null, rux: 'user--alert' },  // A driver with something wrong: the person with a red triangle.
+  'user--alert': { material: null, rux: 'user--alert' },  // A driver in another bus: the person with a yellow warning triangle.
   'user--confirmed': { material: null, rux: 'user--confirmed' },  // A driver who said yes: the person with a green disc that has a check cut out of it.
   'user--declined': { material: null, rux: 'user--declined' },  // A driver who said no: the person with a red slashed ring.
   'user--avatar': { material: 'account_circle', rux: null },

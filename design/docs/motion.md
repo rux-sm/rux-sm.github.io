@@ -58,10 +58,8 @@ uses instead:
   and Carbon gives a duration and a curve only for a move that ends. Each
   keeps a slow, even beat of its own; the scheduler's stop under Calm and
   Off.
-- **A shake or a blink.** A bar coming on the road shudders as its engine
-  starts, the steps its keyframes' own, played at a steady rate over
-  `slow-02`; Pixels' shakes and blinks are played the same way over
-  `moderate-02`.
+- **A shake or a blink.** Pixels' shakes and blinks are their keyframes'
+  own steps, played at a steady rate over `moderate-02`.
 - **A wave.** When a Pixels picture is solved its squares fill in along the
   diagonals, each starting 30ms after the one before it.
 

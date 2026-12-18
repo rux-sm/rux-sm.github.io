@@ -341,7 +341,7 @@
 /* apple-light's Layer 02 is the board's own white, so a trip that is back,
    with no edge in a theme whose bars wear none, takes the layer's accent
    grey and its hover instead, the step up the other themes' Layer 02 is. */
-[data-theme="apple-light"] .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled):not(.scheduler-bar--road) {
+[data-theme="apple-light"] .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) {
   --scheduler-bg: var(--rux-layer-accent-01);
   --scheduler-hover: var(--rux-layer-accent-hover-01);
 }
@@ -405,10 +405,6 @@
   --scheduler-band-surface: var(--rux-background);
   border: 1px solid var(--rux-border-subtle-01);
 }
-[data-theme="apple-dark"] .scheduler-bar-shortcuts:not([data-docked]) {
-  --rux-layer: var(--rux-layer-01);
-  --scheduler-band-surface: var(--rux-layer-01);
-}
 /* RUX-DARK'S BOARD IS THE PAGE, as GitHub's panes are: the schedule, the
    roster, the panes, the trip editor and the document panel all take the
    page's colour, parted only by their lines, and everything raised inside them
@@ -445,10 +441,6 @@
    the calculator, quote.html framed, takes it too. */
 [data-theme="rux-dark"]:not([data-rux-standalone]) .scheduler-print,
 [data-theme="rux-dark"].scheduler-quote-framed body { background: var(--rux-background); }
-[data-theme="rux-dark"] .scheduler-bar-shortcuts:not([data-docked]) {
-  --rux-layer: var(--rux-layer-01);
-  --scheduler-band-surface: var(--rux-layer-01);
-}
 /* Carbon's notification holds that fill inside a 1px edge of its colour at
    30%, and so does the bar, in its own ink, because the fill alone is as light
    as the board. */
@@ -714,38 +706,11 @@
   --scheduler-amber-hover: oklch(0.38 0.088 75);
   --scheduler-amber-border: var(--rux-status-yellow);
 }
-/* The selected trip's floating card sits on Geist's menu surface rather
-   than the header band: a raised dark surface inside a hairline, so the
-   brightest thing on the board is the ring on the trip it belongs to. The
-   hairline is Geist's own border, and the arrow carries it too. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .scheduler-bar-shortcuts:not([data-docked]) {
-  --card-edge: var(--rux-border-subtle-01);
-  background: var(--rux-layer-02);
-  box-shadow: 0 0 0 1px var(--card-edge), var(--scheduler-lift);
-}
-/* THE CARD HOLDS ITS ROWS 12px FROM ITS EDGE, as Design holds every bar of
-   buttons in this theme. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .scheduler-bar-shortcuts[data-card]:not([data-docked]) {
-  --scheduler-shortcut-pad: var(--rux-spacing-04);
-}
 /* The panels' tiles are solid too, the editor's and the document panel's,
    parted from the panel by their fill alone: Design rings a tile inside a
    layer, and here the panel is the page's colour, which the tile's step
    already clears. */
 [data-theme="rux-dark"] :is(.scheduler-trip, .scheduler-viewer) .rux--tile { box-shadow: none; }
-/* Standing alone in the card, the live card's tiles take the 4px past that
-   12px on every side. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .scheduler-bar-shortcuts[data-card]:not([data-docked]) > .scheduler-card.scheduler-card--live { padding: var(--rux-spacing-02); }
-/* The card inside it takes the same raised surface's ink, and parts its rows
-   with the hairline that edges the menu, as a Geist menu parts its groups. */
-:is([data-theme="geist-dark"], [data-theme="rux-dark"], [data-theme^="apple-"]) .scheduler-bar-shortcuts[data-card]:not([data-docked]) {
-  --card-ink: var(--rux-text-primary);
-  --card-surface: var(--rux-layer-02);
-  --card-icon: var(--rux-icon-primary);
-  --card-hover: var(--rux-layer-hover-02);
-  --card-rule: var(--rux-border-subtle-01);
-  --card-focus: var(--rux-focus);
-}
 [data-theme="geist-dark"] .scheduler-bar--red {
   --scheduler-bg: var(--rux-tag-background-red); --scheduler-hover: var(--rux-tag-hover-red);
   --scheduler-fg: var(--rux-tag-color-red); --scheduler-border: var(--rux-tag-color-red);
@@ -853,8 +818,8 @@
 }
 /* Its drivers' names are Geist's white, its gray 1000, as every other
    theme writes them near-white on its footer, so who drives reads first
-   down the bars. A driver in another bus keeps the red. */
-[data-theme="rux-100"] .scheduler-bar .scheduler-crew:not(.scheduler-crew--away) > .scheduler-crew__name { color: var(--geist-gray-1000); }
+   down the bars. */
+[data-theme="rux-100"] .scheduler-bar .scheduler-crew > .scheduler-crew__name { color: var(--geist-gray-1000); }
 [data-theme="rux-100"] .scheduler-bar__ampm { opacity: .9; }
 /* RUX 100'S ROSTER IS DRAWN AS ITS BOARD IS: the names and the days on the
    pane's sheet, every row parted by the board's one line. A mark is small
@@ -1018,7 +983,8 @@
    the strip on the edge. */
 @media (min-width: 42rem) {
   [data-theme^="apple-"] .scheduler-page:not([data-board="compact"]) .scheduler-bar {
-    padding-inline-start: 12px;
+    --scheduler-pad-start: 12px;
+    --scheduler-edge-inset: 4px;
   }
   [data-theme^="apple-"] .scheduler-page:not([data-board="compact"]) .scheduler-bar:not(.scheduler-bar--from-prev) {
     background-image:
@@ -1390,7 +1356,6 @@
 [data-theme="rux-100"] :is(.scheduler-trip, .scheduler-viewer) .rux--side-panel :is(.rux--side-panel__header, .rux--side-panel__title, .rux--side-panel__subtitle-text, .rux--side-panel__action-toolbar, .rux--side-panel__actions-container) {
   background-color: var(--rux-layer);
 }
-[data-theme="rux-100"] .scheduler-bar-shortcuts:not([data-docked]) { --rux-layer: var(--rux-layer-01); }
 
 /* The raised surface a panel's tiles and fields take: Geist's Background
    1, the card Geist sets on its black page, told from the page by
@@ -1415,29 +1380,13 @@
    writing. At the lowest weight, so the selection, the same trip's ring
    and focus draw over it. A grey trip, in Carbon's grey, keeps none, nor
    does a trip that is back, which has given its hue up. */
-:where([data-theme="rux-100"]) .scheduler-bar:where(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--purple, .scheduler-bar--green, .scheduler-bar--teal):where(:not(:is(.scheduler-bar--back, .scheduler-bar--cancelled):not(.scheduler-bar--road))) {
+:where([data-theme="rux-100"]) .scheduler-bar:where(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--purple, .scheduler-bar--green, .scheduler-bar--teal):where(:not(.scheduler-bar--back, .scheduler-bar--cancelled)) {
   outline: 1px solid var(--scheduler-border);
   outline-offset: -1px;
 }
 [data-theme="rux-100"] .scheduler-bar--amber { --scheduler-dim: var(--geist-amber-600); --scheduler-border: var(--geist-amber-400); --scheduler-strong: var(--geist-amber-1000); }
 /* The destination in the trip's 1000; a grey trip keeps its own ink. */
 [data-theme="rux-100"] .scheduler-bar > .scheduler-bar__dest { color: var(--scheduler-strong, inherit); }
-/* A CONFIRMED TRIP ON THE ROAD KEEPS ITS BLUE, and its steering wheel
-   flashes on the beat the board's red road warning blinks to, so the buses
-   out now show by the one thing moving. It dims to 60% and no further, so
-   the wheel is always in sight.
-   The flash holds still where Motion is calm or off, and where the
-   computer asks for less motion. */
-@keyframes scheduler-road-beacon { 0%, 45%, 100% { opacity: 1; } 55%, 90% { opacity: .6; } }
-[data-theme="rux-100"] .scheduler-bar--road .scheduler-crew--wheel > .scheduler-crew__duty {
-  animation: scheduler-road-beacon 1.4s linear infinite;
-}
-[data-theme="rux-100"] :is([data-motion="calm"], [data-motion="off"]) .scheduler-bar--road .scheduler-crew--wheel > .scheduler-crew__duty {
-  animation: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-theme="rux-100"] .scheduler-bar--road .scheduler-crew--wheel > .scheduler-crew__duty { animation: none; }
-}
 /* A PANEL'S TILES ARE THE SAME CARD: a tile in the trip editor or the
    document panel is the raised surface inside the board's line with the
    same hover, and a field in it, or in a task's form, is dark as Geist's
@@ -1516,45 +1465,12 @@
   --scheduler-strong: var(--geist-teal-1000);
 }
 
-/* THE FLOATING CARD IS ON THE MENUS' SURFACE IN EVERY THEME: the surface, hover, rule and shadow of Carbon's menu, so a context menu and the
-   card that opens beside it stand at one height, and a transient surface over the board is one thing wherever it comes from. */
-[data-theme] .scheduler-bar-shortcuts[data-card]:not([data-docked]) {
-  --card-surface: var(--rux-layer);
-  --card-hover: var(--rux-layer-hover);
-  --card-rule: var(--rux-border-subtle);
-  background: var(--card-surface);
-  box-shadow: 0 2px 6px var(--rux-shadow, rgba(0, 0, 0, 0.3));
-}
-/* Where a theme draws its menu otherwise, the card is drawn as it is: Design's own menu rules for the theme, with the ring outside the box, since
-   the card's rows have fills that would cover an inset one. */
-[data-theme="rux-dark"] .scheduler-bar-shortcuts[data-card]:not([data-docked]) {
-  --card-surface: var(--rux-layer-accent-02);
-  --card-hover: var(--rux-layer-accent-hover-02);
-  --card-rule: var(--rux-layer-accent-active-01);
-  box-shadow: 0 0 0 1px var(--rux-layer-accent-active-01), 0 2px 6px rgb(0 0 0 / .5), 0 12px 32px -4px rgb(0 0 0 / .7);
-}
-/* Rux 100's card is Geist's menu material, as its context menu is: the
-   board's sheet, #0a0a0a, inside its line, #2e2e2e, which also parts the
-   card's rows, with Geist's Color 1 on hover, under rux-dark's deep shadow. */
-[data-theme="rux-100"] .scheduler-bar-shortcuts[data-card]:not([data-docked]) {
-  --card-surface: var(--geist-background-100);
-  --card-hover: var(--geist-gray-100);
-  --card-rule: var(--geist-gray-400);
-  box-shadow: 0 0 0 1px var(--geist-gray-400), 0 2px 6px var(--rux-shadow);
-}
-[data-theme="geist-dark"] .scheduler-bar-shortcuts[data-card]:not([data-docked]) { box-shadow: 0 0 0 1px var(--rux-border-subtle-02); }
-[data-theme="apple-light"] .scheduler-bar-shortcuts[data-card]:not([data-docked]) { box-shadow: 0 0 0 1px var(--rux-border-subtle-02), 0 8px 24px rgb(0 0 0 / .16); }
-[data-theme="apple-dark"] .scheduler-bar-shortcuts[data-card]:not([data-docked]) { box-shadow: 0 0 0 1px var(--rux-border-subtle-02), 0 8px 24px rgb(0 0 0 / .5); }
 /* Gray 90's sheet holds its card on the sheet's own layer, layer-01: Carbon's link blue is 3.3 to 1 on Gray 90's layer-02 and 4.9 here, as on
    Gray 100's card, and the card's rules part its rows. */
 [data-theme="g90"] .scheduler-bar-shortcuts[data-card][data-docked] {
   --card-surface: var(--rux-layer-01);
   --card-hover: var(--rux-layer-hover-01);
 }
-[data-theme] .scheduler-bar-shortcuts[data-card]:not([data-docked])[data-side="above"]::after { border-block-start-color: var(--card-surface); }
-[data-theme] .scheduler-bar-shortcuts[data-card]:not([data-docked])[data-side="below"]::after { border-block-end-color: var(--card-surface); }
-[data-theme] .scheduler-bar-shortcuts[data-card]:not([data-docked])[data-side="right"]::after { border-inline-end-color: var(--card-surface); }
-[data-theme] .scheduler-bar-shortcuts[data-card]:not([data-docked])[data-side="left"]::after { border-inline-start-color: var(--card-surface); }
 /* Carbon's field and buttons inside the trip tip take the inverse surface's colours: the field the inverse
    hover with an edge of the ink, the ink for words and a ghost button, the inverse focus, the tip's red for words for Delete, and a button
    that cannot act yet a faint wash of the ink. The phone's docked sheet, which shows the route the same way, keeps the page's own. */

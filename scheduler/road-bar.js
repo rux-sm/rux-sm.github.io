@@ -1,38 +1,20 @@
 /* ==========================================================================
    Rux Scheduler — ROAD BAR, a bar while its bus is out on its trip
    --------------------------------------------------------------------------
-   While a bus is out on its trip, its bar keeps its destination and
-   customer, and the rows under them say what Samsara says, laid out for the
-   narrowest bar, a one-day trip on the board's 10rem day, and kept to one
-   day's width on a longer bar, in today's column. Its rows stand in a
-   planned bar's order.
-   - The times, at the destination row's end in a planned bar's look, out
-     and back, the return amber when the bus is late back, or No signal and
-     how long. Their tooltip says what Samsara says of the bus and its
-     drivers, each warning in a sentence.
-   - live-trip.js's warnings, Late to spot among them, on the alert tag
-     at the destination row's end, in its colour, as the trip's other
-     problems are, and in the Alerts tip it opens.
-   - The customer row and Updates' pill stay, as on any bar. What belongs to the bus,
-     its speed, fuel and DEF, is the bus column's, bus-head.js's.
-   - The drivers, each name behind what Samsara has them doing, a symbol in
-     a status disc; their hours and their rest are their tile's in the
-     driver rail, and its card says it in full. The one at the wheel stands
-     first. A driver Samsara has in another bus says that bus in red; a
-     co-driver in another of the buses they ride says it in the row's ink.
-     A driver at the wheel the bar does not name joins the end of the row,
-     saying so in red.
-   The bar wears no band, edge, border or light of its own: how the bus is
-   doing is the bus column's, and a problem's words the times'.
+   While a bus is out on its trip, its bar is drawn as any bar is, and each
+   driver's seat says what Samsara has them doing: its duty in place of
+   their answer, a symbol in a status disc, or the question mark while
+   Samsara has them signed out. A driver Samsara has in another bus wears
+   the person with a yellow !, and a co-driver in another of the buses they
+   ride the filled person. Their hours and their rest are their tile's in
+   the driver rail, and the live card says it in full.
 
    `draw(bar, bus, live)` draws it on a bar bar.js drew, or takes it off
    with no `bus`. `bus` is one bus of samsara-now's answer, and `live` what
    the board worked out around it: `next`, road.js's reading of where the
-   bus is on its leg; `said`, live-trip.js's `{ warnings, phase }` for it;
-   `at`, when Samsara answered; `motion`, the view's Motion, since a bar
-   starts as a bus does only at Full; and `day`, today's column counted
-   from the bar's first day, where a longer bar's rows stand while out. data.js draws the board's out bars
-   with it, and components.html its samples.
+   bus is on its leg, and `said`, live-trip.js's `{ warnings, phase, riding }`
+   for it. data.js draws the board's out bars with it, and components.html
+   its samples.
 
    `HOUR`, `DUTY`, `IDLE_MS`, `hours(ms)`, `mark(duty, left)`,
    `ago(at)`, `short(name)`, `words(driver)`, `restWords(driver)` and
@@ -44,7 +26,6 @@
   'use strict';
 
   const Road = window.SchedulerRoad;
-  const { clockEl, hhmm, alertMark, alertTo } = window.SchedulerBar;
 
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -157,9 +138,9 @@
     none: { href: '#r-duty--none', badge: 'gray' },
   };
   const seatOf = d => SEATS[d?.wheel ? 'driving' : d?.duty] ?? SEATS.none;
-  /* A driver Samsara has in another bus, the person with a red !, and one
+  /* A driver Samsara has in another bus, the person with a yellow !, and one
      in another of the buses they ride, the filled person. */
-  const AWAY = { href: '#r-user--alert', badge: 'red' };
+  const AWAY = { href: '#r-user--alert', badge: 'yellow' };
   const RIDING = { href: '#r-user--not-sent', badge: null };
   /* A seat's mark as `seat` draws it, or with none as bar.js drew it, which
      is kept on the mark meanwhile. */
@@ -187,34 +168,14 @@
     m.setAttribute('aria-label', [kept.label, seat.word].join(' · '));
     item.dataset.said = [kept.said, seat.word].join(' · ');
   }
-  /* The driver at the wheel stands first. A driver Samsara has in another bus says that bus in
-     red; a co-driver in another of the buses they ride says it in the
-     row's ink. */
+  /* A seat with someone in it wears its duty, or the question mark while
+     Samsara has them signed out; a driver in the wrong bus the person with a
+     yellow !, and one in another of the buses they ride the filled person. */
   function crewOn(item, bus, d, elsewhere, riding = null) {
-    /* A seat with someone in it wears its duty, or the question mark while Samsara
-       has them signed out; a driver in the wrong bus the person with a red
-       !, and one in another of the buses they ride the filled person. */
-    const seat = !bus || !item.dataset.driverId ? null
+    markTo(item, !bus || !item.dataset.driverId ? null
       : elsewhere ? { ...AWAY, word: `In ${elsewhere.bus}` }
       : riding ? { ...RIDING, word: `In ${riding.bus}` }
-      : { ...seatOf(d), word: d ? (d.wheel ? DUTY.driving : DUTY[d.duty] ?? DUTY.unknown).word : 'Not logged in' };
-    markTo(item, seat);
-    item.querySelector(':scope > .scheduler-crew__away')?.remove();
-    item.classList.remove('scheduler-crew--wheel', 'scheduler-crew--away', 'scheduler-crew--riding');
-    item.removeAttribute('title');
-    if (elsewhere) {
-      item.classList.add('scheduler-crew--away');
-      item.append(el('span', 'scheduler-crew__away', `in ${elsewhere.bus}`));
-      item.title = `Samsara: ${elsewhere.sentence}`;
-      return;
-    }
-    if (riding) {
-      item.classList.add('scheduler-crew--riding');
-      item.append(el('span', 'scheduler-crew__away', `in ${riding.bus}`));
-      item.title = `Samsara: in ${riding.bus}, another ${window.SchedulerVehicles?.word(1) ?? 'vehicle'} they ride on this trip`;
-      return;
-    }
-    if (d?.wheel) item.classList.add('scheduler-crew--wheel');
+      : { ...seatOf(d), word: d ? (d.wheel ? DUTY.driving : DUTY[d.duty] ?? DUTY.unknown).word : 'Not logged in' });
   }
 
   // A full rest meter is a completed reference period, not a reset of every HOS clock.
@@ -240,107 +201,26 @@
     return meter;
   }
 
-  /* A bar coming on the road starts as a bus does: with its engine running it
-     shudders while the starter cranks, app.css's scheduler-bar--starting;
-     with the engine off or no signal its rows only fade in. Once per leg's bus a page load, so a board
-     drawn again, a save or another week, brings the bar back lit and still. */
-  const START_MS = 1200;
-  const ALARM_MS = 60e3;
-  const started = new Set();
-  // When this page first saw each red warning on each bar, so it blinks for its first minute.
-  const alarms = new Map();
-  function start(bar, bus, motion) {
-    const key = `${bar.dataset.tripId}:${bar.dataset.legKey}:${bar.dataset.busId}`;
-    if (started.has(key) || motion !== 'full') return;
-    started.add(key);
-    const name = bus.engine === 'on' || bus.engine === 'idle' ? 'scheduler-bar--starting' : 'scheduler-bar--lit';
-    bar.classList.add(name);
-    setTimeout(() => bar.classList.remove(name), START_MS);
-  }
-
   function draw(bar, bus, live = {}) {
     const next = bus ? live.next ?? null : null;
     const said = bus ? live.said ?? { warnings: [], phase: null } : null;
     const crewBox = bar.querySelector(':scope > .scheduler-bar__drivers > .scheduler-bar__crew');
     const crew = crewBox ? [...crewBox.querySelectorAll(':scope > .scheduler-crew')] : [];
-    const named = new Set(crew.map(c => c.dataset.driverId).filter(Boolean));
+    /* What the board knows of the bus, `data-road`, which data.js reads for
+       the phone's half sheet, which it redraws when this changes. */
     const key = bus ? JSON.stringify([bus.engine, bus.engine_at && ago(bus.engine_at), bus.mph, bus.heading, bus.place,
       bus.fault, bus.faults, bus.seen && ago(bus.seen), bus.drivers,
       next?.stop?.key, next?.at, next?.arrival, next?.late, said.warnings.map(w => w.detail), said.phase, said.riding,
       overBy(bar, Date.now()), bus.drivers.some(resting) ? Math.floor(Date.now() / 60e3) : null]) : '';
-    // The day the rows stand on, counted from the bar's first: today while out.
-    if (bus && live.day > 0) bar.style.setProperty('--scheduler-today', live.day);
-    else bar.style.removeProperty('--scheduler-today');
     if ((bar.dataset.road ?? '') === key) return;
     if (key) bar.dataset.road = key; else delete bar.dataset.road;
     bar.classList.toggle('scheduler-bar--road', !!bus);
-    const worst = said?.warnings[0] ?? null;
-    /* THE BUS'S STATE, `data-light`: run while it moves, idle with the
-       engine running and the bus still, off with the engine off, scan with no signal.
-       Driver rest is shown on each driver. A red warning's tag blinks for
-       the first minute this page has seen it, `data-alarm`. */
-    if (bus && !bar.dataset.light) start(bar, bus, live.motion ?? 'full');
-    if (!bus) {
-      delete bar.dataset.light;
-      bar.removeAttribute('data-alarm');
-    } else {
-      const moving = bus.engine === 'on' && bus.mph > 0;
-      bar.dataset.light = bus.engine == null ? 'scan' : moving ? 'run' : bus.engine === 'off' ? 'off' : 'idle';
-      const alarm = worst?.tone === 'error' ? `${bar.dataset.tripId}|${bar.dataset.legKey}|${bar.dataset.assignmentId}|${worst.kind}` : null;
-      if (alarm && !alarms.has(alarm)) alarms.set(alarm, Date.now());
-      const blinkFor = alarm ? alarms.get(alarm) + ALARM_MS - Date.now() : 0;
-      bar.toggleAttribute('data-alarm', blinkFor > 0);
-      if (blinkFor > 0) setTimeout(() => bar.removeAttribute('data-alarm'), blinkFor);
-    }
     const away = said?.warnings.find(w => w.kind === 'wrongBus') ?? null;
     for (const item of crew) {
       const id = item.dataset.driverId;
       crewOn(item, bus, bus?.drivers.find(d => d.driver_id && d.driver_id === id) ?? null, away && away.driver === id ? away : null,
         said?.riding?.find(r => r.driver === id) ?? null);
     }
-    wheelOn(bar, bus, named);
-    times(bar, bus, next, said, live.at);
-    badgeOn(bar, said?.warnings ?? []);
-  }
-
-  /* A driver at the wheel the bar does not name, a seat at the end of the
-     drivers row, after its crew. */
-  function wheelOn(bar, bus, named) {
-    const row = bar.querySelector(':scope > .scheduler-bar__drivers');
-    row?.querySelector(':scope > .scheduler-road__who')?.remove();
-    const wheel = bus?.drivers.find(d => d.wheel) ?? null;
-    if (!row || !wheel || named.has(wheel.driver_id)) return;
-    const who = el('span', 'scheduler-road__who scheduler-crew scheduler-crew--wheel');
-    who.classList.add('scheduler-crew--away');
-    const mark = el('span', 'scheduler-crew__mark');
-    mark.appendChild(window.SchedulerBar.glyphEl({ ...SEATS.driving, box: '0 0 32 32', indicator: null }));
-    who.append(mark, el('span', 'scheduler-crew__name', short(wheel.name)), el('span', 'scheduler-crew__away', 'not on trip'));
-    who.title = `${wheel.name}, not on this trip\nSamsara: ${words(wheel)}`;
-    who.dataset.name = wheel.name;
-    who.dataset.said = 'At the wheel · Not on this trip';
-    row.appendChild(who);
-  }
-
-  // What the times say in their place: No signal and how long, while Samsara hears nothing.
-  const sayOf = bus => (bus.engine == null ? (bus.seen ? `No signal ${ago(bus.seen)}` : 'No signal') : null);
-
-  /* A LIVE WARNING IS THE ALERT TAG'S, as the trip's other problems are,
-     so the times always say the times: the tag at the destination row's
-     end takes the worse of the tone bar.js drew it in and the
-     warnings', the warnings' names leading its words and counted with its
-     problems, and goes back to how bar.js drew it once they have gone. A
-     bar with no tag of its own has one only while warned. The sentences are on the times' tooltip and
-     in the Alerts tip the tag opens. */
-  function badgeOn(bar, warnings) {
-    const row = bar.querySelector(':scope > .scheduler-bar__dest > .scheduler-bar__end');
-    let m = row?.querySelector(':scope > .scheduler-bar__alert') ?? null;
-    if (!row || (!m && !warnings.length)) return;
-    if (!m) { m = alertMark(null, '', 0); row.appendChild(m); }
-    const own = m.dataset.tone ? { tone: m.dataset.tone, words: m.dataset.words, count: Number(m.dataset.count) } : null;
-    if (!warnings.length) { if (own) alertTo(m, own.tone, own.words, own.count); else m.remove(); return; }
-    const tone = own?.tone === 'error' || warnings.some(w => w.tone === 'error') ? 'error' : 'warning';
-    const raised = own?.tone === 'quiet' ? null : own;
-    alertTo(m, tone, [...warnings.map(w => `${w.title}: ${w.detail}`), raised?.words].filter(Boolean).join(' · '), warnings.length + (raised?.count ?? 0));
   }
 
   const VEHICLE_STATES = {
@@ -358,92 +238,6 @@
   const plannedBack = bar => Number(bar.dataset.roadTo) - Road.MARGIN;
   // Whole minutes past the planned return, or 0.
   const overBy = (bar, now) => (bar.dataset.roadTo ? Math.max(0, Math.floor((now - plannedBack(bar)) / 60e3)) : 0);
-  /* When the bus is now expected back: Geoapify's drive to the yard while
-     the yard is its next stop, if that is more than LATE_MIN past the plan;
-     else null. */
-  const expectedBack = (bar, next) => (next?.stop?.type === 'return' && !next.at && next.arrival != null
-    && next.arrival - plannedBack(bar) > Road.LATE_MIN * 60e3 ? next.arrival : null);
-  // The office's calendar day of an instant, and the midnights from one to another.
-  const OFFICE_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' });
-  const dayOf = ms => OFFICE_DAY.format(new Date(ms));
-  const midnights = (from, to) => Math.round((Date.parse(dayOf(to)) - Date.parse(dayOf(from))) / 864e5);
-  /* The return's next-day mark, bar.js's on the bar's own times, one day
-     further for each midnight between the planned return and `expected`
-     when the bus is now due back later. */
-  function nextDay(bar, expected) {
-    const planned = bar.querySelector(':scope > .scheduler-bar__times > .scheduler-bar__at .scheduler-bar__next-day');
-    const days = (planned ? Number(planned.textContent.slice(1)) : 0) + (expected == null ? 0 : midnights(plannedBack(bar), expected));
-    if (!(days > 0)) return null;
-    const mark = el('span', 'scheduler-bar__next-day', `+${days}`);
-    mark.title = days > 1 ? `Returns ${days} days later` : 'Returns the next day';
-    return mark;
-  }
-
-  /* THE TIMES while the bus is out, in the planned times' place at the
-     times row's start, which bar.js's give up while these stand,
-     `data-late` when late and `data-quiet` with no signal: when the leg
-     left the yard and when it is due back, with its next-day mark. A bus
-     running late back says so in amber: when it is now expected, in place
-     of the planned return, while it is heading for the yard, or else, once
-     the planned return has passed, the planned return itself, with how long
-     past it on its tooltip, so lateness takes no room on the row. A problem
-     takes their place, its words in its colour. */
-  function times(bar, bus, next, said, at) {
-    const row = bar.querySelector(':scope > .scheduler-bar__times');
-    let box = row?.querySelector(':scope > .scheduler-road__times') ?? null;
-    if (!bus || !row) { box?.remove(); return; }
-    if (!box) box = row.insertBefore(el('span', 'scheduler-road__times'), row.querySelector(':scope > .scheduler-bar__end'));
-    box.title = tipOf(bar, bus, next, said, at);
-    const say = sayOf(bus);
-    box.toggleAttribute('data-quiet', !!say);
-    if (say) { box.removeAttribute('data-late'); box.replaceChildren(el('span', 'scheduler-road__say scheduler-road__say--quiet', say)); return; }
-    const clock = (t, cls = 'scheduler-bar__when') => { const w = el('span', cls); w.append(clockEl(t)); return w; };
-    const expected = bar.dataset.roadTo ? expectedBack(bar, next) : null;
-    // A leg with neither time stands with none, as a planned bar does.
-    if (!bar.dataset.depart && !bar.dataset.back && expected == null) { box.remove(); return; }
-    // A time not set is a dimmed "--:--", as on a planned bar.
-    const blank = () => el('span', 'scheduler-bar__when scheduler-bar__none', '--:--');
-    // The return as it stands, expected or planned, and its next-day mark.
-    const backAt = expected != null ? hhmm(Road.clockOf(expected), true) : bar.dataset.back || '';
-    const nextMark = backAt ? nextDay(bar, expected) : null;
-    const parts = [bar.dataset.depart ? clock(bar.dataset.depart) : blank(), el('span', 'scheduler-bar__dash', '\u00a0\u2013\u00a0')];
-    const over = overBy(bar, Date.now());
-    if (expected != null) {
-      const when = clock(backAt, 'scheduler-bar__when scheduler-road__when--late');
-      when.title = bar.dataset.back ? `Expected back ${backAt}, planned ${bar.dataset.back}` : '';
-      when.append(...[nextMark].filter(Boolean));
-      parts.push(when);
-    } else if (bar.dataset.back) {
-      const when = clock(bar.dataset.back, over > 0 ? 'scheduler-bar__when scheduler-road__when--late' : undefined);
-      if (over > 0) when.title = `Due back ${bar.dataset.back}, ${over} min past it`;
-      when.append(...[nextMark].filter(Boolean));
-      parts.push(when);
-    } else parts.push(blank());
-    box.toggleAttribute('data-late', expected != null || over > 0);
-    box.replaceChildren(...parts);
-  }
-
-
-  /* The times' tooltip: every warning in a sentence, the engine lamp
-     with its codes, what the bus is doing and where, the next stop, the
-     leg's times and each driver, and when Samsara said it. An engine lamp
-     is said here and on the live card only, since one can stay lit for days. */
-  function tipOf(bar, bus, next, said, at) {
-    const arrives = next?.stop && !next.at && next.arrival != null
-      ? `${next.stop.name}: arrives ${hhmm(Road.clockOf(next.arrival), true)}${next.stop.due != null ? `, due ${hhmm(Road.clockOf(next.stop.due), true)}` : ''}${next.late ? `, ${next.late} min late` : ''}` : null;
-    return [
-      ...said.warnings.map(w => `${w.title}: ${w.sentence}`),
-      bus.fault === 'check' ? ['Engine warning lamp on', ...(bus.faults ?? [])].join(' · ') : null,
-      [bus.engine === 'idle' ? 'Idling' : bus.engine === 'off' ? 'Engine off' : bus.engine == null ? 'No engine reading'
-        : bus.mph != null ? `${bus.mph} mph` : 'Engine on', bus.place].filter(Boolean).join(' · '),
-      next?.at ? `At ${next.stop.name}` : arrives,
-      bar.dataset.depart || bar.dataset.back ? [bar.dataset.depart && `Out ${bar.dataset.depart}`, bar.dataset.back && `back ${bar.dataset.back}`,
-        bar.dataset.roadTo && expectedBack(bar, next) != null ? `now expected back ${hhmm(Road.clockOf(expectedBack(bar, next)), true)}`
-          : bar.dataset.roadTo && overBy(bar, Date.now()) > 0 ? `${overBy(bar, Date.now())} min past it` : null].filter(Boolean).join(' · ') : null,
-      ...bus.drivers.map(d => `${d.name}: ${words(d)}`),
-      at ? `Samsara, ${new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : null,
-    ].filter(Boolean).join('\n');
-  }
 
   window.SchedulerRoadBar = { draw, SEATS, AWAY, RIDING, HOUR, LOW, DUTY, REST, DRIVE, restElapsed, restMeter, VEHICLE_STATES, vehicleState, IDLE_MS, hours, mark, ago, short, words, restWords, restProgress };
 })();

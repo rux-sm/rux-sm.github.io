@@ -1498,8 +1498,8 @@ button.scheduler-row-head__num:focus { outline: none; }
    takes its close-out. A cancelled trip, on the Cancelled row, is drawn the
    same, read and not worked. Its lines take their ink from the token rather than a
    fade, so none is dimmed twice, and a hue's own track ink goes with the
-   hue. A bus still on its live line keeps that line's look until it ends. */
-.scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled):not(.scheduler-bar--road) {
+   hue. */
+.scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) {
   --scheduler-bg: var(--rux-layer-02);
   --scheduler-hover: var(--rux-layer-hover-02);
   --scheduler-fg: var(--rux-text-secondary);
@@ -1508,15 +1508,16 @@ button.scheduler-row-head__num:focus { outline: none; }
   --scheduler-border: var(--rux-border-tile);
   --scheduler-tail: initial;
 }
-.scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled):not(.scheduler-bar--road) .scheduler-bar__dest { color: var(--rux-text-primary); }
+.scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) .scheduler-bar__dest { color: var(--rux-text-primary); }
 /* Its tags and marks stand in the destination's ink. */
-.scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled):not(.scheduler-bar--road) .scheduler-bar__tag { --scheduler-ink-strong: var(--rux-text-primary); }
-.scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled):not(.scheduler-bar--road) :is(.scheduler-bar__client,
+.scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) .scheduler-bar__tag { --scheduler-ink-strong: var(--rux-text-primary); }
+.scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) :is(.scheduler-bar__client,
   .scheduler-bar__ref, .scheduler-bar__ampm, .scheduler-bar__dash, .scheduler-bar__none) {
   color: var(--rux-text-secondary);
   opacity: 1;
 }
-/* A CANCELLED TRIP HAS A RED EDGE at its start, 3px in Carbon's error red,
+/* A CANCELLED TRIP HAS A RED EDGE at its start, over the theme's own edge
+   where a theme insets one, `--scheduler-edge-inset`, 3px in Carbon's error red,
    as a Carbon notification marks its kind, so it reads as cancelled beside a
    trip that is back and never as a red trip. The edge stands at the days'
    left edge, sticky as a trip's words are, while its first day is out of
@@ -1530,7 +1531,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   inline-size: 3px;
   block-size: var(--scheduler-bar-h);
   margin-block: calc(-1 * var(--scheduler-bar-pad-block)) calc(var(--scheduler-bar-pad-block) - var(--scheduler-bar-h));
-  margin-inline-start: calc(-1 * var(--scheduler-pad-start));
+  margin-inline-start: calc(var(--scheduler-edge-inset, 0px) - var(--scheduler-pad-start));
   background: var(--rux-support-error);
 }
 
@@ -1721,11 +1722,11 @@ button.scheduler-row-head__num:focus { outline: none; }
   --scheduler-mark-warning: var(--scheduler-footer-warning);
 }
 /* A BAR'S HEAD AND TAIL: a bar that spans days keeps its colour under its
-   words, the width a one-day bar has in the day they stand on, the first or
-   a live bar's today, and is its colour's next darker step either side, so
-   the words read as the bar's head and the rest as how long the trip runs.
-   A day is worked from the bar's own width, since a day's may be a share of
-   the week, and the head stands where a one-day bar in that day would, its
+   words, the width a one-day bar has in its first day, and is its colour's
+   next darker step after it, so the words read as the bar's head and the
+   rest as how long the trip runs. A day is worked from the bar's own width,
+   since a day's may be a share of the week, and the head stands where a
+   one-day bar in that day would, its
    ends on the yard cards' cuts. The tail holds still under the pointer as
    the head takes its hover. A theme gives `--scheduler-tail` per colour;
    one that does not, and a trip that is back, which has given its colour
@@ -1733,10 +1734,9 @@ button.scheduler-row-head__num:focus { outline: none; }
    every theme. The Mac's board alone has it. */
 .scheduler-bar {
   --scheduler-paint-day: calc((100% + var(--scheduler-gap) + var(--scheduler-gap-clear) + var(--scheduler-cut-start, 0px) + var(--scheduler-cut-end, 0px)) / var(--scheduler-span));
-  --scheduler-head-start: max(0px, calc(var(--scheduler-today, 0) * var(--scheduler-paint-day) - var(--scheduler-cut-start, 0px)));
-  --scheduler-head-end: calc((var(--scheduler-today, 0) + 1) * var(--scheduler-paint-day) - var(--scheduler-gap) - var(--scheduler-gap-clear) - var(--scheduler-cut-start, 0px));
+  --scheduler-head-end: calc(var(--scheduler-paint-day) - var(--scheduler-gap) - var(--scheduler-gap-clear) - var(--scheduler-cut-start, 0px));
   --scheduler-tail-now: var(--scheduler-tail, transparent);
-  --scheduler-tail-paint: linear-gradient(to right, var(--scheduler-tail-now) var(--scheduler-head-start), transparent 0 var(--scheduler-head-end), var(--scheduler-tail-now) 0);
+  --scheduler-tail-paint: linear-gradient(to right, transparent var(--scheduler-head-end), var(--scheduler-tail-now) 0);
   background-image: var(--scheduler-tail-paint);
   background-size: 100% 100%;
   background-position: 0 0;
@@ -1790,17 +1790,23 @@ button.scheduler-row-head__num:focus { outline: none; }
   transition: background-color 70ms cubic-bezier(0.2, 0, 0.38, 0.9);
   position: relative;
 }
+/* Its row's 18px in every theme, as the seats are, where a theme's small
+   tag is taller. */
+.scheduler-bar .scheduler-bar__end > [data-card-opener] { min-block-size: 0; }
 .scheduler-page:not([data-board="compact"]) .scheduler-bar [data-card-opener] { border-radius: 0; }
 /* On a full board the last mark at a row's end runs to the edge of the day
    it stands in, as the seats do, and the bar's 8px is inside it, so its
    fill reaches the edge and its words end on the bar's padding, the line
    the other rows' words end on. Its press stops at the edge too. Its
    words have 3.5ch, room for an age of two figures and its letter, "59m"
-   or "20h", so the alert's and Updates' glyphs stay one over the other. */
+   or "20h", and a glyph alone keeps the same room, so the alert's, the
+   close-out's and Updates' glyphs stay one over the other. */
 .scheduler-page:not([data-board="compact"]) .scheduler-bar__row > .scheduler-bar__end { margin-inline-end: calc(-1 * var(--scheduler-bar-pad-inline)); }
 .scheduler-page:not([data-board="compact"]) .scheduler-bar__end > [data-card-opener]:last-child { padding-inline-end: var(--scheduler-bar-pad-inline); }
 .scheduler-page:not([data-board="compact"]) .scheduler-bar__end > [data-card-opener]:last-child::after { inset-inline-end: 0; }
-.scheduler-page:not([data-board="compact"]) .scheduler-bar__end > [data-card-opener]:last-child:has(> .scheduler-bar__tag-word:not(:empty)) {
+/* Its focus ring inside it, as a seat's is, so the ring stops at the edge. */
+.scheduler-page:not([data-board="compact"]) .scheduler-bar [data-card-opener]:focus-visible { outline-offset: -2px; }
+.scheduler-page:not([data-board="compact"]) .scheduler-bar__end > [data-card-opener]:last-child {
   min-inline-size: round(up, calc(var(--scheduler-pill-glyph-pad) + var(--scheduler-bar-pad-inline) + var(--scheduler-mark-glyph) + var(--rux-spacing-02) + 3.5ch), 1px);
 }
 .scheduler-bar [data-card-opener]:has(> .scheduler-bar__tag-word:not(:empty)) {
@@ -1816,7 +1822,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   inset-inline: calc(-1 * var(--rux-spacing-02));
 }
 .scheduler-bar > :is(.scheduler-bar__dest, .scheduler-bar__times, .scheduler-bar__drivers),
-.scheduler-bar__drivers > :is(.scheduler-bar__crew, .scheduler-road__who) { overflow: clip; overflow-clip-margin: var(--rux-spacing-03); }
+.scheduler-bar__drivers > .scheduler-bar__crew { overflow: clip; overflow-clip-margin: var(--rux-spacing-03); }
 :is(.scheduler-bar__alert, .scheduler-bar__close) > svg { flex: none; inline-size: 16px; block-size: 16px; }
 .scheduler-bar__alert--error > svg,
 .scheduler-bar__cancelled > svg { color: var(--rux-status-red); }
@@ -1915,56 +1921,10 @@ button.scheduler-row-head__num:focus { outline: none; }
   .scheduler-bar__open-ring rect { animation: none; }
 }
 
-/* The selected trip's shortcuts: a row of square slots floating clear of the
-   trip, so a selected trip loses none of its writing. data.js places it inside
-   the board's scroll pane and writes `--scheduler-open-top` and
-   `--scheduler-open-start` in that pane's coordinates, beside the trip's
-   first day, or above or below the trip where neither side has room;
-   `--scheduler-open-tip` keeps the arrow pointing at the trip, along the
-   card's top or bottom edge or down its side.
-   Over the sticky bus column and the day header, because it is placed against
-   the trip rather than laid out with it. */
-.scheduler-bar-shortcuts {
-  position: absolute;
-  z-index: 6;
-  inset-block-start: var(--scheduler-open-top, 0px);
-  inset-inline-start: var(--scheduler-open-start, 0px);
-  display: flex;
-  /* The band the day header and the roster's heading are, so the shortcuts
-     read as part of the board rather than a tooltip laid over it. */
-  background: var(--scheduler-band-surface);
-  box-shadow: 0 2px 6px var(--rux-shadow);
-  /* Rounded like the theme's surfaces, and square where it has none. The
-     arrow stays at least 8px from either end, clear of the curve. A theme
-     that holds the slots off the edge says by how much. */
-  border-radius: var(--frame-radius-surface, 0);
-  padding: var(--scheduler-shortcut-pad, 0);
-}
-/* The row's display rule beats the browser's own `[hidden]`. */
+/* The selected trip's card on a phone, the half sheet below; on a wider
+   board it is the trip's tip, trip-tips.js's `CONTAINER`, and takes none of
+   these rules. Its display rule beats the browser's own `[hidden]`. */
 .scheduler-bar-shortcuts[hidden] { display: none; }
-/* Its trip is scrolled out of sight; data.js sets this. */
-.scheduler-bar-shortcuts[data-out] { visibility: hidden; }
-/* The arrow, in the bar's own fill, on whichever side the trip is. */
-.scheduler-bar-shortcuts::after {
-  content: '';
-  position: absolute;
-  inset-inline-start: var(--scheduler-open-tip, var(--rux-spacing-05));
-  inline-size: 0;
-  block-size: 0;
-  border-inline: 6px solid transparent;
-}
-.scheduler-bar-shortcuts[data-side="above"]::after { inset-block-start: 100%; border-block-start: 6px solid var(--scheduler-band-surface); }
-.scheduler-bar-shortcuts[data-side="below"]::after { inset-block-end: 100%; border-block-end: 6px solid var(--scheduler-band-surface); }
-/* Beside the trip the arrow stands on the card's near side, at the first
-   day's middle. */
-.scheduler-bar-shortcuts:is([data-side="right"], [data-side="left"])::after {
-  inset-inline-start: auto;
-  inset-block-start: calc(var(--scheduler-open-tip, 50%) - 6px);
-  border-inline: 0;
-  border-block: 6px solid transparent;
-}
-.scheduler-bar-shortcuts[data-side="right"]::after { inset-inline-end: 100%; border-inline-end: 6px solid var(--scheduler-band-surface); }
-.scheduler-bar-shortcuts[data-side="left"]::after { inset-inline-start: 100%; border-inline-start: 6px solid var(--scheduler-band-surface); }
 .scheduler-bar-shortcut {
   display: flex;
   align-items: center;
@@ -1987,109 +1947,6 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-bar-shortcut[aria-disabled="true"] { cursor: default; }
 .scheduler-bar-shortcut[aria-disabled="true"]:hover { background: transparent; }
 
-/* THE CARD: the selected trip's warnings, who is driving it and its
-   updates, so only ever one thing floats over the week. Only the selected
-   trip has one, because a card on hover covered the trips below it. Docked
-   on a phone it sits under the shortcut slots. Its ink is the surface's own,
-   so the same rules read on the floating band and on the docked sheet. */
-.scheduler-bar-shortcuts[data-card] {
-  flex-wrap: wrap;
-  inline-size: min(20rem, calc(100vw - 2 * var(--rux-spacing-05)));
-  --card-ink: var(--rux-text-primary);
-  --card-surface: var(--scheduler-band-surface);
-  --card-icon: var(--rux-icon-primary);
-  --card-hover: var(--rux-layer-accent-hover-01);
-  --card-rule: color-mix(in srgb, var(--card-ink) 35%, transparent);
-  --card-focus: var(--rux-focus);
-  --card-error: var(--rux-support-error);
-  --card-warning: var(--rux-support-warning);
-  transform-origin: var(--scheduler-open-tip, 2rem) 100%;
-}
-.scheduler-bar-shortcuts[data-card][data-side="below"] { transform-origin: var(--scheduler-open-tip, 2rem) 0; }
-.scheduler-bar-shortcuts[data-card][data-side="right"] { transform-origin: 0 var(--scheduler-open-tip, 50%); --card-rise: 0px; }
-.scheduler-bar-shortcuts[data-card][data-side="left"] { transform-origin: 100% var(--scheduler-open-tip, 50%); --card-rise: 0px; }
-/* Floating, it is fixed to the window rather than laid out in the pane, so a
-   card below the last bus is not cut by the pane's edge. No ancestor of the
-   track makes a containing block, as the docked sheet relies on too. Over the
-   week's sticky bands and under the trip panel. It is a raised card a step
-   lighter than the board inside a hairline, so it stands off the week on a
-   dark theme, where a shadow does not show, as well as on a light one.
-   EVERY CARD IS ONE SIZE FOR ITS PLACE, 33rem tall and as wide as the two
-   days it stands over, 16rem to 20rem, a trip's card or an out trip's two
-   tabs, full or nearly empty, so changing tab moves no edge.
-   data.js shortens it to the board's room on a short screen. What does not
-   fit scrolls inside it: the updates list on a trip's card, the panel under
-   the tabs on an out trip's. A trip with no card leaves it empty, and an empty
-   one is not drawn. */
-.scheduler-bar-shortcuts[data-card]:not([data-docked]) {
-  position: fixed;
-  z-index: 996;
-  box-sizing: border-box;
-  inline-size: min(var(--scheduler-card-w, 20rem), calc(100vw - 2 * var(--rux-spacing-05)));
-  block-size: var(--scheduler-card-h, 33rem);
-  max-block-size: var(--scheduler-card-max, none);
-  flex-direction: column;
-  flex-wrap: nowrap;
-  --card-surface: var(--rux-layer-02);
-  --card-hover: var(--rux-layer-hover-02);
-  --card-rule: var(--rux-border-subtle-02);
-  --card-edge: var(--rux-border-subtle-02);
-  background: var(--card-surface);
-  /* The selected trip's own lift, so the card stands as high as the trip. */
-  box-shadow: 0 0 0 1px var(--card-edge), var(--scheduler-lift);
-}
-.scheduler-bar-shortcuts[data-card]:not([data-docked]) > .scheduler-card { flex: 1 1 auto; min-block-size: 0; }
-.scheduler-bar-shortcuts[data-card]:not([data-docked]) .scheduler-card {
-  display: flex;
-  flex-direction: column;
-}
-.scheduler-bar-shortcuts[data-card]:not([data-docked]) .scheduler-card > * { flex: none; }
-.scheduler-bar-shortcuts[data-card]:not([data-docked]) .scheduler-card > .scheduler-card__updates { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; }
-.scheduler-bar-shortcuts[data-card]:not([data-docked]) .scheduler-card__update-list { flex: 0 1 auto; min-block-size: 0; max-block-size: none; overflow-y: auto; }
-/* THE CARD'S ARROW is a 14px square of the card's surface turned 45deg and
-   centred on the edge facing the trip, so it stands about 10px out and its
-   point comes to within a few pixels of the trip. It is ruled with the card's
-   hairline on its two outer sides, so the edge runs out along the arrow and
-   back. Behind the card's content and over its hairline, so the edge opens
-   where the arrow joins it. The point is the arrow's middle, which data.js
-   writes as `--scheduler-open-tip`: along the side beside the trip, and for
-   a card above or below, 6px in from the left edge it gives. */
-.scheduler-bar-shortcuts[data-card]:not([data-docked])::after {
-  z-index: -1;
-  box-sizing: border-box;
-  inline-size: 14px;
-  block-size: 14px;
-  inset: auto;
-  border: 0 solid var(--card-edge);
-  background: var(--card-surface);
-  transform: rotate(45deg);
-}
-.scheduler-bar-shortcuts[data-card]:not([data-docked]):is([data-side="right"], [data-side="left"])::after {
-  inset-block-start: calc(var(--scheduler-open-tip, 50%) - 7px);
-}
-.scheduler-bar-shortcuts[data-card]:not([data-docked])[data-side="right"]::after {
-  inset-inline-start: -7px;
-  border-inline-start-width: 1px;
-  border-block-end-width: 1px;
-}
-.scheduler-bar-shortcuts[data-card]:not([data-docked])[data-side="left"]::after {
-  inset-inline-start: calc(100% - 7px);
-  border-inline-end-width: 1px;
-  border-block-start-width: 1px;
-}
-.scheduler-bar-shortcuts[data-card]:not([data-docked]):is([data-side="above"], [data-side="below"])::after {
-  inset-inline-start: calc(var(--scheduler-open-tip, var(--rux-spacing-05)) - 1px);
-}
-.scheduler-bar-shortcuts[data-card]:not([data-docked])[data-side="above"]::after {
-  inset-block-start: calc(100% - 7px);
-  border-inline-end-width: 1px;
-  border-block-end-width: 1px;
-}
-.scheduler-bar-shortcuts[data-card]:not([data-docked])[data-side="below"]::after {
-  inset-block-start: -7px;
-  border-inline-start-width: 1px;
-  border-block-start-width: 1px;
-}
 /* A TIP IN CARBON'S HIGH-CONTRAST TOGGLETIP, a bus number's or one of the
    trip's, trip-tips.js's `CONTAINER` laid over the icon pressed, which
    overrides.css places, keeps Carbon's body: its 14px type, its 16px inset,
@@ -2196,18 +2053,19 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-tip__acts > [data-edit-act="ask-delete"] { margin-inline-end: auto; }
 .scheduler-tip__ask { margin-inline-end: auto; white-space: nowrap; }
 .scheduler-tip__acts > .rux--btn { flex: none; inline-size: auto; min-inline-size: 0; max-inline-size: none; padding-inline: var(--rux-spacing-05); }
+/* THE CARD on the phone's sheet: the selected trip's warnings, who is
+   driving it and its updates, its ink the surface's own. */
 .scheduler-bar-shortcuts[data-card][data-docked] {
   inline-size: auto;
   --card-ink: var(--rux-text-primary);
   --card-surface: var(--rux-layer-02);
   --card-icon: var(--rux-icon-primary);
   --card-hover: var(--rux-layer-hover-02);
+  --card-rule: color-mix(in srgb, var(--card-ink) 35%, transparent);
   --card-focus: var(--rux-focus);
   --card-error: var(--rux-support-error);
   --card-warning: var(--rux-support-warning);
 }
-/* The floating card's first row draws no rule over itself. */
-.scheduler-bar-shortcuts[data-card]:not([data-docked]) .scheduler-card > :first-child { border-block-start: 0; }
 .scheduler-bar-shortcuts:empty { display: none; }
 .scheduler-card {
   flex: 1 0 100%;
@@ -2372,8 +2230,6 @@ button.scheduler-row-head__num:focus { outline: none; }
    edge is the one 16px all round. A theme that already holds the card 12px
    from its edge gives the 4px more in theme.css. */
 .scheduler-card.scheduler-card--live { display: flex; flex-direction: column; gap: var(--rux-spacing-03); margin: 0; padding: var(--rux-spacing-05) var(--rux-spacing-05) 0; }
-/* Floating, the live card scrolls itself, its foot the same 16px. */
-.scheduler-bar-shortcuts[data-card]:not([data-docked]) > .scheduler-card.scheduler-card--live { overflow-y: auto; padding-block-end: var(--rux-spacing-05); }
 .scheduler-card--live > .scheduler-card__live-tile { flex: none; min-block-size: 0; min-inline-size: 0; margin: 0; padding: var(--rux-spacing-05); }
 .scheduler-card.scheduler-card--live > .scheduler-card__live-tile > .scheduler-card__title { margin-block-end: 0; }
 /* One column held to the tile, so the map's attribution, which does not
@@ -2566,30 +2422,11 @@ button.scheduler-row-head__num:focus { outline: none; }
    view while the updates scroll under it. */
 .scheduler-card__quick { flex: none; margin-block-end: var(--rux-spacing-03); }
 .scheduler-card__quick .rux--text-input { inline-size: 100%; background: var(--rux-field-02, var(--rux-field)); }
-/* Floating, more below than the card shows: the list's last 32px fade out,
-   so a row cut by the card's foot reads as going on rather than ending.
-   data.js keeps the mark only while there is more to scroll to. */
-.scheduler-bar-shortcuts[data-card]:not([data-docked]) .scheduler-card__update-list[data-below] {
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 2rem), transparent);
-}
-/* IT ARRIVES WITH CARBON'S PRODUCTIVE MOTION, as a popover does: a fade
-   with a 4px slide out of the trip's side, over fast-02, 110ms, on the
-   productive entrance curve, the card whole rather than row by row. Reduced
-   motion keeps the fade alone. The phone's sheet only fades as it moves to
-   another trip, because a sheet does not come out of a trip. */
-@keyframes scheduler-card-in {
-  from { opacity: 0; transform: translate(var(--card-rise-x, 0), var(--card-rise, 4px)); }
-  to { opacity: 1; transform: none; }
-}
+/* The phone's sheet fades as it moves to another trip, over fast-02, 110ms,
+   on the productive entrance curve, since a sheet does not come out of a
+   trip. */
 @keyframes scheduler-card-fade { from { opacity: 0; } }
-.scheduler-bar-shortcuts[data-card][data-side="below"] { --card-rise: -4px; }
-.scheduler-bar-shortcuts[data-card][data-side="right"] { --card-rise-x: -4px; }
-.scheduler-bar-shortcuts[data-card][data-side="left"] { --card-rise-x: 4px; }
-.scheduler-bar-shortcuts[data-pop] { animation: scheduler-card-in 110ms cubic-bezier(0, 0, .38, .9) both; }
-.scheduler-bar-shortcuts[data-pop][data-docked] { animation-name: scheduler-card-fade; }
-@media (prefers-reduced-motion: reduce) {
-  .scheduler-bar-shortcuts[data-pop] { animation: scheduler-card-fade 110ms cubic-bezier(0.2, 0, 0.38, 0.9) both; }
-}
+.scheduler-bar-shortcuts[data-pop] { animation: scheduler-card-fade 110ms cubic-bezier(0, 0, .38, .9) both; }
 
 /* THE ALERT, at the destination row's end: the worst alert's icon and how
    many problems the trip has, the icon alone saying the tone. It stops at
@@ -2820,28 +2657,6 @@ svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
    fact of the seat and asks nothing. */
 .scheduler-crew__seat { flex: none; opacity: var(--scheduler-quiet, .85); }
 
-/* ON THE ROAD, from Samsara: while the bus is out, road-bar.js says so in
-   the times row and the route pill. The bar wears no edge, border or light
-   of its own, so the only ring a bar has is the selected one. The words take
-   the colours the update's age is written in, which every theme sets to read
-   on its bars. How much moves is the view menu's Motion, `data-motion` on
-   the page: at full, a bar coming on the road shudders as a bus starts and
-   a red warning's tag blinks for its first minute; calm and off hold all
-   of it still. */
-/* A red warning's tag blinks its icon for the first minute the page has
-   seen it, road-bar.js's `data-alarm`, its count staying readable. */
-@keyframes scheduler-road-alarm { 0%, 45%, 100% { opacity: 1; } 55%, 90% { opacity: .25; } }
-/* A light that loops while something waits or runs is a motion Carbon has
-   no answer for: it has no duration or curve for a move that never ends,
-   so this keeps its own slow, even beat; design/docs/motion.md lists it. */
-.scheduler-bar--road[data-alarm] > .scheduler-bar__dest > .scheduler-bar__end > .scheduler-bar__alert > svg { animation: scheduler-road-alarm 1.4s linear infinite; }
-/* The alarm holds still, fully visible, when Motion is calm or off or the
-   computer asks for less motion. */
-:is([data-motion="calm"], [data-motion="off"]) .scheduler-bar--road > .scheduler-bar__dest > .scheduler-bar__end > .scheduler-bar__alert > svg { animation: none; }
-@media (prefers-reduced-motion: reduce) {
-  .scheduler-bar--road > .scheduler-bar__dest > .scheduler-bar__end > .scheduler-bar__alert > svg { animation: none; }
-}
-
 /* THE LEGEND, the view menu's What the colours mean: a bus head's level bar
    in each colour it takes. */
 .scheduler-lights { display: grid; gap: var(--rux-spacing-04); margin: 0; padding: 0; list-style: none; }
@@ -2860,60 +2675,27 @@ svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
 .scheduler-lights__swatch[data-light="warning"] { --scheduler-swatch: var(--scheduler-head-low); }
 .scheduler-lights__note { margin-block-start: var(--rux-spacing-06); color: var(--rux-text-secondary); }
 
-/* A BAR COMING ON THE ROAD starts as a bus does, once a page load at full
-   Motion. With the engine running, the bar shudders a pixel each way while
-   the starter cranks, then gives one firmer shake as the engine catches and
-   settles, and its rows come up with it; with the engine off they only fade
-   in. Reduced motion keeps the fades alone. */
-@keyframes scheduler-road-crank {
-  0%, 100% { transform: none; }
-  6%, 18%, 30%, 42%, 54% { transform: translate(1px, 0); }
-  12%, 24%, 36%, 48% { transform: translate(-1px, 1px); }
-  62% { transform: translate(-2px, 0); }
-  70% { transform: translate(2px, -1px); }
-  78% { transform: translate(-1px, 0); }
-  86% { transform: translate(1px, 0); }
-}
-@keyframes scheduler-road-gauges { 0%, 55% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes scheduler-road-lit { from { opacity: 0; } }
-/* A shake is a motion Carbon has no answer for: its steps are the keyframes'
-   own, played at a steady rate over Carbon's slow-02, and the times come up
-   behind it on the productive entrance curve. */
-.scheduler-bar.scheduler-bar--starting { animation: scheduler-road-crank 700ms linear; }
-.scheduler-bar--starting > .scheduler-bar__times > .scheduler-road__times { animation: scheduler-road-gauges 700ms cubic-bezier(0, 0, 0.38, 0.9); }
-.scheduler-bar--lit > .scheduler-bar__times > .scheduler-road__times { animation: scheduler-road-lit 400ms cubic-bezier(0, 0, 0.38, 0.9); }
-:is([data-motion="calm"], [data-motion="off"]) .scheduler-bar.scheduler-bar--starting { animation: none; }
-@media (prefers-reduced-motion: reduce) {
-  .scheduler-bar.scheduler-bar--starting { animation: none; }
-  .scheduler-bar--starting > .scheduler-bar__times > .scheduler-road__times { animation: scheduler-road-lit 400ms cubic-bezier(0, 0, 0.38, 0.9); }
-}
-/* A LIVE BAR, road-bar.js's: the rows of any bar, with its own times in
-   the planned times' place and the drivers row as seats. */
 /* ON A BAR LONGER THAN A DAY the rows keep to the width a one-day bar gives
    them: one day of this bar, worked out as the bar's own width is, less the
    gap and the two default paddings, with the marks at the destination row's
    end, every row cut short with an ellipsis as a one-day bar's is. So every
-   bar's writing is one size. A live bar's stands in today's
-   column, `--scheduler-today` days in, which road-bar.js sets while the bus
-   is out. A trip whose first day is out of view keeps them at the days'
-   left edge, by the lead rule under the grid's. */
+   bar's writing is one size. A trip whose first day is out of view keeps
+   them at the days' left edge, by the lead rule under the grid's. */
 .scheduler-bar {
   --scheduler-live-day: calc((100% + 2 * var(--scheduler-bar-pad-inline) + var(--scheduler-gap) + var(--scheduler-gap-clear)
     + var(--scheduler-cut-start, 0px) + var(--scheduler-cut-end, 0px)) / var(--scheduler-span));
 }
 .scheduler-bar > .scheduler-bar__row {
-  max-inline-size: calc(var(--scheduler-live-day) - var(--scheduler-gap) - var(--scheduler-gap-clear) - 2 * var(--scheduler-bar-pad-inline));
+  /* Rounded down to a whole pixel, so a row's end, and the mark that runs
+     past it to the day's edge, stand on one where a day is not a whole
+     pixel wide. */
+  max-inline-size: round(down, calc(var(--scheduler-live-day) - var(--scheduler-gap) - var(--scheduler-gap-clear) - 2 * var(--scheduler-bar-pad-inline)), 1px);
 }
-/* Rounded to a whole pixel, so a row that starts on a later day, and a
-   seat's fill there, stand on one where a day is not a whole pixel wide. */
-.scheduler-bar--road { --scheduler-row-start: max(0px, round(calc(var(--scheduler-today, 0) * var(--scheduler-live-day) - var(--scheduler-cut-start, 0px)), 1px)); }
-.scheduler-bar--road > .scheduler-bar__row { margin-inline-start: var(--scheduler-row-start); }
 /* THE TIMES, the second row, out and back, "5:56a – 7:19p": Carbon's
    label-01, 12px at its regular weight, so the destination is the bar's one
    bold word, the figures of one width so they line up down the board, never
-   cut short. A live bar's, road-bar.js's, stand in the planned times' place
-   while the bus is out. */
-:is(.scheduler-bar__at, .scheduler-road__times) {
+   cut short. */
+.scheduler-bar__at {
   flex: none;
   display: inline-flex;
   align-items: baseline;
@@ -2926,9 +2708,8 @@ svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
 /* Their words' width rounded up to a whole pixel, so the mark after them
    starts on a whole pixel. */
 @supports (inline-size: calc-size(max-content, round(up, size, 1px))) {
-  :is(.scheduler-bar__at, .scheduler-road__times) { inline-size: calc-size(max-content, round(up, size, 1px)); }
+  .scheduler-bar__at { inline-size: calc-size(max-content, round(up, size, 1px)); }
 }
-.scheduler-bar__times:has(> .scheduler-road__times) > .scheduler-bar__at { display: none; }
 /* THE DRIVERS have the last line to themselves, the crew its whole width. */
 .scheduler-bar__drivers > .scheduler-bar__crew { flex: 1 1 0; min-inline-size: 0; }
 /* EVERY SEAT IS A BUTTON on a full board, as the bar's marks are, and
@@ -2985,59 +2766,45 @@ svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
    stand in, the bar's right edge on a one-day bar, and a fill reaches the
    sides. The first seat's start is the bar's padding, so its icon stands
    under the times; every other side is the pill's, which on the narrowest
-   day lets two seats and the count fit. A driver at the wheel the bar does
-   not name is no button, so a row it starts keeps its padding before it.
-   A phone's board has no seat buttons, so its row stays the line it was. */
+   day lets two seats and the count fit. A phone's board has no seat buttons, so its row stays the line it was. */
 .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers:has([data-menu-opener]) {
-  margin-inline: calc(var(--scheduler-row-start, 0px) - var(--scheduler-pad-start)) calc(-1 * var(--scheduler-pad-end));
+  margin-inline: calc(-1 * var(--scheduler-pad-start)) calc(-1 * var(--scheduler-pad-end));
   /* Rounded down to a whole pixel, so the last seat's fill ends on one. */
   max-inline-size: round(down, calc(var(--scheduler-live-day) - var(--scheduler-gap) - var(--scheduler-gap-clear) - var(--scheduler-bar-pad-inline) + var(--scheduler-pad-start)), 1px);
 }
-.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers:has([data-menu-opener]):has(> .scheduler-road__who) { padding-inline-start: var(--scheduler-pad-start); }
-.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers:has([data-menu-opener]):not(:has(> .scheduler-road__who)) > .scheduler-bar__crew { margin-inline-start: 0; }
+.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers:has([data-menu-opener]) > .scheduler-bar__crew { margin-inline-start: 0; }
 .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew:has(> [data-menu-opener]) { align-self: stretch; align-items: stretch; }
 .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener] {
   block-size: auto;
   padding-block: 0;
   border-radius: 0;
 }
-/* The count, and a driver at the wheel the bar does not name before the
-   seats, are their words' width rounded up to a whole pixel, as a name is,
-   so the seats after them start on one. */
+/* The count is its words' width rounded up to a whole pixel, as a name
+   is, so its edge stands on one. */
 @supports (inline-size: calc-size(max-content, round(up, size, 1px))) {
-  .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > .scheduler-bar__more[data-menu-opener],
-  .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers:has([data-menu-opener]) > .scheduler-road__who { inline-size: calc-size(max-content, round(up, size, 1px)); }
+  .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > .scheduler-bar__more[data-menu-opener] { inline-size: calc-size(max-content, round(up, size, 1px)); }
 }
-/* The last seat that shows takes what the row has left: the second, unless
-   the wheel put it first, or the only one. */
-.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener]:is(
-  :nth-child(2 of .scheduler-crew):not(.scheduler-crew--wheel),
-  :only-child,
-  :first-child:has(+ .scheduler-crew--wheel:nth-child(2 of .scheduler-crew))) {
+/* The last seat that shows takes what the row has left: the second, or
+   the only one. */
+.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener]:is(:nth-child(2 of .scheduler-crew), :only-child) {
   flex-grow: 1;
 }
 /* The other seat's name is cut at half the row, rounded down to a whole
    pixel, so where two names do not fit the edge between them still stands
    on one and each has half; only on a day too narrow for that and the
    count does it give way further. */
-.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener]:not(.scheduler-bar__more, :nth-child(2 of .scheduler-crew):not(.scheduler-crew--wheel), :only-child, :first-child:has(+ .scheduler-crew--wheel:nth-child(2 of .scheduler-crew))) {
+.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener]:not(.scheduler-bar__more, :nth-child(2 of .scheduler-crew), :only-child) {
   max-inline-size: round(down, 50%, 1px);
 }
-/* The first seat is the one at the wheel, which stands first, or else the
-   first of the two that show. */
-.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers:not(:has(> .scheduler-road__who)) > .scheduler-bar__crew > [data-menu-opener]:is(
-  .scheduler-crew--wheel:nth-child(-n + 2 of .scheduler-crew),
-  :first-child:not(:has(~ .scheduler-crew--wheel:nth-child(-n + 2 of .scheduler-crew)))) {
+/* The first seat starts on the bar's padding. */
+.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener]:first-child {
   --scheduler-seat-start: var(--scheduler-pad-start);
 }
 /* What ends the row, the count or else the last seat that shows, has the
    bar's 8px after its words, so the row's words end on the bar's padding
    as they start on it, and as the marks' over it do. */
 .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener]:is(
-  .scheduler-bar__more, :not(:has(~ .scheduler-bar__more)):is(
-    :nth-child(2 of .scheduler-crew):not(.scheduler-crew--wheel),
-    :only-child,
-    :first-child:has(+ .scheduler-crew--wheel:nth-child(2 of .scheduler-crew)))) {
+  .scheduler-bar__more, :not(:has(~ .scheduler-bar__more)):is(:nth-child(2 of .scheduler-crew), :only-child)) {
   --scheduler-seat-end: var(--scheduler-bar-pad-inline);
 }
 /* Carbon's 2px focus ring, inside the seat, clear of the bar's edges. */
@@ -3050,16 +2817,6 @@ svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
 .scheduler-page[data-board="compact"] .scheduler-bar__drivers > .scheduler-bar__crew { max-inline-size: max-content; }
 /* A time and its next-day mark keep together, never cut. */
 .scheduler-bar__when { flex: none; overflow: visible; }
-/* Running late back: the expected return, or the time past the plan, amber,
-   its a or p at full strength, since amber on a trip's colour has no room
-   to lose. */
-.scheduler-road__when--late { color: var(--scheduler-age-week); }
-.scheduler-road__when--late > .scheduler-bar__ampm { opacity: 1; }
-.scheduler-road__say { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: var(--rux-label-01-font-weight); }
-/* The bar's one quiet step, which holds 4.5 to 1 on every colour. */
-.scheduler-road__say--quiet { opacity: var(--scheduler-quiet, .85); }
-/* The driver at the wheel stands first in their row. */
-.scheduler-crew--wheel { order: -1; }
 /* A driver's name is its words' width rounded up to a whole pixel, still
    giving way where the row is short, so the mark and the next driver after
    it start on whole pixels. */
@@ -3127,21 +2884,6 @@ svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
 .scheduler-crew__duty[data-tone="warning"] { color: var(--scheduler-mark-warning); }
 .scheduler-crew__duty[data-tone="rest"] { color: var(--scheduler-mark-rest); }
 .scheduler-crew__duty[data-tone="neutral"] { color: var(--rux-status-gray); }
-/* A driver Samsara has in another bus: the red stop sign, the name in red
-   and the bus after it. */
-.scheduler-crew__duty--away { color: var(--scheduler-mark-error); }
-.scheduler-crew--away > .scheduler-crew__name,
-.scheduler-crew__away { color: var(--scheduler-age-old); font-weight: var(--rux-heading-compact-01-font-weight); }
-.scheduler-crew__away { flex: none; }
-/* A co-driver in another of the buses they ride: that bus in the row's ink. */
-.scheduler-crew--riding > .scheduler-crew__away { color: inherit; font-weight: inherit; }
-/* A driver at the wheel the bar does not name, a seat in the drivers row,
-   first as the one at the wheel always is. Beside it the bar's own drivers
-   take an equal share each, so neither name is cut for the other's room. */
-.scheduler-bar__drivers > .scheduler-road__who { flex: 1 1 0; min-inline-size: 0; display: flex; align-items: center; gap: var(--rux-spacing-02); }
-.scheduler-bar__drivers:has(> .scheduler-road__who) > .scheduler-bar__crew { flex: 1 1 0; }
-.scheduler-bar__drivers:has(> .scheduler-road__who) > .scheduler-bar__crew:has(> .scheduler-crew:nth-child(2)) { flex-grow: 2; }
-
 /* The bar menu's Call or text carries the card's Needs bell, in its warning
    colour, while a driver on the bus is to be told of a change; its Open trip,
    Invoice, Itinerary and Email carry a note beside the word, such as the
@@ -5042,8 +4784,6 @@ svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
   transform: translateY(100%);
   transition-timing-function: cubic-bezier(0.2, 0, 1, 0.9);
 }
-/* No arrow: from the bottom edge it points at nothing. */
-.scheduler-bar-shortcuts[data-docked]::after { content: none; }
 @media (prefers-reduced-motion: reduce) {
   .scheduler-bar-shortcuts[data-docked] { transition: none; }
 }
@@ -7862,7 +7602,6 @@ tbody > .scheduler-documents-group > th { padding: 0; }
   z-index: auto;
   align-self: flex-start;
 }
-.scheduler-bar-shortcuts.scheduler-components__tip[data-card]:not([data-docked]) { block-size: auto; max-block-size: 33rem; }
 .scheduler-bar-shortcuts.scheduler-components__tip[data-card][data-docked] {
   inline-size: min(100%, 24rem);
   block-size: 44rem;
@@ -7885,9 +7624,6 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 .scheduler-card__go { flex: none; margin-inline-start: auto; padding-inline-start: var(--rux-spacing-04); color: var(--rux-text-secondary); font-size: var(--rux-label-01-font-size); line-height: var(--rux-body-compact-01-line-height); }
 .scheduler-card__asks-when + .scheduler-card__go { margin-inline-start: 0; }
 
-/* The live card scrolls inside the floating card, sideways never. */
-.scheduler-bar-shortcuts[data-card]:not([data-docked]) .scheduler-card { overflow-x: hidden; }
-.scheduler-bar-shortcuts[data-card]:not([data-docked]) .scheduler-card:not(:has(> .scheduler-card__updates)) { overflow-y: auto; }
 
 .scheduler-card__rest-progress { position: relative; display: grid; gap: var(--rux-spacing-03); padding-block-end: var(--rux-spacing-03); }
 .scheduler-card__rest-progress > .scheduler-crew__rest { position: relative; inset: auto; inline-size: 100%; block-size: 4px; grid-row: 2; }

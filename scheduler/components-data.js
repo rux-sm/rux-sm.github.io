@@ -8,20 +8,17 @@
 
    `build()` makes them afresh and hands back `{ busesById, driversById,
    partnersById, statuses, sections }`. A section is `{ id, title, intro, samples }`, and a
-   sample `{ name, note, days, rows, replay, wide, lines }`, where each row
+   sample `{ name, note, days, rows, replay, wide }`, where each row
    is `{ head, bars }` and each bar `{ trip, leg, slot, start, span, fromPrev, toNext,
    state, live, marks }`: `state` the classes and attributes the board puts on a bar
-   as it is used, `live` a bus out on its trip, `{ bus, look, before }`,
-   `look` what live-trip.js reads and `before` the answer before this one,
-   and `marks` a bar drawn with every seat glyph, `seats`, every alert
+   as it is used, `live` a bus out on its trip, `{ bus, look }`, `look`
+   what live-trip.js reads of it, and `marks` a bar drawn with every seat glyph, `seats`, every alert
    mark, `alerts`, or every tag, `tags`, in place of its words, or with
-   lines of parts taken from other bars, each `{ of, take, said }`. A
-   sample's `lines` is how many lines its bars stand where it lays more
-   than the board's.
+   lines of parts taken from other bars, each `{ of, take, said }`.
    A sample with `replay` plays once as drawn, and again from scratch on its
    button. A `wide` sample takes the page's whole width rather than a
    column of it. A sample with `tip` is one bar and what a press on it opens,
-   `{ kind, section, editor }`: `kind` route, driver, partner, live, card or sheet,
+   `{ kind, section, editor }`: `kind` route, driver, partner, card or sheet,
    `section` the card's part, and `editor` the updates as open, as
    trip-tips.js reads them.
    ========================================================================== */
@@ -399,53 +396,29 @@
         bus, next: o.next ?? toStop(), named: (o.crew ?? [['d1']]).map(c => c[0]), now, yard, yardOut: out,
         others: o.others ?? [], buses: o.buses ?? new Map(), numberOf: id => busesById.get(id)?.number ?? null, drives: o.drives ?? [], day: o.day ?? 0,
       };
-      return bar(t, { span: o.span ?? 2, live: { bus, look, before: o.before ? samsara({ bus_id: busId, ...o.bus, ...o.before }) : null } });
+      return bar(t, { span: o.span ?? 2, live: { bus, look } });
     }
     const one = (name, note, b, more = {}) => ({ name, note, days: 3, rows: [row('101', b)], ...more });
-    /* The live bars a road sample and the note and time marks both draw,
-       each call its own trip and bus, so each starts as a bus does. */
-    const lateBack = () => live('Harbor Tours', { span: 1, back: now + 20 * MIN,
-      next: (() => { const stops = liveStops(); return { stops, where: { reached: 1, at: false, next: 2 }, stop: stops[2], at: false, arrival: now + 65 * MIN, late: 0 }; })() });
-    const pastReturn = () => live('Mesa Robotics Club', { span: 1, yardOut: now - 9 * HOUR, back: now - 45 * MIN });
-    const noSignal = () => live('Mesa Robotics Club', { bus: { engine: null, mph: null, heading: null, fuel: null, seen: new Date(now - 25 * MIN).toISOString(), drivers: [] } });
     const road = {
       id: 'road', title: 'Out on the road',
-      intro: 'While its vehicle is out, a bar lights from Samsara with its times, its warnings and each driver\'s duty; Motion above sets how much it moves.',
+      intro: 'While its vehicle is out, a bar is drawn as any bar is, and each driver\'s seat says what Samsara has them doing.',
       samples: [
-        one('At highway speed', 'A green bar lit for every 16 mph.', live('Lakeview High School')),
-        one('One day wide', 'The narrowest a bar gets: the rows are laid out for it.', live('Northside Band', { span: 1 })),
-        one('Two drivers', 'Both by name, the one at the wheel first.', live('Riverbend Seniors', {
+        one('At the wheel', 'The driver at the wheel, the steering wheel.', live('Lakeview High School')),
+        one('Two drivers', 'Each by their duty: at the wheel and in the sleeper.', live('Riverbend Seniors', {
           span: 1, crew: [['d2', 'driver', 'confirmed'], ['d3', 'co-driver', 'confirmed']],
-          bus: { drivers: [driver('d2', { left_ms: 48 * MIN }), driver('d3', { duty: 'sleeper', wheel: false, left_ms: 9 * HOUR, rest_since: new Date(now - 3 * HOUR - 15 * MIN).toISOString() })] },
-          next: toStop({ arrival: now + 2 * HOUR + 22 * MIN }) })),
-        one('Late back to the yard', 'When it is now expected back, in amber, in place of the planned return.', lateBack()),
-        one('Past its return', 'Still out after the planned return, its time in amber.', pastReturn()),
-        one('On its second day', 'A longer trip stands its rows in today\'s column while out.', live('Coastal Youth Choir', { span: 3, day: 1 })),
-        one('At a crawl', 'No bar lit yet.', live('Northside Band', { bus: { mph: 6, place: 'Downtown San Antonio' } })),
-        one('Idling', 'The engine running and the vehicle still.', live('Coastal Youth Choir', { bus: { engine: 'idle', mph: 0, engine_at: new Date(now - 16 * MIN).toISOString() }, next: atStop() })),
-        one('Resting', 'Neither driver at the wheel.', live('Riverbend Seniors', {
+          bus: { drivers: [driver('d2', { left_ms: 48 * MIN }), driver('d3', { duty: 'sleeper', wheel: false, left_ms: 9 * HOUR, rest_since: new Date(now - 3 * HOUR - 15 * MIN).toISOString() })] } })),
+        one('Resting', 'Neither driver at the wheel: one in the sleeper, one on duty.', live('Riverbend Seniors', {
           bus: { engine: 'idle', mph: 0, engine_at: new Date(now - 40 * MIN).toISOString(), drivers: [driver('d1', { duty: 'sleeper', wheel: false, left_ms: 2 * HOUR }), driver('d2', { duty: 'on', wheel: false })] },
           crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'confirmed']], next: atStop() })),
-        one('Engine off', 'The engine off and its driver off duty.', live('Harbor Tours', { bus: { engine: 'off', mph: 0, engine_at: new Date(now - 70 * MIN).toISOString(), drivers: [driver('d1', { duty: 'off', wheel: false })] }, next: atStop() })),
-        one('No signal', 'No signal in place of the times, and the drivers unknown.', noSignal()),
-        one('Starting', 'The bar shudders while its engine cranks, once a page load.', live('Lakeview High School'), { replay: true }),
-        one('Not rolling', 'Red, the engine still off at the yard near yard-out, its badge blinking its first minute.', live('Northside Band', {
-          yardOut: now + 5 * MIN, bus: { engine: 'off', mph: 0, engine_at: new Date(now - 70 * MIN).toISOString(), lat: yard[0], lng: yard[1], drivers: [] },
-          next: { stops: liveStops(), where: { reached: -1, at: false, next: 0 }, stop: liveStops()[0], at: false, arrival: null, late: 0 } }), { replay: true }),
-        one('Wrong vehicle', 'Red, a driver logged into another vehicle, named in the crew with it.', live('Coastal Youth Choir', {
+        one('Off duty', 'The engine off and its driver off duty.', live('Harbor Tours', { bus: { engine: 'off', mph: 0, engine_at: new Date(now - 70 * MIN).toISOString(), drivers: [driver('d1', { duty: 'off', wheel: false })] }, next: atStop() })),
+        one('Signed out', 'Samsara has no driver in the vehicle, the question mark.', live('Mesa Robotics Club', { bus: { drivers: [] } })),
+        one('Wrong vehicle', 'A driver logged into another vehicle, the person with a yellow !.', live('Coastal Youth Choir', {
           crew: [['d2', 'driver', 'confirmed']], bus: { drivers: [] }, others: [{ bus_id: 'b119', drivers: [driver('d2')] }] })),
-        one('Co-driver in another vehicle they ride', 'A co-driver in another of the trip\'s vehicles, named in the row\'s ink with no warning.', live('Coastal Youth Choir', {
+        one('Co-driver in another vehicle they ride', 'A co-driver in another of the trip\'s vehicles, the filled person.', live('Coastal Youth Choir', {
           crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'confirmed']], bus: { drivers: [driver('d1')] },
           others: [{ bus_id: 'b119', drivers: [driver('d2', { wheel: false, duty: 'on' })] }], buses: new Map([['d2', ['b119']]]) })),
-        one('Late to spot', 'Amber, the vehicle reaching the pickup after its spot.', live('Riverbend Seniors', {
-          next: (() => { const stops = liveStops(); stops[0].due = now + 6 * MIN; return { stops, where: { reached: -1, at: false, next: 0 }, stop: stops[0], at: false, arrival: now + 25 * MIN, late: 19 }; })() })),
-        one('Short on hours', 'Amber, the hours left short of the drive before the next rest.', live('Harbor Tours', {
-          crew: [['d3', 'driver', 'confirmed']], bus: { drivers: [driver('d3', { left_ms: 50 * MIN })] }, drives: [{}, { min: 270 }, { min: 300 }] })),
-        one('Low fuel', 'Under a quarter of a tank, the tank amber.', live('Northside Band', { bus: { fuel: 18 } })),
-        one('Stop lamp', 'Red, the engine\'s stop lamp on.', live('Riverbend Seniors', { bus: { fault: 'stop', faults: ['Coolant temperature high'], mph: 0, engine: 'idle' }, next: atStop() }), { replay: true }),
         one('In the vehicle, not yet confirmed', 'Samsara has the driver in the vehicle, and the board confirms them near yard-out.', live('Northside Band', {
           crew: [['d1', 'driver', 'pending-response']] })),
-        one('Someone else at the wheel', 'A driver the bar does not name, in red as not on the trip.', live('Harbor Tours', { bus: { drivers: [driver('d9', { name: 'Omar Diaz', left_ms: 6 * HOUR })] } })),
       ],
     };
 
@@ -495,9 +468,6 @@
         tipOf('Alerts', 'Each alert its icon and its words, a link to where it is put right.',
           bar(trip({ customer: 'Harbor Tours', trip_contacts: [], buses: [{ ...crewed('b103'), needs: { sleeper: true } }] })), { kind: 'card', section: 'needs' }),
         tipOf('No alerts', 'A trip with nothing to put right.', bar(trip({ customer: 'Lakeview High School', buses: [crewed('b101')] })), { kind: 'card', section: 'needs' }),
-        tipOf('Alerts on the road', 'A vehicle out\'s warnings lead, each in its sentence.', live('Riverbend Seniors', {
-          next: (() => { const stops = liveStops(); stops[0].due = now + 6 * MIN; return { stops, where: { reached: -1, at: false, next: 0 }, stop: stops[0], at: false, arrival: now + 25 * MIN, late: 19 }; })() }),
-          { kind: 'card', section: 'needs' }),
         tipOf('Updates', 'Newest first, each over who wrote it and when, then Add update.', bar(quiet), { kind: 'card', section: 'updates' }),
         tipOf('No updates', 'Said so, over Add update.', bar(trip({ customer: 'Harbor Tours', buses: [crewed('b103')] })), { kind: 'card', section: 'updates' }),
         tipOf('More than five', 'The newest five, and the rest behind Show all.', bar(chatty), { kind: 'card', section: 'updates' }),
@@ -512,11 +482,10 @@
           bar(longTrip), { kind: 'route', section: 'route:' }),
         tipOf('A long route on the road', 'The five rows from the last stop reached.',
           longOut, { kind: 'route', section: 'route:' }),
-        tipOf('The live card', 'Its warnings, the map, the stops to come, each driver\'s clocks and an engine lamp that is on.',
-          live('Coastal Youth Choir', { bus: { fault: 'check', faults: ['Check engine lamp'], drivers: [driver('d1', { drive_ms: 6 * HOUR, shift_ms: 9 * HOUR, cycle_ms: 40 * HOUR })] } }), { kind: 'live' }),
         tipOf('The half sheet', 'On a phone: the trip, what is happening now, its vehicle and drivers, and three large buttons.',
           bar(quiet), { kind: 'sheet' }),
-        tipOf('The half sheet on the road', 'A vehicle out says how it is doing, and its live card leads the rest.', live('Northside Band'), { kind: 'sheet' }),
+        tipOf('The half sheet on the road', 'A vehicle out says how it is doing, and its live card leads the rest: its warnings, the map, the stops to come, each driver\'s clocks and an engine lamp that is on.',
+          live('Northside Band', { bus: { fault: 'check', faults: ['Check engine lamp'], drivers: [driver('d1', { drive_ms: 6 * HOUR, shift_ms: 9 * HOUR, cycle_ms: 40 * HOUR })] } }), { kind: 'sheet' }),
       ],
     };
 
@@ -599,8 +568,8 @@
     const part = (of, take, said) => ({ of, take, said });
     const first = name => sample(tripBar, name).rows[0].bars[0];
     const timed = customer => sample(tripBar, 'Times').rows.find(r => r.bars[0].trip.customer === customer).bars[0];
-    const noteMarks = { name: 'Every note and time mark', days: 7, wide: true, lines: 5,
-      note: 'A line to each: no vehicle, the customer driving, a cancelled trip\'s reason, the planned times\' marks, and the times while out.',
+    const noteMarks = { name: 'Every note and time mark', days: 7, wide: true,
+      note: 'A line to each: no vehicle, the customer driving, a cancelled trip\'s reason, and the planned times\' marks.',
       rows: [stateBars({ marks: [
         [part(first('Needs a vehicle'), '.scheduler-crew')],
         [part(first('Customer drives'), '.scheduler-crew')],
@@ -608,8 +577,6 @@
         [part(bar(everything), '.scheduler-bar__when:has(> .scheduler-bar__day-before)'),
           part(timed('Back after midnight'), '.scheduler-bar__when:has(> .scheduler-bar__next-day)'),
           part(timed('No times yet'), '.scheduler-bar__when', 'Time not set')],
-        [part(lateBack(), '.scheduler-road__when--late'), part(pastReturn(), '.scheduler-road__when--late'),
-          part(noSignal(), '.scheduler-road__say')],
       ] })] };
     const marks = {
       id: 'marks', title: 'Every mark',

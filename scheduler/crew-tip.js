@@ -15,12 +15,11 @@
 (() => {
   'use strict';
   const WAIT_MS = 500;
-  const AREA = '.scheduler-bar__drivers > :is(.scheduler-bar__crew, .scheduler-road__who)';
+  const AREA = '.scheduler-bar__drivers > .scheduler-bar__crew';
   let tip = null, row = null, timer = 0;
 
   const short = e => e.scrollWidth > e.clientWidth + 1;
-  const seatsOf = r => [...r.querySelectorAll(':scope > .scheduler-bar__crew > .scheduler-crew[data-name], :scope > .scheduler-road__who[data-name]')]
-    .sort((a, b) => b.classList.contains('scheduler-crew--wheel') - a.classList.contains('scheduler-crew--wheel'));
+  const seatsOf = r => [...r.querySelectorAll(':scope > .scheduler-bar__crew > .scheduler-crew[data-name]')];
   // A row cuts a name, or counts the seats past its second, "+1", in their place.
   const cut = r => [...r.querySelectorAll(AREA)].some(box =>
     short(box) || box.querySelector(':scope > .scheduler-bar__more') || [...box.querySelectorAll('.scheduler-crew__name')].some(short));

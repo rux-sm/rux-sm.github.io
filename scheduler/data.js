@@ -1057,9 +1057,9 @@
     drawDriverHeads();
     roadBars(gridEl.querySelectorAll('.scheduler-bar[data-bus-id]'));
     if (busSheetFor) drawBusSheet();
-    // A card showing the live card follows its bus with each answer, and the phone's sheet says what is happening now.
+    // The phone's sheet follows its bus with each answer, saying what is happening now.
     const shown = selectedBar();
-    if (shown && (!floatingCard() || (shown.dataset.road && roadPartOf(shown) === 'road'))) placeBarOpen(shown);
+    if (shown && !floatingCard()) placeBarOpen(shown);
   }
 
   // Draws what Samsara last said on each of these bars.
@@ -1088,25 +1088,10 @@
     }));
   }
 
-  /* Today's column counted from the bar's first day, held to the bar, so a
-     longer bar's live rows stand under today; 0 off the week. */
-  function roadDay(bar) {
-    const today = todayOnBand();
-    if (today < 0) return 0;
-    const span = Math.max(1, Math.ceil(Number(bar.dataset.span) || 1));
-    return Math.min(span - 1, Math.max(0, Math.floor(today - (Number(bar.dataset.start) || 0))));
-  }
-
   // An out bar's live line, or none, drawn by road-bar.js from the board's answer.
   function roadBar(bar, bus) {
     const next = bus ? roadNext(bar, bus) : null;
-    RoadBar.draw(bar, bus, {
-      next,
-      day: bus ? roadDay(bar) : 0,
-      said: bus ? roadLook(bar, bus, next) : null,
-      at: roadAnswer?.at,
-      motion: view.motion,
-    });
+    RoadBar.draw(bar, bus, { next, said: bus ? roadLook(bar, bus, next) : null });
     if (bus) confirmFromSamsara(bar, bus);
   }
 
@@ -1131,10 +1116,8 @@
     if (!due.length) return;
     const { trip } = found;
     for (const c of due) confirming.add(`${trip.id}:${c.driverId}:${c.legKey}:${c.role}`);
-    const picked = c => due.some(x => x.driverId === c.driverId && x.legKey === c.legKey && x.role === c.role);
-    const list = (trip.trip_assignments || []).flatMap(a =>
-      crewOf(trip, a, panelIndex.driversById, panelIndex.statuses).filter(c => !c.needed).map(c => (
-        { driverId: c.driverId, legId: c.legKey, leg: c.leg, role: c.role, status: picked(c) ? 'confirmed' : c.status.value, dirty: picked(c), ...(picked(c) && { source: 'samsara' }) })));
+    const picked = c => due.some(x => x.driverId === c.driverId && x.legKey === c.legKey && statusRoleOf(x.role) === statusRoleOf(c.role));
+    const list = crewStatuses(trip, { pick: c => (picked(c) ? 'confirmed' : null), source: 'samsara' });
     const number = panelIndex.buses.get(bar.dataset.busId)?.number ?? `the ${vehicleNoun(1)}`;
     try {
       const { error } = await withTimeout(client.rpc('sync_trip_driver_statuses', { p_trip_id: trip.id, p_statuses: list }).then(r => r));
@@ -1388,15 +1371,6 @@
     bandFrom = from;
     bandTo = to;
   }
-  // Today's place on the band, in days from its first, or -1 off it.
-  function todayOnBand() {
-    if (!bandStart) return -1;
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
-    const at = daysBetween(bandStart, now);
-    return at >= 0 && at < bandDays ? at : -1;
-  }
-
   /* Draws the strip's rows, from `weekStart` to `weekEnd`, its day band and
      every bus, and leaves the trips to be drawn as they come near the view. */
   function render(data) {
@@ -13471,14 +13445,13 @@
   // Asking again brings back a card put away by one of its actions.
   /* THE CARD IS ONE PART AT A TIME: Alerts, opened from a bar's alert
      badge, Updates, from its update line's chat mark, Close-out, from a trip
-     that is back's mark, the route, from the bar's menu, and the live card,
-     an out bar's own when it is selected. Each draws only
+     that is back's mark, and the route, from the bar's menu. Each draws only
      its own part, sized to what it holds, with no head,
      since its trip is the bar beside it. The docked sheet keeps an out trip's
      parts as tabs. */
   let cardSection = '';
-  // The part an out trip's card shows: floating, the one asked for; on a phone's sheet, its live card in the rest.
-  const roadPartOf = bar => (floatingCard() ? cardSection || 'road' : 'road');
+  // The part an out trip's card shows: floating, the one asked for, as any trip's; on a phone's sheet, its live card in the rest.
+  const roadPartOf = bar => (floatingCard() ? cardSection : 'road');
   // The openers marked open, the ones whose part of the card shows.
   let openOpeners = [];
   let cardTrigger = null;
@@ -13722,8 +13695,6 @@
       if (!(quickDraft.tripId === bar.dataset.tripId && quickDraft.text)) quickOpenFor = null;
     }
     drawShortcuts(bar);
-    // A live card that comes to a trip afresh starts at its top.
-    if (barKey(bar) !== poppedFor) barShortcuts.querySelector(':scope > .scheduler-card--live')?.scrollTo(0, 0);
     /* The card pops each time it comes to a trip, and not while it follows
        the same one through a scroll or a redraw. It starts once the bar is
        placed, because the pop's scale would shrink what the placing measures. */
@@ -13778,113 +13749,8 @@
       return;
     }
     clearDocked();
-    if (barShortcuts.classList.contains('scheduler-trip-tip')) { placeTip(barShortcuts, cardOrigin(bar).getBoundingClientRect()); pop(); return; }
-    /* The room is measured on screen, against the pane and the two bands that
-       stick to its edges, and then written in the track's own coordinates,
-       which is where the bar is laid out. */
-    const pane = schEl.getBoundingClientRect();
-    // The card floats fixed to the window, so the pane's edge never cuts it,
-    // and its place is written in the window's coordinates.
-    const fixed = getComputedStyle(barShortcuts).position === 'fixed';
-    const host = fixed ? { top: 0, left: 0 } : barShortcuts.parentElement.getBoundingClientRect();
-    const box = bar.getBoundingClientRect();
-    // Its layout width, which a pop still running does not scale.
-    const tip = { width: barShortcuts.offsetWidth };
-    const column = gridEl.querySelector('.scheduler-row-head')?.getBoundingClientRect();
-    const ceiling = pane.top;
-    const first = (column ? column.right : pane.left) + TIP_GAP;
-    /* A trip scrolled wholly under the day band, or out past an edge, leaves
-       nothing to point at, so its shortcuts are put out of sight until it
-       comes back, rather than riding over the day band after it. Visibility
-       rather than `hidden`, so the row still has a size to measure; a row
-       holding focus stays, so a keyboard user does not lose their place. */
-    const gone = box.bottom <= ceiling || box.top >= pane.bottom
-      || box.right <= first - TIP_GAP || box.left >= pane.right;
-    barShortcuts.toggleAttribute('data-out', gone && !barShortcuts.contains(document.activeElement));
-    /* THE CARD IS ONE SIZE, app.css's 33rem, and never taller than the
-       board's room, where its content scrolls inside it. */
-    const INSET = 16;
-    /* A day's left and right edges, counted from the row's own, since the
-       band holds only the days near the view. */
-    const strip = bar.parentElement.getBoundingClientRect();
-    const dayW = dayWidth();
-    const dayCount = dayW ? Math.round(strip.width / dayW) : 0;
-    const dayAt = i => (i >= 0 && i < dayCount ? { left: strip.left + i * dayW, right: strip.left + (i + 1) * dayW } : null);
-    /* A bar out on the road stands its rows in today's column, road-bar.js's
-       `--scheduler-today`, so the card goes beside that day instead. */
-    const lit = Number(bar.style.getPropertyValue('--scheduler-today')) || 0;
-    const start = Math.max(0, Math.min(dayCount - 1, (Number(bar.dataset.start) || 0) + lit));
-    /* BESIDE THE TRIP, THE CARD IS AS WIDE AS THE TWO DAYS IT STANDS OVER, less
-       the 16px in from each of their edges, and no wider than 20rem or
-       narrower than 16rem, so it hides no more than the two bars next to it. */
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const span = dayAt(start + 2) && dayAt(start + 1) ? dayAt(start + 2).right - dayAt(start + 1).left
-      : dayAt(start - 1) && dayAt(start - 2) ? dayAt(start - 1).right - dayAt(start - 2).left : 0;
-    const narrowest = 16 * rem;
-    if (span) barShortcuts.style.setProperty('--scheduler-card-w', `${Math.max(narrowest, Math.min(20 * rem, span - 2 * INSET))}px`);
-    else barShortcuts.style.removeProperty('--scheduler-card-w');
-    const roomH = pane.bottom - ceiling - 2 * TIP_GAP;
-    const cardMax = `${Math.min(33 * parseFloat(getComputedStyle(document.documentElement).fontSize), roomH)}px`;
-    // A card of one part is as tall as that part, up to the full card's height.
-    barShortcuts.style.setProperty('--scheduler-card-h', cardSection ? 'auto' : cardMax);
-    barShortcuts.style.setProperty('--scheduler-card-max', cardMax);
-    const list = barShortcuts.querySelector('.scheduler-card__updates[data-open] .scheduler-card__update-list');
-    list?.style.removeProperty('max-block-size');
-    tip.width = barShortcuts.offsetWidth;
-    let height = barShortcuts.offsetHeight;
-    // Shortens a card showing all its updates to the room it has, so it never
-    // runs off the board.
-    const fitTo = room => {
-      if (list && height > room) {
-        list.style.maxBlockSize = `${Math.max(40, list.offsetHeight - (height - room))}px`;
-        height = barShortcuts.offsetHeight;
-      }
-    };
-    /* Beside the first day: over the two days after it, 16px in from their
-       first edge, or over the two days before it where the two after are not
-       both on screen, as at the week's end or on a board scrolled sideways.
-       A bar out on the road stands its rows in today's column, road-bar.js's
-       `--scheduler-today`, so the card goes beside that day instead, clear of
-       what it says. */
-    const shown = (a, b) => !!dayAt(a) && !!dayAt(b) && dayAt(a).left + INSET >= first && dayAt(b).right - INSET <= pane.right;
-    const side = shown(start + 1, start + 2) ? 'right' : shown(start - 2, start - 1) ? 'left' : null;
-    if (side && dayCount) {
-      const middle = Math.max(box.top, ceiling) / 2 + Math.min(box.bottom, pane.bottom) / 2;
-      const y = Math.max(ceiling + TIP_GAP, Math.min(middle - height / 2, pane.bottom - TIP_GAP - height));
-      const x = side === 'right' ? dayAt(start + 1).left + INSET : dayAt(start - 1).right - INSET - tip.width;
-      barShortcuts.dataset.side = side;
-      barShortcuts.style.setProperty('--scheduler-open-top', `${y - host.top}px`);
-      barShortcuts.style.setProperty('--scheduler-open-start', `${x - host.left}px`);
-      /* The arrow at the middle of the icon pressed to open the card, or of
-         the time row for the route, and at the bar's middle for any other
-         way in, at least 12px in from a corner. */
-      const opener = cardSection.startsWith('route:') ? cardOrigin(bar) : bar.querySelector('[data-card-opener][aria-expanded="true"]');
-      const pressed = opener && opener !== bar ? opener.getBoundingClientRect() : null;
-      const point = pressed ? Math.max(pressed.top, ceiling) / 2 + Math.min(pressed.bottom, pane.bottom) / 2 : middle;
-      barShortcuts.style.setProperty('--scheduler-open-tip', `${Math.max(12, Math.min(height - 12, point - y))}px`);
-      fadeUpdates();
-      pop();
-      return;
-    }
-    /* Above the trip where it fits, else below where it fits, else on the
-       roomier side. */
-    const roomAbove = box.top - ceiling - TIP_GAP;
-    const roomBelow = pane.bottom - box.bottom - TIP_GAP;
-    const above = roomAbove >= height || (roomBelow < height && roomAbove > roomBelow);
-    fitTo(above ? roomAbove : roomBelow);
-    barShortcuts.dataset.side = above ? 'above' : 'below';
-    barShortcuts.style.setProperty('--scheduler-open-top',
-      `${(above ? box.top - height - TIP_GAP : box.bottom + TIP_GAP) - host.top}px`);
-    const last = pane.right - tip.width - TIP_GAP;
-    // The edge the bar's writing starts at: its own, or today's column's.
-    const edge = lit && dayAt(start) ? Math.max(box.left, dayAt(start).left) : box.left;
-    const x = Math.max(first, Math.min(edge, last));
-    barShortcuts.style.setProperty('--scheduler-open-start', `${x - host.left}px`);
-    // Half a slot in from where the trip's writing starts, wherever the bar ended up.
-    barShortcuts.style.setProperty('--scheduler-open-tip',
-      `${Math.max(8, Math.min(tip.width - 20, edge - x + 16))}px`);
-    fadeUpdates();
-    pop();
+    // On a wider board the card is the trip's tip, laid over the mark pressed.
+    if (barShortcuts.classList.contains('scheduler-trip-tip')) { placeTip(barShortcuts, cardOrigin(bar).getBoundingClientRect()); pop(); }
   }
 
   /* The other bars of the selected trip, its other buses and its other leg,
@@ -15041,9 +14907,9 @@
      refuses storage gets the defaults. */
   // The bar's height, which view.js sets on the week before the first paint.
   const { dress: dressRows } = window.SchedulerView;
-  /* `motion` is how much a bus out on its trip moves on its bar: full,
-     calm, every light held still, or off, the edge alone. It starts calm
-     for a computer set to reduce motion. */
+  /* `motion` is how much the board moves: full; calm, every light held
+     still; or off, nothing moving. It starts calm for a computer set to
+     reduce motion. */
   const MOTIONS = ['full', 'calm', 'off'];
   /* `weekStart` is the week's first day, one of week.js's WEEK_STARTS.
      `sunday` is the key it replaced, still written beside it so a tab running
@@ -16179,21 +16045,38 @@
     return assign ? { trip, assign, crew: crewOf(trip, assign, panelIndex.driversById, panelIndex.statuses, opts) } : null;
   }
 
-  /* Saves one driver's status. `sync_trip_driver_statuses` takes the trip's
-     whole crew, deletes any status the list leaves out, and changes only the
-     rows marked dirty, so every driver in a role that is on is sent with the
-     status they have and only the picked one is marked. */
+  /* A trip's crew as `sync_trip_driver_statuses` takes it. The function
+     deletes any status its list leaves out, skips a role it does not know,
+     and changes only the rows marked dirty, so every driver in a seat is sent
+     with the status they have, a relief under `relief`, the role its status
+     is kept under, and once however many ends of the bus they take. `pick`
+     answers the status to save for a seat that changes, or null; `leave`
+     drops a seat from the list; `source` goes with each change. */
+  const statusRoleOf = role => (RELIEF.has(role) ? 'relief' : role);
+  function crewStatuses(trip, { pick = () => null, leave = () => false, source = null } = {}) {
+    const byKey = new Map();
+    for (const a of trip.trip_assignments || []) {
+      for (const c of crewOf(trip, a, panelIndex.driversById, panelIndex.statuses)) {
+        if (c.needed || leave(c, a)) continue;
+        const to = pick(c);
+        const item = { driverId: c.driverId, legId: c.legKey, leg: c.leg, role: statusRoleOf(c.role),
+          status: to ?? c.status.value, dirty: to != null, ...(to != null && source ? { source } : {}) };
+        const key = `${item.driverId}:${item.legId}:${item.role}`;
+        if (!byKey.get(key)?.dirty) byKey.set(key, item);
+      }
+    }
+    return [...byKey.values()];
+  }
+
+  /* Saves one driver's status: the seat's, which for a relief is the
+     person's at either end of the bus. */
   async function setDriverStatus(bar, driverId, role, value) {
     const found = barCrew(bar);
     const target = found?.crew.find(c => !c.needed && String(c.driverId) === driverId && c.role === role);
     if (!target || target.status.value === value) return;
     const { trip } = found;
-    const list = (trip.trip_assignments || []).flatMap(a =>
-      crewOf(trip, a, panelIndex.driversById, panelIndex.statuses).filter(c => !c.needed).map(c => {
-        const picked = c.driverId === target.driverId && c.legKey === target.legKey && c.role === target.role;
-        return { driverId: c.driverId, legId: c.legKey, leg: c.leg, role: c.role,
-          status: picked ? value : c.status.value, dirty: picked };
-      }));
+    const list = crewStatuses(trip, { pick: c => (c.driverId === target.driverId && c.legKey === target.legKey
+      && statusRoleOf(c.role) === statusRoleOf(target.role) ? value : null) });
     const label = DRIVER_STATUSES.find(x => x.value === value).label;
     toast('working', 'Changing the driver status…');
     try {
@@ -16714,15 +16597,9 @@
     const roleOf = p => p.role || 'driver';
     // A relief's seat is its part of the bus; its row, the relief's one, may sit on another, and its status is under `relief`.
     const rowOf = (assign, role) => seatRowsOf(trip, assign).find(d => (d.role || 'driver') === role) ?? null;
-    const statusRole = role => (RELIEF.has(role) ? 'relief' : role);
     const mine = a => picks.filter(p => String(p.assign.id) === String(a.id));
-    // Every driver whose seat is not picked is sent with the status they have, a relief at two ends once.
-    const sent = new Set();
-    const statuses = (trip.trip_assignments || []).flatMap(a =>
-      crewOf(trip, a, panelIndex.driversById, panelIndex.statuses)
-        .filter(c => !c.needed && !mine(a).some(p => roleOf(p) === c.role && same(rowOf(a, c.role)?.driver_id, c.driverId)))
-        .map(c => ({ driverId: c.driverId, legId: c.legKey, leg: c.leg, role: statusRole(c.role), status: c.status.value, dirty: false })))
-      .filter(x => { const k = `${x.driverId}:${x.legId}:${x.role}`; if (sent.has(k)) return false; sent.add(k); return true; });
+    // Every driver whose seat is not picked is sent with the status they have.
+    const statuses = crewStatuses(trip, { leave: (c, a) => mine(a).some(p => roleOf(p) === c.role && same(rowOf(a, c.role)?.driver_id, c.driverId)) });
     const changes = [];
     const held = [];
     for (const p of picks) {
@@ -16742,7 +16619,7 @@
         ...(RELIEF.has(role) ? { role: 'relief', relief_number: seat?.relief_number ?? 1 } : { role }), ...keep }));
       // The row as the database gave it up, or as the board held it where it gave none back.
       held.push(driver ? null : seatKept(was ?? seat));
-      if (driver) statuses.push({ driverId: driver.id, leg, role: statusRole(role), status: p.status || 'off', dirty: false });
+      if (driver) statuses.push({ driverId: driver.id, leg, role: statusRoleOf(role), status: p.status || 'off', dirty: false });
       const who = `${leg === 'return' ? 'Inbound' : 'Outbound'} ${(HISTORY_ROLES[role] || 'Driver').toLowerCase()}`;
       changes.push({
         field: 'driver', label: 'Driver',
@@ -19614,12 +19491,12 @@
     /* Floating, Alerts, Updates, Close-out and the route are tips, Carbon's
        toggletip: the element takes the container's classes in place of its
        own, so none of the card's frame applies, and holds the tip's popover.
-       The live card and the phone's sheet keep the card's frame. */
-    const tipped = carded && !docked && !(bar.dataset.road && roadPartOf(bar) === 'road');
+       The phone's sheet keeps the card's frame. */
+    const tipped = carded && !docked;
     barShortcuts.className = tipped ? Tips.CONTAINER : 'scheduler-bar-shortcuts';
     const tip = !tipped ? null : cardSection.startsWith('route:') ? Tips.route(trip, bar, board)
       : Tips.card(trip, bar, cardSection, board);
-    barShortcuts.replaceChildren(...(!carded ? [] : tipped ? [Tips.surface(tip)] : docked ? Sheet.draw(trip, bar, board) : [Tips.live(trip, bar, board)]));
+    barShortcuts.replaceChildren(...(!carded ? [] : tipped ? [Tips.surface(tip)] : Sheet.draw(trip, bar, board)));
     if (scrolled) barShortcuts.querySelector('.scheduler-sheet__rest')?.scrollTo(0, scrolled);
     barShortcuts.toggleAttribute('data-card', carded);
     if (focusQuick) {
@@ -20307,17 +20184,6 @@
     const toggle = part.querySelector('.scheduler-card__toggle');
     if (toggle) toggle.disabled = !more;
   }
-  /* Floating, a list of updates taller than the card fades at its foot while
-     there is more below, because a Mac hides the scroll bar until it is used. */
-  function fadeUpdates() {
-    const list = barShortcuts?.querySelector('.scheduler-card__update-list');
-    if (!list) return;
-    list.toggleAttribute('data-below', !barShortcuts.hasAttribute('data-docked')
-      && list.scrollTop + list.clientHeight < list.scrollHeight - 1);
-  }
-  barShortcuts?.addEventListener('scroll', e => {
-    if (e.target.classList?.contains('scheduler-card__update-list')) fadeUpdates();
-  }, true);
   function toggleUpdates(tripId, refocus) {
     updatesOpenFor = updatesOpenFor === tripId ? null : tripId;
     placeBarOpen();

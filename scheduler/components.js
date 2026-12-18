@@ -53,7 +53,7 @@
     return n;
   };
 
-  // Each sample board's lines, as data.js dresses the board's.
+  // Each sample's board, dressed for a full board or a compact one as data.js dresses the board's.
   const { dress } = window.SchedulerView;
   const MOTIONS = ['full', 'calm', 'off'];
   /* The board's view as it was last left, read and never written, so the
@@ -96,10 +96,8 @@
     if (spec.state?.pressed) bar.setAttribute('aria-current', 'true');
     for (const c of spec.state?.classes ?? []) bar.classList.add(c);
     if (spec.live) {
-      const { bus, look, before } = spec.live;
-      const said = Live.saidOf;
-      if (before) RoadBar.draw(bar, before, { next: look.next, said: said({ ...look, bus: before }), at: look.now, motion: view.motion });
-      RoadBar.draw(bar, bus, { next: look.next, said: said(look), at: look.now, motion: view.motion, day: look.day });
+      const { bus, look } = spec.live;
+      RoadBar.draw(bar, bus, { next: look.next, said: Live.saidOf(look) });
     }
     if (spec.marks === 'seats') seatsOn(bar);
     if (MARKS[spec.marks]) linesOn(bar, MARKS[spec.marks]());
@@ -237,8 +235,7 @@
   }
 
   /* The tip in the board's own frame, as data.js draws it: a tip in
-     Carbon's toggletip container, the live card in the card's frame, or the
-     half sheet pulled up. */
+     Carbon's toggletip container, or the half sheet pulled up. */
   function tipOf(sample, board, data) {
     const bar = board.querySelector('.scheduler-bar');
     const { trip } = drawnBars.get(bar).spec;
@@ -252,21 +249,11 @@
     }
     const frame = el('div', 'scheduler-bar-shortcuts scheduler-components__tip');
     frame.toggleAttribute('data-card', true);
-    if (kind === 'sheet') {
-      frame.toggleAttribute('data-docked', true);
-      frame.dataset.sheet = 'full';
-      frame.append(...Sheet.draw(trip, bar, said));
-    } else frame.appendChild(Tips.live(trip, bar, said));
+    frame.toggleAttribute('data-docked', true);
+    frame.dataset.sheet = 'full';
+    frame.append(...Sheet.draw(trip, bar, said));
     return frame;
   }
-
-  // A sample's board, dressed for a full board or a compact one as data.js dresses the board's.
-  /* A sample that lays more lines on its bars than the board has stands
-     them taller, its own count in place of the board's. */
-  const showRows = board => {
-    dress(board, view.compact);
-    if (board.dataset.lines) board.style.setProperty('--scheduler-bar-rows', board.dataset.lines);
-  };
 
   /* A bus's tile as the board draws it, its number and alert on line 1,
      bus-head.js's readings and its kit. */
@@ -286,7 +273,6 @@
     // A sample of the Mac's vehicle tile is drawn on a board of the Mac's own kind.
     const board = el('div', `scheduler-week scheduler-components__board${sample.tiles ? ' scheduler-week--scroll' : ''}`);
     board.style.setProperty('--scheduler-days', sample.days);
-    if (sample.lines) board.dataset.lines = sample.lines;
     const grid = el('div', 'scheduler-grid');
     for (const r of sample.rows) {
       const none = r.head === 'No vehicle';
@@ -324,7 +310,7 @@
       grid.appendChild(row);
     }
     board.appendChild(grid);
-    showRows(board);
+    dress(board, view.compact);
     return board;
   }
 
@@ -464,7 +450,7 @@
     page.dataset.motion = view.motion;
     if (view.compact) page.dataset.board = 'compact'; else delete page.dataset.board;
     if (view.compact) document.documentElement.dataset.schedulerBoard = 'compact'; else delete document.documentElement.dataset.schedulerBoard;
-    for (const board of root.querySelectorAll('.scheduler-components__board')) showRows(board);
+    for (const board of root.querySelectorAll('.scheduler-components__board')) dress(board, view.compact);
   }
   motionSwitch?.addEventListener('rux:content-switcher-selected', e => {
     view.motion = e.detail?.option?.dataset.motion ?? view.motion;

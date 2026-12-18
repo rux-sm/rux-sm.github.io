@@ -433,45 +433,67 @@
       label.replaceChildren(line);
       badge.replaceChildren(drawLogo() ?? el('span', 'games-option__name', name));
     }
-    // The row's menu is the playlist's own, or the console's where the
-    // helper answers; a console not set up has Set up at the row's end, an
-    // icon named for the console, and one being set up or removed says that
-    // in words.
+    // The row's menu is a playlist's own, where it is the account's.
     const more = $('games-wall-more');
-    more.hidden = list ? !ownOf(playlist) : !helper;
-    more.title = `${list ? list.name : name}, options`;
+    more.hidden = !list || !ownOf(playlist);
+    more.title = `${list?.name ?? name}, options`;
     more.setAttribute('aria-label', more.title);
-    more.setAttribute('aria-controls', list ? 'games-list-menu' : 'games-console-menu');
-    const mine = !list && Boolean(helper);
-    const ask = $('games-console-ask');
-    ask.hidden = !mine || !BUSY[state];
-    ask.textContent = ask.hidden ? '' : BUSY[state](chosen);
-    const setup = $('games-console-setup');
-    setup.hidden = !mine || state !== 'away';
-    setup.title = `Set up the ${name}`;
-    setup.setAttribute('aria-label', setup.title);
+    more.setAttribute('aria-controls', 'games-list-menu');
     toneTile();
+    renderEmulator();
   }
-  // THE CONSOLE'S MENU, at the end of the row over its games: its emulator's
-  // settings on the Emulators page, the console's own saves where it keeps
-  // any, and Remove, which takes its emulator off this Mac. In a playlist
-  // the same button opens the playlist's own menu.
-  function openConsoleMenu(trigger) {
-    if (playlist) { if (ownOf(playlist)) openListMenu(ownOf(playlist), trigger); return; }
+  $('games-wall-more').addEventListener('click', e => { if (ownOf(playlist)) openListMenu(ownOf(playlist), e.currentTarget); });
+
+  // THE EMULATOR'S CARD, at the wall's foot beside the controllers, where
+  // the helper answers: the chosen console's drawing, its emulator and the
+  // version this Mac has, and Ready; Settings, on the Emulators page; the
+  // console's own saves, where it keeps any; and a menu with Remove, which
+  // takes the emulator off this Mac. A console not set up has Set up in
+  // their place, and one being set up or removed says so.
+  // The emulators on this Mac, by name, as the helper last listed them.
+  let apps = new Map(), appsFor = null;
+  async function readApps() {
+    const mac = helper ? await R.helper.mac() : null;
+    apps = new Map((mac?.emulators ?? []).map(e => [e.emulator, e.app ?? null]));
+    renderEmulator();
+  }
+  function renderEmulator() {
+    $('games-foot').hidden = !helper || !chosen;
+    if ($('games-foot').hidden) return;
+    const system = chosen, state = stateOf(system), emulator = emulatorOf(system), name = R.systemName(system);
+    const art = $('games-emulator-art');
+    if (art.dataset.console !== system) Object.assign(art, { src: `brand/consoles/${system}.png` }).dataset.console = system;
+    $('games-emulator-name').textContent = emulator ?? name;
+    const on = state === 'on';
+    const version = on ? R.knownVersion(apps.get(emulator), emulators?.macSaves?.[emulator]) : null;
+    $('games-emulator-version').textContent = BUSY[state]?.(system) ?? (on ? (version ? `Version ${version}` : 'On this Mac') : '');
+    $('games-emulator-state').replaceChildren(...BUSY[state] ? [] : [on ? padIndicator('ok', 'Ready') : padIndicator('off', 'Not set up')]);
+    $('games-emulator-moves').hidden = !on;
+    const kept = saves.find(s => s.system === system && !s.game);
+    $('games-emulator-saves').hidden = !kept;
+    $('games-emulator-saves').title = `The ${name}'s own saves`;
+    $('games-emulator-settings').title = `${emulator} settings`;
+    $('games-emulator-more').title = `${emulator}, options`;
+    $('games-emulator-more').setAttribute('aria-label', $('games-emulator-more').title);
+    const setup = $('games-emulator-setup');
+    setup.hidden = state !== 'away';
+    setup.textContent = `Set up the ${name}`;
+  }
+  $('games-emulator-settings').addEventListener('click', () => { location.href = `emulators.html#${R.slug(emulatorOf(chosen))}`; });
+  $('games-emulator-saves').addEventListener('click', () => {
+    const kept = saves.find(s => s.system === chosen && !s.game);
+    if (kept) location.href = `saves.html?save=${encodeURIComponent(`${kept.system}/${kept.name}`)}`;
+  });
+  $('games-emulator-setup').addEventListener('click', () => getConsole(chosen));
+  $('games-emulator-more').addEventListener('click', e => {
     const menu = $('games-console-menu');
     if (window.Rux.menu.isOpen(menu)) { window.Rux.menu.close(menu); return; }
-    const system = chosen, state = stateOf(system), emulator = emulatorOf(system), name = R.systemName(system);
-    const kept = saves.find(s => s.system === system && !s.game);
-    menu.setAttribute('aria-label', name);
-    menu.replaceChildren(
-      menuItem(menu, 'Controllers', () => showView('games-pads')),
-      ...(emulator ? [menuItem(menu, `${emulator} settings`, () => { location.href = `emulators.html#${R.slug(emulator)}`; })] : []),
-      ...(kept ? [menuItem(menu, `The ${name}'s own saves`, () => { location.href = `saves.html?save=${encodeURIComponent(`${kept.system}/${kept.name}`)}`; })] : []),
-      ...(state === 'on' ? [Object.assign(el('li', 'rux--menu-item-divider'), { role: 'separator' }),
-        menuItem(menu, `Remove ${emulator} from this Mac`, () => askRemove(system), { danger: true })] : []));
-    window.Rux.menu.open(menu, trigger);
-  }
-  $('games-wall-more').addEventListener('click', e => openConsoleMenu(e.currentTarget));
+    const system = chosen, emulator = emulatorOf(system);
+    if (stateOf(system) !== 'on') return;
+    menu.setAttribute('aria-label', emulator);
+    menu.replaceChildren(menuItem(menu, `Remove ${emulator} from this Mac`, () => askRemove(system), { danger: true }));
+    window.Rux.menu.open(menu, e.currentTarget);
+  });
 
   // THE SIDE PANES ARE DRAGGED WIDER OR NARROWER, each by Design's handle at
   // its inner edge: between 280px and 420px, and never so wide that the
@@ -661,7 +683,6 @@
     window.Rux.menu.open(menu, trigger);
   }
   $('games-sort-pick').addEventListener('click', e => openSortMenu(e.currentTarget));
-  $('games-console-setup').addEventListener('click', () => getConsole(chosen));
   // THE PLAYLISTS, under the consoles: a row each, its icon and its name,
   // the chosen one pressed, each with its first
   // game's picture, its own where one was uploaded; its menu, Rename, its
@@ -2197,7 +2218,7 @@
   function padIndicator(kind, text) {
     const line = el('span', 'rux--icon-indicator');
     const ICONS = { ok: ['#i-checkmark--filled', 'rux--icon-indicator--succeeded'], warn: ['#i-warning--alt--filled', 'rux--icon-indicator--caution-minor'],
-      info: ['#i-information--filled', 'rux--icon-indicator--informative'] };
+      info: ['#i-information--filled', 'rux--icon-indicator--informative'], off: ['#i-circle-dash', 'rux--icon-indicator--not-started'] };
     const icon = iconOf(ICONS[kind][0]);
     icon.setAttribute('class', ICONS[kind][1]);
     line.append(icon, text);
@@ -2814,6 +2835,9 @@
   let again = 0;
   async function takeMac(mac) {
     helper = mac.helper;
+    // The emulators' versions are read again when the consoles it plays change.
+    const playing = JSON.stringify(helper && [helper.version, [...helper.systems ?? []].sort()]);
+    if (playing !== appsFor) { appsFor = playing; readApps(); }
     keeps = Boolean(helper?.library) && mac.library != null && !R.helper.tooOld(helper.version);
     stands = R.helper.standings(mac.library, mac.downloads);
     free = keeps ? (await R.helper.space().catch(() => null))?.free ?? null : null;

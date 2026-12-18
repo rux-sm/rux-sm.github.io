@@ -919,18 +919,39 @@ button.games-slot__box:disabled:hover { background: transparent; }
 .games-learn__pick:empty { display: none; }
 .games-learn__choice { max-inline-size: none; inline-size: 100%; }
 
-/* THE CONTROLLER PANEL, across the wall's foot under the covers, which
-   scroll over it, a line between them: its label beside the players'
-   lights, then a card for each controller on, centred, each on the layer
-   above, its top a row naming the player, the controller and its status,
-   the controller in hand beside the console's own, each captioned with an
-   arrow between, and what the last press is on the console. With no
-   controller on, Turn on a controller stands beside the lights alone. The
-   button hints stand over it. */
-.games-players { position: relative; flex: none; display: flex; flex-direction: column; gap: var(--rux-spacing-03); padding: var(--rux-spacing-04) var(--rux-spacing-05) var(--rux-spacing-05); border-block-start: 1px solid var(--rux-border-subtle-01); }
+/* THE WALL'S FOOT, under the covers, which scroll over it, a line between
+   them: the emulator's card, then the controllers taking the rest, the
+   two side by side while the wall has room and one over the other where
+   it has not, each under its label. The button hints stand over it. */
+.games-foot { position: relative; flex: none; display: flex; flex-wrap: wrap; gap: var(--rux-spacing-05); padding: var(--rux-spacing-04) var(--rux-spacing-05) var(--rux-spacing-05); border-block-start: 1px solid var(--rux-border-subtle-01); }
+.games-foot[hidden] { display: none; }
+.games-foot__head { display: flex; align-items: center; gap: var(--rux-spacing-04); min-block-size: var(--rux-layout-size-height-sm); }
+.games-foot__title { font-size: var(--rux-heading-compact-01-font-size); font-weight: var(--rux-heading-compact-01-font-weight); line-height: var(--rux-heading-compact-01-line-height); letter-spacing: var(--rux-heading-compact-01-letter-spacing); color: var(--rux-text-primary); }
+/* THE EMULATOR'S CARD, on the layer above: the console's drawing, twice
+   its size, beside the emulator, its version and Ready; under them
+   Settings and the console's saves sharing the row with the menu, or Set
+   up across it. */
+.games-emulator { flex: 1 1 22rem; max-inline-size: 26rem; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-03); }
+.games-emulator__card { flex: 1; display: flex; flex-direction: column; gap: var(--rux-spacing-04); padding: var(--rux-spacing-04); background: var(--rux-layer-02); border-radius: var(--frame-radius-item, 0px); }
+.games-emulator__top { display: flex; align-items: center; gap: var(--rux-spacing-04); min-inline-size: 0; }
+.games-emulator__art { flex: none; inline-size: 4rem; image-rendering: pixelated; filter: drop-shadow(0 .125rem .125rem var(--rux-shadow)); }
+.games-emulator__who { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; }
+.games-emulator__name { font-size: var(--rux-heading-compact-01-font-size); font-weight: var(--rux-heading-compact-01-font-weight); line-height: var(--rux-heading-compact-01-line-height); letter-spacing: var(--rux-heading-compact-01-letter-spacing); color: var(--rux-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.games-emulator__version { font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); color: var(--rux-text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.games-emulator__state { flex: none; }
+.games-emulator__moves { display: flex; gap: var(--rux-spacing-03); }
+.games-emulator__moves[hidden] { display: none; }
+.games-emulator__moves > .rux--btn:not(.rux--btn--icon-only) { flex: 1 1 0; min-inline-size: 0; max-inline-size: none; }
+.games-emulator__card > .rux--btn--primary { max-inline-size: none; inline-size: 100%; }
+.games-emulator__card > .rux--btn--primary[hidden] { display: none; }
+/* THE CONTROLLER PANEL: its label beside the players' lights, then a card
+   for each controller on, centred, each on the layer above, its top a row
+   naming the player, the controller and its status, the controller in
+   hand beside the console's own, each captioned with an arrow between, and
+   what the last press is on the console. With no controller on, Turn on a
+   controller stands beside the lights alone. */
+.games-players { flex: 999 1 20rem; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--rux-spacing-03); }
 .games-players[hidden] { display: none; }
-.games-players__title { font-size: var(--rux-heading-compact-01-font-size); font-weight: var(--rux-heading-compact-01-font-weight); line-height: var(--rux-heading-compact-01-line-height); letter-spacing: var(--rux-heading-compact-01-letter-spacing); color: var(--rux-text-primary); }
-.games-players__head { display: flex; align-items: center; gap: var(--rux-spacing-04); }
 .games-players__join { display: flex; align-items: center; gap: var(--rux-spacing-04); min-block-size: var(--rux-layout-size-height-sm); padding-inline: var(--rux-spacing-03); background: none; border: 0; border-radius: var(--frame-radius-item, 0px); color: var(--rux-text-secondary); font: inherit; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); letter-spacing: var(--rux-body-compact-01-letter-spacing); cursor: pointer; transition: background-color 110ms cubic-bezier(0.2, 0, 0.38, 0.9); }
 .games-players__join:hover { background: var(--rux-layer-hover-01); }
 .games-players__join:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }

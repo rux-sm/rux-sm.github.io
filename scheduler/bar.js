@@ -24,7 +24,12 @@
    trip's card reads.
 
    `alertsOf(trip, facts)` is every alert the trip's card lists, which the
-   bar counts. `crewEl(c, due, stage)` is one crew member as the drivers row draws
+   bar counts, `alertMark(tone, words, count)` the mark that counts them,
+   `closeMarks(report)` what a trip that is back still asks in its place
+   and `cancelledTag()` a cancelled trip's. `tagsEl({ kind, number, legs,
+   split })` is the leg's tag after the destination's name, and
+   `chatTag(latest)` Updates' mark with the newest update's age.
+   `crewEl(c, due, stage)` is one crew member as the drivers row draws
    them, `partnerEl(assign, partner, stage)` the partner covering a bus in
    their place, `crewGlyph(c, stage)` the glyph before their name and
    `seatEl(c, stage)` the role word after it, which
@@ -213,6 +218,20 @@
     if (min < 525600) return `${Math.floor(min / 1440)}d`;
     return `${Math.floor(min / 525600)}y`;
   };
+  /* Updates' chat mark, at the times row's end on every bar: the glyph,
+     which is also how an update is added, and the newest update's age
+     beside it, `latest` the newest update or null. It has no hover label:
+     the card it opens has the update's words, on a cancelled trip too. */
+  function chatTag(latest) {
+    const chat = el('button', 'rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__chat scheduler-bar__chat--tag');
+    chat.type = 'button';
+    chat.dataset.cardOpener = '';
+    chat.setAttribute('aria-expanded', 'false');
+    chat.setAttribute('aria-label', `Updates: ${latest ? `${updateStamp(latest)}. ${latest.body}` : 'No updates yet'}`);
+    chat.append(svgUse('#i-chat', '16', '0 0 32 32'));
+    if (latest) chat.append(el('span', 'scheduler-bar__tag-word', ageWords(latest.created_at)));
+    return chat;
+  }
   /* WHAT IS A PROBLEM ON THE BOARD: what can make the trip go wrong -- a bus
      that does not fit, more passengers than seats, a seat with no driver
      inside fourteen days of departure, a driver who said no, must be told of
@@ -670,19 +689,7 @@
     const closed = cancelled ? cancelledTag() : alert ? null : closeMarks(window.SchedulerCloseOut.report(trip));
     const destName = el('span', null, placeName(trip.destination) || 'No destination');
     const legs = window.SchedulerWeek.legsOf(trip).length;
-    /* Updates' chat mark, at the times row's end on every bar: the glyph,
-       which is also how an update is added, and the newest update's age
-       beside it. It has no hover label: the card it
-       opens has the update's words, on a cancelled trip too. */
-    const latest = updatesOf(trip)[0] ?? null;
-    const chatSaid = `Updates: ${latest ? `${updateStamp(latest)}. ${latest.body}` : 'No updates yet'}`;
-    const chat = el('button', 'rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__chat scheduler-bar__chat--tag');
-    chat.type = 'button';
-    chat.dataset.cardOpener = '';
-    chat.setAttribute('aria-expanded', 'false');
-    chat.setAttribute('aria-label', chatSaid);
-    chat.append(svgUse('#i-chat', '16', '0 0 32 32'));
-    if (latest) chat.append(el('span', 'scheduler-bar__tag-word', ageWords(latest.created_at)));
+    const chat = chatTag(updatesOf(trip)[0] ?? null);
 
     /* THE TIMES, on the line under the destination: out and back in the short
        form, "2:10p – 12:30a", on every bar, so bars read alike and line up
@@ -820,6 +827,6 @@
   const opensSection = (showing, current, requested) => !showing || current !== requested;
 
   window.SchedulerBar = {
-    draw, setMissingDays, crewGlyph, partnerGlyph, seatEl, stageOf, hasLeft, glyphEl, glyphTo, alertMark, alertTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone,
+    draw, setMissingDays, crewGlyph, partnerGlyph, seatEl, closeMarks, cancelledTag, tagsEl, chatTag, stageOf, hasLeft, glyphEl, glyphTo, alertMark, alertTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone,
   };
 })();

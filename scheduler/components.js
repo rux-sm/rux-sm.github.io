@@ -101,7 +101,14 @@
       if (before) RoadBar.draw(bar, before, { next: look.next, said: said({ ...look, bus: before }), at: look.now, motion: view.motion });
       RoadBar.draw(bar, bus, { next: look.next, said: said(look), at: look.now, motion: view.motion, day: look.day });
     }
-    if (spec.seats) seatsOn(bar);
+    if (spec.marks === 'seats') seatsOn(bar);
+    if (MARKS[spec.marks]) linesOn(bar, MARKS[spec.marks]());
+    // Parts of other bars, each drawn as the board draws it and taken from it.
+    if (Array.isArray(spec.marks)) linesOn(bar, spec.marks.map(line => line.map(({ of, take, said }) => {
+      const part = barOf(placed(of), data).querySelector(take);
+      if (said) part.title = said;
+      return part;
+    })));
     drawnBars.set(bar, { spec, facts });
     return bar;
   }
@@ -134,7 +141,7 @@
         partner(true, 'out', 'Partner, on the trip'), partner(true, 'back', 'Partner, trip finished')],
     ];
     bar.replaceChildren(...lines.map(line => {
-      const row = el('div', 'scheduler-bar__row scheduler-components__seats');
+      const row = el('div', 'scheduler-bar__row scheduler-components__marks');
       const laid = new Map();
       for (const [g, said] of line) {
         const key = `${g.href}|${g.badge ?? ''}`;
@@ -148,6 +155,41 @@
         mark.appendChild(Bar.glyphEl({ box: '0 0 32 32', indicator: null, ...g }));
         row.appendChild(mark);
       }
+      return row;
+    }));
+  }
+
+  /* EVERY MARK OF A KIND, each made by the bar.js function the board
+     makes it with, one line to each kind:
+     - alerts, the mark at the destination row's end: the alert and its
+       count, red for a mistake, amber for a problem and quiet for a need
+       further off; what a trip that is back still asks, its money in amber
+       and then its invoice alone; and a cancelled trip's;
+     - tags, after the destination's name and at the times row's end: the
+       way a leg goes, one way, a split's drop-off and its pickup; which leg
+       it is, alone and with its way; and Updates', with no update and with
+       the newest one's age. */
+  const MARKS = {
+    alerts: () => [
+      [Bar.alertMark('error', 'A vehicle that does not fit · Driver missing', 2), Bar.alertMark('warning', 'A driver said no', 1),
+        Bar.alertMark('quiet', 'Itinerary missing · Trip contact missing', 2)],
+      [Bar.closeMarks({ asks: ['invoice', 'balance'] }), Bar.closeMarks({ asks: ['invoice'] })],
+      [Bar.cancelledTag()],
+    ],
+    tags: () => [
+      [Bar.tagsEl({ kind: 'one way', number: 1, legs: 1 }), Bar.tagsEl({ kind: 'drop-off', number: 1, legs: 2, split: true }),
+        Bar.tagsEl({ kind: 'pickup', number: 2, legs: 2, split: true })],
+      [Bar.tagsEl({ kind: null, number: 2, legs: 3 }), Bar.tagsEl({ kind: 'one way', number: 2, legs: 3 })],
+      [Bar.chatTag(null), Bar.chatTag({ kind: 'note', actor_name: 'Dana', body: 'Pickup moved to the gym doors',
+        created_at: new Date(Date.now() - 3 * 3600e3).toISOString() })],
+    ],
+  };
+  // Lines of marks laid on a bar in place of its own, each named in its tooltip.
+  function linesOn(bar, lines) {
+    bar.replaceChildren(...lines.map(line => {
+      const row = el('div', 'scheduler-bar__row scheduler-components__marks');
+      for (const mark of line) mark.title ||= mark.querySelector('[title]')?.title || mark.getAttribute('aria-label') || '';
+      row.append(...line);
       return row;
     }));
   }
@@ -219,7 +261,12 @@
   }
 
   // A sample's board, dressed for a full board or a compact one as data.js dresses the board's.
-  const showRows = board => dress(board, view.compact);
+  /* A sample that lays more lines on its bars than the board has stands
+     them taller, its own count in place of the board's. */
+  const showRows = board => {
+    dress(board, view.compact);
+    if (board.dataset.lines) board.style.setProperty('--scheduler-bar-rows', board.dataset.lines);
+  };
 
   /* A bus's tile as the board draws it, its number and alert on line 1,
      bus-head.js's readings and its kit. */
@@ -239,6 +286,7 @@
     // A sample of the Mac's vehicle tile is drawn on a board of the Mac's own kind.
     const board = el('div', `scheduler-week scheduler-components__board${sample.tiles ? ' scheduler-week--scroll' : ''}`);
     board.style.setProperty('--scheduler-days', sample.days);
+    if (sample.lines) board.dataset.lines = sample.lines;
     const grid = el('div', 'scheduler-grid');
     for (const r of sample.rows) {
       const none = r.head === 'No vehicle';

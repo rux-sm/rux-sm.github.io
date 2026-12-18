@@ -474,17 +474,21 @@ expect('more than five: the newest five and Show all with the count, and every o
   [tipDrawn('More than five').querySelectorAll('.scheduler-tip__update').length, text(tipDrawn('More than five'), '.scheduler-tip__more'),
     everyUpdate.querySelectorAll('.scheduler-tip__update').length, text(everyUpdate, '.scheduler-tip__more')],
   [5, 'Show all 7', 7, 'Show less']);
-const adding = [tipDrawn('Adding an update'), tipDrawn('Adding an update')];
+const adding = [tipDrawn('Writing an update'), tipDrawn('Writing an update')];
+/* The same tip with the newest update open to change or delete, as the
+   board's editor holds it after its pencil or its Delete. */
+const newest = tipSample('Writing an update').rows[0].bars[0].trip.trip_updates[0].id;
+const editing = mode => tipDrawn('Writing an update', { editor: () => ({ opened: false, editing: { id: newest, mode, draft: null }, quick: null }) });
 expect('adding: one box in Add\'s place across redraws, keeping what is typed, with Cancel and a primary Save',
   adding.map(c => [c.querySelectorAll('[data-quick] input').map(n => n.value), c.querySelector('.scheduler-tip__add'), c.querySelectorAll('[data-card-action]').map(b => b.dataset.cardAction),
     c.querySelector('[data-card-action="save"]').classList.contains('rux--btn--primary')]),
   Array(2).fill([['Driver to call Coach Ortiz at 7'], null, ['cancel', 'save'], true]));
-const changing = tipDrawn('Changing an update');
+const changing = editing('edit');
 expect('changing: the update open in its place as its words in a box, with Delete, Cancel and Save, Save off until the words change',
   [changing.querySelectorAll('[data-editing]').length, changing.querySelector('[data-editing] textarea')?.value,
     changing.querySelectorAll('[data-editing] [data-edit-act]').map(b => [b.dataset.editAct, !!b.disabled])],
   [1, 'Gate 4 at the stadium, not the main doors', [['ask-delete', false], ['cancel', false], ['save', true]]]);
-expect('deleting asks first', [text(tipDrawn('Deleting an update'), '.scheduler-tip__ask'), tipDrawn('Deleting an update').querySelectorAll('[data-editing] [data-edit-act]').map(b => b.dataset.editAct)],
+expect('deleting asks first', [text(editing('delete'), '.scheduler-tip__ask'), editing('delete').querySelectorAll('[data-editing] [data-edit-act]').map(b => b.dataset.editAct)],
   ['Delete this update?', ['cancel', 'delete']]);
 const after = tipDrawn('Close-out');
 expect('close-out: its heading and count, the post-trip entry, back at the yard against the plan, the money and where it is from, then a link for what close-out asks, and no footer',
@@ -595,8 +599,9 @@ expect('each warning is the alert badge in its colour, its name leading the badg
     [['error', 'Stop lamp', '#i-error--filled'], null, 2], [['error', 'Not rolling', '#i-error--filled'], null, 2], [['error', 'Wrong vehicle', '#i-error--filled'], null, 2],
     [['warning', 'Late to spot', '#i-warning--filled'], null, 2], [['warning', 'Short on hours', '#i-warning--filled'], null, 2]]);
 expect('a bar with no warning and no problem of its own has no badge', badge(lit('At highway speed')), null);
-expect('an engine warning lamp is said on the tooltip only',
-  [say(lit('Engine warning lamp')), row(lit('Engine warning lamp')).title.includes('Engine warning lamp on')], [null, true]);
+// The live card's sample is a vehicle with its engine warning lamp on.
+const lampLit = drawn('tips', 'The live card')[0];
+expect('an engine warning lamp is said on the tooltip only', [say(lampLit), row(lampLit).title.includes('Engine warning lamp on')], [null, true]);
 expect('a red warning blinks for its first minute', lit('Not rolling').hasAttribute('data-alarm'), true);
 const wrong = lit('Wrong vehicle').querySelector('.scheduler-crew');
 expect('wrong bus: the driver marked red, with the other vehicle', [wrong.classList.contains('scheduler-crew--away'), text(wrong, '.scheduler-crew__away')], [true, 'in 119']);
@@ -636,17 +641,16 @@ expect('the board and components pages embed every duty drawing they render',
     return [...new Set(Object.values(RoadBar.DUTY).map(d => d.icon.slice(1)))].filter(id => !html.includes(`id="${id}"`));
   }), [[], []]);
 
-console.log('\n  Icons and pills');
+console.log('\n  Seat marks');
 expect('every status icon has a labeled specimen', window.SchedulerLegFacts.DRIVER_STATUSES.map(({ label, seat: { href } }) =>
-  drawn('icons', `${label} icon`).some(b => has(b, `.scheduler-crew use[href="${href}"]`))),
+  drawn('crew', 'Each status').some(b => has(b, `.scheduler-crew use[href="${href}"]`))),
   window.SchedulerLegFacts.DRIVER_STATUSES.map(() => true));
-expect('every state the vehicle icon says has a specimen',
-  ['At highway speed', 'Idling', 'Engine off', 'Stopped', 'No signal']
-    .map(name => RoadBar.vehicleState(data.sections.find(s => s.id === 'icons').samples.find(s => s.name === name).rows[0].bars[0].live.bus)),
+expect('the vehicle\'s state is its speed first, then its engine',
+  [{ mph: 64, engine: 'on' }, { mph: 0, engine: 'idle' }, { mph: 0, engine: 'off' }, { mph: 0, engine: 'on' }, { mph: null, engine: null }].map(RoadBar.vehicleState),
   ['moving', 'idle', 'off', 'on', 'unknown']);
-expect('relief specimens draw the clock with its answer and no word', window.SchedulerLegFacts.ROLES.filter(r => r.role.startsWith('relief-')).map(({ role, label }) => {
-  const [b] = drawn('icons', `${label} icon`);
-  const seat = b.querySelector(`.scheduler-crew[data-seat="${role}"]`);
+const confirmed = window.SchedulerLegFacts.DRIVER_STATUSES.find(s => s.value === 'confirmed');
+expect('a relief confirmed is the clock with its answer and no word', window.SchedulerLegFacts.ROLES.filter(r => r.role.startsWith('relief-')).map(({ role, label }) => {
+  const seat = Bar.crewEl({ role, label, who: { name: 'Sam' }, status: confirmed }, false, null);
   return [icon(seat), seat.querySelector('.scheduler-crew__seat')?.textContent ?? null];
 }), [['#r-relief--confirmed', null], ['#r-relief--confirmed', null]]);
 expect('an empty relief seat and a relief back at the yard are the clock in outline',

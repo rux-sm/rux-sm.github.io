@@ -134,8 +134,14 @@
    wrap and would carry it past the panel's edge. The collapsed title, which
    shows once the panel scrolls, is one line held to the title's width and
    ends in an ellipsis; it is absolutely positioned, so otherwise it grows
-   with its text and widens the page unseen. */
+   with its text and widens the page unseen. The box that scrolls holds what
+   is positioned in it, such as a toggle's hidden button: otherwise the
+   panel, which its transform makes their containing block, holds them, so
+   they stand at their unscrolled place outside the scroll and its clip. Low
+   in a long tab that carries a panel set in the page past the page's foot,
+   so the page scrolls, and focusing the switch scrolls it there. */
 .rux--side-panel { grid-template-columns: minmax(0, 1fr); }
+.rux--side-panel--scrolls { position: relative; }
 .rux--side-panel .rux--side-panel__collapsed-title-text {
   inset-inline: 0;
   overflow: hidden;

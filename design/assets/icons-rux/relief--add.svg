@@ -1,1 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill-rule="evenodd" d="M29.942 17.272A14 14 0 1 0 17.272 29.942A9 9 0 0 1 15.51 27.99A12 12 0 1 1 27.99 15.51A9 9 0 0 1 29.942 17.272ZM15 7H17V16L16.641 16.767L11.141 21.367L9.859 19.833L15 15.533Z"/><path fill-rule="evenodd" style="fill:var(--rux-icon-badge,currentColor)" d="M24 18H22V22H18V24H22V28H24V24H28V22H24V18Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill-rule="evenodd" d="M4 4H28V28H4ZM6 6H26V26H6Z"/><path d="M24 15H17V8H15V15H8V17H15V24H17V17H24Z"/></svg>

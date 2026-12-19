@@ -292,10 +292,10 @@
       intro: "Each seat in role order behind the driver's answer, and once the vehicle leaves, what Samsara has them doing.",
       samples: [
         { name: 'Each status', note: 'A shape to each answer, so colour is never the only sign.', days: 3, rows: statusRows },
-        { name: 'Co-driver and relief', note: 'Every seat wears its answer before its name; a relief at either end is the clock.', days: 3,
+        { name: 'Co-driver and relief', note: 'Every seat wears its answer before its name; a driver\'s is a circle and a relief\'s at either end a square.', days: 3,
           rows: [row('101', bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', start_date: day(1), end_date: day(2), buses: [{ bus: 'b101',
             crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'pending-response'], ['d3', 'relief-start', 'confirmed'], ['d6', 'relief-end']] }] }), { span: 3 }))] },
-        { name: 'Empty seats', note: 'A person in outline with a plus, counted in the red alert inside fourteen days and on the quiet mark before.', days: 3,
+        { name: 'Empty seats', note: 'An outline with a plus, counted in the red alert inside fourteen days and on the quiet mark before.', days: 3,
           rows: [row('102', bar(trip({ customer: 'Due now', start_date: day(1), end_date: day(2), buses: [{ bus: 'b102', crew: [['d4', 'driver', 'confirmed']], roles: ['driver', 'co-driver', 'relief-end'] }] }))),
             row('103', bar(trip({ customer: 'Next month', start_date: day(30), end_date: day(31), buses: [{ bus: 'b103', roles: ['driver', 'co-driver'] }] })))] },
         { name: 'A crew that does not fit', note: 'Every name gives way in an ellipsis, so each seat and its mark still show.', days: 3,
@@ -547,7 +547,7 @@
     const tagMarks = { name: 'Every tag', days: 7, wide: true, rows: [stateBars({ marks: 'tags' })],
       note: 'A line to each kind: the way a leg goes, which leg it is, and Updates with no update and with the newest one\'s age.' };
     const seatMarks = { name: 'Every seat mark', days: 7, wide: true,
-      note: 'The marks each trip state shows: the driver, the relief and the partner before the vehicle leaves, the duties while it is out and the outline once back, a mark two states share hovered for both. A cancelled trip shows its reason instead.',
+      note: 'The marks each trip state shows: the driver, the relief and the partner before the vehicle leaves, the duties and the wrong or another vehicle while it is out and the check once back, a mark two states share hovered for both. A cancelled trip shows its reason instead.',
       rows: [stateBars({ marks: 'seats' }, null, 4)] };
     const allMarks = { name: 'Every mark at once', days: 4, wide: true,
       note: 'Every flag set at once on a blue bar and a red one, then a partner\'s coach on a trip back and on one cancelled.',

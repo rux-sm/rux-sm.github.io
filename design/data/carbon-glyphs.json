@@ -597,6 +597,24 @@
         "path|d=M7.4 3.6H8.5V12.4H7.4z transform=rotate(-45 8 8)"
       ]
     },
+    "add--alt@32": {
+      "name": "add--alt",
+      "size": "32",
+      "source": "node_modules/@carbon/icons/svg/32/add--alt.svg",
+      "geometry": [
+        "path|d=M16,4c6.6,0,12,5.4,12,12s-5.4,12-12,12S4,22.6,4,16S9.4,4,16,4 M16,2C8.3,2,2,8.3,2,16s6.3,14,14,14s14-6.3,14-14 S23.7,2,16,2z",
+        "path|d=M24 15 17 15 17 8 15 8 15 15 8 15 8 17 15 17 15 24 17 24 17 17 24 17z"
+      ]
+    },
+    "next--outline@32": {
+      "name": "next--outline",
+      "size": "32",
+      "source": "node_modules/@carbon/icons/svg/32/next--outline.svg",
+      "geometry": [
+        "path|d=M16 8 14.57 9.393 20.15 15 8 15 8 17 20.15 17 14.57 22.573 16 24 24 16 16 8z",
+        "path|d=M16,30A14,14,0,1,1,30,16,14.0158,14.0158,0,0,1,16,30ZM16,4A12,12,0,1,0,28,16,12.0137,12.0137,0,0,0,16,4Z"
+      ]
+    },
     "accessibility@32": {
       "name": "accessibility",
       "size": "32",

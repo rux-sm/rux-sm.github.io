@@ -2640,8 +2640,8 @@ button.scheduler-row-head__num:focus { outline: none; }
   inline-size: var(--scheduler-mark-glyph);
   block-size: var(--scheduler-mark-glyph);
 }
-/* The badge on a driver's mark, in the status colour of their answer, on a
-   trip bar and on a phone's sheet. */
+/* The colour of a driver's answer, on a trip bar and on a phone's sheet: the
+   fill of the seat's status shape, or a duty's or a partner's badge. */
 svg[data-badge="yellow"] { --rux-icon-badge: var(--rux-status-yellow); }
 svg[data-badge="green"] { --rux-icon-badge: var(--rux-status-green); }
 svg[data-badge="red"] { --rux-icon-badge: var(--rux-status-red); }
@@ -2651,6 +2651,10 @@ svg[data-badge="gray"] { --rux-icon-badge: var(--rux-status-gray); }
    status icon, the one dark ink overrides.css gives Carbon's, so a seat's
    badge and the bar's alert read as one set in every theme. */
 svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
+/* A seat's answer is one of Carbon's filled status circles, or a relief's
+   square drawn the same way, filled in that colour with its mark cut out, so
+   the bar shows through. */
+svg[data-badge] { --rux-icon-path-1: var(--rux-icon-badge); --rux-icon-path-2: none; }
 .scheduler-crew__dot { inline-size: 13px; block-size: 13px; border-radius: 50%; background: currentColor; }
 .scheduler-crew__mark--empty > .scheduler-crew__dot { box-sizing: border-box; background: none; border: 1.5px dashed currentColor; }
 /* A relief's role after its name, on the bar's quiet step, since it says a

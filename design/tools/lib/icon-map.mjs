@@ -68,6 +68,7 @@ export const ICONS = {
   'time--filled': { material: null, rux: null },
   'accessibility': { material: 'accessible', rux: null },
   'add': { material: 'add', rux: null },
+  'add--alt': { material: 'add_circle', rux: null },
   'add-comment': { material: 'add_comment', rux: null },
   'arrow--down': { material: 'arrow_downward', rux: null },
   'arrow--left': { material: 'arrow_back', rux: null },
@@ -157,6 +158,7 @@ export const ICONS = {
   'maximize': { material: 'open_in_full', rux: null },
   'menu': { material: 'menu', rux: null },
   'minimize': { material: 'close_fullscreen', rux: null },
+  'next--outline': { material: 'arrow_circle_right', rux: null },
   'notebook': { material: 'sticky_note_2', rux: null },  // A written note; Material's notebook is a bound book.
   'notification': { material: 'notifications', rux: null },
   'notification--new': { material: 'notifications_active', rux: null },
@@ -215,20 +217,14 @@ export const ICONS = {
   'duty--sleeper': { material: null, rux: 'duty--sleeper' },  // Samsara's sleeper berth: a moon cut out of a disc.
   'duty--off': { material: null, rux: 'duty--off' },  // Samsara's off duty: Carbon's pause disc over dark ink.
   'duty--none': { material: null, rux: 'duty--none' },  // A driver Samsara has no duty status for: Carbon's help question mark cut out of a disc, so it reads apart from off duty's pause.
-  'relief--add': { material: null, rux: 'relief--add' },  // A relief seat still to be assigned: the clock in outline with a plus.
-  'relief--not-sent': { material: null, rux: 'relief--not-sent' },  // A relief driver not yet sent their trip: the solid clock with a plain disc in its ink.
-  'relief--pending': { material: null, rux: 'relief--pending' },  // A relief back at the yard: the clock in outline.
-  'relief--waiting': { material: null, rux: 'relief--waiting' },  // A relief driver whose answer is waited on: the clock with a yellow disc that has a clock cut out of it.
-  'relief--confirmed': { material: null, rux: 'relief--confirmed' },  // A relief driver who said yes: the clock with a green disc that has a check cut out of it.
-  'relief--declined': { material: null, rux: 'relief--declined' },  // A relief driver who said no: the clock with a red slashed ring.
-  'user--add': { material: null, rux: 'user--add' },  // A driver still to be assigned: the person in outline with a plus.
-  'user--not-sent': { material: null, rux: 'user--not-sent' },  // A driver not yet sent their trip: the person with a plain disc in their ink.
-  'user--riding': { material: null, rux: 'user--riding' },  // A driver riding in another of the trip's buses: the person alone.
-  'user--pending': { material: null, rux: 'user--pending' },  // A driver back at the yard: the person in outline.
-  'user--waiting': { material: null, rux: 'user--waiting' },  // A driver whose answer is waited on: the person with a yellow disc that has a clock cut out of it.
-  'user--alert': { material: null, rux: 'user--alert' },  // A driver in another bus: the person with a yellow warning triangle.
-  'user--confirmed': { material: null, rux: 'user--confirmed' },  // A driver who said yes: the person with a green disc that has a check cut out of it.
-  'user--declined': { material: null, rux: 'user--declined' },  // A driver who said no: the person with a red slashed ring.
+  'relief--add': { material: null, rux: 'relief--add' },  // A relief seat still to be assigned: Carbon's add--alt drawn as a square, outline with a plus.
+  'relief--not-sent': { material: null, rux: 'relief--not-sent' },  // A relief driver not yet sent their trip: a square in outline, radio-button's twin.
+  'relief--riding': { material: null, rux: 'relief--riding' },  // A relief riding in another of the trip's buses: a square in outline with next--outline's arrow.
+  'relief--alert': { material: null, rux: 'relief--alert' },  // A relief in another bus: a filled square with warning--filled's ! cut out.
+  'relief--back': { material: null, rux: 'relief--back' },  // A relief back at the yard: a square in outline with checkmark--outline's check.
+  'relief--waiting': { material: null, rux: 'relief--waiting' },  // A relief driver whose answer is waited on: a filled square with pending--filled's three dots cut out.
+  'relief--confirmed': { material: null, rux: 'relief--confirmed' },  // A relief driver who said yes: a filled square with checkmark--filled's check cut out.
+  'relief--declined': { material: null, rux: 'relief--declined' },  // A relief driver who said no: a filled square with misuse's X cut out.
   'user--avatar': { material: 'account_circle', rux: null },
   'user--multiple': { material: 'groups', rux: null },
   'van': { material: null, rux: null },  // A passenger van, as a vehicle type draws it; Material's van is the shuttle's.

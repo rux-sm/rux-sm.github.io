@@ -5,8 +5,8 @@
    driver's seat says what Samsara has them doing: its duty in place of
    their answer, a symbol in a status disc, or the question mark while
    Samsara has them signed out. A driver Samsara has in another bus wears
-   the person with a yellow !, and a co-driver in another of the buses they
-   ride the filled person. Their hours and their rest are their tile's in
+   a yellow ! cut out of their seat's shape, and a co-driver in another of
+   the buses they ride the outline with an arrow. Their hours and their rest are their tile's in
    the driver rail, and the live card says it in full.
 
    `draw(bar, bus, live)` draws it on a bar bar.js drew, or takes it off
@@ -138,10 +138,11 @@
     none: { href: '#r-duty--none', badge: 'gray' },
   };
   const seatOf = d => SEATS[d?.wheel ? 'driving' : d?.duty] ?? SEATS.none;
-  /* A driver Samsara has in another bus, the person with a yellow !, and one
-     in another of the buses they ride, the filled person. */
-  const AWAY = { href: '#r-user--alert', badge: 'yellow' };
-  const RIDING = { href: '#r-user--riding', badge: null };
+  /* A driver Samsara has in another bus, Carbon's yellow warning circle, and
+     one in another of the buses they ride, its circle with an arrow, each a
+     square for a relief as bar.js's `seatMark` swaps it. */
+  const AWAY = { href: '#i-warning--filled', badge: 'yellow' };
+  const RIDING = { href: '#i-next--outline', badge: null };
   /* A seat's mark as `seat` draws it, or with none as bar.js drew it, which
      is kept on the mark meanwhile. */
   function markTo(item, seat) {
@@ -162,15 +163,15 @@
     const kept = was ?? { href: svg.querySelector('use').getAttribute('href'), badge: svg.dataset.badge ?? null,
       label: m.getAttribute('aria-label') ?? '', said: item.dataset.said ?? '' };
     if (!was) m.dataset.was = JSON.stringify(kept);
-    window.SchedulerBar.glyphTo(svg, seat.href);
+    window.SchedulerBar.glyphTo(svg, window.SchedulerBar.seatMark(seat.href, item.dataset.seat));
     delete svg.dataset.badge;
     if (seat.badge) svg.dataset.badge = seat.badge;
     m.setAttribute('aria-label', [kept.label, seat.word].join(' · '));
     item.dataset.said = [kept.said, seat.word].join(' · ');
   }
   /* A seat with someone in it wears its duty, or the question mark while
-     Samsara has them signed out; a driver in the wrong bus the person with a
-     yellow !, and one in another of the buses they ride the filled person. */
+     Samsara has them signed out; a driver in the wrong bus the yellow !, and
+     one in another of the buses they ride the outline with an arrow. */
   function crewOn(item, bus, d, elsewhere, riding = null) {
     markTo(item, !bus || !item.dataset.driverId ? null
       : elsewhere ? { ...AWAY, word: `In ${elsewhere.bus}` }

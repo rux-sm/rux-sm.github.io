@@ -338,25 +338,33 @@
 
   /* THE CREW LINE, one meaning to a place, and it always starts with an icon,
      so names line up down the board and none looks unfinished. Before a name
-     is where that seat stands: until the bus leaves, the driver's answer, a
-     person in outline with a plus while still to be assigned, solid with a plain disc once assigned, and
-     then with the answer in that disc's place, in its status colour; once it
-     has left the answers are spent, whatever they were: a grey question mark while the
-     trip runs, which road-bar.js turns to the driver's duty where Samsara
-     says it, and the person in outline, without the plus, once it is back. An empty seat is the outline person with a plus,
-     and the alert tag says how urgent it is. A relief is a clock where a
-     driver is the person, with the same badges; while the trip runs, when
-     every seat wears its duty, a relief says so in a word after the name. */
+     is where that seat stands, a status shape with no figure: until the bus
+     leaves, the driver's answer, in outline until the driver is asked and
+     filled from then on, the colour and the cut-out mark saying the answer.
+     A seat to fill is the outline with a plus, an assigned one the plain
+     outline, both in the name's ink; asked, yes and no fill it yellow, green
+     and red with three dots, a check or an X cut out, so the bar shows
+     through. A circle is a driver for the whole trip and a square a
+     relief. Once the bus has left the answers are spent, whatever they were:
+     a grey question mark while the trip runs, which road-bar.js turns to the
+     driver's duty where Samsara says it, the outline with an arrow for one
+     riding another of the trip's buses or a yellow ! for one in the wrong
+     bus, and the outline with a check once it is back. The alert tag says
+     how urgent an empty seat is; while the trip runs, when every seat wears
+     its duty, a relief says so in a word after the name. */
   const RELIEF_ROLES = new Set(['relief-start', 'relief-end']);
-  const EMPTY_SEAT = { href: '#r-user--add', box: '0 0 32 32', indicator: null, badge: null };
-  // Each person's relief twin, the clock, named whole so a page carries its symbol.
+  const EMPTY_SEAT = { href: '#i-add--alt', box: '0 0 32 32', indicator: null, badge: null };
+  /* Each circle's relief twin, the square, named whole so a page
+     carries its symbol; `seatMark(href, role)` is the one a seat of that role wears. */
   const RELIEF_GLYPHS = {
-    '#r-user--add': '#r-relief--add', '#r-user--pending': '#r-relief--pending', '#r-user--not-sent': '#r-relief--not-sent', '#r-user--waiting': '#r-relief--waiting',
-    '#r-user--confirmed': '#r-relief--confirmed', '#r-user--declined': '#r-relief--declined',
+    '#i-add--alt': '#r-relief--add', '#i-radio-button': '#r-relief--not-sent', '#i-pending--filled': '#r-relief--waiting',
+    '#i-checkmark--filled': '#r-relief--confirmed', '#i-misuse': '#r-relief--declined',
+    '#i-next--outline': '#r-relief--riding', '#i-warning--filled': '#r-relief--alert', '#i-checkmark--outline': '#r-relief--back',
   };
+  const seatMark = (href, role) => (RELIEF_ROLES.has(role) && RELIEF_GLYPHS[href]) || href;
   const STAGES = {
     out: { glyph: { href: '#r-duty--none', box: '0 0 32 32', indicator: null, badge: 'gray' }, words: 'On the trip' },
-    back: { glyph: { href: '#r-user--pending', box: '0 0 32 32', indicator: null }, words: 'Trip finished' },
+    back: { glyph: { href: '#i-checkmark--outline', box: '0 0 32 32', indicator: null }, words: 'Trip finished' },
   };
   // Where a trip's leg has got to: `back` once the trip is, `out` once its bus has left, else null.
   const stageOf = (trip, leg) => {
@@ -367,8 +375,7 @@
   // A seat's glyph before its name. `crewEl` draws it, and the phone's half sheet its seats.
   function crewGlyph(c, stage) {
     const glyph = c.needed ? EMPTY_SEAT : stage ? STAGES[stage].glyph : { ...c.status.seat, box: '0 0 32 32', indicator: null };
-    const twin = RELIEF_ROLES.has(c.role) && RELIEF_GLYPHS[glyph.href];
-    return twin ? { ...glyph, href: twin } : glyph;
+    return { ...glyph, href: seatMark(glyph.href, c.role) };
   }
   const glyphEl = g => {
     const svg = svgUse(g.href, '16', g.box);
@@ -389,7 +396,7 @@
     const item = el(press ? 'button' : 'span', ['scheduler-crew', c.status?.value === 'declined' && !stage && 'scheduler-crew--declined',
       c.needed && due && 'scheduler-crew--due'].filter(Boolean).join(' '));
     if (press) menuOpener(item);
-    // The person keeps the name's ink; a status colour is the badge's alone.
+    // The mark takes the name's ink; an answer's colour comes from its badge alone.
     const mark = el('span', c.needed ? 'scheduler-crew__mark scheduler-crew__mark--empty' : 'scheduler-crew__mark');
     if (!c.needed) {
       mark.setAttribute('role', 'img');
@@ -827,6 +834,6 @@
   const opensSection = (showing, current, requested) => !showing || current !== requested;
 
   window.SchedulerBar = {
-    draw, setMissingDays, crewGlyph, partnerGlyph, seatEl, closeMarks, cancelledTag, tagsEl, chatTag, stageOf, hasLeft, glyphEl, glyphTo, alertMark, alertTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone,
+    draw, setMissingDays, crewGlyph, seatMark, partnerGlyph, seatEl, closeMarks, cancelledTag, tagsEl, chatTag, stageOf, hasLeft, glyphEl, glyphTo, alertMark, alertTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone,
   };
 })();

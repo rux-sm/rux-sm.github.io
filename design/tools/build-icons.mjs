@@ -70,6 +70,12 @@ const ICONS = [
   // icon: a driver out on the trip, a trip with no bus, a vehicle the customer
   // drives and a cancelled trip's reason.
   'user--filled', 'bus', 'car', 'error--outline',
+  // A DRIVER SEAT'S ANSWER on that line, a circle for a driver of the whole
+  // trip: Carbon's add--alt for a seat to fill, its radio-button ring once
+  // assigned, then pending--filled, checkmark--filled and misuse; while
+  // the trip runs, next--outline riding another of its buses and
+  // warning--filled in the wrong one; once back, checkmark--outline.
+  'add--alt', 'next--outline',
   // THE REST OF WHAT THE SCHEDULER NAMES, which draws from Carbon and, where
   // Carbon has no drawing, from assets/icons-rux/.
   'accessibility', 'add-comment', 'arrow--left', 'attachment', 'building', 'calculator',

@@ -114,13 +114,14 @@
   /* EVERY SEAT GLYPH A TRIP STATE SHOWS, laid on its bar in place of its
      four lines, one line to each kind of glyph, each from the code that
      draws it on the board, so a change there shows here. Before the vehicle
-     leaves, `stage` null: the driver's person, bar.js's empty seat and each
-     answer, the relief's clock with the same, and the partner's building
-     and its two answers. While it is out: road-bar.js's driver in another
-     vehicle and one riding another of the trip's, each duty it draws after
-     the stage's question mark, and the partner out. Once back: the person
-     and the clock in outline, and the partner back. A glyph two states
-     share is laid once, its tooltip naming each. */
+     leaves, `stage` null: bar.js's empty seat and each answer for the
+     driver's circle, the same for the relief's square, and the partner's
+     building and its two answers. While it is out: road-bar.js's driver in
+     another vehicle and one riding another of the trip's, as a circle and
+     as a square, each duty it draws after the stage's question mark, and
+     the partner out. Once back: the circle and the square with a check, and
+     the partner back. A glyph two states share is laid once, its tooltip
+     naming each. */
   function seatsOn(bar, stage) {
     const { DRIVER_STATUSES } = window.SchedulerLegFacts;
     const seat = (role, more = {}) => ({ role, label: '', ...more });
@@ -130,7 +131,9 @@
     ];
     const partner = (confirmed, stage, said) => [Bar.partnerGlyph({ partner_confirmed: confirmed }, stage), said];
     const lines = {
-      out: [[[RoadBar.AWAY, 'In another vehicle'], [RoadBar.RIDING, 'Riding another of the trip\'s vehicles']],
+      out: [[[RoadBar.AWAY, 'In another vehicle'], [RoadBar.RIDING, 'Riding another of the trip\'s vehicles'],
+        ...[[RoadBar.AWAY, 'Relief in another vehicle'], [RoadBar.RIDING, 'Relief riding another of the trip\'s vehicles']]
+          .map(([g, said]) => [{ ...g, href: Bar.seatMark(g.href, 'relief-start') }, said])],
         [[Bar.crewGlyph(seat('driver'), 'out'), 'On the trip, no reading'],
           ...Object.entries(RoadBar.SEATS).map(([duty, g]) => [g, RoadBar.DUTY[duty]?.word ?? 'Not logged in'])],
         [partner(true, 'out', 'Partner, on the trip')]],

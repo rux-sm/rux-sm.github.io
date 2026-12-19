@@ -393,15 +393,15 @@ const window = {};
      warning when it ends, as a request out to a driver turns Confirmed or
      Declined; Carbon's grey Pending is a hold for want of resources. */
   const DRIVER_STATUSES = [
-    { value: 'off', label: 'Not sent', tone: 'off', icon: '#i-circle-dash', indicator: 'rux--icon-indicator--not-started', seat: { href: '#r-user--not-sent', badge: null } },
-    { value: 'pending-assignment', label: 'Pending assignment', tone: 'warning', icon: ALERT_ICON.warning, indicator: 'rux--icon-indicator--caution-minor', seat: { href: '#r-user--add', badge: null } },
-    { value: 'pending-response', label: 'Pending response', tone: 'normal', icon: '#i-in-progress', indicator: 'rux--icon-indicator--in-progress', seat: { href: '#r-user--waiting', badge: 'yellow' } },
-    { value: 'confirmed', label: 'Confirmed', tone: 'success', icon: '#i-checkmark--filled', indicator: 'rux--icon-indicator--succeeded', seat: { href: '#r-user--confirmed', badge: 'green' } },
-    { value: 'declined', label: 'Declined', tone: 'error', icon: '#i-error--filled', indicator: 'rux--icon-indicator--failed', seat: { href: '#r-user--declined', badge: 'red' } },
+    { value: 'off', label: 'Not sent', tone: 'off', icon: '#i-circle-dash', indicator: 'rux--icon-indicator--not-started', seat: { href: '#i-radio-button', badge: null } },
+    { value: 'pending-assignment', label: 'Pending assignment', tone: 'warning', icon: ALERT_ICON.warning, indicator: 'rux--icon-indicator--caution-minor', seat: { href: '#i-add--alt', badge: null } },
+    { value: 'pending-response', label: 'Pending response', tone: 'normal', icon: '#i-in-progress', indicator: 'rux--icon-indicator--in-progress', seat: { href: '#i-pending--filled', badge: 'yellow' } },
+    { value: 'confirmed', label: 'Confirmed', tone: 'success', icon: '#i-checkmark--filled', indicator: 'rux--icon-indicator--succeeded', seat: { href: '#i-checkmark--filled', badge: 'green' } },
+    { value: 'declined', label: 'Declined', tone: 'error', icon: '#i-error--filled', indicator: 'rux--icon-indicator--failed', seat: { href: '#i-misuse', badge: 'red' } },
   ];
-  /* Each state's `seat` is its mark before a driver's name on a trip bar:
-     the person, and in a badge on them their answer, `badge` the status
-     colour it takes, or none for the name's own ink. */
+  /* Each state's `seat` is its mark before a driver's name on a trip bar,
+     Carbon's circle for it, `badge` the status colour it is filled in, or
+     none for the name's own ink; bar.js swaps in a relief's square. */
   /* A status row's identity: trip, driver, leg and role, the leg by the key
      week.js gives it, its id on a trip read with its legs. */
   const statusKey = (tripId, driverId, leg, role) =>

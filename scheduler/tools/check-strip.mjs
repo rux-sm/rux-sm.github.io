@@ -207,10 +207,14 @@ const VIEWS = `(async () => {
   const out = [];
   {
     const lines = 4;
+    /* A bar is its 18px lines but the last, then the crew: 8px, the 1px
+       rule, 8px, the 12px role and the 18px name, inside 8px either end;
+       its row is the bar and 4px above and below it. */
+    const bar = (lines - 1) * 18 + 8 + 1 + 8 + 12 + 18 + 16;
     const v = { lines, bars: [], rows: [], boxes: [], heads: 0, inView: 0, painted: 0, height: null };
     for (const b of sch.querySelectorAll('.scheduler-bar')) {
       const r = b.getBoundingClientRect();
-      if (r.height && r.height !== lines * 18 + 16) v.bars.push(+r.height.toFixed(2));
+      if (r.height && r.height !== bar) v.bars.push(+r.height.toFixed(2));
       if (r.height && inView(r)) { v.inView++; measure(b, 'the bar ' + (b.querySelector('.scheduler-bar__dest')?.textContent ?? '').replace(/\\s+/g, ' ').trim().slice(0, 24), v); }
     }
     for (const head of sch.querySelectorAll('.scheduler-row:not([data-shut]) > .scheduler-row-head')) {
@@ -220,7 +224,7 @@ const VIEWS = `(async () => {
       const h = box.height;
       v.heads++;
       v.height = v.height === null ? h : Math.min(v.height, h);
-      if (h % (lines * 18 + 24)) v.rows.push({ bus, h: +h.toFixed(2) });
+      if (h % (bar + 8)) v.rows.push({ bus, h: +h.toFixed(2) });
       measure(head, bus, v);
     }
     /* The rail beside four lines: every row 56px, its two-line tile 48px from

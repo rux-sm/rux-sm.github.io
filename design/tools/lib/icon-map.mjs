@@ -158,6 +158,7 @@ export const ICONS = {
   'maximize': { material: 'open_in_full', rux: null },
   'menu': { material: 'menu', rux: null },
   'minimize': { material: 'close_fullscreen', rux: null },
+  'next--filled': { material: 'arrow_circle_right-fill', rux: null },
   'next--outline': { material: 'arrow_circle_right', rux: null },
   'notebook': { material: 'sticky_note_2', rux: null },  // A written note; Material's notebook is a bound book.
   'notification': { material: 'notifications', rux: null },
@@ -208,23 +209,14 @@ export const ICONS = {
   'upload': { material: 'upload', rux: null },
   'user': { material: 'person', rux: null },
   'user--filled': { material: 'person-fill', rux: null },
-  'company': { material: null, rux: 'company' },  // A company whose job is done: a building in outline.
-  'company--confirmed': { material: null, rux: 'company--confirmed' },  // A company that said yes: a building with a check in a badge.
-  'company--filled': { material: null, rux: 'company--filled' },  // A company doing the job: a solid building.
-  'company--waiting': { material: null, rux: 'company--waiting' },  // A company yet to answer: a building with a clock in a badge.
-  'duty--driving': { material: null, rux: 'duty--driving' },  // Samsara's driving: a steering wheel cut out of a disc.
-  'duty--on': { material: null, rux: 'duty--on' },  // Samsara's on duty, not driving: Carbon's play disc over dark ink.
-  'duty--sleeper': { material: null, rux: 'duty--sleeper' },  // Samsara's sleeper berth: a moon cut out of a disc.
-  'duty--off': { material: null, rux: 'duty--off' },  // Samsara's off duty: Carbon's pause disc over dark ink.
-  'duty--none': { material: null, rux: 'duty--none' },  // A driver Samsara has no duty status for: Carbon's help question mark cut out of a disc, so it reads apart from off duty's pause.
-  'relief--add': { material: null, rux: 'relief--add' },  // A relief seat still to be assigned: Carbon's add--alt drawn as a square, outline with a plus.
-  'relief--not-sent': { material: null, rux: 'relief--not-sent' },  // A relief driver not yet sent their trip: a square in outline, radio-button's twin.
-  'relief--riding': { material: null, rux: 'relief--riding' },  // A relief riding in another of the trip's buses: a square in outline with next--outline's arrow.
-  'relief--alert': { material: null, rux: 'relief--alert' },  // A relief in another bus: a filled square with warning--filled's ! cut out.
-  'relief--back': { material: null, rux: 'relief--back' },  // A relief back at the yard: a square in outline with checkmark--outline's check.
-  'relief--waiting': { material: null, rux: 'relief--waiting' },  // A relief driver whose answer is waited on: a filled square with pending--filled's three dots cut out.
-  'relief--confirmed': { material: null, rux: 'relief--confirmed' },  // A relief driver who said yes: a filled square with checkmark--filled's check cut out.
-  'relief--declined': { material: null, rux: 'relief--declined' },  // A relief driver who said no: a filled square with misuse's X cut out.
+  'company--filled': { material: null, rux: 'company--filled' },  // A partner company covering a bus: a solid building, green once it confirms.
+  'duty--driving': { material: null, rux: 'duty--driving' },  // Samsara's driving: a solid circle with D cut out.
+  'duty--on': { material: null, rux: 'duty--on' },  // Samsara's on duty, not driving: a solid circle with ON cut out.
+  'duty--sleeper': { material: null, rux: 'duty--sleeper' },  // Samsara's sleeper berth: a solid circle with SB cut out.
+  'duty--off': { material: null, rux: 'duty--off' },  // Samsara's off duty: a solid circle with OFF cut out.
+  'duty--yard': { material: null, rux: 'duty--yard' },  // Samsara's yard move, on duty off the road: a solid circle with YM cut out.
+  'duty--personal': { material: null, rux: 'duty--personal' },  // Samsara's personal conveyance, off duty at the wheel: a solid circle with PC cut out.
+  'duty--none': { material: null, rux: 'duty--none' },  // A driver Samsara has no duty status for: a solid circle with Carbon's help question mark cut out.
   'user--avatar': { material: 'account_circle', rux: null },
   'user--multiple': { material: 'groups', rux: null },
   'van': { material: null, rux: null },  // A passenger van, as a vehicle type draws it; Material's van is the shuttle's.

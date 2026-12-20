@@ -113,15 +113,14 @@
 
   /* EVERY SEAT GLYPH A TRIP STATE SHOWS, laid on its bar in place of its
      four lines, one line to each kind of glyph, each from the code that
-     draws it on the board, so a change there shows here. Before the vehicle
-     leaves, `stage` null: bar.js's empty seat and each answer for the
-     driver's circle, the same for the relief's square, and the partner's
+     draws it on the board, so a change there shows here. Every seat wears
+     the same marks, its label saying its role. Before the vehicle leaves,
+     `stage` null: bar.js's empty seat and each answer, and the partner's
      building and its two answers. While it is out: road-bar.js's driver in
-     another vehicle and one riding another of the trip's, as a circle and
-     as a square, each duty it draws after the stage's question mark, and
-     the partner out. Once back: the circle and the square with a check, and
-     the partner back. A glyph two states share is laid once, its tooltip
-     naming each. */
+     another vehicle and one riding another of the trip's, each duty it draws
+     after the stage's question mark, and the partner out. Once back: the
+     check, and the partner back. A glyph two states share is laid once, its
+     tooltip naming each. */
   function seatsOn(bar, stage) {
     const { DRIVER_STATUSES } = window.SchedulerLegFacts;
     const seat = (role, more = {}) => ({ role, label: '', ...more });
@@ -131,15 +130,13 @@
     ];
     const partner = (confirmed, stage, said) => [Bar.partnerGlyph({ partner_confirmed: confirmed }, stage), said];
     const lines = {
-      out: [[[RoadBar.AWAY, 'In another vehicle'], [RoadBar.RIDING, 'Riding another of the trip\'s vehicles'],
-        ...[[RoadBar.AWAY, 'Relief in another vehicle'], [RoadBar.RIDING, 'Relief riding another of the trip\'s vehicles']]
-          .map(([g, said]) => [{ ...g, href: Bar.seatMark(g.href, 'relief-start') }, said])],
+      out: [[[RoadBar.AWAY, 'In another vehicle'], [RoadBar.RIDING, 'Riding another of the trip\'s vehicles']],
         [[Bar.crewGlyph(seat('driver'), 'out'), 'On the trip, no reading'],
           ...Object.entries(RoadBar.SEATS).map(([duty, g]) => [g, RoadBar.DUTY[duty]?.word ?? 'Not logged in'])],
         [partner(true, 'out', 'Partner, on the trip')]],
-      back: [[[Bar.crewGlyph(seat('driver'), 'back'), 'Trip finished']], [[Bar.crewGlyph(seat('relief-start'), 'back'), 'Trip finished']],
+      back: [[[Bar.crewGlyph(seat('driver'), 'back'), 'Trip finished']],
         [partner(true, 'back', 'Partner, trip finished')]],
-    }[stage] ?? [answers('driver'), answers('relief-start'),
+    }[stage] ?? [answers('driver'),
       [partner(false, null, 'Partner not confirmed'), partner(true, null, 'Partner confirmed')]];
     bar.replaceChildren(...lines.map(line => {
       const row = el('div', 'scheduler-bar__row scheduler-components__marks');

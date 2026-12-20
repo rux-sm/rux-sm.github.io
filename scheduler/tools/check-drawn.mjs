@@ -5,12 +5,14 @@
 // Full board and its Compact one, and then each list page, which the
 // stand-in gives no rows, so its frame, toolbar and empty state. It reads
 // what Chrome drew on each, in each theme asked for:
-//   - no text under 12px, Carbon's smallest type;
+//   - no text under 10px, the role over a seat's name, two steps under
+//     Carbon's smallest 12px;
 //   - every size with a tracking the theme gives a type role of that size,
 //     which in Carbon's themes is 0.32px at 12px, 0.16px at 14px and none
 //     from 16px, a single letter aside, which has no tracking to speak of;
-//   - every text 4.5 to 1 on what is behind it, 3 to 1 from 24px, a bar
-//     being saved or dragged aside, which is dimmed on purpose for a moment;
+//   - every text 4.5 to 1 on what is behind it, 3 to 1 from 24px and for
+//     a placeholder, a bar being saved or dragged aside, which is dimmed on
+//     purpose for a moment;
 //   - every gap in a row or a grid of the scheduler's own on Carbon's
 //     spacing scale;
 //   - every mark in a bar taking a press on 24px by its row's 18px;
@@ -120,7 +122,7 @@ const DRAWN = `(async theme => {
     const cs = getComputedStyle(e), size = parseFloat(cs.fontSize);
     if (!size) continue;
     counts.text++;
-    if (size < 12) note('small', size + 'px', e);
+    if (size < 10) note('small', size + 'px', e);
     const ls = cs.letterSpacing === 'normal' ? 0 : parseFloat(cs.letterSpacing);
     const want = TRACK.get(size);
     if (want && words.length > 1 && !want.some(v => Math.abs(ls - v) < 0.011)) note('tracking', size + 'px with ' + ls + 'px, not ' + [...new Set(want)].join(' or ') + 'px', e);
@@ -128,7 +130,7 @@ const DRAWN = `(async theme => {
     if (e.closest('[disabled], [aria-disabled="true"], .rux--btn--disabled, .rux--content-switcher, .scheduler-bar--saving, .scheduler-bar--dragging, .scheduler-ghost')) continue;
     const bg = behind(e), ink = rgba(cs.color), on = over([ink[0], ink[1], ink[2], ink[3] * strength(e)], bg);
     const r = ratio(on, bg), large = size >= 24 || (size >= 18.66 && Number(cs.fontWeight) >= 600);
-    if (r < (large ? 3 : 4.5)) note('contrast', (Math.round(r * 100) / 100) + ' to 1, ' + hex(on) + ' on ' + hex(bg) + ', ' + size + 'px', e);
+    if (r < (large || e.closest('.scheduler-placeholder') ? 3 : 4.5)) note('contrast', (Math.round(r * 100) / 100) + ' to 1, ' + hex(on) + ' on ' + hex(bg) + ', ' + size + 'px', e);
   }
 
   for (const e of root.querySelectorAll('[class*="scheduler-"]')) {
@@ -166,7 +168,7 @@ const DRAWN = `(async theme => {
     }
     for (const seat of e.children) {
       const end = seat.getBoundingClientRect().right;
-      for (const icon of seat.querySelectorAll(':scope > .scheduler-crew__mark, :scope > .scheduler-crew__seat')) {
+      for (const icon of seat.querySelectorAll(':scope > .scheduler-crew__mark')) {
         const past = Math.round(icon.getBoundingClientRect().right - end);
         if (past > 0) note('cut', 'an icon ' + past + 'px past its driver', seat);
       }
@@ -175,7 +177,7 @@ const DRAWN = `(async theme => {
   return { theme, counts, faults: Object.fromEntries(Object.entries(faults).map(([k, m]) => [k, [...m.values()].sort((a, b) => b.n - a.n)])) };
 })`;
 
-const SAID = { small: 'text under 12px', tracking: 'a size without its tracking', contrast: 'text under 4.5 to 1', gap: 'a gap off the scale', press: 'a mark with too small a press', cut: 'a crew member or icon past its space' };
+const SAID = { small: 'text under 10px', tracking: 'a size without its tracking', contrast: 'text under 4.5 to 1', gap: 'a gap off the scale', press: 'a mark with too small a press', cut: 'a crew member or icon past its space' };
 
 async function main() {
   const chrome = CHROMES.find(p => existsSync(p));

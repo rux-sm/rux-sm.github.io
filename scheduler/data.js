@@ -17161,7 +17161,7 @@
     byId('tell').hidden = !reached || !changed.length;
 
     /* Their answer, a radio group of the five, theirs checked, each with the
-       mark the seat wears for it on the bar, a circle or a relief's square;
+       mark the seat wears for it on the bar;
        it saves, so it needs the log-in. */
     const answers = byId('answers');
     answers.replaceChildren(...DRIVER_STATUSES.map(st => {

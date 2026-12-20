@@ -153,9 +153,10 @@
   // The bar's vehicle, and the partner covering it, if one does.
   const assignOf = (trip, bar) => (trip.trip_assignments || []).find(a => String(a.id) === bar.dataset.assignmentId);
   const partnerOf = (assign, board) => (assign?.partner_id != null ? board.partnersById?.get(assign.partner_id) ?? { name: 'A partner' } : null);
-  /* The bar's bus and its seats, each driver by name with the bar's own
-     answer before it and a relief's word after, or the partner covering it
-     with its answer's mark. */
+  /* The bar's bus and its seats, each its role over the driver's name with
+     the bar's own answer before it, as the bar's drivers row draws them, or
+     the partner covering it with its answer's mark, which the bus's place
+     already names. */
   function sheetCrew(trip, bar, board) {
     const assign = assignOf(trip, bar);
     const leg = legByKey(trip, bar.dataset.legKey || bar.dataset.leg, bar.dataset.routeId || null) ?? { from: trip.start_date, to: trip.end_date };
@@ -168,10 +169,7 @@
     }
     return (assign ? crewOf(trip, assign, board.driversById, board.statuses, { riders: true }) : []).map(c => {
       const seat = el('span', 'scheduler-sheet__seat');
-      seat.append(Bar.glyphEl(Bar.crewGlyph(c, stage)));
-      seat.append(el('span', null, c.needed ? (c.role.startsWith('relief-') ? 'No relief' : `No ${c.label.toLowerCase()}`) : Bar.crewName(c)));
-      const role = Bar.seatEl(c, stage);
-      if (role) seat.append(role);
+      seat.append(el('span', 'scheduler-crew__role', Bar.roleWord(c.role)), Bar.glyphEl(Bar.crewGlyph(c, stage)), el('span', null, Bar.seatName(c)));
       return seat;
     });
   }

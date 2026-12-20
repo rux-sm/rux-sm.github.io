@@ -19,6 +19,11 @@
 /* The phone's safe areas: the home bar under the page, and the camera cutout
    beside it in landscape. Zero everywhere else. */
 :root {
+  /* A SEAT'S ROLE over its name, five sixths of the name's label-01, 10px
+     on a 12px line, as a read-only field's label stands smaller than its
+     value; Carbon has no type this small, so it is worked from its 12px. */
+  --scheduler-role-fs: calc(var(--rux-label-01-font-size) * 5 / 6);
+  --scheduler-role-h: calc(var(--scheduler-role-fs) * 1.2);
   --scheduler-safe-bottom: env(safe-area-inset-bottom, 0px);
   --scheduler-safe-left: env(safe-area-inset-left, 0px);
   --scheduler-safe-right: env(safe-area-inset-right, 0px);
@@ -151,8 +156,13 @@
   --scheduler-pill-word-pad: 6px;
   /* A BAR'S LINES AND ITS OWN SPACE: every line Carbon's 18px compact
      line, so a mark on one line has its whole 18px press clear of the next,
-     with 8px inside the bar on every side: four lines make an 88px bar. */
-  --scheduler-bar-lines-h: calc(var(--scheduler-bar-rows) * var(--scheduler-row-h));
+     with 8px inside the bar on every side. The last, the crew, is each
+     seat's role on its 12px line over its name's 18px, under a 1px rule
+     with the bar's 8px either side, as Carbon sets a read-only field's label
+     over its value: three lines and the crew make a 117px bar. */
+  --scheduler-crew-rule: 1px;
+  --scheduler-crew-h: calc(2 * var(--rux-spacing-03) + var(--scheduler-crew-rule) + var(--scheduler-role-h) + var(--scheduler-row-h));
+  --scheduler-bar-lines-h: calc((var(--scheduler-bar-rows) - 1) * var(--scheduler-row-h) + var(--scheduler-crew-h));
   --scheduler-bar-h: calc(var(--scheduler-bar-lines-h) + 2 * var(--rux-spacing-03));
   --scheduler-bar-pad-block: var(--rux-spacing-03);
   --scheduler-bar-pad-inline: var(--rux-spacing-03);
@@ -1682,6 +1692,41 @@ button.scheduler-row-head__num:focus { outline: none; }
    back, `--scheduler-bar-rows` dropping with it. */
 .scheduler-week--compact .scheduler-bar__client { display: none; }
 
+/* THE CREW, the bar's last line: its roles over its names in a band from
+   a rule in the bar's own Carbon tag border to the bar's foot, the bar's 8px over the rule and inside the
+   band above and below, so the drivers read apart from the trip's words
+   and the two parts stand even. Each seat fills the band's height, so a
+   seat's fill under the pointer is the band's from the rule to the foot.
+   The rule runs under the head alone, as the bar's tail paint covers it,
+   so on a bar of one tone, a trip that is back or a phone's, it runs the
+   whole bar. */
+.scheduler-bar {
+  --scheduler-crew-band: calc(var(--rux-spacing-03) + var(--scheduler-role-h) + var(--scheduler-row-h) + var(--scheduler-bar-pad-block));
+}
+.scheduler-bar > .scheduler-bar__drivers {
+  block-size: var(--scheduler-crew-band);
+  margin-block: calc(var(--rux-spacing-03) + var(--scheduler-crew-rule)) calc(-1 * var(--scheduler-bar-pad-block));
+}
+.scheduler-bar > .scheduler-bar__drivers::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: var(--scheduler-crew-band);
+  block-size: var(--scheduler-crew-rule);
+  background: var(--scheduler-tail-paint) 0 0 / 100% 100% no-repeat, var(--scheduler-border);
+  pointer-events: none;
+}
+.scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > * {
+  box-sizing: border-box;
+  align-self: stretch;
+  padding-block: var(--rux-spacing-03) var(--scheduler-bar-pad-block);
+}
+/* The count after the seats stands on their names' line. */
+.scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > .scheduler-bar__more {
+  padding-block-start: calc(var(--rux-spacing-03) + var(--scheduler-role-h));
+  line-height: var(--scheduler-row-h);
+}
+
 .scheduler-bar__row { display: flex; justify-content: space-between; gap: var(--rux-spacing-03); block-size: var(--scheduler-row-h); line-height: var(--scheduler-row-h); white-space: nowrap; overflow: hidden; }
 .scheduler-bar__row > * { overflow: hidden; text-overflow: ellipsis; }
 /* The first part of a row gives way; whatever sits right of it keeps its width. */
@@ -1883,8 +1928,7 @@ button.scheduler-row-head__num:focus { outline: none; }
    The client's words are dim; the leg's tags at its row's end keep the
    trip's strong ink, as every tag on the bar does. */
 .scheduler-bar__client > .scheduler-bar__run { opacity: var(--scheduler-quiet, .85); }
-/* "No times", and a seat no one fills, are as quiet as the client, the
-   faintest a bar's words go, and in the times row at the times' own 12px. */
+/* "No times" is as quiet as the client, at the times' own 12px. */
 .scheduler-bar__none { opacity: var(--scheduler-quiet, .85); }
 /* A tag after the destination, the maintenance page's Return: plain weight,
    dim as the client is, and never cut short. */
@@ -2622,10 +2666,29 @@ button.scheduler-row-head__num:focus { outline: none; }
   letter-spacing: var(--rux-label-01-letter-spacing);
   color: var(--rux-text-secondary);
 }
-.scheduler-crew { display: flex; align-items: center; gap: var(--rux-spacing-02); min-inline-size: 0; }
+/* A SEAT is its role over its mark and name: the role a 10px line across
+   the seat, quiet as the bar's other small words are, over the name in the
+   bar's own 12px, so the label reads as the name's and every seat wears the
+   same marks. */
+.scheduler-crew {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: var(--scheduler-role-h) var(--scheduler-row-h);
+  align-items: center;
+  column-gap: var(--rux-spacing-02);
+  min-inline-size: 0;
+}
+.scheduler-crew__role {
+  grid-column: 1 / -1;
+  font-size: var(--scheduler-role-fs);
+  line-height: var(--scheduler-role-h);
+  letter-spacing: var(--rux-label-01-letter-spacing);
+  opacity: var(--scheduler-quiet, .85);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .scheduler-crew__name { overflow: hidden; text-overflow: ellipsis; }
-/* Driver names retain neutral ink; the icon alone communicates status. */
-.scheduler-crew--due .scheduler-crew__name { opacity: 1; }
 /* A driver's mark, in the status colours theme.css sets once for the page. */
 .scheduler-crew__mark {
   display: flex;
@@ -2641,25 +2704,37 @@ button.scheduler-row-head__num:focus { outline: none; }
   block-size: var(--scheduler-mark-glyph);
 }
 /* The colour of a driver's answer, on a trip bar and on a phone's sheet: the
-   fill of the seat's status shape, or a duty's or a partner's badge. */
+   fill of the seat's status shape, or a duty's mark. */
+svg[data-badge="ink"] { --rux-icon-badge: currentColor; }
 svg[data-badge="yellow"] { --rux-icon-badge: var(--rux-status-yellow); }
 svg[data-badge="green"] { --rux-icon-badge: var(--rux-status-green); }
 svg[data-badge="red"] { --rux-icon-badge: var(--rux-status-red); }
+svg[data-badge="orange"] { --rux-icon-badge: var(--rux-status-orange); }
 svg[data-badge="purple"] { --rux-icon-badge: var(--rux-status-purple); }
 svg[data-badge="gray"] { --rux-icon-badge: var(--rux-status-gray); }
-/* The symbol in a badge or a duty's disc is the mark inside every filled
+/* The symbol in a badge is the mark inside every filled
    status icon, the one dark ink overrides.css gives Carbon's, so a seat's
    badge and the bar's alert read as one set in every theme. */
 svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
-/* A seat's answer is one of Carbon's filled status circles, or a relief's
-   square drawn the same way, filled in that colour with its mark cut out, so
-   the bar shows through. */
+/* A seat's mark is one of Carbon's solid status circles with its symbol
+   cut out so the bar shows through, all of it in that colour; a duty's
+   letters and a partner's building are drawn in assets/icons-rux/ and take
+   the colour themselves. */
 svg[data-badge] { --rux-icon-path-1: var(--rux-icon-badge); --rux-icon-path-2: none; }
+/* A seat the driver has not answered is in outline, quieter than an
+   answer: Carbon's circle with a plus while it is to fill, and its dashed
+   circle, its "not started", once assigned, drawn whole in the name's ink
+   with nothing cut out. */
+svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: currentColor; }
+/* A PLACEHOLDER, a seat to fill's plus and Assign driver, stands at
+   `--scheduler-placeholder`, 62% of its ink, near where Carbon's helper
+   text stands to its primary: the faintest a bar's words go, held to 3 to
+   1 as an icon is, where every other word holds 4.5, and 62% is the least
+   Carbon's red bar allows. A theme whose bar inks stand nearer their fills
+   sets its own in theme.css. */
+.scheduler-placeholder { opacity: var(--scheduler-placeholder, .62); }
 .scheduler-crew__dot { inline-size: 13px; block-size: 13px; border-radius: 50%; background: currentColor; }
 .scheduler-crew__mark--empty > .scheduler-crew__dot { box-sizing: border-box; background: none; border: 1.5px dashed currentColor; }
-/* A relief's role after its name, on the bar's quiet step, since it says a
-   fact of the seat and asks nothing. */
-.scheduler-crew__seat { flex: none; opacity: var(--scheduler-quiet, .85); }
 
 /* THE LEGEND, the view menu's What the colours mean: a bus head's level bar
    in each colour it takes. */
@@ -2695,7 +2770,7 @@ svg[data-badge] { --rux-icon-path-1: var(--rux-icon-badge); --rux-icon-path-2: n
      pixel wide. */
   max-inline-size: round(down, calc(var(--scheduler-live-day) - var(--scheduler-gap) - var(--scheduler-gap-clear) - 2 * var(--scheduler-bar-pad-inline)), 1px);
 }
-/* THE TIMES, the second row, out and back, "5:56a – 7:19p": Carbon's
+/* THE TIMES, the third row, over the crew, out and back, "5:56a – 7:19p": Carbon's
    label-01, 12px at its regular weight, so the destination is the bar's one
    bold word, the figures of one width so they line up down the board, never
    cut short. */
@@ -2756,21 +2831,24 @@ svg[data-badge] { --rux-icon-path-1: var(--rux-icon-badge); --rux-icon-path-2: n
   letter-spacing: var(--rux-label-01-letter-spacing);
   font-weight: var(--rux-label-01-font-weight);
 }
+/* A seat button is its role and its name together, the crew band's whole
+   height. */
+.scheduler-bar__crew > [data-menu-opener] { block-size: auto; align-self: stretch; }
 .scheduler-bar__crew > .scheduler-bar__more[data-menu-opener] { --scheduler-seat-start: var(--scheduler-pill-word-pad); }
 /* THE DRIVERS ROW OF SEAT BUTTONS: on a full board, where its seats are
-   buttons, the drivers line stays an 18px line like the three over it,
-   with the bar's 8px under it, so at rest the drivers stand 8px from the
-   bar's foot as the destination stands 8px from its top. Its seats are a
-   row of square buttons the line's height, and the row takes the bar's
-   padding at its sides, as Carbon's flush buttons take a tile's: the seats
-   stand side by side, each its icon and name's width, which is a whole
-   pixel's, and the last seat takes what is left up to the count, or to the
-   row's end, so every edge between them stands on a whole pixel and the
-   row is buttons from the bar's left edge to the end of the day the words
-   stand in, the bar's right edge on a one-day bar, and a fill reaches the
-   sides. The first seat's start is the bar's padding, so its icon stands
-   under the times; every other side is the pill's, which on the narrowest
-   day lets two seats and the count fit. A phone's board has no seat buttons, so its row stays the line it was. */
+   buttons, the crew is its roles and names, with the bar's 8px under it, so
+   at rest the drivers stand 8px from the bar's foot as the destination
+   stands 8px from its top. Its seats are a row of square buttons the
+   crew's height, role and name together, and the row takes the bar's
+   padding at its sides, as Carbon's flush buttons take a tile's: the first
+   seat is half the row, a whole pixel's, and the last seat takes what is
+   left up to the count, or to the row's end, so the second seat starts at
+   the head's middle on every bar, every edge between them stands on a whole
+   pixel and the row is buttons from the bar's left edge to the end of the
+   day the words stand in, the bar's right edge on a one-day bar, and a fill
+   reaches the sides. Each seat starts on the bar's padding, so its role and
+   icon stand on its column's edge as the times stand on the bar's; the
+   count's sides are the pill's. A phone's board has no seat buttons, so its row stays the line it was. */
 .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers:has([data-menu-opener]) {
   margin-inline: calc(-1 * var(--scheduler-pad-start)) calc(-1 * var(--scheduler-pad-end));
   /* Rounded down to a whole pixel, so the last seat's fill ends on one. */
@@ -2780,7 +2858,6 @@ svg[data-badge] { --rux-icon-path-1: var(--rux-icon-badge); --rux-icon-path-2: n
 .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew:has(> [data-menu-opener]) { align-self: stretch; align-items: stretch; }
 .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener] {
   block-size: auto;
-  padding-block: 0;
   border-radius: 0;
 }
 /* The count is its words' width rounded up to a whole pixel, as a name
@@ -2793,14 +2870,21 @@ svg[data-badge] { --rux-icon-path-1: var(--rux-icon-badge); --rux-icon-path-2: n
 .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener]:is(:nth-child(2 of .scheduler-crew), :only-child) {
   flex-grow: 1;
 }
-/* The other seat's name is cut at half the row, rounded down to a whole
-   pixel, so where two names do not fit the edge between them still stands
-   on one and each has half; only on a day too narrow for that and the
-   count does it give way further. */
-.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener]:not(.scheduler-bar__more, :nth-child(2 of .scheduler-crew), :only-child) {
-  max-inline-size: round(down, 50%, 1px);
+/* The other seat is half the row, rounded down to a whole pixel, so the
+   edge between them stands on one, and a 1px line in the rule's border
+   stands on that edge from the rule to the bar's foot, as Carbon parts
+   its flush buttons, so the seats read as two cells. A crew that is not
+   buttons, a trip's that is back, stands the same, its second seat's
+   words the bar's 8px past the head's middle as a button's are. */
+.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > .scheduler-crew:not(:nth-child(2 of .scheduler-crew), :only-child) {
+  flex: none;
+  inline-size: round(down, 50%, 1px);
+  box-shadow: inset calc(-1 * var(--scheduler-crew-rule)) 0 0 var(--scheduler-border);
 }
-/* The first seat starts on the bar's padding. */
+/* Every seat starts on the bar's padding. */
+.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener]:not(.scheduler-bar__more) {
+  --scheduler-seat-start: var(--scheduler-bar-pad-inline);
+}
 .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener]:first-child {
   --scheduler-seat-start: var(--scheduler-pad-start);
 }
@@ -2838,9 +2922,6 @@ svg[data-badge] { --rux-icon-path-1: var(--rux-icon-badge); --rux-icon-path-2: n
   /* A seat button's sides are inside it too. */
   .scheduler-bar__crew > .scheduler-crew[data-menu-opener]:not(:only-child) {
     --scheduler-crew-icon: calc(var(--scheduler-mark-glyph) + var(--rux-spacing-02) + var(--scheduler-seat-start) + var(--scheduler-seat-end));
-  }
-  .scheduler-bar__crew > .scheduler-crew:not(:only-child):has(> .scheduler-crew__seat) {
-    min-inline-size: calc-size(max-content, min(size, var(--scheduler-crew-icon) + 11ch));
   }
   .scheduler-bar__crew > .scheduler-crew:not(:only-child) > .scheduler-crew__name { min-inline-size: calc-size(max-content, min(size, 5ch)); }
 }
@@ -4871,8 +4952,9 @@ svg[data-badge] { --rux-icon-path-1: var(--rux-icon-badge); --rux-icon-path-2: n
 .scheduler-sheet__now--success > .scheduler-sheet__pip { background: var(--rux-support-success); }
 .scheduler-sheet__now--warning > .scheduler-sheet__pip { background: var(--rux-support-warning); }
 .scheduler-sheet__now--error > .scheduler-sheet__pip { background: var(--rux-support-error); }
-.scheduler-sheet__bus,
-.scheduler-sheet__seat { display: inline-flex; flex: none; align-items: center; gap: var(--rux-spacing-02); }
+.scheduler-sheet__bus { display: inline-flex; flex: none; align-items: center; gap: var(--rux-spacing-02); }
+/* A seat on the sheet is its role over its mark and name, as on the bar. */
+.scheduler-sheet__seat { display: inline-grid; flex: none; grid-template-columns: auto auto; align-items: center; column-gap: var(--rux-spacing-02); }
 .scheduler-sheet__crew { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-02) var(--rux-spacing-04); min-inline-size: 0; }
 .scheduler-sheet__kit > .scheduler-sheet__crew { margin-inline-start: auto; justify-content: flex-end; color: var(--rux-text-secondary); }
 /* THE THREE LARGE BUTTONS, Itinerary, Call or text and Route, a third of

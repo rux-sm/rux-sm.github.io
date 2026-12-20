@@ -255,7 +255,7 @@
         { name: 'Either side of the week', note: 'A trip from last week runs off the start and says the day it left, one into next week runs off the end and says the day it is back.', days: 3,
           rows: [row('105', bar(trip({ customer: 'Riverbend Seniors', destination: 'Laredo, TX', buses: [crewed('b105')] }), { fromPrev: true })),
             row('106', bar(trip({ customer: 'Coastal Youth Choir', destination: 'Dallas, TX', buses: [crewed('b106')] }), { start: 1, toNext: true }))] },
-        { name: 'Back at the yard', note: 'Grey, the drivers in outline, and how it closed where the alert would stand: Paid, a balance warning or Incomplete.', days: 3,
+        { name: 'Back at the yard', note: 'Grey, every seat a check, and how it closed where the alert would stand: Paid, a balance warning or Incomplete.', days: 3,
           rows: [row('102', bar(trip({ customer: 'Northside Band', start_date: day(-2), end_date: day(-1), depart: '07:00', back: '17:00', actual_miles: null,
             buses: [{ bus: 'b102', crew: [['d2', 'driver', 'pending-response', { pay: null }]] }] }))),
             row('103', bar(trip({ customer: 'Harbor Tours', start_date: day(-2), end_date: day(-1), depart: '07:00', back: '17:00', quoted_price: 1850, actual_miles: 412,
@@ -270,7 +270,7 @@
           rows: [row('101', bar(covered)), partnerRowOf('p1', bar(covered, { slot: 1 })), partnerRowOf('p2', bar(covered, { slot: 2 }))] },
         { name: 'Needs a vehicle', note: 'A leg with no vehicle yet, in the No vehicle row.', days: 3,
           rows: [row('No vehicle', bar(trip({ customer: 'Mesa Robotics Club', destination: 'Port Aransas, TX' }), { assign: null }))] },
-        { name: "A partner's answer and its trip back", note: 'A yellow clock until the partner confirms, a green check once it has, and the building in outline once back.', days: 3,
+        { name: "A partner's answer and its trip back", note: 'The solid building in the name\'s ink until the partner confirms, then green, and in the ink again once back.', days: 3,
           rows: [partnerRowOf('p1', bar(ahead)), partnerRowOf('p2', bar(ahead, { slot: 1 })), partnerRowOf('p1', bar(coveredBack))] },
         { name: 'Customer drives', note: 'No seat, and Customer drives where the crew goes.', days: 3,
           rows: [row('104', bar(trip({ customer: 'Mesa Robotics Club', destination: 'Corpus Christi, TX', buses: [{ bus: 'b104', selfDrive: true }] })))] },
@@ -292,10 +292,10 @@
       intro: "Each seat in role order behind the driver's answer, and once the vehicle leaves, what Samsara has them doing.",
       samples: [
         { name: 'Each status', note: 'A shape to each answer, so colour is never the only sign.', days: 3, rows: statusRows },
-        { name: 'Co-driver and relief', note: 'Every seat wears its answer before its name; a driver\'s is a circle and a relief\'s at either end a square.', days: 3,
+        { name: 'Co-driver and relief', note: 'Every seat is its role over its answer and name, every role wearing the same marks.', days: 3,
           rows: [row('101', bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', start_date: day(1), end_date: day(2), buses: [{ bus: 'b101',
             crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'pending-response'], ['d3', 'relief-start', 'confirmed'], ['d6', 'relief-end']] }] }), { span: 3 }))] },
-        { name: 'Empty seats', note: 'An outline with a plus, counted in the red alert inside fourteen days and on the quiet mark before.', days: 3,
+        { name: 'Empty seats', note: 'A plus in the name\'s ink, counted in the red alert inside fourteen days and on the quiet mark before.', days: 3,
           rows: [row('102', bar(trip({ customer: 'Due now', start_date: day(1), end_date: day(2), buses: [{ bus: 'b102', crew: [['d4', 'driver', 'confirmed']], roles: ['driver', 'co-driver', 'relief-end'] }] }))),
             row('103', bar(trip({ customer: 'Next month', start_date: day(30), end_date: day(31), buses: [{ bus: 'b103', roles: ['driver', 'co-driver'] }] })))] },
         { name: 'A crew that does not fit', note: 'Every name gives way in an ellipsis, so each seat and its mark still show.', days: 3,
@@ -403,7 +403,7 @@
       id: 'road', title: 'Out on the road',
       intro: 'While its vehicle is out, a bar is drawn as any bar is, and each driver\'s seat says what Samsara has them doing.',
       samples: [
-        one('At the wheel', 'The driver at the wheel, the steering wheel.', live('Lakeview High School')),
+        one('At the wheel', 'The driver at the wheel, a green D.', live('Lakeview High School')),
         one('Two drivers', 'Each by their duty: at the wheel and in the sleeper.', live('Riverbend Seniors', {
           span: 1, crew: [['d2', 'driver', 'confirmed'], ['d3', 'co-driver', 'confirmed']],
           bus: { drivers: [driver('d2', { left_ms: 48 * MIN }), driver('d3', { duty: 'sleeper', wheel: false, left_ms: 9 * HOUR, rest_since: new Date(now - 3 * HOUR - 15 * MIN).toISOString() })] } })),
@@ -412,9 +412,9 @@
           crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'confirmed']], next: atStop() })),
         one('Off duty', 'The engine off and its driver off duty.', live('Harbor Tours', { bus: { engine: 'off', mph: 0, engine_at: new Date(now - 70 * MIN).toISOString(), drivers: [driver('d1', { duty: 'off', wheel: false })] }, next: atStop() })),
         one('Signed out', 'Samsara has no driver in the vehicle, the question mark.', live('Mesa Robotics Club', { bus: { drivers: [] } })),
-        one('Wrong vehicle', 'A driver logged into another vehicle, the person with a yellow !.', live('Coastal Youth Choir', {
+        one('Wrong vehicle', 'A driver logged into another vehicle, yellow with a ! cut out.', live('Coastal Youth Choir', {
           crew: [['d2', 'driver', 'confirmed']], bus: { drivers: [] }, others: [{ bus_id: 'b119', drivers: [driver('d2')] }] })),
-        one('Co-driver in another vehicle they ride', 'A co-driver in another of the trip\'s vehicles, the filled person.', live('Coastal Youth Choir', {
+        one('Co-driver in another vehicle they ride', 'A co-driver in another of the trip\'s vehicles, the solid circle with an arrow.', live('Coastal Youth Choir', {
           crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'confirmed']], bus: { drivers: [driver('d1')] },
           others: [{ bus_id: 'b119', drivers: [driver('d2', { wheel: false, duty: 'on' })] }], buses: new Map([['d2', ['b119']]]) })),
         one('In the vehicle, not yet confirmed', 'Samsara has the driver in the vehicle, and the board confirms them near yard-out.', live('Northside Band', {
@@ -512,7 +512,7 @@
     });
     /* A partner's coach on a trip that is back, paid in full and not yet
        invoiced, so its close-out mark is Incomplete and its partner the
-       building in outline; and a partner's coach, not yet confirmed, on a
+       building in the name's ink; and a partner's coach, not yet confirmed, on a
        trip since cancelled. A cancelled trip is never back, so the two are
        bars of their own. */
     const coveredHome = trip({
@@ -546,8 +546,9 @@
       note: 'A line to each kind: the alert and its count in red, amber and quiet, what a trip back still asks, and a cancelled trip\'s mark.' };
     const tagMarks = { name: 'Every tag', days: 7, wide: true, rows: [stateBars({ marks: 'tags' })],
       note: 'A line to each kind: the way a leg goes, which leg it is, and Updates with no update and with the newest one\'s age.' };
-    const seatMarks = { name: 'Every seat mark', days: 7, wide: true,
-      note: 'The marks each trip state shows: the driver, the relief and the partner before the vehicle leaves, the duties and the wrong or another vehicle while it is out and the check once back, a mark two states share hovered for both. A cancelled trip shows its reason instead.',
+    // Five days wide, so a day's bar holds a duty line's seven marks whole.
+    const seatMarks = { name: 'Every seat mark', days: 5, wide: true,
+      note: 'The marks each trip state shows: a seat\'s answers and the partner before the vehicle leaves, the duties and the wrong or another vehicle while it is out and the check once back, a mark two states share hovered for both. A cancelled trip shows its reason instead.',
       rows: [stateBars({ marks: 'seats' }, null, 4)] };
     const allMarks = { name: 'Every mark at once', days: 4, wide: true,
       note: 'Every flag set at once on a blue bar and a red one, then a partner\'s coach on a trip back and on one cancelled.',

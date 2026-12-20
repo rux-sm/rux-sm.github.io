@@ -127,22 +127,23 @@
     return min < 60 ? `${min}m` : min < 48 * 60 ? `${Math.floor(min / 60)}h` : `${Math.floor(min / 1440)}d`;
   };
   /* EACH DUTY'S SEAT GLYPH, which stands in the answer's place while the bus
-     is out: a yard move is work and personal conveyance is off the job. */
+     is out: Samsara's letters cut out of a solid circle, or inside its ring
+     for a relief, the two special modes in the colour of the duty they
+     count as. */
   const SEATS = {
     driving: { href: '#r-duty--driving', badge: 'green' },
-    on: { href: '#r-duty--on', badge: null },
-    yard: { href: '#r-duty--on', badge: null },
+    on: { href: '#r-duty--on', badge: 'orange' },
+    yard: { href: '#r-duty--yard', badge: 'orange' },
     sleeper: { href: '#r-duty--sleeper', badge: 'purple' },
     off: { href: '#r-duty--off', badge: 'gray' },
-    personal: { href: '#r-duty--off', badge: 'gray' },
+    personal: { href: '#r-duty--personal', badge: 'gray' },
     none: { href: '#r-duty--none', badge: 'gray' },
   };
   const seatOf = d => SEATS[d?.wheel ? 'driving' : d?.duty] ?? SEATS.none;
   /* A driver Samsara has in another bus, Carbon's yellow warning circle, and
-     one in another of the buses they ride, its circle with an arrow, each a
-     square for a relief as bar.js's `seatMark` swaps it. */
+     one in another of the buses they ride, its circle with an arrow. */
   const AWAY = { href: '#i-warning--filled', badge: 'yellow' };
-  const RIDING = { href: '#i-next--outline', badge: null };
+  const RIDING = { href: '#i-next--filled', badge: 'ink' };
   /* A seat's mark as `seat` draws it, or with none as bar.js drew it, which
      is kept on the mark meanwhile. */
   function markTo(item, seat) {
@@ -163,7 +164,7 @@
     const kept = was ?? { href: svg.querySelector('use').getAttribute('href'), badge: svg.dataset.badge ?? null,
       label: m.getAttribute('aria-label') ?? '', said: item.dataset.said ?? '' };
     if (!was) m.dataset.was = JSON.stringify(kept);
-    window.SchedulerBar.glyphTo(svg, window.SchedulerBar.seatMark(seat.href, item.dataset.seat));
+    window.SchedulerBar.glyphTo(svg, seat.href);
     delete svg.dataset.badge;
     if (seat.badge) svg.dataset.badge = seat.badge;
     m.setAttribute('aria-label', [kept.label, seat.word].join(' · '));

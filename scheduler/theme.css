@@ -204,6 +204,12 @@
 [data-theme="ant-dark"] .scheduler-bar--green { --scheduler-quiet: 1; }
 [data-theme="apple-light"] { --scheduler-quiet: 1; }
 [data-theme="apple-dark"] { --scheduler-quiet: .98; }
+/* Its placeholder step, app.css's `--scheduler-placeholder`, in those
+   themes: the least each of its colours allows at 3 to 1. */
+[data-theme="geist-dark"] { --scheduler-placeholder: .68; }
+[data-theme="ant-dark"] { --scheduler-placeholder: .69; }
+[data-theme="apple-light"] { --scheduler-placeholder: .74; }
+[data-theme="apple-dark"] { --scheduler-placeholder: .7; }
 /* Its trip not yet confirmed is red's deep step, 0.34, at 95% of the chroma
    Display P3 holds there, so it stays rich on a P3 screen while standing
    back from the board, and its hover is a step lighter at the same strength. */
@@ -466,6 +472,12 @@
   background-size: 100% 1px, 100% 1px, var(--scheduler-edge-start, 1px) 100%, var(--scheduler-edge-end, 1px) 100%, 100% 100%;
   background-position: 0 0, 0 100%, 0 0, 100% 0, 0 0;
   background-repeat: no-repeat;
+}
+/* The crew's rule paints the bar's tail over its own tail end, so it
+   paints the bar's far edge back over that. */
+:is([data-theme="white"], [data-theme="g10"]) .scheduler-bar > .scheduler-bar__drivers::before {
+  background: linear-gradient(var(--scheduler-edge), var(--scheduler-edge)) 100% 0 / var(--scheduler-edge-end, 1px) 100% no-repeat,
+    var(--scheduler-tail-paint) 0 0 / 100% 100% no-repeat, var(--scheduler-border);
 }
 .scheduler-bar--from-prev { --scheduler-edge-start: 0px; }
 .scheduler-bar--to-next { --scheduler-edge-end: 0px; }

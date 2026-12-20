@@ -96,8 +96,8 @@
     if (spec.state?.pressed) bar.setAttribute('aria-current', 'true');
     for (const c of spec.state?.classes ?? []) bar.classList.add(c);
     if (spec.live) {
-      const { bus, look } = spec.live;
-      RoadBar.draw(bar, bus, { next: look.next, said: Live.saidOf(look) });
+      const { bus, look, drivers } = spec.live;
+      RoadBar.draw(bar, bus, { next: look.next, said: Live.saidOf(look), driverOf: id => drivers.find(d => d.driver_id === id) ?? null });
     }
     if (spec.marks === 'seats') seatsOn(bar, Bar.stageOf(b.trip, b.leg));
     if (MARKS[spec.marks]) linesOn(bar, MARKS[spec.marks]());
@@ -111,37 +111,37 @@
     return bar;
   }
 
-  /* EVERY SEAT GLYPH A TRIP STATE SHOWS, laid on its bar in place of its
-     four lines, one line to each kind of glyph, each from the code that
+  /* EVERY SEAT MARK A TRIP STATE SHOWS, laid on its bar in place of its
+     four lines, one line to each kind of mark, each from the code that
      draws it on the board, so a change there shows here. Every seat wears
      the same marks, its label saying its role. Before the vehicle leaves,
-     `stage` null: bar.js's empty seat and each answer, and the partner's
-     building and its two answers. While it is out: road-bar.js's driver in
-     another vehicle and one riding another of the trip's, each duty it draws
-     after the stage's question mark, and the partner out. Once back: the
-     check, and the partner back. A glyph two states share is laid once, its
-     tooltip naming each. */
+     `stage` null: bar.js's empty seat's plus and each answer's circle, and
+     the partner's building and its two answers. While it is out:
+     road-bar.js's driver in another vehicle and one riding another of the
+     trip's, each duty square it draws after a name, and the partner out.
+     Once back: bar.js's outline check and the partner back. A mark two states share is
+     laid once, its tooltip naming each. */
   function seatsOn(bar, stage) {
     const { DRIVER_STATUSES } = window.SchedulerLegFacts;
     const seat = (role, more = {}) => ({ role, label: '', ...more });
     const answers = role => [
       [Bar.crewGlyph(seat(role, { needed: true }), null), 'Seat to fill'],
-      ...DRIVER_STATUSES.map(status => [Bar.crewGlyph(seat(role, { status }), null), status.label]),
+      ...DRIVER_STATUSES.map(status => [Bar.crewGlyph(seat(role, { status }), null) ?? Bar.answerMark(seat(role, { status }), null), status.label]).filter(([g]) => g),
     ];
     const partner = (confirmed, stage, said) => [Bar.partnerGlyph({ partner_confirmed: confirmed }, stage), said];
     const lines = {
       out: [[[RoadBar.AWAY, 'In another vehicle'], [RoadBar.RIDING, 'Riding another of the trip\'s vehicles']],
-        [[Bar.crewGlyph(seat('driver'), 'out'), 'On the trip, no reading'],
-          ...Object.entries(RoadBar.SEATS).map(([duty, g]) => [g, RoadBar.DUTY[duty]?.word ?? 'Not logged in'])],
+        Object.keys(RoadBar.STATES).map(key => [RoadBar.stateEl(key)]),
         [partner(true, 'out', 'Partner, on the trip')]],
-      back: [[[Bar.crewGlyph(seat('driver'), 'back'), 'Trip finished']],
-        [partner(true, 'back', 'Partner, trip finished')]],
+      back: [[[Bar.doneMark()], partner(true, 'back', 'Partner, trip finished')]],
     }[stage] ?? [answers('driver'),
       [partner(false, null, 'Partner not confirmed'), partner(true, null, 'Partner confirmed')]];
     bar.replaceChildren(...lines.map(line => {
       const row = el('div', 'scheduler-bar__row scheduler-components__marks');
       const laid = new Map();
       for (const [g, said] of line) {
+        // A state is drawn whole, its tooltip its own.
+        if (g instanceof Element) { row.appendChild(g); continue; }
         const key = `${g.href}|${g.badge ?? ''}`;
         const mark = laid.get(key) ?? el('span', 'scheduler-crew__mark');
         const words = mark.title ? `${mark.title} · ${said}` : said;

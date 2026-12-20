@@ -82,6 +82,25 @@
    would hold the dark time at 2.9 in apple-light and 4.5 in apple-dark; it holds
    it at 6.9 and 7.6. */
 [data-theme^="apple-"] { --scheduler-rest-fill: #ea8dff; }
+/* A DUTY ON A BAR WHOSE BUS IS OUT stands on that bar's green, so working
+   is orange and the sleeper berth a light purple, each held to 3 to 1 on
+   it as an icon is: the status orange and Purple 30 on the dark greens,
+   where the status purple falls to 2.3; Orange 60 and Purple 60 on the
+   pale green of the light themes, where the status orange falls to 2.2;
+   Orange 20 and Purple 20 on the bright green ant-dark and pixel-dark
+   paint, where every status colour falls under 2.5. */
+[data-theme] {
+  --scheduler-duty-work: var(--rux-status-orange);
+  --scheduler-duty-sleep: var(--rux-purple-30);
+}
+:is([data-theme="white"], [data-theme="g10"], [data-theme="apple-light"]) {
+  --scheduler-duty-work: var(--rux-orange-60);
+  --scheduler-duty-sleep: var(--rux-purple-60);
+}
+:is([data-theme="ant-dark"], [data-theme="pixel-dark"]) {
+  --scheduler-duty-work: var(--rux-orange-20);
+  --scheduler-duty-sleep: var(--rux-purple-20);
+}
 /* A bus tile's and a driver tile's card is Layer 02, the step up from the
    column it stands in, with Layer 02's hover and selected. The Apple themes'
    Layer 02 is their Layer 01, the rail's own surface and apple-light's
@@ -158,6 +177,13 @@
   --scheduler-head-critical: var(--rux-red-60);
   --scheduler-head-moving: var(--rux-green-60);
 }
+/* "12m late" on a bar whose bus is late to the spot, the footer's warning
+   yellow, and on a light bar the light themes' yellow 60, which reads as
+   words there. */
+[data-theme] { --scheduler-late: var(--scheduler-footer-warning); }
+[data-theme="white"],
+[data-theme="g10"],
+[data-theme="apple-light"] { --scheduler-late: var(--rux-yellow-60); }
 /* On a light pane a low tank's orange takes Carbon's orange 60, which holds
    3 to 1 as a bar where the status colour does not. */
 [data-theme="white"] .scheduler-row-head,
@@ -344,12 +370,34 @@
    the placeholder keeps its yellow there, lightened as that theme's other
    bars without a notification are. */
 [data-theme="apple-light"] { --scheduler-amber-bg: color-mix(in srgb, oklch(92% 0.07 95) 70%, #fff); }
+/* A TRIP OUT'S IN PROGRESS TAG TAKES BLACK LETTERS where its status green is
+   too light for the inverse text, as Apple Light's is, then over 4.5 to 1. */
+[data-theme="apple-light"] { --scheduler-ink-on-green: var(--rux-black); }
+/* A TRIP THAT IS BACK, where Layer 03 is not a readable step up from
+   Layer 02. A light theme's head stays Layer 02 and its tail steps down
+   past the board to the accent grey, as its coloured tails step down. g90's
+   and g100's Layer 03 hold the bar's quieter lines under 4.5 to 1, so their
+   head stays Layer 02 and their tail is Layer 01's hover, between the head
+   and the board.
+   apple-dark's Layer 03 is its board, so its head stays Layer 02 with the
+   tail its trips' own, 90% of the fill on black. Rux 100's bars are one
+   tone, so a trip that is back is Layer 02 alone. */
+:is([data-theme="white"], [data-theme="g10"], [data-theme="g90"], [data-theme="g100"], [data-theme="apple-dark"], [data-theme="rux-100"]) .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) {
+  --scheduler-bg: var(--rux-layer-02);
+  --scheduler-hover: var(--rux-layer-hover-02);
+}
+:is([data-theme="white"], [data-theme="g10"]) .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) { --scheduler-tail: var(--rux-layer-accent-01); }
+:is([data-theme="g90"], [data-theme="g100"]) .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) { --scheduler-tail: var(--rux-layer-hover-01); }
+[data-theme="apple-dark"] .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) { --scheduler-tail: color-mix(in srgb, var(--scheduler-bg) 90%, #000); }
+[data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) { --scheduler-tail: initial; }
 /* apple-light's Layer 02 is the board's own white, so a trip that is back,
    with no edge in a theme whose bars wear none, takes the layer's accent
-   grey and its hover instead, the step up the other themes' Layer 02 is. */
+   grey for its head and its hover for the hover and the tail, as its
+   coloured trips' tails are their hover. */
 [data-theme="apple-light"] .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) {
   --scheduler-bg: var(--rux-layer-accent-01);
   --scheduler-hover: var(--rux-layer-accent-hover-01);
+  --scheduler-tail: var(--rux-layer-accent-hover-01);
 }
 /* apple-dark's other bars are its tags, each hue at 40% on black, and no
    tag is yellow, so the placeholder is Apple's dark yellow drawn the same
@@ -817,6 +865,8 @@
    blue trip. */
 [data-theme="rux-100"] {
   --scheduler-rest-fill: var(--geist-purple-400);
+  /* Its sleeper berth is its own status purple, 5.6 to 1 on its green. */
+  --scheduler-duty-sleep: var(--rux-status-purple);
 }
 /* WHAT A TRIP'S LINES STAND ON ARE ITS GEIST STEPS, not a wash of its ink:
    the time track and a driver's meters lie on the trip's 400, its edge, and

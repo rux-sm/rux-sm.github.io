@@ -339,22 +339,14 @@
   }
 
   /* THE CREW LINE, one meaning to a place. Every seat is its role in a
-     small label over its name, so a driver and a relief wear the same marks,
-     and the name always starts with an icon, so names line up down the board
-     and none looks unfinished. Before a name is where that seat stands,
-     Carbon's status circle, its colour and symbol saying the state, in
-     outline until the driver answers and solid from then on. Until the bus
-     leaves that is the driver's answer: a seat to fill is a bare plus,
-     lighter than any circle, and reads Assign driver, both placeholders,
-     and an assigned one is Carbon's dashed circle in the name's ink; asked,
-     yes and no
-     are yellow, green and red with three dots, a check or an X, cut out so
-     the bar shows through. Once the bus has left the answers are spent,
-     whatever they were: a grey question mark while the trip runs, which
-     road-bar.js turns to the driver's duty where Samsara says it, an arrow
-     in the name's ink for one riding another of the trip's buses or a
-     yellow ! for one in the wrong bus, and a check in the name's ink once it
-     is back. The alert tag says how urgent an empty seat is. */
+     small label over its name, so a driver and a relief wear the same marks.
+     After a name is where that seat stands, one icon at the line's end:
+     until the bus leaves the driver's answer in a circle, a plain disc not
+     sent, dots waited on, a check yes or an X no; while it is out
+     road-bar.js's duty from Samsara in a square; once it is back the check
+     in outline. A seat to fill is a bare plus before its name, which reads
+     Assign driver, both placeholders. The alert tag says
+     how urgent an empty seat is. */
   const EMPTY_SEAT = { href: '#i-add', box: '0 0 32 32', indicator: null, badge: 'outline' };
   // The label over a seat: its role, one word for either end of a relief.
   const ROLE_WORDS = { driver: 'Driver', 'co-driver': 'Co-driver', 'relief-start': 'Relief', 'relief-end': 'Relief', partner: 'Partner' };
@@ -365,19 +357,19 @@
     label.setAttribute('aria-hidden', 'true');
     return label;
   };
-  const STAGES = {
-    out: { glyph: { href: '#r-duty--none', box: '0 0 32 32', indicator: null, badge: 'gray' }, words: 'On the trip' },
-    back: { glyph: { href: '#i-checkmark--filled', box: '0 0 32 32', indicator: null, badge: 'ink' }, words: 'Trip finished' },
-  };
+  const STAGES = { out: { words: 'On the trip' }, back: { words: 'Trip finished' } };
   // Where a trip's leg has got to: `back` once the trip is, `out` once its bus has left, else null.
   const stageOf = (trip, leg) => {
     if (trip.cancelled_at || window.SchedulerBilling.placeholder(trip)) return null;
     if (window.SchedulerCloseOut.isBack(trip)) return 'back';
     return hasLeft(leg) ? 'out' : null;
   };
-  // A seat's glyph before its name. `crewEl` draws it, and the phone's half sheet its seats.
+  /* A seat's glyph before its name, or null where it has none: every
+     answer, which is an icon after the name, and any seat once the bus has
+     left. `crewEl` draws it, and the phone's half sheet its seats. */
   function crewGlyph(c, stage) {
-    return c.needed ? EMPTY_SEAT : stage ? STAGES[stage].glyph : { ...c.status.seat, box: '0 0 32 32', indicator: null };
+    if (c.needed) return EMPTY_SEAT;
+    return stage || !c.status.seat ? null : { ...c.status.seat, box: '0 0 32 32', indicator: null };
   }
   const glyphEl = g => {
     const svg = svgUse(g.href, '16', g.box);
@@ -385,32 +377,67 @@
     if (g.badge) svg.dataset.badge = g.badge;
     return svg;
   };
+  /* A seat's state, an icon after the name in its badge's colour, its full
+     words its tooltip and its name. road-bar.js draws Samsara's duty with
+     it. */
+  function stateMark(glyph, word) {
+    const mark = el('span', 'scheduler-crew__state');
+    mark.setAttribute('role', 'img');
+    mark.setAttribute('aria-label', word);
+    mark.title = word;
+    mark.appendChild(glyphEl({ ...glyph, box: '0 0 32 32' }));
+    return mark;
+  }
+  // A filled seat's state once its trip is back, which road-bar.js shows too once the bus reaches its yard.
+  const DONE = { href: '#i-checkmark--outline', badge: 'outline' };
+  const doneMark = () => stateMark(DONE, 'Complete');
+  /* A seat's state as bar.js draws it, or null: the driver's answer until
+     the bus leaves, the outline check once the trip is back, none while it
+     is out, which road-bar.js fills, and none for an empty seat. */
+  function answerMark(c, stage) {
+    if (c.needed) return null;
+    if (stage === 'back') return doneMark();
+    const mark = stage ? null : c.status?.mark;
+    return mark ? stateMark(mark, c.status.label) : null;
+  }
   /* A SEAT, its answer's mark and who is in it. `press` makes it a button,
      as the bar's alert and Updates are, which opens data.js's list of
      drivers for this seat alone; one that is not is the seat read. The mark
-     says who and how they answered, so a seat button is named by it, and an
-     empty one by its words. */
+     says who and how they answered, so a seat button is named by it, or by
+     the same words where it has none, and an empty one by its words. */
   function crewEl(c, stage, press = false) {
     const staged = !c.needed && stage;
     const item = el(press ? 'button' : 'span', ['scheduler-crew', c.status?.value === 'declined' && !stage && 'scheduler-crew--declined'].filter(Boolean).join(' '));
     if (press) menuOpener(item);
     item.appendChild(roleEl(roleWord(c.role)));
-    // The mark takes the name's ink; an answer's colour comes from its badge alone.
-    const mark = el('span', c.needed ? 'scheduler-crew__mark scheduler-crew__mark--empty scheduler-placeholder' : 'scheduler-crew__mark');
-    if (!c.needed) {
-      mark.setAttribute('role', 'img');
-      mark.setAttribute('aria-label', staged ? [c.label, c.who ? (c.who.name || c.who.short_name) : 'Unknown driver', STAGES[stage].words].join(' · ') : crewText(c));
+    const said = c.needed ? null
+      : staged ? [c.label, c.who ? (c.who.name || c.who.short_name) : 'Unknown driver', STAGES[stage].words].join(' · ') : crewText(c);
+    const glyph = crewGlyph(c, stage);
+    if (glyph) {
+      // The mark takes the name's ink; an answer's colour comes from its badge alone.
+      const mark = el('span', c.needed ? 'scheduler-crew__mark scheduler-crew__mark--empty scheduler-placeholder' : 'scheduler-crew__mark');
+      if (said) {
+        mark.setAttribute('role', 'img');
+        mark.setAttribute('aria-label', said);
+      }
+      mark.appendChild(glyphEl(glyph));
+      item.appendChild(mark);
     }
-    mark.appendChild(glyphEl(crewGlyph(c, stage)));
-    item.appendChild(mark);
     const name = el('span', c.needed ? 'scheduler-crew__name scheduler-placeholder' : 'scheduler-crew__name',
       seatName(c));
     item.appendChild(name);
-    if (press && !c.needed) name.setAttribute('aria-hidden', 'true');
+    const state = answerMark(c, stage);
+    if (state) item.appendChild(state);
+    if (press && said) {
+      if (glyph) name.setAttribute('aria-hidden', 'true');
+      else item.setAttribute('aria-label', said);
+    }
     // What crew-tip.js says of the seat where the row cuts it.
     item.dataset.name = c.needed ? name.textContent : c.who ? (c.who.name || c.who.short_name) : 'Unknown driver';
     item.dataset.said = c.needed ? `${c.label} · Seat to fill` : `${c.label} · ${staged ? STAGES[stage].words : c.status.label}`;
     if (c.driverId != null) item.dataset.driverId = c.driverId;
+    // Where a relief at start hands the bus over, the stop road-bar.js marks their part done at.
+    if (c.role === 'relief-start' && c.swapStop != null) item.dataset.handoff = String(c.swapStop);
     // The seat it is, which its list fills and its menu acts on.
     item.dataset.seat = c.role;
     return item;
@@ -830,6 +857,6 @@
   const opensSection = (showing, current, requested) => !showing || current !== requested;
 
   window.SchedulerBar = {
-    draw, setMissingDays, crewGlyph, roleWord, partnerGlyph, closeMarks, cancelledTag, tagsEl, chatTag, stageOf, hasLeft, glyphEl, glyphTo, alertMark, alertTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, seatName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone,
+    draw, setMissingDays, crewGlyph, answerMark, doneMark, stateMark, roleWord, partnerGlyph, closeMarks, cancelledTag, tagsEl, chatTag, stageOf, hasLeft, glyphEl, glyphTo, alertMark, alertTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, seatName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone,
   };
 })();

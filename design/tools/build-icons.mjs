@@ -217,6 +217,21 @@ for (const [carbon, row] of Object.entries(SHEET)) {
 }
 if (matMissing.length) console.log(`  NOT FOUND in @material-symbols: ${matMissing.join(', ')}`);
 
+/* A DRAWING'S COLOUR IS THE BADGE'S COLOUR. A design tool can only save a
+   colour, so each solid fill in a drawing, as an attribute or in its style,
+   is rewritten to --rux-icon-badge, falling back to the ink, and an export
+   drops in unchanged whatever colour it was drawn in; a path with no fill
+   already takes the ink, and `none` or a var() is left as it is. */
+const KEPT = /^(none|transparent|currentColor|var\(.*\))$/i;
+const inked = raw => raw.replace(/<path\b([^>]*?)(\/?)>/g, (tag, attrs, close) => {
+  const style = attrs.match(/\bstyle="([^"]*)"/)?.[1] ?? '';
+  const fill = style.match(/(?:^|;)\s*fill:\s*([^;]+)/)?.[1]?.trim() ?? attrs.match(/\bfill="([^"]*)"/)?.[1];
+  if (!fill || KEPT.test(fill)) return tag;
+  const rest = style.split(';').map(d => d.trim()).filter(d => d && !/^fill(-opacity)?\s*:/.test(d));
+  const kept = attrs.replace(/\s*\b(fill|style)="[^"]*"/g, '');
+  return `<path${kept} style="${['fill:var(--rux-icon-badge,currentColor)', ...rest].join(';')}"${close}>`;
+});
+
 // And whatever has been drawn here. The sheet says which idea each one is of,
 // so a name with no row is a drawing nothing can place.
 const ruxOrphans = [];
@@ -224,7 +239,7 @@ let ruxCount = 0;
 for (const f of (existsSync(RUX_SRC) ? readdirSync(RUX_SRC) : []).filter(f => f.endsWith('.svg')).sort()) {
   const name = f.replace(/\.svg$/, '');
   if (!Object.values(SHEET).some(r => r.rux === name)) { ruxOrphans.push(name); continue; }
-  symbols.push(symbolFrom(readFileSync(`${RUX_SRC}/${f}`, 'utf8'), `${PREFIX.rux}${name}`, '0 0 32 32'));
+  symbols.push(symbolFrom(inked(readFileSync(`${RUX_SRC}/${f}`, 'utf8')), `${PREFIX.rux}${name}`, '0 0 32 32'));
   ruxCount++;
 }
 if (ruxOrphans.length) {

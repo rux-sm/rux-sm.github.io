@@ -2,7 +2,7 @@
    Rux Scheduler — THE CREW TIP, who is on a bar whose drivers row is cut
    --------------------------------------------------------------------------
    A mouse resting on a drivers row that shortens or cuts a name, or counts
-   the seats past its second as "+1", opens a tile under it: every seat's mark as the bar draws it, the full name, and the
+   the seats past its second as "+1", opens a tile under it: every seat's marks as the bar draws them, the full name, and the
    role with where the seat stands. A row that shows everyone whole opens
    nothing. The words are each seat's `data-name` and `data-said`, which
    bar.js and road-bar.js write.
@@ -51,6 +51,9 @@
       said.textContent = seat.dataset.said;
       words.append(name, said);
       line.append(mark, words);
+      // The state the seat shows, its answer or its duty, ends the line.
+      const state = seat.querySelector(':scope > .scheduler-crew__state:not([hidden])');
+      if (state) line.appendChild(state.cloneNode(true));
       tip.appendChild(line);
     }
     document.body.appendChild(tip);

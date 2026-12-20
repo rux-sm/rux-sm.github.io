@@ -987,10 +987,14 @@
   /* Where an out bar's bus is on its leg: its stops, the stop it is at or
      goes to next, and, going, when it gets there and how late that is; null
      until the board has the bus's path. */
-  function roadNext(bar, bus) {
+  function roadNext(bar, bus, stops = roadStops(bar)) {
+    if (!stops.length || !bus) return null;
+    return Road.nextOn(stops, bus, roadEta);
+  }
+  // An out bar's stops in order, road.js's, or none for a trip not held.
+  function roadStops(bar) {
     const trip = heldTrip(bar.dataset.tripId);
-    if (!trip || !bus) return null;
-    return Road.nextOn(Road.stopsOf(trip, bar.dataset.legKey || bar.dataset.leg, bar.dataset.routeId || null), bus, roadEta);
+    return trip ? Road.stopsOf(trip, bar.dataset.legKey || bar.dataset.leg, bar.dataset.routeId || null) : [];
   }
 
   /* Each bus out on the board and where its path starts, two hours before
@@ -1088,10 +1092,22 @@
     }));
   }
 
-  // An out bar's live line, or none, drawn by road-bar.js from the board's answer.
+  /* Today's column counted from the bar's first day, held to the bar, so a
+     longer bar's rows stand under today while its bus is out; 0 off the
+     board's days. */
+  function roadDay(bar) {
+    if (!bandStart) return 0;
+    const today = daysBetween(bandStart, new Date(new Date().setHours(0, 0, 0, 0)));
+    if (today < 0 || today >= bandDays) return 0;
+    const span = Math.max(1, Math.ceil(Number(bar.dataset.span) || 1));
+    return Math.min(span - 1, Math.max(0, Math.floor(today - (Number(bar.dataset.start) || 0))));
+  }
+
+  // An out bar's stops, where its bus is on them and the day it stands on, drawn by road-bar.js from the board's answer.
   function roadBar(bar, bus) {
-    const next = bus ? roadNext(bar, bus) : null;
-    RoadBar.draw(bar, bus, { next, said: bus ? roadLook(bar, bus, next) : null });
+    const stops = bus ? roadStops(bar) : [];
+    const next = bus ? roadNext(bar, bus, stops) : null;
+    RoadBar.draw(bar, bus, { stops, next, day: bus ? roadDay(bar) : 0, said: bus ? roadLook(bar, bus, next) : null, driverOf: liveDriverOf });
     if (bus) confirmFromSamsara(bar, bus);
   }
 
@@ -17161,7 +17177,7 @@
     byId('tell').hidden = !reached || !changed.length;
 
     /* Their answer, a radio group of the five, theirs checked, each with the
-       mark the seat wears for it on the bar;
+       mark or icon the seat wears for it on the bar;
        it saves, so it needs the log-in. */
     const answers = byId('answers');
     answers.replaceChildren(...DRIVER_STATUSES.map(st => {
@@ -17174,8 +17190,17 @@
       const check = el('div', 'rux--menu-item__selection-icon');
       if (on) check.appendChild(svgUse('#i-checkmark', '16', '0 0 20 20'));
       const mark = el('div', 'rux--menu-item__icon');
-      mark.appendChild(Bar.glyphEl(Bar.crewGlyph({ ...c, status: st }, null)));
+      const glyph = Bar.crewGlyph({ ...c, status: st }, null);
+      if (glyph) mark.appendChild(Bar.glyphEl(glyph));
       opt.append(check, mark, el('div', 'rux--menu-item__label', st.label));
+      const state = Bar.answerMark({ ...c, status: st }, null);
+      if (state) {
+        // The label says it already, so a screen reader hears it once.
+        const end = el('div', 'rux--menu-item__shortcut');
+        end.setAttribute('aria-hidden', 'true');
+        end.appendChild(state);
+        opt.appendChild(end);
+      }
       return opt;
     }));
     answers.parentElement.hidden = !client;

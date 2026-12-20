@@ -6,8 +6,10 @@ idea a drawing is of, so an app can be moved between families without deciding
 78 times.
 
 Draw on a **32 by 32** grid with `viewBox="0 0 32 32"`, ink only (`fill`, no
-`stroke`), and no `width` or `height`: the sprite rewrites the wrapper and a
-page sizes the symbol itself. Carbon fills 81 to 89 per cent of its box on a
+`stroke`): the sprite rewrites the wrapper and a page sizes the symbol itself.
+A Figma export needs no editing, whatever colour it was drawn in, because
+`npm run icons` turns each solid fill into `--rux-icon-badge`, falling back to
+the ink. Carbon fills 81 to 89 per cent of its box on a
 wide glyph, which is the room to aim for. Every straight edge stands on an
 even unit, so it falls on a whole pixel at 16px, the size the Scheduler draws
 them; a badge's symbol is centred on a pixel's centre for the same reason.
@@ -20,10 +22,14 @@ A partner company's mark is the building alone, from 8 to 24 and 2 to 30,
 solid, `company--filled`.
 
 A driver's duty while the bus is out, `duty--*`, is Samsara's letters for it
-in IBM Plex Sans Bold, cut out of a solid circle in `--rux-icon-badge`: D
-driving, ON on duty, SB sleeper berth, OFF off duty, YM yard move and PC
-personal conveyance, with Carbon's help question mark for a duty nobody
-knows.
+cut out of a solid square from 2 to 30 in `--rux-icon-badge`, so it is told
+at a glance from an answer's circle: D driving, ON on duty, SB sleeper berth,
+OFF off duty, YM yard move and PC personal conveyance, with a question mark
+in the letters' weight for a duty nobody knows. D, ON and OFF are drawn in
+Figma: square corners, letters built from strokes 2 wide on whole units and
+centred, ON 14 high from 9 to 23, D and OFF 16 high from 8 to 24. The others
+are IBM Plex Sans Bold in a square with corners of 2, every code 12 high from
+10 to 22 and centred.
 
 `npm run icons` picks up whatever is here. Nothing checks a drawing against a
 publisher, because there is none — these are ours.

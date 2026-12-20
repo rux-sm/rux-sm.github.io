@@ -210,13 +210,13 @@ export const ICONS = {
   'user': { material: 'person', rux: null },
   'user--filled': { material: 'person-fill', rux: null },
   'company--filled': { material: null, rux: 'company--filled' },  // A partner company covering a bus: a solid building, green once it confirms.
-  'duty--driving': { material: null, rux: 'duty--driving' },  // Samsara's driving: a solid circle with D cut out.
-  'duty--on': { material: null, rux: 'duty--on' },  // Samsara's on duty, not driving: a solid circle with ON cut out.
-  'duty--sleeper': { material: null, rux: 'duty--sleeper' },  // Samsara's sleeper berth: a solid circle with SB cut out.
-  'duty--off': { material: null, rux: 'duty--off' },  // Samsara's off duty: a solid circle with OFF cut out.
-  'duty--yard': { material: null, rux: 'duty--yard' },  // Samsara's yard move, on duty off the road: a solid circle with YM cut out.
-  'duty--personal': { material: null, rux: 'duty--personal' },  // Samsara's personal conveyance, off duty at the wheel: a solid circle with PC cut out.
-  'duty--none': { material: null, rux: 'duty--none' },  // A driver Samsara has no duty status for: a solid circle with Carbon's help question mark cut out.
+  'duty--driving': { material: null, rux: 'duty--driving' },  // Samsara's driving: a solid square with D cut out.
+  'duty--on': { material: null, rux: 'duty--on' },  // Samsara's on duty, not driving: a solid square with ON cut out.
+  'duty--sleeper': { material: null, rux: 'duty--sleeper' },  // Samsara's sleeper berth: a solid square with SB cut out.
+  'duty--off': { material: null, rux: 'duty--off' },  // Samsara's off duty: a solid square with OFF cut out.
+  'duty--yard': { material: null, rux: 'duty--yard' },  // Samsara's yard move, on duty off the road: a solid square with YM cut out.
+  'duty--personal': { material: null, rux: 'duty--personal' },  // Samsara's personal conveyance, off duty at the wheel: a solid square with PC cut out.
+  'duty--none': { material: null, rux: 'duty--none' },  // A driver Samsara has no duty status for: a solid square with Carbon's help question mark cut out.
   'user--avatar': { material: 'account_circle', rux: null },
   'user--multiple': { material: 'groups', rux: null },
   'van': { material: null, rux: null },  // A passenger van, as a vehicle type draws it; Material's van is the shuttle's.

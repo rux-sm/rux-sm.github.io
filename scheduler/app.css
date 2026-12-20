@@ -161,7 +161,7 @@
      with the bar's 8px either side, as Carbon sets a read-only field's label
      over its value: three lines and the crew make a 117px bar. */
   --scheduler-crew-rule: 1px;
-  --scheduler-crew-h: calc(2 * var(--rux-spacing-03) + var(--scheduler-crew-rule) + var(--scheduler-role-h) + var(--scheduler-row-h));
+  --scheduler-crew-h: calc(2 * var(--rux-spacing-03) + var(--scheduler-crew-rule) + var(--scheduler-row-h));
   --scheduler-bar-lines-h: calc((var(--scheduler-bar-rows) - 1) * var(--scheduler-row-h) + var(--scheduler-crew-h));
   --scheduler-bar-h: calc(var(--scheduler-bar-lines-h) + 2 * var(--rux-spacing-03));
   --scheduler-bar-pad-block: var(--rux-spacing-03);
@@ -1434,7 +1434,7 @@ button.scheduler-row-head__num:focus { outline: none; }
   padding: var(--scheduler-bar-pad-block) var(--scheduler-pad-end) var(--scheduler-bar-pad-block) var(--scheduler-pad-start);
   /* Square unless the theme rounds its controls, as ant-dark does. */
   border-radius: var(--frame-radius-item, 0);
-  background: var(--scheduler-bg);
+  background: var(--scheduler-fill);
   color: var(--scheduler-fg);
   font-size: var(--scheduler-fs);
   letter-spacing: var(--scheduler-ls);
@@ -1454,7 +1454,10 @@ button.scheduler-row-head__num:focus { outline: none; }
   -webkit-user-select: none;
   user-select: none;
 }
-.scheduler-bar:hover { background-color: var(--scheduler-hover); }
+/* `--scheduler-fill` is the bar's fill as it stands, which a seat's role
+   wears to cut the rule it sits on. */
+.scheduler-bar { --scheduler-fill: var(--scheduler-bg); }
+.scheduler-bar:hover { --scheduler-fill: var(--scheduler-hover); }
 .scheduler-bar:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
 /* The selection ring is `layer-selected-inverse`, which reads on every tag
    tint, blue included. Focus keeps the focus token; the two are different
@@ -1485,7 +1488,7 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-bar.scheduler-bar--same-trip,
 .scheduler-bar.scheduler-bar--open { z-index: 2; }
 .scheduler-bar.scheduler-bar--same-trip { box-shadow: var(--scheduler-lift); }
-.scheduler-bar[aria-current="true"]:hover { background-color: var(--scheduler-bg); }
+.scheduler-bar[aria-current="true"]:hover { --scheduler-fill: var(--scheduler-bg); }
 
 .scheduler-bar--gray      { --scheduler-bg: var(--rux-tag-background-gray);      --scheduler-fg: var(--rux-tag-color-gray);      --scheduler-hover: var(--rux-tag-hover-gray);      --scheduler-border: var(--rux-tag-border-gray); }
 .scheduler-bar--blue      { --scheduler-bg: var(--rux-tag-background-blue);      --scheduler-fg: var(--rux-tag-color-blue);      --scheduler-hover: var(--rux-tag-hover-blue);      --scheduler-border: var(--rux-tag-border-blue); }
@@ -1499,24 +1502,28 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-bar--amber     { --scheduler-bg: var(--scheduler-amber-bg);           --scheduler-fg: var(--scheduler-amber-fg);       --scheduler-hover: var(--scheduler-amber-hover);   --scheduler-border: var(--scheduler-amber-border); }
 /* A TRIP THAT IS BACK HAS ANSWERED WHAT ITS COLOUR ASKED, whether it was
    confirmed, a placeholder or a colour someone gave it, so it gives the
-   colour up and stands as Carbon's operable tile one layer above the board:
-   Layer 02's fill and hover, with the edge every bar in its theme wears, the
-   destination in the primary text and every other line in the secondary, so
-   the trips still to come carry the colour and one that is back is still
-   read whole, at 4.5 to 1, and still opens. Carbon's disabled and read-only
+   colour up and stands as Carbon's operable tiles above the board: its head
+   is Layer 03's fill and hover and its tail Layer 02, a step lighter where
+   the words are as a coloured bar's head is, since the step below Layer 02
+   is the board's own and would lose where the trip ends. A theme whose
+   Layer 03 is not a readable step up sets its own pair in theme.css. It
+   wears the edge every bar in its theme wears, the destination in the
+   primary text and every other line in the secondary, so the trips still to
+   come carry the colour and one that is back is still read whole, at 4.5 to
+   1, and still opens. Carbon's disabled and read-only
    states both say it can no longer be worked, and a trip that is back still
    takes its close-out. A cancelled trip, on the Cancelled row, is drawn the
    same, read and not worked. Its lines take their ink from the token rather than a
    fade, so none is dimmed twice, and a hue's own track ink goes with the
    hue. */
 .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) {
-  --scheduler-bg: var(--rux-layer-02);
-  --scheduler-hover: var(--rux-layer-hover-02);
+  --scheduler-bg: var(--rux-layer-03);
+  --scheduler-hover: var(--rux-layer-hover-03);
   --scheduler-fg: var(--rux-text-secondary);
   --scheduler-strong: var(--rux-icon-secondary);
   --scheduler-dim: initial;
   --scheduler-border: var(--rux-border-tile);
-  --scheduler-tail: initial;
+  --scheduler-tail: var(--rux-layer-02);
 }
 .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) .scheduler-bar__dest { color: var(--rux-text-primary); }
 /* Its tags and marks stand in the destination's ink. */
@@ -1692,8 +1699,8 @@ button.scheduler-row-head__num:focus { outline: none; }
    back, `--scheduler-bar-rows` dropping with it. */
 .scheduler-week--compact .scheduler-bar__client { display: none; }
 
-/* THE CREW, the bar's last line: its roles over its names in a band from
-   a rule in the bar's own Carbon tag border to the bar's foot, the bar's 8px over the rule and inside the
+/* THE CREW, the bar's last line: its names in a band from a rule in the
+   bar's own Carbon tag border, which their roles sit on, to the bar's foot, the bar's 8px over the rule and inside the
    band above and below, so the drivers read apart from the trip's words
    and the two parts stand even. Each seat fills the band's height, so a
    seat's fill under the pointer is the band's from the rule to the foot.
@@ -1701,7 +1708,7 @@ button.scheduler-row-head__num:focus { outline: none; }
    so on a bar of one tone, a trip that is back or a phone's, it runs the
    whole bar. */
 .scheduler-bar {
-  --scheduler-crew-band: calc(var(--rux-spacing-03) + var(--scheduler-role-h) + var(--scheduler-row-h) + var(--scheduler-bar-pad-block));
+  --scheduler-crew-band: calc(var(--rux-spacing-03) + var(--scheduler-row-h) + var(--scheduler-bar-pad-block));
 }
 .scheduler-bar > .scheduler-bar__drivers {
   block-size: var(--scheduler-crew-band);
@@ -1716,6 +1723,18 @@ button.scheduler-row-head__num:focus { outline: none; }
   background: var(--scheduler-tail-paint) 0 0 / 100% 100% no-repeat, var(--scheduler-border);
   pointer-events: none;
 }
+/* "12m late", after the times on a board's bar and after the destination on
+   a phone's, whose times line has no room for it. */
+.scheduler-bar__late {
+  flex: none;
+  color: var(--scheduler-late);
+  font-weight: var(--rux-heading-compact-01-font-weight);
+}
+.scheduler-bar__late::before { content: "\00a0\00b7\00a0"; }
+.scheduler-page:not([data-board="compact"]) .scheduler-bar__dest > .scheduler-bar__late,
+.scheduler-page[data-board="compact"] .scheduler-bar__times > .scheduler-bar__late { display: none; }
+/* A bar whose bus is still out is not back, so it shows no close-out yet. */
+.scheduler-bar--road .scheduler-bar__end > .scheduler-bar__close { display: none; }
 .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > * {
   box-sizing: border-box;
   align-self: stretch;
@@ -1723,7 +1742,7 @@ button.scheduler-row-head__num:focus { outline: none; }
 }
 /* The count after the seats stands on their names' line. */
 .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > .scheduler-bar__more {
-  padding-block-start: calc(var(--rux-spacing-03) + var(--scheduler-role-h));
+  padding-block-start: var(--rux-spacing-03);
   line-height: var(--scheduler-row-h);
 }
 
@@ -1737,6 +1756,28 @@ button.scheduler-row-head__num:focus { outline: none; }
    keeps its press; the name or crew before them gives way. */
 .scheduler-bar__row > .scheduler-bar__end { flex: none; display: inline-flex; align-items: center; gap: var(--rux-spacing-02); margin-inline-start: auto; overflow: visible; }
 .scheduler-bar__dest { font-weight: var(--rux-heading-compact-01-font-weight); letter-spacing: var(--rux-heading-compact-01-letter-spacing); }
+/* A TRIP OUT'S IN PROGRESS TAG, road-bar.js's, last at its destination row's
+   end, filled in the status green its driving square wears, with a dot that
+   breathes. The end reaches the bar's edge for its presses, so the tag keeps
+   the bar's own padding from it. */
+.scheduler-bar__progress {
+  gap: var(--rux-spacing-02);
+  margin: 0;
+  background-color: var(--rux-status-green);
+  color: var(--scheduler-ink-on-green, var(--rux-text-inverse));
+  font-weight: var(--rux-heading-compact-01-font-weight);
+}
+.scheduler-page:not([data-board="compact"]) .scheduler-bar__end > .scheduler-bar__progress:last-child { margin-inline-end: var(--scheduler-bar-pad-inline); }
+.scheduler-bar__progress-dot { flex: none; inline-size: 6px; block-size: 6px; border-radius: 50%; background-color: currentColor; }
+/* A light that loops while something waits or runs is a motion Carbon has
+   no answer for: it has no duration or curve for a move that never ends,
+   so this keeps its own slow, even beat; design/docs/motion.md lists it. */
+@keyframes scheduler-progress-breathe { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+.scheduler-bar__progress-dot { animation: scheduler-progress-breathe 2.6s ease-in-out infinite; }
+:is([data-motion="calm"], [data-motion="off"]) .scheduler-bar__progress-dot { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .scheduler-bar__progress-dot { animation: none; }
+}
 .scheduler-bar__phone { font-variant-numeric: tabular-nums; }
 /* Times in figures of one width, so down the board they line up, their
    mark 4px before them as every row's mark is; the a or
@@ -1767,21 +1808,23 @@ button.scheduler-row-head__num:focus { outline: none; }
   --scheduler-mark-warning: var(--scheduler-footer-warning);
 }
 /* A BAR'S HEAD AND TAIL: a bar that spans days keeps its colour under its
-   words, the width a one-day bar has in its first day, and is its colour's
-   next darker step after it, so the words read as the bar's head and the
-   rest as how long the trip runs. A day is worked from the bar's own width,
+   words, the width a one-day bar has in the day they stand on, its first
+   or, while its bus is out, today, and is its colour's next darker step
+   either side, so the words read as the bar's head and the rest as how
+   long the trip runs. A day is worked from the bar's own width,
    since a day's may be a share of the week, and the head stands where a
    one-day bar in that day would, its
    ends on the yard cards' cuts. The tail holds still under the pointer as
    the head takes its hover. A theme gives `--scheduler-tail` per colour;
-   one that does not, and a trip that is back, which has given its colour
-   up, is one tone. The paint is the last of a bar's background layers in
+   one that does not is one tone, and a trip that is back takes its
+   layers' pair. The paint is the last of a bar's background layers in
    every theme. The Mac's board alone has it. */
 .scheduler-bar {
   --scheduler-paint-day: calc((100% + var(--scheduler-gap) + var(--scheduler-gap-clear) + var(--scheduler-cut-start, 0px) + var(--scheduler-cut-end, 0px)) / var(--scheduler-span));
-  --scheduler-head-end: calc(var(--scheduler-paint-day) - var(--scheduler-gap) - var(--scheduler-gap-clear) - var(--scheduler-cut-start, 0px));
+  --scheduler-head-start: max(0px, calc(var(--scheduler-today, 0) * var(--scheduler-paint-day) - var(--scheduler-cut-start, 0px)));
+  --scheduler-head-end: calc((var(--scheduler-today, 0) + 1) * var(--scheduler-paint-day) - var(--scheduler-gap) - var(--scheduler-gap-clear) - var(--scheduler-cut-start, 0px));
   --scheduler-tail-now: var(--scheduler-tail, transparent);
-  --scheduler-tail-paint: linear-gradient(to right, transparent var(--scheduler-head-end), var(--scheduler-tail-now) 0);
+  --scheduler-tail-paint: linear-gradient(to right, var(--scheduler-tail-now) var(--scheduler-head-start), transparent 0 var(--scheduler-head-end), var(--scheduler-tail-now) 0);
   background-image: var(--scheduler-tail-paint);
   background-size: 100% 100%;
   background-position: 0 0;
@@ -2655,6 +2698,8 @@ button.scheduler-row-head__num:focus { outline: none; }
 @starting-style { .scheduler-crew-tip:popover-open { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .scheduler-crew-tip { transition: none; } }
 .scheduler-crew-tip__seat { display: flex; align-items: flex-start; gap: var(--rux-spacing-03); }
+/* A seat's state ends its line in the tip, as it ends the seat on the bar. */
+.scheduler-crew-tip .scheduler-crew-tip__seat > .scheduler-crew__state { margin-inline-start: auto; }
 .scheduler-crew-tip__name {
   font-size: var(--rux-label-01-font-size);
   line-height: var(--rux-label-01-line-height);
@@ -2666,20 +2711,31 @@ button.scheduler-row-head__num:focus { outline: none; }
   letter-spacing: var(--rux-label-01-letter-spacing);
   color: var(--rux-text-secondary);
 }
-/* A SEAT is its role over its mark and name: the role a 10px line across
-   the seat, quiet as the bar's other small words are, over the name in the
-   bar's own 12px, so the label reads as the name's and every seat wears the
-   same marks. */
+/* A SEAT is its name and state under its role: the role a 10px label set
+   on the crew's rule, quiet as the bar's other small words are, its words
+   over the name's start, cutting the rule with the bar's own fill down to
+   the rule's foot, under which a seat's own fill shows through, so the
+   label reads as the name's and every seat wears the same marks. The
+   state, bar.js's answer or road-bar.js's duty, ends the line; a mark, a
+   seat's plus to fill or a driver in another bus, stands before the name,
+   which otherwise starts where the mark would. */
 .scheduler-crew {
+  position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: var(--scheduler-role-h) var(--scheduler-row-h);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: var(--scheduler-row-h);
   align-items: center;
   column-gap: var(--rux-spacing-02);
   min-inline-size: 0;
 }
 .scheduler-crew__role {
-  grid-column: 1 / -1;
+  position: absolute;
+  /* Centred on the rule, to the whole pixel, as every box the bar paints stands on one. */
+  inset-block-start: round(calc(-1 * (var(--scheduler-role-h) + var(--scheduler-crew-rule)) / 2), 1px);
+  inset-inline-start: calc(var(--scheduler-seat-start, 0px) - var(--rux-spacing-02));
+  max-inline-size: round(down, calc(100% - var(--scheduler-seat-start, 0px) - var(--scheduler-seat-end, 0px) + 2 * var(--rux-spacing-02)), 1px);
+  padding-inline: var(--rux-spacing-02);
+  background: linear-gradient(var(--scheduler-fill) calc(50% + var(--scheduler-crew-rule) / 2), transparent 0);
   font-size: var(--scheduler-role-fs);
   line-height: var(--scheduler-role-h);
   letter-spacing: var(--rux-label-01-letter-spacing);
@@ -2688,7 +2744,19 @@ button.scheduler-row-head__num:focus { outline: none; }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.scheduler-crew__name { overflow: hidden; text-overflow: ellipsis; }
+.scheduler-crew__name { grid-column: 2; overflow: hidden; text-overflow: ellipsis; }
+.scheduler-crew:not(:has(> .scheduler-crew__mark)) > .scheduler-crew__name { grid-column: 1 / 3; }
+/* A SEAT'S STATE, a 16px icon at the line's end as every mark on the bar
+   is, so the states stand level down the board and the seat menu: an answer a
+   circle, a duty a square, in the status colours of the badges below. */
+.scheduler-crew > .scheduler-crew__state { grid-column: 3; grid-row: 1; }
+/* An answer waits hidden while the duty's stands in its place. */
+.scheduler-crew > .scheduler-crew__state[hidden] { display: none; }
+:is(.scheduler-crew, .scheduler-crew-tip__seat, .scheduler-components__marks, .rux--menu-item__shortcut) > .scheduler-crew__state {
+  display: flex;
+  flex: none;
+  align-self: center;
+}
 /* A driver's mark, in the status colours theme.css sets once for the page. */
 .scheduler-crew__mark {
   display: flex;
@@ -2703,23 +2771,26 @@ button.scheduler-row-head__num:focus { outline: none; }
   inline-size: var(--scheduler-mark-glyph);
   block-size: var(--scheduler-mark-glyph);
 }
-/* The colour of a driver's answer, on a trip bar and on a phone's sheet: the
-   fill of the seat's status shape, or a duty's mark. */
+/* The colour of a seat's mark, on a trip bar and on a phone's sheet: the
+   fill of its status shape, a driver in another bus's or a partner's. */
 svg[data-badge="ink"] { --rux-icon-badge: currentColor; }
 svg[data-badge="yellow"] { --rux-icon-badge: var(--rux-status-yellow); }
 svg[data-badge="green"] { --rux-icon-badge: var(--rux-status-green); }
 svg[data-badge="red"] { --rux-icon-badge: var(--rux-status-red); }
-svg[data-badge="orange"] { --rux-icon-badge: var(--rux-status-orange); }
+svg[data-badge="blue"] { --rux-icon-badge: var(--rux-status-blue); }
 svg[data-badge="purple"] { --rux-icon-badge: var(--rux-status-purple); }
 svg[data-badge="gray"] { --rux-icon-badge: var(--rux-status-gray); }
+/* A duty's square stands on the green of a bar whose bus is out, in the
+   shades theme.css holds to 3 to 1 on it. */
+svg[data-badge="orange"] { --rux-icon-badge: var(--scheduler-duty-work); }
+svg[data-badge="light-purple"] { --rux-icon-badge: var(--scheduler-duty-sleep); }
 /* The symbol in a badge is the mark inside every filled
    status icon, the one dark ink overrides.css gives Carbon's, so a seat's
    badge and the bar's alert read as one set in every theme. */
 svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
 /* A seat's mark is one of Carbon's solid status circles with its symbol
-   cut out so the bar shows through, all of it in that colour; a duty's
-   letters and a partner's building are drawn in assets/icons-rux/ and take
-   the colour themselves. */
+   cut out so the bar shows through, all of it in that colour; a partner's
+   building is drawn in assets/icons-rux/ and takes the colour itself. */
 svg[data-badge] { --rux-icon-path-1: var(--rux-icon-badge); --rux-icon-path-2: none; }
 /* A seat the driver has not answered is in outline, quieter than an
    answer: Carbon's circle with a plus while it is to fill, and its dashed
@@ -2758,12 +2829,17 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    them: one day of this bar, worked out as the bar's own width is, less the
    gap and the two default paddings, with the marks at the destination row's
    end, every row cut short with an ellipsis as a one-day bar's is. So every
-   bar's writing is one size. A trip whose first day is out of view keeps
-   them at the days' left edge, by the lead rule under the grid's. */
+   bar's writing is one size. A bar out on the road stands its rows in
+   today's column, `--scheduler-today` days in, which road-bar.js sets while
+   the bus is out, rounded to a whole pixel so a seat's fill stands on one.
+   A trip whose first day is out of view keeps them at the days' left edge,
+   by the lead rule under the grid's. */
 .scheduler-bar {
   --scheduler-live-day: calc((100% + 2 * var(--scheduler-bar-pad-inline) + var(--scheduler-gap) + var(--scheduler-gap-clear)
     + var(--scheduler-cut-start, 0px) + var(--scheduler-cut-end, 0px)) / var(--scheduler-span));
+  --scheduler-row-start: max(0px, round(calc(var(--scheduler-today, 0) * var(--scheduler-live-day) - var(--scheduler-cut-start, 0px)), 1px));
 }
+.scheduler-bar > .scheduler-bar__row { margin-inline-start: var(--scheduler-row-start); }
 .scheduler-bar > .scheduler-bar__row {
   /* Rounded down to a whole pixel, so a row's end, and the mark that runs
      past it to the day's edge, stand on one where a day is not a whole
@@ -2850,7 +2926,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    icon stand on its column's edge as the times stand on the bar's; the
    count's sides are the pill's. A phone's board has no seat buttons, so its row stays the line it was. */
 .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers:has([data-menu-opener]) {
-  margin-inline: calc(-1 * var(--scheduler-pad-start)) calc(-1 * var(--scheduler-pad-end));
+  margin-inline: calc(var(--scheduler-row-start) - var(--scheduler-pad-start)) calc(-1 * var(--scheduler-pad-end));
   /* Rounded down to a whole pixel, so the last seat's fill ends on one. */
   max-inline-size: round(down, calc(var(--scheduler-live-day) - var(--scheduler-gap) - var(--scheduler-gap-clear) - var(--scheduler-bar-pad-inline) + var(--scheduler-pad-start)), 1px);
 }
@@ -2865,9 +2941,9 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 @supports (inline-size: calc-size(max-content, round(up, size, 1px))) {
   .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > .scheduler-bar__more[data-menu-opener] { inline-size: calc-size(max-content, round(up, size, 1px)); }
 }
-/* The last seat that shows takes what the row has left: the second, or
-   the only one. */
-.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener]:is(:nth-child(2 of .scheduler-crew), :only-child) {
+/* The last seat that shows takes what the row has left, the second or the
+   only one, button or not, so its pill ends the row. */
+.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > :is([data-menu-opener], .scheduler-crew):is(:nth-child(2 of .scheduler-crew), :only-child) {
   flex-grow: 1;
 }
 /* The other seat is half the row, rounded down to a whole pixel, so the
@@ -2875,11 +2951,14 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    stands on that edge from the rule to the bar's foot, as Carbon parts
    its flush buttons, so the seats read as two cells. A crew that is not
    buttons, a trip's that is back, stands the same, its second seat's
-   words the bar's 8px past the head's middle as a button's are. */
+   words the bar's 8px past the head's middle as a button's are, and its
+   own words, its pill last, end the bar's 8px short of the line. */
 .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > .scheduler-crew:not(:nth-child(2 of .scheduler-crew), :only-child) {
   flex: none;
   inline-size: round(down, 50%, 1px);
   box-shadow: inset calc(-1 * var(--scheduler-crew-rule)) 0 0 var(--scheduler-border);
+  --scheduler-seat-end: var(--scheduler-bar-pad-inline);
+  padding-inline-end: var(--scheduler-seat-end);
 }
 /* Every seat starts on the bar's padding. */
 .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener]:not(.scheduler-bar__more) {
@@ -2909,7 +2988,8 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    giving way where the row is short, so the mark and the next driver after
    it start on whole pixels. */
 @supports (inline-size: calc-size(fit-content, round(up, size, 1px))) {
-  .scheduler-crew__name { inline-size: calc-size(fit-content, round(up, size, 1px)); }
+  .scheduler-crew__name,
+  .scheduler-crew__role { inline-size: calc-size(fit-content, round(up, size, 1px)); }
   /* Among several, a name gives way down to five letters' width and no
      further, so a short name stays whole while the long ones shorten, and a
      seat gives way no further than its icons and that name, so none spills
@@ -2917,7 +2997,8 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   .scheduler-bar__crew > .scheduler-crew:not(:only-child) {
     --scheduler-crew-icon: calc(var(--scheduler-mark-glyph) + var(--rux-spacing-02));
     min-inline-size: calc-size(max-content, min(size, var(--scheduler-crew-icon) + 5ch));
-    overflow: clip;
+    /* Cut at its sides alone, so its role still stands on the rule above it. */
+    overflow-x: clip;
   }
   /* A seat button's sides are inside it too. */
   .scheduler-bar__crew > .scheduler-crew[data-menu-opener]:not(:only-child) {
@@ -5462,7 +5543,7 @@ html[data-scheduler-takeover] {
 /* No frame stands around this week to draw a theme's region edge, so it draws
    it on its own sides; its day band and its last row draw the top and bottom. */
 .scheduler-week--static { border-inline: var(--frame-edge-surface, 0 solid transparent); }
-.scheduler-week--static .scheduler-bar:hover { background-color: var(--scheduler-bg); }
+.scheduler-week--static .scheduler-bar:hover { --scheduler-fill: var(--scheduler-bg); }
 /* A list wider than a phone scrolls sideways inside its own box. */
 /* The page's list of changes is a region of the page as the week above it
    is, on the same surface, edge and corner. */
@@ -7618,8 +7699,9 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 .scheduler-components__sample { display: flex; flex-direction: column; gap: var(--rux-spacing-03); min-inline-size: 0; margin: 0; }
 /* A wide sample, a bar long enough to read whole, takes every column. */
 .scheduler-components__sample--wide { grid-column: 1 / -1; }
-/* A line of marks laid side by side on a bar, the row's own gap apart. */
-.scheduler-bar__row.scheduler-components__marks { justify-content: flex-start; }
+/* A line of marks laid side by side on a bar, the row's own gap apart,
+   wrapping to a line more where they outrun it, so every pill shows whole. */
+.scheduler-bar__row.scheduler-components__marks { justify-content: flex-start; flex-wrap: wrap; block-size: auto; row-gap: var(--rux-spacing-02); }
 .scheduler-components__caption { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-02) var(--rux-spacing-03); }
 /* The name's line is as tall as the Play again button, so every board in a row starts level. */
 .scheduler-components__name { display: flex; align-items: center; min-block-size: var(--rux-layout-size-height-sm, 2rem); }

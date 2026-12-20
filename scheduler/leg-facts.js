@@ -182,15 +182,17 @@
      warning when it ends, as a request out to a driver turns Confirmed or
      Declined; Carbon's grey Pending is a hold for want of resources. */
   const DRIVER_STATUSES = [
-    { value: 'off', label: 'Not sent', tone: 'off', icon: '#i-circle-dash', indicator: 'rux--icon-indicator--not-started', seat: { href: '#i-circle-dash', badge: 'outline' } },
-    { value: 'pending-assignment', label: 'Pending assignment', tone: 'warning', icon: ALERT_ICON.warning, indicator: 'rux--icon-indicator--caution-minor', seat: { href: '#i-add', badge: 'outline' } },
-    { value: 'pending-response', label: 'Pending response', tone: 'normal', icon: '#i-in-progress', indicator: 'rux--icon-indicator--in-progress', seat: { href: '#i-pending--filled', badge: 'yellow' } },
-    { value: 'confirmed', label: 'Confirmed', tone: 'success', icon: '#i-checkmark--filled', indicator: 'rux--icon-indicator--succeeded', seat: { href: '#i-checkmark--filled', badge: 'green' } },
-    { value: 'declined', label: 'Declined', tone: 'error', icon: '#i-error--filled', indicator: 'rux--icon-indicator--failed', seat: { href: '#i-misuse', badge: 'red' } },
+    { value: 'off', label: 'Not sent', tone: 'off', icon: '#i-circle-dash', indicator: 'rux--icon-indicator--not-started', seat: null, mark: { href: '#i-circle-fill', badge: 'ink' } },
+    { value: 'pending-assignment', label: 'Pending assignment', tone: 'warning', icon: ALERT_ICON.warning, indicator: 'rux--icon-indicator--caution-minor', seat: { href: '#i-add', badge: 'outline' }, mark: null },
+    { value: 'pending-response', label: 'Pending response', tone: 'normal', icon: '#i-in-progress', indicator: 'rux--icon-indicator--in-progress', seat: null, mark: { href: '#i-pending--filled', badge: 'yellow' } },
+    { value: 'confirmed', label: 'Confirmed', tone: 'success', icon: '#i-checkmark--filled', indicator: 'rux--icon-indicator--succeeded', seat: null, mark: { href: '#i-checkmark--filled', badge: 'green' } },
+    { value: 'declined', label: 'Declined', tone: 'error', icon: '#i-error--filled', indicator: 'rux--icon-indicator--failed', seat: null, mark: { href: '#i-misuse', badge: 'red' } },
   ];
-  /* Each state's `seat` is its mark before a driver's name on a trip bar,
-     Carbon's solid circle for it, `badge` its status colour or `ink` for
-     the name's own, the same for every seat, whose role its label says. */
+  /* Each state's `mark` is the circle after a driver's name on a trip bar
+     until the bus leaves, `badge` its status colour or `ink` for the name's
+     own, where road-bar.js's duty square stands while it is out. `seat` is a
+     mark before the name instead, the plus of a seat still to fill, `badge` its
+     colour or `outline` for the name's own ink. */
   /* A status row's identity: trip, driver, leg and role, the leg by the key
      week.js gives it, its id on a trip read with its legs. */
   const statusKey = (tripId, driverId, leg, role) =>
@@ -262,7 +264,7 @@
      bus, the stop, the swap time, which is the stop's arrival, `arrivalOf`,
      the vehicle and the row. `seatRowsOf` is a vehicle's seat rows as every reader
      takes them, each relief part a row of its own in the role it has on
-     that bus, with `swap_at` its swap time, the stop's arrival; every part but the row's
+     that bus, with `swap_at` its swap time, the stop's arrival, and `swap_stop` the stop's id; every part but the row's
      first on its own vehicle carries `part_of`, the row's id, and no pay,
      miles or steps, so the person is counted once. */
   const RELIEF_ROLE = { off: 'relief-start', on: 'relief-end' };
@@ -315,7 +317,7 @@
       const row = p.d ?? {};
       return { ...(home ? row : { id: row.id ?? null, driver_id: row.driver_id ?? null, instructions: row.instructions ?? null, part_of: row.id ?? null }),
         driver_id: row.driver_id ?? null, role: p.role, relief_number: p.relief, swap_at: p.at,
-        swap_place: p.stop?.name || p.stop?.address || null };
+        swap_place: p.stop?.name || p.stop?.address || null, swap_stop: p.stop?.id ?? null };
     })];
   }
 
@@ -352,7 +354,7 @@
         ...r, leg, legKey, row, driverId: d.driver_id, who: driversById.get(d.driver_id), swapAt: d.swap_at ?? null,
         status: DRIVER_STATUSES.find(x => x.value === value) ?? DRIVER_STATUSES[0],
         buses: busesOfRow(trip, rides ?? assign, d), ...(rides ? { rides } : {}),
-        ...(relief ? { relief: d.relief_number, reliefRow: d.id ?? null, swapPlace: d.swap_place ?? null, ...(d.part_of ? { partOf: d.part_of } : {}) } : {}),
+        ...(relief ? { relief: d.relief_number, reliefRow: d.id ?? null, swapPlace: d.swap_place ?? null, swapStop: d.swap_stop ?? null, ...(d.part_of ? { partOf: d.part_of } : {}) } : {}),
       };
     };
     const seats = seatRowsOf(trip, assign);

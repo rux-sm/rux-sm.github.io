@@ -53,7 +53,7 @@ uses instead:
   does; `scheduler/app.css` and `scheduler/data.js` say so beside it.
 
 - **A light that loops.** The scheduler's lights that run while something
-  waits or is out, such as a live pin's ring and an open seat, a game tile
+  waits or is out, such as a live pin's ring, a trip's In progress dot and an open seat, a game tile
   waiting for its data and a console in Games being set up, have no end,
   and Carbon gives a duration and a curve only for a move that ends. Each
   keeps a slow, even beat of its own; the scheduler's stop under Calm and

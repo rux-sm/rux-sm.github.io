@@ -289,10 +289,10 @@
     }))));
     const crew = {
       id: 'crew', title: 'The crew',
-      intro: "Each seat in role order behind the driver's answer, and once the vehicle leaves, what Samsara has them doing.",
+      intro: "Each seat in role order, its name and the driver's answer, and once the vehicle leaves, no answer.",
       samples: [
-        { name: 'Each status', note: 'A shape to each answer, so colour is never the only sign.', days: 3, rows: statusRows },
-        { name: 'Co-driver and relief', note: 'Every seat is its role over its answer and name, every role wearing the same marks.', days: 3,
+        { name: 'Each status', note: 'A circle to each answer after the name, its shape saying it so colour is never the only sign: a disc not sent, dots waited on, a check yes, an X no.', days: 3, rows: statusRows },
+        { name: 'Co-driver and relief', note: 'Every seat is its role on the rule over its name and answer, every role wearing the same marks.', days: 3,
           rows: [row('101', bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', start_date: day(1), end_date: day(2), buses: [{ bus: 'b101',
             crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'pending-response'], ['d3', 'relief-start', 'confirmed'], ['d6', 'relief-end']] }] }), { span: 3 }))] },
         { name: 'Empty seats', note: 'A plus in the name\'s ink, counted in the red alert inside fourteen days and on the quiet mark before.', days: 3,
@@ -301,7 +301,7 @@
         { name: 'A crew that does not fit', note: 'Every name gives way in an ellipsis, so each seat and its mark still show.', days: 3,
           rows: [row('105', bar(trip({ customer: 'Riverbend Seniors', start_date: day(1), end_date: day(1), back: '17:00', buses: [{ bus: 'b105',
             crew: [['d7', 'driver', 'confirmed'], ['d8', 'co-driver', 'pending-response'], ['d6', 'relief-end', 'confirmed']] }] }), { span: 1 }))] },
-        { name: 'Under way', note: 'Each driver a grey question mark until Samsara says what they are doing.', days: 3,
+        { name: 'Under way', note: 'Each driver\'s name with no answer once the vehicle has left, one who had declined too.', days: 3,
           rows: [row('106', bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', buses: [{ bus: 'b106',
             crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'declined'], ['d3', 'relief-end', 'confirmed']] }] })))] },
       ],
@@ -392,29 +392,36 @@
       // Each sample its own bus to Samsara, since the brake lights compare a bus with its last answer.
       const busId = `sam-${++ids}`;
       const bus = samsara({ bus_id: busId, ...o.bus });
+      // The midway stop the bus reads is the trip's own, where a relief hands it over.
+      const next = o.next ?? toStop();
+      const swap = t.trip_stops.find(st => st.relief_swaps?.length);
+      if (swap) next.stops[1].key = String(swap.id);
       const look = {
-        bus, next: o.next ?? toStop(), named: (o.crew ?? [['d1']]).map(c => c[0]), now, yard, yardOut: out,
+        bus, next, named: (o.crew ?? [['d1']]).map(c => c[0]), now, yard, yardOut: out,
         others: o.others ?? [], buses: o.buses ?? new Map(), numberOf: id => busesById.get(id)?.number ?? null, drives: o.drives ?? [], day: o.day ?? 0,
       };
-      return bar(t, { span: o.span ?? 2, live: { bus, look } });
+      return bar(t, { span: o.span ?? 2, live: { bus, look, drivers: o.drivers ?? [] } });
     }
     const one = (name, note, b, more = {}) => ({ name, note, days: 3, rows: [row('101', b)], ...more });
     const road = {
       id: 'road', title: 'Out on the road',
-      intro: 'While its vehicle is out, a bar is drawn as any bar is, and each driver\'s seat says what Samsara has them doing.',
+      intro: 'While its vehicle is out, a bar is drawn as any bar is, and each driver\'s seat ends in a square of what Samsara has them doing.',
       samples: [
         one('At the wheel', 'The driver at the wheel, a green D.', live('Lakeview High School')),
-        one('Two drivers', 'Each by their duty: at the wheel and in the sleeper.', live('Riverbend Seniors', {
+        one('Two drivers', 'Each by their duty: D at the wheel and SB in the sleeper berth.', live('Riverbend Seniors', {
           span: 1, crew: [['d2', 'driver', 'confirmed'], ['d3', 'co-driver', 'confirmed']],
           bus: { drivers: [driver('d2', { left_ms: 48 * MIN }), driver('d3', { duty: 'sleeper', wheel: false, left_ms: 9 * HOUR, rest_since: new Date(now - 3 * HOUR - 15 * MIN).toISOString() })] } })),
         one('Resting', 'Neither driver at the wheel: one in the sleeper, one on duty.', live('Riverbend Seniors', {
           bus: { engine: 'idle', mph: 0, engine_at: new Date(now - 40 * MIN).toISOString(), drivers: [driver('d1', { duty: 'sleeper', wheel: false, left_ms: 2 * HOUR }), driver('d2', { duty: 'on', wheel: false })] },
           crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'confirmed']], next: atStop() })),
         one('Off duty', 'The engine off and its driver off duty.', live('Harbor Tours', { bus: { engine: 'off', mph: 0, engine_at: new Date(now - 70 * MIN).toISOString(), drivers: [driver('d1', { duty: 'off', wheel: false })] }, next: atStop() })),
-        one('Signed out', 'Samsara has no driver in the vehicle, the question mark.', live('Mesa Robotics Club', { bus: { drivers: [] } })),
-        one('Wrong vehicle', 'A driver logged into another vehicle, yellow with a ! cut out.', live('Coastal Youth Choir', {
+        one('Relief handed over', 'A relief at start is done at the stop they hand the vehicle over at, the outline check while the driver drives on.', live('Riverbend Seniors', {
+          crew: [['d1', 'driver', 'confirmed'], ['d3', 'relief-start', 'confirmed']], next: atStop() })),
+        one('Logged out at a stop', 'No driver in the vehicle, so the driver\'s own duty, an OFF while they rest.', live('Harbor Tours', { bus: { engine: 'off', mph: 0, engine_at: new Date(now - 3 * HOUR).toISOString(), drivers: [] }, drivers: [driver('d1', { duty: 'off', wheel: false })], next: atStop() })),
+        one('Signed out', 'Samsara has no duty for the driver at all, a red ?.', live('Mesa Robotics Club', { bus: { drivers: [] } })),
+        one('Wrong vehicle', 'A driver logged into another vehicle, yellow with a ! cut out before the name.', live('Coastal Youth Choir', {
           crew: [['d2', 'driver', 'confirmed']], bus: { drivers: [] }, others: [{ bus_id: 'b119', drivers: [driver('d2')] }] })),
-        one('Co-driver in another vehicle they ride', 'A co-driver in another of the trip\'s vehicles, the solid circle with an arrow.', live('Coastal Youth Choir', {
+        one('Co-driver in another vehicle they ride', 'A co-driver in another of the trip\'s vehicles, the circle with an arrow before the name.', live('Coastal Youth Choir', {
           crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'confirmed']], bus: { drivers: [driver('d1')] },
           others: [{ bus_id: 'b119', drivers: [driver('d2', { wheel: false, duty: 'on' })] }], buses: new Map([['d2', ['b119']]]) })),
         one('In the vehicle, not yet confirmed', 'Samsara has the driver in the vehicle, and the board confirms them near yard-out.', live('Northside Band', {

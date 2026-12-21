@@ -1330,12 +1330,15 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    layer over the other bars, under the bus column and day header, as a
    selected trip does. data.js presses only a bar that can move. Every bar
    carries the transition, so the settle back is drawn too; it comes before
-   the rules below, so a leaving bar's fade keeps its own. The lift is a
-   frequent working move, so it takes Carbon's productive standard curve at
+   the rules below, so a leaving bar's fade keeps its own. The rise is 2px
+   up on a bar of any length, so a week's ends stay over its days and its
+   words stay put, as a day trip's do; Carbon has no picked-up state for a
+   tile, and its first spacing step, 2px, is the rise. The lift is a frequent
+   working move, so it takes Carbon's productive standard curve at
    moderate-01. A hover's fill fades over `--scheduler-hover-fade`, as
    Carbon's controls beside the board fade theirs. */
 .scheduler-bar { transition: transform 150ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 150ms cubic-bezier(0.2, 0, 0.38, 0.9), --scheduler-fill var(--scheduler-hover-fade) cubic-bezier(0.2, 0, 0.38, 0.9); }
-.scheduler-bar.scheduler-bar--pressed { z-index: 2; transform: scale(1.03); }
+.scheduler-bar.scheduler-bar--pressed { z-index: 2; transform: translateY(calc(-1 * var(--rux-spacing-01))); }
 .scheduler-bar.scheduler-bar--pressed:not([aria-current="true"]) { box-shadow: var(--scheduler-lift); }
 .scheduler-bar--dragging { opacity: .4; cursor: grabbing; }
 .scheduler-bar--leaving { opacity: 0; transition: opacity 150ms cubic-bezier(0.2, 0, 1, 0.9); }
@@ -1345,10 +1348,9 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   z-index: 1000;
   pointer-events: none;
   box-shadow: var(--scheduler-lift);
-  transform-origin: center;
   transition: transform 150ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 150ms cubic-bezier(0.2, 0, 0.38, 0.9);
 }
-.scheduler-bar.scheduler-ghost--lifted { transform: scale(1.03); box-shadow: var(--scheduler-lift); }
+.scheduler-bar.scheduler-ghost--lifted { transform: translateY(calc(-1 * var(--rux-spacing-01))); box-shadow: var(--scheduler-lift); }
 /* Over a row, the copy glides from the last one; between rows it is on the
    pointer and has no glide to lag behind it. */
 .scheduler-bar.scheduler-ghost--snapped {
@@ -1363,7 +1365,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   .scheduler-bar.scheduler-ghost,
   .scheduler-bar--leaving,
   .scheduler-track--packing > .scheduler-bar:not(.scheduler-bar--leaving) { transition: none; }
-  /* A pressed bar is lifted by its shadow alone, as the copy is not scaled. */
+  /* A pressed bar is lifted by its shadow alone, as the copy does not rise. */
   .scheduler-bar.scheduler-bar--pressed { transform: none; }
 }
 

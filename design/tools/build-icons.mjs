@@ -218,24 +218,34 @@ for (const [carbon, row] of Object.entries(SHEET)) {
 if (matMissing.length) console.log(`  NOT FOUND in @material-symbols: ${matMissing.join(', ')}`);
 
 /* A DRAWING'S COLOUR IS THE BADGE'S COLOUR. A design tool can only save a
-   colour, so each solid fill in a drawing, as an attribute or in its style,
-   is rewritten to --rux-icon-badge, falling back to the ink, and an export
-   drops in unchanged whatever colour it was drawn in; a path with no fill
-   already takes the ink, and `none` or a var() is left as it is. A white
-   fill is the shape inside a solid icon, as Carbon marks its inner path:
-   it takes --rux-icon-inner, the dark ink inside a filled status icon, and
-   with none set it is not drawn, so the shape is cut out. */
+   colour, so each solid fill on a shape in a drawing, as an attribute or in
+   its style, is rewritten to --rux-icon-badge, falling back to the ink, and
+   an export drops in unchanged whatever colour it was drawn in; a shape with
+   no fill already takes the ink, and `none` or a var() is left as it is. The
+   first filled shape is the icon's body, and a later shape filled in another
+   colour is drawn on it as the shape inside a solid icon, as Carbon marks its
+   inner path: it takes --rux-icon-inner, the dark ink inside a filled status
+   icon, and with none set it is not drawn, so the shape is cut out. */
 const KEPT = /^(none|transparent|currentColor|var\(.*\))$/i;
-const WHITE = /^(white|#fff|#ffffff)$/i;
-const inked = raw => raw.replace(/<path\b([^>]*?)(\/?)>/g, (tag, attrs, close) => {
+const SHAPE = /<(path|rect|circle|ellipse|polygon|polyline)\b([^>]*?)(\/?)>/g;
+const fillOf = attrs => {
   const style = attrs.match(/\bstyle="([^"]*)"/)?.[1] ?? '';
   const fill = style.match(/(?:^|;)\s*fill:\s*([^;]+)/)?.[1]?.trim() ?? attrs.match(/\bfill="([^"]*)"/)?.[1];
-  if (!fill || KEPT.test(fill)) return tag;
-  const rest = style.split(';').map(d => d.trim()).filter(d => d && !/^fill(-opacity)?\s*:/.test(d));
-  const kept = attrs.replace(/\s*\b(fill|style)="[^"]*"/g, '');
-  const ink = WHITE.test(fill) ? 'fill:var(--rux-icon-inner,none)' : 'fill:var(--rux-icon-badge,currentColor)';
-  return `<path${kept} style="${[ink, ...rest].join(';')}"${close}>`;
-});
+  return fill && !KEPT.test(fill) ? fill.toLowerCase() : null;
+};
+const inked = raw => {
+  let body = null;
+  return raw.replace(SHAPE, (tag, el, attrs, close) => {
+    const fill = fillOf(attrs);
+    if (!fill) return tag;
+    body ??= fill;
+    const style = attrs.match(/\bstyle="([^"]*)"/)?.[1] ?? '';
+    const rest = style.split(';').map(d => d.trim()).filter(d => d && !/^fill(-opacity)?\s*:/.test(d));
+    const kept = attrs.replace(/\s*\b(fill|style)="[^"]*"/g, '');
+    const ink = fill === body ? 'fill:var(--rux-icon-badge,currentColor)' : 'fill:var(--rux-icon-inner,none)';
+    return `<${el}${kept} style="${[ink, ...rest].join(';')}"${close}>`;
+  });
+};
 
 // And whatever has been drawn here. The sheet says which idea each one is of,
 // so a name with no row is a drawing nothing can place.

@@ -8,7 +8,7 @@
    "12m late" follows the times in yellow while the bus is late to the
    spot. Each
    driver's seat says after the name what Samsara has them doing, its
-   letters cut out of a square, D, ON, SB, OFF, YM or PC, the driver's own
+   letters in dark ink on a square, D, ON, SB, OFF, YM or PC, the driver's own
    duty where they are not logged into the bus, or a red ? where Samsara
    has no duty for them, and the outline check once the bus is back at its
    yard. A driver Samsara has in another bus wears a yellow ! before
@@ -136,24 +136,24 @@
     return min < 60 ? `${min}m` : min < 48 * 60 ? `${Math.floor(min / 60)}h` : `${Math.floor(min / 1440)}d`;
   };
   /* WHAT SAMSARA HAS A DRIVER DOING while the bus is out, after their
-     name: Samsara's letters cut out of a square, told from an answer's
-     circle by its shape, its full word in its tooltip. The bar is green
-     while the bus is out, so working is orange, not green, the sleeper
-     berth a light purple, as the status purple is too dark on it, and
-     resting the name's own ink. A driver logged into the bus has the bus's
+     name: Samsara's letters in dark ink on a square, told from an answer's
+     circle by its shape, its full word in its tooltip, in the status
+     colours the answers wear. The bar is green while the bus is out, so
+     working is orange, not green, the sleeper berth blue, as the status
+     purple is too dark on it, and resting grey. A driver logged into the bus has the bus's
      word for them, and one not logged in, as at a rest stop, their own
      duty, as the Drivers list has it. Yard move and personal conveyance
      take the colour of the duty they count as; a red ? is a driver Samsara
-     has no duty for, one in the ink a duty it gives that the board does not
+     has no duty for, a grey one a duty it gives that the board does not
      know. */
   const STATES = {
     driving: { href: '#r-duty--driving', badge: 'orange' },
     on: { href: '#r-duty--on', badge: 'orange' },
     yard: { href: '#r-duty--yard', badge: 'orange' },
-    sleeper: { href: '#r-duty--sleeper', badge: 'light-purple' },
-    off: { href: '#r-duty--off', badge: 'ink' },
-    personal: { href: '#r-duty--personal', badge: 'ink' },
-    unknown: { href: '#r-duty--none', badge: 'ink' },
+    sleeper: { href: '#r-duty--sleeper', badge: 'blue' },
+    off: { href: '#r-duty--off', badge: 'gray' },
+    personal: { href: '#r-duty--personal', badge: 'gray' },
+    unknown: { href: '#r-duty--none', badge: 'gray' },
     none: { href: '#r-duty--none', badge: 'red', word: 'Not logged in' },
   };
   const stateOf = d => (!d ? 'none' : d.wheel ? 'driving' : STATES[d.duty] && d.duty !== 'none' ? d.duty : 'unknown');

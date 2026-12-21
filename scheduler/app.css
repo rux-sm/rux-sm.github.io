@@ -2780,18 +2780,16 @@ svg[data-badge="red"] { --rux-icon-badge: var(--rux-status-red); }
 svg[data-badge="blue"] { --rux-icon-badge: var(--rux-status-blue); }
 svg[data-badge="purple"] { --rux-icon-badge: var(--rux-status-purple); }
 svg[data-badge="gray"] { --rux-icon-badge: var(--rux-status-gray); }
-/* A duty's square stands on the green of a bar whose bus is out, in the
-   shades theme.css holds to 3 to 1 on it. */
-svg[data-badge="orange"] { --rux-icon-badge: var(--scheduler-duty-work); }
-svg[data-badge="light-purple"] { --rux-icon-badge: var(--scheduler-duty-sleep); }
+svg[data-badge="orange"] { --rux-icon-badge: var(--rux-status-orange); }
 /* The symbol in a badge is the mark inside every filled
    status icon, the one dark ink overrides.css gives Carbon's, so a seat's
    badge and the bar's alert read as one set in every theme. */
 svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
-/* A seat's mark is one of Carbon's solid status circles with its symbol
-   cut out so the bar shows through, all of it in that colour; a partner's
-   building is drawn in assets/icons-rux/ and takes the colour itself. */
-svg[data-badge] { --rux-icon-path-1: var(--rux-icon-badge); --rux-icon-path-2: none; }
+/* A seat's mark is one of Carbon's solid status circles, or a duty's
+   square drawn in assets/icons-rux/, in its status colour with the symbol
+   inside in that dark ink, as an alert's is; a partner's building is drawn
+   there too and takes the colour itself. */
+svg[data-badge] { --rux-icon-path-1: var(--rux-icon-badge); }
 /* A seat the driver has not answered is in outline, quieter than an
    answer: Carbon's circle with a plus while it is to fill, and its dashed
    circle, its "not started", once assigned, drawn whole in the name's ink

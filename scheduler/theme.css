@@ -82,25 +82,6 @@
    would hold the dark time at 2.9 in apple-light and 4.5 in apple-dark; it holds
    it at 6.9 and 7.6. */
 [data-theme^="apple-"] { --scheduler-rest-fill: #ea8dff; }
-/* A DUTY ON A BAR WHOSE BUS IS OUT stands on that bar's green, so working
-   is orange and the sleeper berth a light purple, each held to 3 to 1 on
-   it as an icon is: the status orange and Purple 30 on the dark greens,
-   where the status purple falls to 2.3; Orange 60 and Purple 60 on the
-   pale green of the light themes, where the status orange falls to 2.2;
-   Orange 20 and Purple 20 on the bright green ant-dark and pixel-dark
-   paint, where every status colour falls under 2.5. */
-[data-theme] {
-  --scheduler-duty-work: var(--rux-status-orange);
-  --scheduler-duty-sleep: var(--rux-purple-30);
-}
-:is([data-theme="white"], [data-theme="g10"], [data-theme="apple-light"]) {
-  --scheduler-duty-work: var(--rux-orange-60);
-  --scheduler-duty-sleep: var(--rux-purple-60);
-}
-:is([data-theme="ant-dark"], [data-theme="pixel-dark"]) {
-  --scheduler-duty-work: var(--rux-orange-20);
-  --scheduler-duty-sleep: var(--rux-purple-20);
-}
 /* A bus tile's and a driver tile's card is Layer 02, the step up from the
    column it stands in, with Layer 02's hover and selected. The Apple themes'
    Layer 02 is their Layer 01, the rail's own surface and apple-light's
@@ -865,8 +846,6 @@
    blue trip. */
 [data-theme="rux-100"] {
   --scheduler-rest-fill: var(--geist-purple-400);
-  /* Its sleeper berth is its own status purple, 5.6 to 1 on its green. */
-  --scheduler-duty-sleep: var(--rux-status-purple);
 }
 /* WHAT A TRIP'S LINES STAND ON ARE ITS GEIST STEPS, not a wash of its ink:
    the time track and a driver's meters lie on the trip's 400, its edge, and

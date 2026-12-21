@@ -611,9 +611,9 @@ expect('a relief at start is the outline check once the vehicle reaches the stop
 expect('a duty\'s square is in its status colour, its full word its tooltip and its name',
   (p => [badgeOf(p), p.title, p.getAttribute('aria-label')])(lit('Two drivers').querySelector('.scheduler-crew__state')),
   ['orange', 'Driving', 'Driving']);
-expect('every duty has a colour that reads on the green bar: D, ON and YM orange, SB light purple, OFF, PC and an unknown ? the ink, a ? with no duty red',
+expect('every duty has a status colour that reads on the green bar: D, ON and YM orange, SB blue, OFF, PC and an unknown ? grey, a ? with no duty red',
   Object.fromEntries(Object.entries(RoadBar.STATES).map(([k, v]) => [k, v.badge])),
-  { driving: 'orange', on: 'orange', yard: 'orange', sleeper: 'light-purple', off: 'ink', personal: 'ink', unknown: 'ink', none: 'red' });
+  { driving: 'orange', on: 'orange', yard: 'orange', sleeper: 'blue', off: 'gray', personal: 'gray', unknown: 'gray', none: 'red' });
 expect('a seat out says its duty in its words too, for the crew tip',
   [...lit('Two drivers').querySelectorAll('.scheduler-crew')].map(c => c.dataset.said.split(' · ').at(-1)), ['Driving', 'Sleeper']);
 expect('a bar out draws no hours, meters or rest of its drivers: those are their tiles\' in the driver rail',

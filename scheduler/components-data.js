@@ -18,9 +18,8 @@
    A sample with `replay` plays once as drawn, and again from scratch on its
    button. A `wide` sample takes the page's whole width rather than a
    column of it. A sample with `tip` is one bar and what a press on it opens,
-   `{ kind, section, editor }`: `kind` route, driver, partner, card or sheet,
-   `section` the card's part, and `editor` the updates as open, as
-   trip-tips.js reads them.
+   `{ kind, editor }`: `kind` route, driver, partner, card or sheet, and
+   `editor` the updates as open, as trip-tips.js reads them.
    ========================================================================== */
 (() => {
   'use strict';
@@ -42,6 +41,7 @@
     { id: 'b119', number: '119', capacity: 56, type: 'Coach' },
     { id: 'b120', number: '1207 Prevost (sold)', capacity: 56, type: 'Coach' },
     { id: 'b121', number: '121', capacity: 56, type: 'Coach', ada_lift: true, inspection_exp: dateAt(Date.now() + 12 * DAY) },
+    { id: 'b130', number: '130', capacity: 24, type: 'Minibus' },
   ].map(b => ({ status: 'active', ada_lift: false, sleeper: false, equipment: {}, ...b }));
   const DRIVERS = [
     { id: 'd1', name: 'Marco Ruiz', short_name: 'Marco', phone: '9565550188' },
@@ -255,15 +255,15 @@
         { name: 'Either side of the week', note: 'A trip from last week runs off the start and says the day it left, one into next week runs off the end and says the day it is back.', days: 3,
           rows: [row('105', bar(trip({ customer: 'Riverbend Seniors', destination: 'Laredo, TX', buses: [crewed('b105')] }), { fromPrev: true })),
             row('106', bar(trip({ customer: 'Coastal Youth Choir', destination: 'Dallas, TX', buses: [crewed('b106')] }), { start: 1, toNext: true }))] },
-        { name: 'Back at the yard', note: 'Grey, every seat a check, and how it closed where the alert would stand: Paid, a balance warning or Incomplete.', days: 3,
-          rows: [row('102', bar(trip({ customer: 'Northside Band', start_date: day(-2), end_date: day(-1), depart: '07:00', back: '17:00', actual_miles: null,
+        { name: 'Back at the yard', note: 'Grey, every seat a check, the warning while nothing is paid, and Paid, Invoiced or nothing before it is invoiced.', days: 3,
+          rows: [row('102', bar(trip({ customer: 'Northside Band', start_date: day(-2), end_date: day(-1), depart: '07:00', back: '17:00', actual_miles: null, quoted_price: 1850,
             buses: [{ bus: 'b102', crew: [['d2', 'driver', 'pending-response', { pay: null }]] }] }))),
             row('103', bar(trip({ customer: 'Harbor Tours', start_date: day(-2), end_date: day(-1), depart: '07:00', back: '17:00', quoted_price: 1850, actual_miles: 412,
               trip_payments: [{ amount: 1850, date: day(-3) }], buses: [{ bus: 'b103', crew: [['d4', 'driver', 'confirmed']] }] }))),
             row('104', bar(trip({ customer: 'Mesa Robotics Club', start_date: day(-2), end_date: day(-1), depart: '07:00', back: '17:00', quoted_price: 1850,
-              trip_payments: [{ amount: 610, date: day(-9) }], buses: [{ bus: 'b104', backAt: [day(-1), '17:40'], crew: [['d6', 'driver', 'confirmed']] }] }))),
+              trip_payments: [{ amount: 610, date: day(-9) }], invoice_number: '4107', buses: [{ bus: 'b104', backAt: [day(-1), '17:40'], crew: [['d6', 'driver', 'confirmed']] }] }))),
             row('105', bar(trip({ customer: 'Coastal Youth Choir', start_date: day(-2), end_date: day(-1), depart: '07:00', back: '17:00', quoted_price: 1850,
-              trip_payments: [{ amount: 1850, date: day(-3) }], actual_miles: 388, invoice_number: '4108', buses: [{ bus: 'b105', spotAt: [day(-2), '06:52'], backAt: [day(-1), '16:52'], crew: [['d1', 'driver', 'confirmed']] }] })))] },
+              trip_payments: [{ amount: 500, date: day(-9) }], actual_miles: 388, buses: [{ bus: 'b105', spotAt: [day(-2), '06:52'], backAt: [day(-1), '16:52'], crew: [['d1', 'driver', 'confirmed']] }] })))] },
         { name: 'Times', note: 'Out and back in short form, +1 after midnight and a dimmed dash for a time not set.', days: 3, rows: times },
         { name: 'Update ages', note: "The newest update's age in neutral text, the row a button that opens Updates.", days: 3, rows: aged },
         { name: 'A vehicle a partner covers', note: 'A partner\'s coach in its partner\'s row, the partner where the drivers go.', days: 3,
@@ -292,10 +292,10 @@
       intro: "Each seat in role order, its name and the driver's answer, and once the vehicle leaves, no answer.",
       samples: [
         { name: 'Each status', note: 'A circle to each answer after the name, its shape saying it so colour is never the only sign: a gray ring not sent, dots waited on, a check yes, an X no.', days: 3, rows: statusRows },
-        { name: 'Co-driver and relief', note: 'Every seat is its role on the rule over its name and answer, every role wearing the same marks.', days: 3,
+        { name: 'Co-driver and relief', note: 'Every seat is its answer and then its name, in the order they drive, a relief in amber joined by the swap arrows in the bar’s ink, a co-driver by &.', days: 3,
           rows: [row('101', bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', start_date: day(1), end_date: day(2), buses: [{ bus: 'b101',
             crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'pending-response'], ['d3', 'relief-start', 'confirmed'], ['d6', 'relief-end']] }] }), { span: 3 }))] },
-        { name: 'Empty seats', note: 'A plus in the name\'s ink, counted in the red alert inside fourteen days and on the quiet mark before.', days: 3,
+        { name: 'Empty seats', note: 'A plus in the name\'s ink, counted in the red alert inside fourteen days and among the yellow other needs before.', days: 3,
           rows: [row('102', bar(trip({ customer: 'Due now', start_date: day(1), end_date: day(2), buses: [{ bus: 'b102', crew: [['d4', 'driver', 'confirmed']], roles: ['driver', 'co-driver', 'relief-end'] }] }))),
             row('103', bar(trip({ customer: 'Next month', start_date: day(30), end_date: day(31), buses: [{ bus: 'b103', roles: ['driver', 'co-driver'] }] })))] },
         { name: 'A crew that does not fit', note: 'Every name gives way in an ellipsis, so each seat and its mark still show.', days: 3,
@@ -431,8 +431,8 @@
 
     // ── The trip's tips ─────────────────────────────────────────────────────
     /* Each sample one bar and what a press on it opens, `tip`: `kind` the
-       tip, `section` the card's part open, and `editor` the trip's updates
-       as the office has them open, as trip-tips.js reads them. */
+       tip and `editor` the trip's updates as the office has them open, as
+       trip-tips.js reads them. */
     const tipOf = (name, note, b, tip) => ({ name, note, days: 3,
       rows: [b.trip.trip_assignments[b.slot ?? 0]?.partner_id ? partnerRowOf(b.trip.trip_assignments[b.slot ?? 0].partner_id, b)
         : row(busesById.get(b.trip.trip_assignments[0]?.bus_id)?.number ?? '101', b)], tip });
@@ -470,25 +470,24 @@
       stop: longStops[5], at: false, arrival: now + 34 * MIN, late: 4 };
     const tips = {
       id: 'tips', title: "The trip's tips",
-      intro: 'What a press on a bar opens: Alerts, Updates, the route and the live card, and on a phone the half sheet.',
+      intro: 'What a press on a bar opens: its tip, what is wrong and then Updates, the route and the live card, and on a phone the half sheet.',
       samples: [
-        tipOf('Alerts', 'Each alert its icon and its words, a link to where it is put right.',
-          bar(trip({ customer: 'Harbor Tours', trip_contacts: [], buses: [{ ...crewed('b103'), needs: { sleeper: true } }] })), { kind: 'card', section: 'needs' }),
-        tipOf('No alerts', 'A trip with nothing to put right.', bar(trip({ customer: 'Lakeview High School', buses: [crewed('b101')] })), { kind: 'card', section: 'needs' }),
-        tipOf('Updates', 'Newest first, each over who wrote it and when, then Add update.', bar(quiet), { kind: 'card', section: 'updates' }),
-        tipOf('No updates', 'Said so, over Add update.', bar(trip({ customer: 'Harbor Tours', buses: [crewed('b103')] })), { kind: 'card', section: 'updates' }),
-        tipOf('More than five', 'The newest five, and the rest behind Show all.', bar(chatty), { kind: 'card', section: 'updates' }),
+        tipOf('Alerts', 'What is wrong first, each alert its icon and its words, a link to where it is put right, then Updates.',
+          bar(trip({ customer: 'Harbor Tours', trip_contacts: [], buses: [{ ...crewed('b103'), needs: { sleeper: true } }] })), { kind: 'card' }),
+        tipOf('Updates', 'Newest first, each over who wrote it and when, then Add update.', bar(quiet), { kind: 'card' }),
+        tipOf('No updates', 'Said so, over Add update.', bar(trip({ customer: 'Lakeview High School', buses: [crewed('b101')] })), { kind: 'card' }),
+        tipOf('More than five', 'The newest five, and the rest behind Show all.', bar(chatty), { kind: 'card' }),
         tipOf('Writing an update', 'Add update opens a box in its place, as an update\'s pencil opens it with a Delete that asks first.', bar(quiet),
-          { kind: 'card', section: 'updates', editor: { quick: 'Driver to call Coach Ortiz at 7' } }),
-        tipOf('Close-out', 'A trip back: what it came to, and a link to each thing close-out still asks.', bar(shut), { kind: 'card', section: 'close' }),
+          { kind: 'card', editor: { quick: 'Driver to call Coach Ortiz at 7' } }),
+        tipOf('Close-out', 'A trip back: what it came to and a link to each thing close-out still asks, then Updates.', bar(shut), { kind: 'card' }),
         tipOf("A partner's vehicle on the phone", 'The partner, its coach and its driver, each phone a press that calls.',
           bar(covered, { slot: 1 }), { kind: 'sheet' }),
-        tipOf('The route', 'The yard out, the pickup, each stop and the yard back, planned beside what happened.', bar(routed), { kind: 'route', section: 'route:' }),
-        tipOf('The route on the road', 'A stop reached checked with when, and the next one\'s estimate.', onRoute, { kind: 'route', section: 'route:' }),
+        tipOf('The route', 'The yard out, the pickup, each stop and the yard back, planned beside what happened.', bar(routed), { kind: 'route' }),
+        tipOf('The route on the road', 'A stop reached checked with when, and the next one\'s estimate.', onRoute, { kind: 'route' }),
         tipOf('A long route', 'Five rows, then Full route with the count of stops.',
-          bar(longTrip), { kind: 'route', section: 'route:' }),
+          bar(longTrip), { kind: 'route' }),
         tipOf('A long route on the road', 'The five rows from the last stop reached.',
-          longOut, { kind: 'route', section: 'route:' }),
+          longOut, { kind: 'route' }),
         tipOf('The half sheet', 'On a phone: the trip, what is happening now, its vehicle and drivers, and three large buttons.',
           bar(quiet), { kind: 'sheet' }),
         tipOf('The half sheet on the road', 'A vehicle out says how it is doing, and its live card leads the rest: its warnings, the map, the stops to come, each driver\'s clocks and an engine lamp that is on.',
@@ -518,7 +517,7 @@
       buses: [{ bus: 'b106', roles: ['driver', 'relief-start'], crew: [['d8', 'driver', 'declined'], ['d7', 'relief-end']] }],
     });
     /* A partner's coach on a trip that is back, paid in full and not yet
-       invoiced, so its close-out mark is Incomplete and its partner's the
+       invoiced, so it wears Paid and its partner's the
        outline check; and a partner's coach, not yet confirmed, on a
        trip since cancelled. A cancelled trip is never back, so the two are
        bars of their own. */
@@ -557,9 +556,9 @@
     const stateBars = (more, dest, count) => row('101',
       ...stateTrips(count).map(([, b], start) => ({ ...b, trip: { ...b.trip, destination: dest }, start, span: 1, ...more })));
     const alertMarks = { name: 'Every alert mark', days: 1, bare: true, wide: true, rows: stateRows('alerts'),
-      note: 'The alert and its count in red, amber and quiet, what a trip back still asks, and a cancelled trip\'s mark.' };
+      note: 'Updates with no update and with its age, its dot red for a mistake and yellow for a problem or another need, a trip back with nothing paid, and a cancelled trip\'s tag.' };
     const tagMarks = { name: 'Every tag', days: 1, bare: true, wide: true, rows: stateRows('tags'),
-      note: 'The way a leg goes, which leg it is, and Updates with no update and with the newest one\'s age.' };
+      note: 'The way a leg goes, which leg it is, and a trip back\'s billing.' };
     const seatMarks = { name: 'Every seat mark', days: 1, bare: true, wide: true, rows: stateRows('seats', 4),
       note: 'What a seat shows in each state. A cancelled trip shows its reason instead.' };
     const allMarks = { name: 'Every mark at once', days: 4, wide: true,
@@ -603,7 +602,7 @@
     const tileLive = o => ({ engine: 'off', engine_at: new Date(now - 6 * HOUR).toISOString(), fuel: 80, def: 60, fault: null, faults: [], ...o });
     const busTile = {
       id: 'bus-tile', title: 'The vehicle tile',
-      intro: 'A vehicle\'s tile level with its bar: the number and alert, the state under it, and the fuel on the last line.',
+      intro: 'A vehicle\'s tile level with its bar: its drawing, with an alert\'s dot where it has a mark, and its number, the state under it, and the fuel on the last line.',
       samples: [
         { name: 'Moving', note: 'The speed in green in its box, and the fuel in quarters on line 6.', days: 3, tiles: true,
           rows: [tile('b101', tileLive({ engine: 'on', engine_at: new Date(now - 2 * HOUR).toISOString(), mph: 57, fuel: 78 }),
@@ -615,6 +614,8 @@
           rows: [tile('b103', { engine: null, seen: new Date(now - 25 * MIN).toISOString(), fuel: 64,
             inspections: [{ status: 'unsafe', kind: 'post', at: new Date(now - HOUR).toISOString() }] },
             bar(trip({ customer: 'Harbor Tours', destination: 'Galveston, TX', buses: [crewed('b103')] })))] },
+        { name: 'A minibus', note: 'A vehicle of a later type wears its type\'s drawing for its number, here the solid shuttle with an amber mark\'s dot.', days: 3, tiles: true,
+          rows: [tile('b130', tileLive({ fuel: 70, def: 9 }), bar(trip({ customer: 'Riverbend Seniors', destination: 'Brownsville, TX', buses: [crewed('b130')] })))] },
         { name: 'A long number', note: 'Cut short with an ellipsis on line 1, the whole of it in the tip and title.', days: 3, tiles: true,
           rows: [tile('b120', tileLive({ fuel: 100 }), bar(trip({ customer: 'Northside Band', destination: 'Austin, TX', buses: [crewed('b120')] })))] },
         { name: 'An inspection date only', note: 'A vehicle Samsara does not answer for shows its inspection, amber within 45 days.', days: 3, tiles: true,

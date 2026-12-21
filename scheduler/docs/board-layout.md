@@ -20,20 +20,18 @@ something needs doing:
   cannot go; its warning circle, with its "!", in amber means act soon.
   Information is not an alert. A missing itinerary or trip contact is amber
   once the trip leaves within the days Settings sets, 14 unless changed;
-  before then it, and a seat still empty further off, wears the same
-  warning circle, its tip headed Other needs, since every alert is a
-  filled round mark.
+  before then it, a seat still empty further off and the rest of the
+  paperwork are the tip's Other needs, which give a trip bar's mark the
+  same yellow dot however far off the trip is.
 - **One per thing,** its worst, shown once.
-- **Spelled out where there is a line for it:** the 16px icon first, 4px
-  before a few words in the line's own grey, at the start of the status
-  line, as a driver tile's second line has it.
-- **The icon alone where there is not:** at the end of the first line on a
-  bus tile and a driver tile with the rail's week open. Its words are then
-  the tooltip's and the card's. A trip bar's has the count of its problems
-  after it, as Updates has its age.
-- **The colour is the icon's alone,** so the shape and the words say it
-  without the colour, and the mark is the same on every bar colour, with
-  no edge round it: Carbon's status colours hold on every bar's fill.
+- **A dot on the thing's own icon:** a trip bar's Updates, a bus tile's
+  drawing and a driver tile's person each have a `--dot` twin in Design,
+  the icon's top right corner cut round a dot 8 across in the alert's
+  status colour, red or yellow. Nothing else marks the alert on a bar or
+  tile.
+- **Spelled out where there is a line for it:** a few words in the line's
+  own grey, as a driver tile's second line has them; else the words are
+  the tooltip's, the tip's and the card's.
 
 ## The grid
 
@@ -74,13 +72,9 @@ rows stop by the browser's own snap.
 
 ## The trip bar, on four lines
 
-117px tall, 8px inside it on every side: three 18px lines, then a 1px rule
-in its colour's Carbon tag border, under the head alone where the bar has a
-tail and across the whole bar where it is one tone, with 8px either side,
-then the crew, a 10px role on a 12px line over an 18px name line, each seat
-filling the band from the rule to the bar's foot, the first seat half the
-head so the second starts at its middle, a 1px line of the rule's border
-between them. A bar
+88px tall, 8px inside it on every side: four 18px lines, the crew the
+last, with no rule or label, each seat filling the band from its line to
+the bar's foot. A bar
 that spans days is a one-day bar's width in its colour under its words, its
 head, on its first day, or on today while its bus is out, and its palette's
 next darker step either side, its tail, so the head lines up with the
@@ -88,24 +82,24 @@ one-day bars above and below it. A trip that is back has a head and
 tail of Carbon's greys instead, as `screen-inventory.md` says. While the
 bus is more than 10 minutes late to the spot, `· 12m late` follows the
 times in yellow semibold, after the destination on a phone's bar; nothing else on
-the bar is ever yellow for being late. Its destination row ends in a green
-`In progress` tag in the status green, whose dot breathes and stands
-still under Calm and Off motion, so a trip out is told from one waiting at a
-glance. With the tag the bar turns green, whatever its own colour, and stays
-green while the bus is out, past its planned return too; it turns grey as
+the bar is ever yellow for being late. While the bus is out the bar is
+green, whatever its own colour, its head the status green its bus's card
+wears with its words, an empty seat and its lateness in that card's dark
+ink, so a trip out is told from one waiting at a glance, with `In progress` after its destination for a screen reader alone;
+it stays green while the bus is out, past its planned return too; it turns grey as
 soon as the bus reaches its yard return, and takes its own colour back if
 the bus stops being out without reaching it.
 The bar is always these four lines on a full board, read as where, for
-whom, when and who drives, so the times stand on the crew's rule, its two
+whom, when and who drives, so the times stand over the crew, its two
 marks in one column at the first day's end. A phone's bar is lines 1, 3
 and 4.
 
 | Line | Holds |
 | :--- | :--- |
-| 1 | The destination, then 8px after it the leg's tag, a 16px glyph and its words with no fill: the leg's kind and which leg it is; the name gives way to it. At the end of the first day the alert, its 16px icon and 4px after it the count of problems, or, with no problem and the itinerary or trip contact still missing, the warning circle and how many, its tip headed Other needs, or, on a trip that is back, what close-out still asks, until it is closed out. Both are marks, below |
+| 1 | The destination, then 8px after it the leg's tag, a 16px glyph and its words with no fill: the leg's kind and which leg it is; the name gives way to it. At the end of the first day the bar's one mark, Updates: the plain chat bubble, `chat--plain`, with the newest update's age after it, the glyph alone with none, the glyph cut round a dot for a problem, red for a mistake and yellow for the rest, or, on a trip that is back, yellow while nothing is paid and no PO is in; a cancelled trip's red tag before it, and last a trip back's billing tag, Paid or Invoiced, or none before it is invoiced. Both are marks, below |
 | 2 | The route's name first, on a leg of more than one route, then the customer, by its short name where it has one and its name in the tip, and who booked, `McAllen High School · Deborah Arney`, at 85% of the bar's ink, cut once at the line's end; who booked is left out where it repeats the customer |
-| 3 | The times, out and back, `5:56a – 7:19p`, Carbon's label-01, 12px regular, the a or p dimmed; a time not set is a dimmed `--:--` in its place, both on a leg with neither; a departure the evening before is marked −1 and a return after the last day +1, on the time's own line 4px after it, in the time's ink. At the end of the first day Updates: the chat glyph with the newest update's age after it, the glyph alone with none, a mark that opens Updates, on a cancelled trip too. On a phone Updates follows the times |
-| 4 | The drivers, across the whole line: two seats, and past them the rest as a count, `+1`, on the names' line, every seat named in the crew tip. Each seat is its mark and name in the bar's 12px under its role, Driver, Co-driver, Relief or Partner, at 10px in the bar's quiet ink, set on the crew's rule over the name's start and cutting it with the bar's fill; a trip with no bus, the customer driving or a cancelled trip's reason stand under Crew or Reason. Where the seat stands is one 16px icon at the end of the name's line, so they stand level, its full words its tooltip, in the status colours, its shape saying when: a circle before the trip, a square during it. Until the bus leaves it is the driver's answer: a gray ring assigned and not sent, in outline until the driver is asked, yellow dots waited on, a green check accepted, a red X declined. While the trip runs it is what Samsara has the driver doing, from the bus when they are logged into it and else their own duty, as at a rest stop, Samsara's letters in the dark ink an alert's symbol wears, on a square in the status colours the answers wear, chosen to read on the bar's green: D orange driving, ON orange on duty and YM orange in a yard move, SB blue in the sleeper berth, OFF grey off duty and PC grey in personal conveyance, a grey ? not logged in, Samsara giving no duty, a red ? not in Samsara, the driver's name matching none of its drivers. Once the trip is back, or its bus at its yard, it is the check in outline in the name's ink, and a relief at start's is too once the bus reaches the stop they hand it over at. A seat empty or still to assign is a bare plus before its name, which reads Assign driver, both at the bar's placeholder step, 62% of its ink; a driver logged into another bus is Carbon's yellow warning circle before the name, and one riding another of the trip's buses its circle with an arrow in gray; any other name starts where the mark would stand. A partner covering the bus is named under Partner on the partner's own row, with a driver's answer after its name: yellow dots until it confirms, the green check once it has, kept while the bus is out since there is no Samsara duty for it, and the outline check once the trip is back |
+| 3 | The times, out and back, `5:56a – 7:19p`, Carbon's label-01, 12px regular, the a or p dimmed; a time not set is a dimmed `--:--` in its place, both on a leg with neither; a departure the evening before is marked −1 and a return after the last day +1, on the time's own line 4px after it, in the time's ink. The times take the whole line |
+| 4 | The drivers, across the whole line: two seats, and past them the rest as a count, `+1`, on the names' line, every seat named in the crew tip. Each seat is where it stands, then any mark, then its name in the bar's 12px, with no label, in the order they drive, a relief at start first; a relief's name is in the bar's ink, dotted under, and the swap arrows in the bar's own ink join the first two seats where one is a relief, "&" where the second is a co-driver; the seat's role is in its name for a screen reader and in the crew tip; a trip with no bus, the customer driving or a cancelled trip's reason stand as their icon and words. Where the seat stands is one 16px icon at the start of the line, so they stand level, its full words its tooltip, in the status colours, its shape saying when: a circle before the trip, a square during it. Until the bus leaves it is the driver's answer: a gray ring assigned and not sent, in outline until the driver is asked, yellow dots waited on, a green check accepted, a red X declined. While the trip runs it is what Samsara has the driver doing, from the bus when they are logged into it and else their own duty, as at a rest stop, Samsara's letters on a square. A duty whose hours clock runs is solid, its letters in the dark ink an alert's symbol wears, in the status colours the answers wear, chosen to read on the bar's green: D orange driving, ON orange on duty and YM orange in a yard move, which counts as on duty, SB blue in the sleeper berth, and a red ? not in Samsara, the driver's name matching none of its drivers. One that uses no hours is the light text's white, `--rux-text-on-color`, with the same dark letters: OFF off duty, PC in personal conveyance, which counts as off, and a ? not logged in, Samsara giving no duty. Once the trip is back, or its bus at its yard, it is the check in outline in the name's ink, and a relief at start's is too once the bus reaches the stop they hand it over at. A seat empty or still to assign is a bare plus before its name, which reads Assign driver, both in the bar's full ink, and an empty relief seat on a trip under way reads No relief with no plus; a driver logged into another bus is Carbon's yellow warning circle before the name, and one riding another of the trip's buses its circle with an arrow in gray; any other name starts where the mark would stand. A partner covering the bus is named on the partner's own row, with a driver's answer before its name: yellow dots until it confirms, the green check once it has, kept while the bus is out since there is no Samsara duty for it, and the outline check once the trip is back |
 
 A mark, what opens a tip, is an 18px pill in every theme, its glyph 4px in.
 With a count or an age it is at least as wide as the glyph and three
@@ -125,17 +119,13 @@ Every seat on line 4, a name or an empty seat, and its `+1`, is a button
 that fills the same way and opens a list beside itself, level with it and
 slid up only as far as it must to fit: the seat's drivers, or the seats the
 count stands for. At rest a seat reads as its icon and name in the line's
-own type. The crew stands under the rule with the bar's 8px under it, so
+own type. The crew stands over the bar's 8px, so
 the names stand 8px from the bar's foot as the destination stands 8px from
 its top. Where its seats are buttons, as Carbon's flush buttons are a
-tile's, it takes the bar's 8px at its sides: each seat is a square button
-from the rule to the bar's foot, the first half the row and the second
-from the head's middle to the count, which is its own width, or to the end
-of the first day, every width rounded to a whole pixel, so a fill reaches
-the bar's sides and every edge between seats stands on a whole pixel. A 1px
-line in the rule's border stands on the edge between the two seats, from
-the rule to the bar's foot. Each seat's role and icon start on the bar's
-padding at its column's edge, and a name too long for its half is cut. A phone's
+tile's, it takes the bar's 8px at its sides: each seat is a button from its
+line to the bar's foot, its words' width, the last showing seat taking the
+rest up to the count, every width rounded to a whole pixel. Each seat's icon
+starts on the bar's padding, and a name too long for the row is cut. A phone's
 board, a cancelled or finished trip, a partner's bus and the trip open in
 the editor have no seat buttons, and their line 4 keeps the bar's 8px at its
 sides.
@@ -147,8 +137,8 @@ a bar: a card of the second layer the bar's size and place, 88px wide, as
 tall as the bar and level with it, 8px clear of the next bus's tile and the
 first day's bars, as a bar is of the next bar, 16px from the panel's side,
 with the bar's corners. A bus out on a trip, from its leg's yard-out to its
-return, has the lighter card, one accent step up, as a driver on the
-job has, its moving speed in the primary ink there.
+return, is a card in the status green, as its bar is green, its number and
+readings in the dark ink the Paid tag wears on that green.
 Its parts stand at the start, 8px in from the card's sides, 72px wide, in
 rows, sized below, from the bar's first line to its last, measured from
 the top, so a row of stacked trips keeps it on the
@@ -205,7 +195,7 @@ accent.
 | :--- | :--- |
 | Name | 14px semibold, the first line as far as the time: the whole 112px on a tile with none. On one line it runs to the time, which stands 8px after it |
 | Time | The driving time left in Carbon's 12px label type, "3h", at the first line's end 8px after the name, on the job or when low |
-| Status | Week shut: the second line whole, in Carbon's 12px label type, at its regular weight: the mark's 16px icon and 4px after it its words, "Medical 25d", else the duty, "Driving", "Time off to Thu" or "Logged out"; off the job only when it warns, and else no line. Week open: none, the mark's icon at the line's end 4px after the time |
+| Status | Week shut: the second line whole, in Carbon's 12px label type, at its regular weight, under the name: the mark's words, "Medical 25d", else the duty, "Driving", "Time off to Thu" or "Logged out"; off the job only when it warns, and else no line. Week open: none |
 
 ## The driver's week
 

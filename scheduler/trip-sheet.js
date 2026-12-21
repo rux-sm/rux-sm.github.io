@@ -171,7 +171,7 @@
       const seat = el('span', 'scheduler-sheet__seat');
       const glyph = Bar.crewGlyph(c, stage);
       const state = Bar.answerMark(c, stage);
-      seat.append(el('span', 'scheduler-crew__role', Bar.roleWord(c.role)), ...(glyph ? [Bar.glyphEl(glyph)] : []), el('span', null, Bar.seatName(c)), ...(state ? [state] : []));
+      seat.append(el('span', 'scheduler-crew__role', Bar.roleWord(c.role)), ...(glyph ? [Bar.glyphEl(glyph)] : []), el('span', null, Bar.seatName(c, stage)), ...(state ? [state] : []));
       return seat;
     });
   }

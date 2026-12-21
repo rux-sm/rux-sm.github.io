@@ -23,12 +23,10 @@
      driver's tile is their name alone. app.css sets the words as a second
      line under the name and the time at the name's line's end in the rail
      with its week shut, and with the week open, where the tile is one line
-     level with its days, keeps the time alone and the mark's icon at the
-     line's end, since the days show time off.
-   - The driver's most urgent mark, leg-facts.js's ALERT_ICON, Carbon's
-     warning circle for an amber one and its error circle, slashed, for a
-     red one, the two every trip bar and bus tile wear, its colour on the
-     icon alone:
+     level with its days, keeps the time alone, since the days show time off.
+   - The driver's most urgent mark, worn as the person's --dot twin, the
+     person moved left of a dot yellow for an amber mark and red for a red
+     one, as a bar's Updates and a bus's drawing wear it:
        rules   Samsara keeping them to hours rules that are not a
                passenger carrier's, red
        papers  the licence or medical card running out within WARN_DAYS,
@@ -212,12 +210,9 @@
     const kind = el('span', 'scheduler-avail__kind');
     kind.setAttribute('aria-hidden', 'true');
     const name = el('span', 'scheduler-avail__who');
-    const [status, mark] = ['scheduler-avail__status', 'scheduler-avail__mark'].map(cls => {
-      const part = el('span', cls);
-      part.setAttribute('aria-hidden', 'true');
-      part.hidden = true;
-      return part;
-    });
+    const status = el('span', 'scheduler-avail__status');
+    status.setAttribute('aria-hidden', 'true');
+    status.hidden = true;
     status.append(el('span', 'scheduler-avail__duty'), el('span', 'scheduler-avail__left'));
     const card = el('span', 'rux--popover-container rux--popover--caret rux--popover--high-contrast rux--popover--drop-shadow rux--popover--right-start rux--toggletip scheduler-avail__card');
     const line = el('button', 'rux--toggletip-button scheduler-avail__line');
@@ -226,7 +221,7 @@
     const pop = el('span', 'rux--popover');
     pop.append(el('span', 'rux--popover-content'), el('span', 'rux--popover-caret'));
     card.append(line, pop);
-    cell.replaceChildren(kind, name, status, card, mark);
+    cell.replaceChildren(kind, name, status, card);
   }
 
   function draw(cell, driver, live, alerts = [], trip = null, off = null) {
@@ -249,13 +244,14 @@
     who.textContent = name;
     // A driver with no type saved is full-time, as the Drivers page's form has them.
     const full_time = !driver.employment_type || driver.employment_type === 'full-time';
-    cell.querySelector('.scheduler-avail__kind').replaceChildren(full_time
-      ? svgUse('#i-user--filled', '16', '0 0 32 32') : svgUse('#i-user', '16', '0 0 16 16'));
     /* The mark, the worse of the one what Samsara says now earns and their
-       worst, the first on a tie. */
-    const mark = cell.querySelector('.scheduler-avail__mark');
+       worst, the first on a tie, worn as the person's dot in its tone. */
     const rank = m => (!m ? 0 : m.tone === 'error' ? 2 : 1);
     const shown = rank(state.mark) >= rank(marks[0]) ? state.mark : marks[0];
+    const kind = cell.querySelector('.scheduler-avail__kind');
+    kind.replaceChildren(shown ? svgUse(full_time ? '#r-user--filled--dot' : '#r-user--dot', '16', '0 0 32 32')
+      : full_time ? svgUse('#i-user--filled', '16', '0 0 32 32') : svgUse('#i-user', '16', '0 0 16 16'));
+    if (shown) kind.dataset.tone = shown.tone; else delete kind.dataset.tone;
     /* The status: the mark's few words, after its icon, as every alert on
        a line with room says it, docs/board-layout.md's alert rule; time off
        on no trip; else their duty; else Logged out; nothing before Samsara
@@ -283,11 +279,6 @@
     left.textContent = time ? leftText(state.left) : '';
     status.dataset.duty = shown ? 'alert' : away && !trip ? 'away' : duty ? (live.wheel ? 'driving' : live.duty) : 'none';
     left.dataset.tone = time ? state.tone : 'quiet';
-    mark.hidden = !shown;
-    if (shown) {
-      mark.dataset.tone = shown.tone;
-      mark.replaceChildren(svgUse(shown.icon, '16', '0 0 32 32'));
-    }
     cell.toggleAttribute('data-cannot', !!expired);
     const line = cell.querySelector('.scheduler-avail__line');
     line.setAttribute('aria-label', [`${full}'s card`, trip ? 'On a trip' : null, away, state.words, ...marks.map(m => m.words)].filter(Boolean).join('. '));

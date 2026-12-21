@@ -27,8 +27,18 @@ at a glance from an answer's circle: D driving, ON on duty, SB sleeper berth,
 OFF off duty, YM yard move and PC personal conveyance, with a question mark
 in the letters' weight for a duty nobody knows. Every square has square
 corners. All seven are drawn in Figma, letters built from strokes 2 wide on
-whole units and centred, ON, YM, SB and PC 14 high from 9 to 23, D, OFF and
-the question mark 16 high from 8 to 24.
+whole units and centred, every letter 16 high from 8 to 24.
+
+`chat--plain` is Carbon's `chat` bubble with no lines inside.
+
+**A `--dot` drawing is its icon with something wrong:** the icon's top right
+corner cut away by a circle 12 across centred at 26,6, and a dot 8 across in
+that corner, drawn in another colour so it takes the inner ink, which a page
+sets to the alert's colour: red for a problem, yellow for a warning.
+`chat--dot`, `coach--side--filled--dot` and every vehicle type's are cut from
+their icons. `shuttle--filled` is drawn in Figma, Carbon's shuttle solid below
+its windows to match the coach, at the coach's height, 6 to 28; `user--filled--dot` and `user--dot` are drawn in Figma, the person
+moved left so the dot clears the head with no cut.
 
 `npm run icons` picks up whatever is here. Nothing checks a drawing against a
 publisher, because there is none — these are ours.

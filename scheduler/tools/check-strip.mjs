@@ -207,10 +207,9 @@ const VIEWS = `(async () => {
   const out = [];
   {
     const lines = 4;
-    /* A bar is its 18px lines but the last, then the crew: 8px, the 1px
-       rule its roles sit on, 8px and the 18px name, inside 8px either end;
+    /* A bar is its 18px lines, the crew's the last, inside 8px either end;
        its row is the bar and 4px above and below it. */
-    const bar = (lines - 1) * 18 + 8 + 1 + 8 + 18 + 16;
+    const bar = lines * 18 + 16;
     const v = { lines, bars: [], rows: [], boxes: [], heads: 0, inView: 0, painted: 0, height: null };
     for (const b of sch.querySelectorAll('.scheduler-bar')) {
       const r = b.getBoundingClientRect();

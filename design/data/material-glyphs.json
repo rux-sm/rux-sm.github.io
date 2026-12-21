@@ -418,6 +418,38 @@
         "path|d=M80-80v-800h800v640H240L80-80Zm160-319h313v-60H240v60Zm0-130h480v-60H240v60Zm0-130h480v-60H240v60Z"
       ]
     },
+    "chat_bubble@960": {
+      "name": "chat_bubble",
+      "size": "960",
+      "source": "node_modules/@material-symbols/svg-400/sharp/chat_bubble.svg",
+      "geometry": [
+        "path|d=M80-80v-800h800v640H240L80-80Zm134-220h606v-520H140v600l74-80Zm-74 0v-520 520Z"
+      ]
+    },
+    "chat_bubble-fill@960": {
+      "name": "chat_bubble-fill",
+      "size": "960",
+      "source": "node_modules/@material-symbols/svg-400/sharp/chat_bubble-fill.svg",
+      "geometry": [
+        "path|d=M80-80v-800h800v640H240L80-80Z"
+      ]
+    },
+    "mark_chat_unread@960": {
+      "name": "mark_chat_unread",
+      "size": "960",
+      "source": "node_modules/@material-symbols/svg-400/sharp/mark_chat_unread.svg",
+      "geometry": [
+        "path|d=M80-80v-800h497q-4 14-6 29.5t-1 30.5H140v600l74-80h606v-349q16.79-5 31.4-13.5Q866-671 880-682v442H240L80-80Zm60-740v520-520Zm542 68.88q-32-32.12-32-78T682.12-907q32.12-32 78-32T838-906.88q32 32.12 32 78T837.88-751q-32.12 32-78 32T682-751.12Z"
+      ]
+    },
+    "mark_chat_unread-fill@960": {
+      "name": "mark_chat_unread-fill",
+      "size": "960",
+      "source": "node_modules/@material-symbols/svg-400/sharp/mark_chat_unread-fill.svg",
+      "geometry": [
+        "path|d=M682-751q-32-32-32-78t32-78q32-32 78-32t78 32q32 32 32 78t-32 78q-32 32-78 32t-78-32ZM80-80v-800h497q-4 14-6 29.5t-1 30.5q4 75 59 128t131 53q33 0 63.5-11t56.5-32v442H240L80-80Z"
+      ]
+    },
     "check@960": {
       "name": "check",
       "size": "960",

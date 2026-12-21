@@ -518,8 +518,8 @@
      the Forms panel, or the itinerary slot's own upload. */
   const WARN_GO = { fleet: 'Assign', billing: 'Billing', details: 'Details', forms: 'Forms', itinerary: 'Itinerary', contacts: 'Contacts', route: 'Route' };
 
-  /* THE POST-TRIP ENTRY, first in a trip's Updates once it is back, which
-     the bar's close-out button opens: close-out.js's report in a few lines,
+  /* THE POST-TRIP ENTRY, first in a trip's tip and its card's Updates once
+     it is back: close-out.js's report in a few lines,
      worked out at every draw and never stored, so it says what is true now
      and is not an update, which would restart a follow-up's wait. When the
      buses were back at the yard by Samsara, against the planned return, and
@@ -573,21 +573,21 @@
     return link;
   }
 
-  /* THE TRIP'S TIPS. Floating, Alerts, Close-out and Updates are each
-     Carbon's toggletip: a heading naming its subject with its count beside
-     it, then its body, each thing 16px from the next; Alerts heads its
-     paperwork apart, under Other needs and its own count, 24px below the
-     row above it, as app.css spaces a later group's heading. An alert is its
-     icon and its words, the words a Carbon link to where it is put right; a
-     reminder of a trip leaving soon says when at its end. Close-out, opened
-     from a trip that is back, is the post-trip entry and then each thing
-     close-out still asks, a link as an alert's words are. Updates holds
-     the trip's updates alone; its needs are Alerts'. An update
-     is its words over who wrote it and how long ago, with a pencil at its
+  /* THE TRIP'S TIP, which the bar's one Updates mark opens: Carbon's
+     toggletip, what is wrong with the trip first and then its updates, each
+     group under a heading naming it with its count beside it, each thing
+     16px from the next, a later group's heading 24px below the row above it,
+     as app.css spaces it. A trip still to come leads with Alerts, what the
+     mark's dot counts, then Other needs, its paperwork; a trip that is back
+     leads with Close-out, the post-trip entry and each thing close-out still
+     asks. An alert or an ask is its icon and its words, the words a Carbon
+     link to where it is put right; a reminder of a trip leaving soon says
+     when at its end. Alerts or Other needs with nothing in them is left out. Updates follows,
+     each its words over who wrote it and how long ago, with a pencil at its
      end that opens it in its place to change or delete. The footer acts:
      Show all and Add update, which opens a box in its place, where Save or
      Enter adds what it holds. */
-  function cardTip(trip, bar, section, board) {
+  function cardTip(trip, bar, board) {
     const tip = el('div', 'scheduler-tip scheduler-tip--card');
     tip.dataset.tripId = trip.id;
     const head = (name, count) => {
@@ -604,16 +604,19 @@
       b.dataset.editAct = act;
       return b;
     };
-    if (section === 'needs') {
+    const post = postTripOf(trip);
+    if (post) {
+      tip.appendChild(head('Close-out', post.asks.length));
+      tip.append(...postTripRows(post, 'scheduler-tip', a => {
+        const row = el('div', 'scheduler-tip__alert scheduler-tip__close');
+        row.append(svgUse('#i-incomplete', '16', '0 0 32 32'), goLink(a.words, a.go, a.id));
+        return row;
+      }));
+    } else {
       const facts = bar ? board.facts(bar) : null;
       const problems = facts?.problems ?? [];
       const other = alertsOf(trip, facts).filter(a => !problems.some(p => p.words === a.words && p.go === a.go));
-      const raised = problems.length;
-      /* Two groups, each headed with its own count: Alerts, what the bar's
-         mark counts, then Other needs, the paperwork. A trip with neither
-         says No alerts. */
-      if (raised || !other.length) tip.appendChild(head('Alerts', raised));
-      if (!raised && !other.length) tip.appendChild(el('p', 'scheduler-tip__none', 'No alerts.'));
+      if (problems.length) tip.appendChild(head('Alerts', problems.length));
       let reminded = false;
       for (const a of [...problems, ...other]) {
         const need = other.includes(a);
@@ -640,21 +643,6 @@
         }
         tip.appendChild(row);
       }
-      return tip;
-    }
-    if (section === 'close') {
-      const post = postTripOf(trip);
-      tip.appendChild(head('Close-out', post?.asks.length));
-      if (!post) {
-        tip.appendChild(el('p', 'scheduler-tip__none', 'The trip is not back yet.'));
-        return tip;
-      }
-      tip.append(...postTripRows(post, 'scheduler-tip', a => {
-        const row = el('div', 'scheduler-tip__alert scheduler-tip__close');
-        row.append(svgUse('#i-incomplete', '16', '0 0 32 32'), goLink(a.words, a.go, a.id));
-        return row;
-      }));
-      return tip;
     }
     const all = updatesOf(trip);
     const { opened, editing, quick } = board.editor(trip);

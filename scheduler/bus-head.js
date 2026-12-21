@@ -235,6 +235,7 @@
       def === 'critical' ? ALERT_ICON.error : ALERT_ICON.warning, `DEF ${live.def}%, ${def}`]);
     if (!marks.length) {
       if (kit && !kit.childElementCount) kit.remove();
+      markIcon(head);
       return;
     }
     if (!kit) top.appendChild(kit = el('div', 'scheduler-row-head__kit'));
@@ -248,6 +249,7 @@
       mark.appendChild(svgUse(icon, '16', '0 0 32 32'));
       kit.prepend(mark);
     }
+    markIcon(head);
   }
 
 
@@ -320,20 +322,24 @@
     }
   }
 
-  /* After the number, the one alert every bar and driver tile wears: the
-     warning circle while the bus has a mark, the slashed error circle while
-     one is red. app.css shows the one the kit's worst mark asks for at the end of
-     the number's line, and none while there is none; the kit's own marks
-     carry the words. */
-  function alertEl() {
-    const alert = el('span', 'scheduler-row-head__alert');
-    alert.setAttribute('aria-hidden', 'true');
-    const warning = svgUse(ALERT_ICON.warning, '16', '0 0 32 32');
-    warning.dataset.tone = 'warning';
-    const error = svgUse(ALERT_ICON.error, '16', '0 0 32 32');
-    error.dataset.tone = 'error';
-    alert.append(warning, error);
-    return alert;
+  /* A VEHICLE WITH A MARK WEARS ITS DRAWING'S --dot TWIN, as a bar wears
+     Updates' dot: the drawing's corner cut round a dot, red while a mark in
+     the kit is red, else yellow, so one mark means one thing on the board.
+     The marks themselves are not drawn on the tile but stay for a screen
+     reader, each with its words, and the tip says them all. The drawing
+     holds both names, so data.js's out-of-service mark swaps it too. */
+  function iconEl(plain, dot) {
+    const svg = svgUse(plain, '16', '0 0 32 32');
+    Object.assign(svg.dataset, { plain, dot });
+    return svg;
+  }
+  function markIcon(head) {
+    const svg = head.querySelector('.scheduler-row-head__num > svg[data-dot]');
+    if (!svg) return;
+    const marks = [...head.querySelectorAll('.scheduler-row-head__kit > *')];
+    const tone = !marks.length ? null : marks.some(m => m.dataset.tone === 'error') ? 'error' : 'warning';
+    svg.firstChild.setAttribute('href', tone ? svg.dataset.dot : svg.dataset.plain);
+    if (tone) svg.dataset.tone = tone; else delete svg.dataset.tone;
   }
 
 
@@ -379,5 +385,5 @@
   // The same lines as words alone, a fact's label before it.
   const tipOf = (bus, live) => tipLines(bus, live).map(line => (line.label ? `${line.label}: ${line.words}` : line.words));
 
-  window.SchedulerBusHead = { draw, alertEl, tipOf, stateOf, papersOf, unsafeOf, overdueOf, FUEL, DEF, SPEEDING, IDLE_MS, WARN_DAYS };
+  window.SchedulerBusHead = { draw, iconEl, markIcon, tipOf, stateOf, papersOf, unsafeOf, overdueOf, FUEL, DEF, SPEEDING, IDLE_MS, WARN_DAYS };
 })();

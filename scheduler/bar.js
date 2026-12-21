@@ -24,11 +24,11 @@
    trip's card reads.
 
    `alertsOf(trip, facts)` is every alert the trip's card lists, which the
-   bar counts, `alertMark(tone, words, count)` the mark that counts them,
-   `closeMarks(report)` what a trip that is back still asks in its place
-   and `cancelledTag()` a cancelled trip's. `tagsEl({ kind, number, legs,
-   split })` is the leg's tag after the destination's name, and
-   `chatTag(latest)` Updates' mark with the newest update's age.
+   bar counts, `closeAlert(report)` what a trip that is back still asks
+   before the trip ran, and `cancelledTag()` a cancelled trip's mark.
+   `tagsEl({ kind, number, legs, split })` is the leg's tag after the
+   destination's name, and `chatTag(latest, alert)` the bar's one mark,
+   Updates' bubble with the newest update's age and a dot for an alert.
    `crewEl(c, stage)` is one crew member as the drivers row draws
    them, `partnerEl(assign, partner, stage)` the partner covering a bus in
    their place, `crewGlyph(c, stage)` the glyph before their name and
@@ -49,7 +49,7 @@
 
   const {
     REQUIREMENTS, requirementLabel, requirementIcon, shortfall, needsFor, wrongType, seatsOf, overSeats,
-    activeRolesOf, crewOf, isCovered, isSelfDrive, tripContact, dayOfContact, DRIVER_STATUSES, ALERT_ICON,
+    activeRolesOf, crewOf, isCovered, isSelfDrive, tripContact, dayOfContact, DRIVER_STATUSES,
   } = window.SchedulerLegFacts;
   const { tripColorOf, standardHueOf, hueFor } = window.SchedulerWeek;
   const { waitsOf, updatesOf, asks: asksFollowUp, WORDS: WAIT_WORDS } = window.SchedulerFollowUp;
@@ -141,40 +141,7 @@
     box.append(tagEl('scheduler-bar__kind', icon, which, [which && `Leg ${which}`, word].filter(Boolean).join(' · ')));
     return box;
   };
-  /* THE ALERT, at the end of the destination row: the status icon,
-     leg-facts.js's ALERT_ICON, Carbon's slashed error circle for an error,
-     as a bus that does not fit is, and its warning circle for the rest, then
-     how many problems the trip has. Their words are in its accessible name
-     and the Alerts tip it opens, with no hover label to repeat them. It
-     stands in the same place on every bar, and a bar with no problem has
-     none. A press on it opens the trip's Alerts tip, so it is one of the
-     bar's card openers. It keeps the tone, words and count it was drawn with
-     on `data-tone`, `data-words` and `data-count`, which a live warning,
-     road-bar.js's, adds to with `alertTo` and leaves again once it has
-     gone. A trip with no problem that is still missing its itinerary, its
-     trip contact or a driver further off has the mark quiet: its tip heads
-     them Other needs rather than Alerts, and the mark is the warning
-     circle and how many, since every alert on the bar is a filled
-     round mark. */
-  const alertTo = (m, tone, words, count) => {
-    m.classList.remove('scheduler-bar__alert--error', 'scheduler-bar__alert--warning', 'scheduler-bar__alert--quiet');
-    m.classList.add(`scheduler-bar__alert--${tone}`);
-    m.querySelector('use')?.setAttribute('href', ALERT_ICON[tone === 'quiet' ? 'warning' : tone]);
-    m.querySelector('.scheduler-bar__tag-word').textContent = count ? String(count) : '';
-    m.setAttribute('aria-label', `${tone === 'quiet' ? 'Other needs' : 'Alerts'}: ${words}`);
-  };
-  const alertMark = (tone, words, count) => {
-    const m = el('button', 'rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__alert');
-    m.type = 'button';
-    m.setAttribute('aria-expanded', 'false');
-    m.append(svgUse(ALERT_ICON[tone ?? 'warning'], '16', '0 0 32 32'), el('span', 'scheduler-bar__tag-word'));
-    m.dataset.cardOpener = '';
-    if (tone) { m.dataset.tone = tone; m.dataset.words = words; m.dataset.count = String(count); }
-    alertTo(m, tone ?? 'warning', words, count ?? 0);
-    return m;
-  };
-  /* A cancelled trip's mark where a trip still to come wears its alert:
-     a tag as small as an alert's, the glyph the Cancel trip item wears in
+  /* A cancelled trip's mark beside its Updates mark: a tag as small, the glyph the Cancel trip item wears in
      the error alert's red, since the row's head already says it in words.
      It opens nothing. */
   const cancelledTag = () => {
@@ -183,24 +150,27 @@
     m.append(svgUse('#i-misuse--outline', '16', '0 0 32 32'));
     return m;
   };
-  /* A TRIP THAT IS BACK SAYS WHAT CLOSE-OUT STILL ASKS where a trip still
-     to come wears its alert, which it never does, and nothing once it is
-     done: invoiced, and paid in full or on a PO. One mark in the alert's
-     ring, the button that opens its close-out: the warning circle while its
-     money is not all in hand, else Carbon's Incomplete in the bar's ink
-     while it lacks only its invoice. */
-  const closeMarks = report => {
-    if (!report?.asks.length) return null;
+  /* A TRIP THAT IS BACK keeps only the alert it had before it ran and has
+     not put right: nothing paid and no PO, a warning on its Updates mark. A
+     balance after a deposit, which raised nothing before the trip, and a
+     missing invoice raise nothing, so a back bar with no billing tag is one
+     not yet invoiced. */
+  const closeAlert = report => {
+    const money = (report?.asks ?? []).filter(a => a === 'covered');
+    if (!money.length) return null;
     const { WORDS } = window.SchedulerCloseOut;
-    const money = report.asks.some(a => a !== 'invoice');
-    const b = el('button', 'rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__close');
-    b.type = 'button';
-    if (money) b.dataset.tone = 'warning';
-    b.setAttribute('aria-expanded', 'false');
-    b.setAttribute('aria-label', `Close-out: ${report.asks.map(a => WORDS[a]).join(' · ')}`);
-    b.dataset.cardOpener = '';
-    b.append(svgUse(money ? ALERT_ICON.warning : '#i-incomplete', '16', '0 0 32 32'));
-    return b;
+    return { tone: 'warning', name: 'Close-out', words: money.map(a => WORDS[a]).join(' · '), count: money.length };
+  };
+  /* Its billing in a tag last at the same row's end: Paid once paid in full
+     or on a PO, else Invoiced once invoiced, else none. */
+  const billedTag = (trip, report) => {
+    if (!report) return null;
+    const state = report.paid || report.po ? 'paid' : window.SchedulerBilling.invoicedOf(trip) ? 'invoiced' : null;
+    if (!state) return null;
+    const tag = el('span', 'rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__billed');
+    tag.dataset.billed = state;
+    tag.append(el('span', 'rux--tag__label', state === 'paid' ? 'Paid' : 'Invoiced'));
+    return tag;
   };
   // A day as a mark says it, "Oct 31", from its YYYY-MM-DD.
   const dayWords = day => formatOf('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
@@ -218,17 +188,28 @@
     if (min < 525600) return `${Math.floor(min / 1440)}d`;
     return `${Math.floor(min / 525600)}y`;
   };
-  /* Updates' chat mark, at the times row's end on every bar: the glyph,
-     which is also how an update is added, and the newest update's age
-     beside it, `latest` the newest update or null. It has no hover label:
-     the card it opens has the update's words, on a cancelled trip too. */
-  function chatTag(latest) {
+  /* THE BAR'S ONE MARK, at the destination row's end on every bar, so a
+     problem is read with the trip's name, where the bus and driver tiles put
+     theirs: Updates' bubble, plain, with no lines, and the newest update's
+     age beside it, `latest` the newest update or null. A trip with
+     something wrong has the bubble drawn cut round a dot, `alert` its `{ tone, name, words, count }`: red
+     for a mistake, yellow for a problem, for any other need the tip lists,
+     however far off the trip is, or for a trip back with nothing paid and
+     no PO. The mark keeps its tone on
+     `data-tone`. A press opens the trip's tip, what is wrong first and then
+     its updates, on a cancelled trip too. It has no hover label: its
+     accessible name says both. */
+  function chatTag(latest, alert = null) {
     const chat = el('button', 'rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__tag scheduler-bar__chat scheduler-bar__chat--tag');
     chat.type = 'button';
     chat.dataset.cardOpener = '';
     chat.setAttribute('aria-expanded', 'false');
-    chat.setAttribute('aria-label', `Updates: ${latest ? `${updateStamp(latest)}. ${latest.body}` : 'No updates yet'}`);
-    chat.append(svgUse('#i-chat', '16', '0 0 32 32'));
+    if (alert) chat.dataset.tone = alert.tone;
+    chat.setAttribute('aria-label', [
+      alert ? `${alert.name ?? 'Alerts'}: ${alert.words}` : null,
+      `Updates: ${latest ? `${updateStamp(latest)}. ${latest.body}` : 'No updates yet'}`,
+    ].filter(Boolean).join('. '));
+    chat.append(svgUse(alert ? '#r-chat--dot' : '#r-chat--plain', '16', '0 0 32 32'));
     if (latest) chat.append(el('span', 'scheduler-bar__tag-word', ageWords(latest.created_at)));
     return chat;
   }
@@ -238,13 +219,11 @@
      a change or is short on hours, and a partner not confirmed. The
      paperwork the office works through on every trip -- the trip contact, a
      confirmation, itinerary, PO, deposit, payment or balance waited on, a
-     hotel or an HOS form -- is the card's to list and the to do list's to
-     ask for, and marks nothing here, or most bars would carry a warning.
-     A partial PO is the exception, a warning: the trip reads as confirmed
-     and paid for while part of its price has nothing behind it. So are a
-     missing itinerary and a missing trip contact once the trip leaves
-     within the office's `missing-alert-v1` days; before that they are the
-     bar's quiet mark. */
+     hotel or an HOS form -- is the tip's Other needs, which the bar's mark
+     shows as a warning too. A partial PO is a problem: the trip reads as
+     confirmed and paid for while part of its price has nothing behind it.
+     So are a missing itinerary and a missing trip contact once the trip
+     leaves within the office's `missing-alert-v1` days. */
   const PROBLEM_SPOTS = new Set(['seats', 'driver', 'uncovered']);
   const MISSING = new Set(['itinerary', 'contact']);
   const MISSING_DAYS = 14;
@@ -298,7 +277,9 @@
 
   const crewName = c => (c.who ? (c.who.short_name || c.who.name) : 'Unknown driver');
   // The name under a seat's role: who is in it, or that it is still to fill.
-  const seatName = c => (c.needed ? 'Assign driver' : crewName(c));
+  const isRelief = c => c.role === 'relief-start' || c.role === 'relief-end';
+  // An empty relief seat on a trip under way is done with, so it says so; any other empty seat asks to be filled.
+  const seatName = (c, stage = null) => (!c.needed ? crewName(c) : stage && isRelief(c) ? 'No relief' : 'Assign driver');
 
   // When a status was set, as "Sep 12, 3:40 PM" on this computer's clock.
   const setAt = at => {
@@ -338,25 +319,22 @@
     return parts.join(' · ');
   }
 
-  /* THE CREW LINE, one meaning to a place. Every seat is its role in a
-     small label over its name, so a driver and a relief wear the same marks.
-     After a name is where that seat stands, one icon at the line's end:
-     until the bus leaves the driver's answer in a circle, a gray ring not
-     sent, dots waited on, a check yes or an X no; while it is out
-     road-bar.js's duty from Samsara in a square; once it is back the check
-     in outline. A seat to fill is a bare plus before its name, which reads
-     Assign driver, both placeholders. The alert tag says
-     how urgent an empty seat is. */
+  /* THE CREW LINE, one meaning to a place, on one line as the bar's other
+     lines are. Every seat is where it stands, one icon, then its name: until
+     the bus leaves the driver's answer in a circle, a gray ring not sent,
+     dots waited on, a check yes or an X no; while it is out road-bar.js's
+     duty from Samsara in a square; once it is back the check in outline. A
+     relief's name is in the bar's amber, and the swap arrows, in the bar's
+     ink, stand between them and the driver they hand over with, in the order they
+     drive; a co-driver is joined by "&". A seat to fill is a bare plus
+     before its name, which reads Assign driver, both placeholders, and an
+     empty relief seat on a trip under way reads No relief. The alert's dot
+     says how urgent an empty seat is; the seat's role is in its name and
+     the crew tip. */
   const EMPTY_SEAT = { href: '#i-add', box: '0 0 32 32', indicator: null, badge: 'outline' };
-  // The label over a seat: its role, one word for either end of a relief.
+  // A seat's role in a word, one for either end of a relief, as the phone's half sheet labels it.
   const ROLE_WORDS = { driver: 'Driver', 'co-driver': 'Co-driver', 'relief-start': 'Relief', 'relief-end': 'Relief', partner: 'Partner' };
   const roleWord = role => ROLE_WORDS[role] ?? 'Driver';
-  const roleEl = words => {
-    const label = el('span', 'scheduler-crew__role', words);
-    // The mark's own name says the role, so the label is for the eye alone.
-    label.setAttribute('aria-hidden', 'true');
-    return label;
-  };
   const STAGES = { out: { words: 'On the trip' }, back: { words: 'Trip finished' } };
   // Where a trip's leg has got to: `back` once the trip is, `out` once its bus has left, else null.
   const stageOf = (trip, leg) => {
@@ -368,7 +346,7 @@
      answer, which is an icon after the name, and any seat once the bus has
      left. `crewEl` draws it, and the phone's half sheet its seats. */
   function crewGlyph(c, stage) {
-    if (c.needed) return EMPTY_SEAT;
+    if (c.needed) return stage && isRelief(c) ? null : EMPTY_SEAT;
     return stage || !c.status.seat ? null : { ...c.status.seat, box: '0 0 32 32', indicator: null };
   }
   const glyphEl = g => {
@@ -401,15 +379,15 @@
     return mark ? stateMark(mark, c.status.label) : null;
   }
   /* A SEAT, its answer's mark and who is in it. `press` makes it a button,
-     as the bar's alert and Updates are, which opens data.js's list of
+     as the bar's Updates mark is, which opens data.js's list of
      drivers for this seat alone; one that is not is the seat read. The mark
      says who and how they answered, so a seat button is named by it, or by
      the same words where it has none, and an empty one by its words. */
   function crewEl(c, stage, press = false) {
     const staged = !c.needed && stage;
-    const item = el(press ? 'button' : 'span', ['scheduler-crew', c.status?.value === 'declined' && !stage && 'scheduler-crew--declined'].filter(Boolean).join(' '));
+    const item = el(press ? 'button' : 'span', ['scheduler-crew', isRelief(c) && 'scheduler-crew--relief',
+      c.status?.value === 'declined' && !stage && 'scheduler-crew--declined'].filter(Boolean).join(' '));
     if (press) menuOpener(item);
-    item.appendChild(roleEl(roleWord(c.role)));
     const said = c.needed ? null
       : staged ? [c.label, c.who ? (c.who.name || c.who.short_name) : 'Unknown driver', STAGES[stage].words].join(' · ') : crewText(c);
     const glyph = crewGlyph(c, stage);
@@ -424,7 +402,7 @@
       item.appendChild(mark);
     }
     const name = el('span', c.needed ? 'scheduler-crew__name scheduler-placeholder' : 'scheduler-crew__name',
-      seatName(c));
+      seatName(c, stage));
     item.appendChild(name);
     const state = answerMark(c, stage);
     if (state) item.appendChild(state);
@@ -451,8 +429,8 @@
   }
 
   /* A BUS A PARTNER COVERS has no seat of ours: the drivers row names the
-     partner under its role, Partner, on the partner's own row, and after the
-     name the answer a driver's seat wears: yellow dots until the partner
+     partner, on the partner's own row, after the answer a driver's seat
+     wears: yellow dots until the partner
      confirms and the green check once it has, which stays while the bus is
      out, since there is no Samsara duty for a partner's driver, and the
      outline check once the trip is back. */
@@ -468,20 +446,34 @@
     const item = el('span', 'scheduler-crew');
     item.dataset.partnerId = assign.partner_id;
     item.setAttribute('aria-label', stage ? `Partner ${partnerName(partner)} · ${STAGES[stage].words}` : partnerText(assign, partner));
-    item.append(roleEl(roleWord('partner')), el('span', 'scheduler-crew__name', partnerName(partner)), partnerMark(assign, stage));
+    item.append(el('span', 'scheduler-crew__name', partnerName(partner)), partnerMark(assign, stage));
     item.dataset.name = partnerName(partner);
     item.dataset.said = `Partner · ${stage ? STAGES[stage].words : assign.partner_confirmed ? 'Confirmed' : 'Not confirmed'}`;
     return item;
   }
   /* A drivers row with words and no seat: a trip with no bus yet, a vehicle
      the customer drives and a cancelled trip's reason, each behind its own
-     icon in the name's ink, under a label as a seat's role is. */
+     icon in the name's ink. */
   function noteEl(href, words, label) {
     const item = el('span', 'scheduler-crew');
     const mark = el('span', 'scheduler-crew__mark');
     mark.appendChild(glyphEl({ href, box: '0 0 32 32', indicator: null }));
-    item.append(roleEl(label), mark, el('span', 'scheduler-crew__name', words));
+    item.append(mark, el('span', 'scheduler-crew__name', words));
     return item;
+  }
+  /* What joins the line's first two seats: the swap arrows where one is a
+     relief, who hands over with the other, "&" for a co-driver, who drives
+     the whole way beside them. */
+  function joinEl(a, b) {
+    if (!a || !b) return null;
+    if (isRelief(a) || isRelief(b)) {
+      const join = el('span', 'scheduler-bar__join scheduler-bar__join--swap');
+      join.appendChild(svgUse('#i-arrows--horizontal', '16', '0 0 32 32'));
+      join.setAttribute('role', 'img');
+      join.setAttribute('aria-label', 'Hands over with');
+      return join;
+    }
+    return el('span', 'scheduler-bar__join', '&');
   }
   const SELF_DRIVE_TEXT = 'Customer drives';
 
@@ -552,9 +544,9 @@
   const NOBODY_NEAR = { trips: [], off: [], oos: [] };
 
   /* WHAT ONE BAR KNOWS OF ITS TRIP AND ITS BUS: `facts`, which the trip's
-     card reads, the problems the bar's alert tag counts, and the tag's
-     tone, an error where the bus does not fit or a due seat is empty and a
-     warning otherwise, or none. */
+     card reads, the problems the bar's alert counts, and the alert's tone,
+     an error where the bus does not fit or a due seat is empty, a warning
+     for any other problem or need, or none. */
   function factsOf(b, board) {
     const { trip, leg, assign } = b;
     const { driversById, busesById, statuses } = board;
@@ -622,7 +614,7 @@
     const crew = placeholder || !assign ? [] : crewOf(trip, assign, driversById, statuses);
     // Each seat still empty once the leg is due, named as the seat is: Driver missing, Relief end missing.
     const emptySeats = staffingDue(leg) ? crew.filter(c => c.needed).map(c => `${c.label} missing`) : [];
-    // The same seats on a leg further off than that, for the bar's quiet mark.
+    // The same seats on a leg further off than that, among the trip's other needs.
     const openSeats = !staffingDue(leg) && leg.from > iso(new Date()) ? crew.filter(c => c.needed).map(c => `${c.label} missing`) : [];
     const partnerUnconfirmed = !placeholder && isCovered(assign) && !assign.partner_confirmed && staffingDue(leg)
       ? [`${partnerName(board.partnersById?.get(assign.partner_id))} not confirmed`] : [];
@@ -639,7 +631,7 @@
     // `tells` names the drivers to be told, for the bell on the bar menu's Call or text.
     const facts = { leg: leg.key, needs, misfits, apart, overSeated, emptySeats, openSeats, partnerUnconfirmed, driverAlerts, tells };
 
-    // One structured list feeds the alert tag and the card's Alerts group.
+    // One structured list feeds the bar's alert and the tip's Alerts group.
     facts.problems = placeholder || trip.cancelled_at ? [] : problemsOf(trip, facts);
     /* A later bus wears only its own problems, a bus that does not fit, a
        driver to tell or a partner to confirm; the trip's are on its first
@@ -647,9 +639,12 @@
     const own = later ? facts.problems.filter(a => a.row === 'scheduler-card__error' || a.spot === 'driver')
       : facts.problems;
     if (own.length) return { facts, problems: own, tone: own.some(a => a.row === 'scheduler-card__error') ? 'error' : 'warning' };
-    const quiet = placeholder || trip.cancelled_at ? []
-      : alertsOf(trip, facts).filter(a => a.spot === 'seat-open' || (!later && MISSING.has(a.spot)));
-    return { facts, problems: quiet, tone: quiet.length ? 'quiet' : null };
+    /* With no problem, the first bus wears the trip's other needs, the
+       paperwork its tip lists under Other needs, as a warning however far
+       off the trip is, so every trip's mark works the same. */
+    const other = placeholder || trip.cancelled_at || later ? []
+      : alertsOf(trip, facts).filter(a => !facts.problems.some(p => p.words === a.words && p.go === a.go));
+    return { facts, problems: other, tone: other.length ? 'warning' : null, name: other.length ? 'Other needs' : null };
   }
 
   function draw(b, board) {
@@ -677,7 +672,7 @@
     // A trip that is back stays where it is on the board; close-out.js says when.
     if (window.SchedulerCloseOut.isBack(trip)) bar.classList.add('scheduler-bar--back');
     /* A CANCELLED TRIP, on the Cancelled row, is drawn as a trip that is
-       back is, read and not worked: a red Cancelled tag in its alert's place,
+       back is, read and not worked: a red Cancelled tag before its Updates mark,
        its reason where its drivers would be, and no card, menu or drag. */
     const cancelled = !!trip.cancelled_at;
     if (cancelled) { bar.classList.add('scheduler-bar--cancelled'); bar.dataset.cancelled = ''; }
@@ -716,13 +711,14 @@
     const kind = split ? (SHAPE.isPickup(trip, leg.key) ? 'pickup' : 'drop-off')
       : SHAPE.legOf(trip, leg.key)?.kind === 'one_way' ? 'one way' : null;
 
-    const { facts, problems, tone } = factsOf(b, board);
-    const alert = tone ? alertMark(tone, problems.map(a => a.words).join(' · '), problems.length) : null;
-    // A trip that is back raises no alert, and says how it closed in the alert's place.
-    const closed = cancelled ? cancelledTag() : alert ? null : closeMarks(window.SchedulerCloseOut.report(trip));
+    const { facts, problems, tone, name } = factsOf(b, board);
+    // A trip that is back raises no alert of its own, only what close-out still asks of its money.
+    const report = cancelled ? null : window.SchedulerCloseOut.report(trip);
+    const alert = tone ? { tone, name, words: problems.map(a => a.words).join(' · '), count: problems.length } : closeAlert(report);
+    const billed = cancelled ? null : billedTag(trip, report);
     const destName = el('span', null, placeName(trip.destination) || 'No destination');
     const legs = window.SchedulerWeek.legsOf(trip).length;
-    const chat = chatTag(updatesOf(trip)[0] ?? null);
+    const chat = chatTag(updatesOf(trip)[0] ?? null, cancelled ? null : alert);
 
     /* THE TIMES, on the line under the destination: out and back in the short
        form, "2:10p – 12:30a", on every bar, so bars read alike and line up
@@ -756,11 +752,10 @@
     // The yard out and back, which the route tip reads its times from.
     if (dep && back) [times.dataset.out, times.dataset.back] = legSpan(leg).map(String);
     /* THE DESTINATION ROW: the name, its tags right after it, and at the
-       row's end the alert, or how a trip that is back closed, so a problem
-       is read with the trip's name, where the bus and driver tiles put
-       theirs. The end stands on every bar, so a live warning has a place. */
+       row's end the bar's one mark, after a cancelled trip's tag, and a
+       trip that is back's billing tag last. */
     const destEnd = el('span', 'scheduler-bar__end');
-    if (alert ?? closed) destEnd.appendChild(alert ?? closed);
+    destEnd.append(...[cancelled ? cancelledTag() : null, chat, billed].filter(Boolean));
     addRow(bar, 'scheduler-bar__dest', destName, tagsEl({ kind, number: leg.number ?? 1, legs, split }), destEnd);
 
     // The words in a run, which spans the trip's length; see app.css's row widths.
@@ -782,14 +777,8 @@
     const booker = contact?.name && contact.name !== trip.customer && contact.name !== shortName ? el('span', 'scheduler-bar__booker', contact.name) : null;
     if (booker) booker.title = [contact.name, showPhone(contact.phone)].filter(Boolean).join(' · ');
     addRow(bar, 'scheduler-bar__client', runOf(group, clientName, booker));
-    /* THE TIMES ROW, over the drivers: when the trip runs, and at the row's
-       end Updates' mark, which is how an update is added and opens the card
-       at them, so the bar's two marks stand in one column at the first
-       day's end, the customer's line between them, and when and who drives
-       read together on the crew's rule. */
-    const end = el('span', 'scheduler-bar__end');
-    end.append(chat);
-    addRow(bar, 'scheduler-bar__times', times, end);
+    // THE TIMES ROW, over the drivers: when the trip runs, the whole line.
+    addRow(bar, 'scheduler-bar__times', times);
 
     const road = bar.dataset.busId ? window.SchedulerRoad.span(leg) : null;
     if (road) [bar.dataset.roadFrom, bar.dataset.roadTo] = road;
@@ -809,7 +798,11 @@
     /* Every seat is a button on a board that asks for them, `seatButtons`,
        a trip out on the road too, and not on a cancelled trip or one back. */
     const press = !!board.seatButtons && !cancelled && !bar.classList.contains('scheduler-bar--back');
-    crewBox.append(...crew.map(c => crewEl(c, stage, press)));
+    // A relief at start drives first, so the seats stand in the order they drive; an empty seat waits after the driver.
+    const first = c => c.role === 'relief-start' && !c.needed;
+    const shown = [...crew.filter(first), ...crew.filter(c => !first(c))];
+    const seats = shown.map(c => crewEl(c, stage, press));
+    seats.forEach((s, i) => { if (i === 1) { const join = joinEl(shown[0], shown[1]); if (join) crewBox.appendChild(join); } crewBox.appendChild(s); });
     if (isCovered(assign)) crewBox.appendChild(partnerEl(assign, partner, stage));
     if (isSelfDrive(assign)) crewBox.appendChild(noteEl('#i-car', SELF_DRIVE_TEXT, 'Crew'));
     // Who drives this bar, for the driver grid to pick out.
@@ -846,18 +839,14 @@
     return { bar, facts };
   }
 
-  /* The part a card opener opens: Alerts from the alert, Close-out from a
-     trip that is back's mark, or Updates from the chat mark or pill. */
+  /* The part a card opener opens: the trip's tip, Updates, from its one
+     mark or the phone's pill. */
   // Whether a leg's bus has left the yard: its departure, in the office's time, has passed.
   const hasLeft = (leg, now = Date.now()) => window.SchedulerWeek.departAt(leg) <= now;
-  const cardSectionOf = opener => {
-    if (opener.matches('.scheduler-bar__alert')) return 'needs';
-    if (opener.matches('.scheduler-bar__close')) return 'close';
-    return 'updates';
-  };
+  const cardSectionOf = () => 'updates';
   const opensSection = (showing, current, requested) => !showing || current !== requested;
 
   window.SchedulerBar = {
-    draw, setMissingDays, crewGlyph, answerMark, doneMark, stateMark, roleWord, partnerMark, closeMarks, cancelledTag, tagsEl, chatTag, stageOf, hasLeft, glyphEl, glyphTo, alertMark, alertTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, seatName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone,
+    draw, setMissingDays, crewGlyph, isRelief, answerMark, doneMark, stateMark, roleWord, partnerMark, closeAlert, billedTag, cancelledTag, tagsEl, chatTag, stageOf, hasLeft, glyphEl, glyphTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, seatName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone,
   };
 })();

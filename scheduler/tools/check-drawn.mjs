@@ -10,9 +10,8 @@
 //   - every size with a tracking the theme gives a type role of that size,
 //     which in Carbon's themes is 0.32px at 12px, 0.16px at 14px and none
 //     from 16px, a single letter aside, which has no tracking to speak of;
-//   - every text 4.5 to 1 on what is behind it, 3 to 1 from 24px and for
-//     a placeholder, a bar being saved or dragged aside, which is dimmed on
-//     purpose for a moment;
+//   - every text 4.5 to 1 on what is behind it, 3 to 1 from 24px, a bar
+//     being saved or dragged aside, which is dimmed on purpose for a moment;
 //   - every gap in a row or a grid of the scheduler's own on Carbon's
 //     spacing scale;
 //   - every mark in a bar taking a press on 24px by its row's 18px;
@@ -130,7 +129,7 @@ const DRAWN = `(async theme => {
     if (e.closest('[disabled], [aria-disabled="true"], .rux--btn--disabled, .rux--content-switcher, .scheduler-bar--saving, .scheduler-bar--dragging, .scheduler-ghost')) continue;
     const bg = behind(e), ink = rgba(cs.color), on = over([ink[0], ink[1], ink[2], ink[3] * strength(e)], bg);
     const r = ratio(on, bg), large = size >= 24 || (size >= 18.66 && Number(cs.fontWeight) >= 600);
-    if (r < (large || e.closest('.scheduler-placeholder') ? 3 : 4.5)) note('contrast', (Math.round(r * 100) / 100) + ' to 1, ' + hex(on) + ' on ' + hex(bg) + ', ' + size + 'px', e);
+    if (r < (large ? 3 : 4.5)) note('contrast', (Math.round(r * 100) / 100) + ' to 1, ' + hex(on) + ' on ' + hex(bg) + ', ' + size + 'px', e);
   }
 
   for (const e of root.querySelectorAll('[class*="scheduler-"]')) {
@@ -146,9 +145,10 @@ const DRAWN = `(async theme => {
 
   /* A mark's press: 11px either side of its middle and 8px above and below
      must still be the mark, where its middle is, which an open tip or the
-     page's header may cover. */
+     page's header may cover. A bar held, saving or on the move is under the
+     pointer already, so its marks are not pressed. */
   for (const e of root.querySelectorAll('.scheduler-bar [data-card-opener]')) {
-    if (!drawn(e) || e.closest('.scheduler-bar--saving, .scheduler-bar--dragging, .scheduler-ghost')) continue;
+    if (!drawn(e) || e.closest('.scheduler-bar--pressed, .scheduler-bar--saving, .scheduler-bar--dragging, .scheduler-ghost')) continue;
     e.scrollIntoView({ block: 'center', inline: 'center' });
     const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
     const hit = (dx, dy) => { const at = document.elementFromPoint(x + dx, y + dy); return at === e || e.contains(at); };

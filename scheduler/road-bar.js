@@ -2,9 +2,9 @@
    Rux Scheduler — ROAD BAR, a bar while its bus is out on its trip
    --------------------------------------------------------------------------
    While a bus is out on its trip, its bar is drawn as any bar is, with its
-   words on today until the bus is back at the yard, and
-   a green In progress tag at its destination row's end, whose dot breathes,
-   so a trip out is told from one waiting at a glance, and the bar green.
+   words on today until the bus is back at the yard, and the bar green, so
+   a trip out is told from one waiting at a glance; a screen reader hears
+   In progress after its destination.
    "12m late" follows the times in yellow while the bus is late to the
    spot. Each
    driver's seat says after the name what Samsara has them doing, its
@@ -136,24 +136,26 @@
     return min < 60 ? `${min}m` : min < 48 * 60 ? `${Math.floor(min / 60)}h` : `${Math.floor(min / 1440)}d`;
   };
   /* WHAT SAMSARA HAS A DRIVER DOING while the bus is out, after their
-     name: Samsara's letters in dark ink on a square, told from an answer's
-     circle by its shape, its full word in its tooltip, in the status
-     colours the answers wear. The bar is green while the bus is out, so
-     working is orange, not green, the sleeper berth blue, as the status
-     purple is too dark on it, and resting grey. A driver logged into the bus has the bus's
-     word for them, and one not logged in, as at a rest stop, their own
-     duty, as the Drivers list has it. Yard move and personal conveyance
-     take the colour of the duty they count as; a grey ? is a driver Samsara
-     gives no duty for, as when their app is not logged in, and a red one a
-     driver Samsara does not have, their name matching none of its drivers. */
+     name: Samsara's letters on a square, told from an answer's circle by
+     its shape, its full word in its tooltip. A duty whose hours clock runs
+     is solid, its letters in dark ink, in the status colours the answers
+     wear: driving, on duty and yard move, which counts as on duty, orange,
+     not green, as the bar is green while the bus is out, and the sleeper
+     berth blue, as the status purple is too dark on it. One that uses no
+     hours, off duty and personal conveyance, which counts as off, is the
+     light text's white, as is the ? of a driver Samsara gives no duty for,
+     as when their app is not logged in; a red ? is a driver Samsara does not
+     have, their name matching none of its drivers. A driver logged into the bus has the bus's word for them,
+     and one not logged in, as at a rest stop, their own duty, as the
+     Drivers list has it. */
   const STATES = {
     driving: { href: '#r-duty--driving', badge: 'orange' },
     on: { href: '#r-duty--on', badge: 'orange' },
     yard: { href: '#r-duty--yard', badge: 'orange' },
     sleeper: { href: '#r-duty--sleeper', badge: 'blue' },
-    off: { href: '#r-duty--off', badge: 'gray' },
-    personal: { href: '#r-duty--personal', badge: 'gray' },
-    unknown: { href: '#r-duty--none', badge: 'gray' },
+    off: { href: '#r-duty--off', badge: 'light' },
+    personal: { href: '#r-duty--personal', badge: 'light' },
+    unknown: { href: '#r-duty--none', badge: 'light' },
     none: { href: '#r-duty--none', badge: 'red', word: 'Not in Samsara' },
   };
   const stateOf = d => (!d ? 'none' : d.wheel ? 'driving' : STATES[d.duty] && d.duty !== 'none' ? d.duty : 'unknown');
@@ -263,10 +265,8 @@
   /* How late the bus is to the spot, in minutes, or 0: the one lateness the
      office acts on, while the spot is the stop the bus is heading for. */
   const lateOf = next => (!next.at && next.late > 0 && next.stop?.type === 'pickup' ? next.late : 0);
-  // The tag a trip out wears at its destination row's end.
-  /* A TRIP IN PROGRESS IS GREEN, whatever its own colour, from the moment its
-     In progress tag shows to the moment it goes; its own colour waits in
-     `data-hue-held` and comes back then. */
+  /* A TRIP IN PROGRESS IS GREEN, whatever its own colour, while the bus is
+     out on it; its own colour waits in `data-hue-held` and comes back then. */
   const HUES = ['blue', 'red', 'teal', 'green', 'purple', 'amber'].map(h => `scheduler-bar--${h}`);
   function liveHue(bar, on) {
     const held = bar.dataset.hueHeld;
@@ -282,11 +282,8 @@
     }
   }
 
-  function progressEl() {
-    const tag = el('span', 'rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__progress');
-    tag.append(el('span', 'scheduler-bar__progress-dot'), el('span', 'rux--tag__label', 'In progress'));
-    return tag;
-  }
+  // What a screen reader hears after a trip out's destination, as its green is not read.
+  const progressEl = () => el('span', 'rux--visually-hidden scheduler-bar__progress', 'In progress');
 
   /* How late the bus is to the spot, after the times on a board's bar and
      after the destination on a phone's, which has no room on its times
@@ -339,7 +336,7 @@
     const progress = out && known ? String(lateOf(next)) : '';
     if ((bar.dataset.progress ?? '') !== progress) {
       bar.querySelector(':scope > .scheduler-bar__dest .scheduler-bar__progress')?.remove();
-      if (progress) bar.querySelector(':scope > .scheduler-bar__dest > .scheduler-bar__end')?.appendChild(progressEl());
+      if (progress) bar.querySelector(':scope > .scheduler-bar__dest > :first-child')?.after(progressEl());
       liveHue(bar, !!progress);
       lateTo(bar, Number(progress) || 0);
       if (progress) bar.dataset.progress = progress; else delete bar.dataset.progress;

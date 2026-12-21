@@ -170,28 +170,29 @@
   /* EVERY MARK OF A KIND, each made by the bar.js function the board
      makes it with, one line to each kind, a mark that is only an icon
      paired with its words:
-     - alerts, the mark at the destination row's end: the alert and its
-       count, red for a mistake, amber for a problem and quiet for a need
-       further off; what a trip that is back still asks, its money in amber
-       and then its invoice alone; and a cancelled trip's;
-     - tags, after the destination's name and at the times row's end: the
-       way a leg goes, one way, a split's drop-off and its pickup; which leg
-       it is, alone and with its way; and Updates', with no update and with
-       the newest one's age. */
+     - alerts, the destination row's end: Updates' mark with no update and
+       with the newest one's age, then with its dot, red for a mistake and
+       yellow for a problem or another need; a trip back
+       with nothing paid; and a cancelled trip's tag;
+     - tags, after the destination's name and at its row's end: the way a
+       leg goes, one way, a split's drop-off and its pickup; which leg it
+       is, alone and with its way; and a trip back's billing. */
   const MARKS = {
-    alerts: () => [
-      [[Bar.alertMark('error', 'A vehicle that does not fit · Driver missing', 2), 'Mistake'],
-        [Bar.alertMark('warning', 'A driver said no', 1), 'Problem'],
-        [Bar.alertMark('quiet', 'Itinerary missing · Trip contact missing', 2), 'Further off']],
-      [[Bar.closeMarks({ asks: ['invoice', 'balance'] }), 'Money and invoice'], [Bar.closeMarks({ asks: ['invoice'] }), 'Invoice']],
-      [[Bar.cancelledTag(), 'Cancelled']],
-    ],
+    alerts: () => {
+      const latest = { kind: 'note', actor_name: 'Dana', body: 'Pickup moved to the gym doors', created_at: new Date(Date.now() - 3 * 3600e3).toISOString() };
+      return [
+        [[Bar.chatTag(null), 'No updates'], [Bar.chatTag(latest), 'Newest update\'s age']],
+        [[Bar.chatTag(latest, { tone: 'error', words: 'A vehicle that does not fit · Driver missing', count: 2 }), 'Mistake'],
+          [Bar.chatTag(latest, { tone: 'warning', words: 'A driver said no', count: 1 }), 'Problem'],
+          [Bar.chatTag(latest, { tone: 'warning', name: 'Other needs', words: 'Itinerary missing · PO, deposit or payment pending', count: 2 }), 'Other needs']],
+        [[Bar.chatTag(latest, Bar.closeAlert({ asks: ['covered'] })), 'Back, nothing paid'], [Bar.cancelledTag(), 'Cancelled']],
+      ];
+    },
     tags: () => [
       [[Bar.tagsEl({ kind: 'one way', number: 1, legs: 1 }), 'One way'], [Bar.tagsEl({ kind: 'drop-off', number: 1, legs: 2, split: true }), 'Drop-off'],
         [Bar.tagsEl({ kind: 'pickup', number: 2, legs: 2, split: true }), 'Pickup']],
       [[Bar.tagsEl({ kind: null, number: 2, legs: 3 }), 'Which leg'], [Bar.tagsEl({ kind: 'one way', number: 2, legs: 3 }), 'Which leg and its way']],
-      [[Bar.chatTag(null), 'No updates'], [Bar.chatTag({ kind: 'note', actor_name: 'Dana', body: 'Pickup moved to the gym doors',
-        created_at: new Date(Date.now() - 3 * 3600e3).toISOString() }), 'Newest update\'s age']],
+      [[Bar.billedTag({ invoice_number: '4107' }, { paid: false }), 'Back, invoiced'], [Bar.billedTag({}, { paid: true }), 'Back, paid or on a PO']],
     ],
   };
   /* Lines of marks laid on a bar in place of its own, each named in its
@@ -255,11 +256,11 @@
   function tipOf(sample, board, data) {
     const bar = board.querySelector('.scheduler-bar');
     const { trip } = drawnBars.get(bar).spec;
-    const { kind, section = '' } = sample.tip;
+    const { kind } = sample.tip;
     const said = tipBoard(sample, data);
     if (kind === 'card' || kind === 'route') {
       const frame = el('div', `${Tips.CONTAINER} scheduler-components__tip`);
-      const tip = kind === 'card' ? Tips.card(trip, bar, section, said) : Tips.route(trip, bar, said);
+      const tip = kind === 'card' ? Tips.card(trip, bar, said) : Tips.route(trip, bar, said);
       frame.appendChild(Tips.surface(tip));
       return frame;
     }
@@ -271,14 +272,24 @@
     return frame;
   }
 
-  /* A bus's tile as the board draws it, its number and alert on line 1,
-     bus-head.js's readings and its kit. */
+  /* A bus's tile as the board draws it, its drawing and number on line 1,
+     the drawing wearing its dot while the kit has a mark, then bus-head.js's
+     readings and its kit. */
   function tileOf(head, bus, live) {
     const top = el('div', 'scheduler-row-head__top');
     // A button, as the board's number is the button of its tip.
-    const num = el('button', 'scheduler-row-head__num', bus.number);
+    const num = el('button', 'scheduler-row-head__num');
     num.type = 'button';
-    top.append(num, BusHead.alertEl());
+    /* A vehicle of a later type than the coach wears its type's drawing in
+       its number's place, as data.js draws it. */
+    const typeIcon = Vehicles.iconOf(bus.type);
+    if (typeIcon && typeIcon !== Vehicles.ICONS.coach.href) num.append(BusHead.iconEl(typeIcon, Vehicles.dotOf(bus.type)));
+    else {
+      const icon = BusHead.iconEl('#r-coach--side--filled', '#r-coach--side--filled--dot');
+      icon.classList.add('scheduler-row-head__num-icon');
+      num.append(icon, String(bus.number));
+    }
+    top.append(num);
     head.appendChild(top);
     head.dataset.busId = bus.id;
     head.title = [bus.number, `${bus.capacity} pax`, bus.type].join(' · ');

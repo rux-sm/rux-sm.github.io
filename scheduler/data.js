@@ -1332,6 +1332,7 @@
       said.dataset.oos = '';
       head.querySelector('.scheduler-tip')?.appendChild(said);
     } else if (kit && !kit.childElementCount) kit.remove();
+    BusHead.markIcon(head);
   }
   // The striped span of one out-of-service window where `place` clips it.
   function oosEl(w, place) {
@@ -1475,9 +1476,9 @@
            its type's drawing in its number's place, so it never reads as one
            more coach; its number is in the label, the title and the tip. */
         const typeIcon = r.type !== firstType ? window.SchedulerVehicles?.iconOf(r.bus.type) : null;
-        if (typeIcon) trigger.appendChild(svgUse(typeIcon, '16', '0 0 32 32'));
+        if (typeIcon) trigger.appendChild(BusHead.iconEl(typeIcon, window.SchedulerVehicles.dotOf(r.bus.type)));
         else {
-          const mark = svgUse('#r-coach--side--filled', '16', '0 0 32 32');
+          const mark = BusHead.iconEl('#r-coach--side--filled', '#r-coach--side--filled--dot');
           mark.classList.add('scheduler-row-head__num-icon');
           trigger.append(mark, String(r.bus.number));
         }
@@ -1488,7 +1489,7 @@
         // The caret is the popover's own last child, where Carbon draws it.
         pop.append(content, el('span', 'rux--popover-caret'));
         tip.append(trigger, pop);
-        top.append(tip, BusHead.alertEl());
+        top.append(tip);
       } else {
         // The Cancelled row's tile is empty: the band over the row names it.
         if (!r.cancelled) top.append(r.partner ? window.SchedulerLegFacts.partnerHeadEl(r.partner.name) : el('div', 'scheduler-row-head__num', `No\n${vehicleNoun(1)}`));
@@ -13449,8 +13450,7 @@
   /* THE FLOATING CARD OPENS WHEN ASKED. A click on a bar only selects it,
      since a click is also how a trip is double-clicked open or dragged, and
      Space carries it. The card opens from an icon on the bar marked
-     `data-card-opener`, its alert tag, its update line's chat mark or a
-     driver's mark, and the same press or Escape puts it away, as selecting
+     `data-card-opener`, its Updates mark or a driver's mark, and the same press or Escape puts it away, as selecting
      another trip does. It never stands beside the
      trip's own editor, and opening the editor forgets it was asked for. */
   let cardOpenFor = null;
@@ -13473,12 +13473,9 @@
   let cardTrigger = null;
   function cardOrigin(bar) {
     if (cardTrigger?.isConnected && (cardTrigger === bar || cardTrigger.closest('.scheduler-bar') === bar)) return cardTrigger;
-    // The bar drawn again: the mark of the same kind.
-    const selector = cardTrigger?.matches('.scheduler-bar__alert') ? '.scheduler-bar__alert'
-      : cardTrigger?.matches('.scheduler-bar__close') ? '.scheduler-bar__close'
-      : cardTrigger?.matches('.scheduler-bar__chat') ? '.scheduler-bar__chat' : null;
-    // The one drawn, since a bar holds each mark once.
-    return (selector && [...bar.querySelectorAll(selector)].find(m => m.checkVisibility())) || bar;
+    // The bar drawn again: its Updates mark, the one drawn, since a bar holds it once.
+    const opened = cardTrigger?.matches('.scheduler-bar__chat');
+    return (opened && [...bar.querySelectorAll('.scheduler-bar__chat')].find(m => m.checkVisibility())) || bar;
   }
   // Every way in names its part; putting the card away names none.
   function askCard(bar, open, section = '') {
@@ -19522,7 +19519,7 @@
     const tipped = carded && !docked;
     barShortcuts.className = tipped ? Tips.CONTAINER : 'scheduler-bar-shortcuts';
     const tip = !tipped ? null : cardSection.startsWith('route:') ? Tips.route(trip, bar, board)
-      : Tips.card(trip, bar, cardSection, board);
+      : Tips.card(trip, bar, board);
     barShortcuts.replaceChildren(...(!carded ? [] : tipped ? [Tips.surface(tip)] : Sheet.draw(trip, bar, board)));
     if (scrolled) barShortcuts.querySelector('.scheduler-sheet__rest')?.scrollTo(0, scrolled);
     barShortcuts.toggleAttribute('data-card', carded);
@@ -23052,9 +23049,11 @@
     for (const bar of gridEl.querySelectorAll('.scheduler-track > .scheduler-bar')) {
       const start = +bar.dataset.start, end = start + +bar.dataset.span;
       if (end <= from || start >= from + 7) continue;
-      const alert = bar.querySelector(':scope > .scheduler-bar__dest .scheduler-bar__alert');
-      if (!alert || alert.classList.contains('scheduler-bar__alert--quiet')) continue;
-      const tone = alert.classList.contains('scheduler-bar__alert--error') ? 2 : 1;
+      // A trip that is back marks no day: what it still asks is close-out's, not the week's.
+      if (bar.classList.contains('scheduler-bar--back')) continue;
+      const said = bar.querySelector(':scope > .scheduler-bar__dest .scheduler-bar__chat')?.dataset.tone;
+      if (said !== 'error' && said !== 'warning') continue;
+      const tone = said === 'error' ? 2 : 1;
       for (let d = Math.max(start, from); d < Math.min(end, from + 7); d++) marks[d - from] = Math.max(marks[d - from], tone);
     }
     const today = iso(new Date());

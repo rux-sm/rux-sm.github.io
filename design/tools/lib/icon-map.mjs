@@ -82,10 +82,13 @@ export const ICONS = {
   'book': { material: 'menu_book', rux: null },  // A game's manual, an open book.
   'building': { material: 'apartment', rux: null },
   'bus': { material: 'directions_bus', rux: null },
+  'bus--dot': { material: null, rux: 'bus--dot' },  // A bus type with something wrong: Carbon's bus, its corner cut round the alert's dot.
   'bus--alert': { material: 'bus_alert', rux: 'bus--alert' },  // A bus with something wrong, its warning on the bus itself; Carbon has no drawing of it.
   'calculator': { material: 'calculate', rux: null },
   'car': { material: 'directions_car', rux: null },
+  'car--dot': { material: null, rux: 'car--dot' },  // A car type with something wrong, drawn the same way.
   'car--front': { material: 'car_repair-fill', rux: null },  // An engine reporting a fault: the car under a wrench.
+  'car--front--dot': { material: null, rux: 'car--front--dot' },  // An SUV type with something wrong, drawn the same way.
   'calendar': { material: 'calendar_month', rux: null },
   'caret--down': { material: 'arrow_drop_down', rux: null },
   'caret--left': { material: 'arrow_left', rux: null },
@@ -93,6 +96,8 @@ export const ICONS = {
   'caret--up': { material: 'arrow_drop_up', rux: null },
   'caution': { material: 'warning', rux: null },
   'chat': { material: 'chat', rux: null },
+  'chat--plain': { material: 'chat_bubble', rux: 'chat--plain' },  // A trip's updates on its bar: Carbon's bubble with no lines, so its alert version differs by its dot alone.
+  'chat--dot': { material: 'mark_chat_unread', rux: 'chat--dot' },  // A trip's updates with something wrong: the bubble, its corner cut round a dot that takes the alert's colour.
   'checkmark': { material: 'check', rux: null },
   'checkmark--filled': { material: 'check_circle-fill', rux: null },
   'checkmark--outline': { material: 'check_circle', rux: null },
@@ -110,6 +115,7 @@ export const ICONS = {
   'close--filled': { material: 'cancel-fill', rux: null },
   'coach--side': { material: null, rux: 'coach--side' },  // A charter coach from the side; Carbon and Material's sharp set draw a bus from the front.
   'coach--side--filled': { material: null, rux: 'coach--side--filled' },  // Its filled twin.
+  'coach--side--filled--dot': { material: null, rux: 'coach--side--filled--dot' },  // A coach with something wrong, its corner cut round the alert's dot.
   'collaborate': { material: 'partner_exchange', rux: null },  // A company that covers a bus with its own coach and driver: two people, and the exchange between them.
   'color-palette': { material: 'palette', rux: null },
   'copy': { material: 'content_copy', rux: null },
@@ -118,6 +124,7 @@ export const ICONS = {
   'currency': { material: 'paid', rux: null },  // A dollar inside a ring, in both families; `currency--dollar` is the bare sign.
   'currency--dollar': { material: 'attach_money', rux: null },
   'delivery-truck': { material: 'local_shipping', rux: null },
+  'delivery-truck--dot': { material: null, rux: 'delivery-truck--dot' },  // A truck type with something wrong, drawn the same way.
   'diamond-fill': { material: 'diamond-fill', rux: null },  // Material draws the diamond; `square` is low-severity's.
   'document--tasks': { material: 'assignment', rux: null },
   'document': { material: 'description', rux: null },
@@ -192,6 +199,8 @@ export const ICONS = {
   'search': { material: 'search', rux: null },
   'select--window': { material: 'select', rux: null },  // A dashed box in both families: the box that selects part of a drawing.
   'shuttle': { material: 'airport_shuttle', rux: null },
+  'shuttle--filled': { material: 'airport_shuttle-fill', rux: 'shuttle--filled' },  // A van or shuttle type, solid below its windows to match the coach.
+  'shuttle--filled--dot': { material: null, rux: 'shuttle--filled--dot' },  // Its twin with something wrong, drawn the same way as the coach's.
   'settings': { material: 'settings', rux: null },
   'steering-wheel': { material: null, rux: 'steering-wheel' },  // The wheel alone, for whoever is driving; Carbon's driver-analysis puts a second mark on it.
   'star': { material: 'star', rux: null },
@@ -200,6 +209,7 @@ export const ICONS = {
   'text--fill': { material: 'format_color_fill', rux: null },  // A tipped paint bucket over a bar, in both families: the tool that fills an area.
   'time': { material: 'schedule', rux: null },
   'tram': { material: 'tram', rux: null },  // A trolley, as a vehicle type draws it.
+  'tram--dot': { material: null, rux: 'tram--dot' },  // A trolley type with something wrong, drawn the same way.
   'trash-can': { material: 'delete', rux: null },
   'undefined--filled': { material: 'quiz-fill', rux: null },  // `help` is taken by unknown--filled.
   'task--user': { material: 'assignment_ind', rux: null },  // The person on duty, with their task clipboard.
@@ -208,17 +218,20 @@ export const ICONS = {
   'unknown--filled': { material: 'help-fill', rux: null },
   'upload': { material: 'upload', rux: null },
   'user': { material: 'person', rux: null },
+  'user--dot': { material: null, rux: 'user--dot' },  // A part-time driver with something wrong, the outline person drawn the same way.
   'user--filled': { material: 'person-fill', rux: null },
+  'user--filled--dot': { material: null, rux: 'user--filled--dot' },  // A full-time driver with something wrong: the person moved left of the alert's dot.
   'duty--driving': { material: null, rux: 'duty--driving' },  // Samsara's driving: a solid square with D cut out.
   'duty--on': { material: null, rux: 'duty--on' },  // Samsara's on duty, not driving: a solid square with ON cut out.
   'duty--sleeper': { material: null, rux: 'duty--sleeper' },  // Samsara's sleeper berth: a solid square with SB cut out.
   'duty--off': { material: null, rux: 'duty--off' },  // Samsara's off duty: a solid square with OFF cut out.
   'duty--yard': { material: null, rux: 'duty--yard' },  // Samsara's yard move, on duty off the road: a solid square with YM cut out.
   'duty--personal': { material: null, rux: 'duty--personal' },  // Samsara's personal conveyance, off duty at the wheel: a solid square with PC cut out.
-  'duty--none': { material: null, rux: 'duty--none' },  // A driver Samsara has no duty status for: a solid square with Carbon's help question mark cut out.
+  'duty--none': { material: null, rux: 'duty--none' },  // A driver Samsara has no duty status for, or does not have: a solid square with Carbon's help question mark cut out.
   'user--avatar': { material: 'account_circle', rux: null },
   'user--multiple': { material: 'groups', rux: null },
   'van': { material: null, rux: null },  // A passenger van, as a vehicle type draws it; Material's van is the shuttle's.
+  'van--dot': { material: null, rux: 'van--dot' },  // A van type with something wrong, drawn the same way.
   'view': { material: 'visibility', rux: null },
   'view--off': { material: 'visibility_off', rux: null },
   'volume--mute': { material: 'volume_off', rux: null },

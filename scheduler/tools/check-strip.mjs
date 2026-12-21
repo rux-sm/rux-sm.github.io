@@ -21,6 +21,18 @@ import { CHROMES, openHeadless, within } from './lib/headless.mjs';
 
 const ROOT = resolve(fileURLToPath(import.meta.url), '..', '..', '..');
 
+/* The page's clock, which stands still at the check's start: a label the
+   clock writes, such as Not out 5h03m, then reads the same in the scrolled
+   draw and in the whole draw after the reload, which run seconds apart. */
+const NOW = Date.now();
+const pinClock = at => `(() => {
+  const Real = Date;
+  globalThis.Date = class extends Real {
+    constructor(...a) { if (a.length) super(...a); else super(${at}); }
+    static now() { return ${at}; }
+  };
+})();`;
+
 const ok = (name, words) => console.log(`   ok   ${name.padEnd(7)} ${words}`);
 const fail = (name, words) => { console.log(`  FAIL  ${name.padEnd(7)} ${words}`); process.exitCode = 1; };
 
@@ -35,7 +47,7 @@ function invented() {
   const rand = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
   const pick = list => list[Math.floor(rand() * list.length)];
   const iso = d => d.toISOString().slice(0, 10);
-  const day = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
+  const day = n => { const d = new Date(NOW); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
   const buses = Array.from({ length: 12 }, (_, i) => ({
     id: `b-${i + 1}`, number: String(100 + i * 7), capacity: i % 3 ? 56 : 52, type: i % 4 === 3 ? 'minibus' : 'coach', status: 'active',
     sort_order: i, ada_lift: i % 2 === 0, sleeper: i % 5 === 0, equipment: null, year: 2018 + (i % 6), make: 'Make', model: 'Model', color: 'White', vin: null, inspection_exp: null,
@@ -76,7 +88,7 @@ function invented() {
   /* What samsara-now says of each bus, in turn moving, idling on a low tank,
      off on a critical tank with a low DEF, and with no signal, so every
      head draws its readings in each of their shapes. */
-  const ago = min => new Date(Date.now() - min * 60e3).toISOString();
+  const ago = min => new Date(NOW - min * 60e3).toISOString();
   const states = [
     { engine: 'on', mph: 52, fuel: 68, def: 80 },
     { engine: 'idle', mph: 0, fuel: 22, def: 80 },
@@ -255,6 +267,7 @@ async function main() {
     // The stand-in shows the page at once, so the browser's wheel can reach the board.
     headless = await openHeadless({ root: ROOT, chrome, name: 'check-strip', data: invented() });
     const { port, page } = headless;
+    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: pinClock(NOW) });
     const errors = [];
     page.on('Runtime.exceptionThrown', p => errors.push(p.exceptionDetails?.exception?.description?.split('\n')[0] ?? p.exceptionDetails?.text));
     page.on('Runtime.consoleAPICalled', p => { if (p.type === 'error') errors.push(p.args.map(a => a.value ?? a.description).join(' ').slice(0, 160)); });

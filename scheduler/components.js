@@ -97,7 +97,8 @@
     for (const c of spec.state?.classes ?? []) bar.classList.add(c);
     if (spec.live) {
       const { bus, look, drivers } = spec.live;
-      RoadBar.draw(bar, bus, { next: look.next, said: Live.saidOf(look), driverOf: id => drivers.find(d => d.driver_id === id) ?? null });
+      // A sample out is seen out, its bus away from the yard, unless it says otherwise.
+      RoadBar.draw(bar, bus, { next: look.next, said: Live.saidOf(look), driverOf: id => drivers.find(d => d.driver_id === id) ?? null, seen: spec.live.seen ?? true });
     }
     if (spec.marks === 'seats') seatsOn(bar, Bar.stageOf(b.trip, b.leg));
     if (MARKS[spec.marks]) linesOn(bar, MARKS[spec.marks]());

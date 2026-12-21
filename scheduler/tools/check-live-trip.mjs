@@ -11,7 +11,7 @@ const context = { window, Intl, Date, Math, Number, String, Map, Set, Array, JSO
 for (const file of ['past-midnight.js', 'road.js', 'live-trip.js']) {
   runInNewContext(readFileSync(new URL(`../${file}`, import.meta.url), 'utf8'), context);
 }
-const { warningsOf, phaseOf, watching } = window.SchedulerLiveTrip;
+const { warningsOf, phaseOf, watching, clock: clockOf } = window.SchedulerLiveTrip;
 const Road = window.SchedulerRoad;
 const { MARGIN } = Road;
 
@@ -118,6 +118,10 @@ expect('a co-driver\'s hours count with the driver\'s',
   kinds(look({ bus: bus({ drivers: [driver('d1', 'Rosa Peña', { left_ms: HOUR + 10 * MIN }), driver('d2', 'Ben Ochoa', { wheel: false, left_ms: 5 * HOUR })] }),
     next: toAlamo, drives: [{}, { min: 270 }, { min: 300 }], now: at('14:45') })), []);
 expect('no driver at the wheel says nothing', kinds(look({ bus: bus({ drivers: [driver('d1', 'Rosa Peña', { wheel: false, left_ms: 0 })] }), next: toAlamo })), []);
+expect('a crew resting short of the drive home says when its eight hours end, with nobody at the wheel too',
+  (look => warningsOf(look).find(w => w.kind === 'shortOnHours')?.detail)(look({
+    bus: bus({ engine: 'off', drivers: [driver('d1', 'Rosa Peña', { wheel: false, duty: 'off', left_ms: HOUR, rest_since: new Date(at('13:00')).toISOString() })] }),
+    next: toAlamo, drives: [{}, { min: 270 }, { min: 300 }], now: at('14:45') })), `Can leave ${clockOf(at('21:00'))}`);
 
 console.log('\n  Stop lamp');
 expect('the red stop lamp warns, its first code the words and every code in the sentence',
@@ -133,9 +137,9 @@ expect('the worst comes first',
 expect('on the way to a stop', phaseOf(look({ next: ahead({ arrival: at('14:55') }) })), { title: 'To Lakeview High School', detail: '~9:55a' });
 expect('at a stop', phaseOf(look({ next: ahead({ at: true, where: { reached: 0, at: true, next: 1 } }) })), { title: 'At Lakeview High School', detail: '' });
 expect('on the way back', phaseOf(look({ next: ahead({ stop: stops[2], where: { reached: 1, at: false, next: 2 } }) })), { title: 'To the yard', detail: '' });
-expect('a bar counts as out from ten minutes before yard-out, engine or not',
-  [watching(bus({ engine: 'off' }), [yardOut - MARGIN, at('23:59') + MARGIN], at('14:25')),
-    watching(bus({ engine: 'off' }), [yardOut - MARGIN, at('23:59') + MARGIN], at('14:15')),
+expect('a bar counts as out from thirty minutes before yard-out, engine or not, so its seats say who is ready',
+  [watching(bus({ engine: 'off' }), [yardOut - MARGIN, at('23:59') + MARGIN], at('14:05')),
+    watching(bus({ engine: 'off' }), [yardOut - MARGIN, at('23:59') + MARGIN], at('13:55')),
     watching(null, [yardOut - MARGIN, at('23:59') + MARGIN], at('14:25'))], [true, false, false]);
 
 console.log(failed ? `\n  ${failed} fault(s) in live trip` : '\n  live trip: every case passed');

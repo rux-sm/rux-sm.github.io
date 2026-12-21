@@ -367,6 +367,11 @@
                 <input id="scheduler-doc-file" type="file" class="rux--file-input rux--visually-hidden" tabindex="-1" accept="application/pdf,image/jpeg,image/png">
               </div>
               <div class="rux--file-container rux--file-container--drop" id="scheduler-doc-file-list"></div>
+              <!-- Read: shown under one file of a kind Claude reads, for someone
+                   with a key; nothing is read until it is pressed. -->
+              <div class="scheduler-documents-read" id="scheduler-doc-read-box" hidden>
+                <button type="button" class="rux--btn rux--btn--tertiary" id="scheduler-doc-read">Read</button>
+              </div>
               <p class="rux--type-label-01 scheduler-documents-error" role="alert" id="scheduler-doc-file-error" hidden></p>
             </div>
           </fieldset>

@@ -20,6 +20,10 @@ payment is typed twice.
   QuickBooks. The scheduler is connected only to Intuit's practice company,
   so nothing here reaches the office's books until the real Online company
   is connected.
+- **The Online company already holds the office's customers:** its Customer
+  Contact List has 1,222, 1,099 of them with a bill address, and 186 of the
+  Scheduler's 223 customers carry a `qb_name` that spells one exactly. It is
+  the list the QuickBooks page keeps in `quickbooks-customers-v1`.
 - **The Online company is past Intuit's window for bringing a Desktop file
   in,** which is 90 days from sign-up, or 180 when an accountant does it, so
   the move needs one of the routes in Questions.
@@ -27,7 +31,7 @@ payment is typed twice.
   including invoice creation and payment readback, so the first real invoice
   waits until Online is the office's QuickBooks.
 - **What the office types twice today is four things:** the estimate, pasted
-  from the Billing tab's Copy for QuickBooks and marked on the bar menu; the
+  from the Estimate menu's Copy for QuickBooks on the Billing tab; the
   invoice, typed into QuickBooks and then its number, amount and day on the
   Billing tab; the payment, on the Billing tab and in QuickBooks; and a new
   customer's name in both.
@@ -68,10 +72,11 @@ payment is typed twice.
   and secret are the same for every company, so they are function secrets
   set in the dashboard.
 - **The function builds the invoice with the pages' own rules,**
-  `scheduler/quickbooks/rules.ts`, joined from `past-midnight.js`,
-  `quote-text.js`, `trip-shape.js` and `saved-quote.js` by a build tool, as
-  the connector's `rules.ts` is, so the quote's words have one copy;
-  `billing.js` joins them when payments are read back.
+  `scheduler/quickbooks/rules.ts`, joined from `billing.js`,
+  `past-midnight.js`, `quote-text.js`, `trip-shape.js`, `saved-quote.js` and
+  `file-names.js` by `scheduler/tools/build-connector-rules.mjs`, as the
+  connector's `rules.ts` is, so the quote's words and the money's rules have
+  one copy.
 - **A practice connection writes only when `QUICKBOOKS_PRACTICE_SYNC=true`.**
   The switch is off by default; when enabled for sandbox testing, invoice and
   payment readback is saved on the matched trip, while Intuit's practice keys
@@ -96,7 +101,8 @@ payment is typed twice.
   QuickBooks tile,** each part a switch with the usual answer on: make
   invoices, read payments back, and link customers. A part switched off is
   done by hand, as with no QuickBooks at all. The item for each kind of
-  quote line and the PO field are chosen there already.
+  quote line, the PO field and the booking contact's field are chosen there
+  already.
 - **A QuickBooks company belongs to one Scheduler company, and a Scheduler
   company connects at most one.** `quickbooks_connections` takes
   `company_id`, unique, with `realm_id` unique as it is, so two Scheduler
@@ -139,9 +145,10 @@ payment is typed twice.
 - **Which QuickBooks item each kind of quote line uses is a setting,**
   chosen on the Settings page from the company's own QuickBooks items and
   kept in a `settings` row, because another company's items have other
-  names. An item not chosen is found by the office's name for it: Bus
-  Rental, Addt'l Driver, Deductions, Hotel and Credit Card Fee. A trip with
-  an Other line is held back, as it is now, because it names no item.
+  names. An item never chosen is found by the office's name for it: Bus
+  Rental, Addt'l Driver, Deductions, Hotel and Credit Card Fee; one set to
+  None chosen holds back a trip with that kind of line. A trip with an Other
+  line is held back, as it is now, because it names no item.
 
 ### The invoice
 
@@ -186,16 +193,19 @@ payment is typed twice.
 - **One invoice for one trip.** An invoice the office makes in QuickBooks for
   several trips of one customer is matched to each on the QuickBooks page,
   so `qb_id` may repeat across trips.
-- **The trip editor's Billing tab is one page of sections in work order.**
-  The signed quote PDF ends Sent and signed, PO PDFs end Purchase orders, and
-  the current QuickBooks invoice, its PDF and its payments stand together;
-  Files remains the document library.
+- **The trip editor's Billing tab is one page of sections in work order:**
+  Estimate, with its Sent and Signed steps under its lines, Purchase orders,
+  Invoice and Payments, then what is filled in once the trip is back. A
+  section's papers open from the document icon on its heading, the Invoice's
+  being the QuickBooks customer invoice and any saved PDF; Files remains the
+  document library.
 - **Legacy manual invoices stay available until an Online invoice is linked.**
   Their typed number, amount and date and uploaded PDFs remain visible; fields
   can be edited while the trip has no QuickBooks invoice. Linking an Online
   invoice makes its customer form the active read-only view and locks the old
-  fields, while keeping the earlier PDFs available. A trip with no invoice
-  offers Enter invoice number beside Create invoice in QuickBooks.
+  fields, while keeping the earlier PDFs available. A trip with no active
+  QuickBooks invoice offers Invoice in QuickBooks beside Manually enter
+  invoice.
 - **The customer invoice form reads current QuickBooks data and is read-only.**
   The Scheduler creates a missing QuickBooks invoice; all invoice and payment
   changes after that happen in QuickBooks. Reopening the form reflects current
@@ -267,8 +277,7 @@ payment is typed twice.
 - Should QuickBooks still get an estimate for each quote? Recommended: no,
   because the customer signs the scheduler's printed quote and an estimate
   changes nothing in the books. If yes, the scheduler makes it from the same
-  lines, numbered with the trip's own number as the office types it now, and
-  the bar menu's mark goes.
+  lines, numbered with the trip's own number as the office types it now.
 - Does the invoice go to the customer from QuickBooks' own email, or from
   Missive as now? Recommended: Missive, with the PDF the scheduler filed, so
   the customer's thread stays in one place.
@@ -292,13 +301,14 @@ payment is typed twice.
       a `settings` row and read by the board and the function alike.
 - [ ] Let only a company's admin connect and disconnect, and add the Intuit
       app's disconnect address to the function.
+- [ ] Say on the Billing tab when the QuickBooks invoice's total and the
+      trip's quoted price differ, as the uploaded invoice's reading does.
 - [ ] The office moves its books to Online by the route chosen: a backup,
       then Desktop's Export to QuickBooks Online or the two lists brought in,
       then the invoice form set up again with its custom fields, the PO
       number's among them.
 - [ ] Write the Scheduler's own privacy and terms pages, as rux's, the
-      app's maker, and publish them at ruxio.net once
-      [site-address.md](site-address.md) has moved the site there.
+      app's maker, and publish them at ruxio.net.
 - [ ] Fill in the Intuit app's profile as rux's and its production details
       at ruxio.net, and draft the answers to Intuit's questionnaire for the
       real keys, which rux sends.

@@ -18,9 +18,15 @@
      saving(assignmentId)     true while a move to this bus is unanswered;
      itineraryOf(trip, key)   the itinerary the leg's drivers are handed;
      staffedUntil             the ISO day the office staffs to, exclusive,
-                              where an empty seat stops being due.
+                              where an empty seat stops being due;
+     compact                  true on the compact board, whose bar stands
+                              every relief in its head;
+     roadOf(trip, key, id)    what the road says of the leg's bus while it is
+                              out, `{ passed, hours }`: the relief handover
+                              stops it has passed and Short on hours' words,
+                              or null.
    It hands back `{ bar, facts }`, `facts` being `{ needs, misfits,
-   overSeated, emptySeats, driverAlerts, tells, problems }`, which the
+   overSeated, emptySeats, driverAlerts, hours, tells, problems }`, which the
    trip's card reads.
 
    `alertsOf(trip, facts)` is every alert the trip's card lists, which the
@@ -225,7 +231,7 @@
      confirmed and paid for while part of its price has nothing behind it.
      So are a missing itinerary and a missing trip contact once the trip
      leaves within the office's `missing-alert-v1` days. */
-  const PROBLEM_SPOTS = new Set(['seats', 'driver', 'uncovered']);
+  const PROBLEM_SPOTS = new Set(['seats', 'driver', 'uncovered', 'hours']);
   const MISSING = new Set(['itinerary', 'contact']);
   const MISSING_DAYS = 14;
   let missingDays = MISSING_DAYS;
@@ -279,8 +285,8 @@
   const crewName = c => (c.who ? (c.who.short_name || c.who.name) : 'Unknown driver');
   // The name under a seat's role: who is in it, or that it is still to fill.
   const isRelief = c => c.role === 'relief-start' || c.role === 'relief-end';
-  // An empty relief seat on a trip under way is done with, so it says so; any other empty seat asks to be filled.
-  const seatName = (c, stage = null) => (!c.needed ? crewName(c) : stage && isRelief(c) ? 'No relief' : 'Assign driver');
+  // An empty relief seat on a trip under way is done with, so it says so; any other empty seat asks to be filled, a relief's by a relief.
+  const seatName = (c, stage = null) => (c.needed ? (isRelief(c) ? (stage ? 'No relief' : 'Assign relief') : 'Assign driver') : crewName(c));
 
   // When a status was set, as "Sep 12, 3:40 PM" on this computer's clock.
   const setAt = at => {
@@ -328,8 +334,9 @@
      relief's name is in the bar's amber, and the swap arrows, in the bar's
      ink, stand between them and the driver they hand over with, in the order they
      drive; a co-driver is joined by "&". A seat to fill is a bare plus
-     before its name, which reads Assign driver, both placeholders, and an
-     empty relief seat on a trip under way reads No relief. The alert's dot
+     before its name, which reads Assign driver, or Assign relief on a
+     relief's seat, both placeholders, and an empty relief seat on a trip
+     under way reads No relief. The alert's dot
      says how urgent an empty seat is; the seat's role is in its name and
      the crew tip. */
   const EMPTY_SEAT = { href: '#i-add', box: '0 0 32 32', indicator: null, badge: 'outline' };
@@ -529,6 +536,8 @@
     if (days != null && days <= missingDays) for (const a of list) if (MISSING.has(a.spot)) a.due = true;
     if (facts?.overSeated) list.push({ row: 'scheduler-card__warn', go: 'fleet', spot: 'seats', words: `More passengers than seats: ${facts.overSeated}` });
     for (const words of facts?.driverAlerts ?? []) list.push({ row: 'scheduler-card__warn', go: 'contacts', spot: 'driver', words });
+    // A crew out on the road who cannot drive the bus to its next rest, and when they can leave.
+    if (facts?.hours) list.push({ row: 'scheduler-card__warn', go: 'contacts', spot: 'hours', words: `Short on hours: ${facts.hours}` });
     for (const n of facts?.needs ?? []) {
       if (n.done || n.short) continue;
       list.push({ row: 'scheduler-card__warn', go: n.id === 'hos' ? 'forms' : 'billing', spot: n.id, words: TODO_WORDS[n.id] ?? n.label });
@@ -613,8 +622,12 @@
        Contact list puts right. */
     const tells = [];
     const crew = placeholder || !assign ? [] : crewOf(trip, assign, driversById, statuses);
+    /* What the road says of this bus while it is out: an empty relief at
+       start whose handover stop the bus has passed asks for nobody now. */
+    const road = placeholder || !assign ? null : board.roadOf?.(trip, leg.key ?? leg.leg, assign.id) ?? null;
+    const stretchDone = c => c.role === 'relief-start' && c.swapStop != null && !!road?.passed.includes(String(c.swapStop));
     // Each seat still empty once the leg is due, named as the seat is: Driver missing, Relief end missing.
-    const emptySeats = staffingDue(leg) ? crew.filter(c => c.needed).map(c => `${c.label} missing`) : [];
+    const emptySeats = staffingDue(leg) ? crew.filter(c => c.needed && !stretchDone(c)).map(c => `${c.label} missing`) : [];
     // The same seats on a leg further off than that, among the trip's other needs.
     const openSeats = !staffingDue(leg) && leg.from > iso(new Date()) ? crew.filter(c => c.needed).map(c => `${c.label} missing`) : [];
     const partnerUnconfirmed = !placeholder && isCovered(assign) && !assign.partner_confirmed && staffingDue(leg)
@@ -630,7 +643,7 @@
       return [`Tell ${name}: ${lines.join('; ')}`];
     });
     // `tells` names the drivers to be told, for the bell on the bar menu's Call or text.
-    const facts = { leg: leg.key, needs, misfits, apart, overSeated, emptySeats, openSeats, partnerUnconfirmed, driverAlerts, tells };
+    const facts = { leg: leg.key, needs, misfits, apart, overSeated, emptySeats, openSeats, partnerUnconfirmed, driverAlerts, hours: road?.hours ?? null, tells };
 
     // One structured list feeds the bar's alert and the tip's Alerts group.
     facts.problems = placeholder || trip.cancelled_at ? [] : problemsOf(trip, facts);
@@ -799,30 +812,25 @@
     /* Every seat is a button on a board that asks for them, `seatButtons`,
        a trip out on the road too, and not on a cancelled trip or one back. */
     const press = !!board.seatButtons && !cancelled && !bar.classList.contains('scheduler-bar--back');
-    // A relief at start drives first, so the seats stand in the order they drive; an empty seat waits after the driver.
-    const first = c => c.role === 'relief-start' && !c.needed;
-    const shown = [...crew.filter(first), ...crew.filter(c => !first(c))];
-    const seats = shown.map(c => crewEl(c, stage, press));
-    seats.forEach((s, i) => { if (i === 1) { const join = joinEl(shown[0], shown[1]); if (join) crewBox.appendChild(join); } crewBox.appendChild(s); });
+    /* A RELIEF STANDS ON THE DAY THEY DRIVE, a relief at start on the
+       leg's first day and a relief at end on its last, counted from the
+       bar's first day; the driver and co-driver stand in the head. standCrew
+       puts the seats on the line for the day the head stands on. A one-day
+       bar has one day, and the compact board's bar is one tone, so there
+       every seat is the head's. */
+    const spread = place.span > 1 && !board.compact;
+    const dayOf = c => {
+      if (!spread || !isRelief(c)) return null;
+      return (c.role === 'relief-end' ? dayNumber(leg.to) - dayNumber(leg.from) : 0) - (place.cut ?? 0);
+    };
+    const seats = crew.map(c => ({ c, el: crewEl(c, stage, press), day: dayOf(c) }));
     if (isCovered(assign)) crewBox.appendChild(partnerEl(assign, partner, stage));
     if (isSelfDrive(assign)) crewBox.appendChild(noteEl('#i-car', SELF_DRIVE_TEXT, 'Crew'));
     // Who drives this bar, for the driver grid to pick out.
     bar.dataset.drivers = crew.filter(c => c.driverId != null).map(c => c.driverId).join(' ');
-    /* THE DRIVERS ROW, the bar's footer: whoever drives it, across the whole
-       line. Two seats show; past them the rest are a count, "+1", so two
-       names read whole where three would each be cut, and crew-tip.js lists
-       every seat under the pointer. Where the seats are buttons the count is
-       one too, which drops a list of the seats it stands for. */
-    const more = crewBox.querySelectorAll(':scope > .scheduler-crew').length - 2;
-    if (more > 0) {
-      const count = el(press ? 'button' : 'span', 'scheduler-bar__more', `+${more}`);
-      if (press) {
-        menuOpener(count);
-        count.setAttribute('aria-label', `${more} more ${more === 1 ? 'seat' : 'seats'}`);
-      }
-      crewBox.appendChild(count);
-    }
     addRow(bar, 'scheduler-bar__drivers', crewBox);
+    crewLines.set(bar, { head: crewBox, seats, press, day: null });
+    standCrew(bar, 0);
 
     bar.setAttribute('aria-label', [
       trip.destination || 'No destination', trip.customer, kind,
@@ -847,7 +855,75 @@
   const cardSectionOf = () => 'updates';
   const opensSection = (showing, current, requested) => !showing || current !== requested;
 
+  /* THE DRIVERS ROW, the bar's footer, as `draw` hands it over: each bar's
+     head crew, its seats and whether they are buttons, and the day the head
+     stood on when they were last stood. */
+  const crewLines = new WeakMap();
+  // A day, an ISO date, as a whole number of days, so two are counted apart.
+  const dayNumber = s => { const [y, m, d] = String(s).split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+  // A relief at start drives first, so the seats stand in the order they drive, filled or empty.
+  const leads = c => c.role === 'relief-start';
+  /* `standCrew(bar, headDay)` stands a bar's seats for the day its head
+     stands on, counted from the bar's first, 0 as `draw` leaves it and
+     today while road-bar.js has the bus out. The driver and co-driver, and a
+     relief whose day it is, stand in the head in the order they drive. Two
+     show there; past them the rest are a count, "+1", so two names read
+     whole where three would each be cut, and crew-tip.js lists every seat
+     under the pointer. Where the seats are buttons the count is one too,
+     which drops a list of the seats it stands for. Every other relief
+     stands on their own day, after the swap arrows, one at start from the
+     day's start and one at end ending on the bar's end, as they get off
+     early and on late, and the line over them stays empty. A relief whose day is not drawn, on a bar cut at the
+     board's end, stands nowhere on it. Nothing moves with what part of the
+     bar is in view. */
+  function standCrew(bar, headDay = 0) {
+    const line = crewLines.get(bar);
+    if (!line || line.day === headDay) return;
+    line.day = headDay;
+    const { head, seats, press } = line;
+    const row = head.parentElement;
+    for (const n of line.stood ?? []) n.remove();
+    for (const s of seats) s.el.remove();
+    // The joins, the count and the day crews this stands, taken away when it stands them again.
+    const stood = line.stood = [];
+    const dayOf = s => s.day ?? headDay;
+    const own = seats.filter(s => dayOf(s) === headDay);
+    const shown = [...own.filter(s => leads(s.c)), ...own.filter(s => !leads(s.c))];
+    shown.forEach((s, i) => {
+      const join = i === 1 ? joinEl(shown[0].c, s.c) : null;
+      if (join) { join.hidden = shown[0].el.hidden || s.el.hidden; head.appendChild(join); stood.push(join); }
+      head.appendChild(s.el);
+    });
+    const more = shown.length - 2;
+    if (more > 0) {
+      const count = el(press ? 'button' : 'span', 'scheduler-bar__more', `+${more}`);
+      if (press) {
+        menuOpener(count);
+        count.setAttribute('aria-label', `${more} more ${more === 1 ? 'seat' : 'seats'}`);
+      }
+      head.appendChild(count);
+      stood.push(count);
+    }
+    const span = Number(bar.dataset.span) || 1;
+    const days = [...new Set(seats.map(dayOf))].filter(d => d !== headDay && d >= 0 && d < span).sort((a, b) => a - b);
+    for (const day of days) {
+      const box = el('span', 'scheduler-bar__crew scheduler-bar__crew--day');
+      // A relief at end gets on late, so they end on the bar's end; one at start starts on their day's start.
+      if (seats.some(x => dayOf(x) === day && x.c.role === 'relief-end')) box.classList.add('scheduler-bar__crew--end');
+      box.dataset.day = day;
+      box.style.setProperty('--scheduler-crew-day', day);
+      for (const s of seats.filter(x => dayOf(x) === day)) {
+        const join = joinEl(s.c, s.c);
+        join.hidden = s.el.hidden;
+        box.append(join, s.el);
+      }
+      // In the order they drive along the line, so the crew tip lists them so.
+      row.insertBefore(box, day < headDay ? head : null);
+      stood.push(box);
+    }
+  }
+
   window.SchedulerBar = {
-    draw, setMissingDays, crewGlyph, isRelief, answerMark, doneMark, stateMark, roleWord, partnerMark, closeAlert, billedTag, cancelledTag, tagsEl, chatTag, stageOf, hasLeft, glyphEl, glyphTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, seatName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone,
+    draw, standCrew, placeName, setMissingDays, crewGlyph, isRelief, answerMark, doneMark, stateMark, roleWord, partnerMark, closeAlert, billedTag, cancelledTag, tagsEl, chatTag, stageOf, hasLeft, glyphEl, glyphTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, seatName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone,
   };
 })();

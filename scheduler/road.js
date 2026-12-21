@@ -5,7 +5,9 @@
    map pin never say two different things about one bus. Nothing here draws.
 
    `span(leg)` is when a leg's bus counts as out on it, and `isOut(bus, span)`
-   whether it is now.
+   whether it is now. `seenOut(bus, span, { yard, departed })` is whether
+   it has been seen leaving the yard and is not back in it, and
+   `leftAt(path, yard)` when its path last left the yard.
 
    `live(client)` asks the samsara-now Edge Function what every bus is doing
    and keeps each bus's path, the GPS points since its leg left the yard, by
@@ -225,6 +227,37 @@
   const isOut = (bus, [from, to], now = Date.now()) => !!bus && from <= now && now <= to
     && (bus.engine === 'on' || bus.engine === 'idle' || (from + MARGIN <= now && now <= to - MARGIN));
 
+  /* WHETHER A BUS IS SEEN OUT ON ITS LEG, the one rule its bar's green and
+     its tile's follow: inside the leg's span, more than a quarter mile from
+     the yard, and either its engine running, its yard-out passed, or its
+     leaving the yard seen, `departed`, in the span. A bus within the yard's
+     quarter mile is not out, whatever the clock says; one Samsara gives no
+     point for is out only once its leaving was seen. `yard` is
+     `yard-location-v1`'s point [lat, lng]. */
+  const awayFrom = (yard, bus) => (yard && bus?.lat != null && bus?.lng != null ? miles(yard, [bus.lat, bus.lng]) > NEAR_MILES : null);
+  function seenOut(bus, span, { yard = null, departed = null, now = Date.now() } = {}) {
+    if (!bus || !span || now < span[0] || now > span[1]) return false;
+    const away = awayFrom(yard, bus);
+    if (away === false) return false;
+    if (departed != null && departed >= span[0]) return true;
+    return away === true && (bus.engine === 'on' || bus.engine === 'idle' || now >= span[0] + MARGIN);
+  }
+  /* WHEN A PATH LAST LEFT THE YARD, as samsara-miles stores it: the last
+     point within a quarter mile of the yard before one more than LEFT_MILES
+     off, so a run out for fuel and back is passed over; null where the path
+     never did. */
+  const LEFT_MILES = 2;
+  function leftAt(path, yard) {
+    if (!yard || !path?.length) return null;
+    let depart = null, lastIn = null;
+    for (const p of path) {
+      const d = miles(yard, p);
+      if (d <= NEAR_MILES) lastIn = p[2];
+      else if (d > LEFT_MILES && lastIn != null) { depart = lastIn; lastIn = null; }
+    }
+    return depart;
+  }
+
   // An instant as the office's clock reads it, "17:40".
   const OFFICE_CLOCK = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hourCycle: 'h23', hour: '2-digit', minute: '2-digit' });
   const clockOf = ms => OFFICE_CLOCK.format(new Date(ms));
@@ -322,5 +355,5 @@
     return { stops, where, stop, at: false, arrival, late: lateBy(stop, arrival) };
   }
 
-  window.SchedulerRoad = { NEAR_MILES, PARKED_MILES, LATE_MIN, LOW_LEFT, MARGIN, miles, span, isOut, stopsOf, whereOn, nextOn, clockOf, lateBy, ON_TIME_PAY, pickupLate, arrivals, live };
+  window.SchedulerRoad = { NEAR_MILES, PARKED_MILES, LATE_MIN, LOW_LEFT, MARGIN, miles, span, isOut, seenOut, leftAt, awayFrom, stopsOf, whereOn, nextOn, clockOf, lateBy, ON_TIME_PAY, pickupLate, arrivals, live };
 })();

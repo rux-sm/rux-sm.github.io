@@ -132,4 +132,5 @@ On the trip itself:
   from the note the Route tab shows when a trip is past the office's miles
   or days.
 - Attach the final itinerary when it comes in, and fill in the trip contacts
-  from it.
+  from it. When the person who booked is the one to reach on the day, tick
+  Same as booking contact over the trip contacts instead of typing them again.

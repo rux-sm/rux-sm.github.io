@@ -18,7 +18,8 @@
    one brings the one before back. A new upload takes several files at once,
    each its own document, named for its holder by its file name.
    For someone with a Claude key, one certificate, medical card or licence
-   copy picked is read as it is picked, and fills the form to check.
+   copy picked offers Read, which fills the form to check; nothing is read
+   by itself.
    ========================================================================== */
 (() => {
   'use strict';
@@ -904,7 +905,7 @@
     $('scheduler-doc-driver-item').hidden = !perDriver();
     $('scheduler-doc-partner-item').hidden = perDriver();
   };
-  kindField?.addEventListener('change', () => { drawDriver(); keepTyped(); drawParts(partDays); showKindError(''); readChosen(); });
+  kindField?.addEventListener('change', () => { drawDriver(); keepTyped(); drawParts(partDays); showKindError(''); drawRead(); });
   driverField?.addEventListener('change', () => { showDriverError(''); drawLicence(); });
 
   // One of several chosen files: its name, and a button that takes it out.
@@ -993,13 +994,13 @@
     if (chosen && !loaded) nameFrom(chosen);
     drawFile();
     drawTitle();
-    readChosen();
+    drawRead();
   }
 
   /* ══ Reading a paper ═════════════════════════════════════════════════════
-     For someone with a Claude key, linked in Settings, the one file picked is
-     read by the trip-file-reader Edge Function once its kind is one Claude
-     reads, and the answer fills the form, each field it filled marked to
+     For someone with a Claude key, linked in Settings, the one file picked
+     offers Read under it once its kind is one Claude reads, and only Read
+     sends it to the trip-file-reader Edge Function. The answer fills the form, each field it filled marked to
      check, with a notice above saying what to look at: a certificate's
      holder where none is typed and each part's day; a medical card's or a
      licence's Ends; and a licence's number, state, class and endorsements,
@@ -1035,7 +1036,7 @@
     } catch { return false; }
   })());
 
-  let readFor = '';       // the file and kind last sent, so the same pair is read once
+  let readFor = '';       // the file and kind last sent, so an answer for another is not laid in
   let licenceRead = null; // a licence's facts as read, offered for the driver's profile
 
   function clearReading() {
@@ -1050,12 +1051,26 @@
   };
   const markRead = field => field?.closest('.rux--form-item')?.classList.add('scheduler-drafted');
 
+  /* Read, under the one file picked: shown for a kind Claude reads, to
+     someone with a key, and named for the paper, such as Read the licence. */
+  const readButton = $('scheduler-doc-read');
+  async function drawRead() {
+    const paper = chosen && !several.length && client ? paperOf(kindField.value) : null;
+    const on = !!paper && (await readerOn());
+    if (!readButton) return;
+    $('scheduler-doc-read-box').hidden = !on;
+    if (on) readButton.textContent = `Read the ${READ_NAMES[paper]}`;
+  }
+  readButton?.addEventListener('click', async () => {
+    readButton.disabled = true;
+    try { await readChosen(); } finally { readButton.disabled = false; }
+  });
+
   async function readChosen() {
     if (!chosen || several.length || !client) return;
     const paper = paperOf(kindField.value);
-    if (!paper) return;
+    if (!paper || !(await readerOn())) return;
     const key = [chosen.name, chosen.size, chosen.lastModified, kindField.value].join('|');
-    if (key === readFor || !(await readerOn())) return;
     readFor = key;
     const file = chosen;
     const name = READ_NAMES[paper];

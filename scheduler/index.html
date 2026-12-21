@@ -1072,8 +1072,8 @@
     </li>
   </ul>
 
-  <!-- What each light on a bus out on its trip means, opened from the view
-       menu; app.css draws each swatch still. -->
+  <!-- What the board's marks mean, opened from the view menu: data.js fills
+       it from the tables that draw the marks each time it opens. -->
   <div class="rux--layer-one rux--modal" id="scheduler-lights-modal" role="presentation">
     <div role="dialog" aria-modal="true" aria-labelledby="scheduler-lights-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm">
       <div class="rux--modal-header">
@@ -1085,13 +1085,7 @@
         </div>
       </div>
       <div class="rux--modal-content">
-        <ul class="scheduler-lights">
-          <li><span class="scheduler-lights__swatch" data-light="normal" aria-hidden="true"></span>White: the vehicle's fuel or DEF is fine; green: it is moving</li>
-          <li><span class="scheduler-lights__swatch" data-light="warning" aria-hidden="true"></span>Amber: low, or keep an eye on it</li>
-          <li><span class="scheduler-lights__swatch" data-light="error" aria-hidden="true"></span>Red: act now; on a trip it blinks for its first minute</li>
-          <li><span class="scheduler-lights__swatch" data-light="scan" aria-hidden="true"></span>Faded: no signal from the vehicle</li>
-        </ul>
-        <p class="scheduler-lights__note">Under each vehicle number, in every week, the dial is its speed, green while moving and amber over 75 mph, or how long it has idled, amber past 30 minutes, and F and D are its fuel and DEF, with a tick at the low mark: fuel is low at 25% and critical at 10%, DEF at 15% and 5%. The line under them says Moving, or where a standing bus is; an engine lamp shows at the top right. On a trip, the vehicle pill is green while moving, blue with the engine on or idling, and grey when off or unknown. Each driver has their own solid duty icon: green for Driving and On duty, yellow for Yard move, purple for Sleeper and Personal conveyance, and grey for Off duty or Unknown. Each driver has an availability meter; while resting they also have a purple rest meter toward an eight-hour reference, separate from HOS availability. Motion, in this menu, holds the lights still at Calm and stops everything moving at Off.</p>
+        <div class="scheduler-legend" id="scheduler-legend"></div>
       </div>
     </div>
   </div>
@@ -1768,9 +1762,12 @@
        design/templates/wizard-page.html's cancel dialog, and modal.js supplies
        the focus trap, Escape and data-rux-close. Danger, because the trip
        leaves the board, though it can be brought back. -->
-  <!-- Asked when a file is dropped on or picked in the Files tab: which kind
-       of file it is. data.js fills the file's name and the types; Something
-       else shows the Name field, whose words become the file's label. -->
+  <!-- Asked for every file a trip takes, dropped or picked: which kind of
+       file it is, then Upload, or Upload and read, which is the only way a
+       file is read as it comes in. data.js fills the file's name and the
+       types; Something else shows the Name field, whose words become the
+       file's label. Several files at once swap the types for a select per
+       file, in scheduler-file-type-many. -->
   <div class="rux--layer-one rux--modal" id="scheduler-file-type-modal" role="presentation">
     <div role="dialog" aria-modal="true" aria-labelledby="scheduler-file-type-h" tabindex="-1" class="rux--modal-container rux--modal-container--sm">
       <div class="rux--modal-header">
@@ -1783,9 +1780,13 @@
         </div>
       </div>
       <div class="rux--modal-content rux--stack-vertical rux--stack-scale-6">
-        <fieldset class="rux--radio-button-group rux--radio-button-group--label-right rux--radio-button-group--vertical" id="scheduler-file-type-group">
-          <legend class="rux--label">Type</legend>
-        </fieldset>
+        <!-- One file's types; a plain box, so hiding it for several files wins
+             over the group's own display. -->
+        <div id="scheduler-file-type-one">
+          <fieldset class="rux--radio-button-group rux--radio-button-group--label-right rux--radio-button-group--vertical" id="scheduler-file-type-group">
+            <legend class="rux--label">Type</legend>
+          </fieldset>
+        </div>
         <!-- On a split trip, which leg an itinerary goes to: the one on screen. -->
         <p class="rux--form__helper-text" id="scheduler-file-type-leg" hidden></p>
         <!-- On a leg of more than one route, which route an itinerary is for:
@@ -1802,10 +1803,15 @@
             <div class="rux--form-requirement" id="scheduler-file-type-label-error"></div>
           </div>
         </div>
+        <!-- Several files: data.js puts a select for each, labelled with its name. -->
+        <div class="rux--stack-vertical rux--stack-scale-6" id="scheduler-file-type-many" hidden></div>
+        <!-- What Upload and read will read, or why it reads nothing. -->
+        <p class="rux--form__helper-text" id="scheduler-file-type-note" hidden></p>
       </div>
-      <div class="rux--modal-footer">
-        <button type="button" class="rux--btn rux--btn--secondary" data-rux-close>Cancel</button>
-        <button type="button" class="rux--btn rux--btn--primary" id="scheduler-file-type-add">Add file</button>
+      <div class="rux--modal-footer" id="scheduler-file-type-foot">
+        <button type="button" class="rux--btn rux--btn--secondary" id="scheduler-file-type-cancel" data-rux-close>Cancel</button>
+        <button type="button" class="rux--btn rux--btn--primary" id="scheduler-file-type-add">Upload</button>
+        <button type="button" class="rux--btn rux--btn--primary" id="scheduler-file-type-read" hidden>Upload and read</button>
       </div>
     </div>
   </div>

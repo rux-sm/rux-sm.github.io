@@ -453,8 +453,8 @@
     // Miles edits.
     'trip_assignments(id,bus_id,partner_id,partner_price,partner_confirmed,partner_confirmed_at,partner_vehicle,partner_driver_id,position,leg,route_id,active_roles,self_drive,needs,vehicle_type,fuel_card_number,pickup_at,stop_arrivals,actual_yard_depart_at,actual_yard_return_at,trip_drivers(id,driver_id,role,relief_number,also_on,instructions,miles,pay,envelope_printed,itinerary_printed,hos_form_printed,driver_forms_printed,trip_reminder_sent,trip_reminder_sent_at))',
     // The driver details sent to the booking contact, or not, which the Contact list says and marks,
-    // and the QuickBooks estimate, which the bar menu marks.
-    'trip_prep(driver_info_sent,driver_info_sent_at,qb_estimate,qb_export)',
+    // and whether the trip is on the QuickBooks page's list, which the bar menu's Invoice says.
+    'trip_prep(driver_info_sent,driver_info_sent_at,qb_export)',
     // The trip's documents: the itinerary shortcut, the bar's mark, the Files tab
     // and the itinerary panel, which frames the file at its path.
     'trip_documents(id,label,created_at,file_name,file_path,file_size,leg,leg_id,route_id)',
@@ -954,16 +954,27 @@
     const out = window.SchedulerWeek.departAt(leg);
     return out <= now && now < Math.max(window.SchedulerWeek.backAt(leg), out);
   };
-  /* Whether a trip the driver sits on is under way now. Null on none; on
-     one, `{ away }`, the number of the bus Samsara has them logged into when
-     it is none of the buses they ride on the legs under way, as a trip bar's
-     Wrong bus says, or null. */
-  function tripNow(row, now = Date.now()) {
+  /* Whether a leg's bus is due out and not yet seen out: from READY_MS
+     before its yard-out, while none of its buses is seen out, `out` being
+     busesOut's set. */
+  const readying = (leg, out, now = Date.now()) => {
+    const at = window.SchedulerWeek.departAt(leg);
+    return at - Live.READY_MS <= now && now < Math.max(window.SchedulerWeek.backAt(leg), at)
+      && !(leg.buses ?? []).some(id => out.has(String(id)));
+  };
+  /* Whether a trip the driver sits on is under way now, or due out. Null on
+     none; on one, `{ away, unlogged }`: `away` the number of the bus Samsara
+     has them logged into when it is none of the buses they ride on those
+     legs, as a trip bar's Wrong bus says, or null; `unlogged` true while a
+     leg of theirs is due out and Samsara has them in no bus. */
+  function tripNow(row, now = Date.now(), out = busesOut()) {
+    const due = (row?.legs ?? []).filter(l => readying(l, out, now));
     const under = (row?.legs ?? []).filter(l => underWay(l, now));
-    if (!under.length) return null;
-    const theirs = new Set(under.flatMap(l => l.buses ?? []));
+    if (!under.length && !due.length) return null;
+    const theirs = new Set([...under, ...due].flatMap(l => l.buses ?? []));
     const inBus = roadAnswer?.buses?.find(b => b.drivers?.some(d => String(d.driver_id) === String(row.driver.id)));
-    return { away: inBus && !theirs.has(String(inBus.bus_id)) ? panelIndex.buses.get(inBus.bus_id)?.number ?? `another ${vehicleNoun(1)}` : null };
+    return { away: inBus && !theirs.has(String(inBus.bus_id)) ? panelIndex.buses.get(inBus.bus_id)?.number ?? `another ${vehicleNoun(1)}` : null,
+      unlogged: !!due.length && !inBus };
   }
   /* The time off a driver is on today, their `driver_time_off` row, or
      null: read off the roster's days, so it is known while today is in the
@@ -971,9 +982,10 @@
   const offToday = row => row?.days[daysBetween(availAll.weekStart, new Date(new Date().setHours(0, 0, 0, 0)))]?.offOf ?? null;
   // Each roster head again, with what Samsara and the trips say now.
   function drawDriverHeads() {
+    const out = busesOut();
     for (const n of availGrid?.querySelectorAll('.scheduler-avail__name[data-driver-id]') ?? []) {
       const row = availAll?.rows.find(r => String(r.driver.id) === n.dataset.driverId);
-      if (row) DriverHead.draw(n, row.driver, liveDriverOf(row.driver.id), driverAlertsOf(row.driver.id), tripNow(row), offToday(row));
+      if (row) DriverHead.draw(n, row.driver, liveDriverOf(row.driver.id), driverAlertsOf(row.driver.id), tripNow(row, Date.now(), out), offToday(row));
     }
     const open = availGrid?.querySelector('.scheduler-avail__card.rux--popover--open')?.closest('.scheduler-avail__name');
     if (open) { fillDriverCard(open); placeDriverCard(); }
@@ -1034,32 +1046,77 @@
     if (!failed && roadUnasked()) askRoad();
   }
 
-  /* The buses out on a trip now, by id: every bus on a route of the strip's
-     trips that is under way, as a driver's card is lighter on one. */
-  function busesOut(now = Date.now()) {
+  // The yard's point [lat, lng], `yard-location-v1`'s, or null.
+  const yardPoint = () => (yardPlace ? [Number(yardPlace.lat), Number(yardPlace.lng)] : null);
+  const roadSpan = bar => [Number(bar.dataset.roadFrom), Number(bar.dataset.roadTo)];
+  /* When a bar's bus was seen leaving the yard on its leg: its path's last
+     leaving, road.js's leftAt, or else the yard-out samsara-miles stored on
+     the assignment, either only inside the leg's span; null where neither is. */
+  function roadDeparted(bar, bus) {
+    const [from, to] = roadSpan(bar);
+    const assign = panelIndex.trips.get(bar.dataset.tripId)?.trip_assignments?.find(a => String(a.id) === bar.dataset.assignmentId);
+    const inSpan = t => (t != null && Number.isFinite(t) && from <= t && t <= to ? t : null);
+    return inSpan(Road.leftAt(bus?.path, yardPoint())) ?? inSpan(Date.parse(assign?.actual_yard_depart_at ?? ''));
+  }
+  // Whether a bar's bus is seen out on its leg, road.js's seenOut: what its green and its tile's follow.
+  const roadSeen = (bar, bus) => !!bar.dataset.roadFrom && !!bus
+    && Road.seenOut(bus, roadSpan(bar), { yard: yardPoint(), departed: roadDeparted(bar, bus) });
+
+  /* The buses seen out on a trip now, by id: every bus whose bar on the
+     board it is seen out on, as its tile is green while its bar is. */
+  function busesOut() {
     const out = new Set();
-    for (const trip of stripData?.trips ?? []) {
-      for (const route of rangesOf(trip)) {
-        if (!underWay(route, now)) continue;
-        for (const a of route.vehicles) if (a.bus_id != null) out.add(String(a.bus_id));
-      }
+    for (const bar of gridEl.querySelectorAll('.scheduler-bar[data-road-from][data-bus-id]')) {
+      if (roadSeen(bar, roadBusOf(bar))) out.add(String(bar.dataset.busId));
     }
     return out;
   }
 
+  /* WHAT THE ROAD TELLS A TRIP'S ALERT, by its trip, leg and assignment:
+     `{ passed, hours }`, the relief handover stops its bus has passed and
+     Short on hours' words, from road-bar.js's `data-handed-off` and
+     `data-hours`, which barBoard hands bar.js. A bar whose bus's path has
+     not come keeps the stops it had, and a bar not drawn keeps its all. */
+  let roadSaid = new Map(), roadRedraw = false;
+  const roadKeyOf = (tripId, key, id) => `${tripId}|${key}|${id}`;
+  // Whether what the bars now say differs from what they were drawn with.
+  function takeRoadSaid() {
+    const said = new Map(roadSaid);
+    for (const bar of gridEl.querySelectorAll('.scheduler-bar[data-assignment-id]')) {
+      const key = roadKeyOf(bar.dataset.tripId, bar.dataset.legKey, bar.dataset.assignmentId);
+      const passed = bar.dataset.handedOff != null ? bar.dataset.handedOff.split(' ').filter(Boolean) : said.get(key)?.passed ?? [];
+      const hours = bar.dataset.hours ?? null;
+      if (passed.length || hours) said.set(key, { passed, hours }); else said.delete(key);
+    }
+    const changed = JSON.stringify([...said]) !== JSON.stringify([...roadSaid]);
+    roadSaid = said;
+    return changed;
+  }
+
   function drawRoad() {
+    // The bars first, whose Not out the heads read.
+    roadBars(gridEl.querySelectorAll('.scheduler-bar[data-bus-id]'));
+    /* A relief stretch passed or a crew short on hours changes the trip's
+       alert, which bar.js draws, so the board is drawn again from the held
+       week once this draw is done, which draws the road again. */
+    if (takeRoadSaid() && !roadRedraw) {
+      roadRedraw = true;
+      requestAnimationFrame(() => { roadRedraw = false; drawHeld(); });
+    }
     const out = busesOut();
     for (const head of gridEl.querySelectorAll('.scheduler-row-head[data-bus-id]')) {
       const bus = panelIndex.buses.get(head.dataset.busId);
       if (!bus) continue;
-      // The card is lighter while a trip of the bus's is under way, as a driver's is.
+      // The card is green while the bus is seen out on a trip, as its bar is.
       head.toggleAttribute('data-on-trip', out.has(String(bus.id)));
       const live = roadAnswer?.buses?.find(b => b.bus_id === bus.id) ?? null;
-      BusHead.draw(head, bus, live, { tip: head.querySelector('.scheduler-tip'), waiting: roadWaiting() });
+      // A bar of the bus's still at the yard past its yard-out, road-bar.js's `data-not-out`.
+      const late = [...gridEl.querySelectorAll(`.scheduler-bar[data-not-out][data-bus-id="${CSS.escape(String(bus.id))}"]`)]
+        .map(bar => `Not out ${bar.dataset.notOut} minutes past its ${bar.dataset.depart ?? 'yard-out'} yard-out`)[0] ?? null;
+      BusHead.draw(head, bus, live, { tip: head.querySelector('.scheduler-tip'), waiting: roadWaiting(), yard: yardPoint(), late });
     }
     placeBusTip();
     drawDriverHeads();
-    roadBars(gridEl.querySelectorAll('.scheduler-bar[data-bus-id]'));
     if (busSheetFor) drawBusSheet();
     // The phone's sheet follows its bus with each answer, saying what is happening now.
     const shown = selectedBar();
@@ -1070,8 +1127,7 @@
   function roadBars(bars) {
     for (const bar of bars) {
       const bus = roadBusOf(bar);
-      const span = [Number(bar.dataset.roadFrom), Number(bar.dataset.roadTo)];
-      const out = !!bar.dataset.roadFrom && Live.outOn(bus, span);
+      const out = !!bar.dataset.roadFrom && Live.outOn(bus, roadSpan(bar));
       roadBar(bar, out ? bus : null);
     }
   }
@@ -1085,10 +1141,10 @@
     const trip = found?.trip ?? heldTrip(bar.dataset.tripId);
     if (!trip) return null;
     return Live.saidOf(Live.lookOf({
-      trip, assign: found?.assign ?? null, span: [Number(bar.dataset.roadFrom), Number(bar.dataset.roadTo)],
+      trip, assign: found?.assign ?? null, span: roadSpan(bar),
       bus, next, others: roadAnswer?.buses ?? [],
       numberOf: id => panelIndex.buses.get(id)?.number ?? null,
-      yard: yardPlace ? [Number(yardPlace.lat), Number(yardPlace.lng)] : null,
+      yard: yardPoint(),
     }));
   }
 
@@ -1107,7 +1163,8 @@
   function roadBar(bar, bus) {
     const stops = bus ? roadStops(bar) : [];
     const next = bus ? roadNext(bar, bus, stops) : null;
-    RoadBar.draw(bar, bus, { stops, next, day: bus ? roadDay(bar) : 0, said: bus ? roadLook(bar, bus, next) : null, driverOf: liveDriverOf });
+    RoadBar.draw(bar, bus, { stops, next, day: bus ? roadDay(bar) : 0, said: bus ? roadLook(bar, bus, next) : null, driverOf: liveDriverOf,
+      seen: roadSeen(bar, bus), departed: bus ? roadDeparted(bar, bus) : null });
     if (bus) confirmFromSamsara(bar, bus);
   }
 
@@ -1228,6 +1285,9 @@
     staffedUntil: iso(addDays(firstDayOf(new Date()), 14)),
     // Each seat a button that fills it, logged in on a full board; a phone's sheet fills the Driver seat.
     seatButtons: !!client && pageEl?.getAttribute('data-board') !== 'compact',
+    // The compact board stands every relief in the bar's head.
+    compact: pageEl?.getAttribute('data-board') === 'compact',
+    roadOf: (trip, key, id) => roadSaid.get(roadKeyOf(trip.id, key, id)) ?? null,
   });
   function barEl(b, driversById, busesById, statuses) {
     const { bar, facts } = Bar.draw(b, barBoard(driversById, busesById, statuses));
@@ -1443,8 +1503,6 @@
     const sectionOf = key => sections[key] ?? (sections[key] = gridEl.appendChild(el('div', 'scheduler-section')));
     const firstType = rows.find(r => r.bus)?.type;
 
-    // The buses out on a trip now, whose cards are lighter.
-    const out = busesOut();
     for (const r of rows) {
       const bars = tracks.get(r.id) ?? [];
       if (bars.length) assignLanes(bars);
@@ -1522,8 +1580,8 @@
       // The days in view are marked once the strip is placed, in `markHeads`.
       const windows = windowsOf(r);
       if (r.bus) {
+        // Green once drawRoad, at the end, finds the bus seen out on one of its bars.
         BusHead.draw(head, r.bus, null, { waiting: roadWaiting() });
-        head.toggleAttribute('data-on-trip', out.has(String(r.bus.id)));
       }
 
       const track = el('div', 'scheduler-track');
@@ -3517,8 +3575,8 @@
 
   /* A driver in two jobs of one leg at the same time is the one thing that
      blocks Save, each `leg:driverId`. A seat's job is the whole leg; a
-     numbered relief's is each part `seatRange` gives it, or the whole leg
-     while it has no mark. Two jobs clash as two trips do, by `besideOf`, so
+     numbered relief's is each part `seatRange` gives it, and one with no
+     mark yet is relief 1 at start and the rest at end. Two jobs clash as two trips do, by `besideOf`, so
      one driver may be several reliefs of a leg, each its own job and pay,
      while their stretches do not overlap; a relief's own off and on are one
      job. A leg with no dates clashes, because unknown is not fine. */
@@ -3535,7 +3593,9 @@
       for (const x of editing?.reliefs?.[leg] ?? []) {
         if (!x.driverId) continue;
         const parts = reliefParts(leg, x.number);
-        add(x.driverId, parts.length && range ? parts.map(p => seatRange(range, p.role, p.at)) : [range]);
+        // An unmarked relief stands by its number, as the bar draws it: relief 1 at start, the rest at end.
+        const own = parts.length ? parts : [{ role: x.number === 1 ? 'relief-start' : 'relief-end', at: null }];
+        add(x.driverId, range ? own.map(p => seatRange(range, p.role, p.at)) : [range]);
       }
       for (const [id, list] of jobs) {
         if (list.some((a, i) => list.slice(i + 1).some(b => clash(a, b)))) dup.add(`${leg}:${id}`);
@@ -5006,45 +5066,64 @@
     };
   }
 
-  /* What is this file? Asked once a PDF is dropped or picked: the types as
-     radio buttons with none picked, so a file is never labelled by accident,
-     and Add file stays disabled until one is. Something else opens a Name
-     field whose words become the file's label. Add file hands the label on,
-     with an itinerary's route; Cancel or the close adds nothing. */
+  /* WHAT IS THIS FILE, AND SHOULD CLAUDE READ IT? Asked for every file a
+     trip takes: from the Files tab, a drop on the editor or on a bar, and the
+     bar menu's and phone sheet's uploads. One file gets the types as radio
+     buttons, started on the kind the entry point names, else the kind its
+     name says, else none, so a file is never labelled by accident and Upload
+     stays off until one is picked. Something else opens a Name field whose
+     words become the file's label. Several files at once get a select each,
+     labelled with the file's name, and one choice for them all. The foot is
+     Carbon's three-button foot: Cancel, Upload, and Upload and read, the
+     primary, the only way a file is read as it comes in. Upload and read is
+     off for a kind Claude does not read, with the line under the types
+     saying why, and not there for someone with no Claude key. Customer's
+     request, on a new trip, is read and never kept, so it offers Read alone.
+     Cancel or the close adds nothing. */
   const fileTypeModal = document.getElementById('scheduler-file-type-modal');
   const fileTypeGroup = document.getElementById('scheduler-file-type-group');
   const fileTypeOther = document.getElementById('scheduler-file-type-other');
   const fileTypeInput = document.getElementById('scheduler-file-type-label');
   const fileTypeAdd = document.getElementById('scheduler-file-type-add');
+  const fileTypeRead = document.getElementById('scheduler-file-type-read');
+  const fileTypeCancel = document.getElementById('scheduler-file-type-cancel');
+  const fileTypeFoot = document.getElementById('scheduler-file-type-foot');
+  const fileTypeMany = document.getElementById('scheduler-file-type-many');
+  const fileTypeNote = document.getElementById('scheduler-file-type-note');
   const fileTypeLeg = document.getElementById('scheduler-file-type-leg');
   const fileTypeRoute = document.getElementById('scheduler-file-type-route');
-  /* An itinerary added on a split trip is the leg on screen's, and the dialog
-     says which. On a leg of more than one route it asks For: Every route, or
-     one route alone, the route on screen first picked, since one group's
-     own sheet is the one most often sent. */
-  const drawFileTypeLeg = () => {
-    if (!fileTypeLeg) return;
-    const itinerary = pickedFileType() === 'Itinerary';
-    const trip = itinerary && editing && !editing.creating ? shapedTrip(editing.id) : null;
+  /* The dialog open now: its files, whether there are several and their
+     rows, whether they go to the new trip in the editor, whether their leg
+     and route are a bar's, and the promise to answer. */
+  let fileAsk = null;
+  // Whether Claude reads a kind of file: an itinerary, a contract, a PO or an invoice.
+  const readsKind = label => label === DOC_REQUEST || Object.hasOwn(PAPERS, label);
+  /* An itinerary added in the editor is the leg on screen's, and the dialog
+     says which on a split trip. On a leg of more than one route it asks For:
+     Every route, or one route alone, the route on screen first picked, since
+     one group's own sheet is the one most often sent. An itinerary from a
+     bar goes to the bar's leg and route, so it is asked neither. */
+  function drawFilePlace(line, routeBox, forId, itinerary) {
+    if (!line || !routeBox) return;
+    const here = itinerary && !fileAsk?.placed;
+    const trip = here && editing && !editing.creating ? shapedTrip(editing.id) : null;
     const routes = trip ? SHAPE.legOf(trip, screenKey())?.routes ?? [] : [];
-    if (fileTypeRoute && routes.length > 1) {
-      const was = fileTypeRoute.querySelector('select')?.value;
+    if (routes.length > 1) {
+      const was = routeBox.querySelector('select')?.value;
       const onScreen = routes.some(r => r.id === editing.route?.routeId) ? editing.route.routeId : '';
-      fileTypeRoute.replaceChildren(selectField('scheduler-file-type-for', 'For', was ?? onScreen,
+      routeBox.replaceChildren(selectField(forId, 'For', was ?? onScreen,
         [['', 'Every route'], ...routes.map((r, i) => [r.id, routeLabel(r, i)])]));
-    } else fileTypeRoute?.replaceChildren();
-    if (fileTypeRoute) fileTypeRoute.hidden = routes.length < 2;
+    } else routeBox.replaceChildren();
+    routeBox.hidden = routes.length < 2;
     // A route's own itinerary is that route's alone, so the pickup is not handed it.
-    const leg = itinerary ? viewWord() : null;
-    fileTypeLeg.hidden = !leg;
-    fileTypeLeg.textContent = leg === 'return' ? 'This itinerary goes to the pickup, the leg on screen.'
-      : pickedFileRoute() ? 'This itinerary goes to the drop-off, the leg on screen.'
+    const leg = here ? viewWord() : null;
+    line.hidden = !leg;
+    line.textContent = leg === 'return' ? 'This itinerary goes to the pickup, the leg on screen.'
+      : pickedRoute(routeBox) ? 'This itinerary goes to the drop-off, the leg on screen.'
         : 'This itinerary goes to the drop-off, the leg on screen. The pickup is handed it too until it has its own.';
-  };
+  }
   // The route picked for an itinerary alone, or null for every route on the leg.
-  const pickedFileRoute = () => (fileTypeRoute && !fileTypeRoute.hidden ? fileTypeRoute.querySelector('select')?.value || null : null);
-  let fileTypeDone = null;
-  let fileTypeSkipped = null;
+  const pickedRoute = routeBox => (routeBox && !routeBox.hidden ? routeBox.querySelector('select')?.value || null : null);
   /* A new trip offers Customer's request first, for someone with a key: a
      file read to fill the trip in and not kept with it. */
   let fileTypeRequest = null;
@@ -5069,32 +5148,16 @@
   }
   if (fileTypeInput) fileTypeInput.maxLength = DOC_LABEL_MAX;
   const pickedFileType = () => fileTypeGroup?.querySelector('input:checked')?.value ?? '';
-  fileTypeRoute?.addEventListener('change', drawFileTypeLeg);
+  const drawOnePlace = () => drawFilePlace(fileTypeLeg, fileTypeRoute, 'scheduler-file-type-for', pickedFileType() === 'Itinerary');
+  fileTypeRoute?.addEventListener('change', drawOnePlace);
   fileTypeGroup?.addEventListener('change', () => {
-    drawFileTypeLeg();
-    fileTypeAdd.disabled = !pickedFileType();
+    drawOnePlace();
     fileTypeOther.hidden = pickedFileType() !== DOC_OTHER;
     nameError(fileTypeInput, '');
+    drawFileAsk();
     if (!fileTypeOther.hidden) fileTypeInput.focus();
   });
-  /* The dialog for a file, with `guess` picked where its name says what it
-     is; `skipped` runs when the dialog closes without Add. */
-  function askFileType(fileName, done, { guess = null, skipped = null, request = false } = {}) {
-    if (!fileTypeModal) { done('Itinerary'); return; }
-    fileTypeDone = done;
-    fileTypeSkipped = skipped;
-    fileTypeRequest.hidden = !request;
-    document.getElementById('scheduler-file-type-name').textContent = fileName;
-    for (const input of fileTypeGroup.querySelectorAll('input')) input.checked = input.value === guess;
-    fileTypeAdd.disabled = !guess;
-    fileTypeOther.hidden = true;
-    fileTypeRoute?.replaceChildren();
-    drawFileTypeLeg();
-    fileTypeInput.value = '';
-    nameError(fileTypeInput, '');
-    window.Rux?.modal?.open?.(fileTypeModal);
-    (fileTypeGroup.querySelector('input:checked') ?? fileTypeGroup.querySelector('input')).focus();
-  }
+
   /* The type a file's name says, for the dialog to start on: an invoice or a
      contract first, since either may also name its PO, then a PO, a hotel's
      confirmation and an itinerary, after a customer's request where the
@@ -5108,67 +5171,216 @@
     ['Itinerary', /itinerar|schedule|agenda/i],
   ];
   const guessFileType = name => FILE_GUESSES.find(([, words]) => words.test(String(name).replace(/\.pdf$/i, '')))?.[0] ?? null;
-  // The type picked for a file, with its route, or null when the dialog closed without Add.
-  const askedType = (name, { request = false } = {}) => new Promise(resolve => {
-    const guess = guessFileType(name);
-    askFileType(name, (label, route) => resolve({ label, route }),
-      { guess: guess === DOC_REQUEST && !request ? null : guess, skipped: () => resolve(null), request });
-  });
-  const finishFileType = () => {
-    const picked = pickedFileType();
-    if (!picked) return;
-    const label = picked === DOC_OTHER ? docLabelFor(fileTypeInput.value) : picked;
-    if (!label) {
-      nameError(fileTypeInput, 'Type a name for the file.');
-      fileTypeInput.focus();
-      return;
+  /* The kinds of files a sentence names: "the purchase order", "2
+     itineraries", "the purchase order and the itinerary". */
+  function kindsPhrase(labels) {
+    const counts = new Map();
+    for (const label of labels) {
+      const name = Object.hasOwn(FILE_NAMES, String(label).toLowerCase()) ? docTypeName({ label }).toLowerCase() : 'other file';
+      counts.set(name, (counts.get(name) ?? 0) + 1);
     }
-    const done = fileTypeDone;
-    const route = picked === 'Itinerary' ? pickedFileRoute() : null;
-    fileTypeDone = null;
-    fileTypeSkipped = null;
-    window.Rux?.modal?.close?.(fileTypeModal);
-    done?.(label, route);
-  };
-  fileTypeAdd?.addEventListener('click', finishFileType);
-  fileTypeInput?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); finishFileType(); } });
-  fileTypeModal?.addEventListener('rux:modal-closed', () => {
-    const skipped = fileTypeSkipped;
-    fileTypeDone = null;
-    fileTypeSkipped = null;
-    skipped?.();
-  });
+    const parts = [...counts].map(([name, n]) => (n > 1 ? `${n} ${name.replace(/y$/, 'ie')}s` : `the ${name}`));
+    return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0] ?? '';
+  }
 
-  /* Adding a file: the list's Add file row opens the file dialog, and files
-     dropped anywhere on the editor, or on the trip's bar, are taken too. Its
-     type is asked once it is chosen, and Carbon's file item, from
-     `sink/file-uploader.html`, shows it going up under the list. One file at
-     a time, and Add file is disabled while one goes up; `start` settles once
-     the file is up or its dialog closed, so dropped files go one after
-     another. */
-  function fileAdder(tripId) {
-    const progress = el('div', 'rux--file-container');
-    const start = async file => {
-      if (!file || add.btn.disabled) return;
-      // A file that is not a PDF is turned away before its type is asked.
-      if (!(await isPdf(file))) {
-        fileItem(progress, file.name).fail('Only PDF files can be added', 'Export the file as a PDF, then add it again.');
+  /* The foot and the line under the types, from what is picked: Upload is
+     off until every file has a type, and Upload and read until one of them
+     is a kind Claude reads. On a new trip a read fills the trip in, so only
+     the first paper is read, and once the trip is filled in nothing more is.
+     With both Upload and Upload and read, the foot is Carbon's three-button
+     foot, its Cancel a ghost at the start. */
+  function drawFileAsk() {
+    if (!fileAsk) return;
+    const kinds = fileAsk.many ? fileAsk.rows.map(r => r.select.value) : [pickedFileType()];
+    const all = kinds.every(Boolean);
+    const request = kinds[0] === DOC_REQUEST;
+    const can = fileAsk.newTrip ? fillsNewTrip() : readerKnown;
+    const readable = kinds.filter(readsKind);
+    fileTypeAdd.hidden = request;
+    fileTypeAdd.disabled = !all;
+    fileTypeAdd.textContent = fileAsk.many ? `Upload ${kinds.length} files` : 'Upload';
+    fileTypeRead.hidden = !readerKnown;
+    fileTypeRead.textContent = request ? 'Read' : 'Upload and read';
+    fileTypeRead.disabled = !all || !can || !readable.length;
+    const three = !fileTypeAdd.hidden && !fileTypeRead.hidden;
+    fileTypeFoot.classList.toggle('rux--modal-footer--three-button', three);
+    fileTypeCancel.classList.toggle('rux--btn--ghost', three);
+    fileTypeCancel.classList.toggle('rux--btn--secondary', !three);
+    fileTypeAdd.classList.toggle('rux--btn--primary', fileTypeRead.hidden);
+    fileTypeAdd.classList.toggle('rux--btn--secondary', !fileTypeRead.hidden);
+    let note = '';
+    if (request) note = "A customer's request is read to fill in this trip, and isn't kept with it.";
+    else if (!readerKnown || !all) note = '';
+    else if (!can) note = 'This trip is filled in already, so files are only added. Read one from its menu once the trip is saved.';
+    else if (!readable.length) {
+      const which = fileAsk.many ? 'These files are' : kinds[0] === DOC_OTHER ? 'This file is' : `${kindsPhrase(kinds).replace(/^t/, 'T')} is`;
+      note = `Claude reads itineraries, contracts, purchase orders and invoices. ${which} only uploaded.`;
+    } else if (fileAsk.many) {
+      const read = fileAsk.newTrip ? readable.slice(0, 1) : readable;
+      const rest = [...kinds];
+      for (const label of read) rest.splice(rest.indexOf(label), 1);
+      note = `Upload and read reads ${kindsPhrase(read)}${fileAsk.newTrip ? ' to fill in this trip' : ''}.`
+        + (rest.length ? ` ${kindsPhrase(rest).replace(/^t/, 'T')} ${rest.length > 1 ? 'are' : 'is'} only uploaded.` : '');
+    }
+    fileTypeNote.textContent = note;
+    fileTypeNote.hidden = !note;
+  }
+
+  /* A row of the several-file dialog: the file's select, labelled with its
+     name and started on what its name says, a Name field for Something
+     else, and an itinerary's leg line and For. */
+  function fileAskRow(file, i) {
+    const id = `scheduler-file-type-${i}`;
+    const select = selectField(id, file.name, guessFileType(file.name) === DOC_REQUEST ? '' : guessFileType(file.name) ?? '',
+      [['', 'Choose a type'], ...DOC_TYPES, [DOC_OTHER, 'Something else']]);
+    const sel = select.querySelector('select');
+    sel.options[0].disabled = true;
+    // A plain box round the Name field, so hiding it wins over the field's own display.
+    const other = el('div');
+    other.appendChild(textField(`${id}-name`, 'Name', ''));
+    const input = other.querySelector('input');
+    input.maxLength = DOC_LABEL_MAX;
+    other.querySelector('.rux--text-input__field-outer-wrapper').appendChild(el('div', 'rux--form-requirement'));
+    other.querySelector('.rux--form-requirement').id = `${id}-name-error`;
+    other.hidden = true;
+    const line = el('p', 'rux--form__helper-text');
+    line.hidden = true;
+    const route = el('div');
+    route.hidden = true;
+    const box = el('div', 'rux--stack-vertical rux--stack-scale-3');
+    box.append(select, line, route, other);
+    const row = { select: sel, input, route, box };
+    const place = () => drawFilePlace(line, route, `${id}-for`, sel.value === 'Itinerary');
+    sel.addEventListener('change', () => {
+      other.hidden = sel.value !== DOC_OTHER;
+      nameError(input, '');
+      place();
+      drawFileAsk();
+      if (!other.hidden) input.focus();
+    });
+    route.addEventListener('change', place);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pressFileAsk(); } });
+    return { row, place };
+  }
+
+  /* The dialog for `files`, answering `{ picks, read }`, a pick for each
+     file with its label and an itinerary's route, and whether Upload and
+     read was pressed; or null once it closes without either. `kind` is what
+     the entry point says the files are; `newTrip` sends them to the new trip
+     in the editor, which a read fills in; `image` asks about a screenshot,
+     which can only be a customer's request; `placed` says their leg and
+     route are a bar's. */
+  function askFiles(files, { kind = null, newTrip = false, image = false, placed = false } = {}) {
+    return new Promise(resolve => {
+      if (!fileTypeModal || !files.length) { resolve(null); return; }
+      fileAsk?.resolve(null);
+      const many = files.length > 1;
+      const request = newTrip && !many && fillsNewTrip();
+      fileAsk = { many, newTrip, placed, rows: [], resolve };
+      document.getElementById('scheduler-file-type-name').textContent = many ? `${files.length} files` : files[0].name;
+      document.getElementById('scheduler-file-type-h').textContent = many ? 'What are these files?' : 'What is this file?';
+      document.getElementById('scheduler-file-type-one').hidden = many;
+      fileTypeOther.hidden = true;
+      fileTypeInput.value = '';
+      nameError(fileTypeInput, '');
+      fileTypeMany.hidden = !many;
+      fileTypeMany.replaceChildren();
+      fileTypeRoute?.replaceChildren();
+      if (many) {
+        if (fileTypeLeg) fileTypeLeg.hidden = true;
+        if (fileTypeRoute) fileTypeRoute.hidden = true;
+        for (const [i, file] of files.entries()) {
+          const { row, place } = fileAskRow(file, i);
+          fileAsk.rows.push(row);
+          fileTypeMany.appendChild(row.box);
+          place();
+        }
+      } else {
+        const guess = image ? DOC_REQUEST : kind ?? guessFileType(files[0].name);
+        fileTypeRequest.hidden = !request;
+        for (const wrap of fileTypeGroup.querySelectorAll('.rux--radio-button-wrapper')) {
+          if (wrap !== fileTypeRequest) wrap.hidden = image;
+        }
+        for (const input of fileTypeGroup.querySelectorAll('input')) {
+          input.checked = input.value === guess && (guess !== DOC_REQUEST || request);
+        }
+        drawOnePlace();
+      }
+      drawFileAsk();
+      window.Rux?.modal?.open?.(fileTypeModal);
+      (many ? fileTypeMany.querySelector('select')
+        : fileTypeGroup.querySelector('input:checked') ?? [...fileTypeGroup.querySelectorAll('input')].find(i => !i.closest('[hidden]'))).focus();
+    });
+  }
+  /* Upload, or Upload and read: each file's label, with an itinerary's
+     route, once every file has one; a file of Something else with no name
+     typed keeps the dialog open on its Name field. */
+  function finishFileAsk(read) {
+    if (!fileAsk) return;
+    const rows = fileAsk.many ? fileAsk.rows
+      : [{ select: { value: pickedFileType() }, input: fileTypeInput, route: fileTypeRoute }];
+    const picks = [];
+    for (const row of rows) {
+      const picked = row.select.value;
+      if (!picked) return;
+      const label = picked === DOC_OTHER ? docLabelFor(row.input.value) : picked;
+      if (!label) {
+        nameError(row.input, 'Type a name for the file.');
+        row.input.focus();
         return;
       }
-      const picked = await askedType(file.name);
-      if (!picked) return;
+      picks.push({ label, route: picked === 'Itinerary' ? pickedRoute(row.route) : null });
+    }
+    const { resolve } = fileAsk;
+    fileAsk = null;
+    window.Rux?.modal?.close?.(fileTypeModal);
+    resolve({ picks, read: read || picks[0].label === DOC_REQUEST });
+  }
+  // Enter in a Name field does what the primary button does.
+  const pressFileAsk = () => finishFileAsk(!fileTypeRead.hidden && !fileTypeRead.disabled);
+  fileTypeAdd?.addEventListener('click', () => finishFileAsk(false));
+  fileTypeRead?.addEventListener('click', () => finishFileAsk(true));
+  fileTypeInput?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); pressFileAsk(); } });
+  fileTypeModal?.addEventListener('rux:modal-closed', () => {
+    const ask = fileAsk;
+    fileAsk = null;
+    ask?.resolve(null);
+  });
+
+  /* Adding files to a saved trip: the list's Add file row opens the file
+     dialog, and files dropped anywhere on the editor, or on the trip's bar,
+     are taken too. A file that is not a PDF is turned away; the rest are
+     asked about in one dialog, then go up one after another, each shown
+     going up under the list by Carbon's file item, from
+     `sink/file-uploader.html`, and each read once it is up when Upload and
+     read was pressed. Add file is disabled meanwhile, and `start` settles
+     once the files are up or the dialog closed. */
+  function fileAdder(tripId) {
+    const progress = el('div', 'rux--file-container');
+    const start = async files => {
+      if (!files.length || add.btn.disabled) return;
       add.btn.disabled = true;
-      try { await uploadFrom(tripId, picked.label, file, fileItem(progress, file.name), legOnScreen(), picked.route); }
-      finally { add.btn.disabled = false; }
+      try {
+        const pdfs = [];
+        for (const file of files) {
+          if (await isPdf(file)) pdfs.push(file);
+          else fileItem(progress, file.name).fail('Only PDF files can be added', 'Export the file as a PDF, then add it again.');
+        }
+        const asked = await askFiles(pdfs);
+        if (!asked) return;
+        for (const [i, file] of pdfs.entries()) {
+          const { label, route } = asked.picks[i];
+          await uploadFrom(tripId, label, file, fileItem(progress, file.name), legOnScreen(), route, asked.read);
+        }
+      } finally { add.btn.disabled = false; }
     };
-    const add = listAddRow({ label: 'Add file', id: 'scheduler-f-fileadd', onClick: () => pickFile(start) });
+    const add = listAddRow({ label: 'Add file', id: 'scheduler-f-fileadd', onClick: () => pickFile(file => start([file])) });
     return { li: add.li, progress, start };
   }
 
   /* The whole editor takes dropped files, on any tab, and says so while they
      are dragged over it. Only a drag carrying files is taken, so text dragged
-     inside it is left alone. Several files are asked about and added one
-     after another, until the editor closes. */
+     inside it is left alone. Several files are asked about in one dialog. */
   const carriesFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
   // A cancelled trip is read, so it takes no file.
   const takesFiles = () => !!filesAdd && !editing?.cancelled;
@@ -5176,15 +5388,9 @@
   panelEl?.appendChild(el('div', 'scheduler-panel-drop', 'Drop to add to this trip'));
   let addingDropped = false;
   async function addDropped(files) {
-    if (addingDropped) return;
+    if (addingDropped || !takesFiles() || panelEl.hidden) return;
     addingDropped = true;
-    const opened = editing;
-    try {
-      for (const file of files) {
-        if (!takesFiles() || editing !== opened || panelEl.hidden) break;
-        await filesAdd.start(file);
-      }
-    } finally { addingDropped = false; }
+    try { await filesAdd.start(files); } finally { addingDropped = false; }
   }
   panelEl?.addEventListener('dragover', e => {
     if (!takesFiles() || !carriesFiles(e)) return;
@@ -6262,18 +6468,29 @@
     return e.value.trim() ? (e.dataset.contactId || null) : null;
   };
 
-  /* A day-of slot's column: what its field says while it is drawn, null once
+  /* A day-of slot's column: the booking contact's while the slot is Same as
+     booking contact, what its field says while it is drawn, null once
      it is taken off in this edit, a draft's contact held on it for the leg not
      on screen, and as it opened while it is not drawn, as a split trip's other
      leg's slot is, so a leg's view saves only its own. Undefined while the
      contacts are not built at all. */
   const dayField = (n, key, fromField) => {
     if (!document.getElementById('scheduler-f-days')) return undefined;
-    if (document.getElementById(`scheduler-f-d${n}`)) return fromField();
     const d = editing?.days?.[n - 1];
-    if (d?.pending) return { ...d.pending, leg: d.leg }[key.slice(`trip_contact_${n}_`.length)] ?? null;
+    const part = key.slice(`trip_contact_${n}_`.length);
+    if (d?.booking) return { ...bookingAsSlot(), leg: d.leg ?? null }[part];
+    if (document.getElementById(`scheduler-f-d${n}`)) return fromField();
+    if (d?.pending) return { ...d.pending, leg: d.leg }[part] ?? null;
     return d?.removed ? null : editing?.before[key] ?? null;
   };
+  /* The booking contact as a day-of slot that is the booking contact saves
+     it: the same link and the trip's same copy of the name and phone, so the
+     slot is a contact like any other to everything that reads one. */
+  const bookingAsSlot = () => ({
+    id: linkId('scheduler-f-cfind') ?? null,
+    name: fieldVal('scheduler-f-cfind') ?? null,
+    phone: fieldVal('scheduler-f-cphone') ?? null,
+  });
 
   // A contact field's text: null when blank, undefined when not on screen.
   const fieldVal = id => {
@@ -6588,7 +6805,11 @@
     const failed = [];
     const val = id => (id && document.getElementById(id)?.value.trim()) || null;
     for (const s of CONTACT_SLOTS) {
-      const box = document.getElementById(s.name);
+      /* A slot that is Same as booking contact reads the booking contact's
+         fields, so it links whom the booking contact links, and a new person
+         typed there is one offer for both. */
+      const from = s.slot && editing.days?.[s.slot - 1]?.booking ? CONTACT_SLOTS[0] : s;
+      const box = document.getElementById(from.name);
       if (!box) {
         /* A draft's contact held for the leg not on screen is linked as a
            typed one is, by phone, then email, then name, and offers no one
@@ -6602,7 +6823,7 @@
         }
         continue;
       }
-      const p = { name: box.value.trim() || null, phone: val(s.phone), email: val(s.email), client: val(s.client) };
+      const p = { name: box.value.trim() || null, phone: val(from.phone), email: val(s.email), client: val(s.client) };
       const before = creating ? null : (editing.before[s.idKey] ?? null);
       const typedNow = field => creating || !same(p[field] ?? null, editing.before[s.copy[field]] ?? null);
       let id = null;
@@ -9198,12 +9419,12 @@
   });
 
   /* The new trip open in the editor filled from a request, its words, a
-     file of it or both: from the dialog, or from a file dropped on the new
-     trip, whether a customer's request or an itinerary, PO or contract kept
-     with it, since each names the trip's customer, days and places.
-     `answered` runs once Claude has answered, and a toast says what went
-     wrong where it did not. Each new trip is
-     filled once, so a second file dropped on it is only kept. */
+     file of it or both: from the dialog, or from a file added to the new
+     trip as a customer's request, or by Upload and read as an itinerary,
+     PO, contract or invoice kept with it, since each names the trip's
+     customer, days and places. `answered` runs once Claude has answered,
+     and a toast says what went wrong where it did not. Each new trip is
+     filled once, so a file added after that is only kept. */
   async function fillFromRequest({ text = '', file = null }, answered = () => {}) {
     const opened = editing;
     toast('working', 'Reading the request…');
@@ -10119,18 +10340,30 @@
 
       /* ── Trip contacts ──
          Whoever to reach while the trip runs, not "on-site": the person may
-         travel with the group or coordinate from a desk. The trip's own contacts are drawn, or one empty
-         contact when it has none, and the section's menu adds one up to the
-         schema's five or removes the last. Each stays in its own slot, up to
+         travel with the group or coordinate from a desk. The trip's own
+         contacts are drawn, Add contact adds one up to the schema's five, and
+         each tile's menu removes its own. Each stays in its own slot, up to
          the last one filled, with an empty slot before it drawn as an empty
          row, so a trip saved elsewhere with a gap opens unchanged.
+
+         SAME AS BOOKING CONTACT, the box over the tiles, makes the booking
+         contact a trip contact without typing them twice. Its slot draws no
+         tile and saves the booking contact's link and copy, read from the
+         Booking contact fields at Save (`dayField`, `linkContacts`), so an
+         edit to the booking contact carries over, and to everything that
+         reads a trip's contacts it is a contact like any other. A slot that
+         opens holding the booking contact exactly is that slot, so a trip
+         saved this way, or typed twice before the box, opens ticked.
+         Ticking takes an empty tile, or else the first free slot; unticking
+         leaves that slot an empty tile to type someone else into.
 
          A SPLIT TRIP SHOWS THE LEG ON SCREEN'S, as trip-shape.js hands them to
          its drivers: the drop-off's, or the pickup's own, a slot added on the
          pickup being the pickup's. A pickup with none of its own shows the
          drop-off's, to read, under Same as drop-off, and Add pickup contact
          under it starts its own. Both legs share the five slots, and a slot the other
-         leg holds is never drawn here, so it saves as it opened. */
+         leg holds is never drawn here, so it saves as it opened. Each leg has
+         its own Same as booking contact, since each leg's list is its own. */
       const view = viewWord();
       const savedIn = n => !creating && !!slotOf(trip, n);
       const lastHeld = [1, 2, 3, 4, 5].filter(savedIn).at(-1) ?? 0;
@@ -10139,6 +10372,15 @@
       for (const d of editing.days) d.open = view ? savedIn(d.n) && onView(d) : d.n <= lastHeld;
       // The slots this view draws, in slot order.
       const shown = () => editing.days.filter(d => d.open && onView(d));
+      // The view's slot that is the booking contact: the first holding them exactly, as Save would write it.
+      for (const d of editing.days) d.booking = false;
+      {
+        const b = bookingAsSlot();
+        const first = b.name && shown().find(d => ['id', 'name', 'phone']
+          .every(k => same(b[k], editing.before[`trip_contact_${d.n}_${k}`])));
+        if (first) first.booking = true;
+      }
+      const bookingSlot = () => shown().find(d => d.booking) ?? null;
       // A pickup with none of its own draws none: it shows the drop-off's.
       const borrowed = () => view === 'return' && !shown().length;
       // The first slot no leg savedIn, or one emptied in this edit.
@@ -10152,10 +10394,33 @@
       rowsHost.id = 'scheduler-f-days';
       const addList = el('ul', 'scheduler-list-body');
       addList.setAttribute('role', 'list');
+      const sameItem = checkField('scheduler-f-dsame', 'Same as booking contact', false);
+      const sameBox = sameItem.querySelector('input');
+      // A tile drawn with nothing typed in it, which ticking the box takes first.
+      const emptyTile = () => shown().find(d => !d.booking && !held(d)?.name && !held(d)?.phone) ?? null;
+      sameBox.addEventListener('change', () => {
+        const was = bookingSlot();
+        let focus = null;
+        if (was) {
+          Object.assign(was, { booking: false, fresh: true, removed: false });
+          focus = `scheduler-f-d${was.n}`;
+        } else {
+          const d = emptyTile() ?? freeSlot();
+          if (!d) return;
+          if (!d.open) openSlot(d);
+          d.booking = true;
+        }
+        drawContacts();
+        syncCopy();
+        refreshDirty();
+        (focus && document.getElementById(focus) || sameBox).focus();
+      });
 
-      // What a slot savedIn now: its fields while drawn, else as it opened, or
-      // nothing for a slot opened or emptied in this edit.
+      // What a slot savedIn now: the booking contact's while it is theirs, its
+      // fields while drawn, else as it opened, or nothing for a slot opened or
+      // emptied in this edit.
       const held = d => {
+        if (d.booking) return bookingAsSlot();
         const box = document.getElementById(`scheduler-f-d${d.n}`);
         if (box) {
           const name = box.value.trim();
@@ -10167,7 +10432,8 @@
       };
 
       /* Each contact is a tile, Name over Phone, as a group named
-         Contact 1 to 5 in the order drawn, the name its head shows over the
+         Contact 1 to 5 in the order they run, the booking contact's place
+         counted, the name its head shows over the
          fields with its menu at the end. The menu's Remove takes that contact off, its
          slot saved empty, so the others keep theirs. Add contact under the
          tiles opens the first free slot, up to five across both legs. The
@@ -10177,7 +10443,11 @@
       const drawContacts = () => {
         const rows = shown().map(d => [d, held(d)]);
         rowsHost.replaceChildren();
+        // Ticked while a slot is the booking contact; with none, ticking needs an empty tile or a free slot.
+        sameBox.checked = !!bookingSlot();
+        sameBox.disabled = !sameBox.checked && !emptyTile() && !freeSlot();
         rows.forEach(([d, c], i) => {
+          if (d.booking) return;
           const n = d.n;
           const row = el('div', 'rux--stack-vertical rux--stack-scale-5');
           // The tile's head names it, with its menu at the end, as a file's row carries Remove.
@@ -10249,8 +10519,10 @@
           const ofLeg = d => (d.leg === 'return') === (leg === 'return');
           const named = d => held(d)?.name;
           const holding = editing.days.find(d => !d.removed && ofLeg(d) && (d.open || d.pending || savedIn(d.n))
-            && named(d) && folded(named(d)) === folded(c.name));
-          const empty = here ? editing.days.find(d => d.open && onView(d) && !named(d)) : null;
+            && named(d) && folded(named(d)) === folded(c.name)
+            // The booking contact's slot takes the draft's only with no other phone, which it has no field to type into.
+            && !(d.booking && c.phone && phoneDigits(c.phone) !== phoneDigits(held(d).phone)));
+          const empty = here ? editing.days.find(d => d.open && onView(d) && !d.booking && !named(d)) : null;
           const d = holding ?? empty ?? freeSlot();
           if (!d) { full.push(c); continue; }
           if (here) {
@@ -10281,7 +10553,7 @@
       const dayHead = el('div', 'scheduler-group__head');
       dayHead.append(dayTitle);
       const dayBody = el('div', 'rux--stack-vertical rux--stack-scale-3');
-      dayBody.append(rowsHost, addList);
+      dayBody.append(sameItem, rowsHost, addList);
       const dayGroup = el('div');
       dayGroup.setAttribute('role', 'group');
       dayGroup.setAttribute('aria-labelledby', dayTitle.id);
@@ -10693,7 +10965,9 @@
             place: kept ? { ...kept } : loc ? savedAsPlace(loc) : { ...placeOf({}), name: name || address, address: address || null },
             arrive: time(s.arrive), leave: time(s.leave), date: isoOrNull(s.date ?? '') ?? from,
             leaveDate: isoOrNull(s.leave_date ?? '') ?? null,
-            dwell: 'on', drive: null, miles: null, driveChanged: false, drafted: true };
+            dwell: 'on', drive: null, miles: null, driveChanged: false, drafted: true,
+            // A copied stop's relief marks, read as a saved stop's are.
+            reliefs: reliefMarksOf({ relief_swaps: s.reliefs }).map(m => ({ ...m })) };
           // A night at the stop starts off duty, as route-figures.js reads one; a copied stop keeps its own wait.
           stop.dwell = ['on', 'off', 'sleeper'].includes(s.dwell) ? s.dwell : RF.nightDwell({ from }, stop);
           r.list.push(stop);
@@ -10703,8 +10977,9 @@
       };
       /* A COPIED TRIP'S PLACES go in as whole places, as a pick from the
          search would set them: the pickup, and the drop-off when it is not
-         the pickup, which a round trip's follows. */
-      routeTakesPlaces = async ({ pickup, drop }) => {
+         the pickup, which a round trip's follows, each end with the relief
+         marks it had. */
+      routeTakesPlaces = async ({ pickup, drop, reliefs }) => {
         if (pickup) {
           setVal('scheduler-f-pickup', pickup.address ?? '');
           await pickPickup(pickup);
@@ -10713,6 +10988,10 @@
           showDrop(true);
           setVal('scheduler-f-dropoff', drop.address ?? '');
           await pickDrop(drop);
+        }
+        if (reliefs) {
+          for (const end of ['pickup', 'drop']) r.endMarks[end] = reliefMarksOf({ relief_swaps: reliefs[end] }).map(m => ({ ...m }));
+          touch();
         }
       };
       /* A DRAFT'S STOP CHANGES go onto the saved stops they name by id, each
@@ -12566,7 +12845,7 @@
       const { list, body } = rowList();
       const progress = el('div', 'rux--file-container');
       editing.filesWaiting = [];
-      const add = listAddRow({ label: 'Add file', id: 'scheduler-f-fileadd', onClick: () => pickFile(start) });
+      const add = listAddRow({ label: 'Add file', id: 'scheduler-f-fileadd', onClick: () => pickFile(file => start([file])) });
       const draw = () => body.replaceChildren(...editing.filesWaiting.map(w => listRow({
         name: docTypeName(w),
         meta: ['Goes up with the save', fileSize(w.file.size)].filter(Boolean).join(' · '),
@@ -12576,24 +12855,30 @@
         open: () => window.open(URL.createObjectURL(w.file), '_blank', 'noopener'),
         items: [{ label: 'Remove', run: () => { editing.filesWaiting = editing.filesWaiting.filter(x => x !== w); draw(); } }],
       })), add.li);
-      /* A file dropped on a new trip it fills is read for the trip: a
-         screenshot or a customer's request only read, and an itinerary, PO
-         or contract kept with the trip too. */
-      async function start(file) {
-        if (!file) return;
-        const fills = fillsNewTrip();
-        if (!(await isPdf(file))) {
-          if (fills && /^image\/(jpeg|png)$/.test(file.type)) { await fillFromRequest({ file }); return; }
-          fileItem(progress, file.name).fail('Only PDF files can be added', 'Export the file as a PDF, then add it again.');
-          return;
+      /* Files dropped on or picked for a new trip wait for its first Save.
+         While the trip can still be filled in, for someone with a key, the
+         dialog offers Customer's request, a file read to fill the trip in
+         and not kept, and Upload and read reads the first itinerary, PO,
+         contract or invoice to fill the trip in too. A screenshot can only
+         be a request, so it is asked about alone. Nothing else is read. */
+      async function start(files) {
+        const pdfs = [];
+        for (const file of files) {
+          if (await isPdf(file)) pdfs.push(file);
+          else if (fillsNewTrip() && /^image\/(jpeg|png)$/.test(file.type)) {
+            if (await askFiles([file], { newTrip: true, image: true }) && editing?.filesWaiting) await fillFromRequest({ file });
+          } else fileItem(progress, file.name).fail('Only PDF files can be added', 'Export the file as a PDF, then add it again.');
         }
-        const picked = await askedType(file.name, { request: fills });
-        if (!picked || !editing?.filesWaiting) return;
-        if (picked.label === DOC_REQUEST) { await fillFromRequest({ file }); return; }
-        editing.filesWaiting.push({ file, label: picked.label });
+        const asked = await askFiles(pdfs, { newTrip: true });
+        if (!asked || !editing?.filesWaiting) return;
+        if (asked.picks[0].label === DOC_REQUEST) { await fillFromRequest({ file: pdfs[0] }); return; }
+        for (const [i, file] of pdfs.entries()) {
+          editing.filesWaiting.push({ file, label: asked.picks[i].label });
+          fileFillsBilling(asked.picks[i].label);
+        }
         draw();
-        fileFillsBilling(picked.label);
-        if (fills && PAPERS[picked.label]) await fillFromRequest({ file });
+        const paper = asked.read ? pdfs.find((f, i) => readsKind(asked.picks[i].label)) : null;
+        if (paper) await fillFromRequest({ file: paper });
       }
       filesBody = null;
       filesNote = null;
@@ -15858,7 +16143,7 @@
 
     if (item.id === 'scheduler-bar-menu-itinerary') {
       if (bar.dataset.itineraryId) openItinerary(bar);
-      else pickFile(file => uploadFrom(bar.dataset.tripId, 'Itinerary', file, null, barLeg(bar), barRoute(bar)));
+      else uploadAsked(bar.dataset.tripId, 'Itinerary', barLeg(bar), barRoute(bar));
       return;
     }
     const paper = BAR_PAPERS[item.id.replace('scheduler-bar-menu-', '')];
@@ -15866,7 +16151,7 @@
       const trip = panelIndex.trips.get(bar.dataset.tripId);
       const doc = trip ? barPaperOf(trip, paper) : null;
       if (doc) openDocument(doc, bar, trip);
-      else pickFile(file => uploadFrom(bar.dataset.tripId, paper, file));
+      else uploadAsked(bar.dataset.tripId, paper);
       return;
     }
 
@@ -16185,11 +16470,11 @@
   }
 
   /* ── In QuickBooks ──
-     QuickBooks for Mac has no way for the scheduler to look, so the office
-     says what is there: a trip is invoiced once the Billing tab records an
-     invoice, and before that its estimate is marked from the bar menu. The
-     mark is on `trip_prep`, so a press never moves `updated_at` under an open
-     editor. A placeholder is not a trip yet and has neither. */
+     A trip is invoiced once the Billing tab records an invoice, made in
+     QuickBooks Online or typed in by hand. Before that the bar menu can send
+     it to the QuickBooks page's list, marked on `trip_prep`, so a press never
+     moves `updated_at` under an open editor. A placeholder is not a trip yet
+     and has neither. */
   const prepOf = trip => (Array.isArray(trip?.trip_prep) ? trip.trip_prep[0] ?? null : trip?.trip_prep ?? null);
   /* The trip's invoice: its first number, or the old column's, as `number`,
      and its newest Invoice file as `file`; null on a trip with none. */
@@ -18786,7 +19071,7 @@
       { documentId: doc.id, fileName: doc.file_name });
   }
 
-  // One file dialog for every entry point: Add file, Replace and the bar menu's Upload itinerary.
+  // One file dialog for every entry point: Add file, Replace and the bar menu's and phone sheet's uploads.
   const filePicker = el('input', 'rux--visually-hidden');
   filePicker.type = 'file';
   filePicker.accept = '.pdf,application/pdf';
@@ -18844,8 +19129,10 @@
      or a contract fills its Billing row in the open editor. An itinerary goes
      to `leg`, the leg on screen or the bar's, on a trip of more than one, and
      to `route` alone, the one picked or the bar's, on a leg of more than one
-     route; the toast says which. */
-  async function uploadFrom(tripId, label, file, item, leg = null, route = null) {
+     route; the toast says which. A file is read once it is up only when
+     `read`, from Upload and read, and reading opens its trip on the paper's
+     tab where it is not open. */
+  async function uploadFrom(tripId, label, file, item, leg = null, route = null, read = false) {
     const routeId = label === 'Itinerary' ? docRouteId(tripId, route) : null;
     const legId = label === 'Itinerary' ? (routeId ? SHAPE.legOfRoute(shapedTrip(tripId), routeId).id : docLegId(tripId, leg)) : null;
     if (!(await isPdf(file))) {
@@ -18867,14 +19154,30 @@
     await refreshDocuments(tripId);
     const trip = legId ? shapedTrip(tripId) : null;
     toast('success', `${file.name} was added ${trip ? `for ${filePlacePhrase(trip, { legId, routeId })}` : 'to the trip'}.`);
-    if (PAPERS[label] && (await readerOn())) readFile(tripId, doc, true);
+    if (read && PAPERS[label]) await readFile(tripId, doc, true);
     return true;
+  }
+
+  /* A paper uploaded from a bar's menu or the phone sheet: picked, asked
+     about with the kind the menu named already chosen, and filed under the
+     bar's leg and route. Upload leaves the trip shut; Upload and read opens
+     it on the paper's tab. */
+  function uploadAsked(tripId, kind, leg = null, route = null) {
+    pickFile(async file => {
+      if (!(await isPdf(file))) {
+        toast('error', 'Only PDF files can be added. Export it as a PDF first.');
+        return;
+      }
+      const asked = await askFiles([file], { kind, placed: true });
+      if (asked) await uploadFrom(tripId, asked.picks[0].label, file, null, leg, route, asked.read);
+    });
   }
 
   /* READING A PO, AN ITINERARY, A CONTRACT OR AN INVOICE, by the
      trip-file-reader Edge Function with the reader's own Claude key or else
-     the company's, both linked in Settings. Uploading one reads it at once
-     for someone with a key, and Read on the file's menu reads one again.
+     the company's, both linked in Settings. Nothing is read by itself: a
+     paper is read by Upload and read as it goes up, or by Read on the
+     file's menu later, either only for someone with a key.
      What it found is laid in as a draft's fields are, marked to check, and
      only Save writes it: a PO on Billing, with a note where its customer is
      not the trip's; a contract the customer signed as Billing's Contract
@@ -18882,10 +19185,10 @@
      saying so; an invoice as an invoice recorded by hand, or only compared
      where the trip's invoice is in QuickBooks; and an itinerary on the Route
      tab of the leg and route it was handed, its stops replacing the leg's
-     after the editor asks. A paper uploaded where its trip is not open, as
-     from the bar menu, opens the trip on that tab. A new trip's files go up
-     with its first Save, and only the first fills the trip, as a request;
-     Read reads one once it is saved. */
+     after the editor asks. A paper read where its trip is not open, as from
+     the bar menu, opens the trip on that tab. A new trip's files go up with
+     its first Save, and the one Upload and read reads fills the trip, as a
+     request does; Read reads one once it is saved. */
   const PAPERS = {
     PO: { name: 'PO', tab: 'billing', lay: answer => layPoReading(answer),
       done: ['The PO is filled in', 'Check the marked fields on Billing, then Save.'] },
@@ -19203,7 +19506,7 @@
       icon_for: bar => (bar.dataset.itineraryId ? '#i-attachment' : '#i-upload'),
       blocked: bar => (bar.dataset.itineraryId || client ? null : 'No itinerary yet'),
       run: bar => (bar.dataset.itineraryId ? openItinerary(bar)
-        : pickFile(file => uploadFrom(bar.dataset.tripId, 'Itinerary', file, null, barLeg(bar), barRoute(bar)))) },
+        : uploadAsked(bar.dataset.tripId, 'Itinerary', barLeg(bar), barRoute(bar))) },
   ];
   /* THE LISTS DROPPED FROM A BUTTON: a seat's drivers, from a seat on a
      bar or the phone sheet's Driver row, which fill that seat alone; the
@@ -19263,7 +19566,7 @@
      for, in role order: each its seat's mark as the bar draws it, its name
      and who is in it. One the board cannot fill shows greyed. */
   function fillSeatItems(bar, list) {
-    const hidden = [...bar.querySelectorAll(':scope > .scheduler-bar__drivers > .scheduler-bar__crew > .scheduler-crew[data-seat]')].slice(2);
+    const hidden = [...bar.querySelectorAll(':scope > .scheduler-bar__drivers > .scheduler-bar__crew:not(.scheduler-bar__crew--day) > .scheduler-crew[data-seat]')].slice(2);
     list.replaceChildren(...hidden.map(seat => {
       const role = seat.dataset.seat;
       const fills = !!seatToFill(bar, role);
@@ -20572,11 +20875,70 @@
     if (menu) { window.Rux?.menu?.close?.(menu); menu.hidden = true; }
     goToday();
   });
-  // What the colours mean: the legend of the bus column's gauges, in a window of its own.
+  /* WHAT THE COLOURS MEAN, the board's marks with their words, drawn from
+     the tables that draw them, road-bar.js's seat squares and bar.js's
+     marks, so it says what the board shows; each group is one part of the
+     board, its rows a mark and what it says. */
+  function fillLegend(box) {
+    const row = (mark, words) => {
+      const li = el('li', 'scheduler-legend__row');
+      li.append(mark ?? el('span', 'scheduler-legend__blank'), el('span', null, words));
+      return li;
+    };
+    const group = (title, rows) => {
+      const part = el('section', 'scheduler-legend__group');
+      const list = el('ul', 'scheduler-legend__list');
+      list.append(...rows);
+      part.append(el('h3', 'scheduler-legend__title', title), list);
+      return part;
+    };
+    const swatch = kind => { const s = el('span', 'scheduler-legend__swatch'); s.dataset.swatch = kind; return s; };
+    const term = words => el('span', 'scheduler-legend__term', words);
+    const icon = (href, tone = null) => { const s = svgUse(href, '16', '0 0 32 32'); if (tone) s.dataset.tone = tone; return s; };
+    const seat = (key, tone = null) => RoadBar.stateEl(key, tone);
+    const RL = Live.READY_MS / 60e3;
+    box.replaceChildren(
+      group('A trip', [
+        row(swatch('out'), 'Green: Samsara has seen the bus leave the yard, and it is not back. A bus still in the yard stays its own colour, whatever the clock says.'),
+        row(swatch('back'), 'Grey: the bus is back at the yard.'),
+        row(term('Sun 6:46a'), 'While it is out, the times are what happened: when it left the yard, its day first when that was not today.'),
+        row(term('Back not set'), 'The trip has no yard-back time, so how late it is cannot be told.'),
+        row(term('Not out 12m'), `Still in the yard past its yard-out by more than ${Road.LATE_MIN} minutes.`),
+        row(term('12m late'), 'Late to the spot, as the drive from where it is says.'),
+        row(icon('#r-chat--dot', 'warning'), 'The dot on Updates is the trip\'s worst alert, red or yellow; 1d beside it is how old the newest update is.'),
+      ]),
+      group('Each seat, from ' + RL + ' minutes before yard-out', [
+        ...['driving', 'on', 'yard', 'sleeper', 'off', 'personal'].map(key => row(seat(key), RoadBar.DUTY[key].word)),
+        row(seat('unknown'), `Not logged into this bus: before it leaves, a driver Samsara has in no bus of theirs.`),
+        row(seat('none'), 'Not in Samsara at all.'),
+        row(seat('off', { badge: 'blue', word: 'Resting' }), 'Resting less than eight hours. Their tile says when the eight hours end, Rest to 3:11p.'),
+        row(seat('driving', { badge: 'red', word: 'Over hours' }), 'Over hours: Samsara counts a violation running. Their card names the limit.'),
+        row(window.SchedulerBar.stateMark(RoadBar.AWAY, 'In another bus'), 'Logged into a bus that is not theirs.'),
+        row(window.SchedulerBar.stateMark(RoadBar.RIDING, 'Riding'), 'Riding in another of the trip\'s buses.'),
+        row(window.SchedulerBar.doneMark(), 'The bus is back: their part is done.'),
+      ]),
+      group('Each bus', [
+        row(term('Yard'), 'Under the number, where the bus is: Yard within a quarter mile of it, else its town.'),
+        row(term('Off 12h'), `How long the engine has been off, or idling, amber past ${BusHead.IDLE_MS / 60e3} minutes; moving, its speed, amber over ${BusHead.SPEEDING} mph.`),
+        row(icon('#i-gas-station'), `The fuel in quarters: orange at ${BusHead.FUEL.low}% and red at ${BusHead.FUEL.critical}%.`),
+        row(swatch('out'), 'Green while the bus is out on a trip, as its bar is.'),
+        row(icon('#r-coach--side--filled--dot', 'warning'), 'A dot on the bus: something wants a look, in its tip. Red is an engine stop lamp, an unsafe inspection or a paper expired.'),
+      ]),
+      group('Each driver', [
+        row(icon('#i-user'), 'An outline person: part-time, contract or seasonal.'),
+        row(icon('#r-user--filled--dot', 'warning'), 'A dot on the person: a paper within 45 days, Logged out, or another alert in their card; red when they cannot drive.'),
+        row(term('Rest to 3:11p'), 'Resting: when their eight hours of rest end. Rested once they have.'),
+        row(term('Logged out'), `On a trip, or within ${RL} minutes of its yard-out, and not logged into their bus.`),
+        row(term('1h'), 'Driving time left, amber under two hours.'),
+      ]),
+    );
+  }
   document.getElementById('scheduler-menu-lights')?.addEventListener('click', () => {
     const menu = document.getElementById('scheduler-view-menu');
     if (menu) { window.Rux?.menu?.close?.(menu); menu.hidden = true; }
     const modal = document.getElementById('scheduler-lights-modal');
+    const box = document.getElementById('scheduler-legend');
+    if (box) fillLegend(box);
     if (modal) window.Rux?.modal?.open?.(modal);
   });
   // The week on screen as the forms page's week schedule, in its own tab.
@@ -22121,9 +22483,10 @@
      Every field it touched is marked. Nothing reaches the database until
      Save. The draft is deleted when the panel closes, saved or not, because
      it has been read either way. A copied trip is filled the same way, and
-     adds two things a connector draft does not carry: `route_places`, the
-     pickup and drop-off as whole places, and a stop's own `place` and
-     `dwell`, so a copy keeps the points on the map its stops had. */
+     adds what a connector draft does not carry: `route_places`, the pickup
+     and drop-off as whole places with the relief marks on each, and a stop's
+     own `place` and `dwell`, so a copy keeps the points on the map its stops
+     had. */
 
   /* Each field a draft may fill, and the control it is typed into, in the
      order they are typed: draft-fields.js's list, which the connector reads
@@ -22595,9 +22958,10 @@
      Save. Every day moves with the first, keeping its distance from it.
      The new trip starts with no bus, driver, confirmation, email thread,
      purchase order, contract, invoice, payment, update or file, which belong
-     to the old trip's own day. Its quote lines come with their prices as the
+     to the old trip's own day. Its reliefs come as the stops' marks, so each
+     is a seat with no driver yet, as its vehicles are. Its quote lines come with their prices as the
      old trip had them, typed, so a different route does not reprice them. */
-  const COPY_LEFT = () => `The driver and ${vehicleNoun(1)}, confirmation, email thread, purchase orders, contract, invoices, payments, updates and files stay with the old trip.`;
+  const COPY_LEFT = () => `The drivers and ${vehicleNoun(1)}, confirmation, email thread, purchase orders, contract, invoices, payments, updates and files stay with the old trip.`;
 
   /* The draft fields, the route's places, the stops and the quote lines a
      saved trip gives for a new one starting on `firstDay`, with words for what
@@ -22672,10 +23036,26 @@
     const middle = dropRow ? inner.slice(0, -1) : [];
     const pickup = pickupRow ? placeOf(pickupRow) : null;
     const drop = dropRow ? placeOf(dropRow) : null;
+    /* Each stop's relief marks, where Relief 1 gets off and Relief 2 gets on.
+       A mark names its vehicle by the old trip's id, which the copy's empty
+       vehicles do not have, so it names none: on a route of one vehicle of
+       ours that is the one, and on more the office picks it once saved. */
+    const routeStop = rows[0] ?? null;
+    const many = routeStop ? window.SchedulerLegFacts.routeVehicles(trip, routeStop).length > 1 : false;
+    const marksOf = row => reliefMarksOf(row).map(m => ({ relief: m.relief, swap: m.swap }));
+    const copied = [pickupRow, ...inner].flatMap(marksOf);
+    if (many && copied.length) said.push('The reliefs\' stops are marked, and with more than one vehicle on the route, each mark needs its vehicle chosen in the stop\'s window once this is saved.');
+    const unmarked = [...new Set((trip.trip_assignments || []).filter(a => keyOfRow(trip, a) === out.id)
+      .flatMap(a => (a.trip_drivers || []).filter(d => d.role === 'relief').map(d => d.relief_number ?? 1)))]
+      .filter(n => !copied.some(m => m.relief === n)).sort((a, b) => a - b);
+    if (unmarked.length) said.push(`${unmarked.map(n => `Relief ${n}`).join(' and ')} had no stop marked, so ${unmarked.length === 1 ? 'it is' : 'they are'} not copied. Mark ${unmarked.length === 1 ? 'its stop' : 'their stops'} on the Route tab.`);
     const places = {};
     if (pickup?.address || pickup?.name) places.pickup = pickup;
     // A drop-off at the pickup is what the pickup's own place already gives.
     if ((drop?.address || drop?.name) && !samePlace(drop, pickup)) places.drop = drop;
+    // A relief who gets off at the pickup or on at the drop-off is marked on the route's ends.
+    const ends = { pickup: marksOf(pickupRow), drop: marksOf(dropRow) };
+    if (ends.pickup.length || ends.drop.length) places.reliefs = ends;
     if (Object.keys(places).length) fields.route_places = places;
     put('departure_time', hhmmOrNull(inner[0]?.depart_prev));
     put('return_time', hhmmOrNull(backRow?.depart_prev));
@@ -22685,7 +23065,7 @@
         return { name: st.name ?? null, address: st.address ?? null, place: placeOf(st),
           arrive: hhmmOrNull(st.arrive), leave: hhmmOrNull(next?.depart_prev),
           date: move(st.arrive_date ?? st.depart_prev_date), leave_date: move(next?.depart_prev_date),
-          dwell: st.dwell_status ?? null };
+          dwell: st.dwell_status ?? null, reliefs: marksOf(st) };
       });
     }
 

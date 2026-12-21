@@ -491,7 +491,9 @@ const window = {};
      takes them, each relief part a row of its own in the role it has on
      that bus, with `swap_at` its swap time, the stop's arrival, and `swap_stop` the stop's id; every part but the row's
      first on its own vehicle carries `part_of`, the row's id, and no pay,
-     miles or steps, so the person is counted once. */
+     miles or steps, so the person is counted once. A relief row with no
+     mark on its leg yet is a seat by its number, relief 1 at start and the
+     rest at end, with no swap time. */
   const RELIEF_ROLE = { off: 'relief-start', on: 'relief-end' };
   const RELIEF = new Set(Object.values(RELIEF_ROLE));
   const reliefMarksOf = row => (Array.isArray(row?.relief_swaps) ? row.relief_swaps : [])
@@ -536,8 +538,14 @@ const window = {};
   }
   function seatRowsOf(trip, assign) {
     const own = (assign.trip_drivers || []).filter(d => d.role !== 'relief');
-    const parts = reliefPartsOf(trip).filter(p => p.assign && String(p.assign.id) === String(assign.id));
-    return [...own, ...parts.map(p => {
+    const marks = reliefPartsOf(trip);
+    const parts = marks.filter(p => p.assign && String(p.assign.id) === String(assign.id));
+    const legKey = legKeyOf(trip, assign);
+    const marked = new Set(marks.filter(p => p.legKey === legKey).map(p => p.relief));
+    const unmarked = (assign.trip_drivers || []).filter(d => d.role === 'relief' && !marked.has(d.relief_number ?? 1))
+      .map(d => ({ ...d, role: (d.relief_number ?? 1) === 1 ? 'relief-start' : 'relief-end', relief_number: d.relief_number ?? 1,
+        swap_at: null, swap_place: null, swap_stop: null }));
+    return [...own, ...unmarked, ...parts.map(p => {
       const home = !p.d || p.primary;
       const row = p.d ?? {};
       return { ...(home ? row : { id: row.id ?? null, driver_id: row.driver_id ?? null, instructions: row.instructions ?? null, part_of: row.id ?? null }),
@@ -587,7 +595,7 @@ const window = {};
     for (const r of ROLES) {
       if (RELIEF.has(r.role)) {
         for (const d of seats.filter(x => x.role === r.role)) {
-          crew.push(d.driver_id ? seatOf(r, d) : { ...r, leg, legKey, needed: true, relief: d.relief_number, swapAt: d.swap_at ?? null, swapPlace: d.swap_place ?? null });
+          crew.push(d.driver_id ? seatOf(r, d) : { ...r, leg, legKey, needed: true, relief: d.relief_number, swapAt: d.swap_at ?? null, swapPlace: d.swap_place ?? null, swapStop: d.swap_stop ?? null });
         }
         continue;
       }
@@ -1920,6 +1928,8 @@ const window = {};
       span: daysBetween(vs, ve) + 1,
       fromPrev: a < weekStart,
       toNext: b > weekEnd,
+      // The leg's days before the first the bar draws, which a day on the leg is counted back by.
+      cut: daysBetween(a, vs),
     };
   };
 

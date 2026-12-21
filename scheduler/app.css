@@ -233,17 +233,18 @@
      each surface's padding holds its cards 16px clear, as `.scheduler-section`
      says. */
   --scheduler-edge: var(--scheduler-gap-clear);
-  /* A DAY ON THE STRIP IS 240PX AND THE BUS COLUMN THE TILE'S 104PX, 41px on
+  /* A DAY ON THE STRIP IS 240PX AND THE BUS COLUMN THE TILE'S 144PX, 41px on
      a compact board, whatever the window or the panels beside the week, so a
      change of width shows more of the strip or less and moves no trip. 240px
      holds a destination and both times on one line. The
-     tile's 104px is its card's 16px clear of the panel's side and the card's
-     88px: its 8px inset either side and the 72px between, which holds the
-     bus's drawing, 4px, a number, 8px and its alert. Its other side stands on the edge,
+     tile's 144px is its card's 16px clear of the panel's side and the card's
+     128px: its 8px inset either side and the 112px between, which holds the
+     bus's drawing, a number and its alert, and a town's name on the line
+     under them. Its other side stands on the edge,
      so the card is 8px from the first day's bars as two bars are. It has
      no rule beside it, as a compact board's has. */
   --scheduler-strip-day: 240px;
-  --scheduler-tile-head: calc(var(--scheduler-surface-inset) + var(--rux-spacing-11) + var(--rux-spacing-03));
+  --scheduler-tile-head: calc(var(--scheduler-surface-inset) + var(--rux-spacing-11) + var(--rux-spacing-09));
   --scheduler-day-w: var(--scheduler-strip-day);
   --scheduler-day-track: var(--scheduler-day-w);
   --scheduler-head-w: calc(var(--scheduler-head-min) + var(--scheduler-edge));
@@ -960,7 +961,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    `scheduler/docs/board-layout.md` has the measures; its type and seats
    are the tip's. A phone's board keeps the narrow column above, so the
    parts only the tile shows are drawn here alone. */
-.scheduler-row-head :is(.scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def) { display: none; }
+.scheduler-row-head :is(.scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def, .scheduler-row-head__late) { display: none; }
 .scheduler-row-head :is(.scheduler-row-head__fuel-icon, .scheduler-row-head__no-signal) { display: none; }
 /* The tile, with no rule beside it: the tiles are the column's edge, and the
    board comes to rest on a day, so no trip stands cut by it. */
@@ -1035,7 +1036,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   --scheduler-head-quiet-ink: var(--scheduler-on-road-ink);
   --scheduler-head-moving: var(--scheduler-on-road-ink);
 }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-on-trip] :is(.scheduler-row-head__num, .scheduler-row-head__body) {
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-on-trip] :is(.scheduler-row-head__num, .scheduler-row-head__body, .scheduler-row-head__place) {
   --rux-text-primary: var(--scheduler-on-road-ink);
   --rux-text-secondary: var(--scheduler-on-road-ink);
   --rux-icon-primary: var(--scheduler-on-road-ink);
@@ -1110,11 +1111,11 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head :is(.scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def) { display: inline-flex; }
-/* The speed is heading-compact-02 and Idle and Off heading-compact-01, on
-   the row's height so the tile's rows stay put: a word with its minutes is
-   wider than the tile at the larger size. Every unit and elapsed time is
-   label-01, on the same baseline as its reading. */
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head :is(.scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def, .scheduler-row-head__late) { display: inline-flex; }
+/* The speed, Idle and Off are label-01, the times' type on the bar beside
+   them, on the row's height so the tile's rows stay put. Every unit and
+   elapsed time is label-01 too, on the same baseline as its reading,
+   dimmed as a time's a or p is. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__dial { grid-row: 3; display: flex; align-items: center; block-size: var(--scheduler-state-h); max-inline-size: 100%; margin: 0; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__speed {
   flex-direction: row;
@@ -1124,15 +1125,10 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   line-height: var(--scheduler-row-h);
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__speed > :first-child {
-  font-size: var(--rux-heading-compact-02-font-size);
-  font-weight: var(--rux-heading-compact-02-font-weight);
+  font-size: var(--rux-label-01-font-size);
+  font-weight: var(--rux-label-01-font-weight);
   line-height: var(--scheduler-row-h);
-  letter-spacing: var(--rux-heading-compact-02-letter-spacing);
-}
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__speed--word > :first-child {
-  font-size: var(--rux-heading-compact-01-font-size);
-  font-weight: var(--rux-heading-compact-01-font-weight);
-  letter-spacing: var(--rux-heading-compact-01-letter-spacing);
+  letter-spacing: var(--rux-label-01-letter-spacing);
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head :is(.scheduler-row-head__under, .scheduler-row-head__fuel-unit, .scheduler-row-head__no-signal) {
   font-size: var(--rux-label-01-font-size);
@@ -1140,7 +1136,32 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   line-height: var(--rux-label-01-line-height);
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head .scheduler-row-head__under { display: inline; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head .scheduler-row-head__under { display: inline; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; opacity: var(--scheduler-quiet, .85); }
+/* WHERE THE BUS IS, under its number, behind Carbon's location pin: `Yard`
+   in the helper grey, or its town cut short where it is too long, in the
+   customer line's type on the bar beside it. bus-head.js draws it on the
+   Mac's tile alone. */
+.scheduler-row-head__place { display: none; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head > .scheduler-row-head__place {
+  display: flex;
+  align-items: center;
+  gap: var(--rux-spacing-02);
+  grid-row: 2;
+  grid-column: 1;
+  justify-self: stretch;
+  min-inline-size: 0;
+  white-space: nowrap;
+  font-size: var(--rux-label-01-font-size);
+  font-weight: var(--rux-label-01-font-weight);
+  line-height: var(--scheduler-row-h);
+  letter-spacing: var(--rux-label-01-letter-spacing);
+  opacity: var(--scheduler-quiet, .85);
+}
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head > .scheduler-row-head__place[data-yard] { color: var(--rux-text-helper); }
+/* The pin in the 16px icon column, grey as Yard is, the bus's drawing over
+   it and the fuel pump under it, so the town starts where the number does. */
+.scheduler-row-head__place-icon { display: block; flex: none; color: var(--rux-icon-secondary); }
+.scheduler-row-head__place-name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head[data-signal-lost] .scheduler-row-head__speed { display: none; }
 /* "No signal" is 53px on one line and the box holds 46px, so it stands on
    the state's two label lines, "No" over "signal". */
@@ -1171,13 +1192,15 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   inline-size: calc(4 * 7px + 3 * var(--rux-spacing-01));
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__fuel[data-level="critical"] { --scheduler-tank-ink: var(--rux-text-error); }
-/* THE TILE'S FOUR ROWS: the number level with the destination, the fuel
-   and the equipment level with the drivers, and the state in the middle,
-   the same space over and under it. */
+/* THE TILE'S FOUR ROWS ARE THE BAR'S FOUR LINES: the number level with the
+   destination, where the bus is with the customer, the state with the
+   times, and the fuel with the drivers. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="4"] .scheduler-row-head {
-  --scheduler-state-clear: calc((var(--scheduler-bar-lines-h) - 2 * var(--scheduler-row-h) - var(--scheduler-state-h)) / 2);
-  grid-template-rows: var(--scheduler-row-h) var(--scheduler-state-clear) var(--scheduler-state-h) var(--scheduler-state-clear) var(--scheduler-row-h);
+  grid-template-rows: repeat(4, var(--scheduler-row-h));
 }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="4"] .scheduler-row-head__dial { block-size: var(--scheduler-row-h); }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="4"] .scheduler-row-head__level[data-tank="F"] { grid-row: 4; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="4"] .scheduler-row-head__insp { grid-row: 3 / span 2; }
 /* The loading skeleton. index.html ships it inside the grid and render()
    replaces it, so it uses the real row, head and track rules and the week
    arrives without anything moving. The grey and the shimmer are Carbon's
@@ -1719,8 +1742,8 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   text-decoration-thickness: 2px;
   text-underline-offset: 2px;
 }
-/* "12m late", after the times on a board's bar and after the destination on
-   a phone's, whose times line has no room for it. */
+/* "12m late" or "Not out 12m", after the times on a board's bar and after
+   the destination on a phone's, whose times line has no room for it. */
 .scheduler-bar__late {
   flex: none;
   color: var(--scheduler-late);
@@ -1744,6 +1767,9 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   --scheduler-quiet: 1;
 }
 .scheduler-bar[data-progress] .scheduler-bar__late { color: var(--scheduler-live-ink); }
+/* "Back not set" in place of the yard-back a trip out lacks, road-bar.js's,
+   at the late words' weight, since the board cannot time the trip without it. */
+.scheduler-bar__unset { font-weight: var(--rux-heading-compact-01-font-weight); }
 /* A bar whose bus is still out is not back, so it shows no close-out yet. */
 .scheduler-bar--road .scheduler-bar__end > .scheduler-bar__billed { display: none; }
 .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > * {
@@ -2546,6 +2572,8 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    most, and where even that is not enough the row cuts at its end. */
 /* Crew members stand the row's 8px apart. */
 .scheduler-bar__crew { display: flex; align-items: center; gap: var(--rux-spacing-03); min-inline-size: 0; overflow: hidden; }
+/* A seat road-bar.js takes off the bar, an empty relief whose stop is passed, with its join. */
+.scheduler-bar__crew > [hidden] { display: none; }
 
 /* WHO ELSE IS ON THIS TRIP: a 16px face for each person at the end of the
    destination row, before the alert, the alert's own size, so a face never
@@ -2799,23 +2827,33 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 .scheduler-crew__dot { inline-size: 13px; block-size: 13px; border-radius: 50%; background: currentColor; }
 .scheduler-crew__mark--empty > .scheduler-crew__dot { box-sizing: border-box; background: none; border: 1.5px dashed currentColor; }
 
-/* THE LEGEND, the view menu's What the colours mean: a bus head's level bar
-   in each colour it takes. */
-.scheduler-lights { display: grid; gap: var(--rux-spacing-04); margin: 0; padding: 0; list-style: none; }
-.scheduler-lights > li { display: flex; align-items: center; gap: var(--rux-spacing-05); }
-.scheduler-lights__swatch {
-  --scheduler-swatch: var(--scheduler-head-normal);
-  flex: none;
-  inline-size: 19px;
-  block-size: 3px;
-  margin-inline-start: var(--rux-spacing-04);
-  border-radius: var(--scheduler-meter-radius, 0);
-  background: linear-gradient(to right, var(--scheduler-swatch) 0 60%, color-mix(in srgb, var(--scheduler-swatch) 28%, transparent) 0);
+/* THE LEGEND, the view menu's What the colours mean, which data.js fills
+   from the marks' own tables: a group for each part of the board, its
+   heading over rows of a mark, 16px or a few words in the mark's type, and
+   what it says. A swatch is a bar's colour; an alert's dot takes the
+   status yellow it wears on the board. */
+.scheduler-legend { display: grid; gap: var(--rux-spacing-06); }
+.scheduler-legend__title {
+  margin: 0 0 var(--rux-spacing-03);
+  font-size: var(--rux-heading-compact-01-font-size);
+  font-weight: var(--rux-heading-compact-01-font-weight);
+  line-height: var(--rux-heading-compact-01-line-height);
+  letter-spacing: var(--rux-heading-compact-01-letter-spacing);
 }
-.scheduler-lights__swatch[data-light="scan"] { opacity: .45; }
-.scheduler-lights__swatch[data-light="error"] { --scheduler-swatch: var(--scheduler-head-critical); }
-.scheduler-lights__swatch[data-light="warning"] { --scheduler-swatch: var(--scheduler-head-low); }
-.scheduler-lights__note { margin-block-start: var(--rux-spacing-06); color: var(--rux-text-secondary); }
+.scheduler-legend__list { display: grid; gap: var(--rux-spacing-03); margin: 0; padding: 0; list-style: none; }
+.scheduler-legend__row { display: grid; grid-template-columns: 6rem 1fr; align-items: start; gap: var(--rux-spacing-04); color: var(--rux-text-secondary); }
+.scheduler-legend__row > :first-child { justify-self: start; color: var(--rux-text-primary); }
+.scheduler-legend__row > svg[data-tone="warning"] { --rux-icon-inner: var(--rux-status-yellow); }
+.scheduler-legend__term {
+  font-size: var(--rux-label-01-font-size);
+  font-weight: var(--rux-heading-compact-01-font-weight);
+  line-height: var(--rux-body-compact-01-line-height);
+  letter-spacing: var(--rux-label-01-letter-spacing);
+  white-space: nowrap;
+}
+.scheduler-legend__swatch { display: block; inline-size: var(--rux-spacing-07); block-size: var(--rux-spacing-05); }
+.scheduler-legend__swatch[data-swatch="out"] { background: var(--rux-status-green); }
+.scheduler-legend__swatch[data-swatch="back"] { background: var(--rux-layer-accent-01); }
 
 /* ON A BAR LONGER THAN A DAY the rows keep to the width a one-day bar gives
    them: one day of this bar, worked out as the bar's own width is, less the
@@ -2959,6 +2997,49 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 }
 /* Carbon's 2px focus ring, inside the seat, clear of the bar's edges. */
 .scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener]:focus-visible { outline-offset: -2px; }
+/* EVEN SPACE EITHER SIDE OF WHAT JOINS TWO SEATS, the swap arrows or "&":
+   the seat before them ends 8px after its words and the seat after starts
+   8px before its mark, as named seats stand the crew's 8px gap from them,
+   in the head and on a relief's own day. */
+.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > [data-menu-opener]:has(+ .scheduler-bar__join) {
+  --scheduler-seat-end: var(--rux-spacing-03);
+}
+.scheduler-page:not([data-board="compact"]) .scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew > .scheduler-bar__join + [data-menu-opener] {
+  --scheduler-seat-start: var(--rux-spacing-03);
+}
+/* The plus of a seat to fill draws 4px in from its box, where an answer's
+   circle draws 1px in and the arrows 2px, so after a join it stands 4px
+   nearer, and its ink is as far from the arrows as the words before them. */
+.scheduler-bar__crew > .scheduler-bar__join + .scheduler-crew > .scheduler-crew__mark--empty { margin-inline-start: calc(-1 * var(--rux-spacing-02)); }
+/* A RELIEF STANDS ON THEIR OWN DAY, bar.js's day crew: the swap arrows
+   and their seat on the crew line, `--scheduler-crew-day` days in, starting
+   and ending on that day's padding as the head's words do on its day, at
+   most a day wide, the line over them left empty. It stands on the bar, not
+   the head's row, so the head's one-day width never cuts it. A seat button
+   reaches the foot, as the head's do, and ends on its words' padding. A
+   relief at end, `--end`, ends on the bar's end padding instead, their
+   button's fill reaching the bar's edge. */
+.scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew--day {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: max(0px, round(calc(var(--scheduler-crew-day) * var(--scheduler-live-day) - var(--scheduler-cut-start, 0px)), 1px));
+  box-sizing: border-box;
+  block-size: var(--scheduler-crew-band);
+  max-inline-size: round(down, calc(var(--scheduler-live-day) - var(--scheduler-gap) - var(--scheduler-gap-clear)), 1px);
+  margin: 0;
+  padding-inline: var(--scheduler-bar-pad-inline);
+}
+.scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew--day:has(> [data-menu-opener]) { padding-inline-end: 0; }
+.scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew--day > [data-menu-opener] {
+  flex: 0 1 auto;
+  --scheduler-seat-end: var(--scheduler-bar-pad-inline);
+}
+.scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew--end {
+  inset-inline: auto 0;
+  padding-inline-end: var(--scheduler-pad-end);
+}
+.scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew--end:has(> [data-menu-opener]) { padding-inline-end: 0; }
+.scheduler-bar > .scheduler-bar__drivers > .scheduler-bar__crew--end > [data-menu-opener] { --scheduler-seat-end: var(--scheduler-pad-end); }
 /* A phone's bar is one tone over all its days, so its crew is its names'
    width. */
 .scheduler-page[data-board="compact"] .scheduler-bar__drivers > .scheduler-bar__crew { max-inline-size: max-content; }
@@ -7413,6 +7494,8 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 .scheduler-documents-error { margin: 0; color: var(--rux-text-error); }
 /* Several chosen files scroll in a box of their own, so Save stays in reach. */
 .scheduler-documents-files { max-block-size: 22.5rem; overflow-y: auto; }
+/* Read stands under the picked file, apart from it as buttons stand apart. */
+.scheduler-documents-read { margin-block-start: var(--rux-spacing-03); }
 
 /* The QuickBooks page: a card's lines and past invoices as plain lines, the
    quiet text under its title and under each trip, and Save and Skip 8px apart. */

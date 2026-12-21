@@ -16,7 +16,7 @@ no copy can drift.
 - **`trips.customer` and `contacts.client` go.** Each is a second copy of the
   customer's name beside `customer_id`, which a rename has to rewrite and
   which drifted on 7 trips before the customer cleanup.
-- **Every trip that names a customer is linked first.** 413 trips, 117 of
+- **Every trip that names a customer is linked first.** 412 trips, 29 of
   them still to run, name a customer only as text, across 184 spellings, of
   which 14 match a customer's name exactly; UTRGV alone is 41. They are
   matched as the customer cleanup was, by the standard name, the booking
@@ -57,7 +57,7 @@ no copy can drift.
   [scheduler-trip-shapes.md](scheduler-trip-shapes.md), which already moves
   the day-of contacts to a list, so this plan stays the customer's.
 - Should past trips be linked as well as coming ones? Recommended: yes, all
-  413, because a customer's Trips tab, its totals and QuickBooks' matching
+  412, because a customer's Trips tab, its totals and QuickBooks' matching
   read the link.
 
 ## Tasks
@@ -65,7 +65,7 @@ no copy can drift.
 - [ ] Build the review sheet: each unlinked spelling, its trips and dates,
       the customer it matches and why, sure or likely, the group words for
       notes, and the new customers to add.
-- [ ] On rux's yes, add the new customers, link the 413 trips and move the
+- [ ] On rux's yes, add the new customers, link the 412 trips and move the
       group words to their notes, in one transaction, and check none is left
       with words and no link.
 - [ ] Move every reader to the linked name, pages, prints, the connector and

@@ -104,6 +104,11 @@
      - over their hours, red, as long as Samsara counts it;
      - under a minute left, out of hours, red;
      - else the driving time left, amber when low. */
+  /* The violation Samsara counts running, named by the limit it breaks:
+     "Over the shift's driving limit by 0:23", or null with none. */
+  const overWords = live => (live?.over_ms > 0
+    ? `Over ${live.over_rule === 'cycle' ? "the cycle's limit" : live.over_rule === 'drive' ? "the shift's driving limit" : 'hours'} by ${hours(live.over_ms)}` : null);
+
   function stateOf(live, trip = null) {
     const quiet = { tone: 'quiet', left: null, bare: false, free: false, mark: null };
     if (!live) return { ...quiet, words: 'No hours-of-service clock from Samsara' };
@@ -117,7 +122,8 @@
       const vehicle = window.SchedulerVehicles?.word(1) ?? 'vehicle';
       return { ...quiet, tone: 'error', bare: true, words: `Logged into ${away}, not their ${vehicle}. ${words}`, mark: { ...NOW_MARKS.away, short: `In ${vehicle} ${away}` } };
     }
-    if (live.over_ms > 0) return { ...quiet, tone: 'error', bare: true, words: `Over hours by ${hours(live.over_ms)}. ${words}`, mark: NOW_MARKS.over };
+    if (trip?.unlogged) return { ...quiet, tone: 'warning', bare: true, words: `Not logged into their ${window.SchedulerVehicles?.word(1) ?? 'vehicle'} yet. ${words}`, mark: NOW_MARKS.unlogged };
+    if (live.over_ms > 0) return { ...quiet, tone: 'error', bare: true, words: `${overWords(live)}. ${words}`, mark: NOW_MARKS.over };
     const left = live.left_ms;
     if (left == null) return { ...quiet, words };
     if (!trip && left >= DRIVE) return { ...quiet, words, left, free: true };
@@ -234,7 +240,12 @@
     const state = expired && !now.mark ? { ...now, tone: 'error', bare: true, free: false } : now;
     const name = driver.short_name || driver.name || 'Driver';
     const away = off ? offWords(off) : null;
-    const duty = live?.duty ? DUTY_WORD[live.wheel ? 'driving' : live.duty] ?? 'On duty' : null;
+    /* A resting driver's duty is when they can drive: `Rest to 3:11p`, when
+       their eight hours of rest end, and `Rested` once they have. */
+    const rest = RoadBar.restElapsed(live);
+    const restWord = rest == null ? null : rest < RoadBar.REST
+      ? `Rest to ${window.SchedulerLiveTrip.clock(Date.parse(live.rest_since) + RoadBar.REST)}` : 'Rested';
+    const duty = live?.duty ? restWord ?? DUTY_WORD[live.wheel ? 'driving' : live.duty] ?? 'On duty' : null;
     const key = JSON.stringify([name, driver.name, driver.priority, driver.employment_type, driver.language, state.tone, state.left, state.bare, state.free, state.mark?.kind, state.mark?.short, !!trip, away, duty, !!live, marks.map(m => [m.kind, m.tone, m.words, m.short])]);
     if (cell.dataset.head === key) return;
     cell.dataset.head = key;
@@ -290,5 +301,5 @@
       driver.language ? ({ en: 'English', es: 'Spanish' })[driver.language] ?? driver.language : null].filter(Boolean).join(' · ');
   }
 
-  window.SchedulerDriverHead = { draw, stateOf, marksOf, offWords, offShort, WARN_DAYS };
+  window.SchedulerDriverHead = { draw, stateOf, overWords, marksOf, offWords, offShort, WARN_DAYS };
 })();

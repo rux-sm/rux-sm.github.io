@@ -14,8 +14,12 @@
      and on six lines writes the state in green while the engine runs. On the Mac's
      board a bus off a trip shows its readings only while its engine runs
      or one warns, so a bus at rest is its number alone.
-     Where the bus is, when it was last seen and its inspection are the
-     number's toggletip's.
+     On the Mac's tile, under the number, where the bus is, behind a
+     location pin: `Yard` within a quarter mile of the yard, road.js's
+     awayFrom, and otherwise its town, its state only outside Texas, for a
+     bus parked or moving alike, since yard or away is what the
+     column answers; it shows on a bus at rest too. Its whole place, when
+     it was last seen and its inspection are the number's toggletip's.
    - For a bus Samsara does not answer for: its inspection expiry, in the
      warning colour within WARN_DAYS. Its seats are the number's
      toggletip's.
@@ -38,7 +42,9 @@
 
    `draw(head, bus, live, opts)` draws it inside a head data.js made: `bus`
    is the bus's row and `live` its bus of samsara-now's answer or null, and
-   `opts.waiting` says no answer has come yet; what
+   `opts.waiting` says no answer has come yet, `opts.yard` is the yard's
+   point [lat, lng] and `opts.late` the words of a bar of the bus's that
+   is not out past its yard-out, an amber mark in the kit; what
    the bus is doing now stands in every week. `tipOf(bus, live)` is
    the lines the number's toggletip adds. data.js draws every head with it,
    and tools/check-bar.mjs checks each state.
@@ -217,11 +223,11 @@
 
   /* The kit's marks this draws, the papers' one mark in the worst tone and
      the engine's lamp, each with its words on its label, or none. */
-  function drawMarks(head, papers, lamp, live, unsafe = null) {
+  function drawMarks(head, papers, lamp, live, unsafe = null, late = null) {
     const top = head.querySelector(':scope > .scheduler-row-head__top');
     if (!top) return;
     let kit = top.querySelector(':scope > .scheduler-row-head__kit');
-    kit?.querySelectorAll(':scope > :is(.scheduler-row-head__papers, .scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def)').forEach(m => m.remove());
+    kit?.querySelectorAll(':scope > :is(.scheduler-row-head__papers, .scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def, .scheduler-row-head__late)').forEach(m => m.remove());
     const def = live?.def != null ? levelOf(live.def, DEF) : null;
     const marks = [];
     if (papers.length) {
@@ -231,6 +237,7 @@
     }
     if (lamp) marks.push(['scheduler-row-head__lamp', lamp.tone, '#i-car--front', [lamp.word, ...(live?.faults ?? [])].join('. ')]);
     if (unsafe) marks.push(['scheduler-row-head__unsafe', unsafe.tone, ALERT_ICON.error, unsafe.word]);
+    if (late) marks.push(['scheduler-row-head__late', 'warning', ALERT_ICON.warning, late]);
     if (def === 'low' || def === 'critical') marks.push(['scheduler-row-head__def', def === 'critical' ? 'error' : 'warning',
       def === 'critical' ? ALERT_ICON.error : ALERT_ICON.warning, `DEF ${live.def}%, ${def}`]);
     if (!marks.length) {
@@ -252,17 +259,29 @@
     markIcon(head);
   }
 
+  /* Where the bus is, as the tile's second line says it: `{ words, yard }`,
+     `Yard` within a quarter mile of the yard and otherwise its town as a
+     bar names a destination, bar.js's placeName, the home state dropped and
+     any other kept, "Dallas" or "Marksville, LA"; null where Samsara gives
+     neither. */
+  function placeOf(live, yard) {
+    if (!live || live.waiting) return null;
+    if (window.SchedulerRoad.awayFrom(yard, live) === false) return { words: 'Yard', yard: true };
+    const town = live.place ? window.SchedulerBar.placeName(townOf(live.place)) : '';
+    return town ? { words: town, yard: false } : null;
+  }
 
   function draw(head, bus, live, opts = {}) {
     const shown = live ?? (opts.waiting ? WAITING : null);
     const papers = papersOf(bus);
-    const key = JSON.stringify([papers, ...(shown ? [shown.waiting, shown.engine, shown.mph, shown.fuel, shown.def, shown.place, shown.fault, unsafeOf(shown)?.word, overdueOf(shown)?.word,
+    const where = placeOf(shown, opts.yard ?? null);
+    const key = JSON.stringify([papers, where, opts.late ?? null, ...(shown ? [shown.waiting, shown.engine, shown.mph, shown.fuel, shown.def, shown.place, shown.fault, unsafeOf(shown)?.word, overdueOf(shown)?.word,
       shown.seen && ago(shown.seen), shown.engine_at && ago(shown.engine_at)] : [bus.inspection_exp])]);
     if (head.dataset.live === key) return;
     head.dataset.live = key;
     head.toggleAttribute('data-signal-lost', !!noSignal(shown));
     const lamp = lampOf(shown);
-    drawMarks(head, papers, lamp, shown, unsafeOf(shown));
+    drawMarks(head, papers, lamp, shown, unsafeOf(shown), opts.late ?? null);
 
     const state = shown ? stateOf(shown) : null;
     // What the engine is doing, for a theme that quiets a bus at rest.
@@ -276,6 +295,18 @@
     head.toggleAttribute('data-tells', running(shown) || state?.tone === 'warning'
       || levels[0] === 'low' || levels[0] === 'critical' || !!insp?.soon);
 
+    head.querySelector(':scope > .scheduler-row-head__place')?.remove();
+    /* The place behind Carbon's location pin, in the icon column the bus's
+       drawing and the fuel pump stand in, so a town never reads as a name. */
+    if (where) {
+      const line = el('span', 'scheduler-row-head__place');
+      const pin = svgUse('#i-location', '16', '0 0 32 32');
+      pin.classList.add('scheduler-row-head__place-icon');
+      line.append(pin, el('span', 'scheduler-row-head__place-name', where.words));
+      if (where.yard) line.dataset.yard = '';
+      line.title = where.words;
+      head.appendChild(line);
+    }
     head.querySelector('.scheduler-row-head__body')?.remove();
     const body = el('div', 'scheduler-row-head__body');
     if (shown) {
@@ -294,7 +325,7 @@
     if (body.childElementCount) head.appendChild(body);
 
     if (opts.tip) {
-      const lines = tipLines(bus, live);
+      const lines = tipLines(bus, live, opts.late ?? null);
       const warnings = lines.filter(l => l.tone);
       const facts = lines.filter(l => !l.tone);
       opts.tip.querySelectorAll(':scope > :is(.scheduler-tip__live, .scheduler-tip__facts)').forEach(n => n.remove());
@@ -352,17 +383,19 @@
 
   /* The lines the number's toggletip adds, warnings first, each
      `{ words, tone }` with the tone `warning` or `error`, marked as the
-     tile's alert is: an engine lamp, an unsafe inspection, papers expiring within WARN_DAYS,
+     tile's alert is: an engine lamp, an unsafe inspection, a bar not out
+     past its yard-out, `late`, papers expiring within WARN_DAYS,
      maintenance overdue, a bus speeding or idling too long. Then the facts,
      each `{ label, words }` on a short row of its own: what it is doing now
      and when it was seen, the town it is in, its fuel and DEF, its miles,
      and an inspection further off. */
-  function tipLines(bus, live) {
+  function tipLines(bus, live, late = null) {
     const papers = papersOf(bus);
+    const notOut = late ? { words: late, tone: 'warning' } : null;
     const insp = inspection(bus);
     // An inspection further off than WARN_DAYS is a fact, not an alert; a nearer one is among the papers.
     const later = !papers.length && insp ? { label: 'Inspection', words: insp.words.replace(/^Inspection expires /, '') } : null;
-    if (!live) return [...papers, later].filter(Boolean);
+    if (!live) return [notOut, ...papers, later].filter(Boolean);
     const state = stateOf(live);
     const lamp = lampOf(live);
     const toned = found => (found ? { words: found.word, tone: found.tone } : null);
@@ -370,6 +403,7 @@
     return [
       lamp ? { words: [lamp.word, ...(live.faults ?? [])].join(' · '), tone: lamp.tone } : null,
       toned(unsafeOf(live)),
+      notOut,
       ...papers,
       toned(overdueOf(live)),
       state.tone === 'warning' ? { words: state.words, tone: 'warning' } : null,
@@ -385,5 +419,5 @@
   // The same lines as words alone, a fact's label before it.
   const tipOf = (bus, live) => tipLines(bus, live).map(line => (line.label ? `${line.label}: ${line.words}` : line.words));
 
-  window.SchedulerBusHead = { draw, iconEl, markIcon, tipOf, stateOf, papersOf, unsafeOf, overdueOf, FUEL, DEF, SPEEDING, IDLE_MS, WARN_DAYS };
+  window.SchedulerBusHead = { draw, iconEl, markIcon, tipOf, stateOf, placeOf, papersOf, unsafeOf, overdueOf, FUEL, DEF, SPEEDING, IDLE_MS, WARN_DAYS };
 })();

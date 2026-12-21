@@ -35,7 +35,7 @@ at `?id=`, a blank one at `?new`.
 | Quote calculator | `quote.html` | tabs Calculator, Rules; Add to quote lines only beside the editor | `quote.js` |
 | Maintenance schedule | `maintenance.html` | Create public link, Public link actions | `../share/maintenance.js` |
 | Forms | `print.html?form=…&trip=` | every printed form; `?trip=` alone lists a trip's forms | `print.js` |
-| Documents | `documents.html` | Kinds, Upload, Show old; `?trip=&kind=` is the driver-forms view | `documents.js`, `document-status.js` |
+| Documents | `documents.html` | Kinds, Upload, Show old, Read under one picked certificate, medical card or licence copy, for someone with a Claude key; `?trip=&kind=` is the driver-forms view | `documents.js`, `document-status.js` |
 | QuickBooks | `quickbooks.html` | report drop zone, customer list drop zone, Invoices to import, QuickBooks names | `quickbooks.js`, `quickbooks-match.js` |
 | History | `history.html`, `?trip=`, `?record=` | What, person and when filters, Show older | `history.js` |
 | Settings | `settings.html`, `#fleet` for the Fleet tab | tabs Rates, Calendar, Trips, Fleet (Called, Vehicle types with each type's drawing or initial inside its name field and a Vehicles count, only Name and Shown on a phone, Add type), Office (QuickBooks, Claude, Open pages) | `quote.js`, `fleet-settings.js`, `vehicles.js`, `claude-connection.js`, `quickbooks-connection.js` |
@@ -74,8 +74,9 @@ Call, Text, Open driver.
 | Feature | How to reach it | Needs | Files |
 | :--- | :--- | :--- | :--- |
 | Crew tip | rest the mouse on a bar's drivers row, the last line | a name shortened or cut in that row, or a +1 count after two seats | `crew-tip.js`, `bar.js` |
-| Trip on the road | a bar whose bus is out: green, and its bus's tile in the status green, its words on today, `· 12m late` in yellow after the times while it is late to the spot, and after each driver's name a square of what Samsara has them doing, orange for D, ON and YM, blue for SB, white for OFF, PC and a ? not logged in, red for a ? not in Samsara; the outline check on a relief at start once the bus reaches their handover stop; grey, with the outline check on every seat, once the bus is back at the yard | Samsara read for the office; the bus's path, a minute after the page loads | `road-bar.js`, `road.js`, `data.js`, `app.css` |
-| Seat button | press a seat on a bar's drivers row, its icon and name or Assign driver: on a filled seat its driver and Take off this seat first, then its drivers, ranked; +1 lists the seats past the second, each opening its own drivers | logged in; not on the trip open in the editor, a cancelled or finished trip, a partner's bus or a phone | `bar.js`, `data.js` |
+| Trip on the road | a bar whose bus Samsara has seen leave the yard: green, and its bus's tile in the status green, its words on today, its times the yard-out it left at, `Sun 6:46a`, and `Back not set` where it has no return, `· 12m late` in yellow after the times while it is late to the spot, and after each driver's name a square of what Samsara has them doing, orange for D, ON and YM, blue for SB and for anyone resting under eight hours, white for OFF, PC and a ? not logged in, red for a ? not in Samsara and for a driver over hours; the outline check on a relief at start once the bus reaches their handover stop, and an empty relief seat gone then; grey, with the outline check on every seat, once the bus is back at the yard | Samsara read for the office; the bus's path, a minute after the page loads | `road-bar.js`, `road.js`, `data.js`, `app.css` |
+| Trip about to leave | from thirty minutes before its yard-out until the bus is seen out: each seat's square, the ? until the driver logs into the bus, the crew tip `Pre-trip 5:12a` or `No pre-trip yet`, the driver tile `Logged out`; past the yard-out by more than ten minutes, `· Not out 12m` in yellow and the bus tile's amber dot | Samsara read for the office | `road-bar.js`, `live-trip.js`, `driver-head.js`, `bus-head.js`, `data.js` |
+| Seat button | press a seat on a bar's drivers row, its icon and name or Assign driver, Assign relief on a relief's seat, a relief at start on the first day and a relief at end on the last on a bar of more than one day: on a filled seat its driver and Take off this seat first, then its drivers, ranked; +1 lists the seats past the second, each opening its own drivers | logged in; not on the trip open in the editor, a cancelled or finished trip, a partner's bus or a phone | `bar.js`, `data.js` |
 | Trip card | press a bar's Updates mark at the destination row's end, its dot red or yellow for an alert: what is wrong, Alerts or a trip back's Close-out, then Updates; Route from its menu; on a phone the half sheet, with the live card on a bus out | — | `trip-tips.js`, `trip-sheet.js`, `bar.js` |
 | Open the trip | press a bar to select it, then Enter; or double-click it; or Open trip in its menu | a second single press clears the selection; a double-click on one of the bar's marks opens its card, not the trip | `app.js`, `data.js` |
 | Bar menu | right-click a bar: Open trip, Worksheet, Quote, Invoice, Itinerary, Contract, PO, Email, Call or text, Copy tracking link, Show on map, Mark hotel booked, Color, Send to chat, History, Copy trip…, Take off this vehicle, Cancel trip… | items hide by state, and for the trip open in the editor; a cancelled bar keeps only the read-only ones | `data.js` |
@@ -83,7 +84,7 @@ Call, Text, Open driver.
 | Vehicle menu | right-click a vehicle number: Open vehicle, Show on map, Mark out of service… | Show on map only for a vehicle Samsara reports | `bus-head.js`, `away.js` |
 | New trip here | right-click an empty day | — | `data.js` |
 | Move a trip | drag a bar to another bus row, or hold Space and ↑/↓; No bus takes it off | mouse; a stand-in page proves it, not the tools' drag | `data.js` |
-| Add a PDF | drop it on a bar or the open editor; "What is this file?" | — | `data.js` |
+| Add a PDF | drop it on a bar or the open editor, or use Add file or the bar menu's Upload; "What is this file?", one select a file for several, then Upload or Upload and read | Upload and read needs a Claude key | `data.js` |
 | Contact list | Call or text, in the bar menu or a phone sheet | — | `data.js` |
 | Phone sheet | press a trip on a phone: Itinerary, Call or text, Route, Edit trip | compact board | `trip-sheet.js` |
 
@@ -100,7 +101,7 @@ cancelled trip.
 | From a request | Details, top | an empty new trip and a Claude key | `claude-file.js` |
 | Add legs, Remove leg | Details → Trip information menu | Add on a saved trip, Remove on more than one leg | `data.js` |
 | Booking contact, email thread | Details → Booking contact | — | `data.js` |
-| Trip contacts | Details; Drop-off and Pickup contacts on a split | — | `data.js` |
+| Trip contacts, Same as booking contact | Details; Drop-off and Pickup contacts on a split, each with its own Same as booking contact box over the tiles | — | `data.js` |
 | Pickup, Drop-off, stops | Route tiles; right-click a stop to move or remove it | — | `data.js`, `route-figures.js` |
 | Route menu | Route → the ⋮ beside the day heading: Preview and print worksheet, Measure drives again, Route times, Fuel card limits, Add route, Remove route | Measure, Add and Remove are off while Route complete is on | `data.js` |
 | Route complete | Route, the switch at the foot | the route lacks nothing | `data.js` |
@@ -110,7 +111,7 @@ cancelled trip.
 | Purchase orders | Billing | the office asks for POs, or a PO is filed | `data.js`, `billing.js` |
 | Invoice | Billing: Invoice in QuickBooks, Manually enter invoice; Refresh from QuickBooks in its window; the heading's document icon for the customer invoice and saved PDFs | QuickBooks connected for the QuickBooks ones | `data.js`, `invoice-copy.js` |
 | Payments, Miles, Driver pay | Billing | Miles from the trip's first day; Get from Samsara, which fills each driver's, co-driver's and relief's miles | `data.js`, `billing.js` |
-| Trip files | Files; a row's menu: Read…, Replace, Move to…, Delete | Read needs a Claude key | `data.js`, `claude-file.js`, `file-names.js` |
+| Trip files | Files; a row's menu: Read…, Replace, Move to…, Delete; nothing is read unless Read or Upload and read is pressed | Read needs a Claude key | `data.js`, `claude-file.js`, `file-names.js` |
 | History | ⋮ → History, or `history.html?trip=` | — | `trip-history.js`, `history.js` |
 
 ## Settings kept in the browser

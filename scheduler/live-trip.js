@@ -20,7 +20,9 @@
      lateToSpot, amber: the next stop is the pickup and the bus gets there
        more than road.js's LATE_MIN after its spot.
      shortOnHours, amber: the driving hours left in the bus, every driver's
-       added, do not cover the drive still planned before the next rest.
+       added, do not cover the drive still planned before the next rest;
+       while a driver in it rests, it says when their eight hours end, Can
+       leave 3:11p, since then the crew can take the bus on.
    `phaseOf(look)` says where the bus is when nothing is wrong: At a stop, To
    the next one with when it gets there, or To the yard. `ridingOf(look)` is
    each driver the bar names whom Samsara has in another bus they ride, as
@@ -30,8 +32,9 @@
    builds `look` from the leg's own rows, so the board and the Live map warn
    alike; `outOn(bus, span, now)` is whether either draws the bus as out.
    `watching(bus, span, now)` is whether a bar whose bus Samsara knows counts
-   as out from ten minutes before its yard-out whatever the engine does, so
-   Not rolling has a line to stand on; road.js's isOut asks a running engine
+   as out from READY_MS, thirty minutes, before its yard-out whatever the
+   engine does, so its seats say whether their drivers are ready and Not
+   rolling has a line to stand on; road.js's isOut asks a running engine
    before yard-out.
 
    `look` is { bus, others, named, buses, numberOf, yard, yardOut, next,
@@ -51,6 +54,8 @@
 
   const Road = window.SchedulerRoad;
   const BEFORE_MS = 10 * 60e3;
+  // How long before its yard-out a bus's seats say whether its drivers are logged into it.
+  const READY_MS = 30 * 60e3;
   const HOUR = 3600e3;
   // The office's word for a vehicle, read when it is said.
   const vehicleWord = (opts) => window.SchedulerVehicles?.word(1, opts) ?? (opts?.capital ? 'Vehicle' : 'vehicle');
@@ -69,7 +74,7 @@
   const due = (yardOut, now) => yardOut != null && now >= yardOut - BEFORE_MS;
 
   const watching = (bus, span, now = Date.now()) => !!bus && !!span
-    && span[0] + Road.MARGIN - BEFORE_MS <= now && now <= span[1] - Road.MARGIN;
+    && span[0] + Road.MARGIN - READY_MS <= now && now <= span[1] - Road.MARGIN;
 
   function notRolling({ bus, yard, yardOut, next, now }) {
     if (!bus || !next || !due(yardOut, now) || next.where?.reached >= 0) return null;
@@ -133,9 +138,21 @@
     };
   }
 
+  /* When the crew can leave: the soonest a driver in the bus resting less
+     than eight hours ends their eight hours, or null with none resting. */
+  const REST_MS = 8 * HOUR;
+  const canLeave = (crew, now) => {
+    const ends = crew.filter(d => ['off', 'sleeper'].includes(d.duty) && d.rest_since)
+      .map(d => Date.parse(d.rest_since) + REST_MS).filter(t => Number.isFinite(t) && t > now);
+    return ends.length ? Math.min(...ends) : null;
+  };
+
   function shortOnHours({ bus, next, drives = [], now }) {
     const crew = (bus?.drivers ?? []).filter(d => d.left_ms != null);
-    const wheel = crew.find(d => d.wheel);
+    /* Said of the driver at the wheel, or, with nobody at it, of a crew
+       resting, which is whether it can get the bus home. */
+    const leave = canLeave(crew, now);
+    const wheel = crew.find(d => d.wheel) ?? (leave != null ? crew[0] : null);
     if (!wheel || !next?.stop) return null;
     const from = next.stops.indexOf(next.stop);
     let drive;
@@ -151,10 +168,11 @@
     if (left >= drive) return null;
     return {
       kind: 'shortOnHours', tone: 'warning', title: 'Short on hours',
-      detail: `${first(wheel.name)} ${hours(left)} left · ${hours(drive)} to drive`,
-      sentence: crew.length > 1
+      detail: leave != null ? `Can leave ${clock(leave)}` : `${first(wheel.name)} ${hours(left)} left · ${hours(drive)} to drive`,
+      sentence: (crew.length > 1
         ? `The drivers in the ${vehicleWord()} have ${hours(left)} of driving left between them, and ${hours(drive)} of driving is planned before the next rest.`
-        : `${wheel.name} has ${hours(left)} of driving left, and ${hours(drive)} of driving is planned before the next rest.`,
+        : `${wheel.name} has ${hours(left)} of driving left, and ${hours(drive)} of driving is planned before the next rest.`)
+        + (leave != null ? ` The crew can leave once eight hours of rest end, at ${clock(leave)}.` : ''),
     };
   }
 
@@ -206,5 +224,5 @@
     };
   }
 
-  window.SchedulerLiveTrip = { BEFORE_MS, clock, hours, watching, outOn, warningsOf, phaseOf, ridingOf, saidOf, lookOf };
+  window.SchedulerLiveTrip = { BEFORE_MS, READY_MS, clock, hours, watching, outOn, warningsOf, phaseOf, ridingOf, saidOf, lookOf };
 })();

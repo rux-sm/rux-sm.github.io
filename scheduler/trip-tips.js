@@ -822,6 +822,9 @@
     /* A change to tell is a row a leg, each with Tell at its end, which
        opens the leg on the board and presses the Contact list's Tell for the
        driver's seat, asking first as it does; the other marks are words. */
+    // A violation running, the limit it breaks named, first.
+    const over = window.SchedulerDriverHead?.overWords(live) ?? null;
+    if (over) lamp('error', over);
     for (const m of marks) {
       if (m.kind !== 'tell' || !tells.length) { lamp(m.tone, m.words); continue; }
       for (const t of tells) {

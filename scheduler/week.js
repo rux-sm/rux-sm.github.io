@@ -326,6 +326,8 @@
       span: daysBetween(vs, ve) + 1,
       fromPrev: a < weekStart,
       toNext: b > weekEnd,
+      // The leg's days before the first the bar draws, which a day on the leg is counted back by.
+      cut: daysBetween(a, vs),
     };
   };
 

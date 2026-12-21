@@ -183,6 +183,8 @@ export type LiveDriver = {
   // How long the driver has been over their driving or cycle hours, as
   // Samsara counts a violation running now, or 0.
   over_ms: number
+  // The limit that violation breaks: the shift's driving, or the cycle's.
+  over_rule: 'drive' | 'cycle' | null
   // The hours rules Samsara keeps them to, one entry a ruleset, or null.
   rules: string[] | null
   // When the stretch of rest a resting driver is in began, or null.
@@ -287,6 +289,14 @@ const DUTY: Record<string, Duty> = {
 
 const ms = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : null)
 
+// Which limit a running violation breaks, the longer of the two: the shift's
+// driving or the cycle's, or null with none running.
+export function overRule(v: Clock['violations']): 'drive' | 'cycle' | null {
+  const drive = ms(v?.shiftDrivingViolationDurationMs) ?? 0
+  const cycle = ms(v?.cycleViolationDurationMs) ?? 0
+  return drive <= 0 && cycle <= 0 ? null : drive >= cycle ? 'drive' : 'cycle'
+}
+
 export function liveDriver(c: Clock, index: Map<string, string>): LiveDriver {
   const drive = ms(c.clocks?.drive?.driveRemainingDurationMs)
   const shift = ms(c.clocks?.shift?.shiftRemainingDurationMs)
@@ -300,6 +310,7 @@ export function liveDriver(c: Clock, index: Map<string, string>): LiveDriver {
     left_ms: known.length ? Math.min(...known) : null,
     drive_ms: drive, shift_ms: shift, cycle_ms: cycle,
     over_ms: Math.max(0, ms(c.violations?.shiftDrivingViolationDurationMs) ?? 0, ms(c.violations?.cycleViolationDurationMs) ?? 0),
+    over_rule: overRule(c.violations),
     rules: null,
     rest_since: null,
     berth_since: null,
@@ -536,7 +547,9 @@ export async function liveFor(buses: Bus[], drivers: Driver[], deps: Deps, paths
         engine: engineOf(s, engineFresh || gpsFresh),
         engine_at: engineOf(s, engineFresh || gpsFresh) && Number.isFinite(engineAt) ? new Date(engineAt).toISOString() : null,
         mph: gpsFresh && typeof s!.gps!.speedMilesPerHour === 'number' ? Math.round(s!.gps!.speedMilesPerHour) : null,
-        place: gpsFresh ? s!.gps!.reverseGeo?.formattedLocation ?? null : null,
+        // The town while the GPS is fresh, and an engine-off bus's however old,
+        // since it stands where it was read; one last seen running may have moved.
+        place: gpsFresh || engineOf(s, engineFresh || gpsFresh) === 'off' ? s?.gps?.reverseGeo?.formattedLocation ?? null : null,
         // Where the bus is, however old, so a bus parked for days still has a place on the map.
         lat: typeof s?.gps?.latitude === 'number' ? s.gps.latitude : null,
         lng: typeof s?.gps?.longitude === 'number' ? s.gps.longitude : null,

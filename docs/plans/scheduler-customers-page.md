@@ -29,12 +29,13 @@ follow.
 - **A QuickBooks column says the link:** a checkmark and Linked, with
   QuickBooks' name beside it when it differs from the scheduler's, or Not
   linked with Link and Add to QuickBooks. Until the books are on QuickBooks
-  Online it reads `qb_name`: Linked when one is set, Not linked when not.
+  Online it reads `qb_name`: green with the name, yellow when QuickBooks'
+  customer list lacks it, and red with none.
 - **The bill address is the customer's own field, always filled.** A pickup
   is where the bus goes and a bill goes where the payer reads its mail, so
   the address no longer comes from the usual pickup. `bill_to` becomes that
   field; a customer with none takes its usual pickup's address once, and the
-  98 with neither are filled by rux from QuickBooks or the last invoice.
+  14 with neither are filled by rux from QuickBooks or the last invoice.
 - **Part of stays,** because it groups a district's schools on the list and
   a certificate written to a district covers them.
 - **Usual pickup, Driver forms and Notes stay as optional extras;** Usual
@@ -63,9 +64,11 @@ follow.
 
 ## Questions
 
-- Where do the 142 missing QuickBooks names and 98 missing bill addresses
-  come from: a customer list exported from QuickBooks that a session matches,
-  or rux typing them on the Customers page as trips come up?
+- Where do the 10 missing QuickBooks names and the missing bill addresses
+  come from: the Online company's Customer Contact List, whose bill address
+  fills 106 of the 132 customers with none by their `qb_name`, matched by a
+  session for rux to approve, or rux typing them on the Customers page as
+  trips come up?
 
 ## Tasks
 

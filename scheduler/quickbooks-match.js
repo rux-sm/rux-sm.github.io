@@ -293,14 +293,18 @@
   }
 
   /* QuickBooks' customer list, from its Customer Contact List saved as Excel
-     or CSV: each customer's full name, as an invoice must spell it, A to Z. */
+     or CSV: each customer's full name, as an invoice must spell it, A to Z.
+     The report's last line, in the name column, is the day and time it was
+     run, such as "Thursday, December 10, 2026 12:21 PM GMT-06:00", which is
+     no customer. */
+  const RUN_AT = /^[A-Z][a-z]+day, [A-Z][a-z]+ \d{1,2}, \d{4} \d{1,2}:\d{2} [AP]M\b/;
   async function readCustomerList(file) {
     const rows = /\.xlsx$/i.test(file.name) ? await xlsxRows(await file.arrayBuffer()) : csvRows(await file.text());
     const head = rows.find(r => r.includes('Customer full name'));
     if (!head) throw new Error("This isn't the Customer Contact List: it has no Customer full name column.");
     const at = head.indexOf('Customer full name');
     const names = [...new Set(rows.slice(rows.indexOf(head) + 1)
-      .map(r => String(r[at] ?? '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      .map(r => String(r[at] ?? '').trim()).filter(name => name && !RUN_AT.test(name)))].sort((a, b) => a.localeCompare(b));
     if (!names.length) throw new Error('The list holds no customers.');
     return names;
   }

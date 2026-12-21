@@ -123,7 +123,8 @@
     draw() { wanted = true; drawChoices(); },
     read() {
       if (!drawn) return null;
-      const items = Object.fromEntries(Object.entries(drawn.selects).map(([k, sel]) => [k, sel.value || null]));
+      // None chosen saves as '', which holds those lines back; a kind never saved is found by its name.
+      const items = Object.fromEntries(Object.entries(drawn.selects).map(([k, sel]) => [k, sel.value]));
       // With no field to pick, the PO is left open, to take the first one turned on later.
       const poField = drawn.po.options.length > 1 ? drawn.po.value : null;
       const contactField = drawn.contact.value || '';

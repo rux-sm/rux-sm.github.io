@@ -60,6 +60,10 @@ expect('a driver whose app is not connected comes back with no duty and their cl
 expect('over is the longer of the driving and cycle violations running now, and 0 with none',
   [liveDriver({ ...clock('Ana Ruiz', 'driving', 0, 0, 0), violations: { shiftDrivingViolationDurationMs: 20 * 60e3, cycleViolationDurationMs: 5 * 60e3 } }, index).over_ms,
     liveDriver(clock('Ana Ruiz', 'driving', 2 * H, 4 * H, 30 * H), index).over_ms], [20 * 60e3, 0]);
+expect('a running violation names its limit, the longer of the shift\'s driving and the cycle\'s',
+  [liveDriver({ ...clock('Ana Ruiz', 'driving', 0, 0, 0), violations: { shiftDrivingViolationDurationMs: 20 * 60e3, cycleViolationDurationMs: 5 * 60e3 } }, index).over_rule,
+    liveDriver({ ...clock('Ana Ruiz', 'driving', 0, 0, 0), violations: { cycleViolationDurationMs: 5 * 60e3 } }, index).over_rule,
+    liveDriver(clock('Ana Ruiz', 'driving', 2 * H, 4 * H, 30 * H), index).over_rule], ['drive', 'cycle', null]);
 
 const wheel = list => markWheel(list.map(([name, status, drive]) => liveDriver(clock(name, status, drive, 14 * H, 60 * H), index)))
   .filter(x => x.wheel).map(x => x.name);
@@ -209,11 +213,11 @@ expect('a path Samsara refuses is no path at all, not an empty one, and the bus 
   ['path' in a.buses[0], a.buses[0].engine], [false, 'on']);
 const parked = parts();
 parked.deps.vehicles = async () => [{ id: 'v104', name: '104' }];
-parked.deps.stats = async () => [{ id: 'v104', engineState: { time: ago(300), value: 'Off' }, gps: { time: ago(40), latitude: 26.3, longitude: -98.1, speedMilesPerHour: 0 } }];
+parked.deps.stats = async () => [{ id: 'v104', engineState: { time: ago(300), value: 'Off' }, gps: { time: ago(40), latitude: 26.3, longitude: -98.1, speedMilesPerHour: 0, reverseGeo: { formattedLocation: 'Yard Rd, McAllen, TX' } } }];
 const quiet = await liveFor([{ id: 'b5', number: '104' }], DRIVERS, parked.deps);
-expect('an engine last seen off stays off when its tracker goes quiet, with no speed, place or heading',
+expect('an engine last seen off stays off when its tracker goes quiet, with no speed or heading, and keeps its town',
   [quiet.buses[0].engine, quiet.buses[0].engine_at, quiet.buses[0].mph, quiet.buses[0].place, quiet.buses[0].seen],
-  ['off', new Date(NOW - 300 * 60_000).toISOString(), null, null, new Date(NOW - 40 * 60_000).toISOString()]);
+  ['off', new Date(NOW - 300 * 60_000).toISOString(), null, 'Yard Rd, McAllen, TX', new Date(NOW - 40 * 60_000).toISOString()]);
 const long = parts();
 long.deps.vehicles = async () => [{ id: 'v103', name: '103' }];
 const onLong = await liveFor([{ id: 'b4', number: '103' }], DRIVERS, long.deps);

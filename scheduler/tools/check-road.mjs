@@ -8,7 +8,7 @@ import { runInNewContext } from 'node:vm';
 
 const window = {};
 for (const f of ['../trip-shape.js', '../past-midnight.js', '../week.js', '../road.js']) runInNewContext(readFileSync(new URL(f, import.meta.url), 'utf8'), { window, Intl, Date });
-const { stopsOf, whereOn, clockOf, lateBy, pickupLate, arrivals, live, miles, NEAR_MILES } = window.SchedulerRoad;
+const { stopsOf, whereOn, clockOf, lateBy, pickupLate, arrivals, live, miles, NEAR_MILES, seenOut, leftAt, MARGIN } = window.SchedulerRoad;
 const { officeInstant } = window.SchedulerWeek;
 
 let failed = 0;
@@ -236,6 +236,25 @@ expect('with no bus out, no path is asked', sent.at(-1), {});
 const far = live({ functions: { invoke: async (n, { body }) => { sent.push(body); return { data: { buses: [] } }; } } }, () => 20 * 3600e3);
 await far.ask({ b1: 0 });
 expect('a leg that left long ago is asked twelve hours back', sent.at(-1).paths.b1, new Date(8 * 3600e3).toISOString());
+
+
+// Seen out: a leg's span with its yard-out at an hour in, the yard at mile 0.
+const H = 3600e3, YARD = at(0);
+const outSpan = [0, 10 * H];
+const bus = (m, engine) => ({ lat: LAT, lng: YARD_LNG + m * MILE, engine });
+expect('a bus at the yard is not out, past its yard-out too, its leaving stored too',
+  [seenOut(bus(0.1, 'on'), outSpan, { yard: YARD, now: 3 * H }), seenOut(bus(0, 'off'), outSpan, { yard: YARD, departed: H, now: 3 * H })], [false, false]);
+expect('a bus away with its engine running is out before its yard-out, and one parked away only once its yard-out has passed',
+  [seenOut(bus(3, 'on'), outSpan, { yard: YARD, now: H }), seenOut(bus(3, 'off'), outSpan, { yard: YARD, now: H }),
+    seenOut(bus(3, 'off'), outSpan, { yard: YARD, now: MARGIN + H })], [true, false, true]);
+expect('a bus away with its leaving seen is out whatever its engine, and none is out outside its span or with no yard known',
+  [seenOut(bus(3, 'off'), outSpan, { yard: YARD, departed: H / 2, now: H }), seenOut(bus(3, 'on'), outSpan, { yard: YARD, now: 11 * H }),
+    seenOut(bus(3, 'on'), outSpan, { yard: null, now: H })], [true, false, false]);
+expect('a bus with no point is out only once its leaving was seen',
+  [seenOut({ engine: 'on' }, outSpan, { yard: YARD, now: H }), seenOut({ engine: 'off' }, outSpan, { yard: YARD, departed: H / 2, now: H })], [false, true]);
+expect('a path leaves the yard at its last point in the yard before it goes two miles off, a run for fuel passed over',
+  [leftAt([[...at(0), 1], [...at(1), 2], [...at(0.1), 3], [...at(0.2), 4], [...at(3), 5], [...at(9), 6]], YARD),
+    leftAt([[...at(0), 1], [...at(1.5), 2], [...at(0), 3]], YARD), leftAt([[...at(9), 1], [...at(12), 2]], YARD)], [4, null, null]);
 
 console.log(failed ? `\n  ${failed} fault(s) in road` : '\n  road: every case passed');
 process.exit(failed ? 1 : 0);

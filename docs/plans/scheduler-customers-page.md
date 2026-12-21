@@ -35,7 +35,11 @@ follow.
   is where the bus goes and a bill goes where the payer reads its mail, so
   the address no longer comes from the usual pickup. `bill_to` becomes that
   field; a customer with none takes its usual pickup's address once, and the
-  14 with neither are filled by rux from QuickBooks or the last invoice.
+  15 with neither are filled by rux from QuickBooks or the last invoice.
+- **A third party has no usual pickup.** A broker or tour company, such as
+  Bus Bank, books for a school and its bus never goes to the broker's
+  office, so that office is its bill address alone and a new trip for it
+  takes no pickup.
 - **Part of stays,** because it groups a district's schools on the list and
   a certificate written to a district covers them.
 - **Usual pickup, Driver forms and Notes stay as optional extras;** Usual
@@ -64,11 +68,12 @@ follow.
 
 ## Questions
 
-- Where do the 10 missing QuickBooks names and the missing bill addresses
-  come from: the Online company's Customer Contact List, whose bill address
-  fills 106 of the 132 customers with none by their `qb_name`, matched by a
-  session for rux to approve, or rux typing them on the Customers page as
-  trips come up?
+- Where do the 10 missing QuickBooks names come from: the Online company's
+  Customer Contact List, matched by a session for rux to approve, or rux
+  typing them on the Customers page as trips come up?
+- Which address bills the 8 whose usual pickup and QuickBooks' bill address
+  differ: Donna North, Flour Bluff, IDEA Riverview, IDEA San Juan, Marine
+  Military Academy, Oratory Academy, Ringgold and Roma?
 
 ## Tasks
 

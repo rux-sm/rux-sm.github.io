@@ -73,9 +73,6 @@ follow.
 - Where do the 10 missing QuickBooks names come from: the Online company's
   Customer Contact List, matched by a session for rux to approve, or rux
   typing them on the Customers page as trips come up?
-- Which address bills the 8 whose usual pickup and QuickBooks' bill address
-  differ: Donna North, Flour Bluff, IDEA Riverview, IDEA San Juan, Marine
-  Military Academy, Oratory Academy, Ringgold and Roma?
 
 ## Tasks
 

@@ -164,6 +164,7 @@ export const ICONS = {
   'low-severity': { material: 'square', rux: null },
   'maximize': { material: 'open_in_full', rux: null },
   'menu': { material: 'menu', rux: null },
+  'meter': { material: 'speed', rux: null },  // A bus's engine in the bus column, a dial with its needle in both families.
   'minimize': { material: 'close_fullscreen', rux: null },
   'next--filled': { material: 'arrow_circle_right-fill', rux: null },
   'next--outline': { material: 'arrow_circle_right', rux: null },

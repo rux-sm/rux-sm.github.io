@@ -962,7 +962,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    are the tip's. A phone's board keeps the narrow column above, so the
    parts only the tile shows are drawn here alone. */
 .scheduler-row-head :is(.scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def, .scheduler-row-head__late) { display: none; }
-.scheduler-row-head :is(.scheduler-row-head__fuel-icon, .scheduler-row-head__no-signal) { display: none; }
+.scheduler-row-head :is(.scheduler-row-head__fuel-icon, .scheduler-row-head__dial-icon, .scheduler-row-head__no-signal) { display: none; }
 /* The tile, with no rule beside it: the tiles are the column's edge, and the
    board comes to rest on a day, so no trip stands cut by it. */
 .scheduler-page:not([data-board="compact"]) :is(.scheduler-week--scroll, .scheduler-band) { --scheduler-head-min: var(--scheduler-tile-head); }
@@ -1116,7 +1116,11 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    them, on the row's height so the tile's rows stay put. Every unit and
    elapsed time is label-01 too, on the same baseline as its reading,
    dimmed as a time's a or p is. */
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__dial { grid-row: 3; display: flex; align-items: center; block-size: var(--scheduler-state-h); max-inline-size: 100%; margin: 0; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__dial { grid-row: 3; display: flex; align-items: center; gap: var(--rux-spacing-02); block-size: var(--scheduler-state-h); max-inline-size: 100%; margin: 0; }
+/* Carbon's meter in the 16px icon column, the pin over it and the pump
+   under it, so the reading starts where the town and the gauge do. It
+   takes the reading's ink, quiet with the engine off and green moving. */
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head .scheduler-row-head__dial-icon { display: block; flex: none; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__speed {
   flex-direction: row;
   align-items: baseline;

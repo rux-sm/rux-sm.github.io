@@ -136,11 +136,16 @@
 
   // The state: its reading over its unit, mph or how long, or beside it on
   // one row, in the primary ink while the engine runs, green moving, amber
-  // in the warning tone, quiet with the engine off or no signal.
+  // in the warning tone, quiet with the engine off or no signal. On the
+  // Mac's tile Carbon's meter leads every state, No signal too, in the icon
+  // column the pin and the pump stand in, so the words line up on every tile.
   function dial(live, state) {
     const box = el('span', `scheduler-row-head__dial scheduler-row-head__dial--${state.tone}${running(live) ? ' scheduler-row-head__dial--running' : ''}`);
     box.setAttribute('role', 'img');
     box.setAttribute('aria-label', state.words);
+    const meter = svgUse('#i-meter', '16', '0 0 32 32');
+    meter.classList.add('scheduler-row-head__dial-icon');
+    box.appendChild(meter);
     const figure = /^\d+$/.test(state.dial);
     const speed = el('span', figure ? 'scheduler-row-head__speed' : 'scheduler-row-head__speed scheduler-row-head__speed--word');
     speed.append(el('span', null, state.dial));

@@ -34,18 +34,29 @@ trip.
   position. A trip with no rows is paid by its own customer in full, so
   nothing changes on a trip that is not split.
 - **One payer pays a fixed amount and the other pays the rest,** so a price
-  that changes after the split moves only the rest's share. The fixed share
-  is the one with the PO in every split so far.
+  that changes after the split moves only the rest's share. The office
+  picks which share is fixed, the trip's customer's to start, because the
+  fixed share is whatever the two payers agreed, not whoever pays by PO.
+- **Any payer pays any way,** a PO, a check, a card or cash, each entered
+  under that payer, because a district can pay by check and a club by PO.
 - **A payer is a customer on the Customers page,** because the invoice
   needs its full name and bill address and QuickBooks needs its customer. A
   booster club is a customer of its own, set in Part of under its school.
+- **A booster club is named for its school, its activity, then Booster
+  Club,** as `<school> Swim Booster Club`, its school's full name as the
+  school is saved, or `<school> Booster Club` for one that backs the whole
+  school, because it then sorts beside its school, says which of a school's
+  clubs it is, and never takes the club's own shortening of the school's
+  name, which the near-name check cannot match. The one booster club saved
+  today, named by its school's initials, is renamed to match.
 - **Two payers at most to start,** since no trip on record has had three;
   the list allows more when one comes.
 
 ### The quote
 
-- **The quote prints the split under its total,** each payer's name and
-  share, from the payers list, so the description no longer carries it and
+- **The quote the customer signs prints the split under its total,** each
+  payer's name and share, from the payers list, so both payers see their
+  share before the trip, so the description no longer carries it and
   the four trips' typed lines are taken out once their payers are entered.
 
 ### POs, payments and invoices
@@ -80,14 +91,7 @@ trip.
 
 ## Questions
 
-- Is a booster club its own customer, set in Part of under its school?
-  Recommended: yes, because its invoice carries its own name, address and
-  contact, and QuickBooks keeps it as a customer of its own.
-- Is the fixed share always the payer with the PO? Recommended: no rule,
-  the office picks which share is fixed, defaulting to the trip's customer,
-  since the district's share has been $1,300 and $1,800.
-- Does the split print on the quote the customer signs? Recommended: yes,
-  as the typed lines do now, so both payers see their share before the trip.
+- None open: rux says go before building starts.
 
 ## Tasks
 
@@ -109,6 +113,8 @@ trip.
 - [ ] Make one QuickBooks Online invoice for each payer in
       `scheduler/quickbooks/`, read each one's payments onto its payer, and
       change the QuickBooks plan's One invoice for one trip to match.
+- [ ] Rename the saved booster club by the naming decision, and add each
+      split trip's club as a customer under its school.
 - [ ] Enter the payers on 100876, 101053, 101124 and 101040, with each PO,
       payment and invoice under its payer, and update
       `scheduler/docs/booking.md`, the feature map and the trips skill's

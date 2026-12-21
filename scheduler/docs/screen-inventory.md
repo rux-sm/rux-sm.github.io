@@ -399,7 +399,12 @@ record. A busy day selects its
 trip, the next one each click on a day of two. A busy day after a trip the day
 before shows the hours off between them, from the earlier trip's return to the
 yard to the later one's departure: "15h", its words yellow on the same blue under 10 hours, except in Rux 100, whose solid marks write every rest in one colour,
-"!" where the two overlap, and "?" until both trips have times.
+"!" where the two overlap, and "?" until both trips have times. A day whose
+only work is a relief's part, from the yard to the stop they get off at or from
+the stop they get on at to the yard, is booked for part of it: the same blue as
+an outline round a faint fill, a mark of its own that joins neither day beside
+it, and its title says the relief, as "Marksville, LA, Relief 1 off at
+Raymondville, TX 5:50am".
 
 ### Time at the yard
 

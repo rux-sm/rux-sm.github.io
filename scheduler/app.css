@@ -4511,6 +4511,16 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   --scheduler-avail-fill: var(--rux-tag-background-red);
   color: var(--rux-tag-color-red);
 }
+/* A RELIEF DAY, whose only work is a relief's couple of hours at one end of
+   a trip, is booked for part of the day: the booked blue as an outline round
+   a faint fill, as the open slot is an outline round its tint. A theme sets
+   the three properties in theme.css; this rule follows each theme's booked
+   mark, so it wins at the same weight. */
+.scheduler-avail__cell--busy.scheduler-avail__cell--relief {
+  --scheduler-avail-fill: var(--scheduler-relief-fill, color-mix(in oklab, var(--rux-support-info) 12%, transparent));
+  --scheduler-avail-edge: var(--scheduler-relief-edge, var(--rux-support-info));
+  color: var(--scheduler-relief-ink, var(--rux-tag-color-blue));
+}
 /* ONE LEG OR ONE STRETCH OF TIME OFF IS ONE BAR, as the board draws a trip: a
    day joined to the next runs to that edge of its cell and squares its
    corners there, and the day it joins does the same. */

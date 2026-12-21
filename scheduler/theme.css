@@ -1496,6 +1496,11 @@
   --scheduler-free-fill: var(--geist-green-100);
   --scheduler-free-edge: var(--geist-green-400);
   --scheduler-free-ink: var(--geist-green-900);
+  /* A relief day is its booked day as an outline: the booked blue 800's
+     neighbour 700 for the edge round blue 100, and blue 900 for its words. */
+  --scheduler-relief-fill: var(--geist-blue-100);
+  --scheduler-relief-edge: var(--geist-blue-700);
+  --scheduler-relief-ink: var(--geist-blue-900);
 }
 [data-theme="rux-100"] .scheduler-bar--green {
   --scheduler-dim: var(--geist-green-600);

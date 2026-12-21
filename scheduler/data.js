@@ -13112,7 +13112,7 @@
         || (a.short_name || a.name || '').localeCompare(b.short_name || b.name || ''))
       .map(d => ({
         driver: d, legs: [],
-        days: Array.from({ length }, () => ({ off: null, offOf: null, trips: [], refs: [], rest: null })),
+        days: Array.from({ length }, () => ({ off: null, offOf: null, trips: [], refs: [], reliefs: [], full: false, rest: null })),
       }));
     const byId = new Map(rows.map(r => [r.driver.id, r]));
 
@@ -13135,10 +13135,16 @@
             const what = trip.destination || 'Trip';
             // The bar a busy day selects, by the values `findBar` reads.
             const ref = { tripId: String(trip.id), leg: leg.leg, legKey: leg.key, assignmentId: a.id != null ? String(a.id) : null };
+            // A relief's part in words for the day's title: "Relief 1 off at Raymondville, TX 5:50am".
+            const relief = RELIEF.has(td.role)
+              ? [`Relief ${td.relief_number ?? ''}`.trim(), td.role === 'relief-start' ? 'off' : 'on',
+                td.swap_place ? `at ${td.swap_place}` : null, td.swap_at ? hhmm(td.swap_at) : null].filter(Boolean).join(' ') : null;
             for (let i = 0; i < place.span; i++) {
               const day = row.days[place.start + i];
               if (!day) continue;
               if (!day.trips.includes(what)) day.trips.push(what);
+              if (relief) day.reliefs.push(`${what}, ${relief}`);
+              else day.full = true;
               if (!day.refs.some(r => r.tripId === ref.tripId && r.legKey === ref.legKey)) day.refs.push(ref);
               // A leg that runs past the board's range, for the join below.
               if (i === 0 && place.fromPrev) day.fromPrev = true;
@@ -13201,17 +13207,23 @@
        shows a rest is the first day of its leg, so it starts a bar. Time off
        beats a trip in a cell, so it also cuts that trip's bar. At either end
        of the board's range, a day joins on when its leg or time off runs past
-       the range. */
+       the range. A relief day, whose only work is a relief's part at one end
+       of a leg, is a stretch of its own and joins neither side. */
     const sameLeg = (a, b) => a.refs.some(r => b.refs.some(s => s.tripId === r.tripId && s.legKey === r.legKey));
+    const partOnly = day => day.reliefs.length > 0 && !day.full;
     for (const row of rows) {
       row.days.forEach((day, i) => {
         const prev = row.days[i - 1], next = row.days[i + 1];
         if (day.off) {
           day.joinPrev = prev ? prev.offOf === day.offOf : !!day.offFromPrev;
           day.joinNext = next ? next.offOf === day.offOf : !!day.offToNext;
+        } else if (partOnly(day)) {
+          day.relief = true;
+          day.joinPrev = false;
+          day.joinNext = false;
         } else if (day.trips.length) {
-          day.joinPrev = !day.rest && (prev ? !prev.off && sameLeg(prev, day) : !!day.fromPrev);
-          day.joinNext = next ? !next.off && !next.rest && sameLeg(day, next) : !!day.toNext;
+          day.joinPrev = !day.rest && (prev ? !prev.off && !partOnly(prev) && sameLeg(prev, day) : !!day.fromPrev);
+          day.joinNext = next ? !next.off && !next.rest && !partOnly(next) && sameLeg(day, next) : !!day.toNext;
         }
       });
     }
@@ -13312,6 +13324,8 @@
         cell.dataset.day = String(i);
         if (rest) cell.classList.add('scheduler-avail__cell--rest');
         if (tight) cell.classList.add('scheduler-avail__cell--tight');
+        // A day whose only work is a relief's couple of hours is booked for part of it, an outline.
+        if (busy && day.relief && !day.off) cell.classList.add('scheduler-avail__cell--relief');
         // `--busy` gives the press its cursor and `--rest` shows the mark; `--off` paints over both.
         if (offAndOn) cell.classList.add('scheduler-avail__cell--busy', 'scheduler-avail__cell--rest');
         // Whole hours, rounded down, so a rest is never shown longer than it is.
@@ -13328,7 +13342,7 @@
         if (day.joinPrev) cell.classList.add('scheduler-avail__cell--from-prev');
         if (day.joinNext) cell.classList.add('scheduler-avail__cell--to-next');
         if (day.off || busy) {
-          const said = offAndOn ? `${day.off}, and on ${day.trips.join(' · ')}` : (day.off || day.trips.join(' · '));
+          const said = offAndOn ? `${day.off}, and on ${day.trips.join(' · ')}` : (day.off || (day.relief ? day.reliefs : day.trips).join(' · '));
           cell.title = `${row.driver.name || ''} — ${said}${restWords ? ` · ${restWords}` : ''}`;
         }
         if (day.refs.length) availRefs.set(cell, day.refs);

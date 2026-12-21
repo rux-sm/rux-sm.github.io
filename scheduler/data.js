@@ -685,7 +685,7 @@
     contacts: () => client.from('contacts').select('id,name,title,phone,email,client,customer_id').order('name').then(rowsOf),
     // The customers and the saved places, for the Customer field, the fill
     // it makes into an empty pickup, and the Route tab's address search.
-    customers: () => client.from('customers').select('id,name,short_name,usual_location_id,notes,usual_reqs,usual_vehicle_type').order('name').then(rowsOf),
+    customers: () => client.from('customers').select('id,name,short_name,usual_location_id,no_usual_pickup,bill_to,notes,usual_reqs,usual_vehicle_type').order('name').then(rowsOf),
     locations: () => client.from('locations').select('id,name,address,lat,lng,mapbox_id').order('name').then(rowsOf),
     /* The office's settings this app follows: the billing workflow, the yard,
        the Geoapify key the Route tab finds places and drives with, and the
@@ -5974,6 +5974,7 @@
         note.textContent = notes;
       }
       syncNearCustomer(cust, custWrap);
+      syncCustomerAsk();
     }
     for (const [nameId, fieldId, key] of SAVED_DIFF) {
       const field = document.getElementById(fieldId);
@@ -6015,6 +6016,194 @@
     keep.type = 'button';
     keep.addEventListener('click', () => { cust.dataset.nearKept = folded(name); syncSaved(); });
     line.replaceChildren(`${hit.name} is already a customer. `, use, ' · ', keep);
+  }
+
+  /* ── The customer's usual pickup and bill address ──
+     A trip that names a customer with no bill address, or with neither a
+     usual pickup nor None for one, asks for them under the Customer field,
+     and Save waits until they are given; a new customer is asked both. They
+     are asked on a new trip and when the field is changed, so an older trip
+     saved for something else is never held up by its customer. Save writes
+     them to the customer before the trip, by `answerCustomer`, so each
+     customer is asked once. */
+  const PICKUP_NONE_HELP = 'A broker, a travel agency or a district, whose trips pick up somewhere new each time.';
+  // A one-line address, "street, City, State ZIP", as a bill address's two lines.
+  const billFrom = address => String(address ?? '').trim()
+    .replace(/^(.*), ([^,]+, [A-Za-z][A-Za-z .]* \d{5}(?:-\d{4})?)$/, '$1\n$2');
+
+  // What the Customer field's customer still lacks, or null when nothing is asked.
+  function customerAsked() {
+    const cust = document.getElementById('scheduler-f-customer');
+    const name = cust?.value.trim();
+    if (!editing || !name) return null;
+    if (!editing.creating && folded(name) === folded(editing.before?.customer)) return null;
+    const known = (panelIndex.customers || []).find(c => String(c.id) === String(cust.dataset.customerId))
+      ?? (panelIndex.customers || []).find(c => folded(c.name) === folded(name)) ?? null;
+    const pickup = !known || (!known.usual_location_id && !known.no_usual_pickup);
+    const bill = !known || !String(known.bill_to ?? '').trim();
+    if (!pickup && !bill) return null;
+    return { key: `${known ? known.id : `new:${folded(name)}`}|${pickup}|${bill}`, known, name, pickup, bill };
+  }
+  // The trip's first pickup when the leg on screen is the first, once it is on the map.
+  function tripPickup() {
+    const r = editing?.route;
+    const p = r && r.leg === editing.legs?.[0]?.key ? r.pickupPlace : null;
+    return p?.lat != null && p.address ? p : null;
+  }
+  // The place the answer names as the usual pickup, or null.
+  const askedPlace = () => (editing?.ask?.choice === 'trip' ? tripPickup()
+    : editing?.ask?.choice === 'other' ? editing.ask.other : null);
+  function customerAskReady() {
+    const asked = customerAsked();
+    if (!asked) return true;
+    const a = editing.ask;
+    return !!a && (!asked.pickup || a.choice === 'none' || !!askedPlace()) && (!asked.bill || !!a.bill.trim());
+  }
+
+  /* Draws the questions under the Customer field, or takes them away once
+     nothing is asked. The place search drawn among them syncs the saved
+     marks as it is built, which comes back here, so a draw under way is
+     left to finish. */
+  let drawingAsk = false;
+  function syncCustomerAsk() {
+    const custWrap = document.getElementById('scheduler-f-customer')?.closest('.rux--list-box__wrapper');
+    if (!custWrap || drawingAsk) return;
+    const asked = customerAsked();
+    let box = custWrap.parentElement.querySelector(':scope > .scheduler-customer-ask');
+    if (!asked) { box?.remove(); if (editing) editing.ask = null; return; }
+    if (!box || editing.ask?.key !== asked.key) {
+      box?.remove();
+      editing.ask = { key: asked.key, choice: null, other: null, bill: '', auto: null };
+      drawingAsk = true;
+      try { box = drawCustomerAsk(asked); } finally { drawingAsk = false; }
+      custWrap.after(box);
+    }
+    updateCustomerAsk(box, asked);
+  }
+  function drawCustomerAsk(asked) {
+    const box = el('div', 'rux--stack-vertical rux--stack-scale-5 scheduler-customer-ask');
+    const missing = [asked.pickup && 'a usual pickup', asked.bill && 'a bill address'].filter(Boolean).join(' and ');
+    box.appendChild(el('p', 'rux--form__helper-text', asked.known
+      ? `${asked.known.name} has no ${missing.replace(/\ba /g, '')} yet. Answer once, and Save keeps it on the customer.`
+      : `${asked.name} is a new customer. Answer once, and Save keeps it on the customer.`));
+    if (asked.pickup) {
+      const group = el('fieldset', 'rux--radio-button-group rux--radio-button-group--label-right rux--radio-button-group--vertical');
+      group.appendChild(el('legend', 'rux--label', 'Usual pickup'));
+      for (const [value, text] of [['trip', "This trip's pickup"], ['other', 'Another place'], ['none', 'None, they book for others']]) {
+        const wrap = el('div', 'rux--radio-button-wrapper');
+        const input = el('input', 'rux--radio-button');
+        input.type = 'radio';
+        input.name = 'scheduler-f-custpick';
+        input.id = `scheduler-f-custpick-${value}`;
+        input.value = value;
+        input.addEventListener('change', () => {
+          editing.ask.choice = value;
+          updateCustomerAsk(box, asked);
+          refreshDirty();
+        });
+        const label = el('label', 'rux--radio-button__label');
+        label.htmlFor = input.id;
+        label.append(el('span', 'rux--radio-button__appearance'), el('span', 'rux--radio-button__label-text', text));
+        wrap.append(input, label);
+        group.appendChild(wrap);
+      }
+      const item = el('div', 'rux--form-item');
+      item.append(group, el('div', 'rux--form__helper-text scheduler-customer-ask-where'));
+      const other = placeSearch('scheduler-f-custpickup', 'Usual pickup place', null, place => {
+        editing.ask.other = place?.lat != null && place.address ? place : null;
+        updateCustomerAsk(box, asked);
+        refreshDirty();
+      });
+      other.classList.add('scheduler-customer-ask-other');
+      box.append(item, other);
+    }
+    if (asked.bill) {
+      const item = el('div', 'rux--form-item');
+      const labelRow = el('div', 'rux--text-area__label-wrapper');
+      const lab = el('label', 'rux--label', 'Bill address');
+      lab.setAttribute('for', 'scheduler-f-custbill');
+      labelRow.appendChild(lab);
+      const areaWrap = el('div', 'rux--text-area__wrapper');
+      const area = el('textarea', 'rux--text-area');
+      area.id = 'scheduler-f-custbill';
+      area.rows = 2;
+      area.setAttribute('aria-describedby', 'scheduler-f-custbill-help');
+      area.addEventListener('input', () => { editing.ask.bill = area.value; });
+      areaWrap.appendChild(area);
+      const help = el('div', 'rux--form__helper-text', 'Where the invoice goes: the street, then the city, state and ZIP.');
+      help.id = 'scheduler-f-custbill-help';
+      item.append(labelRow, areaWrap, help);
+      box.appendChild(item);
+    }
+    return box;
+  }
+  /* The trip's pickup is offered once it is on the map, the place search
+     shows for Another place, and a bill address left as the last one filled
+     follows the place picked. */
+  function updateCustomerAsk(box, asked) {
+    const a = editing.ask;
+    if (asked.pickup) {
+      const p = tripPickup();
+      const trip = box.querySelector('#scheduler-f-custpick-trip');
+      trip.disabled = !p;
+      for (const input of box.querySelectorAll('input[name="scheduler-f-custpick"]')) input.checked = input.value === a.choice;
+      box.querySelector('.scheduler-customer-ask-where').textContent = a.choice === 'none' ? PICKUP_NONE_HELP
+        : p ? `This trip's pickup is ${[p.name, p.address].filter(Boolean).join(', ')}.`
+        : "This trip's pickup is picked on Route first.";
+      box.querySelector('.scheduler-customer-ask-other').hidden = a.choice !== 'other';
+    }
+    const place = askedPlace();
+    const area = box.querySelector('#scheduler-f-custbill');
+    if (area && place && (!a.bill.trim() || a.bill === a.auto)) {
+      a.bill = a.auto = area.value = billFrom(place.address);
+    }
+  }
+
+  /* The answers as the customer's columns. A usual pickup not saved yet is
+     saved to Locations first, under the name given it on Route, or the
+     customer's when that is only its street address. */
+  async function customerAnswers(asked) {
+    const a = editing.ask;
+    const out = {};
+    if (asked.bill) out.bill_to = a.bill.trim();
+    if (asked.pickup && a.choice === 'none') out.no_usual_pickup = true;
+    else if (asked.pickup) {
+      const place = askedPlace();
+      let loc = savedLocationOf(place);
+      if (!loc) {
+        const given = a.choice === 'trip' ? document.getElementById('scheduler-f-pickupname')?.value.trim() : '';
+        const name = given || place.name;
+        const row = { name: window.SchedulerPlaces.nameIsAddress(name, place.address) ? asked.name : name,
+          address: place.address, lat: place.lat, lng: place.lng, mapbox_id: place.mapbox_id ?? null };
+        const add = await withTimeout(client.from('locations').insert(row).select('id,name,address,lat,lng,mapbox_id').single().then(r => r));
+        if (add.error) throw new Error(add.error.message);
+        keepInList('locations', add.data);
+        loc = add.data;
+      }
+      out.usual_location_id = loc.id;
+    }
+    return out;
+  }
+  /* Writes the answers to a customer already on the list, each only over
+     what is still empty there, so an answer saved elsewhere since stands. */
+  async function answerCustomer(id, answers) {
+    const { bill_to: bill, ...pickup } = answers;
+    if (bill) {
+      const up = await withTimeout(client.from('customers').update({ bill_to: bill }).eq('id', id)
+        .or('bill_to.is.null,bill_to.eq.').then(r => r));
+      if (up.error) throw new Error(up.error.message);
+    }
+    if (Object.keys(pickup).length) {
+      const up = await withTimeout(client.from('customers').update(pickup).eq('id', id)
+        .is('usual_location_id', null).eq('no_usual_pickup', false).then(r => r));
+      if (up.error) throw new Error(up.error.message);
+    }
+    for (const list of [lists.customers, panelIndex.customers]) {
+      const row = (list || []).find(c => c.id === id);
+      if (!row) continue;
+      if (bill && !String(row.bill_to ?? '').trim()) row.bill_to = bill;
+      if (!row.usual_location_id && !row.no_usual_pickup) Object.assign(row, pickup);
+    }
   }
 
   function selectField(id, label, value, options) {
@@ -6749,12 +6938,12 @@
      contact is. A new customer's id is kept for its name until the insert is
      confirmed, so a save pressed again after a timeout sends the same id. */
   const pendingCustomerIds = new Map();
-  async function addCustomer(name) {
+  async function addCustomer(name, answers = {}) {
     const key = folded(name);
-    const cols = 'id,name,usual_location_id';
+    const cols = 'id,name,usual_location_id,no_usual_pickup,bill_to';
     const newId = pendingCustomerIds.get(key) ?? crypto.randomUUID();
     pendingCustomerIds.set(key, newId);
-    const { data, error } = await withTimeout(client.from('customers').insert({ id: newId, name })
+    const { data, error } = await withTimeout(client.from('customers').insert({ id: newId, name, ...answers })
       .select(cols).single().then(r => r));
     if (!error) {
       pendingCustomerIds.delete(key);
@@ -6766,7 +6955,11 @@
     // Someone made a customer of that name since the week was read.
     if (error.code === '23505') {
       const hit = await withTimeout(client.from('customers').select(cols).ilike('name', likeExact(name)).limit(1).then(r => r));
-      if (hit.data?.[0]) { keepInList('customers', hit.data[0]); return hit.data[0].id; }
+      if (hit.data?.[0]) {
+        keepInList('customers', hit.data[0]);
+        await answerCustomer(hit.data[0].id, answers);
+        return hit.data[0].id;
+      }
     }
     throw new Error(error.message);
   }
@@ -6779,13 +6972,17 @@
        saved for another reason keeps what it had, so a name like "School -
        Band" never becomes a second customer beside the cleaned one. */
     const typedNow = creating || !same(name || null, editing.before.customer ?? null);
+    // The usual pickup and bill address asked under the field go with the customer.
+    const asked = customerAsked();
+    const answers = asked ? await customerAnswers(asked) : {};
     let id = null;
     if (name) {
       id = input.dataset.customerId
         || (panelIndex.customers || []).find(c => folded(c.name) === folded(name))?.id
-        || (typedNow ? await addCustomer(name) : before);
+        || (typedNow ? await addCustomer(name, answers) : before);
       if (id) input.dataset.customerId = id;
     }
+    if (asked?.known && id === asked.known.id) await answerCustomer(id, answers);
     if (creating || id !== before) row.customer_id = id; else delete row.customer_id;
   }
   /* The booking contact takes the trip's customer when they have none, as a
@@ -9303,7 +9500,9 @@
     const nothingToDo = !editing?.creating && nothingChanged;
     // A driver in two seats of one leg is the Assign tab's one blocking error.
     const fleetOk = !fleetDuplicates().size;
-    panelSave.disabled = !startOk || !destOk || !datesOk || !fleetOk || nothingToDo;
+    // The customer's usual pickup and bill address, when asked, are answered first.
+    syncCustomerAsk();
+    panelSave.disabled = !startOk || !destOk || !datesOk || !fleetOk || nothingToDo || !customerAskReady();
     setTitle();
     /* Reset follows `nothingChanged`, not `nothingToDo`, which is always false
        while creating. It ignores the required fields: an invalid form is when
@@ -15745,12 +15944,13 @@
         Object.assign(row, derivedBilling());
       }
       /* The customer and the contacts are linked, and added to their lists,
-         before the trip is written. A customer that cannot be added stops the
-         save before anything is written, and the editor keeps every edit. */
+         before the trip is written, a customer with the usual pickup and bill
+         address asked for it. A customer that cannot be saved stops the save
+         before the trip is written, and the editor keeps every edit. */
       try {
         await linkCustomer(row, creating);
       } catch (e) {
-        throw new Error(`The customer could not be added to the list, so nothing was saved. ${e?.message ?? e}`);
+        throw new Error(`The customer could not be saved, so nothing was saved. ${e?.message ?? e}`);
       }
       const offers = [];
       const unlinked = await linkContacts(row, creating, offers);
@@ -16051,6 +16251,15 @@
     return !track || target.closest('.scheduler-bar, #scheduler-bar-shortcuts') ? null : track;
   };
 
+  /* The cell the menu acts on is marked while the menu is open, since the
+     menu covers the point that was pressed: app.css draws the mark from the
+     track's `data-menu-cell` and the day in `--scheduler-menu-day`. */
+  let cellMenuTrack = null;
+  const unmarkCell = () => {
+    cellMenuTrack?.removeAttribute('data-menu-cell');
+    cellMenuTrack = null;
+  };
+
   function openCellMenu(track, e) {
     const box = track.getBoundingClientRect();
     const days = parseInt(getComputedStyle(gridEl).getPropertyValue('--scheduler-days'), 10) || 7;
@@ -16059,6 +16268,10 @@
       startDate: iso(addDays(stripStart ?? shown, index)),
       busId: track.dataset.unassigned ? null : (track.dataset.busId || null),
     };
+    unmarkCell();
+    cellMenuTrack = track;
+    track.style.setProperty('--scheduler-menu-day', index);
+    track.setAttribute('data-menu-cell', '');
     popMenuAt(cellMenu, e);
   }
 
@@ -20878,9 +21091,10 @@
     if (!e.target.closest('#scheduler-cell-menu-new')) return;
     window.Rux?.menu?.close?.(cellMenu);
     cellMenu.hidden = true;
+    unmarkCell();
     if (cellMenuAt) { const at = cellMenuAt; whenSafe(() => openCreate(at)); }
   });
-  cellMenu?.addEventListener('rux:menu-closed', () => { cellMenu.hidden = true; });
+  cellMenu?.addEventListener('rux:menu-closed', () => { cellMenu.hidden = true; unmarkCell(); });
 
   /* The overflow menu's actions. Today shows where its toolbar button is
      hidden -- below md, and where the schedule is too narrow for five controls

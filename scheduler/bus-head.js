@@ -7,23 +7,25 @@
    readings at the start in their own rows. What it draws:
    - For a bus Samsara answers for, in whatever week is shown, its state:
      the speed and mph, green while moving, or Idle, Off or a dash and how
-     long, amber past SPEEDING or IDLE_MS. The fuel is one gauge of four
-     blocks, over its percent on the phone's column and behind a pump on
-     the full tile. Fuel is grey until low, orange, or critical, red. The
-     full tile labels lost signal with the age under it when there is room,
-     and on six lines writes the state in green while the engine runs. On the Mac's
-     board a bus off a trip shows its state only while its engine runs or
-     the state warns, and its fuel always, so a bus at rest is its number
-     and its fuel.
-     On the Mac's tile, under the number, where the bus is, behind a
-     location pin: `Yard` within a quarter mile of the yard, road.js's
+     long, amber past SPEEDING or IDLE_MS on the phone's column. The fuel
+     is one gauge of four blocks over its percent on the phone's column.
+     Fuel is grey until low, orange, or critical, red.
+     On the Mac's tile the state stands at the number's line end, `62 mph`,
+     `Idle 12m`, `Off 5h` or `No signal`, and a bus speeding or idling too
+     long raises the alert's dot, as every other warning does; off a trip
+     it shows only while the engine runs, the state warns or the signal is
+     lost, so a bus at rest says nothing of an engine off. Under the number,
+     where the bus is: `Yard` within a quarter mile of the yard, road.js's
      awayFrom, and otherwise its town, its state only outside Texas, for a
      bus parked or moving alike, since yard or away is what the
      column answers; off a trip app.css writes only a town, since the yard
-     is where a bus at rest is. Its whole place, when
-     it was last seen and its inspection are the number's toggletip's.
+     is where a bus at rest is. At its foot the pump and the fuel's
+     percent, and at that line's end the bus's sleeper and wheelchair lift,
+     what the office picks a bus by. Its whole place, when it was last seen
+     and its inspection are the number's toggletip's.
    - For a bus Samsara does not answer for: its inspection expiry, in the
-     warning colour within WARN_DAYS. Its seats are the number's
+     warning colour within WARN_DAYS, on the phone's column; the Mac's tile
+     leaves it to the papers' dot and the tip. Its seats are the number's
      toggletip's.
    - In the kit, with data.js's out-of-service mark, one mark for its
      papers, the insurance, registration and inspection, as the Fleet page
@@ -33,7 +35,8 @@
      in the tip; an inspection in Samsara that marked the bus unsafe,
      red, until a mechanic resolves it there; and DEF while it is low,
      amber, or critical, red, since a normal DEF needs nothing of the
-     office. Maintenance Samsara counts overdue is the tip's alone and the
+     office. The Mac's tile adds the state's own mark, amber, while the
+     bus speeds or idles too long. Maintenance Samsara counts overdue is the tip's alone and the
      Fleet page's, since it does not stop the bus going out today. The words of each are the number's toggletip's. The
      kit holds them worst first; the Mac's tile shows the worst one's tone
      as its alert, and a phone's narrow column shows the papers' mark with
@@ -83,6 +86,8 @@
   // An expiry this close shows as a warning, as the Fleet page warns.
   const WARN_DAYS = 45;
   const DAY = 864e5;
+  // What the Mac's tile shows at its foot of what a bus has, as leg-facts.js names it.
+  const FOOT_KIT = ['sleeper', 'adaLift'];
   // A bus before samsara-now answers: at rest, its fuel not yet read.
   const WAITING = { engine: 'off', mph: 0, fuel: null, waiting: true };
 
@@ -138,16 +143,11 @@
 
   // The state: its reading over its unit, mph or how long, or beside it on
   // one row, in the primary ink while the engine runs, green moving, amber
-  // in the warning tone, quiet with the engine off or no signal. On the
-  // Mac's tile Carbon's meter leads every state, No signal too, in the icon
-  // column the pin and the pump stand in, so the words line up on every tile.
+  // in the warning tone, quiet with the engine off or no signal.
   function dial(live, state) {
     const box = el('span', `scheduler-row-head__dial scheduler-row-head__dial--${state.tone}${running(live) ? ' scheduler-row-head__dial--running' : ''}`);
     box.setAttribute('role', 'img');
     box.setAttribute('aria-label', state.words);
-    const meter = svgUse('#i-meter', '16', '0 0 32 32');
-    meter.classList.add('scheduler-row-head__dial-icon');
-    box.appendChild(meter);
     const figure = /^\d+$/.test(state.dial);
     const speed = el('span', figure ? 'scheduler-row-head__speed' : 'scheduler-row-head__speed scheduler-row-head__speed--word');
     speed.append(el('span', null, state.dial));
@@ -230,11 +230,11 @@
 
   /* The kit's marks this draws, the papers' one mark in the worst tone and
      the engine's lamp, each with its words on its label, or none. */
-  function drawMarks(head, papers, lamp, live, unsafe = null, late = null) {
+  function drawMarks(head, papers, lamp, live, unsafe = null, late = null, state = null) {
     const top = head.querySelector(':scope > .scheduler-row-head__top');
     if (!top) return;
     let kit = top.querySelector(':scope > .scheduler-row-head__kit');
-    kit?.querySelectorAll(':scope > :is(.scheduler-row-head__papers, .scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def, .scheduler-row-head__late)').forEach(m => m.remove());
+    kit?.querySelectorAll(':scope > :is(.scheduler-row-head__papers, .scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def, .scheduler-row-head__late, .scheduler-row-head__state)').forEach(m => m.remove());
     const def = live?.def != null ? levelOf(live.def, DEF) : null;
     const marks = [];
     if (papers.length) {
@@ -245,6 +245,8 @@
     if (lamp) marks.push(['scheduler-row-head__lamp', lamp.tone, '#i-car--front', [lamp.word, ...(live?.faults ?? [])].join('. ')]);
     if (unsafe) marks.push(['scheduler-row-head__unsafe', unsafe.tone, ALERT_ICON.error, unsafe.word]);
     if (late) marks.push(['scheduler-row-head__late', 'warning', ALERT_ICON.warning, late]);
+    // Speeding or idling too long, which the Mac's tile says by its dot alone.
+    if (state?.tone === 'warning') marks.push(['scheduler-row-head__state', 'warning', ALERT_ICON.warning, state.words]);
     if (def === 'low' || def === 'critical') marks.push(['scheduler-row-head__def', def === 'critical' ? 'error' : 'warning',
       def === 'critical' ? ALERT_ICON.error : ALERT_ICON.warning, `DEF ${live.def}%, ${def}`]);
     if (!marks.length) {
@@ -282,36 +284,42 @@
     const shown = live ?? (opts.waiting ? WAITING : null);
     const papers = papersOf(bus);
     const where = placeOf(shown, opts.yard ?? null);
-    const key = JSON.stringify([papers, where, opts.late ?? null, ...(shown ? [shown.waiting, shown.engine, shown.mph, shown.fuel, shown.def, shown.place, shown.fault, unsafeOf(shown)?.word, overdueOf(shown)?.word,
+    const key = JSON.stringify([papers, where, opts.late ?? null, !!bus.sleeper, !!bus.ada_lift, ...(shown ? [shown.waiting, shown.engine, shown.mph, shown.fuel, shown.def, shown.place, shown.fault, unsafeOf(shown)?.word, overdueOf(shown)?.word,
       shown.seen && ago(shown.seen), shown.engine_at && ago(shown.engine_at)] : [bus.inspection_exp])]);
     if (head.dataset.live === key) return;
     head.dataset.live = key;
     head.toggleAttribute('data-signal-lost', !!noSignal(shown));
     const lamp = lampOf(shown);
-    drawMarks(head, papers, lamp, shown, unsafeOf(shown), opts.late ?? null);
-
     const state = shown ? stateOf(shown) : null;
+    drawMarks(head, papers, lamp, shown, unsafeOf(shown), opts.late ?? null, state);
+
     // What the engine is doing, for a theme that quiets a bus at rest.
     if (state) head.dataset.engine = state.engine; else delete head.dataset.engine;
     const insp = shown ? null : inspection(bus);
-    /* Whether the state line says something off a trip: the engine running,
-       idling or speeding too long, or for a bus with no tracker an
-       inspection due. Off a trip and without it, app.css leaves that line
-       empty, so an engine off says nothing; the fuel shows on every tile,
-       since it is what the office tops off before a trip. */
-    head.toggleAttribute('data-tells', running(shown) || state?.tone === 'warning' || !!insp?.soon);
+    /* Whether the state says something off a trip: the engine running,
+       idling or speeding too long, or the signal lost. Off a trip and
+       without it, app.css leaves the state's place empty, so an engine off
+       says nothing; the fuel shows on every tile, since it is what the
+       office tops off before a trip. */
+    head.toggleAttribute('data-tells', running(shown) || state?.tone === 'warning' || !!noSignal(shown));
 
     head.querySelector(':scope > .scheduler-row-head__place')?.remove();
-    /* The place behind Carbon's location pin, in the icon column the bus's
-       drawing and the fuel pump stand in, so a town never reads as a name. */
+    // The place, under the number and starting where it does.
     if (where) {
       const line = el('span', 'scheduler-row-head__place');
-      const pin = svgUse('#i-location', '16', '0 0 32 32');
-      pin.classList.add('scheduler-row-head__place-icon');
-      line.append(pin, el('span', 'scheduler-row-head__place-name', where.words));
+      line.appendChild(el('span', 'scheduler-row-head__place-name', where.words));
       if (where.yard) line.dataset.yard = '';
-      line.title = where.words;
       head.appendChild(line);
+    }
+    head.querySelector(':scope > .scheduler-row-head__equipment')?.remove();
+    // The sleeper and the wheelchair lift, each its drawing, named together for a screen reader.
+    const kit = window.SchedulerLegFacts.equipmentOf(bus).filter(e => FOOT_KIT.includes(e.id) && e.icon);
+    if (kit.length) {
+      const foot = el('span', 'scheduler-row-head__equipment');
+      foot.setAttribute('role', 'img');
+      foot.setAttribute('aria-label', kit.map(e => e.label).join(', '));
+      foot.append(...kit.map(e => svgUse(e.icon, '16', '0 0 32 32')));
+      head.appendChild(foot);
     }
     head.querySelector('.scheduler-row-head__body')?.remove();
     const body = el('div', 'scheduler-row-head__body');

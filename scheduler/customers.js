@@ -7,11 +7,12 @@
    id> opens one in the record panel beside the list and customers.html?new
    a new one. They read and write `customers`.
 
-   A customer is who pays: a name, spelled as QuickBooks spells it, a usual
-   pickup picked from the saved locations, and a bill-to address only when
-   bills go somewhere else. The address itself lives on the location, so it is
-   typed once. Contacts link to a customer from their own page, and a customer
-   a contact, a trip or a document names is never deleted.
+   A customer is who pays: a name, spelled as QuickBooks spells it, a bill
+   address, and a usual pickup picked from the saved locations, or None for
+   a broker or a district whose trips pick up somewhere new each time. Save
+   asks for both answers, as the trip editor does for a customer that lacks
+   them. Contacts link to a customer from their own page, and a customer a
+   contact, a trip or a document names is never deleted.
 
    A customer also holds what stays true from trip to trip: its notes, the
    needs and the bus type a new trip for it starts with, and the kinds of
@@ -38,7 +39,7 @@
   // The customer the panel holds, null for a new one.
   let customerId = null;
 
-  const COLUMNS = 'id,name,short_name,qb_name,usual_location_id,part_of_id,bill_to,notes,usual_reqs,usual_vehicle_type,updated_at';
+  const COLUMNS = 'id,name,short_name,qb_name,usual_location_id,no_usual_pickup,part_of_id,bill_to,notes,usual_reqs,usual_vehicle_type,updated_at';
   const Facts = window.SchedulerLegFacts;
   const Vehicles = window.SchedulerVehicles;
   const usd = n => Number(n).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
@@ -299,6 +300,7 @@
   const shortField = $('scheduler-cu-short');
   const notesField = $('scheduler-cu-notes');
   const vehicleField = $('scheduler-cu-vehicle');
+  const noPickupBox = $('scheduler-cu-nopickup');
 
   let loaded = null;
   // A new record's id, made as the panel opens on it, so a Save sent again
@@ -315,7 +317,8 @@
     name: nameField.value.trim() || null,
     qb_name: qbNameField.value.trim() || null,
     short_name: shortField.value.trim() || null,
-    usual_location_id: pickupId,
+    usual_location_id: noPickupBox.checked ? null : pickupId,
+    no_usual_pickup: noPickupBox.checked,
     part_of_id: partOfId,
     bill_to: billField.value.trim() || null,
     notes: notesField.value.trim() || null,
@@ -431,6 +434,8 @@
     input.autocomplete = 'scheduler-place-field';
     input.placeholder = 'Search saved locations';
     input.value = current?.name ?? '';
+    // None answers the usual pickup, so the field waits while it is ticked.
+    input.disabled = noPickupBox.checked;
     box.appendChild(input);
     const menu = el('ul', 'rux--list-box__menu');
     menu.setAttribute('role', 'listbox');
@@ -469,6 +474,11 @@
     // Design's list-box.js listens on the document, so a field built now works.
     slot.replaceChildren(wrap);
   }
+  noPickupBox?.addEventListener('change', () => {
+    if (noPickupBox.checked) { pickupId = null; pickupText = ''; }
+    drawPickup();
+    showPickupError('');
+  });
 
   /* Carbon's combo box over `offered` customers, `current` picked, built
      into `slot`. Design's list-box.js filters and picks, as it does the
@@ -550,6 +560,7 @@
     shortField.value = c.short_name ?? '';
     pickupId = c.usual_location_id ?? null;
     pickupText = places.get(pickupId)?.name ?? '';
+    noPickupBox.checked = !!c.no_usual_pickup;
     partOfId = c.part_of_id ?? null;
     partOfText = customers.find(x => x.id === partOfId)?.name ?? '';
     billField.value = c.bill_to ?? '';
@@ -577,10 +588,12 @@
   // ── validation ──
   const showNameError = message => pair.textError(nameField, 'scheduler-cu-name-error', message);
   const showPickupError = message => pair.comboError($('scheduler-cu-pickup'), 'scheduler-cu-pickup-error', message);
+  const showBillError = message => pair.areaError(billField, 'scheduler-cu-bill-error', message);
   const showPartOfError = message => pair.comboError($('scheduler-cu-part'), 'scheduler-cu-part-error', message);
   function validate() {
     showNameError('');
     showPickupError('');
+    showBillError('');
     showPartOfError('');
     let first = null;
     const name = nameField.value.trim();
@@ -590,9 +603,14 @@
       showNameError('Another customer already has this name.');
       first ??= nameField;
     }
-    if (!pickupId && pickupText) {
-      showPickupError('Pick a location from the list, or clear the field.');
+    // Every customer has its usual pickup answered, a place or None, and a bill address.
+    if (!noPickupBox.checked && !pickupId) {
+      showPickupError(pickupText ? 'Pick a location from the list.' : 'Pick the usual pickup, or tick None.');
       first ??= $('scheduler-cu-pickup');
+    }
+    if (!billField.value.trim()) {
+      showBillError('Enter where the invoice goes.');
+      first ??= billField;
     }
     if (!partOfId && partOfText) {
       showPartOfError('Pick a customer from the list, or clear the field.');

@@ -440,6 +440,13 @@
                 <div class="rux--form-item scheduler-pair-grid__wide" id="scheduler-cu-pickup-slot"></div>
               </div>
               <p class="rux--form__helper-text scheduler-pair-note">Not in the list? Add it on the <a class="rux--link" href="locations.html?new">Locations</a> page first.</p>
+              <!-- A broker's or a district's trips pick up somewhere new
+                   each time, so the usual pickup is answered with None. -->
+              <div class="rux--form-item rux--checkbox-wrapper">
+                <input id="scheduler-cu-nopickup" class="rux--checkbox" type="checkbox" aria-describedby="scheduler-cu-nopickup-help">
+                <label class="rux--checkbox-label" for="scheduler-cu-nopickup"><div class="rux--checkbox-label-text">None, they book for others</div></label>
+                <div class="rux--form__helper-text" id="scheduler-cu-nopickup-help">A broker, a travel agency or a district, whose trips pick up somewhere new each time.</div>
+              </div>
               <div class="scheduler-pair-grid">
                 <!-- The customer this one is part of, as a school is of its
                      district: a combo box over the other customers, drawn by
@@ -448,11 +455,12 @@
               </div>
               <p class="rux--form__helper-text scheduler-pair-note">A school's district, or any customer this one belongs to. That customer's documents show on this one's Documents tab too.</p>
               <div class="rux--form-item scheduler-pair-notes">
-                <div class="rux--text-area__label-wrapper"><label class="rux--label" for="scheduler-cu-bill">Bill-to address</label></div>
+                <div class="rux--text-area__label-wrapper"><label class="rux--label" for="scheduler-cu-bill">Bill address</label></div>
                 <div class="rux--text-area__wrapper">
                   <textarea id="scheduler-cu-bill" class="rux--text-area" rows="3" aria-describedby="scheduler-cu-bill-help"></textarea>
                 </div>
-                <div class="rux--form__helper-text" id="scheduler-cu-bill-help">Only when bills go somewhere other than the usual pickup, such as a district office. The quote prints the pickup's address otherwise.</div>
+                <div class="rux--form-requirement" id="scheduler-cu-bill-error"></div>
+                <div class="rux--form__helper-text" id="scheduler-cu-bill-help">Where the invoice goes: the street, then the city, state and ZIP.</div>
               </div>
               <div class="rux--form-item scheduler-pair-notes">
                 <div class="rux--text-area__label-wrapper"><label class="rux--label" for="scheduler-cu-notes">Notes</label></div>

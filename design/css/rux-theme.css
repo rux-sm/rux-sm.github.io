@@ -2612,8 +2612,10 @@
    table's head, the accent, is #262626, one step over the tile as Gray 100's
    is. A selected layer steps down with its layer, one step over it as Gray
    100's is, so a sorted column or a selected row is a quiet step and not a
-   bright block. Hover, the lines and the page's washes are Gray 100's, but
-   for the white ring Carbon draws round a few controls, which is grey.
+   bright block. A layer's hover steps down with it too, to the hover
+   Carbon's palette pairs with its new grey, so it stays under selected as
+   in Gray 100. The lines and the page's washes are Gray 100's, but for the
+   white ring Carbon draws round a few controls, which is grey.
    Its panes, fields, cards and an app's tiles stand apart by their fill
    alone, and its shell, the top bar and the menu, is the page's black, the
    bar parted from the page by a line as Carbon's four part theirs, and the
@@ -2633,6 +2635,9 @@
   --rux-layer-01: #161616;
   --rux-layer-02: #262626;
   --rux-layer-03: #393939;
+  --rux-layer-hover-01: #292929;
+  --rux-layer-hover-02: #333333;
+  --rux-layer-hover-03: #474747;
   --rux-layer-background-02: #161616;
   --rux-layer-background-03: #262626;
   --rux-field-01: #161616;

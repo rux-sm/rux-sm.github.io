@@ -817,11 +817,20 @@ const dayIn = n => {
   d.setDate(d.getDate() + n);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
-expect('a vehicle off a trip tells its state only while its engine runs or the state warns, not for a low tank, and its inspection only when due',
+expect('a vehicle off a trip tells its state only while its engine runs, the state warns or the signal is lost, not for a low tank or an inspection due',
   [busHead({ engine: 'off', mph: 0, fuel: 80, engine_at: ago(300) }), busHead({ engine: 'idle', mph: 0, fuel: 80, engine_at: ago(5) }),
     busHead({ engine: 'on', mph: 52, fuel: 80 }), busHead({ engine: 'off', mph: 0, fuel: 20, engine_at: ago(300) }),
+    busHead({ engine: null, mph: null, fuel: 55, seen: ago(180) }),
     busHead(null, { id: 'b2', inspection_exp: dayIn(200) }), busHead(null, { id: 'b2', inspection_exp: dayIn(10) })].map(h => h.hasAttribute('data-tells')),
-  [false, true, true, false, false, true]);
+  [false, true, true, false, true, false, false]);
+expect('speeding or idling too long raises the drawing\'s yellow dot, as any warning does; a bus within its limits wears none',
+  [dotHead({ engine: 'on', mph: 79 }), dotHead({ engine: 'idle', mph: 0, engine_at: ago(45) }), dotHead({ engine: 'on', mph: 64 })],
+  [['#r-coach--side--filled--dot', 'warning'], ['#r-coach--side--filled--dot', 'warning'], ['#r-coach--side--filled', null]]);
+const kitAt = bus => { const k = busHead({ engine: 'off', mph: 0, fuel: 50 }, { id: 'b1', capacity: 52, ...bus }).querySelector('.scheduler-row-head__equipment');
+  return k ? [k.getAttribute('aria-label'), k.querySelectorAll('use').map(u => u.getAttribute('href'))] : null; };
+expect('the tile names a sleeper and a wheelchair lift at its foot, each its drawing, and nothing else the bus holds',
+  [kitAt({ sleeper: true, ada_lift: true, equipment: { wifi: true } }), kitAt({ ada_lift: true }), kitAt({ equipment: { wifi: true } })],
+  [['Sleeper, Wheelchair lift', ['#r-seat--sleeper', '#i-accessibility']], ['Wheelchair lift', ['#i-accessibility']], null]);
 {
   const unsafe = { id: 'r9', kind: 'post', at: ago(90), status: 'unsafe', driver_id: null, defects: 2 };
   const head = busHead({ engine: 'off', mph: 0, inspections: [{ ...unsafe, id: 'r10', kind: 'pre', status: 'safe', at: ago(30) }, unsafe] });

@@ -89,9 +89,9 @@ length, `g10` when cards should stand off the page, `g90` or `g100` for a
 dark tool.
 
 Gray 110 is Gray 100's layers one step down on a black page, its selected
-layers too, so a sorted column or a selected row is one quiet step over its
-layer, as in Gray 100, and not the bright block Gray 100's own values make on
-it. Unlike Carbon, it rings a tertiary button, a content switcher and a
+and hover layers too, so a sorted column or a selected row is one quiet step
+over its layer, as in Gray 100, and not the bright block Gray 100's own values
+make on it, and a hover stays under selected. Unlike Carbon, it rings a tertiary button, a content switcher and a
 selectable tag in its strong grey, not white, since a white ring on black
 reads as an empty field; the switcher's selected option keeps its white fill.
 

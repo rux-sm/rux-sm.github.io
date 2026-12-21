@@ -34,15 +34,17 @@ follow.
 - **The bill address is the customer's own field, always filled.** A pickup
   is where the bus goes and a bill goes where the payer reads its mail, so
   the address no longer comes from the usual pickup. `bill_to` becomes that
-  field; a customer with none takes its usual pickup's address once, and the
-  15 with neither are filled by rux from QuickBooks or the last invoice.
-- **A third party has no usual pickup.** A broker or tour company, such as
-  Bus Bank, books for a school and its bus never goes to the broker's
-  office, so that office is its bill address alone and a new trip for it
-  takes no pickup.
+  field, which the Customers page's Save and the trip editor's Customer
+  field already ask for where it is empty; a customer with none takes its
+  usual pickup's address once, and the 15 with neither are filled by rux
+  from QuickBooks or the last invoice.
+- **Every usual pickup is answered: a place, or None, they book for
+  others,** `no_usual_pickup`, for a broker, a travel agency or a district
+  whose trips pick up somewhere new each time. Bus Bank's office is its
+  bill address alone, and a new trip for it takes no pickup.
 - **Part of stays,** because it groups a district's schools on the list and
   a certificate written to a district covers them.
-- **Usual pickup, Driver forms and Notes stay as optional extras;** Usual
+- **Driver forms and Notes stay as optional extras;** Usual
   needs and Usual bus type go, because no customer has ever used them.
 - **Contacts keep name, phone, email and title,** and link to their customer
   as today; a customer's page lists them and holds none of their details.
@@ -89,5 +91,3 @@ follow.
       QuickBooks, once the QuickBooks Online link exists.
 - [ ] `scheduler/docs/screen-inventory.md`, `scheduler/docs/database-inventory.md`
       and `scheduler/customers.js`'s header, for the form and the migration.
-- [ ] Delete `docs/plans/scheduler-customers-and-locations.md`, whose last
-      task, picking usual pickups, this plan replaces with bill addresses.

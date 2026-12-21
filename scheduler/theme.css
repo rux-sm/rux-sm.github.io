@@ -102,7 +102,7 @@
    the board stays calm, its hover and selected that step's hover. Where
    that step is too near the card to read, the card takes the nearest one
    that does: Ant's and Pixel's third accent layer, and the Apple themes'
-   and Rux 100's active step, Rux 100 keeping it under the pointer. */
+   and Rux 100's active step, hovering to the third accent layer's hover. */
 [data-theme] {
   --scheduler-tile-on: var(--rux-layer-accent-02);
   --scheduler-tile-on-hover: var(--rux-layer-accent-hover-02);
@@ -117,7 +117,15 @@
 }
 [data-theme="rux-100"] {
   --scheduler-tile-on: var(--rux-layer-accent-active-03);
-  --scheduler-tile-on-hover: var(--rux-layer-accent-active-03);
+  --scheduler-tile-on-hover: var(--rux-layer-accent-hover-03);
+}
+/* Rux 100's Layer 02 hover, Geist's gray 200, is 1.06 to 1 on the card, too
+   near to see, so its cards take the next layer's hover, gray 300, and its
+   selected, gray 400, a step over the hover. A trip that is back, Layer 02
+   alone, hovers to the same gray 300. */
+[data-theme="rux-100"] {
+  --scheduler-tile-hover: var(--rux-layer-hover-03);
+  --scheduler-tile-selected: var(--rux-layer-selected-03);
 }
 /* TODAY'S MARK, a fill and the ink on it: the brand blue in its on-colour
    words, and the primary text in the page's own ink where a theme keeps
@@ -364,7 +372,7 @@
 :is([data-theme="white"], [data-theme="g10"]) .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) { --scheduler-tail: var(--rux-layer-accent-01); }
 :is([data-theme="g90"], [data-theme="g100"]) .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) { --scheduler-tail: var(--rux-layer-hover-01); }
 [data-theme="apple-dark"] .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) { --scheduler-tail: color-mix(in srgb, var(--scheduler-bg) 90%, #000); }
-[data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) { --scheduler-tail: initial; }
+[data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) { --scheduler-tail: initial; --scheduler-hover: var(--rux-layer-hover-03); }
 /* apple-light's Layer 02 is the board's own white, so a trip that is back,
    with no edge in a theme whose bars wear none, takes the layer's accent
    grey for its head and its hover for the hover and the tail, as its
@@ -827,8 +835,8 @@
 [data-theme="rux-100"] .scheduler-row-head { --scheduler-head-track: var(--geist-gray-400); }
 [data-theme="rux-100"] .scheduler-bus-sheet { box-shadow: 0 -2px 8px var(--rux-shadow); }
 /* A Rux 100 bus head whose tip is open is back at the board's own sheet,
-   pointer or not: the open tip is the mark, as an open menu marks Geist's
-   trigger without a fill. */
+   pointer or not: the open tip and the selection ring are the mark, as an
+   open menu marks Geist's trigger without a fill. */
 [data-theme="rux-100"] .scheduler-row-head:has(.rux--popover--open):is(*, :hover) { background: var(--rux-layer); --scheduler-tile-state: var(--scheduler-tile-fill); }
 /* Rux 100 dims the one-line board's state dot when the engine is off or
    unheard from. The state and the fuel beside it stay in secondary text,
@@ -884,6 +892,11 @@
   color: var(--geist-white);
 }
 [data-theme="rux-100"] .scheduler-avail__cell--rest > span { font-weight: 400; }
+/* Its hover is the step Geist pairs with it, blue 700, as a Geist blue
+   button moves between the two; white still reads on it. */
+@media (hover: hover) {
+  [data-theme="rux-100"] .scheduler-avail__cell--busy:not(.scheduler-avail__cell--relief):hover { --scheduler-avail-fill: var(--geist-blue-700); }
+}
 [data-theme="rux-100"] .scheduler-avail__cell--off {
   --scheduler-avail-fill: var(--geist-red-800);
   color: var(--geist-white);

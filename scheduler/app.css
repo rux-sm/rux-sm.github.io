@@ -27,7 +27,14 @@
   --scheduler-safe-bottom: env(safe-area-inset-bottom, 0px);
   --scheduler-safe-left: env(safe-area-inset-left, 0px);
   --scheduler-safe-right: env(safe-area-inset-right, 0px);
+  /* A HOVER ON THE BOARD'S CARDS fades as Carbon's controls fade theirs,
+     fast-01 on the productive standard curve: the trip bars' fill and the
+     bus and driver tiles' card. Motion Off and reduced motion take it to
+     nothing, so the fill changes at once. */
+  --scheduler-hover-fade: 70ms;
 }
+.scheduler-page[data-motion="off"] { --scheduler-hover-fade: 0s; }
+@media (prefers-reduced-motion: reduce) { :root { --scheduler-hover-fade: 0s; } }
 
 /* The roster, the lists' pane, the to do list and Trip prep, and the Forms and Quote
    calculator panels open at Carbon's `sm`, 20rem, since what they hold reads
@@ -599,13 +606,16 @@ button.scheduler-row-head__num {
   font-family: inherit;
   text-align: inherit;
 }
-/* The whole head is the number's click target: this layer covers the head,
-   the nearest positioned box once overrides.css makes the container static. */
 /* A van's drawing in its number's place, 16px centred on the number's 18px line. */
 button.scheduler-row-head__num > svg { display: block; margin-block: 1px; }
+/* The whole head is the number's click target: this layer covers the head,
+   the nearest positioned box once overrides.css makes the container static,
+   and stands over the readings drawn after the number, since one in a quiet
+   opacity, as the place is, paints over a layer at the head's own level. */
 button.scheduler-row-head__num::after {
   content: '';
   position: absolute;
+  z-index: 1;
   inset: 0;
 }
 /* A tip out of Carbon's toggletip, the phone sheet's route, is 12px type
@@ -881,7 +891,8 @@ button.scheduler-row-head__num::after {
 /* The whole head opens the tip, so the whole head answers the pointer, and
    stays marked while its tip is open: a head with a tile on its tile, as a
    trip bar is marked on itself, and a head with none, a phone's or a shut
-   row's, on the whole head. */
+   row's, on the whole head, which shows the hand over every line of it. */
+.scheduler-row-head:has(.rux--popover-container) { cursor: pointer; }
 .scheduler-row-head:has(.rux--popover-container):hover { background: var(--rux-layer-hover); --scheduler-tile-state: var(--scheduler-tile-hover); }
 .scheduler-row-head:has(.rux--popover--open) { background: var(--rux-layer-selected); --scheduler-tile-state: var(--scheduler-tile-selected); }
 /* Keyboard focus on the number rings the whole head, the thing a press
@@ -944,6 +955,19 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   background: var(--rux-layer);
   pointer-events: none;
 }
+/* THE CELL A RIGHT-CLICK'S MENU ACTS ON, its day on its bus's row, takes the
+   row's hover while the menu is open, since the menu covers the point
+   pressed; data.js sets `data-menu-cell` and the day's index. The bars
+   come after it, so they stand over it. */
+.scheduler-track[data-menu-cell]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--scheduler-menu-day, 0) * var(--scheduler-day-w));
+  inline-size: var(--scheduler-day-w);
+  background: var(--rux-layer-hover);
+  pointer-events: none;
+}
 /* No rule runs between the days or the drivers in the roster, as none does
    on the board: the tiles are the rows, the day band names the columns, and
    the marks show where a day starts. None stands beside the names either,
@@ -951,18 +975,17 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    are the board's. */
 
 /* ── The bus tile ───────────────────────────────────────────────────────────
-   ON THE MAC'S BOARD THE BUS COLUMN HOLDS THE BUS'S TILE, 104px, an 88px card
+   ON THE MAC'S BOARD THE BUS COLUMN HOLDS THE BUS'S TILE, 144px, a 128px card
    8px clear of the panel's side and on the column's edge, so it stands 8px
-   from the first day's bars as a bar does from the next, its parts in rows at the
-   start 8px inside it, 12px apart: the number on the bar's first line with
-   its alert at the line's end; the speed or state; the fuel, a gauge read
-   from E to F; and the kit, low DEF or last contact at the foot. Shorter
-   views drop the foot and then the fuel.
+   from the first day's bars as a bar does from the next, its parts on the
+   bar's lines 8px inside it: the number with its alert's dot, and the speed
+   or state at that line's end; where the bus is; and at the foot the fuel's
+   percent, with the bus's sleeper and wheelchair lift at that line's end.
    `scheduler/docs/board-layout.md` has the measures; its type and seats
    are the tip's. A phone's board keeps the narrow column above, so the
    parts only the tile shows are drawn here alone. */
-.scheduler-row-head :is(.scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def, .scheduler-row-head__late) { display: none; }
-.scheduler-row-head :is(.scheduler-row-head__fuel-icon, .scheduler-row-head__dial-icon, .scheduler-row-head__no-signal) { display: none; }
+.scheduler-row-head :is(.scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def, .scheduler-row-head__late, .scheduler-row-head__state) { display: none; }
+.scheduler-row-head :is(.scheduler-row-head__fuel-icon, .scheduler-row-head__no-signal, .scheduler-row-head__equipment) { display: none; }
 /* The tile, with no rule beside it: the tiles are the column's edge, and the
    board comes to rest on a day, so no trip stands cut by it. */
 .scheduler-page:not([data-board="compact"]) :is(.scheduler-week--scroll, .scheduler-band) { --scheduler-head-min: var(--scheduler-tile-head); }
@@ -982,12 +1005,10 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    sides, at the start, as a bar's words and a driver's name stand. A
    partner's name and No bus stand the same. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head {
-  --scheduler-state-h: calc(var(--scheduler-row-h) + var(--rux-spacing-02));
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  /* Six lines' 108px: the number on the bar's first line, the fuel on its
-     last, and the state centred between them, so the card's
-     foot is the bar's 10px. */
+  /* Six lines' 108px: the number and its state on the bar's first line and
+     the fuel on its last, so the card's foot is the bar's 10px. */
   --scheduler-state-clear: calc((4 * var(--scheduler-row-h) - var(--scheduler-row-h) - var(--scheduler-label-h)) / 2);
   grid-template-rows:
     var(--scheduler-row-h) var(--scheduler-state-clear)
@@ -1017,12 +1038,14 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   block-size: var(--scheduler-bar-h);
   border-radius: var(--frame-radius-item, 0);
   background: var(--scheduler-tile-state, var(--scheduler-tile-fill));
+  transition: background-color var(--scheduler-hover-fade) cubic-bezier(0.2, 0, 0.38, 0.9);
 }
 /* A BUS OUT ON A TRIP is a card in the status green, from the leg's
    yard-out to its return, so the buses on the road stand out of the column
    as their green bars do, with its number and readings in the ink the Paid
    tag wears on that green, a moving speed too, as the card already says
-   the bus is out, and its fuel's empty blocks that ink at a quarter.
+   the bus is out, and a low or critical tank too, in its semibold, since
+   orange and red do not read on the green.
    Carbon gives a status colour no hover, so hovered or selected it takes
    an eighth of that ink. Its tip is no part of the card and keeps its own
    inks. */
@@ -1033,24 +1056,26 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   --scheduler-tile-selected: var(--scheduler-tile-hover);
   --scheduler-head-track: color-mix(in srgb, var(--scheduler-on-road-ink) 25%, transparent);
   --scheduler-fuel-normal: var(--scheduler-on-road-ink);
+  --scheduler-fuel-low: var(--scheduler-on-road-ink);
+  --scheduler-fuel-critical: var(--scheduler-on-road-ink);
   --scheduler-head-quiet-ink: var(--scheduler-on-road-ink);
   --scheduler-head-moving: var(--scheduler-on-road-ink);
 }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-on-trip] :is(.scheduler-row-head__num, .scheduler-row-head__body, .scheduler-row-head__place) {
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-on-trip] :is(.scheduler-row-head__num, .scheduler-row-head__body, .scheduler-row-head__place, .scheduler-row-head__equipment) {
   --rux-text-primary: var(--scheduler-on-road-ink);
   --rux-text-secondary: var(--scheduler-on-road-ink);
   --rux-icon-primary: var(--scheduler-on-road-ink);
   --rux-icon-secondary: var(--scheduler-on-road-ink);
   color: var(--scheduler-on-road-ink);
 }
-/* A BUS AT REST OFF A TRIP is its number and its fuel, as an idle driver is
-   their name: the fuel is what the office tops off before a trip, so it
-   shows once Samsara has read it. The state line shows only while the
-   engine runs or the state warns, which bus-head.js marks `data-tells`, so
-   an engine off says nothing, and the place only while the bus is away from
-   the yard, where a bus at rest is. Its marks stay beside the number, and
-   the space stays so every tile keeps its rows. */
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id]:not([data-on-trip], [data-tells]) :is(.scheduler-row-head__dial, .scheduler-row-head__insp),
+/* A BUS AT REST OFF A TRIP is its number, its fuel and what it has, as an
+   idle driver is their name: the fuel is what the office tops off before a
+   trip, so it shows once Samsara has read it. The state shows only while
+   the engine runs, the state warns or the signal is lost, which
+   bus-head.js marks `data-tells`, so an engine off says nothing, and the
+   place only while the bus is away from the yard, where a bus at rest is.
+   The space stays so every tile keeps its rows. */
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id]:not([data-on-trip], [data-tells]) .scheduler-row-head__dial,
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id]:not([data-on-trip]) :is(.scheduler-row-head__level:not([data-level]), .scheduler-row-head__place[data-yard]) { visibility: hidden; }
 /* Cancelled's empty card runs the row's whole height, its last lane's foot
    included, so its bars scroll under a card however many lanes they take. */
@@ -1059,9 +1084,11 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   inset-block-end: var(--scheduler-row-clear);
 }
 /* The head around the tile keeps the column's surface whatever its state,
-   and keyboard focus rings the tile, inside its edge, as it rings a bar. */
+   an open tip rings the tile as a selected bar is ringed, and keyboard
+   focus rings the tile, inside its edge, as it rings a bar. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head:is([data-bus-id], [data-partner], [data-unassigned], [data-cancelled]) { background: var(--rux-layer); outline: none; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id]:has(button.scheduler-row-head__num:focus-visible)::before { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head:has(.rux--popover--open)::before { box-shadow: inset 0 0 0 1px var(--rux-layer-selected-inverse); }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id]:has(button.scheduler-row-head__num:focus-visible)::before { outline: 2px solid var(--rux-focus); outline-offset: -2px; box-shadow: inset 0 0 0 3px var(--rux-focus-inset); }
 /* THE NUMBER, cut short with an ellipsis where a sold bus's long title
    would run on. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__top { grid-row: 1; justify-self: stretch; justify-content: flex-start; block-size: var(--scheduler-row-h); }
@@ -1115,16 +1142,16 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head :is(.scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def, .scheduler-row-head__late) { display: inline-flex; }
-/* The speed, Idle and Off are label-01, the times' type on the bar beside
-   them, on the row's height so the tile's rows stay put. Every unit and
-   elapsed time is label-01 too, on the same baseline as its reading,
-   dimmed as a time's a or p is. */
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__dial { grid-row: 3; display: flex; align-items: center; gap: var(--rux-spacing-02); block-size: var(--scheduler-state-h); max-inline-size: 100%; margin: 0; }
-/* Carbon's meter in the 16px icon column, the pin over it and the pump
-   under it, so the reading starts where the town and the gauge do. It
-   takes the reading's ink, quiet with the engine off and green moving. */
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head .scheduler-row-head__dial-icon { display: block; flex: none; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head :is(.scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def, .scheduler-row-head__late, .scheduler-row-head__state) { display: inline-flex; }
+/* THE STATE AT THE NUMBER'S LINE END, as a bar's Updates age and a driver's
+   hours stand: the speed, Idle, Off or No signal in label-01, the times'
+   type on the bar beside it, a speed's figure in semibold, each unit and
+   elapsed time on its baseline, dimmed as a time's a or p is. It takes the
+   reading's ink, quiet with the engine off and green moving; a warning is
+   the alert's dot's to say, so it keeps the primary ink. */
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__dial { grid-row: 1; justify-self: end; display: flex; align-items: center; block-size: var(--scheduler-row-h); max-inline-size: 100%; margin: 0; padding-inline-start: var(--rux-spacing-03); }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__dial--warning { color: var(--rux-text-primary); }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__dial--warning .scheduler-row-head__under { color: var(--rux-text-secondary); }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__speed {
   flex-direction: row;
   align-items: baseline;
@@ -1138,6 +1165,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   line-height: var(--scheduler-row-h);
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__speed:not(.scheduler-row-head__speed--word) > :first-child { font-weight: var(--rux-heading-compact-01-font-weight); }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head :is(.scheduler-row-head__under, .scheduler-row-head__fuel-unit, .scheduler-row-head__no-signal) {
   font-size: var(--rux-label-01-font-size);
   font-weight: var(--rux-label-01-font-weight);
@@ -1145,11 +1173,11 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   letter-spacing: var(--rux-label-01-letter-spacing);
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head .scheduler-row-head__under { display: inline; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; opacity: var(--scheduler-quiet, .85); }
-/* WHERE THE BUS IS, under its number, behind Carbon's location pin: `Yard`
-   in the helper grey, or its town cut short where it is too long, in the
-   customer line's type on the bar beside it; off a trip only a town shows,
-   as "A bus at rest" above says. bus-head.js draws it on the Mac's tile
-   alone. */
+/* WHERE THE BUS IS, under its number and starting where it does, past the
+   drawing's 16px and its 4px: `Yard` in the helper grey, or its town cut
+   short where it is too long, in the customer line's type on the bar
+   beside it; off a trip only a town shows, as "A bus at rest" above says.
+   bus-head.js draws it on the Mac's tile alone. */
 .scheduler-row-head__place { display: none; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head > .scheduler-row-head__place {
   display: flex;
@@ -1159,6 +1187,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   grid-column: 1;
   justify-self: stretch;
   min-inline-size: 0;
+  padding-inline-start: calc(16px + var(--rux-spacing-02));
   white-space: nowrap;
   font-size: var(--rux-label-01-font-size);
   font-weight: var(--rux-label-01-font-weight);
@@ -1167,21 +1196,16 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   opacity: var(--scheduler-quiet, .85);
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head > .scheduler-row-head__place[data-yard] { color: var(--rux-text-helper); }
-/* The pin in the 16px icon column, grey as Yard is, the bus's drawing over
-   it and the fuel pump under it, so the town starts where the number does. */
-.scheduler-row-head__place-icon { display: block; flex: none; color: var(--rux-icon-secondary); }
 .scheduler-row-head__place-name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head[data-signal-lost] .scheduler-row-head__speed { display: none; }
-/* "No signal" is 53px on one line and the box holds 46px, so it stands on
-   the state's two label lines, "No" over "signal". */
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__no-signal { display: block; white-space: normal; text-align: start; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__insp { grid-row: 3 / span 3; flex-direction: column; align-items: flex-start; margin: 0; padding: 0; font-size: var(--rux-label-01-font-size); font-weight: var(--rux-label-01-font-weight); line-height: var(--rux-label-01-line-height); letter-spacing: var(--rux-label-01-letter-spacing); }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head .scheduler-row-head__insp-word { display: inline; }
-/* THE FUEL: Carbon's gas station at 16px, then the gauge's four blocks
-   filled from the left, outside the state's box, so the box speaks only of
-   the engine. On six lines it stands on the card's foot, level with the
-   bar's last line. Grey, orange when low and red when critical, the pump
-   with it. The percent is the phone's column's and a screen reader's. */
+/* "No signal" on one line, the age the tip's. */
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__no-signal { display: block; white-space: nowrap; }
+/* A bus with no tracker leaves its inspection to the papers' dot and the tip. */
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__insp { display: none; }
+/* THE FUEL: Carbon's gas station at 16px, then its percent, on the card's
+   foot, level with the bar's last line. Grey, orange when low and red when
+   critical, the pump with it, the percent in semibold; the four blocks are
+   the phone's column's. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__level[data-tank="F"] { grid-row: 5; justify-self: stretch; align-self: center; margin: 0; }
 :where(.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll) .scheduler-row-head { --scheduler-head-track: var(--rux-layer-03); }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__fuel {
@@ -1192,24 +1216,31 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   inline-size: auto;
   margin: 0;
 }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head .scheduler-row-head__fuel-pct { display: none; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head .scheduler-row-head__fuel-icon { display: block; flex: none; }
-/* Four 7px blocks 2px apart, so each stands on whole pixels beside the pump. */
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__fuel-meter {
-  display: block;
-  flex: none;
-  inline-size: calc(4 * 7px + 3 * var(--rux-spacing-01));
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head .scheduler-row-head__fuel-meter { display: none; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head:not([data-on-trip]) .scheduler-row-head__fuel[data-level="critical"] { --scheduler-tank-ink: var(--rux-text-error); }
+/* WHAT THE BUS HAS at the fuel's line end: its sleeper, which sets its
+   seats, and its wheelchair lift, each its 16px drawing in the icon grey,
+   4px apart, as a bar's tags stand, so the office picks a bus by them. */
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head > .scheduler-row-head__equipment {
+  grid-row: -2;
+  grid-column: 1;
+  justify-self: end;
+  align-self: center;
+  display: flex;
+  gap: var(--rux-spacing-02);
+  color: var(--rux-icon-secondary);
+  pointer-events: none;
 }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__fuel[data-level="critical"] { --scheduler-tank-ink: var(--rux-text-error); }
-/* THE TILE'S FOUR ROWS ARE THE BAR'S FOUR LINES: the number level with the
-   destination, where the bus is with the customer, the state with the
-   times, and the fuel with the drivers. */
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__equipment > svg { display: block; flex: none; }
+/* THE TILE'S FOUR ROWS ARE THE BAR'S FOUR LINES: the number and its state
+   level with the destination, where the bus is with the customer, the
+   times' line left empty, and the fuel and what the bus has with the
+   drivers. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="4"] .scheduler-row-head {
   grid-template-rows: repeat(4, var(--scheduler-row-h));
 }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="4"] .scheduler-row-head__dial { block-size: var(--scheduler-row-h); }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="4"] .scheduler-row-head__level[data-tank="F"] { grid-row: 4; }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="4"] .scheduler-row-head__insp { grid-row: 3 / span 2; }
 /* The loading skeleton. index.html ships it inside the grid and render()
    replaces it, so it uses the real row, head and track rules and the week
    arrives without anything moving. The grey and the shimmer are Carbon's
@@ -1226,7 +1257,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    line: the number's, the speed's and the fuel's. The speed's holds its
    height on six lines too, where the real reading's words size its row. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-skeleton-num { block-size: var(--rux-spacing-05); }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__dial.scheduler-skeleton-dial { inline-size: 3rem; block-size: var(--rux-spacing-05); justify-self: start; }
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__dial.scheduler-skeleton-dial { inline-size: 3rem; block-size: var(--rux-spacing-05); align-self: center; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-skeleton-fuel { inline-size: 2.5rem; block-size: var(--rux-spacing-05); margin: 1px 0 0; }
 /* Placed and sized like a trip bar in the first lane. */
 .scheduler-skeleton-bar {
@@ -1299,8 +1330,11 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    layer over the other bars, under the bus column and day header, as a
    selected trip does. data.js presses only a bar that can move. Every bar
    carries the transition, so the settle back is drawn too; it comes before
-   the rules below, so a leaving bar's fade keeps its own. */
-.scheduler-bar { transition: transform 150ms cubic-bezier(0.4, 0.14, 0.3, 1), box-shadow 150ms cubic-bezier(0.4, 0.14, 0.3, 1); }
+   the rules below, so a leaving bar's fade keeps its own. The lift is a
+   frequent working move, so it takes Carbon's productive standard curve at
+   moderate-01. A hover's fill fades over `--scheduler-hover-fade`, as
+   Carbon's controls beside the board fade theirs. */
+.scheduler-bar { transition: transform 150ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 150ms cubic-bezier(0.2, 0, 0.38, 0.9), --scheduler-fill var(--scheduler-hover-fade) cubic-bezier(0.2, 0, 0.38, 0.9); }
 .scheduler-bar.scheduler-bar--pressed { z-index: 2; transform: scale(1.03); }
 .scheduler-bar.scheduler-bar--pressed:not([aria-current="true"]) { box-shadow: var(--scheduler-lift); }
 .scheduler-bar--dragging { opacity: .4; cursor: grabbing; }
@@ -1312,13 +1346,13 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   pointer-events: none;
   box-shadow: var(--scheduler-lift);
   transform-origin: center;
-  transition: transform 150ms cubic-bezier(0.4, 0.14, 0.3, 1), box-shadow 150ms cubic-bezier(0.4, 0.14, 0.3, 1);
+  transition: transform 150ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 150ms cubic-bezier(0.2, 0, 0.38, 0.9);
 }
 .scheduler-bar.scheduler-ghost--lifted { transform: scale(1.03); box-shadow: var(--scheduler-lift); }
 /* Over a row, the copy glides from the last one; between rows it is on the
    pointer and has no glide to lag behind it. */
 .scheduler-bar.scheduler-ghost--snapped {
-  transition: top 70ms cubic-bezier(0.2, 0, 0.38, 0.9), transform 150ms cubic-bezier(0.4, 0.14, 0.3, 1), box-shadow 150ms cubic-bezier(0.4, 0.14, 0.3, 1);
+  transition: top 70ms cubic-bezier(0.2, 0, 0.38, 0.9), transform 150ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 150ms cubic-bezier(0.2, 0, 0.38, 0.9);
 }
 .scheduler-bar.scheduler-ghost--settling {
   box-shadow: none;
@@ -1391,7 +1425,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
     transition: margin-block-start 240ms cubic-bezier(0.2, 0, 0.38, 0.9), padding-block 240ms cubic-bezier(0.2, 0, 0.38, 0.9);
   }
   .scheduler-page:not([data-motion="off"]) .scheduler-grid[data-animate] .scheduler-track > :is(.scheduler-bar:not(.scheduler-bar--leaving), .scheduler-yard) {
-    transition: inset-block-start 240ms cubic-bezier(0.2, 0, 0.38, 0.9), transform 150ms cubic-bezier(0.4, 0.14, 0.3, 1), box-shadow 150ms cubic-bezier(0.4, 0.14, 0.3, 1);
+    transition: inset-block-start 240ms cubic-bezier(0.2, 0, 0.38, 0.9), transform 150ms cubic-bezier(0.2, 0, 0.38, 0.9), box-shadow 150ms cubic-bezier(0.2, 0, 0.38, 0.9), --scheduler-fill var(--scheduler-hover-fade) cubic-bezier(0.2, 0, 0.38, 0.9);
   }
 }
 .scheduler-row[data-shut] > * { padding-block-start: 0; overflow: clip; }
@@ -1486,10 +1520,17 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   user-select: none;
 }
 /* `--scheduler-fill` is the bar's fill as it stands, which a seat's role
-   wears to cut the rule it sits on. */
+   wears to cut the rule it sits on. Registered as a colour so a hover's
+   fade moves the fill and the role's cut together. */
+@property --scheduler-fill { syntax: '<color>'; inherits: true; initial-value: transparent; }
 .scheduler-bar { --scheduler-fill: var(--scheduler-bg); }
 .scheduler-bar:hover { --scheduler-fill: var(--scheduler-hover); }
+/* Keyboard focus is Carbon's two-tone ring: 2px of `focus` inside the edge
+   and 1px of `focus-inset` inside that, so it reads on any fill, the status
+   green under the focus blue included. The inner line is the ring's layer's
+   own outline, so it leaves the selection and presence rings alone. */
 .scheduler-bar:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
+.scheduler-bar:focus-visible::after { outline: 1px solid var(--rux-focus-inset); outline-offset: -3px; }
 /* The selection ring is `layer-selected-inverse`, which reads on every tag
    tint, blue included. Focus keeps the focus token; the two are different
    signals. Every bar of the selected trip is lifted as a dragged one is, a
@@ -4344,6 +4385,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   inset-inline: var(--scheduler-side-clear);
   border-radius: var(--frame-radius-item, 0);
   background: var(--scheduler-tile-state, var(--scheduler-tile-fill));
+  transition: background-color var(--scheduler-hover-fade) cubic-bezier(0.2, 0, 0.38, 0.9);
 }
 /* In the rail the tiles stand `--scheduler-surface-inset` from its sides, as
    the grid's padding holds them from its band and its foot. The name keeps
@@ -4698,14 +4740,28 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 }
 /* The whole row opens the card, so the whole row answers the pointer, and
    the tile is marked, as a trip bar is on itself, and stays marked while its
-   card is open or its driver picked out, as a bus tile does. */
+   card is open or its driver picked out, as a bus tile does: the selected
+   fill and the selected bar's ring, `layer-selected-inverse`, since the
+   selected fill alone is the step a driver on the job rests on. */
 .scheduler-avail__name:hover { --scheduler-tile-state: var(--scheduler-tile-hover); }
 .scheduler-avail__name:is([data-picked], :has(.rux--popover--open)) { --scheduler-tile-state: var(--scheduler-tile-selected); }
+.scheduler-avail__name:is([data-picked], :has(.rux--popover--open))::before { box-shadow: inset 0 0 0 1px var(--rux-layer-selected-inverse); }
 /* Keyboard focus on the card's button rings the tile, the thing its press
-   takes, in Carbon's 2px ring inside its edge, as a bus tile's does. */
+   takes, in Carbon's two-tone ring inside its edge, as a bus tile's and a
+   bar's: 2px of `focus` over 3px of `focus-inset`, which shows as its inner
+   1px. */
 .scheduler-avail__line:focus { outline: none; }
-.scheduler-avail__name:has(.scheduler-avail__line:focus-visible)::before { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
+.scheduler-avail__name:has(.scheduler-avail__line:focus-visible)::before { outline: 2px solid var(--rux-focus); outline-offset: -2px; box-shadow: inset 0 0 0 3px var(--rux-focus-inset); }
+/* A booked day selects its trip, so it shows the hand and answers the
+   pointer as a tag does: Carbon's tag hover blue, fading as the board's
+   cards fade theirs. A relief day's faint fill takes Carbon's hover wash
+   over it instead, as its outline already says it is booked. */
 .scheduler-avail__cell--busy { cursor: pointer; }
+.scheduler-avail__cell--busy::after { transition: background-color var(--scheduler-hover-fade) cubic-bezier(0.2, 0, 0.38, 0.9); }
+@media (hover: hover) {
+  .scheduler-avail__cell--busy:not(.scheduler-avail__cell--relief):hover { --scheduler-avail-fill: var(--rux-tag-hover-blue); }
+  .scheduler-avail__cell--relief:hover::after { background-image: linear-gradient(var(--rux-background-hover), var(--rux-background-hover)); }
+}
 
 /* On the board, every bar but the picked driver's steps back, so theirs stand
    out by contrast rather than by a shadow Carbon keeps for floating things,
@@ -7525,6 +7581,9 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 
 /* A customer's standing notes under a trip's Customer field, its own lines kept. */
 .scheduler-customer-notes { white-space: pre-line; }
+/* The place search for a usual pickup at Another place, which Carbon's
+   list-box wrapper would show while hidden. */
+.scheduler-customer-ask-other[hidden] { display: none; }
 
 /* ── The Live map ─────────────────────────────────────────────────────────
    live.html: the map of every bus, with the panel of buses beside it, in one

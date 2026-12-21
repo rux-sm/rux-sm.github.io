@@ -6,7 +6,7 @@ type: plan
 
 ## Goal
 
-A customer is a record with a usual pickup and a bill-to address, a location is
+A customer is a record with a usual pickup and a bill address, a location is
 a record with a map point, and each fact is typed once. Picking a contact on a
 trip fills the customer, the customer fills an empty pickup and drop-off, and
 the quote prints the customer's address without anyone typing it.
@@ -17,16 +17,15 @@ the quote prints the customer's address without anyone typing it.
   pays, and a location is a place a bus goes. Two of them in one record means
   one fact typed in several places, free to drift.
 - **The chain is contact → customer → location.** A contact belongs to one
-  customer; a customer points to its usual pickup, a location. No address is
-  typed on a contact or a customer except the optional bill-to.
+  customer; a customer points to its usual pickup, a location, or says None
+  for one. No address is typed on a contact or a customer except the bill
+  address.
 - **The word is Customer, the table `customers`.** It is the word staff and
   QuickBooks use, and it still fits a family with no school behind them.
-- **A customer is a name, a usual pickup and an optional bill-to address,**
+- **A customer is a name, a usual pickup or None, and a bill address,**
   with the notes, usual needs, usual vehicle type and Part of the Customers
-  page also edits. The
-  name is spelled as QuickBooks spells it, because an export matches on it. The
-  bill-to is filled only when bills go somewhere other than the pickup, such as
-  a district office or a PO box.
+  page also edits. The name is spelled as QuickBooks spells it, because an
+  export matches on it, and the bill address is where the invoice goes.
 - **A group inside a customer is not part of its name.** "Band" or "7th grade"
   goes in the trip's notes, and rux cleans the names that carry one today.
 - **One customer per contact, and a trip may name another.** The contact holds
@@ -46,13 +45,15 @@ the quote prints the customer's address without anyone typing it.
   database, and Save compares it rather than the whole row, as `contacts` and
   `buses` cannot. Both are staff-only. `contacts.customer_id` and
   `trips.customer_id` link to a customer, and 290 contacts are linked.
-- **A usual pickup was filled only where one saved place had the customer's
-  name,** 10 of the 119; the rest are picked on the Customers page, since a
-  guessed link would put the wrong address on a quote.
+- **A usual pickup is never guessed,** since a guessed link would put the
+  wrong address on a quote: it is picked on the Customers page or under the
+  trip editor's Customer field.
 ## Questions
 
 None open.
 
 ## Tasks
 
-- [ ] rux picks the usual pickups the copy left blank.
+- [ ] The 86 customers with no answer on their usual pickup get one the first
+      time a trip names them, as the trip editor asks; delete this plan once
+      none is left.

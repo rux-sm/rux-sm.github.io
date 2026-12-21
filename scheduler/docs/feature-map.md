@@ -30,7 +30,7 @@ at `?id=`, a blank one at `?new`.
 | — | `drivers.html?form=` | one form: Ask every driver, Download all signed, Send to all | `driver-forms.js` |
 | Partners | `partners.html` | tabs Details, Contacts, Drivers, Trips, Documents | `partners.js` |
 | Contacts | `contacts.html` | Show All or Phone to fix; tabs Details, Trips | `contacts.js` |
-| Customers | `customers.html` | list columns Name, Part of, Bill address, QuickBooks name (green, yellow not in QuickBooks' customer list, red none), Show, Export; tabs Details (Merge customer), Contacts, Trips, Documents | `customers.js`, `customer-names.js`; the customer list from `quickbooks.js` |
+| Customers | `customers.html` | list columns Name, Part of, Bill address, QuickBooks name (green, yellow not in QuickBooks' customer list, red none), Show, Export; tabs Details (Usual pickup, None, they book for others, Bill address, Merge customer), Contacts, Trips, Documents | `customers.js`, `customer-names.js`; the customer list from `quickbooks.js` |
 | Locations | `locations.html` | one record panel | `locations.js`, `places.js` |
 | Quote calculator | `quote.html` | tabs Calculator, Rules; Add to quote lines only beside the editor | `quote.js` |
 | Maintenance schedule | `maintenance.html` | Create public link, Public link actions | `../share/maintenance.js` |
@@ -101,6 +101,7 @@ cancelled trip.
 | From a request | Details, top | an empty new trip and a Claude key | `claude-file.js` |
 | Add legs, Remove leg | Details → Trip information menu | Add on a saved trip, Remove on more than one leg | `data.js` |
 | Booking contact, email thread | Details → Booking contact | — | `data.js` |
+| Usual pickup, Bill address | Details, under Customer: This trip's pickup, Another place, None, they book for others | a new customer, or one missing either, on a new trip or a changed Customer; This trip's pickup needs the Route tab's pickup | `data.js` |
 | Trip contacts, Same as booking contact | Details; Drop-off and Pickup contacts on a split, each with its own Same as booking contact box over the tiles | — | `data.js` |
 | Pickup, Drop-off, stops | Route tiles; right-click a stop to move or remove it | — | `data.js`, `route-figures.js` |
 | Route menu | Route → the ⋮ beside the day heading: Preview and print worksheet, Measure drives again, Route times, Fuel card limits, Add route, Remove route | Measure, Add and Remove are off while Route complete is on | `data.js` |

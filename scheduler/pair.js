@@ -412,6 +412,24 @@
       if (!on) icon?.remove();
       $(errorId).textContent = message;
     }
+    // The same for a text area, whose icon sits in its wrapper.
+    function areaError(area, errorId, message) {
+      const wrap = area.closest('.rux--text-area__wrapper');
+      const help = wrap.parentElement.querySelector(':scope > .rux--form__helper-text');
+      const on = !!message;
+      area.classList.toggle('rux--text-area--invalid', on);
+      wrap.toggleAttribute('data-invalid', on);
+      if (on) area.setAttribute('aria-invalid', 'true'); else area.removeAttribute('aria-invalid');
+      if (help) help.hidden = on;
+      area.setAttribute('aria-describedby', on || !help ? errorId : help.id);
+      let icon = wrap.querySelector('.rux--text-area__invalid-icon');
+      if (on && !icon) {
+        icon = svgUse('#i-warning--filled', '16', '0 0 32 32', 'rux--text-area__invalid-icon');
+        wrap.prepend(icon);
+      }
+      if (!on) icon?.remove();
+      $(errorId).textContent = message;
+    }
     // The same for a combo box, whose icon sits in its field.
     function comboError(input, errorId, message) {
       const root = input?.closest('.rux--list-box');
@@ -621,7 +639,7 @@
       }
     }
 
-    return { say, result, table, textError, comboError, guard, records, start, historyLink };
+    return { say, result, table, textError, areaError, comboError, guard, records, start, historyLink };
   }
 
   window.SchedulerPair = { saveRecord, syncRows, page, $, el, svgUse, statusTag, textField, selectField, toggle, dateRange, dialogError };

@@ -6754,6 +6754,10 @@ html[data-scheduler-takeover] {
   outline: 2px solid var(--rux-focus);
   outline-offset: -2px;
 }
+/* On a touch screen the field beside it is Carbon's large, 48px. */
+@media (pointer: coarse) {
+  .scheduler-bus-colour__pick { inline-size: 3rem; block-size: 3rem; }
+}
 
 /* ── Contacts only ── */
 @media (max-width: 41.98rem) {
@@ -7136,6 +7140,18 @@ html[data-scheduler-takeover] {
   justify-self: start;
 }
 .scheduler-route-open[hidden] { display: none; }
+/* On a touch screen each of them, and the Email thread and Saved links,
+   takes a press 44px tall, unseen above and below its line of words, which
+   alone is too thin for a finger. */
+@media (pointer: coarse) {
+  :is(.scheduler-route-open, .scheduler-thread-add, .scheduler-thread-link, .scheduler-saved, .scheduler-customer-near > button, .scheduler-files-earlier > button, .scheduler-files-note > button, .scheduler-billing-step-files > button) { position: relative; }
+  :is(.scheduler-route-open, .scheduler-thread-add, .scheduler-thread-link, .scheduler-saved, .scheduler-customer-near > button, .scheduler-files-earlier > button, .scheduler-files-note > button, .scheduler-billing-step-files > button)::after {
+    position: absolute;
+    content: "";
+    inset-block: min(0px, (100% - 2.75rem) / 2);
+    inset-inline: 0;
+  }
+}
 /* On the pickup Location's label line it ends the line. */
 .scheduler-label-row > .scheduler-route-open { margin-inline-start: auto; }
 

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <!-- viewport-fit=cover makes a phone report its safe areas, the home bar and the
-     camera cutout, to CSS; app.css reads them as --scheduler-safe-*.
-     maximum-scale=1 stops an iPhone zooming in when a field under 16px is
-     tapped; iOS still lets a person pinch to zoom. -->
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+     camera cutout, to CSS; app.css reads them as --scheduler-safe-*. The
+     page sets no maximum scale, since every field on a touch screen is 16px,
+     which iOS never zooms into, and a person may pinch. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Scheduler</title>
 <script src="/funnel.js"></script>
 <style>html:not([data-rux-unlocked]){visibility:hidden}</style>

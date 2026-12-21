@@ -116,7 +116,8 @@ out of it.
   computer", because each is built for a desk yet may be needed in a pinch.
 - **Every control on a phone is at least 44px each way,** and every field is
   Carbon's large, 48px, with its words at 16px, so iOS never zooms on a
-  field and the viewport can drop `maximum-scale=1` and let a person pinch.
+  field and the viewport sets no maximum scale; Design holds both for every
+  app on a touch screen.
 - **A field says what it holds:** email fields `type=email`, phone fields
   `tel`, counts `numeric`, and dates and times the phone's own pickers.
 - **Words on a phone are 14px or more,** 12px only for a line under another,
@@ -149,10 +150,6 @@ None open.
 
 ## Tasks
 
-- [ ] The editor and record forms on a phone: 48px fields at 16px, input
-      types, the phone's date and time pickers, 44px icon buttons.
-- [ ] The viewport without `maximum-scale=1` on every Scheduler page, once
-      every field is 16px.
 - [ ] The list pages at 375px: Customers', Fleet's, History's and Drivers'
       toolbars wrapping, Settings' tabs fitting, Fleet's table without a
       sideways scroll, Call and Text on Contacts' and Drivers' rows, records
@@ -173,8 +170,8 @@ None open.
       one count.
 - [ ] Map: the Live map with its list as a sheet.
 - [ ] Design: `frame-places` in `css/rux-frame.css` with a template page of
-      invented places, the games' `game-places` moved onto it in Pixels and
-      the game templates, and Carbon's large field on a touch screen.
+      invented places, and the games' `game-places` moved onto it in Pixels
+      and the game templates.
 - [ ] The bar of places on every Scheduler page, `more.html`, the header's
       three actions, and the ☰ and the toolbar taken off a phone.
 - [ ] A small tablet: the Mac's board, three days at 768.

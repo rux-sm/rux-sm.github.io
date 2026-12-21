@@ -5573,6 +5573,17 @@
     return BARE(outer, 'rux--form-item rux--text-input-wrapper');
   }
 
+  /* An email or a link field: a text field of that type, so a phone shows
+     its keyboard for addresses, and its words are left as typed, never
+     capitalised or corrected. */
+  function addressField(type, id, label, value) {
+    const item = textField(id, label, value);
+    const input = item.querySelector('input');
+    Object.assign(input, { type, inputMode: type, spellcheck: false });
+    input.setAttribute('autocapitalize', 'off');
+    return item;
+  }
+
   /* A phone field: a text input phone.js dresses as one, which it tidies
      as it is left and marks when it cannot be read. */
   function phoneField(id, label, value) {
@@ -6832,7 +6843,7 @@
           row.appendChild(checkField(id, `Add ${o.person.name} to Contacts`, true));
           row.appendChild(textField(`${id}-name`, 'Name', o.person.name));
           row.appendChild(phoneField(`${id}-phone`, 'Phone', o.person.phone));
-          if (o.slots.some(s => 'email' in s.copy)) row.appendChild(textField(`${id}-email`, 'Email', o.person.email));
+          if (o.slots.some(s => 'email' in s.copy)) row.appendChild(addressField('email', `${id}-email`, 'Email', o.person.email));
         } else if (o.kind === 'missing' || o.kind === 'different') {
           /* A contact matched by the name alone may be someone else of that
              name, so nothing is written to them unless ticked on purpose. */
@@ -10500,10 +10511,10 @@
          the Email thread box. The title line's menu changes or removes it.
          The field stays in the page, hidden, for Save to read. */
       const thread = el('div');
-      thread.appendChild(textField('scheduler-f-cthread', 'Email thread', trip.booking_contact_missive_url));
+      thread.appendChild(addressField('url', 'scheduler-f-cthread', 'Email thread', trip.booking_contact_missive_url));
       thread.hidden = true;
       const threadField = thread.querySelector('#scheduler-f-cthread');
-      const emailItem = withCopy(textField('scheduler-f-cemail', 'Email', contact?.email),
+      const emailItem = withCopy(addressField('email', 'scheduler-f-cemail', 'Email', contact?.email),
         'scheduler-f-cemail', 'Booking contact email');
       // One named window, so each thread reuses the tab.
       const openThread = el('a', 'rux--link rux--link--sm scheduler-thread-link', 'Email thread');

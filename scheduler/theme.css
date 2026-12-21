@@ -326,14 +326,15 @@
 }
 /* g90, g100 and spotify-dark paint a trip in its tag's grade 70 under its
    grade 20 words, hovering to grade 70's hover inside a grade 50 edge, and so
-   the placeholder is yellow's: its words hold 5.8 to 1 and every status mark
-   3.3 at the least, as on a blue trip. */
+   the placeholder is yellow's, but for its words, grade 10, since grade 20
+   falls to 4.35 to 1 on the hover: they hold 7.1 to 1, 5.3 hovered, and
+   every status mark 3.3 at the least, as on a blue trip. */
 [data-theme="g90"],
 [data-theme="g100"],
 [data-theme="g110"],
 [data-theme="spotify-dark"] {
   --scheduler-amber-bg: var(--rux-yellow-70);
-  --scheduler-amber-fg: var(--rux-yellow-20);
+  --scheduler-amber-fg: var(--rux-yellow-10);
   --scheduler-amber-hover: var(--rux-yellow-70-hover);
   --scheduler-amber-border: var(--rux-yellow-50);
 }
@@ -373,6 +374,10 @@
 :is([data-theme="g90"], [data-theme="g100"]) .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) { --scheduler-tail: var(--rux-layer-hover-01); }
 [data-theme="apple-dark"] .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) { --scheduler-tail: color-mix(in srgb, var(--scheduler-bg) 90%, #000); }
 [data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) { --scheduler-tail: initial; --scheduler-hover: var(--rux-layer-hover-03); }
+/* g90's secondary text is 3.5 to 1 on its Layer 02 hover and apple-light's
+   4.4 on its accent hover, so there a trip that is back writes its quiet
+   lines in the primary text while it is hovered. */
+:is([data-theme="g90"], [data-theme="apple-light"]) .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled):hover { --scheduler-fg: var(--rux-text-primary); }
 /* apple-light's Layer 02 is the board's own white, so a trip that is back,
    with no edge in a theme whose bars wear none, takes the layer's accent
    grey for its head and its hover for the hover and the tail, as its
@@ -534,17 +539,31 @@
 /* A DARK CARBON THEME'S BLUE, RED AND GREEN TRIPS ARE STEP 60, the
    palette's brightest that holds white words at 4.5 to 1 and one lightness
    across the three hues, so no colour outshines another, with white words
-   at their full ink and Carbon's own hover for that step. */
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--green) {
+   at their full ink and Carbon's own hover for that step. A trip that is
+   back keeps the back trip's inks, as every other hue's does. Spotify's
+   on-colour ink is black, 4.2 to 1 on a 60, so its words there are the
+   white the other three's on-colour ink is. */
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--green):where(:not(.scheduler-bar--back, .scheduler-bar--cancelled)) {
   --scheduler-fg: var(--rux-text-on-color);
   --scheduler-quiet: 1;
 }
+[data-theme="spotify-dark"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--green):where(:not(.scheduler-bar--back, .scheduler-bar--cancelled)) { --scheduler-fg: var(--rux-white); }
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--blue      { --scheduler-bg: var(--rux-blue-60); --scheduler-hover: var(--rux-blue-60-hover); }
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--red       { --scheduler-bg: var(--rux-red-60); --scheduler-hover: var(--rux-red-60-hover); }
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar--green     { --scheduler-bg: var(--rux-green-60); --scheduler-hover: var(--rux-green-60-hover); }
 /* There a trip in progress, its head the status green, Green 40, has the
    next step it skips, Green 60, for its tail. */
 :is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) .scheduler-bar.scheduler-bar--green[data-progress] { --scheduler-tail: var(--rux-green-60); }
+/* THE STATUS GREEN'S HOVER, a trip on the road's and its bus's, is the one
+   its palette pairs with it, which keeps the words on it over 4.5 to 1:
+   Carbon's Green 60 hover in the light themes and Green 40 hover in the
+   dark, Geist's green 800 for Rux 100's 900, and apple-light's, which has
+   none, its green an eighth of the way to its page, away from its black
+   words. A theme not named takes app.css's eighth of the words' ink. */
+:is([data-theme="white"], [data-theme="g10"]) { --scheduler-road-hover: var(--rux-green-60-hover); }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="spotify-dark"]) { --scheduler-road-hover: var(--rux-green-40-hover); }
+[data-theme="rux-100"] { --scheduler-road-hover: var(--geist-green-800); }
+[data-theme="apple-light"] { --scheduler-road-hover: color-mix(in srgb, var(--rux-status-green), var(--rux-background) 12%); }
 /* Ant's trips hover a step deeper and apple-light's to the full tag tint,
    so in ant-dark, pixel-dark and apple-light the hover is the next step
    down. apple-dark's hues are 40% on black and step 4 points, so its tail
@@ -848,12 +867,13 @@
    drivers, in the trip's own Geist 900 on its 100, the drivers' names
    white, below. A trip with no colour, a grey, keeps the grey 900 for every
    line. A mark with its own colour inside them, a driver away or short on
-   hours, keeps it. */
-[data-theme="rux-100"] .scheduler-bar :is(.scheduler-bar__client, .scheduler-bar__times, .scheduler-bar__drivers) {
+   hours, keeps it. A trip on the road is the status green with one ink, as
+   in every theme, so none of this reaches it. */
+[data-theme="rux-100"] .scheduler-bar:where(:not([data-progress])) :is(.scheduler-bar__client, .scheduler-bar__times, .scheduler-bar__drivers) {
   opacity: 1;
   color: var(--geist-gray-900);
 }
-[data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--purple, .scheduler-bar--green, .scheduler-bar--teal) :is(.scheduler-bar__times, .scheduler-bar__drivers) {
+[data-theme="rux-100"] .scheduler-bar:is(.scheduler-bar--blue, .scheduler-bar--red, .scheduler-bar--amber, .scheduler-bar--purple, .scheduler-bar--green, .scheduler-bar--teal):where(:not([data-progress])) :is(.scheduler-bar__times, .scheduler-bar__drivers) {
   color: var(--scheduler-fg);
 }
 /* Its rest meter is Geist's purple 400, the step its edges take, so a
@@ -876,7 +896,7 @@
 /* Its drivers' names are Geist's white, its gray 1000, as every other
    theme writes them near-white on its footer, so who drives reads first
    down the bars. */
-[data-theme="rux-100"] .scheduler-bar .scheduler-crew > .scheduler-crew__name { color: var(--geist-gray-1000); }
+[data-theme="rux-100"] .scheduler-bar:where(:not([data-progress])) .scheduler-crew > .scheduler-crew__name { color: var(--geist-gray-1000); }
 [data-theme="rux-100"] .scheduler-bar__ampm { opacity: .9; }
 /* RUX 100'S ROSTER IS DRAWN AS ITS BOARD IS: the names and the days on the
    pane's sheet, every row parted by the board's one line. A mark is small
@@ -1448,7 +1468,7 @@
 }
 [data-theme="rux-100"] .scheduler-bar--amber { --scheduler-dim: var(--geist-amber-600); --scheduler-border: var(--geist-amber-400); --scheduler-strong: var(--geist-amber-1000); }
 /* The destination in the trip's 1000; a grey trip keeps its own ink. */
-[data-theme="rux-100"] .scheduler-bar > .scheduler-bar__dest { color: var(--scheduler-strong, inherit); }
+[data-theme="rux-100"] .scheduler-bar:where(:not([data-progress])) > .scheduler-bar__dest { color: var(--scheduler-strong, inherit); }
 /* A PANEL'S TILES ARE THE SAME CARD: a tile in the trip editor or the
    document panel is the raised surface inside the board's line with the
    same hover, and a field in it, or in a task's form, is dark as Geist's

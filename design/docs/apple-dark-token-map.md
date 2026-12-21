@@ -189,7 +189,8 @@ step, no tint, and no chat surface; the third column says which.
 | `#cd1228` | The light increased-contrast red, darkened for hover | derived | `button-danger-hover` |
 | `#b11022` | The same red, darkened for a press | derived | `button-danger-active` |
 | `#661a1c` | Red at 40% on black | derived | `tag-background-red` |
-| `#ff7679` | Red, increased contrast, dark, 13% toward white for 4.5 to 1 on its tint | derived | `tag-color-red`, `tag-border-red` |
+| `#ff7679` | Red, increased contrast, dark, 13% toward white for 4.5 to 1 on its tint | derived | `tag-border-red` |
+| `#ff7d80` | That red 5% further toward white, for 4.5 to 1 on its hover | derived | `tag-color-red` |
 | `#701d1e` | Red at 44% on black | derived | `tag-hover-red` |
 | `#661626` | Pink at 40% on black | derived | `tag-background-magenta` |
 | `#ff8ac4` | Pink, increased contrast, dark | read | `tag-color-magenta`, `tag-border-magenta` |
@@ -206,7 +207,8 @@ step, no tint, and no chat surface; the third column says which.
 | `#3bddec` | Teal, increased contrast, dark | read | `tag-color-teal`, `tag-border-teal` |
 | `#005c63` | Teal at 44% on black | derived | `tag-hover-teal` |
 | `#135423` | Green at 40% on black | derived | `tag-background-green` |
-| `#4ad968` | Green, increased contrast, dark | read | `tag-color-green`, `tag-border-green` |
+| `#4ad968` | Green, increased contrast, dark | read | `tag-border-green` |
+| `#53db70` | That green 5% toward white, for 4.5 to 1 on its hover | derived | `tag-color-green` |
 | `#155c27` | Green at 44% on black | derived | `tag-hover-green` |
 | `#39393b` | Gray at 40% on black | derived | `tag-background-gray`, `tag-background-cool-gray` |
 | `#3e3e41` | Gray at 44% on black | derived | `tag-hover-gray`, `tag-hover-cool-gray` |

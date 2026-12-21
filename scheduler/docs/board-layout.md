@@ -88,7 +88,8 @@ nothing else on the bar is ever yellow for being late. GREEN IS SEEN OUT:
 once Samsara has seen the bus leave the yard, more than a quarter mile
 from it inside the leg's span, road.js's `seenOut`, the bar is green,
 whatever its own colour, its head the status green its bus's card
-wears with its words, an empty seat and its lateness in that card's dark
+wears with its words, the card green by the same rule in any week the
+board shows, today's bar drawn or not, an empty seat and its lateness in that card's dark
 ink, so a trip out is told from one waiting at a glance, with `In progress` after its destination for a screen reader alone;
 a bus still in the yard keeps the bar's own colour whatever the clock
 says, and a partner's or a vehicle with no tracker never turns green.
@@ -114,9 +115,10 @@ A mark, what opens a tip, is an 18px pill in every theme, its glyph 4px in.
 With a count or an age it is at least as wide as the glyph and three
 figures, so the alert's and Updates' glyphs and words line up one over the
 other; a glyph alone is as wide as its glyph. It has no fill at rest; the
-mark under the pointer is a pill of the bar's strong ink at Design's
-translucent strength, 14%, and one on keyboard focus, with its tip open or
-under a press at its hover strength, 24%, so only one pill shows at a time.
+mark under the pointer is a pill in the bar's own hover while the bar stays
+at rest, so it moves the way the bar's hover would, and one on keyboard
+focus, with its tip open or under a press is a pill of the bar's strong ink
+at Design's translucent hover strength, 24%, so only one pill shows at a time.
 On a full board its fill is square, as the seats' are, and the last mark at
 a row's end runs to the edge of the day it stands in with the bar's 8px
 inside it, so its fill reaches the edge and its words end on the bar's

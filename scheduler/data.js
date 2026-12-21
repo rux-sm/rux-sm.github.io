@@ -642,6 +642,13 @@
     return { weekEnd, from, hi: iso(addDays(weekEnd, reach)), lo: iso(addDays(from, -90)), ended: iso(addDays(from, -ENDED_DAYS)) };
   }
 
+  /* The days around today a read takes the trips under way now from, when
+     the week's own read does not reach today: a bus's tile says what it is
+     doing now in every week, its green among it. */
+  const nowWindow = () => { const today = new Date(new Date().setHours(0, 0, 0, 0)); return windowOf(today, today, 1); };
+  // Whether a read of `win` already holds the trips under way today.
+  const holdsToday = win => { const today = new Date(new Date().setHours(0, 0, 0, 0)); return win.from <= today && iso(today) <= win.hi; };
+
   /* A TRIP IS READ BY ITS LEGS' DAYS: one that starts by the last day drawn
      and has a leg ending within ENDED_DAYS of the first, a leg with no end by
      its start. So a trip that started long before and still runs into the
@@ -762,15 +769,17 @@
     const win = windowOf(weekStart, lastShown(weekStart), reach);
     // The Activity line says Loading trips... while the board reads.
     const done = window.SchedulerActivity?.begin('trips');
-    let trips, oos, timeOff, statuses, cancelled;
+    let trips, oos, timeOff, statuses, cancelled, now;
     try {
-      [, trips, oos, timeOff, cancelled] = await withTimeout(Promise.all([
+      [, trips, oos, timeOff, cancelled, now] = await withTimeout(Promise.all([
         readLists([...listsOwed]),
         tripsIn(win).order('start_date').then(rowsOf),
         outOfServiceIn(win),
         timeOffIn(win),
         // Only while the Cancelled row is on, so the board reads no more with it off.
         showCancelled ? cancelledIn(win).order('start_date').then(rowsOf) : null,
+        // Today's, which the week's read holds unless it is weeks away.
+        holdsToday(win) ? [] : tripsIn(nowWindow()).order('start_date').then(rowsOf),
       ]));
       statuses = statusMap(await statusesOf(trips));
     } catch (e) {
@@ -778,7 +787,7 @@
       throw e;
     }
     done?.();
-    const data = { ...lists, trips, oos, timeOff, statuses, cancelled, weekStart, weekEnd: win.weekEnd, reach };
+    const data = { ...lists, trips, oos, timeOff, statuses, cancelled, now, weekStart, weekEnd: win.weekEnd, reach };
     carryMoves(data, mine);
     return data;
   }
@@ -794,13 +803,14 @@
     const mine = ++readsBegun;
     const ids = [...tripIds];
     const win = windowOf(base.weekStart, base.weekEnd, base.reach ?? NEAR_DAYS);
-    const [, rows, oos, timeOff, gone] = await withTimeout(Promise.all([
+    const [, rows, oos, timeOff, gone, nowRows] = await withTimeout(Promise.all([
       readLists(names),
       ids.length ? tripsIn(win).in('id', ids).then(rowsOf) : [],
       windows ? outOfServiceIn(win) : base.oos,
       windows ? timeOffIn(win) : base.timeOff,
       // A trip cancelled or brought back moves between the two lists.
       ids.length && base.cancelled ? cancelledIn(win).in('id', ids).then(rowsOf) : [],
+      ids.length && !holdsToday(win) ? tripsIn(nowWindow()).in('id', ids).then(rowsOf) : [],
     ]));
     const fresh = statusMap(await statusesOf(rows));
     const statuses = new Map([...base.statuses].filter(([key]) => !tripIds.has(key.split(':')[0])));
@@ -808,7 +818,8 @@
     const trips = base.trips.filter(t => !tripIds.has(String(t.id))).concat(rows)
       .sort((x, y) => String(x.start_date).localeCompare(String(y.start_date)));
     const cancelled = base.cancelled ? base.cancelled.filter(t => !tripIds.has(String(t.id))).concat(gone) : base.cancelled;
-    const data = { ...base, ...lists, trips, oos, timeOff, statuses, cancelled };
+    const now = (base.now ?? []).filter(t => !tripIds.has(String(t.id))).concat(nowRows);
+    const data = { ...base, ...lists, trips, oos, timeOff, statuses, cancelled, now };
     carryMoves(data, mine, tripIds);
     return data;
   }
@@ -933,10 +944,6 @@
   const Live = window.SchedulerLiveTrip;
   const RoadBar = window.SchedulerRoadBar;
   const { short: roadShort } = RoadBar;
-  const roadOut = bar => {
-    const now = Date.now();
-    return Number(bar.dataset.roadFrom) <= now && now <= Number(bar.dataset.roadTo);
-  };
 
   let roadAnswer = null, roadAsked = 0, roadStopped = false, roadBusy = false, roadLive = null;
   const BusHead = window.SchedulerBusHead;
@@ -1008,13 +1015,11 @@
     return trip ? Road.stopsOf(trip, bar.dataset.legKey || bar.dataset.leg, bar.dataset.routeId || null) : [];
   }
 
-  /* Each bus out on the board and where its path starts, two hours before
-     its leg leaves the yard; of two legs out on one bus, the later. */
+  /* Each bus on a route under way now and where its path starts, two hours
+     before its leg leaves the yard; of two legs out on one bus, the later. */
   function roadSince() {
     const since = {};
-    for (const bar of gridEl.querySelectorAll('.scheduler-bar[data-road-from][data-bus-id]')) {
-      if (roadOut(bar)) since[bar.dataset.busId] = Math.max(since[bar.dataset.busId] ?? 0, Number(bar.dataset.roadFrom));
-    }
+    for (const { busId, span } of routesNow()) since[busId] = Math.max(since[busId] ?? 0, span[0]);
     return since;
   }
   /* What the last ask asked for. A bus out on the board that it did not ask
@@ -1048,35 +1053,52 @@
   // The yard's point [lat, lng], `yard-location-v1`'s, or null.
   const yardPoint = () => (yardPlace ? [Number(yardPlace.lat), Number(yardPlace.lng)] : null);
   const roadSpan = bar => [Number(bar.dataset.roadFrom), Number(bar.dataset.roadTo)];
-  /* When a bar's bus was seen leaving the yard on its leg: its path's last
+  /* When a bus was seen leaving the yard on a leg's span: its path's last
      leaving, road.js's leftAt, or else the yard-out samsara-miles stored on
-     the assignment, either only inside the leg's span; null where neither is. */
-  function roadDeparted(bar, bus) {
-    const [from, to] = roadSpan(bar);
-    const assign = panelIndex.trips.get(bar.dataset.tripId)?.trip_assignments?.find(a => String(a.id) === bar.dataset.assignmentId);
+     its assignment, either only inside the span; null where neither is. A
+     bar's is its own span's and assignment's. */
+  function departedOn([from, to], bus, assign) {
     const inSpan = t => (t != null && Number.isFinite(t) && from <= t && t <= to ? t : null);
     return inSpan(Road.leftAt(bus?.path, yardPoint())) ?? inSpan(Date.parse(assign?.actual_yard_depart_at ?? ''));
   }
+  const roadDeparted = (bar, bus) => departedOn(roadSpan(bar), bus,
+    panelIndex.trips.get(bar.dataset.tripId)?.trip_assignments?.find(a => String(a.id) === bar.dataset.assignmentId));
   // Whether a bar's bus is seen out on its leg, road.js's seenOut: what its green and its tile's follow.
   const roadSeen = (bar, bus) => !!bar.dataset.roadFrom && !!bus
     && Road.seenOut(bus, roadSpan(bar), { yard: yardPoint(), departed: roadDeparted(bar, bus) });
 
-  /* The buses seen out on a trip now, by id: every bus whose bar on the
-     board it is seen out on, as its tile is green while its bar is. */
+  /* Every bus on a route whose span holds now, among the trips in hand,
+     whether or not its bar is drawn: `{ busId, span, assign }`, the span
+     road.js's, as its bar's would be. */
+  function routesNow(now = Date.now()) {
+    const found = [];
+    for (const trip of panelIndex.trips.values()) {
+      if (trip.cancelled_at) continue;
+      for (const range of rangesOf(trip)) {
+        const span = range.vehicles.some(a => a.bus_id != null) ? Road.span(range) : null;
+        if (!span || now < span[0] || now > span[1]) continue;
+        for (const assign of range.vehicles) if (assign.bus_id != null) found.push({ busId: String(assign.bus_id), span, assign });
+      }
+    }
+    return found;
+  }
+  /* The buses seen out on a trip now, by id, by the rule their bars' green
+     follows, from the trips in hand rather than the bars drawn, so a bus's
+     tile is green in whatever week the board shows. */
   function busesOut() {
     const out = new Set();
-    for (const bar of gridEl.querySelectorAll('.scheduler-bar[data-road-from][data-bus-id]')) {
-      if (roadSeen(bar, roadBusOf(bar))) out.add(String(bar.dataset.busId));
+    for (const { busId, span, assign } of routesNow()) {
+      const bus = roadAnswer?.buses?.find(b => String(b.bus_id) === busId) ?? null;
+      if (bus && Road.seenOut(bus, span, { yard: yardPoint(), departed: departedOn(span, bus, assign) })) out.add(busId);
     }
     return out;
   }
   /* WHAT THE BUSES SEEN OUT DRAW: each bus's tile, green while the bus is
-     seen out on one of its bars, as that bar is, and the drivers' heads,
-     whose due out reads the same set. Both read the bars drawn, and a draw
-     of the board makes its heads before the strip draws its bars, so they
-     are drawn again whenever bars are drawn or taken out, not left to
+     seen out on a trip, as its bar is, and the drivers' heads, whose due out
+     reads the same set. Both are drawn again whenever bars are drawn or
+     taken out, as a saved move can change the trips in hand, not left to
      Samsara's next answer. `outDrawn` is the set the drivers' heads were
-     last drawn with, so a bar that changes nothing redraws none of them. */
+     last drawn with, so a draw that changes nothing redraws none of them. */
   let outDrawn = null;
   function drawOut({ drivers = false } = {}) {
     const out = busesOut();
@@ -1856,7 +1878,6 @@
     if (!bars.length) return;
     askWeekStrip();
     roadBars(bars.filter(bar => bar.dataset.busId != null));
-    drawOut();
     const opener = !panelEl.hidden && panelArgs?.ref ? bars.find(isEditorBar) : null;
     if (opener) panelOpener = opener;
     if (presenceOthers.size) presenceDraw();
@@ -1937,7 +1958,6 @@
   function pruneFar(days = viewDays()) {
     if (!stripStart || !days) return;
     const [first, last] = days;
-    let pruned = false;
     for (const row of stripRows) {
       for (const item of row.items) {
         const node = item.el;
@@ -1945,10 +1965,8 @@
         if (node.getAttribute('aria-current') === 'true' || node === panelOpener || node.classList.contains('scheduler-bar--dragging')) continue;
         node.remove();
         item.el = null;
-        pruned = true;
       }
     }
-    if (pruned) drawOut();
   }
 
   /* A READ LANDING ON THE STRIP. What it holds becomes the strip's. Where the
@@ -2023,6 +2041,9 @@
     stripData = data;
     panelIndex = { trips: tripIndex(data), buses: laid.busesById, driversById: laid.driversById, statuses: data.statuses,
                    contacts: lists.contacts, customers: lists.customers, locations: lists.locations };
+    // The tiles green by the trips now in hand, and Samsara asked at once about a bus newly out on one.
+    drawOut();
+    if (roadUnasked()) askRoad();
     if (selectedRef && !selected.isConnected) findBar(selectedRef)?.setAttribute('aria-current', 'true');
     if (!panelEl.hidden && panelArgs?.ref) panelOpener = findBar(panelArgs.ref);
     markHeads();
@@ -2623,8 +2644,13 @@
   // "More than 50 trips match" without claiming a total it did not count.
   const SEARCH_CAP = 50;
   // The trips a bar opens in the editor, by id: the week's, and the Cancelled row's while it shows.
+  /* The trips in hand by id: the week's, the cancelled ones while their
+     row is on, and after them today's, which a week far from today reads
+     for its buses' tiles alone. */
   function tripIndex(data) {
-    return new Map([...data.trips, ...(showCancelled ? data.cancelled ?? [] : [])].map(t => [t.id, t]));
+    const held = new Map([...data.trips, ...(showCancelled ? data.cancelled ?? [] : [])].map(t => [t.id, t]));
+    for (const t of data.now ?? []) if (!held.has(t.id)) held.set(t.id, t);
+    return held;
   }
   let panelIndex = { trips: new Map(), buses: new Map(), driversById: new Map(), statuses: new Map(), contacts: [], customers: [], locations: [] };
   let panelOpener = null;
@@ -21909,12 +21935,13 @@
     'trip_documents', 'trip_contacts', 'trip_legs'];
 
   /* Which held trip each embedded row and crew row belongs to, by the row's
-     id, and each assignment's trip, built once for each payload. */
+     id, and each assignment's trip, built once for each payload: the week's
+     trips and today's, whose bus changes turn a tile green. */
   let heldRows = null;
   function heldRowsOf(data) {
     if (heldRows?.data === data) return heldRows;
     const rows = new Map(), assignments = new Map(), trips = new Set();
-    for (const trip of data.trips) {
+    for (const trip of [...data.trips, ...(data.now ?? [])]) {
       const id = String(trip.id);
       trips.add(id);
       for (const table of TRIP_ROWS) for (const row of trip[table] || []) rows.set(`${table}:${row.id}`, id);

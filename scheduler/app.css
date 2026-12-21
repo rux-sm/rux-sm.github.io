@@ -1047,12 +1047,12 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    the bus is out, and a low or critical tank too, in its semibold, since
    orange and red do not read on the green.
    Carbon gives a status colour no hover, so hovered or selected it takes
-   an eighth of that ink. Its tip is no part of the card and keeps its own
+   the trip bar's hover on that green. Its tip is no part of the card and keeps its own
    inks. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-on-trip] {
   --scheduler-on-road-ink: var(--scheduler-ink-on-green, var(--rux-text-inverse));
   --scheduler-tile-fill: var(--rux-status-green);
-  --scheduler-tile-hover: color-mix(in srgb, var(--rux-status-green), var(--scheduler-on-road-ink) 12%);
+  --scheduler-tile-hover: var(--scheduler-road-hover, color-mix(in srgb, var(--rux-status-green), var(--scheduler-on-road-ink) 12%));
   --scheduler-tile-selected: var(--scheduler-tile-hover);
   --scheduler-head-track: color-mix(in srgb, var(--scheduler-on-road-ink) 25%, transparent);
   --scheduler-fuel-normal: var(--scheduler-on-road-ink);
@@ -1531,9 +1531,10 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    own outline, so it leaves the selection and presence rings alone. */
 .scheduler-bar:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
 .scheduler-bar:focus-visible::after { outline: 1px solid var(--rux-focus-inset); outline-offset: -3px; }
-/* The selection ring is `layer-selected-inverse`, which reads on every tag
-   tint, blue included. Focus keeps the focus token; the two are different
-   signals. Every bar of the selected trip is lifted as a dragged one is, a
+/* The selection ring is `layer-selected-inverse` with a 1px line of
+   `focus-inset` inside it, Carbon's two tones, so it reads on every fill,
+   the status green of a trip on the road included. Focus keeps the focus
+   token; the two are different signals. Every bar of the selected trip is lifted as a dragged one is, a
    layer over the other bars so its shadow falls on them, and under the bus
    column and day header it scrolls beneath. */
 .scheduler-bar[aria-current="true"] { box-shadow: var(--scheduler-lift); }
@@ -1555,7 +1556,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   z-index: 1;
 }
 .scheduler-bar[aria-current="true"]::after,
-.scheduler-bar.scheduler-bar--same-trip::after { border-color: var(--rux-layer-selected-inverse); }
+.scheduler-bar.scheduler-bar--same-trip::after { border-color: var(--rux-layer-selected-inverse); outline: 1px solid var(--rux-focus-inset); outline-offset: -2px; }
 .scheduler-bar[aria-current="true"],
 .scheduler-bar.scheduler-bar--same-trip,
 .scheduler-bar.scheduler-bar--open { z-index: 2; }
@@ -1593,6 +1594,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   --scheduler-hover: var(--rux-layer-hover-03);
   --scheduler-fg: var(--rux-text-secondary);
   --scheduler-strong: var(--rux-icon-secondary);
+  --scheduler-quiet: 1;
   --scheduler-dim: initial;
   --scheduler-border: var(--rux-border-tile);
   --scheduler-tail: var(--rux-layer-02);
@@ -1602,7 +1604,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) .scheduler-bar__tag { --scheduler-ink-strong: var(--rux-text-primary); }
 .scheduler-bar:is(.scheduler-bar--back, .scheduler-bar--cancelled) :is(.scheduler-bar__client,
   .scheduler-bar__ref, .scheduler-bar__ampm, .scheduler-bar__dash, .scheduler-bar__none) {
-  color: var(--rux-text-secondary);
+  color: var(--scheduler-fg);
   opacity: 1;
 }
 /* A CANCELLED TRIP HAS A RED EDGE at its start, over the theme's own edge
@@ -1807,13 +1809,16 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    its words, a seat still empty and its lateness in the ink the Paid tag
    wears on that green, quiet words at full ink since the green leaves no
    room for less. Carbon gives a status colour no hover, so hovered it takes
-   an eighth of that ink. road-bar.js sets `data-progress` while the bus is
+   the hover its palette pairs with that green, `--scheduler-road-hover`,
+   which theme.css sets where the theme has one, and an eighth of that ink
+   where it has none. road-bar.js sets `data-progress` while the bus is
    out. */
 .scheduler-bar.scheduler-bar--green[data-progress] {
   --scheduler-live-ink: var(--scheduler-ink-on-green, var(--rux-text-inverse));
   --scheduler-bg: var(--rux-status-green);
-  --scheduler-hover: color-mix(in srgb, var(--rux-status-green), var(--scheduler-live-ink) 12%);
+  --scheduler-hover: var(--scheduler-road-hover, color-mix(in srgb, var(--rux-status-green), var(--scheduler-live-ink) 12%));
   --scheduler-fg: var(--scheduler-live-ink);
+  --scheduler-strong: var(--scheduler-live-ink);
   --scheduler-quiet: 1;
 }
 .scheduler-bar[data-progress] .scheduler-bar__late { color: var(--scheduler-live-ink); }
@@ -1922,14 +1927,13 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 .scheduler-bar [data-card-opener]:focus-visible { outline: 2px solid var(--scheduler-fg); outline-offset: -1px; }
 /* THE MARK THAT OPENS THE TRIP'S TIP IS ONE BUTTON, Updates: its 16px
    glyph, then the newest update's age 4px after it in a Carbon tag's
-   regular label-01, with nothing behind them at rest, and a pill of the
-   trip's strong ink at the two strengths of Design's translucent layer, as
-   the rule further down says when, square on a full board as its seats
-   are. It is the small Carbon tag, its row's 18px, and with an age at least
+   regular label-01, with nothing behind them at rest, and a pill in the
+   bar's own hover or the trip's strong ink at Design's translucent hover
+   strength, as the rule further down says when, square on a full board as
+   its seats are. It is the small Carbon tag, its row's 18px, and with an age at least
    as wide as a glyph and three figures, so the glyphs line up down a day;
    a glyph alone is as wide as its glyph. */
 .scheduler-bar [data-card-opener] {
-  --scheduler-mark-fill: color-mix(in srgb, var(--scheduler-ink-strong) var(--rux-layer-translucent-strength), transparent);
   display: inline-flex;
   flex: none;
   align-self: center;
@@ -1999,22 +2003,24 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 .scheduler-bar__run > .scheduler-bar__group { flex: none; font-weight: var(--rux-heading-compact-01-font-weight); }
 /* MARKS OPEN, WORDS DO NOT. Only a bar's marks are pressed for something
    of their own -- its icons -- and they say so with their fill, as a
-   Carbon ghost button does: the mark under the pointer shows its pill at
-   Design's translucent strength, and one on keyboard focus, one whose tip
-   is open and one being pressed fill to its hover strength. Only one mark
-   fills at a time, so two stacked pills never touch. The seats on the
+   Carbon ghost button does. The mark under the pointer takes the hover the
+   bar would, its fill's own Carbon hover, and the bar stays at rest, so one
+   thing answers the pointer and it moves the way the bar's hover does,
+   darker on a blue or red that Carbon darkens and lighter on a grey it
+   lightens. One on keyboard focus, one whose tip is open and one being
+   pressed take the same fill, which the bar's words are made to read on,
+   focus adding its ring. Only one mark fills at a time, so two stacked
+   pills never touch. The seats on the
    drivers row and its "+1" fill the same way, and drop a list. A press
    on the bar's other words, the times among them, only selects the trip. A touch screen has no pointer to
    wait for, so it shows no hover; the open and pressed states show on any
    screen. The compact board's and a static week's bars hold none that
    open. */
 @media (hover: hover) {
-  .scheduler-bar :is([data-card-opener], [data-menu-opener]):hover { background-color: var(--scheduler-mark-fill); }
+  .scheduler-bar:has(:is([data-card-opener], [data-menu-opener]):hover) { --scheduler-fill: var(--scheduler-bg); }
+  .scheduler-bar :is([data-card-opener], [data-menu-opener]):hover { background-color: var(--scheduler-hover); }
 }
-.scheduler-bar :is([data-card-opener], [data-menu-opener]):is([aria-expanded="true"], :focus-visible, :active) {
-  --scheduler-mark-fill: color-mix(in srgb, var(--scheduler-ink-strong) var(--rux-layer-translucent-hover-strength), transparent);
-  background-color: var(--scheduler-mark-fill);
-}
+.scheduler-bar :is([data-card-opener], [data-menu-opener]):is([aria-expanded="true"], :focus-visible, :active) { background-color: var(--scheduler-hover); }
 [data-motion="off"] .scheduler-week :is([data-card-opener], [data-menu-opener]) { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .scheduler-week :is([data-card-opener], [data-menu-opener]) { transition: none; }
@@ -2956,7 +2962,6 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
    the row's gap is their sides, and the row starts a side early, so the
    first mark still stands under the times. */
 .scheduler-bar [data-menu-opener] {
-  --scheduler-mark-fill: color-mix(in srgb, var(--scheduler-ink-strong) var(--rux-layer-translucent-strength), transparent);
   box-sizing: border-box;
   block-size: var(--scheduler-row-h);
   margin: 0;
@@ -4414,7 +4419,8 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 /* The card's button is empty, and its press covers the whole tile, as
    a bus number's covers the bus tile: this layer spans the tile, the
    nearest positioned box once overrides.css makes the card's container
-   static. */
+   static, and stands over the name, the status and the mark, so none of
+   them, given an opacity or a place of its own, takes the press. */
 .scheduler-avail__card { display: flex; flex: none; align-items: center; block-size: var(--scheduler-row-h); }
 .scheduler-avail__line {
   display: flex;
@@ -4427,6 +4433,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 .scheduler-avail__line::after {
   content: '';
   position: absolute;
+  z-index: 1;
   inset: 0;
 }
 /* A DRIVER ON THE JOB, on a trip under way or on duty, has the lighter

@@ -53,9 +53,10 @@ the board, the Trips page or the connector's `needs_attention`.
 
 ## Questions
 
-- Does the Scheduler open on Today, or stay on the board with Today first
-  in the side nav? Staying on the board is the default, since the office
-  works there all day.
+- On a Mac, does the Scheduler open on Today, or stay on the board with
+  Today first in the side nav? Staying on the board is the default, since
+  the office works there all day; a phone opens on Today, as
+  `docs/plans/scheduler-phone-layout.md` decides.
 - The screen inventory keeps the to do list and Trip prep the board's alone, and
   the board opens with its panes shut. May a row on Today open the board
   with that pane open, by an address such as `./?pane=departures`, or does

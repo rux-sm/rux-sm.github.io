@@ -152,9 +152,6 @@ None open.
 
 ## Tasks
 
-- [ ] Contacts', Partners' and Locations' records opening read-first on a
-      phone, Edit behind a button; Drivers', Fleet's and Customers' rows open
-      their screens, below.
 - [ ] Forms and the Quote calculator outside the board with the page's
       header and Back.
 - [ ] The trip screen from `trip-sheet.js`, pushed over the board in place of

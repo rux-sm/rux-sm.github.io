@@ -24,7 +24,7 @@
 (() => {
   'use strict';
 
-  const { $, el, svgUse, reachCell } = window.SchedulerPair;
+  const { $, el, svgUse, reachCell, phoneFact, emailFact } = window.SchedulerPair;
   const showPhone = window.SchedulerPhone.format;
   const pair = window.SchedulerPair.page({ list: 'contacts', one: 'contact' });
   const { say, result } = pair;
@@ -618,9 +618,18 @@
     save();
   });
 
+  // What a saved contact is, read first on a phone.
+  const facts = () => [
+    ['Customer', customerName(loaded)],
+    ['Partner', partners.get(loaded.partner_id)?.name],
+    ['Title', loaded.title],
+    ['Phone', phoneFact(loaded.name || 'this contact', loaded.phone)],
+    ['Email', emailFact(loaded.email)],
+  ];
+
   // Leaving with unsaved changes, and a conflict found by Save. A link in the
   // match modal closes it before asking.
-  const panel = pair.records({ load: loadContact, dirty, save, reload, others: ['scheduler-contact-match-modal'] });
+  const panel = pair.records({ load: loadContact, dirty, save, reload, read: facts, others: ['scheduler-contact-match-modal'] });
   // Save anyway, past the people the new contact may already be.
   panel.hold('scheduler-contact-match-modal', 'scheduler-contact-match-save', async () => {
     savingAnyway = true;

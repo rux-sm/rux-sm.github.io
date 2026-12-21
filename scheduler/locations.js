@@ -387,8 +387,27 @@
     save();
   });
 
+  /* What a saved location is, read first on a phone: its address, which
+     opens the phone's maps on it, and the customers who take it as their
+     usual pickup. */
+  const facts = () => {
+    let where = null;
+    if (loaded.address) {
+      where = el('a', 'rux--link', loaded.address);
+      where.href = loaded.lat != null && loaded.lng != null
+        ? `https://www.google.com/maps/search/?api=1&query=${loaded.lat},${loaded.lng}`
+        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(loaded.address)}`;
+      where.target = '_blank';
+      where.rel = 'noopener';
+    }
+    return [
+      ['Address', where],
+      ['Pickup for', usesOf(loaded).map(c => c.name).join('\n')],
+    ];
+  };
+
   // Leaving with unsaved changes, and a conflict found by Save.
-  const panel = pair.records({ load: loadLocation, dirty, save, reload });
+  const panel = pair.records({ load: loadLocation, dirty, save, reload, read: facts });
 
   /* ══ Start ══════════════════════════════════════════════════════════════ */
   pair.start(async signedIn => {

@@ -21,7 +21,7 @@
 (() => {
   'use strict';
 
-  const { $, el, svgUse, statusTag } = window.SchedulerPair;
+  const { $, el, svgUse, statusTag, phoneFact, emailFact } = window.SchedulerPair;
   const showPhone = window.SchedulerPhone.format;
   const pair = window.SchedulerPair.page({ list: 'partners', one: 'partner' });
   const { say, result } = pair;
@@ -572,7 +572,25 @@
   });
 
   // Leaving with unsaved changes, and a conflict found by Save.
-  const panel = pair.records({ load: loadPartner, dirty, save, reload });
+  // What a saved partner is, read first on a phone: its main contact by
+  // name and title, with their number.
+  const facts = () => {
+    const main = mains.get(loaded.main_contact_id) ?? people.find(c => c.id === loaded.main_contact_id);
+    let who = null;
+    if (main) {
+      who = el('span', 'scheduler-pair-read__lines');
+      who.append(el('span', null, [main.name, main.title].filter(Boolean).join(', ')), phoneFact(main.name, main.phone) ?? '');
+    }
+    return [
+      ['Phone', phoneFact(loaded.name || 'this partner', loaded.phone)],
+      ['Email', emailFact(loaded.email)],
+      ['Main contact', who],
+      ['USDOT number', loaded.usdot_number],
+      ['Status', loaded.status === 'inactive' ? 'Inactive' : 'Active'],
+      ['Notes', loaded.notes],
+    ];
+  };
+  const panel = pair.records({ load: loadPartner, dirty, save, reload, read: facts });
 
   /* ══ Start ══════════════════════════════════════════════════════════════ */
   pair.start(async signedIn => {

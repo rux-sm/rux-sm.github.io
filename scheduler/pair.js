@@ -137,14 +137,11 @@
     svg.appendChild(use);
     return svg;
   };
-  /* A PERSON'S ROW ENDS IN CALL AND TEXT, a cell app.css shows on a phone
-     alone, where the number's own column is hidden: two icon buttons that
-     open the phone's dialler and its messages on the person's number. A
-     person with no number has the cell empty. */
-  const reachCell = (name, phone) => {
-    const td = el('td', 'scheduler-pair-reach');
+  /* CALL AND TEXT: two icon buttons that open the phone's dialler and its
+     messages on a person's number, or nothing for no number. */
+  const reachButtons = (name, phone) => {
     const number = phone ? window.SchedulerPhone.dial(phone) : '';
-    if (!number) return td;
+    if (!number) return null;
     const both = el('div', 'scheduler-pair-reach__actions');
     for (const [words, icon, href] of [['Call', '#i-phone', `tel:${number}`], ['Text', '#i-chat', `sms:${number}`]]) {
       const a = el('a', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg');
@@ -153,8 +150,29 @@
       a.appendChild(svgUse(icon, '16', '0 0 32 32', 'rux--btn__icon'));
       both.appendChild(a);
     }
-    td.appendChild(both);
+    return both;
+  };
+  // A person's row ends in them, a cell app.css shows on a phone alone,
+  // where the number's own column is hidden.
+  const reachCell = (name, phone) => {
+    const td = el('td', 'scheduler-pair-reach');
+    const both = reachButtons(name, phone);
+    if (both) td.appendChild(both);
     return td;
+  };
+  // A record read first shows them beside its number.
+  const phoneFact = (name, phone) => {
+    if (!phone) return null;
+    const line = el('span', 'scheduler-pair-read__line');
+    line.append(el('span', null, window.SchedulerPhone.format(phone)), reachButtons(name, phone) ?? '');
+    return line;
+  };
+  // And its email as the link that writes to it.
+  const emailFact = email => {
+    if (!email) return null;
+    const a = el('a', 'rux--link', email);
+    a.href = `mailto:${email}`;
+    return a;
   };
 
   /* ══ A dialog's fields ═════════════════════════════════════════════════
@@ -550,8 +568,44 @@
     /* The record panel, `#scheduler-<one>` in its column
        `#scheduler-<one>-column`. `shown` is the record it holds: undefined
        while it is closed, null for a new record, else the record's id. */
-    function records({ load, dirty, save, reload, others = [] }) {
+    function records({ load, dirty, save, reload, read, others = [] }) {
       let shown;
+
+      /* ON A PHONE A SAVED RECORD OPENS READ FIRST, where the page gives
+         `read`: its Details tab shows what the record is, each fact under
+         its name, and Edit, at the foot in place of Cancel and Save, opens
+         the form. A Save brings the facts back; a new record opens on its
+         form. `read` gives the facts as [name, text or node] pairs, an empty
+         one left out, and Cancel goes back to them. The panel carries
+         `scheduler-record--reading` at any width, and app.css draws it below
+         md alone, so a wider window keeps the form. */
+      const form = $(id(`${one}-form`));
+      let facts = null;
+      const reading = on => {
+        if (!read || !form) return;
+        if (!facts) {
+          facts = el('dl', 'scheduler-pair-read');
+          form.before(facts);
+          const edit = el('button', 'rux--action-set__action-button rux--btn rux--btn--primary scheduler-pair-edit', 'Edit');
+          edit.type = 'button';
+          edit.id = id(`${one}-edit`);
+          $(id(one)).querySelector('.rux--side-panel__actions-container').appendChild(edit);
+          edit.addEventListener('click', () => {
+            const tabs = $(id(one)).querySelector('[role="tablist"]');
+            if (tabs) window.Rux?.tabs?.select?.(tabs, tabs.querySelector('[role="tab"]'));
+            reading(false);
+          });
+        }
+        $(id(one)).classList.toggle('scheduler-record--reading', on);
+        if (!on) return;
+        facts.replaceChildren(...read().filter(([, value]) => value != null && value !== '').map(([name, value]) => {
+          const fact = el('div', 'scheduler-pair-read__fact');
+          const dd = el('dd', 'scheduler-pair-read__value');
+          dd.append(value);
+          fact.append(el('dt', 'scheduler-pair-read__name', name), dd);
+          return fact;
+        }));
+      };
       // The list's own title, which the tab takes back as the panel closes.
       const listTitle = document.title;
       const isOpen = () => shown !== undefined;
@@ -583,6 +637,7 @@
           history.replaceState(null, '', address(undefined));
         }
         shown = target;
+        if (isOpen()) reading(target !== null);
         $(id(`${one}-column`)).hidden = !isOpen();
         $(id(one)).hidden = !isOpen();
         if (!isOpen()) document.title = listTitle;
@@ -599,6 +654,13 @@
       document.addEventListener('click', e => {
         const a = e.target.closest('a[href]');
         if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
+        // Cancel on a record read first goes back to reading it, as it was saved.
+        if (a.id === id(`${one}-cancel`) && read && narrow.matches && shown
+          && !$(id(one)).classList.contains('scheduler-record--reading')) {
+          e.preventDefault();
+          keeper.ask(() => show(shown, { push: false }));
+          return;
+        }
         const to = new URL(a.href, location.href);
         if (to.origin !== location.origin || to.pathname !== location.pathname || to.hash) return;
         if ([...new URLSearchParams(to.search).keys()].some(k => k !== 'id' && k !== 'new')) return;
@@ -631,6 +693,7 @@
           shown = recordId;
           history.replaceState(null, '', address(recordId));
           mark();
+          reading(true);
         },
       };
     }
@@ -664,5 +727,5 @@
     return { say, result, table, textError, areaError, comboError, guard, records, start, historyLink };
   }
 
-  window.SchedulerPair = { saveRecord, syncRows, page, $, el, svgUse, statusTag, reachCell, textField, selectField, toggle, dateRange, dialogError };
+  window.SchedulerPair = { saveRecord, syncRows, page, $, el, svgUse, statusTag, reachCell, phoneFact, emailFact, textField, selectField, toggle, dateRange, dialogError };
 })();

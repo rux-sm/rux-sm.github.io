@@ -835,6 +835,12 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
 @media (max-width: 41.98rem) {
   .scheduler-pair-page .rux--data-table:has(> tbody > .scheduler-pair-row) { table-layout: fixed; }
 }
+/* A record read first has Edit alone at its foot, across it, where Carbon's
+   double row gives each of Cancel and Save half; app.css shows which. */
+@media (max-width: 41.98rem) {
+  .scheduler-record--reading .rux--side-panel__actions-container > :not(.scheduler-pair-edit) { display: none; }
+  .scheduler-record--reading .rux--action-set.rux--action-set--row-double .rux--action-set__action-button.scheduler-pair-edit { flex: 1 1 100%; }
+}
 /* The record panel is Carbon's md, 30rem, beside the list, so a record's
    tables fit it, and the whole screen below md, where Carbon's fixed panel
    stands over the list. */

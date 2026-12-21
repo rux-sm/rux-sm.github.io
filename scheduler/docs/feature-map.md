@@ -28,10 +28,10 @@ at `?id=`, a blank one at `?new`.
 | Fleet | `fleet.html` | Vehicle types, which opens Settings → Fleet; tabs Details, Trips, Maintenance (Add inspection, Add repair) | `fleet.js`, `away.js`, `inspection-items.js`, `vehicles.js`, `leg-facts.js` (its equipment) |
 | Drivers | `drivers.html` | Forms to sign (`#forms`), a button in the band, and its Back; on a phone each row's Call and Text; record tabs Details, Availability (Add time off, Add driver to keep apart), Trips (`#send`), Page, Documents, the last three once the driver is saved | `drivers.js`, `driver-forms.js`, `driver-send.js`; Call and Text `pair.js` |
 | — | `drivers.html?form=` | one form: Ask every driver, Download all signed, Send to all | `driver-forms.js` |
-| Partners | `partners.html` | tabs Details, Contacts, Drivers, Trips, Documents | `partners.js` |
-| Contacts | `contacts.html` | Show All or Phone to fix; on a phone each row's Call and Text; tabs Details, Trips | `contacts.js`; Call and Text `pair.js` |
+| Partners | `partners.html` | tabs Details, Contacts, Drivers, Trips, Documents; on a phone a saved partner opens read first, Edit at its foot | `partners.js`; read first `pair.js` |
+| Contacts | `contacts.html` | Show All or Phone to fix; on a phone each row's Call and Text; tabs Details, Trips; on a phone a saved contact opens read first, Call and Text by its number, Edit at its foot | `contacts.js`; Call and Text, read first `pair.js` |
 | Customers | `customers.html` | list columns Name, Part of, Bill address, QuickBooks name (green, yellow not in QuickBooks' customer list, red none), Show, Export; tabs Details (Usual pickup, None, they book for others, Bill address, Merge customer), Contacts, Trips, Documents | `customers.js`, `customer-names.js`; the customer list from `quickbooks.js` |
-| Locations | `locations.html` | one record panel | `locations.js`, `places.js` |
+| Locations | `locations.html` | one record panel; on a phone a saved location opens read first, its address opening the phone's maps, Edit at its foot | `locations.js`, `places.js`; read first `pair.js` |
 | Quote calculator | `quote.html` | tabs Calculator, Rules; Add to quote lines only beside the editor | `quote.js` |
 | Maintenance schedule | `maintenance.html` | Create public link, Public link actions | `../share/maintenance.js` |
 | Forms | `print.html?form=…&trip=` | every printed form; `?trip=` alone lists a trip's forms | `print.js` |

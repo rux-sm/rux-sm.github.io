@@ -186,7 +186,8 @@ Three homes, and one rule for choosing.
   `locations.html?id=`, because each is a list you go to: the list fills the window and the record
   opens in the trip editor's panel beside it, and `scheduler/pair.js` is what they do alike. On a
   phone a list's band wraps to two rows, its table is the phone's width, and a driver's and a
-  contact's row ends in Call and Text.
+  contact's row ends in Call and Text; a saved contact, partner or location opens read first,
+  each fact under its name, with Edit at its foot.
 - **A driver's and a bus's page list their upcoming trips,** each marked, before Save, where the
   page's time off, days out or Inactive would leave it without them: Time off then or Set Inactive
   on a driver's, Unit is out of service then or Unit is set Inactive on a bus's.

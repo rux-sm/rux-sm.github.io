@@ -1536,7 +1536,8 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 /* The selection ring is `layer-selected-inverse` with a 1px line of
    `focus-inset` inside it, Carbon's two tones, so it reads on every fill,
    the status green of a trip on the road included. Focus keeps the focus
-   token; the two are different signals. Every bar of the selected trip is lifted as a dragged one is, a
+   token; the two are different signals. A selected bar still takes its
+   hover under the pointer, as Carbon's selected tile does. Every bar of the selected trip is lifted as a dragged one is, a
    layer over the other bars so its shadow falls on them, and under the bus
    column and day header it scrolls beneath. */
 .scheduler-bar[aria-current="true"] { box-shadow: var(--scheduler-lift); }
@@ -1563,7 +1564,6 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 .scheduler-bar.scheduler-bar--same-trip,
 .scheduler-bar.scheduler-bar--open { z-index: 2; }
 .scheduler-bar.scheduler-bar--same-trip { box-shadow: var(--scheduler-lift); }
-.scheduler-bar[aria-current="true"]:hover { --scheduler-fill: var(--scheduler-bg); }
 
 .scheduler-bar--gray      { --scheduler-bg: var(--rux-tag-background-gray);      --scheduler-fg: var(--rux-tag-color-gray);      --scheduler-hover: var(--rux-tag-hover-gray);      --scheduler-border: var(--rux-tag-border-gray); }
 .scheduler-bar--blue      { --scheduler-bg: var(--rux-tag-background-blue);      --scheduler-fg: var(--rux-tag-color-blue);      --scheduler-hover: var(--rux-tag-hover-blue);      --scheduler-border: var(--rux-tag-border-blue); }

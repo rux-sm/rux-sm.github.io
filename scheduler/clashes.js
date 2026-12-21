@@ -90,10 +90,11 @@
   const RECENT_DAYS = 28;
   const datesOverlap = (a, b) => a.from <= b.to && b.from <= a.to;
 
-  /* A back-to-back driver may be picked automatically only with REST_HOURS
-     between leaving one trip at the yard and leaving for the next: the earlier
-     leg's return arrival to the later leg's departure. A leg missing either
-     time cannot show the rest, so its driver is never picked automatically. */
+  /* A back-to-back driver has enough rest with REST_HOURS between leaving
+     one trip at the yard and leaving for the next: the earlier leg's return
+     arrival to the later leg's departure. Less warns, and so does a leg
+     missing either time, which cannot show the rest; such a driver is never
+     picked automatically. */
   const REST_HOURS = 10;
   const clockHours = t => {
     const m = /^(\d{1,2}):(\d{2})/.exec(t || '');
@@ -172,11 +173,12 @@
      seat's part of them as `seatRange` gives it, each seat around read on its
      own part. `buses`
      and `drivers` are clashes, which a pick warns of, as `besideOf` reads
-     them; `near` is a trip back-to-back with it, which warns but does not
-     rule the driver out, and `tight` the drivers among them whose rest is
-     under REST_HOURS or unknown; `worked` is the days each driver drove in the
-     RECENT_DAYS before the leg, which ranks drivers of one priority so the
-     work spreads. `range` is the leg's dates, with its `depart` and `back`
+     them; `near` is a trip back-to-back with it with rest under REST_HOURS
+     or unknown, which warns but does not rule the driver out, and `rested`
+     one back-to-back with REST_HOURS of rest or more, which warns of nothing
+     and only ranks the driver after one with no trip beside; `worked` is
+     the days each driver drove in the RECENT_DAYS before the leg, which ranks
+     drivers of one priority so the work spreads. `range` is the leg's dates, with its `depart` and `back`
      times when it has them, and comes back with the answer. `skip` leaves out the editor's whole trip, whose
      buses it holds unsaved, or the one bus a bar is. */
   /* Every route around, each with its vehicles, worked out once for each
@@ -191,9 +193,9 @@
   function fitFor(nearby, range, skip) {
     const { trips, off, oos } = nearby;
     const memo = memoOf(nearby);
-    const buses = new Map(), drivers = new Map(), near = new Map(), worked = new Map(), tight = new Set();
+    const buses = new Map(), drivers = new Map(), near = new Map(), rested = new Map(), worked = new Map();
     const add = (map, id, text) => { if (id == null) return; if (!map.has(id)) map.set(id, []); if (!map.get(id).includes(text)) map.get(id).push(text); };
-    if (!range) return { buses, drivers, near, tight, worked, range };
+    if (!range) return { buses, drivers, near, rested, worked, range };
     const before = iso(addDays(parseISO(range.from), -1));
     const after = iso(addDays(parseISO(range.to), 1));
     const recent = { from: iso(addDays(parseISO(range.from), -RECENT_DAYS)), to: before };
@@ -219,8 +221,7 @@
           else if (beside?.kind === 'near') {
             const rest = beside.rest;
             const said = rest == null ? 'rest unknown' : `${Math.round(rest * 10) / 10}h rest`;
-            add(near, d.driver_id, `Back-to-back with ${t.destination || 'a trip'}, ${said}`);
-            if (rest == null || rest < REST_HOURS) tight.add(d.driver_id);
+            add(rest == null || rest < REST_HOURS ? near : rested, d.driver_id, `Back-to-back with ${t.destination || 'a trip'}, ${said}`);
           }
           if (!datesOverlap(recent, part)) continue;
           if (!worked.has(d.driver_id)) worked.set(d.driver_id, new Set());
@@ -230,7 +231,7 @@
     }
     for (const r of off) if (datesOverlap(range, { from: r.start_date, to: r.end_date })) add(drivers, r.driver_id, 'Time off');
     for (const r of oos) if (datesOverlap(range, { from: r.start_date, to: r.end_date })) add(buses, r.bus_id, 'Out of service');
-    return { buses, drivers, near, tight, worked, range };
+    return { buses, drivers, near, rested, worked, range };
   }
 
   /* Who to ask next, first: drivers free on the leg's dates before those on
@@ -238,8 +239,9 @@
      calls in; within one priority a driver with no back-to-back trip first,
      then one back-to-back with enough rest, then one without, then whoever
      drove the fewest days lately, so the work spreads. This is the order a
-     person picks from, each with `lapse`, a licence or medical card that runs
-     out before the leg ends, in words. A driver kept apart from one on
+     person picks from, each with `near`, a back-to-back trip short of rest
+     that warns, `rested`, one with enough that does not, and `lapse`, a
+     licence or medical card that runs out before the leg ends, in words. A driver kept apart from one on
      `crew`, the driver rows in the trip's other seats, comes after every
      free driver who is not, with `apart` in words, unless the pair is allowed
      on the trip `tripId` or among `allowed`. `fit` is null until it is read,
@@ -250,12 +252,12 @@
       const days = fit?.worked.get(d.id)?.size ?? 0;
       const busy = text(fit?.drivers, d.id);
       const near = text(fit?.near, d.id);
-      const tight = !!fit?.tight.has(d.id);
+      const rested = text(fit?.rested, d.id);
       const lapse = fit?.range ? cardLapse(d, fit.range) : '';
       const apart = apartWords(d, crew, tripId, allowed);
       return {
-        d, days, busy, near, tight, lapse, apart,
-        rank: [busy ? 1 : 0, apart ? 1 : 0, d.priority ?? 9, near ? (tight ? 2 : 1) : 0, days],
+        d, days, busy, near, rested, lapse, apart,
+        rank: [busy ? 1 : 0, apart ? 1 : 0, d.priority ?? 9, near ? 2 : rested ? 1 : 0, days],
         detail: [
           d.status && d.status !== 'active' ? 'Inactive' : '',
           d.priority != null ? `Priority ${d.priority}` : '',
@@ -274,8 +276,8 @@
      told why, since the date on file may be old and the office may have no
      one else. */
   const autoPicks = ranked => [
-    ...ranked.filter(r => !r.busy && !r.lapse && !r.apart && !r.near),
-    ...ranked.filter(r => !r.busy && !r.lapse && !r.apart && r.near && !r.tight),
+    ...ranked.filter(r => !r.busy && !r.lapse && !r.apart && !r.near && !r.rested),
+    ...ranked.filter(r => !r.busy && !r.lapse && !r.apart && !r.near && r.rested),
   ];
 
   /* What runs out before the leg ends, on its last day as saved, the licence

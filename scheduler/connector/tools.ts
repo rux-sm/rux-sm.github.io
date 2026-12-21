@@ -438,10 +438,10 @@ export function registerTools(server: ToolServer, supabase: SupabaseClient) {
       const words = (r: Row) => ({
         id: r.d.id, name: r.d.name, short_name: r.d.short_name ?? null, phone: r.d.phone ?? null,
         priority: r.d.priority ?? null, days_lately: r.days,
-        why: [r.detail, r.near && `Back-to-back: ${r.near}`].filter(Boolean).join(' · '),
+        why: [r.detail, r.rested].filter(Boolean).join(' · '),
       })
       const others = ranked.filter((r: Row) => !picks.includes(r)).map((r: Row) => ({
-        ...words(r), in_the_way: [r.busy, r.lapse, r.apart, r.near && r.tight && `Too little rest: ${r.near}`].filter(Boolean).join(' · '),
+        ...words(r), in_the_way: [r.busy, r.lapse, r.apart, r.near && `Too little rest: ${r.near}`].filter(Boolean).join(' · '),
       }))
       return answer({
         trip_id: trip.id, leg: theLeg.key, leg_days: { from: range.from, to: range.ends ?? range.to }, role,

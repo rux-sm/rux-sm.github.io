@@ -64,20 +64,20 @@ expect('a driver in a role turned off is not on the trip', [said(f.drivers, 'd1'
 
 // ── the day before and the day after ────────────────────────────────────────
 f = fit([trip({ from: '2026-10-13', back: '18:00', dest: 'Dallas', buses: [['a1', 'b1', 'd1']] })], mine);
-expect('a trip back the evening before is back-to-back, with its rest, and not tight',
-  [f.buses.size, said(f.near, 'd1'), f.tight.has('d1')], [0, ['Back-to-back with Dallas, 14h rest'], false]);
+expect('a trip back the evening before with enough rest is back-to-back, said with its rest, and warns of nothing',
+  [f.buses.size, said(f.rested, 'd1'), said(f.near, 'd1')], [0, ['Back-to-back with Dallas, 14h rest'], []]);
 f = fit([trip({ from: '2026-10-13', back: '23:30', dest: 'Dallas', buses: [['a1', 'b1', 'd1']] })], mine);
-expect('back late the night before is under the rest a driver needs', [said(f.near, 'd1'), f.tight.has('d1')],
-  [['Back-to-back with Dallas, 8.5h rest'], true]);
+expect('back late the night before is under the rest a driver needs, and warns', [said(f.near, 'd1'), said(f.rested, 'd1')],
+  [['Back-to-back with Dallas, 8.5h rest'], []]);
 f = fit([trip({ from: '2026-10-15', out: '05:00', dest: 'Waco', buses: [['a1', 'b1', 'd1']] })], mine);
-expect('a trip leaving early the morning after is back-to-back too', [said(f.near, 'd1'), f.tight.has('d1')],
-  [['Back-to-back with Waco, 11h rest'], false]);
+expect('a trip leaving early the morning after is back-to-back too, with enough rest', [said(f.rested, 'd1'), said(f.near, 'd1')],
+  [['Back-to-back with Waco, 11h rest'], []]);
 f = fit([trip({ from: '2026-10-13', back: null, dest: 'Dallas', buses: [['a1', 'b1', 'd1']] })], mine);
-expect('a rest that cannot be told is tight', [said(f.near, 'd1'), f.tight.has('d1')], [['Back-to-back with Dallas, rest unknown'], true]);
+expect('a rest that cannot be told warns', [said(f.near, 'd1'), said(f.rested, 'd1')], [['Back-to-back with Dallas, rest unknown'], []]);
 
 // ── by the clock ────────────────────────────────────────────────────────────
 const on14 = (out, back, dest) => trip({ from: '2026-10-14', out, back, dest, buses: [['a1', 'b1', 'd1']] });
-const sits = t => { const r = fit([t], mine); return r.buses.size ? 'clash' : said(r.near, 'd1')[0] ?? 'free'; };
+const sits = t => { const r = fit([t], mine); return r.buses.size ? 'clash' : said(r.near, 'd1')[0] ?? said(r.rested, 'd1')[0] ?? 'free'; };
 expect('a run that morning, back before this one leaves, is back-to-back, not a clash',
   sits(on14('05:00', '07:30', 'School')), 'Back-to-back with School, 0.5h rest');
 expect('a run that evening, leaving after this one is back, is back-to-back', sits(on14('19:00', '23:00', 'Game')), 'Back-to-back with Game, 1h rest');
@@ -104,6 +104,9 @@ const ranked = rankDrivers([D('busy', 1), D('tight', 1), D('rested', 1), D('work
 expect('free first, by priority, then a rested back-to-back, then a tight one; the day-counted last in their tier',
   ranked.map(r => r.d.id), ['free', 'worked', 'rested', 'tight', 'later', 'busy']);
 expect('a driver\'s days in the last four weeks are counted', ranked.find(r => r.d.id === 'worked').days, 3);
+expect('only the back-to-back short of rest warns; the rested one is said without a warning',
+  ['rested', 'tight'].map(id => { const r = ranked.find(x => x.d.id === id); return [r.near, r.rested]; }),
+  [['', 'Back-to-back with Tyler, 15h rest'], ['Back-to-back with Dallas, 8.5h rest', '']]);
 expect('an automatic pick takes every free driver with no trip beside first, then a rested one, never a tight or busy one',
   autoPicks(ranked).map(r => r.d.id), ['free', 'worked', 'later', 'rested']);
 
@@ -122,7 +125,7 @@ expect('a leg out after the night hour the evening before takes only its own day
 f = fit([trip({ from: '2026-10-13', out: '06:00', back: '13:00', dest: 'Early', buses: [['a1', 'b1', 'd1']] }),
   trip({ from: '2026-10-13', out: '15:00', back: '23:55', dest: 'Evening', buses: [['a2', 'b2', 'd2']] })], lateMine);
 expect('the evening before is free for a trip back before it leaves, with the rest counted to it, and one still out is a clash',
-  [said(f.buses, 'b1'), said(f.near, 'd1'), said(f.buses, 'b2'), said(f.drivers, 'd2')],
+  [said(f.buses, 'b1'), said(f.rested, 'd1'), said(f.buses, 'b2'), said(f.drivers, 'd2')],
   [[], ['Back-to-back with Early, 10.8h rest'], ['On trip Evening'], ['On trip Evening']]);
 
 // ── rest ────────────────────────────────────────────────────────────────────

@@ -16551,7 +16551,7 @@
      the seat now, checked, then every free driver in rank order, one whose
      licence or medical card runs out before the seat's days end marked with
      a red alert, and one kept apart from a driver on the trip or
-     back-to-back with a warning, then the busy ones, greyed with what they
+     back-to-back short of rest with a warning, then the busy ones, greyed with what they
      are on. A filled seat's driver and Take off this seat lead the list,
      above a rule, so neither is scrolled past. A relief's seat is ranked on its own hours, as a driver is checked for
      it. The list says it is looking while the trips around the leg are
@@ -16796,8 +16796,8 @@
      a driver already in another seat of this bus is not seated, nor one on
      another trip or away on the new seat's days, and the notice says which.
      A card that lapses before the leg ends, a driver on the trip they are
-     kept apart from, or a back-to-back trip, which a list marks beside a
-     name, is said as the driver is seated.
+     kept apart from, or a back-to-back trip short of rest, which a list marks
+     beside a name, is said as the driver is seated.
 
      A move that would unseat a driver who has been sent the trip or has
      confirmed it asks first, as Take off this seat does, and so does one

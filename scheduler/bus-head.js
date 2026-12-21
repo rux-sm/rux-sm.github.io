@@ -12,13 +12,15 @@
      the full tile. Fuel is grey until low, orange, or critical, red. The
      full tile labels lost signal with the age under it when there is room,
      and on six lines writes the state in green while the engine runs. On the Mac's
-     board a bus off a trip shows its readings only while its engine runs
-     or one warns, so a bus at rest is its number alone.
+     board a bus off a trip shows its state only while its engine runs or
+     the state warns, and its fuel always, so a bus at rest is its number
+     and its fuel.
      On the Mac's tile, under the number, where the bus is, behind a
      location pin: `Yard` within a quarter mile of the yard, road.js's
      awayFrom, and otherwise its town, its state only outside Texas, for a
      bus parked or moving alike, since yard or away is what the
-     column answers; it shows on a bus at rest too. Its whole place, when
+     column answers; off a trip app.css writes only a town, since the yard
+     is where a bus at rest is. Its whole place, when
      it was last seen and its inspection are the number's toggletip's.
    - For a bus Samsara does not answer for: its inspection expiry, in the
      warning colour within WARN_DAYS. Its seats are the number's
@@ -291,14 +293,13 @@
     const state = shown ? stateOf(shown) : null;
     // What the engine is doing, for a theme that quiets a bus at rest.
     if (state) head.dataset.engine = state.engine; else delete head.dataset.engine;
-    const levels = shown ? [levelOf(shown.fuel, FUEL), levelOf(shown.def, DEF)] : [];
     const insp = shown ? null : inspection(bus);
-    /* Whether the readings say something off a trip: the engine running, or
-       a reading that warns, the state, the fuel or an inspection due. Off a
-       trip and without it, app.css draws the tile as its number alone, as an
-       idle driver's tile is their name. */
-    head.toggleAttribute('data-tells', running(shown) || state?.tone === 'warning'
-      || levels[0] === 'low' || levels[0] === 'critical' || !!insp?.soon);
+    /* Whether the state line says something off a trip: the engine running,
+       idling or speeding too long, or for a bus with no tracker an
+       inspection due. Off a trip and without it, app.css leaves that line
+       empty, so an engine off says nothing; the fuel shows on every tile,
+       since it is what the office tops off before a trip. */
+    head.toggleAttribute('data-tells', running(shown) || state?.tone === 'warning' || !!insp?.soon);
 
     head.querySelector(':scope > .scheduler-row-head__place')?.remove();
     /* The place behind Carbon's location pin, in the icon column the bus's

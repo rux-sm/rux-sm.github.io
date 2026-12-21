@@ -154,14 +154,16 @@ the top, so a row of stacked trips keeps it on the
 first trip's lines. Hover, an open tip and keyboard focus mark the card
 alone, as a bar's mark the bar, in Layer 02's hover and selected, or the
 Apple themes' accent hover and active; the column around it keeps its
-surface. Off a trip, the state and fuel rows show only while the engine runs
-or one of them warns, and are empty space otherwise, so a bus at rest is
-its number, its mark and where it is.
+surface. Off a trip, the fuel row shows once Samsara has read it, the
+state row only while the engine runs or the state warns, idling or
+speeding too long, and the place only while the bus is away from the yard;
+each is empty space otherwise, so a bus at rest in the yard is its number,
+its mark and its fuel.
 
 | Row | Holds | Height |
 | :--- | :--- | :--- |
 | Number | The number, 14px semibold, a longer one cut short, or on a vehicle of a later type than the first, a van among them, its type's 16px drawing in its place; and while the bus has a mark, its alert at the line's end, at least 8px after it | 18px, the bar's line 1 |
-| Place | Carbon's location pin at 16px in grey, in the icon column the bus's drawing, the meter and the fuel pump stand in, then 4px on where the bus is, in label-01 as the bar's customer line, dimmed as it is: `Yard` in the helper grey within a quarter mile of the yard, else its town as a bar names its destination, the home state dropped and any other kept, `Dallas` or `Marksville, LA`, cut short where it is too long, whole in its title; parked or moving, for every bus Samsara reports | 18px, the bar's line 2 |
+| Place | Carbon's location pin at 16px in grey, in the icon column the bus's drawing, the meter and the fuel pump stand in, then 4px on where the bus is, in label-01 as the bar's customer line, dimmed as it is: `Yard` in the helper grey within a quarter mile of the yard, on a trip only, else its town as a bar names its destination, the home state dropped and any other kept, `Dallas` or `Marksville, LA`, cut short where it is too long, whole in its title; parked or moving, for every bus Samsara reports | 18px, the bar's line 2 |
 | State | Carbon's meter at 16px in the icon column, in the reading's ink, then 4px on the speed, Idle and Off in label-01 as the bar's times, with mph or elapsed time beside it dimmed as a time's a or p is. A lost signal says No signal, and a bus without a tracker shows its inspection in label-01, amber within 45 days, on this row and the next | 18px, the bar's line 3 |
 | Fuel | Carbon's gas station at 16px, then 4px on a gauge of four 7px blocks, 2px apart, filled from the left, lit to the nearest quarter of the tank and one while any is left. Grey, orange when low and red when critical, the pump with them. No percent; the phone's column and a screen reader keep it | 18px, the bar's line 4 |
 

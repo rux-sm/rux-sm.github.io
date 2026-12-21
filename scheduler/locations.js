@@ -194,10 +194,15 @@
     mapView?.show(place);
   }
 
-  // An address with no map point cannot be saved, so when the search cannot
-  // run the field says why at once, rather than after Save.
+  /* An address with no map point cannot be saved, so when the search cannot
+     run the field says why at once, rather than after Save. A point standing
+     on another saved place, places.js's `nearSaved`, is said as a warning,
+     since it is most often that place again, but two places can be that
+     close, so Save still saves it. */
   function noteAddress() {
-    showAddressError(place?.lat == null ? window.SchedulerPlaces.unavailable() ?? '' : '');
+    if (place?.lat == null) { showAddressError(window.SchedulerPlaces.unavailable() ?? ''); return; }
+    const near = window.SchedulerPlaces.nearSaved(place, places.filter(p => p.id !== loaded?.id));
+    showAddressWarning(near ? `${near.loc.name} is saved ${near.away}. Save it again only if it is a different place.` : '');
   }
 
   function fillForm(p) {
@@ -220,9 +225,11 @@
   // ── validation ──
   const showNameError = message => pair.textError(nameField, 'scheduler-l-name-error', message);
   const showAddressError = message => pair.comboError($('scheduler-l-address'), 'scheduler-l-address-error', message);
+  const showAddressWarning = message => pair.comboError($('scheduler-l-address'), 'scheduler-l-address-error', message, true);
   function validate() {
     showNameError('');
-    showAddressError('');
+    // The address's own word, a warning that stands, until an error replaces it.
+    noteAddress();
     let first = null;
     if (!nameField.value.trim()) { showNameError('Enter a name.'); first ??= nameField; }
     else if (window.SchedulerPlaces.nameIsAddress(nameField.value, place?.address ?? typed)) {

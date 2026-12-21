@@ -328,18 +328,19 @@ button[data-attached]:hover { background-color: var(--rux-layer); }
   .rux--number input[type=text] { font-size: 1rem; }
 }
 
-/* A BUTTON, A CHECKBOX AND A RADIO BUTTON ARE 44PX TO A FINGER. On a touch
-   screen a button takes Carbon's own floor on its size, the layout token's
-   minimum, at 44px, so a small or medium button grows to it and a large one
-   keeps its 48px, and an icon-only button is that square. A theme that sets
-   a button's height to the medium token, as the rounded themes' action rows
-   do, reads that token on the button as 44px too. A checkbox's label
+/* A BUTTON, A CHECKBOX AND A RADIO BUTTON ARE 44PX OR MORE TO A FINGER. On
+   a touch screen a medium button is Carbon's large, 48px, as tall as the
+   large field beside it in a toolbar or a form, and any smaller button takes
+   Carbon's own floor on its size, the layout token's minimum, at 44px; an
+   icon-only button is that square. A theme that sets a button's height to
+   the medium token, as the rounded themes' action rows do, reads it as
+   large too. A checkbox's label
    is its hit area, 20px tall: it takes 13px above and below, and its box
    and its mark move down with its words. A radio button's label centres
    its circle and words, so it only grows. */
 @media (pointer: coarse) {
   .rux--btn {
-    --rux-layout-size-height-md: 2.75rem;
+    --rux-layout-size-height-md: var(--rux-layout-size-height-lg, 3rem);
     --rux-layout-size-height-min: 2.75rem;
   }
   .rux--checkbox-label { padding-block: 0.8125rem; }
@@ -519,18 +520,18 @@ a.rux--header__name,
    `text-inverse`: dark initials on a dark fill, as low as 1.8 to 1. These are
    Carbon's dark set, copied, and they read at 5.4 to 1 or better under each
    dark theme's `text-inverse`. */
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-1-cyan { background-color: #1192e8; }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-2-gray { background-color: #8d8d8d; }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-3-green { background-color: #24a148; }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-4-magenta { background-color: #ee5396; }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-5-purple { background-color: #a56eff; }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-6-teal { background-color: #009d9a; }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-7-cyan { background-color: #82cfff; }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-8-gray { background-color: #c6c6c6; }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-9-green { background-color: #6fdc8c; }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-10-magenta { background-color: #ffafd2; }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-11-purple { background-color: #d4bbff; }
-:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"]) .rux--user-avatar--order-12-teal { background-color: #3ddbd9; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-1-cyan { background-color: #1192e8; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-2-gray { background-color: #8d8d8d; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-3-green { background-color: #24a148; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-4-magenta { background-color: #ee5396; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-5-purple { background-color: #a56eff; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-6-teal { background-color: #009d9a; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-7-cyan { background-color: #82cfff; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-8-gray { background-color: #c6c6c6; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-9-green { background-color: #6fdc8c; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-10-magenta { background-color: #ffafd2; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-11-purple { background-color: #d4bbff; }
+:is([data-theme="g90"], [data-theme="g100"], [data-theme="g110"], [data-theme="geist-dark"], [data-theme="ant-dark"], [data-theme="spotify-dark"], [data-theme="apple-dark"], [data-theme="pixel-dark"]) .rux--user-avatar--order-12-teal { background-color: #3ddbd9; }
 /* Rux 100's avatars are Geist's: each hue's 900 for the first six and its
    1000 for the second, as Carbon's second six are its lighter, under the
    dark text-inverse. */
@@ -1203,11 +1204,27 @@ a.rux--header__name,
 /* SPOTIFY'S TOOLTIP IS A DARK LABEL, measured in its player: white 14px
    words on #282828, here its #2a2a2a layer, 4px above and below and 8px at
    the sides, 4px corners and a soft shadow, where Carbon's is the inverse
-   white. A dialog stands on the same layer, by Carbon's own layer values,
-   so what it holds climbs from there. */
+   white. What it holds is written for Carbon's inverse surface, so there
+   the inverse inks are the page's own, which read on this dark layer. A
+   dialog stands on the same layer, by Carbon's own layer values, so what it
+   holds climbs from there. */
 [data-theme="spotify-dark"] .rux--popover--high-contrast .rux--popover {
   --rux-popover-background-color: var(--rux-layer-03);
   --rux-popover-text-color: var(--rux-text-primary);
+  --rux-background-inverse: var(--rux-layer-03);
+  --rux-background-inverse-hover: var(--rux-layer-hover-03);
+  --rux-text-inverse: var(--rux-text-primary);
+  --rux-icon-inverse: var(--rux-icon-primary);
+  --rux-border-inverse: var(--rux-border-strong-03);
+  --rux-focus-inverse: var(--rux-focus);
+  --rux-link-inverse: var(--rux-link-primary);
+  --rux-link-inverse-hover: var(--rux-link-primary-hover);
+  --rux-link-inverse-active: var(--rux-text-primary);
+  --rux-link-inverse-visited: var(--rux-link-visited);
+  --rux-support-error-inverse: var(--rux-support-error);
+  --rux-support-info-inverse: var(--rux-support-info);
+  --rux-support-success-inverse: var(--rux-support-success);
+  --rux-support-warning-inverse: var(--rux-support-warning);
 }
 [data-theme="spotify-dark"] .rux--tooltip-content {
   border-radius: var(--frame-radius-small);

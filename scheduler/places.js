@@ -21,6 +21,8 @@
    asks for a real one. `.addressKey(address)` is an address as one key, for
    every page that asks whether two places are the same, and
    `.addressFits(asked, found)` whether a result is the street address asked.
+   `.nearSaved(place, saved)` is the saved place within 75 metres of one
+   about to be saved, which is most often the same place saved before.
    ========================================================================== */
 (() => {
   'use strict';
@@ -382,5 +384,33 @@
     return zip ? got.includes(zip) : want.every(w => got.includes(w));
   }
 
-  window.SchedulerPlaces = { init, use, search, drive, baseMap, map, field, credit, creditRow, unavailable, nameIsAddress, NAME_HELP, addressKey, addressFits };
+  /* THE SAVED PLACE A NEW ONE STANDS ON: the nearest saved location within
+     NEAR_METRES of its point, as { loc, metres, away }, `away` saying where
+     in words, `at this spot` or `35 m from here`, or null. The map writes one
+     spot's address more than one way, Shuerbach and Schuerbach Road, so two
+     pins this close are the same place saved twice far more often than two
+     places. A place that is only a town, Brownsville, TX, is a point at its
+     middle and never stands on anything. The trip editor and the Locations
+     page both ask it of a place about to be saved. */
+  const NEAR_METRES = 75;
+  const townOnly = address => !/\d/.test(String(address ?? '').split(',')[0]) && String(address ?? '').split(',').length <= 2;
+  function metresApart(a, b) {
+    const rad = d => d * Math.PI / 180;
+    const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2
+      + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2;
+    return 2 * 6371000 * Math.asin(Math.sqrt(h));
+  }
+  function nearSaved(place, saved) {
+    if (place?.lat == null || place.lng == null || townOnly(place.address)) return null;
+    let best = null;
+    for (const loc of saved ?? []) {
+      if (loc.lat == null || loc.lng == null || townOnly(loc.address)) continue;
+      const metres = metresApart(place, loc);
+      if (metres <= NEAR_METRES && (!best || metres < best.metres)) best = { loc, metres: Math.round(metres) };
+    }
+    if (best) best.away = best.metres < 10 ? 'at this spot' : `${best.metres} m from here`;
+    return best;
+  }
+
+  window.SchedulerPlaces = { init, use, search, drive, baseMap, map, field, credit, creditRow, unavailable, nameIsAddress, NAME_HELP, addressKey, addressFits, nearSaved };
 })();

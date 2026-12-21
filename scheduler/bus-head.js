@@ -271,12 +271,14 @@
   /* Where the bus is, as the tile's second line says it: `{ words, yard }`,
      `Yard` within a quarter mile of the yard and otherwise its town as a
      bar names a destination, bar.js's placeName, the home state dropped and
-     any other kept, "Dallas" or "Marksville, LA"; null where Samsara gives
+     any other kept, "Dallas" or "Marksville, LA", and a county, which
+     Samsara names on the open road, as "Co.", "Atascosa Co.", so it fits
+     the tile, the tip keeping its whole name; null where Samsara gives
      neither. */
   function placeOf(live, yard) {
     if (!live || live.waiting) return null;
     if (window.SchedulerRoad.awayFrom(yard, live) === false) return { words: 'Yard', yard: true };
-    const town = live.place ? window.SchedulerBar.placeName(townOf(live.place)) : '';
+    const town = live.place ? window.SchedulerBar.placeName(townOf(live.place)).replace(/ County\b/, ' Co.') : '';
     return town ? { words: town, yard: false } : null;
   }
 

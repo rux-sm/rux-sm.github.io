@@ -123,8 +123,10 @@ out of it.
 - **Words on a phone are 14px or more,** 12px only for a line under another,
   and no word on a phone is 10px.
 - **A list page fits the phone:** its toolbar wraps to two rows rather than
-  running off the screen, a person's row carries Call and Text, and a record
-  opens on what it is rather than its form, Edit behind a button.
+  running off the screen, its table is the phone's width with no sideways
+  scroll, a person's row carries Call and Text in place of their papers or
+  next trip, and a record opens on what it is rather than its form, Edit
+  behind a button.
 - **Forms and the Quote calculator opened from More get the page's header
   and a Back,** since outside the board's panel they have none.
 - **What a phone no longer has:** the two-day board, the narrow bus column
@@ -150,10 +152,9 @@ None open.
 
 ## Tasks
 
-- [ ] The list pages at 375px: Customers', Fleet's, History's and Drivers'
-      toolbars wrapping, Settings' tabs fitting, Fleet's table without a
-      sideways scroll, Call and Text on Contacts' and Drivers' rows, records
-      opening read-first.
+- [ ] Contacts', Partners' and Locations' records opening read-first on a
+      phone, Edit behind a button; Drivers', Fleet's and Customers' rows open
+      their screens, below.
 - [ ] Forms and the Quote calculator outside the board with the page's
       header and Back.
 - [ ] The trip screen from `trip-sheet.js`, pushed over the board in place of

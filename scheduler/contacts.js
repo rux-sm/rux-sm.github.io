@@ -24,7 +24,7 @@
 (() => {
   'use strict';
 
-  const { $, el, svgUse } = window.SchedulerPair;
+  const { $, el, svgUse, reachCell } = window.SchedulerPair;
   const showPhone = window.SchedulerPhone.format;
   const pair = window.SchedulerPair.page({ list: 'contacts', one: 'contact' });
   const { say, result } = pair;
@@ -199,7 +199,7 @@
       const tr = el('tr');
       const td = el('td', null, query ? `No contacts match “${query}”.`
         : filter === 'phone' ? 'No phone to fix.' : 'No contacts yet.');
-      td.colSpan = 5;
+      td.colSpan = 6;
       tr.appendChild(td);
       body.appendChild(tr);
       return;
@@ -227,7 +227,7 @@
       const next = el('td');
       next.appendChild(nextCell(c));
 
-      tr.append(who, phone, email, count, next);
+      tr.append(who, phone, email, count, next, reachCell(c.name || 'this contact', c.phone));
       body.appendChild(tr);
     }
   }

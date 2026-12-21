@@ -39,6 +39,9 @@ process.env.TZ = 'America/Chicago';
 const DS = join(ROOT, 'design');
 const APP_CHECK = join(DS, 'tools', 'check-app.mjs');
 const FULL = process.argv.includes('--full');
+// A full check tells every step so, as CHECK_FULL=1, and a step that has a
+// longer reading for CI, such as the Scheduler's every theme, takes it.
+if (FULL) process.env.CHECK_FULL = '1';
 const failed = [];
 const step = (name, cmd, args, opts = {}) => {
   console.log(`\n── ${name}`);

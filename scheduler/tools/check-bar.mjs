@@ -856,6 +856,10 @@ expect('moving: the speed over mph in a filled green display, the fuel\'s percen
 expect('fuel is low at 25% and critical at 10%; DEF is a mark on the vehicle only while low, at 15%, amber, and critical at 5%, red',
   [[25, 15], [10, 5], [26, 16]].map(([fuel, def]) => (h => [levels(h), (m => m && [m.dataset.tone, m.getAttribute('aria-label')])(h.querySelector('.scheduler-row-head__def'))])(busHead({ engine: 'off', mph: 0, fuel, def, place: 'McAllen, TX, 78504' }))),
   [[[['F', 'low']], ['warning', 'DEF 15%, low']], [[['F', 'critical']], ['error', 'DEF 5%, critical']], [[['F', 'normal']], null]]);
+expect('a county is Co. on the tile, its state kept off home, and whole in the tip',
+  ['San Patricio County, TX', 'Caddo Parish County, LA', 'Countyline, TX'].map(place => BusHead.placeOf({ place, lat: 1, lng: 1 }, null)?.words)
+    .concat(BusHead.tipOf({}, { engine: 'off', mph: 0, place: 'San Patricio County, TX' }).some(l => l.includes('San Patricio County'))),
+  ['San Patricio Co.', 'Caddo Parish Co., LA', 'Countyline', true]);
 expect('a vehicle that reports no DEF draws the fuel alone', levels(busHead({ engine: 'off', mph: 0, fuel: 50, def: null })), [['F', 'normal']]);
 expect('over 75 mph the display turns amber', dial(busHead({ engine: 'on', mph: 79, fuel: 50 })), ['79mph', 'warning', true]);
 expect('a vehicle standing with its engine on past 30 minutes is as long idle as one Samsara calls idle',

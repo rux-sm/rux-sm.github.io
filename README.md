@@ -52,7 +52,7 @@ Database work needs no checkout; `AGENTS.md` says how.
 npm run serve                  # http://localhost:8640/ — the whole site, loopback only, offline
 npm run serve -- --cloud       # http://localhost:8641/ — the same, with log-in and live data
 npm run build                  # regenerate what is committed but derived
-npm run check                  # every app, Notes' gates, the names sweep, the print and selector rules; --full adds Design verify and the paper check
+npm run check                  # every app, Notes' gates, the names sweep, the print and selector rules; --full adds Design verify, the paper check and the Scheduler's drawn check in every theme
 npm test                       # the same check, under the name every tool expects
 npm run export                 # pull atlas's export tier into Notes, rebuild, check
 git push                       # publishes, after CI runs the full check

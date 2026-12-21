@@ -447,6 +447,19 @@
 :is(#scheduler-panel-switch, .scheduler-record-switch) .rux--tab--list {
   flex: 1 1 auto;
 }
+/* On a phone Settings' and the Quote calculator's tabs share the width the
+   same way, so all five fit 375px; on a wider screen each keeps its word's
+   width and Carbon's padding. */
+@media (max-width: 41.98rem) {
+  .scheduler-quote-tabs .rux--tabs__nav-item { flex: 1 1 0; }
+  .scheduler-quote-tabs .rux--tabs__nav-link {
+    padding-inline: var(--rux-spacing-01);
+    justify-content: center;
+    text-align: center;
+  }
+  .scheduler-quote-tabs .rux--tabs__nav-item-label-wrapper { justify-content: center; }
+  .scheduler-quote-tabs .rux--tab--list { flex: 1 1 auto; }
+}
 /* THE TAB ROW IS THE BOARD'S DAY BAND: the tabs stand clear on the strip's
    band surface, with no rule between them and no line over the selected
    one, both of which Carbon draws as the tab's shadow, and the tab you are
@@ -743,9 +756,10 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
    scrolls inside its own box rather than widening the page: a grid item's
    `min-width: auto` would otherwise hold it at the table's width. A stack
    is a grid too, so what stands in one may shrink the same way, as the
-   Drivers page's Forms to sign table does under its tabs. */
-.scheduler-pair-page .rux--css-grid-column,
-.scheduler-pair-page .rux--stack-vertical > * { min-inline-size: 0; }
+   Drivers page's Forms to sign table does under its tabs. Settings and the
+   Quote calculator shrink the same way. */
+:is(.scheduler-pair-page, .scheduler-quote-page) .rux--css-grid-column,
+:is(.scheduler-pair-page, .scheduler-quote-page) .rux--stack-vertical > * { min-inline-size: 0; }
 /* A record list fills the window under the header, as the board does: the
    list and the record panel start level, the list's rows scrolling in their
    own box under its band, which carries the page's title, and the panel
@@ -792,31 +806,34 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
 .scheduler-records .rux--data-table-content .rux--data-table thead :is(tr, th) { block-size: 2rem; }
 .scheduler-records .rux--data-table-content .rux--data-table th .rux--table-sort__flex { min-block-size: 2rem; }
 .scheduler-records .rux--data-table thead :is(th, .rux--table-sort:not(:hover)) { background-color: transparent; }
-/* On a phone the band has no room for a search field beside the Show choice
-   and New, so the search is Carbon's expandable toolbar
-   search there: its magnifier, a square at the band's height, until it is
-   tapped or holds words, and then a field across the whole band, over the
-   title and the buttons, until it is left empty. The input stays under the
-   magnifier, unseen, so a tap on the magnifier lands in it. Carbon's toolbar
-   content is transformed, so it is the box the open field fills. */
+/* On a phone a list page's band wraps rather than running off the screen:
+   the search and the page's New lead it, the search taking what New leaves,
+   and the Show choice and the other buttons follow, Show taking what they
+   leave, on as many rows as they need, two on every page. Carbon's band is
+   one row at the controls' height. */
 @media (max-width: 41.98rem) {
-  .scheduler-records .rux--search.rux--toolbar-search-container-persistent:not(:focus-within, :has(.rux--search-input:not(:placeholder-shown))) {
-    flex: none;
-    inline-size: var(--rux-layout-size-height-local);
+  .rux--table-toolbar,
+  .rux--toolbar-content {
+    block-size: auto;
   }
-  .scheduler-records .rux--toolbar-search-container-persistent:not(:focus-within, :has(.rux--search-input:not(:placeholder-shown))) .rux--search-input {
-    padding: 0;
-    opacity: 0;
-    cursor: pointer;
+  .rux--toolbar-content { flex-wrap: wrap; }
+  .rux--toolbar-content > * { order: 3; }
+  .rux--toolbar-content > .rux--search {
+    flex: 1 1 10rem;
+    order: 1;
   }
-  .scheduler-records .rux--toolbar-search-container-persistent .rux--search-magnifier { pointer-events: none; }
-  .scheduler-records .rux--search.rux--toolbar-search-container-persistent:is(:focus-within, :has(.rux--search-input:not(:placeholder-shown))) {
-    position: absolute;
-    inset: 0;
-    /* Above a button's dot, which stands at 1. */
-    z-index: 2;
-    inline-size: auto;
+  .rux--toolbar-content > .rux--btn--primary { order: 2; }
+  .rux--table-toolbar .rux--toolbar-content > .rux--form-item:has(> .rux--select--inline) {
+    flex: 1 1 8rem;
+    min-inline-size: 0;
   }
+  .rux--toolbar-content > .rux--form-item .rux--select-input { inline-size: 100%; }
+}
+/* On a phone a list's table is fixed to the phone's width, so its columns
+   share it rather than each taking its longest line and the table scrolling
+   sideways; app.css says which columns keep a width. */
+@media (max-width: 41.98rem) {
+  .scheduler-pair-page .rux--data-table:has(> tbody > .scheduler-pair-row) { table-layout: fixed; }
 }
 /* The record panel is Carbon's md, 30rem, beside the list, so a record's
    tables fit it, and the whole screen below md, where Carbon's fixed panel
@@ -841,13 +858,6 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
     transition: opacity 150ms cubic-bezier(0, 0, .38, .9), display 150ms allow-discrete;
   }
 }
-/* On a phone a page pair's Show choice is held to 8rem, what its first word
-   needs rather than its longest option, so the search and New keep the band;
-   app.css holds its box to the same width. */
-@media (max-width: 41.98rem) {
-  .scheduler-table-show .rux--select-input { inline-size: 8rem; }
-}
-
 /* A phone in landscape has its camera cutout beside the page, so the header
    keeps clear of it too. Design's frame, where it holds the header in, keeps
    clear of the cutout itself, so this stands under it. */

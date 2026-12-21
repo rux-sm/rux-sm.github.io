@@ -137,6 +137,25 @@
     svg.appendChild(use);
     return svg;
   };
+  /* A PERSON'S ROW ENDS IN CALL AND TEXT, a cell app.css shows on a phone
+     alone, where the number's own column is hidden: two icon buttons that
+     open the phone's dialler and its messages on the person's number. A
+     person with no number has the cell empty. */
+  const reachCell = (name, phone) => {
+    const td = el('td', 'scheduler-pair-reach');
+    const number = phone ? window.SchedulerPhone.dial(phone) : '';
+    if (!number) return td;
+    const both = el('div', 'scheduler-pair-reach__actions');
+    for (const [words, icon, href] of [['Call', '#i-phone', `tel:${number}`], ['Text', '#i-chat', `sms:${number}`]]) {
+      const a = el('a', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-lg');
+      a.href = href;
+      a.setAttribute('aria-label', `${words} ${name}`);
+      a.appendChild(svgUse(icon, '16', '0 0 32 32', 'rux--btn__icon'));
+      both.appendChild(a);
+    }
+    td.appendChild(both);
+    return td;
+  };
 
   /* ══ A dialog's fields ═════════════════════════════════════════════════
      Carbon's markup, built on each open, because a claimed date picker
@@ -430,21 +449,24 @@
       if (!on) icon?.remove();
       $(errorId).textContent = message;
     }
-    // The same for a combo box, whose icon sits in its field.
-    function comboError(input, errorId, message) {
+    /* The same for a combo box, whose icon sits in its field; `warn` draws
+       Carbon's warning state instead, a word that does not stop Save. */
+    function comboError(input, errorId, message, warn = false) {
       const root = input?.closest('.rux--list-box');
       const req = $(errorId);
       if (!root || !req) return;
       const on = !!message;
-      root.toggleAttribute('data-invalid', on);
-      if (on) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+      root.toggleAttribute('data-invalid', on && !warn);
+      root.classList.toggle('rux--list-box--warning', on && warn);
+      if (on && !warn) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
       input.setAttribute('aria-describedby', req.id);
-      let icon = root.querySelector('.rux--list-box__invalid-icon');
-      if (on && !icon) {
-        icon = svgUse('#i-warning--filled', '16', '0 0 32 32', 'rux--list-box__invalid-icon');
+      root.querySelector('.rux--list-box__invalid-icon')?.remove();
+      if (on) {
+        const icon = warn
+          ? svgUse('#i-warning--alt--filled', '16', '0 0 32 32', 'rux--list-box__invalid-icon rux--list-box__invalid-icon--warning')
+          : svgUse('#i-warning--filled', '16', '0 0 32 32', 'rux--list-box__invalid-icon');
         root.querySelector('.rux--list-box__field').appendChild(icon);
       }
-      if (!on) icon?.remove();
       req.textContent = message;
     }
 
@@ -642,5 +664,5 @@
     return { say, result, table, textError, areaError, comboError, guard, records, start, historyLink };
   }
 
-  window.SchedulerPair = { saveRecord, syncRows, page, $, el, svgUse, statusTag, textField, selectField, toggle, dateRange, dialogError };
+  window.SchedulerPair = { saveRecord, syncRows, page, $, el, svgUse, statusTag, reachCell, textField, selectField, toggle, dateRange, dialogError };
 })();

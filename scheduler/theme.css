@@ -180,6 +180,10 @@
 [data-theme="apple-light"] .scheduler-row-head {
   --scheduler-fuel-low: var(--rux-orange-60);
 }
+/* pixel-dark's tile greys are lighter than Ant's, under whose orange 6 its
+   status orange falls to 4.2 to 1, so a low tank there takes Carbon's dark
+   status orange, orange 40, which holds 4.5 on every layer. */
+[data-theme="pixel-dark"] .scheduler-row-head { --scheduler-fuel-low: var(--rux-orange-40); }
 /* A live seat's reading over its meter is dark, the inverse text, since the
    bar's own fill under the rest of it is no longer a dark footer. */
 [data-theme] {
@@ -211,12 +215,13 @@
 }
 /* THE BAR'S QUIET STEP, app.css's `--scheduler-quiet`, in a theme whose bar
    inks stand nearer their fills than Carbon's: the most each of its colours
-   allows at 4.5 to 1, measured on its bars. Ant Dark's green and Apple
-   Light's bars stand under 5 to 1 at full ink, so they have no quiet step. */
+   allows at 4.5 to 1, measured on its bars. Pixel Dark paints Ant Dark's
+   bars, so it takes Ant Dark's step. Their green and Apple Light's bars stand
+   under 5 to 1 at full ink, so they have no quiet step. */
 [data-theme="rux-100"] { --scheduler-quiet: .87; }
 [data-theme="geist-dark"] { --scheduler-quiet: .94; }
-[data-theme="ant-dark"] { --scheduler-quiet: .92; }
-[data-theme="ant-dark"] .scheduler-bar--green { --scheduler-quiet: 1; }
+:is([data-theme="ant-dark"], [data-theme="pixel-dark"]) { --scheduler-quiet: .92; }
+:is([data-theme="ant-dark"], [data-theme="pixel-dark"]) .scheduler-bar--green { --scheduler-quiet: 1; }
 [data-theme="apple-light"] { --scheduler-quiet: 1; }
 [data-theme="apple-dark"] { --scheduler-quiet: .98; }
 /* Its trip not yet confirmed is red's deep step, 0.34, at 95% of the chroma

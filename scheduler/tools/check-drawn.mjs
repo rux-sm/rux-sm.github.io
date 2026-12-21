@@ -16,18 +16,23 @@
 //     spacing scale;
 //   - every mark in a bar taking a press on 24px by its row's 18px;
 //   - every bar's crew ending inside its row, so no seat's mark is cut.
-// `--themes=g100,white` names the themes, `--themes=all` every one; Gray 100
-// alone when none is named; `--pages=full,trips` names the pages, every one
+// `--themes=g100,white` names the themes, `--themes=all` every one the
+// profile's theme picker offers; Gray 100 alone when none is named, and every
+// one in a full check (CHECK_FULL=1, as `npm run check -- --full` and CI run
+// it); `--pages=full,trips` names the pages, every one
 // when none is named; `DRAWN_LINES=60` lists more of each fault than eight. Needs Chrome on this Mac, or `CHROME` naming
 // one; says so and passes when there is none.
-import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CHROMES, SETTLE, openHeadless, waitFor, within } from './lib/headless.mjs';
 
 const ROOT = resolve(fileURLToPath(import.meta.url), '..', '..', '..');
-const ALL = ['white', 'g10', 'g90', 'g100', 'g110', 'rux-100', 'rux-dark', 'geist-dark', 'ant-dark', 'spotify-dark', 'apple-light', 'apple-dark'];
-const asked = process.argv.find(a => a.startsWith('--themes='))?.slice(9);
+// Every theme a person can pick: the options of the profile's theme picker.
+const picker = readFileSync(join(ROOT, 'scheduler', 'index.html'), 'utf8').match(/<select id="rux-profile-theme"[^>]*>([\s\S]*?)<\/select>/)?.[1] ?? '';
+const ALL = [...picker.matchAll(/value="([a-z0-9-]+)"/g)].map(m => m[1]);
+if (!ALL.length) { console.log('  FAIL  drawn   no theme picker in scheduler/index.html to read the themes from'); process.exit(1); }
+const asked = process.argv.find(a => a.startsWith('--themes='))?.slice(9) ?? (process.env.CHECK_FULL === '1' ? 'all' : undefined);
 const THEMES = asked === 'all' ? ALL : asked ? asked.split(',') : ['g100'];
 
 /* What is read: the components page on each board, then the list pages. */

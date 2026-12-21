@@ -23,7 +23,7 @@
 (() => {
   'use strict';
 
-  const { $, el, svgUse, textField, selectField, dialogError } = window.SchedulerPair;
+  const { $, el, svgUse, reachCell, textField, selectField, dialogError } = window.SchedulerPair;
   const { reasonText } = window.SchedulerAway;
   const showPhone = window.SchedulerPhone.format;
   const pair = window.SchedulerPair.page({ list: 'drivers', one: 'driver' });
@@ -248,7 +248,7 @@
     if (!shown.length) {
       const tr = el('tr');
       const td = el('td', null, query ? `No drivers match “${query}”.` : 'No drivers here.');
-      td.colSpan = 5;
+      td.colSpan = 6;
       tr.appendChild(td);
       body.appendChild(tr);
       return;
@@ -273,7 +273,7 @@
       const phone = el('td', null, showPhone(d.phone) || '—');
       const job = el('td', null, [EMPLOYMENT[d.employment_type], d.priority ? `Priority ${d.priority}` : null]
         .filter(Boolean).join(' · ') || '—');
-      tr.append(who, phone, job, ...PAPERS.map(column => paperCell(d, column)));
+      tr.append(who, phone, job, ...PAPERS.map(column => paperCell(d, column)), reachCell(d.name || 'this driver', d.phone));
       body.appendChild(tr);
     }
   }

@@ -5767,6 +5767,8 @@
   const savedLocationOf = place => (place ? (panelIndex.locations || []).find(l =>
     (place.mapbox_id && l.mapbox_id === place.mapbox_id)
     || (!!place.address && addressKey(l.address) === addressKey(place.address))) ?? null : null);
+  // The saved location a place not saved stands on, places.js's `nearSaved`, or null.
+  const nearSavedOf = place => window.SchedulerPlaces.nearSaved(place, panelIndex.locations);
 
   /* A search over places, as Carbon's combo box, for the Route tab. Its
      options are the saved locations that match, each marked with a location
@@ -6184,7 +6186,9 @@
       const trip = box.querySelector('#scheduler-f-custpick-trip');
       trip.disabled = !p;
       for (const input of box.querySelectorAll('input[name="scheduler-f-custpick"]')) input.checked = input.value === a.choice;
+      const near = p && !savedLocationOf(p) ? nearSavedOf(p) : null;
       box.querySelector('.scheduler-customer-ask-where').textContent = a.choice === 'none' ? PICKUP_NONE_HELP
+        : near && a.choice === 'trip' ? `This trip's pickup is ${near.loc.name} in Locations, which Save makes the usual pickup.`
         : p ? `This trip's pickup is ${[p.name, p.address].filter(Boolean).join(', ')}.`
         : "This trip's pickup is picked on Route first.";
       box.querySelector('.scheduler-customer-ask-other').hidden = a.choice !== 'other';
@@ -6196,9 +6200,10 @@
     }
   }
 
-  /* The answers as the customer's columns. A usual pickup not saved yet is
-     saved to Locations first, under the name given it on Route, or the
-     customer's when that is only its street address. */
+  /* The answers as the customer's columns. A usual pickup is the saved
+     location it is or stands on, and one not saved yet is saved to
+     Locations first, under the name given it on Route, or the customer's
+     when that is only its street address. */
   async function customerAnswers(asked) {
     const a = editing.ask;
     const out = {};
@@ -6206,7 +6211,7 @@
     if (asked.pickup && a.choice === 'none') out.no_usual_pickup = true;
     else if (asked.pickup) {
       const place = askedPlace();
-      let loc = savedLocationOf(place);
+      let loc = savedLocationOf(place) ?? nearSavedOf(place)?.loc;
       if (!loc) {
         const given = a.choice === 'trip' ? document.getElementById('scheduler-f-pickupname')?.value.trim() : '';
         const name = given || place.name;
@@ -6797,7 +6802,9 @@
      phone or email, and a pickup or drop-off no saved location holds. Nothing
      is written unless ticked; Not now writes none of it, and the trip is
      saved either way. A missing detail and a new person or place come ticked;
-     a different detail does not, since it is often one for that day. */
+     a different detail does not, since it is often one for that day, and
+     nor does a place standing on a saved one, which is most often that
+     place found again under another address. */
   let listOffers = null;    // { tripId, customerId, rows }
 
   // The pickup and drop-off picked or changed in this edit, if unsaved.
@@ -6814,7 +6821,7 @@
       if (!place || place === open || place.lat == null || !place.address) continue;
       if (yard && folded(place.address) === yard) continue;
       if (savedLocationOf(place) || out.some(o => samePlace(o.place, place))) continue;
-      out.push({ kind: 'place', place: { ...place } });
+      out.push({ kind: 'place', place: { ...place }, near: nearSavedOf(place) });
     }
     return out;
   }
@@ -6853,7 +6860,9 @@
           if (o.byName) row.appendChild(el('p', 'rux--form__helper-text',
             `Matched by the name alone. On file: ${[showPhone(o.contact.phone), o.contact.email].filter(Boolean).join(' · ') || 'no phone or email'}.`));
         } else {
-          row.appendChild(checkField(id, `Save ${o.place.name || o.place.address} to Locations`, true));
+          row.appendChild(checkField(id, `Save ${o.place.name || o.place.address} to Locations`, !o.near));
+          if (o.near) row.appendChild(el('p', 'rux--form__helper-text',
+            `${o.near.loc.name} is saved ${o.near.away}. Tick this only if it is a different place.`));
           // A map name that is only the street address is left for a real one.
           const nameItem = textField(`${id}-name`, 'Name',
             window.SchedulerPlaces.nameIsAddress(o.place.name, o.place.address) ? '' : o.place.name);

@@ -26,10 +26,10 @@ at `?id=`, a blank one at `?new`.
 | Live map | `live.html`, `?bus=` | Show all; a bus opens its panel, All buses goes back | `live.js`, `live-map.js` |
 | Trips | `trips.html`, `?show=` | Show select, Follow-ups, paging; a row opens the trip on the board | `trips.js` |
 | Fleet | `fleet.html` | Vehicle types, which opens Settings → Fleet; tabs Details, Trips, Maintenance (Add inspection, Add repair) | `fleet.js`, `away.js`, `inspection-items.js`, `vehicles.js`, `leg-facts.js` (its equipment) |
-| Drivers | `drivers.html` | Forms to sign (`#forms`), a button in the band, and its Back; record tabs Details, Availability (Add time off, Add driver to keep apart), Trips (`#send`), Page, Documents, the last three once the driver is saved | `drivers.js`, `driver-forms.js`, `driver-send.js` |
+| Drivers | `drivers.html` | Forms to sign (`#forms`), a button in the band, and its Back; on a phone each row's Call and Text; record tabs Details, Availability (Add time off, Add driver to keep apart), Trips (`#send`), Page, Documents, the last three once the driver is saved | `drivers.js`, `driver-forms.js`, `driver-send.js`; Call and Text `pair.js` |
 | — | `drivers.html?form=` | one form: Ask every driver, Download all signed, Send to all | `driver-forms.js` |
 | Partners | `partners.html` | tabs Details, Contacts, Drivers, Trips, Documents | `partners.js` |
-| Contacts | `contacts.html` | Show All or Phone to fix; tabs Details, Trips | `contacts.js` |
+| Contacts | `contacts.html` | Show All or Phone to fix; on a phone each row's Call and Text; tabs Details, Trips | `contacts.js`; Call and Text `pair.js` |
 | Customers | `customers.html` | list columns Name, Part of, Bill address, QuickBooks name (green, yellow not in QuickBooks' customer list, red none), Show, Export; tabs Details (Usual pickup, None, they book for others, Bill address, Merge customer), Contacts, Trips, Documents | `customers.js`, `customer-names.js`; the customer list from `quickbooks.js` |
 | Locations | `locations.html` | one record panel | `locations.js`, `places.js` |
 | Quote calculator | `quote.html` | tabs Calculator, Rules; Add to quote lines only beside the editor | `quote.js` |

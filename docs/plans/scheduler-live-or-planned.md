@@ -171,11 +171,12 @@ What each mark measures today, for the legend:
   status colours the board already wears. A glyph the board lacks is added
   to Design with invented content first.
 
+- **The driver page stays as it is.** It records no trip opened and has
+  no Group boarded button, so that row of (b) is not built.
+
 ## Questions
 
-- **Driver page.** Should the driver page record when a driver first
-  opens a leg, and add a Group boarded button with a headcount? This group
-  is (b) and only worth building if dispatch would act on it.
+None.
 
 ## Tasks
 

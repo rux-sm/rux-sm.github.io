@@ -192,7 +192,7 @@
   /* A trip's bar, its crew and its alerts, and the times as they say them:
      bar.js, which the components page draws its samples with too. */
   const Bar = window.SchedulerBar;
-  /* The selected trip's tips and the phone's half sheet: trip-tips.js and
+  /* The selected trip's tips and the phone's trip screen: trip-tips.js and
      trip-sheet.js, which the components page draws its samples with too. */
   const Tips = window.SchedulerTripTips;
   const Sheet = window.SchedulerTripSheet;
@@ -305,9 +305,9 @@
      that trip's card in its place. The sheet is the page's own element and
      the tip is copied into it, kept current with each answer from Samsara:
      Safari clips anything fixed inside the sticky column to the board. A
-     trip's card and a bus's sheet are never open together, and the board is
-     given the sheet's height to scroll, as it is the card's, so the bus
-     pressed stands clear of it. */
+     trip's screen and a bus's sheet are never open together, and the board
+     is given the sheet's height to scroll, so the bus pressed stands clear
+     of it. */
   const busSheet = document.getElementById('scheduler-bus-sheet');
   let busSheetFor = null;
   const sheetHead = () => (busSheetFor ? gridEl.querySelector(`.scheduler-row-head[data-bus-id="${CSS.escape(busSheetFor)}"]`) : null);
@@ -348,7 +348,7 @@
     busSheetFor = null;
     busSheet.hidden = true;
     busSheet.replaceChildren();
-    if (!selectedBar()) clearDocked();
+    clearDocked();
   }
   // The press is the sheet's here, so the number's toggletip, the wider board's, never opens.
   gridEl.addEventListener('click', e => {
@@ -1143,9 +1143,10 @@
       const bus = panelIndex.buses.get(head.dataset.busId);
       if (!bus) continue;
       const live = roadAnswer?.buses?.find(b => b.bus_id === bus.id) ?? null;
-      // A bar of the bus's still at the yard past its yard-out, road-bar.js's `data-not-out`.
+      // A bar of the bus's still at the yard past its yard-out, road-bar.js's `data-not-out`, in full and in the tile's few words.
       const late = [...gridEl.querySelectorAll(`.scheduler-bar[data-not-out][data-bus-id="${CSS.escape(String(bus.id))}"]`)]
-        .map(bar => `Not out ${bar.dataset.notOut} minutes past its ${bar.dataset.depart ?? 'yard-out'} yard-out`)[0] ?? null;
+        .map(bar => ({ words: `Not out ${bar.dataset.notOut} minutes past its ${bar.dataset.depart ?? 'yard-out'} yard-out`,
+          short: `Not out ${bar.dataset.notOut}m` }))[0] ?? null;
       BusHead.draw(head, bus, live, { tip: head.querySelector('.scheduler-tip'), waiting: roadWaiting(), yard: yardPoint(), late });
     }
     placeBusTip();
@@ -1420,13 +1421,14 @@
       const mark = el('span', 'scheduler-row-head__oos');
       mark.setAttribute('role', 'img');
       mark.setAttribute('aria-label', words);
+      mark.dataset.short = 'Out of service';
       mark.appendChild(svgUse('#i-warning--filled', '16', '0 0 16 16'));
       kit.appendChild(mark);
       const said = el('div', 'scheduler-tip__row scheduler-tip__status', words);
       said.dataset.oos = '';
       head.querySelector('.scheduler-tip')?.appendChild(said);
     } else if (kit && !kit.childElementCount) kit.remove();
-    BusHead.markIcon(head);
+    BusHead.markHead(head);
   }
   // The striped span of one out-of-service window where `place` clips it.
   function oosEl(w, place) {
@@ -2674,11 +2676,6 @@
   const pageEl = document.querySelector('.scheduler-page');
   // The selected trip's shortcut bar, placed and drawn by placeBarOpen.
   const barShortcuts = document.getElementById('scheduler-bar-shortcuts');
-  /* The phone's half sheet: whether it is pulled up, whether a pull of its
-     handle has just moved it, so the press that ends the pull is not a
-     press, and the dim behind it while it is up. Its block draws it. */
-  let sheetFull = false, sheetPulledAt = 0;
-  const sheetScrim = document.getElementById('scheduler-sheet-scrim');
   const unsavedModal = document.getElementById('scheduler-unsaved-modal');
 
   /* A section can carry one control on its heading line, as the Quote and
@@ -5500,9 +5497,10 @@
       client.from('trip_drafts').delete().eq('id', spent).then(() => {}, () => {});
     }
     // Closing puts the editor's own trip down; a different trip selected
-    // meanwhile stays selected.
+    // meanwhile stays selected. On a phone the trip stays, so its screen,
+    // set aside behind the editor, is where closing it comes back to.
     const picked = selectedBar();
-    if (picked && isEditorBar(picked)) picked.setAttribute('aria-current', 'false');
+    if (picked && isEditorBar(picked) && floatingCard()) picked.setAttribute('aria-current', 'false');
     panelEl.hidden = true;
     drawNewTripToggle();
     document.documentElement.removeAttribute('data-scheduler-panel');
@@ -14061,14 +14059,17 @@
     if (open && cardAwayFor === barKey(bar)) cardAwayFor = null;
     placeBarOpen();
   }
+  /* The trip's screen is never put away: what an action opens stands over
+     it, and Back shuts it. */
   function putCardAway(bar) {
+    if (!floatingCard()) return;
     cardAwayFor = barKey(bar);
     const focused = barShortcuts?.contains(document.activeElement);
     placeBarOpen();
     // Focus that was on a slot goes back to the trip, until the action takes it.
     if (focused) bar.focus();
   }
-  // The room the half sheet takes at the board's foot, given back once it goes.
+  // The room a bus's sheet takes at the board's foot, given back once it goes.
   const clearDocked = () => {
     schEl.style.paddingBlockEnd = '';
     schEl.style.scrollPaddingBlockEnd = '';
@@ -14270,8 +14271,7 @@
     for (const lit of gridEl.querySelectorAll('.scheduler-bar[data-route-open]')) if (!(route && lit === bar)) delete lit.dataset.routeOpen;
     if (route) bar.dataset.routeOpen = '';
     if (cardSection && !(docked && bar?.dataset.road)) barShortcuts.dataset.section = cardSection; else delete barShortcuts.dataset.section;
-    // The Contacts window goes with its trip when it is put down, and the half sheet comes down to half.
-    if (none) { poppedFor = null; sheetFull = false; sheetScrim?.removeAttribute('data-on'); clearDocked(); return; }
+    if (none) { poppedFor = null; return; }
     if (barShortcuts.previousElementSibling !== bar) bar.after(barShortcuts);
     // A card that comes to a trip afresh starts compact, its note and updates
     // closed, however they were left the last time it showed.
@@ -14298,47 +14298,20 @@
       barShortcuts.setAttribute('data-pop', '');
     };
 
-    /* Compact: a day too narrow to float beside, so the bar docks to the
-       bottom edge and takes the trip's rows with it. It stays
-       where it was put in the track, because app.css fixes it to the window
-       from there and that is what keeps the board's tokens inherited. None of
-       the placing below applies to a bar that is not pointing at anything. */
+    /* Compact: a day too narrow to float beside, so the trip opens as its
+       screen. It stays where it was put in the track, because app.css fixes
+       it to the window from there and that is what keeps the board's tokens
+       inherited. */
     barShortcuts.toggleAttribute('data-docked', docked);
     fitUpdates();
+    /* Docked, the trip's screen stands over the board, coming in by its
+       own transition rather than the card's pop, and is the same trip's
+       until another is tapped. */
     if (docked) {
-      barShortcuts.removeAttribute('data-out');
-      barShortcuts.removeAttribute('data-side');
-      /* Half shows the sheet down to its three buttons, measured, since what
-         is happening now can take two lines; full, all of it, the view dimmed
-         behind. */
-      const acts = barShortcuts.querySelector('.scheduler-sheet__acts');
-      if (acts) barShortcuts.style.setProperty('--scheduler-sheet-peek', `${Math.ceil(acts.offsetTop + acts.offsetHeight + remPx() / 2)}px`);
-      barShortcuts.dataset.sheet = sheetFull ? 'full' : 'half';
-      sheetScrim?.toggleAttribute('data-on', sheetFull);
-      const grab = barShortcuts.querySelector('.scheduler-sheet__grab');
-      grab?.setAttribute('aria-expanded', String(sheetFull));
-      grab?.setAttribute('aria-label', sheetFull ? 'Show less of the trip' : 'Show more of the trip');
-      /* The half sheet stands over the foot of the view, so the pane is given
-         that much more to scroll, as its own padding, and the last trip can
-         still be brought out from under it. Both are the pane's own
-         properties, which nothing inherits: a custom property set there
-         restyled every element on the strip, about 45ms on a phone. */
-      const sheet = Math.max(0, Math.round(schEl.getBoundingClientRect().bottom - (innerHeight - sheetPeekHeight())));
-      schEl.style.paddingBlockEnd = `${sheet}px`;
-      schEl.style.scrollPaddingBlockEnd = `calc(${sheet}px + var(--rux-spacing-03))`;
-      /* A trip the sheet has just come up over is scrolled clear of it, once,
-         up or down only, as the bus sheet is: the pane's scroll padding is the
-         sheet's height, so `nearest` moves the board only as far as that
-         takes and not at all when it is clear. A trip tapped is already in
-         view across, and one that began on a day before the view stays where
-         it was tapped rather than sliding the days back to its start. */
-      const fresh = target !== poppedFor;
-      pop();
-      const down = fresh ? downBy(bar) : 0;
-      if (down) schEl.scrollBy({ top: down, behavior: 'smooth' });
+      barShortcuts.removeAttribute('data-pop');
+      poppedFor = target;
       return;
     }
-    clearDocked();
     // On a wider board the card is the trip's tip, laid over the mark pressed.
     if (barShortcuts.classList.contains('scheduler-trip-tip')) { placeTip(barShortcuts, cardOrigin(bar).getBoundingClientRect()); pop(); }
   }
@@ -14392,7 +14365,37 @@
     followFocus();
     // What this tab is on has changed, so everyone else's board says so.
     presenceTell();
+    screenAddress();
   }
+
+  /* THE TRIP'S SCREEN HAS AN ADDRESS, `?trip=` with its day and leg, as a
+     link to the trip writes it: put there as the screen opens, so the
+     phone's own back and the screen's Back both close it and a reload opens
+     it again. Another trip opened from it takes its place in the history
+     rather than adding to it. The screen set aside behind the editor keeps
+     its address, and a screen shut any other way, by Escape or a trip
+     cancelled, goes back off the history too. */
+  function screenAddress() {
+    if (floatingCard()) return;
+    const bar = selectedBar();
+    const at = history.state?.schedulerTrip ?? null;
+    if (bar?.dataset.tripId && !barShortcuts.hidden && barShortcuts.hasAttribute('data-docked')) {
+      const leg = bar.dataset.legKey || bar.dataset.leg || 'outbound';
+      if (at === bar.dataset.tripId && history.state.leg === leg) return;
+      const trip = panelIndex.trips.get(bar.dataset.tripId);
+      const day = (trip && legByKey(trip, leg)?.from) || trip?.start_date || '';
+      const state = { schedulerTrip: bar.dataset.tripId, leg, day };
+      const url = `${location.pathname}?trip=${encodeURIComponent(state.schedulerTrip)}&date=${encodeURIComponent(day)}&leg=${encodeURIComponent(leg)}`;
+      if (at) history.replaceState(state, '', url); else history.pushState(state, '', url);
+    } else if (at && !bar) history.back();
+  }
+  addEventListener('popstate', () => {
+    if (floatingCard()) return;
+    const want = history.state?.schedulerTrip ?? null;
+    const bar = selectedBar();
+    if (!want) { if (bar) clearSelection(); return; }
+    if (bar?.dataset.tripId !== want) goToTrip(want, history.state.day, { open: false, leg: history.state.leg });
+  });
 
   /* The Email thread box, which the Booking contact menu opens to add or
      change the thread's web address. Its Done sets the hidden field, which
@@ -15483,6 +15486,8 @@
     if (place) placeAvailability();
     else dressRail();
     if (asideSlot) trackPush(asideSlot);
+    // A driver's mark is the person's dot on one line and its words on two, so the tiles are drawn again.
+    drawDriverHeads();
   }
 
   // The chevron opens the week where there is room for it, as a panel opens.
@@ -16244,6 +16249,10 @@
     menu.hidden = false;
     menu.style.position = 'absolute';
     menu.style.maxBlockSize = '';
+    /* As wide as its longest item, to Carbon's 18rem, wherever it stands:
+       placed in the page near its end edge, a menu sized to the room left
+       there would cut its words short. */
+    menu.style.inlineSize = 'max-content';
     pageEl?.appendChild(menu);
     if (matchWidth && from) {
       const w = `${Math.round(from.getBoundingClientRect().width)}px`;
@@ -16404,8 +16413,8 @@
     if (item.getAttribute('aria-disabled') === 'true') return;
     const bar = barMenuFor;
     // Its card stays put away after the menu shuts, as after a shortcut, except
-    // after Open, whose editor opens beside the board.
-    if (item.id !== 'scheduler-bar-menu-open') cardAwayFor = barKey(bar);
+    // after Open, whose editor opens beside the board, and on the trip's screen.
+    if (item.id !== 'scheduler-bar-menu-open' && !barMenuFromScreen) cardAwayFor = barKey(bar);
     window.Rux?.menu?.close?.(barMenu);
     barMenu.hidden = true;
 
@@ -16539,9 +16548,32 @@
   barMenu?.addEventListener('rux:menu-closed', e => {
     if (e.target !== barMenu) return;
     barMenu.hidden = true;
+    if (barMenuFromScreen) {
+      barMenuFromScreen = false;
+      barShortcuts?.querySelector('[data-screen="menu"]')?.setAttribute('aria-expanded', 'false');
+    }
     restoreBarTitles();
     if (menuHidesCard) { menuHidesCard = false; placeBarOpen(); }
   });
+
+  /* THE ⋮ ON THE TRIP'S SCREEN: the bar menu's actions a phone needs, Copy
+     tracking link, Send to chat, History, Copy trip and Cancel trip, the
+     last apart from the rest. */
+  const SCREEN_MENU = new Set(['track', 'chat', 'history', 'copy', 'cancel'].map(id => `scheduler-bar-menu-${id}`));
+  let barMenuFromScreen = false;
+  function openScreenMenu(bar, btn) {
+    if (!barMenu) return;
+    prepareBarMenu(bar);
+    for (const item of barMenu.querySelectorAll(':scope > .rux--menu-item')) if (!SCREEN_MENU.has(item.id)) item.hidden = true;
+    for (const rule of barMenu.querySelectorAll(':scope > .rux--menu-item-divider')) rule.hidden = true;
+    const cancel = document.getElementById('scheduler-bar-menu-cancel');
+    let rule = cancel?.previousElementSibling;
+    while (rule && !rule.matches('.rux--menu-item-divider')) rule = rule.previousElementSibling;
+    if (rule) rule.hidden = !!cancel.hidden;
+    barMenuFromScreen = true;
+    btn.setAttribute('aria-expanded', 'true');
+    popMenuAt(barMenu, { target: btn }, btn, { end: true });
+  }
 
   // Fills the bar menu for one bar: which items apply, the Color chips and
   // the drivers' statuses.
@@ -16554,7 +16586,7 @@
   function prepareBarMenu(bar) {
     barMenuFor = bar;
     // Every item shows again, for what follows to hide what cannot act on this bar.
-    for (const item of barMenu.querySelectorAll(':scope > .rux--menu-item')) item.hidden = false;
+    for (const item of barMenu.querySelectorAll(':scope > :is(.rux--menu-item, .rux--menu-item-divider)')) item.hidden = false;
     /* The trip's number beside Open trip, as the editor's head carries it,
        so the menu says which trip it acts on, and names the menu to a
        screen reader. */
@@ -19755,19 +19787,12 @@
     toast('success', 'The file was deleted.');
   });
 
-  /* THE SELECTED TRIP'S SHORTCUTS, the phone's sheet's, the same on every
-     trip, and Itinerary, which the card's alerts open; on a wider board
-     every action is on the right-click menu. A slot whose
-     action cannot act on the trip shows disabled, with the reason as its
-     label, so the slots keep their places from trip to trip. `short` is the
-     word under the slot on the docked sheet, where a phone has no hover to
-     show the name. */
+  /* THE TRIP SCREEN'S ACTIONS, its vehicle and driver rows and its
+     Itinerary, which the card's alerts open too; on a wider board every
+     action is on the right-click menu. One that cannot act on the trip shows
+     disabled, with the reason as its label. `short` is the word under
+     Itinerary, where a phone has no hover to show the name. */
   const SHORTCUT_ACTIONS = [
-    { id: 'open', label: 'Open trip', icon: '#i-launch', short: 'Open', keeps: true,
-      blocked: bar => (isEditorBar(bar) ? 'Already open' : null), run: () => openSelected() },
-    // The leg's stops and times in the sheet in place of its card, and the card back.
-    { id: 'route', label: 'Route', icon: '#r-route', short: 'Route', keeps: true,
-      blocked: () => null, run: bar => askCard(bar, !cardSection.startsWith('route:'), 'route:') },
     // A vehicle or a driver from a list, since a phone cannot drag a bar or right-click, and the compact board has no seat buttons.
     { id: 'move', get label() { return `Move to ${vehicleNoun(1)}`; }, icon: '#i-bus', get short() { return vehicleNoun(1, { capital: true }); }, keeps: true,
       blocked: () => null, run: (bar, slot) => openPick('bus', bar, slot) },
@@ -20097,7 +20122,7 @@
   }
 
   let shortcutsDrawn = '';
-  /* What the selected trip shows: on a phone the half sheet, trip-sheet.js's,
+  /* What the selected trip shows: on a phone its screen, trip-sheet.js's,
      and on a wider board the floating card, the trip's tip from
      trip-tips.js, whose actions are the bar's own menu. Drawn again only when something it
      shows has changed, so a focused control keeps focus. */
@@ -20109,6 +20134,8 @@
       bar.dataset.assignmentId, bar.dataset.busId, isEditorBar(bar), bar.dataset.needHotel,
       bar.dataset.hotelBooked, cardKey(trip), cardSection, bar.getAttribute('aria-label'),
       JSON.stringify(barFacts.get(bar) ?? null), docked ? sheetMinute() : '',
+      // The screen shows the whole trip, so any saved change of it draws it again.
+      docked && trip ? [trip.updated_at, (trip.trip_documents || []).map(d => d.id)].join() : '',
       bar.dataset.road ? `${roadPartOf(bar)} ${roadPartOf(bar) === 'road' || cardSection.startsWith('route:') ? bar.dataset.road : ''}` : ''].join('|');
     if (key === shortcutsDrawn && barShortcuts.childElementCount) return;
     const same = shortcutsDrawn.split('|', 3).join('|') === key.split('|', 3).join('|');
@@ -20118,8 +20145,8 @@
     const focusQuick = active?.matches('[data-quick] input');
     const focusShortcut = active?.closest('[data-shortcut]')?.dataset.shortcut;
     const selection = focusQuick ? [active.selectionStart, active.selectionEnd] : null;
-    // The sheet drawn again for the same trip keeps where its rest was scrolled to.
-    const scrolled = same ? barShortcuts.querySelector('.scheduler-sheet__rest')?.scrollTop ?? 0 : 0;
+    // The screen drawn again for the same trip keeps where it was scrolled to.
+    const scrolled = same ? barShortcuts.querySelector('.scheduler-sheet__body')?.scrollTop ?? 0 : 0;
     const board = carded ? tipBoard() : null;
     /* Floating, Alerts, Updates, Close-out and the route are tips, Carbon's
        toggletip: the element takes the container's classes in place of its
@@ -20130,7 +20157,7 @@
     const tip = !tipped ? null : cardSection.startsWith('route:') ? Tips.route(trip, bar, board)
       : Tips.card(trip, bar, board);
     barShortcuts.replaceChildren(...(!carded ? [] : tipped ? [Tips.surface(tip)] : Sheet.draw(trip, bar, board)));
-    if (scrolled) barShortcuts.querySelector('.scheduler-sheet__rest')?.scrollTo(0, scrolled);
+    if (scrolled) barShortcuts.querySelector('.scheduler-sheet__body')?.scrollTo(0, scrolled);
     barShortcuts.toggleAttribute('data-card', carded);
     if (focusQuick) {
       const input = barShortcuts.querySelector('[data-quick] input');
@@ -20142,60 +20169,6 @@
 
   // The minute the sheet's words were written in, since they say how long until a trip leaves.
   const sheetMinute = () => Math.floor(Date.now() / 60e3);
-  // How much of the sheet shows at half: down to its buttons, and the home bar's inset under them.
-  const sheetPeekHeight = () => (parseFloat(barShortcuts.style.getPropertyValue('--scheduler-sheet-peek')) || 0)
-    + (parseFloat(getComputedStyle(barShortcuts).paddingBlockEnd) || 0);
-  function setSheet(full) {
-    sheetFull = full;
-    placeBarOpen();
-  }
-  /* A PULL ON THE HANDLE OR THE HEAD follows the finger, and where it is let
-     go takes the sheet to the nearer of full and half, or away below half.
-     It moves the sheet by its transform alone, which the compositor draws,
-     and app.css's transition takes it the rest of the way from there. */
-  let sheetPull = null;
-  barShortcuts?.addEventListener('pointerdown', e => {
-    if (!barShortcuts.hasAttribute('data-docked') || !e.target.closest('.scheduler-sheet__grab, .scheduler-sheet__head')) return;
-    const h = barShortcuts.offsetHeight;
-    const half = h - sheetPeekHeight();
-    sheetPull = { id: e.pointerId, y: e.clientY, from: sheetFull ? 0 : half, half, h, at: null };
-  });
-  barShortcuts?.addEventListener('pointermove', e => {
-    if (!sheetPull || e.pointerId !== sheetPull.id) return;
-    const dy = e.clientY - sheetPull.y;
-    if (sheetPull.at == null && Math.abs(dy) < 6) return;
-    if (sheetPull.at == null) {
-      // The pull follows the finger off the handle; a pointer already gone has nothing to capture.
-      try { barShortcuts.setPointerCapture(e.pointerId); } catch { /* the pull still follows this pointer's events */ }
-      barShortcuts.setAttribute('data-pulling', '');
-    }
-    sheetPull.at = Math.min(sheetPull.h, Math.max(0, sheetPull.from + dy));
-    barShortcuts.style.transform = `translateY(${sheetPull.at}px)`;
-  });
-  const endPull = e => {
-    if (!sheetPull || e.pointerId !== sheetPull.id) return;
-    const { at, half, h } = sheetPull;
-    sheetPull = null;
-    if (at == null) return;
-    sheetPulledAt = performance.now();
-    barShortcuts.removeAttribute('data-pulling');
-    barShortcuts.style.transform = '';
-    if (e.type === 'pointercancel') return;
-    if (at < half / 2) setSheet(true);
-    else if (at < half + (h - half) / 2) setSheet(false);
-    else clearSelection();
-  };
-  barShortcuts?.addEventListener('pointerup', endPull);
-  barShortcuts?.addEventListener('pointercancel', endPull);
-  // A tap on the dimmed view drops the sheet back to half.
-  sheetScrim?.addEventListener('click', () => setSheet(false));
-  // A tap on the view, on neither a trip nor a bus nor anything else that takes a press, closes it.
-  schEl.addEventListener('click', e => {
-    if (floatingCard() || !selectedBar()
-      || e.target.closest('.scheduler-bar, .scheduler-row-head, #scheduler-bar-shortcuts, button, a')) return;
-    clearSelection();
-  });
-
   /* Contacts opens a small window of everyone to reach about this bar, in
      three parts: the customer's people, the crew on this bus, and the crew on
      the trip's other buses for the same leg. Each is a card, their name over
@@ -20222,9 +20195,6 @@
   const contactsList = document.getElementById('scheduler-contacts-list');
   const contactsMenu = document.getElementById('scheduler-contacts-menu');
   const contactsOptions = document.getElementById('scheduler-contacts-options');
-  const CONTACTS = { id: 'contacts', label: 'Call or text', short: 'Call or text', icon: '#i-phone', keeps: true, blocked: () => null,
-    run: (bar, slot) => openContactsFrom(bar, slot) };
-  const FIXED_SHORTCUTS = { contacts: CONTACTS };
   const { dial } = window.SchedulerPhone;
   /* The driver details letter for the customer, or null while no driver on
      the trip has confirmed: every vehicle under its name, "Coach 218", with
@@ -20796,7 +20766,11 @@
       },
       map: liveMapHeld,
       section: cardSection,
-      action: id => FIXED_SHORTCUTS[id] ?? SHORTCUT_ACTIONS.find(a => a.id === id),
+      action: id => SHORTCUT_ACTIONS.find(a => a.id === id),
+      files: trip => documentsOf(trip).map(d => {
+        const when = uploadedOn(d.created_at);
+        return { id: String(d.id), name: docTypeName(d), when: when ? `Uploaded ${when}` : '' };
+      }),
     };
   }
 
@@ -20823,10 +20797,33 @@
     if (refocus) barShortcuts.querySelector('.scheduler-card__toggle')?.focus();
   }
 
+  /* The screen's own presses. Back goes back in the history to where the
+     screen was opened from. A part's Edit opens the editor at its tab, once
+     unsaved work is settled, and a file opens in the document panel. */
+  function screenPress(btn) {
+    const bar = selectedBar();
+    if (!bar) return;
+    if (btn.dataset.screen === 'back') {
+      if (history.state?.schedulerTrip) history.back(); else clearSelection();
+      return;
+    }
+    if (btn.dataset.screen === 'menu') { openScreenMenu(bar, btn); return; }
+    if (btn.dataset.screenEdit) {
+      const ref = barRef(bar);
+      const tab = btn.dataset.screenEdit;
+      whenSafe(() => { openRef(ref); requestAnimationFrame(() => goToTripPart(tab)); });
+      return;
+    }
+    const trip = panelIndex.trips.get(bar.dataset.tripId);
+    const doc = trip ? documentsOf(trip).find(d => String(d.id) === btn.dataset.screenFile) : null;
+    if (doc) openDocument(doc, btn, trip);
+  }
+
   // An action acts on the bar it shows, and a disabled one does nothing.
   barShortcuts?.addEventListener('click', e => {
-    // The half sheet's handle, pressed rather than pulled, takes it up or down.
-    if (e.target.closest('.scheduler-sheet__grab')) { if (performance.now() - sheetPulledAt > 400) setSheet(!sheetFull); return; }
+    // The screen's own presses: Back, its ⋮, a part's Edit and a file.
+    const screen = e.target.closest('[data-screen], [data-screen-edit], [data-screen-file]');
+    if (screen) { screenPress(screen); return; }
     // The quick update's box takes its own clicks.
     if (e.target.closest('[data-quick]')) return;
     // Add opens the quick update's box, and Save adds what it holds, or with
@@ -20885,13 +20882,10 @@
     const bar = selectedBar();
     if (!bar) return;
     /* An action that leaves for a panel or a file puts the card away. One
-       that `keeps` it does not: Call or text, whose window opens over it and
-       hands focus back to its button on closing, Edit trip, whose editor
-       opens over the board, and the sheet's route and lists. The route
-       stands in the rest's place, so the sheet comes up for it. */
-    const shortcut = FIXED_SHORTCUTS[btn.dataset.shortcut] ?? SHORTCUT_ACTIONS.find(a => a.id === btn.dataset.shortcut);
+       that `keeps` it does not: the vehicle's and the driver's lists, which
+       open over it. */
+    const shortcut = SHORTCUT_ACTIONS.find(a => a.id === btn.dataset.shortcut);
     if (!shortcut?.keeps) putCardAway(bar);
-    if (shortcut?.id === 'route' && !cardSection.startsWith('route:')) sheetFull = true;
     shortcut?.run(bar, btn);
   });
 
@@ -23483,8 +23477,9 @@
         .then(() => openTripForm({ ...Object.fromEntries(['form', 'layout', 'trip', 'assignment', 'driver']
           .map(key => [key, asked.get(key)])), print: asked.get('print') === '1' }, opener ?? selectedBar()));
     } else {
+      // On a phone a link to the trip opens its screen, and the editor only at a tab.
       const tab = asked.get('tab');
-      goToTrip(asked.get('trip'), asked.get('date'), { leg })
+      goToTrip(asked.get('trip'), asked.get('date'), { leg, open: !!tab || floatingCard() })
         .then(() => { if (tab) requestAnimationFrame(() => goToTripPart(tab)); });
     }
   }
@@ -23790,8 +23785,8 @@
      always comes to rest on a day's edge. It reads touch events, which
      Safari keeps sending once it has started a pan of its own, where it
      cancels the pointer. A mouse or a trackpad, on a board as narrow,
-     scrolls the strip itself. A pull on the half sheet, which stands inside
-     the strip, is the sheet's, and a trip in hand is the drag's. */
+     scrolls the strip itself. A swipe on the trip's screen, which stands
+     inside the strip, is the screen's, and a trip in hand is the drag's. */
   const SWIPE_ON = 0.25;     // the part of a day a slow swipe moves the strip to go on to the next
   const SWIPE_FLICK = 0.3;   // px/ms: a flick this fast goes on whatever its length
   const SWIPE_START = 8;     // px before a swipe says which way it goes
@@ -23969,7 +23964,8 @@
       return;
     }
     // A link to one trip opens it once, and the address drops the request so a
-    // reload shows the week rather than reopening the trip.
+    // reload shows the week rather than reopening the trip; on a phone the
+    // trip's screen then gives the address its own, as it does any trip's.
     const asked = new URLSearchParams(location.search);
     if (asked.has('trip') || asked.has('draft')) placeTop = 0;
     if (asked.has('trip')) {

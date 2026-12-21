@@ -14,7 +14,7 @@
      state: their duty, as "Driving" or "Off duty", and apart from it the
      driving time left, the least of the drive, shift and cycle clocks, as
      "3h" or "45m", amber under RoadBar's LOW. Where they have a mark, its
-     few words stand for the duty, after its icon: "Medical 25d", "Not
+     few words stand for the duty, in the primary ink: "Medical 25d", "Not
      sent", "Medical expired", "In vehicle 133", "Wrong rules", and a red one
      shows no time, since then they cannot drive. A driver on no trip and
      on time off today has "Time off to Thu", the whole tile dimmed, and
@@ -24,9 +24,11 @@
      line under the name and the time at the name's line's end in the rail
      with its week shut, and with the week open, where the tile is one line
      level with its days, keeps the time alone, since the days show time off.
-   - The driver's most urgent mark, worn as the person's --dot twin, the
+   - The driver's most urgent mark, its few words on the status line with
+     the rail's week shut, where the tile has a line for them, and with it
+     open, where the tile is one line, worn as the person's --dot twin, the
      person moved left of a dot yellow for an amber mark and red for a red
-     one, as a bar's Updates and a bus's drawing wear it:
+     one, as a bar's Updates wears it:
        rules   Samsara keeping them to hours rules that are not a
                passenger carrier's, red
        papers  the licence or medical card running out within WARN_DAYS,
@@ -246,7 +248,9 @@
     const restWord = rest == null ? null : rest < RoadBar.REST
       ? `Rest to ${window.SchedulerLiveTrip.clock(Date.parse(live.rest_since) + RoadBar.REST)}` : 'Rested';
     const duty = live?.duty ? restWord ?? DUTY_WORD[live.wheel ? 'driving' : live.duty] ?? 'On duty' : null;
-    const key = JSON.stringify([name, driver.name, driver.priority, driver.employment_type, driver.language, state.tone, state.left, state.bare, state.free, state.mark?.kind, state.mark?.short, !!trip, away, duty, !!live, marks.map(m => [m.kind, m.tone, m.words, m.short])]);
+    // The rail's week open leaves the tile one line, with no room for a mark's words.
+    const oneLine = !!cell.closest?.('[data-week]');
+    const key = JSON.stringify([oneLine, name, driver.name, driver.priority, driver.employment_type, driver.language, state.tone, state.left, state.bare, state.free, state.mark?.kind, state.mark?.short, !!trip, away, duty, !!live, marks.map(m => [m.kind, m.tone, m.words, m.short])]);
     if (cell.dataset.head === key) return;
     cell.dataset.head = key;
     if (!cell.querySelector(':scope > .scheduler-avail__who')) build(cell);
@@ -256,15 +260,17 @@
     // A driver with no type saved is full-time, as the Drivers page's form has them.
     const full_time = !driver.employment_type || driver.employment_type === 'full-time';
     /* The mark, the worse of the one what Samsara says now earns and their
-       worst, the first on a tie, worn as the person's dot in its tone. */
+       worst, the first on a tie, spelled on the status line, and worn as the
+       person's dot in its tone only on one line, where its words have no room. */
     const rank = m => (!m ? 0 : m.tone === 'error' ? 2 : 1);
     const shown = rank(state.mark) >= rank(marks[0]) ? state.mark : marks[0];
     const kind = cell.querySelector('.scheduler-avail__kind');
-    kind.replaceChildren(shown ? svgUse(full_time ? '#r-user--filled--dot' : '#r-user--dot', '16', '0 0 32 32')
+    const dot = shown && oneLine;
+    kind.replaceChildren(dot ? svgUse(full_time ? '#r-user--filled--dot' : '#r-user--dot', '16', '0 0 32 32')
       : full_time ? svgUse('#i-user--filled', '16', '0 0 32 32') : svgUse('#i-user', '16', '0 0 16 16'));
-    if (shown) kind.dataset.tone = shown.tone; else delete kind.dataset.tone;
-    /* The status: the mark's few words, after its icon, as every alert on
-       a line with room says it, docs/board-layout.md's alert rule; time off
+    if (dot) kind.dataset.tone = shown.tone; else delete kind.dataset.tone;
+    /* The status: the mark's few words, as every alert on a line with
+       room says it, docs/board-layout.md's alert rule; time off
        on no trip; else their duty; else Logged out; nothing before Samsara
        answers, or for a driver it does not know. The time left is apart,
        app.css setting it at the name's line's end, and a red mark has none,

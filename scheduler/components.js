@@ -12,7 +12,7 @@
    compact board `data-board`. The theme is the account's, from the header, as on the board.
    A sample that plays once has a button to play it again, drawn afresh.
    A sample with a tip draws, under its bar, what a press on the bar opens,
-   by trip-tips.js or the phone's half sheet by trip-sheet.js, each handed
+   by trip-tips.js or the phone's trip screen by trip-sheet.js, each handed
    the sample in place of the board.
    The last section, Bus drawings, is the fleet's own: each active bus from
    the database as its tile on the board, rux's side view standing at its
@@ -210,13 +210,13 @@
     }));
   }
 
-  /* The bar menu's actions as the half sheet draws them, their words and
+  /* The bar menu's actions as the trip's screen draws them, their words and
      icons as data.js's menu has them; on this page a press does nothing.
      Move to vehicle says the office's word as it is when drawn. */
   const ACTIONS = Object.fromEntries([
-    ['itinerary', 'Upload itinerary', 'Itinerary', '#i-upload'], ['contacts', 'Call or text', 'Call or text', '#i-phone'],
-    ['route', 'Route', 'Route', '#r-route'], ['move', () => `Move to ${Vehicles.word(1)}`, () => Vehicles.word(1, { capital: true }), '#i-bus'],
-    ['driver', 'Change driver', 'Driver', '#i-user'], ['open', 'Open trip', 'Open', '#i-launch'],
+    ['itinerary', 'Upload itinerary', 'Itinerary', '#i-upload'],
+    ['move', () => `Move to ${Vehicles.word(1)}`, () => Vehicles.word(1, { capital: true }), '#i-bus'],
+    ['driver', 'Change driver', 'Driver', '#i-user'],
   ].map(([id, label, short, icon]) => [id, {
     id, get label() { return typeof label === 'function' ? label() : label; },
     get short() { return typeof short === 'function' ? short() : short; }, icon, blocked: () => null,
@@ -227,7 +227,8 @@
      as components-data.js wrote it, and the updates open as `tip.editor`
      says. No other trip stands near it, no photo is signed and no staff are
      read, so a seat clashes with nothing and a face is its initial; what
-     stands in the way is only a sample's own, such as a partner's paper. */
+     stands in the way is only a sample's own, such as a partner's paper. A
+     sample holds no files. */
   function tipBoard(sample, data) {
     return {
       driversById: data.driversById, busesById: data.busesById, statuses: data.statuses, partnersById: data.partnersById,
@@ -249,11 +250,12 @@
       map: {},
       section: sample.tip.section ?? '',
       action: id => ACTIONS[id],
+      files: () => [],
     };
   }
 
   /* The tip in the board's own frame, as data.js draws it: a tip in
-     Carbon's toggletip container, or the half sheet pulled up. */
+     Carbon's toggletip container, or the trip's screen. */
   function tipOf(sample, board, data) {
     const bar = board.querySelector('.scheduler-bar');
     const { trip } = drawnBars.get(bar).spec;
@@ -268,7 +270,6 @@
     const frame = el('div', 'scheduler-bar-shortcuts scheduler-components__tip');
     frame.toggleAttribute('data-card', true);
     frame.toggleAttribute('data-docked', true);
-    frame.dataset.sheet = 'full';
     frame.append(...Sheet.draw(trip, bar, said));
     return frame;
   }
@@ -479,6 +480,8 @@
     if (view.compact) page.dataset.board = 'compact'; else delete page.dataset.board;
     if (view.compact) document.documentElement.dataset.schedulerBoard = 'compact'; else delete document.documentElement.dataset.schedulerBoard;
     for (const board of root.querySelectorAll('.scheduler-components__board')) dress(board, view.compact);
+    // A bus tile spells its alert on the Mac's board and wears its dot on a phone's, so each is marked again.
+    for (const head of root.querySelectorAll('.scheduler-row-head[data-bus-id]')) BusHead.markHead(head);
   }
   motionSwitch?.addEventListener('rux:content-switcher-selected', e => {
     view.motion = e.detail?.option?.dataset.motion ?? view.motion;

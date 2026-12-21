@@ -3,7 +3,7 @@
    --------------------------------------------------------------------------
    The route tip, Alerts, Updates and Close-out, the driver card a rail
    tile opens, and the live card of a bus out on its trip, with its map. data.js draws the selected trip's with
-   them, the phone's half sheet in trip-sheet.js draws the route and the live
+   them, the phone's trip screen in trip-sheet.js draws the route and the live
    card with them, and components.html draws its samples with them, so none
    can differ.
 
@@ -38,7 +38,7 @@
    which the Live map draws beside its map with no bar. `updateFace(u, size, staff)`,
    `ageShort(at)`, `cardTitle(name, count, action)`, `postTripOf(trip)`,
    `postTripRows(post, cls, pressOf)`, `markSave(save, ready)` and `WARN_GO`
-   are the parts the half sheet's card and the Updates window share.
+   are the parts the trip screen's card and the Updates window share.
    Floating, a tip is Carbon's toggletip: `CONTAINER` is the container's
    classes and `surface(tip)` the popover that goes inside it.
 
@@ -241,7 +241,7 @@
      goes next both show, and otherwise from the yard out. Full route, with
      the count of stops, opens the editor's Route tab. A route one point
      longer shows whole rather than hide a point behind a link. The phone's
-     half sheet, with the room, asks for every point, `size` Infinity. A
+     trip screen, with the room, asks for every point, `size` Infinity. A
      place keeps to one line, cut short with an ellipsis, so the column of
      times reads straight down; its whole name is in the point's label. */
   const ROUTE_ROWS = 5;

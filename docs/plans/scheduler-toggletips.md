@@ -104,7 +104,7 @@ own label shows now.
   has them without a tab stop on each mark. This departs from Carbon, whose
   tooltip opens on focus as well as hover and sits on a trigger that takes
   focus; these marks take none.
-- **The phone's half sheet keeps its own card.** Only the floating tips
+- **The phone's trip screen keeps its own card.** Only the floating tips
   change.
 - **The new tips are drawn in `trip-tips.js`,** which the board and the
   components page's samples both draw from, so they are drawn once.

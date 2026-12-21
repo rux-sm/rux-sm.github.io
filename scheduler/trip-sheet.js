@@ -1,22 +1,26 @@
 /* ==========================================================================
-   Rux Scheduler — TRIP SHEET, the selected trip on a phone
+   Rux Scheduler — THE TRIP'S SCREEN, the selected trip on a phone
    --------------------------------------------------------------------------
-   The phone's half sheet and its card: the trip's head, what is happening
-   now, its bus and drivers and three large buttons, and pulled up, the rest
-   of what a call or a change needs, the live card of a bus out, the trip's
-   needs and updates, and Edit trip. data.js draws the selected trip's with
-   it and places it, and components.html draws its samples with it, so the
-   two cannot differ.
+   A tapped trip opens whole, pushed over the board under the header: Back,
+   the trip's number and its ⋮; then where it goes, its customer, its days
+   and passengers and its status; four large buttons, Call, Text, Itinerary
+   and Track; and its parts, Now, Crew, Route, People, Money, Files and
+   Updates. Crew's rows open the vehicle and driver lists, and Route's,
+   People's and Money's Edit open the editor at that tab, so the editor stays
+   the one form for a trip. data.js draws the selected trip's with it and
+   places it, and components.html draws its samples with it, so the two
+   cannot differ.
 
-   `draw(trip, bar, board)` hands back the sheet's parts in order. `board` is
-   what trip-tips.js reads, and two more:
-     section     the card's part open, `route:` showing the leg's route in
-                 the rest's place;
+   `draw(trip, bar, board)` hands back the screen's parts in order. `board`
+   is what trip-tips.js reads, and two more:
      action(id)  one of the bar menu's actions, `{ id, label, label_for,
                  short, icon, icon_for, blocked(bar) }`, which a press on its
-                 button runs.
+                 button runs;
+     files(trip) the trip's files, newest first, `{ id, name, when }`.
 
-   Every value from the database is written with textContent.
+   A press data.js answers carries `data-screen`, back or menu, an Edit
+   `data-screen-edit` with the editor's tab, and a file `data-screen-file`
+   with its id. Every value from the database is written with textContent.
    ========================================================================== */
 (() => {
   'use strict';
@@ -30,20 +34,15 @@
   const { updateFace, ageShort, cardTitle, postTripOf, postTripRows, markSave, WARN_GO } = Tips;
   const { format: showPhone, dial } = window.SchedulerPhone;
 
-  /* The sheet's three large buttons, by the bar menu's ids, as rux chose
-     them: Itinerary, Call or text, whose window calls and texts everyone on
-     the trip, and Route. Bus, Driver and Edit trip are the pulled-up rest's,
-     and Forms is on the toolbar and in the ☰ menu. */
-  const ROW = ['itinerary', 'contacts', 'route'];
-
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
     if (text != null) n.textContent = text;
     return n;
   };
-  const svgUse = (href, size, box) => {
+  const svgUse = (href, size, box, cls) => {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    if (cls) svg.setAttribute('class', cls);
     svg.setAttribute('width', size); svg.setAttribute('height', size);
     svg.setAttribute('viewBox', box); svg.setAttribute('fill', 'currentColor');
     svg.setAttribute('aria-hidden', 'true');
@@ -61,44 +60,36 @@
     ?? `${capital ? 'V' : 'v'}ehicle${Number(n) === 1 ? '' : 's'}`;
   // A vehicle by its number, as the board's heads write it; vehicles.js.
   const vehicleName = bus => window.SchedulerVehicles?.label(bus) ?? (String(bus?.number ?? '').trim() || vehicleWord(1, { capital: true }));
-  // A vehicle named in full, "Coach 218" or "Van 12"; vehicles.js.
-  const vehicleFull = bus => window.SchedulerVehicles?.name(bus) ?? `${vehicleWord(1, { capital: true })} ${bus?.number ?? ''}`.trim();
+  const usd = n => Number(n).toLocaleString(undefined, { style: 'currency', currency: 'USD' });
+  const DAY = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 
-  /* ── THE PHONE'S HALF SHEET ────────────────────────────────────────────────
-     As rux decided: over the foot of the view, the view still showing above
-     it with the trip marked in it, its handle, where the trip goes over its
-     customer and times, a band in its colour, what is happening now, its bus
-     and drivers, and three large buttons, Itinerary, Call or text and Route.
-     A tap on another trip moves it there. Its handle, a press or a pull,
-     takes it to the top for the rest, the view dimmed behind: the customer,
-     the contacts, the pickup, the bus and the driver, each a press that
-     changes it, the trip on the road, what it still needs and its updates,
-     and Edit trip; Route shows the leg's stops in the rest's place. A tap on
-     the dimmed view drops it back to half, a tap on the view closes it, and
-     so does a pull down past half. */
-
-  // A press of one of the sheet's actions, drawn as `kind`: a large button, a row or Edit trip.
+  // A press of one of the bar menu's actions, drawn as `kind`: a large button or a row.
   function sheetAction(id, bar, kind, words, board) {
     const action = board.action(id);
     const why = action.blocked(bar);
     const label = why ?? (action.label_for ? action.label_for(bar) : action.label);
-    const btn = el('button', kind === 'edit' ? 'rux--btn rux--btn--primary rux--layout--size-lg scheduler-sheet__edit'
-      : kind === 'row' ? 'scheduler-sheet__row scheduler-sheet__row--press' : 'scheduler-bar-shortcut');
+    const btn = el('button', kind === 'row' ? 'scheduler-sheet__row scheduler-sheet__row--press' : 'scheduler-bar-shortcut');
     btn.type = 'button';
     btn.dataset.shortcut = action.id;
     if (why) btn.setAttribute('aria-disabled', 'true');
-    if (kind === 'edit') { btn.textContent = why ?? 'Edit trip'; return btn; }
     if (kind === 'row') {
       btn.setAttribute('aria-label', `${label}: ${words.textContent}`);
       btn.append(words, svgUse('#i-chevron--right', '16', '0 0 16 16'));
       return btn;
     }
-    // Route is pressed while the route stands in the rest's place.
-    if (action.id === 'route') btn.setAttribute('aria-pressed', String(board.section.startsWith('route:')));
     btn.setAttribute('aria-label', label);
-    btn.append(svgUse(action.icon_for ? action.icon_for(bar) : action.icon, '16', '0 0 32 32'),
+    btn.append(svgUse(action.icon_for ? action.icon_for(bar) : action.icon, '20', '0 0 32 32'),
       el('span', 'scheduler-bar-shortcut__label', action.short));
     return btn;
+  }
+  // A large button that is a link, Call, Text or Track, or shown disabled with why not.
+  function sheetLink(words, icon, href, label) {
+    const a = el(href ? 'a' : 'span', 'scheduler-bar-shortcut');
+    if (href) a.href = href;
+    else a.setAttribute('aria-disabled', 'true');
+    a.setAttribute('aria-label', label);
+    a.append(svgUse(icon, '20', '0 0 32 32'), el('span', 'scheduler-bar-shortcut__label', words));
+    return a;
   }
   // The bar's route's times, out and back, the days named where they are not one.
   function sheetTimes(trip, bar) {
@@ -112,14 +103,8 @@
   /* WHAT IS HAPPENING NOW, a dot and a line: out on the road, on time or
      how many minutes late to its pickup, and the worst of what Samsara
      warns; otherwise when it leaves, that it is on the road by the clock,
-     or that it is back; and after either, the trip's first alert and how
-     many more. */
+     or that it is back. Its alerts are listed under it, said there once. */
   function sheetNow(trip, bar, board) {
-    const facts = board.facts(bar);
-    const alerts = alertsOf(trip, facts);
-    const problems = facts?.problems ?? [];
-    const first = problems[0] ?? alerts[0];
-    const more = Math.max(problems.length, alerts.length) - 1;
     const words = [];
     let tone = 'quiet';
     const road = bar.dataset.road ? board.road(bar) : null;
@@ -141,10 +126,6 @@
           : day === 1 ? 'Leaves tomorrow' : `Leaves in ${day} days`);
       } else if (now < back) words.push('On the road');
       else words.push(iso(new Date(back)) === iso(new Date()) ? 'Back at the yard' : 'Back');
-    }
-    if (first) {
-      words.push(more > 0 ? `${first.words} +${more}` : first.words);
-      if (tone === 'quiet' || tone === 'success') tone = problems.some(a => a.row === 'scheduler-card__error') ? 'error' : 'warning';
     }
     const line = el('div', `scheduler-sheet__now scheduler-sheet__now--${tone}`);
     line.append(el('span', 'scheduler-sheet__pip'), el('span', null, words.join(' · ')));
@@ -175,18 +156,6 @@
       return seat;
     });
   }
-  function sheetKit(trip, bar, board) {
-    const bus = bar.dataset.busId ? board.busesById.get(bar.dataset.busId) : null;
-    const covered = bar.dataset.partnerId;
-    const row = el('div', 'scheduler-sheet__kit');
-    const which = el('span', 'scheduler-sheet__bus');
-    which.append(svgUse((bus && window.SchedulerVehicles?.iconOf(bus.type)) || '#i-bus', '16', '0 0 32 32'),
-      bus ? vehicleFull(bus) : covered ? 'Partner' : `No ${vehicleWord(1)}`);
-    const crew = el('span', 'scheduler-sheet__crew');
-    crew.append(...sheetCrew(trip, bar, board));
-    row.append(which, crew);
-    return row;
-  }
   // A person and the number that dials them.
   function sheetPerson(c) {
     const who = el('span', 'scheduler-sheet__person');
@@ -198,61 +167,179 @@
     }
     return who;
   }
-  /* THE REST, under the handle once the sheet is pulled up: the facts a
-     call or a change needs, then the trip on the road, its needs and its
-     updates, as its card has them, and Edit trip. */
-  function sheetRest(trip, bar, board) {
-    const legKey = bar.dataset.legKey || bar.dataset.leg || 'outbound';
+  /* A part of the screen: its title, an Edit where the editor changes it,
+     and what it holds; a part with no name is titled by what it holds, as
+     Updates is by the card's own title, with its count and Add. */
+  function sheetPart(name, edit, ...children) {
+    const part = el('section', 'scheduler-sheet__part');
+    if (!name) { part.append(...children.filter(Boolean)); return part; }
+    const head = el('div', 'scheduler-sheet__part-head');
+    head.appendChild(el('h3', 'scheduler-sheet__part-title', name));
+    if (edit) {
+      const btn = el('button', 'rux--btn rux--btn--ghost rux--layout--size-md scheduler-sheet__part-edit', 'Edit');
+      btn.type = 'button';
+      btn.dataset.screenEdit = edit;
+      btn.setAttribute('aria-label', `Edit ${name.toLowerCase()}`);
+      head.appendChild(btn);
+    }
+    part.append(head, ...children.filter(Boolean));
+    return part;
+  }
+  // Facts, a name beside what it is, ruled as Carbon's structured list is.
+  function sheetFacts(rows) {
     const facts = el('dl', 'scheduler-sheet__facts');
-    const fact = (name, ...values) => {
+    for (const [name, ...values] of rows) {
+      if (!values.length || values.every(v => v == null || v === '')) continue;
       const dd = el('dd');
-      dd.append(...values);
+      dd.append(...values.filter(v => v != null && v !== ''));
       facts.append(el('dt', null, name), dd);
-    };
-    if (trip.customer) fact('Customer', trip.customer);
-    const people = [tripContact(trip, 0), ...dayContactsOf(trip, legKey)].filter(c => c?.name)
+    }
+    return facts.childElementCount ? facts : null;
+  }
+  // The customer's people on the bar's leg, each once, the booking contact first.
+  function sheetPeople(trip, bar) {
+    const legKey = bar.dataset.legKey || bar.dataset.leg || 'outbound';
+    return [tripContact(trip, 0), ...dayContactsOf(trip, legKey)].filter(c => c?.name)
       .filter((c, i, all) => all.findIndex(o => o.name === c.name && dial(o.phone || '') === dial(c.phone || '')) === i);
-    if (people.length) fact(people.length > 1 ? 'Contacts' : 'Contact', ...people.map(sheetPerson));
-    const { stops } = window.SchedulerWeek.stopsOfLeg(trip, legKey, bar.dataset.routeId || null);
-    const pickup = stops.find(st => st.type === 'pickup') ?? stops[0];
-    if (pickup) fact('Pickup', [pickup.spot ? hhmm(pickup.spot, true) : null, (pickup.name || pickup.address || '').trim()].filter(Boolean).join(' · '));
+  }
+  /* THE HEAD: where the trip goes at the heading size, its customer, its
+     days and passengers, the bar's times out and back, and its status in Carbon's tags, as the Trips list
+     colours them, with On the road while a vehicle of it is out. */
+  function sheetHead(trip, bar) {
+    const head = el('div', 'scheduler-sheet__head');
+    const days = window.SchedulerTripShape.daysOf(trip);
+    const when = !days ? 'No date' : days.first === days.last ? DAY.format(parseISO(days.first))
+      : `${DAY.format(parseISO(days.first))} – ${DAY.format(parseISO(days.last))}`;
+    const pax = Number(trip.passengers) > 0 ? `${trip.passengers} passengers` : null;
+    head.append(el('h2', 'scheduler-sheet__dest', trip.destination || 'No destination'),
+      ...(trip.customer ? [el('p', 'scheduler-sheet__customer', trip.customer)] : []),
+      el('p', 'scheduler-sheet__meta', [when, pax].filter(Boolean).join(' · ')),
+      ...(sheetTimes(trip, bar) ? [el('p', 'scheduler-sheet__meta', sheetTimes(trip, bar))] : []));
+    const money = window.SchedulerBilling.of(trip);
+    const tags = [
+      trip.confirmed ? ['Confirmed', 'rux--tag--blue'] : ['Quote', 'rux--tag--gray'],
+      bar.dataset.road ? ['On the road', 'rux--tag--green'] : null,
+      trip.invoiced ? ['Invoiced', 'rux--tag--teal'] : null,
+      money.price > 0 && money.remaining === 0 && money.paid > 0 ? ['Paid', 'rux--tag--green'] : null,
+    ].filter(Boolean);
+    const row = el('div', 'scheduler-sheet__tags');
+    for (const [label, colour] of tags) {
+      const tag = el('span', `rux--tag rux--layout--size-sm ${colour}`);
+      tag.appendChild(el('span', 'rux--tag__label', label));
+      row.appendChild(tag);
+    }
+    head.appendChild(row);
+    return head;
+  }
+  /* THE FOUR LARGE BUTTONS: Call and Text the customer's person for the
+     day, else the booking contact; Itinerary, which opens it or uploads
+     one; and Track, the Live map on the vehicle while it is out. */
+  function sheetActs(trip, bar, board) {
+    const acts = el('div', 'scheduler-sheet__acts');
+    const who = sheetPeople(trip, bar).find(c => c.phone && dial(c.phone));
+    const number = who ? dial(who.phone) : '';
+    const out = bar.dataset.road && bar.dataset.busId;
+    acts.append(
+      sheetLink('Call', '#i-phone', number ? `tel:${number}` : null, number ? `Call ${who.name}` : 'No number to call'),
+      sheetLink('Text', '#i-chat', number ? `sms:${number}` : null, number ? `Text ${who.name}` : 'No number to text'),
+      sheetAction('itinerary', bar, 'slot', null, board),
+      sheetLink('Track', '#i-location', out ? `live.html?bus=${encodeURIComponent(bar.dataset.busId)}` : null,
+        out ? 'Track on the Live map' : 'Not on the road'));
+    return acts;
+  }
+  /* CREW: the bar's vehicle and its seats, each row a press that opens its
+     list, as a phone cannot drag a bar; a vehicle a partner covers is the
+     partner's, its coach and its driver as the partner gave them, the
+     driver dialling, changed only on the Assign tab. */
+  function sheetCrewPart(trip, bar, board) {
     const bus = bar.dataset.busId ? board.busesById.get(bar.dataset.busId) : null;
     const assign = assignOf(trip, bar);
     const partner = partnerOf(assign, board);
-    /* A bus a partner covers is the partner's: its coach and its driver as
-       the partner gave them, the driver dialling, and its price. It moves
-       only on the Assign tab, where its partner is let go. */
+    const crewWords = el('span', 'scheduler-sheet__crew');
+    crewWords.append(...sheetCrew(trip, bar, board));
     if (partner) {
-      const crewWords = el('span', 'scheduler-sheet__crew');
-      crewWords.append(...sheetCrew(trip, bar, board));
-      fact('Partner', crewWords);
-      if (assign.partner_vehicle) fact(vehicleWord(1, { capital: true }), assign.partner_vehicle);
       const driver = window.SchedulerLegFacts.partnerDriverOf(assign, partner);
-      if (driver) fact('Driver', sheetPerson({ name: driver.name, phone: driver.phone }));
-      if (partner.phone) fact('Call', sheetPerson({ name: partner.name, phone: partner.phone }));
-    } else {
-      const busWords = el('span', null, bus ? [vehicleName(bus), bus.capacity ? `${bus.capacity} seats` : null].filter(Boolean).join(' · ') : `No ${vehicleWord(1)}`);
-      fact(vehicleWord(1, { capital: true }), sheetAction('move', bar, 'row', busWords, board));
-      const crewWords = el('span', 'scheduler-sheet__crew');
-      crewWords.append(...sheetCrew(trip, bar, board));
-      if (!crewWords.childElementCount) crewWords.append(window.SchedulerLegFacts.isSelfDrive(assign) ? 'Customer drives' : 'No driver seat');
-      fact('Driver', sheetAction('driver', bar, 'row', crewWords, board));
+      return sheetFacts([
+        ['Partner', crewWords],
+        [vehicleWord(1, { capital: true }), assign.partner_vehicle],
+        ['Driver', driver ? sheetPerson({ name: driver.name, phone: driver.phone }) : null],
+        ['Call', partner.phone ? sheetPerson({ name: partner.name, phone: partner.phone }) : null],
+      ]);
     }
-    return [facts, ...(bar.dataset.road ? [Tips.live(trip, bar, board)] : []), sheetCard(trip, bar, board), sheetAction('open', bar, 'edit', null, board)];
+    const busWords = el('span', null, bus ? [vehicleName(bus), bus.capacity ? `${bus.capacity} seats` : null].filter(Boolean).join(' · ') : `No ${vehicleWord(1)}`);
+    if (!crewWords.childElementCount) crewWords.append(window.SchedulerLegFacts.isSelfDrive(assign) ? 'Customer drives' : 'No driver seat');
+    return sheetFacts([
+      [vehicleWord(1, { capital: true }), sheetAction('move', bar, 'row', busWords, board)],
+      ['Driver', sheetAction('driver', bar, 'row', crewWords, board)],
+    ]);
   }
-  function drawSheet(trip, bar, board) {
-    // Its state is written where data.js places it, `placeBarOpen`.
-    const grab = el('button', 'scheduler-sheet__grab');
-    grab.type = 'button';
-    const head = el('div', 'scheduler-sheet__head');
-    head.append(el('span', 'scheduler-sheet__dest', trip.destination || 'No destination'),
-      el('span', 'scheduler-sheet__meta', [trip.customer, sheetTimes(trip, bar)].filter(Boolean).join(' · ')));
-    const band = el('div', `scheduler-sheet__band scheduler-bar--${hueFor(trip)}`);
-    const acts = el('div', 'scheduler-sheet__acts');
-    acts.append(...ROW.map(id => sheetAction(id, bar, 'slot', null, board)));
-    const rest = el('div', 'scheduler-sheet__rest');
-    rest.append(...(board.section.startsWith('route:') ? [Tips.route(trip, bar, board, Infinity)] : sheetRest(trip, bar, board)));
-    return [grab, head, band, sheetNow(trip, bar, board), sheetKit(trip, bar, board), acts, rest];
+  // MONEY: the price, what is paid and what is left, the PO and the invoice.
+  function sheetMoney(trip) {
+    const money = window.SchedulerBilling.of(trip);
+    return sheetFacts([
+      ['Price', money.price > 0 ? usd(money.price) : 'Not priced'],
+      ['Paid', money.paid > 0 ? usd(money.paid) : null],
+      ['Left to pay', money.price > 0 && money.paid > 0 && money.remaining > 0 ? usd(money.remaining) : null],
+      ['PO', money.poReceived ? [trip.po_ref, money.poAmount > 0 ? usd(money.poAmount) : null].filter(Boolean).join(' · ') || 'Received' : null],
+      ['Invoice', trip.invoice_number ? `#${trip.invoice_number}` : null],
+    ]);
+  }
+  // FILES, newest first, each a press that opens it in the document panel.
+  function sheetFiles(trip, board) {
+    const files = board.files?.(trip) ?? [];
+    if (!files.length) return el('p', 'scheduler-sheet__none', 'No files');
+    const list = el('ul', 'scheduler-sheet__files');
+    for (const f of files) {
+      const btn = el('button', 'scheduler-sheet__row scheduler-sheet__row--press scheduler-sheet__file');
+      btn.type = 'button';
+      btn.dataset.screenFile = f.id;
+      const words = el('span', 'scheduler-sheet__file-words');
+      words.append(el('span', null, f.name), ...(f.when ? [el('span', 'scheduler-sheet__when', f.when)] : []));
+      btn.append(words, svgUse('#i-chevron--right', '16', '0 0 16 16'));
+      const li = el('li');
+      li.appendChild(btn);
+      list.appendChild(li);
+    }
+    return list;
+  }
+  function drawScreen(trip, bar, board) {
+    const top = el('div', 'scheduler-sheet__bar');
+    const back = el('button', 'scheduler-sheet__back');
+    back.type = 'button';
+    back.dataset.screen = 'back';
+    back.append(svgUse('#i-chevron--left', '20', '0 0 16 16'), 'Back');
+    const more = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-md scheduler-sheet__more');
+    more.type = 'button';
+    more.dataset.screen = 'menu';
+    more.setAttribute('aria-label', 'Trip actions');
+    more.setAttribute('aria-haspopup', 'true');
+    more.setAttribute('aria-expanded', 'false');
+    more.appendChild(svgUse('#i-overflow-menu--vertical', '16', '0 0 32 32', 'rux--btn__icon'));
+    top.append(back, el('span', 'scheduler-sheet__title', trip.trip_ref ? `Trip ${trip.trip_ref}` : 'Trip'), more);
+
+    const body = el('div', 'scheduler-sheet__body');
+    const needs = sheetCard(trip, bar, board, { updates: false });
+    const people = sheetPeople(trip, bar);
+    const { stops } = window.SchedulerWeek.stopsOfLeg(trip, bar.dataset.legKey || bar.dataset.leg || 'outbound', bar.dataset.routeId || null);
+    const pickup = stops.find(st => st.type === 'pickup') ?? stops[0];
+    body.append(
+      el('div', `scheduler-sheet__band scheduler-bar--${hueFor(trip)}`),
+      sheetHead(trip, bar),
+      sheetActs(trip, bar, board),
+      sheetPart('Now', null, sheetNow(trip, bar, board),
+        ...(bar.dataset.road ? [Tips.live(trip, bar, board)] : []),
+        ...(needs.childElementCount ? [needs] : [])),
+      sheetPart('Crew', null, sheetCrewPart(trip, bar, board)),
+      sheetPart('Route', 'route', Tips.route(trip, bar, board, Infinity)),
+      sheetPart('People', 'details', sheetFacts([
+        ['Customer', trip.customer],
+        ['Pickup', pickup ? [pickup.spot ? hhmm(pickup.spot, true) : null, (pickup.name || pickup.address || '').trim()].filter(Boolean).join(' · ') : null],
+        [people.length > 1 ? 'Contacts' : 'Contact', ...people.map(sheetPerson)],
+      ])),
+      sheetPart('Money', 'billing', sheetMoney(trip)),
+      sheetPart('Files', null, sheetFiles(trip, board)),
+      sheetPart(null, null, sheetCard(trip, bar, board, { needs: false })));
+    return [top, body];
   }
 
   /* A part's own button, at its title's end: the updates' Add. A word in
@@ -268,10 +355,10 @@
     return btn;
   }
 
-  /* THE HALF SHEET'S CARD: the trip's needs and updates as bands of the
-     sheet's pulled-up rest. The floating board draws each as a tip instead,
-     trip-tips.js's `card`. */
-  function sheetCard(trip, bar, board) {
+  /* THE SCREEN'S CARD: the trip's needs, under Now, or its updates, under
+     Updates. The floating board draws each as a tip instead, trip-tips.js's
+     `card`. */
+  function sheetCard(trip, bar, board, { needs: withNeeds = true, updates: withUpdates = true } = {}) {
     const card = el('div', 'scheduler-card');
     card.dataset.tripId = trip.id;
     const row = (cls, tag = 'div') => el(tag, `scheduler-card__row ${cls}`);
@@ -302,7 +389,7 @@
        off the warning circle. A trip with needs only is headed Other needs. Each row
        says where a press on it goes. */
     const needsLists = new Map();
-    if (alerts.length) {
+    if (alerts.length && withNeeds) {
       const list = el('div', 'scheduler-card__needs-list');
       const needs = part('scheduler-card__needs');
       const [name, count] = problems.length ? ['Alerts', problems.length] : ['Other needs', other.length];
@@ -311,7 +398,7 @@
       for (const item of alerts) needsLists.set(item, list);
     }
     let reminded = false;
-    for (const a of alerts) {
+    for (const a of withNeeds ? alerts : []) {
       const band = goes(row(a.row), a.go, a.words);
       if (a.spot) band.dataset.spot = a.spot;
       const need = other.includes(a);
@@ -335,6 +422,7 @@
        second press closes; Add is its own button. Two updates that fit their
        lines have nothing more to show, which fitUpdates works out once they
        are drawn. With none, No updates and Add. */
+    if (!withUpdates) return card;
     const all = updatesOf(trip);
     const { opened, editing, quick } = board.editor(trip);
     const open = all.length > 0 && opened;
@@ -455,5 +543,5 @@
     return card;
   }
 
-  window.SchedulerTripSheet = { draw: drawSheet };
+  window.SchedulerTripSheet = { draw: drawScreen };
 })();

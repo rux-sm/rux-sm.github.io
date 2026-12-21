@@ -85,10 +85,10 @@ out of it.
 - **The trip's ⋮ holds the bar menu's actions a phone needs:** Copy tracking
   link, Copy trip, Show in Week, which opens Buses at the trip's week with
   its bar marked, Send to chat, History and Cancel trip.
-- **A trip is changed by its parts:** Crew's Change opens the ranked bus and
-  driver lists the half sheet's Bus and Driver rows open, and Route's,
-  People's and Money's Edit open the trip editor at that tab, so the editor
-  stays the one form for a trip.
+- **A trip is changed by its parts:** Crew's Vehicle and Driver rows open
+  the ranked bus and driver lists, and Route's, People's and Money's Edit
+  open the trip editor at that tab, so the editor stays the one form for a
+  trip.
 - **A trip moves to another bus by Crew's Change alone, with no drag on a
   phone,** because a hold and drag on a 41px bar is easy to start by
   accident and hard to aim.
@@ -152,16 +152,13 @@ None open.
 
 ## Tasks
 
-- [ ] The trip screen from `trip-sheet.js`, pushed over the board in place of
-      the half sheet, with its ⋮, Crew's Change and each part's Edit opening
-      the editor at its tab.
 - [ ] The bus screen in place of the bus's sheet, and the driver and
       customer screens, opened from a trip, a bus and their lists.
 - [ ] Today at phone width, with On the road and the counts, once
       `docs/plans/scheduler-today.md` is answered and its page built; no
       task before this one waits on it.
 - [ ] Week's Trips and Buses on `index.html` in place of the two-day board,
-      taking out its phone rules.
+      taking out its phone rules, and Show in Week on the trip screen's ⋮.
 - [ ] `to-do.html`: the To do list, the Waiting list and the follow-ups under
       one count.
 - [ ] Map: the Live map with its list as a sheet.

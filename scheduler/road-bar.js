@@ -432,7 +432,7 @@
     // Every seat, the head's and each relief's standing on their own day.
     const crew = [...bar.querySelectorAll(':scope > .scheduler-bar__drivers > .scheduler-bar__crew > .scheduler-crew')];
     /* What the board knows of the bus, `data-road`, which data.js reads for
-       the phone's half sheet, which it redraws when this changes. */
+       the phone's trip screen, which it redraws when this changes. */
     const own = id => bus?.drivers.find(d => d.driver_id && d.driver_id === id) ?? live.driverOf?.(id) ?? null;
     /* A relief at start drives from the yard to the stop they hand the bus
        over at, so once the bus reaches it their part is done, the outline

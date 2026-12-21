@@ -38,7 +38,7 @@
    `crewEl(c, stage)` is one crew member as the drivers row draws
    them, `partnerEl(assign, partner, stage)` the partner covering a bus in
    their place, `crewGlyph(c, stage)` the glyph before their name and
-   `roleWord(role)` the seat's role over it, which the phone's half sheet
+   `roleWord(role)` the seat's role over it, which the phone's trip screen
    marks its seats with too, `partnerMark(assign,
    stage)` a partner's state after its name, `stageOf(trip, leg)` where
    the trip has got to for those glyphs, `hasLeft(leg)` whether
@@ -340,7 +340,7 @@
      says how urgent an empty seat is; the seat's role is in its name and
      the crew tip. */
   const EMPTY_SEAT = { href: '#i-add', box: '0 0 32 32', indicator: null, badge: 'outline' };
-  // A seat's role in a word, one for either end of a relief, as the phone's half sheet labels it.
+  // A seat's role in a word, one for either end of a relief, as the phone's trip screen labels it.
   const ROLE_WORDS = { driver: 'Driver', 'co-driver': 'Co-driver', 'relief-start': 'Relief', 'relief-end': 'Relief', partner: 'Partner' };
   const roleWord = role => ROLE_WORDS[role] ?? 'Driver';
   const STAGES = { out: { words: 'On the trip' }, back: { words: 'Trip finished' } };
@@ -352,7 +352,7 @@
   };
   /* A seat's glyph before its name, or null where it has none: every
      answer, which is an icon after the name, and any seat once the bus has
-     left. `crewEl` draws it, and the phone's half sheet its seats. */
+     left. `crewEl` draws it, and the phone's trip screen its seats. */
   function crewGlyph(c, stage) {
     if (c.needed) return stage && isRelief(c) ? null : EMPTY_SEAT;
     return stage || !c.status.seat ? null : { ...c.status.seat, box: '0 0 32 32', indicator: null };

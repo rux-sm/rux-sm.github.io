@@ -164,8 +164,7 @@
   /* A BAR'S LINES AND ITS OWN SPACE: every line Carbon's 18px compact
      line, the crew's too, so a mark on one line has its whole 18px press
      clear of the next, with 8px inside the bar on every side: four lines
-     make an 88px bar. The phone's half sheet sets a seat's label on a 1px
-     rule. */
+     make an 88px bar. */
   --scheduler-crew-rule: 1px;
   --scheduler-bar-lines-h: calc(var(--scheduler-bar-rows) * var(--scheduler-row-h));
   --scheduler-bar-h: calc(var(--scheduler-bar-lines-h) + 2 * var(--rux-spacing-03));
@@ -978,14 +977,14 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    ON THE MAC'S BOARD THE BUS COLUMN HOLDS THE BUS'S TILE, 144px, a 128px card
    8px clear of the panel's side and on the column's edge, so it stands 8px
    from the first day's bars as a bar does from the next, its parts on the
-   bar's lines 8px inside it: the number with its alert's dot, and the speed
-   or state at that line's end; where the bus is; and at the foot the fuel's
+   bar's lines 8px inside it: the number, and the speed or state at that
+   line's end; where the bus is; its worst alert in a few words; and at the foot the fuel's
    percent, with the bus's sleeper and wheelchair lift at that line's end.
    `scheduler/docs/board-layout.md` has the measures; its type and seats
    are the tip's. A phone's board keeps the narrow column above, so the
    parts only the tile shows are drawn here alone. */
 .scheduler-row-head :is(.scheduler-row-head__lamp, .scheduler-row-head__unsafe, .scheduler-row-head__def, .scheduler-row-head__late, .scheduler-row-head__state) { display: none; }
-.scheduler-row-head :is(.scheduler-row-head__fuel-icon, .scheduler-row-head__no-signal, .scheduler-row-head__equipment) { display: none; }
+.scheduler-row-head :is(.scheduler-row-head__fuel-icon, .scheduler-row-head__no-signal, .scheduler-row-head__equipment, .scheduler-row-head__alert) { display: none; }
 /* The tile, with no rule beside it: the tiles are the column's edge, and the
    board comes to rest on a day, so no trip stands cut by it. */
 .scheduler-page:not([data-board="compact"]) :is(.scheduler-week--scroll, .scheduler-band) { --scheduler-head-min: var(--scheduler-tile-head); }
@@ -1061,7 +1060,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   --scheduler-head-quiet-ink: var(--scheduler-on-road-ink);
   --scheduler-head-moving: var(--scheduler-on-road-ink);
 }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-on-trip] :is(.scheduler-row-head__num, .scheduler-row-head__body, .scheduler-row-head__place, .scheduler-row-head__equipment) {
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-on-trip] :is(.scheduler-row-head__num, .scheduler-row-head__body, .scheduler-row-head__place, .scheduler-row-head__equipment, .scheduler-row-head__alert) {
   --rux-text-primary: var(--scheduler-on-road-ink);
   --rux-text-secondary: var(--scheduler-on-road-ink);
   --rux-icon-primary: var(--scheduler-on-road-ink);
@@ -1129,9 +1128,9 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   line-height: var(--scheduler-row-h);
   letter-spacing: var(--rux-heading-compact-01-letter-spacing);
 }
-/* WHILE THE BUS HAS A MARK ITS DRAWING WEARS THE ALERT'S DOT, bus-head.js's
-   --dot twin, in the status colour as a bar's Updates dot is: red where a
-   mark is red, else yellow. */
+/* ON A PHONE'S COLUMN, WHICH HAS NO LINE FOR AN ALERT, THE DRAWING WEARS
+   THE ALERT'S DOT, bus-head.js's --dot twin, in the status colour as a
+   bar's Updates dot is: red where a mark is red, else yellow. */
 .scheduler-row-head__num > svg[data-tone="error"] { --rux-icon-inner: var(--rux-status-red); }
 .scheduler-row-head__num > svg[data-tone="warning"] { --rux-icon-inner: var(--rux-status-yellow); }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__kit {
@@ -1197,6 +1196,32 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head > .scheduler-row-head__place[data-yard] { color: var(--rux-text-helper); }
 .scheduler-row-head__place-name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+/* THE ALERT LINE, the third, under the place and starting where it does:
+   the worst mark's few words in the primary ink, a step over the place's
+   grey, so the alert reads first on a tile that has one, and a count of
+   the rest after them in the secondary grey, `+1`, every one in full in the
+   tip. It takes no colour, the words saying what is wrong, as a driver
+   tile's second line does, and the dot is the phone's alone, where there
+   is no line for it. A tile with no mark leaves the line empty. */
+.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head > .scheduler-row-head__alert {
+  display: flex;
+  align-items: center;
+  gap: var(--rux-spacing-02);
+  grid-row: 3;
+  grid-column: 1;
+  justify-self: stretch;
+  min-inline-size: 0;
+  padding-inline-start: calc(16px + var(--rux-spacing-02));
+  white-space: nowrap;
+  color: var(--rux-text-primary);
+  font-size: var(--rux-label-01-font-size);
+  font-weight: var(--rux-label-01-font-weight);
+  line-height: var(--scheduler-row-h);
+  letter-spacing: var(--rux-label-01-letter-spacing);
+  pointer-events: none;
+}
+.scheduler-row-head__alert-words { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+.scheduler-row-head__alert-more { flex: none; color: var(--rux-text-secondary); }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head[data-signal-lost] .scheduler-row-head__speed { display: none; }
 /* "No signal" on one line, the age the tip's. */
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__no-signal { display: block; white-space: nowrap; }
@@ -2090,7 +2115,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   .scheduler-bar__open-ring rect { animation: none; }
 }
 
-/* The selected trip's card on a phone, the half sheet below; on a wider
+/* The selected trip on a phone, its screen below; on a wider
    board it is the trip's tip, trip-tips.js's `CONTAINER`, and takes none of
    these rules. Its display rule beats the browser's own `[hidden]`. */
 .scheduler-bar-shortcuts[hidden] { display: none; }
@@ -2222,8 +2247,8 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 .scheduler-tip__acts > [data-edit-act="ask-delete"] { margin-inline-end: auto; }
 .scheduler-tip__ask { margin-inline-end: auto; white-space: nowrap; }
 .scheduler-tip__acts > .rux--btn { flex: none; inline-size: auto; min-inline-size: 0; max-inline-size: none; padding-inline: var(--rux-spacing-05); }
-/* THE CARD on the phone's sheet: the selected trip's warnings, who is
-   driving it and its updates, its ink the surface's own. */
+/* THE CARD on the trip's screen: the selected trip's warnings and its
+   updates, its ink the surface's own. */
 .scheduler-bar-shortcuts[data-card][data-docked] {
   inline-size: auto;
   --card-ink: var(--rux-text-primary);
@@ -2798,9 +2823,8 @@ abbr.scheduler-row-head__num { text-decoration: none; }
 /* A SEAT is its state and then its name, as every seat wears the same
    marks: the state, bar.js's answer or road-bar.js's duty, leads the line;
    a mark, a seat's plus to fill or a driver in another bus, stands after it
-   and before the name. On the phone's half sheet a seat's role is a 10px
-   label set on the sheet's rule over the name's start, quiet as the bar's
-   other small words are. */
+   and before the name. A seat's role is a 10px label set on the bar's rule
+   over the name's start, quiet as the bar's other small words are. */
 .scheduler-crew {
   position: relative;
   display: grid;
@@ -4513,8 +4537,12 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 /* EVERY STATUS IS THE ONE HELPER GREY, Carbon's for the 12px line under a
    label, a step under the names, the lighter card saying the job and the
    words what the driver is doing, so colour means look here: the time
-   amber when low, and the person's dot for a mark, in the status colour as
-   a bar's Updates dot is, red for a red mark and yellow for an amber one. */
+   amber when low. A mark's words stand in the primary ink, as a bus
+   tile's alert line does, so an alert reads first; on one line, where
+   they have no room, the person wears the mark's dot instead, in the
+   status colour as a bar's Updates dot is, red for a red mark and yellow
+   for an amber one. */
+.scheduler-avail__status[data-duty="alert"] { color: var(--rux-text-primary); }
 .scheduler-avail__kind[data-tone="error"] > svg { --rux-icon-inner: var(--rux-status-red); }
 .scheduler-avail__kind[data-tone="warning"] > svg { --rux-icon-inner: var(--rux-status-yellow); }
 
@@ -5046,148 +5074,133 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   .scheduler-contact { flex-wrap: nowrap; }
 }
 
-/* ── The phone's half sheet ─────────────────────────────────────────────────
-   trip-sheet.js's: on a compact board the selected trip's card is a
-   sheet across the foot of the screen, as rux decided, half up with the view
-   above it, and pulled up for the rest, the view dimmed behind. It stays
-   where data.js put it in the track, fixed to the window from there: no
-   ancestor of the track makes a containing block, and staying put keeps the
-   board's own tokens inherited. 997 is under the roster overlay's 998 and the
-   trip panel's 999, so an open trip and an open roster are both in front of
-   it, and over its dim's 996.
+/* ── The trip's screen ──────────────────────────────────────────────────────
+   trip-sheet.js's: on a compact board a tapped trip opens whole, over the
+   board under the header, with Back, its number and its ⋮ across its top
+   and the rest scrolling under them. It stays where data.js put it in the
+   track, fixed to the window from there: no ancestor of the track makes a
+   containing block, and staying put keeps the board's own tokens inherited.
+   997 is under the roster overlay's 998 and the trip panel's 999, so the
+   editor an Edit opens and an open roster are both in front of it.
 
-   It is the full height under the header and is moved by its transform
-   alone, which the compositor draws: half up shows it down to its three
-   buttons, `--scheduler-sheet-peek`, which data.js measures, and the home
-   bar's inset under them. It moves on Carbon's productive curves, 240ms,
-   moderate-02, for an expansion: up from the foot and between half and full
-   on the standard one, and away on the exit one, while it is still shown. A
-   pull moves it with the finger, `data-pulling`, with no transition until
-   it is let go. */
+   It comes in from the end edge as a page pushed over the last, on
+   Carbon's productive curves at moderate-02, 240ms: the entrance curve in
+   and the exit one out. */
 .scheduler-bar-shortcuts[data-docked] {
   position: fixed;
-  inset: auto 0 0 0;
+  inset: var(--frame-header, 3rem) 0 0 0;
   z-index: 997;
   display: flex;
   flex-flow: column nowrap;
-  block-size: calc(100dvh - var(--frame-header, 3rem));
   box-sizing: border-box;
-  padding: 0 0 var(--scheduler-safe-bottom, 0px);
+  padding: 0;
   background: var(--rux-layer-01);
-  border-block-start: 1px solid var(--rux-border-subtle-01);
+  border: 0;
   border-radius: 0;
-  box-shadow: 0 -2px 6px var(--rux-shadow);
-  transform: translateY(calc(100% - var(--scheduler-sheet-peek, 50dvh) - var(--scheduler-safe-bottom, 0px)));
-  transition: transform 240ms cubic-bezier(0.2, 0, 0.38, 0.9), display 240ms allow-discrete;
+  box-shadow: none;
+  transform: none;
+  transition: transform 240ms cubic-bezier(0, 0, 0.38, 0.9), display 240ms allow-discrete;
 }
-.scheduler-bar-shortcuts[data-docked][data-sheet="full"] { transform: none; }
-.scheduler-bar-shortcuts[data-docked][data-pulling] { transition: none; }
 @starting-style {
-  .scheduler-bar-shortcuts[data-docked] { transform: translateY(100%); }
+  .scheduler-bar-shortcuts[data-docked] { transform: translateX(100%); }
 }
 .scheduler-bar-shortcuts[data-docked][hidden] {
   display: none;
-  transform: translateY(100%);
+  transform: translateX(100%);
   transition-timing-function: cubic-bezier(0.2, 0, 1, 0.9);
 }
 @media (prefers-reduced-motion: reduce) {
   .scheduler-bar-shortcuts[data-docked] { transition: none; }
 }
-/* The view dimmed behind the sheet pulled up, Carbon's overlay, in and out
-   over the sheet's own 240ms; a press on it drops the sheet back to half. */
-.scheduler-sheet-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 996;
-  background: var(--rux-overlay);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 240ms cubic-bezier(0.2, 0, 0.38, 0.9);
-}
-.scheduler-sheet-scrim[data-on] { opacity: 1; pointer-events: auto; }
-:root:not([data-scheduler-board="compact"]) .scheduler-sheet-scrim { display: none; }
-@media (prefers-reduced-motion: reduce) {
-  .scheduler-sheet-scrim { transition: none; }
-}
-/* ITS HANDLE, a 36px bar on a 24px strip the width of the sheet, a press
-   or a pull; the head under it pulls too. Neither scrolls the page. */
-.scheduler-sheet__grab {
+/* ITS TOP: Back at the start, the trip's number in the middle and its ⋮ at
+   the end, 48px tall over a rule, Back the link colour as the other
+   pages' Back is. The screen is on Layer 01, so its large buttons and its
+   cards on Layer 02 stand out from it in every theme. */
+.scheduler-sheet__bar {
   flex: none;
   display: grid;
-  place-items: center;
-  block-size: var(--rux-spacing-07);
-  padding: 0;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  min-block-size: var(--rux-layout-size-height-lg, 3rem);
+  padding-inline: var(--rux-spacing-03);
+  border-block-end: 1px solid var(--rux-border-subtle-01);
+}
+.scheduler-sheet__back {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rux-spacing-02);
+  min-block-size: var(--rux-layout-size-height-lg, 3rem);
+  padding: 0 var(--rux-spacing-03) 0 0;
   border: 0;
   background: none;
-  cursor: grab;
-  touch-action: none;
+  color: var(--rux-link-primary);
+  font-size: var(--rux-body-02-font-size);
+  line-height: var(--rux-body-02-line-height);
+  letter-spacing: var(--rux-body-02-letter-spacing);
+  cursor: pointer;
 }
-.scheduler-sheet__grab::before {
-  content: "";
-  inline-size: 36px;
-  block-size: 4px;
-  border-radius: var(--scheduler-meter-radius, 0);
-  background: var(--rux-border-strong-01);
-}
-.scheduler-sheet__grab:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
-/* Where the trip goes at the heading size, over its customer and times. */
-.scheduler-sheet__head {
-  flex: none;
-  display: grid;
-  gap: var(--rux-spacing-01);
-  padding: 0 var(--rux-spacing-05) var(--rux-spacing-03);
-  touch-action: none;
-}
-.scheduler-sheet__dest {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.scheduler-sheet__back:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
+.scheduler-sheet__title {
+  font-size: var(--rux-heading-compact-02-font-size);
+  font-weight: var(--rux-heading-compact-02-font-weight);
+  line-height: var(--rux-heading-compact-02-line-height);
+  letter-spacing: var(--rux-heading-compact-02-letter-spacing);
   white-space: nowrap;
-  font-size: var(--rux-heading-03-font-size);
-  font-weight: var(--rux-heading-03-font-weight);
-  line-height: var(--rux-heading-03-line-height);
-  letter-spacing: var(--rux-heading-03-letter-spacing);
+}
+.scheduler-sheet__more { justify-self: end; }
+/* ITS BODY scrolls under the top, down past the home bar's inset. */
+.scheduler-sheet__body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block-end: calc(var(--rux-spacing-07) + var(--scheduler-safe-bottom, 0px));
+}
+/* A band in the trip's colour, its bar's colour class giving the fill. */
+.scheduler-sheet__band { block-size: 4px; background: var(--scheduler-bg); }
+/* Where the trip goes at the heading size, over its customer, its days and
+   times, and its status tags. */
+.scheduler-sheet__head {
+  display: grid;
+  gap: var(--rux-spacing-02);
+  padding: var(--rux-spacing-05) var(--rux-spacing-05) var(--rux-spacing-04);
+}
+.scheduler-sheet__head > :is(h2, p) { margin: 0; }
+.scheduler-sheet__dest {
+  overflow-wrap: anywhere;
+  font-size: var(--rux-heading-04-font-size);
+  font-weight: var(--rux-heading-04-font-weight);
+  line-height: var(--rux-heading-04-line-height);
+  letter-spacing: var(--rux-heading-04-letter-spacing);
+}
+.scheduler-sheet__customer {
+  font-size: var(--rux-body-02-font-size);
+  line-height: var(--rux-body-02-line-height);
+  letter-spacing: var(--rux-body-02-letter-spacing);
 }
 .scheduler-sheet__meta,
 .scheduler-sheet__now,
-.scheduler-sheet__kit,
-.scheduler-sheet__facts {
+.scheduler-sheet__facts,
+.scheduler-sheet__none {
   font-size: var(--rux-body-compact-01-font-size);
   line-height: var(--rux-body-compact-01-line-height);
   letter-spacing: var(--rux-body-compact-01-letter-spacing);
 }
-.scheduler-sheet__meta { color: var(--rux-text-secondary); }
-/* A band in the trip's colour, its bar's colour class giving the fill. */
-.scheduler-sheet__band { flex: none; block-size: 4px; margin: 0 var(--rux-spacing-05) var(--rux-spacing-03); background: var(--scheduler-bg); }
-/* What is happening now: a dot in the success colour on time, the
-   warning's or the error's for what needs the office, and the secondary
-   icon's otherwise. */
-.scheduler-sheet__now,
-.scheduler-sheet__kit {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: var(--rux-spacing-03);
-  padding: var(--rux-spacing-03) var(--rux-spacing-05);
-}
-.scheduler-sheet__pip { flex: none; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--rux-icon-secondary); }
-.scheduler-sheet__now--success > .scheduler-sheet__pip { background: var(--rux-support-success); }
-.scheduler-sheet__now--warning > .scheduler-sheet__pip { background: var(--rux-support-warning); }
-.scheduler-sheet__now--error > .scheduler-sheet__pip { background: var(--rux-support-error); }
-.scheduler-sheet__bus { display: inline-flex; flex: none; align-items: center; gap: var(--rux-spacing-02); }
-/* A seat on the sheet is its role over its mark and name, as on the bar. */
-.scheduler-sheet__seat { display: inline-grid; flex: none; grid-template-columns: auto auto; align-items: center; column-gap: var(--rux-spacing-02); }
-.scheduler-sheet__crew { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-02) var(--rux-spacing-04); min-inline-size: 0; }
-.scheduler-sheet__kit > .scheduler-sheet__crew { margin-inline-start: auto; justify-content: flex-end; color: var(--rux-text-secondary); }
-/* THE THREE LARGE BUTTONS, Itinerary, Call or text and Route, a third of
+.scheduler-sheet__meta,
+.scheduler-sheet__none { color: var(--rux-text-secondary); }
+.scheduler-sheet__none { margin: 0; padding-block: var(--rux-spacing-04); }
+.scheduler-sheet__tags { display: flex; flex-wrap: wrap; gap: var(--rux-spacing-02); margin-block-start: var(--rux-spacing-02); }
+.scheduler-sheet__tags > .rux--tag { margin: 0; }
+/* THE FOUR LARGE BUTTONS, Call, Text, Itinerary and Track, a quarter of
    the width each and 64px tall, the size a thumb finds without looking: a
    20px icon over its 14px word, on the raised layer and 1px apart, as
    Carbon's button set is, a phone having no hover to name them. */
 .scheduler-sheet__acts {
-  flex: none;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1px;
-  margin: var(--rux-spacing-02) var(--rux-spacing-05) 0;
+  margin: 0 var(--rux-spacing-05);
 }
 .scheduler-sheet__acts > .scheduler-bar-shortcut {
   flex-direction: column;
@@ -5198,9 +5211,9 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   padding-block: var(--rux-spacing-03);
   background: var(--rux-layer-02);
   color: var(--rux-icon-primary);
+  text-decoration: none;
 }
 .scheduler-sheet__acts > .scheduler-bar-shortcut:hover { background: var(--rux-layer-hover-02); }
-.scheduler-sheet__acts > .scheduler-bar-shortcut[aria-pressed="true"] { background: var(--rux-layer-selected-02); }
 .scheduler-sheet__acts > .scheduler-bar-shortcut[aria-disabled="true"] { color: var(--rux-icon-disabled); }
 .scheduler-bar-shortcut__label {
   max-inline-size: 100%;
@@ -5213,41 +5226,84 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   letter-spacing: var(--rux-body-compact-01-letter-spacing);
 }
 .scheduler-bar-shortcut[aria-disabled="true"] > .scheduler-bar-shortcut__label { color: var(--rux-text-disabled); }
-/* THE REST, under the buttons, scrolls inside the sheet once it is pulled
-   up, and is out of sight at half, the home bar's inset under the buttons
-   showing the sheet's own surface. */
-.scheduler-sheet__rest {
-  flex: 1 1 auto;
-  min-block-size: 0;
-  overflow-y: auto;
-  overscroll-behavior: none;
-  padding: var(--rux-spacing-05) 0;
+/* ITS PARTS, Now, Crew, Route, People, Money, Files and Updates, each its
+   title over what it holds, a part the editor changes with an Edit at the
+   title's end, ruled from the one above. */
+.scheduler-sheet__part {
+  margin: var(--rux-spacing-06) var(--rux-spacing-05) 0;
+  padding-block-start: var(--rux-spacing-05);
+  border-block-start: 1px solid var(--rux-border-subtle-01);
 }
-.scheduler-bar-shortcuts[data-sheet="half"]:not([data-pulling]) > .scheduler-sheet__rest { visibility: hidden; }
-/* Its facts, a name over what it is, ruled as Carbon's structured list is. */
+.scheduler-sheet__part-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rux-spacing-03);
+  min-block-size: var(--rux-spacing-07);
+  margin-block-end: var(--rux-spacing-03);
+}
+.scheduler-sheet__part-title {
+  margin: 0;
+  font-size: var(--rux-heading-compact-01-font-size);
+  font-weight: var(--rux-heading-compact-01-font-weight);
+  line-height: var(--rux-heading-compact-01-line-height);
+  letter-spacing: var(--rux-heading-compact-01-letter-spacing);
+}
+.scheduler-sheet__part-edit { flex: none; margin-inline-end: calc(-1 * var(--rux-spacing-05)); }
+/* What is happening now: a dot in the success colour on time, the
+   warning's or the error's for what needs the office, and the secondary
+   icon's otherwise. */
+.scheduler-sheet__now {
+  display: flex;
+  align-items: center;
+  gap: var(--rux-spacing-03);
+  padding-block: var(--rux-spacing-03);
+}
+.scheduler-sheet__pip { flex: none; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--rux-icon-secondary); }
+.scheduler-sheet__now--success > .scheduler-sheet__pip { background: var(--rux-support-success); }
+.scheduler-sheet__now--warning > .scheduler-sheet__pip { background: var(--rux-support-warning); }
+.scheduler-sheet__now--error > .scheduler-sheet__pip { background: var(--rux-support-error); }
+/* A seat is its role in the quiet ink, then its mark and its name, on one
+   line; the bar's role label, laid on its rule, stands in the line here. */
+.scheduler-sheet__seat { display: inline-flex; flex: none; align-items: center; gap: var(--rux-spacing-02); }
+.scheduler-sheet__seat > .scheduler-crew__role {
+  position: static;
+  max-inline-size: none;
+  padding: 0;
+  background: none;
+  color: var(--rux-text-secondary);
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  opacity: 1;
+}
+.scheduler-sheet__crew { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-02) var(--rux-spacing-04); min-inline-size: 0; }
+/* Its facts, a name beside what it is, ruled as Carbon's structured list is. */
 .scheduler-sheet__facts {
   display: grid;
   grid-template-columns: 6rem minmax(0, 1fr);
-  margin: 0 var(--rux-spacing-05);
+  margin: 0;
 }
 .scheduler-sheet__facts > :is(dt, dd) {
   margin: 0;
   padding-block: var(--rux-spacing-04);
   border-block-end: 1px solid var(--rux-border-subtle-01);
 }
+.scheduler-sheet__facts > :is(dt, dd):nth-last-child(-n + 2) { border-block-end: 0; }
 .scheduler-sheet__facts > dt { color: var(--rux-text-secondary); }
 .scheduler-sheet__facts > dd { display: grid; gap: var(--rux-spacing-02); min-inline-size: 0; }
 .scheduler-sheet__person { display: flex; flex-wrap: wrap; gap: 0 var(--rux-spacing-03); }
 .scheduler-sheet__phone { color: var(--rux-link-primary); font-variant-numeric: tabular-nums; }
-/* A row that changes what it says, the bus or the driver, is a press across
-   its line with Carbon's chevron at its end, opening its list. */
+/* A row that opens something, the vehicle's or the driver's list or a
+   file, is a 48px press across its line with Carbon's chevron at its end;
+   its fact's name sits level with its words. */
 .scheduler-sheet__row--press {
   appearance: none;
   display: flex;
   align-items: center;
   gap: var(--rux-spacing-03);
   inline-size: 100%;
-  min-block-size: var(--rux-layout-size-height-sm, 2rem);
+  min-block-size: var(--rux-layout-size-height-lg, 3rem);
   padding: 0;
   border: 0;
   background: none;
@@ -5257,23 +5313,33 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   text-align: start;
   cursor: pointer;
 }
+.scheduler-sheet__facts > dd:has(> .scheduler-sheet__row--press) { padding-block: 0; }
+.scheduler-sheet__facts > dt:has(+ dd > .scheduler-sheet__row--press) { padding-block: calc((var(--rux-layout-size-height-lg, 3rem) - 1.125rem) / 2); }
 .scheduler-sheet__row--press > :first-child { flex: 1 1 auto; min-inline-size: 0; }
 .scheduler-sheet__row--press > svg { flex: none; color: var(--rux-icon-secondary); }
 .scheduler-sheet__row--press[aria-disabled="true"] { cursor: default; }
 .scheduler-sheet__row--press[aria-disabled="true"] > svg { visibility: hidden; }
-.scheduler-sheet__row--press:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: 2px; }
+.scheduler-sheet__row--press:focus-visible { outline: 2px solid var(--rux-focus); outline-offset: -2px; }
+/* The files, each its kind over the day it came, ruled as the facts are. */
+.scheduler-sheet__files { margin: 0; padding: 0; list-style: none; font-size: var(--rux-body-compact-01-font-size); line-height: var(--rux-body-compact-01-line-height); }
+.scheduler-sheet__files > li { border-block-end: 1px solid var(--rux-border-subtle-01); }
+.scheduler-sheet__file-words { display: grid; gap: var(--rux-spacing-01); padding-block: var(--rux-spacing-03); }
+.scheduler-sheet__when { color: var(--rux-text-secondary); }
 /* The trip on the road, its needs and its updates stand on the raised
-   layer, a step under the facts, as the trip's card has them. */
-.scheduler-sheet__rest > .scheduler-card { display: block; margin-block-start: var(--rux-spacing-05); background: var(--card-surface); }
-.scheduler-sheet__rest > .scheduler-card.scheduler-card--live { display: flex; margin-block-start: var(--rux-spacing-05); background: none; }
-.scheduler-sheet__rest > .scheduler-card > * { min-inline-size: 0; }
-.scheduler-sheet__rest .scheduler-card__needs { border-block-start: 0; }
-.scheduler-sheet__edit { display: flex; inline-size: calc(100% - 2 * var(--rux-spacing-05)); max-inline-size: none; margin: var(--rux-spacing-05) var(--rux-spacing-05) 0; }
-/* The route, Route's, stands in the rest's place, on the page's raised
-   surface and in its inks rather than the floating tip's inverse ones, so
-   its marks keep the page's status colours. */
-.scheduler-sheet__rest > .scheduler-tip--card {
-  background: var(--rux-layer-01);
+   layer, as the trip's card has them, edge to edge so their own padding
+   lines their words up with the part's. */
+.scheduler-sheet__part > .scheduler-card { display: block; margin: var(--rux-spacing-03) calc(-1 * var(--rux-spacing-05)) 0; background: var(--card-surface); }
+.scheduler-sheet__part > .scheduler-card.scheduler-card--live { display: flex; background: none; }
+.scheduler-sheet__part > .scheduler-card > * { min-inline-size: 0; }
+.scheduler-sheet__part .scheduler-card__needs { border-block-start: 0; }
+/* Updates is titled by its card, whose title stands where a part's does. */
+.scheduler-sheet__part > .scheduler-card:only-child { margin-block-start: calc(-1 * var(--rux-spacing-05)); }
+/* The route is on the page's surface and in its inks rather than the
+   floating tip's inverse ones, so its marks keep the page's status colours;
+   its own title is the part's. */
+.scheduler-sheet__part > .scheduler-tip--card > .scheduler-tip__head { display: none; }
+.scheduler-sheet__part > .scheduler-tip--card {
+  background: none;
   color: var(--rux-text-primary);
   --tip-rule: var(--rux-border-subtle-01);
   --scheduler-route-quiet: var(--rux-text-secondary);
@@ -5284,9 +5350,9 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   --rux-status-yellow: inherit;
   --rux-status-gray: inherit;
 }
-.scheduler-sheet__rest > .scheduler-tip--card .scheduler-route__judged > svg { color: var(--rux-support-success); }
-.scheduler-sheet__rest > .scheduler-tip--card .scheduler-route__bus { color: var(--rux-support-info); }
-.scheduler-sheet__rest > .scheduler-tip--card .scheduler-route__reached { color: var(--rux-support-success); }
+.scheduler-sheet__part > .scheduler-tip--card .scheduler-route__judged > svg { color: var(--rux-support-success); }
+.scheduler-sheet__part > .scheduler-tip--card .scheduler-route__bus { color: var(--rux-support-info); }
+.scheduler-sheet__part > .scheduler-tip--card .scheduler-route__reached { color: var(--rux-support-success); }
 /* A list that can run past the screen, every bus or driver on the sheet's
    or every month held, scrolls inside, with no scrollbar over its items; the
    last item cut at the foot shows there is more. */
@@ -8028,7 +8094,7 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 /* A sample's tip stands in the page under its bar rather than floating
    over it: a toggletip in the flow, which overrides.css lays out there; the
    live card as wide as two days and as tall as it needs, to the board's
-   33rem; and the half sheet pulled up at a phone's width. */
+   33rem; and the trip's screen at a phone's width. */
 .scheduler-bar-shortcuts.scheduler-components__tip[data-card] {
   position: relative;
   inset: auto;
@@ -8038,7 +8104,7 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 .scheduler-bar-shortcuts.scheduler-components__tip[data-card][data-docked] {
   inline-size: min(100%, 24rem);
   block-size: 44rem;
-  transform: none;
+  border: 1px solid var(--rux-border-subtle-01);
   transition: none;
 }
 

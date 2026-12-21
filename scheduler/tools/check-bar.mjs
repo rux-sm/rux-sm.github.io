@@ -97,6 +97,11 @@ class Element extends Node {
   hasAttribute(k) { return this.attributes.has(k); }
   removeAttribute(k) { this.attributes.delete(k); }
   toggleAttribute(k, on = !this.attributes.has(k)) { if (on) this.attributes.set(k, ''); else this.attributes.delete(k); return on; }
+  closest(sel) {
+    const lists = sel.split(',').map(parse);
+    for (let e = this; e; e = e.parentElement) if (lists.some(steps => matches(e, steps, null))) return e;
+    return null;
+  }
 }
 // A selector as steps, each a compound and the combinator before it.
 const parse = sel => {
@@ -601,30 +606,43 @@ expect('a stop\'s departure is its own time, on the same day, after the word Dep
   [...longTip.querySelectorAll('.scheduler-route__point')].at(-1).querySelectorAll('.scheduler-route__word').map(w => w.textContent), ['Arrives', 'Departs']);
 const longSample = tipSample('A long route');
 const [longBar] = drawn('tips', 'A long route');
-expect('a long route on the road shows the five points from the last stop reached; a short route, or the half sheet\'s, every point with no Full route',
+expect('a long route on the road shows the five points from the last stop reached; a short route, or the trip screen\'s, every point with no Full route',
   [routeNames(tipDrawn('A long route on the road')), fullRoute(tipDrawn('The route')), routeNames(tipDrawn('The route')).length,
     routeNames(Tips.route(longSample.rows[0].bars[0].trip, longBar, tipBoard(longSample), Infinity)).length],
   [['Arrives · Oak Park Diner', 'Arrives · Mission Plaza', 'Arrives · Lakeview Arena', 'Arrives · Bayfront Hotel', 'Yard back'], [], 3, 9]);
-const liveCard = tipDrawn('The half sheet on the road').querySelector('.scheduler-card--live');
-expect('the live card, on a phone\'s sheet: the map of the leg, where the vehicle is and its links, the stops to come with the next in green, each driver\'s clocks and the engine lamp',
+const liveCard = tipDrawn("The trip's screen on the road").querySelector('.scheduler-card--live');
+expect('the live card, on a phone\'s trip screen: the map of the leg, where the vehicle is and its links, the stops to come with the next in green, each driver\'s clocks and the engine lamp',
   [liveCard.classList.contains('scheduler-card--live'), !!liveCard.querySelector('.scheduler-card__live-map .scheduler-card__live-map-box'),
     text(liveCard, '.scheduler-card__live-place'), liveCard.querySelectorAll('.scheduler-card__live-link').map(a => a.textContent),
     liveCard.querySelectorAll('.scheduler-card__road-stop').map(s => [text(s, '.scheduler-card__road-name'), s.classList.contains('scheduler-card__road-stop--next')]),
     liveCard.querySelectorAll('.scheduler-card__live-clock').length, text(liveCard, '.scheduler-card__road-lamp .scheduler-card__road-name')],
   [true, true, 'I-37 N near Three Rivers', ['Google Maps', 'Live map'], [['Alamodome', true], ['Yard', false]], 3, 'Engine warning lamp on']);
-const sheet = tipDrawn('The half sheet');
-expect('the half sheet: its head, its band, what is happening now, its vehicle and driver, three large buttons, and the rest with the card and Edit trip',
-  [text(sheet, '.scheduler-sheet__dest'), has(sheet, '.scheduler-sheet__band'), has(sheet, '.scheduler-sheet__now'), text(sheet, '.scheduler-sheet__bus'),
-    sheet.querySelectorAll('.scheduler-sheet__acts > .scheduler-bar-shortcut').map(b => b.dataset.shortcut),
-    sheet.querySelectorAll('.scheduler-sheet__facts > dt').map(d => d.textContent), sheet.querySelectorAll('.scheduler-sheet__rest .scheduler-card__update').length,
-    text(sheet, '.scheduler-sheet__edit')],
-  ['San Antonio, TX', true, true, 'Vehicle 101', ['itinerary', 'contacts', 'route'], ['Customer', 'Contacts', 'Pickup', 'Vehicle', 'Driver'], 2, 'Edit trip']);
-expect('the half sheet\'s card keeps one Updates box across redraws and preserves the draft',
-  [0, 1].map(() => tipDrawn('The half sheet', { editor: () => ({ opened: false, editing: null, quick: 'Draft still being written' }) })
-    .querySelectorAll('[data-quick] input').map(n => n.value)), [['Draft still being written'], ['Draft still being written']]);
-expect('on the road the sheet says so, and its live card leads the rest',
-  [text(tipDrawn('The half sheet on the road'), '.scheduler-sheet__now'), tipDrawn('The half sheet on the road').querySelector('.scheduler-sheet__rest')?.children.map(c => c.classes()[0])],
-  ['On the road · on time', ['scheduler-sheet__facts', 'scheduler-card', 'scheduler-card', 'rux--btn']]);
+const screen = tipDrawn("The trip's screen");
+const partsOf = el => el.querySelectorAll('.scheduler-sheet__part').map(p => [text(p, '.scheduler-sheet__part-title'),
+  p.querySelector('[data-screen-edit]')?.dataset.screenEdit ?? null]);
+expect('the trip\'s screen: Back, its number and its ⋮ across its top, then where it goes, its band, its four large buttons, and its parts, Route, People and Money each with an Edit at its tab, and Updates titled by its card',
+  [screen.querySelectorAll('.scheduler-sheet__bar [data-screen]').map(b => b.dataset.screen), text(screen, '.scheduler-sheet__title'),
+    text(screen, '.scheduler-sheet__dest'), has(screen, '.scheduler-sheet__band'),
+    screen.querySelectorAll('.scheduler-sheet__acts .scheduler-bar-shortcut__label').map(l => l.textContent), partsOf(screen)],
+  [['back', 'menu'], 'Trip', 'San Antonio, TX', true, ['Call', 'Text', 'itinerary', 'Track'],
+    [['Now', null], ['Crew', null], ['Route', 'route'], ['People', 'details'], ['Money', 'billing'], ['Files', null], [null, null]]]);
+expect('its Crew is the vehicle and driver, each a press that opens its list, People the customer, pickup and contacts, Money the price, and Files says when there are none',
+  [screen.querySelectorAll('.scheduler-sheet__part').map(p => p.querySelectorAll('.scheduler-sheet__facts > dt').map(d => d.textContent)).filter(n => n.length),
+    screen.querySelectorAll('.scheduler-sheet__facts [data-shortcut]').map(b => b.dataset.shortcut), text(screen, '.scheduler-sheet__none')],
+  [[['Vehicle', 'Driver'], ['Customer', 'Pickup', 'Contacts'], ['Price']], ['move', 'driver'], 'No files']);
+expect('Track waits for the vehicle to be out, and on the road it opens the Live map on it',
+  [screen.querySelectorAll('.scheduler-sheet__acts > *').map(a => a.getAttribute('aria-disabled')).at(-1),
+    /^live\.html\?bus=/.test(tipDrawn("The trip's screen on the road").querySelectorAll('.scheduler-sheet__acts > a').at(-1)?.href ?? '')],
+  ['true', true]);
+expect('its Updates hold the card\'s, with one box kept across redraws, the draft preserved, and its alerts are under Now',
+  [screen.querySelectorAll('.scheduler-sheet__part').at(-1).querySelectorAll('.scheduler-card__update').length,
+    [0, 1].map(() => tipDrawn("The trip's screen", { editor: () => ({ opened: false, editing: null, quick: 'Draft still being written' }) })
+      .querySelectorAll('[data-quick] input').map(n => n.value))],
+  [2, [['Draft still being written'], ['Draft still being written']]]);
+expect('on the road Now says so, and the live card is under it',
+  [text(tipDrawn("The trip's screen on the road"), '.scheduler-sheet__now'),
+    tipDrawn("The trip's screen on the road").querySelector('.scheduler-sheet__part')?.children.map(c => c.classes().find(x => /^scheduler-(sheet__now|sheet__part-head|card--live)$/.test(x)))],
+  ['On the road · on time', ['scheduler-sheet__part-head', 'scheduler-sheet__now', 'scheduler-card--live']]);
 
 console.log('\n  Out on the road');
 const lit = n => drawn('road', n)[0];
@@ -789,8 +807,13 @@ const busHead = (live, bus = { id: 'b1', capacity: 52 }) => {
   BusHead.draw(head, bus, live && { bus_id: 'b1', drivers: [], fault: null, faults: [], seen: new Date().toISOString(), ...live });
   return head;
 };
-const dotHead = live => {
+/* A head with its drawing, on a phone's compact board, where the drawing
+   wears the alert's dot, or with `mac` on the Mac's, where it spells it. */
+const dotHead = (live, { mac = false, bus = { id: 'b1', capacity: 52 } } = {}) => {
+  const page = document.createElement('div');
+  if (!mac) page.setAttribute('data-board', 'compact');
   const head = document.createElement('div');
+  page.appendChild(head);
   head.className = 'scheduler-row-head';
   const top = document.createElement('div');
   top.className = 'scheduler-row-head__top';
@@ -799,11 +822,12 @@ const dotHead = live => {
   num.appendChild(BusHead.iconEl('#r-coach--side--filled', '#r-coach--side--filled--dot'));
   top.appendChild(num);
   head.appendChild(top);
-  BusHead.draw(head, { id: 'b1', capacity: 52 }, live && { bus_id: 'b1', drivers: [], fault: null, faults: [], seen: new Date().toISOString(), ...live });
+  BusHead.draw(head, bus, live && { bus_id: 'b1', drivers: [], fault: null, faults: [], seen: new Date().toISOString(), ...live });
   const svg = head.querySelector('.scheduler-row-head__num > svg');
+  if (mac) { const a = head.querySelector('.scheduler-row-head__alert'); return [svg.querySelector('use').getAttribute('href'), a ? text(a, '.scheduler-row-head__alert-words') : null, a ? text(a, '.scheduler-row-head__alert-more') || null : null]; }
   return [svg.querySelector('use').getAttribute('href'), svg.dataset.tone ?? null];
 };
-expect('a bus with a mark wears its drawing\'s dot twin, yellow for an amber mark and red for a red one, and its plain drawing with none',
+expect('on a phone\'s column a bus with a mark wears its drawing\'s dot twin, yellow for an amber mark and red for a red one, and its plain drawing with none',
   [dotHead({ engine: 'off', mph: 0 }), dotHead({ engine: 'off', mph: 0, fault: 'check' }), dotHead({ engine: 'off', mph: 0, fault: 'stop' })],
   [['#r-coach--side--filled', null], ['#r-coach--side--filled--dot', 'warning'], ['#r-coach--side--filled--dot', 'error']]);
 const levels = h => h.querySelectorAll('.scheduler-row-head__level').map(g => [g.dataset.tank, g.dataset.level]);
@@ -823,9 +847,18 @@ expect('a vehicle off a trip tells its state only while its engine runs, the sta
     busHead({ engine: null, mph: null, fuel: 55, seen: ago(180) }),
     busHead(null, { id: 'b2', inspection_exp: dayIn(200) }), busHead(null, { id: 'b2', inspection_exp: dayIn(10) })].map(h => h.hasAttribute('data-tells')),
   [false, true, true, false, true, false, false]);
-expect('speeding or idling too long raises the drawing\'s yellow dot, as any warning does; a bus within its limits wears none',
+expect('on a phone\'s column speeding or idling too long raises the drawing\'s yellow dot, as any warning does; a bus within its limits wears none',
   [dotHead({ engine: 'on', mph: 79 }), dotHead({ engine: 'idle', mph: 0, engine_at: ago(45) }), dotHead({ engine: 'on', mph: 64 })],
   [['#r-coach--side--filled--dot', 'warning'], ['#r-coach--side--filled--dot', 'warning'], ['#r-coach--side--filled', null]]);
+expect('on the Mac\'s tile the drawing stays plain and the worst mark\'s few words stand on the alert line, the rest a count after them; no mark, no line',
+  [dotHead({ engine: 'off', mph: 0 }, { mac: true }), dotHead({ engine: 'off', mph: 0, fault: 'check' }, { mac: true }),
+    dotHead({ engine: 'off', mph: 0, fault: 'check' }, { mac: true, bus: { id: 'b1', capacity: 52, insurance_exp: dayIn(-2) } }),
+    dotHead({ engine: 'off', mph: 0 }, { mac: true, bus: { id: 'b1', capacity: 52, registration_exp: dayIn(12) } }),
+    dotHead({ engine: 'on', mph: 79 }, { mac: true }), dotHead({ engine: 'idle', mph: 0, engine_at: ago(45) }, { mac: true }),
+    dotHead({ engine: 'off', mph: 0, fault: 'stop', def: 4 }, { mac: true }), dotHead({ engine: 'off', mph: 0, inspections: [{ status: 'unsafe', kind: 'pre', at: ago(60) }] }, { mac: true })],
+  [['#r-coach--side--filled', null, null], ['#r-coach--side--filled', 'Check engine', null], ['#r-coach--side--filled', 'No insurance', '+1'],
+    ['#r-coach--side--filled', 'Reg. 12d', null], ['#r-coach--side--filled', 'Speeding', null], ['#r-coach--side--filled', 'Idle too long', null],
+    ['#r-coach--side--filled', 'Stop engine', '+1'], ['#r-coach--side--filled', 'Unsafe', null]]);
 const kitAt = bus => { const k = busHead({ engine: 'off', mph: 0, fuel: 50 }, { id: 'b1', capacity: 52, ...bus }).querySelector('.scheduler-row-head__equipment');
   return k ? [k.getAttribute('aria-label'), k.querySelectorAll('use').map(u => u.getAttribute('href'))] : null; };
 expect('the tile names a sleeper and a wheelchair lift at its foot, each its drawing, and nothing else the bus holds',
@@ -946,10 +979,15 @@ expect('a card further off than 45 days, or none on file, marks nothing',
   DriverHead.marksOf({ license_exp: dayIn(46), med_card_expiry: null }, [], null, today), []);
 const cell = document.createElement('div');
 DriverHead.draw(cell, { id: 'd1', name: 'Rigoberto Soto', short_name: 'Rigo', priority: 2, license_exp: dayIn(5) }, { duty: 'driving', left_ms: 2 * H }, []);
-expect('the tile draws the short name, its most urgent mark and its words for the status, the lighter card while driving off a trip, and no check of its own for a trip it is free for',
-  [text(cell, '.scheduler-avail__who'), cell.querySelector('.scheduler-avail__kind').dataset.tone, cell.querySelector('.scheduler-avail__kind use').getAttribute('href'),
-    text(cell, '.scheduler-avail__duty'), text(cell, '.scheduler-avail__left'), cell.hasAttribute('data-on-job'), cell.querySelectorAll('svg').length, cell.hasAttribute('data-cannot')],
-  ['Rigo', 'warning', '#r-user--filled--dot', 'Licence 5d', '2h', true, 1, false]);
+expect('the tile draws the short name, its most urgent mark\'s words for the status with the person plain, the lighter card while driving off a trip, and no check of its own for a trip it is free for',
+  [text(cell, '.scheduler-avail__who'), cell.querySelector('.scheduler-avail__kind').dataset.tone ?? null, cell.querySelector('.scheduler-avail__kind use').getAttribute('href'),
+    text(cell, '.scheduler-avail__duty'), cell.querySelector('.scheduler-avail__status').dataset.duty, text(cell, '.scheduler-avail__left'), cell.hasAttribute('data-on-job'), cell.querySelectorAll('svg').length, cell.hasAttribute('data-cannot')],
+  ['Rigo', null, '#i-user--filled', 'Licence 5d', 'alert', '2h', true, 1, false]);
+expect('on one line, the rail\'s week open, the same mark is the person\'s dot in its tone, its words having no room',
+  (() => { const wrap = document.createElement('div'); wrap.setAttribute('data-week', ''); const c = document.createElement('div'); wrap.appendChild(c);
+    DriverHead.draw(c, { id: 'd1', name: 'Rigoberto Soto', short_name: 'Rigo', priority: 2, license_exp: dayIn(5) }, { duty: 'driving', left_ms: 2 * H }, []);
+    return [c.querySelector('.scheduler-avail__kind').dataset.tone, c.querySelector('.scheduler-avail__kind use').getAttribute('href')]; })(),
+  ['warning', '#r-user--filled--dot']);
 expect('the person before the name: solid for a full-time driver and one with no type saved, outline for the rest, the type on the hover',
   [undefined, 'full-time', 'part-time', 'contract', 'seasonal'].map(t => {
     const c = document.createElement('div');
@@ -965,7 +1003,11 @@ expect('the tile\'s one button is the toggletip button of the driver\'s card, la
 DriverHead.draw(cell, { id: 'd1', name: 'Rigoberto Soto', short_name: 'Rigo', priority: 2, license_exp: dayIn(5) }, { duty: 'off', left_ms: 1.5 * H, rest_since: ago(90) }, [], true);
 expect('a live answer changes the tile\'s status in place, so a card open from it stays open',
   [text(cell, '.scheduler-avail__duty'), text(cell, '.scheduler-avail__left'), cell.querySelectorAll('.scheduler-avail__line').length], ['Licence 5d', '1h', 1]);
+// On one line, the rail's week open, where a mark is the person's dot, so its tone is read there.
+const oneLine = document.createElement('div');
+oneLine.setAttribute('data-week', '');
 const tripCell = document.createElement('div');
+oneLine.appendChild(tripCell);
 const tripTile = (live, onTrip, driver = { id: 'd2', name: 'Ana Ruiz' }, off = null) => {
   DriverHead.draw(tripCell, driver, live, [], onTrip, off);
   const status = tripCell.querySelector('.scheduler-avail__status');

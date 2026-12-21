@@ -24,14 +24,14 @@ something needs doing:
   paperwork are the tip's Other needs, which give a trip bar's mark the
   same yellow dot however far off the trip is.
 - **One per thing,** its worst, shown once.
-- **A dot on the thing's own icon:** a trip bar's Updates, a bus tile's
-  drawing and a driver tile's person each have a `--dot` twin in Design,
-  the icon's top right corner cut round a dot 8 across in the alert's
-  status colour, red or yellow. Nothing else marks the alert on a bar or
-  tile.
-- **Spelled out where there is a line for it:** a few words in the line's
-  own grey, as a driver tile's second line has them; else the words are
-  the tooltip's, the tip's and the card's.
+- **Spelled out where there is a line for it:** a few words in the
+  primary ink, a bus tile's third line and a driver tile's second, and
+  nothing else, since the words are already in sight.
+- **A dot only where the words need opening:** a trip bar's Updates, a bus
+  on a phone's narrow column and a driver tile on one line, the rail's
+  week open, each wear their icon's `--dot` twin in Design, the icon's top
+  right corner cut round a dot 8 across in the alert's status colour, red
+  or yellow, and the words are the tooltip's, the tip's and the card's.
 
 ## The grid
 
@@ -162,19 +162,19 @@ and focus is Carbon's two-tone ring, which reads on the green too. Off a trip, t
 state only while the engine runs, the state warns, idling or speeding too
 long, or the signal is lost, and the place only while the bus is away from
 the yard; each is empty space otherwise, so a bus at rest in the yard is
-its number, its mark, its fuel and what it has.
+its number, its alert, its fuel and what it has.
 
 | Row | Holds | Height |
 | :--- | :--- | :--- |
-| Number | The bus's 16px drawing, wearing the alert's dot while the bus has a mark, 4px before the number, 14px semibold, a longer one cut short, or on a vehicle of a later type than the first, a van among them, its type's 16px drawing in its place. At the line's end, at least 8px after it, the state in label-01 as the bar's times: the speed in semibold with mph, `Idle` or `Off` with how long, or `No signal`, each unit and elapsed time dimmed as a time's a or p is; in the reading's ink, green while moving off a trip, and never amber, since speeding or idling too long is the dot's to say | 18px, the bar's line 1 |
+| Number | The bus's 16px drawing, plain, 4px before the number, 14px semibold, a longer one cut short, or on a vehicle of a later type than the first, a van among them, its type's 16px drawing in its place. At the line's end, at least 8px after it, the state in label-01 as the bar's times: the speed in semibold with mph, `Idle` or `Off` with how long, or `No signal`, each unit and elapsed time dimmed as a time's a or p is; in the reading's ink, green while moving off a trip, and never amber, since speeding or idling too long is the alert line's to say | 18px, the bar's line 1 |
 | Place | Where the bus is, starting where the number does, 20px in, in label-01 as the bar's customer line, dimmed as it is: `Yard` in the helper grey within a quarter mile of the yard, on a trip only, else its town as a bar names its destination, the home state dropped and any other kept, `Dallas` or `Marksville, LA`, a county shortened to `Co.`, `Atascosa Co.`, cut short where it is still too long, whole in the tile's tip; parked or moving, for every bus Samsara reports | 18px, the bar's line 2 |
-| Times | Empty, so the tile's readings stand at its top and foot; a bus without a tracker leaves its inspection to the papers' dot and the tip | 18px, the bar's line 3 |
+| Alert | The worst mark's few words, starting where the number does, 20px in, in label-01 in the primary ink, and a count of the rest after them in the secondary grey, `+1`, every one in full in the tip: `No insurance`, `Reg. 12d`, `Check engine`, `Stop engine`, `Unsafe`, `DEF 12%`, `Not out 25m`, `Speeding`, `Idle too long`, `Out of service`; on a green card the dark ink. Empty with no mark | 18px, the bar's line 3 |
 | Fuel | Carbon's gas station at 16px, then 4px on the percent in label-01, grey, orange when low and red when critical, in semibold, the pump with it; on a green card the dark ink, in semibold. At the line's end what the bus has, 4px apart in the icon grey: its sleeper, which sets its seats, and its wheelchair lift, as the trip's tags draw them; the rest it holds and its seats are the tip's | 18px, the bar's line 4 |
 
 The state stands on the card on the number's line, with no box. While the
 engine runs, idle or moving, its words are the primary ink, a moving speed
 green off a trip. Every warning, low DEF, an engine lamp and speeding or
-idling too long among them, is the drawing's dot, and its words the tip's.
+idling too long among them, is the alert line's, and its words in full the tip's.
 
 56px is the least that holds a number, 8px and its alert.
 

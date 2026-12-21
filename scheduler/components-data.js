@@ -470,7 +470,7 @@
       stop: longStops[5], at: false, arrival: now + 34 * MIN, late: 4 };
     const tips = {
       id: 'tips', title: "The trip's tips",
-      intro: 'What a press on a bar opens: its tip, what is wrong and then Updates, the route and the live card, and on a phone the half sheet.',
+      intro: 'What a press on a bar opens: its tip, what is wrong and then Updates, the route and the live card, and on a phone the trip\'s screen.',
       samples: [
         tipOf('Alerts', 'What is wrong first, each alert its icon and its words, a link to where it is put right, then Updates.',
           bar(trip({ customer: 'Harbor Tours', trip_contacts: [], buses: [{ ...crewed('b103'), needs: { sleeper: true } }] })), { kind: 'card' }),
@@ -488,9 +488,9 @@
           bar(longTrip), { kind: 'route' }),
         tipOf('A long route on the road', 'The five rows from the last stop reached.',
           longOut, { kind: 'route' }),
-        tipOf('The half sheet', 'On a phone: the trip, what is happening now, its vehicle and drivers, and three large buttons.',
+        tipOf("The trip's screen", 'On a phone: the trip whole, Call, Text, Itinerary and Track, and its parts, Now, Crew, Route, People, Money, Files and Updates, each a part the editor changes with an Edit.',
           bar(quiet), { kind: 'sheet' }),
-        tipOf('The half sheet on the road', 'A vehicle out says how it is doing, and its live card leads the rest: its warnings, the map, the stops to come, each driver\'s clocks and an engine lamp that is on.',
+        tipOf("The trip's screen on the road", 'A vehicle out says how it is doing, Track opens it on the Live map, and its live card is under Now: its warnings, the map, the stops to come, each driver\'s clocks and an engine lamp that is on.',
           live('Northside Band', { bus: { fault: 'check', faults: ['Check engine lamp'], drivers: [driver('d1', { drive_ms: 6 * HOUR, shift_ms: 9 * HOUR, cycle_ms: 40 * HOUR })] } }), { kind: 'sheet' }),
       ],
     };

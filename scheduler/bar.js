@@ -161,11 +161,12 @@
     const { WORDS } = window.SchedulerCloseOut;
     return { tone: 'warning', name: 'Close-out', words: money.map(a => WORDS[a]).join(' · '), count: money.length };
   };
-  /* Its billing in a tag last at the same row's end: Paid once paid in full
-     or on a PO, else Invoiced once invoiced, else none. */
+  /* Its billing in a tag last at the same row's end: Paid once paid in full,
+     else Invoiced once invoiced, else none. A PO closes a trip out, as
+     close-out.js says, but is no payment, so it alone wears no tag. */
   const billedTag = (trip, report) => {
     if (!report) return null;
-    const state = report.paid || report.po ? 'paid' : window.SchedulerBilling.invoicedOf(trip) ? 'invoiced' : null;
+    const state = report.paid ? 'paid' : window.SchedulerBilling.invoicedOf(trip) ? 'invoiced' : null;
     if (!state) return null;
     const tag = el('span', 'rux--tag rux--tag--sm rux--layout--size-sm scheduler-bar__billed');
     tag.dataset.billed = state;

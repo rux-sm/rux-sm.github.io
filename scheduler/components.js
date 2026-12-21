@@ -192,7 +192,7 @@
       [[Bar.tagsEl({ kind: 'one way', number: 1, legs: 1 }), 'One way'], [Bar.tagsEl({ kind: 'drop-off', number: 1, legs: 2, split: true }), 'Drop-off'],
         [Bar.tagsEl({ kind: 'pickup', number: 2, legs: 2, split: true }), 'Pickup']],
       [[Bar.tagsEl({ kind: null, number: 2, legs: 3 }), 'Which leg'], [Bar.tagsEl({ kind: 'one way', number: 2, legs: 3 }), 'Which leg and its way']],
-      [[Bar.billedTag({ invoice_number: '4107' }, { paid: false }), 'Back, invoiced'], [Bar.billedTag({}, { paid: true }), 'Back, paid or on a PO']],
+      [[Bar.billedTag({ invoice_number: '4107' }, { paid: false }), 'Back, invoiced'], [Bar.billedTag({}, { paid: true }), 'Back, paid in full']],
     ],
   };
   /* Lines of marks laid on a bar in place of its own, each named in its

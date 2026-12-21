@@ -152,8 +152,6 @@ None open.
 
 ## Tasks
 
-- [ ] Forms and the Quote calculator outside the board with the page's
-      header and Back.
 - [ ] The trip screen from `trip-sheet.js`, pushed over the board in place of
       the half sheet, with its ⋮, Crew's Change and each part's Edit opening
       the editor at its tab.
@@ -171,7 +169,8 @@ None open.
       invented places, and the games' `game-places` moved onto it in Pixels
       and the game templates.
 - [ ] The bar of places on every Scheduler page, `more.html`, the header's
-      three actions, and the ☰ and the toolbar taken off a phone.
+      three actions, and the ☰ and the toolbar taken off a phone; the Back on
+      Forms and the Quote calculator then has `more.html` as its address.
 - [ ] A small tablet: the Mac's board, three days at 768.
 - [ ] Delete `docs/plans/scheduler-phone-board.md`, which this plan replaces.
 - [ ] `scheduler/docs/feature-map.md`, `screen-inventory.md` and

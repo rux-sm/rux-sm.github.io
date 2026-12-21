@@ -32,9 +32,9 @@ at `?id=`, a blank one at `?new`.
 | Contacts | `contacts.html` | Show All or Phone to fix; on a phone each row's Call and Text; tabs Details, Trips; on a phone a saved contact opens read first, Call and Text by its number, Edit at its foot | `contacts.js`; Call and Text, read first `pair.js` |
 | Customers | `customers.html` | list columns Name, Part of, Bill address, QuickBooks name (green, yellow not in QuickBooks' customer list, red none), Show, Export; tabs Details (Usual pickup, None, they book for others, Bill address, Merge customer), Contacts, Trips, Documents | `customers.js`, `customer-names.js`; the customer list from `quickbooks.js` |
 | Locations | `locations.html` | one record panel; on a phone a saved location opens read first, its address opening the phone's maps, Edit at its foot | `locations.js`, `places.js`; read first `pair.js` |
-| Quote calculator | `quote.html` | tabs Calculator, Rules; Add to quote lines only beside the editor | `quote.js` |
+| Quote calculator | `quote.html` | tabs Calculator, Rules; Add to quote lines only beside the editor; on a phone Back over the title, to the page that opened it | `quote.js`; Back `back.js` |
 | Maintenance schedule | `maintenance.html` | Create public link, Public link actions | `../share/maintenance.js` |
-| Forms | `print.html?form=…&trip=` | every printed form; `?trip=` alone lists a trip's forms | `print.js` |
+| Forms | `print.html?form=…&trip=` | every printed form; `?trip=` alone lists a trip's forms; on a phone Back over the title, to the page that opened it | `print.js`; Back `back.js` |
 | Documents | `documents.html` | Kinds, Upload, Show old, Read under one picked certificate, medical card or licence copy, for someone with a Claude key; `?trip=&kind=` is the driver-forms view | `documents.js`, `document-status.js` |
 | QuickBooks | `quickbooks.html` | report drop zone, customer list drop zone, Invoices to import, QuickBooks names | `quickbooks.js`, `quickbooks-match.js` |
 | History | `history.html`, `?trip=`, `?record=` | What, person and when filters, Show older | `history.js` |

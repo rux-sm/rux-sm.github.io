@@ -981,8 +981,7 @@
      board's range, as their next trip is. */
   const offToday = row => row?.days[daysBetween(availAll.weekStart, new Date(new Date().setHours(0, 0, 0, 0)))]?.offOf ?? null;
   // Each roster head again, with what Samsara and the trips say now.
-  function drawDriverHeads() {
-    const out = busesOut();
+  function drawDriverHeads(out = busesOut()) {
     for (const n of availGrid?.querySelectorAll('.scheduler-avail__name[data-driver-id]') ?? []) {
       const row = availAll?.rows.find(r => String(r.driver.id) === n.dataset.driverId);
       if (row) DriverHead.draw(n, row.driver, liveDriverOf(row.driver.id), driverAlertsOf(row.driver.id), tripNow(row, Date.now(), out), offToday(row));
@@ -1071,6 +1070,21 @@
     }
     return out;
   }
+  /* WHAT THE BUSES SEEN OUT DRAW: each bus's tile, green while the bus is
+     seen out on one of its bars, as that bar is, and the drivers' heads,
+     whose due out reads the same set. Both read the bars drawn, and a draw
+     of the board makes its heads before the strip draws its bars, so they
+     are drawn again whenever bars are drawn or taken out, not left to
+     Samsara's next answer. `outDrawn` is the set the drivers' heads were
+     last drawn with, so a bar that changes nothing redraws none of them. */
+  let outDrawn = null;
+  function drawOut({ drivers = false } = {}) {
+    const out = busesOut();
+    for (const head of gridEl.querySelectorAll('.scheduler-row-head[data-bus-id]')) head.toggleAttribute('data-on-trip', out.has(head.dataset.busId));
+    const key = [...out].sort().join(' ');
+    if (drivers || key !== outDrawn) drawDriverHeads(out);
+    outDrawn = key;
+  }
 
   /* WHAT THE ROAD TELLS A TRIP'S ALERT, by its trip, leg and assignment:
      `{ passed, hours }`, the relief handover stops its bus has passed and
@@ -1103,12 +1117,9 @@
       roadRedraw = true;
       requestAnimationFrame(() => { roadRedraw = false; drawHeld(); });
     }
-    const out = busesOut();
     for (const head of gridEl.querySelectorAll('.scheduler-row-head[data-bus-id]')) {
       const bus = panelIndex.buses.get(head.dataset.busId);
       if (!bus) continue;
-      // The card is green while the bus is seen out on a trip, as its bar is.
-      head.toggleAttribute('data-on-trip', out.has(String(bus.id)));
       const live = roadAnswer?.buses?.find(b => b.bus_id === bus.id) ?? null;
       // A bar of the bus's still at the yard past its yard-out, road-bar.js's `data-not-out`.
       const late = [...gridEl.querySelectorAll(`.scheduler-bar[data-not-out][data-bus-id="${CSS.escape(String(bus.id))}"]`)]
@@ -1116,7 +1127,8 @@
       BusHead.draw(head, bus, live, { tip: head.querySelector('.scheduler-tip'), waiting: roadWaiting(), yard: yardPoint(), late });
     }
     placeBusTip();
-    drawDriverHeads();
+    // The tiles green while out, and the drivers' heads with what Samsara now says.
+    drawOut({ drivers: true });
     if (busSheetFor) drawBusSheet();
     // The phone's sheet follows its bus with each answer, saying what is happening now.
     const shown = selectedBar();
@@ -1844,6 +1856,7 @@
     if (!bars.length) return;
     askWeekStrip();
     roadBars(bars.filter(bar => bar.dataset.busId != null));
+    drawOut();
     const opener = !panelEl.hidden && panelArgs?.ref ? bars.find(isEditorBar) : null;
     if (opener) panelOpener = opener;
     if (presenceOthers.size) presenceDraw();
@@ -1924,6 +1937,7 @@
   function pruneFar(days = viewDays()) {
     if (!stripStart || !days) return;
     const [first, last] = days;
+    let pruned = false;
     for (const row of stripRows) {
       for (const item of row.items) {
         const node = item.el;
@@ -1931,8 +1945,10 @@
         if (node.getAttribute('aria-current') === 'true' || node === panelOpener || node.classList.contains('scheduler-bar--dragging')) continue;
         node.remove();
         item.el = null;
+        pruned = true;
       }
     }
+    if (pruned) drawOut();
   }
 
   /* A READ LANDING ON THE STRIP. What it holds becomes the strip's. Where the

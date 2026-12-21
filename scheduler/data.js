@@ -1491,7 +1491,7 @@
         top.append(tip, BusHead.alertEl());
       } else {
         // The Cancelled row's tile is empty: the band over the row names it.
-        if (!r.cancelled) top.append(el('div', 'scheduler-row-head__num', r.partner ? r.partner.name : `No\n${vehicleNoun(1)}`));
+        if (!r.cancelled) top.append(r.partner ? window.SchedulerLegFacts.partnerHeadEl(r.partner.name) : el('div', 'scheduler-row-head__num', `No\n${vehicleNoun(1)}`));
       }
       // A partner's tile carries the partner's mark at its foot, which the head's title says in words.
       if (r.partner) {

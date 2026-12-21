@@ -905,9 +905,9 @@ button.scheduler-row-head__num:focus { outline: none; }
   letter-spacing: var(--rux-helper-text-01-letter-spacing);
 }
 /* A partner's row is a row of coaches as a bus's is, on the bus rows'
-   surface, headed with the partner's name in the number's type, on as many
-   lines as it takes, a long word broken in the phone's narrow column. */
-.scheduler-row--partner .scheduler-row-head__num { white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 18px; }
+   surface, headed with the partner's initials in the number's type, the
+   full name their title, so it fits the narrowest column. */
+abbr.scheduler-row-head__num { text-decoration: none; }
 /* Its mark, and No bus's count, are the Mac's tile's alone. */
 .scheduler-row-head__partner,
 .scheduler-row-head__open { display: none; }
@@ -1054,8 +1054,8 @@ button.scheduler-row-head__num:focus { outline: none; }
    icon beside text is, where Carbon's toggletip button greys its icon. */
 .scheduler-row-head__num-icon { display: none; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll button.scheduler-row-head__num > svg.scheduler-row-head__num-icon { display: inline-block; vertical-align: -3px; margin: 0 var(--rux-spacing-02) 0 0; fill: currentColor; }
-/* A PARTNER'S TILE holds its name in full at the start, in the bus
-   number's heading-compact-01 on up to three lines where the view has the rows, and on its last
+/* A PARTNER'S TILE holds its initials at the start, in the bus
+   number's heading-compact-01 on one line, and on its last
    row the partner's mark, where a bus tile has its kit. NO BUS stands the
    same, "No bus" on one line in the same type, upright, and on its last
    row how many buses a trip still wants in the days of the board's label,
@@ -1074,7 +1074,6 @@ button.scheduler-row-head__num:focus { outline: none; }
   line-height: var(--scheduler-row-h);
   letter-spacing: var(--rux-heading-compact-01-letter-spacing);
 }
-.scheduler-page:not([data-board="compact"]) .scheduler-week--scroll[data-bar-rows="4"] .scheduler-row--partner .scheduler-row-head__num { -webkit-line-clamp: 3; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__partner { grid-row: -2; align-self: end; display: block; color: var(--rux-text-secondary); }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__partner svg { display: block; }
 .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head__open:not([hidden]) { grid-row: -2; align-self: end; display: flex; align-items: center; gap: var(--rux-spacing-01); color: var(--scheduler-head-low); }
@@ -2752,7 +2751,7 @@ button.scheduler-row-head__num:focus { outline: none; }
 .scheduler-crew > .scheduler-crew__state { grid-column: 3; grid-row: 1; }
 /* An answer waits hidden while the duty's stands in its place. */
 .scheduler-crew > .scheduler-crew__state[hidden] { display: none; }
-:is(.scheduler-crew, .scheduler-crew-tip__seat, .scheduler-components__marks, .rux--menu-item__shortcut) > .scheduler-crew__state {
+:is(.scheduler-crew, .scheduler-crew-tip__seat, .scheduler-components__marks, .scheduler-components__mark, .rux--menu-item__shortcut) > .scheduler-crew__state {
   display: flex;
   flex: none;
   align-self: center;
@@ -2787,8 +2786,7 @@ svg[data-badge="orange"] { --rux-icon-badge: var(--rux-status-orange); }
 svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
 /* A seat's mark is one of Carbon's solid status circles, or a duty's
    square drawn in assets/icons-rux/, in its status colour with the symbol
-   inside in that dark ink, as an alert's is; a partner's building is drawn
-   there too and takes the colour itself. */
+   inside in that dark ink, as an alert's is. */
 svg[data-badge] { --rux-icon-path-1: var(--rux-icon-badge); }
 /* A seat the driver has not answered is in outline, quieter than an
    answer: Carbon's circle with a plus while it is to fill, and its dashed
@@ -7699,7 +7697,17 @@ tbody > .scheduler-documents-group > th { padding: 0; }
 .scheduler-components__sample--wide { grid-column: 1 / -1; }
 /* A line of marks laid side by side on a bar, the row's own gap apart,
    wrapping to a line more where they outrun it, so every pill shows whole. */
-.scheduler-bar__row.scheduler-components__marks { justify-content: flex-start; flex-wrap: wrap; block-size: auto; row-gap: var(--rux-spacing-02); }
+.scheduler-bar__row.scheduler-components__marks { justify-content: flex-start; align-items: flex-start; flex-wrap: wrap; block-size: auto; gap: var(--rux-spacing-03) var(--rux-spacing-05); }
+/* A board of bars that each name their trip state, with no row heads. */
+.scheduler-components__board--bare > .scheduler-grid { grid-template-columns: 0 repeat(var(--scheduler-days), var(--scheduler-day-track)); }
+.scheduler-components__board--bare .scheduler-row-head { visibility: hidden; overflow: hidden; padding: 0; }
+/* Each bar as tall as its marks, so every line of them shows whole. */
+.scheduler-components__board--bare .scheduler-track { min-block-size: 0; padding-block: var(--scheduler-row-clear); }
+.scheduler-components__board--bare .scheduler-bar { position: relative; inset-block-start: 0; block-size: auto; min-block-size: var(--scheduler-bar-h); }
+.scheduler-components__board--bare .scheduler-bar--cancelled::before { position: absolute; inset-block: 0; inset-inline-start: 0; block-size: auto; margin: 0; }
+.scheduler-bar__row.scheduler-components__state { block-size: auto; }
+/* A mark that is only an icon, with its words under it in the bar's ink. */
+.scheduler-components__mark { display: inline-flex; flex-direction: column; align-items: center; gap: var(--rux-spacing-02); max-inline-size: 8rem; text-align: center; white-space: normal; }
 .scheduler-components__caption { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rux-spacing-02) var(--rux-spacing-03); }
 /* The name's line is as tall as the Play again button, so every board in a row starts level. */
 .scheduler-components__name { display: flex; align-items: center; min-block-size: var(--rux-layout-size-height-sm, 2rem); }

@@ -107,6 +107,8 @@
       if (said) part.title = said;
       return part;
     })));
+    // A bar standing for a trip state says which, over its marks.
+    if (spec.named) bar.prepend(el('div', 'scheduler-bar__row scheduler-components__state rux--type-heading-compact-01', spec.named));
     drawnBars.set(bar, { spec, facts });
     return bar;
   }
@@ -115,12 +117,14 @@
      four lines, one line to each kind of mark, each from the code that
      draws it on the board, so a change there shows here. Every seat wears
      the same marks, its label saying its role. Before the vehicle leaves,
-     `stage` null: bar.js's empty seat's plus and each answer's circle, and
-     the partner's building and its two answers. While it is out:
+     `stage` null: bar.js's empty seat's plus and each answer's circle, a
+     partner's two among them. While it is out:
      road-bar.js's driver in another vehicle and one riding another of the
-     trip's, each duty square it draws after a name, and the partner out.
-     Once back: bar.js's outline check and the partner back. A mark two states share is
-     laid once, its tooltip naming each. */
+     trip's, each duty square it draws after a name, and the partner's check
+     out. Once back: bar.js's outline check, a driver's and a partner's.
+     A partner wears a driver's answers, so its words join theirs. Each mark has
+     its words under it, and a mark two states share is laid once, its words
+     naming each. */
   function seatsOn(bar, stage) {
     const { DRIVER_STATUSES } = window.SchedulerLegFacts;
     const seat = (role, more = {}) => ({ role, label: '', ...more });
@@ -128,37 +132,44 @@
       [Bar.crewGlyph(seat(role, { needed: true }), null), 'Seat to fill'],
       ...DRIVER_STATUSES.map(status => [Bar.crewGlyph(seat(role, { status }), null) ?? Bar.answerMark(seat(role, { status }), null), status.label]).filter(([g]) => g),
     ];
-    const partner = (confirmed, stage, said) => [Bar.partnerGlyph({ partner_confirmed: confirmed }, stage), said];
+    const mark = value => DRIVER_STATUSES.find(s => s.value === value).mark;
     const lines = {
       out: [[[RoadBar.AWAY, 'In another vehicle'], [RoadBar.RIDING, 'Riding another of the trip\'s vehicles']],
         Object.keys(RoadBar.STATES).map(key => [RoadBar.stateEl(key)]),
-        [partner(true, 'out', 'Partner, on the trip')]],
-      back: [[[Bar.doneMark()], partner(true, 'back', 'Partner, trip finished')]],
-    }[stage] ?? [answers('driver'),
-      [partner(false, null, 'Partner not confirmed'), partner(true, null, 'Partner confirmed')]];
+        [[mark('confirmed'), 'Partner confirmed, on the trip']]],
+      back: [[[Bar.doneMark(), 'Complete, a driver or a partner']]],
+    }[stage] ?? [[...answers('driver'), [mark('pending-response'), 'Partner not confirmed'], [mark('confirmed'), 'Partner confirmed']]];
     bar.replaceChildren(...lines.map(line => {
       const row = el('div', 'scheduler-bar__row scheduler-components__marks');
       const laid = new Map();
       for (const [g, said] of line) {
-        // A state is drawn whole, its tooltip its own.
-        if (g instanceof Element) { row.appendChild(g); continue; }
+        // A state is drawn whole, its words its own.
+        if (g instanceof Element) { row.appendChild(worded(g, said ?? g.title)); continue; }
         const key = `${g.href}|${g.badge ?? ''}`;
         const mark = laid.get(key) ?? el('span', 'scheduler-crew__mark');
         const words = mark.title ? `${mark.title} · ${said}` : said;
         mark.setAttribute('aria-label', words);
         mark.title = words;
-        if (laid.has(key)) continue;
+        if (laid.has(key)) { mark.parentElement.lastChild.textContent = words; continue; }
         laid.set(key, mark);
         mark.setAttribute('role', 'img');
         mark.appendChild(Bar.glyphEl({ box: '0 0 32 32', indicator: null, ...g }));
-        row.appendChild(mark);
+        row.appendChild(worded(mark, words));
       }
       return row;
     }));
   }
 
+  // A mark with its words under it, for a mark that is only an icon.
+  const worded = (mark, words) => {
+    const box = el('span', 'scheduler-components__mark');
+    box.append(mark, el('span', 'scheduler-components__word rux--type-label-01', words));
+    return box;
+  };
+
   /* EVERY MARK OF A KIND, each made by the bar.js function the board
-     makes it with, one line to each kind:
+     makes it with, one line to each kind, a mark that is only an icon
+     paired with its words:
      - alerts, the mark at the destination row's end: the alert and its
        count, red for a mistake, amber for a problem and quiet for a need
        further off; what a trip that is back still asks, its money in amber
@@ -169,25 +180,30 @@
        the newest one's age. */
   const MARKS = {
     alerts: () => [
-      [Bar.alertMark('error', 'A vehicle that does not fit · Driver missing', 2), Bar.alertMark('warning', 'A driver said no', 1),
-        Bar.alertMark('quiet', 'Itinerary missing · Trip contact missing', 2)],
-      [Bar.closeMarks({ asks: ['invoice', 'balance'] }), Bar.closeMarks({ asks: ['invoice'] })],
-      [Bar.cancelledTag()],
+      [[Bar.alertMark('error', 'A vehicle that does not fit · Driver missing', 2), 'Mistake'],
+        [Bar.alertMark('warning', 'A driver said no', 1), 'Problem'],
+        [Bar.alertMark('quiet', 'Itinerary missing · Trip contact missing', 2), 'Further off']],
+      [[Bar.closeMarks({ asks: ['invoice', 'balance'] }), 'Money and invoice'], [Bar.closeMarks({ asks: ['invoice'] }), 'Invoice']],
+      [[Bar.cancelledTag(), 'Cancelled']],
     ],
     tags: () => [
-      [Bar.tagsEl({ kind: 'one way', number: 1, legs: 1 }), Bar.tagsEl({ kind: 'drop-off', number: 1, legs: 2, split: true }),
-        Bar.tagsEl({ kind: 'pickup', number: 2, legs: 2, split: true })],
-      [Bar.tagsEl({ kind: null, number: 2, legs: 3 }), Bar.tagsEl({ kind: 'one way', number: 2, legs: 3 })],
-      [Bar.chatTag(null), Bar.chatTag({ kind: 'note', actor_name: 'Dana', body: 'Pickup moved to the gym doors',
-        created_at: new Date(Date.now() - 3 * 3600e3).toISOString() })],
+      [[Bar.tagsEl({ kind: 'one way', number: 1, legs: 1 }), 'One way'], [Bar.tagsEl({ kind: 'drop-off', number: 1, legs: 2, split: true }), 'Drop-off'],
+        [Bar.tagsEl({ kind: 'pickup', number: 2, legs: 2, split: true }), 'Pickup']],
+      [[Bar.tagsEl({ kind: null, number: 2, legs: 3 }), 'Which leg'], [Bar.tagsEl({ kind: 'one way', number: 2, legs: 3 }), 'Which leg and its way']],
+      [[Bar.chatTag(null), 'No updates'], [Bar.chatTag({ kind: 'note', actor_name: 'Dana', body: 'Pickup moved to the gym doors',
+        created_at: new Date(Date.now() - 3 * 3600e3).toISOString() }), 'Newest update\'s age']],
     ],
   };
-  // Lines of marks laid on a bar in place of its own, each named in its tooltip.
+  /* Lines of marks laid on a bar in place of its own, each named in its
+     tooltip, and one given words, `[mark, words]`, with them under it. */
   function linesOn(bar, lines) {
     bar.replaceChildren(...lines.map(line => {
       const row = el('div', 'scheduler-bar__row scheduler-components__marks');
-      for (const mark of line) mark.title ||= mark.querySelector('[title]')?.title || mark.getAttribute('aria-label') || '';
-      row.append(...line);
+      for (const item of line) {
+        const [mark, words] = Array.isArray(item) ? item : [item];
+        mark.title ||= mark.querySelector('[title]')?.title || mark.getAttribute('aria-label') || '';
+        row.appendChild(words ? worded(mark, words) : mark);
+      }
       return row;
     }));
   }
@@ -271,7 +287,7 @@
 
   function boardOf(sample, data) {
     // A sample of the Mac's vehicle tile is drawn on a board of the Mac's own kind.
-    const board = el('div', `scheduler-week scheduler-components__board${sample.tiles ? ' scheduler-week--scroll' : ''}`);
+    const board = el('div', `scheduler-week scheduler-components__board${sample.tiles ? ' scheduler-week--scroll' : ''}${sample.bare ? ' scheduler-components__board--bare' : ''}`);
     board.style.setProperty('--scheduler-days', sample.days);
     const grid = el('div', 'scheduler-grid');
     for (const r of sample.rows) {
@@ -282,7 +298,7 @@
       else {
         // A partner's and the unassigned row's tiles, as data.js draws them: the name, and the partner's mark or the vehicles still wanting one.
         const top = el('div', 'scheduler-row-head__top');
-        top.appendChild(el('div', 'scheduler-row-head__num', none ? `No\n${Vehicles.word(1)}` : r.head));
+        top.appendChild(r.partner ? window.SchedulerLegFacts.partnerHeadEl(r.head) : el('div', 'scheduler-row-head__num', none ? `No\n${Vehicles.word(1)}` : r.head));
         head.appendChild(top);
       }
       if (none) {

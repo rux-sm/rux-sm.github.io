@@ -164,7 +164,7 @@
     const partner = partnerOf(assign, board);
     if (partner) {
       const seat = el('span', 'scheduler-sheet__seat');
-      seat.append(Bar.partnerEl(assign, partner, stage).querySelector('svg'), el('span', null, partner.name));
+      seat.append(el('span', 'scheduler-crew__role', Bar.roleWord('partner')), el('span', null, partner.name), Bar.partnerMark(assign, stage));
       return [seat];
     }
     return (assign ? crewOf(trip, assign, board.driversById, board.statuses, { riders: true }) : []).map(c => {

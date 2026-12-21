@@ -33,8 +33,8 @@
    them, `partnerEl(assign, partner, stage)` the partner covering a bus in
    their place, `crewGlyph(c, stage)` the glyph before their name and
    `roleWord(role)` the seat's role over it, which the phone's half sheet
-   marks its seats with too, `partnerGlyph(assign,
-   stage)` a partner's glyph in a seat's place, `stageOf(trip, leg)` where
+   marks its seats with too, `partnerMark(assign,
+   stage)` a partner's state after its name, `stageOf(trip, leg)` where
    the trip has got to for those glyphs, `hasLeft(leg)` whether
    the leg's bus has left the yard, `glyphEl(glyph)` a glyph drawn, and
    `crewText(c)`, `crewName(c)` and `seatName(c)` the same in words. `hhmm(t, short)`,
@@ -451,23 +451,24 @@
   }
 
   /* A BUS A PARTNER COVERS has no seat of ours: the drivers row names the
-     partner, its mark the company's building, solid as a driver's is, in the
-     name's ink until the partner confirms and green once it has, as a
-     driver's yes is; once the bus has left the answer is spent and the
-     building is the name's ink again, since a partner has no duty to show. */
+     partner under its role, Partner, on the partner's own row, and after the
+     name the answer a driver's seat wears: yellow dots until the partner
+     confirms and the green check once it has, which stays while the bus is
+     out, since there is no Samsara duty for a partner's driver, and the
+     outline check once the trip is back. */
   const partnerName = partner => partner?.name || 'A partner';
-  // A partner's seat glyph: the building, green while confirmed and before the bus leaves.
-  const partnerGlyph = (assign, stage) => ({ box: '0 0 32 32', indicator: null, href: '#r-company--filled',
-    badge: !stage && assign.partner_confirmed ? 'green' : 'ink' });
   const partnerText = (assign, partner) => `Partner ${partnerName(partner)} · ${assign.partner_confirmed ? 'Confirmed' : 'Not confirmed'}`;
+  // A partner's state after its name.
+  function partnerMark(assign, stage) {
+    if (stage === 'back') return doneMark();
+    const status = DRIVER_STATUSES.find(s => s.value === (assign.partner_confirmed ? 'confirmed' : 'pending-response'));
+    return stateMark(status.mark, assign.partner_confirmed ? 'Confirmed' : 'Not confirmed');
+  }
   function partnerEl(assign, partner, stage) {
     const item = el('span', 'scheduler-crew');
     item.dataset.partnerId = assign.partner_id;
-    const mark = el('span', 'scheduler-crew__mark');
-    mark.setAttribute('role', 'img');
-    mark.setAttribute('aria-label', stage ? `Partner ${partnerName(partner)} · ${STAGES[stage].words}` : partnerText(assign, partner));
-    mark.appendChild(glyphEl(partnerGlyph(assign, stage)));
-    item.append(roleEl(roleWord('partner')), mark, el('span', 'scheduler-crew__name', partnerName(partner)));
+    item.setAttribute('aria-label', stage ? `Partner ${partnerName(partner)} · ${STAGES[stage].words}` : partnerText(assign, partner));
+    item.append(roleEl(roleWord('partner')), el('span', 'scheduler-crew__name', partnerName(partner)), partnerMark(assign, stage));
     item.dataset.name = partnerName(partner);
     item.dataset.said = `Partner · ${stage ? STAGES[stage].words : assign.partner_confirmed ? 'Confirmed' : 'Not confirmed'}`;
     return item;
@@ -857,6 +858,6 @@
   const opensSection = (showing, current, requested) => !showing || current !== requested;
 
   window.SchedulerBar = {
-    draw, setMissingDays, crewGlyph, answerMark, doneMark, stateMark, roleWord, partnerGlyph, closeMarks, cancelledTag, tagsEl, chatTag, stageOf, hasLeft, glyphEl, glyphTo, alertMark, alertTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, seatName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone,
+    draw, setMissingDays, crewGlyph, answerMark, doneMark, stateMark, roleWord, partnerMark, closeMarks, cancelledTag, tagsEl, chatTag, stageOf, hasLeft, glyphEl, glyphTo, alertMark, alertTo, staffingDue, partnerEl, partnerText, alertsOf, problemsOf, cardSectionOf, opensSection, crewEl, crewText, crewName, seatName, hhmm, clockEl, setAt, dayWords, updateStamp, tripDone,
   };
 })();

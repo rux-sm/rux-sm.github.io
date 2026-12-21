@@ -65,7 +65,7 @@
     off: { icon: '#i-pause--filled', box: '0 0 32 32', word: 'Off duty', tone: 'neutral' },
     yard: { icon: '#i-BPMN-link--fill', box: '0 0 32 32', word: 'Yard move', tone: 'warning' },
     personal: { icon: '#i-BPMN-link--fill', box: '0 0 32 32', word: 'Personal conveyance', tone: 'rest' },
-    unknown: { icon: '#i-unknown--filled', box: '0 0 32 32', word: 'Unknown duty', tone: 'neutral' },
+    unknown: { icon: '#i-unknown--filled', box: '0 0 32 32', word: 'Not logged in', tone: 'neutral' },
   };
   // Continuous rest is compared with an eight-hour reference, independently of HOS availability.
   const REST = 8 * HOUR;
@@ -143,9 +143,9 @@
      purple is too dark on it, and resting grey. A driver logged into the bus has the bus's
      word for them, and one not logged in, as at a rest stop, their own
      duty, as the Drivers list has it. Yard move and personal conveyance
-     take the colour of the duty they count as; a red ? is a driver Samsara
-     has no duty for, a grey one a duty it gives that the board does not
-     know. */
+     take the colour of the duty they count as; a grey ? is a driver Samsara
+     gives no duty for, as when their app is not logged in, and a red one a
+     driver Samsara does not have, their name matching none of its drivers. */
   const STATES = {
     driving: { href: '#r-duty--driving', badge: 'orange' },
     on: { href: '#r-duty--on', badge: 'orange' },
@@ -154,7 +154,7 @@
     off: { href: '#r-duty--off', badge: 'gray' },
     personal: { href: '#r-duty--personal', badge: 'gray' },
     unknown: { href: '#r-duty--none', badge: 'gray' },
-    none: { href: '#r-duty--none', badge: 'red', word: 'Not logged in' },
+    none: { href: '#r-duty--none', badge: 'red', word: 'Not in Samsara' },
   };
   const stateOf = d => (!d ? 'none' : d.wheel ? 'driving' : STATES[d.duty] && d.duty !== 'none' ? d.duty : 'unknown');
   const stateWord = key => STATES[key].word ?? DUTY[key].word;

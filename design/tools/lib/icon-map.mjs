@@ -209,7 +209,6 @@ export const ICONS = {
   'upload': { material: 'upload', rux: null },
   'user': { material: 'person', rux: null },
   'user--filled': { material: 'person-fill', rux: null },
-  'company--filled': { material: null, rux: 'company--filled' },  // A partner company covering a bus: a solid building, green once it confirms.
   'duty--driving': { material: null, rux: 'duty--driving' },  // Samsara's driving: a solid square with D cut out.
   'duty--on': { material: null, rux: 'duty--on' },  // Samsara's on duty, not driving: a solid square with ON cut out.
   'duty--sleeper': { material: null, rux: 'duty--sleeper' },  // Samsara's sleeper berth: a solid square with SB cut out.

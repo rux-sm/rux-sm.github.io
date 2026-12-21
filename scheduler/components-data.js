@@ -270,7 +270,7 @@
           rows: [row('101', bar(covered)), partnerRowOf('p1', bar(covered, { slot: 1 })), partnerRowOf('p2', bar(covered, { slot: 2 }))] },
         { name: 'Needs a vehicle', note: 'A leg with no vehicle yet, in the No vehicle row.', days: 3,
           rows: [row('No vehicle', bar(trip({ customer: 'Mesa Robotics Club', destination: 'Port Aransas, TX' }), { assign: null }))] },
-        { name: "A partner's answer and its trip back", note: 'The solid building in the name\'s ink until the partner confirms, then green, and in the ink again once back.', days: 3,
+        { name: "A partner's answer and its trip back", note: 'Yellow dots after the partner\'s name until it confirms, the green check once it has, and the outline check once back.', days: 3,
           rows: [partnerRowOf('p1', bar(ahead)), partnerRowOf('p2', bar(ahead, { slot: 1 })), partnerRowOf('p1', bar(coveredBack))] },
         { name: 'Customer drives', note: 'No seat, and Customer drives where the crew goes.', days: 3,
           rows: [row('104', bar(trip({ customer: 'Mesa Robotics Club', destination: 'Corpus Christi, TX', buses: [{ bus: 'b104', selfDrive: true }] })))] },
@@ -518,8 +518,8 @@
       buses: [{ bus: 'b106', roles: ['driver', 'relief-start'], crew: [['d8', 'driver', 'declined'], ['d7', 'relief-end']] }],
     });
     /* A partner's coach on a trip that is back, paid in full and not yet
-       invoiced, so its close-out mark is Incomplete and its partner the
-       building in the name's ink; and a partner's coach, not yet confirmed, on a
+       invoiced, so its close-out mark is Incomplete and its partner's the
+       outline check; and a partner's coach, not yet confirmed, on a
        trip since cancelled. A cancelled trip is never back, so the two are
        bars of their own. */
     const coveredHome = trip({
@@ -532,31 +532,36 @@
       cancelled_at: new Date(now - DAY).toISOString(), cancellation_reason: 'The show moved to the spring.',
       trip_updates: [update('Cancelled by phone; the partner is told', DAY)], buses: [{ partner: { id: 'p2' } }],
     });
-    /* EVERY SEAT MARK, ALERT MARK, TAG AND NOTE, each kind on a bar of each state
-       a trip passes through, side by side on one vehicle's row of a week:
-       each bar the board's own, one day wide, with `marks` set, so
-       components.js lays every mark of that kind on it in place of its
-       words. And every handling state, a row to each, the bars with their
-       own words and the state's in place of the destination, `more` what
-       each bar adds and `count` how many of the states it is ever in, as
-       the first three, unconfirmed, confirmed and out, are the only ones
-       that move. */
-    const stateBars = (more, dest = null, count = 5) => row('101',
-      ...[bar(trip({ customer: 'Unconfirmed', confirmed: false, start_date: day(30), end_date: day(30), buses: [crewed('b101')] })),
-        bar(trip({ customer: 'Confirmed', start_date: day(3), end_date: day(3), buses: [crewed('b101')] })),
-        live('Out'),
-        bar(trip({ customer: 'Back', start_date: day(-2), end_date: day(-2), depart: '07:00', back: '17:00', buses: [crewed('b101')] })),
-        bar(trip({ customer: 'Cancelled', start_date: day(5), end_date: day(5), cancelled_at: new Date(now - DAY).toISOString(),
-          cancellation_reason: 'The game moved to a home field.', buses: [crewed('b101')] }))].slice(0, count)
-        .map((b, start) => ({ ...b, trip: dest ? { ...b.trip, destination: dest } : b.trip, start, span: 1, ...more })));
-    const alertMarks = { name: 'Every alert mark', days: 7, wide: true, rows: [stateBars({ marks: 'alerts' })],
-      note: 'A line to each kind: the alert and its count in red, amber and quiet, what a trip back still asks, and a cancelled trip\'s mark.' };
-    const tagMarks = { name: 'Every tag', days: 7, wide: true, rows: [stateBars({ marks: 'tags' })],
-      note: 'A line to each kind: the way a leg goes, which leg it is, and Updates with no update and with the newest one\'s age.' };
-    // Five days wide, so a day's bar holds a duty line's seven marks whole.
-    const seatMarks = { name: 'Every seat mark', days: 5, wide: true,
-      note: 'The marks each trip state shows: a seat\'s answers and the partner before the vehicle leaves, the duties and the wrong or another vehicle while it is out and the check once back, a mark two states share hovered for both. A cancelled trip shows its reason instead.',
-      rows: [stateBars({ marks: 'seats' }, null, 4)] };
+    /* A BAR OF EACH STATE a trip passes through, unconfirmed, confirmed,
+       out, back and cancelled, each the board's own; `count` how many,
+       from the first. */
+    const stateTrips = (count = 5) => [
+      ['Unconfirmed', bar(trip({ customer: 'Unconfirmed', confirmed: false, start_date: day(30), end_date: day(30), buses: [crewed('b101')] }))],
+      ['Confirmed', bar(trip({ customer: 'Confirmed', start_date: day(3), end_date: day(3), buses: [crewed('b101')] }))],
+      ['Out', live('Out')],
+      ['Back', bar(trip({ customer: 'Back', start_date: day(-2), end_date: day(-2), depart: '07:00', back: '17:00', buses: [crewed('b101')] }))],
+      ['Cancelled', bar(trip({ customer: 'Cancelled', start_date: day(5), end_date: day(5), cancelled_at: new Date(now - DAY).toISOString(),
+        cancellation_reason: 'The game moved to a home field.', buses: [crewed('b101')] }))],
+    ].slice(0, count);
+    /* EVERY SEAT MARK, ALERT MARK, TAG AND NOTE: a bar to each state, one
+       under another across the whole board, the state's name its first
+       line, with `marks` set, so components.js lays every mark of that kind
+       on it in place of its words. `bare`, so the rows have no head. */
+    const stateRows = (marks, count = 5) => stateTrips(count)
+      .map(([state, b]) => row(state, { ...b, start: 0, span: 1, marks, named: state }));
+    /* EVERY HANDLING STATE, a row to each, side by side on one vehicle's row
+       of a week, the bars with their own words and the state's in place of
+       the destination, `more` what each bar adds and `count` how many of
+       the states it is ever in, as the first three, unconfirmed, confirmed
+       and out, are the only ones that move. */
+    const stateBars = (more, dest, count) => row('101',
+      ...stateTrips(count).map(([, b], start) => ({ ...b, trip: { ...b.trip, destination: dest }, start, span: 1, ...more })));
+    const alertMarks = { name: 'Every alert mark', days: 1, bare: true, wide: true, rows: stateRows('alerts'),
+      note: 'The alert and its count in red, amber and quiet, what a trip back still asks, and a cancelled trip\'s mark.' };
+    const tagMarks = { name: 'Every tag', days: 1, bare: true, wide: true, rows: stateRows('tags'),
+      note: 'The way a leg goes, which leg it is, and Updates with no update and with the newest one\'s age.' };
+    const seatMarks = { name: 'Every seat mark', days: 1, bare: true, wide: true, rows: stateRows('seats', 4),
+      note: 'What a seat shows in each state. A cancelled trip shows its reason instead.' };
     const allMarks = { name: 'Every mark at once', days: 4, wide: true,
       note: 'Every flag set at once on a blue bar and a red one, then a partner\'s coach on a trip back and on one cancelled.',
       rows: [row('104', bar(everything)), row('106', bar(unconfirmed)), partnerRowOf('p1', bar(coveredHome)), partnerRowOf('p2', bar(coveredCancelled))] };
@@ -576,16 +581,16 @@
     const part = (of, take, said) => ({ of, take, said });
     const first = name => sample(tripBar, name).rows[0].bars[0];
     const timed = customer => sample(tripBar, 'Times').rows.find(r => r.bars[0].trip.customer === customer).bars[0];
-    const noteMarks = { name: 'Every note and time mark', days: 7, wide: true,
-      note: 'A line to each: no vehicle, the customer driving, a cancelled trip\'s reason, and the planned times\' marks.',
-      rows: [stateBars({ marks: [
+    const noteMarks = { name: 'Every note and time mark', days: 1, bare: true, wide: true,
+      note: 'No vehicle, the customer driving, a cancelled trip\'s reason, and the planned times\' marks.',
+      rows: stateRows([
         [part(first('Needs a vehicle'), '.scheduler-crew')],
         [part(first('Customer drives'), '.scheduler-crew')],
         [part(first('Cancelled'), '.scheduler-crew')],
         [part(bar(everything), '.scheduler-bar__when:has(> .scheduler-bar__day-before)'),
           part(timed('Back after midnight'), '.scheduler-bar__when:has(> .scheduler-bar__next-day)'),
           part(timed('No times yet'), '.scheduler-bar__when', 'Time not set')],
-      ] })] };
+      ]) };
     const marks = {
       id: 'marks', title: 'Every mark',
       intro: 'Each kind of mark and each handling state on a bar of each trip state, unconfirmed, confirmed, out, back and cancelled, then every mark at once.',

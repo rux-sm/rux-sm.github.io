@@ -20,19 +20,15 @@ A seat's mark is Carbon's own solid status glyph, with its symbol in the
 dark inner ink, as an alert's is, and is the same for every seat, whose label
 says its role; this folder draws only the marks Carbon lacks.
 
-A partner company's mark is the building alone, from 8 to 24 and 2 to 30,
-solid, `company--filled`.
-
 A driver's duty while the bus is out, `duty--*`, is a solid square from 2 to
 30 drawn in any colour with Samsara's letters for it on top in another, so
 the square takes `--rux-icon-badge` and the letters the inner ink. It is told
 at a glance from an answer's circle: D driving, ON on duty, SB sleeper berth,
 OFF off duty, YM yard move and PC personal conveyance, with a question mark
 in the letters' weight for a duty nobody knows. Every square has square
-corners. D, ON, OFF and YM are drawn in Figma, letters built from strokes 2
-wide on whole units and centred, ON and YM 14 high from 9 to 23, D and OFF 16
-high from 8 to 24. The others are IBM Plex Sans Bold, every code 12 high from 10 to 22
-and centred.
+corners. All seven are drawn in Figma, letters built from strokes 2 wide on
+whole units and centred, ON, YM, SB and PC 14 high from 9 to 23, D, OFF and
+the question mark 16 high from 8 to 24.
 
 `npm run icons` picks up whatever is here. Nothing checks a drawing against a
 publisher, because there is none — these are ours.

@@ -326,16 +326,18 @@ expect('an empty seat further off is on the quiet mark',
   Bar.alertsOf({}, { openSeats: ['Driver missing'] }).filter(a => a.spot === 'seat-open').map(a => [a.row, a.words]), [['scheduler-card__asks', 'Driver missing']]);
 expect('the alert badge ends the destination row', alerts.filter(n => mark(drawn('alerts', n)[0])).map(n => drawn('alerts', n)[0].querySelector('.scheduler-bar__dest > .scheduler-bar__end:last-child').children.at(-1)?.classList.contains('scheduler-bar__alert')),
   alerts.filter(n => mark(drawn('alerts', n)[0])).map(() => true));
-expect('a partner is a company: a solid building, green once it confirms, in the name\'s ink while the trip runs and once it is back',
+expect('a partner wears a driver\'s answer after its name: yellow dots until it confirms, the green check once it has and while the trip runs, the outline check once it is back',
   [[false, null], [true, null], [true, 'out'], [true, 'back']].map(([ok, stage]) => {
-    const m = Bar.partnerEl({ partner_id: 'p1', partner_confirmed: ok }, { name: 'Valley Coach' }, stage).querySelector('.scheduler-crew__mark');
-    return [useOf(m), m.querySelector('svg').dataset.badge ?? null];
+    const seat = Bar.partnerEl({ partner_id: 'p1', partner_confirmed: ok }, { name: 'Valley Coach' }, stage);
+    const m = seat.querySelector('.scheduler-crew__state');
+    return [!!seat.querySelector('.scheduler-crew__mark'), useOf(m), m.querySelector('svg').dataset.badge ?? null];
   }),
-  [['#r-company--filled', 'ink'], ['#r-company--filled', 'green'], ['#r-company--filled', 'ink'], ['#r-company--filled', 'ink']]);
-expect('the Components page draws a partner waited on, confirmed and back, a bus the customer drives and a cancelled trip, each icon in its place',
-  [...["A partner's answer and its trip back", 'Customer drives', 'Cancelled'].flatMap(n => drawn('trip-bar', n)).map(b => icon(b.querySelector('.scheduler-crew'))),
+  [[false, '#i-pending--filled', 'yellow'], [false, '#i-checkmark--filled', 'green'], [false, '#i-checkmark--filled', 'green'], [false, '#i-checkmark--outline', 'outline']]);
+expect('the Components page draws a partner confirmed, waited on and back, a bus the customer drives and a cancelled trip, each icon in its place',
+  [...["A partner's answer and its trip back", 'Customer drives', 'Cancelled'].flatMap(n => drawn('trip-bar', n)).map(b => b.querySelector('.scheduler-crew'))
+    .map(c => c.dataset.partnerId ? useOf(c.querySelector('.scheduler-crew__state')) : icon(c)),
     useOf(drawn('trip-bar', 'Cancelled')[0].querySelector('.scheduler-bar__cancelled'))],
-  [['#r-company--filled', '#r-company--filled', '#r-company--filled', '#i-car', '#i-error--outline'], '#i-misuse--outline'].flat());
+  [['#i-checkmark--filled', '#i-pending--filled', '#i-checkmark--outline', '#i-car', '#i-error--outline'], '#i-misuse--outline'].flat());
 expect('a driver\'s and a partner\'s icon is their status, named for a screen reader, and opens no tip: a bar\'s tips open from its chat mark, alert and close-out mark alone',
   [drawn('crew', 'Empty seats').flatMap(b => [...b.querySelectorAll('.scheduler-crew__mark')]).every(m => m.tagName === 'SPAN' && m.dataset.cardOpener == null),
     (() => { const m = drawn('crew', 'Each status')[1].querySelector('.scheduler-crew > .scheduler-crew__mark'); return [m.getAttribute('role'), !!m.getAttribute('aria-label')]; })(),
@@ -611,7 +613,7 @@ expect('a relief at start is the outline check once the vehicle reaches the stop
 expect('a duty\'s square is in its status colour, its full word its tooltip and its name',
   (p => [badgeOf(p), p.title, p.getAttribute('aria-label')])(lit('Two drivers').querySelector('.scheduler-crew__state')),
   ['orange', 'Driving', 'Driving']);
-expect('every duty has a status colour that reads on the green bar: D, ON and YM orange, SB blue, OFF, PC and an unknown ? grey, a ? with no duty red',
+expect('every duty has a status colour that reads on the green bar: D, ON and YM orange, SB blue, OFF, PC and a ? not logged in grey, a ? not in Samsara red',
   Object.fromEntries(Object.entries(RoadBar.STATES).map(([k, v]) => [k, v.badge])),
   { driving: 'orange', on: 'orange', yard: 'orange', sleeper: 'blue', off: 'gray', personal: 'gray', unknown: 'gray', none: 'red' });
 expect('a seat out says its duty in its words too, for the crew tip',

@@ -233,6 +233,19 @@
   // The driver a covered vehicle names, from its partner's own, or null.
   const partnerDriverOf = (assign, partner) => (assign?.partner_driver_id != null
     ? partner?.drivers?.find(d => String(d.id) === String(assign.partner_driver_id)) ?? null : null);
+  /* A partner's initials, the first letter of each word of its name, four
+     at most, which head its row as a number heads a bus's: "Valley Coach
+     Lines" is VCL. The full name is the head's title and the bar's. */
+  const partnerInitials = name => (String(name ?? '').match(/[\p{L}\p{N}]+/gu) ?? [])
+    .map(w => w[0].toUpperCase()).join('').slice(0, 4) || '?';
+  // A partner row's head: its initials, the full name their expansion.
+  const partnerHeadEl = name => {
+    const abbr = document.createElement('abbr');
+    abbr.className = 'scheduler-row-head__num';
+    abbr.title = name;
+    abbr.textContent = partnerInitials(name);
+    return abbr;
+  };
 
   /* A CO-DRIVER ALSO ON OTHER BUSES moves between the leg's buses, giving
      each driver a break. Their one row sits on the bus they start in and
@@ -647,7 +660,7 @@
   window.SchedulerLegFacts = {
     REQUIREMENTS, OWN_COLUMNS, setRequirementList, requirementLabel, requirementIcon, editableNeeds, isVehicleNeed,
     needIds, equipmentOf, requirementsOf, shortfall, needsFor, wrongType, seatsTotal, seatsOf, overSeats,
-    ALERT_ICON, ROLES, DRIVER_STATUSES, statusKey, statusMap, activeRolesOf, isCovered, isSelfDrive, RELIEF_ROLE, reliefMarksOf, arrivalOf, routeVehicles, reliefRowsOf, reliefPartsOf, seatRowsOf, reliefSwapsOf, reliefCountOf, partnerDriverOf, alsoOnOf, ridersOf, busesOfRow, crewOf, tripContact, dayContactsOf, dayOfContact, factsOf,
+    ALERT_ICON, ROLES, DRIVER_STATUSES, statusKey, statusMap, activeRolesOf, isCovered, isSelfDrive, partnerInitials, partnerHeadEl, RELIEF_ROLE, reliefMarksOf, arrivalOf, routeVehicles, reliefRowsOf, reliefPartsOf, seatRowsOf, reliefSwapsOf, reliefCountOf, partnerDriverOf, alsoOnOf, ridersOf, busesOfRow, crewOf, tripContact, dayContactsOf, dayOfContact, factsOf,
     setDriverForms, readDriverForms, readPartners, readBasics, formKindsOf, driverFormsOf, formCopiesOf, readFormCopies,
   };
 })();

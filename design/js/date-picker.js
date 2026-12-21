@@ -152,6 +152,15 @@
    shows the week. Neither is Carbon's: its React picker takes a locale and
    has no span.
 
+   ON A TOUCH SCREEN THE PHONE'S OWN PICKER OPENS. A shown field gets a
+   date input of the browser's own lying unseen over it, so a press anywhere
+   on the field opens the phone's wheel or calendar rather than a 288px grid
+   of 40px days, and what it picks is written into the field as text with a
+   `change`, as a press on a day here writes it. The field and its value stay
+   the page's contract: a page reads the text as everywhere else. A hidden
+   field keeps the calendar, since nothing on the page lies under its
+   trigger. Not Carbon's: its pickers take no part of the platform's.
+
    NOT DONE, and deliberately: no locale, no other display format, no
    min/max, no disabled-date predicate. Carbon takes those as props on a
    React component; this layer makes the markup work, and a consumer that
@@ -465,6 +474,30 @@
         input.value = tidy(input.value);
         if (open) render();
       });
+    });
+
+    // The phone's own picker over each shown field, on a touch screen; see the header.
+    if (window.matchMedia('(pointer: coarse)').matches) inputs.forEach(function (input) {
+      if (input.hidden) return;
+      var phone = document.createElement('input');
+      phone.type = 'date';
+      phone.tabIndex = -1;
+      phone.setAttribute('aria-hidden', 'true');
+      phone.setAttribute('data-rux-phone-picker', '');
+      // The field's day and state are read at the press, since a page may change either while the picker stands.
+      var sync = function () {
+        var d = parse(input.value);
+        phone.value = d ? iso(d) : '';
+        phone.disabled = input.disabled || input.readOnly;
+      };
+      sync();
+      phone.addEventListener('pointerdown', sync);
+      phone.addEventListener('change', function () {
+        var d = parse(phone.value);
+        input.value = d ? text(d) : '';
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      input.after(phone);
     });
 
     // A page may ship the calendar open, the way sink/date-picker.html does.

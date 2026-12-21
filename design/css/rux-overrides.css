@@ -280,6 +280,92 @@ button[data-attached]:hover { background-color: var(--rux-layer); }
   }
 }
 
+/* A FIELD IS CARBON'S LARGE TO A FINGER. On a touch screen every field
+   takes Carbon's large height, 48px. Its words are 16px, because iOS
+   zooms the page into any field whose words are smaller, and a page that
+   never zooms on its own can let a person pinch. Height first: the fields
+   Carbon sizes by its layout token take the large token, and the rest take
+   the heights of Carbon's own `--lg` rules, at those rules' specificity. A
+   theme that sizes a field by the medium token, as the rounded themes do,
+   reads that token on the field as the large one. A small field grows with
+   the rest, since a finger is no smaller where the field is. */
+@media (pointer: coarse) {
+  .rux--text-input,
+  .rux--select-input,
+  .rux--list-box,
+  .rux--search-input { --rux-layout-size-height: var(--rux-layout-size-height-lg, 3rem); }
+  .rux--text-input,
+  .rux--select-input,
+  .rux--list-box,
+  .rux--search-input,
+  .rux--date-picker__input,
+  .rux--time-picker__input-field,
+  .rux--number input[type=number],
+  .rux--number input[type=text] { --rux-layout-size-height-md: var(--rux-layout-size-height-lg, 3rem); }
+  .rux--date-picker__input,
+  .rux--date-picker__input--sm { block-size: 3rem; }
+  .rux--dropdown--sm { block-size: 3rem; max-block-size: 3rem; }
+  .rux--number input[type=number],
+  .rux--number input[type=text],
+  .rux--number--sm input[type=number],
+  .rux--number--sm input[type=text] { block-size: 3rem; }
+  .rux--number .rux--number__controls,
+  .rux--number--sm .rux--number__controls { inline-size: 6rem; }
+  .rux--number .rux--number__control-btn,
+  .rux--number--sm .rux--number__control-btn { inline-size: 3rem; }
+  .rux--time-picker__input-field,
+  .rux--time-picker--sm .rux--select-input,
+  .rux--time-picker--sm .rux--time-picker__input-field { block-size: 3rem; max-block-size: 3rem; }
+
+  .rux--text-input,
+  .rux--select-input,
+  .rux--search-input,
+  .rux--date-picker__input,
+  .rux--time-picker__input-field,
+  .rux--text-area,
+  .rux--list-box__label,
+  .rux--number input[type=number],
+  .rux--number input[type=text] { font-size: 1rem; }
+}
+
+/* A BUTTON, A CHECKBOX AND A RADIO BUTTON ARE 44PX TO A FINGER. On a touch
+   screen a button takes Carbon's own floor on its size, the layout token's
+   minimum, at 44px, so a small or medium button grows to it and a large one
+   keeps its 48px, and an icon-only button is that square. A theme that sets
+   a button's height to the medium token, as the rounded themes' action rows
+   do, reads that token on the button as 44px too. A checkbox's label
+   is its hit area, 20px tall: it takes 13px above and below, and its box
+   and its mark move down with its words. A radio button's label centres
+   its circle and words, so it only grows. */
+@media (pointer: coarse) {
+  .rux--btn {
+    --rux-layout-size-height-md: 2.75rem;
+    --rux-layout-size-height-min: 2.75rem;
+  }
+  .rux--checkbox-label { padding-block: 0.8125rem; }
+  .rux--checkbox-label::before { inset-block-start: 0.875rem; }
+  .rux--checkbox-label::after { inset-block-start: 1.15625rem; }
+  .rux--checkbox:indeterminate + .rux--checkbox-label::after { inset-block-start: 1.4375rem; }
+  .rux--radio-button__label { min-block-size: 2.75rem; }
+}
+
+/* THE PHONE'S OWN DATE PICKER LIES UNSEEN OVER A DATE FIELD. On a touch
+   screen js/date-picker.js puts a date input of the browser's own over each
+   shown field, so a press anywhere on the field opens the phone's picker;
+   it covers the field and its calendar icon and draws nothing. */
+.rux--date-picker-input__wrapper input[data-rux-phone-picker] {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  block-size: 100%;
+  font-size: 1rem;
+  inline-size: 100%;
+  inset: 0;
+  opacity: 0;
+}
+
 /* A TOGGLE'S FOCUS RING STANDS 2PX OFF THE SWITCH. Carbon's 1px gap rounds
    away along the switch's flat top and bottom at a browser zoom under 100%,
    and the ring reads as cut off there while its ends still show the gap.
@@ -2714,6 +2800,20 @@ a.rux--header__name,
 }
 [data-theme="rux-dark"] .rux--side-panel .rux--btn.rux--side-panel__close-button:not(:focus) {
   border-color: var(--rux-border-subtle-02);
+}
+/* ON A TOUCH SCREEN BOTH CLOSE BUTTONS ARE 44px, 4px in, so each still ends
+   inside the 48px its title keeps clear. */
+@media (pointer: coarse) {
+  [data-theme="rux-dark"] :is(.rux--modal-close-button, .rux--dialog__header-controls),
+  [data-theme="rux-dark"] .rux--side-panel__decorator-and-close {
+    inset-block-start: var(--rux-spacing-02);
+    inset-inline-end: var(--rux-spacing-02);
+  }
+  [data-theme="rux-dark"] :is(.rux--modal-close, .rux--dialog__close),
+  [data-theme="rux-dark"] .rux--side-panel .rux--btn.rux--side-panel__close-button {
+    block-size: 2.75rem;
+    inline-size: 2.75rem;
+  }
 }
 /* A NOTIFICATION'S IS A RINGED 32px BUTTON 8px IN ON EVERY SIDE, which is
    the 48px square Carbon gives it, so the words beside it wrap where they

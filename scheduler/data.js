@@ -96,7 +96,7 @@
 
   /* What stands in a bus's or a driver's way on a leg, who to ask first, and
      a driver's rest between two legs: clashes.js, with its sample cases. */
-  const { REST_HOURS, RECENT_DAYS, datesOverlap, restBetween, seatRange, fitFor, rankDrivers, autoPicks, cardLapse, apartPairs, pairWords, tripCrew } = window.SchedulerClashes;
+  const { REST_HOURS, RECENT_DAYS, datesOverlap, restBetween, seatRange, besideOf, fitFor, rankDrivers, autoPicks, cardLapse, apartPairs, pairWords, tripCrew } = window.SchedulerClashes;
 
   const PROJECT = 'https://udnmqhayzhrbltxzzhjw.supabase.co';
   const PUBLISHABLE = 'sb_publishable_w3h8Mtwam0ULemVKGKyBfw_DTbTaJIS';
@@ -3515,23 +3515,30 @@
     return !!work && (Object.keys(work.trip).length > 0 || work.statuses);
   };
 
-  // A driver in two seats of one leg is the one thing that blocks Save.
+  /* A driver in two jobs of one leg at the same time is the one thing that
+     blocks Save, each `leg:driverId`. A seat's job is the whole leg; a
+     numbered relief's is each part `seatRange` gives it, or the whole leg
+     while it has no mark. Two jobs clash as two trips do, by `besideOf`, so
+     one driver may be several reliefs of a leg, each its own job and pay,
+     while their stretches do not overlap; a relief's own off and on are one
+     job. A leg with no dates clashes, because unknown is not fine. */
   function fleetDuplicates(fleet = editing?.fleet) {
     const dup = new Set();
+    const clash = (a, b) => a.some(x => b.some(y => x === y || !x || !y || besideOf(x, y)?.kind === 'clash'));
     for (const leg of fleetLegs()) {
-      const seen = new Set();
+      const range = fleetLegRange(leg);
+      const jobs = new Map();
+      const add = (id, spans) => jobs.set(id, [...(jobs.get(id) ?? []), spans]);
       for (const b of fleet?.[leg] ?? []) {
-        for (const r of SEATS) {
-          const s = b.seats[r.role];
-          if (!seatFilled(s)) continue;
-          if (seen.has(s.driverId)) dup.add(`${leg}:${s.driverId}`);
-          seen.add(s.driverId);
-        }
+        for (const r of SEATS) if (seatFilled(b.seats[r.role])) add(b.seats[r.role].driverId, [range]);
       }
       for (const x of editing?.reliefs?.[leg] ?? []) {
         if (!x.driverId) continue;
-        if (seen.has(x.driverId)) dup.add(`${leg}:${x.driverId}`);
-        seen.add(x.driverId);
+        const parts = reliefParts(leg, x.number);
+        add(x.driverId, parts.length && range ? parts.map(p => seatRange(range, p.role, p.at)) : [range]);
+      }
+      for (const [id, list] of jobs) {
+        if (list.some((a, i) => list.slice(i + 1).some(b => clash(a, b)))) dup.add(`${leg}:${id}`);
       }
     }
     return dup;
@@ -3655,17 +3662,19 @@
   // The trips, time off and days out around a range, as clashes.js reads them.
   const readNearby = (lo, hi) => withTimeout(window.SchedulerClashes.readNearby(client, lo, hi));
 
+  /* A leg's dates as the form holds them, with the times the trip was saved
+     with, which say the days it takes: the range clashes.js reads, or null. */
+  function fleetLegRange(leg) {
+    const r = fleetLegDates(leg);
+    if (!r) return null;
+    const saved = editing.id != null ? legsOf(panelIndex.trips.get(editing.id) ?? {}) : [];
+    const times = saved.find(x => x.key === leg);
+    return { from: r.from, ends: r.to, depart: times?.depart ?? null, back: times?.back ?? null, ...takes(r.from, r.to, times) };
+  }
+
   async function loadFleetClashes() {
     if (!client || !editing?.fleet) return;
-    // The dates as the form holds them, with the times the trip was saved
-    // with, which say the days each leg takes.
-    const saved = editing.id != null ? legsOf(panelIndex.trips.get(editing.id) ?? {}) : [];
-    const ranges = Object.fromEntries(fleetLegs().map(l => {
-      const r = fleetLegDates(l);
-      const times = saved.find(x => x.key === l);
-      return [l, r && { from: r.from, ends: r.to, depart: times?.depart ?? null, back: times?.back ?? null,
-        ...takes(r.from, r.to, times) }];
-    }));
+    const ranges = Object.fromEntries(fleetLegs().map(l => [l, fleetLegRange(l)]));
     const all = Object.values(ranges).filter(Boolean);
     if (!all.length) return;
     const key = JSON.stringify(ranges);
@@ -4572,8 +4581,10 @@
     reliefHost.replaceChildren(box);
     if (focusId) document.getElementById(focusId)?.focus();
   }
-  /* A pick sets the driver, who starts at Not sent; one kept apart from
-     someone on the trip asks first, as a vehicle's seat does. */
+  /* A pick sets the driver, who starts at Not sent, or at the status they
+     have as another relief of the leg, since a driver's status is one per
+     leg and role, whatever relief they are; one kept apart from someone on
+     the trip asks first, as a vehicle's seat does. */
   reliefHost?.addEventListener('rux:listbox-selected', async e => {
     if (!reliefEdit) return;
     const wrap = e.target.closest?.('.rux--list-box__wrapper');
@@ -4589,7 +4600,8 @@
       editing.apartAllowed ??= new Set();
       for (const p of pairs) editing.apartAllowed.add(p.pairId);
     }
-    Object.assign(relief, { driverId: next, miles: null, status: 'off', statusDirty: false });
+    const twin = (editing.reliefs[leg] ?? []).find(x => x.number !== relief.number && same(x.driverId, next));
+    Object.assign(relief, { driverId: next, miles: null, status: twin?.status ?? 'off', statusDirty: false });
     drawReliefFields(input?.id);
   });
   // Text no option owns goes back to the pick, and an emptied field takes the driver off.
@@ -4606,6 +4618,10 @@
     const at = list.findIndex(x => x.number === relief.number);
     if (at >= 0) list[at] = relief; else if (relief.driverId != null || relief.note) list.push(relief);
     list.sort((a, b) => a.number - b.number);
+    // A status changed is the driver's on every relief of the leg they are, as it is stored.
+    if (relief.statusDirty) {
+      for (const x of list) if (x !== relief && same(x.driverId, relief.driverId)) Object.assign(x, { status: relief.status, statusDirty: true });
+    }
     reliefEdit = null;
     window.Rux?.modal?.close?.('scheduler-relief-modal');
     drawFleet();
@@ -12200,7 +12216,7 @@
           editing.fleet[leg].forEach((b, i) => {
             const own = SEATS.map(r => ({ role: r.role, seat: b.seats[r.role] })).filter(x => seatFilled(x.seat));
             const seats = [...own, ...seatedReliefs(leg).filter(x => reliefHolder(leg, x) === b)
-              .map(x => ({ role: `relief${x.number}`, seat: x }))];
+              .map(x => ({ role: `relief${x.number}`, seat: x, label: `${seatName(x.driverId)}, relief ${x.number}` }))];
             // Who the trip has driving this bus: its seats, and every relief marked on it.
             const riders = seatedReliefs(leg).filter(x => reliefBuses(leg, x).includes(b));
             const crew = [...own.map(x => x.seat), ...riders];
@@ -12233,8 +12249,9 @@
               else after.remove();
             };
             // Each seat's miles under its driver's name, and beside them its pay.
-            const fields = seats.map(({ role, seat }) => {
-              const field = moneyField(`scheduler-f-seatmiles-${leg}-${i}-${role}`, seatName(seat.driverId), seat.miles);
+            // A relief's fields name their relief, so a driver who is two reliefs has a pay for each.
+            const fields = seats.map(({ role, seat, label }) => {
+              const field = moneyField(`scheduler-f-seatmiles-${leg}-${i}-${role}`, label ?? seatName(seat.driverId), seat.miles);
               const duty = seatDutyWords(seat.driverId, leg);
               if (duty) field.querySelector('.rux--text-input__field-outer-wrapper').appendChild(el('div', 'rux--form__helper-text', duty));
               const input = field.querySelector('input');

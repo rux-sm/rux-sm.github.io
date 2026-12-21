@@ -7,9 +7,9 @@ type: plan
 ## Goal
 
 A relief driver is set where the trip is laid out, on the Route tab. Each
-relief is numbered, Relief 1, Relief 2, and is one person: one driver
-picked once, one status, one text, one pay and one charge, whether they
-work one end of the trip or both. The office marks the stop where each
+relief is numbered, Relief 1, Relief 2, and is one job: one driver picked
+once, one pay and one charge, whether they work one end of the trip or
+both. The office marks the stop where each
 relief gets off a bus or gets on one, and on which bus. The Route tab then
 shows the drives each relief does, and their swap times and places follow
 the stops when the route changes. Nobody types a swap time or chooses
@@ -67,8 +67,11 @@ which one it is.
   trip sheet, Trip prep and the trips connector follow.
 - **Billing counts reliefs, not ends.** The Billing tab's relief line and the
   quote calculator's Relief drivers count the leg's numbered reliefs, so a
-  relief who works both ends is one charge and one pay, and two people are
-  two.
+  relief who works both ends is one charge and one pay, and two reliefs are
+  two, whoever drives them.
+- **One driver may be two reliefs.** A driver who relieves on two days is
+  Relief 1 and Relief 2, paid and billed for each, while their parts do not
+  clash by `besideOf`; their status is one per leg, as it is stored.
 - **Reliefs are numbered per leg.** Each leg has its own vehicles and leaves
   and returns to the yard, and is told and confirmed on its own, so one
   person working a drop-off leg and its later pickup leg is a relief on

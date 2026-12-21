@@ -2771,8 +2771,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   block-size: var(--scheduler-mark-glyph);
 }
 /* The colour of a seat's mark, on a trip bar and on a phone's sheet: the
-   fill of its status shape, a driver in another bus's or a partner's. */
-svg[data-badge="ink"] { --rux-icon-badge: currentColor; }
+   fill of its status shape, or a driver in another bus's. */
 svg[data-badge="yellow"] { --rux-icon-badge: var(--rux-status-yellow); }
 svg[data-badge="green"] { --rux-icon-badge: var(--rux-status-green); }
 svg[data-badge="red"] { --rux-icon-badge: var(--rux-status-red); }
@@ -2784,14 +2783,14 @@ svg[data-badge="orange"] { --rux-icon-badge: var(--rux-status-orange); }
    status icon, the one dark ink overrides.css gives Carbon's, so a seat's
    badge and the bar's alert read as one set in every theme. */
 svg[data-badge] { --rux-icon-inner: var(--scheduler-on-warning); }
-/* A seat's mark is one of Carbon's solid status circles, or a duty's
-   square drawn in assets/icons-rux/, in its status colour with the symbol
-   inside in that dark ink, as an alert's is. */
+/* A seat's mark is one of Carbon's status circles, its ring until the
+   driver is asked and solid once asked or answered, or a duty's square drawn
+   in assets/icons-rux/, in its status colour with the symbol inside in that
+   dark ink, as an alert's is. */
 svg[data-badge] { --rux-icon-path-1: var(--rux-icon-badge); }
-/* A seat the driver has not answered is in outline, quieter than an
-   answer: Carbon's circle with a plus while it is to fill, and its dashed
-   circle, its "not started", once assigned, drawn whole in the name's ink
-   with nothing cut out. */
+/* A seat to fill and a trip back are in outline in the name's ink, with no
+   status colour: Carbon's plus before a seat to fill, and its outlined
+   check once the trip is back, drawn whole with nothing cut out. */
 svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: currentColor; }
 /* A PLACEHOLDER, a seat to fill's plus and Assign driver, stands at
    `--scheduler-placeholder`, 62% of its ink, near where Carbon's helper

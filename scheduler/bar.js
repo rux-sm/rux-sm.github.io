@@ -341,7 +341,7 @@
   /* THE CREW LINE, one meaning to a place. Every seat is its role in a
      small label over its name, so a driver and a relief wear the same marks.
      After a name is where that seat stands, one icon at the line's end:
-     until the bus leaves the driver's answer in a circle, a plain disc not
+     until the bus leaves the driver's answer in a circle, a gray ring not
      sent, dots waited on, a check yes or an X no; while it is out
      road-bar.js's duty from Samsara in a square; once it is back the check
      in outline. A seat to fill is a bare plus before its name, which reads

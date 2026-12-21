@@ -182,15 +182,16 @@
      warning when it ends, as a request out to a driver turns Confirmed or
      Declined; Carbon's grey Pending is a hold for want of resources. */
   const DRIVER_STATUSES = [
-    { value: 'off', label: 'Not sent', tone: 'off', icon: '#i-circle-dash', indicator: 'rux--icon-indicator--not-started', seat: null, mark: { href: '#i-circle-fill', badge: 'ink' } },
+    { value: 'off', label: 'Not sent', tone: 'off', icon: '#i-circle-dash', indicator: 'rux--icon-indicator--not-started', seat: null, mark: { href: '#i-radio-button', badge: 'gray' } },
     { value: 'pending-assignment', label: 'Pending assignment', tone: 'warning', icon: ALERT_ICON.warning, indicator: 'rux--icon-indicator--caution-minor', seat: { href: '#i-add', badge: 'outline' }, mark: null },
     { value: 'pending-response', label: 'Pending response', tone: 'normal', icon: '#i-in-progress', indicator: 'rux--icon-indicator--in-progress', seat: null, mark: { href: '#i-pending--filled', badge: 'yellow' } },
     { value: 'confirmed', label: 'Confirmed', tone: 'success', icon: '#i-checkmark--filled', indicator: 'rux--icon-indicator--succeeded', seat: null, mark: { href: '#i-checkmark--filled', badge: 'green' } },
     { value: 'declined', label: 'Declined', tone: 'error', icon: '#i-error--filled', indicator: 'rux--icon-indicator--failed', seat: null, mark: { href: '#i-misuse', badge: 'red' } },
   ];
   /* Each state's `mark` is the circle after a driver's name on a trip bar
-     until the bus leaves, `badge` its status colour or `ink` for the name's
-     own, where road-bar.js's duty square stands while it is out. `seat` is a
+     until the bus leaves, `badge` its status colour: Carbon's ring in outline
+     until the driver is asked, a solid circle once asked or answered, where
+     road-bar.js's duty square stands while it is out. `seat` is a
      mark before the name instead, the plus of a seat still to fill, `badge` its
      colour or `outline` for the name's own ink. */
   /* A status row's identity: trip, driver, leg and role, the leg by the key

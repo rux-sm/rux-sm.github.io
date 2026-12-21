@@ -165,7 +165,7 @@ function drawn(sectionId, name, later = false, phone = false) {
 const has = (bar, sel) => !!bar.querySelector(sel);
 const text = (bar, sel) => bar.querySelector(sel)?.textContent ?? null;
 // A seat's state as a word, from the symbol its icon draws.
-const STATE_CODES = { '#i-circle-fill': 'ASGN', '#i-pending--filled': 'SENT', '#i-checkmark--filled': 'ACPT', '#i-misuse': 'DECL', '#i-checkmark--outline': 'COMP',
+const STATE_CODES = { '#i-radio-button': 'ASGN', '#i-pending--filled': 'SENT', '#i-checkmark--filled': 'ACPT', '#i-misuse': 'DECL', '#i-checkmark--outline': 'COMP',
   '#r-duty--driving': 'D', '#r-duty--on': 'ON', '#r-duty--yard': 'YM', '#r-duty--sleeper': 'SB', '#r-duty--off': 'OFF', '#r-duty--personal': 'PC', '#r-duty--none': '?' };
 const codeOf = p => p ? STATE_CODES[[...p.walk()].find(n => n.tagName === 'USE')?.getAttribute('href')] ?? null : null;
 const badgeOf = p => p?.querySelector('svg')?.dataset.badge ?? null;
@@ -250,10 +250,10 @@ expect('each answer is its own circle after the name, a disc, dots, a check or a
   drawn('crew', 'Each status').map(b => { const c = b.querySelector('.scheduler-crew'); return [icon(c), c.querySelector('.scheduler-crew__mark svg')?.dataset.badge ?? null, c.classList.contains('scheduler-crew--declined'), pillOf(c)]; }),
   [[null, null, false, 'ASGN'], ['#i-add', 'outline', false, null], [null, null, false, 'SENT'],
     [null, null, false, 'ACPT'], [null, null, false, 'ACPT'], [null, null, true, 'DECL']]);
-expect('an answer\'s circle is in its status colour, the disc in the name\'s ink, its full word its tooltip and its name',
+expect('an answer\'s circle is in its status colour, a gray ring until the driver is asked, its full word its tooltip and its name',
   drawn('crew', 'Each status').map(b => b.querySelector('.scheduler-crew__state')).filter(Boolean)
     .map(p => [badgeOf(p), p.title, p.getAttribute('aria-label')]),
-  [['ink', 'Not sent', 'Not sent'], ['yellow', 'Pending response', 'Pending response'],
+  [['gray', 'Not sent', 'Not sent'], ['yellow', 'Pending response', 'Pending response'],
     ['green', 'Confirmed', 'Confirmed'], ['green', 'Confirmed', 'Confirmed'],
     ['red', 'Declined', 'Declined']]);
 const [relief] = drawn('crew', 'Co-driver and relief');

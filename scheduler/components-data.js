@@ -291,7 +291,7 @@
       id: 'crew', title: 'The crew',
       intro: "Each seat in role order, its name and the driver's answer, and once the vehicle leaves, no answer.",
       samples: [
-        { name: 'Each status', note: 'A circle to each answer after the name, its shape saying it so colour is never the only sign: a disc not sent, dots waited on, a check yes, an X no.', days: 3, rows: statusRows },
+        { name: 'Each status', note: 'A circle to each answer after the name, its shape saying it so colour is never the only sign: a gray ring not sent, dots waited on, a check yes, an X no.', days: 3, rows: statusRows },
         { name: 'Co-driver and relief', note: 'Every seat is its role on the rule over its name and answer, every role wearing the same marks.', days: 3,
           rows: [row('101', bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', start_date: day(1), end_date: day(2), buses: [{ bus: 'b101',
             crew: [['d1', 'driver', 'confirmed'], ['d2', 'co-driver', 'pending-response'], ['d3', 'relief-start', 'confirmed'], ['d6', 'relief-end']] }] }), { span: 3 }))] },

@@ -164,10 +164,10 @@
     return mark;
   }
   /* A driver Samsara has in another bus, Carbon's yellow warning circle, and
-     one in another of the buses they ride, its circle with an arrow, before
-     the name where a seat's mark stands. */
+     one in another of the buses they ride, its circle with an arrow in status
+     gray, before the name where a seat's mark stands. */
   const AWAY = { href: '#i-warning--filled', badge: 'yellow' };
-  const RIDING = { href: '#i-next--filled', badge: 'ink' };
+  const RIDING = { href: '#i-next--filled', badge: 'gray' };
   /* A seat's mark as `seat` draws it, or with none as bar.js drew it: the
      mark it had is kept on it meanwhile, and one it had not is taken away. */
   function markTo(item, seat) {

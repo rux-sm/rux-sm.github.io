@@ -141,8 +141,10 @@
   /* When the crew can leave: the soonest a driver in the bus resting less
      than eight hours ends their eight hours, or null with none resting. */
   const REST_MS = 8 * HOUR;
+  // What rests a driver, as samsara-now counts it: off duty, the sleeper and personal conveyance.
+  const resting = d => ['off', 'sleeper', 'personal'].includes(d?.duty);
   const canLeave = (crew, now) => {
-    const ends = crew.filter(d => ['off', 'sleeper'].includes(d.duty) && d.rest_since)
+    const ends = crew.filter(d => resting(d) && d.rest_since)
       .map(d => Date.parse(d.rest_since) + REST_MS).filter(t => Number.isFinite(t) && t > now);
     return ends.length ? Math.min(...ends) : null;
   };
@@ -224,5 +226,5 @@
     };
   }
 
-  window.SchedulerLiveTrip = { BEFORE_MS, READY_MS, clock, hours, watching, outOn, warningsOf, phaseOf, ridingOf, saidOf, lookOf };
+  window.SchedulerLiveTrip = { BEFORE_MS, READY_MS, resting, clock, hours, watching, outOn, warningsOf, phaseOf, ridingOf, saidOf, lookOf };
 })();

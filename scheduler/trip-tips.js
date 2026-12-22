@@ -380,9 +380,14 @@
     }
     return clocks.children.length ? clocks : null;
   }
+  // When a resting driver is ready to drive again, after their rest so far.
+  const readyWords = d => {
+    const at = RoadBar.readyAt(d);
+    return at == null ? '' : `, ready at ${window.SchedulerLiveTrip.clock(at)}`;
+  };
   // A resting driver's rest so far of the eight hours, or null while they work.
-  const restRowOf = d => (['sleeper', 'off'].includes(d.duty)
-    ? el('div', 'scheduler-tip__row', roadRest(d) ? `${roadRest(d)} of 8h` : 'Continuous rest unknown') : null);
+  const restRowOf = d => (RoadBar.resting(d)
+    ? el('div', 'scheduler-tip__row', roadRest(d) ? `${roadRest(d)} of 8h${readyWords(d)}` : 'Continuous rest unknown') : null);
 
   // A tip's footer, Carbon's toggletip actions, and a Carbon link in it.
   const footer = () => el('div', 'rux--toggletip-actions scheduler-tip__foot');
@@ -488,7 +493,7 @@
         item.appendChild(who);
         // Elapsed rest is separate from Samsara's remaining clocks.
         const rest = roadRest(d);
-        if (['sleeper', 'off'].includes(d.duty)) {
+        if (RoadBar.resting(d)) {
           const progress = el('div', 'scheduler-card__rest-progress');
           progress.append(el('span', 'scheduler-card__live-rest', rest ? `${rest} / 8h reference` : 'Continuous rest unknown'),
             RoadBar.restMeter(d), el('span', 'scheduler-card__road-words', 'Rest progress is separate from HOS availability.'));

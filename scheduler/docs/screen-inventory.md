@@ -372,9 +372,14 @@ expired", "In vehicle 133", "Over hours", "Out of hours", "Wrong rules". A
 driver on no trip and on time off today has "Time
 off to Thu" instead, or the date beyond the week, their name and status dimmed to the placeholder ink, and one Samsara has with
 no duty "Logged out", with the amber mark on a trip until its bus is back at
-the yard, as its bar is. Off the job the
-status shows only when it warns: a mark, time off, or the time left
-amber, so an idle driver's tile is their name alone.
+the yard, as its bar is. A driver resting less than eight hours, off duty,
+in the sleeper or in personal conveyance, on a trip or off one, has a moon
+and "Ready at 2:53p", when the eight hours end, in place of the time left,
+unless the cycle's hours are spent, which eight hours do not give back. A
+bar along the tile's foot fills as they rest, and while the time left shows
+it is that time's share of ten hours. Off the job the status shows only
+while they rest or it warns: a mark, time off, or the time left amber, so a
+rested driver's tile is their name alone.
 Nothing shows before Samsara answers. With the rail's week open the tile
 is one line level with its days, and keeps the time alone at the line's
 end, and the worst mark's sign before it, yellow or red, since the

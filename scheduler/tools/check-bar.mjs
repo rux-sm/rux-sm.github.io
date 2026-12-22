@@ -1005,8 +1005,8 @@ expect('the tile\'s one button is the toggletip button of the driver\'s card, la
     cell.querySelector('.scheduler-avail__card .rux--popover-content') != null, cell.querySelector('.scheduler-avail__line').getAttribute('aria-label'), cell.title],
   [1, true, true, 'Rigoberto Soto\'s card. Driving · 2:00 driving left. Licence expires in 5 days', 'Rigoberto Soto · Priority 2']);
 DriverHead.draw(cell, { id: 'd1', name: 'Rigoberto Soto', short_name: 'Rigo', priority: 2, license_exp: dayIn(5) }, { duty: 'off', left_ms: 1.5 * H, rest_since: ago(90) }, [], true);
-expect('a live answer changes the tile\'s status in place, so a card open from it stays open',
-  [text(cell, '.scheduler-avail__duty'), text(cell, '.scheduler-avail__left'), cell.querySelectorAll('.scheduler-avail__line').length], ['Licence 5d', '1h', 1]);
+expect('a live answer changes the tile\'s status in place, so a card open from it stays open; an alert keeps its words while they rest, the time left giving way to the bar of their rest',
+  [text(cell, '.scheduler-avail__duty'), text(cell, '.scheduler-avail__left'), cell.querySelectorAll('.scheduler-avail__line').length, cell.querySelector('.scheduler-avail__meter').hidden], ['Licence 5d', '', 1, false]);
 const tripCell = document.createElement('div');
 const tripTile = (live, onTrip, driver = { id: 'd2', name: 'Ana Ruiz' }, off = null) => {
   DriverHead.draw(tripCell, driver, live, [], onTrip, off);
@@ -1023,6 +1023,25 @@ expect('the status is Samsara\'s duty and the time left, at the wheel driving, a
   [[null, 'Driving', '6h', 'normal', true], [null, 'Sleeper', '8h', 'normal', true], [null, 'On duty', '1h', 'warning', true],
     [null, 'Off duty', '45m', 'warning', true], [null, null, null, null, false], [null, null, null, null, false], [null, 'On duty', '5h', 'normal', true],
     [null, 'Off duty', '1h', 'warning', false]]);
+// The tile's bar, its share and tone, or null with none; and its words, a clock time as a dash.
+const barOf = c => { const n = c.querySelector('.scheduler-avail__meter'); return n.hidden ? null : [n.style.getPropertyValue('--scheduler-filled'), n.dataset.tone]; };
+const restTile = (...args) => { const [, words, left] = tripTile(...args); return [signOf(tripCell)?.[0] ?? null, words?.replace(/\d+:\d\d[ap]$/, '…') ?? null, left, barOf(tripCell)]; };
+expect('a driver resting under eight hours has the moon, when they are ready and the bar filling, on a trip or off one, in personal conveyance too and out of hours; rested, the name alone off a trip and Rested with the hours on one',
+  [restTile({ duty: 'off', left_ms: 0.25 * H, rest_since: ago(240) }, null), restTile({ duty: 'sleeper', left_ms: 3 * H, rest_since: ago(120) }, true),
+    restTile({ duty: 'personal', left_ms: 3 * H, rest_since: ago(360) }, null), restTile({ duty: 'off', left_ms: 0, cycle_ms: 20 * H, rest_since: ago(240) }, null),
+    restTile({ duty: 'off', left_ms: 10 * H, rest_since: ago(540) }, null), restTile({ duty: 'off', left_ms: 10 * H, rest_since: ago(540) }, true)],
+  [['#i-asleep', 'Ready at …', null, ['50%', 'quiet']], ['#i-asleep', 'Ready at …', null, ['25%', 'quiet']],
+    ['#i-asleep', 'Ready at …', null, ['75%', 'quiet']], ['#i-asleep', 'Ready at …', null, ['50%', 'quiet']],
+    [null, null, null, null], [null, 'Rested', '10h', ['100%', 'normal']]]);
+expect('no ready time for a driver the rest does not make ready: the cycle\'s hours spent, an expired paper, time off',
+  [restTile({ duty: 'off', left_ms: 0, cycle_ms: 0, rest_since: ago(240) }, null),
+    restTile({ duty: 'off', left_ms: 3 * H, rest_since: ago(240) }, null, { id: 'd2', name: 'Ana Ruiz', med_card_expiry: dayIn(-3) }),
+    restTile({ duty: 'off', left_ms: 3 * H, rest_since: ago(240) }, null, { id: 'd2', name: 'Ana Ruiz' }, { start_date: dayIn(-1), end_date: dayIn(0) })],
+  [['#r-time--tint', 'Out of hours', null, null], ['#r-document--tint', 'Medical expired', null, null], [null, 'Time off today', null, null]]);
+expect('the bar beside the time left is its share of ten hours, amber with it, and there is none where no time shows',
+  [restTile({ duty: 'driving', left_ms: 6 * H }, true)[3], restTile({ duty: 'driving', left_ms: H }, true)[3], restTile({ duty: 'driving', left_ms: 11 * H }, true)[3],
+    restTile({ duty: 'driving', left_ms: 0, over_ms: 60e3 }, true)[3], restTile({ duty: 'off', left_ms: 4 * H }, null)[3], restTile(null, true)[3]],
+  [['60%', 'normal'], ['10%', 'warning'], ['100%', 'normal'], null, null, null]);
 expect('a mark\'s few words stand for the duty, a red one\'s with no time: out of hours, another vehicle, an expired paper, over hours, the wrong hours rules; a paper\'s amber mark keeps the time',
   [tripTile({ duty: 'on', left_ms: 0 }, true), tripTile({ duty: 'driving', left_ms: 5 * H }, { away: '133' }),
     tripTile({ duty: 'off', left_ms: 10 * H }, false, { id: 'd2', name: 'Ana Ruiz', med_card_expiry: dayIn(-3) }), tripCell.hasAttribute('data-cannot'),

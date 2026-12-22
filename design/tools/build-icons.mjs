@@ -115,6 +115,8 @@ const ICONS = [
   // A vehicle type's drawing, where the scheduler has none of its own yet.
   'van', 'tram',
   'BPMN-link--fill', 'time--filled', 'asleep--filled', 'subtract--filled',
+  // A driver resting, on their tile in the scheduler's rail.
+  'asleep',
   // Pixels' pause, its Material twin.
   'pause--outline--filled',
   // A driver off duty during their trip, on their tile in the scheduler's

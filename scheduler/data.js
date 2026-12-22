@@ -21185,7 +21185,7 @@
         ...['driving', 'on', 'yard', 'sleeper', 'off', 'personal'].map(key => row(seat(key), RoadBar.DUTY[key].word)),
         row(seat('unknown'), `Not logged into this bus: before it leaves, a driver Samsara has in no bus of theirs.`),
         row(seat('none'), 'Not in Samsara at all.'),
-        row(seat('off', { badge: 'blue', word: 'Resting' }), 'Resting less than eight hours. Their tile says when the eight hours end, Rest to 3:11p.'),
+        row(seat('off', { badge: 'blue', word: 'Resting' }), 'Resting less than eight hours. Their tile says when the eight hours end, Ready at 3:11p.'),
         row(seat('driving', { badge: 'red', word: 'Over hours' }), 'Over hours: Samsara counts a violation running. Their card names the limit.'),
         row(window.SchedulerBar.stateMark(RoadBar.AWAY, 'In another bus'), 'Logged into a bus that is not theirs.'),
         row(window.SchedulerBar.stateMark(RoadBar.RIDING, 'Riding'), 'Riding in another of the trip\'s buses.'),
@@ -21206,9 +21206,9 @@
         row(line('#r-coach--side--tint', 'warning'), 'Logged out of their bus, red when logged into another bus.'),
         row(line('#r-send--tint', 'warning'), 'A trip not sent to them, or changed since they said yes.'),
         row(swatch('out'), 'Green while their bus is out on their trip. There each sign is filled with its colour.'),
-        row(term('Rest to 3:11p'), 'Resting: when their eight hours of rest end. Rested once they have.'),
+        row(icon('#i-asleep'), 'Resting, on a trip or off one. Ready at 3:11p is when their eight hours of rest end, and the bar fills until then. Rested, the tile is their name alone, or says Rested on a trip.'),
         row(term('Logged out'), `On a trip, or within ${RL} minutes of its yard-out, and not logged into their bus. It goes once the bus is back.`),
-        row(term('1h'), 'Driving time left, amber under two hours.'),
+        row(term('1h'), 'Driving time left, amber under two hours. The bar is how much of the ten hours is left.'),
       ]),
     );
   }

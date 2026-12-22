@@ -74,10 +74,18 @@
   };
   // Continuous rest is compared with an eight-hour reference, independently of HOS availability.
   const REST = 8 * HOUR;
-  const resting = d => ['sleeper', 'off'].includes(d?.duty);
+  const resting = d => window.SchedulerLiveTrip.resting(d);
   const restElapsed = (d, at = Date.now()) => {
     const since = resting(d) && d.rest_since ? Date.parse(d.rest_since) : NaN;
     return Number.isFinite(since) && since <= at ? at - since : null;
+  };
+  /* When a resting driver has their driving hours back, the end of their
+     eight hours, as a time in ms; null for one not resting or already
+     rested, and for one with none of the cycle's hours left, which eight
+     hours do not give back. */
+  const readyAt = (d, at = Date.now()) => {
+    const ms = restElapsed(d, at);
+    return ms == null || ms >= REST || (d.cycle_ms != null && d.cycle_ms < 60e3) ? null : at - ms + REST;
   };
   /* HOW FAR A RESTING DRIVER IS TOWARD THE EIGHT HOURS: the continuous rest,
      or, for one in the sleeper whom samsara-now finds part way through a
@@ -491,5 +499,5 @@
   // Whole minutes past the planned return, or 0.
   const overBy = (bar, now) => (bar.dataset.roadTo ? Math.max(0, Math.floor((now - plannedBack(bar)) / 60e3)) : 0);
 
-  window.SchedulerRoadBar = { draw, STATES, stateEl, AWAY, RIDING, HOUR, LOW, DUTY, REST, DRIVE, restElapsed, restMeter, VEHICLE_STATES, vehicleState, IDLE_MS, hours, mark, ago, short, words, restWords, restProgress };
+  window.SchedulerRoadBar = { draw, STATES, stateEl, AWAY, RIDING, HOUR, LOW, DUTY, REST, DRIVE, resting, restElapsed, readyAt, restMeter, VEHICLE_STATES, vehicleState, IDLE_MS, hours, mark, ago, short, words, restWords, restProgress };
 })();

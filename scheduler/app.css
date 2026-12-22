@@ -948,7 +948,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
   --scheduler-head-critical: var(--scheduler-on-road-ink);
   --scheduler-quiet: 1;
 }
-.scheduler-avail__name[data-on-trip] > :is(.scheduler-avail__kind, .scheduler-avail__who, .scheduler-avail__sign, .scheduler-avail__status),
+.scheduler-avail__name[data-on-trip] > :is(.scheduler-avail__kind, .scheduler-avail__who, .scheduler-avail__sign, .scheduler-avail__status, .scheduler-avail__meter),
 .scheduler-week--scroll .scheduler-row:not([data-shut]) > .scheduler-row-head[data-bus-id][data-on-trip] :is(.scheduler-row-head__num, .scheduler-row-head__body, .scheduler-row-head__place, .scheduler-row-head__equipment, .scheduler-row-head__signs) {
   --rux-text-primary: var(--scheduler-on-road-ink);
   --rux-text-secondary: var(--scheduler-on-road-ink);
@@ -1022,7 +1022,7 @@ abbr.scheduler-row-head__num { text-decoration: none; }
    red rather than the status red some themes lighten for a mark on a trip. */
 .scheduler-row-head__signs > svg[data-tone="error"] { color: var(--rux-support-error); }
 .scheduler-row-head__signs > svg[data-tone="warning"] { color: var(--scheduler-head-low); }
-.scheduler-avail__name[data-on-trip] > .scheduler-avail__sign > svg,
+.scheduler-avail__name[data-on-trip] > .scheduler-avail__sign:not([data-tone="quiet"]) > svg,
 .scheduler-row-head[data-on-trip] :is(.scheduler-row-head__signs > svg[data-tone], .scheduler-row-head__fuel:is([data-level="low"], [data-level="critical"]) > .scheduler-row-head__fuel-icon) { color: var(--rux-gray-100); --rux-icon-inner: var(--rux-status-yellow); }
 .scheduler-row-head[data-on-trip] .scheduler-row-head__fuel[data-level="low"] > .scheduler-row-head__fuel-icon { --rux-icon-inner: var(--rux-status-orange); }
 .scheduler-avail__name[data-on-trip] > .scheduler-avail__sign[data-tone="error"] > svg,
@@ -4317,6 +4317,7 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
   --scheduler-tile-hover: var(--scheduler-tile-on-hover);
   --scheduler-tile-selected: var(--scheduler-tile-on-hover);
 }
+.scheduler-avail__name[data-on-job] > .scheduler-avail__sign[data-tone="quiet"],
 .scheduler-avail__name[data-on-job] > .scheduler-avail__status { color: var(--rux-text-primary); }
 /* A DRIVER ON TIME OFF, on no trip, has their name and status in the
    placeholder ink, so they read as away and the drivers free to send stand
@@ -4343,7 +4344,26 @@ svg[data-badge="outline"] { --rux-icon-badge: currentColor; --rux-icon-path-2: c
 .scheduler-avail__duty { display: none; }
 .scheduler-avail__status:not(:has(> .scheduler-avail__left:not([hidden]))) { display: none; }
 .scheduler-avail__left[data-tone="warning"] { color: var(--scheduler-head-low); }
-:is(.scheduler-avail__sign, .scheduler-avail__status, .scheduler-avail__left)[hidden] { display: none; }
+:is(.scheduler-avail__sign, .scheduler-avail__status, .scheduler-avail__left, .scheduler-avail__meter)[hidden] { display: none; }
+/* The moon of a driver resting, no alert, is in its words' ink. */
+.scheduler-avail__sign[data-tone="quiet"] { color: var(--rux-text-helper); }
+/* THE BAR OF THEIR REST OR THEIR HOURS, 2px along the card's foot, 4px off it
+   and the words' 8px in from its sides, so on a green card it is a line on
+   the card and not a bite from its edge: filling as they rest, emptying as
+   they drive, yellow when the time left is low, or a green card's ink. */
+.scheduler-avail__meter {
+  position: absolute;
+  inset-inline: calc(var(--scheduler-side-clear) + var(--scheduler-bar-pad-inline));
+  inset-block-start: calc(var(--scheduler-row-clear) + var(--scheduler-tile-card-h) - var(--rux-spacing-02) - var(--rux-spacing-01));
+  block-size: var(--rux-spacing-01);
+  border-radius: var(--scheduler-meter-radius, 0);
+  pointer-events: none;
+  color: var(--rux-text-secondary);
+  background: linear-gradient(currentColor, currentColor) 0 0 / var(--scheduler-filled) 100% no-repeat, color-mix(in srgb, currentColor 30%, transparent);
+}
+.scheduler-aside .scheduler-avail__meter { inset-inline: calc(var(--scheduler-surface-inset) + var(--scheduler-bar-pad-inline)); }
+.scheduler-aside[data-week] .scheduler-avail__meter { inset-inline-end: var(--scheduler-bar-pad-inline); }
+.scheduler-avail__meter[data-tone="warning"] { color: var(--scheduler-head-low); }
 /* The first of them stands 8px after the name, as a bar's marks stand from its
    words: its own 4px and 4px the name keeps while it is drawn. */
 .scheduler-avail__name:has(> :is(.scheduler-avail__sign, .scheduler-avail__status):not([hidden])) > .scheduler-avail__who { margin-inline-end: var(--rux-spacing-02); }

@@ -38,7 +38,10 @@ the board, the Trips page or the connector's `needs_attention`.
   4. **Back and still open:** the trips `close-out.js` says are back and
      still lack an invoice, or a PO or a payment.
   5. **Paperwork:** a driver's licence or medical card that has ended, ends
-     within the Drivers page's 30 days, or is not on file.
+     within the Drivers page's 30 days, or is not on file, and a bus whose
+     maintenance is overdue, as the board's engine icon says it. A customer's
+     insurance certificate is not asked for, because no rule yet says who
+     needs one.
 - **A section is its count and its first few rows, then All N into the page
   that owns the list,** Trips with `?show=`, Drivers or Documents, so Today
   sums up and is never a second list.
@@ -51,31 +54,28 @@ the board, the Trips page or the connector's `needs_attention`.
 - **It reads when it opens and again when its tab is shown,** with no
   realtime channel, because it is read rather than worked in.
 
+- **A Mac opens on the board, with Today first in the side nav,** because
+  the office works on the board all day; a phone opens on Today, as
+  `docs/plans/scheduler-phone-layout.md` decides.
+- **A row on Today opens the list it came from:** on a Mac the board with
+  that pane open, by `./?pane=`, and on a phone the To do page at that list,
+  because a count that leaves the finding to the reader is half an answer.
+  The board opened any other way still opens with its panes shut.
+- **A confirmed trip's missing itinerary or PO waits for the chase window,**
+  as an unconfirmed trip's confirmation does, because a trip months away
+  that lacks only its itinerary would bury the customers who hold a trip up.
+- **Today shows the buses free on each day of the next three weeks on a
+  Mac, and today's alone on a phone,** counted by
+  `scheduler/availability.js`, so a quote request is answered at a glance.
+
 ## Questions
 
-- On a Mac, does the Scheduler open on Today, or stay on the board with
-  Today first in the side nav? Staying on the board is the default, since
-  the office works there all day; a phone opens on Today, as
-  `docs/plans/scheduler-phone-layout.md` decides.
-- The screen inventory keeps the to do list and Trip prep the board's alone, and
-  the board opens with its panes shut. May a row on Today open the board
-  with that pane open, by an address such as `./?pane=departures`, or does
-  Today only count them and send people to the board?
-- Should a confirmed trip's missing itinerary or PO wait for the chase
-  window before it asks, as an unconfirmed trip's confirmation does? As the
-  rule stands, a confirmed trip months away asks after every follow-up wait,
-  and those rows would bury Waiting on customers.
-- Does a customer with a trip coming up need a current insurance certificate
-  on file? If so, that is a new rule in `document-status.js`, shown on the
-  Documents page and under Paperwork.
-- Should Today show how many buses are free on each of the next three weeks'
-  days, for answering a quote request at a glance?
-- Should Paperwork name a bus, such as one with an open defect on its
-  Maintenance tab? No rule yet says when a bus is due.
+None open.
 
 ## Tasks
 
-- [ ] Change `follow-up.js` as the chase-window question is answered, with
+- [ ] Hold a confirmed trip's missing itinerary or PO in `follow-up.js`
+  until the chase window, with
   `scheduler/tools/check-to-do.mjs`'s sample trips and §3 of
   `scheduler/docs/booking.md` in the same commit.
 - [ ] Move the licence and medical card rule, `expiry` in
@@ -86,11 +86,11 @@ the board, the Trips page or the connector's `needs_attention`.
   `elements-grid--subgrid` in `design/data/carbon-react-dom.json`.
 - [ ] Build `scheduler/today.html` and `scheduler/today.js` from that
   template: the five sections, each read through the modules above.
-- [ ] Give the board an address that opens a pane, if the to do list and
-  Trip prep question allows it, and correct that row of §2 of the screen
-  inventory.
-- [ ] Add Today to the side nav of every Scheduler page, where the landing
-  question puts it.
+- [ ] Give the board `?pane=`, which opens it with that pane open, and
+  correct the to do list and Trip prep row of §2 of the screen inventory.
+- [ ] Add the free buses, three weeks of days on a Mac and today's count on
+  a phone, read once by `availability.js`'s `readEach`.
+- [ ] Add Today to the side nav of every Scheduler page, first.
 - [ ] Add Today's row to `scheduler/docs/screen-inventory.md` and its
   paragraph to `scheduler/README.md`.
 - [ ] Open Today on :8641 in Chrome in every theme and at phone width, and

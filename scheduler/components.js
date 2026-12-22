@@ -275,9 +275,9 @@
   }
 
   /* A bus's tile as the board draws it, its drawing and number on line 1,
-     the drawing wearing its dot while the kit has a mark, then bus-head.js's
-     readings and its kit. */
-  function tileOf(head, bus, live) {
+     then bus-head.js's place, alert, readings and kit. `yard` is the yard's
+     point, and `out` a bus seen out on its trip, whose card is green. */
+  function tileOf(head, bus, live, { yard = null, out = false } = {}) {
     const top = el('div', 'scheduler-row-head__top');
     // A button, as the board's number is the button of its tip.
     const num = el('button', 'scheduler-row-head__num');
@@ -295,7 +295,8 @@
     head.appendChild(top);
     head.dataset.busId = bus.id;
     head.title = [bus.number, `${bus.capacity} pax`, bus.type].join(' · ');
-    BusHead.draw(head, bus, live);
+    head.toggleAttribute('data-on-trip', out);
+    BusHead.draw(head, bus, live, { yard });
   }
 
   function boardOf(sample, data) {
@@ -307,7 +308,7 @@
       const none = r.head === 'No vehicle';
       const row = el('div', `scheduler-row${none ? ' scheduler-row--unassigned' : r.partner ? ' scheduler-row--partner' : ''}`);
       const head = el('div', 'scheduler-row-head');
-      if (r.bus) tileOf(head, data.busesById.get(r.bus), r.live);
+      if (r.bus) tileOf(head, data.busesById.get(r.bus), r.live, r);
       else {
         // A partner's and the unassigned row's tiles, as data.js draws them: the name, and the partner's mark or the vehicles still wanting one.
         const top = el('div', 'scheduler-row-head__top');

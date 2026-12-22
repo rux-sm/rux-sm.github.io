@@ -595,30 +595,42 @@
       intro: 'Each kind of mark and each handling state on a bar of each trip state, unconfirmed, confirmed, out, back and cancelled, then every mark at once.',
       samples: [seatMarks, alertMarks, tagMarks, noteMarks, handling, allMarks],
     };
-    /* THE BUS TILE, a bus's head on the Mac's board of six lines, each with
-       what samsara-now says of it, `live`, or null for a bus it does not
-       answer for. */
-    const tile = (bus, live, ...bars) => ({ head: busesById.get(bus).number, bus, live, bars });
-    const tileLive = o => ({ engine: 'off', engine_at: new Date(now - 6 * HOUR).toISOString(), fuel: 80, def: 60, fault: null, faults: [], ...o });
+    /* THE BUS TILE, a bus's head on the Mac's board, each with what
+       samsara-now says of it, `live`, or null for a bus it does not answer
+       for. A bus is in the yard unless its sample puts it away, and `out`
+       is a bus seen out on its trip. */
+    const tile = (bus, live, ...bars) => ({ head: busesById.get(bus).number, bus, live, yard, bars });
+    const tileLive = o => ({ engine: 'off', engine_at: new Date(now - 6 * HOUR).toISOString(), fuel: 80, def: 60, fault: null, faults: [], lat: yard[0], lng: yard[1], ...o });
+    const tileAway = place => ({ place, lat: away[0], lng: away[1] });
     const busTile = {
       id: 'bus-tile', title: 'The vehicle tile',
-      intro: 'A vehicle\'s tile level with its bar: its drawing, with an alert\'s dot where it has a mark, and its number, the state under it, and the fuel on the last line.',
+      intro: 'A vehicle\'s tile level with its bar, each line led by its icon: its drawing and number, with its state at the line\'s end; its pin and where it is; its alert in its colour; and its fuel, with its sleeper and lift.',
       samples: [
-        { name: 'Moving', note: 'The speed in green in its box, and the fuel in quarters on line 6.', days: 3, tiles: true,
-          rows: [tile('b101', tileLive({ engine: 'on', engine_at: new Date(now - 2 * HOUR).toISOString(), mph: 57, fuel: 78 }),
+        { name: 'At rest in the yard', note: 'The number, Yard after its pin, the fuel, and the sleeper and lift at the foot.', days: 3, tiles: true,
+          rows: [tile('b101', tileLive({ fuel: 78 }),
             bar(trip({ customer: 'Coastal Youth Choir', destination: 'El Paso, TX', buses: [crewed('b101')] })))] },
-        { name: 'A low DEF', note: 'Idling past 30 minutes in amber, a low tank in orange and a low DEF the amber mark.', days: 3, tiles: true,
+        { name: 'Moving', note: 'The speed in green at the number\'s line end, and its town after the pin.', days: 3, tiles: true,
+          rows: [tile('b102', tileLive({ engine: 'on', engine_at: new Date(now - 2 * HOUR).toISOString(), mph: 57, fuel: 64, ...tileAway('Falfurrias, TX, 78355') }),
+            bar(trip({ customer: 'Harbor Tours', destination: 'Galveston, TX', buses: [crewed('b102')] })))] },
+        { name: 'A yellow alert', note: 'Idling past 30 minutes is the alert, its icon and words yellow, a low DEF the count after it, and a low tank orange.', days: 3, tiles: true,
           rows: [tile('b106', tileLive({ engine: 'idle', engine_at: new Date(now - 34 * MIN).toISOString(), fuel: 22, def: 9 }),
             bar(trip({ customer: 'Riverbend Seniors', destination: 'Laredo, TX', buses: [crewed('b106')] })))] },
-        { name: 'No signal', note: 'The last fuel stays, the age under No signal, and the inspection alert red.', days: 3, tiles: true,
+        { name: 'A red alert', note: 'The engine\'s stop lamp, its icon and words red.', days: 3, tiles: true,
+          rows: [tile('b119', tileLive({ fuel: 72, fault: 'stop' }),
+            bar(trip({ customer: 'Northside Band', destination: 'Austin, TX', buses: [crewed('b119')] })))] },
+        { name: 'Out on a trip', note: 'The card green, every word and icon in its dark ink, the state at the number\'s line end.', days: 3, tiles: true,
+          rows: [{ ...tile('b105', tileLive({ engine: 'idle', engine_at: new Date(now - 14 * MIN).toISOString(), fuel: 100, ...tileAway('Brownsville, TX, 78520') })), out: true }] },
+        { name: 'Out on a trip, with an alert', note: 'On green the alert takes the card\'s dark ink, since yellow and red do not read there.', days: 3, tiles: true,
+          rows: [{ ...tile('b106', tileLive({ engine: 'on', mph: 68, fuel: 51, fault: 'check', ...tileAway('Abbott, TX, 76621') })), out: true }] },
+        { name: 'No signal', note: 'No signal at the number\'s line end, no place, the last fuel, and an unsafe inspection the red alert.', days: 3, tiles: true,
           rows: [tile('b103', { engine: null, seen: new Date(now - 25 * MIN).toISOString(), fuel: 64,
             inspections: [{ status: 'unsafe', kind: 'post', at: new Date(now - HOUR).toISOString() }] },
             bar(trip({ customer: 'Harbor Tours', destination: 'Galveston, TX', buses: [crewed('b103')] })))] },
-        { name: 'A minibus', note: 'A vehicle of a later type wears its type\'s drawing for its number, here the solid shuttle with an amber mark\'s dot.', days: 3, tiles: true,
+        { name: 'A minibus', note: 'A vehicle of a later type wears its type\'s drawing for its number, here the solid shuttle, and a low DEF is its yellow alert.', days: 3, tiles: true,
           rows: [tile('b130', tileLive({ fuel: 70, def: 9 }), bar(trip({ customer: 'Riverbend Seniors', destination: 'Brownsville, TX', buses: [crewed('b130')] })))] },
         { name: 'A long number', note: 'Cut short with an ellipsis on line 1, the whole of it in the tip and title.', days: 3, tiles: true,
           rows: [tile('b120', tileLive({ fuel: 100 }), bar(trip({ customer: 'Northside Band', destination: 'Austin, TX', buses: [crewed('b120')] })))] },
-        { name: 'An inspection date only', note: 'A vehicle Samsara does not answer for shows its inspection, amber within 45 days.', days: 3, tiles: true,
+        { name: 'A vehicle Samsara does not answer for', note: 'No place and no fuel, and an inspection within 45 days its yellow alert.', days: 3, tiles: true,
           rows: [tile('b121', null, bar(trip({ customer: 'Mesa Robotics Club', destination: 'Houston, TX', buses: [crewed('b121')] })))] },
         { name: 'A partner\'s vehicle and No vehicle', note: 'A partner\'s name over its mark, and No vehicle over how many still want one.', days: 3, tiles: true,
           rows: [partnerRowOf('p1', bar(covered, { slot: 1 })), row('No vehicle', bar(trip({ customer: 'Mesa Robotics Club', destination: 'Port Aransas, TX' }), { assign: null }))] },

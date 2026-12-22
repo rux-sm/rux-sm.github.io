@@ -91,11 +91,12 @@ const DRAWN = `(async theme => {
     const layers = [];
     for (let a = e; a; a = a.parentElement) {
       const cs = getComputedStyle(a), b = rgba(cs.backgroundColor);
-      if (b[3]) layers.push(b);
+      // A card drawn as a part under its element's words is over that element's own fill, so it is read first.
       if (a !== e) for (const part of ['::before', '::after']) {
         const p = getComputedStyle(a, part);
         if (p.content !== 'none' && p.position === 'absolute' && p.zIndex === '-1' && rgba(p.backgroundColor)[3]) layers.push(rgba(p.backgroundColor));
       }
+      if (b[3]) layers.push(b);
       if (b[3] === 1) break;
     }
     return layers.reverse().reduce((under, top) => over(top, under), [255, 255, 255, 1]);

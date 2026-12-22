@@ -59,7 +59,7 @@ out of it.
 - **An alert is said once,** as one row on Today and one line on its trip,
   never again in the same screen.
 - **Week has two views, Buses and Trips, in Carbon's content switcher,
-  and opens on Buses.** Buses is the whole week on one screen, a bus a 44px
+  and opens on Buses.** Buses is a week on screen, a bus a 44px
   row and a day a column, each trip a bar in its colour, a day out of
   service hatched and a count of free buses under each day; a tap on a bar
   opens the trip and a tap on an empty day starts a trip on that bus and
@@ -78,8 +78,10 @@ out of it.
 - **Week's Trips and Buses replace the phone board's two days,** because the
   Buses grid answers whether a bus is free on a day for the whole week at
   once.
-- **A swipe across Week moves it a week,** and the arrows beside its title
-  do the same, so the swipe is never the only way.
+- **A finger scrolls Buses across the days as the Mac's board scrolls,**
+  smoothly, coming to rest on a day and on a row, because rux asked for the
+  board's scroll by touch. A swipe across Trips moves it a week, and the
+  arrows beside the switcher move either, so a gesture is never the only way.
 - **A tapped trip opens its screen whole,** because the half sheet kept the
   board in view behind it, and the phone no longer has that board.
 - **A trip's screen:** its head (its status tags, where, the customer, the

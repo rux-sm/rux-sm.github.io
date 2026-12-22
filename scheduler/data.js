@@ -134,6 +134,13 @@
   if (!gridEl || !schEl || !statusEl) return;
   // The frame a phone's week is next drawn in, `askWeek`'s, up here because the board asks before the week's own lines are reached.
   let wkFrame = 0;
+  /* Where a phone's Buses stands in the strip, up here for the same reason:
+     `wkAt` the day at its start, in days from the strip's first, `wkAim` a
+     day the board has been put at and Buses has yet to follow to, and
+     `wkMoving` true while a finger or an arrow is scrolling it. */
+  let wkAt = null;
+  let wkAim = null;
+  let wkMoving = false;
 
   // -- dates, all local -----------------------------------------------------
   // Never toISOString(): it converts to UTC first, so west of Greenwich every
@@ -2088,6 +2095,7 @@
     if (!w || !stripStart || !schEl.clientWidth) return;
     schEl.scrollLeft = left ?? stripAt() * w;
     placedLeft = schEl.scrollLeft;
+    if (left == null && phoneWeek()) wkAim = stripAt();
     unreadPrint = null;
     const days = viewDays();
     drawNear(days);
@@ -23503,7 +23511,8 @@
     if (fitOwed && !menuOpen()) { fitOwed = false; fitRows(); }
   });
   function scrollStopped() {
-    if (!weekMotion || !stripStart) return;
+    // A phone's Buses puts the board at each day it passes, and the board has stopped once Buses has.
+    if (!weekMotion || !stripStart || wkMoving) return;
     followScroll();
     placedLeft = schEl.scrollLeft;
     endStripHold();
@@ -23640,7 +23649,8 @@
   function scrollStripTo(at) {
     const w = dayWidth();
     if (!w) return;
-    // Under a phone's week the strip is out of sight, so it is put there at once.
+    // Under a phone's week the strip is out of sight, so it is put there at once, and Buses follows it.
+    if (phoneWeek()) wkAim = at;
     schEl.scrollTo({ left: at * w, behavior: reducedMotion.matches || phoneWeek() ? 'instant' : 'smooth' });
   }
   /* WEEK ON A PHONE: Trips and Buses, week-views.js's, in place of the
@@ -23648,13 +23658,14 @@
      the days it holds in view are the week's and a trip still opens from its
      bar there. The content switcher over them picks the view, kept in this
      browser with the board's other view settings, and the arrows beside it
-     and a swipe across the week move it a week. Both are drawn from the
-     strip's rows as `layOutBoard` laid them, with every bar drawn and every
-     day the view crosses, and only where what they say has changed. Over
-     Trips stands the week as the iPhone's Calendar has it: each day its
-     weekday's letter over its date, today in the day band's colour, and a
-     dot under a day where a trip carries a warning mark, red where one is
-     an error; a tap on a day brings its trips to the top of the list. */
+     move it a week. A finger scrolls Buses across the strip's days as the
+     board's scroll goes on a Mac, and a swipe across Trips moves it a week.
+     Both are drawn from the strip's rows as `layOutBoard` laid them, with
+     every bar drawn and every day the view crosses, and only where what
+     they say has changed. Over Trips stands the week as the iPhone's
+     Calendar has it: each day its weekday's letter over its date, today in
+     the day band's colour; a tap on a day brings its trips to the top of
+     the list. */
   const WeekViews = window.SchedulerWeekViews;
   const wkEl = document.getElementById('scheduler-wk');
   const wkBarEl = document.getElementById('scheduler-wk-bar');
@@ -23667,40 +23678,48 @@
   // The bar Show in Week marks, by its key, and the day the list is brought to, once drawn.
   let wkMarked = null;
   let wkGoTo = null;
-  /* The week `cursor` falls in, as week-views.js draws it: its days, each
-     with its free buses, its trips and its worst alert, Buses' rows and
-     Trips' lists. A bus is free on a day with no trip and no day out of
-     service, as the trip screen's list of buses counts it. */
+  /* What week-views.js draws: for Trips the week `cursor` falls in, and for
+     Buses the weeks around the days on screen, WK_REACH days either side of
+     the two weeks those fall in, so it is the same until a scroll crosses
+     into another week. Its days, each with its free buses and its trips,
+     Buses' rows and Trips' lists. A bus is free on a day with no trip and
+     no day out of service, as the trip screen's list of buses counts it. */
+  const WK_REACH = 14;
   function weekModel() {
-    const first = firstDayOf(cursor);
-    const last = addDays(first, WEEK - 1);
-    const from = daysBetween(stripStart, first);
+    const total = daysBetween(stripStart, stripEnd) + 1;
+    const buses = view.week === 'buses';
+    const at = buses ? wkAt ?? stripAt() : daysBetween(stripStart, firstDayOf(cursor));
+    const week = Math.floor(at / WEEK) * WEEK;
+    const from = buses ? Math.max(0, week - WK_REACH) : at;
+    const n = buses ? Math.min(total, week + 2 * WEEK + WK_REACH) - from : WEEK;
+    const first = addDays(stripStart, from);
+    const last = addDays(first, n - 1);
     const today = iso(new Date());
-    const days = Array.from({ length: WEEK }, (_, i) => {
+    const [heldFrom, heldTo] = heldOf(stripData).map(iso);
+    const days = Array.from({ length: n }, (_, i) => {
       const day = iso(addDays(first, i));
-      return { day, today: day === today, free: 0, trips: 0 };
+      return { day, today: day === today, free: 0, trips: 0, held: day >= heldFrom && day <= heldTo };
     });
-    const [heldFrom, heldTo] = heldOf(stripData);
-    const busy = iso(first) < iso(heldFrom) || iso(last) > iso(heldTo);
+    const busy = days.slice(at - from, at - from + WEEK).some(d => !d.held);
     const customers = lists.customers || [];
     const shortOf = trip => customers.find(c => c.id === trip.customer_id)?.short_name || null;
     const dayWords = d => addDays(first, d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-    const lists7 = days.map(() => new Map());
+    const byDay = days.map(() => new Map());
     const rows = [];
     wkBars = new Map();
     for (const row of stripRows) {
       if (row.cancelled && !showCancelled) continue;
       const kind = row.bus ? 'bus' : row.partner ? 'partner' : row.cancelled ? 'cancelled' : 'open';
-      const taken = Array(WEEK).fill(false);
+      const taken = Array(n).fill(false);
       const off = kind !== 'bus' ? [] : row.windows.map(w => [clip(w.start_date, w.end_date, first, last), w]).filter(([place]) => place)
         .map(([place, w]) => ({ start: place.start, span: place.span, words: `Out of service: ${w.reason || 'no reason given'}` }));
       for (const w of off) for (let d = w.start; d < w.start + w.span; d++) taken[d] = true;
-      const open = Array(WEEK).fill(0);
+      const open = Array(n).fill(0);
       const laneEnds = [];
-      const inWeek = row.items.filter(item => item.b && item.start < from + WEEK && item.end > from).sort((a, b) => a.start - b.start || a.lane - b.lane);
-      const bars = inWeek.map(item => {
+      const shown = row.items.filter(item => item.b && item.start < from + n && item.end > from).sort((a, b) => a.start - b.start || a.lane - b.lane);
+      const bars = shown.map(item => {
         const { trip, leg, assign } = item.b;
-        const start = Math.max(item.start, from) - from, end = Math.min(item.end, from + WEEK) - from;
+        const start = Math.max(item.start, from) - from, end = Math.min(item.end, from + n) - from;
         let lane = laneEnds.findIndex(e => e <= start);
         if (lane < 0) lane = laneEnds.length;
         laneEnds[lane] = end;
@@ -23715,19 +23734,19 @@
         for (let d = start; d < end; d++) {
           taken[d] = true;
           if (kind === 'open') open[d] += 1;
-          if (!lists7[d].has(legKey)) {
+          if (!byDay[d].has(legKey)) {
             const n = from + d - item.start + 1, of = item.end - item.start;
             const when = n === 1 ? hhmm(leg.depart, true) : n === of ? (leg.back ? `Back ${hhmm(leg.back, true)}` : 'Back') : `Day ${n} of ${of}`;
-            lists7[d].set(legKey, { key: item.key, hue, where, who, when, cancelled: !!row.cancelled, vehicles: [], noBus: 0, crew: [],
+            byDay[d].set(legKey, { key: item.key, hue, where, who, when, cancelled: !!row.cancelled, vehicles: [], noBus: 0, crew: [],
               // A trip already out leads its day, then each by when it leaves, and the cancelled last.
               order: `${row.cancelled ? '2' : n === 1 ? '1' : '0'}${leg.depart || ''}`, marked: false });
           }
-          const entry = lists7[d].get(legKey);
+          const entry = byDay[d].get(legKey);
           entry.marked ||= wkMarked === item.key;
           if (vehicle) entry.vehicles.push(vehicle); else if (kind === 'open') entry.noBus += 1;
           for (const name of crew) if (!entry.crew.includes(name)) entry.crew.push(name);
         }
-        return { key: item.key, start, span: end - start, lane, fromPrev: item.start < from, toNext: item.end > from + WEEK, hue, label: place,
+        return { key: item.key, start, span: end - start, lane, hue, label: place,
           crew: crew.length ? `${crew[0]}${crew.length > 1 ? ` +${crew.length - 1}` : ''}` : '',
           words: [where, who, start === end - 1 ? dayWords(start) : `${dayWords(start)} to ${dayWords(end - 1)}`, vehicle].filter(Boolean).join(', '),
           marked: wkMarked === item.key };
@@ -23738,21 +23757,21 @@
         if (active) taken.forEach((t, d) => { if (!t) days[d].free += 1; });
         const name = String(row.bus.number ?? vehicleName(row.bus));
         rows.push({ kind, id: row.bus.id, name, words: vehicleName(row.bus), lanes: laneEnds.length, bars, off,
-          empty: active && client ? taken.flatMap((t, d) => (t ? [] : [d])) : [] });
+          empty: active && client ? taken.flatMap((t, d) => (t || !days[d].held ? [] : [d])) : [] });
       } else if (bars.length) {
         const name = row.partner ? row.partner.name : row.cancelled ? 'Cancelled trips' : `No ${vehicleNoun(1)} yet`;
         rows.push({ kind, id: row.partner?.id ?? kind, name, words: row.partner ? `${name}, a partner` : name,
           lanes: kind === 'open' ? 1 : laneEnds.length, bars: kind === 'open' ? [] : bars, off: [], empty: [], open: kind === 'open' ? open : null });
       }
     }
-    const list = lists7.map((byLeg, d) => [...byLeg.values()].sort((a, b) => a.order.localeCompare(b.order)).map(t => {
+    const list = byDay.map((byLeg, d) => [...byLeg.values()].sort((a, b) => a.order.localeCompare(b.order)).map(t => {
       const buses = [t.vehicles.join(', '), t.noBus ? `${t.noBus > 1 ? `${t.noBus} with no` : 'No'} ${vehicleNoun(1)}` : null].filter(Boolean).join(', ');
       if (!t.cancelled) days[d].trips += 1;
       return { key: t.key, hue: t.hue, where: t.where, who: [t.who, buses, t.crew.join(', ')].filter(Boolean).join(' · '), when: t.when,
         tag: t.cancelled ? 'Cancelled' : null, marked: t.marked,
         words: [t.where, t.who, t.cancelled ? 'cancelled' : t.when, buses, t.crew.join(', ')].filter(Boolean).join(', ') };
     }));
-    return { days, rows, list, busy };
+    return { from, total, days, rows, list, busy };
   }
   // The week's row of days, seven buttons made once and written only where they change.
   function drawWeekStrip(days) {
@@ -23779,6 +23798,7 @@
     if (!wkEl || !WeekViews) return;
     if (!phoneWeek()) {
       if (wkPrint) { wkPrint = wkWeek = ''; wkEl.replaceChildren(); }
+      wkAt = wkAim = null;
       return;
     }
     pageEl.dataset.weekView = view.week;
@@ -23794,17 +23814,34 @@
       if (wkPrint !== 'loading') { wkPrint = 'loading'; wkEl.replaceChildren(WeekViews.loading()); }
       return;
     }
+    const buses = view.week === 'buses';
+    // Buses opens where the board stands, and follows it wherever it is put.
+    const had = wkEl.firstElementChild;
+    if (buses && !had?.classList.contains('scheduler-wk__buses')) wkAim ??= stripAt();
+    if (buses && wkAim != null) wkAt = wkAim;
     const model = weekModel();
-    drawWeekStrip(model.days);
+    if (!buses) drawWeekStrip(model.days);
     const print = `${view.week}${JSON.stringify(model)}`;
     if (print !== wkPrint) {
       wkPrint = print;
-      // The same week drawn again keeps its place; another starts at its top.
-      const week = `${view.week}|${model.days[0].day}`;
-      const top = week === wkWeek ? wkEl.scrollTop : 0;
-      wkWeek = week;
-      wkEl.replaceChildren(WeekViews[view.week](model));
-      wkEl.scrollTop = top;
+      if (buses) {
+        // Drawn into the box it stands in, so a scroll under way keeps its place.
+        const box = WeekViews.buses(model, had);
+        if (box !== had) { wkEl.replaceChildren(box); wkDayW = 0; wkAim ??= wkAt; }
+        wkWeek = '';
+      } else {
+        // The same week drawn again keeps its place; another starts at its top.
+        const week = `${view.week}|${model.days[0].day}`;
+        const top = week === wkWeek ? wkEl.scrollTop : 0;
+        wkWeek = week;
+        wkEl.replaceChildren(WeekViews.trips(model));
+        wkEl.scrollTop = top;
+      }
+    }
+    if (buses && wkAim != null && wkDayWidth()) {
+      wkAt = Math.max(0, Math.min(model.total - WEEK, wkAim));
+      wkAim = null;
+      wkEl.scrollLeft = wkAt * wkDayWidth();
     }
     const sticky = wkEl.querySelector('.scheduler-wk__top')?.offsetHeight ?? 0;
     const bring = node => { if (node) wkEl.scrollTop += node.getBoundingClientRect().top - wkEl.getBoundingClientRect().top - sticky; };
@@ -23818,12 +23855,61 @@
       }
     }
   }
-  // Bars drawn change the dots, so the week is drawn again once a frame's bars are in.
+  // The week is drawn again once a frame's bars are in.
   function askWeek() { if (!wkFrame) wkFrame = requestAnimationFrame(() => { wkFrame = 0; drawWeek(); }); }
-  // The week `weeks` on from the one in view, its first day as the View menu sets it.
+  /* BUSES SCROLLS ACROSS THE STRIP'S DAYS under a finger, by the browser's
+     own scroll, and comes to rest on a day and on a row by its scroll snap,
+     app.css's, which a touch scroll ends on as its glide does. The board
+     under it is put at each day Buses passes, so the week in view, the
+     month over it and what is read follow as they do the board's own
+     scroll, and the board's stop is held until Buses has stopped. */
+  let wkDayW = 0;
+  // A day's width in Buses, measured once a draw or a new width.
+  const wkDayWidth = () => (wkDayW ||= wkEl.querySelector('.scheduler-wk__day-at')?.getBoundingClientRect().width || 0);
+  // The day an arrow's last press is going to, while Buses is still on its way there.
+  let wkAimDay = null;
+  wkEl?.addEventListener('scroll', () => {
+    if (view.week !== 'buses' || !stripStart || wkAt == null || wkAim != null || !phoneWeek()) return;
+    const w = wkDayWidth();
+    const at = w ? Math.round(wkEl.scrollLeft / w) : wkAt;
+    // A scroll up or down, and this script's own placing, leave the board where it is.
+    if (at === wkAt) return;
+    wkAt = at;
+    wkMoving = true;
+    schEl.scrollTo({ left: at * dayWidth(), behavior: 'instant' });
+    askWeek();
+  }, { passive: true });
+  wkEl?.addEventListener('scrollend', () => {
+    wkAimDay = null;
+    if (!wkMoving) return;
+    wkMoving = false;
+    scrollStopped();
+  });
+  // Another width is another day's width, so Buses is put back on its day.
+  if (wkEl && window.ResizeObserver) {
+    let wide = 0;
+    new ResizeObserver(() => {
+      const now = wkEl.clientWidth;
+      if (!now || now === wide) return;
+      wide = now;
+      wkDayW = 0;
+      if (view.week === 'buses' && wkAt != null) { wkAim ??= wkAt; askWeek(); }
+    }).observe(wkEl);
+  }
+  /* The week `weeks` on from the one in view. Buses scrolls there, seven
+     days on from the day at its start, or from the day its last press was
+     going to, as the board's arrows do; Trips, and Buses past the strip's
+     end, go to that week's first day as the View menu sets it. */
   function stepPhoneWeek(weeks) {
     wkMarked = null;
     toast(null);
+    const w = view.week === 'buses' && stripStart && wkAt != null ? wkDayWidth() : 0;
+    const to = (wkAimDay ?? wkAt) + weeks * WEEK;
+    if (w && to >= 0 && to <= daysBetween(stripStart, stripEnd) + 1 - WEEK) {
+      wkAimDay = to;
+      wkEl.scrollTo({ left: to * w, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+      return;
+    }
     stopStripScroll();
     cursor = addDays(firstDayOf(cursor), weeks * WEEK);
     show();
@@ -23883,15 +23969,17 @@
     clearSelection();
     view.week = 'buses';
     saveView('week');
-    if (iso(firstDayOf(day)) !== iso(firstDayOf(cursor))) { stopStripScroll(); cursor = firstDayOf(day); show(); }
+    // The days on screen start on `cursor`, wherever a scroll left them.
+    const on = daysBetween(cursor, day);
+    if (on < 0 || on >= WEEK) { stopStripScroll(); cursor = firstDayOf(day); show(); }
     drawWeek();
   }
 
-  /* A SWIPE ACROSS THE WEEK MOVES IT A WEEK, as the arrows beside the
-     switcher do. app.css lets a finger pan the week up and down only, so a
+  /* A SWIPE ACROSS TRIPS MOVES IT A WEEK, as the arrows beside the
+     switcher do. app.css lets a finger pan Trips up and down only, so a
      swipe that starts up or down is the list's own scroll, and one that
      starts sideways and goes far enough, or is a flick, steps a week once
-     the finger lifts. It reads touch events, which Safari keeps sending once
+     the finger lifts. Buses scrolls sideways itself, so it has none. It reads touch events, which Safari keeps sending once
      it has started a pan of its own, where it cancels the pointer. */
   const SWIPE_START = 8;     // px before a swipe says which way it goes
   const SWIPE_FAR = 64;      // px a slow swipe goes before it steps a week
@@ -23899,7 +23987,7 @@
   let swipe = null;
   const swipeStart = e => {
     swipe = null;
-    if (e.touches.length !== 1 || !phoneWeek()) return;
+    if (e.touches.length !== 1 || !phoneWeek() || view.week === 'buses') return;
     const t = e.touches[0];
     swipe = { id: t.identifier, x: t.clientX, y: t.clientY, at: e.timeStamp, sideways: null };
   };

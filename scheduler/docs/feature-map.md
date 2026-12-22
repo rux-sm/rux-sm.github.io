@@ -55,7 +55,7 @@ pages, opened from a driver's Trips tab, are in `../share/`.
 | Team chat | header; Ask Rux in its head | Ask Rux needs a Claude key | `team-chat.js` |
 | Face pile | header, wide screens only | someone else on the page | `people.js`, `app.css` |
 | The week (calendar), Month | toolbar's first two buttons; Month also turns a month a swipe, or M or Y held with ←/→, its tooltip saying so | — | `data.js`, `app.css` |
-| Today, Previous week, Next week | toolbar; T, ←/→ (Shift a week); on a phone the arrows stand beside Buses and Trips, and a swipe across the week steps it | Today is wide screens only | `data.js` |
+| Today, Previous week, Next week | toolbar; T, ←/→ (Shift a week); on a phone the arrows stand beside Buses and Trips, a finger scrolls Buses across the days, and a swipe across Trips steps it a week | Today is wide screens only | `data.js` |
 | Buses, Trips | on a phone, the switcher under the toolbar, in place of the board, Buses first. Buses: a row a bus, its number opening the vehicle's screen, a bar a trip, where it goes over who drives it, an empty day starting New trip on that bus and day, Free under each day, No bus yet's counts opening Trips at that day. Trips: the week's seven days, a tap bringing a day to the top, then each day's head with its trips and free buses and a row a trip, which opens the trip's screen | a phone | `week-views.js`, `data.js` |
 | To do list | toolbar; pane on the left | — | `to-do-list.js`, `to-do-rows.js` |
 | Trip prep | toolbar, the clipboard; day menu, every leg leaving that day | — | `departures-panel.js`, `departures.js` |

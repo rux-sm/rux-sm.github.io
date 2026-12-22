@@ -15,11 +15,10 @@
      long has a mark, as every other warning does; off a trip
      it shows only while the engine runs, the state warns or the signal is
      lost, so a bus at rest says nothing of an engine off. Under the number,
-     where the bus is: `Yard` within a quarter mile of the yard, road.js's
-     awayFrom, and otherwise its town, its state only outside Texas, for a
-     bus parked or moving alike, since yard or away is what the
-     column answers; off a trip app.css writes only a town, since the yard
-     is where a bus at rest is. At its foot the pump and the fuel's
+     after Carbon's location pin, where the bus is: `Yard` within a quarter
+     mile of the yard, road.js's awayFrom, and otherwise its town, its state
+     only outside Texas, for a bus parked or moving alike, on a trip or off
+     it, since yard or away is what the column answers. At its foot the pump and the fuel's
      percent, and at that line's end the bus's sleeper and wheelchair lift,
      what the office picks a bus by. Its whole place, when it was last seen
      and its inspection are the number's toggletip's.
@@ -39,7 +38,8 @@
      bus speeds or idles too long. Maintenance Samsara counts overdue is the tip's alone and the
      Fleet page's, since it does not stop the bus going out today. The words of each are the number's toggletip's. The
      kit holds them worst first; the Mac's tile spells the worst one's few
-     words on its third line, the alert line, and a phone's narrow column
+     words on its third line, the alert line, after its round icon and in
+     its colour, and a phone's narrow column
      shows the papers' mark with the out-of-service mark and the worst
      one's tone as the drawing's dot.
    Until samsara-now first answers, every bus is drawn at rest, Off with
@@ -316,10 +316,10 @@
     head.toggleAttribute('data-tells', running(shown) || state?.tone === 'warning' || !!noSignal(shown));
 
     head.querySelector(':scope > .scheduler-row-head__place')?.remove();
-    // The place, under the number and starting where it does.
+    // The place, under the number, after its pin, as the pump leads the fuel.
     if (where) {
       const line = el('span', 'scheduler-row-head__place');
-      line.appendChild(el('span', 'scheduler-row-head__place-name', where.words));
+      line.append(svgUse('#i-location', '16', '0 0 32 32'), el('span', 'scheduler-row-head__place-name', where.words));
       if (where.yard) line.dataset.yard = '';
       head.appendChild(line);
     }
@@ -382,8 +382,9 @@
   /* A MARK IS SPELLED OUT WHERE THE TILE HAS A LINE FOR IT, AND A DOT
      ONLY WHERE IT HAS NONE, docs/board-layout.md's alert rule. On the
      Mac's tile the worst mark's few words stand on the third line, the
-     alert line, a count of the rest after them, `No insurance +1`, and the
-     drawing stays plain; on a phone's narrow column, which has no line for
+     alert line, after the alert's round icon, a count of the rest after
+     them, `No insurance +1`, and the drawing stays plain; on a phone's
+     narrow column, which has no line for
      them, the drawing wears its --dot twin, red while a mark in the kit is
      red, else yellow. The marks themselves are not drawn on the tile but
      stay for a screen reader, each with its words, and the tip says them
@@ -415,7 +416,7 @@
     }
     line.dataset.tone = tone;
     const more = marks.length - 1;
-    line.replaceChildren(el('span', 'scheduler-row-head__alert-words', worst.dataset.short || worst.getAttribute('aria-label')),
+    line.replaceChildren(svgUse(ALERT_ICON[tone], '16', '0 0 32 32'), el('span', 'scheduler-row-head__alert-words', worst.dataset.short || worst.getAttribute('aria-label')),
       ...(more ? [el('span', 'scheduler-row-head__alert-more', `+${more}`)] : []));
   }
 

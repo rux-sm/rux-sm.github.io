@@ -859,6 +859,25 @@ expect('on the Mac\'s tile the drawing stays plain and the worst mark\'s few wor
   [['#r-coach--side--filled', null, null], ['#r-coach--side--filled', 'Check engine', null], ['#r-coach--side--filled', 'No insurance', '+1'],
     ['#r-coach--side--filled', 'Reg. 12d', null], ['#r-coach--side--filled', 'Speeding', null], ['#r-coach--side--filled', 'Idle too long', null],
     ['#r-coach--side--filled', 'Stop engine', '+1'], ['#r-coach--side--filled', 'Unsafe', null]]);
+/* The Mac's tile's place and alert lines: each line's icon and words, the
+   place's whether it is the yard and the alert's its tone. */
+const tileLines = (live, yard = null) => {
+  const head = document.createElement('div');
+  head.className = 'scheduler-row-head';
+  const top = document.createElement('div');
+  top.className = 'scheduler-row-head__top';
+  head.appendChild(top);
+  BusHead.draw(head, { id: 'b1', capacity: 52 }, { bus_id: 'b1', drivers: [], fault: null, faults: [], seen: new Date().toISOString(), engine: 'off', mph: 0, ...live }, { yard });
+  const icon = n => n.querySelector('use').getAttribute('href');
+  const place = head.querySelector('.scheduler-row-head__place'), alert = head.querySelector('.scheduler-row-head__alert');
+  return [place ? [icon(place), text(place, '.scheduler-row-head__place-name'), place.hasAttribute('data-yard')] : null,
+    alert ? [icon(alert), alert.dataset.tone, text(alert, '.scheduler-row-head__alert-words')] : null];
+};
+expect('the tile\'s place follows its pin, Yard in the yard and its town away, and its alert follows its tone\'s icon, yellow\'s or red\'s; no point, no place',
+  [tileLines({ lat: 26.2, lng: -98.2, place: 'McAllen, TX, 78501' }, [26.2, -98.2]), tileLines({ lat: 27.5, lng: -99.5, place: '100 Main St, Laredo, TX, 78040', fault: 'check' }, [26.2, -98.2]),
+    tileLines({ lat: 26.2, lng: -98.2, fault: 'stop' }, [26.2, -98.2]), tileLines({})],
+  [[['#i-location', 'Yard', true], null], [['#i-location', 'Laredo', false], ['#i-warning--filled', 'warning', 'Check engine']],
+    [['#i-location', 'Yard', true], ['#i-error--filled', 'error', 'Stop engine']], [null, null]]);
 const kitAt = bus => { const k = busHead({ engine: 'off', mph: 0, fuel: 50 }, { id: 'b1', capacity: 52, ...bus }).querySelector('.scheduler-row-head__equipment');
   return k ? [k.getAttribute('aria-label'), k.querySelectorAll('use').map(u => u.getAttribute('href'))] : null; };
 expect('the tile names a sleeper and a wheelchair lift at its foot, each its drawing, and nothing else the bus holds',

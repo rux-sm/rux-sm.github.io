@@ -4,29 +4,35 @@
    On a phone the week is drawn two ways, which the content switcher over it
    picks. Trips is the week as a list of its days, each day's head saying
    how many trips are on it and how many buses are free, and under it a row
-   a trip. Buses is the whole week on one screen: a column a day under a
-   head that carries the day's free buses, a row a bus, and a trip a bar in
-   its colour across its days, saying where it goes, in initials on one
-   day, over who drives it.
+   a trip. Buses is a week on screen out of the board's whole run of days,
+   which a finger scrolls sideways: a column a day under a head that carries
+   the day's free buses, a row a bus, and a trip a bar in its colour across
+   its days, saying where it goes, in initials on one day, over who drives
+   it. Only the days near the ones on screen are drawn, the model's.
 
    `trips(model)` and `buses(model)` each hand back the view's element, drawn
    from the model data.js builds out of the board's own layout, so the two
    and the Mac's board cannot differ about which bus has which trip on
    which day:
-     days   seven of { day, today, free, trips }: `day` its ISO date,
-            `free` the active buses with no trip and no day out on it,
-            and `trips` the trips on it;
+     from   how many days the model's first is from the run's first, and
+     total  how many days the run has, both Buses';
+     days   the model's days, a week for Trips, each { day, today, free,
+            trips, held }: `day` its ISO date, `free` the active buses
+            with no trip and no day out on it, `trips` the trips on it and
+            `held` whether its trips are read;
      rows   Buses' rows, each { kind, id, name, words, lanes, bars, off,
             empty, open }: `kind` is 'bus', 'partner', 'open' or
-            'cancelled'; `bars` are { key, start, span, lane, fromPrev,
-            toNext, hue, label, crew, words, marked }, days counted
-            from the week's first, `label` where it goes and `crew` its
+            'cancelled'; `bars` are { key, start, span, lane, hue, label,
+            crew, words, marked }, days counted from the model's first,
+            `label` where it goes and `crew` its
             driver, with a count of the rest; `off` the days out, { start, span, words };
             `empty` the days a new trip can start on; and `open`, on the
             row of trips with no bus, how many there are on each day;
      list   Trips' rows, a list a day of { key, hue, where, who, when,
             tag, words, marked };
-     busy   true while the week's trips are not read yet.
+     busy   true while the trips of the days on screen are not read yet.
+   `buses(model, box)` draws into the box it made before, where it is
+   handed one, so the scroll it stands in keeps its place.
    `loading()` is the week before its first read.
 
    What is pressed is told by an attribute, which data.js acts on:
@@ -101,16 +107,14 @@
     const words = String(name || '').split(/[\s-]+/).filter(w => /^[\p{L}\p{N}]/u.test(w));
     return words.length > 1 ? words.slice(0, 3).map(w => w[0].toUpperCase()).join('') : (words[0] || '').slice(0, 3);
   };
-  // A row's place across the days: the day's column, the head's being the first.
+  // A row's place across the run's days: the day's column, the head's being the first.
   const across = (node, start, span) => { node.style.gridColumn = `${start + 2} / span ${span}`; };
-  function barEl(b) {
+  function barEl(b, from) {
     const bar = el('button', `scheduler-wk__bar scheduler-bar--${b.hue}`);
     bar.type = 'button';
     bar.dataset.wkKey = b.key;
-    across(bar, b.start, b.span);
+    across(bar, from + b.start, b.span);
     bar.style.gridRow = String(b.lane + 1);
-    if (b.fromPrev) bar.dataset.fromPrev = '';
-    if (b.toNext) bar.dataset.toNext = '';
     if (b.marked) bar.dataset.marked = '';
     const words = el('span', 'scheduler-wk__words');
     const label = b.span > 1 ? b.label : initials(b.label);
@@ -135,7 +139,7 @@
     } else row.appendChild(el('span', 'scheduler-wk__head'));
     for (const w of r.off) {
       const off = el('span', 'scheduler-wk__off');
-      across(off, w.start, w.span);
+      across(off, model.from + w.start, w.span);
       off.setAttribute('role', 'img');
       off.setAttribute('aria-label', w.words);
       row.appendChild(off);
@@ -147,7 +151,7 @@
       cell.dataset.wkNew = '';
       cell.dataset.day = day.day;
       if (r.kind === 'bus') cell.dataset.bus = String(r.id);
-      across(cell, i, 1);
+      across(cell, model.from + i, 1);
       cell.setAttribute('aria-label', `New trip on ${r.name}, ${LONG.format(parseISO(day.day))}`);
       row.appendChild(cell);
     }
@@ -156,29 +160,46 @@
       const cell = el('button', 'scheduler-wk__count', String(n));
       cell.type = 'button';
       cell.dataset.wkDay = model.days[i].day;
-      across(cell, i, 1);
+      across(cell, model.from + i, 1);
       cell.setAttribute('aria-label', `${count(n, 'trip')} with no ${vehicleWord(1)} on ${LONG.format(parseISO(model.days[i].day))}`);
       row.appendChild(cell);
     });
-    for (const b of r.bars) row.appendChild(barEl(b));
+    for (const b of r.bars) row.appendChild(barEl(b, model.from));
     return row;
   }
-  function buses(model) {
-    const box = el('div', 'scheduler-wk__buses');
+  /* The run's days, one element each behind the rows and as tall as them
+     all, which is where a scroll across comes to rest. */
+  function daysEl(total) {
+    const days = el('div', 'scheduler-wk__days');
+    days.setAttribute('aria-hidden', 'true');
+    days.dataset.total = String(total);
+    for (let i = 0; i < total; i++) days.appendChild(el('span', 'scheduler-wk__day-at'));
+    return days;
+  }
+  function buses(model, into = null) {
+    const kept = into?.classList.contains('scheduler-wk__buses') && into.firstElementChild?.dataset.total === String(model.total);
+    const box = kept ? into : el('div', 'scheduler-wk__buses');
+    if (!kept) {
+      box.style.setProperty('--scheduler-wk-days', String(model.total));
+      box.append(daysEl(model.total), el('div', 'scheduler-wk__top'));
+    }
     if (model.busy) box.setAttribute('aria-busy', 'true');
-    const top = el('div', 'scheduler-wk__top');
-    top.appendChild(el('span', 'scheduler-wk__free-word', 'Free'));
-    for (const d of model.days) {
+    else box.removeAttribute('aria-busy');
+    const top = box.children[1];
+    const word = el('span', 'scheduler-wk__free-word', 'Free');
+    const cols = model.days.map((d, i) => {
       const date = parseISO(d.day);
       const col = el('span', 'scheduler-wk__col');
       if (d.today) col.dataset.today = '';
+      across(col, model.from + i, 1);
       col.append(el('span', 'scheduler-wk__dow', LETTER.format(date)), el('span', 'scheduler-wk__num', String(date.getDate())),
-        el('span', 'scheduler-wk__free', model.busy ? '' : String(d.free)));
+        el('span', 'scheduler-wk__free', d.held ? String(d.free) : ''));
       col.setAttribute('role', 'img');
-      col.setAttribute('aria-label', `${LONG.format(date)}${model.busy ? '' : `: ${count(d.free, `${vehicleWord(1)} free`, `${vehicleWord(2)} free`)}`}`);
-      top.appendChild(col);
-    }
-    box.appendChild(top);
+      col.setAttribute('aria-label', `${LONG.format(date)}${d.held ? `: ${count(d.free, `${vehicleWord(1)} free`, `${vehicleWord(2)} free`)}` : ''}`);
+      return col;
+    });
+    top.replaceChildren(word, ...cols);
+    while (top.nextSibling) top.nextSibling.remove();
     for (const r of model.rows) {
       // A row that is not a bus of the fleet says what it is on a line over it, the head having no room for its name.
       if (r.kind !== 'bus') box.appendChild(el('p', 'scheduler-wk__group', r.name));

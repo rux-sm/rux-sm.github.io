@@ -184,6 +184,19 @@
    status orange falls to 4.2 to 1, so a low tank there takes Carbon's dark
    status orange, orange 40, which holds 4.5 on every layer. */
 [data-theme="pixel-dark"] .scheduler-row-head { --scheduler-fuel-low: var(--rux-orange-40); }
+/* Gray 90's tile on the Mac's board is its Layer 02, a mid grey no 40 holds
+   4.5 to 1 on, so a low tank, a moving speed and a red alert there take
+   Carbon's orange 30, green 30 and red 30, and a dimmed word its full ink. */
+[data-theme="g90"] .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head {
+  --scheduler-fuel-low: var(--rux-orange-30);
+  --scheduler-head-moving: var(--rux-green-30);
+  --scheduler-head-critical: var(--rux-red-30);
+  --scheduler-quiet: 1;
+}
+/* apple-light's tile on the Mac's board is a grey a step under white, where
+   yellow 60 reads 4.49 to 1, so the tile's yellow words there take Carbon's
+   yellow 70. */
+[data-theme="apple-light"] .scheduler-page:not([data-board="compact"]) .scheduler-week--scroll .scheduler-row-head { --scheduler-head-low: var(--rux-yellow-70); }
 /* A live seat's reading over its meter is dark, the inverse text, since the
    bar's own fill under the rest of it is no longer a dark footer. */
 [data-theme] {

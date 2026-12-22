@@ -620,12 +620,12 @@ expect('the live card, on a phone\'s trip screen: the map of the leg, where the 
 const screen = tipDrawn("The trip's screen");
 const partsOf = el => el.querySelectorAll('.scheduler-sheet__part').map(p => [text(p, '.scheduler-sheet__part-title'),
   p.querySelector('[data-screen-edit]')?.dataset.screenEdit ?? null]);
-expect('the trip\'s screen: Back, its number and its ⋮ across its top, then where it goes, its band, its four large buttons, and its parts, Route, People and Money each with an Edit at its tab, and Updates titled by its card',
+expect('the trip\'s screen: Back, its number and its ⋮ across its top, then where it goes, its band, its four large buttons, and its parts, Crew first, Route, People and Money each with an Edit at its tab, and Updates titled by its card',
   [screen.querySelectorAll('.scheduler-sheet__bar [data-screen]').map(b => b.dataset.screen), text(screen, '.scheduler-sheet__title'),
     text(screen, '.scheduler-sheet__dest'), has(screen, '.scheduler-sheet__band'),
     screen.querySelectorAll('.scheduler-sheet__acts .scheduler-bar-shortcut__label').map(l => l.textContent), partsOf(screen)],
   [['back', 'menu'], 'Trip', 'San Antonio, TX', true, ['Call', 'Text', 'itinerary', 'Track'],
-    [['Now', null], ['Crew', null], ['Route', 'route'], ['People', 'details'], ['Money', 'billing'], ['Files', null], [null, null]]]);
+    [['Crew', null], ['Now', null], ['Route', 'route'], ['People', 'details'], ['Money', 'billing'], ['Files', null], [null, null]]]);
 expect('its Crew is the vehicle and driver, each a press that opens its list, People the customer, pickup and contacts, Money the price, and Files says when there are none',
   [screen.querySelectorAll('.scheduler-sheet__part').map(p => p.querySelectorAll('.scheduler-sheet__facts > dt').map(d => d.textContent)).filter(n => n.length),
     screen.querySelectorAll('.scheduler-sheet__facts [data-shortcut]').map(b => b.dataset.shortcut), text(screen, '.scheduler-sheet__none')],
@@ -641,7 +641,7 @@ expect('its Updates hold the card\'s, with one box kept across redraws, the draf
   [2, [['Draft still being written'], ['Draft still being written']]]);
 expect('on the road Now says so, and the live card is under it',
   [text(tipDrawn("The trip's screen on the road"), '.scheduler-sheet__now'),
-    tipDrawn("The trip's screen on the road").querySelector('.scheduler-sheet__part')?.children.map(c => c.classes().find(x => /^scheduler-(sheet__now|sheet__part-head|card--live)$/.test(x)))],
+    tipDrawn("The trip's screen on the road").querySelectorAll('.scheduler-sheet__part').find(p => p.querySelector('.scheduler-sheet__now'))?.children.map(c => c.classes().find(x => /^scheduler-(sheet__now|sheet__part-head|card--live)$/.test(x)))],
   ['On the road · on time', ['scheduler-sheet__part-head', 'scheduler-sheet__now', 'scheduler-card--live']]);
 
 console.log('\n  Out on the road');

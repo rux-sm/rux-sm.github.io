@@ -15425,8 +15425,8 @@
      the older script reads a Sunday start. */
   const view = { weekStart: 'monday', sunday: false,
     yard: false, grayConfirmed: false, activity: false, motion: reducedMotion.matches ? 'calm' : 'full', railSort: 'priority',
-    // A phone's week, as its trips or its buses.
-    week: 'trips' };
+    // A phone's week, as its buses or its trips.
+    week: 'buses' };
   const { VIEW_KEY } = window.SchedulerWeek;
   try {
     const saved = JSON.parse(localStorage.getItem(VIEW_KEY) || '{}');
@@ -23667,13 +23667,6 @@
   // The bar Show in Week marks, by its key, and the day the list is brought to, once drawn.
   let wkMarked = null;
   let wkGoTo = null;
-  // The worst alert a drawn bar's mark carries; a trip that is back asks nothing of the week.
-  const barTone = bar => {
-    if (!bar || bar.classList.contains('scheduler-bar--back')) return null;
-    const said = bar.querySelector(':scope > .scheduler-bar__dest .scheduler-bar__chat')?.dataset.tone;
-    return said === 'error' || said === 'warning' ? said : null;
-  };
-  const worseTone = (a, b) => (a === 'error' || b === 'error' ? 'error' : a || b || null);
   /* The week `cursor` falls in, as week-views.js draws it: its days, each
      with its free buses, its trips and its worst alert, Buses' rows and
      Trips' lists. A bus is free on a day with no trip and no day out of
@@ -23685,7 +23678,7 @@
     const today = iso(new Date());
     const days = Array.from({ length: WEEK }, (_, i) => {
       const day = iso(addDays(first, i));
-      return { day, today: day === today, free: 0, trips: 0, mark: null };
+      return { day, today: day === today, free: 0, trips: 0 };
     });
     const [heldFrom, heldTo] = heldOf(stripData);
     const busy = iso(first) < iso(heldFrom) || iso(last) > iso(heldTo);
@@ -23712,9 +23705,9 @@
         if (lane < 0) lane = laneEnds.length;
         laneEnds[lane] = end;
         wkBars.set(item.key, { item, row });
-        const tone = row.cancelled ? null : barTone(item.el);
         const hue = window.SchedulerWeek.hueFor(trip);
-        const where = Bar.placeName(trip.destination) || 'No destination';
+        const place = Bar.placeName(trip.destination) || '';
+        const where = place || 'No destination';
         const who = shortOf(trip) || trip.customer || '';
         const vehicle = row.bus ? String(row.bus.number ?? vehicleName(row.bus)) : row.partner ? row.partner.name : null;
         const crew = assign ? window.SchedulerLegFacts.crewOf(trip, assign, panelIndex.driversById, panelIndex.statuses).filter(c => c.who).map(crewName) : [];
@@ -23722,22 +23715,21 @@
         for (let d = start; d < end; d++) {
           taken[d] = true;
           if (kind === 'open') open[d] += 1;
-          if (!row.cancelled) days[d].mark = worseTone(days[d].mark, tone);
           if (!lists7[d].has(legKey)) {
             const n = from + d - item.start + 1, of = item.end - item.start;
             const when = n === 1 ? hhmm(leg.depart, true) : n === of ? (leg.back ? `Back ${hhmm(leg.back, true)}` : 'Back') : `Day ${n} of ${of}`;
-            lists7[d].set(legKey, { key: item.key, hue, where, who, when, tone: null, cancelled: !!row.cancelled, vehicles: [], noBus: 0, crew: [],
+            lists7[d].set(legKey, { key: item.key, hue, where, who, when, cancelled: !!row.cancelled, vehicles: [], noBus: 0, crew: [],
               // A trip already out leads its day, then each by when it leaves, and the cancelled last.
               order: `${row.cancelled ? '2' : n === 1 ? '1' : '0'}${leg.depart || ''}`, marked: false });
           }
           const entry = lists7[d].get(legKey);
-          entry.tone = worseTone(entry.tone, tone);
           entry.marked ||= wkMarked === item.key;
           if (vehicle) entry.vehicles.push(vehicle); else if (kind === 'open') entry.noBus += 1;
           for (const name of crew) if (!entry.crew.includes(name)) entry.crew.push(name);
         }
-        return { key: item.key, start, span: end - start, lane, fromPrev: item.start < from, toNext: item.end > from + WEEK, hue, label: shortOf(trip) || where, tone,
-          words: [where, who, start === end - 1 ? dayWords(start) : `${dayWords(start)} to ${dayWords(end - 1)}`, vehicle, tone ? `has ${tone === 'error' ? 'an error' : 'a warning'}` : null].filter(Boolean).join(', '),
+        return { key: item.key, start, span: end - start, lane, fromPrev: item.start < from, toNext: item.end > from + WEEK, hue, label: place,
+          crew: crew.length ? `${crew[0]}${crew.length > 1 ? ` +${crew.length - 1}` : ''}` : '',
+          words: [where, who, start === end - 1 ? dayWords(start) : `${dayWords(start)} to ${dayWords(end - 1)}`, vehicle].filter(Boolean).join(', '),
           marked: wkMarked === item.key };
       });
       if (kind === 'bus') {
@@ -23756,9 +23748,9 @@
     const list = lists7.map((byLeg, d) => [...byLeg.values()].sort((a, b) => a.order.localeCompare(b.order)).map(t => {
       const buses = [t.vehicles.join(', '), t.noBus ? `${t.noBus > 1 ? `${t.noBus} with no` : 'No'} ${vehicleNoun(1)}` : null].filter(Boolean).join(', ');
       if (!t.cancelled) days[d].trips += 1;
-      return { key: t.key, hue: t.hue, where: t.where, who: [t.who, buses, t.crew.join(', ')].filter(Boolean).join(' · '), when: t.when, tone: t.tone,
+      return { key: t.key, hue: t.hue, where: t.where, who: [t.who, buses, t.crew.join(', ')].filter(Boolean).join(' · '), when: t.when,
         tag: t.cancelled ? 'Cancelled' : null, marked: t.marked,
-        words: [t.where, t.who, t.cancelled ? 'cancelled' : t.when, buses, t.crew.join(', '), t.tone ? `has ${t.tone === 'error' ? 'an error' : 'a warning'}` : null].filter(Boolean).join(', ') };
+        words: [t.where, t.who, t.cancelled ? 'cancelled' : t.when, buses, t.crew.join(', ')].filter(Boolean).join(', ') };
     }));
     return { days, rows, list, busy };
   }
@@ -23769,20 +23761,18 @@
       weekStripEl.replaceChildren(...Array.from({ length: WEEK }, () => {
         const b = el('button', 'scheduler-weekstrip__day');
         b.type = 'button';
-        b.append(el('span', 'scheduler-weekstrip__name'), el('span', 'scheduler-weekstrip__num'), el('span', 'scheduler-weekstrip__dot'));
+        b.append(el('span', 'scheduler-weekstrip__name'), el('span', 'scheduler-weekstrip__num'));
         return b;
       }));
     }
     [...weekStripEl.children].forEach((b, i) => {
-      const { day, mark } = days[i];
+      const { day } = days[i];
       const date = parseISO(day);
       b.dataset.day = day;
       setText(b.children[0], date.toLocaleDateString(undefined, { weekday: 'narrow' }));
       setText(b.children[1], String(date.getDate()));
       b.toggleAttribute('data-today', days[i].today);
-      if (mark) b.dataset.mark = mark; else delete b.dataset.mark;
-      b.setAttribute('aria-label', [date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }),
-        mark ? (mark === 'error' ? 'a trip with an error' : 'a trip with a warning') : null].filter(Boolean).join(', '));
+      b.setAttribute('aria-label', date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }));
     });
   }
   function drawWeek() {

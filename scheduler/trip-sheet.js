@@ -2,10 +2,10 @@
    Rux Scheduler — THE TRIP'S SCREEN, the selected trip on a phone
    --------------------------------------------------------------------------
    A tapped trip opens whole, pushed over the board under the header: Back,
-   the trip's number and its ⋮; then where it goes, its customer, its days
-   and passengers and its status; four large buttons, Call, Text, Itinerary
-   and Track; and its parts, Now, Crew, Route, People, Money, Files and
-   Updates. Crew's vehicle and each of its drivers, and People's customer,
+   the trip's number and its ⋮; then its status, where it goes, its
+   customer and its days and passengers; four large buttons, Call, Text,
+   Itinerary and Track; and its parts, Crew, Now, Route, People, Money,
+   Files and Updates. Crew's vehicle and each of its drivers, and People's customer,
    open that one's own screen, screens.js's; Crew's Change opens the vehicle
    and driver lists, and Route's, People's and Money's Edit open the editor
    at that tab, so the editor stays the one form for a trip. data.js draws the selected trip's with it and
@@ -198,13 +198,9 @@
     const when = !days ? 'No date' : days.first === days.last ? DAY.format(parseISO(days.first))
       : `${DAY.format(parseISO(days.first))} – ${DAY.format(parseISO(days.last))}`;
     const pax = Number(trip.passengers) > 0 ? `${trip.passengers} passengers` : null;
-    head.append(el('h2', 'scheduler-sheet__dest', trip.destination || 'No destination'),
-      ...(trip.customer ? [el('p', 'scheduler-sheet__customer', trip.customer)] : []),
-      el('p', 'scheduler-sheet__meta', [when, pax].filter(Boolean).join(' · ')),
-      ...(sheetTimes(trip, bar) ? [el('p', 'scheduler-sheet__meta', sheetTimes(trip, bar))] : []));
     const money = window.SchedulerBilling.of(trip);
     const tags = [
-      trip.confirmed ? ['Confirmed', 'rux--tag--blue'] : ['Quote', 'rux--tag--gray'],
+      trip.confirmed ? ['Confirmed', 'rux--tag--blue'] : ['Quote', 'rux--tag--red'],
       bar.dataset.road ? ['On the road', 'rux--tag--green'] : null,
       trip.invoiced ? ['Invoiced', 'rux--tag--teal'] : null,
       money.price > 0 && money.remaining === 0 && money.paid > 0 ? ['Paid', 'rux--tag--green'] : null,
@@ -215,7 +211,11 @@
       tag.appendChild(el('span', 'rux--tag__label', label));
       row.appendChild(tag);
     }
-    head.appendChild(row);
+    // Its status leads, over where it goes.
+    head.append(row, el('h2', 'scheduler-sheet__dest', trip.destination || 'No destination'),
+      ...(trip.customer ? [el('p', 'scheduler-sheet__customer', trip.customer)] : []),
+      el('p', 'scheduler-sheet__meta', [when, pax].filter(Boolean).join(' · ')),
+      ...(sheetTimes(trip, bar) ? [el('p', 'scheduler-sheet__meta', sheetTimes(trip, bar))] : []));
     return head;
   }
   /* THE FOUR LARGE BUTTONS: Call and Text the customer's person for the
@@ -342,10 +342,10 @@
       el('div', `scheduler-sheet__band scheduler-bar--${hueFor(trip)}`),
       sheetHead(trip, bar),
       sheetActs(trip, bar, board),
+      sheetPart('Crew', null, sheetCrewPart(trip, bar, board)),
       sheetPart('Now', null, sheetNow(trip, bar, board),
         ...(bar.dataset.road ? [Tips.live(trip, bar, board)] : []),
         ...(needs.childElementCount ? [needs] : [])),
-      sheetPart('Crew', null, sheetCrewPart(trip, bar, board)),
       sheetPart('Route', 'route', Tips.route(trip, bar, board, Infinity)),
       sheetPart('People', 'details', sheetFacts([
         ['Customer', trip.customer && trip.customer_id != null

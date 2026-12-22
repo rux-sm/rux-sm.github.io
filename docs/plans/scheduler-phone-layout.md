@@ -58,20 +58,23 @@ out of it.
   question is answered, because no rule lives only on Today.
 - **An alert is said once,** as one row on Today and one line on its trip,
   never again in the same screen.
-- **Week has two views, Trips and Buses, in Carbon's content switcher.**
-  Trips is the iPhone Calendar's week row over a list of days, each day's
-  head saying its trips and its free buses. Buses is the whole week on one
-  screen, a bus a 44px row and a day a column, each trip a bar in its colour,
-  a day out of service hatched and a count of free buses under each day; a
-  tap on a bar opens the trip and a tap on an empty day starts a trip on that
-  bus and day.
+- **Week has two views, Buses and Trips, in Carbon's content switcher,
+  and opens on Buses.** Buses is the whole week on one screen, a bus a 44px
+  row and a day a column, each trip a bar in its colour, a day out of
+  service hatched and a count of free buses under each day; a tap on a bar
+  opens the trip and a tap on an empty day starts a trip on that bus and
+  day. Trips is the iPhone Calendar's week row over a list of days, each
+  day's head saying its trips and its free buses.
 - **In Buses, a partner's buses are a row after the fleet's only in a week
   it has a trip, and the trips with no bus are one row at the foot,** each
   day there a count of them that opens Trips at that day, as the board gives
   each a row.
-- **A bar in Buses carries no words on one day,** 44px at 375, only its
-  colour and its alert's dot, and across two days or more the customer's
-  short name, else the destination, cut at the bar's end.
+- **A bar in Buses says where it goes over who drives it,** each cut at
+  the bar's end, in its colour; on one day, 44px at 375, where it goes is
+  its initials, so no trip needs a tap to be told from the next.
+- **Week carries no alert's dot,** on a bar, a trip's row or a day, because
+  nearly every trip has one and it said nothing; a trip's alerts are on its
+  screen, under Now.
 - **Week's Trips and Buses replace the phone board's two days,** because the
   Buses grid answers whether a bus is free on a day for the whole week at
   once.
@@ -79,9 +82,10 @@ out of it.
   do the same, so the swipe is never the only way.
 - **A tapped trip opens its screen whole,** because the half sheet kept the
   board in view behind it, and the phone no longer has that board.
-- **A trip's screen:** its head (where, the customer, the dates, passengers
-  and its status tags), four 64px actions (Call, Text, Itinerary, Track),
-  then Now, Crew, Route, People, Money, Files and Updates.
+- **A trip's screen:** its head (its status tags, where, the customer, the
+  dates and passengers), four 64px actions (Call, Text, Itinerary, Track),
+  then Crew, Now, Route, People, Money, Files and Updates, so its status
+  and who drives it are read without a scroll.
 - **The trip's ⋮ holds the bar menu's actions a phone needs:** Copy tracking
   link, Copy trip, Show in Week, which opens Buses at the trip's week with
   its bar marked, Send to chat, History and Cancel trip.

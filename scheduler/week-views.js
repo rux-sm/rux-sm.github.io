@@ -6,25 +6,26 @@
    how many trips are on it and how many buses are free, and under it a row
    a trip. Buses is the whole week on one screen: a column a day under a
    head that carries the day's free buses, a row a bus, and a trip a bar in
-   its colour across its days, with no words on one day.
+   its colour across its days, saying where it goes, in initials on one
+   day, over who drives it.
 
    `trips(model)` and `buses(model)` each hand back the view's element, drawn
    from the model data.js builds out of the board's own layout, so the two
    and the Mac's board cannot differ about which bus has which trip on
    which day:
-     days   seven of { day, today, free, trips, mark }: `day` its ISO date,
+     days   seven of { day, today, free, trips }: `day` its ISO date,
             `free` the active buses with no trip and no day out on it,
-            `trips` the trips on it and `mark` the worst alert of them,
-            'warning', 'error' or null;
+            and `trips` the trips on it;
      rows   Buses' rows, each { kind, id, name, words, lanes, bars, off,
             empty, open }: `kind` is 'bus', 'partner', 'open' or
             'cancelled'; `bars` are { key, start, span, lane, fromPrev,
-            toNext, hue, label, tone, words, marked }, days counted from the
-            week's first; `off` the days out, { start, span, words };
+            toNext, hue, label, crew, words, marked }, days counted
+            from the week's first, `label` where it goes and `crew` its
+            driver, with a count of the rest; `off` the days out, { start, span, words };
             `empty` the days a new trip can start on; and `open`, on the
             row of trips with no bus, how many there are on each day;
      list   Trips' rows, a list a day of { key, hue, where, who, when,
-            tone, tag, words, marked };
+            tag, words, marked };
      busy   true while the week's trips are not read yet.
    `loading()` is the week before its first read.
 
@@ -52,14 +53,6 @@
   const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
   const vehicleWord = n => window.SchedulerVehicles?.word(n) ?? (n === 1 ? 'vehicle' : 'vehicles');
 
-  // An alert's dot, drawn on a bar or at a trip's end, with its word for a screen reader in the parent's name.
-  const dot = tone => {
-    const mark = el('span', 'scheduler-wk__dot');
-    mark.dataset.tone = tone;
-    mark.setAttribute('aria-hidden', 'true');
-    return mark;
-  };
-
   // -- Trips ----------------------------------------------------------------
   function tripRow(t) {
     const row = el('button', `scheduler-wk__trip scheduler-bar--${t.hue}`);
@@ -70,7 +63,6 @@
     const where = el('span', 'scheduler-wk__where', t.where);
     words.append(where, el('span', 'scheduler-wk__who', t.who));
     const end = el('span', 'scheduler-wk__trip-end');
-    if (t.tone) end.appendChild(dot(t.tone));
     if (t.tag) end.appendChild(el('span', 'rux--tag rux--tag--sm rux--layout--size-sm rux--tag--gray', t.tag));
     else if (t.when) end.appendChild(el('span', 'scheduler-wk__when', t.when));
     row.append(el('span', 'scheduler-wk__pip'), words, end);
@@ -102,6 +94,13 @@
   }
 
   // -- Buses ----------------------------------------------------------------
+  /* A place in the letters one day's bar has room for: a name of one word
+     its first three letters, `Dal`, and of more each word's first, three at
+     most, `SA`. */
+  const initials = name => {
+    const words = String(name || '').split(/[\s-]+/).filter(w => /^[\p{L}\p{N}]/u.test(w));
+    return words.length > 1 ? words.slice(0, 3).map(w => w[0].toUpperCase()).join('') : (words[0] || '').slice(0, 3);
+  };
   // A row's place across the days: the day's column, the head's being the first.
   const across = (node, start, span) => { node.style.gridColumn = `${start + 2} / span ${span}`; };
   function barEl(b) {
@@ -113,8 +112,11 @@
     if (b.fromPrev) bar.dataset.fromPrev = '';
     if (b.toNext) bar.dataset.toNext = '';
     if (b.marked) bar.dataset.marked = '';
-    if (b.label && b.span > 1) bar.appendChild(el('span', 'scheduler-wk__label', b.label));
-    if (b.tone) bar.appendChild(dot(b.tone));
+    const words = el('span', 'scheduler-wk__words');
+    const label = b.span > 1 ? b.label : initials(b.label);
+    if (label) words.appendChild(el('span', 'scheduler-wk__label', label));
+    if (b.crew) words.appendChild(el('span', 'scheduler-wk__crew', b.crew));
+    bar.appendChild(words);
     bar.setAttribute('aria-label', b.words);
     return bar;
   }

@@ -48,7 +48,9 @@
 // bus's `due` is null, and the answer's `maintenance` false, when the key may
 // not read them.
 // OVER is how long a driver has been past their driving or cycle hours, from
-// the violation Samsara counts while it runs. A driver whose app is not
+// Samsara's violations, each only while its own clock has no time left:
+// Samsara keeps giving a violation after the driver has rested and has hours
+// again. A driver whose app is not
 // connected is still on Samsara's clocks with an empty duty, so comes back
 // with `duty` null, apart from a driver Samsara does not have, who is absent.
 //
@@ -183,8 +185,8 @@ export type LiveDriver = {
   drive_ms: number | null
   shift_ms: number | null
   cycle_ms: number | null
-  // How long the driver has been over their driving or cycle hours, as
-  // Samsara counts a violation running now, or 0.
+  // How long the driver has been over their driving or cycle hours, while
+  // that limit has no time left, or 0.
   over_ms: number
   // The limit that violation breaks: the shift's driving, or the cycle's.
   over_rule: 'drive' | 'cycle' | null
@@ -292,12 +294,13 @@ const DUTY: Record<string, Duty> = {
 
 const ms = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : null)
 
-// Which limit a running violation breaks, the longer of the two: the shift's
-// driving or the cycle's, or null with none running.
-export function overRule(v: Clock['violations']): 'drive' | 'cycle' | null {
-  const drive = ms(v?.shiftDrivingViolationDurationMs) ?? 0
-  const cycle = ms(v?.cycleViolationDurationMs) ?? 0
-  return drive <= 0 && cycle <= 0 ? null : drive >= cycle ? 'drive' : 'cycle'
+// How long a driver is over and the limit it breaks, the longer of the shift's
+// driving and the cycle's, or 0 and null. A violation whose clock has time
+// left is a past one; one whose clock Samsara does not give still counts.
+function overOf(v: Clock['violations'], driveLeft: number | null, cycleLeft: number | null): Pick<LiveDriver, 'over_ms' | 'over_rule'> {
+  const drive = driveLeft ? 0 : ms(v?.shiftDrivingViolationDurationMs) ?? 0
+  const cycle = cycleLeft ? 0 : ms(v?.cycleViolationDurationMs) ?? 0
+  return { over_ms: Math.max(drive, cycle), over_rule: !drive && !cycle ? null : drive >= cycle ? 'drive' : 'cycle' }
 }
 
 export function liveDriver(c: Clock, index: Map<string, string>): LiveDriver {
@@ -312,8 +315,7 @@ export function liveDriver(c: Clock, index: Map<string, string>): LiveDriver {
     duty: DUTY[c.currentDutyStatus?.hosStatusType ?? ''] ?? null,
     left_ms: known.length ? Math.min(...known) : null,
     drive_ms: drive, shift_ms: shift, cycle_ms: cycle,
-    over_ms: Math.max(0, ms(c.violations?.shiftDrivingViolationDurationMs) ?? 0, ms(c.violations?.cycleViolationDurationMs) ?? 0),
-    over_rule: overRule(c.violations),
+    ...overOf(c.violations, drive, cycle),
     rules: null,
     rest_since: null,
     berth_since: null,

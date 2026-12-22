@@ -124,10 +124,10 @@
      not theirs; `true` stands for a trip with no bus to say. In order:
      - on a trip with their app not connected, amber;
      - on a trip in another bus, red;
-     - over their hours, red, as long as Samsara counts it;
+     - over their hours, red, while that limit has no time left;
      - under a minute left, out of hours, red, unless they rest for more;
      - else the driving time left, amber when low. */
-  /* The violation Samsara counts running, named by the limit it breaks:
+  /* The violation running now, named by the limit it breaks:
      "Over the shift's driving limit by 0:23", or null with none. */
   const overWords = live => (live?.over_ms > 0
     ? `Over ${live.over_rule === 'cycle' ? "the cycle's limit" : live.over_rule === 'drive' ? "the shift's driving limit" : 'hours'} by ${hours(live.over_ms)}` : null);

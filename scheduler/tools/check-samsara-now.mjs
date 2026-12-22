@@ -64,6 +64,16 @@ expect('a running violation names its limit, the longer of the shift\'s driving 
   [liveDriver({ ...clock('Ana Ruiz', 'driving', 0, 0, 0), violations: { shiftDrivingViolationDurationMs: 20 * 60e3, cycleViolationDurationMs: 5 * 60e3 } }, index).over_rule,
     liveDriver({ ...clock('Ana Ruiz', 'driving', 0, 0, 0), violations: { cycleViolationDurationMs: 5 * 60e3 } }, index).over_rule,
     liveDriver(clock('Ana Ruiz', 'driving', 2 * H, 4 * H, 30 * H), index).over_rule], ['drive', 'cycle', null]);
+// Each driver's violations beside their driving and cycle time left.
+const overs = (drive, cycle, violations) => (({ over_ms, over_rule }) => [over_ms, over_rule])(
+  liveDriver({ ...clock('Ana Ruiz', 'offDuty', drive, 15 * H, cycle), violations }, index));
+expect('a cycle violation is past once the cycle has time again, and a driving one once the shift has',
+  [overs(10 * H, 25 * H, { cycleViolationDurationMs: 5 * 60e3 }), overs(10 * H, 25 * H, { shiftDrivingViolationDurationMs: 5 * 60e3 })], [[0, null], [0, null]]);
+expect('a violation past its own limit leaves the other one counting, though it is shorter',
+  [overs(10 * H, 0, { shiftDrivingViolationDurationMs: 20 * 60e3, cycleViolationDurationMs: 5 * 60e3 }),
+    overs(0, 25 * H, { shiftDrivingViolationDurationMs: 5 * 60e3, cycleViolationDurationMs: 20 * 60e3 })], [[5 * 60e3, 'cycle'], [5 * 60e3, 'drive']]);
+expect('a violation whose clock Samsara does not give still counts',
+  overs(null, null, { cycleViolationDurationMs: 5 * 60e3 }), [5 * 60e3, 'cycle']);
 
 const wheel = list => markWheel(list.map(([name, status, drive]) => liveDriver(clock(name, status, drive, 14 * H, 60 * H), index)))
   .filter(x => x.wheel).map(x => x.name);

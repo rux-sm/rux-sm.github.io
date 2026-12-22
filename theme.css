@@ -3,3 +3,7 @@
    a [data-theme] selector; a rule for every theme goes in overrides.css or
    app.css. Empty is the normal state. AGENTS.md, "What must not be
    invented". */
+
+/* Geist dark's header has its name further in, behind the bar's own padding,
+   so Home's rows follow it. */
+[data-theme="geist-dark"] #app-list { --app-list-edge: calc(var(--rux-spacing-06) + 2px); }

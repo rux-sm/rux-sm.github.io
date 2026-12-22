@@ -30,7 +30,7 @@ Supabase project with its own log-in at `/scheduler/login/` and its own
 
 | Feature | Where | Needs | Files |
 | :--- | :--- | :--- | :--- |
-| The app tiles | `/`, one per app the account may open, from `switcher.json` | the owner sees every app; anyone else Home and their ticked apps | `switcher.js` |
+| The app list | `/`, a row per app the account may open, its icon and its name, from `switcher.json` | the owner sees every app; anyone else Home and their ticked apps | `switcher.js` |
 | Account | every app's header, right; opens the account panel | — | `account.js`, `../design/js/profile.js` |
 | Profile | the account panel | a log-in | `account.js` |
 | Theme | the account panel's select, thirteen themes and any saved custom ones | not on a page that locks its theme, as Pixels does | `../design/js/profile.js`, `../design/js/theme.js` |

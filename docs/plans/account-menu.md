@@ -28,7 +28,7 @@ the game's rows alone.
   place,** because ten themes listed are longer than the rest of the menu.
 - **The display name is set on the Account page,** which Profile opens, so
   the menu is rows alone.
-- **An app in the list is its icon and its name,** the icon Home's grid
+- **An app in the list is its icon and its name,** the icon Home's list
   draws.
 - **Apps are at the very bottom,** so the rows every account has keep one
   place and only the end of the menu changes length.
@@ -44,7 +44,8 @@ the game's rows alone.
   by Design's generate and into every app's pages by the root build, and
   the root check fails a page whose panel is not that one. LN Guide's
   generator takes it from the same file.
-- **Home's grid of apps is as it is.**
+- **Home's own list of apps is separate,** and this menu changes nothing in
+  it.
 
 In a game:
 

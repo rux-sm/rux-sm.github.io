@@ -3,50 +3,62 @@
    !important; one theme's rules go in theme.css. Empty is the normal state.
    AGENTS.md, "What must not be invented". */
 
-/* THE LANDING PAGE'S APPS: each an icon above its name, four to a row,
-   with no box around it. Every rule is scoped to `#apps-grid`, because
-   `/account/` links this same file and has no grid. A row that is not full
-   is centred by the wrap itself, since the list follows the account's access
-   and any count can arrive. The icon is 32px, the size of the Carbon set it
-   comes from, so every line lands on a whole pixel; docs/app-icons.md says
-   how one is chosen. The name underlines under the pointer, as a link does, and focus is
-   Carbon's 2px inset outline. Nothing moves, so no motion applies. */
-#apps-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  row-gap: var(--rux-spacing-05);
-  max-inline-size: 44rem;
+/* THE LANDING PAGE'S APPS: a list, each row an icon and then a name, with a
+   line between rows that starts under the names. Every rule is scoped to
+   `#app-list`, because `/account/` links this same file and has no list. The
+   row runs to the screen's edge on a phone so all of it takes a press, and
+   `--app-list-edge` keeps what is in it in line with the header's name,
+   which Carbon sets 1rem in behind a 2px border. The icon is Carbon's 24px
+   size, in the secondary icon colour, so the names lead; docs/app-icons.md
+   says how one is chosen. A row under the pointer, pressed or focused is a
+   block of its own, so the lines on both sides of it go. Its colour changes
+   over Carbon's fast-01, as a button's does. */
+#app-list {
+  --app-list-edge: calc(var(--rux-spacing-05) + 2px);
+  max-inline-size: 30rem;
   margin-inline: auto;
 }
-#apps-grid > a {
-  flex: 0 0 25%;
+#app-list > li { position: relative; }
+#app-list > li + li::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline: calc(var(--app-list-edge) + 1.5rem + var(--rux-spacing-05)) var(--app-list-edge);
+  block-size: 1px;
+  background: var(--rux-border-subtle-00);
+}
+#app-list > li:has(> a:is(:hover, :active, :focus-visible))::before,
+#app-list > li:has(> a:is(:hover, :active, :focus-visible)) + li::before { content: none; }
+#app-list a {
   box-sizing: border-box;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--rux-spacing-04);
-  padding: var(--rux-spacing-05) var(--rux-spacing-02);
+  gap: var(--rux-spacing-05);
+  min-block-size: 4rem;
+  padding-inline: var(--app-list-edge);
   color: var(--rux-text-primary);
-  text-align: center;
   text-decoration: none;
   outline: 2px solid transparent;
   outline-offset: -2px;
+  transition: background-color 70ms cubic-bezier(0.2, 0, 0.38, 0.9);
 }
-#apps-grid > a > :first-child {
-  inline-size: 2rem;
-  block-size: 2rem;
-  background: currentColor;
+#app-list a > :first-child {
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  background: var(--rux-icon-secondary);
 }
-#apps-grid > a:hover > :last-child { text-decoration: underline; }
-#apps-grid > a:focus-visible { outline-color: var(--rux-focus); }
+#app-list a:hover { background: var(--rux-background-hover); }
+#app-list a:active { background: var(--rux-background-active); }
+#app-list a:is(:hover, :active) > :first-child { background: var(--rux-icon-primary); }
+#app-list a:focus-visible { outline-color: var(--rux-focus); }
 
-/* VERTICAL. The page holds the apps and nothing else, so left at the
-   top of a 900px viewport it read as content that had failed to load the rest.
-   3rem is the header's own height, Carbon's `$spacing-09`. */
-body:has(#apps-grid) .rux--content {
-  min-block-size: calc(100vh - 3rem);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+/* The page is the list and nothing else, so the region gives up its side
+   padding to the rows and opens close under the header on a phone. */
+.rux--content:has(#app-list) {
+  padding: var(--rux-spacing-05) 0 calc(var(--rux-spacing-07) + env(safe-area-inset-bottom));
+}
+@media (min-width: 42rem) {
+  .rux--content:has(#app-list) { padding-block-start: var(--rux-spacing-10); }
 }

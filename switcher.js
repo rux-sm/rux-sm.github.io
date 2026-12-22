@@ -2,7 +2,7 @@
    and fetches /switcher.json from the account root, so the switcher panel on
    every site names the same apps and marks the one you are on. If the fetch
    fails — a module served alone, offline — the entries the page shipped stay.
-   The hub's own landing grid is filled from the same list. */
+   Home's own list is filled from the same one. */
 (async () => {
   let apps;
   try { apps = (await (await fetch('/switcher.json', { cache: 'no-store' })).json()).apps; }
@@ -52,25 +52,22 @@
     // A collapsed panel's links stay out of the tab order, as js/ui-shell.js leaves them.
     if (!ul.closest('.rux--header-panel--expanded')) for (const a of ul.querySelectorAll('a')) a.tabIndex = -1;
   }
-  // THE GRID DROPS THE APP YOU ARE ON. A tile whose destination is the page
-  // under it is not a destination, and on the hub it was a "Home" card on Home.
-  // The PANEL keeps that entry, marked aria-current: there it is how you know
-  // where you are, which is the opposite job. Filtering by current() rather
-  // than by path means any site that grows a grid gets the same rule.
-  // AN APP IS ITS ICON ABOVE ITS NAME, and nothing else: no box, no
-  // description. overrides.css lays them out and gives each its hover and
-  // focus. Every one is built by the one template below, so no two differ in
-  // construction.
+  // HOME'S LIST DROPS THE APP YOU ARE ON. A row whose destination is the page
+  // under it is not a destination. The PANEL keeps that entry, marked
+  // aria-current: there it is how you know where you are.
+  // AN APP IS ITS ICON AND THEN ITS NAME, as in the panel, and nothing else.
+  // overrides.css lays the rows out. Every one is built by the one template
+  // below, so no two differ in construction.
   //
   // THE ICON IS A MASK, NOT AN <img>. currentColor does not reach inside an
-  // <img>, and the text colour changes with the theme, so a baked colourway
+  // <img>, and the icon's colour changes with the theme, so a baked colourway
   // would be wrong in some of them. The app's icon, its brand/icon.svg, is
-  // masked over the text colour, and only the file's alpha is read.
+  // masked over that colour, and only the file's alpha is read.
   // docs/app-icons.md is how one is chosen, and the check fails an app that
   // has none. The header logo stays an <img>: the header has one
   // colour to carry.
   const icon = a => `<span aria-hidden="true" style="-webkit-mask:url(${esc(a.icon)}) center/contain no-repeat;mask:url(${esc(a.icon)}) center/contain no-repeat"></span>`;
-  const grid = document.getElementById('apps-grid');
-  if (grid) grid.innerHTML = apps.filter(a => !current(a)).map(a =>
-    `<a href="${esc(a.path)}">${icon(a)}<span class="rux--type-body-01">${esc(a.name)}</span></a>`).join('');
+  const list = document.getElementById('app-list');
+  if (list) list.innerHTML = apps.filter(a => !current(a)).map(a =>
+    `<li><a href="${esc(a.path)}">${icon(a)}<span class="rux--type-heading-03">${esc(a.name)}</span></a></li>`).join('');
 })();

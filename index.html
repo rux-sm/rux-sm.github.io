@@ -48,11 +48,11 @@
 -->
 <!--
   RUX APPS IS HEADER-ONLY: the app
-  grid from switcher.json and nothing else until cross-app data exists. The
+  list from switcher.json and nothing else until cross-app data exists. The
   quiet Foundations link to the Design repository went on 2026-09-07, rux's
-  call in the same pass that stripped the page: the running system is a card
-  in the grid, and the source is a bookmark away. The side nav that Design's app-shell template carries
-  left on 2026-09-03. It held two items, Home and an anchor to the grid on the
+  call in the same pass that stripped the page: the running system is a row
+  in the list, and the source is a bookmark away. The side nav that Design's app-shell template carries
+  left on 2026-09-03. It held two items, Home and an anchor to the apps on the
   same screen, so it navigated nowhere the page did not already show; the
   switcher in the header is this site's navigation, and it is the same on
   every app. With the nav went the hamburger, whose only job is to open one,
@@ -178,66 +178,20 @@
 </header>
 
 <main id="main-content" class="rux--content">
-  <!-- REPLACE: everything below EXCEPT the stack. The region is Carbon's own:
-       `.rux--header ~ .rux--content` clears the header, and with no side nav
-       nothing indents it, so the column runs full width inside its 2rem. -->
-  <div class="rux--css-grid">
-    <div class="rux--css-grid-column rux--col-span-100">
+  <!-- ONE JOB: GO TO AN APP. The h1 is visually hidden because the page is
+       plainly a list of apps; .rux--visually-hidden is Carbon's own, so a
+       screen reader still gets a titled page.
 
-      <!-- KEEP THIS WRAPPER. It is the page's only vertical rhythm, and a copy
-           that drops it gets none: Carbon components carry no margin, because
-           the spacing overview has them "delegate the responsibility of
-           positioning and layout to parent components", so every child of this
-           column would measure margin 0 and gapToNext 0, flush against its
-           neighbour. templates/detail-page.html records the rule.
-
-           THE FRAME SHIPPED WITHOUT IT UNTIL 2026-08-29, and that is why this
-           comment is here rather than in a doc. detail-page, empty-state and
-           error-state each open their column with this exact wrapper; this
-           file, the one the other five are copied from, opened with a bare h1
-           and p 24px too close together.
-
-           SCALE 6 IS THE SHELL'S DEFAULT, NOT A REQUIREMENT. It is what those
-           three chose. Two files answer differently, and both were corrected
-           on 2026-08-30 — this paragraph described them as they were before.
-
-           form-page wraps its h1 AND its form in `stack-scale-7`, matching the
-           32px rhythm of the stack that spaces the fields (that stack sits on
-           a div inside the <form>, not on the form, which takes no class).
-           Until that day the h1 was a bare child of the column and the form
-           opened at its exact bottom edge, 0px — this same fault, in the last
-           template still carrying it.
-
-           table-page wraps its h1 and the data-table container, and leaves
-           PAGINATION OUTSIDE the stack on purpose: a stack gaps its children
-           and pagination is meant to sit flush against the table. It had no
-           stack at all until it was given an h1.
-
-           Change the scale to suit the page, and put only the children that
-           should be separated inside it; do not delete the wrapper without
-           knowing which of those cases you are in. -->
-      <!-- ONE JOB: GO TO AN APP. Stripped 2026-09-07 to what the page is
-           for. The h1 is visually hidden because the header already reads
-           "Ruxio" 40px above it and naming it twice is what this pass
-           removed; .rux--visually-hidden is Carbon's own, so a screen reader
-           still gets a titled page. No section heading (the h1 is the only
-           title), no intro (it described how the sites are built, which is
-           README.md's job).
-
-           AN APP IS ITS ICON AND ITS NAME, as in a phone's app launcher:
-           no box, no description, rux's call. switcher.js fills this grid
-           from switcher.json, minus the page you are on, and overrides.css
-           lays it out. The grid is empty here so that no second copy of an
-           entry exists to differ from the first; if the fetch fails, the
-           header's switcher panel keeps the entries this page shipped. -->
-      <div class="rux--stack-vertical rux--stack-scale-7">
-        <h1 class="rux--visually-hidden">Apps</h1>
-        <section aria-label="Apps">
-          <div id="apps-grid"></div>
-        </section>
-      </div>
-    </div>
-  </div>
+       AN APP IS ITS ICON AND ITS NAME, one to a row: no box, no description,
+       rux's call. switcher.js fills this list from switcher.json, minus the
+       page you are on, and overrides.css lays it out, with no Carbon grid
+       around it because a row runs to the screen's edge on a phone. The list
+       is empty here so that no second copy of an entry exists to differ from
+       the first; if the fetch fails, the account panel keeps the entries this
+       page shipped. role="list" is said because Safari drops it from a list
+       with no bullets. -->
+  <h1 class="rux--visually-hidden">Apps</h1>
+  <ul id="app-list" role="list" aria-label="Apps"></ul>
 </main>
 
 <!-- The behaviour layer. The kernel loads FIRST; the others delegate to it. -->

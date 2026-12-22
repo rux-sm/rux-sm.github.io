@@ -5,25 +5,27 @@ type: how-to
 # Choose an app icon
 
 Every app has one icon, `icon.svg` in its own `brand/` folder; Home's is in
-the root's. It is a Carbon icon from the 32px set, and the home page shows it
-above the app's name at 32px, painted in the text colour, so every line lands
-on a whole pixel. The account panel shows it beside the app's name.
+the root's. The home page shows it before the app's name at 24px, painted in
+the theme's secondary icon colour, and the account panel shows it before the
+name at 16px.
 `switcher.json` names the file, and the check fails an app that has none.
 
 ## The rules
 
-1. **Carbon's 32px set only.** Its files are the `svg/32` folder of the
-   `@carbon/icons` package Design installs, and the set can be browsed on
-   carbondesignsystem.com under Elements, Icons.
-2. **Shown at 32px.** Carbon draws the set on a 32 grid, so 32px and 64px
-   are sharp on every screen; 48px blurs on a 1x monitor and an iPhone.
+1. **Carbon's 32px set, or a drawing of Design's own.** Carbon's files are the
+   `svg/32` folder of the `@carbon/icons` package Design installs, and the set
+   can be browsed on carbondesignsystem.com under Elements, Icons. Design's
+   are in `design/assets/icons-rux/`, drawn on the same grid; the Scheduler's
+   coach is one.
+2. **Shown at Carbon's own sizes,** 24px on the home page and 16px in the
+   panel, so the names lead.
 3. **One object** a person can name from its outline, with no words.
 
 ## Add one
 
 1. Copy the icon's file to the app's `brand/icon.svg`.
-2. Open it and add a comment under the `<svg>` line naming the Carbon icon
-   and its licence, as the other apps' icons have.
+2. Open it and add a comment under the `<svg>` line naming the icon, and
+   Carbon's licence when it is Carbon's, as the other apps' icons have.
 3. For a new app, add `"icon": "/name/brand/icon.svg"` to its entry in
    `switcher.json`.
 4. Run `npm run check`, then look at the icon on the home page in a light

@@ -50,18 +50,21 @@ something needs doing:
 | A row's parts | 8px apart: two drivers, a name and the times or the mark that ends its line |
 | A mark's pill | Carbon's small tag, its row's 18px, square; its press takes the same 18px and 4px past either side |
 | A bar | 8px clear of the next bar on every side, 4px from each edge of its day and its row |
-| A row | no line under it: the bars and tiles are the rows, 8px apart, and 16px from the day band and their surface's edge, `--scheduler-surface-inset` |
+| A row | no line under it: the bars and tiles are the rows, 8px apart, and 8px from the day band and their surface's edges, `--scheduler-surface-inset` |
 | A surface | one for each vehicle type with a row open, then the partners' and No bus's, 16px apart with the page between, each the week's own surface with no line round it. One with no row open takes no room |
 | A day | 240px, `--scheduler-strip-day`, where a destination and both times fit one line |
-| A bus row | a lane for each stacked trip, the bar and 4px above and below it; on four lines 125px for one, 250px for two |
+| A bus row | a lane for each stacked trip, the bar and 4px above and below it; 96px for one, 192px for two |
 | A driver row | the tile and 4px above and below it: 60px round the 52px tile with the rail's week shut, 40px, Carbon's md, round the 32px tile with it open |
 | Insets | 8px inside a card on the board: a bar, a bus tile or a driver tile |
 
 ## The day band
 
 32px, above the week and outside what scrolls, so a pull at the board's top
-or foot bounces the rows and the band holds still. Its corner stands over
-the bus column and its days follow the strip sideways, tied to the week's
+or foot bounces the rows and the band holds still. Over it in the toolbar,
+Fleet starts 16px in, over the tiles' words, as Drivers does on the rail, and the
+calendar's button stands flush on the line beside the buses, or 8px past it in
+a theme whose buttons stand apart; a phone has no Fleet.
+The band's corner stands over the bus column and its days follow the strip sideways, tied to the week's
 scroll by a scroll timeline. It holds the days near the view, three weeks
 either side, drawn again as the view nears where they end. Today's fill is
 as wide as a one-day bar, 4px clear of each edge of its day; Rux dark and
@@ -70,9 +73,9 @@ list the same way, its today as wide as a one-day mark.
 
 A scroll stops where the hand leaves it, between rows and days. Once the
 board has stood still for a second it glides to the nearest of each: the
-bus, or driver in the list, under the band as the first stands, its card 16px
+bus, or driver in the list, under the band as the first stands, its card 8px
 from it, and the day at the bus column's edge. At a list's foot the last
-card stands 16px from the foot instead. A press, a key or the wheel in that
+card stands 8px from the foot instead. A press, a key or the wheel in that
 second starts it again. While a menu or a list is open the rows neither fit
 nor glide, since any scroll closes it; once it shuts they fit, and the glide
 waits its second again. A phone's strip is out of sight and never glides.
@@ -149,10 +152,14 @@ sides.
 
 ## The bus tile, on four lines
 
-The column is 144px, with no rule beside it. In it each bus is a tile as a trip is
-a bar: a card of the second layer the bar's size and place, 128px wide, as
-tall as the bar and level with it, 8px clear of the next bus's tile and the
-first day's bars, as a bar is of the next bar, 16px from the panel's side,
+The column is 145px: the tile, 8px either side of it, and one still line, 1px
+in the day band's grey, or its rules' where a theme rules the band, from the
+toolbar's top to the board's foot. The first day's bars stand 8px past the
+line. What scrolls out of the days is cut at the line on the left and at the
+panel's edge on the right, so a trip that runs on past the view reaches it.
+In the column each bus is a tile as a trip is a bar: a card of the second layer
+the bar's size and place, 128px wide, `--scheduler-tile-w`, as tall as the bar
+and level with it, 8px clear of the next bus's tile, as a bar is of the next bar,
 with the bar's corners. A bus seen out on a trip is a card in the status
 green, as its bar is green, its number and
 readings in the dark ink the Paid tag wears on that green.
@@ -199,21 +206,24 @@ A view of one row shows the name alone.
 
 ## The driver tile
 
-The rail is 160px, Carbon's spacing 13, and in it each driver is a tile as
+The rail is 144px, and in it each driver is a tile as
 a bus is: a card of the second layer with the bar's corners, 128px wide,
-16px clear of the rail's sides, its band and its foot, as the to do list's and
-Trip prep's tiles are of theirs. With the rail's week shut the tile is two
+8px clear of the rail's sides, its band and its foot, as a bus's tile is of
+the board's. With the rail's week shut the tile is two
 lines, as a bus tile stacks its number over its state: its row is 60px and
 the card 52px, from 4px to 56px of the row, holding the name's 18px line
 over the status's, the bar's 8px inside it on every side, 112px wide, so a
 name is level with the bus number of a card that starts level with its own.
 With the week open it is one line level with its days: the row Carbon's md,
 40px, the card Carbon's sm, 32px, from 4px to 36px, and its 18px line 7px
-inside it. Two cards stand 8px apart, as two bars do; a scroll at rest leaves the top card 16px under the band. A
-theme that draws a line round each pane draws it inside the rail's 160px,
+inside it. Two cards stand 8px apart, as two bars do; a scroll at rest leaves the top card 8px under the band. A
+theme that draws a line round each pane draws it inside the rail's 144px,
 so there the card and its line are 2px narrower. The Apple themes, whose
 Layer 02 is their Layer 01, fill the bus and driver tiles with the layer's
 accent.
+
+The tile says what the driver is doing now, in whatever week the board shows,
+as a bus's does: green, on the job, resting or on time off.
 
 | Part | Holds |
 | :--- | :--- |
@@ -222,11 +232,11 @@ accent.
 | Sign | Their worst mark's, 16px, in its colour, on a green card filled with it in a black outline. Week shut: under the person, before the words. A driver resting with no mark has a moon there, in the words' ink. Week open: at the line's end, 4px before the time |
 | Time | The driving time left in Carbon's 12px label type, "3h", at the first line's end 8px after the name, on the job or when low, yellow when low, or on a green card its ink; none while they rest |
 | Status | Week shut: the second line whole, in Carbon's 12px label type, at its regular weight, under the name: the mark's words in its colour, "Medical 25d", on a green card in its ink, else the duty, "Driving", "Time off to Thu" or "Logged out", the last on a trip or within 30 minutes of its yard-out while they are in none of its buses, until the bus is back; a driver resting, on a trip or off one, "Ready at 3:11p", when their eight hours end, and on a trip "Rested" once they have; off the job only while they rest or it warns, and else no line. Week open: none |
-| Bar | 2px along the card's foot, 4px off it, 2px under the status, and 8px in from its sides, over a 30% track of itself: filling over the eight hours while they rest, an alert's words standing or not, and else the time left's share of ten hours, wherever the time shows. In the secondary ink, yellow when the time is low, or a green card's ink |
+| Bar | The card's bottom edge, 2px from side to side and cut by its corners, with nothing under it, over a 30% track of itself: filling over the eight hours while they rest, an alert's words standing or not, and else the time left's share of ten hours, wherever the time shows. In the secondary ink, yellow when the time is low, or on a green card its ink softened into the green |
 
 ## The driver's week
 
-With its week out the rail is 440px: the tiles' column, 8px narrower with
+With its week out the rail is 424px: the tiles' column, 8px narrower with
 each tile on its far edge so a tile stands 8px from its first day's bar as
 two bars do, seven of Carbon's 40px md days, and 4px more at each end of
 the week. A trip, time off or a
@@ -246,19 +256,19 @@ tile's parts from the foot up. The driver rows stay the same in every view.
 
 | Lines | Bar | Bus row | Bus tile |
 | :--- | :--- | :--- | :--- |
-| 4 | 117px | 125px | The bar's four lines: number, what it has, place and fuel |
-| 3 | 99px | 107px | Number and state |
-| 2 | 81px | 89px | Number, the state at 14px; an inspection's date alone |
+| 4 | 88px | 96px | The bar's four lines: number, what it has, place and fuel |
+| 3 | 70px | 78px | Number and state |
+| 2 | 52px | 60px | Number, the state at 14px; an inspection's date alone |
 
 Every bar has 8px inside it on every side.
 
 ## A small tablet's board
 
-Where the board is narrower than 872px, `--scheduler-week-min`, the bus
+Where the board is narrower than 873px, `--scheduler-week-min`, the bus
 column and three 240px days, and is not a phone's, it is the Mac's board
-with its days fitted: three across, 194px each in a 768px window, or two
+with its days fitted: three across, 195px each in a 768px window, or two
 where three would be under 172px, `--scheduler-day-min`, the least a
-one-day bar with two drivers can be read at, which is a window under 700px.
+one-day bar with two drivers can be read at, which is a window under 701px.
 The Drivers rail is not on it, and a panel opens in front of the week.
 
 ## The phone's board

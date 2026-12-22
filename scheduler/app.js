@@ -127,15 +127,16 @@
     const band = document.getElementById('scheduler-band');
     const corner = band?.querySelector('.scheduler-corner');
     if (!corner || !sch.clientWidth) return;
-    /* The days stand `--scheduler-edge` clear of the bus column and of the
-       pane's right edge, which the corner's margin is. */
+    /* The days stand `--scheduler-days-edge` clear of the bus column and of
+       the pane's right edge, which the corner's margin is. */
     const edge = parseFloat(getComputedStyle(corner).marginInlineEnd) || 0;
     const kind = sch.closest('[data-board]')?.dataset.board;
     const pane = kind === 'narrow' ? sch.closest('.scheduler-board').clientWidth : sch.clientWidth;
     const available = pane - corner.offsetWidth - 2 * edge;
     const least = parseFloat(getComputedStyle(sch).getPropertyValue('--scheduler-day-min')) || available;
     const across = kind === 'compact' ? 7 : kind === 'narrow' ? Math.min(3, Math.max(1, Math.floor(available / least))) : 0;
-    const pinned = across ? `${Math.floor(available / across)}px` : '';
+    // A narrow board's round up, so no sliver of the next day's trips shows past the last.
+    const pinned = across ? `${Math[kind === 'narrow' ? 'ceil' : 'floor'](available / across)}px` : '';
     // The band above the week counts its days by the same width.
     for (const box of [sch, band]) {
       if (box.style.getPropertyValue('--scheduler-day-w') === pinned) continue;
@@ -145,7 +146,7 @@
     const day = parseFloat(getComputedStyle(sch).getPropertyValue('--scheduler-day-w'));
     if (!day) return;
     dayPx = day;
-    const days = String(Math.max(0, Math.floor(available / day)));
+    const days = String(across || Math.max(0, Math.floor(available / day)));
     if (sch.dataset.daysInView !== days) {
       sch.dataset.daysInView = days;
       sch.dispatchEvent(new Event('scheduler:days-in-view'));

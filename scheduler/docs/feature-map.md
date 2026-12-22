@@ -58,7 +58,7 @@ pages, opened from a driver's Trips tab, are in `../share/`.
 | Search trips | header, or ⌘K | — | `data.js` |
 | Team chat | header; Ask Rux in its head | Ask Rux needs a Claude key | `team-chat.js` |
 | Face pile | header, wide screens only | someone else on the page | `people.js`, `app.css` |
-| The week (calendar), Month | toolbar's first two buttons; Month also turns a month a swipe, or M or Y held with ←/→, its tooltip saying so | — | `data.js`, `app.css` |
+| The week (calendar), Month | toolbar's first two buttons, over the days, after the title Fleet over the buses, which a phone leaves out; Month also turns a month a swipe, or M or Y held with ←/→, its tooltip saying so | — | `data.js`, `app.css` |
 | Today, Previous week, Next week | toolbar; T, ←/→ (Shift a week); a phone has no arrows: a finger scrolls By bus across the days, and a swipe across By day steps it a week | Today is wide screens and phones | `data.js` |
 | By bus, By day | on a phone, two toggle icon buttons at the toolbar's end, a bus and a list, the one shown pressed; the week stands in place of the board, By bus first. By bus: a row a bus, its number opening the vehicle's screen, a bar a trip, where it goes over who drives it, an empty day starting New trip on that bus and day, No bus yet's counts opening By day at that day. By day: the week's seven days, a tap bringing a day to the top, then each day's head with its trips and free buses and a row a trip, which opens the trip's screen | a phone | `week-views.js`, `data.js` |
 | To do list | toolbar; pane on the left | not on a phone, where it is More → To do | `to-do-list.js`, `to-do-rows.js` |
@@ -110,7 +110,7 @@ cancelled trip.
 | Add legs, Remove leg | Details → Trip information menu | Add on a saved trip, Remove on more than one leg | `data.js` |
 | Booking contact, email thread | Details → Booking contact | — | `data.js` |
 | Usual pickup, Bill address | Details, under Customer: This trip's pickup, Another place, None, they book for others | a new customer, or one missing either, on a new trip or a changed Customer; This trip's pickup needs the Route tab's pickup | `data.js` |
-| Trip contacts, Same as booking contact | Details; Drop-off and Pickup contacts on a split, each with its own Same as booking contact box over the tiles | — | `data.js` |
+| Trip contacts, Same as booking contact | Details; Drop-off and Pickup contacts on a split, each with its own Same as booking contact box over the contacts | — | `data.js` |
 | Pickup, Drop-off, stops | Route tiles; right-click a stop to move or remove it | — | `data.js`, `route-figures.js` |
 | Route menu | Route → the ⋮ beside the day heading: Preview and print worksheet, Measure drives again, Route times, Fuel card limits, Add route, Remove route | Measure, Add and Remove are off while Route complete is on | `data.js` |
 | Route complete | Route, the switch at the foot | the route lacks nothing | `data.js` |

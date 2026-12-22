@@ -522,6 +522,15 @@
 #scheduler-panel-body .rux--tab-content {
   padding-block: var(--rux-spacing-05) var(--rux-spacing-07);
 }
+/* EVERYTHING IN THE EDITOR SHARES ONE EDGE, the 16px Carbon pads the panel's
+   sides with: a section's title, its fields, its tiles, the dashed add rows
+   and the notices. A tile holds its words 8px inside it, as the board's cards
+   do, and is as tall as what it holds, without Carbon's 4rem floor, so its
+   foot keeps the 8px too. */
+#scheduler-panel-body .rux--tile {
+  --rux-layout-density-padding-inline-local: var(--scheduler-surface-inset);
+  min-block-size: 0;
+}
 /* A record panel's strip is the editor's too, at the top of what scrolls and
    across it edge to edge, out of the 16px Carbon pads the sides with; what is
    under it starts 16px down, as the editor's tab does, the strip shown or
@@ -568,16 +577,6 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-}
-
-/* A field in a tile in the side panel, as the trip editor's Details fields
-   are, takes the field token of the layer inside the tile, `field-03`,
-   rather than the panel's fixed `field-02`, which is the tile's own surface.
-   Every control rux.css's side-panel rule names, one class more. */
-.rux--side-panel .rux--layer-three :is(.rux--text-input, .rux--text-area, .rux--search-input,
-  .rux--select-input, .rux--multi-select, .rux--dropdown, .rux--dropdown-list,
-  .rux--number input[type=number], .rux--date-picker__input) {
-  background-color: var(--rux-field);
 }
 
 /* A Fleet seat's status icon keeps its indicator's colour in its ghost button
@@ -942,10 +941,10 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
   user-select: none;
 }
 
-/* The Billing tile's rows run to its sides, so a row's hover fills it; the
-   tile keeps 8px above and below, which each row's 8px makes 16. Two
-   classes, over Carbon's tile padding. */
-.rux--tile.scheduler-billing-steps { padding: var(--rux-spacing-03) 0; }
+/* The Billing tile's rows run to its edges, so a row's hover fills it, and
+   each row's own 8px is the tile's inset. Two classes, over Carbon's tile
+   padding. */
+.rux--tile.scheduler-billing-steps { padding: 0; }
 /* A list with no rows yet, as an invoice not made, is not drawn; Carbon's tile display would keep it. */
 .rux--tile.scheduler-billing-steps[hidden] { display: none; }
 /* A Route stop's tile is three columns, the mark, the times and the wait,
@@ -1074,24 +1073,26 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
 /* A notice that offers a choice puts its actions under its words, and so
    does every notice in the trip editor. Carbon lays an action beside them,
    which in the editor on a phone leaves the words a column 20px wide. The
-   actions start 32px in, so the first one's label stands under the title. */
+   actions start 32px in, so the first one's label stands under the title,
+   without the 40px of its own Carbon gives each on a phone. */
 :is(.rux--actionable-notification.scheduler-note--choice, #scheduler-panel .rux--actionable-notification) { flex-wrap: wrap; }
 :is(.rux--actionable-notification.scheduler-note--choice, #scheduler-panel .rux--actionable-notification) .rux--actionable-notification__details { flex-basis: 100%; }
 :is(.rux--actionable-notification.scheduler-note--choice, #scheduler-panel .rux--actionable-notification) .rux--actionable-notification__text-wrapper { padding-block-end: 0; }
 :is(.rux--actionable-notification.scheduler-note--choice, #scheduler-panel .rux--actionable-notification) .rux--actionable-notification__button-wrapper { margin-inline-start: var(--rux-spacing-07); }
-/* Carbon gives a notice a minimum of 18rem, wider than the editor's column on
-   a phone under 352px wide, where in a stack the notice would widen the column
-   and the Route summary's tile above it into the padding. In the editor a
-   notice is never wider than the column. */
-#scheduler-panel :is(.rux--inline-notification, .rux--actionable-notification) { min-inline-size: 0; }
+:is(.rux--actionable-notification.scheduler-note--choice, #scheduler-panel .rux--actionable-notification) .rux--actionable-notification__action-button { margin-inline-start: 0; }
+/* A notice in the editor is as wide as the column, as a tile is. On a phone
+   Carbon stops it at 18rem, short of the tiles' edge, and holds it to no less,
+   wider than the column of a phone under 352px. */
+#scheduler-panel :is(.rux--inline-notification, .rux--actionable-notification) { min-inline-size: 0; max-inline-size: none; }
 
 /* A task and a leg on Trip prep are each a one-item accordion in a row of
    the lists' pane, and the row is the item's box.
    Carbon rules each item off from the next, insets the title 1rem and the
    open content up to a quarter of its width, for reading down a page; here
    the row is a tile with no rule, and the heading fills the tile, its lines
-   16px from the tile's sides, top and foot, with no arrow. The open
-   content keeps the same 16px at its sides.
+   the list's own inset from the tile's sides, top and foot, 8px beside the
+   week and 16px on the To do page, with no arrow. The open content keeps
+   the same at its sides.
    A title that may not shrink would push its long line past the row instead
    of ending it in an ellipsis. */
 .scheduler-to-do .rux--accordion__item { border-block: 0; }
@@ -1104,13 +1105,10 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
 .scheduler-to-do .rux--accordion__content { padding-inline: var(--scheduler-list-inset); }
 /* Open, the heading keeps 8px under its lines and the content 8px over its
    own, so the two stand 16px apart and the heading's focus ring stands 8px
-   clear of the line below instead of on it; the row keeps 16px under the
-   content, as over the heading. */
+   clear of the line below instead of on it; the row keeps under the
+   content what it keeps over the heading. */
 .scheduler-to-do .rux--accordion__item--active > .rux--accordion__heading { padding-block-end: var(--rux-spacing-03); }
 .scheduler-to-do .rux--accordion__item--active > .rux--accordion__wrapper { padding-block: var(--rux-spacing-03) var(--scheduler-row-inset); }
-/* An open leg ends in a step line, 32px to press for 16px of words, so its
-   foot keeps 8px and the words stand 16px over the tile's foot. */
-.scheduler-departures .rux--accordion__item--active > .rux--accordion__wrapper { padding-block-end: var(--rux-spacing-03); }
 /* AN OPEN ROW IS ONE SURFACE. Carbon fills a heading on hover, which on an
    open row would light its top and leave the rest of the row as it was; an
    open row's heading takes no fill. */
@@ -1134,7 +1132,7 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
 .scheduler-to-do--page .scheduler-pane-tools > .rux--btn:last-child { padding-inline-end: 0; }
 /* Carbon keeps 4rem at the end of a primary button for an icon it may
    carry. A task's Done and its form's Save carry none, and a row leaves
-   them 254px beside the week, so each ends as far from its words as it
+   them 288px beside the week, so each ends as far from its words as it
    begins, which is Carbon's own measure for a ghost button. */
 .scheduler-to-do__buttons .rux--btn--primary { padding-inline-end: calc(var(--rux-layout-density-padding-inline-local) - 0.0625rem); }
 /* The print question is Carbon's extra-small dialog, 363px on a 1512px
@@ -1143,7 +1141,7 @@ svg.scheduler-status-icon.rux--icon-indicator--failed { fill: var(--rux-status-r
 :is(#scheduler-print-ask-modal, #scheduler-print-mark-modal) .rux--modal-footer .rux--btn { padding-inline-end: calc(var(--rux-layout-density-padding-inline-local) - 0.0625rem); }
 /* An open row's worded ghost buttons keep 8px either side of their words,
    not Carbon's 15px, so Done, I'm on it, Email or Start trip, and the More
-   menu stand on the one line the row's 254px holds, where Carbon's measure
+   menu stand on the one line the row's 288px holds, where Carbon's measure
    put the menu on a line of its own. */
 .scheduler-to-do__more > .scheduler-to-do__buttons .rux--btn--ghost:not(.rux--btn--icon-only) { padding-inline: var(--rux-spacing-03); }
 

@@ -792,7 +792,7 @@
      where they are on it today; what they are doing
      now and which bus Samsara has them in, their three clocks and their
      rest; each of their marks' words in its tone; their phone, language and
-     papers; their next trip in view; and in its footer Call, Send trips and
+     papers; their next trip; and in its footer Call, Send trips and
      Open driver, links. `info` is what data.js holds of them: `{ driver,
      live, bus, marks, off, next }`, `live` their entry in samsara-now's
      drivers or null, `bus` the number of the bus it has them in, `marks`

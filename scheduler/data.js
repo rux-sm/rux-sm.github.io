@@ -562,9 +562,10 @@
     return { weekEnd, from, hi: iso(addDays(weekEnd, reach)), lo: iso(addDays(from, -90)), ended: iso(addDays(from, -ENDED_DAYS)) };
   }
 
-  /* The days around today a read takes the trips under way now from, when
-     the week's own read does not reach today: a bus's tile says what it is
-     doing now in every week, its green among it. */
+  /* The days around today a read takes the trips under way now and the time
+     off from, when the week's own read does not reach today: a bus's tile
+     and a driver's say what each is doing now in every week, the green
+     among it. */
   const nowWindow = () => { const today = new Date(new Date().setHours(0, 0, 0, 0)); return windowOf(today, today, 1); };
   // Whether a read of `win` already holds the trips under way today.
   const holdsToday = win => { const today = new Date(new Date().setHours(0, 0, 0, 0)); return win.from <= today && iso(today) <= win.hi; };
@@ -689,9 +690,9 @@
     const win = windowOf(weekStart, lastShown(weekStart), reach);
     // The Activity line says Loading trips... while the board reads.
     const done = window.SchedulerActivity?.begin('trips');
-    let trips, oos, timeOff, statuses, cancelled, now;
+    let trips, oos, timeOff, statuses, cancelled, now, offNow;
     try {
-      [, trips, oos, timeOff, cancelled, now] = await withTimeout(Promise.all([
+      [, trips, oos, timeOff, cancelled, now, offNow] = await withTimeout(Promise.all([
         readLists([...listsOwed]),
         tripsIn(win).order('start_date').then(rowsOf),
         outOfServiceIn(win),
@@ -700,6 +701,7 @@
         showCancelled ? cancelledIn(win).order('start_date').then(rowsOf) : null,
         // Today's, which the week's read holds unless it is weeks away.
         holdsToday(win) ? [] : tripsIn(nowWindow()).order('start_date').then(rowsOf),
+        holdsToday(win) ? [] : timeOffIn(nowWindow()),
       ]));
       statuses = statusMap(await statusesOf(trips));
     } catch (e) {
@@ -707,7 +709,7 @@
       throw e;
     }
     done?.();
-    const data = { ...lists, trips, oos, timeOff, statuses, cancelled, now, weekStart, weekEnd: win.weekEnd, reach };
+    const data = { ...lists, trips, oos, timeOff, statuses, cancelled, now, offNow, weekStart, weekEnd: win.weekEnd, reach };
     carryMoves(data, mine);
     return data;
   }
@@ -723,7 +725,7 @@
     const mine = ++readsBegun;
     const ids = [...tripIds];
     const win = windowOf(base.weekStart, base.weekEnd, base.reach ?? NEAR_DAYS);
-    const [, rows, oos, timeOff, gone, nowRows] = await withTimeout(Promise.all([
+    const [, rows, oos, timeOff, gone, nowRows, offNow] = await withTimeout(Promise.all([
       readLists(names),
       ids.length ? tripsIn(win).in('id', ids).then(rowsOf) : [],
       windows ? outOfServiceIn(win) : base.oos,
@@ -731,6 +733,7 @@
       // A trip cancelled or brought back moves between the two lists.
       ids.length && base.cancelled ? cancelledIn(win).in('id', ids).then(rowsOf) : [],
       ids.length && !holdsToday(win) ? tripsIn(nowWindow()).in('id', ids).then(rowsOf) : [],
+      !windows ? base.offNow : holdsToday(win) ? [] : timeOffIn(nowWindow()),
     ]));
     const fresh = statusMap(await statusesOf(rows));
     const statuses = new Map([...base.statuses].filter(([key]) => !tripIds.has(key.split(':')[0])));
@@ -739,7 +742,7 @@
       .sort((x, y) => String(x.start_date).localeCompare(String(y.start_date)));
     const cancelled = base.cancelled ? base.cancelled.filter(t => !tripIds.has(String(t.id))).concat(gone) : base.cancelled;
     const now = (base.now ?? []).filter(t => !tripIds.has(String(t.id))).concat(nowRows);
-    const data = { ...base, ...lists, trips, oos, timeOff, statuses, cancelled, now };
+    const data = { ...base, ...lists, trips, oos, timeOff, statuses, cancelled, now, offNow };
     carryMoves(data, mine, tripIds);
     return data;
   }
@@ -916,10 +919,9 @@
     return { away: inBus && !theirs.has(String(inBus.bus_id)) ? panelIndex.buses.get(inBus.bus_id)?.number ?? `another ${vehicleNoun(1)}` : null,
       unlogged: !!due.length && !inBus, out: under.some(l => outOn(l, out, now)) };
   }
-  /* The time off a driver is on today, their `driver_time_off` row, or
-     null: read off the roster's days, so it is known while today is in the
-     board's range, as their next trip is. */
-  const offToday = row => row?.days[daysBetween(availAll.weekStart, new Date(new Date().setHours(0, 0, 0, 0)))]?.offOf ?? null;
+  // The time off a driver is on today, their `driver_time_off` row, or null, in whatever week the board shows.
+  const offToday = (row, today = iso(new Date())) =>
+    row?.offs.find(off => off.start_date <= today && today <= (off.end_date || off.start_date)) ?? null;
   // Each roster head again, with what Samsara and the trips say now.
   function drawDriverHeads(road = busesNow()) {
     for (const n of availGrid?.querySelectorAll('.scheduler-avail__name[data-driver-id]') ?? []) {
@@ -1749,14 +1751,18 @@
   const stripHas = start => !!stripStart && iso(start) >= iso(stripStart) && iso(viewEnd(start)) <= iso(stripEnd);
   // The days a payload holds every trip of: the week it was read around and its reach either side.
   const heldOf = data => [addDays(data.weekStart, -(data.reach ?? NEAR_DAYS)), addDays(data.weekEnd, data.reach ?? NEAR_DAYS)];
+  // How far into the pane the days start: the bus column and the clear space beside it, which is the corner's margin.
+  function daysEdge() {
+    const corner = bandEl?.querySelector('.scheduler-corner');
+    return corner ? corner.offsetWidth + (parseFloat(getComputedStyle(corner).marginInlineEnd) || 0) : 0;
+  }
   /* The strip's days on screen, counted from its first and in parts of a day:
      the first and the last. It reads the layout, so a step that writes reads
      it once before and hands it on. */
   function viewDays() {
     const w = dayWidth();
     if (!w || !schEl.clientWidth) return null;
-    const head = bandEl?.querySelector('.scheduler-corner')?.offsetWidth ?? 0;
-    return [schEl.scrollLeft / w, (schEl.scrollLeft + schEl.clientWidth - head) / w];
+    return [schEl.scrollLeft / w, (schEl.scrollLeft + schEl.clientWidth - daysEdge()) / w];
   }
 
   /* Draws the board from a payload: the strip scrolled so the week `cursor`
@@ -2617,7 +2623,7 @@
   // The trips a bar opens in the editor, by id: the week's, and the Cancelled row's while it shows.
   /* The trips in hand by id: the week's, the cancelled ones while their
      row is on, and after them today's, which a week far from today reads
-     for its buses' tiles alone. */
+     for its buses' and drivers' tiles alone. */
   function tripIndex(data) {
     const held = new Map([...data.trips, ...(showCancelled ? data.cancelled ?? [] : [])].map(t => [t.id, t]));
     for (const t of data.now ?? []) if (!held.has(t.id)) held.set(t.id, t);
@@ -2687,19 +2693,6 @@
     const row = el('div', 'scheduler-pair scheduler-pair--single');
     row.appendChild(node);
     return row;
-  };
-
-  /* Fields that belong together in a tile of their own, as one contact's do:
-     the tile on the panel's next layer and its fields a layer above that, so
-     a field still stands out from the tile it sits in. */
-  const fieldTile = node => {
-    const layer = el('div', 'rux--layer-two');
-    const tile = el('div', 'rux--tile');
-    const inner = el('div', 'rux--layer-three');
-    inner.appendChild(node);
-    tile.appendChild(inner);
-    layer.appendChild(tile);
-    return layer;
   };
 
   /* A run of fields under one heading is a fieldset, so a screen reader names
@@ -2875,12 +2868,11 @@
       open.addEventListener('pointercancel', up);
     });
   };
-  /* `inTile` stands the row on Carbon's layer three, inside a tile, rather
-     than two on the panel. `readOnly` draws it as a plain tile, pressed for
-     nothing and with no menu, as a locked route's stops are. */
+  /* `readOnly` draws the row as a plain tile, pressed for nothing and with no
+     menu, as a locked route's stops are. */
   const listRow = ({ name, meta, much, tag, lead, title, edit, remove, removeLabel,
-                    open: openRow = edit, openLabel = `Edit ${title}`, editText, removeText, items, context, inTile, readOnly }) => {
-    const li = el('li', `${inTile ? 'rux--layer-three' : 'rux--layer-two'} scheduler-item`);
+                    open: openRow = edit, openLabel = `Edit ${title}`, editText, removeText, items, context, readOnly }) => {
+    const li = el('li', 'rux--layer-two scheduler-item');
     const open = readOnly ? el('div', 'rux--tile scheduler-item__open') : el('button', 'rux--tile rux--tile--clickable scheduler-item__open');
     if (!readOnly) open.type = 'button';
     const top = el('span', 'scheduler-item__line');
@@ -10461,7 +10453,7 @@
       pair(passengers, busCount),
       colorBox,
     );
-    panelDetails.appendChild(section('Trip information', fieldTile(topFields), tripMenu));
+    panelDetails.appendChild(section('Trip information', topFields, tripMenu));
 
     // The Assign tab is its vehicles alone; what the trip needs is on Billing and Route.
     panelFleet.querySelector(':scope > [data-fleet-needs]')?.remove();
@@ -10558,7 +10550,7 @@
       const bookingGroup = el('div');
       bookingGroup.setAttribute('role', 'group');
       bookingGroup.setAttribute('aria-labelledby', bookingTitle.id);
-      bookingGroup.append(bookingHead, fieldTile(bookingStack));
+      bookingGroup.append(bookingHead, bookingStack);
       booking.appendChild(bookingGroup);
       panelDetails.appendChild(booking);
       // Phone and email are this trip's copy; editing them never changes the
@@ -10568,7 +10560,7 @@
          Whoever to reach while the trip runs, not "on-site": the person may
          travel with the group or coordinate from a desk. The trip's own
          contacts are drawn, Add contact adds one up to the schema's five, and
-         each tile's menu removes its own. Each stays in its own slot, up to
+         each contact's menu removes its own. Each stays in its own slot, up to
          the last one filled, with an empty slot before it drawn as an empty
          row, so a trip saved elsewhere with a gap opens unchanged.
 
@@ -10613,17 +10605,17 @@
       const freeSlot = () => editing.days.find(d => !d.open && !d.pending && !savedIn(d.n))
         ?? editing.days.find(d => !d.open && !d.pending && d.removed);
       const openSlot = d => Object.assign(d, { open: true, fresh: true, removed: false, leg: view === 'return' ? 'return' : null });
-      /* A stack of the contacts, each a tile of its name over its phone with
+      /* A stack of the contacts, each a group of its name over its phone with
          its menu, and Add contact under them as every list in the
          editor has its add row; a trip with none shows Add contact alone. */
-      const rowsHost = el('div', 'rux--stack-vertical rux--stack-scale-3');
+      const rowsHost = el('div', 'rux--stack-vertical rux--stack-scale-5 scheduler-groups');
       rowsHost.id = 'scheduler-f-days';
       const addList = el('ul', 'scheduler-list-body');
       addList.setAttribute('role', 'list');
       const sameItem = checkField('scheduler-f-dsame', 'Same as booking contact', false);
       const sameBox = sameItem.querySelector('input');
-      // A tile drawn with nothing typed in it, which ticking the box takes first.
-      const emptyTile = () => shown().find(d => !d.booking && !held(d)?.name && !held(d)?.phone) ?? null;
+      // A contact drawn with nothing typed in it, which ticking the box takes first.
+      const emptyContact = () => shown().find(d => !d.booking && !held(d)?.name && !held(d)?.phone) ?? null;
       sameBox.addEventListener('change', () => {
         const was = bookingSlot();
         let focus = null;
@@ -10631,7 +10623,7 @@
           Object.assign(was, { booking: false, fresh: true, removed: false });
           focus = `scheduler-f-d${was.n}`;
         } else {
-          const d = emptyTile() ?? freeSlot();
+          const d = emptyContact() ?? freeSlot();
           if (!d) return;
           if (!d.open) openSlot(d);
           d.booking = true;
@@ -10657,26 +10649,26 @@
         return d.fresh || d.removed ? null : slotOf(trip, d.n);
       };
 
-      /* Each contact is a tile, Name over Phone, as a group named
+      /* Each contact is a group, Name over Phone, named
          Contact 1 to 5 in the order they run, the booking contact's place
          counted, the name its head shows over the
          fields with its menu at the end. The menu's Remove takes that contact off, its
-         slot saved empty, so the others keep theirs. Add contact under the
-         tiles opens the first free slot, up to five across both legs. The
+         slot saved empty, so the others keep theirs. Add contact under
+         them opens the first free slot, up to five across both legs. The
          fields carry their slot's number, `scheduler-f-d2` for slot 2, which
          `EDITS` and `linkContacts` read, so a redraw fills them from what
          they held. */
       const drawContacts = () => {
         const rows = shown().map(d => [d, held(d)]);
         rowsHost.replaceChildren();
-        // Ticked while a slot is the booking contact; with none, ticking needs an empty tile or a free slot.
+        // Ticked while a slot is the booking contact; with none, ticking needs an empty contact or a free slot.
         sameBox.checked = !!bookingSlot();
-        sameBox.disabled = !sameBox.checked && !emptyTile() && !freeSlot();
+        sameBox.disabled = !sameBox.checked && !emptyContact() && !freeSlot();
         rows.forEach(([d, c], i) => {
           if (d.booking) return;
           const n = d.n;
-          const row = el('div', 'rux--stack-vertical rux--stack-scale-5');
-          // The tile's head names it, with its menu at the end, as a file's row carries Remove.
+          const row = el('div', 'rux--stack-vertical rux--stack-scale-5 scheduler-group');
+          // The group's head names it, with its menu at the end, as a file's row carries Remove.
           const more = el('button', 'rux--btn rux--btn--ghost rux--btn--icon-only rux--layout--size-sm rux--menu-button__trigger');
           more.type = 'button';
           more.setAttribute('aria-haspopup', 'true');
@@ -10692,7 +10684,7 @@
             refreshDirty();
             addBtn.focus();
           } }], `Actions for contact ${i + 1}`));
-          const head = el('div', 'scheduler-group__head scheduler-contact-head');
+          const head = el('div', 'scheduler-group__head');
           head.append(el('span', 'scheduler-item__name', `Contact ${i + 1}`), more);
           row.append(
             head,
@@ -10703,7 +10695,7 @@
           );
           row.setAttribute('role', 'group');
           row.setAttribute('aria-label', `Contact ${i + 1}`);
-          rowsHost.appendChild(fieldTile(row));
+          rowsHost.appendChild(row);
         });
         if (borrowed()) {
           const theirs = contactsOfWord(trip, 'outbound');
@@ -10778,7 +10770,7 @@
       dayTitle.id = 'scheduler-f-dgroup';
       const dayHead = el('div', 'scheduler-group__head');
       dayHead.append(dayTitle);
-      const dayBody = el('div', 'rux--stack-vertical rux--stack-scale-3');
+      const dayBody = el('div', 'rux--stack-vertical rux--stack-scale-5');
       dayBody.append(sameItem, rowsHost, addList);
       const dayGroup = el('div');
       dayGroup.setAttribute('role', 'group');
@@ -11446,7 +11438,7 @@
           const kind = wait ? `${DWELL[st.dwell ?? 'on']}${overnight ? ' overnight' : ''}` : null;
           const move = by => { r.list.splice(i + by, 0, r.list.splice(i, 1)[0]); touch(); };
           const row = listRow({
-            name, much, lead: String(n), context: true, inTile: true, readOnly: locked,
+            name, much, lead: String(n), context: true, readOnly: locked,
             title: [`Stop ${n}`, name, much, drove ? `${drove} drive` : null, kind,
               here ? null : 'No location, so the drive is measured past it'].filter(Boolean).join(' · '),
             edit: () => openStopDialog(i),
@@ -11491,7 +11483,7 @@
         const endTile = (mark, word, place, empty, from, to, open, marks, at) => {
           const name = place?.name || place?.address || empty;
           const said = [from, to].map(t => t.words ?? (t.needed ? `${t.needed} needed` : null)).filter(Boolean).join(' · ');
-          const row = listRow({ name, much: said || ' ', meta: '', lead: mark, title: [word, name, said].filter(Boolean).join(' · '), edit: open, context: true, inTile: true, readOnly: locked });
+          const row = listRow({ name, much: said || ' ', meta: '', lead: mark, title: [word, name, said].filter(Boolean).join(' · '), edit: open, context: true, readOnly: locked });
           const shown = t => (t.words ? (t.est ? estimatePart(t.words) : t.words) : t.needed ? warnLine(t.needed) : null);
           timesAcross(row, shown(from), null, shown(to));
           reliefTag(row, marks, at);
@@ -11521,43 +11513,38 @@
         const days = [];
         if (from && to && to > from) for (let d = from; d <= lastRow && days.length < 31; d = dayAfter(d, 1)) days.push(d);
         /* Each day is a section of its own, as a Details section is: its
-           heading over a tile, Carbon's layer two on the panel holding its
-           drives and stops a layer up. The heading is the day's name, then
+           heading over a list of its drives and stops. The heading is the day's name, then
            the words for times it still needs, which drawTotals fills, and on
            the first the route's menu. */
         dayHeads = [];
         let dayBody = null;
-        const dayTile = name => {
+        const dayList = name => {
           const li = el('li', 'scheduler-route-dayset');
           const head = el('div', 'scheduler-panel-section__head scheduler-route-day');
           head.append(el('span', 'scheduler-panel-section__title scheduler-route-day__name', name),
             el('span', 'scheduler-route-day__times'));
           if (!dayHeads.length) head.appendChild(routeMenu);
           dayHeads.push(head);
-          const layer = el('div', 'rux--layer-two');
-          const tile = el('div', 'rux--tile');
-          const inner = el('div', 'rux--layer-three');
           dayBody = el('ul', 'scheduler-list-body');
           dayBody.setAttribute('role', 'list');
-          inner.appendChild(dayBody);
-          tile.appendChild(inner);
-          layer.appendChild(tile);
-          li.append(head, layer);
+          li.append(head, dayBody);
           stopsList.body.appendChild(li);
         };
         const dayName = d => parseISO(d).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
         if (days.length > 1) {
           days.forEach((d, n) => {
-            dayTile(`Day ${n + 1} · ${dayName(d)}`);
+            dayList(`Day ${n + 1} · ${dayName(d)}`);
             const firstDay = !daysDrawn++;
             if (firstDay) dayBody.appendChild(pickupTile());
             r.list.forEach((st, i) => { if (dayOf(st) === d) dayBody.append(...rowFor(st, i, ++num)); });
+            // A day the bus stands still all through says so, where its stops would be.
+            if (!dayBody.hasChildNodes() && n < days.length - 1) dayBody.appendChild(el('li', 'rux--form__helper-text', 'No stops'));
           });
           // A stop dated outside the leg's days keeps its place in the order, at the end of the last.
           r.list.forEach((st, i) => { if (!days.includes(dayOf(st))) dayBody.append(...rowFor(st, i, ++num)); });
         } else {
           // A one-day leg is headed by its date alone, and a leg with no date yet by its menu alone.
-          dayTile(from ? dayName(from) : '');
+          dayList(from ? dayName(from) : '');
           dayBody.appendChild(pickupTile());
           r.list.forEach((st, i) => dayBody.append(...rowFor(st, i, ++num)));
         }
@@ -12286,7 +12273,6 @@
       const summaryLayer = el('div', 'rux--layer-two');
       summaryLayer.appendChild(summaryTile);
       const summarySection = section(null, summaryLayer);
-      summarySection.classList.add('scheduler-panel-section--summary');
       billingOverview.appendChild(summarySection);
 
       /* THE QUOTE'S LINES, over the price they add up to. With any line the
@@ -12319,11 +12305,8 @@
       editing.reliefBefore = null;
       askQuoteRates();
       /* The quote's lines, a row each in one card as the Billing card's
-         steps are, with Add line under it, inside the Estimate's frame,
-         whose layer the card stands a step off. */
-      const lineLayer = el('div');
-      const lineCard = el('div', 'rux--tile scheduler-billing-steps');
-      lineLayer.appendChild(lineCard);
+         steps are, with Add line under it. */
+      const lineCard = el('div', 'rux--tile rux--layer-two scheduler-billing-steps');
       const lineList = rowList();
       // Said as a warning where a saved trip's lines and its price have parted.
       const linesParted = el('div');
@@ -12507,17 +12490,15 @@
         shortMiles.replaceChildren(...(n ? [note('warning', `${n} ${n === 1 ? 'stop has' : 'stops have'} no place on the map`,
           `The miles skip ${n === 1 ? 'it' : 'them'}, so the price can come out short. Choose ${n === 1 ? 'its place' : 'their places'} on Route.`)] : []));
       };
-      linesBody.append(deadBox, lineLayer, lineList.list, linesParted, shortMiles, quotedRow, needsLine);
+      linesBody.append(deadBox, lineCard, lineList.list, linesParted, shortMiles, quotedRow, needsLine);
       billingNeedsDrawn = () => {
         drawShortMiles();
         const missing = billingMissing();
         needsLine.hidden = !missing.length;
         needsLine.textContent = missing.length ? `Still needed: ${missing.join(', ')}.` : '';
       };
-      /* Each Billing section is framed as the Details tab's are: a tile
-         under its heading, holding its rows as tiles of the next layer and
-         its add under them. */
-      billingViews.quote.appendChild(section('Estimate', fieldTile(linesBody), quoteMenu));
+      // Each Billing section is its heading over its rows, in a tile, and its add.
+      billingViews.quote.appendChild(section('Estimate', linesBody, quoteMenu));
       // A kind's saved PDFs, each as something to open.
       const paperItems = (labels, shown) => {
         const docs = (trip.trip_documents || []).filter(doc => labels.includes(String(doc.label || '').toLowerCase()));
@@ -12591,12 +12572,11 @@
          the farthest bus's total in Actual miles, each seated driver it saw in
          their own field and each arrival on its bus, for Save to write. A
          trip not yet saved has nothing to read, so has no button. */
-      /* The trip's two figures in a tile. Each bus's tile is under Driver pay,
-         8px apart as a list's tiles are. */
-      const milesBody = el('div', 'rux--stack-vertical rux--stack-scale-3');
-      const seatMilesBox = el('div', 'rux--stack-vertical rux--stack-scale-3');
+      // The trip's two figures. Each bus's own are a group under Driver pay.
+      const milesBody = el('div', 'rux--stack-vertical rux--stack-scale-5');
+      const seatMilesBox = el('div', 'rux--stack-vertical rux--stack-scale-5 scheduler-groups');
       const samsaraOut = el('div', 'rux--stack-vertical rux--stack-scale-2');
-      milesBody.append(fieldTile(miles));
+      milesBody.append(miles);
       /* What Samsara says stands under the two fields only while it holds
          something, since an empty stack still takes its gap, and a stack's
          display outranks `hidden`. */
@@ -12650,7 +12630,7 @@
         ?? (busFound(busId)?.legs.length === 1 && legFound(busId, leg) ? busFound(busId).drivers : null);
       const mi = n => `${Number(n).toLocaleString()} mi`;
 
-      /* DRIVER PAY: a tile per bus and leg, titled with the bus and its
+      /* DRIVER PAY: a group per bus and leg, titled with the bus and its
          odometer miles, and in it each filled seat's miles and pay, kept on
          the seat. The Driver seat's pay says whether the bus reached the
          pickup on time, which earns that driver the on-time pay. Under the fields, the drivers' total and how
@@ -12731,12 +12711,12 @@
             const bus = b.busId ? panelIndex?.buses?.get(b.busId) : null;
             const name = `${bus ? vehicleName(bus) : `No ${vehicleNoun(1)} yet`}${many ? `, ${legTitle(leg).toLowerCase()}` : ''}`;
             const odometer = found?.miles ?? null;
-            // The tile's title line, as an Assign tile's: the vehicle, and its miles or why none.
+            // The group's title line, as an Assign tile's: the vehicle, and its miles or why none.
             const head = el('div', 'scheduler-item__line');
             head.appendChild(el('span', 'scheduler-item__name', name));
             if (found) head.appendChild(el('span', 'scheduler-item__much',
               odometer != null ? mi(odometer) : SAMSARA_WHY[found.note] ?? 'no miles'));
-            const group = el('div', 'rux--stack-vertical rux--stack-scale-4');
+            const group = el('div', 'rux--stack-vertical rux--stack-scale-4 scheduler-group');
             const after = el('div', 'rux--stack-vertical rux--stack-scale-2');
             const total = el('p', 'rux--form__helper-text');
             const notes = [];
@@ -12795,7 +12775,7 @@
             group.append(head, ...(pickup.line ? [pickup.line] : []), ...fields);
             after.append(...notes.map(words => el('p', 'rux--form__helper-text', words)));
             drawTotal();
-            groups.push(fieldTile(group));
+            groups.push(group);
           });
         }
         seatMilesBox.replaceChildren(...groups);
@@ -12870,7 +12850,7 @@
         fromSamsara.addEventListener('click', getFromSamsara);
         milesBody.insertBefore(fromSamsara, milesBody.children[1] ?? null);
       }
-      const milesSection = section('Miles', fieldTile(milesBody));
+      const milesSection = section('Miles', milesBody);
 
 
       /* THE BILLING TILE: a row for each step, in the ladder's order, Quote
@@ -12883,10 +12863,10 @@
          invoice, the contract while it is signed. A step taken leads with a
          filled check and one not taken with an empty circle, as Carbon's
          progress indicator marks complete and incomplete steps. */
-      const quoteSteps = el('div', 'rux--tile scheduler-billing-steps');
-      const poSteps = el('div', 'rux--tile scheduler-billing-steps');
-      const invoiceSteps = el('div', 'rux--tile scheduler-billing-steps');
-      const paymentSteps = el('div', 'rux--tile scheduler-billing-steps');
+      const quoteSteps = el('div', 'rux--tile rux--layer-two scheduler-billing-steps');
+      const poSteps = el('div', 'rux--tile rux--layer-two scheduler-billing-steps');
+      const invoiceSteps = el('div', 'rux--tile rux--layer-two scheduler-billing-steps');
+      const paymentSteps = el('div', 'rux--tile rux--layer-two scheduler-billing-steps');
       // Each list's tile, while it has entries, over its add row, 8px apart as the Estimate's are.
       const poBox = el('div', 'rux--stack-vertical rux--stack-scale-3');
       const paymentBox = el('div', 'rux--stack-vertical rux--stack-scale-3');
@@ -12990,10 +12970,10 @@
       redrawPayTerms = drawBilling;
       if (!ownerNow) askOwner().then(() => { if (ownerNow && editing) redrawPayTerms(); });
 
-      // Sent and signed are the estimate's own steps, a card under its lines in its frame.
+      // Sent and signed are the estimate's own steps, a card under its lines.
       linesBody.appendChild(quoteSteps);
       const poPapers = openButton(paperItems(['po'], 'Open purchase order PDF'), 'Purchase order PDFs');
-      const poSection = section('Purchase orders', fieldTile(poBox), poPapers);
+      const poSection = section('Purchase orders', poBox, poPapers);
       billingViews.po.appendChild(poSection);
 
       /* THE INVOICE IS ONE SECTION: its rows and, with no QuickBooks invoice,
@@ -13015,13 +12995,12 @@
           run: opener => openTripForm({ form: 'customer-invoice', trip: editing.id }, opener) }] : []),
         ...paperItems(['invoice'], 'Open saved invoice PDF'),
       ], 'Invoice documents');
-      const invoiceSection = section('Invoice', fieldTile(invoiceBody), invoiceOpen);
+      const invoiceSection = section('Invoice', invoiceBody, invoiceOpen);
       invoiceSection.id = 'scheduler-billing-invoice';
-      billingViews.invoice.append(invoiceSection, section('Payments', fieldTile(paymentBox)));
+      billingViews.invoice.append(invoiceSection, section('Payments', paymentBox));
 
       /* What is filled in once the trip is back, shown from its first day,
          or before it when actual miles are already in. */
-      milesSection.classList.add('scheduler-panel-section--after');
       billingViews.closeout.append(
         milesSection,
         paySection,
@@ -13199,9 +13178,8 @@
      over 240ms. */
   function acrossBy(bar, inline = 'nearest') {
     const pane = schEl.getBoundingClientRect();
-    const head = gridEl.querySelector('.scheduler-row-head')?.getBoundingClientRect();
     const box = bar.getBoundingClientRect();
-    const first = (head ? head.right : pane.left) + TIP_GAP;
+    const first = pane.left + daysEdge();
     const room = parseFloat(frameEl.style.getPropertyValue('--scheduler-room'));
     const grows = Number.isFinite(room) ? room - frameEl.getBoundingClientRect().width : 0;
     const last = pane.left + schEl.clientWidth + grows - TIP_GAP;
@@ -13609,7 +13587,12 @@
     markDriverTrips();
   }
 
-  function availabilityRows({ trips, drivers, timeOff, weekStart, weekEnd }) {
+  /* Each active driver with the days of `weekStart` to `weekEnd`, for the
+     rail's week, and, whatever those days are, every leg and time off in
+     hand, `legs` and `offs`, today's among them, for what their tile says
+     they are doing now. */
+  function availabilityRows(data) {
+    const { drivers, timeOff, offNow, weekStart, weekEnd } = data;
     const length = daysBetween(weekStart, weekEnd) + 1;
     const rows = (drivers || [])
       /* Active drivers only. The roster answers who can take a trip, and an
@@ -13622,7 +13605,7 @@
       .sort((a, b) => ((a.priority ?? 9) - (b.priority ?? 9))
         || (a.short_name || a.name || '').localeCompare(b.short_name || b.name || ''))
       .map(d => ({
-        driver: d, legs: [],
+        driver: d, legs: [], offs: [],
         days: Array.from({ length }, () => ({ off: null, offOf: null, trips: [], refs: [], reliefs: [], full: false, rest: null })),
       }));
     const byId = new Map(rows.map(r => [r.driver.id, r]));
@@ -13630,9 +13613,9 @@
     /* Each seat on its route's days and times, as its bar is drawn, or on
        its own part of them: a relief driver is busy only on the day they
        drive, as `seatRange` gives it. */
-    for (const trip of trips || []) {
+    for (const trip of tripIndex(data).values()) {
+      if (trip.cancelled_at) continue;
       for (const route of rangesOf(trip)) {
-        if (!clip(route.from, route.to, weekStart, weekEnd)) continue;
         for (const a of route.vehicles) {
           // Only the roles that are on, as the bar's crew counts them, so the
           // grid and the bar agree on who is driving.
@@ -13641,11 +13624,17 @@
             const row = byId.get(td.driver_id);
             if (!row || !(RELIEF.has(td.role) || on.has(td.role || 'driver'))) continue;
             const leg = seatRange(route, td.role || 'driver', td.swap_at);
-            const place = clip(leg.from, leg.to, weekStart, weekEnd);
-            if (!place) continue;
             const what = trip.destination || 'Trip';
             // The bar a busy day selects, by the values `findBar` reads.
             const ref = { tripId: String(trip.id), leg: leg.leg, legKey: leg.key, assignmentId: a.id != null ? String(a.id) : null };
+            /* The leg once, with every bus the driver may be in on it: the
+               one their row sits on and each a co-driver also rides. */
+            const had = row.legs.find(l => l.tripId === ref.tripId && l.key === ref.legKey);
+            const rides = busesOfRow(trip, a, td).map(String);
+            if (!had) row.legs.push({ ...leg, tripId: ref.tripId, what, buses: rides, relief: RELIEF.has(td.role) });
+            else had.buses.push(...rides.filter(id => !had.buses.includes(id)));
+            const place = clip(leg.from, leg.to, weekStart, weekEnd);
+            if (!place) continue;
             // A relief's part in words for the day's title: "Relief 1 off at Raymondville, TX 5:50am".
             const relief = RELIEF.has(td.role)
               ? [`Relief ${td.relief_number ?? ''}`.trim(), td.role === 'relief-start' ? 'off' : 'on',
@@ -13661,12 +13650,6 @@
               if (i === 0 && place.fromPrev) day.fromPrev = true;
               if (i === place.span - 1 && place.toNext) day.toNext = true;
             }
-            /* The leg once, with every bus the driver may be in on it: the
-               one their row sits on and each a co-driver also rides. */
-            const had = row.legs.find(l => l.tripId === ref.tripId && l.key === ref.legKey);
-            const rides = busesOfRow(trip, a, td).map(String);
-            if (!had) row.legs.push({ ...leg, tripId: ref.tripId, what, buses: rides, relief: RELIEF.has(td.role) });
-            else had.buses.push(...rides.filter(id => !had.buses.includes(id)));
           }
         }
       }
@@ -13697,9 +13680,11 @@
       }
     }
 
+    for (const off of offNow || []) byId.get(off.driver_id)?.offs.push(off);
     for (const off of timeOff || []) {
       const row = byId.get(off.driver_id);
       if (!row) continue;
+      row.offs.push(off);
       const place = clip(off.start_date, off.end_date || off.start_date, weekStart, weekEnd);
       if (!place) continue;
       for (let i = 0; i < place.span; i++) {
@@ -14058,10 +14043,10 @@
   ];
   function placeTip(tip, box, inColumn = false, roomIn = null) {
     const pane = schEl.getBoundingClientRect();
-    const column = gridEl.querySelector('.scheduler-row-head')?.getBoundingClientRect();
-    // The board's room, right of its bus column and under its day band, which the pane starts under, unless the tip is given its own.
+    /* The board's room, its days, under its day band, which the pane starts
+       under, or for a bus number's tip right of its tile, unless the tip is given its own. */
     const room = roomIn ?? { top: pane.top + TIP_GAP, bottom: pane.bottom - TIP_GAP,
-      left: (column ? column.right : pane.left) + TIP_GAP, right: pane.right - TIP_GAP };
+      left: inColumn ? box.right + TIP_GAP : pane.left + daysEdge(), right: pane.right - TIP_GAP };
     /* An icon scrolled out of the board's room leaves nothing to point at, as
        a card's trip does. The column never scrolls across, so a bus number
        goes only up or down. */
@@ -14151,7 +14136,7 @@
     const inBus = roadAnswer?.buses?.find(b => b.drivers?.some(d => String(d.driver_id) === String(id)));
     const bus = inBus ? panelIndex.buses?.get(inBus.bus_id)?.number ?? null : null;
     const alerts = driverAlertsOf(id);
-    return { driver, live, bus, marks: DriverHead.marksOf(driver, alerts, live), tells: alerts.filter(a => a.kind === 'tell').map(a => tellOf(id, a)), off: off ? DriverHead.offWords(off) : null, next: nextTripOf(id) };
+    return { driver, live, bus, marks: DriverHead.marksOf(driver, alerts, live), tells: alerts.filter(a => a.kind === 'tell').map(a => tellOf(id, a)), off: off ? DriverHead.offWords(off) : null, next: nextTripOf(row) };
   }
   /* A leg to tell a driver of, as its card offers it: its words, and the
      board's address for the leg with the Contact list's Tell pressed for the
@@ -14165,15 +14150,40 @@
       + `${a.leg ? `&leg=${encodeURIComponent(a.leg)}` : ''}&open=contacts${seat?.id ? `&press=${encodeURIComponent(seat.id)}` : ''}`;
     return { words, href };
   }
-  // The driver's next trip in the board's range, today's or later: its words and its day.
-  function nextTripOf(id) {
+  // The first of a roster row's legs from today on, one under way as today's: its words and its day, or null.
+  function nextLegWords(row) {
+    const today = iso(new Date());
+    const dayOf = leg => (leg.from > today ? leg.from : today);
+    const next = row.legs.filter(l => l.to >= today).sort((a, b) => dayOf(a).localeCompare(dayOf(b)))[0];
+    return next ? `${next.what}, ${parseISO(dayOf(next)).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}` : null;
+  }
+  /* THE DRIVER'S NEXT TRIP, in whatever week the board shows: from the trips
+     in hand where they run on from today and hold one, and else read as the
+     card opens, `nextRead` being the last driver asked about and the answer,
+     so the card has no Next until it comes rather than a later trip's. */
+  let nextRead = null;
+  function nextInHand(row) {
+    const [from, to] = heldOf(availAll.from).map(iso), today = iso(new Date());
+    return from <= today && today <= to ? nextLegWords(row) : null;
+  }
+  const nextTripOf = row => nextInHand(row) ?? (nextRead?.id === String(row.driver.id) ? nextRead.words : null);
+  async function readNextTrip(id) {
     const row = availAll?.rows.find(r => String(r.driver.id) === String(id));
-    if (!row) return null;
-    const today = daysBetween(availAll.weekStart, new Date(new Date().setHours(0, 0, 0, 0)));
-    const i = row.days.findIndex((day, n) => n >= today && day.trips.length);
-    if (i < 0) return null;
-    const when = addDays(availAll.weekStart, i).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-    return `${row.days[i].trips[0]}, ${when}`;
+    if (!row || nextInHand(row)) return;
+    const asked = nextRead = { id: String(id), words: null };
+    const day = new Date(new Date().setHours(0, 0, 0, 0)), today = iso(day);
+    try {
+      const trips = await withTimeout(client.from('trips')
+        .select(`${TRIP_COLUMNS},ends:trip_legs!inner(),mine:trip_assignments!inner(seat:trip_drivers!inner())`).is('cancelled_at', null)
+        .eq('mine.seat.driver_id', id).or(`end_date.gte.${today},start_date.gte.${today}`, { referencedTable: 'ends' })
+        .order('start_date').then(rowsOf));
+      asked.words = nextLegWords(availabilityRows({ trips, drivers: [row.driver], weekStart: day, weekEnd: day })[0]);
+    } catch (e) {
+      console.info(`scheduler: a driver's next trip could not be read (${String(e?.message ?? e)}).`);
+    }
+    if (nextRead !== asked || !asked.words) return;
+    const open = availGrid?.querySelector('.scheduler-avail__card.rux--popover--open')?.closest('.scheduler-avail__name');
+    if (open?.dataset.driverId === asked.id) { fillDriverCard(open); placeDriverCard(); }
   }
   function fillDriverCard(tile) {
     const info = driverInfo(tile.dataset.driverId);
@@ -14194,6 +14204,7 @@
     if (!tile) return;
     fillDriverCard(tile);
     placeDriverCard();
+    readNextTrip(tile.dataset.driverId);
   });
   availEl?.addEventListener('scroll', () => placeDriverCard(), { passive: true });
   addEventListener('resize', () => placeDriverCard());
